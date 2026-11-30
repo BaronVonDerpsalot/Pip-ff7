@@ -1,0 +1,177 @@
+class_name PipLive3D
+extends Node
+## Trial: Pip as a live 3D model instead of rendered sprite sheets (board card "Trial: live 3D Pip on the
+## marsh screen"). Renders assets/pip/live3d/pip_live.glb in its own 320x320 transparent viewport, framed
+## exactly like the sprite renders (orthographic, 22 degrees of elevation, feet at frame pixel (160, 276)),
+## and hands that viewport to Pip's sprite as every animation's only frame. So his light tint, depth
+## occlusion, shadow and reflection, which all work from his sprite's frame, keep working unchanged.
+## He turns smoothly to any angle; the animation still steps at the sprite loops' frame rates.
+
+const MODEL := preload("res://assets/pip/live3d/pip_live.glb")
+const BODY_TEX := preload("res://assets/pip/live3d/pip_live_pip_base_belly.png")
+const BROW_TEX := preload("res://assets/pip/live3d/pip_live_pip texture.png")
+const GRAIN_TEX := preload("res://assets/pip/live3d/pip_paper_grain_320.png")
+const TOON := preload("res://scripts/pip_toon.gdshader")
+const HULL := preload("res://scripts/pip_hull.gdshader")
+const INK := preload("res://scripts/pip_ink.gdshader")
+
+## The same frame as the sprites: 320px square, and pip_sketchtest.blend's camera
+## (orthographic scale 6.4, at (0, -18.54, 9.99) in Blender, tilted 68 degrees), in Godot's axes.
+const FRAME := 320
+const ORTHO_SIZE := 6.4
+const CAMERA_AT := Vector3(0.0, 9.992, 18.544)
+const CAMERA_LOOKS_AT := Vector3(0.0, 2.14, -0.866)
+
+## Frames per second of each loop, as the sprite sheets play them (tools/build_pip_frames.gd).
+const FPS := {"idle": 8.0, "walk": 9.0, "run": 12.0, "creep": 7.0}
+## The export samples each 8-frame loop at 24 frames a second, so frame k sits at k / 24 s.
+const CLIP_FPS := 24.0
+## Lines boil every this many animation frames (Blender's Noise modifier: step 2).
+const BOIL_EVERY := 2
+
+enum Lines { HULL, EDGES, BOTH }
+
+## How Pip's lines are drawn: an inverted hull, a screen-space edge pass, or both.
+var lines := Lines.HULL:
+	set(value):
+		lines = value
+		_apply_lines()
+## How fast he turns toward where he's heading, in radians per second.
+var turn_speed := 14.0
+
+var frames: SpriteFrames
+var viewport: SubViewport
+var _model: Node3D
+var _anim: AnimationPlayer
+var _yaw := 0.0
+var _clip := ""
+var _time := 0.0
+var _hull_mat: ShaderMaterial
+var _ink_mat: ShaderMaterial
+
+
+func _ready() -> void:
+	viewport = SubViewport.new()
+	viewport.size = Vector2i(FRAME, FRAME)
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.msaa_3d = Viewport.MSAA_DISABLED
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = ORTHO_SIZE
+	camera.near = 0.5
+	camera.far = 60.0
+	viewport.add_child(camera)
+	camera.look_at_from_position(CAMERA_AT, CAMERA_LOOKS_AT, Vector3.UP)
+
+	_model = MODEL.instantiate() as Node3D
+	viewport.add_child(_model)
+	_anim = _model.get_node("AnimationPlayer") as AnimationPlayer
+	for clip: StringName in _anim.get_animation_list():
+		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_dress(_model)
+
+	var quad := MeshInstance3D.new()
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(2, 2)
+	mesh.custom_aabb = AABB(Vector3(-100, -100, -100), Vector3(200, 200, 200))
+	quad.mesh = mesh
+	_ink_mat = ShaderMaterial.new()
+	_ink_mat.shader = INK
+	_ink_mat.render_priority = 100
+	_ink_mat.set_shader_parameter("grain_tex", GRAIN_TEX)
+	_ink_mat.set_shader_parameter("grain_norm", _grain_median(0.15))
+	quad.material_override = _ink_mat
+	quad.extra_cull_margin = 1000.0
+	camera.add_child(quad)
+	quad.position = Vector3(0, 0, -1)
+
+	frames = SpriteFrames.new()
+	_apply_lines()
+	_play("pip_idle", 0.0)
+
+
+## Gives the sprite frames one frame, this viewport, under every animation name the sprite uses.
+func make_frames(like: SpriteFrames) -> SpriteFrames:
+	for anim in like.get_animation_names():
+		if not frames.has_animation(anim):
+			frames.add_animation(anim)
+			frames.add_frame(anim, viewport.get_texture())
+			frames.set_animation_loop(anim, true)
+	return frames
+
+
+## Called by Pip every physics frame: heading is the direction he faces on the ground (screen x, and screen y
+## meaning toward the camera), gait one of idle/creep/walk/run, pace the sprite's speed_scale.
+func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
+	if heading.length() > 0.01:
+		var target := atan2(heading.x, heading.y)
+		_yaw = rotate_toward(_yaw, target, turn_speed * delta)
+	_model.rotation.y = _yaw
+
+	var clip := "pip_idle" if gait == "idle" else "pip_walk"
+	var fps: float = FPS.get(gait, 8.0) * maxf(pace, 0.1)
+	if clip != _clip:
+		_clip = clip
+		_time = 0.0
+	_time += delta * fps
+	_play(clip, floorf(_time) / CLIP_FPS)
+	var boil := floorf(_time / BOIL_EVERY)
+	_hull_mat.set_shader_parameter("seed", boil)
+	_ink_mat.set_shader_parameter("seed", boil)
+
+
+func _play(clip: String, at: float) -> void:
+	if _anim.current_animation != clip:
+		_anim.play(clip)
+	_anim.seek(fmod(at, _anim.get_animation(clip).length), true)
+
+
+## Replaces the export's flat materials with the toon fill (and the hull lines on the body).
+func _dress(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i)
+			var mat_name := src.resource_name if src else ""
+			var mat := ShaderMaterial.new()
+			mat.shader = TOON
+			if mat_name.begins_with("pip_eye"):
+				mat.set_shader_parameter("use_texture", false)
+				mat.set_shader_parameter("flat_tone", true)
+				var colour := (src as BaseMaterial3D).albedo_color if src is BaseMaterial3D else Color.WHITE
+				mat.set_shader_parameter("base_colour", colour)
+			elif mat_name == "pip_brow":
+				mat.set_shader_parameter("base_tex", BROW_TEX)
+			else:
+				mat.set_shader_parameter("base_tex", BODY_TEX)
+				_hull_mat = ShaderMaterial.new()
+				_hull_mat.shader = HULL
+				mat.next_pass = _hull_mat
+			mi.set_surface_override_material(i, mat)
+	for child in node.get_children():
+		_dress(child)
+
+
+func _apply_lines() -> void:
+	if _hull_mat == null or _ink_mat == null:
+		return
+	_hull_mat.set_shader_parameter("active", 1.0 if lines != Lines.EDGES else 0.0)
+	_ink_mat.set_shader_parameter("edge_lines", lines != Lines.HULL)
+
+
+## The grain multiplier's median, so it keeps his overall brightness (as kept-assets' grain.py does).
+func _grain_median(strength: float) -> float:
+	var img := GRAIN_TEX.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var values: Array[float] = []
+	for y in range(0, img.get_height(), 4):
+		for x in range(0, img.get_width(), 4):
+			values.append(1.0 - strength * (1.0 - img.get_pixel(x, y).r))
+	values.sort()
+	return values[values.size() >> 1]

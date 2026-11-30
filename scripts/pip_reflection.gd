@@ -31,6 +31,8 @@ func _process(delta: float) -> void:
 		_setup()
 	if _copy == null:
 		return
+	if _copy.sprite_frames != _sprite.sprite_frames:  # Pip swapped to (or from) live 3D
+		_copy.sprite_frames = _sprite.sprite_frames
 	if _copy.animation != _sprite.animation:
 		_copy.animation = _sprite.animation
 	_copy.frame = _sprite.frame
@@ -45,6 +47,8 @@ func _process(delta: float) -> void:
 		var size := Vector2(at.atlas.get_size())
 		_mat.set_shader_parameter("region", Vector4(at.region.position.x / size.x, at.region.position.y / size.y,
 				at.region.end.x / size.x, at.region.end.y / size.y))
+	else:
+		_mat.set_shader_parameter("region", Vector4(0, 0, 1, 1))
 	_mat.set_shader_parameter("feet", feet)
 	var factor: Variant = _pip.get("height_factor")
 	_mat.set_shader_parameter("pip_height", _screen.height_at(feet.y) * (factor if factor != null else 1.0))

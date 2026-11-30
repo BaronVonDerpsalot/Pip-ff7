@@ -23,6 +23,13 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 @export_range(0.0, 1.0) var light_strength := 0.5
 ## How much that light changes from his feet to his head (0 = one tint for all of him).
 @export_range(0.0, 1.0) var light_spread := 0.35
+## Trial (live 3D Pip): 0 = rendered sprites, 1 = live 3D with hull lines, 2 = edge lines, 3 = both.
+## debug_live3d (F3, or the pad's Back button) steps through them while playing.
+@export_range(0, 3) var live_3d := 0:
+	set(value):
+		live_3d = value
+		if is_node_ready():
+			_apply_live_3d()
 
 ## The light map: the painting shrunk to this size (a wider painting gets more columns, so each one still
 ## covers 60 screen pixels), then blurred this many times.
@@ -48,6 +55,10 @@ var screen: Screen
 var _flash: Tween
 var _gait_is_placeholder := false
 var _light: ShaderMaterial
+## The way he's facing on the ground, smoothly (live 3D turns to it); sprites snap to `facing`.
+var heading := Vector2(0, 1)
+var _live: PipLive3D
+var _sprite_frames: SpriteFrames
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -56,12 +67,17 @@ func _ready() -> void:
 	screen = _find_screen()
 	_apply_depth_scale()
 	_setup_light()
+	_sprite_frames = sprite.sprite_frames
 	sprite.play("idle_down")
+	_apply_live_3d()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("run_toggle") and not talking:
 		running = not running
+	if event.is_action_pressed("debug_live3d"):
+		live_3d = (live_3d + 1) % 4
+		print("Pip: ", ["sprites", "live 3D, hull lines", "live 3D, edge lines", "live 3D, both lines"][live_3d])
 
 
 func _physics_process(delta: float) -> void:
@@ -81,6 +97,9 @@ func _physics_process(delta: float) -> void:
 		var step := Vector2(direction.x, direction.y * vertical_factor) * height * _speed_for(new_gait, push) * delta
 		_move(step)
 	_set_gait(new_gait, push)
+	if _live and live_3d > 0:
+		sprite.flip_h = false
+		_live.step(heading, gait, sprite.speed_scale, delta)
 	_apply_depth_scale()
 	if _light:
 		_light.set_shader_parameter("feet", global_position)
@@ -169,10 +188,31 @@ func _flash_colour(colour: Color) -> void:
 
 
 func _face(input: Vector2) -> void:
+	heading = input.normalized()
 	var sector := wrapi(roundi(input.angle() / (PI / 4.0)), 0, 8)
 	facing = SECTORS[sector]
 	# Sectors 2..5 run through the left side: down-left, left, up-left.
 	sprite.flip_h = sector >= 3 and sector <= 5
+
+
+## Swaps his sprite between the rendered sheets and the live 3D viewport (made on first use).
+func _apply_live_3d() -> void:
+	if live_3d > 0:
+		if _live == null:
+			_live = PipLive3D.new()
+			_live.name = "Live3D"
+			add_child(_live)
+			_live.make_frames(_sprite_frames)
+		_live.lines = (live_3d - 1) as PipLive3D.Lines
+		var anim := sprite.animation
+		sprite.sprite_frames = _live.frames
+		sprite.play(anim)
+		sprite.flip_h = false
+	elif _sprite_frames and sprite.sprite_frames != _sprite_frames:
+		var anim := sprite.animation
+		sprite.sprite_frames = _sprite_frames
+		sprite.play(anim)
+		_face(heading)
 
 
 func _move(step: Vector2) -> void:

@@ -42,6 +42,8 @@ func _setup() -> void:
 func _process(_delta: float) -> void:
 	if not _ready_done:
 		_setup()
+	if sprite_frames != _sprite.sprite_frames:  # Pip swapped to (or from) live 3D
+		sprite_frames = _sprite.sprite_frames
 	if animation != _sprite.animation:
 		animation = _sprite.animation
 	frame = _sprite.frame
@@ -55,6 +57,8 @@ func _process(_delta: float) -> void:
 		var size := Vector2(at.atlas.get_size())
 		_mat.set_shader_parameter("region", Vector4(at.region.position.x / size.x, at.region.position.y / size.y,
 				at.region.end.x / size.x, at.region.end.y / size.y))
+	else:
+		_mat.set_shader_parameter("region", Vector4(0, 0, 1, 1))
 	var s := (get_parent() as Node2D).global_scale.y
 	_mat.set_shader_parameter("tex_px_per_screen_px", 1.0 / maxf(s * absf(dir.y), 0.02))
 	_mat.set_shader_parameter("tex_px_per_screen_px_x", 1.0 / maxf(s, 0.02))
