@@ -1,7 +1,7 @@
 class_name PipLive3D
 extends Node
-## Trial: Pip as a live 3D model instead of rendered sprite sheets (board card "Trial: live 3D Pip on the
-## marsh screen"). Renders assets/pip/live3d/pip_live.glb in its own 320x320 transparent viewport, framed
+## Pip as a live 3D model instead of rendered sprite sheets (DECISIONS 2026-11-30; recipes/pip-blender.md,
+## "Live 3D Pip"). Renders assets/pip/live3d/pip_live.glb in its own 320x320 transparent viewport, framed
 ## exactly like the sprite renders (orthographic, 22 degrees of elevation, feet at frame pixel (160, 276)),
 ## and hands that viewport to Pip's sprite as every animation's only frame. So his light tint, depth
 ## occlusion, shadow and reflection, which all work from his sprite's frame, keep working unchanged.

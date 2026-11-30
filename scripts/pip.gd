@@ -23,9 +23,9 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 @export_range(0.0, 1.0) var light_strength := 0.5
 ## How much that light changes from his feet to his head (0 = one tint for all of him).
 @export_range(0.0, 1.0) var light_spread := 0.35
-## Trial (live 3D Pip): 0 = rendered sprites, 1 = live 3D with hull lines, 2 = edge lines, 3 = both.
-## debug_live3d (F3, or the pad's Back button) steps through them while playing.
-@export_range(0, 3) var live_3d := 0:
+## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
+## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
+@export_range(0, 3) var live_3d := 1:
 	set(value):
 		live_3d = value
 		if is_node_ready():
