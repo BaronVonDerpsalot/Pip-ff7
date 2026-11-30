@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/anima2_boardwalk_b_depth.png" id="depth_map"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/anima2_boardwalk_b_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/auto/anima2_boardwalk_b_post_1.png" id="auto_post_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/auto/anima2_boardwalk_b_post_2.png" id="auto_post_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/auto/anima2_boardwalk_b_post_3.png" id="auto_post_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/auto/anima2_boardwalk_b_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/auto/anima2_boardwalk_b_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/auto/anima2_boardwalk_b_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_b/auto/anima2_boardwalk_b_bank_1.png" id="auto_bank_1"]
+
+[node name="anima2_boardwalk_b" type="Node2D"]
+script = ExtResource("1_screen")
+shadow_dir = Vector2(0.45, 0.28)
+depth_map = ExtResource("depth_map")
+far_y = 250.0
+far_height = 70.0
+near_height = 270.0
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1643, 999)
+
+[node name="Overhead" type="Node2D" parent="."]
+
+[node name="Auto_post_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(523, 79)
+texture = ExtResource("auto_post_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1543, 405)
+texture = ExtResource("auto_post_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(324, 468)
+texture = ExtResource("auto_post_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 0)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1151, 110)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(4, 198)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 0)
+texture = ExtResource("auto_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1920, 750, 1872, 757, 1847, 768, 1846, 777, 1897, 794, 1904, 808, 1891, 816, 1838, 831, 1801, 835, 1784, 830, 1758, 810, 1749, 809, 1696, 824, 1686, 838, 1669, 843, 1662, 852, 1625, 863, 1601, 865, 1574, 858, 1543, 866, 1523, 863, 1480, 877, 1437, 862, 1437, 854, 1453, 844, 1451, 838, 1413, 838, 1386, 825, 1379, 814, 1365, 810, 1342, 824, 1345, 837, 1337, 855, 1256, 872, 1205, 873, 1101, 904, 1099, 910, 1114, 919, 1106, 939, 1074, 944, 1060, 941, 1055, 936, 1060, 924, 1057, 915, 1020, 907, 930, 932, 924, 941, 949, 947, 954, 957, 929, 967, 911, 957, 910, 946, 896, 925, 874, 928, 860, 917, 856, 906, 825, 906, 809, 897, 801, 885, 790, 883, 756, 894, 717, 914, 714, 923, 730, 942, 727, 958, 741, 967, 742, 990, 735, 1008, 706, 1014, 689, 1014, 647, 1001, 631, 974, 633, 959, 641, 950, 657, 946, 675, 953, 681, 948, 678, 939, 607, 938, 599, 933, 595, 916, 573, 920, 561, 904, 536, 893, 527, 897, 490, 894, 473, 904, 466, 916, 418, 923, 420, 945, 414, 952, 375, 961, 309, 959, 285, 945, 266, 921, 241, 923, 221, 918, 172, 928, 145, 925, 100, 945, 47, 941, 0, 951, 0, 1019, 17, 1015, 29, 1021, 63, 1020, 68, 1007, 56, 987, 73, 965, 85, 961, 92, 963, 110, 984, 109, 997, 95, 1011, 99, 1030, 115, 1034, 147, 1021, 157, 1024, 173, 1044, 192, 1047, 199, 1062, 215, 1069, 221, 1080, 1326, 1080, 1336, 1069, 1346, 1072, 1350, 1080, 1380, 1080, 1394, 1065, 1419, 1061, 1441, 1064, 1448, 1080, 1769, 1080, 1772, 1063, 1795, 1052, 1807, 1032, 1835, 1033, 1851, 1027, 1856, 1020, 1856, 1014, 1844, 1006, 1813, 1004, 1783, 993, 1777, 971, 1792, 955, 1814, 943, 1830, 949, 1853, 937, 1904, 957, 1920, 951, 1920, 917, 1901, 905, 1888, 903, 1877, 893, 1887, 878, 1920, 868)

@@ -1,0 +1,316 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/anima_stream_b_depth.png" id="depth_map"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/anima_stream_b_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_post_1.png" id="auto_post_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_post_2.png" id="auto_post_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_post_3.png" id="auto_post_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_post_4.png" id="auto_post_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_post_5.png" id="auto_post_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_6.png" id="auto_reeds_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_7.png" id="auto_reeds_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_8.png" id="auto_reeds_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_9.png" id="auto_reeds_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_10.png" id="auto_reeds_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_11.png" id="auto_reeds_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_12.png" id="auto_reeds_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_13.png" id="auto_reeds_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_14.png" id="auto_reeds_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_15.png" id="auto_reeds_15"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_16.png" id="auto_reeds_16"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_17.png" id="auto_reeds_17"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_18.png" id="auto_reeds_18"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_19.png" id="auto_reeds_19"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_20.png" id="auto_reeds_20"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_21.png" id="auto_reeds_21"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_22.png" id="auto_reeds_22"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_23.png" id="auto_reeds_23"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_24.png" id="auto_reeds_24"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_25.png" id="auto_reeds_25"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_26.png" id="auto_reeds_26"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_27.png" id="auto_reeds_27"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_reeds_28.png" id="auto_reeds_28"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_bank_1.png" id="auto_bank_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_bank_2.png" id="auto_bank_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_bank_3.png" id="auto_bank_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_bank_4.png" id="auto_bank_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_bank_5.png" id="auto_bank_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_bank_6.png" id="auto_bank_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_stream_b/auto/anima_stream_b_bank_7.png" id="auto_bank_7"]
+
+[node name="anima_stream_b" type="Node2D"]
+script = ExtResource("1_screen")
+shadow_dir = Vector2(-0.35, 0.3)
+depth_map = ExtResource("depth_map")
+far_y = 330.0
+far_height = 60.0
+near_height = 270.0
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1241, 999)
+
+[node name="Overhead" type="Node2D" parent="."]
+
+[node name="Auto_post_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1275, 184)
+texture = ExtResource("auto_post_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(896, 304)
+texture = ExtResource("auto_post_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(743, 340)
+texture = ExtResource("auto_post_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1095, 420)
+texture = ExtResource("auto_post_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1051, 610)
+texture = ExtResource("auto_post_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(746, 0)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 0)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1433, 0)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(742, 15)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(410, 26)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(8, 53)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(73, 99)
+texture = ExtResource("auto_reeds_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(989, 139)
+texture = ExtResource("auto_reeds_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 140)
+texture = ExtResource("auto_reeds_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1275, 184)
+texture = ExtResource("auto_reeds_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(759, 365)
+texture = ExtResource("auto_reeds_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 368)
+texture = ExtResource("auto_reeds_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_13" type="Sprite2D" parent="Overhead"]
+position = Vector2(1172, 371)
+texture = ExtResource("auto_reeds_13")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_14" type="Sprite2D" parent="Overhead"]
+position = Vector2(40, 385)
+texture = ExtResource("auto_reeds_14")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_15" type="Sprite2D" parent="Overhead"]
+position = Vector2(92, 401)
+texture = ExtResource("auto_reeds_15")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_16" type="Sprite2D" parent="Overhead"]
+position = Vector2(184, 403)
+texture = ExtResource("auto_reeds_16")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_17" type="Sprite2D" parent="Overhead"]
+position = Vector2(476, 541)
+texture = ExtResource("auto_reeds_17")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_18" type="Sprite2D" parent="Overhead"]
+position = Vector2(596, 604)
+texture = ExtResource("auto_reeds_18")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_19" type="Sprite2D" parent="Overhead"]
+position = Vector2(663, 619)
+texture = ExtResource("auto_reeds_19")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_20" type="Sprite2D" parent="Overhead"]
+position = Vector2(208, 688)
+texture = ExtResource("auto_reeds_20")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_21" type="Sprite2D" parent="Overhead"]
+position = Vector2(458, 690)
+texture = ExtResource("auto_reeds_21")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_22" type="Sprite2D" parent="Overhead"]
+position = Vector2(5, 731)
+texture = ExtResource("auto_reeds_22")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_23" type="Sprite2D" parent="Overhead"]
+position = Vector2(608, 761)
+texture = ExtResource("auto_reeds_23")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_24" type="Sprite2D" parent="Overhead"]
+position = Vector2(82, 794)
+texture = ExtResource("auto_reeds_24")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_25" type="Sprite2D" parent="Overhead"]
+position = Vector2(141, 826)
+texture = ExtResource("auto_reeds_25")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_26" type="Sprite2D" parent="Overhead"]
+position = Vector2(946, 928)
+texture = ExtResource("auto_reeds_26")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_27" type="Sprite2D" parent="Overhead"]
+position = Vector2(1853, 950)
+texture = ExtResource("auto_reeds_27")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_28" type="Sprite2D" parent="Overhead"]
+position = Vector2(1901, 1040)
+texture = ExtResource("auto_reeds_28")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1108, 0)
+texture = ExtResource("auto_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1108, 161)
+texture = ExtResource("auto_bank_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1108, 311)
+texture = ExtResource("auto_bank_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1307, 454)
+texture = ExtResource("auto_bank_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1108, 687)
+texture = ExtResource("auto_bank_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1347, 998)
+texture = ExtResource("auto_bank_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1339, 442)
+texture = ExtResource("auto_bank_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1405, 429, 1294, 404, 1266, 434, 1259, 452, 1233, 484, 1229, 508, 1206, 537, 1172, 551, 1120, 612, 1114, 630, 1113, 682, 1134, 702, 1215, 716, 1232, 731, 1233, 737, 1219, 748, 1218, 791, 1196, 808, 1201, 823, 1194, 862, 1176, 883, 1149, 903, 1142, 918, 1141, 969, 1116, 1010, 1110, 1031, 1112, 1047, 1108, 1062, 1113, 1080, 1336, 1080, 1349, 1055, 1351, 1042, 1345, 1014, 1355, 966, 1348, 952, 1331, 944, 1320, 918, 1355, 899, 1363, 885, 1387, 881, 1397, 862, 1400, 840, 1391, 827, 1386, 807, 1363, 789, 1368, 770, 1349, 755, 1342, 738, 1306, 698, 1306, 673, 1347, 651, 1356, 638, 1354, 600, 1322, 575, 1308, 548, 1371, 500, 1408, 437)

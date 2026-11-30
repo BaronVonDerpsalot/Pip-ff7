@@ -1,0 +1,246 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/anima_boardwalk_a_depth.png" id="depth_map"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/anima_boardwalk_a_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_1.png" id="auto_post_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_2.png" id="auto_post_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_3.png" id="auto_post_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_4.png" id="auto_post_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_5.png" id="auto_post_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_6.png" id="auto_post_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_7.png" id="auto_post_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_8.png" id="auto_post_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_post_9.png" id="auto_post_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_reeds_6.png" id="auto_reeds_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_1.png" id="auto_bank_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_2.png" id="auto_bank_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_3.png" id="auto_bank_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_4.png" id="auto_bank_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_5.png" id="auto_bank_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_6.png" id="auto_bank_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_7.png" id="auto_bank_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_8.png" id="auto_bank_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_9.png" id="auto_bank_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_10.png" id="auto_bank_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_11.png" id="auto_bank_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_12.png" id="auto_bank_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_13.png" id="auto_bank_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_14.png" id="auto_bank_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima_boardwalk_a/auto/anima_boardwalk_a_bank_15.png" id="auto_bank_15"]
+
+[node name="anima_boardwalk_a" type="Node2D"]
+script = ExtResource("1_screen")
+shadow_dir = Vector2(0.45, 0.28)
+depth_map = ExtResource("depth_map")
+far_y = 250.0
+far_height = 70.0
+near_height = 270.0
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(926, 999)
+
+[node name="Overhead" type="Node2D" parent="."]
+
+[node name="Auto_post_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1530, 111)
+texture = ExtResource("auto_post_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1660, 132)
+texture = ExtResource("auto_post_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1625, 193)
+texture = ExtResource("auto_post_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1594, 221)
+texture = ExtResource("auto_post_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1189, 351)
+texture = ExtResource("auto_post_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1367, 464)
+texture = ExtResource("auto_post_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(988, 468)
+texture = ExtResource("auto_post_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(850, 538)
+texture = ExtResource("auto_post_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(185, 750)
+texture = ExtResource("auto_post_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 22)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1626, 31)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 50)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(683, 694)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(626, 702)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(650, 718)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 20)
+texture = ExtResource("auto_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1621, 29)
+texture = ExtResource("auto_bank_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(601, 674)
+texture = ExtResource("auto_bank_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1143, 759)
+texture = ExtResource("auto_bank_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1280, 825)
+texture = ExtResource("auto_bank_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1329, 855)
+texture = ExtResource("auto_bank_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1797, 874)
+texture = ExtResource("auto_bank_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1753, 911)
+texture = ExtResource("auto_bank_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1909, 910)
+texture = ExtResource("auto_bank_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1524, 929)
+texture = ExtResource("auto_bank_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(552, 583)
+texture = ExtResource("auto_bank_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(1886, 900)
+texture = ExtResource("auto_bank_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_13" type="Sprite2D" parent="Overhead"]
+position = Vector2(1866, 949)
+texture = ExtResource("auto_bank_13")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_14" type="Sprite2D" parent="Overhead"]
+position = Vector2(1304, 969)
+texture = ExtResource("auto_bank_14")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_15" type="Sprite2D" parent="Overhead"]
+position = Vector2(1347, 978)
+texture = ExtResource("auto_bank_15")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1662, 95, 1629, 60, 1605, 51, 1603, 58, 1625, 87, 1627, 114, 1620, 130, 1565, 182, 1436, 273, 1310, 373, 1287, 377, 1250, 397, 1249, 414, 1234, 426, 1224, 442, 1174, 480, 1020, 618, 981, 646, 935, 661, 925, 657, 883, 625, 861, 624, 845, 605, 792, 578, 751, 549, 637, 511, 595, 488, 549, 451, 531, 451, 528, 474, 538, 485, 539, 495, 531, 533, 533, 563, 523, 580, 520, 602, 523, 609, 529, 609, 539, 591, 547, 586, 562, 602, 565, 618, 549, 646, 548, 666, 553, 669, 569, 662, 577, 670, 590, 673, 594, 685, 600, 688, 605, 681, 600, 675, 599, 657, 615, 650, 623, 656, 630, 678, 645, 679, 657, 692, 671, 693, 685, 682, 712, 682, 726, 659, 744, 654, 752, 660, 750, 676, 754, 686, 750, 704, 754, 734, 687, 766, 662, 770, 645, 780, 564, 808, 548, 818, 487, 836, 468, 848, 425, 856, 369, 881, 302, 900, 288, 911, 202, 941, 149, 965, 135, 958, 122, 958, 115, 942, 94, 938, 58, 948, 47, 964, 28, 969, 20, 959, 30, 949, 30, 937, 16, 934, 0, 951, 0, 994, 8, 1000, 0, 1011, 0, 1080, 383, 1080, 388, 1072, 399, 1069, 410, 1080, 1685, 1080, 1695, 1070, 1704, 1072, 1708, 1080, 1901, 1080, 1907, 1069, 1920, 1065, 1920, 1008, 1908, 1001, 1906, 993, 1909, 967, 1920, 958, 1920, 936, 1908, 930, 1908, 913, 1920, 903, 1920, 895, 1905, 885, 1884, 888, 1838, 911, 1809, 919, 1767, 920, 1672, 942, 1581, 948, 1525, 935, 1490, 919, 1428, 907, 1383, 874, 1307, 848, 1283, 829, 1235, 803, 1168, 788, 1142, 765, 1143, 759, 1228, 676, 1252, 641, 1271, 622, 1280, 621, 1305, 631, 1332, 629, 1343, 623, 1336, 613, 1306, 600, 1298, 592, 1313, 567, 1342, 535, 1355, 534, 1375, 544, 1407, 549, 1418, 543, 1417, 529, 1368, 510, 1364, 505, 1367, 494, 1388, 467, 1395, 448, 1429, 407, 1440, 404, 1475, 411, 1505, 388, 1507, 379, 1481, 371, 1476, 366, 1478, 358, 1504, 326, 1586, 251, 1601, 243, 1605, 233, 1644, 193, 1669, 144, 1669, 117)

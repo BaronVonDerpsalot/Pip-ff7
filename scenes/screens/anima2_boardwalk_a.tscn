@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/anima2_boardwalk_a_depth.png" id="depth_map"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/anima2_boardwalk_a_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_post_1.png" id="auto_post_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_post_2.png" id="auto_post_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_post_3.png" id="auto_post_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_post_4.png" id="auto_post_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_6.png" id="auto_reeds_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_7.png" id="auto_reeds_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_8.png" id="auto_reeds_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_reeds_9.png" id="auto_reeds_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_bank_1.png" id="auto_bank_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_bank_2.png" id="auto_bank_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/anima2_boardwalk_a/auto/anima2_boardwalk_a_bank_3.png" id="auto_bank_3"]
+
+[node name="anima2_boardwalk_a" type="Node2D"]
+script = ExtResource("1_screen")
+shadow_dir = Vector2(0.45, 0.28)
+depth_map = ExtResource("depth_map")
+far_y = 250.0
+far_height = 70.0
+near_height = 270.0
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(327, 848)
+
+[node name="Overhead" type="Node2D" parent="."]
+
+[node name="Auto_post_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(147, 132)
+texture = ExtResource("auto_post_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1617, 138)
+texture = ExtResource("auto_post_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1000, 204)
+texture = ExtResource("auto_post_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_post_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1254, 253)
+texture = ExtResource("auto_post_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 0)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1689, 195)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1100, 333)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 392)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(336, 430)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1094, 433)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1734, 838)
+texture = ExtResource("auto_reeds_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1661, 866)
+texture = ExtResource("auto_reeds_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1827, 889)
+texture = ExtResource("auto_reeds_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 0)
+texture = ExtResource("auto_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 393)
+texture = ExtResource("auto_bank_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_bank_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(331, 425)
+texture = ExtResource("auto_bank_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1920, 346, 1904, 343, 1859, 359, 1741, 385, 1690, 402, 1664, 402, 1568, 430, 1488, 444, 1427, 464, 1383, 471, 1333, 491, 1306, 491, 1262, 478, 1249, 478, 1222, 490, 1185, 489, 1163, 496, 1119, 521, 1103, 520, 1066, 533, 1042, 533, 976, 555, 905, 537, 866, 553, 822, 564, 822, 584, 814, 590, 796, 588, 728, 607, 636, 617, 616, 623, 605, 637, 583, 633, 482, 663, 454, 660, 429, 668, 408, 665, 384, 673, 371, 686, 304, 683, 257, 690, 242, 683, 146, 697, 136, 703, 137, 736, 129, 742, 115, 731, 66, 741, 56, 737, 35, 739, 0, 758, 0, 911, 11, 921, 10, 962, 19, 989, 18, 1019, 0, 1029, 0, 1080, 8, 1080, 10, 1065, 18, 1059, 33, 1080, 109, 1080, 125, 1063, 152, 1065, 167, 1080, 185, 1059, 184, 1019, 201, 1009, 258, 998, 313, 1014, 344, 1009, 378, 1010, 420, 999, 481, 992, 493, 988, 506, 975, 523, 975, 554, 964, 617, 958, 650, 942, 684, 943, 710, 936, 733, 923, 758, 927, 806, 911, 805, 902, 793, 888, 797, 857, 841, 839, 908, 832, 932, 843, 956, 868, 963, 870, 968, 867, 969, 857, 988, 841, 989, 828, 997, 823, 1018, 820, 1041, 810, 1069, 832, 1085, 830, 1087, 824, 1061, 784, 1062, 777, 1071, 772, 1085, 774, 1147, 826, 1172, 828, 1205, 845, 1222, 831, 1212, 812, 1219, 800, 1234, 797, 1279, 819, 1296, 819, 1303, 808, 1292, 791, 1296, 781, 1331, 763, 1353, 768, 1373, 766, 1402, 743, 1412, 725, 1453, 712, 1489, 716, 1503, 711, 1528, 692, 1524, 668, 1563, 652, 1606, 677, 1623, 680, 1678, 661, 1737, 617, 1797, 639, 1819, 635, 1850, 614, 1867, 594, 1887, 594, 1920, 577)
