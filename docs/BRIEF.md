@@ -15,7 +15,7 @@ A short game for Christine starring Pip, the chibi creature she and Mike created
 ## The slice
 The slice is done when Mike plays this from start to end, on the pad, on final art:
 1. Pip arrives in Monarch's Wallow and walks through about three connected marsh screens.
-2. Pip walks, runs, creeps and idles in eight directions (five rendered, three mirrored).
+2. Pip walks, runs, creeps and idles, turning to face any direction.
 3. At least one screen has an animated loop.
 4. One villager, hypnotised, blocks the way. Pip can talk to them.
 5. Pip's fart wakes the villager and the way on opens.
@@ -29,7 +29,7 @@ Screens are hand-painted animated-film backgrounds (for now Miyazaki-like, with 
 | Part | Made with |
 | --- | --- |
 | Engine | Godot 4.7 |
-| Pip | Rendered from his Blender rig (`recipes/pip-blender.md`) |
+| Pip | His Blender rig, exported and drawn live in the game as 3D with his look rebuilt in shaders: toon fill, outline, paper grain (`recipes/pip-blender.md`, "Live 3D Pip") |
 | Screens | Google Flow stills (`recipes/screens-flow.md`); open decision 3 may move them to ComfyUI |
 | Screen animation | Shader motion on the still (`recipes/screens-shader-motion.md`); Flow video loops where shaders can't do it (`recipes/screens-flow.md`, "An animated screen") |
 | Hiding Pip behind things | Depth map and automatic shapes (`recipes/screens-layering.md`, "Depth occlusion"), Affinity shapes where those fail |
@@ -43,4 +43,3 @@ This is the only list of open decisions. When one closes, it moves to `DECISIONS
 2. How often character lines redraw.
 3. The screen style, and whether stills move from Flow to ComfyUI. Settled by the style bake-off side track (DECISIONS, 2026-11-24); until then the Flow decisions stand.
 4. Whether depth occlusion replaces `/layering` for screens after the slice (DECISIONS, 2026-11-22).
-5. Whether gameplay Pip becomes a live 3D model instead of rendered sprites. Settled by the M5 trial (DECISIONS, 2026-11-27).
