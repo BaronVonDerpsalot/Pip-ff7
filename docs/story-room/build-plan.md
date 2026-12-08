@@ -16,9 +16,21 @@ Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft 
 3b. **Tell it back: answer gaps in place.** DONE 17 Nov (Mike's idea from an artifact comment; he agreed it goes before flags). See "Gap cards" below.
 3c. **Export filter, brief layout, live briefs.** DONE 19 Nov, for voice sessions. See "Export and live briefs" below.
 4. **Story state flags plus conditional lines.** DONE 8 Dec. See "Story flags" below.
-5. **Playthrough checking.** NEXT. Folded into read mode: walk a game in order, track flags, report things used before they are set. The table read already chains scene to scene within a game ("Next: …" on the end card), so this extends `viewRead`.
+5. **Playthrough checking.** BUILT 8 Dec on Claude's suggested answers (1c 2b 3b 4a), waiting on Mike's picks before it's published. See "Playthrough check" below.
 6. **Export with engine templates.** One neutral export format with stable ids, then a thin template per engine. Godot and Phaser now; must stay open to more engines.
 7. **Later:** dependency chains (beats already have `requires` and `leads_to`, plus a flow graph with loop detection), change history (a `claude_changes` log with undo already exists).
+
+## Playthrough check (item 5, built 8 Dec)
+
+Questions asked 8 Dec, built on the suggested answers while Mike sleeps; each pick is one switch in `PT`, so a different answer is a small change:
+1c a check page under Beats plus the flags live in the table read; 2b a flag set by a line that only plays sometimes is "maybe" (amber), `PT.maybe` ("soft" | "count" | "strict"); 3b scenes inside one beat can be played in any order, `PT.anyOrder`; 4a flags carry over from earlier games, `PT.carry`.
+
+- **The walk** (`ptWalk`): games in order, then each game's beats by `order`, the beat's `needs` checked on the way in, its scenes (`scenesOfBeat`), each line's `cond` checked then its `sets` applied, the beat's `sets` applied on the way out, then scenes with no beat. A flag is on, off or maybe. With any-order beats, each scene starts from the state the beat began with, a flag set in a sister scene is amber "depends on order", and after the beat a set nobody clears is on and a clash is maybe. Story data has no player choices, so "maybe" only comes from quest order.
+- **Problems**: red `unset` (with where it's first set later, or "nothing sets it"), `cleared`, `never` (a `!flag` line whose flag is always set by now); amber `order`, `maybe`, `maybe_not`.
+- **Where it shows**: Beats menu → "Playthrough check" (`#playcheck`, red count on the menu): red and amber lists in story order, each with a tap to the line or beat, "▶ Read the whole game", flags coming in from earlier games and flags at the end. Table read: a ⚑ button toggles a tray of the flags as they stand at this line (saved as `sr_pttray`), the line's own problems as chips, beat problems on the scene's title card. "Next" on the end card now follows the walk and skips scenes with no lines. Health: "Flags used before they're set". A flag's page links to the check when it's used too early. `storyDump` ends with a PLAYTHROUGH PROBLEMS block.
+- Owner-only: guests render through `renderGuest` and never reach these routes (checked in test).
+- Test: `tools/story_room/tests/playthrough.test.mjs` (same harness as `flags.test.mjs`).
+- Code landmarks: block "playthrough check (build item 5, 8 Dec)" just before `extraAct`. `PT`, `ptGroups`, `ptScenes`, `ptWalk`, `ptMsg` / `ptShort`, `viewPlaycheck`, `ptReadHtml`, `ptAct` (`pt-*` actions, called from `extraAct`).
 
 ## Story flags (item 4, built 8 Dec)
 
