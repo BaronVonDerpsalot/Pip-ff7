@@ -1,6 +1,6 @@
 # Shot list: Pip 2
 
-From Mike's Story Room, 8 Dec 2026. 250 to make, 0 already picked (left out). Held back below: 20 stale, 2 with Pip in shot, 36 states.
+From Mike's Story Room, 8 Dec 2026. 264 to make, 0 already picked (left out). Held back below: 0 stale, 0 with Pip in shot, 44 states.
 
 For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. Pip may be in any cinematic (a cinematic allows him unless it’s unticked), never on a gameplay screen. Each item with Pip says so.
 
@@ -1633,7 +1633,44 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A wide stepped field on a hillside at dusk, overgrown with long grass. Seven scarecrows stand spread across the field on wooden poles, each dressed differently in old clothes and hats. All seven have been turned on their poles to face exactly the same direction, toward the same point on the far horizon. The orange sky behind them.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-176. r23_d_greenhouse_day_01
+176. r23_wall_approach_morning_01
+   kind: screen · shot: playable · time: morning
+   Path route: Enters from the left, bottom and right edges, where the three routes meet; the gate at the top edge is shut.
+   Characters stand: Nobody fixed.
+   Place: The road from hub 2 to hub 3 (road_h2_h3)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A long high stone wall running across a grassy hilltop, morning, covered from end to end in climbing vines, ivy and flowering plants. A tall wooden gate in the middle of the wall stands closed, with vines grown across it. Paths from three directions meet at a worn patch of ground in front of the gate. Over the top of the wall, the tops of tall trees and plants.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+177. r23_wall_wilt_afternoon_01
+   kind: screen · shot: playable · time: afternoon
+   Path route: Enters at the left edge and leaves at the right edge along the foot of the wall.
+   Characters stand: Nobody fixed.
+   Place: The road from hub 2 to hub 3 (road_h2_h3)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A long high stone wall covered in climbing vines, afternoon. On one stretch of the wall the vines are green and flowering. On the next stretch they hang dead and grey, and the bare stone shows through, streaked with purple-black stains running down from the top of the wall.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+178. r23_vine_gap_day_01
+   kind: screen · shot: playable · time: day
+   Path route: Enters at the left edge along the ditch; the way across to the right edge only opens once the vine is grown.
+   Characters stand: Nobody: the watering can sits by the stake.
+   Place: The road from hub 2 to hub 3 (road_h2_h3)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A deep narrow ditch running along the outside of a garden wall, daytime. On the near side, a planted stake with a dried-up vine wrapped around its base, its shrivelled tip reaching out over the ditch and stopping halfway. On the far side, a matching stake with nothing on it. A wooden watering can sits next to the near stake, empty.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+179. r23_first_sight_dusk_01
+   kind: screen · shot: reveal (scale) · time: dusk
+   Path route: None: a reveal still up at the gate, not a playable screen.
+   Characters stand: not set yet
+   Place: The road from hub 2 to hub 3 (road_h2_h3)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: Looking up at a tall wooden gate in a high stone wall covered in vines, dusk. The gate stands slightly open and a warm light shows through the gap. A few vine tendrils curl out through the opening toward the path. Lanterns hang from hooks on either side of the gate, one lit, one dark. Purple smoke trails cross the sky above the wall.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+   Camera words to leave out: "looking up". Shot purpose sets the camera.
+
+180. r23_d_greenhouse_day_01
    kind: screen · shot: playable · time: day · planted mystery
    Path route: A side screen: enters at the bottom edge through the long grass; a dead end at the greenhouse.
    Characters stand: Nobody: whoever waters the plant is never seen.
@@ -1642,7 +1679,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A small old greenhouse of wooden frames and glass panes standing alone in the middle of rough meadow, daytime, with no path to it. Most of the panes are cracked or missing, and weeds grow tall all around it. Inside, on a single wooden table, sits one plant in one clay pot, healthy and green. A watering can beside it is still dripping, and there is a wet ring on the table around the pot.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-177. r23_d_shed_day_01
+181. r23_d_shed_day_01
    kind: screen · shot: playable · time: day
    Path route: Enters at the left edge and leaves at the right edge past the shed; the shed door is a side room.
    Characters stand: Nobody fixed.
@@ -1651,7 +1688,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A small wooden garden shed on the edge of a wild meadow, daytime, its door hanging open on one hinge. Tools hang on the outside wall: a spade, a rake, a hoe. A rain barrel by the door. A bench out front with a folded blanket on it. Climbing beans grow all over the roof.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-178. r23_d_shed_interior_day_01
+182. r23_d_shed_interior_day_01
    kind: screen · shot: playable · time: day · planted mystery
    Path route: An interior: enters through the door at the bottom edge, no other way out.
    Characters stand: Nobody fixed.
@@ -1661,7 +1698,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
    Text on screen: "BEANS / MARROW / SUNFLOWER / PEAS / DO NOT" (exact wording; painted in or overlaid is the planning room's call)
 
-179. r23_d_marrow_tunnel_afternoon_01
+183. r23_d_marrow_tunnel_afternoon_01
    kind: screen · shot: playable · time: afternoon
    Path route: Enters at the left edge and leaves at the right edge past the marrow house.
    Characters stand: Whoever lives in the marrow, at its round door.
@@ -1670,7 +1707,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: An enormous marrow, as long as a cottage, lying on its side in a wild vegetable patch, afternoon. It has been hollowed out and turned into a home: a round wooden door in one end, two small round windows cut into its side with curtains, and a little tin chimney poking out of the top with a thread of smoke rising from it. A doormat at the door.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-180. r23_d_overgrown_cart_day_01
+184. r23_d_overgrown_cart_day_01
    kind: screen · shot: playable · time: day
    Path route: Enters at the bottom edge into the clearing; a fight arena, leaving at the top edge once it's cleared.
    Characters stand: Murk creatures among the stalks.
@@ -1679,7 +1716,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A wide clearing in rough meadow, daytime, where a patch of plants has grown wildly out of control. Grey-green stalks as thick as tree trunks have grown up through and around an old wooden cart, lifting it off the ground and holding it in the air. Purple veins run up the stalks. The grass around the patch is flattened. Puddles of purple-black sludge between the stalks.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-181. r23_d_wilted_flower_bridge_day_01
+185. r23_d_wilted_flower_bridge_day_01
    kind: screen · shot: playable · time: day
    Path route: Enters at the left edge and crosses the dead flower over the gully to the right edge.
    Characters stand: Nobody fixed.
@@ -1688,7 +1725,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A small steep-sided stream gully in rough meadow, daytime. A single giant flower, its stem as thick as a tree trunk, has wilted and fallen across the gully, its huge dry grey head resting on the far bank as a bridge. Its dry petals lie scattered in the stream below. Green grass and wild flowers on both banks.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-182. r23_d_well_day_01
+186. r23_d_well_day_01
    kind: screen · shot: playable · time: day · planted mystery
    Path route: A side screen: enters at the bottom edge through the long grass; a dead end at the well.
    Characters stand: Nobody: back in 5 minutes.
@@ -1698,7 +1735,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
    Text on screen: "BACK IN 5 MINUTES" (exact wording; painted in or overlaid is the planning room's call)
 
-183. r23_d_fungus_lantern_dusk_01
+187. r23_d_fungus_lantern_dusk_01
    kind: screen · shot: playable · time: dusk · planted mystery
    Path route: Enters at the left edge and leaves at the right edge along the wood's edge, past the ring of light.
    Characters stand: Nobody: the lantern is the point.
@@ -1707,7 +1744,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: The edge of a wood at dusk. A patch of pale grey fungus grows across the dark ground under the trees in thin overlapping layers. In the middle of the patch, a single lit lantern has been set on a flat stone, and the fungus stops in a neat circle all the way around it, leaving bare earth in the ring of light. Nobody around.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-184. r23_d_camp_night_01
+188. r23_d_camp_night_01
    kind: screen · shot: playable · time: night
    Path route: A rest stop: enters at the bottom edge onto the rise and leaves at the top edge.
    Characters stand: Pip sleeps under the lean-to.
@@ -1718,7 +1755,93 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
 
 ### Hub 3
 
-185. h3_bean_row_afternoon_01
+189. h3_garden_village_day_01
+   kind: screen · shot: establishing · time: day · mood: Tended and green, with something wrong in one corner
+   Path route: None: an establishing still of the garden village, not a playable screen.
+   Characters stand: not set yet
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A village inside a high stone garden wall covered in climbing vines, daytime. Small houses stand among raised beds, trellises and vegetable patches, with paths of packed earth between them. A deep ditch runs across the village, bridged by a thick living vine with its stems woven flat on top. Watering cans sit beside the beds. In one corner the plants along a path have wilted grey and flat, with purple-black stains on the soil; across the path a bean plant has overgrown and swallowed a garden shed, its stalks as thick as tree trunks.
+   Must be visible: The growth mechanic: a tended vine bridge. Both things the murk does to plants: wilting and overgrowth.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+190. h3_show_ground_day_01
+   kind: screen · shot: playable · time: day
+   Path route: The hub screen. Enters at the bottom edge through the main gate in the wall (from r23_wall_approach_morning_01). Lanes leave by the left edge (to the vine ditch), the right edge (to the marrow patch) and the top edge (to the square). A small gate in a hedge on the top side opens into the shade garden.
+   Characters stand: Judge Ermine Fitchwell at the notice board, handing out quests. Villagers at the beds.
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: The show ground in the middle of a village inside a high garden wall, daytime. A square of mown grass ringed by small houses, raised beds and trellises, with packed-earth paths leaving it. On one side, a long open-sided tent with rows of empty trestle tables, each with a blank folded category card. Strings of bunting lie in a heap on one table, not yet hung. A tall wooden notice board stands at the tent's corner. Two of the beds nearest the tent have wilted grey and flat, with purple-black stains on the soil; the rest are green and tidy. Watering cans by the beds.
+   Must be visible: The empty show tent (the hub's goal is getting the village show-ready) and the wilted beds (the murk is here too).
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+   Text on screen: "VILLAGE SHOW / RULES 1 TO 1,000. ASK THE JUDGE." (exact wording; painted in or overlaid is the planning room's call)
+
+191. h3_show_ground_overhead_day_01
+   kind: screen · shot: layout (map) · time: day
+   Path route: None: a layout shot of the whole hub. The paths leaving the green are the routes out.
+   Characters stand: not set yet
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A village inside a high stone garden wall covered in vines, seen from high above, daytime. A square of mown grass with a long open-sided tent in the middle. A main gate in the wall at the bottom. Paths leave the green to the left (to a deep ditch that splits off a far garden with a long greenhouse against the wall), to the right (to vegetable patches and a garden shed), and to the top (to a paved square with a fountain). A small walled garden under a large old tree sits off the green's top side, behind a hedge.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+   Camera words to leave out: "seen from". Shot purpose sets the camera.
+
+192. h3_vine_ditch_day_01
+   kind: screen · shot: playable · time: day
+   Path route: Enters at the right edge from the show ground along the near bank. The ditch runs across the middle of the screen; once the vine is grown, the way crosses it and leaves at the top edge toward the greenhouse.
+   Characters stand: Judge Ermine Fitchwell on the near bank by the notice.
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A deep ditch with steep earth sides running across a village inside a garden wall, daytime, splitting one tended garden from another. On the near bank, a young vine grows from a clay pot of dark soil at the foot of a tall wooden stake, its first shoot just reaching the ditch's edge. On the far bank, a matching bare stake, and beyond it a garden path leading to the long glass roof of a greenhouse against the wall. A full watering can by the near stake. A small wooden notice on a post by the ditch.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+   Text on screen: "NO JUMPING. RULE 9." (exact wording; painted in or overlaid is the planning room's call)
+
+193. h3_greenhouse_overgrown_day_01
+   kind: screen · shot: playable · time: day
+   Path route: Enters at the bottom edge along the path to the nearer door, which stays choked shut until Pip prunes his way in.
+   Characters stand: Judge Ermine Fitchwell on the path by the door.
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A long greenhouse of wooden frames and glass against the inside of a high garden wall, daytime. The plants inside have grown out of control: stems as thick as arms press against the glass, several panes are pushed out and broken, and vines have grown across both doorways and shut them. Leaves and tendrils spill out of the gaps onto the path. Purple-black stains on the soil along the base. A pair of shears hangs on a nail by the nearer door. The beds along the path outside are tidy.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+194. h3_greenhouse_interior_day_01
+   kind: screen · shot: playable · time: day
+   Path route: An interior: enters through the door at the bottom edge; the aisle clears toward the far end as Pip prunes. The lolly-cap item is placed in-engine.
+   Characters stand: Nobody.
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: Inside a long greenhouse, daytime. Stems and leaves fill the aisle between two long benches of clay pots, the pots cracked open by roots. Light comes through the glass in patches between the leaves. At the far end the aisle is choked solid.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+195. h3_marrow_patch_afternoon_01
+   kind: screen · shot: playable · time: afternoon
+   Path route: Enters at the left edge from the show ground; a dead end at the marrow bed.
+   Characters stand: Gastropod Hargreaves beside the raised bed.
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A vegetable patch inside a garden wall, afternoon, the sun getting low over the wall. In the middle, a raised bed of dark soil holds one marrow plant with broad leaves and a single marrow the size of a loaf, resting on straw. A watering can and a blank wooden show label on a stick stand beside it. A garden shed stands at the edge of the patch.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+196. h3_shade_garden_day_01
+   kind: screen · shot: playable · time: day
+   Path route: Enters at the bottom edge through the gate; the path winds through the fungus to the shelter at the top edge. The fungus blocks the path until light pushes it back.
+   Characters stand: The Venerable Shellingham at his shelter's doorway, watching the fungus come.
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: A small walled garden under the spread of a large old tree, daytime, in shade all over. Moss on the paths, ferns and low shade plants in the beds, a stone bench, and a low wooden shelter with a doorway just big enough for a tortoise. Pale grey fungus grows across the ground from the far side in thin overlapping layers, covering half the beds and creeping along the path toward the shelter.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+197. h3_sunflower_square_afternoon_01
+   kind: screen · shot: playable · time: afternoon
+   Path route: Enters at the bottom edge from the village; the far side of the square, at the top edge, is cut off by the fungus and leads on to the finale.
+   Characters stand: Judge Ermine Fitchwell in the sunlit corner, with his rulebook.
+   Place: The garden village (hub 3) (garden_village)
+   Beats: Hub 3: the garden village (hub_3_the_garden_village)
+   Contents: The square of a garden village, afternoon. Small houses face onto a paved square with a dry stone fountain in the middle. Pale grey fungus in thin overlapping layers covers most of the square, over the paving, up the fountain and up the house walls, stopping short of one sunlit corner. A curved line of freshly dug, empty plots runs from that corner, past the edge of the fungus, to the fountain.
+   Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
+
+198. h3_bean_row_afternoon_01
    kind: screen · shot: playable · time: afternoon
    Path route: Enters at the bottom edge from the square (h3_sunflower_square_lidded_afternoon_01). A dead end at the bean plant until it's grown; then the way goes up the stalk to h3_beanstalk_low_01.
    Characters stand: Nobody.
@@ -1727,7 +1850,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A strip of vegetable beds behind a village square, afternoon, but dim under a flat grey ceiling stretched over the rooftops. Rows of bean canes along packed-earth paths. At the top end, a bean plant with stalks as thick as tree trunks has grown over a garden shed and swallowed it. A watering can at its foot.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-186. h3_beanstalk_low_01
+199. h3_beanstalk_low_01
    kind: screen · shot: playable · time: afternoon
    Path route: Enters at the bottom edge from the bean row; the leaves spiral up to leave at the top edge.
    Characters stand: Nobody.
@@ -1736,7 +1859,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: High up a giant bean plant, afternoon, dim. Broad bean leaves as big as rugs spiral round a green stalk as wide as a house. Far below, the roofs, beds and walls of a garden village. Pale grey fungus tendrils hang down onto some of the leaves.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-187. h3_beanstalk_high_01
+200. h3_beanstalk_high_01
    kind: screen · shot: playable · time: afternoon
    Path route: Enters at the bottom edge from h3_beanstalk_low_01; leaves at the top edge to the crown (h3_lid_crown_01).
    Characters stand: Nobody.
@@ -1745,7 +1868,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: The top of a giant bean plant's stalk, just under a flat grey ceiling that hangs close overhead. Broad leaves as big as rugs spiral round the stalk. Little light. Pale grey fungus in thin overlapping layers covers many of the leaves and hangs in strands from above.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-188. h3_lid_crown_01
+201. h3_lid_crown_01
    kind: screen · shot: playable · time: afternoon
    Path route: Enters at the bottom edge from h3_beanstalk_high_01. No other exits until the hole is cut.
    Characters stand: Nobody.
@@ -1757,7 +1880,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
 
 ### Road: hub 3 to hub 4
 
-189. r34_leave_day_01
+202. r34_leave_day_01
    kind: screen · shot: playable · time: day
    Path route: Enters at the bottom edge through the gate from the show ground and leaves downhill at the top edge.
    Characters stand: Nobody.
@@ -1766,7 +1889,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A narrow gate in a high garden wall stands open onto rough grass, daytime. Beyond the wall the ground falls away downhill toward a wide, darker marsh. A worn path runs from the gate down the slope. Behind, over the wall, the tops of trellises and a show tent.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-190. r34_smoke_trails_dusk_01
+203. r34_smoke_trails_dusk_01
    kind: screen · shot: reveal (scale) · time: dusk
    Path route: None: a reveal still of the smoke trails converging, not a playable screen.
    Characters stand: Nobody.
@@ -1775,7 +1898,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A wide view down a long slope over a marsh at dusk. Thin threads of purple smoke drift in from every direction across the sky, all bending the same way, down into a dark basin far below that is filled with purple fog.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-191. r34_swirl_meadow_dusk_01
+204. r34_swirl_meadow_dusk_01
    kind: screen · shot: playable · time: dusk
    Path route: Enters at the bottom edge; a fight arena, leaving at the top edge once it's cleared.
    Characters stand: Swirl-eyed creatures, placed in-engine.
@@ -1784,7 +1907,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: A boggy meadow on a slope at dusk, the grass grey at the edges, reeds and dead trees around it. Purple smoke hangs low over the ground. Trampled patches where creatures have been circling.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-192. r34_rim_night_01
+205. r34_rim_night_01
    kind: screen · shot: playable · time: night
    Path route: Enters at the bottom edge and leaves down the steps into the fog at the top edge.
    Characters stand: Nobody.
@@ -1795,7 +1918,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
 
 ### Hub 4
 
-193. h4_lowmere_overhead_night_01
+206. h4_lowmere_overhead_night_01
    kind: screen · shot: layout (map) · time: night
    Path route: None: a layout shot of the whole arena. Steps down from the rim at the bottom; the lock gate left, the ledge for the band right, silt beds across the floor.
    Characters stand: Nobody.
@@ -1805,7 +1928,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
    Camera words to leave out: "seen from". Shot purpose sets the camera.
 
-194. h4_lowmere_fog_night_01
+207. h4_lowmere_fog_night_01
    kind: screen · shot: playable · time: night
    Path route: Enters at the bottom edge down the steps; the arena has no other exit.
    Characters stand: The general, placed in-engine.
@@ -1814,7 +1937,7 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
    Contents: The floor of a drained basin at night, filled with thick purple fog so only a small circle of ground is clear. Dark silt, shallow pools, the outline of a lock gate faint in the fog to one side.
    Must not be visible: Pip. Any other characters: NPCs are placed in-engine.
 
-195. h4_lowmere_battle_night_01
+208. h4_lowmere_battle_night_01
    kind: screen · shot: playable · time: night
    Path route: Same arena as h4_lowmere_fog_night_01: enters at the bottom edge down the steps, no other exit.
    Characters stand: The band on the ledge, Lodgemoor at the lock wheel, the gardeners at the beds, the general in the middle, all placed in-engine.
@@ -1825,163 +1948,169 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
 
 ## Characters
 
-196. c_firefly_torn
+209. c_firefly_torn
    kind: character
    Record: Firefly (firefly)
    Must show: A firefly, three-quarter view. Small rounded dark body, round tail-light glowing yellow-green, big round eyes, two short antennae, six slender legs. One of her front wings is torn, with a ragged gap through it. A couple of faint bruise marks across her back. She is hovering slightly lopsided.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-197. c_frog_drummer
+210. c_frog_drummer
    kind: character
    Record: The swirl-eyed frog drummer (the_swirl_eyed_frog_drummer)
    Must show: A frog sitting upright behind a short hollow log drum turned on its end. Green skin, wide mouth, big round eyes, webbed hands raised mid-beat over the top of the log.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-198. c_toad_grump
+211. c_toad_grump
    kind: character
    Record: The toad who won't (toad_who_wont)
    Must show: A toad standing upright with arms folded. Brown warty skin, a heavy brow, wide flat mouth turned down at the corners, small eyes. A tuft of moss stuffed in each ear hole.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-199. c_squirrel_postrunner
+212. c_squirrel_postrunner
    kind: character
    Record: The squirrel post-runner, with a letter from home (the_squirrel_post_runner_with_a_letter_from_home)
    Must show: A squirrel standing upright mid-step. Red-brown fur, a big bushy tail, bright eyes. A leather satchel over one shoulder stuffed with rolled letters. In one paw she holds up a folded letter.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-200. c_tadpoles
+213. c_tadpoles
    kind: character
    Record: Win the village over (win_the_village_over)
    Must show: Three small tadpoles side by side, each a round dark head with a short wiggly tail and big round eyes.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-201. c_bulratha
+214. c_mistle
+   kind: character
+   Record: Mistle (the_worried_fairy)
+   Must show: A tiny person-shaped fairy with a pair of wings on her back. Her wings are damp and slightly crumpled and sag a little, as if never quite dry. Her glow is uneven, bright in one patch and dim in another, mid-flicker. Hands wringing, worried face. Hovering low.
+   Isolated, full body, whole and unobstructed: the source for a 3D model.
+
+215. c_bulratha
    kind: character
    Record: Her Moistness Bulratha (her_moistness_bulratha)
    Must show: A large mother frog sitting upright, chin raised, one webbed hand pressed to her chest in distress, looking about. She wears a small woven reed crown.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-202. c_teeterlow
+216. c_teeterlow
    kind: character
    Record: Mr Teeterlow (mr_teeterlow)
    Must show: A very tall, thin grey heron standing hunched and knock-kneed, neck pulled down into his shoulders, looking at the ground, nervous. A little bag hangs over one wing, holding things that fell out of trees: twigs, a pine cone, an acorn cup, a feather.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-203. c_fennick
+217. c_fennick
    kind: character
    Record: Fennick Glissade (fennick_glissade)
    Must show: A kingfisher standing upright on a stump, wings spread like a conductor mid-flourish, beak raised. A thin reed baton held in one wing tip.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-204. c_nutley
+218. c_nutley
    kind: character
    Record: Chairsquirrel Bramwell Nutley (bramwell_nutley)
    Must show: A plump squirrel standing upright, chest out, paws behind his back. Round his neck, a chain of office made of threaded acorn caps.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-205. c_pellicott
+219. c_pellicott
    kind: character
    Record: Treasurer Hazel Pellicott (hazel_pellicott)
    Must show: A thin squirrel standing upright, eyes narrowed, counting on her claws. A small ledger under one arm and a stub of pencil behind her ear.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-206. c_twitch
+220. c_twitch
    kind: character
    Record: Secretary Ondine Twitch (ondine_twitch)
    Must show: A small squirrel standing upright, writing fast with a quill, tail flicking. A long curl of minutes paper trails from her paws to the ground.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-207. c_bog_organ_asleep
+221. c_bog_organ_asleep
    kind: character
    Record: The Bog Organ, whose snoring is the music (the_bog_organ_whose_snoring_is_the_music)
    Must show: A huge ancient creature curled up asleep. Its body is made of tangled reeds and long pale hollow bones. Bone pipes of different lengths stand up from its back like the pipes of an organ. Its large eyes are closed.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-208. c_croaksworth
+222. c_croaksworth
    kind: character
    Record: Archduke Croaksworth (archduke_croaksworth)
    Must show: A frog standing very upright, nose in the air, his skin a little dull and dry. He wears a lopsided reed crown, slightly bigger than his cousin's.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-209. c_spawnbury
+223. c_spawnbury
    kind: character
    Record: Grand Duchess Spawnbury (grand_duchess_spawnbury)
    Must show: A frog standing very upright, nose in the air, her skin glossy and dripping wet. She wears a reed crown with a water lily stuck in it, slightly bigger than her cousin's.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-210. c_lodgemoor
+224. c_lodgemoor
    kind: character
    Record: Bartholomew Lodgemoor (bartholomew_lodgemoor)
    Must show: An old beaver standing upright, a little stooped, grey round the muzzle, a broad flat tail, worn front teeth. A big iron key ring hangs on a cord round his neck.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-211. c_the_clog
+225. c_the_clog
    kind: character
    Record: The Clog (the_clog)
    Must show: A huge blob of glossy purple-black sludge wrapped round and through a big wooden sluice gate it has swallowed: planks, iron bands and a crank wheel show through the sludge. Small glowing purple eyes scattered across it.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-212. c_stilt_licker
+226. c_stilt_licker
    kind: character
    Record: The stilt-lickers (stilt_lickers)
    Must show: A small purple-black sludge creature about the size of a rat, clinging to a short length of wooden stilt with four sucker-tipped legs, a long tongue licking the wood. A bite-shaped notch in the stilt where it has been eating. Two small glowing purple eyes.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-213. c_fitchwell
+227. c_fitchwell
    kind: character
    Record: Judge Ermine Fitchwell (judge_ermine_fitchwell)
    Must show: A stoat standing very upright, long thin body, short legs, black tip to his tail, chin up, eyes narrowed and suspicious. A huge thick rulebook held open in both paws.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-214. c_hargreaves
+228. c_hargreaves
    kind: character
    Record: Gastropod Hargreaves, Esquire (gastropod_hargreaves)
    Must show: A large slug, front end raised, earnest eyes on stalks, a tiny satisfied smile. He wears a neat little bow tie.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-215. c_shellingham
+229. c_shellingham
    kind: character
    Record: The Venerable Shellingham (venerable_shellingham)
    Must show: A very old tortoise sitting perfectly still, deeply wrinkled neck, cloudy calm eyes, a worn and chipped shell.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-216. c_murk_blob
+230. c_murk_blob
    kind: character
    Record: Murk forces (murk_forces)
    Must show: A wobbling knee-high lump of glossy purple-black sludge, partly see-through, with things it has swallowed suspended inside it: an old boot, a teacup, a fish skeleton and a single lily pad. A wide lopsided mouth full of mismatched flat teeth that look like they came from several different animals. Six small glowing purple eyes in no particular arrangement. A dribble running down one side.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-217. c_murk_blob_stack
+231. c_murk_blob_stack
    kind: character
    Record: Murk forces (murk_forces)
    Must show: A tall wobbling tower of five purple-black sludge blobs stacked on top of each other and partly melted together. Each blob has its own lopsided mouth of mismatched flat teeth and its own scatter of small glowing purple eyes, all looking in different directions. Swallowed objects float inside the sludge: a spoon, a wooden bucket, a garden gnome's hat. The bottom blob is squashed flat and sweating sludge.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-218. c_murk_brute
+232. c_murk_brute
    kind: character
    Record: Murk forces (murk_forces)
    Must show: A huge hulking creature made of thick purple-black sludge in the shape of a hunched gorilla, wearing a half-dissolved upturned rowing boat on its head like a helmet. Its fists are great clumps of swallowed rocks and tree roots held together with sludge. A row of glowing purple eyes runs down its spine instead of on its face; its face is a smooth blank lump with a single small mouth. A broken oar is stuck through one shoulder. Sludge drips from its knuckles.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-219. c_murk_brute_reed
+233. c_murk_brute_reed
    kind: character
    Record: Murk forces (murk_forces)
    Must show: A huge hunched gorilla-shaped mass of purple-black sludge with a whole clump of reeds, cattails and a dead tree stump growing out of its back, a frog-shaped hollow in its chest where something escaped. Its arms are so long its knuckles drag. A dozen glowing purple eyes peer out from among the reeds on its back. Its mouth is a long horizontal slit across its stomach.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-220. c_murk_wraith
+234. c_murk_wraith
    kind: character
    Record: Murk forces (murk_forces)
    Must show: A very tall thin floating shape of purple-black smoke and sludge with no legs, its lower half trailing into wisps. Eight long thin arms like heron necks, jointed in too many places. From one bony finger dangles a stolen seed-pod lantern on twine, glowing purple instead of its normal colour. Its head is a hollow hood with nothing inside but two glowing purple eyes set far too close together.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-221. c_murk_wraith_choir
+235. c_murk_wraith_choir
    kind: character
    Record: Murk forces (murk_forces)
    Must show: A tall floating column of purple-black smoke and sludge with no legs, its lower half trailing into wisps. Its body is made of five hollow faces stacked one above the other like a totem pole, each with a wide-open round mouth as if singing, each with a single glowing purple eye. Thin wispy arms trail from the sides like ribbons. One of the mouths has a reed pipe stuck in it sideways.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-222. c_general_p2
+236. c_general_p2
    kind: character
    Record: The general (the giant warrior) (the_general)
    Must show: A giant shroom warrior standing full height: a broad brown mushroom cap, scarred, rusty armour, a spiked mace held lowered. Burn scars across his cap and armour from the blast.
@@ -1989,62 +2118,62 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
 
 ## Items, props and pickups
 
-223. p_ice_cream_tub
+237. p_ice_cream_tub
    kind: item
    Belongs to: Ice cream (ice_cream)
    Must show: A round ice cream tub with a lid, plain with no label, a little frost on its side.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-224. p_fresh_reed
+238. p_fresh_reed
    kind: item
    Belongs to: Win the village over (win_the_village_over)
    Must show: A single long fresh green reed with a thick hollow stem, cut cleanly at one end.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-225. p_instrument_string
+239. p_instrument_string
    kind: item
    Belongs to: Win the village over (win_the_village_over)
    Must show: A long coiled shiny instrument string with a small knot at one end and a few bits of twig and moss caught in the coil.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-226. p_lily_drum_skin
+240. p_lily_drum_skin
    kind: item
    Belongs to: Win the village over (win_the_village_over)
    Must show: A giant round lily leaf, dried flat and stiff like a drum skin.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-227. p_bunting_piece
+241. p_bunting_piece
    kind: item
    Belongs to: Win the village over (win_the_village_over)
    Must show: A short string of triangular cloth bunting in mixed colours, five flags long, slightly muddy.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-228. p_crate_of_pots
+242. p_crate_of_pots
    kind: item
    Belongs to: Win the village over (win_the_village_over)
    Must show: A wooden crate piled high with clay pots, metal pans and ladles poking out of the top at different angles.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-229. p_seed_pod_lantern
+243. p_seed_pod_lantern
    kind: item
    Belongs to: Monarch's Wallow village (monarchs_wallow_village)
    Must show: A hanging lantern made from a large dried seed pod with small holes cut in it, glowing from inside, on a short loop of twine.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-230. p_letter_peach
+244. p_letter_peach
    kind: item
    Belongs to: The squirrel post-runner, with a letter from home (the_squirrel_post_runner_with_a_letter_from_home)
    Must show: A folded paper letter, sealed with a blob of wax, slightly crumpled. Handwritten on the front: "For a peach on legs".
    Isolated, full body, whole and unobstructed: the source for a 3D model.
    Text on screen: "For a peach on legs" (exact wording; painted in or overlaid is the planning room's call)
 
-231. p_crank_handle
+245. p_crank_handle
    kind: item
    Belongs to: The stilt village (hub 2) (stilt_village)
    Must show: A heavy iron crank handle, L-shaped, with a square socket at one end and a worn wooden grip at the other.
    Isolated, full body, whole and unobstructed: the source for a 3D model.
 
-232. p_oar
+246. p_oar
    kind: item
    Belongs to: The stilt village (hub 2) (stilt_village)
    Must show: A single wooden rowing oar, its blade chipped at one corner and a strip of rope wrapped around the handle.
@@ -2052,144 +2181,112 @@ For the flow-assets skill: each numbered item is a name (use it as the image tit
 
 ## Cinematics
 
-233. fb_chase_day_01
+247. fb_chase_day_01
    kind: cinematic · time: day
    What happens: A meadow at the edge of a small village, daytime. A freestanding ornate door with a frame of lit round light bulbs, gold trim and red velvet panels stands open on its own in the grass, and bright white light pours out of the doorway. Pip runs toward the open door, upright on two legs, a polka-dot knapsack on a stick over his shoulder. A few metres behind him a firefly flies after him with her tail-light glowing bright, front legs reaching out.
    In shot: Pip (pip), Firefly (firefly), The knapsack (knapsack)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-234. fb_vanish_day_01
+248. fb_vanish_day_01
    kind: cinematic · shot: reveal (scale) · time: day
    What happens: A freestanding ornate door in a grassy meadow, daytime, frame lined with lit round bulbs, gold trim, red velvet panels. The doorway is filled with swirling white light. Pip, polka-dot knapsack on a stick, is halfway through the doorway, his back half and ball tail still visible, the rest swallowed by light. Just behind him a glowing firefly lunges forward with her front legs outstretched, a hand's width from his tail.
    In shot: Pip (pip), Firefly (firefly), The knapsack (knapsack)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-235. fb_jammed_day_01
+249. fb_jammed_day_01
    kind: cinematic · time: day
    What happens: A freestanding ornate door in a grassy meadow, daytime, now shut. Half the round light bulbs on its frame are dark and the others are flickering. The door handle is bent. A firefly with a glowing tail-light is pressed against the closed door, all six legs pushing on the red velvet panel, wings spread wide. A few scuff marks on the grass in front of the door.
    In shot: Firefly (firefly)
 
-236. fb_firefly_arrives_night_01
+250. fb_firefly_arrives_night_01
    kind: cinematic · time: night
    What happens: Dark marshland at night, flat and wide, reeds and black pools, thin mist on the water. Hanging in the air above a pool is an upright split of white light, the shape of a doorway, with no door or frame. A firefly tumbles out of the light head over tail, her tail-light glowing. No moon. A line of low hills far away on the horizon.
    In shot: Firefly (firefly)
 
-237. fb_firefly_murk_night_01
+251. fb_firefly_murk_night_01
    kind: cinematic · time: night
    What happens: Dark marshland at night. A firefly flies low over black water between tall reeds. Thick purple-black sludge-like tendrils rise out of the pools on both sides and curl toward her, and faint wisps of her light are being pulled off her tail into them. Her tail-light is down to a faint flicker. Her wings are ragged.
    In shot: Firefly (firefly), Murk (murk)
 
-238. fb_firefly_murk_night_02
+252. fb_firefly_murk_night_02
    kind: cinematic · shot: layout (map) · time: night
    What happens: Marshland at night seen from high above. A maze of black pools and reed beds. Patches of purple-black sludge sit in many of the pools, some with tendrils reaching up. In the middle of the frame a single tiny point of faint yellow-green light, a firefly, crosses between them. No other light anywhere.
    In shot: Firefly (firefly), Murk (murk)
    Camera words to leave out: "seen from", "middle of the frame". Shot purpose sets the camera.
 
-239. h1_barrow_start_afternoon_01
+253. h1_barrow_start_afternoon_01
    kind: cinematic · time: afternoon
    What happens: A start line of painted planks on a muddy race track at the edge of a village in a marsh, afternoon. A banner on two poles above the line reads "BARROW RACE". Three wooden wheelbarrows wait at the line. Pip sits in the middle barrow, gripping its front edge and leaning forward. Frogs, squirrels and toads in small wooden stands along the track, cheering.
    In shot: Pip (pip)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
    Text on screen: "BARROW RACE" (exact wording; painted in or overlaid is the planning room's call)
 
-240. h1_barrow_finish_win_afternoon_01
+254. h1_barrow_finish_win_afternoon_01
    kind: cinematic · time: afternoon
    What happens: A finish line of painted planks on a muddy race track at the edge of a village in a marsh, afternoon, with bunting on two poles. A wooden wheelbarrow has just crossed the line with its front wheel in the air. Pip is standing up in it with both arms raised. Frogs, squirrels and toads in the stands throw their hats.
    In shot: Pip (pip)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-241. h1_barrow_finish_loss_afternoon_01
+255. h1_barrow_finish_loss_afternoon_01
    kind: cinematic · time: afternoon
    What happens: A muddy race track just short of a finish line of painted planks at the edge of a village in a marsh, afternoon. A wooden wheelbarrow is stuck nose-down in a deep puddle, its wheel spinning in the air. Pip is sitting in the puddle beside it covered in mud, grinning. Two other barrows are past the line. Frogs, squirrels and toads in the stands laughing and clapping.
    In shot: Pip (pip)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-242. h1_organ_rears_night_01
+256. h1_organ_rears_night_01
    kind: cinematic · shot: reveal (scale) · time: night
    What happens: A village courtyard at night. In the middle of a very shallow pond, a huge creature that was lying asleep in the water is rearing up onto its legs, water streaming off its belly. Its body is made of tangled reeds and long pale hollow bones, with bone pipes of different lengths standing up from its back like an organ, purple mist bursting from them. Its two large eyes are open with purple swirls in them. On the flagstones at the pond's edge in the foreground Pip stands with his knapsack on a stick, looking up. A firefly with one torn wing hovers beside him, glowing.
    In shot: The Bog Organ, whose snoring is the music (the_bog_organ_whose_snoring_is_the_music), Pip (pip), Firefly (firefly), The knapsack (knapsack)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
    Camera words to leave out: "in the foreground", "looking up". Shot purpose sets the camera.
 
-243. h1_organ_wrong_tune_night_01
+257. h1_organ_wrong_tune_night_01
    kind: cinematic · time: night
    What happens: A village courtyard at night. In the middle of a very shallow pond a huge creature of reeds and pale hollow bones stands swaying on its legs in the water, purple mist bursting from its bone pipes. Its eyes have purple swirls. The village lanterns are dark. Lumpy purple-black sludge creatures crawl across the flagstones around the pond. Pip stands at the pond's edge with a glowing firefly beside him.
    In shot: The Bog Organ, whose snoring is the music (the_bog_organ_whose_snoring_is_the_music), Pip (pip), Firefly (firefly), Murk forces (murk_forces)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-244. h1_organ_back_in_time_night_01
+258. h1_organ_back_in_time_night_01
    kind: cinematic · time: night
    What happens: A village courtyard at night. Every seed-pod lantern around the courtyard is lit again. Frogs, squirrels, toads and fairies stand around the edge of a very shallow pond playing reed pipes, log drums and strings, and a grumpy toad stamps his foot. In the middle of the pond a huge creature of reeds and pale hollow bones is lying back down in the shallow water, which laps around its belly and legs, its eyes half-closed and clear, the last wisps of purple mist leaving its pipes. Pip stands at the water's edge with a glowing firefly beside him.
    In shot: The Bog Organ, whose snoring is the music (the_bog_organ_whose_snoring_is_the_music), Pip (pip), Firefly (firefly), The swirl-eyed frog drummer (the_swirl_eyed_frog_drummer)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-245. h3_lid_closes_afternoon_01
+259. h3_lid_closes_afternoon_01
    kind: cinematic · time: afternoon
    What happens: A sunlit village square with a dry stone fountain and a curved line of tall sunflowers. Beyond the garden walls, pale grey fungus spills over the crown of a big old tree and spreads across the sky, roof to roof, until it closes overhead. Pip, a firefly and a stoat in a judge's collar look up.
    In shot: Pip (pip), Firefly (firefly), Judge Ermine Fitchwell (judge_ermine_fitchwell)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-246. h3_sun_through_lid_afternoon_01
+260. h3_sun_through_lid_afternoon_01
    kind: cinematic · time: afternoon
    What happens: Pip sits on top of an enormous bean plant high above a walled garden village, in full sun, a firefly glowing on the end of his nose. Around him a torn grey ceiling shrivels away from the light, and dry grey flakes drift down over the roofs, a show tent and a square of sunflowers.
    In shot: Pip (pip), Firefly (firefly)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-247. h4_general_waits_night_01
+261. h4_general_waits_night_01
    kind: cinematic · shot: reveal (scale) · time: night
    What happens: A drained basin at night filled with purple fog. The fog parts in the middle to show a huge mushroom warrior with a scarred brown cap, rusty armour and a spiked mace, standing in the silt, purple smoke coiling round the mace and into him. At the top of rough steps on the rim in the foreground, Pip stands with his knapsack on a stick, and a firefly with one torn wing glows beside him.
    In shot: The general (the giant warrior) (the_general), Pip (pip), Firefly (firefly)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
    Camera words to leave out: "in the foreground". Shot purpose sets the camera.
 
-248. h4_help_arrives_night_01
+262. h4_help_arrives_night_01
    kind: cinematic · time: night
    What happens: The rim of a drained, fog-filled basin at night. Along the rim a band starts to play, lanterns lighting: a kingfisher leading, a frog on a hollow log drum, squirrels and fairies with reed pipes. On the water by an old lock gate, a cargo barge with two frogs in fine clothes arguing at the bow and an old beaver holding a large iron key. Along the far rim, a stoat in a judge's robe holding a rulebook, with villagers carrying seed sacks. Below them in the silt, Pip and a dim firefly look up.
    In shot: Fennick Glissade (fennick_glissade), The swirl-eyed frog drummer (the_swirl_eyed_frog_drummer), Archduke Croaksworth (archduke_croaksworth), Grand Duchess Spawnbury (grand_duchess_spawnbury), Bartholomew Lodgemoor (bartholomew_lodgemoor), Judge Ermine Fitchwell (judge_ermine_fitchwell), Pip (pip), Firefly (firefly)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
 
-249. h4_general_twitch_night_01
+263. h4_general_twitch_night_01
    kind: cinematic · shot: insert (close detail) · time: night
    What happens: Close on a huge mushroom warrior's head and shoulders at night, scarred brown cap, rusty armour. He has stopped dead mid-swing, mace raised, head cocked to one side as if listening. Purple fog around him.
    In shot: The general (the giant warrior) (the_general)
 
-250. h4_general_escapes_night_01
+264. h4_general_escapes_night_01
    kind: cinematic · time: night
    What happens: A drained basin at night. A huge beaten mushroom warrior drags the purple fog round himself like a cloak, and the whole bank of fog rolls up and over the rim and away across the marsh, leaving the basin clear. Pip stands in the silt with a sword lowered, watching it go, a firefly glowing beside him.
    In shot: The general (the giant warrior) (the_general), Pip (pip), Firefly (firefly)
    Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.
-
-## Held back: stale
-
-Written before the records they come from last changed. Don't generate these until Mike has refreshed them in the Story Room.
-
-- r23_wall_approach_morning_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- r23_wall_wilt_afternoon_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- r23_vine_gap_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- r23_vine_gap_grown_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- r23_first_sight_dusk_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_garden_village_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_show_ground_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_show_ground_ready_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_show_ground_overhead_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_vine_ditch_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_vine_ditch_grown_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_greenhouse_overgrown_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_greenhouse_pruned_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_greenhouse_interior_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_marrow_patch_afternoon_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_marrow_prize_afternoon_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_marrow_overgrown_afternoon_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_shade_garden_day_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_sunflower_square_afternoon_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-- h3_sunflower_square_lit_afternoon_01: Hub 3: the garden village (hub_3_the_garden_village) changed since it was written
-
-## Held back: Pip in shot
-
-Pip comes only from his Blender rig until docs/DECISIONS.md says otherwise, so these aren't for Flow yet.
-
-- c_mistle (character): A tiny person-shaped fairy with a pair of wings on her back, about as big as one of Pip's ears. Her wings are damp and s…
-- c_mistle_steady (character): A tiny person-shaped fairy with a pair of wings on her back, about as big as one of Pip's ears. Her wings are still damp…
 
 ## Held back: states
 
@@ -2215,8 +2312,15 @@ Variants made by editing their source image. Parked on the board until the slice
 - r23_fork_dusk_01: "dusk" of r23_fork_morning_01. Change the time to dusk. Add two thin trails of purple smoke crossing the sky, heading the same way.
 - r23_a_orchard_dusk_01: "dusk" of r23_a_orchard_morning_01. Change the time to dusk with long orange light between the trees.
 - r23_c_terraces_top_dusk_01: "dusk, from the top" of r23_c_terraces_morning_01. Change the time to dusk. Add a view from the top of the steps: a long high garden wall covered in vines on the skyline ahead.
+- r23_vine_gap_grown_day_01: "grown" of r23_vine_gap_day_01. Make the vine green and thick, grown right across the ditch from the near stake to the far stake, forming a bridge with a flat woven top. Make the watering can wet with water dripping from its spout.
 - r23_d_overgrown_cart_night_01: "night" of r23_d_overgrown_cart_day_01. Change the time to night. Make the purple veins in the stalks glow faintly.
 - r23_d_camp_dawn_01: "dawn" of r23_d_camp_night_01. Change the time to dawn. Make the fire cold with a thin line of smoke still rising. Add mist over the marsh below.
+- h3_show_ground_ready_day_01: "show-ready" of h3_show_ground_day_01. Hang the bunting round the tent. Fill the tables with entries: jars, vegetables, flowers, a cake under a cloth, a few with rosettes. The wilted beds are green again, the stains gone.
+- h3_vine_ditch_grown_day_01: "grown" of h3_vine_ditch_day_01. The vine has grown thick and green across the ditch from the near stake to the far stake, its stems woven flat on top into a bridge with a rail of twisting tendrils. Roots have cracked the clay pot.
+- h3_greenhouse_pruned_day_01: "pruned" of h3_greenhouse_overgrown_day_01. The vines across the nearer door are cut back to stumps and the door stands open. Cut stems lie in a heap on the path.
+- h3_marrow_prize_afternoon_01: "prize" of h3_marrow_patch_afternoon_01. The marrow is three times the size, long and evenly striped, the straw flattened under it. The show label now has a rosette pinned to it.
+- h3_marrow_overgrown_afternoon_01: "overgrown" of h3_marrow_patch_afternoon_01. The marrow has grown huge and out of shape, its vine wrapped through the shed, which has caved in under it. Purple-black stains on the soil round the bed.
+- h3_sunflower_square_lit_afternoon_01: "lit" of h3_sunflower_square_afternoon_01. A line of tall sunflowers stands in the plots, each head turned toward the next. Sunlight reaches the fountain, and the fungus has shrunk back from the lit ground.
 - h3_sunflower_square_lidded_afternoon_01: "lidded" of h3_sunflower_square_lit_afternoon_01. The sky over the square is gone behind a flat grey ceiling and the light is dim. The sunflowers hang their heads, and the fungus has crept back over the paving.
 - h3_bean_row_grown_afternoon_01: "grown" of h3_bean_row_afternoon_01. The bean plant has shot straight up out of frame into the grey, with broad leaves spiralling round its stalk like steps.
 - h3_lid_crown_cut_01: "cut" of h3_lid_crown_01. A long slit in the grey overhead, with sunlight pouring through onto the leaves and the grey curling back from its edges.
@@ -2225,6 +2329,7 @@ Variants made by editing their source image. Parked on the board until the slice
 - c_firefly_bright: "bright" of c_firefly_torn. Wing mended, no bruises, tail-light glowing bright; hovering level.
 - c_firefly_dim: "dim" of c_firefly_torn. Tail-light almost out, tired eyes, drooping antennae; sitting on the ground instead of hovering.
 - c_frog_drummer_swirl: "hypnotised" of c_frog_drummer. A purple spiral swirl in each eye; hands resting on the drum.
+- c_mistle_steady: "steady" of c_mistle. Glow steady and even all over, calm face, hovering level; wings still damp.
 - c_bog_organ_swirl: "hypnotised" of c_bog_organ_asleep. Reared up, eyes open with purple spiral swirls, purple mist from the tops of the pipes.
 - c_lodgemoor_swirl: "hypnotised" of c_lodgemoor. A purple spiral swirl in each eye, slack face, paws hanging.
 - c_the_clog_drained: "drained" of c_the_clog. Shrunk and sagging, slumped over the gate, eyes drooping, more of the gate showing.
