@@ -1,0 +1,23 @@
+{
+ "painting": "assets/screens/marsh/marsh_willow_bg.jpg",
+ "depth": "tools/depth/comfy/marsh/marsh_depth_dav2l.png",
+ "groups": {
+  "fronds": {
+   "near": 7, "hue": [50, 170],
+   "boxes": [[780, 0, 1920, 540]],
+   "minus_masks": ["tools/depth/comfy/marsh/marsh_sam3_willow_tree_trunk_mask.png", "tools/depth/comfy/marsh/marsh_sam3_tree_roots_mask.png"]
+  },
+  "sway": {
+   "near": 5,
+   "boxes": [[0, 420, 900, 1080], [1720, 700, 1920, 900]],
+   "minus_boxes": [[800, 1040, 1920, 1080]],
+   "minus_masks": ["tools/depth/comfy/marsh/marsh_sam3_tree_roots_mask.png"]
+  },
+  "ponds": {
+   "hue": [185, 235], "min_sat": 0.25, "min_val": 0.35,
+   "boxes": [[0, 195, 1920, 1080]],
+   "minus": ["fronds", "sway"], "grow": 2,
+   "open": 1, "close": 4, "fill": true, "fill_max": 3000
+  }
+ }
+}
