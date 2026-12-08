@@ -18,7 +18,7 @@ Source: the Story Room export in `data.json` (handover `ho-20261208-0136-010b11`
 | Depth hold | Shakker-Labs Union Pro 2.0 ControlNet, strength 0.7, ending at 0.8, fed a depth map |
 | Size | 16:9, full HD in the end |
 
-Two things to confirm against Mike's ComfyUI workflow, because the exact wording isn't in the repo: the suffix text after "vibrant rich colours, bright saturated greens" (only that stretch of it is recorded), and how the image is sized up to 1920×1080.
+Confirmed by the repaint thread (PR 20): the suffix above is exactly the wording it used for the boardwalk and stream. Sizing: `tools/screens/flux_repaint.py` paints at 1920×1088 (FLUX wants multiples of 16) with the depth map padded 4 px top and bottom, then crops to 1920×1080. New screens should be sized the same way.
 
 ### What the trials taught (project memory, 2026-12-08)
 
