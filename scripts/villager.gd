@@ -142,12 +142,31 @@ func blocks(point: Vector2) -> bool:
 
 ## Whether Pip is close enough to talk: ground distance between their feet, in Pip-heights.
 func in_talk_range() -> bool:
-	if _pip == null or screen == null or ScreenChanger.busy:
+	if ScreenChanger.busy:
 		return false
+	var d := pip_distance()
+	return d >= 0.0 and d <= talk_range
+
+
+## Ground distance between his feet and Pip's, in Pip-heights at his depth (the measure his ranges use).
+## -1 when there's no Pip or screen to measure on.
+func pip_distance() -> float:
+	if _pip == null or screen == null:
+		return -1.0
 	var to := _pip.global_position - global_position
 	var vf: Variant = _pip.get("vertical_factor")
 	to.y /= vf if vf != null else 1.0
-	return to.length() <= talk_range * screen.height_at(global_position.y)
+	return to.length() / screen.height_at(global_position.y)
+
+
+## Walking aside after waking (MoleMusic holds the full track until he's there).
+func is_walking() -> bool:
+	return _walking_to != null
+
+
+## A conversation with him is open.
+func is_talking() -> bool:
+	return _box != null
 
 
 func _talk(id: String) -> void:

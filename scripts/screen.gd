@@ -31,6 +31,8 @@ var camera: Camera2D
 
 
 func _ready() -> void:
+	# The slice's music starts with the first screen and plays on through every change (Music).
+	Music.ensure(self)
 	var exit_nodes := get_node_or_null("Exits")
 	if exit_nodes:
 		for node in exit_nodes.get_children():
