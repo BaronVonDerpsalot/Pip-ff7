@@ -9,9 +9,9 @@ One copy is live at a time. While the twin is in use, don't write in the origina
 1. Publish the app as a new artifact on this account. The page is `tools/story_room/index.html` in this repo, or `app/index.html` from the newest handover pack if that's newer (the pack's copy is always the version the original was running). Title it "Story Room (twin)".
 2. Declare its capabilities, after publishing, exactly as the original has them:
    ```json
-   {"artifact":{},"mcp":{"servers":[{"server":"Google Drive","tools":["create_file","search_files","download_file_content"]}]},"assets":{},"db":{"rules":[{"path":"","read":"owner","write":"owner"},{"path":"shared_entries","read":"view","write":"owner"},{"path":"ideas","read":"admin","write":"admin"},{"path":"requests","read":"admin","write":"admin"}]},"downloads":{},"sample":{},"user":{}}
+   {"artifact":{},"mcp":{"servers":[{"server":"Google Drive","tools":["create_file","search_files","download_file_content","trash_file"]}]},"assets":{},"db":{"rules":[{"path":"","read":"owner","write":"owner"},{"path":"shared_entries","read":"view","write":"owner"},{"path":"ideas","read":"admin","write":"admin"},{"path":"requests","read":"admin","write":"admin"}]},"downloads":{},"sample":{},"user":{}}
    ```
-   The twin has one capability the original doesn't: `artifact`, which lets it republish its own page (below). The original leaves it off, because only Claude publishes the original. Both declare `mcp` with Google Drive's three tools, for the Drive drop (below).
+   The twin has one capability the original doesn't: `artifact`, which lets it republish its own page (below). The original leaves it off, because only Claude publishes the original. Both declare `mcp` with Google Drive's four tools, for the Drive drop (below).
 3. Don't share the twin with anyone. Christine's spoiler-free view belongs to the original; the twin never writes to it.
 
 ## Keeping the twin's page up to date (8 Dec 2026)
@@ -61,7 +61,7 @@ The same round trip without carrying files: each account's own Google Drive conn
 - Original: Room → Hand over… → **Send to Drive**. Uploads the pack's `data.json` as `Pip Story Room handover <id>.json`, and the page as `Pip Story Room page <build>.html` unless that build is already there.
 - Twin (or an empty room): Room → Twin → **Fetch from Drive**. Reads the newest handover; if its `app_build` differs from this page, also reads the matching page file. Then the usual load card (with its preview), then the page offer. If the newest handover is the one already loaded, it goes straight to the page offer, or says everything is current.
 - Twin: **Send changes back to Drive** writes `Pip Story Room return <handover> <stamp>.json`. Original: Room → Bring changes back → **Fetch from Drive** opens the newest one as import cards.
-- Nothing on Drive is overwritten or deleted: every send is a new file and the newest wins. Old ones can be binned by hand in Drive.
+- Nothing on Drive is overwritten: every send is a new file and the newest wins. After each send the page bins older copies to Drive's trash (restorable for 30 days): it keeps the newest 10 handovers, 10 returns (binned by the twin when it sends one) and 3 pages, never the newest of each nor the page the handover it just sent needs (`drvPrune`, `DRV_KEEP`, `DRV_KEEP_PAGES`). If binning fails, the send still counts.
 - Uploads go as a file argument (`$file`) where the viewer supports it, otherwise inline text up to about 900 KB (bigger says to use the zip). Downloads read the base64 from whatever field the connector returns.
 - Every Drive failure says what fixes it (connect Drive, reconnect, allow it for this page, or use the zip), by error code.
 - Guests never see any of it, and the page never touches `mcp` until an owner presses a Drive button.
