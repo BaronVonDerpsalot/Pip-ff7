@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Story Room</title>
+<meta name="claude:search" content="A phone-first writers' room for planning a series of short games: a story bible, ordered story beats, scene scripts, open questions and story flags. You capture ideas, write and read scenes, and track what the game remembers. A clean app layout with tabs along the bottom, like a narrative design tool or story bible.">
 <meta name="theme-color" content="#5537c9">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%235537c9%22/%3E%3Crect x=%222%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%229%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%227%22 y=%226%22 width=%222%22 height=%227%22 fill=%22%2333228a%22/%3E%3Crect x=%222%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%229%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%223%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%223%22 y=%229%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%229%22 width=%222%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2212%22 y=%221%22 width=%221%22 height=%223%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2211%22 y=%222%22 width=%223%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2212%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%23fff6cf%22/%3E%3Crect x=%2214%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%229%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%235537c9%22/%3E%3Crect x=%222%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%229%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%227%22 y=%226%22 width=%222%22 height=%227%22 fill=%22%2333228a%22/%3E%3Crect x=%222%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%229%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%223%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%223%22 y=%229%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%229%22 width=%222%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2212%22 y=%221%22 width=%221%22 height=%223%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2211%22 y=%222%22 width=%223%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2212%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%23fff6cf%22/%3E%3Crect x=%2214%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%229%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3C/svg%3E">
@@ -247,6 +248,24 @@ label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 5px}
 .lineed summary{cursor:pointer;padding:4px 0}
 .flagrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .flagrow input{font-size:14px;padding:8px 10px}
+.flagsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.flagsug:empty{display:none}
+.flagsug button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:38px;padding:4px 12px;font-size:14px;font-family:inherit}
+.flagsug button.new{border-style:dashed;color:var(--muted)}
+.flagsug .hint{font-size:13px;color:var(--muted);padding:2px 0}
+.fl{font-size:13px;color:var(--muted);line-height:1.5}
+.fl a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.fl b{font-weight:600;color:var(--ink)}
+.flagrows{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.flagcard{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px}
+.flagcard .fid{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;color:var(--ink)}
+.flagcard .fmean{font-size:15px}
+.flagcard .fmean.none{color:var(--muted);font-style:italic}
+.flagcard .fcount{font-size:13px;color:var(--muted)}
+.flaguse{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line);padding:9px 2px}
+.flaguse .src{font-size:13px;color:var(--muted)}
+.flaguse .txt{font-size:15px}
+h1.flagh{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:20px;overflow-wrap:anywhere}
 .scenehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .scenehead h2{margin:18px 0 6px;font-size:17px}
 /* tab sub-menus */
@@ -479,6 +498,28 @@ select.scmore{flex:none;width:auto;font-size:14px;color:var(--muted);padding:5px
 @media (prefers-reduced-motion:reduce){.tnext{animation:none}}
 .rdflag{display:inline-block;align-self:flex-start;font:600 12px var(--mono);color:var(--muted);background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .rdflag.warn{color:var(--maybe)}
+.rdflag.bad{color:var(--danger);border-color:var(--danger)}
+.pttray{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.ptchip{font:600 12px var(--mono);border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:3px 9px;overflow-wrap:anywhere}
+.ptchip.maybe{border-style:dashed;color:var(--maybe)}
+.ptchip.hit{border-color:var(--accent);color:var(--accent)}
+.ptbtn{position:relative;width:auto;min-width:40px;padding:0 8px;grid-auto-flow:column;gap:3px;font-size:16px}
+.ptbtn span{font:600 12px var(--mono)}
+.ptbtn[aria-pressed="false"]{opacity:.6}
+.ptrows{display:flex;flex-direction:column}
+.ptrow{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ptdot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--danger)}
+.ptrow.amber .ptdot{background:var(--maybe)}
+.ptrow .main{flex:1;min-width:0}
+.ptmsg{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.ptrow .flaguse{border-bottom:0;padding:4px 0 0}
+.ptamb summary{cursor:pointer;list-style:none}.ptamb summary::-webkit-details-marker{display:none}
+.ptamb summary h2{display:inline}
+.ptamb summary h2::after{content:" ▾";color:var(--muted);font-size:14px}
+.ptamb:not([open]) summary h2::after{content:" ▸"}
+h2 .n{display:inline-block;min-width:22px;text-align:center;border:1px solid var(--line);border-radius:999px;font-size:13px;padding:0 6px;margin-left:4px;vertical-align:middle}
+h2 .n.bad{color:var(--danger);border-color:var(--danger)}h2 .n.amb{color:var(--maybe);border-color:var(--maybe)}
+.banner.okb{border-color:var(--ok);color:var(--ok)}
 .rdafter{display:flex;gap:6px;flex-wrap:wrap}
 .rdcardx{margin:auto 0;text-align:center;padding:20px 6px}
 .rdcardx h1{font-size:28px;margin:6px 0 8px}
@@ -622,7 +663,7 @@ p.imwarn{margin:2px 0 6px}
 
 <script>
 "use strict";
-const COL = {games:"games", entries:"entries", beats:"beats", scenes:"scenes", loose:"loose_ends", inbox:"inbox", pitches:"pitches", changes:"claude_changes", aliases:"aliases", specs:"specs", manifest:"asset_manifest"};
+const COL = {games:"games", entries:"entries", beats:"beats", scenes:"scenes", loose:"loose_ends", inbox:"inbox", pitches:"pitches", changes:"claude_changes", aliases:"aliases", specs:"specs", manifest:"asset_manifest", flags:"flags"};
 const MANIFEST_COL="asset_manifest";
 const KINDS = [["character","Character","◉"],["place","Place","▲"],["item","Item","◆"],["faction","Faction","✦"],["lore","Lore / rule","¶"],["event","Event","✶"],["joke","In-joke","☺"]];
 const KIND = Object.fromEntries(KINDS.map(k=>[k[0],{label:k[1],g:k[2]}]));
@@ -632,7 +673,7 @@ const LE_KIND = Object.fromEntries(LE_KINDS);
 const TYPE_LABEL = {entries:"Entry", beats:"Beat", scenes:"Scene", loose:"Loose end", inbox:"Inbox", games:"Game"};
 
 const S = {
-  games:{}, entries:{}, beats:{}, scenes:{}, loose:{}, inbox:{}, pitches:{}, changes:{}, aliases:{}, specs:{}, manifest:{}, shelfTab:"open",
+  games:{}, entries:{}, beats:{}, scenes:{}, loose:{}, inbox:{}, pitches:{}, changes:{}, aliases:{}, specs:{}, manifest:{}, flags:{}, shelfTab:"open",
   loaded:new Set(), seen:new Set(), sampleChecked:false, db:null, sample:null, assets:null, downloads:null,
   unlocked:new Set(), filterGame:"all", bibleKind:"all", bibleStatus:"all",
   beatsGame:null, beatsMode:"list", looseTab:"open", draft:null, armed:null, closing:null,
@@ -1009,6 +1050,7 @@ async function boot(){
     }, err=>{ clearTimeout(slowTimer); if(err?.code==="revoked"){ S.noDb=true; } else { S.slow=true; } scheduleRender(); });
   }
   if(S.mode==="owner"&&!S.preview) db.collection(BRIEF_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.briefs=m; S.briefsLoaded=true; queueBriefSync(); if(S.route==="more"){ const l=$("#exp-live"); if(l) scheduleRender(); } }, ()=>{});
+  if(S.mode==="owner"&&!S.preview) db.collection(ENGINE_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.engine=m; S.engineLoaded=true; queueBriefSync(); }, ()=>{});
   if(S.mode==="owner") db.collection(RP_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.rp=m; S.rpLoaded=true; scheduleRender(); }, ()=>{ S.rpLoaded=true; scheduleRender(); });
   claude.use("sample").then(s=>{ S.sample=s; S.sampleChecked=true; maybeRunRequests(); if(S.route==="ask"||S.route.startsWith("play-")) scheduleRender(); });
   claude.use("assets").then(a=>{ S.assets=a; scheduleRender(); });
@@ -1053,7 +1095,7 @@ function render(fromData){
   ci.textContent=ni; ci.classList.toggle("hidden",!ni);
   cl.textContent=nl; cl.classList.toggle("hidden",!nl);
   const cw=$("#c-write"), np=openPitchCount(); if(cw){ cw.textContent=np; cw.classList.toggle("hidden",!np); }
-  let base=S.route.split("-")[0]; if(/^spec/.test(base)) base="bible";
+  let base=S.route.split("-")[0]; if(/^spec/.test(base)) base="bible"; if(/^flag/.test(base)||base==="playcheck") base="beats";
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.to===base ? "page":"false"));
 
   // editors and search own their inputs: don't rebuild them under the user's thumbs
@@ -1086,6 +1128,9 @@ function render(fromData){
   else if(r.startsWith("spec-")) html+=viewSpec(fromHash(r.slice(5)));
   else if(r==="specnew"||r.startsWith("specedit-")) html+=viewSpecEdit();
   else if(r==="import") html+=viewImport();
+  else if(r==="flags") html+=viewFlags();
+  else if(r==="playcheck") html+=viewPlaycheck();
+  else if(r.startsWith("flag-")) html+=viewFlag(fromHash(r.slice(5)));
   else html+=viewInbox();
   v.innerHTML=twinBannerHtml()+html;
   restoreInputs(v,keep);
@@ -1226,7 +1271,7 @@ function viewBeats(){
       </a>
       <span class="move"><button data-act="beatmove" data-id="${id}" data-dir="-1" aria-label="Move up" ${i===0?"disabled":""}>▲</button><button data-act="beatmove" data-id="${id}" data-dir="1" aria-label="Move down" ${i===beats.length-1?"disabled":""}>▼</button></span>
     </div>
-    ${(b.requires?.length||b.leads_to?.length||warns.length)?`<div class="links" style="margin:-4px 0 4px 36px">${lk(b.requires,"requires")}${b.requires?.length&&b.leads_to?.length?" · ":""}${lk(b.leads_to,"leads to")}${warns.map(w=>`<div class="warn">⚠ ${renderText(w).replace(/^<p>|<\/p>$/g,"")}</div>`).join("")}</div>`:""}`;
+    ${(b.requires?.length||b.leads_to?.length||b.needs||b.sets||warns.length)?`<div class="links" style="margin:-4px 0 4px 36px">${lk(b.requires,"requires")}${b.requires?.length&&b.leads_to?.length?" · ":""}${lk(b.leads_to,"leads to")}${b.needs||b.sets?`<div class="fl">⚑ ${[b.needs?flagHtml(b.needs,"needs"):"",b.sets?flagHtml(b.sets,"sets"):""].filter(Boolean).join(" · ")}</div>`:""}${warns.map(w=>`<div class="warn">⚠ ${renderText(w).replace(/^<p>|<\/p>$/g,"")}</div>`).join("")}</div>`:""}`;
   }).join("")}</div>`;
   const modeLabel={map:"Story map",list:"Ordered list",graph:"Flow graph",scenes:"Scenes",spine:"Spine and readiness"}[S.beatsMode]||"Ordered list";
   return `<div class="viewhead"><h1>Beats</h1><button class="crumb" data-act="tabmenu" data-tab="beats">${S.beatsMode==="map"?"":esc(gameName(gid))+" · "}${modeLabel} ▾</button>${S.beatsMode==="scenes"?`<button class="btn primary" data-act="newscene">New scene</button>`:`<button class="btn primary" data-act="new" data-type="beats">New beat</button>`}</div>
@@ -1312,7 +1357,7 @@ function scenesLoose(gid){ const ids=new Set(beatsOf(gid).map(([id])=>id)); retu
 function scenesOrdered(){ const bo=id=>S.beats[id]?(S.beats[id].order??0):1e9; return Object.entries(S.scenes).map(([id,r])=>({id,...r})).sort((a,b)=>(a.game||"").localeCompare(b.game||"")||bo(a.beat)-bo(b.beat)||(a.order??0)-(b.order??0)||a.id.localeCompare(b.id)); }
 function nextSceneOrder(beat,game,exceptId){ return Math.max(0,...Object.entries(S.scenes).filter(([sid,s])=>sid!==exceptId&&(beat?s.beat===beat:(!S.beats[s.beat]&&s.game===game))).map(([,s])=>s.order||0))+10; }
 function speakerName(sp){ return sp?(S.entries[sp]?.name||sp):""; }
-function sceneLineText(l){ return `${l.speaker||"NARRATION"}: ${l.text}${l.cond?` [only if ${l.cond}]`:""}${l.sets?` [sets ${l.sets}]`:""}${l.draft?" [draft from roleplay, not approved]":""}`; }
+function sceneLineText(l){ return `${l.speaker||"NARRATION"}: ${l.text}${l.cond?` [${flagPlain(l.cond,"cond")}]`:""}${l.sets?` [${flagPlain(l.sets,"sets")}]`:""}${l.draft?" [draft from roleplay, not approved]":""}`; }
 function sceneRowHtml(id,s,i,n){
   const nl=(s.lines||[]).length; const first=(s.lines||[]).find(l=>l.text);
   const snip=s.body?plainSnip(s.body):(first?(first.speaker?speakerName(first.speaker)+": ":"")+first.text:"");
@@ -1361,7 +1406,7 @@ function sceneBodyHtml(id,r){
   if(!lines.length) return h+`<p class="muted small">No lines yet.</p>`;
   const inl=t=>renderText(t).replace(/^<p>|<\/p>$/g,"");
   return h+`<div class="script">`+lines.map(l=>{
-    const flags=(l.draft?`<span class="tag" style="color:var(--maybe)">draft</span>`:"")+(l.cond?`<span class="tag">if ${esc(l.cond)}</span>`:"")+(l.sets?`<span class="tag">sets ${esc(l.sets)}</span>`:"");
+    const flags=(l.draft?`<span class="tag" style="color:var(--maybe)">draft</span>`:"")+(l.cond?`<span class="fl">${flagHtml(l.cond,"cond")}</span> `:"")+(l.sets?`<span class="fl">${flagHtml(l.sets,"sets")}</span>`:"");
     return l.speaker
       ? `<div class="sline"><a class="who" href="#r-${toHash(l.speaker)}">${esc(speakerName(l.speaker))}</a><div class="stext">${inl(l.text)}</div>${flags}</div>`
       : `<div class="sline narr"><div class="stext"><em>${inl(l.text)}</em></div>${flags}</div>`;
@@ -1404,7 +1449,7 @@ function lineEditorHtml(r){
       <span class="move"><button type="button" data-act="line-mv" data-i="${i}" data-dir="-1" aria-label="Move up" ${i===0?"disabled":""}>▲</button><button type="button" data-act="line-mv" data-i="${i}" data-dir="1" aria-label="Move down" ${i===lines.length-1?"disabled":""}>▼</button><button type="button" data-act="line-rm" data-i="${i}" aria-label="Delete line">✕</button></span></div>
     <textarea rows="2" id="ln-${esc(l.k)}" data-lf="text" data-mention="1" placeholder="What they say…">${esc(l.text)}</textarea>
     <details ${l.cond||l.sets?"open":""}><summary class="small muted">Flags</summary>
-      <div class="flagrow"><input type="text" data-lf="cond" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" data-lf="sets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div></details>
+      <div class="flagrow"><input type="text" id="lfc-${esc(l.k)}" data-lf="cond" data-flagin="cond" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="lfs-${esc(l.k)}" data-lf="sets" data-flagin="sets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="flagsug" data-flagsug></div></details>
   </div>`).join("")+`</div><div class="btnrow"><button type="button" class="btn" data-act="line-add">Add line</button></div>`;
 }
 function draftSceneForBeat(bid){
@@ -1477,6 +1522,7 @@ function viewRecord(id){
   if(type==="beats"){
     const lst=(arr)=>arr&&arr.length?`<div class="linklist">${arr.map(x=>linkRow(x)).join("")}</div>`:`<p class="muted small">None.</p>`;
     html+=`<h2>Requires</h2>${lst(r.requires)}<h2>Leads to</h2>${lst(r.leads_to)}`;
+    html+=beatFlagsHtml(id,r);
     html+=beatScenesHtml(id);
   }
   if(type==="loose"){
@@ -1568,7 +1614,7 @@ function viewEditor(){
   h+=hookEditorHtml(d);
   if(t==="entries"&&r.kind==="joke") h+=jokeFieldsHtml(r);
   if(t==="scenes") h+=lineEditorHtml(r);
-  if(t==="beats"){ h+=pickerHtml("requires","Requires (must happen first)",r.requires)+pickerHtml("leads_to","Leads to",r.leads_to); }
+  if(t==="beats"){ h+=pickerHtml("requires","Requires (must happen first)",r.requires)+pickerHtml("leads_to","Leads to",r.leads_to)+beatFlagFieldsHtml(r); }
   if(t==="loose"){ h+=pickerHtml("links","About these records",r.links); }
   h+=`<div class="btnrow" style="margin-top:22px"><button class="btn primary" data-act="save">Save</button>${d.isNew?"":`<button class="btn danger" data-act="delete">${S.armed==="del"?"Tap again to delete":"Delete"}</button>`}</div>`;
   return h;
@@ -1597,7 +1643,7 @@ function syncDraft(){
   const g=v.querySelector("#d-game"); if(g) r.game=g.value;
   const dg=v.querySelector("#d-disguise"); if(dg) r.disguise=dg.value;
   const wi=v.querySelector("#d-within"); if(wi) r.within=wi.value;
-  if(d.type==="beats"){ const bp=v.querySelector("#d-place"); if(bp) r.place=bp.value; }
+  if(d.type==="beats"){ const bp=v.querySelector("#d-place"); if(bp) r.place=bp.value; const bn=v.querySelector("#d-needs"); if(bn) r.needs=bn.value; const bs=v.querySelector("#d-bsets"); if(bs) r.sets=bs.value; }
   if(d.type==="scenes"){
     const bs=v.querySelector("#d-beat"); if(bs) r.beat=bs.value;
     const pl=v.querySelector("#d-place"); if(pl) r.place=pl.value;
@@ -1680,12 +1726,12 @@ async function saveDraft(){
     } else id=wanted;
   }
   if(t==="scenes"){
-    r.lines=(r.lines||[]).map(l=>{ const o={k:l.k||lineKey(),speaker:l.speaker||"",text:String(l.text||"").trim()}; const c=slug(l.cond||""), st=slug(l.sets||""); if(c) o.cond=c; if(st) o.sets=st; if(l.draft) o.draft=l.draft; return o; }).filter(l=>l.text);
+    r.lines=(r.lines||[]).map(l=>{ const o={k:l.k||lineKey(),speaker:l.speaker||"",text:String(l.text||"").trim()}; const c=flagExpr(l.cond), st=flagExpr(l.sets); if(c) o.cond=c; if(st) o.sets=st; if(l.draft) o.draft=l.draft; return o; }).filter(l=>l.text);
     const bt=S.beats[r.beat]; if(bt) r.game=bt.game;
     const prev=d.isNew?null:S.scenes[id];
     if(!prev||(prev.beat||"")!==(r.beat||"")||!Number.isFinite(+r.order)) r.order=nextSceneOrder(r.beat,r.game,id); else r.order=+r.order;
   }
-  if(t==="beats") r.order=Number.isFinite(+r.order)?+r.order:0;
+  if(t==="beats"){ r.order=Number.isFinite(+r.order)?+r.order:0; for(const k of ["needs","sets"]){ const v=flagExpr(r[k]); if(v) r[k]=v; else delete r[k]; } }
   if(t==="entries"&&r.kind!=="place") delete r.within;
   if(t==="entries"&&r.kind==="place"&&r.within&&(r.within===id||placeDescendants(id).has(r.within))){ toast("A place can’t sit inside itself."); return; }
   if(r.gloss){ r.gloss=liveGloss(r); if(!r.gloss.length) delete r.gloss; }
@@ -1750,7 +1796,7 @@ function snapshot(){
   const arr=t=>Object.entries(S[t]).map(([id,r])=>({id,...r})).sort((a,b)=>a.id.localeCompare(b.id));
   return {schema:"story_room_v1", exported_at:now(), games:gamesSorted().map(([id,g])=>({id,...g})), entries:arr("entries"),
     beats:Object.entries(S.beats).map(([id,r])=>({id,...r})).sort((a,b)=>(a.game||"").localeCompare(b.game||"")||(a.order??0)-(b.order??0)),
-    scenes:scenesOrdered(), loose_ends:arr("loose"), inbox:arr("inbox"), aliases:Object.fromEntries(Object.entries(S.aliases).map(([k,v])=>[k,v.to]))};
+    scenes:scenesOrdered(), loose_ends:arr("loose"), inbox:arr("inbox"), flags:flagExport(), aliases:Object.fromEntries(Object.entries(S.aliases).map(([k,v])=>[k,v.to]))};
 }
 function toMarkdown(sel,o){
   o=o||{closed:"on",inbox:"on",lines:"on"};
@@ -1793,6 +1839,7 @@ function toMarkdown(sel,o){
         if(b.place) L.push(`   - place: [[${b.place}]]`);
         if(b.requires?.length) L.push(`   - requires: ${b.requires.map(x=>"[["+x+"]]").join(", ")}`);
         if(b.leads_to?.length) L.push(`   - leads to: ${b.leads_to.map(x=>"[["+x+"]]").join(", ")}`);
+        if(b.needs||b.sets) L.push(`   - flags: ${[b.needs?flagPlain(b.needs,"needs"):"",b.sets?flagPlain(b.sets,"sets"):""].filter(Boolean).join("; ")}`);
         if(b.body) L.push("   - "+b.body.trim().replace(/\n+/g," ")); });
       L.push("");
     }
@@ -1801,7 +1848,7 @@ function toMarkdown(sel,o){
       for(const sc of ss){
         L.push(`#### ${sc.title} \`${sc.id}\``,"",`Status: ${stat(sc)}${sc.beat?" · Beat: [["+sc.beat+"]]":""}${sc.place?" · Place: [["+sc.place+"]]":""}${sc.tags?.length?" · Tags: "+sc.tags.map(t=>"#"+t).join(" "):""}`,"");
         if(sc.body) L.push(sc.body.trim(),"");
-        if(o.lines==='on') for(const ln of sc.lines||[]){ const fl=[ln.draft?"draft":"",ln.cond?"if "+ln.cond:"",ln.sets?"sets "+ln.sets:""].filter(Boolean).join("; "); const tx=String(ln.text||"").trim().replace(/\n+/g," "); L.push(ln.speaker?`- **[[${ln.speaker}]]:** ${tx}${fl?" _("+fl+")_":""}`:`- *${tx}*${fl?" _("+fl+")_":""}`); }
+        if(o.lines==='on') for(const ln of sc.lines||[]){ const fl=[ln.draft?"draft":"",ln.cond?flagPlain(ln.cond,"cond"):"",ln.sets?flagPlain(ln.sets,"sets"):""].filter(Boolean).join("; "); const tx=String(ln.text||"").trim().replace(/\n+/g," "); L.push(ln.speaker?`- **[[${ln.speaker}]]:** ${tx}${fl?" _("+fl+")_":""}`:`- *${tx}*${fl?" _("+fl+")_":""}`); }
         L.push("");
       }
     }
@@ -1891,13 +1938,15 @@ function exportHtml(){
   <div class="btnrow"><button class="btn primary" data-act="export" data-fmt="md">Download ${o.layout==="brief"?"brief":"story"}.md</button><button class="btn" data-act="export" data-fmt="json">Download story.json</button></div>
   ${live}
   <div id="exportbox"></div>
+  ${S.mode==="owner"?engineExportHtml():""}
   ${S.mode==="owner"&&S.specs?shotsExportHtml():""}`;
 }
 function expRefresh(){ const s=$("#exp-sum"); if(s) s.innerHTML=expSummary(); }
 async function expAct(act,el){
   if(act==="exp-opt"){ const o=expOpts(); o[el.dataset.k]=el.dataset.v; saveExp(); render(); return true; }
   if(act==="exp-shots"||act==="exp-shots-copy") return await shotsAct(act);
-  if(act==="exp-live"){ const n=await syncBriefs(true); toast(n?"Brief rewritten.":"Brief already up to date."); render(); return true; }
+  if(act==="exp-eng") return await engAct(act,el);
+  if(act==="exp-live"){ const n=(await syncBriefs(true))+(await syncEngine(false)); toast(n?"Brief rewritten.":"Brief already up to date."); render(); return true; }
   return false;
 }
 
@@ -1941,9 +1990,10 @@ function toBrief(gid,sel,o){
       const extra=[b.role?b.role:"",b.place&&S.entries[b.place]?"at "+S.entries[b.place].name:""].filter(Boolean).join(", ");
       L.push(`B${bn}. ${b.title} ${briefMark(b)}${extra?" ("+extra+")":""} \`${id}\``);
       if(b.body) L.push(`    ${briefText(b.body)}`);
+      if(b.needs||b.sets) L.push(`    Flags: ${[b.needs?flagPlain(b.needs,"needs"):"",b.sets?flagPlain(b.sets,"sets"):""].filter(Boolean).join("; ")}`);
       for(const sc of scenesFor(id)){
         L.push(`    Scene: ${sc.title} ${briefMark(sc)} \`${sc.id}\`${sc.body?": "+briefText(sc.body):""}`);
-        if(o.lines==="on") for(const ln of sc.lines||[]){ const who=ln.speaker?speakerName(ln.speaker).toUpperCase():"NARRATION"; const fl=[ln.draft?"draft":"",ln.cond?"only if "+ln.cond:"",ln.sets?"sets "+ln.sets:""].filter(Boolean).join("; "); L.push(`      ${who}: ${String(ln.text||"").replace(/\n+/g," ").trim()}${fl?" ("+fl+")":""}`); }
+        if(o.lines==="on") for(const ln of sc.lines||[]){ const who=ln.speaker?speakerName(ln.speaker).toUpperCase():"NARRATION"; const fl=[ln.draft?"draft":"",ln.cond?flagPlain(ln.cond,"cond"):"",ln.sets?flagPlain(ln.sets,"sets"):""].filter(Boolean).join("; "); L.push(`      ${who}: ${String(ln.text||"").replace(/\n+/g," ").trim()}${fl?" ("+fl+")":""}`); }
       }
     }
     L.push("");
@@ -2016,6 +2066,7 @@ async function syncBriefs(force){
         about:"Written by the Story Room app whenever the story changes. Plain-text brief of this game plus the series-wide records it links to. Read-only: edit the records, not this."};
       try{ await S.db.collection(BRIEF_COL).doc(gid).set(doc); S.briefs[gid]=doc; n++; }catch(e){ if(e?.code!=="invalid_argument") writeErr(e); return n; }
     }
+    await syncEngine(false);
   } finally { briefBusy=false; if(briefAgain){ briefAgain=false; queueBriefSync(); } }
   return n;
 }
@@ -2050,8 +2101,8 @@ const HO_TYPE_WORD={entries:"entries",beats:"beats",scenes:"scenes",loose:"loose
 const HO_COLS=[
   ["games","games","One per game, plus series for series-wide records. order is story order; released marks a shipped game; spine holds each game's backbone in Mike's words."],
   ["entries","entries","The bible: characters, places, items, factions, lore and rules, events and in-jokes (kind says which). Places nest with within. Characters can have place, minor, hook and claims."],
-  ["beats","beats","Story moments. order is story order within the game (in tens); role marks opening, climax and so on; place is where it happens; requires and leads_to are beat ids."],
-  ["scenes","scenes","The script for a beat. lines is an ordered list of {k, speaker, text, cond, sets}: speaker is an entry id or empty for narration, cond means only if a flag is set, sets sets one. Line k keys are stable."],
+  ["beats","beats","Story moments. order is story order within the game (in tens); role marks opening, climax and so on; place is where it happens; requires and leads_to are beat ids; needs and sets are story flags, written like a scene line's cond and sets."],
+  ["scenes","scenes","The script for a beat. lines is an ordered list of {k, speaker, text, cond, sets}: speaker is an entry id or empty for narration. cond lists story flag ids that must all be set for the line to show (a leading ! means must not be set); sets lists flags the line sets (a leading ! clears one). Line k keys are stable."],
   ["loose","loose_ends","Open questions, threads, setups without payoff, contradictions. open false means settled, with resolution. links are record ids. needed_by is the game that has to settle it; a later game means it's parked."],
   ["inbox","inbox","Unsorted ideas Mike captured: text and created."],
   ["specs","specs","Visual specs for generated art: screens, characters, items, cinematics. Only in data.json when visual specs are switched on."]];
@@ -2156,7 +2207,8 @@ function hoData(meta,sel){
   if(e.lines!=="on") s.scenes=s.scenes.map(x=>{ const y={...x,line_count:(x.lines||[]).length}; delete y.lines; return y; });
   if(o.files.specs==="on") s.specs=Object.entries(S.specs||{}).map(([id,r])=>({id,...r})).sort((a,b)=>a.id.localeCompare(b.id));
   delete s.exported_at;
-  return JSON.stringify({handover:meta.id,fingerprint:meta.hash,made:meta.iso,...s},null,1)+"\n";
+  const ab=appBuildOf(S.hoSrc);
+  return JSON.stringify({handover:meta.id,fingerprint:meta.hash,made:meta.iso,...(ab?{app_build:ab}:{}),...s},null,1)+"\n";
 }
 function hoBuild(){
   const e=expOpts(), o=hoOpts(); const sel=hoSel(); const d=new Date();
@@ -2251,7 +2303,8 @@ function hoSheetHtml(){
     <label class="f">File</label>${seg("fmt","",o.fmt,[["zip","Zip of files"],["md","One .md file"]])}
     <p class="small muted">The Export section’s filter box narrows this too${String(S.q.export||"").trim()?`: right now “${esc(String(S.q.export).trim())}”`:""}.</p>
   </div>`:""}
-  <div class="btnrow"><button class="btn primary" data-ho="download">Download ${o.fmt==="zip"?".zip":".md"}</button><button class="btn" data-ho="copy">Copy as one file</button>${S.hoSrc?`<button class="btn ghost" data-ho="src">Save just the app</button>`:""}</div>
+  <div class="btnrow"><button class="btn primary" data-ho="drive">Send to Drive</button><button class="btn" data-ho="download">Download ${o.fmt==="zip"?".zip":".md"}</button><button class="btn" data-ho="copy">Copy as one file</button>${S.hoSrc?`<button class="btn ghost" data-ho="src">Save just the app</button>`:""}</div>
+  ${drvStatusHtml()}
   ${S.hoCopyText?`<p class="small muted">Copying didn’t work here. Select all of this and copy it:</p><textarea class="hopeek" rows="8" readonly>${esc(S.hoCopyText)}</textarea>`:""}
   ${last}
   </div>`;
@@ -2293,6 +2346,7 @@ async function hoAct(a,el){
   else if(a==="adv") S.hoAdv=!S.hoAdv;
   else if(a==="peek") S.hoPreview=S.hoPreview===el.dataset.f?null:el.dataset.f;
   else if(a==="download"){ el.disabled=true; await hoDownload(); hoRender(); return; }
+  else if(a==="drive"){ el.disabled=true; if(!S.hoSrcTried) await hoLoadSrc(); await drvSendHandover(); return; }
   else if(a==="copy"){ await hoCopy(); hoRender(); return; }
   hoSave(); hoRender();
 }
@@ -2323,6 +2377,18 @@ document.addEventListener("keydown",ev=>{ if(ev.key==="Escape"&&$("#overlay .hos
    and writes the return file. A twin never touches Christine's shared view.
    Own listeners on [data-im] and the #im-file input, registered in the capture phase. */
 const TWIN_COL="twin", TWIN_BASE_COL="twin_base";
+/* the page's build: a hash of its own style and script, so a twin can tell when the original's page has moved on.
+   Only those two blocks count, so the title and anything the host adds around them don't change it. */
+const APP_MARK="hand over: a pack another account";
+function appBuildOf(src){
+  src=String(src||""); if(!src.includes(APP_MARK)) return "";
+  const css=(src.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).filter(x=>x.includes(".twincard")).join("\n");
+  const js=(src.match(/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi)||[]).filter(x=>x.includes(APP_MARK)).join("\n");
+  return js?hoHash(css+"\n"+js):"";
+}
+/* this page's own build, read once from where it's served (only when a twin or an import needs it) */
+async function appBuildLoad(){ if(S.appBuild!==undefined) return S.appBuild; const src=await hoLoadSrc(); S.appBuild=appBuildOf(src)||null; scheduleRender(); return S.appBuild; }
+function appLooksRight(src){ src=String(src||""); return /^\s*<!doctype html/i.test(src)&&!!appBuildOf(src)&&src.includes("story_room_return_v1"); }
 const IM_TYPES=["games","entries","beats","scenes","loose","inbox"];
 const IM_VOLATILE=new Set(["updated","created","edited_by"]);
 const IM_WORD={games:"game",entries:"entry",beats:"beat",scenes:"scene",loose:"loose end",inbox:"inbox note"};
@@ -2334,7 +2400,7 @@ function imTitle(type,r){ return titleOf(type,r)||(r&&(r.name||r.title||r.text))
 
 function twinBoot(db){
   if(S.mode!=="owner"||S.preview) return;
-  db.collection(TWIN_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.twin=m.meta||null; S.twinLoaded=true; scheduleRender(); }, ()=>{ S.twinLoaded=true; });
+  db.collection(TWIN_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.twin=m.meta||null; S.twinLoaded=true; if(S.twin) appBuildLoad(); scheduleRender(); }, ()=>{ S.twinLoaded=true; });
 }
 function imGetAll(col){
   return new Promise((res,rej)=>{
@@ -2357,7 +2423,7 @@ async function imUnzip(buf){
     const method=dv.getUint16(c+10,true), csize=dv.getUint32(c+20,true), nlen=dv.getUint16(c+28,true), xlen=dv.getUint16(c+30,true), clen=dv.getUint16(c+32,true), off=dv.getUint32(c+42,true);
     const name=dec.decode(u8.subarray(c+46,c+46+nlen));
     c+=46+nlen+xlen+clen;
-    if(name.endsWith("/")||/\.html$/i.test(name)) continue;
+    if(name.endsWith("/")||(/\.html$/i.test(name)&&!/(^|\/)app\/index\.html$/i.test(name))) continue;
     const start=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);
     const raw=u8.subarray(start,start+csize);
     let data;
@@ -2372,13 +2438,17 @@ async function imReadFile(file){
   if(/\.zip$/i.test(file.name)){
     const z=await imUnzip(await file.arrayBuffer());
     const k=Object.keys(z).find(x=>/story-return[^/]*\.json$/i.test(x))||Object.keys(z).find(x=>/(^|\/)data\.json$/i.test(x));
-    if(!k) throw new Error("There’s no data.json or return file in that zip.");
-    return imParseText(z[k]);
+    const appK=Object.keys(z).find(x=>/(^|\/)app\/index\.html$/i.test(x));
+    if(!k){ if(appK) return imParseText(z[appK]); throw new Error("There’s no data.json or return file in that zip."); }
+    const parsed=imParseText(z[k]);
+    if(parsed.kind==="pack"&&appK&&appLooksRight(z[appK])) parsed.app=z[appK];
+    return parsed;
   }
   return imParseText(await file.text());
 }
 function imParseText(t){
   t=String(t||"").trim(); if(!t) throw new Error("That’s empty.");
+  if(/^<!doctype html/i.test(t)){ if(appLooksRight(t)) return {kind:"app",app:t}; throw new Error("That’s a web page, but not the Story Room’s."); }
   const fm=t.match(/<<<<< FILE: data\.json >>>>>\s*([\s\S]*?)(?=\n<<<<< |$)/); if(fm) t=fm[1].trim();
   const tries=[t]; const cb=t.match(/```(?:json)?\s*([\s\S]*?)```/); if(cb) tries.push(cb[1]); const a=t.indexOf("{"), b=t.lastIndexOf("}"); if(a>=0&&b>a) tries.push(t.slice(a,b+1));
   let j=null; for(const x of tries){ try{ j=JSON.parse(x); break; }catch(e){} }
@@ -2476,8 +2546,9 @@ function viewImport(){
   const r=I.ret, k=imCounts();
   const from=I.src==="twin"?"From your twin":"From an agent"+(r.by?": "+esc(String(r.by).slice(0,80)):"");
   const fresh=I.fresh===true?"Nothing here has changed since that handover.":I.fresh===false?"This room has changed since that handover. Anything that clashes is marked.":"";
+  const oldPage=I.src==="twin"&&r.app_build&&S.appBuild&&r.app_build!==S.appBuild?" The twin was running an older page than this one, so anything newer here wasn’t there to use.":"";
   return `<div class="viewhead"><h1>Bring changes back</h1><button class="btn ghost" data-im="close">Cancel</button></div>
-  <div class="card imsum"><div><b>${from}</b></div>${r.summary?`<div class="small">${esc(String(r.summary).slice(0,600))}</div>`:""}<div class="small muted">Based on ${r.based_on?`<code class="id">${esc(r.based_on)}</code>`:"an unknown handover"}${fresh?". "+fresh:""}</div>
+  <div class="card imsum"><div><b>${from}</b></div>${r.summary?`<div class="small">${esc(String(r.summary).slice(0,600))}</div>`:""}<div class="small muted">Based on ${r.based_on?`<code class="id">${esc(r.based_on)}</code>`:"an unknown handover"}${fresh?". "+fresh:""}${oldPage}</div>
   <div class="imcounts small"><span>${k.accept} to apply</span><span>${k.reject} rejected</span>${k.open?`<span class="imwarn">${k.open} to decide</span>`:""}${k.blocked?`<span class="muted">${k.blocked} can’t apply</span>`:""}</div>
   <div class="btnrow"><button class="btn" data-im="all" data-v="accept">Accept everything clean</button><button class="btn ghost" data-im="all" data-v="reject">Reject all</button></div>
   <p class="small muted">Swipe a card right to accept it, left to reject it.</p></div>
@@ -2523,7 +2594,7 @@ async function twinLoad(pack){
   say("Keeping a copy to compare against…");
   const base=recs.filter(([t])=>IM_TYPES.includes(t));
   await imPool(base,8,([t,r])=>S.db.collection(TWIN_BASE_COL).doc(t+"__"+r.id).set({type:t,id:r.id,rec:strip(r)}));
-  await S.db.collection(TWIN_COL).doc("meta").set({handover:String(pack.handover||""),fingerprint:String(pack.fingerprint||""),made:String(pack.made||""),loaded:now(),sent:null,records:base.length});
+  await S.db.collection(TWIN_COL).doc("meta").set({handover:String(pack.handover||""),fingerprint:String(pack.fingerprint||""),made:String(pack.made||""),loaded:now(),sent:null,records:base.length,...(pack.app_build?{app_build:String(pack.app_build)}:{})});
   say(""); return total;
 }
 async function twinDiff(){
@@ -2543,19 +2614,194 @@ async function twinDiff(){
   }
   return changes;
 }
-async function twinSend(){
+async function twinSend(to){
   const T=S.twin; if(!T) return;
   const changes=await twinDiff();
   if(!changes.length){ toast("Nothing’s changed since the handover was loaded."); return; }
-  const ret={format:"story_room_return_v1",source:"twin",based_on:T.handover,fingerprint:T.fingerprint,by:"Story Room twin",made:now(),
+  const ret={format:"story_room_return_v1",source:"twin",based_on:T.handover,fingerprint:T.fingerprint,by:"Story Room twin",made:now(),...(S.appBuild?{app_build:S.appBuild}:{}),
     summary:changes.length+" change"+(changes.length===1?"":"s")+" made in the twin: "+["create","update","delete"].map(op=>{ const n=changes.filter(c=>c.op===op).length; return n?n+" "+({create:"new",update:"changed",delete:"deleted"})[op]:""; }).filter(Boolean).join(", ")+".",changes};
   const text=JSON.stringify(ret,null,1)+"\n", filename="story-return-"+(T.handover||"twin")+".json";
+  if(to==="drive"){
+    S.drvMsg=""; drvBusy(true,"Sending "+changes.length+" change"+(changes.length===1?"":"s")+" to Drive…");
+    try{ await drvSendReturn(text,T); drvBusy(true,"Tidying older copies…"); S.drvMsg="Sent to Drive. In the original: Room → Bring changes back → Fetch from Drive."+drvTidyNote([await drvPrune("return ",DRV_KEEP)]); }
+    catch(e){ drvBusy(false); S.drvMsg=drvSay(e); render(); return; }
+    drvBusy(false);
+    try{ await S.db.collection(TWIN_COL).doc("meta").set({...T,sent:now(),sentCount:changes.length}); }catch(e){}
+    render(); return;
+  }
   let ok=false;
   if(S.downloads){ try{ await S.downloads.save({filename,data:text}); ok=true; toast("Saved "+filename+"."); }catch(e){ if(e?.code==="declined") return; } }
   if(!ok){ try{ await navigator.clipboard.writeText(text); ok=true; toast("Copied the return file ("+Math.round(text.length/1000)+"k characters)."); }catch(e){ S.imSendText=text; render(); return; } }
   try{ await S.db.collection(TWIN_COL).doc("meta").set({...T,sent:now(),sentCount:changes.length}); }catch(e){}
 }
 async function twinCount(){ try{ S.twinChanges=(await twinDiff()).length; }catch(e){ S.twinChanges=null; } if(S.route==="more") scheduleRender(); }
+
+/* ----- twin: what a load would change, and keeping the page itself up to date ----- */
+const TWIN_PACK_KEYS=[["entries","entries"],["beats","beats"],["scenes","scenes"],["loose","loose_ends"],["inbox","inbox"],["games","games"]];
+function twinPreview(P){
+  const k={add:0,change:0,gone:0};
+  for(const [t,key] of TWIN_PACK_KEYS){
+    const cur=S[t]||{}, ids=new Set();
+    for(const r of (Array.isArray(P[key])?P[key]:[])){ if(!r||!r.id) continue; ids.add(r.id); const c=cur[r.id];
+      if(!c) k.add++; else if(!imSame(imStrip(r),imStrip({...c,id:r.id}))) k.change++; }
+    for(const id of Object.keys(cur)) if(!ids.has(id)) k.gone++;
+  }
+  return k;
+}
+/* the original's page has moved on when the handover's build differs from this page's */
+function twinStale(){ const T=S.twin; return !!(T&&T.app_build&&S.appBuild&&T.app_build!==S.appBuild); }
+function twinAppHtml(){
+  const A=S.imApp; if(!A) return "";
+  const nb=appBuildOf(A.src), same=nb&&nb===S.appBuild;
+  if(same) return `<div class="card twincard"><p><b>That page is the one this twin already runs</b> (build <code class="id">${esc(nb)}</code>). Nothing to update.</p><div class="btnrow"><button class="btn ghost" data-im="app-cancel">OK</button></div></div>`;
+  return `<div class="card twincard"><p><b>Update this twin’s page?</b></p>
+    <p class="small">Now: build <code class="id">${esc(S.appBuild||"unknown")}</code>. From ${esc(A.from)}: build <code class="id">${esc(nb)}</code>, ${Math.round(A.src.length/1024)} KB.</p>
+    <p class="small muted">Only the page changes. The story lives in the room’s database, so nothing in it is touched. The page reloads once it’s saved.</p>
+    ${S.imAppErr?`<p class="small imwarn">${esc(S.imAppErr)}</p>`:""}
+    <div class="btnrow"><button class="btn primary" data-im="app-go">${S.armed==="im-app"?"Tap again to update the page":"Update the page"}</button><button class="btn ghost" data-im="app-cancel">Not now</button></div></div>`;
+}
+async function twinPublishApp(){
+  const A=S.imApp; if(!A||!appLooksRight(A.src)){ S.imAppErr="That doesn’t look like the Story Room’s page, so it wasn’t used."; return render(); }
+  let art=null; try{ art=await claude.use("artifact"); }catch(e){}
+  if(!art){ S.imAppErr="This twin can’t update its own page yet: it needs the “artifact” capability. Ask Claude on this account to declare it (docs/story-room/twin.md in the game repo says how), then try again."; return render(); }
+  try{ await art.publish(A.src); toast("Page updated. Reloading…"); }
+  catch(e){ const c=e?.code||""; S.imAppErr=c==="conflict"?"Another copy of this page saved first. Try again after it reloads.":c==="not_granted"||c==="not_writer"?"This account can’t change this page.":"The update didn’t save: "+(e?.message||c||e)+"."; render(); }
+}
+
+/* ----- Google Drive drop: the same files as the zip, carried by each account's own Drive connector.
+   Both accounts connect Drive to the same Google login. Files: "Pip Story Room handover <id>.json" (a pack's data.json),
+   "Pip Story Room page <build>.html" (the app, uploaded once per build), "Pip Story Room return <handover> <stamp>.json".
+   Nothing is overwritten on Drive: each send is a new file, and the newest one wins. After a send, old copies are binned
+   (Drive's trash, so they can be restored for 30 days): the last DRV_KEEP handovers and returns and DRV_KEEP_PAGES pages stay,
+   and the newest of each never goes. ----- */
+const DRIVE="Google Drive", DRIVE_PRE="Pip Story Room ", DRV_KEEP=10, DRV_KEEP_PAGES=3;
+async function drv(){ if(S.drive===undefined){ try{ S.drive=await claude.use("mcp"); }catch(e){ S.drive=null; } } if(!S.drive){ const e=new Error("no mcp"); e.code="not_granted"; throw e; } return S.drive; }
+function drvSay(e){
+  const c=e?.code||"";
+  if(c==="server_not_connected"||c==="selection_required"||c==="server_not_found") return "Google Drive isn’t connected on this account. Add it in claude.ai Settings → Connectors, signed in to the same Google account as the other one.";
+  if(c==="needs_reauth") return "Google Drive needs reconnecting: claude.ai Settings → Connectors.";
+  if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required") return "This page isn’t allowed to use Google Drive yet. Allow it when claude.ai asks, or use the zip.";
+  if(c==="blocked_by_policy") return "Google Drive is blocked for this account. Use the zip.";
+  if(c==="not_granted"||c==="capability_disabled"||c==="capability_removed") return "Drive can’t be reached from this view. The zip still works.";
+  if(c==="too_big") return e.message;
+  if(c==="not_found") return e.message;
+  if(c==="tool_error") return "Drive said no: "+String(e.message||"").slice(0,200);
+  return "Drive didn’t answer ("+(c||String(e?.message||e).slice(0,80))+"). Nothing is lost: try again, or use the zip.";
+}
+function drvB64Text(b){ const bin=atob(String(b).replace(/\s+/g,"")); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new TextDecoder().decode(u); }
+/* search results: any list of objects with an id and a title, wherever the connector puts it */
+function drvFiles(p){
+  if(typeof p==="string"){ try{ p=JSON.parse(p); }catch(e){ return []; } }
+  const out=[]; const walk=(x,d)=>{ if(!x||d>5) return;
+    if(Array.isArray(x)){ for(const y of x){ if(y&&typeof y==="object"&&(y.id||y.fileId)&&(y.title||y.name)) out.push({id:String(y.id||y.fileId),title:String(y.title||y.name),modified:String(y.modifiedTime||y.modified_time||y.modifiedDate||y.updated||"")}); else walk(y,d+1); } return; }
+    if(typeof x==="object") for(const v of Object.values(x)) walk(v,d+1); };
+  walk(p,0); return out;
+}
+/* a download: the file's text, from base64 or plain text, wherever the connector puts it */
+function drvText(p){
+  let best=""; const walk=(x,d)=>{ if(x==null||d>5) return; if(typeof x==="string"){ if(x.length>best.length) best=x; return; } if(typeof x==="object") for(const v of Object.values(x)) walk(v,d+1); };
+  if(typeof p==="string"){ try{ walk(JSON.parse(p),0); }catch(e){ best=p; } } else walk(p,0);
+  const t=best.trim(); if(/^[\[{<]/.test(t)) return t;
+  try{ return drvB64Text(t); }catch(e){ return t; }
+}
+async function drvUpload(title,text,mime){
+  const m=await drv();
+  let fileArgs=false; try{ fileArgs=!!(await m.listTools()).fileArgs; }catch(e){}
+  const size=new TextEncoder().encode(text).length;
+  const base={title,contentMimeType:mime,disableConversionToGoogleType:true};
+  if(fileArgs){
+    try{ return (await m.callTool(DRIVE,"create_file",{...base,base64Content:{$file:{data:new Blob([text],{type:mime}),name:title.replace(/[^A-Za-z0-9._-]+/g,"-"),type:mime}}},{cache:false})).payload; }
+    catch(e){ if(e?.code!=="bad_request"&&e?.code!=="capability_disabled") throw e; }
+  }
+  if(size>900000){ const e=new Error("That file is "+Math.round(size/1024)+" KB, too big to send through Drive from here. Use the zip."); e.code="too_big"; throw e; }
+  return (await m.callTool(DRIVE,"create_file",{...base,textContent:text},{cache:false})).payload;
+}
+async function drvList(kind,n){
+  const m=await drv(), pre=DRIVE_PRE+kind;
+  const r=await m.callTool(DRIVE,"search_files",{query:"title contains '"+pre.replace(/'/g,"\\'")+"' and trashed = false",orderBy:"modifiedTime desc",pageSize:n||10,excludeContentSnippets:true},{cache:false});
+  const f=drvFiles(r.payload).filter(x=>x.title.startsWith(pre));
+  if(f.every(x=>x.modified)) f.sort((a,b)=>b.modified.localeCompare(a.modified));
+  return f;
+}
+async function drvNewest(kind){ return (await drvList(kind,10))[0]||null; }
+/* bin all but the newest `keep` of one kind; `spare` titles are never binned. Returns how many went, or -1 if it couldn't tidy. */
+async function drvPrune(kind,keep,spare){
+  try{
+    const m=await drv(), all=await drvList(kind,100); let n=0;
+    for(const f of all.slice(Math.max(1,keep))){ if(spare&&spare.includes(f.title)) continue; await m.callTool(DRIVE,"trash_file",{fileId:f.id},{cache:false}); n++; }
+    return n;
+  }catch(e){ return -1; }
+}
+function drvTidyNote(ns){ if(ns.some(x=>x<0)) return " Couldn’t bin the older copies this time; they’re harmless."; const n=ns.reduce((a,b)=>a+b,0); return n?" Binned "+n+" older cop"+(n===1?"y":"ies")+" (Drive’s trash keeps them for 30 days).":""; }
+async function drvRead(id){ const m=await drv(); return drvText((await m.callTool(DRIVE,"download_file_content",{fileId:id},{cache:false})).payload); }
+function drvBusy(on,msg){ S.drvBusy=on?msg:""; const el=$("#drv-status"); if(el) el.textContent=S.drvBusy||S.drvMsg||""; }
+
+/* original: send a handover (and the page, once per build) */
+async function drvSendHandover(){
+  const pack=hoBuild(); const data=pack.files.find(f=>f.name==="data.json");
+  if(!data){ S.drvMsg="Switch “Data” on first: the twin loads from data.json."; return; }
+  S.drvMsg="";
+  try{
+    drvBusy(true,"Sending the story to Drive…");
+    await drvUpload(DRIVE_PRE+"handover "+pack.meta.id+".json",data.text,"application/json");
+    let page="";
+    const app=pack.files.find(f=>f.app), build=app&&appBuildOf(app.text);
+    if(build){
+      drvBusy(true,"Checking Drive for this page…");
+      const have=await drvNewest("page "+build);
+      if(!have){ drvBusy(true,"Sending the page ("+Math.round(app.text.length/1024)+" KB)…"); await drvUpload(DRIVE_PRE+"page "+build+".html",app.text,"text/html"); page=" and this page’s build "+build; }
+      else page="; build "+build+" was already there";
+    }
+    drvBusy(true,"Tidying older copies…");
+    const tidy=[await drvPrune("handover ",DRV_KEEP)];
+    if(build) tidy.push(await drvPrune("page ",DRV_KEEP_PAGES,[DRIVE_PRE+"page "+build+".html"]));
+    hoMark(pack); S.drvMsg="Sent "+pack.meta.id+page+". In the twin: Room → Twin → Fetch from Drive."+drvTidyNote(tidy);
+  }catch(e){ S.drvMsg=drvSay(e); }
+  drvBusy(false); hoRender();
+}
+/* twin (or an empty room): fetch the newest handover, with its page when it differs */
+async function drvFetchHandover(){
+  S.drvMsg="";
+  try{
+    drvBusy(true,"Looking on Drive…");
+    const f=await drvNewest("handover ");
+    if(!f){ const e=new Error("There’s no handover on Drive yet. Send one from the original: Room → Hand over → Send to Drive."); e.code="not_found"; throw e; }
+    drvBusy(true,"Reading "+f.title+"…");
+    const parsed=imParseText(await drvRead(f.id));
+    if(parsed.kind!=="pack") throw Object.assign(new Error("The newest handover on Drive isn’t a handover’s data.json."),{code:"not_found"});
+    await appBuildLoad();
+    const P=parsed.data, want=P.app_build;
+    if(want&&want!==S.appBuild){
+      drvBusy(true,"Fetching the newer page…");
+      const pf=await drvNewest("page "+want);
+      if(pf){ const src=await drvRead(pf.id); if(appLooksRight(src)&&appBuildOf(src)===want) parsed.app=src; }
+    }
+    drvBusy(false);
+    if(S.twin&&P.handover&&P.handover===S.twin.handover){
+      if(parsed.app){ S.imApp={src:parsed.app,from:"Drive"}; S.imAppErr=""; S.armed=null; render(); return; }
+      S.drvMsg="The newest handover on Drive ("+P.handover+") is the one already loaded"+(want&&want!==S.appBuild?", and its page wasn’t on Drive":", and this page is up to date")+"."; render(); return;
+    }
+    S.imAppPick=false; await imHandle(parsed);
+  }catch(e){ drvBusy(false); S.drvMsg=drvSay(e); render(); }
+}
+/* the return file, either way */
+async function drvSendReturn(text,T){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  await drvUpload(DRIVE_PRE+"return "+(T.handover||"twin")+" "+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".json",text,"application/json");
+}
+async function drvFetchReturn(){
+  S.drvMsg="";
+  try{
+    drvBusy(true,"Looking on Drive…");
+    const f=await drvNewest("return ");
+    if(!f){ const e=new Error("There’s no return file on Drive yet. In the twin: Room → Twin → Send changes back to Drive."); e.code="not_found"; throw e; }
+    drvBusy(true,"Reading "+f.title+"…");
+    const parsed=imParseText(await drvRead(f.id));
+    if(parsed.kind!=="return") throw Object.assign(new Error("The newest return on Drive isn’t a return file."),{code:"not_found"});
+    drvBusy(false); S.imAppPick=false; await imHandle(parsed);
+  }catch(e){ drvBusy(false); S.drvMsg=drvSay(e); render(); }
+}
+function drvStatusHtml(){ const t=S.drvBusy||S.drvMsg||""; return `<p class="small" id="drv-status" aria-live="polite">${esc(t)}</p>`; }
 
 /* ----- Room page section and the twin banner ----- */
 function imRoomHtml(){
@@ -2566,50 +2812,71 @@ function imRoomHtml(){
     const n=S.twinChanges;
     twin=`<h2 id="twin">Twin</h2><div class="card twincard"><p><b>This room is a twin.</b> It was loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. The original Story Room is on the other account.</p>
       <p class="small">${n==null?"Counting changes…":n?n+" change"+(n===1?"":"s")+" since it was loaded.":"No changes since it was loaded."}${T.sent?" Last sent back "+esc(ago(T.sent))+".":""}</p>
-      <div class="btnrow"><button class="btn primary" data-im="send">Send changes back</button><button class="btn ghost" data-im="recount">Recount</button></div>
+      ${twinStale()?`<p class="small imwarn"><b>This page is out of date.</b> The handover came from page build <code class="id">${esc(T.app_build)}</code>; this twin runs <code class="id">${esc(S.appBuild)}</code>. Fetch from Drive, or update the page from the handover zip below.</p>`:`<p class="small muted">Page build <code class="id">${esc(S.appBuild||"…")}</code>${T.app_build?", the same as the original’s at the handover":""}.</p>`}
+      <div class="btnrow"><button class="btn primary" data-im="send-drive">Send changes back to Drive</button><button class="btn" data-im="send">As a file</button><button class="btn ghost" data-im="recount">Recount</button></div>
+      <div class="btnrow"><button class="btn" data-im="drive-fetch">Fetch from Drive</button></div>
+      ${drvStatusHtml()}
       <p class="small muted">Sending saves a return file. Import it in the original (Room → Bring changes back), then don’t keep writing here: make a fresh handover from the original next time.</p>
       ${S.imSendText?`<p class="small muted">Saving and copying didn’t work here. Select all of this and copy it:</p><textarea class="hopeek" rows="8" readonly>${esc(S.imSendText)}</textarea>`:""}
+      <details class="imdet"${twinStale()?" open":""}><summary class="small">Update the page</summary><p class="small">Pick the handover .zip (it carries the original’s page), or the page on its own from the original’s Hand over → Save just the app. Only the page changes, never the story.</p><button class="btn${twinStale()?" primary":""}" data-im="app-open">Choose the zip or page…</button></details>
       <details class="imdet"><summary class="small">Load a newer handover</summary><p class="small">This replaces everything in the twin.${n?` <b class="imwarn">${n} change${n===1?"":"s"} here haven’t gone back yet.</b>`:""}</p><button class="btn" data-im="load">Choose the handover…</button></details></div>`;
   } else if(S.twinLoaded&&imRoomEmpty()){
     twin=`<h2 id="twin">Twin</h2><div class="card twincard"><p><b>This room is empty.</b> Load a handover pack to make it a twin of the Story Room: the same story, to work on here, with your changes going back as a return file.</p>
-      <div class="btnrow"><button class="btn primary" data-im="load">Load a handover…</button></div><p class="small muted">The pack’s .zip, its data.json, or the one-file .md.</p></div>`;
+      <div class="btnrow"><button class="btn primary" data-im="drive-fetch">Fetch from Drive</button><button class="btn" data-im="load">Load a handover…</button></div><p class="small muted">From Drive (the newest handover the original sent there), or the pack’s .zip, its data.json, or the one-file .md.</p>${drvStatusHtml()}</div>`;
   }
   const P=S.imPack;
+  const pv=P&&S.twin?twinPreview(P):null, pvN=pv?pv.add+pv.change+pv.gone:0;
   const confirm=P?`<div class="card twincard"><p><b>Load ${esc(P.handover||"this handover")}?</b> ${(P.entries||[]).length} entries, ${(P.beats||[]).length} beats, ${(P.scenes||[]).length} scenes, ${(P.loose_ends||[]).length} loose ends${(P.specs||[]).length?", "+P.specs.length+" visual specs":""}.</p>
+    ${pv?`<p class="small">${pvN?`Against what’s here now: ${[pv.add?pv.add+" new":"",pv.change?pv.change+" changed":"",pv.gone?pv.gone+" gone":""].filter(Boolean).join(", ")}.`:"The story in it is the same as what’s here now."}${S.twinChanges?` <b class="imwarn">${S.twinChanges===1?"1 change made here hasn’t gone back yet, and loading drops it.":S.twinChanges+" changes made here haven’t gone back yet, and loading drops them."}</b>`:""}</p>`:""}
+    ${S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild?`<p class="small muted">It also carries a newer page. You’ll be offered that once the story has loaded.</p>`:""}
     <div class="btnrow"><button class="btn primary" data-im="load-go">${S.twin?"Replace the twin with it":"Load it"}</button><button class="btn ghost" data-im="load-cancel">Cancel</button></div><p class="small" id="im-status"></p></div>`:"";
-  return `${twin}${confirm}<h2>Bring changes back</h2>
+  return `${twin}${confirm}${twinAppHtml()}<h2>Bring changes back</h2>
   <p class="small muted">A return file from the other account: from an agent working off a handover, or from a twin. You see each change before anything is saved, and the whole import undoes in one go.</p>
-  <div class="btnrow"><button class="btn primary" data-im="open">Open a return file…</button><button class="btn" data-im="paste">${S.imPaste?"Hide the paste box":"Paste one"}</button></div>
+  <div class="btnrow"><button class="btn primary" data-im="drive-return">Fetch from Drive</button><button class="btn" data-im="open">Open a return file…</button><button class="btn" data-im="paste">${S.imPaste?"Hide the paste box":"Paste one"}</button></div>
+  ${S.twin?"":drvStatusHtml()}
   ${S.imPaste?`<textarea id="im-paste" rows="6" placeholder="Paste the return file, or the agent’s whole reply with it inside"></textarea><div class="btnrow"><button class="btn" data-im="paste-go">Read it</button></div>`:""}
   ${last?`<p class="small muted">Last import: ${last.n} change${last.n===1?"":"s"}${last.based_on?" on "+esc(last.based_on):""}, ${esc(ago(last.at))}.</p>`:""}
-  <input type="file" id="im-file" class="hidden" accept=".json,.zip,.md,.txt,application/json,application/zip,text/markdown,text/plain">`;
+  <input type="file" id="im-file" class="hidden" accept=".json,.zip,.md,.txt,.html,application/json,application/zip,text/markdown,text/plain,text/html">`;
 }
 function twinBannerHtml(){
   const T=S.twin; if(!T) return "";
-  return `<div class="banner twinbar"><b>Twin</b> of the Story Room, loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. Changes here go back as a return file: <a href="#more" data-im="to-twin">Room → Twin</a>.</div>`;
+  return `<div class="banner twinbar"><b>Twin</b> of the Story Room, loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. Changes here go back as a return file: <a href="#more" data-im="to-twin">Room → Twin</a>.${twinStale()?` <b class="imwarn">This page is older than the original’s: update it in Room → Twin.</b>`:""}</div>`;
 }
-function imHandle(parsed){
+async function imHandle(parsed){
+  await appBuildLoad();
   if(parsed.kind==="return"){ S.im=imBuild(parsed.data); S.armed=null; go("import"); return; }
+  if(parsed.kind==="app"){
+    if(!S.twin){ toast("That’s the Story Room’s page. Only a twin updates its page from a file; the original is updated by Claude."); return; }
+    S.imApp={src:parsed.app,from:"the file"}; S.imAppErr=""; S.armed=null; render(); setTimeout(()=>{ const el=$("#twin"); if(el) el.scrollIntoView({block:"start"}); },50); return; }
+  if(S.imAppPick&&S.twin){ S.imAppPick=false; if(!parsed.app){ toast("That handover doesn’t carry the page. Make one with “The app” switched on."); return; }
+    S.imApp={src:parsed.app,from:"the handover "+(parsed.data.handover||"")}; S.imAppErr=""; S.armed=null; render(); return; }
+  S.imPackApp=parsed.app||null;
   if(!(imRoomEmpty()||S.twin)){ toast("That’s a handover pack. It loads only into an empty copy of the app, to make a twin."); return; }
   S.imPack=parsed.data; render(); setTimeout(()=>{ const el=$("#twin"); if(el) el.scrollIntoView({block:"start"}); },50);
 }
 async function imAct(a,el){
-  if(a==="open"||a==="load"){ const f=$("#im-file"); if(f){ f.value=""; f.click(); } return; }
+  if(a==="open"||a==="load"||a==="app-open"){ S.imAppPick=a==="app-open"; const f=$("#im-file"); if(f){ f.value=""; f.click(); } return; }
+  if(a==="app-cancel"){ S.imApp=null; S.imAppErr=""; S.armed=null; render(); return; }
+  if(a==="app-go"){ if(S.armed!=="im-app"){ S.armed="im-app"; render(); return; } S.armed=null; el.disabled=true; await twinPublishApp(); return; }
   if(a==="paste"){ S.imPaste=!S.imPaste; render(); if(S.imPaste) setTimeout(()=>$("#im-paste")?.focus(),50); return; }
-  if(a==="paste-go"){ try{ imHandle(imParseText($("#im-paste")?.value)); }catch(e){ toast(e.message||String(e)); } return; }
+  if(a==="paste-go"){ S.imAppPick=false; try{ await imHandle(imParseText($("#im-paste")?.value)); }catch(e){ toast(e.message||String(e)); } return; }
   if(a==="close"){ S.im=null; S.armed=null; go("more"); return; }
   if(a==="state"){ const c=S.im?.cards[+el.dataset.i]; if(c){ c.state=c.state===el.dataset.v?"":el.dataset.v; S.armed=null; imRefresh(); } return; }
   if(a==="pick"){ const c=S.im?.cards[+el.dataset.i]; if(c){ c.pick[el.dataset.k]=el.dataset.v; if(!c.state) c.state="accept"; imRefresh(); } return; }
   if(a==="all"){ for(const c of S.im?.cards||[]){ if(c.lock||c.already) continue; if(el.dataset.v==="reject") c.state="reject"; else if(!c.clash) c.state="accept"; } imRefresh(); return; }
   if(a==="apply"){ if(S.armed!=="im-apply"){ S.armed="im-apply"; imRefresh(); return; } S.armed=null; el.disabled=true; await imApply(); return; }
-  if(a==="load-cancel"){ S.imPack=null; render(); return; }
+  if(a==="load-cancel"){ S.imPack=null; S.imPackApp=null; render(); return; }
   if(a==="load-go"){
     if(S.twin&&S.twinChanges&&S.armed!=="im-replace"){ S.armed="im-replace"; el.textContent="Tap again: "+S.twinChanges+" unsent change"+(S.twinChanges===1?"":"s")+" will be lost"; return; }
     S.armed=null; el.disabled=true;
-    try{ const n=await twinLoad(S.imPack); S.imPack=null; S.twinChanges=0; toast("Loaded "+n+" records. This room is now a twin."); render(); }
+    try{ const n=await twinLoad(S.imPack); S.imPack=null; S.twinChanges=0; toast("Loaded "+n+" records. This room is now a twin.");
+      if(S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild){ S.imApp={src:S.imPackApp,from:"the same handover"}; S.imAppErr=""; } S.imPackApp=null; render(); }
     catch(e){ el.disabled=false; toast(e.message||String(e)); }
     return; }
   if(a==="send"){ el.disabled=true; try{ await twinSend(); }finally{ el.disabled=false; } return; }
+  if(a==="send-drive"){ el.disabled=true; try{ await twinSend("drive"); }finally{ el.disabled=false; } return; }
+  if(a==="drive-fetch"){ el.disabled=true; await drvFetchHandover(); el.disabled=false; return; }
+  if(a==="drive-return"){ el.disabled=true; await drvFetchReturn(); el.disabled=false; return; }
   if(a==="recount"){ S.twinChanges=null; render(); twinCount(); return; }
   if(a==="to-twin"){ go("more"); setTimeout(()=>{ const t=$("#twin"); if(t) t.scrollIntoView({block:"start"}); },80); return; }
 }
@@ -2621,7 +2888,7 @@ document.addEventListener("click",ev=>{
 document.addEventListener("change",async ev=>{
   if(ev.target.id!=="im-file") return;
   const f=ev.target.files&&ev.target.files[0]; if(!f) return;
-  try{ imHandle(await imReadFile(f)); }catch(e){ toast(e.message||String(e)); }
+  try{ await imHandle(await imReadFile(f)); }catch(e){ toast(e.message||String(e)); }
 },true);
 /* swipe a card: right accepts, left rejects */
 let imSw=null;
@@ -2699,6 +2966,7 @@ function recordDump(id){
   if(f.type==="entries"&&r.kind==="joke") L.push(`disguise=${r.disguise||"-"} whose=${r.whose||"-"} reveal=${r.reveal||"-"}`);
   if(f.type==="beats") L.push(`order=${r.order} title=${r.title} place=${r.place||"-"}`, `requires=${(r.requires||[]).join(",")||"-"} leads_to=${(r.leads_to||[]).join(",")||"-"}`);
   if(f.type==="loose") L.push(`kind=${r.kind} ${r.open===false?"CLOSED":"OPEN"} title=${r.title} links=${(r.links||[]).join(",")||"-"}`+(r.resolution?` resolution=${r.resolution}`:""));
+  if(f.type==="beats"&&(r.needs||r.sets)) L.push(`flags: needs=${r.needs||"-"} sets=${r.sets||"-"}`);
   if(f.type==="scenes") L.push(`title=${r.title} beat=${r.beat||"-"} place=${r.place||"-"} lines=${(r.lines||[]).length}`);
   { const X=[]; if(r.role) X.push("role="+r.role); if(f.type==="loose"&&r.open!==false) X.push("needed_by="+(r.needed_by||"unset")+(isParked(r)?" (PARKED)":"")); if(r.reveal_from) X.push("reveal_from="+r.reveal_from); if(isShipped(id,r)) X.push("shipped=yes"); if(r.propose_canon&&r.status!=="canon") X.push("canon_proposed_but_not_set"); if(X.length) L.push(X.join(" ")); }
   if(r.tags?.length) L.push("tags="+r.tags.join(","));
@@ -2749,6 +3017,7 @@ function storyDump(trim, scope){
     for(const [id,short] of ids){ let d=recordDump(id); const cap=short?220:(trim&&st!=="canon"?trim:0); if(cap && d.length>cap) d=d.slice(0,cap)+"…"; parts.push(d); }
   }
   const miss=missingMentions(); if(miss.size) parts.push("\n===== LINKED BUT UNDEFINED =====\n"+[...miss].map(([id,from])=>`${id} (mentioned by ${from.join(", ")})`).join("\n"));
+  { const fd=flagDump(); if(fd) parts.push(fd); const pd=ptDump(); if(pd) parts.push(pd); }
   { const ib=inboxDump(); if(ib) parts.push(ib); }
   return parts.join("\n");
 }
@@ -2836,7 +3105,7 @@ const ACTION_RULES=`- Acting in the bible: file_record, update_record, link_beat
 - Max 10 changes per reply. Merging deletes the second record and rewrites links to it; say so before you do it. If he hasn't said which record survives, ask first with CHOICES: a) Keep [[x]]: (what the merged record would say), b) Keep [[y]]: (same), c) Don't merge. His pick is the instruction to merge.
 - CHOICES FORMAT (the app turns it into tappable buttons and adds its own 'Something else'): a final paragraph whose first line is exactly CHOICES: then one option per line, lettered a) b) c), each a single line that starts with a short label then a colon. Don't add an 'other' option and put nothing after it. Use it only when asking Mike to pick between 2 to 4 real alternatives. His pick comes back as his reply, e.g. "b) File anyway".
 - TICKS FORMAT (tick-boxes and a send button): a final paragraph whose first line is exactly TICKS: then one proposed change per line, numbered 1. 2. 3., each a single line that starts with a short label then a colon. Nothing is changed until he sends; his reply lists the ones he ticked, and you do only those.
-- SCENES: a scene is the script for one beat: an ordered list of short lines in a top-down Zelda-like text box. Write scenes only when Mike asks (the Write lines button counts), using write_scene, which creates a scene or replaces/appends its lines. New scenes land as brainstorm; a scene becomes canon only on his plain instruction, like any record. Each line has one speaker (a character entry id, or an empty string for narration, signs and stage direction) and one or two short sentences that fit a text box, about 140 characters at most. Keep each speaker in the voice their entry gives them, and do not state lore as fact that the bible does not hold. Use cond and sets (snake_case flags such as has_lantern) only when a line depends on or changes game state, and say which flags you invented. Scene lines count as story material in the blocker check: a line that contradicts canon, has a character speak before they exist or know something, or uses an item before it exists is a blocker. Read the beat and what it requires before writing. When a scene raises something only Mike can rule on, end with the single most important question as a CHOICES paragraph, one question at a time, instead of a list of open questions.
+- SCENES: a scene is the script for one beat: an ordered list of short lines in a top-down Zelda-like text box. Write scenes only when Mike asks (the Write lines button counts), using write_scene, which creates a scene or replaces/appends its lines. New scenes land as brainstorm; a scene becomes canon only on his plain instruction, like any record. Each line has one speaker (a character entry id, or an empty string for narration, signs and stage direction) and one or two short sentences that fit a text box, about 140 characters at most. Keep each speaker in the voice their entry gives them, and do not state lore as fact that the bible does not hold. Use cond and sets (snake_case story flags such as has_lantern; several separated by spaces, ! in front for not, or for clearing) only when a line depends on or changes game state. Reuse the ids in STORY FLAGS when one fits, and say which flags you invented. Scene lines count as story material in the blocker check: a line that contradicts canon, has a character speak before they exist or know something, or uses an item before it exists is a blocker. Read the beat and what it requires before writing. When a scene raises something only Mike can rule on, end with the single most important question as a CHOICES paragraph, one question at a time, instead of a list of open questions.
 - PLACES: places are entries of kind place, and they nest: a place can sit within a bigger one (a market village within the marsh), and each beat can name the one place it happens in. Set within, or a beat's place, when Mike asks, or when filing a new place or beat whose location is plain from what he said. One place per beat; if a beat genuinely moves between places, say it may want splitting rather than forcing it. Scenes default to their beat's place unless they're somewhere more specific inside it. If a beat's place belongs to a different game than the beat (series-wide places are fine), point it out.`;
 const ASK_INTRO=`You are the continuity editor in the writers' room for Pip: a planned series of about 12 short, complete, chronological top-down Zelda-like games starring Pip, a little chibi creature (more animal than human, and not a god or demigod) created by Mike and Christine. Pip 1 (a Solarus birthday game) is canon. Mike runs the room and is the only one who sets canon.
 
@@ -3467,8 +3736,8 @@ function actionTools(a,turn,pushNote){
        lines:{type:"array",items:{type:"object",properties:{
          speaker:{type:"string",description:"Character entry id, or an empty string for narration, a sign or stage direction"},
          text:{type:"string",description:"One or two short sentences, about 140 characters at most"},
-         cond:{type:"string",description:"Optional snake_case flag that must be set for this line to appear"},
-         sets:{type:"string",description:"Optional snake_case flag this line sets"}
+         cond:{type:"string",description:"Optional. Story flag ids (snake_case) that must all be set for this line to appear, space-separated; prefix ! for must NOT be set, e.g. \"has_key !door_open\". Reuse ids from STORY FLAGS."},
+         sets:{type:"string",description:"Optional. Story flag ids this line sets, space-separated; prefix ! to clear one. Reuse ids from STORY FLAGS."}
        },required:["speaker","text"]},description:"The script, in order. Max 40 per call."},
        mode:{type:"string",enum:["replace","append"],description:"Existing scene only. replace (default) swaps the whole script; append adds to the end."},
        status:{type:"string",enum:STATUSES,description:"Default brainstorm. canon only on Mike's plain instruction."},
@@ -3501,7 +3770,7 @@ function actionTools(a,turn,pushNote){
          const incoming=raw.map(l=>{
            const sp=String(l&&l.speaker||"").trim(); if(sp&&!S.entries[sp]) bad.push(sp);
            const o={k:lineKey(),speaker:sp,text:String(l&&l.text||"").trim().slice(0,500)};
-           const c=slug(l&&l.cond||""), st=slug(l&&l.sets||""); if(c) o.cond=c; if(st) o.sets=st; return o;
+           const c=flagExpr(l&&l.cond), st=flagExpr(l&&l.sets); if(c) o.cond=c; if(st) o.sets=st; return o;
          }).filter(l=>l.text);
          if(bad.length) throw new Error("unknown speaker id(s): "+[...new Set(bad)].join(", ")+". A speaker must be an existing entry id, or an empty string for narration. Characters: "+Object.entries(S.entries).filter(([,e])=>e.kind==="character").map(([i])=>i).join(", "));
          r.lines=(existing&&inp.mode==="append")?[...(r.lines||[]),...incoming]:incoming;
@@ -3669,7 +3938,8 @@ function tabMenuItems(tab){
     const gid=beatsGame(); hd("Game");
     for(const [id,g] of gamesSorted()) it.push({k:"game",v:id,g:"◇",label:g.name,n:beatsOf(id).length,on:id===gid});
     sep(); hd("View");
-    for(const [v,l,g] of [["map","Story map","▤"],["spine","Spine and readiness","◎"],["list","Ordered list","≡"],["graph","Flow graph","⟿"],["scenes","Scenes","❝"]]) it.push({k:"mode",v,g,label:l,on:S.beatsMode===v});
+    for(const [v,l,g] of [["map","Story map","▤"],["spine","Spine and readiness","◎"],["list","Ordered list","≡"],["graph","Flow graph","⟿"],["scenes","Scenes","❝"]]) it.push({k:"mode",v,g,label:l,on:S.beatsMode===v&&S.route==="beats"});
+    if(S.mode==="owner"){ sep(); it.push({k:"go",v:"flags",g:"⚑",label:"Story flags",n:Object.keys(flagLedger()).length,on:S.route==="flags"||S.route.startsWith("flag-")}); const pr=ptRedCount(gid); it.push({k:"go",v:"playcheck",g:"▶",label:"Playthrough check",n:pr||"",on:S.route==="playcheck"}); }
   } else if(tab==="loose"){
     const L=Object.values(S.loose).filter(inGame); const open=S.looseTab!=="closed";
     it.push({k:"state",v:"open",g:"?",label:"Open now",n:L.filter(l=>l.open!==false&&!isParked(l)).length,on:S.looseTab==="open"});
@@ -3701,7 +3971,8 @@ function openTabMenu(tab,btn){
 function closeTabMenu(){ const h=$("#tabmenu"); if(h) h.innerHTML=""; }
 function tabMenuPick(tab,k,v){
   closeTabMenu();
-  if(tab==="bible"&&k==="go"){ go(v); return; }
+  if(k==="go"){ go(v); return; }
+  if(tab==="beats"&&k==="game"&&(S.route==="flags"||S.route.startsWith("flag-")||S.route==="playcheck")){ S.beatsGame=v; store("beatsgame",v); go(S.route==="playcheck"?"playcheck":"flags"); render(); window.scrollTo(0,0); return; }
   if(tab==="bible"){ S.bibleKind=v; store("biblekind",v); }
   else if(tab==="beats"){ if(k==="game"){ S.beatsGame=v; store("beatsgame",v); } else { S.beatsMode=v; store("beatsmode",v); } }
   else if(tab==="loose"){ if(k==="state"){ S.looseTab=v; store("loosetab",v); } else { S.looseKind=v; store("loosekind",v); } }
@@ -3725,7 +3996,7 @@ document.addEventListener("fullscreenchange",()=>{ if(S.route==="more") render()
 let fsTried=false;
 document.addEventListener("pointerup",()=>{ if(fsTried||!S.set||S.set.fsAuto!=="on"||!document.fullscreenEnabled||document.fullscreenElement) return; fsTried=true; try{ const p=document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} },{passive:true});
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#tabmenu")?.innerHTML){ closeTabMenu(); return; } if(e.target.id==="a-follow"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); clickAct("askfollow"); } if(e.target.id==="cap-inline"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); clickAct("cap-inline"); } });
-document.addEventListener("pointerdown",e=>{ if(e.target.closest('[data-act="p-add"],[data-act="mention-pick"],[data-act="mention-joke"],[data-act="fq-pick"],[data-act="tag-pick"]')) e.preventDefault(); });
+document.addEventListener("pointerdown",e=>{ if(e.target.closest('[data-act="flag-pick"],[data-act="p-add"],[data-act="mention-pick"],[data-act="mention-joke"],[data-act="fq-pick"],[data-act="tag-pick"]')) e.preventDefault(); });
 
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]"); if(!el) return;
@@ -4917,6 +5188,8 @@ function healthIssues(){
   const lore=Object.entries(S.entries).filter(([,e])=>e.kind==="lore"&&e.status==="canon").map(([id,e])=>[id,normT(e.body)]);
   const jd=[]; for(const [id,e] of Object.entries(S.entries)){ if(e.kind!=="joke") continue; const n=normT(e.name); if(n.length<6) continue; const hit=lore.find(([,b])=>b.includes(n)); if(hit) jd.push({id,note:`also described in “${S.entries[hit[0]].name}”`}); }
   hookHealth(add);
+  add("flags","Flags nothing sets","A line or beat waits on these, but no line or beat ever sets them, so whatever they guard can never happen.",flagNeverSet().map(f=>({flag:f.id,note:"needed by "+f.needs+" "+(f.needs===1?"place":"places")})));
+  add("playthrough","Flags used before they’re set","Walking the games in story order, these wait on a flag the story hasn’t set yet at that point (or has cleared), so they can’t play as written. The Playthrough check under Beats has the detail.",ptWalk().issues.filter(x=>x.sev==="red").map(x=>({flag:x.flag,note:gameName(x.game)+": "+ptShort(x)+", in "+ptRefName(x.ref)})));
   add("jokes","In-jokes recorded in two places","The joke entry and a lore entry both describe it. When they drift apart, Claude can’t tell which is right: keep the rule in one and link to it from the other.",jd);
   return out;
 }
@@ -4928,6 +5201,7 @@ function healthLine(){
 function viewHealth(){
   const iss=healthIssues();
   const row=it=>{
+    if(it.flag) return `<div class="hlrow"><span class="main"><a href="#flag-${toHash(it.flag)}">⚑ ${esc(it.flag)}</a>${it.note?`<span class="small muted">${esc(it.note)}</span>`:""}</span></div>`;
     if(it.inbox){ const i=S.inbox[it.inbox]; return `<div class="hlrow"><span class="main"><span class="small">${esc(plainSnip(i?i.text:""))}</span>${it.note?`<span class="small muted">${esc(it.note)}</span>`:""}</span></div>`; }
     const f=find(it.id); if(!f) return "";
     return `<div class="hlrow"><span class="main"><a href="#r-${toHash(it.id)}">${glyphFor(f.type,f.rec)} ${esc(titleOf(f.type,f.rec))}</a>${it.note?`<span class="small muted">${esc(it.note)}</span>`:""}${it.need?needSelect(it.id,f.rec):""}</span></div>`;
@@ -5015,8 +5289,8 @@ function scChipsHtml(r,sel,act){
 }
 function scLineHtml(l,i,locked,st){
   const k=scKey(l,i), long=String(l.text||"").length>BOX_MAX;
-  const par=l.cond?`<div class="par">(only if ${esc(l.cond)})</div>`:"";
-  const after=(l.draft?`<span class="dtag">draft from roleplay</span>`:"")+(l.sets?`<span>sets ${esc(l.sets)}</span>`:"")+(long?`<span class="warnt">long for one text box</span>`:"");
+  const par=l.cond?`<div class="par">(${esc(flagPlain(l.cond,"cond"))})</div>`:"";
+  const after=(l.draft?`<span class="dtag">draft from roleplay</span>`:"")+(l.sets?`<span>${esc(flagPlain(l.sets,"sets"))}</span>`:"")+(long?`<span class="warnt">long for one text box</span>`:"");
   const ins=st.insAfter===k?`<div class="scins"><span>New lines go in here</span><button type="button" class="sclink" data-act="sc-ins-off">Back to the end</button></div>`:"";
   return `<div class="scl${l.speaker?"":" narr"}${l.draft?" draft":""}"${locked?"":` data-act="sc-edit" data-k="${esc(k)}" role="button" tabindex="0"`} id="scl-${esc(k)}"${spStyle(l.speaker)}>`
     +(l.speaker?`<div class="who">${esc(speakerName(l.speaker))}</div>`:"")+par
@@ -5028,7 +5302,7 @@ function scEditHtml(r,l,i,n,st){
     ${l.draft?`<div class="draftbar"><span>Draft from roleplay.</span><button type="button" class="btn" data-act="sc-undraft">Keep as written</button></div>`:""}
     <div class="chips" id="sc-echips">${scChipsHtml(r,st.editSp,"sc-esp")}</div>
     <textarea id="sc-etext" rows="3" data-mention="1" enterkeyhint="done">${esc(l.text)}</textarea>
-    <div class="flagrow"><input type="text" id="sc-econd" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="sc-esets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="flagrow"><input type="text" id="sc-econd" data-flagin="cond" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="sc-esets" data-flagin="sets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="flagsug" data-flagsug></div>
     <div class="btnrow"><button type="button" class="btn primary" data-act="sc-esave">Save</button><button type="button" class="btn" data-act="sc-mv" data-dir="-1" aria-label="Move up" ${i===0?"disabled":""}>▲</button><button type="button" class="btn" data-act="sc-mv" data-dir="1" aria-label="Move down" ${i===n-1?"disabled":""}>▼</button><button type="button" class="btn" data-act="sc-ins">Add below</button></div>
     <div class="btnrow"><button type="button" class="btn ghost" data-act="sc-ecancel">Cancel</button><button type="button" class="btn ghost danger" data-act="sc-del">${armed?"Tap again to delete":"Delete line"}</button></div>
   </div>`;
@@ -5098,7 +5372,7 @@ async function scSave(id,lines){
   const ok=await put("scenes",id,n); if(!ok&&S.scenes[id]===n) S.scenes[id]=prev;
   return ok;
 }
-function scFlag(v){ return slug(String(v||"").trim()); }
+function scFlag(v){ return flagExpr(v); }
 async function scAdd(id){
   const ta=$("#sc-new"); if(!ta) return; const raw=ta.value; let t=raw.trim();
   if(!t){ ta.focus(); return; }
@@ -5124,7 +5398,8 @@ async function scEditSave(){
   const pre=scParsePrefix(t); if(pre){ sp=pre.speaker; t=pre.text.trim(); }
   if(!t){ toast("That line’s empty. Delete it instead?"); return; }
   const L={...lines[i],speaker:sp,text:t};
-  if(L.draft&&(t!==String(lines[i].text||"").trim()||sp!==(lines[i].speaker||""))) delete L.draft; // reworked by Mike: it's his line now const c=scFlag($("#sc-econd")?.value), s=scFlag($("#sc-esets")?.value);
+  if(L.draft&&(t!==String(lines[i].text||"").trim()||sp!==(lines[i].speaker||""))) delete L.draft; // reworked by Mike: it's his line now
+  const c=scFlag($("#sc-econd")?.value), s=scFlag($("#sc-esets")?.value);
   if(c) L.cond=c; else delete L.cond; if(s) L.sets=s; else delete L.sets;
   lines[i]=L; const k=L.k; st.edit=null; st.armed=null;
   const p=scSave(id,lines); render(); scScrollTo(k); await p;
@@ -5151,14 +5426,14 @@ async function scDelete(){
 /* table read */
 function rdLines(r){ return (r.lines||[]).filter(l=>String(l.text||"").trim()); }
 function rdNextScene(id,r){
-  const g=sceneGame(r), list=scenesOrdered().filter(s=>sceneGame(s)===g);
-  const i=list.findIndex(s=>s.id===id); return i>=0&&i<list.length-1?list[i+1]:null;
+  const list=ptScenes(sceneGame(r)); const i=list.findIndex(s=>s.id===id);
+  return i>=0?list.slice(i+1).find(s=>rdLines(s).length)||null:null;
 }
-function rdBox(l){
+function rdBox(l,extra){
   const long=String(l.text).length>BOX_MAX;
-  return `${l.cond||l.draft?`<div class="rdafter">${l.draft?`<span class="rdflag warn">draft from roleplay</span>`:""}${l.cond?`<span class="rdflag">only if ${esc(l.cond)}</span>`:""}</div>`:""}
+  return `${extra?`<div class="rdafter">${extra}</div>`:""}${l.cond||l.draft?`<div class="rdafter">${l.draft?`<span class="rdflag warn">draft from roleplay</span>`:""}${l.cond?`<span class="rdflag">${esc(flagPlain(l.cond,"cond"))}</span>`:""}</div>`:""}
   <div class="tbox${l.speaker?"":" narr"}"${spStyle(l.speaker)}>${l.speaker?`<div class="tname">${esc(speakerName(l.speaker))}</div>`:""}<div class="ttext">${lineSpans(l.text)}</div><span class="tnext" aria-hidden="true">▼</span></div>
-  ${l.sets||long?`<div class="rdafter">${l.sets?`<span class="rdflag">sets ${esc(l.sets)}</span>`:""}${long?`<span class="rdflag warn">${String(l.text).length} characters: long for one box</span>`:""}</div>`:""}`;
+  ${l.sets||long?`<div class="rdafter">${l.sets?`<span class="rdflag">${esc(flagPlain(l.sets,"sets"))}</span>`:""}${long?`<span class="rdflag warn">${String(l.text).length} characters: long for one box</span>`:""}</div>`:""}`;
 }
 function viewRead(id){
   const f=find(id);
@@ -5167,9 +5442,9 @@ function viewRead(id){
   if(!S.rd||S.rd.id!==id) S.rd={id,i:-1};
   const i=S.rd.i=Math.max(-1,Math.min(S.rd.i,n));
   const pct=n?Math.round(Math.max(0,Math.min(i+1,n))/n*100):0;
-  const cast=sceneCast({lines});
-  let h=`<div class="rd"><div class="rdtop"><button class="iconbtn" data-act="rd-close" data-id="${esc(id)}" aria-label="Stop reading">✕</button><div class="rdt"><div class="kicker">Table read</div><div class="rdtitle">${esc(r.title||id)}</div></div>${i>=0&&i<n&&!scLocked(id,r)?`<button class="iconbtn" data-act="rd-fix" data-id="${esc(id)}" aria-label="Fix this line">✎</button>`:""}<span class="rdn">${i<0?n+" lines":(Math.min(i+1,n))+" / "+n}</span></div>
-  <div class="prog"><span style="width:${pct}%"></span></div>
+  const cast=sceneCast({lines}), pt=ptReadHtml(id,r,i,lines);
+  let h=`<div class="rd"><div class="rdtop"><button class="iconbtn" data-act="rd-close" data-id="${esc(id)}" aria-label="Stop reading">✕</button><div class="rdt"><div class="kicker">Table read</div><div class="rdtitle">${esc(r.title||id)}</div></div>${i>=0&&i<n&&!scLocked(id,r)?`<button class="iconbtn" data-act="rd-fix" data-id="${esc(id)}" aria-label="Fix this line">✎</button>`:""}${pt.top}<span class="rdn">${i<0?n+" lines":(Math.min(i+1,n))+" / "+n}</span></div>
+  <div class="prog"><span style="width:${pct}%"></span></div>${pt.tray}
   <div class="rdstage"${n&&i<n?` data-act="rd-tap" data-id="${esc(id)}"`:""}>`;
   if(!n) h+=`<div class="rdcardx"><p>Nothing to read yet.</p><div class="btnrow"><button class="btn primary" data-act="sc-open" data-id="${esc(id)}">Write the script</button></div></div>`;
   else if(i<0){
@@ -5177,7 +5452,7 @@ function viewRead(id){
     h+=`<div class="rdcardx title"><div class="kicker">${esc(gameName(sceneGame(r)))}</div><h1>${esc(r.title||id)}</h1>
       ${b?`<p class="muted">${esc(b.title)}</p>`:""}${pl?`<p class="muted">▲ ${esc(pl.name)}</p>`:""}
       ${cast.length?`<div class="rdcast">${cast.map(sp=>`<span class="spchip chip"${spStyle(sp)}>${esc(speakerName(sp))}</span>`).join("")}</div>`:""}
-      <p class="rdgo">Tap to start</p></div>`;
+      ${pt.title}<p class="rdgo">Tap to start</p></div>`;
   } else if(i>=n){
     const nx=rdNextScene(id,r);
     h+=`<div class="rdcardx"><div class="kicker">End of scene</div><h1>${esc(r.title||id)}</h1><p class="muted">${n} line${n===1?"":"s"}${cast.length?" · "+cast.map(speakerName).map(esc).join(", "):""}</p>
@@ -5187,7 +5462,7 @@ function viewRead(id){
       <button class="btn ghost" data-act="rd-close" data-id="${esc(id)}">Done</button></div></div>`;
   } else {
     const past=lines.slice(Math.max(0,i-3),i);
-    h+=`<div class="rdpast">${past.map(l=>`<p${l.speaker?"":` class="narr"`}>${l.speaker?`<b${spStyle(l.speaker)}>${esc(speakerName(l.speaker))}</b> `:""}${lineSpans(l.text)}</p>`).join("")}</div>${rdBox(lines[i])}`;
+    h+=`<div class="rdpast">${past.map(l=>`<p${l.speaker?"":` class="narr"`}>${l.speaker?`<b${spStyle(l.speaker)}>${esc(speakerName(l.speaker))}</b> `:""}${lineSpans(l.text)}</p>`).join("")}</div>${rdBox(lines[i],pt.line)}`;
   }
   h+=`</div>${n&&i<n?`<div class="rdhint">Tap to go on · tap the left edge to go back</div>`:""}</div>`;
   return h;
@@ -5896,7 +6171,7 @@ function viewSpec(id){
     h+=specField("Scene",s.scene?mentionHtml(s.scene):"")+specField("Beats",specLinks(s.beats));
     h+=specField("What happens",specText(s.happens))+specField("Start frame",specText(s.start))+specField("End frame",specText(s.end));
     h+=specField("In shot",specLinks(s.in_shot)+((s.in_shot||[]).includes("pip")?`<div class="small muted">Pip’s look comes from his record and the reference image in the planning room.</div>`:""));
-    if(shotHasPip(s)) h+=specField("Pip",s.pip_ok?`<span class="tag">approved: one of the vital Pip cinematics</span>`:`<span class="warn">not approved, so the shot list holds it back. Pip comes from his rig unless you approve this one.</span>`);
+    if(shotHasPip(s)) h+=specField("Pip",pipOk(s)?`<span class="tag">Pip may appear${s.kind==="cinematic"&&s.pip_ok!==true?" (on by default for cinematics)":""}</span>`:`<span class="warn">not approved, so the shot list holds it back. Pip comes from his rig unless you approve this one.</span>`);
     h+=`<p class="small muted">Cinematics are only for moments too complex to stage in-engine. Anything Pip’s rig sprites can do stays in-engine.</p>`;
   } else {
     h+=specField(s.kind==="item"?"Belongs to":"Record",s.record?mentionHtml(s.record):`<span class="warn">none</span>`);
@@ -5983,7 +6258,7 @@ function viewSpecEdit(){
     h+=inp("sp-scene","Scene",s.scene,"optional","dl-scenes")+inp("sp-beats","Beats",idsToText(s.beats),"commas between","dl-recs");
     h+=ta("sp-happens","What happens",s.happens,5)+ta("sp-start","Start frame",s.start,2)+ta("sp-end","End frame",s.end,2);
     h+=inp("sp-inshot","In shot",idsToText(s.in_shot),"ids or names, commas between","dl-recs");
-    h+=`<label class="tick" style="margin-top:12px"><input type="checkbox" id="sp-pipok" ${s.pip_ok?"checked":""}><span class="t">Pip may appear <span class="muted small">only the most vital cinematics; everything else uses his rig</span></span></label>`;
+    h+=`<label class="tick" style="margin-top:12px"><input type="checkbox" id="sp-pipok" ${pipOk(s)?"checked":""}><span class="t">Pip may appear <span class="muted small">on by default for cinematics; gameplay screens use his rig</span></span></label>`;
   } else {
     h+=inp("sp-record","Record it belongs to",s.record,"","dl-recs");
     h+=ta("sp-show","Must show",s.show,5,"identifying features from the record");
@@ -6014,7 +6289,7 @@ function specSyncDraft(){
   if(v("sp-exits")!==undefined) s.exits=exitsFromText(v("sp-exits"));
   for(const [k,id] of [["place","sp-place"],["record","sp-record"],["scene","sp-scene"]]) if(s[k]){ const f=find(slug(s[k]))||find(resolveRecord(s[k])||""); s[k]=f?f.id:slug(s[k]); }
   const m=$("#sp-mystery"); if(m){ if(m.checked) s.mystery=true; else delete s.mystery; }
-  const po=$("#sp-pipok"); if(po){ if(po.checked) s.pip_ok=true; else delete s.pip_ok; }
+  const po=$("#sp-pipok"); if(po){ if(po.checked) s.pip_ok=true; else if(s.kind==="cinematic") s.pip_ok=false; else delete s.pip_ok; }
 }
 /* ---------- shot list for the flow-assets skill, and Claude drafting specs for gaps ----------
    The shot list is a numbered list of snake_case names, each with what the image must hold, in game order.
@@ -6025,6 +6300,7 @@ function shotName(id){ const f=find(id); return f&&f.type!=="inbox"?`${titleOf(f
 const SHOT_FILE={pip_2:"pip-ff7"};  /* the game project's own name for its export files */
 function shotFileSlug(gid){ return SHOT_FILE[gid]||(gid&&gid!=="all"?gid.replace(/_/g,"-"):""); }
 /* positive fields only: "Must not be visible: Pip" is fine */
+function pipOk(s){ return s.pip_ok===true || (s.kind==="cinematic" && s.pip_ok!==false); }
 function shotHasPip(s){ if((s.in_shot||[]).includes("pip")) return true; return /\bPip\b/.test([s.contents,s.visible,s.happens,s.start,s.end,s.show,s.change].filter(Boolean).join(" ")); }
 function shotItem(n,id,s){
   const L=[`${n}. ${id}`];
@@ -6043,7 +6319,7 @@ function shotItem(n,id,s){
   } else if(s.kind==="cinematic"){
     L.push(shotLine("Scene",s.scene?shotName(s.scene):""),shotLine("What happens",s.happens),shotLine("Start frame",s.start),shotLine("End frame",s.end));
     L.push(shotLine("In shot",(s.in_shot||[]).map(shotName).join(", ")));
-    if(shotHasPip(s)&&s.pip_ok) L.push("   Pip in shot: one of Mike's few vital Pip cinematics (his decision, 22 Nov; to be logged in docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.");
+    if(shotHasPip(s)&&pipOk(s)) L.push("   Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.");
   } else {
     L.push(shotLine(s.kind==="item"?"Belongs to":"Record",s.record?shotName(s.record):""),shotLine("Must show",s.show));
     L.push("   Isolated, full body, whole and unobstructed: the source for a 3D model.");
@@ -6058,13 +6334,13 @@ function shotList(gid){
   const all=specSort(specsIn(gid||"all").filter(([id])=>!ar||specRoot(id).startsWith(ar)));
   const done=[], stale=[], pip=[], states=[], go=[];
   for(const x of all){ const [id,s]=x;
-    if(specPick(id)) done.push(x); else if(specStaleBy(s).length) stale.push(x); else if(shotHasPip(s)&&!s.pip_ok) pip.push(x); else if(s.state_of) states.push(x); else go.push(x); }
+    if(specPick(id)) done.push(x); else if(specStaleBy(s).length) stale.push(x); else if(shotHasPip(s)&&!pipOk(s)) pip.push(x); else if(s.state_of) states.push(x); else go.push(x); }
   return {all,done,stale,pip,states,go};
 }
 function shotText(gid){
   const T=shotList(gid), ar=shotArea(), gl=(gid&&gid!=="all"?gameName(gid):"every game")+(ar?": "+(SPEC_AREAS.find(([p])=>p===ar)||["",""])[1].toLowerCase():"");
   const L=[`# Shot list: ${gl}`,"",`From Mike's Story Room, ${briefDate(now())}. ${T.go.length} to make, ${T.done.length} already picked (left out). Held back below: ${T.stale.length} stale, ${T.pip.length} with Pip in shot, ${T.states.length} states.`,"",
-    `For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. ${T.go.some(([,x])=>shotHasPip(x))?"Pip appears only in the cinematics Mike has approved as vital; each says so.":"Nothing in the numbered list asks for Pip."}`,""];
+    `For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. ${T.go.some(([,x])=>shotHasPip(x))?"Pip may be in any cinematic (a cinematic allows him unless it’s unticked), never on a gameplay screen. Each item with Pip says so.":"Nothing in the numbered list asks for Pip."}`,""];
   const kinds=[["screen","Screens"],["character","Characters"],["item","Items, props and pickups"],["cinematic","Cinematics"]];
   let n=0;
   for(const [k,label] of kinds){
@@ -6306,7 +6582,7 @@ function mapSceneRow(sid,s){
 }
 function mapBeatHtml(bid,b,slots,n){
   const sc=scenesOfBeat(bid), w=beatWarnings(bid,b).length;
-  return `<a class="mapbeat ${b.status==="canon"?"canon":""}" href="#r-${toHash(bid)}"><span class="title">${n?n+". ":""}${esc(b.title)}</span><span class="meta">${statusMark(b.status)}${b.place&&S.entries[b.place]?`<span class="tag">▲ ${esc(S.entries[b.place].name)}</span>`:""}${w?`<span class="warn">⚠ ${w} to check</span>`:""}</span></a>`
+  return `<a class="mapbeat ${b.status==="canon"?"canon":""}" href="#r-${toHash(bid)}"><span class="title">${n?n+". ":""}${esc(b.title)}</span><span class="meta">${statusMark(b.status)}${b.place&&S.entries[b.place]?`<span class="tag">▲ ${esc(S.entries[b.place].name)}</span>`:""}${w?`<span class="warn">⚠ ${w} to check</span>`:""}</span>${b.needs||b.sets?`<span class="fl">⚑ ${esc([b.needs?flagPlain(b.needs,"needs"):"",b.sets?flagPlain(b.sets,"sets"):""].filter(Boolean).join(" · "))}</span>`:""}</a>`
     + sc.map(([sid,s])=>mapSceneRow(sid,s)).join("")
     + (slots&&!sc.length&&mapSolid(b)?`<div class="slot sub"><span class="what">No scene yet</span><button class="btn" data-act="newscene" data-beat="${bid}">Add scene</button></div>`:"");
 }
@@ -6359,6 +6635,448 @@ function mapHtml(){
     +(S.games.series&&beatsOf("series").length?mapGameHtml("series",S.games.series):"")+`</div>`;
   return h+`<p class="small muted">Dashed boxes are things that don’t exist yet. Tap a game to fold it away.</p>`;
 }
+/* ---------- story flags (build item 4, 8 Dec) ----------
+   Mike's picks (8 Dec): 1a own owner-only flags collection, 2a a flag exists as soon as a line or beat uses it
+   (typing a new name is enough; the record is only stored once it gets a meaning), 3a beats get needs / sets,
+   4b several flags per field, ! in front for not (cond, needs) or for clearing (sets). No counters.
+   A field is a string of ids separated by spaces, e.g. "has_key !door_open".
+   flags/<id> = {means, game, note, created, updated}. Never shared with guests (not in SHARE_TYPES, default owner rule). */
+function flagTerms(v){
+  const out=[], seen=new Set(); let neg=false;
+  for(let tok of String(v||"").split(/[\s,;]+/)){
+    if(!tok) continue;
+    if(/^(not|and)$/i.test(tok)){ if(/^not$/i.test(tok)) neg=true; continue; }
+    let not=neg; neg=false;
+    while(tok.startsWith("!")){ not=true; tok=tok.slice(1); }
+    const id=slug(tok); if(!id||seen.has(id)) continue;
+    seen.add(id); out.push({id,not});
+  }
+  return out;
+}
+function flagExpr(v){ return flagTerms(v).map(t=>(t.not?"!":"")+t.id).join(" "); }
+function flagWords(v,mode,fmt){
+  const T=flagTerms(v); if(!T.length) return "";
+  const pos=T.filter(t=>!t.not).map(t=>fmt(t.id)), neg=T.filter(t=>t.not).map(t=>fmt(t.id)), j=a=>a.join(", ");
+  if(mode==="sets") return [pos.length?"sets "+j(pos):"",neg.length?"clears "+j(neg):""].filter(Boolean).join(", ");
+  const lead=mode==="needs"?"needs ":"only if ";
+  return pos.length?lead+j(pos)+(neg.length?", not "+j(neg):""):lead+"not "+j(neg);
+}
+function flagPlain(v,mode){ return flagWords(v,mode,x=>x); }
+function flagHtml(v,mode){ return flagWords(v,mode,id=>`<a href="#flag-${toHash(id)}">${esc(id)}</a>`); }
+function flagLedger(){
+  const L={}; const get=id=>L[id]||(L[id]={id,rec:(S.flags||{})[id]||null,uses:[]});
+  for(const id of Object.keys(S.flags||{})) get(id);
+  for(const [bid,b] of Object.entries(S.beats)){
+    for(const t of flagTerms(b.needs)) get(t.id).uses.push({how:t.not?"unless":"needs",type:"beats",id:bid,game:b.game||"series"});
+    for(const t of flagTerms(b.sets)) get(t.id).uses.push({how:t.not?"clears":"sets",type:"beats",id:bid,game:b.game||"series"});
+  }
+  for(const [sid,s] of Object.entries(S.scenes)) (s.lines||[]).forEach((l,i)=>{
+    const g=sceneGame(s)||"series", base={type:"scenes",id:sid,k:l.k||"",i,line:l,game:g};
+    for(const t of flagTerms(l.cond)) get(t.id).uses.push({...base,how:t.not?"unless":"needs"});
+    for(const t of flagTerms(l.sets)) get(t.id).uses.push({...base,how:t.not?"clears":"sets"});
+  });
+  for(const f of Object.values(L)){ f.game=f.rec?.game||f.uses[0]?.game||"series"; f.n={needs:0,unless:0,sets:0,clears:0}; f.uses.forEach(u=>f.n[u.how]++); }
+  return L;
+}
+function flagNeverSet(){ return Object.values(flagLedger()).filter(f=>f.n.needs&&!f.n.sets).map(f=>({id:f.id,needs:f.n.needs})); }
+function flagSorted(L){ const g=beatsGame(); return Object.values(L).sort((a,b)=>(a.game===g?-1:gameOrd(a.game))-(b.game===g?-1:gameOrd(b.game))||a.id.localeCompare(b.id)); }
+function flagDump(){
+  const F=flagSorted(flagLedger()); if(!F.length) return "";
+  return "\n===== STORY FLAGS (game-state switches; reuse these ids in a line's cond and sets and a beat's needs and sets) =====\n"
+    +F.map(f=>`${f.id} (${gameName(f.game)})${f.rec?.means?": "+String(f.rec.means).replace(/\n+/g," "):""} [set by ${f.n.sets}, needed by ${f.n.needs}${f.n.unless?", waited out by "+f.n.unless:""}${f.n.clears?", cleared by "+f.n.clears:""}]`).join("\n");
+}
+function flagExport(){
+  const ref=u=>u.type==="scenes"?u.id+"#"+(u.k||u.i):u.id;
+  return flagSorted(flagLedger()).map(f=>{ const o={id:f.id,game:f.game,means:f.rec?.means||""}; if(f.rec?.note) o.note=f.rec.note;
+    for(const h of ["sets","clears","needs","unless"]){ const a=f.uses.filter(u=>u.how===h).map(ref); if(a.length) o[h==="unless"?"needs_not":h==="needs"?"needed_by":h==="sets"?"set_by":"cleared_by"]=a; }
+    return o; }).sort((a,b)=>a.id.localeCompare(b.id));
+}
+function flagCtxGame(){ if(S.sc&&S.scenes[S.sc.id]) return sceneGame(S.scenes[S.sc.id]); if(S.draft) return S.draft.data.beat&&S.beats[S.draft.data.beat]?S.beats[S.draft.data.beat].game:S.draft.data.game; return beatsGame(); }
+function flagSugBox(inp){ const row=inp.closest(".flagrow"); let n=row&&row.nextElementSibling; return n&&n.hasAttribute("data-flagsug")?n:null; }
+function flagSuggest(inp){
+  const box=flagSugBox(inp); if(!box) return;
+  if(!inp.id) inp.id="fi-"+lineKey();
+  const v=inp.value, m=v.match(/(!?)([^\s,;!]*)$/), neg=m[1], part=slug(m[2]);
+  const have=new Set(flagTerms(v.slice(0,v.length-m[0].length)).map(t=>t.id)), g=flagCtxGame(), L=flagLedger();
+  const list=Object.values(L).filter(f=>!have.has(f.id)&&(!part||f.id.includes(part)))
+    .sort((a,b)=>(part&&a.id.startsWith(part)?0:1)-(part&&b.id.startsWith(part)?0:1)||(a.game===g?0:1)-(b.game===g?0:1)||a.id.localeCompare(b.id)).slice(0,6);
+  const btn=(id,label,cls)=>`<button type="button"${cls?` class="${cls}"`:""} data-act="flag-pick" data-for="${esc(inp.id)}" data-v="${esc(id)}">${label}</button>`;
+  let h=list.map(f=>btn(f.id,"⚑ "+(neg?"not ":"")+esc(f.id))).join("");
+  if(part&&!L[part]) h+=btn(part,"+ new flag: "+esc(part),"new");
+  if(!v.trim()) h=`<span class="hint">${inp.dataset.flagin==="sets"?"What this changes. Space between several; ! in front clears one.":"What this waits on. Space between several; ! in front means not."}</span>`+h;
+  box.innerHTML=h;
+}
+function flagPick(el){
+  const inp=document.getElementById(el.dataset.for); if(!inp) return;
+  const v=inp.value, m=v.match(/(!?)([^\s,;!]*)$/);
+  inp.value=v.slice(0,v.length-m[0].length)+m[1]+el.dataset.v+" ";
+  inp.focus(); try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){}
+  inp.dispatchEvent(new Event("input",{bubbles:true}));
+}
+document.addEventListener("input",e=>{ if(e.target.dataset&&e.target.dataset.flagin) flagSuggest(e.target); });
+document.addEventListener("focusin",e=>{
+  const t=e.target; if(t.dataset&&t.dataset.flagin){ flagSuggest(t); return; }
+  if(!(t.matches&&t.matches("input,textarea,select"))) return; // a button press must not shift the layout under the finger
+  document.querySelectorAll("[data-flagsug]").forEach(b=>{ b.innerHTML=""; });
+});
+function beatFlagFieldsHtml(r){
+  return `<label class="f" for="d-needs">Story flags <span class="muted small">what this beat waits on, and what it changes</span></label>
+  <div class="flagrow"><input type="text" id="d-needs" data-flagin="cond" value="${esc(r.needs||"")}" placeholder="needs flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="d-bsets" data-flagin="sets" value="${esc(r.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="flagsug" data-flagsug></div>`;
+}
+function beatFlagsHtml(id,r){
+  const own=[r.needs?flagHtml(r.needs,"needs"):"",r.sets?flagHtml(r.sets,"sets"):""].filter(Boolean);
+  const c=new Set(), st=new Set();
+  for(const [,s] of scenesOfBeat(id)) for(const l of s.lines||[]){ flagTerms(l.cond).forEach(t=>c.add((t.not?"!":"")+t.id)); flagTerms(l.sets).forEach(t=>st.add((t.not?"!":"")+t.id)); }
+  if(!own.length&&!c.size&&!st.size) return "";
+  const inner=[c.size?flagHtml([...c].join(" "),"cond"):"",st.size?flagHtml([...st].join(" "),"sets"):""].filter(Boolean).join(" · ");
+  return `<h2>Story flags</h2>${own.length?`<div class="fl"><b>This beat</b> ${own.join(" · ")}</div>`:""}${inner?`<div class="fl"><b>Lines in its scenes</b> ${inner}</div>`:""}`;
+}
+function viewFlags(){
+  const L=flagLedger(), F=flagSorted(L), gid=beatsGame();
+  const groups=[]; for(const f of F){ let g=groups.find(x=>x.g===f.game); if(!g) groups.push(g={g:f.game,list:[]}); g.list.push(f); }
+  const card=f=>{ const m=String(f.rec?.means||"").trim(), n=f.n;
+    const cnt=[`set by ${n.sets}`,`needed by ${n.needs}`,n.unless?`waited out by ${n.unless}`:"",n.clears?`cleared by ${n.clears}`:""].filter(Boolean).join(" · ");
+    return `<a class="flagcard" href="#flag-${toHash(f.id)}"><span class="fid">⚑ ${esc(f.id)}</span><span class="fmean${m?"":" none"}">${m?esc(m):"No meaning yet"}</span><span class="fcount">${cnt}${n.needs&&!n.sets?` · <span class="warn">nothing sets it</span>`:""}</span></a>`; };
+  return `<div class="viewhead"><h1>Story flags</h1><button class="crumb" data-act="tabmenu" data-tab="beats">${esc(gameName(gid))} first ▾</button></div>
+  <p class="small muted">Switches the game remembers, like “Pip has the key” or “the bridge is down”. Lines and beats wait on them and change them. Type a new one into a line’s flags and it turns up here; give it a meaning so you, Claude and the game agree what it is.</p>
+  <div class="flagrow" style="grid-template-columns:1fr auto"><input type="text" id="fl-new" placeholder="new_flag_id" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New flag id"><button class="btn" data-act="flag-new">Add flag</button></div>
+  ${F.length?groups.map(x=>`<h2>${esc(gameName(x.g))}</h2><div class="flagrows">${x.list.map(card).join("")}</div>`).join(""):`<div class="empty">No flags yet. Open a scene, tap a line, and type one into “only if” or “sets”.</div>`}`;
+}
+function flagUseHtml(u){
+  if(u.type==="beats"){ const b=S.beats[u.id]; return `<a class="flaguse" href="#r-${toHash(u.id)}"><span class="src">⟿ Beat · ${esc(gameName(u.game))}</span><span class="txt">${esc(b?.title||u.id)}</span></a>`; }
+  const s=S.scenes[u.id], l=u.line||{};
+  return `<a class="flaguse" href="#script-${toHash(u.id)}" data-act="flag-goline" data-id="${esc(u.id)}" data-k="${esc(u.k)}"><span class="src">❝ ${esc(s?.title||u.id)} · ${esc(l.speaker?speakerName(l.speaker):"Narration")}</span><span class="txt">${esc(plainSnip(String(l.text||"")))}</span></a>`;
+}
+function viewFlag(id){
+  const L=flagLedger(), f=L[id];
+  if(!f) return `<div class="empty">No flag called <code class="id">${esc(id)}</code>. <a href="#flags">All flags</a></div>`;
+  const r=f.rec||{}, k=toHash(id), used=f.uses.length>0;
+  const gOpts=[...(S.games.series?[]:[["series",{name:"Series-wide"}]]),...gamesSorted()].map(([g,x])=>`<option value="${esc(g)}" ${f.game===g?"selected":""}>${esc(x.name||g)}</option>`).join("");
+  const sec=(how,label)=>{ const u=f.uses.filter(x=>x.how===how); return u.length?`<h2>${label} <span class="muted small">${u.length}</span></h2>${u.map(flagUseHtml).join("")}`:""; };
+  return `<div class="viewhead"><a class="crumb" href="#flags" style="text-decoration:none">‹ Story flags</a></div>
+  <h1 class="flagh">⚑ ${esc(id)}</h1>
+  ${f.n.needs&&!f.n.sets?`<div class="banner warn">Something waits on this flag, but nothing sets it yet.</div>`:""}
+  ${(()=>{ const n=ptWalk().issues.filter(x=>x.flag===id&&x.sev==="red").length; return n&&f.n.sets?`<div class="banner warn">Used before it’s set in ${n} place${n>1?"s":""}. <a href="#playcheck">Playthrough check</a></div>`:""; })()}
+  <label class="f" for="fl-means-${k}">What it means <span class="muted small">in plain words</span></label>
+  <textarea id="fl-means-${k}" rows="2" placeholder="Pip has the key">${esc(r.means||"")}</textarea>
+  <label class="f" for="fl-game-${k}">Game</label><select class="field" id="fl-game-${k}">${gOpts}</select>
+  <label class="f" for="fl-note-${k}">Note <span class="muted small">optional</span></label>
+  <textarea id="fl-note-${k}" rows="2">${esc(r.note||"")}</textarea>
+  <div class="btnrow"><button class="btn primary" data-act="flag-save" data-id="${esc(id)}">Save</button>${f.rec&&!used?`<button class="btn danger" data-act="flag-del" data-id="${esc(id)}">${S.armed==="fl:"+id?"Tap again to delete":"Delete"}</button>`:""}</div>
+  ${sec("sets","Set by")}${sec("clears","Cleared by")}${sec("needs","Needed by")}${sec("unless","Only while it’s not set")}
+  ${used?"":`<p class="small muted" style="margin-top:16px">Nothing uses it yet. ${f.rec?"":"Save a meaning to keep it."}</p>`}
+  <p class="small muted" style="margin-top:16px">Ids stay as they are once lines use them, because the game code will use them too.</p>`;
+}
+async function flagAct(act,el,id){
+  switch(act){
+    case "flag-pick": flagPick(el); return true;
+    case "flag-goline": S.scFocus=el.dataset.k||null; go("script-"+toHash(id)); return true;
+    case "flag-save": {
+      const k=toHash(id), cur=(S.flags||{})[id]||{};
+      const means=($("#fl-means-"+CSS.escape(k))?.value||"").trim(), game=$("#fl-game-"+CSS.escape(k))?.value||"series", note=($("#fl-note-"+CSS.escape(k))?.value||"").trim();
+      const d={...cur,means,game,updated:now()}; if(note) d.note=note; else delete d.note; if(!d.created) d.created=d.updated;
+      if(await put("flags",id,d)) toast("Flag saved.");
+      return true; }
+    case "flag-new": {
+      const inp=$("#fl-new"); const fid=slug(inp?.value||"");
+      if(!fid){ toast("Give it an id, like has_key."); inp?.focus(); return true; }
+      if(!flagLedger()[fid]&&!(await put("flags",fid,{means:"",game:beatsGame(),created:now(),updated:now()}))) return true;
+      if(inp) inp.value=""; go("flag-"+toHash(fid)); return true; }
+    case "flag-del": {
+      if(S.armed!=="fl:"+id){ S.armed="fl:"+id; render(); return true; }
+      S.armed=null; if(await remove("flags",id)){ toast("Flag deleted."); go("flags"); } return true; }
+  }
+  return false;
+}
+
+/* ---------- playthrough check (build item 5, 8 Dec) ----------
+   Walks the games in story order (game, beat, the beat's scenes, line by line) keeping track of every flag,
+   and reports anything that waits on a flag before the story has set it.
+   Picks (asked 8 Dec, built on Claude's suggested answers until Mike confirms; each is one switch in PT):
+   1c a check page under Beats plus the flags live in the table read; 2b a flag set by a line that only plays
+   sometimes is "maybe" (amber); 3b scenes in one beat can be played in any order, so a flag set in a sister
+   scene is amber, "depends on order"; 4a flags carry over from earlier games.
+   A flag's state is on, off or maybe. Owner-only: guests never reach these views. */
+const PT={carry:true, maybe:"soft", anyOrder:true}; // maybe: "soft" (amber) | "count" (counts as set) | "strict" (doesn't count)
+function ptGroups(g){
+  const out=beatsOf(g).map(([bid,b])=>({beat:bid,b,scenes:scenesOfBeat(bid)}));
+  const loose=scenesLoose(g); if(loose.length) out.push({beat:null,b:null,scenes:loose});
+  return out;
+}
+function ptScenes(g){ return ptGroups(g).flatMap(x=>x.scenes.map(([id,s])=>({id,...s}))); }
+function ptVal(st,x){ return st[x]?st[x].v:"off"; }
+function ptTerm(st,t){ const v=ptVal(st,t.id); return v==="maybe"?"maybe":(v==="on")!==t.not?"yes":"no"; }
+function ptApply(st,expr,plays,ref){
+  if(plays==="no") return;
+  for(const t of flagTerms(expr)){
+    const want=t.not?"off":"on";
+    if(plays==="yes"||PT.maybe==="count") st[t.id]={v:want,by:ref};
+    else if(PT.maybe==="strict") continue;
+    else if(ptVal(st,t.id)!==want) st[t.id]={v:"maybe",by:ref};
+  }
+}
+function ptWalk(){
+  const st={}, issues=[], ann={}, starts={}, ends={}, uses={}, log={}; let seq=0;
+  for(const [g] of gamesSorted()){
+    if(!PT.carry) for(const k of Object.keys(st)) delete st[k];
+    starts[g]={...st}; uses[g]=0;
+    const check=(state,expr,ref,n,sib,quiet)=>{
+      let all="yes";
+      for(const t of flagTerms(expr)){
+        let r=ptTerm(state,t); const by=state[t.id]?.by||null;
+        if(!quiet){
+          uses[g]++;
+          if(r!=="yes"&&!t.not&&sib&&sib.has(t.id)){ issues.push({sev:"amber",kind:"order",flag:t.id,game:g,ref,seq:n,by:sib.get(t.id)}); r="maybe"; }
+          else if(r==="no") issues.push({sev:"red",kind:t.not?"never":by?"cleared":"unset",flag:t.id,game:g,ref,seq:n,by});
+          else if(r==="maybe") issues.push({sev:"amber",kind:t.not?"maybe_not":"maybe",flag:t.id,game:g,ref,seq:n,by});
+        } else if(r!=="yes"&&!t.not&&sib&&sib.has(t.id)) r="maybe";
+        if(r==="no") all="no"; else if(r==="maybe"&&all==="yes") all="maybe";
+      }
+      return all;
+    };
+    const logSets=(expr,ref,n)=>{ for(const t of flagTerms(expr)){ if(!t.not) (log[t.id]=log[t.id]||[]).push({seq:n,ref}); uses[g]++; } };
+    const walkScene=(state,sid,s,sib,quiet)=>{
+      const A=quiet?null:(ann[sid]={game:g,start:{...state},lines:{}});
+      (s.lines||[]).forEach((l,i)=>{
+        const ref={type:"scenes",id:sid,k:l.k||"",i}, n=quiet?0:++seq, from=issues.length, before=quiet?null:{...state};
+        const plays=l.cond?check(state,l.cond,ref,n,sib,quiet):"yes";
+        if(l.sets){ if(!quiet) logSets(l.sets,ref,n); ptApply(state,l.sets,plays,ref); }
+        if(A) A.lines[i]={plays,before,issues:issues.slice(from)};
+      });
+      if(A) A.end={...state};
+    };
+    for(const grp of ptGroups(g)){
+      const bref=grp.beat?{type:"beats",id:grp.beat}:null, sc=grp.scenes;
+      if(bref){ const n=++seq, from=issues.length; if(grp.b.needs) check(st,grp.b.needs,bref,n,null,false); ann["beat:"+grp.beat]={game:g,start:{...st},issues:issues.slice(from)}; }
+      if(PT.anyOrder&&sc.length>1){
+        const E={...st};
+        const setters=sc.map(([sid,s])=>{ const m=new Map(); (s.lines||[]).forEach((l,i)=>flagTerms(l.sets).forEach(t=>{ if(!t.not&&!m.has(t.id)) m.set(t.id,{type:"scenes",id:sid,k:l.k||"",i}); })); return m; });
+        const outs=sc.map(([sid,s],j)=>{ const sib=new Map(); setters.forEach((m,jj)=>{ if(jj!==j) m.forEach((ref,x)=>{ if(!sib.has(x)) sib.set(x,ref); }); }); const e={...E}; walkScene(e,sid,s,sib,false); return e; });
+        // every scene in the beat gets played before the next beat, in any order: a set nobody clears is on, a clash is maybe
+        const ch={}; for(const e of outs) for(const x of Object.keys(e)) if(e[x]!==E[x]) (ch[x]=ch[x]||[]).push(e[x]);
+        for(const [x,vs] of Object.entries(ch)){ const on=vs.find(v=>v.v==="on"), off=vs.find(v=>v.v==="off");
+          st[x]=on&&!off?on:off&&!on&&!vs.some(v=>v.v==="maybe")?off:{v:"maybe",by:(vs.find(v=>v.v==="maybe")||on||off).by}; }
+      } else sc.forEach(([sid,s])=>walkScene(st,sid,s,null,false));
+      if(bref&&grp.b.sets){ const n=++seq; logSets(grp.b.sets,bref,n); ptApply(st,grp.b.sets,"yes",bref); }
+    }
+    ends[g]={...st};
+  }
+  for(const x of issues) if(x.kind==="unset"){ const later=(log[x.flag]||[]).find(e=>e.seq>x.seq); if(later) x.later=later.ref; else if(!(log[x.flag]||[]).length) x.nowhere=true; }
+  return {issues,ann,starts,ends,uses};
+}
+function ptRefName(ref){
+  if(!ref) return "";
+  if(ref.type==="beats") return "the beat “"+(S.beats[ref.id]?.title||ref.id)+"”";
+  const s=S.scenes[ref.id], l=(s?.lines||[])[ref.i];
+  return "“"+(s?.title||ref.id)+"”"+(l?", "+(l.speaker?speakerName(l.speaker):"narration")+": "+plainSnip(String(l.text||"")).slice(0,60).replace(/[.!?…,;:]+$/,""):"");
+}
+function ptMsg(x,html){
+  const f=html?`<a href="#flag-${toHash(x.flag)}">${esc(x.flag)}</a>`:x.flag, w=r=>html?esc(ptRefName(r)):ptRefName(r);
+  switch(x.kind){
+    case "unset": return `Waits on ${f} before anything sets it.${x.later?" It’s first set later, in "+w(x.later)+".":x.nowhere?" Nothing in the story sets it.":""}`;
+    case "cleared": return `Waits on ${f}, but it was cleared before this, in ${w(x.by)}.`;
+    case "never": return `Only plays while ${f} isn’t set, but it’s always set by now (${w(x.by)}), so this never plays.`;
+    case "maybe": return `Waits on ${f}, which only a line that plays sometimes sets (${w(x.by)}).`;
+    case "maybe_not": return `Only plays while ${f} isn’t set, and a line that plays sometimes may have set it (${w(x.by)}).`;
+    case "order": return `Waits on ${f}, which a sister scene in this beat sets (${w(x.by)}). Works only if that one is played first.`;
+  }
+  return "";
+}
+function ptShort(x){
+  return {unset:`${x.flag} isn’t set yet`,cleared:`${x.flag} was cleared before this`,never:`never plays: ${x.flag} is always set by now`,
+    maybe:`${x.flag} might not be set`,maybe_not:`might not play: ${x.flag} may be set`,order:`${x.flag}: only if its sister scene came first`}[x.kind]||"";
+}
+function ptChips(state,hit){
+  const on=Object.entries(state||{}).filter(([,s])=>s.v!=="off").sort((a,b)=>a[0].localeCompare(b[0]));
+  if(!on.length) return `<span class="small muted">No flags set yet.</span>`;
+  return on.map(([id,s])=>`<span class="ptchip${s.v==="maybe"?" maybe":""}${hit&&hit.has(id)?" hit":""}">⚑ ${s.v==="maybe"?"maybe ":""}${esc(id)}</span>`).join("");
+}
+function ptIssueRow(x){
+  const r=x.ref, l=r.type==="scenes"?(S.scenes[r.id]?.lines||[])[r.i]:null;
+  return `<div class="ptrow ${x.sev}"><span class="ptdot" aria-hidden="true"></span><div class="main"><div class="ptmsg">${ptMsg(x,true)}</div>${flagUseHtml({...r,line:l||{},game:x.game})}</div></div>`;
+}
+function viewPlaycheck(){
+  const gid=beatsGame(), P=ptWalk(), mine=P.issues.filter(x=>x.game===gid);
+  const red=mine.filter(x=>x.sev==="red"), amb=mine.filter(x=>x.sev==="amber");
+  const first=ptScenes(gid).find(s=>rdLines(s).length), gname=esc(gameName(gid));
+  const carried=Object.values(P.starts[gid]||{}).some(s=>s.v!=="off");
+  let h=`<div class="viewhead"><h1>Playthrough check</h1><button class="crumb" data-act="tabmenu" data-tab="beats">${gname} ▾</button></div>
+  <p class="small muted">Plays ${gname} through in story order, beat by beat, scene by scene, line by line${PT.carry?", carrying flags over from earlier games":""}, and reports anything that waits on a flag before the story has set it. Red can’t work as written. Amber depends on how it’s played.</p>
+  ${first?`<div class="btnrow"><button class="btn primary" data-act="pt-read" data-id="${esc(first.id)}">▶ Read the whole game</button></div>`:""}`;
+  if(!P.uses[gid]) return h+`<div class="empty">No line or beat in ${gname} uses a flag yet, so there’s nothing to check. Flags go on lines in the script room (tap a line) and on beats (Edit).</div>`;
+  h+=red.length?`<h2>Won’t work as written <span class="n bad">${red.length}</span></h2><div class="ptrows">${red.map(ptIssueRow).join("")}</div>`
+    :`<div class="banner okb">✓ Nothing in ${gname} waits on a flag before it’s set.</div>`;
+  if(amb.length) h+=`<details class="ptamb"${amb.length<=6?" open":""}><summary><h2>Depends on how it’s played <span class="n amb">${amb.length}</span></h2></summary><div class="ptrows">${amb.map(ptIssueRow).join("")}</div></details>`;
+  if(carried) h+=`<h2>Coming in from earlier games</h2><div class="pttray">${ptChips(P.starts[gid])}</div>`;
+  h+=`<h2>Flags at the end of ${gname}</h2><div class="pttray">${ptChips(P.ends[gid])}</div>`;
+  return h;
+}
+function ptRedCount(gid){ return ptWalk().issues.filter(x=>x.game===gid&&x.sev==="red").length; }
+function ptDump(){
+  const red=ptWalk().issues.filter(x=>x.sev==="red"); if(!red.length) return "";
+  return "\n===== PLAYTHROUGH PROBLEMS (walking the games in story order) =====\n"+red.map(x=>`${gameName(x.game)}: ${ptRefName(x.ref)}. ${ptMsg(x,false)}`).join("\n");
+}
+/* table read: the flags as they stand at each line, and what goes wrong on it */
+function ptTrayOn(){ return recall("pttray")!=="0"; }
+function ptReadHtml(id,r,i,lines){
+  const P=ptWalk(), A=P.ann[id], g=sceneGame(r); if(!A||!P.uses[g]) return {top:"",tray:"",line:"",title:""};
+  const n=lines.length, on=ptTrayOn();
+  let state=A.start, hit=null, line="", title="";
+  if(i>=n) state=A.end;
+  else if(i>=0){
+    const all=r.lines||[], idx=all.indexOf(lines[i]), a=A.lines[idx];
+    if(a){ state=a.before; hit=new Set(flagTerms(lines[i].cond).map(t=>t.id).concat(flagTerms(lines[i].sets).map(t=>t.id)));
+      line=a.issues.map(x=>`<span class="rdflag ${x.sev==="red"?"bad":"warn"}">⚠ ${esc(ptShort(x))}</span>`).join(""); }
+  } else {
+    const B=r.beat&&P.ann["beat:"+r.beat];
+    if(B&&B.issues.length) title=`<div class="rdafter">${B.issues.map(x=>`<span class="rdflag ${x.sev==="red"?"bad":"warn"}">⚠ the beat: ${esc(ptShort(x))}</span>`).join("")}</div>`;
+  }
+  const cnt=Object.values(state||{}).filter(s=>s.v!=="off").length;
+  return {top:`<button class="iconbtn ptbtn" data-act="pt-tray" aria-pressed="${on}" aria-label="${on?"Hide":"Show"} the story flags">⚑${cnt?`<span>${cnt}</span>`:""}</button>`,
+    tray:on?`<div class="pttray rdtray">${ptChips(state,hit)}</div>`:"", line, title};
+}
+async function ptAct(act,el,id){
+  switch(act){
+    case "pt-read": S.rdBack="playcheck"; S.rd={id,i:-1}; go("read-"+toHash(id)); return true;
+    case "pt-tray": store("pttray",ptTrayOn()?"0":"1"); render(); return true;
+  }
+  return false;
+}
+
+/* ---------- engine export (build item 6, 8 Dec) ----------
+   One neutral feed per game (schema pip_engine_v1, stable ids, flags as lists), then a thin template per engine.
+   Mike's picks (8 Dec): 1a Godot gets a lines file in the format the game's dialogue box already reads
+   (scripts/dialogue_box.gd: "== id", "Speaker: text", "(narration)", # comments), plus the JSON for the rest;
+   2b download buttons plus a live feed, engine_feed/<game>, kept current by the owner's app like the live briefs;
+   3a every scene goes out, canon or not, each marked with its status; 4a no counters: flags stay on/off.
+   No bodies, no hooks, no art direction, no disguise notes: only what a game runs on. Owner-only: guests never
+   subscribe to engine_feed, and its docs fall under the default owner-only db rule.
+   Phaser (or any web engine) reads the JSON as it is (this.load.json); a new engine is one more ENGINES entry. */
+const ENGINE_COL="engine_feed", ENGINE_SCHEMA="pip_engine_v1";
+const ENGINE_LINES_DIR="lines/";
+function engFlags(v){ const T=flagTerms(v); const on=T.filter(t=>!t.not).map(t=>t.id), off=T.filter(t=>t.not).map(t=>t.id); return {on,off}; }
+function engCond(v){ const f=engFlags(v); const o={}; if(f.on.length) o.all=f.on; if(f.off.length) o.none=f.off; return Object.keys(o).length?o:null; }
+function engSets(v){ const f=engFlags(v); const o={}; if(f.on.length) o.on=f.on; if(f.off.length) o.off=f.off; return Object.keys(o).length?o:null; }
+function engText(t){ return plainSnip(String(t||"").replace(/\n+/g," ")); }
+function engGames(){ return gamesSorted().filter(([gid])=>gid!=="series"&&EXP_TYPES.concat(["specs"]).some(t=>Object.values(S[t]||{}).some(r=>(t==="scenes"?sceneGame(r):r.game)===gid))); }
+function engLinesFile(gid){ return ENGINE_LINES_DIR+gid+".txt"; }
+/* the neutral feed: plain data, no timestamps of its own, so it only changes when the story does */
+function engineFeed(gid){
+  const g=S.games[gid]||{}; let latest="";
+  const seen=r=>{ const u=r.updated||r.created||""; if(u>latest) latest=u; };
+  const speakers={}, addSpk=id=>{ if(!id||speakers[id]) return; const e=S.entries[id]; speakers[id]={name:e?.name||id}; if(e?.status) speakers[id].status=e.status; };
+  const beats=[], scenes=[];
+  for(const grp of ptGroups(gid)){
+    if(grp.beat){ const b=grp.b; seen(b);
+      const o={id:grp.beat,title:b.title||grp.beat,order:b.order??0,status:b.status||"brainstorm"};
+      if(b.role) o.role=b.role; if(b.place) o.place=b.place;
+      const n=engCond(b.needs), s=engSets(b.sets); if(n) o.needs=n; if(s) o.sets=s;
+      if(b.requires?.length) o.requires=[...b.requires]; if(b.leads_to?.length) o.leads_to=[...b.leads_to];
+      o.scenes=grp.scenes.map(([sid])=>sid); beats.push(o); }
+    for(const [sid,sc] of grp.scenes){ seen(sc);
+      const o={id:sid,title:sc.title||sid,status:sc.status||"brainstorm"}; if(grp.beat) o.beat=grp.beat; if(sc.place) o.place=sc.place;
+      o.lines=(sc.lines||[]).map((l,i)=>{ const x={k:l.k||"i"+i}; if(l.speaker){ x.speaker=l.speaker; addSpk(l.speaker); }
+        x.text=engText(l.text); const c=engCond(l.cond), s=engSets(l.sets); if(c) x.when=c; if(s) x.sets=s; if(l.draft) x.draft=true; return x; });
+      scenes.push(o); }
+  }
+  const places=Object.entries(S.entries).filter(([id,e])=>e.kind==="place"&&(e.game===gid||beats.some(b=>b.place===id)||scenes.some(s=>s.place===id)))
+    .map(([id,e])=>{ seen(e); const o={id,name:e.name||id,status:e.status||"brainstorm"}; if(e.within) o.within=e.within; return o; }).sort((a,b)=>a.id.localeCompare(b.id));
+  const L=flagLedger(); const flags=Object.values(L).filter(f=>f.game===gid||f.uses.some(u=>u.game===gid)).map(f=>{
+    const o={id:f.id,means:String(f.rec?.means||"").replace(/\n+/g," ")}; if(f.game!==gid) o.from=f.game; if(f.rec) seen(f.rec);
+    const ref=u=>u.type==="scenes"?u.id+"#"+(u.k||"i"+u.i):u.id, mine=u=>u.game===gid;
+    for(const [h,k] of [["sets","set_by"],["clears","cleared_by"],["needs","needed_by"],["unless","needs_not"]]){ const a=f.uses.filter(u=>u.how===h&&mine(u)).map(ref); if(a.length) o[k]=a; }
+    return o; }).sort((a,b)=>a.id.localeCompare(b.id));
+  let carried=[]; try{ const W=ptWalk(); carried=Object.entries(W.starts[gid]||{}).filter(([,v])=>v.v!=="off").map(([id,v])=>v.v==="maybe"?{id,maybe:true}:{id}).sort((a,b)=>a.id.localeCompare(b.id)); }catch(e){}
+  const screens=Object.entries(S.specs||{}).filter(([,s])=>s.game===gid&&["screen","cinematic"].includes(s.kind||"screen")).sort((a,b)=>(a[1].order??0)-(b[1].order??0)||a[0].localeCompare(b[0])).map(([id,s])=>{
+    seen(s); const o={id,kind:s.kind||"screen",status:s.status||"brainstorm"};
+    for(const k of ["shot","place","time","state_of","state"]) if(s[k]) o[k]=s[k];
+    if(s.beats?.length) o.beats=[...s.beats];
+    if(s.route) o.route=engText(s.route);
+    if(s.exits?.length) o.exits=s.exits.filter(e=>e.to).map(e=>{ const x={to:e.to}; for(const k of ["edge","label"]) if(e[k]) x[k]=e[k]; if(e.oneway) x.oneway=true; return x; });
+    if(s.text) o.sign_text=engText(s.text);
+    if(s.video) o.video=true;
+    if(o.kind==="cinematic") o.pip=s.pip_ok!==false;
+    const p=specPick(id); if(p&&p.paths.length) o.files=p.paths;
+    return o; });
+  addSpk("pip");
+  return {schema:ENGINE_SCHEMA, game:gid, name:g.name||gid, story_date:latest,
+    about:"Story Room engine feed. Ids are stable snake_case and never renamed. status: canon is settled, maybe is leaning, brainstorm is loose; nothing here is final until it says canon. Flags are on/off switches: when.all must be on, when.none must be off; sets.on turns flags on, sets.off clears them. flags_in are on when this game starts, carried from earlier games. Lines are in story order; a line with no speaker is narration. draft lines came from roleplay and aren't approved yet.",
+    flags_in:carried, flags, speakers, places, beats, scenes, screens};
+}
+/* ----- engine templates ----- */
+const ENGINES={
+  godot:{label:"Godot", file:gid=>engLinesFile(gid), build:engGodotLines,
+    note:"A lines file in the format the game's dialogue box already reads (one conversation per scene, named by the scene id), plus the JSON for flags, beats and screens."},
+};
+function engLineSafe(t){ return engText(t).replace(/^#/,"\\#"); }
+function engGodotLines(F){
+  const L=[`# ${F.name}: every scene's lines, from the Story Room engine export (${ENGINE_SCHEMA}). Story as of ${briefDate(F.story_date)}.`,
+    "# Made by the Story Room; edit the story there, not here. Brainstorm, not canon, unless a conversation says canon.",
+    "#",
+    "# A line starting \"== name\" starts a conversation; the game asks for it by that name (the scene id).",
+    "# \"Speaker: text\" is a spoken line. A line in (brackets) is narration, with no speaker.",
+    "# Blank lines and lines starting # are ignored. \"#? \" lines carry the story flags for the line after them:",
+    "# \"only if a, not b\" and \"sets c, clears d\". The dialogue box doesn't act on them yet, so every line plays;",
+    "# story.json has the same flags as data.",
+    "# Public repo: check for real place names before committing this file.",""];
+  for(const sc of F.scenes){
+    const beat=sc.beat?F.beats.find(b=>b.id===sc.beat):null;
+    L.push(`== ${sc.id}`,`# ${sc.title} · ${sc.status}${beat?" · beat: "+beat.title:""}${sc.place?" · place: "+(F.places.find(p=>p.id===sc.place)?.name||sc.place):""}`);
+    if(beat&&(beat.needs||beat.sets)) L.push(`#? beat ${[beat.needs?flagPlain([...(beat.needs.all||[]),...(beat.needs.none||[]).map(x=>"!"+x)].join(" "),"needs"):"",beat.sets?flagPlain([...(beat.sets.on||[]),...(beat.sets.off||[]).map(x=>"!"+x)].join(" "),"sets"):""].filter(Boolean).join("; ")}`);
+    if(!sc.lines.length) L.push("# (no lines yet)");
+    for(const l of sc.lines){
+      const fl=[l.when?flagPlain([...(l.when.all||[]),...(l.when.none||[]).map(x=>"!"+x)].join(" "),"cond"):"",l.sets?flagPlain([...(l.sets.on||[]),...(l.sets.off||[]).map(x=>"!"+x)].join(" "),"sets"):"",l.draft?"draft from roleplay":""].filter(Boolean).join("; ");
+      if(fl) L.push("#? "+fl);
+      const t=engLineSafe(l.text); if(!t) continue;
+      if(l.speaker) L.push(`${(F.speakers[l.speaker]?.name||l.speaker).replace(/:/g,"")}: ${t}`);
+      else L.push(/^\(.*\)$/.test(t)?t:`(${t.replace(/^\(|\)$/g,"")})`);
+    }
+    L.push("");
+  }
+  return L.join("\n").replace(/\n{3,}/g,"\n\n").trim()+"\n";
+}
+function engJson(F){ return JSON.stringify(F,null,1)+"\n"; }
+/* ----- live feed: engine_feed/<game>, rewritten only when the export text changes ----- */
+let engBusy=false;
+function engReady(){ return briefReady()&&S.engineLoaded; }
+async function syncEngine(force){
+  if(!engReady()||engBusy) return 0; engBusy=true; let n=0;
+  try{
+    for(const [gid,g] of engGames()){
+      const F=engineFeed(gid), json=engJson(F), lines=engGodotLines(F), fp=hoHash(json+lines), cur=(S.engine||{})[gid];
+      if(cur&&cur.fingerprint===fp) continue;
+      const doc={game:gid,name:g.name||gid,schema:ENGINE_SCHEMA,fingerprint:fp,generated:now(),story_date:F.story_date,
+        json,godot_lines:lines,godot_lines_file:engLinesFile(gid),chars:json.length+lines.length,
+        about:"Written by the Story Room app whenever the story changes. json is the neutral engine feed (pip_engine_v1); godot_lines is the same scenes as a lines file for the game's dialogue box. Read-only: edit the story in the Story Room."};
+      try{ await S.db.collection(ENGINE_COL).doc(gid).set(doc); (S.engine=S.engine||{})[gid]=doc; n++; }catch(e){ if(e?.code!=="invalid_argument") writeErr(e); return n; }
+    }
+  } finally { engBusy=false; }
+  return n;
+}
+function engineExportHtml(){
+  const o=expOpts(); const gid=o.game&&o.game!=="all"&&o.game!=="series"?o.game:"";
+  if(!gid) return `<h3 class="exph">For the game engine</h3><p class="small muted">Pick a game above to export it for the engine.</p>`;
+  const F=engineFeed(gid), lv=(S.engine||{})[gid], nl=F.scenes.reduce((a,s)=>a+s.lines.length,0), canon=F.scenes.filter(s=>s.status==="canon").length;
+  return `<h3 class="exph">For the game engine</h3>
+  <p class="small muted">Everything ${esc(gameName(gid))} runs on, with stable ids: <b>${F.scenes.length}</b> scene${F.scenes.length===1?"":"s"} (${nl} line${nl===1?"":"s"}, ${canon} canon), ${F.beats.length} beats, ${F.flags.length} flag${F.flags.length===1?"":"s"}${F.flags_in.length?" plus "+F.flags_in.length+" carried in":""}, ${F.screens.length} screens and cinematics. Every scene goes out, marked with its status. No bodies or art direction.</p>
+  <p class="small muted">Godot: ${esc(ENGINES.godot.note)} Phaser and other web engines read the JSON as it is.</p>
+  <div class="btnrow"><button class="btn primary" data-act="exp-eng" data-f="godot">Download ${esc(gid)}.txt</button><button class="btn" data-act="exp-eng" data-f="json">Download ${esc(gid)}.json</button></div>
+  <p class="small muted" id="exp-eng-live">Live feed: <code class="id">${ENGINE_COL}/${esc(gid)}</code> ${lv?`· rewritten ${esc(ago(lv.generated))}`:"· not written yet"}. The game side's Claude reads it with no pasting.</p>
+  <div id="engbox"></div>`;
+}
+async function engAct(act,el){
+  if(act!=="exp-eng") return false;
+  const o=expOpts(), gid=o.game; if(!gid||gid==="all"||gid==="series") return true;
+  const F=engineFeed(gid), godot=el.dataset.f==="godot";
+  const data=godot?engGodotLines(F):engJson(F), filename=gid+(godot?".txt":".json");
+  if(S.downloads){
+    try{ await S.downloads.save({filename,data}); toast("Saved "+filename+"."); return true; }
+    catch(e){ if(e?.code==="declined") return true; if(e?.code==="rate_limited"){ toast("A save prompt is already open."); return true; } }
+  }
+  const b=$("#engbox"); if(b) b.innerHTML=`<p class="small muted">Downloads aren’t available here, so copy it instead:</p><textarea class="shotlist" rows="12" readonly>${esc(data)}</textarea>`;
+  return true;
+}
+
 async function extraAct(act,el,id){
   if(act.startsWith("exp-")&&await expAct(act,el)) return true;
   if((act.startsWith("sc-")||act.startsWith("rd-"))&&await scriptAct(act,el,id)) return true;
@@ -6367,6 +7085,8 @@ async function extraAct(act,el,id){
   if((act.startsWith("cl-")||act==="tr-state")&&claimsAct(act,el)) return true;
   if(act.startsWith("spec-")&&await specAct(act,el,id)) return true;
   if(act.startsWith("hk-")&&hookAct(act,el)) return true;
+  if(act.startsWith("flag-")&&await flagAct(act,el,id)) return true;
+  if(act.startsWith("pt-")&&await ptAct(act,el,id)) return true;
   switch(act){
     case "rd-park": {
       const g=S.games[id], k=el.dataset.k; if(!g||!k) return true; const pk={...(g.parked||{})}; const on=!pk[k];

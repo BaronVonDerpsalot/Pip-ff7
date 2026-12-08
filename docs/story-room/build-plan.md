@@ -1,12 +1,12 @@
 # Story Room build plan and handover
 
-Last updated: 19 Nov 2026
+Last updated: 8 Dec 2026
 
 ## Where things stand
 
-The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 4,900 lines, data in the artifact's own database. Live version after the export work: `1795110759-fb80`.
+The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the engine export (8 Dec): `1796724033-5cff`; after the twin sync helper with the Drive drop: `1796725628-1495`; after the Drive auto-prune and the shot list's Pip line: `1796729308-e4cc`. Declares Google Drive: create_file, search_files, download_file_content, trash_file. New cinematics let Pip appear unless unticked (`pipOk`; unticking stores `pip_ok:false`).
 
-Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft X (features only, personal use). Items 1, 2 and 3 are built and live, plus two extras (3b, agreed 17 Nov; 3c, agreed 19 Nov).
+Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft X (features only, personal use). Items 1, 2, 3 and 4 are built and live, plus two extras (3b, agreed 17 Nov; 3c, agreed 19 Nov). Visual specs, NPC hooks and the cross-account handover and twin were built between 3c and 4; see the other notes in this folder.
 
 ## The plan, in order
 
@@ -15,10 +15,50 @@ Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft 
 3. **Script room: roleplay.** DONE 14 Nov. See "Roleplay" below.
 3b. **Tell it back: answer gaps in place.** DONE 17 Nov (Mike's idea from an artifact comment; he agreed it goes before flags). See "Gap cards" below.
 3c. **Export filter, brief layout, live briefs.** DONE 19 Nov, for voice sessions. See "Export and live briefs" below.
-4. **Story state flags plus conditional lines.** NEXT. Smaller than first thought: scene lines already have free-text `cond` ("only if") and `sets` fields. What is missing is a real flag ledger with stable ids that beats and lines refer to.
-5. **Playthrough checking.** Folded into read mode: walk a game in order, track flags, report things used before they are set. The table read already chains scene to scene within a game ("Next: …" on the end card), so this extends `viewRead`.
-6. **Export with engine templates.** One neutral export format with stable ids, then a thin template per engine. Godot and Phaser now; must stay open to more engines.
+4. **Story state flags plus conditional lines.** DONE 8 Dec. See "Story flags" below.
+5. **Playthrough checking.** DONE 8 Dec, live. Mike picked 1c 2b 3b 4a. See "Playthrough check" below.
+6. **Export with engine templates.** DONE 8 Dec, live. Mike picked 1a 2b 3a 4a. See "Engine export" below.
 7. **Later:** dependency chains (beats already have `requires` and `leads_to`, plus a flow graph with loop detection), change history (a `claude_changes` log with undo already exists).
+
+## Engine export (item 6, built 8 Dec)
+
+Mike's picks (8 Dec, cards "1a 2b 3a 4a"): 1a Godot gets a lines file in the format the game's dialogue box already reads, plus the JSON for the rest; 2b download buttons plus a live feed in the database; 3a every scene goes out, canon or not, each marked with its status; 4a no counters, flags stay on/off and the game counts anything it needs to.
+
+- **Neutral feed** (`engineFeed(gid)`, schema `pip_engine_v1`): `flags_in` (on when the game starts, carried from earlier games by the playthrough walk; `maybe:true` when unsure), `flags` (id, means, `from` if another game owns it, `set_by` / `cleared_by` / `needed_by` / `needs_not` as `scene#line_key` or beat id), `speakers` (id → name), `places` (id, name, within), `beats` (story order: title, order, status, role, place, `needs {all, none}`, `sets {on, off}`, requires, leads_to, scene ids), `scenes` (walk order: status, beat, place, lines `{k, speaker?, text, when?, sets?, draft?}`; no speaker is narration), `screens` (screens and cinematics: kind, status, shot, place, time, beats, state_of, route, exits, `sign_text`, video, `pip` for cinematics, `files` from `asset_manifest`). No bodies, hooks, disguise notes or art direction. `story_date` is the latest `updated` it covers, so the text only changes when the story does.
+- **Godot template** (`engGodotLines`): `lines/<game>.txt` in the `scripts/dialogue_box.gd` format: `== <scene id>` per scene, `Name: text` with the speaker's display name, narration in brackets, a `# title · status · beat · place` comment under each header, and `#? only if a, not b; sets c, clears d` comment lines before a line with flags. The loader skips `#` lines, so the file works today and every line plays; the flags are in the JSON as data. The game's hand-written `lines/slice.txt` is separate; the game side decides whether to swap.
+- **Other engines**: Phaser and web engines read the JSON as it is. A new engine is one more entry in `ENGINES`.
+- **Live feed**: collection `engine_feed`, one doc per game with any beats, scenes or specs: `{game, name, schema, fingerprint, generated, story_date, json, godot_lines, godot_lines_file, chars, about}`. Written by the owner's app at the end of `syncBriefs` (same debounce and readiness), only when the fingerprint of the two texts changes. "Rewrite now" on the live brief also checks it. Default owner-only db rule; guests never subscribe (checked in test). A chat reads it with `db_get` on `engine_feed/pip_2` and takes `json` or `godot_lines`. With 8 Dec data, Pip 2's doc is about 87k characters, mostly the 216 screens.
+- **Where it shows**: Room → Export, "For the game engine" (owner only, needs a single game picked): counts, Download `<game>.txt` / `<game>.json` (copy box when downloads aren't available), and the live feed's state.
+- **Public repo**: the file header reminds whoever commits it to check for real place names. Nothing scrubs automatically.
+- Test: `tools/story_room/tests/engine.test.mjs` (same harness; an optional third argument, a handover `data.json`, builds the feeds from real data and prints sizes). Checks the lines file parses exactly as `dialogue_box.gd` parses it.
+- Code landmarks: block "engine export (build item 6, 8 Dec)" just before `extraAct`. `engineFeed`, `engCond` / `engSets`, `ENGINES`, `engGodotLines`, `engJson`, `syncEngine`, `engineExportHtml`, `engAct` (`exp-eng`, called from `expAct`).
+
+## Playthrough check (item 5, built 8 Dec)
+
+Mike's picks (8 Dec, card answer "1c 2b 3b 4a"); each pick is one switch in `PT`:
+1c a check page under Beats plus the flags live in the table read; 2b a flag set by a line that only plays sometimes is "maybe" (amber), `PT.maybe` ("soft" | "count" | "strict"); 3b scenes inside one beat can be played in any order, `PT.anyOrder`; 4a flags carry over from earlier games, `PT.carry`.
+
+- **The walk** (`ptWalk`): games in order, then each game's beats by `order`, the beat's `needs` checked on the way in, its scenes (`scenesOfBeat`), each line's `cond` checked then its `sets` applied, the beat's `sets` applied on the way out, then scenes with no beat. A flag is on, off or maybe. With any-order beats, each scene starts from the state the beat began with, a flag set in a sister scene is amber "depends on order", and after the beat a set nobody clears is on and a clash is maybe. Story data has no player choices, so "maybe" only comes from quest order.
+- **Problems**: red `unset` (with where it's first set later, or "nothing sets it"), `cleared`, `never` (a `!flag` line whose flag is always set by now); amber `order`, `maybe`, `maybe_not`.
+- **Where it shows**: Beats menu → "Playthrough check" (`#playcheck`, red count on the menu): red and amber lists in story order, each with a tap to the line or beat, "▶ Read the whole game", flags coming in from earlier games and flags at the end. Table read: a ⚑ button toggles a tray of the flags as they stand at this line (saved as `sr_pttray`), the line's own problems as chips, beat problems on the scene's title card. "Next" on the end card now follows the walk and skips scenes with no lines. Health: "Flags used before they're set". A flag's page links to the check when it's used too early. `storyDump` ends with a PLAYTHROUGH PROBLEMS block.
+- Owner-only: guests render through `renderGuest` and never reach these routes (checked in test).
+- Test: `tools/story_room/tests/playthrough.test.mjs` (same harness as `flags.test.mjs`).
+- Code landmarks: block "playthrough check (build item 5, 8 Dec)" just before `extraAct`. `PT`, `ptGroups`, `ptScenes`, `ptWalk`, `ptMsg` / `ptShort`, `viewPlaycheck`, `ptReadHtml`, `ptAct` (`pt-*` actions, called from `extraAct`).
+
+## Story flags (item 4, built 8 Dec)
+
+Mike's picks (8 Dec, card answer "1a 2a 3a 4b"): flags get their own owner-only ledger; a flag exists as soon as something uses it; beats get their own needs and sets; a field can hold several flags and "not". Counters (scoops at least 2) were left for the engine export.
+
+- **Syntax.** A line's `cond` and `sets`, and a beat's `needs` and `sets`, are strings of snake_case flag ids separated by spaces. A leading `!` means "must not be set" in `cond` / `needs`, and "clears it" in `sets`. Example: `cond: "has_key !door_open"`. The word `not` before an id also works when typing. `flagExpr` normalises whatever is typed (slugs each id, drops repeats); old single-flag values are already valid, so nothing needed migrating (no scene used a flag on 8 Dec).
+- **Ledger.** Collection `flags`, doc id = flag id: `{means, game, note, created, updated}`. A flag used by a line or beat shows in the ledger without a doc ("No meaning yet"); the doc is written only when Mike saves a meaning, or adds a flag from the ledger page. Covered by the default owner-only db rule, so no capability change. Added to `COL`, so the owner subscribes in `boot`; guests never do (they stop at `setupSharing`). Flags are not in `SHARE_TYPES`, and `pubDoc` copies a whitelist of fields, so beat `needs` / `sets` never reach Christine's view (checked in test).
+- **Where it shows.** Beats menu → "Story flags" (`#flags`): flags grouped by game, the current Beats game first, with meaning and counts, and a red "nothing sets it". `#flag-<id>`: edit meaning, game and note; lists Set by, Cleared by, Needed by and "Only while it's not set", each row jumping to the beat or to the line in the script room; delete only when nothing uses it. Beat record page: a "Story flags" section with the beat's own flags plus a roll-up of its scenes' lines. Beats list and story map show ⚑ lines. Scene record, script room, table read and both Markdown exports print flags as words ("only if has_key, not door_open", "sets x, clears y").
+- **Typing a flag.** Every flag box (both line editors and the beat editor) has `data-flagin` and a `[data-flagsug]` row after its `.flagrow`: tapping in shows a hint and the six best matches (same game first), typing narrows them, and a "+ new flag" chip appears for an unknown id. Picking keeps a typed `!`. Suggestions only clear when another input gets focus, so a button press never shifts the layout under the finger.
+- **Health.** "Flags nothing sets": a line or beat waits on a flag that nothing sets.
+- **Claude.** `storyDump` ends with a STORY FLAGS block (id, game, meaning, counts); `recordDump` prints a beat's flags; the write_scene tool and SCENES rule explain the syntax and ask Claude to reuse ids. Claude's tools can't yet set a beat's `needs` / `sets` (file_record / update_record don't take them).
+- **Exports.** `snapshot()` (story.json and the handover's data.json) has `flags`: `[{id, game, means, note?, set_by, cleared_by, needed_by, needs_not}]`, where a scene line is `scene_id#line_key` and a beat is its id. `HO_COLS` explains the syntax. The brief layout prints a beat's flags under it.
+- **Fixed on the way.** Editing an existing line in the script room had been failing silently since it was built: the two lines reading the flag boxes had slipped into the end of a `//` comment, so `scEditSave` threw "c is not defined" and nothing saved. Reproduced on the old page, fixed, and covered in the test.
+- **Not done.** The twin (other account) still runs the old page; republish it from that account when it next needs to. Return files don't carry flag meanings (`IM_TYPES` unchanged). Playthrough checking (flags used before they're set, in story order) is item 5.
+- Code landmarks: block "story flags (build item 4, 8 Dec)" just before `extraAct`. `flagTerms`, `flagExpr`, `flagPlain` / `flagHtml` (words), `flagLedger` (every flag with its uses), `flagNeverSet`, `flagDump`, `flagExport`, `flagSuggest` / `flagPick`, `beatFlagFieldsHtml`, `beatFlagsHtml`, `viewFlags`, `viewFlag`, `flagAct` (all `flag-*` actions, called from `extraAct`).
 
 ## Export and live briefs (item 3c, built 19 Nov)
 
@@ -102,7 +142,7 @@ Beats with roles (opening, climax, ending, stinger), order, `requires`, `leads_t
 - Clicks: one delegated handler on `data-act`; newer actions go in `extraAct` (export in `expAct`, script room actions in `scriptAct`, roleplay in `playAct`, gap cards in `gapAct`).
 - Story map code: `mapHtml`, `mapGameHtml`, `mapGameBody`, `mapBeatHtml`, `mapSceneRow`, `mapGaps`, `parkBtn`, `mapParked`; action `rd-park`.
 - Scenes: `sceneBodyHtml` (read view on the record page), `lineEditorHtml` (the old form editor, still used by Edit), `draftScene` and `draftSceneForBeat` (write lines with Claude).
-- Writes go through `put(type,id,data)`; Claude-made changes through `commit(ops,label)` so they can be undone. Roleplay sessions write directly to the `roleplays` collection (`plSave`), and live briefs to `briefs` (`syncBriefs`), both outside `COL`.
+- Writes go through `put(type,id,data)`; Claude-made changes through `commit(ops,label)` so they can be undone. Flag meanings are Mike's own writes (`put("flags",…)`). Roleplay sessions write directly to the `roleplays` collection (`plSave`), and live briefs to `briefs` (`syncBriefs`), both outside `COL`.
 - Record bodies render through `glossMark`, which does not do Markdown bold; keep text written into bodies plain.
 
 ## Practical notes for whoever builds next
