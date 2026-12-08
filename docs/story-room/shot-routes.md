@@ -3,12 +3,13 @@
 Follows hooks-shots.md. Live version `1795368574-7020`.
 
 ## App changes (22 Nov)
-- Specs can carry `pip_ok: true` ("Pip may appear" tick on cinematics). Pip specs without it are held back in the shot list; with it they go in the numbered list with a line saying it's one of Mike's vital Pip cinematics. The spec page shows whether a Pip spec is approved.
+- Specs can carry `pip_ok: true` ("Pip may appear" tick on cinematics). Pip specs without it are held back in the shot list; with it they go in the numbered list. The spec page shows whether a Pip spec is approved.
 - The shot list has an Area chooser (Export section). The file name gains the area, e.g. `shots-pip-ff7-m1.md`; "All" gives `shots-pip-ff7.md`. Code: `shotArea()`, stored in `S.exp.shotArea`.
 - Undo ops can carry `restore: {field: old value}` alongside `unset`, so a chat that rewrites a few fields can log an exact undo without copying whole records.
 
 ## Mike's decisions
-- 22 Nov: Pip appears only in the most vital cinematics: `fb_vanish_day_01` and `h1_organ_wrong_tune_night_01`. Everything else with Pip (the chase, the Organ rearing, the Organ back in time, the barrow race stills) stays rig-only. The game project needs this logged in its docs/DECISIONS.md.
+- 22 Nov (retired 8 Dec): Pip appears only in the most vital cinematics: `fb_vanish_day_01` and `h1_organ_wrong_tune_night_01`. Everything else with Pip (the chase, the Organ rearing, the Organ back in time, the barrow race stills) stays rig-only. The game project needs this logged in its docs/DECISIONS.md.
+- 8 Dec: Pip may appear in any cinematic that needs him; `pip_ok` is on by default for cinematics (all 12 ticked, undo `ch_8dec_pip_ok_cinematics`). Gameplay screens still never show Pip. Logged in docs/DECISIONS.md.
 - 22 Nov: camera words come out of playable screens; layout, reveal, establishing and insert stills keep them, since that's their point.
 - 27 Nov: one batch with everything, fixed now.
 
@@ -20,6 +21,9 @@ Follows hooks-shots.md. Live version `1795368574-7020`.
 - Standing spots name the 21 Nov NPCs where the record puts them there (Croaksworth and Spawnbury at the hub 2 split, Lodgemoor at the sluice house, Fennick on the bandstand, the squirrel committee at the festival, Teeterlow at the bunting tree).
 
 ## Gaps noticed (no spec yet)
+Filled 8 Dec (brainstorm, undo `ch_8dec_first_puddle_spec`, `ch_8dec_hub2_quest_specs`, `ch_8dec_hub3_quest_specs`): the first puddle, the hub 2 quest screens and the hub 3 quest screens (greenhouse, marrow, shade garden, sunflower square), with states. Still open: a hub 3 hub screen, hub 3's inside-the-wall vine bridge, hub 4, and the characters.
+
+As first noticed (22 to 27 Nov):
 - Hub 2 quest screens: the beached barge, the halfway path, the listing houses (the stilt-lickers screen is covered by h2_beached_underside_day_01).
 - Hub 3 has only one screen (the establishing still): nothing yet for the greenhouse, the prize marrow, the shade garden or the sunflower square.
 - Hub 4: none (what it is as a place is still open).
