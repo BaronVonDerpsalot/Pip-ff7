@@ -498,6 +498,28 @@ select.scmore{flex:none;width:auto;font-size:14px;color:var(--muted);padding:5px
 @media (prefers-reduced-motion:reduce){.tnext{animation:none}}
 .rdflag{display:inline-block;align-self:flex-start;font:600 12px var(--mono);color:var(--muted);background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .rdflag.warn{color:var(--maybe)}
+.rdflag.bad{color:var(--danger);border-color:var(--danger)}
+.pttray{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.ptchip{font:600 12px var(--mono);border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:3px 9px;overflow-wrap:anywhere}
+.ptchip.maybe{border-style:dashed;color:var(--maybe)}
+.ptchip.hit{border-color:var(--accent);color:var(--accent)}
+.ptbtn{position:relative;width:auto;min-width:40px;padding:0 8px;grid-auto-flow:column;gap:3px;font-size:16px}
+.ptbtn span{font:600 12px var(--mono)}
+.ptbtn[aria-pressed="false"]{opacity:.6}
+.ptrows{display:flex;flex-direction:column}
+.ptrow{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ptdot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--danger)}
+.ptrow.amber .ptdot{background:var(--maybe)}
+.ptrow .main{flex:1;min-width:0}
+.ptmsg{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.ptrow .flaguse{border-bottom:0;padding:4px 0 0}
+.ptamb summary{cursor:pointer;list-style:none}.ptamb summary::-webkit-details-marker{display:none}
+.ptamb summary h2{display:inline}
+.ptamb summary h2::after{content:" ▾";color:var(--muted);font-size:14px}
+.ptamb:not([open]) summary h2::after{content:" ▸"}
+h2 .n{display:inline-block;min-width:22px;text-align:center;border:1px solid var(--line);border-radius:999px;font-size:13px;padding:0 6px;margin-left:4px;vertical-align:middle}
+h2 .n.bad{color:var(--danger);border-color:var(--danger)}h2 .n.amb{color:var(--maybe);border-color:var(--maybe)}
+.banner.okb{border-color:var(--ok);color:var(--ok)}
 .rdafter{display:flex;gap:6px;flex-wrap:wrap}
 .rdcardx{margin:auto 0;text-align:center;padding:20px 6px}
 .rdcardx h1{font-size:28px;margin:6px 0 8px}
@@ -1072,7 +1094,7 @@ function render(fromData){
   ci.textContent=ni; ci.classList.toggle("hidden",!ni);
   cl.textContent=nl; cl.classList.toggle("hidden",!nl);
   const cw=$("#c-write"), np=openPitchCount(); if(cw){ cw.textContent=np; cw.classList.toggle("hidden",!np); }
-  let base=S.route.split("-")[0]; if(/^spec/.test(base)) base="bible"; if(/^flag/.test(base)) base="beats";
+  let base=S.route.split("-")[0]; if(/^spec/.test(base)) base="bible"; if(/^flag/.test(base)||base==="playcheck") base="beats";
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.to===base ? "page":"false"));
 
   // editors and search own their inputs: don't rebuild them under the user's thumbs
@@ -1106,6 +1128,7 @@ function render(fromData){
   else if(r==="specnew"||r.startsWith("specedit-")) html+=viewSpecEdit();
   else if(r==="import") html+=viewImport();
   else if(r==="flags") html+=viewFlags();
+  else if(r==="playcheck") html+=viewPlaycheck();
   else if(r.startsWith("flag-")) html+=viewFlag(fromHash(r.slice(5)));
   else html+=viewInbox();
   v.innerHTML=twinBannerHtml()+html;
@@ -2774,7 +2797,7 @@ function storyDump(trim, scope){
     for(const [id,short] of ids){ let d=recordDump(id); const cap=short?220:(trim&&st!=="canon"?trim:0); if(cap && d.length>cap) d=d.slice(0,cap)+"…"; parts.push(d); }
   }
   const miss=missingMentions(); if(miss.size) parts.push("\n===== LINKED BUT UNDEFINED =====\n"+[...miss].map(([id,from])=>`${id} (mentioned by ${from.join(", ")})`).join("\n"));
-  { const fd=flagDump(); if(fd) parts.push(fd); }
+  { const fd=flagDump(); if(fd) parts.push(fd); const pd=ptDump(); if(pd) parts.push(pd); }
   { const ib=inboxDump(); if(ib) parts.push(ib); }
   return parts.join("\n");
 }
@@ -3696,7 +3719,7 @@ function tabMenuItems(tab){
     for(const [id,g] of gamesSorted()) it.push({k:"game",v:id,g:"◇",label:g.name,n:beatsOf(id).length,on:id===gid});
     sep(); hd("View");
     for(const [v,l,g] of [["map","Story map","▤"],["spine","Spine and readiness","◎"],["list","Ordered list","≡"],["graph","Flow graph","⟿"],["scenes","Scenes","❝"]]) it.push({k:"mode",v,g,label:l,on:S.beatsMode===v&&S.route==="beats"});
-    if(S.mode==="owner"){ sep(); it.push({k:"go",v:"flags",g:"⚑",label:"Story flags",n:Object.keys(flagLedger()).length,on:S.route==="flags"||S.route.startsWith("flag-")}); }
+    if(S.mode==="owner"){ sep(); it.push({k:"go",v:"flags",g:"⚑",label:"Story flags",n:Object.keys(flagLedger()).length,on:S.route==="flags"||S.route.startsWith("flag-")}); const pr=ptRedCount(gid); it.push({k:"go",v:"playcheck",g:"▶",label:"Playthrough check",n:pr||"",on:S.route==="playcheck"}); }
   } else if(tab==="loose"){
     const L=Object.values(S.loose).filter(inGame); const open=S.looseTab!=="closed";
     it.push({k:"state",v:"open",g:"?",label:"Open now",n:L.filter(l=>l.open!==false&&!isParked(l)).length,on:S.looseTab==="open"});
@@ -3729,7 +3752,7 @@ function closeTabMenu(){ const h=$("#tabmenu"); if(h) h.innerHTML=""; }
 function tabMenuPick(tab,k,v){
   closeTabMenu();
   if(k==="go"){ go(v); return; }
-  if(tab==="beats"&&k==="game"&&(S.route==="flags"||S.route.startsWith("flag-"))){ S.beatsGame=v; store("beatsgame",v); go("flags"); render(); window.scrollTo(0,0); return; }
+  if(tab==="beats"&&k==="game"&&(S.route==="flags"||S.route.startsWith("flag-")||S.route==="playcheck")){ S.beatsGame=v; store("beatsgame",v); go(S.route==="playcheck"?"playcheck":"flags"); render(); window.scrollTo(0,0); return; }
   if(tab==="bible"){ S.bibleKind=v; store("biblekind",v); }
   else if(tab==="beats"){ if(k==="game"){ S.beatsGame=v; store("beatsgame",v); } else { S.beatsMode=v; store("beatsmode",v); } }
   else if(tab==="loose"){ if(k==="state"){ S.looseTab=v; store("loosetab",v); } else { S.looseKind=v; store("loosekind",v); } }
@@ -4946,6 +4969,7 @@ function healthIssues(){
   const jd=[]; for(const [id,e] of Object.entries(S.entries)){ if(e.kind!=="joke") continue; const n=normT(e.name); if(n.length<6) continue; const hit=lore.find(([,b])=>b.includes(n)); if(hit) jd.push({id,note:`also described in “${S.entries[hit[0]].name}”`}); }
   hookHealth(add);
   add("flags","Flags nothing sets","A line or beat waits on these, but no line or beat ever sets them, so whatever they guard can never happen.",flagNeverSet().map(f=>({flag:f.id,note:"needed by "+f.needs+" "+(f.needs===1?"place":"places")})));
+  add("playthrough","Flags used before they’re set","Walking the games in story order, these wait on a flag the story hasn’t set yet at that point (or has cleared), so they can’t play as written. The Playthrough check under Beats has the detail.",ptWalk().issues.filter(x=>x.sev==="red").map(x=>({flag:x.flag,note:gameName(x.game)+": "+ptShort(x)+", in "+ptRefName(x.ref)})));
   add("jokes","In-jokes recorded in two places","The joke entry and a lore entry both describe it. When they drift apart, Claude can’t tell which is right: keep the rule in one and link to it from the other.",jd);
   return out;
 }
@@ -5182,12 +5206,12 @@ async function scDelete(){
 /* table read */
 function rdLines(r){ return (r.lines||[]).filter(l=>String(l.text||"").trim()); }
 function rdNextScene(id,r){
-  const g=sceneGame(r), list=scenesOrdered().filter(s=>sceneGame(s)===g);
-  const i=list.findIndex(s=>s.id===id); return i>=0&&i<list.length-1?list[i+1]:null;
+  const list=ptScenes(sceneGame(r)); const i=list.findIndex(s=>s.id===id);
+  return i>=0?list.slice(i+1).find(s=>rdLines(s).length)||null:null;
 }
-function rdBox(l){
+function rdBox(l,extra){
   const long=String(l.text).length>BOX_MAX;
-  return `${l.cond||l.draft?`<div class="rdafter">${l.draft?`<span class="rdflag warn">draft from roleplay</span>`:""}${l.cond?`<span class="rdflag">${esc(flagPlain(l.cond,"cond"))}</span>`:""}</div>`:""}
+  return `${extra?`<div class="rdafter">${extra}</div>`:""}${l.cond||l.draft?`<div class="rdafter">${l.draft?`<span class="rdflag warn">draft from roleplay</span>`:""}${l.cond?`<span class="rdflag">${esc(flagPlain(l.cond,"cond"))}</span>`:""}</div>`:""}
   <div class="tbox${l.speaker?"":" narr"}"${spStyle(l.speaker)}>${l.speaker?`<div class="tname">${esc(speakerName(l.speaker))}</div>`:""}<div class="ttext">${lineSpans(l.text)}</div><span class="tnext" aria-hidden="true">▼</span></div>
   ${l.sets||long?`<div class="rdafter">${l.sets?`<span class="rdflag">${esc(flagPlain(l.sets,"sets"))}</span>`:""}${long?`<span class="rdflag warn">${String(l.text).length} characters: long for one box</span>`:""}</div>`:""}`;
 }
@@ -5198,9 +5222,9 @@ function viewRead(id){
   if(!S.rd||S.rd.id!==id) S.rd={id,i:-1};
   const i=S.rd.i=Math.max(-1,Math.min(S.rd.i,n));
   const pct=n?Math.round(Math.max(0,Math.min(i+1,n))/n*100):0;
-  const cast=sceneCast({lines});
-  let h=`<div class="rd"><div class="rdtop"><button class="iconbtn" data-act="rd-close" data-id="${esc(id)}" aria-label="Stop reading">✕</button><div class="rdt"><div class="kicker">Table read</div><div class="rdtitle">${esc(r.title||id)}</div></div>${i>=0&&i<n&&!scLocked(id,r)?`<button class="iconbtn" data-act="rd-fix" data-id="${esc(id)}" aria-label="Fix this line">✎</button>`:""}<span class="rdn">${i<0?n+" lines":(Math.min(i+1,n))+" / "+n}</span></div>
-  <div class="prog"><span style="width:${pct}%"></span></div>
+  const cast=sceneCast({lines}), pt=ptReadHtml(id,r,i,lines);
+  let h=`<div class="rd"><div class="rdtop"><button class="iconbtn" data-act="rd-close" data-id="${esc(id)}" aria-label="Stop reading">✕</button><div class="rdt"><div class="kicker">Table read</div><div class="rdtitle">${esc(r.title||id)}</div></div>${i>=0&&i<n&&!scLocked(id,r)?`<button class="iconbtn" data-act="rd-fix" data-id="${esc(id)}" aria-label="Fix this line">✎</button>`:""}${pt.top}<span class="rdn">${i<0?n+" lines":(Math.min(i+1,n))+" / "+n}</span></div>
+  <div class="prog"><span style="width:${pct}%"></span></div>${pt.tray}
   <div class="rdstage"${n&&i<n?` data-act="rd-tap" data-id="${esc(id)}"`:""}>`;
   if(!n) h+=`<div class="rdcardx"><p>Nothing to read yet.</p><div class="btnrow"><button class="btn primary" data-act="sc-open" data-id="${esc(id)}">Write the script</button></div></div>`;
   else if(i<0){
@@ -5208,7 +5232,7 @@ function viewRead(id){
     h+=`<div class="rdcardx title"><div class="kicker">${esc(gameName(sceneGame(r)))}</div><h1>${esc(r.title||id)}</h1>
       ${b?`<p class="muted">${esc(b.title)}</p>`:""}${pl?`<p class="muted">▲ ${esc(pl.name)}</p>`:""}
       ${cast.length?`<div class="rdcast">${cast.map(sp=>`<span class="spchip chip"${spStyle(sp)}>${esc(speakerName(sp))}</span>`).join("")}</div>`:""}
-      <p class="rdgo">Tap to start</p></div>`;
+      ${pt.title}<p class="rdgo">Tap to start</p></div>`;
   } else if(i>=n){
     const nx=rdNextScene(id,r);
     h+=`<div class="rdcardx"><div class="kicker">End of scene</div><h1>${esc(r.title||id)}</h1><p class="muted">${n} line${n===1?"":"s"}${cast.length?" · "+cast.map(speakerName).map(esc).join(", "):""}</p>
@@ -5218,7 +5242,7 @@ function viewRead(id){
       <button class="btn ghost" data-act="rd-close" data-id="${esc(id)}">Done</button></div></div>`;
   } else {
     const past=lines.slice(Math.max(0,i-3),i);
-    h+=`<div class="rdpast">${past.map(l=>`<p${l.speaker?"":` class="narr"`}>${l.speaker?`<b${spStyle(l.speaker)}>${esc(speakerName(l.speaker))}</b> `:""}${lineSpans(l.text)}</p>`).join("")}</div>${rdBox(lines[i])}`;
+    h+=`<div class="rdpast">${past.map(l=>`<p${l.speaker?"":` class="narr"`}>${l.speaker?`<b${spStyle(l.speaker)}>${esc(speakerName(l.speaker))}</b> `:""}${lineSpans(l.text)}</p>`).join("")}</div>${rdBox(lines[i],pt.line)}`;
   }
   h+=`</div>${n&&i<n?`<div class="rdhint">Tap to go on · tap the left edge to go back</div>`:""}</div>`;
   return h;
@@ -6511,6 +6535,7 @@ function viewFlag(id){
   return `<div class="viewhead"><a class="crumb" href="#flags" style="text-decoration:none">‹ Story flags</a></div>
   <h1 class="flagh">⚑ ${esc(id)}</h1>
   ${f.n.needs&&!f.n.sets?`<div class="banner warn">Something waits on this flag, but nothing sets it yet.</div>`:""}
+  ${(()=>{ const n=ptWalk().issues.filter(x=>x.flag===id&&x.sev==="red").length; return n&&f.n.sets?`<div class="banner warn">Used before it’s set in ${n} place${n>1?"s":""}. <a href="#playcheck">Playthrough check</a></div>`:""; })()}
   <label class="f" for="fl-means-${k}">What it means <span class="muted small">in plain words</span></label>
   <textarea id="fl-means-${k}" rows="2" placeholder="Pip has the key">${esc(r.means||"")}</textarea>
   <label class="f" for="fl-game-${k}">Game</label><select class="field" id="fl-game-${k}">${gOpts}</select>
@@ -6543,6 +6568,160 @@ async function flagAct(act,el,id){
   return false;
 }
 
+/* ---------- playthrough check (build item 5, 8 Dec) ----------
+   Walks the games in story order (game, beat, the beat's scenes, line by line) keeping track of every flag,
+   and reports anything that waits on a flag before the story has set it.
+   Picks (asked 8 Dec, built on Claude's suggested answers until Mike confirms; each is one switch in PT):
+   1c a check page under Beats plus the flags live in the table read; 2b a flag set by a line that only plays
+   sometimes is "maybe" (amber); 3b scenes in one beat can be played in any order, so a flag set in a sister
+   scene is amber, "depends on order"; 4a flags carry over from earlier games.
+   A flag's state is on, off or maybe. Owner-only: guests never reach these views. */
+const PT={carry:true, maybe:"soft", anyOrder:true}; // maybe: "soft" (amber) | "count" (counts as set) | "strict" (doesn't count)
+function ptGroups(g){
+  const out=beatsOf(g).map(([bid,b])=>({beat:bid,b,scenes:scenesOfBeat(bid)}));
+  const loose=scenesLoose(g); if(loose.length) out.push({beat:null,b:null,scenes:loose});
+  return out;
+}
+function ptScenes(g){ return ptGroups(g).flatMap(x=>x.scenes.map(([id,s])=>({id,...s}))); }
+function ptVal(st,x){ return st[x]?st[x].v:"off"; }
+function ptTerm(st,t){ const v=ptVal(st,t.id); return v==="maybe"?"maybe":(v==="on")!==t.not?"yes":"no"; }
+function ptApply(st,expr,plays,ref){
+  if(plays==="no") return;
+  for(const t of flagTerms(expr)){
+    const want=t.not?"off":"on";
+    if(plays==="yes"||PT.maybe==="count") st[t.id]={v:want,by:ref};
+    else if(PT.maybe==="strict") continue;
+    else if(ptVal(st,t.id)!==want) st[t.id]={v:"maybe",by:ref};
+  }
+}
+function ptWalk(){
+  const st={}, issues=[], ann={}, starts={}, ends={}, uses={}, log={}; let seq=0;
+  for(const [g] of gamesSorted()){
+    if(!PT.carry) for(const k of Object.keys(st)) delete st[k];
+    starts[g]={...st}; uses[g]=0;
+    const check=(state,expr,ref,n,sib,quiet)=>{
+      let all="yes";
+      for(const t of flagTerms(expr)){
+        let r=ptTerm(state,t); const by=state[t.id]?.by||null;
+        if(!quiet){
+          uses[g]++;
+          if(r!=="yes"&&!t.not&&sib&&sib.has(t.id)){ issues.push({sev:"amber",kind:"order",flag:t.id,game:g,ref,seq:n,by:sib.get(t.id)}); r="maybe"; }
+          else if(r==="no") issues.push({sev:"red",kind:t.not?"never":by?"cleared":"unset",flag:t.id,game:g,ref,seq:n,by});
+          else if(r==="maybe") issues.push({sev:"amber",kind:t.not?"maybe_not":"maybe",flag:t.id,game:g,ref,seq:n,by});
+        } else if(r!=="yes"&&!t.not&&sib&&sib.has(t.id)) r="maybe";
+        if(r==="no") all="no"; else if(r==="maybe"&&all==="yes") all="maybe";
+      }
+      return all;
+    };
+    const logSets=(expr,ref,n)=>{ for(const t of flagTerms(expr)){ if(!t.not) (log[t.id]=log[t.id]||[]).push({seq:n,ref}); uses[g]++; } };
+    const walkScene=(state,sid,s,sib,quiet)=>{
+      const A=quiet?null:(ann[sid]={game:g,start:{...state},lines:{}});
+      (s.lines||[]).forEach((l,i)=>{
+        const ref={type:"scenes",id:sid,k:l.k||"",i}, n=quiet?0:++seq, from=issues.length, before=quiet?null:{...state};
+        const plays=l.cond?check(state,l.cond,ref,n,sib,quiet):"yes";
+        if(l.sets){ if(!quiet) logSets(l.sets,ref,n); ptApply(state,l.sets,plays,ref); }
+        if(A) A.lines[i]={plays,before,issues:issues.slice(from)};
+      });
+      if(A) A.end={...state};
+    };
+    for(const grp of ptGroups(g)){
+      const bref=grp.beat?{type:"beats",id:grp.beat}:null, sc=grp.scenes;
+      if(bref){ const n=++seq, from=issues.length; if(grp.b.needs) check(st,grp.b.needs,bref,n,null,false); ann["beat:"+grp.beat]={game:g,start:{...st},issues:issues.slice(from)}; }
+      if(PT.anyOrder&&sc.length>1){
+        const E={...st};
+        const setters=sc.map(([sid,s])=>{ const m=new Map(); (s.lines||[]).forEach((l,i)=>flagTerms(l.sets).forEach(t=>{ if(!t.not&&!m.has(t.id)) m.set(t.id,{type:"scenes",id:sid,k:l.k||"",i}); })); return m; });
+        const outs=sc.map(([sid,s],j)=>{ const sib=new Map(); setters.forEach((m,jj)=>{ if(jj!==j) m.forEach((ref,x)=>{ if(!sib.has(x)) sib.set(x,ref); }); }); const e={...E}; walkScene(e,sid,s,sib,false); return e; });
+        // every scene in the beat gets played before the next beat, in any order: a set nobody clears is on, a clash is maybe
+        const ch={}; for(const e of outs) for(const x of Object.keys(e)) if(e[x]!==E[x]) (ch[x]=ch[x]||[]).push(e[x]);
+        for(const [x,vs] of Object.entries(ch)){ const on=vs.find(v=>v.v==="on"), off=vs.find(v=>v.v==="off");
+          st[x]=on&&!off?on:off&&!on&&!vs.some(v=>v.v==="maybe")?off:{v:"maybe",by:(vs.find(v=>v.v==="maybe")||on||off).by}; }
+      } else sc.forEach(([sid,s])=>walkScene(st,sid,s,null,false));
+      if(bref&&grp.b.sets){ const n=++seq; logSets(grp.b.sets,bref,n); ptApply(st,grp.b.sets,"yes",bref); }
+    }
+    ends[g]={...st};
+  }
+  for(const x of issues) if(x.kind==="unset"){ const later=(log[x.flag]||[]).find(e=>e.seq>x.seq); if(later) x.later=later.ref; else if(!(log[x.flag]||[]).length) x.nowhere=true; }
+  return {issues,ann,starts,ends,uses};
+}
+function ptRefName(ref){
+  if(!ref) return "";
+  if(ref.type==="beats") return "the beat “"+(S.beats[ref.id]?.title||ref.id)+"”";
+  const s=S.scenes[ref.id], l=(s?.lines||[])[ref.i];
+  return "“"+(s?.title||ref.id)+"”"+(l?", "+(l.speaker?speakerName(l.speaker):"narration")+": "+plainSnip(String(l.text||"")).slice(0,60).replace(/[.!?…,;:]+$/,""):"");
+}
+function ptMsg(x,html){
+  const f=html?`<a href="#flag-${toHash(x.flag)}">${esc(x.flag)}</a>`:x.flag, w=r=>html?esc(ptRefName(r)):ptRefName(r);
+  switch(x.kind){
+    case "unset": return `Waits on ${f} before anything sets it.${x.later?" It’s first set later, in "+w(x.later)+".":x.nowhere?" Nothing in the story sets it.":""}`;
+    case "cleared": return `Waits on ${f}, but it was cleared before this, in ${w(x.by)}.`;
+    case "never": return `Only plays while ${f} isn’t set, but it’s always set by now (${w(x.by)}), so this never plays.`;
+    case "maybe": return `Waits on ${f}, which only a line that plays sometimes sets (${w(x.by)}).`;
+    case "maybe_not": return `Only plays while ${f} isn’t set, and a line that plays sometimes may have set it (${w(x.by)}).`;
+    case "order": return `Waits on ${f}, which a sister scene in this beat sets (${w(x.by)}). Works only if that one is played first.`;
+  }
+  return "";
+}
+function ptShort(x){
+  return {unset:`${x.flag} isn’t set yet`,cleared:`${x.flag} was cleared before this`,never:`never plays: ${x.flag} is always set by now`,
+    maybe:`${x.flag} might not be set`,maybe_not:`might not play: ${x.flag} may be set`,order:`${x.flag}: only if its sister scene came first`}[x.kind]||"";
+}
+function ptChips(state,hit){
+  const on=Object.entries(state||{}).filter(([,s])=>s.v!=="off").sort((a,b)=>a[0].localeCompare(b[0]));
+  if(!on.length) return `<span class="small muted">No flags set yet.</span>`;
+  return on.map(([id,s])=>`<span class="ptchip${s.v==="maybe"?" maybe":""}${hit&&hit.has(id)?" hit":""}">⚑ ${s.v==="maybe"?"maybe ":""}${esc(id)}</span>`).join("");
+}
+function ptIssueRow(x){
+  const r=x.ref, l=r.type==="scenes"?(S.scenes[r.id]?.lines||[])[r.i]:null;
+  return `<div class="ptrow ${x.sev}"><span class="ptdot" aria-hidden="true"></span><div class="main"><div class="ptmsg">${ptMsg(x,true)}</div>${flagUseHtml({...r,line:l||{},game:x.game})}</div></div>`;
+}
+function viewPlaycheck(){
+  const gid=beatsGame(), P=ptWalk(), mine=P.issues.filter(x=>x.game===gid);
+  const red=mine.filter(x=>x.sev==="red"), amb=mine.filter(x=>x.sev==="amber");
+  const first=ptScenes(gid).find(s=>rdLines(s).length), gname=esc(gameName(gid));
+  const carried=Object.values(P.starts[gid]||{}).some(s=>s.v!=="off");
+  let h=`<div class="viewhead"><h1>Playthrough check</h1><button class="crumb" data-act="tabmenu" data-tab="beats">${gname} ▾</button></div>
+  <p class="small muted">Plays ${gname} through in story order, beat by beat, scene by scene, line by line${PT.carry?", carrying flags over from earlier games":""}, and reports anything that waits on a flag before the story has set it. Red can’t work as written. Amber depends on how it’s played.</p>
+  ${first?`<div class="btnrow"><button class="btn primary" data-act="pt-read" data-id="${esc(first.id)}">▶ Read the whole game</button></div>`:""}`;
+  if(!P.uses[gid]) return h+`<div class="empty">No line or beat in ${gname} uses a flag yet, so there’s nothing to check. Flags go on lines in the script room (tap a line) and on beats (Edit).</div>`;
+  h+=red.length?`<h2>Won’t work as written <span class="n bad">${red.length}</span></h2><div class="ptrows">${red.map(ptIssueRow).join("")}</div>`
+    :`<div class="banner okb">✓ Nothing in ${gname} waits on a flag before it’s set.</div>`;
+  if(amb.length) h+=`<details class="ptamb"${amb.length<=6?" open":""}><summary><h2>Depends on how it’s played <span class="n amb">${amb.length}</span></h2></summary><div class="ptrows">${amb.map(ptIssueRow).join("")}</div></details>`;
+  if(carried) h+=`<h2>Coming in from earlier games</h2><div class="pttray">${ptChips(P.starts[gid])}</div>`;
+  h+=`<h2>Flags at the end of ${gname}</h2><div class="pttray">${ptChips(P.ends[gid])}</div>`;
+  return h;
+}
+function ptRedCount(gid){ return ptWalk().issues.filter(x=>x.game===gid&&x.sev==="red").length; }
+function ptDump(){
+  const red=ptWalk().issues.filter(x=>x.sev==="red"); if(!red.length) return "";
+  return "\n===== PLAYTHROUGH PROBLEMS (walking the games in story order) =====\n"+red.map(x=>`${gameName(x.game)}: ${ptRefName(x.ref)}. ${ptMsg(x,false)}`).join("\n");
+}
+/* table read: the flags as they stand at each line, and what goes wrong on it */
+function ptTrayOn(){ return recall("pttray")!=="0"; }
+function ptReadHtml(id,r,i,lines){
+  const P=ptWalk(), A=P.ann[id], g=sceneGame(r); if(!A||!P.uses[g]) return {top:"",tray:"",line:"",title:""};
+  const n=lines.length, on=ptTrayOn();
+  let state=A.start, hit=null, line="", title="";
+  if(i>=n) state=A.end;
+  else if(i>=0){
+    const all=r.lines||[], idx=all.indexOf(lines[i]), a=A.lines[idx];
+    if(a){ state=a.before; hit=new Set(flagTerms(lines[i].cond).map(t=>t.id).concat(flagTerms(lines[i].sets).map(t=>t.id)));
+      line=a.issues.map(x=>`<span class="rdflag ${x.sev==="red"?"bad":"warn"}">⚠ ${esc(ptShort(x))}</span>`).join(""); }
+  } else {
+    const B=r.beat&&P.ann["beat:"+r.beat];
+    if(B&&B.issues.length) title=`<div class="rdafter">${B.issues.map(x=>`<span class="rdflag ${x.sev==="red"?"bad":"warn"}">⚠ the beat: ${esc(ptShort(x))}</span>`).join("")}</div>`;
+  }
+  const cnt=Object.values(state||{}).filter(s=>s.v!=="off").length;
+  return {top:`<button class="iconbtn ptbtn" data-act="pt-tray" aria-pressed="${on}" aria-label="${on?"Hide":"Show"} the story flags">⚑${cnt?`<span>${cnt}</span>`:""}</button>`,
+    tray:on?`<div class="pttray rdtray">${ptChips(state,hit)}</div>`:"", line, title};
+}
+async function ptAct(act,el,id){
+  switch(act){
+    case "pt-read": S.rdBack="playcheck"; S.rd={id,i:-1}; go("read-"+toHash(id)); return true;
+    case "pt-tray": store("pttray",ptTrayOn()?"0":"1"); render(); return true;
+  }
+  return false;
+}
+
 async function extraAct(act,el,id){
   if(act.startsWith("exp-")&&await expAct(act,el)) return true;
   if((act.startsWith("sc-")||act.startsWith("rd-"))&&await scriptAct(act,el,id)) return true;
@@ -6552,6 +6731,7 @@ async function extraAct(act,el,id){
   if(act.startsWith("spec-")&&await specAct(act,el,id)) return true;
   if(act.startsWith("hk-")&&hookAct(act,el)) return true;
   if(act.startsWith("flag-")&&await flagAct(act,el,id)) return true;
+  if(act.startsWith("pt-")&&await ptAct(act,el,id)) return true;
   switch(act){
     case "rd-park": {
       const g=S.games[id], k=el.dataset.k; if(!g||!k) return true; const pk={...(g.parked||{})}; const on=!pk[k];
