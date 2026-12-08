@@ -8,40 +8,21 @@
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
 [ext_resource type="Script" uid="uid://bkjufts12mtxn" path="res://scripts/screen_exit.gd" id="8_exit"]
 [ext_resource type="Script" uid="uid://jjj01s44urkd" path="res://scripts/screen_entry.gd" id="9_entry"]
-[ext_resource type="Script" path="res://scripts/screen_motion.gd" id="motion_script"]
-[ext_resource type="Shader" path="res://scripts/motion_water.gdshader" id="motion_water"]
-[ext_resource type="Shader" path="res://scripts/motion_sway.gdshader" id="motion_sway"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/motion/plate.png" id="motion_plate"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/motion/pools_mask.png" id="motion_pond_mask"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/motion/sway_1.png" id="motion_sway_1"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/motion/sway_2.png" id="motion_sway_2"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/motion/sway_3.png" id="motion_sway_3"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_auto_1.png" id="auto_1"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_auto_2.png" id="auto_2"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_auto_3.png" id="auto_3"]
-[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_auto_4.png" id="auto_4"]
-
-[sub_resource type="ShaderMaterial" id="motion_water_mat"]
-shader = ExtResource("motion_water")
-shader_parameter/pond_mask = ExtResource("motion_pond_mask")
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_1"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 13.4
-shader_parameter/phase = 1.7
-shader_parameter/speed = 0.20
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_2"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 14.0
-shader_parameter/phase = 3.4
-shader_parameter/speed = 0.25
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_3"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 4.0
-shader_parameter/phase = 5.1
-shader_parameter/speed = 0.17
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_post_1.png" id="auto_post_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_post_2.png" id="auto_post_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_post_3.png" id="auto_post_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_post_5.png" id="auto_post_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_6.png" id="auto_reeds_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_7.png" id="auto_reeds_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_8.png" id="auto_reeds_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_9.png" id="auto_reeds_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_10.png" id="auto_reeds_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/boardwalk/auto/boardwalk_reeds_11.png" id="auto_reeds_11"]
 
 [node name="Boardwalk" type="Node2D" unique_id=1021682157]
 script = ExtResource("1_screen")
@@ -53,36 +34,6 @@ near_height = 270.0
 
 [node name="Background" type="Sprite2D" parent="." unique_id=674062477]
 texture = ExtResource("2_bg")
-centered = false
-
-[node name="Loop" type="Node2D" parent="."]
-script = ExtResource("motion_script")
-
-[node name="SubViewport" type="SubViewport" parent="Loop"]
-size = Vector2i(1920, 1080)
-render_target_update_mode = 4
-
-[node name="Plate" type="Sprite2D" parent="Loop/SubViewport"]
-texture = ExtResource("motion_plate")
-centered = false
-material = SubResource("motion_water_mat")
-
-[node name="Sway_1" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_1")
-position = Vector2(0, 0)
-texture = ExtResource("motion_sway_1")
-centered = false
-
-[node name="Sway_2" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_2")
-position = Vector2(1474, 0)
-texture = ExtResource("motion_sway_2")
-centered = false
-
-[node name="Sway_3" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_3")
-position = Vector2(543, 488)
-texture = ExtResource("motion_sway_3")
 centered = false
 
 [node name="World" type="Node2D" parent="." unique_id=1632357618]
@@ -102,27 +53,93 @@ texture = ExtResource("occ_layer2")
 centered = false
 script = ExtResource("occ_script")
 
-[node name="Auto_1" type="Sprite2D" parent="Overhead"]
-position = Vector2(797, 626)
-texture = ExtResource("auto_1")
+[node name="Auto_post_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(975, 387)
+texture = ExtResource("auto_post_1")
 centered = false
 script = ExtResource("occ_script")
 
-[node name="Auto_2" type="Sprite2D" parent="Overhead"]
-position = Vector2(1139, 432)
-texture = ExtResource("auto_2")
+[node name="Auto_post_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1133, 435)
+texture = ExtResource("auto_post_2")
 centered = false
 script = ExtResource("occ_script")
 
-[node name="Auto_3" type="Sprite2D" parent="Overhead"]
-position = Vector2(973, 385)
-texture = ExtResource("auto_3")
+[node name="Auto_post_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(574, 514)
+texture = ExtResource("auto_post_3")
 centered = false
 script = ExtResource("occ_script")
 
-[node name="Auto_4" type="Sprite2D" parent="Overhead"]
-position = Vector2(575, 510)
-texture = ExtResource("auto_4")
+[node name="Auto_post_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(794, 624)
+texture = ExtResource("auto_post_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(212, 0)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(410, 24)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(72, 28)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1636, 29)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(8, 45)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(406, 45)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(339, 664)
+texture = ExtResource("auto_reeds_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1685, 734)
+texture = ExtResource("auto_reeds_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1674, 755)
+texture = ExtResource("auto_reeds_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1107, 829)
+texture = ExtResource("auto_reeds_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(676, 844)
+texture = ExtResource("auto_reeds_11")
 centered = false
 script = ExtResource("occ_script")
 
@@ -132,13 +149,13 @@ script = ExtResource("depth_occ")
 
 [node name="WalkArea" type="Polygon2D" parent="." unique_id=925028882]
 color = Color(1, 0.2, 0.2, 0.3)
-polygon = PackedVector2Array(1282, 255, 1337, 237, 1400, 310, 1300, 390, 1210, 460, 1130, 525, 980, 610, 850, 700, 738, 786, 647, 894, 495, 1011, 330, 1080, 0, 1080, 10, 850, 170, 790, 420, 760, 560, 690, 680, 600, 860, 510, 1090, 420, 1335, 303)
+polygon = PackedVector2Array(1546, 310, 1534, 300, 1512, 299, 1497, 286, 1435, 285, 1430, 280, 1433, 267, 1382, 258, 1342, 260, 1319, 252, 1308, 262, 1310, 274, 1297, 301, 1299, 312, 1295, 317, 1268, 326, 1188, 334, 1163, 348, 1170, 358, 1206, 365, 1211, 370, 1206, 380, 1121, 415, 1081, 425, 1066, 435, 999, 446, 981, 453, 959, 467, 865, 504, 856, 525, 762, 564, 739, 564, 707, 579, 673, 586, 665, 592, 665, 603, 659, 609, 638, 615, 609, 609, 604, 599, 610, 592, 610, 559, 585, 553, 582, 594, 589, 609, 588, 630, 509, 670, 506, 688, 501, 693, 460, 691, 429, 682, 382, 684, 377, 691, 387, 703, 416, 719, 412, 731, 375, 737, 356, 727, 319, 726, 265, 712, 254, 719, 249, 729, 203, 740, 190, 766, 180, 776, 142, 788, 130, 800, 132, 809, 154, 812, 176, 828, 178, 847, 164, 866, 128, 867, 112, 877, 81, 871, 58, 882, 48, 881, 27, 868, 9, 869, 9, 877, 20, 887, 20, 900, 48, 911, 44, 921, 47, 928, 98, 935, 114, 951, 115, 961, 140, 979, 131, 992, 21, 1072, 22, 1080, 369, 1080, 374, 1072, 387, 1070, 396, 1055, 431, 1048, 444, 1039, 457, 1041, 473, 1019, 530, 1007, 534, 1000, 532, 984, 537, 978, 564, 967, 579, 967, 593, 946, 630, 935, 679, 931, 707, 937, 718, 947, 738, 949, 770, 970, 787, 963, 807, 984, 827, 975, 840, 986, 861, 980, 866, 985, 866, 998, 871, 1001, 885, 999, 897, 1006, 921, 982, 939, 983, 955, 1000, 986, 1017, 994, 1018, 1007, 1011, 1018, 1013, 1035, 1025, 1038, 1042, 1043, 1045, 1055, 1039, 1083, 1046, 1110, 1035, 1121, 1025, 1136, 1026, 1154, 1020, 1191, 1034, 1217, 1035, 1238, 1016, 1244, 1004, 1271, 993, 1284, 997, 1301, 989, 1307, 968, 1301, 965, 1256, 970, 1244, 978, 1227, 975, 1214, 983, 1191, 977, 1174, 986, 1163, 976, 1127, 967, 1109, 949, 1112, 936, 1103, 915, 1120, 894, 1121, 879, 1100, 874, 1073, 883, 987, 881, 959, 868, 953, 852, 938, 850, 909, 868, 850, 868, 821, 859, 782, 833, 778, 818, 677, 809, 671, 801, 673, 773, 681, 767, 690, 769, 703, 783, 723, 790, 748, 789, 790, 771, 816, 780, 834, 770, 832, 745, 839, 736, 918, 690, 935, 673, 1086, 568, 1127, 543, 1154, 538, 1164, 516, 1189, 499, 1196, 483, 1206, 474, 1212, 443, 1223, 432, 1255, 415, 1266, 421, 1286, 423, 1293, 436, 1319, 462, 1350, 450, 1379, 456, 1392, 478, 1379, 485, 1377, 491, 1395, 504, 1460, 493, 1521, 495, 1523, 489, 1508, 471, 1477, 466, 1455, 447, 1418, 437, 1404, 419, 1428, 407, 1428, 396, 1434, 387, 1469, 379, 1487, 368, 1527, 365, 1543, 356, 1557, 355, 1558, 339)
 
 [node name="Gaps" type="Node2D" parent="."]
 
 [node name="PlankGap" type="Polygon2D" parent="Gaps"]
 color = Color(0.2, 0.4, 1, 0.35)
-polygon = PackedVector2Array(835, 573, 870, 552, 910, 535, 950, 549, 1018, 577, 1000, 592, 950, 621, 910, 612, 870, 601, 836, 594)
+polygon = PackedVector2Array(770, 545, 860, 515, 1065, 580, 1035, 600, 970, 615, 830, 565)
 
 [node name="Exits" type="Node2D" parent="." unique_id=1171492577]
 
