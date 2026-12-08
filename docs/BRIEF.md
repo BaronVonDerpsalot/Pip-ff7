@@ -41,4 +41,3 @@ Screens are hand-painted animated-film backgrounds in a modern Ghibli style (DEC
 This is the only list of open decisions. When one closes, it moves to `DECISIONS.md` and leaves this list.
 1. The font.
 2. How often character lines redraw.
-4. Whether depth occlusion replaces `/layering` for screens after the slice (DECISIONS, 2026-11-22).
