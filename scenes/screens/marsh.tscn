@@ -51,10 +51,11 @@ y_sort_enabled = true
 position = Vector2(1200, 985)
 
 [node name="Mole" parent="World" instance=ExtResource("mole_scene")]
-position = Vector2(851, 272)
+position = Vector2(876, 700)
+block_radius = 0.8
 hypnotised = true
 guards = NodePath("../../Exits/FarEnd")
-aside_at = Vector2(925, 298)
+aside_at = Vector2(1075, 690)
 
 [node name="MoleMusic" type="Node" parent="."]
 script = ExtResource("mole_music")
