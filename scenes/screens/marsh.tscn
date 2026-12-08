@@ -10,18 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://fijnfs0sek25" path="res://assets/screens/marsh/marsh_occ_layer1_1.png" id="occ_layer1_1"]
 [ext_resource type="Texture2D" uid="uid://ka3lwfj76kvo" path="res://assets/screens/marsh/marsh_occ_layer1_2.png" id="occ_layer1_2"]
 [ext_resource type="Script" uid="uid://cf071nrlbloae" path="res://scripts/occluder.gd" id="occ_script"]
-[ext_resource type="Script" path="res://scripts/screen_motion.gd" id="motion_script"]
-[ext_resource type="Shader" path="res://scripts/motion_water.gdshader" id="motion_water"]
-[ext_resource type="Shader" path="res://scripts/motion_sway.gdshader" id="motion_sway"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/plate.png" id="motion_plate"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/ponds_mask.png" id="motion_pond_mask"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/fronds_1.png" id="motion_sway_1"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/fronds_2.png" id="motion_sway_2"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/fronds_3.png" id="motion_sway_3"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/fronds_4.png" id="motion_sway_4"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/fronds_5.png" id="motion_sway_5"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/fronds_6.png" id="motion_sway_6"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/sway_1.png" id="motion_sway_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_cattail_1.png" id="auto_cattail_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_1.png" id="auto_bank_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_2.png" id="auto_bank_2"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_3.png" id="auto_bank_3"]
@@ -40,66 +30,6 @@
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_16.png" id="auto_bank_16"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_17.png" id="auto_bank_17"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_18.png" id="auto_bank_18"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_19.png" id="auto_bank_19"]
-[ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_20.png" id="auto_bank_20"]
-
-[sub_resource type="ShaderMaterial" id="motion_water_mat"]
-shader = ExtResource("motion_water")
-shader_parameter/pond_mask = ExtResource("motion_pond_mask")
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_1"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 21.4
-shader_parameter/phase = 1.7
-shader_parameter/speed = 0.20
-shader_parameter/hang = true
-shader_parameter/stiffness = 1.2
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_2"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 8.3
-shader_parameter/phase = 3.4
-shader_parameter/speed = 0.25
-shader_parameter/hang = true
-shader_parameter/stiffness = 1.2
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_3"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 23.1
-shader_parameter/phase = 5.1
-shader_parameter/speed = 0.17
-shader_parameter/hang = true
-shader_parameter/stiffness = 1.2
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_4"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 8.0
-shader_parameter/phase = 6.8
-shader_parameter/speed = 0.22
-shader_parameter/hang = true
-shader_parameter/stiffness = 1.2
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_5"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 8.0
-shader_parameter/phase = 8.5
-shader_parameter/speed = 0.26
-shader_parameter/hang = true
-shader_parameter/stiffness = 1.2
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_6"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 8.0
-shader_parameter/phase = 10.2
-shader_parameter/speed = 0.19
-shader_parameter/hang = true
-shader_parameter/stiffness = 1.2
-
-[sub_resource type="ShaderMaterial" id="motion_sway_mat_7"]
-shader = ExtResource("motion_sway")
-shader_parameter/amp = 7.1
-shader_parameter/phase = 11.9
-shader_parameter/speed = 0.23
 
 [node name="Marsh" type="Node2D" unique_id=399422856]
 script = ExtResource("1_screen")
@@ -111,60 +41,6 @@ near_height = 260.0
 
 [node name="Background" type="Sprite2D" parent="." unique_id=111614623]
 texture = ExtResource("2_bg")
-centered = false
-
-[node name="Loop" type="Node2D" parent="."]
-script = ExtResource("motion_script")
-
-[node name="SubViewport" type="SubViewport" parent="Loop"]
-size = Vector2i(1920, 1080)
-render_target_update_mode = 4
-
-[node name="Plate" type="Sprite2D" parent="Loop/SubViewport"]
-texture = ExtResource("motion_plate")
-centered = false
-material = SubResource("motion_water_mat")
-
-[node name="Sway_1" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_1")
-position = Vector2(791, 0)
-texture = ExtResource("motion_sway_1")
-centered = false
-
-[node name="Sway_2" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_2")
-position = Vector2(1562, 0)
-texture = ExtResource("motion_sway_2")
-centered = false
-
-[node name="Sway_3" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_3")
-position = Vector2(1669, 0)
-texture = ExtResource("motion_sway_3")
-centered = false
-
-[node name="Sway_4" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_4")
-position = Vector2(1017, 505)
-texture = ExtResource("motion_sway_4")
-centered = false
-
-[node name="Sway_5" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_5")
-position = Vector2(1784, 541)
-texture = ExtResource("motion_sway_5")
-centered = false
-
-[node name="Sway_6" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_6")
-position = Vector2(1732, 584)
-texture = ExtResource("motion_sway_6")
-centered = false
-
-[node name="Sway_7" type="Sprite2D" parent="Loop/SubViewport"]
-material = SubResource("motion_sway_mat_7")
-position = Vector2(0, 652)
-texture = ExtResource("motion_sway_7")
 centered = false
 
 [node name="World" type="Node2D" parent="." unique_id=1469137363]
@@ -198,123 +74,123 @@ texture = ExtResource("occ_layer1_2")
 centered = false
 script = ExtResource("occ_script")
 
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(359, 549)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_cattail_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(39, 623)
+texture = ExtResource("auto_cattail_1")
+centered = false
+script = ExtResource("occ_script")
+
 [node name="Auto_bank_1" type="Sprite2D" parent="Overhead"]
-position = Vector2(465, 210)
+position = Vector2(556, 185)
 texture = ExtResource("auto_bank_1")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_2" type="Sprite2D" parent="Overhead"]
-position = Vector2(848, 240)
+position = Vector2(690, 210)
 texture = ExtResource("auto_bank_2")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_3" type="Sprite2D" parent="Overhead"]
-position = Vector2(864, 312)
+position = Vector2(752, 214)
 texture = ExtResource("auto_bank_3")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_4" type="Sprite2D" parent="Overhead"]
-position = Vector2(606, 320)
+position = Vector2(1002, 244)
 texture = ExtResource("auto_bank_4")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_5" type="Sprite2D" parent="Overhead"]
-position = Vector2(1403, 415)
+position = Vector2(631, 275)
 texture = ExtResource("auto_bank_5")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_6" type="Sprite2D" parent="Overhead"]
-position = Vector2(1354, 416)
+position = Vector2(1052, 297)
 texture = ExtResource("auto_bank_6")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_7" type="Sprite2D" parent="Overhead"]
-position = Vector2(1366, 429)
+position = Vector2(1372, 479)
 texture = ExtResource("auto_bank_7")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_8" type="Sprite2D" parent="Overhead"]
-position = Vector2(1722, 454)
+position = Vector2(1326, 492)
 texture = ExtResource("auto_bank_8")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_9" type="Sprite2D" parent="Overhead"]
-position = Vector2(745, 476)
+position = Vector2(1230, 520)
 texture = ExtResource("auto_bank_9")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_10" type="Sprite2D" parent="Overhead"]
-position = Vector2(1086, 522)
+position = Vector2(1119, 560)
 texture = ExtResource("auto_bank_10")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_11" type="Sprite2D" parent="Overhead"]
-position = Vector2(1343, 550)
+position = Vector2(1248, 571)
 texture = ExtResource("auto_bank_11")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_12" type="Sprite2D" parent="Overhead"]
-position = Vector2(1203, 557)
+position = Vector2(1128, 572)
 texture = ExtResource("auto_bank_12")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_13" type="Sprite2D" parent="Overhead"]
-position = Vector2(1483, 570)
+position = Vector2(1175, 574)
 texture = ExtResource("auto_bank_13")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_14" type="Sprite2D" parent="Overhead"]
-position = Vector2(1210, 577)
+position = Vector2(1178, 594)
 texture = ExtResource("auto_bank_14")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_15" type="Sprite2D" parent="Overhead"]
-position = Vector2(1099, 585)
+position = Vector2(1558, 656)
 texture = ExtResource("auto_bank_15")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_16" type="Sprite2D" parent="Overhead"]
-position = Vector2(1317, 595)
+position = Vector2(1360, 683)
 texture = ExtResource("auto_bank_16")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_17" type="Sprite2D" parent="Overhead"]
-position = Vector2(1703, 613)
+position = Vector2(697, 343)
 texture = ExtResource("auto_bank_17")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_bank_18" type="Sprite2D" parent="Overhead"]
-position = Vector2(1657, 663)
+position = Vector2(622, 394)
 texture = ExtResource("auto_bank_18")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_bank_19" type="Sprite2D" parent="Overhead"]
-position = Vector2(614, 380)
-texture = ExtResource("auto_bank_19")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_bank_20" type="Sprite2D" parent="Overhead"]
-position = Vector2(465, 481)
-texture = ExtResource("auto_bank_20")
 centered = false
 script = ExtResource("occ_script")
 
