@@ -29,6 +29,10 @@ const CLIP_FPS := 24.0
 ## Lines boil every this many animation frames (Blender's Noise modifier: step 2).
 const BOIL_EVERY := 2
 
+## Pip's fart, an action in the .glb from his rig (M6, Planning's card). Plays once, in real time, while Pip's
+## gait reads "fart"; until the action exists Pip stands idle and squashes instead (Pip.fart).
+const FART_CLIP := "pip_fart"
+
 enum Lines { HULL, EDGES, BOTH }
 
 ## How Pip's lines are drawn: an inverted hull, a screen-space edge pass, or both.
@@ -71,7 +75,7 @@ func _ready() -> void:
 	viewport.add_child(_model)
 	_anim = _model.get_node("AnimationPlayer") as AnimationPlayer
 	for clip: StringName in _anim.get_animation_list():
-		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if clip == FART_CLIP else Animation.LOOP_LINEAR
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_dress(_model)
 
@@ -113,14 +117,36 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_yaw = rotate_toward(_yaw, target, turn_speed * delta)
 	_model.rotation.y = _yaw
 
-	var clip := "pip_idle" if gait == "idle" else "pip_walk"
+	if gait == "fart" and has_clip(FART_CLIP):
+		# A one-off action plays straight through, at the speed it was keyed.
+		if _clip != FART_CLIP:
+			_clip = FART_CLIP
+			_time = 0.0
+		_time += delta
+		_play(FART_CLIP, minf(_time, clip_length(FART_CLIP)))
+		_boil(floorf(_time * FPS["idle"] / BOIL_EVERY))
+		return
+	var clip := "pip_idle" if gait == "idle" or gait == "fart" else "pip_walk"
 	var fps: float = FPS.get(gait, 8.0) * maxf(pace, 0.1)
 	if clip != _clip:
 		_clip = clip
 		_time = 0.0
 	_time += delta * fps
 	_play(clip, floorf(_time) / CLIP_FPS)
-	var boil := floorf(_time / BOIL_EVERY)
+	_boil(floorf(_time / BOIL_EVERY))
+
+
+## Whether the .glb has an action by this name.
+func has_clip(clip: String) -> bool:
+	return _anim != null and _anim.has_animation(clip)
+
+
+## An action's length in seconds, or 0 if there's no such action.
+func clip_length(clip: String) -> float:
+	return _anim.get_animation(clip).length if has_clip(clip) else 0.0
+
+
+func _boil(boil: float) -> void:
 	_hull_mat.set_shader_parameter("seed", boil)
 	_ink_mat.set_shader_parameter("seed", boil)
 
@@ -128,7 +154,8 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 func _play(clip: String, at: float) -> void:
 	if _anim.current_animation != clip:
 		_anim.play(clip)
-	_anim.seek(fmod(at, _anim.get_animation(clip).length), true)
+	var length := _anim.get_animation(clip).length
+	_anim.seek(at if clip == FART_CLIP else fmod(at, length), true)
 
 
 ## Replaces the export's flat materials with the toon fill (and the hull lines on the body).
