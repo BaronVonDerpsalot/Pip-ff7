@@ -13,6 +13,8 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform sampler2D grain_tex : filter_linear, repeat_enable, hint_default_white;
 uniform float grain_strength = 0.15;
 uniform float grain_norm = 1.0;
+// How many times the 320px grain tiles across the frame: 1 for Pip, frame / 320 for bigger characters, so the grain stays the same size.
+uniform float grain_tiles = 1.0;
 // Watercolour blotch (Blender: noise scale 2.2 into a ramp from 0.86 to 1.04).
 uniform float blotch_scale = 2.2;
 uniform vec3 blotch_low = vec3(0.86, 0.82, 0.84);
@@ -83,7 +85,7 @@ void fragment() {
 	vec3 col = texture(screen_tex, uv).rgb;
 	float blotch = smoothstep(0.3, 0.7, fbm(uv * blotch_scale * 2.0 + vec2(3.1, 7.7)));
 	col *= mix(blotch_low, blotch_high, blotch);
-	float g = texture(grain_tex, uv).r;
+	float g = texture(grain_tex, uv * grain_tiles).r;
 	col *= (1.0 - grain_strength * (1.0 - g)) / grain_norm;
 
 	float line = 0.0;

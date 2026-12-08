@@ -11,3 +11,13 @@ Mole: ...the reeds hum. Can you hear them humming?
 Mole: Mustn't go on. The humming says stay. Stay and listen.
 Mole: Stay... and listen...
 (Whatever has hold of him, talking won't break it.)
+
+== mole_wakes
+(The smell arrives. The mole's goggles fog over from the inside.)
+Mole: Hrrk. What. Who's boiling cabbages in my— oh.
+Mole: Oh, that's dreadful. That's genuinely dreadful.
+Mole: ...The humming's gone. How long was I standing here?
+Mole: Never mind. Go on, get past. I'm going to stand somewhere with wind.
+
+== mole_awake
+Mole: I'm still upwind of you. I'd like to keep it that way.

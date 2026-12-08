@@ -5,6 +5,17 @@ extends Node2D
 ## reflection (the Shadow and Reflection children reuse Pip's scripts). He idles, turning to face Pip, and
 ## when Pip is close and presses `talk`, plays his conversation from res://lines/slice.txt (DialogueBox).
 ## Hiding him behind reeds and posts is a DepthOcc under the screen's Overhead with `target` set to him.
+##
+## A hypnotised villager (M6) stares ahead and doesn't turn, stands in front of the exit he `guards` and keeps it
+## shut, and wakes when Pip farts close by: he plays his wake-up, says his waking lines, walks aside to `aside_at`
+## and the exit opens. He stays awake for the rest of the run, so coming back to the screen finds him aside.
+## Animations he uses when his sheets have them: hypnotised_<dir> (loop) and wake_<dir> (once). Until then the
+## idle stands in, slowed and swaying, and a startled hop stands in for the wake-up.
+##
+## With `live_model` set he is a live 3D model instead (VillagerLive3D, DECISIONS 2026-12-08): his sprite shows
+## the model's viewport, and he turns smoothly to any angle rather than snapping to eight directions.
+
+enum State { AWAKE, HYPNOTISED, WAKING }
 
 ## His height in a sprite frame, in pixels. The mole is 1.25x Pip (Pip's FRAME_HEIGHT 245 x 1.25).
 @export var frame_height := 306.0
@@ -21,6 +32,34 @@ extends Node2D
 ## How close Pip can walk to him, in Pip-heights along the ground: he stands in Pip's way.
 @export var block_radius := 0.6
 
+@export_group("Live 3D")
+## A Meshy .glb (Mixamo rig) to draw him live in 3D with Pip's look. Empty keeps the rendered sheets.
+@export var live_model: PackedScene
+## Scales the model so his height compared with Pip's is right.
+@export var live_model_scale := 3.37
+
+@export_group("Hypnotised")
+## Starts the screen hypnotised (unless he was already woken this run).
+@export var hypnotised := false
+## The way he stares while hypnotised.
+@export_enum("right", "downright", "down", "upright", "up", "downleft", "left", "upleft") var stare := "down"
+## The ScreenExit he keeps shut while hypnotised.
+@export var guards: NodePath
+## How close Pip's fart must be to wake him, in Pip-heights along the ground.
+@export var fart_range := 1.8
+## Seconds between the fart and him waking, for the smell to arrive.
+@export var wake_delay := 0.6
+## The conversation he plays as he wakes, then the one for talking to him after.
+@export var conversation_waking := "mole_wakes"
+@export var conversation_awake := "mole_awake"
+## Where he walks once awake, out of the way (in his parent's space, like his position).
+@export var aside_at := Vector2.ZERO
+## His walking speed, in Pip-heights per second.
+@export var walk_speed := 0.8
+
+## Villagers woken this run, by screen and name, so a screen loaded again remembers.
+static var _woken := {}
+
 ## Directions with rendered sheets; the left-hand ones are mirrored (as Pip's).
 const SECTORS := ["right", "downright", "down", "downright", "right", "upright", "up", "upright"]
 
@@ -31,6 +70,12 @@ var screen: Screen
 var _sector := 2
 var _pip: Node2D
 var _box: DialogueBox
+var state := State.AWAKE
+var _walking_to: Variant = null
+var _sway: Tween
+var _live: VillagerLive3D
+## Where he faces on the ground, for the live model (screen x, and screen y meaning toward the camera).
+var _heading := Vector2.DOWN
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -38,25 +83,51 @@ var _box: DialogueBox
 func _ready() -> void:
 	add_to_group(&"villagers")
 	screen = _find_screen()
+	if live_model != null:
+		_live = VillagerLive3D.new()
+		_live.name = "Live3D"
+		_live.model = live_model
+		_live.model_scale = live_model_scale
+		_live.frame = roundi(320.0 * height_factor)
+		add_child(_live)
+		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
+	if hypnotised:
+		if _woken.has(_key()):
+			position = aside_at
+		else:
+			state = State.HYPNOTISED
 	if screen != null:
 		_pip = screen.get_node_or_null("World/Pip") as Node2D
-		var s := screen.height_at(position.y) * height_factor / frame_height
-		scale = Vector2(s, s)
+		_apply_depth_scale()
 		var light := Pip.light_material(screen, light_strength, light_spread)
 		if light != null:
 			light.set_shader_parameter("feet", global_position)
 			sprite.material = light
-	_face_pip(true)
+	if _pip != null and _pip.has_signal("farted"):
+		_pip.connect("farted", _on_pip_farted)
+	_set_exit_open(state == State.AWAKE)
+	if state == State.HYPNOTISED:
+		_stare()
+	else:
+		_face_pip(true)
 
 
-func _process(_delta: float) -> void:
-	_face_pip(false)
+func _process(delta: float) -> void:
+	match state:
+		State.AWAKE:
+			if _walking_to != null:
+				_walk(delta)
+			else:
+				_face_pip(false)
+	if _live != null:
+		_live.step(_heading, "walk" if _walking_to != null else "idle", sprite.speed_scale, delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("talk") and not event.is_echo() and _box == null and in_talk_range():
+	if event.is_action_pressed("talk") and not event.is_echo() and _box == null and state != State.WAKING \
+			and _walking_to == null and in_talk_range():
 		get_viewport().set_input_as_handled()
-		_talk()
+		_talk(conversation if state == State.HYPNOTISED else conversation_awake)
 
 
 ## Whether a point (screen space) is too close to stand on: Screen.is_walkable asks every villager.
@@ -79,18 +150,129 @@ func in_talk_range() -> bool:
 	return to.length() <= talk_range * screen.height_at(global_position.y)
 
 
-func _talk() -> void:
+func _talk(id: String) -> void:
 	# In the lower half of the screen the box would cover him and Pip, so it goes along the top.
-	_box = DialogueBox.open(get_tree(), conversation, global_position.y > 540.0)
+	_box = DialogueBox.open(get_tree(), id, global_position.y > 540.0)
 	if _box == null:
 		return
-	_face_pip(true)
+	# Hypnotised, he doesn't look round.
+	if state != State.HYPNOTISED:
+		_face_pip(true)
 	_pip.set("talking", true)
 	if _pip.has_method("face_point"):
 		_pip.call("face_point", _pip.get_parent().to_local(global_position))
 	await _box.finished
 	_box = null
 	_pip.set("talking", false)
+
+
+## Pip farted somewhere. Close enough, and he wakes.
+func _on_pip_farted(at: Vector2) -> void:
+	if state != State.HYPNOTISED or screen == null:
+		return
+	var to := at - global_position
+	var vf: Variant = _pip.get("vertical_factor")
+	to.y /= vf if vf != null else 1.0
+	if to.length() <= fart_range * screen.height_at(global_position.y):
+		_wake()
+
+
+## The wake-up: a beat for the smell to reach him, his wake animation, his waking lines (Pip held still
+## throughout), then he walks aside and the exit opens.
+func _wake() -> void:
+	state = State.WAKING
+	_woken[_key()] = true
+	_pip.set("talking", true)
+	await get_tree().create_timer(wake_delay).timeout
+	if _sway:
+		_sway.kill()
+	sprite.rotation = 0.0
+	sprite.speed_scale = 1.0
+	_face_pip(true)
+	var anim := "wake_" + facing
+	if sprite.sprite_frames.has_animation(anim):
+		sprite.sprite_frames.set_animation_loop(anim, false)
+		sprite.play(anim)
+		await sprite.animation_finished
+	else:
+		await _hop()
+	_pip.set("talking", false)
+	state = State.AWAKE
+	await _talk(conversation_waking)
+	_walking_to = aside_at
+
+
+## Stand-in for the wake-up animation: a startled hop, scaling about his feet.
+func _hop() -> void:
+	var rest := sprite.position
+	var tween := create_tween()
+	tween.tween_property(sprite, "position", rest + Vector2(0, -60), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "position", rest, 0.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.35)
+	await tween.finished
+
+
+## Hypnotised: his stare, slowed and swaying until he has a hypnotised loop of his own.
+func _stare() -> void:
+	var sector := ["right", "downright", "down", "downleft", "left", "upleft", "up", "upright"].find(stare)
+	_sector = maxi(sector, 0)
+	facing = SECTORS[_sector]
+	sprite.flip_h = _live == null and _sector >= 3 and _sector <= 5
+	_heading = Vector2.from_angle(_sector * PI / 4.0)
+	var anim := "hypnotised_" + facing
+	if sprite.sprite_frames.has_animation(anim):
+		sprite.play(anim)
+		return
+	sprite.play("idle_" + facing)
+	sprite.speed_scale = 0.4
+	_sway = create_tween().set_loops()
+	_sway.tween_property(sprite, "rotation", deg_to_rad(2.5), 1.6).set_trans(Tween.TRANS_SINE)
+	_sway.tween_property(sprite, "rotation", deg_to_rad(-2.5), 1.6).set_trans(Tween.TRANS_SINE)
+
+
+## Walks toward _walking_to on the ground (no walk-area check: aside_at is placed by hand), then opens the exit.
+func _walk(delta: float) -> void:
+	var target: Vector2 = _walking_to
+	var to := target - position
+	if to.length() < 2.0:
+		position = target
+		_walking_to = null
+		_set_exit_open(true)
+		_face_pip(true)
+		return
+	var vf: Variant = _pip.get("vertical_factor") if _pip != null else null
+	var squash: float = vf if vf != null else 1.0
+	var ground := Vector2(to.x, to.y / squash)
+	_turn_to(ground, false)
+	var anim := "walk_" + facing
+	if sprite.animation != anim:
+		sprite.play(anim)
+	var height := screen.height_at(position.y) if screen != null else frame_height
+	var dir := ground.normalized()
+	var step := Vector2(dir.x, dir.y * squash) * height * walk_speed * delta
+	position = target if step.length() >= to.length() else position + step
+	_apply_depth_scale()
+	if sprite.material is ShaderMaterial:
+		(sprite.material as ShaderMaterial).set_shader_parameter("feet", global_position)
+
+
+func _set_exit_open(open: bool) -> void:
+	if guards.is_empty():
+		return
+	var exit := get_node_or_null(guards) as ScreenExit
+	if exit != null:
+		exit.open = open
+
+
+func _apply_depth_scale() -> void:
+	if screen == null:
+		return
+	var s := screen.height_at(position.y) * height_factor / frame_height
+	scale = Vector2(s, s)
+
+
+func _key() -> String:
+	return "%s:%s" % [screen.scene_file_path if screen != null else "", name]
 
 
 ## Turns toward Pip. Up and down the screen is foreshortened, so the screen offset is stretched back
@@ -104,20 +286,26 @@ func _face_pip(force: bool) -> void:
 	to.y /= vf if vf != null else 1.0
 	if to.length() < 1.0:
 		return
+	_turn_to(to, force)
+	var anim := "idle_" + facing
+	if sprite.animation != anim:
+		sprite.play(anim)
+
+
+## Faces a direction on the ground, holding the current one until it's clearly into the next.
+func _turn_to(to: Vector2, force: bool) -> void:
+	_heading = to
 	var angle := to.angle() / (PI / 4.0)
 	var sector := wrapi(roundi(angle), 0, 8)
 	if not force and sector != _sector:
-		# Keep the current direction until Pip is clearly into the next one.
+		# Keep the current direction until it's clearly into the next one.
 		var off := absf(wrapf(angle - _sector, -4.0, 4.0))
 		if off < 0.5 + turn_margin / 45.0:
 			sector = _sector
 	if force or sector != _sector:
 		_sector = sector
 		facing = SECTORS[sector]
-		sprite.flip_h = sector >= 3 and sector <= 5
-	var anim := "idle_" + facing
-	if sprite.animation != anim:
-		sprite.play(anim)
+		sprite.flip_h = _live == null and sector >= 3 and sector <= 5
 
 
 func _find_screen() -> Screen:

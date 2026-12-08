@@ -23,6 +23,11 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 @export_range(0.0, 1.0) var light_strength := 0.5
 ## How much that light changes from his feet to his head (0 = one tint for all of him).
 @export_range(0.0, 1.0) var light_spread := 0.35
+## How long a fart holds him still, in seconds, when pip_live.glb has no pip_fart action to time it by.
+@export var fart_time := 1.1
+## Where the fart's puff comes from, behind his feet, in Pip-heights.
+@export var fart_puff_at := Vector2(0.0, -0.3)
+
 ## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
 ## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
 @export_range(0, 3) var live_3d := 1:
@@ -45,12 +50,19 @@ const PLACEHOLDER_ANIM_SPEED := {"run": 1.8, "creep": 0.55}
 ## Colour Pip flashes when he changes gait while it's played by a stand-in walk loop.
 const PLACEHOLDER_FLASH := {"walk": Color(1.6, 1.6, 1.6), "run": Color(1.8, 1.25, 0.6), "creep": Color(0.6, 0.9, 1.7)}
 
+## Pip farted: from fart (pad X, key Q). Villagers in range listen for it (Villager). At is his feet, in screen space.
+signal farted(at: Vector2)
+
+const FART_SOUND := "res://assets/pip/fart.wav"
+
 var facing := "down"
 ## "idle", "creep", "walk" or "run".
 var gait := "idle"
 var running := false
 ## True while a conversation is open: Pip stands still and ignores movement.
 var talking := false
+## True while he farts: he stands still for it.
+var farting := false
 var screen: Screen
 var _flash: Tween
 var _gait_is_placeholder := false
@@ -75,6 +87,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("run_toggle") and not talking:
 		running = not running
+	# The fart action is added in the editor (M6 card); until then the game just has no fart.
+	if InputMap.has_action("fart") and event.is_action_pressed("fart") and not event.is_echo() \
+			and not talking and not farting and not ScreenChanger.busy:
+		get_viewport().set_input_as_handled()
+		fart()
 	if event.is_action_pressed("debug_live3d"):
 		live_3d = (live_3d + 1) % 4
 		print("Pip: ", ["sprites", "live 3D, hull lines", "live 3D, edge lines", "live 3D, both lines"][live_3d])
@@ -82,7 +99,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if talking:
+	if talking or farting:
 		input = Vector2.ZERO
 	var push := minf(input.length(), 1.0)
 	var moving := push > 0.1
@@ -99,7 +116,7 @@ func _physics_process(delta: float) -> void:
 	_set_gait(new_gait, push)
 	if _live and live_3d > 0:
 		sprite.flip_h = false
-		_live.step(heading, gait, sprite.speed_scale, delta)
+		_live.step(heading, "fart" if farting else gait, sprite.speed_scale, delta)
 	_apply_depth_scale()
 	if _light:
 		_light.set_shader_parameter("feet", global_position)
@@ -154,6 +171,82 @@ func _set_gait(new_gait: String, push: float) -> void:
 			_flash_colour(PLACEHOLDER_FLASH.get(new_gait, Color.WHITE))
 		gait = new_gait
 		_gait_is_placeholder = placeholder
+
+
+## Pip farts: he stops, plays his fart (the pip_fart action in pip_live.glb, or a squash and a puff until it
+## exists), the sound plays, and `farted` tells any villager in range. Returns when he can move again.
+func fart() -> void:
+	farting = true
+	running = false
+	var length := fart_time
+	if _live and live_3d > 0 and _live.has_clip(PipLive3D.FART_CLIP):
+		length = _live.clip_length(PipLive3D.FART_CLIP)
+	else:
+		_squash()
+	_puff()
+	_play_fart_sound()
+	farted.emit(global_position)
+	await get_tree().create_timer(length).timeout
+	farting = false
+
+
+## Stand-in for the fart action: a squash and stretch of his sprite, which scales about his feet.
+func _squash() -> void:
+	var tween := create_tween()
+	tween.tween_property(sprite, "scale", Vector2(1.12, 0.86), 0.12).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(sprite, "scale", Vector2(0.94, 1.1), 0.1).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(sprite, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## A small greenish cloud drifting up from behind him. Placeholder look, like the dialogue box.
+func _puff() -> void:
+	var puff := CPUParticles2D.new()
+	puff.one_shot = true
+	puff.emitting = false
+	puff.amount = 18
+	puff.lifetime = 1.4
+	puff.explosiveness = 0.85
+	puff.direction = Vector2(-heading.x, -1.0).normalized()
+	puff.spread = 35.0
+	puff.initial_velocity_min = 25.0
+	puff.initial_velocity_max = 60.0
+	puff.gravity = Vector2(0, -18)
+	puff.damping_min = 20.0
+	puff.damping_max = 30.0
+	puff.scale_amount_min = 0.7
+	puff.scale_amount_max = 1.5
+	var blob := Gradient.new()
+	blob.set_color(0, Color.WHITE)
+	blob.set_color(1, Color(1, 1, 1, 0))
+	var soft := GradientTexture2D.new()
+	soft.gradient = blob
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	soft.width = 32
+	soft.height = 32
+	puff.texture = soft
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.72, 0.78, 0.45, 0.55))
+	fade.set_color(1, Color(0.62, 0.66, 0.42, 0.0))
+	puff.color_ramp = fade
+	# Behind him: opposite the way he faces, a little up from his feet (his own space, so it scales with him).
+	puff.position = Vector2(-heading.x * 40.0, FRAME_HEIGHT * fart_puff_at.y - heading.y * 20.0)
+	add_child(puff)
+	puff.emitting = true
+	puff.finished.connect(puff.queue_free)
+
+
+## Sounds are allowed in the slice (DECISIONS 2026-12-08). The pitch wanders so no two are alike.
+func _play_fart_sound() -> void:
+	if not ResourceLoader.exists(FART_SOUND):
+		return
+	var player := AudioStreamPlayer2D.new()
+	player.stream = load(FART_SOUND)
+	player.pitch_scale = randf_range(0.88, 1.15)
+	add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)
 
 
 ## Puts Pip at a point (in his parent's space), standing and facing a direction.

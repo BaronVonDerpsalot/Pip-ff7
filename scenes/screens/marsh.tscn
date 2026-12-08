@@ -174,7 +174,10 @@ y_sort_enabled = true
 position = Vector2(1200, 985)
 
 [node name="Mole" parent="World" instance=ExtResource("mole_scene")]
-position = Vector2(1430, 970)
+position = Vector2(851, 272)
+hypnotised = true
+guards = NodePath("../../Exits/FarEnd")
+aside_at = Vector2(925, 298)
 
 [node name="Overhead" type="Node2D" parent="." unique_id=1122838171]
 metadata/layered = true
