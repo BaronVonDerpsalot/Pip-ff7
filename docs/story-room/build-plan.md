@@ -4,7 +4,7 @@ Last updated: 8 Dec 2026
 
 ## Where things stand
 
-The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the playthrough check and the cinematics `pip_ok` default (8 Dec): `1796697761-b24f`. New cinematics let Pip appear unless unticked (`pipOk`; unticking stores `pip_ok:false`).
+The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the engine export (8 Dec): `1796724033-5cff`. New cinematics let Pip appear unless unticked (`pipOk`; unticking stores `pip_ok:false`).
 
 Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft X (features only, personal use). Items 1, 2, 3 and 4 are built and live, plus two extras (3b, agreed 17 Nov; 3c, agreed 19 Nov). Visual specs, NPC hooks and the cross-account handover and twin were built between 3c and 4; see the other notes in this folder.
 
@@ -17,8 +17,21 @@ Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft 
 3c. **Export filter, brief layout, live briefs.** DONE 19 Nov, for voice sessions. See "Export and live briefs" below.
 4. **Story state flags plus conditional lines.** DONE 8 Dec. See "Story flags" below.
 5. **Playthrough checking.** DONE 8 Dec, live. Mike picked 1c 2b 3b 4a. See "Playthrough check" below.
-6. **Export with engine templates.** One neutral export format with stable ids, then a thin template per engine. Godot and Phaser now; must stay open to more engines.
+6. **Export with engine templates.** DONE 8 Dec, live. Mike picked 1a 2b 3a 4a. See "Engine export" below.
 7. **Later:** dependency chains (beats already have `requires` and `leads_to`, plus a flow graph with loop detection), change history (a `claude_changes` log with undo already exists).
+
+## Engine export (item 6, built 8 Dec)
+
+Mike's picks (8 Dec, cards "1a 2b 3a 4a"): 1a Godot gets a lines file in the format the game's dialogue box already reads, plus the JSON for the rest; 2b download buttons plus a live feed in the database; 3a every scene goes out, canon or not, each marked with its status; 4a no counters, flags stay on/off and the game counts anything it needs to.
+
+- **Neutral feed** (`engineFeed(gid)`, schema `pip_engine_v1`): `flags_in` (on when the game starts, carried from earlier games by the playthrough walk; `maybe:true` when unsure), `flags` (id, means, `from` if another game owns it, `set_by` / `cleared_by` / `needed_by` / `needs_not` as `scene#line_key` or beat id), `speakers` (id → name), `places` (id, name, within), `beats` (story order: title, order, status, role, place, `needs {all, none}`, `sets {on, off}`, requires, leads_to, scene ids), `scenes` (walk order: status, beat, place, lines `{k, speaker?, text, when?, sets?, draft?}`; no speaker is narration), `screens` (screens and cinematics: kind, status, shot, place, time, beats, state_of, route, exits, `sign_text`, video, `pip` for cinematics, `files` from `asset_manifest`). No bodies, hooks, disguise notes or art direction. `story_date` is the latest `updated` it covers, so the text only changes when the story does.
+- **Godot template** (`engGodotLines`): `lines/<game>.txt` in the `scripts/dialogue_box.gd` format: `== <scene id>` per scene, `Name: text` with the speaker's display name, narration in brackets, a `# title · status · beat · place` comment under each header, and `#? only if a, not b; sets c, clears d` comment lines before a line with flags. The loader skips `#` lines, so the file works today and every line plays; the flags are in the JSON as data. The game's hand-written `lines/slice.txt` is separate; the game side decides whether to swap.
+- **Other engines**: Phaser and web engines read the JSON as it is. A new engine is one more entry in `ENGINES`.
+- **Live feed**: collection `engine_feed`, one doc per game with any beats, scenes or specs: `{game, name, schema, fingerprint, generated, story_date, json, godot_lines, godot_lines_file, chars, about}`. Written by the owner's app at the end of `syncBriefs` (same debounce and readiness), only when the fingerprint of the two texts changes. "Rewrite now" on the live brief also checks it. Default owner-only db rule; guests never subscribe (checked in test). A chat reads it with `db_get` on `engine_feed/pip_2` and takes `json` or `godot_lines`. With 8 Dec data, Pip 2's doc is about 87k characters, mostly the 216 screens.
+- **Where it shows**: Room → Export, "For the game engine" (owner only, needs a single game picked): counts, Download `<game>.txt` / `<game>.json` (copy box when downloads aren't available), and the live feed's state.
+- **Public repo**: the file header reminds whoever commits it to check for real place names. Nothing scrubs automatically.
+- Test: `tools/story_room/tests/engine.test.mjs` (same harness; an optional third argument, a handover `data.json`, builds the feeds from real data and prints sizes). Checks the lines file parses exactly as `dialogue_box.gd` parses it.
+- Code landmarks: block "engine export (build item 6, 8 Dec)" just before `extraAct`. `engineFeed`, `engCond` / `engSets`, `ENGINES`, `engGodotLines`, `engJson`, `syncEngine`, `engineExportHtml`, `engAct` (`exp-eng`, called from `expAct`).
 
 ## Playthrough check (item 5, built 8 Dec)
 
