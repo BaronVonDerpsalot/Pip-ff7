@@ -9,11 +9,24 @@ One copy is live at a time. While the twin is in use, don't write in the origina
 1. Publish the app as a new artifact on this account. The page is `tools/story_room/index.html` in this repo, or `app/index.html` from the newest handover pack if that's newer (the pack's copy is always the version the original was running). Title it "Story Room (twin)".
 2. Declare its capabilities, after publishing, exactly as the original has them:
    ```json
-   {"assets":{},"db":{"rules":[{"path":"","read":"owner","write":"owner"},{"path":"shared_entries","read":"view","write":"owner"},{"path":"ideas","read":"admin","write":"admin"},{"path":"requests","read":"admin","write":"admin"}]},"downloads":{},"sample":{},"user":{}}
+   {"artifact":{},"assets":{},"db":{"rules":[{"path":"","read":"owner","write":"owner"},{"path":"shared_entries","read":"view","write":"owner"},{"path":"ideas","read":"admin","write":"admin"},{"path":"requests","read":"admin","write":"admin"}]},"downloads":{},"sample":{},"user":{}}
    ```
+   The twin has one capability the original doesn't: `artifact`, which lets it republish its own page (below). The original leaves it off, because only Claude publishes the original.
 3. Don't share the twin with anyone. Christine's spoiler-free view belongs to the original; the twin never writes to it.
 
-When the original's app changes, republish the twin from the newer `app/index.html` (its data is kept).
+## Keeping the twin's page up to date (8 Dec 2026)
+
+The twin updates its own page; nobody needs to paste it in any more. A twin made before 8 Dec needs it done by hand one last time: republish it from the newest `tools/story_room/index.html` and redeclare its capabilities with `artifact` added, as above.
+
+- Every page has a **build**: an FNV hash of its own `<style>` and main `<script>`, read from where it's served (`appBuildOf`, `appBuildLoad`). The title doesn't count, so the twin and the original share a build when they run the same code.
+- A handover's `data.json` names the original's build (`app_build`), and the zip carries the page as `app/index.html` (the "The app" chip, on by default).
+- Loading a handover whose page differs from the twin's: once the story has loaded, the twin offers "Update this twin's page?" with both builds. Two taps, then `artifact.publish` saves the pack's page and the twin reloads into it. The story lives in the database, so it isn't touched.
+- Room → Twin → Update the page takes the zip or the page on its own (the original's Hand over → Save just the app), so a code-only change needs no fresh handover.
+- When the last handover's build differs from the twin's, the twin banner and the Twin card say the page is out of date.
+- Only a twin offers this. The original refuses a page file, and anything that isn't the Story Room's page (doctype, the hand-over block, the return format) is refused.
+- Loading a newer handover first shows what it changes against what's in the twin now (new, changed, gone), plus any unsent changes it would drop.
+- A twin's return file names its build too, and the original's import notes when the twin ran an older page.
+- Tested in Playwright (`tools/story_room/tests/twin-sync.test.mjs`, 31 checks): builds, a pack carrying the page, load then update in light and dark at 390px, two-tap publish, no `artifact` capability, a same-build page, a stranger's page, the load preview, the return file's build, and guests seeing none of it.
 
 ## The round trip
 

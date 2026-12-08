@@ -1,0 +1,162 @@
+// Playwright check for the twin sync helper (8 Dec 2026): page builds, packs that carry the page,
+// the twin updating its own page, the load preview, and the return file naming the twin's page. Run by hand.
+// PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node tools/story_room/tests/twin-sync.test.mjs "$PWD/tools/story_room/index.html" /tmp/shots
+// Needs the playwright package resolvable from this folder (e.g. a node_modules symlink to the global one).
+import { chromium } from "playwright";
+import fs from "fs";
+const PAGE = process.argv[2], OUT = process.argv[3] || "/home/user/work/shots";
+fs.mkdirSync(OUT, { recursive: true });
+const NEW = fs.readFileSync(PAGE, "utf8");
+// the twin runs an older page: same app, one line different in its script
+const OLD = NEW.replace("boot();\n</script>", "boot(); // an older build\n</script>");
+const URL = "https://story-room.test/index.html";
+
+const story = {
+  games: { series: { name: "Series", order: 0 }, pip_2: { name: "Pip 2", order: 2 } },
+  entries: { pip: { name: "Pip", kind: "character", game: "series", status: "canon", body: "A little chibi creature." },
+    mistle: { name: "Mistle", kind: "character", game: "pip_2", status: "brainstorm", body: "Tiny fairy." } },
+  beats: { b_arrive: { title: "Pip arrives", game: "pip_2", order: 10, status: "canon", body: "Into the marsh." } },
+  scenes: { sc_arrive: { title: "Mid-step into the marsh", beat: "b_arrive", order: 10, lines: [{ k: "a1", speaker: "mistle", text: "Wipe your feet." }] } },
+  loose_ends: { le_hat: { question: "Whose hat?", game: "pip_2", open: true } },
+};
+const empty = { games: {}, entries: {}, beats: {}, scenes: {}, loose_ends: {} };
+const rest = { inbox: {}, pitches: {}, claude_changes: {}, aliases: {}, specs: {}, asset_manifest: {}, flags: {}, shared_entries: {}, ideas: {}, requests: {}, share_overrides: {}, briefs: {}, roleplays: {}, twin: {}, twin_base: {}, engine_feed: {} };
+
+const mock = ({ seedJson, owner, artifact }) => {
+  const data = JSON.parse(seedJson); const subs = {}; window.__subs = []; window.__data = data; window.__published = [];
+  const snap = (c) => ({ metadata: { fromCache: false }, docs: Object.entries(data[c] || {}).map(([id, d]) => ({ id, data: () => JSON.parse(JSON.stringify(d)) })) });
+  const fire = (c) => (subs[c] || []).forEach((cb) => setTimeout(() => cb(snap(c)), 0));
+  const db = { collection: (c) => ({
+    onSnapshot: (cb) => { window.__subs.push(c); (subs[c] = subs[c] || []).push(cb); setTimeout(() => cb(snap(c)), 5); return () => {}; },
+    get: async () => snap(c),
+    doc: (id) => ({
+      set: async (d) => { if (!owner) { const e = new Error("no"); e.code = "invalid_argument"; throw e; } (data[c] = data[c] || {})[id] = JSON.parse(JSON.stringify(d)); fire(c); },
+      delete: async () => { if (data[c]) delete data[c][id]; fire(c); },
+    }),
+  }) };
+  const art = artifact ? { publish: async (html) => { window.__published.push(html.length); window.__publishedBuild = appBuildOf(html); } } : null;
+  window.__downloads = [];
+  const downloads = { save: async ({ filename, data }) => { window.__downloads.push({ filename, data: typeof data === "string" ? data : "(blob)" }); } };
+  window.claude = { use: async (k) => k === "db" ? db : k === "user" ? { isOwner: async () => owner } : k === "artifact" ? art : k === "downloads" ? downloads : null };
+};
+
+const browser = await chromium.launch();
+const errors = [];
+const check = (cond, msg) => { if (!cond) { errors.push("FAIL: " + msg); console.log("FAIL", msg); } else console.log("ok  ", msg); };
+async function open({ owner = true, scheme = "light", src = NEW, seed, artifact = true, hash = "more" }) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.route(URL, (r) => r.fulfill({ status: 200, contentType: "text/html", body: src }));
+  page.on("pageerror", (e) => errors.push(`[${owner ? "owner" : "guest"} ${scheme}] ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error" && !/net::ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(`[console ${scheme}] ${m.text()}`); });
+  await page.addInitScript(mock, { seedJson: JSON.stringify({ ...rest, ...seed }), owner, artifact });
+  await page.goto(URL + "#" + hash);
+  await page.waitForTimeout(700);
+  return { ctx, page };
+}
+const twinText = (page) => page.evaluate(() => document.querySelector("#view").innerText);
+const pick = async (page, act, name, buf, mime) => {
+  const [fc] = await Promise.all([page.waitForEvent("filechooser"), page.click(`[data-im="${act}"]`)]);
+  await fc.setFiles({ name, mimeType: mime, buffer: buf }); await page.waitForTimeout(500);
+};
+
+// 1. the original: its build, and a pack that carries it
+let zip, zip2;
+{
+  const { ctx, page } = await open({ seed: story });
+  const b = await page.evaluate(() => appBuildLoad());
+  check(/^[0-9a-f]{8}$/.test(b || ""), "original knows its page build: " + b);
+  const nb = await page.evaluate((s) => appBuildOf(s), NEW), ob = await page.evaluate((s) => appBuildOf(s), OLD);
+  check(nb === b && ob && ob !== nb, "build follows the script, not the title");
+  check(await page.evaluate((s) => appBuildOf(s.replace(/<title>[^<]*<\/title>/, "<title>Story Room (twin)</title>")), NEW) === b, "a renamed twin keeps the same build");
+  const pack = await page.evaluate(async () => { const p = hoBuild(); const d = JSON.parse(p.files.find((f) => f.name === "data.json").text); const z = new Uint8Array(await hoZip(p.files, p.name).arrayBuffer()); return { app_build: d.app_build, hasApp: p.files.some((f) => f.name === "app/index.html"), zip: Array.from(z) }; });
+  check(pack.app_build === b && pack.hasApp, "the pack's data.json names the build and the zip carries the page");
+  zip = Buffer.from(pack.zip);
+  // a second pack after edits: one changed, one new, one gone
+  await page.evaluate(async () => { await put("entries", "mistle", { ...S.entries.mistle, body: "Tiny fairy, very cross." }); await put("entries", "badger", { name: "Badger", kind: "character", game: "pip_2", status: "brainstorm", body: "" }); await remove("loose", "le_hat"); });
+  await page.waitForTimeout(200);
+  zip2 = Buffer.from(await page.evaluate(async () => { const p = hoBuild(); return Array.from(new Uint8Array(await hoZip(p.files, p.name).arrayBuffer())); }));
+  // the original refuses a bare page
+  await pick(page, "open", "story-room-index.html", Buffer.from(NEW), "text/html");
+  check(!(await page.evaluate(() => !!S.imApp)) && /Only a twin updates its page/.test(await page.textContent("#toast, .toast").catch(() => "") || await page.evaluate(() => document.body.innerText)), "the original won't update its page from a file");
+  await ctx.close();
+}
+
+// 2. an empty room on an older page: load the pack, get offered the newer page, update it
+for (const scheme of ["light", "dark"]) {
+  const { ctx, page } = await open({ seed: empty, src: OLD, scheme });
+  await pick(page, "load", "pack.zip", zip, "application/zip");
+  let t = await twinText(page);
+  check(/Load ho-/.test(t) && /It also carries a newer page/.test(t), `${scheme}: load card mentions the newer page`);
+  await page.click('[data-im="load-go"]'); await page.waitForTimeout(800);
+  t = await twinText(page);
+  check(/This room is a twin/.test(t) && /Update this twin’s page\?/.test(t), `${scheme}: after loading, offered the page update`);
+  check(/out of date/.test(t) && /older than the original’s/.test(await page.evaluate(() => document.querySelector(".twinbar")?.innerText || "")), `${scheme}: banner and card say the page is out of date`);
+  const card = await page.$('[data-im="app-go"]'); await card.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${OUT}/twin-update-${scheme}.png` });
+  const w = await page.evaluate(() => document.documentElement.scrollWidth); check(w <= 390, `${scheme}: no sideways scroll (${w})`);
+  const before = JSON.stringify(await page.evaluate(() => window.__data.entries));
+  await page.click('[data-im="app-go"]'); await page.waitForTimeout(100);
+  check((await page.evaluate(() => window.__published.length)) === 0 && /Tap again/.test(await page.textContent('[data-im="app-go"]')), `${scheme}: first tap only arms`);
+  await page.click('[data-im="app-go"]'); await page.waitForTimeout(300);
+  const nb = await page.evaluate((s) => appBuildOf(s), NEW);
+  check((await page.evaluate(() => window.__publishedBuild)) === nb, `${scheme}: second tap publishes the pack's page`);
+  const ek = Object.keys(await page.evaluate(() => window.__data.entries)).sort().join();
+  check(before.length > 2 && JSON.stringify(await page.evaluate(() => window.__data.entries)) === before, `${scheme}: the story is untouched by the page update (${ek})`);
+  // the return file names the page the twin ran
+  await page.evaluate(async () => { await put("entries", "mistle", { ...S.entries.mistle, body: "Changed in the twin." }); });
+  await page.waitForTimeout(150);
+  await page.evaluate(() => twinSend()); await page.waitForTimeout(150);
+  const ret = JSON.parse(await page.evaluate(() => window.__downloads.at(-1).data));
+  check(ret.app_build === (await page.evaluate(() => S.appBuild)) && ret.changes.length === 1, `${scheme}: return file carries the twin's build`);
+  if (scheme === "light") fs.writeFileSync(`${OUT}/return.json`, JSON.stringify(ret));
+  // a newer handover: the preview counts what changes, and warns about unsent work
+  await page.evaluate(() => { S.twinChanges = 1; });
+  await page.click("details.imdet:last-of-type summary");
+  await pick(page, "load", "pack2.zip", zip2, "application/zip");
+  t = await twinText(page);
+  check(/Against what’s here now: 1 new, 1 changed, 1 gone\./.test(t) && /(hasn’t|haven’t) gone back yet, and loading drops (it|them)/.test(t), `${scheme}: load preview: ${(t.match(/Against[^\n]*/) || [""])[0]}`);
+  const lc = await page.$('[data-im="load-go"]'); await lc.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${OUT}/twin-preview-${scheme}.png` });
+  await ctx.close();
+}
+
+// 3. a twin without the artifact capability says what to do; a bare page and a same-build page
+{
+  const { ctx, page } = await open({ seed: empty, src: OLD, artifact: false });
+  await pick(page, "load", "pack.zip", zip, "application/zip");
+  await page.click('[data-im="load-go"]'); await page.waitForTimeout(800);
+  await page.click('[data-im="app-go"]'); await page.click('[data-im="app-go"]'); await page.waitForTimeout(400);
+  check(/needs the “artifact” capability/.test(await twinText(page)), "no artifact capability: says how to fix it");
+  await page.click('[data-im="app-cancel"]'); await page.waitForTimeout(100);
+  await page.click("details.imdet summary");
+  await pick(page, "app-open", "story-room-index.html", Buffer.from(OLD), "text/html");
+  check(/already runs/.test(await twinText(page)), "same build: nothing to update");
+  await page.click('[data-im="app-cancel"]');
+  await pick(page, "app-open", "page.html", Buffer.from("<!DOCTYPE html><html><body>hello</body></html>"), "text/html");
+  check(!(await page.evaluate(() => !!S.imApp)), "a page that isn't the Story Room's is refused");
+  await ctx.close();
+}
+
+// 4. the original reads the twin's return file and notes the older page
+{
+  const { ctx, page } = await open({ seed: story, hash: "more" });
+  const ret = JSON.parse(fs.readFileSync(`${OUT}/return.json`, "utf8")); ret.app_build = "0badc0de";
+  await pick(page, "open", "story-return.json", Buffer.from(JSON.stringify(ret)), "application/json");
+  check(/older page than this one/.test(await twinText(page)), "import notes the twin ran an older page");
+  await ctx.close();
+}
+
+// 5. guests see none of it
+for (const scheme of ["light", "dark"]) {
+  const { ctx, page } = await open({ owner: false, seed: story, scheme });
+  await page.waitForTimeout(300);
+  const t = await page.evaluate(() => document.body.innerText);
+  check(!/Twin|page build|Update the page|handover/i.test(t), `${scheme}: guest sees no twin or page tools`);
+  check(!(await page.evaluate(() => window.__subs)).includes("twin"), `${scheme}: guest never reads the twin collection`);
+  await page.screenshot({ path: `${OUT}/guest-${scheme}.png` });
+  await ctx.close();
+}
+await browser.close();
+console.log(errors.length ? "\nERRORS:\n" + errors.join("\n") : "\nALL CLEAN");
