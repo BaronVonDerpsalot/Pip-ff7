@@ -10,7 +10,8 @@ extends Node2D
 ## shut, and wakes when Pip farts close by: he plays his wake-up, says his waking lines, walks aside to `aside_at`
 ## and the exit opens. He stays awake for the rest of the run, so coming back to the screen finds him aside.
 ## Animations he uses when his sheets have them: hypnotised_<dir> (loop) and wake_<dir> (once). Until then the
-## idle stands in, slowed and swaying, and a startled hop stands in for the wake-up.
+## idle stands in, slowed and swaying, and a startled hop stands in for the wake-up. On the live model his
+## eyes swirl while he's hypnotised (`live_eyes`), and the swirls pop away as he wakes.
 ##
 ## With `live_model` set he is a live 3D model instead (VillagerLive3D, DECISIONS 2026-12-08): his sprite shows
 ## the model's viewport, and he turns smoothly to any angle rather than snapping to eight directions.
@@ -37,6 +38,12 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export var live_model: PackedScene
 ## Scales the model so his height compared with Pip's is right.
 @export var live_model_scale := 3.37
+## Where his eyes are on the model (bind pose, the .glb's own units), and the way each looks, for the swirls
+## he has while hypnotised. Empty: no swirls.
+@export var live_eyes := PackedVector3Array()
+@export var live_eyes_facing := PackedVector3Array()
+## The swirls' width, in the model's units.
+@export var live_eye_size := 0.1
 
 @export_group("Hypnotised")
 ## Starts the screen hypnotised (unless he was already woken this run).
@@ -89,6 +96,9 @@ func _ready() -> void:
 		_live.model = live_model
 		_live.model_scale = live_model_scale
 		_live.frame = roundi(320.0 * height_factor)
+		_live.eyes = live_eyes
+		_live.eyes_facing = live_eyes_facing
+		_live.eye_size = live_eye_size
 		add_child(_live)
 		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
 	if hypnotised:
@@ -205,6 +215,8 @@ func _wake() -> void:
 	await get_tree().create_timer(wake_delay).timeout
 	if _sway:
 		_sway.kill()
+	if _live != null:
+		_live.set_swirl(false, true)
 	sprite.rotation = 0.0
 	sprite.speed_scale = 1.0
 	_face_pip(true)
@@ -238,6 +250,8 @@ func _stare() -> void:
 	facing = SECTORS[_sector]
 	sprite.flip_h = _live == null and _sector >= 3 and _sector <= 5
 	_heading = Vector2.from_angle(_sector * PI / 4.0)
+	if _live != null:
+		_live.set_swirl(true)
 	var anim := "hypnotised_" + facing
 	if sprite.sprite_frames.has_animation(anim):
 		sprite.play(anim)

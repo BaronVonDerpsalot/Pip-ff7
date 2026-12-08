@@ -9,6 +9,9 @@
 [node name="Mole" type="Node2D"]
 script = ExtResource("1_villager")
 live_model = ExtResource("5_live")
+live_eyes = PackedVector3Array(-0.131, 1.593, 0.4245, 0.1246, 1.6061, 0.4155)
+live_eyes_facing = PackedVector3Array(-0.339, 0.394, 0.854, 0.306, 0.501, 0.81)
+live_eye_size = 0.11
 
 [node name="Shadow" type="AnimatedSprite2D" parent="."]
 script = ExtResource("3_shadow")
