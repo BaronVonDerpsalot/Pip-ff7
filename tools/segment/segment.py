@@ -19,6 +19,9 @@ things the words can't pin down, like a stream that fills half the screen.
   "max_side": 90   ignore detector boxes with a side longer than this, in pixels
   "within": [x0, y0, x1, y1]  keep only the part of the group inside this box (words that also match
                    something elsewhere, like reeds read as willow leaves)
+  "mask": "path.png"  start from a ready-made mask (white = in), e.g. from tools/segment/depth_masks.py or
+                   SAM 3 on ComfyUI. A spec whose groups all use masks needs no models: torch isn't loaded,
+                   and without simple-lama-inpainting the plate is filled by OpenCV instead (rougher).
 
 Writes to out_dir: <group>_mask.png, <group>_<k>.png pieces, plate.png, preview.jpg, manifest.json.
 """
@@ -28,7 +31,6 @@ import sys
 import time
 
 import numpy as np
-import torch
 from PIL import Image, ImageFilter
 
 DINO = "IDEA-Research/grounding-dino-tiny"
@@ -50,6 +52,8 @@ def _model(kind, device):
 
 
 def detect(image, words, threshold, max_box, max_side, device):
+    import torch
+
     proc, model = _model("dino", device)
     inputs = proc(images=image, text=words, return_tensors="pt").to(device)
     with torch.no_grad():
@@ -68,6 +72,8 @@ def detect(image, words, threshold, max_box, max_side, device):
 
 
 def trace_boxes(image, boxes, device):
+    import torch
+
     proc, model = _model("sam", device)
     union = np.zeros(image.size[::-1], dtype=bool)
     for i in range(0, len(boxes), 8):
@@ -80,6 +86,8 @@ def trace_boxes(image, boxes, device):
 
 def trace_region(image, region, device):
     """A hand-given box, with points inside (pos) and outside (neg); SAM's best-scoring guess."""
+    import torch
+
     proc, model = _model("sam", device)
     pts = region.get("pos", []) + region.get("neg", [])
     kw = {"input_boxes": [[region["box"]]]}
@@ -193,7 +201,12 @@ def main():
     spec_path, out_dir = sys.argv[1], sys.argv[2]
     spec = json.load(open(spec_path))
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the repo
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    needs_models = any(g.get("words") or g.get("regions") for g in spec["groups"].values())
+    device = "cpu"
+    if needs_models:
+        import torch
+
+        device = "cuda" if torch.cuda.is_available() else "cpu"
     os.makedirs(out_dir, exist_ok=True)
     # Clear what an earlier run wrote here, so stale pieces can't be copied into the game with the new ones.
     old = os.path.join(out_dir, "manifest.json")
@@ -210,6 +223,8 @@ def main():
     for name, g in spec["groups"].items():
         print(f"{name}:")
         m = np.zeros(image.size[::-1], dtype=bool)
+        if g.get("mask"):
+            m |= np.asarray(Image.open(os.path.join(root, g["mask"])).convert("L").resize(image.size)) > 127
         if g.get("words"):
             boxes = detect(image, g["words"], g.get("threshold", 0.3), g.get("max_box", 1.0), g.get("max_side", 99999), device)
             if boxes:
@@ -251,12 +266,18 @@ def main():
 
     Image.fromarray(preview.astype(np.uint8)).save(os.path.join(out_dir, "preview.jpg"), quality=88)
     if hole.any():
-        from simple_lama_inpainting import SimpleLama
-
         t = time.time()
         grow = spec.get("grow", 8)
         grown = Image.fromarray(hole.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(grow * 2 + 1))
-        filled = SimpleLama()(image, grown).resize(image.size)
+        try:
+            from simple_lama_inpainting import SimpleLama
+
+            filled = SimpleLama()(image, grown).resize(image.size)
+        except ImportError:
+            import cv2
+
+            print("plate: no LaMa here, filling with OpenCV (rougher; rerun on the PC for LaMa)")
+            filled = Image.fromarray(cv2.inpaint(np.asarray(image), np.asarray(grown), 9, cv2.INPAINT_TELEA))
         # Keep the painting wherever no blade was: the gaps between blades show through the pieces at rest,
         # so only the pixels a blade covered (and a blade's sway can uncover) take LaMa's guess.
         under = Image.fromarray(hole.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))
