@@ -25,8 +25,8 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 @export_range(0.0, 1.0) var light_spread := 0.35
 ## How long a fart holds him still, in seconds, when pip_live.glb has no pip_fart action to time it by.
 @export var fart_time := 1.1
-## Where the fart's puff comes from, behind his feet, in Pip-heights.
-@export var fart_puff_at := Vector2(0.0, -0.3)
+## Where the fart's puff comes from, above his feet, in Pip-heights (his hips).
+@export var fart_puff_at := Vector2(0.0, -0.35)
 
 ## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
 ## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
@@ -198,23 +198,31 @@ func _squash() -> void:
 	tween.tween_property(sprite, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
-## A small greenish cloud drifting up from behind him. Placeholder look, like the dialogue box.
+## A greenish cloud billowing out from his rear. When he faces the camera it starts behind him and is drawn
+## under his sprite, so his body hides the middle and it spills out either side. Placeholder look.
 func _puff() -> void:
 	var puff := CPUParticles2D.new()
 	puff.one_shot = true
 	puff.emitting = false
-	puff.amount = 18
-	puff.lifetime = 1.4
-	puff.explosiveness = 0.85
-	puff.direction = Vector2(-heading.x, -1.0).normalized()
-	puff.spread = 35.0
-	puff.initial_velocity_min = 25.0
-	puff.initial_velocity_max = 60.0
-	puff.gravity = Vector2(0, -18)
-	puff.damping_min = 20.0
-	puff.damping_max = 30.0
-	puff.scale_amount_min = 0.7
-	puff.scale_amount_max = 1.5
+	puff.amount = 40
+	puff.lifetime = 1.8
+	puff.explosiveness = 0.9
+	puff.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	puff.emission_sphere_radius = 18.0
+	# Out sideways and up, so it shows on both sides of him; drifts away from where he faces.
+	puff.direction = Vector2(-heading.x, -0.6).normalized()
+	puff.spread = 85.0
+	puff.initial_velocity_min = 60.0
+	puff.initial_velocity_max = 150.0
+	puff.gravity = Vector2(0, -25)
+	puff.damping_min = 45.0
+	puff.damping_max = 70.0
+	puff.scale_amount_min = 1.2
+	puff.scale_amount_max = 2.6
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.5))
+	grow.add_point(Vector2(1.0, 1.0))
+	puff.scale_amount_curve = grow
 	var blob := Gradient.new()
 	blob.set_color(0, Color.WHITE)
 	blob.set_color(1, Color(1, 1, 1, 0))
@@ -223,16 +231,19 @@ func _puff() -> void:
 	soft.fill = GradientTexture2D.FILL_RADIAL
 	soft.fill_from = Vector2(0.5, 0.5)
 	soft.fill_to = Vector2(1.0, 0.5)
-	soft.width = 32
-	soft.height = 32
+	soft.width = 48
+	soft.height = 48
 	puff.texture = soft
 	var fade := Gradient.new()
-	fade.set_color(0, Color(0.72, 0.78, 0.45, 0.55))
+	fade.set_color(0, Color(0.72, 0.78, 0.45, 0.6))
 	fade.set_color(1, Color(0.62, 0.66, 0.42, 0.0))
 	puff.color_ramp = fade
-	# Behind him: opposite the way he faces, a little up from his feet (his own space, so it scales with him).
-	puff.position = Vector2(-heading.x * 40.0, FRAME_HEIGHT * fart_puff_at.y - heading.y * 20.0)
+	# From his rear: opposite the way he faces, at hip height (his own space, so it scales with him).
+	puff.position = Vector2(-heading.x * 45.0, FRAME_HEIGHT * fart_puff_at.y - heading.y * 25.0)
 	add_child(puff)
+	# Facing the camera (or sideways-towards it), his rear is away from us: draw the cloud before his sprite.
+	if heading.y > -0.2:
+		move_child(puff, sprite.get_index())
 	puff.emitting = true
 	puff.finished.connect(puff.queue_free)
 
