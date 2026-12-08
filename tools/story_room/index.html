@@ -2623,7 +2623,7 @@ async function twinSend(to){
   const text=JSON.stringify(ret,null,1)+"\n", filename="story-return-"+(T.handover||"twin")+".json";
   if(to==="drive"){
     S.drvMsg=""; drvBusy(true,"Sending "+changes.length+" change"+(changes.length===1?"":"s")+" to Drive…");
-    try{ await drvSendReturn(text,T); S.drvMsg="Sent to Drive. In the original: Room → Bring changes back → Fetch from Drive."; }
+    try{ await drvSendReturn(text,T); drvBusy(true,"Tidying older copies…"); S.drvMsg="Sent to Drive. In the original: Room → Bring changes back → Fetch from Drive."+drvTidyNote([await drvPrune("return ",DRV_KEEP)]); }
     catch(e){ drvBusy(false); S.drvMsg=drvSay(e); render(); return; }
     drvBusy(false);
     try{ await S.db.collection(TWIN_COL).doc("meta").set({...T,sent:now(),sentCount:changes.length}); }catch(e){}
@@ -2671,8 +2671,10 @@ async function twinPublishApp(){
 /* ----- Google Drive drop: the same files as the zip, carried by each account's own Drive connector.
    Both accounts connect Drive to the same Google login. Files: "Pip Story Room handover <id>.json" (a pack's data.json),
    "Pip Story Room page <build>.html" (the app, uploaded once per build), "Pip Story Room return <handover> <stamp>.json".
-   Nothing is ever overwritten on Drive: each send is a new file, and the newest one wins. ----- */
-const DRIVE="Google Drive", DRIVE_PRE="Pip Story Room ";
+   Nothing is overwritten on Drive: each send is a new file, and the newest one wins. After a send, old copies are binned
+   (Drive's trash, so they can be restored for 30 days): the last DRV_KEEP handovers and returns and DRV_KEEP_PAGES pages stay,
+   and the newest of each never goes. ----- */
+const DRIVE="Google Drive", DRIVE_PRE="Pip Story Room ", DRV_KEEP=10, DRV_KEEP_PAGES=3;
 async function drv(){ if(S.drive===undefined){ try{ S.drive=await claude.use("mcp"); }catch(e){ S.drive=null; } } if(!S.drive){ const e=new Error("no mcp"); e.code="not_granted"; throw e; } return S.drive; }
 function drvSay(e){
   const c=e?.code||"";
@@ -2714,13 +2716,23 @@ async function drvUpload(title,text,mime){
   if(size>900000){ const e=new Error("That file is "+Math.round(size/1024)+" KB, too big to send through Drive from here. Use the zip."); e.code="too_big"; throw e; }
   return (await m.callTool(DRIVE,"create_file",{...base,textContent:text},{cache:false})).payload;
 }
-async function drvNewest(kind){
+async function drvList(kind,n){
   const m=await drv(), pre=DRIVE_PRE+kind;
-  const r=await m.callTool(DRIVE,"search_files",{query:"title contains '"+pre.replace(/'/g,"\\'")+"' and trashed = false",orderBy:"modifiedTime desc",pageSize:10,excludeContentSnippets:true},{cache:false});
+  const r=await m.callTool(DRIVE,"search_files",{query:"title contains '"+pre.replace(/'/g,"\\'")+"' and trashed = false",orderBy:"modifiedTime desc",pageSize:n||10,excludeContentSnippets:true},{cache:false});
   const f=drvFiles(r.payload).filter(x=>x.title.startsWith(pre));
   if(f.every(x=>x.modified)) f.sort((a,b)=>b.modified.localeCompare(a.modified));
-  return f[0]||null;
+  return f;
 }
+async function drvNewest(kind){ return (await drvList(kind,10))[0]||null; }
+/* bin all but the newest `keep` of one kind; `spare` titles are never binned. Returns how many went, or -1 if it couldn't tidy. */
+async function drvPrune(kind,keep,spare){
+  try{
+    const m=await drv(), all=await drvList(kind,100); let n=0;
+    for(const f of all.slice(Math.max(1,keep))){ if(spare&&spare.includes(f.title)) continue; await m.callTool(DRIVE,"trash_file",{fileId:f.id},{cache:false}); n++; }
+    return n;
+  }catch(e){ return -1; }
+}
+function drvTidyNote(ns){ if(ns.some(x=>x<0)) return " Couldn’t bin the older copies this time; they’re harmless."; const n=ns.reduce((a,b)=>a+b,0); return n?" Binned "+n+" older cop"+(n===1?"y":"ies")+" (Drive’s trash keeps them for 30 days).":""; }
 async function drvRead(id){ const m=await drv(); return drvText((await m.callTool(DRIVE,"download_file_content",{fileId:id},{cache:false})).payload); }
 function drvBusy(on,msg){ S.drvBusy=on?msg:""; const el=$("#drv-status"); if(el) el.textContent=S.drvBusy||S.drvMsg||""; }
 
@@ -2740,7 +2752,10 @@ async function drvSendHandover(){
       if(!have){ drvBusy(true,"Sending the page ("+Math.round(app.text.length/1024)+" KB)…"); await drvUpload(DRIVE_PRE+"page "+build+".html",app.text,"text/html"); page=" and this page’s build "+build; }
       else page="; build "+build+" was already there";
     }
-    hoMark(pack); S.drvMsg="Sent "+pack.meta.id+page+". In the twin: Room → Twin → Fetch from Drive.";
+    drvBusy(true,"Tidying older copies…");
+    const tidy=[await drvPrune("handover ",DRV_KEEP)];
+    if(build) tidy.push(await drvPrune("page ",DRV_KEEP_PAGES,[DRIVE_PRE+"page "+build+".html"]));
+    hoMark(pack); S.drvMsg="Sent "+pack.meta.id+page+". In the twin: Room → Twin → Fetch from Drive."+drvTidyNote(tidy);
   }catch(e){ S.drvMsg=drvSay(e); }
   drvBusy(false); hoRender();
 }
@@ -6325,7 +6340,7 @@ function shotList(gid){
 function shotText(gid){
   const T=shotList(gid), ar=shotArea(), gl=(gid&&gid!=="all"?gameName(gid):"every game")+(ar?": "+(SPEC_AREAS.find(([p])=>p===ar)||["",""])[1].toLowerCase():"");
   const L=[`# Shot list: ${gl}`,"",`From Mike's Story Room, ${briefDate(now())}. ${T.go.length} to make, ${T.done.length} already picked (left out). Held back below: ${T.stale.length} stale, ${T.pip.length} with Pip in shot, ${T.states.length} states.`,"",
-    `For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. ${T.go.some(([,x])=>shotHasPip(x))?"Pip appears only in the cinematics Mike has approved as vital; each says so.":"Nothing in the numbered list asks for Pip."}`,""];
+    `For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. ${T.go.some(([,x])=>shotHasPip(x))?"Pip may be in any cinematic (a cinematic allows him unless it’s unticked), never on a gameplay screen. Each item with Pip says so.":"Nothing in the numbered list asks for Pip."}`,""];
   const kinds=[["screen","Screens"],["character","Characters"],["item","Items, props and pickups"],["cinematic","Cinematics"]];
   let n=0;
   for(const [k,label] of kinds){

@@ -56,9 +56,10 @@ const mock = ({ seedJson, owner, artifact, drive }) => {
       }
       if (tool === "search_files") {
         const m = input.query.match(/title contains '((?:[^'\\]|\\.)*)'/); const q = m ? m[1].replace(/\\'/g, "'") : "";
-        const files = window.__drive.filter((f) => f.title.includes(q)).sort((a, b) => b.modified.localeCompare(a.modified)).map(({ id, title, modified }) => ({ id, title, modifiedTime: modified, mimeType: "application/json" }));
+        const files = window.__drive.filter((f) => !f.trashed && f.title.includes(q)).sort((a, b) => b.modified.localeCompare(a.modified)).map(({ id, title, modified }) => ({ id, title, modifiedTime: modified, mimeType: "application/json" }));
         return { content: [], payload: { files } };
       }
+      if (tool === "trash_file") { const f = window.__drive.find((x) => x.id === input.fileId); if (!f) throw fail("tool_error", "not found"); f.trashed = true; return { content: [], payload: {} }; }
       if (tool === "download_file_content") { const f = window.__drive.find((x) => x.id === input.fileId); if (!f) throw fail("tool_error", "not found"); return { content: [], payload: { content: b64(f.text), mimeType: "application/json" } }; }
       throw fail("not_in_manifest");
     },
@@ -221,6 +222,27 @@ for (const scheme of ["light", "dark"]) {
   await page.click('[data-im="drive-return"]'); await page.waitForTimeout(700);
   const t = await twinText(page);
   check(/Bring changes back/.test(t) && /From your twin/.test(t) && /Changed in the twin, via Drive/.test(t), "original fetches the return from Drive into the import cards");
+  await ctx.close();
+}
+{
+  // auto-prune: 12 old handovers, 5 old pages and 11 old returns already on Drive
+  const old = (title, i) => ({ id: "old" + title.length + "_" + i, title, text: "{}", modified: new Date(Date.UTC(2026, 10, 1 + i)).toISOString() });
+  const files = [];
+  for (let i = 0; i < 12; i++) files.push(old(`Pip Story Room handover ho-old-${i}.json`, i));
+  for (let i = 0; i < 5; i++) files.push(old(`Pip Story Room page old${i}.html`, i));
+  for (let i = 0; i < 11; i++) files.push(old(`Pip Story Room return ho-old-${i} 2026110${i}.json`, i));
+  const { ctx, page } = await open({ seed: story, drive: { files, fileArgs: true } });
+  await page.click('[data-ho="open"]'); await page.waitForTimeout(600);
+  await page.click('[data-ho="drive"]'); await page.waitForTimeout(1200);
+  const live = await page.evaluate(() => window.__drive.filter((f) => !f.trashed).map((f) => f.title));
+  const b = await page.evaluate(() => appBuildOf(S.hoSrc));
+  const ho = live.filter((t) => t.includes(" handover ")), pg = live.filter((t) => t.includes(" page "));
+  check(ho.length === 10 && !ho.includes("Pip Story Room handover ho-old-0.json") && !ho.includes("Pip Story Room handover ho-old-1.json") && !ho.includes("Pip Story Room handover ho-old-2.json") && ho.some((t) => /ho-2026/.test(t)), `prune keeps the newest 10 handovers (${ho.length})`);
+  check(pg.length === 3 && pg.includes(`Pip Story Room page ${b}.html`), `prune keeps 3 pages including this build (${pg.join(", ")})`);
+  check(live.filter((t) => t.includes(" return ")).length === 11, "the original never bins return files");
+  check(/Binned 6 older copies/.test(await page.textContent("#drv-status")), "says what it binned: " + (await page.textContent("#drv-status")));
+  const intro = await page.evaluate(() => typeof shotText === "function" ? shotText("pip_2") : "");
+  check(!/vital/.test(intro), "shot list intro no longer says vital");
   await ctx.close();
 }
 for (const [label, drive, re] of [["no Drive connector", { files: [], error: "server_not_connected" }, /isn’t connected on this account/], ["no mcp at all", null, /can’t be reached from this view/], ["empty Drive", { files: [] }, /no handover on Drive yet/]]) {
