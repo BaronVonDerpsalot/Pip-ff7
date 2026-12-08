@@ -8,6 +8,8 @@ extends Polygon2D
 @export_file("*.tscn") var to_screen := ""
 ## The name of the ScreenEntry (under that screen's Entries node) Pip arrives at.
 @export var to_entry: StringName = &""
+## A shut exit lets nobody through (a hypnotised villager keeps the one he guards shut).
+var open := true
 
 
 func contains(point: Vector2, from: Node2D) -> bool:

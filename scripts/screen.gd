@@ -143,7 +143,7 @@ func _physics_process(_delta: float) -> void:
 	if ScreenChanger.busy:
 		return
 	for exit in exits:
-		if exit.contains(pip.position, pip.get_parent()):
+		if exit.open and exit.contains(pip.position, pip.get_parent()):
 			# Pip stops where he is and fades out with the screen.
 			pip.process_mode = Node.PROCESS_MODE_DISABLED
 			ScreenChanger.go(exit.to_screen, exit.to_entry)
