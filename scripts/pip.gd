@@ -25,6 +25,9 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 @export_range(0.0, 1.0) var light_spread := 0.35
 ## How long a fart holds him still, in seconds, when pip_live.glb has no pip_fart action to time it by.
 @export var fart_time := 1.1
+## How far into pip_fart the fart comes out, in seconds: its frame 8 at 24 fps (RELEASE in tools/pip_fart_gen.py).
+## The cloud, the sound and the villagers' cue wait for it; the squash stand-in releases at once.
+@export var fart_release_at := 8.0 / 24.0
 ## Where the fart's puff comes from, above his feet, in Pip-heights (his hips).
 @export var fart_puff_at := Vector2(0.0, -0.35)
 
@@ -178,20 +181,26 @@ func _set_gait(new_gait: String, push: float) -> void:
 		_gait_is_placeholder = placeholder
 
 
-## Pip farts: he stops, plays his fart (the pip_fart action in pip_live.glb, or a squash and a puff until it
-## exists), the sound plays, and `farted` tells any villager in range. Returns when he can move again.
+## Pip farts: he stops and plays his fart (the pip_fart action in pip_live.glb, or a squash with his sprites).
+## At its release the cloud puffs out, the sound plays, and `farted` tells any villager in range.
+## Returns when he can move again.
 func fart() -> void:
 	farting = true
 	running = false
 	var length := fart_time
+	var release := 0.0
 	if _live and live_3d > 0 and _live.has_clip(PipLive3D.FART_CLIP):
+		_live.restart()
 		length = _live.clip_length(PipLive3D.FART_CLIP)
+		release = clampf(fart_release_at, 0.0, length)
 	else:
 		_squash()
+	if release > 0.0:
+		await get_tree().create_timer(release).timeout
 	_puff()
 	_play_fart_sound()
 	farted.emit(global_position)
-	await get_tree().create_timer(length).timeout
+	await get_tree().create_timer(length - release).timeout
 	farting = false
 
 
