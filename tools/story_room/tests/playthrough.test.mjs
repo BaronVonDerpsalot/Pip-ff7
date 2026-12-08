@@ -32,6 +32,9 @@ const seed = {
     sc_walk: { title: "The band plays", beat: "b_after", order: 10, lines: [L("w1", "", "The band finds the note.", { sets: "tune_fixed" })] },
   },
   loose_ends: {}, inbox: {}, pitches: {}, claude_changes: {}, aliases: {}, specs: {}, asset_manifest: {}, flags: {},
+  specs: { h1_new_cine_night_01: { kind: "cinematic", game: "pip_2", title: "Pip runs", happens: "Pip runs at the camera.", in_shot: ["pip"], updated: "2026-12-08T00:00:00Z" },
+    h1_old_cine_night_01: { kind: "cinematic", game: "pip_2", title: "Pip sulks", happens: "Pip sulks.", in_shot: ["pip"], pip_ok: false, updated: "2026-12-08T00:00:00Z" },
+    m1_screen_day_01: { kind: "screen", game: "pip_2", title: "Marsh", contents: "Pip on a path.", updated: "2026-12-08T00:00:00Z" } },
   shared_entries: { badger: { type: "entries", name: "Badger", kind: "character", game: "Pip 1", body: "One of the five friends.", auto: true } },
   ideas: {}, requests: {}, share_overrides: {}, briefs: {}, roleplays: {}, twin: {}, twin_base: {},
 };
@@ -122,6 +125,11 @@ for (const scheme of ["light", "dark"]) {
     await page.keyboard.press("Escape");
     await nav(page, "flag-has-lolly-cap"); check((await page.textContent("#view")).includes("Used before it’s set"), "flag page links to the check");
     const dump = await page.evaluate(() => storyDump(0)); check(dump.includes("PLAYTHROUGH PROBLEMS"), "Claude's dump lists playthrough problems");
+    // 12b: cinematics default to pip_ok
+    const sl = await page.evaluate(() => { const r = shotList("pip_2"); return { go: r.go.map((x) => x[0]), pip: r.pip.map((x) => x[0]) }; });
+    check(sl.go.includes("h1_new_cine_night_01") && sl.pip.includes("h1_old_cine_night_01") && sl.pip.includes("m1_screen_day_01"), "12b: new cinematic goes, pip_ok:false and screens held back: " + JSON.stringify(sl));
+    await nav(page, "spec-h1-new-cine-night-01"); await shot(page, `spec-cine-${scheme}`);
+    check((await page.textContent("#view")).includes("on by default for cinematics"), "12b: spec page says on by default");
     // a game with no flags
     await page.evaluate(() => { S.beatsGame = "pip_1"; }); await nav(page, "inbox"); await nav(page, "playcheck");
     const p1 = await page.textContent("#view"); check(p1.includes("✓ Nothing in Pip 1"), "Pip 1 is clear: " + p1.slice(0, 200)); await shot(page, `playcheck-p1-${scheme}`);
@@ -131,7 +139,7 @@ for (const scheme of ["light", "dark"]) {
 for (const scheme of ["light", "dark"]) {
   const { ctx, page } = await open(false, scheme);
   await page.waitForTimeout(400);
-  for (const h of ["playcheck", "read-sc-arrive"]) { await nav(page, h); const t = await page.evaluate(() => document.body.innerText); const bad = t.match(/.{0,60}(lolly|met_mistle|knapsack|Playthrough).{0,60}/); check(!bad, `guest #${h} shows nothing ${bad ? bad[0] : ""}`); }
+  for (const h of ["playcheck", "read-sc-arrive", "spec-h1-new-cine-night-01"]) { await nav(page, h); const t = await page.evaluate(() => document.body.innerText); const bad = t.match(/.{0,60}(lolly|met_mistle|knapsack|Playthrough).{0,60}/); check(!bad, `guest #${h} shows nothing ${bad ? bad[0] : ""}`); }
   await shot(page, `guest-${scheme}`);
   await ctx.close();
 }

@@ -5951,7 +5951,7 @@ function viewSpec(id){
     h+=specField("Scene",s.scene?mentionHtml(s.scene):"")+specField("Beats",specLinks(s.beats));
     h+=specField("What happens",specText(s.happens))+specField("Start frame",specText(s.start))+specField("End frame",specText(s.end));
     h+=specField("In shot",specLinks(s.in_shot)+((s.in_shot||[]).includes("pip")?`<div class="small muted">Pip’s look comes from his record and the reference image in the planning room.</div>`:""));
-    if(shotHasPip(s)) h+=specField("Pip",s.pip_ok?`<span class="tag">approved: one of the vital Pip cinematics</span>`:`<span class="warn">not approved, so the shot list holds it back. Pip comes from his rig unless you approve this one.</span>`);
+    if(shotHasPip(s)) h+=specField("Pip",pipOk(s)?`<span class="tag">Pip may appear${s.kind==="cinematic"&&s.pip_ok!==true?" (on by default for cinematics)":""}</span>`:`<span class="warn">not approved, so the shot list holds it back. Pip comes from his rig unless you approve this one.</span>`);
     h+=`<p class="small muted">Cinematics are only for moments too complex to stage in-engine. Anything Pip’s rig sprites can do stays in-engine.</p>`;
   } else {
     h+=specField(s.kind==="item"?"Belongs to":"Record",s.record?mentionHtml(s.record):`<span class="warn">none</span>`);
@@ -6038,7 +6038,7 @@ function viewSpecEdit(){
     h+=inp("sp-scene","Scene",s.scene,"optional","dl-scenes")+inp("sp-beats","Beats",idsToText(s.beats),"commas between","dl-recs");
     h+=ta("sp-happens","What happens",s.happens,5)+ta("sp-start","Start frame",s.start,2)+ta("sp-end","End frame",s.end,2);
     h+=inp("sp-inshot","In shot",idsToText(s.in_shot),"ids or names, commas between","dl-recs");
-    h+=`<label class="tick" style="margin-top:12px"><input type="checkbox" id="sp-pipok" ${s.pip_ok?"checked":""}><span class="t">Pip may appear <span class="muted small">only the most vital cinematics; everything else uses his rig</span></span></label>`;
+    h+=`<label class="tick" style="margin-top:12px"><input type="checkbox" id="sp-pipok" ${pipOk(s)?"checked":""}><span class="t">Pip may appear <span class="muted small">on by default for cinematics; gameplay screens use his rig</span></span></label>`;
   } else {
     h+=inp("sp-record","Record it belongs to",s.record,"","dl-recs");
     h+=ta("sp-show","Must show",s.show,5,"identifying features from the record");
@@ -6069,7 +6069,7 @@ function specSyncDraft(){
   if(v("sp-exits")!==undefined) s.exits=exitsFromText(v("sp-exits"));
   for(const [k,id] of [["place","sp-place"],["record","sp-record"],["scene","sp-scene"]]) if(s[k]){ const f=find(slug(s[k]))||find(resolveRecord(s[k])||""); s[k]=f?f.id:slug(s[k]); }
   const m=$("#sp-mystery"); if(m){ if(m.checked) s.mystery=true; else delete s.mystery; }
-  const po=$("#sp-pipok"); if(po){ if(po.checked) s.pip_ok=true; else delete s.pip_ok; }
+  const po=$("#sp-pipok"); if(po){ if(po.checked) s.pip_ok=true; else if(s.kind==="cinematic") s.pip_ok=false; else delete s.pip_ok; }
 }
 /* ---------- shot list for the flow-assets skill, and Claude drafting specs for gaps ----------
    The shot list is a numbered list of snake_case names, each with what the image must hold, in game order.
@@ -6080,6 +6080,7 @@ function shotName(id){ const f=find(id); return f&&f.type!=="inbox"?`${titleOf(f
 const SHOT_FILE={pip_2:"pip-ff7"};  /* the game project's own name for its export files */
 function shotFileSlug(gid){ return SHOT_FILE[gid]||(gid&&gid!=="all"?gid.replace(/_/g,"-"):""); }
 /* positive fields only: "Must not be visible: Pip" is fine */
+function pipOk(s){ return s.pip_ok===true || (s.kind==="cinematic" && s.pip_ok!==false); }
 function shotHasPip(s){ if((s.in_shot||[]).includes("pip")) return true; return /\bPip\b/.test([s.contents,s.visible,s.happens,s.start,s.end,s.show,s.change].filter(Boolean).join(" ")); }
 function shotItem(n,id,s){
   const L=[`${n}. ${id}`];
@@ -6098,7 +6099,7 @@ function shotItem(n,id,s){
   } else if(s.kind==="cinematic"){
     L.push(shotLine("Scene",s.scene?shotName(s.scene):""),shotLine("What happens",s.happens),shotLine("Start frame",s.start),shotLine("End frame",s.end));
     L.push(shotLine("In shot",(s.in_shot||[]).map(shotName).join(", ")));
-    if(shotHasPip(s)&&s.pip_ok) L.push("   Pip in shot: one of Mike's few vital Pip cinematics (his decision, 22 Nov; to be logged in docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.");
+    if(shotHasPip(s)&&pipOk(s)) L.push("   Pip in shot: allowed, Pip may appear in any cinematic (Mike, 8 Dec; docs/DECISIONS.md). Pip's look: his character record plus the reference image in the game project.");
   } else {
     L.push(shotLine(s.kind==="item"?"Belongs to":"Record",s.record?shotName(s.record):""),shotLine("Must show",s.show));
     L.push("   Isolated, full body, whole and unobstructed: the source for a 3D model.");
@@ -6113,7 +6114,7 @@ function shotList(gid){
   const all=specSort(specsIn(gid||"all").filter(([id])=>!ar||specRoot(id).startsWith(ar)));
   const done=[], stale=[], pip=[], states=[], go=[];
   for(const x of all){ const [id,s]=x;
-    if(specPick(id)) done.push(x); else if(specStaleBy(s).length) stale.push(x); else if(shotHasPip(s)&&!s.pip_ok) pip.push(x); else if(s.state_of) states.push(x); else go.push(x); }
+    if(specPick(id)) done.push(x); else if(specStaleBy(s).length) stale.push(x); else if(shotHasPip(s)&&!pipOk(s)) pip.push(x); else if(s.state_of) states.push(x); else go.push(x); }
   return {all,done,stale,pip,states,go};
 }
 function shotText(gid){
