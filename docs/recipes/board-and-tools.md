@@ -20,7 +20,7 @@ An artifact belongs to the account that published it. The other account can open
 | Artifact | Link | Made from | Source in the repo |
 |---|---|---|---|
 | Story Room (story canon) | https://claude.ai/artifact/7PGPmyvhZp2edGCTemJ76b | a Planning Project | build notes in `docs/story-room/`; exports and handover packs go to `docs/story/`, return files to `docs/story/returns/`. page source in `tools/story_room/`; the canon itself lives in the artifact's database, and moves between accounts by handover pack and return file (`docs/story-room/twin.md`) |
-| Pip Style Browser | https://claude.ai/artifact/U1ST3JJsFgWyApv688VFpa | Claude Code | `tools/style_browser/` builds the page; the picks live only in its database |
+| Pip Style Browser (retired 2026-12-08: the style is settled) | https://claude.ai/artifact/U1ST3JJsFgWyApv688VFpa | Claude Code | `tools/style_browser/` built the page; no longer updated |
 
 ## Gotchas
 - **Rename Asana sections with the connector's `update_project`** (2026-11-13, M1): its `rename_sections` option does it directly. It's a deferred tool, so search for it before concluding the connector can't; an earlier note here said it couldn't, which was wrong.

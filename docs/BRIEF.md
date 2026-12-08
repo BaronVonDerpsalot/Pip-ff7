@@ -23,14 +23,14 @@ The slice is done when Mike plays this from start to end, on the pad, on final a
 Not in the slice: sword combat, a boss, saves, Firefly, a story data pipeline, the phone.
 
 ## Look
-Screens are hand-painted animated-film backgrounds (for now Miyazaki-like, with subdued colours; the style is open decision 3): soft painterly fills, clean outlines, warm low light, at full HD. Pip keeps his own look: watercolour fill, pencil linework, paper grain. A muted, quiet, slightly melancholy painted world, with Pip the brightest, cleanest thing in it. Pip is the only chibi character; everyone else has grounded proportions. Lines on characters redraw every couple of frames.
+Screens are hand-painted animated-film backgrounds in a modern Ghibli style (DECISIONS, 2026-12-08): crisp and high definition with no grain, clean outlines, vibrant colours and bright daylight, at full HD. Pip keeps his own look: watercolour fill, pencil linework, paper grain. A quiet painted world, with Pip the cleanest thing in it. Pip is the only chibi character; everyone else has grounded proportions. Lines on characters redraw every couple of frames.
 
 ## How it is made
 | Part | Made with |
 | --- | --- |
 | Engine | Godot 4.7 |
 | Pip | His Blender rig, exported and drawn live in the game as 3D with his look rebuilt in shaders: toon fill, outline, paper grain (`recipes/pip-blender.md`, "Live 3D Pip") |
-| Screens | Google Flow stills (`recipes/screens-flow.md`); open decision 3 may move them to ComfyUI |
+| Screens | FLUX.1-dev with the Ghibli Art LoRA and a depth hold, on ComfyUI on RunPod (DECISIONS, 2026-12-08); the slice's existing screens are Google Flow stills (`recipes/screens-flow.md`) |
 | Screen animation | Shader motion on the still (`recipes/screens-shader-motion.md`); Flow video loops where shaders can't do it (`recipes/screens-flow.md`, "An animated screen") |
 | Hiding Pip behind things | Depth map and automatic shapes (`recipes/screens-layering.md`, "Depth occlusion"), Affinity shapes where those fail |
 | Other characters | Meshy rigged model, drawn live in the game as 3D with Pip's look, like him (`recipes/pip-blender.md`, "Other characters") |
@@ -41,4 +41,3 @@ Screens are hand-painted animated-film backgrounds (for now Miyazaki-like, with 
 This is the only list of open decisions. When one closes, it moves to `DECISIONS.md` and leaves this list.
 1. The font.
 2. How often character lines redraw.
-3. The screen style, and whether stills move from Flow to ComfyUI. Settled by the style bake-off side track (DECISIONS, 2026-11-24); until then the Flow decisions stand.

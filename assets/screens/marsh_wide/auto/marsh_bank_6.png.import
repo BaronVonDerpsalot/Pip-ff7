@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhkwqra5621yg"
-path="res://.godot/imported/marsh_bank_20.png-90b603049024226d7df36ddc6b16140f.ctex"
+uid="uid://dc33e734jjckl"
+path="res://.godot/imported/marsh_bank_6.png-6a8b412aff10cf56b08d69d2e5329082.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/screens/marsh/auto/marsh_bank_20.png"
-dest_files=["res://.godot/imported/marsh_bank_20.png-90b603049024226d7df36ddc6b16140f.ctex"]
+source_file="res://assets/screens/marsh_wide/auto/marsh_bank_6.png"
+dest_files=["res://.godot/imported/marsh_bank_6.png-6a8b412aff10cf56b08d69d2e5329082.ctex"]
 
 [params]
 
