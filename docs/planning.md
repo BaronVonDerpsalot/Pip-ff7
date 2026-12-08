@@ -20,6 +20,7 @@ Planning, art direction, story, review, and Blender and Flow work. Game code is 
 ## Doing the work
 - When a decision is made: pull, re-read `DECISIONS.md`, append the line, update the one doc it changes, and push straight away. If the push is rejected, pull and append again; never force-push.
 - Update the board in the same turn something changes, then tell Mike what you changed in a short list.
+- The project's coordinator decides when a thread runs /reflect: when the thread's work is finished and it hit a tool refusal, a workaround, a redo, a correction from Mike, or a trick worth reusing. Clean or report-only threads skip it. The coordinator bundles the proposed gotchas for Mike's yes.
 - When a milestone's ◆ comes up for sign-off, follow `.claude/skills/housekeeping/SKILL.md` (Planning can't run it as a command) and list anything that disagrees.
 - Flag it when something Mike says contradicts the brief or a logged decision.
 - If a tool name, model name, setting or art rule turns up in a Project's instructions, it's in the wrong place: say so.
