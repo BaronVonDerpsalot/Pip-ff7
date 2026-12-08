@@ -4,7 +4,7 @@ Last updated: 8 Dec 2026
 
 ## Where things stand
 
-The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the story flags work (8 Dec): `1796693580-3f71`.
+The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the playthrough check (8 Dec): `1796696069-7dfe`.
 
 Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft X (features only, personal use). Items 1, 2, 3 and 4 are built and live, plus two extras (3b, agreed 17 Nov; 3c, agreed 19 Nov). Visual specs, NPC hooks and the cross-account handover and twin were built between 3c and 4; see the other notes in this folder.
 
@@ -16,13 +16,13 @@ Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft 
 3b. **Tell it back: answer gaps in place.** DONE 17 Nov (Mike's idea from an artifact comment; he agreed it goes before flags). See "Gap cards" below.
 3c. **Export filter, brief layout, live briefs.** DONE 19 Nov, for voice sessions. See "Export and live briefs" below.
 4. **Story state flags plus conditional lines.** DONE 8 Dec. See "Story flags" below.
-5. **Playthrough checking.** BUILT 8 Dec on Claude's suggested answers (1c 2b 3b 4a), waiting on Mike's picks before it's published. See "Playthrough check" below.
+5. **Playthrough checking.** DONE 8 Dec, live. Mike picked 1c 2b 3b 4a. See "Playthrough check" below.
 6. **Export with engine templates.** One neutral export format with stable ids, then a thin template per engine. Godot and Phaser now; must stay open to more engines.
 7. **Later:** dependency chains (beats already have `requires` and `leads_to`, plus a flow graph with loop detection), change history (a `claude_changes` log with undo already exists).
 
 ## Playthrough check (item 5, built 8 Dec)
 
-Questions asked 8 Dec, built on the suggested answers while Mike sleeps; each pick is one switch in `PT`, so a different answer is a small change:
+Mike's picks (8 Dec, card answer "1c 2b 3b 4a"); each pick is one switch in `PT`:
 1c a check page under Beats plus the flags live in the table read; 2b a flag set by a line that only plays sometimes is "maybe" (amber), `PT.maybe` ("soft" | "count" | "strict"); 3b scenes inside one beat can be played in any order, `PT.anyOrder`; 4a flags carry over from earlier games, `PT.carry`.
 
 - **The walk** (`ptWalk`): games in order, then each game's beats by `order`, the beat's `needs` checked on the way in, its scenes (`scenesOfBeat`), each line's `cond` checked then its `sets` applied, the beat's `sets` applied on the way out, then scenes with no beat. A flag is on, off or maybe. With any-order beats, each scene starts from the state the beat began with, a flag set in a sister scene is amber "depends on order", and after the beat a set nobody clears is on and a clash is maybe. Story data has no player choices, so "maybe" only comes from quest order.
