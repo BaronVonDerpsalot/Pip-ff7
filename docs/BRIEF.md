@@ -33,7 +33,7 @@ Screens are hand-painted animated-film backgrounds (for now Miyazaki-like, with 
 | Screens | Google Flow stills (`recipes/screens-flow.md`); open decision 3 may move them to ComfyUI |
 | Screen animation | Shader motion on the still (`recipes/screens-shader-motion.md`); Flow video loops where shaders can't do it (`recipes/screens-flow.md`, "An animated screen") |
 | Hiding Pip behind things | Depth map and automatic shapes (`recipes/screens-layering.md`, "Depth occlusion"), Affinity shapes where those fail |
-| Other characters | Meshy model, rendered in Blender with Pip's look (`recipes/pip-blender.md`) |
+| Other characters | Meshy rigged model, drawn live in the game as 3D with Pip's look, like him (`recipes/pip-blender.md`, "Other characters") |
 | Story | Story Room holds canon. The slice's lines live in a file in this repo. |
 | Input | Xbox controller first; keyboard fully supported |
 

@@ -11,6 +11,9 @@ extends Node2D
 ## and the exit opens. He stays awake for the rest of the run, so coming back to the screen finds him aside.
 ## Animations he uses when his sheets have them: hypnotised_<dir> (loop) and wake_<dir> (once). Until then the
 ## idle stands in, slowed and swaying, and a startled hop stands in for the wake-up.
+##
+## With `live_model` set he is a live 3D model instead (VillagerLive3D, DECISIONS 2026-12-08): his sprite shows
+## the model's viewport, and he turns smoothly to any angle rather than snapping to eight directions.
 
 enum State { AWAKE, HYPNOTISED, WAKING }
 
@@ -28,6 +31,12 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export var talk_range := 1.1
 ## How close Pip can walk to him, in Pip-heights along the ground: he stands in Pip's way.
 @export var block_radius := 0.6
+
+@export_group("Live 3D")
+## A Meshy .glb (Mixamo rig) to draw him live in 3D with Pip's look. Empty keeps the rendered sheets.
+@export var live_model: PackedScene
+## Scales the model so his height compared with Pip's is right.
+@export var live_model_scale := 3.37
 
 @export_group("Hypnotised")
 ## Starts the screen hypnotised (unless he was already woken this run).
@@ -64,6 +73,9 @@ var _box: DialogueBox
 var state := State.AWAKE
 var _walking_to: Variant = null
 var _sway: Tween
+var _live: VillagerLive3D
+## Where he faces on the ground, for the live model (screen x, and screen y meaning toward the camera).
+var _heading := Vector2.DOWN
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -71,6 +83,14 @@ var _sway: Tween
 func _ready() -> void:
 	add_to_group(&"villagers")
 	screen = _find_screen()
+	if live_model != null:
+		_live = VillagerLive3D.new()
+		_live.name = "Live3D"
+		_live.model = live_model
+		_live.model_scale = live_model_scale
+		_live.frame = roundi(320.0 * height_factor)
+		add_child(_live)
+		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
 	if hypnotised:
 		if _woken.has(_key()):
 			position = aside_at
@@ -99,6 +119,8 @@ func _process(delta: float) -> void:
 				_walk(delta)
 			else:
 				_face_pip(false)
+	if _live != null:
+		_live.step(_heading, "walk" if _walking_to != null else "idle", sprite.speed_scale, delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -195,7 +217,8 @@ func _stare() -> void:
 	var sector := ["right", "downright", "down", "downleft", "left", "upleft", "up", "upright"].find(stare)
 	_sector = maxi(sector, 0)
 	facing = SECTORS[_sector]
-	sprite.flip_h = _sector >= 3 and _sector <= 5
+	sprite.flip_h = _live == null and _sector >= 3 and _sector <= 5
+	_heading = Vector2.from_angle(_sector * PI / 4.0)
 	var anim := "hypnotised_" + facing
 	if sprite.sprite_frames.has_animation(anim):
 		sprite.play(anim)
@@ -271,6 +294,7 @@ func _face_pip(force: bool) -> void:
 
 ## Faces a direction on the ground, holding the current one until it's clearly into the next.
 func _turn_to(to: Vector2, force: bool) -> void:
+	_heading = to
 	var angle := to.angle() / (PI / 4.0)
 	var sector := wrapi(roundi(angle), 0, 8)
 	if not force and sector != _sector:
@@ -281,7 +305,7 @@ func _turn_to(to: Vector2, force: bool) -> void:
 	if force or sector != _sector:
 		_sector = sector
 		facing = SECTORS[sector]
-		sprite.flip_h = sector >= 3 and sector <= 5
+		sprite.flip_h = _live == null and sector >= 3 and sector <= 5
 
 
 func _find_screen() -> Screen:
