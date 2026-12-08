@@ -9,9 +9,9 @@ One copy is live at a time. While the twin is in use, don't write in the origina
 1. Publish the app as a new artifact on this account. The page is `tools/story_room/index.html` in this repo, or `app/index.html` from the newest handover pack if that's newer (the pack's copy is always the version the original was running). Title it "Story Room (twin)".
 2. Declare its capabilities, after publishing, exactly as the original has them:
    ```json
-   {"artifact":{},"assets":{},"db":{"rules":[{"path":"","read":"owner","write":"owner"},{"path":"shared_entries","read":"view","write":"owner"},{"path":"ideas","read":"admin","write":"admin"},{"path":"requests","read":"admin","write":"admin"}]},"downloads":{},"sample":{},"user":{}}
+   {"artifact":{},"mcp":{"servers":[{"server":"Google Drive","tools":["create_file","search_files","download_file_content"]}]},"assets":{},"db":{"rules":[{"path":"","read":"owner","write":"owner"},{"path":"shared_entries","read":"view","write":"owner"},{"path":"ideas","read":"admin","write":"admin"},{"path":"requests","read":"admin","write":"admin"}]},"downloads":{},"sample":{},"user":{}}
    ```
-   The twin has one capability the original doesn't: `artifact`, which lets it republish its own page (below). The original leaves it off, because only Claude publishes the original.
+   The twin has one capability the original doesn't: `artifact`, which lets it republish its own page (below). The original leaves it off, because only Claude publishes the original. Both declare `mcp` with Google Drive's three tools, for the Drive drop (below).
 3. Don't share the twin with anyone. Christine's spoiler-free view belongs to the original; the twin never writes to it.
 
 ## Keeping the twin's page up to date (8 Dec 2026)
@@ -26,7 +26,7 @@ The twin updates its own page; nobody needs to paste it in any more. A twin made
 - Only a twin offers this. The original refuses a page file, and anything that isn't the Story Room's page (doctype, the hand-over block, the return format) is refused.
 - Loading a newer handover first shows what it changes against what's in the twin now (new, changed, gone), plus any unsent changes it would drop.
 - A twin's return file names its build too, and the original's import notes when the twin ran an older page.
-- Tested in Playwright (`tools/story_room/tests/twin-sync.test.mjs`, 31 checks): builds, a pack carrying the page, load then update in light and dark at 390px, two-tap publish, no `artifact` capability, a same-build page, a stranger's page, the load preview, the return file's build, and guests seeing none of it.
+- Tested in Playwright (`tools/story_room/tests/twin-sync.test.mjs`): builds, a pack carrying the page, load then update in light and dark at 390px, two-tap publish, no `artifact` capability, a same-build page, a stranger's page, the load preview, the return file's build, and guests seeing none of it.
 
 ## The round trip
 
@@ -53,3 +53,17 @@ From a twin, Mike's own edits come back as his, canon included. From an agent's 
 - A clash is a field whose current value matches neither `from` nor `to`. Picks default to "Keep yours".
 - `queueShareSync` does nothing in a twin.
 - Tested in Playwright with two mock rooms (36 checks): the real 27 Nov pack loaded into an empty twin, edits there (a body, a canon record's tags, a new loose end, a deleted one, a game's spine), send back, a clashing edit in the original, the import with "take theirs", undo of the whole import, an agent's file pasted inside a chat reply (canon edit and delete locked, canon create demoted, note to inbox, missing id locked), and the original refusing to load a pack. Screenshots at 390px, light and dark.
+
+## The Drive drop (8 Dec 2026, Mike picked it over files only)
+
+The same round trip without carrying files: each account's own Google Drive connector, both signed in to the same Google account, is the shared shelf. The zip route still works underneath and is the fallback for any failure.
+
+- Original: Room → Hand over… → **Send to Drive**. Uploads the pack's `data.json` as `Pip Story Room handover <id>.json`, and the page as `Pip Story Room page <build>.html` unless that build is already there.
+- Twin (or an empty room): Room → Twin → **Fetch from Drive**. Reads the newest handover; if its `app_build` differs from this page, also reads the matching page file. Then the usual load card (with its preview), then the page offer. If the newest handover is the one already loaded, it goes straight to the page offer, or says everything is current.
+- Twin: **Send changes back to Drive** writes `Pip Story Room return <handover> <stamp>.json`. Original: Room → Bring changes back → **Fetch from Drive** opens the newest one as import cards.
+- Nothing on Drive is overwritten or deleted: every send is a new file and the newest wins. Old ones can be binned by hand in Drive.
+- Uploads go as a file argument (`$file`) where the viewer supports it, otherwise inline text up to about 900 KB (bigger says to use the zip). Downloads read the base64 from whatever field the connector returns.
+- Every Drive failure says what fixes it (connect Drive, reconnect, allow it for this page, or use the zip), by error code.
+- Guests never see any of it, and the page never touches `mcp` until an owner presses a Drive button.
+- Code: block "Google Drive drop" before "Room page section and the twin banner": `drv`, `drvSay`, `drvFiles`, `drvText`, `drvUpload`, `drvNewest`, `drvRead`, `drvSendHandover`, `drvFetchHandover`, `drvSendReturn`, `drvFetchReturn`. `twinSend("drive")` for the return.
+- Tested with a mock Drive connector in `tests/twin-sync.test.mjs` (both upload routes, the round trip in light and dark, three failure cases). The real connector's payload shapes are read defensively but haven't been seen from a page yet: the first real send is the check.

@@ -2303,7 +2303,8 @@ function hoSheetHtml(){
     <label class="f">File</label>${seg("fmt","",o.fmt,[["zip","Zip of files"],["md","One .md file"]])}
     <p class="small muted">The Export section’s filter box narrows this too${String(S.q.export||"").trim()?`: right now “${esc(String(S.q.export).trim())}”`:""}.</p>
   </div>`:""}
-  <div class="btnrow"><button class="btn primary" data-ho="download">Download ${o.fmt==="zip"?".zip":".md"}</button><button class="btn" data-ho="copy">Copy as one file</button>${S.hoSrc?`<button class="btn ghost" data-ho="src">Save just the app</button>`:""}</div>
+  <div class="btnrow"><button class="btn primary" data-ho="drive">Send to Drive</button><button class="btn" data-ho="download">Download ${o.fmt==="zip"?".zip":".md"}</button><button class="btn" data-ho="copy">Copy as one file</button>${S.hoSrc?`<button class="btn ghost" data-ho="src">Save just the app</button>`:""}</div>
+  ${drvStatusHtml()}
   ${S.hoCopyText?`<p class="small muted">Copying didn’t work here. Select all of this and copy it:</p><textarea class="hopeek" rows="8" readonly>${esc(S.hoCopyText)}</textarea>`:""}
   ${last}
   </div>`;
@@ -2345,6 +2346,7 @@ async function hoAct(a,el){
   else if(a==="adv") S.hoAdv=!S.hoAdv;
   else if(a==="peek") S.hoPreview=S.hoPreview===el.dataset.f?null:el.dataset.f;
   else if(a==="download"){ el.disabled=true; await hoDownload(); hoRender(); return; }
+  else if(a==="drive"){ el.disabled=true; if(!S.hoSrcTried) await hoLoadSrc(); await drvSendHandover(); return; }
   else if(a==="copy"){ await hoCopy(); hoRender(); return; }
   hoSave(); hoRender();
 }
@@ -2612,13 +2614,21 @@ async function twinDiff(){
   }
   return changes;
 }
-async function twinSend(){
+async function twinSend(to){
   const T=S.twin; if(!T) return;
   const changes=await twinDiff();
   if(!changes.length){ toast("Nothing’s changed since the handover was loaded."); return; }
   const ret={format:"story_room_return_v1",source:"twin",based_on:T.handover,fingerprint:T.fingerprint,by:"Story Room twin",made:now(),...(S.appBuild?{app_build:S.appBuild}:{}),
     summary:changes.length+" change"+(changes.length===1?"":"s")+" made in the twin: "+["create","update","delete"].map(op=>{ const n=changes.filter(c=>c.op===op).length; return n?n+" "+({create:"new",update:"changed",delete:"deleted"})[op]:""; }).filter(Boolean).join(", ")+".",changes};
   const text=JSON.stringify(ret,null,1)+"\n", filename="story-return-"+(T.handover||"twin")+".json";
+  if(to==="drive"){
+    S.drvMsg=""; drvBusy(true,"Sending "+changes.length+" change"+(changes.length===1?"":"s")+" to Drive…");
+    try{ await drvSendReturn(text,T); S.drvMsg="Sent to Drive. In the original: Room → Bring changes back → Fetch from Drive."; }
+    catch(e){ drvBusy(false); S.drvMsg=drvSay(e); render(); return; }
+    drvBusy(false);
+    try{ await S.db.collection(TWIN_COL).doc("meta").set({...T,sent:now(),sentCount:changes.length}); }catch(e){}
+    render(); return;
+  }
   let ok=false;
   if(S.downloads){ try{ await S.downloads.save({filename,data:text}); ok=true; toast("Saved "+filename+"."); }catch(e){ if(e?.code==="declined") return; } }
   if(!ok){ try{ await navigator.clipboard.writeText(text); ok=true; toast("Copied the return file ("+Math.round(text.length/1000)+"k characters)."); }catch(e){ S.imSendText=text; render(); return; } }
@@ -2658,6 +2668,126 @@ async function twinPublishApp(){
   catch(e){ const c=e?.code||""; S.imAppErr=c==="conflict"?"Another copy of this page saved first. Try again after it reloads.":c==="not_granted"||c==="not_writer"?"This account can’t change this page.":"The update didn’t save: "+(e?.message||c||e)+"."; render(); }
 }
 
+/* ----- Google Drive drop: the same files as the zip, carried by each account's own Drive connector.
+   Both accounts connect Drive to the same Google login. Files: "Pip Story Room handover <id>.json" (a pack's data.json),
+   "Pip Story Room page <build>.html" (the app, uploaded once per build), "Pip Story Room return <handover> <stamp>.json".
+   Nothing is ever overwritten on Drive: each send is a new file, and the newest one wins. ----- */
+const DRIVE="Google Drive", DRIVE_PRE="Pip Story Room ";
+async function drv(){ if(S.drive===undefined){ try{ S.drive=await claude.use("mcp"); }catch(e){ S.drive=null; } } if(!S.drive){ const e=new Error("no mcp"); e.code="not_granted"; throw e; } return S.drive; }
+function drvSay(e){
+  const c=e?.code||"";
+  if(c==="server_not_connected"||c==="selection_required"||c==="server_not_found") return "Google Drive isn’t connected on this account. Add it in claude.ai Settings → Connectors, signed in to the same Google account as the other one.";
+  if(c==="needs_reauth") return "Google Drive needs reconnecting: claude.ai Settings → Connectors.";
+  if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required") return "This page isn’t allowed to use Google Drive yet. Allow it when claude.ai asks, or use the zip.";
+  if(c==="blocked_by_policy") return "Google Drive is blocked for this account. Use the zip.";
+  if(c==="not_granted"||c==="capability_disabled"||c==="capability_removed") return "Drive can’t be reached from this view. The zip still works.";
+  if(c==="too_big") return e.message;
+  if(c==="not_found") return e.message;
+  if(c==="tool_error") return "Drive said no: "+String(e.message||"").slice(0,200);
+  return "Drive didn’t answer ("+(c||String(e?.message||e).slice(0,80))+"). Nothing is lost: try again, or use the zip.";
+}
+function drvB64Text(b){ const bin=atob(String(b).replace(/\s+/g,"")); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new TextDecoder().decode(u); }
+/* search results: any list of objects with an id and a title, wherever the connector puts it */
+function drvFiles(p){
+  if(typeof p==="string"){ try{ p=JSON.parse(p); }catch(e){ return []; } }
+  const out=[]; const walk=(x,d)=>{ if(!x||d>5) return;
+    if(Array.isArray(x)){ for(const y of x){ if(y&&typeof y==="object"&&(y.id||y.fileId)&&(y.title||y.name)) out.push({id:String(y.id||y.fileId),title:String(y.title||y.name),modified:String(y.modifiedTime||y.modified_time||y.modifiedDate||y.updated||"")}); else walk(y,d+1); } return; }
+    if(typeof x==="object") for(const v of Object.values(x)) walk(v,d+1); };
+  walk(p,0); return out;
+}
+/* a download: the file's text, from base64 or plain text, wherever the connector puts it */
+function drvText(p){
+  let best=""; const walk=(x,d)=>{ if(x==null||d>5) return; if(typeof x==="string"){ if(x.length>best.length) best=x; return; } if(typeof x==="object") for(const v of Object.values(x)) walk(v,d+1); };
+  if(typeof p==="string"){ try{ walk(JSON.parse(p),0); }catch(e){ best=p; } } else walk(p,0);
+  const t=best.trim(); if(/^[\[{<]/.test(t)) return t;
+  try{ return drvB64Text(t); }catch(e){ return t; }
+}
+async function drvUpload(title,text,mime){
+  const m=await drv();
+  let fileArgs=false; try{ fileArgs=!!(await m.listTools()).fileArgs; }catch(e){}
+  const size=new TextEncoder().encode(text).length;
+  const base={title,contentMimeType:mime,disableConversionToGoogleType:true};
+  if(fileArgs){
+    try{ return (await m.callTool(DRIVE,"create_file",{...base,base64Content:{$file:{data:new Blob([text],{type:mime}),name:title.replace(/[^A-Za-z0-9._-]+/g,"-"),type:mime}}},{cache:false})).payload; }
+    catch(e){ if(e?.code!=="bad_request"&&e?.code!=="capability_disabled") throw e; }
+  }
+  if(size>900000){ const e=new Error("That file is "+Math.round(size/1024)+" KB, too big to send through Drive from here. Use the zip."); e.code="too_big"; throw e; }
+  return (await m.callTool(DRIVE,"create_file",{...base,textContent:text},{cache:false})).payload;
+}
+async function drvNewest(kind){
+  const m=await drv(), pre=DRIVE_PRE+kind;
+  const r=await m.callTool(DRIVE,"search_files",{query:"title contains '"+pre.replace(/'/g,"\\'")+"' and trashed = false",orderBy:"modifiedTime desc",pageSize:10,excludeContentSnippets:true},{cache:false});
+  const f=drvFiles(r.payload).filter(x=>x.title.startsWith(pre));
+  if(f.every(x=>x.modified)) f.sort((a,b)=>b.modified.localeCompare(a.modified));
+  return f[0]||null;
+}
+async function drvRead(id){ const m=await drv(); return drvText((await m.callTool(DRIVE,"download_file_content",{fileId:id},{cache:false})).payload); }
+function drvBusy(on,msg){ S.drvBusy=on?msg:""; const el=$("#drv-status"); if(el) el.textContent=S.drvBusy||S.drvMsg||""; }
+
+/* original: send a handover (and the page, once per build) */
+async function drvSendHandover(){
+  const pack=hoBuild(); const data=pack.files.find(f=>f.name==="data.json");
+  if(!data){ S.drvMsg="Switch “Data” on first: the twin loads from data.json."; return; }
+  S.drvMsg="";
+  try{
+    drvBusy(true,"Sending the story to Drive…");
+    await drvUpload(DRIVE_PRE+"handover "+pack.meta.id+".json",data.text,"application/json");
+    let page="";
+    const app=pack.files.find(f=>f.app), build=app&&appBuildOf(app.text);
+    if(build){
+      drvBusy(true,"Checking Drive for this page…");
+      const have=await drvNewest("page "+build);
+      if(!have){ drvBusy(true,"Sending the page ("+Math.round(app.text.length/1024)+" KB)…"); await drvUpload(DRIVE_PRE+"page "+build+".html",app.text,"text/html"); page=" and this page’s build "+build; }
+      else page="; build "+build+" was already there";
+    }
+    hoMark(pack); S.drvMsg="Sent "+pack.meta.id+page+". In the twin: Room → Twin → Fetch from Drive.";
+  }catch(e){ S.drvMsg=drvSay(e); }
+  drvBusy(false); hoRender();
+}
+/* twin (or an empty room): fetch the newest handover, with its page when it differs */
+async function drvFetchHandover(){
+  S.drvMsg="";
+  try{
+    drvBusy(true,"Looking on Drive…");
+    const f=await drvNewest("handover ");
+    if(!f){ const e=new Error("There’s no handover on Drive yet. Send one from the original: Room → Hand over → Send to Drive."); e.code="not_found"; throw e; }
+    drvBusy(true,"Reading "+f.title+"…");
+    const parsed=imParseText(await drvRead(f.id));
+    if(parsed.kind!=="pack") throw Object.assign(new Error("The newest handover on Drive isn’t a handover’s data.json."),{code:"not_found"});
+    await appBuildLoad();
+    const P=parsed.data, want=P.app_build;
+    if(want&&want!==S.appBuild){
+      drvBusy(true,"Fetching the newer page…");
+      const pf=await drvNewest("page "+want);
+      if(pf){ const src=await drvRead(pf.id); if(appLooksRight(src)&&appBuildOf(src)===want) parsed.app=src; }
+    }
+    drvBusy(false);
+    if(S.twin&&P.handover&&P.handover===S.twin.handover){
+      if(parsed.app){ S.imApp={src:parsed.app,from:"Drive"}; S.imAppErr=""; S.armed=null; render(); return; }
+      S.drvMsg="The newest handover on Drive ("+P.handover+") is the one already loaded"+(want&&want!==S.appBuild?", and its page wasn’t on Drive":", and this page is up to date")+"."; render(); return;
+    }
+    S.imAppPick=false; await imHandle(parsed);
+  }catch(e){ drvBusy(false); S.drvMsg=drvSay(e); render(); }
+}
+/* the return file, either way */
+async function drvSendReturn(text,T){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  await drvUpload(DRIVE_PRE+"return "+(T.handover||"twin")+" "+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".json",text,"application/json");
+}
+async function drvFetchReturn(){
+  S.drvMsg="";
+  try{
+    drvBusy(true,"Looking on Drive…");
+    const f=await drvNewest("return ");
+    if(!f){ const e=new Error("There’s no return file on Drive yet. In the twin: Room → Twin → Send changes back to Drive."); e.code="not_found"; throw e; }
+    drvBusy(true,"Reading "+f.title+"…");
+    const parsed=imParseText(await drvRead(f.id));
+    if(parsed.kind!=="return") throw Object.assign(new Error("The newest return on Drive isn’t a return file."),{code:"not_found"});
+    drvBusy(false); S.imAppPick=false; await imHandle(parsed);
+  }catch(e){ drvBusy(false); S.drvMsg=drvSay(e); render(); }
+}
+function drvStatusHtml(){ const t=S.drvBusy||S.drvMsg||""; return `<p class="small" id="drv-status" aria-live="polite">${esc(t)}</p>`; }
+
 /* ----- Room page section and the twin banner ----- */
 function imRoomHtml(){
   const T=S.twin, last=(()=>{ try{ return JSON.parse(recall("imported")||"[]")[0]; }catch(e){ return null; } })();
@@ -2667,15 +2797,17 @@ function imRoomHtml(){
     const n=S.twinChanges;
     twin=`<h2 id="twin">Twin</h2><div class="card twincard"><p><b>This room is a twin.</b> It was loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. The original Story Room is on the other account.</p>
       <p class="small">${n==null?"Counting changes…":n?n+" change"+(n===1?"":"s")+" since it was loaded.":"No changes since it was loaded."}${T.sent?" Last sent back "+esc(ago(T.sent))+".":""}</p>
-      ${twinStale()?`<p class="small imwarn"><b>This page is out of date.</b> The handover came from page build <code class="id">${esc(T.app_build)}</code>; this twin runs <code class="id">${esc(S.appBuild)}</code>. Update the page from the same handover zip below.</p>`:`<p class="small muted">Page build <code class="id">${esc(S.appBuild||"…")}</code>${T.app_build?", the same as the original’s at the handover":""}.</p>`}
-      <div class="btnrow"><button class="btn primary" data-im="send">Send changes back</button><button class="btn ghost" data-im="recount">Recount</button></div>
+      ${twinStale()?`<p class="small imwarn"><b>This page is out of date.</b> The handover came from page build <code class="id">${esc(T.app_build)}</code>; this twin runs <code class="id">${esc(S.appBuild)}</code>. Fetch from Drive, or update the page from the handover zip below.</p>`:`<p class="small muted">Page build <code class="id">${esc(S.appBuild||"…")}</code>${T.app_build?", the same as the original’s at the handover":""}.</p>`}
+      <div class="btnrow"><button class="btn primary" data-im="send-drive">Send changes back to Drive</button><button class="btn" data-im="send">As a file</button><button class="btn ghost" data-im="recount">Recount</button></div>
+      <div class="btnrow"><button class="btn" data-im="drive-fetch">Fetch from Drive</button></div>
+      ${drvStatusHtml()}
       <p class="small muted">Sending saves a return file. Import it in the original (Room → Bring changes back), then don’t keep writing here: make a fresh handover from the original next time.</p>
       ${S.imSendText?`<p class="small muted">Saving and copying didn’t work here. Select all of this and copy it:</p><textarea class="hopeek" rows="8" readonly>${esc(S.imSendText)}</textarea>`:""}
       <details class="imdet"${twinStale()?" open":""}><summary class="small">Update the page</summary><p class="small">Pick the handover .zip (it carries the original’s page), or the page on its own from the original’s Hand over → Save just the app. Only the page changes, never the story.</p><button class="btn${twinStale()?" primary":""}" data-im="app-open">Choose the zip or page…</button></details>
       <details class="imdet"><summary class="small">Load a newer handover</summary><p class="small">This replaces everything in the twin.${n?` <b class="imwarn">${n} change${n===1?"":"s"} here haven’t gone back yet.</b>`:""}</p><button class="btn" data-im="load">Choose the handover…</button></details></div>`;
   } else if(S.twinLoaded&&imRoomEmpty()){
     twin=`<h2 id="twin">Twin</h2><div class="card twincard"><p><b>This room is empty.</b> Load a handover pack to make it a twin of the Story Room: the same story, to work on here, with your changes going back as a return file.</p>
-      <div class="btnrow"><button class="btn primary" data-im="load">Load a handover…</button></div><p class="small muted">The pack’s .zip, its data.json, or the one-file .md.</p></div>`;
+      <div class="btnrow"><button class="btn primary" data-im="drive-fetch">Fetch from Drive</button><button class="btn" data-im="load">Load a handover…</button></div><p class="small muted">From Drive (the newest handover the original sent there), or the pack’s .zip, its data.json, or the one-file .md.</p>${drvStatusHtml()}</div>`;
   }
   const P=S.imPack;
   const pv=P&&S.twin?twinPreview(P):null, pvN=pv?pv.add+pv.change+pv.gone:0;
@@ -2685,7 +2817,8 @@ function imRoomHtml(){
     <div class="btnrow"><button class="btn primary" data-im="load-go">${S.twin?"Replace the twin with it":"Load it"}</button><button class="btn ghost" data-im="load-cancel">Cancel</button></div><p class="small" id="im-status"></p></div>`:"";
   return `${twin}${confirm}${twinAppHtml()}<h2>Bring changes back</h2>
   <p class="small muted">A return file from the other account: from an agent working off a handover, or from a twin. You see each change before anything is saved, and the whole import undoes in one go.</p>
-  <div class="btnrow"><button class="btn primary" data-im="open">Open a return file…</button><button class="btn" data-im="paste">${S.imPaste?"Hide the paste box":"Paste one"}</button></div>
+  <div class="btnrow"><button class="btn primary" data-im="drive-return">Fetch from Drive</button><button class="btn" data-im="open">Open a return file…</button><button class="btn" data-im="paste">${S.imPaste?"Hide the paste box":"Paste one"}</button></div>
+  ${S.twin?"":drvStatusHtml()}
   ${S.imPaste?`<textarea id="im-paste" rows="6" placeholder="Paste the return file, or the agent’s whole reply with it inside"></textarea><div class="btnrow"><button class="btn" data-im="paste-go">Read it</button></div>`:""}
   ${last?`<p class="small muted">Last import: ${last.n} change${last.n===1?"":"s"}${last.based_on?" on "+esc(last.based_on):""}, ${esc(ago(last.at))}.</p>`:""}
   <input type="file" id="im-file" class="hidden" accept=".json,.zip,.md,.txt,.html,application/json,application/zip,text/markdown,text/plain,text/html">`;
@@ -2726,6 +2859,9 @@ async function imAct(a,el){
     catch(e){ el.disabled=false; toast(e.message||String(e)); }
     return; }
   if(a==="send"){ el.disabled=true; try{ await twinSend(); }finally{ el.disabled=false; } return; }
+  if(a==="send-drive"){ el.disabled=true; try{ await twinSend("drive"); }finally{ el.disabled=false; } return; }
+  if(a==="drive-fetch"){ el.disabled=true; await drvFetchHandover(); el.disabled=false; return; }
+  if(a==="drive-return"){ el.disabled=true; await drvFetchReturn(); el.disabled=false; return; }
   if(a==="recount"){ S.twinChanges=null; render(); twinCount(); return; }
   if(a==="to-twin"){ go("more"); setTimeout(()=>{ const t=$("#twin"); if(t) t.scrollIntoView({block:"start"}); },80); return; }
 }

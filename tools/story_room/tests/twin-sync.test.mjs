@@ -22,7 +22,7 @@ const story = {
 const empty = { games: {}, entries: {}, beats: {}, scenes: {}, loose_ends: {} };
 const rest = { inbox: {}, pitches: {}, claude_changes: {}, aliases: {}, specs: {}, asset_manifest: {}, flags: {}, shared_entries: {}, ideas: {}, requests: {}, share_overrides: {}, briefs: {}, roleplays: {}, twin: {}, twin_base: {}, engine_feed: {} };
 
-const mock = ({ seedJson, owner, artifact }) => {
+const mock = ({ seedJson, owner, artifact, drive }) => {
   const data = JSON.parse(seedJson); const subs = {}; window.__subs = []; window.__data = data; window.__published = [];
   const snap = (c) => ({ metadata: { fromCache: false }, docs: Object.entries(data[c] || {}).map(([id, d]) => ({ id, data: () => JSON.parse(JSON.stringify(d)) })) });
   const fire = (c) => (subs[c] || []).forEach((cb) => setTimeout(() => cb(snap(c)), 0));
@@ -37,20 +37,46 @@ const mock = ({ seedJson, owner, artifact }) => {
   const art = artifact ? { publish: async (html) => { window.__published.push(html.length); window.__publishedBuild = appBuildOf(html); } } : null;
   window.__downloads = [];
   const downloads = { save: async ({ filename, data }) => { window.__downloads.push({ filename, data: typeof data === "string" ? data : "(blob)" }); } };
-  window.claude = { use: async (k) => k === "db" ? db : k === "user" ? { isOwner: async () => owner } : k === "artifact" ? art : k === "downloads" ? downloads : null };
+  // Google Drive, as the connector answers: files live in window.__drive (title, text, modified)
+  window.__drive = drive ? drive.files : []; window.__driveCalls = [];
+  const b64 = (t) => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const fail = (code, message) => Object.assign(new Error(message || code), { code });
+  const mcp = drive ? {
+    listTools: async () => ({ servers: [{ server: "Google Drive", authStatus: "connected", tools: [] }], fileArgs: !!drive.fileArgs }),
+    callTool: async (server, tool, input) => {
+      window.__driveCalls.push(tool);
+      if (drive.error) throw fail(drive.error);
+      if (server !== "Google Drive") throw fail("server_not_connected");
+      if (tool === "create_file") {
+        let text = input.textContent;
+        if (input.base64Content && input.base64Content.$file) text = await input.base64Content.$file.data.text();
+        if (typeof text !== "string" || !input.disableConversionToGoogleType) throw fail("tool_error", "bad create");
+        const f = { id: "f" + (window.__drive.length + 1), title: input.title, text, modified: new Date(Date.now() + window.__drive.length * 1000).toISOString() };
+        window.__drive.push(f); return { content: [], payload: { id: f.id, title: f.title } };
+      }
+      if (tool === "search_files") {
+        const m = input.query.match(/title contains '((?:[^'\\]|\\.)*)'/); const q = m ? m[1].replace(/\\'/g, "'") : "";
+        const files = window.__drive.filter((f) => f.title.includes(q)).sort((a, b) => b.modified.localeCompare(a.modified)).map(({ id, title, modified }) => ({ id, title, modifiedTime: modified, mimeType: "application/json" }));
+        return { content: [], payload: { files } };
+      }
+      if (tool === "download_file_content") { const f = window.__drive.find((x) => x.id === input.fileId); if (!f) throw fail("tool_error", "not found"); return { content: [], payload: { content: b64(f.text), mimeType: "application/json" } }; }
+      throw fail("not_in_manifest");
+    },
+  } : null;
+  window.claude = { use: async (k) => k === "db" ? db : k === "user" ? { isOwner: async () => owner } : k === "artifact" ? art : k === "downloads" ? downloads : k === "mcp" ? mcp : null };
 };
 
 const browser = await chromium.launch();
 const errors = [];
 const check = (cond, msg) => { if (!cond) { errors.push("FAIL: " + msg); console.log("FAIL", msg); } else console.log("ok  ", msg); };
-async function open({ owner = true, scheme = "light", src = NEW, seed, artifact = true, hash = "more" }) {
+async function open({ owner = true, scheme = "light", src = NEW, seed, artifact = true, hash = "more", drive = null }) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.route(URL, (r) => r.fulfill({ status: 200, contentType: "text/html", body: src }));
   page.on("pageerror", (e) => errors.push(`[${owner ? "owner" : "guest"} ${scheme}] ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" && !/net::ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(`[console ${scheme}] ${m.text()}`); });
-  await page.addInitScript(mock, { seedJson: JSON.stringify({ ...rest, ...seed }), owner, artifact });
+  await page.addInitScript(mock, { seedJson: JSON.stringify({ ...rest, ...seed }), owner, artifact, drive });
   await page.goto(URL + "#" + hash);
   await page.waitForTimeout(700);
   return { ctx, page };
@@ -148,12 +174,68 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
-// 5. guests see none of it
+// 5. the Drive drop: original sends, twin fetches and updates, twin sends back, original fetches the return
+let driveFiles = [];
+for (const fileArgs of [true, false]) {
+  const { ctx, page } = await open({ seed: story, drive: { files: [], fileArgs } });
+  await page.click('[data-ho="open"]'); await page.waitForTimeout(600);
+  await page.click('[data-ho="drive"]'); await page.waitForTimeout(800);
+  let d = await page.evaluate(() => window.__drive.map((f) => f.title));
+  const b = await page.evaluate(() => S.appBuild || appBuildOf(S.hoSrc));
+  check(d.length === 2 && /^Pip Story Room handover ho-.*\.json$/.test(d[0]) && d[1] === `Pip Story Room page ${b}.html`, `fileArgs ${fileArgs}: Send to Drive puts the story and the page there: ${d.join(" | ")}`);
+  check(/Sent ho-.* and this page’s build/.test(await page.textContent("#drv-status")), `fileArgs ${fileArgs}: sheet says what was sent`);
+  if (fileArgs) { const sh = await page.$(".hosheet"); await page.screenshot({ path: `${OUT}/drive-send-light.png` }); }
+  await page.click('[data-ho="drive"]'); await page.waitForTimeout(800);
+  d = await page.evaluate(() => window.__drive.map((f) => f.title));
+  check(d.length === 3 && d.filter((t) => t.includes(" page ")).length === 1 && /already there/.test(await page.textContent("#drv-status")), `fileArgs ${fileArgs}: a second send doesn't upload the page again`);
+  driveFiles = await page.evaluate(() => window.__drive);
+  await ctx.close();
+}
+for (const scheme of ["light", "dark"]) {
+  const store = { files: JSON.parse(JSON.stringify(driveFiles)), fileArgs: true };
+  const { ctx, page } = await open({ seed: empty, src: OLD, scheme, drive: store });
+  await page.click('[data-im="drive-fetch"]'); await page.waitForTimeout(800);
+  let t = await twinText(page);
+  check(/Load ho-/.test(t) && /It also carries a newer page/.test(t), `${scheme}: Fetch from Drive offers the handover and its newer page`);
+  await page.click('[data-im="load-go"]'); await page.waitForTimeout(800);
+  check(/Update this twin’s page\?/.test(await twinText(page)), `${scheme}: then offers the page update`);
+  await page.click('[data-im="app-go"]'); await page.click('[data-im="app-go"]'); await page.waitForTimeout(300);
+  check((await page.evaluate(() => window.__publishedBuild)) === (await page.evaluate((s) => appBuildOf(s), NEW)), `${scheme}: the page from Drive is published`);
+  // fetching again: same handover already loaded, page still older (the mock doesn't reload) -> straight to the page offer
+  await page.evaluate(() => { S.imApp = null; }); await page.click('[data-im="drive-fetch"]'); await page.waitForTimeout(600);
+  check(/Update this twin’s page\?/.test(await twinText(page)) && !/Load ho-/.test(await twinText(page)), `${scheme}: same handover again goes straight to the page`);
+  await page.evaluate(() => { S.imApp = null; render(); });
+  await page.evaluate(async () => { await put("entries", "mistle", { ...S.entries.mistle, body: "Changed in the twin, via Drive." }); });
+  await page.waitForTimeout(150); await page.evaluate(() => { S.twinChanges = null; render(); twinCount(); }); await page.waitForTimeout(200);
+  await page.click('[data-im="send-drive"]'); await page.waitForTimeout(600);
+  const ret = await page.evaluate(() => window.__drive.find((f) => f.title.startsWith("Pip Story Room return ")));
+  check(ret && JSON.parse(ret.text).format === "story_room_return_v1" && /Sent to Drive/.test(await page.textContent("#drv-status")), `${scheme}: twin sends its changes back to Drive`);
+  const tc = await page.$(".twincard"); await tc.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${OUT}/drive-twin-${scheme}.png` });
+  const w = await page.evaluate(() => document.documentElement.scrollWidth); check(w <= 390, `${scheme}: twin card fits 390px (${w})`);
+  if (scheme === "light") driveFiles = await page.evaluate(() => window.__drive);
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open({ seed: story, drive: { files: driveFiles } });
+  await page.click('[data-im="drive-return"]'); await page.waitForTimeout(700);
+  const t = await twinText(page);
+  check(/Bring changes back/.test(t) && /From your twin/.test(t) && /Changed in the twin, via Drive/.test(t), "original fetches the return from Drive into the import cards");
+  await ctx.close();
+}
+for (const [label, drive, re] of [["no Drive connector", { files: [], error: "server_not_connected" }, /isn’t connected on this account/], ["no mcp at all", null, /can’t be reached from this view/], ["empty Drive", { files: [] }, /no handover on Drive yet/]]) {
+  const { ctx, page } = await open({ seed: empty, drive });
+  await page.click('[data-im="drive-fetch"]'); await page.waitForTimeout(500);
+  check(re.test(await page.textContent("#drv-status")), `${label}: says what to do (${await page.textContent("#drv-status")})`);
+  await ctx.close();
+}
+
+// 6. guests see none of it
 for (const scheme of ["light", "dark"]) {
   const { ctx, page } = await open({ owner: false, seed: story, scheme });
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText);
-  check(!/Twin|page build|Update the page|handover/i.test(t), `${scheme}: guest sees no twin or page tools`);
+  check(!/Twin|page build|Update the page|handover|Drive/i.test(t), `${scheme}: guest sees no twin or page tools`);
   check(!(await page.evaluate(() => window.__subs)).includes("twin"), `${scheme}: guest never reads the twin collection`);
   await page.screenshot({ path: `${OUT}/guest-${scheme}.png` });
   await ctx.close();

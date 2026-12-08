@@ -4,7 +4,7 @@ Last updated: 8 Dec 2026
 
 ## Where things stand
 
-The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the engine export (8 Dec): `1796724033-5cff`; after the twin sync helper: `1796724572-b846`. New cinematics let Pip appear unless unticked (`pipOk`; unticking stores `pip_ok:false`).
+The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the engine export (8 Dec): `1796724033-5cff`; after the twin sync helper with the Drive drop: `1796725628-1495` (declares Google Drive: create_file, search_files, download_file_content). New cinematics let Pip appear unless unticked (`pipOk`; unticking stores `pip_ok:false`).
 
 Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft X (features only, personal use). Items 1, 2, 3 and 4 are built and live, plus two extras (3b, agreed 17 Nov; 3c, agreed 19 Nov). Visual specs, NPC hooks and the cross-account handover and twin were built between 3c and 4; see the other notes in this folder.
 
