@@ -57,6 +57,11 @@ const PLACEHOLDER_FLASH := {"walk": Color(1.6, 1.6, 1.6), "run": Color(1.8, 1.25
 signal farted(at: Vector2)
 
 const FART_SOUND := "res://assets/pip/fart.wav"
+## The pad's buzz for a fart, step by step: [weak motor, strong motor, seconds]. A low thump, then a flutter
+## that tails off. The weak motor is the fast, buzzy one; the strong one is the deep rumble.
+const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.8, 0.0, 0.07], [0.35, 0.2, 0.09], [0.45, 0.0, 0.2]]
+## How hard a fart rumbles the pad (0 = no rumble).
+@export_range(0.0, 1.0) var fart_rumble := 1.0
 
 var facing := "down"
 ## "idle", "creep", "walk" or "run".
@@ -257,8 +262,10 @@ func _puff() -> void:
 	puff.finished.connect(puff.queue_free)
 
 
-## Sounds are allowed in the slice (DECISIONS 2026-12-08). The pitch wanders so no two are alike.
+## The fart's sound and the pad's rumble. Sounds are allowed in the slice (DECISIONS 2026-12-08).
+## The pitch wanders so no two are alike.
 func _play_fart_sound() -> void:
+	_rumble()
 	if not ResourceLoader.exists(FART_SOUND):
 		return
 	var player := AudioStreamPlayer2D.new()
@@ -267,6 +274,20 @@ func _play_fart_sound() -> void:
 	add_child(player)
 	player.play()
 	player.finished.connect(player.queue_free)
+
+
+## Rumbles every connected pad through FART_RUMBLE. Runs on by itself: nothing waits for it.
+func _rumble() -> void:
+	if fart_rumble <= 0.0:
+		return
+	for step: Array in FART_RUMBLE:
+		var seconds: float = step[2]
+		for pad in Input.get_connected_joypads():
+			# A little longer than the step, so the motors don't drop out between steps.
+			Input.start_joy_vibration(pad, step[0] * fart_rumble, step[1] * fart_rumble, seconds + 0.05)
+		await get_tree().create_timer(seconds).timeout
+	for pad in Input.get_connected_joypads():
+		Input.stop_joy_vibration(pad)
 
 
 ## Puts Pip at a point (in his parent's space), standing and facing a direction.

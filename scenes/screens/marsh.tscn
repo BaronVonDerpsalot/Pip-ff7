@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
 [ext_resource type="PackedScene" path="res://scenes/mole.tscn" id="mole_scene"]
 [ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/mole_music.gd" id="mole_music"]
 [ext_resource type="Script" uid="uid://bkjufts12mtxn" path="res://scripts/screen_exit.gd" id="8_exit"]
 [ext_resource type="Script" uid="uid://jjj01s44urkd" path="res://scripts/screen_entry.gd" id="9_entry"]
 [ext_resource type="Texture2D" uid="uid://fijnfs0sek25" path="res://assets/screens/marsh/marsh_occ_layer1_1.png" id="occ_layer1_1"]
@@ -50,10 +51,15 @@ y_sort_enabled = true
 position = Vector2(1200, 985)
 
 [node name="Mole" parent="World" instance=ExtResource("mole_scene")]
-position = Vector2(851, 272)
+position = Vector2(876, 700)
+block_radius = 0.8
 hypnotised = true
 guards = NodePath("../../Exits/FarEnd")
-aside_at = Vector2(925, 298)
+aside_at = Vector2(1075, 690)
+
+[node name="MoleMusic" type="Node" parent="."]
+script = ExtResource("mole_music")
+villager = NodePath("../World/Mole")
 
 [node name="Overhead" type="Node2D" parent="." unique_id=1122838171]
 metadata/layered = true
