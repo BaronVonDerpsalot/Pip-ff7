@@ -1050,6 +1050,7 @@ async function boot(){
     }, err=>{ clearTimeout(slowTimer); if(err?.code==="revoked"){ S.noDb=true; } else { S.slow=true; } scheduleRender(); });
   }
   if(S.mode==="owner"&&!S.preview) db.collection(BRIEF_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.briefs=m; S.briefsLoaded=true; queueBriefSync(); if(S.route==="more"){ const l=$("#exp-live"); if(l) scheduleRender(); } }, ()=>{});
+  if(S.mode==="owner"&&!S.preview) db.collection(ENGINE_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.engine=m; S.engineLoaded=true; queueBriefSync(); }, ()=>{});
   if(S.mode==="owner") db.collection(RP_COL).onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); S.rp=m; S.rpLoaded=true; scheduleRender(); }, ()=>{ S.rpLoaded=true; scheduleRender(); });
   claude.use("sample").then(s=>{ S.sample=s; S.sampleChecked=true; maybeRunRequests(); if(S.route==="ask"||S.route.startsWith("play-")) scheduleRender(); });
   claude.use("assets").then(a=>{ S.assets=a; scheduleRender(); });
@@ -1937,13 +1938,15 @@ function exportHtml(){
   <div class="btnrow"><button class="btn primary" data-act="export" data-fmt="md">Download ${o.layout==="brief"?"brief":"story"}.md</button><button class="btn" data-act="export" data-fmt="json">Download story.json</button></div>
   ${live}
   <div id="exportbox"></div>
+  ${S.mode==="owner"?engineExportHtml():""}
   ${S.mode==="owner"&&S.specs?shotsExportHtml():""}`;
 }
 function expRefresh(){ const s=$("#exp-sum"); if(s) s.innerHTML=expSummary(); }
 async function expAct(act,el){
   if(act==="exp-opt"){ const o=expOpts(); o[el.dataset.k]=el.dataset.v; saveExp(); render(); return true; }
   if(act==="exp-shots"||act==="exp-shots-copy") return await shotsAct(act);
-  if(act==="exp-live"){ const n=await syncBriefs(true); toast(n?"Brief rewritten.":"Brief already up to date."); render(); return true; }
+  if(act==="exp-eng") return await engAct(act,el);
+  if(act==="exp-live"){ const n=(await syncBriefs(true))+(await syncEngine(false)); toast(n?"Brief rewritten.":"Brief already up to date."); render(); return true; }
   return false;
 }
 
@@ -2063,6 +2066,7 @@ async function syncBriefs(force){
         about:"Written by the Story Room app whenever the story changes. Plain-text brief of this game plus the series-wide records it links to. Read-only: edit the records, not this."};
       try{ await S.db.collection(BRIEF_COL).doc(gid).set(doc); S.briefs[gid]=doc; n++; }catch(e){ if(e?.code!=="invalid_argument") writeErr(e); return n; }
     }
+    await syncEngine(false);
   } finally { briefBusy=false; if(briefAgain){ briefAgain=false; queueBriefSync(); } }
   return n;
 }
@@ -6721,6 +6725,140 @@ async function ptAct(act,el,id){
     case "pt-tray": store("pttray",ptTrayOn()?"0":"1"); render(); return true;
   }
   return false;
+}
+
+/* ---------- engine export (build item 6, 8 Dec) ----------
+   One neutral feed per game (schema pip_engine_v1, stable ids, flags as lists), then a thin template per engine.
+   Mike's picks (8 Dec): 1a Godot gets a lines file in the format the game's dialogue box already reads
+   (scripts/dialogue_box.gd: "== id", "Speaker: text", "(narration)", # comments), plus the JSON for the rest;
+   2b download buttons plus a live feed, engine_feed/<game>, kept current by the owner's app like the live briefs;
+   3a every scene goes out, canon or not, each marked with its status; 4a no counters: flags stay on/off.
+   No bodies, no hooks, no art direction, no disguise notes: only what a game runs on. Owner-only: guests never
+   subscribe to engine_feed, and its docs fall under the default owner-only db rule.
+   Phaser (or any web engine) reads the JSON as it is (this.load.json); a new engine is one more ENGINES entry. */
+const ENGINE_COL="engine_feed", ENGINE_SCHEMA="pip_engine_v1";
+const ENGINE_LINES_DIR="lines/";
+function engFlags(v){ const T=flagTerms(v); const on=T.filter(t=>!t.not).map(t=>t.id), off=T.filter(t=>t.not).map(t=>t.id); return {on,off}; }
+function engCond(v){ const f=engFlags(v); const o={}; if(f.on.length) o.all=f.on; if(f.off.length) o.none=f.off; return Object.keys(o).length?o:null; }
+function engSets(v){ const f=engFlags(v); const o={}; if(f.on.length) o.on=f.on; if(f.off.length) o.off=f.off; return Object.keys(o).length?o:null; }
+function engText(t){ return plainSnip(String(t||"").replace(/\n+/g," ")); }
+function engGames(){ return gamesSorted().filter(([gid])=>gid!=="series"&&EXP_TYPES.concat(["specs"]).some(t=>Object.values(S[t]||{}).some(r=>(t==="scenes"?sceneGame(r):r.game)===gid))); }
+function engLinesFile(gid){ return ENGINE_LINES_DIR+gid+".txt"; }
+/* the neutral feed: plain data, no timestamps of its own, so it only changes when the story does */
+function engineFeed(gid){
+  const g=S.games[gid]||{}; let latest="";
+  const seen=r=>{ const u=r.updated||r.created||""; if(u>latest) latest=u; };
+  const speakers={}, addSpk=id=>{ if(!id||speakers[id]) return; const e=S.entries[id]; speakers[id]={name:e?.name||id}; if(e?.status) speakers[id].status=e.status; };
+  const beats=[], scenes=[];
+  for(const grp of ptGroups(gid)){
+    if(grp.beat){ const b=grp.b; seen(b);
+      const o={id:grp.beat,title:b.title||grp.beat,order:b.order??0,status:b.status||"brainstorm"};
+      if(b.role) o.role=b.role; if(b.place) o.place=b.place;
+      const n=engCond(b.needs), s=engSets(b.sets); if(n) o.needs=n; if(s) o.sets=s;
+      if(b.requires?.length) o.requires=[...b.requires]; if(b.leads_to?.length) o.leads_to=[...b.leads_to];
+      o.scenes=grp.scenes.map(([sid])=>sid); beats.push(o); }
+    for(const [sid,sc] of grp.scenes){ seen(sc);
+      const o={id:sid,title:sc.title||sid,status:sc.status||"brainstorm"}; if(grp.beat) o.beat=grp.beat; if(sc.place) o.place=sc.place;
+      o.lines=(sc.lines||[]).map((l,i)=>{ const x={k:l.k||"i"+i}; if(l.speaker){ x.speaker=l.speaker; addSpk(l.speaker); }
+        x.text=engText(l.text); const c=engCond(l.cond), s=engSets(l.sets); if(c) x.when=c; if(s) x.sets=s; if(l.draft) x.draft=true; return x; });
+      scenes.push(o); }
+  }
+  const places=Object.entries(S.entries).filter(([id,e])=>e.kind==="place"&&(e.game===gid||beats.some(b=>b.place===id)||scenes.some(s=>s.place===id)))
+    .map(([id,e])=>{ seen(e); const o={id,name:e.name||id,status:e.status||"brainstorm"}; if(e.within) o.within=e.within; return o; }).sort((a,b)=>a.id.localeCompare(b.id));
+  const L=flagLedger(); const flags=Object.values(L).filter(f=>f.game===gid||f.uses.some(u=>u.game===gid)).map(f=>{
+    const o={id:f.id,means:String(f.rec?.means||"").replace(/\n+/g," ")}; if(f.game!==gid) o.from=f.game; if(f.rec) seen(f.rec);
+    const ref=u=>u.type==="scenes"?u.id+"#"+(u.k||"i"+u.i):u.id, mine=u=>u.game===gid;
+    for(const [h,k] of [["sets","set_by"],["clears","cleared_by"],["needs","needed_by"],["unless","needs_not"]]){ const a=f.uses.filter(u=>u.how===h&&mine(u)).map(ref); if(a.length) o[k]=a; }
+    return o; }).sort((a,b)=>a.id.localeCompare(b.id));
+  let carried=[]; try{ const W=ptWalk(); carried=Object.entries(W.starts[gid]||{}).filter(([,v])=>v.v!=="off").map(([id,v])=>v.v==="maybe"?{id,maybe:true}:{id}).sort((a,b)=>a.id.localeCompare(b.id)); }catch(e){}
+  const screens=Object.entries(S.specs||{}).filter(([,s])=>s.game===gid&&["screen","cinematic"].includes(s.kind||"screen")).sort((a,b)=>(a[1].order??0)-(b[1].order??0)||a[0].localeCompare(b[0])).map(([id,s])=>{
+    seen(s); const o={id,kind:s.kind||"screen",status:s.status||"brainstorm"};
+    for(const k of ["shot","place","time","state_of","state"]) if(s[k]) o[k]=s[k];
+    if(s.beats?.length) o.beats=[...s.beats];
+    if(s.route) o.route=engText(s.route);
+    if(s.exits?.length) o.exits=s.exits.filter(e=>e.to).map(e=>{ const x={to:e.to}; for(const k of ["edge","label"]) if(e[k]) x[k]=e[k]; if(e.oneway) x.oneway=true; return x; });
+    if(s.text) o.sign_text=engText(s.text);
+    if(s.video) o.video=true;
+    if(o.kind==="cinematic") o.pip=s.pip_ok!==false;
+    const p=specPick(id); if(p&&p.paths.length) o.files=p.paths;
+    return o; });
+  addSpk("pip");
+  return {schema:ENGINE_SCHEMA, game:gid, name:g.name||gid, story_date:latest,
+    about:"Story Room engine feed. Ids are stable snake_case and never renamed. status: canon is settled, maybe is leaning, brainstorm is loose; nothing here is final until it says canon. Flags are on/off switches: when.all must be on, when.none must be off; sets.on turns flags on, sets.off clears them. flags_in are on when this game starts, carried from earlier games. Lines are in story order; a line with no speaker is narration. draft lines came from roleplay and aren't approved yet.",
+    flags_in:carried, flags, speakers, places, beats, scenes, screens};
+}
+/* ----- engine templates ----- */
+const ENGINES={
+  godot:{label:"Godot", file:gid=>engLinesFile(gid), build:engGodotLines,
+    note:"A lines file in the format the game's dialogue box already reads (one conversation per scene, named by the scene id), plus the JSON for flags, beats and screens."},
+};
+function engLineSafe(t){ return engText(t).replace(/^#/,"\\#"); }
+function engGodotLines(F){
+  const L=[`# ${F.name}: every scene's lines, from the Story Room engine export (${ENGINE_SCHEMA}). Story as of ${briefDate(F.story_date)}.`,
+    "# Made by the Story Room; edit the story there, not here. Brainstorm, not canon, unless a conversation says canon.",
+    "#",
+    "# A line starting \"== name\" starts a conversation; the game asks for it by that name (the scene id).",
+    "# \"Speaker: text\" is a spoken line. A line in (brackets) is narration, with no speaker.",
+    "# Blank lines and lines starting # are ignored. \"#? \" lines carry the story flags for the line after them:",
+    "# \"only if a, not b\" and \"sets c, clears d\". The dialogue box doesn't act on them yet, so every line plays;",
+    "# story.json has the same flags as data.",
+    "# Public repo: check for real place names before committing this file.",""];
+  for(const sc of F.scenes){
+    const beat=sc.beat?F.beats.find(b=>b.id===sc.beat):null;
+    L.push(`== ${sc.id}`,`# ${sc.title} · ${sc.status}${beat?" · beat: "+beat.title:""}${sc.place?" · place: "+(F.places.find(p=>p.id===sc.place)?.name||sc.place):""}`);
+    if(beat&&(beat.needs||beat.sets)) L.push(`#? beat ${[beat.needs?flagPlain([...(beat.needs.all||[]),...(beat.needs.none||[]).map(x=>"!"+x)].join(" "),"needs"):"",beat.sets?flagPlain([...(beat.sets.on||[]),...(beat.sets.off||[]).map(x=>"!"+x)].join(" "),"sets"):""].filter(Boolean).join("; ")}`);
+    if(!sc.lines.length) L.push("# (no lines yet)");
+    for(const l of sc.lines){
+      const fl=[l.when?flagPlain([...(l.when.all||[]),...(l.when.none||[]).map(x=>"!"+x)].join(" "),"cond"):"",l.sets?flagPlain([...(l.sets.on||[]),...(l.sets.off||[]).map(x=>"!"+x)].join(" "),"sets"):"",l.draft?"draft from roleplay":""].filter(Boolean).join("; ");
+      if(fl) L.push("#? "+fl);
+      const t=engLineSafe(l.text); if(!t) continue;
+      if(l.speaker) L.push(`${(F.speakers[l.speaker]?.name||l.speaker).replace(/:/g,"")}: ${t}`);
+      else L.push(/^\(.*\)$/.test(t)?t:`(${t.replace(/^\(|\)$/g,"")})`);
+    }
+    L.push("");
+  }
+  return L.join("\n").replace(/\n{3,}/g,"\n\n").trim()+"\n";
+}
+function engJson(F){ return JSON.stringify(F,null,1)+"\n"; }
+/* ----- live feed: engine_feed/<game>, rewritten only when the export text changes ----- */
+let engBusy=false;
+function engReady(){ return briefReady()&&S.engineLoaded; }
+async function syncEngine(force){
+  if(!engReady()||engBusy) return 0; engBusy=true; let n=0;
+  try{
+    for(const [gid,g] of engGames()){
+      const F=engineFeed(gid), json=engJson(F), lines=engGodotLines(F), fp=hoHash(json+lines), cur=(S.engine||{})[gid];
+      if(cur&&cur.fingerprint===fp) continue;
+      const doc={game:gid,name:g.name||gid,schema:ENGINE_SCHEMA,fingerprint:fp,generated:now(),story_date:F.story_date,
+        json,godot_lines:lines,godot_lines_file:engLinesFile(gid),chars:json.length+lines.length,
+        about:"Written by the Story Room app whenever the story changes. json is the neutral engine feed (pip_engine_v1); godot_lines is the same scenes as a lines file for the game's dialogue box. Read-only: edit the story in the Story Room."};
+      try{ await S.db.collection(ENGINE_COL).doc(gid).set(doc); (S.engine=S.engine||{})[gid]=doc; n++; }catch(e){ if(e?.code!=="invalid_argument") writeErr(e); return n; }
+    }
+  } finally { engBusy=false; }
+  return n;
+}
+function engineExportHtml(){
+  const o=expOpts(); const gid=o.game&&o.game!=="all"&&o.game!=="series"?o.game:"";
+  if(!gid) return `<h3 class="exph">For the game engine</h3><p class="small muted">Pick a game above to export it for the engine.</p>`;
+  const F=engineFeed(gid), lv=(S.engine||{})[gid], nl=F.scenes.reduce((a,s)=>a+s.lines.length,0), canon=F.scenes.filter(s=>s.status==="canon").length;
+  return `<h3 class="exph">For the game engine</h3>
+  <p class="small muted">Everything ${esc(gameName(gid))} runs on, with stable ids: <b>${F.scenes.length}</b> scene${F.scenes.length===1?"":"s"} (${nl} line${nl===1?"":"s"}, ${canon} canon), ${F.beats.length} beats, ${F.flags.length} flag${F.flags.length===1?"":"s"}${F.flags_in.length?" plus "+F.flags_in.length+" carried in":""}, ${F.screens.length} screens and cinematics. Every scene goes out, marked with its status. No bodies or art direction.</p>
+  <p class="small muted">Godot: ${esc(ENGINES.godot.note)} Phaser and other web engines read the JSON as it is.</p>
+  <div class="btnrow"><button class="btn primary" data-act="exp-eng" data-f="godot">Download ${esc(gid)}.txt</button><button class="btn" data-act="exp-eng" data-f="json">Download ${esc(gid)}.json</button></div>
+  <p class="small muted" id="exp-eng-live">Live feed: <code class="id">${ENGINE_COL}/${esc(gid)}</code> ${lv?`· rewritten ${esc(ago(lv.generated))}`:"· not written yet"}. The game side's Claude reads it with no pasting.</p>
+  <div id="engbox"></div>`;
+}
+async function engAct(act,el){
+  if(act!=="exp-eng") return false;
+  const o=expOpts(), gid=o.game; if(!gid||gid==="all"||gid==="series") return true;
+  const F=engineFeed(gid), godot=el.dataset.f==="godot";
+  const data=godot?engGodotLines(F):engJson(F), filename=gid+(godot?".txt":".json");
+  if(S.downloads){
+    try{ await S.downloads.save({filename,data}); toast("Saved "+filename+"."); return true; }
+    catch(e){ if(e?.code==="declined") return true; if(e?.code==="rate_limited"){ toast("A save prompt is already open."); return true; } }
+  }
+  const b=$("#engbox"); if(b) b.innerHTML=`<p class="small muted">Downloads aren’t available here, so copy it instead:</p><textarea class="shotlist" rows="12" readonly>${esc(data)}</textarea>`;
+  return true;
 }
 
 async function extraAct(act,el,id){
