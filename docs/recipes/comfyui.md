@@ -1,6 +1,13 @@
-# Recipe: ComfyUI on MimicPC
+# Recipe: ComfyUI on MimicPC and RunPod
 
 Running ComfyUI on MimicPC (hosted GPU, Mike's saved template) for depth maps, masks and style samples, driven from Claude in Chrome. What gets run there is in `screens-layering.md` ("Depth occlusion") and `style-browser.md`. Starting, extending and stopping the machine is the person's, since it costs money.
+
+## Painting a screen on RunPod (2026-12-08)
+Screens are painted on Mike's RunPod pod (official ComfyUI template, 4090, network volume at `/workspace`, so models survive a stop), not MimicPC. Drive it from the pod's web terminal (Connect tab, "Enable web terminal"), where ComfyUI answers on `127.0.0.1:18188` with no password; the 8188 proxy page asks for the pod's `COMFYUI_PASSWORD`, which the person types. Fetch scripts and depth maps onto the pod from the repo's raw GitHub URLs (the repo is public).
+1. `python tools/screens/flux_repaint.py <screen> <screen>_depth.png screen-prompts.md <seed> ...` paints candidates at 1920×1088 held to the depth map and crops them to 1920×1080. Models: Comfy-Org `flux1-dev-fp8` (checkpoints), strangerzonehf `Ghibli-Art` (loras), Shakker-Labs Union Pro 2.0 (controlnet, saved as `flux-union-pro-2.safetensors`); all ungated, about 22 GB, a few minutes to download. The first image takes about 4 minutes (loading 17 GB off the network volume), the rest about a minute each.
+2. `python tools/depth/pod_occlusion.py <screen> <painting.png> "<thing>" ...` runs step 1 of "Depth occlusion" (`screens-layering.md`) and zips the results for `comfy_import.py`.
+3. Download zips by opening `/view?filename=<zip>&subfolder=pip&type=output` on the 8188 page in the Pip Chrome profile, which saves to `../preprocessing/_inbox`.
+Stop the pod when done: it bills hourly while running.
 
 ## Gotchas
 - **Some ComfyUI node packs break the MimicPC app for good** (2026-11-24, M5): 1038lab `ComfyUI-RMBG` pulled in `nobg`, which upgraded `transformers` to 5.x and `huggingface-hub` to 2.x (TBG-SAM3 needs below 5 and below 1.0), and PozzettiAndrea `ComfyUI-DepthAnythingV3` builds a pixi environment at every start and drags in GeometryPack (CGAL, Blender). After that the app never came back from Relaunch, even on new hardware, and had to be replaced. When adding a node pack, read its `requirements.txt` (and any `install.py` or prestartup script) first, install one at a time, and Relaunch to check before the next.
@@ -16,3 +23,6 @@ Running ComfyUI on MimicPC (hosted GPU, Mike's saved template) for depth maps, m
 - **A long `javascript_tool` call times out** (2026-11-24, M5): awaiting ComfyUI jobs inside one Claude in Chrome call failed after about 40 s. When waiting on a page, poll with short calls (`pipOcc.status()` every ~40 s).
 - **Civitai is region-blocked from Mike's computer** (2026-11-24, style bake-off): its API answered 451 REGION_BLOCKED. When looking for checkpoints or LoRAs, search Hugging Face, or work from models Mike brings. Getting round the block (VPN, proxy, MimicPC as a relay) was declined.
 - **Win: drive ComfyUI from its own page** (2026-11-24, M5): MimicPC's URL alone doesn't sign you in, but `fetch` from Claude in Chrome's `javascript_tool` in the open ComfyUI tab uses the page's session. That covered `/prompt`, `/history`, `/upload/image`, `/object_info` and the Manager endpoints, with no cookies handed over. `tools/depth/comfy_queue.js` and `tools/style_browser/comfy_queue.js` are built on it.
+- **A stopped pod can lose its GPU** (2026-12-08): both pods said "GPUs no longer available" on start. "Automatically migrate" made a new pod with the same GPU and the same network volume in under a minute. When a pod won't start, migrate rather than wait.
+- **Chrome blocks a second script-made download** (2026-12-08): a download started from page JavaScript worked once, then the next silently did nothing. Navigating the tab to the file's `/view` URL downloads every time.
+- **SAM 3 "wooden post" also finds the posts' reflections** (2026-12-08): on both repainted water screens it found a reflected post under the bridge. Drop shapes whose top is in the water before importing.

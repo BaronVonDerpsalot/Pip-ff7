@@ -30,7 +30,7 @@ Screens are hand-painted animated-film backgrounds in a modern Ghibli style (DEC
 | --- | --- |
 | Engine | Godot 4.7 |
 | Pip | His Blender rig, exported and drawn live in the game as 3D with his look rebuilt in shaders: toon fill, outline, paper grain (`recipes/pip-blender.md`, "Live 3D Pip") |
-| Screens | FLUX.1-dev with the Ghibli Art LoRA and a depth hold, on ComfyUI on RunPod (DECISIONS, 2026-12-08); the slice's existing screens are Google Flow stills (`recipes/screens-flow.md`) |
+| Screens | FLUX.1-dev with the Ghibli Art LoRA and a depth hold, on ComfyUI on RunPod (DECISIONS, 2026-12-08); all three slice screens are painted this way (`recipes/comfyui.md`, "Painting a screen on RunPod") |
 | Screen animation | Shader motion on the still (`recipes/screens-shader-motion.md`); Flow video loops where shaders can't do it (`recipes/screens-flow.md`, "An animated screen") |
 | Hiding Pip behind things | Depth map and automatic shapes (`recipes/screens-layering.md`, "Depth occlusion"), Affinity shapes where those fail |
 | Other characters | Meshy rigged model, drawn live in the game as 3D with Pip's look, like him (`recipes/pip-blender.md`, "Other characters") |
