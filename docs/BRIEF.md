@@ -20,7 +20,7 @@ The slice is done when Mike plays this from start to end, on the pad, on final a
 4. One villager, hypnotised, blocks the way. Pip can talk to them.
 5. Pip's fart wakes the villager and the way on opens.
 
-Not in the slice: sword combat, a boss, saves, Firefly, a story data pipeline, the phone, audio beyond a single track.
+Not in the slice: sword combat, a boss, saves, Firefly, a story data pipeline, the phone.
 
 ## Look
 Screens are hand-painted animated-film backgrounds (for now Miyazaki-like, with subdued colours; the style is open decision 3): soft painterly fills, clean outlines, warm low light, at full HD. Pip keeps his own look: watercolour fill, pencil linework, paper grain. A muted, quiet, slightly melancholy painted world, with Pip the brightest, cleanest thing in it. Pip is the only chibi character; everyone else has grounded proportions. Lines on characters redraw every couple of frames.

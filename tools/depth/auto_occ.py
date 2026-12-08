@@ -6,7 +6,7 @@
 Two kinds:
   posts  found by words ("wooden post.") and traced with SAM 2.1 (tools/segment), each a shape on the
          bottom-edge rule (scripts/occluder.gd). Depth can't tell a thin post from the planks just behind it.
-  banks  only with --banks: low banks along the path, which depth can't tell from the path. Needs the
+  banks  only with --banks (RETIRED 2026-12-08: layers.py is removed and ../illustrators-env is being deleted, so this no longer runs): low banks along the path, which depth can't tell from the path. Needs the
          screen's layer map from tools/depth/layers.py (Illustrator's Depth) first. Near each walk-area edge
          that faces the camera (its outside is lower on the screen), whatever is on a higher layer than the
          path just inside that edge. Each shape covers Pip only while his feet are behind that edge (its
