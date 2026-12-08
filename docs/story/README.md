@@ -10,6 +10,7 @@ Current pack: handover `ho-20261208-0136-010b11`, made 8 Dec 2026, every game, w
 | `story-all.md` | The story laid out for reading, every record with its id. |
 | `data.json` | The same records as data, plus the visual specs. |
 | `shots-pip-ff7.md` | Pip 2's shot list for the flow-assets skill: every spec still to make, in game order, with stale specs and states held back. Refreshed 8 Dec 2026 after hub 3's finale, hub 4 (Lowmere) and the cast's character specs went in. |
+| `screen-prompts.md` | A style-free image prompt for every Pip 2 screen (camera, scene, walkable ground, what hides Pip, light, mood), the slice's three screens first, the rest parked in game order. Derived from `data.json`; the style suffix is one separate block at the top. |
 | `RETURN.md` | How to send changes back. |
 | `returns/` | Return files from the other account. |
 
