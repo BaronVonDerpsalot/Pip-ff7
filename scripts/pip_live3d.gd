@@ -29,9 +29,11 @@ const CLIP_FPS := 24.0
 ## Lines boil every this many animation frames (Blender's Noise modifier: step 2).
 const BOIL_EVERY := 2
 
-## Pip's fart, an action in the .glb from his rig (M6, Planning's card). Plays once, in real time, while Pip's
-## gait reads "fart"; until the action exists Pip stands idle and squashes instead (Pip.fart).
+## Pip's fart, an action in the .glb from his rig (tools/pip_fart_gen.py). Plays once, in real time, while Pip's
+## gait reads "fart"; without the action Pip stands idle and squashes instead (Pip.fart).
 const FART_CLIP := "pip_fart"
+## The fart is sampled at 24 fps in the file and shown on twos, stepping at 12 a second as his loops step at theirs.
+const FART_FPS := 12.0
 
 enum Lines { HULL, EDGES, BOTH }
 
@@ -123,7 +125,7 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 			_clip = FART_CLIP
 			_time = 0.0
 		_time += delta
-		_play(FART_CLIP, minf(_time, clip_length(FART_CLIP)))
+		_play(FART_CLIP, minf(floorf(_time * FART_FPS) / FART_FPS, clip_length(FART_CLIP)))
 		_boil(floorf(_time * FPS["idle"] / BOIL_EVERY))
 		return
 	var clip := "pip_idle" if gait == "idle" or gait == "fart" else "pip_walk"
@@ -134,6 +136,11 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	_time += delta * fps
 	_play(clip, floorf(_time) / CLIP_FPS)
 	_boil(floorf(_time / BOIL_EVERY))
+
+
+## Plays the next one-off action from its start, even straight after the last one ended (Pip calls it per fart).
+func restart() -> void:
+	_clip = ""
 
 
 ## Whether the .glb has an action by this name.
