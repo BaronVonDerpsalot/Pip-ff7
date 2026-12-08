@@ -9,7 +9,7 @@ Current pack: handover `ho-20261208-0136-010b11`, made 8 Dec 2026, every game, w
 | `START-HERE.md` | Read first: house rules, where things stand, the data model. |
 | `story-all.md` | The story laid out for reading, every record with its id. |
 | `data.json` | The same records as data, plus the visual specs. |
-| `shots-pip-ff7.md` | Pip 2's shot list for the flow-assets skill: every spec still to make, in game order, with states held back. Made 8 Dec 2026 from this pack plus the 17 screen specs added later that night, with every cinematic allowed to show Pip. |
+| `shots-pip-ff7.md` | Pip 2's shot list for the flow-assets skill: every spec still to make, in game order, with stale specs and states held back. Refreshed 8 Dec 2026 after hub 3's finale, hub 4 (Lowmere) and the cast's character specs went in. |
 | `RETURN.md` | How to send changes back. |
 | `returns/` | Return files from the other account. |
 
