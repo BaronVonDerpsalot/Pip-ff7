@@ -1,9 +1,9 @@
 # Recipe: music
 
-How the slice's music is made and how it reacts to the game. Decision: DECISIONS, 2026-12-08 (slice music).
+How the slice's music is made and how it reacts to the game. Decisions: DECISIONS, 2026-12-08 (slice music; the system approved, Olympus only a placeholder).
 
 ## How it works
-- One track, Filmstro's **Olympus**, rendered four times at flat slider settings: ambient (all down), uneasy (Depth up), alert (Momentum up), full (everything up). They live in `assets/music/olympus/` as `olympus_<state>.ogg`.
+- One track, Filmstro's **Olympus** (a slice placeholder; another track needs only new renders and loop numbers), rendered four times at flat slider settings: ambient (all down), uneasy (Depth up), alert (Momentum up), full (everything up). They live in `assets/music/olympus/` as `olympus_<state>.ogg`.
 - `scripts/music.gd` (`Music`) plays all four as layers of one `AudioStreamSynchronized`, so they stay sample-locked, and blends them by a `level` from 0 (ambient) to 3 (full): neighbouring states crossfade, everything else is silent. It lives under the tree's root (`Music.ensure`, called by every `Screen`), so it plays on through screen changes, and eases back to ambient when nothing drives it.
 - `scripts/mole_music.gd` (`MoleMusic`, a node on the marsh) drives it from the hypnotised mole: ambient beyond 12 Pip-heights, uneasy by 6, alert creeping in from 3.5 and full at his fart range (1.8, where a fart would wake him), then full from the fart through his waking lines and walk aside, held 4 s, then easing home. Distances are the villager's own measure (`Villager.pip_distance`). All the numbers are exports on the node.
 - The loops are 64 beats at 62 bpm (61.94 s), cut from the same samples in each render, so a change of level never jumps the music.
