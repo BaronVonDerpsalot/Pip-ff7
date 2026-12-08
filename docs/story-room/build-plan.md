@@ -1,12 +1,12 @@
 # Story Room build plan and handover
 
-Last updated: 19 Nov 2026
+Last updated: 8 Dec 2026
 
 ## Where things stand
 
-The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 4,900 lines, data in the artifact's own database. Live version after the export work: `1795110759-fb80`.
+The Story Room is the artifact titled "Story Room" (slug `33b2ae54-843a-4414-acb0-6c4694fb84a4`). It is a single index.html of about 6,600 lines (source: `tools/story_room/index.html`), data in the artifact's own database. Live version after the story flags work (8 Dec): `1796693580-3f71`.
 
-Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft X (features only, personal use). Items 1, 2 and 3 are built and live, plus two extras (3b, agreed 17 Nov; 3c, agreed 19 Nov).
+Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft X (features only, personal use). Items 1, 2, 3 and 4 are built and live, plus two extras (3b, agreed 17 Nov; 3c, agreed 19 Nov). Visual specs, NPC hooks and the cross-account handover and twin were built between 3c and 4; see the other notes in this folder.
 
 ## The plan, in order
 
@@ -15,10 +15,25 @@ Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft 
 3. **Script room: roleplay.** DONE 14 Nov. See "Roleplay" below.
 3b. **Tell it back: answer gaps in place.** DONE 17 Nov (Mike's idea from an artifact comment; he agreed it goes before flags). See "Gap cards" below.
 3c. **Export filter, brief layout, live briefs.** DONE 19 Nov, for voice sessions. See "Export and live briefs" below.
-4. **Story state flags plus conditional lines.** NEXT. Smaller than first thought: scene lines already have free-text `cond` ("only if") and `sets` fields. What is missing is a real flag ledger with stable ids that beats and lines refer to.
-5. **Playthrough checking.** Folded into read mode: walk a game in order, track flags, report things used before they are set. The table read already chains scene to scene within a game ("Next: …" on the end card), so this extends `viewRead`.
+4. **Story state flags plus conditional lines.** DONE 8 Dec. See "Story flags" below.
+5. **Playthrough checking.** NEXT. Folded into read mode: walk a game in order, track flags, report things used before they are set. The table read already chains scene to scene within a game ("Next: …" on the end card), so this extends `viewRead`.
 6. **Export with engine templates.** One neutral export format with stable ids, then a thin template per engine. Godot and Phaser now; must stay open to more engines.
 7. **Later:** dependency chains (beats already have `requires` and `leads_to`, plus a flow graph with loop detection), change history (a `claude_changes` log with undo already exists).
+
+## Story flags (item 4, built 8 Dec)
+
+Mike's picks (8 Dec, card answer "1a 2a 3a 4b"): flags get their own owner-only ledger; a flag exists as soon as something uses it; beats get their own needs and sets; a field can hold several flags and "not". Counters (scoops at least 2) were left for the engine export.
+
+- **Syntax.** A line's `cond` and `sets`, and a beat's `needs` and `sets`, are strings of snake_case flag ids separated by spaces. A leading `!` means "must not be set" in `cond` / `needs`, and "clears it" in `sets`. Example: `cond: "has_key !door_open"`. The word `not` before an id also works when typing. `flagExpr` normalises whatever is typed (slugs each id, drops repeats); old single-flag values are already valid, so nothing needed migrating (no scene used a flag on 8 Dec).
+- **Ledger.** Collection `flags`, doc id = flag id: `{means, game, note, created, updated}`. A flag used by a line or beat shows in the ledger without a doc ("No meaning yet"); the doc is written only when Mike saves a meaning, or adds a flag from the ledger page. Covered by the default owner-only db rule, so no capability change. Added to `COL`, so the owner subscribes in `boot`; guests never do (they stop at `setupSharing`). Flags are not in `SHARE_TYPES`, and `pubDoc` copies a whitelist of fields, so beat `needs` / `sets` never reach Christine's view (checked in test).
+- **Where it shows.** Beats menu → "Story flags" (`#flags`): flags grouped by game, the current Beats game first, with meaning and counts, and a red "nothing sets it". `#flag-<id>`: edit meaning, game and note; lists Set by, Cleared by, Needed by and "Only while it's not set", each row jumping to the beat or to the line in the script room; delete only when nothing uses it. Beat record page: a "Story flags" section with the beat's own flags plus a roll-up of its scenes' lines. Beats list and story map show ⚑ lines. Scene record, script room, table read and both Markdown exports print flags as words ("only if has_key, not door_open", "sets x, clears y").
+- **Typing a flag.** Every flag box (both line editors and the beat editor) has `data-flagin` and a `[data-flagsug]` row after its `.flagrow`: tapping in shows a hint and the six best matches (same game first), typing narrows them, and a "+ new flag" chip appears for an unknown id. Picking keeps a typed `!`. Suggestions only clear when another input gets focus, so a button press never shifts the layout under the finger.
+- **Health.** "Flags nothing sets": a line or beat waits on a flag that nothing sets.
+- **Claude.** `storyDump` ends with a STORY FLAGS block (id, game, meaning, counts); `recordDump` prints a beat's flags; the write_scene tool and SCENES rule explain the syntax and ask Claude to reuse ids. Claude's tools can't yet set a beat's `needs` / `sets` (file_record / update_record don't take them).
+- **Exports.** `snapshot()` (story.json and the handover's data.json) has `flags`: `[{id, game, means, note?, set_by, cleared_by, needed_by, needs_not}]`, where a scene line is `scene_id#line_key` and a beat is its id. `HO_COLS` explains the syntax. The brief layout prints a beat's flags under it.
+- **Fixed on the way.** Editing an existing line in the script room had been failing silently since it was built: the two lines reading the flag boxes had slipped into the end of a `//` comment, so `scEditSave` threw "c is not defined" and nothing saved. Reproduced on the old page, fixed, and covered in the test.
+- **Not done.** The twin (other account) still runs the old page; republish it from that account when it next needs to. Return files don't carry flag meanings (`IM_TYPES` unchanged). Playthrough checking (flags used before they're set, in story order) is item 5.
+- Code landmarks: block "story flags (build item 4, 8 Dec)" just before `extraAct`. `flagTerms`, `flagExpr`, `flagPlain` / `flagHtml` (words), `flagLedger` (every flag with its uses), `flagNeverSet`, `flagDump`, `flagExport`, `flagSuggest` / `flagPick`, `beatFlagFieldsHtml`, `beatFlagsHtml`, `viewFlags`, `viewFlag`, `flagAct` (all `flag-*` actions, called from `extraAct`).
 
 ## Export and live briefs (item 3c, built 19 Nov)
 
@@ -102,7 +117,7 @@ Beats with roles (opening, climax, ending, stinger), order, `requires`, `leads_t
 - Clicks: one delegated handler on `data-act`; newer actions go in `extraAct` (export in `expAct`, script room actions in `scriptAct`, roleplay in `playAct`, gap cards in `gapAct`).
 - Story map code: `mapHtml`, `mapGameHtml`, `mapGameBody`, `mapBeatHtml`, `mapSceneRow`, `mapGaps`, `parkBtn`, `mapParked`; action `rd-park`.
 - Scenes: `sceneBodyHtml` (read view on the record page), `lineEditorHtml` (the old form editor, still used by Edit), `draftScene` and `draftSceneForBeat` (write lines with Claude).
-- Writes go through `put(type,id,data)`; Claude-made changes through `commit(ops,label)` so they can be undone. Roleplay sessions write directly to the `roleplays` collection (`plSave`), and live briefs to `briefs` (`syncBriefs`), both outside `COL`.
+- Writes go through `put(type,id,data)`; Claude-made changes through `commit(ops,label)` so they can be undone. Flag meanings are Mike's own writes (`put("flags",…)`). Roleplay sessions write directly to the `roleplays` collection (`plSave`), and live briefs to `briefs` (`syncBriefs`), both outside `COL`.
 - Record bodies render through `glossMark`, which does not do Markdown bold; keep text written into bodies plain.
 
 ## Practical notes for whoever builds next

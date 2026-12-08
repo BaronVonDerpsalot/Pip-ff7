@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Story Room</title>
+<meta name="claude:search" content="A phone-first writers' room for planning a series of short games: a story bible, ordered story beats, scene scripts, open questions and story flags. You capture ideas, write and read scenes, and track what the game remembers. A clean app layout with tabs along the bottom, like a narrative design tool or story bible.">
 <meta name="theme-color" content="#5537c9">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%235537c9%22/%3E%3Crect x=%222%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%229%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%227%22 y=%226%22 width=%222%22 height=%227%22 fill=%22%2333228a%22/%3E%3Crect x=%222%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%229%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%223%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%223%22 y=%229%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%229%22 width=%222%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2212%22 y=%221%22 width=%221%22 height=%223%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2211%22 y=%222%22 width=%223%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2212%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%23fff6cf%22/%3E%3Crect x=%2214%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%229%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%235537c9%22/%3E%3Crect x=%222%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%229%22 y=%225%22 width=%225%22 height=%227%22 fill=%22%23f4efe2%22/%3E%3Crect x=%227%22 y=%226%22 width=%222%22 height=%227%22 fill=%22%2333228a%22/%3E%3Crect x=%222%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%229%22 y=%2212%22 width=%225%22 height=%221%22 fill=%22%2333228a%22/%3E%3Crect x=%223%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%223%22 y=%229%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%227%22 width=%223%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2210%22 y=%229%22 width=%222%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3Crect x=%2212%22 y=%221%22 width=%221%22 height=%223%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2211%22 y=%222%22 width=%223%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%2212%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%23fff6cf%22/%3E%3Crect x=%2214%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%23f0c84a%22/%3E%3Crect x=%229%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23bdb2e2%22/%3E%3C/svg%3E">
@@ -247,6 +248,24 @@ label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 5px}
 .lineed summary{cursor:pointer;padding:4px 0}
 .flagrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .flagrow input{font-size:14px;padding:8px 10px}
+.flagsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.flagsug:empty{display:none}
+.flagsug button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:38px;padding:4px 12px;font-size:14px;font-family:inherit}
+.flagsug button.new{border-style:dashed;color:var(--muted)}
+.flagsug .hint{font-size:13px;color:var(--muted);padding:2px 0}
+.fl{font-size:13px;color:var(--muted);line-height:1.5}
+.fl a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.fl b{font-weight:600;color:var(--ink)}
+.flagrows{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.flagcard{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px}
+.flagcard .fid{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;color:var(--ink)}
+.flagcard .fmean{font-size:15px}
+.flagcard .fmean.none{color:var(--muted);font-style:italic}
+.flagcard .fcount{font-size:13px;color:var(--muted)}
+.flaguse{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line);padding:9px 2px}
+.flaguse .src{font-size:13px;color:var(--muted)}
+.flaguse .txt{font-size:15px}
+h1.flagh{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:20px;overflow-wrap:anywhere}
 .scenehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .scenehead h2{margin:18px 0 6px;font-size:17px}
 /* tab sub-menus */
@@ -622,7 +641,7 @@ p.imwarn{margin:2px 0 6px}
 
 <script>
 "use strict";
-const COL = {games:"games", entries:"entries", beats:"beats", scenes:"scenes", loose:"loose_ends", inbox:"inbox", pitches:"pitches", changes:"claude_changes", aliases:"aliases", specs:"specs", manifest:"asset_manifest"};
+const COL = {games:"games", entries:"entries", beats:"beats", scenes:"scenes", loose:"loose_ends", inbox:"inbox", pitches:"pitches", changes:"claude_changes", aliases:"aliases", specs:"specs", manifest:"asset_manifest", flags:"flags"};
 const MANIFEST_COL="asset_manifest";
 const KINDS = [["character","Character","◉"],["place","Place","▲"],["item","Item","◆"],["faction","Faction","✦"],["lore","Lore / rule","¶"],["event","Event","✶"],["joke","In-joke","☺"]];
 const KIND = Object.fromEntries(KINDS.map(k=>[k[0],{label:k[1],g:k[2]}]));
@@ -632,7 +651,7 @@ const LE_KIND = Object.fromEntries(LE_KINDS);
 const TYPE_LABEL = {entries:"Entry", beats:"Beat", scenes:"Scene", loose:"Loose end", inbox:"Inbox", games:"Game"};
 
 const S = {
-  games:{}, entries:{}, beats:{}, scenes:{}, loose:{}, inbox:{}, pitches:{}, changes:{}, aliases:{}, specs:{}, manifest:{}, shelfTab:"open",
+  games:{}, entries:{}, beats:{}, scenes:{}, loose:{}, inbox:{}, pitches:{}, changes:{}, aliases:{}, specs:{}, manifest:{}, flags:{}, shelfTab:"open",
   loaded:new Set(), seen:new Set(), sampleChecked:false, db:null, sample:null, assets:null, downloads:null,
   unlocked:new Set(), filterGame:"all", bibleKind:"all", bibleStatus:"all",
   beatsGame:null, beatsMode:"list", looseTab:"open", draft:null, armed:null, closing:null,
@@ -1053,7 +1072,7 @@ function render(fromData){
   ci.textContent=ni; ci.classList.toggle("hidden",!ni);
   cl.textContent=nl; cl.classList.toggle("hidden",!nl);
   const cw=$("#c-write"), np=openPitchCount(); if(cw){ cw.textContent=np; cw.classList.toggle("hidden",!np); }
-  let base=S.route.split("-")[0]; if(/^spec/.test(base)) base="bible";
+  let base=S.route.split("-")[0]; if(/^spec/.test(base)) base="bible"; if(/^flag/.test(base)) base="beats";
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.to===base ? "page":"false"));
 
   // editors and search own their inputs: don't rebuild them under the user's thumbs
@@ -1086,6 +1105,8 @@ function render(fromData){
   else if(r.startsWith("spec-")) html+=viewSpec(fromHash(r.slice(5)));
   else if(r==="specnew"||r.startsWith("specedit-")) html+=viewSpecEdit();
   else if(r==="import") html+=viewImport();
+  else if(r==="flags") html+=viewFlags();
+  else if(r.startsWith("flag-")) html+=viewFlag(fromHash(r.slice(5)));
   else html+=viewInbox();
   v.innerHTML=twinBannerHtml()+html;
   restoreInputs(v,keep);
@@ -1226,7 +1247,7 @@ function viewBeats(){
       </a>
       <span class="move"><button data-act="beatmove" data-id="${id}" data-dir="-1" aria-label="Move up" ${i===0?"disabled":""}>▲</button><button data-act="beatmove" data-id="${id}" data-dir="1" aria-label="Move down" ${i===beats.length-1?"disabled":""}>▼</button></span>
     </div>
-    ${(b.requires?.length||b.leads_to?.length||warns.length)?`<div class="links" style="margin:-4px 0 4px 36px">${lk(b.requires,"requires")}${b.requires?.length&&b.leads_to?.length?" · ":""}${lk(b.leads_to,"leads to")}${warns.map(w=>`<div class="warn">⚠ ${renderText(w).replace(/^<p>|<\/p>$/g,"")}</div>`).join("")}</div>`:""}`;
+    ${(b.requires?.length||b.leads_to?.length||b.needs||b.sets||warns.length)?`<div class="links" style="margin:-4px 0 4px 36px">${lk(b.requires,"requires")}${b.requires?.length&&b.leads_to?.length?" · ":""}${lk(b.leads_to,"leads to")}${b.needs||b.sets?`<div class="fl">⚑ ${[b.needs?flagHtml(b.needs,"needs"):"",b.sets?flagHtml(b.sets,"sets"):""].filter(Boolean).join(" · ")}</div>`:""}${warns.map(w=>`<div class="warn">⚠ ${renderText(w).replace(/^<p>|<\/p>$/g,"")}</div>`).join("")}</div>`:""}`;
   }).join("")}</div>`;
   const modeLabel={map:"Story map",list:"Ordered list",graph:"Flow graph",scenes:"Scenes",spine:"Spine and readiness"}[S.beatsMode]||"Ordered list";
   return `<div class="viewhead"><h1>Beats</h1><button class="crumb" data-act="tabmenu" data-tab="beats">${S.beatsMode==="map"?"":esc(gameName(gid))+" · "}${modeLabel} ▾</button>${S.beatsMode==="scenes"?`<button class="btn primary" data-act="newscene">New scene</button>`:`<button class="btn primary" data-act="new" data-type="beats">New beat</button>`}</div>
@@ -1312,7 +1333,7 @@ function scenesLoose(gid){ const ids=new Set(beatsOf(gid).map(([id])=>id)); retu
 function scenesOrdered(){ const bo=id=>S.beats[id]?(S.beats[id].order??0):1e9; return Object.entries(S.scenes).map(([id,r])=>({id,...r})).sort((a,b)=>(a.game||"").localeCompare(b.game||"")||bo(a.beat)-bo(b.beat)||(a.order??0)-(b.order??0)||a.id.localeCompare(b.id)); }
 function nextSceneOrder(beat,game,exceptId){ return Math.max(0,...Object.entries(S.scenes).filter(([sid,s])=>sid!==exceptId&&(beat?s.beat===beat:(!S.beats[s.beat]&&s.game===game))).map(([,s])=>s.order||0))+10; }
 function speakerName(sp){ return sp?(S.entries[sp]?.name||sp):""; }
-function sceneLineText(l){ return `${l.speaker||"NARRATION"}: ${l.text}${l.cond?` [only if ${l.cond}]`:""}${l.sets?` [sets ${l.sets}]`:""}${l.draft?" [draft from roleplay, not approved]":""}`; }
+function sceneLineText(l){ return `${l.speaker||"NARRATION"}: ${l.text}${l.cond?` [${flagPlain(l.cond,"cond")}]`:""}${l.sets?` [${flagPlain(l.sets,"sets")}]`:""}${l.draft?" [draft from roleplay, not approved]":""}`; }
 function sceneRowHtml(id,s,i,n){
   const nl=(s.lines||[]).length; const first=(s.lines||[]).find(l=>l.text);
   const snip=s.body?plainSnip(s.body):(first?(first.speaker?speakerName(first.speaker)+": ":"")+first.text:"");
@@ -1361,7 +1382,7 @@ function sceneBodyHtml(id,r){
   if(!lines.length) return h+`<p class="muted small">No lines yet.</p>`;
   const inl=t=>renderText(t).replace(/^<p>|<\/p>$/g,"");
   return h+`<div class="script">`+lines.map(l=>{
-    const flags=(l.draft?`<span class="tag" style="color:var(--maybe)">draft</span>`:"")+(l.cond?`<span class="tag">if ${esc(l.cond)}</span>`:"")+(l.sets?`<span class="tag">sets ${esc(l.sets)}</span>`:"");
+    const flags=(l.draft?`<span class="tag" style="color:var(--maybe)">draft</span>`:"")+(l.cond?`<span class="fl">${flagHtml(l.cond,"cond")}</span> `:"")+(l.sets?`<span class="fl">${flagHtml(l.sets,"sets")}</span>`:"");
     return l.speaker
       ? `<div class="sline"><a class="who" href="#r-${toHash(l.speaker)}">${esc(speakerName(l.speaker))}</a><div class="stext">${inl(l.text)}</div>${flags}</div>`
       : `<div class="sline narr"><div class="stext"><em>${inl(l.text)}</em></div>${flags}</div>`;
@@ -1404,7 +1425,7 @@ function lineEditorHtml(r){
       <span class="move"><button type="button" data-act="line-mv" data-i="${i}" data-dir="-1" aria-label="Move up" ${i===0?"disabled":""}>▲</button><button type="button" data-act="line-mv" data-i="${i}" data-dir="1" aria-label="Move down" ${i===lines.length-1?"disabled":""}>▼</button><button type="button" data-act="line-rm" data-i="${i}" aria-label="Delete line">✕</button></span></div>
     <textarea rows="2" id="ln-${esc(l.k)}" data-lf="text" data-mention="1" placeholder="What they say…">${esc(l.text)}</textarea>
     <details ${l.cond||l.sets?"open":""}><summary class="small muted">Flags</summary>
-      <div class="flagrow"><input type="text" data-lf="cond" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" data-lf="sets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div></details>
+      <div class="flagrow"><input type="text" id="lfc-${esc(l.k)}" data-lf="cond" data-flagin="cond" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="lfs-${esc(l.k)}" data-lf="sets" data-flagin="sets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="flagsug" data-flagsug></div></details>
   </div>`).join("")+`</div><div class="btnrow"><button type="button" class="btn" data-act="line-add">Add line</button></div>`;
 }
 function draftSceneForBeat(bid){
@@ -1477,6 +1498,7 @@ function viewRecord(id){
   if(type==="beats"){
     const lst=(arr)=>arr&&arr.length?`<div class="linklist">${arr.map(x=>linkRow(x)).join("")}</div>`:`<p class="muted small">None.</p>`;
     html+=`<h2>Requires</h2>${lst(r.requires)}<h2>Leads to</h2>${lst(r.leads_to)}`;
+    html+=beatFlagsHtml(id,r);
     html+=beatScenesHtml(id);
   }
   if(type==="loose"){
@@ -1568,7 +1590,7 @@ function viewEditor(){
   h+=hookEditorHtml(d);
   if(t==="entries"&&r.kind==="joke") h+=jokeFieldsHtml(r);
   if(t==="scenes") h+=lineEditorHtml(r);
-  if(t==="beats"){ h+=pickerHtml("requires","Requires (must happen first)",r.requires)+pickerHtml("leads_to","Leads to",r.leads_to); }
+  if(t==="beats"){ h+=pickerHtml("requires","Requires (must happen first)",r.requires)+pickerHtml("leads_to","Leads to",r.leads_to)+beatFlagFieldsHtml(r); }
   if(t==="loose"){ h+=pickerHtml("links","About these records",r.links); }
   h+=`<div class="btnrow" style="margin-top:22px"><button class="btn primary" data-act="save">Save</button>${d.isNew?"":`<button class="btn danger" data-act="delete">${S.armed==="del"?"Tap again to delete":"Delete"}</button>`}</div>`;
   return h;
@@ -1597,7 +1619,7 @@ function syncDraft(){
   const g=v.querySelector("#d-game"); if(g) r.game=g.value;
   const dg=v.querySelector("#d-disguise"); if(dg) r.disguise=dg.value;
   const wi=v.querySelector("#d-within"); if(wi) r.within=wi.value;
-  if(d.type==="beats"){ const bp=v.querySelector("#d-place"); if(bp) r.place=bp.value; }
+  if(d.type==="beats"){ const bp=v.querySelector("#d-place"); if(bp) r.place=bp.value; const bn=v.querySelector("#d-needs"); if(bn) r.needs=bn.value; const bs=v.querySelector("#d-bsets"); if(bs) r.sets=bs.value; }
   if(d.type==="scenes"){
     const bs=v.querySelector("#d-beat"); if(bs) r.beat=bs.value;
     const pl=v.querySelector("#d-place"); if(pl) r.place=pl.value;
@@ -1680,12 +1702,12 @@ async function saveDraft(){
     } else id=wanted;
   }
   if(t==="scenes"){
-    r.lines=(r.lines||[]).map(l=>{ const o={k:l.k||lineKey(),speaker:l.speaker||"",text:String(l.text||"").trim()}; const c=slug(l.cond||""), st=slug(l.sets||""); if(c) o.cond=c; if(st) o.sets=st; if(l.draft) o.draft=l.draft; return o; }).filter(l=>l.text);
+    r.lines=(r.lines||[]).map(l=>{ const o={k:l.k||lineKey(),speaker:l.speaker||"",text:String(l.text||"").trim()}; const c=flagExpr(l.cond), st=flagExpr(l.sets); if(c) o.cond=c; if(st) o.sets=st; if(l.draft) o.draft=l.draft; return o; }).filter(l=>l.text);
     const bt=S.beats[r.beat]; if(bt) r.game=bt.game;
     const prev=d.isNew?null:S.scenes[id];
     if(!prev||(prev.beat||"")!==(r.beat||"")||!Number.isFinite(+r.order)) r.order=nextSceneOrder(r.beat,r.game,id); else r.order=+r.order;
   }
-  if(t==="beats") r.order=Number.isFinite(+r.order)?+r.order:0;
+  if(t==="beats"){ r.order=Number.isFinite(+r.order)?+r.order:0; for(const k of ["needs","sets"]){ const v=flagExpr(r[k]); if(v) r[k]=v; else delete r[k]; } }
   if(t==="entries"&&r.kind!=="place") delete r.within;
   if(t==="entries"&&r.kind==="place"&&r.within&&(r.within===id||placeDescendants(id).has(r.within))){ toast("A place can’t sit inside itself."); return; }
   if(r.gloss){ r.gloss=liveGloss(r); if(!r.gloss.length) delete r.gloss; }
@@ -1750,7 +1772,7 @@ function snapshot(){
   const arr=t=>Object.entries(S[t]).map(([id,r])=>({id,...r})).sort((a,b)=>a.id.localeCompare(b.id));
   return {schema:"story_room_v1", exported_at:now(), games:gamesSorted().map(([id,g])=>({id,...g})), entries:arr("entries"),
     beats:Object.entries(S.beats).map(([id,r])=>({id,...r})).sort((a,b)=>(a.game||"").localeCompare(b.game||"")||(a.order??0)-(b.order??0)),
-    scenes:scenesOrdered(), loose_ends:arr("loose"), inbox:arr("inbox"), aliases:Object.fromEntries(Object.entries(S.aliases).map(([k,v])=>[k,v.to]))};
+    scenes:scenesOrdered(), loose_ends:arr("loose"), inbox:arr("inbox"), flags:flagExport(), aliases:Object.fromEntries(Object.entries(S.aliases).map(([k,v])=>[k,v.to]))};
 }
 function toMarkdown(sel,o){
   o=o||{closed:"on",inbox:"on",lines:"on"};
@@ -1793,6 +1815,7 @@ function toMarkdown(sel,o){
         if(b.place) L.push(`   - place: [[${b.place}]]`);
         if(b.requires?.length) L.push(`   - requires: ${b.requires.map(x=>"[["+x+"]]").join(", ")}`);
         if(b.leads_to?.length) L.push(`   - leads to: ${b.leads_to.map(x=>"[["+x+"]]").join(", ")}`);
+        if(b.needs||b.sets) L.push(`   - flags: ${[b.needs?flagPlain(b.needs,"needs"):"",b.sets?flagPlain(b.sets,"sets"):""].filter(Boolean).join("; ")}`);
         if(b.body) L.push("   - "+b.body.trim().replace(/\n+/g," ")); });
       L.push("");
     }
@@ -1801,7 +1824,7 @@ function toMarkdown(sel,o){
       for(const sc of ss){
         L.push(`#### ${sc.title} \`${sc.id}\``,"",`Status: ${stat(sc)}${sc.beat?" · Beat: [["+sc.beat+"]]":""}${sc.place?" · Place: [["+sc.place+"]]":""}${sc.tags?.length?" · Tags: "+sc.tags.map(t=>"#"+t).join(" "):""}`,"");
         if(sc.body) L.push(sc.body.trim(),"");
-        if(o.lines==='on') for(const ln of sc.lines||[]){ const fl=[ln.draft?"draft":"",ln.cond?"if "+ln.cond:"",ln.sets?"sets "+ln.sets:""].filter(Boolean).join("; "); const tx=String(ln.text||"").trim().replace(/\n+/g," "); L.push(ln.speaker?`- **[[${ln.speaker}]]:** ${tx}${fl?" _("+fl+")_":""}`:`- *${tx}*${fl?" _("+fl+")_":""}`); }
+        if(o.lines==='on') for(const ln of sc.lines||[]){ const fl=[ln.draft?"draft":"",ln.cond?flagPlain(ln.cond,"cond"):"",ln.sets?flagPlain(ln.sets,"sets"):""].filter(Boolean).join("; "); const tx=String(ln.text||"").trim().replace(/\n+/g," "); L.push(ln.speaker?`- **[[${ln.speaker}]]:** ${tx}${fl?" _("+fl+")_":""}`:`- *${tx}*${fl?" _("+fl+")_":""}`); }
         L.push("");
       }
     }
@@ -1941,9 +1964,10 @@ function toBrief(gid,sel,o){
       const extra=[b.role?b.role:"",b.place&&S.entries[b.place]?"at "+S.entries[b.place].name:""].filter(Boolean).join(", ");
       L.push(`B${bn}. ${b.title} ${briefMark(b)}${extra?" ("+extra+")":""} \`${id}\``);
       if(b.body) L.push(`    ${briefText(b.body)}`);
+      if(b.needs||b.sets) L.push(`    Flags: ${[b.needs?flagPlain(b.needs,"needs"):"",b.sets?flagPlain(b.sets,"sets"):""].filter(Boolean).join("; ")}`);
       for(const sc of scenesFor(id)){
         L.push(`    Scene: ${sc.title} ${briefMark(sc)} \`${sc.id}\`${sc.body?": "+briefText(sc.body):""}`);
-        if(o.lines==="on") for(const ln of sc.lines||[]){ const who=ln.speaker?speakerName(ln.speaker).toUpperCase():"NARRATION"; const fl=[ln.draft?"draft":"",ln.cond?"only if "+ln.cond:"",ln.sets?"sets "+ln.sets:""].filter(Boolean).join("; "); L.push(`      ${who}: ${String(ln.text||"").replace(/\n+/g," ").trim()}${fl?" ("+fl+")":""}`); }
+        if(o.lines==="on") for(const ln of sc.lines||[]){ const who=ln.speaker?speakerName(ln.speaker).toUpperCase():"NARRATION"; const fl=[ln.draft?"draft":"",ln.cond?flagPlain(ln.cond,"cond"):"",ln.sets?flagPlain(ln.sets,"sets"):""].filter(Boolean).join("; "); L.push(`      ${who}: ${String(ln.text||"").replace(/\n+/g," ").trim()}${fl?" ("+fl+")":""}`); }
       }
     }
     L.push("");
@@ -2050,8 +2074,8 @@ const HO_TYPE_WORD={entries:"entries",beats:"beats",scenes:"scenes",loose:"loose
 const HO_COLS=[
   ["games","games","One per game, plus series for series-wide records. order is story order; released marks a shipped game; spine holds each game's backbone in Mike's words."],
   ["entries","entries","The bible: characters, places, items, factions, lore and rules, events and in-jokes (kind says which). Places nest with within. Characters can have place, minor, hook and claims."],
-  ["beats","beats","Story moments. order is story order within the game (in tens); role marks opening, climax and so on; place is where it happens; requires and leads_to are beat ids."],
-  ["scenes","scenes","The script for a beat. lines is an ordered list of {k, speaker, text, cond, sets}: speaker is an entry id or empty for narration, cond means only if a flag is set, sets sets one. Line k keys are stable."],
+  ["beats","beats","Story moments. order is story order within the game (in tens); role marks opening, climax and so on; place is where it happens; requires and leads_to are beat ids; needs and sets are story flags, written like a scene line's cond and sets."],
+  ["scenes","scenes","The script for a beat. lines is an ordered list of {k, speaker, text, cond, sets}: speaker is an entry id or empty for narration. cond lists story flag ids that must all be set for the line to show (a leading ! means must not be set); sets lists flags the line sets (a leading ! clears one). Line k keys are stable."],
   ["loose","loose_ends","Open questions, threads, setups without payoff, contradictions. open false means settled, with resolution. links are record ids. needed_by is the game that has to settle it; a later game means it's parked."],
   ["inbox","inbox","Unsorted ideas Mike captured: text and created."],
   ["specs","specs","Visual specs for generated art: screens, characters, items, cinematics. Only in data.json when visual specs are switched on."]];
@@ -2699,6 +2723,7 @@ function recordDump(id){
   if(f.type==="entries"&&r.kind==="joke") L.push(`disguise=${r.disguise||"-"} whose=${r.whose||"-"} reveal=${r.reveal||"-"}`);
   if(f.type==="beats") L.push(`order=${r.order} title=${r.title} place=${r.place||"-"}`, `requires=${(r.requires||[]).join(",")||"-"} leads_to=${(r.leads_to||[]).join(",")||"-"}`);
   if(f.type==="loose") L.push(`kind=${r.kind} ${r.open===false?"CLOSED":"OPEN"} title=${r.title} links=${(r.links||[]).join(",")||"-"}`+(r.resolution?` resolution=${r.resolution}`:""));
+  if(f.type==="beats"&&(r.needs||r.sets)) L.push(`flags: needs=${r.needs||"-"} sets=${r.sets||"-"}`);
   if(f.type==="scenes") L.push(`title=${r.title} beat=${r.beat||"-"} place=${r.place||"-"} lines=${(r.lines||[]).length}`);
   { const X=[]; if(r.role) X.push("role="+r.role); if(f.type==="loose"&&r.open!==false) X.push("needed_by="+(r.needed_by||"unset")+(isParked(r)?" (PARKED)":"")); if(r.reveal_from) X.push("reveal_from="+r.reveal_from); if(isShipped(id,r)) X.push("shipped=yes"); if(r.propose_canon&&r.status!=="canon") X.push("canon_proposed_but_not_set"); if(X.length) L.push(X.join(" ")); }
   if(r.tags?.length) L.push("tags="+r.tags.join(","));
@@ -2749,6 +2774,7 @@ function storyDump(trim, scope){
     for(const [id,short] of ids){ let d=recordDump(id); const cap=short?220:(trim&&st!=="canon"?trim:0); if(cap && d.length>cap) d=d.slice(0,cap)+"…"; parts.push(d); }
   }
   const miss=missingMentions(); if(miss.size) parts.push("\n===== LINKED BUT UNDEFINED =====\n"+[...miss].map(([id,from])=>`${id} (mentioned by ${from.join(", ")})`).join("\n"));
+  { const fd=flagDump(); if(fd) parts.push(fd); }
   { const ib=inboxDump(); if(ib) parts.push(ib); }
   return parts.join("\n");
 }
@@ -2836,7 +2862,7 @@ const ACTION_RULES=`- Acting in the bible: file_record, update_record, link_beat
 - Max 10 changes per reply. Merging deletes the second record and rewrites links to it; say so before you do it. If he hasn't said which record survives, ask first with CHOICES: a) Keep [[x]]: (what the merged record would say), b) Keep [[y]]: (same), c) Don't merge. His pick is the instruction to merge.
 - CHOICES FORMAT (the app turns it into tappable buttons and adds its own 'Something else'): a final paragraph whose first line is exactly CHOICES: then one option per line, lettered a) b) c), each a single line that starts with a short label then a colon. Don't add an 'other' option and put nothing after it. Use it only when asking Mike to pick between 2 to 4 real alternatives. His pick comes back as his reply, e.g. "b) File anyway".
 - TICKS FORMAT (tick-boxes and a send button): a final paragraph whose first line is exactly TICKS: then one proposed change per line, numbered 1. 2. 3., each a single line that starts with a short label then a colon. Nothing is changed until he sends; his reply lists the ones he ticked, and you do only those.
-- SCENES: a scene is the script for one beat: an ordered list of short lines in a top-down Zelda-like text box. Write scenes only when Mike asks (the Write lines button counts), using write_scene, which creates a scene or replaces/appends its lines. New scenes land as brainstorm; a scene becomes canon only on his plain instruction, like any record. Each line has one speaker (a character entry id, or an empty string for narration, signs and stage direction) and one or two short sentences that fit a text box, about 140 characters at most. Keep each speaker in the voice their entry gives them, and do not state lore as fact that the bible does not hold. Use cond and sets (snake_case flags such as has_lantern) only when a line depends on or changes game state, and say which flags you invented. Scene lines count as story material in the blocker check: a line that contradicts canon, has a character speak before they exist or know something, or uses an item before it exists is a blocker. Read the beat and what it requires before writing. When a scene raises something only Mike can rule on, end with the single most important question as a CHOICES paragraph, one question at a time, instead of a list of open questions.
+- SCENES: a scene is the script for one beat: an ordered list of short lines in a top-down Zelda-like text box. Write scenes only when Mike asks (the Write lines button counts), using write_scene, which creates a scene or replaces/appends its lines. New scenes land as brainstorm; a scene becomes canon only on his plain instruction, like any record. Each line has one speaker (a character entry id, or an empty string for narration, signs and stage direction) and one or two short sentences that fit a text box, about 140 characters at most. Keep each speaker in the voice their entry gives them, and do not state lore as fact that the bible does not hold. Use cond and sets (snake_case story flags such as has_lantern; several separated by spaces, ! in front for not, or for clearing) only when a line depends on or changes game state. Reuse the ids in STORY FLAGS when one fits, and say which flags you invented. Scene lines count as story material in the blocker check: a line that contradicts canon, has a character speak before they exist or know something, or uses an item before it exists is a blocker. Read the beat and what it requires before writing. When a scene raises something only Mike can rule on, end with the single most important question as a CHOICES paragraph, one question at a time, instead of a list of open questions.
 - PLACES: places are entries of kind place, and they nest: a place can sit within a bigger one (a market village within the marsh), and each beat can name the one place it happens in. Set within, or a beat's place, when Mike asks, or when filing a new place or beat whose location is plain from what he said. One place per beat; if a beat genuinely moves between places, say it may want splitting rather than forcing it. Scenes default to their beat's place unless they're somewhere more specific inside it. If a beat's place belongs to a different game than the beat (series-wide places are fine), point it out.`;
 const ASK_INTRO=`You are the continuity editor in the writers' room for Pip: a planned series of about 12 short, complete, chronological top-down Zelda-like games starring Pip, a little chibi creature (more animal than human, and not a god or demigod) created by Mike and Christine. Pip 1 (a Solarus birthday game) is canon. Mike runs the room and is the only one who sets canon.
 
@@ -3467,8 +3493,8 @@ function actionTools(a,turn,pushNote){
        lines:{type:"array",items:{type:"object",properties:{
          speaker:{type:"string",description:"Character entry id, or an empty string for narration, a sign or stage direction"},
          text:{type:"string",description:"One or two short sentences, about 140 characters at most"},
-         cond:{type:"string",description:"Optional snake_case flag that must be set for this line to appear"},
-         sets:{type:"string",description:"Optional snake_case flag this line sets"}
+         cond:{type:"string",description:"Optional. Story flag ids (snake_case) that must all be set for this line to appear, space-separated; prefix ! for must NOT be set, e.g. \"has_key !door_open\". Reuse ids from STORY FLAGS."},
+         sets:{type:"string",description:"Optional. Story flag ids this line sets, space-separated; prefix ! to clear one. Reuse ids from STORY FLAGS."}
        },required:["speaker","text"]},description:"The script, in order. Max 40 per call."},
        mode:{type:"string",enum:["replace","append"],description:"Existing scene only. replace (default) swaps the whole script; append adds to the end."},
        status:{type:"string",enum:STATUSES,description:"Default brainstorm. canon only on Mike's plain instruction."},
@@ -3501,7 +3527,7 @@ function actionTools(a,turn,pushNote){
          const incoming=raw.map(l=>{
            const sp=String(l&&l.speaker||"").trim(); if(sp&&!S.entries[sp]) bad.push(sp);
            const o={k:lineKey(),speaker:sp,text:String(l&&l.text||"").trim().slice(0,500)};
-           const c=slug(l&&l.cond||""), st=slug(l&&l.sets||""); if(c) o.cond=c; if(st) o.sets=st; return o;
+           const c=flagExpr(l&&l.cond), st=flagExpr(l&&l.sets); if(c) o.cond=c; if(st) o.sets=st; return o;
          }).filter(l=>l.text);
          if(bad.length) throw new Error("unknown speaker id(s): "+[...new Set(bad)].join(", ")+". A speaker must be an existing entry id, or an empty string for narration. Characters: "+Object.entries(S.entries).filter(([,e])=>e.kind==="character").map(([i])=>i).join(", "));
          r.lines=(existing&&inp.mode==="append")?[...(r.lines||[]),...incoming]:incoming;
@@ -3669,7 +3695,8 @@ function tabMenuItems(tab){
     const gid=beatsGame(); hd("Game");
     for(const [id,g] of gamesSorted()) it.push({k:"game",v:id,g:"◇",label:g.name,n:beatsOf(id).length,on:id===gid});
     sep(); hd("View");
-    for(const [v,l,g] of [["map","Story map","▤"],["spine","Spine and readiness","◎"],["list","Ordered list","≡"],["graph","Flow graph","⟿"],["scenes","Scenes","❝"]]) it.push({k:"mode",v,g,label:l,on:S.beatsMode===v});
+    for(const [v,l,g] of [["map","Story map","▤"],["spine","Spine and readiness","◎"],["list","Ordered list","≡"],["graph","Flow graph","⟿"],["scenes","Scenes","❝"]]) it.push({k:"mode",v,g,label:l,on:S.beatsMode===v&&S.route==="beats"});
+    if(S.mode==="owner"){ sep(); it.push({k:"go",v:"flags",g:"⚑",label:"Story flags",n:Object.keys(flagLedger()).length,on:S.route==="flags"||S.route.startsWith("flag-")}); }
   } else if(tab==="loose"){
     const L=Object.values(S.loose).filter(inGame); const open=S.looseTab!=="closed";
     it.push({k:"state",v:"open",g:"?",label:"Open now",n:L.filter(l=>l.open!==false&&!isParked(l)).length,on:S.looseTab==="open"});
@@ -3701,7 +3728,8 @@ function openTabMenu(tab,btn){
 function closeTabMenu(){ const h=$("#tabmenu"); if(h) h.innerHTML=""; }
 function tabMenuPick(tab,k,v){
   closeTabMenu();
-  if(tab==="bible"&&k==="go"){ go(v); return; }
+  if(k==="go"){ go(v); return; }
+  if(tab==="beats"&&k==="game"&&(S.route==="flags"||S.route.startsWith("flag-"))){ S.beatsGame=v; store("beatsgame",v); go("flags"); render(); window.scrollTo(0,0); return; }
   if(tab==="bible"){ S.bibleKind=v; store("biblekind",v); }
   else if(tab==="beats"){ if(k==="game"){ S.beatsGame=v; store("beatsgame",v); } else { S.beatsMode=v; store("beatsmode",v); } }
   else if(tab==="loose"){ if(k==="state"){ S.looseTab=v; store("loosetab",v); } else { S.looseKind=v; store("loosekind",v); } }
@@ -3725,7 +3753,7 @@ document.addEventListener("fullscreenchange",()=>{ if(S.route==="more") render()
 let fsTried=false;
 document.addEventListener("pointerup",()=>{ if(fsTried||!S.set||S.set.fsAuto!=="on"||!document.fullscreenEnabled||document.fullscreenElement) return; fsTried=true; try{ const p=document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} },{passive:true});
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#tabmenu")?.innerHTML){ closeTabMenu(); return; } if(e.target.id==="a-follow"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); clickAct("askfollow"); } if(e.target.id==="cap-inline"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); clickAct("cap-inline"); } });
-document.addEventListener("pointerdown",e=>{ if(e.target.closest('[data-act="p-add"],[data-act="mention-pick"],[data-act="mention-joke"],[data-act="fq-pick"],[data-act="tag-pick"]')) e.preventDefault(); });
+document.addEventListener("pointerdown",e=>{ if(e.target.closest('[data-act="flag-pick"],[data-act="p-add"],[data-act="mention-pick"],[data-act="mention-joke"],[data-act="fq-pick"],[data-act="tag-pick"]')) e.preventDefault(); });
 
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]"); if(!el) return;
@@ -4917,6 +4945,7 @@ function healthIssues(){
   const lore=Object.entries(S.entries).filter(([,e])=>e.kind==="lore"&&e.status==="canon").map(([id,e])=>[id,normT(e.body)]);
   const jd=[]; for(const [id,e] of Object.entries(S.entries)){ if(e.kind!=="joke") continue; const n=normT(e.name); if(n.length<6) continue; const hit=lore.find(([,b])=>b.includes(n)); if(hit) jd.push({id,note:`also described in “${S.entries[hit[0]].name}”`}); }
   hookHealth(add);
+  add("flags","Flags nothing sets","A line or beat waits on these, but no line or beat ever sets them, so whatever they guard can never happen.",flagNeverSet().map(f=>({flag:f.id,note:"needed by "+f.needs+" "+(f.needs===1?"place":"places")})));
   add("jokes","In-jokes recorded in two places","The joke entry and a lore entry both describe it. When they drift apart, Claude can’t tell which is right: keep the rule in one and link to it from the other.",jd);
   return out;
 }
@@ -4928,6 +4957,7 @@ function healthLine(){
 function viewHealth(){
   const iss=healthIssues();
   const row=it=>{
+    if(it.flag) return `<div class="hlrow"><span class="main"><a href="#flag-${toHash(it.flag)}">⚑ ${esc(it.flag)}</a>${it.note?`<span class="small muted">${esc(it.note)}</span>`:""}</span></div>`;
     if(it.inbox){ const i=S.inbox[it.inbox]; return `<div class="hlrow"><span class="main"><span class="small">${esc(plainSnip(i?i.text:""))}</span>${it.note?`<span class="small muted">${esc(it.note)}</span>`:""}</span></div>`; }
     const f=find(it.id); if(!f) return "";
     return `<div class="hlrow"><span class="main"><a href="#r-${toHash(it.id)}">${glyphFor(f.type,f.rec)} ${esc(titleOf(f.type,f.rec))}</a>${it.note?`<span class="small muted">${esc(it.note)}</span>`:""}${it.need?needSelect(it.id,f.rec):""}</span></div>`;
@@ -5015,8 +5045,8 @@ function scChipsHtml(r,sel,act){
 }
 function scLineHtml(l,i,locked,st){
   const k=scKey(l,i), long=String(l.text||"").length>BOX_MAX;
-  const par=l.cond?`<div class="par">(only if ${esc(l.cond)})</div>`:"";
-  const after=(l.draft?`<span class="dtag">draft from roleplay</span>`:"")+(l.sets?`<span>sets ${esc(l.sets)}</span>`:"")+(long?`<span class="warnt">long for one text box</span>`:"");
+  const par=l.cond?`<div class="par">(${esc(flagPlain(l.cond,"cond"))})</div>`:"";
+  const after=(l.draft?`<span class="dtag">draft from roleplay</span>`:"")+(l.sets?`<span>${esc(flagPlain(l.sets,"sets"))}</span>`:"")+(long?`<span class="warnt">long for one text box</span>`:"");
   const ins=st.insAfter===k?`<div class="scins"><span>New lines go in here</span><button type="button" class="sclink" data-act="sc-ins-off">Back to the end</button></div>`:"";
   return `<div class="scl${l.speaker?"":" narr"}${l.draft?" draft":""}"${locked?"":` data-act="sc-edit" data-k="${esc(k)}" role="button" tabindex="0"`} id="scl-${esc(k)}"${spStyle(l.speaker)}>`
     +(l.speaker?`<div class="who">${esc(speakerName(l.speaker))}</div>`:"")+par
@@ -5028,7 +5058,7 @@ function scEditHtml(r,l,i,n,st){
     ${l.draft?`<div class="draftbar"><span>Draft from roleplay.</span><button type="button" class="btn" data-act="sc-undraft">Keep as written</button></div>`:""}
     <div class="chips" id="sc-echips">${scChipsHtml(r,st.editSp,"sc-esp")}</div>
     <textarea id="sc-etext" rows="3" data-mention="1" enterkeyhint="done">${esc(l.text)}</textarea>
-    <div class="flagrow"><input type="text" id="sc-econd" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="sc-esets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="flagrow"><input type="text" id="sc-econd" data-flagin="cond" value="${esc(l.cond||"")}" placeholder="only if flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="sc-esets" data-flagin="sets" value="${esc(l.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="flagsug" data-flagsug></div>
     <div class="btnrow"><button type="button" class="btn primary" data-act="sc-esave">Save</button><button type="button" class="btn" data-act="sc-mv" data-dir="-1" aria-label="Move up" ${i===0?"disabled":""}>▲</button><button type="button" class="btn" data-act="sc-mv" data-dir="1" aria-label="Move down" ${i===n-1?"disabled":""}>▼</button><button type="button" class="btn" data-act="sc-ins">Add below</button></div>
     <div class="btnrow"><button type="button" class="btn ghost" data-act="sc-ecancel">Cancel</button><button type="button" class="btn ghost danger" data-act="sc-del">${armed?"Tap again to delete":"Delete line"}</button></div>
   </div>`;
@@ -5098,7 +5128,7 @@ async function scSave(id,lines){
   const ok=await put("scenes",id,n); if(!ok&&S.scenes[id]===n) S.scenes[id]=prev;
   return ok;
 }
-function scFlag(v){ return slug(String(v||"").trim()); }
+function scFlag(v){ return flagExpr(v); }
 async function scAdd(id){
   const ta=$("#sc-new"); if(!ta) return; const raw=ta.value; let t=raw.trim();
   if(!t){ ta.focus(); return; }
@@ -5124,7 +5154,8 @@ async function scEditSave(){
   const pre=scParsePrefix(t); if(pre){ sp=pre.speaker; t=pre.text.trim(); }
   if(!t){ toast("That line’s empty. Delete it instead?"); return; }
   const L={...lines[i],speaker:sp,text:t};
-  if(L.draft&&(t!==String(lines[i].text||"").trim()||sp!==(lines[i].speaker||""))) delete L.draft; // reworked by Mike: it's his line now const c=scFlag($("#sc-econd")?.value), s=scFlag($("#sc-esets")?.value);
+  if(L.draft&&(t!==String(lines[i].text||"").trim()||sp!==(lines[i].speaker||""))) delete L.draft; // reworked by Mike: it's his line now
+  const c=scFlag($("#sc-econd")?.value), s=scFlag($("#sc-esets")?.value);
   if(c) L.cond=c; else delete L.cond; if(s) L.sets=s; else delete L.sets;
   lines[i]=L; const k=L.k; st.edit=null; st.armed=null;
   const p=scSave(id,lines); render(); scScrollTo(k); await p;
@@ -5156,9 +5187,9 @@ function rdNextScene(id,r){
 }
 function rdBox(l){
   const long=String(l.text).length>BOX_MAX;
-  return `${l.cond||l.draft?`<div class="rdafter">${l.draft?`<span class="rdflag warn">draft from roleplay</span>`:""}${l.cond?`<span class="rdflag">only if ${esc(l.cond)}</span>`:""}</div>`:""}
+  return `${l.cond||l.draft?`<div class="rdafter">${l.draft?`<span class="rdflag warn">draft from roleplay</span>`:""}${l.cond?`<span class="rdflag">${esc(flagPlain(l.cond,"cond"))}</span>`:""}</div>`:""}
   <div class="tbox${l.speaker?"":" narr"}"${spStyle(l.speaker)}>${l.speaker?`<div class="tname">${esc(speakerName(l.speaker))}</div>`:""}<div class="ttext">${lineSpans(l.text)}</div><span class="tnext" aria-hidden="true">▼</span></div>
-  ${l.sets||long?`<div class="rdafter">${l.sets?`<span class="rdflag">sets ${esc(l.sets)}</span>`:""}${long?`<span class="rdflag warn">${String(l.text).length} characters: long for one box</span>`:""}</div>`:""}`;
+  ${l.sets||long?`<div class="rdafter">${l.sets?`<span class="rdflag">${esc(flagPlain(l.sets,"sets"))}</span>`:""}${long?`<span class="rdflag warn">${String(l.text).length} characters: long for one box</span>`:""}</div>`:""}`;
 }
 function viewRead(id){
   const f=find(id);
@@ -6306,7 +6337,7 @@ function mapSceneRow(sid,s){
 }
 function mapBeatHtml(bid,b,slots,n){
   const sc=scenesOfBeat(bid), w=beatWarnings(bid,b).length;
-  return `<a class="mapbeat ${b.status==="canon"?"canon":""}" href="#r-${toHash(bid)}"><span class="title">${n?n+". ":""}${esc(b.title)}</span><span class="meta">${statusMark(b.status)}${b.place&&S.entries[b.place]?`<span class="tag">▲ ${esc(S.entries[b.place].name)}</span>`:""}${w?`<span class="warn">⚠ ${w} to check</span>`:""}</span></a>`
+  return `<a class="mapbeat ${b.status==="canon"?"canon":""}" href="#r-${toHash(bid)}"><span class="title">${n?n+". ":""}${esc(b.title)}</span><span class="meta">${statusMark(b.status)}${b.place&&S.entries[b.place]?`<span class="tag">▲ ${esc(S.entries[b.place].name)}</span>`:""}${w?`<span class="warn">⚠ ${w} to check</span>`:""}</span>${b.needs||b.sets?`<span class="fl">⚑ ${esc([b.needs?flagPlain(b.needs,"needs"):"",b.sets?flagPlain(b.sets,"sets"):""].filter(Boolean).join(" · "))}</span>`:""}</a>`
     + sc.map(([sid,s])=>mapSceneRow(sid,s)).join("")
     + (slots&&!sc.length&&mapSolid(b)?`<div class="slot sub"><span class="what">No scene yet</span><button class="btn" data-act="newscene" data-beat="${bid}">Add scene</button></div>`:"");
 }
@@ -6359,6 +6390,159 @@ function mapHtml(){
     +(S.games.series&&beatsOf("series").length?mapGameHtml("series",S.games.series):"")+`</div>`;
   return h+`<p class="small muted">Dashed boxes are things that don’t exist yet. Tap a game to fold it away.</p>`;
 }
+/* ---------- story flags (build item 4, 8 Dec) ----------
+   Mike's picks (8 Dec): 1a own owner-only flags collection, 2a a flag exists as soon as a line or beat uses it
+   (typing a new name is enough; the record is only stored once it gets a meaning), 3a beats get needs / sets,
+   4b several flags per field, ! in front for not (cond, needs) or for clearing (sets). No counters.
+   A field is a string of ids separated by spaces, e.g. "has_key !door_open".
+   flags/<id> = {means, game, note, created, updated}. Never shared with guests (not in SHARE_TYPES, default owner rule). */
+function flagTerms(v){
+  const out=[], seen=new Set(); let neg=false;
+  for(let tok of String(v||"").split(/[\s,;]+/)){
+    if(!tok) continue;
+    if(/^(not|and)$/i.test(tok)){ if(/^not$/i.test(tok)) neg=true; continue; }
+    let not=neg; neg=false;
+    while(tok.startsWith("!")){ not=true; tok=tok.slice(1); }
+    const id=slug(tok); if(!id||seen.has(id)) continue;
+    seen.add(id); out.push({id,not});
+  }
+  return out;
+}
+function flagExpr(v){ return flagTerms(v).map(t=>(t.not?"!":"")+t.id).join(" "); }
+function flagWords(v,mode,fmt){
+  const T=flagTerms(v); if(!T.length) return "";
+  const pos=T.filter(t=>!t.not).map(t=>fmt(t.id)), neg=T.filter(t=>t.not).map(t=>fmt(t.id)), j=a=>a.join(", ");
+  if(mode==="sets") return [pos.length?"sets "+j(pos):"",neg.length?"clears "+j(neg):""].filter(Boolean).join(", ");
+  const lead=mode==="needs"?"needs ":"only if ";
+  return pos.length?lead+j(pos)+(neg.length?", not "+j(neg):""):lead+"not "+j(neg);
+}
+function flagPlain(v,mode){ return flagWords(v,mode,x=>x); }
+function flagHtml(v,mode){ return flagWords(v,mode,id=>`<a href="#flag-${toHash(id)}">${esc(id)}</a>`); }
+function flagLedger(){
+  const L={}; const get=id=>L[id]||(L[id]={id,rec:(S.flags||{})[id]||null,uses:[]});
+  for(const id of Object.keys(S.flags||{})) get(id);
+  for(const [bid,b] of Object.entries(S.beats)){
+    for(const t of flagTerms(b.needs)) get(t.id).uses.push({how:t.not?"unless":"needs",type:"beats",id:bid,game:b.game||"series"});
+    for(const t of flagTerms(b.sets)) get(t.id).uses.push({how:t.not?"clears":"sets",type:"beats",id:bid,game:b.game||"series"});
+  }
+  for(const [sid,s] of Object.entries(S.scenes)) (s.lines||[]).forEach((l,i)=>{
+    const g=sceneGame(s)||"series", base={type:"scenes",id:sid,k:l.k||"",i,line:l,game:g};
+    for(const t of flagTerms(l.cond)) get(t.id).uses.push({...base,how:t.not?"unless":"needs"});
+    for(const t of flagTerms(l.sets)) get(t.id).uses.push({...base,how:t.not?"clears":"sets"});
+  });
+  for(const f of Object.values(L)){ f.game=f.rec?.game||f.uses[0]?.game||"series"; f.n={needs:0,unless:0,sets:0,clears:0}; f.uses.forEach(u=>f.n[u.how]++); }
+  return L;
+}
+function flagNeverSet(){ return Object.values(flagLedger()).filter(f=>f.n.needs&&!f.n.sets).map(f=>({id:f.id,needs:f.n.needs})); }
+function flagSorted(L){ const g=beatsGame(); return Object.values(L).sort((a,b)=>(a.game===g?-1:gameOrd(a.game))-(b.game===g?-1:gameOrd(b.game))||a.id.localeCompare(b.id)); }
+function flagDump(){
+  const F=flagSorted(flagLedger()); if(!F.length) return "";
+  return "\n===== STORY FLAGS (game-state switches; reuse these ids in a line's cond and sets and a beat's needs and sets) =====\n"
+    +F.map(f=>`${f.id} (${gameName(f.game)})${f.rec?.means?": "+String(f.rec.means).replace(/\n+/g," "):""} [set by ${f.n.sets}, needed by ${f.n.needs}${f.n.unless?", waited out by "+f.n.unless:""}${f.n.clears?", cleared by "+f.n.clears:""}]`).join("\n");
+}
+function flagExport(){
+  const ref=u=>u.type==="scenes"?u.id+"#"+(u.k||u.i):u.id;
+  return flagSorted(flagLedger()).map(f=>{ const o={id:f.id,game:f.game,means:f.rec?.means||""}; if(f.rec?.note) o.note=f.rec.note;
+    for(const h of ["sets","clears","needs","unless"]){ const a=f.uses.filter(u=>u.how===h).map(ref); if(a.length) o[h==="unless"?"needs_not":h==="needs"?"needed_by":h==="sets"?"set_by":"cleared_by"]=a; }
+    return o; }).sort((a,b)=>a.id.localeCompare(b.id));
+}
+function flagCtxGame(){ if(S.sc&&S.scenes[S.sc.id]) return sceneGame(S.scenes[S.sc.id]); if(S.draft) return S.draft.data.beat&&S.beats[S.draft.data.beat]?S.beats[S.draft.data.beat].game:S.draft.data.game; return beatsGame(); }
+function flagSugBox(inp){ const row=inp.closest(".flagrow"); let n=row&&row.nextElementSibling; return n&&n.hasAttribute("data-flagsug")?n:null; }
+function flagSuggest(inp){
+  const box=flagSugBox(inp); if(!box) return;
+  if(!inp.id) inp.id="fi-"+lineKey();
+  const v=inp.value, m=v.match(/(!?)([^\s,;!]*)$/), neg=m[1], part=slug(m[2]);
+  const have=new Set(flagTerms(v.slice(0,v.length-m[0].length)).map(t=>t.id)), g=flagCtxGame(), L=flagLedger();
+  const list=Object.values(L).filter(f=>!have.has(f.id)&&(!part||f.id.includes(part)))
+    .sort((a,b)=>(part&&a.id.startsWith(part)?0:1)-(part&&b.id.startsWith(part)?0:1)||(a.game===g?0:1)-(b.game===g?0:1)||a.id.localeCompare(b.id)).slice(0,6);
+  const btn=(id,label,cls)=>`<button type="button"${cls?` class="${cls}"`:""} data-act="flag-pick" data-for="${esc(inp.id)}" data-v="${esc(id)}">${label}</button>`;
+  let h=list.map(f=>btn(f.id,"⚑ "+(neg?"not ":"")+esc(f.id))).join("");
+  if(part&&!L[part]) h+=btn(part,"+ new flag: "+esc(part),"new");
+  if(!v.trim()) h=`<span class="hint">${inp.dataset.flagin==="sets"?"What this changes. Space between several; ! in front clears one.":"What this waits on. Space between several; ! in front means not."}</span>`+h;
+  box.innerHTML=h;
+}
+function flagPick(el){
+  const inp=document.getElementById(el.dataset.for); if(!inp) return;
+  const v=inp.value, m=v.match(/(!?)([^\s,;!]*)$/);
+  inp.value=v.slice(0,v.length-m[0].length)+m[1]+el.dataset.v+" ";
+  inp.focus(); try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){}
+  inp.dispatchEvent(new Event("input",{bubbles:true}));
+}
+document.addEventListener("input",e=>{ if(e.target.dataset&&e.target.dataset.flagin) flagSuggest(e.target); });
+document.addEventListener("focusin",e=>{
+  const t=e.target; if(t.dataset&&t.dataset.flagin){ flagSuggest(t); return; }
+  if(!(t.matches&&t.matches("input,textarea,select"))) return; // a button press must not shift the layout under the finger
+  document.querySelectorAll("[data-flagsug]").forEach(b=>{ b.innerHTML=""; });
+});
+function beatFlagFieldsHtml(r){
+  return `<label class="f" for="d-needs">Story flags <span class="muted small">what this beat waits on, and what it changes</span></label>
+  <div class="flagrow"><input type="text" id="d-needs" data-flagin="cond" value="${esc(r.needs||"")}" placeholder="needs flag" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="d-bsets" data-flagin="sets" value="${esc(r.sets||"")}" placeholder="sets flag" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="flagsug" data-flagsug></div>`;
+}
+function beatFlagsHtml(id,r){
+  const own=[r.needs?flagHtml(r.needs,"needs"):"",r.sets?flagHtml(r.sets,"sets"):""].filter(Boolean);
+  const c=new Set(), st=new Set();
+  for(const [,s] of scenesOfBeat(id)) for(const l of s.lines||[]){ flagTerms(l.cond).forEach(t=>c.add((t.not?"!":"")+t.id)); flagTerms(l.sets).forEach(t=>st.add((t.not?"!":"")+t.id)); }
+  if(!own.length&&!c.size&&!st.size) return "";
+  const inner=[c.size?flagHtml([...c].join(" "),"cond"):"",st.size?flagHtml([...st].join(" "),"sets"):""].filter(Boolean).join(" · ");
+  return `<h2>Story flags</h2>${own.length?`<div class="fl"><b>This beat</b> ${own.join(" · ")}</div>`:""}${inner?`<div class="fl"><b>Lines in its scenes</b> ${inner}</div>`:""}`;
+}
+function viewFlags(){
+  const L=flagLedger(), F=flagSorted(L), gid=beatsGame();
+  const groups=[]; for(const f of F){ let g=groups.find(x=>x.g===f.game); if(!g) groups.push(g={g:f.game,list:[]}); g.list.push(f); }
+  const card=f=>{ const m=String(f.rec?.means||"").trim(), n=f.n;
+    const cnt=[`set by ${n.sets}`,`needed by ${n.needs}`,n.unless?`waited out by ${n.unless}`:"",n.clears?`cleared by ${n.clears}`:""].filter(Boolean).join(" · ");
+    return `<a class="flagcard" href="#flag-${toHash(f.id)}"><span class="fid">⚑ ${esc(f.id)}</span><span class="fmean${m?"":" none"}">${m?esc(m):"No meaning yet"}</span><span class="fcount">${cnt}${n.needs&&!n.sets?` · <span class="warn">nothing sets it</span>`:""}</span></a>`; };
+  return `<div class="viewhead"><h1>Story flags</h1><button class="crumb" data-act="tabmenu" data-tab="beats">${esc(gameName(gid))} first ▾</button></div>
+  <p class="small muted">Switches the game remembers, like “Pip has the key” or “the bridge is down”. Lines and beats wait on them and change them. Type a new one into a line’s flags and it turns up here; give it a meaning so you, Claude and the game agree what it is.</p>
+  <div class="flagrow" style="grid-template-columns:1fr auto"><input type="text" id="fl-new" placeholder="new_flag_id" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New flag id"><button class="btn" data-act="flag-new">Add flag</button></div>
+  ${F.length?groups.map(x=>`<h2>${esc(gameName(x.g))}</h2><div class="flagrows">${x.list.map(card).join("")}</div>`).join(""):`<div class="empty">No flags yet. Open a scene, tap a line, and type one into “only if” or “sets”.</div>`}`;
+}
+function flagUseHtml(u){
+  if(u.type==="beats"){ const b=S.beats[u.id]; return `<a class="flaguse" href="#r-${toHash(u.id)}"><span class="src">⟿ Beat · ${esc(gameName(u.game))}</span><span class="txt">${esc(b?.title||u.id)}</span></a>`; }
+  const s=S.scenes[u.id], l=u.line||{};
+  return `<a class="flaguse" href="#script-${toHash(u.id)}" data-act="flag-goline" data-id="${esc(u.id)}" data-k="${esc(u.k)}"><span class="src">❝ ${esc(s?.title||u.id)} · ${esc(l.speaker?speakerName(l.speaker):"Narration")}</span><span class="txt">${esc(plainSnip(String(l.text||"")))}</span></a>`;
+}
+function viewFlag(id){
+  const L=flagLedger(), f=L[id];
+  if(!f) return `<div class="empty">No flag called <code class="id">${esc(id)}</code>. <a href="#flags">All flags</a></div>`;
+  const r=f.rec||{}, k=toHash(id), used=f.uses.length>0;
+  const gOpts=[...(S.games.series?[]:[["series",{name:"Series-wide"}]]),...gamesSorted()].map(([g,x])=>`<option value="${esc(g)}" ${f.game===g?"selected":""}>${esc(x.name||g)}</option>`).join("");
+  const sec=(how,label)=>{ const u=f.uses.filter(x=>x.how===how); return u.length?`<h2>${label} <span class="muted small">${u.length}</span></h2>${u.map(flagUseHtml).join("")}`:""; };
+  return `<div class="viewhead"><a class="crumb" href="#flags" style="text-decoration:none">‹ Story flags</a></div>
+  <h1 class="flagh">⚑ ${esc(id)}</h1>
+  ${f.n.needs&&!f.n.sets?`<div class="banner warn">Something waits on this flag, but nothing sets it yet.</div>`:""}
+  <label class="f" for="fl-means-${k}">What it means <span class="muted small">in plain words</span></label>
+  <textarea id="fl-means-${k}" rows="2" placeholder="Pip has the key">${esc(r.means||"")}</textarea>
+  <label class="f" for="fl-game-${k}">Game</label><select class="field" id="fl-game-${k}">${gOpts}</select>
+  <label class="f" for="fl-note-${k}">Note <span class="muted small">optional</span></label>
+  <textarea id="fl-note-${k}" rows="2">${esc(r.note||"")}</textarea>
+  <div class="btnrow"><button class="btn primary" data-act="flag-save" data-id="${esc(id)}">Save</button>${f.rec&&!used?`<button class="btn danger" data-act="flag-del" data-id="${esc(id)}">${S.armed==="fl:"+id?"Tap again to delete":"Delete"}</button>`:""}</div>
+  ${sec("sets","Set by")}${sec("clears","Cleared by")}${sec("needs","Needed by")}${sec("unless","Only while it’s not set")}
+  ${used?"":`<p class="small muted" style="margin-top:16px">Nothing uses it yet. ${f.rec?"":"Save a meaning to keep it."}</p>`}
+  <p class="small muted" style="margin-top:16px">Ids stay as they are once lines use them, because the game code will use them too.</p>`;
+}
+async function flagAct(act,el,id){
+  switch(act){
+    case "flag-pick": flagPick(el); return true;
+    case "flag-goline": S.scFocus=el.dataset.k||null; go("script-"+toHash(id)); return true;
+    case "flag-save": {
+      const k=toHash(id), cur=(S.flags||{})[id]||{};
+      const means=($("#fl-means-"+CSS.escape(k))?.value||"").trim(), game=$("#fl-game-"+CSS.escape(k))?.value||"series", note=($("#fl-note-"+CSS.escape(k))?.value||"").trim();
+      const d={...cur,means,game,updated:now()}; if(note) d.note=note; else delete d.note; if(!d.created) d.created=d.updated;
+      if(await put("flags",id,d)) toast("Flag saved.");
+      return true; }
+    case "flag-new": {
+      const inp=$("#fl-new"); const fid=slug(inp?.value||"");
+      if(!fid){ toast("Give it an id, like has_key."); inp?.focus(); return true; }
+      if(!flagLedger()[fid]&&!(await put("flags",fid,{means:"",game:beatsGame(),created:now(),updated:now()}))) return true;
+      if(inp) inp.value=""; go("flag-"+toHash(fid)); return true; }
+    case "flag-del": {
+      if(S.armed!=="fl:"+id){ S.armed="fl:"+id; render(); return true; }
+      S.armed=null; if(await remove("flags",id)){ toast("Flag deleted."); go("flags"); } return true; }
+  }
+  return false;
+}
+
 async function extraAct(act,el,id){
   if(act.startsWith("exp-")&&await expAct(act,el)) return true;
   if((act.startsWith("sc-")||act.startsWith("rd-"))&&await scriptAct(act,el,id)) return true;
@@ -6367,6 +6551,7 @@ async function extraAct(act,el,id){
   if((act.startsWith("cl-")||act==="tr-state")&&claimsAct(act,el)) return true;
   if(act.startsWith("spec-")&&await specAct(act,el,id)) return true;
   if(act.startsWith("hk-")&&hookAct(act,el)) return true;
+  if(act.startsWith("flag-")&&await flagAct(act,el,id)) return true;
   switch(act){
     case "rd-park": {
       const g=S.games[id], k=el.dataset.k; if(!g||!k) return true; const pk={...(g.parked||{})}; const on=!pk[k];
