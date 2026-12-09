@@ -66,14 +66,16 @@ signal farted(at: Vector2)
 signal fart_blast(at: Vector2, power: float)
 
 const FART_SOUND := "res://assets/pip/fart.wav"
-## The pad's buzz for a fart, step by step: [weak motor, strong motor, seconds]. A low thump, then a flutter
-## that tails off. The weak motor is the fast, buzzy one; the strong one is the deep rumble.
-const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.8, 0.0, 0.07], [0.35, 0.2, 0.09], [0.45, 0.0, 0.2]]
-## How hard a fart rumbles the pad (0 = no rumble).
+## How hard a fart rumbles the pad (0 = no rumble), on top of the Rumble setting. The buzz itself is Feel's
+## "fart" profile: a low thump, then a flutter that tails off.
 @export_range(0.0, 1.0) var fart_rumble := 1.0
 ## The fart system (FartPower: gas, charged farts, combos, the world reacting): on when the screen loads.
 ## Off by default, as a trial; G turns it on and off in game.
 @export var fart_system := false
+## How hard a fart shakes the screen (0..1), and how long it holds the moment, in seconds. Both follow the
+## Screen shake and Hit-stop settings (Options).
+@export_range(0.0, 1.0) var fart_shake := 0.35
+@export var fart_hold := 0.06
 
 var facing := "down"
 ## "idle", "creep", "walk" or "run".
@@ -95,6 +97,8 @@ var _sprite_frames: SpriteFrames
 var _idle_for := 0.0
 ## Gas, charging and combos (scripts/fart/fart_power.gd). Made in _ready; does nothing until it's enabled.
 var fart_power: FartPower
+## Squash, stretch, dust and footfalls on his walk and run (the Juicy walk and run setting).
+var _juice: PipJuice
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -110,6 +114,11 @@ func _ready() -> void:
 	fart_power.name = "FartPower"
 	fart_power.enabled = fart_system
 	add_child(fart_power)
+	GameSettings.ensure()
+	_juice = PipJuice.new()
+	_juice.name = "Juice"
+	_juice.pip = self
+	add_child(_juice)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -128,6 +137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not talking and not farting and not ScreenChanger.busy:
 		get_viewport().set_input_as_handled()
 		fart()
+	if event.is_action_pressed(GameSettings.OPTIONS_ACTION) and not event.is_echo() and not ScreenChanger.busy:
+		get_viewport().set_input_as_handled()
+		OptionsMenu.open(get_tree())
 	if event.is_action_pressed("debug_live3d"):
 		live_3d = (live_3d + 1) % 4
 		print("Pip: ", ["sprites", "live 3D, hull lines", "live 3D, edge lines", "live 3D, both lines"][live_3d])
@@ -158,6 +170,7 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = false
 		_live.rest = _rest_for(_idle_for)
 		_live.step(heading, "fart" if farting else gait, sprite.speed_scale, delta)
+	_juice.step(gait, heading, farting or talking or ScreenChanger.busy, delta)
 	_apply_depth_scale()
 	if _light:
 		_light.set_shader_parameter("feet", global_position)
@@ -249,6 +262,8 @@ func fart(power := -1.0) -> void:
 		await get_tree().create_timer(release).timeout
 	_puff(power if charged else -1.0)
 	_play_fart_sound(power if charged else -1.0)
+	Feel.hit_stop(fart_hold)
+	Feel.shake(fart_shake * (clampf(power, 0.3, 1.6) if charged else 1.0))
 	farted.emit(global_position)
 	if charged:
 		fart_blast.emit(global_position, power)
@@ -361,18 +376,20 @@ func _play_fart_sound(power := -1.0) -> void:
 	if power >= 0.0:
 		player.pitch_scale *= lerpf(1.45, 0.72, clampf(power / 1.3, 0.0, 1.0))
 		player.volume_db = lerpf(-7.0, 3.0, clampf(power / 1.3, 0.0, 1.0))
+	player.bus = GameSettings.bus("Effects")
 	add_child(player)
 	player.play()
 	player.finished.connect(player.queue_free)
 
 
-## Rumbles every connected pad through FART_RUMBLE. Runs on by itself: nothing waits for it.
+## The fart's buzz on every pad: Feel's "fart" profile (a low thump, then a flutter that tails off), scaled by
+## the Rumble setting and fart_rumble. Runs on by itself: nothing waits for it.
 ## `strength` scales the motors and `stretch` the length of each step (the fart system's toots and megas).
 func _rumble(strength := 1.0, stretch := 1.0) -> void:
-	if fart_rumble <= 0.0:
+	var level := fart_rumble * strength * GameSettings.rumble_strength()
+	if level <= 0.0 or Input.get_connected_joypads().is_empty():
 		return
-	var level := fart_rumble * strength
-	for step: Array in FART_RUMBLE:
+	for step: Array in Feel.RUMBLES[&"fart"]:
 		var seconds: float = step[2] * stretch
 		for pad in Input.get_connected_joypads():
 			# A little longer than the step, so the motors don't drop out between steps.
@@ -409,7 +426,7 @@ func face_point(point: Vector2) -> void:
 func _flash_colour(colour: Color) -> void:
 	if _flash:
 		_flash.kill()
-	sprite.modulate = colour
+	sprite.modulate = GameSettings.flash_colour(colour)
 	_flash = create_tween()
 	_flash.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 

@@ -103,7 +103,6 @@ static func ground_distance(screen: Screen, from: Vector2, to: Vector2, vertical
 	return d.length() / h
 
 
-## A one-off rumble on every pad: [weak, strong, seconds].
+## A one-off rumble on every pad: [weak, strong, seconds], scaled by the Rumble setting (Feel).
 static func rumble(weak: float, strong: float, seconds: float) -> void:
-	for pad in Input.get_connected_joypads():
-		Input.start_joy_vibration(pad, weak, strong, seconds)
+	Feel.vibrate(weak, strong, seconds)

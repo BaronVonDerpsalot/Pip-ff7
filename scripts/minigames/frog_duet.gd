@@ -183,8 +183,7 @@ func _wrong() -> void:
 		t.tween_property(f, "scale", Vector3(1.0, 0.8, 1.0) * f.scale.x, 0.4)
 	for k in 4:
 		_pad_mats[k].set_shader_parameter("base_colour", Color(0.6, 0.45, 0.45))
-	for pad in Input.get_connected_joypads():
-		Input.start_joy_vibration(pad, 0.2, 0.6, 0.5)
+	Feel.vibrate(0.2, 0.6, 0.5)
 	await get_tree().create_timer(0.8).timeout
 	for f in _frogs:
 		create_tween().tween_property(f, "scale", Vector3.ONE * f.scale.x, 0.3)
@@ -219,8 +218,7 @@ func _fart_at(i: int) -> void:
 	_light(i, 0.3)
 	_puff(DIRS[i])
 	if rumble > 0.0:
-		for pad in Input.get_connected_joypads():
-			Input.start_joy_vibration(pad, 0.4 * rumble, 0.7 * rumble, 0.12)
+		Feel.vibrate(0.4 * rumble, 0.7 * rumble, 0.12)
 
 
 func _process(delta: float) -> void:

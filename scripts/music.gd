@@ -129,7 +129,7 @@ func _start(next: MusicTrack, fade: float) -> void:
 	_player = AudioStreamPlayer.new()
 	_player.name = "Track"
 	_player.stream = _stream
-	_player.bus = &"Master"
+	_player.bus = GameSettings.bus("Music")
 	add_child(_player)
 	var start_mood := maxi(track.mood_index(mood), 0)
 	_mood_from = start_mood
@@ -295,6 +295,7 @@ func _fire_stingers(now: float) -> void:
 		var p := AudioStreamPlayer.new()
 		p.name = "Stinger"
 		p.stream = sound
+		p.bus = GameSettings.bus("Music")
 		p.volume_db = volume_db + float(info["volume_db"])
 		add_child(p)
 		# Started a little late (frames come when they come), so skip that much of it: it stays on the beat.

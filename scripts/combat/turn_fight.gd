@@ -345,7 +345,8 @@ func _pip_limit() -> void:
 	var total := randi_range(r.x, r.y)
 	for blast in 3:
 		var ft := create_tween()
-		ft.tween_property(flash, "color:a", 0.55, 0.06)
+		# Reduce flashing (Options) keeps the Limit's white-out faint.
+		ft.tween_property(flash, "color:a", 0.15 if GameSettings.reduce_flashing else 0.55, 0.06)
 		ft.tween_property(flash, "color:a", 0.0, 0.3)
 		Combat.rumble(1.0, 1.0, 0.45)
 		_shake_world(22.0, 0.5)
@@ -438,7 +439,9 @@ func _hurt_foe(dmg: int, colour := WHITE) -> void:
 	foe_hp = maxi(foe_hp - dmg, 0)
 	_float(FOE_AT + Vector2(randf_range(-40, 40), -300), str(dmg), colour)
 	_flash(_foe_sprite)
-	Combat.rumble(0.4, 0.2, 0.1)
+	Feel.rumble(&"heavy" if foe_hp <= 0 else &"hit")
+	Feel.hit_stop(0.12 if foe_hp <= 0 else 0.06)
+	Feel.shake(0.6 if foe_hp <= 0 else 0.25)
 	var t := create_tween()
 	t.tween_property(_foe_live, "squash", -0.3, 0.06)
 	t.tween_property(_foe_live, "squash", 0.0, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
@@ -449,7 +452,9 @@ func _hurt_pip(dmg: int) -> void:
 	limit = minf(limit + float(dmg) / Combat.PIP_HP * Combat.LIMIT_GAIN, 1.0)
 	_float(PIP_AT + Vector2(randf_range(-30, 30), -300), str(dmg), WHITE)
 	_flash(_pip_sprite, Color(2.4, 0.6, 0.5))
-	Combat.rumble(0.6, 0.9, 0.2)
+	Feel.rumble(&"hurt")
+	Feel.hit_stop(0.08)
+	Feel.shake(0.45)
 	_shake(_pip_sprite)
 
 
@@ -655,7 +660,7 @@ func _move(who: Node2D, to: Vector2, seconds: float) -> void:
 
 
 func _flash(who: CanvasItem, colour := Color(2.6, 2.6, 2.6)) -> void:
-	who.modulate = colour
+	who.modulate = GameSettings.flash_colour(colour)
 	create_tween().tween_property(who, "modulate", Color.WHITE, 0.3)
 
 
@@ -670,6 +675,9 @@ func _shake(who: Node2D) -> void:
 
 ## Shakes the whole battle (the painting is drawn a little oversize, so no edge shows).
 func _shake_world(strength: float, seconds: float) -> void:
+	strength *= GameSettings.shake_strength()
+	if strength <= 0.0:
+		return
 	var t := create_tween()
 	var steps := int(seconds / 0.04)
 	for i in steps:

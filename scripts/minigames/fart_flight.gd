@@ -226,8 +226,7 @@ func _down() -> void:
 	_best = maxi(_best, _score)
 	_update_label()
 	_big.text = "Splash!\n%d reeds cleared\n\n(fart or talk to fly again)" % _score
-	for pad in Input.get_connected_joypads():
-		Input.start_joy_vibration(pad, 0.4, 0.9, 0.35)
+	Feel.vibrate(0.4, 0.9, 0.35)
 
 
 func _draw() -> void:
@@ -326,8 +325,7 @@ func _puff() -> void:
 func _rumble() -> void:
 	if rumble <= 0.0:
 		return
-	for pad in Input.get_connected_joypads():
-		Input.start_joy_vibration(pad, 0.5 * rumble, 0.8 * rumble, 0.12)
+	Feel.vibrate(0.5 * rumble, 0.8 * rumble, 0.12)
 
 
 func _update_label() -> void:
