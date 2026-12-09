@@ -14,7 +14,7 @@ How the slice's music is made and how it reacts to the game. Decisions: DECISION
 3. `python tools/music/make_loops.py ambient.wav uneasy.wav alert.wav full.wav assets/music/olympus` (needs numpy and ffmpeg). Vorbis q5 gives about 1 MB per state.
 4. The `.import` files set `loop=true`, `bpm=62`, `beat_count=64`; `Music` also sets `loop` in code, so a reimport can't break it.
 
-A different track needs its own loop numbers (`START`, `LOOP_LEN` in the script). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
+A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/music/make_loops.py`). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
 
 ## Gotchas
 - **Filmstro renders fade in and out** (2026-12-08, M6): about a second of fade-in and seven seconds of fade-out, so the whole file can't loop. When adding a Filmstro track, cut a loop from the middle.
