@@ -68,6 +68,20 @@ bone = "RightHand"
 offset = Vector3(0, -0.12, 0.08)
 size = 0.5
 
+[sub_resource type="Resource" id="KitProp_10"]
+script = ExtResource("2_prop")
+prop = "reed_clump"
+bone = "Spine02"
+offset = Vector3(0, 0.05, -0.25)
+size = 0.55
+
+[sub_resource type="Resource" id="KitProp_11"]
+script = ExtResource("2_prop")
+prop = "dead_stump"
+bone = "Spine02"
+offset = Vector3(0.15, 0.08, -0.28)
+size = 0.3
+
 [node name="CreatureProbeSheet" type="Node3D"]
 script = ExtResource("3_sheet")
 
@@ -213,6 +227,78 @@ lift = 0.25
 glow = 0.6
 glow_colour = Color(1.0, 0.95, 0.6, 1)
 
+[node name="Folk" type="Node3D" parent="."]
+
+[node name="Pip" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+model_override = ExtResource("4_pip")
+
+[node name="Lodgemoor" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "lodgemoor"
+height = 1.25
+
+[node name="Judge Fitchwell" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "fitchwell"
+height = 1.15
+
+[node name="Mr Teeterlow" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "teeterlow"
+height = 2.0
+
+[node name="Fennick Glissade" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "fennick"
+height = 0.9
+
+[node name="Hargreaves" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "hargreaves"
+height = 0.75
+
+[node name="Shellingham" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "shellingham"
+height = 0.8
+
+[node name="Tadpole" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "tadpole"
+height = 0.3
+
+[node name="Tadpole 2" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "tadpole"
+height = 0.27
+
+[node name="Tadpole 3" type="Node3D" parent="Folk"]
+script = ExtResource("1_kit")
+creature = "tadpole"
+height = 0.25
+
+[node name="Giants" type="Node3D" parent="."]
+
+[node name="Pip" type="Node3D" parent="Giants"]
+script = ExtResource("1_kit")
+model_override = ExtResource("4_pip")
+
+[node name="The Bog Organ, asleep" type="Node3D" parent="Giants"]
+script = ExtResource("1_kit")
+creature = "bog_organ_asleep"
+height = 2.0
+
+[node name="The Bog Organ, hypnotised" type="Node3D" parent="Giants"]
+script = ExtResource("1_kit")
+creature = "bog_organ_swirl"
+height = 3.8
+
+[node name="The General" type="Node3D" parent="Giants"]
+script = ExtResource("1_kit")
+creature = "general"
+height = 3.0
+
 [node name="Murk" type="Node3D" parent="."]
 
 [node name="Pip" type="Node3D" parent="Murk"]
@@ -255,3 +341,15 @@ script = ExtResource("1_kit")
 creature = "the_clog"
 height = 2.6
 bloat = 1.0
+
+[node name="Murk brute, reeds" type="Node3D" parent="Murk"]
+script = ExtResource("1_kit")
+creature = "murk_brute"
+height = 2.4
+arms = 1.35
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_10"), SubResource("KitProp_11")])
+
+[node name="Murk wraith choir" type="Node3D" parent="Murk"]
+script = ExtResource("1_kit")
+creature = "murk_wraith_choir"
+height = 2.4
