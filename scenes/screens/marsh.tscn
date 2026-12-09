@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://bkjufts12mtxn" path="res://scripts/screen_exit.gd" id="8_exit"]
 [ext_resource type="Script" path="res://scripts/ambient_particles.gd" id="look_ambient"]
 [ext_resource type="Script" uid="uid://jjj01s44urkd" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/fart_mirage.gd" id="look_mirage"]
 [ext_resource type="Texture2D" uid="uid://fijnfs0sek25" path="res://assets/screens/marsh/marsh_occ_layer1_1.png" id="occ_layer1_1"]
 [ext_resource type="Texture2D" uid="uid://ka3lwfj76kvo" path="res://assets/screens/marsh/marsh_occ_layer1_2.png" id="occ_layer1_2"]
 [ext_resource type="Script" uid="uid://cf071nrlbloae" path="res://scripts/occluder.gd" id="occ_script"]
@@ -407,6 +408,9 @@ block_radius = 0.8
 hypnotised = true
 guards = NodePath("../../Exits/FarEnd")
 aside_at = Vector2(1075, 690)
+
+[node name="FartMirage" type="Node2D" parent="World"]
+script = ExtResource("look_mirage")
 
 [node name="MoleMusic" type="Node" parent="."]
 script = ExtResource("mole_music")
