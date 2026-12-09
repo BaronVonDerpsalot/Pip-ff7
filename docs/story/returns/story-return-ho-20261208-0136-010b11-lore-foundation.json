@@ -570,7 +570,7 @@
         "repeat": "always",
         "screen": "h1_hut_interior_day_01",
         "at": "a damp little book on the table",
-        "spot": "on the table, under one of the three stools' worth of clutter",
+        "spot": "on the table, beside the cups",
         "place": "monarchs_wallow_village",
         "lines": [
           {
