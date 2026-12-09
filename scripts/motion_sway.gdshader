@@ -11,6 +11,7 @@ uniform float phase = 0.0;      // offsets this piece so neighbours don't move i
 uniform float lean = 0.3;       // share of amp the piece leans downwind on average
 uniform float gustiness = 0.6;  // 0 = steady breeze, 1 = gusts from near calm to full
 uniform bool hang = false;      // pinned at the top edge instead (willow fronds, vines)
+uniform float glint = 0.0;      // leaves catching the light as they turn: brightness flicker, 0 = none, 0.08 = clear
 // Depth mode (scripts/depth_occluder.gd): draws the screen's depth map through the swaying shape instead of
 // the piece's own colours, so the depth moves with it. piece_pos is the piece's position on the screen.
 uniform bool depth_mode = false;
@@ -47,5 +48,11 @@ void fragment() {
 		COLOR = vec4(texture(depth_map, (piece_pos + uv / px) / vec2(textureSize(depth_map, 0))).rgb, a);
 	} else {
 		COLOR = texture(TEXTURE, uv);
+		if (glint > 0.0) {
+			// Patches about 30 px across brighten and dim slowly, faster in a gust, like leaves turning over.
+			vec2 p = uv / px / 30.0 + vec2(phase * 7.0, phase * 3.0);
+			float n = mix(noise(p.x + TIME * 0.35 * gust + floor(p.y) * 17.0), noise(p.x + TIME * 0.35 * gust + floor(p.y + 1.0) * 17.0), smoothstep(0.0, 1.0, fract(p.y)));
+			COLOR.rgb *= 1.0 + glint * (n - 0.5) * 2.0;
+		}
 	}
 }
