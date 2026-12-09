@@ -21,6 +21,14 @@ enum Mode { OFF, DAY, EVENING }
 
 const TOGGLE := &"debug_look_ambient"
 
+## Something else is drawing the midges and fireflies (the fart system's reactions, which can scatter them):
+## hide ours. The pollen and the evening dusk stay.
+var bugs_elsewhere := false:
+	set(value):
+		if value != bugs_elsewhere:
+			bugs_elsewhere = value
+			_apply()
+
 var _pollen: CPUParticles2D
 var _midges: Array[CPUParticles2D] = []
 var _fireflies: CPUParticles2D
@@ -68,10 +76,10 @@ func _apply() -> void:
 	_pollen.emitting = mode == Mode.DAY
 	_pollen.visible = mode == Mode.DAY
 	for m in _midges:
-		m.emitting = mode == Mode.DAY
-		m.visible = mode == Mode.DAY
-	_fireflies.emitting = mode == Mode.EVENING
-	_fireflies.visible = mode == Mode.EVENING
+		m.emitting = mode == Mode.DAY and not bugs_elsewhere
+		m.visible = mode == Mode.DAY and not bugs_elsewhere
+	_fireflies.emitting = mode == Mode.EVENING and not bugs_elsewhere
+	_fireflies.visible = mode == Mode.EVENING and not bugs_elsewhere
 	_dusk.visible = mode == Mode.EVENING
 	if mode != Mode.OFF:
 		# Start full rather than filling up from nothing.
