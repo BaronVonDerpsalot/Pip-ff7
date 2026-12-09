@@ -1,5 +1,7 @@
 # Recipe: the style browser
 
+Retired 2026-12-08: the screen style is settled (DECISIONS), and the browser is no longer updated. Kept for its gotchas, which apply to any batch of generated samples.
+
 The style browser in `tools/style_browser/` compares generated style samples with our paintings, for the style bake-off. Make the samples on ComfyUI (`comfy_queue.js`, see `comfyui.md`), build the page with `build.py` (one `"Label=folder"` per set; its docstring says how), publish it as an artifact, and read the person's picks from its database. To judge a single painting with Pip walking on it, use the style bench in `tools/style_test/` (its header says how to give an image its own path, depth and shapes).
 
 ## Gotchas
