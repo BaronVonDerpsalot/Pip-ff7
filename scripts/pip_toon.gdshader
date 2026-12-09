@@ -17,6 +17,22 @@ uniform vec3 tone_dark : source_color = vec3(0.58, 0.50, 0.55);
 uniform vec3 tone_mid : source_color = vec3(0.80, 0.76, 0.78);
 // Flat parts (the eyes) skip the bands.
 uniform bool flat_tone = false;
+// Creature kit states (KitCreature), all off by default so Pip is unchanged. inflate pushes the surface out
+// along its normals in model units (the Clog bloated, or drained when negative; the hull takes the same value).
+uniform float inflate = 0.0;
+// A glow (the firefly's tail-light, Mistle): 0 = none, 1 = full. It lifts the bands and lightens toward
+// glow_colour, over the whole body when glow_radius is 0, or fading out round glow_centre (model units).
+uniform float glow = 0.0;
+uniform vec3 glow_colour : source_color = vec3(0.85, 1.0, 0.45);
+uniform vec3 glow_centre = vec3(0.0);
+uniform float glow_radius = 0.0;
+
+varying vec3 local_pos;
+
+void vertex() {
+	VERTEX += normalize(NORMAL) * inflate;
+	local_pos = VERTEX;
+}
 
 void fragment() {
 	vec3 col = base_colour.rgb;
@@ -28,6 +44,13 @@ void fragment() {
 		float ndl = dot(normalize(NORMAL), l);
 		vec3 tone = ndl > edge_lit ? vec3(1.0) : (ndl > edge_mid ? tone_mid : tone_dark);
 		col *= tone;
+	}
+	if (glow > 0.0) {
+		float g = glow;
+		if (glow_radius > 0.0) {
+			g *= 1.0 - smoothstep(glow_radius * 0.35, glow_radius, distance(local_pos, glow_centre));
+		}
+		col = mix(col, glow_colour + col * 0.35, g);
 	}
 	ALBEDO = col;
 }
