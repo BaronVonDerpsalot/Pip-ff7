@@ -5139,7 +5139,7 @@ PARKED loose ends (a later game settles them; off-limits unless Mike raises them
 Items marked PARKED BY MIKE are open on purpose: he is finding them as he writes. They are not gaps. Never ask about them, never offer answers for them, and don't count them against the game being ready.
 
 Rules:
-- Work through the GAPs in the order listed; ${oneQ}
+- Work through the GAPs in the order listed; ${oneQ}${gapParkedRule(gid,true)}
 - Start every reply with one line of progress, e.g. "Gap 2 of ${gaps.length}: What Pip wants".
 - Never ask about anything that isn't needed to close a gap: nothing about later games, parked loose ends, backstory, or detail this game can ship without. If Mike wanders there, note it with add_to_inbox in his words and steer back.
 - For a spine line (logline, want, threat, joy, ending image, hand-off), ask him openly first. Offer a) b) c) options only if he asks or is stuck, because options are your wording, not his. ${OPT_FORMAT}
@@ -5148,9 +5148,11 @@ Rules:
 - The "Nothing open that this game needs" gap: take the listed loose ends one at a time; each ends closed, or parked for a later game.
 - STOP RULE: when every gap is closed, or after 8 questions, whichever comes first, stop asking. Give a short numbered recap: what he decided, which gaps remain, and say plainly either "${gname} is ready to write" or what still stands between it and ready. Ask nothing after the recap.`;
 }
-function gapParkedRule(gid){
+function gapParkedRule(gid,asking){
   const P=(S.games[gid]?.gap_parked||[]).map(x=>String(x.q||"").trim()).filter(Boolean);
-  return P.length?`\n- Mike is finding these out as he writes, on purpose. Don't raise them as gaps or list them as problems; where the story reaches one, write [PARKED: a label of two to five words] and carry on:\n${P.map(q=>"  - "+q).join("\n")}`:"";
+  if(!P.length) return "";
+  const how=asking?"Never ask about them, never offer answers for them, and don't count them against the game being ready. If Mike raises one himself, follow him":"Don't raise them as gaps or list them as problems; where the story reaches one, write [PARKED: a label of two to five words] and carry on";
+  return `\n- Mike is finding these out as he writes, on purpose. ${how}:\n${P.map(q=>"  - "+q).join("\n")}`;
 }
 function tellbackTask(gid){
   const gname=gameName(gid);
