@@ -16,6 +16,12 @@ uniform bool hang = false;      // pinned at the top edge instead (willow fronds
 uniform bool depth_mode = false;
 uniform sampler2D depth_map : filter_nearest;
 uniform vec2 piece_pos = vec2(0.0);
+// Leaning away from someone walking past (scripts/lean_away.gd sets these; push_amp 0 = off, as by default).
+// push_at is their feet on the screen. A stem leans away from them when they are beside its root, most at
+// about push_radius from them, and not at all right under them or far off.
+uniform float push_amp = 0.0;
+uniform vec2 push_at = vec2(-10000.0);
+uniform float push_radius = 90.0;
 
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 
@@ -40,6 +46,17 @@ void fragment() {
 		+ 0.15 * sin(t * 1.73 + phase * 0.7 - lag * 3.0);
 	float gust = mix(1.0, noise(TIME * 0.12 + phase * 3.1) * 1.4, gustiness);
 	float dx = amp * w * (lean + (1.0 - lean) * s) * gust;
+	if (push_amp > 0.0 && !hang) {
+		vec2 size = 1.0 / px;
+		float col = piece_pos.x + x - push_at.x;            // this column's distance from their feet, across
+		// Up and down: full strength while their feet are level with the lower half of the piece (where its
+		// roots are), falling off above and below that.
+		float dy = max(max(piece_pos.y + size.y * 0.5 - push_at.y, push_at.y - piece_pos.y - size.y - 10.0), 0.0);
+		float across = col / push_radius;
+		float near = exp(-dy * dy / (push_radius * push_radius * 0.5));
+		// Zero right at them, most a little to each side, gone further out: a parting.
+		dx += push_amp * w * across * 1.65 * exp(-across * across) * near;
+	}
 	vec2 uv = UV - vec2(dx * px.x, 0.0);
 	if (depth_mode) {
 		// Hard edge: blending two packed depths would make a third, wrong one.
