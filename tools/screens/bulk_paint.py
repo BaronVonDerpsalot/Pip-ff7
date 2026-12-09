@@ -196,11 +196,17 @@ def main():
     ap.add_argument("--seed", type=int, default=4102)
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--wide", help="WxH canvas for wide (W1) screens, e.g. 2304x1008; output is scaled to 1080 high")
+    ap.add_argument("--md", help="read entries from this file instead (same '### N. `id`' format); the style suffix still comes from screen-prompts.md")
+    ap.add_argument("--tall", action="store_true", help="paint the chosen ids tall, on screens-tall/<id>_depth.png")
+    ap.add_argument("--add", help="extra scene text for the chosen ids, put before Lighting:")
     ap.add_argument("--queue", type=int, default=3, help="prompts kept queued on the pod at once")
     a = ap.parse_args()
 
     suffix, entries = parse(open(MD, encoding="utf-8").read())
     entries = branching(entries)
+    if a.md:
+        extra = open(a.md, encoding="utf-8").read()
+        _, entries = parse("| Suffix | `x` |\n" + extra[extra.index("## Parked queue"):])
     if a.start:
         entries = entries[[e["id"] for e in entries].index(a.start):]
     if a.only:
@@ -208,6 +214,13 @@ def main():
         entries = [e for e in entries if e["id"] in want]
     if a.skip:
         entries = [e for e in entries if e["id"] not in a.skip.split(",")]
+    for e in entries:
+        if a.tall and e["shape"] != "tall":
+            e["shape"] = "tall"
+            if not e["scene"].startswith("A tall upright"):
+                e["scene"] = TALL_CAMERA + " " + e["scene"]
+        if a.add:
+            e["scene"] = e["scene"].replace("Lighting:", a.add.rstrip(".") + ". Lighting:", 1)
     for e in entries:
         e["prompt"] = with_sign(daylight(e["scene"]), e["sign"]) + " " + suffix
     if a.list:
