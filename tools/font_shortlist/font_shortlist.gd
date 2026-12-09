@@ -11,6 +11,14 @@ const PIP_AT := Vector2(1010, 700)
 
 ## Each candidate: its name, the font file (null = Godot's default, today's placeholder) and the weight for variable fonts.
 var fonts: Array[Dictionary] = [
+	# Round 2 (9 Dec): more fantasy, after Mike found round 1 too plain.
+	{"name": "IM Fell English (old printed storybook)", "file": "res://assets/fonts/imfellenglish/IMFellEnglish-Regular.ttf", "wght": 0},
+	{"name": "Almendra (medieval calligraphic)", "file": "res://assets/fonts/almendra/Almendra-Regular.ttf", "wght": 0},
+	{"name": "Fondamento (pen calligraphy)", "file": "res://assets/fonts/fondamento/Fondamento-Regular.ttf", "wght": 0},
+	{"name": "Macondo (whimsical fantasy)", "file": "res://assets/fonts/macondo/Macondo-Regular.ttf", "wght": 0},
+	{"name": "Eagle Lake (ornate calligraphy)", "file": "res://assets/fonts/eaglelake/EagleLake-Regular.ttf", "wght": 0},
+	{"name": "Uncial Antiqua (Celtic uncial)", "file": "res://assets/fonts/uncialantiqua/UncialAntiqua-Regular.ttf", "wght": 0},
+	# Round 1.
 	{"name": "Nunito (rounded sans)", "file": "res://assets/fonts/nunito/Nunito.ttf", "wght": 600},
 	{"name": "Alegreya (storybook serif)", "file": "res://assets/fonts/alegreya/Alegreya.ttf", "wght": 500},
 	{"name": "Patrick Hand (hand-lettered)", "file": "res://assets/fonts/patrickhand/PatrickHand-Regular.ttf", "wght": 0},
