@@ -1,0 +1,220 @@
+extends RhythmStage
+## Conducting the frog choir (throwaway rhythm prototype, Later: Minigames). Four sections sit on a log, left to
+## right: basses, tenors, altos, sopranos, cued with left, down, up and right. Cues slide along the strip at the
+## top; press a section's direction as its cue crosses the line and that section sings for two bars. Cue the
+## wrong section, or wave at one with no cue, and the whole choir stops and stares at Pip for two beats.
+## The frogs are drawn shapes for now; the creature kit's live frogs can replace them later.
+
+const LANES := ["left", "down", "up", "right"]
+const ACTIONS := {"left": "move_left", "down": "move_down", "up": "move_up", "right": "move_right"}
+const NAMES := ["Basses", "Tenors", "Altos", "Sopranos"]
+const COLOURS := [Color(0.35, 0.6, 0.3), Color(0.5, 0.75, 0.35), Color(0.55, 0.8, 0.55), Color(0.7, 0.85, 0.4)]
+const SIZES := [1.35, 1.12, 1.0, 0.85]
+const WAVES := ["saw", "square", "pulse", "pulse"]
+## The chord on each bar (C, Am, F, G), one midi note per section.
+const CHORDS := [[36, 55, 60, 64], [33, 57, 60, 64], [29, 57, 60, 65], [31, 55, 59, 62]]
+## How long a cued section sings, in beats.
+const SING_BEATS := 8
+const STARE_BEATS := 2.0
+const PLAYHEAD_X := 420.0
+const CUE_SPEED := 150.0
+const INTRO := 8
+
+## Cues as [beat, section]: one string per bar, one character per beat, 0–3 for a section, "." for none.
+const SCORE := [
+	"0...", "1...", "2...", "3...",
+	"....", "0.2.", "1...", "3...",
+	"0.1.", "..2.", "3...", "....",
+	"0...", "21..", "3...", "0123",
+	"....", "3.2.", "1.0.", "....",
+]
+
+var _cues: Array = []  # [beat, section, state]
+var _singing: Array[float] = [-100.0, -100.0, -100.0, -100.0]  # the beat each section stops singing
+var _stare_until := -100.0
+var _croaks := {}
+var _voices: Array[AudioStreamPlayer] = []
+var _pip: AnimatedSprite2D
+var _end_beat := 0.0
+var _over := false
+var _mouth: Array[float] = [0.0, 0.0, 0.0, 0.0]
+
+
+func _ready() -> void:
+	backdrop = load("res://assets/screens/stream/stream_bg.jpg")
+	super()
+	for bar in SCORE.size():
+		var s: String = SCORE[bar]
+		for i in s.length():
+			if s[i] != ".":
+				_cues.append([INTRO + bar * 4 + i, int(s[i]), ""])
+	_end_beat = INTRO + SCORE.size() * 4 + 4
+	for k in 4:
+		var v := AudioStreamPlayer.new()
+		v.volume_db = -4.0
+		add_child(v)
+		_voices.append(v)
+		for chord: Array in CHORDS:
+			var key := "%d:%d" % [k, chord[k]]
+			_croaks[key] = ChipSynth.one_shot(WAVES[k], chord[k], 0.32, 0.55)
+	_pip = AnimatedSprite2D.new()
+	_pip.sprite_frames = load("res://assets/pip/pip_frames.tres")
+	_pip.offset = Vector2(0, -117)
+	_pip.position = Vector2(960, 1075)
+	_pip.scale = Vector2(1.05, 1.05)
+	_pip.animation = &"idle_up"
+	_pip.play()
+	add_child(_pip)
+	clock.use_song({
+		"bpm": 90, "beats": 16,
+		"tracks": [
+			{"wave": "tri", "vol": 0.3, "notes": ChipSynth.notes_from("c---a---f---g---", 1.0, 2)},
+			{"wave": "hat", "vol": 0.15, "notes": ChipSynth.notes_from(".x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x", 0.5)},
+			{"wave": "kick", "vol": 0.35, "notes": ChipSynth.notes_from("x.x.x.x.x.x.x.x.", 1.0)},
+		],
+	})
+	clock.start()
+
+
+func _on_beat(n: int) -> void:
+	super(n)
+	if n < _stare_until:
+		return
+	var chord: Array = CHORDS[(n / 4) % 4]
+	for k in 4:
+		if n < _singing[k]:
+			_voices[k].stream = _croaks["%d:%d" % [k, chord[k]]]
+			_voices[k].play()
+			_mouth[k] = 1.0
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	for k in 4:
+		_mouth[k] = maxf(0.0, _mouth[k] - delta * 3.0)
+	var b := clock.beat_now()
+	clock.player.volume_db = lerpf(clock.player.volume_db, -26.0 if b < _stare_until else clock.volume_db, minf(1.0, delta * 10.0))
+	if _over:
+		return
+	var late := BeatClock.GOOD / clock.seconds_per_beat()
+	for c: Array in _cues:
+		if c[2] == "" and b > c[0] + late:
+			c[2] = "miss"
+			show_judgement("miss", _section_pos(c[1]) + Vector2(0, -170))
+	if b > _end_beat:
+		_over = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	super(event)
+	if _over:
+		if event.is_action_pressed("talk"):
+			get_tree().reload_current_scene()
+		return
+	for k in 4:
+		if event.is_action_pressed(ACTIONS[LANES[k]]):
+			_cue(k)
+
+
+func _cue(section: int) -> void:
+	var b := clock.beat_now()
+	_pip.animation = &"idle_upright"
+	_pip.flip_h = section < 2
+	var tw := create_tween()
+	tw.tween_property(_pip, "rotation", -0.12 if section < 2 else 0.12, 0.05)
+	tw.tween_property(_pip, "rotation", 0.0, 0.2)
+	# The cue nearest now, if there's one close enough to have meant.
+	var near: Array = []
+	for c: Array in _cues:
+		if c[2] == "" and absf(c[0] - b) * clock.seconds_per_beat() <= BeatClock.GOOD * 1.8:
+			if near.is_empty() or absf(c[0] - b) < absf(near[0] - b):
+				near = c
+	if near.is_empty() or near[1] != section:
+		_stare(section)
+		return
+	var j := clock.judge(near[0])
+	near[2] = "hit" if j[0] != "miss" else "miss"
+	show_judgement(j[0], _section_pos(section) + Vector2(0, -170))
+	if j[0] != "miss":
+		_singing[section] = roundf(near[0]) + SING_BEATS
+
+
+## Everyone stops and stares at Pip.
+func _stare(section: int) -> void:
+	var b := clock.beat_now()
+	_stare_until = b + STARE_BEATS
+	for k in 4:
+		_singing[k] = -100.0
+	show_judgement("miss", _section_pos(section) + Vector2(0, -170))
+	shake(0.4)
+
+
+func _section_pos(k: int) -> Vector2:
+	return Vector2(360 + k * 400, 700)
+
+
+func _draw() -> void:
+	var b := clock.beat_now()
+	var staring := b < _stare_until
+	# The log.
+	draw_rect(Rect2(120, 720, 1680, 70), Color(0.42, 0.28, 0.16))
+	draw_rect(Rect2(120, 720, 1680, 14), Color(0.55, 0.38, 0.22))
+	for k in 4:
+		var centre := _section_pos(k)
+		var on: bool = b < _singing[k]
+		for f in 3:
+			var p := centre + Vector2((f - 1) * 110 * SIZES[k], (8 if f == 1 else 0))
+			_frog(p, SIZES[k], COLOURS[k], _mouth[k] if on else 0.0, staring)
+		draw_arrow(centre + Vector2(0, 190), LANES[k], 30.0, Color(1, 1, 1, 0.85))
+		text_at(NAMES[k], centre + Vector2(0, 250), 30, Color(1, 1, 1, 0.8), 6)
+		if on:
+			text_at("♪", centre + Vector2(140, -150 - 20 * _mouth[k]), 54, Color(1, 1, 0.8, 0.5 + 0.5 * _mouth[k]))
+	# The score strip: cues slide left to the line.
+	draw_rect(Rect2(0, 150, 1920, 120), Color(0, 0, 0, 0.45))
+	draw_line(Vector2(PLAYHEAD_X, 140), Vector2(PLAYHEAD_X, 280), Color(1, 0.9, 0.5, 0.6 + 0.4 * pulse), 6.0)
+	for c: Array in _cues:
+		if c[2] == "hit":
+			continue
+		var x: float = PLAYHEAD_X + (c[0] - b) * CUE_SPEED
+		if x < -60.0 or x > 1980.0:
+			continue
+		var col: Color = COLOURS[c[1]].lightened(0.3)
+		if c[2] == "miss":
+			col = col.darkened(0.6)
+		draw_circle(Vector2(x, 210), 46, Color(0, 0, 0, 0.5))
+		draw_arrow(Vector2(x, 210), LANES[c[1]], 36.0, col)
+	if staring:
+		text_at("...the choir stops and stares.", Vector2(960, 380), 50, Color(1, 0.8, 0.8))
+	elif b < INTRO:
+		var left := ceili(INTRO - b)
+		text_at("Raise your baton..." if left > 4 else str(left), Vector2(960, 380), 64 if left <= 4 else 44, Color(1, 0.9, 0.6))
+	if _over:
+		draw_rect(Rect2(0, 0, 1920, 1080), Color(0, 0, 0, 0.55))
+		text_at("Bravo!", Vector2(960, 420), 90, Color(1, 0.9, 0.5))
+		text_at("Score %d" % score, Vector2(960, 540), 60)
+		text_at(tally(), Vector2(960, 630), 36, Color(1, 1, 1, 0.85))
+		text_at("A / Space: conduct again", Vector2(960, 740), 34, Color(1, 1, 1, 0.7))
+	draw_hud("Conducting the frog choir", "D-pad / arrows: cue a section")
+
+
+## One frog: body, eye bumps (pupils on Pip when staring), and a mouth that opens when it sings.
+func _frog(at: Vector2, size: float, colour: Color, mouth: float, staring: bool) -> void:
+	var s := 46.0 * size
+	_ellipse(at + Vector2(0, -s * 0.2), Vector2(s * 1.15, s * 0.95 + mouth * s * 0.12), colour)
+	_ellipse(at + Vector2(0, -s * 0.05), Vector2(s * 0.8, s * 0.6), colour.lightened(0.35))
+	var look := (Vector2(960, 1000) - at).normalized() * s * 0.09 if staring else Vector2(0, -s * 0.02)
+	for side: float in [-1.0, 1.0]:
+		var e := at + Vector2(side * s * 0.55, -s * 1.0)
+		draw_circle(e, s * 0.36, colour)
+		draw_circle(e, s * 0.26, Color(1, 1, 0.92))
+		draw_circle(e + look, s * (0.15 if staring else 0.12), Color(0.08, 0.06, 0.05))
+	if mouth > 0.02:
+		_ellipse(at + Vector2(0, -s * 0.35), Vector2(s * 0.42, s * 0.32 * mouth), Color(0.35, 0.08, 0.1))
+	else:
+		draw_arc(at + Vector2(0, -s * 0.55), s * 0.5, 0.5, PI - 0.5, 12, Color(0.15, 0.2, 0.1), 4.0)
+
+
+func _ellipse(at: Vector2, radii: Vector2, colour: Color) -> void:
+	draw_set_transform(at, 0.0, Vector2(radii.x / radii.y, 1.0))
+	draw_circle(Vector2.ZERO, radii.y, colour)
+	draw_set_transform(Vector2.ZERO)
