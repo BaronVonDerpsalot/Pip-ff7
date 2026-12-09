@@ -38,6 +38,7 @@
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_17.png" id="auto_bank_17"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_18.png" id="auto_bank_18"]
 [ext_resource type="Script" path="res://scripts/screen_motion.gd" id="motion_script"]
+[ext_resource type="Script" uid="uid://de15khvl4ng30" path="res://scripts/screen_fx.gd" id="fx_script"]
 [ext_resource type="Shader" path="res://scripts/motion_water.gdshader" id="motion_water"]
 [ext_resource type="Shader" path="res://scripts/motion_sway.gdshader" id="motion_sway"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/plate.png" id="motion_plate"]
@@ -595,3 +596,5 @@ facing = Vector2(-1, 1)
 
 [node name="PostPass" type="Node" parent="."]
 script = ExtResource("look_post")
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
