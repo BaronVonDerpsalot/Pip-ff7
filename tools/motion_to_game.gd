@@ -7,7 +7,8 @@ class_name MotionToGame
 ## It edits the .tscn as text (loading and re-saving a screen headless drops its script and uids) and adds,
 ## right after Background:
 ##   Loop/SubViewport/Plate     the clean plate, rippling where the water mask is white
-##   Loop/SubViewport/Sway_<k>  each cut-out piece, swaying from its bottom edge
+##   Loop/SubViewport/Sway_<k>  each cut-out piece, swaying from its bottom edge (top edge if it hangs;
+##                              glinting if the manifest marks it)
 ## Running it again replaces everything it added (ids and nodes starting "motion_" / under Loop) and touches
 ## nothing else. Tuning made by hand on those nodes is lost.
 
@@ -74,6 +75,9 @@ static func build(screen: String, include_sway: bool = true, scene: String = "")
 			if p.get("hang", false):
 				amp = clampf(float(r[3]) / 25.0, 8.0, 24.0)
 				extra = "\nshader_parameter/hang = true\nshader_parameter/stiffness = 1.2"
+			# Leaves that glint as they turn (tools/segment/auto_motion.py marks tree canopies).
+			if p.get("glint", false):
+				extra += "\nshader_parameter/glint = 0.08"
 			sub.append('[sub_resource type="ShaderMaterial" id="motion_sway_mat_%d"]\nshader = ExtResource("motion_sway")\nshader_parameter/amp = %.1f\nshader_parameter/phase = %.1f\nshader_parameter/speed = %.2f%s' % [n, amp, n * 1.7, tempo, extra])
 			nodes.append('[node name="Sway_%d" type="Sprite2D" parent="Loop/SubViewport"]\nmaterial = SubResource("motion_sway_mat_%d")\nposition = Vector2(%d, %d)\ntexture = ExtResource("motion_sway_%d")\ncentered = false' % [n, n, r[0], r[1], n])
 
