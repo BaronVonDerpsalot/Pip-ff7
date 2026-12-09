@@ -349,12 +349,32 @@ func _apply_live_3d() -> void:
 		_face(heading)
 
 
+## Angles, in degrees either side of the step, that Pip tries when the walk area's edge blocks him. Each turned
+## step is shortened by the cosine of its angle, roughly the step's share along an edge that slants that much,
+## so he glides along a slanted edge (such as the boardwalk's way into its far exit) instead of catching on it,
+## and still stops dead against an edge he walks straight into.
+const SLIDE_ANGLES: Array[float] = [30.0, 45.0, 60.0, 75.0]
+
+
 func _move(step: Vector2) -> void:
 	if screen == null:
 		position += step
 		return
 	# Try the full step, then slide along the edge on one axis.
-	for candidate in [position + step, position + Vector2(step.x, 0), position + Vector2(0, step.y)]:
+	var candidates: Array[Vector2] = [position + step]
+	if step.x != 0.0:
+		candidates.append(position + Vector2(step.x, 0))
+	if step.y != 0.0:
+		candidates.append(position + Vector2(0, step.y))
+	# Then turn the step a little either way, so a slanted edge doesn't stop him. A turned step is kept to about
+	# two pixels (at most twice the step), because the walk area is looked up per pixel, and a shorter one stalls
+	# on the corners of its staircase edge.
+	for degrees in SLIDE_ANGLES:
+		var turn := deg_to_rad(degrees)
+		var length := maxf(step.length() * cos(turn), minf(step.length() * 2.0, 2.0))
+		candidates.append(position + step.normalized().rotated(turn) * length)
+		candidates.append(position + step.normalized().rotated(-turn) * length)
+	for candidate in candidates:
 		if screen.is_walkable(candidate):
 			position = candidate
 			return
