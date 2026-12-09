@@ -50,6 +50,15 @@ Villagers are Meshy rigged models (DECISIONS 2026-11-20), drawn live in the game
 5. Check by rendering: in the cloud, `xvfb-run` with `--rendering-method gl_compatibility --rendering-driver opengl3` renders the game for real, so a probe script can save the screen and each viewport to PNG (2026-12-08). Judge the colours on Mike's PC, because the cloud uses the compatibility renderer.
 6. Hypnotised swirls: set `live_eyes` (the eye centres in the .glb's bind pose), `live_eyes_facing` and `live_eye_size` on the villager (see `scenes/mole.tscn`). `villager_swirl.gdshader` draws the swirls on the head bone, and they shrink away when he wakes.
 
+### The creature kit (side track, DECISIONS 2026-12-09)
+The Pip 2 cast is made as a kit in Meshy, from the cloud with the `meshy-3d-generation` skill. Models are in `assets/creatures/<name>/`, and `scenes/creature_lineup.tscn` stands them all next to Pip with his look (run it with F6).
+1. Concept first: `image-to-image` with `nano-banana-pro`, the mole's render as the reference image and the Story Room's "Must show" as the prompt, ending "same art style as the reference… plain white background". Bipeds get "A-pose" in the prompt and `--pose-mode a-pose` on the model. About 9 credits.
+2. `image-to-3d --input-task-id <concept>` textured (30), then `remesh --target-polycount 12000` (5): a standard model is 1–2 million triangles, and rigging refuses anything over 380,000. Then `rigging` the remesh (5) for bipeds; its walking `.glb` is the game's model.
+3. A family is one rigged body: `retexture --input-task-id <the remesh> --enable-original-uv true` (10) gives a skin on the same UVs, so the game swaps the base colour on the one rig (`assets/creatures/frog/skins/`). Build is width and height scaling per instance.
+4. Props come as a sheet: one concept of several props in a row, none touching, one model, then `tools/split_prop_sheet.py` cuts it into one `.glb` per prop. Meshy can reorder or mirror the row, so check the order before naming.
+5. Slim each model with `tools/slim_meshy_glb.py <in> <out> 1024 <name>`.
+Gotchas: in the cloud, the Meshy CLI needs `NODE_USE_ENV_PROXY=1` and `NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt` (Node's fetch ignores the proxy), and the cloud environment needs api.meshy.ai, www.meshy.ai and assets.meshy.ai allowed. Meshy's rig bones have no `mixamorig_` prefix (`Head`, `Spine02`, `LeftHand`), and a skinned Meshy mesh's AABB is already its drawn size, though its armature is scaled 0.01.
+
 The mole's sprite sheets (`assets/mole/`) stay in the repo as the fallback: clear `live_model` and he's back on them. To render sheets for a villager the old way: import the Meshy `.glb` into a copy of `pip_sketchtest.blend`, give it the toon material and link it into `PipLA`, scale the armature, anchor on the rig's origin, sample the walk at 8 times, render five directions by turning the armature, and grain with `grain.py` at `make_grain(size=400)`. The mole's work file is `kept-assets/blender/villager_mole_trial.blend`.
 
 ## Gotchas

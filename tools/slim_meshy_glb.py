@@ -1,9 +1,11 @@
 # Slims a Meshy .glb for the game: keeps mesh, rig and clips, drops the normal and metal/roughness maps
-# (the toon fill ignores them) and shrinks the base colour. Usage: python3 -I tools/slim_meshy_glb.py in.glb out.glb 1024
+# (the toon fill ignores them) and shrinks the base colour.
+# Usage: python3 -I tools/slim_meshy_glb.py in.glb out.glb 1024 [name]  (name labels the material and image; default mole)
 # Recipe: docs/recipes/pip-blender.md, "Other characters".
 import json,struct,io,sys
 from PIL import Image
 src,dst,size=sys.argv[1],sys.argv[2],int(sys.argv[3])
+name=sys.argv[4] if len(sys.argv)>4 else 'mole'
 f=open(src,'rb').read()
 jl=struct.unpack('<I',f[12:16])[0]; j=json.loads(f[20:20+jl])
 binstart=20+jl+8; bin_=f[binstart:]
@@ -27,10 +29,10 @@ for a in j['accessors']:
     if 'bufferView' in a: a['bufferView']=remap[a['bufferView']]
     if 'sparse' in a: raise SystemExit('sparse')
 j['bufferViews']=newviews
-j['images']=[{'bufferView':imgview,'mimeType':'image/png','name':'mole_base'}]
+j['images']=[{'bufferView':imgview,'mimeType':'image/png','name':name+'_base'}]
 j['textures']=[{'source':0,**({'sampler':j['textures'][0]['sampler']} if 'sampler' in j['textures'][0] else {})}]
 m=j['materials'][0]; m.pop('normalTexture',None); m['pbrMetallicRoughness']={'baseColorTexture':{'index':0},'metallicFactor':0.0,'roughnessFactor':1.0}
-m['name']='mole_body'
+m['name']=name+'_body'
 j['buffers']=[{'byteLength':len(out)}]
 js=json.dumps(j,separators=(',',':')).encode()
 while len(js)%4: js+=b' '
