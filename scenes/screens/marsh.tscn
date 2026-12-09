@@ -385,12 +385,12 @@ position = Vector2(309, 1005)
 texture = ExtResource("motion_sway_23")
 centered = false
 
-[node name="PuddleSplashes" type="Node2D" parent="."]
-script = ExtResource("look_splashes")
-puddles = Array[Vector4]([Vector4(1262, 930, 78, 26), Vector4(1080, 830, 52, 18), Vector4(870, 700, 46, 15)])
-
 [node name="World" type="Node2D" parent="." unique_id=1469137363]
 y_sort_enabled = true
+
+[node name="PuddleSplashes" type="Node2D" parent="World"]
+script = ExtResource("look_splashes")
+puddles = Array[Vector4]([Vector4(1262, 930, 78, 26), Vector4(1080, 830, 52, 18), Vector4(870, 700, 46, 15)])
 
 [node name="Pip" parent="World" unique_id=1983619796 instance=ExtResource("4_pip")]
 position = Vector2(1200, 985)

@@ -1,8 +1,8 @@
 extends Node2D
 ## Puddle splashes (Later: Look and polish). A few shallow puddles lie on the path; when Pip steps into one
 ## (or into the screen's own water, from its shader-motion masks) droplets fly up and rings spread across the
-## water. Running throws bigger splashes. Drawn between the painting and the characters, so hide-Pip shapes
-## cover them as they cover him. A trial: off when the screen loads (`enabled`), F5 turns it on and off.
+## water. Running throws bigger splashes. Lives first among the characters (under World, at y 0, so the y-sort
+## draws it behind them all), so hide-Pip shapes cover it as they cover him. A trial: off when the screen loads (`enabled`), F5 turns it on and off.
 
 @export var enabled := false:
 	set(value):
@@ -33,7 +33,7 @@ var _setup_done := false
 
 func _ready() -> void:
 	LookTrial.add_key(TOGGLE, KEY_F5)
-	_screen = get_parent() as Screen
+	_screen = owner as Screen
 	var white := Image.create(8, 8, false, Image.FORMAT_RGBA8)
 	white.fill(Color.WHITE)
 	var tex := ImageTexture.create_from_image(white)
