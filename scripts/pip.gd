@@ -33,6 +33,13 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 
 ## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
 ## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
+## Boiling paper (live 3D only): his paper grain jumps every time his lines boil, so the paper redraws with
+## them. Untick to compare with still paper. Live 3D villagers have the same setting.
+@export var boil_paper := true:
+	set(value):
+		boil_paper = value
+		if _live:
+			_live.boil_paper = value
 @export_range(0, 3) var live_3d := 1:
 	set(value):
 		live_3d = value
@@ -335,6 +342,7 @@ func _apply_live_3d() -> void:
 		if _live == null:
 			_live = PipLive3D.new()
 			_live.name = "Live3D"
+			_live.boil_paper = boil_paper
 			add_child(_live)
 			_live.make_frames(_sprite_frames)
 		_live.lines = (live_3d - 1) as PipLive3D.Lines

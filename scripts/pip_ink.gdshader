@@ -15,6 +15,9 @@ uniform float grain_strength = 0.15;
 uniform float grain_norm = 1.0;
 // How many times the 320px grain tiles across the frame: 1 for Pip, frame / 320 for bigger characters, so the grain stays the same size.
 uniform float grain_tiles = 1.0;
+// Boiling paper: the grain jumps to a new spot each time the lines boil (seed below), so the paper shimmers
+// in step with the line redraw, like hand-drawn frames each drawn on a fresh sheet.
+uniform bool boil_paper = false;
 // Watercolour blotch (Blender: noise scale 2.2 into a ramp from 0.86 to 1.04).
 uniform float blotch_scale = 2.2;
 uniform vec3 blotch_low = vec3(0.86, 0.82, 0.84);
@@ -85,7 +88,11 @@ void fragment() {
 	vec3 col = texture(screen_tex, uv).rgb;
 	float blotch = smoothstep(0.3, 0.7, fbm(uv * blotch_scale * 2.0 + vec2(3.1, 7.7)));
 	col *= mix(blotch_low, blotch_high, blotch);
-	float g = texture(grain_tex, uv * grain_tiles).r;
+	vec2 grain_uv = uv * grain_tiles;
+	if (boil_paper) {
+		grain_uv += vec2(hash2(vec2(seed, 0.37)), hash2(vec2(1.91, seed)));
+	}
+	float g = texture(grain_tex, grain_uv).r;
 	col *= (1.0 - grain_strength * (1.0 - g)) / grain_norm;
 
 	float line = 0.0;

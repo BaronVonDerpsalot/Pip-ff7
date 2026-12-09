@@ -78,6 +78,8 @@ var _sector := 2
 var _pip: Node2D
 var _box: DialogueBox
 var state := State.AWAKE
+## Boiling paper on the live model, as Pip.boil_paper: the grain jumps each time the lines boil.
+@export var boil_paper := true
 var _walking_to: Variant = null
 var _sway: Tween
 var _live: VillagerLive3D
@@ -99,6 +101,7 @@ func _ready() -> void:
 		_live.eyes = live_eyes
 		_live.eyes_facing = live_eyes_facing
 		_live.eye_size = live_eye_size
+		_live.boil_paper = boil_paper
 		add_child(_live)
 		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
 	if hypnotised:
