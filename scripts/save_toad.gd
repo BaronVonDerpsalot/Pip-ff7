@@ -2,9 +2,10 @@ class_name SaveToad
 extends Villager
 ## The save toad (Later: Creatures and world card "Saves, done as an object in the world (a confused toad, a
 ## shrine that's too small) rather than a menu"). A villager who is a save point: talk to him and, once his
-## lines are done, the run is saved where Pip stands (SaveGame). He's a little confused: now and then he loses
-## track of Pip and stares off somewhere else, and a question mark bobs over his head until he's been spoken to.
-## The first time he plays `conversation`; once there's a save, `conversation_again`.
+## lines are done, he asks which slot to remember Pip in (SaveMenu) and saves the run there (SaveGame). He's a
+## little confused: now and then he loses track of Pip and stares off somewhere else, and a question mark bobs
+## over his head until he's been spoken to. The first time he plays `conversation`; once any slot holds a save,
+## `conversation_again`.
 
 @export var conversation_again := "save_toad_again"
 ## Seconds between his lapses, at random in this range, and how long each lasts.
@@ -63,13 +64,22 @@ func _face_pip(force: bool) -> void:
 
 func _talk(id: String) -> void:
 	_lapse_left = 0.0
-	await super._talk(conversation_again if SaveGame.has_save() else id)
+	var known := false
+	for slot in range(1, SaveGame.SLOTS + 1):
+		known = known or SaveGame.has_save(slot)
+	await super._talk(conversation_again if known else id)
 	if screen == null:
 		return
-	var ok := SaveGame.save(screen)
-	_mark.visible = false
-	_hop()
-	_show_saved("Remembered" if ok else "He forgot (couldn't write the save)")
+	var menu := SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE)
+	var slot: int = await menu.closed
+	if menu.failed:
+		_show_saved("He forgot (couldn't write the save)")
+	elif slot < 0:
+		_show_saved("...never mind, then")
+	else:
+		_mark.visible = false
+		_hop()
+		_show_saved("Remembered (slot %d)" % slot)
 
 
 ## A small word over the toad that rises and fades: the only sign of the save besides his lines.
