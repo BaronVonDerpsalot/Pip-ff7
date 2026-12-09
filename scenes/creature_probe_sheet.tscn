@@ -299,6 +299,11 @@ script = ExtResource("1_kit")
 creature = "general"
 height = 3.0
 
+[node name="The Mushroom King (Pip 1)" type="Node3D" parent="Giants"]
+script = ExtResource("1_kit")
+creature = "mushroom_king"
+height = 3.4
+
 [node name="Murk" type="Node3D" parent="."]
 
 [node name="Pip" type="Node3D" parent="Murk"]
