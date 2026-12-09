@@ -1,3 +1,4 @@
+@tool
 class_name VillagerLook
 extends RefCounted
 ## Villager variation kit, colour half: gives a kit body (a Meshy Mixamo-rigged .glb) the recolour material
@@ -151,3 +152,80 @@ static func apply(gi: GeometryInstance3D, skin_row: int, cloth_row: int, cut: St
 	gi.set_instance_shader_parameter("sleeves", c[2])
 	gi.set_instance_shader_parameter("front_only", c[3])
 	gi.set_instance_shader_parameter("belt_at", c[4])
+
+
+## Tint by area (creature kit): gives one creature's fill (pip_toon.gdshader) a colour per area of its body,
+## for a muddy green toad with a reddish belly. The areas are keyed from the body's own texture as the crowd's
+## fur and belly are (the fur's colour is found by looking at the texture), or come from a mask painted on the
+## model's UVs (red fur, green belly, blue markings; tools/creature_area_mask.py makes a first one to paint
+## over). A colour with alpha 0 leaves its area as it is; `reach` is how far from the fur's colour still counts
+## as fur (0 picks it by looking too).
+static func tint_areas(mat: ShaderMaterial, tex: Texture2D, fur: Color, belly: Color, marking: Color,
+		mask: Texture2D = null, reach := 0.0) -> void:
+	var key := fur_key_of(tex)
+	mat.set_shader_parameter("area_mode", 2 if mask else 1)
+	if mask:
+		mat.set_shader_parameter("area_mask", mask)
+	mat.set_shader_parameter("fur_key", key)
+	mat.set_shader_parameter("fur_reach", reach if reach > 0.0 else float(key.a))
+	mat.set_shader_parameter("fur_colour", fur)
+	mat.set_shader_parameter("belly_colour", belly)
+	mat.set_shader_parameter("marking_colour", marking)
+
+
+static var _fur_keys := {}
+
+
+## The body's fur colour, found from its texture: the commonest colour among its mid-bright, coloured texels
+## (pale belly and dark eyes left out). Its alpha carries how widely that colour varies, as a fur reach.
+static func fur_key_of(tex: Texture2D) -> Color:
+	if tex == null:
+		return Color(0.44, 0.5, 0.44, 0.22)
+	if _fur_keys.has(tex):
+		return _fur_keys[tex]
+	var img := tex.get_image()
+	if img == null:
+		return Color(0.44, 0.5, 0.44, 0.22)
+	if img.is_compressed():
+		img.decompress()
+	img.resize(96, 96, Image.INTERPOLATE_NEAREST)
+	var bins := {}
+	var texels: Array[Color] = []
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			var sat := maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
+			if l < 0.12 or l > 0.8 or sat < 0.05:
+				continue
+			texels.append(c)
+			var ch := _chroma(c)
+			var b := Vector2i(floori(ch.x / 0.025), floori(ch.y / 0.025))
+			bins[b] = bins.get(b, 0) + 1
+	var key := Color(0.44, 0.5, 0.44, 0.22)
+	if not bins.is_empty():
+		var best: Vector2i = bins.keys()[0]
+		for b: Vector2i in bins:
+			if bins[b] > bins[best]:
+				best = b
+		var centre := (Vector2(best) + Vector2(0.5, 0.5)) * 0.025
+		# The key is the mean of the texels near the peak; the reach covers the spread of the colours
+		# within a few bins of it, so a fur that runs from red to orange still counts as one.
+		var sum := Vector3.ZERO
+		var n := 0
+		var spread := 0.0
+		for c in texels:
+			var d := _chroma(c).distance_to(centre)
+			if d < 0.05:
+				sum += Vector3(c.r, c.g, c.b)
+				n += 1
+				spread += d
+		sum /= maxf(n, 1)
+		key = Color(sum.x, sum.y, sum.z, clampf(spread / maxf(n, 1) * 4.0 * 3.0, 0.28, 0.45))
+	_fur_keys[tex] = key
+	return key
+
+
+static func _chroma(c: Color) -> Vector2:
+	var s := maxf(c.r + c.g + c.b, 0.001)
+	return Vector2(c.r / s, c.g / s)
