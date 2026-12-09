@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/market_crowd_test.tscn" id="1_crowd"]
+[ext_resource type="Script" path="res://scripts/market_crowd_variety.gd" id="2_variety"]
+
+[node name="MarketCrowdVariety" instance=ExtResource("1_crowd")]
+script = ExtResource("2_variety")
+crowd = 50
