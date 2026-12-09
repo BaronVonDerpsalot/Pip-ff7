@@ -196,7 +196,9 @@ func _foe_turn() -> void:
 	pip_hp = maxi(pip_hp - dmg, 0)
 	_pip_bar.value = pip_hp
 	_flash(_pip_sprite, Color(2.4, 0.6, 0.5))
-	Combat.rumble(0.6, 0.9, 0.2)
+	Feel.rumble(&"hurt")
+	Feel.hit_stop(0.08)
+	Feel.shake(0.45)
 	await _shake(_pip_sprite)
 	if defence > 0 and randf() < 0.5:
 		await _say("Pip's puffed-up fluff softened the blow.")
@@ -206,7 +208,9 @@ func _hurt_foe(dmg: int, lunge := true) -> void:
 	foe_hp = maxi(foe_hp - dmg, 0)
 	_foe_bar.value = foe_hp
 	_flash(_foe_sprite)
-	Combat.rumble(0.4, 0.2, 0.1)
+	Feel.rumble(&"heavy" if foe_hp <= 0 else &"hit")
+	Feel.hit_stop(0.12 if foe_hp <= 0 else 0.06)
+	Feel.shake(0.6 if foe_hp <= 0 else 0.25)
 	var t := create_tween()
 	t.tween_property(_foe_live, "squash", -0.3, 0.06)
 	t.tween_property(_foe_live, "squash", 0.0, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
@@ -283,7 +287,7 @@ func _show_menu() -> void:
 # --- Little animations ---
 
 func _flash(who: CanvasItem, colour := Color(2.6, 2.6, 2.6)) -> void:
-	who.modulate = colour
+	who.modulate = GameSettings.flash_colour(colour)
 	create_tween().tween_property(who, "modulate", Color.WHITE, 0.3)
 
 

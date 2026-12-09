@@ -63,11 +63,13 @@ const PLACEHOLDER_FLASH := {"walk": Color(1.6, 1.6, 1.6), "run": Color(1.8, 1.25
 signal farted(at: Vector2)
 
 const FART_SOUND := "res://assets/pip/fart.wav"
-## The pad's buzz for a fart, step by step: [weak motor, strong motor, seconds]. A low thump, then a flutter
-## that tails off. The weak motor is the fast, buzzy one; the strong one is the deep rumble.
-const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.8, 0.0, 0.07], [0.35, 0.2, 0.09], [0.45, 0.0, 0.2]]
-## How hard a fart rumbles the pad (0 = no rumble).
+## How hard a fart rumbles the pad (0 = no rumble), on top of the Rumble setting. The buzz itself is Feel's
+## "fart" profile: a low thump, then a flutter that tails off.
 @export_range(0.0, 1.0) var fart_rumble := 1.0
+## How hard a fart shakes the screen (0..1), and how long it holds the moment, in seconds. Both follow the
+## Screen shake and Hit-stop settings (Options).
+@export_range(0.0, 1.0) var fart_shake := 0.35
+@export var fart_hold := 0.06
 
 var facing := "down"
 ## "idle", "creep", "walk" or "run".
@@ -87,6 +89,8 @@ var _live: PipLive3D
 var _sprite_frames: SpriteFrames
 ## Seconds he's been left alone (standing idle, not talking or farting).
 var _idle_for := 0.0
+## Squash, stretch, dust and footfalls on his walk and run (the Juicy walk and run setting).
+var _juice: PipJuice
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -98,6 +102,11 @@ func _ready() -> void:
 	_sprite_frames = sprite.sprite_frames
 	sprite.play("idle_down")
 	_apply_live_3d()
+	GameSettings.ensure()
+	_juice = PipJuice.new()
+	_juice.name = "Juice"
+	_juice.pip = self
+	add_child(_juice)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -108,6 +117,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not talking and not farting and not ScreenChanger.busy:
 		get_viewport().set_input_as_handled()
 		fart()
+	if event.is_action_pressed(GameSettings.OPTIONS_ACTION) and not event.is_echo() and not ScreenChanger.busy:
+		get_viewport().set_input_as_handled()
+		OptionsMenu.open(get_tree())
 	if event.is_action_pressed("debug_live3d"):
 		live_3d = (live_3d + 1) % 4
 		print("Pip: ", ["sprites", "live 3D, hull lines", "live 3D, edge lines", "live 3D, both lines"][live_3d])
@@ -138,6 +150,7 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = false
 		_live.rest = _rest_for(_idle_for)
 		_live.step(heading, "fart" if farting else gait, sprite.speed_scale, delta)
+	_juice.step(gait, heading, farting or talking or ScreenChanger.busy, delta)
 	_apply_depth_scale()
 	if _light:
 		_light.set_shader_parameter("feet", global_position)
@@ -223,6 +236,8 @@ func fart() -> void:
 		await get_tree().create_timer(release).timeout
 	_puff()
 	_play_fart_sound()
+	Feel.hit_stop(fart_hold)
+	Feel.shake(fart_shake)
 	farted.emit(global_position)
 	await get_tree().create_timer(length - release).timeout
 	farting = false
@@ -295,23 +310,16 @@ func _play_fart_sound() -> void:
 	var player := AudioStreamPlayer2D.new()
 	player.stream = load(FART_SOUND)
 	player.pitch_scale = randf_range(0.88, 1.15)
+	player.bus = GameSettings.bus("Effects")
 	add_child(player)
 	player.play()
 	player.finished.connect(player.queue_free)
 
 
-## Rumbles every connected pad through FART_RUMBLE. Runs on by itself: nothing waits for it.
+## The fart's buzz on every pad (Feel's "fart" profile, scaled by the Rumble setting and fart_rumble).
 func _rumble() -> void:
-	if fart_rumble <= 0.0:
-		return
-	for step: Array in FART_RUMBLE:
-		var seconds: float = step[2]
-		for pad in Input.get_connected_joypads():
-			# A little longer than the step, so the motors don't drop out between steps.
-			Input.start_joy_vibration(pad, step[0] * fart_rumble, step[1] * fart_rumble, seconds + 0.05)
-		await get_tree().create_timer(seconds).timeout
-	for pad in Input.get_connected_joypads():
-		Input.stop_joy_vibration(pad)
+	if fart_rumble > 0.0:
+		Feel.rumble(&"fart", fart_rumble)
 
 
 ## Puts Pip at a point (in his parent's space), standing and facing a direction.
@@ -341,7 +349,7 @@ func face_point(point: Vector2) -> void:
 func _flash_colour(colour: Color) -> void:
 	if _flash:
 		_flash.kill()
-	sprite.modulate = colour
+	sprite.modulate = GameSettings.flash_colour(colour)
 	_flash = create_tween()
 	_flash.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 

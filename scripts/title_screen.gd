@@ -4,7 +4,7 @@ extends Control
 ##
 ## A painting drifts slowly behind the title, FF7-style: a wide painting pans from one edge to the other and
 ## back, and a 16:9 one is zoomed in a little so it has room to drift. Up and down pick Start or Credits, and
-## `talk` confirms. Start fades into `start_scene` through ScreenChanger, as an exit would; Credits opens the
+## `talk` confirms. Options opens the Options menu (OptionsMenu). Start fades into `start_scene` through ScreenChanger, as an exit would; Credits opens the
 ## credits scene. The font is the placeholder until the font decision closes (BRIEF, open decision 1).
 
 ## The painting behind the title. Any screen painting works; a wider one pans further.
@@ -20,7 +20,7 @@ extends Control
 @export_file("*.tscn") var credits_scene := "res://scenes/credits.tscn"
 
 const VIEW := Vector2(1920, 1080)
-const CHOICES := ["Start", "Credits"]
+const CHOICES := ["Start", "Options", "Credits"]
 
 var _choice := 0
 var _items: Array[Label] = []
@@ -116,6 +116,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_busy = true
 		if _choice == 0:
 			ScreenChanger.go(start_scene, &"")
+		elif _choice == 1:
+			await OptionsMenu.open(get_tree()).closed
+			_busy = false
 		else:
 			var fade := create_tween()
 			fade.tween_property(_veil, "color:a", 1.0, 0.8)

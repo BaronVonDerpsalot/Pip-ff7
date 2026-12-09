@@ -104,7 +104,11 @@ func _physics_process(delta: float) -> void:
 	_gas_label.text = "Gas  " + "●".repeat(gas) + "○".repeat(GAS_FULL - gas) + ("   RIPE! Fart!" if gas >= GAS_FULL else "")
 	_gas_label.modulate = Color(0.55, 0.75, 0.3) if gas >= GAS_FULL else Color(1, 1, 1)
 	# Pip blinks while he can't be hit.
-	pip.sprite.self_modulate.a = 0.35 if _safe > 0.0 and fmod(_safe, 0.12) < 0.06 else 1.0
+	# With Reduce flashing on, he's held see-through instead of blinking.
+	if GameSettings.reduce_flashing:
+		pip.sprite.self_modulate.a = 0.6 if _safe > 0.0 else 1.0
+	else:
+		pip.sprite.self_modulate.a = 0.35 if _safe > 0.0 and fmod(_safe, 0.12) < 0.06 else 1.0
 
 
 # --- Pip ---
@@ -123,7 +127,6 @@ func _bonk() -> void:
 	if dist < BONK_REACH and (dist < 0.3 or dir.dot(to.normalized()) > 0.2):
 		gas = mini(gas + 1, GAS_FULL)
 		_hit_foe(BONK_DAMAGE, to.normalized() * BONK_PUSH)
-		Combat.rumble(0.4, 0.2, 0.08)
 		if _foe_state in [Foe.APPROACH, Foe.DAZED]:
 			_foe_state = Foe.STAGGER
 			_foe_timer = 0.25
@@ -171,10 +174,12 @@ func _hurt_pip(from: Vector2) -> void:
 	_safe = PIP_SAFE
 	_pop("-%d" % FOE_DAMAGE, pip, Color(0.9, 0.2, 0.15), 40)
 	var t := create_tween()
-	pip.sprite.modulate = Color(2.2, 0.6, 0.5)
+	pip.sprite.modulate = GameSettings.flash_colour(Color(2.2, 0.6, 0.5))
 	t.tween_property(pip.sprite, "modulate", Color.WHITE, 0.35)
 	_shove_pip(_ground(from, pip.position).normalized() * 0.6)
-	Combat.rumble(0.8, 1.0, 0.25)
+	Feel.rumble(&"hurt")
+	Feel.hit_stop(0.08)
+	Feel.shake(0.45)
 	if pip_hp <= 0:
 		_finish("lost")
 
@@ -237,6 +242,10 @@ func _hit_foe(damage: int, push: Vector2) -> void:
 	var target := foe.position + Vector2(push.x, push.y * 0.6) * screen.height_at(foe.position.y)
 	var t := create_tween()
 	t.tween_method(_slide_foe, foe.position, target, 0.12)
+	var last := damage >= foe.hp
+	Feel.rumble(&"heavy" if last else &"hit")
+	Feel.hit_stop(0.12 if last else 0.05)
+	Feel.shake(0.6 if last else 0.2)
 	if foe.hurt(damage):
 		_finish("won")
 

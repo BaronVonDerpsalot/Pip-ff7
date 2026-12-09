@@ -70,6 +70,7 @@ func _ready() -> void:
 		_stream.set_sync_stream(i, layer)
 	_player = AudioStreamPlayer.new()
 	_player.stream = _stream
+	_player.bus = GameSettings.bus("Music")
 	_player.volume_db = volume_db
 	add_child(_player)
 	_apply()

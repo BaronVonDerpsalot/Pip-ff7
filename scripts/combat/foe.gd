@@ -100,7 +100,7 @@ func move_toward_point(target: Vector2, speed: float, delta: float, turn := true
 func flash(colour := Color(2.6, 2.6, 2.6), seconds := 0.25) -> void:
 	if _flash:
 		_flash.kill()
-	sprite.modulate = colour
+	sprite.modulate = GameSettings.flash_colour(colour)
 	_flash = create_tween()
 	_flash.tween_property(sprite, "modulate", Color.WHITE, seconds)
 
