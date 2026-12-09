@@ -12,8 +12,14 @@ const MAX_UNITS := 24
 static var _presets: Dictionary = {}
 static var _banks: Dictionary = {}  # "mole/grumpy" -> {"stream": AudioStream, "units": Array}
 
-var _player: AudioStreamPlayer
+var _players: Array[AudioStreamPlayer] = []  # two, so each run fades out under the start of the next
+var _tweens: Array[Tween] = [null, null]
+var _next := 0
 var _run := 0  # bumped on every say/stop, so an older line's timers give up
+
+const FADE_IN := 0.03
+const FADE_OUT := 0.07
+const OVERLAP := 0.05
 
 
 ## True if `character` has a voice (a folder of banks and a preset).
@@ -32,25 +38,24 @@ func say(character: String, text: String, mood := "") -> void:
 		bank = _bank(character, str(preset.get("mood", "neutral")))
 	if bank.is_empty() or bank.units.is_empty():
 		return
-	_player.stream = bank.stream
 	var rate := float(preset.get("rate", 1.0))
 	var run := _run
 	for clause in _clauses(text):
 		var count := clampi(roundi(clause.letters * SYLLABLES_PER_LETTER), 1, MAX_UNITS)
-		for unit in _pick(bank.units, count, clause.end):
+		var runs := _plan(bank.units, count, clause.end)
+		for r in runs:
 			if run != _run or not is_inside_tree():
 				return
-			var pitch := randf_range(0.96, 1.04)
-			_player.pitch_scale = pitch
-			_player.play(unit.s)
-			var length: float = (unit.e - unit.s) / pitch
-			await get_tree().create_timer(length + 0.01 / rate).timeout
-			_player.stop()
-			# Units ending a recorded phrase get a breath after them, mid-phrase ones run straight on.
-			await get_tree().create_timer((0.06 if unit.get("last", false) else 0.0) / rate).timeout
+			var first: Dictionary = bank.units[r.x]
+			var last: Dictionary = bank.units[r.y]
+			# A run ending a recorded phrase keeps its natural tail; one stopping mid-phrase fades
+			# out over the start of the next syllable instead of cutting at the dip.
+			var end: float = last.get("phrase_end", last.e) if last.get("last", false) else last.e + FADE_OUT * 0.5
+			var length := _play(bank.stream, first.s, end, randf_range(0.97, 1.03))
+			await get_tree().create_timer(maxf(0.05, length - OVERLAP / rate)).timeout
 		if run != _run or not is_inside_tree():
 			return
-		await get_tree().create_timer({",": 0.16, ";": 0.2, ":": 0.2}.get(clause.end, 0.32) / rate).timeout
+		await get_tree().create_timer({",": 0.14, ";": 0.18, ":": 0.18}.get(clause.end, 0.28) / rate).timeout
 
 
 ## Plays one noise (laughs, gasps, hmms, effort, pain, reactions, body, sighs) in the character's voice.
@@ -60,24 +65,58 @@ func react(character: String, kind: String) -> void:
 	if bank.is_empty() or bank.units.is_empty():
 		return
 	var unit: Dictionary = bank.units.pick_random()
-	var run := _run
-	_player.stream = bank.stream
-	_player.pitch_scale = 1.0
-	_player.play(unit.s)
-	await get_tree().create_timer(unit.e - unit.s).timeout
-	if run == _run and is_inside_tree():
-		_player.stop()
+	_play(bank.stream, unit.s, unit.e, 1.0)
 
 
 func stop() -> void:
 	_run += 1
-	if _player:
-		_player.stop()
+	for i in _players.size():
+		_fade(i, 0.0, 0.04, true)
 
 
 func _ready() -> void:
-	_player = AudioStreamPlayer.new()
-	add_child(_player)
+	for i in 2:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_players.append(p)
+
+
+## Plays stream from `from` to `to` (seconds) on the next free player with soft edges. Returns its length.
+func _play(stream: AudioStream, from: float, to: float, pitch: float) -> float:
+	var i := _next
+	_next = 1 - _next
+	var p := _players[i]
+	if _tweens[i]:
+		_tweens[i].kill()
+	p.stream = stream
+	p.pitch_scale = pitch
+	p.volume_db = -60.0
+	p.play(from)
+	var length := (to - from) / pitch
+	var t := create_tween()
+	_tweens[i] = t
+	t.tween_method(_set_gain.bind(p), 0.0, 1.0, FADE_IN)
+	t.tween_interval(maxf(0.0, length - FADE_IN - FADE_OUT))
+	t.tween_method(_set_gain.bind(p), 1.0, 0.0, FADE_OUT)
+	t.tween_callback(p.stop)
+	return length
+
+
+func _fade(i: int, to: float, time: float, then_stop: bool) -> void:
+	var p := _players[i]
+	if not p.playing:
+		return
+	if _tweens[i]:
+		_tweens[i].kill()
+	var t := create_tween()
+	_tweens[i] = t
+	t.tween_method(_set_gain.bind(p), db_to_linear(p.volume_db), to, time)
+	if then_stop:
+		t.tween_callback(p.stop)
+
+
+static func _set_gain(gain: float, p: AudioStreamPlayer) -> void:
+	p.volume_db = linear_to_db(maxf(gain, 0.001))
 
 
 ## Splits text at punctuation into clauses: {"letters": int, "end": the punctuation mark, or "."}.
@@ -96,20 +135,26 @@ static func _clauses(text: String) -> Array[Dictionary]:
 	return out
 
 
-## Picks `count` units as runs of 1 to 3 neighbours from one recorded phrase, so the babble keeps the
-## flow of real speech. The clause's last unit rises for a question and falls otherwise.
-static func _pick(units: Array, count: int, end: String) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	while out.size() < count - 1:
-		var i := randi() % units.size()
-		var run_len := mini(randi_range(1, 3), count - 1 - out.size())
-		for k in run_len:
-			if i + k >= units.size() or units[i + k].phrase != units[i].phrase:
-				break
-			out.append(units[i + k])
-	var enders := units.filter(func(u: Dictionary) -> bool:
-		return u.slope > 0.15 if end == "?" else u.get("last", false) and u.slope < 0.0)
-	out.append(enders.pick_random() if not enders.is_empty() else units.pick_random())
+## Plans `count` units as runs (Vector2i first..last index) of 3 to 5 neighbours from one recorded
+## phrase, so most of what plays is continuous speech. The last run ends on a unit that rises for a
+## question and ends a recorded phrase otherwise.
+static func _plan(units: Array, count: int, end: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var enders: Array[int] = []
+	for i in units.size():
+		var u: Dictionary = units[i]
+		if (u.slope > 0.15 if end == "?" else u.get("last", false)):
+			enders.append(i)
+	var ender: int = enders.pick_random() if not enders.is_empty() else randi() % units.size()
+	var left := count
+	while left > 0:
+		var n := mini(randi_range(3, 5), left)
+		left -= n
+		var last := ender if left == 0 else randi() % units.size()
+		var first := last
+		while first > 0 and last - first + 1 < n and units[first - 1].phrase == units[last].phrase:
+			first -= 1
+		out.append(Vector2i(first, last))
 	return out
 
 

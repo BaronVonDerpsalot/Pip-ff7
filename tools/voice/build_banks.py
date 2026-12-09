@@ -21,7 +21,6 @@ import soundfile as sf
 from parselmouth.praat import call
 
 SR = 32000  # banks are speech only; 32 kHz keeps them small
-GAP = 0.05  # silence between units inside a bank file
 # A take's bank is chosen by a word in its file name. Speech moods are cut into syllables,
 # noise takes into whole noises.
 MOODS = {"neutral": "neutral", "happy": "happy", "grumpy": "grumpy", "angry": "grumpy", "sad": "sad",
@@ -137,11 +136,33 @@ def shift(snd: parselmouth.Sound, preset: dict) -> parselmouth.Sound:
                 preset.get("range", 1.0), 1.0)
 
 
-def write_bank(snd: parselmouth.Sound, units: list[dict], ogg: Path) -> list[dict]:
+def write_speech_bank(snd: parselmouth.Sound, units: list[dict], ogg: Path) -> list[dict]:
+    """Writes each recorded phrase whole, so a run of neighbouring units plays as continuous speech.
+    Units index into it; the game fades the edges of each run."""
+    phrases: dict[int, list[dict]] = {}
+    for u in units:
+        phrases.setdefault(u["phrase"], []).append(u)
+    spans = [{"s": us[0]["s"] - 0.02, "e": us[-1]["e"] + 0.08, "units": us} for us in phrases.values()]
+    index, clips = [], []
+    for sp in spans:
+        clips.append({"s": sp["s"], "e": sp["e"]})
+    written = write_bank(snd, clips, ogg, gap=0.4, fade=0.02)
+    for sp, w in zip(spans, written):
+        for u in sp["units"]:
+            entry = dict(u)
+            entry["s"] = round(w["s"] + u["s"] - sp["s"], 4)
+            entry["e"] = round(w["s"] + u["e"] - sp["s"], 4)
+            entry["phrase_end"] = w["e"]
+            index.append(entry)
+    return index
+
+
+def write_bank(snd: parselmouth.Sound, units: list[dict], ogg: Path, gap: float = 0.3,
+               fade: float = 0.03) -> list[dict]:
     sr = int(snd.sampling_frequency)
     x = snd.values[0]
-    fade = int(sr * 0.008)
-    ramp = np.linspace(0, 1, fade)
+    fade = int(sr * fade)
+    ramp = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2
     out, index, at = [], [], 0
     for u in units:
         clip = x[int(u["s"] * sr):int(u["e"] * sr)].copy()
@@ -152,8 +173,8 @@ def write_bank(snd: parselmouth.Sound, units: list[dict], ogg: Path) -> list[dic
         entry = dict(u)
         entry["s"], entry["e"] = round(at / sr, 4), round((at + len(clip)) / sr, 4)
         index.append(entry)
-        out += [clip, np.zeros(int(sr * GAP))]
-        at += len(clip) + int(sr * GAP)
+        out += [clip, np.zeros(int(sr * gap))]
+        at += len(clip) + int(sr * gap)
     y = np.concatenate(out)
     y = y / max(1e-6, np.abs(y).max()) * 0.89  # -1 dBFS
     with tempfile.TemporaryDirectory() as tmp:
@@ -186,21 +207,18 @@ def main() -> None:
                 if key not in cuts:  # cut on the unshifted take, so every character shares the same units
                     cuts[key] = syllables(snd) if speech else noises(snd)
                 parts.append((shift(snd, preset), cuts[key]))
-            index = []
-            for snd, units in parts:
-                index += write_bank(snd, units, folder / f"_{bank}.tmp.ogg") if len(parts) > 1 else []
+            writer = write_speech_bank if takes_in_bank[0][1] else write_bank
             if len(parts) == 1:
-                index = write_bank(parts[0][0], parts[0][1], folder / f"{bank}.ogg")
+                index = writer(parts[0][0], parts[0][1], folder / f"{bank}.ogg")
             else:  # several takes of one bank: join them before writing
                 joined = parselmouth.Sound(np.concatenate([p[0].values[0] for p in parts]),
                                            sampling_frequency=parts[0][0].sampling_frequency)
                 offset, units = 0.0, []
-                for snd, us in parts:
-                    units += [dict(u, s=u["s"] + offset, e=u["e"] + offset) for u in us]
+                for n, (snd, us) in enumerate(parts):
+                    units += [dict(u, s=u["s"] + offset, e=u["e"] + offset, phrase=n * 10000 + u.get("phrase", 0))
+                              for u in us]
                     offset += snd.duration
-                for f in folder.glob("_*.tmp.ogg"):
-                    f.unlink()
-                index = write_bank(joined, units, folder / f"{bank}.ogg")
+                index = writer(joined, units, folder / f"{bank}.ogg")
             (folder / f"{bank}.json").write_text(json.dumps({"kind": "speech" if takes_in_bank[0][1] else "noise",
                                                              "units": index}, indent=0))
             summary["banks"][bank] = len(index)
