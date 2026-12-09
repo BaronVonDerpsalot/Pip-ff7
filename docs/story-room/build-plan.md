@@ -113,7 +113,8 @@ Mike's choices: an answer goes **straight onto the record the gap is about**, ma
 - Row state lives on the thread turn as `t.gaps["<gap>.<point>"]`, saved with the thread in localStorage (`loadThread` keeps it).
 - A footer counts settled/open and offers "▶ Tell it back again with my answers" (`gap-again`), which runs a fresh Tell it back for the same game. The prompt tells Claude to treat "Mike’s answer:" lines as fact even on brainstorm or maybe records.
 - Code landmarks: block "tell it back: answer the gaps where they sit" before the roleplay block. `gapScan` (balanced-bracket parse), `gapPoints`, `gapGame`, `gapTargets`, `gapCardHtml`, `gapRender`, `gapAnswerText`, `gapAct` (all `gap-*` actions, called from `extraAct`); `gapParkedRule` next to `tellbackTask`.
-- Not done: the interview mode doesn't read `gap_parked` yet. If a released game's beat gets an answer, the "Mike’s answer" line is part of the body Christine's view would receive if that beat is shared.
+- The interview mode reads `gap_parked` too (9 Dec): parked questions are listed in its rules and it won't ask them. Test `tools/story_room/tests/interview-parked.test.mjs`.
+- Not done: if a released game's beat gets an answer, the "Mike’s answer" line is part of the body Christine's view would receive if that beat is shared.
 
 ## Decisions and rules
 
