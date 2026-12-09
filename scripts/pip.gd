@@ -335,6 +335,8 @@ func _apply_live_3d() -> void:
 		if _live == null:
 			_live = PipLive3D.new()
 			_live.name = "Live3D"
+			if screen:
+				_live.elevation = screen.camera_elevation
 			add_child(_live)
 			_live.make_frames(_sprite_frames)
 		_live.lines = (live_3d - 1) as PipLive3D.Lines
