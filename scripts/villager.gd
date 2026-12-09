@@ -30,8 +30,10 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export_range(0.0, 1.0) var light_spread := 0.35
 ## Degrees past a direction's edge Pip has to move before the villager turns, so he doesn't flicker between two.
 @export var turn_margin := 10.0
-## The conversation (in res://lines/slice.txt) that plays when Pip talks to him.
+## The conversation (in lines_file) that plays when Pip talks to him.
 @export var conversation := "mole_hypnotised"
+## The lines file his conversations come from.
+@export_file("*.txt") var lines_file := DialogueBox.LINES_FILE
 ## How close Pip's feet must be to talk, in Pip-heights along the ground.
 @export var talk_range := 1.1
 ## How close Pip can walk to him, in Pip-heights along the ground: he stands in Pip's way.
@@ -48,6 +50,15 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export var live_eyes_facing := PackedVector3Array()
 ## The swirls' width, in the model's units.
 @export var live_eye_size := 0.1
+## The model's looping walk, the clip whose first frame is his standing pose, and the spine bone his idle
+## breathes on. The defaults suit a Meshy model with the Mixamo rig (the mole).
+@export var live_walk_clip := "Walking"
+@export var live_idle_clip := "Agree_Gesture"
+@export var live_breath_bone := "mixamorig_Spine1"
+## A skin to paint the model with instead of its own texture (the creature kit's skins). Empty: its own.
+@export var live_skin: Texture2D
+## Line thickness in the model's own units (Pip's 0.022 divided by live_model_scale keeps his line width).
+@export var live_line_thickness := 0.0065
 
 @export_group("Kit creature")
 ## A creature from the kit: a folder in assets/creatures/ holding <name>_live.glb. Takes the place of live_model,
@@ -149,6 +160,12 @@ func _ready() -> void:
 		if screen != null:
 			_live.elevation = screen.camera_elevation
 		_live.boil_paper = boil_paper
+		_live.walk_clip = live_walk_clip
+		_live.idle_clip = live_idle_clip
+		_live.breath_bone = live_breath_bone
+		if live_skin != null:
+			_live.skin = live_skin
+		_live.line_thickness = live_line_thickness
 		add_child(_live)
 		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
 	if hypnotised:
@@ -254,7 +271,7 @@ func _talk(id: String) -> void:
 	if id == "":
 		return
 	# In the lower half of the screen the box would cover him and Pip, so it goes along the top.
-	_box = DialogueBox.open(get_tree(), id, global_position.y > 540.0)
+	_box = DialogueBox.open(get_tree(), id, global_position.y > 540.0, lines_file)
 	if _box == null:
 		return
 	# Hypnotised, he doesn't look round.

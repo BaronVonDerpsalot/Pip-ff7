@@ -17,10 +17,11 @@ var _text: Label
 
 ## Opens a box on the current scene for the conversation `id`. Returns null if the file has no such conversation.
 ## at_top puts it along the top of the screen, for when the speakers stand low enough for it to cover them.
-static func open(tree: SceneTree, id: String, at_top := false) -> DialogueBox:
-	var lines := load_conversation(id)
+## file is the lines file to read it from (the slice's by default).
+static func open(tree: SceneTree, id: String, at_top := false, file := LINES_FILE) -> DialogueBox:
+	var lines := load_conversation(id, file)
 	if lines.is_empty():
-		push_warning("No conversation '%s' in %s" % [id, LINES_FILE])
+		push_warning("No conversation '%s' in %s" % [id, file])
 		return null
 	var box := DialogueBox.new()
 	box._lines = lines
@@ -30,11 +31,11 @@ static func open(tree: SceneTree, id: String, at_top := false) -> DialogueBox:
 
 
 ## The lines of conversation `id`, as {"speaker": String, "text": String}; narration has speaker "".
-static func load_conversation(id: String) -> Array[Dictionary]:
+static func load_conversation(id: String, path := LINES_FILE) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var file := FileAccess.open(LINES_FILE, FileAccess.READ)
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		push_error("Can't read %s" % LINES_FILE)
+		push_error("Can't read %s" % path)
 		return out
 	var inside := false
 	while not file.eof_reached():

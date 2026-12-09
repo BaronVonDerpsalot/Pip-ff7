@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/screens/marsh.tscn" id="1_marsh"]
+[ext_resource type="PackedScene" path="res://scenes/save_toad.tscn" id="2_toad"]
+[ext_resource type="Script" path="res://scripts/save_resume.gd" id="3_resume"]
+
+[node name="SaveToadTest" instance=ExtResource("1_marsh")]
+
+[node name="SaveToad" parent="World" instance=ExtResource("2_toad")]
+position = Vector2(1585, 930)
+
+[node name="SaveResume" type="Node" parent="."]
+script = ExtResource("3_resume")
