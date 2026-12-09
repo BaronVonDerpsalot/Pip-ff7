@@ -5,6 +5,9 @@ extends Node2D
 ## [title, scene, one-line description]
 const GAMES := [
 	["Tap-along calibration", "res://scenes/rhythm/calibrate.tscn", "Do this first: sets the lag for your TV and pad"],
+	["Dance-off", "res://scenes/rhythm/dance_off.tscn", "Out-dance the hypnotised mole on the d-pad"],
+	["Frog choir", "res://scenes/rhythm/frog_choir.tscn", "Cue each section on time, or they stop and stare"],
+	["Lullaby tiptoe", "res://scenes/rhythm/lullaby.tscn", "Creep past the sleeping beast on the beat"],
 ]
 
 var _pick := 0
