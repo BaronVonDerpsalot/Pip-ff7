@@ -1,6 +1,7 @@
 extends CanvasLayer
-## Debug panel for the Weather autoload (debug builds only): F7 shows and hides it. Drag the hour, start the
-## clock, pick a weather, or mix rain, fog, overcast, clouds and wind by hand. The game keeps running under it.
+## Debug panel for the Weather autoload (debug builds only): L shows and hides it (F7 and F8 are the editor's pause and
+## stop). Drag the hour, start the clock, pick a weather, or mix rain, fog, overcast, clouds and wind by hand.
+## The game keeps running under it.
 
 const TOGGLE := &"debug_weather"
 const SPEEDS: Array[float] = [0.5, 2.0, 12.0, 60.0]  # real minutes per game day
@@ -19,7 +20,7 @@ var _syncing := false
 func _ready() -> void:
 	layer = 110
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	LookTrial.add_key(TOGGLE, KEY_F7)
+	LookTrial.add_key(TOGGLE, KEY_L)
 	_build()
 	_panel.visible = false
 
@@ -99,7 +100,7 @@ func _build() -> void:
 		_sliders[key] = s
 
 	var hint := Label.new()
-	hint.text = "F7 hides this panel"
+	hint.text = "L hides this panel"
 	hint.modulate = Color(1, 1, 1, 0.5)
 	box.add_child(hint)
 

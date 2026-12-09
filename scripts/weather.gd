@@ -6,7 +6,7 @@ extends Node
 ## ShaderLab gets one when it loads, so every screen follows.
 ##
 ## Out of the box it changes nothing: the clock stands at midday, which is how every screen is painted, and
-## the sky is clear. Start the clock (clock_running) or call set_weather() to change it. F7 opens a debug
+## the sky is clear. Start the clock (clock_running) or call set_weather() to change it. L opens a debug
 ## panel for both while the game runs (debug builds only).
 ##
 ## A screen pinned to its own time (a night camp, say) keeps it: see ScreenFX.time_source.
