@@ -23,6 +23,221 @@
 [ext_resource type="Texture2D" path="res://assets/screens/stream/auto/stream_reeds_9.png" id="auto_reeds_9"]
 [ext_resource type="Texture2D" path="res://assets/screens/stream/auto/stream_reeds_10.png" id="auto_reeds_10"]
 [ext_resource type="Texture2D" path="res://assets/screens/stream/auto/stream_reeds_11.png" id="auto_reeds_11"]
+[ext_resource type="Script" path="res://scripts/screen_motion.gd" id="motion_script"]
+[ext_resource type="Shader" path="res://scripts/motion_water.gdshader" id="motion_water"]
+[ext_resource type="Shader" path="res://scripts/motion_sway.gdshader" id="motion_sway"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/plate.png" id="motion_plate"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/river_mask.png" id="motion_river_mask"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/river_flow.png" id="motion_river_flow"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_1.png" id="motion_sway_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_2.png" id="motion_sway_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_3.png" id="motion_sway_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_4.png" id="motion_sway_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_5.png" id="motion_sway_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_6.png" id="motion_sway_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_7.png" id="motion_sway_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_8.png" id="motion_sway_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_9.png" id="motion_sway_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_10.png" id="motion_sway_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_11.png" id="motion_sway_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_12.png" id="motion_sway_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_13.png" id="motion_sway_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_14.png" id="motion_sway_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_15.png" id="motion_sway_15"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_16.png" id="motion_sway_16"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_17.png" id="motion_sway_17"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_18.png" id="motion_sway_18"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_19.png" id="motion_sway_19"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_20.png" id="motion_sway_20"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_21.png" id="motion_sway_21"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_22.png" id="motion_sway_22"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_23.png" id="motion_sway_23"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_24.png" id="motion_sway_24"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_25.png" id="motion_sway_25"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_26.png" id="motion_sway_26"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_27.png" id="motion_sway_27"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_28.png" id="motion_sway_28"]
+[ext_resource type="Texture2D" path="res://assets/screens/stream/motion/sway_29.png" id="motion_sway_29"]
+
+[sub_resource type="ShaderMaterial" id="motion_water_mat"]
+shader = ExtResource("motion_water")
+shader_parameter/river_mask = ExtResource("motion_river_mask")
+shader_parameter/river_flow_map = ExtResource("motion_river_flow")
+shader_parameter/has_flow_map = true
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_1"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 9.4
+shader_parameter/phase = 1.7
+shader_parameter/speed = 0.20
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_2"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 13.6
+shader_parameter/phase = 3.4
+shader_parameter/speed = 0.25
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_3"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 5.8
+shader_parameter/phase = 5.1
+shader_parameter/speed = 0.17
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_4"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.6
+shader_parameter/phase = 6.8
+shader_parameter/speed = 0.22
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_5"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 8.5
+shader_parameter/speed = 0.26
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_6"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 10.2
+shader_parameter/speed = 0.19
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_7"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 11.9
+shader_parameter/speed = 0.23
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_8"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 13.6
+shader_parameter/speed = 0.28
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_9"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 15.3
+shader_parameter/speed = 0.20
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_10"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 17.0
+shader_parameter/speed = 0.24
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_11"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 5.3
+shader_parameter/phase = 18.7
+shader_parameter/speed = 0.17
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_12"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 20.4
+shader_parameter/speed = 0.21
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_13"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 22.1
+shader_parameter/speed = 0.26
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_14"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 7.8
+shader_parameter/phase = 23.8
+shader_parameter/speed = 0.18
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_15"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 25.5
+shader_parameter/speed = 0.23
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_16"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 27.2
+shader_parameter/speed = 0.27
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_17"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 6.4
+shader_parameter/phase = 28.9
+shader_parameter/speed = 0.19
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_18"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.7
+shader_parameter/phase = 30.6
+shader_parameter/speed = 0.24
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_19"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 32.3
+shader_parameter/speed = 0.16
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_20"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.5
+shader_parameter/phase = 34.0
+shader_parameter/speed = 0.21
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_21"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 35.7
+shader_parameter/speed = 0.25
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_22"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 37.4
+shader_parameter/speed = 0.18
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_23"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 39.1
+shader_parameter/speed = 0.22
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_24"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 40.8
+shader_parameter/speed = 0.27
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_25"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 42.5
+shader_parameter/speed = 0.19
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_26"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 44.2
+shader_parameter/speed = 0.23
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_27"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 45.9
+shader_parameter/speed = 0.28
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_28"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 47.6
+shader_parameter/speed = 0.20
+
+[sub_resource type="ShaderMaterial" id="motion_sway_mat_29"]
+shader = ExtResource("motion_sway")
+shader_parameter/amp = 4.0
+shader_parameter/phase = 49.3
+shader_parameter/speed = 0.25
 
 [node name="Stream" type="Node2D" unique_id=928733559]
 script = ExtResource("1_screen")
@@ -34,6 +249,192 @@ near_height = 270.0
 
 [node name="Background" type="Sprite2D" parent="." unique_id=720271066]
 texture = ExtResource("2_bg")
+centered = false
+
+[node name="Loop" type="Node2D" parent="."]
+script = ExtResource("motion_script")
+
+[node name="SubViewport" type="SubViewport" parent="Loop"]
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="Plate" type="Sprite2D" parent="Loop/SubViewport"]
+texture = ExtResource("motion_plate")
+centered = false
+material = SubResource("motion_water_mat")
+
+[node name="Sway_1" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_1")
+position = Vector2(1352, 2)
+texture = ExtResource("motion_sway_1")
+centered = false
+
+[node name="Sway_2" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_2")
+position = Vector2(0, 6)
+texture = ExtResource("motion_sway_2")
+centered = false
+
+[node name="Sway_3" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_3")
+position = Vector2(1695, 16)
+texture = ExtResource("motion_sway_3")
+centered = false
+
+[node name="Sway_4" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_4")
+position = Vector2(497, 35)
+texture = ExtResource("motion_sway_4")
+centered = false
+
+[node name="Sway_5" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_5")
+position = Vector2(0, 50)
+texture = ExtResource("motion_sway_5")
+centered = false
+
+[node name="Sway_6" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_6")
+position = Vector2(1086, 96)
+texture = ExtResource("motion_sway_6")
+centered = false
+
+[node name="Sway_7" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_7")
+position = Vector2(194, 104)
+texture = ExtResource("motion_sway_7")
+centered = false
+
+[node name="Sway_8" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_8")
+position = Vector2(1148, 126)
+texture = ExtResource("motion_sway_8")
+centered = false
+
+[node name="Sway_9" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_9")
+position = Vector2(1027, 180)
+texture = ExtResource("motion_sway_9")
+centered = false
+
+[node name="Sway_10" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_10")
+position = Vector2(303, 232)
+texture = ExtResource("motion_sway_10")
+centered = false
+
+[node name="Sway_11" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_11")
+position = Vector2(165, 366)
+texture = ExtResource("motion_sway_11")
+centered = false
+
+[node name="Sway_12" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_12")
+position = Vector2(1600, 399)
+texture = ExtResource("motion_sway_12")
+centered = false
+
+[node name="Sway_13" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_13")
+position = Vector2(0, 454)
+texture = ExtResource("motion_sway_13")
+centered = false
+
+[node name="Sway_14" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_14")
+position = Vector2(176, 465)
+texture = ExtResource("motion_sway_14")
+centered = false
+
+[node name="Sway_15" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_15")
+position = Vector2(1627, 515)
+texture = ExtResource("motion_sway_15")
+centered = false
+
+[node name="Sway_16" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_16")
+position = Vector2(513, 527)
+texture = ExtResource("motion_sway_16")
+centered = false
+
+[node name="Sway_17" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_17")
+position = Vector2(209, 640)
+texture = ExtResource("motion_sway_17")
+centered = false
+
+[node name="Sway_18" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_18")
+position = Vector2(4, 673)
+texture = ExtResource("motion_sway_18")
+centered = false
+
+[node name="Sway_19" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_19")
+position = Vector2(694, 760)
+texture = ExtResource("motion_sway_19")
+centered = false
+
+[node name="Sway_20" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_20")
+position = Vector2(562, 773)
+texture = ExtResource("motion_sway_20")
+centered = false
+
+[node name="Sway_21" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_21")
+position = Vector2(1502, 773)
+texture = ExtResource("motion_sway_21")
+centered = false
+
+[node name="Sway_22" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_22")
+position = Vector2(1468, 782)
+texture = ExtResource("motion_sway_22")
+centered = false
+
+[node name="Sway_23" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_23")
+position = Vector2(910, 794)
+texture = ExtResource("motion_sway_23")
+centered = false
+
+[node name="Sway_24" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_24")
+position = Vector2(1647, 800)
+texture = ExtResource("motion_sway_24")
+centered = false
+
+[node name="Sway_25" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_25")
+position = Vector2(1270, 834)
+texture = ExtResource("motion_sway_25")
+centered = false
+
+[node name="Sway_26" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_26")
+position = Vector2(268, 864)
+texture = ExtResource("motion_sway_26")
+centered = false
+
+[node name="Sway_27" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_27")
+position = Vector2(1359, 878)
+texture = ExtResource("motion_sway_27")
+centered = false
+
+[node name="Sway_28" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_28")
+position = Vector2(670, 889)
+texture = ExtResource("motion_sway_28")
+centered = false
+
+[node name="Sway_29" type="Sprite2D" parent="Loop/SubViewport"]
+material = SubResource("motion_sway_mat_29")
+position = Vector2(752, 896)
+texture = ExtResource("motion_sway_29")
 centered = false
 
 [node name="World" type="Node2D" parent="." unique_id=1479302956]

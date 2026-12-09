@@ -1,0 +1,61 @@
+{
+ "painting": "assets/screens/stream/stream_bg.jpg",
+ "depth": "tools/depth/comfy/stream/stream_depth_dav2l.png",
+ "groups": {
+  "sway": {
+   "near": 5,
+   "minus_masks": [
+    "tools/depth/comfy/stream/stream_sam3_wooden_post_mask.png",
+    "tools/depth/comfy/stream/stream_sam3_footbridge_mask.png",
+    "tools/depth/comfy/stream/stream_sam3_wooden_boardwalk_mask.png"
+   ],
+   "minus_boxes": [
+    [
+     0,
+     1040,
+     1920,
+     1080
+    ],
+    [
+     700,
+     1000,
+     1920,
+     1080
+    ],
+    [
+     470,
+     460,
+     560,
+     510
+    ]
+   ]
+  },
+  "river": {
+   "hue": [
+    180,
+    245
+   ],
+   "min_sat": 0.12,
+   "boxes": [
+    [
+     0,
+     260,
+     1920,
+     1080
+    ]
+   ],
+   "minus": [
+    "sway"
+   ],
+   "grow": 2,
+   "minus_masks": [
+    "tools/depth/comfy/stream/stream_sam3_wooden_post_mask.png",
+    "tools/depth/comfy/stream/stream_sam3_footbridge_mask.png"
+   ],
+   "open": 2,
+   "close": 8,
+   "fill": true,
+   "fill_max": 20000
+  }
+ }
+}

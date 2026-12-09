@@ -3,91 +3,320 @@
   {
    "file": "sway_1.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    1358,
-    11,
-    562,
-    865
+    1352,
+    2,
+    514,
+    564
    ]
   },
   {
    "file": "sway_2.png",
    "group": "sway",
+   "hang": false,
    "rect": [
     0,
-    24,
-    550,
-    1056
+    6,
+    423,
+    815
    ]
   },
   {
    "file": "sway_3.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    495,
-    28,
-    746,
-    456
+    1695,
+    16,
+    225,
+    347
    ]
   },
   {
    "file": "sway_4.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    1030,
-    418,
-    143,
-    62
+    497,
+    35,
+    629,
+    274
    ]
   },
   {
    "file": "sway_5.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    740,
-    765,
-    80,
-    75
+    0,
+    50,
+    94,
+    208
    ]
   },
   {
    "file": "sway_6.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    561,
-    774,
-    402,
-    303
+    1086,
+    96,
+    88,
+    80
    ]
   },
   {
    "file": "sway_7.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    1275,
-    841,
-    84,
-    82
+    194,
+    104,
+    85,
+    102
    ]
   },
   {
    "file": "sway_8.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    1252,
-    884,
-    221,
-    196
+    1148,
+    126,
+    91,
+    76
    ]
   },
   {
    "file": "sway_9.png",
    "group": "sway",
+   "hang": false,
    "rect": [
-    1772,
-    932,
-    148,
-    96
+    1027,
+    180,
+    189,
+    166
+   ]
+  },
+  {
+   "file": "sway_10.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    303,
+    232,
+    94,
+    85
+   ]
+  },
+  {
+   "file": "sway_11.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    165,
+    366,
+    282,
+    319
+   ]
+  },
+  {
+   "file": "sway_12.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1600,
+    399,
+    137,
+    106
+   ]
+  },
+  {
+   "file": "sway_13.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    0,
+    454,
+    110,
+    217
+   ]
+  },
+  {
+   "file": "sway_14.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    176,
+    465,
+    234,
+    470
+   ]
+  },
+  {
+   "file": "sway_15.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1627,
+    515,
+    233,
+    91
+   ]
+  },
+  {
+   "file": "sway_16.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    513,
+    527,
+    160,
+    136
+   ]
+  },
+  {
+   "file": "sway_17.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    209,
+    640,
+    345,
+    383
+   ]
+  },
+  {
+   "file": "sway_18.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    4,
+    673,
+    157,
+    281
+   ]
+  },
+  {
+   "file": "sway_19.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    694,
+    760,
+    125,
+    240
+   ]
+  },
+  {
+   "file": "sway_20.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    562,
+    773,
+    166,
+    267
+   ]
+  },
+  {
+   "file": "sway_21.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1502,
+    773,
+    139,
+    179
+   ]
+  },
+  {
+   "file": "sway_22.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1468,
+    782,
+    100,
+    127
+   ]
+  },
+  {
+   "file": "sway_23.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    910,
+    794,
+    89,
+    81
+   ]
+  },
+  {
+   "file": "sway_24.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1647,
+    800,
+    99,
+    126
+   ]
+  },
+  {
+   "file": "sway_25.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1270,
+    834,
+    119,
+    166
+   ]
+  },
+  {
+   "file": "sway_26.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    268,
+    864,
+    281,
+    176
+   ]
+  },
+  {
+   "file": "sway_27.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1359,
+    878,
+    116,
+    122
+   ]
+  },
+  {
+   "file": "sway_28.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    670,
+    889,
+    69,
+    111
+   ]
+  },
+  {
+   "file": "sway_29.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    752,
+    896,
+    139,
+    104
    ]
   }
  ],
@@ -96,10 +325,6 @@
    "file": "river_mask.png",
    "flow": true,
    "flow_map": "river_flow.png"
-  },
-  {
-   "file": "puddles_mask.png",
-   "flow": false
   }
  ]
 }
