@@ -28,6 +28,20 @@ Proven on the Ghibli marsh, 2026-12-08. A screen made with `/occlusion` already 
 2. Point the `segment.py` spec's groups at those masks with `"mask"` (see `specs/marsh.json`) and run steps 2 to 5 above. With only masks it loads no detection models. LaMa still makes the plate when `simple-lama-inpainting` is installed (a cloud container can `pip install torch` from PyPI and fetch big-lama from GitHub, about 6 GB); without it OpenCV fills it, which smears visibly under fronds.
 3. In the cloud, `MotionToGame.build` runs headless from a throwaway `extends SceneTree` script with `-s`, after `--import`.
 
+## Fully automatic (one command, no models to download beyond 66 MB)
+Tried on the market test painting, 2026-12-09 (overnight PR; not yet judged by Mike). For a screen whose motion is only plants and still water, this does the spec, masks, plate and scene in one go, and Mike only judges the capture:
+
+`python tools/segment/auto_motion.py <screen> --scene <scene> --godot <godot binary>`
+
+It labels what moves from colour, depth and where things sit (no vision model, so it runs on a cloud CPU in about 10 s): canopies that come in from the top hang and glint, clumps on the ground sway from their roots, smooth blue patches below the horizon ripple, and anything far off, tall creepers up walls and posts, and everything else stay still. Depth is the screen's own `<screen>_depth.png` if `/occlusion` made one, else a rough MiDaS small map on the CPU (`tools/segment/depth_cpu.py`, onnxruntime, model from MiDaS's GitHub release). Then it runs `segment.py` on the masks, copies only what the manifest names to `assets/screens/<screen>/motion/`, and runs `MotionToGame.build`. Look at `labels.jpg` in `../segment-env/out/<screen>_auto/` first (yellow hang, green sway, blue water); a wrong label is fixed in `tools/segment/specs/<screen>_auto.json` (any threshold in the script's `LABELS`, or `"minus_boxes"` / `"boxes"` on a label), not by hand in the scene.
+- It finds no rivers (water is always `"flow": false`); give a river screen the steps above.
+- New in the shaders: `glint` on `motion_sway.gdshader` (leaves catching the light as they turn; the builder sets 0.08 on pieces the manifest marks), and `keep_edge` in `segment.py` specs (keeps the painting under each piece's outer pixels).
+
+Gotchas
+- **Pale halo round cut-out leaves** (2026-12-09, market): with OpenCV's fill, the plate under a canopy's edge was sky, and the piece's soft edge blended over it, so every leaf against the sky had a pale rim even at rest. `"keep_edge": 2` keeps the painting's own pixels under the outer 2 px of each hole and the rims went.
+- **A bush joined to the ivy up a post sways as one tall piece** (2026-12-09, market): the post's ivy tip swung 14 px. Clumps taller than `max_height` are now split again harder until the bush comes apart from the creeper, and what's still too tall stays still. Cutting a clump at a line instead leaves a moving seam.
+- **Shaded leaves read as sky** (2026-12-09, market): the canopy in shadow was dark blue-green (hue about 200), outside the green range. Dark pixels in hues 165 to 222 count as foliage; the sky is bright and far, so it stays out.
+
 ## How it fits together
 - `Loop` (`scripts/screen_motion.gd`) draws a SubViewport holding the plate and the sway pieces, and hides `Background`. It answers `get_video_texture()` like the video `Loop`, so the `Occ_` sprites draw its moving pixels over Pip unchanged.
 - The plate is the painting with LaMa's guess only under the reed blades, so the gaps between blades keep the painting's own pixels at rest. A blade's sway uncovers only a few pixels of the guess.
