@@ -1,0 +1,11 @@
+{
+  "_how": "One entry per voiced character. pitch: ratio to Mike's own pitch. formant: below 1 sounds bigger, above 1 smaller. range: how much the pitch moves (1 = as recorded). rate: speaking speed in game. mood: the bank used when a line gives none. Rebuild with tools/voice/build_banks.py after changing pitch, formant or range; rate and mood apply live.",
+  "characters": {
+    "mole":     {"pitch": 0.82, "formant": 0.88, "range": 0.8, "rate": 0.85, "mood": "grumpy"},
+    "frog":     {"pitch": 0.95, "formant": 1.12, "range": 1.3, "rate": 1.25, "mood": "happy"},
+    "fairy":    {"pitch": 1.9,  "formant": 1.22, "range": 1.4, "rate": 1.2,  "mood": "happy"},
+    "squirrel": {"pitch": 1.55, "formant": 1.18, "range": 1.2, "rate": 1.45, "mood": "happy"},
+    "toad":     {"pitch": 0.68, "formant": 0.84, "range": 0.7, "rate": 0.8,  "mood": "neutral"},
+    "villager": {"pitch": 1.15, "formant": 1.06, "range": 1.0, "rate": 1.0,  "mood": "neutral"}
+  }
+}

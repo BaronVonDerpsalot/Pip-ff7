@@ -13,6 +13,7 @@ var _at := 0
 var _at_top := false
 var _name: Label
 var _text: Label
+var _babble: Babble  # the speaker's gibberish voice, if they have one (Babble)
 
 
 ## Opens a box on the current scene for the conversation `id`. Returns null if the file has no such conversation.
@@ -86,6 +87,8 @@ func _ready() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_text)
+	_babble = Babble.new()
+	add_child(_babble)
 	_show()
 
 
@@ -104,4 +107,8 @@ func _show() -> void:
 	var line: Dictionary = _lines[_at]
 	_name.text = line.speaker
 	_name.visible = line.speaker != ""
-	_text.text = line.text
+	_text.text = Babble.shown(line.text)
+	if Babble.has_voice(line.speaker):
+		_babble.say(line.speaker, line.text)
+	else:
+		_babble.stop()

@@ -1,0 +1,313 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/m1_light_in_mist_morning_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/m1_light_in_mist_morning_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_6.png" id="auto_reeds_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_7.png" id="auto_reeds_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_8.png" id="auto_reeds_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_9.png" id="auto_reeds_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_10.png" id="auto_reeds_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_11.png" id="auto_reeds_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_12.png" id="auto_reeds_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_13.png" id="auto_reeds_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_14.png" id="auto_reeds_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_15.png" id="auto_reeds_15"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_16.png" id="auto_reeds_16"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_17.png" id="auto_reeds_17"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_18.png" id="auto_reeds_18"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_19.png" id="auto_reeds_19"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_20.png" id="auto_reeds_20"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_21.png" id="auto_reeds_21"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_22.png" id="auto_reeds_22"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_23.png" id="auto_reeds_23"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_24.png" id="auto_reeds_24"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_25.png" id="auto_reeds_25"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_26.png" id="auto_reeds_26"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_27.png" id="auto_reeds_27"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_28.png" id="auto_reeds_28"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_29.png" id="auto_reeds_29"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_30.png" id="auto_reeds_30"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_31.png" id="auto_reeds_31"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_32.png" id="auto_reeds_32"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_33.png" id="auto_reeds_33"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_light_in_mist_morning_01/auto/m1_light_in_mist_morning_01_reeds_34.png" id="auto_reeds_34"]
+
+[node name="M1LightInMistMorning01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 453.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 168.4
+metadata/bulk = true
+metadata/story_id = "m1_light_in_mist_morning_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(874, 966)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(991, 316)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1272, 319)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1183, 321)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1446, 321)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1545, 327)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1596, 329)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1476, 338)
+texture = ExtResource("auto_reeds_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1046, 341)
+texture = ExtResource("auto_reeds_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1079, 342)
+texture = ExtResource("auto_reeds_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1300, 349)
+texture = ExtResource("auto_reeds_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(1434, 348)
+texture = ExtResource("auto_reeds_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(1085, 354)
+texture = ExtResource("auto_reeds_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_13" type="Sprite2D" parent="Overhead"]
+position = Vector2(479, 373)
+texture = ExtResource("auto_reeds_13")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_14" type="Sprite2D" parent="Overhead"]
+position = Vector2(1191, 380)
+texture = ExtResource("auto_reeds_14")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_15" type="Sprite2D" parent="Overhead"]
+position = Vector2(1103, 395)
+texture = ExtResource("auto_reeds_15")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_16" type="Sprite2D" parent="Overhead"]
+position = Vector2(1061, 420)
+texture = ExtResource("auto_reeds_16")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_17" type="Sprite2D" parent="Overhead"]
+position = Vector2(1026, 433)
+texture = ExtResource("auto_reeds_17")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_18" type="Sprite2D" parent="Overhead"]
+position = Vector2(60, 440)
+texture = ExtResource("auto_reeds_18")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_19" type="Sprite2D" parent="Overhead"]
+position = Vector2(1882, 481)
+texture = ExtResource("auto_reeds_19")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_20" type="Sprite2D" parent="Overhead"]
+position = Vector2(1827, 573)
+texture = ExtResource("auto_reeds_20")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_21" type="Sprite2D" parent="Overhead"]
+position = Vector2(1807, 582)
+texture = ExtResource("auto_reeds_21")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_22" type="Sprite2D" parent="Overhead"]
+position = Vector2(76, 635)
+texture = ExtResource("auto_reeds_22")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_23" type="Sprite2D" parent="Overhead"]
+position = Vector2(60, 650)
+texture = ExtResource("auto_reeds_23")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_24" type="Sprite2D" parent="Overhead"]
+position = Vector2(1062, 665)
+texture = ExtResource("auto_reeds_24")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_25" type="Sprite2D" parent="Overhead"]
+position = Vector2(1157, 761)
+texture = ExtResource("auto_reeds_25")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_26" type="Sprite2D" parent="Overhead"]
+position = Vector2(1081, 768)
+texture = ExtResource("auto_reeds_26")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_27" type="Sprite2D" parent="Overhead"]
+position = Vector2(1193, 838)
+texture = ExtResource("auto_reeds_27")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_28" type="Sprite2D" parent="Overhead"]
+position = Vector2(1182, 855)
+texture = ExtResource("auto_reeds_28")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_29" type="Sprite2D" parent="Overhead"]
+position = Vector2(1056, 893)
+texture = ExtResource("auto_reeds_29")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_30" type="Sprite2D" parent="Overhead"]
+position = Vector2(1161, 913)
+texture = ExtResource("auto_reeds_30")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_31" type="Sprite2D" parent="Overhead"]
+position = Vector2(1182, 930)
+texture = ExtResource("auto_reeds_31")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_32" type="Sprite2D" parent="Overhead"]
+position = Vector2(1075, 933)
+texture = ExtResource("auto_reeds_32")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_33" type="Sprite2D" parent="Overhead"]
+position = Vector2(1168, 983)
+texture = ExtResource("auto_reeds_33")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_34" type="Sprite2D" parent="Overhead"]
+position = Vector2(1297, 1028)
+texture = ExtResource("auto_reeds_34")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(888, 433, 886, 439, 906, 454, 907, 463, 899, 489, 881, 508, 864, 513, 866, 519, 884, 527, 889, 547, 875, 562, 876, 582, 863, 591, 863, 596, 884, 603, 889, 612, 881, 626, 858, 633, 860, 650, 855, 655, 820, 663, 836, 680, 817, 691, 820, 698, 847, 702, 857, 713, 840, 730, 854, 741, 865, 761, 839, 784, 816, 791, 810, 808, 816, 820, 838, 827, 851, 847, 843, 855, 792, 867, 784, 878, 768, 886, 764, 901, 804, 927, 805, 935, 800, 941, 765, 956, 707, 955, 707, 979, 713, 983, 754, 985, 768, 991, 786, 990, 804, 1002, 824, 1008, 847, 1002, 857, 1010, 858, 1027, 828, 1050, 788, 1053, 762, 1061, 760, 1069, 766, 1080, 1119, 1080, 1126, 1065, 1144, 1064, 1142, 1048, 1169, 1025, 1172, 1011, 1148, 1001, 1101, 999, 1076, 991, 1040, 1001, 1035, 991, 1043, 983, 1040, 968, 1047, 954, 1035, 942, 1038, 922, 1013, 907, 1014, 900, 1029, 883, 1045, 873, 1083, 882, 1105, 870, 1100, 854, 1058, 828, 1075, 793, 1039, 784, 1035, 779, 1039, 770, 1090, 747, 1088, 740, 1066, 739, 1058, 734, 1061, 715, 1052, 711, 1034, 689, 1039, 680, 1059, 677, 1061, 662, 1083, 654, 1090, 642, 1088, 636, 1073, 629, 1075, 617, 1071, 607, 1075, 598, 1062, 583, 1064, 560, 1042, 549, 1041, 542, 1049, 529, 1040, 517, 1038, 504, 1018, 489, 1017, 470, 1004, 460, 1005, 454, 1017, 446, 1015, 440, 930, 441)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(760, 1024, 1170, 1024, 1170, 1080, 760, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_lilypad_pool_morning_01.tscn"
+to_entry = &"top_85"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(886, 433, 1019, 433, 1019, 489, 886, 489)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_light_in_mist_morning_02.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(965, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(952, 599)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

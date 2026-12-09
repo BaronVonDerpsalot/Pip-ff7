@@ -1,0 +1,425 @@
+"""Build walkable screens from the bulk RunPod paintings (recipe: docs/recipes/screens-bulk-wiring.md).
+
+  python tools/screens/build_bulk.py <bulk dir> [<id> ...] [--links-only]
+
+<bulk dir> is the painting thread's output (project files `screens-bulk/`): paintings in v1/, wide/, tall/ and new/,
+and occlusion zips in occ/<id>_occ.zip. With no ids, every id that has both a painting and a zip is built.
+
+For each screen: the zip goes through tools/depth/comfy_import.py (depth map into assets/, masks into
+tools/depth/comfy/<id>/), the painting is saved as assets/screens/<id>/<id>_bg.jpg at the depth map's size, the
+scene scenes/screens/<id>.tscn is written fresh (so don't run this on a screen someone has adjusted by hand: take
+it out of the bulk list instead), the walk area comes from the walkable masks (tools/depth/walk_guess.py), every
+other mask becomes Auto_ hide-Pip shapes (tools/depth/mask_shapes.py, --banks for banks), and the depth numbers
+and time of day are set from the walk area and the Story Room spec.
+
+Then, for every built bulk screen (whatever ids were named), exits and entries are rewritten from
+tools/screens/links.txt, and scenes/screens/index.tscn (a list of every bulk screen, F6 to run) is remade.
+--links-only skips straight to that. Import afterwards (godot --headless --path . --import).
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+import cv2
+import numpy as np
+from PIL import Image
+
+PY = sys.executable
+WALK = ["dirt_path", "wooden_boardwalk", "footbridge", "stepping_stones", "wooden_deck", "floor", "muddy_path",
+        "plank_path"]
+# Masks that never become hide-Pip shapes: flat things, and "unchanged" (a spec's note taken for a SAM word).
+# Hanging foliage is left to the depth map: by the bottom-edge rule it would go behind Pip under it.
+NOT_SHAPES = {"pool", "unchanged", "hanging_foliage"}
+TIME = {"morning": 0.0, "day": 0.0, "midday": 0.0, "afternoon": 0.15, "dawn": 0.35, "dusk": 0.5, "night": 1.0}
+BAND = 55      # px: how deep an exit zone reaches into the walk area from its edge
+ENTRY_IN = 110  # px: how far inside the exit zone the entry marker sits
+KINDS = ("v1", "new", "wide", "tall")
+MAX_SHARE = 0.06  # mask pieces bigger than this share of the picture aren't made into shapes
+PER_NEAR = 1.15  # Pip's height in px per unit of 8-bit nearness (see heights())
+MIN_PIECE = 0.01  # walkable pieces smaller than this share of the picture are left out
+BRIDGE = 70  # px: width of the strip that joins a broken path
+MARK = "metadata/bulk = true"  # on every scene this tool writes, so it never touches a hand-made one
+
+
+def specs() -> dict:
+    d = json.load(open("docs/story/data.json", encoding="utf-8"))
+    return {s["id"]: s for s in d["specs"] if s.get("kind") == "screen"}
+
+
+def find_painting(bulk: str, sid: str) -> tuple:
+    for k in KINDS:
+        p = os.path.join(bulk, k, sid + ".png")
+        if os.path.exists(p):
+            return p, k
+    return None, None
+
+
+def run(*args) -> None:
+    r = subprocess.run([PY, "-I", *args], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"{' '.join(args)}\n{r.stdout}{r.stderr}")
+    print("  " + (r.stdout.strip().splitlines() or [""])[-1])
+
+
+SKELETON = """[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/{id}/{id}_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/{id}/{id}_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="{node}" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = {far_y}
+far_height = {far_h}
+near_y = 1075.0
+near_height = {near_h}
+{mark}
+metadata/story_id = "{id}"
+metadata/proposal = {proposal}
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2({pip_x}, {pip_y})
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array({walk})
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = {tod}
+"""
+
+
+def heights(sid: str, wm: np.ndarray, far_y: float, h: int) -> tuple:
+    """Pip's height at far_y and at the bottom, from the depth map. On a ground plane, nearness (Depth Anything's
+    relative inverse depth) grows in a straight line down the picture, and so does a standing figure's height; on
+    the three slice screens, height came out at PER_NEAR times the walk area's nearness (1.12 to 1.16)."""
+    d = np.asarray(Image.open(f"assets/screens/{sid}/{sid}_depth.png").convert("RGB"), float)[:, :, 0]
+    rows = [(y, np.median(d[y][wm[y]])) for y in range(0, h, 4) if wm[y].sum() > 20]
+    ys, ds = np.array(rows).T
+    a, b = np.polyfit(ys, ds, 1)
+    if a <= 0:  # not a ground plane after all: fall back on the marsh's line
+        return round(max(30.0, 50 + (far_y - 265) * 0.26), 1), 260.0
+    return (round(max(30.0, PER_NEAR * (a * far_y + b)), 1), round(max(60.0, PER_NEAR * (a * 1075 + b)), 1))
+
+
+def walk_mask(tscn: str, size: tuple) -> np.ndarray:
+    m = re.search(r'\[node name="WalkArea"[^\]]*\]\n(?:[^\[]*?\n)?polygon = PackedVector2Array\(([^)]*)\)', tscn)
+    pts = np.array([float(v) for v in m.group(1).split(",")]).reshape(-1, 2).round().astype(np.int32)
+    a = np.zeros((size[1], size[0]), np.uint8)
+    cv2.fillPoly(a, [pts], 1)
+    return a.astype(bool)
+
+
+def big_pieces_out(path: str, sid: str, kind: str):
+    """The mask without pieces bigger than MAX_SHARE of the picture, as a temp file, or None if nothing's left.
+    SAM 3 often takes "reeds" or "grass" to mean every bit of ground cover; as a bottom-edge shape that would hide
+    Pip across half the screen, so those are left to the depth map."""
+    m = (np.array(Image.open(path).convert("L")) >= 128).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    big = [i for i in range(1, n) if st[i, 4] > MAX_SHARE * m.size]
+    for i in big:
+        m[lab == i] = 0
+    if big:
+        print(f"  {kind}: left {len(big)} piece(s) over {MAX_SHARE:.0%} of the picture to the depth map")
+    if m.sum() < 64:
+        return None
+    out = os.path.join(tempfile.gettempdir(), f"{sid}_{kind}_kept.png")
+    Image.fromarray(m * 255).save(out)
+    return out
+
+
+def joined_walk(paths: list, sid: str) -> str:
+    """The walkable masks as one, with every sizeable piece joined to the biggest by a strip of BRIDGE px over
+    the nearest gap, as a temp file. Paintings often break the path (a clearing beside a track that never meets
+    it, as on the frog log), and walk_guess.py keeps only the biggest piece."""
+    m = np.zeros(Image.open(paths[0]).size[::-1], np.uint8)
+    for p in paths:
+        m |= (np.array(Image.open(p).convert("L")) >= 128).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    pieces = sorted((i for i in range(1, n) if st[i, 4] >= MIN_PIECE * m.size), key=lambda i: -st[i, 4])
+    if len(pieces) > 1:
+        main = lab == pieces[0]
+        for i in pieces[1:]:
+            a = np.argwhere(main)[::97]
+            b = np.argwhere(lab == i)[::97]
+            d = ((a[:, None, :] - b[None, :, :]) ** 2).sum(-1)
+            j, k = np.unravel_index(np.argmin(d), d.shape)
+            (y0, x0), (y1, x1) = a[j], b[k]
+            cv2.line(m, (int(x0), int(y0)), (int(x1), int(y1)), 1, BRIDGE)
+            main |= lab == i
+        print(f"  joined {len(pieces)} walkable pieces")
+    out = os.path.join(tempfile.gettempdir(), f"{sid}_walk_joined.png")
+    Image.fromarray(m * 255).save(out)
+    return out
+
+
+def build(bulk: str, sid: str, spec: dict) -> bool:
+    painting, kind = find_painting(bulk, sid)
+    zpath = os.path.join(bulk, "occ", f"{sid}_occ.zip")
+    if not painting or not os.path.exists(zpath):
+        print(f"{sid}: skipped (no painting or no occ zip yet)")
+        return False
+    print(f"{sid} ({kind})")
+    tmp = tempfile.mkdtemp()
+    zipfile.ZipFile(zpath).extractall(tmp)
+    shutil.rmtree(f"assets/screens/{sid}/auto", ignore_errors=True)  # shapes from an earlier build
+    os.makedirs(f"assets/screens/{sid}", exist_ok=True)
+    run("tools/depth/comfy_import.py", tmp, sid)
+    shutil.rmtree(tmp)
+    comfy = f"tools/depth/comfy/{sid}"
+    os.remove(f"{comfy}/{sid}_depth_dav2l.png")  # the same picture as assets/screens/<id>/<id>_depth.png
+    depth = Image.open(f"assets/screens/{sid}/{sid}_depth.png")
+    Image.open(painting).convert("RGB").resize(depth.size, Image.LANCZOS).save(
+        f"assets/screens/{sid}/{sid}_bg.jpg", quality=90)
+
+    masks = {f[len(sid) + 6:-9]: os.path.join(comfy, f) for f in os.listdir(comfy)
+             if f.startswith(f"{sid}_sam3_") and f.endswith("_mask.png")}
+    nonempty = {k: p for k, p in masks.items() if (np.array(Image.open(p).convert("L")) >= 128).sum() > 500}
+    for k, p in masks.items():  # the painting thread asks for every walkable word; most come back empty
+        if k not in nonempty:
+            os.remove(p)
+    walks = [nonempty[k] for k in WALK if k in nonempty]
+    if not walks:
+        print(f"{sid}: no walkable surface in the masks ({', '.join(masks)}); skipped")
+        return False
+
+    tall = kind == "tall"
+    scene = f"scenes/screens/{sid}.tscn"
+    w, h = depth.size
+    fill = {"id": sid, "node": "".join(p.title() for p in sid.split("_")), "far_y": 265.0, "far_h": 50.0,
+            "near_h": 260.0, "mark": MARK, "proposal": "true" if kind in ("new", "wide") else "false",
+            "pip_x": w // 2, "pip_y": h - 200, "walk": f"0, 0, {w}, 0, {w}, {h}, 0, {h}",
+            "tod": TIME.get(spec.get("time", "day"), 0.0)}
+    open(scene, "w", encoding="utf-8", newline="\n").write(SKELETON.format(**fill))
+    run("tools/depth/walk_guess.py", sid, "--write", "--from=" + joined_walk(walks, sid))
+
+    for k, p in sorted(nonempty.items()):
+        if k in WALK or k in NOT_SHAPES:
+            continue
+        kept = big_pieces_out(p, sid, k)
+        if kept:
+            run("tools/depth/mask_shapes.py", sid, k, kept, *(["--banks"] if "bank" in k else []))
+
+    tscn = open(scene, encoding="utf-8").read()
+    wm = walk_mask(tscn, (w, h))
+    ys, xs = np.where(wm)
+    far_y = float(ys.min()) + 20
+    near_h = 260.0
+    if tall:  # orthographic block-out depth (tools/screens/tall_depth.py): Pip keeps one size
+        far_h = 260.0
+    else:
+        far_h, near_h = heights(sid, wm, far_y, h)
+    tscn = re.sub(r"near_height = [\d.]+", f"near_height = {near_h}", tscn, count=1)
+    # Pip starts on the walk area, near its middle and low down.
+    row = int(np.percentile(ys, 75))
+    cols = np.where(wm[row])[0]
+    pip = (int(np.median(cols)), row)
+    tscn = re.sub(r"far_y = [\d.]+", f"far_y = {far_y}", tscn, count=1)
+    tscn = re.sub(r"far_height = [\d.]+", f"far_height = {far_h}", tscn, count=1)
+    tscn = re.sub(r'(\[node name="Pip"[^\n]*\n)position = Vector2\([^)]*\)', rf"\1position = Vector2{pip}", tscn)
+    open(scene, "w", encoding="utf-8", newline="\n").write(tscn)
+    return True
+
+
+# ---- exits ----
+
+def read_links() -> tuple:
+    links, variants = [], {}
+    for ln in open("tools/screens/links.txt", encoding="utf-8"):
+        ln = ln.split("#")[0].split()
+        if not ln:
+            continue
+        if ln[0] == "variant":
+            variants[ln[1]] = ln[2]
+            continue
+        links.append((ln[0], ln[1], len(ln) > 2 and ln[2] == "guess"))
+    return links, variants
+
+
+def parse_end(s: str) -> tuple:
+    p = s.split(":")
+    return p[0], p[1], (float(p[2]) if len(p) > 2 else None)
+
+
+INWARD = {"top": (0, 1), "bottom": (0, -1), "left": (1, 0), "right": (-1, 0)}
+
+
+def zone(wm: np.ndarray, edge: str, frac, used=()) -> tuple:
+    """(polygon points, entry point) for the walk area's end in that direction. A side exit leaves out the
+    rows a top or bottom exit on the same screen takes, so two exits never overlap:
+    on a painting whose path never reaches a side, the side exit would otherwise sit inside the bottom one."""
+    h, w = wm.shape
+    wm = wm.copy()
+    ys0, xs0 = np.where(wm)
+    pad = BAND + ENTRY_IN + 20
+    if edge in ("left", "right"):
+        if "bottom" in used:
+            wm[max(0, ys0.max() - pad):] = False
+        if "top" in used:
+            wm[:ys0.min() + pad] = False
+    if not wm.any():
+        wm = np.zeros_like(wm)
+        wm[ys0, xs0] = True
+    ys, xs = np.where(wm)
+    along, across = (ys, xs) if edge in ("top", "bottom") else (xs, ys)
+    size = w if edge in ("top", "bottom") else h
+    sign = -1 if edge in ("top", "left") else 1
+    # Look for the extreme near the wanted fraction, within a window of a third of the edge.
+    sel = np.ones_like(along, bool) if frac is None else np.abs(across - frac * size) < size / 6
+    if not sel.any():
+        sel = np.ones_like(along, bool)
+    ext = (along[sel].max() if sign > 0 else along[sel].min())
+    band = sel & (np.abs(along - ext) <= BAND)
+    # Of the pieces in the band, keep the one nearest the fraction (or the biggest).
+    lab_img = np.zeros_like(wm, np.uint8)
+    lab_img[ys[band], xs[band]] = 1
+    n, lab, st, cen = cv2.connectedComponentsWithStats(lab_img)
+    if frac is None:
+        pick = 1 + int(np.argmax(st[1:, 4]))
+    else:
+        c = cen[1:, 0] if edge in ("top", "bottom") else cen[1:, 1]
+        pick = 1 + int(np.argmin(np.abs(c - frac * size)))
+    x0, y0, bw, bh = st[pick, :4]
+    x1, y1 = x0 + bw, y0 + bh
+    # Stretch the zone to the picture's edge when the walk area reaches it, so Pip can't slip past.
+    if edge == "bottom" and y1 >= h - 8: y1 = h
+    if edge == "top" and y0 <= 8: y0 = 0
+    if edge == "left" and x0 <= 8: x0 = 0
+    if edge == "right" and x1 >= w - 8: x1 = w
+    poly = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    dx, dy = INWARD[edge]
+    depth = (bh if edge in ("top", "bottom") else bw)
+    ex, ey = cx + dx * (depth / 2 + ENTRY_IN), cy + dy * (depth / 2 + ENTRY_IN)
+    # Nudge the entry onto the walk area if it fell off it.
+    if not wm[int(min(max(ey, 0), h - 1)), int(min(max(ex, 0), w - 1))]:
+        cand = np.argwhere(wm)
+        far = ((cand[:, 0] - cy) * dy + (cand[:, 1] - cx) * dx) >= depth / 2 + 40
+        cand = cand[far] if far.any() else cand
+        k = np.argmin((cand[:, 0] - ey) ** 2 + (cand[:, 1] - ex) ** 2)
+        ey, ex = cand[k]
+    return poly, (int(ex), int(ey)), (dx, dy)
+
+
+def write_exits(sid: str, outs: list) -> None:
+    """outs: [(edge, frac, to_screen, to_entry, guess, variant)]"""
+    scene = f"scenes/screens/{sid}.tscn"
+    tscn = open(scene, encoding="utf-8").read()
+    size = Image.open(f"assets/screens/{sid}/{sid}_depth.png").size
+    wm = walk_mask(tscn, size)
+    head, _, _ = tscn.partition('[node name="Exits"')
+    tail = tscn[tscn.index('[node name="ShaderLab"'):]
+    exits, entries = ['[node name="Exits" type="Node2D" parent="."]', ""], \
+        ['[node name="Entries" type="Node2D" parent="."]', ""]
+    seen = set()
+    for edge, frac, to, to_edge, guess, out_only in outs:
+        name = edge + (f"_{int(frac * 100)}" if frac is not None else "")
+        poly, entry, (dx, dy) = zone(wm, edge, frac, {o[0] for o in outs} - {edge})
+        flat = ", ".join(f"{x}, {y}" for x, y in poly)
+        exits += [f'[node name="{name}" type="Polygon2D" parent="Exits"]', "color = Color(0.2, 0.5, 1, 0.4)",
+                  f"polygon = PackedVector2Array({flat})", 'script = ExtResource("8_exit")',
+                  f'to_screen = "res://scenes/screens/{to}.tscn"', f'to_entry = &"{to_edge}"']
+        if guess:
+            exits.append("metadata/guess = true")
+        exits.append("")
+        if name not in seen:
+            seen.add(name)
+            entries += [f'[node name="{name}" type="Marker2D" parent="Entries"]', f"position = Vector2{entry}",
+                        'script = ExtResource("9_entry")', f"facing = Vector2({dx}, {dy})", ""]
+    open(scene, "w", encoding="utf-8", newline="\n").write(head + "\n".join(exits + entries) + "\n" + tail)
+
+
+def link_all() -> list:
+    built = sorted(f[:-5] for f in os.listdir("scenes/screens") if f.endswith(".tscn")
+                   and MARK in open(f"scenes/screens/{f}", encoding="utf-8").read())
+    links, variants = read_links()
+    outs = {s: [] for s in built}
+    for a, b, guess in links:
+        (sa, ea, fa), (sb, eb, fb) = parse_end(a), parse_end(b)
+        name_a = ea + (f"_{int(fa * 100)}" if fa is not None else "")
+        name_b = eb + (f"_{int(fb * 100)}" if fb is not None else "")
+        if sa in outs and sb in outs:
+            outs[sa].append((ea, fa, sb, name_b, guess, False))
+            outs[sb].append((eb, fb, sa, name_a, guess, False))
+        for v, base in variants.items():  # a variant leads out where its base does
+            if v in outs:
+                if sa == base and sb in outs:
+                    outs[v].append((ea, fa, sb, name_b, guess, True))
+                if sb == base and sa in outs:
+                    outs[v].append((eb, fb, sa, name_a, guess, True))
+    for s in built:
+        write_exits(s, outs[s])
+        print(f"{s}: exits {[(o[0], o[2]) for o in outs[s]] or 'none yet'}")
+    return built
+
+
+INDEX = """[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen_index.gd" id="1_index"]
+
+[node name="ScreenIndex" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_index")
+screens = PackedStringArray({screens})
+"""
+
+
+def write_index(built: list) -> None:
+    sp = specs()
+    built = sorted(built, key=lambda s: sp.get(s, {}).get("order", 1e9))
+    open("scenes/screens/index.tscn", "w", encoding="utf-8", newline="\n").write(
+        INDEX.format(screens=", ".join(f'"{s}"' for s in built)))
+
+
+def main() -> None:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    bulk, ids = args[0], args[1:]
+    if "--links-only" not in sys.argv:
+        sp = specs()
+        if not ids:
+            have = {f[:-8] for f in os.listdir(os.path.join(bulk, "occ")) if f.endswith("_occ.zip")}
+            ids = sorted(s for s in have if find_painting(bulk, s)[0])
+        for sid in ids:
+            try:
+                build(bulk, sid, sp.get(sid, {}))
+            except Exception as e:  # one bad screen shouldn't stop the batch
+                print(f"{sid}: FAILED {e}")
+    write_index(link_all())
+
+
+if __name__ == "__main__":
+    main()

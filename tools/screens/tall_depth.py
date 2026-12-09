@@ -1,6 +1,6 @@
 """Depth maps for tall (vertically scrolling) screens, for the FLUX depth hold.
 
-Run by hand: python tools/screens/tall_depth.py OUT_DIR
+Run by hand: python tools/screens/tall_depth.py OUT_DIR [screen ids]
 
 Each screen is a rough block-out (ground, slopes, trunks, stilts) ray-traced
 with an orthographic camera looking down at 45 degrees. Orthographic, so Pip is
@@ -128,7 +128,26 @@ def tallest_hut(p):
     d = [plane_y(p), stilt_hut(p, -5, 6, 3), stilt_hut(p, 5, 8, 5), stilt_hut(p, 0, 9, 17, 3.6)]
     return U(*d)
 
+def organ_reveal(p):
+    d = [plane_y(p), box(p, (-60, -10, 2.5), (60, 0.25, 4.0))]              # pond and its low stone edge
+    for c, r in (((0, 3, 12), 6.0), ((-5, 2.5, 13), 4.5), ((5, 2.5, 13), 4.5), ((0, 4.5, 16), 5.0)):
+        d.append(sphere(p, c, r))                                           # the curled body
+    d.append(sphere(p, (-4.5, 4, 8.5), 2.6))                                # the sleeping head
+    for x, z, top in ((-3, 13, 16), (-1.5, 14, 19), (0, 14.5, 21), (1.5, 14, 18.5), (3, 13, 15), (4.5, 12.5, 12)):
+        d.append(cyl_y(p, x, z, 0.55, 0, top))                              # bone pipes
+    return U(*d)
+
+def hub3_gate(p):
+    d = [plane_y(p), box(p, (-60, -1, 14), (60, 16, 17)),                  # grass and the long garden wall
+         box(p, (-3, -1, 13.2), (3, 11, 14.2)),                             # the tall gate, slightly proud
+         box(p, (-4, -1, 12.6), (-3, 13, 14.2)), box(p, (3, -1, 12.6), (4, 13, 14.2))]  # gateposts
+    for x in (-9, -6.5, 6.5, 9):
+        d.append(sphere(p, (x, 1.0, 12.5), 1.6))                            # bushes along the foot
+    return U(*d)
+
 SCREENS = {
+    "h1_organ_low_dusk_01": organ_reveal,
+    "r23_first_sight_dusk_01": hub3_gate,
     "h1_squirrel_tree_day_01": squirrel_tree,
     "m1_treetop_post_day_01": treetop_post,
     "m1_hill_path_dawn_01": hill_path,
@@ -170,7 +189,10 @@ def to_image(t, hit):
 
 if __name__ == "__main__":
     out = sys.argv[1]
+    only = sys.argv[2:]                       # optional screen ids, to rebuild just those
     for sid, scene in SCREENS.items():
+        if only and sid not in only:
+            continue
         t, hit = trace(scene)
         to_image(t, hit).save(f"{out}/{sid}_depth.png")
         print(sid, "done")
