@@ -31,6 +31,12 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 ## Where the fart's puff comes from, above his feet, in Pip-heights (his hips).
 @export var fart_puff_at := Vector2(0.0, -0.35)
 
+## Escalating idles (live 3D Pip only): left alone this long, in seconds, he sits, then lies back, then sinks into
+## the marsh (not where the screen's ground is hard). Any move, fart or talk gets him straight back up. 0 skips a stage.
+## Sinking is off (0) by default: Mike found it creepy (9 Dec), so he stops at lying down.
+@export var sit_after := 8.0
+@export var lie_after := 16.0
+@export var sink_after := 0.0
 ## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
 ## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
 @export_range(0, 3) var live_3d := 1:
@@ -79,6 +85,8 @@ var _light: ShaderMaterial
 var heading := Vector2(0, 1)
 var _live: PipLive3D
 var _sprite_frames: SpriteFrames
+## Seconds he's been left alone (standing idle, not talking or farting).
+var _idle_for := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -122,12 +130,28 @@ func _physics_process(delta: float) -> void:
 		var step := Vector2(direction.x, direction.y * vertical_factor) * height * _speed_for(new_gait, push) * delta
 		_move(step)
 	_set_gait(new_gait, push)
+	if moving or talking or farting or ScreenChanger.busy:
+		_idle_for = 0.0
+	else:
+		_idle_for += delta
 	if _live and live_3d > 0:
 		sprite.flip_h = false
+		_live.rest = _rest_for(_idle_for)
 		_live.step(heading, "fart" if farting else gait, sprite.speed_scale, delta)
 	_apply_depth_scale()
 	if _light:
 		_light.set_shader_parameter("feet", global_position)
+
+
+## Which escalating idle he should be in after this long alone.
+func _rest_for(alone: float) -> PipLive3D.Rest:
+	if sink_after > 0.0 and alone >= sink_after and (screen == null or screen.soft_ground):
+		return PipLive3D.Rest.SINK
+	if lie_after > 0.0 and alone >= lie_after:
+		return PipLive3D.Rest.LIE
+	if sit_after > 0.0 and alone >= sit_after:
+		return PipLive3D.Rest.SIT
+	return PipLive3D.Rest.STAND
 
 
 func _gait_for(push: float, moving: bool) -> String:
@@ -295,6 +319,7 @@ func _rumble() -> void:
 func arrive_at(point: Vector2, look: Vector2) -> void:
 	position = point
 	running = false
+	_idle_for = 0.0
 	_face(look)
 	gait = "idle"
 	sprite.play("idle_" + facing)

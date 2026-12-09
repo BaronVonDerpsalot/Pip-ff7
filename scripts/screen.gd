@@ -22,6 +22,9 @@ extends Node2D
 ## How steeply the camera looks down at live 3D characters on this screen (Pip, live villagers), in degrees above
 ## the ground: 22 matches the sprite renders; raise it for a screen painted from higher up. Feet stay put.
 @export_range(0.0, 89.0, 0.5) var camera_elevation := PipLive3D.ELEVATION
+## Whether the ground here is soft enough for Pip to sink into when left alone (his escalating idles, Pip.sink_after).
+## Off where he stands on something hard, like the boardwalk's planks: he stops at lying down.
+@export var soft_ground := true
 
 ## The view the game draws (project settings: 1920x1080).
 const VIEW := Vector2(1920, 1080)
