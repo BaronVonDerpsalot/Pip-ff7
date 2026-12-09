@@ -2199,7 +2199,7 @@ function hoReturn(meta){
     `Anything you change goes back to Mike as one JSON file, never as edited copies of this pack. Call it \`story-return-${meta.id}.json\` (in the game repo it goes in docs/story/returns/). Mike pastes it into the Story Room's Import box, where he sees each change and accepts or rejects it.`,"",
     "## Rules","",
     "1. An update gives every changed field as from and to. from is the value exactly as it is in this pack, so the Story Room can tell if Mike has changed it since. Include only the fields you mean to change.",
-    "2. type is one of entries, beats, scenes, loose or inbox. The ops are update, create and note. There's no delete and no rename: put those in a note.",
+    "2. type is one of entries, beats, scenes, loose, inbox or flags. The ops are update, create and note. There's no delete and no rename: put those in a note. A flags record is a story flag's meaning: id is the flag id, fields means, game and note (no status). Flags themselves come into being when a line or beat uses them; give one a record only to say what it means.",
     "3. Never change a record whose status is canon, and never set a status to canon. Suggest it in a note.",
     "4. A new record gets an id that isn't in data.json, status brainstorm, and the fields the data model lists for its type. For a scene, lines is the whole list: [{\"speaker\":\"entry_id, or empty for narration\",\"text\":\"…\"}].",
     "5. Keep text plain (no Markdown bold), link records as [[id]], and keep Mike's wording wherever you aren't deliberately changing it.",
@@ -2396,14 +2396,14 @@ function appBuildOf(src){
 /* this page's own build, read once from where it's served (only when a twin or an import needs it) */
 async function appBuildLoad(){ if(S.appBuild!==undefined) return S.appBuild; const src=await hoLoadSrc(); S.appBuild=appBuildOf(src)||null; scheduleRender(); return S.appBuild; }
 function appLooksRight(src){ src=String(src||""); return /^\s*<!doctype html/i.test(src)&&!!appBuildOf(src)&&src.includes("story_room_return_v1"); }
-const IM_TYPES=["games","entries","beats","scenes","loose","inbox"];
+const IM_TYPES=["games","entries","beats","scenes","loose","inbox","flags"];
 const IM_VOLATILE=new Set(["updated","created","edited_by"]);
-const IM_WORD={games:"game",entries:"entry",beats:"beat",scenes:"scene",loose:"loose end",inbox:"inbox note"};
+const IM_WORD={games:"game",entries:"entry",beats:"beat",scenes:"scene",loose:"loose end",inbox:"inbox note",flags:"story flag"};
 function imStable(v){ return JSON.stringify(v===undefined?null:v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>{ o[kk]=x[kk]; return o; },{}):x); }
 const imSame=(a,b)=>imStable(a)===imStable(b);
 function imStrip(r){ const o={...(r||{})}; delete o.id; IM_VOLATILE.forEach(k=>delete o[k]); return o; }
 function imRoomEmpty(){ return ["entries","beats","scenes","loose"].every(t=>!Object.keys(S[t]||{}).length); }
-function imTitle(type,r){ return titleOf(type,r)||(r&&(r.name||r.title||r.text))||""; }
+function imTitle(type,r){ if(type==="flags") return r&&r.means?String(r.means):""; return titleOf(type,r)||(r&&(r.name||r.title||r.text))||""; }
 
 function twinBoot(db){
   if(S.mode!=="owner"||S.preview) return;
@@ -2497,11 +2497,11 @@ function imBuild(ret){
     else if(card.op==="create"){
       const d=c.data&&typeof c.data==="object"?imStrip(c.data):{};
       if(src==="agent"&&d.status==="canon"){ d.status="brainstorm"; card.demoted=true; }
-      if(!d.status&&type!=="inbox") d.status="brainstorm";
+      if(!d.status&&type!=="inbox"&&type!=="flags") d.status="brainstorm";
       card.data=d; card.title=imTitle(type,d)||id;
       if(!/^[a-z0-9_]+$/.test(id)) card.lock="“"+id+"” isn’t a usable id (lower case, digits and underscores).";
       else if(cur){ if(imSame(imStrip(cur),d)) card.already=true; else card.lock="The id "+id+" is already used here by something different."; }
-      else if(find(id)) card.lock="The id "+id+" is already used here by another kind of record.";
+      else if(type!=="flags"&&find(id)) card.lock="The id "+id+" is already used here by another kind of record.";
     }
     else if(card.op==="delete"){
       card.title=imTitle(type,cur||c.from);
@@ -2589,12 +2589,14 @@ async function twinLoad(pack){
   const status=$("#im-status"); const say=t=>{ if(status) status.textContent=t; };
   if(S.twin){
     say("Clearing the old copy…");
-    const old=[]; for(const t of ["entries","beats","scenes","loose","inbox","specs","aliases"]) for(const id of Object.keys(S[t]||{})) old.push([t,id]);
+    const old=[]; for(const t of ["entries","beats","scenes","loose","inbox","specs","aliases","flags"]) for(const id of Object.keys(S[t]||{})) old.push([t,id]);
     await imPool(old,8,([t,id])=>remove(t,id));
     const ob=await imGetAll(TWIN_BASE_COL); await imPool(ob,8,([id])=>S.db.collection(TWIN_BASE_COL).doc(id).delete());
   }
   const recs=[];
   for(const [t,arr] of [["games",pack.games],["entries",pack.entries],["beats",pack.beats],["scenes",pack.scenes],["loose",pack.loose_ends],["inbox",pack.inbox],["specs",pack.specs]]) for(const r of (Array.isArray(arr)?arr:[])) if(r&&r.id) recs.push([t,r]);
+  /* story flags: data.json lists every flag with its uses; only the ones with a meaning or note are stored docs */
+  for(const f of (Array.isArray(pack.flags)?pack.flags:[])){ if(!f||!f.id||!(f.means||f.note)) continue; const r={id:f.id,means:String(f.means||"")}; if(f.game) r.game=f.game; if(f.note) r.note=String(f.note); recs.push(["flags",r]); }
   let n=0; const total=recs.length;
   await imPool(recs,8,async([t,r])=>{ if(!(await put(t,r.id,strip(r)))) throw new Error("Saving "+r.id+" failed."); n++; if(n%20===0) say("Loading… "+n+" of "+total); });
   for(const [k,v] of Object.entries(pack.aliases||{})) if(typeof v==="string") await put("aliases",k,{to:v});
