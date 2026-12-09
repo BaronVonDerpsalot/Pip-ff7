@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bi35ufegsrx7h"
-path="res://.godot/imported/puddles_mask.png-600bab87ec6f14af59faf4201bbae828.ctex"
+uid="uid://nwxiu1gkcpy0"
+path="res://.godot/imported/sway_14.png-411b319131beb2176e5c3474f65968cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/screens/stream/motion/puddles_mask.png"
-dest_files=["res://.godot/imported/puddles_mask.png-600bab87ec6f14af59faf4201bbae828.ctex"]
+source_file="res://assets/screens/boardwalk/motion/sway_14.png"
+dest_files=["res://.godot/imported/sway_14.png-411b319131beb2176e5c3474f65968cd.ctex"]
 
 [params]
 
