@@ -1,0 +1,24 @@
+# Menus and dialogue
+
+How the pause menu, the dialogue box and their look fit together. Code: `scripts/ui/` (`game_menu.gd`,
+`ui_window.gd`, `ui_style.gd`, `ui_cursor.gd`), `scripts/dialogue_box.gd`, `scripts/inventory.gd`. Saving goes
+through the save slots (`recipes/saves.md`).
+
+- **One look, one file.** Every window draws from the theme `assets/ui/ui_theme.tres` (`UIStyle`): font, font
+  size, text colours (type `UIPalette`) and the window's gradient, edge and corner (type `UIWindow`). To try a
+  font, open the theme in the editor and set Default Font; while the game runs, `UIStyle.set_font(font)` swaps it
+  everywhere (the font shortlist tool does this). The font is still open (BRIEF, open decision 1).
+  `tools/ui/make_ui_theme.gd` wrote the first version and would overwrite editor changes: don't re-run it.
+- **New windows** are `UIWindow` (a PanelContainer): add children as usual. Pointers are `UICursor`, drawn
+  rather than typed so a font without the glyph still works.
+- **Dialogue lines** keep the slice format (`lines/slice.txt`), plus choices: lines starting `>` straight after
+  a line. `> Text -> other_conversation` goes on with that conversation in the same file; `> Text` alone
+  carries on. The box emits `chose(index, conversation)`. `tests/test_ui.gd` checks every target exists.
+- **Portraits**: the box and the menu look for `res://assets/portraits/<speaker in snake_case>.png`
+  (`Mole` -> `mole.png`) and show a lettered placeholder until it exists. Square pictures fit best.
+- **Pause menu** (`PauseMenu` autoload): `menu` (Start, Tab) opens it on a Screen when no conversation or
+  screen change is going on; `cancel` (B, Escape, Backspace) backs out. Its words and numbers are data in
+  `lines/menu.cfg` (items, fart abilities, the party sheet, place names); what a run carries is in
+  `GameState`, so it saves. Save works only beside a node in the group `save_point` (the save toad).
+- **Demo**: `tools/ui/ui_demo.tscn` is the marsh with the save toad by Pip and a mole whose lines have choices
+  (`tools/ui/ui_demo.txt`).

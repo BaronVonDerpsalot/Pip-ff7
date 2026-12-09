@@ -1,0 +1,104 @@
+class_name Inventory
+extends RefCounted
+## What the pause menu (GameMenu) knows about items, fart abilities and the party: their words and numbers,
+## read from res://lines/menu.cfg, on top of the run state in GameState (items carried, pebbles, each member's
+## hit points and wind, time played), which SaveGame saves. A new run is given the file's [start] things the
+## first time anything asks (`ensure_started`).
+
+const DATA := "res://lines/menu.cfg"
+## The GameState flag that says this run has had its starting things.
+const STARTED_FLAG := "run_started"
+
+static var _cfg: ConfigFile
+
+
+## The menu data file, loaded once.
+static func data() -> ConfigFile:
+	if _cfg == null:
+		_cfg = ConfigFile.new()
+		var err := _cfg.load(DATA)
+		if err != OK:
+			push_error("Can't read %s: %s" % [DATA, error_string(err)])
+	return _cfg
+
+
+## Gives a new run its starting items, pebbles and party, once (a loaded save already has them).
+static func ensure_started() -> void:
+	if GameState.get_flag(STARTED_FLAG):
+		return
+	GameState.set_flag(STARTED_FLAG)
+	var d := data()
+	var start: Dictionary = d.get_value("start", "items", {})
+	for id: String in start:
+		GameState.add_item(id, int(start[id]))
+	GameState.pebbles += int(d.get_value("start", "pebbles", 0))
+	GameState.party.assign(d.get_value("start", "party", ["pip"]))
+	for id in GameState.party:
+		GameState.party_stats[id] = {"hp": int(member(id, "hp", 1)), "wind": int(member(id, "wind", 0))}
+
+
+## A value from party member `id`'s sheet.
+static func member(id: String, key: String, fallback: Variant = null) -> Variant:
+	return data().get_value("party." + id, key, fallback)
+
+
+## Member `id`'s hit points and wind now: {"hp": int, "wind": int}.
+static func stats(id: String) -> Dictionary:
+	if not GameState.party_stats.has(id):
+		GameState.party_stats[id] = {"hp": int(member(id, "hp", 1)), "wind": int(member(id, "wind", 0))}
+	return GameState.party_stats[id]
+
+
+static func item(id: String, key: String, fallback: Variant = null) -> Variant:
+	return data().get_value("item." + id, key, fallback)
+
+
+static func fart(id: String, key: String, fallback: Variant = null) -> Variant:
+	return data().get_value("fart." + id, key, fallback)
+
+
+## The ids of every fart ability in the data, in file order.
+static func fart_ids() -> Array[String]:
+	var out: Array[String] = []
+	for section in data().get_sections():
+		if section.begins_with("fart."):
+			out.append(section.trim_prefix("fart."))
+	return out
+
+
+## The ids of the items Pip has at least one of: those in the data file in its order, then any others.
+static func held_items() -> Array[String]:
+	var out: Array[String] = []
+	for section in data().get_sections():
+		var id := section.trim_prefix("item.")
+		if section.begins_with("item.") and GameState.has_item(id):
+			out.append(id)
+	for id: String in GameState.inventory:
+		if not out.has(id) and GameState.has_item(id):
+			out.append(id)
+	return out
+
+
+## Uses one of item `id` on party member `who`. Returns what the menu should say, or "" if it can't be used.
+static func use_item(id: String, who := "pip") -> String:
+	if not GameState.has_item(id):
+		return ""
+	match String(item(id, "use", "")):
+		"wind":
+			var s := stats(who)
+			var top := int(member(who, "wind_max", 0))
+			if s.wind >= top:
+				return ""
+			s.wind = mini(top, s.wind + int(item(id, "amount", 0)))
+			GameState.remove_item(id)
+			return "%s: wind %d/%d" % [member(who, "name", who), s.wind, top]
+	return ""
+
+
+## Spends `cost` wind of member `who`. Returns whether there was enough.
+static func spend_wind(who: String, cost: int) -> bool:
+	var s := stats(who)
+	if s.wind < cost:
+		return false
+	s.wind -= cost
+	return true

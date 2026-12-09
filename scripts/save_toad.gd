@@ -24,6 +24,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	super._ready()
+	add_to_group(&"save_point")  # the pause menu can save beside him (GameMenu)
 	_rng.randomize()
 	_lapse_in = _rng.randf_range(lapse_every.x, lapse_every.y)
 	_mark = Label.new()

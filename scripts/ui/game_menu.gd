@@ -1,0 +1,493 @@
+class_name GameMenu
+extends CanvasLayer
+## Autoload (PauseMenu): the FF7-style pause menu. `menu` (Start, Tab) opens it on any screen Pip walks on,
+## pausing the game; `cancel` (B, Escape) backs out a page and closes it from the top. move_up / move_down
+## pick, `talk` takes. Pages:
+## - the party: each member's portrait slot, level, hit points and wind (what farts cost), with the commands,
+##   the time played, the pebbles and where Pip is beside it;
+## - Items: what Pip carries (Inventory); a wind item refills his wind;
+## - Farts: his fart abilities, what each costs and where it works. A field one (Toot) closes the menu and lets
+##   it off, as the fart button does; the rest only work in a fight (combat is parked: Later, Combat);
+## - Status: Pip's sheet;
+## - Save: only beside a save point (a node in the group "save_point", the save toad), as in FF7; it opens
+##   the save slots (SaveMenu). Away from one it says so.
+## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
+
+enum Page { PARTY, ITEMS, FARTS, STATUS, SAVE }
+
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Save"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.SAVE]
+## How near Pip must be to a save point for Save to work, in screen pixels.
+const SAVE_REACH := 260.0
+const SLOTS := 3  # party rows, as in FF7
+
+var is_open := false
+var page := Page.PARTY
+
+var _root: Control
+var _pages: Control
+var _hand: UICursor
+var _rows: Array[Control] = []  # what the hand can point at on this page
+var _enabled: Array[bool] = []
+var _sel := 0
+var _command := 0  # remembered when going into a page and back
+var _info: Label  # the description line on the Items and Farts pages
+var _busy := false  # the save slots are open over the menu
+
+
+func _ready() -> void:
+	layer = 80
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Inventory.ensure_started()
+	_root = Control.new()
+	_root.size = Vector2(1920, 1080)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.0, 0.0, 0.05, 0.45)
+	dim.size = _root.size
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(dim)
+	_pages = Control.new()
+	_pages.size = _root.size
+	_pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_pages)
+	_hand = UICursor.new()
+	_root.add_child(_hand)
+	visible = false
+
+
+## Whether the menu may open now: on a screen with Pip, with no conversation or screen change going on.
+func can_open() -> bool:
+	return not is_open and _on_a_screen() and not get_tree().paused and not ScreenChanger.busy \
+			and not DialogueBox.is_open(get_tree())
+
+
+func open(at: Page = Page.PARTY) -> void:
+	if is_open:
+		return
+	is_open = true
+	visible = true
+	Inventory.ensure_started()
+	get_tree().paused = true
+	_command = 0
+	_show(at)
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, 0.12)
+
+
+func close() -> void:
+	if not is_open:
+		return
+	is_open = false
+	get_tree().paused = false
+	var t := create_tween()
+	t.tween_property(_root, "modulate:a", 0.0, 0.1)
+	t.tween_callback(func() -> void: visible = is_open)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
+	if not is_open:
+		if event.is_action_pressed("menu") and can_open():
+			get_viewport().set_input_as_handled()
+			open()
+		return
+	if _busy:
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
+		_move(1 if event.is_action_pressed("move_down") else -1)
+	elif event.is_action_pressed("talk"):
+		_take()
+	elif event.is_action_pressed("cancel") or event.is_action_pressed("menu"):
+		_back(event.is_action_pressed("menu"))
+
+
+func _move(step: int) -> void:
+	if _rows.is_empty():
+		return
+	_sel = wrapi(_sel + step, 0, _rows.size())
+	_point()
+	_describe()
+
+
+func _back(close_all: bool) -> void:
+	if close_all or page == Page.PARTY:
+		close()
+	else:
+		_show(Page.PARTY)
+
+
+func _take() -> void:
+	match page:
+		Page.PARTY:
+			_command = _sel
+			if COMMAND_PAGES[_sel] == Page.SAVE and _near_save_point():
+				_open_slots()
+			else:
+				_show(COMMAND_PAGES[_sel])
+		Page.ITEMS:
+			_use_item()
+		Page.FARTS:
+			_use_fart()
+		Page.STATUS:
+			_show(Page.PARTY)
+		Page.SAVE:
+			_show(Page.PARTY)
+
+
+# --- Pages -------------------------------------------------------------------------------------------------
+
+func _show(to: Page) -> void:
+	page = to
+	for child in _pages.get_children():
+		child.queue_free()
+	_rows.clear()
+	_enabled.clear()
+	_info = null
+	_sel = 0
+	match to:
+		Page.PARTY:
+			_build_party()
+			_sel = _command
+		Page.ITEMS:
+			_build_items()
+		Page.FARTS:
+			_build_farts()
+		Page.STATUS:
+			_build_status()
+		Page.SAVE:
+			_build_save()
+	_point.call_deferred()
+	_describe.call_deferred()
+
+
+func _build_party() -> void:
+	var party := _window(Rect2(60, 60, 1390, 790))
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 30)
+	party.add_child(list)
+	for i in SLOTS:
+		if i < GameState.party.size():
+			list.add_child(_member_row(GameState.party[i]))
+		else:
+			var empty := Control.new()
+			empty.custom_minimum_size.y = 200
+			list.add_child(empty)
+
+	var commands := _window(Rect2(1490, 60, 370, 0))
+	var column := _column(commands, 6)
+	var savable := _near_save_point()
+	for i in COMMANDS.size():
+		var ok := COMMAND_PAGES[i] != Page.SAVE or savable
+		var l := UIStyle.label(COMMANDS[i], 46, "text" if ok else "dim")
+		l.custom_minimum_size.x = 200
+		_indent(column, l)
+		_rows.append(l)
+		_enabled.append(true)  # a dim Save still opens, to say why it can't
+
+	var clock := _window(Rect2(1490, 600, 370, 0))
+	var c := _column(clock, 4)
+	c.add_child(_pair("Time", SaveGame.format_time(GameState.play_seconds()), 310))
+	c.add_child(_pair("Pebbles", str(GameState.pebbles), 310))
+
+	var where := _window(Rect2(1000, 890, 860, 0))
+	var place := UIStyle.label(_place_name(), 38)
+	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	where.add_child(place)
+
+
+func _member_row(id: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	row.add_child(_portrait(id, 200))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	row.add_child(column)
+	column.add_child(UIStyle.label(String(Inventory.member(id, "name", id)), 48, "name"))
+	var s: Dictionary = Inventory.stats(id)
+	column.add_child(_pair("LV", str(Inventory.member(id, "level", 1)), 220))
+	column.add_child(_gauge("HP", s.hp, int(Inventory.member(id, "hp_max", 1)), "hp"))
+	column.add_child(_gauge("Wind", s.wind, int(Inventory.member(id, "wind_max", 1)), "wind"))
+	return row
+
+
+func _build_items() -> void:
+	_title_and_info("Items")
+	var list := _window(Rect2(60, 200, 1800, 820))
+	var column := _column(list, 4)
+	var held := Inventory.held_items()
+	if held.is_empty():
+		column.add_child(UIStyle.label("Nothing. Not even lint.", 0, "dim"))
+		return
+	for id in held:
+		var usable := String(Inventory.item(id, "use", "")) != ""
+		var row := _pair(String(Inventory.item(id, "name", id)), "×%d" % GameState.item_count(id), 1100, "text" if usable else "dim")
+		_indent(column, row)
+		_rows.append(row)
+		_enabled.append(usable)
+		row.set_meta("id", id)
+
+
+func _build_farts() -> void:
+	_title_and_info("Farts")
+	var list := _window(Rect2(60, 200, 1320, 820))
+	var column := _column(list, 4)
+	var level := int(Inventory.member("pip", "level", 1))
+	for id in Inventory.fart_ids():
+		var known := level >= int(Inventory.fart(id, "level", 1))
+		var where := String(Inventory.fart(id, "where", "battle"))
+		var name := String(Inventory.fart(id, "name", id)) if known else "? ? ?"
+		var right := ("%d wind" % int(Inventory.fart(id, "wind", 0))) if known else "LV %d" % int(Inventory.fart(id, "level", 1))
+		var row := _pair(name, right, 900, "text" if known and where == "field" else "dim")
+		_indent(column, row)
+		_rows.append(row)
+		_enabled.append(known)
+		row.set_meta("id", id)
+	var pip := _window(Rect2(1420, 200, 440, 0))
+	var c := _column(pip, 4)
+	c.add_child(UIStyle.label("Pip", 40, "name"))
+	var s: Dictionary = Inventory.stats("pip")
+	c.add_child(_gauge("Wind", s.wind, int(Inventory.member("pip", "wind_max", 1)), "wind", 140))
+
+
+func _build_status() -> void:
+	var sheet := _window(Rect2(60, 60, 1800, 960))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 60)
+	sheet.add_child(row)
+	row.add_child(_portrait("pip", 300))
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 6)
+	row.add_child(left)
+	left.add_child(UIStyle.label(String(Inventory.member("pip", "name", "Pip")), 60, "name"))
+	left.add_child(UIStyle.label(String(Inventory.member("pip", "title", "")), 34, "dim"))
+	var s: Dictionary = Inventory.stats("pip")
+	left.add_child(_pair("Level", str(Inventory.member("pip", "level", 1)), 520))
+	left.add_child(_gauge("HP", s.hp, int(Inventory.member("pip", "hp_max", 1)), "hp"))
+	left.add_child(_gauge("Wind", s.wind, int(Inventory.member("pip", "wind_max", 1)), "wind"))
+	left.add_child(_pair("To next level", str(Inventory.member("pip", "next_level", 0)), 520))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 24
+	left.add_child(gap)
+	for key: String in ["strength", "nimbleness", "toot_power", "luck"]:
+		left.add_child(_pair(key.capitalize(), str(Inventory.member("pip", key, 0)), 520))
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 6)
+	row.add_child(right)
+	right.add_child(UIStyle.label("Farts known", 40, "label"))
+	var level := int(Inventory.member("pip", "level", 1))
+	for id in Inventory.fart_ids():
+		if level >= int(Inventory.fart(id, "level", 1)):
+			right.add_child(UIStyle.label(String(Inventory.fart(id, "name", id))))
+
+
+## Save away from a save point: says why not. Beside one, Save goes straight to the slot list (_open_slots).
+func _build_save() -> void:
+	var box := _window(Rect2(460, 300, 1000, 0))
+	var c := _column(box, 10)
+	c.add_child(UIStyle.label("Save", 46, "name"))
+	var why := UIStyle.label("You can only save beside a save point.\n(The toad. He'll remember. Mostly.)")
+	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	why.custom_minimum_size.x = 880
+	c.add_child(why)
+
+
+# --- What the commands do -------------------------------------------------------------------------------
+
+func _use_item() -> void:
+	if _rows.is_empty():
+		return
+	var id := String(_rows[_sel].get_meta("id"))
+	var said := Inventory.use_item(id)
+	var keep := _sel
+	_show(Page.ITEMS)
+	_sel = mini(keep, maxi(0, _rows.size() - 1))
+	_point.call_deferred()
+	if said == "":
+		_say.call_deferred("Can't use that here." if String(Inventory.item(id, "use", "")) == "" else "Pip's wind is already full.")
+	else:
+		_say.call_deferred(said)
+
+
+func _use_fart() -> void:
+	if _rows.is_empty():
+		return
+	if not _enabled[_sel]:
+		_say("Pip hasn't learnt that one yet.")
+		return
+	var id := String(_rows[_sel].get_meta("id"))
+	if String(Inventory.fart(id, "where", "battle")) != "field":
+		_say("Only in a fight.")
+		return
+	var pip: Node = get_tree().current_scene.get("pip") if _on_a_screen() else null
+	close()
+	if pip != null and pip.has_method("fart"):
+		pip.call_deferred("fart")
+
+
+## The save slots (SaveMenu, from SaveGame) over the game, with this menu out of the way so the slot's
+## picture shows the screen rather than the menu. Back to the party page after.
+func _open_slots() -> void:
+	_busy = true
+	_root.visible = false
+	var slots := SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE)
+	await slots.closed
+	_busy = false
+	if not is_open:
+		return
+	_root.visible = true
+	_show(Page.PARTY)
+
+
+# --- Helpers ---------------------------------------------------------------------------------------------
+
+func _title_and_info(title: String) -> void:
+	var t := _window(Rect2(60, 60, 330, 110))
+	t.add_child(UIStyle.label(title, 46, "name"))
+	var info := _window(Rect2(420, 60, 1440, 110))
+	_info = UIStyle.label("")
+	_info.clip_text = true
+	info.add_child(_info)
+
+
+## Shows the description of the picked row on the Items and Farts pages.
+func _describe() -> void:
+	if _info == null or _rows.is_empty() or _sel >= _rows.size() or not _rows[_sel].has_meta("id"):
+		return
+	var id := String(_rows[_sel].get_meta("id"))
+	if page == Page.ITEMS:
+		_info.text = String(Inventory.item(id, "description", ""))
+	elif page == Page.FARTS:
+		if not _enabled[_sel]:
+			_info.text = "Learnt at level %d." % int(Inventory.fart(id, "level", 1))
+		else:
+			var where := "Here and now." if String(Inventory.fart(id, "where", "")) == "field" else "In a fight."
+			_info.text = "%s  %s" % [String(Inventory.fart(id, "description", "")), where]
+
+
+func _say(text: String) -> void:
+	if _info != null:
+		_info.text = text
+
+
+func _point() -> void:
+	_hand.visible = not _rows.is_empty() and is_open
+	if not _hand.visible:
+		return
+	_sel = clampi(_sel, 0, _rows.size() - 1)
+	var r := _rows[_sel].get_global_rect()
+	_hand.position = Vector2(r.position.x - 66, r.position.y + r.size.y * 0.5 - 16)
+
+
+func _window(rect: Rect2) -> UIWindow:
+	var w := UIWindow.new()
+	w.position = rect.position
+	w.custom_minimum_size = rect.size
+	_pages.add_child(w)
+	return w
+
+
+func _column(parent: Control, gap: int) -> VBoxContainer:
+	var c := VBoxContainer.new()
+	c.add_theme_constant_override("separation", gap)
+	parent.add_child(c)
+	return c
+
+
+## Adds `row` with room on its left for the pointing hand.
+func _indent(parent: Control, row: Control) -> void:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 72)
+	m.add_child(row)
+	parent.add_child(m)
+
+
+## A name on the left and its value on the right, `width` wide.
+func _pair(left: String, right: String, width := 330, colour := "text") -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.x = width
+	var a := UIStyle.label(left, 0, "label" if colour == "text" and width <= 520 else colour)
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(a)
+	row.add_child(UIStyle.label(right, 0, colour))
+	return row
+
+
+## "HP   40 / 48" over a thin bar.
+func _gauge(what: String, now: int, top: int, colour: String, width := 520) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	box.add_child(_pair(what, "%d / %d" % [now, top], width))
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(width, 10)
+	bar.max_value = top
+	bar.value = now
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0, 0, 0, 0.5)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = UIStyle.colour(colour)
+	bar.add_theme_stylebox_override("background", back)
+	bar.add_theme_stylebox_override("fill", fill)
+	box.add_child(bar)
+	return box
+
+
+## A party member's portrait (res://assets/portraits/<id>.png when it exists), or a placeholder frame.
+func _portrait(id: String, side: float) -> Control:
+	var frame := Control.new()
+	frame.custom_minimum_size = Vector2(side, side)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var back := ColorRect.new()
+	back.color = Color(0.0, 0.02, 0.12, 0.55)
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.add_child(back)
+	var picture := DialogueBox.portrait_for(String(Inventory.member(id, "name", id)))
+	if picture != null:
+		var image := TextureRect.new()
+		image.texture = picture
+		image.set_anchors_preset(Control.PRESET_FULL_RECT)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		frame.add_child(image)
+	else:
+		var initial := UIStyle.label(String(Inventory.member(id, "name", id)).left(1), int(side * 0.6), "dim")
+		initial.set_anchors_preset(Control.PRESET_FULL_RECT)
+		initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		frame.add_child(initial)
+	return frame
+
+
+func _on_a_screen() -> bool:
+	var scene := get_tree().current_scene
+	return scene is Screen and (scene as Screen).pip != null
+
+
+func _near_save_point() -> bool:
+	if not _on_a_screen():
+		return false
+	var pip := (get_tree().current_scene as Screen).pip as Node2D
+	for point in get_tree().get_nodes_in_group(&"save_point"):
+		if point is Node2D and (point as Node2D).global_position.distance_to(pip.global_position) <= SAVE_REACH:
+			return true
+	return false
+
+
+## The menu's name for a screen (res://lines/menu.cfg, [places]), from its scene path; the current one by default.
+func _place_name(scene_path := "") -> String:
+	if scene_path == "":
+		scene_path = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+	var key := scene_path.get_file().get_basename()
+	var places := Inventory.data()
+	if not places.has_section_key("places", key) and get_tree().current_scene != null \
+			and scene_path == get_tree().current_scene.scene_file_path:
+		# A test scene built on a screen (save_toad_test, ui_demo) goes by the screen it's built on.
+		var packed := load(scene_path) as PackedScene
+		var base := packed.get_state().get_node_instance(0) if packed != null else null
+		if base != null:
+			key = base.resource_path.get_file().get_basename()
+	return String(places.get_value("places", key, key.capitalize()))
