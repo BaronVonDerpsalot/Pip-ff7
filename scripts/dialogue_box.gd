@@ -14,6 +14,8 @@ var _at_top := false
 var _name: Label
 var _text: Label
 var _babble: Babble  # the speaker's gibberish voice, if they have one (Babble)
+## How much of the line has typed out, in characters; the Text speed setting sets the pace (GameSettings).
+var _typed := 0.0
 
 
 ## Opens a box on the current scene for the conversation `id`. Returns null if the file has no such conversation.
@@ -95,6 +97,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("talk") and not event.is_echo():
 		get_viewport().set_input_as_handled()
+		# The first press finishes a line that's still typing out; the next moves on.
+		if _typing():
+			_typed = _text.get_total_character_count()
+			_text.visible_characters = -1
+			return
 		_at += 1
 		if _at >= _lines.size():
 			finished.emit()
@@ -108,7 +115,23 @@ func _show() -> void:
 	_name.text = line.speaker
 	_name.visible = line.speaker != ""
 	_text.text = Babble.shown(line.text)
+	_typed = 0.0
+	_text.visible_characters = 0 if GameSettings.chars_per_second() > 0.0 else -1
 	if Babble.has_voice(line.speaker):
 		_babble.say(line.speaker, line.text)
 	else:
 		_babble.stop()
+
+
+func _process(delta: float) -> void:
+	if not _typing():
+		return
+	_typed += GameSettings.chars_per_second() * delta
+	if _typed >= _text.get_total_character_count():
+		_text.visible_characters = -1
+	else:
+		_text.visible_characters = int(_typed)
+
+
+func _typing() -> bool:
+	return _text != null and _text.visible_characters >= 0

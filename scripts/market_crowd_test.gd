@@ -6,9 +6,15 @@ extends Node3D
 ## They keep to the cobbles: `WalkMask/Walk` is the walkable ground and every `WalkMask/Block_*` polygon a hole in
 ## it, all in painting pixels (1920x1080), so the mask is edited over the painting in the 2D view. F
 ## (debug_walk_area) shows it. When they stop, they stand, look around, or find a neighbour and chat in pairs.
+## They step around each other as they walk instead of through (a little steering, below), and the whole crowd
+## gets the look Pip and the mole get from shader lab B (painterly, sun rim, ground bounce, paper grain) in one
+## pass: the crowd is rendered into its own transparent layer and crowd_paint.gdshader draws that over the
+## painting. Left turns the look off and on, right the stepping-around, to compare them and their cost.
 
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
+const PAINT := preload("res://scripts/crowd_paint.gdshader")
+const GRAIN_TEX := preload("res://assets/pip/live3d/pip_paper_grain_320.png")
 const C := "res://assets/creatures/"
 const BACKDROP := preload("res://assets/screens/market_test/market_test.jpg")
 
@@ -42,6 +48,34 @@ var families := {
 ## How far (metres) a villager looks for someone to chat with.
 @export var chat_reach := 4.0
 
+@export_group("Look")
+## The shader lab B look on the crowd; off draws them crisp, as before.
+@export var painted := true
+## The Kuwahara radius in layer pixels: bigger is broader strokes. Pip's is 2; the crowd is smaller on screen, so 3.
+@export_range(0, 6) var painterly_radius := 3
+## Antialiasing on the crowd's layer.
+@export var msaa := Viewport.MSAA_4X
+## The layer's resolution, as a share of the screen's: below 1 the strokes grow and the cost falls.
+@export_range(0.25, 1.0) var paint_scale := 1.0
+## As pip_light's sun_rim (0 to 1), toward sun_dir, a screen direction (Screen.shadow_dir's default, reversed).
+@export_range(0.0, 1.0) var sun_rim := 1.0
+@export var sun_dir := Vector2(-0.3, -0.35)
+## As Pip's light_strength and light_spread, and pip_light's bounce.
+@export_range(0.0, 1.0) var light_strength := 0.5
+@export_range(0.0, 1.0) var light_spread := 0.35
+@export_range(0.0, 1.0) var ground_bounce := 1.0
+## Pip's paper grain strength, and how many screen pixels one grain texel covers.
+@export_range(0.0, 1.0) var grain_strength := 0.15
+@export var grain_px := 1.0
+
+@export_group("Stepping around")
+## Villagers steer round each other rather than walking through.
+@export var avoidance := true
+## Room each keeps round them, in metres, on top of their own width.
+@export var personal_space := 0.12
+## How far ahead (metres) a walker looks for someone in the way.
+@export var look_ahead := 1.2
+
 enum State { WALK, STAND, LOOK, CHAT }
 
 const PAINTING := Vector2(1920, 1080)
@@ -58,6 +92,13 @@ var _blocks: Array[PackedVector2Array] = []
 var _ground_box := Rect2()
 ## Per family, the time in the walk where the feet are closest: the pose they stand in when they stop.
 var _stand_time := {}
+## Per family, the rigged body's height in metres at scale 1, for the bounce.
+var _model_height := {}
+var _layer: SubViewport
+var _paint: TextureRect
+var _light_map: ImageTexture
+## Ground positions (x, z) of everyone, refreshed each frame for the stepping around.
+var _spots := PackedVector2Array()
 
 
 func _ready() -> void:
@@ -75,6 +116,7 @@ func _ready() -> void:
 					a.remove_track(t)
 			a.loop_mode = Animation.LOOP_LINEAR
 		_stand_time[fam] = _feet_together(probe, anim)
+		_model_height[fam] = _height_of(probe)
 		probe.free()
 		for path: String in families[fam]["skins"]:
 			if path != "":
@@ -83,11 +125,6 @@ func _ready() -> void:
 			_props[p[0]] = load(C + "props/" + p[0] + ".glb")
 
 	# The painting sits behind the 3D crowd, as a screen does.
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_CANVAS
-	env.environment.background_canvas_max_layer = -1
-	add_child(env)
 	var back := CanvasLayer.new()
 	back.layer = -1
 	add_child(back)
@@ -97,11 +134,30 @@ func _ready() -> void:
 	rect.stretch_mode = TextureRect.STRETCH_SCALE
 	back.add_child(rect)
 
+	# The crowd renders into its own transparent layer (it shares this scene's 3D world), drawn over the painting.
+	_layer = SubViewport.new()
+	_layer.transparent_bg = true
+	# Smoothed edges: the stair-stepped outlines are much of what reads as an old pre-rendered sprite.
+	_layer.msaa_3d = msaa
+	_layer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_layer)
+	var front := CanvasLayer.new()
+	add_child(front)
+	_paint = TextureRect.new()
+	_paint.texture = _layer.get_texture()
+	_paint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_paint.stretch_mode = TextureRect.STRETCH_SCALE
+	_paint.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	front.add_child(_paint)
+	_light_map = ImageTexture.create_from_image(Pip.make_light_map(BACKDROP.get_image()))
+	get_viewport().size_changed.connect(_fit_layer)
+
 	# A camera at about eye height with the horizon mid-frame, like the painting.
 	_cam = Camera3D.new()
 	_cam.fov = 52.0
 	_cam.position = Vector3(0, 2.1, 0)
-	add_child(_cam)
+	_layer.add_child(_cam)
+	_fit_layer()
 
 	_walk = ($WalkMask/Walk as Polygon2D).polygon
 	for n in $WalkMask.get_children():
@@ -117,6 +173,7 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 6)
 	hud.add_child(_label)
+	_apply_look()
 
 	for i in crowd:
 		_spawn()
@@ -130,13 +187,14 @@ func _spawn() -> void:
 	var height := _rng.randf_range(0.55, 0.8)
 	var width := height * _rng.randf_range(0.9, 1.2)
 	body.scale = Vector3(width, height, width)
-	body.position = _random_spot()
+	body.position = _free_spot()
 	body.rotation.y = _rng.randf() * TAU
 
 	var skins: Array = info["skins"]
 	var skin_path: String = skins[_rng.randi() % skins.size()]
 	var tint := Color.WHITE.lerp(Color.from_hsv(_rng.randf(), 0.6, 1.0), _rng.randf_range(0.0, 0.35))
-	_dress(body, _skins.get(skin_path), tint, 0.022 / height)
+	var mats: Array[ShaderMaterial] = []
+	_dress(body, _skins.get(skin_path), tint, 0.022 / height, mats)
 
 	var skel := _find(body, "Skeleton3D") as Skeleton3D
 	# A build: head size, belly, and arm length, set on the pose (the walk only turns bones).
@@ -153,7 +211,8 @@ func _spawn() -> void:
 
 	var person := {"body": body, "anim": anim, "skel": skel, "family": fam, "target": _random_spot(),
 		"state": State.WALK, "timer": 0.0, "clock": _rng.randf() * 10.0, "partner": {}, "turn": 0.0,
-		"speed": walk_speed * _rng.randf_range(0.75, 1.25), "props": []}
+		"speed": walk_speed * _rng.randf_range(0.75, 1.25), "props": [], "mats": mats,
+		"radius": 0.2 * width, "stuck": 0.0, "best": INF, "side": 1.0 if _rng.randf() < 0.5 else -1.0}
 	_retarget(person)
 	# Up to two props, on different bones.
 	var pool: Array = (info["props"] as Array).duplicate()
@@ -163,11 +222,19 @@ func _spawn() -> void:
 		if used.has(p[1]):
 			continue
 		used[p[1]] = true
-		person["props"].append(_attach(skel, p, height))
+		person["props"].append(_attach(skel, p, height, mats))
+	var body_height: float = _model_height[fam] * height
+	for m in mats:
+		m.set_shader_parameter("body_height", body_height)
 	_people.append(person)
+	_apply_look_to(person)
 
 
 func _process(delta: float) -> void:
+	_spots.resize(_people.size())
+	for i in _people.size():
+		var at: Vector3 = (_people[i]["body"] as Node3D).position
+		_spots[i] = Vector2(at.x, at.z)
 	for person in _people:
 		person["clock"] += delta
 		match person["state"]:
@@ -177,10 +244,12 @@ func _process(delta: float) -> void:
 				_idle_step(person, delta)
 			State.CHAT:
 				_chat_step(person, delta)
-	_label.text = "FPS %d   draw calls %d   villagers %d   (up/down: +/-10)" % [
+	if painted:
+		_place_feet()
+	_label.text = "FPS %d   draw calls %d   villagers %d   (up/down: +/-10)\nlook %s   stepping around %s   (left/right)" % [
 		Engine.get_frames_per_second(),
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-		_people.size()]
+		_people.size(), "painted" if painted else "crisp", "on" if avoidance else "off"]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -189,6 +258,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("move_up"):
 		for i in 10:
 			_spawn()
+	elif event.is_action_pressed("move_left"):
+		painted = not painted
+		_apply_look()
+	elif event.is_action_pressed("move_right"):
+		avoidance = not avoidance
 	elif event.is_action_pressed("move_down"):
 		for i in mini(10, _people.size()):
 			var person: Dictionary = _people.pop_back()
@@ -209,12 +283,25 @@ func _walk_step(person: Dictionary, delta: float) -> void:
 		else:
 			_stop(person)
 		return
+	if avoidance and _blocked_at_target(person, to.length()):
+		# Someone is standing on the spot: stop just short of them.
+		if not (person["partner"] as Dictionary).is_empty():
+			_arrive_for_chat(person)
+		else:
+			_stop(person)
+		return
 	var anim: AnimationPlayer = person["anim"]
 	if not anim.is_playing():
 		anim.play()
 	anim.speed_scale = person["speed"] / walk_speed
-	body.rotation.y = lerp_angle(body.rotation.y, atan2(to.x, to.z), minf(1.0, delta * 6.0))
-	body.position += to.normalized() * minf(person["speed"] * delta, to.length())
+	var step := to.normalized() * minf(person["speed"] * delta, to.length())
+	if avoidance:
+		step = _steer(person, to, delta)
+	if step.length() > 0.0001:
+		body.rotation.y = lerp_angle(body.rotation.y, atan2(step.x, step.z), minf(1.0, delta * 6.0))
+	body.position += step
+	if avoidance:
+		_check_stuck(person, to.length(), delta)
 
 
 ## Stopping: stand still, look around, or go and chat with someone nearby.
@@ -352,7 +439,7 @@ func _retarget(person: Dictionary) -> void:
 	var from: Vector3 = (person["body"] as Node3D).position
 	for i in 40:
 		var spot := _random_spot()
-		if _can_walk(from, spot):
+		if _can_walk(from, spot) and (i > 30 or _room_at(spot, person)):
 			person["target"] = spot
 			return
 	person["target"] = from  # Boxed in: stop again where they are.
@@ -405,7 +492,7 @@ func _on_ground(p: Vector2) -> bool:
 
 
 func _painting_scale() -> Vector2:
-	return get_viewport().get_visible_rect().size / PAINTING
+	return Vector2(_layer.size) / PAINTING
 
 
 func _to_painting(world: Vector3) -> Vector2:
@@ -451,7 +538,7 @@ func _scale_bone(skel: Skeleton3D, bone: String, s: Vector3) -> void:
 
 ## Puts a prop on a bone. The bone's space carries the armature's 0.01 scale, so the prop's size and offset
 ## are worked out from the body's height instead and turned into the bone's units.
-func _attach(skel: Skeleton3D, p: Array, height: float) -> Node3D:
+func _attach(skel: Skeleton3D, p: Array, height: float, mats: Array[ShaderMaterial]) -> Node3D:
 	var ba := BoneAttachment3D.new()
 	ba.bone_name = p[1]
 	skel.add_child(ba)
@@ -461,11 +548,11 @@ func _attach(skel: Skeleton3D, p: Array, height: float) -> Node3D:
 	var k := height / skel.global_transform.basis.get_scale().y
 	prop.scale = Vector3.ONE * float(p[3]) * k
 	prop.position = (p[2] as Vector3) * k
-	_dress(prop, null, Color.WHITE, 0.022)
+	_dress(prop, null, Color.WHITE, 0.022, mats)
 	return prop
 
 
-func _dress(node: Node, skin: Texture2D, tint: Color, line: float) -> void:
+func _dress(node: Node, skin: Texture2D, tint: Color, line: float, mats: Array[ShaderMaterial]) -> void:
 	var hull := ShaderMaterial.new()
 	hull.shader = HULL
 	hull.set_shader_parameter("thickness", line)
@@ -483,6 +570,7 @@ func _dress(node: Node, skin: Texture2D, tint: Color, line: float) -> void:
 				mat.set_shader_parameter("use_texture", false)
 			mat.next_pass = hull
 			mi.set_surface_override_material(i, mat)
+			mats.append(mat)
 
 
 func _find(node: Node, type: String) -> Node:
@@ -493,3 +581,189 @@ func _find(node: Node, type: String) -> Node:
 		if found:
 			return found
 	return null
+
+
+# --- Stepping around ---------------------------------------------------------------------------------------
+
+## This frame's step for a walker: toward the target, pushed away from anyone too close and round anyone in the
+## way ahead. Everyone passes on the same side they picked at the start, so two meeting head-on swerve apart
+## rather than mirror each other. A step that would leave the cobbles falls back to the plain one, or none.
+func _steer(person: Dictionary, to: Vector3, delta: float) -> Vector3:
+	var body: Node3D = person["body"]
+	var me := Vector2(body.position.x, body.position.z)
+	var dir := Vector2(to.x, to.z).normalized()
+	var push := Vector2.ZERO
+	var my_r: float = person["radius"]
+	var partner: Dictionary = person["partner"]
+	for i in _people.size():
+		var other: Dictionary = _people[i]
+		if is_same(other, person):
+			continue
+		var off := me - _spots[i]
+		var d := off.length()
+		var room: float = my_r + float(other["radius"]) + personal_space
+		if d > look_ahead + room:
+			continue
+		if is_same(other, partner) and d < room * 1.5:
+			continue  # Walking up to chat: they're meant to get close.
+		var away := off / d if d > 0.001 else Vector2(-dir.y, dir.x)
+		if d < room:
+			push += away * (room - d) / room * 2.0  # Too close: ease apart.
+		var ahead := -off.dot(dir)
+		var across := -off.dot(Vector2(-dir.y, dir.x))
+		if ahead > 0.0 and ahead < look_ahead and absf(across) < room:
+			# In the way: swerve to our side of them, harder the nearer they are.
+			var side: float = person["side"] if absf(across) < 0.05 else -signf(across)
+			push += Vector2(-dir.y, dir.x) * side * (1.0 - ahead / look_ahead) * 1.5
+	var v := (dir + push).limit_length(1.0) * float(person["speed"])
+	if v.dot(dir) < -0.2 * float(person["speed"]):
+		v = v.slide(dir)  # Never walk backwards; sidestep instead.
+	var step := Vector3(v.x, 0.0, v.y) * delta
+	if step.length() > to.length():
+		step = step.normalized() * to.length()
+	if _on_ground(_to_painting(body.position + step)):
+		return step
+	var plain := Vector3(dir.x, 0.0, dir.y) * minf(float(person["speed"]) * delta, to.length())
+	return plain if _on_ground(_to_painting(body.position + plain)) else Vector3.ZERO
+
+
+## Whether someone standing still is on (or right by) the walker's target, with the walker nearly there.
+func _blocked_at_target(person: Dictionary, left: float) -> bool:
+	if left > 0.8:
+		return false
+	var target: Vector3 = person["target"]
+	var t := Vector2(target.x, target.z)
+	for i in _people.size():
+		var other: Dictionary = _people[i]
+		if is_same(other, person) or other["state"] == State.WALK or is_same(other, person["partner"]):
+			continue
+		var room: float = float(person["radius"]) + float(other["radius"]) + personal_space
+		if t.distance_to(_spots[i]) < room and left < room + 0.1:
+			return true
+	return false
+
+
+## Gives up on a target that hasn't come nearer for a few seconds (boxed in by a crowd) and picks another.
+func _check_stuck(person: Dictionary, left: float, delta: float) -> void:
+	if left < float(person["best"]) - 0.05:
+		person["best"] = left
+		person["stuck"] = 0.0
+		return
+	person["stuck"] += delta
+	if person["stuck"] > 3.0:
+		person["stuck"] = 0.0
+		person["best"] = INF
+		var partner: Dictionary = person["partner"]
+		if not partner.is_empty():
+			# The chat is off: both walk on.
+			person["partner"] = {}
+			partner["partner"] = {}
+			if partner["state"] == State.CHAT:
+				_go(partner)
+		_retarget(person)
+
+
+## Whether a spot is clear of anyone standing still, so nobody picks somewhere already taken.
+func _room_at(spot: Vector3, person: Dictionary) -> bool:
+	for i in mini(_spots.size(), _people.size()):
+		var other: Dictionary = _people[i]
+		if is_same(other, person) or other["state"] == State.WALK:
+			continue
+		if Vector2(spot.x, spot.z).distance_to(_spots[i]) < 0.6:
+			return false
+	return true
+
+
+## A spawn spot away from everyone already there.
+func _free_spot() -> Vector3:
+	var spot := _random_spot()
+	for i in 20:
+		var clear := true
+		for other in _people:
+			if (other["body"] as Node3D).position.distance_to(spot) < 0.5:
+				clear = false
+				break
+		if clear:
+			return spot
+		spot = _random_spot()
+	return spot
+
+
+# --- The painted look --------------------------------------------------------------------------------------
+
+## Sizes the crowd's layer to the window (times paint_scale).
+func _fit_layer() -> void:
+	var size := get_viewport().get_visible_rect().size * (paint_scale if painted else 1.0)
+	_layer.size = Vector2i(maxi(1, roundi(size.x)), maxi(1, roundi(size.y)))
+	if _paint and _paint.material:
+		_set_grain_tiles(_paint.material as ShaderMaterial)
+
+
+func _apply_look() -> void:
+	if painted:
+		var mat := ShaderMaterial.new()
+		mat.shader = PAINT
+		mat.set_shader_parameter("light_map", _light_map)
+		mat.set_shader_parameter("painterly", painterly_radius)
+		mat.set_shader_parameter("sun_rim", sun_rim)
+		mat.set_shader_parameter("sun_dir", sun_dir)
+		mat.set_shader_parameter("grain_tex", GRAIN_TEX)
+		mat.set_shader_parameter("grain_strength", grain_strength)
+		mat.set_shader_parameter("grain_norm", _grain_median(grain_strength))
+		_paint.material = mat
+	else:
+		_paint.material = null
+	_fit_layer()
+	for person in _people:
+		_apply_look_to(person)
+
+
+func _apply_look_to(person: Dictionary) -> void:
+	for m: ShaderMaterial in person["mats"]:
+		m.set_shader_parameter("light_map", _light_map)
+		m.set_shader_parameter("light_strength", light_strength if painted else 0.0)
+		m.set_shader_parameter("light_spread", light_spread)
+		m.set_shader_parameter("bounce", ground_bounce if painted else 0.0)
+
+
+## The grain's texels are grain_px screen pixels, however big the layer is.
+func _set_grain_tiles(mat: ShaderMaterial) -> void:
+	var screen := get_viewport().get_visible_rect().size
+	mat.set_shader_parameter("grain_tiles", screen / (320.0 * grain_px))
+	mat.set_shader_parameter("rim_px", 3.0 * paint_scale)
+	# The blotch is about one character's size, as on Pip's 320px frame.
+	mat.set_shader_parameter("blotch_scale", 2.2 * screen.x / 320.0)
+
+
+## Tells each villager's materials where their feet are on the painting, for the light under them.
+func _place_feet() -> void:
+	var size := Vector2(_layer.size)
+	for person in _people:
+		var uv := _cam.unproject_position((person["body"] as Node3D).position) / size
+		for m: ShaderMaterial in person["mats"]:
+			m.set_shader_parameter("feet_uv", uv)
+
+
+## The body's height at scale 1, from its meshes' bounds in the rest pose.
+func _height_of(probe: Node) -> float:
+	add_child(probe)  # Global transforms only hold in the tree.
+	var top := 0.0
+	for mi: MeshInstance3D in probe.find_children("*", "MeshInstance3D", true, false):
+		var box := mi.get_aabb()
+		var corners := mi.global_transform * box
+		top = maxf(top, corners.end.y)
+	remove_child(probe)
+	return top if top > 0.01 else 1.0
+
+
+## The grain multiplier's median, so it keeps the overall brightness (as VillagerLive3D's).
+func _grain_median(strength: float) -> float:
+	var img := GRAIN_TEX.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var values: Array[float] = []
+	for y in range(0, img.get_height(), 4):
+		for x in range(0, img.get_width(), 4):
+			values.append(1.0 - strength * (1.0 - img.get_pixel(x, y).r))
+	values.sort()
+	return values[values.size() >> 1]

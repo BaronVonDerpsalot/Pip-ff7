@@ -93,6 +93,14 @@ const OVER_EVERYTHING := 200
 @export var murk_spreading := false
 @export_range(2.0, 60.0) var murk_seconds := 10.0
 
+@export_group("Weather")
+## Follow the game's clock and weather (the Weather autoload). Each effect above still works on its own: the
+## screen shows whichever is stronger, its own toggle or the weather.
+@export var follow_weather := true
+## Where this screen's time of day comes from. Auto: the clock, unless time_of_day above is set, which pins it
+## (a screen painted for dusk or night keeps it). Clock: always the clock. This screen: always time_of_day.
+@export_enum("Auto", "Clock", "This screen") var time_source := 0
+
 @export_group("Transitions")
 ## How Pip leaves this screen through an exit (and arrives on the next): the plain fade, or a watercolour bleed.
 @export_enum("Fade", "Watercolour bleed") var exit_transition := 0:
@@ -115,6 +123,13 @@ var _painting_mat: ShaderMaterial
 var _clouds: Sprite2D
 var _sway_mats: Array[ShaderMaterial] = []
 var _ready_done := false
+var _shadow_mats: Array[ShaderMaterial] = []
+var _light_mats: Array[ShaderMaterial] = []
+var _rescan := 0.0  # seconds until the characters' materials are looked for again
+
+const SHADOW := preload("res://scripts/pip_shadow.gdshader")
+const CLOUD_STRENGTH := 0.42
+const CLOUD_COVER := 0.45
 
 
 func _ready() -> void:
@@ -260,19 +275,14 @@ func _apply() -> void:
 		return
 	var size := _screen.painting_size()
 	for m in _sway_mats:
-		m.set_shader_parameter("gust", 1.0 if wind_gusts else 0.0)
+		m.set_shader_parameter("gust", _gust())
 		m.set_shader_parameter("gust_period", gust_period)
 		m.set_shader_parameter("gust_screen", size)
-	_painting_mat.set_shader_parameter("gust", 1.0 if wind_gusts else 0.0)
 	_painting_mat.set_shader_parameter("gust_period", gust_period)
 	_painting_mat.set_shader_parameter("sparkle", 1.0 if water_sparkle else 0.0)
-	_painting_mat.set_shader_parameter("mist", mist_thickness if hollow_mist else 0.0)
-	_clouds.visible = cloud_shadows
-	_painting_mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
-	_mood_mat.set_shader_parameter("time_of_day", time_of_day)
-	_mood_mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
 	_mood_mat.set_shader_parameter("murk", murk)
-	_mood.visible = time_of_day > 0.0 or rain or murk > 0.0
+	_find_character_mats()
+	_apply_weather()
 	# Only touch the changer when asked, so a screen without the toggle leaves the fade alone.
 	if exit_transition == 1:
 		ScreenChanger.style = ScreenChanger.Style.WATERCOLOUR
@@ -282,14 +292,87 @@ func _apply() -> void:
 	# made in his own _ready.
 	var sun := -_screen.shadow_dir.normalized()
 	for m in _character_mats(_screen):
-		m.set_shader_parameter("sun_rim", 1.0 if sun_rim else 0.0)
 		m.set_shader_parameter("sun_dir", sun)
 		m.set_shader_parameter("bounce", 1.0 if ground_bounce else 0.0)
 		m.set_shader_parameter("painterly", painterly_radius if painterly else 0)
 
 
+## Everything the weather touches, set every frame while following it (a handful of uniforms).
+func _apply_weather() -> void:
+	var t := _time()
+	var w_on := _following()
+	var w_rain := Weather.rain if w_on else 0.0
+	var w_fog := Weather.fog if w_on else 0.0
+	var w_overcast := Weather.overcast if w_on else 0.0
+	var w_clouds := Weather.clouds if w_on else 0.0
+	var sun := Weather.sun_for(t) if w_on else 1.0
+	var r := maxf(1.0 if rain else 0.0, w_rain)
+	var g := _gust()
+	for m in _sway_mats:
+		m.set_shader_parameter("gust", g)
+	_painting_mat.set_shader_parameter("gust", g)
+	_painting_mat.set_shader_parameter("rain", r)
+	# Weather's fog is the mood grade's alone: hollow_mist, drawn into the painting, leaves pale outlines round
+	# the swaying willow fronds when it is thick, so it stays this screen's own toggle.
+	_painting_mat.set_shader_parameter("mist", mist_thickness if hollow_mist else 0.0)
+	_clouds.visible = (cloud_shadows or w_clouds > 0.0) and sun > 0.02
+	var clouds_mat := _clouds.material as ShaderMaterial
+	clouds_mat.set_shader_parameter("cover", maxf(CLOUD_COVER if cloud_shadows else 0.0, lerpf(0.25, 0.7, w_clouds)))
+	clouds_mat.set_shader_parameter("strength", CLOUD_STRENGTH * sun)
+	_mood_mat.set_shader_parameter("time_of_day", t)
+	_mood_mat.set_shader_parameter("rain", r)
+	_mood_mat.set_shader_parameter("fog", w_fog)
+	_mood_mat.set_shader_parameter("overcast", w_overcast)
+	_mood_mat.set_shader_parameter("dawn", 1.0 if w_on and Weather.hour < 12.0 and t == Weather.time_of_day() else 0.0)
+	_mood.visible = t > 0.0 or r > 0.0 or murk > 0.0 or w_fog > 0.0 or w_overcast > 0.0
+	# The characters: shadows fade and sun rims dim as the sun goes.
+	for m in _shadow_mats:
+		m.set_shader_parameter("strength", _screen.shadow_strength * lerpf(0.15, 1.0, sun))
+	for m in _light_mats:
+		m.set_shader_parameter("sun_rim", (1.0 if sun_rim else 0.0) * sun)
+
+
+func _following() -> bool:
+	return follow_weather and not Engine.is_editor_hint()
+
+
+## The time of day this screen shows now: its own, or the clock's (see time_source).
+func _time() -> float:
+	if not _following() or time_source == 2 or (time_source == 0 and (time_of_day > 0.0 or cycle_time)):
+		return time_of_day
+	return Weather.time_of_day()
+
+
+func _gust() -> float:
+	return maxf(1.0 if wind_gusts else 0.0, Weather.wind if _following() else 0.0)
+
+
+## The characters' shadow and light materials. A villager makes his in his own _ready, and a shadow sets its
+## strength on its first frame, so this runs again now and then.
+func _find_character_mats() -> void:
+	_shadow_mats.clear()
+	_light_mats = _character_mats(_screen, [])
+	_find_shadows(_screen)
+
+
+func _find_shadows(node: Node) -> void:
+	for child in node.get_children():
+		if child is CanvasItem and child.material is ShaderMaterial:
+			if (child.material as ShaderMaterial).shader == SHADOW:
+				_shadow_mats.append(child.material)
+		_find_shadows(child)
+
+
 func _process(delta: float) -> void:
-	if not _ready_done or not (cycle_time or murk_spreading):
+	if not _ready_done:
+		return
+	if _following():
+		_rescan -= delta
+		if _rescan <= 0.0:
+			_rescan = 1.0
+			_find_character_mats()
+		_apply_weather()
+	if not (cycle_time or murk_spreading):
 		return
 	_clock += delta
 	if cycle_time:
