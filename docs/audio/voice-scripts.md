@@ -181,9 +181,15 @@ No words. Three of each, all a bit different, with a second's gap between. Skip 
 
 ---
 
-## The plan for the babble tool (not built yet)
+## The babble tool
 
-Once the takes exist, a small Python tool in `tools/` would line each take up with its script (forced alignment, so it knows where each word and syllable sits), cut it into syllables, and save one bank of syllables per mood. In the game, each character has a voice preset: a pitch shift, a formant shift (which makes the voice sound bigger or smaller without the chipmunk effect), and a speed. When a text box opens, Godot strings together random syllables from the bank for the line's mood, roughly one syllable per two or three letters of text, with a rise at question marks and a stop at full stops. The noises file gives each character its laughs and gasps through the same presets. Pitch and formant shifts can happen in the tool, baking a bank per character, or live in Godot with its audio effects; which one is decided when it's built.
+Built on 9 December 2026 from the first takes (neutral, happy, grumpy and all the noises).
+
+- `tools/voice/build_banks.py <raw folder> assets/voice` reads every take in the raw folder and picks its bank from a word in the file name: a mood (neutral, happy, grumpy or angry, sad, scared, sly, sleepy, surprised) or a noise (laugh, gasp, sigh, hmm, effort, pain, little, body). Two takes of the same bank are joined. It cuts speech into syllable-sized units at the dips in loudness, and noises into whole noises at the silences. Then it writes one `.ogg` and one `.json` index per bank for each character in `assets/voice/presets.json`, with the pitch and formants shifted by Praat's "Change gender". It needs `pip install praat-parselmouth soundfile numpy` and ffmpeg. A run takes about a minute.
+- `presets.json` sets each character's pitch, formant, range, speed and default mood. Pitch, formant and range are baked into the banks, so after changing them, run the tool again. Speed and mood are read live.
+- `scripts/babble.gd` (`Babble`) speaks a line by playing runs of one to three neighbouring units from one recorded phrase, about one unit per four or five letters. It pauses at commas and full stops, ends a question on a rising unit, and ends other lines on a phrase-final one. `react(character, "laughs")` plays one noise.
+- `DialogueBox` babbles every line whose speaker has a preset (the name, lowercased: "Mole" uses `mole`). When the box advances, the line before is cut off.
+- A mood that hasn't been recorded yet falls back to the character's default mood. Lines don't carry a mood yet, so each character speaks in its default one.
 
 ---
 
