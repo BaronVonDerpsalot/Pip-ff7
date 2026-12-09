@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/mole_music.gd" id="mole_music"]
 [ext_resource type="Script" uid="uid://bkjufts12mtxn" path="res://scripts/screen_exit.gd" id="8_exit"]
 [ext_resource type="Script" uid="uid://jjj01s44urkd" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/fart_mirage.gd" id="look_mirage"]
 [ext_resource type="Texture2D" uid="uid://fijnfs0sek25" path="res://assets/screens/marsh/marsh_occ_layer1_1.png" id="occ_layer1_1"]
 [ext_resource type="Texture2D" uid="uid://ka3lwfj76kvo" path="res://assets/screens/marsh/marsh_occ_layer1_2.png" id="occ_layer1_2"]
 [ext_resource type="Script" uid="uid://cf071nrlbloae" path="res://scripts/occluder.gd" id="occ_script"]
@@ -383,6 +384,9 @@ material = SubResource("motion_sway_mat_23")
 position = Vector2(309, 1005)
 texture = ExtResource("motion_sway_23")
 centered = false
+
+[node name="FartMirage" type="Node2D" parent="."]
+script = ExtResource("look_mirage")
 
 [node name="World" type="Node2D" parent="." unique_id=1469137363]
 y_sort_enabled = true
