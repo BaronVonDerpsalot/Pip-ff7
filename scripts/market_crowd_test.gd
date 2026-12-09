@@ -139,7 +139,7 @@ func _spawn() -> void:
 		if used.has(p[1]):
 			continue
 		used[p[1]] = true
-		person["props"].append(_attach(body, skel, p, height))
+		person["props"].append(_attach(skel, p, height))
 	_people.append(person)
 
 
@@ -191,7 +191,7 @@ func _scale_bone(skel: Skeleton3D, bone: String, s: Vector3) -> void:
 
 ## Puts a prop on a bone. The bone's space carries the armature's 0.01 scale, so the prop's size and offset
 ## are worked out from the body's height instead and turned into the bone's units.
-func _attach(body: Node3D, skel: Skeleton3D, p: Array, height: float) -> Node3D:
+func _attach(skel: Skeleton3D, p: Array, height: float) -> Node3D:
 	var ba := BoneAttachment3D.new()
 	ba.bone_name = p[1]
 	skel.add_child(ba)
