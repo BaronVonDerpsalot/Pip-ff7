@@ -10,6 +10,7 @@ extends Node2D
 const SWAY := preload("res://scripts/motion_sway.gdshader")
 const PAINTING_FX := preload("res://scripts/fx_painting.gdshader")
 const CLOUDS := preload("res://scripts/fx_clouds.gdshader")
+const CHARACTER_LIGHT := preload("res://scripts/pip_light.gdshader")
 
 ## Above Screen.LAYERS_TOP, so it covers the shapes that hide characters too.
 const OVER_EVERYTHING := 200
@@ -44,6 +45,28 @@ const OVER_EVERYTHING := 200
 @export_range(3.0, 30.0) var gust_period := 9.0:
 	set(v):
 		gust_period = v
+		_apply()
+
+@export_group("Characters in the painting")
+## A thin bright edge on the side of Pip and the mole facing the painting's sun.
+@export var sun_rim := false:
+	set(v):
+		sun_rim = v
+		_apply()
+## The ground's colour reflected up onto their lower half.
+@export var ground_bounce := false:
+	set(v):
+		ground_bounce = v
+		_apply()
+## A Kuwahara filter on the models: flat, brush-like patches that sit closer to the painting.
+@export var painterly := false:
+	set(v):
+		painterly = v
+		_apply()
+## Its radius in pixels: bigger is broader strokes.
+@export_range(1, 6) var painterly_radius := 2:
+	set(v):
+		painterly_radius = v
 		_apply()
 
 var _screen: Screen
@@ -189,3 +212,20 @@ func _apply() -> void:
 	_painting_mat.set_shader_parameter("sparkle", 1.0 if water_sparkle else 0.0)
 	_painting_mat.set_shader_parameter("mist", mist_thickness if hollow_mist else 0.0)
 	_clouds.visible = cloud_shadows
+	# Characters' light materials (Pip's and each villager's sprite): found each time, since a villager's is
+	# made in his own _ready.
+	var sun := -_screen.shadow_dir.normalized()
+	for m in _character_mats(_screen):
+		m.set_shader_parameter("sun_rim", 1.0 if sun_rim else 0.0)
+		m.set_shader_parameter("sun_dir", sun)
+		m.set_shader_parameter("bounce", 1.0 if ground_bounce else 0.0)
+		m.set_shader_parameter("painterly", painterly_radius if painterly else 0)
+
+
+func _character_mats(node: Node, found: Array[ShaderMaterial] = []) -> Array[ShaderMaterial]:
+	for child in node.get_children():
+		if child is CanvasItem and child.material is ShaderMaterial:
+			if (child.material as ShaderMaterial).shader == CHARACTER_LIGHT:
+				found.append(child.material)
+		_character_mats(child, found)
+	return found
