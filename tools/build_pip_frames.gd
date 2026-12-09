@@ -47,6 +47,7 @@ static func build_from(sheet_dir: String, prefix: String, output: String, frame_
 		if sheet == null:
 			report.append("skipped " + file + " (not imported yet)")
 			continue
+		@warning_ignore("integer_division")  # Whole pixels / whole frames on purpose.
 		var count := sheet.get_width() / frame_size
 		frames.add_animation(anim)
 		frames.set_animation_loop(anim, true)
