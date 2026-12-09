@@ -438,12 +438,12 @@
         "place": "wallow_causeway",
         "lines": [
           {
-            "k": "sign01",
+            "k": "lf01l1",
             "speaker": "",
             "text": "A short square post with a notch in the top. Carved into its side: a ruled line through a circle, and the words \"CHAIN 212. TRUE.\""
           },
           {
-            "k": "sign02",
+            "k": "lf01l2",
             "speaker": "",
             "text": "Someone has scratched underneath, in a wobbly hand: \"it isn't\"."
           }
@@ -472,12 +472,12 @@
         "place": "the_dry_tower",
         "lines": [
           {
-            "k": "dry_01",
+            "k": "lf02l1",
             "speaker": "",
             "text": "A niche in the wall, with a stub of candle that never seems to burn down. A small painted board leans inside it."
           },
           {
-            "k": "dry_02",
+            "k": "lf02l2",
             "speaker": "",
             "text": "\"SAINT ONDRIL, KEEP US DAMP. IN MODERATION. PLEASE WIPE YOUR FEET BEFORE PRAYING.\""
           }
@@ -506,12 +506,12 @@
         "place": "stilt_village",
         "lines": [
           {
-            "k": "sign01",
+            "k": "lf03l1",
             "speaker": "",
             "text": "TIDE TIMES: NOBODY KNOWS"
           },
           {
-            "k": "sign02",
+            "k": "lf03l2",
             "speaker": "",
             "text": "Smaller, underneath: \"By order of the Court of Bubble-Readers. This forecast has never been wrong.\""
           }
@@ -540,12 +540,12 @@
         "place": "monarchs_wallow_village",
         "lines": [
           {
-            "k": "sign01",
+            "k": "lf04l1",
             "speaker": "",
             "text": "Painted on the doorpost, very faded: \"TWO. NO TRAVELLER FROM THE DRY SHALL BE REFUSED A MAT.\""
           },
           {
-            "k": "sign02",
+            "k": "lf04l2",
             "speaker": "",
             "text": "There is a mat. It is soaking wet. Technically, nobody has been refused."
           }
@@ -574,37 +574,37 @@
         "place": "monarchs_wallow_village",
         "lines": [
           {
-            "k": "book01",
+            "k": "lf05l1",
             "speaker": "",
             "text": "THE CLAUSES OF WETFOOT. Pocket Edition. Waterproofed, mostly."
           },
           {
-            "k": "book02",
+            "k": "lf05l2",
             "speaker": "",
             "text": "In the eleventh year of the War of the Wet and the Dry, or possibly that afternoon, the two sides met at Sodden Ford, and stood in it."
           },
           {
-            "k": "book03",
+            "k": "lf05l3",
             "speaker": "",
             "text": "After three weeks neither had stepped out, and both had forgotten which bank they had come from. So they wrote a treaty, in pond ink, on the only dry thing either army had left: a doormat."
           },
           {
-            "k": "book04",
+            "k": "lf05l4",
             "speaker": "",
             "text": "Most of it ran. What remains is binding upon all feet, wet or dry, forever, or until the mat is found."
           },
           {
-            "k": "book05",
+            "k": "lf05l5",
             "speaker": "",
             "text": "ONE. No dweller of the wet shall be compelled to dry. TWO. No traveller from the dry shall be refused a mat. THREE. Where a puddle is disputed, both parties shall stand in it until the matter resolves itself."
           },
           {
-            "k": "book06",
+            "k": "lf05l6",
             "speaker": "",
             "text": "FOUR. The marsh shall keep the tune, and the dry lands shall keep the time. FIVE. Frogs are exempt."
           },
           {
-            "k": "book07",
+            "k": "lf05l7",
             "speaker": "",
             "text": "The rest of the page is a water stain in the shape of a foot."
           }
@@ -633,12 +633,12 @@
         "place": "monarchs_wallow",
         "lines": [
           {
-            "k": "tubf01",
+            "k": "lf06l1",
             "speaker": "",
             "text": "A stick has been pushed into the mud beside the tub, and a leaf tied to it. On the leaf, in careful frog-writing: \"FELL FROM SKY. COLD. DO NOT KNOW WHAT IT WANTS.\""
           },
           {
-            "k": "tubf02",
+            "k": "lf06l2",
             "speaker": "",
             "text": "Underneath, in another hand: \"tried a bit. it wants to be eaten. 10/10\""
           }
