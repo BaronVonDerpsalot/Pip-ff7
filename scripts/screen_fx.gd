@@ -1,0 +1,191 @@
+class_name ScreenFX
+extends Node2D
+## Shader experiments for a painted screen, each behind its own toggle. With every toggle off the screen looks
+## exactly as it did without this node. Add it as the last child of a Screen (the marsh has one, "ShaderLab"),
+## tick effects in the inspector, and press F6. Toggles also work while the game runs: in the editor's Remote
+## tree, select ShaderLab and tick them there.
+## Effects drawn into the painting itself go on top of the Loop's plate and sway pieces, so the shapes that hide
+## Pip (Occ_, Auto_, DepthOcc) draw them over him too; effects that fall on everything go above the whole screen.
+
+const SWAY := preload("res://scripts/motion_sway.gdshader")
+const PAINTING_FX := preload("res://scripts/fx_painting.gdshader")
+const CLOUDS := preload("res://scripts/fx_clouds.gdshader")
+
+## Above Screen.LAYERS_TOP, so it covers the shapes that hide characters too.
+const OVER_EVERYTHING := 200
+
+@export_group("Living painting")
+## Soft patches of cloud shade drifting over the ground, Pip and the mole included.
+@export var cloud_shadows := false:
+	set(v):
+		cloud_shadows = v
+		_apply()
+## A gust that rolls across the screen every few seconds: the reeds and fronds bend as it passes, and a
+## brighter wave runs through the grass with it.
+@export var wind_gusts := false:
+	set(v):
+		wind_gusts = v
+		_apply()
+## Sharp twinkles where the sun catches the ponds.
+@export var water_sparkle := false:
+	set(v):
+		water_sparkle = v
+		_apply()
+## A low mist lying over the far water and hollows, drifting slowly.
+@export var hollow_mist := false:
+	set(v):
+		hollow_mist = v
+		_apply()
+@export_range(0.0, 1.0) var mist_thickness := 0.79:  # Mike's pick, 9 Dec
+	set(v):
+		mist_thickness = v
+		_apply()
+## Seconds between gusts.
+@export_range(3.0, 30.0) var gust_period := 9.0:
+	set(v):
+		gust_period = v
+		_apply()
+
+var _screen: Screen
+var _painting_mat: ShaderMaterial
+var _clouds: Sprite2D
+var _sway_mats: Array[ShaderMaterial] = []
+var _ready_done := false
+
+
+func _ready() -> void:
+	_screen = get_parent() as Screen
+	if _screen == null:
+		push_warning("ShaderLab must be a child of a Screen.")
+		return
+	# After every sibling's _ready, so the depth occluders' swaying copies exist.
+	_setup.call_deferred()
+
+
+func _setup() -> void:
+	var size := _screen.painting_size()
+	var bg := _screen.get_node_or_null("Background") as Sprite2D
+	var painting: Texture2D = bg.texture if bg != null else null
+	var depth: Texture2D = _screen.depth_map
+	var soft := soft_near(depth)
+
+	# Drawn into the painting: on top of the Loop's plate and pieces, or over the Background without one.
+	_painting_mat = ShaderMaterial.new()
+	_painting_mat.shader = PAINTING_FX
+	_painting_mat.set_shader_parameter("painting", painting)
+	_painting_mat.set_shader_parameter("depth_map", depth)
+	_painting_mat.set_shader_parameter("soft_near", soft)
+	_painting_mat.set_shader_parameter("painting_size", size)
+	var water := _water_mask()
+	if water != null:
+		_painting_mat.set_shader_parameter("water_mask", water)
+	var layer := _full_sprite(painting, size, _painting_mat)
+	layer.name = "FX_Painting"
+	var vp := _screen.get_node_or_null("Loop/SubViewport")
+	if vp != null:
+		vp.add_child(layer)
+	else:
+		_screen.add_child(layer)
+		_screen.move_child(layer, bg.get_index() + 1 if bg != null else 0)
+
+	# Over everything.
+	var clouds_mat := ShaderMaterial.new()
+	clouds_mat.shader = CLOUDS
+	clouds_mat.set_shader_parameter("depth_map", depth)
+	clouds_mat.set_shader_parameter("painting", painting)
+	clouds_mat.set_shader_parameter("painting_size", size)
+	_clouds = _full_sprite(painting, size, clouds_mat)
+	_clouds.name = "FX_Clouds"
+	_clouds.z_index = OVER_EVERYTHING
+	add_child(_clouds)
+
+	_find_sway(_screen)
+	_ready_done = true
+	_apply()
+
+
+## The depth map's nearness (16 bits packed in red and green) shrunk to a small, smooth greyscale map, with the
+## same fake for the depth model's flat far distance as fx_common.gdshaderinc's fx_near.
+static func soft_near(depth: Texture2D) -> Texture2D:
+	if depth == null:
+		return null
+	var src := depth.get_image()
+	if src.is_compressed():
+		src.decompress()
+	var w := 240
+	var h := int(round(w * float(src.get_height()) / src.get_width()))
+	var out := Image.create(w, h, false, Image.FORMAT_L8)
+	var step := Vector2(src.get_width(), src.get_height()) / Vector2(w, h)
+	for y in h:
+		for x in w:
+			var total := 0.0
+			for j in 4:  # 4x4 samples per cell
+				for i in 4:
+					var sx := int((x + (i + 0.5) / 4.0) * step.x)
+					var sy := int((y + (j + 0.5) / 4.0) * step.y)
+					var c := src.get_pixel(sx, sy)
+					var n := c.r + c.g / 255.0
+					if n < 0.126:
+						n = 0.122 * clampf(sy / (0.17 * src.get_height()), 0.3, 1.0)
+					total += n
+			out.set_pixel(x, y, Color(total / 16.0, 0, 0))
+	# Two passes of a small blur, so thin standing things melt away.
+	for pass_i in 2:
+		var half := out.duplicate() as Image
+		half.resize(w / 4, h / 4, Image.INTERPOLATE_BILINEAR)
+		half.resize(w, h, Image.INTERPOLATE_CUBIC)
+		out = half
+	return ImageTexture.create_from_image(out)
+
+
+## A sprite covering the painting, for a shader that draws its own colours.
+func _full_sprite(tex: Texture2D, size: Vector2, mat: ShaderMaterial) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.centered = false
+	if tex == null:
+		var img := Image.create(int(size.x), int(size.y), false, Image.FORMAT_L8)
+		tex = ImageTexture.create_from_image(img)
+	s.texture = tex
+	s.scale = size / tex.get_size()
+	s.material = mat
+	return s
+
+
+## The pond mask (or river mask) the Loop's water material uses.
+func _water_mask() -> Texture2D:
+	var plate := _screen.get_node_or_null("Loop/SubViewport/Plate") as CanvasItem
+	if plate == null or not plate.material is ShaderMaterial:
+		return null
+	var m := plate.material as ShaderMaterial
+	var pond: Variant = m.get_shader_parameter("pond_mask")
+	if pond is Texture2D:
+		return pond
+	var river: Variant = m.get_shader_parameter("river_mask")
+	return river if river is Texture2D else null
+
+
+## Every swaying piece's material, the depth occluders' hidden copies included.
+func _find_sway(node: Node) -> void:
+	for child in node.get_children(true):
+		if child is CanvasItem and child.material is ShaderMaterial:
+			var m := child.material as ShaderMaterial
+			if m.shader == SWAY:
+				if not m.get_shader_parameter("depth_mode"):
+					m.set_shader_parameter("piece_pos", (child as Node2D).position)
+				_sway_mats.append(m)
+		_find_sway(child)
+
+
+func _apply() -> void:
+	if not _ready_done:
+		return
+	var size := _screen.painting_size()
+	for m in _sway_mats:
+		m.set_shader_parameter("gust", 1.0 if wind_gusts else 0.0)
+		m.set_shader_parameter("gust_period", gust_period)
+		m.set_shader_parameter("gust_screen", size)
+	_painting_mat.set_shader_parameter("gust", 1.0 if wind_gusts else 0.0)
+	_painting_mat.set_shader_parameter("gust_period", gust_period)
+	_painting_mat.set_shader_parameter("sparkle", 1.0 if water_sparkle else 0.0)
+	_painting_mat.set_shader_parameter("mist", mist_thickness if hollow_mist else 0.0)
+	_clouds.visible = cloud_shadows
