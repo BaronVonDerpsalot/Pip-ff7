@@ -93,6 +93,19 @@ const OVER_EVERYTHING := 200
 @export var murk_spreading := false
 @export_range(2.0, 60.0) var murk_seconds := 10.0
 
+@export_group("Transitions")
+## How Pip leaves this screen through an exit (and arrives on the next): the plain fade, or a watercolour bleed.
+@export_enum("Fade", "Watercolour bleed") var exit_transition := 0:
+	set(v):
+		exit_transition = v
+		_apply()
+## Tick while the game runs to play the murk swirl into battle and back (there's no battle yet).
+@export var play_battle_swirl := false:
+	set(v):
+		play_battle_swirl = false
+		if v and is_inside_tree() and _ready_done:
+			ScreenChanger.battle_swirl()
+
 var _mood_mat: ShaderMaterial
 var _mood: Sprite2D
 var _clock := 0.0
@@ -260,6 +273,11 @@ func _apply() -> void:
 	_mood_mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
 	_mood_mat.set_shader_parameter("murk", murk)
 	_mood.visible = time_of_day > 0.0 or rain or murk > 0.0
+	# Only touch the changer when asked, so a screen without the toggle leaves the fade alone.
+	if exit_transition == 1:
+		ScreenChanger.style = ScreenChanger.Style.WATERCOLOUR
+	elif ScreenChanger.style == ScreenChanger.Style.WATERCOLOUR:
+		ScreenChanger.style = ScreenChanger.Style.FADE
 	# Characters' light materials (Pip's and each villager's sprite): found each time, since a villager's is
 	# made in his own _ready.
 	var sun := -_screen.shadow_dir.normalized()

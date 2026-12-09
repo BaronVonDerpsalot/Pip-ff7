@@ -6,6 +6,16 @@ extends CanvasLayer
 ## Seconds for each half of the fade.
 const FADE_TIME := 0.35
 
+## How the screen goes out and comes back (a trial, scripts/screen_fx.gd sets it): the plain fade to black,
+## a watercolour bleed (wash soaking in from blots), or the murk swirl meant for going into a battle.
+enum Style { FADE, WATERCOLOUR, MURK_SWIRL }
+var style := Style.FADE
+## Seconds for each half of the watercolour bleed and of the murk swirl.
+const BLEED_TIME := 0.9
+const SWIRL_TIME := 1.2
+const TRANSITION := preload("res://scripts/fx_transition.gdshader")
+var _fx: ShaderMaterial
+
 ## True from the moment Pip steps into an exit until the next screen has faded in.
 var busy := false
 ## The entry point the next screen should put Pip at, or &"" for its default.
@@ -23,6 +33,9 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_veil)
+	_fx = ShaderMaterial.new()
+	_fx.shader = TRANSITION
+	_fx.set_shader_parameter("progress", 0.0)  # unset, it reads back as null
 
 
 ## Fades out, loads the screen at path, puts Pip at its entry point, fades back in.
@@ -47,6 +60,38 @@ func take_entry() -> StringName:
 
 
 func _fade_to(alpha: float) -> void:
+	if style == Style.FADE:
+		_veil.material = null
+		var tween := create_tween()
+		tween.tween_property(_veil, "color:a", alpha, FADE_TIME)
+		await tween.finished
+		return
+	await _play(style, alpha)
+
+
+## Runs a shader transition's progress to `to` (1 = covered, 0 = clear).
+func _play(which: Style, to: float) -> void:
+	_veil.material = _fx
+	_veil.color = Color(1, 1, 1, 1)
+	_fx.set_shader_parameter("mode", 1 if which == Style.WATERCOLOUR else 2)
+	_fx.set_shader_parameter("view", get_viewport().get_visible_rect().size)
+	var from: float = _fx.get_shader_parameter("progress")
 	var tween := create_tween()
-	tween.tween_property(_veil, "color:a", alpha, FADE_TIME)
+	tween.tween_method(func(v: float) -> void: _fx.set_shader_parameter("progress", v), from, to,
+			BLEED_TIME if which == Style.WATERCOLOUR else SWIRL_TIME)
 	await tween.finished
+	if to <= 0.0:
+		_veil.material = null
+		_veil.color = Color(0, 0, 0, 0)
+
+
+## The murk swirl into a battle and back out, on the screen Pip is on (there is no battle scene yet, so this
+## only shows the swirl). Holds `hold` seconds fully covered in between.
+func battle_swirl(hold := 0.6) -> void:
+	if busy:
+		return
+	busy = true
+	await _play(Style.MURK_SWIRL, 1.0)
+	await get_tree().create_timer(hold).timeout
+	await _play(Style.MURK_SWIRL, 0.0)
+	busy = false
