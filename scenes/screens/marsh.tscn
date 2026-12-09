@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/mole.tscn" id="mole_scene"]
 [ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
 [ext_resource type="Script" path="res://scripts/mole_music.gd" id="mole_music"]
+[ext_resource type="Script" path="res://scripts/lean_away.gd" id="look_lean"]
 [ext_resource type="Script" uid="uid://bkjufts12mtxn" path="res://scripts/screen_exit.gd" id="8_exit"]
 [ext_resource type="Script" uid="uid://jjj01s44urkd" path="res://scripts/screen_entry.gd" id="9_entry"]
 [ext_resource type="Texture2D" uid="uid://fijnfs0sek25" path="res://assets/screens/marsh/marsh_occ_layer1_1.png" id="occ_layer1_1"]
@@ -563,6 +564,9 @@ frame_above_feet = 345.0
 [node name="WalkArea" type="Polygon2D" parent="." unique_id=404130654]
 color = Color(1, 0.2, 0.2, 0.3)
 polygon = PackedVector2Array(820, 262, 880, 262, 890, 280, 862, 319, 786, 354, 690, 396, 630, 440, 632, 472, 714, 520, 860, 580, 940, 640, 1000, 700, 1133, 744, 1250, 860, 1405, 897, 1759, 1080, 1400, 1080, 1158, 1076, 1007, 945, 883, 839, 806, 765, 748, 695, 658, 642, 580, 575, 513, 522, 465, 470, 500, 425, 590, 390, 700, 340, 780, 300)
+
+[node name="LeanAway" type="Node" parent="."]
+script = ExtResource("look_lean")
 
 [node name="Exits" type="Node2D" parent="." unique_id=608031382]
 
