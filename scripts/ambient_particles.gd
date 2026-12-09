@@ -1,7 +1,7 @@
 extends Node2D
 ## Ambient particles (Later: Look and polish): pollen drifting on the breeze and midges dancing over the
 ## water by day, or fireflies for an evening visit. Drawn over the whole screen, characters included.
-## A trial: nothing shows when the screen loads (`mode` 0), and F7 steps through off, day, evening.
+## A trial: nothing shows when the screen loads (`mode` 0), and F12 steps through off, day, evening.
 
 enum Mode { OFF, DAY, EVENING }
 
@@ -29,7 +29,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	LookTrial.add_key(TOGGLE, KEY_F7)
+	LookTrial.add_key(TOGGLE, KEY_F12)
 	# Over the hide-Pip shapes too, which the screen stacks up to z 100 (Screen.LAYERS_TOP).
 	z_index = Screen.LAYERS_TOP + 10
 	var size := Screen.VIEW
