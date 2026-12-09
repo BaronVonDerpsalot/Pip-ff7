@@ -198,6 +198,7 @@ shader_parameter/speed = 0.22
 script = ExtResource("1_screen")
 shadow_dir = Vector2(0.45, 0.28)
 depth_map = ExtResource("depth_map")
+soft_ground = false
 far_y = 250.0
 far_height = 70.0
 near_height = 270.0

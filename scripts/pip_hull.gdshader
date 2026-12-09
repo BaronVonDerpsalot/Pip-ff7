@@ -14,6 +14,10 @@ uniform float wobble_scale = 3.0;
 // Stepped time: set by pip_live3d.gd, so the boil changes every 2 animation frames.
 uniform float seed = 0.0;
 uniform float active = 1.0;
+// As in pip_toon.gdshader: the line isn't drawn below this height, so it sinks with him.
+uniform float ground_cut = -1000.0;
+
+varying float world_y;
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
@@ -35,10 +39,11 @@ void vertex() {
 	float n = noise(VERTEX * wobble_scale + vec3(seed * 7.13, seed * 3.71, seed * 5.27));
 	float t = thickness * (1.0 + wobble * (n * 2.0 - 1.0)) * active;
 	VERTEX += normalize(NORMAL) * t;
+	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
 void fragment() {
-	if (active < 0.5) {
+	if (active < 0.5 || world_y < ground_cut) {
 		discard;
 	}
 	ALBEDO = ink.rgb;

@@ -19,6 +19,9 @@ extends Node2D
 ## move from the middle of the view before it follows: FF7's scrolling screens keep him near the middle.
 @export var camera_smoothing := 4.0
 @export var camera_dead_zone := 0.12
+## Whether the ground here is soft enough for Pip to sink into when left alone (his escalating idles, Pip.sink_after).
+## Off where he stands on something hard, like the boardwalk's planks: he stops at lying down.
+@export var soft_ground := true
 
 ## The view the game draws (project settings: 1920x1080).
 const VIEW := Vector2(1920, 1080)

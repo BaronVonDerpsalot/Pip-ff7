@@ -36,6 +36,16 @@ const FART_CLIP := "pip_fart"
 const FART_FPS := 12.0
 
 enum Lines { HULL, EDGES, BOTH }
+## Escalating idles (Pip.rest_after): standing, then sitting, lying back, and sinking into the marsh.
+enum Rest { STAND, SIT, LIE, SINK }
+
+## Seconds each rest pose takes to settle into, and to get back up from all of them.
+const SIT_TIME := 0.9
+const LIE_TIME := 1.4
+const SINK_TIME := 9.0
+const GET_UP_TIME := 0.35
+## How far below the ground he stops sinking: his ears and the top of his head stay out.
+const SINK_STOP := 0.75
 
 ## How Pip's lines are drawn: an inverted hull, a screen-space edge pass, or both.
 var lines := Lines.HULL:
@@ -54,6 +64,10 @@ var _clip := ""
 var _time := 0.0
 var _hull_mat: ShaderMaterial
 var _ink_mat: ShaderMaterial
+var _toon_mats: Array[ShaderMaterial] = []
+var _rest_pose: PipRestPose
+## Which rest pose Pip wants him in; he eases into it (and back out of it) on his own.
+var rest := Rest.STAND
 
 
 func _ready() -> void:
@@ -80,6 +94,10 @@ func _ready() -> void:
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if clip == FART_CLIP else Animation.LOOP_LINEAR
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_dress(_model)
+	var skeletons := _model.find_children("*", "Skeleton3D", true, false)
+	if not skeletons.is_empty():
+		_rest_pose = PipRestPose.new()
+		skeletons[0].add_child(_rest_pose)
 
 	var quad := MeshInstance3D.new()
 	var mesh := QuadMesh.new()
@@ -127,6 +145,7 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_time += delta
 		_play(FART_CLIP, minf(floorf(_time * FART_FPS) / FART_FPS, clip_length(FART_CLIP)))
 		_boil(floorf(_time * FPS["idle"] / BOIL_EVERY))
+		_ease_rest(delta)
 		return
 	var clip := "pip_idle" if gait == "idle" or gait == "fart" else "pip_walk"
 	var fps: float = FPS.get(gait, 8.0) * maxf(pace, 0.1)
@@ -136,6 +155,35 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	_time += delta * fps
 	_play(clip, floorf(_time) / CLIP_FPS)
 	_boil(floorf(_time / BOIL_EVERY))
+	_ease_rest(delta)
+
+
+## Moves each rest pose toward the one Pip asked for: settling one stage at a time, getting up all at once.
+func _ease_rest(delta: float) -> void:
+	if _rest_pose == null:
+		return
+	if rest == Rest.STAND:
+		var up := delta / GET_UP_TIME
+		_rest_pose.sink = move_toward(_rest_pose.sink, 0.0, up * 2.0)
+		_rest_pose.lie = move_toward(_rest_pose.lie, 0.0, up)
+		_rest_pose.sit = move_toward(_rest_pose.sit, 0.0, up)
+	else:
+		_rest_pose.sit = move_toward(_rest_pose.sit, 1.0, delta / SIT_TIME)
+		if rest >= Rest.LIE and _rest_pose.sit >= 1.0:
+			_rest_pose.lie = move_toward(_rest_pose.lie, 1.0, delta / LIE_TIME)
+		if rest >= Rest.SINK and _rest_pose.lie >= 1.0:
+			_rest_pose.sink = move_toward(_rest_pose.sink, SINK_STOP, delta / SINK_TIME)
+	# Below the ground is the marsh: cut him off there only while he's in it.
+	var cut := 0.0 if _rest_pose.sink > 0.0 else -1000.0
+	for mat in _toon_mats:
+		mat.set_shader_parameter("ground_cut", cut)
+	if _hull_mat:
+		_hull_mat.set_shader_parameter("ground_cut", cut)
+
+
+## True once he's started sitting, lying or sinking and hasn't fully got back up.
+func is_resting() -> bool:
+	return _rest_pose != null and (_rest_pose.sit > 0.0 or _rest_pose.lie > 0.0 or _rest_pose.sink > 0.0)
 
 
 ## Plays the next one-off action from its start, even straight after the last one ended (Pip calls it per fart).
@@ -174,6 +222,7 @@ func _dress(node: Node) -> void:
 			var mat_name := src.resource_name if src else ""
 			var mat := ShaderMaterial.new()
 			mat.shader = TOON
+			_toon_mats.append(mat)
 			if mat_name.begins_with("pip_eye"):
 				mat.set_shader_parameter("use_texture", false)
 				mat.set_shader_parameter("flat_tone", true)
