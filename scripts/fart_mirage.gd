@@ -1,9 +1,9 @@
 extends Node2D
 ## Fart mirage (Later: Look and polish): when Pip farts, a patch of heat haze billows up from him and bends
-## the painting behind it, with two smaller wisps trailing it, then thins out. Lives under World at y 0, so the
-## y-sort draws it before the characters: it bends the painting but never Pip or the mole (`over_characters` bends them too,
-## for comparing). A trial: off when the screen loads
-## (`enabled`), F8 turns it on and off; Q (fart) sets it off.
+## the painting behind it, with two smaller wisps trailing it, then thins out. With `over_characters` (on: Mike's
+## pick, 9 Dec) it draws over everything and bends Pip and the mole too; off, it lives under World at y 0, so the
+## y-sort draws it before the characters and it bends only the painting. A trial: off when the screen loads
+## (`enabled`), F9 turns it on and off; Q (fart) sets it off.
 
 @export var enabled := false
 ## Seconds a patch lasts.
@@ -14,7 +14,7 @@ extends Node2D
 @export var rise := 0.9
 @export var grow := 1.3
 ## Draw it over the characters and hide-Pip shapes as well, so it bends them too.
-@export var over_characters := false
+@export var over_characters := true
 
 const TOGGLE := &"debug_look_mirage"
 
@@ -24,7 +24,7 @@ var _square: Texture2D
 
 
 func _ready() -> void:
-	LookTrial.add_key(TOGGLE, KEY_F8)
+	LookTrial.add_key(TOGGLE, KEY_F9)
 	if over_characters:
 		z_index = Screen.LAYERS_TOP + 5  # over the hide-Pip shapes, so it bends them too
 	_screen = owner as Screen

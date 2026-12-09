@@ -1,12 +1,9 @@
 extends Node
-## Post-processing trial (Later: Look and polish): Godot's built-in glow and colour grading on a
-## WorldEnvironment, and a tilt-shift blur that keeps a band around Pip sharp. Each is off when the screen
-## loads, so the slice looks as it did: F9 glow, F10 colour grade, F11 tilt-shift.
+## Post-processing trial (Later: Look and polish): Godot's colour grading on a WorldEnvironment, and a
+## tilt-shift blur that keeps a band around Pip sharp. Each is off when the screen loads, so the slice looks
+## as it did: F10 colour grade, F11 tilt-shift. (Glow was tried and dropped on 9 Dec: nothing showed on the
+## Compatibility renderer on Mike's PC.)
 
-@export var glow := false:
-	set(value):
-		glow = value
-		_apply()
 @export var grade := false:
 	set(value):
 		grade = value
@@ -15,11 +12,6 @@ extends Node
 	set(value):
 		tilt_shift = value
 		_apply()
-
-@export_group("Glow")
-## Brightness above which things bloom (0..1 of white). Lower blooms more of the sunlit painting.
-@export_range(0.0, 2.0) var glow_threshold := 0.6
-@export_range(0.0, 8.0) var glow_intensity := 2.5
 
 @export_group("Colour grade")
 ## A grade by brightness, darkest to brightest (Environment's colour-correction texture): shadows a touch
@@ -33,7 +25,9 @@ extends Node
 ## Half the sharp band's height, as a share of the view.
 @export_range(0.0, 0.5) var sharp_band := 0.16
 
-const KEYS := {&"debug_look_glow": KEY_F9, &"debug_look_grade": KEY_F10, &"debug_look_tilt": KEY_F11}
+const KEYS := {&"debug_look_grade": KEY_F10, &"debug_look_tilt": KEY_F11}
+## The blur sits under the dialogue box (layer 50), so speech stays sharp.
+const TILT_LAYER := 40
 
 var _env: WorldEnvironment
 var _tilt_layer: CanvasLayer
@@ -56,7 +50,7 @@ func _ready() -> void:
 	_env.environment = Environment.new()
 	_env.environment.background_mode = Environment.BG_CANVAS
 	_tilt_layer = CanvasLayer.new()
-	_tilt_layer.layer = 100
+	_tilt_layer.layer = TILT_LAYER
 	var rect := ColorRect.new()
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,10 +64,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
-	if event.is_action_pressed(&"debug_look_glow"):
-		glow = not glow
-		LookTrial.announce(self, "Glow: " + ("on" if glow else "off"))
-	elif event.is_action_pressed(&"debug_look_grade"):
+	if event.is_action_pressed(&"debug_look_grade"):
 		grade = not grade
 		LookTrial.announce(self, "Colour grade: " + ("on" if grade else "off"))
 	elif event.is_action_pressed(&"debug_look_tilt"):
@@ -81,15 +72,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		LookTrial.announce(self, "Tilt-shift: " + ("on" if tilt_shift else "off"))
 
 
-## The environment is only in the tree while glow or grade is on, so with both off nothing differs from main.
+## The environment is only in the tree while the grade is on, so with it off nothing differs from main.
 func _apply() -> void:
 	if _env == null:
 		return
 	var env := _env.environment
-	env.glow_enabled = glow
-	env.glow_hdr_threshold = glow_threshold
-	env.glow_intensity = glow_intensity
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = grade
 	if grade:
 		var ramp := GradientTexture1D.new()
@@ -97,13 +84,11 @@ func _apply() -> void:
 		env.adjustment_color_correction = ramp
 		env.adjustment_contrast = grade_contrast
 		env.adjustment_saturation = grade_saturation
-	var want_env := glow or grade
+	var want_env := grade
 	if want_env and _env.get_parent() == null:
 		add_child(_env)
 	elif not want_env and _env.get_parent() != null:
 		remove_child(_env)
-	# Glow can only pick out what is brighter than white with HDR 2D; the trial turns it on with glow.
-	get_viewport().use_hdr_2d = glow
 	if tilt_shift and _tilt_layer.get_parent() == null:
 		add_child(_tilt_layer)
 	elif not tilt_shift and _tilt_layer.get_parent() != null:
