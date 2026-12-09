@@ -15,6 +15,10 @@ extends Node2D
 ##
 ## With `live_model` set he is a live 3D model instead (VillagerLive3D, DECISIONS 2026-12-08): his sprite shows
 ## the model's viewport, and he turns smoothly to any angle rather than snapping to eight directions.
+##
+## With `creature` set (a folder in assets/creatures/) he is that kit creature instead, live 3D the same way,
+## sized by height_factor and varied in the inspector: skin, tint, build and props. scenes/creature.tscn is a
+## ready villager for it, with no sheets and no conversation.
 
 enum State { AWAKE, HYPNOTISED, WAKING }
 
@@ -45,6 +49,21 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 ## The swirls' width, in the model's units.
 @export var live_eye_size := 0.1
 
+@export_group("Kit creature")
+## A creature from the kit: a folder in assets/creatures/ holding <name>_live.glb. Takes the place of live_model,
+## and height_factor sets how tall it stands.
+@export var creature := ""
+## A skin from the creature's skins/ folder (same UVs, another base colour). Empty: the model's own.
+@export_file("*.png") var skin := ""
+## Multiplied over the skin.
+@export var tint := Color.WHITE
+## The build, on the pose (rigged creatures only): head size, belly round the waist, arm length.
+@export_range(0.6, 1.6, 0.01) var build_head := 1.0
+@export_range(0.6, 1.6, 0.01) var build_belly := 1.0
+@export_range(0.6, 1.6, 0.01) var build_arms := 1.0
+## Props from assets/creatures/props/, each on its usual bone (KIT_PROPS). Up to one per bone.
+@export var props: Array[String] = []
+
 @export_group("Hypnotised")
 ## Starts the screen hypnotised (unless he was already woken this run).
 @export var hypnotised := false
@@ -66,6 +85,21 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 
 ## Villagers woken this run, by screen and name, so a screen loaded again remembers.
 static var _woken := {}
+
+## Pip's height in the live viewport's units: his FRAME_HEIGHT (245px) at the frame's 50px a unit (320px over
+## orthographic size 6.4), so a kit creature 1 Pip tall draws as tall as he does.
+const PIP_UNITS := 245.0 / 50.0
+const KIT_DIR := "res://assets/creatures/"
+## Where each kit prop sits: its bone, offset and size in the creature's heights (from the market crowd test).
+const KIT_PROPS := {
+	"reed_crown": ["Head", Vector3(0, 0.17, -0.02), 0.6],
+	"reed_crown_lily": ["Head", Vector3(0, 0.17, -0.02), 0.6],
+	"letter_satchel": ["Hips", Vector3(0.22, -0.11, 0.09), 0.52],
+	"acorn_chain": ["Spine02", Vector3(0, -0.04, 0.12), 0.75],
+	"ledger_pencil": ["LeftHand", Vector3(0, -0.05, 0.08), 0.55],
+	"quill_paper": ["RightHand", Vector3(0, -0.12, 0.08), 0.5],
+	"log_drum": ["Hips", Vector3(0, -0.05, 0.3), 0.45],
+}
 
 ## Directions with rendered sheets; the left-hand ones are mirrored (as Pip's).
 const SECTORS := ["right", "downright", "down", "downright", "right", "upright", "up", "upright"]
@@ -90,11 +124,22 @@ var _heading := Vector2.DOWN
 func _ready() -> void:
 	add_to_group(&"villagers")
 	screen = _find_screen()
+	if creature != "":
+		var path := KIT_DIR + "%s/%s_live.glb" % [creature, creature]
+		if ResourceLoader.exists(path):
+			live_model = load(path) as PackedScene
+		else:
+			push_warning("Villager: no kit creature at %s" % path)
 	if live_model != null:
 		_live = VillagerLive3D.new()
 		_live.name = "Live3D"
 		_live.model = live_model
 		_live.model_scale = live_model_scale
+		if creature != "":
+			_kit_options(_live)
+			# As Pip's (FRAME_HEIGHT 245, sprite offset -117), grown with the frame by height_factor.
+			frame_height = 245.0 * height_factor
+			sprite.offset = Vector2(0, -117.0 * height_factor)
 		_live.frame = roundi(320.0 * height_factor)
 		_live.eyes = live_eyes
 		_live.eyes_facing = live_eyes_facing
@@ -122,6 +167,27 @@ func _ready() -> void:
 		_stare()
 	else:
 		_face_pip(true)
+
+
+## Hands the kit creature's inspector options to its live model.
+func _kit_options(live: VillagerLive3D) -> void:
+	live.fit_height = height_factor * PIP_UNITS
+	if skin != "":
+		live.skin = load(skin) as Texture2D
+	live.tint = tint
+	var build := {"Head": Vector3.ONE * build_head, "Spine01": Vector3(build_belly, 1.0, build_belly),
+		"LeftArm": Vector3(1.0, build_arms, 1.0), "RightArm": Vector3(1.0, build_arms, 1.0)}
+	if not (build_head == 1.0 and build_belly == 1.0 and build_arms == 1.0):
+		live.bone_scales = build
+	var used := {}
+	for prop in props:
+		var place: Array = KIT_PROPS.get(prop, [])
+		var path := KIT_DIR + "props/%s.glb" % prop
+		if place.is_empty() or not ResourceLoader.exists(path) or used.has(place[0]):
+			push_warning("Villager: skipped prop %s" % prop)
+			continue
+		used[place[0]] = true
+		live.props.append([load(path), place[0], place[1], place[2]])
 
 
 func _process(delta: float) -> void:
@@ -182,6 +248,8 @@ func is_talking() -> bool:
 
 
 func _talk(id: String) -> void:
+	if id == "":
+		return
 	# In the lower half of the screen the box would cover him and Pip, so it goes along the top.
 	_box = DialogueBox.open(get_tree(), id, global_position.y > 540.0)
 	if _box == null:
