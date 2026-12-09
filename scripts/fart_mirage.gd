@@ -1,7 +1,7 @@
 extends Node2D
 ## Fart mirage (Later: Look and polish): when Pip farts, a patch of heat haze billows up from him and bends
-## the painting behind it, with two smaller wisps trailing it, then thins out. Drawn between the painting and
-## the characters, so it bends the painting but never Pip or the mole (`over_characters` bends them too,
+## the painting behind it, with two smaller wisps trailing it, then thins out. Lives under World at y 0, so the
+## y-sort draws it before the characters: it bends the painting but never Pip or the mole (`over_characters` bends them too,
 ## for comparing). A trial: off when the screen loads
 ## (`enabled`), F8 turns it on and off; Q (fart) sets it off.
 
@@ -27,7 +27,7 @@ func _ready() -> void:
 	LookTrial.add_key(TOGGLE, KEY_F8)
 	if over_characters:
 		z_index = Screen.LAYERS_TOP + 5  # over the hide-Pip shapes, so it bends them too
-	_screen = get_parent() as Screen
+	_screen = owner as Screen
 	var white := Image.create(8, 8, false, Image.FORMAT_RGBA8)
 	white.fill(Color.WHITE)
 	_square = ImageTexture.create_from_image(white)

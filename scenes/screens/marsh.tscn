@@ -385,9 +385,6 @@ position = Vector2(309, 1005)
 texture = ExtResource("motion_sway_23")
 centered = false
 
-[node name="FartMirage" type="Node2D" parent="."]
-script = ExtResource("look_mirage")
-
 [node name="World" type="Node2D" parent="." unique_id=1469137363]
 y_sort_enabled = true
 
@@ -400,6 +397,9 @@ block_radius = 0.8
 hypnotised = true
 guards = NodePath("../../Exits/FarEnd")
 aside_at = Vector2(1075, 690)
+
+[node name="FartMirage" type="Node2D" parent="World"]
+script = ExtResource("look_mirage")
 
 [node name="MoleMusic" type="Node" parent="."]
 script = ExtResource("mole_music")
