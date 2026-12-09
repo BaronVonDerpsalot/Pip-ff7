@@ -166,20 +166,26 @@ func _physics_process(_delta: float) -> void:
 			return
 
 
-## Puts Pip at the entry point he came through, and holds him still until the fade-in ends.
+## Puts Pip at the entry point he came through (or where a loaded save left him), and holds him still until
+## the fade-in ends. Then the screen counts as visited, and coming through an exit autosaves (SaveGame).
 func _arrive() -> void:
+	var resume := SaveGame.take_arrival(scene_file_path)
 	var entry_name := ScreenChanger.take_entry()
-	if entry_name == &"":
-		return
-	var entry := get_node_or_null("Entries/" + entry_name) as ScreenEntry
-	if entry == null:
-		push_warning("%s has no entry point %s; Pip stays at his start." % [name, entry_name])
-	else:
-		pip.arrive_at(pip.get_parent().to_local(entry.global_position), entry.facing)
+	if not resume.is_empty():
+		pip.arrive_at(resume["position"], resume["heading"])
+	elif entry_name != &"":
+		var entry := get_node_or_null("Entries/" + entry_name) as ScreenEntry
+		if entry == null:
+			push_warning("%s has no entry point %s; Pip stays at his start." % [name, entry_name])
+		else:
+			pip.arrive_at(pip.get_parent().to_local(entry.global_position), entry.facing)
+	GameState.mark_visited(scene_file_path)
 	if ScreenChanger.busy:
 		pip.process_mode = Node.PROCESS_MODE_DISABLED
 		await ScreenChanger.arrived
 		pip.process_mode = Node.PROCESS_MODE_INHERIT
+	if entry_name != &"" and resume.is_empty():
+		SaveGame.autosave(self)
 
 
 func _show_guides(on: bool) -> void:
