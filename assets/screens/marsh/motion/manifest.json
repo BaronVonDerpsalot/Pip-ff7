@@ -5,10 +5,10 @@
    "group": "fronds",
    "hang": true,
    "rect": [
-    791,
+    823,
     0,
-    825,
-    534
+    110,
+    127
    ]
   },
   {
@@ -16,10 +16,10 @@
    "group": "fronds",
    "hang": true,
    "rect": [
-    1562,
+    854,
     0,
-    198,
-    208
+    258,
+    404
    ]
   },
   {
@@ -27,10 +27,10 @@
    "group": "fronds",
    "hang": true,
    "rect": [
-    1669,
+    1022,
     0,
-    251,
-    577
+    259,
+    526
    ]
   },
   {
@@ -38,10 +38,10 @@
    "group": "fronds",
    "hang": true,
    "rect": [
-    1017,
-    505,
-    448,
-    155
+    1233,
+    0,
+    217,
+    505
    ]
   },
   {
@@ -49,10 +49,10 @@
    "group": "fronds",
    "hang": true,
    "rect": [
-    1784,
-    541,
-    136,
-    107
+    1444,
+    0,
+    135,
+    253
    ]
   },
   {
@@ -60,10 +60,54 @@
    "group": "fronds",
    "hang": true,
    "rect": [
-    1732,
-    584,
-    167,
-    77
+    1542,
+    0,
+    210,
+    442
+   ]
+  },
+  {
+   "file": "fronds_7.png",
+   "group": "fronds",
+   "hang": true,
+   "rect": [
+    1754,
+    0,
+    166,
+    485
+   ]
+  },
+  {
+   "file": "fronds_8.png",
+   "group": "fronds",
+   "hang": true,
+   "rect": [
+    819,
+    95,
+    106,
+    135
+   ]
+  },
+  {
+   "file": "fronds_9.png",
+   "group": "fronds",
+   "hang": true,
+   "rect": [
+    977,
+    102,
+    104,
+    127
+   ]
+  },
+  {
+   "file": "fronds_10.png",
+   "group": "fronds",
+   "hang": true,
+   "rect": [
+    1858,
+    294,
+    62,
+    139
    ]
   },
   {
@@ -71,10 +115,142 @@
    "group": "sway",
    "hang": false,
    "rect": [
+    153,
+    386,
+    231,
+    156
+   ]
+  },
+  {
+   "file": "sway_2.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    353,
+    512,
+    184,
+    152
+   ]
+  },
+  {
+   "file": "sway_3.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
     0,
-    652,
-    1197,
-    428
+    570,
+    445,
+    438
+   ]
+  },
+  {
+   "file": "sway_4.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    419,
+    636,
+    297,
+    236
+   ]
+  },
+  {
+   "file": "sway_5.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1784,
+    681,
+    102,
+    125
+   ]
+  },
+  {
+   "file": "sway_6.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    617,
+    720,
+    165,
+    113
+   ]
+  },
+  {
+   "file": "sway_7.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    1729,
+    752,
+    191,
+    126
+   ]
+  },
+  {
+   "file": "sway_8.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    316,
+    768,
+    158,
+    156
+   ]
+  },
+  {
+   "file": "sway_9.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    545,
+    790,
+    152,
+    92
+   ]
+  },
+  {
+   "file": "sway_10.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    355,
+    830,
+    562,
+    250
+   ]
+  },
+  {
+   "file": "sway_11.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    180,
+    892,
+    292,
+    98
+   ]
+  },
+  {
+   "file": "sway_12.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    225,
+    956,
+    247,
+    78
+   ]
+  },
+  {
+   "file": "sway_13.png",
+   "group": "sway",
+   "hang": false,
+   "rect": [
+    309,
+    1005,
+    184,
+    75
    ]
   }
  ],
