@@ -49,6 +49,8 @@ You ran it, looked at the result, and said on the card what you saw. For game wo
 
 ## Commits
 - Pull before you start. Commit and push when a card's work is done, before ticking it.
+- Work goes straight to main, with no waiting for review. A session working on its own branch, as cloud threads do, merges it into main itself (one squashed commit, or squash-merge its PR) once the game imports clean and a probe of what changed runs clean; in the cloud, see "cloud threads can get Godot from GitHub" in `recipes/godot.md`. Mike pulls main and plays, and anything he doesn't like is reverted on his say-so. Merging isn't ticking: a card he has to judge by eye or feel still goes to him.
+- High-stakes changes wait for Mike's explicit yes before they reach main: Pip's Blender rig, LFS assets, rewriting `docs/DECISIONS.md` or the board, and deleting branches or files (beyond files the change itself replaces).
 - One outcome per commit, and the message says the outcome. A DECISIONS line goes in with the doc it changes, never with unrelated work.
 - Stage files by name after checking `git status`. Never `git add -A` or `git add .`.
 - Nothing is left uncommitted at the end of a session: commit it, or say on the card what's left and why.
