@@ -31,13 +31,20 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 ## Where the fart's puff comes from, above his feet, in Pip-heights (his hips).
 @export var fart_puff_at := Vector2(0.0, -0.35)
 
-## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
-## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
 ## Escalating idles (live 3D Pip only): left alone this long, in seconds, he sits, then lies back, then sinks into
 ## the marsh (not where the screen's ground is hard). Any move, fart or talk gets him straight back up. 0 skips a stage.
 @export var sit_after := 8.0
 @export var lie_after := 16.0
 @export var sink_after := 26.0
+## Boiling paper (live 3D only): his paper grain jumps every time his lines boil, so the paper redraws with
+## them. Untick to compare with still paper. Live 3D villagers have the same setting.
+@export var boil_paper := true:
+	set(value):
+		boil_paper = value
+		if _live:
+			_live.boil_paper = value
+## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
+## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
 @export_range(0, 3) var live_3d := 1:
 	set(value):
 		live_3d = value
@@ -361,6 +368,7 @@ func _apply_live_3d() -> void:
 			_live.name = "Live3D"
 			if screen:
 				_live.elevation = screen.camera_elevation
+			_live.boil_paper = boil_paper
 			add_child(_live)
 			_live.make_frames(_sprite_frames)
 		_live.lines = (live_3d - 1) as PipLive3D.Lines

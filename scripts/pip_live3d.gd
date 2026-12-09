@@ -59,6 +59,12 @@ var lines := Lines.HULL:
 	set(value):
 		lines = value
 		_apply_lines()
+## Boiling paper: his paper grain jumps each time his lines boil (pip_ink.gdshader).
+var boil_paper := false:
+	set(value):
+		boil_paper = value
+		if _ink_mat:
+			_ink_mat.set_shader_parameter("boil_paper", value)
 ## How fast he turns toward where he's heading, in radians per second.
 var turn_speed := 14.0
 ## The camera's elevation in degrees (Screen.camera_elevation). Set it before adding him, or any time after.
@@ -124,6 +130,7 @@ func _ready() -> void:
 	_ink_mat.render_priority = 100
 	_ink_mat.set_shader_parameter("grain_tex", GRAIN_TEX)
 	_ink_mat.set_shader_parameter("grain_norm", _grain_median(0.15))
+	_ink_mat.set_shader_parameter("boil_paper", boil_paper)
 	quad.material_override = _ink_mat
 	quad.extra_cull_margin = 1000.0
 	camera.add_child(quad)

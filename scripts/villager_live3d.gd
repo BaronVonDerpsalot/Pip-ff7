@@ -43,6 +43,8 @@ var breath_bone := "mixamorig_Spine1"
 var breath_degrees := 1.5
 ## Line thickness in the model's own units (Pip's 0.022 divided by model_scale keeps the same line width).
 var line_thickness := 0.0065
+## Boiling paper, as PipLive3D.boil_paper: the grain jumps each time the lines boil.
+var boil_paper := false
 ## How fast he turns toward where he faces, in radians per second.
 var turn_speed := 8.0
 ## Where his eyes are, for the hypnotised swirls: centres in the model's own (bind pose) space, the way each
@@ -140,6 +142,7 @@ func _ready() -> void:
 	_ink_mat.set_shader_parameter("grain_tex", GRAIN_TEX)
 	_ink_mat.set_shader_parameter("grain_tiles", grow)
 	_ink_mat.set_shader_parameter("grain_norm", _grain_median(0.15))
+	_ink_mat.set_shader_parameter("boil_paper", boil_paper)
 	_ink_mat.set_shader_parameter("edge_lines", false)
 	_ink_mat.set_shader_parameter("far_cut", 40.0 * grow)
 	quad.material_override = _ink_mat
