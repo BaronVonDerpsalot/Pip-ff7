@@ -70,4 +70,4 @@ Playwright with a mock db/sample and synthetic data (40 checks), including the g
 - Camera words are flagged, not rewritten.
 - The skipped characters and groups still show in Health as speaking with no hook, wherever they have lines.
 - Truth isn't in any prompt, so the Write tab can set a truth but can't read the current one.
-- The shot list isn't kept live in the database like briefs.
+- (Done 9 Dec) The shot list is kept live: it rides in each game's `engine_feed/<game>` doc as `shots` (every area, `shots_file` names it), see build-plan.md, "Engine export".
