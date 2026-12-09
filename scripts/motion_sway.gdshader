@@ -16,6 +16,15 @@ uniform bool hang = false;      // pinned at the top edge instead (willow fronds
 uniform bool depth_mode = false;
 uniform sampler2D depth_map : filter_nearest;
 uniform vec2 piece_pos = vec2(0.0);
+// A wind gust rolling across the whole screen (scripts/screen_fx.gd sets these on every piece, with piece_pos,
+// and draws the same front as a sheen through the grass): each piece bends further downwind as it passes.
+// gust 0 (the default) leaves the sway exactly as it was.
+uniform float gust = 0.0;
+uniform float gust_period = 9.0;
+uniform float gust_speed = 520.0;
+uniform float gust_width = 260.0;
+uniform vec2 gust_dir = vec2(1.0, 0.25);
+uniform vec2 gust_screen = vec2(1920.0, 1080.0);
 
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 
@@ -25,6 +34,15 @@ float noise(float x) {
 	float f = fract(x);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(hash(i), hash(i + 1.0), f);
+}
+
+// How much of the gust front is at screen pixel p now (0..1). Same formula as fx_painting.gdshader's gust_at.
+float gust_front(vec2 p) {
+	vec2 d = normalize(gust_dir);
+	float along = dot(p, d);
+	float span = dot(gust_screen, abs(d)) + gust_width * 4.0;
+	float front = mod(TIME, gust_period) * gust_speed - gust_width * 2.0;
+	return exp(-pow((along - front) / gust_width, 2.0)) * step(front, span);
 }
 
 void fragment() {
@@ -38,8 +56,13 @@ void fragment() {
 	float s = 0.55 * sin(t + phase - lag)
 		+ 0.30 * sin(t * 0.61 + phase * 1.9 - lag * 1.4)
 		+ 0.15 * sin(t * 1.73 + phase * 0.7 - lag * 3.0);
-	float gust = mix(1.0, noise(TIME * 0.12 + phase * 3.1) * 1.4, gustiness);
-	float dx = amp * w * (lean + (1.0 - lean) * s) * gust;
+	float breeze = mix(1.0, noise(TIME * 0.12 + phase * 3.1) * 1.4, gustiness);
+	float dx = amp * w * (lean + (1.0 - lean) * s) * breeze;
+	if (gust > 0.0) {
+		// Hanging fronds get less: pushed far, they uncover the plate's guess at what's behind them.
+		dx += amp * w * (hang ? 0.3 : 0.6) * sign(gust_dir.x) * gust_front(piece_pos + UV / px) * gust;
+		dx = clamp(dx, -1.1 * amp, 1.1 * amp);  // the pieces are padded by about 1.3 x amp
+	}
 	vec2 uv = UV - vec2(dx * px.x, 0.0);
 	if (depth_mode) {
 		// Hard edge: blending two packed depths would make a third, wrong one.
