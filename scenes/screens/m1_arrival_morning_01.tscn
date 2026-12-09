@@ -14,9 +14,9 @@
 script = ExtResource("1_screen")
 depth_map = ExtResource("depth_map")
 far_y = 354.0
-far_height = 73.1
+far_height = 30.0
 near_y = 1075.0
-near_height = 260.0
+near_height = 200.9
 metadata/bulk = true
 metadata/story_id = "m1_arrival_morning_01"
 metadata/proposal = false

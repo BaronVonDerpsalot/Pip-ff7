@@ -36,6 +36,7 @@ BAND = 55      # px: how deep an exit zone reaches into the walk area from its e
 ENTRY_IN = 110  # px: how far inside the exit zone the entry marker sits
 KINDS = ("v1", "new", "wide", "tall")
 MAX_SHARE = 0.06  # mask pieces bigger than this share of the picture aren't made into shapes
+PER_NEAR = 1.15  # Pip's height in px per unit of 8-bit nearness (see heights())
 MARK = "metadata/bulk = true"  # on every scene this tool writes, so it never touches a hand-made one
 
 
@@ -113,6 +114,19 @@ time_of_day = {tod}
 """
 
 
+def heights(sid: str, wm: np.ndarray, far_y: float, h: int) -> tuple:
+    """Pip's height at far_y and at the bottom, from the depth map. On a ground plane, nearness (Depth Anything's
+    relative inverse depth) grows in a straight line down the picture, and so does a standing figure's height; on
+    the three slice screens, height came out at PER_NEAR times the walk area's nearness (1.12 to 1.16)."""
+    d = np.asarray(Image.open(f"tools/depth/comfy/{sid}/{sid}_depth_dav2l.png").convert("L"), float)
+    rows = [(y, np.median(d[y][wm[y]])) for y in range(0, h, 4) if wm[y].sum() > 20]
+    ys, ds = np.array(rows).T
+    a, b = np.polyfit(ys, ds, 1)
+    if a <= 0:  # not a ground plane after all: fall back on the marsh's line
+        return round(max(30.0, 50 + (far_y - 265) * 0.26), 1), 260.0
+    return (round(max(30.0, PER_NEAR * (a * far_y + b)), 1), round(max(60.0, PER_NEAR * (a * 1075 + b)), 1))
+
+
 def walk_mask(tscn: str, size: tuple) -> np.ndarray:
     m = re.search(r'\[node name="WalkArea"[^\]]*\]\n(?:[^\[]*?\n)?polygon = PackedVector2Array\(([^)]*)\)', tscn)
     pts = np.array([float(v) for v in m.group(1).split(",")]).reshape(-1, 2).round().astype(np.int32)
@@ -186,10 +200,12 @@ def build(bulk: str, sid: str, spec: dict) -> bool:
     wm = walk_mask(tscn, (w, h))
     ys, xs = np.where(wm)
     far_y = float(ys.min()) + 20
+    near_h = 260.0
     if tall:  # orthographic block-out depth (tools/screens/tall_depth.py): Pip keeps one size
         far_h = 260.0
     else:
-        far_h = round(max(30.0, 50 + (far_y - 265) * 0.26), 1)
+        far_h, near_h = heights(sid, wm, far_y, h)
+    tscn = re.sub(r"near_height = [\d.]+", f"near_height = {near_h}", tscn, count=1)
     # Pip starts on the walk area, near its middle and low down.
     row = int(np.percentile(ys, 75))
     cols = np.where(wm[row])[0]
