@@ -4,7 +4,7 @@ Making the web build and the Windows build, and putting the web one on itch.io. 
 
 ## Once per PC
 1. Install Godot 4.7.2's export templates, the official ones, version-matched to the editor. Use the editor's **Editor > Manage Export Templates**, or download `Godot_v4.7.2-stable_export_templates.tpz` from the 4.7.2-stable GitHub release. If you download it, check it against that release's `SHA512-SUMS.txt`. The game needs only `web_*`, `windows_*x86_64*`, `version.txt` and `icudt_godot.dat`. They go in `%APPDATA%/Godot/export_templates/4.7.2.stable/`.
-2. The presets live in `export_presets.cfg`, which is committed: "Web" (single-threaded) and "Windows Desktop" (the game packed into the .exe, unsigned). Both skip `tools/`, `tests/` and `docs/`.
+2. The presets live in `export_presets.cfg`, which is committed: "Web" (single-threaded) and "Windows Desktop" (the game packed into the .exe, unsigned). Both skip `tools/` and `docs/`.
 
 ## Build
 Builds go to `Pip FF7/builds/`, next to the repo and never committed. On Mike's PC the console exe is in `C:\Games\Godot\`. From the repo folder:
