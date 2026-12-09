@@ -22,8 +22,14 @@ const GRAIN_TEX := preload("res://assets/pip/live3d/pip_paper_grain_320.png")
 ## Pip's frame (pip_live3d.gd): 320px at orthographic size 6.4, feet at pixel (160, 276).
 const PIP_FRAME := 320.0
 
-## The camera's elevation in degrees (Screen.camera_elevation), as for Pip. Set it before adding him.
-var elevation := PipLive3D.ELEVATION
+## The camera's elevation in degrees (Screen.camera_elevation), as for Pip. Set it before adding him, or any time after.
+var elevation := PipLive3D.ELEVATION:
+	set(value):
+		elevation = value
+		if _camera:
+			PipLive3D.pose_camera(_camera, elevation, _grow)
+var _camera: Camera3D
+var _grow := 1.0
 
 ## The model, from Meshy (a .glb with a Mixamo rig).
 var model: PackedScene
@@ -95,6 +101,8 @@ func _ready() -> void:
 	camera.far = 80.0
 	viewport.add_child(camera)
 	PipLive3D.pose_camera(camera, elevation, grow)
+	_camera = camera
+	_grow = grow
 
 	_model = model.instantiate() as Node3D
 	viewport.add_child(_model)
