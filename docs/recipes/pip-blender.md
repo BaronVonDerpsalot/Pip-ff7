@@ -61,6 +61,12 @@ Gotchas: in the cloud, the Meshy CLI needs `NODE_USE_ENV_PROXY=1` and `NODE_EXTR
 
 The mole's sprite sheets (`assets/mole/`) stay in the repo as the fallback: clear `live_model` and he's back on them. To render sheets for a villager the old way: import the Meshy `.glb` into a copy of `pip_sketchtest.blend`, give it the toon material and link it into `PipLA`, scale the armature, anchor on the rig's origin, sample the walk at 8 times, render five directions by turning the armature, and grain with `grain.py` at `make_grain(size=400)`. The mole's work file is `kept-assets/blender/villager_mole_trial.blend`.
 
+### Villager variety: colourways and clothes (test, not yet adopted)
+`scenes/market_crowd_variety.tscn` is the market crowd test with about 50 villagers, each recoloured per instance (F6; left or right toggles the colours to compare). The pieces:
+- `scripts/villager_recolour.gdshader`: Pip's toon bands, with fur and belly keyed from the body's own texture (texels near the family's fur colour, and pale low-colour ones), and clothes from vertex colours. Rows are picked per villager with instance uniforms, so a family shares one material.
+- `scripts/villager_look.gd` (`VillagerLook`): bakes the clothes regions into a copy of each body's mesh once, from bone weights (torso and thighs, upper arms, a height from hips to neck, front or back), and names the outfit cuts (tunic, vest, smock, apron, scarf, sash, kilt). A new Mixamo-rigged body needs only its fur colour and reach (`FUR_KEYS` in `scripts/market_crowd_variety.gd`).
+- Palettes: `tools/villager_palettes.py` writes `assets/creatures/palettes/` (skin rows per family, shared cloth rows, and a preview), holding every colour below Pip's brightness and saturation. Their `.import` files have `detect_3d/compress_to=0`, so Godot never VRAM-compresses them (the shader reads exact texels).
+
 ## Gotchas
 - Through the Blender MCP, changes made by script don't mark the file as unsaved. Save explicitly.
 - Rendered frames come back as base64 up to about 2 MB per call, so render one direction per call.
