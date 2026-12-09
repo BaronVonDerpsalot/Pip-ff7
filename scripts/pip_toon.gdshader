@@ -27,14 +27,27 @@ uniform vec3 glow_colour : source_color = vec3(0.85, 1.0, 0.45);
 uniform vec3 glow_centre = vec3(0.0);
 uniform float glow_radius = 0.0;
 
+// Anything below this height (world units, the ground is 0) isn't drawn: Pip sinking into the marsh
+// (pip_live3d.gd's escalating idles). Far below the ground unless he's sinking.
+uniform float ground_cut = -1000.0;
+
+// Just above the cut he's wet with marsh water: darker and muddier.
+uniform float wet_band = 0.09;
+uniform vec3 wet_tint : source_color = vec3(0.45, 0.40, 0.30);
+
 varying vec3 local_pos;
+varying float world_y;
 
 void vertex() {
 	VERTEX += normalize(NORMAL) * inflate;
 	local_pos = VERTEX;
+	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
 void fragment() {
+	if (world_y < ground_cut) {
+		discard;
+	}
 	vec3 col = base_colour.rgb;
 	if (use_texture) {
 		col *= texture(base_tex, UV).rgb;
@@ -51,6 +64,9 @@ void fragment() {
 			g *= 1.0 - smoothstep(glow_radius * 0.35, glow_radius, distance(local_pos, glow_centre));
 		}
 		col = mix(col, glow_colour + col * 0.35, g);
+	}
+	if (world_y < ground_cut + wet_band) {
+		col *= wet_tint;
 	}
 	ALBEDO = col;
 }
