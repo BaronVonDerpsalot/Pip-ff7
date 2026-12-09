@@ -18,6 +18,7 @@ Mike agreed a feature plan on 14 Nov 2026, taking inspiration from articy:draft 
 4. **Story state flags plus conditional lines.** DONE 8 Dec. See "Story flags" below.
 5. **Playthrough checking.** DONE 8 Dec, live. Mike picked 1c 2b 3b 4a. See "Playthrough check" below.
 6. **Export with engine templates.** DONE 8 Dec, live. Mike picked 1a 2b 3a 4a. See "Engine export" below.
+6b. **Where it plays.** DONE 9 Dec (Mike asked for it so the game build knows where copy goes). Six optional placement fields on scenes, in the editor, Claude's write_scene, the engine feed and the Godot lines file. See `placement.md`.
 7. **Later:** dependency chains (beats already have `requires` and `leads_to`, plus a flow graph with loop detection), change history (a `claude_changes` log with undo already exists).
 
 ## Engine export (item 6, built 8 Dec)
