@@ -4,6 +4,8 @@
 # A line starting "== name" starts a conversation; the game asks for it by that name.
 # "Speaker: text" is a spoken line. A line in (brackets) is narration, with no speaker.
 # Blank lines and lines starting # are ignored.
+# A word in {braces} is shown without them and, if it was recorded as a kept word, spoken unmangled by
+# the babble voice (docs/audio/voice-scripts.md).
 
 == mole_hypnotised
 Mole: ...the reeds hum. Can you hear them humming?

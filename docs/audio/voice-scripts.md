@@ -181,7 +181,18 @@ No words. Three of each, all a bit different, with a second's gap between. Skip 
 
 ---
 
-## Round two: gibberish scripts
+## Round three: the phrase bank (current plan)
+
+Cutting inside speech gives hard joins whatever the script, because words run into each other. So the phrase bank cuts nothing: each phrase is recorded as its own file, and the game plays whole phrases, chained to fit the line. That's how The Sims does it.
+
+- **Record with `tools/voice/recorder.html`.** Download it, open it in Chrome and allow the microphone. It shows one phrase at a time with its tone and meaning. Space starts and stops recording and moves on, R redoes the last take, P plays it, N adds a note. Takes stay in the browser until you clear them, so you can stop and come back. "Download all" gives a zip of named WAVs plus a `manifest.json`. Unzip it into `kept-assets\voice\phrases\`.
+- **The script lives in the recorder:** a room-tone take, five tones (neutral, happy, grumpy, scared, sly) of 25 phrases each from one word to a full breath, about a quarter of them questions, and a few kept words.
+- **Kept words** are recorded plainly and stay unmangled in the game. Add your own in the recorder with "Add kept word". In `lines/*.txt`, put a word in braces, `{Pip}`, and the babble plays your recording of it, shifted to the character's voice like everything else. The braces are hidden in the text box, and a braced word with no recording is babbled like any other.
+- **Rebuild:** `python tools/voice/build_banks.py ../kept-assets/voice/raw ../kept-assets/voice/phrases assets/voice`. Phrase tones replace the older English banks of the same name, and the noises carry over.
+
+---
+
+## Round two: gibberish scripts (superseded by the phrase bank)
 
 The first takes were real English, and the babble gave away too much of it whenever it played more than a syllable or two. These scripts are the same scenes in gibberish. Each line has its meaning underneath in brackets: act the meaning, say the gibberish. The words don't need to be read perfectly. If you trip, say something else that sounds like it and keep acting.
 
@@ -344,6 +355,7 @@ Built on 9 December 2026 from the first takes (neutral, happy, grumpy and all th
 - `tools/voice/build_banks.py <raw folder> assets/voice` reads every take in the raw folder and picks its bank from a word in the file name: a mood (neutral, happy, grumpy or angry, sad, scared, sly, sleepy, surprised) or a noise (laugh, gasp, sigh, hmm, effort, pain, little, body). Two takes of the same bank are joined. It cuts speech into syllable-sized units at the dips in loudness, and noises into whole noises at the silences. Speech banks keep each recorded phrase whole. Then it writes one `.ogg` and one `.json` index per bank for each character in `assets/voice/presets.json`, with the pitch and formants shifted by Praat's "Change gender". It needs `pip install praat-parselmouth soundfile numpy` and ffmpeg. A run takes about a minute.
 - `presets.json` sets each character's pitch, formant, range, speed and default mood. Pitch, formant and range are baked into the banks, so after changing them, run the tool again. Speed and mood are read live.
 - `scripts/babble.gd` (`Babble`) speaks a line by playing runs of one to two neighbouring units (three to five sounded smoother but gave away the English; with gibberish takes, longer runs should be safe) straight from one recorded phrase, so syllables keep their natural joins. The run edges fade, and each run fades out under the start of the next, because cutting at the units' own edges sounded stunted. It uses about one unit per four or five letters, pauses at commas and full stops, ends a question on a rising unit, and ends other lines on the natural tail of a recorded phrase. `react(character, "laughs")` plays one noise.
+- A phrase bank (from the recorder) is played differently: whole phrases, about 0.075 seconds of speech per letter of text, at most four to a clause, and ending on a question phrase when the clause ends in "?". Words in `{braces}` play from the character's `keep` bank.
 - `DialogueBox` babbles every line whose speaker has a preset (the name, lowercased: "Mole" uses `mole`). When the box advances, the line before is cut off.
 - A mood that hasn't been recorded yet falls back to the character's default mood. Lines don't carry a mood yet, so each character speaks in its default one.
 

@@ -28,6 +28,7 @@ static func has_voice(character: String) -> bool:
 
 
 ## Speaks `text` as babble. mood "" uses the character's default mood; a mood with no bank falls back to it.
+## Words in {braces} play unmangled if the character's "keep" bank has them (recorded with tools/voice/recorder.html).
 func say(character: String, text: String, mood := "") -> void:
 	stop()
 	var preset := _preset(character)
@@ -38,24 +39,45 @@ func say(character: String, text: String, mood := "") -> void:
 		bank = _bank(character, str(preset.get("mood", "neutral")))
 	if bank.is_empty() or bank.units.is_empty():
 		return
+	var keep := _bank(character, "keep")
 	var rate := float(preset.get("rate", 1.0))
 	var run := _run
-	for clause in _clauses(text):
-		var count := clampi(roundi(clause.letters * SYLLABLES_PER_LETTER), 1, MAX_UNITS)
-		var runs := _plan(bank.units, count, clause.end)
-		for r in runs:
+	for part in _parts(text):
+		if part.kept != "":
+			var unit := _kept_unit(keep, part.kept)
+			if not unit.is_empty():
+				var length := _play(keep.stream, unit.s, unit.e, 1.0)
+				await get_tree().create_timer(length + 0.1 / rate).timeout
+				if run != _run or not is_inside_tree():
+					return
+				continue
+			part.text = part.kept  # no recording of it: babble it like any other word
+		for clause in _clauses(part.text):
+			if bank.kind == "phrases":
+				for unit in _pick_phrases(bank.units, clause.letters * 0.075 / rate, clause.end == "?"):
+					if run != _run or not is_inside_tree():
+						return
+					var length := _play(bank.stream, unit.s, unit.e, randf_range(0.97, 1.03))
+					await get_tree().create_timer(length + 0.1 / rate).timeout
+			else:
+				for r in _plan(bank.units, clampi(roundi(clause.letters * SYLLABLES_PER_LETTER), 1, MAX_UNITS), clause.end):
+					if run != _run or not is_inside_tree():
+						return
+					var first: Dictionary = bank.units[r.x]
+					var last: Dictionary = bank.units[r.y]
+					# A run ending a recorded phrase keeps its natural tail; one stopping mid-phrase fades
+					# out over the start of the next syllable instead of cutting at the dip.
+					var end: float = last.get("phrase_end", last.e) if last.get("last", false) else last.e + FADE_OUT * 0.5
+					var length := _play(bank.stream, first.s, end, randf_range(0.97, 1.03))
+					await get_tree().create_timer(maxf(0.05, length - OVERLAP / rate)).timeout
 			if run != _run or not is_inside_tree():
 				return
-			var first: Dictionary = bank.units[r.x]
-			var last: Dictionary = bank.units[r.y]
-			# A run ending a recorded phrase keeps its natural tail; one stopping mid-phrase fades
-			# out over the start of the next syllable instead of cutting at the dip.
-			var end: float = last.get("phrase_end", last.e) if last.get("last", false) else last.e + FADE_OUT * 0.5
-			var length := _play(bank.stream, first.s, end, randf_range(0.97, 1.03))
-			await get_tree().create_timer(maxf(0.05, length - OVERLAP / rate)).timeout
-		if run != _run or not is_inside_tree():
-			return
-		await get_tree().create_timer({",": 0.14, ";": 0.18, ":": 0.18}.get(clause.end, 0.28) / rate).timeout
+			await get_tree().create_timer({",": 0.14, ";": 0.18, ":": 0.18}.get(clause.end, 0.28) / rate).timeout
+
+
+## The text shown to the player: `text` without the braces that mark kept words.
+static func shown(text: String) -> String:
+	return text.replace("{", "").replace("}", "")
 
 
 ## Plays one noise (laughs, gasps, hmms, effort, pain, reactions, body, sighs) in the character's voice.
@@ -158,6 +180,52 @@ static func _plan(units: Array, count: int, end: String) -> Array[Vector2i]:
 	return out
 
 
+## Splits text into babbled parts and {kept} words: [{"text": String, "kept": String}].
+static func _parts(text: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rest := text
+	while true:
+		var a := rest.find("{")
+		var b := rest.find("}", a + 1) if a >= 0 else -1
+		if a < 0 or b < 0:
+			out.append({"text": rest, "kept": ""})
+			break
+		out.append({"text": rest.left(a), "kept": ""})
+		out.append({"text": "", "kept": rest.substr(a + 1, b - a - 1)})
+		rest = rest.substr(b + 1)
+	return out
+
+
+static func _kept_unit(keep: Dictionary, word: String) -> Dictionary:
+	if keep.is_empty():
+		return {}
+	var key := ""
+	for c in word.to_lower():
+		if c.is_valid_identifier() or c.is_valid_int():
+			key += c
+	for unit in keep.units:
+		if unit.get("word", "") == key:
+			return unit
+	return {}
+
+
+## Whole recorded phrases adding up to about `seconds`: up to four, the last a question if asked.
+static func _pick_phrases(units: Array, seconds: float, question: bool) -> Array[Dictionary]:
+	var enders := units.filter(func(u: Dictionary) -> bool: return u.question == question)
+	var last: Dictionary = (enders if not enders.is_empty() else units).pick_random()
+	var out: Array[Dictionary] = []
+	var left: float = seconds - (last.e - last.s)
+	var fillers := units.filter(func(u: Dictionary) -> bool: return not u.question)
+	while left > 0.3 and out.size() < 3 and not fillers.is_empty():
+		var fits := fillers.filter(func(u: Dictionary) -> bool: return u.e - u.s <= left + 0.3)
+		var pick: Dictionary = fits.pick_random() if not fits.is_empty() else fillers.reduce(
+			func(a: Dictionary, b: Dictionary) -> Dictionary: return a if a.e - a.s < b.e - b.s else b)
+		out.append(pick)
+		left -= pick.e - pick.s + 0.1
+	out.append(last)
+	return out
+
+
 static func _preset(character: String) -> Dictionary:
 	if _presets.is_empty():
 		var file := FileAccess.open(ROOT + "presets.json", FileAccess.READ)
@@ -174,5 +242,5 @@ static func _bank(character: String, name: String) -> Dictionary:
 			_banks[key] = {}
 		else:
 			var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
-			_banks[key] = {"stream": load(base + ".ogg"), "units": index.units}
+			_banks[key] = {"stream": load(base + ".ogg"), "units": index.units, "kind": index.get("kind", "speech")}
 	return _banks[key]
