@@ -26,6 +26,22 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MD = os.path.join(HERE, "..", "..", "docs", "story", "screen-prompts.md")
+BRANCHING = os.path.join(HERE, "..", "..", "docs", "story", "branching-specs.md")
+TALL_CAMERA = ("A tall upright picture of something that rises in front of the viewer, seen from a raised viewpoint "
+               "looking down at about 45 degrees, with even scale from bottom to top and no strong perspective: things near "
+               "the top are the same size as things near the bottom. Only a thin band of sky at the very top.")
+TALL_DEPTH = "/mnt/project-files/screens-tall/{id}_depth.png"  # from tools/screens/tall_depth.py
+WIDE_SENTENCE = "A very wide panoramic picture, the scene continuing left and right, the walkable ground running across the whole width."
+# branching-specs.md, "Routes turned for the wide screens": the walkable clause when painted wide
+WIDE_ROUTES = {
+    "m1_reed_bridge_day_01": "enters at the left edge and leaves at the right edge; the reed walkway runs across the pool",
+    "m1_reed_bridge_day_02": "enters at the left edge and forks, one way leaving by the right edge and one by the top edge",
+    "m1_low_branches_day_01": "enters at the left edge and leaves at the right edge along the low branches",
+    "h1_market_day_01": "enters at the left edge from the courtyard and leaves at the right edge, with stalls along the top and bottom",
+    "h1_approach_afternoon_01": "enters at the left edge and leaves at the right edge along the boardwalk, the village growing on the right",
+    "r12_a_causeway_morning_01": "enters at the left edge and leaves at the right edge",
+    "r12_c_lily_flats_morning_01": "enters at the left edge and leaves at the right edge",
+}
 
 DAY = "Lighting: bright daylight, blue sky with white clouds."
 INDOOR_DAY = "Lighting: bright soft daylight through the windows, warm light on the floor."
@@ -46,9 +62,40 @@ def parse(md: str):
         entries.append({
             "id": sid, "kind": kind.group(1), "time": kind.group(2),
             "scene": block.split("```", 2)[1].strip(),
-            "sign": text.group(1) if text else None,
+            "sign": text.group(1) if text else None, "shape": "normal",
         })
     return suffix, entries
+
+
+def branching(entries):
+    """Fold in docs/story/branching-specs.md: its blocks replace or add screens and set their shape."""
+    if not os.path.exists(BRANCHING):
+        return entries
+    md = open(BRANCHING, encoding="utf-8").read()
+    byid = {e["id"]: e for e in entries}
+    for block in re.split(r"\n(?=### `)", md)[1:]:
+        head = block.split("\n", 1)[0]
+        if "route only" in head:
+            continue
+        if "```" not in block:  # "the existing scene text with the camera sentence swapped for the tall one"
+            if "tall" in head:
+                for sid in re.findall(r"`([a-z0-9_]+)`", head):
+                    e = byid[sid]
+                    first = re.match(r"[^.]*\.[^.]*\.[^.]*\.", e["scene"]).group(0)
+                    thing = "hut" if "hut" in sid else "tower"
+                    e.update(shape="tall", scene=e["scene"].replace(first, TALL_CAMERA + f" The {thing} rises from the water at the bottom of the picture to its top near the top edge.", 1))
+            continue
+        ids = re.findall(r"`([a-z0-9_]+)`", head)
+        shape = "tall" if "tall" in head else "wide" if "wide" in head else "normal"
+        kind = re.search(r"\n`(\w+)` ·", block)
+        scene = block.split("```", 2)[1].strip()
+        for sid in ids:
+            e = byid.get(sid)
+            if e is None:
+                e = {"id": sid, "kind": kind.group(1) if kind else "playable", "time": "day", "sign": None}
+                entries.append(e); byid[sid] = e
+            e.update(scene=scene, shape=shape)
+    return entries
 
 
 def daylight(scene: str) -> str:
@@ -106,6 +153,8 @@ class Comfy:
                     body = f.read()
                 return body if raw else json.loads(body)
             except Exception as e:  # proxy hiccups
+                if hasattr(e, "read"):
+                    print("  HTTP", getattr(e, "code", "?"), path, e.read()[:300], flush=True)
                 if attempt == 4:
                     raise
                 time.sleep(5 * (attempt + 1))
@@ -151,6 +200,7 @@ def main():
     a = ap.parse_args()
 
     suffix, entries = parse(open(MD, encoding="utf-8").read())
+    entries = branching(entries)
     if a.start:
         entries = entries[[e["id"] for e in entries].index(a.start):]
     if a.only:
@@ -167,16 +217,40 @@ def main():
 
     os.makedirs(a.out, exist_ok=True)
     c = Comfy(a.url)
-    w, h = (int(v) for v in a.wide.split("x")) if a.wide else (1920, 1088)
-    guides = {k: c.upload(ramp(k, w, h), f"pip_ramp_{k}_{w}x{h}.png") for k in ("playable", "layout")}
+    ww, wh = (int(v) for v in a.wide.split("x")) if a.wide else (2304, 1008)
+    sizes = {"normal": (1920, 1088), "wide": (ww, wh), "tall": (1088, 1536)}
+    ramps = {}
+
+    def plan(e):
+        """Canvas size, depth guide and prompt for one screen, by its shape."""
+        shape = "wide" if (a.wide and e["shape"] == "normal") else e["shape"]
+        w, h = sizes[shape]
+        text = e["prompt"]
+        if shape == "tall":
+            d = Image.open(TALL_DEPTH.format(id=e["id"])).convert("RGB").resize((w, h), Image.LANCZOS)
+            return shape, w, h, text, c.upload(d, f"pip_tall_{e['id']}.png")
+        if shape == "wide":
+            if WIDE_SENTENCE not in text:
+                text = text.replace(" along the top.", " along the top. " + WIDE_SENTENCE, 1)
+            if e["id"] in WIDE_ROUTES:
+                text = re.sub(r"(nothing tall standing on it: )[^.]*", r"\g<1>" + WIDE_ROUTES[e["id"]], text, count=1)
+        if e["kind"] not in ("playable", "layout"):
+            return shape, w, h, text, None
+        key = (e["kind"], w, h)
+        if key not in ramps:
+            ramps[key] = c.upload(ramp(e["kind"], w, h), f"pip_ramp_{e['kind']}_{w}x{h}.png")
+        return shape, w, h, text, ramps[key]
     todo = [e for e in entries if not os.path.exists(os.path.join(a.out, e["id"] + ".png"))]
     print(f"{len(todo)} to paint", flush=True)
     live = []  # (entry, prompt_id, t0)
     while todo or live:
         while todo and len(live) < a.queue:
             e = todo.pop(0)
-            text = e["prompt"].replace("Seen from a raised viewpoint", "A wide panoramic view, seen from a raised viewpoint", 1) if a.wide else e["prompt"]
-            wf = workflow(text, a.seed, f"pip/bulk/{e['id']}", guides.get(e["kind"]), w, h)
+            e["shape_used"], w, h, text, guide = plan(e)
+            e["prompt"] = text
+            wf = workflow(text, a.seed, f"pip/bulk/{e['id']}", guide, w, h)
+            if e["shape_used"] == "tall":  # an orthographic block-out, not a ramp: hold it the way the slice did
+                wf["8"]["inputs"].update(strength=0.7, end_percent=0.8)
             r = c.req("/prompt", json.dumps({"prompt": wf}).encode())
             live.append((e, r["prompt_id"], time.time()))
         e, pid, t0 = live[0]
@@ -190,14 +264,18 @@ def main():
         img = [i for o in h[pid]["outputs"].values() for i in o.get("images", [])][0]
         q = urllib.parse.urlencode({"filename": img["filename"], "subfolder": img["subfolder"], "type": "output"})
         im = Image.open(io.BytesIO(c.req("/view?" + q, raw=True))).convert("RGB")
-        if a.wide:  # scale to 1080 high (the game's height), keeping the ratio
+        if e["shape_used"] == "wide":  # scale to 1080 high (the game's height), keeping the ratio
             im = im.resize((round(im.width * 1080 / im.height), 1080), Image.LANCZOS)
+        elif e["shape_used"] == "tall":  # 1920 wide (the view's width), cropped to 2700 tall
+            im = im.resize((1920, round(im.height * 1920 / im.width)), Image.LANCZOS)
+            top = (im.height - 2700) // 2
+            im = im.crop((0, top, 1920, top + 2700))
         else:
             im = im.crop((0, 4, 1920, 1084))
         im.save(os.path.join(a.out, e["id"] + ".png"))
         secs = round(time.time() - t0)
         with open(os.path.join(a.out, "log.jsonl"), "a") as f:
-            f.write(json.dumps({"id": e["id"], "kind": e["kind"], "seed": a.seed, "secs": secs, "prompt": e["prompt"]}) + "\n")
+            f.write(json.dumps({"id": e["id"], "kind": e["kind"], "seed": a.seed, "secs": secs, "shape": e["shape_used"], "prompt": e["prompt"]}) + "\n")
         print(e["id"], "done", secs, "s", flush=True)
 
 
