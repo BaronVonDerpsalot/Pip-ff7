@@ -4,3 +4,15 @@
 
 [node name="MarketCrowdTest" type="Node3D"]
 script = ExtResource("1_crowd")
+
+[node name="WalkMask" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+
+[node name="Walk" type="Polygon2D" parent="WalkMask"]
+color = Color(0.2, 1, 0.3, 0.3)
+polygon = PackedVector2Array(800, 650, 1090, 650, 1170, 690, 1170, 760, 1290, 780, 1420, 790, 1450, 845, 1590, 850, 1650, 870, 1580, 900, 1440, 940, 470, 940, 300, 920, 110, 890, 90, 870, 290, 865, 300, 815, 480, 810, 540, 760, 650, 750, 680, 700, 760, 680)
+
+[node name="Block_Well" type="Polygon2D" parent="WalkMask"]
+color = Color(1, 0.2, 0.2, 0.4)
+polygon = PackedVector2Array(1178, 806, 1160, 846, 1109, 880, 1033, 902, 943, 910, 853, 902, 777, 880, 726, 846, 708, 806, 726, 766, 777, 732, 853, 710, 943, 702, 1033, 710, 1109, 732, 1160, 766)
