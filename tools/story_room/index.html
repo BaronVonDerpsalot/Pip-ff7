@@ -6420,17 +6420,16 @@ function shotItem(n,id,s){
   return L.filter(Boolean).join("\n");
 }
 function shotArea(){ const a=expOpts().shotArea||""; return SPEC_AREAS.some(([p])=>p===a)?a:""; }
-function shotList(gid){
-  const ar=shotArea();
+function shotList(gid,ar=shotArea()){
   const all=specSort(specsIn(gid||"all").filter(([id])=>!ar||specRoot(id).startsWith(ar)));
   const done=[], stale=[], pip=[], states=[], go=[];
   for(const x of all){ const [id,s]=x;
     if(specPick(id)) done.push(x); else if(specStaleBy(s).length) stale.push(x); else if(shotHasPip(s)&&!pipOk(s)) pip.push(x); else if(s.state_of) states.push(x); else go.push(x); }
   return {all,done,stale,pip,states,go};
 }
-function shotText(gid){
-  const T=shotList(gid), ar=shotArea(), gl=(gid&&gid!=="all"?gameName(gid):"every game")+(ar?": "+(SPEC_AREAS.find(([p])=>p===ar)||["",""])[1].toLowerCase():"");
-  const L=[`# Shot list: ${gl}`,"",`From Mike's Story Room, ${briefDate(now())}. ${T.go.length} to make, ${T.done.length} already picked (left out). Held back below: ${T.stale.length} stale, ${T.pip.length} with Pip in shot, ${T.states.length} states.`,"",
+function shotText(gid,ar=shotArea(),when=now()){
+  const T=shotList(gid,ar), gl=(gid&&gid!=="all"?gameName(gid):"every game")+(ar?": "+(SPEC_AREAS.find(([p])=>p===ar)||["",""])[1].toLowerCase():"");
+  const L=[`# Shot list: ${gl}`,"",`From Mike's Story Room, ${briefDate(when)}. ${T.go.length} to make, ${T.done.length} already picked (left out). Held back below: ${T.stale.length} stale, ${T.pip.length} with Pip in shot, ${T.states.length} states.`,"",
     `For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. ${T.go.some(([,x])=>shotHasPip(x))?"Pip may be in any cinematic (a cinematic allows him unless it’s unticked), never on a gameplay screen. Each item with Pip says so.":"Nothing in the numbered list asks for Pip."}`,""];
   const kinds=[["screen","Screens"],["character","Characters"],["item","Items, props and pickups"],["cinematic","Cinematics"]];
   let n=0;
@@ -7134,11 +7133,11 @@ async function syncEngine(force){
   if(!engReady()||engBusy) return 0; engBusy=true; let n=0;
   try{
     for(const [gid,g] of engGames()){
-      const F=engineFeed(gid), json=engJson(F), lines=engGodotLines(F), fp=hoHash(json+lines), cur=(S.engine||{})[gid];
+      const F=engineFeed(gid), json=engJson(F), lines=engGodotLines(F), shots=shotText(gid,"",F.story_date||now()), fp=hoHash(json+lines+shots), cur=(S.engine||{})[gid];
       if(cur&&cur.fingerprint===fp) continue;
       const doc={game:gid,name:g.name||gid,schema:ENGINE_SCHEMA,fingerprint:fp,generated:now(),story_date:F.story_date,
-        json,godot_lines:lines,godot_lines_file:engLinesFile(gid),chars:json.length+lines.length,
-        about:"Written by the Story Room app whenever the story changes. json is the neutral engine feed (pip_engine_v1); godot_lines is the same scenes as a lines file for the game's dialogue box. Read-only: edit the story in the Story Room."};
+        json,godot_lines:lines,godot_lines_file:engLinesFile(gid),shots,shots_file:"shots-"+(shotFileSlug(gid)||gid)+".md",chars:json.length+lines.length+shots.length,
+        about:"Written by the Story Room app whenever the story changes. json is the neutral engine feed (pip_engine_v1); godot_lines is the same scenes as a lines file for the game's dialogue box; shots is the shot list for every area, the same Markdown as Room > Export > Shot list with All picked. Read-only: edit the story in the Story Room."};
       try{ await S.db.collection(ENGINE_COL).doc(gid).set(doc); (S.engine=S.engine||{})[gid]=doc; n++; }catch(e){ if(e?.code!=="invalid_argument") writeErr(e); return n; }
     }
   } finally { engBusy=false; }
@@ -7152,7 +7151,7 @@ function engineExportHtml(){
   <p class="small muted">Everything ${esc(gameName(gid))} runs on, with stable ids: <b>${F.scenes.length}</b> scene${F.scenes.length===1?"":"s"} (${nl} line${nl===1?"":"s"}, ${canon} canon), ${F.beats.length} beats, ${F.flags.length} flag${F.flags.length===1?"":"s"}${F.flags_in.length?" plus "+F.flags_in.length+" carried in":""}, ${F.screens.length} screens and cinematics. Every scene goes out, marked with its status. No bodies or art direction.</p>
   <p class="small muted">Godot: ${esc(ENGINES.godot.note)} Phaser and other web engines read the JSON as it is.</p>
   <div class="btnrow"><button class="btn primary" data-act="exp-eng" data-f="godot">Download ${esc(gid)}.txt</button><button class="btn" data-act="exp-eng" data-f="json">Download ${esc(gid)}.json</button></div>
-  <p class="small muted" id="exp-eng-live">Live feed: <code class="id">${ENGINE_COL}/${esc(gid)}</code> ${lv?`· rewritten ${esc(ago(lv.generated))}`:"· not written yet"}. The game side's Claude reads it with no pasting.</p>
+  <p class="small muted" id="exp-eng-live">Live feed: <code class="id">${ENGINE_COL}/${esc(gid)}</code> ${lv?`· rewritten ${esc(ago(lv.generated))}`:"· not written yet"}. The game side's Claude reads it with no pasting: the JSON, the lines file and the shot list (every area).</p>
   <div id="engbox"></div>`;
 }
 async function engAct(act,el){
