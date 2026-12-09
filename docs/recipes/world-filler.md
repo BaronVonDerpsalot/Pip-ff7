@@ -15,6 +15,7 @@ How to write the world's background copy (NPC small talk, lootable lore books, s
   - `copy`: `dialogue`, `bark`, `sign`, `book`, `item`, `narration` or `ui`.
   - `repeat`: `once`, `always` or `cycle` (one line per go, in turn: barks).
   - Conditions go on each line's `cond`, in the scene-line flag syntax.
+  - Give every line a short `k` that is unique across your whole batch file (e.g. `bk03p2`), so lines never collide on import.
 - Typical shapes: a bark set is `talk` / `bark` / `cycle`, speaker the NPC's entry id. A book is `read` / `book` / `always`, one line per page, speaker empty. A sign is `read` / `sign`. Examine text is `examine` / `narration`. A pickup is `pickup` / `item`.
 - A speaking NPC who isn't in the bible yet gets a new `entries` character with `minor: true`, a `place`, and a `hook` (`affiliation`, `belief`, `obsession`, `hobby` or `grudge`), like Fennick Glissade or Mr Teeterlow.
 
