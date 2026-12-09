@@ -1,0 +1,27 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-0136-010b11",
+ "fingerprint": "010b11a4",
+ "by": "Claude Code (pip-ff7 Story Room thread), 9 Dec 2026",
+ "summary": "Where the two scenes in this handover play in the game (screen, trigger, spot, kind of text, how often). Placement only: no story text changes. Mike asked for it on 9 Dec.",
+ "changes": [
+  {"op": "update", "type": "scenes", "id": "mid_step_into_the_marsh",
+   "fields": {
+    "screen": {"from": null, "to": "m1_arrival_morning_01"},
+    "trigger": {"from": null, "to": "enter"},
+    "spot": {"from": null, "to": "the soggy patch where Pip lands, then on up the path through the reeds"},
+    "copy": {"from": null, "to": "dialogue"},
+    "repeat": {"from": null, "to": "once"}},
+   "why": "Pip 2's opening: it plays as Pip lands on the first screen (the spec's note says it's where he lands)."},
+  {"op": "note", "about": "mid_step_into_the_marsh",
+   "text": "The sign lines (osbr, and Pip's reply 0joy) read the crooked signpost, which has its own screen with the same text, m1_sign_morning_01, two screens on. If the sign should be read there instead, move those two lines into a new scene with screen m1_sign_morning_01, trigger read, at \"the crooked signpost\", copy sign."},
+  {"op": "update", "type": "scenes", "id": "the_wrong_door",
+   "fields": {
+    "trigger": {"from": null, "to": "enter"},
+    "at": {"from": null, "to": "the prelude's door rooms"},
+    "spot": {"from": null, "to": "opens on Pip 1's game-show door (fb_door_day_01), then the PIP 0.5 and PIP 0.25 door rooms, which have no screen spec yet"},
+    "copy": {"from": null, "to": "dialogue"},
+    "repeat": {"from": null, "to": "once"}},
+   "why": "The prelude plays once at the start, before the marsh. No screen is set, because its door rooms have no spec yet."}
+ ]
+}
