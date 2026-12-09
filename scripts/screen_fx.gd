@@ -10,6 +10,7 @@ extends Node2D
 const SWAY := preload("res://scripts/motion_sway.gdshader")
 const PAINTING_FX := preload("res://scripts/fx_painting.gdshader")
 const CLOUDS := preload("res://scripts/fx_clouds.gdshader")
+const MOOD := preload("res://scripts/fx_mood.gdshader")
 const CHARACTER_LIGHT := preload("res://scripts/pip_light.gdshader")
 
 ## Above Screen.LAYERS_TOP, so it covers the shapes that hide characters too.
@@ -69,6 +70,33 @@ const OVER_EVERYTHING := 200
 		painterly_radius = v
 		_apply()
 
+@export_group("Mood")
+## 0 = as painted, 0.5 = golden evening, 1 = night. The depth map relights the distance differently.
+@export_range(0.0, 1.0) var time_of_day := 0.0:
+	set(v):
+		time_of_day = v
+		_apply()
+## Runs time_of_day from day to night and back, over cycle_seconds.
+@export var cycle_time := false
+@export_range(5.0, 120.0) var cycle_seconds := 20.0
+## Rain: a wet, greyer screen, slanting streaks and rings on the water.
+@export var rain := false:
+	set(v):
+		rain = v
+		_apply()
+## Murk spreading like ink from the mole (or murk_source if there is no mole), 0 = none, 1 = the whole screen.
+@export_range(0.0, 1.0) var murk := 0.0:
+	set(v):
+		murk = v
+		_apply()
+## Spreads the murk out from nothing and draws it back again, over murk_seconds.
+@export var murk_spreading := false
+@export_range(2.0, 60.0) var murk_seconds := 10.0
+
+var _mood_mat: ShaderMaterial
+var _mood: Sprite2D
+var _clock := 0.0
+
 var _screen: Screen
 var _painting_mat: ShaderMaterial
 var _clouds: Sprite2D
@@ -121,6 +149,21 @@ func _setup() -> void:
 	_clouds.name = "FX_Clouds"
 	_clouds.z_index = OVER_EVERYTHING
 	add_child(_clouds)
+
+	# Mood: graded from the finished screen, above everything else.
+	_mood_mat = ShaderMaterial.new()
+	_mood_mat.shader = MOOD
+	_mood_mat.set_shader_parameter("depth_map", depth)
+	_mood_mat.set_shader_parameter("soft_near", soft)
+	_mood_mat.set_shader_parameter("painting", painting)
+	_mood_mat.set_shader_parameter("painting_size", size)
+	var mole := _screen.get_node_or_null("World/Mole") as Node2D
+	if mole != null:
+		_mood_mat.set_shader_parameter("murk_source", mole.global_position)
+	_mood = _full_sprite(painting, size, _mood_mat)
+	_mood.name = "FX_Mood"
+	_mood.z_index = OVER_EVERYTHING + 1
+	add_child(_mood)
 
 	_find_sway(_screen)
 	_ready_done = true
@@ -212,6 +255,11 @@ func _apply() -> void:
 	_painting_mat.set_shader_parameter("sparkle", 1.0 if water_sparkle else 0.0)
 	_painting_mat.set_shader_parameter("mist", mist_thickness if hollow_mist else 0.0)
 	_clouds.visible = cloud_shadows
+	_painting_mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
+	_mood_mat.set_shader_parameter("time_of_day", time_of_day)
+	_mood_mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
+	_mood_mat.set_shader_parameter("murk", murk)
+	_mood.visible = time_of_day > 0.0 or rain or murk > 0.0
 	# Characters' light materials (Pip's and each villager's sprite): found each time, since a villager's is
 	# made in his own _ready.
 	var sun := -_screen.shadow_dir.normalized()
@@ -220,6 +268,16 @@ func _apply() -> void:
 		m.set_shader_parameter("sun_dir", sun)
 		m.set_shader_parameter("bounce", 1.0 if ground_bounce else 0.0)
 		m.set_shader_parameter("painterly", painterly_radius if painterly else 0)
+
+
+func _process(delta: float) -> void:
+	if not _ready_done or not (cycle_time or murk_spreading):
+		return
+	_clock += delta
+	if cycle_time:
+		time_of_day = 0.5 - 0.5 * cos(_clock / cycle_seconds * TAU)
+	if murk_spreading:
+		murk = 0.5 - 0.5 * cos(_clock / murk_seconds * TAU)
 
 
 func _character_mats(node: Node, found: Array[ShaderMaterial] = []) -> Array[ShaderMaterial]:
