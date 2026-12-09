@@ -2,6 +2,9 @@
 
 Working in the Godot 4.7 project, through the editor or the Ziva MCP tools. How a screen is built is in `screens-flow.md`.
 
+## Smoke tests
+`tests/` holds quick checks that every scene and screen loads and runs with no errors, that exits lead to real entries, that conversations exist in `lines/` and that each played action has a key and a pad binding. Run them after a change, from the repo: `godot --headless --path . res://tests/run_tests.tscn` (exit code 0 means all passed; add `-- only=screens` for one file). A new check is a `test_<name>()` function in a `tests/test_*.gd` that extends `SmokeTest`, calling `check(ok, "what went wrong")`; any error Godot logs while it runs also fails it.
+
 ## Gotchas
 - **Ziva needs a sign-in to see the game** (2026-11-13, M0): `run_scene` ran the game but failed at the screenshot, and `get_screenshot` and `view_image` failed outright with "Not signed in". When you see that, ask Mike to sign in to Ziva in the Godot dock; the free Hobby plan is enough.
 - **Ziva won't run a game someone is playing** (2026-11-13, M1): `run_scene` refuses while the scene is already running in the editor, because starting it would close their game. When that happens, ask the person to stop their game, then run it.

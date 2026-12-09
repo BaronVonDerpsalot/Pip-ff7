@@ -177,6 +177,7 @@ static func _fill_holes(m: PackedByteArray, w: int, h: int, max_hole: int) -> Pa
 			var p := pocket[i]
 			i += 1
 			var x := p % w
+			@warning_ignore("integer_division")  # Whole pixels / whole frames on purpose.
 			var y := p / w
 			if x == 0 or y == 0 or x == w - 1 or y == h - 1:
 				touches_edge = true
@@ -214,6 +215,7 @@ static func _filter_shapes(m: PackedByteArray, w: int, h: int, keep: String, min
 			var p := shape[i]
 			i += 1
 			var x := p % w
+			@warning_ignore("integer_division")  # Whole pixels / whole frames on purpose.
 			var y := p / w
 			minx = mini(minx, x); maxx = maxi(maxx, x); miny = mini(miny, y); maxy = maxi(maxy, y)
 			for dy in [-1, 0, 1]:
