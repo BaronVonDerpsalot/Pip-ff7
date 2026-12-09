@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cju3atuorbsxc"
-path="res://.godot/imported/boardwalk_auto_4.png-2917f51a3f4e2b36380edf501c9f2864.ctex"
+uid="uid://beecq8lgnhcyh"
+path="res://.godot/imported/boardwalk_post_1.png-a8dede201485c80b2147d49d5e4f8a99.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/screens/boardwalk/auto/boardwalk_auto_4.png"
-dest_files=["res://.godot/imported/boardwalk_auto_4.png-2917f51a3f4e2b36380edf501c9f2864.ctex"]
+source_file="res://assets/screens/boardwalk/auto/boardwalk_post_1.png"
+dest_files=["res://.godot/imported/boardwalk_post_1.png-a8dede201485c80b2147d49d5e4f8a99.ctex"]
 
 [params]
 
