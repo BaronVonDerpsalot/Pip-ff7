@@ -174,6 +174,9 @@ def build(bulk: str, sid: str, spec: dict) -> bool:
     masks = {f[len(sid) + 6:-9]: os.path.join(comfy, f) for f in os.listdir(comfy)
              if f.startswith(f"{sid}_sam3_") and f.endswith("_mask.png")}
     nonempty = {k: p for k, p in masks.items() if (np.array(Image.open(p).convert("L")) >= 128).sum() > 500}
+    for k, p in masks.items():  # the painting thread asks for every walkable word; most come back empty
+        if k not in nonempty:
+            os.remove(p)
     walks = [nonempty[k] for k in WALK if k in nonempty]
     if not walks:
         print(f"{sid}: no walkable surface in the masks ({', '.join(masks)}); skipped")
