@@ -4,6 +4,11 @@ shader_type canvas_item;
 //   time_of_day   0 = as painted, 0.5 = golden evening, 1 = night
 //   rain          0..1: a wet, greyer screen with slanting streaks (the ripples on the water are in fx_painting)
 //   murk          0..1: ink spreading out from murk_source, draining colour and darkening what it reaches
+//   overcast      0..1: the sun behind cloud: flatter, greyer, a little darker light (the Weather autoload)
+//   fog           0..1: drifting fog thickening with distance; the near ground and characters stay clearest
+//   dawn          0..1: the warm half of time_of_day is morning, not evening: pinker and cooler than gold
+// Overcast goes on before the time of day, so the evening still warms it. Fog goes on after, in its own colour
+// lit by the time of day, so night fog reads as pale moonlit mist rather than more darkness.
 #include "res://scripts/fx_common.gdshaderinc"
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
@@ -13,6 +18,10 @@ uniform float rain : hint_range(0.0, 1.0) = 0.0;
 uniform float murk : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 murk_source = vec2(860.0, 640.0);   // painting pixels: where the murk spreads from
 uniform vec3 murk_colour : source_color = vec3(0.22, 0.12, 0.3);
+uniform float overcast : hint_range(0.0, 1.0) = 0.0;
+uniform float fog : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 fog_colour : source_color = vec3(0.8, 0.83, 0.86);
+uniform float dawn : hint_range(0.0, 1.0) = 0.0;
 
 varying vec2 world;
 
@@ -25,9 +34,10 @@ float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 vec3 grade_time(vec3 c, float near, float sky, float t) {
 	float l = luma(c);
 	// Evening: warm and a touch darker, the distance hazed gold, the sky toward orange.
-	vec3 eve = c * vec3(1.12, 0.92, 0.72);
-	eve = mix(eve, vec3(1.0, 0.72, 0.42) * (0.4 + l), (1.0 - near) * 0.35);
-	eve = mix(eve, vec3(1.0, 0.62, 0.38) * (0.55 + 0.6 * l), sky * 0.55);
+	// Dawn (dawn = 1): rose rather than gold, and cooler in the shadows.
+	vec3 eve = c * mix(vec3(1.12, 0.92, 0.72), vec3(1.07, 0.9, 0.9), dawn);
+	eve = mix(eve, mix(vec3(1.0, 0.72, 0.42), vec3(1.0, 0.76, 0.72), dawn) * (0.4 + l), (1.0 - near) * 0.35);
+	eve = mix(eve, mix(vec3(1.0, 0.62, 0.38), vec3(1.0, 0.7, 0.68), dawn) * (0.55 + 0.6 * l), sky * 0.55);
 	eve *= 0.92;
 	// Night: blue moonlight, colour drained, the distance darker than the foreground; the sky deep blue.
 	vec3 nite = mix(vec3(l), c, 0.35) * vec3(0.45, 0.58, 0.95);
@@ -42,8 +52,32 @@ void fragment() {
 	float near = fx_near_soft(world);
 	float sky = fx_sky(world);
 
+	if (overcast > 0.0) {
+		// Flat grey light: less contrast and colour, a touch darker, the sky toward cloud grey.
+		float l = luma(c);
+		vec3 dull = mix(vec3(l), c, 0.55);
+		dull = mix(vec3(0.42), dull, 0.78) * 0.9;
+		dull = mix(dull, vec3(0.72, 0.75, 0.79) * (0.75 + 0.3 * l), sky * 0.8);
+		c = mix(c, dull, overcast);
+	}
+
 	if (time_of_day > 0.0) {
 		c = grade_time(c, near, sky, time_of_day);
+	}
+
+	if (fog > 0.0) {
+		// Thick in the distance, thinning toward the viewer, in slow drifting banks laid on the ground.
+		vec2 g = fx_ground(world, near);
+		float n = fx_fbm(g * vec2(2.2, 3.5) + vec2(TIME * 0.025, TIME * 0.006));
+		float far = 1.0 - smoothstep(0.12, 0.85, near);
+		float amount = clamp(far * 1.1 + (n - 0.5) * 0.7, 0.0, 1.0);
+		amount *= fog * (0.55 + 0.45 * fog);
+		// Not the raw sky mask here: it holds the fronds where they hang at rest, and they'd leave fog ghosts.
+		vec3 fc = time_of_day > 0.0 ? grade_time(fog_colour, 1.0, 0.0, time_of_day) : fog_colour;
+		// Moonlit mist: greyer than the night grade, and glowing a little against the dark.
+		float moon = smoothstep(0.5, 1.0, time_of_day);
+		fc = mix(fc, vec3(luma(fc)) * vec3(0.82, 0.88, 1.0) * 1.3, moon * 0.6);
+		c = mix(c, fc * (0.92 + 0.16 * n), clamp(amount, 0.0, 0.94));
 	}
 
 	if (rain > 0.0) {
