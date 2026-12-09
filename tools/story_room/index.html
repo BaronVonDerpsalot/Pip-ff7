@@ -5309,8 +5309,28 @@ async function renameRecord(oldId,newId){
   ops.push({type:"aliases",id:oldId,before:null,after:{to:newId,at:now()}});
   try{ await commit(ops,"Renamed id "+oldId+" → "+newId+" ("+(ops.length-3)+" links rewritten)"); }catch(e){ toast("The rename stopped part-way. Undo it from the inbox change list."); return false; }
   try{ const ov=S.shareOv&&S.shareOv[oldId]; if(ov){ await S.db.collection(OV_COL).doc(newId).set(ov); await S.db.collection(OV_COL).doc(oldId).delete(); } }catch(e){}
+  try{ await rpFollowRename(oldId,newId); }catch(e){}
   if(S.unlocked.has(oldId)){ S.unlocked.delete(oldId); S.unlocked.add(newId); }
   return true;
+}
+
+/* roleplay sessions live outside COL (doc id = scene id), so a rename moves them here: a renamed scene takes
+   its session with it, and a renamed character keeps its place in every session. Not part of the rename's undo. */
+async function rpFollowRename(oldId,newId){
+  if(!S.db||!S.rp) return;
+  const sw=x=>x===oldId?newId:x;
+  for(const [rid,doc] of Object.entries(S.rp)){
+    if(!doc) continue;
+    const n=clone(doc);
+    n.you=sw(n.you); if(Array.isArray(n.them)) n.them=[...new Set(n.them.map(sw))];
+    if(Array.isArray(n.lines)) n.lines=n.lines.map(l=>l&&l.speaker===oldId?{...l,speaker:newId}:l);
+    if(rid===oldId){
+      if(S.rp[newId]) continue;
+      n.scene=newId;
+      S.rp[newId]=n; delete S.rp[oldId];
+      await S.db.collection(RP_COL).doc(newId).set(n); await S.db.collection(RP_COL).doc(oldId).delete();
+    } else if(JSON.stringify(n)!==JSON.stringify(doc)){ S.rp[rid]=n; await S.db.collection(RP_COL).doc(rid).set(n); }
+  }
 }
 
 /* ---------- script room: write a scene as a screenplay, read it back one box at a time ---------- */
