@@ -19,6 +19,9 @@ extends Node2D
 ## move from the middle of the view before it follows: FF7's scrolling screens keep him near the middle.
 @export var camera_smoothing := 4.0
 @export var camera_dead_zone := 0.12
+## How steeply the camera looks down at live 3D characters on this screen (Pip, live villagers), in degrees above
+## the ground: 22 matches the sprite renders; raise it for a screen painted from higher up. Feet stay put.
+@export_range(0.0, 89.0, 0.5) var camera_elevation := PipLive3D.ELEVATION
 
 ## The view the game draws (project settings: 1920x1080).
 const VIEW := Vector2(1920, 1080)

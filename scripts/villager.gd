@@ -99,6 +99,8 @@ func _ready() -> void:
 		_live.eyes = live_eyes
 		_live.eyes_facing = live_eyes_facing
 		_live.eye_size = live_eye_size
+		if screen != null:
+			_live.elevation = screen.camera_elevation
 		add_child(_live)
 		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
 	if hypnotised:

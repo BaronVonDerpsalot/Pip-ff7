@@ -2,7 +2,8 @@ class_name PipLive3D
 extends Node
 ## Pip as a live 3D model instead of rendered sprite sheets (DECISIONS 2026-11-30; recipes/pip-blender.md,
 ## "Live 3D Pip"). Renders assets/pip/live3d/pip_live.glb in its own 320x320 transparent viewport, framed
-## exactly like the sprite renders (orthographic, 22 degrees of elevation, feet at frame pixel (160, 276)),
+## exactly like the sprite renders (orthographic, 22 degrees of elevation by default, the screen's
+## camera_elevation if it sets another, feet at frame pixel (160, 276)),
 ## and hands that viewport to Pip's sprite as every animation's only frame. So his light tint, depth
 ## occlusion, shadow and reflection, which all work from his sprite's frame, keep working unchanged.
 ## He turns smoothly to any angle; the animation still steps at the sprite loops' frame rates.
@@ -21,6 +22,12 @@ const FRAME := 320
 const ORTHO_SIZE := 6.4
 const CAMERA_AT := Vector3(0.0, 9.992, 18.544)
 const CAMERA_LOOKS_AT := Vector3(0.0, 2.14, -0.866)
+## That camera's elevation in degrees, and how far it sits from the point it looks at.
+const ELEVATION := 22.0
+const CAMERA_DISTANCE := 20.94
+## How far above the frame's centre his feet sit, in world units along the camera's up: (276 - 160) px at
+## 50 px a unit. Kept at every elevation, so his feet stay at frame pixel (160, 276).
+const FEET_BELOW_CENTRE := 2.308
 
 ## Frames per second of each loop, as the sprite sheets play them (tools/build_pip_frames.gd).
 const FPS := {"idle": 8.0, "walk": 9.0, "run": 12.0, "creep": 7.0}
@@ -44,6 +51,12 @@ var lines := Lines.HULL:
 		_apply_lines()
 ## How fast he turns toward where he's heading, in radians per second.
 var turn_speed := 14.0
+## The camera's elevation in degrees (Screen.camera_elevation). Set it before adding him, or any time after.
+var elevation := ELEVATION:
+	set(value):
+		elevation = value
+		if _camera:
+			pose_camera(_camera, elevation)
 
 var frames: SpriteFrames
 var viewport: SubViewport
@@ -54,6 +67,7 @@ var _clip := ""
 var _time := 0.0
 var _hull_mat: ShaderMaterial
 var _ink_mat: ShaderMaterial
+var _camera: Camera3D
 
 
 func _ready() -> void:
@@ -71,7 +85,8 @@ func _ready() -> void:
 	camera.near = 0.5
 	camera.far = 60.0
 	viewport.add_child(camera)
-	camera.look_at_from_position(CAMERA_AT, CAMERA_LOOKS_AT, Vector3.UP)
+	_camera = camera
+	pose_camera(camera, elevation)
 
 	_model = MODEL.instantiate() as Node3D
 	viewport.add_child(_model)
@@ -99,6 +114,17 @@ func _ready() -> void:
 	frames = SpriteFrames.new()
 	_apply_lines()
 	_play("pip_idle", 0.0)
+
+
+## Points an orthographic camera down at `degrees` of elevation, placed so the origin (the feet) lands where it
+## does in Pip's 22-degree frame. `grow` scales the setup for a bigger frame (VillagerLive3D).
+## At 22 degrees this gives CAMERA_AT and CAMERA_LOOKS_AT.
+static func pose_camera(camera: Camera3D, degrees: float, grow := 1.0) -> void:
+	var e := deg_to_rad(degrees)
+	var forward := Vector3(0.0, -sin(e), -cos(e))
+	var up := Vector3(0.0, cos(e), -sin(e))
+	var looks_at := up * FEET_BELOW_CENTRE * grow
+	camera.look_at_from_position(looks_at - forward * CAMERA_DISTANCE * grow, looks_at, Vector3.UP)
 
 
 ## Gives the sprite frames one frame, this viewport, under every animation name the sprite uses.
