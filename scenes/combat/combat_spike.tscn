@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/marsh/marsh_depth.png" id="2_depth"]
+[ext_resource type="Texture2D" path="res://assets/screens/marsh/marsh_willow_bg.jpg" id="3_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/combat/foe.gd" id="5_foe"]
+[ext_resource type="Script" path="res://scripts/combat/combat_spike.gd" id="6_spike"]
+
+[node name="CombatSpike" type="Node2D"]
+script = ExtResource("1_screen")
+shadow_dir = Vector2(-0.15, 0.4)
+depth_map = ExtResource("2_depth")
+far_y = 265.0
+far_height = 50.0
+near_height = 260.0
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("3_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1200, 985)
+
+[node name="Foe" type="Node2D" parent="World"]
+position = Vector2(1000, 790)
+script = ExtResource("5_foe")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(820, 262, 880, 262, 890, 280, 862, 319, 786, 354, 690, 396, 630, 440, 632, 472, 714, 520, 860, 580, 940, 640, 1000, 700, 1133, 744, 1250, 860, 1405, 897, 1759, 1080, 1400, 1080, 1158, 1076, 1007, 945, 883, 839, 806, 765, 748, 695, 658, 642, 580, 575, 513, 522, 465, 470, 500, 425, 590, 390, 700, 340, 780, 300)
+
+[node name="Spike" type="Node" parent="."]
+script = ExtResource("6_spike")
