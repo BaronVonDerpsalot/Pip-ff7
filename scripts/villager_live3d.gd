@@ -34,6 +34,8 @@ var idle_fps := 8.0
 ## Spine bone for the idle's breathing (Godot turns the Mixamo "mixamorig:" prefix into "mixamorig_"), and how far it sways, in degrees.
 var breath_bone := "mixamorig_Spine1"
 var breath_degrees := 1.5
+## A texture to paint the model with instead of its own (a creature kit skin). Null: its own.
+var skin: Texture2D
 ## Line thickness in the model's own units (Pip's 0.022 divided by model_scale keeps the same line width).
 var line_thickness := 0.0065
 ## How fast he turns toward where he faces, in radians per second.
@@ -230,7 +232,9 @@ func _dress(node: Node) -> void:
 			var src := mi.mesh.surface_get_material(i)
 			var mat := ShaderMaterial.new()
 			mat.shader = TOON
-			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
+			if skin != null:
+				mat.set_shader_parameter("base_tex", skin)
+			elif src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
 				mat.set_shader_parameter("base_tex", (src as BaseMaterial3D).albedo_texture)
 			else:
 				mat.set_shader_parameter("use_texture", false)
