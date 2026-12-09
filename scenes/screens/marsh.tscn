@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://fijnfs0sek25" path="res://assets/screens/marsh/marsh_occ_layer1_1.png" id="occ_layer1_1"]
 [ext_resource type="Texture2D" uid="uid://ka3lwfj76kvo" path="res://assets/screens/marsh/marsh_occ_layer1_2.png" id="occ_layer1_2"]
 [ext_resource type="Script" uid="uid://cf071nrlbloae" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/post_pass.gd" id="look_post"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_reeds_1.png" id="auto_reeds_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_cattail_1.png" id="auto_cattail_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_1.png" id="auto_bank_1"]
@@ -591,3 +592,6 @@ to_entry = &"near_end"
 position = Vector2(810, 320)
 script = ExtResource("9_entry")
 facing = Vector2(-1, 1)
+
+[node name="PostPass" type="Node" parent="."]
+script = ExtResource("look_post")
