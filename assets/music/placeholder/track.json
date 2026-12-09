@@ -1,0 +1,24 @@
+{
+	"name": "Placeholder (synthesised, no licence)",
+	"bpm": 96,
+	"beats_per_bar": 4,
+	"loop_beats": 32,
+	"first_beat": 0.0,
+	"fade_beats": 4,
+	"stems": {
+		"pad": "pad.ogg",
+		"pulse": "pulse.ogg",
+		"drums": "drums.ogg",
+		"brass": "brass.ogg"
+	},
+	"moods": [
+		{"name": "explore", "mix": {"pad": 1.0}},
+		{"name": "tension", "mix": {"pad": 0.8, "pulse": 1.0}},
+		{"name": "battle", "mix": {"pad": 0.6, "pulse": 1.0, "drums": 1.0, "brass": 1.0}}
+	],
+	"stingers": {
+		"discover": {"file": "stinger_discover.ogg", "on": "beat"},
+		"danger": {"file": "stinger_danger.ogg", "on": "bar", "pickup_beats": 1, "duck_db": -6},
+		"victory": {"file": "stinger_victory.ogg", "on": "bar", "duck_db": -10}
+	}
+}
