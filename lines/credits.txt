@@ -1,0 +1,22 @@
+# The credits (scenes/credits.tscn). Placeholder wording for Mike to rewrite: nothing here is final.
+# A line starting "## " is a heading. Every other line is centred as it is; a blank line is a gap.
+# Lines starting "# " are notes and are skipped. The dedication at the very end is set on the credits scene.
+
+## Pip
+Created by Christine and Mike
+
+## Made by
+Mike
+
+## Screens
+Painted with FLUX.1-dev and the Ghibli Art LoRA
+
+## Characters
+Pip, from his Blender rig
+Everyone else, from Meshy
+
+## Music
+Olympus, from Filmstro
+
+## Engine
+Godot 4.7
