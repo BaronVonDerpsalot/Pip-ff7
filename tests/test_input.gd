@@ -22,3 +22,14 @@ func test_key_and_pad_for_each() -> void:
 			pad = pad or e is InputEventJoypadButton or e is InputEventJoypadMotion
 		check(key, "%s has no key" % action)
 		check(pad, "%s has no pad button or stick" % action)
+
+
+## Every action a script asks for by name is in the input map (an action added only in code, or misspelt,
+## silently never fires).
+func test_actions_in_scripts_exist() -> void:
+	var re := RegEx.create_from_string('is_action(?:_just)?_(?:pressed|released)\\("([a-z_0-9]+)"')
+	for file in DirAccess.get_files_at("res://scripts/"):
+		if not file.ends_with(".gd"):
+			continue
+		for m in re.search_all(FileAccess.get_file_as_string("res://scripts/" + file)):
+			check(InputMap.has_action(m.get_string(1)), "%s asks for action %s, which isn't set up" % [file, m.get_string(1)])
