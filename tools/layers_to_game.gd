@@ -153,6 +153,7 @@ func _split_shapes(img: Image) -> Array[Dictionary]:
 			stack.remove_at(stack.size() - 1)
 			members.append(i)
 			var x := i % w
+			@warning_ignore("integer_division")  # Whole pixels / whole frames on purpose.
 			var y := i / w
 			x0 = mini(x0, x); x1 = maxi(x1, x); y0 = mini(y0, y); y1 = maxi(y1, y)
 			for dy in range(-1, 2):
@@ -170,6 +171,7 @@ func _split_shapes(img: Image) -> Array[Dictionary]:
 			continue
 		var piece := Image.create_empty(x1 - x0 + 1, y1 - y0 + 1, false, Image.FORMAT_RGBA8)
 		for i in members:
+			@warning_ignore("integer_division")  # Whole pixels / whole frames on purpose.
 			piece.set_pixel(i % w - x0, i / w - y0, img.get_pixel(i % w, i / w))
 		pieces.append({"img": piece, "at": Vector2i(x0, y0)})
 	if dropped > 0:
@@ -231,6 +233,7 @@ func _write_scene(scene_path: String, text: String, dir_res: String, placed: Arr
 			node.append("")
 			over_lines.append_array(node)
 		else:
+			@warning_ignore("integer_division")  # Whole pixels / whole frames on purpose.
 			var pos := Vector2i(rect.position.x + rect.size.x / 2, int(p.base))
 			node.append("[node name=\"Occ_%s\" type=\"Sprite2D\" parent=\"World\"]" % p.name)
 			node.append("position = Vector2(%d, %d)" % [pos.x, pos.y])
