@@ -72,7 +72,7 @@ const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.
 ## How hard a fart rumbles the pad (0 = no rumble).
 @export_range(0.0, 1.0) var fart_rumble := 1.0
 ## The fart system (FartPower: gas, charged farts, combos, the world reacting): on when the screen loads.
-## Off by default, as a trial; F7 turns it on and off in game.
+## Off by default, as a trial; G turns it on and off in game.
 @export var fart_system := false
 
 var facing := "down"
