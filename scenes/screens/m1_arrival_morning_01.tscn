@@ -16,7 +16,7 @@ depth_map = ExtResource("depth_map")
 far_y = 354.0
 far_height = 30.0
 near_y = 1075.0
-near_height = 200.9
+near_height = 226.7
 metadata/bulk = true
 metadata/story_id = "m1_arrival_morning_01"
 metadata/proposal = false
@@ -44,7 +44,19 @@ polygon = PackedVector2Array(942, 334, 937, 337, 936, 379, 930, 386, 929, 414, 8
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(930, 334, 954, 334, 954, 390, 930, 390)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_sign_morning_01.tscn"
+to_entry = &"bottom"
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(942, 500)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

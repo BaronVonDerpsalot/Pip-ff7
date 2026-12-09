@@ -5,6 +5,8 @@
 # "guess" marks a link read from the Story Room's route text with some guessing, for the Story Room to settle.
 # A link to a screen that isn't built yet is skipped until it is.
 
+# Branching (DECISIONS 2026-12-09, docs/story/branching-specs.md): the tub loop sits between the first tub and
+# the frog log. Until the wide crossroads (m1_deeper_bog_day_02) has its masks, its normal painting stands in.
 # Opening marsh, from each playable spec's route text (data.json, specs), in story order.
 m1_arrival_morning_01:top m1_sign_morning_01:bottom
 m1_sign_morning_01:top m1_lilypad_pool_morning_01:bottom:0.25
@@ -15,7 +17,8 @@ m1_deeper_bog_day_01:top m1_deeper_bog_day_02:bottom
 m1_deeper_bog_day_02:left m1_slippery_gulch_day_01:right
 m1_deeper_bog_day_02:right m1_deeper_bog_day_03:left
 m1_deeper_bog_day_03:top m1_first_tub_day_01:bottom
-m1_first_tub_day_01:right m1_frog_log_afternoon_01:left
+m1_first_tub_day_01:right m1_tub_loop_day_01:left
+m1_tub_loop_day_01:bottom m1_frog_log_afternoon_01:left guess
 m1_frog_log_afternoon_01:top m1_camp_dawn_01:bottom guess
 m1_camp_dawn_01:top m1_hill_path_dawn_01:bottom
 m1_hill_path_dawn_01:top m1_reed_bridge_day_01:bottom
@@ -25,6 +28,8 @@ m1_low_branches_day_01:left m1_cornered_stump_day_01:bottom guess
 m1_reed_bridge_day_02:top m1_dark_stretch_day_01:bottom guess
 m1_dark_stretch_day_01:top m1_dark_stretch_day_02:bottom
 m1_dark_stretch_day_02:top h1_approach_afternoon_01:bottom guess
+# The toad's house hangs off somewhere in the marsh; where isn't settled, so for now it's reached from the index.
+m1_toad_house_afternoon_01:top m1_toad_interior_day_01:bottom guess
 
 # Variants: <variant> <base>. The same place painted again (another time or state): it gets the base's exits,
 # leading out only, and isn't entered from the chain (reach it from the screen index).

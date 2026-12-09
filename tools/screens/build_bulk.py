@@ -30,13 +30,19 @@ import numpy as np
 from PIL import Image
 
 PY = sys.executable
-WALK = ["dirt_path", "wooden_boardwalk", "footbridge", "stepping_stones", "wooden_deck"]
+WALK = ["dirt_path", "wooden_boardwalk", "footbridge", "stepping_stones", "wooden_deck", "floor", "muddy_path",
+        "plank_path"]
+# Masks that never become hide-Pip shapes: flat things, and "unchanged" (a spec's note taken for a SAM word).
+# Hanging foliage is left to the depth map: by the bottom-edge rule it would go behind Pip under it.
+NOT_SHAPES = {"pool", "unchanged", "hanging_foliage"}
 TIME = {"morning": 0.0, "day": 0.0, "midday": 0.0, "afternoon": 0.15, "dawn": 0.35, "dusk": 0.5, "night": 1.0}
 BAND = 55      # px: how deep an exit zone reaches into the walk area from its edge
 ENTRY_IN = 110  # px: how far inside the exit zone the entry marker sits
 KINDS = ("v1", "new", "wide", "tall")
 MAX_SHARE = 0.06  # mask pieces bigger than this share of the picture aren't made into shapes
 PER_NEAR = 1.15  # Pip's height in px per unit of 8-bit nearness (see heights())
+MIN_PIECE = 0.01  # walkable pieces smaller than this share of the picture are left out
+BRIDGE = 70  # px: width of the strip that joins a broken path
 MARK = "metadata/bulk = true"  # on every scene this tool writes, so it never touches a hand-made one
 
 
@@ -118,7 +124,7 @@ def heights(sid: str, wm: np.ndarray, far_y: float, h: int) -> tuple:
     """Pip's height at far_y and at the bottom, from the depth map. On a ground plane, nearness (Depth Anything's
     relative inverse depth) grows in a straight line down the picture, and so does a standing figure's height; on
     the three slice screens, height came out at PER_NEAR times the walk area's nearness (1.12 to 1.16)."""
-    d = np.asarray(Image.open(f"tools/depth/comfy/{sid}/{sid}_depth_dav2l.png").convert("L"), float)
+    d = np.asarray(Image.open(f"assets/screens/{sid}/{sid}_depth.png").convert("RGB"), float)[:, :, 0]
     rows = [(y, np.median(d[y][wm[y]])) for y in range(0, h, 4) if wm[y].sum() > 20]
     ys, ds = np.array(rows).T
     a, b = np.polyfit(ys, ds, 1)
@@ -153,6 +159,31 @@ def big_pieces_out(path: str, sid: str, kind: str):
     return out
 
 
+def joined_walk(paths: list, sid: str) -> str:
+    """The walkable masks as one, with every sizeable piece joined to the biggest by a strip of BRIDGE px over
+    the nearest gap, as a temp file. Paintings often break the path (a clearing beside a track that never meets
+    it, as on the frog log), and walk_guess.py keeps only the biggest piece."""
+    m = np.zeros(Image.open(paths[0]).size[::-1], np.uint8)
+    for p in paths:
+        m |= (np.array(Image.open(p).convert("L")) >= 128).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    pieces = sorted((i for i in range(1, n) if st[i, 4] >= MIN_PIECE * m.size), key=lambda i: -st[i, 4])
+    if len(pieces) > 1:
+        main = lab == pieces[0]
+        for i in pieces[1:]:
+            a = np.argwhere(main)[::97]
+            b = np.argwhere(lab == i)[::97]
+            d = ((a[:, None, :] - b[None, :, :]) ** 2).sum(-1)
+            j, k = np.unravel_index(np.argmin(d), d.shape)
+            (y0, x0), (y1, x1) = a[j], b[k]
+            cv2.line(m, (int(x0), int(y0)), (int(x1), int(y1)), 1, BRIDGE)
+            main |= lab == i
+        print(f"  joined {len(pieces)} walkable pieces")
+    out = os.path.join(tempfile.gettempdir(), f"{sid}_walk_joined.png")
+    Image.fromarray(m * 255).save(out)
+    return out
+
+
 def build(bulk: str, sid: str, spec: dict) -> bool:
     painting, kind = find_painting(bulk, sid)
     zpath = os.path.join(bulk, "occ", f"{sid}_occ.zip")
@@ -167,6 +198,7 @@ def build(bulk: str, sid: str, spec: dict) -> bool:
     run("tools/depth/comfy_import.py", tmp, sid)
     shutil.rmtree(tmp)
     comfy = f"tools/depth/comfy/{sid}"
+    os.remove(f"{comfy}/{sid}_depth_dav2l.png")  # the same picture as assets/screens/<id>/<id>_depth.png
     depth = Image.open(f"assets/screens/{sid}/{sid}_depth.png")
     Image.open(painting).convert("RGB").resize(depth.size, Image.LANCZOS).save(
         f"assets/screens/{sid}/{sid}_bg.jpg", quality=90)
@@ -190,10 +222,10 @@ def build(bulk: str, sid: str, spec: dict) -> bool:
             "pip_x": w // 2, "pip_y": h - 200, "walk": f"0, 0, {w}, 0, {w}, {h}, 0, {h}",
             "tod": TIME.get(spec.get("time", "day"), 0.0)}
     open(scene, "w", encoding="utf-8", newline="\n").write(SKELETON.format(**fill))
-    run("tools/depth/walk_guess.py", sid, "--write", "--from=" + ",".join(walks))
+    run("tools/depth/walk_guess.py", sid, "--write", "--from=" + joined_walk(walks, sid))
 
     for k, p in sorted(nonempty.items()):
-        if k in WALK:
+        if k in WALK or k in NOT_SHAPES:
             continue
         kept = big_pieces_out(p, sid, k)
         if kept:
@@ -243,9 +275,22 @@ def parse_end(s: str) -> tuple:
 INWARD = {"top": (0, 1), "bottom": (0, -1), "left": (1, 0), "right": (-1, 0)}
 
 
-def zone(wm: np.ndarray, edge: str, frac) -> tuple:
-    """(polygon points, entry point) for the walk area's end in that direction."""
+def zone(wm: np.ndarray, edge: str, frac, used=()) -> tuple:
+    """(polygon points, entry point) for the walk area's end in that direction. A side exit leaves out the
+    rows a top or bottom exit on the same screen takes, so two exits never overlap:
+    on a painting whose path never reaches a side, the side exit would otherwise sit inside the bottom one."""
     h, w = wm.shape
+    wm = wm.copy()
+    ys0, xs0 = np.where(wm)
+    pad = BAND + ENTRY_IN + 20
+    if edge in ("left", "right"):
+        if "bottom" in used:
+            wm[max(0, ys0.max() - pad):] = False
+        if "top" in used:
+            wm[:ys0.min() + pad] = False
+    if not wm.any():
+        wm = np.zeros_like(wm)
+        wm[ys0, xs0] = True
     ys, xs = np.where(wm)
     along, across = (ys, xs) if edge in ("top", "bottom") else (xs, ys)
     size = w if edge in ("top", "bottom") else h
@@ -300,7 +345,7 @@ def write_exits(sid: str, outs: list) -> None:
     seen = set()
     for edge, frac, to, to_edge, guess, out_only in outs:
         name = edge + (f"_{int(frac * 100)}" if frac is not None else "")
-        poly, entry, (dx, dy) = zone(wm, edge, frac)
+        poly, entry, (dx, dy) = zone(wm, edge, frac, {o[0] for o in outs} - {edge})
         flat = ", ".join(f"{x}, {y}" for x, y in poly)
         exits += [f'[node name="{name}" type="Polygon2D" parent="Exits"]', "color = Color(0.2, 0.5, 1, 0.4)",
                   f"polygon = PackedVector2Array({flat})", 'script = ExtResource("8_exit")',

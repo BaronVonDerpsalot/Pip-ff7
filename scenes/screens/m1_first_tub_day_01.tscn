@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_first_tub_day_01/m1_first_tub_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_first_tub_day_01/m1_first_tub_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="M1FirstTubDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 486.0
+far_height = 41.3
+near_y = 1075.0
+near_height = 196.6
+metadata/bulk = true
+metadata/story_id = "m1_first_tub_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1250, 917)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1546, 677, 1541, 671, 1526, 667, 1517, 652, 1497, 638, 1477, 632, 1468, 619, 1444, 605, 1405, 596, 1397, 587, 1370, 578, 1347, 575, 1332, 563, 1291, 551, 1273, 551, 1239, 536, 1204, 529, 1101, 495, 1076, 470, 1050, 466, 1036, 472, 462, 891, 435, 883, 400, 865, 358, 832, 330, 799, 309, 786, 289, 782, 183, 778, 169, 783, 138, 774, 116, 777, 116, 790, 144, 789, 157, 799, 151, 811, 151, 830, 144, 837, 125, 842, 120, 863, 140, 873, 150, 870, 177, 874, 181, 879, 180, 890, 193, 899, 212, 893, 235, 874, 245, 873, 252, 888, 237, 907, 237, 916, 259, 932, 283, 938, 293, 935, 298, 926, 277, 911, 273, 901, 303, 889, 303, 869, 308, 864, 316, 864, 329, 873, 342, 873, 370, 887, 387, 881, 393, 894, 409, 903, 410, 921, 396, 932, 405, 961, 431, 987, 454, 994, 472, 992, 497, 1001, 502, 994, 496, 987, 491, 965, 496, 952, 1089, 522, 1134, 536, 1181, 533, 1208, 552, 1227, 557, 1242, 571, 1275, 581, 1306, 580, 1318, 598, 1377, 626, 1397, 630, 1407, 652, 1432, 663, 1436, 672, 1425, 695, 1408, 699, 1398, 707, 1383, 737, 1359, 740, 1321, 772, 1322, 789, 1308, 798, 1291, 822, 1291, 837, 1285, 846, 1291, 861, 1283, 867, 1267, 867, 1242, 875, 1220, 897, 1221, 904, 1233, 909, 1240, 919, 1236, 932, 1252, 951, 1268, 959, 1267, 969, 1259, 975, 1216, 972, 1201, 984, 1174, 983, 1154, 988, 1098, 1029, 1095, 1049, 1103, 1062, 1090, 1070, 1088, 1080, 1324, 1080, 1326, 1059, 1355, 1048, 1362, 1040, 1367, 1019, 1379, 1012, 1397, 1018, 1404, 1005, 1396, 997, 1376, 998, 1343, 989, 1337, 983, 1339, 973, 1347, 967, 1416, 973, 1427, 967, 1429, 949, 1446, 938, 1448, 926, 1443, 911, 1454, 901, 1454, 895, 1431, 883, 1442, 869, 1433, 845, 1434, 819, 1443, 811, 1447, 798, 1462, 792, 1459, 775, 1479, 763, 1489, 752, 1489, 741, 1503, 731, 1510, 719, 1526, 711, 1527, 701, 1544, 687)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1088, 1024, 1367, 1024, 1367, 1080, 1088, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_deeper_bog_day_03.tscn"
+to_entry = &"top"
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1491, 636, 1547, 636, 1547, 741, 1491, 741)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_tub_loop_day_01.tscn"
+to_entry = &"left"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1230, 908)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1399, 706)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0
