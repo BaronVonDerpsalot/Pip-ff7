@@ -4,6 +4,7 @@ extends Node2D
 
 ## [title, scene, one-line description]
 const GAMES := [
+	["Mushroom stacking", "res://scenes/rhythm/mushroom_stack.tscn", "Falling mushrooms, on the beat; fill a row and Pip eats it"],
 	["Tap-along calibration", "res://scenes/rhythm/calibrate.tscn", "Do this first: sets the lag for your TV and pad"],
 ]
 
