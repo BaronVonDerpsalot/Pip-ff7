@@ -12,6 +12,7 @@ uniform float sparkle = 0.0;            // 0 = off
 uniform float sparkle_cell = 16.0;      // pixels between possible sparkles
 uniform float sparkle_rate = 1.4;       // twinkles per sparkle spot per second, roughly
 
+uniform float rain = 0.0;               // 0 = off: rain rings on the water
 uniform float mist = 0.0;               // 0 = off, 1 = thick
 uniform vec3 mist_colour : source_color = vec3(0.9, 0.95, 1.0);
 uniform float mist_far = 0.5;           // mist starts thinning out from here toward the viewer (nearness)
@@ -68,6 +69,26 @@ void fragment() {
 		s = smoothstep(0.06, 0.5, s);  // drops the faint tails of the arms, which read as streaks
 		o.rgb = mix(o.rgb, vec3(1.0, 0.97, 0.86), s);
 		o.a = max(o.a, s);
+	}
+
+	if (rain > 0.0 && w > 0.0) {
+		// Many small rings, each spot hit over and over at its own moment.
+		float rings = 0.0;
+		float cellsz = 22.0;
+		vec2 cell = floor(p / cellsz);
+		for (int j = -1; j <= 1; j++) {
+			for (int i = -1; i <= 1; i++) {
+				vec2 c = cell + vec2(float(i), float(j));
+				vec2 centre = (c + vec2(fx_hash(c), fx_hash(c + 5.1))) * cellsz;
+				float life = fract(TIME * 1.3 + fx_hash(c + 2.7));
+				vec2 dd = (p - centre) * vec2(1.0, 2.4);  // squashed: lying on the water
+				float crest = exp(-pow((length(dd) - life * 14.0) / 1.2, 2.0)) * (1.0 - life);
+				rings += crest;
+			}
+		}
+		float r = clamp(rings * w * rain, 0.0, 1.0) * 0.6;
+		o.rgb = mix(o.rgb, vec3(0.92, 0.95, 1.0), r / max(o.a + r, 0.001));
+		o.a = o.a + r * (1.0 - o.a);
 	}
 
 	if (mist > 0.0) {
