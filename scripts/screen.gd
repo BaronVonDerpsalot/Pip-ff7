@@ -21,7 +21,15 @@ extends Node2D
 @export var camera_dead_zone := 0.12
 ## How steeply the camera looks down at live 3D characters on this screen (Pip, live villagers), in degrees above
 ## the ground: 22 matches the sprite renders; raise it for a screen painted from higher up. Feet stay put.
-@export_range(0.0, 89.0, 0.5) var camera_elevation := PipLive3D.ELEVATION
+## Changing it while the game runs (the Remote tree) re-aims Pip and the live villagers at once, for tuning by eye.
+@export_range(0.0, 89.0, 0.5) var camera_elevation := PipLive3D.ELEVATION:
+	set(value):
+		camera_elevation = value
+		if is_inside_tree():
+			for n: Node in get_tree().get_nodes_in_group(&"villagers") + [get_node_or_null(^"World/Pip")]:
+				var live := n.get_node_or_null(^"Live3D") if n else null
+				if live and "elevation" in live:
+					live.set(&"elevation", value)
 ## Whether the ground here is soft enough for Pip to sink into when left alone (his escalating idles, Pip.sink_after).
 ## Off where he stands on something hard, like the boardwalk's planks: he stops at lying down.
 @export var soft_ground := true
