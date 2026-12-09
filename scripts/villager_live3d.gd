@@ -18,6 +18,9 @@ const GRAIN_TEX := preload("res://assets/pip/live3d/pip_paper_grain_320.png")
 ## Pip's frame (pip_live3d.gd): 320px at orthographic size 6.4, feet at pixel (160, 276).
 const PIP_FRAME := 320.0
 
+## The camera's elevation in degrees (Screen.camera_elevation), as for Pip. Set it before adding him.
+var elevation := PipLive3D.ELEVATION
+
 ## The model, from Meshy (a .glb with a Mixamo rig).
 var model: PackedScene
 ## The frame's size in pixels: Pip's 320 times the villager's height compared with Pip's (the mole: 400).
@@ -78,7 +81,7 @@ func _ready() -> void:
 	camera.near = 0.5
 	camera.far = 80.0
 	viewport.add_child(camera)
-	camera.look_at_from_position(PipLive3D.CAMERA_AT * grow, PipLive3D.CAMERA_LOOKS_AT * grow, Vector3.UP)
+	PipLive3D.pose_camera(camera, elevation, grow)
 
 	_model = model.instantiate() as Node3D
 	_model.scale = Vector3.ONE * model_scale
