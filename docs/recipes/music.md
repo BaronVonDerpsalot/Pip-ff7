@@ -19,3 +19,11 @@ A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/musi
 ## Gotchas
 - **Filmstro renders fade in and out** (2026-12-08, M6): about a second of fade-in and seven seconds of fade-out, so the whole file can't loop. When adding a Filmstro track, cut a loop from the middle.
 - **Win: Movie Maker records the game's audio in the cloud** (2026-12-08, M6): `xvfb-run ... godot --rendering-method gl_compatibility --write-movie out.avi -s probe.gd` wrote the mixed audio, so the blend could be measured (about -35 dB ambient to -22 dB full) and listened to without the PC. When checking sound from a cloud session, try this.
+
+## Rhythm games: a recorded track in place of the generated tune
+The rhythm prototypes (`scenes/rhythm/`) play generated ChipSynth tunes, and their charts are counted in beats, so a recorded track (a licensed Filmstro render, say) drops in without touching a chart:
+1. Import the track (Ogg is best). In its import settings tick loop, and set BPM and beat count; set loop offset if the loop doesn't restart at 0. The looped part should be a whole number of bars.
+2. Open the game's scene, select its root, and under "Recorded track" set `track`, plus `track_first_beat`: the seconds from the file's start to its first downbeat, where the game's beat 0 falls. `track_bpm` can stay 0 when the import has a BPM.
+3. Run the tap-along calibration first, then play and listen: the frogs bob and the cues land on the track's beats.
+
+The frog choir's croaks still sing the generated tune's chords (`CHORDS` in `frog_choir.gd`, C Am F G); a real track needs its own chords there or they clash.

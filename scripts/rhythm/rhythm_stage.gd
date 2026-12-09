@@ -11,6 +11,16 @@ const FONT_SIZE := 44
 @export var backdrop: Texture2D
 @export_range(0.0, 1.0) var backdrop_dim := 0.45
 
+@export_group("Recorded track")
+## A recorded track (a licensed Filmstro render, say) to play instead of the game's generated tune. The charts
+## are counted in beats, so they follow any tempo. Empty: the generated tune.
+@export var track: AudioStream
+## The track's tempo in beats per minute. 0 reads it from the Ogg or MP3 import settings (BPM field).
+@export var track_bpm := 0.0
+## Seconds from the start of the file to its first downbeat, where the game's beat 0 falls.
+@export var track_first_beat := 0.0
+@export_group("")
+
 var clock: BeatClock
 ## Whether the HUD shows score and combo.
 var show_score := true
@@ -38,6 +48,15 @@ func _ready() -> void:
 	clock = BeatClock.new()
 	add_child(clock)
 	clock.beat.connect(_on_beat)
+
+
+## Starts the music: the recorded `track` if one is set, otherwise the game's generated tune.
+func play_music(song: Dictionary) -> void:
+	if track:
+		clock.use_track(track, track_bpm, track_first_beat)
+	else:
+		clock.use_song(song)
+	clock.start()
 
 
 func _on_beat(_n: int) -> void:
