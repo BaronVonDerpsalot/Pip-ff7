@@ -1,0 +1,31 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/alegreya/Alegreya.ttf" id="1_fmcdn"]
+
+[sub_resource type="FontVariation" id="FontVariation_q4r4s"]
+base_font = ExtResource("1_fmcdn")
+variation_opentype = {
+2003265652: 500
+}
+
+[resource]
+default_font = SubResource("FontVariation_q4r4s")
+default_font_size = 40
+Label/colors/font_color = Color(0.97, 0.97, 1, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.75)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 3
+UIPalette/colors/dim = Color(0.58, 0.6, 0.7, 1)
+UIPalette/colors/gold = Color(0.98, 0.84, 0.45, 1)
+UIPalette/colors/hp = Color(0.45, 0.9, 0.55, 1)
+UIPalette/colors/label = Color(0.55, 0.78, 1, 1)
+UIPalette/colors/name = Color(0.98, 0.84, 0.45, 1)
+UIPalette/colors/text = Color(0.97, 0.97, 1, 1)
+UIPalette/colors/wind = Color(0.75, 0.9, 0.35, 1)
+UIWindow/colors/bottom = Color(0.03, 0.06, 0.25, 0.94)
+UIWindow/colors/edge = Color(0.92, 0.93, 0.98, 1)
+UIWindow/colors/edge_shade = Color(0.42, 0.45, 0.58, 1)
+UIWindow/colors/top = Color(0.22, 0.32, 0.72, 0.94)
+UIWindow/constants/edge = 4
+UIWindow/constants/padding = 26
+UIWindow/constants/radius = 12

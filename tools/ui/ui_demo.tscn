@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/screens/marsh.tscn" id="1_marsh"]
+[ext_resource type="PackedScene" path="res://scenes/save_toad.tscn" id="2_toad"]
+
+[node name="UIDemo" instance=ExtResource("1_marsh")]
+
+[node name="Mole" parent="World"]
+conversation = "ui_demo_mole"
+lines_file = "res://tools/ui/ui_demo.txt"
+
+[node name="SaveToad" parent="World" instance=ExtResource("2_toad")]
+position = Vector2(1520, 960)

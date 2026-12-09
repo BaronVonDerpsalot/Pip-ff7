@@ -1,0 +1,73 @@
+extends SmokeTest
+## The menus and the dialogue box: choices parse and lead to conversations that exist, the menu's data file
+## holds everything it promises, and the pause menu opens, pages and closes on a real screen.
+
+const LINE_FILES := ["res://lines/", "res://tools/ui/"]
+
+
+func test_choice_parsing() -> void:
+	var c := DialogueBox.parse_choice("> Yes, sorry. -> mole_sorry")
+	check(c.text == "Yes, sorry." and c.goto == "mole_sorry", "choice with a target parsed as %s" % c)
+	c = DialogueBox.parse_choice(">(Say nothing.)")
+	check(c.text == "(Say nothing.)" and c.goto == "", "choice without a target parsed as %s" % c)
+
+
+## Every "-> conversation" in a lines file names a conversation in the same file.
+func test_choice_targets_exist() -> void:
+	var header := RegEx.create_from_string("^==\\s*(\\S+)")
+	for dir: String in LINE_FILES:
+		for f in DirAccess.get_files_at(dir):
+			if not f.ends_with(".txt"):
+				continue
+			var path: String = dir + f
+			for id in _conversations(path, header):
+				for line: Dictionary in DialogueBox.load_conversation(id, path):
+					for choice: Dictionary in line.choices:
+						if choice.goto != "":
+							check(not DialogueBox.load_conversation(choice.goto, path).is_empty(),
+									"%s: choice '%s' in %s goes to missing conversation %s" % [path, choice.text, id, choice.goto])
+
+
+func test_menu_data() -> void:
+	var d := Inventory.data()
+	check(d.has_section("start"), "lines/menu.cfg has no [start]")
+	for id: String in (d.get_value("start", "items", {}) as Dictionary):
+		check(d.has_section("item." + id), "starting item %s has no [item.%s]" % [id, id])
+	for id: String in d.get_value("start", "party", []):
+		check(d.has_section("party." + id), "party member %s has no [party.%s]" % [id, id])
+	check(not Inventory.fart_ids().is_empty(), "lines/menu.cfg has no fart abilities")
+	check(UIStyle.theme().default_font != null, "the UI theme has no font")
+
+
+func test_menu_opens_on_a_screen() -> void:
+	var menu := get_node_or_null("/root/PauseMenu") as GameMenu
+	check(menu != null, "no PauseMenu autoload")
+	if menu == null:
+		return
+	var screen: Node = load("res://scenes/screens/marsh.tscn").instantiate()
+	var old := get_tree().current_scene
+	get_tree().root.add_child(screen)
+	get_tree().current_scene = screen
+	await frames(3)
+	check(menu.can_open(), "the menu can't open on the marsh")
+	menu.open()
+	await frames(2)
+	check(get_tree().paused, "the menu didn't pause the game")
+	for page: int in [GameMenu.Page.ITEMS, GameMenu.Page.FARTS, GameMenu.Page.STATUS, GameMenu.Page.SAVE]:
+		menu._show(page)
+		await frames(2)
+	menu.close()
+	await frames(2)
+	check(not get_tree().paused, "closing the menu didn't unpause")
+	get_tree().current_scene = old
+	screen.queue_free()
+	await frames(2)
+
+
+func _conversations(path: String, header: RegEx) -> Array[String]:
+	var out: Array[String] = []
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		var m := header.search(line.strip_edges())
+		if m:
+			out.append(m.get_string(1))
+	return out
