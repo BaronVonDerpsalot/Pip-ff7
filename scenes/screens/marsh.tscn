@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://6cvlkh74cxp1"]
 [ext_resource type="Script" uid="uid://cde3qib3uf8rc" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/footprints.gd" id="look_footprints"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/marsh_depth.png" id="depth_map"]
 [ext_resource type="Texture2D" uid="uid://cf60cr7m26hor" path="res://assets/screens/marsh/marsh_willow_bg.jpg" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
@@ -383,6 +384,9 @@ material = SubResource("motion_sway_mat_23")
 position = Vector2(309, 1005)
 texture = ExtResource("motion_sway_23")
 centered = false
+
+[node name="Footprints" type="Node2D" parent="."]
+script = ExtResource("look_footprints")
 
 [node name="World" type="Node2D" parent="." unique_id=1469137363]
 y_sort_enabled = true
