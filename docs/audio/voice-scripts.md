@@ -181,13 +181,169 @@ No words. Three of each, all a bit different, with a second's gap between. Skip 
 
 ---
 
+## Round two: gibberish scripts
+
+The first takes were real English, and the babble gave away too much of it whenever it played more than a syllable or two. These scripts are the same scenes in gibberish. Each line has its meaning underneath in brackets: act the meaning, say the gibberish. The words don't need to be read perfectly. If you trip, say something else that sounds like it and keep acting.
+
+- A few little words come back often, so it starts to feel like a language: **ba** (the), **en** (and), **ob** (of), **ti** (to), **zu** (you), **mi** (I or me), **mip** (my), **na** (no or not), **ish** (is), **dor** (there), **bosh** (they), **hoo-ba** (who).
+- Spelling: **zh** as in treasure, **dh** as in this, **th** as in thin, **oo** as in moon, **yoo** as in music. Everything else as it looks.
+- Lines 11 to 13 of each block are tongue-twisters to catch consonant clusters (spl, str, skr, shr and friends). Say them in the block's mood, as if they meant something.
+- Record exactly as before: one take per block, the mood word in the file name, into `kept-assets\voice\gibberish\`. The noises from round one are kept, so there's no need to redo them. `build_banks.py` reads both folders, and a gibberish bank replaces the English bank of the same mood.
+
+### 1. Neutral
+
+A helpful villager giving directions.
+
+1. Brindle ob ba wassock, flim pash ba thurrow, en skwelchy noy ti lorp. *(Over the bridge, past the willow, then left at the squelchy bit.)*
+2. Oldo Mumble keppa sa loppins unda floo, nesky jarra bumbits. *(Old Mole keeps his lollies under the floor, next to a jar of buttons.)*
+3. Evvy wella blong Oldo Welfa. Neeby zhoo vistik, dhoba. *(Every well is the Wellfellow's. Nobody's seen him, though.)*
+4. Minda gooshes bai pondle. Ooshly fine, bat Thurzhy bosh grump. *(Mind the geese by the pond. Usually fine, but grumpy on Thursdays.)*
+5. Markit? Splee oy-wa, pash ba toady wiv ba graffo hat. *(The market? That way, past the toad with the huge hat.)*
+6. Fairlins glimmer tikka-tok wiv ba moozik, so floh ba toon. *(The fairies' lights flicker with the music, so follow the tune.)*
+7. Wee mezhla ba ranyo in thimbits. Thrisp thimbits? Splendo yeer. *(We measure the rain in thimbles. Three? A splendid year.)*
+8. Turna brassy weel, pully roap, en ba drawbig skweeks dow. *(Turn the wheel, pull the rope, and the drawbridge squeaks down.)*
+9. Yor choyss, bat avoy ba noysy endle. Ba boardy's pyoor dair. *(Your choice, but avoid the noisy end. The boards are poor there.)*
+10. Hee-yar: fawla bumbits, pinecob, en hoffa biskle. Soz! *(Here: four buttons, a pine cone and half a biscuit. Sorry!)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+### 2. Happy and excited
+
+Bouncing on the spot.
+
+1. Eyska krim! Dair-ish eyska krim! Tubbo grandee, jus spluffin in ba grazz! *(Ice cream! There's ice cream! A whole tub, just sitting in the grass!)*
+2. Hoo-raya, brindle wurko! Lookit, boing boing, na wobbo! *(Hooray, the bridge works! Look, I'm bouncing and it doesn't wobble!)*
+3. Neffa spied so menny flitterbugs! Starrlo cum dow fo partee! *(Never seen so many fireflies! Like the stars came down to party!)*
+4. Thrisp cheerz fo Sanky Ondril, prakky splashoo en glorio gutterz! *(Three cheers for Saint Ondril, patron of splashes and glorious gutters!)*
+5. Hoo-ba fownd ba trezhla? Mee! Unda skwodgy mushrim! *(Guess who found the treasure? Me! Under a squashy mushroom!)*
+6. Feestin tonyo: pyzos, plumbles, crumbo cheeza, en bukko sprowtz! *(A feast tonight: pies, plums, crumbly cheese and a bucket of sprouts!)*
+7. Zu kimba! Pyoorla joy! Bestest tingle sinss ba floodle! *(You came back! Pure joy! Best thing since the big flood!)*
+8. Bring zu drumbits, bring zu flootles, bring zu grandoo! Evvybuddo! *(Bring your drums, your flutes, your grandad! Everybody!)*
+9. Moozik plingo, lightsy twinklin, en froglins dancey-dance! *(The music's playing, the lights twinkle, and the frogs are dancing!)*
+10. Brillo! Abso-brillo! Agga, bat loudo, wiv fevvers! *(Brilliant! Do it again, but louder, with feathers!)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+### 3. Sad
+
+Quiet, slow, a lump in the throat.
+
+1. Ee gonna. Pakka liddo baggle, walkoff inna fogga. Na werd. *(He's gone. Packed his bag and walked into the fog. Not a word.)*
+2. Mi yoosta singo evvy mornle. Na rememba ba lasso tyme. *(I used to sing every morning. Can't remember the last time.)*
+3. Lightses wenna owt, wun bai wun. Neeby kimba ti lighta. *(The lights went out one by one. Nobody came to light them.)*
+4. Shee leffa scarfo on hookit bai ba doorla. Na moova. *(She left her scarf on the hook by the door. I can't move it.)*
+5. Onli brokko cuppa. Bat ish mip muvva's. Mi trezhla it. *(Only a broken cup. But it was my mother's. I treasured it.)*
+6. Wee wayta bai wella, neer ba chessno. Ranyo jus kep fallo. *(We waited by the well, near the chestnut. The rain kept falling.)*
+7. Neeby vizza jettle now. Boardies soffo, roapses rotta thru. *(Nobody visits the jetty now. The boards are soft, the ropes rotted.)*
+8. Pyoor tingle. Sitta dor so longo, mossle growa ova sa shooz. *(Poor thing. He's sat there so long, the moss grew over his shoes.)*
+9. Mi giva evvy toy en loppin, jus ti heera dat skweeky laffle. *(I'd give every toy and lolly to hear that squeaky laugh.)*
+10. Neffa mynd. Leeva. Troolo. Na matta now. *(Never mind. Leave it. Truly. It doesn't matter now.)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+### 4. Angry and grumpy
+
+Stompy, sharp, spitting consonants.
+
+1. Hoo-ba leffa frogspoggle on mip doorstep? AGGA! *(Who left frogspawn on my doorstep? Again!)*
+2. Gerroffa mip turnips, zu grubbo liddo pawzles! *(Get off my turnips, you grubby little paws!)*
+3. NA, mi na "cheer up". Dreddo week, mip kneez akka, en neeby askz! *(No, I won't "cheer up". Dreadful week, knees ache, and nobody asks!)*
+4. Twelvo skwirrels. TWELVO! Stompo on mip thatched roofle at thrisp inna mornle! *(Twelve squirrels! Stomping on my thatched roof at three in the morning!)*
+5. Dat goosh nudged mi inna pondle! Wun more en mi writa STRONGLO letta! *(That goose nudged me into the pond! Once more and I'm writing a strong letter!)*
+6. Na shrugga at mi! Zu skwasha ba strawbles, en mi shoor zu thinka funni! *(Don't shrug at me! You squashed the strawberries, and I'm sure you think it's funny!)*
+7. Dis brindle bilda PROPPO, bai proppo bildaz! Na dis flimzo nonsenz! *(This bridge was built properly, by proper builders! Not this flimsy nonsense!)*
+8. Wossa smello? Ish ZU? Disgusto! Oppa windle! *(What's that smell? Was that you? Disgusting! Open a window!)*
+9. Lezhla, bosh calla. LEZHLA! Mi askz quieto, getta marsh fulla fairlins! *(Leisure, they call it! I ask for quiet and get a marsh full of fairies!)*
+10. OWT! Owta mip gardle, en takka zu noysy drumbo en zu spoonzles! *(Out! Out of my garden, and take your noisy drum and your spoons!)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+### 5. Scared
+
+Whispering, then panicking.
+
+1. Zu heera dat? Sumfo moova inna reedles. Sumfo GRANDEE. *(Did you hear that? Something moved in the reeds. Something big.)*
+2. Na go neer ba wotta. Pleezo. Sumfo livva dow dor. *(Don't go near the water. Please. Something lives down there.)*
+3. Ish darko, ish coldo, en mi fairly shoor ba treez wotcha. *(It's dark, it's cold, and I'm fairly sure the trees are watching.)*
+4. Footprintses bai wella dis mornle. Hyoojo wunz. Wiv clawzles. *(Footprints by the well this morning. Huge ones. With claws.)*
+5. Shh! Keepa still. Breeva kwieto, maybo ish jus shuffla pash. *(Shh! Keep still. Breathe quietly, maybe it'll just shuffle past.)*
+6. Na yoozhla noyz! Wy ish ba fogga purpo? Fogga na purpo! *(That's not a usual noise! Why is the fog purple? Fog isn't purple!)*
+7. Mi na skarra. Mi jus... standa bahindo zu. Strategicko. *(I'm not scared. I'm just standing behind you. Strategically.)*
+8. Runna! Na skreem, jus RUNNA! Ova brindle, kwikko, bifor ish snappa! *(Run! Don't scream, just run! Over the bridge, quick, before it snaps!)*
+9. Hullo? Hoo-ba dor? Mi gotta stikko, en mi na fraida wava! *(Hello? Who's there? I've got a stick and I'm not afraid to wave it!)*
+10. Oh na, oh na, oh na. Lantle goin owt. Stay togevvo! *(Oh no. The lantern's going out. Stay together!)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+### 6. Sly and sneaky
+
+Leaning in, low, very pleased with yourself.
+
+1. Psst. Ova heer. Mi winked, zu spy? Wanna bya slytly yoozed crownle? *(Psst. Over here. I winked, did you see? Want to buy a slightly used crown?)*
+2. Neeby needa knowz bowt ba missin pyzo. Ow liddo seekrit. *(Nobody needs to know about the missing pie. Our little secret.)*
+3. Ob korz ish proppo trezhla. Dis onnest fayzo lie? *(Of course it's real treasure. Would this honest face lie?)*
+4. Shalla jus borro ba keyz? Putta bakko. Probbo. *(Shall we just borrow the key? We'll put it back. Probably.)*
+5. Mi happa knowz wair ba mayo hydes sa biskles. Fo smollo fee. *(I know where the mayor hides his biscuits. For a small fee.)*
+6. Tippy-toe, tippy-toe. Skweeza thru ba gappo, avoy ba creaky boardle. *(Tiptoe. Squeeze through the gap, avoid the creaky board.)*
+7. Distrakka ba guardle wiv songlo, en mi slippa rown ba bakko. *(Distract the guard with a song, and I'll slip round the back.)*
+8. Bosh na stollo. Bosh RESKYOOD. Fromma very tydo shelf. *(They're not stolen. They're rescued. From a very tidy shelf.)*
+9. Bitweena zu en mi, ba Convoco na vota fo thirto yeerz. *(Between you and me, the Convocation hasn't voted in thirty years.)*
+10. Pyoorla lukko, mi shoor. Na dysso mi swappa. Playa agga? *(Pure luck, I'm sure. Nothing to do with the dice I swapped. Again?)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+### 7. Sleepy
+
+Half awake, yawning through words.
+
+1. Mmm. Fyvo more minnits. Maybo sikko.
+2. Ish mornle? Na be. Ba sunno barely wakko. *(Is it morning? Can't be. The sun's barely awake.)*
+3. Mi havva luvly dreemo... warma baffle... fulla custid. *(I was having a lovely dream... a warm bath full of custard.)*
+4. Jus resta mip eyez heer. Na sleepo. Resta. *(Just resting my eyes here. Not sleeping. Resting.)*
+5. Hoo-ba hummin? Ish very soovo. Very... soovo. *(Who keeps humming? It's very soothing.)*
+6. Wakka mi wenna soopo ready. Or ba wurld endz. Whichevvo. *(Wake me when the soup's ready. Or the world ends. Whichever.)*
+7. Blankit all twisto rown mip feet, laika sleepy snakel. Annoyo. *(My blanket's twisted round my feet like a sleepy snake. Annoying.)*
+8. Froglins croaka lullabye, en ba boardy rokko. So cozzo. *(The frogs croak a lullaby, the boardwalk rocks. So cosy.)*
+9. Soz, wair mi? Sumfo bowt trezhla boatle? Plezhla boatle? Shoor. *(Sorry, where was I? A treasure boat? A pleasure boat? Sure.)*
+10. Nytey nyte, flitterbugs. Turna zu glowo dow, dair's goodo ladz. *(Night night, fireflies. Turn your glow down, good lads.)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+### 8. Surprised
+
+Big double-takes.
+
+1. Wo? Talko skwirrel? Sinss WENNA? *(What? A talking squirrel? Since when?)*
+2. Whoa! Wair dis eyska krim kimba fromma? *(Whoa! Where did all this ice cream come from?)*
+3. Zu jokko. Ba mayo ish FROGGLE? Ba whole tyme? *(You're joking. The mayor's a frog? The whole time?)*
+4. Goodniz mi, ish ENORMO! Mi forta teacup-syzo! *(Goodness, it's enormous! I thought it'd be teacup-sized!)*
+5. Wayta, wayta, wayta. Zu bilda shippo outta SPOONZLES? *(Wait. You built a ship out of spoons?)*
+6. Hang onna, ish MIP hatto! Howza zu getta mip hatto? Wy fulla jammo? *(Hang on, that's my hat! How did you get it? Why's it full of jam?)*
+7. Ish oppa! Thrisp hundro yeerz, en ba doorla jus OPPA! *(It opened! Three hundred years, and the door just opened!)*
+8. Oh! Oh mi! Whole villij unda ba lakko, wiv plezhla gardle! *(Oh my! A whole village under the lake, with a pleasure garden!)*
+9. Huh. Na expekka ba brindle ti singo. Zu shoor ish na noyzy burdle? *(Huh. Didn't expect the bridge to sing. Sure it's not a noisy bird?)*
+10. Na way. NA WAY! Zu fownd it, zu absoluto marvo! *(No way! You actually found it, you absolute marvel!)*
+11. Splee spronga strabbo skrimble, shrimpo snurgel, smaydha swibble! *(A tongue-twister: say it in the mood, mean whatever you like.)*
+12. Twonk! Prayla trink, krabba froojay, blair kweelo thrung, glib plodder klob! *(Same again.)*
+13. Grubba drib brindle, flitchy skwee slab, fyoo chooba dwerng! *(Same again.)*
+
+
+---
+
 ## The babble tool
 
 Built on 9 December 2026 from the first takes (neutral, happy, grumpy and all the noises).
 
 - `tools/voice/build_banks.py <raw folder> assets/voice` reads every take in the raw folder and picks its bank from a word in the file name: a mood (neutral, happy, grumpy or angry, sad, scared, sly, sleepy, surprised) or a noise (laugh, gasp, sigh, hmm, effort, pain, little, body). Two takes of the same bank are joined. It cuts speech into syllable-sized units at the dips in loudness, and noises into whole noises at the silences. Speech banks keep each recorded phrase whole. Then it writes one `.ogg` and one `.json` index per bank for each character in `assets/voice/presets.json`, with the pitch and formants shifted by Praat's "Change gender". It needs `pip install praat-parselmouth soundfile numpy` and ffmpeg. A run takes about a minute.
 - `presets.json` sets each character's pitch, formant, range, speed and default mood. Pitch, formant and range are baked into the banks, so after changing them, run the tool again. Speed and mood are read live.
-- `scripts/babble.gd` (`Babble`) speaks a line by playing runs of three to five neighbouring units straight from one recorded phrase, so most of what you hear is continuous speech. The run edges fade, and each run fades out under the start of the next, because cutting at the units' own edges sounded stunted. It uses about one unit per four or five letters, pauses at commas and full stops, ends a question on a rising unit, and ends other lines on the natural tail of a recorded phrase. `react(character, "laughs")` plays one noise.
+- `scripts/babble.gd` (`Babble`) speaks a line by playing runs of one to two neighbouring units (three to five sounded smoother but gave away the English; with gibberish takes, longer runs should be safe) straight from one recorded phrase, so syllables keep their natural joins. The run edges fade, and each run fades out under the start of the next, because cutting at the units' own edges sounded stunted. It uses about one unit per four or five letters, pauses at commas and full stops, ends a question on a rising unit, and ends other lines on the natural tail of a recorded phrase. `react(character, "laughs")` plays one noise.
 - `DialogueBox` babbles every line whose speaker has a preset (the name, lowercased: "Mole" uses `mole`). When the box advances, the line before is cut off.
 - A mood that hasn't been recorded yet falls back to the character's default mood. Lines don't carry a mood yet, so each character speaks in its default one.
 
