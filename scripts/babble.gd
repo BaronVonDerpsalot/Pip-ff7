@@ -135,7 +135,7 @@ static func _clauses(text: String) -> Array[Dictionary]:
 	return out
 
 
-## Plans `count` units as runs (Vector2i first..last index) of 3 to 5 neighbours from one recorded
+## Plans `count` units as runs (Vector2i first..last index) of 1 to 2 neighbours from one recorded
 ## phrase, so most of what plays is continuous speech. The last run ends on a unit that rises for a
 ## question and ends a recorded phrase otherwise.
 static func _plan(units: Array, count: int, end: String) -> Array[Vector2i]:
@@ -148,7 +148,7 @@ static func _plan(units: Array, count: int, end: String) -> Array[Vector2i]:
 	var ender: int = enders.pick_random() if not enders.is_empty() else randi() % units.size()
 	var left := count
 	while left > 0:
-		var n := mini(randi_range(3, 5), left)
+		var n := mini(randi_range(1, 2), left)
 		left -= n
 		var last := ender if left == 0 else randi() % units.size()
 		var first := last

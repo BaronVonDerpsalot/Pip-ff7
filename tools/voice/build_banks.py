@@ -1,7 +1,10 @@
 """Turn Mike's raw voice takes into babble banks for the game (Sims-style gibberish).
 
 Run by hand, not used by the game:
-    python tools/voice/build_banks.py ../kept-assets/voice/raw assets/voice
+    python tools/voice/build_banks.py ../kept-assets/voice/raw [../kept-assets/voice/gibberish] assets/voice
+
+With several raw folders, a bank found in a later folder replaces the same bank from an earlier one
+(so gibberish takes replace the English ones of the same mood, and the noises carry over).
 
 For every character in assets/voice/presets.json it pitch- and formant-shifts each take
 (Praat's "Change gender", via parselmouth), cuts it into syllables (speech moods) or into
@@ -187,15 +190,16 @@ def write_bank(snd: parselmouth.Sound, units: list[dict], ogg: Path, gap: float 
 
 
 def main() -> None:
-    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    raws, out = [Path(a) for a in sys.argv[1:-1]], Path(sys.argv[-1])
     presets = json.loads((out / "presets.json").read_text())["characters"]
-    takes = sorted(p for p in raw.iterdir() if p.suffix.lower() in (".m4a", ".wav", ".mp3", ".flac", ".ogg"))
     sounds, cuts = {}, {}
-    for p in takes:
-        bank, speech = bank_for(p.stem)
-        snd = load(p)
-        sounds.setdefault(bank, []).append((snd, speech))
-        print(f"{p.name} -> {bank}")
+    for raw in raws:
+        found: dict[str, list] = {}
+        for p in sorted(p for p in raw.iterdir() if p.suffix.lower() in (".m4a", ".wav", ".mp3", ".flac", ".ogg")):
+            bank, speech = bank_for(p.stem)
+            found.setdefault(bank, []).append((load(p), speech))
+            print(f"{raw.name}/{p.name} -> {bank}")
+        sounds.update(found)
     for name, preset in presets.items():
         folder = out / name
         folder.mkdir(parents=True, exist_ok=True)
