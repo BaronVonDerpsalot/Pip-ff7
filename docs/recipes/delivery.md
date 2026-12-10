@@ -17,7 +17,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Wind
 Then zip each one. For the web build, zip the *contents* of `site/` so `index.html` sits at the top of the zip: `../builds/web/pip-ff7-web.zip`. For Windows, zip the .exe: `../builds/windows/pip-ff7-windows.zip`.
 
 ## One-click builds
-(Build scripts lifted from the other account's draft PR 94; its GitHub workflow isn't on main.)
+(Build scripts lifted from the other account's draft PR 94. GitHub also builds both on every game push to main: `recipes/ci.md`.)
 - **On the PC:** double-click `tools/build/build.bat`. It imports, exports both builds, zips them as above and opens `builds/`. It finds Godot as `C:\Games\Godot\Godot_v4.7*_win64_console.exe`; anywhere else, `set GODOT=<full path to the console exe>` in a terminal first and run it from there.
 - **In a cloud thread or on Linux:** `GODOT=<godot binary> tools/build/build.sh [out_dir]` does the same (out_dir defaults to `../builds`). Get the binary and only the templates the presets use (`web_nothreads_*`, `windows_*_x86_64*`, `version.txt`, `icudt_godot.dat`) from the 4.7.2-stable release on github.com/godotengine/godot-builds, check them against its `SHA512-SUMS.txt`, and unzip the templates into `~/.local/share/godot/export_templates/4.7.2.stable/`. Copy the repo without `.git` to `/tmp` first, since the import dirties tracked files. Both exports take under a minute.
 

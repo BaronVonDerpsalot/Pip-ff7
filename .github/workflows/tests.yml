@@ -1,0 +1,51 @@
+# Smoke tests (tests/run_tests.tscn) on every push to any branch, and on "Run workflow" in the Actions tab.
+# Reports only: no branch protection or required checks, so a red cross never stops a push (DECISIONS, 2026-12-10).
+# How-to: docs/recipes/ci.md.
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT: ${{ github.workspace }}/../godot/godot
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      # No LFS: only .ogv loops would go through it and the repo has none; it would spend the 1 GB/month quota.
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Get Godot
+        uses: ./.github/actions/godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+
+      # Two imports: the first on a fresh checkout logs "Failed loading resource" for files made during it.
+      - name: Import
+        run: |
+          "$GODOT" --headless --path . --import > import.log 2>&1 || { tail -50 import.log; exit 1; }
+          "$GODOT" --headless --path . --import > import.log 2>&1 || { tail -50 import.log; exit 1; }
+
+      # The timeout stops a run that never quits (a scene that swaps the tree out from under the runner).
+      - name: Smoke tests
+        run: |
+          status=0
+          timeout 15m "$GODOT" --headless --path . res://tests/run_tests.tscn > test-output.txt 2>&1 || status=$?
+          cat test-output.txt
+          {
+            echo '### Smoke tests'
+            echo '```'
+            grep -E '^(PASS|FAIL|        [^ (]|[0-9]+ passed)' test-output.txt || echo "No results: Godot stopped early (exit $status)."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
