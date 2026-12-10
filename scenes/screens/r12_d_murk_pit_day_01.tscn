@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_day_01/r12_d_murk_pit_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_day_01/r12_d_murk_pit_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_day_01/auto/r12_d_murk_pit_day_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_day_01/auto/r12_d_murk_pit_day_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_day_01/auto/r12_d_murk_pit_day_01_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_day_01/auto/r12_d_murk_pit_day_01_reeds_4.png" id="auto_reeds_4"]
+
+[node name="R12DMurkPitDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 398.0
+far_height = 52.6
+near_y = 1075.0
+near_height = 219.1
+metadata/bulk = true
+metadata/story_id = "r12_d_murk_pit_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(886, 857)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(805, 169)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(281, 701)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(721, 770)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1185, 831)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(95, 692, 103, 700, 120, 704, 126, 722, 142, 722, 165, 733, 160, 742, 138, 747, 115, 741, 106, 753, 108, 766, 126, 782, 149, 784, 164, 797, 165, 807, 157, 823, 161, 841, 171, 843, 193, 819, 219, 822, 233, 833, 235, 842, 226, 855, 197, 866, 204, 878, 210, 878, 251, 849, 272, 849, 285, 839, 290, 827, 301, 827, 318, 839, 389, 865, 406, 861, 416, 864, 437, 881, 431, 902, 438, 917, 437, 929, 471, 947, 512, 932, 524, 921, 524, 915, 510, 906, 510, 887, 531, 870, 547, 880, 574, 884, 593, 881, 615, 889, 655, 887, 671, 897, 688, 893, 698, 897, 792, 893, 812, 900, 817, 906, 811, 941, 818, 950, 818, 964, 839, 968, 865, 990, 907, 989, 922, 1004, 922, 1013, 916, 1019, 873, 1024, 868, 1047, 849, 1064, 852, 1080, 883, 1080, 893, 1068, 908, 1072, 912, 1080, 923, 1080, 938, 1063, 950, 1080, 1023, 1080, 1035, 1066, 1044, 1071, 1046, 1080, 1061, 1080, 1062, 1072, 1042, 1059, 1050, 1044, 1048, 1037, 1001, 1014, 992, 994, 967, 996, 952, 986, 956, 976, 976, 969, 990, 972, 1003, 983, 1028, 965, 1049, 939, 1046, 910, 1051, 905, 1075, 902, 1086, 896, 1101, 902, 1136, 895, 1164, 914, 1206, 913, 1219, 907, 1232, 887, 1244, 881, 1275, 883, 1334, 867, 1415, 862, 1437, 852, 1452, 852, 1482, 841, 1496, 842, 1522, 827, 1544, 803, 1556, 810, 1577, 810, 1582, 815, 1579, 835, 1599, 848, 1630, 839, 1646, 819, 1660, 822, 1668, 816, 1671, 793, 1706, 758, 1717, 725, 1722, 720, 1738, 718, 1740, 702, 1728, 675, 1735, 668, 1750, 669, 1763, 660, 1769, 613, 1725, 598, 1725, 590, 1737, 579, 1735, 570, 1728, 565, 1709, 565, 1701, 559, 1706, 542, 1678, 512, 1666, 508, 1621, 508, 1615, 502, 1617, 487, 1612, 482, 1587, 484, 1577, 470, 1550, 468, 1531, 455, 1508, 448, 1466, 445, 1438, 428, 1376, 417, 1360, 420, 1345, 406, 1332, 402, 1276, 399, 1250, 409, 1183, 398, 1118, 394, 1113, 401, 1123, 405, 1191, 410, 1255, 425, 1286, 425, 1342, 442, 1373, 444, 1385, 460, 1409, 468, 1421, 479, 1457, 488, 1475, 504, 1509, 517, 1562, 559, 1584, 591, 1584, 608, 1574, 618, 1573, 627, 1585, 633, 1589, 642, 1578, 655, 1577, 677, 1548, 688, 1499, 734, 1458, 756, 1408, 773, 1393, 787, 1256, 802, 1234, 815, 1217, 814, 1195, 824, 1183, 818, 1136, 818, 1036, 826, 970, 837, 955, 828, 919, 823, 716, 817, 681, 811, 582, 810, 561, 816, 482, 809, 413, 787, 405, 776, 375, 763, 366, 748, 344, 732, 312, 717, 298, 719, 286, 695, 252, 679, 251, 671, 240, 658, 236, 620, 250, 610, 245, 590, 281, 553, 338, 521, 346, 498, 399, 474, 419, 454, 456, 452, 531, 430, 639, 409, 691, 407, 719, 400, 766, 400, 778, 389, 776, 383, 758, 379, 674, 378, 565, 395, 536, 385, 490, 397, 462, 412, 389, 424, 357, 442, 325, 439, 288, 452, 285, 466, 260, 479, 198, 492, 187, 504, 162, 512, 150, 534, 116, 543, 120, 557, 116, 577, 141, 603, 145, 624, 132, 632, 100, 634, 101, 648, 95, 660, 101, 673)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

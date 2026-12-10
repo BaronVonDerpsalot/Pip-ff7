@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_tub_nest_afternoon_01/r12_d_tub_nest_afternoon_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_tub_nest_afternoon_01/r12_d_tub_nest_afternoon_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_tub_nest_afternoon_01/auto/r12_d_tub_nest_afternoon_01_tree_trunk_1.png" id="auto_tree_trunk_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_tub_nest_afternoon_01/auto/r12_d_tub_nest_afternoon_01_tree_trunk_2.png" id="auto_tree_trunk_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_tub_nest_afternoon_01/auto/r12_d_tub_nest_afternoon_01_tree_trunk_3.png" id="auto_tree_trunk_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_tub_nest_afternoon_01/auto/r12_d_tub_nest_afternoon_01_tree_trunk_4.png" id="auto_tree_trunk_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_tub_nest_afternoon_01/auto/r12_d_tub_nest_afternoon_01_tree_trunk_5.png" id="auto_tree_trunk_5"]
+
+[node name="R12DTubNestAfternoon01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 825.0
+far_height = 64.8
+near_y = 1075.0
+near_height = 150.9
+metadata/bulk = true
+metadata/story_id = "r12_d_tub_nest_afternoon_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(955, 1037)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_tree_trunk_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(773, 508)
+texture = ExtResource("auto_tree_trunk_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(181, 535)
+texture = ExtResource("auto_tree_trunk_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1771, 605)
+texture = ExtResource("auto_tree_trunk_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(69, 616)
+texture = ExtResource("auto_tree_trunk_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1616, 619)
+texture = ExtResource("auto_tree_trunk_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(850, 874, 842, 891, 846, 900, 890, 921, 936, 955, 931, 965, 866, 972, 843, 987, 859, 1003, 855, 1034, 861, 1040, 882, 1046, 905, 1060, 926, 1056, 944, 1064, 952, 1080, 1107, 1080, 1114, 1058, 1112, 1051, 1066, 1045, 1040, 1029, 1000, 1020, 993, 1012, 991, 999, 1004, 986, 1007, 964, 1015, 958, 1031, 960, 1041, 956, 1039, 950, 1026, 943, 1025, 932, 999, 924, 957, 922, 949, 916, 947, 907, 932, 901, 931, 895, 937, 888, 957, 880, 1002, 845, 1000, 838, 967, 828, 961, 820, 962, 805, 923, 819, 937, 835, 932, 844, 912, 848, 887, 863, 857, 867)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.15

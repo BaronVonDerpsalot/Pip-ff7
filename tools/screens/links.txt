@@ -128,10 +128,12 @@ r23_a_orchard_night_01:top r23_wall_approach_morning_01:left
 r23_fork_morning_01:top r23_b_tunnel_mouth_morning_01:bottom
 r23_b_tunnel_mouth_morning_01:top r23_b_tunnel_midday_01:bottom
 r23_b_tunnel_midday_01:top r23_b_tunnel_blocked_afternoon_01:bottom
-r23_b_tunnel_blocked_afternoon_01:top r23_b_clearing_day_01:bottom
-r23_b_tunnel_midday_01:left r23_b_clearing_day_01:left guess
-r23_b_clearing_day_01:top r23_b_grey_tunnel_dusk_01:bottom
-r23_b_clearing_day_01:right r23_d_fungus_lantern_dusk_01:left guess
+# r23_b_clearing_day_01 is out of the chain until it is re-masked: SAM found only the dirt strip at the back, so
+# its four exits sat on top of each other and Pip bounced (2026-12-10). Put these back after the re-mask.
+# r23_b_tunnel_blocked_afternoon_01:top r23_b_clearing_day_01:bottom
+# r23_b_tunnel_midday_01:left r23_b_clearing_day_01:left guess
+# r23_b_clearing_day_01:top r23_b_grey_tunnel_dusk_01:bottom
+# r23_b_clearing_day_01:right r23_d_fungus_lantern_dusk_01:left guess
 r23_b_grey_tunnel_dusk_01:top r23_b_tunnel_exit_morning_01:bottom
 r23_b_tunnel_exit_morning_01:top r23_wall_approach_morning_01:bottom
 r23_fork_morning_01:right r23_c_terraces_morning_01:left
@@ -141,6 +143,15 @@ r23_c_terraces_wilt_afternoon_01:top r23_c_scarecrows_dusk_01:bottom
 r23_c_scarecrows_dusk_01:top r23_wall_approach_morning_01:right
 r23_wall_wilt_afternoon_01:right r23_vine_gap_day_01:left guess
 r23_d_shed_day_01:right r23_d_marrow_tunnel_afternoon_01:left guess
+
+# Side routes, from their route text and Story Room order (2026-12-10, cloud). Only links that don't land on an
+# edge another link already uses; dead-end side screens and interiors whose door isn't placed stay on the index.
+r12_d_ferry_crossing_afternoon_01:top r12_d_fungus_shadow_day_01:left guess
+h2_sluice_gate_side_morning_01:right h2_sluice_gate_night_01:left guess
+h2_sluice_gate_night_01:right h2_rope_walkways_day_01:left guess
+r23_d_marrow_tunnel_afternoon_01:right r23_d_overgrown_cart_day_01:bottom guess
+r23_d_overgrown_cart_day_01:top r23_d_wilted_flower_bridge_day_01:left guess
+r23_d_wilted_flower_bridge_day_01:right r23_d_camp_night_01:bottom guess
 
 # Variants for hub 1 onward.
 variant h1_approach_dusk_01 h1_approach_afternoon_01
@@ -177,3 +188,4 @@ variant r23_c_terraces_top_dusk_01 r23_c_terraces_morning_01
 variant r23_d_overgrown_cart_night_01 r23_d_overgrown_cart_day_01
 variant r23_vine_gap_grown_day_01 r23_vine_gap_day_01
 variant r23_d_camp_dawn_01 r23_d_camp_night_01
+variant r12_d_murk_pit_night_01 r12_d_murk_pit_day_01

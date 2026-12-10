@@ -270,7 +270,7 @@ to_entry = &"top"
 
 [node name="top_85" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(151, 365, 218, 365, 218, 421, 151, 421)
+polygon = PackedVector2Array(134, 365, 234, 365, 234, 421, 134, 421)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_light_in_mist_morning_01.tscn"
 to_entry = &"bottom"
