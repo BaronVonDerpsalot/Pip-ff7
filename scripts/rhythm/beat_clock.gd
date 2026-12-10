@@ -8,6 +8,11 @@ extends Node
 ##
 ## Use: add it, set `song` (ChipSynth.render) or `stream` + `bpm`, call start(). Read `beat_now()` when an input
 ## arrives and compare it with the note's beat through `judge()`. `beat` fires once per whole beat for visuals.
+##
+## It can also follow a player something else owns (`follow`), which is how the layered Music keeps time:
+## then it never plays or stops anything. `audio_time()` is where the mix itself is, without the output
+## latency or the player's calibration: use it to schedule sounds against the music, since a sound started
+## now goes through the same latency as the music.
 
 ## Fires as each whole beat is heard (n counts from 0, keeps counting through loops).
 signal beat(n: int)
@@ -32,6 +37,10 @@ var player: AudioStreamPlayer
 var running := false
 ## Beats per loop of the stream (0 = it doesn't loop).
 var loop_beats := 0.0
+## The loop's length in seconds, when the stream's own length isn't it (0 = use the stream's).
+var loop_length := 0.0
+
+var _following := false
 
 var _last_beat := -1
 var _started_usec := 0
@@ -61,9 +70,31 @@ static func save_calibration(value: float) -> void:
 
 func _ready() -> void:
 	load_calibration()
-	player = AudioStreamPlayer.new()
-	player.volume_db = volume_db
-	add_child(player)
+	if player == null:
+		player = AudioStreamPlayer.new()
+		player.volume_db = volume_db
+		add_child(player)
+
+
+## Keeps time for a player that something else owns and has already started (or starts this frame). The
+## clock never plays or stops it. `length` is the loop in seconds (0 = the stream's own length).
+func follow(other: AudioStreamPlayer, new_bpm: float, length := 0.0) -> void:
+	if player != null and player != other and player.get_parent() == self:
+		player.queue_free()
+	player = other
+	stream = other.stream
+	bpm = new_bpm
+	loop_length = length
+	loop_beats = (length if length > 0.0 else stream.get_length()) / seconds_per_beat()
+	_following = true
+	lead_in = 0.0
+	_started_usec = Time.get_ticks_usec()
+	_loops = 0
+	_last_raw = 0.0
+	_last_beat = -1
+	_smoothed = -INF
+	_audio_seen = false
+	running = true
 
 
 ## Sets the music from a ChipSynth song.
@@ -90,7 +121,8 @@ func start() -> void:
 
 func stop() -> void:
 	running = false
-	player.stop()
+	if not _following:
+		player.stop()
 
 
 func seconds_per_beat() -> float:
@@ -101,25 +133,36 @@ func seconds_per_beat() -> float:
 func time_now() -> float:
 	if not running:
 		return -lead_in
+	var t := audio_time()
+	if player.playing and _audio_seen:
+		t -= AudioServer.get_output_latency()
+	return t - calibration
+
+
+## Seconds into the music that the mix has reached, running on through loops, with no output latency or
+## calibration taken off (negative during the lead-in). Without an audio device the wall clock stands in.
+func audio_time() -> float:
+	if not running:
+		return -lead_in
 	var wall := (Time.get_ticks_usec() - _started_usec) / 1000000.0 - lead_in
 	if not player.playing:
-		return minf(wall, -0.001) - calibration
+		return minf(wall, -0.001)
 	var raw := player.get_playback_position() + AudioServer.get_time_since_last_mix()
 	if raw > 0.0:
 		_audio_seen = true
 	if not _audio_seen and wall > 0.3:
 		# No audio device (a headless run): the music never moves, so the wall clock stands in.
-		return wall - calibration
-	var length := stream.get_length()
+		return wall
+	var length := loop_length if loop_length > 0.0 else stream.get_length()
 	if loop_beats > 0.0 and raw < _last_raw - length / 2.0:
 		_loops += 1
 	_last_raw = raw
-	var t := raw + _loops * length - AudioServer.get_output_latency()
+	var t := raw + _loops * length
 	# Mixing comes in chunks, so the raw time can step back a hair; never let the clock run backwards.
 	if t < _smoothed and _smoothed - t < 0.05:
 		t = _smoothed
 	_smoothed = t
-	return t - calibration
+	return t
 
 
 func beat_now() -> float:

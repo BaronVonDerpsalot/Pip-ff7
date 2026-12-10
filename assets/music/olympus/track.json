@@ -1,0 +1,21 @@
+{
+	"name": "Olympus (Filmstro), four flat renders",
+	"bpm": 62,
+	"beats_per_bar": 4,
+	"loop_beats": 64,
+	"first_beat": 0.0,
+	"fade_beats": 2,
+	"stems": {
+		"ambient": "olympus_ambient.ogg",
+		"uneasy": "olympus_uneasy.ogg",
+		"alert": "olympus_alert.ogg",
+		"full": "olympus_full.ogg"
+	},
+	"moods": [
+		{"name": "explore", "mix": {"ambient": 1.0}},
+		{"name": "uneasy", "mix": {"uneasy": 1.0}},
+		{"name": "tension", "mix": {"alert": 1.0}},
+		{"name": "battle", "mix": {"full": 1.0}}
+	],
+	"stingers": {}
+}
