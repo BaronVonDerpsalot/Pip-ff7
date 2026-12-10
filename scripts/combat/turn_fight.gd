@@ -13,6 +13,9 @@ extends Node2D
 ## F6 (it starts again).
 
 const BG := preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
+## Where a battle backdrop (Combat.backdrop_for) is centred and how big, so its clearing sits under both fighters.
+const BACKDROP_CENTRE := Vector2(1060, 520)
+const BACKDROP_SCALE := 1.14
 
 ## Where they stand (feet), how big they're drawn and which way they face (screen directions, down is toward
 ## the camera): the blob on the left looking across, Pip on the right looking back at it, as FF7's side view.
@@ -787,11 +790,17 @@ func _build() -> void:
 	_world = Node2D.new()
 	add_child(_world)
 	var bg := Sprite2D.new()
-	bg.texture = BG
+	var backdrop := Combat.backdrop_for(Combat.return_to)
+	bg.texture = backdrop if backdrop else BG
 	bg.centered = true
-	bg.position = Vector2(960, 540)
-	bg.scale = Vector2.ONE * 1.04
-	bg.modulate = Color(0.8, 0.84, 0.82)
+	if backdrop:
+		# A battle backdrop's clearing sits left of centre: nudge it under the fighters, a little oversize for shakes.
+		bg.position = BACKDROP_CENTRE
+		bg.scale = Vector2.ONE * BACKDROP_SCALE
+	else:
+		bg.position = Vector2(960, 540)
+		bg.scale = Vector2.ONE * 1.04
+		bg.modulate = Color(0.8, 0.84, 0.82)
 	_world.add_child(bg)
 	_ground = Node2D.new()
 	_ground.draw.connect(_draw_ground.bind(_ground))
