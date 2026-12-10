@@ -7,7 +7,7 @@ Screens are painted on Mike's RunPod pod (official ComfyUI template, 4090, netwo
 1. `python tools/screens/flux_repaint.py <screen> <screen>_depth.png screen-prompts.md <seed> ...` paints candidates at 1920×1088 held to the depth map and crops them to 1920×1080. Models: Comfy-Org `flux1-dev-fp8` (checkpoints), strangerzonehf `Ghibli-Art` (loras), Shakker-Labs Union Pro 2.0 (controlnet, saved as `flux-union-pro-2.safetensors`); all ungated, about 22 GB, a few minutes to download. The first image takes about 4 minutes (loading 17 GB off the network volume), the rest about a minute each.
 2. `python tools/depth/pod_occlusion.py <screen> <painting.png> "<thing>" ...` runs step 1 of "Depth occlusion" (`screens-layering.md`) and zips the results for `comfy_import.py`.
 3. Download zips by opening `/view?filename=<zip>&subfolder=pip&type=output` on the 8188 page in the Pip Chrome profile, which saves to `../preprocessing/_inbox`.
-Stop the pod when done: it bills hourly while running.
+Stop the pod when done: it bills hourly while running. Stopping is always safe, and the watchdog stops an idle pod by itself: `runpod-killswitch.md`.
 
 ## Driving RunPod from the cloud (2026-12-09)
 A cloud thread can run the whole thing with no PC: start a pod, paint, fetch, stop. Two Claude network secrets on the Default cloud environment carry the keys, so no session ever sees them: `api.runpod.io` (RunPod API key, `Authorization: Bearer`) and `*.proxy.runpod.net` (the pod's ComfyUI password, also as `Authorization: Bearer`, which the template accepts). The password lives in RunPod as the secret `comfyui_password`. Where to add a network secret: claude.ai/code, the environment menu under the prompt box, hover **Default**, gear, **Network secrets**.

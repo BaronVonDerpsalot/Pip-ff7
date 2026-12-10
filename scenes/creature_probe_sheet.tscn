@@ -82,6 +82,14 @@ bone = "Spine02"
 offset = Vector3(0.15, 0.08, -0.28)
 size = 0.3
 
+[sub_resource type="Resource" id="KitProp_12"]
+script = ExtResource("2_prop")
+prop = "king_staff"
+bone = "LeftHand"
+offset = Vector3(0, 0.4, 0)
+turn = Vector3(180, 0, 0)
+size = 0.55
+
 [node name="CreatureProbeSheet" type="Node3D"]
 script = ExtResource("3_sheet")
 
@@ -298,6 +306,29 @@ height = 3.8
 script = ExtResource("1_kit")
 creature = "general"
 height = 3.0
+
+
+[node name="Pip 1" type="Node3D" parent="."]
+
+[node name="Pip" type="Node3D" parent="Pip 1"]
+script = ExtResource("1_kit")
+model_override = ExtResource("4_pip")
+
+[node name="Badger" type="Node3D" parent="Pip 1"]
+script = ExtResource("1_kit")
+creature = "badger"
+height = 1.4
+
+[node name="Old Mole" type="Node3D" parent="Pip 1"]
+script = ExtResource("1_kit")
+creature = "old_mole"
+height = 0.85
+
+[node name="The Mushroom King" type="Node3D" parent="Pip 1"]
+script = ExtResource("1_kit")
+creature = "mushroom_king"
+height = 3.4
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_12")])
 
 [node name="Murk" type="Node3D" parent="."]
 
