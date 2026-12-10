@@ -16,7 +16,6 @@ extends Node
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
 const INK := preload("res://scripts/pip_ink.gdshader")
-const SWIRL := preload("res://scripts/villager_swirl.gdshader")
 const GRAIN_TEX := preload("res://assets/pip/live3d/pip_paper_grain_320.png")
 
 ## Pip's frame (pip_live3d.gd): 320px at orthographic size 6.4, feet at pixel (160, 276).
@@ -52,13 +51,12 @@ var line_thickness := 0.0065
 ## How fast he turns toward where he faces, in radians per second.
 var turn_speed := 8.0
 ## Where his eyes are, for the hypnotised swirls: centres in the model's own (bind pose) space, the way each
-## eye looks, the swirls' width in the model's units, and the bone they ride on. No eyes, no swirls.
+## eye looks, and the swirls' width in the model's units. No eyes, no swirls.
 var eyes := PackedVector3Array()
 var eyes_facing := PackedVector3Array()
 var eye_size := 0.1
 ## How much round each eye tint by area leaves alone, in eye widths.
 var eye_guard := 0.62
-var eye_bone := "mixamorig_Head"
 ## Kit options. fit_height, when above 0, sets model_scale so the model stands this tall (in this viewport's
 ## units) and puts its lowest point on the ground. skin replaces the model's base colour (same UVs), tint
 ## multiplies over it, bone_scales maps bone names to pose scales (a build), and props are
@@ -83,8 +81,7 @@ var _clip := ""
 var _time := 0.0
 var _hull_mat: ShaderMaterial
 var _ink_mat: ShaderMaterial
-var _swirl_mat: ShaderMaterial
-var _swirls: BoneAttachment3D
+var _body_mats: Array[ShaderMaterial] = []
 var _swirl_tween: Tween
 
 
@@ -120,7 +117,6 @@ func _ready() -> void:
 	_skeleton = _find(_model, "Skeleton3D") as Skeleton3D
 	if _skeleton:
 		breath_bone = _first_bone([breath_bone, "Spine01", "Spine1", "Spine"])
-		eye_bone = _first_bone([eye_bone, "Head"])
 		_breath_idx = _skeleton.find_bone(breath_bone)
 	if _anim:
 		_find_clips()
@@ -213,59 +209,23 @@ func _play(clip: String, at: float) -> void:
 	_anim.seek(at, true)
 
 
-## Shows or hides the swirls in his eyes. Hiding with `pop` shrinks them away instead of blinking out.
+## Shows or hides the swirls in his eyes, drawn on the eyes themselves by his fill (pip_toon.gdshader), so they
+## stay on the eyes whatever the head does. Hiding with `pop` shrinks them away instead of blinking out.
 func set_swirl(on: bool, pop := false) -> void:
-	if on and _swirls == null:
-		_make_swirls()
-	if _swirls == null:
+	if eyes.is_empty():
 		return
 	if _swirl_tween:
 		_swirl_tween.kill()
 	if on or not pop:
-		_swirls.visible = on
-		_swirl_mat.set_shader_parameter("size", 1.0)
+		_set_swirl_size(1.0 if on else 0.0)
 		return
 	_swirl_tween = create_tween()
-	_swirl_tween.tween_method(func(v: float) -> void: _swirl_mat.set_shader_parameter("size", v), 1.0, 0.0, 0.35) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	_swirl_tween.tween_callback(func() -> void: _swirls.visible = false)
+	_swirl_tween.tween_method(_set_swirl_size, 1.0, 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 
 
-## A spiral disc just in front of each eye, on the head bone so it follows every clip.
-func _make_swirls() -> void:
-	if eyes.is_empty() or _skeleton == null:
-		return
-	var bone := _skeleton.find_bone(eye_bone)
-	if bone < 0:
-		push_warning("VillagerLive3D: no bone %s for the swirly eyes" % eye_bone)
-		return
-	# The eyes are given in the mesh's bind pose; the skin's bind for the head takes them into the bone's space.
-	var to_bone := _skeleton.get_bone_global_rest(bone).affine_inverse()
-	var mesh := _find(_model, "MeshInstance3D") as MeshInstance3D
-	if mesh != null and mesh.skin != null:
-		for i in mesh.skin.get_bind_count():
-			if mesh.skin.get_bind_bone(i) == bone or mesh.skin.get_bind_name(i) == StringName(eye_bone):
-				to_bone = mesh.skin.get_bind_pose(i)
-				break
-	_swirls = BoneAttachment3D.new()
-	_swirls.name = "Swirls"
-	_swirls.bone_name = eye_bone
-	_skeleton.add_child(_swirls)
-	_swirl_mat = ShaderMaterial.new()
-	_swirl_mat.shader = SWIRL
-	var quad := QuadMesh.new()
-	quad.size = Vector2(eye_size, eye_size)
-	for i in eyes.size():
-		var look := eyes_facing[i] if i < eyes_facing.size() else Vector3.BACK
-		var at := to_bone * eyes[i]
-		var facing := (to_bone.basis * look).normalized()
-		var up := (to_bone.basis * Vector3.UP).normalized()
-		var eye := MeshInstance3D.new()
-		eye.mesh = quad
-		eye.material_override = _swirl_mat
-		# A quad faces +Z; looking_at points -Z, so look away from where the eye faces.
-		eye.transform = Transform3D(Basis.looking_at(-facing, up), at)
-		_swirls.add_child(eye)
+func _set_swirl_size(v: float) -> void:
+	for mat in _body_mats:
+		mat.set_shader_parameter("swirl", v)
 
 
 ## A small sway on the spine over the 8 idle frames, on top of the held pose.
@@ -287,7 +247,8 @@ func _boil(boil: float) -> void:
 func _dress(node: Node, with_skin: Texture2D = null, with_tint := Color.WHITE, body := false) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
-		var guard_eyes := body and not areas.is_empty() and not eyes.is_empty()
+		# His eyes (for the swirls, and kept clear of tint by area) are found on the body itself.
+		var guard_eyes := body and not eyes.is_empty()
 		if guard_eyes:
 			KitEyes.bake(mi)
 		for i in mi.mesh.get_surface_count():
@@ -298,6 +259,7 @@ func _dress(node: Node, with_skin: Texture2D = null, with_tint := Color.WHITE, b
 			if guard_eyes:
 				KitEyes.mark(mat, {"eyes": eyes, "facing": eyes_facing, "eye_size": eye_size,
 						"eye_guard": eye_guard})
+				_body_mats.append(mat)
 			var tex: Texture2D = with_skin
 			if tex == null and src is BaseMaterial3D:
 				tex = (src as BaseMaterial3D).albedo_texture

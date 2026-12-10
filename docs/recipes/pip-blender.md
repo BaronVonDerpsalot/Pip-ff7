@@ -62,7 +62,7 @@ Villagers are Meshy rigged models (DECISIONS 2026-11-20), drawn live in the game
 3. Meshy packs have no idle, so the idle holds the first frame of `idle_clip` (the mole: `Agree_Gesture`) and breathes on the spine. The walk loops `walk_clip`, stepped 8 frames to a loop like the sheets.
 4. The lines are Pip's hull at `line_thickness` in the model's own units (Pip's 0.022 divided by the model's scale). The grain is Pip's 320px texture, tiled to keep its size in a bigger frame.
 5. Check by rendering: in the cloud, `xvfb-run` with `--rendering-method gl_compatibility --rendering-driver opengl3` renders the game for real, so a probe script can save the screen and each viewport to PNG (2026-12-08). Judge the colours on Mike's PC, because the cloud uses the compatibility renderer.
-6. Hypnotised swirls: set `live_eyes` (the eye centres in the .glb's bind pose), `live_eyes_facing` and `live_eye_size` on the villager (see `scenes/mole.tscn`). `villager_swirl.gdshader` draws the swirls on the head bone, and they shrink away when he wakes.
+6. Hypnotised swirls: set `live_eyes` (the eye centres in the .glb's bind pose), `live_eyes_facing` and `live_eye_size` on the villager (see `scenes/mole.tscn`). His fill (`pip_toon.gdshader`) draws the swirls on the eyes' own surface, found from each vertex's rest position (`KitEyes`), and they shrink away when he wakes.
 
 ### The creature kit (side track, DECISIONS 2026-12-09)
 The Pip 2 cast is made as a kit in Meshy, from the cloud with the `meshy-3d-generation` skill. Models are in `assets/creatures/<name>/`, and `scenes/creature_lineup.tscn` stands them all next to Pip with his look (run it with F6).
