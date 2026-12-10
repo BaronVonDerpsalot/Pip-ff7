@@ -50,6 +50,20 @@ uniform vec3 eye_facing[2];
 uniform float eye_size = 0.08;
 // How far round each eye's centre counts as the eye, in eye widths.
 uniform float eye_guard = 0.62;
+// Hypnotised: a turning two-armed spiral drawn on each eye's surface (it used to float on cards in front of
+// the eyes). 1 = full size, 0 = none; the swirl pops out by shrinking to 0.
+uniform float swirl = 0.0;
+uniform vec3 swirl_ink : source_color = vec3(0.52, 0.16, 0.82);
+uniform vec3 swirl_paper : source_color = vec3(1.0, 1.0, 1.0);
+// How soft the swirl's edges are (0 hard, about 0.5 a haze): its bands, its rim, and where it meets the eye.
+uniform float swirl_blur = 0.22;
+// Whole turns a second, and how often the drawing updates (the line boil steps at about 8).
+uniform float swirl_turns = 1.0;
+uniform float swirl_steps = 12.0;
+uniform float swirl_windings = 1.3;
+// The swirl's width compared with the eye's, and the dark ring round its rim (a share of the radius).
+uniform float swirl_width = 1.0;
+uniform float swirl_rim = 0.1;
 
 // Anything below this height (world units, the ground is 0) isn't drawn: Pip sinking into the marsh
 // (pip_live3d.gd's escalating idles). Far below the ground unless he's sinking.
@@ -93,6 +107,36 @@ bool on_eye() {
 		}
 	}
 	return false;
+}
+
+// The spiral on an eye, if this point is on one: alpha 1 where it's drawn. The point is put flat on the
+// eye's face (seen straight on from where the eye looks), so the spiral wraps the eye like a decal.
+vec4 swirl_at(vec3 p) {
+	for (int i = 0; i < eye_count; i++) {
+		vec3 n = normalize(eye_facing[i]);
+		vec3 d = p - eye_at[i];
+		if (dot(d, n) < -eye_size * 0.25) {
+			continue;
+		}
+		vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), n));
+		vec3 up = cross(n, side);
+		vec2 q = vec2(dot(d, side), dot(d, up)) / (eye_size * 0.5 * swirl_width * max(swirl, 0.001));
+		float r = length(q);
+		if (r > 1.0) {
+			continue;
+		}
+		float t = floor(TIME * swirl_steps) / swirl_steps;
+		float a = atan(q.y, q.x) / TAU;
+		float x = a * 2.0 - r * swirl_windings * 2.0 + t * swirl_turns * 2.0;
+		// A cosine wave sharpened by smoothstep: hard bands at swirl_blur 0, softer as it rises, and cheap.
+		float wave = 0.5 + 0.5 * cos(TAU * x);
+		float ink = smoothstep(0.5 - swirl_blur, 0.5 + swirl_blur, wave);
+		float b = max(swirl_blur, 0.001);
+		ink = max(ink, smoothstep(1.0 - swirl_rim - b * 0.25, 1.0 - swirl_rim + b * 0.25, r));
+		vec3 col = mix(swirl_paper, swirl_ink, ink);
+		return vec4(col, 1.0 - smoothstep(1.0 - b * 0.3, 1.0, r));
+	}
+	return vec4(0.0);
 }
 
 vec3 tint_areas(vec3 tex, vec2 uv) {
@@ -147,6 +191,11 @@ void fragment() {
 			g *= 1.0 - smoothstep(glow_radius * 0.35, glow_radius, distance(local_pos, glow_centre));
 		}
 		col = mix(col, glow_colour + col * 0.35, g);
+	}
+	if (swirl > 0.0 && eye_count > 0) {
+		// Unshaded, as the cards were, so the bands don't dull it.
+		vec4 sw = swirl_at(rest_pos);
+		col = mix(col, sw.rgb, sw.a);
 	}
 	if (world_y < ground_cut + wet_band) {
 		col *= wet_tint;
