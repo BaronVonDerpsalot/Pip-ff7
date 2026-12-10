@@ -1,0 +1,2799 @@
+{
+  "format": "story_room_return_v1",
+  "based_on": "ho-20261208-0136-010b11",
+  "fingerprint": "010b11a4",
+  "by": "Claude (Pip storyboard project, hub 3 crowd thread)",
+  "summary": "World filler, crowd chatter for hub 3 (the garden village). Twelve shared crowd voices, one bark scene each (crowd_h3_<voice>), for the 50+ unnamed villagers Mark plans for the hub's centre: each body is cast as a voice and plays its pool. 35-37 lines per voice, about a third timeless and the rest gated by cond on the shared world-event flags (from story-return-ho-20261208-0136-010b11-barks-marsh-hub1.json, so import that first), reacting to hub 3's five side quests, the fungus finale and news from hubs 1 and 2. Speaker garden_folk (from story-return-ho-20261208-0136-010b11-barks-hub2-hub3-roads.json, import that first too). All brainstorm; nothing canon is changed.",
+  "changes": [
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_show_competitors",
+      "data": {
+        "title": "Crowd barks: show competitors (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the show competitors plays this one pool. Gardeners who enter everything in [[the_garden_show]] and lose gracefully, mostly. Rivalry, rosettes and the wall's climbers. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: show competitors",
+        "spot": "among the raised beds and trellises, a gardener at every bed eyeing the next one. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "cmp001",
+            "speaker": "garden_folk",
+            "text": "Roundest Pea. That's my category. I've a pea at home rounder than a thought."
+          },
+          {
+            "k": "cmp002",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely? Mine is. Hers isn't. I shouldn't say. I've said."
+          },
+          {
+            "k": "cmp003",
+            "speaker": "garden_folk",
+            "text": "I don't compete. I enter. Competing's vulgar. Entering is a calling."
+          },
+          {
+            "k": "cmp004",
+            "speaker": "garden_folk",
+            "text": "Fourth place is a lovely colour of rosette. Green. Like envy, but tidier."
+          },
+          {
+            "k": "cmp005",
+            "speaker": "garden_folk",
+            "text": "Best-Behaved Hedge is harder than it sounds. You'd be amazed what a hedge gets up to at night."
+          },
+          {
+            "k": "cmp006",
+            "speaker": "garden_folk",
+            "text": "I measured my leek with a ribbon. Then I measured the ribbon. You can't trust ribbons this close to a show."
+          },
+          {
+            "k": "cmp007",
+            "speaker": "garden_folk",
+            "text": "Every winner gets a climber on the wall. I've picked mine already. A clematis. It'll look ever so well above the gate."
+          },
+          {
+            "k": "cmp008",
+            "speaker": "garden_folk",
+            "text": "My mother won Roundest Pea four years running. Then she lost to a marble. Nobody's ever proved it was a marble."
+          },
+          {
+            "k": "cmp009",
+            "speaker": "garden_folk",
+            "text": "We help each other, here. Lend a trowel, lend a cane. Then we lose to each other. That's community."
+          },
+          {
+            "k": "cmp010",
+            "speaker": "garden_folk",
+            "text": "I sleep next to my tomatoes the week before the show. Not for security. For company. Mostly security."
+          },
+          {
+            "k": "cmp011",
+            "speaker": "garden_folk",
+            "text": "Somebody's been whispering to my cabbages. Not encouragement. I know encouragement. This was sneering."
+          },
+          {
+            "k": "cmp012",
+            "speaker": "garden_folk",
+            "text": "The judge looks at a vegetable the way the rain looks at a picnic."
+          },
+          {
+            "k": "cmp013",
+            "speaker": "garden_folk",
+            "text": "You don't grow for the rosette. You grow for the look on the neighbour's face when you get the rosette."
+          },
+          {
+            "k": "cmp014",
+            "speaker": "garden_folk",
+            "text": "New face! Are you entering anything? No? Very wise. Very wise. One less.",
+            "cond": "reached_garden_village !vine_bridge_grown"
+          },
+          {
+            "k": "cmp015",
+            "speaker": "garden_folk",
+            "text": "The gap between the two gardens is a disgrace. Half the competition can't get across to glare at the other half.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "cmp016",
+            "speaker": "garden_folk",
+            "text": "Vine bridge is across! I can get to the east beds again. I've a lot of glaring saved up.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "cmp017",
+            "speaker": "garden_folk",
+            "text": "That bridge vine would walk Most Obliging Climber, if there were such a category. I'll write to the judge.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "cmp018",
+            "speaker": "garden_folk",
+            "text": "My seedlings are in the judge's greenhouse. Were. Are. Somewhere under all that green.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "cmp019",
+            "speaker": "garden_folk",
+            "text": "Greenhouse is open. My seedlings were in there the whole time, sulking. They'll do.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "cmp020",
+            "speaker": "garden_folk",
+            "text": "The slug's entered the marrow. A slug. In a show. It's like letting a fox judge Plumpest Hen.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "cmp021",
+            "speaker": "garden_folk",
+            "text": "If the slug's marrow wins I'll eat my hat. Actually, don't say that near him. He'd want the hat.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "cmp022",
+            "speaker": "garden_folk",
+            "text": "The slug's marrow won. Fair and square. I checked the square. It was fair.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "cmp023",
+            "speaker": "garden_folk",
+            "text": "He ate the trophy. The trophy! We'll need a new one. I'll make it out of something unappetising. Iron. Gravel. Regret.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "cmp024",
+            "speaker": "garden_folk",
+            "text": "Largest Marrow's done for the year, then. Good. I wasn't entered. I'm just glad it's over.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "cmp025",
+            "speaker": "garden_folk",
+            "text": "Old Shellingham's not entered anything this year. Says he's busy watching. Watching what? Don't answer that.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "cmp026",
+            "speaker": "garden_folk",
+            "text": "The tortoise has his garden back. He's entering his moss. Twenty years since he entered his moss. We're all nervous.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "cmp027",
+            "speaker": "garden_folk",
+            "text": "Show might not go ahead, they're saying. Not go ahead! There's always a show. There was a show in the war.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "cmp028",
+            "speaker": "garden_folk",
+            "text": "I'm not worried about the grey corner. I'm worried it'll count as an entry and beat me.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "cmp029",
+            "speaker": "garden_folk",
+            "text": "The square's all lit up. Lovely work. Who's growing those sunflowers? Are they entered? I'll need to know.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "cmp030",
+            "speaker": "garden_folk",
+            "text": "Show's on! It's on! I've never been so glad to lose to somebody.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cmp031",
+            "speaker": "garden_folk",
+            "text": "Village is show-ready. Show-ready! Now I'm nervous properly. The good kind of nervous.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cmp032",
+            "speaker": "garden_folk",
+            "text": "I've redrawn my plans. The grey corner's empty now, and empty ground's just a bed nobody's claimed yet.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cmp033",
+            "speaker": "garden_folk",
+            "text": "You saved the show. If you'd entered something, you'd have won. Not my category, mind.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cmp034",
+            "speaker": "garden_folk",
+            "text": "A frog came up from the marsh with news. Their organ's playing in time again. Is that a category? Most Punctual Instrument?",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "cmp035",
+            "speaker": "garden_folk",
+            "text": "Marsh folk had a festival, I hear. Music, lights, no judging at all. I don't know how they stand it.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "cmp036",
+            "speaker": "garden_folk",
+            "text": "The tide's moving at the stilts again, the traders say. Good. Stilt folk grow lovely cress. Terrible losers.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "cmp037",
+            "speaker": "garden_folk",
+            "text": "Stilt folk asked if they could enter Wettest Vegetable. There's no such category. They're campaigning.",
+            "cond": "clog_burst"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_rule_quoters",
+      "data": {
+        "title": "Crowd barks: rule-quoters (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the rule-quoters plays this one pool. Villagers who quote the show's thousand-page rulebook at everything, including the bits that contradict each other. See [[the_garden_show]], [[judge_ermine_fitchwell]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: rule-quoters",
+        "spot": "on the paths between the beds, rulebooks under their arms. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "rul001",
+            "speaker": "garden_folk",
+            "text": "Rule nine. No entry may be painted. Rule ten. No entry may look as if it has been painted. Rule ten's the hard one."
+          },
+          {
+            "k": "rul002",
+            "speaker": "garden_folk",
+            "text": "A thousand pages, the rulebook. I've read it twice. The second time I found three more pages."
+          },
+          {
+            "k": "rul003",
+            "speaker": "garden_folk",
+            "text": "Rules 412 and 413 have disagreed for three hundred years. Like an old married couple. In print."
+          },
+          {
+            "k": "rul004",
+            "speaker": "garden_folk",
+            "text": "Rule fifty-six. A vegetable may be polished but not buffed. The difference is in the wrist."
+          },
+          {
+            "k": "rul005",
+            "speaker": "garden_folk",
+            "text": "Rule one: the judge is right. Rule two: see rule one. Rules three to nine hundred and ninety-nine are details."
+          },
+          {
+            "k": "rul006",
+            "speaker": "garden_folk",
+            "text": "Rule 230 says a hedge must be well-behaved at the moment of judging. Before and after are its own business."
+          },
+          {
+            "k": "rul007",
+            "speaker": "garden_folk",
+            "text": "There's a rule about snails crossing a show bed. Right of way goes to the snail. It's a very old rule. It's a very slow rule."
+          },
+          {
+            "k": "rul008",
+            "speaker": "garden_folk",
+            "text": "Rule eighty. Feet wiped both ways at the gate. People think that's the gatekeeper's rule. It's ours. We lent it to him."
+          },
+          {
+            "k": "rul009",
+            "speaker": "garden_folk",
+            "text": "I don't know all the rules. Nobody knows all the rules. The judge says he does. Nobody's tested him. Nobody dares."
+          },
+          {
+            "k": "rul010",
+            "speaker": "garden_folk",
+            "text": "Rule six hundred and something. If two marrows tie, the one that looks more ashamed of itself loses."
+          },
+          {
+            "k": "rul011",
+            "speaker": "garden_folk",
+            "text": "I carry the rulebook everywhere. It's a good weight for keeping flat things flat."
+          },
+          {
+            "k": "rul012",
+            "speaker": "garden_folk",
+            "text": "You can't be disqualified for being nice. I checked. Rule 712. There was a debate."
+          },
+          {
+            "k": "rul013",
+            "speaker": "garden_folk",
+            "text": "Rule four: the show is held every year. Somebody's underlined \"every\" twice."
+          },
+          {
+            "k": "rul014",
+            "speaker": "garden_folk",
+            "text": "Visitors may look but not touch. Rule 300. Unless the judge gives you a job. Then it's rule 301. Touch everything.",
+            "cond": "reached_garden_village !vine_bridge_grown"
+          },
+          {
+            "k": "rul015",
+            "speaker": "garden_folk",
+            "text": "No crossing the ditch except by bridge. Rule 150. There's no bridge. So, technically, nobody's been anywhere for a week.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "rul016",
+            "speaker": "garden_folk",
+            "text": "Bridge is grown. Rule 150 is satisfied. It's been dreadfully unsatisfied for a week.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "rul017",
+            "speaker": "garden_folk",
+            "text": "Greenhouse doors shut means no indoor categories. Rule 207. There are a lot of very upset tomatoes.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "rul018",
+            "speaker": "garden_folk",
+            "text": "You found something in the greenhouse and the judge took it off you? Rule 412. And then he gave it back? Rule 413. Classic.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "rul019",
+            "speaker": "garden_folk",
+            "text": "Pruning another's plants is forbidden except at the judge's request. Rule 88. You had a request. I asked him. Twice.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "rul020",
+            "speaker": "garden_folk",
+            "text": "There's no rule against a slug entering. I looked. There's a rule against eating the entries. He's read that one, he says.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "rul021",
+            "speaker": "garden_folk",
+            "text": "Under rule 311 a marrow must be its own colour. I've seen his marrow. It's very green. I'll say no more.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "rul022",
+            "speaker": "garden_folk",
+            "text": "After the marrow won, the slug ate the trophy. Is there a rule? There's a rule now. Rule 1001. Written this morning.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "rul023",
+            "speaker": "garden_folk",
+            "text": "A trophy, once awarded, belongs to the winner, to do with as they please. Rule 70. Rule 70 never imagined this.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "rul024",
+            "speaker": "garden_folk",
+            "text": "The grey isn't covered by any rule. That's what frightens the judge most. Not the grey. The gap in the book.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "rul025",
+            "speaker": "garden_folk",
+            "text": "Old Shellingham's garden's clear. Rule 19 says a garden left wild a whole season may be judged as wild. He's appealing.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "rul026",
+            "speaker": "garden_folk",
+            "text": "There's a clause for flood and a clause for frost. Nothing for grey stuff that creeps. We're drafting. Carefully. In pencil.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "rul027",
+            "speaker": "garden_folk",
+            "text": "If the show's called off, rule four is broken. Rule four has never been broken. I don't know what happens. Nobody knows.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "rul028",
+            "speaker": "garden_folk",
+            "text": "Sunflowers may not be moved once planted. Rule 540. They're turning, though. Turning's allowed. Rule 541. Thank goodness.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "rul029",
+            "speaker": "garden_folk",
+            "text": "The square's lit. Rule one, the judge is right. He said it would work. He also said it wouldn't. Rules 412 and 413.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "rul030",
+            "speaker": "garden_folk",
+            "text": "The show goes ahead! Rule four stands! I've been holding my breath since the grey came. Excuse me. Hhhhh.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "rul031",
+            "speaker": "garden_folk",
+            "text": "We're adding a rule. Rule 1002. Grey stuff may not enter. In any category. Ever.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "rul032",
+            "speaker": "garden_folk",
+            "text": "Show-ready, he declared. That's in the book too. Rule 999. He's never once used it till now.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "rul033",
+            "speaker": "garden_folk",
+            "text": "I've a page to put in at the back, in my own hand. Just a note that you helped. It's not a rule. It's a footnote.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "rul034",
+            "speaker": "garden_folk",
+            "text": "The stilt folk have a Tide Bell and no rulebook at all. I'm told they manage. I don't see how.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "rul035",
+            "speaker": "garden_folk",
+            "text": "The stilt folk asked to borrow our rulebook for a raft race. We lent them the chapter on hedges. They seemed pleased.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "rul036",
+            "speaker": "garden_folk",
+            "text": "News from the marsh: their festival's back in time. We sent a letter of congratulation. Rule 615 says such letters must be brief. It was eleven pages.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_weeders",
+      "data": {
+        "title": "Crowd barks: weeders (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the weeders plays this one pool. Villagers forever weeding, who take every weed personally and the grey corner very personally. See [[garden_folk]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: weeders",
+        "spot": "on their knees at the edges of the beds and paths, trowels out. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "wed001",
+            "speaker": "garden_folk",
+            "text": "A weed's just a plant that hasn't been introduced properly."
+          },
+          {
+            "k": "wed002",
+            "speaker": "garden_folk",
+            "text": "I've pulled this one four times. It keeps coming back. Like a cousin."
+          },
+          {
+            "k": "wed003",
+            "speaker": "garden_folk",
+            "text": "Knees. That's the whole job. Knees and opinions."
+          },
+          {
+            "k": "wed004",
+            "speaker": "garden_folk",
+            "text": "Dandelions. You pull them and they laugh, little puffs everywhere. I take it personally."
+          },
+          {
+            "k": "wed005",
+            "speaker": "garden_folk",
+            "text": "My trowel's older than me. It was my gran's. It's pulled more weeds than anyone in the village. I just hold it."
+          },
+          {
+            "k": "wed006",
+            "speaker": "garden_folk",
+            "text": "If you see a nettle, tell me. Don't touch it. Just tell me. I'll have a word."
+          },
+          {
+            "k": "wed007",
+            "speaker": "garden_folk",
+            "text": "Bindweed. Smiles at you, climbs your beans, strangles your beans. Lovely flower. Awful manners."
+          },
+          {
+            "k": "wed008",
+            "speaker": "garden_folk",
+            "text": "Every morning I weed the path. Every night the path grows back. I think it's a friendship."
+          },
+          {
+            "k": "wed009",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely, aren't you? Not a weed on you."
+          },
+          {
+            "k": "wed010",
+            "speaker": "garden_folk",
+            "text": "The secret is the root. Always the root. Leave a bit of root and next week it's back with friends."
+          },
+          {
+            "k": "wed011",
+            "speaker": "garden_folk",
+            "text": "The moles push up the beds and I weed the bits they push. We've never been introduced. It's a working relationship."
+          },
+          {
+            "k": "wed012",
+            "speaker": "garden_folk",
+            "text": "I've a bucket for weeds and a bucket for not-sure. The not-sure bucket's bigger."
+          },
+          {
+            "k": "wed013",
+            "speaker": "garden_folk",
+            "text": "A weeder never stands up straight. It's a badge of honour. Also my back."
+          },
+          {
+            "k": "wed014",
+            "speaker": "garden_folk",
+            "text": "Wiped your feet both ways? Good. You'd be amazed what comes in on a foot. Seeds. Opinions.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "wed015",
+            "speaker": "garden_folk",
+            "text": "That grey corner. I went at it with my trowel. My trowel came back grey. I've put it in the shed to think.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wed016",
+            "speaker": "garden_folk",
+            "text": "Those wilted beds aren't weeds. Weeds are alive. That's what frightens me.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wed017",
+            "speaker": "garden_folk",
+            "text": "Purple-black on the soil. I won't kneel near it. First thing in thirty years I won't kneel near.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wed018",
+            "speaker": "garden_folk",
+            "text": "Never weeded anything that weeded back. Until this year.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wed019",
+            "speaker": "garden_folk",
+            "text": "The greenhouse has gone the other way. Too much growing. I'd weed it, but I'd need a week and a ladder.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "wed020",
+            "speaker": "garden_folk",
+            "text": "You pruned the greenhouse open! Did you get the roots? You got the roots. I can tell. You've a look.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "wed021",
+            "speaker": "garden_folk",
+            "text": "All that wild stuff from the greenhouse is on the heap now. Most green I've ever seen go on a heap at once.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "wed022",
+            "speaker": "garden_folk",
+            "text": "The ditch has weeds on both banks and I can only reach one bank. It's agony. The other bank's laughing at me.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "wed023",
+            "speaker": "garden_folk",
+            "text": "Across the bridge at last. The weeds on the other bank didn't know what hit them.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "wed024",
+            "speaker": "garden_folk",
+            "text": "Lovely vine, that bridge. I asked it nicely to stay a vine and not go wild. It nodded. Vines nod.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "wed025",
+            "speaker": "garden_folk",
+            "text": "The slug's marrow patch has never been weeded. Then again, the slug eats the weeds. Then again, the slug eats everything.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "wed026",
+            "speaker": "garden_folk",
+            "text": "Big as a shed, that marrow. Bigger, nearly. I weeded round it for the judging. Took all morning.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "wed027",
+            "speaker": "garden_folk",
+            "text": "The tortoise's garden's got grey creeping in. He won't let me in to weed it. Says you can't weed that. He'd know.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "wed028",
+            "speaker": "garden_folk",
+            "text": "The tortoise's garden's clean as a plate. I went in after with my trowel. Nothing to do. First time ever. I didn't like it.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "wed029",
+            "speaker": "garden_folk",
+            "text": "Don't weed the sunflowers. Somebody nearly did. They're not weeds. They're working.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "wed030",
+            "speaker": "garden_folk",
+            "text": "Light in the square and the grey pulling back. I'm kneeling again. Only round the edges. Just in case.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "wed031",
+            "speaker": "garden_folk",
+            "text": "Grey corner's gone. Just soil now. Ordinary soil. I've never been so pleased to see a weed come up.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wed032",
+            "speaker": "garden_folk",
+            "text": "Knelt in the grey corner this morning. Knees came up brown, not grey. Brown! I nearly cried.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wed033",
+            "speaker": "garden_folk",
+            "text": "Weeds are back everywhere. Means the ground's alive. Means my job's back. Best day of the year.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wed034",
+            "speaker": "garden_folk",
+            "text": "Got my trowel back out of the shed. It's had a good think. It's ready.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wed035",
+            "speaker": "garden_folk",
+            "text": "Stilt folk sent up some pondweed in a bucket, as a gift. Is it a weed up here? It's a weed up here. I've thanked them.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "wed036",
+            "speaker": "garden_folk",
+            "text": "Marsh folk weed in time with the music, I'm told, now their organ's right again. I tried it. The weeds didn't keep the beat.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_wilt_worriers",
+      "data": {
+        "title": "Crowd barks: wilt-worriers (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the wilt-worriers plays this one pool. Anxious gardeners who check every leaf for droop. They fret about the wilt and the overgrowth but never know where it comes from. See [[garden_folk]], [[hub_3_the_garden_village]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: wilt-worriers",
+        "spot": "hovering over the beds nearest the grey corner, watering cans in hand. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "wlt001",
+            "speaker": "garden_folk",
+            "text": "Look at that leaf. Is that a droop? That's a droop. Is it? Tell me it isn't."
+          },
+          {
+            "k": "wlt002",
+            "speaker": "garden_folk",
+            "text": "I water at dawn and at dusk and twice in between, in case. In case of what? Exactly."
+          },
+          {
+            "k": "wlt003",
+            "speaker": "garden_folk",
+            "text": "I've a chart of every leaf in my bed. Tuesday it was all fine. Wednesday I made a second chart."
+          },
+          {
+            "k": "wlt004",
+            "speaker": "garden_folk",
+            "text": "A plant can wilt from worry. I read that. I think it was about plants."
+          },
+          {
+            "k": "wlt005",
+            "speaker": "garden_folk",
+            "text": "Overgrown or wilted, it's all the same to me. Both mean something's wrong. Something is always wrong."
+          },
+          {
+            "k": "wlt006",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely? Are they? You'd tell me? You'd tell me."
+          },
+          {
+            "k": "wlt007",
+            "speaker": "garden_folk",
+            "text": "I sing to my lettuces. Gentle songs. Nothing about slugs."
+          },
+          {
+            "k": "wlt008",
+            "speaker": "garden_folk",
+            "text": "My gran said a garden tells you when it's poorly. Mine never stops telling me."
+          },
+          {
+            "k": "wlt009",
+            "speaker": "garden_folk",
+            "text": "I've given my peas names. If one wilts, I'll know which. I'll grieve properly."
+          },
+          {
+            "k": "wlt010",
+            "speaker": "garden_folk",
+            "text": "Too much water rots. Too little wilts. There's a sliver in the middle. I live there. It's very narrow."
+          },
+          {
+            "k": "wlt011",
+            "speaker": "garden_folk",
+            "text": "Is it the soil? Is it the sun? Is it me? It's probably me. Plants can tell."
+          },
+          {
+            "k": "wlt012",
+            "speaker": "garden_folk",
+            "text": "I don't sleep the week before the show. I don't sleep the week after. The middle I'm all right."
+          },
+          {
+            "k": "wlt013",
+            "speaker": "garden_folk",
+            "text": "Every morning, first thing, I count the leaves. Then I count again, in case I got it wrong in a good way."
+          },
+          {
+            "k": "wlt014",
+            "speaker": "garden_folk",
+            "text": "Do you like plants? Do they like you? That's the question. I can never tell with mine.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "wlt015",
+            "speaker": "garden_folk",
+            "text": "New here? Wipe your feet. Carefully. Don't bring anything in. I don't know what. Anything.",
+            "cond": "reached_garden_village !fungus_beaten"
+          },
+          {
+            "k": "wlt016",
+            "speaker": "garden_folk",
+            "text": "It started in that corner. Grey, then flat. Nobody knows what it is. Not even the tortoise, and he knows everything, slowly.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wlt017",
+            "speaker": "garden_folk",
+            "text": "It's not drought. It's not frost. I've had both. This is something else, and it doesn't care how much I water.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wlt018",
+            "speaker": "garden_folk",
+            "text": "Where's it from? Somebody says the outer gardens. Somebody says the sky. Somebody says the soil. I say I don't know, and I'm terrified.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wlt019",
+            "speaker": "garden_folk",
+            "text": "I moved my pots to the far side of the house. The far side of the house is still in this village. I'm thinking about a cousin's.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "wlt020",
+            "speaker": "garden_folk",
+            "text": "The greenhouse is the opposite problem. Everything in there grew and grew and shut the doors. I don't know which is worse. Both. Both is worse.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "wlt021",
+            "speaker": "garden_folk",
+            "text": "Greenhouse open. Did anything wilt in there? Nothing wilted? Oh. Oh good. Oh, I need to sit down.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "wlt022",
+            "speaker": "garden_folk",
+            "text": "The marrow patch. Somebody has to say it. Too much tending and it'll get away from him. I've seen it start. Twitching.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "wlt023",
+            "speaker": "garden_folk",
+            "text": "The marrow won and it didn't eat the shed. I watched the whole time. I didn't blink. My eyes hurt.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "wlt024",
+            "speaker": "garden_folk",
+            "text": "The bridge vine's been stubby all season. Not wilted. Stubby. Is stubby the start of wilted?",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "wlt025",
+            "speaker": "garden_folk",
+            "text": "Bridge vine's grown right across and it's green, all of it, every inch. I went over on my knees to check.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "wlt026",
+            "speaker": "garden_folk",
+            "text": "Grey's in the tortoise's garden now. He sits there watching it come, calm as a stone. I'd scream. I'd be screaming.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "wlt027",
+            "speaker": "garden_folk",
+            "text": "Your glowing friend went into the tortoise's garden and the grey went back. I watched from the wall. I cried a bit.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "wlt028",
+            "speaker": "garden_folk",
+            "text": "Has the tortoise's garden wilted again? No? You checked? Would you check again? Just once.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "wlt029",
+            "speaker": "garden_folk",
+            "text": "Sunflowers in the square, all turning. Don't let them droop. Promise me they won't droop.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "wlt030",
+            "speaker": "garden_folk",
+            "text": "I've been checking the sunflowers hourly. Not a droop. Not a whisker of droop. I don't trust it.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "wlt031",
+            "speaker": "garden_folk",
+            "text": "It's gone. The grey's gone. I've checked every leaf twice. I've started a third chart. Just for joy.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wlt032",
+            "speaker": "garden_folk",
+            "text": "Nothing wilted this morning. Nothing! What do I do with my mornings now?",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wlt033",
+            "speaker": "garden_folk",
+            "text": "A leaf drooped today and I didn't panic. Well. I panicked a little. It was just thirsty. Just thirsty!",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wlt034",
+            "speaker": "garden_folk",
+            "text": "You did that. You and the glowing one. I'll worry about something else now. Something small. Greenfly.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wlt035",
+            "speaker": "garden_folk",
+            "text": "Still water twice in between, in case. Old habits. They're coming on nicely. Can't complain. Honestly can't.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "wlt036",
+            "speaker": "garden_folk",
+            "text": "The stilt folk say their water was stuck, and now it moves. Stuck water. Imagine. I've been imagining. I can't stop.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "wlt037",
+            "speaker": "garden_folk",
+            "text": "Down in the marsh their organ went wrong, I heard, and then right again. Things go right again. I'm writing that on a card.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_otter_suspicious",
+      "data": {
+        "title": "Crowd barks: otter-suspicious (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the otter-suspicious plays this one pool. Villagers who ask every visitor whether they're an otter, as the rules require, and take the answer seriously. Kept to otters in general; the judge's own otter joke with Pip is his. See [[the_garden_show]], [[garden_folk]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: otter-suspicious",
+        "spot": "by the gate end of the beds, watching every newcomer. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "ott001",
+            "speaker": "garden_folk",
+            "text": "You're not an otter? Sorry. We all ask. It's in the rules. Rule six."
+          },
+          {
+            "k": "ott002",
+            "speaker": "garden_folk",
+            "text": "Otters. Sleek. Too sleek. Nothing honest is that sleek."
+          },
+          {
+            "k": "ott003",
+            "speaker": "garden_folk",
+            "text": "An otter got into the show once, long ago, they say. Nobody says what happened. Nobody."
+          },
+          {
+            "k": "ott004",
+            "speaker": "garden_folk",
+            "text": "Never trust anyone who's wet on purpose."
+          },
+          {
+            "k": "ott005",
+            "speaker": "garden_folk",
+            "text": "My uncle saw an otter. Up close. He's never been the same. He swims now. Badly."
+          },
+          {
+            "k": "ott006",
+            "speaker": "garden_folk",
+            "text": "Why is there an Otter Category if otters can't enter? So they know where they stand. Outside it."
+          },
+          {
+            "k": "ott007",
+            "speaker": "garden_folk",
+            "text": "Otters float on their backs and eat off their tummies. At the table! Well. At the river. Same principle."
+          },
+          {
+            "k": "ott008",
+            "speaker": "garden_folk",
+            "text": "You've got a look about you. Not an otter look. A look like you've met otters. I'm not judging. I'm noting."
+          },
+          {
+            "k": "ott009",
+            "speaker": "garden_folk",
+            "text": "If an otter came to the gate, I'd ask it to wipe its feet. Then I'd watch. Otters can't wipe both ways. Too flowing."
+          },
+          {
+            "k": "ott010",
+            "speaker": "garden_folk",
+            "text": "They hold hands when they sleep, otters, so they don't drift off. Clever. Too clever."
+          },
+          {
+            "k": "ott011",
+            "speaker": "garden_folk",
+            "text": "I don't hate otters. I've never met one. I'd like to keep it that way, as a courtesy to both of us."
+          },
+          {
+            "k": "ott012",
+            "speaker": "garden_folk",
+            "text": "That's not an otter, that's a log. Sorry. Long week."
+          },
+          {
+            "k": "ott013",
+            "speaker": "garden_folk",
+            "text": "My sister says otters are lovely. My sister also says slugs are misunderstood. My sister lives by the marrow patch."
+          },
+          {
+            "k": "ott014",
+            "speaker": "garden_folk",
+            "text": "Sleek coat? No. Webbed feet? Let's see. No. Whiskers? Well, everyone's got whiskers. Welcome.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "ott015",
+            "speaker": "garden_folk",
+            "text": "The judge has asked if you're an otter, I expect. Did you say no firmly enough? Say it firmly. He listens for a wobble.",
+            "cond": "reached_garden_village !vine_bridge_grown"
+          },
+          {
+            "k": "ott016",
+            "speaker": "garden_folk",
+            "text": "Rule six, every visitor's asked. Rule seven, every visitor's asked again, in case they've changed. Are you an otter?",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "ott017",
+            "speaker": "garden_folk",
+            "text": "Participant, Otter Category, on your rosette! Are you one, then? No? Then why'd you get one? Nobody knows. That's the beauty of it.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "ott018",
+            "speaker": "garden_folk",
+            "text": "Wear that rosette with pride. Or don't. It's a strange one to be proud of. I'd wear it inside my coat.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "ott019",
+            "speaker": "garden_folk",
+            "text": "The bridge vine went straight across. Didn't dip in the ditch. Didn't go for a swim. Good vine. Dry vine.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "ott020",
+            "speaker": "garden_folk",
+            "text": "Something moved in the greenhouse. Long and sleek. Could be a vine. I'm saying vine. Out loud. So it hears me.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "ott021",
+            "speaker": "garden_folk",
+            "text": "Greenhouse open, and no otters in it. I checked. Under the pots too. Otters fold up small.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "ott022",
+            "speaker": "garden_folk",
+            "text": "The slug won Largest Marrow. A slug. Better a slug than an otter, I said. People clapped.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "ott023",
+            "speaker": "garden_folk",
+            "text": "He ate the trophy. Something an otter would do. Not that he's an otter. Just. Something an otter would do.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "ott024",
+            "speaker": "garden_folk",
+            "text": "I said the grey was otters. Everybody looked at me. Fine. Not otters. Probably not otters.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "ott025",
+            "speaker": "garden_folk",
+            "text": "Glad of the grey for one thing. Nobody's asked me about otters all week. They're all asking about the grey.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "ott026",
+            "speaker": "garden_folk",
+            "text": "Grey corner, otters, the slug. Three worries. I keep them on a list. The list goes up and down.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "ott027",
+            "speaker": "garden_folk",
+            "text": "Your glowing friend cleared the tortoise's garden. Is she an otter? No. Obviously. I have to ask. Rule six.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "ott028",
+            "speaker": "garden_folk",
+            "text": "Sunflowers face the light. Otters face the water. That's all you need to know about either.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "ott029",
+            "speaker": "garden_folk",
+            "text": "Light in the square. Good. You can see an otter coming a long way off in good light.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "ott030",
+            "speaker": "garden_folk",
+            "text": "Grey's gone, show's on, no otters. Best year we've ever had.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "ott031",
+            "speaker": "garden_folk",
+            "text": "Show-ready, and not an otter in sight. I've been up the wall to look. Twice.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "ott032",
+            "speaker": "garden_folk",
+            "text": "I've decided you're not an otter. Officially. In my head. I've told my sister. She said she knew.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "ott033",
+            "speaker": "garden_folk",
+            "text": "One worry off the list. Two left. The slug's doing well. The otters are holding steady.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "ott034",
+            "speaker": "garden_folk",
+            "text": "If an otter turned up now I'd almost say hello. Almost. I'd say \"Wipe your feet.\" Which is nearly hello.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "ott035",
+            "speaker": "garden_folk",
+            "text": "The tide's moving again down at the stilts. Water moving means otters moving. Lock the shed.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "ott036",
+            "speaker": "garden_folk",
+            "text": "Stilt folk say they've otters down there and get on fine. Stilt folk are very relaxed. Their houses are on legs.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "ott037",
+            "speaker": "garden_folk",
+            "text": "The marsh band's playing in time again, they say. Do otters dance? Don't tell me. I don't want the picture.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_seed_swappers",
+      "data": {
+        "title": "Crowd barks: seed swappers (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the seed swappers plays this one pool. Villagers who swap seeds, cuttings and stories every morning, and know where every packet came from, or say they do. See [[garden_folk]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: seed swappers",
+        "spot": "round a trestle of seed packets by a trellis. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "swp001",
+            "speaker": "garden_folk",
+            "text": "Swap you a runner bean for a radish? No? Two runner beans? You drive a hard bargain."
+          },
+          {
+            "k": "swp002",
+            "speaker": "garden_folk",
+            "text": "Every seed's got a story. This one's from my grandad's grandad's turnip. Possibly the first turnip. Possibly."
+          },
+          {
+            "k": "swp003",
+            "speaker": "garden_folk",
+            "text": "Seed swap's every morning by the trellis. Bring a seed, take a seed. Bring a story, take a story. The seed's optional."
+          },
+          {
+            "k": "swp004",
+            "speaker": "garden_folk",
+            "text": "Never swap a seed you can't name. That's how we got the Mystery Gourd. It's still in the shed. It's still growing."
+          },
+          {
+            "k": "swp005",
+            "speaker": "garden_folk",
+            "text": "This one's a very rare bean. Upright as a magistrate. Don't tell the rabbit with the plumb line."
+          },
+          {
+            "k": "swp006",
+            "speaker": "garden_folk",
+            "text": "I keep them in envelopes. By colour, then by height, then by temperament."
+          },
+          {
+            "k": "swp007",
+            "speaker": "garden_folk",
+            "text": "You can tell a lot about someone by what they swap. You've swapped nothing. Very mysterious. I like it."
+          },
+          {
+            "k": "swp008",
+            "speaker": "garden_folk",
+            "text": "Seeds sleep. That's all they're doing in the packet. Sleeping and planning."
+          },
+          {
+            "k": "swp009",
+            "speaker": "garden_folk",
+            "text": "Some seeds you plant, some you keep. Some you keep so long you forget what they were. Those are the special ones."
+          },
+          {
+            "k": "swp010",
+            "speaker": "garden_folk",
+            "text": "A squirrel came by for the sunflower seeds. Lovely manners. Took one, left a hazelnut. Fair trade."
+          },
+          {
+            "k": "swp011",
+            "speaker": "garden_folk",
+            "text": "I swapped my best cabbage seed for a song once. The song was better than the cabbage. Don't tell anyone."
+          },
+          {
+            "k": "swp012",
+            "speaker": "garden_folk",
+            "text": "Don't swap with the moles. They'll swap you a seed and then plant it under your bed. Your actual bed."
+          },
+          {
+            "k": "swp013",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely? Want to come on nicer? I've a seed for that. Probably."
+          },
+          {
+            "k": "swp014",
+            "speaker": "garden_folk",
+            "text": "A bit of orchard on your boots, I'd say. Wiped both ways? I'll have what came off, if you don't mind.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "swp015",
+            "speaker": "garden_folk",
+            "text": "New face! Got any seed on you? From the road? Even a burr? I'll take a burr.",
+            "cond": "reached_garden_village !fungus_beaten"
+          },
+          {
+            "k": "swp016",
+            "speaker": "garden_folk",
+            "text": "Half my customers are over the ditch. I've been throwing seeds across. Most land in the ditch. There's a lovely ditch garden now.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "swp017",
+            "speaker": "garden_folk",
+            "text": "Bridge is up and the swap's doubled. The east gardens have been hoarding marigolds. I knew it.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "swp018",
+            "speaker": "garden_folk",
+            "text": "Everyone wants a cutting of the bridge vine now. I've had to start a waiting list. On a leaf.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "swp019",
+            "speaker": "garden_folk",
+            "text": "My best stock's in the judge's greenhouse, in a drawer, behind a wall of green. I can hear them. Waiting.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "swp020",
+            "speaker": "garden_folk",
+            "text": "Got my drawer back from the greenhouse! Every packet dry. One packet's sprouted. I'll call that enthusiasm.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "swp021",
+            "speaker": "garden_folk",
+            "text": "Some of what grew wild in the greenhouse went to seed. Wild seed. I'm not swapping it. I'm keeping an eye on it.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "swp022",
+            "speaker": "garden_folk",
+            "text": "The slug asked for marrow seed. I gave him some. Then I worried. Then I gave him some more, to show I wasn't worried.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "swp023",
+            "speaker": "garden_folk",
+            "text": "Everyone wants seed off the winning marrow now. The slug says there isn't any. He says it with his mouth full.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "swp024",
+            "speaker": "garden_folk",
+            "text": "Nobody'll swap anything that's been near the grey corner. I've a packet labelled \"Far Side\". Very popular.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "swp025",
+            "speaker": "garden_folk",
+            "text": "Folk are sending seeds to cousins outside the wall. Just in case. Just keeping a few safe somewhere.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "swp026",
+            "speaker": "garden_folk",
+            "text": "The tortoise won't swap. Not this season. Sits in his garden watching the grey come. Says seeds can wait. Seeds always wait.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "swp027",
+            "speaker": "garden_folk",
+            "text": "The tortoise gave me a seed from his shade garden. Older than the village, he says. Might be. It's in my best envelope.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "swp028",
+            "speaker": "garden_folk",
+            "text": "Sunflower seed's worth ten of anything now. Everybody wants a line of them. I've one packet. I'm not swapping it. I'm admiring it.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "swp029",
+            "speaker": "garden_folk",
+            "text": "Swap's quiet today. Everybody's in the square watching the sunflowers turn. I'll go too. I'll bring seed. You never know.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "swp030",
+            "speaker": "garden_folk",
+            "text": "Swap's back! Folk are bringing out seeds they've hidden all season. Things I've not seen in years.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "swp031",
+            "speaker": "garden_folk",
+            "text": "Plant something in the grey corner, everyone says. What, though? Something brave. I've a packet labelled \"Brave\". I'll try that.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "swp032",
+            "speaker": "garden_folk",
+            "text": "You've done us a service. Take a seed. Any seed. No swap. Well. Tell me where you plant it. That's the swap.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "swp033",
+            "speaker": "garden_folk",
+            "text": "Next year's show will be extraordinary. Everyone's planting everything. I've run out of envelopes.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "swp034",
+            "speaker": "garden_folk",
+            "text": "Traders up from the stilts with watercress seed. Swapped them for bean. They looked at the bean like it was a puzzle.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "swp035",
+            "speaker": "garden_folk",
+            "text": "Stilt folk grow things on rafts. On rafts! I've asked for a raft seed. They laughed. I'm still asking.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "swp036",
+            "speaker": "garden_folk",
+            "text": "Got a seed from the marsh festival. Supposed to flower in time with the music. Mine flowered in a huff.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "swp037",
+            "speaker": "garden_folk",
+            "text": "Marsh folk swap songs, not seeds. I hear their festival's back on the beat. Good. I'd swap a seed for a song.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_compost_philosophers",
+      "data": {
+        "title": "Crowd barks: compost philosophers (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the compost philosophers plays this one pool. Villagers who turn the heaps and turn over large thoughts while they do it. See [[garden_folk]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: compost philosophers",
+        "spot": "leaning on forks by the compost heaps at the back of the beds. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "cph001",
+            "speaker": "garden_folk",
+            "text": "Everything goes on the heap in the end. Peel, leaf, rosette. Then it comes back as a cabbage."
+          },
+          {
+            "k": "cph002",
+            "speaker": "garden_folk",
+            "text": "A heap's not rubbish. A heap's a waiting room."
+          },
+          {
+            "k": "cph003",
+            "speaker": "garden_folk",
+            "text": "You put in what's finished and you get out what's next. That's not gardening. That's everything."
+          },
+          {
+            "k": "cph004",
+            "speaker": "garden_folk",
+            "text": "Warm, a good heap. Warm in the middle, like a thought you've been having a long time."
+          },
+          {
+            "k": "cph005",
+            "speaker": "garden_folk",
+            "text": "Turn the heap once a week. Turn your mind once a week. Both go stale if you don't."
+          },
+          {
+            "k": "cph006",
+            "speaker": "garden_folk",
+            "text": "The worms do the real work. I just stand here and say things about it."
+          },
+          {
+            "k": "cph007",
+            "speaker": "garden_folk",
+            "text": "Losers' marrows make the best compost. So in a way, nobody loses. In a way."
+          },
+          {
+            "k": "cph008",
+            "speaker": "garden_folk",
+            "text": "What's a garden? A heap that's still deciding."
+          },
+          {
+            "k": "cph009",
+            "speaker": "garden_folk",
+            "text": "Don't put the grumpy weeds in. They sulk all the way down. You can taste it in the carrots."
+          },
+          {
+            "k": "cph010",
+            "speaker": "garden_folk",
+            "text": "I asked a worm once what it's all for. It went down. Fair answer."
+          },
+          {
+            "k": "cph011",
+            "speaker": "garden_folk",
+            "text": "Some folk grow vegetables. I grow soil. Nobody gives a rosette for soil. Soil doesn't mind."
+          },
+          {
+            "k": "cph012",
+            "speaker": "garden_folk",
+            "text": "Eggshells, tea leaves, one sad lettuce. That's a morning's offering."
+          },
+          {
+            "k": "cph013",
+            "speaker": "garden_folk",
+            "text": "The heap doesn't judge. Only thing in this village that doesn't."
+          },
+          {
+            "k": "cph014",
+            "speaker": "garden_folk",
+            "text": "You've walked a long way. A long way's just a short way, piled up.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "cph015",
+            "speaker": "garden_folk",
+            "text": "A visitor. Good. Fresh opinions. The heap likes fresh things.",
+            "cond": "reached_garden_village !fungus_beaten"
+          },
+          {
+            "k": "cph016",
+            "speaker": "garden_folk",
+            "text": "The grey stuff won't rot. I tried. Put a bit on the heap. The heap went quiet. I took it off again. Apologised.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "cph017",
+            "speaker": "garden_folk",
+            "text": "Everything that dies goes back to the soil. The grey doesn't go back to anything. That's what's wrong with it.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "cph018",
+            "speaker": "garden_folk",
+            "text": "A heap is patient. Whatever this is, it's patient too. I've never had a rival before.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "cph019",
+            "speaker": "garden_folk",
+            "text": "The greenhouse grew too much. Too much is just compost that hasn't been told yet.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "cph020",
+            "speaker": "garden_folk",
+            "text": "All that wild growth from the greenhouse, on my heap! Biggest feast it's ever had. It's steaming like a kettle.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "cph021",
+            "speaker": "garden_folk",
+            "text": "What you pruned in the greenhouse will feed next year's seedlings in the greenhouse. That's a circle. I love a circle.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "cph022",
+            "speaker": "garden_folk",
+            "text": "A gap's only a heap that hasn't been filled yet. Or a bridge that hasn't grown. Depends on your morning.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "cph023",
+            "speaker": "garden_folk",
+            "text": "The bridge vine. Grown from tending. Tending's just talking to something until it believes you.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "cph024",
+            "speaker": "garden_folk",
+            "text": "The slug understands compost. Everything's food, eventually. He's just early.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "cph025",
+            "speaker": "garden_folk",
+            "text": "The slug ate the trophy. People are shocked. I'm not. He's just composting faster than the rest of us.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "cph026",
+            "speaker": "garden_folk",
+            "text": "Biggest marrow in years. It'll end up on my heap, mind. Everything does. Glory, then heap. Glory, then heap.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "cph027",
+            "speaker": "garden_folk",
+            "text": "The tortoise's garden's clear, and the old leaves in there are rotting properly again. Honest rot. Lovely smell.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "cph028",
+            "speaker": "garden_folk",
+            "text": "The tortoise and I agree. Slow is fine. Slow is the heap's speed. It was only the grey that was slow in a bad way.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "cph029",
+            "speaker": "garden_folk",
+            "text": "Sunflowers passing the light along. A heap passes everything along, only downwards. Same idea, different direction.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "cph030",
+            "speaker": "garden_folk",
+            "text": "Light in the square and the grey pulling back. Even the heap feels warmer. Could be the heap. Could be me.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "cph031",
+            "speaker": "garden_folk",
+            "text": "Grey's gone. Took a spade of soil from the corner. Smells of soil. Just soil. Best thing I've smelled all year.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cph032",
+            "speaker": "garden_folk",
+            "text": "The heap's humming again. Not literally. Well. A bit literally. It's the worms.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cph033",
+            "speaker": "garden_folk",
+            "text": "Everything comes back. Not the grey, though. Some things you don't compost. Some things you just see off.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cph034",
+            "speaker": "garden_folk",
+            "text": "We're all show-ready now. In a year it'll all be on the heap and we'll do it again. Wonderful.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cph035",
+            "speaker": "garden_folk",
+            "text": "I've a new thought brewing. Should be ready in about six weeks. Like everything.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "cph036",
+            "speaker": "garden_folk",
+            "text": "The stilt folk's water was stuck and now it moves. Stuck's no good for anything. A heap knows that. Turn it, or it sours.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "cph037",
+            "speaker": "garden_folk",
+            "text": "The marsh had a festival, the organ went wrong, then right. Things go round. Like a heap. Like a heap with music.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_kids",
+      "data": {
+        "title": "Crowd barks: village children (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the village children plays this one pool. The village's children: small rabbits, voles and hedgehogs who ask everything and enter pebbles in the show. See [[garden_folk]], [[the_garden_show]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: village children",
+        "spot": "darting between the beds and along the ditch bank. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "kid001",
+            "speaker": "garden_folk",
+            "text": "I'm entering a pebble in Roundest Pea. Mum says it's not a pea. I say rules are rules. Which rule? I'll find one."
+          },
+          {
+            "k": "kid002",
+            "speaker": "garden_folk",
+            "text": "Are you from the marsh? Is it true everyone's wet there? All the time? Even in bed?"
+          },
+          {
+            "k": "kid003",
+            "speaker": "garden_folk",
+            "text": "I've got a worm called Judge. He's very long and very fair."
+          },
+          {
+            "k": "kid004",
+            "speaker": "garden_folk",
+            "text": "When I grow up I'm going to win every category. Even the Otter one. Especially the Otter one."
+          },
+          {
+            "k": "kid005",
+            "speaker": "garden_folk",
+            "text": "My big sister won Most Improved. She's very improved. She used to bite."
+          },
+          {
+            "k": "kid006",
+            "speaker": "garden_folk",
+            "text": "Snails are the best racers. Because you get lots of time to cheer."
+          },
+          {
+            "k": "kid007",
+            "speaker": "garden_folk",
+            "text": "I planted a bean in my shoe. Mum found it. It's coming on nicely, though."
+          },
+          {
+            "k": "kid008",
+            "speaker": "garden_folk",
+            "text": "Do you want to see my rosette? It's a leaf. I gave it to myself. Best Leaf."
+          },
+          {
+            "k": "kid009",
+            "speaker": "garden_folk",
+            "text": "The squirrels in the orchard drop apples. Not on you. Near you. It's a game. I'm winning."
+          },
+          {
+            "k": "kid010",
+            "speaker": "garden_folk",
+            "text": "I'm not allowed near the judge. Mum says I ask too many questions. Why?"
+          },
+          {
+            "k": "kid011",
+            "speaker": "garden_folk",
+            "text": "If you dig deep enough you find a mole. Then the mole tells you to go away. Then you're done."
+          },
+          {
+            "k": "kid012",
+            "speaker": "garden_folk",
+            "text": "I know all the rules. Rule one, the judge is right. Rule two... I'll tell you rule two tomorrow."
+          },
+          {
+            "k": "kid013",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely! Can't complain! That's what grown-ups say. Then they complain."
+          },
+          {
+            "k": "kid014",
+            "speaker": "garden_folk",
+            "text": "You're new! Did you come up the steps, or through the brambles, or the orchard? I've only done the steps. With Mum.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "kid015",
+            "speaker": "garden_folk",
+            "text": "Are you here for the show? You're too late to enter and too early to watch. Right in the middle. The boring bit.",
+            "cond": "reached_garden_village !fungus_beaten"
+          },
+          {
+            "k": "kid016",
+            "speaker": "garden_folk",
+            "text": "I'm not allowed to jump the ditch. I can jump it. I'm just not allowed. So I look at it really hard.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "kid017",
+            "speaker": "garden_folk",
+            "text": "The vine bridge is bouncy! Is it meant to be bouncy? Don't tell anyone it's bouncy.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "kid018",
+            "speaker": "garden_folk",
+            "text": "You got a rosette! A real one! It says Otter. Are you an otter? Can I see your tail?",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "kid019",
+            "speaker": "garden_folk",
+            "text": "The greenhouse is full of jungle. I saw a tomato in there as big as my head. I want to see it again. From outside.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "kid020",
+            "speaker": "garden_folk",
+            "text": "You went in the jungle greenhouse! Was there a tomato as big as my head? Was there? Bigger?",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "kid021",
+            "speaker": "garden_folk",
+            "text": "The slug said if his marrow wins I can sit on it. Mum said no. The slug said \"We'll see.\"",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "kid022",
+            "speaker": "garden_folk",
+            "text": "The marrow's bigger than our house! Nearly! I sat on it! Nobody saw! Don't tell!",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "kid023",
+            "speaker": "garden_folk",
+            "text": "The slug ate a trophy! A whole one! Can you eat a trophy? He did. I want to try. Mum says no.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "kid024",
+            "speaker": "garden_folk",
+            "text": "Gilly touched the grey with a stick, for a dare. Then she threw the stick away. She threw it really far.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "kid025",
+            "speaker": "garden_folk",
+            "text": "Grown-ups keep whispering. I can hear. \"Grey\" and \"show\" and \"what if\". What if what?",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "kid026",
+            "speaker": "garden_folk",
+            "text": "Is the show still on? Mum says yes. Mum says it like she isn't sure.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "kid027",
+            "speaker": "garden_folk",
+            "text": "The old tortoise watches the grey and doesn't move. I asked if he's scared. He said, \"Not yet. Ask me in a week.\"",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "kid028",
+            "speaker": "garden_folk",
+            "text": "Your glowy friend is so bright! She made the grey go away in the tortoise's garden! Can she do my room? It's not grey. It's just dark.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "kid029",
+            "speaker": "garden_folk",
+            "text": "Does your glowy friend want to play hide and seek? She'd be rubbish at hiding. That's why I want her on my team.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "kid030",
+            "speaker": "garden_folk",
+            "text": "The sunflowers turn and pass the light along! Like a game! Pass-the-light! Can I be a sunflower?",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "kid031",
+            "speaker": "garden_folk",
+            "text": "I'm standing in the light in the square. Mum says stay in the light. I'm staying in it really hard.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "kid032",
+            "speaker": "garden_folk",
+            "text": "The grey's gone! We're allowed in the corner now! There's nothing there! It's brilliant!",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "kid033",
+            "speaker": "garden_folk",
+            "text": "I'm entering my pebble. Mum says yes now. Mum says yes to everything since the grey went.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "kid034",
+            "speaker": "garden_folk",
+            "text": "When I grow up I want to be like you. Not an otter. Like you.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "kid035",
+            "speaker": "garden_folk",
+            "text": "We made you a rosette out of a dock leaf. It says Best Hero. It's a bit chewed. Sorry. The slug.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "kid036",
+            "speaker": "garden_folk",
+            "text": "A stilt frog came up with the traders! He had really long legs! He said everyone's legs are long down there because of the water!",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "kid037",
+            "speaker": "garden_folk",
+            "text": "There's a big organ in the marsh that plays by itself! A trader said! It went wrong and now it's right! I want to hear it!",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_greenhouse_workers",
+      "data": {
+        "title": "Crowd barks: greenhouse workers (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the greenhouse workers plays this one pool. The folk who work the judge's greenhouse, put out of it when it grew shut. See [[judge_ermine_fitchwell]], [[hub_3_the_garden_village]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: greenhouse workers",
+        "spot": "by the potting benches and watering cans near the greenhouse end of the beds. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "gwk001",
+            "speaker": "garden_folk",
+            "text": "Glass needs cleaning every morning. Glass needs cleaning every afternoon. Glass is never finished."
+          },
+          {
+            "k": "gwk002",
+            "speaker": "garden_folk",
+            "text": "Inside's warm, even in winter. It's the best job in the village. Until it's the worst."
+          },
+          {
+            "k": "gwk003",
+            "speaker": "garden_folk",
+            "text": "We grow the tender ones in there. Tomatoes, peppers, the judge's orchid. Don't mention the orchid. It's sensitive."
+          },
+          {
+            "k": "gwk004",
+            "speaker": "garden_folk",
+            "text": "Close the door behind you. Always. Warm in, cold out. It's the one rule we don't need a page number for."
+          },
+          {
+            "k": "gwk005",
+            "speaker": "garden_folk",
+            "text": "I've got green fingers. Literally. It's the tomato leaves. It doesn't come off."
+          },
+          {
+            "k": "gwk006",
+            "speaker": "garden_folk",
+            "text": "Seed trays in rows and rows, like a little town. I'm the mayor. Nobody votes."
+          },
+          {
+            "k": "gwk007",
+            "speaker": "garden_folk",
+            "text": "Condensation, we call it. The judge calls it \"weeping glass\". He's a poet when nobody's watching."
+          },
+          {
+            "k": "gwk008",
+            "speaker": "garden_folk",
+            "text": "Pot on, pot up, pot out. That's the whole job. Pot on, pot up, pot out."
+          },
+          {
+            "k": "gwk009",
+            "speaker": "garden_folk",
+            "text": "A tomato's ripe when it's red and it's yours. Both. Not one."
+          },
+          {
+            "k": "gwk010",
+            "speaker": "garden_folk",
+            "text": "I talk to the peppers. Firm voice. Peppers respect a firm voice."
+          },
+          {
+            "k": "gwk011",
+            "speaker": "garden_folk",
+            "text": "The glasshouse is older than the show, some say. Built to keep the first turnip warm. Others say it was a shed with ideas."
+          },
+          {
+            "k": "gwk012",
+            "speaker": "garden_folk",
+            "text": "We had a pane broken once, by hail. The judge wrote it up as a rule infraction. Against the sky."
+          },
+          {
+            "k": "gwk013",
+            "speaker": "garden_folk",
+            "text": "The misting can's the most important tool we've got. Gentle. Gentle. Then gentle again."
+          },
+          {
+            "k": "gwk014",
+            "speaker": "garden_folk",
+            "text": "Visitor! Don't lean on the glass. Everyone leans on the glass. I know where everyone's leaned.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "gwk015",
+            "speaker": "garden_folk",
+            "text": "You're the one the judge has been sizing up for jobs? Brace yourself. He's got a list. The list has an index.",
+            "cond": "reached_garden_village !greenhouse_cleared"
+          },
+          {
+            "k": "gwk016",
+            "speaker": "garden_folk",
+            "text": "The greenhouse grew shut. All of it, at once, wild. Doors won't open. I can see my trowel through the glass. Waving.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "gwk017",
+            "speaker": "garden_folk",
+            "text": "Everything in there was growing too fast. Then faster. Then it was growing on the glass. From the inside.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "gwk018",
+            "speaker": "garden_folk",
+            "text": "The judge has asked you to prune your way in? Take gloves. The tomatoes in there have opinions now.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "gwk019",
+            "speaker": "garden_folk",
+            "text": "We've been working out of a wheelbarrow. All my seedlings. In a wheelbarrow. It's undignified.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "gwk020",
+            "speaker": "garden_folk",
+            "text": "You pruned us back in! I've got my bench! I've got my trowel! I've got my tomato! It's enormous, but it's mine.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "gwk021",
+            "speaker": "garden_folk",
+            "text": "Doors open, glass clear. Now I just need to clean every pane. Every one. Gladly. Gladly!",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "gwk022",
+            "speaker": "garden_folk",
+            "text": "Found something in there, did you, and the judge took it, and then gave it back? That's him all over. He did that with my hat.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "gwk023",
+            "speaker": "garden_folk",
+            "text": "We keep a pane cracked open now. Just a little. Let the air in. Air keeps things honest.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "gwk024",
+            "speaker": "garden_folk",
+            "text": "The slug wanted to start his marrow in the greenhouse. We said no. He said it was for the warmth. We said, we know what it's for.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "gwk025",
+            "speaker": "garden_folk",
+            "text": "The marrow won, and we started it! Well. We lent him a pot. We're claiming a pot's worth of the glory.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "gwk026",
+            "speaker": "garden_folk",
+            "text": "The vine for the bridge was one of ours. Grew it from a cutting. It's been sulking outside. Wants tending. Wants a firm voice.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "gwk027",
+            "speaker": "garden_folk",
+            "text": "Our vine's a bridge now! Look at it. All grown up and holding people. I'm not crying. It's the condensation.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "gwk028",
+            "speaker": "garden_folk",
+            "text": "The grey's not got in the glass. Yet. I check every hour, under every bench. I check the checks.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "gwk029",
+            "speaker": "garden_folk",
+            "text": "Too much growing in here, too little out there. Like the whole village is out of balance. Like a tray that's tipped.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "gwk030",
+            "speaker": "garden_folk",
+            "text": "The tortoise's shade garden's clear. Lovely news. Shade plants are the shy ones. We'll send him some ferns.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "gwk031",
+            "speaker": "garden_folk",
+            "text": "We started those sunflowers under glass. Every one. Then out to the square to do their job. Very proud.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "gwk032",
+            "speaker": "garden_folk",
+            "text": "Sunflowers are working the square. I told them to stand up straight and face the right way. They knew.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "gwk033",
+            "speaker": "garden_folk",
+            "text": "Grey's gone. Glass is clear. Seedlings are up. It's spring in here, and it's spring out there too, finally.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "gwk034",
+            "speaker": "garden_folk",
+            "text": "Show-ready! And the judge's orchid's flowering. First time in years. Don't mention it. It'll go shy.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "gwk035",
+            "speaker": "garden_folk",
+            "text": "Come in any time. Shut the door behind you. Warm in, cold out. You're always welcome in the warm, now.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "gwk036",
+            "speaker": "garden_folk",
+            "text": "The stilt folk water with the tide. We use a can. I'm told their way's less walking. I'm told their way's very wet.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "gwk037",
+            "speaker": "garden_folk",
+            "text": "Marsh folk play music to their plants, I'm told, and their organ's back in time now. I wonder if their tomatoes noticed.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_shade_fearers",
+      "data": {
+        "title": "Crowd barks: shade-fearers (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the shade-fearers plays this one pool. Villagers who keep to the sun and away from every shadow, and have opinions about anyone who doesn't. Sunlight only; no lamps. See [[garden_folk]], [[venerable_shellingham]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: shade-fearers",
+        "spot": "standing in the brightest patches of the paths, well clear of the wall's shadow. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "shd001",
+            "speaker": "garden_folk",
+            "text": "Step into the sun, dear. Out of that shadow. No reason. I just like folk in the sun."
+          },
+          {
+            "k": "shd002",
+            "speaker": "garden_folk",
+            "text": "I've cut my hedge back so it throws no shadow at noon. The hedge is very short now. The hedge is upset."
+          },
+          {
+            "k": "shd003",
+            "speaker": "garden_folk",
+            "text": "I take my tea on the sunny side. Then I move. Then I move again. By evening I'm at the other end of the village."
+          },
+          {
+            "k": "shd004",
+            "speaker": "garden_folk",
+            "text": "Shade is for ferns and slugs. And ferns are fine. I've nothing to say about slugs."
+          },
+          {
+            "k": "shd005",
+            "speaker": "garden_folk",
+            "text": "I don't trust a cloud. Not one. They say they're passing. They never say where to."
+          },
+          {
+            "k": "shd006",
+            "speaker": "garden_folk",
+            "text": "Sun hat on, sleeves up. Get as much light on you as you can. You don't know how much you'll need."
+          },
+          {
+            "k": "shd007",
+            "speaker": "garden_folk",
+            "text": "Under the trellis it's dappled. Dappled's half shade. I don't do halves."
+          },
+          {
+            "k": "shd008",
+            "speaker": "garden_folk",
+            "text": "I painted my door yellow. It helps. I don't know with what. It helps."
+          },
+          {
+            "k": "shd009",
+            "speaker": "garden_folk",
+            "text": "Dusk is the worst bit. Everyone goes in. I go in fastest."
+          },
+          {
+            "k": "shd010",
+            "speaker": "garden_folk",
+            "text": "My gran grew moss. In the shade. On purpose. Different times."
+          },
+          {
+            "k": "shd011",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely, dear? Stand where it's bright and let me see."
+          },
+          {
+            "k": "shd012",
+            "speaker": "garden_folk",
+            "text": "Long shadows in the evening. Everybody's got one. I keep mine short. I stand very straight."
+          },
+          {
+            "k": "shd013",
+            "speaker": "garden_folk",
+            "text": "I'm not afraid of the dark. I'm afraid of what likes the dark. Which is different. Which is worse."
+          },
+          {
+            "k": "shd014",
+            "speaker": "garden_folk",
+            "text": "You've come up from the marsh? All those reeds, all that shade. You must be very brave. Or very damp.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "shd015",
+            "speaker": "garden_folk",
+            "text": "Stay on the sunny paths while you're here. The judge won't say it. I'll say it.",
+            "cond": "reached_garden_village !fungus_beaten"
+          },
+          {
+            "k": "shd016",
+            "speaker": "garden_folk",
+            "text": "The grey started where the wall throws its shade. Didn't it? Didn't it? Nobody'll say. I'm saying.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "shd017",
+            "speaker": "garden_folk",
+            "text": "Don't stand under the bean shed. Too much shade under all that bean. I wouldn't. I won't.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "shd018",
+            "speaker": "garden_folk",
+            "text": "The greenhouse grew so thick it's dark inside. Dark! A greenhouse! It's against nature.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "shd019",
+            "speaker": "garden_folk",
+            "text": "The greenhouse is bright again. Glass and sun, the way it should be. I went in and stood there. Just stood.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "shd020",
+            "speaker": "garden_folk",
+            "text": "The tortoise has a shade garden. A whole garden of shade. On purpose. And now look. I'm not saying I said so. I said so.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "shd021",
+            "speaker": "garden_folk",
+            "text": "Poor old Shellingham. His garden's going grey and he just sits there in it. In the shade. I'd be on the roof.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "shd022",
+            "speaker": "garden_folk",
+            "text": "Your glowing friend went right into the shade garden. Right in! Braver than me. Brighter than me, mind.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "shd023",
+            "speaker": "garden_folk",
+            "text": "The tortoise's garden's clear, and he's keeping it shady. On purpose! Some folk never learn. Some folk are tortoises.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "shd024",
+            "speaker": "garden_folk",
+            "text": "Sunflowers passing sunlight round the square. That's the cleverest thing I've ever seen grow.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "shd025",
+            "speaker": "garden_folk",
+            "text": "If I were a flower I'd be a sunflower. Face the light, pass it on, never look back at your own shadow.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "shd026",
+            "speaker": "garden_folk",
+            "text": "The square's bright as noon all day now. I live there now. I've moved my chair.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "shd027",
+            "speaker": "garden_folk",
+            "text": "The grey's gone. I stood in a shadow today. On purpose. One second. Then I came out. But I did it.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "shd028",
+            "speaker": "garden_folk",
+            "text": "Took my sun hat off. Put it back on. Getting better isn't a straight line, dear.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "shd029",
+            "speaker": "garden_folk",
+            "text": "Dusk came last night and I didn't run in. I walked. Quickly. But I walked.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "shd030",
+            "speaker": "garden_folk",
+            "text": "Shade's just shade again. Somewhere cool to sit. I'd forgotten. I'm learning it again.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "shd031",
+            "speaker": "garden_folk",
+            "text": "The square's all sunflowers, and I'm in the middle of it with my eyes shut. Just feeling it.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "shd032",
+            "speaker": "garden_folk",
+            "text": "That ditch is deep and dark at the bottom. I don't look. I keep my eyes on the top bit.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "shd033",
+            "speaker": "garden_folk",
+            "text": "The vine bridge goes over the ditch. Lovely. I cross with my eyes up. The sky's that way.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "shd034",
+            "speaker": "garden_folk",
+            "text": "That marrow's so big it throws a shadow. A shadow! I've asked the slug to turn it. He's thinking about it. He's thinking about eating it.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "shd035",
+            "speaker": "garden_folk",
+            "text": "The stilt folk have fog down there, I hear. Fog's just shade that's got loose. I'm not visiting.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "shd036",
+            "speaker": "garden_folk",
+            "text": "Marsh fairies glow in time with the music, they say, and the music's right again. A light that sings. I'd never be lonely at dusk.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_stewards_helpers",
+      "data": {
+        "title": "Crowd barks: stewards' helpers (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the stewards' helpers plays this one pool. Junior show staff under the steward [[steward_pimm_larkspur]], who iron rosettes, rope beds and carry the judge's rulebook on its cushion. See [[the_garden_show]], [[judge_ermine_fitchwell]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: stewards' helpers",
+        "spot": "carrying tags, ropes and clipboards along the show beds. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "sth001",
+            "speaker": "garden_folk",
+            "text": "I'm a steward's helper. I help the steward, who helps the judge, who helps nobody. Officially."
+          },
+          {
+            "k": "sth002",
+            "speaker": "garden_folk",
+            "text": "Rosettes need ironing. Did you know? Nobody knows. That's my Thursday."
+          },
+          {
+            "k": "sth003",
+            "speaker": "garden_folk",
+            "text": "Mr Larkspur says to carry the clipboard like it's precious. It is precious. It's got the list of who's got the lists."
+          },
+          {
+            "k": "sth004",
+            "speaker": "garden_folk",
+            "text": "Ropes and stakes. Ropes round the show beds, stakes for the ropes. I've a mallet. People respect the mallet."
+          },
+          {
+            "k": "sth005",
+            "speaker": "garden_folk",
+            "text": "The judge walks the beds at dawn. We walk three paces behind. Two paces is familiar. Four is insolent."
+          },
+          {
+            "k": "sth006",
+            "speaker": "garden_folk",
+            "text": "I hand out the entry tags. Pink for vegetables, yellow for flowers, blue for things nobody can classify."
+          },
+          {
+            "k": "sth007",
+            "speaker": "garden_folk",
+            "text": "Mr Larkspur's lovely. Nervous, but lovely. He jumps when the judge sneezes. We all jump. It's a big sneeze."
+          },
+          {
+            "k": "sth008",
+            "speaker": "garden_folk",
+            "text": "I've helped at eleven shows. Next year I might be allowed to hold the measuring tape. The long one."
+          },
+          {
+            "k": "sth009",
+            "speaker": "garden_folk",
+            "text": "We keep a tent for sulking, behind the hedge. Every show. It's always full."
+          },
+          {
+            "k": "sth010",
+            "speaker": "garden_folk",
+            "text": "The judge's rulebook is carried on a cushion. My job is the cushion. I've had the cushion four years."
+          },
+          {
+            "k": "sth011",
+            "speaker": "garden_folk",
+            "text": "Every winner's climber goes on the wall. I hold the ladder. Very important. Not glamorous."
+          },
+          {
+            "k": "sth012",
+            "speaker": "garden_folk",
+            "text": "Mr Larkspur's got a soft spot for otters. Don't tell the judge. I only told you because you're clearly not one."
+          },
+          {
+            "k": "sth013",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely? Name? Category? Not entering? Then why are you smiling? Sorry. Habit."
+          },
+          {
+            "k": "sth014",
+            "speaker": "garden_folk",
+            "text": "Name? Visitor? Right. I'll tag you as a visitor. Blue tag. Don't take it personally.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "sth015",
+            "speaker": "garden_folk",
+            "text": "The judge has his eye on you. For jobs. Mr Larkspur says that's an honour. Mr Larkspur says that about a lot of things.",
+            "cond": "reached_garden_village !vine_bridge_grown"
+          },
+          {
+            "k": "sth016",
+            "speaker": "garden_folk",
+            "text": "We've had to carry the tags the long way round the ditch. Mr Larkspur tried to jump it. Don't ask about Mr Larkspur.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "sth017",
+            "speaker": "garden_folk",
+            "text": "Bridge grown! I can do the tag round in half the time. I'll spend the other half ironing.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "sth018",
+            "speaker": "garden_folk",
+            "text": "Mr Larkspur ironed your rosette before the judge gave it you. Very particular about it. The Otter Category's a tricky ribbon.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "sth019",
+            "speaker": "garden_folk",
+            "text": "Half the indoor entries are stuck in the greenhouse. We've tagged them through the glass. Pointing, mostly.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "sth020",
+            "speaker": "garden_folk",
+            "text": "Greenhouse open, indoor entries recovered. Three tomatoes, one orchid, one pepper with a temper. All tagged.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "sth021",
+            "speaker": "garden_folk",
+            "text": "Mr Larkspur says we're to watch the slug at all times. In shifts. I've got nights. The slug's very busy at night.",
+            "cond": "!marrow_won"
+          },
+          {
+            "k": "sth022",
+            "speaker": "garden_folk",
+            "text": "Largest Marrow, awarded. Winner, the slug. Trophy, eaten. I've written all three on the clipboard. The last one twice.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "sth023",
+            "speaker": "garden_folk",
+            "text": "We need a new trophy by next year. Mr Larkspur suggested stone. The judge suggested something with a warning on it.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "sth024",
+            "speaker": "garden_folk",
+            "text": "The judge has us roping off the grey corner. Ropes don't stop it. But it does look official.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "sth025",
+            "speaker": "garden_folk",
+            "text": "Mr Larkspur hasn't slept. He keeps redrawing the show plan with the grey bits shaded out. The grey bits keep getting bigger.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "sth026",
+            "speaker": "garden_folk",
+            "text": "If the show's off I don't know what I'll iron. I'll iron something. I'll iron the ropes.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "sth027",
+            "speaker": "garden_folk",
+            "text": "We're meant to tag the tortoise's moss for the show. Nobody wants to go in. I volunteered Mr Larkspur. By accident.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "sth028",
+            "speaker": "garden_folk",
+            "text": "Shade garden's clear and the tortoise's moss is tagged. Blue tag. Nobody can classify it. That's his favourite thing.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "sth029",
+            "speaker": "garden_folk",
+            "text": "Sunflowers in the square, tagged and roped. Yellow tags. Mr Larkspur wanted gold. The judge said yellow. Rule 412.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "sth030",
+            "speaker": "garden_folk",
+            "text": "The square's lit. The judge is walking it with his clipboard, and he's smiling. Don't tell him. He'll stop.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "sth031",
+            "speaker": "garden_folk",
+            "text": "Show-ready! The judge said it out loud! Mr Larkspur fainted. Only a little. We caught him. We're trained.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sth032",
+            "speaker": "garden_folk",
+            "text": "Ropes off the grey corner, ropes back on the show beds. That's how you know things are right again. Ropes in the right place.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sth033",
+            "speaker": "garden_folk",
+            "text": "Mr Larkspur asked if you'd like to carry the cushion at the show. It's an honour. It's my honour, actually. I'll lend it you.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sth034",
+            "speaker": "garden_folk",
+            "text": "I've got the ladder out. There's talk of a climber on the wall for you. Not a winner's climber. A thank-you one. Mr Larkspur's thrilled.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sth035",
+            "speaker": "garden_folk",
+            "text": "A stilt frog came asking about entering. Mr Larkspur gave him a blue tag. He was very happy. He doesn't know what blue means.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "sth036",
+            "speaker": "garden_folk",
+            "text": "The judge sent a letter to the marsh when their organ was put right. Mr Larkspur carried it to the gate. Then ran back.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "sth037",
+            "speaker": "garden_folk",
+            "text": "The marsh folk had a festival with no categories at all. Mr Larkspur said it sounded peaceful. Then he looked round to see who'd heard.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h3_sunflower_tenders",
+      "data": {
+        "title": "Crowd barks: sunflower tenders (hub 3 crowd voice)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "body": "One of hub 3's twelve shared crowd voices: every unnamed crowd body in the garden village's centre that is cast as one of the sunflower tenders plays this one pool. Old hands who grow the village's sunflowers and are about to see them do something new. Keeps to sunflowers and sunlight, as the canon relay quest does. See [[hub_3_the_garden_village]], [[judge_ermine_fitchwell]]. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (defined in the hub 1 barks batch), so the crowd reacts to hub 3's quests, the fungus and news from the marsh and the stilts. Speaker is the generic [[garden_folk]]; the role is in at.",
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "crowd voice: sunflower tenders",
+        "spot": "at the sunflower beds along the sunny side of the paths, on buckets and stools. Centre screens: h3_garden_village_day_01",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "sun001",
+            "speaker": "garden_folk",
+            "text": "A sunflower follows the sun all day. Faithful. Then at night it waits, facing east. Faithful and patient."
+          },
+          {
+            "k": "sun002",
+            "speaker": "garden_folk",
+            "text": "Tall's not the point. Facing the right way's the point. Anybody can be tall."
+          },
+          {
+            "k": "sun003",
+            "speaker": "garden_folk",
+            "text": "I talk to them in the morning. Short words. They're busy listening to the sun."
+          },
+          {
+            "k": "sun004",
+            "speaker": "garden_folk",
+            "text": "Seeds in spring, stakes in summer, heads in autumn. And in winter I miss them."
+          },
+          {
+            "k": "sun005",
+            "speaker": "garden_folk",
+            "text": "The biggest head I ever grew, I had to stand on a bucket to look it in the face."
+          },
+          {
+            "k": "sun006",
+            "speaker": "garden_folk",
+            "text": "Bees love them. I love the bees. The bees don't know I exist. It's that kind of love."
+          },
+          {
+            "k": "sun007",
+            "speaker": "garden_folk",
+            "text": "A sunflower's honest. You always know which way it's looking."
+          },
+          {
+            "k": "sun008",
+            "speaker": "garden_folk",
+            "text": "I don't enter mine in the show. They're not for judging. They're for looking at the sky."
+          },
+          {
+            "k": "sun009",
+            "speaker": "garden_folk",
+            "text": "Squirrels have the seeds at the end. I let them. Squirrel tax. They pay it back in nuts. Sometimes."
+          },
+          {
+            "k": "sun010",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely, aren't you? Face the sun a bit more. There. Better."
+          },
+          {
+            "k": "sun011",
+            "speaker": "garden_folk",
+            "text": "My mother grew them all along her wall. You could tell the time by them. Roughly. To within a sunflower."
+          },
+          {
+            "k": "sun012",
+            "speaker": "garden_folk",
+            "text": "A tall one leans, you stake it. You don't tell it off. It's trying."
+          },
+          {
+            "k": "sun013",
+            "speaker": "garden_folk",
+            "text": "Yellow's not a colour. It's an attitude."
+          },
+          {
+            "k": "sun014",
+            "speaker": "garden_folk",
+            "text": "You've got a sunny face. That's a compliment. That's the best compliment I've got.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "sun015",
+            "speaker": "garden_folk",
+            "text": "My sunflower beds are over the ditch. I've been waving at them. I hope they know it's me.",
+            "cond": "!vine_bridge_grown"
+          },
+          {
+            "k": "sun016",
+            "speaker": "garden_folk",
+            "text": "Across the bridge to my beds at last. They'd all turned to face me. Probably the sun. Probably.",
+            "cond": "vine_bridge_grown"
+          },
+          {
+            "k": "sun017",
+            "speaker": "garden_folk",
+            "text": "My seedling trays are stuck in the greenhouse, under all that wild green. No sun in there now. Poor things.",
+            "cond": "!greenhouse_cleared"
+          },
+          {
+            "k": "sun018",
+            "speaker": "garden_folk",
+            "text": "Got my seedlings out of the greenhouse. A bit leggy. They'd been reaching. You can't blame them.",
+            "cond": "greenhouse_cleared"
+          },
+          {
+            "k": "sun019",
+            "speaker": "garden_folk",
+            "text": "The marrow won. Good for the slug. Lovely marrow. Can't turn to the sun, though, can it. Just sits.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "sun020",
+            "speaker": "garden_folk",
+            "text": "I offered the tortoise a sunflower for his garden. He said shade is shade and that's the point. I respect him. I worry for him.",
+            "cond": "!shade_garden_lit"
+          },
+          {
+            "k": "sun021",
+            "speaker": "garden_folk",
+            "text": "Your little glowing friend lit up the tortoise's garden. Like a sunflower that walks. Well. Flies. I'm very taken with her.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "sun022",
+            "speaker": "garden_folk",
+            "text": "Shellingham taught her to shine slow, I hear. My sunflowers do that. All day long. Slow and steady.",
+            "cond": "shade_garden_lit"
+          },
+          {
+            "k": "sun023",
+            "speaker": "garden_folk",
+            "text": "Everyone's asking me for sunflower seed. Everyone. Even folk who can't stand yellow.",
+            "cond": "!fungus_beaten"
+          },
+          {
+            "k": "sun024",
+            "speaker": "garden_folk",
+            "text": "The judge has a plan for the square. Sunflowers in a line, passing the light along. I said they're flowers, not a bucket chain. He wrote that down.",
+            "cond": "!sunflowers_relayed"
+          },
+          {
+            "k": "sun025",
+            "speaker": "garden_folk",
+            "text": "The grey's into the edge of the square. Folk are moving their benches. I'm moving my seedlings. Closer to the sun.",
+            "cond": "!sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "sun026",
+            "speaker": "garden_folk",
+            "text": "Grow a sunflower too fast and it's floppy. Too slow and it's late. You'll need a feel for it, if he asks you.",
+            "cond": "!sunflowers_relayed"
+          },
+          {
+            "k": "sun027",
+            "speaker": "garden_folk",
+            "text": "They turned! All of them, in a row, passing it along! I've grown them thirty years. I didn't know they could.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "sun028",
+            "speaker": "garden_folk",
+            "text": "That's not mirrors. That's not tricks. That's just sunflowers doing what they always do, all together. Beautiful.",
+            "cond": "sunflowers_relayed"
+          },
+          {
+            "k": "sun029",
+            "speaker": "garden_folk",
+            "text": "The square's lit and the grey's backing off. Keep going, my darlings. Keep facing it.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "sun030",
+            "speaker": "garden_folk",
+            "text": "I'm staying here till it's over. I've brought a stool and a flask. Someone has to watch them work.",
+            "cond": "sunflowers_relayed !fungus_beaten"
+          },
+          {
+            "k": "sun031",
+            "speaker": "garden_folk",
+            "text": "The grey's gone and they're still turning. Proudest I've been of anything. Including my children. Don't tell them.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sun032",
+            "speaker": "garden_folk",
+            "text": "Folk keep thanking my sunflowers. I keep saying, thank the one who grew them. That's you. I'm just the one who cries at them.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sun033",
+            "speaker": "garden_folk",
+            "text": "Next year, a sunflower in every garden. I'm handing out seed. Face them east. Always east.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sun034",
+            "speaker": "garden_folk",
+            "text": "The judge looked at the sunflowers today and didn't write anything down. Just looked. I've never seen him just look.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sun035",
+            "speaker": "garden_folk",
+            "text": "There's a sunflower coming up in the grey corner. On its own. Nobody planted it. I think it heard.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "sun036",
+            "speaker": "garden_folk",
+            "text": "The stilt folk say their tide's moving again. Good. Things should move. Sunflowers move. Tides move. Stuck's no good.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "sun037",
+            "speaker": "garden_folk",
+            "text": "The marsh folk light their festival with music, I'm told, and the music's back in time now. I'd love to see it. Facing south.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Crowd voice for hub 3's 50+ unnamed villagers (Mark, 10 Dec 2026: 12 shared crowd voices per hub)."
+    }
+  ]
+}
