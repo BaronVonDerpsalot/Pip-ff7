@@ -9,6 +9,13 @@ name=sys.argv[4] if len(sys.argv)>4 else 'mole'
 f=open(src,'rb').read()
 jl=struct.unpack('<I',f[12:16])[0]; j=json.loads(f[20:20+jl])
 binstart=20+jl+8; bin_=f[binstart:]
+# Meshy's "mixamo" rigs (account 2 on) name bones mixamorig:Spine etc.; give them the account-1 names the kit
+# already uses (Spine02 lowest, Spine01, Spine top, neck, head_end), so bone builds, props and shared clips match.
+MIXAMO_TO_KIT={'Spine':'Spine02','Spine1':'Spine01','Spine2':'Spine','Neck':'neck','HeadTop_End':'head_end'}
+for n in j['nodes']:
+    nm=n.get('name','')
+    if nm.startswith('mixamorig:'):
+        nm=nm[len('mixamorig:'):]; n['name']=MIXAMO_TO_KIT.get(nm,nm)
 base_img=j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']
 im=Image.open(io.BytesIO(bin_[j['bufferViews'][j['images'][base_img]['bufferView']].get('byteOffset',0):][:j['bufferViews'][j['images'][base_img]['bufferView']]['byteLength']]))
 print('base image',im.size,im.mode)
