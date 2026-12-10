@@ -44,6 +44,7 @@ def main():
     ap.add_argument("--url", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--suffix", default="", help="e.g. _wide: zip is <id>_wide_occ.zip when --normal has a painting with the same id")
     ap.add_argument("--normal", help="folder of normal paintings, for --suffix")
+    ap.add_argument("--walk", help="extra walkable SAM words, comma-separated (e.g. stone path,flagstones,ground)")
     ap.add_argument("--force", action="store_true", help="redo zips that exist (rerolls)")
     ap.add_argument("paintings", nargs="+")
     a = ap.parse_args()
@@ -74,7 +75,8 @@ def main():
                     "4": {"class_type": "MaskToImage", "inputs": {"mask": ["3", 5]}},
                     "5": {"class_type": "SaveImage", "inputs": {"images": ["4", 0], "filename_prefix": f"{prefix}_sam3_{slug(p)}_mask"}}}
         jobs = [("depth", c.req("/prompt", json.dumps({"prompt": depth}).encode())["prompt_id"])]
-        words = things[sid] + [w for w in WALKABLE if w not in things[sid]]
+        walk = WALKABLE + (a.walk.split(",") if a.walk else [])
+        words = things[sid] + [w for w in walk if w not in things[sid]]
         jobs += [(p, c.req("/prompt", json.dumps({"prompt": sam(p)}).encode())["prompt_id"]) for p in words]
         with zipfile.ZipFile(zpath + ".part", "w") as z:
             for name, pid in jobs:
