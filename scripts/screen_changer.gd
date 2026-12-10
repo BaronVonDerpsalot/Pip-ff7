@@ -36,6 +36,7 @@ func _ready() -> void:
 	_fx = ShaderMaterial.new()
 	_fx.shader = TRANSITION
 	_fx.set_shader_parameter("progress", 0.0)  # unset, it reads back as null
+	add_child(QuestKeys.new())  # F7 quest log, F8 quest notes (a trial, off until pressed)
 
 
 ## Fades out, loads the screen at path, puts Pip at its entry point, fades back in.
