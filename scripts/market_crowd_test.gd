@@ -65,7 +65,8 @@ var families := {
 ## The layer's resolution, as a share of the screen's: below 1 the strokes grow and the cost falls.
 @export_range(0.25, 1.0) var paint_scale := 1.0
 ## As pip_light's sun_rim (0 to 1), toward sun_dir, a screen direction (Screen.shadow_dir's default, reversed).
-@export_range(0.0, 1.0) var sun_rim := 1.0
+## Kept low (Mike, 2026-12-10: the first 1.0 was far too strong): a faint lit edge, not an outline.
+@export_range(0.0, 1.0) var sun_rim := 0.25
 @export var sun_dir := Vector2(-0.3, -0.35)
 ## As Pip's light_strength and light_spread, and pip_light's bounce.
 @export_range(0.0, 1.0) var light_strength := 0.5
@@ -774,7 +775,7 @@ func _apply_look_to(person: Dictionary) -> void:
 func _set_grain_tiles(mat: ShaderMaterial) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	mat.set_shader_parameter("grain_tiles", screen / (320.0 * grain_px))
-	mat.set_shader_parameter("rim_px", 3.0 * paint_scale)
+	mat.set_shader_parameter("rim_px", 2.0 * paint_scale)
 	# The blotch is about one character's size, as on Pip's 320px frame.
 	mat.set_shader_parameter("blotch_scale", 2.2 * screen.x / 320.0)
 

@@ -53,6 +53,7 @@ Gotchas:
 - **Paint the big creatures from their kit model** (2026-12-10): the Organ from words alone came out as a hairy haystack. Rendered from `bog_organ_swirl` and repainted at 0.55, it matched the model.
 - **Kit creatures lose their look in the props pass** (2026-12-10): at 0.55 the General became a cute mushroom child and the firefly a white moth, while at 0.4 (pass B) they kept their faces. Use the props pass for rough Blender props only, and take `_b40` as the final for creature shots. A glowing firefly paints as a white blob, so keep her glow low.
 - **Back views read as a peach blob** (2026-12-10): from directly behind, nothing says "Pip". Turn the camera until his profile, an eye and an ear show (azimuth about 105 to 125).
+- **Pip's head stretches when it pitches back past about 20 degrees** (2026-12-10): `head` x -30 or more turns the skull into an egg and stretches the neck, in the Blender render itself, before FLUX touches it (so the stills' deformed heads were the rig, not drift). Spread a look-up over the body instead: `spine` -8, `chest` -10, `head` -12 reads as the same look-up with a round head. Test a new pose on a plain render first.
 - **Hard edges in the depth guide show up in the painting** (2026-12-10): a filled ellipse standing in for the Organ was painted as a visible circle. Blur any hand-made depth shapes.
 
 ## Other characters (villagers)

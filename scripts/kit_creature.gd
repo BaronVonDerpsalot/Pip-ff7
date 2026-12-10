@@ -521,6 +521,8 @@ func _attach(p: KitProp) -> void:
 		_skeleton.add_child(ba)
 		ba.add_child(prop)
 		prop.transform = place["transform"]
+		if KitFit.HOLDS.get(p.prop, {}).get("both_hands", false):
+			_hold_with_both_hands.call_deferred(prop)
 	else:
 		add_child(prop, false, Node.INTERNAL_MODE_BACK)
 		var turn := p.turn + p.nudge_turn
@@ -529,6 +531,40 @@ func _attach(p: KitProp) -> void:
 	_dress(prop, null, Color.WHITE, PIP_LINE * PROP_LINE, 0.0, false, {})
 	_settle_prop.call_deferred(prop, p.prop)
 	_prop_nodes.append(prop)
+
+
+## Reaches both arms to the sides of a prop (KitHoldArms, hands on its left and right faces at mid height), so a
+## drum held in front of the belly is in the creature's hands. Needs Meshy's biped arm bones; without them the
+## prop just sits where it was fitted.
+func _hold_with_both_hands(prop: Node3D) -> void:
+	if not is_instance_valid(prop) or _skeleton == null:
+		return
+	for bone in ["LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm", "RightHand"]:
+		if _skeleton.find_bone(bone) < 0:
+			return
+	# The prop's mesh box in its own space: the faces the hands go to are the box's left and right middles.
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+		var b := prop.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		return
+	var arms := KitHoldArms.new()
+	arms.name = "HoldArms"
+	arms.set_meta("kit_built", true)
+	_skeleton.add_child(arms)
+	for arm in ["Left", "Right"]:
+		var target := Node3D.new()
+		target.name = arm + "HandTarget"
+		prop.add_child(target)
+		var x := box.end.x if arm == "Left" else box.position.x
+		target.position = Vector3(x, box.get_center().y, box.get_center().z)
+		if arm == "Left":
+			arms.left_target = target
+		else:
+			arms.right_target = target
 
 
 ## Hands each prop to the body's shader as a sphere that shades it (its world-space middle, and a radius from its

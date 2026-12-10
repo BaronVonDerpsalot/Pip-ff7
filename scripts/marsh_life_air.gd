@@ -21,7 +21,9 @@ func _process(delta: float) -> void:
 	_next_flock -= delta * keen
 	if _next_flock <= 0.0:
 		_next_flock = randf_range(life.bird_every.x, life.bird_every.y)
-		_flocks.append(_new_flock())
+		var flock := _new_flock()
+		if not flock.is_empty():
+			_flocks.append(flock)
 	_next_swallow -= delta * keen
 	if _next_swallow <= 0.0 and _swallow.is_empty():
 		_next_swallow = randf_range(14.0, 30.0)
@@ -45,7 +47,15 @@ func _process(delta: float) -> void:
 func _new_flock() -> Dictionary:
 	var right := randf() < 0.5
 	var top := life.size.y * 0.04
-	var y := randf_range(top, maxf(top + 10.0, life.horizon * 0.8))
+	# Only at a height where the painting has sky; none (a screen with no sky) means no flock.
+	var y := -1.0
+	for i in 20:
+		var try_y := randf_range(top, maxf(top + 10.0, life.horizon * 0.8))
+		if life.sky_row(try_y) > 0.15:
+			y = try_y
+			break
+	if y < 0.0:
+		return {}
 	# Higher up the sky reads as nearer overhead, so a touch bigger; near the horizon, small and far.
 	var near := 1.0 - y / maxf(life.horizon, 1.0)
 	var bird_size := lerpf(8.0, 15.0, near)
@@ -120,8 +130,12 @@ func _draw() -> void:
 	for f in _flocks:
 		for b: Dictionary in f.birds:
 			var at: Vector2 = f.pos + b.offset + Vector2(0, sin(f.alive * 2.0 + b.seed) * b.size * 0.3)
+			# Seen only against open sky: they fade in and out at its edges, never in front of reeds or trees.
+			var in_sky := smoothstep(0.55, 1.0, life.sky_at(at))
+			if in_sky <= 0.0:
+				continue
 			var flap: float = sin(b.phase) if _flapping(f, b) else 0.25
-			_draw_bird(at, b.size, flap, ink, f.vel.x > 0.0)
+			_draw_bird(at, b.size, flap, Color(ink, ink.a * in_sky), f.vel.x > 0.0)
 	if not _swallow.is_empty():
 		var k := life.scale_at(_swallow.target_y)
 		_draw_bird(_swallow.pos, 9.0 * k, sin(_swallow.phase), ink, _swallow.dir > 0.0, true)
