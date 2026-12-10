@@ -31,6 +31,16 @@ Read `docs/story/START-HERE.md` and the rules section of `story-all.md` first. T
 - Who reads lore books to Pip is not settled, so book lines are narration with an empty speaker.
 - Lore tone: grand, mock-solemn, played straight, with a hint of the ridiculous. Dated "before the Third Unspooling".
 
+## Lines that react to the story
+
+Mike wants deep pools of filler, not one or two lines per NPC (10 Dec 2026), and wants them to react to story events. A named minor character's bark set holds 30 to 50 lines, and most of them carry a `cond`.
+
+- Use the shared world-event flags, created in `story-return-ho-20261208-0136-010b11-barks-marsh-hub1.json` with their meanings: `firefly_joined`; hub 1's `tadpoles_found`, `bunting_back`, `pots_carried`, `band_tuned`, `festival_on`, `organ_hypnotised`, `organ_back_in_time`; hub 2's `reached_stilt_village`, `barge_floated`, `huts_saved`, `halfway_met`, `stilt_lickers_gone`, `lodgemoor_woken`, `clog_burst`; hub 3's `reached_garden_village`, `vine_bridge_grown`, `greenhouse_cleared`, `marrow_won`, `shade_garden_lit`, `sunflowers_relayed`, `fungus_beaten`. Reuse them; add a new one only with a meaning, in your own batch file.
+- Flags only ever turn on, so a period is a pair: `festival_on !organ_hypnotised` is the festival, `organ_hypnotised !organ_back_in_time` is the murk push.
+- Shape of a pool: about a third timeless (no `cond`); the rest split across the periods the NPC lives through, plus a line or two reacting to each nearby side quest, and a few that react to news from other hubs. Lines that are only true before something happens must say `!that_flag`.
+- How the game plays it (a suggestion for the game side, not built yet): `cycle` walks the lines whose `cond` holds, in order, and doesn't repeat one until it has played them all. When a flag turns on, lines that need it go to the front, so the reaction is heard first.
+- A line about a later hub is fine in an earlier one's pool, as gossip: Pip may never come back to hear it.
+
 ## The lore foundation
 
 `story-return-ho-20261208-0136-010b11-lore-foundation.json` holds the shared lore every batch builds on: the Tubfall, the Wallow Reckoning (marsh time in Breaths, Tides and Long Exhales), the War of the Wet and the Dry and the surviving Clauses of Wetfoot, the Straight Line Causeway and the Dry Tower on route A, the Court of Bubble-Readers and the breathing marsh in hub 2, the Keepers of the Sluice, the Garden Show, marsh sayings and the Lamplighters' Rota. Link to those ids rather than re-inventing them. Until Mike imports the file they aren't in `data.json`, so check new ids against both.

@@ -7,6 +7,248 @@
   "changes": [
     {
       "op": "create",
+      "type": "flags",
+      "id": "firefly_joined",
+      "data": {
+        "means": "Firefly travels with Pip (from Firefly comes down the hill).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when firefly_comes_down_the_hill reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "tadpoles_found",
+      "data": {
+        "means": "Her Moistness Bulratha's three lost tadpoles are home (hub 1 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when win_the_village_over reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "bunting_back",
+      "data": {
+        "means": "The festival bunting is back up (Mr Teeterlow's hub 1 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when win_the_village_over reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "pots_carried",
+      "data": {
+        "means": "Pip carried Treasurer Pellicott's pots past the sleeping Organ without waking it (hub 1 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when win_the_village_over reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "band_tuned",
+      "data": {
+        "means": "Fennick Glissade's band is tuned and the village is back in time, ready for the festival (hub 1 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when win_the_village_over reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "festival_on",
+      "data": {
+        "means": "The festival has begun and swirl-eyed visitors are arriving: the dread has started.",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when the_festival_where_the_dread_starts reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "organ_hypnotised",
+      "data": {
+        "means": "The Bog Organ is swirl-eyed and playing the wrong tune: the murk push is under way. Lines for the push read organ_hypnotised !organ_back_in_time.",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when the_murk_push_pip_2_climax reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "organ_back_in_time",
+      "data": {
+        "means": "Hub 1 is fixed: the whole village played in time and the Organ fell back into time with them.",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when the_murk_push_pip_2_climax reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "reached_stilt_village",
+      "data": {
+        "means": "Pip has reached hub 2, the stilt village.",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_2_the_stilt_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "barge_floated",
+      "data": {
+        "means": "Archduke Croaksworth's beached barge is afloat (hub 2 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_2_the_stilt_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "huts_saved",
+      "data": {
+        "means": "Grand Duchess Spawnbury's drowned huts are drained and her things saved (hub 2 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_2_the_stilt_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "halfway_met",
+      "data": {
+        "means": "The cousins met halfway on the mid-tide path (hub 2 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_2_the_stilt_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "stilt_lickers_gone",
+      "data": {
+        "means": "The stilt-lickers are knocked off and the houses stand straight (hub 2 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_2_the_stilt_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "lodgemoor_woken",
+      "data": {
+        "means": "Bartholomew Lodgemoor, the sluice-keeper, is woken and has given Pip the main sluice key (hub 2 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_2_the_stilt_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "clog_burst",
+      "data": {
+        "means": "Hub 2 is fixed: the Clog is beaten, the main sluice is open and the tide moves again.",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_2_the_stilt_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "reached_garden_village",
+      "data": {
+        "means": "Pip has reached hub 3, the garden village.",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_3_the_garden_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "vine_bridge_grown",
+      "data": {
+        "means": "The vine bridge between the two gardens has grown across (hub 3 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_3_the_garden_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "greenhouse_cleared",
+      "data": {
+        "means": "The overgrown greenhouse is pruned open (hub 3 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_3_the_garden_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "marrow_won",
+      "data": {
+        "means": "Gastropod Hargreaves's marrow has won (hub 3 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_3_the_garden_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "shade_garden_lit",
+      "data": {
+        "means": "Firefly has lit the fungus out of Shellingham's shade garden (hub 3 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_3_the_garden_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "sunflowers_relayed",
+      "data": {
+        "means": "The sunflower relay lights the village square (hub 3 side quest).",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_3_the_garden_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
+      "type": "flags",
+      "id": "fungus_beaten",
+      "data": {
+        "means": "Hub 3 is fixed: the light-hating fungus is beaten.",
+        "game": "pip_2",
+        "note": "World-event flag for filler lines (barks, crowd). The game sets it when hub_3_the_garden_village reaches this point; filler only reads it. Brainstorm: rename freely."
+      },
+      "why": "Shared world-event flag so filler lines can react to the story. See docs/recipes/world-filler.md, \"Lines that react to the story\"."
+    },
+    {
+      "op": "create",
       "type": "entries",
       "id": "the_turning_year",
       "data": {
