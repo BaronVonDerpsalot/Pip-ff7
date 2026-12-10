@@ -1,7 +1,7 @@
 class_name QuestToast
 extends CanvasLayer
 ## A small note that slides in at the top right when a quest starts, moves on a step or finishes, and when Pip
-## wakes a swirl-eyed villager. Off by default (a trial): F8 turns it on and off (QuestKeys), or set
+## wakes a swirl-eyed villager. Off by default (a trial): N turns it on and off (QuestKeys), or set
 ## `QuestToast.enabled = true` from a settings page. Notes queue, one at a time.
 
 static var enabled := false:

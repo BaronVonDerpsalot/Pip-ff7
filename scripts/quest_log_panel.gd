@@ -4,8 +4,8 @@ extends CanvasLayer
 ##   var log := QuestLogPanel.open(get_tree())
 ##   await log.closed
 ## It pauses the game while it's open and puts the pause back as it found it, so it can open on top of a pause
-## menu. Up and down pick a quest; ui_cancel, talk or the debug key (F7) close it. Until there's a pause menu,
-## F7 opens it on any screen (QuestKeys).
+## menu. Up and down pick a quest; ui_cancel, talk or the debug key (J) close it. Until there's a pause menu,
+## J opens it on any screen (QuestKeys).
 
 signal closed
 

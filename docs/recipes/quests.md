@@ -1,7 +1,7 @@
 # Quests, npc flags and the wake-the-villagers tracker
 
 How the quest log fits together, for anything that starts or moves a quest, gives a villager memory, or shows
-progress (a pause menu's Quests page). A trial: nothing shows until F7 or F8 is pressed. Code:
+progress (a pause menu's Quests page). A trial: nothing shows until J or N is pressed. Code:
 `scripts/quest_log.gd`, `scripts/villager_tracker.gd`, `scripts/quest_log_view.gd`, `scripts/quest_log_panel.gd`,
 `scripts/quest_toast.gd`, `scripts/quest_keys.gd`. Data: `lines/quests.txt` (its format is at the top of the file).
 
