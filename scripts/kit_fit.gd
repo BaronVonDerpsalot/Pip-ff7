@@ -56,7 +56,61 @@ const FALLBACK := {
 	"log_drum": ["Hips", Vector3(0, -0.05, 0.3), 0.45],
 }
 
+## Per creature type, per prop: a saved correction on top of the fit above (offset in creature heights, turn in
+## degrees, size multiplier). Every variant of that creature (skins, builds) uses it. Made in
+## scenes/prop_fitting.tscn, which saves here.
+const FITS_PATH := "res://assets/creatures/prop_fits.json"
+static var _table := {}
+static var _table_read := false
+## Set by scenes/prop_fitting.tscn while editing: {"creature", "prop", "fit"}. Empty otherwise.
+static var preview := {}
+
 static var _spots := {}
+
+
+## The saved correction for this creature and prop as {"offset", "turn", "size"}, or empty if there is none.
+static func creature_fit(creature: String, prop: String) -> Dictionary:
+	# The fitting scene's unsaved edit, shown on every creature of that type while it is being tuned.
+	if not preview.is_empty() and preview["creature"] == creature and preview["prop"] == prop:
+		return preview["fit"]
+	if not _table_read:
+		reload_table()
+	var one: Variant = _table.get(creature, {}).get(prop)
+	if one == null:
+		return {}
+	var o: Array = one.get("offset", [0, 0, 0])
+	var t: Array = one.get("turn", [0, 0, 0])
+	return {"offset": Vector3(o[0], o[1], o[2]), "turn": Vector3(t[0], t[1], t[2]), "size": float(one.get("size", 1.0))}
+
+
+static func reload_table() -> void:
+	_table_read = true
+	_table = {}
+	if FileAccess.file_exists(FITS_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FITS_PATH))
+		if parsed is Dictionary:
+			_table = parsed
+
+
+## Saves (or, with `fit` empty, removes) one creature's correction for one prop, keeping the file tidy.
+static func save_fit(creature: String, prop: String, fit: Dictionary) -> void:
+	reload_table()
+	var one: Dictionary = _table.get(creature, {})
+	if fit.is_empty():
+		one.erase(prop)
+	else:
+		var o: Vector3 = fit["offset"]
+		var t: Vector3 = fit["turn"]
+		one[prop] = {"offset": [snappedf(o.x, 0.001), snappedf(o.y, 0.001), snappedf(o.z, 0.001)],
+				"turn": [snappedf(t.x, 0.1), snappedf(t.y, 0.1), snappedf(t.z, 0.1)], "size": snappedf(fit["size"], 0.001)}
+	if one.is_empty():
+		_table.erase(creature)
+	else:
+		_table[creature] = one
+	var f := FileAccess.open(FITS_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(_table, "\t", true) + "\n")
+	f.close()
+
 
 
 ## The fitted place for a prop on a rigged creature, or empty if it has no hold or the body no such bone.

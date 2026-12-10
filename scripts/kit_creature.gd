@@ -514,7 +514,7 @@ func _attach(p: KitProp) -> void:
 		var rel := global_transform.affine_inverse() * _skeleton.global_transform
 		# Bone units per creature unit: the skeleton's scale relative to this node.
 		var k := world_height / rel.basis.get_scale().y
-		place = p.place_on(_skeleton, _find(_body, "MeshInstance3D") as MeshInstance3D, k, rel.basis)
+		place = p.place_on(_skeleton, _find(_body, "MeshInstance3D") as MeshInstance3D, k, rel.basis, creature)
 	if not place.is_empty():
 		var ba := BoneAttachment3D.new()
 		ba.bone_name = place["bone"]
