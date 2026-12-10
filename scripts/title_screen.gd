@@ -6,7 +6,7 @@ extends Control
 ## back, and a 16:9 one is zoomed in a little so it has room to drift. Up and down pick a choice, and `talk`
 ## confirms. Start (New game once there's a save) begins a fresh run in `start_scene` through ScreenChanger, as
 ## an exit would; Credits opens the credits scene. With a save on disk, Continue loads the newest one and Load
-## opens the slot list (SaveMenu). The font is the placeholder until the font decision closes (BRIEF, open decision 1).
+## opens the slot list (SaveMenu). Options opens the Options menu (OptionsMenu). The font is the placeholder until the font decision closes (BRIEF, open decision 1).
 
 ## The painting behind the title. Any screen painting works; a wider one pans further.
 @export var painting: Texture2D = preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
@@ -69,13 +69,13 @@ func _ready() -> void:
 		var sub := _label(subtitle, 44, Color(0.95, 0.88, 0.7))
 		sub.position = Vector2(0, 780)
 	if SaveGame.has_any():
-		_choices.assign(["Continue", "Load", "New game", "Credits"])
+		_choices.assign(["Continue", "Load", "New game", "Options", "Credits"])
 	else:
-		_choices.assign(["Start", "Credits"])
+		_choices.assign(["Start", "Options", "Credits"])
 	var few := _choices.size() <= 2
 	for i in _choices.size():
 		var item := _label(_choices[i], 46 if few else 42, Color.WHITE)
-		item.position = Vector2(0, (850 + i * 70) if few else (800 + i * 56))
+		item.position = Vector2(0, (850 + i * 70) if few else (800 - maxi(_choices.size() - 4, 0) * 30 + i * 56))
 		_items.append(item)
 	_highlight()
 
@@ -137,6 +137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if await menu.closed < 0:
 					_show_choices(true)
 					_busy = false  # backed out: still on the title
+			"Options":
+				await OptionsMenu.open(get_tree()).closed
+				_busy = false
 			"Start", "New game":
 				SaveGame.new_game()
 				ScreenChanger.go(start_scene, &"")
