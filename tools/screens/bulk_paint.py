@@ -167,7 +167,7 @@ class Comfy:
         return self.req("/upload/image", body, "multipart/form-data; boundary=" + b)["name"]
 
 
-def workflow(text, seed, prefix, guide=None, w=1920, h=1088):
+def workflow(text, seed, prefix, guide=None, w=1920, h=1088, init=None, denoise=1.0):
     wf = {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "flux1-dev-fp8.safetensors"}},
         "2": {"class_type": "LoraLoader", "inputs": {"model": ["1", 0], "clip": ["1", 1], "lora_name": "Ghibli-Art.safetensors", "strength_model": 1.0, "strength_clip": 1.0}},
@@ -185,6 +185,11 @@ def workflow(text, seed, prefix, guide=None, w=1920, h=1088):
         wf["8"] = {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["4", 0], "negative": ["5", 0], "control_net": ["6", 0], "image": ["7", 0], "strength": RAMP_STRENGTH, "start_percent": 0.0, "end_percent": RAMP_END, "vae": ["1", 2]}}
         wf["10"]["inputs"]["positive"] = ["8", 0]
         wf["10"]["inputs"]["negative"] = ["8", 1]
+    if init:  # a rough colour layout (path, water, banks) painted over, so the route lands where the text says
+        wf["13"] = {"class_type": "LoadImage", "inputs": {"image": init}}
+        wf["14"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["13", 0], "vae": ["1", 2]}}
+        wf["10"]["inputs"]["latent_image"] = ["14", 0]
+        wf["10"]["inputs"]["denoise"] = denoise
     return wf
 
 
@@ -199,6 +204,8 @@ def main():
     ap.add_argument("--md", help="read entries from this file instead (same '### N. `id`' format); the style suffix still comes from screen-prompts.md")
     ap.add_argument("--tall", action="store_true", help="paint the chosen ids tall, on screens-tall/<id>_depth.png")
     ap.add_argument("--add", help="extra scene text for the chosen ids, put before Lighting:")
+    ap.add_argument("--layout", help="folder of <id>.png colour layouts (tools/screens/route_layouts.py) to paint over")
+    ap.add_argument("--denoise", type=float, default=0.82, help="how far to repaint a --layout (1 = ignore it)")
     ap.add_argument("--queue", type=int, default=3, help="prompts kept queued on the pod at once")
     a = ap.parse_args()
 
@@ -261,7 +268,11 @@ def main():
             e = todo.pop(0)
             e["shape_used"], w, h, text, guide = plan(e)
             e["prompt"] = text
-            wf = workflow(text, a.seed, f"pip/bulk/{e['id']}", guide, w, h)
+            init = None
+            lp = os.path.join(a.layout, e["id"] + ".png") if a.layout else None
+            if lp and os.path.exists(lp):
+                init = c.upload(Image.open(lp).convert("RGB").resize((w, h), Image.LANCZOS), f"pip_layout_{e['id']}.png")
+            wf = workflow(text, a.seed, f"pip/bulk/{e['id']}", guide, w, h, init, a.denoise if init else 1.0)
             if e["shape_used"] == "tall":  # an orthographic block-out, not a ramp: hold it the way the slice did
                 wf["8"]["inputs"].update(strength=0.7, end_percent=0.8)
             r = c.req("/prompt", json.dumps({"prompt": wf}).encode())
