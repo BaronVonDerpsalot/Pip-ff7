@@ -24,7 +24,9 @@ const HOLDS := {
 	# The chain lies round the neck as modelled, flat, tipped so it hangs lower in front.
 	"acorn_chain": {"anchor": "neck", "turn": Vector3(15, 0, 0), "size": 1.9, "grip": 0.0},
 	"letter_satchel": {"anchor": "hip_side", "hand": "right", "turn": Vector3(0, 90, 0), "size": 0.42, "grip": 0.03},
-	"log_drum": {"anchor": "front", "turn": Vector3.ZERO, "size": 0.32, "grip": 0.05},
+	# Held in front of the belly with both hands on its sides (KitCreature reaches the arms to it): `both_hands`
+	# on a prop makes it, so the drum is in the frog's hands and not stuck on his belly (Mike, 2026-12-10).
+	"log_drum": {"anchor": "front", "turn": Vector3.ZERO, "size": 0.36, "grip": 0.12, "both_hands": true},
 }
 
 ## Where a crown sits: how far up the back half of the head (1 its top) and how far back, in head radii.
