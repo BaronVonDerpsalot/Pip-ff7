@@ -13,6 +13,10 @@ extends Node2D
 ## idle stands in, slowed and swaying, and a startled hop stands in for the wake-up. On the live model his
 ## eyes swirl while he's hypnotised (`live_eyes`), and the swirls pop away as he wakes.
 ##
+## He keeps his own npc flags in GameState under `npc()` (his npc_id, else his node name in snake_case): "seen"
+## when he stands on screen hypnotised, "met" the first time Pip is close enough to talk, "talked" (how many
+## conversations) and "woken". The quest log and the wake-the-villagers tracker read them (recipes/quests.md).
+##
 ## With `live_model` set he is a live 3D model instead (VillagerLive3D, DECISIONS 2026-12-08): his sprite shows
 ## the model's viewport, and he turns smoothly to any angle rather than snapping to eight directions.
 ##
@@ -36,6 +40,8 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export_file("*.txt") var lines_file := DialogueBox.LINES_FILE
 ## How close Pip's feet must be to talk, in Pip-heights along the ground.
 @export var talk_range := 1.1
+## His id for npc flags and the quest log (lines/quests.txt). Empty: his node name in snake_case ("Mole" -> mole).
+@export var npc_id := ""
 ## How close Pip can walk to him, in Pip-heights along the ground: he stands in Pip's way.
 @export var block_radius := 0.6
 
@@ -124,10 +130,13 @@ var _pip: Node2D
 var _box: DialogueBox
 var state := State.AWAKE
 var _walking_to: Variant = null
+## False while a cutscene walks him (walk_to): reaching the spot then doesn't open the exit he guards.
+var _walk_opens_exit := true
 var _sway: Tween
 var _live: VillagerLive3D
 ## Where he faces on the ground, for the live model (screen x, and screen y meaning toward the camera).
 var _heading := Vector2.DOWN
+var _met := false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -181,6 +190,7 @@ func _ready() -> void:
 		_pip.connect("farted", _on_pip_farted)
 	_set_exit_open(state == State.AWAKE)
 	if state == State.HYPNOTISED:
+		GameState.set_npc_flag(npc(), "seen")
 		_stare()
 	else:
 		_face_pip(true)
@@ -208,6 +218,10 @@ func _kit_options(live: VillagerLive3D) -> void:
 
 
 func _process(delta: float) -> void:
+	if not _met and _pip != null and in_talk_range():
+		_met = true
+		if not GameState.get_npc_flag(npc(), "met"):
+			GameState.set_npc_flag(npc(), "met")
 	match state:
 		State.AWAKE:
 			if _walking_to != null:
@@ -220,7 +234,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("talk") and not event.is_echo() and _box == null and state != State.WAKING \
-			and _walking_to == null and in_talk_range():
+			and _walking_to == null and not Cutscene.running and in_talk_range():
 		get_viewport().set_input_as_handled()
 		_talk(conversation if state == State.HYPNOTISED else conversation_awake)
 
@@ -254,6 +268,17 @@ func pip_distance() -> float:
 	return to.length() / screen.height_at(global_position.y)
 
 
+## He reached the spot he was walking to (walk_to, or aside after waking).
+signal arrived
+
+
+## Walks him to a point in his parent's space at walk_speed, for a cutscene (Cutscene). He goes straight there,
+## with no walk-area check, and `arrived` fires when he's there. Only an awake villager walks.
+func walk_to(point: Vector2) -> void:
+	_walking_to = point
+	_walk_opens_exit = false
+
+
 ## Walking aside after waking (MoleMusic holds the full track until he's there).
 func is_walking() -> bool:
 	return _walking_to != null
@@ -280,6 +305,7 @@ func _talk(id: String) -> void:
 	await _box.finished
 	_box = null
 	_pip.set("talking", false)
+	GameState.set_npc_flag(npc(), "talked", int(GameState.get_npc_flag(npc(), "talked", 0)) + 1)
 
 
 ## Pip farted somewhere. Close enough, and he wakes.
@@ -298,6 +324,7 @@ func _on_pip_farted(at: Vector2) -> void:
 func _wake() -> void:
 	state = State.WAKING
 	_woken[_key()] = true
+	GameState.set_npc_flag(npc(), "woken")
 	_pip.set("talking", true)
 	await get_tree().create_timer(wake_delay).timeout
 	if _sway:
@@ -357,8 +384,11 @@ func _walk(delta: float) -> void:
 	if to.length() < 2.0:
 		position = target
 		_walking_to = null
-		_set_exit_open(true)
+		if _walk_opens_exit:
+			_set_exit_open(true)
+		_walk_opens_exit = true
 		_face_pip(true)
+		arrived.emit()
 		return
 	var vf: Variant = _pip.get("vertical_factor") if _pip != null else null
 	var squash: float = vf if vf != null else 1.0
@@ -389,6 +419,11 @@ func _apply_depth_scale() -> void:
 		return
 	var s := screen.height_at(position.y) * height_factor / frame_height
 	scale = Vector2(s, s)
+
+
+## His id for npc flags and quests.
+func npc() -> String:
+	return npc_id if npc_id != "" else String(name).to_snake_case()
 
 
 func _key() -> String:

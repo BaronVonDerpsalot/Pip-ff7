@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 ScreenChanger="*res://scripts/screen_changer.gd"
 PauseMenu="*res://scripts/ui/game_menu.gd"
+Weather="*res://scripts/weather.gd"
 
 [display]
 

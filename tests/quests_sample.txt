@@ -1,0 +1,41 @@
+# Test quests for tests/test_quest_log.gd and the quest log probe. Not game lines: the game reads
+# lines/quests.txt. Shaped after hub 1's side quests in the Story Room, to try counting steps.
+
+== @villagers
+mole | The mole | Marsh | res://scenes/screens/marsh.tscn:Mole
+frog_drummer | The frog drummer | Monarch's Wallow | res://scenes/screens/none.tscn:FrogDrummer
+visitor_a | A swirl-eyed visitor | Monarch's Wallow | res://scenes/screens/none.tscn:VisitorA
+
+== wake_the_mole
+title: The humming mole
+from: mole
+area: Marsh
+starts: met:mole
+about: A mole in goggles stands across the path to the boardwalk, staring at nothing.
+step ask? | talked:mole | Ask the mole what he's staring at.
+step wake | woken:mole | Talking won't break his stare. Something smellier might.
+done: He's awake, he's upwind, and the way on is open.
+
+== lost_tadpoles
+title: The lost tadpoles
+from: bulratha
+area: Monarch's Wallow
+about: Her Moistness Bulratha has lost three tadpoles in the reeds, the night before the festival.
+step find | flag:tadpoles_found:3 | Find the tadpoles. The music gets louder as you get close.
+step return | talked:bulratha | Bring them home to Bulratha.
+done: Pip is now an honorary minor royal. It means nothing.
+
+== tune_the_band
+title: Tune the band
+from: fennick
+area: Monarch's Wallow
+starts: quest:lost_tadpoles
+about: The band is out of tune, and every patch of the village it plays to flickers.
+step parts | item:band_part:3 | Fetch a reed, a string and a drum skin.
+step tune | | Tune each instrument.
+
+== wake_visitors
+title: Waking the swirl-eyed visitors
+area: Monarch's Wallow
+about: Off-beat visitors wander the village swirl-eyed.
+step all | wake_all:Monarch's Wallow | Wake every swirl-eyed visitor in the village.

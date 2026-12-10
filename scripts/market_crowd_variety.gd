@@ -37,7 +37,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Called by the crowd test for each body, then for each of its props (so the props take the body's look).
-func _dress(node: Node, _skin: Texture2D, _tint: Color, line: float) -> void:
+func _dress(node: Node, _skin: Texture2D, _tint: Color, line: float, mats: Array[ShaderMaterial]) -> void:
 	var skel := _find(node, "Skeleton3D") as Skeleton3D
 	if skel:
 		var fam := "frog" if (node.scene_file_path.contains("frog")) else "squirrel"
@@ -58,7 +58,7 @@ func _dress(node: Node, _skin: Texture2D, _tint: Color, line: float) -> void:
 	# A prop: recoloured if it has a slot, else drawn as the crowd test draws it.
 	var prop := node.scene_file_path.get_file().get_basename()
 	if not VillagerLook.PROP_SLOTS.has(prop):
-		super._dress(node, null, Color.WHITE, line)
+		super._dress(node, null, Color.WHITE, line, mats)
 		return
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		mi.material_override = VillagerLook.prop_material(prop, _texture_of(mi), _hull(line))

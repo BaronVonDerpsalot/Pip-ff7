@@ -130,6 +130,21 @@ func _ring(i: int, feet: Vector2) -> void:
 	_next_ring[i] = (_next_ring[i] + 1) % RINGS
 
 
+## A fart blast at `at` (the fart system, FartReactions): every puddle within `radius` gets a ring from its
+## nearest point to the blast, and a stronger blast throws droplets out of the nearest one.
+func blast_ripple(at: Vector2, radius: float, power: float) -> void:
+	if not enabled:
+		return
+	var p := to_local(at)
+	for i in puddles.size():
+		var q := puddles[i]
+		var near := Vector2(clampf(p.x, q.x - q.z * 0.6, q.x + q.z * 0.6), clampf(p.y, q.y - q.w * 0.6, q.y + q.w * 0.6))
+		if near.distance_to(p) <= radius:
+			_ring(i, near)
+			if power >= 0.6 and near.distance_to(p) <= radius * 0.5:
+				_splash(near, true)
+
+
 ## A burst of droplets from his feet, thrown up and out, falling back under gravity. Sized to his height there.
 var _drop_tex: Texture2D
 

@@ -32,6 +32,13 @@ uniform float gust_speed = 520.0;
 uniform float gust_width = 260.0;
 uniform vec2 gust_dir = vec2(1.0, 0.25);
 uniform vec2 gust_screen = vec2(1920.0, 1080.0);
+// A fart blast (scripts/fart/fart_reactions.gd sets these; blast_amp and blast_flat 0 = off, as by default):
+// stems around blast_at bend away from it by up to blast_amp pixels and squash down by up to blast_flat of
+// their height, both fading with distance over blast_radius. The script springs them back up over time.
+uniform vec2 blast_at = vec2(-10000.0);
+uniform float blast_radius = 200.0;
+uniform float blast_amp = 0.0;
+uniform float blast_flat = 0.0;
 
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 
@@ -82,12 +89,27 @@ void fragment() {
 		dx = clamp(dx, -1.1 * amp, 1.1 * amp);  // the pieces are padded by about 1.3 x amp
 	}
 	vec2 uv = UV - vec2(dx * px.x, 0.0);
+	float gone = 1.0;
+	if ((blast_amp != 0.0 || blast_flat > 0.0) && !hang) {
+		vec2 size = 1.0 / px;
+		vec2 root = piece_pos + vec2(x, size.y);                  // this column's root, on the screen
+		vec2 d = (root - blast_at) * vec2(1.0, 2.2);              // squashed: the ground seen at a low angle
+		float fall = exp(-dot(d, d) / (blast_radius * blast_radius));
+		float side = clamp((root.x - blast_at.x) / (blast_radius * 0.25), -1.0, 1.0);
+		uv.x -= blast_amp * w * side * fall * px.x;
+		// Flattened: each row shows the stem from further up, so the stem looks shorter, bent towards the ground.
+		float f = blast_flat * fall;
+		float hs = h * (1.0 + f * 1.5);
+		uv.y = 1.0 - hs;
+		gone = step(hs, 1.0);
+	}
 	if (depth_mode) {
 		// Hard edge: blending two packed depths would make a third, wrong one.
-		float a = step(0.5, texture(TEXTURE, uv).a);
+		float a = step(0.5, texture(TEXTURE, uv).a) * gone;
 		COLOR = vec4(texture(depth_map, (piece_pos + uv / px) / vec2(textureSize(depth_map, 0))).rgb, a);
 	} else {
 		COLOR = texture(TEXTURE, uv);
+		COLOR.a *= gone;
 		if (glint > 0.0) {
 			// Patches about 30 px across brighten and dim slowly, faster in a gust, like leaves turning over.
 			vec2 p = uv / px / 30.0 + vec2(phase * 7.0, phase * 3.0);

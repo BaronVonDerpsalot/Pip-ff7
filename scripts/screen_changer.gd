@@ -28,6 +28,8 @@ signal arrived
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.is_debug_build():
+		DebugMenu.add_key()
 	_veil = ColorRect.new()
 	_veil.color = Color(0, 0, 0, 0)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -39,18 +41,32 @@ func _ready() -> void:
 	LookTrial.strip_project_keys()
 	# On-screen stick and buttons for phones; hidden until the screen is touched (scripts/touch_controls.gd).
 	get_tree().root.add_child.call_deferred(TouchControls.new())
+	add_child(QuestKeys.new())  # J quest log, N quest notes (a trial, off until pressed)
+
+
+## F1 opens the debug menu on any scene, in debug builds (DebugMenu). This autoload is always there, so it's here.
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy:
+		get_viewport().set_input_as_handled()
+		DebugMenu.open(get_tree())
 
 
 ## Fades out, loads the screen at path, puts Pip at its entry point, fades back in.
-func go(path: String, entry: StringName) -> void:
+## `just_this` (a Style) changes the way out and in for this one change only, e.g. the murk swirl into a battle;
+## -1 keeps `style`.
+func go(path: String, entry: StringName, just_this := -1) -> void:
 	if busy:
 		return
 	busy = true
 	_pending_entry = entry
+	var was := style
+	if just_this >= 0:
+		style = just_this as Style
 	await _fade_to(1.0)
 	get_tree().change_scene_to_file(path)
 	await get_tree().scene_changed
 	await _fade_to(0.0)
+	style = was
 	busy = false
 	arrived.emit()
 
@@ -88,8 +104,8 @@ func _play(which: Style, to: float) -> void:
 		_veil.color = Color(0, 0, 0, 0)
 
 
-## The murk swirl into a battle and back out, on the screen Pip is on (there is no battle scene yet, so this
-## only shows the swirl). Holds `hold` seconds fully covered in between.
+## The murk swirl in and back out on the screen Pip is on, to look at it (the combat spike swirls into its
+## battle with `go`). Holds `hold` seconds fully covered in between.
 func battle_swirl(hold := 0.6) -> void:
 	if busy:
 		return

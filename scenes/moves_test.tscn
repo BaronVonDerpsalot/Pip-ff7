@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="2_pip"]
+[ext_resource type="Script" path="res://scripts/moves/moves_test.gd" id="3_stage"]
+[ext_resource type="Script" path="res://scripts/moves/sleeper.gd" id="4_sleeper"]
+[ext_resource type="Script" path="res://scripts/moves/log.gd" id="5_log"]
+[ext_resource type="Script" path="res://scripts/moves/ditch.gd" id="6_ditch"]
+[ext_resource type="Script" path="res://scripts/moves/crate.gd" id="7_crate"]
+[ext_resource type="Script" path="res://scripts/moves/plate.gd" id="8_plate"]
+[ext_resource type="Script" path="res://scripts/moves/gate.gd" id="9_gate"]
+[ext_resource type="Script" path="res://scripts/moves/gas_lamp.gd" id="10_lamp"]
+[ext_resource type="Script" path="res://scripts/moves/windmill.gd" id="11_windmill"]
+
+[node name="MovesTest" type="Node2D"]
+script = ExtResource("1_screen")
+far_y = 640.0
+far_height = 185.0
+near_y = 1000.0
+near_height = 230.0
+soft_ground = false
+
+[node name="Background" type="Sprite2D" parent="."]
+centered = false
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(0.3, 0.8, 1, 0.3)
+polygon = PackedVector2Array(0, 640, 7000, 640, 7000, 1000, 1250, 1000, 1250, 860, 650, 860, 650, 1000, 0, 1000)
+
+[node name="Stage" type="Node2D" parent="."]
+script = ExtResource("3_stage")
+
+[node name="Ground" type="Node2D" parent="."]
+
+[node name="Ditch" type="Node2D" parent="Ground"]
+position = Vector2(2150, 820)
+script = ExtResource("6_ditch")
+size = Vector2(260, 400)
+
+[node name="Plate" type="Node2D" parent="Ground"]
+position = Vector2(2950, 700)
+script = ExtResource("8_plate")
+size = Vector2(150, 80)
+opens = NodePath("../../World/Gate")
+
+[node name="Channel" type="Node2D" parent="Ground"]
+position = Vector2(4900, 820)
+script = ExtResource("6_ditch")
+size = Vector2(460, 400)
+bridge_top = 760.0
+bridge_bottom = 890.0
+
+[node name="PuffPlate" type="Node2D" parent="Ground"]
+position = Vector2(6000, 820)
+script = ExtResource("8_plate")
+size = Vector2(170, 130)
+opens = NodePath("../../World/GoalGate")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("2_pip")]
+position = Vector2(250, 820)
+
+[node name="Sleeper" type="Node2D" parent="World"]
+position = Vector2(950, 690)
+script = ExtResource("4_sleeper")
+checkpoint = Vector2(300, 800)
+
+[node name="Log" type="Node2D" parent="World"]
+position = Vector2(1700, 820)
+script = ExtResource("5_log")
+size = Vector2(70, 380)
+
+[node name="Crate" type="Node2D" parent="World"]
+position = Vector2(2950, 930)
+script = ExtResource("7_crate")
+size = Vector2(110, 60)
+
+[node name="Gate" type="Node2D" parent="World"]
+position = Vector2(3300, 820)
+script = ExtResource("9_gate")
+size = Vector2(40, 400)
+
+[node name="Lamp" type="Node2D" parent="World"]
+position = Vector2(3760, 690)
+script = ExtResource("10_lamp")
+burns = NodePath("../Brambles")
+
+[node name="Brambles" type="Node2D" parent="World"]
+position = Vector2(4020, 820)
+script = ExtResource("9_gate")
+look = 1
+size = Vector2(130, 400)
+
+[node name="Windmill" type="Node2D" parent="World"]
+position = Vector2(4500, 690)
+script = ExtResource("11_windmill")
+ditch = NodePath("../../Ground/Channel")
+back_to = Vector2(4560, 830)
+
+[node name="Puffball" type="Node2D" parent="World"]
+position = Vector2(5650, 820)
+script = ExtResource("7_crate")
+size = Vector2(90, 50)
+look = 1
+grabbable = false
+fart_push = 2.0
+
+[node name="GoalGate" type="Node2D" parent="World"]
+position = Vector2(6250, 820)
+script = ExtResource("9_gate")
+size = Vector2(40, 400)

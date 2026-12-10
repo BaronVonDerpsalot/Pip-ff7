@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/screens/marsh_wide.tscn" id="1_marsh_wide"]
+[ext_resource type="Script" path="res://scripts/cutscene.gd" id="2_cutscene"]
+
+[node name="CutsceneDemo" instance=ExtResource("1_marsh_wide")]
+
+[node name="Cutscene" type="Node" parent="."]
+script = ExtResource("2_cutscene")
+cutscene = "demo_marsh_wide"
