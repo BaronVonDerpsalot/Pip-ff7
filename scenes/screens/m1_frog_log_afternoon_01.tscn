@@ -181,9 +181,8 @@ polygon = PackedVector2Array(1654, 468, 1644, 457, 1610, 447, 1605, 441, 1607, 4
 color = Color(0.2, 0.5, 1, 0.4)
 polygon = PackedVector2Array(99, 650, 155, 650, 155, 724, 99, 724)
 script = ExtResource("8_exit")
-to_screen = "res://scenes/screens/m1_tub_loop_day_01.tscn"
-to_entry = &"bottom"
-metadata/guess = true
+to_screen = "res://scenes/screens/m1_first_tub_day_01.tscn"
+to_entry = &"right"
 
 [node name="top" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
