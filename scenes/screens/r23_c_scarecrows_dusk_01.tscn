@@ -38,7 +38,7 @@ centered = false
 y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
-position = Vector2(551, 762)
+position = Vector2(1628, 781)
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
