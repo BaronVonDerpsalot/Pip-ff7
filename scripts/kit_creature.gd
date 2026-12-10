@@ -174,6 +174,9 @@ var _body: Node3D
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
 var _fills: Array[ShaderMaterial] = []
+## The body's materials and the props on it, for the props' contact shadows (pip_toon.gdshader's occluders).
+var _body_mats: Array[ShaderMaterial] = []
+var _prop_nodes: Array[Node3D] = []
 var _glow_mat: ShaderMaterial
 var _model_height := 1.0
 var _queued := false
@@ -210,6 +213,8 @@ func _build() -> void:
 	_anim = null
 	_skeleton = null
 	_fills.clear()
+	_body_mats.clear()
+	_prop_nodes.clear()
 	_glow_mat = null
 
 	var scene := model_override
@@ -275,6 +280,7 @@ func _build() -> void:
 func _process(delta: float) -> void:
 	if _body == null:
 		return
+	_update_prop_shadows()
 	_time += delta
 	if _anim and walking:
 		_anim.advance(delta)
@@ -483,6 +489,8 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 				mat.set_shader_parameter("glow_radius", data.get("glow_radius", 0.0))
 				_fills.append(mat)
 			mat.next_pass = hull
+			if body:
+				_body_mats.append(mat)
 			mi.set_surface_override_material(i, mat)
 
 
@@ -515,6 +523,34 @@ func _attach(p: KitProp) -> void:
 		prop.transform = Transform3D(Basis.from_euler(turn * PI / 180.0).scaled(Vector3.ONE * p.size * p.nudge_size
 				* world_height), (p.offset + p.nudge_offset) * world_height)
 	_dress(prop, null, Color.WHITE, PIP_LINE, 0.0, false, {})
+	_prop_nodes.append(prop)
+
+
+## Hands each prop to the body's shader as a sphere that shades it (its world-space middle, and a radius from its
+## size), so a prop darkens the body where it blocks the sun: contact shadows without a lit shader.
+func _update_prop_shadows() -> void:
+	var spheres: Array[Vector4] = []
+	for prop in _prop_nodes:
+		if not is_instance_valid(prop) or not prop.is_inside_tree() or spheres.size() >= 4:
+			continue
+		var box := AABB()
+		var first := true
+		for mi: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+			var b := mi.global_transform * mi.get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		if first:
+			continue
+		# The middle size of the three, so a flat crown or a thin strap doesn't shade like a ball its full width.
+		var sizes := [box.size.x, box.size.y, box.size.z]
+		sizes.sort()
+		spheres.append(Vector4(box.get_center().x, box.get_center().y, box.get_center().z, sizes[1] * 0.5))
+	for mat in _body_mats:
+		var packed: Array[Vector4] = spheres.duplicate()
+		while packed.size() < 4:
+			packed.append(Vector4.ZERO)
+		mat.set_shader_parameter("occluders", packed)
+		mat.set_shader_parameter("occluder_count", spheres.size())
 
 
 ## A soft light round the glow spot, always facing the camera.
