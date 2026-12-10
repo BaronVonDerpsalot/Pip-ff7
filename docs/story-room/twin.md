@@ -46,7 +46,7 @@ The twin updates its own page; nobody needs to paste it in any more. A twin made
 
 ## What comes back, and what doesn't
 
-Comes back: games (spine, parked items, notes), entries, beats, scenes and their lines, loose ends, inbox notes. New records, changed fields and deletions.
+Comes back: games (spine, parked items, notes), entries, beats, scenes and their lines, loose ends, inbox notes, and story flag meanings (9 Dec: a handover's flags with a meaning or note load into the twin's `flags`, and return files carry type `flags`; test `tests/return-flags.test.mjs`). New records, changed fields and deletions.
 
 Stays in the twin: roleplay sessions, the pitch shelf, the twin's own change log, visual specs (loaded for reference only), renamed ids, settings. If any of these matter, redo them in the original by hand.
 

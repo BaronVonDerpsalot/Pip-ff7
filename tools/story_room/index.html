@@ -1407,6 +1407,7 @@ function sceneBodyHtml(id,r){
   if(r.beat) meta.push(`<span class="lk">Beat</span> ${mentionHtml(r.beat)}`);
   if(r.place) meta.push(`<span class="lk">Place</span> ${mentionHtml(r.place)}`);
   let h=meta.length?`<div class="links" style="margin:6px 0 10px">${meta.join(" · ")}</div>`:"";
+  h+=plcHtml(r);
   const lines=r.lines||[];
   const nl=lines.filter(l=>l.text).length;
   h+=`<h2>Script</h2><div class="btnrow" style="margin-top:0"><button class="btn primary" data-act="sc-open" data-id="${id}">${nl?"Open the script":"Write the script"}</button>${nl?`<button class="btn" data-act="sc-read" data-id="${id}">▶ Table read</button>`:""}<button class="btn" data-act="pl-open" data-id="${id}">${plSess(id)?"🎭 Back to the roleplay":"🎭 Roleplay"}</button><button class="btn" data-act="draft-scene" data-id="${id}">Write lines with Claude</button></div>`;
@@ -1438,7 +1439,7 @@ function placeOptionsHtml(sel,exclude,none){
 }
 function sceneFieldsHtml(r){
   return `<label class="f" for="d-beat">Beat <span class="muted small">the story moment this belongs to; the game follows it</span></label><select class="field" id="d-beat">${beatOptionsHtml(r.beat)}</select>
-  <label class="f" for="d-place">Place</label><select class="field" id="d-place">${placeOptionsHtml(r.place)}</select>`;
+  <label class="f" for="d-place">Place</label><select class="field" id="d-place">${placeOptionsHtml(r.place)}</select>`+plcFieldsHtml(r,sceneGame(r));
 }
 function speakerOptionsHtml(sel){
   const chars=Object.entries(S.entries).filter(([,e])=>e.kind==="character").sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
@@ -1654,6 +1655,7 @@ function syncDraft(){
   if(d.type==="scenes"){
     const bs=v.querySelector("#d-beat"); if(bs) r.beat=bs.value;
     const pl=v.querySelector("#d-place"); if(pl) r.place=pl.value;
+    for(const [k,el] of [["screen","#d-pscreen"],["trigger","#d-ptrigger"],["at","#d-pat"],["spot","#d-pspot"],["copy","#d-pcopy"],["repeat","#d-prepeat"]]){ const x=v.querySelector(el); if(x) r[k]=x.value; }
     const dk=new Set((r.lines||[]).filter(l=>l.draft).map(l=>l.k));
     if(v.querySelector("#lines")) r.lines=[...v.querySelectorAll(".lineed")].map(el=>({...(dk.has(el.dataset.k)?{draft:"roleplay"}:{}),k:el.dataset.k||lineKey(),speaker:el.querySelector('[data-lf="speaker"]').value,text:el.querySelector('[data-lf="text"]').value,cond:el.querySelector('[data-lf="cond"]').value.trim(),sets:el.querySelector('[data-lf="sets"]').value.trim()}));
   }
@@ -1735,6 +1737,7 @@ async function saveDraft(){
   if(t==="scenes"){
     r.lines=(r.lines||[]).map(l=>{ const o={k:l.k||lineKey(),speaker:l.speaker||"",text:String(l.text||"").trim()}; const c=flagExpr(l.cond), st=flagExpr(l.sets); if(c) o.cond=c; if(st) o.sets=st; if(l.draft) o.draft=l.draft; return o; }).filter(l=>l.text);
     const bt=S.beats[r.beat]; if(bt) r.game=bt.game;
+    plcTidy(r);
     const prev=d.isNew?null:S.scenes[id];
     if(!prev||(prev.beat||"")!==(r.beat||"")||!Number.isFinite(+r.order)) r.order=nextSceneOrder(r.beat,r.game,id); else r.order=+r.order;
   }
@@ -1855,6 +1858,7 @@ function toMarkdown(sel,o){
       for(const sc of ss){
         L.push(`#### ${sc.title} \`${sc.id}\``,"",`Status: ${stat(sc)}${sc.beat?" · Beat: [["+sc.beat+"]]":""}${sc.place?" · Place: [["+sc.place+"]]":""}${sc.tags?.length?" · Tags: "+sc.tags.map(t=>"#"+t).join(" "):""}`,"");
         if(sc.body) L.push(sc.body.trim(),"");
+        if(plcHas(sc)) L.push("Where it plays: "+plcWords(sc),"");
         if(o.lines==='on') for(const ln of sc.lines||[]){ const fl=[ln.draft?"draft":"",ln.cond?flagPlain(ln.cond,"cond"):"",ln.sets?flagPlain(ln.sets,"sets"):""].filter(Boolean).join("; "); const tx=String(ln.text||"").trim().replace(/\n+/g," "); L.push(ln.speaker?`- **[[${ln.speaker}]]:** ${tx}${fl?" _("+fl+")_":""}`:`- *${tx}*${fl?" _("+fl+")_":""}`); }
         L.push("");
       }
@@ -2000,6 +2004,7 @@ function toBrief(gid,sel,o){
       if(b.needs||b.sets) L.push(`    Flags: ${[b.needs?flagPlain(b.needs,"needs"):"",b.sets?flagPlain(b.sets,"sets"):""].filter(Boolean).join("; ")}`);
       for(const sc of scenesFor(id)){
         L.push(`    Scene: ${sc.title} ${briefMark(sc)} \`${sc.id}\`${sc.body?": "+briefText(sc.body):""}`);
+        if(plcHas(sc)) L.push(`      Where it plays: ${plcWords(sc)}`);
         if(o.lines==="on") for(const ln of sc.lines||[]){ const who=ln.speaker?speakerName(ln.speaker).toUpperCase():"NARRATION"; const fl=[ln.draft?"draft":"",ln.cond?flagPlain(ln.cond,"cond"):"",ln.sets?flagPlain(ln.sets,"sets"):""].filter(Boolean).join("; "); L.push(`      ${who}: ${String(ln.text||"").replace(/\n+/g," ").trim()}${fl?" ("+fl+")":""}`); }
       }
     }
@@ -2109,7 +2114,7 @@ const HO_COLS=[
   ["games","games","One per game, plus series for series-wide records. order is story order; released marks a shipped game; spine holds each game's backbone in Mike's words."],
   ["entries","entries","The bible: characters, places, items, factions, lore and rules, events and in-jokes (kind says which). Places nest with within. Characters can have place, minor, hook and claims."],
   ["beats","beats","Story moments. order is story order within the game (in tens); role marks opening, climax and so on; place is where it happens; requires and leads_to are beat ids; needs and sets are story flags, written like a scene line's cond and sets."],
-  ["scenes","scenes","The script for a beat. lines is an ordered list of {k, speaker, text, cond, sets}: speaker is an entry id or empty for narration. cond lists story flag ids that must all be set for the line to show (a leading ! means must not be set); sets lists flags the line sets (a leading ! clears one). Line k keys are stable."],
+  ["scenes","scenes","The script for a beat. lines is an ordered list of {k, speaker, text, cond, sets}: speaker is an entry id or empty for narration. cond lists story flag ids that must all be set for the line to show (a leading ! means must not be set); sets lists flags the line sets (a leading ! clears one). Line k keys are stable. Where it plays in the game, all optional: screen (a screen or cinematic spec id), trigger (enter, talk, examine, read, pickup, cinematic), at (who or what it belongs to: an entry id or a few words), spot (where on the screen, in words), copy (dialogue, bark, sign, book, item, narration, ui) and repeat (once, always, cycle). One scene is one piece of text the game shows in one place, so an NPC's one-liners, a sign, a book or an item's text are scenes too."],
   ["loose","loose_ends","Open questions, threads, setups without payoff, contradictions. open false means settled, with resolution. links are record ids. needed_by is the game that has to settle it; a later game means it's parked."],
   ["inbox","inbox","Unsorted ideas Mike captured: text and created."],
   ["specs","specs","Visual specs for generated art: screens, characters, items, cinematics. Only in data.json when visual specs are switched on."]];
@@ -2199,9 +2204,9 @@ function hoReturn(meta){
     `Anything you change goes back to Mike as one JSON file, never as edited copies of this pack. Call it \`story-return-${meta.id}.json\` (in the game repo it goes in docs/story/returns/). Mike pastes it into the Story Room's Import box, where he sees each change and accepts or rejects it.`,"",
     "## Rules","",
     "1. An update gives every changed field as from and to. from is the value exactly as it is in this pack, so the Story Room can tell if Mike has changed it since. Include only the fields you mean to change.",
-    "2. type is one of entries, beats, scenes, loose or inbox. The ops are update, create and note. There's no delete and no rename: put those in a note.",
+    "2. type is one of entries, beats, scenes, loose, inbox or flags. The ops are update, create and note. There's no delete and no rename: put those in a note. A flags record is a story flag's meaning: id is the flag id, fields means, game and note (no status). Flags themselves come into being when a line or beat uses them; give one a record only to say what it means.",
     "3. Never change a record whose status is canon, and never set a status to canon. Suggest it in a note.",
-    "4. A new record gets an id that isn't in data.json, status brainstorm, and the fields the data model lists for its type. For a scene, lines is the whole list: [{\"speaker\":\"entry_id, or empty for narration\",\"text\":\"…\"}].",
+    "4. A new record gets an id that isn't in data.json, status brainstorm, and the fields the data model lists for its type. For a scene, lines is the whole list: [{\"speaker\":\"entry_id, or empty for narration\",\"text\":\"…\"}]. Say where a scene plays in the game whenever you know (screen, trigger, at, spot, copy, repeat: see the data model). One scene is one piece of text the game shows in one place, so an NPC's one-liners, a sign, a book or an item's text each get their own scene; to say where an existing scene plays, send an update with those fields (from null when they aren't set yet).",
     "5. Keep text plain (no Markdown bold), link records as [[id]], and keep Mike's wording wherever you aren't deliberately changing it.",
     "6. Many small changes beat a few big ones: one idea per change, each with a short why.","",
     "## Template","","```json",JSON.stringify(ex,null,2),"```",""].join("\n");
@@ -2396,14 +2401,14 @@ function appBuildOf(src){
 /* this page's own build, read once from where it's served (only when a twin or an import needs it) */
 async function appBuildLoad(){ if(S.appBuild!==undefined) return S.appBuild; const src=await hoLoadSrc(); S.appBuild=appBuildOf(src)||null; scheduleRender(); return S.appBuild; }
 function appLooksRight(src){ src=String(src||""); return /^\s*<!doctype html/i.test(src)&&!!appBuildOf(src)&&src.includes("story_room_return_v1"); }
-const IM_TYPES=["games","entries","beats","scenes","loose","inbox"];
+const IM_TYPES=["games","entries","beats","scenes","loose","inbox","flags"];
 const IM_VOLATILE=new Set(["updated","created","edited_by"]);
-const IM_WORD={games:"game",entries:"entry",beats:"beat",scenes:"scene",loose:"loose end",inbox:"inbox note"};
+const IM_WORD={games:"game",entries:"entry",beats:"beat",scenes:"scene",loose:"loose end",inbox:"inbox note",flags:"story flag"};
 function imStable(v){ return JSON.stringify(v===undefined?null:v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>{ o[kk]=x[kk]; return o; },{}):x); }
 const imSame=(a,b)=>imStable(a)===imStable(b);
 function imStrip(r){ const o={...(r||{})}; delete o.id; IM_VOLATILE.forEach(k=>delete o[k]); return o; }
 function imRoomEmpty(){ return ["entries","beats","scenes","loose"].every(t=>!Object.keys(S[t]||{}).length); }
-function imTitle(type,r){ return titleOf(type,r)||(r&&(r.name||r.title||r.text))||""; }
+function imTitle(type,r){ if(type==="flags") return r&&r.means?String(r.means):""; return titleOf(type,r)||(r&&(r.name||r.title||r.text))||""; }
 
 function twinBoot(db){
   if(S.mode!=="owner"||S.preview) return;
@@ -2480,7 +2485,8 @@ function imBuild(ret){
       if(!cur) card.lock=S.aliases[id]?"That id was renamed to "+S.aliases[id].to+" here, so this change needs doing by hand.":"There’s no "+IM_WORD[type]+" called "+id+" here any more.";
       else {
         card.canon=cur.status==="canon";
-        if(src==="agent"&&card.canon) card.lock="It’s canon, and only you change canon. If you want this, make the change yourself.";
+        const plcOnly=type==="scenes"&&Object.keys(c.fields&&typeof c.fields==="object"?c.fields:{}).every(k=>PLC_FIELDS.includes(k)||IM_VOLATILE.has(k));
+        if(src==="agent"&&card.canon&&!plcOnly) card.lock="It’s canon, and only you change canon. If you want this, make the change yourself.";
         for(const [k,v] of Object.entries(c.fields&&typeof c.fields==="object"?c.fields:{})){
           if(!v||typeof v!=="object"||!("to" in v)||IM_VOLATILE.has(k)) continue;
           const row={k,from:v.from===undefined?null:v.from,to:v.to===undefined?null:v.to,mine:cur[k]===undefined?null:cur[k]};
@@ -2497,11 +2503,11 @@ function imBuild(ret){
     else if(card.op==="create"){
       const d=c.data&&typeof c.data==="object"?imStrip(c.data):{};
       if(src==="agent"&&d.status==="canon"){ d.status="brainstorm"; card.demoted=true; }
-      if(!d.status&&type!=="inbox") d.status="brainstorm";
+      if(!d.status&&type!=="inbox"&&type!=="flags") d.status="brainstorm";
       card.data=d; card.title=imTitle(type,d)||id;
       if(!/^[a-z0-9_]+$/.test(id)) card.lock="“"+id+"” isn’t a usable id (lower case, digits and underscores).";
       else if(cur){ if(imSame(imStrip(cur),d)) card.already=true; else card.lock="The id "+id+" is already used here by something different."; }
-      else if(find(id)) card.lock="The id "+id+" is already used here by another kind of record.";
+      else if(type!=="flags"&&find(id)) card.lock="The id "+id+" is already used here by another kind of record.";
     }
     else if(card.op==="delete"){
       card.title=imTitle(type,cur||c.from);
@@ -2601,13 +2607,15 @@ async function twinLoad(pack){
   /* mark the room as a twin mid-load first: a load that stops partway can then be run again, and nothing offers to send its gaps back */
   await twinWrite(()=>meta.set({...(S.twin||{}),loading:{handover:String(pack.handover||""),started:now()}}),"the twin’s marker");
   if(S.twin){
-    const old=[]; for(const t of ["entries","beats","scenes","loose","inbox","specs","aliases"]) for(const id of Object.keys(S[t]||{})) old.push([t,id]);
+    const old=[]; for(const t of ["entries","beats","scenes","loose","inbox","specs","aliases","flags"]) for(const id of Object.keys(S[t]||{})) old.push([t,id]);
     let k=0; say("Clearing the old copy…");
     await imPool(old,4,async([t,id])=>{ await twinWrite(()=>S.db.collection(COL[t]).doc(id).delete(),id); if(++k%25===0) say("Clearing the old copy… "+k+" of "+old.length); });
     const ob=await imGetAll(TWIN_BASE_COL); await imPool(ob,4,([id])=>twinWrite(()=>S.db.collection(TWIN_BASE_COL).doc(id).delete(),id));
   }
   const recs=[];
   for(const [t,arr] of [["games",pack.games],["entries",pack.entries],["beats",pack.beats],["scenes",pack.scenes],["loose",pack.loose_ends],["inbox",pack.inbox],["specs",pack.specs]]) for(const r of (Array.isArray(arr)?arr:[])) if(r&&r.id) recs.push([t,r]);
+  /* story flags: data.json lists every flag with its uses; only the ones with a meaning or note are stored docs */
+  for(const f of (Array.isArray(pack.flags)?pack.flags:[])){ if(!f||!f.id||!(f.means||f.note)) continue; const r={id:f.id,means:String(f.means||"")}; if(f.game) r.game=f.game; if(f.note) r.note=String(f.note); recs.push(["flags",r]); }
   let n=0; const total=recs.length;
   await imPool(recs,4,async([t,r])=>{ await twinWrite(()=>S.db.collection(COL[t]).doc(r.id).set(strip(r)),r.id); if(++n%20===0) say("Loading… "+n+" of "+total+". Keep this page open."); });
   for(const [k,v] of Object.entries(pack.aliases||{})) if(typeof v==="string") await twinWrite(()=>S.db.collection(COL.aliases).doc(k).set({to:v}),k);
@@ -3045,7 +3053,7 @@ function recordDump(id){
   if(f.type==="beats") L.push(`order=${r.order} title=${r.title} place=${r.place||"-"}`, `requires=${(r.requires||[]).join(",")||"-"} leads_to=${(r.leads_to||[]).join(",")||"-"}`);
   if(f.type==="loose") L.push(`kind=${r.kind} ${r.open===false?"CLOSED":"OPEN"} title=${r.title} links=${(r.links||[]).join(",")||"-"}`+(r.resolution?` resolution=${r.resolution}`:""));
   if(f.type==="beats"&&(r.needs||r.sets)) L.push(`flags: needs=${r.needs||"-"} sets=${r.sets||"-"}`);
-  if(f.type==="scenes") L.push(`title=${r.title} beat=${r.beat||"-"} place=${r.place||"-"} lines=${(r.lines||[]).length}`);
+  if(f.type==="scenes"){ L.push(`title=${r.title} beat=${r.beat||"-"} place=${r.place||"-"} lines=${(r.lines||[]).length}`); L.push("WHERE IT PLAYS: "+(plcHas(r)?PLC_FIELDS.filter(k=>r[k]).map(k=>k+"="+r[k]).join(" "):"not set")); }
   { const X=[]; if(r.role) X.push("role="+r.role); if(f.type==="loose"&&r.open!==false) X.push("needed_by="+(r.needed_by||"unset")+(isParked(r)?" (PARKED)":"")); if(r.reveal_from) X.push("reveal_from="+r.reveal_from); if(isShipped(id,r)) X.push("shipped=yes"); if(r.propose_canon&&r.status!=="canon") X.push("canon_proposed_but_not_set"); if(X.length) L.push(X.join(" ")); }
   if(r.tags?.length) L.push("tags="+r.tags.join(","));
   if(f.type==="entries"&&r.kind==="character"&&r.minor) L.push("minor_npc=yes"+(r.place?" found_at="+r.place:""));
@@ -3096,6 +3104,7 @@ function storyDump(trim, scope){
   }
   const miss=missingMentions(); if(miss.size) parts.push("\n===== LINKED BUT UNDEFINED =====\n"+[...miss].map(([id,from])=>`${id} (mentioned by ${from.join(", ")})`).join("\n"));
   { const fd=flagDump(); if(fd) parts.push(fd); const pd=ptDump(); if(pd) parts.push(pd); }
+  { const sd=plcScreensDump(); if(sd) parts.push(sd); }
   { const ib=inboxDump(); if(ib) parts.push(ib); }
   return parts.join("\n");
 }
@@ -3183,7 +3192,8 @@ const ACTION_RULES=`- Acting in the bible: file_record, update_record, link_beat
 - Max 10 changes per reply. Merging deletes the second record and rewrites links to it; say so before you do it. If he hasn't said which record survives, ask first with CHOICES: a) Keep [[x]]: (what the merged record would say), b) Keep [[y]]: (same), c) Don't merge. His pick is the instruction to merge.
 - CHOICES FORMAT (the app turns it into tappable buttons and adds its own 'Something else'): a final paragraph whose first line is exactly CHOICES: then one option per line, lettered a) b) c), each a single line that starts with a short label then a colon. Don't add an 'other' option and put nothing after it. Use it only when asking Mike to pick between 2 to 4 real alternatives. His pick comes back as his reply, e.g. "b) File anyway".
 - TICKS FORMAT (tick-boxes and a send button): a final paragraph whose first line is exactly TICKS: then one proposed change per line, numbered 1. 2. 3., each a single line that starts with a short label then a colon. Nothing is changed until he sends; his reply lists the ones he ticked, and you do only those.
-- SCENES: a scene is the script for one beat: an ordered list of short lines in a top-down Zelda-like text box. Write scenes only when Mike asks (the Write lines button counts), using write_scene, which creates a scene or replaces/appends its lines. New scenes land as brainstorm; a scene becomes canon only on his plain instruction, like any record. Each line has one speaker (a character entry id, or an empty string for narration, signs and stage direction) and one or two short sentences that fit a text box, about 140 characters at most. Keep each speaker in the voice their entry gives them, and do not state lore as fact that the bible does not hold. Use cond and sets (snake_case story flags such as has_lantern; several separated by spaces, ! in front for not, or for clearing) only when a line depends on or changes game state. Reuse the ids in STORY FLAGS when one fits, and say which flags you invented. Scene lines count as story material in the blocker check: a line that contradicts canon, has a character speak before they exist or know something, or uses an item before it exists is a blocker. Read the beat and what it requires before writing. When a scene raises something only Mike can rule on, end with the single most important question as a CHOICES paragraph, one question at a time, instead of a list of open questions.
+- SCENES: a scene is the script for one beat: an ordered list of short lines in a top-down Zelda-like text box. Write scenes only when Mike asks (the Write lines button counts), using write_scene, which creates a scene or replaces/appends its lines. New scenes land as brainstorm; a scene becomes canon only on his plain instruction, like any record. Each line has one speaker (a character entry id, or an empty string for narration, signs and stage direction) and one or two short sentences that fit a text box, about 140 characters at most. Keep each speaker in the voice their entry gives them, and do not state lore as fact that the bible does not hold. Use cond and sets (snake_case story flags such as has_lantern; several separated by spaces, ! in front for not, or for clearing) only when a line depends on or changes game state. A whole beat can do the same with needs and sets on file_record or update_record, when Mike says a beat waits on or changes game state. Reuse the ids in STORY FLAGS when one fits, and say which flags you invented. Scene lines count as story material in the blocker check: a line that contradicts canon, has a character speak before they exist or know something, or uses an item before it exists is a blocker. Read the beat and what it requires before writing. When a scene raises something only Mike can rule on, end with the single most important question as a CHOICES paragraph, one question at a time, instead of a list of open questions.
+- WHERE IT PLAYS: Say where each scene plays in the game with screen, trigger, at, spot, copy and repeat whenever you know: one scene is one piece of text the game shows in one place (a conversation, an NPC's one-liners, a sign, one book, one item's text), so filler NPC lines and lore books are scenes too.
 - PLACES: places are entries of kind place, and they nest: a place can sit within a bigger one (a market village within the marsh), and each beat can name the one place it happens in. Set within, or a beat's place, when Mike asks, or when filing a new place or beat whose location is plain from what he said. One place per beat; if a beat genuinely moves between places, say it may want splitting rather than forcing it. Scenes default to their beat's place unless they're somewhere more specific inside it. If a beat's place belongs to a different game than the beat (series-wide places are fine), point it out.`;
 const ASK_INTRO=`You are the continuity editor in the writers' room for Pip: a planned series of about 12 short, complete, chronological top-down Zelda-like games starring Pip, a little chibi creature (more animal than human, and not a god or demigod) created by Mike and Christine. Pip 1 (a Solarus birthday game) is canon. Mike runs the room and is the only one who sets canon.
 
@@ -3625,6 +3635,7 @@ function actionTools(a,turn,pushNote){
     if(inp.later_note!==undefined){ const ln=String(inp.later_note).trim(); if(ln) r.later=ln; else delete r.later; }
     if(inp.role!==undefined&&type==="beats"){ const rl=String(inp.role||""); if(!BEAT_ROLES.some(x=>x[0]===rl)) dropped.push("role "+rl); else if(rl) r.role=rl; else delete r.role; }
     if(inp.reveal_from!==undefined){ const rv=String(inp.reveal_from||""); if(rv&&(!S.games[rv]||rv==="series")) dropped.push("reveal_from "+rv); else if(rv) r.reveal_from=rv; else delete r.reveal_from; }
+    for(const k of ["needs","sets"]) if(inp[k]!==undefined){ if(type!=="beats"){ dropped.push(k+" (beats only)"); continue; } const v=flagExpr(inp[k]); if(v) r[k]=v; else delete r[k]; }
     if(inp.needed_by!==undefined&&type==="loose"){ const nb=String(inp.needed_by||""); if(nb&&nb!=="later"&&(!S.games[nb]||nb==="series")) dropped.push("needed_by "+nb); else if(nb) r.needed_by=nb; else delete r.needed_by; }
     let titleChanged=false;
     if(inp.title!==undefined){ const t=String(inp.title).trim().slice(0,140); if(!t) throw new Error("title can't be empty"); if(type==="entries"){ titleChanged=t!==r.name; r.name=t; } else { titleChanged=t!==r.title; r.title=t; } }
@@ -3690,6 +3701,8 @@ function actionTools(a,turn,pushNote){
        role:{type:"string",enum:["opening","climax","ending","stinger"],description:"Beats only: its role in the game, when Mike has said so"},
        reveal_from:{type:"string",description:"Game id before which this is a secret, when Mike says it must not come out earlier"},
        needed_by:{type:"string",description:"Loose ends only: the game id that has to settle it, or 'later'"},
+       needs:{type:"string",description:"Beats only: story flag ids (snake_case) that must all be set before this beat can happen, space-separated; prefix ! for must NOT be set, e.g. \"has_key !door_open\". Reuse ids from STORY FLAGS."},
+       sets:{type:"string",description:"Beats only: story flag ids this beat sets once it is over, space-separated; prefix ! to clear one. Reuse ids from STORY FLAGS."},
        ...LORE_PROPS,
        ...CHK_PROPS
      },required:["kind","title","game","checked"]},
@@ -3712,6 +3725,7 @@ function actionTools(a,turn,pushNote){
        else if(inp.kind==="loose_end"){ type="loose"; word="loose end"; data={...base,title,kind:LE_KIND[inp.loose_kind]?inp.loose_kind:"question",links:arr(inp.links).filter(x=>{ if(S.entries[x]||S.beats[x]) return true; dropped.push("links "+x); return false; }),open:true}; }
        else throw new Error("kind must be beat, entry or loose_end");
        if(type==="beats"&&inp.role&&BEAT_ROLES.some(x=>x[0]===inp.role)) data.role=inp.role;
+       for(const k of ["needs","sets"]) if(inp[k]!==undefined){ if(type!=="beats"){ dropped.push(k+" (beats only)"); continue; } const v=flagExpr(inp[k]); if(v) data[k]=v; }
        if(type==="loose"&&inp.needed_by){ const nb=String(inp.needed_by); if(nb==="later"||(S.games[nb]&&nb!=="series")) data.needed_by=nb; else dropped.push("needed_by "+nb); }
        const id=uniqueId((type==="loose"?"le_":"")+(slug(inp.id||"").replace(/^le_/,"")||shortId(title)));
        const fneeds=[]; if(type==="entries") loreFields(inp,data,id,dropped,fneeds);
@@ -3725,7 +3739,7 @@ function actionTools(a,turn,pushNote){
        const warning=type==="beats"?placeWarn(game,data.place):"";
        return {ok:true,id,status,dropped,overrode:g.blockers,...(warning?{warning}:{}),...(wantCanon?{canon:"NOT set. Filed as maybe and put forward as canon; Mike must tap Make canon on the record. Tell him that."}:{})};
      }},
-    {name:"update_record", description:"Edit an existing record (entry, beat or loose end) when Mike asks: reword, retitle, change its status (brainstorm, maybe, canon), tags, game, links, a beat's place, a place's within, move a beat with after, set an entry's claims or what actually happened, or set an NPC's hook. Pass only the fields that change; body is the COMPLETE new text, not a diff. Editing a canon record, or making one canon, needs Mike's plain instruction (exact words in authority). Run the blocker check first.",
+    {name:"update_record", description:"Edit an existing record (entry, beat or loose end) when Mike asks: reword, retitle, change its status (brainstorm, maybe, canon), tags, game, links, a beat's place, a place's within, move a beat with after, set a beat's story flags (needs, sets), set an entry's claims or what actually happened, or set an NPC's hook. Pass only the fields that change; body is the COMPLETE new text, not a diff. Editing a canon record, or making one canon, needs Mike's plain instruction (exact words in authority). Run the blocker check first.",
      inputSchema:{type:"object",properties:{
        id:{type:"string"},title:{type:"string",description:"New title (the name, for an entry)"},body:{type:"string"},
        status:{type:"string",enum:STATUSES},game:{type:"string"},entry_kind:{type:"string",enum:KINDS.map(k=>k[0])},loose_kind:{type:"string",enum:LE_KINDS.map(k=>k[0])},
@@ -3740,6 +3754,8 @@ function actionTools(a,turn,pushNote){
        role:{type:"string",enum:["","opening","climax","ending","stinger"],description:"Beats: its role in the game (empty string = middle)"},
        reveal_from:{type:"string",description:"Game id before which this is a secret (empty string clears it)"},
        needed_by:{type:"string",description:"Loose ends: the game id that has to settle it, 'later', or empty string to clear"},
+       needs:{type:"string",description:"Beats only: story flag ids (snake_case) that must all be set before this beat can happen, space-separated (the complete new value; empty string clears it); prefix ! for must NOT be set, e.g. \"has_key !door_open\". Reuse ids from STORY FLAGS."},
+       sets:{type:"string",description:"Beats only: story flag ids this beat sets once it is over, space-separated (the complete new value; empty string clears it); prefix ! to clear one. Reuse ids from STORY FLAGS."},
        ...LORE_PROPS,
        ...CHK_PROPS
      },required:["id","checked"]},
@@ -3803,12 +3819,18 @@ function actionTools(a,turn,pushNote){
        pushNote({id:kid,label:"Merged "+titleOf(type,remBefore)+" into "+title+" ("+(ops.length-2)+" links rewritten)",change:cid});
        return {ok:true,kept:kid,removed:rid,rewritten:ops.length-2,overrode:g.blockers};
      }},
-    {name:"write_scene", description:"Create a scene, or write its script lines, only when Mike asks you to write or file a scene. A scene is the script for one beat: an ordered list of short lines, each with a speaker (a character entry id, or an empty string for narration, signs and stage direction). Without scene_id it creates a new scene. With scene_id it changes that scene: lines replaces the script unless mode is append; title, body, beat, place and status change only if passed. New scenes default to brainstorm; canon only on Mike's plain instruction (pass his exact words in authority). Run the blocker check first (checked + blockers).",
+    {name:"write_scene", description:"Create a scene, or write its script lines, only when Mike asks you to write or file a scene. A scene is the script for one beat: an ordered list of short lines, each with a speaker (a character entry id, or an empty string for narration, signs and stage direction). Without scene_id it creates a new scene. With scene_id it changes that scene: lines replaces the script unless mode is append; title, body, beat, place, status and the where-it-plays fields (screen, trigger, at, spot, copy, repeat) change only if passed. New scenes default to brainstorm; canon only on Mike's plain instruction (pass his exact words in authority). Run the blocker check first (checked + blockers).",
      inputSchema:{type:"object",properties:{
        scene_id:{type:"string",description:"Existing scene to change. Omit to create a new scene."},
        title:{type:"string",description:"New scene: short and specific. Existing scene: optional retitle."},
        beat:{type:"string",description:"Id of the beat this scene belongs to (empty string to detach). The scene's game follows the beat."},
        place:{type:"string",description:"Id of a place entry where the scene happens"},
+       screen:{type:"string",description:"Where it plays: id of the screen (or cinematic) spec it plays on, from SCREENS. Empty string clears it."},
+       trigger:{type:"string",enum:["",...PLC_TRIGGERS.map(x=>x[0])],description:"Where it plays: what sets it off. enter = when Pip walks onto the screen; talk = talking to the character in at; examine = examining the thing in at; read = reading a sign, book or note; pickup = picking up the item in at; cinematic = part of a cinematic."},
+       at:{type:"string",description:"Where it plays: who or what it belongs to, as an entry id (the NPC you talk to, the item) or a few words (\"the crooked sign\")."},
+       spot:{type:"string",description:"Where it plays: where on the screen, in a few words (\"by the bandstand steps\")."},
+       copy:{type:"string",enum:["",...PLC_COPY.map(x=>x[0])],description:"Where it plays: the kind of text. dialogue = a conversation; bark = a passing one-liner from an NPC; sign; book = a book, note or lore page (each line is one box or page); item = item text; narration; ui = menu or on-screen text."},
+       repeat:{type:"string",enum:["",...PLC_REPEAT.map(x=>x[0])],description:"Where it plays: once; always (the whole scene every time); cycle (one line per go, in turn, as for NPC one-liners)."},
        game:{type:"string",description:"Game id; only used when there is no beat"},
        body:{type:"string",description:"What the scene is for, plus any stage notes. Not the lines."},
        lines:{type:"array",items:{type:"object",properties:{
@@ -3827,7 +3849,8 @@ function actionTools(a,turn,pushNote){
        if(sid&&!existing) throw new Error("no scene with id "+sid);
        const before=existing?clone(existing):null, needs=[];
        const r=existing?clone(existing):{status:"brainstorm",game:"series",beat:"",place:"",body:"",order:0,lines:[],tags:[],source:"claude",created:now()};
-       if(existing&&before.status==="canon") throw new Error("That scene is canon, and canon only changes by Mike's own hand. Tell him to unlock and edit it himself, or write a new scene beside it.");
+       const plcOnly=Object.keys(inp).every(k=>PLC_FIELDS.includes(k)||["scene_id","checked","blockers","override","authority"].includes(k));
+       if(existing&&before.status==="canon"&&!plcOnly) throw new Error("That scene is canon, and canon only changes by Mike's own hand. Tell him to unlock and edit it himself, or write a new scene beside it. (Where it plays — screen, trigger, at, spot, copy, repeat — isn't story, so you can set those alone on a canon scene.)");
        if(inp.title!==undefined){ const t=String(inp.title).trim().slice(0,140); if(t) r.title=t; }
        if(!String(r.title||"").trim()) throw new Error("title required for a new scene");
        if(inp.beat!==undefined){ const b=String(inp.beat||"").trim(); if(b&&!S.beats[b]) throw new Error("no beat with id "+b); r.beat=b; }
@@ -3836,6 +3859,9 @@ function actionTools(a,turn,pushNote){
        if(r.beat&&S.beats[r.beat]) r.game=S.beats[r.beat].game;
        if(!existing&&inp.place===undefined&&r.beat&&isPlace(S.beats[r.beat]?.place)) r.place=S.beats[r.beat].place;
        if(inp.body!==undefined) r.body=String(inp.body);
+       if(inp.screen!==undefined){ const sc=slug(String(inp.screen||"")); if(sc&&!(S.specs&&S.specs[sc])) throw new Error("no screen or cinematic spec with id "+sc+". Pick one from SCREENS, or leave screen out until it exists."); }
+       for(const k of PLC_FIELDS) if(inp[k]!==undefined) r[k]=inp[k];
+       plcTidy(r);
        if(inp.status!==undefined){
          if(!STATUSES.includes(inp.status)) throw new Error("status must be brainstorm, maybe or canon");
          if(inp.status==="canon"){ r.propose_canon={at:now()}; if(!existing) r.status="maybe"; }
@@ -5152,7 +5178,7 @@ PARKED loose ends (a later game settles them; off-limits unless Mike raises them
 Items marked PARKED BY MIKE are open on purpose: he is finding them as he writes. They are not gaps. Never ask about them, never offer answers for them, and don't count them against the game being ready.
 
 Rules:
-- Work through the GAPs in the order listed; ${oneQ}
+- Work through the GAPs in the order listed; ${oneQ}${gapParkedRule(gid,true)}
 - Start every reply with one line of progress, e.g. "Gap 2 of ${gaps.length}: What Pip wants".
 - Never ask about anything that isn't needed to close a gap: nothing about later games, parked loose ends, backstory, or detail this game can ship without. If Mike wanders there, note it with add_to_inbox in his words and steer back.
 - For a spine line (logline, want, threat, joy, ending image, hand-off), ask him openly first. Offer a) b) c) options only if he asks or is stuck, because options are your wording, not his. ${OPT_FORMAT}
@@ -5161,9 +5187,11 @@ Rules:
 - The "Nothing open that this game needs" gap: take the listed loose ends one at a time; each ends closed, or parked for a later game.
 - STOP RULE: when every gap is closed, or after 8 questions, whichever comes first, stop asking. Give a short numbered recap: what he decided, which gaps remain, and say plainly either "${gname} is ready to write" or what still stands between it and ready. Ask nothing after the recap.`;
 }
-function gapParkedRule(gid){
+function gapParkedRule(gid,asking){
   const P=(S.games[gid]?.gap_parked||[]).map(x=>String(x.q||"").trim()).filter(Boolean);
-  return P.length?`\n- Mike is finding these out as he writes, on purpose. Don't raise them as gaps or list them as problems; where the story reaches one, write [PARKED: a label of two to five words] and carry on:\n${P.map(q=>"  - "+q).join("\n")}`:"";
+  if(!P.length) return "";
+  const how=asking?"Never ask about them, never offer answers for them, and don't count them against the game being ready. If Mike raises one himself, follow him":"Don't raise them as gaps or list them as problems; where the story reaches one, write [PARKED: a label of two to five words] and carry on";
+  return `\n- Mike is finding these out as he writes, on purpose. ${how}:\n${P.map(q=>"  - "+q).join("\n")}`;
 }
 function tellbackTask(gid){
   const gname=gameName(gid);
@@ -5328,8 +5356,101 @@ async function renameRecord(oldId,newId){
   ops.push({type:"aliases",id:oldId,before:null,after:{to:newId,at:now()}});
   try{ await commit(ops,"Renamed id "+oldId+" → "+newId+" ("+(ops.length-3)+" links rewritten)"); }catch(e){ toast("The rename stopped part-way. Undo it from the inbox change list."); return false; }
   try{ const ov=S.shareOv&&S.shareOv[oldId]; if(ov){ await S.db.collection(OV_COL).doc(newId).set(ov); await S.db.collection(OV_COL).doc(oldId).delete(); } }catch(e){}
+  try{ await rpFollowRename(oldId,newId); }catch(e){}
   if(S.unlocked.has(oldId)){ S.unlocked.delete(oldId); S.unlocked.add(newId); }
   return true;
+}
+
+/* roleplay sessions live outside COL (doc id = scene id), so a rename moves them here: a renamed scene takes
+   its session with it, and a renamed character keeps its place in every session. Not part of the rename's undo. */
+async function rpFollowRename(oldId,newId){
+  if(!S.db||!S.rp) return;
+  const sw=x=>x===oldId?newId:x;
+  for(const [rid,doc] of Object.entries(S.rp)){
+    if(!doc) continue;
+    const n=clone(doc);
+    n.you=sw(n.you); if(Array.isArray(n.them)) n.them=[...new Set(n.them.map(sw))];
+    if(Array.isArray(n.lines)) n.lines=n.lines.map(l=>l&&l.speaker===oldId?{...l,speaker:newId}:l);
+    if(rid===oldId){
+      if(S.rp[newId]) continue;
+      n.scene=newId;
+      S.rp[newId]=n; delete S.rp[oldId];
+      await S.db.collection(RP_COL).doc(newId).set(n); await S.db.collection(RP_COL).doc(oldId).delete();
+    } else if(JSON.stringify(n)!==JSON.stringify(doc)){ S.rp[rid]=n; await S.db.collection(RP_COL).doc(rid).set(n); }
+  }
+}
+
+/* ---------- copy placement (9 Dec): where a scene's text goes in the game ----------
+   Flat fields on a scene, all optional: screen (a screen or cinematic spec id), trigger, at (who or what it
+   belongs to: an entry id or a few words), spot (where on the screen, in words), copy (what kind of text it is)
+   and repeat. The engine feed carries them as scene.placement, and the Godot lines file as a "# where:" line. */
+const PLC_TRIGGERS=[["enter","Plays when Pip walks in"],["talk","Talk to someone"],["examine","Examine something"],["read","Read something (sign, book, note)"],["pickup","Pick something up"],["cinematic","Part of a cinematic"]];
+const PLC_COPY=[["dialogue","Conversation"],["bark","One-liner (a passing NPC line)"],["sign","Sign"],["book","Book, note or lore page"],["item","Item text"],["narration","Narration"],["ui","Menu or on-screen text"]];
+const PLC_REPEAT=[["once","Once"],["always","Every time, from the top"],["cycle","One line per go, in turn"]];
+const PLC_FIELDS=["screen","trigger","at","spot","copy","repeat"];
+const PLC_WORD={trigger:Object.fromEntries(PLC_TRIGGERS),copy:Object.fromEntries(PLC_COPY),repeat:Object.fromEntries(PLC_REPEAT)};
+function plcTidy(r){
+  for(const k of PLC_FIELDS){
+    let v=String(r[k]??"").trim();
+    if(k==="screen") v=v?slug(v):"";
+    if((k==="trigger"||k==="copy"||k==="repeat")&&v&&!PLC_WORD[k][v]) v="";
+    if(k==="at"){ const id=slug(v); if(id&&find(id)) v=find(id).id; else v=v.slice(0,80); }
+    if(k==="spot") v=v.slice(0,160);
+    if(v) r[k]=v; else delete r[k];
+  }
+  return r;
+}
+function plcHas(r){ return !!r&&PLC_FIELDS.some(k=>r[k]); }
+function plcAtName(at){ const f=at&&find(at); return f&&f.type!=="inbox"?titleOf(f.type,f.rec):at; }
+function plcScreenName(id){ const sp=S.specs&&S.specs[id]; return sp?(sp.title||id):id; }
+/* plain words, e.g. "on h1_bandstand_day_01 · talk to Mr Teeterlow · by the bandstand steps · conversation · once" */
+function plcWords(r){
+  if(!plcHas(r)) return "";
+  const out=[];
+  if(r.screen) out.push("on "+r.screen);
+  if(r.trigger){ const at=r.at?plcAtName(r.at):""; out.push(r.trigger==="enter"?"when Pip walks in":r.trigger==="cinematic"?"in a cinematic":(r.trigger==="talk"?"talk to ":r.trigger==="pickup"?"pick up ":r.trigger+" ")+(at||"someone")); }
+  else if(r.at) out.push("at "+plcAtName(r.at));
+  if(r.spot) out.push(r.spot);
+  if(r.copy) out.push(PLC_WORD.copy[r.copy].toLowerCase());
+  if(r.repeat) out.push(PLC_WORD.repeat[r.repeat].toLowerCase());
+  return out.join(" · ");
+}
+function plcFeed(r){ const o={}; for(const k of PLC_FIELDS) if(r[k]) o[k]=r[k]; return Object.keys(o).length?o:null; }
+function plcHtml(r){
+  if(!plcHas(r)) return `<div class="links small muted" style="margin:-4px 0 10px"><span class="lk">Where it plays</span> not set yet</div>`;
+  const bits=[];
+  if(r.screen) bits.push(S.specs&&S.specs[r.screen]?`<a href="#spec-${toHash(r.screen)}">${esc(plcScreenName(r.screen))}</a>`:`${esc(r.screen)} <span class="muted">(no such screen)</span>`);
+  if(r.trigger) bits.push(esc(PLC_WORD.trigger[r.trigger]));
+  if(r.at) bits.push(find(r.at)?mentionHtml(find(r.at).id):esc(r.at));
+  if(r.spot) bits.push(esc(r.spot));
+  if(r.copy) bits.push(esc(PLC_WORD.copy[r.copy]));
+  if(r.repeat) bits.push(esc(PLC_WORD.repeat[r.repeat]));
+  return `<div class="links" style="margin:-4px 0 10px"><span class="lk">Where it plays</span> ${bits.join(" · ")}</div>`;
+}
+function plcScreenOptions(sel,gid){
+  const sp=Object.entries(S.specs||{}).filter(([,x])=>["screen","cinematic"].includes(x.kind||"screen")&&(!gid||gid==="series"||x.game===gid))
+    .sort((a,b)=>specAreaIdx(a[0])-specAreaIdx(b[0])||a[0].localeCompare(b[0]));
+  let h=`<option value="">Not decided yet</option>`; let area="";
+  for(const [id,x] of sp){ const a=specArea(id); if(a!==area){ if(area) h+=`</optgroup>`; h+=`<optgroup label="${esc(a)}">`; area=a; } h+=`<option value="${esc(id)}" ${sel===id?"selected":""}>${esc(id)}${(x.kind||"screen")==="cinematic"?" (cinematic)":""}</option>`; }
+  if(area) h+=`</optgroup>`;
+  if(sel&&!sp.some(([id])=>id===sel)) h+=`<option value="${esc(sel)}" selected>${esc(sel)}</option>`;
+  return h;
+}
+function plcFieldsHtml(r,gid){
+  const opt=(list,sel,none)=>`<option value="">${none}</option>`+list.map(([v,l])=>`<option value="${v}" ${sel===v?"selected":""}>${esc(l)}</option>`).join("");
+  return `<h3 class="exph" style="margin-top:14px">Where it plays in the game</h3>
+  <p class="small muted" style="margin:0 0 6px">So whoever builds the game knows where this text goes. Leave anything you haven't decided.</p>
+  <label class="f" for="d-pscreen">Screen</label><select class="field" id="d-pscreen">${plcScreenOptions(r.screen,gid)}</select>
+  <label class="f" for="d-ptrigger">What sets it off</label><select class="field" id="d-ptrigger">${opt(PLC_TRIGGERS,r.trigger,"Not decided yet")}</select>
+  <label class="f" for="d-pat">Who or what it belongs to <span class="muted small">a character or item id, or a few words such as "the crooked sign"</span></label><input type="text" id="d-pat" value="${esc(r.at||"")}" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label class="f" for="d-pspot">Where on the screen <span class="muted small">in words, e.g. "by the bandstand steps"</span></label><input type="text" id="d-pspot" value="${esc(r.spot||"")}" autocomplete="off">
+  <label class="f" for="d-pcopy">Kind of text</label><select class="field" id="d-pcopy">${opt(PLC_COPY,r.copy,"Not decided yet")}</select>
+  <label class="f" for="d-prepeat">How often</label><select class="field" id="d-prepeat">${opt(PLC_REPEAT,r.repeat,"Not decided yet")}</select>`;
+}
+function plcScreensDump(){
+  const by={}; for(const [id,x] of Object.entries(S.specs||{})) if(["screen","cinematic"].includes(x.kind||"screen")&&!x.state_of) (by[x.game||"series"]=by[x.game||"series"]||[]).push(id+((x.kind||"screen")==="cinematic"?" (cinematic)":""));
+  const gs=Object.keys(by); if(!gs.length) return "";
+  return "\n===== SCREENS (ids for a scene's screen) =====\n"+gs.sort().map(g=>gameName(g)+": "+by[g].sort().join(", ")).join("\n");
 }
 
 /* ---------- script room: write a scene as a screenplay, read it back one box at a time ---------- */
@@ -6409,17 +6530,16 @@ function shotItem(n,id,s){
   return L.filter(Boolean).join("\n");
 }
 function shotArea(){ const a=expOpts().shotArea||""; return SPEC_AREAS.some(([p])=>p===a)?a:""; }
-function shotList(gid){
-  const ar=shotArea();
+function shotList(gid,ar=shotArea()){
   const all=specSort(specsIn(gid||"all").filter(([id])=>!ar||specRoot(id).startsWith(ar)));
   const done=[], stale=[], pip=[], states=[], go=[];
   for(const x of all){ const [id,s]=x;
     if(specPick(id)) done.push(x); else if(specStaleBy(s).length) stale.push(x); else if(shotHasPip(s)&&!pipOk(s)) pip.push(x); else if(s.state_of) states.push(x); else go.push(x); }
   return {all,done,stale,pip,states,go};
 }
-function shotText(gid){
-  const T=shotList(gid), ar=shotArea(), gl=(gid&&gid!=="all"?gameName(gid):"every game")+(ar?": "+(SPEC_AREAS.find(([p])=>p===ar)||["",""])[1].toLowerCase():"");
-  const L=[`# Shot list: ${gl}`,"",`From Mike's Story Room, ${briefDate(now())}. ${T.go.length} to make, ${T.done.length} already picked (left out). Held back below: ${T.stale.length} stale, ${T.pip.length} with Pip in shot, ${T.states.length} states.`,"",
+function shotText(gid,ar=shotArea(),when=now()){
+  const T=shotList(gid,ar), gl=(gid&&gid!=="all"?gameName(gid):"every game")+(ar?": "+(SPEC_AREAS.find(([p])=>p===ar)||["",""])[1].toLowerCase():"");
+  const L=[`# Shot list: ${gl}`,"",`From Mike's Story Room, ${briefDate(when)}. ${T.go.length} to make, ${T.done.length} already picked (left out). Held back below: ${T.stale.length} stale, ${T.pip.length} with Pip in shot, ${T.states.length} states.`,"",
     `For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. ${T.go.some(([,x])=>shotHasPip(x))?"Pip may be in any cinematic (a cinematic allows him unless it’s unticked), never on a gameplay screen. Each item with Pip says so.":"Nothing in the numbered list asks for Pip."}`,""];
   const kinds=[["screen","Screens"],["character","Characters"],["item","Items, props and pickups"],["cinematic","Cinematics"]];
   let n=0;
@@ -7054,7 +7174,7 @@ function engineFeed(gid){
       if(b.requires?.length) o.requires=[...b.requires]; if(b.leads_to?.length) o.leads_to=[...b.leads_to];
       o.scenes=grp.scenes.map(([sid])=>sid); beats.push(o); }
     for(const [sid,sc] of grp.scenes){ seen(sc);
-      const o={id:sid,title:sc.title||sid,status:sc.status||"brainstorm"}; if(grp.beat) o.beat=grp.beat; if(sc.place) o.place=sc.place;
+      const o={id:sid,title:sc.title||sid,status:sc.status||"brainstorm"}; if(grp.beat) o.beat=grp.beat; if(sc.place) o.place=sc.place; { const pc=plcFeed(sc); if(pc) o.placement=pc; }
       o.lines=(sc.lines||[]).map((l,i)=>{ const x={k:l.k||"i"+i}; if(l.speaker){ x.speaker=l.speaker; addSpk(l.speaker); }
         x.text=engText(l.text); const c=engCond(l.cond), s=engSets(l.sets); if(c) x.when=c; if(s) x.sets=s; if(l.draft) x.draft=true; return x; });
       scenes.push(o); }
@@ -7102,6 +7222,7 @@ function engGodotLines(F){
   for(const sc of F.scenes){
     const beat=sc.beat?F.beats.find(b=>b.id===sc.beat):null;
     L.push(`== ${sc.id}`,`# ${sc.title} · ${sc.status}${beat?" · beat: "+beat.title:""}${sc.place?" · place: "+(F.places.find(p=>p.id===sc.place)?.name||sc.place):""}`);
+    if(sc.placement) L.push("# where: "+engLineSafe(plcWords(sc.placement)));
     if(beat&&(beat.needs||beat.sets)) L.push(`#? beat ${[beat.needs?flagPlain([...(beat.needs.all||[]),...(beat.needs.none||[]).map(x=>"!"+x)].join(" "),"needs"):"",beat.sets?flagPlain([...(beat.sets.on||[]),...(beat.sets.off||[]).map(x=>"!"+x)].join(" "),"sets"):""].filter(Boolean).join("; ")}`);
     if(!sc.lines.length) L.push("# (no lines yet)");
     for(const l of sc.lines){
@@ -7123,11 +7244,11 @@ async function syncEngine(force){
   if(!engReady()||engBusy) return 0; engBusy=true; let n=0;
   try{
     for(const [gid,g] of engGames()){
-      const F=engineFeed(gid), json=engJson(F), lines=engGodotLines(F), fp=hoHash(json+lines), cur=(S.engine||{})[gid];
+      const F=engineFeed(gid), json=engJson(F), lines=engGodotLines(F), shots=shotText(gid,"",F.story_date||now()), fp=hoHash(json+lines+shots), cur=(S.engine||{})[gid];
       if(cur&&cur.fingerprint===fp) continue;
       const doc={game:gid,name:g.name||gid,schema:ENGINE_SCHEMA,fingerprint:fp,generated:now(),story_date:F.story_date,
-        json,godot_lines:lines,godot_lines_file:engLinesFile(gid),chars:json.length+lines.length,
-        about:"Written by the Story Room app whenever the story changes. json is the neutral engine feed (pip_engine_v1); godot_lines is the same scenes as a lines file for the game's dialogue box. Read-only: edit the story in the Story Room."};
+        json,godot_lines:lines,godot_lines_file:engLinesFile(gid),shots,shots_file:"shots-"+(shotFileSlug(gid)||gid)+".md",chars:json.length+lines.length+shots.length,
+        about:"Written by the Story Room app whenever the story changes. json is the neutral engine feed (pip_engine_v1); godot_lines is the same scenes as a lines file for the game's dialogue box; shots is the shot list for every area, the same Markdown as Room > Export > Shot list with All picked. Read-only: edit the story in the Story Room."};
       try{ await S.db.collection(ENGINE_COL).doc(gid).set(doc); (S.engine=S.engine||{})[gid]=doc; n++; }catch(e){ if(e?.code!=="invalid_argument") writeErr(e); return n; }
     }
   } finally { engBusy=false; }
@@ -7141,7 +7262,7 @@ function engineExportHtml(){
   <p class="small muted">Everything ${esc(gameName(gid))} runs on, with stable ids: <b>${F.scenes.length}</b> scene${F.scenes.length===1?"":"s"} (${nl} line${nl===1?"":"s"}, ${canon} canon), ${F.beats.length} beats, ${F.flags.length} flag${F.flags.length===1?"":"s"}${F.flags_in.length?" plus "+F.flags_in.length+" carried in":""}, ${F.screens.length} screens and cinematics. Every scene goes out, marked with its status. No bodies or art direction.</p>
   <p class="small muted">Godot: ${esc(ENGINES.godot.note)} Phaser and other web engines read the JSON as it is.</p>
   <div class="btnrow"><button class="btn primary" data-act="exp-eng" data-f="godot">Download ${esc(gid)}.txt</button><button class="btn" data-act="exp-eng" data-f="json">Download ${esc(gid)}.json</button></div>
-  <p class="small muted" id="exp-eng-live">Live feed: <code class="id">${ENGINE_COL}/${esc(gid)}</code> ${lv?`· rewritten ${esc(ago(lv.generated))}`:"· not written yet"}. The game side's Claude reads it with no pasting.</p>
+  <p class="small muted" id="exp-eng-live">Live feed: <code class="id">${ENGINE_COL}/${esc(gid)}</code> ${lv?`· rewritten ${esc(ago(lv.generated))}`:"· not written yet"}. The game side's Claude reads it with no pasting: the JSON, the lines file and the shot list (every area).</p>
   <div id="engbox"></div>`;
 }
 async function engAct(act,el){
