@@ -264,6 +264,32 @@ const EXTRA_ACTIONS := [
 
 ## Where to send Pip back to after a fight: the screen's path and where he stood.
 static var return_to := ""
+
+## Battle backdrops, one folder per area (assets/combat/backdrops/<area>/*.jpg), painted from above at about
+## 45 degrees with an open clearing in the middle (the RunPod battle backdrops). A battle picks one of its
+## area's at random; an area with none falls back to the marsh painting.
+const BACKDROPS := "res://assets/combat/backdrops"
+
+
+## The area a screen belongs to, for its battle backdrop: the opening marsh's screens (m1_*) and the slice's
+## marsh, stream and boardwalk are "marsh"; any other screen id gives its prefix (e.g. "h1").
+static func area_of(screen_path: String) -> String:
+	var id := screen_path.get_file().get_basename()
+	if id.begins_with("m1_") or id in ["marsh", "marsh_wide", "stream", "boardwalk", "combat_spike"] or id == "":
+		return "marsh"
+	return id.get_slice("_", 0)
+
+
+## A backdrop for a battle started from screen_path, or null if its area has none yet.
+static func backdrop_for(screen_path: String) -> Texture2D:
+	var dir := BACKDROPS.path_join(area_of(screen_path))
+	var found: Array[String] = []
+	for file in ResourceLoader.list_directory(dir):
+		if file.get_extension() in ["jpg", "png", "webp"]:
+			found.append(dir.path_join(file))
+	if found.is_empty():
+		return null
+	return load(found.pick_random()) as Texture2D
 static var return_at := Vector2.ZERO
 ## "won", "lost" or "" (no fight yet), for the screen to show when he's back.
 static var last_result := ""
