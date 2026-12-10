@@ -18,7 +18,8 @@ through the save slots (`recipes/saves.md`).
   (`Mole` -> `mole.png`) and show a lettered placeholder until it exists. Square pictures fit best.
 - **Pause menu** (`PauseMenu` autoload): `menu` (Start, Tab) opens it on a Screen when no conversation or
   screen change is going on; `cancel` (B, Escape, Backspace) backs out. Its words and numbers are data in
-  `lines/menu.cfg` (items, fart abilities, the party sheet, place names); what a run carries is in
+  `lines/menu.cfg` (items, fart abilities, the party sheet, place names); Quests opens the quest log
+  (`QuestLogPanel`). What a run carries is in
   `GameState`, so it saves. Save works only beside a node in the group `save_point` (the save toad).
 - **Demo**: `tools/ui/ui_demo.tscn` is the marsh with the save toad by Pip and a mole whose lines have choices
   (`tools/ui/ui_demo.txt`).
