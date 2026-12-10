@@ -118,6 +118,14 @@ for (const scheme of ["light", "dark"]) {
     await page.evaluate(() => { const s = JSON.parse(JSON.stringify(S.scenes.sc_walk)); s.lines[0].text = "The band finds the note at last."; return put("scenes", "sc_walk", s); });
     await page.waitForTimeout(4800);
     check((await page.evaluate(() => window.__data.engine_feed.pip_2.godot_lines)).includes("at last"), "feed follows a story change");
+    // the shot list rides in the same doc (9 Dec), every area, dated by the story not the clock
+    const sf = await page.evaluate(() => { const d = window.__data.engine_feed.pip_2; return { shots: d.shots, file: d.shots_file, all: shotText("pip_2", "", engineFeed("pip_2").story_date) }; });
+    check(sf.file === "shots-pip-ff7.md" && sf.shots === sf.all && sf.shots.includes("# Shot list: Pip 2") && sf.shots.includes("Pip runs at the camera"), "live feed carries the shot list: " + sf.file);
+    const g2 = await page.evaluate(() => window.__data.engine_feed.pip_2.generated);
+    await page.evaluate(() => put("specs", "h1_new_cine_night_01", { ...S.specs.h1_new_cine_night_01, happens: "Pip runs at the camera past a crooked post." }));
+    await page.waitForTimeout(4800);
+    const sf2 = await page.evaluate(() => window.__data.engine_feed.pip_2);
+    check(sf2.generated !== g2 && sf2.shots.includes("crooked post"), "feed follows a spec change");
   }
   await page.evaluate(() => { S.exp = null; localStorage.setItem("sr_exp", JSON.stringify({ game: "pip_2" })); });
   await nav(page, "more"); await page.waitForTimeout(scheme === "dark" ? 4800 : 0); // let the live brief and feed land first, so a re-render doesn't wipe the copy box
@@ -152,6 +160,8 @@ if (REAL) {
   const sizes = await page.evaluate(() => engGames().map(([g]) => { const F = engineFeed(g); return `${g}: ${F.scenes.length} scenes, ${F.beats.length} beats, ${F.screens.length} screens, json ${engJson(F).length} chars, lines ${engGodotLines(F).length} chars`; }));
   console.log(sizes.join("\n"));
   const feed = await page.evaluate(() => Object.keys(window.__data.engine_feed || {})); check(feed.includes("pip_2"), "real data: live feed written for " + feed.join());
+  const rs = await page.evaluate(() => { const d = window.__data.engine_feed.pip_2; return d ? { shots: d.shots.length, chars: d.chars } : null; });
+  check(rs && rs.shots > 1000, "real data: the shot list is in the feed: " + JSON.stringify(rs));
   fs.writeFileSync(`${OUT}/real-pip_2.txt`, await page.evaluate(() => engGodotLines(engineFeed("pip_2"))));
   fs.writeFileSync(`${OUT}/real-pip_2.json`, await page.evaluate(() => engJson(engineFeed("pip_2"))));
   await ctx.close();

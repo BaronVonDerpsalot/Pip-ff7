@@ -1,0 +1,203 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/h1_lane_barrels_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/h1_lane_barrels_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_1.png" id="auto_building_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_2.png" id="auto_building_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_3.png" id="auto_building_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_4.png" id="auto_building_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_5.png" id="auto_building_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_6.png" id="auto_building_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_7.png" id="auto_building_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_8.png" id="auto_building_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_9.png" id="auto_building_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_10.png" id="auto_building_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_11.png" id="auto_building_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_building_12.png" id="auto_building_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_fence_1.png" id="auto_fence_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_fence_2.png" id="auto_fence_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_fence_3.png" id="auto_fence_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_fence_4.png" id="auto_fence_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_fence_5.png" id="auto_fence_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_lane_barrels_day_01/auto/h1_lane_barrels_day_01_fence_6.png" id="auto_fence_6"]
+
+[node name="H1LaneBarrelsDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 552.0
+far_height = 36.0
+near_y = 1075.0
+near_height = 153.2
+metadata/bulk = true
+metadata/story_id = "h1_lane_barrels_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(835, 973)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_building_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1408, 292)
+texture = ExtResource("auto_building_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1335, 303)
+texture = ExtResource("auto_building_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(874, 304)
+texture = ExtResource("auto_building_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1160, 305)
+texture = ExtResource("auto_building_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1103, 310)
+texture = ExtResource("auto_building_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(574, 321)
+texture = ExtResource("auto_building_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(600, 321)
+texture = ExtResource("auto_building_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1617, 327)
+texture = ExtResource("auto_building_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1435, 384)
+texture = ExtResource("auto_building_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(73, 396)
+texture = ExtResource("auto_building_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(1313, 399)
+texture = ExtResource("auto_building_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(1356, 415)
+texture = ExtResource("auto_building_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1388, 346)
+texture = ExtResource("auto_fence_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(66, 607)
+texture = ExtResource("auto_fence_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(714, 751)
+texture = ExtResource("auto_fence_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(617, 800)
+texture = ExtResource("auto_fence_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(116, 831)
+texture = ExtResource("auto_fence_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(663, 851)
+texture = ExtResource("auto_fence_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1555, 930, 1553, 921, 1515, 909, 1501, 900, 1500, 894, 1508, 882, 1504, 863, 1465, 845, 1451, 858, 1422, 852, 1408, 830, 1388, 822, 1370, 804, 1328, 776, 1323, 779, 1316, 820, 1338, 825, 1362, 850, 1403, 871, 1414, 899, 1413, 907, 1393, 920, 1369, 925, 1365, 934, 1350, 945, 1344, 962, 1324, 961, 1311, 976, 1292, 975, 1273, 988, 1253, 989, 1246, 1002, 1237, 1007, 1189, 1005, 1167, 1009, 1147, 1000, 1120, 998, 1112, 982, 1089, 975, 1078, 962, 1065, 958, 1045, 922, 1008, 888, 1008, 871, 976, 853, 976, 840, 966, 833, 965, 821, 957, 813, 959, 796, 948, 786, 952, 765, 946, 756, 945, 740, 956, 727, 954, 710, 962, 693, 976, 680, 980, 659, 1017, 633, 1041, 606, 1062, 600, 1094, 571, 1097, 554, 1107, 543, 1101, 532, 1057, 547, 1030, 551, 1010, 565, 972, 574, 945, 571, 936, 558, 905, 561, 903, 567, 921, 580, 928, 590, 927, 597, 892, 614, 883, 628, 864, 635, 856, 653, 840, 656, 811, 677, 794, 682, 795, 693, 788, 712, 791, 730, 779, 754, 780, 767, 772, 777, 782, 806, 768, 815, 778, 845, 792, 856, 782, 900, 793, 926, 768, 956, 711, 950, 683, 971, 662, 971, 650, 976, 629, 969, 613, 972, 591, 958, 585, 940, 571, 929, 520, 919, 496, 927, 483, 918, 482, 903, 508, 865, 503, 845, 515, 835, 548, 826, 550, 811, 583, 782, 613, 742, 685, 716, 709, 715, 722, 702, 720, 696, 700, 694, 685, 674, 711, 656, 707, 637, 729, 622, 736, 610, 694, 592, 678, 593, 694, 615, 694, 624, 682, 635, 632, 653, 622, 663, 631, 675, 626, 685, 608, 689, 596, 701, 559, 697, 532, 714, 539, 725, 562, 729, 569, 743, 562, 749, 540, 748, 533, 736, 515, 736, 508, 752, 530, 771, 530, 781, 521, 791, 504, 799, 479, 777, 463, 795, 447, 804, 449, 810, 469, 817, 476, 824, 477, 833, 462, 845, 472, 859, 471, 866, 439, 881, 426, 879, 415, 868, 389, 857, 383, 850, 387, 841, 384, 834, 356, 827, 348, 818, 297, 796, 271, 797, 266, 792, 266, 777, 276, 761, 229, 736, 222, 739, 223, 759, 213, 769, 194, 764, 173, 743, 163, 744, 156, 756, 146, 762, 128, 749, 123, 718, 113, 712, 106, 717, 106, 731, 96, 738, 95, 754, 76, 763, 82, 777, 102, 785, 161, 792, 166, 802, 155, 813, 155, 841, 170, 850, 177, 847, 176, 823, 182, 812, 194, 805, 219, 808, 229, 820, 230, 841, 222, 855, 209, 862, 209, 878, 215, 878, 222, 864, 230, 859, 246, 872, 301, 885, 306, 882, 306, 866, 316, 860, 322, 848, 360, 856, 368, 862, 373, 880, 395, 877, 403, 883, 400, 913, 420, 922, 416, 935, 435, 936, 449, 953, 474, 955, 479, 960, 479, 976, 546, 995, 576, 991, 594, 1004, 617, 1005, 625, 996, 644, 993, 660, 981, 687, 982, 699, 991, 710, 992, 725, 985, 741, 988, 772, 975, 790, 978, 813, 990, 823, 1007, 854, 1015, 859, 1021, 859, 1038, 872, 1054, 891, 1065, 900, 1080, 924, 1080, 934, 1069, 944, 1080, 1264, 1080, 1273, 1065, 1266, 1048, 1274, 1036, 1313, 1031, 1324, 1022, 1341, 1021, 1351, 1002, 1362, 1003, 1374, 995, 1385, 1001, 1401, 1001, 1405, 968, 1423, 959, 1436, 940, 1454, 929, 1478, 927, 1506, 932, 1533, 958, 1544, 954)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1453, 819, 1509, 819, 1509, 919, 1453, 919)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_lane_washing_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(859, 1024, 1323, 1024, 1323, 1080, 859, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_bandstand_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1362, 850)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1052, 934)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

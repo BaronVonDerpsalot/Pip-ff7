@@ -2,8 +2,8 @@ class_name CombatFoe
 extends Node2D
 ## The combat spike's foe standing on a painted screen (the murk blob). Its position is where it touches the
 ## ground. Sized by the screen's depth numbers like Pip, lit by the same light map, with Pip's shadow, and drawn
-## by CombatFoeLive3D. On the screen it wanders near home until a fight starts; in an action fight, ActionFight
-## moves it with `move_toward_point` and the squash/flash calls here. Throwaway, for the spike.
+## by CombatFoeLive3D. On the screen it wanders near home until it touches Pip and the battle scene takes
+## over. Throwaway, for the spike.
 
 ## How close Pip can walk to it, in Pip-heights along the ground.
 @export var block_radius := 0.45
@@ -100,7 +100,7 @@ func move_toward_point(target: Vector2, speed: float, delta: float, turn := true
 func flash(colour := Color(2.6, 2.6, 2.6), seconds := 0.25) -> void:
 	if _flash:
 		_flash.kill()
-	sprite.modulate = colour
+	sprite.modulate = GameSettings.flash_colour(colour)
 	_flash = create_tween()
 	_flash.tween_property(sprite, "modulate", Color.WHITE, seconds)
 

@@ -1,0 +1,58 @@
+# Puts Godot (Linux, runs headless) at $GODOT, and optionally the export templates the presets need, both
+# cached between runs. Downloads come from the godot-builds GitHub release and are checked against its
+# SHA512-SUMS.txt. How-to: docs/recipes/ci.md.
+name: Get Godot
+inputs:
+  version:
+    required: true
+  templates:
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - id: cache-godot
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}/../godot
+        key: godot-${{ inputs.version }}-linux
+
+    - if: steps.cache-godot.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        base="https://github.com/godotengine/godot-builds/releases/download/${{ inputs.version }}-stable"
+        zip="Godot_v${{ inputs.version }}-stable_linux.x86_64.zip"
+        mkdir -p "$(dirname "$GODOT")" && cd "$(dirname "$GODOT")"
+        curl -fsSL -o "$zip" "$base/$zip"
+        curl -fsSL -o sums.txt "$base/SHA512-SUMS.txt"
+        grep " $zip\$" sums.txt | sha512sum -c -
+        unzip -q "$zip" && rm "$zip" sums.txt
+        mv "Godot_v${{ inputs.version }}-stable_linux.x86_64" "$(basename "$GODOT")"
+        chmod +x "$GODOT"
+
+    - if: inputs.templates == 'true'
+      id: cache-templates
+      uses: actions/cache@v4
+      with:
+        path: ~/.local/share/godot/export_templates/${{ inputs.version }}.stable
+        key: godot-templates-${{ inputs.version }}-web-windows
+
+    # Only the templates the presets use: single-threaded web, Windows x86_64.
+    - if: inputs.templates == 'true' && steps.cache-templates.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        base="https://github.com/godotengine/godot-builds/releases/download/${{ inputs.version }}-stable"
+        tpz="Godot_v${{ inputs.version }}-stable_export_templates.tpz"
+        dest=~/.local/share/godot/export_templates/${{ inputs.version }}.stable
+        mkdir -p "$dest" && cd "$RUNNER_TEMP"
+        curl -fsSL -o "$tpz" "$base/$tpz"
+        curl -fsSL -o sums.txt "$base/SHA512-SUMS.txt"
+        grep " $tpz\$" sums.txt | sha512sum -c -
+        unzip -joq "$tpz" 'templates/web_nothreads_*' 'templates/windows_*_x86_64*' templates/version.txt templates/icudt_godot.dat -d "$dest"
+        rm "$tpz" sums.txt
+        ls "$dest"
+
+    - shell: bash
+      run: '"$GODOT" --version'

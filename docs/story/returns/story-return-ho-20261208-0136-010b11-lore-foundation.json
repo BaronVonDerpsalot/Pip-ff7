@@ -1,0 +1,650 @@
+{
+  "format": "story_room_return_v1",
+  "based_on": "ho-20261208-0136-010b11",
+  "fingerprint": "010b11a4",
+  "by": "Claude (Pip storyboard project, lore thread)",
+  "summary": "World filler, part 1: the lore foundation. Twelve brainstorm lore records (the Tubfall, the marsh calendar, the war behind the Treaty of Wetfoot and its surviving clauses, the causeway and Dry Tower on route A, the Bubble-Readers and breathing marsh in hub 2, the sluice-keepers, the garden show, marsh sayings, the lamplighter fairies) plus six placed examples (signs, examine text, one lore book) in the new placement scene format. Nothing canon is changed.",
+  "changes": [
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_tubfall",
+      "data": {
+        "name": "The Tubfall",
+        "kind": "event",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The morning the tubs came down over Monarch's Wallow. Nobody in the marsh had ever seen ice cream before ([[pip_2_ice_cream_blast_leftovers_wary_folk_nobody_rationing_y]]). They fell out of a clear sky for most of a morning, landed in the reeds with a sound the old folk describe as \"a very slow round of applause\", and lay about the place frosting over. The marsh folk know nothing of [[the_blast]]; to them it is simply the Tubfall, and it happened, and nobody has decided what it means. Most folk are wary: tubs are poked with sticks, given a wide berth, and in one case formally introduced to. A few brave souls have eaten some and report that it is \"cold, and then lovely, and then cold again in the head\". Nobody is counting them yet, and nobody has said whose they are. It is the freshest thing in the marsh's history, so every NPC has an opinion, and the opinions are the point.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "the_tu1",
+            "text": "A gift from Saint Ondril the Overflowing, who has finally overflowed in the right direction.",
+            "by": [
+              "reformed_church_of_the_damp"
+            ]
+          },
+          {
+            "k": "the_tu2",
+            "text": "Change from the Old Wellfellow. He has started spending it.",
+            "by": [
+              "several well-owners"
+            ]
+          },
+          {
+            "k": "the_tu3",
+            "text": "The Hands came back to check on things and dropped their lunch.",
+            "by": [
+              "a small, nervous sect"
+            ]
+          },
+          {
+            "k": "the_tu4",
+            "text": "Tribute owed to frog royalty for centuries, arriving late but in full.",
+            "by": [
+              "the_frogmatists"
+            ]
+          },
+          {
+            "k": "the_tu5",
+            "text": "A trap. Nothing that cold has ever been friendly.",
+            "by": [
+              "most toads"
+            ]
+          },
+          {
+            "k": "the_tu6",
+            "text": "Weather. Just weather. Stop making it a thing.",
+            "by": [
+              "a few tired squirrels"
+            ]
+          }
+        ]
+      },
+      "why": "Gives every marsh NPC something fresh to gossip about that sits on Pip 2's settled ice cream ruling (blast leftovers, wary folk, nobody rationing yet), without anyone counting or claiming the tubs."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "wallow_reckoning",
+      "data": {
+        "name": "The Wallow Reckoning",
+        "kind": "lore",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "How the marsh keeps time. Monarch's Wallow has no clocks, because the [[the_bog_organ_whose_snoring_is_the_music]] keeps them. Marsh folk count in Breaths (one slow snore, in and out, about as long as it takes to boil a kettle), in Tides (a day, from one deep inhale at dawn to the next), and in Long Exhales (the season each year when the Organ lets out one enormous sigh lasting about a week, and the whole marsh goes faintly flat). Appointments are made \"three Breaths after the low chord\". Being late is called \"missing the note\". Birthdays are counted in Long Exhales, so a marsh frog might tell Pip she is \"forty Exhales and one Breath\" with total precision. For anything older than living memory, the marsh dates things the way everyone does: from [[third_unspooling_of_king_mothrag]].",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "wallow1",
+            "text": "The Organ has never once turned over in its sleep.",
+            "by": [
+              "most of the village"
+            ]
+          },
+          {
+            "k": "wallow2",
+            "text": "It turned over once, in the Turning Year, and the whole village had to be rebuilt facing the other way.",
+            "by": [
+              "the very old"
+            ]
+          }
+        ]
+      },
+      "why": "A calendar and a set of time words for barks and books, built on the Organ's canon snoring and on the canon habit of dating things from the Third Unspooling."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "war_of_wet_and_dry",
+      "data": {
+        "name": "The War of the Wet and the Dry",
+        "kind": "event",
+        "game": "series",
+        "status": "brainstorm",
+        "body": "The old war between the marsh and the dry lands, ended by [[the_treaty_of_wetfoot]]. It was fought over a single question: should a foot, on arriving somewhere, be wet or dry? The marsh held that a dry foot was an insult to the ground; the dry lands held that a wet foot was an insult to the carpet. The war lasted either eleven years or one very long afternoon, depending on whose histories you read. Its famous engagements, as the songs tell them: the Siege of the Doormat (a dry-land fortress held for a whole winter behind a single enormous mat, which the marsh could not cross without wiping, which they refused to do); the Battle of Sodden Ford (both armies waded in up to the knee to meet in the middle and then stood there for three weeks, because whoever stepped out first had plainly lost); the Towel Raids (night-time thefts of every towel in the marsh, which the marsh did not notice for a month); and the Long Puddle, which nobody will describe, and about which old soldiers on both sides only say \"you had to be there, and you'd rather not have been\". It ended with the Treaty, which both sides celebrate as a victory ([[the_treaty_of_wetfoot]]).",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "war_of1",
+            "text": "The dry lands started it, by inventing the doormat.",
+            "by": [
+              "the marsh"
+            ]
+          },
+          {
+            "k": "war_of2",
+            "text": "The marsh started it, by existing next to a carpet.",
+            "by": [
+              "the dry lands"
+            ]
+          },
+          {
+            "k": "war_of3",
+            "text": "It never really ended. Look at anybody's feet.",
+            "by": [
+              "the_unwrung"
+            ]
+          }
+        ]
+      },
+      "why": "Fills in the 'old war' that the canon Treaty of Wetfoot ended, in the house's mock-heroic register, so every Treaty argument in the marsh has battles to point at."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "clauses_of_wetfoot",
+      "data": {
+        "name": "The surviving clauses of Wetfoot",
+        "kind": "lore",
+        "game": "series",
+        "status": "brainstorm",
+        "body": "Most of [[the_treaty_of_wetfoot]] was written in pond ink and has run. A handful of clauses survive, painted on signs and doorposts across the marsh and recited at the festival. \"Please wipe your feet\", on the Monarch's Wallow sign, is the most famous (canon). The others, as the marsh remembers them: One. No dweller of the wet shall be compelled to dry. Two. No traveller from the dry shall be refused a mat. Three. Where a puddle is disputed, both parties shall stand in it until the matter resolves itself. Four. The marsh shall keep the tune, and the dry lands shall keep the time. Five. Frogs are exempt (from what, the clause does not say, and the frogs have never asked). Six. Nothing that falls into the marsh from above may be claimed by the dry lands. Seven (much disputed). The border lies wherever the last wet footprint is. Nobody can agree on the numbering; the festival committee recite them in a different order every year.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "clause1",
+            "text": "Clause Six means every tub from the Tubfall belongs to the marsh.",
+            "by": [
+              "a few eager squirrels"
+            ]
+          },
+          {
+            "k": "clause2",
+            "text": "Clause Six means nothing of the sort, and also says 'from above', and the tubs came from the side.",
+            "by": [
+              "the_frogmatists"
+            ]
+          }
+        ]
+      },
+      "why": "Gives signs, doorposts and NPCs Treaty clauses to quote, all hanging off the canon 'Please wipe your feet' clause. Clause Six gives the marsh a reason to argue about the tubs without anyone claiming or counting them yet."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "wallow_causeway",
+      "data": {
+        "name": "The Straight Line Causeway",
+        "kind": "place",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The raised stone causeway on route A between the festival village and the stilt village. It was laid long ago by [[worshipful_company_of_the_straight_line]] as a perfectly straight line, with a short square post every chain's length, each notched at the top to take a measuring rod. The marsh disagreed with it, slowly, and has been moving it about ever since, so it is now very nearly straight in places. The posts still carry the Company's mark, a ruled line through a circle. On a map from [[brotherhood_of_the_true_shape]] the same causeway is drawn as a thin, nervous squiggle labelled \"A Path That Does Not Want You On It\". Surveyors from both guilds still turn up to measure it, and argue, and leave.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "wallow1",
+            "text": "The causeway is perfectly straight. The marsh is crooked.",
+            "by": [
+              "worshipful_company_of_the_straight_line"
+            ]
+          },
+          {
+            "k": "wallow2",
+            "text": "The causeway is frightened, and so should you be.",
+            "by": [
+              "brotherhood_of_the_true_shape"
+            ]
+          }
+        ],
+        "within": "road_h1_h2"
+      },
+      "why": "Ties route A's notched posts (in the existing screen specs) to the canon cartographer guilds, so the road screens carry series lore without new plot."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_dry_tower",
+      "data": {
+        "name": "The Dry Tower",
+        "kind": "place",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The ruined round tower beside the causeway, now two storeys of stone with no roof. Under [[the_treaty_of_wetfoot]] it was a wiping-post: dry-land inspectors were stationed in it to check that marsh folk crossing into the dry lands had wiped (Clause Two's mat was kept on its doorstep, and the marsh has never forgiven it). When the inspectors went home, nobody told the tower, and it went on being suspicious of feet for another two hundred years. The niche by its door holds a stub of candle that is never quite burned down; [[reformed_church_of_the_damp]] keep it lit as a small shrine to [[saint_ondril_the_overflowing]], on the grounds that a wiping-post is the holiest place a reformed foot can stand.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "the_dr1",
+            "text": "The tower sank to half its height out of shame.",
+            "by": [
+              "the_unwrung"
+            ]
+          },
+          {
+            "k": "the_dr2",
+            "text": "The tower was always this height. It was a very modest tower.",
+            "by": [
+              "reformed_church_of_the_damp"
+            ]
+          }
+        ],
+        "within": "road_h1_h2"
+      },
+      "why": "Gives the ruined tower on route A a history from the Treaty and the Church of the Damp, so its candle niche has someone to tend it."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "court_of_bubble_readers",
+      "data": {
+        "name": "The Court of Bubble-Readers",
+        "kind": "faction",
+        "game": "series",
+        "status": "brainstorm",
+        "body": "The hereditary Court that read [[the_drowned_emperor]]'s decrees from his bubbles, and were never, ever wrong (canon). The Emperor stopped issuing decrees some time ago, being drowned, but the Court did not see why that should stop them. Its last few members live in the stilt village, where they read the bubbles that come up through the breathing mud and announce the tides. They are still never wrong: when a tide fails to arrive as read, it was \"not that tide\". Their official position on tide times is painted on the ladder post at the village entrance: TIDE TIMES: NOBODY KNOWS. The Court regards this as a complete and accurate forecast. They dress in the robes of office, which are kept permanently damp, and address each other as \"Reader\".",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "court_1",
+            "text": "Every bubble is still the Emperor speaking. He simply has more to say these days.",
+            "by": [
+              "court_of_bubble_readers"
+            ]
+          },
+          {
+            "k": "court_2",
+            "text": "They are reading marsh gas.",
+            "by": [
+              "nearly everyone else"
+            ]
+          }
+        ]
+      },
+      "why": "Turns the canon Court of Bubble-Readers into a living faction in hub 2, and gives the existing 'TIDE TIMES: NOBODY KNOWS' sign an author."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_breathing_marsh",
+      "data": {
+        "name": "The breathing marsh",
+        "kind": "lore",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The marsh around the stilt village breathes. The tide is its breath: twice a day the mud rises, swells and sinks, and between breaths the flats lie still and gleaming, with bubbles coming up in long slow lines. Stilt folk build tall because of it, keep their boats tied to their windows, and say \"it's breathing out\" the way other places say \"it's getting late\". Nobody knows what is breathing, and the stilt village would rather you didn't ask in front of the children. It is not the [[the_bog_organ_whose_snoring_is_the_music]], which is miles back and snores in chords; this breathing is silent.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "the_br1",
+            "text": "It is a lung of the creature from the Second Making, and must not be woken before it's ready.",
+            "by": [
+              "the_marrow"
+            ]
+          },
+          {
+            "k": "the_br2",
+            "text": "It is the Emperor, still exhaling.",
+            "by": [
+              "court_of_bubble_readers"
+            ]
+          },
+          {
+            "k": "the_br3",
+            "text": "It is a very large frog, holding its breath for a bet.",
+            "by": [
+              "the_frogmatists"
+            ]
+          },
+          {
+            "k": "the_br4",
+            "text": "It's just tides. Tides are a normal thing that happens.",
+            "by": [
+              "a beaver who has explained this many times"
+            ]
+          }
+        ]
+      },
+      "why": "Gives hub 2's tides mechanic a piece of world lore with competing explanations from canon factions (The Marrow, the Bubble-Readers, the Frogmatists), none confirmed."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "keepers_of_the_sluice",
+      "data": {
+        "name": "The Keepers of the Sluice",
+        "kind": "faction",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The beavers who have run the stilt village's sluices for as long as there have been sluices, passing the key down the family. [[bartholomew_lodgemoor]] is the current Keeper. The Keeper's Oath, sworn on the main sluice wheel: \"Not too high. Not too low. Not on a whim. Not for a cousin.\" The last line was added after an incident with a pair of feuding frogs some generations back, and has been needed ever since. Each Keeper keeps the Sluice Log, a waterproof ledger of every gate opened and shut, written in a hand so small it is said to keep the water out by itself.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "keeper1",
+            "text": "The Oath used to have a fifth line, and it was the important one.",
+            "by": [
+              "old Keepers' widows"
+            ]
+          }
+        ]
+      },
+      "why": "A guild and an oath behind the canon sluice-keeper, for hub 2 barks and the Sluice Log as a findable book."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_garden_show",
+      "data": {
+        "name": "The Garden Show",
+        "kind": "event",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The garden village's show, judged every year by [[judge_ermine_fitchwell]] under a rulebook of a thousand pages (canon). The first show, the village says, was held the spring after [[third_unspooling_of_king_mothrag]], when the survivors needed something to judge that wasn't each other; it had one category and one entry, a turnip, which won and was eaten. Categories now include Largest Marrow, Most Upright Bean, Roundest Pea, Best-Behaved Hedge, and the Otter Category, which exists entirely so that otters can be excluded from it. Every entrant in the Otter Category is awarded \"Participant\" (canon: Pip's rosette). Rules 412 and 413 have been in a state of mutual contradiction for three hundred years, and are much loved.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "the_ga1",
+            "text": "Otters were banned because one won every category in a single year without entering any.",
+            "by": [
+              "older gardeners"
+            ]
+          },
+          {
+            "k": "the_ga2",
+            "text": "Otters were banned because one ate the judging table.",
+            "by": [
+              "children"
+            ]
+          },
+          {
+            "k": "the_ga3",
+            "text": "Otters were banned for reasons that are self-evidently necessary and will not be discussed.",
+            "by": [
+              "judge_ermine_fitchwell"
+            ]
+          }
+        ]
+      },
+      "why": "Background for hub 3's show: why it exists, its categories, and why there's an Otter Category (Pip's canon rosette) when the rulebook bans otters."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "marsh_sayings",
+      "data": {
+        "name": "Marsh sayings",
+        "kind": "lore",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Common sayings in Monarch's Wallow and the stilt village, for NPCs to drop into small talk. \"Wet feet, honest heart.\" \"Never wake a sleeping tune.\" \"Mind the Organ, mind the hour.\" \"A dry frog is a sad frog.\" \"If the lights go out, hum.\" \"Don't count a tide till it's in.\" \"Rain is just the sky agreeing with you.\" \"Wipe once for the treaty, once for your mother.\" \"The reeds remember, but they don't say.\" Squirrel saying, said fast: \"Up's quicker.\" Stilt-village saying, said slowly: \"It'll be back.\"",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A stock of proverbs so barks across the marsh sound like one culture."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "lamplighters_rota",
+      "data": {
+        "name": "The Lamplighters' Rota",
+        "kind": "lore",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The small pale lights that hover in the marsh reeds are fairies, and the evenly spaced ones are on duty. Under [[marsh_folk_of_monarchs_wallow]] custom the village keeps a rota of fairies to hang along the boardwalks and reed paths at night, glowing in time with the Organ's tune so travellers can follow the beat home (canon: fairies glow in time with the music). They are paid in tunes: the band plays each lamplighter one bar of her choosing at the end of her shift. A fairy who glows off the beat is said to be \"flickering\", and it is very rude to point it out. Lights that are out of place, hanging upside down or sitting on the ground, are a sign something is badly wrong with the music.",
+        "tags": [
+          "world-filler"
+        ],
+        "claims": [
+          {
+            "k": "lampli1",
+            "text": "The rota was written by a squirrel committee and nobody has ever been able to read it.",
+            "by": [
+              "most lamplighters"
+            ]
+          }
+        ]
+      },
+      "why": "Explains the evenly spaced pale lights already in the marsh screen specs, from the canon rule that fairies glow in time with the music. The 'out of place lights' line supports the existing wrong-lights screen without explaining its mystery."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "sign_causeway_post",
+      "data": {
+        "title": "Notched post on the causeway",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text for the Company's mark on a causeway post. See [[wallow_causeway]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "screen": "r12_a_causeway_morning_01",
+        "at": "a notched stone post at the path's edge",
+        "spot": "the nearest of the short square posts beside the causeway",
+        "place": "wallow_causeway",
+        "lines": [
+          {
+            "k": "lf01l1",
+            "speaker": "",
+            "text": "A short square post with a notch in the top. Carved into its side: a ruled line through a circle, and the words \"CHAIN 212. TRUE.\""
+          },
+          {
+            "k": "lf01l2",
+            "speaker": "",
+            "text": "Someone has scratched underneath, in a wobbly hand: \"it isn't\"."
+          }
+        ]
+      },
+      "why": "Placed filler text built on the lore foundation."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "dry_tower_niche",
+      "data": {
+        "title": "The candle niche at the Dry Tower",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text for the niche beside the tower door. See [[the_dry_tower]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "screen": "r12_a_tower_stump_dusk_01",
+        "at": "the candle niche beside the arched doorway",
+        "spot": "the niche cut into the wall beside the doorway",
+        "place": "the_dry_tower",
+        "lines": [
+          {
+            "k": "lf02l1",
+            "speaker": "",
+            "text": "A niche in the wall, with a stub of candle that never seems to burn down. A small painted board leans inside it."
+          },
+          {
+            "k": "lf02l2",
+            "speaker": "",
+            "text": "\"SAINT ONDRIL, KEEP US DAMP. IN MODERATION. PLEASE WIPE YOUR FEET BEFORE PRAYING.\""
+          }
+        ]
+      },
+      "why": "Placed filler text built on the lore foundation."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "sign_tide_times",
+      "data": {
+        "title": "TIDE TIMES: NOBODY KNOWS",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The existing sign on the ladder post at the stilt village, with the Court's small print. See [[court_of_bubble_readers]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "read",
+        "copy": "sign",
+        "repeat": "always",
+        "screen": "h2_entrance_morning_01",
+        "at": "the tide sign on the ladder post",
+        "spot": "the sign nailed to the ladder post",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "lf03l1",
+            "speaker": "",
+            "text": "TIDE TIMES: NOBODY KNOWS"
+          },
+          {
+            "k": "lf03l2",
+            "speaker": "",
+            "text": "Smaller, underneath: \"By order of the Court of Bubble-Readers. This forecast has never been wrong.\""
+          }
+        ]
+      },
+      "why": "Placed filler text built on the lore foundation."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "sign_wetfoot_doorpost",
+      "data": {
+        "title": "Clause painted on a doorpost",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A Treaty clause painted on a hut doorpost in the festival village. See [[clauses_of_wetfoot]]. One per doorpost; vary the clause on other huts.",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "read",
+        "copy": "sign",
+        "repeat": "always",
+        "screen": "h1_courtyard_north_day_01",
+        "at": "a painted doorpost",
+        "spot": "the doorpost of the middle hut in the curved row",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lf04l1",
+            "speaker": "",
+            "text": "Painted on the doorpost, very faded: \"TWO. NO TRAVELLER FROM THE DRY SHALL BE REFUSED A MAT.\""
+          },
+          {
+            "k": "lf04l2",
+            "speaker": "",
+            "text": "There is a mat. It is soaking wet. Technically, nobody has been refused."
+          }
+        ]
+      },
+      "why": "Placed filler text built on the lore foundation."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_clauses_pocket",
+      "data": {
+        "title": "Lore book: The Clauses of Wetfoot, Pocket Edition",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book (see [[rule_lore_books]]). Pip can't read, so whoever reads books to him reads it; that's not settled, so the lines are narration. See [[clauses_of_wetfoot]], [[war_of_wet_and_dry]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "read",
+        "copy": "book",
+        "repeat": "always",
+        "screen": "h1_hut_interior_day_01",
+        "at": "a damp little book on the table",
+        "spot": "on the table, beside the cups",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lf05l1",
+            "speaker": "",
+            "text": "THE CLAUSES OF WETFOOT. Pocket Edition. Waterproofed, mostly."
+          },
+          {
+            "k": "lf05l2",
+            "speaker": "",
+            "text": "In the eleventh year of the War of the Wet and the Dry, or possibly that afternoon, the two sides met at Sodden Ford, and stood in it."
+          },
+          {
+            "k": "lf05l3",
+            "speaker": "",
+            "text": "After three weeks neither had stepped out, and both had forgotten which bank they had come from. So they wrote a treaty, in pond ink, on the only dry thing either army had left: a doormat."
+          },
+          {
+            "k": "lf05l4",
+            "speaker": "",
+            "text": "Most of it ran. What remains is binding upon all feet, wet or dry, forever, or until the mat is found."
+          },
+          {
+            "k": "lf05l5",
+            "speaker": "",
+            "text": "ONE. No dweller of the wet shall be compelled to dry. TWO. No traveller from the dry shall be refused a mat. THREE. Where a puddle is disputed, both parties shall stand in it until the matter resolves itself."
+          },
+          {
+            "k": "lf05l6",
+            "speaker": "",
+            "text": "FOUR. The marsh shall keep the tune, and the dry lands shall keep the time. FIVE. Frogs are exempt."
+          },
+          {
+            "k": "lf05l7",
+            "speaker": "",
+            "text": "The rest of the page is a water stain in the shape of a foot."
+          }
+        ]
+      },
+      "why": "Placed filler text built on the lore foundation."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "tubfall_examine_first_tub",
+      "data": {
+        "title": "The first tub: a note tied to it",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Optional examine text near the first tub, showing the marsh's wary first reaction to the Tubfall. See [[the_tubfall]]. Keeps the canon ruling: nobody has counted or claimed it.",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "screen": "m1_first_tub_day_01",
+        "at": "a stick with a leaf tied to it",
+        "spot": "pushed into the mud on the near bank, by the first stepping stone",
+        "place": "monarchs_wallow",
+        "lines": [
+          {
+            "k": "lf06l1",
+            "speaker": "",
+            "text": "A stick has been pushed into the mud beside the tub, and a leaf tied to it. On the leaf, in careful frog-writing: \"FELL FROM SKY. COLD. DO NOT KNOW WHAT IT WANTS.\""
+          },
+          {
+            "k": "lf06l2",
+            "speaker": "",
+            "text": "Underneath, in another hand: \"tried a bit. it wants to be eaten. 10/10\""
+          }
+        ]
+      },
+      "why": "Placed filler text built on the lore foundation."
+    }
+  ]
+}

@@ -4,7 +4,8 @@ How the save system fits together, for anything that saves, loads or keeps run s
 moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scripts/save_menu.gd`.
 
 - **Run state lives in `GameState`** (static, no autoload): `set_flag` / `get_flag`, `add_item` / `remove_item`
-  / `item_count`, `has_visited`, `play_seconds`. Villagers woken (`Villager._woken`) ride along. Anything new a
+  / `item_count`, `has_visited`, `play_seconds`. Villagers woken (`Villager._woken`), npc flags and the quest
+  log ride along (`recipes/quests.md`). Anything new a
   run must remember goes in `GameState.to_dict` and `from_dict`, with a default so older saves still load.
 - **Slots**: 0 is the autosave, 1 to `SaveGame.SLOTS` (3) are the player's, in `user://saves/` as `.cfg` plus
   a 320x180 `.png` picture. The first toad test's `user://save.cfg` becomes slot 1 on first read.

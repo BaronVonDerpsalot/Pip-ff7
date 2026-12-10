@@ -66,8 +66,7 @@ func _ready() -> void:
 	add_child(_pip)
 	_next = _draw_from_bag()
 	clock.lead_in = 0.5
-	clock.use_song(_song())
-	clock.start()
+	play_music(_song())
 	_spawn()
 
 

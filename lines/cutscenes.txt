@@ -1,0 +1,48 @@
+# Cutscenes (Cutscene, scripts/cutscene.gd). Game code plays them by name; never write a cutscene in code.
+# Brainstorm, not canon, until the Story Room marks the lines canon.
+#
+# "== name" starts a cutscene. One step per line, run in order; each waits for the last to finish.
+# End a step with & to start it and go straight on (the camera glides while Pip walks, say).
+# Positions are painting pixels, "x,y" with no space, as the 2D editor shows them. Anywhere a position goes,
+# a character's name (Pip, Mole) or an entry marker's name (far_end) works too. Seconds are optional.
+#
+#   camera 1500,540 2      glide the view's centre there over 2 s (0 cuts)
+#   camera Mole 1.5        glide to a character (their middle)
+#   camera follow 1        glide back to the screen's own view and hand it back
+#   zoom 1.4 1             closer over 1 s (1 is normal; the view never shows past the painting)
+#   shake 12 0.5           shake the view, pixels and seconds
+#   walk Pip 2300,990      walk there (add run or creep); he keeps to the walk area as if played
+#   walk Mole 2700,960     a villager walks straight there at his own pace
+#   face Pip Mole          Pip turns to a character or a point
+#   Mole: Hello.           a spoken line; lines next to each other share one box, like slice.txt
+#   (Narration.)           a line in brackets is narration
+#   say mole_awake         play a conversation from lines/slice.txt (or: say <name> res://lines/<file>.txt)
+#   box top                put the box along the top (or bottom, or auto: away from whoever speaks)
+#   fart                   Pip farts
+#   wait 0.5               wait
+#   fade out 1 / fade in 1 to black and back
+#
+# When a cutscene ends the view settles back on Pip and any fade lifts, if the script didn't do it itself.
+# Blank lines and lines starting # are ignored; " # note" after a step is a comment.
+
+== demo_marsh_wide
+# A demo on the wide marsh (tools/cutscene/cutscene_demo.tscn). Not story: it shows each kind of step.
+fade out 0
+camera 700,540 0
+fade in 1.2 &
+camera Pip 3.5
+(Somewhere along the wide marsh, someone is muttering about mud.)
+walk Pip 2250,1000
+face Pip Mole
+zoom 1.5 1.2 &
+camera Mole 1.2
+Mole: Oh! A visitor. Mind the soft bits, they're softer than they look.
+Mole: Follow me. The path's firmer this way.
+zoom 1 1 &
+walk Mole 2800,1015 &
+camera 2700,600 2
+walk Pip 2590,1045 run
+face Pip Mole
+shake 10 0.4
+Mole: ...Was that you?
+camera follow 1.2

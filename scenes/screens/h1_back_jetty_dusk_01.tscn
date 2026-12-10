@@ -121,7 +121,20 @@ polygon = PackedVector2Array(995, 354, 985, 352, 979, 356, 976, 392, 900, 607, 8
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(705, 1024, 1244, 1024, 1244, 1080, 705, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_market_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(974, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

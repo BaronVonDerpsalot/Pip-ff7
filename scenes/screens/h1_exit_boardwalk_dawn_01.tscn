@@ -212,7 +212,32 @@ polygon = PackedVector2Array(936, 341, 929, 386, 921, 392, 890, 397, 893, 405, 9
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(696, 1024, 1229, 1024, 1229, 1080, 696, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_marsh_edge_boardwalk_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(894, 341, 1068, 341, 1068, 397, 894, 397)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_leave_morning_01.tscn"
+to_entry = &"bottom"
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(962, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(969, 517)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

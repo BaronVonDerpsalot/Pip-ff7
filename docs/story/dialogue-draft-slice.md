@@ -1,6 +1,6 @@
 # Draft dialogue: the slice and the opening marsh
 
-**Status: brainstorm, a proposal for Mike.** Nothing here is canon. Only Mike makes canon (`START-HERE.md`, house rule 1). Lines copied word for word from a canon Story Room record are marked **[canon]**, and everything else is new. Pick, cut or rewrite freely. Once you've chosen, the slice lines go into `lines/slice.txt`, and the opening-marsh scenes go back to the Story Room as a return file (`RETURN.md`).
+**Status: brainstorm, a proposal for Mike.** Part 1 is in `lines/slice.txt` since 10 Dec 2026, with the tags stripped, after Mike answered the questions at the end. Nothing here is canon. Only Mike makes canon (`START-HERE.md`, house rule 1). Lines copied word for word from a canon Story Room record are marked **[canon]**, and everything else is new. Pick, cut or rewrite freely. Once you've chosen, the slice lines go into `lines/slice.txt`, and the opening-marsh scenes go back to the Story Room as a return file (`RETURN.md`).
 
 Drafted 9 Dec 2026 from `story-all.md` (handover `ho-20261208-0136-010b11`), `shots-pip-ff7.md` and the current `lines/slice.txt`.
 
@@ -193,12 +193,12 @@ Pip [happy]: Hoiiiiiii!
 Pip [surprised]: HELLO!?!
 Frog [neutral, neutral]: ...thump... thump... thump-thump...
 (Purple turns slowly in his eyes. He doesn't miss a beat, because he's missing all of them.)
-Pip [worried]: Oh no. It's the swirl again.
+Pip [worried]: Oh no. His eyes are swirly.
 Pip [worried]: Mistle, I'm going to do something rude. It's for his own good. Look away.
 Mistle [surprised, scared]: What sort of rude?
 ```
 
-In the slice the mole comes first. In the Story Room the frog is the first hypnotised villager. If both end up in the game, Pip's "again" only fits the frog when the mole has gone before, so it's worth swapping for "Oh no. His eyes are swirly." if the frog stays first.
+The frog stays the first hypnotised creature in the story, and the slice's mole is a stand-in (Mike, 10 Dec), so Pip doesn't say "again" here.
 
 ### frog_wakes (plays as he wakes)
 
@@ -381,9 +381,9 @@ Never wiping his feet and taking the village sign as a personal attack is his St
 
 The speaker label is what the text box shows and what `Babble` looks up, in lower case, in `presets.json`. "Mistle" and "Firefly" have no preset yet. Either add `mistle` and `firefly` entries, or let a label point at a preset (Mistle → fairy).
 
-## Open for Mike
-1. Keep the canon opening as the slice's first conversation, and split off `slice_end`? Or leave the opening whole?
-2. The mole's name, if he gets one.
-3. Pip in text: today the slice's Pip says nothing. These drafts give him lines, shown in the box with no voice until his real recordings exist.
-4. The "Nobody past" echo of the Mouldworks: keep it or cut it.
-5. Whether the frog or the mole is the first hypnotised creature Pip meets, which changes one Pip line.
+## Answered (Mike, 10 Dec 2026)
+1. Pip speaks in the slice as silent text, until his real recordings exist.
+2. The canon opening is split: `slice_arrival` plays on the marsh the first time Pip arrives, and `slice_end` plays on the stream the first time he gets there.
+3. The mole stays plain "Mole".
+4. "Nobody past" stays, as a faint foreshadow.
+5. The frog stays the first hypnotised creature in the story. The slice's mole is a stand-in.

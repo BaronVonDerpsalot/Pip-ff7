@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_night_01/r12_d_murk_pit_night_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_murk_pit_night_01/r12_d_murk_pit_night_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R12DMurkPitNight01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 450.0
+far_height = 46.7
+near_y = 1075.0
+near_height = 218.4
+metadata/bulk = true
+metadata/story_id = "r12_d_murk_pit_night_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(834, 896)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(96, 689, 120, 702, 128, 719, 162, 734, 157, 743, 146, 745, 138, 758, 103, 767, 109, 777, 160, 796, 161, 804, 153, 814, 153, 854, 161, 859, 168, 857, 184, 832, 204, 822, 221, 823, 231, 831, 233, 842, 224, 853, 192, 863, 194, 876, 202, 884, 209, 884, 223, 867, 250, 864, 259, 871, 259, 898, 269, 902, 296, 893, 303, 883, 299, 850, 307, 844, 320, 849, 336, 848, 350, 861, 377, 873, 393, 871, 417, 876, 422, 885, 411, 897, 414, 912, 424, 921, 422, 933, 442, 944, 481, 954, 494, 952, 505, 941, 503, 935, 483, 925, 494, 898, 503, 892, 818, 953, 837, 953, 865, 938, 884, 949, 883, 968, 872, 982, 873, 990, 879, 994, 894, 989, 907, 991, 918, 1002, 920, 1012, 909, 1020, 876, 1020, 847, 1062, 850, 1080, 1063, 1080, 1065, 1070, 1053, 1060, 1058, 1045, 1040, 1019, 1023, 1010, 1029, 993, 1018, 983, 1020, 971, 1041, 960, 1047, 950, 1584, 815, 1600, 801, 1605, 779, 1618, 767, 1631, 774, 1667, 749, 1691, 755, 1712, 740, 1715, 733, 1708, 725, 1707, 715, 1715, 709, 1734, 710, 1740, 706, 1740, 699, 1722, 685, 1722, 677, 1730, 669, 1756, 663, 1764, 640, 1757, 623, 1756, 604, 1743, 588, 1743, 577, 1721, 570, 1703, 570, 1699, 560, 1707, 548, 1681, 538, 1681, 524, 1670, 510, 1652, 506, 1631, 511, 1611, 508, 1603, 502, 1602, 489, 1581, 484, 1564, 473, 1461, 452, 1456, 459, 1462, 470, 1520, 486, 1529, 498, 1584, 519, 1594, 531, 1637, 555, 1650, 556, 1662, 576, 1693, 591, 1702, 604, 1698, 615, 1687, 618, 1676, 628, 1674, 640, 1659, 660, 1659, 678, 1654, 683, 1632, 687, 1611, 716, 1567, 748, 1184, 844, 1168, 840, 1083, 848, 1069, 843, 989, 852, 973, 861, 960, 846, 852, 845, 838, 857, 825, 848, 789, 847, 772, 853, 762, 845, 748, 843, 723, 854, 712, 843, 684, 840, 669, 827, 596, 821, 569, 834, 379, 797, 349, 801, 339, 798, 235, 710, 219, 691, 218, 682, 229, 657, 220, 624, 248, 613, 256, 601, 259, 585, 285, 576, 296, 556, 317, 546, 334, 526, 349, 525, 383, 510, 389, 500, 409, 488, 432, 485, 497, 459, 572, 444, 570, 436, 535, 430, 521, 433, 510, 446, 482, 453, 451, 448, 407, 462, 379, 462, 366, 454, 355, 455, 347, 463, 366, 479, 358, 489, 307, 493, 285, 486, 249, 494, 247, 500, 259, 512, 271, 516, 274, 527, 260, 536, 189, 558, 187, 565, 201, 576, 202, 582, 177, 593, 187, 617, 184, 628, 158, 648, 108, 665, 101, 672)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(847, 1024, 1066, 1024, 1066, 1080, 847, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_flats_tideline_morning_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(347, 430, 573, 430, 573, 486, 347, 486)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_d_camp_night_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(956, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(341, 526)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 1.0
