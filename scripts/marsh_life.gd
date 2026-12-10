@@ -3,7 +3,7 @@ extends Node2D
 ## Ambient life on a painted screen (Later: Look and polish): birds crossing the sky, fish gliding under the
 ## ponds and rising to the surface, fireflies over the reeds after dusk, and the wind running through the reeds.
 ## A trial: every screen gets one of these at run time (Screen._ready calls attach), asleep, and nothing shows
-## or runs until F8 turns it on. It then stays on from screen to screen until F8 again.
+## or runs until B turns it on. It then stays on from screen to screen until B again.
 ##
 ## Nothing about a screen is set by hand. Where the water is comes from the Loop's pond or river mask when the
 ## screen has shader motion, else from the painting's colours; where the plants are comes from its colours.
@@ -64,7 +64,7 @@ static func attach(to: Screen) -> MarshLife:
 
 
 func _ready() -> void:
-	LookTrial.add_key(TOGGLE, KEY_F8)
+	LookTrial.add_key(TOGGLE, KEY_B)
 	screen = get_parent() as Screen
 	# Birds and fireflies fly over everything, the shapes that hide Pip included.
 	z_index = Screen.LAYERS_TOP + 20

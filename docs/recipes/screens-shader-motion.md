@@ -80,7 +80,7 @@ Gotchas
 - **An unset shader parameter reads back as null** (2026-12-09): `get_shader_parameter("progress")` before any set gave null and broke a typed tween. Set it once when making the material.
 
 ## Ambient life (MarshLife, trial)
-Birds, fish, fireflies and reed wind on any screen, with nothing set per screen. `Screen._ready` gives every screen a sleeping `MarshLife` node (`scripts/marsh_life.gd`); F8 turns it on for every screen until F8 again. Trialled on all 38 screens, 2026-12-10.
+Birds, fish, fireflies and reed wind on any screen, with nothing set per screen. `Screen._ready` gives every screen a sleeping `MarshLife` node (`scripts/marsh_life.gd`); B turns it on for every screen until B again (the Godot editor keeps F5 to F8 while the game runs; F8 stops it). Trialled on all 38 screens, 2026-12-10.
 - **Where things go** is read off the screen once, on a 320×180 grid: water from the Loop's `pond_mask`/`river_mask` when the screen has shader motion, else blue-to-cyan below `far_y`; plants from yellow-green to green. Sizes follow `Screen.height_at`, so a far pond gets small fish.
 - **Layers:** fish (`marsh_life_fish.gd`) go in the painting just before `World`, so the shapes that hide Pip hide them too; birds (`marsh_life_air.gd`) fly over everything but under the ShaderLab's mood grade; fireflies (`marsh_life_fireflies.gd`) draw above the grade (`ScreenFX.OVER_EVERYTHING + 10`), additive, or the night grade swallows them.
 - **Wind:** a screen with sway pieces and a ShaderLab borrows its `wind_gusts` (and hands it back); sway pieces without a ShaderLab get the gust set directly; a still painting gets `marsh_life_wind.gdshader`, a copy of the painting pushed sideways over its plant areas.
