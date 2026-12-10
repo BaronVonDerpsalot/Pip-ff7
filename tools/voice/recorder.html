@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pip voice recorder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#17140f; --panel:#221d16; --ink:#f3ede2; --dim:#a99c86; --gold:#e8c47c; --rec:#e0523f; --ok:#7fbf7a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 system-ui, sans-serif; display:grid; grid-template-columns: 1fr 320px; height:100vh; }
+  main { display:flex; flex-direction:column; padding:28px 40px; gap:18px; overflow:hidden; }
+  aside { background:var(--panel); overflow:auto; border-left:1px solid #3a3226; }
+  .tone { font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); }
+  .line { font-size:clamp(40px, 6vw, 84px); font-weight:700; line-height:1.1; min-height:2.3em; }
+  .gloss { font-size:24px; color:var(--dim); font-style:italic; }
+  .status { display:flex; align-items:center; gap:14px; font-size:18px; }
+  .dot { width:18px; height:18px; border-radius:50%; background:#555; }
+  .dot.on { background:var(--rec); box-shadow:0 0 14px var(--rec); }
+  .meter { height:10px; background:#333; border-radius:5px; overflow:hidden; flex:1; max-width:420px; }
+  .meter div { height:100%; width:0; background:var(--ok); transition:width .05s; }
+  .meter div.hot { background:var(--rec); }
+  .keys { color:var(--dim); font-size:15px; }
+  .keys b { color:var(--ink); background:#3a3226; padding:1px 7px; border-radius:4px; font-weight:600; }
+  button { background:#3a3226; color:var(--ink); border:0; border-radius:6px; padding:9px 14px; font-size:15px; cursor:pointer; }
+  button:hover { background:#4a4030; }
+  button.big { background:var(--gold); color:#221d16; font-weight:700; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input[type=text] { background:#2c261d; color:var(--ink); border:1px solid #4a4030; border-radius:6px; padding:8px 10px; font-size:15px; flex:1; min-width:200px; }
+  aside h3 { margin:16px 14px 6px; font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); }
+  .item { padding:5px 14px; cursor:pointer; display:flex; gap:8px; font-size:14px; color:var(--dim); }
+  .item.done { color:var(--ink); }
+  .item.done::before { content:"✓"; color:var(--ok); }
+  .item:not(.done)::before { content:"·"; }
+  .item.cur { background:#3a3226; color:var(--ink); }
+  .item small { color:#7d725f; margin-left:auto; }
+  .progress { color:var(--dim); }
+  .warn { color:var(--rec); }
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><span class="tone" id="tone"></span><span class="progress" id="progress"></span></div>
+  <div class="line" id="line"></div>
+  <div class="gloss" id="gloss"></div>
+  <div class="status"><div class="dot" id="dot"></div><span id="state">Click "Start mic" to begin.</span><div class="meter"><div id="lvl"></div></div></div>
+  <div class="row">
+    <button class="big" id="mic">Start mic</button>
+    <button id="play">Play take (P)</button>
+    <button id="zip">Download all (zip)</button>
+    <button id="clear">Clear everything</button>
+  </div>
+  <div class="row"><input type="text" id="note" placeholder="Note for this take (N to jump here, Enter to save)"></div>
+  <div class="row"><input type="text" id="newword" placeholder="Add a kept word, e.g. a name that stays unmangled"><button id="add">Add kept word</button></div>
+  <div class="keys"><b>Space</b> record / stop and move on &nbsp; <b>R</b> redo the last take &nbsp; <b>←</b> <b>→</b> move &nbsp; <b>P</b> play the take &nbsp; <b>N</b> note</div>
+  <div class="keys">Say each phrase once, in the tone shown, then stop. Leave the mic where it is for the whole session. Takes are kept in this browser until you clear them, so you can close the page and carry on later.</div>
+  <div class="keys warn" id="err"></div>
+</main>
+<aside id="list"></aside>
+<script>
+const SCRIPT = [{"id": "roomtone", "tone": "roomtone", "text": "(Stay silent for 10 seconds)", "gloss": "Room tone: sit still, record, wait ten seconds, stop."}, {"id": "neutral_01", "tone": "neutral", "text": "Na.", "gloss": "No."}, {"id": "neutral_02", "tone": "neutral", "text": "Ish.", "gloss": "Yes / it is."}, {"id": "neutral_03", "tone": "neutral", "text": "Hmm-ba?", "gloss": "Hmm?"}, {"id": "neutral_04", "tone": "neutral", "text": "Oy-wa.", "gloss": "That way."}, {"id": "neutral_05", "tone": "neutral", "text": "Zu?", "gloss": "You?"}, {"id": "neutral_06", "tone": "neutral", "text": "Ba brindle.", "gloss": "The bridge."}, {"id": "neutral_07", "tone": "neutral", "text": "Mi na knowz.", "gloss": "I don't know."}, {"id": "neutral_08", "tone": "neutral", "text": "Splee oy-wa.", "gloss": "Go that way."}, {"id": "neutral_09", "tone": "neutral", "text": "Ooshly fine.", "gloss": "Usually fine."}, {"id": "neutral_10", "tone": "neutral", "text": "Thrisp thimbits.", "gloss": "Three thimbles."}, {"id": "neutral_11", "tone": "neutral", "text": "Wo ish dor?", "gloss": "What's that there?"}, {"id": "neutral_12", "tone": "neutral", "text": "Zu kimba frommo?", "gloss": "Where are you from?"}, {"id": "neutral_13", "tone": "neutral", "text": "Ish yoozhla, dhoba.", "gloss": "It's usual, though."}, {"id": "neutral_14", "tone": "neutral", "text": "Minda gooshes.", "gloss": "Mind the geese."}, {"id": "neutral_15", "tone": "neutral", "text": "Ba markit? Pash ba toady.", "gloss": "The market? Past the toad."}, {"id": "neutral_16", "tone": "neutral", "text": "Bosh na vistik.", "gloss": "They didn't see."}, {"id": "neutral_17", "tone": "neutral", "text": "Hoo-ba zu?", "gloss": "Who are you?"}, {"id": "neutral_18", "tone": "neutral", "text": "Mi keppa loppins unda floo.", "gloss": "I keep lollies under the floor."}, {"id": "neutral_19", "tone": "neutral", "text": "Wee mezhla ba ranyo.", "gloss": "We measure the rain."}, {"id": "neutral_20", "tone": "neutral", "text": "Turna weel, pully roap.", "gloss": "Turn the wheel, pull the rope."}, {"id": "neutral_21", "tone": "neutral", "text": "Ish zu choyss.", "gloss": "It's your choice."}, {"id": "neutral_22", "tone": "neutral", "text": "Na-ish? Ish!", "gloss": "Isn't it? It is!"}, {"id": "neutral_23", "tone": "neutral", "text": "Floh ba toon, en zu fynd it.", "gloss": "Follow the tune and you'll find it."}, {"id": "neutral_24", "tone": "neutral", "text": "Evvy wella blong Oldo Welfa.", "gloss": "Every well belongs to the Wellfellow."}, {"id": "neutral_25", "tone": "neutral", "text": "Soz, mi na shoor.", "gloss": "Sorry, I'm not sure."}, {"id": "happy_01", "tone": "happy", "text": "Yesh!", "gloss": "Yes!"}, {"id": "happy_02", "tone": "happy", "text": "Hoo-raya!", "gloss": "Hooray!"}, {"id": "happy_03", "tone": "happy", "text": "Ooh!", "gloss": "Ooh!"}, {"id": "happy_04", "tone": "happy", "text": "Brillo!", "gloss": "Brilliant!"}, {"id": "happy_05", "tone": "happy", "text": "Zu kimba?!", "gloss": "You came?!"}, {"id": "happy_06", "tone": "happy", "text": "Eyska krim!", "gloss": "Ice cream!"}, {"id": "happy_07", "tone": "happy", "text": "Mi luvva dis!", "gloss": "I love this!"}, {"id": "happy_08", "tone": "happy", "text": "Pyoorla joy!", "gloss": "Pure joy!"}, {"id": "happy_09", "tone": "happy", "text": "Agga, agga!", "gloss": "Again, again!"}, {"id": "happy_10", "tone": "happy", "text": "Lookit, lookit!", "gloss": "Look, look!"}, {"id": "happy_11", "tone": "happy", "text": "Ish fownd?", "gloss": "Did you find it?"}, {"id": "happy_12", "tone": "happy", "text": "Partee tonyo?", "gloss": "A party tonight?"}, {"id": "happy_13", "tone": "happy", "text": "Bestest tingle evva!", "gloss": "Best thing ever!"}, {"id": "happy_14", "tone": "happy", "text": "Mi trezhla zu!", "gloss": "I treasure you!"}, {"id": "happy_15", "tone": "happy", "text": "Bring zu grandoo!", "gloss": "Bring your grandad!"}, {"id": "happy_16", "tone": "happy", "text": "Zu dancey-dance?", "gloss": "Will you dance?"}, {"id": "happy_17", "tone": "happy", "text": "Wo a splendo dayo!", "gloss": "What a splendid day!"}, {"id": "happy_18", "tone": "happy", "text": "Thrisp cheerz fo Sanky Ondril!", "gloss": "Three cheers for Saint Ondril!"}, {"id": "happy_19", "tone": "happy", "text": "Starrlo kimba dow!", "gloss": "The stars came down!"}, {"id": "happy_20", "tone": "happy", "text": "Ish pluffo, ish glorio!", "gloss": "It's fluffy, it's glorious!"}, {"id": "happy_21", "tone": "happy", "text": "Zu bring mi eyska krim?", "gloss": "You brought me ice cream?"}, {"id": "happy_22", "tone": "happy", "text": "Abso-brillo, zu marvo!", "gloss": "Absolutely brilliant, you marvel!"}, {"id": "happy_23", "tone": "happy", "text": "Twinklin, twinklin, evvywair!", "gloss": "Twinkling everywhere!"}, {"id": "happy_24", "tone": "happy", "text": "Mi na beleeva! Ish reelo!", "gloss": "I can't believe it! It's real!"}, {"id": "happy_25", "tone": "happy", "text": "Feestin! Plumbles en cheeza!", "gloss": "Feasting! Plums and cheese!"}, {"id": "grumpy_01", "tone": "grumpy", "text": "Na!", "gloss": "No!"}, {"id": "grumpy_02", "tone": "grumpy", "text": "Hmph.", "gloss": "Hmph."}, {"id": "grumpy_03", "tone": "grumpy", "text": "AGGA?!", "gloss": "Again?!"}, {"id": "grumpy_04", "tone": "grumpy", "text": "Owt!", "gloss": "Out!"}, {"id": "grumpy_05", "tone": "grumpy", "text": "Typpo.", "gloss": "Typical."}, {"id": "grumpy_06", "tone": "grumpy", "text": "Gerroffa!", "gloss": "Get off!"}, {"id": "grumpy_07", "tone": "grumpy", "text": "Na mi probla.", "gloss": "Not my problem."}, {"id": "grumpy_08", "tone": "grumpy", "text": "Wossa smello?", "gloss": "What's that smell?"}, {"id": "grumpy_09", "tone": "grumpy", "text": "Zu agga?", "gloss": "You again?"}, {"id": "grumpy_10", "tone": "grumpy", "text": "Mip turnips!", "gloss": "My turnips!"}, {"id": "grumpy_11", "tone": "grumpy", "text": "Ish ZU?", "gloss": "Was it you?"}, {"id": "grumpy_12", "tone": "grumpy", "text": "Dreddo, dreddo week.", "gloss": "Dreadful, dreadful week."}, {"id": "grumpy_13", "tone": "grumpy", "text": "Na shrugga at mi!", "gloss": "Don't shrug at me!"}, {"id": "grumpy_14", "tone": "grumpy", "text": "Twelvo skwirrels!", "gloss": "Twelve squirrels!"}, {"id": "grumpy_15", "tone": "grumpy", "text": "Zu thinka funni?", "gloss": "You think it's funny?"}, {"id": "grumpy_16", "tone": "grumpy", "text": "Lezhla, bosh calla.", "gloss": "Leisure, they call it."}, {"id": "grumpy_17", "tone": "grumpy", "text": "Hoo-ba leffa dis?", "gloss": "Who left this?"}, {"id": "grumpy_18", "tone": "grumpy", "text": "Mi writa STRONGLO letta!", "gloss": "I'm writing a strongly worded letter!"}, {"id": "grumpy_19", "tone": "grumpy", "text": "Proppo bildaz, na dis!", "gloss": "Proper builders, not this!"}, {"id": "grumpy_20", "tone": "grumpy", "text": "Mip kneez akka, en neeby askz.", "gloss": "My knees ache and nobody asks."}, {"id": "grumpy_21", "tone": "grumpy", "text": "Oppa ba windle!", "gloss": "Open the window!"}, {"id": "grumpy_22", "tone": "grumpy", "text": "Takka zu drumbo en GO!", "gloss": "Take your drum and go!"}, {"id": "grumpy_23", "tone": "grumpy", "text": "Wy ish evvy-tingle wet?", "gloss": "Why is everything wet?"}, {"id": "grumpy_24", "tone": "grumpy", "text": "Na, na, en NA.", "gloss": "No, no and no."}, {"id": "grumpy_25", "tone": "grumpy", "text": "Zu skwasha ba strawbles!", "gloss": "You squashed the strawberries!"}, {"id": "scared_01", "tone": "scared", "text": "Eep!", "gloss": "Eek!"}, {"id": "scared_02", "tone": "scared", "text": "Shh!", "gloss": "Shh!"}, {"id": "scared_03", "tone": "scared", "text": "Hullo?", "gloss": "Hello?"}, {"id": "scared_04", "tone": "scared", "text": "Runna!", "gloss": "Run!"}, {"id": "scared_05", "tone": "scared", "text": "Wo dat?", "gloss": "What's that?"}, {"id": "scared_06", "tone": "scared", "text": "Na, na, na...", "gloss": "No, no, no..."}, {"id": "scared_07", "tone": "scared", "text": "Hoo-ba dor?", "gloss": "Who's there?"}, {"id": "scared_08", "tone": "scared", "text": "Zu heera dat?", "gloss": "Did you hear that?"}, {"id": "scared_09", "tone": "scared", "text": "Keepa still.", "gloss": "Keep still."}, {"id": "scared_10", "tone": "scared", "text": "Sumfo GRANDEE.", "gloss": "Something big."}, {"id": "scared_11", "tone": "scared", "text": "Mi na skarra.", "gloss": "I'm not scared."}, {"id": "scared_12", "tone": "scared", "text": "Ish darko...", "gloss": "It's dark..."}, {"id": "scared_13", "tone": "scared", "text": "Na go neer ba wotta!", "gloss": "Don't go near the water!"}, {"id": "scared_14", "tone": "scared", "text": "Wy ish ba fogga purpo?", "gloss": "Why is the fog purple?"}, {"id": "scared_15", "tone": "scared", "text": "Lantle goin owt!", "gloss": "The lantern's going out!"}, {"id": "scared_16", "tone": "scared", "text": "Ish wotcha? Ba treez?", "gloss": "Are the trees watching?"}, {"id": "scared_17", "tone": "scared", "text": "Hyoojo clawzles...", "gloss": "Huge claws..."}, {"id": "scared_18", "tone": "scared", "text": "Stay togevvo, pleezo!", "gloss": "Stay together, please!"}, {"id": "scared_19", "tone": "scared", "text": "Mi gotta stikko!", "gloss": "I've got a stick!"}, {"id": "scared_20", "tone": "scared", "text": "Ish gonna? Ish gonna?", "gloss": "Has it gone? Has it gone?"}, {"id": "scared_21", "tone": "scared", "text": "Bahindo zu. Strategicko.", "gloss": "Behind you. Strategically."}, {"id": "scared_22", "tone": "scared", "text": "Na yoozhla noyz, dat.", "gloss": "That's not a usual noise."}, {"id": "scared_23", "tone": "scared", "text": "Breeva kwieto, breeva kwieto.", "gloss": "Breathe quietly."}, {"id": "scared_24", "tone": "scared", "text": "Ova ba brindle, kwikko!", "gloss": "Over the bridge, quick!"}, {"id": "scared_25", "tone": "scared", "text": "Mummo! MUMMO!", "gloss": "Mum! MUM!"}, {"id": "sly_01", "tone": "sly", "text": "Psst.", "gloss": "Psst."}, {"id": "sly_02", "tone": "sly", "text": "Heh.", "gloss": "Heh."}, {"id": "sly_03", "tone": "sly", "text": "Ova heer.", "gloss": "Over here."}, {"id": "sly_04", "tone": "sly", "text": "Probbo.", "gloss": "Probably."}, {"id": "sly_05", "tone": "sly", "text": "Shh-shh.", "gloss": "Shh."}, {"id": "sly_06", "tone": "sly", "text": "Ow seekrit.", "gloss": "Our secret."}, {"id": "sly_07", "tone": "sly", "text": "Zu spy dat?", "gloss": "Did you see that?"}, {"id": "sly_08", "tone": "sly", "text": "Wanna bya crownle?", "gloss": "Want to buy a crown?"}, {"id": "sly_09", "tone": "sly", "text": "Na stollo. Reskyood.", "gloss": "Not stolen. Rescued."}, {"id": "sly_10", "tone": "sly", "text": "Fo smollo fee...", "gloss": "For a small fee..."}, {"id": "sly_11", "tone": "sly", "text": "Neeby needa knowz.", "gloss": "Nobody needs to know."}, {"id": "sly_12", "tone": "sly", "text": "Tippy-toe, tippy-toe.", "gloss": "Tiptoe, tiptoe."}, {"id": "sly_13", "tone": "sly", "text": "Dis onnest fayzo?", "gloss": "This honest face?"}, {"id": "sly_14", "tone": "sly", "text": "Mi knowz wair bosh hyde it.", "gloss": "I know where they hide it."}, {"id": "sly_15", "tone": "sly", "text": "Shalla jus borro?", "gloss": "Shall we just borrow it?"}, {"id": "sly_16", "tone": "sly", "text": "Pyoorla lukko, mi shoor.", "gloss": "Pure luck, I'm sure."}, {"id": "sly_17", "tone": "sly", "text": "Distrakka ba guardle.", "gloss": "Distract the guard."}, {"id": "sly_18", "tone": "sly", "text": "Bitweena zu en mi...", "gloss": "Between you and me..."}, {"id": "sly_19", "tone": "sly", "text": "Playa agga? Hmm?", "gloss": "Play again? Hmm?"}, {"id": "sly_20", "tone": "sly", "text": "Putta bakko. Laytle.", "gloss": "We'll put it back. Later."}, {"id": "sly_21", "tone": "sly", "text": "Ish slytly yoozed.", "gloss": "It's slightly used."}, {"id": "sly_22", "tone": "sly", "text": "Wo missin pyzo?", "gloss": "What missing pie?"}, {"id": "sly_23", "tone": "sly", "text": "Mi? Neffa.", "gloss": "Me? Never."}, {"id": "sly_24", "tone": "sly", "text": "Skweeza thru ba gappo.", "gloss": "Squeeze through the gap."}, {"id": "sly_25", "tone": "sly", "text": "Oh, zu GOOD.", "gloss": "Oh, you're good."}, {"id": "keep_hoiiiiii", "tone": "keep", "text": "Hoiiiiii!", "gloss": "Kept word: say it plainly, as it should be heard."}, {"id": "keep_hello", "tone": "keep", "text": "HELLO!?", "gloss": "Kept word: say it plainly, as it should be heard."}, {"id": "keep_pip", "tone": "keep", "text": "Pip", "gloss": "Kept word: say it plainly, as it should be heard."}, {"id": "keep_firefly", "tone": "keep", "text": "Firefly", "gloss": "Kept word: say it plainly, as it should be heard."}, {"id": "keep_peach", "tone": "keep", "text": "peach", "gloss": "Kept word: say it plainly, as it should be heard."}, {"id": "keep_mind-the-geese", "tone": "keep", "text": "Mind the geese", "gloss": "Kept word: say it plainly, as it should be heard."}];
+const DB_NAME = "pip-voice-recorder";
+let items = SCRIPT.slice();
+let at = 0, takes = {}, notes = {}, ctx = null, stream = null, node = null, chunks = null, rate = 48000;
+
+// ---------- storage (IndexedDB, so takes survive a closed tab) ----------
+function db() { return new Promise((ok, no) => { const r = indexedDB.open(DB_NAME, 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore("takes"); r.result.createObjectStore("meta"); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function put(store, key, val) { const d = await db(); return new Promise(ok => { const t = d.transaction(store, "readwrite"); t.objectStore(store).put(val, key); t.oncomplete = ok; }); }
+async function del(store, key) { const d = await db(); return new Promise(ok => { const t = d.transaction(store, "readwrite"); t.objectStore(store).delete(key); t.oncomplete = ok; }); }
+async function all(store) { const d = await db(); return new Promise(ok => { const out = {}; const t = d.transaction(store); const c = t.objectStore(store).openCursor();
+  c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else ok(out); }; }); }
+
+// ---------- audio ----------
+async function startMic() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  } catch (e) { document.getElementById("err").textContent = "No microphone: " + e.message + ". If this page is inside Claude, download it and open the file in Chrome instead."; return; }
+  ctx = new AudioContext(); rate = ctx.sampleRate;
+  const src = ctx.createMediaStreamSource(stream);
+  node = ctx.createScriptProcessor(4096, 1, 1);
+  node.onaudioprocess = e => { const x = e.inputBuffer.getChannelData(0); let peak = 0;
+    for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+    const lvl = document.getElementById("lvl"); lvl.style.width = Math.min(100, peak * 100) + "%"; lvl.className = peak > 0.95 ? "hot" : "";
+    if (chunks) chunks.push(new Float32Array(x)); };
+  src.connect(node); node.connect(ctx.destination);
+  document.getElementById("mic").textContent = "Mic on"; setState("Ready. Space to record.");
+}
+function setState(s) { document.getElementById("state").textContent = s; }
+function recording() { return chunks !== null; }
+function startRec() { if (!ctx) { startMic(); return; } chunks = []; document.getElementById("dot").classList.add("on"); setState("Recording… Space to stop."); }
+async function stopRec(advance = true) {
+  const c = chunks; chunks = null; document.getElementById("dot").classList.remove("on");
+  const n = c.reduce((a, b) => a + b.length, 0); const pcm = new Float32Array(n); let o = 0; for (const b of c) { pcm.set(b, o); o += b.length; }
+  const wav = toWav(trim(pcm), rate); const id = items[at].id;
+  takes[id] = { wav, seconds: +(n / rate).toFixed(2), when: new Date().toISOString() };
+  await put("takes", id, takes[id]);
+  setState("Saved " + fileName(items[at]) + " (" + takes[id].seconds + " s).");
+  if (advance && at < items.length - 1) at++;
+  render();
+}
+// drop the key-press click at the start and the reach for the key at the end, keep a little air
+function trim(x) { const cut = Math.floor(rate * 0.12); return x.length > 3 * cut ? x.slice(Math.floor(cut * 0.5), x.length - cut) : x; }
+function toWav(f, sr) { const b = new ArrayBuffer(44 + f.length * 2), v = new DataView(b);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + f.length * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, f.length * 2, true);
+  for (let i = 0; i < f.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, f[i])) * 0x7fff, true);
+  return new Blob([b], { type: "audio/wav" }); }
+function play() { const t = takes[items[at].id]; if (!t) return; new Audio(URL.createObjectURL(t.wav)).play(); }
+function fileName(it) { return it.id + ".wav"; }
+
+// ---------- zip (stored, no compression; WAV barely compresses anyway) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+async function zip(files) { const parts = [], central = []; let off = 0;
+  for (const [name, blob] of files) { const data = new Uint8Array(await blob.arrayBuffer()), nm = new TextEncoder().encode(name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(h.buffer, nm, data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(c.buffer, nm); off += 30 + nm.length + data.length; }
+  const size = central.reduce((a, b) => a + (b.byteLength || b.length), 0);
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], { type: "application/zip" }); }
+async function download() {
+  const files = [], manifest = [];
+  for (const it of items) { const t = takes[it.id]; if (!t) continue;
+    files.push(["voice/" + fileName(it), t.wav]);
+    manifest.push({ file: fileName(it), tone: it.tone, text: it.text, gloss: it.gloss, question: /\?/.test(it.text), seconds: t.seconds, note: notes[it.id] || "", recorded: t.when }); }
+  if (!files.length) { setState("Nothing recorded yet."); return; }
+  files.push(["voice/manifest.json", new Blob([JSON.stringify({ made_by: "tools/voice/recorder.html", takes: manifest }, null, 1)], { type: "application/json" })]);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(await zip(files)); a.download = "pip-voice-" + new Date().toISOString().slice(0, 10) + ".zip"; a.click();
+  setState("Downloaded " + (files.length - 1) + " takes. Unzip into kept-assets\\voice\\phrases\\.");
+}
+
+// ---------- page ----------
+function render() {
+  const it = items[at];
+  document.getElementById("tone").textContent = it.tone === "keep" ? "Kept word" : it.tone === "roomtone" ? "Room tone" : it.tone;
+  document.getElementById("line").textContent = it.text; document.getElementById("gloss").textContent = it.gloss;
+  const done = items.filter(i => takes[i.id]).length;
+  document.getElementById("progress").textContent = `${at + 1} of ${items.length} · ${done} recorded`;
+  document.getElementById("note").value = notes[it.id] || "";
+  const list = document.getElementById("list"); list.innerHTML = ""; let last = null;
+  items.forEach((x, i) => { if (x.tone !== last) { const h = document.createElement("h3"); h.textContent = x.tone; list.appendChild(h); last = x.tone; }
+    const d = document.createElement("div"); d.className = "item" + (takes[x.id] ? " done" : "") + (i === at ? " cur" : "");
+    d.innerHTML = `<span></span><small>${notes[x.id] ? "✎" : ""}</small>`; d.firstChild.textContent = x.text;
+    d.onclick = () => { if (!recording()) { at = i; render(); } }; list.appendChild(d); if (i === at) d.scrollIntoView({ block: "nearest" }); });
+}
+document.addEventListener("keydown", async e => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Enter") { e.target.blur(); if (e.target.id === "note") { notes[items[at].id] = e.target.value; await put("meta", "notes", notes); render(); } } return; }
+  if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; recording() ? stopRec() : startRec(); }
+  else if (e.key === "r" || e.key === "R") { e.preventDefault();
+    if (recording()) chunks = null;  // restart this line
+    else if (!takes[items[at].id] && at > 0 && takes[items[at - 1].id]) at--;  // redo the take just saved
+    render(); startRec(); }
+  else if (e.key === "ArrowRight" && !recording()) { at = Math.min(items.length - 1, at + 1); render(); }
+  else if (e.key === "ArrowLeft" && !recording()) { at = Math.max(0, at - 1); render(); }
+  else if (e.key === "p" || e.key === "P") play();
+  else if (e.key === "n" || e.key === "N") { e.preventDefault(); document.getElementById("note").focus(); }
+});
+document.getElementById("mic").onclick = () => { if (!ctx) startMic(); };
+document.getElementById("play").onclick = play;
+document.getElementById("zip").onclick = download;
+document.getElementById("clear").onclick = async () => { if (!confirm("Delete every take in this browser? Download them first.")) return;
+  for (const k of Object.keys(takes)) await del("takes", k); takes = {}; notes = {}; await put("meta", "notes", notes); render(); };
+document.getElementById("add").onclick = async () => { const w = document.getElementById("newword").value.trim(); if (!w) return;
+  const slug = w.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim().replace(/ +/g, "-"); if (!slug) return;
+  const it = { id: "keep_" + slug, tone: "keep", text: w, gloss: "Kept word: say it plainly, as it should be heard." };
+  if (!items.some(i => i.id === it.id)) { items.push(it); const extra = (await all("meta")).extra || []; extra.push(it); await put("meta", "extra", extra); }
+  document.getElementById("newword").value = ""; at = items.findIndex(i => i.id === it.id); render(); };
+(async () => { takes = await all("takes"); const meta = await all("meta"); notes = meta.notes || {}; for (const x of meta.extra || []) if (!items.some(i => i.id === x.id)) items.push(x);
+  const first = items.findIndex(i => !takes[i.id]); at = first < 0 ? 0 : first; render(); })();
+</script>
+</body>
+</html>

@@ -107,7 +107,7 @@ func _show() -> void:
 	var line: Dictionary = _lines[_at]
 	_name.text = line.speaker
 	_name.visible = line.speaker != ""
-	_text.text = line.text
+	_text.text = Babble.shown(line.text)
 	if Babble.has_voice(line.speaker):
 		_babble.say(line.speaker, line.text)
 	else:

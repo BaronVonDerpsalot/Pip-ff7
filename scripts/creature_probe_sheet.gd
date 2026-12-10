@@ -48,9 +48,12 @@ func _ready() -> void:
 	cam.set_meta("sheet_built", true)
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.keep_aspect = Camera3D.KEEP_WIDTH
-	cam.size = widest + 0.4
+	# Fit the widest row and every row's height (labels included) in the window.
+	var view := get_viewport().get_visible_rect().size
+	var aspect := view.x / maxf(view.y, 1.0)
+	cam.size = maxf(widest + 0.4, (top - y + 0.8) * aspect)
 	add_child(cam, false, Node.INTERNAL_MODE_BACK)
-	cam.position = Vector3(widest / 2.0, (top + y) / 2.0 - 0.1, 20.0)
+	cam.position = Vector3(widest / 2.0, (top + y) / 2.0 - 0.2, 20.0)
 	cam.far = 60.0
 	var env := WorldEnvironment.new()
 	env.set_meta("sheet_built", true)

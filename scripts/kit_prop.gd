@@ -24,6 +24,11 @@ const BONES := "Head,Spine02,Spine01,Spine,Hips,LeftHand,RightHand,LeftArm,Right
 	set(v):
 		offset = v
 		emit_changed()
+## How it's turned on the bone, in degrees (a staff in a hand needs flipping to stand upright).
+@export var turn := Vector3.ZERO:
+	set(v):
+		turn = v
+		emit_changed()
 ## Its size in creature heights.
 @export_range(0.05, 3.0, 0.01) var size := 0.6:
 	set(v):

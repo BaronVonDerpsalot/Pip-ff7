@@ -4,7 +4,10 @@ Run by hand, not used by the game:
     python tools/voice/build_banks.py ../kept-assets/voice/raw [../kept-assets/voice/gibberish] assets/voice
 
 With several raw folders, a bank found in a later folder replaces the same bank from an earlier one
-(so gibberish takes replace the English ones of the same mood, and the noises carry over).
+(so newer takes replace older ones of the same mood, and the noises carry over).
+
+A folder with a manifest.json (made by tools/voice/recorder.html) holds one phrase per file. Its tones
+become phrase banks, played whole by Babble, and its "keep" words a bank of words that stay unmangled.
 
 For every character in assets/voice/presets.json it pitch- and formant-shifts each take
 (Praat's "Change gender", via parselmouth), cuts it into syllables (speech moods) or into
@@ -189,11 +192,43 @@ def write_bank(snd: parselmouth.Sound, units: list[dict], ogg: Path, gap: float 
     return index
 
 
+def phrase_folder(raw: Path) -> dict[str, list]:
+    """Banks from a recorder.html folder: {bank: [(Sound, units, kind)]}, one Sound per bank with the
+    phrases laid end to end, so the shift and the writing work as for long takes."""
+    takes = json.loads((raw / "manifest.json").read_text())["takes"]
+    by_tone: dict[str, list[dict]] = {}
+    for take in takes:
+        if take["tone"] != "roomtone" and (raw / take["file"]).exists():
+            by_tone.setdefault(take["tone"], []).append(take)
+    out = {}
+    for tone, items in by_tone.items():
+        pieces, units, at, sr = [], [], 0.0, 48000
+        for take in items:
+            snd = load(raw / take["file"])
+            sr = int(snd.sampling_frequency)
+            t, db = frames_db(snd)
+            loud = np.where(db > db.max() - 35)[0] if len(t) else []  # a short clip has no noise floor to measure
+            s, e = (max(0.0, t[loud[0]] - 0.03), min(snd.duration, t[loud[-1]] + 0.06)) if len(loud) else (0.0, snd.duration)
+            unit = {"s": at + s, "e": at + e, "text": take["text"], "question": "?" in take["text"]}
+            if tone == "keep":
+                unit["word"] = "".join(c for c in take["text"].lower() if c.isalnum())
+            units.append(unit)
+            pieces += [snd.values[0], np.zeros(int(sr * 0.3))]
+            at += snd.duration + 0.3
+        joined = parselmouth.Sound(np.concatenate(pieces), sampling_frequency=sr)
+        out[tone] = [(joined, units, "keep" if tone == "keep" else "phrases")]
+        print(f"{raw.name}: {tone} -> {len(units)} phrases")
+    return out
+
+
 def main() -> None:
     raws, out = [Path(a) for a in sys.argv[1:-1]], Path(sys.argv[-1])
     presets = json.loads((out / "presets.json").read_text())["characters"]
     sounds, cuts = {}, {}
     for raw in raws:
+        if (raw / "manifest.json").exists():
+            sounds.update(phrase_folder(raw))
+            continue
         found: dict[str, list] = {}
         for p in sorted(p for p in raw.iterdir() if p.suffix.lower() in (".m4a", ".wav", ".mp3", ".flac", ".ogg")):
             bank, speech = bank_for(p.stem)
@@ -205,6 +240,12 @@ def main() -> None:
         folder.mkdir(parents=True, exist_ok=True)
         summary = {"preset": preset, "banks": {}}
         for bank, takes_in_bank in sounds.items():
+            if len(takes_in_bank[0]) == 3:  # a phrase folder's bank, laid out already
+                snd, units, kind = takes_in_bank[0]
+                index = write_bank(shift(snd, preset), units, folder / f"{bank}.ogg", gap=0.3, fade=0.01)
+                (folder / f"{bank}.json").write_text(json.dumps({"kind": kind, "units": index}, indent=0))
+                summary["banks"][bank] = len(index)
+                continue
             units_all, parts = [], []
             for n, (snd, speech) in enumerate(takes_in_bank):
                 key = (bank, n)
