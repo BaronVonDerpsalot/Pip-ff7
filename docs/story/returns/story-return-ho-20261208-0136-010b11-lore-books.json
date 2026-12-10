@@ -1,0 +1,1004 @@
+{
+  "format": "story_room_return_v1",
+  "based_on": "ho-20261208-0136-010b11",
+  "fingerprint": "010b11a4",
+  "by": "Claude (Pip storyboard project, lore thread)",
+  "summary": "World filler, lore books: eighteen lootable lore books for Pip 2, each a placed scene (screen, spot, trigger read, copy book), carrying series lore (the Makings, the Spool, the Damp church, the Drowned Emperor, the cartographers, the Omission, the Wellfellow) and marsh lore from the foundation file. All brainstorm. Builds on story-return-ho-20261208-0136-010b11-lore-foundation.json; import that one first.",
+  "changes": [
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_three_makings_tadpoles",
+      "data": {
+        "title": "Lore book: The Three Makings, Explained for Tadpoles",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A children's catechism of the creation myth, written by a nervous frog schoolteacher. Retells canon without adding to it. See [[the_three_makings]], [[the_kilnfolk]], [[the_marrow]], [[the_brass_faithful]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h1_hut_interior_night_01",
+        "trigger": "read",
+        "at": "a picture book with chewed corners",
+        "spot": "on the shelf, between two jars",
+        "copy": "book",
+        "repeat": "always",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lb01p1",
+            "speaker": "",
+            "text": "THE THREE MAKINGS, Explained for Tadpoles. With Pictures. Please Do Not Eat the Pictures."
+          },
+          {
+            "k": "lb01p2",
+            "speaker": "",
+            "text": "Once there was nothing, and then there were the Hands. Nobody knows how many Hands. Do not ask Miss how many Hands."
+          },
+          {
+            "k": "lb01p3",
+            "speaker": "",
+            "text": "First the Hands made the world out of clay, like a pot. It was very soft and would not sit still, so they baked it. That is why the ground is hard and why you must not dig too deep, because it is still warm at the bottom."
+          },
+          {
+            "k": "lb01p4",
+            "speaker": "",
+            "text": "Then the Hands made a creature so big that it breathed for the whole world. Then it lay down. Some people say it is sleeping. Some people say it is not. We do not say which in this classroom."
+          },
+          {
+            "k": "lb01p5",
+            "speaker": "",
+            "text": "Then the Hands made the world out of brass, with engines to wind it and keep it ticking. Then the engines stopped, or went to sleep, or got built on. You will learn about that when you have legs."
+          },
+          {
+            "k": "lb01p6",
+            "speaker": "",
+            "text": "Then the Hands left. Nobody knows why. Some people say they are coming back to check on it, so always tidy your lily pad."
+          },
+          {
+            "k": "lb01p7",
+            "speaker": "",
+            "text": "QUESTIONS. 1. Which Making do you like best? (The answer is: all of them, equally, out loud.)"
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_bulratha_line_of_succession",
+      "data": {
+        "title": "Lore book: The Line of Succession of the Frogs of Monarch's Wallow",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A Frogmatist pamphlet, copied out by hand many times, proving every frog is minor royalty. Hangs off canon Frogmatist belief. See [[the_frogmatists]], [[the_drowned_emperor]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h1_frog_homes_day_01",
+        "trigger": "read",
+        "at": "a slim gilt pamphlet propped in a log-home window",
+        "spot": "in the round window of the second log home",
+        "copy": "book",
+        "repeat": "always",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lb02p1",
+            "speaker": "",
+            "text": "THE LINE OF SUCCESSION of the Frogs of Monarch's Wallow, Being a Complete and Conclusive Account. Thirty-First Printing."
+          },
+          {
+            "k": "lb02p2",
+            "speaker": "",
+            "text": "It is well known that His Most Submerged Majesty Gorbold the Undeniably Wet was a frog. The portrait is conclusive. The fly is in his mouth."
+          },
+          {
+            "k": "lb02p3",
+            "speaker": "",
+            "text": "It follows that every frog is descended from the Emperor, either directly, or sideways, or through a cousin, or in spirit."
+          },
+          {
+            "k": "lb02p4",
+            "speaker": "",
+            "text": "Therefore every frog is minor royalty. This has been accepted by all frogs, and not formally objected to by anybody else, which is the same thing."
+          },
+          {
+            "k": "lb02p5",
+            "speaker": "",
+            "text": "THE ORDER OF SUCCESSION is as follows: first, the eldest frog; then all the other frogs, equally; then tadpoles, in order of wriggle."
+          },
+          {
+            "k": "lb02p6",
+            "speaker": "",
+            "text": "Disputes of precedence between frogs shall be settled by comparing titles, and any title invented last Tuesday shall be void. (Every Tuesday is last Tuesday to somebody. This clause is under review.)"
+          },
+          {
+            "k": "lb02p7",
+            "speaker": "",
+            "text": "God save the Emperor, wherever he is, at whatever depth."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_saint_ondril_life",
+      "data": {
+        "title": "Lore book: A Life of Saint Ondril the Overflowing, in Gutters",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A pious hagiography from the Reformed Church of the Damp. Told with total sincerity; the canon detail that his promotion is unratified is handled as the Church's claim. See [[saint_ondril_the_overflowing]], [[reformed_church_of_the_damp]], [[the_most_damp_convocation]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h1_lane_washing_day_01",
+        "trigger": "read",
+        "at": "a damp hymnal left on an upturned bucket",
+        "spot": "on the bucket under the lowest washing line",
+        "copy": "book",
+        "repeat": "always",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lb03p1",
+            "speaker": "",
+            "text": "A LIFE OF SAINT ONDRIL THE OVERFLOWING, in Gutters. For reading aloud in a light drizzle."
+          },
+          {
+            "k": "lb03p2",
+            "speaker": "",
+            "text": "Ondril was a minor god of gutters, and he was good at it. No leaf ever blocked him twice. Every drip he was given, he passed on."
+          },
+          {
+            "k": "lb03p3",
+            "speaker": "",
+            "text": "One afternoon the senior gods stepped out, and the high heavens were left with nobody on the door. A great storm came, and it had to go somewhere, and Ondril was the only one who knew how to take it."
+          },
+          {
+            "k": "lb03p4",
+            "speaker": "",
+            "text": "He took all of it. He overflowed. When the senior gods came back, he was sitting in the high heavens, soaked, apologising, and nobody quite knew how to ask him to leave."
+          },
+          {
+            "k": "lb03p5",
+            "speaker": "",
+            "text": "The Most Damp Convocation have been meaning to ratify it. The Reformed Church holds that they did, long ago, and the paperwork is merely damp."
+          },
+          {
+            "k": "lb03p6",
+            "speaker": "",
+            "text": "PRAYER FOR A BLOCKED DRAIN: Ondril, who overflowed, flow on. Ondril, who was not invited, stay anyway. Amen, and mind the step."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_festival_programme",
+      "data": {
+        "title": "Lore book: The Festival Programme (Annotated by the Committee)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). The marsh festival's programme, with three committee squirrels arguing in the margins. Lists only the canon festival games and generic acts; no new plot. See [[marsh_festival]], [[the_treaty_of_wetfoot]], [[fennick_glissade]], [[lamplighters_rota]], [[the_tubfall]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h1_festival_games_dusk_01",
+        "trigger": "read",
+        "at": "a programme pinned to a stall post",
+        "spot": "on the post of the first stall in the row",
+        "copy": "book",
+        "repeat": "always",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lb04p1",
+            "speaker": "",
+            "text": "THE MARSH FESTIVAL. Official Programme. Approved by the Committee (two votes to one, one abstention)."
+          },
+          {
+            "k": "lb04p2",
+            "speaker": "",
+            "text": "Opening Address by the Chair, celebrating the anniversary of the Treaty of Wetfoot, which the marsh won. (Margin, different hand: \"it was a draw\". Third hand: \"it was not\".)"
+          },
+          {
+            "k": "lb04p3",
+            "speaker": "",
+            "text": "The Barrow Race. Entrants must bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond."
+          },
+          {
+            "k": "lb04p4",
+            "speaker": "",
+            "text": "The Lamplighters' Procession. Lamplighters will glow in time. Lamplighters who glow out of time will not be pointed at."
+          },
+          {
+            "k": "lb04p5",
+            "speaker": "",
+            "text": "The Overture, by the band, led by Fennick Glissade. (Margin: \"just the overture this year\". Second hand: \"it is always just the overture\".)"
+          },
+          {
+            "k": "lb04p6",
+            "speaker": "",
+            "text": "Please do not wake the Organ. Please do not wake the Organ. Please do not wake the Organ. (Margin: \"is three times too many?\" Reply: \"it is not\".)"
+          },
+          {
+            "k": "lb04p7",
+            "speaker": "",
+            "text": "Refreshments: berries, reed tea, and anything that fell from the sky, at your own risk."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_drowned_emperor_bubbles",
+      "data": {
+        "title": "Lore book: The Collected Bubbles of Gorbold the Undeniably Wet, Abridged",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). Selected decrees of the Drowned Emperor as interpreted by his Court of Bubble-Readers. In the Court's own voice, so never wrong. See [[the_drowned_emperor]], [[court_of_bubble_readers]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h1_market_day_01",
+        "trigger": "read",
+        "at": "a fat book for sale on a stall, with no price",
+        "spot": "on the rope-and-pots stall, under a stone to keep it shut",
+        "copy": "book",
+        "repeat": "always",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lb05p1",
+            "speaker": "",
+            "text": "THE COLLECTED BUBBLES of His Most Submerged Majesty Gorbold the Undeniably Wet, Emperor of All That Floats and Most That Doesn't. Abridged, to eleven hundred bubbles."
+          },
+          {
+            "k": "lb05p2",
+            "speaker": "",
+            "text": "Bubble the First (small, round): \"Let there be order.\" Interpreted by the Court, and never wrong."
+          },
+          {
+            "k": "lb05p3",
+            "speaker": "",
+            "text": "Bubble the Ninetieth (two, close together): \"Taxes are to be raised, and also lowered.\" Both were done, the same morning."
+          },
+          {
+            "k": "lb05p4",
+            "speaker": "",
+            "text": "Bubble the Four Hundredth (very slow): \"The lily is to be defended.\" Hence his title, Defender of the Lily. Nobody had attacked the lily, but nobody did afterwards, either."
+          },
+          {
+            "k": "lb05p5",
+            "speaker": "",
+            "text": "The Last Bubble (particularly large): interpreted by the Court as His Majesty's drowning. His reign continued exactly as before, as it had always been conducted underwater."
+          },
+          {
+            "k": "lb05p6",
+            "speaker": "",
+            "text": "A note from the Court: Bubbles continue to rise. The Court continues to read them. We have never been wrong, and we do not intend to start."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_puddle_wisdom",
+      "data": {
+        "title": "Lore book: Notes Toward a Theory of Puddles",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A found notebook by an amateur philosopher of the marsh. Pure flavour about puddles, sitting near the opening area. It doesn't touch the canon first-puddle gag. See [[house_of_fennimore_slough]], [[reformed_church_of_the_damp]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "m1_camp_night_01",
+        "trigger": "read",
+        "at": "a soggy notebook tucked in the reed bedding",
+        "spot": "in the hollow at the foot of the tree, under the reeds",
+        "copy": "book",
+        "repeat": "always",
+        "place": "monarchs_wallow",
+        "lines": [
+          {
+            "k": "lb06p1",
+            "speaker": "",
+            "text": "NOTES TOWARD A THEORY OF PUDDLES. Private. If found, please return to the puddle you found it in."
+          },
+          {
+            "k": "lb06p2",
+            "speaker": "",
+            "text": "Day one. A puddle is a small lake that has not yet made up its mind."
+          },
+          {
+            "k": "lb06p3",
+            "speaker": "",
+            "text": "Day four. Every puddle in the Wallow is said to be descended from the sacred puddle of Old Glumbury, in which the Mire-Regnant Kings stood to be crowned. I have measured several. None of them seem royal. One seemed a bit smug."
+          },
+          {
+            "k": "lb06p4",
+            "speaker": "",
+            "text": "Day nine. The Church of the Damp says damp is holy in moderation. I asked how much is moderation. They said, \"less than that\", and pointed at me."
+          },
+          {
+            "k": "lb06p5",
+            "speaker": "",
+            "text": "Day twelve. I have been standing in this puddle since day ten. I feel I am close to something."
+          },
+          {
+            "k": "lb06p6",
+            "speaker": "",
+            "text": "Day thirteen. It was a cold."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_war_wet_and_dry_songs",
+      "data": {
+        "title": "Lore book: Songs of the War of the Wet and the Dry",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A soldiers' songbook from the old war, found where the dry-land inspectors used to sit. Only the canon Treaty and the foundation's battles. See [[war_of_wet_and_dry]], [[the_treaty_of_wetfoot]], [[the_dry_tower]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r12_a_tower_stump_dusk_01",
+        "trigger": "read",
+        "at": "a cracked leather songbook on a stone ledge",
+        "spot": "on the ledge just inside the arched doorway",
+        "copy": "book",
+        "repeat": "always",
+        "place": "the_dry_tower",
+        "lines": [
+          {
+            "k": "lb07p1",
+            "speaker": "",
+            "text": "SONGS OF THE WAR OF THE WET AND THE DRY. Marching Songs, Lament Songs, and One Song About Socks."
+          },
+          {
+            "k": "lb07p2",
+            "speaker": "",
+            "text": "THE SIEGE OF THE DOORMAT (to be sung slowly): \"We stood before the mighty mat, / a winter long we stood, / we would not wipe, we would not wipe, / and so we stayed for good.\""
+          },
+          {
+            "k": "lb07p3",
+            "speaker": "",
+            "text": "SODDEN FORD (to be sung standing in water): \"Who steps out first has lost the day, / so no one stepped at all. / Three weeks we stood, and then we found / we'd quite forgot the war.\""
+          },
+          {
+            "k": "lb07p4",
+            "speaker": "",
+            "text": "THE TOWEL RAIDS (dry-land song, quietly): \"We took their towels in the night, / we took them every one. / They did not notice for a month. / We felt a bit undone.\""
+          },
+          {
+            "k": "lb07p5",
+            "speaker": "",
+            "text": "THE LONG PUDDLE: there is no song for the Long Puddle. The page is blank, except for one line in pencil: \"you had to be there.\""
+          },
+          {
+            "k": "lb07p6",
+            "speaker": "",
+            "text": "THE TREATY (sung by both sides, with different words, at the same time, every year)."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_surveyor_true_shape",
+      "data": {
+        "title": "Lore book: Field Notes of a Surveyor of the True Shape: The Wallow, and How It Made Me Feel",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A Brotherhood of the True Shape surveyor's sketchbook, dropped on the wooded route. Draws places by how they feel, per canon. See [[brotherhood_of_the_true_shape]], [[worshipful_company_of_the_straight_line]], [[wallow_causeway]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r12_b_root_bridges_midday_01",
+        "trigger": "read",
+        "at": "a sketchbook wedged in a root arch",
+        "spot": "in the crook of the second root arch, above the waterline",
+        "copy": "book",
+        "repeat": "always",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "lb08p1",
+            "speaker": "",
+            "text": "FIELD NOTES of a Surveyor of the Brotherhood of the True Shape. Region: the Wallow. Feeling: various."
+          },
+          {
+            "k": "lb08p2",
+            "speaker": "",
+            "text": "The wood. Drawn here at roughly four times its measured size, because it is four times as large on the inside, emotionally."
+          },
+          {
+            "k": "lb08p3",
+            "speaker": "",
+            "text": "The causeway (from a distance). A thin nervous line. I have drawn it trembling. It is trembling."
+          },
+          {
+            "k": "lb08p4",
+            "speaker": "",
+            "text": "The lily flats. Drawn as a smile. I do not know why. I stand by it."
+          },
+          {
+            "k": "lb08p5",
+            "speaker": "",
+            "text": "Encountered a surveyor of the Straight Line, measuring a root. He told me the wood was \"an ordinary wood of ordinary size\". I have drawn him very small."
+          },
+          {
+            "k": "lb08p6",
+            "speaker": "",
+            "text": "Final sketch: a map of the whole Wallow, as it truly is. It is mostly a feeling of damp socks, with a song in the middle."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_straight_line_survey",
+      "data": {
+        "title": "Lore book: Measured Survey of the Wallow Causeway",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). The Worshipful Company of the Straight Line's dry, exact rebuttal, on the causeway route. Pairs with the True Shape notes. See [[worshipful_company_of_the_straight_line]], [[the_cartographers_war]], [[wallow_causeway]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r12_a_causeway_midday_01",
+        "trigger": "read",
+        "at": "a tidy ledger in an oilcloth wrapper",
+        "spot": "on the dry end of the three planks across the gap",
+        "copy": "book",
+        "repeat": "always",
+        "place": "wallow_causeway",
+        "lines": [
+          {
+            "k": "lb09p1",
+            "speaker": "",
+            "text": "MEASURED SURVEY OF THE WALLOW CAUSEWAY. Worshipful Company of the Straight Line. All figures exact."
+          },
+          {
+            "k": "lb09p2",
+            "speaker": "",
+            "text": "Length of causeway: two hundred and twelve chains, exactly, when laid. Length now: disputed by the marsh."
+          },
+          {
+            "k": "lb09p3",
+            "speaker": "",
+            "text": "Straightness: perfect, as laid. The causeway has since been moved by the marsh, which is not authorised to move it."
+          },
+          {
+            "k": "lb09p4",
+            "speaker": "",
+            "text": "Height of the hill at the far end: eleven feet short of a hill. Recorded as a mound. (The Brotherhood records it as a mountain. See: the Cartographers' War. See: everything.)"
+          },
+          {
+            "k": "lb09p5",
+            "speaker": "",
+            "text": "Posts: one per chain. Each notched to the depth of one thumb's width. The thumb used was the Surveyor-General's, which is the correct thumb."
+          },
+          {
+            "k": "lb09p6",
+            "speaker": "",
+            "text": "Remarks: none. The Company does not make remarks. (This remark has been struck through.)"
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_spool_traveller",
+      "data": {
+        "title": "Lore book: A Traveller's Account of the Spool, Before",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). An old travel book about the Spool, as a living city before the Third Unspooling. Retells canon (layers, the moth in the core, winding by order of the King), adding street-level colour only. See [[the_spool]], [[the_order_of_the_spool]], [[king_mothrag]], [[the_moth_in_the_spool]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r12_d_camp_night_01",
+        "trigger": "read",
+        "at": "a travel book with a ribbon marker",
+        "spot": "on the low broken wall by the lean-to",
+        "copy": "book",
+        "repeat": "always",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "lb10p1",
+            "speaker": "",
+            "text": "A TRAVELLER'S ACCOUNT OF THE SPOOL, being the true record of one who walked its windings, before the Third Unspooling."
+          },
+          {
+            "k": "lb10p2",
+            "speaker": "",
+            "text": "You do not arrive at the Spool. You go round it, and round it, and the street keeps going up. By the second day the houses on your left are the houses you passed on the first day, but higher."
+          },
+          {
+            "k": "lb10p3",
+            "speaker": "",
+            "text": "The people name themselves by layer. Outer Wind are traders and loud. Middle Wind are clerks. Inner Wind do not come out much, and speak quietly, as you would if you lived that close to a god."
+          },
+          {
+            "k": "lb10p4",
+            "speaker": "",
+            "text": "Every evening the winders of the Order go round with oil and long keys, and wind a little, by order of the King. I asked to see the King. They were very polite about it."
+          },
+          {
+            "k": "lb10p5",
+            "speaker": "",
+            "text": "At night, if you put your ear to the cobbles, you can hear something ticking, very slowly, a long way down. The locals tell you not to. Then they do it themselves when they think you've gone."
+          },
+          {
+            "k": "lb10p6",
+            "speaker": "",
+            "text": "I left on the morning of the eleventh day. I have not been back. I hear nobody has."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_sluice_log",
+      "data": {
+        "title": "Lore book: The Sluice Log, Volume Two Hundred and Six",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A Keeper's waterproof logbook, written very small. Flavour for the tides mechanic. Stops before the hypnosis without explaining it. See [[keepers_of_the_sluice]], [[bartholomew_lodgemoor]], [[court_of_bubble_readers]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h2_sluice_interior_day_01",
+        "trigger": "read",
+        "at": "a small waterproof ledger hanging on a nail",
+        "spot": "on the nail beside lever number one",
+        "copy": "book",
+        "repeat": "always",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "lb11p1",
+            "speaker": "",
+            "text": "THE SLUICE LOG. Volume Two Hundred and Six. Keeper's hand only. Not too high. Not too low. Not on a whim. Not for a cousin."
+          },
+          {
+            "k": "lb11p2",
+            "speaker": "",
+            "text": "Gate two, up a hand. The Archduke's side thanks me. The Grand Duchess's side informs me I have taken a side."
+          },
+          {
+            "k": "lb11p3",
+            "speaker": "",
+            "text": "Gate two, down a hand. The Grand Duchess's side thanks me. The Archduke's side informs me I have taken a side."
+          },
+          {
+            "k": "lb11p4",
+            "speaker": "",
+            "text": "Gate two left exactly where it was. Both sides inform me I have taken a side."
+          },
+          {
+            "k": "lb11p5",
+            "speaker": "",
+            "text": "Bubble-Readers report a high tide this afternoon. No tide this afternoon. Bubble-Readers report it was not that tide."
+          },
+          {
+            "k": "lb11p6",
+            "speaker": "",
+            "text": "Gate three sticking. Oiled it. Gate three sticking. Oiled it. Gate three sticking. The rest of the page is just the word \"oiled\", and then nothing."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_bubble_register",
+      "data": {
+        "title": "Lore book: The Bubble Register: Tide Forecasts for the Year",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). The Court of Bubble-Readers' annual tide forecast, all of it accurate by their definition. Hub 2 flavour. See [[court_of_bubble_readers]], [[the_breathing_marsh]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h2_lookout_dusk_01",
+        "trigger": "read",
+        "at": "a damp almanac on the stool",
+        "spot": "on the stool at the edge of the lookout platform",
+        "copy": "book",
+        "repeat": "always",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "lb12p1",
+            "speaker": "",
+            "text": "THE BUBBLE REGISTER. Tide Forecasts for the Year, as read by the Court of Bubble-Readers from the breath of the marsh. Never wrong."
+          },
+          {
+            "k": "lb12p2",
+            "speaker": "",
+            "text": "Spring: tides. Some high, some low, some in between. Readers advise keeping boats tied to the window."
+          },
+          {
+            "k": "lb12p3",
+            "speaker": "",
+            "text": "Summer: tides, as before, but warmer. A bubble the size of a hat was read on midsummer's morning. Its meaning is reserved."
+          },
+          {
+            "k": "lb12p4",
+            "speaker": "",
+            "text": "Autumn: the marsh will breathe out. Then in. The Court is confident."
+          },
+          {
+            "k": "lb12p5",
+            "speaker": "",
+            "text": "Winter: tides, or ice. The Court will inform you which, afterwards."
+          },
+          {
+            "k": "lb12p6",
+            "speaker": "",
+            "text": "Appendix: a list of tides that did not arrive, with the Court's ruling on each. Every ruling is \"not that tide\"."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_marrow_hymn",
+      "data": {
+        "title": "Lore book: Hymns for the Quiet Breath",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A Marrow hymn book, left by a pilgrim who came to listen to the breathing marsh. The Marrow's canon belief (the Flesh is only sleeping) applied to the tides as a claim. See [[the_marrow]], [[the_spine_of_the_world]], [[the_breathing_marsh]], [[the_three_makings]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h2_drowned_rooftops_day_01",
+        "trigger": "read",
+        "at": "a small hymnbook tied shut with string",
+        "spot": "on the last plank of the rooftop walkway, by the rope rail",
+        "copy": "book",
+        "repeat": "always",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "lb13p1",
+            "speaker": "",
+            "text": "HYMNS FOR THE QUIET BREATH. For pilgrims of the Marrow, far from the Spine. To be sung under the breath, or not at all."
+          },
+          {
+            "k": "lb13p2",
+            "speaker": "",
+            "text": "Hymn the First: \"Hush, for it sleeps. / Hush, for it breathes. / Hush, for it has not finished, / and neither have we.\""
+          },
+          {
+            "k": "lb13p3",
+            "speaker": "",
+            "text": "Hymn the Fourth (for tides): \"Out goes the water, and we do not wake it. / In comes the water, and we do not wake it. / We are very good at not waking it.\""
+          },
+          {
+            "k": "lb13p4",
+            "speaker": "",
+            "text": "A note in the margin, by the pilgrim: \"Came to hear the marsh breathe. Certain it is a lung. Locals say it's just tides. Locals are very loud.\""
+          },
+          {
+            "k": "lb13p5",
+            "speaker": "",
+            "text": "A second note: \"A frog has told me it is a frog holding its breath for a bet. I have asked him not to say so near the water.\""
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_old_wellfellow_accounts",
+      "data": {
+        "title": "Lore book: On the Old Wellfellow: An Investigation",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A failed investigation into the canon figure at the bottom of every well. Placed in hub 2, well away from the mystery well screen, and explains nothing. See [[the_old_wellfellow]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "h2_drowned_interior_day_01",
+        "trigger": "read",
+        "at": "a book on top of the stack of rescued belongings",
+        "spot": "on top of the basket at the top of the dry stack",
+        "copy": "book",
+        "repeat": "always",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "lb14p1",
+            "speaker": "",
+            "text": "ON THE OLD WELLFELLOW: An Investigation. By a Scholar of Wells, who would like it noted he was very thorough."
+          },
+          {
+            "k": "lb14p2",
+            "speaker": "",
+            "text": "Every well in the lands is his. Nobody has ever seen him. He accepts coins and grants nothing. These are the facts. I set out to find more."
+          },
+          {
+            "k": "lb14p3",
+            "speaker": "",
+            "text": "Week one. Lowered a lantern into the well. Lantern came back. Nothing else."
+          },
+          {
+            "k": "lb14p4",
+            "speaker": "",
+            "text": "Week three. Lowered a polite letter requesting an interview. Letter did not come back. Encouraging."
+          },
+          {
+            "k": "lb14p5",
+            "speaker": "",
+            "text": "Week six. Lowered a coin, as an opening offer. Nothing granted. Consistent with the literature."
+          },
+          {
+            "k": "lb14p6",
+            "speaker": "",
+            "text": "Conclusion: half the lands say he's saving up, and half say he's spending it. I can now confirm that he has at least one more coin than he did."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_convocation_minutes",
+      "data": {
+        "title": "Lore book: Minutes of the Most Damp Convocation (Extract)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A leaked page of the gods' deadlocked committee minutes, found at the orchard press house. The canon deadlock over a fourth vote, played straight. See [[the_most_damp_convocation]], [[saint_ondril_the_overflowing]], [[third_unspooling_of_king_mothrag]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r23_a_press_house_day_01",
+        "trigger": "read",
+        "at": "a single tall page, framed, hanging crooked",
+        "spot": "on the wall beside the press, under the fallen roof",
+        "copy": "book",
+        "repeat": "always",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "lb15p1",
+            "speaker": "",
+            "text": "MINUTES OF THE MOST DAMP CONVOCATION. Extract. Session continuing."
+          },
+          {
+            "k": "lb15p2",
+            "speaker": "",
+            "text": "Present: all the gods of the marsh, or their representatives, or a damp patch where one of them was sitting."
+          },
+          {
+            "k": "lb15p3",
+            "speaker": "",
+            "text": "Item one: whether to hold a fourth vote on the matter of the Third Unspooling. Motion to vote on whether to vote. Deadlocked."
+          },
+          {
+            "k": "lb15p4",
+            "speaker": "",
+            "text": "Item two: the ratification of Saint Ondril the Overflowing. Deferred until item one is resolved."
+          },
+          {
+            "k": "lb15p5",
+            "speaker": "",
+            "text": "Item three: a complaint that the meeting has been going on for some centuries. Deferred until item one is resolved."
+          },
+          {
+            "k": "lb15p6",
+            "speaker": "",
+            "text": "Any other business: a motion to adjourn. Nobody seconded it. Nobody wanted to be the first to leave."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_omission_tourist",
+      "data": {
+        "title": "Lore book: Welcome to the Omission (Which Isn't Anywhere)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). A smug tourist leaflet from the province that isn't on any map. Only canon facts about the Omitted; the future-game branching hook is untouched. See [[the_omission]], [[the_cartographers_war]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r23_b_clearing_day_01",
+        "trigger": "read",
+        "at": "a folded leaflet weighed down with a pebble",
+        "spot": "on the stone bench, under a pebble",
+        "copy": "book",
+        "repeat": "always",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "lb16p1",
+            "speaker": "",
+            "text": "WELCOME TO THE OMISSION. You are not here. Nobody is. That is the whole point."
+          },
+          {
+            "k": "lb16p2",
+            "speaker": "",
+            "text": "After the Cartographers' War, both sides published their final maps, and we were on neither. We have never been happier."
+          },
+          {
+            "k": "lb16p3",
+            "speaker": "",
+            "text": "We pay no taxes, because there is nobody to send the bill to. We get no post, for the same reason, and we don't miss it."
+          },
+          {
+            "k": "lb16p4",
+            "speaker": "",
+            "text": "Our flag is blank. Our anthem is a long, dignified silence. Our national festival is Not Being Anywhere, held every year, nowhere."
+          },
+          {
+            "k": "lb16p5",
+            "speaker": "",
+            "text": "VISITORS please note: surveyors from both guilds are camped on our border. Do not let them draw you. If they draw you, you exist, and if you exist, you are taxed."
+          },
+          {
+            "k": "lb16p6",
+            "speaker": "",
+            "text": "Warmly, the Omitted."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_order_of_spool_winding",
+      "data": {
+        "title": "Lore book: The Winder's Manual of the Order of the Spool",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). An Order of the Spool manual, left at a camp on the road. It shows the Order's canon split and their wish for the Winding key back, without placing the key. See [[the_order_of_the_spool]], [[the_second_unspooling]], [[winding_key]], [[king_mothrag]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r23_d_camp_night_01",
+        "trigger": "read",
+        "at": "a brass-cornered manual on the fallen log",
+        "spot": "on the fallen log by the fire ring",
+        "copy": "book",
+        "repeat": "always",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "lb17p1",
+            "speaker": "",
+            "text": "THE WINDER'S MANUAL. Order of the Spool. Issued by order of King Mothrag, whom you will not be meeting."
+          },
+          {
+            "k": "lb17p2",
+            "speaker": "",
+            "text": "Rule one: wind slowly. Rule two: wind carefully. Rule three: if you hear ticking, you are doing it right. Rule four: if the ticking stops, stop winding and leave quietly."
+          },
+          {
+            "k": "lb17p3",
+            "speaker": "",
+            "text": "On the Second Unspooling: it did not happen. Do not discuss it. If asked, say it did not happen in a calm voice."
+          },
+          {
+            "k": "lb17p4",
+            "speaker": "",
+            "text": "On the Fourth Unspooling: it is due. Winders of the upper bench are to hasten it. Winders of the lower bench are to prevent it. Both benches are to share the oil."
+          },
+          {
+            "k": "lb17p5",
+            "speaker": "",
+            "text": "LOST PROPERTY: one Winding key, huge, rusted. If found, return to the Order. No questions will be asked. (Several questions will be asked.)"
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "book_garden_show_rules",
+      "data": {
+        "title": "Lore book: The Rules of the Garden Show, Pages 410 to 414",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Lootable lore book ([[rule_lore_books]]). Five loose pages from Judge Fitchwell's thousand-page rulebook, for the road into hub 3. Uses the canon rules 412 and 413 and the otter ban. See [[the_garden_show]], [[judge_ermine_fitchwell]], [[gastropod_hargreaves]]. Who reads books to Pip isn't settled, so every page is narration.",
+        "tags": [
+          "world-filler",
+          "lore-book"
+        ],
+        "screen": "r23_d_shed_day_01",
+        "trigger": "read",
+        "at": "a sheaf of pages under the folded blanket",
+        "spot": "on the bench out front, under the folded blanket",
+        "copy": "book",
+        "repeat": "always",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "lb18p1",
+            "speaker": "",
+            "text": "THE RULES OF THE GARDEN SHOW. Pages 410 to 414 of 1,000. Compiled, and mostly written, by the Judge."
+          },
+          {
+            "k": "lb18p2",
+            "speaker": "",
+            "text": "Rule 410: a marrow shall be judged on size, shape, colour, and dignity."
+          },
+          {
+            "k": "lb18p3",
+            "speaker": "",
+            "text": "Rule 411: no entrant shall eat their own entry before judging, or anyone else's entry at any time. (See the slug question, appendix nine.)"
+          },
+          {
+            "k": "lb18p4",
+            "speaker": "",
+            "text": "Rule 412: any item found in the show grounds shall be confiscated by the Judge."
+          },
+          {
+            "k": "lb18p5",
+            "speaker": "",
+            "text": "Rule 413: any item confiscated under Rule 412 shall be returned to its finder by the Judge, with a look."
+          },
+          {
+            "k": "lb18p6",
+            "speaker": "",
+            "text": "Rule 414: otters are not permitted to enter. This rule is self-evidently necessary. Anyone who asks why is themselves under suspicion of being an otter."
+          }
+        ]
+      },
+      "why": "A lore book carrying series or marsh backstory, placed on a Pip 2 screen."
+    }
+  ]
+}
