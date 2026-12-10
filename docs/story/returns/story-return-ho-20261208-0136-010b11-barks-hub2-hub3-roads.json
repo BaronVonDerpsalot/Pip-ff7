@@ -1,0 +1,3060 @@
+{
+  "format": "story_room_return_v1",
+  "based_on": "ho-20261208-0136-010b11",
+  "fingerprint": "010b11a4",
+  "by": "Claude (Pip storyboard project, barks thread for hub 2, hub 3 and the roads)",
+  "summary": "World filler, barks for hub 2 (the stilt village), the two roads (hub 1 to 2, hub 2 to 3) and hub 3 (the garden village). Eight brainstorm lore records (the stilt folk and garden folk as generic speakers, the Stuck Tide, stilt-raising, the raft market's customs, the Tide Bell, the garden wall, the Outer Gardens), nineteen new minor characters with hooks, and bark sets placed with screen, trigger talk, copy bark, repeat cycle. No barks on the mystery screens (the signs-examine batch carries those rumours). Canon quest-givers and quest dialogue are untouched; nothing canon is changed. Builds on story-return-ho-20261208-0136-010b11-lore-foundation.json; import that one first.",
+  "changes": [
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "stilt_folk",
+      "data": {
+        "name": "The stilt folk",
+        "kind": "faction",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "The people of [[stilt_village]]: frogs, toads, water voles, a few beavers and a great many otters, living in tall tarred huts on the [[the_breathing_marsh]]. They keep time by the marsh's breath, not the Organ's, and count in tides; the Wallow's Breaths they dismiss as \"somebody else's snoring\" ([[wallow_reckoning]]). They tie their boats to their windows, keep a ladder that reaches the mud and another that reaches the water, and say \"it'll be back\" about almost everything ([[marsh_sayings]]). Greeting: \"Head above it.\" Reply: \"And you.\" A stilt-folk family is as proud of its stilts as other families are of their ancestors, which in the stilt village is the same thing ([[stilt_raising]]). The generic speaker for unnamed villagers in hub 2.",
+        "claims": [
+          {
+            "k": "stilt1",
+            "text": "The village was here first. The marsh came along afterwards to see what the fuss was about.",
+            "by": [
+              "the very old"
+            ]
+          },
+          {
+            "k": "stilt2",
+            "text": "The stilt folk went up on stilts to get away from the marsh folk, and it worked.",
+            "by": [
+              "marsh_folk_of_monarchs_wallow"
+            ]
+          }
+        ]
+      },
+      "why": "A generic speaker for hub 2's unnamed villagers, the way marsh_folk_of_monarchs_wallow works in hub 1. The signs-examine batch uses this id too."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_stuck_tide",
+      "data": {
+        "name": "The Stuck Tide",
+        "kind": "event",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "What the [[stilt_folk]] call the present trouble: since the sluice gates jammed with a purple-black muck nobody can name, the tide comes in on one side of the village and won't leave, and goes out on the other and won't come back ([[hub_2_the_stilt_village]]). The flooded side calls it the Stuck Tide. The beached side calls it the Long Low. Each side regards the other's name as an insult, and each blames the other's frog ([[archduke_croaksworth]], [[grand_duchess_spawnbury]]). The [[court_of_bubble_readers]] has read every tide since as arriving on time, and has explained that the tide which failed to arrive was not that tide.",
+        "claims": [
+          {
+            "k": "stuck1",
+            "text": "The Grand Duchess hoarded the water out of spite.",
+            "by": [
+              "the beached side"
+            ]
+          },
+          {
+            "k": "stuck2",
+            "text": "The Archduke drained the village to make his side look taller.",
+            "by": [
+              "the flooded side"
+            ]
+          },
+          {
+            "k": "stuck3",
+            "text": "There is no Stuck Tide. There is merely a tide that has not finished arriving.",
+            "by": [
+              "court_of_bubble_readers"
+            ]
+          },
+          {
+            "k": "stuck4",
+            "text": "It's the gates. It's obviously the gates. Somebody go and look at the gates.",
+            "by": [
+              "a few tired beavers"
+            ]
+          }
+        ]
+      },
+      "why": "Gives every hub 2 villager the same big event to gossip about, in their own words, without explaining the muck."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "stilt_raising",
+      "data": {
+        "name": "Stilt-raising",
+        "kind": "lore",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "The stilt village's oldest custom. When something worth remembering happens to a family (a birth, a wedding, a boat that didn't sink) the family lifts its hut and adds a length to every stilt. So a hut's height is its family history, read from the mud upward, and each length is carved with what it was for. To ask how tall someone's family is counts as polite; to ask how many lengths were added for weddings does not. Lengths are added on a Raising Day, when the whole street turns out with poles and ropes, the family stands inside the hut to keep it steady, and everybody shouts \"Up she goes!\" at the same moment, before the Third Unspooling and ever since. A family that has fallen on hard times is said to be \"short on stilts\". Taking a length away is unheard of and would require a meeting.",
+        "claims": [
+          {
+            "k": "raise1",
+            "text": "The tallest families are the oldest.",
+            "by": [
+              "the tall families"
+            ]
+          },
+          {
+            "k": "raise2",
+            "text": "The tallest families just have more weddings.",
+            "by": [
+              "everybody else"
+            ]
+          },
+          {
+            "k": "raise3",
+            "text": "Stilt-raising was invented by a beaver who happened to have a lot of spare stilts.",
+            "by": [
+              "a few cynical toads"
+            ]
+          }
+        ]
+      },
+      "why": "A custom the stilt folk can be proud of and argue about, which also explains why the huts are so tall."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "raft_market_customs",
+      "data": {
+        "name": "The customs of the raft market",
+        "kind": "lore",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "The stilt village's market floats ([[stilt_folk]]). Its rules, older than anyone can account for: a raft that touches mud is closed for the day; nothing is sold dry, so even the rope is dipped before it changes hands; and a price is settled by holding your breath. Buyer and seller name their prices, breathe in together, and whoever lets go first pays the other's price. The stilt folk can hold their breath for a very long time, and visitors cannot, which is why visitors pay full price. Payment is in [[lollies]], which the market keeps in a jar of water so they don't dry out. Since [[the_stuck_tide]], half the market's rafts are sitting on the mud and closed, and the other half are open and floating somewhere they shouldn't be.",
+        "claims": [
+          {
+            "k": "raft1",
+            "text": "The breath-holding rule was brought in by an otter who could hold his for an afternoon.",
+            "by": [
+              "the stallholders"
+            ]
+          },
+          {
+            "k": "raft2",
+            "text": "It was brought in by the Court, who wanted haggling to be quieter.",
+            "by": [
+              "court_of_bubble_readers"
+            ]
+          }
+        ]
+      },
+      "why": "Placed colour for h2_drowned_market_day_01 and its stallholders."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_tide_bell",
+      "data": {
+        "name": "The Tide Bell",
+        "kind": "place",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "The tall bell tower in the middle of [[stilt_village]] (h2_tide_bell_dusk_01). The [[court_of_bubble_readers]] ring it when they have read a tide coming. Everybody else rings it when the tide actually arrives. So it rings twice a tide, and the stilt folk set their dinners by the second ring. The painted marks up its legs show the heights of famous tides; the highest is labelled \"THE GREAT WET (WE THINK)\". Since [[the_stuck_tide]] the bell has been rung once a tide by the Court and not at all by anyone else, which the Court considers a great improvement.",
+        "claims": [
+          {
+            "k": "bell1",
+            "text": "The bell was cast from the Drowned Emperor's bath.",
+            "by": [
+              "the_frogmatists"
+            ]
+          },
+          {
+            "k": "bell2",
+            "text": "The bell was cast from a perfectly ordinary bell.",
+            "by": [
+              "the bell-ringers"
+            ]
+          }
+        ],
+        "within": "stilt_village"
+      },
+      "why": "A landmark NPCs can mention; the screen itself stays empty."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "garden_folk",
+      "data": {
+        "name": "The garden folk",
+        "kind": "faction",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "The people of [[garden_village]]: rabbits, voles, hedgehogs, moles, beetles and a good many snails, plus the stoat [[judge_ermine_fitchwell]], the slug [[gastropod_hargreaves]] and the tortoise [[venerable_shellingham]]. Their village is the first dry ground past the marsh, and they live by a compromise they call the Watering Neutrality: wet soil, dry feet. In the [[war_of_wet_and_dry]] they claimed not to take sides, because a garden needs both. They wipe their feet twice at the gate, once each way, under a custom that predates [[the_treaty_of_wetfoot]]. Everything in the village is judged, sooner or later, under the rules of [[the_garden_show]]. Greeting: \"Coming on nicely.\" Reply: \"Can't complain.\" (They can, and do.) The generic speaker for unnamed villagers in hub 3.",
+        "claims": [
+          {
+            "k": "gard1",
+            "text": "We were neutral.",
+            "by": [
+              "garden_folk"
+            ]
+          },
+          {
+            "k": "gard2",
+            "text": "They were neutral in the sense that they sold doormats to the dry and buckets to the wet.",
+            "by": [
+              "the marsh",
+              "the dry lands"
+            ]
+          }
+        ]
+      },
+      "why": "A generic speaker for hub 3's unnamed villagers. The signs-examine batch uses this id too."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_garden_wall",
+      "data": {
+        "name": "The garden wall",
+        "kind": "place",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "The high stone wall round [[garden_village]], covered from end to end in vines, ivy and flowers. The garden folk insist it was built to keep the garden in, not anyone out. By custom every winner at [[the_garden_show]] plants one climber on it, so the wall is the village's honours roll, and an old gardener can walk along it naming every champion back to the turnip that won the first show. There is no climber for the Otter Category. The gate is opened at dawn and shut at dusk by a gatekeeper who checks that feet have been wiped both ways ([[garden_folk]]).",
+        "claims": [
+          {
+            "k": "wall1",
+            "text": "The wall is older than the village. The village was built to give it something to go round.",
+            "by": [
+              "the old moles"
+            ]
+          },
+          {
+            "k": "wall2",
+            "text": "The wall was built the spring after the first show, to keep the judging private.",
+            "by": [
+              "most gardeners"
+            ]
+          }
+        ],
+        "within": "garden_village"
+      },
+      "why": "Lore for the wall that the road's last screens and the hub screen both show."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "the_outer_gardens",
+      "data": {
+        "name": "The Outer Gardens",
+        "kind": "lore",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler"
+        ],
+        "body": "The wild orchard, the overgrown terraces and the great bramble on the road up from the marsh ([[road_h2_h3]]) were once the garden village's outer gardens, worked and entered at [[the_garden_show]] like everything inside the wall. At some point the village drew back behind [[the_garden_wall]] and let them go wild. Nobody agrees why, and the garden folk change the subject. The orchard still fruits, the press house still smells of cider, and the old terraces still grow herbs nobody planted. A few stubborn folk still tend bits of it, without entering anything.",
+        "claims": [
+          {
+            "k": "outer1",
+            "text": "The village gave up the outer gardens because of the otters.",
+            "by": [
+              "children"
+            ]
+          },
+          {
+            "k": "outer2",
+            "text": "Rule 311 restricted show entries to inside the wall, and nobody can grow anything they're not allowed to enter.",
+            "by": [
+              "judge_ermine_fitchwell"
+            ]
+          },
+          {
+            "k": "outer3",
+            "text": "The terraces got above themselves.",
+            "by": [
+              "the old moles"
+            ]
+          },
+          {
+            "k": "outer4",
+            "text": "Nobody gave anything up. The gardens just walked off one night, slowly.",
+            "by": [
+              "the_frogmatists"
+            ]
+          }
+        ]
+      },
+      "why": "Gives the road between hub 2 and hub 3 one shared bit of history, so its travellers and squatters have something to disagree about."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "bellweather_ploop",
+      "data": {
+        "name": "Bellweather Ploop",
+        "kind": "character",
+        "minor": true,
+        "place": "stilt_village",
+        "hook": {
+          "type": "affiliation",
+          "text": "The youngest Bubble-Reader of the Court. He has never once been wrong, and it is starting to worry him.",
+          "on": "court_of_bubble_readers"
+        },
+        "body": "A young frog of the [[court_of_bubble_readers]], who sits on the bench where three rope walkways meet and reads the bubbles in his teacup when there's no mud handy. Earnest, anxious, and the only member of the Court who looks out of the window to check.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "The bench villager on h2_rope_walkways_day_01, given a name and the Court's official line."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "ottoline_varge",
+      "data": {
+        "name": "Ottoline Varge",
+        "kind": "character",
+        "minor": true,
+        "place": "stilt_village",
+        "hook": {
+          "type": "grudge",
+          "text": "Has entered the same boat in the Garden Show's Otter Category nine years running. Nine Participant rosettes, all nailed to the hull.",
+          "on": "the_garden_show"
+        },
+        "body": "An otter boatbuilder at the stilt village boatyard. Her boats float, which is more than the Garden Show will admit about anything she enters. She hasn't met [[judge_ermine_fitchwell]] face to face in years and would like to.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "Gives hub 2's boatyard a named builder, and lets the stilt village set up hub 3's otter joke from the otters' side before Pip meets Fitchwell."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "pessimy_drabwick",
+      "data": {
+        "name": "Pessimy Drabwick",
+        "kind": "character",
+        "minor": true,
+        "place": "stilt_village",
+        "hook": {
+          "type": "hobby",
+          "text": "Bottles a jar of every tide and labels it. Has a whole shelf of the Stuck Tide that she won't sell, in case it turns out to be valuable."
+        },
+        "body": "A water vole with a raft stall of jars at the raft market. She sells marsh water by vintage and talks about it the way other folk talk about cheese.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named stallholder for h2_drowned_market_day_01."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "lord_lesser_fenwhistle",
+      "data": {
+        "name": "Lord Lesser Fenwhistle",
+        "kind": "character",
+        "minor": true,
+        "place": "stilt_village",
+        "hook": {
+          "type": "affiliation",
+          "text": "Warden of the Lower Ladder, a title granted by the Archduke last Tuesday. He has been practising saying it.",
+          "on": "archduke_croaksworth"
+        },
+        "body": "A frog on the beached side who leans out of his doorway, far above the mud, on [[archduke_croaksworth]]'s side of every argument. His ladder stops a long way short of the ground, which he describes as \"exclusive\".",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A beached-side voice who backs Croaksworth, so the feud has supporters without touching the cousins' own lines."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "dame_pondora_swill",
+      "data": {
+        "name": "Dame Pondora Swill",
+        "kind": "character",
+        "minor": true,
+        "place": "stilt_village",
+        "hook": {
+          "type": "affiliation",
+          "text": "Lady-in-Waiting to the Grand Duchess for forty years. She has started to wonder what for.",
+          "on": "grand_duchess_spawnbury"
+        },
+        "body": "An elderly toad on the flooded side who sits on her doorstep with her feet in the water and her handbag on her knees, on [[grand_duchess_spawnbury]]'s side of every argument, mostly.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A flooded-side voice who backs Spawnbury, so the feud has supporters without touching the cousins' own lines."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "pell_rafterly",
+      "data": {
+        "name": "Pell Rafterly",
+        "kind": "character",
+        "minor": true,
+        "place": "stilt_village",
+        "hook": {
+          "type": "hobby",
+          "text": "Laid the rooftop walkways himself and has an opinion about every chimney in the village. Most of the opinions are low."
+        },
+        "body": "A squirrel who has lived on the roofs since [[the_stuck_tide]] and sees no reason to come down. \"Up's quicker\" ([[marsh_sayings]]).",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named voice for h2_drowned_rooftops_day_01, the only dry route on the flooded side."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "surveyor_plumb",
+      "data": {
+        "name": "Surveyor-Sergeant Plumb",
+        "kind": "character",
+        "minor": true,
+        "place": "wallow_causeway",
+        "hook": {
+          "type": "affiliation",
+          "text": "Has measured the causeway every year for thirty years. It has been perfectly straight every time, give or take.",
+          "on": "worshipful_company_of_the_straight_line"
+        },
+        "body": "A heron of the [[worshipful_company_of_the_straight_line]], walking the causeway with a measuring rod, setting it in each post's notch, and saying \"true\" with less conviction every chain. Not one of [[the_heron_kings]]; he stands on both legs and is proud of it.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named traveller for route A, so the foundation's causeway lore has someone to defend it."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "fennel_thrupp",
+      "data": {
+        "name": "Fennel Thrupp",
+        "kind": "character",
+        "minor": true,
+        "place": "the_dry_tower",
+        "hook": {
+          "type": "affiliation",
+          "text": "Walks out to the Dry Tower every evening to check Saint Ondril's candle. It has never gone out, and she would like to be there if it does.",
+          "on": "reformed_church_of_the_damp"
+        },
+        "body": "A water vole of the [[reformed_church_of_the_damp]], with a damp shawl and a spare candle stub she has never needed.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC by the Dry Tower's niche on route A, built on the foundation's candle."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "brother_dunmire",
+      "data": {
+        "name": "Brother Dunmire",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h1_h2",
+        "hook": {
+          "type": "affiliation",
+          "text": "Was sent to map the drowned wood. Has drawn the outside of it forty times.",
+          "on": "brotherhood_of_the_true_shape"
+        },
+        "body": "A toad of the [[brotherhood_of_the_true_shape]], camped at the edge of the wood on route B with an easel. He won't go in. His maps of it are all edge.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC at the wood's edge on route B, who links to the books thread's surveyor field notes without repeating them."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "gilly_mossbottom",
+      "data": {
+        "name": "Gilly Mossbottom",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h1_h2",
+        "hook": {
+          "type": "obsession",
+          "text": "Has punted the lily pads back into line every morning for twenty years. Has lost her pole."
+        },
+        "body": "A toad who keeps route C's lily-pad path in order, pushing drifted pads back where they belong. Her pole is floating in the gap she can't reach.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC for r12_c_lily_gap_midday_01; the stick floating in the gap is hers."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "hobb_wetherell",
+      "data": {
+        "name": "Hobb Wetherell",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h1_h2",
+        "hook": {
+          "type": "belief",
+          "text": "Was on his way home to the stilt village when the tide stuck. He is waiting for it to come back. It'll be back."
+        },
+        "body": "A water vole of the [[stilt_folk]] sitting by the first jammed sluice on the flats with a packed lunch he has been rationing to one sandwich per tide. He has decided the tide is coming to him rather than the other way round.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named stilt-folk NPC on the way into hub 2, who previews the Stuck Tide before Pip sees it."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "grandfer_russet",
+      "data": {
+        "name": "Grandfer Russet",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h2_h3",
+        "hook": {
+          "type": "hobby",
+          "text": "Picks the wild orchard every morning, sorts the fruit by roundness, and sells it to nobody, because nobody comes."
+        },
+        "body": "An old hedgehog with a cart and a ladder, still working [[the_outer_gardens]] as if the show were next week. Knows every tree by the year it won something.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC for the orchard route, carrying the Outer Gardens lore."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "cask_mabberley",
+      "data": {
+        "name": "Cask Mabberley",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h2_h3",
+        "hook": {
+          "type": "belief",
+          "text": "Holds that cider is the only thing the wet and the dry ever agreed on, and that if they'd started with it there would have been no war.",
+          "on": "war_of_wet_and_dry"
+        },
+        "body": "A mole who looks after the old press house in the orchard. The press hasn't turned in years; she oils it every week anyway.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC at the press house landmark, tying the orchard to the War of the Wet and the Dry."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "bryony_snipe",
+      "data": {
+        "name": "Bryony Snipe",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h2_h3",
+        "hook": {
+          "type": "obsession",
+          "text": "Is training the great bramble to enter Best-Behaved Hedge. It is the worst-behaved hedge in the lands. She has given herself until spring."
+        },
+        "body": "A hedgehog with her own shears who cuts and recuts the bramble tunnels on route B. She speaks to the brambles firmly and fairly.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC inside the bramble tunnels; the Garden Show reaches out onto the road."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "alder_hopwick",
+      "data": {
+        "name": "Alder Hopwick",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h2_h3",
+        "hook": {
+          "type": "obsession",
+          "text": "Weeds one terrace a year, from the bottom up. Thirty-one years in, he is nearly halfway."
+        },
+        "body": "A rabbit who climbs the old terrace steps on route C every morning with a trowel, a kneeling mat and a flask. He weeds one level properly and refuses to look at the others.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC for the terraces route."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "hepzibah_gourde",
+      "data": {
+        "name": "Hepzibah Gourde",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h2_h3",
+        "hook": {
+          "type": "grudge",
+          "text": "Keeps her door locked on account of a slug. Says no more than that, but looks meaningfully toward the garden village.",
+          "on": "gastropod_hargreaves"
+        },
+        "body": "A vole who lives in the giant hollow marrow on the road to hub 3 (r23_d_marrow_tunnel_afternoon_01). The marrow won Largest Marrow many years ago and was disqualified for being lived in. She moved in anyway.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "Gives the marrow house's spec ('whoever lives in the marrow') a name, and plants a seed for Hargreaves before Pip meets him."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "marjoram_thistlewood",
+      "data": {
+        "name": "Marjoram Thistlewood",
+        "kind": "character",
+        "minor": true,
+        "place": "garden_village",
+        "hook": {
+          "type": "grudge",
+          "text": "Has come second in Most Upright Bean thirty-one years running, every time to the same neighbour's bean.",
+          "on": "the_garden_show"
+        },
+        "body": "A rabbit who tends a row of beans with a plumb line and a protractor. She thinks the neighbour's bean is propped. Nobody has been able to prove it, including her.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named gardener for the hub 3 screen; the Garden Show's categories in action."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "steward_pimm_larkspur",
+      "data": {
+        "name": "Show Steward Pimm Larkspur",
+        "kind": "character",
+        "minor": true,
+        "place": "garden_village",
+        "hook": {
+          "type": "affiliation",
+          "text": "Carries the rulebook for Judge Fitchwell, all thousand pages, in a wheelbarrow, and can find any rule in under a minute.",
+          "on": "judge_ermine_fitchwell"
+        },
+        "body": "A vole who is the Garden Show's steward and the judge's assistant. Fond of [[judge_ermine_fitchwell]], frightened of him, and secretly fond of otters.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A named NPC who carries Fitchwell's rulebook joke without taking any of Fitchwell's own lines."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "delver_crumb",
+      "data": {
+        "name": "Delver Crumb",
+        "kind": "character",
+        "minor": true,
+        "place": "garden_village",
+        "hook": {
+          "type": "obsession",
+          "text": "Grows root vegetables and judges them from underneath, before they come up. He has strong views on carrots nobody else has seen yet."
+        },
+        "body": "A mole who pops up in the vegetable beds and goes back down again mid-sentence.",
+        "status": "brainstorm",
+        "game": "pip_2",
+        "tags": [
+          "world-filler"
+        ]
+      },
+      "why": "A comic named gardener for the hub 3 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_bellweather",
+      "data": {
+        "title": "Barks: Bellweather Ploop on the walkway bench",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The Court's official line from its most nervous member. See [[court_of_bubble_readers]], [[the_breathing_marsh]], [[the_stuck_tide]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_rope_walkways_day_01",
+        "at": "bellweather_ploop",
+        "spot": "on the bench where three rope walkways meet, beside the potted plant",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb001",
+            "speaker": "bellweather_ploop",
+            "text": "Head above it. The Court has read today's tide. It's coming. It is definitely coming."
+          },
+          {
+            "k": "hb002",
+            "speaker": "bellweather_ploop",
+            "text": "We've never been wrong, you know. Not once. Not in three hundred years. I've started checking."
+          },
+          {
+            "k": "hb003",
+            "speaker": "bellweather_ploop",
+            "text": "When a tide doesn't arrive, it wasn't that tide. That's the ruling. I've written it in my book twelve times."
+          },
+          {
+            "k": "hb004",
+            "speaker": "bellweather_ploop",
+            "text": "I read this morning's in my tea. It said \"sugar\". I'm still working out what that means for the flats."
+          },
+          {
+            "k": "hb005",
+            "speaker": "bellweather_ploop",
+            "text": "The mud bubbles in long lines when the marsh breathes out. The Court says it's the Emperor speaking. I say \"yes\" quite loudly."
+          },
+          {
+            "k": "hb006",
+            "speaker": "bellweather_ploop",
+            "text": "If you see a tide out there that looks lost, could you point it this way? Don't tell the Court I asked."
+          }
+        ]
+      },
+      "why": "A named bench villager for the rope walkways."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_walkway_washer",
+      "data": {
+        "title": "Barks: frog pegging washing on the walkways",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic walkway colour.",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_rope_walkways_day_01",
+        "at": "a frog pegging washing along the walkway lines",
+        "spot": "at the washing line beside the lowest walkway",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb007",
+            "speaker": "stilt_folk",
+            "text": "Wash goes up here now. If I peg it any lower it gets the tide, or the other tide, depending on the day."
+          },
+          {
+            "k": "hb008",
+            "speaker": "stilt_folk",
+            "text": "Mind the third plank. It's a stilt-folk plank. It knows who's a visitor."
+          },
+          {
+            "k": "hb009",
+            "speaker": "stilt_folk",
+            "text": "Mind the walkways sag after dinner. That's not the rope. That's dinner."
+          },
+          {
+            "k": "hb010",
+            "speaker": "stilt_folk",
+            "text": "Head above it, little one."
+          }
+        ]
+      },
+      "why": "A second voice on the busiest high screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_boatyard_ottoline",
+      "data": {
+        "title": "Barks: Ottoline Varge at the half-built boat",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Sets up the Garden Show's otter ban from the otters' side. See [[the_garden_show]], [[judge_ermine_fitchwell]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_boatyard_day_01",
+        "at": "ottoline_varge",
+        "spot": "beside the half-built boat on its blocks, mallet in hand",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb011",
+            "speaker": "ottoline_varge",
+            "text": "Nine years. Nine years I've entered this boat in the Otter Category, and nine times they've given me Participant. It's a very good boat."
+          },
+          {
+            "k": "hb012",
+            "speaker": "ottoline_varge",
+            "text": "The rosettes are on the hull. Nailed. Nine of them. Makes her go faster, I think. Spite's very light."
+          },
+          {
+            "k": "hb013",
+            "speaker": "ottoline_varge",
+            "text": "Up the hill there's a stoat with a book. If you see him, tell him Ottoline says the boat still floats."
+          },
+          {
+            "k": "hb014",
+            "speaker": "ottoline_varge",
+            "text": "We build them on the dry side and launch them on the wet side. Used to be a short walk. Now it's a short walk and a long drop."
+          },
+          {
+            "k": "hb015",
+            "speaker": "ottoline_varge",
+            "text": "Tar, rope, plank. Tar, rope, plank. Then a bit of a sing. The sing matters."
+          },
+          {
+            "k": "hb016",
+            "speaker": "ottoline_varge",
+            "text": "You've a good shape for an otter, you know. Little short in the tail."
+          }
+        ]
+      },
+      "why": "A named builder for the boatyard, and a seed for hub 3's otter joke."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_boatyard_crane",
+      "data": {
+        "title": "Barks: otter on the boatyard crane",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic boatyard colour; the Archduke and Grand Duchess are only mentioned. See [[the_stuck_tide]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_boatyard_day_01",
+        "at": "an otter working the crane over the edge",
+        "spot": "at the crane's pulley, with the finished boat dangling over the mud",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb017",
+            "speaker": "stilt_folk",
+            "text": "This one's sold. I'd lower it, but there's nothing down there to lower it into."
+          },
+          {
+            "k": "hb018",
+            "speaker": "stilt_folk",
+            "text": "Boat for the Archduke. Or the Grand Duchess. They both ordered one. I'm building one, and the first to pay gets it."
+          },
+          {
+            "k": "hb019",
+            "speaker": "stilt_folk",
+            "text": "Don't stand under that."
+          },
+          {
+            "k": "hb020",
+            "speaker": "stilt_folk",
+            "text": "When the water comes back, she's going in with a splash. Everyone's invited. Bring a towel. Not a mat, a towel."
+          }
+        ]
+      },
+      "why": "A second boatbuilder for the screen's generic builders."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_market_pessimy",
+      "data": {
+        "title": "Barks: Pessimy Drabwick at her jar raft",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A named stallholder. See [[raft_market_customs]], [[the_stuck_tide]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_drowned_market_day_01",
+        "at": "pessimy_drabwick",
+        "spot": "behind the stall of stoppered jars on the raft nearest the pulley",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb021",
+            "speaker": "pessimy_drabwick",
+            "text": "Water, dearie. Every tide in a jar, labelled. Spring tides on the top shelf. Neaps underneath, for cooking."
+          },
+          {
+            "k": "hb022",
+            "speaker": "pessimy_drabwick",
+            "text": "That's the Great Wet, that is. Very rare. Smell it. No, don't. It's been a while."
+          },
+          {
+            "k": "hb023",
+            "speaker": "pessimy_drabwick",
+            "text": "Those jars at the back are the Stuck Tide. Not for sale. Might be worth something one day. Might be worth a lot."
+          },
+          {
+            "k": "hb024",
+            "speaker": "pessimy_drabwick",
+            "text": "Prices are by breath. You hold yours, I hold mine. I've been holding mine since Tuesday."
+          },
+          {
+            "k": "hb025",
+            "speaker": "pessimy_drabwick",
+            "text": "Tastes of reeds, that one. That one tastes of Tuesday. That one's just tasting of jar now."
+          }
+        ]
+      },
+      "why": "A named voice for the raft market."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_market_fish",
+      "data": {
+        "title": "Barks: fish stallholder on the rafts",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic market colour. Keeps the tubs wary: nobody counts or claims them ([[pip_2_ice_cream_blast_leftovers_wary_folk_nobody_rationing_y]]). See [[raft_market_customs]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_drowned_market_day_01",
+        "at": "the fish stallholder (generic)",
+        "spot": "behind the raft stall with the baskets of fish",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb026",
+            "speaker": "stilt_folk",
+            "text": "Fresh fish! Well. Wet fish. Same thing round here."
+          },
+          {
+            "k": "hb027",
+            "speaker": "stilt_folk",
+            "text": "Price is a lolly or a long breath. You don't look like a long breather."
+          },
+          {
+            "k": "hb028",
+            "speaker": "stilt_folk",
+            "text": "Raft market rule: touch mud, you're shut. Half the market's sitting on the mud on the other side. Shut for the day. Shut for every day, lately."
+          },
+          {
+            "k": "hb029",
+            "speaker": "stilt_folk",
+            "text": "A tub floated past the stall on Tuesday. Big, round, cold. Nobody bid. Nobody even looked at it directly."
+          },
+          {
+            "k": "hb030",
+            "speaker": "stilt_folk",
+            "text": "Lollies go in the water jar, ta. Dry lollies go sticky."
+          }
+        ]
+      },
+      "why": "One of the generic stallholders the spec asks for."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_market_rope",
+      "data": {
+        "title": "Barks: rope and net stallholder on the rafts",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic market colour. See [[raft_market_customs]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_drowned_market_day_01",
+        "at": "the rope and net stallholder (generic)",
+        "spot": "by the coils of rope and folded nets",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb031",
+            "speaker": "stilt_folk",
+            "text": "Wallow rope's rubbish. Never dries, the frogs say. Ours never dries either, but on purpose."
+          },
+          {
+            "k": "hb032",
+            "speaker": "stilt_folk",
+            "text": "Every rope dipped before it's sold. Nothing changes hands dry here. Old rule."
+          },
+          {
+            "k": "hb033",
+            "speaker": "stilt_folk",
+            "text": "Nets for fishing, nets for boats, nets for catching your washing when the wind takes it to the other side."
+          },
+          {
+            "k": "hb034",
+            "speaker": "stilt_folk",
+            "text": "You want the pulley basket? Tap the rope twice. Twice. Not three. Three means \"send cake\"."
+          }
+        ]
+      },
+      "why": "Second generic stallholder."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_beached_fenwhistle",
+      "data": {
+        "title": "Barks: Lord Lesser Fenwhistle in his doorway",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Backs Croaksworth without using his lines. See [[archduke_croaksworth]], [[the_stuck_tide]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_beached_lane_morning_01",
+        "at": "lord_lesser_fenwhistle",
+        "spot": "leaning out of a doorway high above the mud, ladder stopping well short",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb035",
+            "speaker": "lord_lesser_fenwhistle",
+            "text": "You are addressing the Warden of the Lower Ladder. Lower. Ladder. Granted Tuesday."
+          },
+          {
+            "k": "hb036",
+            "speaker": "lord_lesser_fenwhistle",
+            "text": "The ladder doesn't reach the ground. That's what makes it exclusive."
+          },
+          {
+            "k": "hb037",
+            "speaker": "lord_lesser_fenwhistle",
+            "text": "The Archduke didn't drain anything. The water simply knows who outranks whom, and it's gone to sulk on her side."
+          },
+          {
+            "k": "hb038",
+            "speaker": "lord_lesser_fenwhistle",
+            "text": "Long Low, we call it. Over there they call it the Stuck Tide. Typical. Making it about themselves."
+          },
+          {
+            "k": "hb039",
+            "speaker": "lord_lesser_fenwhistle",
+            "text": "If you could pass me up a newspaper. Or a bun. Or a short ladder. In any order."
+          }
+        ]
+      },
+      "why": "A named beached-side doorway villager."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_beached_midday",
+      "data": {
+        "title": "Barks: beached-side toad in the midday glare",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic beached-side colour, with a hint at the [[stilt_lickers]] (which nobody asks Pip to deal with, per [[hub_2_the_stilt_village]]).",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_beached_lane_midday_01",
+        "at": "a toad in a doorway above the jetty that ends in mid-air",
+        "spot": "up in a doorway beside the hanging-rope jetty",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb040",
+            "speaker": "stilt_folk",
+            "text": "Dry. Bone dry. I've had to start wearing my face indoors."
+          },
+          {
+            "k": "hb041",
+            "speaker": "stilt_folk",
+            "text": "My boat's tied to the jetty, and the jetty's tied to the air. It's a very well-tied boat."
+          },
+          {
+            "k": "hb042",
+            "speaker": "stilt_folk",
+            "text": "We go down the rope for the post now. Going down's fine. It's the coming up that's put years on me."
+          },
+          {
+            "k": "hb043",
+            "speaker": "stilt_folk",
+            "text": "Don't look under the huts. Things are on the stilts. Nibbling. Nobody's asked anyone to do anything about it."
+          }
+        ]
+      },
+      "why": "A generic doorway villager for the stranded street."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_beached_dusk",
+      "data": {
+        "title": "Barks: beached-side frog lighting a window at dusk",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic dusk colour. See [[stilt_raising]], [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_beached_lane_dusk_01",
+        "at": "a frog in a lit doorway high above the mud",
+        "spot": "in a lit doorway, lamp in hand",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb044",
+            "speaker": "stilt_folk",
+            "text": "Evening. Lovely view of the mud from up here. Never had a view of the mud before. Didn't know I wanted one. I didn't."
+          },
+          {
+            "k": "hb045",
+            "speaker": "stilt_folk",
+            "text": "That's the other half of the village, out there. Lit up. Wet through. Wouldn't swap. Wouldn't mind a bath, mind."
+          },
+          {
+            "k": "hb046",
+            "speaker": "stilt_folk",
+            "text": "It'll be back. The water. It always comes back. It's never taken this long, but it always comes back."
+          },
+          {
+            "k": "hb047",
+            "speaker": "stilt_folk",
+            "text": "We had a Raising Day planned. Can't raise a hut that's already halfway to the moon."
+          }
+        ]
+      },
+      "why": "Doorway villager for the dusk variant."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_drowned_pondora",
+      "data": {
+        "title": "Barks: Dame Pondora Swill on her doorstep",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Backs Spawnbury without using her lines. See [[grand_duchess_spawnbury]], [[the_stuck_tide]], [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_drowned_lane_morning_01",
+        "at": "dame_pondora_swill",
+        "spot": "on a flooded doorstep, feet in the water, handbag on her knees",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb048",
+            "speaker": "dame_pondora_swill",
+            "text": "Lady-in-Waiting to Her Grace the Grand Duchess. Forty years waiting. Haven't found out what for. Very nearly asked once."
+          },
+          {
+            "k": "hb049",
+            "speaker": "dame_pondora_swill",
+            "text": "The water's hers by right, you understand. She outranks him. She says so, and she was there when she said it."
+          },
+          {
+            "k": "hb050",
+            "speaker": "dame_pondora_swill",
+            "text": "It's the Stuck Tide. Over there they call it the Long Low, as if it's something they're doing on purpose."
+          },
+          {
+            "k": "hb051",
+            "speaker": "dame_pondora_swill",
+            "text": "My feet have been in this water since the gates went. I don't mind. I've stopped being able to find them, that's all."
+          },
+          {
+            "k": "hb052",
+            "speaker": "dame_pondora_swill",
+            "text": "Wet feet, honest heart. Mine's very honest now. Pruny, but honest."
+          }
+        ]
+      },
+      "why": "A named flooded-side doorway villager."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_drowned_dusk",
+      "data": {
+        "title": "Barks: flooded-side frog fishing from a doorway",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic dusk colour for the flooded street.",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_drowned_lane_dusk_01",
+        "at": "a frog fishing from a lit doorway",
+        "spot": "in a lit doorway, a line dangling into the street",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb053",
+            "speaker": "stilt_folk",
+            "text": "I'm fishing in the street. Caught a slipper, a spoon and, honestly, a better class of fish than you get in the river."
+          },
+          {
+            "k": "hb054",
+            "speaker": "stilt_folk",
+            "text": "Boat's tied to the shutter. Shutter's tied to the boat. If the hut goes anywhere in the night, at least we'll go together."
+          },
+          {
+            "k": "hb055",
+            "speaker": "stilt_folk",
+            "text": "Lantern on the hook means \"home\". Lantern in the water means \"swimming\". Lantern in the boat means \"leave me alone\"."
+          },
+          {
+            "k": "hb056",
+            "speaker": "stilt_folk",
+            "text": "My cousin's on the dry side. We wave. It's nice. We've never got on better."
+          }
+        ]
+      },
+      "why": "Doorway villager for the dusk variant."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_rooftops_pell",
+      "data": {
+        "title": "Barks: Pell Rafterly on the rooftop planks",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A squirrel's eye view of the flooded side. Squirrels stay harmless. See [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_drowned_rooftops_day_01",
+        "at": "pell_rafterly",
+        "spot": "on the plank walkway between two chimneys, holding the rope handrail with his tail",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb057",
+            "speaker": "pell_rafterly",
+            "text": "Up's quicker. Always was. Took a flood for the rest of 'em to notice."
+          },
+          {
+            "k": "hb058",
+            "speaker": "pell_rafterly",
+            "text": "Laid every one of these planks myself. That chimney's a disgrace. That one's worse. That one I'm fond of."
+          },
+          {
+            "k": "hb059",
+            "speaker": "pell_rafterly",
+            "text": "Don't hold the handrail tied to that chimney. It's an opinionated chimney."
+          },
+          {
+            "k": "hb060",
+            "speaker": "pell_rafterly",
+            "text": "Haven't been down since the tide stuck. Don't see why I'd start."
+          },
+          {
+            "k": "hb061",
+            "speaker": "pell_rafterly",
+            "text": "The frogs ask me to fetch things from the roofs on the other side. I charge a lolly. And a nut. Nuts don't keep in the wet."
+          }
+        ]
+      },
+      "why": "A named voice on the rooftop route."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_square_night",
+      "data": {
+        "title": "Barks: frog fishing in the drowned square at night",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Quiet night colour. See [[the_old_wellfellow]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_drowned_square_night_01",
+        "at": "a frog sitting on the back of the drowned bench",
+        "spot": "perched on the back of the bench sticking out of the water, by the lamp post",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb062",
+            "speaker": "stilt_folk",
+            "text": "This was the square. I used to sit on this bench. I'm still sitting on it. It's just a lot further down."
+          },
+          {
+            "k": "hb063",
+            "speaker": "stilt_folk",
+            "text": "The signpost still points the right way. Nothing to point at but water, but it's doing its job."
+          },
+          {
+            "k": "hb064",
+            "speaker": "stilt_folk",
+            "text": "The well's under there somewhere. You can still throw a coin in, if you're good at guessing. The Old Wellfellow won't mind. He's used to wet."
+          },
+          {
+            "k": "hb065",
+            "speaker": "stilt_folk",
+            "text": "Look at the stars on the water. You can stand in the sky here. I've been trying."
+          }
+        ]
+      },
+      "why": "One NPC in the drowned square, which the spec leaves open."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_restored_walkway",
+      "data": {
+        "title": "Barks: villager out on the walkways after the fix",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "After-the-fix colour. See [[the_tide_bell]], [[stilt_raising]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_restored_morning_01",
+        "at": "a villager out on the walkway in the morning sun",
+        "spot": "on a walkway near the open sluice gates",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb066",
+            "speaker": "stilt_folk",
+            "text": "Look at it. Same water everywhere. Nobody higher than anybody. It's almost rude."
+          },
+          {
+            "k": "hb067",
+            "speaker": "stilt_folk",
+            "text": "The Court has announced the tide's back. Ten minutes after it came back, but they announced it beautifully."
+          },
+          {
+            "k": "hb068",
+            "speaker": "stilt_folk",
+            "text": "We rang the Tide Bell ourselves this morning. Twice. Just to be sure."
+          },
+          {
+            "k": "hb069",
+            "speaker": "stilt_folk",
+            "text": "Raising Day's back on. Somebody's getting a length for this. Might be you. We'll have to find you a hut."
+          },
+          {
+            "k": "hb070",
+            "speaker": "stilt_folk",
+            "text": "Head above it, little one. Not too far above. Just the right amount."
+          }
+        ]
+      },
+      "why": "Barks for the villagers out on the walkways in the restored spec."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_restored_boater",
+      "data": {
+        "title": "Barks: otter launching a boat after the fix",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "After-the-fix colour. Croaksworth and Spawnbury are only mentioned, matching their stand on the spec.",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_restored_morning_01",
+        "at": "an otter climbing down into a floating boat",
+        "spot": "at the foot of a ladder, one foot in a boat",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb071",
+            "speaker": "stilt_folk",
+            "text": "Boat's floating. Ladder reaches. I'm going to row round the whole village twice for no reason at all."
+          },
+          {
+            "k": "hb072",
+            "speaker": "stilt_folk",
+            "text": "First proper tide in weeks. Tastes like a normal tide. Pessimy's already bottled it."
+          },
+          {
+            "k": "hb073",
+            "speaker": "stilt_folk",
+            "text": "The cousins are on the same walkway. Not speaking. Nobody's ever seen them that close and not speaking. Very moving."
+          },
+          {
+            "k": "hb074",
+            "speaker": "stilt_folk",
+            "text": "It came back. Told you it would."
+          }
+        ]
+      },
+      "why": "Second after-the-fix voice."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h2_farewell",
+      "data": {
+        "title": "Barks: stilt villager waving Pip off at dusk",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Points Pip on to hub 3 and plants the garden folk. See [[garden_folk]], [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h2_restored_dusk_01",
+        "at": "a villager at the head of the plank walkway out",
+        "spot": "where the plank walkway leaves the village",
+        "place": "stilt_village",
+        "lines": [
+          {
+            "k": "hb075",
+            "speaker": "stilt_folk",
+            "text": "Off up the hill? It's dry up there. Proper dry. Wipe your feet twice. They're funny about it."
+          },
+          {
+            "k": "hb076",
+            "speaker": "stilt_folk",
+            "text": "Gardeners. Lovely folk. They'll judge you, mind. Not personally. Under the rules."
+          },
+          {
+            "k": "hb077",
+            "speaker": "stilt_folk",
+            "text": "If you see an otter up there, you've gone the wrong way. Otters come down here. They're not allowed up there."
+          },
+          {
+            "k": "hb078",
+            "speaker": "stilt_folk",
+            "text": "It'll be back, you know. You. Everyone comes back to the stilts eventually."
+          }
+        ]
+      },
+      "why": "A send-off on the last hub 2 screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_leave_frog",
+      "data": {
+        "title": "Barks: frog seeing Pip off on the boardwalk",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A send-off on the first road screen. See [[wallow_causeway]], [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_leave_morning_01",
+        "at": "a frog on the boardwalk, facing back toward the village",
+        "spot": "a little way out along the boardwalk",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb079",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Off to the stilts? Mind the Organ, mind the hour. Out there there's no Organ, so mind something else."
+          },
+          {
+            "k": "hb080",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Past the music, it all goes quiet. Don't let it bother you. Hum."
+          },
+          {
+            "k": "hb081",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Three ways at the island. They all get there. One of them gets there wetter."
+          },
+          {
+            "k": "hb082",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If you meet a heron with a stick, don't argue about straight lines. You'll be there till Tuesday."
+          }
+        ]
+      },
+      "why": "Someone from hub 1 at the start of the road."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_plumb",
+      "data": {
+        "title": "Barks: Surveyor-Sergeant Plumb on the causeway",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Defends the Company's line on the foundation's causeway. See [[wallow_causeway]], [[worshipful_company_of_the_straight_line]], [[brotherhood_of_the_true_shape]], [[the_heron_kings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_a_causeway_morning_01",
+        "at": "surveyor_plumb",
+        "spot": "on the causeway beside a notched post, rod set in the notch",
+        "place": "wallow_causeway",
+        "lines": [
+          {
+            "k": "hb083",
+            "speaker": "surveyor_plumb",
+            "text": "Chain two hundred and eleven. True. Perfectly true."
+          },
+          {
+            "k": "hb084",
+            "speaker": "surveyor_plumb",
+            "text": "Chain two hundred and twelve. True. Practically true."
+          },
+          {
+            "k": "hb085",
+            "speaker": "surveyor_plumb",
+            "text": "The causeway is perfectly straight. The marsh is crooked. I've been telling it so for thirty years."
+          },
+          {
+            "k": "hb086",
+            "speaker": "surveyor_plumb",
+            "text": "Someone has written \"it isn't\" on two hundred and twelve. If you see who it was, tell them it is."
+          },
+          {
+            "k": "hb087",
+            "speaker": "surveyor_plumb",
+            "text": "The Brotherhood draws this as a squiggle. A squiggle! On a map! You can't walk a squiggle. Well. You can. But you shouldn't."
+          },
+          {
+            "k": "hb088",
+            "speaker": "surveyor_plumb",
+            "text": "Stand on both legs, young one. Anybody standing on one is either a king or about to fall in."
+          }
+        ]
+      },
+      "why": "A named traveller for route A."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_planks_frog",
+      "data": {
+        "title": "Barks: frog guarding the plank bridge",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Colour for the collapsed section. See [[wallow_causeway]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_a_causeway_midday_01",
+        "at": "a frog beside the planks over the collapsed section",
+        "spot": "at the near end of the three planks",
+        "place": "wallow_causeway",
+        "lines": [
+          {
+            "k": "hb089",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Middle plank's cracked. Left plank's fine. Right plank is a liar."
+          },
+          {
+            "k": "hb090",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Fell in last spring, this bit. The Company says the causeway didn't move. The water moved up."
+          },
+          {
+            "k": "hb091",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I put these planks here. Nobody asked. Nobody's said thank you. It's fine. I didn't do it to be thanked. Partly."
+          },
+          {
+            "k": "hb092",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Hop across. Quick. Don't think about it. Thinking makes planks nervous."
+          }
+        ]
+      },
+      "why": "An NPC by the route A plank crossing."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_fennel",
+      "data": {
+        "title": "Barks: Fennel Thrupp at the Dry Tower",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Builds on the foundation's candle niche. See [[the_dry_tower]], [[saint_ondril_the_overflowing]], [[reformed_church_of_the_damp]], [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_a_tower_stump_dusk_01",
+        "at": "fennel_thrupp",
+        "spot": "on the causeway outside the tower's arched doorway, near the candle niche",
+        "place": "the_dry_tower",
+        "lines": [
+          {
+            "k": "hb093",
+            "speaker": "fennel_thrupp",
+            "text": "Evening. Just checking the Saint's candle. Still lit. Still not burned down. Never does."
+          },
+          {
+            "k": "hb094",
+            "speaker": "fennel_thrupp",
+            "text": "Saint Ondril keeps us damp. In moderation. That's the important bit. People forget the moderation."
+          },
+          {
+            "k": "hb095",
+            "speaker": "fennel_thrupp",
+            "text": "This was a wiping-post, in the treaty days. They'd stop you and look at your feet. The tower still does, if you stand close."
+          },
+          {
+            "k": "hb096",
+            "speaker": "fennel_thrupp",
+            "text": "I carry a spare candle. Never needed it. I'll be here when it does. That's devotion. Or stubbornness. The Saint can sort it out."
+          },
+          {
+            "k": "hb097",
+            "speaker": "fennel_thrupp",
+            "text": "Wipe once for the treaty, once for your mother. I wipe a third time for the Saint. He'd want it."
+          }
+        ]
+      },
+      "why": "A named NPC at the route A landmark."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_causeway_night",
+      "data": {
+        "title": "Barks: lamplighter fairy off her rota on the causeway",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A lamplighter on night duty out on the road. Firefly noticed. See [[lamplighters_rota]], [[firefly]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_a_causeway_night_01",
+        "at": "a lamplighter fairy hovering above a post",
+        "spot": "above the nearest post, glowing faintly",
+        "place": "wallow_causeway",
+        "lines": [
+          {
+            "k": "hb098",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "No Organ out here. I glow in time to the posts. One. Post. Two. Post."
+          },
+          {
+            "k": "hb099",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm on the long shift. The rota says the causeway's mine tonight. The rota might say that. Nobody can read the rota."
+          },
+          {
+            "k": "hb100",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If you hear a tune out here, it isn't ours. Don't follow it."
+          },
+          {
+            "k": "hb101",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Your friend's bright. Is she on the rota? She should be on the rota."
+          }
+        ]
+      },
+      "why": "Night colour for route A."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_dunmire",
+      "data": {
+        "title": "Barks: Brother Dunmire at the wood's edge",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A Brotherhood man who won't go in. See [[brotherhood_of_the_true_shape]]; the books thread's surveyor field notes sit on r12_b_root_bridges_midday_01 deeper in.",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_b_wood_edge_morning_01",
+        "at": "brother_dunmire",
+        "spot": "at an easel on the open marsh, just short of the first trunks",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb102",
+            "speaker": "brother_dunmire",
+            "text": "I've been asked to map the drowned wood. Here is my map. It is of the outside of the drowned wood."
+          },
+          {
+            "k": "hb103",
+            "speaker": "brother_dunmire",
+            "text": "Forty maps. All edge. The Brotherhood says it's my best work."
+          },
+          {
+            "k": "hb104",
+            "speaker": "brother_dunmire",
+            "text": "The trees stand in the water like they're waiting for something. I'd rather not find out what. On a map."
+          },
+          {
+            "k": "hb105",
+            "speaker": "brother_dunmire",
+            "text": "Every shape is the true shape, if you're frightened enough of it."
+          },
+          {
+            "k": "hb106",
+            "speaker": "brother_dunmire",
+            "text": "Go in, if you must. Tell me what it looks like. Use small words. Mostly about the exits."
+          }
+        ]
+      },
+      "why": "A named NPC at the route B entrance."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_wood_exit",
+      "data": {
+        "title": "Barks: frog stretching on the last root",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Colour for leaving the wood onto the flats. See [[the_breathing_marsh]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_b_wood_exit_morning_01",
+        "at": "a frog stretching on the last root of the walkway",
+        "spot": "where the root walkway drops onto the mud",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb107",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Out. Out out out. Sky! I love sky. I'd forgotten about sky."
+          },
+          {
+            "k": "hb108",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "See the water marks on that trunk? Bands. Up and down, up and down. That's the stilt folk's tide, that is. It goes a long way."
+          },
+          {
+            "k": "hb109",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Flats from here. Mind the channels. They look shallow, and they mean it, until they don't."
+          },
+          {
+            "k": "hb110",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "It's been dark in there so long I think I've started glowing. No. Just damp."
+          }
+        ]
+      },
+      "why": "An NPC at the route B exit."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_gilly",
+      "data": {
+        "title": "Barks: Gilly Mossbottom at the lily gap",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A named NPC for the drifted-pad screen; the floating stick is hers. See [[wallow_causeway]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_c_lily_gap_midday_01",
+        "at": "gilly_mossbottom",
+        "spot": "on the last pad before the gaps, looking at the floating stick",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb111",
+            "speaker": "gilly_mossbottom",
+            "text": "That's my pole. In the gap. Twenty years I've punted these pads back into line, and that's my pole, in the gap."
+          },
+          {
+            "k": "hb112",
+            "speaker": "gilly_mossbottom",
+            "text": "They drift at night. Not far. Just enough to be cheeky."
+          },
+          {
+            "k": "hb113",
+            "speaker": "gilly_mossbottom",
+            "text": "If you can fetch it, I'll have them straight in no time. If you can't, I'll stand here and give them a look."
+          },
+          {
+            "k": "hb114",
+            "speaker": "gilly_mossbottom",
+            "text": "The pads are older than the causeway. Floatier, too. Nobody's ever written \"it isn't\" on a lily pad."
+          },
+          {
+            "k": "hb115",
+            "speaker": "gilly_mossbottom",
+            "text": "You're a light one. You'd make a good punter. Bit short for the pole, mind."
+          }
+        ]
+      },
+      "why": "Gives the screen's stick a story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_lily_flats",
+      "data": {
+        "title": "Barks: toad sunning on a lily pad",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Easy colour for route C. Keeps the tubs wary ([[pip_2_ice_cream_blast_leftovers_wary_folk_nobody_rationing_y]]).",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_c_lily_flats_morning_01",
+        "at": "a toad sunning on a pad just off the path",
+        "spot": "on a lily pad beside the winding line",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb116",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lovely morning for doing nothing. I'm doing it properly. Takes practice."
+          },
+          {
+            "k": "hb117",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Clear water, this. You can see every bit of mud on the bottom. Mud's very interesting, once you get to know it."
+          },
+          {
+            "k": "hb118",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There are tubs floating about further on. Don't touch them. Don't not touch them, either. I'm not your mother."
+          },
+          {
+            "k": "hb119",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Gilly keeps the pads in line. Gilly's a hero. Don't tell Gilly."
+          }
+        ]
+      },
+      "why": "An NPC on the main route C stretch."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_lily_rain",
+      "data": {
+        "title": "Barks: frog under a lily-leaf umbrella",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Rain colour using the foundation's sayings. See [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_c_lily_rain_afternoon_01",
+        "at": "a frog sheltering under a curled leaf",
+        "spot": "on a pad by a clump of bending reeds, under a curled leaf",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb120",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Rain is just the sky agreeing with you. I don't know what I said. It's agreeing very hard."
+          },
+          {
+            "k": "hb121",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm sheltering. Not because I mind getting wet. It's the principle of being rained at."
+          },
+          {
+            "k": "hb122",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Puddles on the pads. Puddles on puddles. Good day for a philosopher."
+          },
+          {
+            "k": "hb123",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A dry frog is a sad frog. I'm a very happy frog. I'd like to stop being quite so happy now."
+          }
+        ]
+      },
+      "why": "An NPC on the route C rain variant."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_hobb",
+      "data": {
+        "title": "Barks: Hobb Wetherell by the first jammed sluice",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Previews hub 2's problem before Pip arrives. Says nothing about where the muck comes from. See [[the_stuck_tide]], [[stilt_folk]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_flats_sluice_afternoon_01",
+        "at": "hobb_wetherell",
+        "spot": "on the bank beside the jammed sluice, lunch on his knees",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb124",
+            "speaker": "hobb_wetherell",
+            "text": "Head above it. I'm stilt folk. I was going home. Then the tide stuck. So I'm waiting for it to come and fetch me."
+          },
+          {
+            "k": "hb125",
+            "speaker": "hobb_wetherell",
+            "text": "One sandwich a tide. I've three left. It's a good plan, if the tide's quick."
+          },
+          {
+            "k": "hb126",
+            "speaker": "hobb_wetherell",
+            "text": "See that purple muck in the runners? Nobody knows what it is. Not mud. Mud's got manners."
+          },
+          {
+            "k": "hb127",
+            "speaker": "hobb_wetherell",
+            "text": "At home they'll be arguing about whose fault it is. They'll have started without me."
+          },
+          {
+            "k": "hb128",
+            "speaker": "hobb_wetherell",
+            "text": "It'll be back. That's what we say. It'll be back. I'm saying it more than usual."
+          }
+        ]
+      },
+      "why": "A named stilt-folk NPC on the way in."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_flats_boatman",
+      "data": {
+        "title": "Barks: stilt-folk boatman by his stranded boat",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Teaches the flats' tide and ties the posts to the sluice-keepers. See [[keepers_of_the_sluice]], [[the_breathing_marsh]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_flats_low_morning_01",
+        "at": "a vole leaning on a boat stranded on the mud",
+        "spot": "beside a rowing boat lying on its side by a measuring post",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb129",
+            "speaker": "stilt_folk",
+            "text": "The posts? Measuring posts. Keepers put them in. Each one's numbered, and each number's in the Log."
+          },
+          {
+            "k": "hb130",
+            "speaker": "stilt_folk",
+            "text": "Water's out. Water'll be in. That's the flats. You just have to be standing on the right bit when it changes its mind."
+          },
+          {
+            "k": "hb131",
+            "speaker": "stilt_folk",
+            "text": "When the tide comes in, it comes in quick. Faster than a vole. Faster than a frog. About as fast as a worried otter."
+          },
+          {
+            "k": "hb132",
+            "speaker": "stilt_folk",
+            "text": "My boat's not stuck. My boat's waiting. There's a difference, and the difference is about six hours."
+          }
+        ]
+      },
+      "why": "An NPC where the three routes meet on the flats."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r12_flats_high",
+      "data": {
+        "title": "Barks: otter floating by a measuring post",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "High-water colour on the flats. See [[the_stuck_tide]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r12_flats_high_afternoon_01",
+        "at": "an otter floating on its back beside a post",
+        "spot": "in the water beside one of the measuring posts",
+        "place": "road_h1_h2",
+        "lines": [
+          {
+            "k": "hb133",
+            "speaker": "stilt_folk",
+            "text": "Water's in! Best bit of the day. Mind the stepping stones, they're the only things that know where they are."
+          },
+          {
+            "k": "hb134",
+            "speaker": "stilt_folk",
+            "text": "Eleven on the post. That's a good tide. Twelve's a great one. Thirteen and you should probably go and stand somewhere."
+          },
+          {
+            "k": "hb135",
+            "speaker": "stilt_folk",
+            "text": "Out here the tide still works. It's only the village that's gone funny."
+          },
+          {
+            "k": "hb136",
+            "speaker": "stilt_folk",
+            "text": "You can float, you know. Everyone can float. You just have to stop worrying first."
+          }
+        ]
+      },
+      "why": "An NPC on the high-water variant."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_leave_stilt",
+      "data": {
+        "title": "Barks: stilt villager at the end of the walkway",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Send-off at the start of the road. See [[garden_folk]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_leave_morning_01",
+        "at": "a frog at the end of the plank walkway",
+        "spot": "where the planks give way to the last of the mud",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb137",
+            "speaker": "stilt_folk",
+            "text": "End of the planks. Past here it's dry. Properly dry. Grass, and that."
+          },
+          {
+            "k": "hb138",
+            "speaker": "stilt_folk",
+            "text": "Up the hill there's a wall and a gate, and behind them, gardeners. Wipe both ways. Both ways."
+          },
+          {
+            "k": "hb139",
+            "speaker": "stilt_folk",
+            "text": "Three paths at the top of the rise. Signpost says they all go up. Signpost's not wrong. Signpost's not helpful."
+          },
+          {
+            "k": "hb140",
+            "speaker": "stilt_folk",
+            "text": "Head above it. Not that you'll need to, up there."
+          }
+        ]
+      },
+      "why": "The first road screen out of hub 2."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_russet",
+      "data": {
+        "title": "Barks: Grandfer Russet in the orchard",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Carries the Outer Gardens lore. See [[the_outer_gardens]], [[the_garden_show]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_a_orchard_morning_01",
+        "at": "grandfer_russet",
+        "spot": "by his fruit cart under a gnarled apple tree, ladder against the trunk",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb141",
+            "speaker": "grandfer_russet",
+            "text": "Morning. Pears on the left, apples on the right, roundest at the front. Nobody to buy them. Still. Standards."
+          },
+          {
+            "k": "hb142",
+            "speaker": "grandfer_russet",
+            "text": "This tree took Best Pear the year I was born. That one never won a thing and it knows it."
+          },
+          {
+            "k": "hb143",
+            "speaker": "grandfer_russet",
+            "text": "This was all show ground, once. Outer Gardens. Then the village went in behind its wall and left it be."
+          },
+          {
+            "k": "hb144",
+            "speaker": "grandfer_russet",
+            "text": "Why? Ask ten gardeners, you'll get ten answers and a rule number."
+          },
+          {
+            "k": "hb145",
+            "speaker": "grandfer_russet",
+            "text": "Have an apple. Go on. It's not entered in anything."
+          }
+        ]
+      },
+      "why": "A named NPC on the main orchard stretch."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_orchard_dusk",
+      "data": {
+        "title": "Barks: fruit-picking squirrel at dusk",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Dusk colour on the orchard road. Squirrel stays harmless. See [[marsh_sayings]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_a_orchard_dusk_01",
+        "at": "a squirrel sitting on a branch with an apple",
+        "spot": "in the low branches over the cart track",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb146",
+            "speaker": "garden_folk",
+            "text": "Shh. I'm not stealing. Nobody owns these. That's the best kind of apple."
+          },
+          {
+            "k": "hb147",
+            "speaker": "garden_folk",
+            "text": "Up's quicker. Down's quicker too, but you only get to do it once."
+          },
+          {
+            "k": "hb148",
+            "speaker": "garden_folk",
+            "text": "Don't tell the stoat. He'd make it a category."
+          },
+          {
+            "k": "hb149",
+            "speaker": "garden_folk",
+            "text": "Last light's the best for apples. They go all gold and smug."
+          }
+        ]
+      },
+      "why": "An NPC on the dusk variant."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_cask",
+      "data": {
+        "title": "Barks: Cask Mabberley at the press house",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Ties the orchard to the old war. See [[war_of_wet_and_dry]], [[the_outer_gardens]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_a_press_house_day_01",
+        "at": "cask_mabberley",
+        "spot": "in the press house doorway, oil can in hand",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb150",
+            "speaker": "cask_mabberley",
+            "text": "Afternoon. Don't mind the tree through the roof. It came in for the cider and stayed."
+          },
+          {
+            "k": "hb151",
+            "speaker": "cask_mabberley",
+            "text": "That press hasn't turned in years. I oil it every week. You never know."
+          },
+          {
+            "k": "hb152",
+            "speaker": "cask_mabberley",
+            "text": "Cider's the only thing the wet and the dry ever agreed on. If they'd started there, there'd have been no war. Just a very long afternoon."
+          },
+          {
+            "k": "hb153",
+            "speaker": "cask_mabberley",
+            "text": "The marsh folk drank it from cups, the dry folk drank it from glasses. That's where it all went wrong, if you ask me."
+          },
+          {
+            "k": "hb154",
+            "speaker": "cask_mabberley",
+            "text": "You're too small for cider. Have a sniff of the barrel. That's free."
+          }
+        ]
+      },
+      "why": "A named NPC at the route A landmark."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_bryony",
+      "data": {
+        "title": "Barks: Bryony Snipe in the bramble tunnels",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The Garden Show reaches out to the road. See [[the_garden_show]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_b_tunnel_midday_01",
+        "at": "bryony_snipe",
+        "spot": "at the split in the tunnel, shears in hand",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb155",
+            "speaker": "bryony_snipe",
+            "text": "Mind the thorns. Not you. I'm talking to the thorns."
+          },
+          {
+            "k": "hb156",
+            "speaker": "bryony_snipe",
+            "text": "I'm training it for Best-Behaved Hedge. It's the worst-behaved hedge in all the lands. That's what makes it a challenge."
+          },
+          {
+            "k": "hb157",
+            "speaker": "bryony_snipe",
+            "text": "I cut a tunnel, it grows a tunnel shut. I cut it again. We're getting to know each other."
+          },
+          {
+            "k": "hb158",
+            "speaker": "bryony_snipe",
+            "text": "Blackberries are allowed. They're its way of apologising."
+          },
+          {
+            "k": "hb159",
+            "speaker": "bryony_snipe",
+            "text": "Spring, I've said. Show-ready by spring. It's heard me. It's sulking about it."
+          }
+        ]
+      },
+      "why": "A named NPC inside the tunnels."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_tunnel_mouth",
+      "data": {
+        "title": "Barks: rabbit hesitating at the bramble tunnel",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Route B entrance colour. The shears are only mentioned. See [[the_outer_gardens]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_b_tunnel_mouth_morning_01",
+        "at": "a rabbit standing back from the tunnel mouth",
+        "spot": "a few steps back from the tunnel opening",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb160",
+            "speaker": "garden_folk",
+            "text": "Shortest way up is through there. I always mean to go through there."
+          },
+          {
+            "k": "hb161",
+            "speaker": "garden_folk",
+            "text": "Bryony's in there somewhere. You'll hear her before you see her. She tells the brambles off."
+          },
+          {
+            "k": "hb162",
+            "speaker": "garden_folk",
+            "text": "The shears by the door are for everyone. Hang them back. Hedgehogs notice."
+          },
+          {
+            "k": "hb163",
+            "speaker": "garden_folk",
+            "text": "I'll take the steps. The steps don't grab."
+          }
+        ]
+      },
+      "why": "An NPC at the route B entrance, standing aside from the shears."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_alder",
+      "data": {
+        "title": "Barks: Alder Hopwick on the terraces",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A named NPC for route C. See [[the_outer_gardens]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_c_terraces_morning_01",
+        "at": "alder_hopwick",
+        "spot": "on his kneeling mat on one overgrown level beside the steps",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb164",
+            "speaker": "alder_hopwick",
+            "text": "One terrace a year. Properly. No skimping. This is the fourteenth. I think. Maybe the thirteenth again."
+          },
+          {
+            "k": "hb165",
+            "speaker": "alder_hopwick",
+            "text": "Don't look at the next one up. It's not this year's problem."
+          },
+          {
+            "k": "hb166",
+            "speaker": "alder_hopwick",
+            "text": "These were the best herbs in the show, once. Now they grow wherever they please. They please a lot."
+          },
+          {
+            "k": "hb167",
+            "speaker": "alder_hopwick",
+            "text": "The old moles say the terraces got above themselves. Easy to say, from underneath."
+          },
+          {
+            "k": "hb168",
+            "speaker": "alder_hopwick",
+            "text": "Thirty-one years. Halfway, nearly. I'll be done about the time I need a lie-down."
+          }
+        ]
+      },
+      "why": "Puts a patient gardener on the terraces."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_terrace_top",
+      "data": {
+        "title": "Barks: beetle resting at the top of the steps",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Introduces the wall's honours roll and the garden greeting. See [[the_garden_wall]], [[garden_folk]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_c_terraces_top_dusk_01",
+        "at": "a beetle resting on the top step",
+        "spot": "on the top stone step, looking up at the wall",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb169",
+            "speaker": "garden_folk",
+            "text": "Made it. Every step. I counted. Then I lost count, then I counted again from where I thought I was."
+          },
+          {
+            "k": "hb170",
+            "speaker": "garden_folk",
+            "text": "There's the wall. Look at the flowers on it. Every climber's a show winner. Every single one."
+          },
+          {
+            "k": "hb171",
+            "speaker": "garden_folk",
+            "text": "Wipe both ways at the gate. Once going in, once to show you meant it."
+          },
+          {
+            "k": "hb172",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely, aren't you? I can't complain. I could, but I can't."
+          }
+        ]
+      },
+      "why": "An NPC at the top of route C."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_hepzibah",
+      "data": {
+        "title": "Barks: Hepzibah Gourde at the marrow door",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Names the marrow-house resident the spec asks for, and plants a seed for Hargreaves. See [[gastropod_hargreaves]], [[the_garden_show]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_d_marrow_tunnel_afternoon_01",
+        "at": "hepzibah_gourde",
+        "spot": "at the round door in the end of the marrow",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb173",
+            "speaker": "hepzibah_gourde",
+            "text": "It won Largest Marrow, this. Then they disqualified it for being lived in. Well, I'd moved in by then."
+          },
+          {
+            "k": "hb174",
+            "speaker": "hepzibah_gourde",
+            "text": "Door's locked. I keep it locked on account of a slug. I say no more."
+          },
+          {
+            "k": "hb175",
+            "speaker": "hepzibah_gourde",
+            "text": "I say no more. But he lives up the hill, and he knows what he did."
+          },
+          {
+            "k": "hb176",
+            "speaker": "hepzibah_gourde",
+            "text": "It's very cosy. Bit seedy in the bedroom. Smells of soup when it rains."
+          },
+          {
+            "k": "hb177",
+            "speaker": "hepzibah_gourde",
+            "text": "If anyone up there asks, it's a house. It is not an entry."
+          }
+        ]
+      },
+      "why": "A named NPC for the marrow house."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_shed_bench",
+      "data": {
+        "title": "Barks: old vole on the shed bench",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Rest-stop colour. Stays outside the shed and away from the seed drawers. See [[garden_folk]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_d_shed_day_01",
+        "at": "an old vole on the bench outside the shed",
+        "spot": "on the bench out front, the folded blanket beside her",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb178",
+            "speaker": "garden_folk",
+            "text": "This is the gardeners' shed. Anybody's shed. Sit. The bench is for sitting. The blanket is for nobody, it's just folded."
+          },
+          {
+            "k": "hb179",
+            "speaker": "garden_folk",
+            "text": "Take a tool if you need one. Bring it back cleaner than you found it. That's the rule. That's the only rule out here."
+          },
+          {
+            "k": "hb180",
+            "speaker": "garden_folk",
+            "text": "Rest a minute. It's uphill from here, and up there everything's judged. Even resting."
+          },
+          {
+            "k": "hb181",
+            "speaker": "garden_folk",
+            "text": "The beans have got all over it. I let them. Everyone needs a hobby."
+          }
+        ]
+      },
+      "why": "An NPC at the shed rest stop."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_wall_gatekeeper",
+      "data": {
+        "title": "Barks: gatekeeper at the shut garden gate",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Introduces the wall's lore and the twice-wiped feet. Leaves the gate's opening to the game. See [[the_garden_wall]], [[garden_folk]], [[the_treaty_of_wetfoot]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_wall_approach_morning_01",
+        "at": "the garden gatekeeper",
+        "spot": "beside the closed gate, with a doormat at each side",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb182",
+            "speaker": "garden_folk",
+            "text": "Gate's shut. Gate opens at dawn, shuts at dusk, and in between it's thinking about it."
+          },
+          {
+            "k": "hb183",
+            "speaker": "garden_folk",
+            "text": "Feet. Thank you. Now the other way. Thank you. Older than the treaty, that is. The treaty copied us."
+          },
+          {
+            "k": "hb184",
+            "speaker": "garden_folk",
+            "text": "Every climber on this wall's a show winner. The roses are Best Bloom. That sad bit of ivy is Most Improved."
+          },
+          {
+            "k": "hb185",
+            "speaker": "garden_folk",
+            "text": "There's no climber for the Otter Category. Don't ask. I'll get told off for telling you not to ask."
+          },
+          {
+            "k": "hb186",
+            "speaker": "garden_folk",
+            "text": "The vines are grown across the gate. It'll open. They just like to be asked nicely."
+          }
+        ]
+      },
+      "why": "An NPC at the approach where the three routes meet."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_r23_wall_wilt",
+      "data": {
+        "title": "Barks: worried hedgehog by the grey vines",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Murk wilt colour. Says nothing about where it comes from. See [[the_garden_wall]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "r23_wall_wilt_afternoon_01",
+        "at": "a hedgehog with a watering can by the grey stretch",
+        "spot": "at the foot of the wall where the green vines turn grey",
+        "place": "road_h2_h3",
+        "lines": [
+          {
+            "k": "hb187",
+            "speaker": "garden_folk",
+            "text": "Look at that. Dead. Grey. That was Most Fragrant, three years running."
+          },
+          {
+            "k": "hb188",
+            "speaker": "garden_folk",
+            "text": "I've watered it. I've talked to it. I've watered it while talking to it."
+          },
+          {
+            "k": "hb189",
+            "speaker": "garden_folk",
+            "text": "Those streaks came down from the top. Purple. Nobody's seen purple like it on a wall."
+          },
+          {
+            "k": "hb190",
+            "speaker": "garden_folk",
+            "text": "Don't touch it. It doesn't like being touched. Neither do I, today."
+          }
+        ]
+      },
+      "why": "An NPC by the wilt on the wall."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_marjoram",
+      "data": {
+        "title": "Barks: Marjoram Thistlewood at her beans",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Garden Show colour. Keeps the otter question light; Fitchwell's own joke is his. See [[the_garden_show]], [[garden_folk]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "marjoram_thistlewood",
+        "spot": "at a row of beans on trellises, plumb line in hand",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb191",
+            "speaker": "marjoram_thistlewood",
+            "text": "Coming on nicely. Can't complain. Thirty-one years second in Most Upright Bean. Can't complain."
+          },
+          {
+            "k": "hb192",
+            "speaker": "marjoram_thistlewood",
+            "text": "Her bean's propped. I can't prove it. Nobody can prove it. Look at it. It's propped."
+          },
+          {
+            "k": "hb193",
+            "speaker": "marjoram_thistlewood",
+            "text": "Mine's upright to within a whisker. I've measured the whisker."
+          },
+          {
+            "k": "hb194",
+            "speaker": "marjoram_thistlewood",
+            "text": "This year. This year's the year. I've said that thirty-one times, and I meant it every time."
+          },
+          {
+            "k": "hb195",
+            "speaker": "marjoram_thistlewood",
+            "text": "You're not an otter? Only I have to ask. We all have to ask. It's in the rules."
+          }
+        ]
+      },
+      "why": "A named gardener for the hub screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_pimm",
+      "data": {
+        "title": "Barks: Show Steward Pimm Larkspur with the rulebook barrow",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Carries the rulebook joke without using Fitchwell's own lines. Rules 412 and 413 echo the greenhouse quest's reward ([[hub_3_the_garden_village]]). See [[judge_ermine_fitchwell]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "steward_pimm_larkspur",
+        "spot": "on the packed-earth path, pushing a wheelbarrow full of rulebook",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb196",
+            "speaker": "steward_pimm_larkspur",
+            "text": "Mind the barrow. That's the rulebook. All of it. The judge likes it kept close."
+          },
+          {
+            "k": "hb197",
+            "speaker": "steward_pimm_larkspur",
+            "text": "Any rule in under a minute. Try me. No? Pity. Nobody ever tries me."
+          },
+          {
+            "k": "hb198",
+            "speaker": "steward_pimm_larkspur",
+            "text": "Rule 412: confiscation. Rule 413: un-confiscation. They're very close together for a reason."
+          },
+          {
+            "k": "hb199",
+            "speaker": "steward_pimm_larkspur",
+            "text": "The judge is a stoat. Ermine's a stoat's winter coat, you see. He'll tell you. He'll tell you again."
+          },
+          {
+            "k": "hb200",
+            "speaker": "steward_pimm_larkspur",
+            "text": "I like otters, privately. They're very cheerful. Don't put that in writing. Rule 640."
+          }
+        ]
+      },
+      "why": "A named NPC who walks the hub screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_delver",
+      "data": {
+        "title": "Barks: Delver Crumb in the vegetable beds",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Comic gardener. See [[the_garden_wall]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "delver_crumb",
+        "spot": "popping up in a raised vegetable bed",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb201",
+            "speaker": "delver_crumb",
+            "text": "Carrots. Very promising carrots. You can't see them yet. I can. From underneath."
+          },
+          {
+            "k": "hb202",
+            "speaker": "delver_crumb",
+            "text": "Judging from below is the only honest way. Any fool can make a leaf look nice."
+          },
+          {
+            "k": "hb203",
+            "speaker": "delver_crumb",
+            "text": "That potato's going to be a champion. It doesn't know yet. Don't tell it, it'll get ideas."
+          },
+          {
+            "k": "hb204",
+            "speaker": "delver_crumb",
+            "text": "The old moles say the wall's older than the village. I've been under it. It's older than that."
+          },
+          {
+            "k": "hb205",
+            "speaker": "delver_crumb",
+            "text": "Can't stop. Parsnip emergency."
+          }
+        ]
+      },
+      "why": "A named gardener for the hub screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_waterer",
+      "data": {
+        "title": "Barks: garden folk watering the beds",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Generic village colour: the Watering Neutrality, the vine bridge and Firefly noticed. See [[garden_folk]], [[war_of_wet_and_dry]], [[firefly]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "a vole with a watering can at the raised beds",
+        "spot": "between the raised beds, by the watering cans",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb206",
+            "speaker": "garden_folk",
+            "text": "Wet soil, dry feet. That's the whole of gardening. That's the whole of life, nearly."
+          },
+          {
+            "k": "hb207",
+            "speaker": "garden_folk",
+            "text": "We stayed out of the war. A garden needs both, you see. Rain from the wet, sun from the dry. We sold mats to one side and buckets to the other. Neutrally."
+          },
+          {
+            "k": "hb208",
+            "speaker": "garden_folk",
+            "text": "Mind the ditch. Vine bridge goes over it. Don't jump, the vine takes it personally."
+          },
+          {
+            "k": "hb209",
+            "speaker": "garden_folk",
+            "text": "Is that a lamplighter with you? Is she entered in anything? She'd walk Best Glow."
+          },
+          {
+            "k": "hb210",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely, aren't you? Can't complain."
+          }
+        ]
+      },
+      "why": "Generic villager for the hub screen."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_hargreaves_gossip",
+      "data": {
+        "title": "Barks: gardener gossiping about the slug",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Gossip that sets up the prize marrow quest without touching it. See [[gastropod_hargreaves]], [[hub_3_the_garden_village]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "a rabbit leaning on a trellis",
+        "spot": "at a trellis by the path, watching the marrow patch",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb211",
+            "speaker": "garden_folk",
+            "text": "See the slug? He's entering the marrow. He swears it's legitimate this time."
+          },
+          {
+            "k": "hb212",
+            "speaker": "garden_folk",
+            "text": "Banned from every show in the lands, he is. For eating the entries. He says that's slander. He says it with his mouth full."
+          },
+          {
+            "k": "hb213",
+            "speaker": "garden_folk",
+            "text": "The judge let him in on a technicality. The technicality was that nobody else wanted the marrow patch."
+          },
+          {
+            "k": "hb214",
+            "speaker": "garden_folk",
+            "text": "I've moved my lettuces indoors. Just in case. They're in the bath."
+          }
+        ]
+      },
+      "why": "Generic villager who talks about a canon character."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_grey_corner",
+      "data": {
+        "title": "Barks: garden folk keeping clear of the grey corner",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Foreshadows the light-hating fungus without naming or explaining it. See [[the_light_hating_fungus_the_rots_cousin]], [[venerable_shellingham]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h3_garden_village_day_01",
+        "at": "a hedgehog holding a lantern at the edge of the wilted corner",
+        "spot": "on the path facing the grey corner, lantern held out",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb215",
+            "speaker": "garden_folk",
+            "text": "Don't go in the grey bit. It's not a bed. It's not anything any more."
+          },
+          {
+            "k": "hb216",
+            "speaker": "garden_folk",
+            "text": "It doesn't like a lamp. Hold one up, it shrinks back like it's been told off. Put it down, it creeps."
+          },
+          {
+            "k": "hb217",
+            "speaker": "garden_folk",
+            "text": "Started at the back. A few inches a day. The tortoise is watching it come. He's very calm. Somebody has to be."
+          },
+          {
+            "k": "hb218",
+            "speaker": "garden_folk",
+            "text": "Nobody planted it. Nobody's entered it. It's not in the rules. The judge is furious."
+          }
+        ]
+      },
+      "why": "A villager at the grey corner the spec shows."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_shellingham_gossip",
+      "data": {
+        "title": "Barks: snail on the wall near Shellingham's garden",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Gossip about Shellingham, matching his canon hook. No screen spec for his garden yet, so screen is left out. See [[venerable_shellingham]], [[the_treaty_of_wetfoot]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "at": "a snail on the garden wall above the shade garden",
+        "spot": "on the wall above the old tortoise's garden",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb219",
+            "speaker": "garden_folk",
+            "text": "The old tortoise says he was at the Treaty of Wetfoot. He might have been. He's old enough to have been at the first rain."
+          },
+          {
+            "k": "hb220",
+            "speaker": "garden_folk",
+            "text": "He says it was a draw. Both sides lost, he says. He was there and saw it."
+          },
+          {
+            "k": "hb221",
+            "speaker": "garden_folk",
+            "text": "He moves slower than me. I find that very restful."
+          },
+          {
+            "k": "hb222",
+            "speaker": "garden_folk",
+            "text": "He's teaching the lamplighter something. Something about shining slow. I'd like to learn to shine slow. I'd like to learn to shine."
+          }
+        ]
+      },
+      "why": "A villager near the shade garden; place it once that screen exists."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_h3_square_after",
+      "data": {
+        "title": "Barks: garden folk in the lit square after the finale",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "After-the-finale colour for the square. No screen spec for the square yet, so screen is left out. See [[hub_3_the_garden_village]].",
+        "tags": [
+          "world-filler"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "at": "a rabbit by the sunflowers in the village square",
+        "spot": "in the village square, beside the line of sunflowers",
+        "place": "garden_village",
+        "lines": [
+          {
+            "k": "hb223",
+            "speaker": "garden_folk",
+            "text": "Look at them turn. Every one of them, passing the light on. Best Bloom, all of them. The judge hasn't said so. He's thinking it."
+          },
+          {
+            "k": "hb224",
+            "speaker": "garden_folk",
+            "text": "The grey's gone. Out of the square, anyway. I'm keeping a lamp in the window, just the same."
+          },
+          {
+            "k": "hb225",
+            "speaker": "garden_folk",
+            "text": "Show-ready, he said. Show-ready! He's never said that before. He said it like it hurt."
+          },
+          {
+            "k": "hb226",
+            "speaker": "garden_folk",
+            "text": "Coming on nicely, you are. Can't complain. Honestly can't."
+          }
+        ]
+      },
+      "why": "A villager for after the sunflower relay; place it once that screen exists."
+    }
+  ]
+}
