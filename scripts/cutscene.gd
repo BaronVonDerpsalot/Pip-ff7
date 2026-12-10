@@ -1,0 +1,441 @@
+class_name Cutscene
+extends Node
+## A cutscene on a screen, played from a plain-text script: camera moves, dialogue lines and characters walking.
+## Scripts live in res://lines/cutscenes.txt (never in code); the top of that file explains the steps.
+##
+## Drop a Cutscene node anywhere under a screen, set `cutscene`, and it plays when the screen loads (`autoplay`),
+## once per run if `once` is ticked. Or call play() yourself, e.g. from a trigger. While it plays, Pip ignores the
+## pad (Pip.scripted) and villagers won't start their own conversations (Cutscene.running).
+##
+## Dialogue goes through the game's own DialogueBox, so it looks, types and babbles like any conversation.
+## Positions are screen pixels, the same numbers the 2D editor shows for the painting (x,y with no spaces).
+
+signal finished
+
+const FILE := "res://lines/cutscenes.txt"
+## How long the camera takes to settle back on Pip when a cutscene ends with it still moved.
+const HANDBACK_TIME := 0.8
+## A walk that gets no closer for this long (stuck on the walk area's edge) gives up where it is.
+const STUCK_AFTER := 1.5
+
+## The cutscene to play (a "== name" block in `file`).
+@export var cutscene := ""
+## The file it's read from.
+@export_file("*.txt") var file := FILE
+## Play as soon as the screen is ready.
+@export var autoplay := true
+## Play only once per run: a GameState flag "cutscene:<name>" remembers it (and saves with the game).
+@export var once := false
+
+## True while any cutscene plays.
+static var running := false
+
+var screen: Screen
+var _steps: Array[Dictionary] = []
+var _cam: Camera2D
+var _fade: ColorRect
+var _fade_layer: CanvasLayer
+
+
+func _ready() -> void:
+	screen = _find_screen()
+	if autoplay and cutscene != "":
+		# Wait for the screen to place Pip and its camera first.
+		await get_tree().process_frame
+		play()
+
+
+## Plays `cutscene` (or `id`, if given) and returns when it ends.
+func play(id := "") -> void:
+	if id != "":
+		cutscene = id
+	var flag := "cutscene:" + cutscene
+	if once and GameState.get_flag(flag):
+		return
+	_steps = load_script(cutscene, file)
+	if _steps.is_empty():
+		push_warning("No cutscene '%s' in %s" % [cutscene, file])
+		return
+	if screen == null:
+		push_warning("Cutscene '%s' isn't under a screen." % cutscene)
+		return
+	if once:
+		GameState.set_flag(flag)
+	running = true
+	screen.pip.scripted = true
+	screen.pip.scripted_input = Vector2.ZERO
+	var at := 0
+	while at < _steps.size():
+		var step := _steps[at]
+		# Spoken lines next to each other share one box.
+		if step.verb == "line":
+			var lines: Array[Dictionary] = []
+			while at < _steps.size() and _steps[at].verb == "line":
+				lines.append({"speaker": _steps[at].speaker, "text": _steps[at].text, "choices": []})
+				at += 1
+			await _say_lines(lines)
+			continue
+		if step.together:
+			_run(step)  # starts it and goes straight on
+		else:
+			await _run(step)
+		at += 1
+	await _wind_down()
+	screen.pip.scripted = false
+	screen.pip.scripted_input = Vector2.ZERO
+	running = false
+	finished.emit()
+
+
+## The steps of cutscene `id` in `path`. Each is {"verb": String, "args": PackedStringArray, "together": bool},
+## or for a spoken line {"verb": "line", "speaker": String, "text": String}. Unknown verbs are warned about here.
+static func load_script(id: String, path := FILE) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Can't read %s" % path)
+		return out
+	var inside := false
+	var number := 0
+	while not f.eof_reached():
+		var line := f.get_line()
+		number += 1
+		var hash_at := line.find(" #")
+		if hash_at >= 0 and not line.strip_edges().begins_with("(") and line.find(":") < 0:
+			line = line.left(hash_at)  # a comment after a step (not inside a spoken line)
+		line = line.strip_edges()
+		if line.is_empty() or line.begins_with("#"):
+			continue
+		if line.begins_with("=="):
+			inside = line.trim_prefix("==").strip_edges() == id
+			continue
+		if not inside:
+			continue
+		var step := parse_step(line)
+		if step.is_empty():
+			push_warning("%s:%d: can't read cutscene step '%s'" % [path, number, line])
+			continue
+		out.append(step)
+	return out
+
+
+const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box"]
+
+
+## One step from its line: "verb args... [&]", "Speaker: text" or "(narration)". Empty if it can't be read.
+static func parse_step(line: String) -> Dictionary:
+	if line.begins_with("("):
+		return {"verb": "line", "speaker": "", "text": line, "together": false}
+	var first := line.get_slice(" ", 0)
+	if first.to_lower() == first and first in VERBS:
+		var together := line.ends_with("&")
+		var body := line.trim_suffix("&").strip_edges()
+		var args := body.split(" ", false)
+		args.remove_at(0)
+		return {"verb": first, "args": args, "together": together}
+	var colon := line.find(":")
+	if colon > 0:
+		return {"verb": "line", "speaker": line.left(colon).strip_edges(), "text": line.substr(colon + 1).strip_edges(),
+			"together": false}
+	return {}
+
+
+func _run(step: Dictionary) -> void:
+	var args: PackedStringArray = step.args
+	match step.verb:
+		"camera":
+			await _camera(args)
+		"zoom":
+			await _zoom(args)
+		"shake":
+			await _shake(_num(args, 0, 12.0), _num(args, 1, 0.5))
+		"walk":
+			await _walk(args)
+		"face":
+			_face(args)
+		"say":
+			await _say(args)
+		"fart":
+			await screen.pip.fart()
+		"wait":
+			await get_tree().create_timer(_num(args, 0, 1.0)).timeout
+		"fade":
+			await _fade_to(1.0 if args.size() > 0 and args[0] == "out" else 0.0, _num(args, 1, 0.6))
+		"box":
+			_box_at = args[0] if args.size() > 0 else "auto"
+
+
+# --- Camera ---------------------------------------------------------------------------------------------------
+
+## camera x,y [seconds] | camera <who> [seconds] | camera follow [seconds]
+func _camera(args: PackedStringArray) -> void:
+	if args.is_empty():
+		return
+	if args[0] == "follow":
+		await _hand_back(_num(args, 1, HANDBACK_TIME))
+		return
+	var target: Variant = _point(args[0], true)
+	if target == null:
+		return
+	var cam := _take_camera()
+	var time := _num(args, 1, 1.0)
+	var to: Vector2 = target
+	if time <= 0.0:
+		cam.global_position = to
+		return
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(cam, "global_position", to, time)
+	await tween.finished
+
+
+## zoom <amount> [seconds]: 1 is the normal view, 1.5 is closer.
+func _zoom(args: PackedStringArray) -> void:
+	var cam := _take_camera()
+	var z := maxf(_num(args, 0, 1.0), 0.1)
+	var time := _num(args, 1, 1.0)
+	if time <= 0.0:
+		cam.zoom = Vector2(z, z)
+		return
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(cam, "zoom", Vector2(z, z), time)
+	await tween.finished
+
+
+## shake [pixels] [seconds]
+func _shake(strength: float, time: float) -> void:
+	var cam := _take_camera()
+	var left := time
+	while left > 0.0:
+		var fall := left / time
+		cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * fall
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+	cam.offset = Vector2.ZERO
+
+
+## The cutscene's own camera, made the first time a step moves the view. It starts where the view is.
+func _take_camera() -> Camera2D:
+	if _cam != null:
+		return _cam
+	_cam = Camera2D.new()
+	_cam.name = "CutsceneCamera"
+	var size := screen.painting_size()
+	_cam.limit_left = 0
+	_cam.limit_top = 0
+	_cam.limit_right = int(size.x)
+	_cam.limit_bottom = int(size.y)
+	screen.add_child(_cam)
+	_cam.global_position = _view_centre()
+	_cam.make_current()
+	return _cam
+
+
+## Where the view is centred now: the screen's following camera, or the middle of a screen that has none.
+func _view_centre() -> Vector2:
+	if screen.camera != null:
+		return screen.camera.get_screen_center_position()
+	return Screen.VIEW * 0.5
+
+
+## Glides back to the screen's own view (following Pip on a wide screen) and hands the camera back.
+func _hand_back(time: float) -> void:
+	if _cam == null:
+		return
+	var home := _view_centre()
+	if screen.camera != null:
+		# Where the following camera wants to be once Pip is centred (it smooths towards him).
+		var height := screen.height_at(screen.pip.global_position.y)
+		var size := screen.painting_size()
+		var want := screen.pip.global_position - Vector2(0, height * 0.5)
+		home = want.clamp(Screen.VIEW * 0.5, size - Screen.VIEW * 0.5)
+	# Start from where the view really is (a camera past its limits shows the limit).
+	_cam.global_position = _cam.get_screen_center_position()
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_cam, "global_position", home, maxf(time, 0.01))
+	tween.tween_property(_cam, "zoom", Vector2.ONE, maxf(time, 0.01))
+	await tween.finished
+	if screen.camera != null:
+		screen.camera.global_position = home
+		screen.camera.reset_smoothing()
+		screen.camera.make_current()
+	_cam.queue_free()
+	_cam = null
+
+
+# --- Characters -----------------------------------------------------------------------------------------------
+
+## walk <who> <x,y | marker> [walk|run|creep]
+func _walk(args: PackedStringArray) -> void:
+	if args.size() < 2:
+		return
+	var who := _who(args[0])
+	var target: Variant = _point(args[1], false)
+	if who == null or target == null:
+		return
+	var to: Vector2 = (who.get_parent() as Node2D).to_local(target)
+	if who is Pip:
+		await _walk_pip(who as Pip, to, args[2] if args.size() > 2 else "walk")
+	elif who.has_method("walk_to"):
+		who.call("walk_to", to)
+		await who.arrived
+	else:
+		push_warning("Cutscene: %s can't walk." % who.name)
+
+
+## Walks Pip by pushing his stick for him, so he animates, turns and keeps to the walk area as if played.
+func _walk_pip(pip: Pip, to: Vector2, gait: String) -> void:
+	var push := 1.0
+	if gait == "creep":
+		push = pip.creep_below * 0.6
+	pip.running = gait == "run"
+	var best := INF
+	var since_better := 0.0
+	while true:
+		await get_tree().physics_frame
+		var off := to - pip.position
+		var dist := off.length()
+		var step := screen.height_at(pip.position.y) * pip.run_speed * get_physics_process_delta_time()
+		if dist <= maxf(step, 3.0):
+			pip.position = to if screen.is_walkable(to) else pip.position
+			break
+		if dist < best - 0.5:
+			best = dist
+			since_better = 0.0
+		else:
+			since_better += get_physics_process_delta_time()
+			if since_better > STUCK_AFTER:
+				push_warning("Cutscene: Pip couldn't reach %s (stopped %d px short)." % [to, dist])
+				break
+		pip.scripted_input = Vector2(off.x, off.y / pip.vertical_factor).normalized() * push
+		pip.running = gait == "run"
+	pip.scripted_input = Vector2.ZERO
+	pip.running = false
+
+
+## face <who> <x,y | who>: only Pip turns on cue; villagers turn to Pip by themselves.
+func _face(args: PackedStringArray) -> void:
+	if args.size() < 2:
+		return
+	var who := _who(args[0])
+	var target: Variant = _point(args[1], false)
+	if who == null or target == null:
+		return
+	if who.has_method("face_point"):
+		who.call("face_point", (who.get_parent() as Node2D).to_local(target))
+	else:
+		push_warning("Cutscene: %s can't be turned." % who.name)
+
+
+# --- Dialogue -------------------------------------------------------------------------------------------------
+
+## Where the box goes: "top", "bottom" or "auto" (away from whoever speaks), set by the `box` step.
+var _box_at := "auto"
+
+
+## say <conversation> [file]: plays a conversation from a lines file (the slice's by default).
+func _say(args: PackedStringArray) -> void:
+	if args.is_empty():
+		return
+	var path := args[1] if args.size() > 1 else DialogueBox.LINES_FILE
+	var box := DialogueBox.open(get_tree(), args[0], _box_on_top(""), path)
+	if box != null:
+		await box.finished
+
+
+## Lines written in the cutscene itself, shown in one DialogueBox.
+func _say_lines(lines: Array[Dictionary]) -> void:
+	var box := make_box(lines, _box_on_top(lines[0].speaker))
+	get_tree().current_scene.add_child(box)
+	await box.finished
+
+
+## A DialogueBox holding lines that aren't in a lines file. DialogueBox only opens conversations by name, so this
+## sets its lines directly: the one place the cutscene reaches inside it.
+static func make_box(lines: Array[Dictionary], at_top: bool) -> DialogueBox:
+	var box := DialogueBox.new()
+	box._lines = lines
+	box._at_top = at_top
+	return box
+
+
+## The box goes along the top when the speaker (or Pip, for narration) stands in the lower half of the view.
+func _box_on_top(speaker: String) -> bool:
+	if _box_at != "auto":
+		return _box_at == "top"
+	var who: Node2D = screen.pip
+	if speaker != "":
+		var found := _who(speaker, false)
+		if found != null:
+			who = found
+	var on_view := who.get_global_transform_with_canvas().origin
+	return on_view.y > get_viewport().get_visible_rect().size.y * 0.5
+
+
+# --- Fades and wind-down --------------------------------------------------------------------------------------
+
+## fade out|in [seconds]: to black and back.
+func _fade_to(alpha: float, time: float) -> void:
+	if _fade == null:
+		_fade_layer = CanvasLayer.new()
+		_fade_layer.layer = 95  # over the dialogue box (50), under ScreenChanger's own fade (100)
+		add_child(_fade_layer)
+		_fade = ColorRect.new()
+		_fade.color = Color(0, 0, 0, 1.0 - alpha)
+		_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade_layer.add_child(_fade)
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", alpha, maxf(time, 0.01))
+	await tween.finished
+
+
+## Puts things back if the script didn't: fades in, and hands the camera back to the screen.
+func _wind_down() -> void:
+	if _fade != null:
+		if _fade.color.a > 0.0:
+			await _fade_to(0.0, 0.6)
+		_fade_layer.queue_free()
+		_fade = null
+	if _cam != null:
+		await _hand_back(HANDBACK_TIME)
+
+
+# --- Reading arguments ----------------------------------------------------------------------------------------
+
+## A character by name: a node under the screen's World (Pip, Mole), or any node of the screen by name.
+func _who(name_: String, warn := true) -> Node2D:
+	var found := screen.get_node_or_null("World/" + name_) as Node2D
+	if found == null:
+		found = screen.find_child(name_, true, false) as Node2D
+	if found == null and warn:
+		push_warning("Cutscene: no '%s' on %s." % [name_, screen.name])
+	return found
+
+
+## A point on the screen: "x,y" in painting pixels, or a node's name (a character, or a marker under Entries).
+## For the camera a character means their middle rather than their feet.
+func _point(text: String, middle: bool) -> Variant:
+	if "," in text:
+		var parts := text.split(",")
+		return Vector2(parts[0].to_float(), parts[1].to_float())
+	var node := screen.get_node_or_null("Entries/" + text) as Node2D
+	if node == null:
+		node = _who(text)
+	if node == null:
+		return null
+	var at := node.global_position
+	if middle and (node is Pip or node.has_method("walk_to")):
+		var lift := screen.height_at(at.y) * (1.25 if node.has_method("walk_to") else 1.0) * 0.5
+		at.y -= lift
+	return at
+
+
+static func _num(args: PackedStringArray, index: int, fallback: float) -> float:
+	return args[index].to_float() if args.size() > index and args[index].is_valid_float() else fallback
+
+
+func _find_screen() -> Screen:
+	var node := get_parent()
+	while node != null and not node is Screen:
+		node = node.get_parent()
+	return node as Screen
