@@ -328,6 +328,7 @@ func _attach(p: KitProp) -> void:
 		add_child(prop, false, Node.INTERNAL_MODE_BACK)
 		prop.scale = Vector3.ONE * p.size * world_height
 		prop.position = p.offset * world_height
+	prop.rotation_degrees = p.turn
 	_dress(prop, null, Color.WHITE, PIP_LINE, 0.0, false, {})
 
 
