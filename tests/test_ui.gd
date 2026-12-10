@@ -49,6 +49,10 @@ func test_menu_opens_on_a_screen() -> void:
 	get_tree().root.add_child(screen)
 	get_tree().current_scene = screen
 	await frames(3)
+	# The marsh may open its first-visit lines; the menu rightly stays shut while they're up.
+	check(not DialogueBox.is_open(get_tree()) or not menu.can_open(), "the menu could open over a conversation")
+	for box in get_tree().get_nodes_in_group(&"dialogue_box"):
+		box.free()
 	check(menu.can_open(), "the menu can't open on the marsh")
 	menu.open()
 	await frames(2)
