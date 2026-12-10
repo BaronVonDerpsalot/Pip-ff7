@@ -62,6 +62,8 @@ func _ready() -> void:
 	_arrive()
 	if camera != null:
 		_follow(true)
+	# Ambient life (a trial, asleep until B): birds, fish, fireflies and reed wind, read off the painting.
+	MarshLife.attach(self)
 
 
 func _process(_delta: float) -> void:
