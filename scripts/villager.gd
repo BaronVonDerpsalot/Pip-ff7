@@ -130,6 +130,8 @@ var _pip: Node2D
 var _box: DialogueBox
 var state := State.AWAKE
 var _walking_to: Variant = null
+## False while a cutscene walks him (walk_to): reaching the spot then doesn't open the exit he guards.
+var _walk_opens_exit := true
 var _sway: Tween
 var _live: VillagerLive3D
 ## Where he faces on the ground, for the live model (screen x, and screen y meaning toward the camera).
@@ -232,7 +234,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("talk") and not event.is_echo() and _box == null and state != State.WAKING \
-			and _walking_to == null and in_talk_range():
+			and _walking_to == null and not Cutscene.running and in_talk_range():
 		get_viewport().set_input_as_handled()
 		_talk(conversation if state == State.HYPNOTISED else conversation_awake)
 
@@ -264,6 +266,17 @@ func pip_distance() -> float:
 	var vf: Variant = _pip.get("vertical_factor")
 	to.y /= vf if vf != null else 1.0
 	return to.length() / screen.height_at(global_position.y)
+
+
+## He reached the spot he was walking to (walk_to, or aside after waking).
+signal arrived
+
+
+## Walks him to a point in his parent's space at walk_speed, for a cutscene (Cutscene). He goes straight there,
+## with no walk-area check, and `arrived` fires when he's there. Only an awake villager walks.
+func walk_to(point: Vector2) -> void:
+	_walking_to = point
+	_walk_opens_exit = false
 
 
 ## Walking aside after waking (MoleMusic holds the full track until he's there).
@@ -371,8 +384,11 @@ func _walk(delta: float) -> void:
 	if to.length() < 2.0:
 		position = target
 		_walking_to = null
-		_set_exit_open(true)
+		if _walk_opens_exit:
+			_set_exit_open(true)
+		_walk_opens_exit = true
 		_face_pip(true)
+		arrived.emit()
 		return
 	var vf: Variant = _pip.get("vertical_factor") if _pip != null else null
 	var squash: float = vf if vf != null else 1.0

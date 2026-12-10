@@ -96,6 +96,10 @@ var running := false
 var talking := false
 ## True while he farts: he stands still for it.
 var farting := false
+## True while a cutscene drives him (Cutscene): the stick is ignored and scripted_input moves him instead.
+var scripted := false
+## The push a cutscene gives him in place of the stick, as Input.get_vector would (length 1 walks).
+var scripted_input := Vector2.ZERO
 var screen: Screen
 var _flash: Tween
 var _gait_is_placeholder := false
@@ -129,6 +133,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if scripted:
+		return
 	if event.is_action_pressed("run_toggle") and not talking:
 		running = not running
 	# The fart action is added in the editor (M6 card); until then the game just has no fart.
@@ -153,7 +159,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input := scripted_input if scripted else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if talking or farting:
 		input = Vector2.ZERO
 	var push := minf(input.length(), 1.0)
@@ -202,7 +208,7 @@ func _gait_for(push: float, moving: bool) -> String:
 		return "idle"
 	if running:
 		return "run"
-	if Input.is_action_pressed("creep") or push < creep_below or (fart_power != null and fart_power.charging):
+	if (Input.is_action_pressed("creep") and not scripted) or push < creep_below or (fart_power != null and fart_power.charging):
 		return "creep"
 	return "walk"
 
@@ -213,7 +219,7 @@ func _speed_for(g: String, push: float) -> float:
 		"run":
 			return run_speed
 		"creep":
-			if Input.is_action_pressed("creep") or (fart_power != null and fart_power.charging):
+			if (Input.is_action_pressed("creep") and not scripted) or (fart_power != null and fart_power.charging):
 				return creep_speed
 			return creep_speed * clampf(push / creep_below, 0.3, 1.0)
 		"walk":
