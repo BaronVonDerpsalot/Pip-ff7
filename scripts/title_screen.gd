@@ -3,9 +3,10 @@ extends Control
 ## 'for Christine'"). Not wired into the slice: the game still starts on the marsh. Run this scene on its own.
 ##
 ## A painting drifts slowly behind the title, FF7-style: a wide painting pans from one edge to the other and
-## back, and a 16:9 one is zoomed in a little so it has room to drift. Up and down pick Start or Credits, and
-## `talk` confirms. Start fades into `start_scene` through ScreenChanger, as an exit would; Credits opens the
-## credits scene. The font is the placeholder until the font decision closes (BRIEF, open decision 1).
+## back, and a 16:9 one is zoomed in a little so it has room to drift. Up and down pick a choice, and `talk`
+## confirms. Start (New game once there's a save) begins a fresh run in `start_scene` through ScreenChanger, as
+## an exit would; Credits opens the credits scene. With a save on disk, Continue loads the newest one and Load
+## opens the slot list (SaveMenu). The font is the placeholder until the font decision closes (BRIEF, open decision 1).
 
 ## The painting behind the title. Any screen painting works; a wider one pans further.
 @export var painting: Texture2D = preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
@@ -20,7 +21,7 @@ extends Control
 @export_file("*.tscn") var credits_scene := "res://scenes/credits.tscn"
 
 const VIEW := Vector2(1920, 1080)
-const CHOICES := ["Start", "Credits"]
+var _choices: Array[String] = []
 
 var _choice := 0
 var _items: Array[Label] = []
@@ -67,9 +68,14 @@ func _ready() -> void:
 	if subtitle != "":
 		var sub := _label(subtitle, 44, Color(0.95, 0.88, 0.7))
 		sub.position = Vector2(0, 780)
-	for i in CHOICES.size():
-		var item := _label(CHOICES[i], 46, Color.WHITE)
-		item.position = Vector2(0, 850 + i * 70)
+	if SaveGame.has_any():
+		_choices.assign(["Continue", "Load", "New game", "Credits"])
+	else:
+		_choices.assign(["Start", "Credits"])
+	var few := _choices.size() <= 2
+	for i in _choices.size():
+		var item := _label(_choices[i], 46 if few else 42, Color.WHITE)
+		item.position = Vector2(0, (850 + i * 70) if few else (800 + i * 56))
 		_items.append(item)
 	_highlight()
 
@@ -100,24 +106,42 @@ func _label(text: String, font_size: int, colour: Color) -> Label:
 func _highlight() -> void:
 	for i in _items.size():
 		var on := i == _choice
-		_items[i].text = ("›  %s  ‹" if on else "%s") % CHOICES[i]
+		_items[i].text = ("›  %s  ‹" if on else "%s") % _choices[i]
 		_items[i].modulate = Color.WHITE if on else Color(1, 1, 1, 0.6)
+
+
+## Hides the title and its choices while the slot list is over them.
+func _show_choices(on: bool) -> void:
+	for child in get_children():
+		if child is Label:
+			(child as Label).visible = on
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _busy or event.is_echo():
 		return
 	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
-		_choice = wrapi(_choice + (1 if event.is_action_pressed("move_down") else -1), 0, CHOICES.size())
+		_choice = wrapi(_choice + (1 if event.is_action_pressed("move_down") else -1), 0, _choices.size())
 		_highlight()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("talk") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_busy = true
-		if _choice == 0:
-			ScreenChanger.go(start_scene, &"")
-		else:
-			var fade := create_tween()
-			fade.tween_property(_veil, "color:a", 1.0, 0.8)
-			await fade.finished
-			get_tree().change_scene_to_file(credits_scene)
+		match _choices[_choice]:
+			"Continue":
+				if not SaveGame.load_slot(SaveGame.latest()):
+					_busy = false
+			"Load":
+				_show_choices(false)
+				var menu := SaveMenu.open(get_tree(), SaveMenu.Mode.LOAD)
+				if await menu.closed < 0:
+					_show_choices(true)
+					_busy = false  # backed out: still on the title
+			"Start", "New game":
+				SaveGame.new_game()
+				ScreenChanger.go(start_scene, &"")
+			_:
+				var fade := create_tween()
+				fade.tween_property(_veil, "color:a", 1.0, 0.8)
+				await fade.finished
+				get_tree().change_scene_to_file(credits_scene)

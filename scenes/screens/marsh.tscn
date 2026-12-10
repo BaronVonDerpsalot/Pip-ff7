@@ -231,6 +231,7 @@ shader_parameter/speed = 0.22
 
 [node name="Marsh" type="Node2D" unique_id=399422856]
 script = ExtResource("1_screen")
+first_visit_conversation = "slice_arrival"
 shadow_dir = Vector2(-0.15, 0.4)
 depth_map = ExtResource("depth_map")
 far_y = 265.0

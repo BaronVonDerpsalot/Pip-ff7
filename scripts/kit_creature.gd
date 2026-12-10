@@ -14,6 +14,10 @@ const HULL := preload("res://scripts/pip_hull.gdshader")
 const SWIRL := preload("res://scripts/villager_swirl.gdshader")
 const GLOW := preload("res://scripts/kit_glow.gdshader")
 const DIR := "res://assets/creatures/"
+## The shared biped clips, bought once on the foreman (tools/meshy_clips.py packs them).
+const CLIPS := "res://assets/creatures/_clips/biped_clips.glb"
+## Clips that loop; the rest play once and hold their last frame.
+const LOOPED := ["walk", "idle", "idle_2", "chat", "talk", "sleep"]
 ## Pip's height in world units; every creature's height is given in Pips.
 const PIP_HEIGHT := 1.0
 ## Pip's line thickness at that height.
@@ -120,8 +124,15 @@ const KIT := {
 		_queue_build()
 
 @export_group("Pose")
-## Plays the walk in place; off, it holds the walk's first frame.
+## Plays the clip in place; off, it holds the clip's first frame.
 @export var walking := false
+## A clip from the shared biped set (CLIPS), retargeted onto this creature's rig at load, so one set bought
+## once in Meshy plays on every biped. "own" keeps the model's own walk.
+@export_enum("own", "walk", "idle", "idle_2", "chat", "talk", "agree", "wave", "slash", "punch", "cast", "hit",
+		"knock_down", "faint", "victory", "stomp", "sleep", "jump") var action := "own":
+	set(v):
+		action = v
+		_queue_build()
 
 var _body: Node3D
 var _anim: AnimationPlayer
@@ -185,7 +196,8 @@ func _build() -> void:
 	if _anim and _anim.get_animation_list().size() > 0:
 		# Stepped by hand in _process, so the bone builds can go on after each pose.
 		_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-		_anim.play(_anim.get_animation_list()[0])
+		var clip := _shared_clip() if action != "own" else ""
+		_anim.play(clip if clip != "" else _anim.get_animation_list()[0])
 		_anim.seek(0.0, true)
 
 	# Size against Pip, then put the feet on the ground at the node's origin.
@@ -248,6 +260,127 @@ func _pose() -> void:
 	if _anim and _anim.current_animation != "":
 		_anim.seek(0.0, true)
 	_pose_builds()
+
+
+## Retargets the chosen shared clip onto this rig (cached per creature) and adds it to the model's player.
+## Returns its name in the player, or "" when it can't (no such clip, or a rig without the kit's bones).
+func _shared_clip() -> String:
+	if _skeleton == null:
+		return ""
+	var key := (creature if model_override == null else model_override.resource_path) + "/" + action
+	var clip: Animation = _clip_cache.get(key)
+	if clip == null:
+		var src := _clip_source()
+		if src.is_empty() or not (src[1] as AnimationPlayer).has_animation(action):
+			push_warning("KitCreature: no shared clip %s" % action)
+			return ""
+		var root := _anim.get_node(_anim.root_node)
+		var target := String(root.get_path_to(_skeleton))
+		clip = KitCreature.retarget((src[1] as AnimationPlayer).get_animation(action), src[0], _skeleton, target)
+		clip.loop_mode = Animation.LOOP_LINEAR if action in LOOPED else Animation.LOOP_NONE
+		_clip_cache[key] = clip
+	var lib := AnimationLibrary.new()
+	lib.add_animation(action, clip)
+	_anim.add_animation_library("kit", lib)
+	return "kit/" + action
+
+
+static var _clip_cache := {}
+static var _clip_src: Array = []
+
+
+## The clip set's skeleton and player, loaded once and kept out of the tree.
+static func _clip_source() -> Array:
+	if _clip_src.is_empty() and ResourceLoader.exists(CLIPS):
+		var node := (load(CLIPS) as PackedScene).instantiate()
+		var skel := node.find_children("*", "Skeleton3D", true, false)
+		var player := node.find_children("*", "AnimationPlayer", true, false)
+		if skel.size() > 0 and player.size() > 0:
+			_clip_src = [skel[0], player[0], node]
+	return _clip_src
+
+
+## Retargets a clip from one rig to another with the same bone names but different proportions and rest pose
+## (the foreman's T-pose onto an A-posed account-1 creature, say). Each bone keeps the source's turn away from a
+## shared reference pose: the source rest with each limb swung to point where the target's limb points at rest,
+## so an A-posed target isn't pushed 45 degrees further down. Rotation tracks on every bone; position only on
+## the root, scaled by hip height; scale tracks dropped (the builds own scale).
+static func retarget(src: Animation, src_skel: Skeleton3D, dst_skel: Skeleton3D, dst_path: String) -> Animation:
+	var ws := _frame(src_skel)
+	var wt := _frame(dst_skel)
+	# Reference globals: the target's rest, and the source's rest swung onto the target's bone directions.
+	var tg := {}
+	var sg := {}
+	var swing := {}
+	for i in dst_skel.get_bone_count():
+		var name := dst_skel.get_bone_name(i)
+		var j := src_skel.find_bone(name)
+		if j < 0:
+			continue
+		var r := Quaternion.IDENTITY
+		var parent := dst_skel.get_bone_parent(i)
+		if parent >= 0 and swing.has(parent):
+			r = swing[parent]
+		var dc := _only_child(dst_skel, i)
+		var sc := src_skel.find_bone(dst_skel.get_bone_name(dc)) if dc >= 0 else -1
+		if dc >= 0 and sc >= 0 and parent >= 0:
+			var dd: Vector3 = wt * (dst_skel.get_bone_global_rest(dc).origin - dst_skel.get_bone_global_rest(i).origin)
+			var sd: Vector3 = ws * (src_skel.get_bone_global_rest(sc).origin - src_skel.get_bone_global_rest(j).origin)
+			if dd.length() > 0.0001 and sd.length() > 0.0001:
+				r = Quaternion(sd.normalized(), dd.normalized())
+		swing[i] = r
+		tg[i] = wt * dst_skel.get_bone_global_rest(i).basis.get_rotation_quaternion()
+		sg[i] = r * ws * src_skel.get_bone_global_rest(j).basis.get_rotation_quaternion()
+
+	var out := Animation.new()
+	out.length = src.length
+	for t in src.get_track_count():
+		var bone := String(src.track_get_path(t).get_concatenated_subnames())
+		var i := dst_skel.find_bone(bone)
+		if i < 0 or not tg.has(i):
+			continue
+		var j := src_skel.find_bone(bone)
+		var parent := dst_skel.get_bone_parent(i)
+		var type := src.track_get_type(t)
+		var nt := -1
+		if type == Animation.TYPE_ROTATION_3D:
+			var tp: Quaternion = tg[parent] if parent >= 0 else wt
+			var sp: Quaternion = sg[parent] if parent >= 0 else ws
+			var pre := tp.inverse() * sp
+			var post: Quaternion = (sg[i] as Quaternion).inverse() * (tg[i] as Quaternion)
+			nt = out.add_track(Animation.TYPE_ROTATION_3D)
+			for k in src.track_get_key_count(t):
+				var q: Quaternion = src.track_get_key_value(t, k)
+				out.rotation_track_insert_key(nt, src.track_get_key_time(t, k), (pre * q * post).normalized())
+		elif type == Animation.TYPE_POSITION_3D and parent < 0:
+			var s_rest := src_skel.get_bone_rest(j).origin
+			var t_rest := dst_skel.get_bone_rest(i).origin
+			var ratio := t_rest.length() / maxf(s_rest.length(), 0.0001)
+			# Source offsets in the source frame, turned into the target's frame.
+			var turn := wt.inverse() * ws
+			nt = out.add_track(Animation.TYPE_POSITION_3D)
+			for k in src.track_get_key_count(t):
+				var p: Vector3 = src.track_get_key_value(t, k)
+				out.position_track_insert_key(nt, src.track_get_key_time(t, k), t_rest + turn * ((p - s_rest) * ratio))
+		if nt >= 0:
+			out.track_set_path(nt, NodePath(dst_path + ":" + bone))
+			out.track_set_interpolation_type(nt, src.track_get_interpolation_type(t))
+	return out
+
+
+## A skeleton's rotation relative to the scene it was loaded in (Meshy armatures differ: some carry a turn).
+static func _frame(skel: Skeleton3D) -> Quaternion:
+	var q := Quaternion.IDENTITY
+	var n: Node = skel
+	while n and n is Node3D and n.get_parent() != null and not n.get_parent() is KitCreature:
+		q = (n as Node3D).quaternion * q
+		n = n.get_parent()
+	return q.normalized()
+
+
+static func _only_child(skel: Skeleton3D, bone: int) -> int:
+	var kids := skel.get_bone_children(bone)
+	return kids[0] if kids.size() == 1 else -1
 
 
 ## The builds go on the pose after the clip has set it (the walk only turns bones, but some clips key scale).
@@ -328,6 +461,7 @@ func _attach(p: KitProp) -> void:
 		add_child(prop, false, Node.INTERNAL_MODE_BACK)
 		prop.scale = Vector3.ONE * p.size * world_height
 		prop.position = p.offset * world_height
+	prop.rotation_degrees = p.turn
 	_dress(prop, null, Color.WHITE, PIP_LINE, 0.0, false, {})
 
 

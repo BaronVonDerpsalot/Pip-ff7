@@ -1,0 +1,788 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/h1_courtyard_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/h1_courtyard_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_1.png" id="auto_building_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_2.png" id="auto_building_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_3.png" id="auto_building_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_4.png" id="auto_building_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_5.png" id="auto_building_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_6.png" id="auto_building_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_7.png" id="auto_building_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_building_8.png" id="auto_building_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_1.png" id="auto_lantern_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_2.png" id="auto_lantern_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_3.png" id="auto_lantern_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_4.png" id="auto_lantern_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_5.png" id="auto_lantern_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_6.png" id="auto_lantern_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_7.png" id="auto_lantern_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_8.png" id="auto_lantern_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_9.png" id="auto_lantern_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_10.png" id="auto_lantern_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_lantern_11.png" id="auto_lantern_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_6.png" id="auto_reeds_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_7.png" id="auto_reeds_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_8.png" id="auto_reeds_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_9.png" id="auto_reeds_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_10.png" id="auto_reeds_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_11.png" id="auto_reeds_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_reeds_12.png" id="auto_reeds_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_1.png" id="auto_rock_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_2.png" id="auto_rock_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_3.png" id="auto_rock_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_4.png" id="auto_rock_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_5.png" id="auto_rock_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_6.png" id="auto_rock_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_7.png" id="auto_rock_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_8.png" id="auto_rock_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_9.png" id="auto_rock_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_10.png" id="auto_rock_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_11.png" id="auto_rock_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_12.png" id="auto_rock_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_13.png" id="auto_rock_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_14.png" id="auto_rock_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_15.png" id="auto_rock_15"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_16.png" id="auto_rock_16"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_17.png" id="auto_rock_17"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_18.png" id="auto_rock_18"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_19.png" id="auto_rock_19"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_20.png" id="auto_rock_20"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_21.png" id="auto_rock_21"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_22.png" id="auto_rock_22"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_23.png" id="auto_rock_23"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_24.png" id="auto_rock_24"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_25.png" id="auto_rock_25"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_26.png" id="auto_rock_26"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_27.png" id="auto_rock_27"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_28.png" id="auto_rock_28"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_29.png" id="auto_rock_29"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_30.png" id="auto_rock_30"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_31.png" id="auto_rock_31"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_32.png" id="auto_rock_32"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_33.png" id="auto_rock_33"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_34.png" id="auto_rock_34"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_35.png" id="auto_rock_35"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_36.png" id="auto_rock_36"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_37.png" id="auto_rock_37"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_38.png" id="auto_rock_38"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_39.png" id="auto_rock_39"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_40.png" id="auto_rock_40"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_41.png" id="auto_rock_41"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_42.png" id="auto_rock_42"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_43.png" id="auto_rock_43"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_44.png" id="auto_rock_44"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_45.png" id="auto_rock_45"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_46.png" id="auto_rock_46"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_47.png" id="auto_rock_47"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_48.png" id="auto_rock_48"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_49.png" id="auto_rock_49"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_50.png" id="auto_rock_50"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_51.png" id="auto_rock_51"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_52.png" id="auto_rock_52"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_53.png" id="auto_rock_53"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_54.png" id="auto_rock_54"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_55.png" id="auto_rock_55"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_56.png" id="auto_rock_56"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_57.png" id="auto_rock_57"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_58.png" id="auto_rock_58"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_59.png" id="auto_rock_59"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_60.png" id="auto_rock_60"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_61.png" id="auto_rock_61"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_62.png" id="auto_rock_62"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_63.png" id="auto_rock_63"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_64.png" id="auto_rock_64"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_65.png" id="auto_rock_65"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_66.png" id="auto_rock_66"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_courtyard_day_01/auto/h1_courtyard_day_01_rock_67.png" id="auto_rock_67"]
+
+[node name="H1CourtyardDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 453.0
+far_height = 46.7
+near_y = 1075.0
+near_height = 176.0
+metadata/bulk = true
+metadata/story_id = "h1_courtyard_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1241, 920)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_building_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1603, 366)
+texture = ExtResource("auto_building_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1262, 383)
+texture = ExtResource("auto_building_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(911, 396)
+texture = ExtResource("auto_building_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(570, 401)
+texture = ExtResource("auto_building_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1471, 404)
+texture = ExtResource("auto_building_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(127, 458)
+texture = ExtResource("auto_building_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1973, 525)
+texture = ExtResource("auto_building_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(2097, 769)
+texture = ExtResource("auto_building_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1108, 415)
+texture = ExtResource("auto_lantern_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1559, 451)
+texture = ExtResource("auto_lantern_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1149, 457)
+texture = ExtResource("auto_lantern_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1443, 472)
+texture = ExtResource("auto_lantern_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(962, 477)
+texture = ExtResource("auto_lantern_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1290, 477)
+texture = ExtResource("auto_lantern_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(767, 522)
+texture = ExtResource("auto_lantern_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1631, 553)
+texture = ExtResource("auto_lantern_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(677, 564)
+texture = ExtResource("auto_lantern_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(731, 789)
+texture = ExtResource("auto_lantern_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(739, 997)
+texture = ExtResource("auto_lantern_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1244, 481)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1165, 482)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1332, 483)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(997, 486)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(667, 500)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1457, 515)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1135, 522)
+texture = ExtResource("auto_reeds_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(757, 611)
+texture = ExtResource("auto_reeds_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1635, 643)
+texture = ExtResource("auto_reeds_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(830, 768)
+texture = ExtResource("auto_reeds_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(1414, 770)
+texture = ExtResource("auto_reeds_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(1314, 906)
+texture = ExtResource("auto_reeds_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(869, 406)
+texture = ExtResource("auto_rock_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1232, 435)
+texture = ExtResource("auto_rock_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1414, 440)
+texture = ExtResource("auto_rock_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1030, 451)
+texture = ExtResource("auto_rock_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(989, 457)
+texture = ExtResource("auto_rock_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1969, 459)
+texture = ExtResource("auto_rock_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(766, 461)
+texture = ExtResource("auto_rock_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1569, 491)
+texture = ExtResource("auto_rock_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(130, 582)
+texture = ExtResource("auto_rock_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1819, 601)
+texture = ExtResource("auto_rock_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(134, 612)
+texture = ExtResource("auto_rock_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(668, 622)
+texture = ExtResource("auto_rock_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_13" type="Sprite2D" parent="Overhead"]
+position = Vector2(1641, 623)
+texture = ExtResource("auto_rock_13")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_14" type="Sprite2D" parent="Overhead"]
+position = Vector2(1888, 622)
+texture = ExtResource("auto_rock_14")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_15" type="Sprite2D" parent="Overhead"]
+position = Vector2(1850, 634)
+texture = ExtResource("auto_rock_15")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_16" type="Sprite2D" parent="Overhead"]
+position = Vector2(412, 640)
+texture = ExtResource("auto_rock_16")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_17" type="Sprite2D" parent="Overhead"]
+position = Vector2(2150, 650)
+texture = ExtResource("auto_rock_17")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_18" type="Sprite2D" parent="Overhead"]
+position = Vector2(397, 660)
+texture = ExtResource("auto_rock_18")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_19" type="Sprite2D" parent="Overhead"]
+position = Vector2(1834, 660)
+texture = ExtResource("auto_rock_19")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_20" type="Sprite2D" parent="Overhead"]
+position = Vector2(477, 669)
+texture = ExtResource("auto_rock_20")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_21" type="Sprite2D" parent="Overhead"]
+position = Vector2(658, 676)
+texture = ExtResource("auto_rock_21")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_22" type="Sprite2D" parent="Overhead"]
+position = Vector2(1962, 689)
+texture = ExtResource("auto_rock_22")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_23" type="Sprite2D" parent="Overhead"]
+position = Vector2(1640, 690)
+texture = ExtResource("auto_rock_23")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_24" type="Sprite2D" parent="Overhead"]
+position = Vector2(446, 701)
+texture = ExtResource("auto_rock_24")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_25" type="Sprite2D" parent="Overhead"]
+position = Vector2(393, 729)
+texture = ExtResource("auto_rock_25")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_26" type="Sprite2D" parent="Overhead"]
+position = Vector2(706, 735)
+texture = ExtResource("auto_rock_26")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_27" type="Sprite2D" parent="Overhead"]
+position = Vector2(483, 737)
+texture = ExtResource("auto_rock_27")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_28" type="Sprite2D" parent="Overhead"]
+position = Vector2(1588, 740)
+texture = ExtResource("auto_rock_28")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_29" type="Sprite2D" parent="Overhead"]
+position = Vector2(1659, 740)
+texture = ExtResource("auto_rock_29")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_30" type="Sprite2D" parent="Overhead"]
+position = Vector2(751, 745)
+texture = ExtResource("auto_rock_30")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_31" type="Sprite2D" parent="Overhead"]
+position = Vector2(274, 749)
+texture = ExtResource("auto_rock_31")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_32" type="Sprite2D" parent="Overhead"]
+position = Vector2(574, 748)
+texture = ExtResource("auto_rock_32")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_33" type="Sprite2D" parent="Overhead"]
+position = Vector2(540, 753)
+texture = ExtResource("auto_rock_33")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_34" type="Sprite2D" parent="Overhead"]
+position = Vector2(2213, 756)
+texture = ExtResource("auto_rock_34")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_35" type="Sprite2D" parent="Overhead"]
+position = Vector2(1518, 760)
+texture = ExtResource("auto_rock_35")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_36" type="Sprite2D" parent="Overhead"]
+position = Vector2(1863, 762)
+texture = ExtResource("auto_rock_36")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_37" type="Sprite2D" parent="Overhead"]
+position = Vector2(2223, 767)
+texture = ExtResource("auto_rock_37")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_38" type="Sprite2D" parent="Overhead"]
+position = Vector2(2272, 769)
+texture = ExtResource("auto_rock_38")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_39" type="Sprite2D" parent="Overhead"]
+position = Vector2(470, 782)
+texture = ExtResource("auto_rock_39")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_40" type="Sprite2D" parent="Overhead"]
+position = Vector2(820, 785)
+texture = ExtResource("auto_rock_40")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_41" type="Sprite2D" parent="Overhead"]
+position = Vector2(1470, 787)
+texture = ExtResource("auto_rock_41")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_42" type="Sprite2D" parent="Overhead"]
+position = Vector2(872, 795)
+texture = ExtResource("auto_rock_42")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_43" type="Sprite2D" parent="Overhead"]
+position = Vector2(892, 800)
+texture = ExtResource("auto_rock_43")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_44" type="Sprite2D" parent="Overhead"]
+position = Vector2(979, 805)
+texture = ExtResource("auto_rock_44")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_45" type="Sprite2D" parent="Overhead"]
+position = Vector2(1388, 807)
+texture = ExtResource("auto_rock_45")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_46" type="Sprite2D" parent="Overhead"]
+position = Vector2(1047, 814)
+texture = ExtResource("auto_rock_46")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_47" type="Sprite2D" parent="Overhead"]
+position = Vector2(1252, 815)
+texture = ExtResource("auto_rock_47")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_48" type="Sprite2D" parent="Overhead"]
+position = Vector2(997, 816)
+texture = ExtResource("auto_rock_48")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_49" type="Sprite2D" parent="Overhead"]
+position = Vector2(1304, 816)
+texture = ExtResource("auto_rock_49")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_50" type="Sprite2D" parent="Overhead"]
+position = Vector2(1089, 820)
+texture = ExtResource("auto_rock_50")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_51" type="Sprite2D" parent="Overhead"]
+position = Vector2(1211, 820)
+texture = ExtResource("auto_rock_51")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_52" type="Sprite2D" parent="Overhead"]
+position = Vector2(1823, 825)
+texture = ExtResource("auto_rock_52")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_53" type="Sprite2D" parent="Overhead"]
+position = Vector2(1636, 830)
+texture = ExtResource("auto_rock_53")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_54" type="Sprite2D" parent="Overhead"]
+position = Vector2(1447, 849)
+texture = ExtResource("auto_rock_54")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_55" type="Sprite2D" parent="Overhead"]
+position = Vector2(679, 850)
+texture = ExtResource("auto_rock_55")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_56" type="Sprite2D" parent="Overhead"]
+position = Vector2(2130, 862)
+texture = ExtResource("auto_rock_56")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_57" type="Sprite2D" parent="Overhead"]
+position = Vector2(1592, 865)
+texture = ExtResource("auto_rock_57")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_58" type="Sprite2D" parent="Overhead"]
+position = Vector2(2352, 871)
+texture = ExtResource("auto_rock_58")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_59" type="Sprite2D" parent="Overhead"]
+position = Vector2(819, 884)
+texture = ExtResource("auto_rock_59")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_60" type="Sprite2D" parent="Overhead"]
+position = Vector2(1819, 907)
+texture = ExtResource("auto_rock_60")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_61" type="Sprite2D" parent="Overhead"]
+position = Vector2(973, 949)
+texture = ExtResource("auto_rock_61")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_62" type="Sprite2D" parent="Overhead"]
+position = Vector2(929, 995)
+texture = ExtResource("auto_rock_62")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_63" type="Sprite2D" parent="Overhead"]
+position = Vector2(1337, 994)
+texture = ExtResource("auto_rock_63")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_64" type="Sprite2D" parent="Overhead"]
+position = Vector2(1493, 1017)
+texture = ExtResource("auto_rock_64")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_65" type="Sprite2D" parent="Overhead"]
+position = Vector2(1302, 1021)
+texture = ExtResource("auto_rock_65")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_66" type="Sprite2D" parent="Overhead"]
+position = Vector2(1336, 1045)
+texture = ExtResource("auto_rock_66")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_rock_67" type="Sprite2D" parent="Overhead"]
+position = Vector2(1320, 1072)
+texture = ExtResource("auto_rock_67")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(765, 924, 774, 928, 793, 924, 805, 916, 804, 902, 830, 884, 840, 884, 852, 891, 853, 898, 846, 905, 851, 913, 902, 912, 927, 903, 944, 910, 950, 917, 948, 950, 955, 966, 936, 992, 946, 1001, 945, 1012, 952, 1028, 922, 1047, 915, 1058, 938, 1063, 951, 1080, 1257, 1080, 1259, 1071, 1267, 1065, 1280, 1067, 1295, 1080, 1305, 1061, 1295, 1047, 1279, 1039, 1270, 1021, 1283, 1000, 1290, 998, 1306, 980, 1333, 971, 1350, 949, 1367, 947, 1391, 956, 1427, 961, 1461, 955, 1472, 940, 1486, 934, 1504, 940, 1548, 939, 1566, 928, 1568, 922, 1563, 906, 1539, 896, 1535, 886, 1565, 867, 1614, 866, 1619, 875, 1606, 885, 1606, 890, 1649, 909, 1665, 905, 1673, 892, 1700, 874, 1734, 869, 1741, 860, 1741, 846, 1747, 840, 1786, 850, 1809, 850, 1813, 832, 1829, 819, 1831, 777, 1838, 761, 1828, 755, 1827, 749, 1846, 717, 1858, 715, 1878, 722, 1890, 715, 1915, 716, 1929, 724, 1921, 779, 1930, 789, 1929, 828, 1916, 844, 1871, 856, 1854, 853, 1849, 860, 1864, 868, 1883, 870, 1899, 863, 1955, 858, 1985, 838, 1982, 823, 1989, 801, 2014, 782, 2028, 783, 2067, 806, 2081, 802, 2084, 789, 2100, 777, 2139, 761, 2154, 760, 2175, 767, 2188, 778, 2192, 788, 2201, 789, 2203, 783, 2176, 749, 2176, 737, 2209, 717, 2236, 672, 2249, 665, 2252, 643, 2257, 638, 2299, 639, 2304, 625, 2320, 613, 2333, 618, 2356, 615, 2380, 620, 2393, 613, 2468, 601, 2468, 571, 2416, 567, 2375, 552, 2358, 552, 2351, 566, 2355, 582, 2338, 597, 2253, 605, 2202, 622, 2161, 628, 2154, 636, 2154, 645, 2184, 661, 2194, 678, 2188, 691, 2119, 708, 2108, 721, 2065, 735, 2040, 738, 2006, 734, 1964, 716, 1946, 694, 1921, 693, 1893, 683, 1882, 675, 1882, 659, 1878, 655, 1859, 656, 1849, 650, 1846, 630, 1821, 619, 1809, 608, 1769, 599, 1744, 572, 1698, 564, 1683, 558, 1674, 546, 1657, 543, 1641, 531, 1570, 514, 1565, 509, 1569, 496, 1591, 483, 1593, 460, 1589, 456, 1574, 455, 1566, 469, 1538, 483, 1513, 484, 1476, 476, 1470, 469, 1471, 455, 1463, 435, 1434, 433, 1429, 436, 1433, 450, 1428, 455, 1370, 477, 1368, 483, 1407, 498, 1431, 498, 1436, 495, 1441, 475, 1451, 470, 1461, 478, 1462, 497, 1485, 511, 1497, 513, 1507, 522, 1538, 532, 1561, 528, 1576, 545, 1598, 549, 1619, 566, 1642, 552, 1651, 558, 1651, 614, 1669, 629, 1678, 650, 1658, 682, 1671, 703, 1650, 713, 1652, 726, 1648, 731, 1614, 737, 1613, 750, 1606, 756, 1574, 755, 1551, 771, 1496, 778, 1494, 785, 1507, 796, 1499, 806, 1412, 803, 1407, 806, 1408, 816, 1395, 823, 1340, 811, 1335, 814, 1335, 826, 1322, 832, 1257, 829, 1248, 838, 1231, 842, 1168, 835, 1159, 850, 1144, 854, 1125, 848, 1113, 838, 1086, 833, 1042, 846, 1015, 836, 1005, 837, 987, 825, 955, 832, 930, 828, 904, 830, 894, 827, 876, 806, 847, 794, 769, 783, 764, 790, 777, 811, 773, 827, 763, 835, 767, 877, 761, 890)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(915, 1024, 1306, 1024, 1306, 1080, 915, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_approach_afternoon_01.tscn"
+to_entry = &"top"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1368, 433, 1594, 433, 1594, 489, 1368, 489)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_courtyard_north_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(761, 783, 817, 783, 817, 894, 761, 894)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_lane_washing_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(2330, 569, 2385, 569, 2385, 669, 2330, 669)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_quiet_signs_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1110, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1528, 529)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(927, 838)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(2220, 619)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

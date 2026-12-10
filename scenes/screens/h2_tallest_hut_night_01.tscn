@@ -1,0 +1,267 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/h2_tallest_hut_night_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/h2_tallest_hut_night_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_hut_1.png" id="auto_hut_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_hut_2.png" id="auto_hut_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_hut_3.png" id="auto_hut_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_hut_4.png" id="auto_hut_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_hut_5.png" id="auto_hut_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_hut_6.png" id="auto_hut_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_hut_7.png" id="auto_hut_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_1.png" id="auto_stilt_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_2.png" id="auto_stilt_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_3.png" id="auto_stilt_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_4.png" id="auto_stilt_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_5.png" id="auto_stilt_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_6.png" id="auto_stilt_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_7.png" id="auto_stilt_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_8.png" id="auto_stilt_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_9.png" id="auto_stilt_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_10.png" id="auto_stilt_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_11.png" id="auto_stilt_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_12.png" id="auto_stilt_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_13.png" id="auto_stilt_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_stilt_14.png" id="auto_stilt_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_1.png" id="auto_water_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_2.png" id="auto_water_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_3.png" id="auto_water_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_4.png" id="auto_water_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_5.png" id="auto_water_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_6.png" id="auto_water_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_7.png" id="auto_water_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_tallest_hut_night_01/auto/h2_tallest_hut_night_01_water_8.png" id="auto_water_8"]
+
+[node name="H2TallestHutNight01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 2064.0
+far_height = 260.0
+near_y = 1075.0
+near_height = 260.0
+metadata/bulk = true
+metadata/story_id = "h2_tallest_hut_night_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(940, 2568)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_hut_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(816, 168)
+texture = ExtResource("auto_hut_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_hut_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1426, 981)
+texture = ExtResource("auto_hut_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_hut_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1512, 1415)
+texture = ExtResource("auto_hut_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_hut_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(159, 1586)
+texture = ExtResource("auto_hut_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_hut_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(284, 1601)
+texture = ExtResource("auto_hut_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_hut_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(8, 1603)
+texture = ExtResource("auto_hut_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_hut_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(139, 1809)
+texture = ExtResource("auto_hut_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(694, 129)
+texture = ExtResource("auto_stilt_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1172, 129)
+texture = ExtResource("auto_stilt_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(676, 494)
+texture = ExtResource("auto_stilt_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1172, 495)
+texture = ExtResource("auto_stilt_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1454, 1043)
+texture = ExtResource("auto_stilt_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1814, 1042)
+texture = ExtResource("auto_stilt_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1414, 1373)
+texture = ExtResource("auto_stilt_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1844, 1372)
+texture = ExtResource("auto_stilt_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1392, 1733)
+texture = ExtResource("auto_stilt_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1835, 1735)
+texture = ExtResource("auto_stilt_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(38, 1755)
+texture = ExtResource("auto_stilt_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(465, 1755)
+texture = ExtResource("auto_stilt_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_13" type="Sprite2D" parent="Overhead"]
+position = Vector2(22, 2117)
+texture = ExtResource("auto_stilt_13")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_stilt_14" type="Sprite2D" parent="Overhead"]
+position = Vector2(462, 2118)
+texture = ExtResource("auto_stilt_14")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(5, 1183)
+texture = ExtResource("auto_water_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(748, 1183)
+texture = ExtResource("auto_water_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(962, 1184)
+texture = ExtResource("auto_water_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1247, 1184)
+texture = ExtResource("auto_water_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1377, 1312)
+texture = ExtResource("auto_water_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 1659)
+texture = ExtResource("auto_water_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(885, 1698)
+texture = ExtResource("auto_water_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_water_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1462, 1737)
+texture = ExtResource("auto_water_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(829, 2048, 822, 2056, 805, 2121, 783, 2148, 770, 2187, 768, 2208, 783, 2214, 789, 2225, 768, 2255, 728, 2289, 721, 2309, 719, 2335, 703, 2361, 701, 2385, 660, 2469, 656, 2499, 668, 2508, 669, 2517, 648, 2553, 647, 2564, 653, 2576, 646, 2589, 646, 2601, 658, 2623, 683, 2626, 696, 2635, 699, 2664, 705, 2675, 703, 2687, 709, 2700, 839, 2700, 851, 2688, 907, 2689, 917, 2700, 976, 2700, 988, 2690, 997, 2700, 1240, 2700, 1248, 2686, 1259, 2680, 1287, 2685, 1286, 2664, 1293, 2651, 1291, 2639, 1276, 2617, 1261, 2612, 1239, 2594, 1232, 2566, 1237, 2554, 1256, 2555, 1265, 2548, 1251, 2498, 1241, 2479, 1239, 2451, 1218, 2402, 1184, 2347, 1177, 2309, 1129, 2254, 1132, 2222, 1112, 2192, 1112, 2140, 1080, 2067, 1079, 2054, 1069, 2047, 1003, 2044, 955, 2050, 871, 2044)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(697, 2644, 1294, 2644, 1294, 2700, 697, 2700)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_floating_hut_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(995, 2534)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 1.0
