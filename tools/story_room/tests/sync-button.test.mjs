@@ -23,6 +23,11 @@ const empty = { games: {}, entries: {}, beats: {}, scenes: {}, loose_ends: {} };
 const rest = { inbox: {}, pitches: {}, claude_changes: {}, aliases: {}, specs: {}, asset_manifest: {}, flags: {}, shared_entries: {}, ideas: {}, requests: {}, share_overrides: {}, briefs: {}, roleplays: {}, twin: {}, twin_base: {}, engine_feed: {} };
 
 const mock = ({ seedJson, owner, artifact, drive }) => {
+  // writes can be throttled (every Nth write fails once with resource_exhausted) or stopped (every write fails, not retryable)
+  window.__writes = 0; window.__throttled = 0;
+  window.__gate = () => { window.__writes++;
+    if (window.__stop) { const e = new Error("stopped"); e.code = "permission_denied"; throw e; }
+    if (window.__throttle && window.__writes % window.__throttle === 0) { window.__throttled++; const e = new Error("slow down"); e.code = "resource_exhausted"; throw e; } };
   const data = JSON.parse(seedJson); const subs = {}; window.__subs = []; window.__data = data; window.__published = [];
   const snap = (c) => ({ metadata: { fromCache: false }, docs: Object.entries(data[c] || {}).map(([id, d]) => ({ id, data: () => JSON.parse(JSON.stringify(d)) })) });
   const fire = (c) => (subs[c] || []).forEach((cb) => setTimeout(() => cb(snap(c)), 0));
@@ -30,8 +35,8 @@ const mock = ({ seedJson, owner, artifact, drive }) => {
     onSnapshot: (cb) => { window.__subs.push(c); (subs[c] = subs[c] || []).push(cb); setTimeout(() => cb(snap(c)), 5); return () => {}; },
     get: async () => snap(c),
     doc: (id) => ({
-      set: async (d) => { if (!owner) { const e = new Error("no"); e.code = "invalid_argument"; throw e; } (data[c] = data[c] || {})[id] = JSON.parse(JSON.stringify(d)); fire(c); },
-      delete: async () => { if (data[c]) delete data[c][id]; fire(c); },
+      set: async (d) => { if (!owner) { const e = new Error("no"); e.code = "invalid_argument"; throw e; } window.__gate(); (data[c] = data[c] || {})[id] = JSON.parse(JSON.stringify(d)); fire(c); },
+      delete: async () => { window.__gate(); if (data[c]) delete data[c][id]; fire(c); },
     }),
   }) };
   const art = artifact ? { publish: async (html) => { window.__published.push(html.length); window.__publishedBuild = appBuildOf(html); } } : null;
@@ -175,6 +180,43 @@ for (const scheme of ["light", "dark"]) {
   const { ctx, page } = await open({ seed: story, hash: "loose", drive: { files: ret } });
   await tapSync(page); await tapItem(page, "return");
   check((await page.evaluate(() => S.route)) === "import", "the original's Fetch changes back opens the import");
+  await ctx.close();
+}
+
+// 5b. a load the database throttles still finishes; one that stops is marked, offers to carry on, and sends nothing back
+{
+  const { ctx, page } = await open({ seed: empty, hash: "inbox", drive: { files: drive } });
+  await page.evaluate(() => { window.__throttle = 3; });
+  await tapSync(page); await tapItem(page, "fetch");
+  await page.click('[data-im="load-go"]');
+  await page.waitForFunction(() => S.twin && !S.twin.loading && S.twin.handover, null, { timeout: 60000 });
+  const got = await page.evaluate(() => ({ th: window.__throttled, e: Object.keys(window.__data.entries || {}).length, b: Object.keys(window.__data.twin_base || {}).length, meta: window.__data.twin.meta }));
+  check(got.th > 3 && got.e === 1 && got.b === 6 && !got.meta.loading && got.meta.handover, `a throttled load retries and finishes (${got.th} throttled writes, ${got.e} entries, ${got.b} base copies)`);
+  // now a load that stops partway
+  await page.evaluate(() => { window.__throttle = 0; });
+  const ho2 = await page.evaluate(() => { const f = window.__drive.find((x) => /handover/.test(x.title)); const d = JSON.parse(f.text); d.handover = "ho-later"; window.__drive.push({ id: "fx", title: "Pip Story Room handover ho-later.json", text: JSON.stringify(d), modified: new Date(Date.now() + 9e6).toISOString() }); return d.handover; });
+  await tapSync(page); await tapItem(page, "fetch");
+  await page.evaluate(() => { let n = 0; const g = window.__gate; window.__gate = () => { if (++n > 9) window.__stop = true; g(); }; });
+  await page.click('[data-im="load-go"]'); await page.waitForTimeout(3500);
+  const half = await page.evaluate(() => ({ loading: window.__data.twin.meta.loading, btn: document.querySelector('[data-im="load-go"]')?.innerText || "", st: document.querySelector("#im-status")?.innerText || "" }));
+  check(half.loading && half.loading.handover === ho2 && /Try again/.test(half.btn) && /Nothing is lost/.test(half.st), "a stopped load is marked mid-load and offers Try again: " + half.st.slice(0, 90));
+  await page.evaluate(() => go("bible")); await page.waitForTimeout(500);
+  check(await dotOn(page) && /didn’t finish/.test(await page.getAttribute(".tabs .syncbtn", "aria-label")), "the Sync dot says the last load didn't finish");
+  check(/didn’t finish/.test(await page.evaluate(() => document.querySelector(".twinbar")?.innerText || "")), "the twin banner says so too");
+  await tapSync(page);
+  const m = await menuText(page);
+  check(/Fetch the handover again/.test(m) && !/Send changes back/.test(m), "the menu only offers to fetch again: " + m.replace(/\s+/g, " "));
+  await page.screenshot({ path: `${OUT}/sync-half-load.png` });
+  await page.click("#tabmenu .tmwrap", { position: { x: 5, y: 5 } });
+  const before = await page.evaluate(() => window.__drive.filter((f) => /return/.test(f.title)).length);
+  await page.evaluate(() => { window.__stop = false; window.__gate = () => {}; return twinSend("drive"); }); await page.waitForTimeout(400);
+  check((await page.evaluate(() => window.__drive.filter((f) => /return/.test(f.title)).length)) === before, "sending back is refused while the load is half done");
+  await tapSync(page); await tapItem(page, "fetch");
+  check(/Load ho-later/.test(await twinText(page)), "fetching again offers the same handover");
+  await page.click('[data-im="load-go"]');
+  await page.waitForFunction(() => S.twin && !S.twin.loading && S.twin.handover === "ho-later", null, { timeout: 60000 });
+  await page.waitForTimeout(2200);
+  check(!(await dotOn(page)) && (await page.evaluate(() => Object.keys(window.__data.entries).length)) === 1, "the second try finishes and the dot goes off");
   await ctx.close();
 }
 
