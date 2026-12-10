@@ -10,8 +10,15 @@ extends Node3D
 ## gets the look Pip and the mole get from shader lab B (painterly, sun rim, ground bounce, paper grain) in one
 ## pass: the crowd is rendered into its own transparent layer and crowd_paint.gdshader draws that over the
 ## painting. Left turns the look off and on, right the stepping-around, to compare them and their cost.
+## Shadows: a soft patch under each villager's feet and a shadow cast along the sun, drawn into a shadow layer
+## of their own between the painting and the crowd. Talk cycles them: off, feet only, feet and cast.
 
 const TOON := preload("res://scripts/pip_toon.gdshader")
+const SHADOW_CAST := preload("res://scripts/crowd_shadow_cast.gdshader")
+const SHADOW_BLOB := preload("res://scripts/crowd_shadow_blob.gdshader")
+const SHADOW_COMP := preload("res://scripts/crowd_shadow_comp.gdshader")
+## The render layer (20) the shadow twins and patches live on: only the shadow layer's camera sees it.
+const SHADOW_LAYER := 1 << 19
 const HULL := preload("res://scripts/pip_hull.gdshader")
 const PAINT := preload("res://scripts/crowd_paint.gdshader")
 const GRAIN_TEX := preload("res://assets/pip/live3d/pip_paper_grain_320.png")
@@ -76,6 +83,25 @@ var families := {
 ## How far ahead (metres) a walker looks for someone in the way.
 @export var look_ahead := 1.2
 
+@export_group("Shadows")
+enum Shadows { OFF, FEET, CAST }
+## Off, a soft patch under the feet, or that plus a shadow cast along the sun.
+@export var shadows := Shadows.CAST
+## The way the sunlight travels (crowd_shadow_cast.gdshader's light_dir): +x is right on screen, +z toward
+## the camera. Set to fall like Screen.shadow_dir, down and right, away from the painting's sun.
+@export var shadow_light := Vector3(0.55, -0.75, 0.5)
+## How dark the shadows get, and their colour.
+@export_range(0.0, 1.0) var shadow_strength := 0.9
+@export var shadow_tint := Color(0.10, 0.09, 0.17)
+## Blur on the shadows' edges, in shadow-layer pixels.
+@export var shadow_soft := 1.5
+## The shadow layer's resolution as a share of the screen's: lower is softer and cheaper.
+@export_range(0.25, 1.0) var shadow_scale := 0.5
+## How much fatter props' shadows are drawn (metres), so thin ones like the reed crown still show.
+@export var prop_shadow_grow := 0.025
+## The feet patch's width, as a share of the villager's own width.
+@export var feet_patch := 0.5
+
 enum State { WALK, STAND, LOOK, CHAT }
 
 const PAINTING := Vector2(1920, 1080)
@@ -99,6 +125,13 @@ var _paint: TextureRect
 var _light_map: ImageTexture
 ## Ground positions (x, z) of everyone, refreshed each frame for the stepping around.
 var _spots := PackedVector2Array()
+var _shadow_layer: SubViewport
+var _shadow_cam: Camera3D
+var _shadow_rect: TextureRect
+var _cast_mat: ShaderMaterial
+var _prop_cast_mat: ShaderMaterial
+var _blob_mat: ShaderMaterial
+var _blob_mesh: PlaneMesh
 
 
 func _ready() -> void:
@@ -156,7 +189,9 @@ func _ready() -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 52.0
 	_cam.position = Vector3(0, 2.1, 0)
+	_cam.cull_mask &= ~SHADOW_LAYER
 	_layer.add_child(_cam)
+	_make_shadow_layer()
 	_fit_layer()
 
 	_walk = ($WalkMask/Walk as Polygon2D).polygon
@@ -226,6 +261,7 @@ func _spawn() -> void:
 	var body_height: float = _model_height[fam] * height
 	for m in mats:
 		m.set_shader_parameter("body_height", body_height)
+	_add_shadows(person, width, height)
 	_people.append(person)
 	_apply_look_to(person)
 
@@ -246,10 +282,11 @@ func _process(delta: float) -> void:
 				_chat_step(person, delta)
 	if painted:
 		_place_feet()
-	_label.text = "FPS %d   draw calls %d   villagers %d   (up/down: +/-10)\nlook %s   stepping around %s   (left/right)" % [
+	_label.text = "FPS %d   draw calls %d   villagers %d   (up/down: +/-10)\nlook %s   stepping around %s   (left/right)\nshadows %s   (talk)" % [
 		Engine.get_frames_per_second(),
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-		_people.size(), "painted" if painted else "crisp", "on" if avoidance else "off"]
+		_people.size(), "painted" if painted else "crisp", "on" if avoidance else "off",
+		["off", "feet", "feet and cast"][shadows]]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -263,6 +300,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_look()
 	elif event.is_action_pressed("move_right"):
 		avoidance = not avoidance
+	elif event.is_action_pressed("talk"):
+		shadows = ((shadows + 1) % Shadows.size()) as Shadows
+		_apply_shadows()
 	elif event.is_action_pressed("move_down"):
 		for i in mini(10, _people.size()):
 			var person: Dictionary = _people.pop_back()
@@ -693,8 +733,12 @@ func _free_spot() -> Vector3:
 
 ## Sizes the crowd's layer to the window (times paint_scale).
 func _fit_layer() -> void:
-	var size := get_viewport().get_visible_rect().size * (paint_scale if painted else 1.0)
+	var screen := get_viewport().get_visible_rect().size
+	var size := screen * (paint_scale if painted else 1.0)
 	_layer.size = Vector2i(maxi(1, roundi(size.x)), maxi(1, roundi(size.y)))
+	if _shadow_layer:
+		var s := screen * shadow_scale
+		_shadow_layer.size = Vector2i(maxi(1, roundi(s.x)), maxi(1, roundi(s.y)))
 	if _paint and _paint.material:
 		_set_grain_tiles(_paint.material as ShaderMaterial)
 
@@ -767,3 +811,95 @@ func _grain_median(strength: float) -> float:
 			values.append(1.0 - strength * (1.0 - img.get_pixel(x, y).r))
 	values.sort()
 	return values[values.size() >> 1]
+
+
+# --- Shadows -----------------------------------------------------------------------------------------------
+
+## The shadow layer: a second transparent layer seeing only the shadow twins and feet patches, through a camera
+## the same as the crowd's, drawn between the painting and the crowd by crowd_shadow_comp.gdshader.
+func _make_shadow_layer() -> void:
+	_shadow_layer = SubViewport.new()
+	_shadow_layer.transparent_bg = true
+	_shadow_layer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_shadow_layer)
+	_shadow_cam = Camera3D.new()
+	_shadow_cam.fov = _cam.fov
+	_shadow_cam.position = _cam.position
+	_shadow_cam.cull_mask = SHADOW_LAYER
+	_shadow_layer.add_child(_shadow_cam)
+	var mid := CanvasLayer.new()
+	mid.layer = 0
+	add_child(mid)
+	move_child(mid, _layer.get_index())  # Under the crowd's own layer in the tree, for clarity.
+	_shadow_rect = TextureRect.new()
+	_shadow_rect.texture = _shadow_layer.get_texture()
+	_shadow_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shadow_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_shadow_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_shadow_rect.material = ShaderMaterial.new()
+	(_shadow_rect.material as ShaderMaterial).shader = SHADOW_COMP
+	mid.add_child(_shadow_rect)
+	_cast_mat = ShaderMaterial.new()
+	_cast_mat.shader = SHADOW_CAST
+	_prop_cast_mat = ShaderMaterial.new()
+	_prop_cast_mat.shader = SHADOW_CAST
+	_blob_mat = ShaderMaterial.new()
+	_blob_mat.shader = SHADOW_BLOB
+	_blob_mesh = PlaneMesh.new()
+	_blob_mesh.size = Vector2.ONE
+	_apply_shadows()
+
+
+## Gives a villager a feet patch and a shadow twin of each of their meshes (props too). A twin shares its mesh's
+## skeleton, so it walks, chats and looks around with them.
+func _add_shadows(person: Dictionary, width: float, height: float) -> void:
+	var body: Node3D = person["body"]
+	var twins: Array[Node3D] = []
+	for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		var twin := MeshInstance3D.new()
+		twin.name = "ShadowTwin"
+		twin.mesh = mi.mesh
+		twin.skin = mi.skin
+		twin.transform = mi.transform
+		twin.layers = SHADOW_LAYER
+		twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.get_parent().add_child(twin)
+		var skel := mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if skel:
+			twin.skeleton = twin.get_path_to(skel)
+		twin.material_override = _cast_mat if skel else _prop_cast_mat
+		twins.append(twin)
+	var patch := MeshInstance3D.new()
+	patch.name = "FeetPatch"
+	patch.mesh = _blob_mesh
+	patch.material_override = _blob_mat
+	patch.layers = SHADOW_LAYER
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The body's scale is (width, height, width): this makes the patch feet_patch of a metre-wide villager across.
+	patch.scale = Vector3.ONE * feet_patch * 0.6
+	patch.position.y = 0.002 / height
+	body.add_child(patch)
+	person["shadow_twins"] = twins
+	person["feet_patch"] = patch
+	_show_shadows(person)
+
+
+func _apply_shadows() -> void:
+	var on := shadows != Shadows.OFF
+	_shadow_layer.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	_shadow_rect.visible = on
+	var comp := _shadow_rect.material as ShaderMaterial
+	comp.set_shader_parameter("strength", shadow_strength)
+	comp.set_shader_parameter("tint", shadow_tint)
+	comp.set_shader_parameter("soft_px", shadow_soft)
+	_cast_mat.set_shader_parameter("light_dir", shadow_light)
+	_prop_cast_mat.set_shader_parameter("light_dir", shadow_light)
+	_prop_cast_mat.set_shader_parameter("grow", prop_shadow_grow)
+	for person in _people:
+		_show_shadows(person)
+
+
+func _show_shadows(person: Dictionary) -> void:
+	(person["feet_patch"] as Node3D).visible = shadows != Shadows.OFF
+	for twin: Node3D in person["shadow_twins"]:
+		twin.visible = shadows == Shadows.CAST
