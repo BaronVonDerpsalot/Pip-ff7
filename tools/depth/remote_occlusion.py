@@ -42,6 +42,9 @@ def slug(p):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--suffix", default="", help="e.g. _wide: zip is <id>_wide_occ.zip when --normal has a painting with the same id")
+    ap.add_argument("--normal", help="folder of normal paintings, for --suffix")
+    ap.add_argument("--force", action="store_true", help="redo zips that exist (rerolls)")
     ap.add_argument("paintings", nargs="+")
     a = ap.parse_args()
     c = Comfy(a.url)
@@ -49,8 +52,9 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     for path in a.paintings:
         sid = os.path.splitext(os.path.basename(path))[0]
-        zpath = os.path.join(a.out, sid + "_occ.zip")
-        if sid not in things or os.path.exists(zpath):
+        tag = a.suffix if a.suffix and a.normal and os.path.exists(os.path.join(a.normal, sid + ".png")) else ""
+        zpath = os.path.join(a.out, sid + tag + "_occ.zip")
+        if sid not in things or (os.path.exists(zpath) and not a.force):
             continue
         t0 = time.time()
         img = c.upload(Image.open(path).convert("RGB"), f"pip_{sid}.png")
