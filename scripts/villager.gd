@@ -88,8 +88,9 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export_range(0.6, 1.6, 0.01) var build_head := 1.0
 @export_range(0.6, 1.6, 0.01) var build_belly := 1.0
 @export_range(0.6, 1.6, 0.01) var build_arms := 1.0
-## Props from assets/creatures/props/, each on its usual bone (KIT_PROPS). Up to one per bone.
-@export var props: Array[String] = []
+## Props from assets/creatures/props/. Each sits where it fits this creature (in its hand, on its head...,
+## KitFit) unless set by hand, and its Nudge settings move, turn and size it from there.
+@export var props: Array[KitProp] = []
 
 @export_group("Hypnotised")
 ## Starts the screen hypnotised (unless he was already woken this run).
@@ -117,16 +118,6 @@ static var _woken := {}
 ## orthographic size 6.4), so a kit creature 1 Pip tall draws as tall as he does.
 const PIP_UNITS := 245.0 / 50.0
 const KIT_DIR := "res://assets/creatures/"
-## Where each kit prop sits: its bone, offset and size in the creature's heights (from the market crowd test).
-const KIT_PROPS := {
-	"reed_crown": ["Head", Vector3(0, 0.17, -0.02), 0.6],
-	"reed_crown_lily": ["Head", Vector3(0, 0.17, -0.02), 0.6],
-	"letter_satchel": ["Hips", Vector3(0.22, -0.11, 0.09), 0.52],
-	"acorn_chain": ["Spine02", Vector3(0, -0.04, 0.12), 0.75],
-	"ledger_pencil": ["LeftHand", Vector3(0, -0.05, 0.08), 0.55],
-	"quill_paper": ["RightHand", Vector3(0, -0.12, 0.08), 0.5],
-	"log_drum": ["Hips", Vector3(0, -0.05, 0.3), 0.45],
-}
 
 ## Directions with rendered sheets; the left-hand ones are mirrored (as Pip's).
 const SECTORS := ["right", "downright", "down", "downright", "right", "upright", "up", "upright"]
@@ -225,15 +216,12 @@ func _kit_options(live: VillagerLive3D) -> void:
 		"LeftArm": Vector3(1.0, build_arms, 1.0), "RightArm": Vector3(1.0, build_arms, 1.0)}
 	if not (build_head == 1.0 and build_belly == 1.0 and build_arms == 1.0):
 		live.bone_scales = build
-	var used := {}
 	for prop in props:
-		var place: Array = KIT_PROPS.get(prop, [])
-		var path := KIT_DIR + "props/%s.glb" % prop
-		if place.is_empty() or not ResourceLoader.exists(path) or used.has(place[0]):
-			push_warning("Villager: skipped prop %s" % prop)
+		var path := KIT_DIR + "props/%s.glb" % prop.prop if prop else ""
+		if prop == null or not ResourceLoader.exists(path):
+			push_warning("Villager: skipped prop %s" % (prop.prop if prop else "(empty)"))
 			continue
-		used[place[0]] = true
-		live.props.append([load(path), place[0], place[1], place[2]])
+		live.props.append([load(path), prop])
 
 
 func _process(delta: float) -> void:
