@@ -28,6 +28,8 @@ signal arrived
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.is_debug_build():
+		DebugMenu.add_key()
 	_veil = ColorRect.new()
 	_veil.color = Color(0, 0, 0, 0)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,6 +38,13 @@ func _ready() -> void:
 	_fx = ShaderMaterial.new()
 	_fx.shader = TRANSITION
 	_fx.set_shader_parameter("progress", 0.0)  # unset, it reads back as null
+
+
+## F1 opens the debug menu on any scene, in debug builds (DebugMenu). This autoload is always there, so it's here.
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy:
+		get_viewport().set_input_as_handled()
+		DebugMenu.open(get_tree())
 
 
 ## Fades out, loads the screen at path, puts Pip at its entry point, fades back in.

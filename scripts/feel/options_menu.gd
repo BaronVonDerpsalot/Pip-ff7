@@ -113,7 +113,7 @@ func _show_page(page: String) -> void:
 
 
 func _main_rows() -> Array[Dictionary]:
-	return [
+	var rows: Array[Dictionary] = [
 		_pick("Text speed", GameSettings.TEXT_SPEED_NAMES, "text_speed",
 				"How fast lines type out in conversations. Pressing Talk finishes a line at once."),
 		_pick("Screen shake", GameSettings.STRENGTH_NAMES, "shake",
@@ -134,8 +134,15 @@ func _main_rows() -> Array[Dictionary]:
 				"press": func() -> void:
 					GameSettings.reset_all()
 					_refresh()},
-		{"name": "Back", "kind": "button", "hint": "Back to the game.", "press": close},
 	]
+	if OS.is_debug_build():
+		rows.append({"name": "Debug", "kind": "button",
+				"hint": "Screens, scenes, weather, shader lab, Pip, battle, music, babble, saves, FPS (also F1).",
+				"press": func() -> void:
+					close()
+					DebugMenu.open(get_tree())})
+	rows.append({"name": "Back", "kind": "button", "hint": "Back to the game.", "press": close})
+	return rows
 
 
 func _control_rows() -> Array[Dictionary]:

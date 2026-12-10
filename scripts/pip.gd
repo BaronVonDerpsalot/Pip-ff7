@@ -77,6 +77,9 @@ const FART_SOUND := "res://assets/pip/fart.wav"
 @export_range(0.0, 1.0) var fart_shake := 0.35
 @export var fart_hold := 0.06
 
+## Walk anywhere, through the walk area's edges (the debug menu's Pip page). Kept across screens.
+static var noclip := false
+
 var facing := "down"
 ## "idle", "creep", "walk" or "run".
 var gait := "idle"
@@ -469,7 +472,7 @@ const SLIDE_ANGLES: Array[float] = [30.0, 45.0, 60.0, 75.0]
 
 
 func _move(step: Vector2) -> void:
-	if screen == null:
+	if screen == null or noclip:
 		position += step
 		return
 	# Try the full step, then slide along the edge on one axis.

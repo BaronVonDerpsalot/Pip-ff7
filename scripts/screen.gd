@@ -153,9 +153,7 @@ func _follow(snap: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_walk_area"):
 		_show_guides(not walk_area.visible)
-	# A bulk screen (tools/screens/build_bulk.py) goes back to the screen index on Esc.
-	elif event.is_action_pressed("ui_cancel") and get_meta("bulk", false):
-		get_tree().change_scene_to_file("res://scenes/screens/index.tscn")
+	# Esc opens Options (Pip); the screen index is in the debug menu's Screens page (F1).
 
 
 func _physics_process(_delta: float) -> void:

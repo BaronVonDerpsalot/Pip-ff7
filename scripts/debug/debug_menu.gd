@@ -1,0 +1,738 @@
+class_name DebugMenu
+extends CanvasLayer
+## The debug menu (debug builds only): jump to any screen or scene, set the time and weather, flip the shader
+## lab and look trials, move Pip anywhere, start a battle, drive the music, hear the babble voices, save and
+## load, and show an FPS readout. Opened from Options' "Debug" row, or with F1 on any scene.
+##
+## It sits on the right and doesn't pause the game, so what it changes shows at once; Pip stands still while
+## it's open. Up and down pick a row, left and right change it (hold to keep changing), `talk` opens a page or
+## presses a button, and Esc / B / Menu goes back a page or closes it.
+##
+## Pages are built from what's loaded: the shader lab, weather, Pip and fart pages list the nodes' own exported
+## settings, and the look trials page lists every `debug_*` action, so new toggles show up without changes here.
+## Anything that comes from a PR that might not be merged (Weather, the fart system, the music engine) is reached
+## by name, so the menu still loads without it.
+
+signal closed
+
+const ACTION := &"debug_menu"
+const VIEW := Vector2(1920, 1080)
+const ROWS_SHOWN := 15
+const PANEL_W := 760.0
+const BABBLE_LINES: Array[String] = [
+	"Oi! Who's tramping about on my roof at this hour?",
+	"Lovely morning for it. Mind the bog, it bites.",
+	"Well I never. Did you hear that? Was that you?",
+	"Have you seen my hat? It was here a minute ago!",
+]
+
+## Game speed (Engine.time_scale) set here. The overlay puts it back after a hit-stop resets it to 1.
+static var game_speed := 1.0
+static var show_fps := false
+static var _open: DebugMenu
+static var _overlay: DebugOverlay
+
+var _pages: Array[String] = []
+var _rows: Array[Dictionary] = []
+var _choice := 0
+var _top := 0
+var _labels: Array[Label] = []
+var _values: Array[Label] = []
+var _title: Label
+var _hint: Label
+var _list: VBoxContainer
+var _frozen: Array[Node] = []
+var _frozen_modes: Array[int] = []
+var _babble: Node
+var _babble_who := 0
+var _babble_mood := 0
+var _babble_line := 0
+
+
+## Adds F1 as the debug menu's key (kept out of project.godot, like the look trials' keys).
+static func add_key() -> void:
+	LookTrial.add_key(ACTION, KEY_F1)
+
+
+## Opens the menu on the current scene, unless it's already open. Returns it, or null in a release build.
+static func open(tree: SceneTree) -> DebugMenu:
+	if not OS.is_debug_build():
+		return null
+	if is_instance_valid(_open):
+		return _open
+	var menu := DebugMenu.new()
+	_open = menu
+	tree.root.add_child(menu)
+	return menu
+
+
+static func is_open() -> bool:
+	return is_instance_valid(_open)
+
+
+func _ready() -> void:
+	layer = 95
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_freeze_pip(true)
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.07, 0.09, 0.88)
+	style.border_color = Color(0.55, 0.85, 0.6, 0.9)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(26)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.position = Vector2(VIEW.x - PANEL_W - 30.0, 30.0)
+	panel.size = Vector2(PANEL_W, VIEW.y - 60.0)
+	add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+	_title = _label(40, Color(0.6, 0.95, 0.65))
+	column.add_child(_title)
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 2)
+	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_list)
+	for i in ROWS_SHOWN:
+		var line := HBoxContainer.new()
+		var name_label := _label(28, Color.WHITE)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.clip_text = true
+		line.add_child(name_label)
+		var value := _label(28, Color(0.96, 0.94, 0.9))
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		line.add_child(value)
+		_list.add_child(line)
+		_labels.append(name_label)
+		_values.append(value)
+	_hint = _label(24, Color(0.8, 0.85, 0.8))
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size = Vector2(0, 110)
+	column.add_child(_hint)
+	_go("main")
+
+
+func _label(font_size: int, colour: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", colour)
+	return l
+
+
+func close() -> void:
+	_freeze_pip(false)
+	closed.emit()
+	_open = null
+	queue_free()
+
+
+## Pip stands still while the menu is open, so the arrows only move the menu.
+func _freeze_pip(on: bool) -> void:
+	if on:
+		for pip in _pips():
+			_frozen.append(pip)
+			_frozen_modes.append(pip.process_mode)
+			pip.process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	for i in _frozen.size():
+		if is_instance_valid(_frozen[i]):
+			_frozen[i].process_mode = _frozen_modes[i] as Node.ProcessMode
+	_frozen.clear()
+	_frozen_modes.clear()
+
+
+func _pips() -> Array[Node]:
+	var out: Array[Node] = []
+	var scene := get_tree().current_scene
+	if scene == null:
+		return out
+	for n in scene.find_children("*", "", true, false):
+		if n is Pip:
+			out.append(n)
+	return out
+
+
+func _pip() -> Pip:
+	var all := _pips()
+	return all[0] as Pip if not all.is_empty() else null
+
+
+func _screen() -> Screen:
+	return get_tree().current_scene as Screen
+
+
+func _find(type_name: String) -> Node:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return null
+	for n in scene.find_children("*", "", true, false):
+		var script := n.get_script() as Script
+		if script and script.get_global_name() == type_name:
+			return n
+	return null
+
+
+func _autoload(node_name: String) -> Node:
+	return get_tree().root.get_node_or_null(node_name)
+
+
+# --- Pages ---
+
+func _go(page: String, push := true) -> void:
+	if push:
+		_pages.append(page)
+	_choice = 0
+	_top = 0
+	_rows = _build(page)
+	_title.text = "Debug" if page == "main" else "Debug › " + page
+	_skip_headers(1)
+	_refresh()
+
+
+func _back() -> void:
+	_pages.pop_back()
+	if _pages.is_empty():
+		close()
+	else:
+		_go(_pages.back(), false)
+
+
+func _build(page: String) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	match page:
+		"main":
+			rows = _main_rows()
+		"Screens":
+			rows = _scene_rows(true)
+		"Scenes":
+			rows = _scene_rows(false)
+		"Time and weather":
+			rows = _weather_rows()
+		"Shader lab":
+			var lab := _find("ScreenFX")
+			if lab:
+				rows.append_array(_prop_rows(lab))
+		"Look trials":
+			rows = _trial_rows()
+		"Pip":
+			rows = _pip_rows()
+		"Fart system":
+			rows = _fart_rows()
+		"Battle":
+			rows = _battle_rows()
+		"Music":
+			rows = _music_rows()
+		"Babble":
+			rows = _babble_rows()
+		"Saves":
+			rows = _save_rows()
+	if rows.is_empty():
+		rows.append(_header("Nothing here on this scene."))
+	if page != "main":
+		rows.append(_button("Back", "Back a page.", _back))
+	return rows
+
+
+func _main_rows() -> Array[Dictionary]:
+	var scene := get_tree().current_scene
+	var rows: Array[Dictionary] = [
+		_header(scene.scene_file_path.get_file() if scene else "(no scene)"),
+		_page("Screens", "Jump to a walkable screen (the opening marsh in story order, then the rest)."),
+		_page("Scenes", "Every other scene: minigames, rhythm games, battles, labs and the creature probe sheet."),
+	]
+	if _autoload("Weather"):
+		rows.append(_page("Time and weather", "The hour, the clock, and rain, fog, cloud and wind."))
+	if _find("ScreenFX"):
+		rows.append(_page("Shader lab", "This screen's shader toggles and settings (its ShaderLab)."))
+	rows.append(_page("Look trials", "The look-and-polish trials on this screen (the F-key toggles)."))
+	if _pip():
+		rows.append(_page("Pip", "Walk through walls, teleport, speeds, live 3D and the walk area."))
+		if _pip().get("fart_power") != null:
+			rows.append(_page("Fart system", "Gas, charged farts and combos."))
+	rows.append(_page("Battle", "Start the murk blob battle from here."))
+	rows.append(_page("Music", "Tracks, moods, stingers and volume."))
+	rows.append(_page("Babble", "Hear each character's voice in each mood."))
+	rows.append(_page("Saves", "Save and load slots."))
+	rows.append(_toggle("FPS and info", "Frame rate, frame time, the scene, Pip's spot and the clock, top left.",
+			func() -> bool: return show_fps,
+			func(v: bool) -> void:
+				show_fps = v
+				_ensure_overlay()))
+	rows.append(_pick("Game speed", "Slows or speeds the whole game. Hit-stops still work.",
+			["0.1×", "0.25×", "0.5×", "1×", "2×", "4×"],
+			func() -> int: return [0.1, 0.25, 0.5, 1.0, 2.0, 4.0].find(game_speed),
+			func(i: int) -> void:
+				game_speed = [0.1, 0.25, 0.5, 1.0, 2.0, 4.0][i]
+				Engine.time_scale = game_speed
+				_ensure_overlay()))
+	rows.append(_button("Reload this scene", "Starts this scene again.", func() -> void:
+		close()
+		get_tree().reload_current_scene()))
+	rows.append(_button("Close", "Back to the game.", close))
+	return rows
+
+
+func _scene_rows(screens: bool) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var paths: Array[String] = []
+	_collect_scenes("res://scenes", paths)
+	paths.sort()
+	if screens:
+		# The opening marsh in story order (the screen index's list), then every other screen.
+		var index := load("res://scenes/screens/index.tscn") as PackedScene
+		var order: PackedStringArray = []
+		if index:
+			var state := index.get_state()
+			for p in state.get_node_property_count(0):
+				if state.get_node_property_name(0, p) == &"screens":
+					order = state.get_node_property_value(0, p)
+		rows.append(_header("The opening marsh"))
+		for id in order:
+			var path := "res://scenes/screens/%s.tscn" % id
+			if ResourceLoader.exists(path):
+				rows.append(_jump(id, path, true))
+		rows.append(_header("Other screens"))
+		for path in paths:
+			if path.begins_with("res://scenes/screens/") and not path.get_file().get_basename() in order:
+				rows.append(_jump(path.get_file().get_basename(), path, not path.ends_with("index.tscn")))
+		return rows
+	var folder := ""
+	for path in paths:
+		if path.begins_with("res://scenes/screens/"):
+			continue
+		var here := path.get_base_dir().trim_prefix("res://scenes").trim_prefix("/")
+		if here != folder or rows.is_empty():
+			folder = here
+			rows.append(_header(folder.capitalize() if folder != "" else "Scenes"))
+		rows.append(_jump(path.get_file().get_basename(), path, false))
+	return rows
+
+
+func _collect_scenes(dir_path: String, out: Array[String]) -> void:
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return
+	for sub in dir.get_directories():
+		_collect_scenes(dir_path.path_join(sub), out)
+	for file in dir.get_files():
+		# An exported build lists foo.tscn.remap; the path to load is still foo.tscn.
+		var name := file.trim_suffix(".remap")
+		if name.ends_with(".tscn"):
+			out.append(dir_path.path_join(name))
+
+
+func _jump(label: String, path: String, as_screen: bool) -> Dictionary:
+	return _button(label, path, func() -> void:
+		close()
+		if as_screen:
+			ScreenChanger.go(path, &"")
+		else:
+			get_tree().change_scene_to_file(path))
+
+
+func _weather_rows() -> Array[Dictionary]:
+	var weather := _autoload("Weather")
+	var rows: Array[Dictionary] = []
+	if weather == null:
+		return rows
+	rows.append(_header("Weather (eases in over Change seconds)"))
+	var kinds: Dictionary = weather.get("Kind") if weather.get("Kind") is Dictionary else {}
+	var names: Array = ["Clear", "Cloudy", "Overcast", "Rain", "Storm", "Fog"]
+	for i in names.size():
+		rows.append(_button(names[i], "Sets the sky to %s." % names[i].to_lower(), func() -> void:
+			weather.call("set_weather", i)))
+	rows.append(_header("Clock and sky"))
+	rows.append_array(_prop_rows(weather))
+	return rows
+
+
+func _trial_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var actions: Array[StringName] = []
+	for action in InputMap.get_actions():
+		var a := String(action)
+		if a.begins_with("debug_") and a != "debug_menu":
+			actions.append(action)
+	actions.sort()
+	for action in actions:
+		var key := ""
+		for e in InputMap.action_get_events(action):
+			if e is InputEventKey:
+				key = OS.get_keycode_string((e as InputEventKey).physical_keycode)
+				break
+		var label := String(action).trim_prefix("debug_").trim_prefix("look_").capitalize()
+		rows.append(_button("%s  (%s)" % [label, key] if key != "" else label,
+				"Presses %s, as its key would. Each trial says on screen whether it's on." % action,
+				func() -> void: _press_action(action)))
+	return rows
+
+
+## Sends an action as if its key were pressed and let go, so the trial's own toggle runs.
+func _press_action(action: StringName) -> void:
+	var down := InputEventAction.new()
+	down.action = action
+	down.pressed = true
+	Input.parse_input_event(down)
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+
+
+func _pip_rows() -> Array[Dictionary]:
+	var pip := _pip()
+	var rows: Array[Dictionary] = []
+	if pip == null:
+		return rows
+	rows.append(_toggle("Walk through walls", "Pip ignores the walk area's edges. Stays on across screens.",
+			func() -> bool: return Pip.noclip,
+			func(v: bool) -> void: Pip.noclip = v))
+	var screen := _screen()
+	if screen:
+		rows.append(_toggle("Show walk area and exits", "The walk area and the exit zones (as the F key does).",
+				func() -> bool: return screen.walk_area.visible,
+				func(v: bool) -> void: screen.call("_show_guides", v)))
+		var entries := screen.get_node_or_null("Entries")
+		if entries:
+			rows.append(_header("Teleport to an entry point"))
+			for entry in entries.get_children():
+				if entry is ScreenEntry:
+					var e := entry as ScreenEntry
+					rows.append(_button(String(e.name), "Puts Pip on this entry point.", func() -> void:
+						pip.arrive_at(pip.get_parent().to_local(e.global_position), e.facing)))
+	rows.append(_header("Pip's settings"))
+	rows.append_array(_prop_rows(pip))
+	return rows
+
+
+func _fart_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var pip := _pip()
+	var power: Node = pip.get("fart_power") if pip else null
+	if power == null:
+		return rows
+	var meter: Object = power.get("meter")
+	if meter:
+		rows.append(_button("Fill the gas", "Tops the gas meter up.", func() -> void: meter.call("fill")))
+		rows.append(_toggle("Endless gas", "Refills the meter as fast as you spend it.",
+				func() -> bool: return float(meter.get("refill_per_second")) >= 999.0,
+				func(v: bool) -> void: meter.set("refill_per_second", 999.0 if v else 6.0)))
+	rows.append_array(_prop_rows(power))
+	if meter:
+		rows.append(_header("Gas meter"))
+		rows.append_array(_prop_rows(meter))
+	return rows
+
+
+func _battle_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = [
+		_button("Fight the murk blob", "Swirls into the turn-based battle, and comes back here afterwards.",
+				func() -> void:
+					var scene := get_tree().current_scene
+					Combat.return_to = scene.scene_file_path if scene is Screen else ""
+					close()
+					ScreenChanger.go(Combat.TURN_SCENE, &"", ScreenChanger.Style.MURK_SWIRL)),
+	]
+	if ResourceLoader.exists("res://scenes/combat/combat_spike.tscn"):
+		rows.append(_jump("Combat spike screen", "res://scenes/combat/combat_spike.tscn", true))
+	return rows
+
+
+func _music_rows() -> Array[Dictionary]:
+	var music := Music.ensure(self)
+	var rows: Array[Dictionary] = []
+	if music.has_method("play_track"):
+		rows.append(_header("Tracks"))
+		var dir := DirAccess.open("res://assets/music")
+		if dir:
+			for sub in dir.get_directories():
+				var path := "res://assets/music/%s/track.json" % sub
+				if FileAccess.file_exists(path):
+					rows.append(_button(sub.capitalize(), path, func() -> void:
+						music.call("play_track", path, 1.0)
+						_rows = _build("Music")
+						_refresh()))
+	var track: Object = music.get("track")
+	if track and music.has_method("set_mood"):
+		rows.append(_header("Moods: %s (now %s)" % [track.get("name"), music.call("current_mood")]))
+		for mood: String in track.get("moods"):
+			rows.append(_button(mood, "Crossfades to %s from the next bar." % mood, func() -> void:
+				music.call("set_mood", mood)))
+		var stingers: Variant = track.get("stingers")
+		if stingers is Dictionary and not (stingers as Dictionary).is_empty():
+			rows.append(_header("Stingers"))
+			for s: String in (stingers as Dictionary).keys():
+				rows.append(_button(s, "Plays the %s stinger on its beat or bar." % s, func() -> void:
+					music.call("play_stinger", s)))
+	rows.append(_header("Settings"))
+	rows.append_array(_prop_rows(music))
+	return rows
+
+
+func _babble_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var presets := _babble_presets()
+	if presets.is_empty():
+		return rows
+	if _babble == null:
+		_babble = Babble.new()
+		add_child(_babble)
+	var moods: Array = ["neutral", "happy", "grumpy", "sad", "scared", "sly", "sleepy", "surprised"]
+	rows.append(_pick("Who", "Whose voice (assets/voice/presets.json).", presets,
+			func() -> int: return _babble_who,
+			func(i: int) -> void: _babble_who = i))
+	rows.append(_pick("Mood", "A mood with no recordings yet falls back to the character's own.", moods,
+			func() -> int: return _babble_mood,
+			func(i: int) -> void: _babble_mood = i))
+	rows.append(_pick("Line", "The line they babble (shown here, not in a box).", BABBLE_LINES,
+			func() -> int: return _babble_line,
+			func(i: int) -> void: _babble_line = i))
+	rows.append(_button("Say it", "Plays the line in that voice and mood.", func() -> void:
+		_babble.call("say", presets[_babble_who], BABBLE_LINES[_babble_line], moods[_babble_mood])
+		_hint.text = "%s (%s): %s" % [presets[_babble_who], moods[_babble_mood], BABBLE_LINES[_babble_line]]))
+	return rows
+
+
+func _babble_presets() -> Array:
+	var file := FileAccess.open("res://assets/voice/presets.json", FileAccess.READ)
+	if file == null:
+		return []
+	var data: Variant = JSON.parse_string(file.get_as_text())
+	if not data is Dictionary or not (data as Dictionary).get("characters") is Dictionary:
+		return []
+	return ((data as Dictionary)["characters"] as Dictionary).keys()
+
+
+func _save_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var screen := _screen()
+	if screen:
+		for slot in [1, 2, 3]:
+			rows.append(_button("Save to slot %d" % slot, "Saves here, now, without the toad.", func() -> void:
+				var ok := SaveGame.save(slot, screen)
+				_hint.text = "Saved to slot %d." % slot if ok else "Couldn't save to slot %d." % slot))
+		rows.append(_button("Save menu", "The save toad's slot list.", func() -> void:
+			close()
+			SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE)))
+	rows.append(_button("Load menu", "The slot list, to load.", func() -> void:
+		close()
+		SaveMenu.open(get_tree(), SaveMenu.Mode.LOAD)))
+	return rows
+
+
+# --- Rows ---
+
+func _header(text: String) -> Dictionary:
+	return {"name": text, "kind": "header", "hint": ""}
+
+
+func _page(page: String, hint: String) -> Dictionary:
+	return {"name": page, "kind": "page", "hint": hint}
+
+
+func _button(label: String, hint: String, press: Callable) -> Dictionary:
+	return {"name": label, "kind": "button", "hint": hint, "press": press}
+
+
+func _toggle(label: String, hint: String, getter: Callable, setter: Callable) -> Dictionary:
+	return {"name": label, "kind": "toggle", "hint": hint, "get": getter, "set": setter}
+
+
+func _pick(label: String, hint: String, names: Array, getter: Callable, setter: Callable) -> Dictionary:
+	return {"name": label, "kind": "pick", "hint": hint, "names": names, "get": getter, "set": setter}
+
+
+func _slider(label: String, hint: String, getter: Callable, setter: Callable, lo: float, hi: float,
+		step: float, whole := false) -> Dictionary:
+	return {"name": label, "kind": "slider", "hint": hint, "get": getter, "set": setter, "min": lo, "max": hi,
+			"step": step, "whole": whole}
+
+
+## A row for each exported bool, number and enum on obj, under its export groups.
+func _prop_rows(obj: Object) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for p: Dictionary in obj.get_property_list():
+		var usage: int = p.usage
+		if usage & PROPERTY_USAGE_GROUP:
+			rows.append(_header(String(p.name)))
+			continue
+		if not (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) or not (usage & PROPERTY_USAGE_EDITOR):
+			continue
+		var prop: String = p.name
+		var label := prop.capitalize()
+		var getter := func() -> Variant: return obj.get(prop)
+		var setter := func(v: Variant) -> void: obj.set(prop, v)
+		var hint_string: String = p.hint_string
+		match int(p.type):
+			TYPE_BOOL:
+				rows.append(_toggle(label, prop, getter, setter))
+			TYPE_INT:
+				if p.hint == PROPERTY_HINT_ENUM:
+					var names: Array = []
+					for part in hint_string.split(","):
+						names.append(part.get_slice(":", 0))
+					rows.append(_pick(label, prop, names, getter, setter))
+				else:
+					var r := _range(hint_string, p.hint == PROPERTY_HINT_RANGE, -1000000.0, 1000000.0, 1.0)
+					rows.append(_slider(label, prop, getter, setter, r.x, r.y, maxf(r.z, 1.0), true))
+			TYPE_FLOAT:
+				var current := float(obj.get(prop))
+				var guess := maxf(snappedf(absf(current) * 0.1, 0.01), 0.01)
+				var r := _range(hint_string, p.hint == PROPERTY_HINT_RANGE, -1000000.0, 1000000.0, guess)
+				if p.hint == PROPERTY_HINT_RANGE and r.z <= 0.0:
+					r.z = maxf((r.y - r.x) / 50.0, 0.001)
+				rows.append(_slider(label, prop, getter, setter, r.x, r.y, r.z))
+	# Drop group headers with nothing under them.
+	var kept: Array[Dictionary] = []
+	for i in rows.size():
+		if rows[i].kind == "header" and (i + 1 >= rows.size() or rows[i + 1].kind == "header"):
+			continue
+		kept.append(rows[i])
+	return kept
+
+
+## min, max and step from a range hint ("0,1,0.05,or_greater"), else the fallbacks.
+func _range(hint_string: String, is_range: bool, lo: float, hi: float, step: float) -> Vector3:
+	if not is_range:
+		return Vector3(lo, hi, step)
+	var parts := hint_string.split(",")
+	var out := Vector3(lo, hi, 0.0)
+	if parts.size() >= 2 and parts[0].is_valid_float() and parts[1].is_valid_float():
+		out.x = parts[0].to_float()
+		out.y = parts[1].to_float()
+	if parts.size() >= 3 and parts[2].is_valid_float():
+		out.z = parts[2].to_float()
+	if parts.has("or_greater"):
+		out.y = 1000000.0
+	if parts.has("or_less"):
+		out.x = -1000000.0
+	return out
+
+
+func _value_text(row: Dictionary) -> String:
+	match row.kind:
+		"page":
+			return "›"
+		"toggle":
+			return "‹  %s  ›" % ("On" if (row.get as Callable).call() else "Off")
+		"pick":
+			var i := int((row.get as Callable).call())
+			var names: Array = row.names
+			return "‹  %s  ›" % (str(names[i]).left(28) if i >= 0 and i < names.size() else "?")
+		"slider":
+			var v: Variant = (row.get as Callable).call()
+			if row.whole:
+				return "‹  %d  ›" % int(v)
+			return "‹  %s  ›" % String.num(float(v), 3)
+	return ""
+
+
+func _refresh() -> void:
+	_choice = clampi(_choice, 0, _rows.size() - 1)
+	if _choice < _top:
+		_top = _choice
+	elif _choice >= _top + ROWS_SHOWN:
+		_top = _choice - ROWS_SHOWN + 1
+	# Show the header just above the first row when scrolled right to it.
+	if _top == 1 and _rows[0].kind == "header":
+		_top = 0
+	for slot in ROWS_SHOWN:
+		var i := _top + slot
+		if i >= _rows.size():
+			_labels[slot].text = ""
+			_values[slot].text = ""
+			continue
+		var row := _rows[i]
+		var on := i == _choice
+		if row.kind == "header":
+			_labels[slot].text = row.name
+			_labels[slot].modulate = Color(0.6, 0.95, 0.65, 0.85)
+			_values[slot].text = ""
+			continue
+		_labels[slot].text = ("›  " if on else "    ") + row.name
+		_labels[slot].modulate = Color.WHITE if on else Color(1, 1, 1, 0.62)
+		_values[slot].text = _value_text(row)
+		_values[slot].modulate = _labels[slot].modulate
+	var more := ""
+	if _top > 0 or _top + ROWS_SHOWN < _rows.size():
+		more = "   (%d of %d)" % [_choice + 1, _rows.size()]
+	_hint.text = str(_rows[_choice].hint) + more
+
+
+func _skip_headers(dir: int) -> void:
+	for n in _rows.size():
+		if _rows[_choice].kind != "header":
+			return
+		_choice = wrapi(_choice + dir, 0, _rows.size())
+
+
+# --- Input ---
+
+func _input(event: InputEvent) -> void:
+	if not event.is_pressed() or event is InputEventAction:
+		return
+	var handled := true
+	var echo := event.is_echo()
+	if event.is_action_pressed(ACTION) or event.is_action_pressed("ui_cancel") \
+			or (InputMap.has_action(&"options") and event.is_action_pressed(&"options")):
+		if not echo:
+			_back()
+	elif event.is_action_pressed("move_up", true) or event.is_action_pressed("ui_up", true):
+		_choice = wrapi(_choice - 1, 0, _rows.size())
+		_skip_headers(-1)
+		_refresh()
+	elif event.is_action_pressed("move_down", true) or event.is_action_pressed("ui_down", true):
+		_choice = wrapi(_choice + 1, 0, _rows.size())
+		_skip_headers(1)
+		_refresh()
+	elif event.is_action_pressed("move_left", true) or event.is_action_pressed("ui_left", true):
+		_change(-1)
+	elif event.is_action_pressed("move_right", true) or event.is_action_pressed("ui_right", true):
+		_change(1)
+	elif event.is_action_pressed("talk") or event.is_action_pressed("ui_accept"):
+		if not echo:
+			_press()
+	else:
+		handled = false
+	if handled:
+		get_viewport().set_input_as_handled()
+
+
+func _change(by: int) -> void:
+	var row := _rows[_choice]
+	match row.kind:
+		"toggle":
+			(row.set as Callable).call(not (row.get as Callable).call())
+		"pick":
+			var n: int = (row.names as Array).size()
+			(row.set as Callable).call(wrapi(int((row.get as Callable).call()) + by, 0, n))
+		"slider":
+			var step: float = row.step
+			var v := clampf(snappedf(float((row.get as Callable).call()) + by * step, step), row.min, row.max)
+			(row.set as Callable).call(int(v) if row.whole else v)
+		_:
+			return
+	_refresh()
+
+
+func _press() -> void:
+	var row := _rows[_choice]
+	match row.kind:
+		"page":
+			_go(row.name)
+		"button":
+			(row.press as Callable).call()
+			if is_instance_valid(self) and not is_queued_for_deletion() and not _rows.is_empty():
+				_refresh()
+		"toggle", "pick":
+			_change(1)
+
+
+# --- The overlay ---
+
+func _ensure_overlay() -> void:
+	if not is_instance_valid(_overlay):
+		_overlay = DebugOverlay.new()
+		_overlay.name = "DebugOverlay"
+		get_tree().root.add_child(_overlay)
