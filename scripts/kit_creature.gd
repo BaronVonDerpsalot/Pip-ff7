@@ -47,6 +47,10 @@ const KIT := {
 ## props look painted like the bodies they're on instead of pasted on (Mike: "a bit... collage").
 const PROP_SOFTEN := 2.0
 const PROP_LEVELS := 5.0
+## A prop's outline, as a share of the body's.
+const PROP_LINE := 0.45
+## How far a crown sinks into the head, as a share of its own height.
+const CROWN_SINK := 0.18
 
 ## The creature: a folder in assets/creatures/ holding <name>_live.glb.
 
@@ -522,7 +526,8 @@ func _attach(p: KitProp) -> void:
 		var turn := p.turn + p.nudge_turn
 		prop.transform = Transform3D(Basis.from_euler(turn * PI / 180.0).scaled(Vector3.ONE * p.size * p.nudge_size
 				* world_height), (p.offset + p.nudge_offset) * world_height)
-	_dress(prop, null, Color.WHITE, PIP_LINE, 0.0, false, {})
+	_dress(prop, null, Color.WHITE, PIP_LINE * PROP_LINE, 0.0, false, {})
+	_settle_prop.call_deferred(prop, p.prop)
 	_prop_nodes.append(prop)
 
 
@@ -530,27 +535,56 @@ func _attach(p: KitProp) -> void:
 ## size), so a prop darkens the body where it blocks the sun: contact shadows without a lit shader.
 func _update_prop_shadows() -> void:
 	var spheres: Array[Vector4] = []
+	var halves: Array[Vector3] = []
 	for prop in _prop_nodes:
 		if not is_instance_valid(prop) or not prop.is_inside_tree() or spheres.size() >= 4:
 			continue
-		var box := AABB()
-		var first := true
-		for mi: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
-			var b := mi.global_transform * mi.get_aabb()
-			box = b if first else box.merge(b)
-			first = false
-		if first:
+		var box := _world_box(prop)
+		if box.size == Vector3.ZERO:
 			continue
 		# The middle size of the three, so a flat crown or a thin strap doesn't shade like a ball its full width.
 		var sizes := [box.size.x, box.size.y, box.size.z]
 		sizes.sort()
-		spheres.append(Vector4(box.get_center().x, box.get_center().y, box.get_center().z, sizes[1] * 0.5))
+		var c := box.get_center()
+		spheres.append(Vector4(c.x, c.y, c.z, sizes[1] * 0.5))
+		halves.append(box.size * 0.5)
+	var packed: Array[Vector4] = spheres.duplicate()
+	var packed_half := PackedVector3Array(halves)
+	while packed.size() < 4:
+		packed.append(Vector4.ZERO)
+		packed_half.append(Vector3.ONE)
 	for mat in _body_mats:
-		var packed: Array[Vector4] = spheres.duplicate()
-		while packed.size() < 4:
-			packed.append(Vector4.ZERO)
 		mat.set_shader_parameter("occluders", packed)
+		mat.set_shader_parameter("occluder_half", packed_half)
 		mat.set_shader_parameter("occluder_count", spheres.size())
+
+
+## Once a prop is in the tree: its line is set in the body's units (props are scaled, so PIP_LINE in their own units
+## came out thick and spiky, and the heavy edge made them look cut out and stuck on), and headwear settles into
+## the head a little rather than perching on it with a straight edge.
+func _settle_prop(prop: Node3D, prop_name: String) -> void:
+	if not is_instance_valid(prop) or not prop.is_inside_tree():
+		return
+	var scale_to_body := maxf((global_transform.affine_inverse() * prop.global_transform).basis.get_scale().x, 0.0001)
+	for mi: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.get_surface_override_material_count():
+			var mat := mi.get_surface_override_material(i) as ShaderMaterial
+			if mat and mat.next_pass is ShaderMaterial:
+				(mat.next_pass as ShaderMaterial).set_shader_parameter("thickness", PIP_LINE * PROP_LINE / scale_to_body)
+	if prop_name.contains("crown"):
+		var box := _world_box(prop)
+		prop.global_position -= global_transform.basis.y.normalized() * box.size.y * CROWN_SINK
+
+
+## A prop's box in world space (empty if it has no meshes).
+func _world_box(prop: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+		var b := mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
 
 
 ## A soft light round the glow spot, always facing the camera.

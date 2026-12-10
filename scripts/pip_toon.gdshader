@@ -16,8 +16,13 @@ uniform float tex_levels = 0.0;
 // Contact shadows from props (KitCreature): each occluder is a sphere in world space (xyz centre, w radius).
 // Where the way to the sun passes through one, the body takes its dark tone, softened at the sphere's edge.
 uniform vec4 occluders[4];
+// Each occluder's half size along the world axes: the seam's contact band hugs this box.
+uniform vec3 occluder_half[4];
 uniform int occluder_count = 0;
 uniform float occluder_strength = 0.85;
+// The contact band: how far out from a prop's box the body darkens (a share of its size), and how dark.
+uniform float contact_reach = 0.35;
+uniform float contact_strength = 0.9;
 // Direction the sun's light travels, in world space (Blender's ToonSun, converted to Godot's axes).
 uniform vec3 light_dir = vec3(0.378, -0.620, -0.688);
 // Band edges on N·L and the bands' tints (Blender's constant colour ramp; edges set lower than its 0.22 and 0.55 by eye, since Blender's world light lifts its shading).
@@ -199,6 +204,18 @@ float prop_shadow(vec3 p) {
 	return shade;
 }
 
+// How much a point sits right against a prop (1 touching, 0 clear): a tight dark band along the seam, whatever
+// the light, which is what makes a prop look as if it rests on the body.
+float prop_contact(vec3 p) {
+	float touch = 0.0;
+	for (int i = 0; i < occluder_count; i++) {
+		vec3 q = (p - occluders[i].xyz) / max(occluder_half[i], vec3(0.001));
+		float e = length(q);
+		touch = max(touch, 1.0 - smoothstep(1.0, 1.0 + contact_reach, e));
+	}
+	return touch;
+}
+
 void fragment() {
 	if (world_y < ground_cut) {
 		discard;
@@ -219,7 +236,8 @@ void fragment() {
 		col *= tone;
 	}
 	if (occluder_count > 0) {
-		col *= mix(vec3(1.0), tone_dark, prop_shadow(world_pos) * occluder_strength);
+		float dark = max(prop_shadow(world_pos) * occluder_strength, prop_contact(world_pos) * contact_strength);
+		col *= mix(vec3(1.0), tone_dark * tone_dark, dark);
 	}
 	if (glow > 0.0) {
 		float g = glow;
