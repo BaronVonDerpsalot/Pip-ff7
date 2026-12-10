@@ -8,6 +8,21 @@ render_mode unshaded, cull_back;
 uniform sampler2D base_tex : source_color, filter_linear_mipmap, hint_default_white;
 uniform vec4 base_colour : source_color = vec4(1.0);
 uniform bool use_texture = true;
+// Props on the creature kit: their textures carry far finer detail than the painted bodies, so they read as cut out
+// and pasted on. tex_soften reads a blurrier mip (0 = as is), and tex_levels steps the brightness into that many
+// flat levels, as the bodies' paint does (0 = off).
+uniform float tex_soften = 0.0;
+uniform float tex_levels = 0.0;
+// Contact shadows from props (KitCreature): each occluder is a sphere in world space (xyz centre, w radius).
+// Where the way to the sun passes through one, the body takes its dark tone, softened at the sphere's edge.
+uniform vec4 occluders[4];
+// Each occluder's half size along the world axes: the seam's contact band hugs this box.
+uniform vec3 occluder_half[4];
+uniform int occluder_count = 0;
+uniform float occluder_strength = 0.85;
+// The contact band: how far out from a prop's box the body darkens (a share of its size), and how dark.
+uniform float contact_reach = 0.35;
+uniform float contact_strength = 0.9;
 // Direction the sun's light travels, in world space (Blender's ToonSun, converted to Godot's axes).
 uniform vec3 light_dir = vec3(0.378, -0.620, -0.688);
 // Band edges on N·L and the bands' tints (Blender's constant colour ramp; edges set lower than its 0.22 and 0.55 by eye, since Blender's world light lifts its shading).
@@ -162,12 +177,43 @@ vec3 tint_areas(vec3 tex, vec2 uv) {
 	return col;
 }
 varying float world_y;
+varying vec3 world_pos;
 
 void vertex() {
 	VERTEX += normalize(NORMAL) * inflate;
 	local_pos = VERTEX;
 	rest_pos = eye_count > 0 ? CUSTOM0.xyz : vec3(0.0);
-	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_y = world_pos.y;
+}
+
+// How much of the sun the props block at a point (0 none, 1 fully).
+float prop_shadow(vec3 p) {
+	float shade = 0.0;
+	vec3 to_sun = -normalize(light_dir);
+	for (int i = 0; i < occluder_count; i++) {
+		vec3 v = occluders[i].xyz - p;
+		float t = dot(v, to_sun);
+		if (t <= 0.0) {
+			continue;
+		}
+		float d = length(v - to_sun * t);
+		float r = occluders[i].w;
+		shade = max(shade, 1.0 - smoothstep(r * 0.55, r * 1.05, d));
+	}
+	return shade;
+}
+
+// How much a point sits right against a prop (1 touching, 0 clear): a tight dark band along the seam, whatever
+// the light, which is what makes a prop look as if it rests on the body.
+float prop_contact(vec3 p) {
+	float touch = 0.0;
+	for (int i = 0; i < occluder_count; i++) {
+		vec3 q = (p - occluders[i].xyz) / max(occluder_half[i], vec3(0.001));
+		float e = length(q);
+		touch = max(touch, 1.0 - smoothstep(1.0, 1.0 + contact_reach, e));
+	}
+	return touch;
 }
 
 void fragment() {
@@ -176,7 +222,11 @@ void fragment() {
 	}
 	vec3 col = base_colour.rgb;
 	if (use_texture) {
-		vec3 tex = texture(base_tex, UV).rgb;
+		vec3 tex = tex_soften > 0.0 ? texture(base_tex, UV, tex_soften).rgb : texture(base_tex, UV).rgb;
+		if (tex_levels > 0.0) {
+			float l = max(luma(tex), 0.001);
+			tex *= (floor(l * tex_levels + 0.5) / tex_levels) / l;
+		}
 		col *= area_mode > 0 && !on_eye() ? tint_areas(tex, UV) : tex;
 	}
 	if (!flat_tone) {
@@ -184,6 +234,10 @@ void fragment() {
 		float ndl = dot(normalize(NORMAL), l);
 		vec3 tone = ndl > edge_lit ? vec3(1.0) : (ndl > edge_mid ? tone_mid : tone_dark);
 		col *= tone;
+	}
+	if (occluder_count > 0) {
+		float dark = max(prop_shadow(world_pos) * occluder_strength, prop_contact(world_pos) * contact_strength);
+		col *= mix(vec3(1.0), tone_dark * tone_dark, dark);
 	}
 	if (glow > 0.0) {
 		float g = glow;

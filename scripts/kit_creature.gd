@@ -43,7 +43,17 @@ const KIT := {
 	"mistle": {"glow_at": Vector3(0.0, 0.55, 0.0), "glow_radius": 0.0, "glow_size": 1.6},
 }
 
+## How much a prop's texture is blurred (a mip bias) and into how many flat brightness levels it's stepped, so
+## props look painted like the bodies they're on instead of pasted on (Mike: "a bit... collage").
+const PROP_SOFTEN := 2.0
+const PROP_LEVELS := 0.0
+## A prop's outline, as a share of the body's.
+const PROP_LINE := 0.45
+## How far a crown sinks into the head, as a share of its own height.
+const CROWN_SINK := 0.0
+
 ## The creature: a folder in assets/creatures/ holding <name>_live.glb.
+
 @export var creature := "frog":
 	set(v):
 		creature = v
@@ -168,6 +178,9 @@ var _body: Node3D
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
 var _fills: Array[ShaderMaterial] = []
+## The body's materials and the props on it, for the props' contact shadows (pip_toon.gdshader's occluders).
+var _body_mats: Array[ShaderMaterial] = []
+var _prop_nodes: Array[Node3D] = []
 var _glow_mat: ShaderMaterial
 var _model_height := 1.0
 var _queued := false
@@ -204,6 +217,8 @@ func _build() -> void:
 	_anim = null
 	_skeleton = null
 	_fills.clear()
+	_body_mats.clear()
+	_prop_nodes.clear()
 	_glow_mat = null
 
 	var scene := model_override
@@ -269,6 +284,7 @@ func _build() -> void:
 func _process(delta: float) -> void:
 	if _body == null:
 		return
+	_update_prop_shadows()
 	_time += delta
 	if _anim and walking:
 		_anim.advance(delta)
@@ -456,6 +472,10 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 					mat.set_shader_parameter("swirl_ink", swirl_colour)
 					mat.set_shader_parameter("swirl_paper", Color.WHITE)
 			mat.set_shader_parameter("inflate", inflate)
+			if not body:
+				# Props: blur and flatten their fine texture detail toward the bodies' paint (pip_toon.gdshader).
+				mat.set_shader_parameter("tex_soften", PROP_SOFTEN)
+				mat.set_shader_parameter("tex_levels", PROP_LEVELS)
 			var tex: Texture2D = skin_tex
 			if tex == null and src is BaseMaterial3D:
 				tex = (src as BaseMaterial3D).albedo_texture
@@ -473,11 +493,14 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 				mat.set_shader_parameter("glow_radius", data.get("glow_radius", 0.0))
 				_fills.append(mat)
 			mat.next_pass = hull
+			if body:
+				_body_mats.append(mat)
 			mi.set_surface_override_material(i, mat)
 
 
-## A prop on a bone, sized and placed in the creature's height. The bone's space carries the armature's 0.01
-## scale, so the size and offset are turned into the bone's units (as the market crowd test does).
+## A prop on a bone, sized and placed in the creature's height: fitted to this creature's body (KitFit) or
+## placed by hand, then nudged (KitProp). The bone's space carries the armature's 0.01 scale, so sizes and
+## offsets are turned into the bone's units (as the market crowd test does).
 func _attach(p: KitProp) -> void:
 	var path := DIR + "props/" + p.prop + ".glb"
 	if not ResourceLoader.exists(path):
@@ -486,21 +509,82 @@ func _attach(p: KitProp) -> void:
 	var prop := (load(path) as PackedScene).instantiate() as Node3D
 	prop.set_meta("kit_built", true)
 	var world_height := PIP_HEIGHT * height
-	if p.bone != "" and _skeleton and _skeleton.find_bone(p.bone) >= 0:
+	var place := {}
+	if _skeleton:
+		var rel := global_transform.affine_inverse() * _skeleton.global_transform
+		# Bone units per creature unit: the skeleton's scale relative to this node.
+		var k := world_height / rel.basis.get_scale().y
+		place = p.place_on(_skeleton, _find(_body, "MeshInstance3D") as MeshInstance3D, k, rel.basis)
+	if not place.is_empty():
 		var ba := BoneAttachment3D.new()
-		ba.bone_name = p.bone
+		ba.bone_name = place["bone"]
 		_skeleton.add_child(ba)
 		ba.add_child(prop)
-		# Bone units per creature unit: the skeleton's scale relative to this node.
-		var k := world_height / (global_transform.affine_inverse() * _skeleton.global_transform).basis.get_scale().y
-		prop.scale = Vector3.ONE * p.size * k
-		prop.position = p.offset * k
+		prop.transform = place["transform"]
 	else:
 		add_child(prop, false, Node.INTERNAL_MODE_BACK)
-		prop.scale = Vector3.ONE * p.size * world_height
-		prop.position = p.offset * world_height
-	prop.rotation_degrees = p.turn
-	_dress(prop, null, Color.WHITE, PIP_LINE, 0.0, false, {})
+		var turn := p.turn + p.nudge_turn
+		prop.transform = Transform3D(Basis.from_euler(turn * PI / 180.0).scaled(Vector3.ONE * p.size * p.nudge_size
+				* world_height), (p.offset + p.nudge_offset) * world_height)
+	_dress(prop, null, Color.WHITE, PIP_LINE * PROP_LINE, 0.0, false, {})
+	_settle_prop.call_deferred(prop, p.prop)
+	_prop_nodes.append(prop)
+
+
+## Hands each prop to the body's shader as a sphere that shades it (its world-space middle, and a radius from its
+## size), so a prop darkens the body where it blocks the sun: contact shadows without a lit shader.
+func _update_prop_shadows() -> void:
+	var spheres: Array[Vector4] = []
+	var halves: Array[Vector3] = []
+	for prop in _prop_nodes:
+		if not is_instance_valid(prop) or not prop.is_inside_tree() or spheres.size() >= 4:
+			continue
+		var box := _world_box(prop)
+		if box.size == Vector3.ZERO:
+			continue
+		# The middle size of the three, so a flat crown or a thin strap doesn't shade like a ball its full width.
+		var sizes := [box.size.x, box.size.y, box.size.z]
+		sizes.sort()
+		var c := box.get_center()
+		spheres.append(Vector4(c.x, c.y, c.z, sizes[1] * 0.5))
+		halves.append(box.size * 0.5)
+	var packed: Array[Vector4] = spheres.duplicate()
+	var packed_half := PackedVector3Array(halves)
+	while packed.size() < 4:
+		packed.append(Vector4.ZERO)
+		packed_half.append(Vector3.ONE)
+	for mat in _body_mats:
+		mat.set_shader_parameter("occluders", packed)
+		mat.set_shader_parameter("occluder_half", packed_half)
+		mat.set_shader_parameter("occluder_count", spheres.size())
+
+
+## Once a prop is in the tree: its line is set in the body's units (props are scaled, so PIP_LINE in their own units
+## came out thick and spiky, and the heavy edge made them look cut out and stuck on), and headwear settles into
+## the head a little rather than perching on it with a straight edge.
+func _settle_prop(prop: Node3D, prop_name: String) -> void:
+	if not is_instance_valid(prop) or not prop.is_inside_tree():
+		return
+	var scale_to_body := maxf((global_transform.affine_inverse() * prop.global_transform).basis.get_scale().x, 0.0001)
+	for mi: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.get_surface_override_material_count():
+			var mat := mi.get_surface_override_material(i) as ShaderMaterial
+			if mat and mat.next_pass is ShaderMaterial:
+				(mat.next_pass as ShaderMaterial).set_shader_parameter("thickness", PIP_LINE * PROP_LINE / scale_to_body)
+	if prop_name.contains("crown"):
+		var box := _world_box(prop)
+		prop.global_position -= global_transform.basis.y.normalized() * box.size.y * CROWN_SINK
+
+
+## A prop's box in world space (empty if it has no meshes).
+func _world_box(prop: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+		var b := mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
 
 
 ## A soft light round the glow spot, always facing the camera.
