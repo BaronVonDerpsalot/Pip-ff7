@@ -85,6 +85,9 @@ const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.
 ## Off by default, as a trial; G turns it on and off in game.
 @export var fart_system := false
 
+## Walk anywhere, through the walk area's edges (the debug menu's Pip page). Kept across screens.
+static var noclip := false
+
 var facing := "down"
 ## "idle", "creep", "walk" or "run".
 var gait := "idle"
@@ -492,7 +495,7 @@ const SLIDE_ANGLES: Array[float] = [30.0, 45.0, 60.0, 75.0]
 
 
 func _move(step: Vector2) -> void:
-	if screen == null:
+	if screen == null or noclip:
 		position += step
 		return
 	# Try the full step, then slide along the edge on one axis.
