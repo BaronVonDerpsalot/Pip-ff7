@@ -33,3 +33,28 @@ func _scenes(dir: String) -> Array[String]:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_scenes(dir + d + "/"))
 	return out
+
+
+func test_speaker_tags() -> void:
+	var who := DialogueBox.parse_speaker("Mole [worried, scared]")
+	check(who.speaker == "Mole" and who.expression == "worried" and who.mood == "scared", "full tag: %s" % who)
+	who = DialogueBox.parse_speaker("Pip [happy]")
+	check(who.speaker == "Pip" and who.expression == "happy" and who.mood == "", "expression only: %s" % who)
+	who = DialogueBox.parse_speaker("Mole")
+	check(who.speaker == "Mole" and who.expression == "" and who.mood == "", "plain: %s" % who)
+
+
+func test_slice_lines_parse_with_tags() -> void:
+	var lines := DialogueBox.load_conversation("mole_wakes")
+	check(lines.size() == 8, "mole_wakes has %d lines" % lines.size())
+	var last: Dictionary = lines[-1]
+	check(last.speaker == "Mole" and last.mood == "grumpy", "tag not parsed: %s" % last)
+	var talk := DialogueBox.load_conversation("mole_hypnotised")
+	var with_choices := 0
+	for l: Dictionary in talk:
+		check(not String(l.speaker).contains("["), "tag left in speaker: %s" % l.speaker)
+		if not l.choices.is_empty():
+			with_choices += 1
+	check(with_choices == 1, "mole_hypnotised should offer one choice, has %d" % with_choices)
+	for c: Dictionary in talk[8].choices:
+		check(c.goto == "" or not DialogueBox.load_conversation(c.goto).is_empty(), "choice goes nowhere: %s" % c)

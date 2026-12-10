@@ -9,8 +9,12 @@ extends CanvasLayer
 ## takes it. "> Text -> other_conversation" goes on with that conversation; "> Text" alone carries on with the
 ## next line. Either way `chose` is emitted with the choice's index and its conversation ("" for none).
 ##
-## Portraits: a speaker's picture is res://assets/portraits/<speaker in snake_case>.png (Mole -> mole.png). Until
-## one exists the slot shows a placeholder with the speaker's initial. Narration has no portrait.
+## A speaker can carry a tag: "Mole [worried, scared]: ..." is the speaker Mole with the portrait expression
+## `worried` and the babble mood `scared`. "Pip [happy]: ..." gives only an expression. Both are optional.
+##
+## Portraits: a speaker's picture is res://assets/portraits/<speaker in snake_case>_<expression>.png
+## (mole_worried.png), else <speaker>.png (mole.png). Until one exists the slot shows a placeholder with the
+## speaker's initial. Narration has no portrait.
 ## Font, colours and window: the UI theme (UIStyle). The font is still an open decision (BRIEF).
 
 signal finished
@@ -62,7 +66,7 @@ static func is_open(tree: SceneTree) -> bool:
 	return tree.get_first_node_in_group(&"dialogue_box") != null
 
 
-## The lines of conversation `id`, as {"speaker": String, "text": String, "choices": Array}; narration has
+## The lines of conversation `id`, as {"speaker", "expression", "mood", "text", "choices"}; narration has
 ## speaker "". Each choice is {"text": String, "goto": String}, goto "" for "carry on".
 static func load_conversation(id: String, path := LINES_FILE) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -90,9 +94,26 @@ static func load_conversation(id: String, path := LINES_FILE) -> Array[Dictionar
 		else:
 			var colon := line.find(":")
 			if colon > 0:
-				out.append({"speaker": line.left(colon).strip_edges(), "text": line.substr(colon + 1).strip_edges(), "choices": []})
+				var who := parse_speaker(line.left(colon))
+				who["text"] = line.substr(colon + 1).strip_edges()
+				who["choices"] = []
+				out.append(who)
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
+	return out
+
+
+## "Mole [worried, scared]" as {"speaker": "Mole", "expression": "worried", "mood": "scared"}.
+static func parse_speaker(label: String) -> Dictionary:
+	var out := {"speaker": label.strip_edges(), "expression": "", "mood": ""}
+	var open := label.find("[")
+	if open < 0 or not label.strip_edges().ends_with("]"):
+		return out
+	out.speaker = label.left(open).strip_edges()
+	var tags := label.strip_edges().trim_suffix("]").substr(open + 1).split(",")
+	out.expression = tags[0].strip_edges().to_lower()
+	if tags.size() > 1:
+		out.mood = tags[1].strip_edges().to_lower()
 	return out
 
 
@@ -184,11 +205,18 @@ func _build_portrait() -> Control:
 
 
 ## The picture for `speaker`, or null when it hasn't been painted yet.
-static func portrait_for(speaker: String) -> Texture2D:
+static func portrait_for(speaker: String, expression := "") -> Texture2D:
 	if speaker.is_empty():
 		return null
-	var path := PORTRAITS % speaker.to_snake_case()
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	var base := speaker.to_snake_case()
+	var names: Array[String] = [base]
+	if expression != "":
+		names.push_front("%s_%s" % [base, expression])
+	for n in names:
+		var path := PORTRAITS % n
+		if ResourceLoader.exists(path):
+			return load(path) as Texture2D
+	return null
 
 
 func _process(delta: float) -> void:
@@ -259,7 +287,7 @@ func _show() -> void:
 	_name.text = line.speaker
 	_name.visible = line.speaker != ""
 	_portrait.visible = line.speaker != ""
-	var picture := portrait_for(line.speaker)
+	var picture := portrait_for(line.speaker, line.get("expression", ""))
 	_portrait_image.texture = picture
 	_portrait_initial.text = line.speaker.left(1) if picture == null else ""
 	_text.text = Babble.shown(line.text)
@@ -273,7 +301,7 @@ func _show() -> void:
 	_hand.visible = false
 	_more.visible = false
 	if Babble.has_voice(line.speaker):
-		_babble.say(line.speaker, line.text)
+		_babble.say(line.speaker, line.text, line.get("mood", ""))
 	else:
 		_babble.stop()
 	if not _revealing():

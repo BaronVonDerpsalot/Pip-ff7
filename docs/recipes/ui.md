@@ -14,8 +14,11 @@ through the save slots (`recipes/saves.md`).
 - **Dialogue lines** keep the slice format (`lines/slice.txt`), plus choices: lines starting `>` straight after
   a line. `> Text -> other_conversation` goes on with that conversation in the same file; `> Text` alone
   carries on. The box emits `chose(index, conversation)`. `tests/test_ui.gd` checks every target exists.
-- **Portraits**: the box and the menu look for `res://assets/portraits/<speaker in snake_case>.png`
-  (`Mole` -> `mole.png`) and show a lettered placeholder until it exists. Square pictures fit best.
+- **Speaker tags** (2026-12-10): `Mole [worried, scared]: text` is speaker Mole, portrait expression `worried`,
+  babble mood `scared`; `Pip [happy]:` gives only an expression. Both are optional and the babble falls back to
+  the speaker's default mood.
+- **Portraits**: the box and the menu look for `res://assets/portraits/<speaker in snake_case>_<expression>.png`
+  (`mole_worried.png`), then `<speaker>.png` (`mole.png`), and show a lettered placeholder until one exists. Square pictures fit best.
 - **Pause menu** (`PauseMenu` autoload): `menu` (Start, Tab) opens it on a Screen when no conversation or
   screen change is going on; `cancel` (B, Escape, Backspace) backs out. Its words and numbers are data in
   `lines/menu.cfg` (items, fart abilities, the party sheet, place names); Quests opens the quest log
