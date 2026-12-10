@@ -9,14 +9,15 @@ extends CanvasLayer
 ## - Farts: his fart abilities, what each costs and where it works. A field one (Toot) closes the menu and lets
 ##   it off, as the fart button does; the rest only work in a fight (combat is parked: Later, Combat);
 ## - Status: Pip's sheet;
+## - Quests: the quest log (QuestLogPanel);
 ## - Save: only beside a save point (a node in the group "save_point", the save toad), as in FF7; it opens
 ##   the save slots (SaveMenu). Away from one it says so.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, SAVE }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Save"]
-const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.SAVE]
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Save"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.SAVE]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
 const SAVE_REACH := 260.0
 const SLOTS := 3  # party rows, as in FF7
@@ -126,6 +127,8 @@ func _take() -> void:
 			_command = _sel
 			if COMMAND_PAGES[_sel] == Page.SAVE and _near_save_point():
 				_open_slots()
+			elif COMMAND_PAGES[_sel] == Page.QUESTS:
+				_open_quests()
 			else:
 				_show(COMMAND_PAGES[_sel])
 		Page.ITEMS:
@@ -326,6 +329,18 @@ func _use_fart() -> void:
 	close()
 	if pip != null and pip.has_method("fart"):
 		pip.call_deferred("fart")
+
+
+## The quest log (QuestLogPanel) over the game, with this menu out of the way. Back to the party page after.
+func _open_quests() -> void:
+	_busy = true
+	_root.visible = false
+	await QuestLogPanel.open(get_tree()).closed
+	_busy = false
+	if not is_open:
+		return
+	_root.visible = true
+	_show(Page.PARTY)
 
 
 ## The save slots (SaveMenu, from SaveGame) over the game, with this menu out of the way so the slot's
