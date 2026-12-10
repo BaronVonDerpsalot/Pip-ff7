@@ -7,7 +7,7 @@ Screens are painted on Mike's RunPod pod (official ComfyUI template, 4090, netwo
 1. `python tools/screens/flux_repaint.py <screen> <screen>_depth.png screen-prompts.md <seed> ...` paints candidates at 1920×1088 held to the depth map and crops them to 1920×1080. Models: Comfy-Org `flux1-dev-fp8` (checkpoints), strangerzonehf `Ghibli-Art` (loras), Shakker-Labs Union Pro 2.0 (controlnet, saved as `flux-union-pro-2.safetensors`); all ungated, about 22 GB, a few minutes to download. The first image takes about 4 minutes (loading 17 GB off the network volume), the rest about a minute each.
 2. `python tools/depth/pod_occlusion.py <screen> <painting.png> "<thing>" ...` runs step 1 of "Depth occlusion" (`screens-layering.md`) and zips the results for `comfy_import.py`.
 3. Download zips by opening `/view?filename=<zip>&subfolder=pip&type=output` on the 8188 page in the Pip Chrome profile, which saves to `../preprocessing/_inbox`.
-Stop the pod when done: it bills hourly while running.
+Stop the pod when done: it bills hourly while running. Stopping is always safe, and the watchdog stops an idle pod by itself: `runpod-killswitch.md`.
 
 ## Gotchas
 - **Some ComfyUI node packs break the MimicPC app for good** (2026-11-24, M5): 1038lab `ComfyUI-RMBG` pulled in `nobg`, which upgraded `transformers` to 5.x and `huggingface-hub` to 2.x (TBG-SAM3 needs below 5 and below 1.0), and PozzettiAndrea `ComfyUI-DepthAnythingV3` builds a pixi environment at every start and drags in GeometryPack (CGAL, Blender). After that the app never came back from Relaunch, even on new hardware, and had to be replaced. When adding a node pack, read its `requirements.txt` (and any `install.py` or prestartup script) first, install one at a time, and Relaunch to check before the next.
