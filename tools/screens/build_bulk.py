@@ -189,6 +189,8 @@ def joined_walk(paths: list, sid: str) -> str:
         m |= (np.array(Image.open(p).convert("L")) >= 128).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     pieces = sorted((i for i in range(1, n) if st[i, 4] >= MIN_PIECE * m.size), key=lambda i: -st[i, 4])
+    if not pieces and n > 1:  # only small pieces (a festival crowd over the lanes): join them all
+        pieces = sorted((i for i in range(1, n) if st[i, 4] >= 200), key=lambda i: -st[i, 4])
     if len(pieces) > 1:
         main = lab == pieces[0]
         for i in pieces[1:]:
@@ -200,6 +202,9 @@ def joined_walk(paths: list, sid: str) -> str:
             cv2.line(m, (int(x0), int(y0)), (int(x1), int(y1)), 1, BRIDGE)
             main |= lab == i
         print(f"  joined {len(pieces)} walkable pieces")
+    for i in range(1, n):  # walk_guess.py drops pieces under 0.2% of the picture; keep the ones joined here
+        if i in pieces:
+            m[lab == i] = 1
     out = os.path.join(tempfile.gettempdir(), f"{sid}_walk_joined.png")
     Image.fromarray(m * 255).save(out)
     return out
@@ -471,8 +476,11 @@ def main() -> None:
                 continue  # reveal, insert, establishing and layout stills aren't walked
             try:
                 build(bulk, sid, sp.get(story, {}), painting, kind, story)
-            except Exception as e:  # one bad screen shouldn't stop the batch
+            except Exception as e:  # one bad screen shouldn't stop the batch, or be left half-built in the index
                 print(f"{sid}: FAILED {e}")
+                if os.path.exists(f"scenes/screens/{sid}.tscn") and not os.popen(
+                        f"git ls-files scenes/screens/{sid}.tscn").read().strip():
+                    os.remove(f"scenes/screens/{sid}.tscn")
     write_index(link_all())
 
 
