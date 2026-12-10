@@ -286,8 +286,10 @@ def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str)
     else:
         far_h, near_h = heights(sid, wm, far_y, h)
     tscn = re.sub(r"near_height = [\d.]+", f"near_height = {near_h}", tscn, count=1)
-    # Pip starts on the walk area, near its middle and low down.
-    row = int(np.percentile(ys, 75))
+    # Pip starts on the walk area, near its middle and low down, but above the bottom exit strip (y 1024 up),
+    # or he walks straight out when the screen is opened on its own (tests/test_screens.gd checks this).
+    above = ys[ys < h - 76]
+    row = int(np.percentile(above if above.size else ys, 75))
     cols = np.where(wm[row])[0]
     pip = (int(np.median(cols)), row)
     tscn = re.sub(r"far_y = [\d.]+", f"far_y = {far_y}", tscn, count=1)

@@ -1,0 +1,70 @@
+# The slice's Web and Windows builds, kept as downloads on the run's page. Runs on pushes to main that touch the
+# game (not docs, tests or tools) and on "Run workflow" in the Actions tab, for any branch. Only the newest
+# builds are kept, to stay inside the free artifact storage. Reports only, like the tests. How-to: docs/recipes/ci.md.
+name: Builds
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!tests/**'
+      - '!tools/**'
+      - 'tools/build/build.sh'
+      - '!**.md'
+      - '!.github/workflows/tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: write   # to delete the previous builds' artifacts
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT: ${{ github.workspace }}/../godot/godot
+
+jobs:
+  builds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # No LFS, as in tests.yml.
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Get Godot and export templates
+        uses: ./.github/actions/godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          templates: true
+
+      - name: Export
+        run: tools/build/build.sh "$RUNNER_TEMP/builds"
+
+      # Uploaded as folders, not build.sh's zips: GitHub zips an artifact for download anyway, so the web one
+      # downloads as a zip with index.html at the top, ready for itch.io or tools/build/web_to_artifact.py.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-ff7-web-${{ github.sha }}
+          path: ${{ runner.temp }}/builds/web/site/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-ff7-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/builds/windows/Pip FF7.exe
+          retention-days: 7
+
+      - name: Delete older builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select((.name | startswith("pip-ff7-")) and (.name | endswith("${{ github.sha }}") | not)) | .id' |
+          while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"; done
