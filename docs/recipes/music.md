@@ -18,6 +18,12 @@ How the slice's music is made and how it reacts to the game. Decisions: DECISION
 3. Copy `assets/music/placeholder/track.json` into the track's folder and fill in the bpm, loop length, stems, moods and stingers. `tests/test_music.gd` checks that every `track.json` reads cleanly and that every stem is exactly one loop long.
 4. Play it in `scenes/music_lab.tscn`: changes should land on the bar, and stingers on their beat.
 
+## Gisa: the band minigame's stems
+Gisa (`assets/music/gisa/`) is a Filmstro track exported as four instrument stems (percussion, plucked strings, strings, tuned percussion), one per frog in `scenes/minigames/band_awake.tscn`. The game sets each stem's volume itself from how awake its frog is, so the moods in its `track.json` are only there to keep `MusicTrack` and the tests happy. The source WAVs and licences are in `../kept-assets/music/Filmstro/Stem minigame/`.
+- 80.36 bpm, a 72-beat loop (2,580,500 samples, 53.76 s) starting 1.75 s in. 72 beats was the best repeat by spectrogram match (0.85; 32 and 56 beats came close). The length was refined by waveform correlation of the mix; percussion and tuned percussion match the seam at 0.93 to 0.97, the strings don't (-0.1), so the one-second crossfade carries them. If the seam sounds wrong by ear, try a 56-beat loop from 7.75 s.
+- Remake: `python tools/music/make_loops.py --track gisa --start 1.75 --len 2580500 --names percussion,plucked,strings,tuned <the four WAVs in that order> assets/music/gisa`.
+- Its downbeat is unmeasured, as Olympus's was: `first_beat` is 0. Nothing in the minigame waits on the bar.
+
 ## Making the loops again
 1. Export each state from Filmstro as WAV (48 kHz stereo). Filmstro names every export "Ambient", so rename them as they come out. Keep the WAVs and the licence PDF in `../kept-assets/music/olympus/`, never in the repo (the licence names Mike).
 2. Check the four are the same length; `make_loops.py` refuses if not.
@@ -27,6 +33,7 @@ How the slice's music is made and how it reacts to the game. Decisions: DECISION
 A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/music/make_loops.py`). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
 
 ## Gotchas
+- **Filmstro names every stem's WAV after the first stem** (2026-12-10, band minigame): all four Gisa zips held a file called "Gisa Percussion.wav", but the audio differed (checked by md5). When unzipping Filmstro stems, go by the zip's name, never the WAV's.
 - **Win: a recording checks the timing to the millisecond** (2026-12-09): `--write-movie out.avi --fixed-fps 60` with a tester autoload that fires stingers and a mood change at off-beat moments. Onsets were then found in the AVI's audio with ffmpeg and numpy, measured from the music's first sample. With the pad turned almost off, the stinger hits and the first battle kick landed within 10 ms of their beat. When the engine's timing changes, try this again.
 - **Olympus's downbeat is unmeasured** (2026-12-09): an onset fold of the full render at 62 bpm found no clear beat phase (peak 1.2 times the mean), so `first_beat` is 0. Olympus has no stingers, so nothing depends on it yet. Before giving it stingers, find the downbeat by ear in the music lab.
 - **Filmstro renders fade in and out** (2026-12-08, M6): about a second of fade-in and seven seconds of fade-out, so the whole file can't loop. When adding a Filmstro track, cut a loop from the middle.

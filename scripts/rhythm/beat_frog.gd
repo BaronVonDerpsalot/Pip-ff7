@@ -19,6 +19,9 @@ var groove := 1.0
 var singing := 0.0
 ## Where it turns to look while staring, in its parent's space (Pip's spot). Staring holds until `stare_until`.
 var stare_at := Vector3(0, 0, 6)
+## 0 to 1: how far it has nodded off (the band minigame). Its groove fades, its head drops onto its chest, its
+## shoulders slump and its arms hang; past halfway it breathes slow and deep.
+var dozing := 0.0
 var stare_until := -INF
 
 var _move := ""
@@ -74,7 +77,7 @@ func _process(delta: float) -> void:
 		return
 	singing = maxf(0.0, singing - delta * 2.2)
 	var staring := beat < stare_until
-	var g := 0.0 if staring else groove
+	var g := 0.0 if staring else groove * (1.0 - dozing)
 	var phase := beat - floorf(beat)          # 0 on the beat, rising to 1 just before the next
 	var hit := pow(1.0 - phase, 3.0)          # sharp on the beat, then falls away
 	var side := 1.0 if int(floorf(beat)) % 2 == 0 else -1.0
@@ -123,6 +126,16 @@ func _process(delta: float) -> void:
 			_add(turns, "Head", Vector3.RIGHT, 0.35 * m)
 			_raise(turns, -1.0, -0.15 * m)
 			_raise(turns, 1.0, -0.15 * m)
+	# Nodding off: head drops onto the chest, with a jerk back up now and then while only half gone.
+	if dozing > 0.001:
+		var jerk := 0.0
+		if dozing < 0.7:
+			jerk = maxf(0.0, sin(beat * 0.9 + _home.x * 3.0) - 0.85) * 4.0 * dozing
+		_add(turns, "Head", Vector3.RIGHT, (0.75 - jerk) * dozing)
+		_add(turns, "Spine02", Vector3.RIGHT, 0.25 * dozing)
+		_add(turns, "Spine", Vector3.BACK, 0.12 * dozing * sin(_home.x * 7.0))
+		_raise(turns, -1.0, -0.25 * dozing)
+		_raise(turns, 1.0, -0.25 * dozing)
 	if staring:
 		_add(turns, "Head", Vector3.RIGHT, 0.15)
 		_add(turns, "Spine02", Vector3.RIGHT, 0.1)
@@ -140,11 +153,15 @@ func _process(delta: float) -> void:
 	if _move == "down":
 		squash -= 0.14 * m
 	squash += 0.05 * singing
+	squash += 0.03 * sin(beat * 0.5) * maxf(0.0, dozing - 0.5) * 2.0  # slow, deep breaths when asleep
 	var sy := 1.0 + squash
 	var sxz := 1.0 / sqrt(maxf(sy, 0.3)) + 0.06 * singing
 	frog.scale = Vector3(_scale.x * sxz, _scale.y * sy, _scale.z * sxz)
 	frog.belly = 1.0 + 0.35 * singing
 	frog.position = _home + Vector3(0, lift * frog.height, 0)
+	# Asleep on its feet: the whole frog sags and tips forward.
+	frog.scale.y *= 1.0 - 0.1 * dozing
+	frog.rotation.x = 0.22 * dozing
 
 	# Turn to stare, then turn back.
 	var want := _home_yaw
