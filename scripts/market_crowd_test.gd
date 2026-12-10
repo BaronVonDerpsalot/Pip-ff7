@@ -97,6 +97,8 @@ enum Shadows { OFF, FEET, CAST }
 @export var shadow_soft := 1.5
 ## The shadow layer's resolution as a share of the screen's: lower is softer and cheaper.
 @export_range(0.25, 1.0) var shadow_scale := 0.5
+## How much fatter props' shadows are drawn (metres), so thin ones like the reed crown still show.
+@export var prop_shadow_grow := 0.025
 ## The feet patch's width, as a share of the villager's own width.
 @export var feet_patch := 0.5
 
@@ -127,6 +129,7 @@ var _shadow_layer: SubViewport
 var _shadow_cam: Camera3D
 var _shadow_rect: TextureRect
 var _cast_mat: ShaderMaterial
+var _prop_cast_mat: ShaderMaterial
 var _blob_mat: ShaderMaterial
 var _blob_mesh: PlaneMesh
 
@@ -838,6 +841,8 @@ func _make_shadow_layer() -> void:
 	mid.add_child(_shadow_rect)
 	_cast_mat = ShaderMaterial.new()
 	_cast_mat.shader = SHADOW_CAST
+	_prop_cast_mat = ShaderMaterial.new()
+	_prop_cast_mat.shader = SHADOW_CAST
 	_blob_mat = ShaderMaterial.new()
 	_blob_mat.shader = SHADOW_BLOB
 	_blob_mesh = PlaneMesh.new()
@@ -858,11 +863,11 @@ func _add_shadows(person: Dictionary, width: float, height: float) -> void:
 		twin.transform = mi.transform
 		twin.layers = SHADOW_LAYER
 		twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		twin.material_override = _cast_mat
 		mi.get_parent().add_child(twin)
 		var skel := mi.get_node_or_null(mi.skeleton) as Skeleton3D
 		if skel:
 			twin.skeleton = twin.get_path_to(skel)
+		twin.material_override = _cast_mat if skel else _prop_cast_mat
 		twins.append(twin)
 	var patch := MeshInstance3D.new()
 	patch.name = "FeetPatch"
@@ -888,6 +893,8 @@ func _apply_shadows() -> void:
 	comp.set_shader_parameter("tint", shadow_tint)
 	comp.set_shader_parameter("soft_px", shadow_soft)
 	_cast_mat.set_shader_parameter("light_dir", shadow_light)
+	_prop_cast_mat.set_shader_parameter("light_dir", shadow_light)
+	_prop_cast_mat.set_shader_parameter("grow", prop_shadow_grow)
 	for person in _people:
 		_show_shadows(person)
 
