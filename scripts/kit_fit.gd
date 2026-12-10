@@ -28,20 +28,20 @@ const HOLDS := {
 	# on a prop makes it, so the drum is in the frog's hands and not stuck on his belly (Mike, 2026-12-10).
 	"log_drum": {"anchor": "front", "turn": Vector3.ZERO, "size": 0.36, "grip": 0.12, "both_hands": true},
 	# The extra wardrobe (2026-12-10): any creature can wear or carry these.
-	"boater_hat": {"anchor": "head_top", "turn": Vector3(-8, 0, 0), "size": 0.75, "grip": 0.0},
-	"curly_wig": {"anchor": "head_top", "turn": Vector3.ZERO, "size": 1.15, "grip": 0.0, "sink": 0.2, "back": 0.15},
+	"boater_hat": {"anchor": "head_top", "turn": Vector3(-8, 0, 0), "size": 1.15, "grip": 0.0},
+	"curly_wig": {"anchor": "head_top", "turn": Vector3(90, 0, 0), "size": 0.95, "grip": 0.0, "sink": 0.1, "back": 0.4},
 	"bead_necklace": {"anchor": "neck", "turn": Vector3(15, 0, 0), "size": 1.7, "grip": 0.0},
 	"round_glasses": {"anchor": "face", "turn": Vector3.ZERO, "size": 0.9, "grip": 0.0},
-	"apple_basket": {"anchor": "hand", "hand": "left", "turn": Vector3.ZERO, "size": 0.32, "grip": 0.85},
+	"apple_basket": {"anchor": "hand", "hand": "left", "turn": Vector3.ZERO, "size": 0.45, "grip": 0.95},
 }
 
 ## Where a crown sits: how far up the back half of the head (1 its top) and how far back, in head radii.
 const HEAD_SINK := 0.55
 const HEAD_BACK := 0.35
 
-## Where glasses sit: how far out to the front of the face (1 its front) and up from the head's middle.
+## Where glasses sit: how far out to the front of the face (1 its front) and up from the head's middle, in mean radii (ears and horns would push a share of the head's top too high).
 const FACE_OUT := 0.95
-const FACE_UP := 0.3
+const FACE_UP := 0.0
 
 ## Bones each anchor rides, Meshy's biped names.
 const ANCHOR_BONES := {"head_top": "Head", "face": "Head", "neck": "Spine02", "chest": "Spine02", "front": "Hips",
@@ -178,7 +178,7 @@ static func _spot(skel: Skeleton3D, mi: MeshInstance3D, bone: int, anchor: Strin
 			at = mid + up * (top_back if top_back > -INF else top) * HEAD_SINK - front * r * HEAD_BACK
 		"face":
 			# Across the front of the face, a little above the middle: where glasses sit.
-			at = mid + front * fore * FACE_OUT + up * top * FACE_UP
+			at = mid + front * fore * FACE_OUT + up.normalized() * r * FACE_UP
 		"chest", "front":
 			at = mid + front * fore
 		"hip_side":
