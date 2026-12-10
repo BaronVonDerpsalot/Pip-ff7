@@ -43,7 +43,13 @@ const KIT := {
 	"mistle": {"glow_at": Vector3(0.0, 0.55, 0.0), "glow_radius": 0.0, "glow_size": 1.6},
 }
 
+## How much a prop's texture is blurred (a mip bias) and into how many flat brightness levels it's stepped, so
+## props look painted like the bodies they're on instead of pasted on (Mike: "a bit... collage").
+const PROP_SOFTEN := 2.0
+const PROP_LEVELS := 5.0
+
 ## The creature: a folder in assets/creatures/ holding <name>_live.glb.
+
 @export var creature := "frog":
 	set(v):
 		creature = v
@@ -456,6 +462,10 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 					mat.set_shader_parameter("swirl_ink", swirl_colour)
 					mat.set_shader_parameter("swirl_paper", Color.WHITE)
 			mat.set_shader_parameter("inflate", inflate)
+			if not body:
+				# Props: blur and flatten their fine texture detail toward the bodies' paint (pip_toon.gdshader).
+				mat.set_shader_parameter("tex_soften", PROP_SOFTEN)
+				mat.set_shader_parameter("tex_levels", PROP_LEVELS)
 			var tex: Texture2D = skin_tex
 			if tex == null and src is BaseMaterial3D:
 				tex = (src as BaseMaterial3D).albedo_texture

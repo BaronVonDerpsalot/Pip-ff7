@@ -8,6 +8,11 @@ render_mode unshaded, cull_back;
 uniform sampler2D base_tex : source_color, filter_linear_mipmap, hint_default_white;
 uniform vec4 base_colour : source_color = vec4(1.0);
 uniform bool use_texture = true;
+// Props on the creature kit: their textures carry far finer detail than the painted bodies, so they read as cut out
+// and pasted on. tex_soften reads a blurrier mip (0 = as is), and tex_levels steps the brightness into that many
+// flat levels, as the bodies' paint does (0 = off).
+uniform float tex_soften = 0.0;
+uniform float tex_levels = 0.0;
 // Direction the sun's light travels, in world space (Blender's ToonSun, converted to Godot's axes).
 uniform vec3 light_dir = vec3(0.378, -0.620, -0.688);
 // Band edges on N·L and the bands' tints (Blender's constant colour ramp; edges set lower than its 0.22 and 0.55 by eye, since Blender's world light lifts its shading).
@@ -176,7 +181,11 @@ void fragment() {
 	}
 	vec3 col = base_colour.rgb;
 	if (use_texture) {
-		vec3 tex = texture(base_tex, UV).rgb;
+		vec3 tex = tex_soften > 0.0 ? texture(base_tex, UV, tex_soften).rgb : texture(base_tex, UV).rgb;
+		if (tex_levels > 0.0) {
+			float l = max(luma(tex), 0.001);
+			tex *= (floor(l * tex_levels + 0.5) / tex_levels) / l;
+		}
 		col *= area_mode > 0 && !on_eye() ? tint_areas(tex, UV) : tex;
 	}
 	if (!flat_tone) {
