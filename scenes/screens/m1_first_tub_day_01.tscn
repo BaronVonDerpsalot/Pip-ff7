@@ -55,7 +55,7 @@ to_entry = &"top"
 color = Color(0.2, 0.5, 1, 0.4)
 polygon = PackedVector2Array(1491, 636, 1547, 636, 1547, 741, 1491, 741)
 script = ExtResource("8_exit")
-to_screen = "res://scenes/screens/m1_tub_loop_day_01.tscn"
+to_screen = "res://scenes/screens/m1_frog_log_afternoon_01.tscn"
 to_entry = &"left"
 
 [node name="Entries" type="Node2D" parent="."]

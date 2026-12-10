@@ -84,6 +84,21 @@ const OVER_EVERYTHING := 200
 	set(v):
 		rain = v
 		_apply()
+## How many streaks fall: 1 is the first trial's rain, 2 twice as many, 0 none (the screen still looks wet).
+@export_range(0.0, 4.0, 0.05) var rain_drops := 1.0:
+	set(v):
+		rain_drops = v
+		_apply()
+## How strongly the streaks show: 1 as first tried, 0 invisible, 2 twice as strong.
+@export_range(0.0, 2.0, 0.05) var rain_opacity := 1.0:
+	set(v):
+		rain_opacity = v
+		_apply()
+## How long each streak is: 1 as first tried, 0.3 short drops, 3 long lines.
+@export_range(0.2, 4.0, 0.05) var rain_streak_length := 1.0:
+	set(v):
+		rain_streak_length = v
+		_apply()
 ## Murk spreading like ink from the mole (or murk_source if there is no mole), 0 = none, 1 = the whole screen.
 @export_range(0.0, 1.0) var murk := 0.0:
 	set(v):
@@ -271,6 +286,9 @@ func _apply() -> void:
 	_painting_mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
 	_mood_mat.set_shader_parameter("time_of_day", time_of_day)
 	_mood_mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
+	_mood_mat.set_shader_parameter("rain_drops", rain_drops)
+	_mood_mat.set_shader_parameter("rain_opacity", rain_opacity)
+	_mood_mat.set_shader_parameter("rain_length", rain_streak_length)
 	_mood_mat.set_shader_parameter("murk", murk)
 	_mood.visible = time_of_day > 0.0 or rain or murk > 0.0
 	# Only touch the changer when asked, so a screen without the toggle leaves the fade alone.
