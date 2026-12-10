@@ -17,7 +17,16 @@ img = img.convert('RGB').resize((size, size), Image.LANCZOS)
 parts = [p for p in mesh.split(only_watertight=False) if len(p.faces) > 30]
 parts.sort(key=lambda p: p.bounds[0][0])
 if len(parts) != len(names):
-    raise SystemExit(f'{len(parts)} pieces but {len(names)} names: check the sheet')
+    # Smart-topology sheets (meshy-t2) come apart into loose shells: a cart's wheels, a lever's base.
+    # Gather every shell into as many props as there are names, cutting at the widest gaps between centres.
+    pieces = sorted(mesh.split(only_watertight=False), key=lambda p: p.bounds.mean(axis=0)[0])
+    xs = [p.bounds.mean(axis=0)[0] for p in pieces]
+    cuts = sorted(sorted(range(1, len(xs)), key=lambda i: xs[i] - xs[i - 1])[-(len(names) - 1):])
+    if len(pieces) < len(names):
+        raise SystemExit(f'{len(pieces)} pieces but {len(names)} names: check the sheet')
+    groups = [pieces[a:b] for a, b in zip([0] + cuts, cuts + [len(pieces)])]
+    print(f'{len(parts)} big pieces for {len(names)} names: gathered {len(pieces)} shells by position')
+    parts = [trimesh.util.concatenate(g) for g in groups]
 os.makedirs(out_dir, exist_ok=True)
 for p, name in zip(parts, names):
     lo, hi = p.bounds

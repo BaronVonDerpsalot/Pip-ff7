@@ -4,6 +4,16 @@
 [ext_resource type="Script" path="res://scripts/kit_prop.gd" id="2_prop"]
 [ext_resource type="Script" path="res://scripts/creature_probe_sheet.gd" id="3_sheet"]
 [ext_resource type="PackedScene" path="res://assets/pip/live3d/pip_live.glb" id="4_pip"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/club.glb" id="p0_club"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/whip.glb" id="p1_whip"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/twig.glb" id="p2_twig"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/sword.glb" id="p3_sword"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/clipboard.glb" id="p4_clipboard"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/murk_pot.glb" id="p5_murk_pot"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/hand_cart.glb" id="p6_hand_cart"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/factory_lever.glb" id="p7_factory_lever"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/ice_lolly.glb" id="p8_ice_lolly"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/cold_store_key.glb" id="p9_cold_store_key"]
 
 [sub_resource type="Resource" id="KitProp_1"]
 script = ExtResource("2_prop")
@@ -89,6 +99,70 @@ bone = "LeftHand"
 offset = Vector3(0, 0.4, 0)
 turn = Vector3(180, 0, 0)
 size = 0.55
+
+[sub_resource type="Resource" id="KitProp_13"]
+script = ExtResource("2_prop")
+prop = "clipboard"
+bone = "LeftHand"
+offset = Vector3(0, 0.1, 0)
+turn = Vector3(-90, 0, 0)
+size = 0.85
+
+[sub_resource type="Resource" id="KitProp_14"]
+script = ExtResource("2_prop")
+prop = "cold_store_key"
+bone = "Hips"
+offset = Vector3(0.25, -0.1, 0.05)
+turn = Vector3(0, 0, 0)
+size = 0.6
+
+[sub_resource type="Resource" id="KitProp_15"]
+script = ExtResource("2_prop")
+prop = "club"
+bone = "RightHand"
+offset = Vector3(0, 0.02, 0.03)
+turn = Vector3(0, 0, 0)
+size = 0.8
+
+[sub_resource type="Resource" id="KitProp_16"]
+script = ExtResource("2_prop")
+prop = "whip"
+bone = "RightHand"
+offset = Vector3(0, 0.02, 0.03)
+turn = Vector3(0, 0, 0)
+size = 0.8
+
+[sub_resource type="Resource" id="KitProp_17"]
+script = ExtResource("2_prop")
+prop = "twig"
+bone = "RightHand"
+offset = Vector3(0, 0.08, 0)
+turn = Vector3(180, 0, 0)
+size = 0.8
+
+[sub_resource type="Resource" id="KitProp_18"]
+script = ExtResource("2_prop")
+prop = "ice_lolly"
+bone = "RightHand"
+offset = Vector3(0, 0.06, 0)
+turn = Vector3(-90, 0, 0)
+size = 0.7
+
+[sub_resource type="Resource" id="KitProp_19"]
+script = ExtResource("2_prop")
+prop = "murk_pot"
+bone = ""
+offset = Vector3(0, 0, 0.35)
+turn = Vector3(0, 0, 0)
+size = 1.2
+
+[sub_resource type="Resource" id="KitProp_22"]
+script = ExtResource("2_prop")
+prop = "sword"
+bone = ""
+offset = Vector3(0.45, 0, 0.1)
+turn = Vector3(0, 0, 0)
+size = 1.0
 
 [node name="CreatureProbeSheet" type="Node3D"]
 script = ExtResource("3_sheet")
@@ -329,6 +403,216 @@ script = ExtResource("1_kit")
 creature = "mushroom_king"
 height = 3.4
 props = Array[ExtResource("2_prop")]([SubResource("KitProp_12")])
+
+[node name="Pip 1 shrooms" type="Node3D" parent="."]
+
+[node name="Pip" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+model_override = ExtResource("4_pip")
+
+[node name="The foreman" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+creature = "foreman"
+height = 1.1
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_13"), SubResource("KitProp_14")])
+[node name="Warden, club" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+creature = "warden_club"
+height = 1.5
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_15")])
+[node name="Warden, whip" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+creature = "warden_whip"
+height = 1.5
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_16")])
+[node name="Grunt, droopy" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+creature = "grunt_green"
+height = 1.0
+
+[node name="Grunt, spiky" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+creature = "grunt_purple"
+height = 1.25
+
+[node name="Grunt, tall" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+creature = "grunt_pale"
+height = 1.9
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_17")])
+[node name="Warrior shroom" type="Node3D" parent="Pip 1 shrooms"]
+script = ExtResource("1_kit")
+creature = "warrior_shroom"
+height = 1.6
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_22")])
+
+[node name="Pip 1 friends and workers" type="Node3D" parent="."]
+
+[node name="Pip" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+model_override = ExtResource("4_pip")
+
+[node name="Owl" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "owl"
+height = 1.2
+
+[node name="Snail" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "snail"
+height = 0.75
+
+[node name="Old Mole, lolly" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "old_mole"
+height = 0.85
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_18")])
+[node name="Donkey" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "donkey"
+height = 1.5
+props = Array[ExtResource("2_prop")]([SubResource("KitProp_19")])
+[node name="Rabbit" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "rabbit"
+height = 1.1
+
+[node name="Goat" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "goat"
+height = 1.4
+[node name="Newt" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "newt"
+height = 1.0
+[node name="Beetle" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "beetle"
+height = 1.1
+
+[node name="Bat" type="Node3D" parent="Pip 1 friends and workers"]
+script = ExtResource("1_kit")
+creature = "bat"
+height = 0.9
+
+
+[node name="Pip 1 props" type="Node3D" parent="."]
+
+[node name="Pip" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("4_pip")
+
+[node name="Club" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p0_club")
+height = 0.6
+
+[node name="Whip" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p1_whip")
+height = 0.5
+
+[node name="Twig" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p2_twig")
+height = 0.85
+
+[node name="Sword" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p3_sword")
+height = 0.8
+
+[node name="Clipboard" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p4_clipboard")
+height = 0.35
+
+[node name="Murk pot" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p5_murk_pot")
+height = 0.45
+
+[node name="Hand cart" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p6_hand_cart")
+height = 0.6
+
+[node name="Factory lever" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p7_factory_lever")
+height = 0.8
+
+[node name="Ice lolly" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p8_ice_lolly")
+height = 0.3
+
+[node name="Cold store key" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p9_cold_store_key")
+height = 0.4
+
+
+[node name="Shared clips" type="Node3D" parent="."]
+
+[node name="Pip" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+model_override = ExtResource("4_pip")
+
+[node name="Badger, idle" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "badger"
+height = 1.4
+walking = true
+action = "idle"
+[node name="Frog, wave" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "frog"
+height = 1.0
+walking = true
+action = "wave"
+[node name="King, cast" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "mushroom_king"
+height = 3.4
+walking = true
+action = "cast"
+[node name="Warden, slash" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "warden_club"
+height = 1.5
+walking = true
+action = "slash"
+[node name="Grunt, hit" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "grunt_purple"
+height = 1.25
+walking = true
+action = "hit"
+[node name="Owl, talk" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "owl"
+height = 1.2
+walking = true
+action = "talk"
+[node name="Goat, victory" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "goat"
+height = 1.4
+walking = true
+action = "victory"
+[node name="Squirrel, jump" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "squirrel"
+height = 0.9
+walking = true
+action = "jump"
+[node name="Beetle, faint" type="Node3D" parent="Shared clips"]
+script = ExtResource("1_kit")
+creature = "beetle"
+height = 1.1
+walking = true
+action = "faint"
 
 [node name="Murk" type="Node3D" parent="."]
 
