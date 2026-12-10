@@ -597,7 +597,20 @@ polygon = PackedVector2Array(1198, 893, 1193, 886, 1122, 888, 1103, 884, 1071, 8
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(107, 537, 163, 537, 163, 663, 107, 663)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_wilted_flower_bridge_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(273, 600)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

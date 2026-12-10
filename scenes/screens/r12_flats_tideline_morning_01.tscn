@@ -59,6 +59,11 @@ position = Vector2(1192, 680)
 script = ExtResource("9_entry")
 facing = Vector2(0, 1)
 
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1133, 896)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
 time_of_day = 0.0
