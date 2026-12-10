@@ -39,6 +39,7 @@ Mike wants deep pools of filler, not one or two lines per NPC (10 Dec 2026), and
 - Flags only ever turn on, so a period is a pair: `festival_on !organ_hypnotised` is the festival, `organ_hypnotised !organ_back_in_time` is the murk push.
 - Shape of a pool: about a third timeless (no `cond`); the rest split across the periods the NPC lives through, plus a line or two reacting to each nearby side quest, and a few that react to news from other hubs. Lines that are only true before something happens must say `!that_flag`.
 - How the game plays it (a suggestion for the game side, not built yet): `cycle` walks the lines whose `cond` holds, in order, and doesn't repeat one until it has played them all. When a flag turns on, lines that need it go to the front, so the reaction is heard first.
+- Crowd voices (Mike, 10 Dec 2026: hub centres hold 50 or more unnamed villagers). Don't write a scene per body. Each hub gets about 12 crowd voices, each one bark scene shared by every crowd body of that kind: id `crowd_h<n>_<voice>`, speaker the hub's generic faction id, `at` "crowd voice: <role>", `screen` the voice's main centre screen, with every screen it plays on listed in the body, 35 to 40 lines on the same flags. The game gives each crowd body a voice; bodies sharing a voice share one cycle, so two of them never repeat each other.
 - A line about a later hub is fine in an earlier one's pool, as gossip: Pip may never come back to hear it.
 
 ## The lore foundation
