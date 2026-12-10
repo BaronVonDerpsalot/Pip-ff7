@@ -26,6 +26,30 @@ uniform float glow = 0.0;
 uniform vec3 glow_colour : source_color = vec3(0.85, 1.0, 0.45);
 uniform vec3 glow_centre = vec3(0.0);
 uniform float glow_radius = 0.0;
+// Tint by area (creature kit, VillagerLook.tint_areas): the base texture's fur, belly and markings each take a
+// colour of their own, carrying the texture's own light and dark. 0 = off, 1 = areas keyed from the texture
+// (texels near fur_key are fur, pale low-saturation ones are belly, as the market crowd's recolour), 2 = areas
+// from a mask painted on the model's UVs (red fur, green belly, blue markings).
+uniform int area_mode = 0;
+uniform sampler2D area_mask : hint_default_black, filter_linear;
+uniform vec3 fur_key : source_color = vec3(0.44, 0.50, 0.44);
+uniform float fur_reach = 0.22;
+uniform float belly_luma = 0.72;
+// Texels darker than this (eyes, nostrils, mouths) keep their own colour when keyed.
+uniform float keep_dark = 0.14;
+// The areas' colours; alpha is how far each goes (0 leaves the area as it is).
+uniform vec4 fur_colour : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+uniform vec4 belly_colour : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+uniform vec4 marking_colour : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+// The eyes (KitEyes): centres in the model's rest pose, the way each looks, and their width. Each vertex
+// carries its rest position in CUSTOM0 (KitEyes.bake), so the eyes are found on the surface whatever the
+// bones do. Tint by area leaves them alone. Unused (eye_count 0) on Pip.
+uniform int eye_count = 0;
+uniform vec3 eye_at[2];
+uniform vec3 eye_facing[2];
+uniform float eye_size = 0.08;
+// How far round each eye's centre counts as the eye, in eye widths.
+uniform float eye_guard = 0.62;
 
 // Anything below this height (world units, the ground is 0) isn't drawn: Pip sinking into the marsh
 // (pip_live3d.gd's escalating idles). Far below the ground unless he's sinking.
@@ -49,11 +73,56 @@ uniform float bounce = 0.0;
 uniform float body_height = 1.0;
 
 varying vec3 local_pos;
+varying vec3 rest_pos;
+
+float luma(vec3 c) {
+	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+// A colour carrying the texture's own light and dark (its luma against the key's), as the recolour does.
+vec3 shade_to(vec3 c, float tex_l, float key_l) {
+	return c * clamp(tex_l / max(key_l, 0.05), 0.55, 1.35);
+}
+
+// Whether this point is on an eye: within its radius, on the side it looks out of.
+bool on_eye() {
+	for (int i = 0; i < eye_count; i++) {
+		vec3 d = rest_pos - eye_at[i];
+		if (length(d) < eye_size * eye_guard && dot(d, eye_facing[i]) > -eye_size * 0.25) {
+			return true;
+		}
+	}
+	return false;
+}
+
+vec3 tint_areas(vec3 tex, vec2 uv) {
+	float l = luma(tex);
+	vec3 areas;
+	if (area_mode == 2) {
+		areas = texture(area_mask, uv).rgb;
+	} else {
+		if (l < keep_dark) {
+			return tex;
+		}
+		float sat = max(max(tex.r, tex.g), tex.b) - min(min(tex.r, tex.g), tex.b);
+		float belly = smoothstep(belly_luma - 0.06, belly_luma + 0.04, l) * (1.0 - smoothstep(0.12, 0.25, sat));
+		vec2 ch = tex.rg / max(tex.r + tex.g + tex.b, 0.001);
+		vec2 key = fur_key.rg / max(fur_key.r + fur_key.g + fur_key.b, 0.001);
+		float fur = (1.0 - smoothstep(fur_reach * 0.5, fur_reach, distance(ch, key) * 4.0)) * (1.0 - belly);
+		areas = vec3(fur, belly, 0.0);
+	}
+	vec3 col = tex;
+	col = mix(col, shade_to(fur_colour.rgb, l, luma(fur_key)), areas.r * fur_colour.a);
+	col = mix(col, shade_to(belly_colour.rgb, l, 0.85), areas.g * belly_colour.a);
+	col = mix(col, shade_to(marking_colour.rgb, l, 0.5), areas.b * marking_colour.a);
+	return col;
+}
 varying float world_y;
 
 void vertex() {
 	VERTEX += normalize(NORMAL) * inflate;
 	local_pos = VERTEX;
+	rest_pos = eye_count > 0 ? CUSTOM0.xyz : vec3(0.0);
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
@@ -63,7 +132,8 @@ void fragment() {
 	}
 	vec3 col = base_colour.rgb;
 	if (use_texture) {
-		col *= texture(base_tex, UV).rgb;
+		vec3 tex = texture(base_tex, UV).rgb;
+		col *= area_mode > 0 && !on_eye() ? tint_areas(tex, UV) : tex;
 	}
 	if (!flat_tone) {
 		vec3 l = normalize((VIEW_MATRIX * vec4(-light_dir, 0.0)).xyz);

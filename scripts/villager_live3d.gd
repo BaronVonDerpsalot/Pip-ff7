@@ -11,7 +11,7 @@ extends Node
 ##
 ## Kit creatures (assets/creatures/<name>, Villager's `creature`) come in too: their clips and bones have other
 ## names, which are found by looking (any clip with "walk" in it, Spine01, Head); a model with no rig or clips
-## just turns. They can also take a skin, a tint, a bone build and props on bones.
+## just turns. They can also take a skin, a tint (whole, or by area), a bone build and props on bones.
 
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
@@ -56,6 +56,8 @@ var turn_speed := 8.0
 var eyes := PackedVector3Array()
 var eyes_facing := PackedVector3Array()
 var eye_size := 0.1
+## How much round each eye tint by area leaves alone, in eye widths.
+var eye_guard := 0.62
 var eye_bone := "mixamorig_Head"
 ## Kit options. fit_height, when above 0, sets model_scale so the model stands this tall (in this viewport's
 ## units) and puts its lowest point on the ground. skin replaces the model's base colour (same UVs), tint
@@ -66,6 +68,9 @@ var skin: Texture2D
 var tint := Color.WHITE
 var bone_scales := {}
 var props: Array = []
+## Tint by area (VillagerLook.tint_areas): fur, belly and marking colours, and a painted mask and fur reach
+## if given. Empty: the body's own colours under the tint.
+var areas := {}
 
 var frames: SpriteFrames
 var viewport: SubViewport
@@ -133,7 +138,7 @@ func _ready() -> void:
 			var i := _skeleton.find_bone(bone)
 			if i >= 0:
 				_skeleton.set_bone_pose_scale(i, bone_scales[bone])
-	_dress(_model, skin, tint)
+	_dress(_model, skin, tint, true)
 	for p: Array in props:
 		_attach(p)
 
@@ -279,18 +284,29 @@ func _boil(boil: float) -> void:
 
 ## Replaces Meshy's material with Pip's toon fill over its own base colour (or the skin, tinted), with the hull
 ## lines.
-func _dress(node: Node, with_skin: Texture2D = null, with_tint := Color.WHITE) -> void:
+func _dress(node: Node, with_skin: Texture2D = null, with_tint := Color.WHITE, body := false) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
+		var guard_eyes := body and not areas.is_empty() and not eyes.is_empty()
+		if guard_eyes:
+			KitEyes.bake(mi)
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i)
 			var mat := ShaderMaterial.new()
 			mat.shader = TOON
 			mat.set_shader_parameter("base_colour", with_tint)
-			if with_skin:
-				mat.set_shader_parameter("base_tex", with_skin)
-			elif src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
-				mat.set_shader_parameter("base_tex", (src as BaseMaterial3D).albedo_texture)
+			if guard_eyes:
+				KitEyes.mark(mat, {"eyes": eyes, "facing": eyes_facing, "eye_size": eye_size,
+						"eye_guard": eye_guard})
+			var tex: Texture2D = with_skin
+			if tex == null and src is BaseMaterial3D:
+				tex = (src as BaseMaterial3D).albedo_texture
+			if tex:
+				mat.set_shader_parameter("base_tex", tex)
+				if body and not areas.is_empty():
+					VillagerLook.tint_areas(mat, tex, areas.get("fur", Color(1, 1, 1, 0)),
+							areas.get("belly", Color(1, 1, 1, 0)), areas.get("marking", Color(1, 1, 1, 0)),
+							areas.get("mask"), areas.get("reach", 0.0))
 			else:
 				mat.set_shader_parameter("use_texture", false)
 			if _hull_mat == null:
@@ -300,7 +316,7 @@ func _dress(node: Node, with_skin: Texture2D = null, with_tint := Color.WHITE) -
 			mat.next_pass = _hull_mat
 			mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
-		_dress(child, with_skin, with_tint)
+		_dress(child, with_skin, with_tint, body)
 
 
 ## The model's clips by name, or found: Meshy kit packs name their one walk "Armature|walking_man|baselayer".

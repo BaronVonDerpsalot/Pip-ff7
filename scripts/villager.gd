@@ -21,7 +21,7 @@ extends Node2D
 ## the model's viewport, and he turns smoothly to any angle rather than snapping to eight directions.
 ##
 ## With `creature` set (a folder in assets/creatures/) he is that kit creature instead, live 3D the same way,
-## sized by height_factor and varied in the inspector: skin, tint, build and props. scenes/creature.tscn is a
+## sized by height_factor and varied in the inspector: skin, tint (whole, or by area), build and props. scenes/creature.tscn is a
 ## ready villager for it, with no sheets and no conversation.
 
 enum State { AWAKE, HYPNOTISED, WAKING }
@@ -74,6 +74,16 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export_file("*.png") var skin := ""
 ## Multiplied over the skin.
 @export var tint := Color.WHITE
+## Tint by area: the fur, belly and markings each take their own colour (a muddy green toad with a reddish
+## belly), carrying the skin's own light and dark. Fur and belly are found from the skin by colour; a painted
+## mask (red fur, green belly, blue markings, on the model's UVs) picks them by hand instead and adds markings.
+@export var tint_by_area := false
+@export var fur_colour := Color(0.42, 0.45, 0.27)
+@export var belly_colour := Color(0.72, 0.42, 0.33)
+@export var marking_colour := Color(0.3, 0.24, 0.16)
+@export var area_mask: Texture2D
+## How far from the fur's own colour still counts as fur. 0: found from the skin.
+@export_range(0.0, 0.6, 0.01) var fur_reach := 0.0
 ## The build, on the pose (rigged creatures only): head size, belly round the waist, arm length.
 @export_range(0.6, 1.6, 0.01) var build_head := 1.0
 @export_range(0.6, 1.6, 0.01) var build_belly := 1.0
@@ -164,6 +174,12 @@ func _ready() -> void:
 		_live.eyes = live_eyes
 		_live.eyes_facing = live_eyes_facing
 		_live.eye_size = live_eye_size
+		var kit_eyes := KitEyes.of(creature)
+		if live_eyes.is_empty() and not kit_eyes.is_empty():
+			_live.eyes = PackedVector3Array(kit_eyes["eyes"])
+			_live.eyes_facing = PackedVector3Array(kit_eyes["facing"])
+			_live.eye_size = kit_eyes["eye_size"]
+			_live.eye_guard = kit_eyes.get("eye_guard", 0.62)
 		if screen != null:
 			_live.elevation = screen.camera_elevation
 		_live.walk_clip = live_walk_clip
@@ -202,6 +218,9 @@ func _kit_options(live: VillagerLive3D) -> void:
 	if skin != "":
 		live.skin = load(skin) as Texture2D
 	live.tint = tint
+	if tint_by_area:
+		live.areas = {"fur": fur_colour, "belly": belly_colour, "marking": marking_colour if area_mask else
+				Color(1, 1, 1, 0), "mask": area_mask, "reach": fur_reach}
 	var build := {"Head": Vector3.ONE * build_head, "Spine01": Vector3(build_belly, 1.0, build_belly),
 		"LeftArm": Vector3(1.0, build_arms, 1.0), "RightArm": Vector3(1.0, build_arms, 1.0)}
 	if not (build_head == 1.0 and build_belly == 1.0 and build_arms == 1.0):

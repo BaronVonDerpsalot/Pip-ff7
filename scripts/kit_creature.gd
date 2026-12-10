@@ -25,7 +25,8 @@ const PIP_LINE := 0.022
 
 ## What each model needs for the states, found from its texture (recipes/pip-blender.md, "find a spot on a
 ## Meshy model from its texture") and checked on a close render. All in the model's own units (bind pose):
-## eye centres and the way each looks, the swirl's width, and where the glow sits (radius 0: the whole body).
+## eye centres and the way each looks, the swirl's width (and how much round it tint by area leaves alone, in
+## those widths), and where the glow sits (radius 0: the whole body).
 const KIT := {
 	"frog": {
 		"eyes": [Vector3(-0.146, 0.95, 0.089), Vector3(0.144, 0.95, 0.091)],
@@ -36,6 +37,8 @@ const KIT := {
 		"eyes": [Vector3(-0.146, 0.71, 0.233), Vector3(0.019, 0.702, 0.237)],
 		"facing": [Vector3(-0.62, 0.03, 0.79), Vector3(0.73, -0.04, 0.69)],
 		"eye_size": 0.09,
+		# Its eyes sit in dark rings: only the eye itself is kept from tint by area.
+		"eye_guard": 0.36,
 	},
 	"firefly": {"glow_at": Vector3(0.04, -0.47, -0.08), "glow_radius": 0.35, "glow_size": 1.1},
 	"mistle": {"glow_at": Vector3(0.0, 0.55, 0.0), "glow_radius": 0.0, "glow_size": 1.6},
@@ -61,6 +64,34 @@ const KIT := {
 @export var tint := Color.WHITE:
 	set(v):
 		tint = v
+		_queue_build()
+## Tint by area: the fur, belly and markings each take their own colour (a muddy green toad with a reddish
+## belly), carrying the skin's own light and dark. Fur and belly are found from the skin by colour; a painted
+## mask (red fur, green belly, blue markings, on the model's UVs) picks them by hand instead and adds markings.
+@export var tint_by_area := false:
+	set(v):
+		tint_by_area = v
+		_queue_build()
+@export var fur_colour := Color(0.42, 0.45, 0.27):
+	set(v):
+		fur_colour = v
+		_queue_build()
+@export var belly_colour := Color(0.72, 0.42, 0.33):
+	set(v):
+		belly_colour = v
+		_queue_build()
+@export var marking_colour := Color(0.3, 0.24, 0.16):
+	set(v):
+		marking_colour = v
+		_queue_build()
+@export var area_mask: Texture2D:
+	set(v):
+		area_mask = v
+		_queue_build()
+## How far from the fur's own colour still counts as fur. 0: found from the skin.
+@export_range(0.0, 0.6, 0.01) var fur_reach := 0.0:
+	set(v):
+		fur_reach = v
 		_queue_build()
 
 @export_group("Build")
@@ -415,17 +446,26 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 	hull.shader = HULL
 	hull.set_shader_parameter("thickness", line)
 	hull.set_shader_parameter("inflate", inflate)
+	var guard_eyes := body and tint_by_area and data.has("eyes")
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if guard_eyes:
+			KitEyes.bake(mi)
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i)
 			var mat := ShaderMaterial.new()
 			mat.shader = TOON
 			mat.set_shader_parameter("base_colour", colour)
+			if guard_eyes:
+				KitEyes.mark(mat, data)
 			mat.set_shader_parameter("inflate", inflate)
-			if skin_tex:
-				mat.set_shader_parameter("base_tex", skin_tex)
-			elif src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
-				mat.set_shader_parameter("base_tex", (src as BaseMaterial3D).albedo_texture)
+			var tex: Texture2D = skin_tex
+			if tex == null and src is BaseMaterial3D:
+				tex = (src as BaseMaterial3D).albedo_texture
+			if tex:
+				mat.set_shader_parameter("base_tex", tex)
+				if body and tint_by_area:
+					VillagerLook.tint_areas(mat, tex, fur_colour, belly_colour,
+							marking_colour if area_mask else Color(1, 1, 1, 0), area_mask, fur_reach)
 			else:
 				mat.set_shader_parameter("use_texture", false)
 			if body and glow > 0.0:
