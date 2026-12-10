@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_marrow_tunnel_afternoon_01/r23_d_marrow_tunnel_afternoon_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_marrow_tunnel_afternoon_01/r23_d_marrow_tunnel_afternoon_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R23DMarrowTunnelAfternoon01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 20.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 224.8
+metadata/bulk = true
+metadata/story_id = "r23_d_marrow_tunnel_afternoon_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(746, 964)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1551, 148, 1460, 110, 1381, 96, 1364, 83, 1303, 57, 1270, 36, 1192, 11, 1183, 0, 1156, 0, 1176, 19, 1224, 35, 1263, 72, 1291, 82, 1303, 97, 1329, 114, 1348, 119, 1372, 117, 1389, 124, 1412, 117, 1449, 152, 1522, 154, 1527, 160, 1529, 230, 1538, 258, 1536, 275, 1540, 283, 1534, 301, 1541, 337, 1535, 348, 1531, 379, 1533, 391, 1542, 401, 1542, 414, 1519, 433, 1520, 452, 1510, 474, 1512, 495, 1492, 515, 1488, 535, 1467, 567, 1465, 579, 1474, 601, 1441, 613, 1416, 637, 1414, 652, 1427, 669, 1407, 686, 1403, 722, 1390, 731, 1365, 737, 1352, 755, 1331, 770, 1284, 852, 1261, 873, 1237, 882, 1230, 890, 1227, 901, 1243, 913, 1244, 920, 1233, 931, 1232, 962, 1228, 967, 1199, 972, 1132, 1003, 1109, 1025, 1098, 1027, 623, 916, 602, 923, 587, 943, 551, 955, 542, 975, 532, 980, 521, 977, 513, 967, 510, 953, 521, 945, 526, 913, 509, 900, 508, 894, 519, 883, 532, 852, 536, 830, 533, 784, 526, 777, 488, 777, 471, 763, 448, 723, 453, 700, 448, 692, 394, 721, 396, 745, 413, 811, 408, 822, 345, 797, 288, 760, 278, 743, 252, 743, 225, 708, 216, 721, 160, 736, 138, 758, 106, 766, 107, 773, 124, 787, 147, 793, 153, 799, 149, 808, 151, 826, 131, 838, 128, 847, 156, 873, 188, 880, 197, 895, 221, 896, 242, 917, 267, 929, 300, 937, 320, 928, 383, 950, 398, 947, 414, 959, 430, 958, 442, 969, 459, 965, 472, 981, 509, 996, 536, 985, 551, 991, 578, 975, 591, 987, 607, 982, 983, 1071, 991, 1080, 1331, 1080, 1328, 1059, 1340, 1044, 1363, 1032, 1362, 1015, 1366, 1010, 1375, 1007, 1386, 1015, 1396, 1016, 1409, 1006, 1415, 991, 1411, 970, 1430, 958, 1431, 942, 1447, 932, 1446, 913, 1466, 896, 1457, 869, 1460, 858, 1482, 831, 1479, 792, 1500, 781, 1498, 760, 1523, 745, 1518, 725, 1532, 699, 1533, 678, 1555, 657, 1571, 651, 1574, 631, 1562, 613, 1565, 596, 1575, 582, 1571, 565, 1590, 537, 1587, 519, 1594, 497, 1593, 483, 1620, 463, 1618, 457, 1598, 443, 1604, 428, 1602, 414, 1610, 404, 1610, 394, 1603, 387, 1606, 372, 1598, 359, 1600, 342, 1590, 328, 1580, 251, 1546, 164)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(106, 736, 162, 736, 162, 875, 106, 875)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_shed_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1565, 212, 1621, 212, 1621, 599, 1565, 599)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_overgrown_cart_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(272, 805)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1519, 433)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.15

@@ -46,7 +46,7 @@ polygon = PackedVector2Array(37, 816, 41, 839, 47, 843, 77, 841, 82, 846, 80, 86
 
 [node name="right" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(1775, 804, 1831, 804, 1831, 847, 1775, 847)
+polygon = PackedVector2Array(1775, 775, 1831, 775, 1831, 875, 1775, 875)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_deeper_bog_day_02.tscn"
 to_entry = &"left"

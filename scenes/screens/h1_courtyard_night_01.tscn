@@ -283,6 +283,22 @@ to_screen = "res://scenes/screens/h1_courtyard_north_day_01.tscn"
 to_entry = &"bottom"
 metadata/guess = true
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1137, 798, 1193, 798, 1193, 898, 1137, 898)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_lane_washing_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1766, 670, 1822, 670, 1822, 770, 1766, 770)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_quiet_signs_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
 
 [node name="bottom" type="Marker2D" parent="Entries"]
@@ -294,6 +310,16 @@ facing = Vector2(0, -1)
 position = Vector2(1709, 660)
 script = ExtResource("9_entry")
 facing = Vector2(0, 1)
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(1398, 893)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1717, 724)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

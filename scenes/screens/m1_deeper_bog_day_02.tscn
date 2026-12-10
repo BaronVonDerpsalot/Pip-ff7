@@ -81,14 +81,14 @@ to_entry = &"top"
 
 [node name="left" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(773, 856, 829, 856, 829, 894, 773, 894)
+polygon = PackedVector2Array(773, 825, 829, 825, 829, 925, 773, 925)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_slippery_gulch_day_01.tscn"
 to_entry = &"right"
 
 [node name="right" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(1033, 785, 1089, 785, 1089, 877, 1033, 877)
+polygon = PackedVector2Array(1033, 781, 1089, 781, 1089, 881, 1033, 881)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_deeper_bog_day_03.tscn"
 to_entry = &"left"

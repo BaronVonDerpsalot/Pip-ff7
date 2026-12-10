@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_flats_tideline_morning_01/r12_flats_tideline_morning_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_flats_tideline_morning_01/r12_flats_tideline_morning_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R12FlatsTidelineMorning01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 529.0
+far_height = 69.7
+near_y = 1075.0
+near_height = 228.4
+metadata/bulk = true
+metadata/story_id = "r12_flats_tideline_morning_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(888, 978)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1573, 881, 1529, 867, 1518, 856, 1457, 845, 1407, 841, 1376, 845, 1365, 840, 1325, 836, 1276, 842, 1273, 849, 1296, 868, 1297, 874, 1282, 888, 1288, 903, 1270, 917, 1271, 928, 1276, 934, 1294, 937, 1302, 943, 1305, 964, 1279, 977, 1267, 969, 1262, 958, 1247, 956, 1231, 970, 1209, 981, 1211, 987, 1222, 987, 1233, 995, 1258, 1002, 1262, 1011, 1254, 1027, 1233, 1022, 1217, 1028, 1212, 1036, 1215, 1048, 1201, 1061, 1180, 1052, 1145, 1055, 1121, 1043, 1063, 935, 1050, 922, 1032, 917, 1006, 926, 975, 926, 912, 914, 908, 909, 910, 901, 928, 884, 955, 879, 971, 871, 1024, 872, 1051, 867, 1090, 893, 1124, 902, 1131, 900, 1136, 890, 1126, 868, 1119, 861, 1069, 839, 1063, 832, 1069, 818, 1135, 780, 1231, 752, 1245, 738, 1237, 725, 1238, 719, 1261, 709, 1267, 694, 1284, 679, 1275, 659, 1296, 617, 1296, 606, 1285, 590, 1286, 577, 1267, 570, 1231, 539, 1136, 509, 1131, 512, 1133, 518, 1191, 536, 1229, 559, 1259, 595, 1253, 613, 1263, 632, 1235, 650, 1241, 665, 1241, 685, 1237, 690, 1207, 697, 1192, 680, 1165, 681, 1158, 686, 1160, 692, 1177, 697, 1192, 715, 1172, 747, 1129, 749, 1120, 743, 1116, 728, 1077, 730, 1061, 710, 1030, 701, 1003, 708, 994, 718, 994, 736, 1006, 741, 1014, 751, 1037, 755, 1055, 750, 1092, 749, 1105, 753, 1116, 771, 1104, 780, 1052, 796, 989, 796, 987, 802, 1012, 812, 1019, 826, 1012, 833, 989, 838, 976, 851, 917, 842, 912, 837, 919, 821, 917, 815, 853, 809, 835, 799, 826, 783, 795, 795, 786, 808, 788, 814, 827, 820, 848, 834, 852, 848, 843, 858, 847, 884, 839, 907, 807, 919, 806, 937, 800, 944, 768, 956, 732, 950, 728, 945, 730, 922, 725, 919, 704, 933, 679, 935, 677, 941, 689, 954, 687, 963, 652, 977, 629, 967, 625, 962, 626, 949, 621, 946, 589, 947, 550, 956, 541, 970, 527, 975, 519, 969, 525, 949, 516, 929, 504, 922, 451, 928, 412, 924, 399, 926, 397, 932, 431, 941, 438, 961, 468, 964, 485, 983, 510, 994, 571, 989, 582, 1003, 612, 1010, 626, 994, 645, 992, 659, 982, 738, 989, 773, 983, 829, 1000, 861, 999, 873, 1013, 891, 1017, 897, 1032, 905, 1036, 915, 1033, 906, 1016, 906, 1006, 911, 1001, 922, 1002, 932, 1010, 948, 1003, 976, 1005, 984, 1000, 985, 989, 1001, 977, 1009, 982, 1046, 1054, 1038, 1060, 1021, 1058, 987, 1067, 987, 1080, 1281, 1080, 1285, 1070, 1312, 1048, 1318, 1035, 1348, 1024, 1348, 1007, 1372, 993, 1391, 1008, 1411, 1005, 1417, 999, 1420, 981, 1429, 975, 1434, 945, 1461, 928, 1486, 928, 1491, 949, 1512, 953, 1529, 966, 1543, 963, 1550, 953, 1553, 936, 1563, 928, 1551, 906, 1572, 889)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1131, 509, 1261, 509, 1261, 565, 1131, 565)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_flats_sluice_afternoon_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1192, 680)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

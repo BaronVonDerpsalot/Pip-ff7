@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/m1_reed_bridge_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/m1_reed_bridge_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/auto/m1_reed_bridge_day_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/auto/m1_reed_bridge_day_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/auto/m1_reed_bridge_day_01_tree_trunk_1.png" id="auto_tree_trunk_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/auto/m1_reed_bridge_day_01_tree_trunk_2.png" id="auto_tree_trunk_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/auto/m1_reed_bridge_day_01_tree_trunk_3.png" id="auto_tree_trunk_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/auto/m1_reed_bridge_day_01_tree_trunk_4.png" id="auto_tree_trunk_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_01/auto/m1_reed_bridge_day_01_tree_trunk_5.png" id="auto_tree_trunk_5"]
+
+[node name="M1ReedBridgeDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 456.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 193.5
+metadata/bulk = true
+metadata/story_id = "m1_reed_bridge_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1083, 980)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(2281, 634)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1460, 1027)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(2108, 249)
+texture = ExtResource("auto_tree_trunk_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(2109, 317)
+texture = ExtResource("auto_tree_trunk_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1818, 330)
+texture = ExtResource("auto_tree_trunk_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1927, 336)
+texture = ExtResource("auto_tree_trunk_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1906, 344)
+texture = ExtResource("auto_tree_trunk_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(916, 441, 914, 447, 921, 451, 1047, 450, 1055, 460, 1036, 502, 994, 572, 978, 586, 965, 621, 945, 646, 940, 668, 915, 679, 918, 691, 904, 703, 906, 715, 902, 720, 879, 722, 878, 733, 863, 742, 858, 763, 868, 771, 865, 788, 857, 793, 828, 792, 807, 800, 809, 806, 836, 815, 841, 825, 833, 831, 810, 833, 803, 846, 787, 851, 790, 865, 777, 878, 787, 885, 788, 891, 757, 906, 761, 917, 757, 926, 707, 927, 695, 936, 700, 944, 761, 950, 769, 960, 761, 966, 721, 968, 719, 974, 733, 978, 738, 987, 730, 993, 678, 996, 673, 1000, 671, 1018, 688, 1024, 732, 1025, 744, 1030, 751, 1040, 761, 1043, 772, 1054, 775, 1080, 1454, 1080, 1452, 1059, 1395, 1050, 1390, 1038, 1398, 1032, 1444, 1034, 1468, 1025, 1471, 1016, 1467, 1009, 1430, 1002, 1424, 992, 1435, 978, 1472, 969, 1473, 958, 1451, 944, 1420, 941, 1380, 929, 1382, 915, 1375, 905, 1376, 897, 1385, 891, 1404, 890, 1410, 874, 1358, 866, 1354, 855, 1340, 846, 1338, 830, 1342, 825, 1367, 823, 1372, 816, 1327, 804, 1323, 794, 1335, 787, 1339, 779, 1319, 775, 1314, 770, 1316, 758, 1291, 745, 1286, 725, 1262, 720, 1257, 715, 1270, 697, 1269, 689, 1253, 679, 1244, 665, 1249, 648, 1224, 636, 1208, 597, 1209, 586, 1186, 562, 1131, 461, 1139, 451, 1264, 450, 1269, 442, 1215, 436, 966, 436)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(687, 1024, 1469, 1024, 1469, 1080, 687, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_hill_path_dawn_01.tscn"
+to_entry = &"top"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(914, 436, 1270, 436, 1270, 492, 914, 492)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_reed_bridge_day_02.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1078, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1092, 602)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0
