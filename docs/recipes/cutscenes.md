@@ -10,6 +10,7 @@ In-engine cutscenes: the camera moves, characters walk and talk, all from a plai
 ## Putting it on a screen
 - Add a `Node` with `scripts/cutscene.gd` anywhere under the screen and set `cutscene`. It plays when the screen loads; tick `once` to play it once per run (a `cutscene:<name>` flag, which saves).
 - To try one without touching the screen's scene, make an inherited scene in `tools/cutscene/`, as `cutscene_demo.tscn` does for the wide marsh, and run it with F6.
+- On a screen with a `first_visit_conversation`, an autoplaying cutscene waits for those lines to finish, then starts.
 - From code: `await $Cutscene.play("name")`. `Cutscene.running` is true while any plays.
 
 ## How it hands control back

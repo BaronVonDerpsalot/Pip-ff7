@@ -40,8 +40,10 @@ var _fade_layer: CanvasLayer
 func _ready() -> void:
 	screen = _find_screen()
 	if autoplay and cutscene != "":
-		# Wait for the screen to place Pip and its camera first.
+		# Wait for the screen to place Pip and its camera first, and for its first-visit lines to end.
 		await get_tree().process_frame
+		while _box_open():
+			await get_tree().process_frame
 		play()
 
 
@@ -432,6 +434,13 @@ func _point(text: String, middle: bool) -> Variant:
 
 static func _num(args: PackedStringArray, index: int, fallback: float) -> float:
 	return args[index].to_float() if args.size() > index and args[index].is_valid_float() else fallback
+
+
+func _box_open() -> bool:
+	for child in get_tree().current_scene.get_children():
+		if child is DialogueBox:
+			return true
+	return false
 
 
 func _find_screen() -> Screen:
