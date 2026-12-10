@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/r23_d_wilted_flower_bridge_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/r23_d_wilted_flower_bridge_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_1.png" id="auto_grassy_bank_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_2.png" id="auto_grassy_bank_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_3.png" id="auto_grassy_bank_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_4.png" id="auto_grassy_bank_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_5.png" id="auto_grassy_bank_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_6.png" id="auto_grassy_bank_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_7.png" id="auto_grassy_bank_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_8.png" id="auto_grassy_bank_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_9.png" id="auto_grassy_bank_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_10.png" id="auto_grassy_bank_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_11.png" id="auto_grassy_bank_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_12.png" id="auto_grassy_bank_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_13.png" id="auto_grassy_bank_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_14.png" id="auto_grassy_bank_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_grassy_bank_15.png" id="auto_grassy_bank_15"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_1.png" id="auto_tree_trunk_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_2.png" id="auto_tree_trunk_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_3.png" id="auto_tree_trunk_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_4.png" id="auto_tree_trunk_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_5.png" id="auto_tree_trunk_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_6.png" id="auto_tree_trunk_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_7.png" id="auto_tree_trunk_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_8.png" id="auto_tree_trunk_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_wilted_flower_bridge_day_01/auto/r23_d_wilted_flower_bridge_day_01_tree_trunk_9.png" id="auto_tree_trunk_9"]
+
+[node name="R23DWiltedFlowerBridgeDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 571.0
+far_height = 73.3
+near_y = 1075.0
+near_height = 160.7
+metadata/bulk = true
+metadata/story_id = "r23_d_wilted_flower_bridge_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(758, 906)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_grassy_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(508, 296)
+texture = ExtResource("auto_grassy_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(602, 300)
+texture = ExtResource("auto_grassy_bank_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1100, 304)
+texture = ExtResource("auto_grassy_bank_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1330, 305)
+texture = ExtResource("auto_grassy_bank_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(747, 334)
+texture = ExtResource("auto_grassy_bank_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(97, 339)
+texture = ExtResource("auto_grassy_bank_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(282, 378)
+texture = ExtResource("auto_grassy_bank_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(759, 384)
+texture = ExtResource("auto_grassy_bank_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(97, 536)
+texture = ExtResource("auto_grassy_bank_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(779, 585)
+texture = ExtResource("auto_grassy_bank_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(1393, 1013)
+texture = ExtResource("auto_grassy_bank_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(1256, 1017)
+texture = ExtResource("auto_grassy_bank_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_13" type="Sprite2D" parent="Overhead"]
+position = Vector2(1272, 1039)
+texture = ExtResource("auto_grassy_bank_13")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_14" type="Sprite2D" parent="Overhead"]
+position = Vector2(1461, 1058)
+texture = ExtResource("auto_grassy_bank_14")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_15" type="Sprite2D" parent="Overhead"]
+position = Vector2(1158, 1062)
+texture = ExtResource("auto_grassy_bank_15")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(358, 292)
+texture = ExtResource("auto_tree_trunk_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1800, 297)
+texture = ExtResource("auto_tree_trunk_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1668, 329)
+texture = ExtResource("auto_tree_trunk_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1493, 351)
+texture = ExtResource("auto_tree_trunk_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(110, 390)
+texture = ExtResource("auto_tree_trunk_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1462, 485)
+texture = ExtResource("auto_tree_trunk_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(693, 543)
+texture = ExtResource("auto_tree_trunk_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(214, 558)
+texture = ExtResource("auto_tree_trunk_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1176, 668)
+texture = ExtResource("auto_tree_trunk_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1530, 686, 1509, 652, 1402, 615, 1378, 599, 1372, 590, 1373, 579, 1381, 570, 1404, 560, 1406, 554, 1401, 551, 1333, 575, 1319, 586, 1320, 594, 1332, 602, 1363, 611, 1377, 621, 1389, 622, 1419, 643, 1446, 649, 1474, 668, 1479, 687, 1452, 703, 1444, 713, 1384, 733, 1360, 753, 1314, 777, 1319, 805, 1306, 815, 1032, 847, 1024, 841, 1032, 816, 1029, 794, 1022, 790, 983, 788, 978, 795, 990, 805, 991, 811, 969, 831, 972, 847, 967, 853, 857, 866, 849, 860, 852, 846, 880, 821, 879, 803, 884, 798, 908, 796, 911, 776, 872, 759, 863, 731, 849, 716, 863, 694, 830, 683, 825, 686, 825, 699, 835, 715, 833, 732, 842, 747, 841, 771, 799, 794, 797, 824, 730, 862, 721, 881, 697, 884, 678, 875, 659, 875, 498, 906, 474, 886, 410, 869, 385, 850, 387, 833, 359, 824, 350, 804, 327, 794, 310, 778, 289, 767, 260, 728, 260, 719, 280, 697, 296, 689, 320, 667, 375, 649, 391, 636, 413, 627, 397, 611, 390, 583, 319, 573, 314, 580, 339, 594, 353, 614, 352, 622, 338, 636, 339, 649, 334, 654, 229, 689, 219, 703, 225, 718, 220, 727, 167, 733, 153, 742, 155, 756, 150, 761, 102, 762, 97, 770, 116, 782, 159, 796, 160, 802, 152, 810, 154, 839, 139, 849, 141, 855, 163, 864, 176, 863, 204, 885, 213, 882, 220, 867, 254, 864, 258, 869, 254, 897, 263, 906, 262, 924, 268, 929, 285, 925, 283, 901, 301, 886, 287, 857, 294, 830, 304, 822, 342, 845, 368, 878, 392, 896, 401, 920, 392, 935, 394, 944, 414, 948, 432, 940, 442, 953, 462, 954, 477, 974, 494, 980, 510, 974, 680, 957, 688, 963, 693, 979, 702, 984, 719, 973, 715, 963, 719, 953, 734, 951, 746, 962, 757, 963, 768, 951, 823, 940, 833, 941, 842, 958, 855, 969, 890, 969, 904, 962, 905, 944, 913, 938, 938, 952, 937, 973, 948, 984, 947, 995, 968, 1004, 1023, 964, 1027, 923, 1037, 916, 1118, 907, 1132, 909, 1145, 904, 1302, 887, 1319, 880, 1334, 860, 1347, 857, 1368, 864, 1399, 862, 1408, 865, 1416, 876, 1426, 875, 1436, 866, 1436, 860, 1419, 841, 1423, 818, 1420, 800, 1424, 794, 1419, 771, 1442, 753, 1466, 751, 1472, 731, 1483, 721, 1503, 711, 1524, 707)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(97, 727, 153, 727, 153, 827, 97, 827)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_overgrown_cart_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1475, 634, 1531, 634, 1531, 734, 1475, 734)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_camp_night_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(263, 777)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1386, 732)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

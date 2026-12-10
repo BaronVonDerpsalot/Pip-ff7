@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_market_day_01/h1_market_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_market_day_01/h1_market_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_market_day_01/auto/h1_market_day_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_market_day_01/auto/h1_market_day_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_market_day_01/auto/h1_market_day_01_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_market_day_01/auto/h1_market_day_01_reeds_4.png" id="auto_reeds_4"]
+
+[node name="H1MarketDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 597.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 192.7
+metadata/bulk = true
+metadata/story_id = "h1_market_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1085, 1001)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1305, 304)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 358)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 775)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1637, 807)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(650, 987, 652, 993, 666, 1000, 671, 1014, 691, 1028, 706, 1029, 733, 1018, 753, 1029, 757, 1039, 748, 1048, 748, 1054, 759, 1064, 764, 1080, 1468, 1080, 1490, 1054, 1528, 1070, 1533, 1080, 1591, 1080, 1591, 1055, 1596, 1050, 1625, 1046, 1624, 1035, 1593, 1021, 1529, 1018, 1500, 998, 1474, 992, 1464, 984, 1470, 974, 1505, 966, 1556, 968, 1572, 963, 1575, 956, 1564, 945, 1563, 936, 1574, 927, 1574, 922, 1561, 906, 1535, 903, 1479, 882, 1455, 881, 1426, 868, 1389, 865, 1371, 847, 1344, 849, 1339, 840, 1357, 812, 1355, 802, 1312, 791, 1304, 781, 1290, 776, 1234, 768, 1229, 763, 1231, 751, 1224, 742, 1200, 732, 1191, 723, 1187, 697, 1172, 686, 1172, 673, 1145, 649, 1139, 637, 1126, 631, 1122, 620, 1097, 593, 1095, 581, 1087, 577, 1073, 579, 1056, 604, 1008, 650, 975, 665, 977, 684, 954, 696, 944, 708, 943, 720, 927, 730, 921, 746, 893, 759, 884, 771, 885, 782, 881, 787, 815, 797, 806, 806, 803, 824, 795, 830, 686, 847, 689, 854, 713, 869, 719, 882, 690, 897, 690, 921, 681, 933, 774, 959, 782, 967, 778, 976, 749, 982, 656, 983)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(744, 1024, 1626, 1024, 1626, 1080, 744, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_courtyard_north_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1027, 577, 1130, 577, 1130, 633, 1027, 633)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_back_jetty_dusk_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1185, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1078, 743)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

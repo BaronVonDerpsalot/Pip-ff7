@@ -100,6 +100,14 @@ polygon = PackedVector2Array(1009, 610, 921, 612, 916, 630, 901, 650, 906, 667, 
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(696, 1024, 1230, 1024, 1230, 1080, 696, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_reed_bridge_day_02.tscn"
+to_entry = &"top"
+metadata/guess = true
+
 [node name="top" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
 polygon = PackedVector2Array(901, 610, 1020, 610, 1020, 666, 901, 666)
@@ -108,6 +116,11 @@ to_screen = "res://scenes/screens/m1_dark_stretch_day_02.tscn"
 to_entry = &"bottom"
 
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(963, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="top" type="Marker2D" parent="Entries"]
 position = Vector2(960, 776)

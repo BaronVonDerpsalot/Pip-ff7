@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_midday_01/r23_b_tunnel_midday_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_midday_01/r23_b_tunnel_midday_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_midday_01/auto/r23_b_tunnel_midday_01_fence_1.png" id="auto_fence_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_midday_01/auto/r23_b_tunnel_midday_01_fence_2.png" id="auto_fence_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_midday_01/auto/r23_b_tunnel_midday_01_fence_3.png" id="auto_fence_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_midday_01/auto/r23_b_tunnel_midday_01_fence_4.png" id="auto_fence_4"]
+
+[node name="R23BTunnelMidday01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 317.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 133.5
+metadata/bulk = true
+metadata/story_id = "r23_b_tunnel_midday_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(940, 979)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_fence_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1002, 362)
+texture = ExtResource("auto_fence_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(859, 373)
+texture = ExtResource("auto_fence_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(769, 476)
+texture = ExtResource("auto_fence_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1085, 477)
+texture = ExtResource("auto_fence_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(959, 297, 945, 326, 926, 406, 911, 445, 906, 486, 871, 515, 884, 550, 877, 581, 857, 593, 864, 610, 841, 621, 850, 638, 872, 654, 880, 686, 879, 694, 868, 701, 863, 718, 846, 727, 859, 747, 858, 757, 842, 765, 837, 779, 814, 789, 819, 799, 816, 813, 845, 836, 846, 845, 825, 858, 792, 864, 785, 882, 767, 888, 799, 921, 795, 933, 771, 952, 728, 958, 719, 972, 707, 977, 710, 984, 725, 987, 756, 1012, 759, 1040, 750, 1047, 709, 1052, 703, 1057, 700, 1080, 924, 1080, 927, 1071, 938, 1063, 950, 1080, 1227, 1080, 1228, 1071, 1223, 1067, 1186, 1062, 1171, 1054, 1168, 1038, 1195, 1018, 1198, 1011, 1178, 996, 1177, 985, 1169, 976, 1175, 959, 1142, 946, 1129, 927, 1149, 891, 1124, 880, 1122, 860, 1089, 849, 1085, 844, 1085, 825, 1098, 815, 1095, 800, 1100, 788, 1076, 775, 1078, 758, 1089, 746, 1089, 740, 1073, 732, 1073, 710, 1057, 701, 1054, 688, 1061, 659, 1086, 638, 1079, 620, 1068, 612, 1071, 596, 1058, 585, 1053, 562, 1040, 547, 1049, 530, 1038, 500, 1018, 487, 1020, 469, 1012, 451, 1011, 434, 994, 393, 970, 304, 965, 297)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(700, 1024, 1229, 1024, 1229, 1080, 700, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_b_tunnel_mouth_morning_01.tscn"
+to_entry = &"top"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(911, 297, 1011, 297, 1011, 353, 911, 353)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_b_tunnel_blocked_afternoon_01.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(964, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(961, 463)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

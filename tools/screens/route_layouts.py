@@ -103,7 +103,7 @@ def reeds(im, d, rnd, n=260):
             d.line((bx, cy, bx + rnd.uniform(-h * 0.15, h * 0.15), cy - h * rnd.uniform(0.6, 1.0)), fill=col, width=max(2, int(h * 0.05)))
 
 
-def layout(spec, seed=1):
+def layout(spec, seed=1, with_reeds=True, soften=True):
     im = Image.new("RGB", (W, H), GRASS)
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, int(H * 0.1)), fill=SKY)
@@ -115,7 +115,8 @@ def layout(spec, seed=1):
     for kind, a in spec:  # keep clumps off the route: paint it after them, wider than drawn
         if kind in ("path", "plank"):
             strip(d, a, (1, 2, 3), plank=kind == "plank")
-    reeds(im, d, rnd)
+    if with_reeds:
+        reeds(im, d, rnd)
     for kind, a in spec:
         if kind in ("water", "hummock", "mud"):
             ellipse(d, a, {"water": WATER, "hummock": HUMMOCK, "mud": MUD}[kind])
@@ -131,6 +132,8 @@ def layout(spec, seed=1):
         elif kind == "box":
             x0, y0, x1, y1, c = a
             d.rectangle(px((x0, y0)) + px((x1, y1)), fill=c)
+    if not soften:
+        return im
     im = im.filter(ImageFilter.GaussianBlur(4))
     noise = Image.effect_noise((W, H), 24).convert("RGB")
     return Image.blend(im, noise, 0.08)

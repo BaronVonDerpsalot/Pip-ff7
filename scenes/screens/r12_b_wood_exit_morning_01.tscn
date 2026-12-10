@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/r12_b_wood_exit_morning_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/r12_b_wood_exit_morning_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_1.png" id="auto_tree_trunk_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_2.png" id="auto_tree_trunk_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_3.png" id="auto_tree_trunk_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_4.png" id="auto_tree_trunk_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_5.png" id="auto_tree_trunk_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_6.png" id="auto_tree_trunk_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_7.png" id="auto_tree_trunk_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_8.png" id="auto_tree_trunk_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_9.png" id="auto_tree_trunk_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_10.png" id="auto_tree_trunk_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_11.png" id="auto_tree_trunk_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_12.png" id="auto_tree_trunk_12"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_13.png" id="auto_tree_trunk_13"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_14.png" id="auto_tree_trunk_14"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_15.png" id="auto_tree_trunk_15"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_b_wood_exit_morning_01/auto/r12_b_wood_exit_morning_01_tree_trunk_16.png" id="auto_tree_trunk_16"]
+
+[node name="R12BWoodExitMorning01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 529.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 125.4
+metadata/bulk = true
+metadata/story_id = "r12_b_wood_exit_morning_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(884, 983)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_tree_trunk_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(224, 72)
+texture = ExtResource("auto_tree_trunk_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(362, 164)
+texture = ExtResource("auto_tree_trunk_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1344, 195)
+texture = ExtResource("auto_tree_trunk_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(16, 366)
+texture = ExtResource("auto_tree_trunk_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(467, 380)
+texture = ExtResource("auto_tree_trunk_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(61, 390)
+texture = ExtResource("auto_tree_trunk_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1824, 392)
+texture = ExtResource("auto_tree_trunk_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1391, 409)
+texture = ExtResource("auto_tree_trunk_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1295, 417)
+texture = ExtResource("auto_tree_trunk_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(372, 418)
+texture = ExtResource("auto_tree_trunk_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(675, 420)
+texture = ExtResource("auto_tree_trunk_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(1142, 425)
+texture = ExtResource("auto_tree_trunk_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_13" type="Sprite2D" parent="Overhead"]
+position = Vector2(1801, 425)
+texture = ExtResource("auto_tree_trunk_13")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_14" type="Sprite2D" parent="Overhead"]
+position = Vector2(1527, 431)
+texture = ExtResource("auto_tree_trunk_14")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_15" type="Sprite2D" parent="Overhead"]
+position = Vector2(562, 449)
+texture = ExtResource("auto_tree_trunk_15")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_16" type="Sprite2D" parent="Overhead"]
+position = Vector2(775, 459)
+texture = ExtResource("auto_tree_trunk_16")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1273, 664, 1269, 655, 1242, 647, 1230, 654, 1223, 667, 1108, 680, 1029, 679, 1004, 689, 985, 673, 803, 672, 776, 664, 736, 664, 701, 647, 707, 636, 723, 627, 737, 637, 779, 632, 926, 635, 928, 629, 919, 622, 919, 611, 912, 607, 834, 602, 754, 603, 742, 593, 746, 584, 757, 580, 777, 583, 851, 571, 854, 564, 850, 555, 854, 550, 879, 545, 881, 531, 903, 521, 898, 511, 883, 509, 803, 524, 800, 531, 810, 546, 799, 554, 763, 562, 703, 561, 661, 571, 655, 576, 652, 593, 646, 600, 590, 613, 588, 619, 612, 636, 616, 645, 608, 651, 572, 657, 568, 669, 575, 678, 599, 680, 612, 686, 649, 687, 718, 681, 808, 713, 848, 734, 867, 752, 884, 754, 892, 760, 891, 766, 880, 772, 873, 783, 853, 787, 841, 807, 828, 815, 828, 820, 850, 842, 844, 853, 797, 864, 779, 882, 752, 898, 755, 905, 795, 922, 799, 934, 781, 940, 763, 954, 721, 954, 690, 980, 690, 987, 703, 997, 721, 991, 737, 1003, 752, 1007, 756, 1016, 746, 1024, 752, 1041, 738, 1048, 675, 1043, 664, 1047, 660, 1059, 648, 1066, 638, 1060, 547, 958, 505, 918, 500, 900, 485, 880, 455, 872, 440, 862, 422, 867, 403, 865, 386, 850, 381, 833, 362, 825, 351, 807, 331, 800, 311, 775, 278, 767, 265, 748, 232, 716, 214, 713, 158, 739, 155, 746, 168, 758, 168, 765, 161, 772, 124, 759, 107, 762, 105, 770, 114, 790, 132, 790, 154, 800, 150, 839, 145, 844, 130, 846, 122, 863, 134, 873, 166, 878, 200, 902, 218, 889, 242, 893, 256, 929, 269, 937, 295, 931, 292, 899, 306, 889, 306, 884, 293, 874, 287, 856, 299, 831, 311, 826, 337, 838, 350, 837, 355, 842, 355, 862, 361, 875, 396, 914, 395, 920, 371, 939, 373, 949, 405, 955, 415, 973, 429, 956, 462, 954, 470, 961, 480, 990, 561, 1080, 1234, 1080, 1249, 1063, 1246, 1056, 1194, 1061, 1177, 1056, 1157, 1058, 1149, 1052, 1156, 1040, 1179, 1030, 1188, 1021, 1188, 1014, 1178, 998, 1177, 987, 1155, 974, 1147, 947, 1118, 927, 1122, 918, 1138, 908, 1139, 894, 1106, 884, 1102, 875, 1111, 863, 1091, 852, 1077, 835, 1058, 828, 1077, 791, 1046, 784, 1040, 774, 1049, 765, 1049, 753, 1076, 738, 1087, 720, 1142, 711, 1165, 697, 1183, 703, 1219, 692, 1250, 692, 1270, 680)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(511, 1024, 1250, 1024, 1250, 1080, 511, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_b_giant_trunk_dusk_01.tscn"
+to_entry = &"top"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(880, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0
