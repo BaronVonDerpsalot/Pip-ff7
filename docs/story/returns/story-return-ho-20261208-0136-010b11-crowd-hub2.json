@@ -1,0 +1,2745 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-0136-010b11",
+ "fingerprint": "010b11a4",
+ "by": "Claude (Pip storyboard project, hub 2 crowd chatter thread)",
+ "summary": "World filler, crowd chatter for hub 2 (the stilt village): twelve crowd voices, one bark scene each, for the 50+ unnamed villagers in the village centre. Each voice is a type of villager shared by many bodies, speaking as the generic speaker stilt_folk with the role in at, and holds a deep pool (430 lines in all). About a third of each pool is timeless; the rest reacts through each line's cond to the shared world-event flags (hub 2's quests, clog_burst, and news from hubs 1 and 3). Needs the flags from the hub 1 barks batch and the stilt_folk entry and lore ids from the hub 2/hub 3/roads barks batch. Nothing canon is changed; canon quest-givers and quest dialogue are untouched; no rumours on mystery screens.",
+ "changes": [
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_beached",
+   "data": {
+    "title": "Crowd: beached-side loyalists",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Archduke Croaksworth's side of the village: frogs, toads and voles on the dry side who call the trouble the Long Low and take the Archduke's part in everything ([[archduke_croaksworth]], [[the_stuck_tide]], [[stilt_raising]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: beached-side loyalist",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: along the dry bank of the channel, on the beached side of the jammed gate, leaning out of doorways high above the mud; h2_rope_walkways_day_01: on the walkway ends nearest the beached side; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: on the doorsteps of the same side, now over water",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "bsl01",
+      "speaker": "stilt_folk",
+      "text": "\"Head above it.\" \"And you.\" That's how it goes. You say the second bit. Go on."
+     },
+     {
+      "k": "bsl02",
+      "speaker": "stilt_folk",
+      "text": "The Archduke's family has the longest stilts on this side. Forty lengths. He'll tell you. He'll tell you twice."
+     },
+     {
+      "k": "bsl03",
+      "speaker": "stilt_folk",
+      "text": "We're the dry side by temperament. Always have been. A frog can be dry on the inside, you know."
+     },
+     {
+      "k": "bsl04",
+      "speaker": "stilt_folk",
+      "text": "My great-grandmother added a length for every argument she won. We live very high up."
+     },
+     {
+      "k": "bsl05",
+      "speaker": "stilt_folk",
+      "text": "Croaksworth or Spawnbury? Don't answer. There's only one right answer and you'd only get it wrong."
+     },
+     {
+      "k": "bsl06",
+      "speaker": "stilt_folk",
+      "text": "Our side's ladders are longer. That's not boasting. I measured them in front of witnesses."
+     },
+     {
+      "k": "bsl07",
+      "speaker": "stilt_folk",
+      "text": "You walk like somebody from the Wallow. All that marching in time. We go at our own pace here. Slowly."
+     },
+     {
+      "k": "bsl08",
+      "speaker": "stilt_folk",
+      "text": "A good stilt's worth more than a good roof. A roof keeps the rain off. A stilt keeps the whole family up."
+     },
+     {
+      "k": "bsl09",
+      "speaker": "stilt_folk",
+      "text": "We say \"it'll be back\" on this side too. We just say it with more dignity."
+     },
+     {
+      "k": "bsl10",
+      "speaker": "stilt_folk",
+      "text": "The Archduke's title goes back nine generations. Hers goes back to last Tuesday. Everybody knows that. Write it down if you like."
+     },
+     {
+      "k": "bsl11",
+      "speaker": "stilt_folk",
+      "text": "If the Grand Duchess offers you tea, count your spoons. Then count your stilts."
+     },
+     {
+      "k": "bsl12",
+      "speaker": "stilt_folk",
+      "text": "On this side we wave with the left hand. It's the dignified hand. Nobody's ever asked why."
+     },
+     {
+      "k": "bsl13",
+      "speaker": "stilt_folk",
+      "text": "It's not a Stuck Tide. It's the Long Low. Say it right or say it somewhere else.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "bsl14",
+      "speaker": "stilt_folk",
+      "text": "The water went to her side and stayed there. Typical. Always been a water-grabbing family.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "bsl15",
+      "speaker": "stilt_folk",
+      "text": "My ladder stops eleven rungs above the mud. I've had to learn to jump. I land like a duke.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "bsl16",
+      "speaker": "stilt_folk",
+      "text": "The Archduke's barge has sat in the mud so long it's growing a lawn.",
+      "cond": "!barge_floated"
+     },
+     {
+      "k": "bsl17",
+      "speaker": "stilt_folk",
+      "text": "You floated the barge! Good. Now you're one of us. Don't let them tell you otherwise.",
+      "cond": "barge_floated !huts_saved"
+     },
+     {
+      "k": "bsl18",
+      "speaker": "stilt_folk",
+      "text": "The Archduke's given you a title. A proper one. Her side will tell you it's not real. Her side would.",
+      "cond": "barge_floated !huts_saved"
+     },
+     {
+      "k": "bsl19",
+      "speaker": "stilt_folk",
+      "text": "First thing that's floated on this side since the Long Low began. I cried a bit. Dignifiedly.",
+      "cond": "barge_floated"
+     },
+     {
+      "k": "bsl20",
+      "speaker": "stilt_folk",
+      "text": "You drained her huts before you floated our barge. We noticed. We wrote it down.",
+      "cond": "huts_saved !barge_floated"
+     },
+     {
+      "k": "bsl21",
+      "speaker": "stilt_folk",
+      "text": "Her heirlooms are all drying out on the walkways. Showing off, if you ask me.",
+      "cond": "huts_saved !barge_floated"
+     },
+     {
+      "k": "bsl22",
+      "speaker": "stilt_folk",
+      "text": "You've helped both sides now. The Archduke says that makes you ours, with a footnote.",
+      "cond": "huts_saved barge_floated"
+     },
+     {
+      "k": "bsl23",
+      "speaker": "stilt_folk",
+      "text": "There's a path between the two houses, but only at half-tide. Half-tide hasn't come in ages. Just as well.",
+      "cond": "!halfway_met !clog_burst"
+     },
+     {
+      "k": "bsl24",
+      "speaker": "stilt_folk",
+      "text": "They met in the middle. On one plank. The Archduke says he got there first. By a whisker. His whisker.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "bsl25",
+      "speaker": "stilt_folk",
+      "text": "Halfway's further from our side than hers. The Archduke's had it measured. Twice.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "bsl26",
+      "speaker": "stilt_folk",
+      "text": "My hut's leaning toward her side. I won't have it. I've wedged the table against the downhill wall.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "bsl27",
+      "speaker": "stilt_folk",
+      "text": "Something gnaws the stilts at night. Little scraping noises. I lie very still and think of my ancestors.",
+      "cond": "!stilt_lickers_gone"
+     },
+     {
+      "k": "bsl28",
+      "speaker": "stilt_folk",
+      "text": "The houses stood up straight! Nobody asked you to and you did it anyway. That's a very beached thing to do.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "bsl29",
+      "speaker": "stilt_folk",
+      "text": "My table's level again. I didn't know how much I'd missed a level table.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "bsl30",
+      "speaker": "stilt_folk",
+      "text": "Old Lodgemoor won't let the gates move. Shuts them faster than you can say \"Archduke\".",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "bsl31",
+      "speaker": "stilt_folk",
+      "text": "You woke Lodgemoor? They say his eyes had gone all purple and swirly. I always said he looked shifty.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "bsl32",
+      "speaker": "stilt_folk",
+      "text": "You've the main sluice key? Then send the water our way first. We've waited longer. Politely.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "bsl33",
+      "speaker": "stilt_folk",
+      "text": "The tide came back! To both sides! Equally! I'm thrilled. I'm a bit put out. Mostly thrilled.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bsl34",
+      "speaker": "stilt_folk",
+      "text": "Boats floating under the windows again. I'd forgotten what they look like the right way up.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bsl35",
+      "speaker": "stilt_folk",
+      "text": "The Archduke says the tide came back because he asked it nicely. He did ask it nicely. Every day.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bsl36",
+      "speaker": "stilt_folk",
+      "text": "My ladder reaches the water again. I keep climbing down it just to check.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bsl37",
+      "speaker": "stilt_folk",
+      "text": "I've gone back to calling it the tide. Just the tide. It's a relief, not needing a name for it.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bsl38",
+      "speaker": "stilt_folk",
+      "text": "They say the Wallow's Organ is back in time. Good for them. We never needed a clock that snores.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "bsl39",
+      "speaker": "stilt_folk",
+      "text": "Going up to the garden lot, are you? They grow things on purpose up there. Unnerving.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "bsl40",
+      "speaker": "stilt_folk",
+      "text": "A slug's marrow won the garden show, I hear. If it doesn't float, I'm not impressed.",
+      "cond": "marrow_won"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_flooded",
+   "data": {
+    "title": "Crowd: flooded-side loyalists",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Grand Duchess Spawnbury's side of the village: frogs, toads and otters on the wet side who call the trouble the Stuck Tide and take Her Grace's part in everything ([[grand_duchess_spawnbury]], [[the_stuck_tide]], [[stilt_raising]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: flooded-side loyalist",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: along the flooded bank of the channel, sitting on doorsteps with their feet in the water, or standing in boats tied to shutters; h2_drowned_square_night_01: round the lit lamp post, in boats; h2_rope_walkways_day_01: on the walkway ends nearest the flooded side; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: on the doorsteps of the same side, now dry",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "fsl01",
+      "speaker": "stilt_folk",
+      "text": "Head above it. On our side we mean it more."
+     },
+     {
+      "k": "fsl02",
+      "speaker": "stilt_folk",
+      "text": "Her Grace's line goes back to the first wet foot. His goes back to a misprint."
+     },
+     {
+      "k": "fsl03",
+      "speaker": "stilt_folk",
+      "text": "A dry frog is a sad frog. Look across the channel if you want proof."
+     },
+     {
+      "k": "fsl04",
+      "speaker": "stilt_folk",
+      "text": "We're the wet side by nature. Better skin. Better manners. Better posture in a current."
+     },
+     {
+      "k": "fsl05",
+      "speaker": "stilt_folk",
+      "text": "Her Grace takes tea at the second bell. So do we. It'd be rude not to."
+     },
+     {
+      "k": "fsl06",
+      "speaker": "stilt_folk",
+      "text": "We tie our boats to the windows. Means you can leave by the window and still call it the front door."
+     },
+     {
+      "k": "fsl07",
+      "speaker": "stilt_folk",
+      "text": "My family's stilts are carved with every wedding since before the Third Unspooling. Don't ask how many. It's rude."
+     },
+     {
+      "k": "fsl08",
+      "speaker": "stilt_folk",
+      "text": "His side waves with the left hand. We wave with both. Twice as gracious."
+     },
+     {
+      "k": "fsl09",
+      "speaker": "stilt_folk",
+      "text": "You can tell a wet-sider by how we sit. Feet in the water, back straight, opinion ready."
+     },
+     {
+      "k": "fsl10",
+      "speaker": "stilt_folk",
+      "text": "Never accept a title from the dry side. It peels off in the sun."
+     },
+     {
+      "k": "fsl11",
+      "speaker": "stilt_folk",
+      "text": "It'll be back. Whatever it is. Our feet don't mind waiting in water."
+     },
+     {
+      "k": "fsl12",
+      "speaker": "stilt_folk",
+      "text": "If you're ever lost, follow the sound of somebody agreeing with Her Grace. That's our side."
+     },
+     {
+      "k": "fsl13",
+      "speaker": "stilt_folk",
+      "text": "It's the Stuck Tide. Not the \"Long Low\". A Long Low is what you get when you never had any water to start with.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "fsl14",
+      "speaker": "stilt_folk",
+      "text": "The water's up to my doorstep and I'm meant to be grateful because the other side hasn't any. I'm not.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "fsl15",
+      "speaker": "stilt_folk",
+      "text": "I've moved upstairs. Then I moved the upstairs up. I'm sleeping on the wardrobe.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "fsl16",
+      "speaker": "stilt_folk",
+      "text": "Her Grace's own huts are half under. Her teapots floated out of the window and down the lane. With dignity.",
+      "cond": "!huts_saved"
+     },
+     {
+      "k": "fsl17",
+      "speaker": "stilt_folk",
+      "text": "Somebody needs to drain those huts. Somebody small. Somebody who doesn't mind getting their knees wet.",
+      "cond": "!huts_saved !clog_burst"
+     },
+     {
+      "k": "fsl18",
+      "speaker": "stilt_folk",
+      "text": "You saved Her Grace's things! Have a dry box to sit on. We've one dry box. It's yours.",
+      "cond": "huts_saved !barge_floated"
+     },
+     {
+      "k": "fsl19",
+      "speaker": "stilt_folk",
+      "text": "Her Grace has given you a title. A real one. Ignore whatever the Archduke says. He'll say something.",
+      "cond": "huts_saved"
+     },
+     {
+      "k": "fsl20",
+      "speaker": "stilt_folk",
+      "text": "The heirlooms are drying on the walkways. The portraits look relieved. You can tell with portraits.",
+      "cond": "huts_saved"
+     },
+     {
+      "k": "fsl21",
+      "speaker": "stilt_folk",
+      "text": "You floated his barge first. That's fine. That's absolutely fine. We'll remember it absolutely fine.",
+      "cond": "barge_floated !huts_saved"
+     },
+     {
+      "k": "fsl22",
+      "speaker": "stilt_folk",
+      "text": "Both sides helped. Her Grace says that makes you hers, with a slight reservation.",
+      "cond": "barge_floated huts_saved"
+     },
+     {
+      "k": "fsl23",
+      "speaker": "stilt_folk",
+      "text": "Her Grace won't take one step toward that man. She'll take half. If he takes his half first.",
+      "cond": "!halfway_met !clog_burst"
+     },
+     {
+      "k": "fsl24",
+      "speaker": "stilt_folk",
+      "text": "They met halfway! Her Grace says she was a whisker further along. I saw it. It was her whisker.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "fsl25",
+      "speaker": "stilt_folk",
+      "text": "Same plank. Same moment. Neither fell in. I didn't think I'd live to see it. I'm not sure I like it.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "fsl26",
+      "speaker": "stilt_folk",
+      "text": "The huts are leaning. Mine's leaning toward his side. If it falls, it'll fall proudly.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "fsl27",
+      "speaker": "stilt_folk",
+      "text": "The stilts are clean and the huts are straight! Nobody asked you. That's the best kind of help.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "fsl28",
+      "speaker": "stilt_folk",
+      "text": "Old Lodgemoor stands on the gantry shutting the gates again and again. His eyes aren't right. Don't look at them.",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "fsl29",
+      "speaker": "stilt_folk",
+      "text": "Lodgemoor's awake, and very embarrassed. We've been kind. Mostly kind.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "fsl30",
+      "speaker": "stilt_folk",
+      "text": "You've the big key? Open the gate. If the water goes to his side first, I never said that was fine.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "fsl31",
+      "speaker": "stilt_folk",
+      "text": "The water's gone down to where it should be. My doorstep's dry. I don't know where to put my feet.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "fsl32",
+      "speaker": "stilt_folk",
+      "text": "Both sides have tide again. Her Grace says she allowed it. Very gracious. Don't tell her I said so.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "fsl33",
+      "speaker": "stilt_folk",
+      "text": "I've moved my bed back off the wardrobe. The wardrobe's sulking.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "fsl34",
+      "speaker": "stilt_folk",
+      "text": "You can hear the bell ring twice again. Once for the Court, once for the truth.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "fsl35",
+      "speaker": "stilt_folk",
+      "text": "Her Grace has declared the tide back under her protection. The tide hasn't said anything.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "fsl36",
+      "speaker": "stilt_folk",
+      "text": "I dipped my feet in this morning and the water went out again on its own. I'd forgotten it did that.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "fsl37",
+      "speaker": "stilt_folk",
+      "text": "The Wallow's having a festival, I hear. Music and lanterns. We had a festival once. It floated off.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "fsl38",
+      "speaker": "stilt_folk",
+      "text": "Off to the gardens? Mind the dry up there. It gets into your manners.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "fsl39",
+      "speaker": "stilt_folk",
+      "text": "The garden lot have their light back, apparently. Her Grace sent a card. It's still drying.",
+      "cond": "fungus_beaten"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_hagglers",
+   "data": {
+    "title": "Crowd: raft-market hagglers",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Stallholders and shoppers of the floating market, who haggle by holding their breath and keep their lollies in a jar of water ([[raft_market_customs]], [[lollies]], [[the_stuck_tide]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: raft-market haggler",
+    "spot": "h2_drowned_market_day_01: on and between the raft stalls, under the awnings and on the planks bridging the rafts; h2_split_afternoon_01 and h2_split_dusk_01: a few on stranded rafts on the dry side of the channel; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: on rafts floating level along the lanes",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "rmh01",
+      "speaker": "stilt_folk",
+      "text": "Fresh rope, dipped this morning! Nothing sold dry here. Dry rope's for amateurs."
+     },
+     {
+      "k": "rmh02",
+      "speaker": "stilt_folk",
+      "text": "Name your price, breathe in, and we'll see who blinks first. Who breathes first, I mean."
+     },
+     {
+      "k": "rmh03",
+      "speaker": "stilt_folk",
+      "text": "Visitors pay full price. It's not unfair. You just can't hold your breath."
+     },
+     {
+      "k": "rmh04",
+      "speaker": "stilt_folk",
+      "text": "Lollies go in the water jar. Dry lollies crack. Wet lollies keep. Everybody knows that."
+     },
+     {
+      "k": "rmh05",
+      "speaker": "stilt_folk",
+      "text": "Nets! Oars! Jars! A pulley basket that only goes one way! Two lollies!"
+     },
+     {
+      "k": "rmh06",
+      "speaker": "stilt_folk",
+      "text": "My mother could hold a price for a whole tide. Bought a boat for one lolly. Fainted, but she bought it."
+     },
+     {
+      "k": "rmh07",
+      "speaker": "stilt_folk",
+      "text": "Haggling's polite here. Not haggling's an insult. Not breathing's the whole point."
+     },
+     {
+      "k": "rmh08",
+      "speaker": "stilt_folk",
+      "text": "Fish! Today's fish! Yesterday's fish at today's price! Tomorrow's fish, ask tomorrow!"
+     },
+     {
+      "k": "rmh09",
+      "speaker": "stilt_folk",
+      "text": "Don't step in the gaps between the rafts. The gaps aren't for sale."
+     },
+     {
+      "k": "rmh10",
+      "speaker": "stilt_folk",
+      "text": "I sell knots. Already tied. Saves you the bother. Doesn't save you the knot."
+     },
+     {
+      "k": "rmh11",
+      "speaker": "stilt_folk",
+      "text": "Breathe in with me. ...You let go. That's three lollies. Lovely doing business."
+     },
+     {
+      "k": "rmh12",
+      "speaker": "stilt_folk",
+      "text": "Some days I sell nothing and just float about. Those are good days too."
+     },
+     {
+      "k": "rmh13",
+      "speaker": "stilt_folk",
+      "text": "Half the rafts are on the mud and closed. A raft that touches mud is closed for the day. It's been a very long day.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rmh14",
+      "speaker": "stilt_folk",
+      "text": "My raft's drifted three huts east since the gates jammed. My customers have to come and find me.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rmh15",
+      "speaker": "stilt_folk",
+      "text": "Rope's dear since the Stuck Tide. Everybody's tying things to other things.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rmh16",
+      "speaker": "stilt_folk",
+      "text": "Buckets! Big buckets, small buckets, a bucket for your bucket! Busiest I've been in years.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rmh17",
+      "speaker": "stilt_folk",
+      "text": "Her Grace's teapots floated past my stall yesterday. I didn't sell them. I thought about it.",
+      "cond": "!huts_saved"
+     },
+     {
+      "k": "rmh18",
+      "speaker": "stilt_folk",
+      "text": "The Grand Duchess has her heirlooms back. Three folk have been in asking if anything fell off. Nothing fell off. Probably.",
+      "cond": "huts_saved"
+     },
+     {
+      "k": "rmh19",
+      "speaker": "stilt_folk",
+      "text": "The Archduke's barge has our winter rope in it. Stuck in the mud. Rope shortage. Prices up.",
+      "cond": "!barge_floated !clog_burst"
+     },
+     {
+      "k": "rmh20",
+      "speaker": "stilt_folk",
+      "text": "Barge is off the mud! The winter rope's here! Prices down! Not that far down.",
+      "cond": "barge_floated"
+     },
+     {
+      "k": "rmh21",
+      "speaker": "stilt_folk",
+      "text": "Both frogs came to the market together. Bought one thing between them. Argued over who paid. I won.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "rmh22",
+      "speaker": "stilt_folk",
+      "text": "My raft's tied to a stilt that leans. The raft leans with it. Everything rolls to one end. Bargain end.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "rmh23",
+      "speaker": "stilt_folk",
+      "text": "The stilts are straight and my stock's stopped rolling into the water. Good for business. Bad for the fish.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "rmh24",
+      "speaker": "stilt_folk",
+      "text": "Lodgemoor's awake! Came by for tea. Looked like he'd slept a hundred years and been told off in his sleep.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "rmh25",
+      "speaker": "stilt_folk",
+      "text": "Whole market's whispering you've got the big key. Everyone's tying their stalls down. Just in case.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "rmh26",
+      "speaker": "stilt_folk",
+      "text": "All the rafts floating again! Every stall open! I've never been so busy. I've never been so glad to be busy.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rmh27",
+      "speaker": "stilt_folk",
+      "text": "The tide came in under my raft and lifted it like a hand. I nearly cried into the fish.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rmh28",
+      "speaker": "stilt_folk",
+      "text": "Buckets, half price! Nobody wants buckets! Why does nobody want buckets!",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rmh29",
+      "speaker": "stilt_folk",
+      "text": "Market's back where it belongs. Mostly. One raft's still out in the reeds, and its owner says he likes the view.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rmh30",
+      "speaker": "stilt_folk",
+      "text": "Breath-holding contest at the second bell. Bring lollies, bring lungs.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rmh31",
+      "speaker": "stilt_folk",
+      "text": "Rope's cheap again. Everybody untied everything. You can't move for loose rope.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rmh32",
+      "speaker": "stilt_folk",
+      "text": "I hear the Wallow's having a festival. Hope they bring their lollies here after. Wet.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "rmh33",
+      "speaker": "stilt_folk",
+      "text": "Wallow folk are passing through humming in time. They pay full price. Bless them.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "rmh34",
+      "speaker": "stilt_folk",
+      "text": "Taking anything up to the garden lot? They don't haggle up there. They judge. It's worse.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "rmh35",
+      "speaker": "stilt_folk",
+      "text": "A trader from the gardens says their big greenhouse is open again. She paid in tomatoes. Wet tomatoes.",
+      "cond": "greenhouse_cleared"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_commuters",
+   "data": {
+    "title": "Crowd: rope-walkway commuters",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Villagers who cross the village by the high rope walkways. Before the fix the walkways are the only way between the flooded and beached sides, so they are always jammed ([[stilt_folk]], [[the_stuck_tide]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: rope-walkway commuter",
+    "spot": "h2_rope_walkways_day_01: on the sagging walkways and queued at the platform where three meet; h2_split_afternoon_01 and h2_split_dusk_01: crossing the walkways above the channel; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: on the walkways, fewer of them, since the lanes are usable again",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "rwc01",
+      "speaker": "stilt_folk",
+      "text": "Mind the sag. The middle of a rope walkway is lower than both ends. That's not a fault. That's a walkway."
+     },
+     {
+      "k": "rwc02",
+      "speaker": "stilt_folk",
+      "text": "Left on the way up, right on the way down. Or the other way. Just don't stop in the middle."
+     },
+     {
+      "k": "rwc03",
+      "speaker": "stilt_folk",
+      "text": "Seventeen walkways to get to work. I count them. If I get to eighteen, I've gone the wrong way."
+     },
+     {
+      "k": "rwc04",
+      "speaker": "stilt_folk",
+      "text": "I've walked these ropes every morning since I was a pup. I still hold on with both hands. Wise, that."
+     },
+     {
+      "k": "rwc05",
+      "speaker": "stilt_folk",
+      "text": "Head above it. Can't stop. Got a walkway to catch."
+     },
+     {
+      "k": "rwc06",
+      "speaker": "stilt_folk",
+      "text": "The bench where three walkways meet is the best seat in the village. It's always taken. Someone reading teacups."
+     },
+     {
+      "k": "rwc07",
+      "speaker": "stilt_folk",
+      "text": "Washing lines run beside the walkways. Grab the wrong one and you're wearing someone's vest."
+     },
+     {
+      "k": "rwc08",
+      "speaker": "stilt_folk",
+      "text": "Never run on a rope walkway. Hurry, yes. Run, no."
+     },
+     {
+      "k": "rwc09",
+      "speaker": "stilt_folk",
+      "text": "When two folk meet in the middle, the lighter one steps aside. You'll be stepping aside a lot. No offence."
+     },
+     {
+      "k": "rwc10",
+      "speaker": "stilt_folk",
+      "text": "The planks creak a different note on every walkway. I can tell where I am with my eyes shut. Don't try it."
+     },
+     {
+      "k": "rwc11",
+      "speaker": "stilt_folk",
+      "text": "My commute's ten minutes across and two hours if you stop to talk. I always stop to talk."
+     },
+     {
+      "k": "rwc12",
+      "speaker": "stilt_folk",
+      "text": "You walk the ropes very nicely for a ground-dweller. Bounce a bit less."
+     },
+     {
+      "k": "rwc13",
+      "speaker": "stilt_folk",
+      "text": "With one side flooded and the other dried out, the walkways are the only way across. Rush hour all day.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rwc14",
+      "speaker": "stilt_folk",
+      "text": "Queue at the junction's twelve deep. Everyone's got a bucket. Buckets don't fit past each other.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rwc15",
+      "speaker": "stilt_folk",
+      "text": "Somebody's started selling tea halfway along the long walkway. Very clever. Very slow.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rwc16",
+      "speaker": "stilt_folk",
+      "text": "The walkways sag more every day. The huts are leaning in. Every crossing's a bit downhill now.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "rwc17",
+      "speaker": "stilt_folk",
+      "text": "The huts are straight and the walkways are tight again. I nearly bounced off the first one this morning.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "rwc18",
+      "speaker": "stilt_folk",
+      "text": "There's a path between the cousins' houses at mid-tide. Nobody uses it. Nobody would get off a walkway for it.",
+      "cond": "!halfway_met !clog_burst"
+     },
+     {
+      "k": "rwc19",
+      "speaker": "stilt_folk",
+      "text": "The cousins met on the halfway path and the walkway queue cheered. First time anyone's cheered in the queue.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "rwc20",
+      "speaker": "stilt_folk",
+      "text": "The beached lot are all crossing to look at the floating barge. Walkways jammed with folk going \"oooh\".",
+      "cond": "barge_floated !clog_burst"
+     },
+     {
+      "k": "rwc21",
+      "speaker": "stilt_folk",
+      "text": "Half the flooded side's up here carrying heirlooms to dry. I had someone's grandmother's portrait in my arms. Don't ask.",
+      "cond": "huts_saved !clog_burst"
+     },
+     {
+      "k": "rwc22",
+      "speaker": "stilt_folk",
+      "text": "The gates shut again in the night. Same as every night. You can hear Lodgemoor's wheel going round from up here.",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "rwc23",
+      "speaker": "stilt_folk",
+      "text": "No wheel noise last night. First quiet night in ages. Couldn't sleep for it.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "rwc24",
+      "speaker": "stilt_folk",
+      "text": "Water's back under both ends of the walkway. Normal tide. Boats below. Oh, I've missed boats below.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rwc25",
+      "speaker": "stilt_folk",
+      "text": "Folk are using the lanes again and the walkways are quiet. I'm almost lonely up here.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rwc26",
+      "speaker": "stilt_folk",
+      "text": "I saw the tide come in from the junction. Went straight up the channel like it was late for something.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rwc27",
+      "speaker": "stilt_folk",
+      "text": "A boat went under the walkway this morning. I waved. They waved. Normal life. Lovely.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rwc28",
+      "speaker": "stilt_folk",
+      "text": "Walked to work and back without one queue. I don't know what to do with the extra time. A second commute, probably.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rwc29",
+      "speaker": "stilt_folk",
+      "text": "The tea-seller's still on the long walkway. Nobody needs to stop now. Everybody stops anyway.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rwc30",
+      "speaker": "stilt_folk",
+      "text": "Somebody says the Wallow's Organ is back in time. You can't hear it from up here. You can't hear anything up here but rope.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "rwc31",
+      "speaker": "stilt_folk",
+      "text": "Heading for the gardens? There are no ropes up there. They walk on the ground. All of it. Just ground.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "rwc32",
+      "speaker": "stilt_folk",
+      "text": "A boatman says the garden lot grew a bridge. Grew one. Out of vine. We tie ours, like grown-ups.",
+      "cond": "vine_bridge_grown"
+     },
+     {
+      "k": "rwc33",
+      "speaker": "stilt_folk",
+      "text": "I hear the garden square's lit by sunflowers now. Lovely. I'd still rather a good rope.",
+      "cond": "sunflowers_relayed"
+     },
+     {
+      "k": "rwc34",
+      "speaker": "stilt_folk",
+      "text": "Word is the garden village has its light back. Someone up here cheered and the whole walkway bounced.",
+      "cond": "fungus_beaten"
+     },
+     {
+      "k": "rwc35",
+      "speaker": "stilt_folk",
+      "text": "Is that a light following you? Handy. Most of us cross after dark by feel and apology.",
+      "cond": "firefly_joined !clog_burst"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_bailers",
+   "data": {
+    "title": "Crowd: bailers",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Villagers on the flooded side who bail every tide to keep the water out of their huts. Before the fix it is their whole day; after it, they don't know what to do with their arms ([[the_stuck_tide]], [[stilt_folk]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: bailer",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: in a passing chain of buckets along the flooded bank, tipping into the channel; h2_drowned_square_night_01: in boats round the square, bailing; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: a few still holding buckets out of habit",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "blr01",
+      "speaker": "stilt_folk",
+      "text": "Bail, tip, bail, tip. It's a rhythm. Once you've got it you can't stop. I've tried."
+     },
+     {
+      "k": "blr02",
+      "speaker": "stilt_folk",
+      "text": "Every hut's got a bailing bucket by the door. Ours has a name. We don't say it in front of the other buckets."
+     },
+     {
+      "k": "blr03",
+      "speaker": "stilt_folk",
+      "text": "A good bucket's got a lip on it. A bad bucket's got a hole. A great bucket's been in the family for generations."
+     },
+     {
+      "k": "blr04",
+      "speaker": "stilt_folk",
+      "text": "Rain is just the sky agreeing with you. Doesn't mean you have to agree back. Bail it out."
+     },
+     {
+      "k": "blr05",
+      "speaker": "stilt_folk",
+      "text": "My arms are like an otter's. I am an otter. They're like a stronger otter's."
+     },
+     {
+      "k": "blr06",
+      "speaker": "stilt_folk",
+      "text": "Bailing's honest work. You can see exactly how much you've done. It's all over the lane outside."
+     },
+     {
+      "k": "blr07",
+      "speaker": "stilt_folk",
+      "text": "Rain comes in, I bail it out. Mist comes in, I try to bail that out too. Mist's harder."
+     },
+     {
+      "k": "blr08",
+      "speaker": "stilt_folk",
+      "text": "Bail toward the channel, never toward the neighbours. That's how feuds start."
+     },
+     {
+      "k": "blr09",
+      "speaker": "stilt_folk",
+      "text": "I bail in my sleep. My bed's very dry. My dreams are very wet."
+     },
+     {
+      "k": "blr10",
+      "speaker": "stilt_folk",
+      "text": "Want a turn? No? Wise. It never stops once you start."
+     },
+     {
+      "k": "blr11",
+      "speaker": "stilt_folk",
+      "text": "Head above it. That's not a greeting for us. That's the job."
+     },
+     {
+      "k": "blr12",
+      "speaker": "stilt_folk",
+      "text": "My grandfather bailed out a boat with a teacup once. Took him a week. He was very proud of that teacup."
+     },
+     {
+      "k": "blr13",
+      "speaker": "stilt_folk",
+      "text": "Bailing since the gates jammed. Every tide. The water just comes back in to see if I've missed a bit.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "blr14",
+      "speaker": "stilt_folk",
+      "text": "Pass it up, tip it over, pass it back. There's a chain of us right along the bank. We're very fast. It's very pointless.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "blr15",
+      "speaker": "stilt_folk",
+      "text": "We bail into the channel and it runs straight back. Like bailing the marsh into the marsh.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "blr16",
+      "speaker": "stilt_folk",
+      "text": "The dry side asked us to bail toward them. We considered it. Then Her Grace said no.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "blr17",
+      "speaker": "stilt_folk",
+      "text": "Been bailing out Her Grace's huts all week. The water's winning. It doesn't even have arms.",
+      "cond": "!huts_saved"
+     },
+     {
+      "k": "blr18",
+      "speaker": "stilt_folk",
+      "text": "You drained her huts with one turn of a gate! A week's bailing, gone in a breath. I'm thrilled. I'm a bit insulted.",
+      "cond": "huts_saved"
+     },
+     {
+      "k": "blr19",
+      "speaker": "stilt_folk",
+      "text": "With the huts drained, half of us have nothing to bail. We stand about holding buckets. Lost, really.",
+      "cond": "huts_saved !clog_burst"
+     },
+     {
+      "k": "blr20",
+      "speaker": "stilt_folk",
+      "text": "You raised the water to float the barge and some of it came our way after. Fair enough. Back to bailing.",
+      "cond": "barge_floated !clog_burst"
+     },
+     {
+      "k": "blr21",
+      "speaker": "stilt_folk",
+      "text": "When the water drops you can see things clinging to the stilts. Little dark things, chewing. We bail round them.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "blr22",
+      "speaker": "stilt_folk",
+      "text": "You knocked the nibblers off the stilts. We did the drips after. Teamwork, I call it.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "blr23",
+      "speaker": "stilt_folk",
+      "text": "Somebody opens a gate, the water starts to drop, then old Lodgemoor shuts it again and we're back to it.",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "blr24",
+      "speaker": "stilt_folk",
+      "text": "Lodgemoor's awake. He came down and bailed with us for a whole tide. Said sorry with every bucket.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "blr25",
+      "speaker": "stilt_folk",
+      "text": "Gates open, tide moving, water going where water goes. I don't know what to do with my arms.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "blr26",
+      "speaker": "stilt_folk",
+      "text": "I put the bucket down this morning. It's still down. I keep looking at it.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "blr27",
+      "speaker": "stilt_folk",
+      "text": "We've started a bailing club. For old times' sake. We meet when it rains and complain.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "blr28",
+      "speaker": "stilt_folk",
+      "text": "First full night's sleep since the Stuck Tide. Dreamt I was bailing. Woke up dry. Bliss.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "blr29",
+      "speaker": "stilt_folk",
+      "text": "The chain's broken up. Some went fishing. Some went to bed. One's still passing an empty bucket. Leave him.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "blr30",
+      "speaker": "stilt_folk",
+      "text": "Bucket for sale, hardly bailed. Well. Heavily bailed. It's very good at it, is what I'm saying.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "blr31",
+      "speaker": "stilt_folk",
+      "text": "The tide went out on its own this morning, and I bailed anyway. Habit. The lane outside's very confused.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "blr32",
+      "speaker": "stilt_folk",
+      "text": "There's a festival on at the Wallow, I hear. I bet nobody there's holding a bucket.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "blr33",
+      "speaker": "stilt_folk",
+      "text": "The Wallow sorted their Organ out, they say. Wonder if it needed bailing.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "blr34",
+      "speaker": "stilt_folk",
+      "text": "Going up to the gardens? They water things on purpose up there. Pour it right on. I can't watch.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "blr35",
+      "speaker": "stilt_folk",
+      "text": "The gardens got their light back. Good. If they ever need bailing, they know where we are.",
+      "cond": "fungus_beaten"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_elders",
+   "data": {
+    "title": "Crowd: it'll-be-back elders",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "The village's oldest folk, who answer every trouble with the stilt-village saying \"it'll be back\" and have been right so far ([[marsh_sayings]], [[the_tide_bell]], [[stilt_raising]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: it'll-be-back elder",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: on stools and doorsteps on both banks, not moving; h2_drowned_square_night_01: on a bench back sticking out of the water, feet up; h2_rope_walkways_day_01: on the junction platform; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: on the same doorsteps, not moving",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "ibe01",
+      "speaker": "stilt_folk",
+      "text": "It'll be back."
+     },
+     {
+      "k": "ibe02",
+      "speaker": "stilt_folk",
+      "text": "It'll be back. It always comes back. I've said that about everything and it's never not been true. Except my teeth."
+     },
+     {
+      "k": "ibe03",
+      "speaker": "stilt_folk",
+      "text": "I saw the Great Wet. I was there. I was very small, and very wet, and it was very great."
+     },
+     {
+      "k": "ibe04",
+      "speaker": "stilt_folk",
+      "text": "When I was a pup the stilts were half as tall. Then we had a lot of weddings."
+     },
+     {
+      "k": "ibe05",
+      "speaker": "stilt_folk",
+      "text": "Young ones today, rushing. The marsh only breathes now and then, and so should you."
+     },
+     {
+      "k": "ibe06",
+      "speaker": "stilt_folk",
+      "text": "Don't count a tide till it's in. Then don't count it either. Just be pleased."
+     },
+     {
+      "k": "ibe07",
+      "speaker": "stilt_folk",
+      "text": "Sit down, little one. My knees tell the tide better than the Court. Not today. Today they say \"sit down\"."
+     },
+     {
+      "k": "ibe08",
+      "speaker": "stilt_folk",
+      "text": "My grandfather added a length to our stilts for every year without a quarrel. We've three lengths. It was a long life."
+     },
+     {
+      "k": "ibe09",
+      "speaker": "stilt_folk",
+      "text": "Things go. Things come back. A lot of things come back a bit different. You learn to say hello anyway."
+     },
+     {
+      "k": "ibe10",
+      "speaker": "stilt_folk",
+      "text": "Head above it, dear. Mine's up. Barely. Comes and goes."
+     },
+     {
+      "k": "ibe11",
+      "speaker": "stilt_folk",
+      "text": "Everyone asks what's breathing under the marsh. I've stopped asking. It's never answered. Rude, but consistent."
+     },
+     {
+      "k": "ibe12",
+      "speaker": "stilt_folk",
+      "text": "You've a kind face for a stranger. Strangers usually have a hurried face. Sit a while."
+     },
+     {
+      "k": "ibe13",
+      "speaker": "stilt_folk",
+      "text": "It'll be back. The tide, I mean. Everybody's frightened. I've seen worse. I've not seen worse. But it'll be back.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "ibe14",
+      "speaker": "stilt_folk",
+      "text": "The young ones want to do something. I tell them: it'll be back. They've stopped asking me things.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "ibe15",
+      "speaker": "stilt_folk",
+      "text": "There was a jam in my mother's day too. Lasted three tides. Everyone panicked. Then it came back. Mind you, that was a stick.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "ibe16",
+      "speaker": "stilt_folk",
+      "text": "That purple-black muck in the gates. Never seen anything like it in thirty thousand tides. I don't like not having seen something.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "ibe17",
+      "speaker": "stilt_folk",
+      "text": "I've sat on this step through the Long Low, the Stuck Tide and whatever my neighbour calls it. It'll be back.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "ibe18",
+      "speaker": "stilt_folk",
+      "text": "The Archduke's barge has sat in the mud so long it's gone grey. Like me. It'll be back too.",
+      "cond": "!barge_floated"
+     },
+     {
+      "k": "ibe19",
+      "speaker": "stilt_folk",
+      "text": "Barge floated. Told you. It'll be back, I said. Didn't say it'd need a push.",
+      "cond": "barge_floated"
+     },
+     {
+      "k": "ibe20",
+      "speaker": "stilt_folk",
+      "text": "Her Grace's teapots came back. I've seen those teapots in three floods. They're very good at coming back.",
+      "cond": "huts_saved"
+     },
+     {
+      "k": "ibe21",
+      "speaker": "stilt_folk",
+      "text": "Those two cousins. Their grandmothers didn't speak either. Nor theirs. It's practically a tradition.",
+      "cond": "!halfway_met"
+     },
+     {
+      "k": "ibe22",
+      "speaker": "stilt_folk",
+      "text": "They met halfway. My own grandmother never thought she'd see it. Neither did I. One of us was right.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "ibe23",
+      "speaker": "stilt_folk",
+      "text": "The huts are leaning. Mine's leaning toward the bell tower. It's always been nosy.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "ibe24",
+      "speaker": "stilt_folk",
+      "text": "The huts stood up straight. I felt my own back straighten in sympathy. Then it went again.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "ibe25",
+      "speaker": "stilt_folk",
+      "text": "Bartholomew Lodgemoor's a good beaver. Good family. Something's got into his eyes. I won't say more.",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "ibe26",
+      "speaker": "stilt_folk",
+      "text": "You woke Bartholomew. He came and sat with me after. Said he'd been somewhere very far off. I said: well, you're back.",
+      "cond": "lodgemoor_woken"
+     },
+     {
+      "k": "ibe27",
+      "speaker": "stilt_folk",
+      "text": "Told you. It'll be back. It's back. I'm going to have a sleep.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "ibe28",
+      "speaker": "stilt_folk",
+      "text": "The tide's in on both sides and the bell rang twice. I shed a tear. It might have been spray.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "ibe29",
+      "speaker": "stilt_folk",
+      "text": "Everyone's coming up to me saying \"you were right\". I was right. I'm always right. It always comes back.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "ibe30",
+      "speaker": "stilt_folk",
+      "text": "The young ones asked what to do now. I said: what you did before. They'd forgotten. So had I. We're working it out.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "ibe31",
+      "speaker": "stilt_folk",
+      "text": "Somebody'll want to add a length for this. Carve it in the wood: \"The tide came back, and a small stranger brought it.\"",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "ibe32",
+      "speaker": "stilt_folk",
+      "text": "We'll have a Raising Day for this. The whole street up a length. \"Up she goes!\" I'll shout it from a chair.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "ibe33",
+      "speaker": "stilt_folk",
+      "text": "The Wallow's having its festival. My mother went once. Came back humming. Never stopped.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "ibe34",
+      "speaker": "stilt_folk",
+      "text": "The Wallow's Organ's back in time, they say. It'll be back, I'd have told them. Nobody asked me.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "ibe35",
+      "speaker": "stilt_folk",
+      "text": "The gardens. I went up there once. Lovely. Very dry. I needed a lie-down in a puddle after.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "ibe36",
+      "speaker": "stilt_folk",
+      "text": "The garden lot have their light back. Of course they do. It'll be back. Everything is.",
+      "cond": "fungus_beaten"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_followers",
+   "data": {
+    "title": "Crowd: Bubble-Reader followers",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Lay followers of the Court of Bubble-Readers, who wear damp robes in its honour and believe every ruling, including the one that the tide which didn't come wasn't that tide ([[court_of_bubble_readers]], [[the_tide_bell]], [[the_breathing_marsh]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: Bubble-Reader follower",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: at the channel's edge staring at the mud and the gate, in damp robes; h2_rope_walkways_day_01: round the bench where the young Reader sits; h2_drowned_square_night_01: in boats near the half-sunk signpost, watching the water; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: at the channel's edge, watching the bubbles come up in lines",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "brf01",
+      "speaker": "stilt_folk",
+      "text": "The Court has read today's bubbles. Something will happen. You heard it here first."
+     },
+     {
+      "k": "brf02",
+      "speaker": "stilt_folk",
+      "text": "The Court has never been wrong. When a tide doesn't come, it wasn't that tide. It's very simple once you believe it."
+     },
+     {
+      "k": "brf03",
+      "speaker": "stilt_folk",
+      "text": "I read bubbles too. Only the small ones. I'm not qualified for the big ones."
+     },
+     {
+      "k": "brf04",
+      "speaker": "stilt_folk",
+      "text": "A long line of bubbles means the Emperor is speaking. A short line means he's pausing. No bubbles means he's thinking."
+     },
+     {
+      "k": "brf05",
+      "speaker": "stilt_folk",
+      "text": "\"TIDE TIMES: NOBODY KNOWS.\" That's the Court's finest forecast. It's never been wrong."
+     },
+     {
+      "k": "brf06",
+      "speaker": "stilt_folk",
+      "text": "I keep my robe damp in honour of the Court. My mother says I'll catch something. I say I'll catch a tide."
+     },
+     {
+      "k": "brf07",
+      "speaker": "stilt_folk",
+      "text": "When the Court rings the bell, I stand still. When everyone else rings it, I stand still again. Two stands a tide."
+     },
+     {
+      "k": "brf08",
+      "speaker": "stilt_folk",
+      "text": "The Readers call each other \"Reader\". I'm allowed to call them \"Reader\" too. They don't call me anything."
+     },
+     {
+      "k": "brf09",
+      "speaker": "stilt_folk",
+      "text": "Bubbles in your tea count. The Court says so. I've given up sugar so I don't miss any."
+     },
+     {
+      "k": "brf10",
+      "speaker": "stilt_folk",
+      "text": "You look like a reading. A small one. A good one. Probably."
+     },
+     {
+      "k": "brf11",
+      "speaker": "stilt_folk",
+      "text": "Never pop a bubble before it's been read. That's the first rule. The second rule is the same rule, louder."
+     },
+     {
+      "k": "brf12",
+      "speaker": "stilt_folk",
+      "text": "Head above it, and eyes on the mud. That's how we greet each other. Then we look at the mud together."
+     },
+     {
+      "k": "brf13",
+      "speaker": "stilt_folk",
+      "text": "The Court has read that the tide is coming. It's coming. When it comes, the Court will have read it.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "brf14",
+      "speaker": "stilt_folk",
+      "text": "People say the Court got the Stuck Tide wrong. The Court has ruled that the tide that didn't come wasn't the one it read.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "brf15",
+      "speaker": "stilt_folk",
+      "text": "The Court rings the bell every tide and nobody else does. The Court finds the quiet very restful.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "brf16",
+      "speaker": "stilt_folk",
+      "text": "I've watched the mud for three tides straight. I saw a bubble shaped like a spoon. The Court says it was a ladle.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "brf17",
+      "speaker": "stilt_folk",
+      "text": "The Court read \"something will move\" the morning you floated the barge. Something moved. I'm not even surprised.",
+      "cond": "barge_floated !clog_burst"
+     },
+     {
+      "k": "brf18",
+      "speaker": "stilt_folk",
+      "text": "The Court read \"the wet will lessen\" the day you drained the huts. I wrote it on my arm. It's still there.",
+      "cond": "huts_saved !clog_burst"
+     },
+     {
+      "k": "brf19",
+      "speaker": "stilt_folk",
+      "text": "The Court didn't read the cousins meeting. So it wasn't a tide event. It was a family event. Different department.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "brf20",
+      "speaker": "stilt_folk",
+      "text": "The Court has read the leaning huts as a sign of humility. Mine is very, very humble.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "brf21",
+      "speaker": "stilt_folk",
+      "text": "The huts are straight. The Court reads that as pride returning. I'm proud. Is that allowed?",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "brf22",
+      "speaker": "stilt_folk",
+      "text": "Old Lodgemoor's eyes have gone purple and swirly. The Court says it's a reading. Nobody's dared say what of.",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "brf23",
+      "speaker": "stilt_folk",
+      "text": "You woke the Keeper. The Court read it as \"a breeze from an unexpected direction\". That sounds very like you.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "brf24",
+      "speaker": "stilt_folk",
+      "text": "The tide came in exactly as read. The Court has always read it coming, and it came. Proof.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "brf25",
+      "speaker": "stilt_folk",
+      "text": "The bell rang twice again. The Court rang first. We always ring first. That's what being right looks like.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "brf26",
+      "speaker": "stilt_folk",
+      "text": "The Court has ruled the Stuck Tide was never a tide at all, so it was never wrong. I've never been so relieved.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "brf27",
+      "speaker": "stilt_folk",
+      "text": "The bubbles are coming up in long happy lines again. The Court reads them as \"about time\". I agree with the Emperor.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "brf28",
+      "speaker": "stilt_folk",
+      "text": "I asked a Reader what the Court reads next. She said \"lunch\". She was right.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "brf29",
+      "speaker": "stilt_folk",
+      "text": "Folk keep coming up to tell us the Court was right all along. We let them. It's lovely.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "brf30",
+      "speaker": "stilt_folk",
+      "text": "They say the Wallow's having a festival. The Court read \"music\" in a bubble last week. It was a hiccup, but still.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "brf31",
+      "speaker": "stilt_folk",
+      "text": "The Wallow keeps time by a snoring Organ, they say. Imagine trusting a snore over a bubble.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "brf32",
+      "speaker": "stilt_folk",
+      "text": "The garden lot read seed packets. That's all the reading they do. Very literal people.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "brf33",
+      "speaker": "stilt_folk",
+      "text": "Word is the gardens beat their dark. The Court read that last year. Somewhere. In a teacup.",
+      "cond": "fungus_beaten"
+     },
+     {
+      "k": "brf34",
+      "speaker": "stilt_folk",
+      "text": "A marrow won the garden show. The Court has ruled it was not that marrow. Nobody up there asked.",
+      "cond": "marrow_won"
+     },
+     {
+      "k": "brf35",
+      "speaker": "stilt_folk",
+      "text": "Does your little light flicker in any pattern? I'd like to read her. With permission. Hers, not yours.",
+      "cond": "firefly_joined"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_kids",
+   "data": {
+    "title": "Crowd: kids fishing off the walkways",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Young frogs, otters and voles who fish off any edge they can find, whether or not there is water under it ([[stilt_folk]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: kid fishing off the walkway",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: sitting on walkway edges and doorsteps with lines dangling, over water on the flooded side and over mud on the beached side; h2_rope_walkways_day_01: legs through the rope rails; h2_drowned_market_day_01: on the plank bridges between rafts; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: along the lane edges, lines in the water",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "kfw01",
+      "speaker": "stilt_folk",
+      "text": "Shh! You'll scare the fish! There aren't any. You'll scare the idea of them."
+     },
+     {
+      "k": "kfw02",
+      "speaker": "stilt_folk",
+      "text": "I caught a fish this big once. Then it was this big. Then it got away. It's still that big."
+     },
+     {
+      "k": "kfw03",
+      "speaker": "stilt_folk",
+      "text": "My line's made of my dad's washing line. He doesn't know. Don't tell him. He'll know."
+     },
+     {
+      "k": "kfw04",
+      "speaker": "stilt_folk",
+      "text": "Are you a frog? You're not a frog. What are you? Can you swim? Can you fish? Can you do a handstand?"
+     },
+     {
+      "k": "kfw05",
+      "speaker": "stilt_folk",
+      "text": "If you dangle your feet the fish come and look at your toes. That's not fishing. That's just friendship."
+     },
+     {
+      "k": "kfw06",
+      "speaker": "stilt_folk",
+      "text": "My nan says don't lean over too far. I lean over exactly far enough. That's different."
+     },
+     {
+      "k": "kfw07",
+      "speaker": "stilt_folk",
+      "text": "Want a go? You have to hold it still and think fishy thoughts. You're not thinking fishy thoughts."
+     },
+     {
+      "k": "kfw08",
+      "speaker": "stilt_folk",
+      "text": "I caught a teapot once. It had a smaller fish in it. Took it home. Mum made tea."
+     },
+     {
+      "k": "kfw09",
+      "speaker": "stilt_folk",
+      "text": "Best bait's crumbs. Second best's more crumbs. Third best's your sandwich. I've had no lunch."
+     },
+     {
+      "k": "kfw10",
+      "speaker": "stilt_folk",
+      "text": "When I'm big I'm going to build stilts so tall I can fish in the clouds."
+     },
+     {
+      "k": "kfw11",
+      "speaker": "stilt_folk",
+      "text": "Nan says the marsh is breathing. I hold my breath with it. I always lose."
+     },
+     {
+      "k": "kfw12",
+      "speaker": "stilt_folk",
+      "text": "Head above it! And you! I'm practising for when I'm grown up."
+     },
+     {
+      "k": "kfw13",
+      "speaker": "stilt_folk",
+      "text": "What's that light with you? Is she a fish? Can I catch her? Sorry. Sorry. She's very pretty.",
+      "cond": "firefly_joined"
+     },
+     {
+      "k": "kfw14",
+      "speaker": "stilt_folk",
+      "text": "There's no water on this side. I'm fishing in the mud. Caught three worms and a sock.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "kfw15",
+      "speaker": "stilt_folk",
+      "text": "We went to the wet side to fish. The water's so still the fish have gone to sleep.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "kfw16",
+      "speaker": "stilt_folk",
+      "text": "Dad says don't fish near the big gate. There's purple stuff in it. I wasn't going to fish. I was going to look.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "kfw17",
+      "speaker": "stilt_folk",
+      "text": "My line's three times longer than it used to be. That's how far down the mud is on our side.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "kfw18",
+      "speaker": "stilt_folk",
+      "text": "The big barge floated! I saw it! It went \"glug\" and then it went \"whoosh\" and then the Archduke clapped.",
+      "cond": "barge_floated"
+     },
+     {
+      "k": "kfw19",
+      "speaker": "stilt_folk",
+      "text": "Her Grace's teapots came out of her windows. I caught one before! I had to give it back. I had to say sorry.",
+      "cond": "huts_saved"
+     },
+     {
+      "k": "kfw20",
+      "speaker": "stilt_folk",
+      "text": "The stilts have nibbly things on them. I wanted to poke one. Nan said no. Nan says no to most things.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "kfw21",
+      "speaker": "stilt_folk",
+      "text": "You knocked the nibbly things off! All of them! Can you teach me? Nan says no. But can you?",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "kfw22",
+      "speaker": "stilt_folk",
+      "text": "Both the frogs stood on the same plank and nobody fell in. I was waiting for somebody to fall in.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "kfw23",
+      "speaker": "stilt_folk",
+      "text": "Old Lodgemoor's eyes went normal! He gave me a mint. A wet mint. Everything's wet in his house.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "kfw24",
+      "speaker": "stilt_folk",
+      "text": "The water's back! The fish are back! I caught a fish! It was tiny! I put it back! It was very rude about it!",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "kfw25",
+      "speaker": "stilt_folk",
+      "text": "Real fishing again! The line goes down and touches water! Best day ever. Best day this week.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "kfw26",
+      "speaker": "stilt_folk",
+      "text": "The tide came in so fast it splashed me. Mum said don't. I said I didn't. The tide did.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "kfw27",
+      "speaker": "stilt_folk",
+      "text": "Fishing contest at the second bell. You can be the judge. Everybody wins except my brother.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "kfw28",
+      "speaker": "stilt_folk",
+      "text": "My dad caught the fish that was this big. It was this big. Small. But it counts.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "kfw29",
+      "speaker": "stilt_folk",
+      "text": "The sock I caught's dry now. I'm keeping it. It's my lucky sock. I've only got one.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "kfw30",
+      "speaker": "stilt_folk",
+      "text": "My cousin from the Wallow says they've got lanterns and music! We've got fish. Fish are better.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "kfw31",
+      "speaker": "stilt_folk",
+      "text": "My cousin says the big organ at the Wallow plays songs now. I want an organ. Mum says no. Mum and Nan are on the same side.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "kfw32",
+      "speaker": "stilt_folk",
+      "text": "Are you going to the garden place? Bring me back a carrot! Or a snail! A live snail!",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "kfw33",
+      "speaker": "stilt_folk",
+      "text": "A marrow won the garden show! Was it bigger than a boat? Was it bigger than our house? Nan says no.",
+      "cond": "marrow_won"
+     },
+     {
+      "k": "kfw34",
+      "speaker": "stilt_folk",
+      "text": "Someone said the gardens were dark and now they're light. Did you do that too? You do everything.",
+      "cond": "fungus_beaten"
+     },
+     {
+      "k": "kfw35",
+      "speaker": "stilt_folk",
+      "text": "Everything's straight and wet again! I'm going to fish all day and nobody can stop me. Except Nan.",
+      "cond": "clog_burst stilt_lickers_gone"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_boats",
+   "data": {
+    "title": "Crowd: boat folk",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Folk who live half in their boats, tied to their windows, and judge a day by how the boats sit ([[stilt_folk]], [[ottoline_varge]], [[the_stuck_tide]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: boat folk",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: in boats tied to shutters on the flooded side, and sitting in boats tipped on the mud on the beached side; h2_drowned_market_day_01: poling between rafts; h2_drowned_square_night_01: in boats round the lamp post; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: rowing and poling the lanes, boats floating level",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "bfk01",
+      "speaker": "stilt_folk",
+      "text": "Boats tie to the windows here. Saves walking. Saves stairs. Costs you a lot of rope."
+     },
+     {
+      "k": "bfk02",
+      "speaker": "stilt_folk",
+      "text": "Every hut's got a boat, and every boat's got an opinion. Mine thinks it's a barge."
+     },
+     {
+      "k": "bfk03",
+      "speaker": "stilt_folk",
+      "text": "An oar's a long spoon for the marsh. You stir yourself to where you want to go."
+     },
+     {
+      "k": "bfk04",
+      "speaker": "stilt_folk",
+      "text": "Ottoline at the boatyard builds the best boats in the marsh. Don't tell her I said so. She'll charge more."
+     },
+     {
+      "k": "bfk05",
+      "speaker": "stilt_folk",
+      "text": "Pole, don't row, in the lanes. Row in a lane and you'll hit a hut. Ask how I know."
+     },
+     {
+      "k": "bfk06",
+      "speaker": "stilt_folk",
+      "text": "A good boat sits upright on a still tide and leans into a fast one. Like a good otter."
+     },
+     {
+      "k": "bfk07",
+      "speaker": "stilt_folk",
+      "text": "Mind the ropes from window to boat. Walk into one and you'll be wearing my hull."
+     },
+     {
+      "k": "bfk08",
+      "speaker": "stilt_folk",
+      "text": "Coming through! Oh. You're on a walkway. Carry on."
+     },
+     {
+      "k": "bfk09",
+      "speaker": "stilt_folk",
+      "text": "I paint the boat a new colour every year. This year it's \"wet\". Same as last year."
+     },
+     {
+      "k": "bfk10",
+      "speaker": "stilt_folk",
+      "text": "If your boat floats, you're doing well. If it floats the right way up, you're doing very well."
+     },
+     {
+      "k": "bfk11",
+      "speaker": "stilt_folk",
+      "text": "You can tell the day by how the boats knock together. Gentle knock, fine day. Hard knock, somebody's late."
+     },
+     {
+      "k": "bfk12",
+      "speaker": "stilt_folk",
+      "text": "The boatyard crane's always got a boat dangling off it. Folk think it's being built. It's being dried."
+     },
+     {
+      "k": "bfk13",
+      "speaker": "stilt_folk",
+      "text": "My boat's lying on its side in the mud like a sulky otter. I sit in it anyway. Out of loyalty.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "bfk14",
+      "speaker": "stilt_folk",
+      "text": "On the wet side the boats float so high they won't fit under the walkways. Had to take the mast off. And my hat.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "bfk15",
+      "speaker": "stilt_folk",
+      "text": "Tied my boat to the window. Then the water dropped. Now it hangs off my window like washing.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "bfk16",
+      "speaker": "stilt_folk",
+      "text": "Nobody's selling boat trips. You can't go anywhere. You float to the gate and back. Very short holidays.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "bfk17",
+      "speaker": "stilt_folk",
+      "text": "That barge has been stuck so long its planks have forgotten water. Somebody ought to remind them.",
+      "cond": "!barge_floated"
+     },
+     {
+      "k": "bfk18",
+      "speaker": "stilt_folk",
+      "text": "You floated the barge! Biggest thing I've seen float since my uncle fell asleep in the bath.",
+      "cond": "barge_floated"
+     },
+     {
+      "k": "bfk19",
+      "speaker": "stilt_folk",
+      "text": "The barge is afloat but it's got nowhere to go. It just floats there with dignity. Like the Archduke.",
+      "cond": "barge_floated !clog_burst"
+     },
+     {
+      "k": "bfk20",
+      "speaker": "stilt_folk",
+      "text": "The halfway path only works at mid-tide. We used to row across instead. Now there's no across to row.",
+      "cond": "!halfway_met !clog_burst"
+     },
+     {
+      "k": "bfk21",
+      "speaker": "stilt_folk",
+      "text": "I rowed past as the cousins met halfway. Both of them told me to go away. Together. In the same breath.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "bfk22",
+      "speaker": "stilt_folk",
+      "text": "The leaning huts are pulling the boat ropes tight. I let mine out a length a day.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "bfk23",
+      "speaker": "stilt_folk",
+      "text": "Huts are straight and the ropes have gone slack. I keep tightening mine out of habit.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "bfk24",
+      "speaker": "stilt_folk",
+      "text": "Rowed past Lodgemoor this morning. He waved. First wave in a month. Looked like a beaver who'd woken up in somebody else's bed.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "bfk25",
+      "speaker": "stilt_folk",
+      "text": "Gates open and every boat floating level. Listen. Hear that? Boats knocking. Best sound there is.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bfk26",
+      "speaker": "stilt_folk",
+      "text": "Took the boat down the main channel this morning. All the way. Didn't hit a single thing. Hit a duck.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bfk27",
+      "speaker": "stilt_folk",
+      "text": "Boat trips round the village, one lolly! See the gates! See the bell! See the tide do what it's for!",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bfk28",
+      "speaker": "stilt_folk",
+      "text": "My boat's back under the window where it lives. It's stopped creaking at me. I think it's pleased.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bfk29",
+      "speaker": "stilt_folk",
+      "text": "Mast's back on. Hat's back on. Life's back on.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bfk30",
+      "speaker": "stilt_folk",
+      "text": "The tide goes out and the boats sit down. The tide comes in and they stand up. Like a congregation.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "bfk31",
+      "speaker": "stilt_folk",
+      "text": "Heard the Wallow's festival's on. I'd row over, but you can't row the causeway. I asked.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "bfk32",
+      "speaker": "stilt_folk",
+      "text": "A boatman from the Wallow says their Organ's back in time. He rows in three-four now. Can't stop.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "bfk33",
+      "speaker": "stilt_folk",
+      "text": "Going up to the gardens? You can't row there. It's all ground. I'd sink. In the ground.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "bfk34",
+      "speaker": "stilt_folk",
+      "text": "The garden folk sent down for boat tar to seal their greenhouse. Strange lot. Nice to sell tar again.",
+      "cond": "greenhouse_cleared"
+     },
+     {
+      "k": "bfk35",
+      "speaker": "stilt_folk",
+      "text": "Light's back up in the gardens, they say. Saw it from the boat at dusk. A little glow on the hill.",
+      "cond": "fungus_beaten"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_peacemakers",
+   "data": {
+    "title": "Crowd: peacemakers",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Villagers with family on both sides who try, gently and without success, to keep the cousins' feud from swallowing the village ([[archduke_croaksworth]], [[grand_duchess_spawnbury]], [[keepers_of_the_sluice]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: peacemaker",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: in small knots at the walkway crossing over the channel, exactly in the middle; h2_rope_walkways_day_01: on the junction platform with a tin of biscuits; h2_drowned_market_day_01: on the plank between two rafts; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: setting out a long table across the lane",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "pcm01",
+      "speaker": "stilt_folk",
+      "text": "Croaksworth or Spawnbury? Both. Neither. Have a biscuit."
+     },
+     {
+      "k": "pcm02",
+      "speaker": "stilt_folk",
+      "text": "I've a cousin on each side. I visit one in the morning and one in the afternoon. I've never been so tired."
+     },
+     {
+      "k": "pcm03",
+      "speaker": "stilt_folk",
+      "text": "\"Not too high. Not too low. Not on a whim. Not for a cousin.\" The Keeper's Oath. I wish it were everyone's."
+     },
+     {
+      "k": "pcm04",
+      "speaker": "stilt_folk",
+      "text": "We hold a Peace Supper every tide. Nobody comes. The supper's lovely."
+     },
+     {
+      "k": "pcm05",
+      "speaker": "stilt_folk",
+      "text": "Both frogs are right about something. I'm still working out what."
+     },
+     {
+      "k": "pcm06",
+      "speaker": "stilt_folk",
+      "text": "Every quarrel here starts with \"my family's stilts\". I've learned to say \"how lovely\" and walk away."
+     },
+     {
+      "k": "pcm07",
+      "speaker": "stilt_folk",
+      "text": "You don't take sides here. You take biscuits. Biscuits don't argue."
+     },
+     {
+      "k": "pcm08",
+      "speaker": "stilt_folk",
+      "text": "If anyone asks whose title is older, say \"they're both very old\". It's true and it's useless. Perfect."
+     },
+     {
+      "k": "pcm09",
+      "speaker": "stilt_folk",
+      "text": "I wear the wet side's shawl and the dry side's hat. Both sides think I'm on the other one."
+     },
+     {
+      "k": "pcm10",
+      "speaker": "stilt_folk",
+      "text": "Head above it, friend. And keep it level. That's the whole trick."
+     },
+     {
+      "k": "pcm11",
+      "speaker": "stilt_folk",
+      "text": "Two cousins, one channel, three hundred years. You'd think they'd have run out of things to say."
+     },
+     {
+      "k": "pcm12",
+      "speaker": "stilt_folk",
+      "text": "A family that argues is a family that's still talking. I tell myself that. It helps on Tuesdays."
+     },
+     {
+      "k": "pcm13",
+      "speaker": "stilt_folk",
+      "text": "Since the gates jammed, each side thinks the other stole the tide. It wasn't stolen. It's stuck. Nobody listens to \"stuck\".",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "pcm14",
+      "speaker": "stilt_folk",
+      "text": "I tried to get them to call it something neutral. \"The Bother.\" Both sides were offended.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "pcm15",
+      "speaker": "stilt_folk",
+      "text": "If you help one side, help the other by teatime. Or you'll have a feud named after you.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "pcm16",
+      "speaker": "stilt_folk",
+      "text": "You floated his barge. Now hurry and drain her huts before she says you're his. Please. For all of us.",
+      "cond": "barge_floated !huts_saved"
+     },
+     {
+      "k": "pcm17",
+      "speaker": "stilt_folk",
+      "text": "You saved her heirlooms. Now float his barge, quick, before he says you're hers. It's like juggling. With frogs.",
+      "cond": "huts_saved !barge_floated"
+     },
+     {
+      "k": "pcm18",
+      "speaker": "stilt_folk",
+      "text": "One for each side. Perfectly balanced. I could hug you. I won't. You look damp.",
+      "cond": "barge_floated huts_saved"
+     },
+     {
+      "k": "pcm19",
+      "speaker": "stilt_folk",
+      "text": "There's a path at half-tide where they could meet. I've been trying for years. I'll try again tomorrow.",
+      "cond": "!halfway_met !clog_burst"
+     },
+     {
+      "k": "pcm20",
+      "speaker": "stilt_folk",
+      "text": "They met halfway. They didn't make up, but they stood there. I've never been so happy to see two frogs being rude.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "pcm21",
+      "speaker": "stilt_folk",
+      "text": "I asked if I could put a little bench on the halfway path. They both said no. At the same time. Progress!",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "pcm22",
+      "speaker": "stilt_folk",
+      "text": "You fixed the stilts and asked for nothing. No side, no reward. The most peaceful thing I've ever seen.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "pcm23",
+      "speaker": "stilt_folk",
+      "text": "Poor Bartholomew. The Keeper's meant to be on nobody's side. Now he's on the gate's side. It's not like him.",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "pcm24",
+      "speaker": "stilt_folk",
+      "text": "The Keeper's himself again. He says the Oath every morning now. Loudly. In the direction of both cousins.",
+      "cond": "lodgemoor_woken"
+     },
+     {
+      "k": "pcm25",
+      "speaker": "stilt_folk",
+      "text": "The tide's back on both sides at once. Nobody can say it went to the other side first. I've never heard the village so quiet.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "pcm26",
+      "speaker": "stilt_folk",
+      "text": "Both cousins are claiming the tide came back for them. That means they agree it came back. It's a start.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "pcm27",
+      "speaker": "stilt_folk",
+      "text": "Peace Supper at the second bell! Everyone's coming! Mostly to argue about the seating. Still. Coming.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "pcm28",
+      "speaker": "stilt_folk",
+      "text": "I've stopped wearing the shawl and the hat. Doesn't matter now. Lovely, that.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "pcm29",
+      "speaker": "stilt_folk",
+      "text": "Somebody from the dry side lent somebody from the wet side a rope. Nobody fainted. I'm writing it down.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "pcm30",
+      "speaker": "stilt_folk",
+      "text": "The Wallow's festival's on, I hear. Everyone in one place, all playing one tune. Imagine that.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "pcm31",
+      "speaker": "stilt_folk",
+      "text": "The Wallow played its Organ back into time, I hear. All of them together. Everyone in time. I had a little cry.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "pcm32",
+      "speaker": "stilt_folk",
+      "text": "Going to the gardens? They argue about vegetables up there. Much safer than titles.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "pcm33",
+      "speaker": "stilt_folk",
+      "text": "A marrow won the garden show, and nobody up there is speaking to anybody. Shall I go up? I'll bring biscuits.",
+      "cond": "marrow_won"
+     },
+     {
+      "k": "pcm34",
+      "speaker": "stilt_folk",
+      "text": "The gardens are well again, they say. Everybody's well again. I don't know what to worry about. I'll find something.",
+      "cond": "fungus_beaten"
+     },
+     {
+      "k": "pcm35",
+      "speaker": "stilt_folk",
+      "text": "Both of them have titles to give you now, and both say the other's is fake. Keep both. Wear them on alternate days.",
+      "cond": "barge_floated huts_saved !halfway_met"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_roofs",
+   "data": {
+    "title": "Crowd: roof-dwellers",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Squirrels, and a few others, who went up on the roofs when the water came and see no reason to come down. Pell Rafterly is the best known of them; these are the rest ([[pell_rafterly]], [[marsh_sayings]], [[the_stuck_tide]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: roof-dweller",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: on the roofs and chimneys above both banks, mostly squirrels; h2_rope_walkways_day_01: on the roofs between the walkways and along the washing lines; h2_drowned_square_night_01: on the roofs round the square; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: still on the roofs",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "rfd01",
+      "speaker": "stilt_folk",
+      "text": "Up's quicker."
+     },
+     {
+      "k": "rfd02",
+      "speaker": "stilt_folk",
+      "text": "Roofs are the best part of a hut. Nobody else uses them. Nobody else has the sense."
+     },
+     {
+      "k": "rfd03",
+      "speaker": "stilt_folk",
+      "text": "Shingles are warm in the afternoon. Lie flat, tail out, eyes shut. That's my whole philosophy."
+     },
+     {
+      "k": "rfd04",
+      "speaker": "stilt_folk",
+      "text": "From up here you can see the whole village. Everyone's quarrel at once. Very restful."
+     },
+     {
+      "k": "rfd05",
+      "speaker": "stilt_folk",
+      "text": "Never step on a chimney. Lean on it, yes. Talk to it, if you like. Never step on it."
+     },
+     {
+      "k": "rfd06",
+      "speaker": "stilt_folk",
+      "text": "I keep a bit of everything up here. A blanket, a cup, a spare cup in case somebody visits. You can visit."
+     },
+     {
+      "k": "rfd07",
+      "speaker": "stilt_folk",
+      "text": "The washing lines are a squirrel's walkway. The walkways are a frog's washing line. It works out."
+     },
+     {
+      "k": "rfd08",
+      "speaker": "stilt_folk",
+      "text": "The view from the bell tower roof is better. I've been asked not to say how I know."
+     },
+     {
+      "k": "rfd09",
+      "speaker": "stilt_folk",
+      "text": "Pell Rafterly's been up here longest. Ask him anything. He'll say \"up's quicker\". He's usually right."
+     },
+     {
+      "k": "rfd10",
+      "speaker": "stilt_folk",
+      "text": "The gulls think the roofs are theirs. They're not. I tell them every morning. They nod. They forget."
+     },
+     {
+      "k": "rfd11",
+      "speaker": "stilt_folk",
+      "text": "A good roof slopes both ways. Like a good argument."
+     },
+     {
+      "k": "rfd12",
+      "speaker": "stilt_folk",
+      "text": "Head above it! Well above it. About two storeys above it."
+     },
+     {
+      "k": "rfd13",
+      "speaker": "stilt_folk",
+      "text": "Came up here when the water came in. Haven't been down since. Might never. The roofs are where the future is.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rfd14",
+      "speaker": "stilt_folk",
+      "text": "We've laid planks from roof to roof with rope rails tied to the chimneys. Whole new street. Better than the old one.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rfd15",
+      "speaker": "stilt_folk",
+      "text": "Ground floors are for fish now. Top floors are for folk. Roofs are for us. Very orderly.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rfd16",
+      "speaker": "stilt_folk",
+      "text": "The dry side keeps looking up at us, jealous. Their roofs are too high even for us.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rfd17",
+      "speaker": "stilt_folk",
+      "text": "Somebody from the wet side asked if they could come up. We said yes. They brought a chair. You can't bring a chair to a roof.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "rfd18",
+      "speaker": "stilt_folk",
+      "text": "The roofs are tilting with the huts. I sleep across the slope now. Tail always downhill.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "rfd19",
+      "speaker": "stilt_folk",
+      "text": "Huts straight again! I rolled off my roof this morning, so used to holding on. Landed on another roof. Fine.",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "rfd20",
+      "speaker": "stilt_folk",
+      "text": "Her Grace's things went past on the walkways below. I counted seven portraits. All of them frowning.",
+      "cond": "huts_saved"
+     },
+     {
+      "k": "rfd21",
+      "speaker": "stilt_folk",
+      "text": "Saw the barge float from up here. Lifted right off the mud. Very good. Bit slow. Up's quicker.",
+      "cond": "barge_floated"
+     },
+     {
+      "k": "rfd22",
+      "speaker": "stilt_folk",
+      "text": "Watched the cousins meet halfway. From up here they look tiny. So does their quarrel. That's the trick of a roof.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "rfd23",
+      "speaker": "stilt_folk",
+      "text": "Every night I see the Keeper on his gantry, turning the wheels shut. Slow and steady, like he's dreaming it.",
+      "cond": "!lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "rfd24",
+      "speaker": "stilt_folk",
+      "text": "The Keeper came down off his gantry and looked up at me. Said \"lovely evening\". First thing he's said in a month.",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "rfd25",
+      "speaker": "stilt_folk",
+      "text": "Water's gone back where it belongs. They're all going back downstairs. I'm staying. Up's still quicker.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rfd26",
+      "speaker": "stilt_folk",
+      "text": "Folk keep asking us to take the roof planks down. We said we'd think about it. We've thought about it. No.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rfd27",
+      "speaker": "stilt_folk",
+      "text": "Saw the tide come in from up here. The whole village lifted a little. Like a sigh. Lovely.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rfd28",
+      "speaker": "stilt_folk",
+      "text": "My cousin's gone down to live in a hut. Says he missed doors. I love him, but I don't understand him.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rfd29",
+      "speaker": "stilt_folk",
+      "text": "Now everyone's back on the ground, the roofs are ours again. It's very quiet. We've had a vote. We like it.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "rfd30",
+      "speaker": "stilt_folk",
+      "text": "Your little light came over the roofs last night. Lovely glow. The gulls didn't know what to make of her.",
+      "cond": "firefly_joined"
+     },
+     {
+      "k": "rfd31",
+      "speaker": "stilt_folk",
+      "text": "There's a festival on at the Wallow, they say. You can't see it from here. You can see a lot of mud.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "rfd32",
+      "speaker": "stilt_folk",
+      "text": "Some say the Wallow's Organ is playing in time again. You can't hear it from the roofs. You can hear the wind. Better.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "rfd33",
+      "speaker": "stilt_folk",
+      "text": "The gardens have trees. Proper tall ones. Tell them a roof squirrel sends her regards.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "rfd34",
+      "speaker": "stilt_folk",
+      "text": "A traveller says the garden's shade bit was dark and now it's lit. Bright's good. Up's better.",
+      "cond": "shade_garden_lit"
+     },
+     {
+      "k": "rfd35",
+      "speaker": "stilt_folk",
+      "text": "Garden village is right again, I hear. I might go up and see their trees. Not down, mind. Up.",
+      "cond": "fungus_beaten"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "crowd_h2_visitors",
+   "data": {
+    "title": "Crowd: visitors",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "Travellers in the stilt village: marsh folk from Monarch's Wallow, causeway walkers and a few from further off, all of them slightly lost ([[stilt_folk]], [[raft_market_customs]], [[the_tubfall]]). One crowd voice: many unnamed bodies share this pool, and each one plays the next line of the cycle, so the crowd never repeats until it has said everything it knows. About a third of the lines are timeless; the rest are keyed by cond to the shared world-event flags (from the hub 1 barks batch), so the chatter turns over as Pip floats the barge, saves the huts, gets the cousins to meet, clears the stilts, wakes Lodgemoor and bursts the Clog, and picks up news from the other hubs. screen is the hub's main centre screen; spot lists every centre screen the voice stands on. Before clog_burst the split screens are live; after it, the restored ones.",
+    "tags": [
+     "world-filler",
+     "crowd"
+    ],
+    "trigger": "talk",
+    "copy": "bark",
+    "repeat": "cycle",
+    "screen": "h2_split_afternoon_01",
+    "at": "crowd voice: visitor",
+    "spot": "h2_split_afternoon_01 and h2_split_dusk_01: on the walkway crossing and the bank ends, looking up a lot; h2_drowned_market_day_01: at the stalls, losing at haggling; h2_rope_walkways_day_01: holding on to the rails with both hands; after clog_burst, h2_restored_morning_01 and h2_restored_dusk_01: wandering the lanes, finally able to cross",
+    "place": "stilt_village",
+    "lines": [
+     {
+      "k": "vis01",
+      "speaker": "stilt_folk",
+      "text": "First time in the stilt village? Me too. Look up. Further. Further. There. That's someone's front door."
+     },
+     {
+      "k": "vis02",
+      "speaker": "stilt_folk",
+      "text": "They told me \"head above it\" and I said \"above what?\" and everybody laughed. I still don't know."
+     },
+     {
+      "k": "vis03",
+      "speaker": "stilt_folk",
+      "text": "I came from the Wallow along the causeway. Straight all the way. My legs still think they're walking straight."
+     },
+     {
+      "k": "vis04",
+      "speaker": "stilt_folk",
+      "text": "Haggled at the raft market. Held my breath. Lost. Paid full price for a knot."
+     },
+     {
+      "k": "vis05",
+      "speaker": "stilt_folk",
+      "text": "How do they sleep up there? I asked. They said \"it'll be back\". I don't think that was an answer."
+     },
+     {
+      "k": "vis06",
+      "speaker": "stilt_folk",
+      "text": "I'm here for the bubbles. The Court reads them. I tried reading one. It said \"go home\". I'm staying."
+     },
+     {
+      "k": "vis07",
+      "speaker": "stilt_folk",
+      "text": "Back home we keep time by an Organ's snore. Here they keep it by mud bubbles. I'm never on time anywhere."
+     },
+     {
+      "k": "vis08",
+      "speaker": "stilt_folk",
+      "text": "Lovely folk. Tall, lovely folk. Well. The huts are tall. The folk are about average."
+     },
+     {
+      "k": "vis09",
+      "speaker": "stilt_folk",
+      "text": "\"Wet feet, honest heart,\" we say at home. Here they say it with their whole legs."
+     },
+     {
+      "k": "vis10",
+      "speaker": "stilt_folk",
+      "text": "I brought a tub from the Wallow. Nobody here would touch it. I'm not sure I would either. It's still cold."
+     },
+     {
+      "k": "vis11",
+      "speaker": "stilt_folk",
+      "text": "Somebody asked how many lengths my family's stilts are. We live on the ground. They looked so sorry for me."
+     },
+     {
+      "k": "vis12",
+      "speaker": "stilt_folk",
+      "text": "I'll stay a while. Not too long. Long enough to learn which side to stand on."
+     },
+     {
+      "k": "vis13",
+      "speaker": "stilt_folk",
+      "text": "Came all this way and the village is half drowned and half dry. Nobody warned me which half to bring my shoes for.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "vis14",
+      "speaker": "stilt_folk",
+      "text": "I've been on the wrong side of the channel for three days. Can't get across. Everyone's very nice about it.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "vis15",
+      "speaker": "stilt_folk",
+      "text": "Asked a beached-side frog where the water went. He pointed across the channel and said \"ask her\". Seemed final.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "vis16",
+      "speaker": "stilt_folk",
+      "text": "I asked when the tide would be in. They pointed at the sign: NOBODY KNOWS. Clear enough, I suppose.",
+      "cond": "!clog_burst"
+     },
+     {
+      "k": "vis17",
+      "speaker": "stilt_folk",
+      "text": "I saw the barge float! I came here to see something float, and it floated! Worth the trip.",
+      "cond": "barge_floated !clog_burst"
+     },
+     {
+      "k": "vis18",
+      "speaker": "stilt_folk",
+      "text": "I helped carry heirlooms off the wet side. Somebody gave me a title for it. I think it's a joke. I'm keeping it.",
+      "cond": "huts_saved !clog_burst"
+     },
+     {
+      "k": "vis19",
+      "speaker": "stilt_folk",
+      "text": "Saw two frogs meet in the middle of a path and refuse to say hello. Locals say it's the friendliest they've been in years.",
+      "cond": "halfway_met"
+     },
+     {
+      "k": "vis20",
+      "speaker": "stilt_folk",
+      "text": "My lodgings lean. My bed's at one end of the room in the morning and the other at night.",
+      "cond": "!stilt_lickers_gone !clog_burst"
+     },
+     {
+      "k": "vis21",
+      "speaker": "stilt_folk",
+      "text": "My lodgings stopped leaning! The bed stays put! The landlady thanks \"a small helpful sort\". That's you, isn't it?",
+      "cond": "stilt_lickers_gone"
+     },
+     {
+      "k": "vis22",
+      "speaker": "stilt_folk",
+      "text": "They say the sluice-keeper woke up today. The whole village is talking about the smell. Is that a local custom?",
+      "cond": "lodgemoor_woken !clog_burst"
+     },
+     {
+      "k": "vis23",
+      "speaker": "stilt_folk",
+      "text": "The tide came in! I was here! I'll tell everyone back home! They'll ask \"came in where\"!",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "vis24",
+      "speaker": "stilt_folk",
+      "text": "Now everything's floating I can finally get across the channel. I'd quite got used to this side.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "vis25",
+      "speaker": "stilt_folk",
+      "text": "They ring the bell twice. Once for the Court and once for everyone else. I rang it a third time. They asked me to stop.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "vis26",
+      "speaker": "stilt_folk",
+      "text": "Leaving soon. They gave me a little carved bit of stilt to take home. Said I'm a length of their story now.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "vis27",
+      "speaker": "stilt_folk",
+      "text": "Tried the breath-holding at the market again now everyone's cheerful. Still lost. Still full price. Lovely, though.",
+      "cond": "clog_burst"
+     },
+     {
+      "k": "vis28",
+      "speaker": "stilt_folk",
+      "text": "I left the Wallow just as the festival started. Music, lanterns, and some odd-eyed visitors wandering in. Odd crowd.",
+      "cond": "festival_on"
+     },
+     {
+      "k": "vis29",
+      "speaker": "stilt_folk",
+      "text": "Word from home: the Organ's back in time and the whole Wallow's playing along. Wish I'd stayed. Wish I'd gone. Both.",
+      "cond": "organ_back_in_time"
+     },
+     {
+      "k": "vis30",
+      "speaker": "stilt_folk",
+      "text": "Back home they fixed a whole Organ by playing in time together. Here they can't agree which side of a gate is wet.",
+      "cond": "organ_back_in_time !clog_burst"
+     },
+     {
+      "k": "vis31",
+      "speaker": "stilt_folk",
+      "text": "Next I'm off to the gardens. The road up has brambles, I hear. And opinions.",
+      "cond": "reached_garden_village"
+     },
+     {
+      "k": "vis32",
+      "speaker": "stilt_folk",
+      "text": "A garden traveller says their light's back. Everywhere I go, things get better just after I leave.",
+      "cond": "fungus_beaten"
+     },
+     {
+      "k": "vis33",
+      "speaker": "stilt_folk",
+      "text": "The garden square's lit by sunflowers now, they say. Sunflowers passing light along. I'd like to see that.",
+      "cond": "sunflowers_relayed"
+     },
+     {
+      "k": "vis34",
+      "speaker": "stilt_folk",
+      "text": "Your glowing friend's very handy. I've walked into four ladders today. In daylight.",
+      "cond": "firefly_joined"
+     },
+     {
+      "k": "vis35",
+      "speaker": "stilt_folk",
+      "text": "Heard a slug's marrow won the garden show. Everyone up there's furious and very polite about it.",
+      "cond": "marrow_won"
+     }
+    ]
+   },
+   "why": "Hub 2 crowd chatter: Mike plans 50+ unnamed villagers in each hub's centre (10 Dec 2026) and chose 12 shared crowd voices per hub, each a deep, story-reactive pool."
+  }
+ ]
+}
