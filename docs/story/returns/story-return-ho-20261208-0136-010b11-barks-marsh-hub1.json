@@ -3,7 +3,7 @@
   "based_on": "ho-20261208-0136-010b11",
   "fingerprint": "010b11a4",
   "by": "Claude (world-filler thread: barks, marsh and hub 1)",
-  "summary": "World filler, barks for the opening marsh and hub 1. Five brainstorm lore records (the Turning Year, the Bandstand Courtesies, why the festival is held, the etiquette of the tub, lantern pods), eight new minor characters with hooks, and bark sets for marsh and village screens: stallholders, festival game stalls, band members, lamplighter fairies and villagers. Every bark set is a placement scene (screen, trigger talk, copy bark, repeat cycle). Canon quest-givers and quest dialogue are untouched; nothing canon is changed.",
+  "summary": "World filler, barks for the opening marsh and hub 1. Five brainstorm lore records (the Turning Year, the Bandstand Courtesies, why the festival is held, the etiquette of the tub, lantern pods), eight new minor characters with hooks, and bark sets for marsh and village screens: stallholders, festival game stalls, band members, lamplighter fairies and villagers. Every bark set is a placement scene (screen, trigger talk, copy bark, repeat cycle). Canon quest-givers and quest dialogue are untouched; nothing canon is changed. Updated 10 Dec: 22 shared world-event flags (with meanings) for filler to react to the story, and the eight named minor characters' bark sets deepened to pools of 37 to 39 lines each that change through the festival, the murk push and after, and pick up news from hubs 2 and 3.",
   "changes": [
     {
       "op": "create",
@@ -619,7 +619,7 @@
         "title": "Barks: Wendle Squelchmoor at the first puddle",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "Wendle never looks up. See [[the_first_puddle]].",
+        "body": "Wendle never looks up. See [[the_first_puddle]]. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -660,10 +660,187 @@
             "k": "wen06",
             "speaker": "wendle_squelchmoor",
             "text": "Wet feet, honest heart. Honest footprint, too."
+          },
+          {
+            "k": "wen07",
+            "speaker": "wendle_squelchmoor",
+            "text": "Don't stand there. You'll cast a shadow on it. Shadows dry things.",
+            "cond": "!firefly_joined"
+          },
+          {
+            "k": "wen08",
+            "speaker": "wendle_squelchmoor",
+            "text": "Somebody came by yesterday and said nice puddle. Puddle! It's a footprint, in a puddle. There's a difference, and the difference is me.",
+            "cond": "!firefly_joined"
+          },
+          {
+            "k": "wen09",
+            "speaker": "wendle_squelchmoor",
+            "text": "I used to have other interests. I can't remember what they were. Something with my feet, probably."
+          },
+          {
+            "k": "wen10",
+            "speaker": "wendle_squelchmoor",
+            "text": "If it rains, it'll fill in. If it doesn't, it'll dry out. I need exactly the right amount of nothing to happen."
+          },
+          {
+            "k": "wen11",
+            "speaker": "wendle_squelchmoor",
+            "text": "I measured it this morning. Same size as yesterday. That's either very good news or I've shrunk."
+          },
+          {
+            "k": "wen12",
+            "speaker": "wendle_squelchmoor",
+            "text": "Tadpoles came and sat in it. I let them. Then I asked them to leave. Politely. They left the toe crooked."
+          },
+          {
+            "k": "wen13",
+            "speaker": "wendle_squelchmoor",
+            "text": "My mother said I'd never make a mark on the world. Well. There it is. Left foot."
+          },
+          {
+            "k": "wen14",
+            "speaker": "wendle_squelchmoor",
+            "text": "I've named it. I'm not telling you what. You'd only say it out loud and it'd go all echoey."
+          },
+          {
+            "k": "wen15",
+            "speaker": "wendle_squelchmoor",
+            "text": "I go home at night. I come back before it's light. It's never moved. Not once. Loyal, a footprint."
+          },
+          {
+            "k": "wen16",
+            "speaker": "wendle_squelchmoor",
+            "text": "There's a frog down the path who's made one too. Smaller. Bit smudged. I don't like to say anything."
+          },
+          {
+            "k": "wen17",
+            "speaker": "wendle_squelchmoor",
+            "text": "You can stay and watch if you're quiet. Most folk aren't. Most folk want something to happen."
+          },
+          {
+            "k": "wen18",
+            "speaker": "wendle_squelchmoor",
+            "text": "Nothing happened today. Nothing happened yesterday. It's been a wonderful week."
+          },
+          {
+            "k": "wen19",
+            "speaker": "wendle_squelchmoor",
+            "text": "When I'm gone, someone'll find this and wonder who stood here. Me. I stood here. Tell them."
+          },
+          {
+            "k": "wen20",
+            "speaker": "wendle_squelchmoor",
+            "text": "A heron stepped right over it once. Right over. Didn't even look. I've never been so frightened or so proud."
+          },
+          {
+            "k": "wen21",
+            "speaker": "wendle_squelchmoor",
+            "text": "Four Tides by the Reckoning. Five, if you count the one I slept through. I don't. I was asleep."
+          },
+          {
+            "k": "wen22",
+            "speaker": "wendle_squelchmoor",
+            "text": "I'm not lonely. I've got this. And it's got me. Mostly it's got my left foot."
+          },
+          {
+            "k": "wen23",
+            "speaker": "wendle_squelchmoor",
+            "text": "Don't step back. Don't step back. Thank you."
+          },
+          {
+            "k": "wen24",
+            "speaker": "wendle_squelchmoor",
+            "text": "You've got a light with you now. Keep her back a bit. Footprints don't like being looked at too hard.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "wen25",
+            "speaker": "wendle_squelchmoor",
+            "text": "Bright, your friend. Ask her to hover over the heel. The heel's been looking tired.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "wen26",
+            "speaker": "wendle_squelchmoor",
+            "text": "Hear that? Festival's started up the hill. Fine. Let them have their festival. I've got the heel.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "wen27",
+            "speaker": "wendle_squelchmoor",
+            "text": "Everyone's gone up to the village. Good. Fewer feet, fewer footprints. Mine's special again.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "wen28",
+            "speaker": "wendle_squelchmoor",
+            "text": "They're singing up there. The water shivers when they hit the low notes. I've asked it not to.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "wen29",
+            "speaker": "wendle_squelchmoor",
+            "text": "The tune's gone wrong. The puddle's rippling the wrong way. Go and do something about it. I can't leave.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "wen30",
+            "speaker": "wendle_squelchmoor",
+            "text": "If the music stops, the lights stop. If the lights stop, I can't see it. Go on. Please. For the footprint.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "wen31",
+            "speaker": "wendle_squelchmoor",
+            "text": "Something swirly went past just now. Stepped right in the puddle. Not on mine. Just next to it. I'm shaking.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "wen32",
+            "speaker": "wendle_squelchmoor",
+            "text": "Tune's back. Puddle's still. Footprint's fine. Best day of my life, and I didn't do anything.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "wen33",
+            "speaker": "wendle_squelchmoor",
+            "text": "They said you fixed the Organ. I said, does it have feet? They said not really. Shame. You'd have done well.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "wen34",
+            "speaker": "wendle_squelchmoor",
+            "text": "I've started a second one. Right foot. For balance. Don't look yet, it's settling.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "wen35",
+            "speaker": "wendle_squelchmoor",
+            "text": "The whole marsh hummed in time last night and the footprint didn't so much as wobble. It's a good footprint. I've always said.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "wen36",
+            "speaker": "wendle_squelchmoor",
+            "text": "Someone from the stilt village came by. Said the tide's stuck out there. Imagine. Water that stays put. I'd love it.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "wen37",
+            "speaker": "wendle_squelchmoor",
+            "text": "Tide's moving again out east, they say. I hope it stays out east. It's not coming in here.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "wen38",
+            "speaker": "wendle_squelchmoor",
+            "text": "A garden village with a show for everything, I hear. Is there a footprint category? Ask. Don't say it's mine.",
+            "cond": "reached_garden_village"
           }
         ]
       },
-      "why": "Pays off B28's optional NPC with a bark set."
+      "why": "Pays off B28's optional NPC with a bark set. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
@@ -1167,7 +1344,7 @@
         "title": "Barks: Deaconess Pruella Mopp at the doorways",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "See [[reformed_church_of_the_damp]], [[saint_ondril_the_overflowing]], [[the_schism_of_the_single_towel]], [[the_great_unmoistening]], [[clauses_of_wetfoot]].",
+        "body": "See [[reformed_church_of_the_damp]], [[saint_ondril_the_overflowing]], [[the_schism_of_the_single_towel]], [[the_great_unmoistening]], [[clauses_of_wetfoot]]. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -1208,10 +1385,194 @@
             "k": "dea06",
             "speaker": "deaconess_pruella_mopp",
             "text": "That Brother Mulch sits in a barrel and calls it faith. I call it soup."
+          },
+          {
+            "k": "dea07",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "A fresh mat at every door, every morning. Forty-three doors. I've never once picked one up dry. I live in hope. Moderate hope."
+          },
+          {
+            "k": "dea08",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Mind the mat. Step on it, that's what it's there for. Just not so enthusiastically."
+          },
+          {
+            "k": "dea09",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Damp is a gift. Soaked is a lesson. Dry is a rumour."
+          },
+          {
+            "k": "dea10",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "We hold that a little water is holy. A lot of water is the Unwrung. I won't say his name. It's Mulch."
+          },
+          {
+            "k": "dea11",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Saint Ondril overflowed once and was sorry about it ever after. That's most of our teaching. Be a bit sorry about overflowing."
+          },
+          {
+            "k": "dea12",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "I weave the mats myself from the reed bed. Rushes for the frogs, softer ones for the fairies. The squirrels don't wipe. I lay them one anyway."
+          },
+          {
+            "k": "dea13",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Clause Two: no traveller from the dry shall be refused a mat. It doesn't say who pays for them. Nobody has ever paid for them."
+          },
+          {
+            "k": "dea14",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Hush near the pond, dear. Never wake a sleeping tune. A good mat helps. That's what they're really for."
+          },
+          {
+            "k": "dea15",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "A towel was folded once. Folded. And a whole church split down the middle over it."
+          },
+          {
+            "k": "dea16",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Muddy feet. Good. Honest feet. Wipe them anyway."
+          },
+          {
+            "k": "dea17",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Brother Mulch says I'm too dry. I say he's too barrel. Neither of us has moved on it."
+          },
+          {
+            "k": "dea18",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Bless your feet. Both of them. The left looked like it needed it more."
+          },
+          {
+            "k": "dea19",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Someone stole a mat once. We found it a week later, under them. They'd been sitting on it. I counted that as using it."
+          },
+          {
+            "k": "dea20",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "I count doormats at night instead of sleeping. I never get past thirty. Thirty-one's the fringed one and I lose my place."
+          },
+          {
+            "k": "dea21",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Festival mats! Bigger, thicker, with a fringe. A fringe is a bit worldly. I've allowed it this once.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "dea22",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "The committee wants a mat for the bandstand. A mat for a stage. Whatever next. A mat for the pond?",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "dea23",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "You carried all those pots past the pond and never woke him. I've laid a mat where you walked, out of respect.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "dea24",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Pellicott had you carry her pots, did she? She once asked me for a mat on credit. I'm still waiting.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "dea25",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "The bunting's back. It drips on my mats. But it's a festival, so. Fine.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "dea26",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "The band's in time. Even the mats feel springier. That's the music, they say. I say it's the reeds.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "dea27",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "The visitors don't wipe. Swirly eyes, and they walk straight over the mats. I've never seen the like. Not even from Mulch.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "dea28",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Stay by the lamps, dear. I've laid a mat by every one of them. Something to stand on that's ours.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "dea29",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "A visitor stood on my mat for an hour, swaying. It's soaked through. I don't think it was the rain.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "dea30",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Saint Ondril keep us damp. Keep us damp. Keep us damp and in time.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "dea31",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "Go! Go on! I'll lay a mat at the pond's edge for you to stand on. It's all I can do. It's what I do.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "dea32",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "The lights are wrong and the mats are shaking. Don't wipe now, dear, there isn't time.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "dea33",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "He's asleep again, and in time again. I'm laying a mat round the whole pond. Well. Half. I'll finish tomorrow.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dea34",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "I saw Brother Mulch out of his barrel during the music, playing a spoon. We nodded. We've not spoken. But we nodded.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dea35",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "The Saint was with you, I think. Moderately.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dea36",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "There's a footprint on every mat in the village this morning. I've never been so glad to see dirt.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dea37",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "I hear half the stilt village is under water. Half! Where would you even put the mats?",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "dea38",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "The stilt folk have their tide back, they say. I've sent them a mat. One. Sometimes one's enough.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "dea39",
+            "speaker": "deaconess_pruella_mopp",
+            "text": "A garden village, you say? All that dry soil. I'll pray for them. Moderately.",
+            "cond": "reached_garden_village"
           }
         ]
       },
-      "why": "Church of the Damp lore in a villager's mouth."
+      "why": "Church of the Damp lore in a villager's mouth. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
@@ -1397,7 +1758,7 @@
         "title": "Barks: Brother Mulch in his rain barrel",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "See [[the_unwrung]], [[the_schism_of_the_single_towel]], [[saint_ondril_the_overflowing]], [[third_unspooling_of_king_mothrag]], [[war_of_wet_and_dry]].",
+        "body": "See [[the_unwrung]], [[the_schism_of_the_single_towel]], [[saint_ondril_the_overflowing]], [[third_unspooling_of_king_mothrag]], [[war_of_wet_and_dry]]. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -1438,10 +1799,193 @@
             "k": "bro06",
             "speaker": "brother_mulch",
             "text": "Mothrag saved nobody. Don't tell the Deaconess I said. Actually, do."
+          },
+          {
+            "k": "bro07",
+            "speaker": "brother_mulch",
+            "text": "Sit down. No, not in mine. Get your own barrel. There's a waiting list."
+          },
+          {
+            "k": "bro08",
+            "speaker": "brother_mulch",
+            "text": "I got out once. Felt it straightaway. All that air on you. Disgraceful."
+          },
+          {
+            "k": "bro09",
+            "speaker": "brother_mulch",
+            "text": "The Unwrung don't wring. Not a sock, not a flannel, not a beard. What the water gives, you keep."
+          },
+          {
+            "k": "bro10",
+            "speaker": "brother_mulch",
+            "text": "I've been in here since before you were a tadpole. Or whatever you were. Since before that."
+          },
+          {
+            "k": "bro11",
+            "speaker": "brother_mulch",
+            "text": "Rain fills it from the top. I go down at the bottom. It's a balance. Spiritual."
+          },
+          {
+            "k": "bro12",
+            "speaker": "brother_mulch",
+            "text": "The Deaconess lays mats. I lay nothing. That's the difference. One of us is honest."
+          },
+          {
+            "k": "bro13",
+            "speaker": "brother_mulch",
+            "text": "A frog comes by every morning and asks am I all right. I tell him I'm drenched. He says that's what he means."
+          },
+          {
+            "k": "bro14",
+            "speaker": "brother_mulch",
+            "text": "A flannel. That's all it was. She dried a flannel on a warm stone, and I saw her do it, forty years ago, and I've not forgotten."
+          },
+          {
+            "k": "bro15",
+            "speaker": "brother_mulch",
+            "text": "The water knows things. Not much. Mostly about sitting still."
+          },
+          {
+            "k": "bro16",
+            "speaker": "brother_mulch",
+            "text": "Don't feel sorry for me. Feel damp for me. It's more use."
+          },
+          {
+            "k": "bro17",
+            "speaker": "brother_mulch",
+            "text": "I've a spoon in here somewhere. For soup emergencies. You'd be surprised how often."
+          },
+          {
+            "k": "bro18",
+            "speaker": "brother_mulch",
+            "text": "Wet feet, honest heart. They stop the saying there. I go on: wet knees, honest liver. Nobody listens past the knees."
+          },
+          {
+            "k": "bro19",
+            "speaker": "brother_mulch",
+            "text": "When it's sunny I go under. When it's not I come up. Haven't seen the sky dry in years. I'm told it's overrated."
+          },
+          {
+            "k": "bro20",
+            "speaker": "brother_mulch",
+            "text": "A frog told me a barrel's no place to live. Told me from a hut. A hut! With a roof! I ask you."
+          },
+          {
+            "k": "bro21",
+            "speaker": "brother_mulch",
+            "text": "I'm not cold. Cold's a dry idea."
+          },
+          {
+            "k": "bro22",
+            "speaker": "brother_mulch",
+            "text": "Festival coming. They'll want me out for it. I'll be out for none of it. I can hear it fine from in here.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "bro23",
+            "speaker": "brother_mulch",
+            "text": "They've hung bunting over my barrel. It drips in. Coloured water. I'll allow it.",
+            "cond": "bunting_back !festival_on"
+          },
+          {
+            "k": "bro24",
+            "speaker": "brother_mulch",
+            "text": "Tadpoles in my barrel last week. Lost. I said they were welcome to stay. Their mum disagreed. You got them home, I hear. Good.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "bro25",
+            "speaker": "brother_mulch",
+            "text": "The band's in time. The water in here went flat as glass. First time in I don't know. I nearly felt something.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "bro26",
+            "speaker": "brother_mulch",
+            "text": "Heard you got the pots past the old fellow in the pond without a clank. Quiet's a kind of wet, little one. You've got it.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "bro27",
+            "speaker": "brother_mulch",
+            "text": "Festival. I can hear it. I've got the lid half on. Half on's a festival, for me.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "bro28",
+            "speaker": "brother_mulch",
+            "text": "There's visitors in the lane with wrong eyes. One stood looking into my barrel a long while. I looked back. He left first.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "bro29",
+            "speaker": "brother_mulch",
+            "text": "Something's off with the tune tonight. The water's not sitting right. You keep an eye out. I'll keep an eye up.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "bro30",
+            "speaker": "brother_mulch",
+            "text": "I'm getting out. Don't look. Don't tell anybody. Hand me that spoon.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "bro31",
+            "speaker": "brother_mulch",
+            "text": "Tune's wrong. Water's wrong. Everything's wrong but the wet, and the wet's never wrong. Go on, then.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "bro32",
+            "speaker": "brother_mulch",
+            "text": "If it all goes dark, find a barrel. That's my advice. It's always been my advice. Nobody's ever taken it.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "bro33",
+            "speaker": "brother_mulch",
+            "text": "I got out for it. I played the spoon. I'm back in now, and I'll deny it, and so will the spoon.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "bro34",
+            "speaker": "brother_mulch",
+            "text": "Saw the Deaconess out there, singing. She nodded at me. I nodded at her. The flannel stands. But I nodded.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "bro35",
+            "speaker": "brother_mulch",
+            "text": "There. In time. All of it. Even my drip's on the beat.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "bro36",
+            "speaker": "brother_mulch",
+            "text": "You did all right. For somebody dry from the ankles up.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "bro37",
+            "speaker": "brother_mulch",
+            "text": "Half a village drowned out east, they say, and they're complaining. Some folk don't know when they're blessed.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "bro38",
+            "speaker": "brother_mulch",
+            "text": "The stilt folk got their tide back. Pity. They'll start drying out. It starts at the ankles.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "bro39",
+            "speaker": "brother_mulch",
+            "text": "A garden village where they water everything on purpose? Now there's a faith. I'd like to meet their barrels.",
+            "cond": "reached_garden_village"
           }
         ]
       },
-      "why": "The Unwrung's side of the Church argument."
+      "why": "The Unwrung's side of the Church argument. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
@@ -1451,7 +1995,7 @@
         "title": "Barks: Granny Puddock by the stove",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "See [[war_of_wet_and_dry]].",
+        "body": "See [[war_of_wet_and_dry]]. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -1492,10 +2036,193 @@
             "k": "gra06",
             "speaker": "granny_puddock",
             "text": "Eleven years, it lasted. Or one long afternoon. Depends whose book you read, and theirs are drier."
+          },
+          {
+            "k": "gra07",
+            "speaker": "granny_puddock",
+            "text": "Then there was the Battle of the Bank. Wet side on the bank, dry side on the bank. Same bank. Somebody'd read the map upside down."
+          },
+          {
+            "k": "gra08",
+            "speaker": "granny_puddock",
+            "text": "Every soldier carried a sponge. Whether you used it or waved it, that's what the war was about, really."
+          },
+          {
+            "k": "gra09",
+            "speaker": "granny_puddock",
+            "text": "Clause Three! Where a puddle's disputed, both parties shall stand in it. I stood in one for a week. I've the knees to prove it."
+          },
+          {
+            "k": "gra10",
+            "speaker": "granny_puddock",
+            "text": "Sit closer. No, closer. I do the Siege with the furniture. You're a chair now."
+          },
+          {
+            "k": "gra11",
+            "speaker": "granny_puddock",
+            "text": "Your grandad would've been at Sodden Ford, I expect. Everyone's grandad was. It was very crowded."
+          },
+          {
+            "k": "gra12",
+            "speaker": "granny_puddock",
+            "text": "Don't ask me who won. Ask who was drier at the end. Then you'll understand nothing, like the rest of us."
+          },
+          {
+            "k": "gra13",
+            "speaker": "granny_puddock",
+            "text": "The dry side's general had a beautiful hat. Never got it wet. Lost the war, kept the hat. Some'd call that winning."
+          },
+          {
+            "k": "gra14",
+            "speaker": "granny_puddock",
+            "text": "Our general sat in the river a week to show he meant it. He meant it. He also got a cold that lasted the rest of the war."
+          },
+          {
+            "k": "gra15",
+            "speaker": "granny_puddock",
+            "text": "I've a button from the Towel Raids. Look. It's from a towel. Well. It's a button. It's from something."
+          },
+          {
+            "k": "gra16",
+            "speaker": "granny_puddock",
+            "text": "Cup of something? It's hot water. In memory of the Thaw Truce. No, I made that one up. Drink it anyway."
+          },
+          {
+            "k": "gra17",
+            "speaker": "granny_puddock",
+            "text": "They say I'm too young to remember. Too young! I'm the oldest frog in the lane!"
+          },
+          {
+            "k": "gra18",
+            "speaker": "granny_puddock",
+            "text": "And then. And then. Hold on, I've lost my place. Sodden Ford. We were at Sodden Ford. We're always at Sodden Ford."
+          },
+          {
+            "k": "gra19",
+            "speaker": "granny_puddock",
+            "text": "The moral of the war? Wipe your feet or don't, but don't make a fuss. That's what I always say. At length."
+          },
+          {
+            "k": "gra20",
+            "speaker": "granny_puddock",
+            "text": "The Treaty was signed in mud. Had to be. The ink kept running. Everyone said that was the point."
+          },
+          {
+            "k": "gra21",
+            "speaker": "granny_puddock",
+            "text": "Some say it never really ended. Look at anybody's feet. Go on, look at yours. See?"
+          },
+          {
+            "k": "gra22",
+            "speaker": "granny_puddock",
+            "text": "Festival soon. I'm doing the whole war at it, with puppets. Nobody's asked me. I'm doing it anyway.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "gra23",
+            "speaker": "granny_puddock",
+            "text": "My nephew's in the band. Pipes. He's out of tune. I tell him it's historic.",
+            "cond": "!band_tuned"
+          },
+          {
+            "k": "gra24",
+            "speaker": "granny_puddock",
+            "text": "My nephew's in tune now. Says it was you. Shame. He sounded like the retreat from Sodden Ford. I'd got fond of it.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "gra25",
+            "speaker": "granny_puddock",
+            "text": "Three tadpoles turned up in my kitchen once. Turned out they'd come to hear about the war. You found Her Moistness's lot, they tell me. Good.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "gra26",
+            "speaker": "granny_puddock",
+            "text": "Past the pond with a crate of pots and not a clank? That's how we did the Night Crossing. On tiptoe. In slippers. Lovely slippers.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "gra27",
+            "speaker": "granny_puddock",
+            "text": "I did the whole of Sodden Ford for a visitor at the gate. He didn't blink. Not once. Best listener I've ever had. Nasty eyes.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "gra28",
+            "speaker": "granny_puddock",
+            "text": "Bring me a pie from the stalls, would you? A soldier marches on her pie.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "gra29",
+            "speaker": "granny_puddock",
+            "text": "There's something in the air tonight. Like the night before Sodden Ford. Not that I was there. I was there.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "gra30",
+            "speaker": "granny_puddock",
+            "text": "This is like the war! No it isn't. The war was silly. This is frightening. Go on, dear. Go on.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "gra31",
+            "speaker": "granny_puddock",
+            "text": "I'm staying put. I've a stool, a stove and a poker. The dry side never got past the stove, and neither will this.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "gra32",
+            "speaker": "granny_puddock",
+            "text": "If you see my nephew, tell him to play the right notes. Any of them. Just the right ones.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "gra33",
+            "speaker": "granny_puddock",
+            "text": "You'll be in my stories now, dear. Right after Sodden Ford, before the Towel Raids. It's a good spot.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "gra34",
+            "speaker": "granny_puddock",
+            "text": "The whole village played in time! We never managed that in the war. The wet side kept rushing and the dry side kept dragging.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "gra35",
+            "speaker": "granny_puddock",
+            "text": "I tell it like this: the lights went wrong, and a small round hero came down the hill, and then there was a lot of farting. I'll tidy that bit up.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "gra36",
+            "speaker": "granny_puddock",
+            "text": "I was there. This time I really was there. Nobody believes me. Typical.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "gra37",
+            "speaker": "granny_puddock",
+            "text": "The stilt village? We fought there once. The Battle of the Ladders. Nobody went up, nobody came down. A draw.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "gra38",
+            "speaker": "granny_puddock",
+            "text": "They've their tide back out east. Everybody equally wet. That's all the Treaty ever wanted, if you read it damp.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "gra39",
+            "speaker": "granny_puddock",
+            "text": "The gardens? That's nearly dry country. Ask them if they've a doormat the size of a fortress. I've questions.",
+            "cond": "reached_garden_village"
           }
         ]
       },
-      "why": "Tells the war's engagements in one villager's voice."
+      "why": "Tells the war's engagements in one villager's voice. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
@@ -1549,7 +2276,7 @@
         "title": "Barks: the Dowager Plimsoll Greeb",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "See [[the_frogmatists]], [[the_drowned_emperor]], [[clauses_of_wetfoot]].",
+        "body": "See [[the_frogmatists]], [[the_drowned_emperor]], [[clauses_of_wetfoot]]. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -1590,10 +2317,195 @@
             "k": "dow06",
             "speaker": "dowager_plimsoll_greeb",
             "text": "Frogs are exempt. Clause Five. From what, it doesn't say. We've never needed to ask."
+          },
+          {
+            "k": "dow07",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "One doesn't wave, dear. One lifts the fingers slightly. Like so. As if testing for rain."
+          },
+          {
+            "k": "dow08",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Every frog is royal. Some of us simply have the paperwork."
+          },
+          {
+            "k": "dow09",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The list by the stove grows shorter every winter. One doesn't hope. One simply keeps it dusted."
+          },
+          {
+            "k": "dow10",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Number thirty-nine took up ballooning. We've had no word. One mustn't be indelicate. One may be ready."
+          },
+          {
+            "k": "dow11",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "My late husband was a hundred and twelfth in line. We married for love. And proximity."
+          },
+          {
+            "k": "dow12",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The Lily, dear, is a throne. It's also a lily. That's the beauty of it. One can sit on it and it's still a flower."
+          },
+          {
+            "k": "dow13",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Gorbold never once wiped his feet. Clause Five. The Deaconess lays a mat for me anyway. Sweet thing. I step round it."
+          },
+          {
+            "k": "dow14",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "A portrait of the Drowned Emperor hangs inside. I'd show you, but it's underwater. It's always been underwater. That's tradition."
+          },
+          {
+            "k": "dow15",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Royalty is mostly sitting very still while other people are damp near you."
+          },
+          {
+            "k": "dow16",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Do take a fly from the bowl. They're for guests. One doesn't eat them oneself. One watches others enjoy them."
+          },
+          {
+            "k": "dow17",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "You have a regal sort of roundness. I'd look into your family, if I were you."
+          },
+          {
+            "k": "dow18",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Posture, dear. A frog who slouches is a frog who sinks."
+          },
+          {
+            "k": "dow19",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The squirrels run the festival now. A committee of three. Very modern. Very loud."
+          },
+          {
+            "k": "dow20",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The festival's coming. I shall attend for an hour, nod at the band, and leave before the dancing. That's what one does.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "dow21",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "I've had my festival hat out of its box since last Tide. It needs to get used to the air.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "dow22",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Her Moistness tells me you found her tadpoles. Honorary minor royal now, are you? Welcome, cousin. Stand up straight.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "dow23",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "A title that means nothing, they say. Nonsense. Mine has meant nothing for eighty years and it's held up beautifully.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "dow24",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "You'll want a list of your own now. Start with everyone ahead of you. That's everyone, dear. Don't let it get you down.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "dow25",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The bunting's back up. Blue, green, blue, green. Someone's put a yellow in. I shan't say who. I know who.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "dow26",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The band's in tune. My doorstep is humming. It hasn't done that since Gorbold's day. Or so I'm told.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "dow27",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "One has attended. One has nodded at the band. One is now going indoors, where it's quieter and one can't see the visitors.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "dow28",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Those visitors at the gate. Swirly about the eyes. Not our sort. Not anybody's sort, I think. Stay near the lamps.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "dow29",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "A visitor bowed to me at the gate and kept on bowing. Kept going. I had to leave before he'd finished.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "dow30",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Indoors, dear. A dowager doesn't run, but she walks very quickly in the right direction.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "dow31",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The Organ is playing something dreadful. I've put the list under my pillow. One must be ready.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "dow32",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Go on, then. Go and be royal at it. That's what we're for, when it comes to it.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "dow33",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "There. The tune is right again and the doorstep floats level. I shall write to the other forty about it.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dow34",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "They say a small round fellow put it right. I said of course he did. He's royal. Honorary. It counts.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dow35",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "I've added you to my list, dear. Below me, naturally. But only just.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dow36",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "The whole village played in time, every last one of us. I hummed. Very quietly. With dignity.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "dow37",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "You've been to the stilt village? There's an Archduke and a Grand Duchess there, both frogs. Neither on my list. I'd have heard.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "dow38",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "Word is the cousins in the stilt village met halfway on some path. Shocking. In my day one sent a letter and sulked properly.",
+            "cond": "halfway_met"
+          },
+          {
+            "k": "dow39",
+            "speaker": "dowager_plimsoll_greeb",
+            "text": "I hear there's a garden village where a stoat judges everything. A stoat, dear. Judging. I've no more to say.",
+            "cond": "reached_garden_village"
           }
         ]
       },
-      "why": "Frogmatist lore in a villager's mouth."
+      "why": "Frogmatist lore in a villager's mouth. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
@@ -1647,7 +2559,7 @@
         "title": "Barks: Tansy Quickbough on the squirrel tree",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "Whether the stolen band string is in her nest is for the quest to say. See [[lamplighters_rota]], [[the_tubfall]].",
+        "body": "Whether the stolen band string is in her nest is for the quest to say. See [[lamplighters_rota]], [[the_tubfall]]. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -1683,10 +2595,192 @@
             "k": "tan05",
             "speaker": "tansy_quickbough",
             "text": "The lamplighters' rota? Committee wrote it. I was on the committee. No, I can't read it either."
+          },
+          {
+            "k": "tan06",
+            "speaker": "tansy_quickbough",
+            "text": "Can't stop, going up. Can stop. Stopped. What?"
+          },
+          {
+            "k": "tan07",
+            "speaker": "tansy_quickbough",
+            "text": "Nest rule one: shiny outside, soft inside. Nest rule two: up. Nest rule three: I forget, I was going up."
+          },
+          {
+            "k": "tan08",
+            "speaker": "tansy_quickbough",
+            "text": "See the nest at the top? Mine. See the one with a button in? Also mine. See the one that's just leaves? Not mine. Pile."
+          },
+          {
+            "k": "tan09",
+            "speaker": "tansy_quickbough",
+            "text": "I found a spoon. I've been looking for the right place for it for three days. Some things deserve the right nest."
+          },
+          {
+            "k": "tan10",
+            "speaker": "tansy_quickbough",
+            "text": "Squirrels don't fall. We arrive at the ground suddenly."
+          },
+          {
+            "k": "tan11",
+            "speaker": "tansy_quickbough",
+            "text": "From the top you can see the whole village. You can see the pond. You can see the Organ's toes. Don't tell anyone, they get funny about the toes."
+          },
+          {
+            "k": "tan12",
+            "speaker": "tansy_quickbough",
+            "text": "Racing's easy. You just go. Nobody ever goes enough."
+          },
+          {
+            "k": "tan13",
+            "speaker": "tansy_quickbough",
+            "text": "The festival committee are my aunts. Two of them. The third's an aunt by committee."
+          },
+          {
+            "k": "tan14",
+            "speaker": "tansy_quickbough",
+            "text": "Moss from the north side's best. Softer. Thinks harder about things."
+          },
+          {
+            "k": "tan15",
+            "speaker": "tansy_quickbough",
+            "text": "You could live up here, you know. We'd have to widen a branch. And make you lighter. Mostly make you lighter."
+          },
+          {
+            "k": "tan16",
+            "speaker": "tansy_quickbough",
+            "text": "I've got seventeen shiny things and one I don't know what it is. It's my favourite. It hums when the wind's right."
+          },
+          {
+            "k": "tan17",
+            "speaker": "tansy_quickbough",
+            "text": "Don't look down. Not because it's high. Because it's untidy. There's nests down there I can't bear."
+          },
+          {
+            "k": "tan18",
+            "speaker": "tansy_quickbough",
+            "text": "I don't talk fast. Everyone else listens slow."
+          },
+          {
+            "k": "tan19",
+            "speaker": "tansy_quickbough",
+            "text": "Acorns are good, but they're not shiny. I polished one once. It just went brown and smug."
+          },
+          {
+            "k": "tan20",
+            "speaker": "tansy_quickbough",
+            "text": "I can get anywhere in the village without touching the ground. Except the pond. Nobody goes near the pond."
+          },
+          {
+            "k": "tan21",
+            "speaker": "tansy_quickbough",
+            "text": "Bark's the best ladder. It's had years of practice."
+          },
+          {
+            "k": "tan22",
+            "speaker": "tansy_quickbough",
+            "text": "Have you seen the barrow course? I've run it nine times. In my head. Haven't got a barrow.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "tan23",
+            "speaker": "tansy_quickbough",
+            "text": "Festival's soon and I'm on decorations. That means up. Everything's up. Up's quicker.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "tan24",
+            "speaker": "tansy_quickbough",
+            "text": "Somebody asked me had I seen a string. I see loads of strings. Up's full of strings.",
+            "cond": "!band_tuned"
+          },
+          {
+            "k": "tan25",
+            "speaker": "tansy_quickbough",
+            "text": "You got the bunting back! One bit was up a tree, wasn't it. I'd have got it. Up's quicker. I was busy.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "tan26",
+            "speaker": "tansy_quickbough",
+            "text": "Band's tuned! Whatever they were missing, they've got it now. Lovely. Good. No more questions.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "tan27",
+            "speaker": "tansy_quickbough",
+            "text": "Festival! I've had two pies and climbed the pole twice and it's not even properly dark yet!",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tan28",
+            "speaker": "tansy_quickbough",
+            "text": "There's visitors who won't climb anything. They just sway. You can't trust someone who doesn't climb.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tan29",
+            "speaker": "tansy_quickbough",
+            "text": "A visitor walked into my tree. Into it. Bonk. Didn't say anything. A squirrel would've said something.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tan30",
+            "speaker": "tansy_quickbough",
+            "text": "I'm going up! Up's safer! Up's quicker! Up's both!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tan31",
+            "speaker": "tansy_quickbough",
+            "text": "Everyone's gone strange and the lights are wrong and I don't like it, I don't like it, go and fix it, I'll watch from up here.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tan32",
+            "speaker": "tansy_quickbough",
+            "text": "I'm throwing nuts at the blobs. It doesn't do anything. I've got loads, though.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tan33",
+            "speaker": "tansy_quickbough",
+            "text": "It's all back! I watched the whole thing from the top. Best seat in the village. Told you. Up.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tan34",
+            "speaker": "tansy_quickbough",
+            "text": "I've put a bit of festival lantern in my nest. It's still warm. Don't tell the lamplighters.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tan35",
+            "speaker": "tansy_quickbough",
+            "text": "The Organ yawned, after. I saw. From the top. Nobody else saw. Massive reeds. Like a mouthful of flutes.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tan36",
+            "speaker": "tansy_quickbough",
+            "text": "I'm building you a hero nest. Bit small. You'll have to sit in it sideways.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tan37",
+            "speaker": "tansy_quickbough",
+            "text": "Is it true there's a squirrel living on the roofs in the stilt village? Told you. Up's quicker. Everyone learns in the end.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "tan38",
+            "speaker": "tansy_quickbough",
+            "text": "Garden village? Have they got tall trees? Is there a nest category in their show? Ask them for me. Ask them twice.",
+            "cond": "reached_garden_village"
           }
         ]
       },
-      "why": "Squirrel tree filler."
+      "why": "Squirrel tree filler. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
@@ -1740,7 +2834,7 @@
         "title": "Barks: Old Glimmerwick at her nook",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "See [[lamplighters_rota]], [[the_turning_year]], [[lantern_pods]].",
+        "body": "See [[lamplighters_rota]], [[the_turning_year]], [[lantern_pods]]. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -1781,10 +2875,195 @@
             "k": "old06",
             "speaker": "old_glimmerwick",
             "text": "Lanternwort grows where he breathes out. Follow the pods and you'll find his breath."
+          },
+          {
+            "k": "old07",
+            "speaker": "old_glimmerwick",
+            "text": "Glow on the beat, little one. On the beat. The off-beat's for the young and the reckless."
+          },
+          {
+            "k": "old08",
+            "speaker": "old_glimmerwick",
+            "text": "Eight hundred dusks on the rota. Or nine. You stop counting dusks after a few hundred. You start counting knees."
+          },
+          {
+            "k": "old09",
+            "speaker": "old_glimmerwick",
+            "text": "Last shift I asked for the bar where the low reeds come in. Lovely bar. Sad. Didn't half keep me warm."
+          },
+          {
+            "k": "old10",
+            "speaker": "old_glimmerwick",
+            "text": "My nook's the highest in the wall. Not because I'm the best. Because nobody else wanted the stairs."
+          },
+          {
+            "k": "old11",
+            "speaker": "old_glimmerwick",
+            "text": "A lamplighter never says she's tired. She says she's glowing economically."
+          },
+          {
+            "k": "old12",
+            "speaker": "old_glimmerwick",
+            "text": "The young ones try to glow louder. You don't glow louder. You glow truer. The marsh can tell."
+          },
+          {
+            "k": "old13",
+            "speaker": "old_glimmerwick",
+            "text": "When I was a girl the rota was one line long. Now it's a scroll. The squirrels got hold of it."
+          },
+          {
+            "k": "old14",
+            "speaker": "old_glimmerwick",
+            "text": "Lantern pods were my mother's job, and her mother's. Pick at dusk, never at dawn. At dawn they're shy."
+          },
+          {
+            "k": "old15",
+            "speaker": "old_glimmerwick",
+            "text": "If you ever hear a bar of tune you love, keep it somewhere. You never know when you'll need paying."
+          },
+          {
+            "k": "old16",
+            "speaker": "old_glimmerwick",
+            "text": "I don't sleep much now. I hum. The Organ hums back, sometimes. We're the two oldest things in the village. We keep each other company."
+          },
+          {
+            "k": "old17",
+            "speaker": "old_glimmerwick",
+            "text": "The Turning Year. I carried the bakery round with three others. It smelt of bread for a week. Nobody believes the bread part either."
+          },
+          {
+            "k": "old18",
+            "speaker": "old_glimmerwick",
+            "text": "Don't stare at a lamplighter. We go pink. It's unprofessional."
+          },
+          {
+            "k": "old19",
+            "speaker": "old_glimmerwick",
+            "text": "Pink at the edges is a happy lamplighter. Blue at the edges has been rained on. Gold all over is me."
+          },
+          {
+            "k": "old20",
+            "speaker": "old_glimmerwick",
+            "text": "Your friend there. The bright one. She glows like she means it. Tell her an old lamplighter said so.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "old21",
+            "speaker": "old_glimmerwick",
+            "text": "A torn wing? Light doesn't care about wings, dear. Light's in the middle. Tell her that.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "old22",
+            "speaker": "old_glimmerwick",
+            "text": "She eats what? Well. We all get our glow from somewhere. I won't ask further.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "old23",
+            "speaker": "old_glimmerwick",
+            "text": "The festival lanterns go up over the pond, every one lit by hand. I do the middle one. I always do the middle one.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "old24",
+            "speaker": "old_glimmerwick",
+            "text": "The young ones are practising for the festival. Most are on the beat. One's on a beat of her own. I like her.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "old25",
+            "speaker": "old_glimmerwick",
+            "text": "The band's in time. The whole wall's glowing together. I've waited a long while to see that again.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "old26",
+            "speaker": "old_glimmerwick",
+            "text": "The bunting's up, and a strand's caught on my nook. I've left it. Bit of colour, at my age.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "old27",
+            "speaker": "old_glimmerwick",
+            "text": "Festival lights, all on the beat. Look at them. That's the village saying it's all right, out loud.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "old28",
+            "speaker": "old_glimmerwick",
+            "text": "There's a light down by the gate I don't know. Low on the ground. Lights on the ground, something's wrong with the music.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "old29",
+            "speaker": "old_glimmerwick",
+            "text": "Some of the visitors don't look up at the lanterns at all. Everyone looks at the lanterns. Everyone.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "old30",
+            "speaker": "old_glimmerwick",
+            "text": "The lamps are going off the beat. All of them. Even mine. I'm holding it. I'm holding it. Go.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "old31",
+            "speaker": "old_glimmerwick",
+            "text": "Never once wrong, in all those dusks. Go on, little one. Light's in the middle.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "old32",
+            "speaker": "old_glimmerwick",
+            "text": "If the lights go out, hum. Anything. A lamplighter can find you by a hum.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "old33",
+            "speaker": "old_glimmerwick",
+            "text": "There. On the beat. Every lamp. I asked for that bar as my pay, the one where it all came back. They said it wasn't theirs to give. I took it anyway.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old34",
+            "speaker": "old_glimmerwick",
+            "text": "You and the bright one did good work. Nobody'll put it on the rota, mind. They never put the important things on the rota.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old35",
+            "speaker": "old_glimmerwick",
+            "text": "The Organ's breathing slow again. Like when I was young. Slower, maybe. It's had a fright.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old36",
+            "speaker": "old_glimmerwick",
+            "text": "When the music came back I glowed so bright I had to sit down. At my age. Shameful. Lovely.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old37",
+            "speaker": "old_glimmerwick",
+            "text": "Out east the light sits on the water, they say, and doubles itself. I'd have liked to see that once.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "old38",
+            "speaker": "old_glimmerwick",
+            "text": "Tide's moving out east again, I hear. Hard to glow over stuck water. Nothing glows back at you.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "old39",
+            "speaker": "old_glimmerwick",
+            "text": "A fungus that hated the light, I'm told, and you beat it with light. Well. I could have told it that.",
+            "cond": "fungus_beaten"
           }
         ]
       },
-      "why": "The lamplighters' elder."
+      "why": "The lamplighters' elder. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
@@ -2625,7 +3904,7 @@
         "title": "Barks: Old Hob Rushlight at the end of the jetty",
         "game": "pip_2",
         "status": "brainstorm",
-        "body": "See [[the_dry_tower]], [[wallow_causeway]], [[worshipful_company_of_the_straight_line]]. Says nothing about what is out past the lanterns.",
+        "body": "See [[the_dry_tower]], [[wallow_causeway]], [[worshipful_company_of_the_straight_line]]. Says nothing about what is out past the lanterns. Deep pool (10 Dec): about a third of the lines play any time; the rest switch on and off with the world-event flags, so the set changes through the festival, the murk push and after, and picks up news from hubs 2 and 3.",
         "tags": [
           "world-filler"
         ],
@@ -2661,10 +3940,188 @@
             "k": "old05",
             "speaker": "old_hob_rushlight",
             "text": "Missing the note, being late. I've missed every note since I was a tadpole and I'm still here."
+          },
+          {
+            "k": "old06",
+            "speaker": "old_hob_rushlight",
+            "text": "Evening. Sit if you like. Not in the boat. The boat's for me sitting in."
+          },
+          {
+            "k": "old07",
+            "speaker": "old_hob_rushlight",
+            "text": "Adequate. That's what the Tower put. On a slate. Great-great-grandad kept it. It's over my door. We look at it when we need cross."
+          },
+          {
+            "k": "old08",
+            "speaker": "old_hob_rushlight",
+            "text": "She's called the Steady. Never been out. Never sunk. Best record of any boat in the marsh."
+          },
+          {
+            "k": "old09",
+            "speaker": "old_hob_rushlight",
+            "text": "My dad never went past the last lantern. His dad never went past it. His dad did, once, and came back and said: well. That's all. Well."
+          },
+          {
+            "k": "old10",
+            "speaker": "old_hob_rushlight",
+            "text": "Rushlights were my family's trade, before the lamplighters. Then the fairies came, glowing for nothing but a tune. Can't compete with a tune."
+          },
+          {
+            "k": "old11",
+            "speaker": "old_hob_rushlight",
+            "text": "Hear that? That's the tune getting thin. Further out it's just wind and frogs."
+          },
+          {
+            "k": "old12",
+            "speaker": "old_hob_rushlight",
+            "text": "The causeway guild came by once and measured my jetty. Said it was straight. I said it's a jetty. They said it was still straight. Nice folk. Odd."
+          },
+          {
+            "k": "old13",
+            "speaker": "old_hob_rushlight",
+            "text": "Fish come up as far as the last lantern and turn round. Sensible fish."
+          },
+          {
+            "k": "old14",
+            "speaker": "old_hob_rushlight",
+            "text": "I've a pair of oars in the hut. Polished. Never wet. I'm saving them."
+          },
+          {
+            "k": "old15",
+            "speaker": "old_hob_rushlight",
+            "text": "I sit here every evening till the lantern's lit. Then I've seen it lit, and I can go in."
+          },
+          {
+            "k": "old16",
+            "speaker": "old_hob_rushlight",
+            "text": "Missing a note now and then's good for you. Keeps the tune humble."
+          },
+          {
+            "k": "old17",
+            "speaker": "old_hob_rushlight",
+            "text": "One story says the Dry Tower was built to keep the wet out. Another says to keep the dry in. Either way, it looked at feet."
+          },
+          {
+            "k": "old18",
+            "speaker": "old_hob_rushlight",
+            "text": "My feet? Adequate. Runs in the family."
+          },
+          {
+            "k": "old19",
+            "speaker": "old_hob_rushlight",
+            "text": "Sit long enough on a jetty and the jetty sits on you. Comfortably, mind."
+          },
+          {
+            "k": "old20",
+            "speaker": "old_hob_rushlight",
+            "text": "Your friend glows nice and steady. Steady's good. Steady's my boat's name.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "old21",
+            "speaker": "old_hob_rushlight",
+            "text": "Festival soon. I'll hear it from here. Better from here. Down here you only get the good bits.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "old22",
+            "speaker": "old_hob_rushlight",
+            "text": "The lamplighters light mine last. I wait for them. They're always sorry. I always say it's fine. It's a nice little routine.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "old23",
+            "speaker": "old_hob_rushlight",
+            "text": "A bit of bunting blew down this way. I watched it go. Thought, that's someone's job. Turns out it was yours.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "old24",
+            "speaker": "old_hob_rushlight",
+            "text": "Band's tuned, is it? I can tell. The lantern's stopped fidgeting.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "old25",
+            "speaker": "old_hob_rushlight",
+            "text": "Festival's going. You can see it on the water from here. Lights all wobbly and happy.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "old26",
+            "speaker": "old_hob_rushlight",
+            "text": "Saw a visitor come in off the marsh, from past the lanterns. Walking through the dark like it wasn't there. Eyes all wrong.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "old27",
+            "speaker": "old_hob_rushlight",
+            "text": "Stay this side of the lantern tonight. Something about tonight.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "old28",
+            "speaker": "old_hob_rushlight",
+            "text": "Lantern's off the beat. First time in my life. Go on up. I'll keep this one lit. Somebody has to.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "old29",
+            "speaker": "old_hob_rushlight",
+            "text": "Don't come down here. Go up. Up there's where it's happening. Down here's where I'm holding a lantern.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "old30",
+            "speaker": "old_hob_rushlight",
+            "text": "If the light goes I'll hold it up anyway. A lantern's still a lantern in the dark. It's just shy.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "old31",
+            "speaker": "old_hob_rushlight",
+            "text": "That's better. The tune's come right down to the end of the jetty. Hasn't reached this far in years.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old32",
+            "speaker": "old_hob_rushlight",
+            "text": "You'll be going on, then. Past the lantern, out along the causeway. Thought so. You've the look.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old33",
+            "speaker": "old_hob_rushlight",
+            "text": "When you get to the Dry Tower, stand close and let it look at your feet. Then tell it from me: adequate is not a compliment.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old34",
+            "speaker": "old_hob_rushlight",
+            "text": "I might take her out one day. The Steady. Not today. But it's the first time I've ever said might.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "old35",
+            "speaker": "old_hob_rushlight",
+            "text": "You came back! What's it like, past the lantern? No. Don't tell me. Just tell me one thing. Is it adequate?",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "old36",
+            "speaker": "old_hob_rushlight",
+            "text": "Tide's moving out east, they say. Felt it in the jetty this morning. A little shove. Like the marsh clearing its throat.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "old37",
+            "speaker": "old_hob_rushlight",
+            "text": "Gone as far as the gardens, have you? Further than any Rushlight. I'll tell everyone you said: well.",
+            "cond": "reached_garden_village"
           }
         ]
       },
-      "why": "Foreshadows route A from the village's edge."
+      "why": "Foreshadows route A from the village's edge. Deepened on 10 Dec to a pool of 35 to 40 lines that reacts to story events."
     },
     {
       "op": "create",
