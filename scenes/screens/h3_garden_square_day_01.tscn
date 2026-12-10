@@ -569,7 +569,46 @@ polygon = PackedVector2Array(1748, 585, 1742, 581, 1706, 580, 1665, 586, 1655, 5
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(246, 719, 302, 719, 302, 819, 246, 819)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_vine_gap_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1693, 551, 1749, 551, 1749, 651, 1693, 651)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h3_vine_bridge_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1112, 368, 1243, 368, 1243, 424, 1112, 424)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h3_wilted_corner_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(412, 769)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1602, 618)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1173, 543)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

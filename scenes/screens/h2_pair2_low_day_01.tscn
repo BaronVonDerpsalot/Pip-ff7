@@ -499,7 +499,20 @@ polygon = PackedVector2Array(1710, 736, 1698, 725, 1698, 710, 1647, 688, 1638, 6
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(539, 932, 595, 932, 595, 1032, 539, 1032)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_pair1_low_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(705, 982)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

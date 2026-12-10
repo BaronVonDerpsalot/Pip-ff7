@@ -44,7 +44,20 @@ polygon = PackedVector2Array(1777, 1069, 1762, 1065, 1738, 1070, 1716, 1055, 171
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 1024, 1778, 1024, 1778, 1080, 0, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_shed_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(889, 917)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

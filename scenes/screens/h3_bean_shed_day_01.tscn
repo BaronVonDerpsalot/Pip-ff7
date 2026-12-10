@@ -128,7 +128,20 @@ polygon = PackedVector2Array(140, 781, 153, 800, 150, 813, 155, 827, 165, 839, 1
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(140, 712, 196, 712, 196, 855, 140, 855)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h3_vine_bridge_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(283, 830)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

@@ -107,7 +107,20 @@ polygon = PackedVector2Array(999, 2002, 994, 2009, 990, 2040, 930, 2081, 894, 21
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(733, 2644, 1313, 2644, 1313, 2700, 733, 2700)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_low_branches_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1023, 2534)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
