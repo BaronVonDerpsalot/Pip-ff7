@@ -1,8 +1,9 @@
 class_name GameState
 extends RefCounted
 ## What a run remembers, for SaveGame to write and read back: story flags, Pip's inventory, the screens he has
-## been to, the villagers woken so far, each villager's own flags (npc flags), the quest log, and how long it
-## has been played. All static, so any script can ask
+## been to, the villagers woken so far, each villager's own flags (npc flags), the quest log, how long it has
+## been played, and the party and pebbles the pause menu shows (GameMenu; what they start at and mean:
+## Inventory). All static, so any script can ask
 ## (`GameState.get_flag("mole_awake")`) without an autoload. A new game or a loaded save replaces all of it.
 
 ## Story flags by name. A flag is usually true/false, but any value ConfigFile can store works (a count, a name).
@@ -11,6 +12,11 @@ static var flags := {}
 static var inventory := {}
 ## Screens Pip has stood on this run, by scene path.
 static var visited := {}
+## Pebbles, the money (the pause menu shows them).
+static var pebbles := 0
+## The party, in order, and how each member is doing: id -> {"hp": int, "wind": int} (Inventory, GameMenu).
+static var party: Array[String] = []
+static var party_stats := {}
 ## Each villager's own flags: npc id -> {flag: value}. Villager sets "seen" (a swirl-eyed one on screen), "met"
 ## (Pip came close enough to talk), "talked" (how many conversations) and "woken". Story code can add its own.
 static var npcs := {}
@@ -105,6 +111,9 @@ static func to_dict() -> Dictionary:
 		"npcs": npcs.duplicate(true),
 		"quests": QuestLog.to_dict(),
 		"play_seconds": play_seconds(),
+		"pebbles": pebbles,
+		"party": party.duplicate(),
+		"party_stats": party_stats.duplicate(true),
 	}
 
 
@@ -122,4 +131,7 @@ static func from_dict(data: Dictionary) -> void:
 	QuestLog.from_dict(data.get("quests", {}) as Dictionary)
 	QuestLog.refresh(true)
 	_played_before = float(data.get("play_seconds", 0.0))
+	pebbles = int(data.get("pebbles", 0))
+	party.assign(data.get("party", []))
+	party_stats = (data.get("party_stats", {}) as Dictionary).duplicate(true)
 	_since_msec = Time.get_ticks_msec()

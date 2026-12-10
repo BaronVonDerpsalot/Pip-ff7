@@ -2,7 +2,7 @@ class_name OptionsMenu
 extends CanvasLayer
 ## The Options menu: text speed, the game-feel effects (screen shake, rumble, hit-stop, the juicy walk and
 ## run), reduce flashing, volumes and remapping the controls, plus the credits. Opened with `options` (Esc, the
-## pad's Menu button) on any screen with Pip, or from the title screen. It pauses the game while open, and every change
+## pad's View button) on any screen with Pip, from the pause menu (GameMenu), or from the title screen. It pauses the game while open, and every change
 ## takes effect and is saved at once (GameSettings).
 ##
 ## Up and down pick a row, left and right change it, `talk` opens Controls or presses a button, and
