@@ -24,6 +24,12 @@ const HOLDS := {
 	# The chain lies round the neck as modelled, flat, tipped so it hangs lower in front.
 	"acorn_chain": {"anchor": "neck", "turn": Vector3(15, 0, 0), "size": 1.9, "grip": 0.0},
 	"letter_satchel": {"anchor": "hip_side", "hand": "right", "turn": Vector3(0, 90, 0), "size": 0.42, "grip": 0.03},
+	# The extra wardrobe (2026-12-10): any creature can wear or carry these.
+	"boater_hat": {"anchor": "head_top", "turn": Vector3(-8, 0, 0), "size": 1.15, "grip": 0.0},
+	"curly_wig": {"anchor": "head_top", "turn": Vector3(90, 0, 0), "size": 0.95, "grip": 0.0, "sink": 0.1, "back": 0.4},
+	"bead_necklace": {"anchor": "neck", "turn": Vector3(15, 0, 0), "size": 1.7, "grip": 0.0},
+	"round_glasses": {"anchor": "face", "turn": Vector3.ZERO, "size": 0.9, "grip": 0.0},
+	"apple_basket": {"anchor": "hand", "hand": "left", "turn": Vector3.ZERO, "size": 0.45, "grip": 0.95},
 	"log_drum": {"anchor": "front", "turn": Vector3.ZERO, "size": 0.32, "grip": 0.05},
 }
 
@@ -31,8 +37,12 @@ const HOLDS := {
 const HEAD_SINK := 0.55
 const HEAD_BACK := 0.35
 
+## Where glasses sit: how far out to the front of the face (1 its front) and up from the head's middle, in mean radii (ears and horns would push a share of the head's top too high).
+const FACE_OUT := 0.95
+const FACE_UP := 0.0
+
 ## Bones each anchor rides, Meshy's biped names.
-const ANCHOR_BONES := {"head_top": "Head", "neck": "Spine02", "chest": "Spine02", "front": "Hips",
+const ANCHOR_BONES := {"head_top": "Head", "face": "Head", "neck": "Spine02", "chest": "Spine02", "front": "Hips",
 	"hip_side": "Hips"}
 ## Where each prop went before fitting (the market crowd's places: bone, offset and size in creature
 ## heights), for a body the fit can't read.
@@ -76,6 +86,9 @@ static func place(prop: String, skel: Skeleton3D, mi: MeshInstance3D, k: float, 
 	var size: float = hold["size"]
 	var grip: float = hold["grip"]
 	var at: Vector3 = spot["at"]
+	if anchor == "head_top" and (hold.has("sink") or hold.has("back")):
+		# A prop's own seat on the head: a wig comes further down than a crown.
+		at = spot["mid"] + spot["up"] * hold.get("sink", HEAD_SINK) - spot["back"] * hold.get("back", HEAD_BACK)
 	match anchor:
 		"hand":
 			# In front of the palm, far enough out to clear the fingers, and lowered so the hand holds the
@@ -85,7 +98,7 @@ static func place(prop: String, skel: Skeleton3D, mi: MeshInstance3D, k: float, 
 			at += to_bone * (Vector3.BACK * grip * k)
 		"hip_side":
 			at += to_bone * (Vector3.LEFT * (1.0 if side == "right" else -1.0) * grip * k)
-		"head_top", "neck":
+		"head_top", "neck", "face":
 			# Sized to the body there: a crown as wide as the head, a chain round the chest.
 			size = spot["width"] / k * size
 	return {"bone": bone_name, "position": at, "basis": to_bone * want, "size": size, "to_bone": to_bone}
@@ -161,10 +174,14 @@ static func _spot(skel: Skeleton3D, mi: MeshInstance3D, bone: int, anchor: Strin
 			# On the back half of the head's top, behind the eyes (a frog's eyes are the top of its head, and a
 			# crown on them reads as a blindfold: Mike, 2026-12-10), a little below that top so it sits down.
 			at = mid + up * (top_back if top_back > -INF else top) * HEAD_SINK - front * r * HEAD_BACK
+		"face":
+			# Across the front of the face, a little above the middle: where glasses sit.
+			at = mid + front * fore * FACE_OUT + up.normalized() * r * FACE_UP
 		"chest", "front":
 			at = mid + front * fore
 		"hip_side":
 			at = mid + out * outer
-	var spot := {"at": at, "radius": r, "width": wmax - wmin}
+	var spot := {"at": at, "radius": r, "width": wmax - wmin, "mid": mid,
+		"up": up * (top_back if top_back > -INF else top), "back": front * r}
 	_spots[key] = spot
 	return spot
