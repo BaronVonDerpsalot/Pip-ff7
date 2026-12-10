@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/h1_festival_gate_dusk_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/h1_festival_gate_dusk_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/auto/h1_festival_gate_dusk_01_arch_1.png" id="auto_arch_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/auto/h1_festival_gate_dusk_01_arch_2.png" id="auto_arch_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/auto/h1_festival_gate_dusk_01_arch_3.png" id="auto_arch_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/auto/h1_festival_gate_dusk_01_arch_4.png" id="auto_arch_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/auto/h1_festival_gate_dusk_01_arch_5.png" id="auto_arch_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/auto/h1_festival_gate_dusk_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_festival_gate_dusk_01/auto/h1_festival_gate_dusk_01_reeds_2.png" id="auto_reeds_2"]
+
+[node name="H1FestivalGateDusk01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 527.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 211.0
+metadata/bulk = true
+metadata/story_id = "h1_festival_gate_dusk_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(965, 1011)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_arch_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1535, 14)
+texture = ExtResource("auto_arch_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_arch_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1501, 26)
+texture = ExtResource("auto_arch_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_arch_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1430, 644)
+texture = ExtResource("auto_arch_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_arch_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1402, 664)
+texture = ExtResource("auto_arch_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_arch_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(538, 804)
+texture = ExtResource("auto_arch_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1398, 466)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(507, 503)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1349, 982, 1343, 972, 1330, 968, 1294, 985, 1270, 986, 1251, 978, 1235, 984, 1230, 994, 1219, 1001, 1170, 1003, 1150, 997, 1120, 1000, 1096, 988, 1069, 985, 1059, 977, 1057, 967, 1066, 954, 1063, 936, 1076, 920, 1121, 921, 1141, 910, 1143, 892, 1135, 862, 1094, 850, 1085, 834, 1067, 826, 1073, 815, 1093, 812, 1096, 798, 1105, 792, 1103, 786, 1070, 780, 1067, 766, 1087, 752, 1109, 747, 1111, 741, 1076, 734, 1071, 729, 1076, 714, 1059, 702, 1056, 688, 1072, 677, 1070, 666, 1075, 660, 1111, 661, 1117, 652, 1099, 631, 1097, 614, 1079, 605, 1065, 586, 1058, 567, 1009, 511, 988, 508, 982, 516, 981, 531, 971, 537, 963, 531, 963, 512, 942, 507, 925, 508, 915, 515, 900, 534, 899, 544, 855, 587, 859, 610, 842, 618, 825, 634, 823, 650, 808, 661, 810, 667, 825, 676, 824, 682, 812, 687, 810, 693, 848, 702, 854, 708, 850, 717, 834, 725, 835, 731, 850, 741, 853, 756, 836, 780, 815, 790, 814, 799, 801, 807, 799, 814, 830, 826, 845, 845, 837, 851, 784, 861, 779, 871, 768, 878, 728, 882, 733, 889, 786, 900, 791, 905, 790, 915, 805, 932, 804, 939, 764, 955, 706, 952, 695, 968, 680, 972, 592, 958, 555, 963, 516, 983, 505, 996, 511, 1000, 534, 992, 566, 992, 577, 1006, 598, 1013, 602, 1023, 584, 1047, 550, 1055, 554, 1063, 585, 1072, 589, 1080, 1288, 1080, 1293, 1071, 1291, 1065, 1248, 1051, 1244, 1046, 1246, 1038, 1261, 1028, 1316, 1033, 1329, 1025, 1344, 1030, 1346, 1022, 1337, 1006, 1348, 997)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.5

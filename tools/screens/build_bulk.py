@@ -33,7 +33,7 @@ from PIL import Image
 
 PY = sys.executable
 WALK = ["dirt_path", "wooden_boardwalk", "footbridge", "stepping_stones", "wooden_deck", "floor", "muddy_path",
-        "plank_path"]
+        "plank_path", "paved_lane", "stone_path", "flagstones", "jetty", "wooden_jetty", "boardwalk"]
 # Masks that never become hide-Pip shapes: flat things, and "unchanged" (a spec's note taken for a SAM word).
 # Hanging foliage is left to the depth map: by the bottom-edge rule it would go behind Pip under it.
 NOT_SHAPES = {"pool", "unchanged", "hanging_foliage"}

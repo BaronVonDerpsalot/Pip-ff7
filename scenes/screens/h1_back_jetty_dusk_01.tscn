@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/h1_back_jetty_dusk_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/h1_back_jetty_dusk_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_1.png" id="auto_grassy_bank_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_2.png" id="auto_grassy_bank_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_lantern_1.png" id="auto_lantern_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_lantern_2.png" id="auto_lantern_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_lantern_3.png" id="auto_lantern_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_lantern_4.png" id="auto_lantern_4"]
+
+[node name="H1BackJettyDusk01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 396.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 147.5
+metadata/bulk = true
+metadata/story_id = "h1_back_jetty_dusk_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(952, 965)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_grassy_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(790, 321)
+texture = ExtResource("auto_grassy_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(958, 322)
+texture = ExtResource("auto_grassy_bank_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(899, 339)
+texture = ExtResource("auto_lantern_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(988, 339)
+texture = ExtResource("auto_lantern_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(157, 393)
+texture = ExtResource("auto_lantern_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_lantern_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1287, 717)
+texture = ExtResource("auto_lantern_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1122, 389, 1088, 376, 1014, 378, 1000, 387, 925, 382, 913, 389, 902, 388, 891, 379, 821, 377, 811, 379, 803, 394, 778, 401, 787, 412, 804, 406, 826, 418, 854, 420, 884, 450, 898, 452, 903, 457, 899, 486, 883, 507, 880, 545, 853, 590, 855, 631, 847, 652, 837, 663, 825, 733, 789, 837, 743, 1043, 732, 1059, 736, 1080, 1165, 1080, 1176, 1068, 1176, 1045, 1165, 1017, 1164, 995, 1145, 966, 1134, 919, 1135, 901, 1111, 849, 1110, 826, 1086, 766, 1076, 709, 1064, 692, 1056, 661, 1057, 646, 1046, 610, 1057, 602, 1058, 592, 1044, 575, 1036, 556, 1030, 503, 1014, 489, 1013, 476, 1003, 461, 1007, 452, 1043, 432, 1054, 418, 1066, 415, 1073, 405, 1105, 406, 1122, 397)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.5
