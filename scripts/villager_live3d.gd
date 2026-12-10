@@ -62,6 +62,8 @@ var eye_guard := 0.62
 ## multiplies over it, bone_scales maps bone names to pose scales (a build), and props are
 ## [PackedScene, KitProp] (fitted to the body or placed by hand, then nudged).
 var fit_height := 0.0
+## The kit creature's folder name, so its props use that creature's saved fits (KitFit).
+var creature_name := ""
 var skin: Texture2D
 var tint := Color.WHITE
 var bone_scales := {}
@@ -315,7 +317,7 @@ func _attach(p: Array) -> void:
 	var height := _bounds(_model).size.y if fit_height <= 0.0 else fit_height
 	var k := height / _skeleton.global_transform.basis.get_scale().y
 	var mesh := _find(_model, "MeshInstance3D") as MeshInstance3D
-	var place := kp.place_on(_skeleton, mesh, k, _skeleton.global_transform.basis)
+	var place := kp.place_on(_skeleton, mesh, k, _skeleton.global_transform.basis, creature_name)
 	if place.is_empty():
 		push_warning("VillagerLive3D: no bone for prop %s" % kp.prop)
 		return
