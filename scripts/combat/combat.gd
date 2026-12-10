@@ -68,6 +68,195 @@ const LIMIT_GAIN := 1.5
 
 const TURN_SCENE := "res://scenes/combat/turn_based.tscn"
 
+# --- Battle depth (a trial, off by default) ---
+# The battle lab (scenes/combat/battle_lab.tscn) turns it on for the fights it starts: more foes, Sleepy, Stinky and
+# Hypnotised on both sides, and an FF7 victory screen whose rewards (EXP and levels, pebbles, items) carry from
+# fight to fight for the run. Off, the spike plays exactly as before.
+
+const LAB_SCENE := "res://scenes/combat/battle_lab.tscn"
+
+## The foes the lab can pick. ai "blob" keeps the murk blob's own turns (slam, spit, swell); the rest pick from
+## their moves by weight (angry_weight once they're angry). A move: name, dmg (Vector2i), hit chance, weight, how
+## it lands (kind: "lunge" runs at Pip, "cast" stays put), an optional kit clip, and an optional effect on Pip:
+## "sleepy", "hypno", "stinky" or "gas" (licks GP off him), with its chance. scale is how big it's drawn in the
+## battle, frame the size of its viewport (tall foes need more). kit names a creature for KitCreature (rigged ones,
+## so the shared clips play); otherwise model is drawn as the blob is. sleep_resist is the chance a Snoozer misses.
+## exp and pebbles are the rewards, drops [item or keepsake, chance].
+const FOES := {
+	"murk_blob": {
+		"name": "Murk blob", "model": "res://assets/creatures/murk_blob/murk_blob_live.glb", "ai": "blob",
+		"hp": 180, "height": 1.0, "scale": 1.45, "atb": 4.6, "atb_angry": 3.4, "angry_at": 0.45,
+		"exp": 36, "pebbles": 14, "drops": [["berry", 0.5], ["Murk bead", 1.0]], "sleep_resist": 0.2,
+		"intro": "A murk blob oozes up out of the marsh!",
+		"blurb": "The spike's blob. Slams, spits, swells.",
+	},
+	"stilt_licker": {
+		"name": "Stilt-licker", "model": "res://assets/creatures/stilt_licker/stilt_licker_live.glb",
+		"hp": 80, "height": 0.65, "scale": 1.5, "atb": 2.3, "atb_angry": 1.8, "angry_at": 0.4,
+		"exp": 20, "pebbles": 9, "drops": [["fizz", 0.4], ["Gnawed splinter", 0.8]], "sleep_resist": 0.1,
+		"intro": "A stilt-licker skitters out, tongue first!",
+		"blurb": "Small and quick. Licks the gas right off Pip.",
+		"moves": [
+			{"name": "Nibble", "dmg": Vector2i(5, 8), "hit": 0.92, "weight": 5, "kind": "lunge"},
+			{"name": "Long lick", "dmg": Vector2i(3, 5), "hit": 0.9, "weight": 3, "kind": "lunge",
+				"effect": "gas", "chance": 1.0},
+			{"name": "Sucker hop", "dmg": Vector2i(8, 11), "hit": 0.7, "weight": 2, "kind": "lunge"},
+		],
+	},
+	"murk_wraith": {
+		"name": "Murk wraith", "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb",
+		"hp": 160, "height": 1.7, "scale": 1.3, "frame": 640, "atb": 4.0, "atb_angry": 3.2, "angry_at": 0.5,
+		"exp": 64, "pebbles": 24, "drops": [["mint", 0.6], ["Purple lantern", 0.7]], "sleep_resist": 0.5,
+		"intro": "A murk wraith unfolds out of the mist. Its lantern glows purple.",
+		"blurb": "Sends Pip to sleep and swirls his eyes. Bubble guff keeps it out.",
+		"moves": [
+			{"name": "Wisp lash", "dmg": Vector2i(9, 13), "hit": 0.9, "weight": 4, "kind": "lunge"},
+			{"name": "Lantern lullaby", "dmg": Vector2i(0, 0), "hit": 1.0, "weight": 3, "angry_weight": 2,
+				"kind": "cast", "effect": "sleepy", "chance": 0.8},
+			{"name": "Swirl stare", "dmg": Vector2i(0, 0), "hit": 1.0, "weight": 2, "angry_weight": 4,
+				"kind": "cast", "effect": "hypno", "chance": 0.75},
+		],
+	},
+	"murk_brute": {
+		"name": "Murk brute", "kit": "murk_brute",
+		"hp": 240, "height": 1.7, "scale": 1.3, "frame": 640, "atb": 6.2, "atb_angry": 4.6, "angry_at": 0.4,
+		"exp": 110, "pebbles": 40, "drops": [["berry", 0.8], ["Broken oar", 0.6]], "sleep_resist": 0.0,
+		"intro": "A murk brute heaves itself up, rowing boat and all!",
+		"blurb": "Slow and huge. Hits like a falling tree. Sleeps like one too.",
+		"moves": [
+			{"name": "Rock fist", "dmg": Vector2i(16, 21), "hit": 0.85, "weight": 4, "kind": "lunge",
+				"clip": "punch"},
+			{"name": "Boat bash", "dmg": Vector2i(24, 30), "hit": 0.6, "weight": 2, "angry_weight": 3,
+				"kind": "lunge", "clip": "slash"},
+			{"name": "Bog belch", "dmg": Vector2i(5, 8), "hit": 1.0, "weight": 3, "kind": "cast", "clip": "stomp",
+				"effect": "stinky", "chance": 1.0},
+		],
+	},
+	"hypno_frog": {
+		"name": "Hypnotised frog", "kit": "frog", "swirl": true, "hypnotised": true,
+		"hp": 110, "height": 0.85, "scale": 1.45, "atb": 3.3, "atb_angry": 3.3, "angry_at": 0.0,
+		"exp": 40, "pebbles": 0, "drops": [["berry", 1.0], ["berry", 0.6]], "sleep_resist": 0.3,
+		"intro": "A frog lurches out of the reeds. Its eyes are swirling!",
+		"blurb": "A villager under the murk's spell. A big enough smell might snap it out.",
+		"moves": [
+			{"name": "Tongue whip", "dmg": Vector2i(7, 10), "hit": 0.9, "weight": 4, "kind": "lunge",
+				"clip": "slash"},
+			{"name": "Dazed flop", "dmg": Vector2i(10, 13), "hit": 0.65, "weight": 2, "kind": "lunge",
+				"clip": "knock_down"},
+			{"name": "Blank stare", "dmg": Vector2i(0, 0), "hit": 1.0, "weight": 1, "kind": "cast"},
+		],
+	},
+}
+## The lab's order.
+const FOE_ORDER := ["murk_blob", "stilt_licker", "murk_wraith", "murk_brute", "hypno_frog"]
+
+## The extra fart and item battle depth adds.
+const SNOOZER := {"id": "snooze", "name": "Snoozer", "cost": 6, "dmg": Vector2i(0, 0),
+	"help": "A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump."}
+const MINT := {"id": "mint", "name": "Pond mint", "count": 1, "cure": true,
+	"help": "Clears Stinky and Murky. Fresh!"}
+## Stink cloud's help when it can also break a spell.
+const STINK_HELP_DEPTH := "Leaves it Stinky (loses health as time passes). Strong enough to break a spell."
+
+## Statuses, in battle time. Sleepy: its gauge stops until a hit or the time runs out (Stinky's ticks don't
+## wake it). Hypnotised: Pip's turns play themselves, and he may bonk himself; a hit snaps him out.
+const SLEEPY_TIME := 12.0
+## A Bonk on a sleeper lands this much harder.
+const RUDE_AWAKENING := 1.5
+const HYPNO_TIME := 12.0
+## A hypnotised Pip's turn: chance he bonks the foe, else himself or he just stares.
+const HYPNO_BONK := 0.45
+const HYPNO_SELF := 0.3
+## Stinky on Pip ticks like the foe's, a little softer.
+const PIP_STINKY_DMG := Vector2i(2, 4)
+## GP a Long lick takes.
+const LICK_GAS := 5
+## Chance a fart other than Stink cloud snaps a hypnotised foe out of it.
+const UNSPELL_CHANCE := 0.35
+
+## Levels: what each one adds, and the EXP it takes to reach the next.
+const LEVEL_HP := 8
+const LEVEL_GP := 3
+const LEVEL_BONK := 2
+
+## Battle depth on or off; the lab sets it. And which foe the next fight is against.
+static var depth := false
+static var encounter := "murk_blob"
+## The run's progress, carried from fight to fight while battle depth is on (not saved).
+static var level := 1
+static var exp_total := 0
+static var pebbles := 0
+## Item id to how many Pip carries; filled from ITEMS (and MINT) the first time.
+static var bag := {}
+## Things that aren't items (Murk bead and so on): name to count.
+static var keepsakes := {}
+## How the last depth fight ended, for the lab: "won", "freed", "lost" or "".
+static var last_rewards := {}
+
+
+## The foe the battle fights: the spike's blob, or the lab's pick.
+static func foe_data() -> Dictionary:
+	return FOES[encounter] if depth else FOE
+
+
+## Pip's fart abilities and items for this battle.
+static func farts() -> Array:
+	return FARTS + [SNOOZER] if depth else FARTS
+
+
+static func items() -> Array:
+	return ITEMS + [MINT] if depth else ITEMS
+
+
+static func max_hp() -> int:
+	return PIP_HP + (level - 1) * LEVEL_HP if depth else PIP_HP
+
+
+static func max_gp() -> int:
+	return PIP_GP + (level - 1) * LEVEL_GP if depth else PIP_GP
+
+
+static func bonk_bonus() -> int:
+	return (level - 1) * LEVEL_BONK if depth else 0
+
+
+## EXP needed to go from level `lv` to the next.
+static func exp_for(lv: int) -> int:
+	return int(round(40.0 * pow(lv, 1.5)))
+
+
+## EXP since the current level started.
+static func exp_into_level() -> int:
+	var spent := 0
+	for lv in range(1, level):
+		spent += exp_for(lv)
+	return exp_total - spent
+
+
+static func fill_bag() -> void:
+	if not bag.is_empty():
+		return
+	for it: Dictionary in ITEMS + [MINT]:
+		bag[it["id"]] = int(it["count"])
+
+
+static func item_name(id: String) -> String:
+	for it: Dictionary in ITEMS + [MINT]:
+		if it["id"] == id:
+			return it["name"]
+	return id
+
+
+## Starts the run over: level 1, an empty purse, the bag as it started.
+static func reset_progress() -> void:
+	level = 1
+	exp_total = 0
+	pebbles = 0
+	bag.clear()
+	keepsakes.clear()
+	last_rewards = {}
+	fill_bag()
+
 ## Spike-only buttons: [action, pad button, key]. Pad first: A (`talk`) chooses, B backs out of a list.
 const EXTRA_ACTIONS := [
 	["combat_back", JOY_BUTTON_B, KEY_ESCAPE],
