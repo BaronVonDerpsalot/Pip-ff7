@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://caljd4p7rb15k"
-path="res://.godot/imported/m1_lilypad_pool_morning_01_reeds_18.png-df1f8cb599b73c7cd5812cbd9f1a3e64.ctex"
+uid="uid://bx5sklqfyngnb"
+path="res://.godot/imported/m1_frog_log_afternoon_01_grassy_bank_8.png-d38b649642c8aba08f7bc7ff64b5ee6a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_18.png"
-dest_files=["res://.godot/imported/m1_lilypad_pool_morning_01_reeds_18.png-df1f8cb599b73c7cd5812cbd9f1a3e64.ctex"]
+source_file="res://assets/screens/m1_frog_log_afternoon_01/auto/m1_frog_log_afternoon_01_grassy_bank_8.png"
+dest_files=["res://.godot/imported/m1_frog_log_afternoon_01_grassy_bank_8.png-d38b649642c8aba08f7bc7ff64b5ee6a.ctex"]
 
 [params]
 

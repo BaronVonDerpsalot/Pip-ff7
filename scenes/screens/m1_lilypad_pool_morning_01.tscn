@@ -16,38 +16,23 @@
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_5.png" id="auto_grassy_bank_5"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_6.png" id="auto_grassy_bank_6"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_7.png" id="auto_grassy_bank_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_8.png" id="auto_grassy_bank_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_9.png" id="auto_grassy_bank_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_10.png" id="auto_grassy_bank_10"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_1.png" id="auto_reeds_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_2.png" id="auto_reeds_2"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_3.png" id="auto_reeds_3"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_4.png" id="auto_reeds_4"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_5.png" id="auto_reeds_5"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_6.png" id="auto_reeds_6"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_7.png" id="auto_reeds_7"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_8.png" id="auto_reeds_8"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_9.png" id="auto_reeds_9"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_10.png" id="auto_reeds_10"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_11.png" id="auto_reeds_11"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_12.png" id="auto_reeds_12"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_13.png" id="auto_reeds_13"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_14.png" id="auto_reeds_14"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_15.png" id="auto_reeds_15"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_16.png" id="auto_reeds_16"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_17.png" id="auto_reeds_17"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_18.png" id="auto_reeds_18"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_19.png" id="auto_reeds_19"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_20.png" id="auto_reeds_20"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_21.png" id="auto_reeds_21"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_22.png" id="auto_reeds_22"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_23.png" id="auto_reeds_23"]
-[ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_24.png" id="auto_reeds_24"]
 
 [node name="M1LilypadPoolMorning01" type="Node2D"]
 script = ExtResource("1_screen")
 depth_map = ExtResource("depth_map")
-far_y = 385.0
+far_y = 389.0
 far_height = 30.0
 near_y = 1075.0
-near_height = 200.1
+near_height = 211.1
 metadata/bulk = true
 metadata/story_id = "m1_lilypad_pool_morning_01"
 metadata/proposal = false
@@ -60,194 +45,104 @@ centered = false
 y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
-position = Vector2(249, 856)
+position = Vector2(612, 941)
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
 
 [node name="Auto_grassy_bank_1" type="Sprite2D" parent="Overhead"]
-position = Vector2(365, 295)
+position = Vector2(137, 294)
 texture = ExtResource("auto_grassy_bank_1")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_grassy_bank_2" type="Sprite2D" parent="Overhead"]
-position = Vector2(217, 297)
+position = Vector2(249, 295)
 texture = ExtResource("auto_grassy_bank_2")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_grassy_bank_3" type="Sprite2D" parent="Overhead"]
-position = Vector2(274, 297)
+position = Vector2(404, 294)
 texture = ExtResource("auto_grassy_bank_3")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_grassy_bank_4" type="Sprite2D" parent="Overhead"]
-position = Vector2(448, 297)
+position = Vector2(484, 296)
 texture = ExtResource("auto_grassy_bank_4")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_grassy_bank_5" type="Sprite2D" parent="Overhead"]
-position = Vector2(484, 296)
+position = Vector2(807, 296)
 texture = ExtResource("auto_grassy_bank_5")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_grassy_bank_6" type="Sprite2D" parent="Overhead"]
-position = Vector2(242, 298)
+position = Vector2(181, 537)
 texture = ExtResource("auto_grassy_bank_6")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_grassy_bank_7" type="Sprite2D" parent="Overhead"]
-position = Vector2(327, 298)
+position = Vector2(244, 556)
 texture = ExtResource("auto_grassy_bank_7")
 centered = false
 script = ExtResource("occ_script")
 
+[node name="Auto_grassy_bank_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(858, 962)
+texture = ExtResource("auto_grassy_bank_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(782, 1022)
+texture = ExtResource("auto_grassy_bank_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(747, 1055)
+texture = ExtResource("auto_grassy_bank_10")
+centered = false
+script = ExtResource("occ_script")
+
 [node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
-position = Vector2(102, 323)
+position = Vector2(0, 320)
 texture = ExtResource("auto_reeds_1")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
-position = Vector2(0, 325)
+position = Vector2(152, 324)
 texture = ExtResource("auto_reeds_2")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
-position = Vector2(775, 324)
+position = Vector2(1713, 331)
 texture = ExtResource("auto_reeds_3")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
-position = Vector2(805, 326)
+position = Vector2(1532, 729)
 texture = ExtResource("auto_reeds_4")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
-position = Vector2(0, 659)
+position = Vector2(883, 853)
 texture = ExtResource("auto_reeds_5")
 centered = false
 script = ExtResource("occ_script")
 
 [node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
-position = Vector2(526, 740)
+position = Vector2(459, 918)
 texture = ExtResource("auto_reeds_6")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_7" type="Sprite2D" parent="Overhead"]
-position = Vector2(957, 740)
-texture = ExtResource("auto_reeds_7")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_8" type="Sprite2D" parent="Overhead"]
-position = Vector2(47, 774)
-texture = ExtResource("auto_reeds_8")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_9" type="Sprite2D" parent="Overhead"]
-position = Vector2(75, 784)
-texture = ExtResource("auto_reeds_9")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_10" type="Sprite2D" parent="Overhead"]
-position = Vector2(41, 798)
-texture = ExtResource("auto_reeds_10")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_11" type="Sprite2D" parent="Overhead"]
-position = Vector2(16, 804)
-texture = ExtResource("auto_reeds_11")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_12" type="Sprite2D" parent="Overhead"]
-position = Vector2(35, 818)
-texture = ExtResource("auto_reeds_12")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_13" type="Sprite2D" parent="Overhead"]
-position = Vector2(0, 843)
-texture = ExtResource("auto_reeds_13")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_14" type="Sprite2D" parent="Overhead"]
-position = Vector2(0, 902)
-texture = ExtResource("auto_reeds_14")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_15" type="Sprite2D" parent="Overhead"]
-position = Vector2(11, 905)
-texture = ExtResource("auto_reeds_15")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_16" type="Sprite2D" parent="Overhead"]
-position = Vector2(429, 974)
-texture = ExtResource("auto_reeds_16")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_17" type="Sprite2D" parent="Overhead"]
-position = Vector2(204, 996)
-texture = ExtResource("auto_reeds_17")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_18" type="Sprite2D" parent="Overhead"]
-position = Vector2(456, 1000)
-texture = ExtResource("auto_reeds_18")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_19" type="Sprite2D" parent="Overhead"]
-position = Vector2(244, 1022)
-texture = ExtResource("auto_reeds_19")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_20" type="Sprite2D" parent="Overhead"]
-position = Vector2(393, 1028)
-texture = ExtResource("auto_reeds_20")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_21" type="Sprite2D" parent="Overhead"]
-position = Vector2(179, 1034)
-texture = ExtResource("auto_reeds_21")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_22" type="Sprite2D" parent="Overhead"]
-position = Vector2(511, 1040)
-texture = ExtResource("auto_reeds_22")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_23" type="Sprite2D" parent="Overhead"]
-position = Vector2(179, 1049)
-texture = ExtResource("auto_reeds_23")
-centered = false
-script = ExtResource("occ_script")
-
-[node name="Auto_reeds_24" type="Sprite2D" parent="Overhead"]
-position = Vector2(62, 1057)
-texture = ExtResource("auto_reeds_24")
 centered = false
 script = ExtResource("occ_script")
 
@@ -257,20 +152,20 @@ script = ExtResource("depth_occ")
 
 [node name="WalkArea" type="Polygon2D" parent="."]
 color = Color(1, 0.2, 0.2, 0.3)
-polygon = PackedVector2Array(203, 365, 202, 381, 196, 388, 181, 395, 129, 438, 121, 459, 123, 477, 117, 489, 106, 500, 105, 511, 80, 527, 73, 552, 55, 567, 56, 578, 50, 585, 71, 619, 62, 650, 71, 666, 88, 675, 83, 684, 72, 686, 70, 692, 108, 732, 108, 747, 98, 760, 98, 769, 117, 783, 158, 798, 154, 812, 156, 840, 149, 849, 155, 860, 167, 861, 180, 844, 186, 844, 192, 850, 188, 871, 204, 881, 227, 864, 255, 865, 259, 870, 255, 896, 271, 923, 279, 921, 280, 905, 304, 883, 307, 865, 300, 857, 302, 848, 322, 840, 341, 844, 353, 838, 360, 844, 362, 887, 388, 897, 402, 921, 403, 935, 410, 939, 434, 937, 443, 946, 469, 953, 483, 966, 507, 973, 510, 965, 525, 955, 526, 943, 520, 935, 494, 923, 496, 887, 491, 882, 421, 875, 396, 867, 380, 850, 381, 835, 362, 836, 355, 831, 352, 809, 347, 804, 295, 783, 285, 792, 263, 795, 235, 784, 224, 769, 195, 765, 191, 760, 195, 750, 210, 745, 231, 749, 232, 735, 211, 728, 173, 725, 168, 720, 171, 701, 154, 683, 163, 664, 149, 654, 116, 650, 110, 626, 95, 614, 95, 606, 109, 590, 130, 582, 142, 571, 154, 542, 145, 530, 146, 499, 151, 493, 145, 472, 158, 437, 189, 412, 216, 382, 217, 371)
+polygon = PackedVector2Array(1774, 383, 1759, 372, 1743, 369, 1745, 390, 1681, 440, 1674, 456, 1672, 497, 1661, 558, 1663, 579, 1622, 613, 1568, 635, 1548, 656, 1502, 677, 1485, 694, 1373, 740, 1333, 769, 1284, 786, 1204, 806, 1169, 809, 1091, 833, 1045, 833, 967, 849, 921, 848, 830, 860, 764, 863, 725, 872, 674, 873, 648, 887, 613, 890, 600, 886, 575, 868, 399, 863, 386, 852, 384, 835, 362, 824, 350, 810, 301, 778, 270, 765, 245, 732, 216, 721, 200, 701, 177, 683, 169, 651, 159, 642, 155, 620, 141, 603, 147, 592, 152, 545, 150, 513, 169, 458, 195, 411, 192, 395, 178, 379, 168, 377, 166, 413, 129, 463, 124, 479, 95, 515, 83, 543, 66, 567, 65, 661, 71, 673, 72, 691, 96, 725, 94, 742, 101, 778, 119, 789, 147, 792, 158, 799, 159, 805, 153, 812, 155, 826, 141, 848, 159, 872, 200, 899, 208, 918, 209, 936, 188, 962, 163, 977, 163, 998, 156, 1017, 102, 1051, 104, 1071, 108, 1080, 437, 1080, 448, 1069, 461, 1031, 458, 1015, 476, 1000, 497, 1001, 517, 995, 537, 978, 560, 986, 579, 983, 587, 997, 615, 1001, 625, 991, 643, 991, 661, 982, 702, 988, 738, 983, 756, 966, 751, 926, 759, 920, 767, 925, 783, 966, 802, 978, 816, 976, 871, 946, 879, 952, 879, 966, 891, 974, 895, 988, 956, 986, 1036, 957, 1035, 947, 1045, 924, 1027, 877, 1044, 864, 1070, 886, 1082, 888, 1094, 914, 1104, 920, 1119, 917, 1131, 907, 1147, 907, 1171, 867, 1180, 860, 1194, 876, 1210, 869, 1227, 871, 1250, 861, 1255, 870, 1240, 898, 1267, 911, 1327, 893, 1361, 888, 1406, 857, 1418, 844, 1420, 830, 1431, 814, 1446, 810, 1459, 824, 1476, 828, 1495, 806, 1527, 796, 1531, 792, 1528, 763, 1546, 751, 1550, 734, 1562, 723, 1580, 723, 1592, 730, 1624, 726, 1649, 690, 1665, 685, 1685, 669, 1720, 615, 1735, 583, 1746, 542, 1745, 523, 1733, 504, 1728, 438, 1733, 426, 1771, 392)
 
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="bottom_25" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(400, 918, 527, 918, 527, 974, 400, 974)
+polygon = PackedVector2Array(161, 1024, 462, 1024, 462, 1080, 161, 1080)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_sign_morning_01.tscn"
 to_entry = &"top"
 
 [node name="top_85" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(134, 365, 234, 365, 234, 421, 134, 421)
+polygon = PackedVector2Array(1688, 369, 1788, 369, 1788, 425, 1688, 425)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_light_in_mist_morning_01.tscn"
 to_entry = &"bottom"
@@ -278,12 +173,12 @@ to_entry = &"bottom"
 [node name="Entries" type="Node2D" parent="."]
 
 [node name="bottom_25" type="Marker2D" parent="Entries"]
-position = Vector2(456, 878)
+position = Vector2(311, 914)
 script = ExtResource("9_entry")
 facing = Vector2(0, -1)
 
 [node name="top_85" type="Marker2D" parent="Entries"]
-position = Vector2(154, 542)
+position = Vector2(1738, 535)
 script = ExtResource("9_entry")
 facing = Vector2(0, 1)
 

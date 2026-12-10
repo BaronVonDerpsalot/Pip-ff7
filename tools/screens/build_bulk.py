@@ -43,7 +43,8 @@ SKIP_WALK = {"h1_quiet_signs_day_01": {"stepping_stones"}}
 TIME = {"morning": 0.0, "day": 0.0, "midday": 0.0, "afternoon": 0.15, "dawn": 0.35, "dusk": 0.5, "night": 1.0}
 BAND = 55      # px: how deep an exit zone reaches into the walk area from its edge
 ENTRY_IN = 110  # px: how far inside the exit zone the entry marker sits
-KINDS = ("reroll3", "v1", "new", "wide", "tall")  # a reroll wins over the first painting of the same id
+KINDS = ("reroll", "v1", "new", "wide", "tall")  # a reroll Mike picked wins over the first painting of the same id;
+# it brings its own masks in occ-reroll/ (the painting thread's screens-bulk/occ-reroll4/ for the marsh paths)
 MAX_SHARE = 0.06  # mask pieces bigger than this share of the picture aren't made into shapes
 PER_NEAR = 1.15  # Pip's height in px per unit of 8-bit nearness (see heights())
 MIN_PIECE = 0.01  # walkable pieces smaller than this share of the picture are left out
@@ -76,9 +77,9 @@ def scene_ids(bulk: str) -> dict:
     return out
 
 
-def find_zip(bulk: str, sid: str, story: str):
+def find_zip(bulk: str, sid: str, story: str, kind: str = ""):
     for name in (sid, story) if sid != story else (sid,):
-        p = os.path.join(bulk, "occ", f"{name}_occ.zip")
+        p = os.path.join(bulk, "occ-reroll" if kind == "reroll" else "occ", f"{name}_occ.zip")
         if os.path.exists(p):
             return p
     return None
@@ -215,15 +216,12 @@ def joined_walk(paths: list, sid: str) -> str:
 
 
 def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str) -> bool:
-    zpath = find_zip(bulk, sid, story)
+    zpath = find_zip(bulk, sid, story, kind)
     if sid != story and zpath and zpath.endswith(f"/{story}_occ.zip"):
         zpath = None  # that zip is the normal painting's; the wide or tall one needs its own
     if not zpath:
         print(f"{sid}: skipped (no occ zip yet)")
         return False
-    if kind == "reroll3" and os.path.getmtime(zpath) < os.path.getmtime(painting):
-        # The reroll is newer than the masks, which are still the first painting's: build from that until they land.
-        painting, kind = os.path.join(bulk, "v1", story + ".png"), "v1"
     print(f"{sid} ({kind})")
     tmp = tempfile.mkdtemp()
     z = zipfile.ZipFile(zpath)
