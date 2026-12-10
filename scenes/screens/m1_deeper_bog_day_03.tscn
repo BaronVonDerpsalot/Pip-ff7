@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_deeper_bog_day_03/m1_deeper_bog_day_03_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_deeper_bog_day_03/m1_deeper_bog_day_03_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_deeper_bog_day_03/auto/m1_deeper_bog_day_03_reeds_1.png" id="auto_reeds_1"]
+
+[node name="M1DeeperBogDay03" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 415.0
+far_height = 35.6
+near_y = 1075.0
+near_height = 226.6
+metadata/bulk = true
+metadata/story_id = "m1_deeper_bog_day_03"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(264, 855)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(673, 298)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(178, 396, 175, 408, 160, 419, 152, 445, 131, 463, 119, 491, 60, 564, 53, 586, 68, 619, 62, 651, 71, 665, 94, 676, 93, 682, 79, 688, 77, 694, 104, 717, 112, 733, 113, 746, 101, 773, 157, 798, 152, 818, 159, 854, 168, 855, 183, 839, 193, 846, 201, 861, 221, 863, 230, 859, 252, 863, 260, 871, 259, 892, 270, 906, 302, 889, 301, 852, 306, 847, 348, 851, 357, 858, 363, 884, 369, 888, 388, 888, 404, 904, 415, 932, 442, 945, 459, 947, 475, 957, 510, 956, 522, 940, 494, 922, 496, 897, 486, 885, 466, 878, 435, 879, 407, 873, 375, 845, 358, 842, 345, 821, 311, 813, 298, 799, 259, 796, 223, 773, 194, 766, 190, 756, 206, 743, 207, 736, 171, 726, 167, 721, 170, 702, 151, 681, 155, 667, 113, 648, 110, 624, 95, 613, 107, 583, 104, 562, 122, 536, 133, 502, 146, 488, 151, 469, 170, 444, 186, 412, 198, 402, 193, 395)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(53, 580, 109, 580, 109, 727, 53, 727)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_deeper_bog_day_02.tscn"
+to_entry = &"right"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(122, 395, 222, 395, 222, 451, 122, 451)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_first_tub_day_01.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(155, 667)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(122, 536)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

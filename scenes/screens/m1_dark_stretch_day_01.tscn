@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/m1_dark_stretch_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/m1_dark_stretch_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_1.png" id="auto_tree_trunk_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_2.png" id="auto_tree_trunk_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_3.png" id="auto_tree_trunk_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_4.png" id="auto_tree_trunk_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_5.png" id="auto_tree_trunk_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_6.png" id="auto_tree_trunk_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_7.png" id="auto_tree_trunk_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_01/auto/m1_dark_stretch_day_01_tree_trunk_8.png" id="auto_tree_trunk_8"]
+
+[node name="M1DarkStretchDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 630.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 125.9
+metadata/bulk = true
+metadata/story_id = "m1_dark_stretch_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(978, 1002)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_tree_trunk_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1453, 5)
+texture = ExtResource("auto_tree_trunk_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1234, 79)
+texture = ExtResource("auto_tree_trunk_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1368, 117)
+texture = ExtResource("auto_tree_trunk_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(229, 212)
+texture = ExtResource("auto_tree_trunk_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1548, 433)
+texture = ExtResource("auto_tree_trunk_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1476, 458)
+texture = ExtResource("auto_tree_trunk_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1326, 602)
+texture = ExtResource("auto_tree_trunk_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_tree_trunk_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 608)
+texture = ExtResource("auto_tree_trunk_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1009, 610, 921, 612, 916, 630, 901, 650, 906, 667, 885, 682, 885, 687, 902, 701, 905, 711, 872, 724, 858, 750, 861, 775, 839, 784, 841, 796, 832, 820, 853, 838, 853, 846, 842, 853, 796, 862, 770, 898, 783, 914, 799, 923, 799, 931, 772, 952, 743, 957, 731, 965, 731, 971, 741, 980, 742, 995, 763, 1000, 782, 998, 805, 1021, 806, 1028, 788, 1036, 784, 1045, 772, 1053, 744, 1048, 703, 1052, 696, 1065, 698, 1080, 1229, 1080, 1225, 1070, 1157, 1068, 1117, 1042, 1121, 1032, 1157, 1022, 1171, 1011, 1172, 1003, 1162, 994, 1142, 993, 1137, 988, 1136, 970, 1092, 970, 1078, 953, 1091, 921, 1123, 916, 1137, 906, 1137, 898, 1115, 882, 1120, 868, 1116, 859, 1086, 848, 1079, 835, 1057, 827, 1057, 814, 1079, 790, 1043, 785, 1035, 779, 1039, 770, 1068, 761, 1070, 754, 1056, 738, 1050, 705, 1032, 690, 1029, 676, 1010, 668, 1014, 655, 1009, 644, 1019, 635, 1019, 627)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(696, 1024, 1230, 1024, 1230, 1080, 696, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_reed_bridge_day_02.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(901, 610, 1020, 610, 1020, 666, 901, 666)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_dark_stretch_day_02.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(963, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(960, 776)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

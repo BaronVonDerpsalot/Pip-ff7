@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/h1_back_jetty_dusk_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/h1_back_jetty_dusk_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_1.png" id="auto_grassy_bank_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_2.png" id="auto_grassy_bank_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_3.png" id="auto_grassy_bank_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_4.png" id="auto_grassy_bank_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_5.png" id="auto_grassy_bank_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_6.png" id="auto_grassy_bank_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_7.png" id="auto_grassy_bank_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_8.png" id="auto_grassy_bank_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_9.png" id="auto_grassy_bank_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_10.png" id="auto_grassy_bank_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_back_jetty_dusk_01/auto/h1_back_jetty_dusk_01_grassy_bank_11.png" id="auto_grassy_bank_11"]
+
+[node name="H1BackJettyDusk01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 372.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 190.3
+metadata/bulk = true
+metadata/story_id = "h1_back_jetty_dusk_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(986, 983)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_grassy_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(822, 345)
+texture = ExtResource("auto_grassy_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1056, 345)
+texture = ExtResource("auto_grassy_bank_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1010, 353)
+texture = ExtResource("auto_grassy_bank_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1036, 453)
+texture = ExtResource("auto_grassy_bank_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(903, 512)
+texture = ExtResource("auto_grassy_bank_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1082, 566)
+texture = ExtResource("auto_grassy_bank_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(844, 585)
+texture = ExtResource("auto_grassy_bank_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(705, 877)
+texture = ExtResource("auto_grassy_bank_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1227, 903)
+texture = ExtResource("auto_grassy_bank_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1197, 914)
+texture = ExtResource("auto_grassy_bank_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(1234, 1051)
+texture = ExtResource("auto_grassy_bank_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(995, 354, 985, 352, 979, 356, 976, 392, 900, 607, 873, 646, 854, 697, 852, 714, 835, 729, 811, 770, 804, 801, 790, 820, 790, 844, 777, 875, 768, 884, 764, 924, 766, 972, 756, 984, 740, 987, 725, 1011, 705, 1068, 707, 1080, 1220, 1080, 1221, 1063, 1243, 1054, 1229, 1011, 1215, 992, 1217, 980, 1204, 947, 1196, 939, 1196, 922, 1170, 866, 1163, 836, 1150, 816, 1150, 801, 1136, 774, 1131, 750, 1115, 734, 1108, 692, 1093, 669, 1089, 639, 1062, 585, 1057, 556, 1021, 458)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(705, 1024, 1244, 1024, 1244, 1080, 705, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_market_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(974, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.5

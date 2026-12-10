@@ -19,6 +19,7 @@ things the words can't pin down, like a stream that fills half the screen.
   "max_side": 90   ignore detector boxes with a side longer than this, in pixels
   "within": [x0, y0, x1, y1]  keep only the part of the group inside this box (words that also match
                    something elsewhere, like reeds read as willow leaves)
+  "keep_edge": 2   (top level) keep the painting under the outer 2 px of each cut-out (see below)
   "mask": "path.png"  start from a ready-made mask (white = in), e.g. from tools/segment/depth_masks.py or
                    SAM 3 on ComfyUI. A spec whose groups all use masks needs no models: torch isn't loaded,
                    and without simple-lama-inpainting the plate is filled by OpenCV instead (rougher).
@@ -281,6 +282,11 @@ def main():
         # Keep the painting wherever no blade was: the gaps between blades show through the pieces at rest,
         # so only the pixels a blade covered (and a blade's sway can uncover) take LaMa's guess.
         under = Image.fromarray(hole.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))
+        # "keep_edge": n keeps the painting's own pixels in the outer n px of each hole too, so a piece's soft
+        # edge blends over its own colours at rest instead of over the fill (which showed as a pale halo
+        # round leaves against the sky with OpenCV's fill).
+        if spec.get("keep_edge", 0):
+            under = under.filter(ImageFilter.MinFilter(spec["keep_edge"] * 2 + 3))
         Image.composite(filled, image, under).save(os.path.join(out_dir, "plate.png"))
         print(f"plate: inpainted in {time.time() - t:.1f}s")
     with open(os.path.join(out_dir, "manifest.json"), "w") as f:

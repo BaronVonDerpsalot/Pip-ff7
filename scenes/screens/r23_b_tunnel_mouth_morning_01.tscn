@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_mouth_morning_01/r23_b_tunnel_mouth_morning_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_mouth_morning_01/r23_b_tunnel_mouth_morning_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_mouth_morning_01/auto/r23_b_tunnel_mouth_morning_01_wooden_post_1.png" id="auto_wooden_post_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_mouth_morning_01/auto/r23_b_tunnel_mouth_morning_01_wooden_post_2.png" id="auto_wooden_post_2"]
+
+[node name="R23BTunnelMouthMorning01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 669.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 221.7
+metadata/bulk = true
+metadata/story_id = "r23_b_tunnel_mouth_morning_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(959, 1022)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_wooden_post_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1288, 738)
+texture = ExtResource("auto_wooden_post_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_wooden_post_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(206, 740)
+texture = ExtResource("auto_wooden_post_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(702, 1072, 702, 1080, 1231, 1080, 1228, 1068, 1202, 1063, 1158, 1067, 1142, 1055, 1109, 1047, 1103, 1034, 1075, 1040, 1055, 1031, 1059, 1020, 1084, 1019, 1089, 1012, 1068, 998, 1047, 1000, 1029, 981, 1045, 959, 1044, 926, 1036, 913, 1021, 910, 1017, 901, 1030, 871, 1056, 857, 1045, 838, 1047, 822, 1041, 813, 1046, 787, 1030, 776, 1035, 748, 1011, 716, 1003, 693, 984, 676, 962, 665, 953, 649, 919, 656, 929, 673, 911, 693, 912, 710, 905, 728, 895, 739, 894, 748, 902, 763, 881, 779, 880, 791, 868, 800, 867, 820, 883, 830, 884, 838, 849, 865, 856, 891, 848, 907, 808, 917, 807, 937, 783, 949, 785, 955, 822, 976, 822, 1002, 830, 1007, 848, 1002, 860, 1020, 859, 1026, 835, 1038, 823, 1051, 794, 1043, 772, 1056, 738, 1052)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(909, 649, 1009, 649, 1009, 705, 909, 705)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_b_tunnel_midday_01.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(959, 815)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

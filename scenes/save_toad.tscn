@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/save_toad.gd" id="1_toad"]
+[ext_resource type="SpriteFrames" path="res://assets/mole/mole_frames.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/pip_shadow.gd" id="3_shadow"]
+[ext_resource type="Script" path="res://scripts/pip_reflection.gd" id="4_reflection"]
+[ext_resource type="PackedScene" path="res://assets/creatures/frog/frog_live.glb" id="5_live"]
+[ext_resource type="Texture2D" path="res://assets/creatures/frog/skins/toad_grump.png" id="6_skin"]
+
+[node name="SaveToad" type="Node2D"]
+script = ExtResource("1_toad")
+frame_height = 196.0
+height_factor = 0.8
+conversation = "save_toad_first"
+lines_file = "res://lines/save_toad.txt"
+block_radius = 0.45
+conversation_awake = "save_toad_first"
+live_model = ExtResource("5_live")
+live_model_scale = 3.67
+live_walk_clip = "Armature|walking_man|baselayer"
+live_idle_clip = "Armature|walking_man|baselayer"
+live_breath_bone = "Spine01"
+live_skin = ExtResource("6_skin")
+live_line_thickness = 0.006
+
+[node name="Shadow" type="AnimatedSprite2D" parent="."]
+script = ExtResource("3_shadow")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -93)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+
+[node name="Reflection" type="Node" parent="."]
+script = ExtResource("4_reflection")
+centered = false

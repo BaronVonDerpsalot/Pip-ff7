@@ -1,0 +1,14 @@
+# The save toad's lines (scenes/save_toad_test.tscn). Brainstorm, not canon: placeholder for Mike to rewrite.
+# Same format as slice.txt: "== name" starts a conversation, "Speaker: text" is spoken, (brackets) narrate.
+
+== save_toad_first
+Toad: Oh. Oh! Are you the one I'm meant to remember?
+Toad: Hold still. I'm committing you to memory.
+(The toad stares at Pip very hard. One eye drifts off towards a dragonfly.)
+Toad: ...Got you. Mostly. I'll remember you right about here.
+
+== save_toad_again
+Toad: You again! Or someone very like you.
+Toad: I'll remember this bit too. I've got a good feeling about this bit.
+(The toad stares at Pip very hard, and blinks the wrong eye.)
+Toad: Remembered. Probably.

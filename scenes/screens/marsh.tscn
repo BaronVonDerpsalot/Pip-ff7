@@ -1,16 +1,22 @@
 [gd_scene format=3 uid="uid://6cvlkh74cxp1"]
 [ext_resource type="Script" uid="uid://cde3qib3uf8rc" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/footprints.gd" id="look_footprints"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/marsh_depth.png" id="depth_map"]
+[ext_resource type="Script" path="res://scripts/puddle_splashes.gd" id="look_splashes"]
 [ext_resource type="Texture2D" uid="uid://cf60cr7m26hor" path="res://assets/screens/marsh/marsh_willow_bg.jpg" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
 [ext_resource type="PackedScene" path="res://scenes/mole.tscn" id="mole_scene"]
 [ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
 [ext_resource type="Script" path="res://scripts/mole_music.gd" id="mole_music"]
+[ext_resource type="Script" path="res://scripts/lean_away.gd" id="look_lean"]
 [ext_resource type="Script" uid="uid://bkjufts12mtxn" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/ambient_particles.gd" id="look_ambient"]
 [ext_resource type="Script" uid="uid://jjj01s44urkd" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/fart_mirage.gd" id="look_mirage"]
 [ext_resource type="Texture2D" uid="uid://fijnfs0sek25" path="res://assets/screens/marsh/marsh_occ_layer1_1.png" id="occ_layer1_1"]
 [ext_resource type="Texture2D" uid="uid://ka3lwfj76kvo" path="res://assets/screens/marsh/marsh_occ_layer1_2.png" id="occ_layer1_2"]
 [ext_resource type="Script" uid="uid://cf071nrlbloae" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/post_pass.gd" id="look_post"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_reeds_1.png" id="auto_reeds_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_cattail_1.png" id="auto_cattail_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_1.png" id="auto_bank_1"]
@@ -32,6 +38,7 @@
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_17.png" id="auto_bank_17"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/auto/marsh_bank_18.png" id="auto_bank_18"]
 [ext_resource type="Script" path="res://scripts/screen_motion.gd" id="motion_script"]
+[ext_resource type="Script" uid="uid://de15khvl4ng30" path="res://scripts/screen_fx.gd" id="fx_script"]
 [ext_resource type="Shader" path="res://scripts/motion_water.gdshader" id="motion_water"]
 [ext_resource type="Shader" path="res://scripts/motion_sway.gdshader" id="motion_sway"]
 [ext_resource type="Texture2D" path="res://assets/screens/marsh/motion/plate.png" id="motion_plate"]
@@ -224,6 +231,7 @@ shader_parameter/speed = 0.22
 
 [node name="Marsh" type="Node2D" unique_id=399422856]
 script = ExtResource("1_screen")
+first_visit_conversation = "slice_arrival"
 shadow_dir = Vector2(-0.15, 0.4)
 depth_map = ExtResource("depth_map")
 far_y = 265.0
@@ -384,8 +392,15 @@ position = Vector2(309, 1005)
 texture = ExtResource("motion_sway_23")
 centered = false
 
+[node name="Footprints" type="Node2D" parent="."]
+script = ExtResource("look_footprints")
+
 [node name="World" type="Node2D" parent="." unique_id=1469137363]
 y_sort_enabled = true
+
+[node name="PuddleSplashes" type="Node2D" parent="World"]
+script = ExtResource("look_splashes")
+puddles = Array[Vector4]([Vector4(1262, 930, 78, 26), Vector4(1080, 830, 52, 18), Vector4(870, 700, 46, 15)])
 
 [node name="Pip" parent="World" unique_id=1983619796 instance=ExtResource("4_pip")]
 position = Vector2(1200, 985)
@@ -396,6 +411,9 @@ block_radius = 0.8
 hypnotised = true
 guards = NodePath("../../Exits/FarEnd")
 aside_at = Vector2(1075, 690)
+
+[node name="FartMirage" type="Node2D" parent="World"]
+script = ExtResource("look_mirage")
 
 [node name="MoleMusic" type="Node" parent="."]
 script = ExtResource("mole_music")
@@ -551,9 +569,15 @@ target = NodePath("World/Mole")
 frame_half_width = 200.0
 frame_above_feet = 345.0
 
+[node name="AmbientParticles" type="Node2D" parent="."]
+script = ExtResource("look_ambient")
+
 [node name="WalkArea" type="Polygon2D" parent="." unique_id=404130654]
 color = Color(1, 0.2, 0.2, 0.3)
 polygon = PackedVector2Array(820, 262, 880, 262, 890, 280, 862, 319, 786, 354, 690, 396, 630, 440, 632, 472, 714, 520, 860, 580, 940, 640, 1000, 700, 1133, 744, 1250, 860, 1405, 897, 1759, 1080, 1400, 1080, 1158, 1076, 1007, 945, 883, 839, 806, 765, 748, 695, 658, 642, 580, 575, 513, 522, 465, 470, 500, 425, 590, 390, 700, 340, 780, 300)
+
+[node name="LeanAway" type="Node" parent="."]
+script = ExtResource("look_lean")
 
 [node name="Exits" type="Node2D" parent="." unique_id=608031382]
 
@@ -570,3 +594,8 @@ to_entry = &"near_end"
 position = Vector2(810, 320)
 script = ExtResource("9_entry")
 facing = Vector2(-1, 1)
+
+[node name="PostPass" type="Node" parent="."]
+script = ExtResource("look_post")
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")

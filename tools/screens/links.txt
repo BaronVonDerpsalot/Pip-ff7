@@ -1,0 +1,238 @@
+# Exits between bulk screens (tools/screens/build_bulk.py reads this; recipe: docs/recipes/screens-bulk-wiring.md).
+# One link per line: <screen>:<edge> <screen>:<edge> [guess] [oneway]. Links go both ways.
+# Edges: top (the walk area's far end, not y = 0), bottom, left, right; an optional fraction picks where along
+# that edge when the walk area meets it more than once ("top:0.85" = the piece nearest 85% across).
+# "guess" marks a link read from the Story Room's route text with some guessing, for the Story Room to settle.
+# A link to a screen that isn't built yet is skipped until it is.
+
+# "oneway" after a link: only the first screen gets the exit. Proposals Mike hasn't signed off (new branching screens,
+# docs/story/branching-specs.md, and wide or tall versions) lead out into the chain but nothing leads in: they're
+# reached from the screen index.
+# Opening marsh, from each playable spec's route text (data.json, specs), in story order.
+m1_arrival_morning_01:top m1_sign_morning_01:bottom
+m1_sign_morning_01:top m1_lilypad_pool_morning_01:bottom:0.25
+m1_lilypad_pool_morning_01:top:0.85 m1_light_in_mist_morning_01:bottom
+m1_light_in_mist_morning_01:top m1_light_in_mist_morning_02:bottom
+m1_light_in_mist_morning_02:top m1_deeper_bog_day_01:bottom
+m1_deeper_bog_day_01:top m1_deeper_bog_day_02:bottom
+m1_deeper_bog_day_02:left m1_slippery_gulch_day_01:right
+m1_deeper_bog_day_02:right m1_deeper_bog_day_03:left
+m1_deeper_bog_day_03:top m1_first_tub_day_01:bottom
+m1_first_tub_day_01:right m1_frog_log_afternoon_01:left
+m1_frog_log_afternoon_01:top m1_camp_dawn_01:bottom guess
+m1_camp_dawn_01:top m1_hill_path_dawn_01:bottom
+m1_hill_path_dawn_01:top m1_reed_bridge_day_01:bottom
+m1_reed_bridge_day_01:top m1_reed_bridge_day_02:bottom
+m1_reed_bridge_day_02:left m1_low_branches_day_01:right
+m1_low_branches_day_01:left m1_cornered_stump_day_01:bottom guess
+m1_reed_bridge_day_02:top m1_dark_stretch_day_01:bottom guess
+m1_dark_stretch_day_01:top m1_dark_stretch_day_02:bottom
+m1_dark_stretch_day_02:top h1_approach_afternoon_01:bottom guess
+m1_tub_loop_day_01:left m1_first_tub_day_01:right oneway
+m1_tub_loop_day_01:bottom m1_frog_log_afternoon_01:left oneway
+# The toad's house hangs off somewhere in the marsh; where isn't settled, so for now it's reached from the index.
+m1_toad_house_afternoon_01:top m1_toad_interior_day_01:bottom guess
+
+# Variants: <variant> <base>. The same place painted again (another time or state): it gets the base's exits,
+# leading out only, and isn't entered from the chain (reach it from the screen index).
+variant m1_camp_night_01 m1_camp_dawn_01
+variant m1_frog_log_afternoon_02 m1_frog_log_afternoon_01
+
+# ---- Hub 1 onward (2026-12-10, cloud). The Story Room gives each screen's own edges but not which neighbour a hub
+# lane or a side screen leads to, so nearly all of this is a guess, marked as one. Screens not linked here (most
+# interiors, the festival games and gate, the h1_sq_ side-quest screens' way in, several r12_d_/h2_/r23_d_ side
+# screens) are reached from the screen index until the Story Room places them.
+
+# Hub 1: the courtyard's four lanes, then a ring out to the boardwalk that leaves the village.
+h1_approach_afternoon_01:top h1_courtyard_day_01:bottom
+h1_courtyard_day_01:top h1_courtyard_north_day_01:bottom guess
+h1_courtyard_day_01:left h1_lane_washing_day_01:top guess
+h1_courtyard_day_01:right h1_quiet_signs_day_01:left guess
+h1_quiet_signs_day_01:right h1_frog_homes_day_01:left guess
+h1_frog_homes_day_01:right h1_fairy_nooks_dusk_01:left guess
+h1_fairy_nooks_dusk_01:right h1_marsh_edge_boardwalk_day_01:left guess
+h1_marsh_edge_boardwalk_day_01:top h1_exit_boardwalk_dawn_01:bottom guess
+h1_courtyard_north_day_01:left h1_market_day_01:bottom guess
+h1_market_day_01:top h1_back_jetty_dusk_01:bottom guess
+h1_courtyard_north_day_01:right h1_courtyard_south_afternoon_01:top guess
+h1_courtyard_south_afternoon_01:bottom h1_squirrel_tree_day_01:bottom guess
+h1_lane_washing_day_01:bottom h1_lane_barrels_day_01:right guess
+h1_lane_barrels_day_01:bottom h1_bandstand_day_01:bottom guess
+# Hub 1 side quests, among themselves.
+h1_sq_tadpole_reeds_day_01:left h1_sq_tadpole_reeds_day_02:bottom
+h1_sq_tadpole_reeds_day_01:right h1_sq_tadpole_reeds_day_03:bottom
+h1_sq_tadpole_reeds_day_01:top h1_sq_bunting_reeds_day_01:bottom guess
+h1_sq_bunting_reeds_day_01:top h1_sq_bunting_tree_day_01:bottom guess
+h1_sq_drying_frames_day_01:right h1_sq_reed_bed_day_01:left guess
+h1_sq_drying_frames_day_01:left h1_sq_squirrel_nest_day_01:left guess
+
+# Road from hub 1 to hub 2: a fork into three routes that meet again on the flats.
+h1_exit_boardwalk_dawn_01:top r12_leave_morning_01:bottom
+r12_leave_morning_01:top r12_leave_midday_01:bottom
+r12_leave_midday_01:top r12_fork_morning_01:bottom
+r12_fork_morning_01:left r12_a_causeway_morning_01:right
+r12_a_causeway_morning_01:top r12_a_causeway_midday_01:bottom
+r12_a_causeway_midday_01:top r12_a_causeway_afternoon_01:bottom
+r12_a_causeway_afternoon_01:top r12_a_tower_stump_dusk_01:bottom
+r12_a_tower_stump_dusk_01:top r12_a_boulder_door_afternoon_01:bottom
+r12_a_boulder_door_afternoon_01:top r12_a_causeway_night_01:bottom
+r12_a_causeway_night_01:top r12_flats_low_morning_01:bottom:0.2
+r12_fork_morning_01:top r12_b_wood_edge_morning_01:bottom
+r12_b_wood_edge_morning_01:top r12_b_root_bridges_midday_01:bottom
+r12_b_root_bridges_midday_01:top r12_b_dark_hollow_day_01:bottom
+r12_b_dark_hollow_day_01:top r12_b_sock_trees_afternoon_01:bottom
+r12_b_sock_trees_afternoon_01:top r12_b_giant_trunk_dusk_01:bottom
+r12_b_giant_trunk_dusk_01:top r12_b_wood_exit_morning_01:bottom
+r12_b_wood_exit_morning_01:top r12_flats_low_morning_01:bottom:0.5
+r12_fork_morning_01:right r12_c_lily_flats_morning_01:left
+r12_c_lily_flats_morning_01:top r12_c_lily_gap_midday_01:bottom
+r12_c_lily_gap_midday_01:top r12_c_lily_tubs_dusk_01:bottom
+r12_c_lily_tubs_dusk_01:top r12_c_lily_rain_afternoon_01:bottom
+r12_c_lily_rain_afternoon_01:top r12_c_upside_pool_night_01:bottom
+r12_c_upside_pool_night_01:top r12_c_lily_murk_morning_01:bottom
+r12_c_lily_murk_morning_01:top r12_flats_low_morning_01:bottom:0.8
+r12_flats_low_morning_01:top r12_flats_rush_midday_01:bottom guess
+r12_flats_rush_midday_01:top r12_flats_tideline_morning_01:bottom guess
+r12_flats_tideline_morning_01:top r12_flats_sluice_afternoon_01:bottom guess
+r12_flats_sluice_afternoon_01:top r12_d_camp_night_01:bottom guess
+r12_d_camp_night_01:top h2_entrance_morning_01:bottom guess
+r12_d_shipwreck_day_01:top r12_d_shipwreck_hold_day_01:bottom
+
+# Hub 2: the split gate, flooded half left, beached half right, sluice house up the channel.
+h2_entrance_morning_01:top h2_split_afternoon_01:bottom guess
+h2_split_afternoon_01:left h2_drowned_lane_morning_01:bottom
+h2_drowned_lane_morning_01:top h2_drowned_rooftops_day_01:bottom guess
+h2_drowned_rooftops_day_01:top h2_drowned_market_day_01:left guess
+h2_drowned_market_day_01:right h2_drowned_square_night_01:bottom guess
+h2_split_afternoon_01:right h2_beached_lane_morning_01:bottom
+h2_beached_lane_morning_01:top h2_beached_underside_day_01:bottom guess
+h2_beached_underside_day_01:top h2_beached_channel_door_day_01:bottom guess
+h2_beached_channel_door_day_01:top h2_beached_boots_afternoon_01:bottom guess
+h2_split_afternoon_01:top h2_sluice_house_day_01:bottom
+h2_sluice_house_day_01:top h2_sluice_interior_day_01:bottom
+h2_rope_walkways_day_01:top h2_tide_bell_dusk_01:bottom guess
+h2_rope_walkways_day_01:right h2_floating_hut_day_01:left guess
+h2_floating_hut_day_01:right h2_breathing_mud_morning_01:left guess
+h2_breathing_mud_morning_01:right h2_boatyard_day_01:left guess
+h2_restored_dusk_01:top r23_leave_morning_01:bottom
+
+# Road from hub 2 to hub 3: another three-way fork, meeting at the garden wall.
+r23_leave_morning_01:top r23_mud_to_grass_midday_01:bottom
+r23_mud_to_grass_midday_01:top r23_fork_morning_01:bottom
+r23_fork_morning_01:left r23_a_orchard_morning_01:right
+r23_a_orchard_morning_01:top r23_a_orchard_wilted_midday_01:bottom
+r23_a_orchard_wilted_midday_01:top r23_a_orchard_overgrown_afternoon_01:bottom
+r23_a_orchard_overgrown_afternoon_01:top r23_a_press_house_day_01:bottom
+r23_a_press_house_day_01:top r23_a_orchard_night_01:bottom
+r23_a_orchard_night_01:top r23_wall_approach_morning_01:left
+r23_fork_morning_01:top r23_b_tunnel_mouth_morning_01:bottom
+r23_b_tunnel_mouth_morning_01:top r23_b_tunnel_midday_01:bottom
+r23_b_tunnel_midday_01:top r23_b_tunnel_blocked_afternoon_01:bottom
+# r23_b_clearing_day_01 is out of the chain until it is re-masked: SAM found only the dirt strip at the back, so
+# its four exits sat on top of each other and Pip bounced (2026-12-10). Put these back after the re-mask.
+# r23_b_tunnel_blocked_afternoon_01:top r23_b_clearing_day_01:bottom
+# r23_b_tunnel_midday_01:left r23_b_clearing_day_01:left guess
+# r23_b_clearing_day_01:top r23_b_grey_tunnel_dusk_01:bottom
+# r23_b_clearing_day_01:right r23_d_fungus_lantern_dusk_01:left guess
+r23_b_grey_tunnel_dusk_01:top r23_b_tunnel_exit_morning_01:bottom
+r23_b_tunnel_exit_morning_01:top r23_wall_approach_morning_01:bottom
+r23_fork_morning_01:right r23_c_terraces_morning_01:left
+r23_c_terraces_morning_01:top r23_c_terraces_collapsed_midday_01:bottom
+r23_c_terraces_collapsed_midday_01:top r23_c_terraces_wilt_afternoon_01:bottom
+r23_c_terraces_wilt_afternoon_01:top r23_c_scarecrows_dusk_01:bottom
+r23_c_scarecrows_dusk_01:top r23_wall_approach_morning_01:right
+r23_wall_wilt_afternoon_01:right r23_vine_gap_day_01:left guess
+r23_d_shed_day_01:right r23_d_marrow_tunnel_afternoon_01:left guess
+
+# Side routes, from their route text and Story Room order (2026-12-10, cloud). Only links that don't land on an
+# edge another link already uses; dead-end side screens and interiors whose door isn't placed stay on the index.
+r12_d_ferry_crossing_afternoon_01:top r12_d_fungus_shadow_day_01:left guess
+h2_sluice_gate_side_morning_01:right h2_sluice_gate_night_01:left guess
+h2_sluice_gate_night_01:right h2_rope_walkways_day_01:left guess
+r23_d_marrow_tunnel_afternoon_01:right r23_d_overgrown_cart_day_01:bottom guess
+r23_d_overgrown_cart_day_01:top r23_d_wilted_flower_bridge_day_01:left guess
+r23_d_wilted_flower_bridge_day_01:right r23_d_camp_night_01:bottom guess
+
+# Variants for hub 1 onward.
+variant h1_approach_dusk_01 h1_approach_afternoon_01
+variant h1_courtyard_dusk_01 h1_courtyard_day_01
+variant h1_courtyard_night_01 h1_courtyard_day_01
+variant h1_hyp_courtyard_night_01 h1_courtyard_day_01
+variant h1_after_courtyard_dawn_01 h1_courtyard_day_01
+variant h1_festival_dusk_01 h1_courtyard_day_01
+variant h1_festival_dusk_02 h1_courtyard_day_01
+variant h1_festival_night_01 h1_courtyard_day_01
+variant h1_hyp_festival_night_01 h1_courtyard_day_01
+variant h1_lane_washing_dusk_01 h1_lane_washing_day_01
+variant h1_hyp_lane_night_01 h1_lane_washing_day_01
+variant h1_hyp_bandstand_night_01 h1_bandstand_day_01
+variant h1_hyp_pond_edge_night_01 h1_quiet_signs_day_01
+variant h1_hyp_village_edge_night_01 h1_back_jetty_dusk_01
+variant r12_fork_dusk_01 r12_fork_morning_01
+variant r12_flats_high_afternoon_01 r12_flats_low_morning_01
+variant r12_d_murk_pit_night_01 r12_d_murk_pit_day_01
+variant r12_d_camp_dawn_01 r12_d_camp_night_01
+variant h2_split_dusk_01 h2_split_afternoon_01
+variant h2_restored_morning_01 h2_split_afternoon_01
+variant h2_drowned_lane_dusk_01 h2_drowned_lane_morning_01
+variant h2_drowned_lane_rain_afternoon_01 h2_drowned_lane_morning_01
+variant h2_beached_lane_midday_01 h2_beached_lane_morning_01
+variant h2_beached_lane_dusk_01 h2_beached_lane_morning_01
+variant h2_sluice_house_dusk_01 h2_sluice_house_day_01
+variant h2_restored_sluice_day_01 h2_sluice_house_day_01
+variant h2_pair1_high_day_01 h2_pair1_low_day_01
+variant h2_pair2_high_day_01 h2_pair2_low_day_01
+variant r23_fork_dusk_01 r23_fork_morning_01
+variant r23_a_orchard_dusk_01 r23_a_orchard_morning_01
+variant r23_c_terraces_top_dusk_01 r23_c_terraces_morning_01
+variant r23_d_overgrown_cart_night_01 r23_d_overgrown_cart_day_01
+variant r23_vine_gap_grown_day_01 r23_vine_gap_day_01
+variant r23_d_camp_dawn_01 r23_d_camp_night_01
+variant r12_d_murk_pit_night_01 r12_d_murk_pit_day_01
+
+# ---- Leftover screens (2026-12-10, cloud). Every link below is a guess from the paintings, the Story Room order and
+# docs/story/branching-specs.md; each is marked as one. The branching ones are proposals Mike hasn't signed off, so
+# they use oneway: they lead into the chain, nothing in the chain leads to them (reach them from the screen index).
+# Interiors and dead-end side screens get one way back out, to the screen they most likely hang off; the parents
+# have no door yet, so they are reached from the index until the Story Room places them.
+
+# Hub 1 round the back (branching-specs: barrels right -> behind the huts -> fairy nooks).
+h1_behind_huts_day_01:left h1_lane_barrels_day_01:right guess oneway
+h1_behind_huts_day_01:right h1_fairy_nooks_dusk_01:left guess oneway
+# Festival: games stalls left to right, then the gate (bottom from the festival, top out onto the boardwalk).
+h1_festival_games_dusk_01:left h1_festival_dusk_01:right guess oneway
+h1_festival_games_dusk_01:right h1_festival_gate_dusk_01:bottom guess
+h1_festival_gate_dusk_01:top h1_exit_boardwalk_dawn_01:bottom guess oneway
+# Hut interiors: the round thatched huts on the washing lane.
+h1_hut_interior_day_01:bottom h1_lane_washing_day_01:bottom guess oneway
+h1_hut_interior_night_01:bottom h1_lane_washing_day_01:bottom guess oneway
+# Hub 2: the high crossing over the jammed gate (rope walkways in, ladder down to the beached lane), interiors, lookout.
+h2_gate_crossing_day_01:left h2_rope_walkways_day_01:top guess oneway
+h2_gate_crossing_day_01:right h2_beached_lane_morning_01:bottom guess oneway
+h2_drowned_interior_day_01:bottom h2_drowned_lane_morning_01:bottom guess oneway
+h2_beached_interior_day_01:bottom h2_beached_lane_morning_01:bottom guess oneway
+h2_tallest_hut_night_01:bottom h2_floating_hut_day_01:right guess oneway
+h2_lookout_dusk_01:bottom h2_boatyard_day_01:bottom guess oneway
+h2_boatyard_day_01:right h2_pair1_low_day_01:left guess
+h2_pair1_low_day_01:right h2_pair2_low_day_01:left guess
+# Road 1 to 2: the wood meets the causeway (branching-specs), and the d-side screens off the flats.
+r12_ab_overlook_midday_01:left r12_b_root_bridges_midday_01:top guess oneway
+r12_ab_overlook_midday_01:top r12_b_dark_hollow_day_01:bottom guess oneway
+r12_ab_overlook_midday_01:right r12_a_causeway_midday_01:top guess oneway
+r12_d_tub_nest_afternoon_01:bottom r12_flats_tideline_morning_01:bottom guess oneway
+r12_d_murk_pit_day_01:bottom r12_flats_tideline_morning_01:bottom guess oneway
+r12_d_murk_pit_day_01:top r12_d_camp_night_01:bottom guess oneway
+r12_d_wrong_lights_dusk_01:bottom r12_flats_sluice_afternoon_01:bottom guess oneway
+r12_d_ferry_hut_interior_day_01:bottom r12_d_ferry_crossing_afternoon_01:bottom guess oneway
+# Squirrels' treetop post: up the rope ladder from the marsh near the low branches.
+m1_treetop_post_day_01:bottom m1_low_branches_day_01:right guess oneway
+# Road 2 to 3 side screens.
+r23_d_greenhouse_day_01:bottom r23_d_shed_day_01:left guess oneway
+r23_d_shed_interior_day_01:bottom r23_d_shed_day_01:right guess oneway
+r23_d_well_day_01:bottom r23_d_wilted_flower_bridge_day_01:left guess oneway
+r23_d_fungus_lantern_dusk_01:left r23_d_wilted_flower_bridge_day_01:right guess oneway
+# Hub 3 (branching-specs): the gate on the left is the vine gap's far side; vine bridge to the bean shed; wilted corner on top.
+h3_garden_square_day_01:left r23_vine_gap_day_01:right guess oneway
+h3_garden_square_day_01:right h3_vine_bridge_day_01:left guess
+h3_vine_bridge_day_01:right h3_bean_shed_day_01:left guess
+h3_garden_square_day_01:top h3_wilted_corner_day_01:bottom guess

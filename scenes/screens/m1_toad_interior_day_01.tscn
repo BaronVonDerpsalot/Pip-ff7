@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_toad_interior_day_01/m1_toad_interior_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_toad_interior_day_01/m1_toad_interior_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="M1ToadInteriorDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 554.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 156.6
+metadata/bulk = true
+metadata/story_id = "m1_toad_interior_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1006, 942)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(242, 927, 248, 933, 258, 934, 326, 917, 347, 930, 363, 929, 373, 937, 410, 947, 430, 935, 443, 948, 438, 959, 440, 965, 461, 959, 470, 983, 496, 986, 508, 997, 516, 993, 513, 966, 528, 954, 533, 915, 540, 903, 545, 901, 553, 907, 554, 927, 560, 932, 565, 929, 565, 912, 570, 906, 591, 901, 598, 890, 630, 875, 650, 859, 691, 862, 701, 872, 719, 876, 725, 882, 726, 895, 712, 905, 707, 917, 690, 921, 658, 917, 636, 924, 633, 938, 623, 944, 576, 944, 547, 958, 549, 981, 559, 984, 580, 975, 585, 980, 579, 996, 584, 1007, 607, 1018, 631, 1020, 659, 1037, 665, 1034, 660, 1020, 660, 1006, 665, 1000, 689, 990, 711, 992, 726, 982, 744, 995, 759, 987, 789, 1000, 798, 1021, 796, 1033, 784, 1041, 783, 1050, 775, 1057, 776, 1065, 791, 1067, 809, 1045, 818, 1043, 827, 1050, 824, 1072, 830, 1080, 846, 1071, 854, 1080, 922, 1080, 937, 1063, 953, 1080, 1268, 1080, 1274, 1069, 1300, 1063, 1305, 1036, 1310, 1031, 1329, 1037, 1349, 1033, 1354, 1025, 1351, 1009, 1356, 1004, 1376, 1007, 1389, 1015, 1420, 1008, 1424, 1000, 1419, 990, 1436, 976, 1432, 952, 1444, 942, 1480, 937, 1505, 949, 1511, 963, 1522, 962, 1542, 970, 1546, 950, 1557, 936, 1566, 932, 1565, 926, 1548, 912, 1547, 905, 1580, 877, 1607, 885, 1619, 874, 1630, 874, 1644, 888, 1664, 884, 1674, 893, 1686, 893, 1699, 901, 1710, 893, 1712, 873, 1672, 862, 1661, 846, 1645, 838, 1649, 829, 1669, 820, 1669, 814, 1663, 810, 1629, 814, 1587, 805, 1583, 829, 1588, 844, 1580, 850, 1538, 853, 1516, 848, 1511, 843, 1512, 829, 1479, 814, 1469, 819, 1457, 840, 1428, 842, 1419, 834, 1418, 827, 1428, 812, 1446, 808, 1448, 802, 1399, 784, 1397, 765, 1405, 737, 1403, 724, 1370, 724, 1352, 718, 1317, 716, 1301, 706, 1281, 702, 1255, 677, 1244, 674, 1234, 689, 1227, 690, 1214, 672, 1196, 671, 1179, 677, 1159, 665, 1116, 662, 1108, 652, 1082, 638, 1055, 643, 1036, 634, 1030, 626, 1044, 601, 1042, 537, 919, 534, 893, 538, 896, 625, 888, 631, 863, 633, 861, 640, 866, 650, 861, 655, 810, 665, 720, 664, 711, 667, 698, 684, 669, 676, 653, 690, 635, 682, 583, 700, 567, 719, 550, 717, 543, 722, 545, 757, 536, 804, 528, 810, 516, 808, 502, 791, 362, 789, 341, 809, 342, 815, 389, 851, 397, 850, 407, 841, 419, 840, 434, 853, 435, 871, 427, 877, 403, 875, 385, 900, 366, 907, 342, 903, 316, 881, 284, 897, 275, 908, 245, 916)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(775, 1024, 1355, 1024, 1355, 1080, 775, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_toad_house_afternoon_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1065, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

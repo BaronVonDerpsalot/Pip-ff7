@@ -19,6 +19,23 @@ extends Node2D
 ## move from the middle of the view before it follows: FF7's scrolling screens keep him near the middle.
 @export var camera_smoothing := 4.0
 @export var camera_dead_zone := 0.12
+## How steeply the camera looks down at live 3D characters on this screen (Pip, live villagers), in degrees above
+## the ground: 22 matches the sprite renders; raise it for a screen painted from higher up. Feet stay put.
+## Changing it while the game runs (the Remote tree) re-aims Pip and the live villagers at once, for tuning by eye.
+@export_range(0.0, 89.0, 0.5) var camera_elevation := PipLive3D.ELEVATION:
+	set(value):
+		camera_elevation = value
+		if is_inside_tree():
+			for n: Node in get_tree().get_nodes_in_group(&"villagers") + [get_node_or_null(^"World/Pip")]:
+				var live := n.get_node_or_null(^"Live3D") if n else null
+				if live and "elevation" in live:
+					live.set(&"elevation", value)
+## Whether the ground here is soft enough for Pip to sink into when left alone (his escalating idles, Pip.sink_after).
+## Off where he stands on something hard, like the boardwalk's planks: he stops at lying down.
+@export var soft_ground := true
+## A conversation (in res://lines/slice.txt) that plays the first time Pip arrives here, with Pip held still,
+## such as his arrival lines. It plays once per game: a story flag "heard_<conversation>" remembers it.
+@export var first_visit_conversation := ""
 
 ## The view the game draws (project settings: 1920x1080).
 const VIEW := Vector2(1920, 1080)
@@ -139,6 +156,9 @@ func _follow(snap: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_walk_area"):
 		_show_guides(not walk_area.visible)
+	# A bulk screen (tools/screens/build_bulk.py) goes back to the screen index on Esc.
+	elif event.is_action_pressed("ui_cancel") and get_meta("bulk", false):
+		get_tree().change_scene_to_file("res://scenes/screens/index.tscn")
 
 
 func _physics_process(_delta: float) -> void:
@@ -152,20 +172,41 @@ func _physics_process(_delta: float) -> void:
 			return
 
 
-## Puts Pip at the entry point he came through, and holds him still until the fade-in ends.
+## Puts Pip at the entry point he came through (or where a loaded save left him), and holds him still until
+## the fade-in ends. Then the screen counts as visited, and coming through an exit autosaves (SaveGame).
 func _arrive() -> void:
+	var resume := SaveGame.take_arrival(scene_file_path)
 	var entry_name := ScreenChanger.take_entry()
-	if entry_name == &"":
-		return
-	var entry := get_node_or_null("Entries/" + entry_name) as ScreenEntry
-	if entry == null:
-		push_warning("%s has no entry point %s; Pip stays at his start." % [name, entry_name])
-	else:
-		pip.arrive_at(pip.get_parent().to_local(entry.global_position), entry.facing)
+	if not resume.is_empty():
+		pip.arrive_at(resume["position"], resume["heading"])
+	elif entry_name != &"":
+		var entry := get_node_or_null("Entries/" + entry_name) as ScreenEntry
+		if entry == null:
+			push_warning("%s has no entry point %s; Pip stays at his start." % [name, entry_name])
+		else:
+			pip.arrive_at(pip.get_parent().to_local(entry.global_position), entry.facing)
+	GameState.mark_visited(scene_file_path)
 	if ScreenChanger.busy:
 		pip.process_mode = Node.PROCESS_MODE_DISABLED
 		await ScreenChanger.arrived
 		pip.process_mode = Node.PROCESS_MODE_INHERIT
+	if entry_name != &"" and resume.is_empty():
+		SaveGame.autosave(self)
+	_first_visit_talk()
+
+
+func _first_visit_talk() -> void:
+	var flag := "heard_" + first_visit_conversation
+	if first_visit_conversation == "" or GameState.get_flag(flag):
+		return
+	# Along the top when Pip stands in the lower half, so the box doesn't cover him (as Villager does).
+	var box := DialogueBox.open(get_tree(), first_visit_conversation, pip.global_position.y > VIEW.y * 0.5)
+	if box == null:
+		return
+	GameState.set_flag(flag)
+	pip.talking = true
+	await box.finished
+	pip.talking = false
 
 
 func _show_guides(on: bool) -> void:

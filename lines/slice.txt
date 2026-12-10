@@ -1,23 +1,62 @@
 # The slice's lines (BRIEF, "How it is made"). Game code reads them from here; never write lines in code.
-# Brainstorm, not canon, until the Story Room marks them canon.
+# Brainstorm, not canon, until the Story Room marks them canon. Drafted in docs/story/dialogue-draft-slice.md,
+# which also tags each line with a portrait expression and a babble mood (not read by the game yet).
 #
 # A line starting "== name" starts a conversation; the game asks for it by that name.
 # "Speaker: text" is a spoken line. A line in (brackets) is narration, with no speaker.
 # Blank lines and lines starting # are ignored.
+# A word in {braces} is shown without them and, if it was recorded as a kept word, spoken unmangled by
+# the babble voice (docs/audio/voice-scripts.md).
+
+== slice_arrival
+(Pip is mid-step. The step lands with a squelch.)
+Pip: …That's not grass.
+(Mist to the knees. Reeds taller than him. Pools as still as glass. And somewhere, a tune nobody is playing.)
+Pip: Ooh. Ooooh. It's WET. Everything's a bit wet. Even the air is wet!
+Pip: Is any of it ice cream? …It's not ice cream. That's fine. That's FINE.
+(The reeds sway. They sound like someone humming under their breath.)
+Pip: Humming! In the Mouldworks you'd get a clonk on the head for that. Here the whole place is at it!
+Pip: Hoiiiiiii!
+Pip: HELLO!?!
 
 == mole_hypnotised
-Mole: ...the reeds hum. Can you hear them humming?
-(Pip waves a paw in front of the mole's goggles. He doesn't blink.)
-Mole: Mustn't go on. The humming says stay. Stay and listen.
-Mole: Stay... and listen...
+(A mole in brass goggles stands square in the path, tapping a bent pipe with a spanner. Tink. Tink. ...Tink. Always just off the beat.)
+Pip: Hoiiiiiii!
+(Tink. ...Tink.)
+Pip: HELLO!?!
+Mole: Wrong. It's wrong. It goes like this.
+(Tink. ...Tink. It doesn't go like that.)
+(Pip waves a paw in front of the goggles. Behind the glass, something purple turns slowly round and round.)
+Pip: You've got a swirl in your eyes. Did you know you've got a swirl in your eyes?
+Mole: Nobody past. Not till it's fixed.
+Pip: You look just like a friend of mine! Old Mole. He chips frost off the pipes and makes lollies out of it.
+Mole: Wrong. Wrong. It goes like this.
+Pip: ...He was better at listening, though.
 (Whatever has hold of him, talking won't break it.)
+Pip: Last time something was this stuck, I farted on a king.
+Pip: That was a king, though. This is a nice mole. Probably nice. Under the swirl.
+
+== mole_hypnotised_again
+(Tink. ...Tink.)
+Mole: Nobody past.
+Pip: I'm going to have to, aren't I. I'm really sorry in advance.
 
 == mole_wakes
 (The smell arrives. The mole's goggles fog over from the inside.)
+(Something purple leaves him in a little puff, like a sneeze going the wrong way, and drifts off toward the horizon.)
 Mole: Hrrk. What. Who's boiling cabbages in my— oh.
+Pip: SORRY! Sorry. I'm so sorry. You were swirly and you wouldn't move and it's the only trick I've got.
 Mole: Oh, that's dreadful. That's genuinely dreadful.
-Mole: ...The humming's gone. How long was I standing here?
+Mole: ...The tapping's stopped. Why was I tapping? How long was I standing here?
+Pip: Ages! You said it was wrong. It wasn't wrong. It was a nice tune.
 Mole: Never mind. Go on, get past. I'm going to stand somewhere with wind.
 
 == mole_awake
 Mole: I'm still upwind of you. I'd like to keep it that way.
+Pip: My friend Old Mole would like you. He's grumpy too, but nicely.
+Mole: Old Mole? Never heard of him. Sounds like a sensible sort.
+Mole: Mind how you go, {peach}. And mind the wind.
+
+== slice_end
+Pip: Right, feet. We're going in. You'll dry. Probably.
+Pip: She's out there somewhere. Further on. Always further on.

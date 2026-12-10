@@ -8,6 +8,10 @@ extends Node
 ##
 ## Made for a Meshy model with a Mixamo rig: a walk clip loops, and since Meshy packs have no idle, the idle
 ## holds a clip's first frame and breathes on the spine (as the rendered sheets did).
+##
+## Kit creatures (assets/creatures/<name>, Villager's `creature`) come in too: their clips and bones have other
+## names, which are found by looking (any clip with "walk" in it, Spine01, Head); a model with no rig or clips
+## just turns. They can also take a skin, a tint, a bone build and props on bones.
 
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
@@ -17,6 +21,15 @@ const GRAIN_TEX := preload("res://assets/pip/live3d/pip_paper_grain_320.png")
 
 ## Pip's frame (pip_live3d.gd): 320px at orthographic size 6.4, feet at pixel (160, 276).
 const PIP_FRAME := 320.0
+
+## The camera's elevation in degrees (Screen.camera_elevation), as for Pip. Set it before adding him, or any time after.
+var elevation := PipLive3D.ELEVATION:
+	set(value):
+		elevation = value
+		if _camera:
+			PipLive3D.pose_camera(_camera, elevation, _grow)
+var _camera: Camera3D
+var _grow := 1.0
 
 ## The model, from Meshy (a .glb with a Mixamo rig).
 var model: PackedScene
@@ -44,6 +57,15 @@ var eyes := PackedVector3Array()
 var eyes_facing := PackedVector3Array()
 var eye_size := 0.1
 var eye_bone := "mixamorig_Head"
+## Kit options. fit_height, when above 0, sets model_scale so the model stands this tall (in this viewport's
+## units) and puts its lowest point on the ground. skin replaces the model's base colour (same UVs), tint
+## multiplies over it, bone_scales maps bone names to pose scales (a build), and props are
+## [PackedScene, bone, offset, size], with offset and size in the creature's heights.
+var fit_height := 0.0
+var skin: Texture2D
+var tint := Color.WHITE
+var bone_scales := {}
+var props: Array = []
 
 var frames: SpriteFrames
 var viewport: SubViewport
@@ -78,19 +100,42 @@ func _ready() -> void:
 	camera.near = 0.5
 	camera.far = 80.0
 	viewport.add_child(camera)
-	camera.look_at_from_position(PipLive3D.CAMERA_AT * grow, PipLive3D.CAMERA_LOOKS_AT * grow, Vector3.UP)
+	PipLive3D.pose_camera(camera, elevation, grow)
+	_camera = camera
+	_grow = grow
 
 	_model = model.instantiate() as Node3D
-	_model.scale = Vector3.ONE * model_scale
 	viewport.add_child(_model)
+	if fit_height > 0.0:
+		var box := _bounds(_model)
+		model_scale = fit_height / maxf(box.size.y, 0.001)
+		_model.position.y = -box.position.y * model_scale
+	_model.scale = Vector3.ONE * model_scale
 	_anim = _find(_model, "AnimationPlayer") as AnimationPlayer
 	_skeleton = _find(_model, "Skeleton3D") as Skeleton3D
 	if _skeleton:
+		breath_bone = _first_bone([breath_bone, "Spine01", "Spine1", "Spine"])
+		eye_bone = _first_bone([eye_bone, "Head"])
 		_breath_idx = _skeleton.find_bone(breath_bone)
-	for clip: StringName in _anim.get_animation_list():
-		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	_dress(_model)
+	if _anim:
+		_find_clips()
+		for clip: StringName in _anim.get_animation_list():
+			var a := _anim.get_animation(clip)
+			a.loop_mode = Animation.LOOP_LINEAR
+			# A build is set on the pose once, so the clips mustn't key scale over it (as the market crowd).
+			if not bone_scales.is_empty():
+				for t in range(a.get_track_count() - 1, -1, -1):
+					if a.track_get_type(t) == Animation.TYPE_SCALE_3D:
+						a.remove_track(t)
+		_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	if _skeleton:
+		for bone: String in bone_scales:
+			var i := _skeleton.find_bone(bone)
+			if i >= 0:
+				_skeleton.set_bone_pose_scale(i, bone_scales[bone])
+	_dress(_model, skin, tint)
+	for p: Array in props:
+		_attach(p)
 
 	var quad := MeshInstance3D.new()
 	var mesh := QuadMesh.new()
@@ -114,9 +159,15 @@ func _ready() -> void:
 	step(Vector2.DOWN, "idle", 1.0, 0.0)
 
 
-## Gives the sprite frames one frame, this viewport, under every animation name the sprite uses.
+## Gives the sprite frames one frame, this viewport, under every animation name the sprite uses. With no
+## sheets to copy the names from (a kit creature), the villager's idle and walk names are used.
 func make_frames(like: SpriteFrames) -> SpriteFrames:
-	for anim in like.get_animation_names():
+	var names := like.get_animation_names() if like != null else PackedStringArray()
+	if names.is_empty():
+		for dir: String in ["right", "downright", "down", "upright", "up"]:
+			names.append("idle_" + dir)
+			names.append("walk_" + dir)
+	for anim in names:
 		if not frames.has_animation(anim):
 			frames.add_animation(anim)
 			frames.add_frame(anim, viewport.get_texture())
@@ -130,6 +181,10 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	if heading.length() > 0.01:
 		_yaw = rotate_toward(_yaw, atan2(heading.x, heading.y), turn_speed * delta)
 	_model.rotation.y = _yaw
+	if _anim == null:
+		_boil(floorf(_time))
+		_time += delta * idle_fps
+		return
 
 	var clip := walk_clip if gait == "walk" else idle_clip
 	if clip != _clip:
@@ -222,15 +277,19 @@ func _boil(boil: float) -> void:
 	_ink_mat.set_shader_parameter("seed", boil)
 
 
-## Replaces Meshy's material with Pip's toon fill over its own base colour, with the hull lines.
-func _dress(node: Node) -> void:
+## Replaces Meshy's material with Pip's toon fill over its own base colour (or the skin, tinted), with the hull
+## lines.
+func _dress(node: Node, with_skin: Texture2D = null, with_tint := Color.WHITE) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i)
 			var mat := ShaderMaterial.new()
 			mat.shader = TOON
-			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
+			mat.set_shader_parameter("base_colour", with_tint)
+			if with_skin:
+				mat.set_shader_parameter("base_tex", with_skin)
+			elif src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
 				mat.set_shader_parameter("base_tex", (src as BaseMaterial3D).albedo_texture)
 			else:
 				mat.set_shader_parameter("use_texture", false)
@@ -241,7 +300,69 @@ func _dress(node: Node) -> void:
 			mat.next_pass = _hull_mat
 			mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
-		_dress(child)
+		_dress(child, with_skin, with_tint)
+
+
+## The model's clips by name, or found: Meshy kit packs name their one walk "Armature|walking_man|baselayer".
+func _find_clips() -> void:
+	var clips := _anim.get_animation_list()
+	if clips.is_empty():
+		_anim = null
+		return
+	if not _anim.has_animation(walk_clip):
+		walk_clip = clips[0]
+		for c in clips:
+			if "walk" in c.to_lower():
+				walk_clip = c
+				break
+	if not _anim.has_animation(idle_clip):
+		idle_clip = walk_clip
+
+
+func _first_bone(names: Array) -> String:
+	for n: String in names:
+		if _skeleton.find_bone(n) >= 0:
+			return n
+	return names[0]
+
+
+## Puts a prop on a bone. The bone's space carries the armature's own scale, so the size and offset (in the
+## creature's heights) are turned into the bone's units, as the market crowd test does.
+func _attach(p: Array) -> void:
+	if _skeleton == null or _skeleton.find_bone(p[1]) < 0:
+		push_warning("VillagerLive3D: no bone %s for a prop" % p[1])
+		return
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = p[1]
+	_skeleton.add_child(ba)
+	var prop := (p[0] as PackedScene).instantiate() as Node3D
+	ba.add_child(prop)
+	var height := _bounds(_model).size.y if fit_height <= 0.0 else fit_height
+	var k := height / _skeleton.global_transform.basis.get_scale().y
+	prop.scale = Vector3.ONE * float(p[3]) * k
+	prop.position = (p[2] as Vector3) * k
+	_dress(prop)
+
+
+## The model's meshes' box, in the viewport's space (scale and position as they are now). A skinned mesh is
+## placed by its skin at rest, not by its node: the kit's meshes sit under a 0.01 armature with binds that
+## undo it, so the node alone gives a box a hundred times too small.
+func _bounds(node: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		var place := mi.global_transform
+		var skel := mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if mi.skin != null and skel != null and mi.skin.get_bind_count() > 0:
+			var bone := mi.skin.get_bind_bone(0)
+			if bone < 0:
+				bone = skel.find_bone(mi.skin.get_bind_name(0))
+			if bone >= 0:
+				place = skel.global_transform * skel.get_bone_global_rest(bone) * mi.skin.get_bind_pose(0)
+		var b := place * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
 
 
 func _find(node: Node, type: String) -> Node:

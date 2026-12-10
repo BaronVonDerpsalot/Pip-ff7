@@ -2,7 +2,8 @@ class_name PipLive3D
 extends Node
 ## Pip as a live 3D model instead of rendered sprite sheets (DECISIONS 2026-11-30; recipes/pip-blender.md,
 ## "Live 3D Pip"). Renders assets/pip/live3d/pip_live.glb in its own 320x320 transparent viewport, framed
-## exactly like the sprite renders (orthographic, 22 degrees of elevation, feet at frame pixel (160, 276)),
+## exactly like the sprite renders (orthographic, 22 degrees of elevation by default, the screen's
+## camera_elevation if it sets another, feet at frame pixel (160, 276)),
 ## and hands that viewport to Pip's sprite as every animation's only frame. So his light tint, depth
 ## occlusion, shadow and reflection, which all work from his sprite's frame, keep working unchanged.
 ## He turns smoothly to any angle; the animation still steps at the sprite loops' frame rates.
@@ -21,6 +22,12 @@ const FRAME := 320
 const ORTHO_SIZE := 6.4
 const CAMERA_AT := Vector3(0.0, 9.992, 18.544)
 const CAMERA_LOOKS_AT := Vector3(0.0, 2.14, -0.866)
+## That camera's elevation in degrees, and how far it sits from the point it looks at.
+const ELEVATION := 22.0
+const CAMERA_DISTANCE := 20.94
+## How far above the frame's centre his feet sit, in world units along the camera's up: (276 - 160) px at
+## 50 px a unit. Kept at every elevation, so his feet stay at frame pixel (160, 276).
+const FEET_BELOW_CENTRE := 2.308
 
 ## Frames per second of each loop, as the sprite sheets play them (tools/build_pip_frames.gd).
 const FPS := {"idle": 8.0, "walk": 9.0, "run": 12.0, "creep": 7.0}
@@ -36,6 +43,26 @@ const FART_CLIP := "pip_fart"
 const FART_FPS := 12.0
 
 enum Lines { HULL, EDGES, BOTH }
+## Escalating idles (Pip.sit_after and on): standing, then sitting, lying back, and then either asleep and
+## snoring or sinking into the marsh.
+enum Rest { STAND, SIT, LIE, SLEEP, SINK }
+
+## Seconds each rest pose takes to settle into, and to get back up from all of them.
+const SIT_TIME := 0.9
+const LIE_TIME := 1.4
+const SINK_TIME := 9.0
+const GET_UP_TIME := 0.35
+## How far below the ground he stops sinking: his ears and the top of his head stay out.
+const SINK_STOP := 0.75
+## Seconds his eyes take to close once he's lying down, and each snore's length (tools/snore_placeholder.py
+## makes the sound this long). A snore breathes in over the first SNORE_IN of it and out by SNORE_OUT.
+const DOZE_TIME := 2.5
+const SNORE_PERIOD := 3.6
+const SNORE_IN := 0.4
+const SNORE_OUT := 0.78
+
+## Each snore, as he starts breathing in (Pip plays the sound and floats a Z off his head).
+signal snored
 
 ## How Pip's lines are drawn: an inverted hull, a screen-space edge pass, or both.
 var lines := Lines.HULL:
@@ -44,6 +71,12 @@ var lines := Lines.HULL:
 		_apply_lines()
 ## How fast he turns toward where he's heading, in radians per second.
 var turn_speed := 14.0
+## The camera's elevation in degrees (Screen.camera_elevation). Set it before adding him, or any time after.
+var elevation := ELEVATION:
+	set(value):
+		elevation = value
+		if _camera:
+			pose_camera(_camera, elevation)
 
 var frames: SpriteFrames
 var viewport: SubViewport
@@ -54,6 +87,13 @@ var _clip := ""
 var _time := 0.0
 var _hull_mat: ShaderMaterial
 var _ink_mat: ShaderMaterial
+var _camera: Camera3D
+var _toon_mats: Array[ShaderMaterial] = []
+var _rest_pose: PipRestPose
+## Which rest pose Pip wants him in; he eases into it (and back out of it) on his own.
+var rest := Rest.STAND
+var _head: BoneAttachment3D
+var _snore_at := 0.0
 
 
 func _ready() -> void:
@@ -71,7 +111,8 @@ func _ready() -> void:
 	camera.near = 0.5
 	camera.far = 60.0
 	viewport.add_child(camera)
-	camera.look_at_from_position(CAMERA_AT, CAMERA_LOOKS_AT, Vector3.UP)
+	_camera = camera
+	pose_camera(camera, elevation)
 
 	_model = MODEL.instantiate() as Node3D
 	viewport.add_child(_model)
@@ -80,6 +121,14 @@ func _ready() -> void:
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if clip == FART_CLIP else Animation.LOOP_LINEAR
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_dress(_model)
+	var skeletons := _model.find_children("*", "Skeleton3D", true, false)
+	if not skeletons.is_empty():
+		_rest_pose = PipRestPose.new()
+		skeletons[0].add_child(_rest_pose)
+		_rest_pose.shut_lids = _shut_lids()
+		_head = BoneAttachment3D.new()
+		_head.bone_name = "head"
+		skeletons[0].add_child(_head)
 
 	var quad := MeshInstance3D.new()
 	var mesh := QuadMesh.new()
@@ -99,6 +148,17 @@ func _ready() -> void:
 	frames = SpriteFrames.new()
 	_apply_lines()
 	_play("pip_idle", 0.0)
+
+
+## Points an orthographic camera down at `degrees` of elevation, placed so the origin (the feet) lands where it
+## does in Pip's 22-degree frame. `grow` scales the setup for a bigger frame (VillagerLive3D).
+## At 22 degrees this gives CAMERA_AT and CAMERA_LOOKS_AT.
+static func pose_camera(camera: Camera3D, degrees: float, grow := 1.0) -> void:
+	var e := deg_to_rad(degrees)
+	var forward := Vector3(0.0, -sin(e), -cos(e))
+	var up := Vector3(0.0, cos(e), -sin(e))
+	var looks_at := up * FEET_BELOW_CENTRE * grow
+	camera.look_at_from_position(looks_at - forward * CAMERA_DISTANCE * grow, looks_at, Vector3.UP)
 
 
 ## Gives the sprite frames one frame, this viewport, under every animation name the sprite uses.
@@ -127,6 +187,7 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_time += delta
 		_play(FART_CLIP, minf(floorf(_time * FART_FPS) / FART_FPS, clip_length(FART_CLIP)))
 		_boil(floorf(_time * FPS["idle"] / BOIL_EVERY))
+		_ease_rest(delta)
 		return
 	var clip := "pip_idle" if gait == "idle" or gait == "fart" else "pip_walk"
 	var fps: float = FPS.get(gait, 8.0) * maxf(pace, 0.1)
@@ -136,6 +197,96 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	_time += delta * fps
 	_play(clip, floorf(_time) / CLIP_FPS)
 	_boil(floorf(_time / BOIL_EVERY))
+	_ease_rest(delta)
+
+
+## Moves each rest pose toward the one Pip asked for: settling one stage at a time, getting up all at once.
+func _ease_rest(delta: float) -> void:
+	if _rest_pose == null:
+		return
+	if rest == Rest.STAND:
+		var up := delta / GET_UP_TIME
+		_rest_pose.sink = move_toward(_rest_pose.sink, 0.0, up * 2.0)
+		_rest_pose.lie = move_toward(_rest_pose.lie, 0.0, up)
+		_rest_pose.sit = move_toward(_rest_pose.sit, 0.0, up)
+	else:
+		_rest_pose.sit = move_toward(_rest_pose.sit, 1.0, delta / SIT_TIME)
+		if rest >= Rest.LIE and _rest_pose.sit >= 1.0:
+			_rest_pose.lie = move_toward(_rest_pose.lie, 1.0, delta / LIE_TIME)
+		if rest >= Rest.SINK and _rest_pose.lie >= 1.0:
+			_rest_pose.sink = move_toward(_rest_pose.sink, SINK_STOP, delta / SINK_TIME)
+	_ease_sleep(delta)
+	# Below the ground is the marsh: cut him off there only while he's in it.
+	var cut := 0.0 if _rest_pose.sink > 0.0 else -1000.0
+	for mat in _toon_mats:
+		mat.set_shader_parameter("ground_cut", cut)
+	if _hull_mat:
+		_hull_mat.set_shader_parameter("ground_cut", cut)
+
+
+## Asleep once he's lying down: his eyes close, then he snores, breathing in and out with each snore. Woken,
+## his eyes snap open as he gets up.
+func _ease_sleep(delta: float) -> void:
+	var asleep := rest == Rest.SLEEP and _rest_pose.lie >= 1.0
+	_rest_pose.doze = move_toward(_rest_pose.doze, 1.0 if asleep else 0.0, delta / (DOZE_TIME if asleep else GET_UP_TIME * 0.5))
+	if _rest_pose.doze < 1.0:
+		_snore_at = 0.0
+		_rest_pose.breath = 0.0
+		return
+	if _snore_at == 0.0:
+		snored.emit()
+	_snore_at += delta
+	if _snore_at >= SNORE_PERIOD:
+		_snore_at -= SNORE_PERIOD
+		snored.emit()
+	var p := _snore_at / SNORE_PERIOD
+	_rest_pose.breath = smoothstep(0.0, SNORE_IN, p) * (1.0 - smoothstep(SNORE_IN, SNORE_OUT, p))
+
+
+## The blink in his idle loop, at its most shut, for each lid bone: where the key strays furthest from the
+## loop's first (eyes open) frame. Read from the .glb, so it follows the rig if the blink is re-keyed.
+func _shut_lids() -> Dictionary:
+	var shut := {}
+	if _anim == null or not _anim.has_animation("pip_idle"):
+		return shut
+	var idle := _anim.get_animation("pip_idle")
+	for track in idle.get_track_count():
+		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
+		if not bone.begins_with("lid_") or idle.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var open: Quaternion = idle.track_get_key_value(track, 0)
+		var best := open
+		for k in idle.track_get_key_count(track):
+			var q: Quaternion = idle.track_get_key_value(track, k)
+			if open.angle_to(q) > open.angle_to(best):
+				best = q
+		# The blink stops just short of shut (a sliver of eye shows on a sleeping face), so the upper lid goes
+		# a little further down.
+		if bone.begins_with("lid_upper"):
+			var turn := open.inverse() * best
+			best = open * Quaternion(turn.get_axis(), turn.get_angle() * SHUT_UPPER_MORE)
+		shut[bone] = best
+	return shut
+
+
+## How much further than the idle blink the upper lids close in sleep (1 = as far as the blink).
+const SHUT_UPPER_MORE := 1.3
+
+
+## The top of his head in this viewport's pixels (his feet are at (160, 276)), wherever his pose has put it.
+func head_in_frame() -> Vector2:
+	if _head == null or _camera == null:
+		return Vector2(FRAME * 0.5, FRAME * 0.3)
+	return _camera.unproject_position(_head.global_position + Vector3.UP * HEAD_TOP)
+
+
+## How far above the head bone the top of his head is, in model units (from the model's height).
+const HEAD_TOP := 0.9
+
+
+## True once he's started sitting, lying or sinking and hasn't fully got back up.
+func is_resting() -> bool:
+	return _rest_pose != null and (_rest_pose.sit > 0.0 or _rest_pose.lie > 0.0 or _rest_pose.sink > 0.0)
 
 
 ## Plays the next one-off action from its start, even straight after the last one ended (Pip calls it per fart).
@@ -174,6 +325,7 @@ func _dress(node: Node) -> void:
 			var mat_name := src.resource_name if src else ""
 			var mat := ShaderMaterial.new()
 			mat.shader = TOON
+			_toon_mats.append(mat)
 			if mat_name.begins_with("pip_eye"):
 				mat.set_shader_parameter("use_texture", false)
 				mat.set_shader_parameter("flat_tone", true)

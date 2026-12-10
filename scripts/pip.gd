@@ -31,6 +31,16 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 ## Where the fart's puff comes from, above his feet, in Pip-heights (his hips).
 @export var fart_puff_at := Vector2(0.0, -0.35)
 
+## Escalating idles (live 3D Pip only): left alone this long, in seconds, he sits, then lies back, then sinks into
+## the marsh (not where the screen's ground is hard). Any move, fart or talk gets him straight back up. 0 skips a stage.
+## Sinking is off (0) by default: Mike found it creepy (9 Dec), so he stops at lying down.
+@export var sit_after := 8.0
+@export var lie_after := 16.0
+@export var sink_after := 0.0
+## Asleep instead (Later: Look and polish, a trial): left alone this long, once he's lying down, his eyes close
+## and he snores, a Z floating off his head with each snore. Off (0) by default; F2 turns it on at
+## SNORE_TRIAL seconds and off again.
+@export var snore_after := 0.0
 ## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
 ## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
 @export_range(0, 3) var live_3d := 1:
@@ -57,6 +67,12 @@ const PLACEHOLDER_FLASH := {"walk": Color(1.6, 1.6, 1.6), "run": Color(1.8, 1.25
 signal farted(at: Vector2)
 
 const FART_SOUND := "res://assets/pip/fart.wav"
+## One snore, as long as PipLive3D.SNORE_PERIOD (tools/snore_placeholder.py), and how loud it plays.
+const SNORE_SOUND := "res://assets/pip/snore.wav"
+const SNORE_VOLUME_DB := -6.0
+## snore_after when F2 turns the snoring trial on: a few seconds after he's lain down (lie_after is 16).
+const SNORE_TRIAL := 22.0
+const SNORE_TOGGLE := &"debug_look_snore"
 ## The pad's buzz for a fart, step by step: [weak motor, strong motor, seconds]. A low thump, then a flutter
 ## that tails off. The weak motor is the fast, buzzy one; the strong one is the deep rumble.
 const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.8, 0.0, 0.07], [0.35, 0.2, 0.09], [0.45, 0.0, 0.2]]
@@ -79,6 +95,10 @@ var _light: ShaderMaterial
 var heading := Vector2(0, 1)
 var _live: PipLive3D
 var _sprite_frames: SpriteFrames
+## Seconds he's been left alone (standing idle, not talking or farting).
+var _idle_for := 0.0
+var _zzz: PipZzz
+var _snore_player: AudioStreamPlayer2D
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -90,6 +110,7 @@ func _ready() -> void:
 	_sprite_frames = sprite.sprite_frames
 	sprite.play("idle_down")
 	_apply_live_3d()
+	LookTrial.add_key(SNORE_TOGGLE, KEY_F2)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -100,6 +121,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not talking and not farting and not ScreenChanger.busy:
 		get_viewport().set_input_as_handled()
 		fart()
+	if event.is_action_pressed(SNORE_TOGGLE) and not event.is_echo():
+		snore_after = 0.0 if snore_after > 0.0 else SNORE_TRIAL
+		LookTrial.announce(self, "Snoring: " + ("on, after %d s alone" % snore_after if snore_after > 0.0 else "off"))
 	if event.is_action_pressed("debug_live3d"):
 		live_3d = (live_3d + 1) % 4
 		print("Pip: ", ["sprites", "live 3D, hull lines", "live 3D, edge lines", "live 3D, both lines"][live_3d])
@@ -122,12 +146,32 @@ func _physics_process(delta: float) -> void:
 		var step := Vector2(direction.x, direction.y * vertical_factor) * height * _speed_for(new_gait, push) * delta
 		_move(step)
 	_set_gait(new_gait, push)
+	if moving or talking or farting or ScreenChanger.busy:
+		_idle_for = 0.0
+		if is_instance_valid(_snore_player):
+			_snore_player.queue_free()  # woken mid-snore
+	else:
+		_idle_for += delta
 	if _live and live_3d > 0:
 		sprite.flip_h = false
+		_live.rest = _rest_for(_idle_for)
 		_live.step(heading, "fart" if farting else gait, sprite.speed_scale, delta)
 	_apply_depth_scale()
 	if _light:
 		_light.set_shader_parameter("feet", global_position)
+
+
+## Which escalating idle he should be in after this long alone.
+func _rest_for(alone: float) -> PipLive3D.Rest:
+	if sink_after > 0.0 and alone >= sink_after and (screen == null or screen.soft_ground):
+		return PipLive3D.Rest.SINK
+	if snore_after > 0.0 and alone >= snore_after:
+		return PipLive3D.Rest.SLEEP
+	if lie_after > 0.0 and alone >= lie_after:
+		return PipLive3D.Rest.LIE
+	if sit_after > 0.0 and alone >= sit_after:
+		return PipLive3D.Rest.SIT
+	return PipLive3D.Rest.STAND
 
 
 func _gait_for(push: float, moving: bool) -> String:
@@ -276,6 +320,25 @@ func _play_fart_sound() -> void:
 	player.finished.connect(player.queue_free)
 
 
+## One snore (PipLive3D.snored): its sound, and a Z floating up off the top of his head.
+func _snore() -> void:
+	if _zzz == null:
+		_zzz = PipZzz.new()
+		add_child(_zzz)
+	# The viewport's frame is centred on the sprite, which sits at its offset above his feet.
+	_zzz.puff(sprite.position + sprite.offset + _live.head_in_frame() - Vector2(PipLive3D.FRAME, PipLive3D.FRAME) * 0.5)
+	if not ResourceLoader.exists(SNORE_SOUND):
+		return
+	var player := AudioStreamPlayer2D.new()
+	player.stream = load(SNORE_SOUND)
+	player.volume_db = SNORE_VOLUME_DB
+	player.pitch_scale = randf_range(0.96, 1.04)
+	add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)
+	_snore_player = player
+
+
 ## Rumbles every connected pad through FART_RUMBLE. Runs on by itself: nothing waits for it.
 func _rumble() -> void:
 	if fart_rumble <= 0.0:
@@ -295,6 +358,7 @@ func _rumble() -> void:
 func arrive_at(point: Vector2, look: Vector2) -> void:
 	position = point
 	running = false
+	_idle_for = 0.0
 	_face(look)
 	gait = "idle"
 	sprite.play("idle_" + facing)
@@ -335,8 +399,11 @@ func _apply_live_3d() -> void:
 		if _live == null:
 			_live = PipLive3D.new()
 			_live.name = "Live3D"
+			if screen:
+				_live.elevation = screen.camera_elevation
 			add_child(_live)
 			_live.make_frames(_sprite_frames)
+			_live.snored.connect(_snore)
 		_live.lines = (live_3d - 1) as PipLive3D.Lines
 		var anim := sprite.animation
 		sprite.sprite_frames = _live.frames
@@ -349,12 +416,32 @@ func _apply_live_3d() -> void:
 		_face(heading)
 
 
+## Angles, in degrees either side of the step, that Pip tries when the walk area's edge blocks him. Each turned
+## step is shortened by the cosine of its angle, roughly the step's share along an edge that slants that much,
+## so he glides along a slanted edge (such as the boardwalk's way into its far exit) instead of catching on it,
+## and still stops dead against an edge he walks straight into.
+const SLIDE_ANGLES: Array[float] = [30.0, 45.0, 60.0, 75.0]
+
+
 func _move(step: Vector2) -> void:
 	if screen == null:
 		position += step
 		return
 	# Try the full step, then slide along the edge on one axis.
-	for candidate in [position + step, position + Vector2(step.x, 0), position + Vector2(0, step.y)]:
+	var candidates: Array[Vector2] = [position + step]
+	if step.x != 0.0:
+		candidates.append(position + Vector2(step.x, 0))
+	if step.y != 0.0:
+		candidates.append(position + Vector2(0, step.y))
+	# Then turn the step a little either way, so a slanted edge doesn't stop him. A turned step is kept to about
+	# two pixels (at most twice the step), because the walk area is looked up per pixel, and a shorter one stalls
+	# on the corners of its staircase edge.
+	for degrees in SLIDE_ANGLES:
+		var turn := deg_to_rad(degrees)
+		var length := maxf(step.length() * cos(turn), minf(step.length() * 2.0, 2.0))
+		candidates.append(position + step.normalized().rotated(turn) * length)
+		candidates.append(position + step.normalized().rotated(-turn) * length)
+	for candidate in candidates:
 		if screen.is_walkable(candidate):
 			position = candidate
 			return
