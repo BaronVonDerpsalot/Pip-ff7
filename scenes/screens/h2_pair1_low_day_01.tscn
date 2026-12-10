@@ -310,7 +310,33 @@ polygon = PackedVector2Array(1743, 719, 1727, 715, 1679, 722, 1649, 712, 1643, 7
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(101, 725, 157, 725, 157, 825, 101, 825)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_boatyard_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1688, 677, 1744, 677, 1744, 777, 1688, 777)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_pair2_low_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(267, 775)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1578, 727)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

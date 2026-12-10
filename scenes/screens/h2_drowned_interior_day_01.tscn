@@ -44,7 +44,20 @@ polygon = PackedVector2Array(1766, 1071, 1714, 1015, 1694, 984, 1623, 910, 1616,
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(130, 1024, 1767, 1024, 1767, 1080, 130, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_drowned_lane_morning_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(948, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

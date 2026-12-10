@@ -184,7 +184,33 @@ polygon = PackedVector2Array(1709, 900, 1701, 881, 1701, 868, 1695, 861, 1697, 8
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(63, 646, 119, 646, 119, 789, 63, 789)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h3_garden_square_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1654, 812, 1710, 812, 1710, 912, 1654, 912)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h3_bean_shed_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(229, 717)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1544, 862)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

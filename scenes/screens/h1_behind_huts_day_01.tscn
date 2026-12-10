@@ -471,7 +471,33 @@ polygon = PackedVector2Array(880, 564, 876, 568, 878, 576, 915, 593, 912, 610, 9
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(716, 1017, 772, 1017, 772, 1080, 716, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_lane_barrels_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1175, 1023, 1231, 1023, 1231, 1080, 1175, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_fairy_nooks_dusk_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(882, 1048)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1065, 1051)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

@@ -247,7 +247,20 @@ polygon = PackedVector2Array(829, 2048, 822, 2056, 805, 2121, 783, 2148, 770, 21
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(697, 2644, 1294, 2644, 1294, 2700, 697, 2700)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_floating_hut_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(995, 2534)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

@@ -441,6 +441,8 @@ def link_all() -> list:
             outs[sa].append((ea, fa, sb, name_b, guess, False))
             if not oneway:
                 outs[sb].append((eb, fb, sa, name_a, guess, False))
+            else:  # a one-way link still needs its arrival point on the target, even where it has no exit there
+                outs[sb].append((eb, fb, None, None, False, True))
         for v, base in variants.items():  # a variant leads out where its base does
             if v in outs:
                 if sa == base and sb in outs:

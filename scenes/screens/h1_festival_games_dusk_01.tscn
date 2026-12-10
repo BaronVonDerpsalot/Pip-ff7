@@ -471,7 +471,33 @@ polygon = PackedVector2Array(1707, 778, 1695, 766, 1697, 726, 1675, 730, 1649, 7
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(176, 738, 232, 738, 232, 843, 176, 843)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_festival_dusk_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1652, 720, 1708, 720, 1708, 832, 1652, 832)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_festival_gate_dusk_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(335, 811)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1542, 776)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

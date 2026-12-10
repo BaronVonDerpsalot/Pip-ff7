@@ -261,7 +261,20 @@ polygon = PackedVector2Array(1124, 336, 1110, 333, 1072, 341, 1078, 356, 997, 71
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(819, 1024, 1060, 1024, 1060, 1080, 819, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_flats_sluice_afternoon_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(939, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

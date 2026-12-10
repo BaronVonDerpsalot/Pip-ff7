@@ -737,7 +737,46 @@ polygon = PackedVector2Array(890, 282, 888, 290, 901, 302, 913, 306, 959, 307, 9
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(937, 733, 993, 733, 993, 1076, 937, 1076)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_b_root_bridges_midday_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(888, 263, 1236, 263, 1236, 319, 888, 319)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_b_dark_hollow_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1253, 919, 1309, 919, 1309, 1027, 1253, 1027)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_a_causeway_midday_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(1103, 904)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1113, 490)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1143, 973)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
