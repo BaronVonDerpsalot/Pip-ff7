@@ -15,6 +15,10 @@ const PIP_UNITS := 6.4 * 245.0 / 320.0
 
 ## The model (a static or rigged .glb).
 var model: PackedScene
+## Or a creature from the kit (battle depth): drawn by KitCreature, so a rigged one plays the shared clips.
+var kit := ""
+## The kit creature's swirling hypnotised eyes.
+var swirl := false
 ## Its height in Pip-heights.
 var height := 1.0
 ## The frame's size in pixels; the camera grows with it, so pixels per unit stay Pip's.
@@ -37,6 +41,8 @@ var _ink_mat: ShaderMaterial
 var _yaw := 0.0
 var _time := 0.0
 var _base_scale := 1.0
+var _kit: KitCreature
+var _clip := ""
 
 
 func _ready() -> void:
@@ -60,13 +66,16 @@ func _ready() -> void:
 	# The pivot sits at its feet, so squash and stretch keep it on the ground.
 	_pivot = Node3D.new()
 	viewport.add_child(_pivot)
-	_model = model.instantiate() as Node3D
-	_pivot.add_child(_model)
-	var box := _bounds(_model)
-	_base_scale = height * PIP_UNITS / maxf(box.size.y, 0.001)
-	_model.scale = Vector3.ONE * _base_scale
-	_model.position = -Vector3(box.position.x + box.size.x / 2.0, box.position.y, box.position.z + box.size.z / 2.0) * _base_scale
-	_dress(_model)
+	if kit != "":
+		_add_kit()
+	else:
+		_model = model.instantiate() as Node3D
+		_pivot.add_child(_model)
+		var box := _bounds(_model)
+		_base_scale = height * PIP_UNITS / maxf(box.size.y, 0.001)
+		_model.scale = Vector3.ONE * _base_scale
+		_model.position = -Vector3(box.position.x + box.size.x / 2.0, box.position.y, box.position.z + box.size.z / 2.0) * _base_scale
+		_dress(_model)
 
 	var quad := MeshInstance3D.new()
 	var mesh := QuadMesh.new()
@@ -102,6 +111,37 @@ func step(heading: Vector2, delta: float) -> void:
 	if _hull_mat:
 		_hull_mat.set_shader_parameter("seed", boil)
 	_ink_mat.set_shader_parameter("seed", boil)
+
+
+## Plays a clip from the kit's shared set on a kit creature (looped ones loop, the rest hold their last frame).
+## Does nothing for a plain model, whose motion is all squash and wobble.
+func play(clip: String) -> void:
+	if _kit == null or clip == _clip:
+		return
+	_clip = clip
+	_kit.action = clip
+	_kit.walking = true
+
+
+## Turns its swirling eyes on or off (a kit creature only).
+func set_swirl(on: bool) -> void:
+	swirl = on
+	if _kit:
+		_kit.swirl_eyes = on
+
+
+func _add_kit() -> void:
+	# KitCreature sizes itself in Pip-heights of one unit with its feet at its origin; this viewport's Pip is
+	# PIP_UNITS tall. It brings its own fill and lines.
+	_kit = KitCreature.new()
+	_kit.creature = kit
+	_kit.height = height
+	_kit.swirl_eyes = swirl
+	_kit.action = "idle"
+	_kit.walking = true
+	_clip = "idle"
+	_kit.scale = Vector3.ONE * PIP_UNITS
+	_pivot.add_child(_kit)
 
 
 func _dress(node: Node) -> void:
