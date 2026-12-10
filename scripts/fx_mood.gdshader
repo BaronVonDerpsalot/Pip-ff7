@@ -2,7 +2,8 @@ shader_type canvas_item;
 // Mood (scripts/screen_fx.gd): a grade over the whole finished screen, Pip and the mole included, relit from
 // the depth map so the distance changes differently from the foreground.
 //   time_of_day   0 = as painted, 0.5 = golden evening, 1 = night
-//   rain          0..1: a wet, greyer screen with slanting streaks (the ripples on the water are in fx_painting)
+//   rain          0..1: a wet, greyer screen with slanting streaks (the ripples on the water are in fx_painting);
+//                 rain_drops, rain_opacity and rain_length tune the streaks
 //   murk          0..1: ink spreading out from murk_source, draining colour and darkening what it reaches
 #include "res://scripts/fx_common.gdshaderinc"
 
@@ -10,6 +11,9 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 
 uniform float time_of_day : hint_range(0.0, 1.0) = 0.0;
 uniform float rain : hint_range(0.0, 1.0) = 0.0;
+uniform float rain_drops : hint_range(0.0, 4.0) = 1.0;     // how many streaks: 1 = as first tried, 2 = twice as many
+uniform float rain_opacity : hint_range(0.0, 2.0) = 1.0;   // how strongly the streaks show: 1 = as first tried
+uniform float rain_length : hint_range(0.2, 4.0) = 1.0;    // how long each streak is: 1 = as first tried
 uniform float murk : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 murk_source = vec2(860.0, 640.0);   // painting pixels: where the murk spreads from
 uniform vec3 murk_colour : source_color = vec3(0.22, 0.12, 0.3);
@@ -57,14 +61,17 @@ void fragment() {
 			float fi = float(i);
 			vec2 q = world * vec2(1.0, 1.0) + vec2(world.y * 0.18, 0.0);  // slant
 			q.y -= TIME * (900.0 + fi * 350.0);
-			vec2 cell = vec2(5.0 + fi * 3.0, 90.0 + fi * 40.0);
+			// Each cell holds at most one streak; a longer streak gets a taller cell, so the count of streaks
+			// on screen stays what rain_drops says.
+			vec2 cell = vec2(5.0 + fi * 3.0, (90.0 + fi * 40.0) * rain_length);
 			vec2 id = floor(q / cell);
 			vec2 f = fract(q / cell);
-			float on = step(0.86 - rain * 0.12, fx_hash(id + fi * 13.0));
+			float share = clamp((0.14 + rain * 0.12) * rain_drops, 0.0, 1.0);  // of cells with a streak
+			float on = step(1.0 - share, fx_hash(id + fi * 13.0));
 			float line = smoothstep(0.5, 0.0, abs(f.x - 0.5) * cell.x) * smoothstep(0.0, 0.3, f.y) * smoothstep(1.0, 0.6, f.y);
 			streaks += line * on * (0.5 - fi * 0.12);
 		}
-		c = mix(c, vec3(0.85, 0.9, 1.0), clamp(streaks * rain, 0.0, 0.6));
+		c = mix(c, vec3(0.85, 0.9, 1.0), clamp(streaks * rain * rain_opacity, 0.0, 0.6 * max(rain_opacity, 1.0)));
 	}
 
 	if (murk > 0.0) {
