@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_reed_bed_day_01/h1_sq_reed_bed_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_reed_bed_day_01/h1_sq_reed_bed_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_reed_bed_day_01/auto/h1_sq_reed_bed_day_01_reeds_1.png" id="auto_reeds_1"]
+
+[node name="H1SqReedBedDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 515.0
+far_height = 47.1
+near_y = 1075.0
+near_height = 235.4
+metadata/bulk = true
+metadata/story_id = "h1_sq_reed_bed_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(901, 983)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(855, 159)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(813, 511, 807, 533, 823, 555, 909, 591, 916, 607, 934, 610, 939, 615, 935, 624, 925, 627, 918, 636, 905, 639, 893, 652, 902, 669, 889, 682, 900, 686, 909, 703, 923, 707, 941, 725, 936, 734, 906, 736, 901, 743, 936, 753, 941, 763, 931, 770, 900, 771, 864, 789, 842, 811, 833, 813, 831, 820, 845, 827, 853, 840, 853, 849, 847, 856, 804, 861, 789, 868, 788, 885, 778, 893, 780, 899, 793, 902, 818, 888, 838, 896, 844, 907, 836, 913, 805, 916, 805, 938, 775, 953, 771, 961, 791, 972, 800, 985, 818, 991, 828, 1005, 857, 999, 867, 1010, 869, 1021, 855, 1048, 839, 1056, 807, 1055, 777, 1061, 763, 1070, 763, 1080, 924, 1080, 938, 1064, 951, 1080, 1153, 1080, 1154, 1072, 1142, 1058, 1114, 1052, 1109, 1046, 1114, 1035, 1129, 1027, 1127, 1021, 1110, 1020, 1071, 1004, 1056, 1004, 1026, 1015, 1002, 999, 1004, 983, 1021, 968, 1041, 959, 1031, 932, 1009, 925, 967, 925, 938, 914, 945, 889, 974, 873, 1017, 873, 1046, 859, 1063, 866, 1075, 863, 1086, 869, 1098, 863, 1095, 854, 1071, 837, 1056, 833, 1036, 815, 1038, 795, 1019, 792, 1011, 786, 1019, 770, 1043, 762, 1057, 746, 1056, 724, 1036, 698, 996, 687, 986, 674, 982, 655, 987, 649, 1024, 632, 1025, 611, 1054, 600, 1054, 584, 1060, 577, 1089, 571, 1115, 558, 1126, 539, 1131, 513, 1090, 500, 1063, 500, 1061, 506, 1085, 522, 1083, 534, 1070, 544, 1010, 563, 879, 549, 874, 544, 871, 525, 892, 503, 884, 495)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(771, 903, 826, 903, 826, 1003, 771, 1003)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_sq_drying_frames_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(936, 953)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

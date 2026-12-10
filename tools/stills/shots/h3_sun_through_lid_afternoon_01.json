@@ -1,0 +1,1 @@
+{"action": "pip_idle", "pose": {"upper_arm.L": [0, 0, 80], "upper_arm.R": [0, 0, -80], "head": [-15, 0, 0], "jaw": [10, 0, 0]}, "azimuth": 25, "elevation": -10, "distance": 3.2, "models": [{"name": "firefly", "height": 0.22, "glow": [0.85, 1.0, 0.3], "glow_strength": 0.6, "at": [0.0, -0.5, 0.6]}], "size": [1400, 1400], "samples": 32}

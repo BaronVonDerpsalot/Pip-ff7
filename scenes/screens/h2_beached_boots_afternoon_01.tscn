@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/h2_beached_boots_afternoon_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/h2_beached_boots_afternoon_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_1.png" id="auto_building_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_2.png" id="auto_building_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_3.png" id="auto_building_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_4.png" id="auto_building_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_5.png" id="auto_building_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_6.png" id="auto_building_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_7.png" id="auto_building_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_8.png" id="auto_building_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_9.png" id="auto_building_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_10.png" id="auto_building_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_11.png" id="auto_building_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_boots_afternoon_01/auto/h2_beached_boots_afternoon_01_building_12.png" id="auto_building_12"]
+
+[node name="H2BeachedBootsAfternoon01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 345.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 220.2
+metadata/bulk = true
+metadata/story_id = "h2_beached_boots_afternoon_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(963, 924)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_building_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(292, 288)
+texture = ExtResource("auto_building_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1407, 289)
+texture = ExtResource("auto_building_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1619, 289)
+texture = ExtResource("auto_building_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1174, 291)
+texture = ExtResource("auto_building_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(526, 293)
+texture = ExtResource("auto_building_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(676, 292)
+texture = ExtResource("auto_building_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1104, 292)
+texture = ExtResource("auto_building_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(137, 294)
+texture = ExtResource("auto_building_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1265, 294)
+texture = ExtResource("auto_building_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1049, 297)
+texture = ExtResource("auto_building_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(753, 299)
+texture = ExtResource("auto_building_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(72, 338)
+texture = ExtResource("auto_building_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(0, 665, 0, 692, 8, 698, 8, 710, 30, 714, 56, 732, 51, 741, 10, 752, 8, 760, 0, 766, 0, 914, 8, 920, 9, 949, 8, 983, 0, 989, 0, 1068, 10, 1080, 1065, 1080, 1061, 1063, 1069, 1057, 1079, 1063, 1084, 1080, 1616, 1080, 1626, 1069, 1636, 1072, 1640, 1080, 1907, 1080, 1920, 1063, 1920, 1045, 1910, 1035, 1911, 1017, 1920, 1011, 1920, 849, 1911, 843, 1911, 837, 1920, 831, 1920, 732, 1911, 726, 1920, 702, 1911, 696, 1907, 674, 1911, 657, 1920, 651, 1912, 647, 1910, 636, 1920, 625, 1920, 596, 1911, 590, 1908, 565, 1864, 558, 1837, 564, 1788, 558, 1782, 562, 1783, 571, 1775, 577, 1707, 574, 1702, 577, 1704, 591, 1699, 596, 1637, 598, 1622, 589, 1619, 565, 1627, 559, 1637, 564, 1648, 560, 1687, 563, 1705, 548, 1703, 534, 1709, 523, 1705, 515, 1692, 518, 1685, 528, 1674, 528, 1635, 511, 1622, 489, 1581, 488, 1563, 482, 1556, 474, 1526, 465, 1517, 454, 1496, 459, 1436, 456, 1426, 445, 1415, 441, 1403, 426, 1385, 424, 1354, 431, 1329, 410, 1300, 409, 1287, 419, 1236, 419, 1228, 413, 1231, 401, 1217, 384, 1178, 376, 1156, 389, 1145, 375, 1126, 371, 1119, 358, 1009, 329, 976, 325, 827, 328, 788, 347, 703, 366, 687, 375, 599, 389, 597, 395, 604, 407, 596, 413, 570, 412, 572, 427, 564, 433, 530, 432, 522, 426, 520, 416, 509, 415, 483, 424, 496, 438, 495, 444, 486, 449, 386, 455, 365, 452, 345, 468, 327, 471, 321, 478, 204, 506, 180, 525, 152, 531, 151, 546, 157, 552, 174, 535, 190, 535, 194, 540, 191, 564, 206, 576, 228, 581, 267, 579, 280, 591, 283, 618, 263, 626, 240, 647, 202, 651, 175, 648, 159, 654, 120, 658, 95, 645, 69, 644, 13, 651)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 1024, 1920, 1024, 1920, 1080, 0, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_beached_channel_door_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(960, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.15

@@ -6,11 +6,34 @@ extends RefCounted
 ## in the editor; a trial that is kept gets its action added there instead.
 
 
-## Adds a keyboard-only debug action, unless the project already has one by that name.
+## Debug keys (the trials' F keys, F for the walk area, F3 or the pad's Back for Pip's render modes) work in the
+## editor and in debug exports. A release export (the builds Mike plays, `docs/recipes/delivery.md`) leaves the
+## actions in place but with no keys, so a stray press can't change the look; the "dev" feature tag brings
+## them back in a release export.
+const PROJECT_DEBUG_ACTIONS: Array[StringName] = [&"debug_walk_area", &"debug_live3d"]
+
+
+static func keys_on() -> bool:
+	return OS.is_debug_build() or OS.has_feature("dev")
+
+
+## In a release export, takes the keys off the project's own debug actions. ScreenChanger calls it at start.
+static func strip_project_keys() -> void:
+	if keys_on():
+		return
+	for action in PROJECT_DEBUG_ACTIONS:
+		if InputMap.has_action(action):
+			InputMap.action_erase_events(action)
+
+
+## Adds a keyboard-only debug action, unless the project already has one by that name. In a release export the
+## action is added with no key (keys_on).
 static func add_key(action: StringName, key: Key) -> void:
 	if InputMap.has_action(action):
 		return
 	InputMap.add_action(action)
+	if not keys_on():
+		return
 	var press := InputEventKey.new()
 	press.physical_keycode = key
 	InputMap.action_add_event(action, press)
