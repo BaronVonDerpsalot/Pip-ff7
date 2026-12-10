@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_drowned_interior_day_01/h2_drowned_interior_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_drowned_interior_day_01/h2_drowned_interior_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="H2DrownedInteriorDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 410.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 200.6
+metadata/bulk = true
+metadata/story_id = "h2_drowned_interior_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(958, 992)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1766, 1071, 1714, 1015, 1694, 984, 1623, 910, 1616, 915, 1607, 953, 1602, 958, 1584, 956, 1579, 938, 1567, 934, 1465, 963, 1449, 971, 1426, 1015, 1409, 1023, 1401, 1021, 1394, 1005, 1406, 970, 1405, 939, 1348, 849, 1340, 848, 1323, 858, 1310, 850, 1317, 806, 1314, 773, 1321, 766, 1382, 748, 1397, 682, 1395, 670, 1340, 606, 1334, 606, 1326, 615, 1317, 615, 1312, 610, 1312, 593, 1306, 588, 1299, 589, 1292, 598, 1288, 632, 1276, 638, 1266, 631, 1260, 607, 1280, 532, 1282, 509, 1271, 496, 1272, 464, 1242, 432, 1232, 433, 1228, 451, 1220, 457, 1190, 450, 1111, 454, 1099, 445, 1086, 445, 1078, 439, 1076, 431, 1086, 423, 1086, 418, 1070, 391, 1057, 390, 1035, 391, 1024, 397, 930, 398, 919, 451, 914, 458, 837, 473, 806, 472, 772, 461, 758, 446, 763, 428, 760, 417, 754, 417, 741, 428, 721, 429, 668, 480, 668, 486, 694, 498, 690, 512, 675, 532, 689, 648, 729, 660, 735, 668, 735, 683, 705, 746, 683, 774, 681, 795, 673, 806, 673, 819, 662, 837, 658, 857, 631, 880, 560, 869, 560, 894, 515, 982, 497, 1002, 489, 1004, 319, 928, 321, 914, 391, 829, 406, 820, 404, 814, 389, 805, 368, 800, 321, 845, 313, 870, 248, 947, 228, 977, 170, 1043, 144, 1055, 130, 1080, 1765, 1080)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

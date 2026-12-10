@@ -551,7 +551,7 @@ metadata/guess = true
 
 [node name="left" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(180, 672, 236, 672, 236, 721, 180, 721)
+polygon = PackedVector2Array(180, 646, 236, 646, 236, 746, 180, 746)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/h1_market_day_01.tscn"
 to_entry = &"bottom"
@@ -559,7 +559,7 @@ metadata/guess = true
 
 [node name="right" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(2263, 703, 2319, 703, 2319, 764, 2263, 764)
+polygon = PackedVector2Array(2263, 683, 2319, 683, 2319, 783, 2263, 783)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/h1_courtyard_south_afternoon_01.tscn"
 to_entry = &"top"

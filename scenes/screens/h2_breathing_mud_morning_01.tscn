@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_breathing_mud_morning_01/h2_breathing_mud_morning_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_breathing_mud_morning_01/h2_breathing_mud_morning_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="H2BreathingMudMorning01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 399.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 138.4
+metadata/bulk = true
+metadata/story_id = "h2_breathing_mud_morning_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(886, 785)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(0, 483, 0, 529, 12, 540, 11, 547, 0, 555, 0, 681, 22, 684, 39, 699, 36, 718, 58, 748, 56, 762, 69, 792, 77, 792, 95, 781, 108, 789, 154, 787, 168, 794, 169, 804, 159, 817, 158, 828, 134, 849, 130, 872, 135, 878, 184, 879, 207, 894, 237, 891, 243, 901, 242, 923, 252, 927, 269, 921, 276, 906, 310, 907, 323, 884, 334, 878, 354, 895, 372, 898, 389, 917, 390, 927, 400, 935, 404, 946, 412, 948, 434, 936, 467, 951, 491, 969, 504, 968, 522, 947, 518, 934, 529, 921, 530, 910, 547, 899, 555, 905, 558, 922, 565, 930, 564, 945, 557, 953, 559, 969, 590, 975, 600, 992, 609, 981, 629, 972, 635, 961, 636, 939, 644, 933, 695, 978, 708, 982, 730, 980, 736, 974, 740, 916, 748, 910, 781, 904, 789, 910, 788, 954, 810, 988, 857, 991, 881, 1001, 936, 992, 953, 995, 968, 976, 993, 976, 1008, 962, 1023, 964, 1030, 960, 1026, 949, 1028, 935, 1019, 924, 1009, 893, 1011, 877, 1029, 850, 1041, 847, 1051, 851, 1088, 886, 1106, 913, 1117, 915, 1138, 894, 1146, 876, 1163, 861, 1169, 849, 1203, 819, 1225, 820, 1243, 839, 1246, 874, 1237, 899, 1248, 908, 1250, 919, 1247, 928, 1222, 956, 1225, 974, 1230, 979, 1249, 984, 1259, 979, 1259, 930, 1263, 925, 1281, 922, 1285, 907, 1293, 901, 1314, 927, 1312, 947, 1322, 966, 1320, 979, 1326, 989, 1342, 993, 1373, 979, 1388, 992, 1401, 992, 1443, 950, 1445, 939, 1459, 924, 1480, 926, 1506, 946, 1518, 962, 1537, 961, 1547, 947, 1540, 905, 1549, 883, 1562, 882, 1586, 890, 1622, 868, 1656, 873, 1663, 866, 1671, 844, 1688, 827, 1709, 819, 1707, 812, 1682, 808, 1669, 798, 1670, 792, 1699, 765, 1709, 745, 1709, 733, 1686, 692, 1694, 686, 1749, 724, 1764, 740, 1785, 745, 1792, 735, 1785, 678, 1793, 672, 1805, 679, 1816, 668, 1818, 653, 1843, 605, 1843, 594, 1862, 575, 1874, 580, 1873, 612, 1862, 650, 1863, 661, 1847, 697, 1829, 722, 1830, 735, 1822, 748, 1822, 773, 1831, 781, 1849, 777, 1856, 790, 1865, 791, 1896, 757, 1899, 728, 1920, 718, 1892, 690, 1893, 673, 1903, 665, 1907, 652, 1920, 644, 1920, 553, 1903, 537, 1809, 519, 1757, 500, 1706, 494, 1630, 469, 1563, 460, 1499, 440, 1402, 424, 1357, 410, 1237, 384, 1113, 380, 981, 382, 961, 386, 904, 381, 777, 383, 666, 379, 631, 383, 603, 380, 587, 385, 558, 381, 553, 384, 554, 395, 546, 401, 522, 395, 490, 403, 478, 411, 462, 410, 408, 424, 349, 425, 272, 446, 237, 444, 156, 461, 140, 476, 133, 475, 122, 463, 99, 463, 35, 480, 12, 476)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1864, 530, 1920, 530, 1920, 792, 1864, 792)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_boatyard_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1754, 661)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

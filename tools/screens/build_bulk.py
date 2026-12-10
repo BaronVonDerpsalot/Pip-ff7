@@ -45,6 +45,7 @@ MAX_SHARE = 0.06  # mask pieces bigger than this share of the picture aren't mad
 PER_NEAR = 1.15  # Pip's height in px per unit of 8-bit nearness (see heights())
 MIN_PIECE = 0.01  # walkable pieces smaller than this share of the picture are left out
 BRIDGE = 70  # px: width of the strip that joins a broken path
+MIN_ACROSS = 100  # px: the narrowest exit zone along its edge
 MARK = "metadata/bulk = true"  # on every scene this tool writes, so it never touches a hand-made one
 
 
@@ -355,6 +356,19 @@ def zone(wm: np.ndarray, edge: str, frac, used=()) -> tuple:
         pick = 1 + int(np.argmin(np.abs(c - frac * size)))
     x0, y0, bw, bh = st[pick, :4]
     x1, y1 = x0 + bw, y0 + bh
+    # A walk area that narrows to a sliver at its end gave zones as small as 16 x 3 px, which Pip can walk
+    # past; widen a thin zone to MIN_ACROSS along the edge, centred, inside the picture.
+    if edge in ("top", "bottom") and bw < MIN_ACROSS:
+        x0 = max(0, int(x0 + bw / 2 - MIN_ACROSS / 2)); x1 = min(w, x0 + MIN_ACROSS)
+    if edge in ("left", "right") and bh < MIN_ACROSS:
+        y0 = max(0, int(y0 + bh / 2 - MIN_ACROSS / 2)); y1 = min(h, y0 + MIN_ACROSS)
+    if edge in ("top", "bottom") and bh < BAND:
+        if edge == "top": y1 = y0 + BAND
+        else: y0 = y1 - BAND
+    if edge in ("left", "right") and bw < BAND:
+        if edge == "left": x1 = x0 + BAND
+        else: x0 = x1 - BAND
+    bw, bh = x1 - x0, y1 - y0
     # Stretch the zone to the picture's edge when the walk area reaches it, so Pip can't slip past.
     if edge == "bottom" and y1 >= h - 8: y1 = h
     if edge == "top" and y0 <= 8: y0 = 0

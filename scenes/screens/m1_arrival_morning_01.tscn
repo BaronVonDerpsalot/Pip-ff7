@@ -46,7 +46,7 @@ polygon = PackedVector2Array(942, 334, 937, 337, 936, 379, 930, 386, 929, 414, 8
 
 [node name="top" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(930, 334, 954, 334, 954, 390, 930, 390)
+polygon = PackedVector2Array(892, 334, 992, 334, 992, 390, 892, 390)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_sign_morning_01.tscn"
 to_entry = &"bottom"
