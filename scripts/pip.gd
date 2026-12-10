@@ -117,7 +117,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not talking and not farting and not ScreenChanger.busy:
 		get_viewport().set_input_as_handled()
 		fart()
-	if event.is_action_pressed(GameSettings.OPTIONS_ACTION) and not event.is_echo() and not ScreenChanger.busy:
+	# On a bulk screen Esc goes back to the screen index (Screen), so there only the pad's Menu button opens Options.
+	var bulk_esc: bool = event is InputEventKey and screen != null and screen.get_meta("bulk", false)
+	if event.is_action_pressed(GameSettings.OPTIONS_ACTION) and not event.is_echo() and not ScreenChanger.busy and not bulk_esc:
 		get_viewport().set_input_as_handled()
 		OptionsMenu.open(get_tree())
 	if event.is_action_pressed("debug_live3d"):
