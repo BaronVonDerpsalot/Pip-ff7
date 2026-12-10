@@ -39,6 +39,7 @@ func _ready() -> void:
 	LookTrial.strip_project_keys()
 	# On-screen stick and buttons for phones; hidden until the screen is touched (scripts/touch_controls.gd).
 	get_tree().root.add_child.call_deferred(TouchControls.new())
+	add_child(QuestKeys.new())  # J quest log, N quest notes (a trial, off until pressed)
 
 
 ## Fades out, loads the screen at path, puts Pip at its entry point, fades back in.
