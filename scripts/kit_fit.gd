@@ -1,0 +1,162 @@
+@tool
+class_name KitFit
+extends RefCounted
+## Where a kit prop sits on a particular creature (KitProp's `fitted`), found from the creature's own body
+## instead of one offset for every creature: a quill and paper sit in the right hand whether the hand is a
+## frog's or a general's. Each prop has a hold (HOLDS): the bone that carries it and a spot found on the mesh
+## round that bone (the middle of the hand, the top of the head, the front of the chest, the side of the hips).
+## The spot comes from the vertices the bone mostly moves, in the bone's own space, so it stays put whatever
+## the clip does. The prop's turn is given facing the camera's way (the creature's front), whatever way the
+## creature's bones point.
+
+## Per prop: anchor (hand, head_top, neck, chest, hip_side, front), turn in degrees (the creature's own axes:
+## x across, y up, z front), size in creature heights (on the head and neck, compared with the body's width
+## there instead: the props are about half a unit wide), and `grip`: for a hand, how far up the prop the hand
+## holds it (0 its bottom, 1 its top); for the others, how far it is pushed out from the body.
+const HOLDS := {
+	# The paper stood up facing out (it lies flat in its model and is one-sided, so it must face the camera),
+	# tipped back a little and held by its bottom edge, like a scroll being read out.
+	"quill_paper": {"anchor": "hand", "hand": "right", "turn": Vector3(-75, 0, 0), "size": 0.4, "grip": 0.1},
+	# The ledger stood on end, cover out, held by its bottom edge.
+	"ledger_pencil": {"anchor": "hand", "hand": "left", "turn": Vector3(-90, 0, 0), "size": 0.34, "grip": 0.15},
+	"reed_crown": {"anchor": "head_top", "turn": Vector3.ZERO, "size": 1.2, "grip": 0.0},
+	"reed_crown_lily": {"anchor": "head_top", "turn": Vector3.ZERO, "size": 1.2, "grip": 0.0},
+	# The chain lies round the neck as modelled, flat, tipped so it hangs lower in front.
+	"acorn_chain": {"anchor": "neck", "turn": Vector3(15, 0, 0), "size": 1.9, "grip": 0.0},
+	"letter_satchel": {"anchor": "hip_side", "hand": "right", "turn": Vector3(0, 90, 0), "size": 0.3, "grip": 0.03},
+	"log_drum": {"anchor": "front", "turn": Vector3.ZERO, "size": 0.32, "grip": 0.05},
+}
+
+## Bones each anchor rides, Meshy's biped names.
+const ANCHOR_BONES := {"head_top": "Head", "neck": "Spine02", "chest": "Spine02", "front": "Hips",
+	"hip_side": "Hips"}
+## Where each prop went before fitting (the market crowd's places: bone, offset and size in creature
+## heights), for a body the fit can't read.
+const FALLBACK := {
+	"reed_crown": ["Head", Vector3(0, 0.17, -0.02), 0.6],
+	"reed_crown_lily": ["Head", Vector3(0, 0.17, -0.02), 0.6],
+	"letter_satchel": ["Hips", Vector3(0.22, -0.11, 0.09), 0.52],
+	"acorn_chain": ["Spine02", Vector3(0, -0.04, 0.12), 0.75],
+	"ledger_pencil": ["LeftHand", Vector3(0, -0.05, 0.08), 0.55],
+	"quill_paper": ["RightHand", Vector3(0, -0.12, 0.08), 0.5],
+	"log_drum": ["Hips", Vector3(0, -0.05, 0.3), 0.45],
+}
+
+static var _spots := {}
+
+
+## The fitted place for a prop on a rigged creature, or empty if it has no hold or the body no such bone.
+## Returns {"bone", "position" (bone units), "basis" (bone space, unscaled), "size" (creature heights)}.
+## `k` is bone units per creature height, `frame` the skeleton's turn in the creature's space (Meshy armatures
+## are often turned from Blender's Z-up), and `hand` overrides the hold's hand ("left", "right"; "" keeps it).
+static func place(prop: String, skel: Skeleton3D, mi: MeshInstance3D, k: float, frame: Basis, hand := "") \
+		-> Dictionary:
+	if not HOLDS.has(prop) or skel == null or mi == null or mi.skin == null:
+		return {}
+	var hold: Dictionary = HOLDS[prop]
+	var anchor: String = hold["anchor"]
+	var side: String = hand if hand != "" else hold.get("hand", "right")
+	var bone_name: String = ("RightHand" if side == "right" else "LeftHand") if anchor == "hand" \
+			else ANCHOR_BONES[anchor]
+	var bone := skel.find_bone(bone_name)
+	if bone < 0:
+		return {}
+	frame = frame.orthonormalized()
+	var spot := _spot(skel, mi, bone, anchor, side, frame)
+	if spot.is_empty():
+		return {}
+	# The creature's front, up and right as the bone sees them in the held pose.
+	var to_bone := (frame * skel.get_bone_global_pose(bone).basis.orthonormalized()).inverse()
+	var turn: Vector3 = hold["turn"]
+	var want := Basis.from_euler(Vector3(deg_to_rad(turn.x), deg_to_rad(turn.y), deg_to_rad(turn.z)))
+	var size: float = hold["size"]
+	var grip: float = hold["grip"]
+	var at: Vector3 = spot["at"]
+	match anchor:
+		"hand":
+			# In front of the palm, far enough out to clear the fingers, and lowered so the hand holds the
+			# prop `grip` of the way up (props stand on their origin).
+			at += to_bone * (Vector3.BACK * spot["radius"] * 0.9 + Vector3.DOWN * size * k * grip)
+		"chest", "front":
+			at += to_bone * (Vector3.BACK * grip * k)
+		"hip_side":
+			at += to_bone * (Vector3.LEFT * (1.0 if side == "right" else -1.0) * grip * k)
+		"head_top", "neck":
+			# Sized to the body there: a crown as wide as the head, a chain round the chest.
+			size = spot["width"] / k * size
+	return {"bone": bone_name, "position": at, "basis": to_bone * want, "size": size, "to_bone": to_bone}
+
+
+## The anchor's spot on the body, in the bone's space (cached per mesh, bone and anchor): the middle of the
+## vertices the bone mostly moves, moved to the side the anchor wants, with their spread and width.
+static func _spot(skel: Skeleton3D, mi: MeshInstance3D, bone: int, anchor: String, side: String,
+		frame: Basis) -> Dictionary:
+	var key := "%d/%d/%s/%s" % [mi.mesh.get_instance_id(), bone, anchor, side]
+	if _spots.has(key):
+		return _spots[key]
+	var arrays := mi.mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	@warning_ignore("integer_division")
+	var per := bones.size() / maxi(verts.size(), 1)
+	# The skin's binds for this bone: which bind index, and the bind pose (mesh to bone space).
+	var bind := -1
+	for b in mi.skin.get_bind_count():
+		var bb := mi.skin.get_bind_bone(b)
+		if bb == bone or (bb < 0 and mi.skin.get_bind_name(b) == StringName(skel.get_bone_name(bone))):
+			bind = b
+			break
+	if bind < 0:
+		return {}
+	var to_bone := mi.skin.get_bind_pose(bind)
+	# Vertices this bone moves most, in the bone's rest space, and in the skeleton's (for the rest-pose
+	# directions: up, front, out to the side).
+	var pts := PackedVector3Array()
+	var from_creature := (frame * skel.get_bone_global_rest(bone).basis.orthonormalized()).inverse()
+	for v in verts.size():
+		for j in per:
+			if bones[v * per + j] == bind and weights[v * per + j] > 0.35:
+				pts.append(to_bone * verts[v])
+				break
+	if pts.size() < 4:
+		return {}
+	var mid := Vector3.ZERO
+	for p in pts:
+		mid += p
+	mid /= pts.size()
+	var r := 0.0
+	var up := from_creature * Vector3.UP
+	var front := from_creature * Vector3.BACK
+	# The creature faces +Z, so its right side is -X.
+	var out := from_creature * (Vector3.LEFT if side == "right" else Vector3.RIGHT)
+	var top := -INF
+	var fore := -INF
+	var outer := -INF
+	var across := from_creature * Vector3.RIGHT
+	var wmin := INF
+	var wmax := -INF
+	for p in pts:
+		r += p.distance_to(mid)
+		top = maxf(top, (p - mid).dot(up))
+		fore = maxf(fore, (p - mid).dot(front))
+		outer = maxf(outer, (p - mid).dot(out))
+		wmin = minf(wmin, (p - mid).dot(across))
+		wmax = maxf(wmax, (p - mid).dot(across))
+	r /= pts.size()
+	# Props on the body's middle line sit on the bone's own line across the body (a lopsided mesh or the
+	# arms' vertices would push them off to one side).
+	if anchor != "hand" and anchor != "hip_side":
+		mid -= across * mid.dot(across)
+	var at := mid
+	match anchor:
+		"head_top":
+			# A little below the top, so the crown sits down on the head instead of floating over it.
+			at = mid + up * top * 0.55
+		"chest", "front":
+			at = mid + front * fore
+		"hip_side":
+			at = mid + out * outer
+	var spot := {"at": at, "radius": r, "width": wmax - wmin}
+	_spots[key] = spot
+	return spot

@@ -62,7 +62,7 @@ var eye_bone := "mixamorig_Head"
 ## Kit options. fit_height, when above 0, sets model_scale so the model stands this tall (in this viewport's
 ## units) and puts its lowest point on the ground. skin replaces the model's base colour (same UVs), tint
 ## multiplies over it, bone_scales maps bone names to pose scales (a build), and props are
-## [PackedScene, bone, offset, size], with offset and size in the creature's heights.
+## [PackedScene, KitProp] (fitted to the body or placed by hand, then nudged).
 var fit_height := 0.0
 var skin: Texture2D
 var tint := Color.WHITE
@@ -342,21 +342,27 @@ func _first_bone(names: Array) -> String:
 	return names[0]
 
 
-## Puts a prop on a bone. The bone's space carries the armature's own scale, so the size and offset (in the
-## creature's heights) are turned into the bone's units, as the market crowd test does.
+## Puts a prop on a bone, fitted to this body or placed by hand (KitProp). The bone's space carries the
+## armature's own scale, so sizes and offsets (in the creature's heights) are turned into the bone's units, as
+## the market crowd test does.
 func _attach(p: Array) -> void:
-	if _skeleton == null or _skeleton.find_bone(p[1]) < 0:
-		push_warning("VillagerLive3D: no bone %s for a prop" % p[1])
+	if _skeleton == null:
+		push_warning("VillagerLive3D: no skeleton for a prop")
+		return
+	var kp := p[1] as KitProp
+	var height := _bounds(_model).size.y if fit_height <= 0.0 else fit_height
+	var k := height / _skeleton.global_transform.basis.get_scale().y
+	var mesh := _find(_model, "MeshInstance3D") as MeshInstance3D
+	var place := kp.place_on(_skeleton, mesh, k, _skeleton.global_transform.basis)
+	if place.is_empty():
+		push_warning("VillagerLive3D: no bone for prop %s" % kp.prop)
 		return
 	var ba := BoneAttachment3D.new()
-	ba.bone_name = p[1]
+	ba.bone_name = place["bone"]
 	_skeleton.add_child(ba)
 	var prop := (p[0] as PackedScene).instantiate() as Node3D
 	ba.add_child(prop)
-	var height := _bounds(_model).size.y if fit_height <= 0.0 else fit_height
-	var k := height / _skeleton.global_transform.basis.get_scale().y
-	prop.scale = Vector3.ONE * float(p[3]) * k
-	prop.position = (p[2] as Vector3) * k
+	prop.transform = place["transform"]
 	_dress(prop)
 
 

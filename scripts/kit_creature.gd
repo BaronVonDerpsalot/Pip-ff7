@@ -478,8 +478,9 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 			mi.set_surface_override_material(i, mat)
 
 
-## A prop on a bone, sized and placed in the creature's height. The bone's space carries the armature's 0.01
-## scale, so the size and offset are turned into the bone's units (as the market crowd test does).
+## A prop on a bone, sized and placed in the creature's height: fitted to this creature's body (KitFit) or
+## placed by hand, then nudged (KitProp). The bone's space carries the armature's 0.01 scale, so sizes and
+## offsets are turned into the bone's units (as the market crowd test does).
 func _attach(p: KitProp) -> void:
 	var path := DIR + "props/" + p.prop + ".glb"
 	if not ResourceLoader.exists(path):
@@ -488,20 +489,23 @@ func _attach(p: KitProp) -> void:
 	var prop := (load(path) as PackedScene).instantiate() as Node3D
 	prop.set_meta("kit_built", true)
 	var world_height := PIP_HEIGHT * height
-	if p.bone != "" and _skeleton and _skeleton.find_bone(p.bone) >= 0:
+	var place := {}
+	if _skeleton:
+		var rel := global_transform.affine_inverse() * _skeleton.global_transform
+		# Bone units per creature unit: the skeleton's scale relative to this node.
+		var k := world_height / rel.basis.get_scale().y
+		place = p.place_on(_skeleton, _find(_body, "MeshInstance3D") as MeshInstance3D, k, rel.basis)
+	if not place.is_empty():
 		var ba := BoneAttachment3D.new()
-		ba.bone_name = p.bone
+		ba.bone_name = place["bone"]
 		_skeleton.add_child(ba)
 		ba.add_child(prop)
-		# Bone units per creature unit: the skeleton's scale relative to this node.
-		var k := world_height / (global_transform.affine_inverse() * _skeleton.global_transform).basis.get_scale().y
-		prop.scale = Vector3.ONE * p.size * k
-		prop.position = p.offset * k
+		prop.transform = place["transform"]
 	else:
 		add_child(prop, false, Node.INTERNAL_MODE_BACK)
-		prop.scale = Vector3.ONE * p.size * world_height
-		prop.position = p.offset * world_height
-	prop.rotation_degrees = p.turn
+		var turn := p.turn + p.nudge_turn
+		prop.transform = Transform3D(Basis.from_euler(turn * PI / 180.0).scaled(Vector3.ONE * p.size * p.nudge_size
+				* world_height), (p.offset + p.nudge_offset) * world_height)
 	_dress(prop, null, Color.WHITE, PIP_LINE, 0.0, false, {})
 
 
