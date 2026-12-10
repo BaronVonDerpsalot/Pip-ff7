@@ -1,23 +1,17 @@
 class_name CombatSpike
 extends Node
-## The combat spike's exploration side (side-track spike, throwaway): lives on scenes/combat/combat_spike.tscn,
-## the marsh painting with Pip and a murk blob wandering about. Walk into the blob and the fight is handed to the
-## module `mode` picks (Combat): an action fight in place, or the turn-based battle scene and back.
-## Y (`combat_swap`, Tab) flips the mode between fights, so both can be played in one go.
+## The combat spike's exploration side (Later: Combat, throwaway): lives on scenes/combat/combat_spike.tscn, the
+## marsh painting with Pip and a murk blob wandering about. Walk into the blob and the screen swirls into murk
+## and the battle scene (TurnFight) takes over, then fades back here when it's over.
 
-## Which way the first fight goes. After that the Y button's choice holds until the game is closed.
-@export var mode := Combat.Mode.ACTION
 ## How close Pip must get to the blob to start a fight, in Pip-heights along the ground.
 @export var engage_range := 1.3
 ## Seconds after a fight before the blob can start another.
 @export var grace := 2.5
 
-static var _mode_set := false
-
 var screen: Screen
 var pip: Pip
 var foe: CombatFoe
-var fight: ActionFight
 var _wait := 0.0
 var _pip_start := Vector2.ZERO
 var _handing_off := false
@@ -27,9 +21,6 @@ var _result: Label
 
 func _ready() -> void:
 	Combat.ensure_actions()
-	if not _mode_set:
-		Combat.mode = mode
-		_mode_set = true
 	screen = get_parent() as Screen
 	pip = screen.get_node("World/Pip") as Pip
 	foe = screen.get_node("World/Foe") as CombatFoe
@@ -45,33 +36,17 @@ func _ready() -> void:
 			pip.position = _pip_start
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("combat_swap") and not event.is_echo() and fight == null and not _handing_off:
-		get_viewport().set_input_as_handled()
-		Combat.mode = Combat.Mode.TURN_BASED if Combat.mode == Combat.Mode.ACTION else Combat.Mode.ACTION
-		_update_label()
-
-
 func _process(delta: float) -> void:
 	_wait -= delta
-	if fight != null or _handing_off or _wait > 0.0 or ScreenChanger.busy or not foe.visible:
+	if _handing_off or _wait > 0.0 or ScreenChanger.busy or not foe.visible:
 		return
 	if Combat.ground_distance(screen, pip.position, foe.position, pip.vertical_factor) <= engage_range:
 		start_fight()
 
 
-## Hands the fight to the module the mode picks.
+## Swirls into the battle scene.
 func start_fight() -> void:
 	_label.visible = false
-	if Combat.mode == Combat.Mode.ACTION:
-		fight = ActionFight.new()
-		fight.name = "ActionFight"
-		fight.screen = screen
-		fight.pip = pip
-		fight.foe = foe
-		fight.ended.connect(_on_action_ended)
-		add_child(fight)
-		return
 	_handing_off = true
 	foe.fighting = true
 	pip.talking = true
@@ -83,17 +58,7 @@ func start_fight() -> void:
 		Combat.return_at = pip.position
 	foe.flash(Color(2.0, 0.55, 0.45), 0.4)
 	Combat.rumble(0.3, 0.6, 0.2)
-	ScreenChanger.go(Combat.TURN_SCENE, &"")
-
-
-func _on_action_ended(result: String) -> void:
-	fight = null
-	_wait = grace
-	if result == "lost":
-		pip.position = _pip_start
-	foe.reset()
-	_show_result(result)
-	_label.visible = true
+	ScreenChanger.go(Combat.TURN_SCENE, &"", ScreenChanger.Style.MURK_SWIRL)
 
 
 func _show_result(result: String) -> void:
@@ -108,7 +73,7 @@ func _show_result(result: String) -> void:
 
 
 func _update_label() -> void:
-	_label.text = "Combat spike: %s   (Y / Tab swaps)   Walk into the murk blob to fight" % Combat.mode_name()
+	_label.text = "Combat spike: walk into the murk blob to fight"
 
 
 func _build_hud() -> void:
