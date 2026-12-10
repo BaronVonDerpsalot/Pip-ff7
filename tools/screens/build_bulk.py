@@ -3,7 +3,9 @@
   python tools/screens/build_bulk.py <bulk dir> [<id> ...] [--links-only]
 
 <bulk dir> is the painting thread's output (project files `screens-bulk/`): paintings in v1/, wide/, tall/ and new/,
-and occlusion zips in occ/<id>_occ.zip. With no ids, every id that has both a painting and a zip is built.
+and occlusion zips in occ/<id>_occ.zip. A wide or tall painting of a screen that also has a normal one is built as
+<id>_wide / <id>_tall, from occ/<id>_wide_occ.zip (or _tall), and leads out where <id> does. With no ids, every
+playable screen that has a painting and a zip is built.
 
 For each screen: the zip goes through tools/depth/comfy_import.py (depth map into assets/, masks into
 tools/depth/comfy/<id>/), the painting is saved as assets/screens/<id>/<id>_bg.jpg at the depth map's size, the
@@ -38,7 +40,7 @@ NOT_SHAPES = {"pool", "unchanged", "hanging_foliage"}
 TIME = {"morning": 0.0, "day": 0.0, "midday": 0.0, "afternoon": 0.15, "dawn": 0.35, "dusk": 0.5, "night": 1.0}
 BAND = 55      # px: how deep an exit zone reaches into the walk area from its edge
 ENTRY_IN = 110  # px: how far inside the exit zone the entry marker sits
-KINDS = ("v1", "new", "wide", "tall")
+KINDS = ("reroll3", "v1", "new", "wide", "tall")  # a reroll wins over the first painting of the same id
 MAX_SHARE = 0.06  # mask pieces bigger than this share of the picture aren't made into shapes
 PER_NEAR = 1.15  # Pip's height in px per unit of 8-bit nearness (see heights())
 MIN_PIECE = 0.01  # walkable pieces smaller than this share of the picture are left out
@@ -51,12 +53,31 @@ def specs() -> dict:
     return {s["id"]: s for s in d["specs"] if s.get("kind") == "screen"}
 
 
-def find_painting(bulk: str, sid: str) -> tuple:
+def scene_ids(bulk: str) -> dict:
+    """{scene id: (painting, kind, story id)}. A wide or tall painting of a screen that also has a normal one is a
+    proposal Mike hasn't signed off (docs/story/wide-and-branching.md), so it becomes its own scene, <id>_wide or
+    <id>_tall, beside the normal one; a wide or tall painting with no normal one keeps the plain id."""
+    out = {}
     for k in KINDS:
-        p = os.path.join(bulk, k, sid + ".png")
+        d = os.path.join(bulk, k)
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(".png"):
+                continue
+            story = f[:-4]
+            normal = os.path.exists(os.path.join(bulk, "v1", f))
+            sid = f"{story}_{k}" if k in ("wide", "tall") and normal else story
+            out.setdefault(sid, (os.path.join(d, f), k, story))
+    return out
+
+
+def find_zip(bulk: str, sid: str, story: str):
+    for name in (sid, story) if sid != story else (sid,):
+        p = os.path.join(bulk, "occ", f"{name}_occ.zip")
         if os.path.exists(p):
-            return p, k
-    return None, None
+            return p
+    return None
 
 
 def run(*args) -> None:
@@ -86,7 +107,7 @@ far_height = {far_h}
 near_y = 1075.0
 near_height = {near_h}
 {mark}
-metadata/story_id = "{id}"
+metadata/story_id = "{story}"
 metadata/proposal = {proposal}
 
 [node name="Background" type="Sprite2D" parent="."]
@@ -184,16 +205,29 @@ def joined_walk(paths: list, sid: str) -> str:
     return out
 
 
-def build(bulk: str, sid: str, spec: dict) -> bool:
-    painting, kind = find_painting(bulk, sid)
-    zpath = os.path.join(bulk, "occ", f"{sid}_occ.zip")
-    if not painting or not os.path.exists(zpath):
-        print(f"{sid}: skipped (no painting or no occ zip yet)")
+def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str) -> bool:
+    zpath = find_zip(bulk, sid, story)
+    if sid != story and zpath and zpath.endswith(f"/{story}_occ.zip"):
+        zpath = None  # that zip is the normal painting's; the wide or tall one needs its own
+    if not zpath:
+        print(f"{sid}: skipped (no occ zip yet)")
         return False
+    if kind == "reroll3" and os.path.getmtime(zpath) < os.path.getmtime(painting):
+        # The reroll is newer than the masks, which are still the first painting's: build from that until they land.
+        painting, kind = os.path.join(bulk, "v1", story + ".png"), "v1"
     print(f"{sid} ({kind})")
     tmp = tempfile.mkdtemp()
-    zipfile.ZipFile(zpath).extractall(tmp)
-    shutil.rmtree(f"assets/screens/{sid}/auto", ignore_errors=True)  # shapes from an earlier build
+    z = zipfile.ZipFile(zpath)
+    for n in z.namelist():  # files inside may carry the story id; the tools want the scene id
+        base = os.path.basename(n)
+        if base.startswith(story + "_") and not base.startswith(sid + "_"):
+            base = sid + base[len(story):]
+        if base:
+            open(os.path.join(tmp, base), "wb").write(z.read(n))
+    auto = f"assets/screens/{sid}/auto"  # shapes from an earlier build go; their .import files keep their uids
+    for f in os.listdir(auto) if os.path.isdir(auto) else []:
+        if f.endswith(".png"):
+            os.remove(os.path.join(auto, f))
     os.makedirs(f"assets/screens/{sid}", exist_ok=True)
     run("tools/depth/comfy_import.py", tmp, sid)
     shutil.rmtree(tmp)
@@ -217,8 +251,8 @@ def build(bulk: str, sid: str, spec: dict) -> bool:
     tall = kind == "tall"
     scene = f"scenes/screens/{sid}.tscn"
     w, h = depth.size
-    fill = {"id": sid, "node": "".join(p.title() for p in sid.split("_")), "far_y": 265.0, "far_h": 50.0,
-            "near_h": 260.0, "mark": MARK, "proposal": "true" if kind in ("new", "wide") else "false",
+    fill = {"id": sid, "story": story, "node": "".join(p.title() for p in sid.split("_")), "far_y": 265.0, "far_h": 50.0,
+            "near_h": 260.0, "mark": MARK, "proposal": "true" if kind == "new" or sid != story else "false",
             "pip_x": w // 2, "pip_y": h - 200, "walk": f"0, 0, {w}, 0, {w}, {h}, 0, {h}",
             "tod": TIME.get(spec.get("time", "day"), 0.0)}
     open(scene, "w", encoding="utf-8", newline="\n").write(SKELETON.format(**fill))
@@ -263,7 +297,7 @@ def read_links() -> tuple:
         if ln[0] == "variant":
             variants[ln[1]] = ln[2]
             continue
-        links.append((ln[0], ln[1], len(ln) > 2 and ln[2] == "guess"))
+        links.append((ln[0], ln[1], "guess" in ln[2:], "oneway" in ln[2:]))
     return links, variants
 
 
@@ -364,14 +398,19 @@ def link_all() -> list:
     built = sorted(f[:-5] for f in os.listdir("scenes/screens") if f.endswith(".tscn")
                    and MARK in open(f"scenes/screens/{f}", encoding="utf-8").read())
     links, variants = read_links()
+    for s in built:  # <id>_wide and <id>_tall lead out where <id> does
+        for suffix in ("_wide", "_tall"):
+            if s.endswith(suffix):
+                variants.setdefault(s, s[:-len(suffix)])
     outs = {s: [] for s in built}
-    for a, b, guess in links:
+    for a, b, guess, oneway in links:
         (sa, ea, fa), (sb, eb, fb) = parse_end(a), parse_end(b)
         name_a = ea + (f"_{int(fa * 100)}" if fa is not None else "")
         name_b = eb + (f"_{int(fb * 100)}" if fb is not None else "")
         if sa in outs and sb in outs:
             outs[sa].append((ea, fa, sb, name_b, guess, False))
-            outs[sb].append((eb, fb, sa, name_a, guess, False))
+            if not oneway:
+                outs[sb].append((eb, fb, sa, name_a, guess, False))
         for v, base in variants.items():  # a variant leads out where its base does
             if v in outs:
                 if sa == base and sb in outs:
@@ -410,12 +449,16 @@ def main() -> None:
     bulk, ids = args[0], args[1:]
     if "--links-only" not in sys.argv:
         sp = specs()
-        if not ids:
-            have = {f[:-8] for f in os.listdir(os.path.join(bulk, "occ")) if f.endswith("_occ.zip")}
-            ids = sorted(s for s in have if find_painting(bulk, s)[0])
-        for sid in ids:
+        all_ids = scene_ids(bulk)
+        for sid in ids or sorted(all_ids):
+            if sid not in all_ids:
+                print(f"{sid}: no painting")
+                continue
+            painting, kind, story = all_ids[sid]
+            if story in sp and sp[story].get("shot") not in (None, "playable"):
+                continue  # reveal, insert, establishing and layout stills aren't walked
             try:
-                build(bulk, sid, sp.get(sid, {}))
+                build(bulk, sid, sp.get(story, {}), painting, kind, story)
             except Exception as e:  # one bad screen shouldn't stop the batch
                 print(f"{sid}: FAILED {e}")
     write_index(link_all())

@@ -25,7 +25,7 @@ near_y = 1075.0
 near_height = 239.3
 metadata/bulk = true
 metadata/story_id = "m1_tub_loop_day_01"
-metadata/proposal = true
+metadata/proposal = false
 
 [node name="Background" type="Sprite2D" parent="."]
 texture = ExtResource("2_bg")
@@ -99,7 +99,6 @@ polygon = PackedVector2Array(773, 1024, 1130, 1024, 1130, 1080, 773, 1080)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_frog_log_afternoon_01.tscn"
 to_entry = &"left"
-metadata/guess = true
 
 [node name="Entries" type="Node2D" parent="."]
 
