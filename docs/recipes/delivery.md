@@ -16,6 +16,12 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Wind
 
 Then zip each one. For the web build, zip the *contents* of `site/` so `index.html` sits at the top of the zip: `../builds/web/pip-ff7-web.zip`. For Windows, zip the .exe: `../builds/windows/pip-ff7-windows.zip`.
 
+## One-click builds
+- **On the PC:** double-click `tools/build/build.bat`. It imports, exports both builds, zips them as above and opens `builds/`. It finds Godot as `C:\Games\Godot\Godot_v4.7*_win64_console.exe`; anywhere else, `set GODOT=<full path to the console exe>` in a terminal first and run it from there.
+- **On GitHub:** the "Tests and builds" workflow (`.github/workflows/ci.yml`) runs `tests/run_tests.tscn` headless on Godot 4.7.2 for every push to main and every pull request, and shows a red cross on the commit if a test fails. On main it also exports both builds; open the run from the repo's Actions tab and download `pip-ff7-web-…` and `pip-ff7-windows-…` from its Artifacts (kept 14 days; GitHub wraps each zip in another zip). To build any branch, pick "Tests and builds" in the Actions tab, then "Run workflow".
+- **In a cloud thread or on Linux:** `GODOT=<godot binary> tools/build/build.sh [out_dir]` does the same as the .bat (out_dir defaults to `../builds`). The workflow uses it too.
+- The workflow checks out without LFS: only `.ogv` loops go through LFS and no screen uses one. When one does, set `lfs: true` in both checkout steps, or that screen builds black.
+
 ## Check before handing it over
 - **Web:** start the `web-build` server in `.claude/launch.json` (it serves `../builds/web/site` on localhost:8060) and open it in the browser. The marsh and Pip should load, he should walk, and the console should show no errors.
 - **Windows:** run the .exe. It opens a 1280×720 window on the marsh.

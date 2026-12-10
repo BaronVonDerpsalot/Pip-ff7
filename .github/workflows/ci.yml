@@ -1,0 +1,82 @@
+# Smoke tests on every push to main and every pull request, and the Web and Windows builds as downloads.
+# How-to: docs/recipes/delivery.md, "One-click builds". The Actions tab's "Run workflow" button builds any branch.
+name: Tests and builds
+
+on:
+  push:
+    branches: [main, claude/project-thread-7bbg53]  # TEMP: prove the builds job before merge
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT: ${{ github.workspace }}/../godot/godot
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # No LFS: only .ogv screen loops go through LFS, and no screen uses one (README, Setup).
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Get Godot
+        uses: ./.github/actions/godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+
+      # Two imports: the first on a fresh checkout logs "Failed loading resource" for files made during it.
+      - name: Import
+        run: |
+          "$GODOT" --headless --path . --import
+          "$GODOT" --headless --path . --import
+
+      - name: Smoke tests
+        run: |
+          set -o pipefail
+          "$GODOT" --headless --path . res://tests/run_tests.tscn 2>&1 | tee test-output.txt
+          {
+            echo '### Smoke tests'
+            echo '```'
+            grep -E '^(PASS|FAIL|        |[0-9]+ passed)' test-output.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  builds:
+    # Builds on main and on "Run workflow". Not on every PR, to keep PR checks quick.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Get Godot and export templates
+        uses: ./.github/actions/godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          templates: true
+
+      - name: Export and zip
+        run: tools/build/build.sh "$RUNNER_TEMP/builds"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-ff7-web-${{ github.sha }}
+          path: ${{ runner.temp }}/builds/web/pip-ff7-web.zip
+          compression-level: 0
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-ff7-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/builds/windows/pip-ff7-windows.zip
+          compression-level: 0
+          retention-days: 14

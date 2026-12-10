@@ -1,0 +1,48 @@
+# Puts Godot (Linux, headless-capable) at $GODOT, and optionally the export templates the presets need,
+# both cached between runs. Downloads come from the godot-builds GitHub release.
+name: Get Godot
+inputs:
+  version:
+    required: true
+  templates:
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - id: cache-godot
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}/../godot
+        key: godot-${{ inputs.version }}-linux
+
+    - if: steps.cache-godot.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        dir="$(dirname "$GODOT")"
+        mkdir -p "$dir" && cd "$dir"
+        curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${{ inputs.version }}-stable/Godot_v${{ inputs.version }}-stable_linux.x86_64.zip"
+        unzip -q godot.zip && rm godot.zip
+        mv "Godot_v${{ inputs.version }}-stable_linux.x86_64" godot
+        chmod +x godot
+
+    - if: inputs.templates == 'true'
+      id: cache-templates
+      uses: actions/cache@v4
+      with:
+        path: ~/.local/share/godot/export_templates/${{ inputs.version }}.stable
+        key: godot-templates-${{ inputs.version }}-web-windows
+
+    # Only the templates the presets use: single-threaded web, Windows x86_64.
+    - if: inputs.templates == 'true' && steps.cache-templates.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        dest=~/.local/share/godot/export_templates/${{ inputs.version }}.stable
+        mkdir -p "$dest"
+        curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "https://github.com/godotengine/godot-builds/releases/download/${{ inputs.version }}-stable/Godot_v${{ inputs.version }}-stable_export_templates.tpz"
+        unzip -joq "$RUNNER_TEMP/templates.tpz" 'templates/web_nothreads_*' 'templates/windows_*_x86_64*' templates/version.txt templates/icudt_godot.dat -d "$dest"
+        rm "$RUNNER_TEMP/templates.tpz"
+        ls "$dest"
+
+    - shell: bash
+      run: '"$GODOT" --version'
