@@ -1,12 +1,19 @@
-# Story Room twin: working on the story from the other account
+# Story Room twin: working on the story from the twin account
 
-The Story Room artifact belongs to one account, and the other account can't open or edit it. When Mike needs to work on the story from the other account (for example, the owning account is out of quota for a few days), that account runs a **twin**: its own copy of the app, loaded from a handover pack. Changes made in the twin go back to the original as a return file, which Mike reviews and imports there.
+Mike has two Claude accounts, and the roles never swap:
+
+- **The owning account** had the Story Room first. It holds **the original**, the artifact titled "Story Room", and Christine's view.
+- **The twin account** got the Story Room second. It holds **the twin**, the artifact titled "Story Room (twin)".
+
+Neither account can open or edit the other's artifact. When Mike works on the story from the twin account (for example, when the owning account is out of quota for a few days), he uses the twin: its own copy of the app, loaded from a handover pack. Changes made in the twin go back to the original as a return file, which Mike reviews and imports there.
+
+Below, "the original" always means the owning account's artifact and "the twin" always means the twin account's.
 
 One copy is live at a time. While the twin is in use, don't write in the original; send the twin's changes back before carrying on there. If both get edited anyway, the import marks every clash and asks which to keep.
 
-## Making the twin (once per account)
+## Making the twin (once, on the twin account)
 
-1. Publish the app as a new artifact on this account. The page is `tools/story_room/index.html` in this repo, or `app/index.html` from the newest handover pack if that's newer (the pack's copy is always the version the original was running). Title it "Story Room (twin)".
+1. Publish the app as a new artifact on the twin account. The page is `tools/story_room/index.html` in this repo, or `app/index.html` from the newest handover pack if that's newer (the pack's copy is always the version the original was running). Title it "Story Room (twin)".
 2. Declare its capabilities, after publishing, exactly as the original has them:
    ```json
    {"artifact":{},"mcp":{"servers":[{"server":"Google Drive","tools":["create_file","search_files","download_file_content","trash_file"]}]},"assets":{},"db":{"rules":[{"path":"","read":"owner","write":"owner"},{"path":"shared_entries","read":"view","write":"owner"},{"path":"ideas","read":"admin","write":"admin"},{"path":"requests","read":"admin","write":"admin"}]},"downloads":{},"sample":{},"user":{}}
@@ -30,11 +37,11 @@ The twin updates its own page; nobody needs to paste it in any more. A twin made
 
 ## The round trip
 
-1. **Original account:** Room → Export → Hand over… → Download .zip. The defaults are right (brief, data.json, the app). Give the zip to the other account: leave it in a folder on the PC, or attach it to the chat.
-2. **Twin:** Room → Twin → Load a handover… → pick the zip (or its `data.json`, or the one-file .md). A handover loads only into an empty room or an existing twin, never into a room that has a story of its own, so the original can't be overwritten by mistake. Loading a newer handover into a twin replaces everything in it and warns first if changes haven't been sent back.
-3. **Twin:** work as normal. Every page shows a "Twin" banner. The Write tab, roleplay and Claude drafting run on this account's quota.
-4. **Twin:** Room → Twin → Send changes back. It compares the room with the handover it was loaded from and saves `story-return-<handover id>.json` (or copies it). Commit it to `docs/story/returns/`, or hand the file over directly.
-5. **Original account:** Room → Bring changes back → Open a return file… (or Paste one). Each change is a card. Clean ones start accepted; anything Mike changed in the original since the handover shows was / yours now / from the twin, and waits for a pick. Apply takes two taps, and the whole import is one entry in the Inbox's change list, so Undo takes it all back out.
+1. **Owning account (the original):** Room → Export → Hand over… → Download .zip. The defaults are right (brief, data.json, the app). Give the zip to the twin account: leave it in a folder on the PC, or attach it to the twin account's chat.
+2. **Twin account (the twin):** Room → Twin → Load a handover… → pick the zip (or its `data.json`, or the one-file .md). A handover loads only into an empty room or an existing twin, never into a room that has a story of its own, so the original can't be overwritten by mistake. Loading a newer handover into a twin replaces everything in it and warns first if changes haven't been sent back.
+3. **Twin account (the twin):** work as normal. Every page shows a "Twin" banner. The Write tab, roleplay and Claude drafting run on the twin account's quota.
+4. **Twin account (the twin):** Room → Twin → Send changes back. It compares the room with the handover it was loaded from and saves `story-return-<handover id>.json` (or copies it). Commit it to `docs/story/returns/`, or hand the file over directly.
+5. **Owning account (the original):** Room → Bring changes back → Open a return file… (or Paste one). Each change is a card. Clean ones start accepted; anything Mike changed in the original since the handover shows was / yours now / from the twin, and waits for a pick. Apply takes two taps, and the whole import is one entry in the Inbox's change list, so Undo takes it all back out.
 6. Next time, start from a fresh handover (step 1). Don't keep writing in the old twin.
 
 ## What comes back, and what doesn't
@@ -56,7 +63,7 @@ From a twin, Mike's own edits come back as his, canon included. From an agent's 
 
 ## The Drive drop (8 Dec 2026, Mike picked it over files only)
 
-The same round trip without carrying files: each account's own Google Drive connector, both signed in to the same Google account, is the shared shelf. The zip route still works underneath and is the fallback for any failure.
+The same round trip without carrying files: each Claude account's own Google Drive connector, both signed in to the same Google login, is the shared shelf. The zip route still works underneath and is the fallback for any failure.
 
 - Original: Room → Hand over… → **Send to Drive**. Uploads the pack's `data.json` as `Pip Story Room handover <id>.json`, and the page as `Pip Story Room page <build>.html` unless that build is already there.
 - Twin (or an empty room): Room → Twin → **Fetch from Drive**. Reads the newest handover; if its `app_build` differs from this page, also reads the matching page file. Then the usual load card (with its preview), then the page offer. If the newest handover is the one already loaded, it goes straight to the page offer, or says everything is current.
