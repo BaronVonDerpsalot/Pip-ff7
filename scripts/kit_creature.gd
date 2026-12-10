@@ -11,7 +11,6 @@ extends Node3D
 
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
-const SWIRL := preload("res://scripts/villager_swirl.gdshader")
 const GLOW := preload("res://scripts/kit_glow.gdshader")
 const DIR := "res://assets/creatures/"
 ## The shared biped clips, bought once on the foreman (tools/meshy_clips.py packs them).
@@ -128,7 +127,7 @@ const KIT := {
 		_queue_build()
 
 @export_group("States")
-## Hypnotised: a turning spiral in each eye (creatures listed in KIT with eyes).
+## Hypnotised: a turning spiral drawn on each eye (creatures listed in KIT with eyes).
 @export var swirl_eyes := false:
 	set(v):
 		swirl_eyes = v
@@ -170,8 +169,6 @@ var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
 var _fills: Array[ShaderMaterial] = []
 var _glow_mat: ShaderMaterial
-var _swirl_mat: ShaderMaterial
-var _swirl_rigs: Array[Dictionary] = []
 var _model_height := 1.0
 var _queued := false
 var _time := 0.0
@@ -208,8 +205,6 @@ func _build() -> void:
 	_skeleton = null
 	_fills.clear()
 	_glow_mat = null
-	_swirl_mat = null
-	_swirl_rigs.clear()
 
 	var scene := model_override
 	if scene == null:
@@ -264,8 +259,8 @@ func _build() -> void:
 	for p in props:
 		if p:
 			_attach(p)
-	if swirl_eyes:
-		_make_swirls(data)
+	if swirl_eyes and not data.has("eyes"):
+		push_warning("KitCreature: %s has no eyes listed in KIT for the swirls" % creature)
 	if glow > 0.0 and data.has("glow_at"):
 		_make_glow(data)
 	_pose()
@@ -422,8 +417,6 @@ func _pose_builds() -> void:
 	_scale_bone("Spine01", Vector3(belly, 1.0, belly))
 	_scale_bone("LeftArm", Vector3(1.0, arms, 1.0))
 	_scale_bone("RightArm", Vector3(1.0, arms, 1.0))
-	if not _swirl_rigs.is_empty():
-		_place_swirls()
 
 
 func _scale_bone(bone: String, s: Vector3) -> void:
@@ -446,7 +439,7 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 	hull.shader = HULL
 	hull.set_shader_parameter("thickness", line)
 	hull.set_shader_parameter("inflate", inflate)
-	var guard_eyes := body and tint_by_area and data.has("eyes")
+	var guard_eyes := body and (tint_by_area or swirl_eyes) and data.has("eyes")
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		if guard_eyes:
 			KitEyes.bake(mi)
@@ -457,6 +450,11 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 			mat.set_shader_parameter("base_colour", colour)
 			if guard_eyes:
 				KitEyes.mark(mat, data)
+				if swirl_eyes:
+					# Drawn on the eyes themselves (pip_toon.gdshader), so they turn and squash with the head.
+					mat.set_shader_parameter("swirl", 1.0)
+					mat.set_shader_parameter("swirl_ink", swirl_colour)
+					mat.set_shader_parameter("swirl_paper", Color.WHITE)
 			mat.set_shader_parameter("inflate", inflate)
 			var tex: Texture2D = skin_tex
 			if tex == null and src is BaseMaterial3D:
@@ -503,90 +501,6 @@ func _attach(p: KitProp) -> void:
 		prop.position = p.offset * world_height
 	prop.rotation_degrees = p.turn
 	_dress(prop, null, Color.WHITE, PIP_LINE, 0.0, false, {})
-
-
-## A spiral disc just in front of each eye. On a rigged body it rides the head bone (as VillagerLive3D's do);
-## on an unrigged one it sits on the model.
-func _make_swirls(data: Dictionary) -> void:
-	if not data.has("eyes"):
-		push_warning("KitCreature: %s has no eyes listed in KIT for the swirls" % creature)
-		return
-	_swirl_mat = ShaderMaterial.new()
-	_swirl_mat.shader = SWIRL
-	_swirl_mat.set_shader_parameter("ink", Vector3(swirl_colour.r, swirl_colour.g, swirl_colour.b))
-	_swirl_mat.set_shader_parameter("paper", Vector3(0.96, 0.9, 1.0))
-	var quad := QuadMesh.new()
-	var eye_size: float = data.get("eye_size", 0.08)
-	quad.size = Vector2(eye_size, eye_size)
-	var mesh := _find(_body, "MeshInstance3D") as MeshInstance3D
-	var eyes: Array = data["eyes"]
-	var facing: Array = data.get("facing", [])
-	var skinned := mesh != null and mesh.skin != null and _skeleton != null
-	var verts := PackedVector3Array()
-	var bones := PackedInt32Array()
-	var weights := PackedFloat32Array()
-	var per := 4
-	if skinned:
-		var arrays := mesh.mesh.surface_get_arrays(0)
-		verts = arrays[Mesh.ARRAY_VERTEX]
-		bones = arrays[Mesh.ARRAY_BONES]
-		weights = arrays[Mesh.ARRAY_WEIGHTS]
-		per = bones.size() / maxi(verts.size(), 1)
-	for i in eyes.size():
-		var look: Vector3 = (facing[i] if i < facing.size() else Vector3.BACK).normalized()
-		# A hair in front of the surface, so the disc isn't buried in the eye.
-		var at: Vector3 = eyes[i] + look * eye_size * 0.3
-		var eye := MeshInstance3D.new()
-		eye.mesh = quad
-		eye.material_override = _swirl_mat
-		if not skinned:
-			# A quad faces +Z; looking_at points -Z, so look away from where the eye faces.
-			eye.transform = Transform3D(Basis.looking_at(-look, Vector3.UP), at)
-			(mesh if mesh else _body).add_child(eye)
-			continue
-		# On a rigged body the disc is skinned like the eye under it: it takes the bones and weights of the
-		# nearest vertex and follows them each frame (_place_swirls). Riding the head bone alone drifted off
-		# the eye wherever the face is weighted to the neck too.
-		var best := 0
-		var best_d := INF
-		for v in verts.size():
-			var d := verts[v].distance_squared_to(eyes[i])
-			if d < best_d:
-				best_d = d
-				best = v
-		var rig: Array = []
-		for k in per:
-			var w := weights[best * per + k]
-			if w > 0.0:
-				var bind := bones[best * per + k]
-				var bone := mesh.skin.get_bind_bone(bind)
-				if bone < 0:
-					bone = _skeleton.find_bone(mesh.skin.get_bind_name(bind))
-				rig.append([bone, mesh.skin.get_bind_pose(bind), w])
-		_skeleton.add_child(eye)
-		_swirl_rigs.append({"node": eye, "rig": rig, "at": at, "look": look})
-	_place_swirls()
-
-
-## Skins each swirl disc like a vertex: the weighted sum of its bones' poses times their binds.
-func _place_swirls() -> void:
-	for s: Dictionary in _swirl_rigs:
-		var pos := Vector3.ZERO
-		var x := Vector3.ZERO
-		var y := Vector3.ZERO
-		var z := Vector3.ZERO
-		for r: Array in s["rig"]:
-			var m: Transform3D = _skeleton.get_bone_global_pose(r[0]) * (r[1] as Transform3D)
-			var w: float = r[2]
-			pos += m * (s["at"] as Vector3) * w
-			x += m.basis.x * w
-			y += m.basis.y * w
-			z += m.basis.z * w
-		var skin := Basis(x, y, z)
-		var look: Vector3 = (skin * (s["look"] as Vector3)).normalized()
-		var up := (skin * Vector3.UP).normalized()
-		var grow := skin.get_scale().x
-		(s["node"] as Node3D).transform = Transform3D(Basis.looking_at(-look, up).scaled(Vector3.ONE * grow), pos)
 
 
 ## A soft light round the glow spot, always facing the camera.
