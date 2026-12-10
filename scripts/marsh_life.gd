@@ -38,6 +38,9 @@ var size := Vector2(Screen.VIEW)
 var colours: Image
 var water_cells := PackedByteArray()
 var plant_cells := PackedByteArray()
+## Which cells are open sky (1 or 0): sky-coloured and joined to the top edge, so birds fly only where the painting
+## shows sky and not in front of reeds, trees or roofs (Mike, 2026-12-10).
+var sky_cells := PackedByteArray()
 ## Screen y above which is sky (the screen's far_y, where the walk area ends in the distance).
 var horizon := 260.0
 
@@ -208,6 +211,7 @@ func _analyse() -> void:
 			colours = img
 	water_cells.resize(GRID.x * GRID.y)
 	plant_cells.resize(GRID.x * GRID.y)
+	_find_sky()
 	var pond := _pond_mask()
 	var horizon_row := int(horizon / size.y * GRID.y)
 	for y in GRID.y:
@@ -224,6 +228,69 @@ func _analyse() -> void:
 			# Reeds, rushes and grass: yellow-green to green, not too grey, not near black.
 			var green := c.h > 0.13 and c.h < 0.45 and c.s > 0.22 and c.v > 0.14
 			plant_cells[i] = 1 if green and not wet and y > horizon_row - 4 else 0
+
+
+## Open sky on the grid: cells coloured like sky (blue, white cloud, or at dusk and night the purples and pinks)
+## that join the top edge through other sky cells. Foliage, roofs and anything warm and brown never qualify.
+func _find_sky() -> void:
+	sky_cells.resize(GRID.x * GRID.y)
+	sky_cells.fill(0)
+	var dusky := darkness() > 0.3
+	var skyish := PackedByteArray()
+	skyish.resize(GRID.x * GRID.y)
+	for y in GRID.y:
+		for x in GRID.x:
+			var c := colours.get_pixel(x, y)
+			var ok := false
+			if c.s < 0.2 and c.v > 0.72:
+				ok = true  # cloud
+			elif c.h > 0.5 and c.h < 0.72 and c.s > 0.12 and c.v > (0.1 if dusky else 0.4):
+				ok = true  # blue
+			elif dusky and (c.h >= 0.72 or c.h < 0.03) and c.v > 0.2 and c.s > 0.1:
+				ok = true  # dusk purples and pinks
+			skyish[y * GRID.x + x] = 1 if ok else 0
+	var stack: Array[Vector2i] = []
+	for x in GRID.x:
+		if skyish[x] == 1:
+			stack.append(Vector2i(x, 0))
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		if c.x < 0 or c.y < 0 or c.x >= GRID.x or c.y >= GRID.y:
+			continue
+		var i := c.y * GRID.x + c.x
+		if skyish[i] == 0 or sky_cells[i] == 1:
+			continue
+		sky_cells[i] = 1
+		stack.append(Vector2i(c.x + 1, c.y))
+		stack.append(Vector2i(c.x - 1, c.y))
+		stack.append(Vector2i(c.x, c.y + 1))
+		stack.append(Vector2i(c.x, c.y - 1))
+
+
+## How much of the patch round `p` (about 30 px across) is open sky, 0 to 1: a bird fades out at the sky's edge.
+func sky_at(p: Vector2) -> float:
+	var c := cell_of(p)
+	var hit := 0
+	var total := 0
+	for dy in range(-1, 2):
+		for dx in range(-2, 3):
+			var x := c.x + dx
+			var y := c.y + dy
+			if x < 0 or x >= GRID.x or y < 0:
+				continue
+			total += 1
+			if y < GRID.y and sky_cells[y * GRID.x + x] == 1:
+				hit += 1
+	return float(hit) / maxf(total, 1.0)
+
+
+## Whether any of the screen's row at y is sky, to pick a flight height that has some.
+func sky_row(y: float) -> float:
+	var row := clampi(int(y / size.y * GRID.y), 0, GRID.y - 1)
+	var n := 0
+	for x in GRID.x:
+		n += sky_cells[row * GRID.x + x]
+	return float(n) / GRID.x
 
 
 ## The water mask the screen's shader motion already uses (pond or river), on the grid; null without one.
