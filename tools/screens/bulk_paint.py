@@ -167,7 +167,7 @@ class Comfy:
         return self.req("/upload/image", body, "multipart/form-data; boundary=" + b)["name"]
 
 
-def workflow(text, seed, prefix, guide=None, w=1920, h=1088, init=None, denoise=1.0):
+def workflow(text, seed, prefix, guide=None, w=1920, h=1088, init=None, denoise=1.0, mask=None):
     wf = {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "flux1-dev-fp8.safetensors"}},
         "2": {"class_type": "LoraLoader", "inputs": {"model": ["1", 0], "clip": ["1", 1], "lora_name": "Ghibli-Art.safetensors", "strength_model": 1.0, "strength_clip": 1.0}},
@@ -190,6 +190,10 @@ def workflow(text, seed, prefix, guide=None, w=1920, h=1088, init=None, denoise=
         wf["14"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["13", 0], "vae": ["1", 2]}}
         wf["10"]["inputs"]["latent_image"] = ["14", 0]
         wf["10"]["inputs"]["denoise"] = denoise
+    if init and mask:  # repaint only inside the mask (white = repaint)
+        wf["15"] = {"class_type": "LoadImageMask", "inputs": {"image": mask, "channel": "red"}}
+        wf["16"] = {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["14", 0], "mask": ["15", 0]}}
+        wf["10"]["inputs"]["latent_image"] = ["16", 0]
     return wf
 
 
@@ -272,7 +276,11 @@ def main():
             lp = os.path.join(a.layout, e["id"] + ".png") if a.layout else None
             if lp and os.path.exists(lp):
                 init = c.upload(Image.open(lp).convert("RGB").resize((w, h), Image.LANCZOS), f"pip_layout_{e['id']}.png")
-            wf = workflow(text, a.seed, f"pip/bulk/{e['id']}", guide, w, h, init, a.denoise if init else 1.0)
+            mask = None
+            mp = os.path.join(a.layout, e["id"] + "_mask.png") if a.layout else None
+            if init and mp and os.path.exists(mp):
+                mask = c.upload(Image.open(mp).convert("RGB").resize((w, h), Image.LANCZOS), f"pip_mask_{e['id']}.png")
+            wf = workflow(text, a.seed, f"pip/bulk/{e['id']}", guide, w, h, init, a.denoise if init else 1.0, mask)
             if e["shape_used"] == "tall":  # an orthographic block-out, not a ramp: hold it the way the slice did
                 wf["8"]["inputs"].update(strength=0.7, end_percent=0.8)
             r = c.req("/prompt", json.dumps({"prompt": wf}).encode())

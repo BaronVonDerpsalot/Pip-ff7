@@ -852,7 +852,7 @@ metadata/guess = true
 
 [node name="right" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(1786, 703, 1842, 703, 1842, 770, 1786, 770)
+polygon = PackedVector2Array(1786, 686, 1842, 686, 1842, 786, 1786, 786)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/h1_frog_homes_day_01.tscn"
 to_entry = &"left"

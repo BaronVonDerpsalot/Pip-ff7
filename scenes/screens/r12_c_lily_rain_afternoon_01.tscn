@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/r12_c_lily_rain_afternoon_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/r12_c_lily_rain_afternoon_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/auto/r12_c_lily_rain_afternoon_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/auto/r12_c_lily_rain_afternoon_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/auto/r12_c_lily_rain_afternoon_01_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/auto/r12_c_lily_rain_afternoon_01_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/auto/r12_c_lily_rain_afternoon_01_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_c_lily_rain_afternoon_01/auto/r12_c_lily_rain_afternoon_01_reeds_6.png" id="auto_reeds_6"]
+
+[node name="R12CLilyRainAfternoon01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 728.0
+far_height = 111.6
+near_y = 1075.0
+near_height = 211.2
+metadata/bulk = true
+metadata/story_id = "r12_c_lily_rain_afternoon_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(953, 1012)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(833, 268)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(686, 291)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1236, 309)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1874, 495)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1171, 850)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(461, 881)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1053, 708, 1004, 712, 993, 721, 976, 726, 976, 740, 984, 755, 980, 764, 950, 762, 935, 772, 910, 773, 886, 784, 869, 798, 863, 813, 839, 821, 849, 842, 848, 850, 806, 864, 796, 875, 793, 891, 815, 903, 810, 912, 800, 916, 806, 928, 805, 938, 787, 950, 787, 958, 797, 965, 801, 978, 828, 999, 856, 998, 861, 1003, 862, 1029, 870, 1043, 905, 1058, 932, 1056, 949, 1067, 953, 1080, 1115, 1080, 1118, 1055, 1107, 1043, 1111, 1032, 1108, 1024, 1093, 1021, 1076, 1008, 1063, 1005, 1026, 1017, 1010, 1016, 997, 1009, 994, 996, 1008, 984, 1011, 966, 1033, 957, 1025, 945, 1024, 932, 1007, 925, 964, 923, 960, 908, 943, 897, 948, 887, 992, 869, 990, 863, 960, 845, 956, 836, 971, 822, 972, 812, 989, 802, 987, 786, 992, 780, 1004, 776, 1012, 761, 1038, 755, 1044, 749, 1059, 716)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(968, 708, 1068, 708, 1068, 764, 968, 764)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_c_upside_pool_night_01.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(992, 869)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.15

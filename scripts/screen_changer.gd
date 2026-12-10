@@ -36,6 +36,9 @@ func _ready() -> void:
 	_fx = ShaderMaterial.new()
 	_fx.shader = TRANSITION
 	_fx.set_shader_parameter("progress", 0.0)  # unset, it reads back as null
+	LookTrial.strip_project_keys()
+	# On-screen stick and buttons for phones; hidden until the screen is touched (scripts/touch_controls.gd).
+	get_tree().root.add_child.call_deferred(TouchControls.new())
 	add_child(QuestKeys.new())  # J quest log, N quest notes (a trial, off until pressed)
 
 

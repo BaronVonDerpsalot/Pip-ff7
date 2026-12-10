@@ -119,7 +119,7 @@ for (const scheme of ["light", "dark"]) {
   await page.click('[data-im="load-go"]'); await page.waitForTimeout(800);
   t = await twinText(page);
   check(/This room is a twin/.test(t) && /Update this twin’s page\?/.test(t), `${scheme}: after loading, offered the page update`);
-  check(/out of date/.test(t) && /older than the original’s/.test(await page.evaluate(() => document.querySelector(".twinbar")?.innerText || "")), `${scheme}: banner and card say the page is out of date`);
+  check(/out of date/.test(t) && /isn’t the one the original ran/.test(await page.evaluate(() => document.querySelector(".twinbar")?.innerText || "")), `${scheme}: banner and card say the page is out of date`);
   const card = await page.$('[data-im="app-go"]'); await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${OUT}/twin-update-${scheme}.png` });
   const w = await page.evaluate(() => document.documentElement.scrollWidth); check(w <= 390, `${scheme}: no sideways scroll (${w})`);

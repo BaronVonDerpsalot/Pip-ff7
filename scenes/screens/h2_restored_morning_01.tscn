@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/h2_restored_morning_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/h2_restored_morning_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_1.png" id="auto_building_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_2.png" id="auto_building_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_3.png" id="auto_building_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_4.png" id="auto_building_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_5.png" id="auto_building_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_6.png" id="auto_building_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_7.png" id="auto_building_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_restored_morning_01/auto/h2_restored_morning_01_building_8.png" id="auto_building_8"]
+
+[node name="H2RestoredMorning01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 382.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 155.0
+metadata/bulk = true
+metadata/story_id = "h2_restored_morning_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1397, 901)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_building_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 355)
+texture = ExtResource("auto_building_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1124, 355)
+texture = ExtResource("auto_building_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(92, 357)
+texture = ExtResource("auto_building_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1020, 358)
+texture = ExtResource("auto_building_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1249, 506)
+texture = ExtResource("auto_building_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(554, 784)
+texture = ExtResource("auto_building_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(253, 790)
+texture = ExtResource("auto_building_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_building_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(189, 825)
+texture = ExtResource("auto_building_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(385, 907, 395, 918, 396, 929, 409, 943, 433, 939, 468, 964, 468, 978, 485, 1010, 506, 1006, 535, 983, 552, 994, 574, 988, 581, 1005, 594, 1003, 604, 991, 605, 976, 551, 954, 500, 926, 490, 906, 496, 887, 526, 840, 545, 829, 550, 812, 577, 792, 580, 781, 632, 722, 650, 719, 664, 727, 699, 734, 721, 732, 734, 737, 749, 735, 756, 729, 750, 718, 677, 700, 672, 690, 690, 658, 711, 652, 711, 633, 735, 623, 740, 613, 797, 555, 819, 521, 841, 508, 868, 511, 881, 520, 897, 512, 948, 509, 965, 522, 981, 511, 1035, 512, 1049, 518, 1066, 510, 1086, 518, 1108, 519, 1139, 554, 1143, 573, 1155, 590, 1190, 616, 1190, 631, 1196, 642, 1220, 654, 1231, 675, 1236, 702, 1248, 714, 1264, 714, 1285, 734, 1306, 775, 1321, 784, 1335, 818, 1363, 839, 1367, 866, 1377, 873, 1389, 898, 1385, 912, 1317, 953, 1310, 962, 1310, 978, 1293, 994, 1293, 1005, 1314, 1015, 1324, 1033, 1345, 1030, 1342, 1007, 1350, 1001, 1370, 1012, 1380, 1009, 1393, 1014, 1413, 1004, 1417, 991, 1436, 976, 1432, 956, 1462, 931, 1478, 926, 1490, 929, 1539, 974, 1545, 970, 1547, 950, 1565, 933, 1566, 924, 1573, 919, 1588, 924, 1596, 917, 1591, 910, 1571, 915, 1527, 910, 1461, 886, 1450, 867, 1420, 834, 1419, 809, 1362, 794, 1329, 753, 1333, 737, 1308, 713, 1310, 704, 1325, 686, 1289, 679, 1249, 644, 1237, 641, 1228, 626, 1242, 615, 1239, 605, 1229, 599, 1216, 601, 1206, 597, 1196, 582, 1172, 566, 1173, 552, 1156, 533, 1156, 522, 1130, 510, 1128, 476, 1115, 456, 1057, 423, 1022, 387, 1019, 378, 970, 378, 920, 362, 902, 367, 890, 379, 886, 389, 887, 424, 816, 492, 801, 495, 799, 509, 776, 528, 757, 553, 721, 564, 721, 581, 714, 590, 682, 596, 675, 610, 646, 628, 644, 635, 649, 647, 630, 668, 605, 679, 566, 682, 569, 690, 582, 691, 590, 697, 585, 719, 562, 737, 550, 740, 533, 735, 515, 747, 505, 761, 507, 777, 496, 784, 476, 786, 460, 803, 474, 825, 473, 831, 443, 852, 433, 872, 417, 882, 409, 895)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(385, 851, 441, 851, 441, 951, 385, 951)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_drowned_lane_morning_01.tscn"
+to_entry = &"bottom"
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1541, 892, 1597, 892, 1597, 992, 1541, 992)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_beached_lane_morning_01.tscn"
+to_entry = &"bottom"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(886, 362, 1052, 362, 1052, 418, 886, 418)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_sluice_house_day_01.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(530, 942)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1431, 942)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(965, 522)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_overgrown_cart_day_01/r23_d_overgrown_cart_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_overgrown_cart_day_01/r23_d_overgrown_cart_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R23DOvergrownCartDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 599.0
+far_height = 78.6
+near_y = 1075.0
+near_height = 248.3
+metadata/bulk = true
+metadata/story_id = "r23_d_overgrown_cart_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(265, 863)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(99, 766, 103, 777, 157, 796, 158, 802, 151, 811, 154, 841, 150, 853, 155, 857, 181, 857, 184, 833, 200, 819, 212, 817, 226, 825, 226, 850, 192, 865, 192, 873, 203, 877, 226, 866, 250, 862, 259, 868, 265, 880, 291, 887, 292, 869, 284, 862, 281, 849, 306, 825, 343, 845, 348, 858, 368, 880, 408, 898, 408, 911, 413, 918, 408, 930, 410, 938, 434, 939, 441, 947, 465, 955, 478, 968, 502, 974, 512, 968, 509, 953, 525, 945, 520, 935, 491, 920, 496, 890, 489, 882, 429, 876, 395, 862, 386, 852, 385, 833, 358, 825, 352, 806, 328, 798, 295, 765, 293, 754, 276, 746, 268, 736, 267, 722, 323, 672, 344, 665, 394, 634, 412, 629, 410, 623, 388, 613, 391, 582, 345, 579, 343, 600, 351, 610, 351, 620, 339, 643, 283, 669, 270, 681, 230, 689, 225, 695, 228, 721, 223, 726, 203, 727, 159, 742, 157, 751, 169, 760, 165, 769, 159, 771, 143, 762)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(408, 919, 526, 919, 526, 975, 408, 975)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_marrow_tunnel_afternoon_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(328, 579, 428, 579, 428, 635, 328, 635)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_d_wilted_flower_bridge_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(464, 879)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(350, 805)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

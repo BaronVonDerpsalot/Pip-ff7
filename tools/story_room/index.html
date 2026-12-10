@@ -2583,27 +2583,41 @@ async function imApply(){
 }
 
 /* ----- twin: load a handover, send changes back ----- */
+/* a twin load writes several hundred documents; the database throttles bursts, so each write retries with backoff
+   (10 Dec 2026: two loads stopped partway on "too many saves", leaving the twin nearly empty) */
+const TWIN_RETRY=new Set(["resource_exhausted","unavailable","deadline_exceeded","aborted","rate_limited","internal"]);
+async function twinWrite(fn,what){
+  for(let a=0;;a++){
+    try{ return await fn(); }
+    catch(e){ const c=e?.code||""; if(!TWIN_RETRY.has(c)||a>=7){ const err=new Error("Saving "+what+" failed ("+(c||e?.message||"error")+")."); err.code=c; throw err; }
+      await new Promise(r=>setTimeout(r,Math.min(15000,600*2**a)+Math.random()*400)); }
+  }
+}
 async function twinLoad(pack){
   if(!(imRoomEmpty()||S.twin)) throw new Error("This room already has a story and isn’t a twin. A handover only loads into an empty room, so the original can never be overwritten.");
   const strip=r=>{ const o={...r}; delete o.id; return o; };
-  const status=$("#im-status"); const say=t=>{ if(status) status.textContent=t; };
+  const say=t=>{ S.imLoadMsg=t; const el=$("#im-status"); if(el) el.textContent=t; };
+  const meta=S.db.collection(TWIN_COL).doc("meta");
+  /* mark the room as a twin mid-load first: a load that stops partway can then be run again, and nothing offers to send its gaps back */
+  await twinWrite(()=>meta.set({...(S.twin||{}),loading:{handover:String(pack.handover||""),started:now()}}),"the twin’s marker");
   if(S.twin){
-    say("Clearing the old copy…");
     const old=[]; for(const t of ["entries","beats","scenes","loose","inbox","specs","aliases"]) for(const id of Object.keys(S[t]||{})) old.push([t,id]);
-    await imPool(old,8,([t,id])=>remove(t,id));
-    const ob=await imGetAll(TWIN_BASE_COL); await imPool(ob,8,([id])=>S.db.collection(TWIN_BASE_COL).doc(id).delete());
+    let k=0; say("Clearing the old copy…");
+    await imPool(old,4,async([t,id])=>{ await twinWrite(()=>S.db.collection(COL[t]).doc(id).delete(),id); if(++k%25===0) say("Clearing the old copy… "+k+" of "+old.length); });
+    const ob=await imGetAll(TWIN_BASE_COL); await imPool(ob,4,([id])=>twinWrite(()=>S.db.collection(TWIN_BASE_COL).doc(id).delete(),id));
   }
   const recs=[];
   for(const [t,arr] of [["games",pack.games],["entries",pack.entries],["beats",pack.beats],["scenes",pack.scenes],["loose",pack.loose_ends],["inbox",pack.inbox],["specs",pack.specs]]) for(const r of (Array.isArray(arr)?arr:[])) if(r&&r.id) recs.push([t,r]);
   let n=0; const total=recs.length;
-  await imPool(recs,8,async([t,r])=>{ if(!(await put(t,r.id,strip(r)))) throw new Error("Saving "+r.id+" failed."); n++; if(n%20===0) say("Loading… "+n+" of "+total); });
-  for(const [k,v] of Object.entries(pack.aliases||{})) if(typeof v==="string") await put("aliases",k,{to:v});
+  await imPool(recs,4,async([t,r])=>{ await twinWrite(()=>S.db.collection(COL[t]).doc(r.id).set(strip(r)),r.id); if(++n%20===0) say("Loading… "+n+" of "+total+". Keep this page open."); });
+  for(const [k,v] of Object.entries(pack.aliases||{})) if(typeof v==="string") await twinWrite(()=>S.db.collection(COL.aliases).doc(k).set({to:v}),k);
   say("Keeping a copy to compare against…");
   const base=recs.filter(([t])=>IM_TYPES.includes(t));
-  await imPool(base,8,([t,r])=>S.db.collection(TWIN_BASE_COL).doc(t+"__"+r.id).set({type:t,id:r.id,rec:strip(r)}));
-  await S.db.collection(TWIN_COL).doc("meta").set({handover:String(pack.handover||""),fingerprint:String(pack.fingerprint||""),made:String(pack.made||""),loaded:now(),sent:null,records:base.length,...(pack.app_build?{app_build:String(pack.app_build)}:{})});
+  let b=0; await imPool(base,4,async([t,r])=>{ await twinWrite(()=>S.db.collection(TWIN_BASE_COL).doc(t+"__"+r.id).set({type:t,id:r.id,rec:strip(r)}),"the copy of "+r.id); if(++b%40===0) say("Keeping a copy to compare against… "+b+" of "+base.length); });
+  await twinWrite(()=>meta.set({handover:String(pack.handover||""),fingerprint:String(pack.fingerprint||""),made:String(pack.made||""),loaded:now(),sent:null,records:base.length,...(pack.app_build?{app_build:String(pack.app_build)}:{})}),"the twin’s marker");
   say(""); return total;
 }
+function twinHalf(){ return !!(S.twin&&S.twin.loading); }
 async function twinDiff(){
   const rows=await imGetAll(TWIN_BASE_COL); const base={};
   for(const [,d] of rows) if(d&&d.type&&d.id) (base[d.type]=base[d.type]||{})[d.id]=d.rec||{};
@@ -2623,6 +2637,7 @@ async function twinDiff(){
 }
 async function twinSend(to){
   const T=S.twin; if(!T) return;
+  if(twinHalf()){ toast("The last load didn’t finish, so there’s nothing safe to send back. Fetch the handover again first."); return; }
   const changes=await twinDiff(); S.twinChanges=changes.length; S.twinDiffHash=twinDiffHash(changes);
   if(!changes.length){ toast("Nothing’s changed since the handover was loaded."); return; }
   const ret={format:"story_room_return_v1",source:"twin",based_on:T.handover,fingerprint:T.fingerprint,by:"Story Room twin",made:now(),...(S.appBuild?{app_build:S.appBuild}:{}),
@@ -2641,7 +2656,7 @@ async function twinSend(to){
   if(!ok){ try{ await navigator.clipboard.writeText(text); ok=true; toast("Copied the return file ("+Math.round(text.length/1000)+"k characters)."); }catch(e){ S.imSendText=text; render(); return; } }
   try{ await S.db.collection(TWIN_COL).doc("meta").set({...T,sent:now(),sentCount:changes.length,sentHash:twinDiffHash(changes)}); }catch(e){}
 }
-async function twinCount(){ try{ const ch=await twinDiff(); S.twinChanges=ch.length; S.twinDiffHash=twinDiffHash(ch); }catch(e){ S.twinChanges=null; } syncDot(); if(S.route==="more") scheduleRender(); }
+async function twinCount(){ if(twinHalf()){ S.twinChanges=null; S.twinDiffHash=""; syncDot(); if(S.route==="more") scheduleRender(); return; } try{ const ch=await twinDiff(); S.twinChanges=ch.length; S.twinDiffHash=twinDiffHash(ch); }catch(e){ S.twinChanges=null; } syncDot(); if(S.route==="more") scheduleRender(); }
 /* what was last sent back, so the Sync dot can tell "changed since the handover" from "changed since it was sent" */
 function twinDiffHash(ch){ return hoHash(JSON.stringify((ch||[]).map(({why,...c})=>c))); }
 
@@ -2786,7 +2801,7 @@ async function drvFetchHandover(){
       if(pf){ const src=await drvRead(pf.id); if(appLooksRight(src)&&appBuildOf(src)===want) parsed.app=src; }
     }
     drvBusy(false);
-    if(S.twin&&P.handover&&P.handover===S.twin.handover){
+    if(S.twin&&!twinHalf()&&P.handover&&P.handover===S.twin.handover){
       if(parsed.app){ S.imApp={src:parsed.app,from:"Drive"}; S.imAppErr=""; S.armed=null; render(); return; }
       S.drvMsg="The newest handover on Drive ("+P.handover+") is the one already loaded"+(want&&want!==S.appBuild?", and its page wasn’t on Drive":", and this page is up to date")+"."; render(); return;
     }
@@ -2817,13 +2832,15 @@ function drvStatusHtml(){ const t=S.drvBusy||S.drvMsg||""; return `<p class="sma
    fetches a return. Each action runs where its result shows (Room → Twin, Bring changes back, or the Hand over sheet),
    so nothing loads or replaces anything without the usual card and its confirm. ----- */
 function syncUnsent(){ const T=S.twin, n=S.twinChanges; return !!(T&&n&&!(T.sent&&T.sentHash&&T.sentHash===S.twinDiffHash)); }
-function syncDue(){ if(!S.twin) return ""; if(twinStale()) return "page out of date"; return syncUnsent()?"changes not sent back":""; }
+function syncDue(){ if(!S.twin) return ""; if(twinHalf()) return "the last load didn’t finish"; if(twinStale()) return "page out of date"; return syncUnsent()?"changes not sent back":""; }
 function syncDot(){ const cs=$("#c-sync"); if(!cs) return; const due=syncDue(); cs.classList.toggle("hidden",!due); cs.closest("button")?.setAttribute("aria-label","Sync through Google Drive"+(due?": "+due:"")); }
 let syncRecountT=null;
 function syncRecountSoon(){ clearTimeout(syncRecountT); syncRecountT=setTimeout(()=>{ if(S.twin) twinCount(); },1500); }
 function syncMenuItems(){
   const it=[];
-  if(S.twin){
+  if(twinHalf()){
+    it.push({hd:"Twin ⇄ the original, through Google Drive"},{v:"fetch",g:"↓",label:"Fetch the handover again"},{stat:"The last load didn’t finish, so this twin is missing part of the story. Fetching again carries on. Nothing goes back until it has loaded."});
+  } else if(S.twin){
     const n=S.twinChanges;
     it.push({hd:"Twin ⇄ the original, through Google Drive"});
     it.push({v:"send",g:"↑",label:"Send changes back",n:n==null?"…":n||"none"});
@@ -2869,7 +2886,8 @@ function imRoomHtml(){
   if(T){
     if(S.twinChanges===undefined){ S.twinChanges=null; twinCount(); }
     const n=S.twinChanges;
-    twin=`<h2 id="twin">Twin</h2><div class="card twincard"><p><b>This room is a twin.</b> It was loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. The original Story Room is on the other account.</p>
+    twin=`<h2 id="twin">Twin</h2><div class="card twincard"><p><b>This room is a twin.</b> It was loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. The original Story Room is on the owning account.</p>
+      ${twinHalf()?`<p class="small imwarn"><b>The last load didn’t finish.</b> Part of the story is missing here, so sending back is off. Fetch from Drive (or load the handover again) to carry on.</p>`:""}
       <p class="small">${n==null?"Counting changes…":n?n+" change"+(n===1?"":"s")+" since it was loaded.":"No changes since it was loaded."}${T.sent?" Last sent back "+esc(ago(T.sent))+".":""}</p>
       ${twinStale()?`<p class="small imwarn"><b>This page is out of date.</b> The handover came from page build <code class="id">${esc(T.app_build)}</code>; this twin runs <code class="id">${esc(S.appBuild)}</code>. Fetch from Drive, or update the page from the handover zip below.</p>`:`<p class="small muted">Page build <code class="id">${esc(S.appBuild||"…")}</code>${T.app_build?", the same as the original’s at the handover":""}.</p>`}
       <div class="btnrow"><button class="btn primary" data-im="send-drive">Send changes back to Drive</button><button class="btn" data-im="send">As a file</button><button class="btn ghost" data-im="recount">Recount</button></div>
@@ -2888,7 +2906,7 @@ function imRoomHtml(){
   const confirm=P?`<div class="card twincard"><p><b>Load ${esc(P.handover||"this handover")}?</b> ${(P.entries||[]).length} entries, ${(P.beats||[]).length} beats, ${(P.scenes||[]).length} scenes, ${(P.loose_ends||[]).length} loose ends${(P.specs||[]).length?", "+P.specs.length+" visual specs":""}.</p>
     ${pv?`<p class="small">${pvN?`Against what’s here now: ${[pv.add?pv.add+" new":"",pv.change?pv.change+" changed":"",pv.gone?pv.gone+" gone":""].filter(Boolean).join(", ")}.`:"The story in it is the same as what’s here now."}${S.twinChanges?` <b class="imwarn">${S.twinChanges===1?"1 change made here hasn’t gone back yet, and loading drops it.":S.twinChanges+" changes made here haven’t gone back yet, and loading drops them."}</b>`:""}</p>`:""}
     ${S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild?`<p class="small muted">It also carries a newer page. You’ll be offered that once the story has loaded.</p>`:""}
-    <div class="btnrow"><button class="btn primary" data-im="load-go">${S.twin?"Replace the twin with it":"Load it"}</button><button class="btn ghost" data-im="load-cancel">Cancel</button></div><p class="small" id="im-status"></p></div>`:"";
+    <div class="btnrow"><button class="btn primary" data-im="load-go"${S.imLoading?" disabled":""}>${S.imLoading?"Loading…":S.armed==="im-replace"?"Tap again: "+S.twinChanges+" unsent change"+(S.twinChanges===1?"":"s")+" will be lost":S.imLoadErr?"Try again":S.twin?"Replace the twin with it":"Load it"}</button>${S.imLoading?"":`<button class="btn ghost" data-im="load-cancel">Cancel</button>`}</div><p class="small${S.imLoadErr?" imwarn":""}" id="im-status">${esc(S.imLoadErr||S.imLoadMsg||"")}</p></div>`:"";
   return `${twin}${confirm}${twinAppHtml()}<h2 id="bring-back">Bring changes back</h2>
   <p class="small muted">A return file from the other account: from an agent working off a handover, or from a twin. You see each change before anything is saved, and the whole import undoes in one go.</p>
   <div class="btnrow"><button class="btn primary" data-im="drive-return">Fetch from Drive</button><button class="btn" data-im="open">Open a return file…</button><button class="btn" data-im="paste">${S.imPaste?"Hide the paste box":"Paste one"}</button></div>
@@ -2899,7 +2917,7 @@ function imRoomHtml(){
 }
 function twinBannerHtml(){
   const T=S.twin; if(!T) return "";
-  return `<div class="banner twinbar"><b>Twin</b> of the Story Room, loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. Changes here go back as a return file: <a href="#more" data-im="to-twin">Room → Twin</a>.${twinStale()?` <b class="imwarn">This page is older than the original’s: update it in Room → Twin.</b>`:""}</div>`;
+  return `<div class="banner twinbar"><b>Twin</b> of the Story Room, loaded from <code class="id">${esc(T.handover||"a handover")}</code> ${esc(ago(T.loaded))}. Changes here go back as a return file: <a href="#more" data-im="to-twin">Room → Twin</a>.${twinHalf()?` <b class="imwarn">The last load didn’t finish, so part of the story is missing: Sync → Fetch the handover again.</b>`:twinStale()?` <b class="imwarn">This page isn’t the one the original ran at the handover: Sync → Fetch, or Room → Twin.</b>`:""}</div>`;
 }
 async function imHandle(parsed){
   await appBuildLoad();
@@ -2924,13 +2942,14 @@ async function imAct(a,el){
   if(a==="pick"){ const c=S.im?.cards[+el.dataset.i]; if(c){ c.pick[el.dataset.k]=el.dataset.v; if(!c.state) c.state="accept"; imRefresh(); } return; }
   if(a==="all"){ for(const c of S.im?.cards||[]){ if(c.lock||c.already) continue; if(el.dataset.v==="reject") c.state="reject"; else if(!c.clash) c.state="accept"; } imRefresh(); return; }
   if(a==="apply"){ if(S.armed!=="im-apply"){ S.armed="im-apply"; imRefresh(); return; } S.armed=null; el.disabled=true; await imApply(); return; }
-  if(a==="load-cancel"){ S.imPack=null; S.imPackApp=null; render(); return; }
+  if(a==="load-cancel"){ if(S.imLoading) return; S.imPack=null; S.imPackApp=null; S.imLoadErr=""; render(); return; }
   if(a==="load-go"){
-    if(S.twin&&S.twinChanges&&S.armed!=="im-replace"){ S.armed="im-replace"; el.textContent="Tap again: "+S.twinChanges+" unsent change"+(S.twinChanges===1?"":"s")+" will be lost"; return; }
-    S.armed=null; el.disabled=true;
-    try{ const n=await twinLoad(S.imPack); S.imPack=null; S.twinChanges=0; toast("Loaded "+n+" records. This room is now a twin.");
+    if(S.imLoading) return;
+    if(S.twin&&S.twinChanges&&S.armed!=="im-replace"){ S.armed="im-replace"; render(); return; }
+    S.armed=null; el.disabled=true; S.imLoading=true; S.imLoadErr=""; render();
+    try{ const n=await twinLoad(S.imPack); S.imLoading=false; S.imLoadMsg=""; S.imPack=null; S.twinChanges=0; toast("Loaded "+n+" records. This room is now a twin.");
       if(S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild){ S.imApp={src:S.imPackApp,from:"the same handover"}; S.imAppErr=""; } S.imPackApp=null; render(); }
-    catch(e){ el.disabled=false; toast(e.message||String(e)); }
+    catch(e){ S.imLoading=false; S.imLoadMsg=""; S.imLoadErr=(e.message||String(e))+" Nothing is lost: the original and the handover are untouched. Tap Try again to carry on loading."; render(); toast("The load stopped partway. Tap Try again."); }
     return; }
   if(a==="send"){ el.disabled=true; try{ await twinSend(); }finally{ el.disabled=false; } return; }
   if(a==="send-drive"){ el.disabled=true; try{ await twinSend("drive"); }finally{ el.disabled=false; } return; }

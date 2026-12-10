@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_interior_day_01/h2_beached_interior_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h2_beached_interior_day_01/h2_beached_interior_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="H2BeachedInteriorDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 550.0
+far_height = 32.6
+near_y = 1075.0
+near_height = 209.0
+metadata/bulk = true
+metadata/story_id = "h2_beached_interior_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(918, 920)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(861, 538, 847, 571, 824, 565, 811, 570, 808, 590, 826, 614, 822, 627, 851, 635, 861, 649, 810, 668, 760, 668, 755, 688, 777, 692, 783, 698, 782, 708, 770, 723, 779, 741, 769, 750, 743, 756, 728, 768, 733, 787, 761, 786, 771, 792, 772, 804, 764, 817, 779, 829, 780, 845, 795, 856, 787, 880, 774, 888, 777, 909, 800, 926, 799, 933, 780, 952, 782, 966, 800, 980, 804, 992, 821, 995, 834, 1005, 847, 1002, 862, 1019, 856, 1034, 825, 1056, 796, 1053, 783, 1067, 790, 1080, 925, 1080, 936, 1067, 947, 1080, 1057, 1080, 1058, 1071, 1044, 1058, 1055, 1039, 1042, 1031, 1036, 1020, 1013, 1021, 1002, 1017, 995, 1008, 993, 995, 1002, 987, 1002, 978, 1010, 968, 1041, 959, 1039, 938, 1045, 919, 1027, 907, 1019, 893, 1026, 878, 1043, 865, 1058, 865, 1079, 887, 1080, 897, 1095, 901, 1103, 911, 1123, 913, 1134, 907, 1133, 870, 1127, 862, 1065, 833, 1060, 823, 1068, 813, 1089, 807, 1098, 797, 1119, 792, 1119, 776, 1126, 765, 1119, 749, 1127, 737, 1139, 731, 1140, 725, 1131, 719, 1118, 719, 1108, 706, 1096, 710, 1064, 706, 1020, 690, 1001, 688, 991, 680, 992, 671, 1000, 664, 996, 647, 1011, 639, 1025, 638, 1031, 624, 1027, 613, 1017, 604, 1014, 586, 1029, 577, 1046, 576, 1062, 560, 1055, 550, 1047, 552, 1042, 564, 1016, 566, 997, 561, 978, 541, 950, 531, 903, 530, 888, 540)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(783, 1024, 1059, 1024, 1059, 1080, 783, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_beached_lane_morning_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(921, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

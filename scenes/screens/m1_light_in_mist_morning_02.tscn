@@ -81,7 +81,7 @@ to_entry = &"top"
 
 [node name="top" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(813, 362, 873, 362, 873, 418, 813, 418)
+polygon = PackedVector2Array(793, 362, 893, 362, 893, 418, 793, 418)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_deeper_bog_day_01.tscn"
 to_entry = &"bottom"

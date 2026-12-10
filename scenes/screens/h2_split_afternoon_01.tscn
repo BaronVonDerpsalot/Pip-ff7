@@ -310,7 +310,43 @@ polygon = PackedVector2Array(0, 511, 0, 547, 86, 549, 264, 573, 357, 594, 378, 6
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 479, 56, 479, 56, 579, 0, 579)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_drowned_lane_morning_01.tscn"
+to_entry = &"bottom"
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(2412, 477, 2468, 477, 2468, 577, 2412, 577)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_beached_lane_morning_01.tscn"
+to_entry = &"bottom"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(900, 240, 1399, 240, 1399, 296, 900, 296)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_sluice_house_day_01.tscn"
+to_entry = &"bottom"
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(166, 529)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(2302, 527)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1149, 406)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_tadpole_reeds_day_01/h1_sq_tadpole_reeds_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_tadpole_reeds_day_01/h1_sq_tadpole_reeds_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_tadpole_reeds_day_01/auto/h1_sq_tadpole_reeds_day_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_tadpole_reeds_day_01/auto/h1_sq_tadpole_reeds_day_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_sq_tadpole_reeds_day_01/auto/h1_sq_tadpole_reeds_day_01_reeds_3.png" id="auto_reeds_3"]
+
+[node name="H1SqTadpoleReedsDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 558.0
+far_height = 69.4
+near_y = 1075.0
+near_height = 205.5
+metadata/bulk = true
+metadata/story_id = "h1_sq_tadpole_reeds_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(871, 868)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1166, 1043)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(586, 1058)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(468, 1064)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(102, 681, 98, 703, 115, 722, 137, 717, 156, 723, 163, 730, 162, 736, 153, 741, 132, 743, 117, 737, 106, 751, 106, 771, 120, 788, 149, 794, 155, 800, 151, 811, 154, 841, 149, 852, 162, 862, 178, 858, 205, 881, 226, 868, 249, 868, 256, 875, 256, 886, 267, 895, 276, 895, 298, 883, 297, 845, 305, 833, 312, 831, 337, 840, 368, 825, 366, 819, 333, 802, 323, 789, 293, 769, 273, 746, 273, 725, 297, 714, 305, 669, 364, 651, 364, 637, 369, 632, 399, 628, 436, 610, 482, 599, 569, 654, 568, 674, 592, 681, 601, 689, 595, 700, 573, 699, 567, 703, 568, 733, 556, 748, 555, 775, 536, 799, 538, 805, 563, 796, 602, 755, 620, 751, 658, 710, 670, 712, 852, 823, 854, 851, 843, 871, 842, 895, 846, 906, 836, 913, 818, 915, 811, 933, 816, 941, 836, 947, 844, 955, 850, 991, 861, 1005, 859, 1036, 870, 1048, 875, 1064, 895, 1068, 910, 1064, 921, 1069, 937, 1064, 952, 1080, 1062, 1080, 1062, 1072, 1054, 1065, 1019, 1048, 1024, 1038, 1038, 1036, 1040, 1029, 1029, 1018, 1003, 1018, 994, 1009, 1008, 963, 1016, 957, 1028, 961, 1037, 958, 1025, 934, 1005, 923, 974, 924, 941, 919, 933, 913, 947, 888, 1006, 869, 1004, 863, 985, 852, 986, 839, 981, 832, 982, 826, 999, 810, 998, 798, 976, 788, 949, 793, 929, 791, 916, 763, 928, 751, 923, 738, 870, 733, 856, 741, 520, 541, 506, 538, 485, 545, 474, 559, 471, 581, 450, 590, 437, 604, 408, 602, 397, 584, 389, 580, 329, 580, 321, 586, 323, 607, 318, 612, 295, 613, 234, 627, 219, 636, 139, 653)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(106, 737, 162, 737, 162, 862, 106, 862)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_sq_tadpole_reeds_day_02.tscn"
+to_entry = &"bottom"
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1007, 999, 1063, 999, 1063, 1080, 1007, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_sq_tadpole_reeds_day_03.tscn"
+to_entry = &"bottom"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(447, 538, 609, 538, 609, 594, 447, 594)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_sq_bunting_reeds_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(272, 799)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(897, 1039)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(567, 704)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

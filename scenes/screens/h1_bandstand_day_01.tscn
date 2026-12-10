@@ -429,7 +429,20 @@ polygon = PackedVector2Array(1746, 655, 1698, 641, 1683, 642, 1662, 627, 1588, 6
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(947, 1024, 1361, 1024, 1361, 1080, 947, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_lane_barrels_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1174, 984)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
