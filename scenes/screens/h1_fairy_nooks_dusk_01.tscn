@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_fairy_nooks_dusk_01/h1_fairy_nooks_dusk_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_fairy_nooks_dusk_01/h1_fairy_nooks_dusk_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_fairy_nooks_dusk_01/auto/h1_fairy_nooks_dusk_01_reeds_1.png" id="auto_reeds_1"]
+
+[node name="H1FairyNooksDusk01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 942.0
+far_height = 97.4
+near_y = 1075.0
+near_height = 275.7
+metadata/bulk = true
+metadata/story_id = "h1_fairy_nooks_dusk_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(959, 1070)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(889, 574)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(0, 1053, 0, 1080, 1920, 1080, 1920, 1047, 1868, 1049, 1843, 1055, 1828, 1049, 1795, 1047, 1768, 1052, 1696, 1047, 1628, 1054, 1513, 1046, 1501, 1052, 1434, 1054, 1412, 1067, 1391, 1053, 1307, 1050, 1276, 1056, 1258, 1051, 1218, 1051, 1188, 1058, 1174, 1050, 1147, 1055, 1079, 1047, 1067, 1043, 1051, 1029, 1050, 1023, 1057, 1016, 1055, 1010, 1037, 1011, 1029, 1005, 1044, 981, 1028, 970, 1031, 954, 1023, 943, 1023, 927, 1010, 922, 905, 923, 903, 929, 921, 962, 887, 975, 888, 996, 915, 997, 924, 1005, 923, 1014, 910, 1021, 864, 1024, 856, 1042, 824, 1056, 806, 1050, 781, 1050, 763, 1056, 741, 1050, 696, 1052, 685, 1046, 555, 1051, 463, 1047, 450, 1043, 390, 1049, 350, 1044, 330, 1054, 306, 1047, 279, 1047, 266, 1055, 248, 1045, 212, 1050, 183, 1061, 164, 1049, 137, 1043, 121, 1049, 103, 1043, 92, 1053, 67, 1055, 49, 1046)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 1046, 56, 1046, 56, 1080, 0, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_frog_homes_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(166, 1063)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.5

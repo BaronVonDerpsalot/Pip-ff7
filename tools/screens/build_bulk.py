@@ -239,6 +239,10 @@ def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str)
 
     masks = {f[len(sid) + 6:-9]: os.path.join(comfy, f) for f in os.listdir(comfy)
              if f.startswith(f"{sid}_sam3_") and f.endswith("_mask.png")}
+    for p in masks.values():  # wide masks can come back a pixel off the depth map's size
+        m = Image.open(p)
+        if m.size != depth.size:
+            m.resize(depth.size, Image.NEAREST).save(p)
     nonempty = {k: p for k, p in masks.items() if (np.array(Image.open(p).convert("L")) >= 128).sum() > 500}
     for k, p in masks.items():  # the painting thread asks for every walkable word; most come back empty
         if k not in nonempty:
@@ -379,7 +383,13 @@ def write_exits(sid: str, outs: list) -> None:
     seen = set()
     for edge, frac, to, to_edge, guess, out_only in outs:
         name = edge + (f"_{int(frac * 100)}" if frac is not None else "")
-        poly, entry, (dx, dy) = zone(wm, edge, frac, {o[0] for o in outs} - {edge})
+        poly, entry, (dx, dy) = zone(wm, edge, frac, {o[0] for o in outs if o[2]} - {edge})
+        if to is None:  # only an arrival point, for a variant that leads here
+            if name not in seen:
+                seen.add(name)
+                entries += [f'[node name="{name}" type="Marker2D" parent="Entries"]', f"position = Vector2{entry}",
+                            'script = ExtResource("9_entry")', f"facing = Vector2({dx}, {dy})", ""]
+            continue
         flat = ", ".join(f"{x}, {y}" for x, y in poly)
         exits += [f'[node name="{name}" type="Polygon2D" parent="Exits"]', "color = Color(0.2, 0.5, 1, 0.4)",
                   f"polygon = PackedVector2Array({flat})", 'script = ExtResource("8_exit")',
@@ -415,11 +425,13 @@ def link_all() -> list:
             if v in outs:
                 if sa == base and sb in outs:
                     outs[v].append((ea, fa, sb, name_b, guess, True))
-                if sb == base and sa in outs:
+                    outs[sb].append((eb, fb, None, None, False, True))  # its arrival point, even with no base yet
+                if sb == base and sa in outs and not oneway:
                     outs[v].append((eb, fb, sa, name_a, guess, True))
+                    outs[sa].append((ea, fa, None, None, False, True))
     for s in built:
         write_exits(s, outs[s])
-        print(f"{s}: exits {[(o[0], o[2]) for o in outs[s]] or 'none yet'}")
+        print(f"{s}: exits {[(o[0], o[2]) for o in outs[s] if o[2]] or 'none yet'}")
     return built
 
 

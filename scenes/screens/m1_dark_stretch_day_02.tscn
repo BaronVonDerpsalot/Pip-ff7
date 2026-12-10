@@ -317,12 +317,25 @@ script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_dark_stretch_day_01.tscn"
 to_entry = &"top"
 
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(884, 661, 1057, 661, 1057, 717, 884, 717)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_approach_afternoon_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
 
 [node name="bottom" type="Marker2D" parent="Entries"]
 position = Vector2(937, 871)
 script = ExtResource("9_entry")
 facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(970, 827)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
