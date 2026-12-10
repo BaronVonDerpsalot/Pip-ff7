@@ -1,0 +1,26 @@
+class_name QuestKeys
+extends Node
+## Debug keys for the quest log trial, until a pause menu has a Quests page (LookTrial's way: keyboard-only
+## actions added at run time). F7 opens and closes the quest log; F8 turns quest notes (QuestToast) on and off.
+## ScreenChanger adds one, so they work on every screen.
+
+const OPEN_LOG := &"debug_quest_log"
+const TOASTS := &"debug_quest_toasts"
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	LookTrial.add_key(OPEN_LOG, KEY_F7)
+	LookTrial.add_key(TOASTS, KEY_F8)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
+	if event.is_action_pressed(OPEN_LOG) and QuestLogPanel.current == null:
+		get_viewport().set_input_as_handled()
+		QuestLogPanel.open(get_tree())
+	elif event.is_action_pressed(TOASTS):
+		get_viewport().set_input_as_handled()
+		QuestToast.enabled = not QuestToast.enabled
+		LookTrial.announce(self, "Quest notes: %s" % ("on" if QuestToast.enabled else "off"))

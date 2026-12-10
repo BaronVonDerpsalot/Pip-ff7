@@ -1,0 +1,32 @@
+# Quests for the quest log (scripts/quest_log.gd; how-to in docs/recipes/quests.md). Player-facing text, so it
+# lives here and never in code. Brainstorm, not canon, until the Story Room marks it canon.
+#
+# "== id" starts a quest. Its fields, one a line:
+#   title: what the log calls it          from: the npc id who gave it (optional)
+#   area: where it is, as the log groups it   about: one or two sentences on what's wrong
+#   starts: <check>   starts the quest by itself once the check passes. Leave it out to start it from code
+#                     (QuestLog.start("id")).
+#   step <id> | <check> | text   one step, done once its check passes (latched: it stays done). An empty
+#                     check means code finishes it (QuestLog.complete_step("quest", "step")). An id ending in
+#                     ? (step ask? | ...) is optional: shown and ticked, but not needed to finish the quest.
+#   done: the line the log shows once every step is done.
+# Checks: flag:<id> (a story flag is set) or flag:<id>:<n> (a flag counts to n), item:<id>:<n>,
+# met:<npc> talked:<npc> woken:<npc> (villager npc flags), npc:<npc>:<flag>, visited:<scene path>,
+# quest:<id> (that quest is done), wake_all:<area> (every swirl-eyed villager in that area is awake; * for all).
+#
+# "== @villagers" lists every swirl-eyed (hypnotised) villager for the wake-the-villagers tracker, one a line:
+#   npc id | name shown once Pip has seen them | area | screen scene path:node name
+# tests/test_quest_log.gd fails if a screen has a hypnotised villager that isn't listed here.
+
+== @villagers
+mole | The mole | Marsh | res://scenes/screens/marsh.tscn:Mole
+
+== wake_the_mole
+title: The humming mole
+from: mole
+area: Marsh
+starts: met:mole
+about: A mole in goggles stands across the path to the boardwalk, staring at nothing. He won't budge.
+step ask? | talked:mole | Ask the mole what he's staring at.
+step wake | woken:mole | Talking won't break his stare. Something smellier might.
+done: He's awake, he's upwind, and the way to the boardwalk is open.
