@@ -8,6 +8,10 @@ extends Node
 ## Screen). A screen that cares sets `target` every frame (MoleMusic on the marsh); with nobody setting it,
 ## it drifts back to ambient. The four files are 64-beat loops (62 bpm) cut from the same place in each
 ## render, so a level change never jumps the music, only its intensity.
+##
+## On the Web the layers are four plain players started together instead: a single-threaded web build plays
+## a plain OGG through the browser's own audio ("Sample" playback), but has to mix an AudioStreamSynchronized
+## itself, frame by frame, and on a phone that stuttered (`recipes/delivery.md`).
 
 const STATES: Array[String] = [
 	"res://assets/music/olympus/olympus_ambient.ogg",
@@ -33,6 +37,8 @@ var urgent_speed := 0.0
 
 var _stream: AudioStreamSynchronized
 var _player: AudioStreamPlayer
+## Web only: one player per layer, in STATES order.
+var _layers: Array[AudioStreamPlayer] = []
 var _driven := false
 
 static var _instance: Music
@@ -59,21 +65,42 @@ func drive(to: float, fast := 0.0) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_feature("web"):
+		_ready_web()
+		return
 	_stream = AudioStreamSynchronized.new()
 	_stream.stream_count = STATES.size()
 	for i in STATES.size():
-		var layer := load(STATES[i]) as AudioStreamOggVorbis
-		if layer == null:
-			push_warning("Music: missing %s" % STATES[i])
-			continue
-		layer.loop = true
-		_stream.set_sync_stream(i, layer)
+		var layer := _load_layer(i)
+		if layer:
+			_stream.set_sync_stream(i, layer)
 	_player = AudioStreamPlayer.new()
 	_player.stream = _stream
 	_player.volume_db = volume_db
 	add_child(_player)
 	_apply()
 	_player.play()
+
+
+func _ready_web() -> void:
+	for i in STATES.size():
+		var p := AudioStreamPlayer.new()
+		p.stream = _load_layer(i)
+		add_child(p)
+		_layers.append(p)
+	_apply()
+	for p in _layers:
+		if p.stream:
+			p.play()
+
+
+func _load_layer(i: int) -> AudioStreamOggVorbis:
+	var layer := load(STATES[i]) as AudioStreamOggVorbis
+	if layer == null:
+		push_warning("Music: missing %s" % STATES[i])
+		return null
+	layer.loop = true
+	return layer
 
 
 func _process(delta: float) -> void:
@@ -87,7 +114,6 @@ func _process(delta: float) -> void:
 	level = move_toward(level, target, speed * delta)
 	if is_equal_approx(level, target):
 		urgent_speed = 0.0
-	_player.volume_db = volume_db
 	_apply()
 
 
@@ -96,4 +122,10 @@ func _process(delta: float) -> void:
 func _apply() -> void:
 	for i in STATES.size():
 		var weight := maxf(0.0, 1.0 - absf(level - i))
-		_stream.set_sync_stream_volume(i, maxf(linear_to_db(weight), SILENT_DB) if weight > 0.0 else SILENT_DB)
+		var db := maxf(linear_to_db(weight), SILENT_DB) if weight > 0.0 else SILENT_DB
+		if _layers.is_empty():
+			_stream.set_sync_stream_volume(i, db)
+		elif not is_equal_approx(_layers[i].volume_db, db + volume_db):
+			_layers[i].volume_db = db + volume_db
+	if _player:
+		_player.volume_db = volume_db
