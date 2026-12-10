@@ -33,7 +33,7 @@ from PIL import Image
 
 PY = sys.executable
 WALK = ["dirt_path", "wooden_boardwalk", "footbridge", "stepping_stones", "wooden_deck", "floor", "muddy_path",
-        "plank_path"]
+        "plank_path", "paved_lane", "stone_path", "flagstones", "jetty", "wooden_jetty", "boardwalk"]
 # Masks that never become hide-Pip shapes: flat things, and "unchanged" (a spec's note taken for a SAM word).
 # Hanging foliage is left to the depth map: by the bottom-edge rule it would go behind Pip under it.
 NOT_SHAPES = {"pool", "unchanged", "hanging_foliage"}
@@ -189,6 +189,8 @@ def joined_walk(paths: list, sid: str) -> str:
         m |= (np.array(Image.open(p).convert("L")) >= 128).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     pieces = sorted((i for i in range(1, n) if st[i, 4] >= MIN_PIECE * m.size), key=lambda i: -st[i, 4])
+    if not pieces and n > 1:  # only small pieces (a festival crowd over the lanes): join them all
+        pieces = sorted((i for i in range(1, n) if st[i, 4] >= 200), key=lambda i: -st[i, 4])
     if len(pieces) > 1:
         main = lab == pieces[0]
         for i in pieces[1:]:
@@ -200,6 +202,9 @@ def joined_walk(paths: list, sid: str) -> str:
             cv2.line(m, (int(x0), int(y0)), (int(x1), int(y1)), 1, BRIDGE)
             main |= lab == i
         print(f"  joined {len(pieces)} walkable pieces")
+    for i in range(1, n):  # walk_guess.py drops pieces under 0.2% of the picture; keep the ones joined here
+        if i in pieces:
+            m[lab == i] = 1
     out = os.path.join(tempfile.gettempdir(), f"{sid}_walk_joined.png")
     Image.fromarray(m * 255).save(out)
     return out
@@ -239,6 +244,10 @@ def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str)
 
     masks = {f[len(sid) + 6:-9]: os.path.join(comfy, f) for f in os.listdir(comfy)
              if f.startswith(f"{sid}_sam3_") and f.endswith("_mask.png")}
+    for p in masks.values():  # wide masks can come back a pixel off the depth map's size
+        m = Image.open(p)
+        if m.size != depth.size:
+            m.resize(depth.size, Image.NEAREST).save(p)
     nonempty = {k: p for k, p in masks.items() if (np.array(Image.open(p).convert("L")) >= 128).sum() > 500}
     for k, p in masks.items():  # the painting thread asks for every walkable word; most come back empty
         if k not in nonempty:
@@ -379,7 +388,13 @@ def write_exits(sid: str, outs: list) -> None:
     seen = set()
     for edge, frac, to, to_edge, guess, out_only in outs:
         name = edge + (f"_{int(frac * 100)}" if frac is not None else "")
-        poly, entry, (dx, dy) = zone(wm, edge, frac, {o[0] for o in outs} - {edge})
+        poly, entry, (dx, dy) = zone(wm, edge, frac, {o[0] for o in outs if o[2]} - {edge})
+        if to is None:  # only an arrival point, for a variant that leads here
+            if name not in seen:
+                seen.add(name)
+                entries += [f'[node name="{name}" type="Marker2D" parent="Entries"]', f"position = Vector2{entry}",
+                            'script = ExtResource("9_entry")', f"facing = Vector2({dx}, {dy})", ""]
+            continue
         flat = ", ".join(f"{x}, {y}" for x, y in poly)
         exits += [f'[node name="{name}" type="Polygon2D" parent="Exits"]', "color = Color(0.2, 0.5, 1, 0.4)",
                   f"polygon = PackedVector2Array({flat})", 'script = ExtResource("8_exit")',
@@ -415,11 +430,13 @@ def link_all() -> list:
             if v in outs:
                 if sa == base and sb in outs:
                     outs[v].append((ea, fa, sb, name_b, guess, True))
-                if sb == base and sa in outs:
+                    outs[sb].append((eb, fb, None, None, False, True))  # its arrival point, even with no base yet
+                if sb == base and sa in outs and not oneway:
                     outs[v].append((eb, fb, sa, name_a, guess, True))
+                    outs[sa].append((ea, fa, None, None, False, True))
     for s in built:
         write_exits(s, outs[s])
-        print(f"{s}: exits {[(o[0], o[2]) for o in outs[s]] or 'none yet'}")
+        print(f"{s}: exits {[(o[0], o[2]) for o in outs[s] if o[2]] or 'none yet'}")
     return built
 
 
@@ -459,8 +476,11 @@ def main() -> None:
                 continue  # reveal, insert, establishing and layout stills aren't walked
             try:
                 build(bulk, sid, sp.get(story, {}), painting, kind, story)
-            except Exception as e:  # one bad screen shouldn't stop the batch
+            except Exception as e:  # one bad screen shouldn't stop the batch, or be left half-built in the index
                 print(f"{sid}: FAILED {e}")
+                if os.path.exists(f"scenes/screens/{sid}.tscn") and not os.popen(
+                        f"git ls-files scenes/screens/{sid}.tscn").read().strip():
+                    os.remove(f"scenes/screens/{sid}.tscn")
     write_index(link_all())
 
 
