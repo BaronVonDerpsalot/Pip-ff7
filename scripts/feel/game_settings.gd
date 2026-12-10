@@ -210,7 +210,8 @@ static func _add_options_action() -> void:
 	key.physical_keycode = KEY_ESCAPE
 	InputMap.action_add_event(OPTIONS_ACTION, key)
 	var pad := InputEventJoypadButton.new()
-	pad.button_index = JOY_BUTTON_START
+	# View, not Menu: the pad's Menu (Start) button opens the pause menu (GameMenu), which lists Options too.
+	pad.button_index = JOY_BUTTON_BACK
 	InputMap.action_add_event(OPTIONS_ACTION, pad)
 
 
