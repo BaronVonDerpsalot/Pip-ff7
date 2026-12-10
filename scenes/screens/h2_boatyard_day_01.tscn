@@ -549,12 +549,30 @@ to_screen = "res://scenes/screens/h2_breathing_mud_morning_01.tscn"
 to_entry = &"right"
 metadata/guess = true
 
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1705, 598, 1761, 598, 1761, 698, 1705, 698)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_pair1_low_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
 
 [node name="left" type="Marker2D" parent="Entries"]
 position = Vector2(221, 733)
 script = ExtResource("9_entry")
 facing = Vector2(1, 0)
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1231, 906)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1595, 648)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

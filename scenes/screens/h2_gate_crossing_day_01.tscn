@@ -604,7 +604,33 @@ polygon = PackedVector2Array(0, 563, 0, 696, 33, 698, 45, 690, 58, 689, 79, 675,
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 514, 56, 514, 56, 699, 0, 699)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_rope_walkways_day_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(2412, 812, 2468, 812, 2468, 949, 2412, 949)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_beached_lane_morning_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(166, 606)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(2307, 868)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

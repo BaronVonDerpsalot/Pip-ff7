@@ -44,7 +44,33 @@ polygon = PackedVector2Array(96, 689, 120, 702, 128, 719, 162, 734, 157, 743, 14
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(847, 1024, 1066, 1024, 1066, 1080, 847, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_flats_tideline_morning_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(347, 430, 573, 430, 573, 486, 347, 486)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_d_camp_night_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(956, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(341, 526)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

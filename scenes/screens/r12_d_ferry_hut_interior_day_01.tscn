@@ -44,7 +44,20 @@ polygon = PackedVector2Array(0, 983, 0, 1080, 101, 1080, 101, 1072, 93, 1063, 93
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 1024, 1802, 1024, 1802, 1080, 0, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_d_ferry_crossing_afternoon_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(901, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

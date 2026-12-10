@@ -130,6 +130,11 @@ polygon = PackedVector2Array(958, 538, 954, 548, 957, 562, 947, 571, 946, 580, 9
 
 [node name="Entries" type="Node2D" parent="."]
 
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1062, 1050)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
+
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
 time_of_day = 0.0
