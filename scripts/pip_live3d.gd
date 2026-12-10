@@ -43,8 +43,9 @@ const FART_CLIP := "pip_fart"
 const FART_FPS := 12.0
 
 enum Lines { HULL, EDGES, BOTH }
-## Escalating idles (Pip.rest_after): standing, then sitting, lying back, and sinking into the marsh.
-enum Rest { STAND, SIT, LIE, SINK }
+## Escalating idles (Pip.sit_after and on): standing, then sitting, lying back, and then either asleep and
+## snoring or sinking into the marsh.
+enum Rest { STAND, SIT, LIE, SLEEP, SINK }
 
 ## Seconds each rest pose takes to settle into, and to get back up from all of them.
 const SIT_TIME := 0.9
@@ -53,6 +54,15 @@ const SINK_TIME := 9.0
 const GET_UP_TIME := 0.35
 ## How far below the ground he stops sinking: his ears and the top of his head stay out.
 const SINK_STOP := 0.75
+## Seconds his eyes take to close once he's lying down, and each snore's length (tools/snore_placeholder.py
+## makes the sound this long). A snore breathes in over the first SNORE_IN of it and out by SNORE_OUT.
+const DOZE_TIME := 2.5
+const SNORE_PERIOD := 3.6
+const SNORE_IN := 0.4
+const SNORE_OUT := 0.78
+
+## Each snore, as he starts breathing in (Pip plays the sound and floats a Z off his head).
+signal snored
 
 ## How Pip's lines are drawn: an inverted hull, a screen-space edge pass, or both.
 var lines := Lines.HULL:
@@ -82,6 +92,8 @@ var _toon_mats: Array[ShaderMaterial] = []
 var _rest_pose: PipRestPose
 ## Which rest pose Pip wants him in; he eases into it (and back out of it) on his own.
 var rest := Rest.STAND
+var _head: BoneAttachment3D
+var _snore_at := 0.0
 
 
 func _ready() -> void:
@@ -113,6 +125,10 @@ func _ready() -> void:
 	if not skeletons.is_empty():
 		_rest_pose = PipRestPose.new()
 		skeletons[0].add_child(_rest_pose)
+		_rest_pose.shut_lids = _shut_lids()
+		_head = BoneAttachment3D.new()
+		_head.bone_name = "head"
+		skeletons[0].add_child(_head)
 
 	var quad := MeshInstance3D.new()
 	var mesh := QuadMesh.new()
@@ -199,12 +215,73 @@ func _ease_rest(delta: float) -> void:
 			_rest_pose.lie = move_toward(_rest_pose.lie, 1.0, delta / LIE_TIME)
 		if rest >= Rest.SINK and _rest_pose.lie >= 1.0:
 			_rest_pose.sink = move_toward(_rest_pose.sink, SINK_STOP, delta / SINK_TIME)
+	_ease_sleep(delta)
 	# Below the ground is the marsh: cut him off there only while he's in it.
 	var cut := 0.0 if _rest_pose.sink > 0.0 else -1000.0
 	for mat in _toon_mats:
 		mat.set_shader_parameter("ground_cut", cut)
 	if _hull_mat:
 		_hull_mat.set_shader_parameter("ground_cut", cut)
+
+
+## Asleep once he's lying down: his eyes close, then he snores, breathing in and out with each snore. Woken,
+## his eyes snap open as he gets up.
+func _ease_sleep(delta: float) -> void:
+	var asleep := rest == Rest.SLEEP and _rest_pose.lie >= 1.0
+	_rest_pose.doze = move_toward(_rest_pose.doze, 1.0 if asleep else 0.0, delta / (DOZE_TIME if asleep else GET_UP_TIME * 0.5))
+	if _rest_pose.doze < 1.0:
+		_snore_at = 0.0
+		_rest_pose.breath = 0.0
+		return
+	if _snore_at == 0.0:
+		snored.emit()
+	_snore_at += delta
+	if _snore_at >= SNORE_PERIOD:
+		_snore_at -= SNORE_PERIOD
+		snored.emit()
+	var p := _snore_at / SNORE_PERIOD
+	_rest_pose.breath = smoothstep(0.0, SNORE_IN, p) * (1.0 - smoothstep(SNORE_IN, SNORE_OUT, p))
+
+
+## The blink in his idle loop, at its most shut, for each lid bone: where the key strays furthest from the
+## loop's first (eyes open) frame. Read from the .glb, so it follows the rig if the blink is re-keyed.
+func _shut_lids() -> Dictionary:
+	var shut := {}
+	if _anim == null or not _anim.has_animation("pip_idle"):
+		return shut
+	var idle := _anim.get_animation("pip_idle")
+	for track in idle.get_track_count():
+		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
+		if not bone.begins_with("lid_") or idle.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var open: Quaternion = idle.track_get_key_value(track, 0)
+		var best := open
+		for k in idle.track_get_key_count(track):
+			var q: Quaternion = idle.track_get_key_value(track, k)
+			if open.angle_to(q) > open.angle_to(best):
+				best = q
+		# The blink stops just short of shut (a sliver of eye shows on a sleeping face), so the upper lid goes
+		# a little further down.
+		if bone.begins_with("lid_upper"):
+			var turn := open.inverse() * best
+			best = open * Quaternion(turn.get_axis(), turn.get_angle() * SHUT_UPPER_MORE)
+		shut[bone] = best
+	return shut
+
+
+## How much further than the idle blink the upper lids close in sleep (1 = as far as the blink).
+const SHUT_UPPER_MORE := 1.3
+
+
+## The top of his head in this viewport's pixels (his feet are at (160, 276)), wherever his pose has put it.
+func head_in_frame() -> Vector2:
+	if _head == null or _camera == null:
+		return Vector2(FRAME * 0.5, FRAME * 0.3)
+	return _camera.unproject_position(_head.global_position + Vector3.UP * HEAD_TOP)
+
+
+## How far above the head bone the top of his head is, in model units (from the model's height).
+const HEAD_TOP := 0.9
 
 
 ## True once he's started sitting, lying or sinking and hasn't fully got back up.

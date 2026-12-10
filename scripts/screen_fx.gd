@@ -84,6 +84,21 @@ const OVER_EVERYTHING := 200
 	set(v):
 		rain = v
 		_apply()
+## How many streaks fall: 1 is the first trial's rain, 2 twice as many, 0 none (the screen still looks wet).
+@export_range(0.0, 4.0, 0.05) var rain_drops := 1.0:
+	set(v):
+		rain_drops = v
+		_apply()
+## How strongly the streaks show: 1 as first tried, 0 invisible, 2 twice as strong.
+@export_range(0.0, 2.0, 0.05) var rain_opacity := 1.0:
+	set(v):
+		rain_opacity = v
+		_apply()
+## How long each streak is: 1 as first tried, 0.3 short drops, 3 long lines.
+@export_range(0.2, 4.0, 0.05) var rain_streak_length := 1.0:
+	set(v):
+		rain_streak_length = v
+		_apply()
 ## Murk spreading like ink from the mole (or murk_source if there is no mole), 0 = none, 1 = the whole screen.
 @export_range(0.0, 1.0) var murk := 0.0:
 	set(v):
@@ -280,6 +295,9 @@ func _apply() -> void:
 		m.set_shader_parameter("gust_screen", size)
 	_painting_mat.set_shader_parameter("gust_period", gust_period)
 	_painting_mat.set_shader_parameter("sparkle", 1.0 if water_sparkle else 0.0)
+	_mood_mat.set_shader_parameter("rain_drops", rain_drops)
+	_mood_mat.set_shader_parameter("rain_opacity", rain_opacity)
+	_mood_mat.set_shader_parameter("rain_length", rain_streak_length)
 	_mood_mat.set_shader_parameter("murk", murk)
 	_find_character_mats()
 	_apply_weather()
