@@ -18,14 +18,18 @@ const HOLDS := {
 	# tipped back a little and held by its bottom edge, like a scroll being read out.
 	"quill_paper": {"anchor": "hand", "hand": "right", "turn": Vector3(-75, 0, 0), "size": 0.4, "grip": 0.1},
 	# The ledger stood on end, cover out, held by its bottom edge.
-	"ledger_pencil": {"anchor": "hand", "hand": "left", "turn": Vector3(-90, 0, 0), "size": 0.34, "grip": 0.15},
-	"reed_crown": {"anchor": "head_top", "turn": Vector3.ZERO, "size": 1.2, "grip": 0.0},
-	"reed_crown_lily": {"anchor": "head_top", "turn": Vector3.ZERO, "size": 1.2, "grip": 0.0},
+	"ledger_pencil": {"anchor": "hand", "hand": "left", "turn": Vector3(-90, 0, 0), "size": 0.4, "grip": 0.15},
+	"reed_crown": {"anchor": "head_top", "turn": Vector3(-12, 0, 0), "size": 0.8, "grip": 0.0},
+	"reed_crown_lily": {"anchor": "head_top", "turn": Vector3(-12, 0, 0), "size": 0.8, "grip": 0.0},
 	# The chain lies round the neck as modelled, flat, tipped so it hangs lower in front.
 	"acorn_chain": {"anchor": "neck", "turn": Vector3(15, 0, 0), "size": 1.9, "grip": 0.0},
-	"letter_satchel": {"anchor": "hip_side", "hand": "right", "turn": Vector3(0, 90, 0), "size": 0.3, "grip": 0.03},
+	"letter_satchel": {"anchor": "hip_side", "hand": "right", "turn": Vector3(0, 90, 0), "size": 0.42, "grip": 0.03},
 	"log_drum": {"anchor": "front", "turn": Vector3.ZERO, "size": 0.32, "grip": 0.05},
 }
+
+## Where a crown sits: how far up the back half of the head (1 its top) and how far back, in head radii.
+const HEAD_SINK := 0.55
+const HEAD_BACK := 0.35
 
 ## Bones each anchor rides, Meshy's biped names.
 const ANCHOR_BONES := {"head_top": "Head", "neck": "Spine02", "chest": "Spine02", "front": "Hips",
@@ -131,6 +135,7 @@ static func _spot(skel: Skeleton3D, mi: MeshInstance3D, bone: int, anchor: Strin
 	# The creature faces +Z, so its right side is -X.
 	var out := from_creature * (Vector3.LEFT if side == "right" else Vector3.RIGHT)
 	var top := -INF
+	var top_back := -INF
 	var fore := -INF
 	var outer := -INF
 	var across := from_creature * Vector3.RIGHT
@@ -139,6 +144,8 @@ static func _spot(skel: Skeleton3D, mi: MeshInstance3D, bone: int, anchor: Strin
 	for p in pts:
 		r += p.distance_to(mid)
 		top = maxf(top, (p - mid).dot(up))
+		if (p - mid).dot(front) < 0.0:
+			top_back = maxf(top_back, (p - mid).dot(up))
 		fore = maxf(fore, (p - mid).dot(front))
 		outer = maxf(outer, (p - mid).dot(out))
 		wmin = minf(wmin, (p - mid).dot(across))
@@ -151,8 +158,9 @@ static func _spot(skel: Skeleton3D, mi: MeshInstance3D, bone: int, anchor: Strin
 	var at := mid
 	match anchor:
 		"head_top":
-			# A little below the top, so the crown sits down on the head instead of floating over it.
-			at = mid + up * top * 0.55
+			# On the back half of the head's top, behind the eyes (a frog's eyes are the top of its head, and a
+			# crown on them reads as a blindfold: Mike, 2026-12-10), a little below that top so it sits down.
+			at = mid + up * (top_back if top_back > -INF else top) * HEAD_SINK - front * r * HEAD_BACK
 		"chest", "front":
 			at = mid + front * fore
 		"hip_side":

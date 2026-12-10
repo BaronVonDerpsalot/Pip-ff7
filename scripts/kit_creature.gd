@@ -46,11 +46,11 @@ const KIT := {
 ## How much a prop's texture is blurred (a mip bias) and into how many flat brightness levels it's stepped, so
 ## props look painted like the bodies they're on instead of pasted on (Mike: "a bit... collage").
 const PROP_SOFTEN := 2.0
-const PROP_LEVELS := 5.0
+const PROP_LEVELS := 0.0
 ## A prop's outline, as a share of the body's.
 const PROP_LINE := 0.45
 ## How far a crown sinks into the head, as a share of its own height.
-const CROWN_SINK := 0.18
+const CROWN_SINK := 0.0
 
 ## The creature: a folder in assets/creatures/ holding <name>_live.glb.
 
