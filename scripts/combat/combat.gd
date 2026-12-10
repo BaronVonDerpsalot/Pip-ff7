@@ -267,29 +267,41 @@ static var return_to := ""
 
 ## Battle backdrops, one folder per area (assets/combat/backdrops/<area>/*.jpg), painted from above at about
 ## 45 degrees with an open clearing in the middle (the RunPod battle backdrops). A battle picks one of its
-## area's at random; an area with none falls back to the marsh painting.
+## area's at random; an area with none falls back to the marsh painting (see AREA_BY_PREFIX).
 const BACKDROPS := "res://assets/combat/backdrops"
 
 
-## The area a screen belongs to, for its battle backdrop: the opening marsh's screens (m1_*) and the slice's
-## marsh, stream and boardwalk are "marsh"; any other screen id gives its prefix (e.g. "h1").
+## Which battle backdrop folder each screen-id prefix uses. m1 is the opening marsh, h1 the first village, h2 and
+## h3 their hubs, r12 and r23 the roads between. h4 and r34 have no painting of their own yet, so they borrow the
+## nearest one; anything else (fb, unknown) falls back to the marsh.
+const AREA_BY_PREFIX := {
+	"m1": "marsh", "h1": "village", "h2": "hub2", "h3": "hub3", "h4": "hub3",
+	"r12": "road12", "r23": "road23", "r34": "road23",
+}
+
+
+## The backdrop folder for a screen: the slice's marsh, stream and boardwalk (and the spike) are "marsh"; any
+## other screen takes its id prefix's area, or "marsh" if that has none.
 static func area_of(screen_path: String) -> String:
 	var id := screen_path.get_file().get_basename()
-	if id.begins_with("m1_") or id in ["marsh", "marsh_wide", "stream", "boardwalk", "combat_spike"] or id == "":
+	if id in ["marsh", "marsh_wide", "stream", "boardwalk", "combat_spike", ""]:
 		return "marsh"
-	return id.get_slice("_", 0)
+	return AREA_BY_PREFIX.get(id.get_slice("_", 0), "marsh")
 
 
-## A backdrop for a battle started from screen_path, or null if its area has none yet.
+## A backdrop for a battle started from screen_path: one of its area's at random, else the marsh's, else null.
 static func backdrop_for(screen_path: String) -> Texture2D:
-	var dir := BACKDROPS.path_join(area_of(screen_path))
-	var found: Array[String] = []
-	for file in ResourceLoader.list_directory(dir):
-		if file.get_extension() in ["jpg", "png", "webp"]:
-			found.append(dir.path_join(file))
-	if found.is_empty():
-		return null
-	return load(found.pick_random()) as Texture2D
+	for area: String in [area_of(screen_path), "marsh"]:
+		var dir := BACKDROPS.path_join(area)
+		var found: Array[String] = []
+		for file in ResourceLoader.list_directory(dir):
+			if file.get_extension() in ["jpg", "png", "webp"]:
+				found.append(dir.path_join(file))
+		if not found.is_empty():
+			return load(found.pick_random()) as Texture2D
+	return null
+
+
 static var return_at := Vector2.ZERO
 ## "won", "lost" or "" (no fight yet), for the screen to show when he's back.
 static var last_result := ""
