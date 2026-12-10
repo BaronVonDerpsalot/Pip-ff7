@@ -44,6 +44,14 @@ polygon = PackedVector2Array(0, 483, 0, 529, 12, 540, 11, 547, 0, 555, 0, 681, 2
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 475, 56, 475, 56, 745, 0, 745)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h2_floating_hut_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="right" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
 polygon = PackedVector2Array(1864, 530, 1920, 530, 1920, 792, 1864, 792)
@@ -53,6 +61,11 @@ to_entry = &"left"
 metadata/guess = true
 
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(166, 610)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
 
 [node name="right" type="Marker2D" parent="Entries"]
 position = Vector2(1754, 661)

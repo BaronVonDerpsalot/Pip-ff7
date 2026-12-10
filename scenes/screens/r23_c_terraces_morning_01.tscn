@@ -219,7 +219,19 @@ polygon = PackedVector2Array(1061, 36, 909, 35, 851, 41, 847, 57, 847, 132, 839,
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(847, 35, 1071, 35, 1071, 91, 847, 91)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_c_terraces_collapsed_midday_01.tscn"
+to_entry = &"bottom"
+
 [node name="Entries" type="Node2D" parent="."]
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(959, 201)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/h3_bean_shed_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/h3_bean_shed_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_1.png" id="auto_earth_path_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_2.png" id="auto_earth_path_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_3.png" id="auto_earth_path_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_4.png" id="auto_earth_path_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_5.png" id="auto_earth_path_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_6.png" id="auto_earth_path_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_7.png" id="auto_earth_path_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_earth_path_8.png" id="auto_earth_path_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_garden_shed_1.png" id="auto_garden_shed_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_garden_shed_2.png" id="auto_garden_shed_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_garden_shed_3.png" id="auto_garden_shed_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h3_bean_shed_day_01/auto/h3_bean_shed_day_01_garden_shed_4.png" id="auto_garden_shed_4"]
+
+[node name="H3BeanShedDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 596.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 110.0
+metadata/bulk = true
+metadata/story_id = "h3_bean_shed_day_01"
+metadata/proposal = true
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(972, 928)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_earth_path_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(470, 401)
+texture = ExtResource("auto_earth_path_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_earth_path_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(335, 480)
+texture = ExtResource("auto_earth_path_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_earth_path_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(140, 575)
+texture = ExtResource("auto_earth_path_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_earth_path_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1183, 577)
+texture = ExtResource("auto_earth_path_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_earth_path_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(542, 840)
+texture = ExtResource("auto_earth_path_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_earth_path_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1101, 890)
+texture = ExtResource("auto_earth_path_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_earth_path_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(395, 892)
+texture = ExtResource("auto_earth_path_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_earth_path_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1092, 1066)
+texture = ExtResource("auto_earth_path_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_garden_shed_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(836, 525)
+texture = ExtResource("auto_garden_shed_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_garden_shed_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(808, 655)
+texture = ExtResource("auto_garden_shed_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_garden_shed_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1166, 682)
+texture = ExtResource("auto_garden_shed_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_garden_shed_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1062, 706)
+texture = ExtResource("auto_garden_shed_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(140, 781, 153, 800, 150, 813, 155, 827, 165, 839, 185, 845, 213, 869, 233, 863, 255, 866, 259, 871, 255, 895, 265, 906, 272, 906, 282, 894, 301, 887, 305, 872, 318, 867, 320, 861, 299, 848, 283, 830, 258, 822, 257, 805, 236, 771, 250, 758, 264, 723, 282, 715, 289, 700, 312, 681, 323, 664, 337, 663, 400, 743, 400, 760, 419, 769, 420, 781, 429, 796, 460, 803, 469, 810, 489, 811, 501, 820, 529, 827, 565, 825, 579, 835, 563, 943, 545, 953, 546, 970, 558, 983, 577, 982, 582, 995, 592, 1000, 614, 1000, 628, 990, 642, 992, 659, 982, 685, 982, 700, 993, 710, 993, 725, 985, 744, 991, 754, 979, 774, 967, 806, 989, 822, 989, 833, 983, 842, 987, 872, 1024, 899, 1035, 914, 1049, 929, 1052, 948, 1067, 955, 1080, 1065, 1080, 1065, 1072, 1045, 1059, 1046, 1052, 1057, 1045, 1053, 1036, 994, 1010, 988, 986, 992, 977, 1002, 974, 1014, 962, 1067, 958, 1195, 933, 1239, 915, 1257, 923, 1266, 921, 1312, 889, 1334, 884, 1358, 867, 1392, 856, 1422, 816, 1420, 803, 1427, 791, 1417, 777, 1418, 770, 1438, 755, 1469, 750, 1514, 715, 1527, 712, 1536, 688, 1513, 665, 1480, 643, 1386, 604, 1373, 595, 1366, 582, 1343, 579, 1343, 602, 1419, 641, 1445, 648, 1473, 670, 1480, 690, 1441, 714, 1369, 740, 1352, 757, 1327, 770, 1323, 779, 1331, 806, 1307, 839, 1256, 870, 1233, 879, 1224, 878, 1202, 863, 1183, 863, 1051, 889, 1035, 896, 1018, 919, 984, 925, 962, 924, 933, 913, 939, 890, 967, 871, 973, 860, 954, 847, 899, 840, 856, 860, 833, 863, 831, 869, 839, 883, 837, 902, 811, 920, 802, 937, 750, 952, 707, 949, 637, 956, 632, 947, 649, 846, 661, 839, 663, 832, 585, 795, 580, 789, 597, 761, 609, 759, 622, 765, 631, 762, 630, 747, 641, 719, 648, 713, 650, 700, 681, 685, 661, 655, 667, 633, 663, 618, 658, 615, 593, 630, 597, 646, 592, 651, 564, 654, 527, 668, 507, 683, 479, 691, 465, 707, 455, 700, 408, 637, 410, 619, 402, 612, 400, 598, 392, 586, 371, 576, 350, 581, 341, 595, 350, 605, 351, 613, 334, 646, 231, 689, 191, 714, 160, 738)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

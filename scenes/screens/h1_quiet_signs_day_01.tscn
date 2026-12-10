@@ -117,6 +117,12 @@
 [ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_rock_81.png" id="auto_rock_81"]
 [ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_rock_82.png" id="auto_rock_82"]
 [ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_rock_83.png" id="auto_rock_83"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_straw_mat_1.png" id="auto_straw_mat_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_straw_mat_2.png" id="auto_straw_mat_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_straw_mat_3.png" id="auto_straw_mat_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_straw_mat_4.png" id="auto_straw_mat_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_straw_mat_5.png" id="auto_straw_mat_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_straw_mat_6.png" id="auto_straw_mat_6"]
 [ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_wooden_post_1.png" id="auto_wooden_post_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_wooden_post_2.png" id="auto_wooden_post_2"]
 [ext_resource type="Texture2D" path="res://assets/screens/h1_quiet_signs_day_01/auto/h1_quiet_signs_day_01_wooden_post_3.png" id="auto_wooden_post_3"]
@@ -126,10 +132,10 @@
 [node name="H1QuietSignsDay01" type="Node2D"]
 script = ExtResource("1_screen")
 depth_map = ExtResource("depth_map")
-far_y = 479.0
+far_y = 402.0
 far_height = 30.0
 near_y = 1075.0
-near_height = 214.5
+near_height = 211.2
 metadata/bulk = true
 metadata/story_id = "h1_quiet_signs_day_01"
 metadata/proposal = false
@@ -142,7 +148,7 @@ centered = false
 y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
-position = Vector2(1009, 926)
+position = Vector2(954, 843)
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
@@ -795,6 +801,42 @@ texture = ExtResource("auto_rock_83")
 centered = false
 script = ExtResource("occ_script")
 
+[node name="Auto_straw_mat_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(94, 221)
+texture = ExtResource("auto_straw_mat_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_straw_mat_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1612, 534)
+texture = ExtResource("auto_straw_mat_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_straw_mat_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(209, 537)
+texture = ExtResource("auto_straw_mat_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_straw_mat_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1664, 625)
+texture = ExtResource("auto_straw_mat_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_straw_mat_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(126, 684)
+texture = ExtResource("auto_straw_mat_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_straw_mat_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(393, 805)
+texture = ExtResource("auto_straw_mat_6")
+centered = false
+script = ExtResource("occ_script")
+
 [node name="Auto_wooden_post_1" type="Sprite2D" parent="Overhead"]
 position = Vector2(911, 347)
 texture = ExtResource("auto_wooden_post_1")
@@ -831,13 +873,13 @@ script = ExtResource("depth_occ")
 
 [node name="WalkArea" type="Polygon2D" parent="."]
 color = Color(1, 0.2, 0.2, 0.3)
-polygon = PackedVector2Array(28, 729, 29, 741, 54, 758, 53, 772, 69, 787, 83, 785, 108, 799, 148, 794, 156, 800, 145, 823, 110, 818, 101, 825, 109, 848, 105, 864, 116, 871, 146, 878, 170, 903, 184, 906, 206, 900, 254, 922, 268, 934, 296, 935, 321, 921, 323, 915, 293, 906, 287, 895, 295, 889, 321, 890, 335, 882, 359, 890, 367, 913, 382, 933, 400, 940, 411, 952, 427, 953, 439, 980, 471, 1001, 487, 1001, 500, 995, 517, 980, 516, 966, 527, 960, 537, 969, 532, 980, 535, 987, 553, 997, 563, 987, 572, 986, 577, 991, 575, 1005, 602, 1016, 621, 1015, 631, 1002, 670, 1017, 686, 1017, 723, 995, 752, 1005, 779, 1000, 806, 1016, 827, 1015, 843, 1007, 859, 1010, 883, 1006, 897, 1010, 915, 1002, 923, 1008, 926, 1018, 946, 1023, 950, 1034, 942, 1039, 904, 1043, 873, 1069, 872, 1080, 928, 1080, 936, 1071, 944, 1080, 1069, 1080, 1069, 1074, 1048, 1060, 1034, 1044, 1033, 1034, 1049, 1021, 1082, 1015, 1086, 1010, 1085, 990, 1112, 977, 1153, 977, 1157, 982, 1154, 995, 1165, 1002, 1166, 1008, 1156, 1015, 1103, 1022, 1095, 1033, 1096, 1052, 1108, 1056, 1127, 1048, 1159, 1057, 1213, 1051, 1237, 1053, 1274, 1037, 1284, 1041, 1344, 1037, 1350, 1033, 1352, 1019, 1360, 1013, 1376, 1013, 1390, 1020, 1418, 1010, 1427, 999, 1420, 985, 1397, 967, 1396, 960, 1402, 952, 1435, 947, 1494, 925, 1504, 931, 1499, 947, 1540, 979, 1555, 979, 1563, 965, 1596, 956, 1608, 968, 1615, 968, 1620, 954, 1620, 938, 1611, 924, 1615, 908, 1639, 909, 1664, 929, 1686, 931, 1706, 918, 1717, 899, 1744, 905, 1743, 874, 1767, 851, 1784, 848, 1801, 837, 1814, 846, 1825, 847, 1835, 843, 1842, 832, 1868, 825, 1877, 815, 1882, 797, 1873, 725, 1895, 716, 1899, 704, 1893, 684, 1872, 681, 1851, 652, 1781, 594, 1763, 589, 1742, 595, 1688, 596, 1683, 604, 1687, 622, 1726, 628, 1735, 645, 1802, 705, 1811, 793, 1806, 798, 1778, 804, 1753, 790, 1729, 793, 1700, 772, 1703, 762, 1726, 744, 1726, 735, 1660, 713, 1614, 623, 1600, 612, 1578, 610, 1543, 632, 1589, 730, 1575, 776, 1512, 786, 1484, 802, 1461, 785, 1442, 785, 1347, 804, 1324, 817, 1303, 806, 1292, 758, 1391, 663, 1399, 669, 1404, 705, 1418, 721, 1444, 725, 1466, 709, 1471, 684, 1464, 610, 1457, 592, 1447, 583, 1422, 573, 1412, 544, 1399, 526, 1378, 519, 1364, 522, 1350, 533, 1344, 546, 1353, 598, 1266, 682, 1258, 676, 1252, 566, 1269, 532, 1269, 516, 1263, 503, 1249, 492, 1227, 490, 1214, 496, 1189, 520, 1126, 497, 1106, 496, 1086, 509, 1076, 529, 1084, 548, 1096, 560, 1184, 593, 1190, 708, 1175, 721, 1174, 732, 1187, 744, 1218, 755, 1239, 845, 1151, 883, 1125, 857, 1105, 850, 1101, 836, 1096, 833, 1001, 838, 991, 847, 986, 884, 990, 892, 1005, 899, 1005, 918, 996, 925, 979, 926, 971, 921, 965, 901, 967, 864, 961, 845, 856, 832, 846, 840, 837, 892, 840, 907, 832, 913, 773, 914, 770, 921, 783, 930, 786, 943, 766, 953, 750, 954, 735, 947, 724, 923, 710, 912, 696, 909, 672, 917, 657, 917, 649, 907, 658, 886, 672, 887, 682, 879, 682, 872, 666, 861, 663, 827, 673, 817, 664, 805, 666, 710, 678, 705, 732, 736, 754, 743, 804, 729, 810, 723, 805, 708, 791, 703, 775, 680, 738, 659, 734, 649, 805, 587, 827, 556, 856, 549, 862, 541, 852, 534, 826, 531, 818, 525, 812, 476, 800, 464, 782, 459, 768, 462, 754, 473, 742, 502, 714, 504, 698, 518, 694, 544, 710, 567, 710, 575, 652, 624, 632, 647, 598, 654, 589, 663, 589, 672, 596, 680, 594, 798, 582, 815, 596, 820, 610, 841, 590, 860, 582, 896, 577, 901, 435, 845, 435, 836, 490, 797, 491, 788, 430, 774, 409, 785, 378, 790, 359, 803, 360, 816, 350, 825, 304, 810, 289, 810, 265, 793, 245, 790, 224, 761, 208, 748, 186, 746, 168, 754, 148, 741, 133, 720, 133, 710, 143, 698, 143, 689, 128, 668, 43, 676, 41, 685, 49, 712)
+polygon = PackedVector2Array(0, 563, 0, 659, 15, 667, 15, 684, 34, 700, 29, 741, 66, 785, 83, 800, 105, 811, 100, 831, 109, 848, 105, 859, 109, 868, 139, 878, 171, 880, 196, 895, 217, 890, 230, 893, 244, 913, 276, 932, 303, 929, 359, 897, 380, 912, 381, 927, 396, 933, 405, 948, 427, 955, 442, 970, 462, 964, 467, 969, 468, 981, 474, 985, 516, 986, 516, 965, 539, 953, 544, 958, 544, 967, 533, 983, 551, 998, 569, 991, 576, 1008, 604, 1020, 621, 1020, 629, 1004, 642, 1002, 663, 985, 673, 985, 709, 1000, 723, 994, 754, 1005, 778, 1000, 791, 1011, 792, 1017, 769, 1034, 770, 1044, 788, 1060, 802, 1059, 813, 1043, 821, 1044, 826, 1052, 824, 1080, 927, 1080, 936, 1070, 946, 1080, 1069, 1080, 1067, 1065, 1075, 1059, 1084, 1065, 1088, 1080, 1237, 1080, 1250, 1068, 1249, 1056, 1241, 1047, 1250, 1028, 1259, 1027, 1283, 1041, 1345, 1037, 1350, 1034, 1352, 1014, 1357, 1009, 1394, 1019, 1422, 1007, 1427, 999, 1426, 986, 1451, 965, 1471, 970, 1522, 970, 1550, 980, 1557, 976, 1553, 957, 1564, 949, 1579, 954, 1581, 946, 1589, 940, 1612, 967, 1617, 964, 1620, 922, 1635, 908, 1646, 913, 1642, 942, 1647, 945, 1662, 935, 1680, 940, 1696, 938, 1705, 927, 1708, 904, 1715, 896, 1733, 905, 1743, 905, 1746, 887, 1734, 857, 1742, 843, 1750, 841, 1777, 849, 1801, 837, 1817, 849, 1833, 842, 1831, 824, 1839, 818, 1857, 818, 1874, 785, 1882, 780, 1895, 780, 1902, 773, 1902, 750, 1907, 735, 1920, 729, 1920, 699, 1910, 692, 1910, 675, 1920, 667, 1920, 570, 1878, 554, 1846, 551, 1831, 536, 1787, 528, 1775, 518, 1699, 491, 1696, 480, 1723, 460, 1721, 453, 1683, 447, 1589, 463, 1529, 466, 1434, 450, 1430, 441, 1437, 429, 1432, 426, 1308, 432, 1300, 426, 1304, 413, 1299, 410, 1263, 418, 1199, 420, 1185, 413, 1183, 403, 1170, 402, 1120, 413, 1081, 415, 1062, 412, 1054, 398, 971, 384, 901, 387, 856, 382, 822, 384, 785, 396, 779, 412, 745, 416, 663, 408, 638, 398, 619, 399, 617, 405, 625, 416, 605, 424, 571, 425, 512, 411, 491, 411, 483, 420, 496, 429, 493, 440, 455, 443, 424, 452, 389, 450, 329, 434, 242, 435, 236, 439, 238, 445, 292, 461, 295, 472, 287, 477, 205, 492, 184, 504, 156, 507, 104, 523, 46, 549)
 
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="left" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(28, 672, 84, 672, 84, 788, 28, 788)
+polygon = PackedVector2Array(0, 545, 56, 545, 56, 773, 0, 773)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/h1_courtyard_day_01.tscn"
 to_entry = &"right"
@@ -845,7 +887,7 @@ metadata/guess = true
 
 [node name="right" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(1844, 646, 1900, 646, 1900, 832, 1844, 832)
+polygon = PackedVector2Array(1864, 553, 1920, 553, 1920, 806, 1864, 806)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/h1_frog_homes_day_01.tscn"
 to_entry = &"left"
@@ -854,12 +896,12 @@ metadata/guess = true
 [node name="Entries" type="Node2D" parent="."]
 
 [node name="left" type="Marker2D" parent="Entries"]
-position = Vector2(191, 746)
+position = Vector2(166, 659)
 script = ExtResource("9_entry")
 facing = Vector2(1, 0)
 
 [node name="right" type="Marker2D" parent="Entries"]
-position = Vector2(1726, 739)
+position = Vector2(1754, 679)
 script = ExtResource("9_entry")
 facing = Vector2(-1, 0)
 

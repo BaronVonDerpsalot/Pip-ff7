@@ -37,6 +37,9 @@ WALK = ["dirt_path", "wooden_boardwalk", "footbridge", "stepping_stones", "woode
 # Masks that never become hide-Pip shapes: flat things, and "unchanged" (a spec's note taken for a SAM word).
 # Hanging foliage is left to the depth map: by the bottom-edge rule it would go behind Pip under it.
 NOT_SHAPES = {"pool", "unchanged", "hanging_foliage"}
+# Walk words to ignore on one screen, where SAM read a word too widely (quiet signs: "stepping stones" took the
+# stones in the pond as well as the flagstone ring, so Pip could cross the water).
+SKIP_WALK = {"h1_quiet_signs_day_01": {"stepping_stones"}}
 TIME = {"morning": 0.0, "day": 0.0, "midday": 0.0, "afternoon": 0.15, "dawn": 0.35, "dusk": 0.5, "night": 1.0}
 BAND = 55      # px: how deep an exit zone reaches into the walk area from its edge
 ENTRY_IN = 110  # px: how far inside the exit zone the entry marker sits
@@ -253,7 +256,7 @@ def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str)
     for k, p in masks.items():  # the painting thread asks for every walkable word; most come back empty
         if k not in nonempty:
             os.remove(p)
-    walks = [nonempty[k] for k in WALK if k in nonempty]
+    walks = [nonempty[k] for k in WALK if k in nonempty and k not in SKIP_WALK.get(sid, ())]
     if not walks:
         print(f"{sid}: no walkable surface in the masks ({', '.join(masks)}); skipped")
         return False
@@ -269,7 +272,7 @@ def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str)
     run("tools/depth/walk_guess.py", sid, "--write", "--from=" + joined_walk(walks, sid))
 
     for k, p in sorted(nonempty.items()):
-        if k in WALK or k in NOT_SHAPES:
+        if k in WALK or k in NOT_SHAPES:  # a skipped walk word is no hide-Pip shape either
             continue
         kept = big_pieces_out(p, sid, k)
         if kept:

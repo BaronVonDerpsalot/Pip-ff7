@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/r23_vine_gap_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/r23_vine_gap_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_1.png" id="auto_fence_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_2.png" id="auto_fence_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_3.png" id="auto_fence_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_4.png" id="auto_fence_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_5.png" id="auto_fence_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_6.png" id="auto_fence_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_7.png" id="auto_fence_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_8.png" id="auto_fence_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_9.png" id="auto_fence_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_10.png" id="auto_fence_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_11.png" id="auto_fence_11"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_vine_gap_day_01/auto/r23_vine_gap_day_01_fence_12.png" id="auto_fence_12"]
+
+[node name="R23VineGapDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 558.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 194.4
+metadata/bulk = true
+metadata/story_id = "r23_vine_gap_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(975, 1001)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_fence_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(168, 391)
+texture = ExtResource("auto_fence_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(56, 408)
+texture = ExtResource("auto_fence_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1314, 418)
+texture = ExtResource("auto_fence_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(440, 430)
+texture = ExtResource("auto_fence_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1915, 465)
+texture = ExtResource("auto_fence_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1244, 467)
+texture = ExtResource("auto_fence_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1209, 474)
+texture = ExtResource("auto_fence_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1141, 479)
+texture = ExtResource("auto_fence_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1009, 481)
+texture = ExtResource("auto_fence_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1184, 482)
+texture = ExtResource("auto_fence_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(914, 502)
+texture = ExtResource("auto_fence_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_fence_12" type="Sprite2D" parent="Overhead"]
+position = Vector2(1825, 506)
+texture = ExtResource("auto_fence_12")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(958, 538, 954, 548, 957, 562, 947, 571, 946, 580, 910, 590, 903, 598, 905, 607, 929, 616, 924, 625, 869, 631, 859, 636, 861, 642, 884, 648, 905, 660, 905, 668, 887, 680, 887, 687, 903, 699, 906, 709, 860, 737, 866, 757, 864, 766, 855, 777, 837, 783, 838, 797, 823, 809, 823, 815, 846, 833, 850, 849, 838, 856, 796, 864, 783, 880, 767, 889, 772, 909, 796, 925, 795, 932, 776, 949, 777, 970, 791, 982, 792, 992, 804, 1008, 817, 1015, 845, 1012, 854, 1018, 855, 1025, 834, 1035, 811, 1030, 781, 1037, 759, 1048, 712, 1053, 703, 1071, 704, 1080, 928, 1080, 938, 1069, 948, 1080, 1227, 1080, 1227, 1072, 1178, 1062, 1154, 1066, 1145, 1060, 1142, 1047, 1155, 1040, 1159, 1030, 1171, 1021, 1171, 1011, 1146, 998, 1121, 1001, 1104, 992, 1069, 987, 1055, 973, 1056, 966, 1085, 939, 1085, 927, 1091, 920, 1123, 917, 1137, 904, 1131, 891, 1113, 883, 1112, 877, 1118, 870, 1114, 859, 1099, 852, 1084, 837, 1064, 834, 1056, 828, 1070, 807, 1073, 793, 1035, 779, 1036, 773, 1048, 764, 1055, 721, 1042, 701, 998, 678, 1005, 665, 1001, 645, 1024, 630, 1016, 613, 1029, 606, 1069, 606, 1077, 597, 1061, 589, 1001, 583, 997, 572, 984, 563, 979, 548, 967, 538)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0
