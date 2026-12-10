@@ -40,7 +40,7 @@ NOT_SHAPES = {"pool", "unchanged", "hanging_foliage"}
 TIME = {"morning": 0.0, "day": 0.0, "midday": 0.0, "afternoon": 0.15, "dawn": 0.35, "dusk": 0.5, "night": 1.0}
 BAND = 55      # px: how deep an exit zone reaches into the walk area from its edge
 ENTRY_IN = 110  # px: how far inside the exit zone the entry marker sits
-KINDS = ("v1", "new", "wide", "tall")
+KINDS = ("reroll3", "v1", "new", "wide", "tall")  # a reroll wins over the first painting of the same id
 MAX_SHARE = 0.06  # mask pieces bigger than this share of the picture aren't made into shapes
 PER_NEAR = 1.15  # Pip's height in px per unit of 8-bit nearness (see heights())
 MIN_PIECE = 0.01  # walkable pieces smaller than this share of the picture are left out
@@ -212,6 +212,9 @@ def build(bulk: str, sid: str, spec: dict, painting: str, kind: str, story: str)
     if not zpath:
         print(f"{sid}: skipped (no occ zip yet)")
         return False
+    if kind == "reroll3" and os.path.getmtime(zpath) < os.path.getmtime(painting):
+        # The reroll is newer than the masks, which are still the first painting's: build from that until they land.
+        painting, kind = os.path.join(bulk, "v1", story + ".png"), "v1"
     print(f"{sid} ({kind})")
     tmp = tempfile.mkdtemp()
     z = zipfile.ZipFile(zpath)
