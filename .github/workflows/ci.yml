@@ -4,7 +4,7 @@ name: Tests and builds
 
 on:
   push:
-    branches: [main, claude/project-thread-7bbg53]  # TEMP: prove the builds job before merge
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -39,14 +39,16 @@ jobs:
 
       - name: Smoke tests
         run: |
-          set -o pipefail
-          "$GODOT" --headless --path . res://tests/run_tests.tscn 2>&1 | tee test-output.txt
+          status=0
+          "$GODOT" --headless --path . res://tests/run_tests.tscn > test-output.txt 2>&1 || status=$?
+          cat test-output.txt
           {
             echo '### Smoke tests'
             echo '```'
-            grep -E '^(PASS|FAIL|        |[0-9]+ passed)' test-output.txt || true
+            grep -E '^(PASS|FAIL|        |[0-9]+ passed)' test-output.txt || echo "No results: Godot stopped early (exit $status)."
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
   builds:
     # Builds on main and on "Run workflow". Not on every PR, to keep PR checks quick.
