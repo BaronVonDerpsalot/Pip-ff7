@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_greenhouse_day_01/r23_d_greenhouse_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_d_greenhouse_day_01/r23_d_greenhouse_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R23DGreenhouseDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 508.0
+far_height = 112.7
+near_y = 1075.0
+near_height = 250.1
+metadata/bulk = true
+metadata/story_id = "r23_d_greenhouse_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(374, 832)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1208, 677, 1204, 669, 1194, 669, 1158, 696, 1130, 702, 1122, 714, 1097, 717, 1087, 736, 1063, 740, 1043, 731, 1014, 745, 1010, 765, 980, 778, 970, 790, 935, 794, 915, 816, 877, 814, 856, 818, 849, 824, 849, 842, 832, 859, 790, 869, 776, 878, 748, 880, 713, 898, 705, 892, 673, 835, 674, 828, 684, 822, 691, 808, 703, 811, 713, 805, 726, 786, 738, 782, 754, 757, 769, 762, 780, 777, 796, 770, 830, 765, 845, 744, 860, 748, 875, 741, 891, 718, 912, 714, 934, 701, 949, 700, 964, 682, 969, 656, 963, 541, 956, 531, 882, 488, 849, 497, 817, 518, 810, 538, 820, 551, 785, 566, 777, 580, 780, 587, 800, 599, 803, 617, 794, 676, 772, 690, 756, 691, 735, 683, 727, 672, 725, 659, 709, 644, 708, 630, 719, 605, 736, 588, 725, 565, 695, 563, 659, 578, 604, 592, 593, 598, 570, 625, 548, 620, 532, 627, 536, 655, 538, 824, 554, 833, 556, 845, 550, 866, 562, 870, 582, 868, 597, 860, 607, 862, 639, 922, 621, 941, 549, 954, 543, 968, 528, 978, 519, 976, 509, 960, 491, 952, 478, 913, 480, 897, 470, 886, 433, 880, 397, 864, 387, 852, 390, 838, 384, 832, 362, 824, 350, 805, 329, 796, 291, 762, 287, 751, 271, 742, 267, 730, 279, 714, 279, 701, 298, 687, 292, 668, 270, 672, 260, 682, 225, 691, 221, 695, 221, 717, 216, 723, 163, 736, 153, 744, 148, 758, 115, 765, 113, 772, 119, 781, 150, 789, 158, 797, 152, 810, 154, 843, 149, 849, 149, 856, 158, 867, 183, 873, 203, 887, 232, 875, 238, 877, 263, 905, 268, 923, 274, 928, 283, 926, 276, 916, 277, 903, 297, 884, 292, 838, 294, 827, 303, 821, 359, 862, 367, 880, 393, 899, 399, 921, 383, 939, 384, 949, 410, 951, 431, 943, 441, 961, 453, 960, 462, 966, 467, 984, 483, 991, 497, 991, 508, 1002, 524, 997, 537, 999, 575, 978, 594, 997, 604, 989, 614, 969, 629, 963, 646, 947, 658, 943, 685, 947, 705, 935, 724, 932, 751, 906, 776, 903, 795, 890, 808, 887, 818, 870, 857, 873, 897, 856, 915, 831, 996, 796, 1006, 788, 1016, 770, 1052, 768, 1105, 752, 1124, 733, 1142, 732, 1162, 705, 1178, 712, 1190, 709, 1204, 693)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

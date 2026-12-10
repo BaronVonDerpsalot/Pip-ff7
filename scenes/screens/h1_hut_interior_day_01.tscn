@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/h1_hut_interior_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/h1_hut_interior_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_2.png" id="auto_reeds_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_3.png" id="auto_reeds_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_4.png" id="auto_reeds_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_5.png" id="auto_reeds_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_6.png" id="auto_reeds_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_7.png" id="auto_reeds_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_8.png" id="auto_reeds_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_9.png" id="auto_reeds_9"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_10.png" id="auto_reeds_10"]
+[ext_resource type="Texture2D" path="res://assets/screens/h1_hut_interior_day_01/auto/h1_hut_interior_day_01_reeds_11.png" id="auto_reeds_11"]
+
+[node name="H1HutInteriorDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 558.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 174.7
+metadata/bulk = true
+metadata/story_id = "h1_hut_interior_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(946, 915)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 0)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1451, 3)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(340, 4)
+texture = ExtResource("auto_reeds_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 219)
+texture = ExtResource("auto_reeds_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 234)
+texture = ExtResource("auto_reeds_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1873, 281)
+texture = ExtResource("auto_reeds_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1335, 335)
+texture = ExtResource("auto_reeds_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(329, 341)
+texture = ExtResource("auto_reeds_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(492, 352)
+texture = ExtResource("auto_reeds_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_10" type="Sprite2D" parent="Overhead"]
+position = Vector2(1185, 360)
+texture = ExtResource("auto_reeds_10")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_11" type="Sprite2D" parent="Overhead"]
+position = Vector2(570, 362)
+texture = ExtResource("auto_reeds_11")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1675, 813, 1656, 808, 1647, 800, 1636, 762, 1630, 755, 1591, 740, 1575, 743, 1570, 777, 1568, 832, 1559, 841, 1548, 841, 1540, 833, 1546, 734, 1542, 723, 1492, 707, 1486, 712, 1484, 729, 1474, 735, 1464, 728, 1464, 705, 1460, 700, 1412, 687, 1401, 699, 1385, 756, 1371, 763, 1363, 757, 1379, 693, 1379, 679, 1366, 669, 1334, 661, 1242, 650, 1225, 661, 1186, 668, 1165, 667, 1145, 643, 1088, 609, 1066, 607, 1036, 624, 1029, 608, 1028, 541, 959, 538, 896, 545, 893, 610, 888, 615, 863, 610, 843, 615, 788, 638, 765, 664, 683, 657, 676, 645, 663, 644, 493, 666, 494, 680, 482, 694, 498, 709, 533, 714, 539, 721, 531, 734, 533, 741, 614, 759, 624, 765, 625, 771, 607, 790, 574, 812, 523, 833, 477, 862, 442, 876, 411, 873, 307, 837, 236, 784, 235, 778, 241, 772, 341, 735, 339, 729, 325, 722, 324, 701, 319, 698, 264, 710, 172, 740, 152, 794, 160, 864, 168, 866, 181, 849, 189, 848, 197, 860, 196, 876, 204, 885, 219, 870, 248, 867, 256, 876, 254, 898, 264, 923, 279, 922, 296, 913, 336, 926, 351, 926, 370, 918, 378, 924, 375, 939, 382, 949, 401, 950, 416, 959, 429, 949, 444, 960, 454, 955, 483, 982, 514, 987, 523, 974, 534, 930, 542, 924, 550, 930, 546, 954, 550, 974, 585, 974, 605, 954, 604, 945, 595, 935, 572, 928, 566, 911, 585, 902, 605, 875, 672, 849, 674, 835, 686, 817, 707, 803, 709, 790, 704, 775, 743, 756, 735, 737, 752, 710, 786, 698, 814, 702, 883, 677, 888, 682, 889, 709, 862, 732, 865, 753, 848, 774, 847, 795, 825, 807, 845, 836, 844, 849, 829, 857, 797, 864, 792, 877, 776, 890, 780, 898, 791, 904, 799, 924, 775, 952, 773, 961, 790, 976, 787, 992, 804, 1023, 794, 1031, 770, 1034, 759, 1047, 731, 1051, 727, 1068, 734, 1080, 1223, 1080, 1223, 1073, 1217, 1069, 1182, 1063, 1155, 1065, 1150, 1055, 1129, 1037, 1130, 1031, 1145, 1023, 1153, 1012, 1153, 1005, 1133, 995, 1124, 983, 1125, 976, 1135, 968, 1128, 951, 1128, 921, 1136, 904, 1132, 892, 1113, 880, 1117, 863, 1091, 848, 1075, 828, 1080, 812, 1079, 786, 1062, 767, 1075, 742, 1058, 732, 1058, 715, 1042, 700, 1044, 676, 1052, 670, 1116, 705, 1132, 705, 1155, 697, 1177, 706, 1183, 713, 1181, 733, 1185, 739, 1178, 755, 1189, 769, 1210, 771, 1220, 777, 1222, 802, 1217, 813, 1235, 830, 1251, 837, 1253, 849, 1262, 859, 1260, 869, 1239, 884, 1242, 894, 1257, 910, 1267, 914, 1294, 905, 1306, 917, 1325, 912, 1344, 925, 1349, 934, 1323, 963, 1316, 989, 1337, 997, 1355, 986, 1371, 986, 1379, 992, 1381, 1002, 1396, 1011, 1417, 1003, 1417, 985, 1437, 976, 1445, 949, 1458, 939, 1471, 948, 1482, 946, 1487, 959, 1503, 969, 1519, 963, 1541, 963, 1549, 954, 1555, 923, 1530, 889, 1535, 879, 1550, 880, 1572, 899, 1583, 921, 1597, 935, 1603, 935, 1606, 919, 1617, 911, 1613, 844, 1624, 839, 1650, 879, 1656, 879)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

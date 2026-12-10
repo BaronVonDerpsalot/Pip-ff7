@@ -1,0 +1,216 @@
+{
+ "fb_vanish_day_01": {
+  "place": [
+   0.5,
+   0.86,
+   0.33
+  ],
+  "horizon": 0.45,
+  "pip_depth": [
+   150,
+   220
+  ],
+  "props_denoise": 0.65,
+  "prompt_a": "A freestanding ornate door in a sunny green meadow, daytime, blue sky. The door stands on its own with no wall around it, its frame lined with lit round light bulbs, gold trim and red velvet panels. The door is wide open and the doorway in the centre of the picture is filled with swirling brilliant white light. No people, no animals. Low green hills behind.",
+  "prompt": "A freestanding ornate door in a sunny green meadow, daytime. The doorway is filled with swirling white light. {PIP}, seen from behind, steps into the light of the doorway, a red polka-dot knapsack on a stick over his shoulder, half swallowed by the glow. Just behind him a glowing firefly lunges forward with her front legs outstretched.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h1_barrow_start_afternoon_01": {
+  "place": [
+   0.5,
+   0.95,
+   0.62
+  ],
+  "horizon": 0.4,
+  "pip_depth": [
+   165,
+   250
+  ],
+  "props_denoise": 0.8,
+  "prompt_a": "A start line of painted white planks across a muddy race track at the edge of a village in a marsh, afternoon sun, blue sky. A banner on two poles above the line reads \"BARROW RACE\" in hand-painted letters. Two wooden wheelbarrows wait at the line on the left and right, empty. Frogs, squirrels and toads in small wooden stands along the track cheer. The track in the middle is empty.",
+  "prompt": "A start line on a muddy race track at the edge of a village in a marsh, afternoon. A banner reads \"BARROW RACE\". Three wooden wheelbarrows wait at the line. {PIP}, sits in the middle wooden wheelbarrow gripping its front edge and leaning forward, eager. Frogs, squirrels and toads in wooden stands cheer.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h1_barrow_finish_loss_afternoon_01": {
+  "place": [
+   0.6,
+   0.9,
+   0.5
+  ],
+  "horizon": 0.4,
+  "pip_depth": [
+   165,
+   240
+  ],
+  "cut": [
+   0.72,
+   0.82
+  ],
+  "prompt_a": "A muddy race track just short of a finish line of painted planks at the edge of a village in a marsh, afternoon sun. A wooden wheelbarrow is stuck nose-down in a deep brown puddle on the left, its wheel in the air. A wide muddy puddle fills the right of the track. Two other wheelbarrows are past the finish line. Frogs, squirrels and toads in wooden stands laughing and clapping.",
+  "prompt": "A muddy race track at a finish line in a marsh village, afternoon. A wooden wheelbarrow stuck nose-down in a deep puddle, its wheel spinning in the air. {PIP}, sitting knee-deep in the muddy puddle beside it, splattered with brown mud, grinning happily. Frogs, squirrels and toads in the stands laughing and clapping.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h1_organ_rears_night_01": {
+  "place": "full",
+  "horizon": 0.55,
+  "pip_depth": [
+   120,
+   250
+  ],
+  "props_denoise": 0.55,
+  "prompt_a": "A village courtyard at night with flagstones, thatched huts and dark seed-pod lanterns around a very shallow pond. Moonlight, purple glow. No people.",
+  "prompt": "A village courtyard at night. In a very shallow pond a huge creature of tangled reeds and long pale hollow bones rears up onto its legs, water streaming off its belly, bone pipes on its back like an organ bursting purple mist, purple swirls in its eyes. On the flagstones at the pond's edge {PIP}, seen from behind, looks up at it. A small glowing firefly with a torn wing hovers beside him. Moonlight, purple glow.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h1_organ_wrong_tune_night_01": {
+  "place": "full",
+  "horizon": 0.5,
+  "pip_depth": [
+   120,
+   250
+  ],
+  "props_denoise": 0.55,
+  "prompt_a": "A village courtyard at night with flagstones around a very shallow pond, thatched huts with dark windows, the hanging lanterns all dark. Moonlight, purple glow. No people.",
+  "prompt": "A village courtyard at night. In the middle of a very shallow pond a huge creature of reeds and pale hollow bones stands swaying on its legs in the water, purple mist bursting from its bone pipes, purple swirls in its eyes. The village lanterns are dark. Lumpy purple-black sludge creatures crawl across the flagstones. {PIP}, stands at the pond's edge with a glowing firefly beside him.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h1_organ_back_in_time_night_01": {
+  "place": "full",
+  "horizon": 0.5,
+  "pip_depth": [
+   120,
+   250
+  ],
+  "props_denoise": 0.55,
+  "prompt_a": "A village courtyard at night, every seed-pod lantern around it lit warm and golden, thatched huts with glowing windows, flagstones around a very shallow pond. Fairies with reed pipes and strings and a grumpy toad at the edge of the pond. No people.",
+  "prompt": "A village courtyard at night, every seed-pod lantern lit warm and golden. Frogs, squirrels, toads and fairies around a very shallow pond play reed pipes, log drums and strings. In the pond a huge creature of reeds and pale hollow bones lies back down in the shallow water, eyes half-closed and calm, the last wisps of purple mist leaving its pipes. {PIP}, stands at the water's edge with a glowing firefly beside him.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h3_lid_closes_afternoon_01": {
+  "place": "full",
+  "horizon": 0.85,
+  "pip_depth": [
+   140,
+   250
+  ],
+  "props_denoise": 0.5,
+  "prompt_a": "Looking up from a sunlit village square with a dry stone fountain and a curved line of tall sunflowers. Beyond the garden walls, pale grey fungus spills over the crown of a big old tree and spreads across the sky from roof to roof, closing overhead like a lid, the last patch of blue sky shrinking. No people.",
+  "prompt": "A sunlit village square with tall sunflowers, seen from low down. Pale grey fungus spills over a big old tree and spreads across the sky, closing overhead like a lid. {PIP}, a glowing firefly beside his head, and a white stoat in a black judge's robe and white wig stand looking up in alarm.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h3_sun_through_lid_afternoon_01": {
+  "place": [
+   0.5,
+   0.82,
+   0.58
+  ],
+  "horizon": 0.95,
+  "pip_depth": [
+   170,
+   250
+  ],
+  "props_denoise": 0.6,
+  "prompt_a": "The top of an enormous bean plant high above a walled garden village, in full bright sun, huge green leaves and a curling tendril at the top. Around it a torn grey ceiling of fungus shrivels away from the light, dry grey flakes drifting down over the roofs, a striped show tent and a square of sunflowers far below. Blue sky breaking through. No people.",
+  "prompt": "{PIP}, stands on top of an enormous bean plant high above a walled garden village in full sun, arms spread wide, grinning, a small glowing firefly perched on the end of his nose. Around him a torn grey ceiling of fungus shrivels away from the light and dry grey flakes drift down over the roofs, a show tent and a square of sunflowers far below.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h4_general_waits_night_01": {
+  "place": "full",
+  "horizon": 0.35,
+  "pip_depth": [
+   120,
+   250
+  ],
+  "props_denoise": 0.55,
+  "prompt_a": "A drained basin at night filled with thick purple fog, seen from the top of rough stone steps on its rim. The fog parts in the middle. Muddy silt at the bottom. Moonlight. No people.",
+  "prompt": "A drained basin at night filled with purple fog. The fog parts to show a huge mushroom warrior with a scarred brown cap, rusty armour and a spiked mace, standing in the silt, purple smoke coiling round him. At the top of rough steps on the rim, {PIP}, seen from behind with a red polka-dot knapsack on a stick, and a firefly with one torn wing glowing beside him.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h4_help_arrives_night_01": {
+  "place": [
+   0.5,
+   0.96,
+   0.3
+  ],
+  "horizon": 0.2,
+  "pip_depth": [
+   170,
+   240
+  ],
+  "props_denoise": 0.5,
+  "prompt_a": "Looking up from the silt at the bottom of a drained, fog-filled basin at night to its rim. Along the rim a band starts to play under lit lanterns: a kingfisher leading, a frog on a hollow log drum, squirrels and fairies with reed pipes. By an old lock gate a cargo barge with two frogs in fine clothes at the bow and an old beaver holding a large iron key. A stoat in a judge's robe and villagers with seed sacks on the far rim. Muddy silt at the bottom, nobody on it.",
+  "prompt": "The rim of a drained, fog-filled basin at night, a band playing under lit lanterns along the rim, a barge by an old lock gate, villagers with seed sacks. Below them in the silt {PIP}, seen from behind with a dim glowing firefly beside him, looks up at them.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "h4_general_escapes_night_01": {
+  "place": "full",
+  "horizon": 0.45,
+  "pip_depth": [
+   140,
+   250
+  ],
+  "props_denoise": 0.6,
+  "prompt_a": "A drained basin at night. In the distance a huge beaten mushroom warrior drags purple fog round himself like a cloak, and the whole bank of fog rolls up over the rim and away across the marsh, leaving the basin clear under the moon. Muddy silt in the foreground, nobody on it.",
+  "prompt": "A drained basin at night. A huge beaten mushroom warrior drags the purple fog round himself like a cloak and the fog rolls away over the rim. {PIP}, stands in the silt holding a small sword lowered, watching it go, a firefly glowing beside him.",
+  "denoise": [
+   0.4
+  ]
+ },
+ "fb_chase_day_01": {
+  "place": [
+   0.58,
+   0.9,
+   0.42
+  ],
+  "horizon": 0.42,
+  "pip_depth": [
+   175,
+   250
+  ],
+  "prompt": "A sunny green meadow at the edge of a small village of cottages, daytime, blue sky with white clouds. On the left a freestanding ornate door with a frame of lit round light bulbs, gold trim and red velvet panels stands open on its own in the grass, with no wall around it, and bright white light pours out of the doorway. {PIP}, runs toward the open door, a red polka-dot knapsack tied to a stick over his shoulder. A few metres behind him a glowing firefly flies after him, her tail-light bright, front legs reaching out. Low green hills in the distance.",
+  "mirror": true,
+  "prompt_a": "A sunny green meadow at the edge of a small village of cottages, daytime, blue sky with white clouds. On the left a freestanding ornate door with a frame of lit round light bulbs, gold trim and red velvet panels stands open on its own in the grass, with no wall around it, and bright white light pours out of the doorway. The grass in front of the door is empty. A small glowing firefly with a bright yellow-green tail-light hovers over the meadow on the right. No people, no animals. Low green hills in the distance.",
+  "denoise": [
+   0.4
+  ],
+  "props_denoise": 0.7
+ },
+ "h1_barrow_finish_win_afternoon_01": {
+  "place": [
+   0.5,
+   0.93,
+   0.72
+  ],
+  "horizon": 0.4,
+  "pip_depth": [
+   165,
+   250
+  ],
+  "prompt": "A finish line of painted planks on a muddy race track at the edge of a village in a marsh, afternoon sun, blue sky, bunting on two poles. A wooden wheelbarrow has just crossed the finish line. {PIP}, standing up in the wheelbarrow with both arms raised in triumph, mouth open in a cheer. Frogs, squirrels and toads in small wooden stands behind throw their hats in the air.",
+  "prompt_a": "A finish line of painted planks across a muddy race track at the edge of a village in a marsh, afternoon sun, blue sky, bunting on two poles either side of the line. Frogs, squirrels and toads in small wooden stands behind the track throw their hats in the air. The track in the middle of the picture is empty.",
+  "denoise": [
+   0.4
+  ],
+  "props_denoise": 0.8
+ }
+}
