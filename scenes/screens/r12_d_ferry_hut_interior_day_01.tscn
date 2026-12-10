@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_ferry_hut_interior_day_01/r12_d_ferry_hut_interior_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_ferry_hut_interior_day_01/r12_d_ferry_hut_interior_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R12DFerryHutInteriorDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 570.0
+far_height = 46.6
+near_y = 1075.0
+near_height = 265.2
+metadata/bulk = true
+metadata/story_id = "r12_d_ferry_hut_interior_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(901, 914)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(0, 983, 0, 1080, 101, 1080, 101, 1072, 93, 1063, 93, 1044, 101, 1038, 130, 1038, 163, 1046, 167, 1060, 152, 1074, 152, 1080, 1801, 1080, 1796, 1070, 1766, 1070, 1752, 1062, 1737, 1070, 1726, 1065, 1733, 1044, 1727, 1029, 1743, 988, 1743, 975, 1738, 969, 1672, 973, 1661, 996, 1657, 1032, 1647, 1045, 1623, 1054, 1586, 1050, 1562, 1039, 1554, 1030, 1549, 972, 1508, 973, 1500, 1001, 1469, 1001, 1457, 986, 1457, 957, 1351, 843, 1330, 842, 1319, 835, 1313, 791, 1288, 792, 1277, 804, 1258, 799, 1251, 815, 1241, 821, 1229, 820, 1217, 809, 1197, 806, 1173, 795, 1133, 794, 1122, 775, 1124, 664, 1045, 556, 1027, 551, 892, 550, 872, 555, 821, 610, 784, 659, 782, 758, 775, 787, 760, 794, 649, 792, 647, 798, 657, 817, 668, 860, 653, 870, 649, 883, 640, 890, 635, 923, 620, 932, 617, 948, 609, 954, 597, 943, 565, 940, 554, 949, 540, 948, 505, 995, 491, 1024, 479, 1033, 465, 1032, 445, 1001, 435, 1000, 419, 1018, 414, 1057, 407, 1065, 386, 1064, 381, 1058, 380, 1039, 373, 1033, 281, 1027, 138, 1008, 126, 1009, 94, 1033, 68, 1041, 46, 1031, 29, 1017, 16, 986)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(0, 1024, 1802, 1024, 1802, 1080, 0, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_d_ferry_crossing_afternoon_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(901, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

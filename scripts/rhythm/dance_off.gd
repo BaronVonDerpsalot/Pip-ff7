@@ -3,6 +3,8 @@ extends RhythmStage
 ## press the matching direction (d-pad, stick, arrows or WASD) as each one reaches the target row. Pip strikes
 ## that pose with his four-direction sprites; the mole, swirly and entranced, dances every move perfectly.
 ## Two bars of the mole showing off, then the chart. At the end, talk (A / Space) dances again.
+## Behind the mole, four of the creature kit's live 3D frogs (FrogTroupe), hypnotised like him (swirl eyes), bob
+## to the beat clock and copy every move he makes, dead on the beat.
 
 const LANES := ["left", "down", "up", "right"]
 const LANE_COLOURS := [Color(0.95, 0.45, 0.7), Color(0.4, 0.8, 1.0), Color(0.5, 1.0, 0.55), Color(1.0, 0.75, 0.3)]
@@ -29,11 +31,22 @@ var _mole: AnimatedSprite2D
 var _end_beat := 0.0
 var _over := false
 var _lane_flash: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _troupe: FrogTroupe
 
 
 func _ready() -> void:
 	backdrop = load("res://assets/screens/marsh/marsh_willow_bg.jpg")
 	super()
+	# The backing frogs, added first so the mole dances in front of them.
+	_troupe = FrogTroupe.new()
+	_troupe.area = Rect2(1180, 440, 740, 520)
+	_troupe.pixels_per_pip = 210.0
+	add_child(_troupe)
+	_troupe.sprite.show_behind_parent = true
+	add_child(_troupe.sprite)
+	for f: Array in [[Vector2(1395, 840), 0.82, -0.6, 0.25, "croaksworth"], [Vector2(1735, 840), 0.82, -0.6, -0.25, "spawnbury"],
+			[Vector2(1290, 935), 0.95, 0.0, 0.35, ""], [Vector2(1840, 935), 0.95, 0.0, -0.35, "toad_grump"]]:
+		_troupe.add(f[0], {"height": f[1], "depth": f[2], "turn": f[3], "skin": f[4], "swirl_eyes": true})
 	_pip = _dancer("res://assets/pip/pip_frames.tres", Vector2(380, 940), 2.0, -117.0)
 	_mole = _dancer("res://assets/mole/mole_frames.tres", Vector2(1560, 960), 1.7, -145.0)
 	for bar in CHART.size():
@@ -43,8 +56,7 @@ func _ready() -> void:
 			if k >= 0:
 				_notes.append([INTRO + bar * 4 + i * 0.5, k, ""])
 	_end_beat = INTRO + CHART.size() * 4 + 2
-	clock.use_song(_song())
-	clock.start()
+	play_music(_song())
 
 
 func _dancer(frames: String, at: Vector2, size: float, offset: float) -> AnimatedSprite2D:
@@ -83,6 +95,7 @@ func _process(delta: float) -> void:
 	if _over:
 		return
 	var b := clock.beat_now()
+	_troupe.step(b)
 	var late := BeatClock.GOOD / clock.seconds_per_beat()
 	for n: Array in _notes:
 		if n[2] == "" and b > n[0] + late:
@@ -93,9 +106,11 @@ func _process(delta: float) -> void:
 	for n: Array in _notes:
 		if n[0] <= b and n[0] > b - 0.1:
 			_pose(_mole, LANES[n[1]])
+			_backing(LANES[n[1]])
 	# Before the chart, the mole shows off on every beat.
 	if b < INTRO and b >= 0.0 and fmod(b, 1.0) < 0.1:
 		_pose(_mole, LANES[int(b) % 4])
+		_backing(LANES[int(b) % 4])
 	_mole.modulate = Color(1, 1, 1).lerp(Color(0.85, 0.6, 1.0), 0.5 + 0.5 * sin(b * PI))
 	if b > _end_beat:
 		_over = true
@@ -152,6 +167,13 @@ func _pose(who: AnimatedSprite2D, dir: String, slump := false) -> void:
 	else:
 		tw.tween_property(who, "scale", Vector2(base * 0.9, base * 1.12), 0.05)
 	tw.tween_property(who, "scale", Vector2(base, base), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## The backing frogs strike the mole's move (once per move, however many frames it's due on).
+func _backing(dir: String) -> void:
+	for m in _troupe.movers:
+		if m.beat - m.get("_move_beat") > 0.2 or m.get("_move") != dir:
+			m.strike(dir)
 
 
 func _lane_pos(lane: int) -> Vector2:

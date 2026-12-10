@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_grey_tunnel_dusk_01/r23_b_grey_tunnel_dusk_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_grey_tunnel_dusk_01/r23_b_grey_tunnel_dusk_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R23BGreyTunnelDusk01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 317.0
+far_height = 30.0
+near_y = 1075.0
+near_height = 169.1
+metadata/bulk = true
+metadata/story_id = "r23_b_grey_tunnel_dusk_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(933, 974)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(967, 297, 960, 297, 954, 304, 909, 451, 908, 472, 877, 515, 884, 531, 873, 564, 875, 582, 861, 591, 870, 609, 845, 621, 860, 646, 859, 653, 850, 659, 858, 678, 853, 683, 829, 688, 816, 707, 817, 723, 848, 737, 857, 752, 837, 762, 839, 774, 831, 782, 804, 787, 802, 803, 786, 813, 788, 819, 810, 826, 836, 826, 845, 842, 812, 859, 755, 860, 745, 864, 736, 878, 740, 901, 791, 918, 799, 925, 800, 933, 763, 953, 704, 953, 700, 970, 690, 976, 690, 982, 701, 994, 720, 992, 731, 999, 769, 1009, 781, 1027, 746, 1048, 705, 1052, 694, 1067, 681, 1072, 681, 1080, 1228, 1080, 1230, 1074, 1225, 1066, 1175, 1065, 1154, 1060, 1148, 1054, 1155, 1040, 1198, 1019, 1200, 1013, 1183, 1001, 1179, 984, 1172, 976, 1180, 958, 1178, 950, 1145, 947, 1111, 932, 1122, 915, 1146, 906, 1161, 865, 1137, 855, 1117, 855, 1090, 847, 1080, 830, 1084, 821, 1101, 814, 1120, 794, 1115, 786, 1078, 782, 1064, 774, 1068, 764, 1104, 743, 1102, 737, 1077, 734, 1072, 722, 1078, 710, 1056, 697, 1058, 686, 1068, 676, 1068, 660, 1080, 654, 1092, 638, 1077, 629, 1076, 618, 1068, 610, 1072, 597, 1060, 584, 1062, 569, 1058, 560, 1041, 548, 1050, 530, 1042, 520, 1043, 508, 1020, 481, 1017, 435, 1002, 405)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(912, 297, 1012, 297, 1012, 353, 912, 353)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_b_tunnel_exit_morning_01.tscn"
+to_entry = &"bottom"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(962, 463)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.5

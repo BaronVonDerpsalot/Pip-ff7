@@ -65,6 +65,9 @@ const PLACEHOLDER_FLASH := {"walk": Color(1.6, 1.6, 1.6), "run": Color(1.8, 1.25
 
 ## Pip farted: from fart (pad X, key Q). Villagers in range listen for it (Villager). At is his feet, in screen space.
 signal farted(at: Vector2)
+## A fart with the fart system on (FartPower): where, and how strong (0..1.6). The world reacts to it
+## (FartReactions). The plain fart, with the system off, sends only `farted`.
+signal fart_blast(at: Vector2, power: float)
 
 const FART_SOUND := "res://assets/pip/fart.wav"
 ## One snore, as long as PipLive3D.SNORE_PERIOD (tools/snore_placeholder.py), and how loud it plays.
@@ -78,6 +81,16 @@ const SNORE_TOGGLE := &"debug_look_snore"
 const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.8, 0.0, 0.07], [0.35, 0.2, 0.09], [0.45, 0.0, 0.2]]
 ## How hard a fart rumbles the pad (0 = no rumble).
 @export_range(0.0, 1.0) var fart_rumble := 1.0
+## How hard a fart shakes the screen (0..1), and how long it holds the moment, in seconds. Both follow the
+## Screen shake and Hit-stop settings (Options).
+@export_range(0.0, 1.0) var fart_shake := 0.35
+@export var fart_hold := 0.06
+## The fart system (FartPower: gas, charged farts, combos, the world reacting): on when the screen loads.
+## Off by default, as a trial; G turns it on and off in game.
+@export var fart_system := false
+
+## Walk anywhere, through the walk area's edges (the debug menu's Pip page). Kept across screens.
+static var noclip := false
 
 var facing := "down"
 ## "idle", "creep", "walk" or "run".
@@ -87,6 +100,10 @@ var running := false
 var talking := false
 ## True while he farts: he stands still for it.
 var farting := false
+## True while a cutscene drives him (Cutscene): the stick is ignored and scripted_input moves him instead.
+var scripted := false
+## The push a cutscene gives him in place of the stick, as Input.get_vector would (length 1 walks).
+var scripted_input := Vector2.ZERO
 var screen: Screen
 var _flash: Tween
 var _gait_is_placeholder := false
@@ -97,27 +114,56 @@ var _live: PipLive3D
 var _sprite_frames: SpriteFrames
 ## Seconds he's been left alone (standing idle, not talking or farting).
 var _idle_for := 0.0
+## Gas, charging and combos (scripts/fart/fart_power.gd). Made in _ready; does nothing until it's enabled.
+var fart_power: FartPower
 var _zzz: PipZzz
 var _snore_player: AudioStreamPlayer2D
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
 
+## Squash, stretch, dust and footfalls on his walk and run (the Juicy walk and run setting).
+var _juice: PipJuice
+
+
 func _ready() -> void:
+	GameSettings.ensure()
 	screen = _find_screen()
 	_apply_depth_scale()
 	_setup_light()
 	_sprite_frames = sprite.sprite_frames
 	sprite.play("idle_down")
 	_apply_live_3d()
+	fart_power = FartPower.new()
+	fart_power.name = "FartPower"
+	fart_power.enabled = fart_system
+	add_child(fart_power)
 	LookTrial.add_key(SNORE_TOGGLE, KEY_F2)
+	_juice = PipJuice.new()
+	_juice.name = "Juice"
+	_juice.pip = self
+	add_child(_juice)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if scripted:
+		return
+	if event.is_action_pressed(GameSettings.OPTIONS_ACTION) and not event.is_echo() and not ScreenChanger.busy:
+		get_viewport().set_input_as_handled()
+		OptionsMenu.open(get_tree())
+		return
 	if event.is_action_pressed("run_toggle") and not talking:
 		running = not running
 	# The fart action is added in the editor (M6 card); until then the game just has no fart.
-	if InputMap.has_action("fart") and event.is_action_pressed("fart") and not event.is_echo() \
+	if InputMap.has_action("fart") and fart_power != null and fart_power.enabled:
+		# The fart system: hold to charge, let go to fart (it waits for a fart still going to finish).
+		if event.is_action_pressed("fart") and not event.is_echo() and not talking and not ScreenChanger.busy:
+			get_viewport().set_input_as_handled()
+			fart_power.press()
+		elif event.is_action_released("fart"):
+			get_viewport().set_input_as_handled()
+			fart_power.release()
+	elif InputMap.has_action("fart") and event.is_action_pressed("fart") and not event.is_echo() \
 			and not talking and not farting and not ScreenChanger.busy:
 		get_viewport().set_input_as_handled()
 		fart()
@@ -130,7 +176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input := scripted_input if scripted else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if talking or farting:
 		input = Vector2.ZERO
 	var push := minf(input.length(), 1.0)
@@ -156,6 +202,7 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = false
 		_live.rest = _rest_for(_idle_for)
 		_live.step(heading, "fart" if farting else gait, sprite.speed_scale, delta)
+	_juice.step(gait, heading, farting or talking or ScreenChanger.busy, delta)
 	_apply_depth_scale()
 	if _light:
 		_light.set_shader_parameter("feet", global_position)
@@ -179,7 +226,7 @@ func _gait_for(push: float, moving: bool) -> String:
 		return "idle"
 	if running:
 		return "run"
-	if Input.is_action_pressed("creep") or push < creep_below:
+	if (Input.is_action_pressed("creep") and not scripted) or push < creep_below or (fart_power != null and fart_power.charging):
 		return "creep"
 	return "walk"
 
@@ -190,7 +237,7 @@ func _speed_for(g: String, push: float) -> float:
 		"run":
 			return run_speed
 		"creep":
-			if Input.is_action_pressed("creep"):
+			if (Input.is_action_pressed("creep") and not scripted) or (fart_power != null and fart_power.charging):
 				return creep_speed
 			return creep_speed * clampf(push / creep_below, 0.3, 1.0)
 		"walk":
@@ -227,8 +274,11 @@ func _set_gait(new_gait: String, push: float) -> void:
 
 ## Pip farts: he stops and plays his fart (the pip_fart action in pip_live.glb, or a squash with his sprites).
 ## At its release the cloud puffs out, the sound plays, and `farted` tells any villager in range.
-## Returns when he can move again.
-func fart() -> void:
+## Returns when he can move again. `power` comes from the fart system (FartPower), 0.35 for a toot up to 1.6
+## for a big combo: it sizes the cloud, the sound and the rumble, sends `fart_blast` too, and a weak one lets
+## him move again sooner. Left out (-1), it's the plain fart, exactly as before the fart system.
+func fart(power := -1.0) -> void:
+	var charged := power >= 0.0
 	farting = true
 	running = false
 	var length := fart_time
@@ -238,31 +288,72 @@ func fart() -> void:
 		length = _live.clip_length(PipLive3D.FART_CLIP)
 		release = clampf(fart_release_at, 0.0, length)
 	else:
-		_squash()
+		_squash(power if charged else 0.5)
+	if charged:
+		# A toot holds him only a moment, so farts can chain; a mega holds him for the whole clip.
+		length = maxf(release + 0.12, lerpf(0.45, length, clampf((power - 0.35) / 0.65, 0.0, 1.0)))
 	if release > 0.0:
 		await get_tree().create_timer(release).timeout
-	_puff()
-	_play_fart_sound()
+	_puff(power if charged else -1.0)
+	_play_fart_sound(power if charged else -1.0)
+	Feel.hit_stop(fart_hold)
+	Feel.shake(fart_shake)
 	farted.emit(global_position)
+	if charged:
+		fart_blast.emit(global_position, power)
 	await get_tree().create_timer(length - release).timeout
 	farting = false
 
 
-## Stand-in for the fart action: a squash and stretch of his sprite, which scales about his feet.
-func _squash() -> void:
+## Out of gas: a sad little squeak and a wobble, with no cloud. Nobody nearby notices.
+func dud() -> void:
+	farting = true
+	running = false
 	var tween := create_tween()
-	tween.tween_property(sprite, "scale", Vector2(1.12, 0.86), 0.12).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(sprite, "scale", Vector2(0.94, 1.1), 0.1).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(sprite, "scale", Vector2(1.04, 0.95), 0.08)
+	tween.tween_property(sprite, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if ResourceLoader.exists(FART_SOUND):
+		var player := AudioStreamPlayer2D.new()
+		player.stream = load(FART_SOUND)
+		player.pitch_scale = 2.1
+		player.volume_db = -16.0
+		add_child(player)
+		player.play()
+		get_tree().create_timer(0.18).timeout.connect(player.queue_free)
+	_rumble(0.2)
+	await get_tree().create_timer(0.35).timeout
+	farting = false
+
+
+## Moves him by `step` (screen pixels), staying in the walk area, as walking does. For pushes such as a jet dash.
+func shove(step: Vector2) -> void:
+	_move(step)
+
+
+## Seconds he's been left alone (standing idle, sitting or lying).
+func idle_time() -> float:
+	return _idle_for
+
+
+## Stand-in for the fart action: a squash and stretch of his sprite, which scales about his feet.
+## `power` 0.5 is the plain fart's squash; more squashes harder.
+func _squash(power := 0.5) -> void:
+	var k := power / 0.5
+	var tween := create_tween()
+	tween.tween_property(sprite, "scale", Vector2(1.0 + 0.12 * k, 1.0 - 0.14 * k), 0.12).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(sprite, "scale", Vector2(1.0 - 0.06 * k, 1.0 + 0.1 * k), 0.1).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(sprite, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## A greenish cloud billowing out from his rear. When he faces the camera it starts behind him and is drawn
 ## under his sprite, so his body hides the middle and it spills out either side. Placeholder look.
-func _puff() -> void:
+## `power` (the fart system) grows it: a toot is a wisp, a mega a great billow. -1 is the plain fart's cloud.
+func _puff(power := -1.0) -> void:
+	var k := 1.0 if power < 0.0 else 0.4 + power * 1.5
 	var puff := CPUParticles2D.new()
 	puff.one_shot = true
 	puff.emitting = false
-	puff.amount = 40
+	puff.amount = int(40 * clampf(k, 0.5, 2.2))
 	puff.lifetime = 1.8
 	puff.explosiveness = 0.9
 	puff.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
@@ -270,13 +361,13 @@ func _puff() -> void:
 	# Out sideways and up, so it shows on both sides of him; drifts away from where he faces.
 	puff.direction = Vector2(-heading.x, -0.6).normalized()
 	puff.spread = 85.0
-	puff.initial_velocity_min = 60.0
-	puff.initial_velocity_max = 150.0
+	puff.initial_velocity_min = 60.0 * k
+	puff.initial_velocity_max = 150.0 * k
 	puff.gravity = Vector2(0, -25)
 	puff.damping_min = 45.0
 	puff.damping_max = 70.0
-	puff.scale_amount_min = 1.2
-	puff.scale_amount_max = 2.6
+	puff.scale_amount_min = 1.2 * pow(k, 0.8)
+	puff.scale_amount_max = 2.6 * pow(k, 0.8)
 	var grow := Curve.new()
 	grow.add_point(Vector2(0.0, 0.5))
 	grow.add_point(Vector2(1.0, 1.0))
@@ -307,14 +398,19 @@ func _puff() -> void:
 
 
 ## The fart's sound and the pad's rumble. Sounds are allowed in the slice (DECISIONS 2026-12-08).
-## The pitch wanders so no two are alike.
-func _play_fart_sound() -> void:
-	_rumble()
+## The pitch wanders so no two are alike. A fart-system `power` makes a toot higher and quieter, a mega deeper,
+## louder and longer in the rumble; -1 is the plain fart.
+func _play_fart_sound(power := -1.0) -> void:
+	_rumble(1.0 if power < 0.0 else clampf(0.35 + power * 0.65, 0.3, 1.0), 1.0 if power < 0.0 else clampf(0.5 + power, 0.6, 1.8))
 	if not ResourceLoader.exists(FART_SOUND):
 		return
 	var player := AudioStreamPlayer2D.new()
 	player.stream = load(FART_SOUND)
 	player.pitch_scale = randf_range(0.88, 1.15)
+	if power >= 0.0:
+		player.pitch_scale *= lerpf(1.45, 0.72, clampf(power / 1.3, 0.0, 1.0))
+		player.volume_db = lerpf(-7.0, 3.0, clampf(power / 1.3, 0.0, 1.0))
+	player.bus = GameSettings.bus("Effects")
 	add_child(player)
 	player.play()
 	player.finished.connect(player.queue_free)
@@ -340,14 +436,18 @@ func _snore() -> void:
 
 
 ## Rumbles every connected pad through FART_RUMBLE. Runs on by itself: nothing waits for it.
-func _rumble() -> void:
+## `strength` scales the motors and `stretch` the length of each step (the fart system's toots and megas).
+func _rumble(strength := 1.0, stretch := 1.0) -> void:
 	if fart_rumble <= 0.0:
 		return
+	var level := fart_rumble * strength * GameSettings.rumble_strength()
+	if level <= 0.0:
+		return
 	for step: Array in FART_RUMBLE:
-		var seconds: float = step[2]
+		var seconds: float = step[2] * stretch
 		for pad in Input.get_connected_joypads():
 			# A little longer than the step, so the motors don't drop out between steps.
-			Input.start_joy_vibration(pad, step[0] * fart_rumble, step[1] * fart_rumble, seconds + 0.05)
+			Input.start_joy_vibration(pad, minf(step[0] * level, 1.0), minf(step[1] * level, 1.0), seconds + 0.05)
 		await get_tree().create_timer(seconds).timeout
 	for pad in Input.get_connected_joypads():
 		Input.stop_joy_vibration(pad)
@@ -380,7 +480,7 @@ func face_point(point: Vector2) -> void:
 func _flash_colour(colour: Color) -> void:
 	if _flash:
 		_flash.kill()
-	sprite.modulate = colour
+	sprite.modulate = GameSettings.flash_colour(colour)
 	_flash = create_tween()
 	_flash.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 
@@ -424,7 +524,7 @@ const SLIDE_ANGLES: Array[float] = [30.0, 45.0, 60.0, 75.0]
 
 
 func _move(step: Vector2) -> void:
-	if screen == null:
+	if screen == null or noclip:
 		position += step
 		return
 	# Try the full step, then slide along the edge on one axis.

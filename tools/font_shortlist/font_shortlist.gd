@@ -23,7 +23,7 @@ var fonts: Array[Dictionary] = [
 	{"name": "Alegreya (storybook serif)", "file": "res://assets/fonts/alegreya/Alegreya.ttf", "wght": 500},
 	{"name": "Patrick Hand (hand-lettered)", "file": "res://assets/fonts/patrickhand/PatrickHand-Regular.ttf", "wght": 0},
 	{"name": "Fredoka (chunky rounded)", "file": "res://assets/fonts/fredoka/Fredoka.ttf", "wght": 500},
-	{"name": "Godot default (today's placeholder)", "file": "", "wght": 0},
+	{"name": "Godot default", "file": "", "wght": 0},
 ]
 
 var index := 0
@@ -88,8 +88,4 @@ func _apply() -> void:
 			font = v
 		else:
 			font = base
-	for label: Label in _box.find_children("*", "Label", true, false):
-		if font == null:
-			label.remove_theme_font_override("font")
-		else:
-			label.add_theme_font_override("font", font)
+	UIStyle.set_font(font)  # every window (dialogue box and menus) shares the UI theme

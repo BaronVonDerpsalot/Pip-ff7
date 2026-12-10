@@ -53,18 +53,31 @@ polygon = PackedVector2Array(0, 1053, 0, 1080, 1920, 1080, 1920, 1047, 1868, 104
 
 [node name="left" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(0, 1046, 56, 1046, 56, 1080, 0, 1080)
+polygon = PackedVector2Array(0, 1013, 56, 1013, 56, 1080, 0, 1080)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/h1_frog_homes_day_01.tscn"
 to_entry = &"right"
 metadata/guess = true
 
+[node name="right" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(1864, 1013, 1920, 1013, 1920, 1080, 1864, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_marsh_edge_boardwalk_day_01.tscn"
+to_entry = &"left"
+metadata/guess = true
+
 [node name="Entries" type="Node2D" parent="."]
 
 [node name="left" type="Marker2D" parent="Entries"]
-position = Vector2(166, 1063)
+position = Vector2(164, 1049)
 script = ExtResource("9_entry")
 facing = Vector2(1, 0)
+
+[node name="right" type="Marker2D" parent="Entries"]
+position = Vector2(1754, 1051)
+script = ExtResource("9_entry")
+facing = Vector2(-1, 0)
 
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")

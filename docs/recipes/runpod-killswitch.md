@@ -19,11 +19,9 @@ It lives on the volume, so every pod that mounts the volume runs it, however the
 Settings live in `/workspace/runpod-slim/pip_watchdog.json` and are reread every minute: `idle_min`, `max_hours`, `enabled`, `hold_until` (Unix time; no idle stop before it, the hours cap still applies). Set them with `killswitch.py set <podId> idle_min=30 max_hours=10 hold=60` (hold is in minutes). A thread that expects a long quiet spell it wants to keep the pod through (waiting on Mike, a Blender render) sets a hold; otherwise let it stop, since a fresh pod is up in about a minute.
 
 ## Installing it (once per volume)
-The watchdog has to be copied onto the volume once, through the pod's JupyterLab. Make the next pod with two additions to the create body in `comfyui.md`:
-- `ports ["8188/http", "8888/http"]`
-- `env` adds `"JUPYTER_PASSWORD": "{{ RUNPOD_SECRET_comfyui_password }}"` (the proxy's network secret sends it as `Authorization: Bearer`, which JupyterLab accepts)
+The watchdog has to be copied onto the volume once, through the pod's JupyterLab, so the create body in `comfyui.md` opens port 8888 with `JUPYTER_PASSWORD` set to the ComfyUI password secret (the proxy's network secret sends it as `Authorization: Bearer`, which JupyterLab accepts).
 
-Then `python3 tools/runpod/killswitch.py install <podId> --reboot` (the reboot restarts ComfyUI so it loads the node, and refuses while a job is running), and `status` should show the watchdog running. Keep both additions in every create after that, so `set` works. To update the watchdog, run `install` again.
+Then `python3 tools/runpod/killswitch.py install <podId> --reboot` (the reboot restarts ComfyUI so it loads the node, and refuses while a job is running), and `status` should show the watchdog running. `set` needs that port too. To update the watchdog, run `install` again.
 
 ## The kill switch (from any cloud thread)
 `python3 tools/runpod/killswitch.py status` shows the balance, spend per hour, every running pod's uptime, cost so far, queue and watchdog. `stop` stops every running pod that's idle and skips busy ones; `stop --force` stops every running pod regardless. That's what to run when Mike says "kill RunPod". Before forcing a stop on a pod another thread is using, tell that thread.

@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_02/m1_reed_bridge_day_02_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_02/m1_reed_bridge_day_02_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_02/auto/m1_reed_bridge_day_02_grassy_bank_1.png" id="auto_grassy_bank_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_02/auto/m1_reed_bridge_day_02_grassy_bank_2.png" id="auto_grassy_bank_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_02/auto/m1_reed_bridge_day_02_reeds_1.png" id="auto_reeds_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_reed_bridge_day_02/auto/m1_reed_bridge_day_02_reeds_2.png" id="auto_reeds_2"]
+
+[node name="M1ReedBridgeDay02" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 439.0
+far_height = 51.7
+near_y = 1075.0
+near_height = 161.1
+metadata/bulk = true
+metadata/story_id = "m1_reed_bridge_day_02"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1089, 956)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_grassy_bank_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(888, 159)
+texture = ExtResource("auto_grassy_bank_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_grassy_bank_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1175, 161)
+texture = ExtResource("auto_grassy_bank_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1244, 159)
+texture = ExtResource("auto_reeds_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_reeds_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(793, 160)
+texture = ExtResource("auto_reeds_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(939, 451, 921, 469, 920, 486, 931, 490, 956, 515, 983, 524, 992, 532, 991, 539, 979, 547, 956, 534, 948, 542, 984, 557, 1005, 556, 1013, 562, 989, 631, 978, 687, 972, 695, 973, 704, 988, 717, 1000, 721, 1005, 731, 997, 737, 966, 738, 936, 787, 938, 794, 964, 797, 974, 814, 969, 825, 929, 829, 921, 853, 924, 876, 948, 888, 955, 900, 950, 905, 937, 906, 922, 902, 912, 892, 900, 900, 892, 915, 874, 918, 870, 937, 885, 946, 886, 961, 864, 1008, 873, 1010, 890, 993, 913, 995, 926, 1007, 918, 1025, 898, 1030, 889, 1037, 888, 1080, 1336, 1080, 1328, 1043, 1316, 1023, 1313, 989, 1305, 982, 1306, 971, 1295, 963, 1289, 936, 1271, 902, 1258, 825, 1238, 783, 1240, 767, 1229, 748, 1200, 745, 1192, 739, 1193, 715, 1214, 697, 1214, 680, 1199, 647, 1202, 628, 1196, 615, 1196, 598, 1178, 552, 1184, 546, 1196, 544, 1205, 547, 1210, 558, 1218, 561, 1263, 549, 1295, 530, 1424, 556, 1477, 554, 1486, 550, 1486, 536, 1475, 530, 1305, 499, 1300, 494, 1298, 478, 1273, 454, 1196, 429, 1170, 425, 1149, 429, 1104, 419, 1002, 429)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(888, 1024, 1337, 1024, 1337, 1080, 888, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_reed_bridge_day_01.tscn"
+to_entry = &"top"
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(921, 809, 976, 809, 976, 909, 921, 909)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_low_branches_day_01.tscn"
+to_entry = &"right"
+
+[node name="top" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(921, 419, 1295, 419, 1295, 475, 921, 475)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_dark_stretch_day_01.tscn"
+to_entry = &"bottom"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1112, 914)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(1086, 859)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="top" type="Marker2D" parent="Entries"]
+position = Vector2(1108, 585)
+script = ExtResource("9_entry")
+facing = Vector2(0, 1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

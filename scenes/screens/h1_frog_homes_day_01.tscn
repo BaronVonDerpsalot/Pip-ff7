@@ -534,9 +534,17 @@ polygon = PackedVector2Array(1659, 471, 1644, 459, 1611, 444, 1611, 436, 1619, 4
 
 [node name="Exits" type="Node2D" parent="."]
 
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(74, 659, 130, 659, 130, 789, 74, 789)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/h1_quiet_signs_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
 [node name="right" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(1604, 424, 1660, 424, 1660, 491, 1604, 491)
+polygon = PackedVector2Array(1604, 407, 1660, 407, 1660, 507, 1604, 507)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/h1_fairy_nooks_dusk_01.tscn"
 to_entry = &"left"

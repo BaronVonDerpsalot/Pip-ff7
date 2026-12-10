@@ -37,7 +37,7 @@ func _ready() -> void:
 	_pip.speed_scale = 0.0
 	# Pip draws over the beast, which sleeps a little further back.
 	add_child(_pip)
-	clock.use_song({
+	play_music({
 		"bpm": 76, "beats": 24,
 		"tracks": [
 			{"wave": "tri", "vol": 0.35, "notes": ChipSynth.notes_from("e-g-a-g-e-d-c---d-e-d---e-g-a-g-e-d-c---b-c-----", 0.5, 5)},
@@ -45,7 +45,6 @@ func _ready() -> void:
 			{"wave": "hat", "vol": 0.06, "notes": ChipSynth.notes_from("xxxxxxxxxxxxxxxxxxxxxxxx", 1.0)},
 		],
 	})
-	clock.start()
 
 
 ## What the beast wants on beat n: "s" step, "z" snore (hold still), "." nothing in particular (resting is fine).

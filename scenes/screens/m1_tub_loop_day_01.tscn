@@ -88,7 +88,7 @@ polygon = PackedVector2Array(1109, 502, 1059, 497, 1026, 500, 956, 542, 903, 591
 
 [node name="left" type="Polygon2D" parent="Exits"]
 color = Color(0.2, 0.5, 1, 0.4)
-polygon = PackedVector2Array(781, 849, 837, 849, 837, 894, 781, 894)
+polygon = PackedVector2Array(781, 821, 837, 821, 837, 921, 781, 921)
 script = ExtResource("8_exit")
 to_screen = "res://scenes/screens/m1_first_tub_day_01.tscn"
 to_entry = &"right"

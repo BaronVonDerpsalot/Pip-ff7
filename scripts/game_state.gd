@@ -1,7 +1,9 @@
 class_name GameState
 extends RefCounted
 ## What a run remembers, for SaveGame to write and read back: story flags, Pip's inventory, the screens he has
-## been to, the villagers woken so far, and how long it has been played. All static, so any script can ask
+## been to, the villagers woken so far, each villager's own flags (npc flags), the quest log, how long it has
+## been played, and the party and pebbles the pause menu shows (GameMenu; what they start at and mean:
+## Inventory). All static, so any script can ask
 ## (`GameState.get_flag("mole_awake")`) without an autoload. A new game or a loaded save replaces all of it.
 
 ## Story flags by name. A flag is usually true/false, but any value ConfigFile can store works (a count, a name).
@@ -10,6 +12,14 @@ static var flags := {}
 static var inventory := {}
 ## Screens Pip has stood on this run, by scene path.
 static var visited := {}
+## Pebbles, the money (the pause menu shows them).
+static var pebbles := 0
+## The party, in order, and how each member is doing: id -> {"hp": int, "wind": int} (Inventory, GameMenu).
+static var party: Array[String] = []
+static var party_stats := {}
+## Each villager's own flags: npc id -> {flag: value}. Villager sets "seen" (a swirl-eyed one on screen), "met"
+## (Pip came close enough to talk), "talked" (how many conversations) and "woken". Story code can add its own.
+static var npcs := {}
 
 static var _played_before := 0.0
 static var _since_msec := Time.get_ticks_msec()
@@ -17,6 +27,7 @@ static var _since_msec := Time.get_ticks_msec()
 
 static func set_flag(flag: String, value: Variant = true) -> void:
 	flags[flag] = value
+	QuestLog.refresh()
 
 
 static func get_flag(flag: String, default: Variant = false) -> Variant:
@@ -25,10 +36,28 @@ static func get_flag(flag: String, default: Variant = false) -> Variant:
 
 static func clear_flag(flag: String) -> void:
 	flags.erase(flag)
+	QuestLog.refresh()
+
+
+static func set_npc_flag(npc: String, flag: String, value: Variant = true) -> void:
+	if not npcs.has(npc):
+		npcs[npc] = {}
+	npcs[npc][flag] = value
+	QuestLog.refresh()
+
+
+static func get_npc_flag(npc: String, flag: String, default: Variant = false) -> Variant:
+	return (npcs.get(npc, {}) as Dictionary).get(flag, default)
+
+
+## All of one villager's flags (a copy).
+static func npc_flags(npc: String) -> Dictionary:
+	return (npcs.get(npc, {}) as Dictionary).duplicate()
 
 
 static func add_item(item: String, count := 1) -> void:
 	inventory[item] = item_count(item) + count
+	QuestLog.refresh()
 
 
 ## Takes `count` of an item away. Returns false (and takes nothing) when Pip has fewer than that.
@@ -40,6 +69,7 @@ static func remove_item(item: String, count := 1) -> bool:
 		inventory.erase(item)
 	else:
 		inventory[item] = have - count
+	QuestLog.refresh()
 	return true
 
 
@@ -52,7 +82,9 @@ static func has_item(item: String) -> bool:
 
 
 static func mark_visited(screen_path: String) -> void:
-	visited[screen_path] = true
+	if not visited.has(screen_path):
+		visited[screen_path] = true
+		QuestLog.refresh()
 
 
 static func has_visited(screen_path: String) -> bool:
@@ -76,7 +108,12 @@ static func to_dict() -> Dictionary:
 		"inventory": inventory.duplicate(),
 		"visited": visited.keys(),
 		"woken": Villager._woken.keys(),
+		"npcs": npcs.duplicate(true),
+		"quests": QuestLog.to_dict(),
 		"play_seconds": play_seconds(),
+		"pebbles": pebbles,
+		"party": party.duplicate(),
+		"party_stats": party_stats.duplicate(true),
 	}
 
 
@@ -90,5 +127,11 @@ static func from_dict(data: Dictionary) -> void:
 	Villager._woken = {}
 	for key: String in data.get("woken", []):
 		Villager._woken[key] = true
+	npcs = (data.get("npcs", {}) as Dictionary).duplicate(true)
+	QuestLog.from_dict(data.get("quests", {}) as Dictionary)
+	QuestLog.refresh(true)
 	_played_before = float(data.get("play_seconds", 0.0))
+	pebbles = int(data.get("pebbles", 0))
+	party.assign(data.get("party", []))
+	party_stats = (data.get("party_stats", {}) as Dictionary).duplicate(true)
 	_since_msec = Time.get_ticks_msec()

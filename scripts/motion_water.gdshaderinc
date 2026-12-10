@@ -115,6 +115,32 @@ vec2 step_ring_offset(vec2 p, out float crest_sum) {
 	return off;
 }
 
+// Big rings from a fart blast (scripts/fart/fart_reactions.gd): x, y, age in seconds, strength (0 = none).
+// They race out far faster and wider than a footstep's, and are drawn the same squashed way.
+uniform vec4 blast_rings[2];
+uniform float blast_ring_speed = 380.0;
+uniform float blast_ring_life = 2.2;
+
+vec2 blast_ring_offset(vec2 p, inout float crest_sum) {
+	vec2 off = vec2(0.0);
+	for (int k = 0; k < 2; k++) {
+		vec4 r = blast_rings[k];
+		if (r.w <= 0.0 || r.z < 0.0 || r.z > blast_ring_life) {
+			continue;
+		}
+		vec2 d = (p - r.xy) * vec2(1.0, 2.6);
+		float dist = length(d);
+		float life = r.z / blast_ring_life;
+		float radius = r.z * blast_ring_speed;
+		// Two crests, the second trailing the first, so it reads as a wave going out rather than one line.
+		float crest = exp(-pow((dist - radius) / 7.0, 2.0)) + 0.6 * exp(-pow((dist - radius * 0.7) / 6.0, 2.0));
+		crest *= (1.0 - life) * (1.0 - life) * r.w;
+		off += normalize(d + 0.001) * crest;
+		crest_sum += crest;
+	}
+	return off;
+}
+
 // The water's offset at screen pixel p (uv = p / screen size), before masking the sample to water.
 vec2 water_offset(vec2 p, vec2 uv, float mr, float mp, out float river_spark, out float ring_crest) {
 	vec2 off = vec2(0.0);
@@ -139,6 +165,7 @@ vec2 water_offset(vec2 p, vec2 uv, float mr, float mp, out float river_spark, ou
 	}
 	if (m > 0.0) {
 		off += step_ring_offset(p, ring_crest) * 4.0 * m;
+		off += blast_ring_offset(p, ring_crest) * 5.0 * m;
 		ring_crest *= m;
 	}
 	return off;

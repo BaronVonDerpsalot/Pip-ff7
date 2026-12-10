@@ -1,3 +1,4 @@
+class_name Credits
 extends Control
 ## Credits test (Parking lot card "Title screen ... and credits ending 'for Christine'"). The credits roll up
 ## over a dimmed painting, then the dedication fades in alone in the middle and holds. The words come from
@@ -18,12 +19,19 @@ const CREDITS_FILE := "res://lines/credits.txt"
 ## Where a press goes once the dedication has shown. Empty: stay on it.
 @export_file("*.tscn") var after_scene := "res://scenes/title_screen.tscn"
 
+## Set just before changing to the credits (the Options menu's Credits row): the screen to go back to afterwards,
+## instead of after_scene. Used once, then cleared.
+static var return_to := ""
+
 var _roll: VBoxContainer
 var _dedication: Label
 var _done := false
 
 
 func _ready() -> void:
+	if return_to != "":
+		after_scene = return_to
+		return_to = ""
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var art := TextureRect.new()
 	art.texture = painting

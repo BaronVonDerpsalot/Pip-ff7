@@ -33,6 +33,9 @@ extends Node2D
 ## Whether the ground here is soft enough for Pip to sink into when left alone (his escalating idles, Pip.sink_after).
 ## Off where he stands on something hard, like the boardwalk's planks: he stops at lying down.
 @export var soft_ground := true
+## A conversation (in res://lines/slice.txt) that plays the first time Pip arrives here, with Pip held still,
+## such as his arrival lines. It plays once per game: a story flag "heard_<conversation>" remembers it.
+@export var first_visit_conversation := ""
 
 ## The view the game draws (project settings: 1920x1080).
 const VIEW := Vector2(1920, 1080)
@@ -59,6 +62,8 @@ func _ready() -> void:
 	_arrive()
 	if camera != null:
 		_follow(true)
+	# Ambient life (a trial, asleep until B): birds, fish, fireflies and reed wind, read off the painting.
+	MarshLife.attach(self)
 
 
 func _process(_delta: float) -> void:
@@ -153,9 +158,8 @@ func _follow(snap: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_walk_area"):
 		_show_guides(not walk_area.visible)
-	# A bulk screen (tools/screens/build_bulk.py) goes back to the screen index on Esc.
-	elif event.is_action_pressed("ui_cancel") and get_meta("bulk", false):
-		get_tree().change_scene_to_file("res://scenes/screens/index.tscn")
+	# Esc opens Options on every screen, bulk ones included (Pip handles it). The screen index is reached through
+	# the debug menu (F1, or Options > Debug, in debug builds).
 
 
 func _physics_process(_delta: float) -> void:
@@ -189,6 +193,21 @@ func _arrive() -> void:
 		pip.process_mode = Node.PROCESS_MODE_INHERIT
 	if entry_name != &"" and resume.is_empty():
 		SaveGame.autosave(self)
+	_first_visit_talk()
+
+
+func _first_visit_talk() -> void:
+	var flag := "heard_" + first_visit_conversation
+	if first_visit_conversation == "" or GameState.get_flag(flag):
+		return
+	# Along the top when Pip stands in the lower half, so the box doesn't cover him (as Villager does).
+	var box := DialogueBox.open(get_tree(), first_visit_conversation, pip.global_position.y > VIEW.y * 0.5)
+	if box == null:
+		return
+	GameState.set_flag(flag)
+	pip.talking = true
+	await box.finished
+	pip.talking = false
 
 
 func _show_guides(on: bool) -> void:

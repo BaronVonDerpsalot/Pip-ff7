@@ -1,0 +1,21 @@
+# Lines for the menu and dialogue demo (tools/ui/ui_demo.tscn). Not part of the game: placeholder lines that
+# show off the dialogue box's choices. Same format as lines/slice.txt, plus choices:
+# "> Text -> conversation" straight after a line goes on with that conversation; "> Text" alone carries on.
+
+== ui_demo_mole
+Mole: ...the reeds hum. Can you hear them humming?
+> Yes. It's lovely. -> ui_demo_yes
+> No. You're standing in a bog. -> ui_demo_no
+> (Pull a face.)
+
+(Pip pulls a face. The mole doesn't notice. The mole doesn't notice anything.)
+Mole: Stay... and listen...
+
+== ui_demo_yes
+Mole: Then stay. Stay and listen with me.
+(Pip listens. There is nothing to hear but a frog, and the frog is not humming.)
+Mole: Lovely, isn't it. Lovely...
+
+== ui_demo_no
+Mole: A bog. A humming bog.
+Mole: Mustn't go on. The humming says stay.

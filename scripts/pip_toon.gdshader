@@ -71,6 +71,19 @@ uniform float ground_cut = -1000.0;
 uniform float wet_band = 0.09;
 uniform vec3 wet_tint : source_color = vec3(0.45, 0.40, 0.30);
 
+// The painting's light, for characters drawn straight into a shared 3D layer over the painting (the market crowd
+// test), where there is no sprite for pip_light.gdshader to work on. Both 0 by default, so Pip is unchanged.
+// light_map is Pip.make_light_map's blurred painting; the layer covers the painting, so SCREEN_UV is a UV on it.
+uniform sampler2D light_map : filter_linear, repeat_disable, hint_default_white;
+// How far toward the light (as pip_light's strength), and how much it changes from the feet up (its spread).
+uniform float light_strength = 0.0;
+uniform float light_spread = 0.35;
+// Where this character's feet are, as a UV on the light map (set every frame by the crowd).
+uniform vec2 feet_uv = vec2(0.5);
+// The ground's colour reflected up onto the lower part of the body (pip_light's bounce), over body_height.
+uniform float bounce = 0.0;
+uniform float body_height = 1.0;
+
 varying vec3 local_pos;
 varying vec3 rest_pos;
 
@@ -179,6 +192,14 @@ void fragment() {
 	}
 	if (world_y < ground_cut + wet_band) {
 		col *= wet_tint;
+	}
+	if (light_strength > 0.0 || bounce > 0.0) {
+		vec3 at_feet = texture(light_map, feet_uv).rgb;
+		vec3 light = mix(at_feet, texture(light_map, SCREEN_UV).rgb, light_spread);
+		col *= mix(vec3(1.0), light, light_strength);
+		vec3 ground = at_feet / max(dot(at_feet, vec3(0.333)), 0.001);
+		float low = 1.0 - smoothstep(0.1, 0.55, world_y / body_height);
+		col *= mix(vec3(1.0), ground, bounce * low * 0.6);
 	}
 	ALBEDO = col;
 }

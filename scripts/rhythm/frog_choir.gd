@@ -3,13 +3,18 @@ extends RhythmStage
 ## right: basses, tenors, altos, sopranos, cued with left, down, up and right. Cues slide along the strip at the
 ## top; press a section's direction as its cue crosses the line and that section sings for two bars. Cue the
 ## wrong section, or wave at one with no cue, and the whole choir stops and stares at Pip for two beats.
-## The frogs are drawn shapes for now; the creature kit's live frogs can replace them later.
+## The choir are the creature kit's live 3D frogs (FrogTroupe), one skin per section, swaying to the beat clock,
+## puffing their throats on every beat they sing, and turning to glare at Pip when he gets it wrong.
 
 const LANES := ["left", "down", "up", "right"]
 const ACTIONS := {"left": "move_left", "down": "move_down", "up": "move_up", "right": "move_right"}
 const NAMES := ["Basses", "Tenors", "Altos", "Sopranos"]
 const COLOURS := [Color(0.35, 0.6, 0.3), Color(0.5, 0.75, 0.35), Color(0.55, 0.8, 0.55), Color(0.7, 0.85, 0.4)]
-const SIZES := [1.35, 1.12, 1.0, 0.85]
+## Each section's height in Pips, and its kit skin ("" is the frog's own).
+const SIZES := [1.25, 1.08, 0.95, 0.82]
+const SKINS := ["bulratha", "croaksworth", "", "spawnbury"]
+## Where the frogs' feet stand: the top of the log.
+const LOG_TOP := 724.0
 const WAVES := ["saw", "square", "pulse", "pulse"]
 ## The chord on each bar (C, Am, F, G), one midi note per section.
 const CHORDS := [[36, 55, 60, 64], [33, 57, 60, 64], [29, 57, 60, 65], [31, 55, 59, 62]]
@@ -38,6 +43,8 @@ var _pip: AnimatedSprite2D
 var _end_beat := 0.0
 var _over := false
 var _mouth: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _troupe: FrogTroupe
+var _sections: Array = [[], [], [], []]  # BeatFrogs per section
 
 
 func _ready() -> void:
@@ -57,6 +64,22 @@ func _ready() -> void:
 		for chord: Array in CHORDS:
 			var key := "%d:%d" % [k, chord[k]]
 			_croaks[key] = ChipSynth.one_shot(WAVES[k], chord[k], 0.32, 0.55)
+	_troupe = FrogTroupe.new()
+	_troupe.area = Rect2(0, 300, 1920, 500)
+	_troupe.pixels_per_pip = 200.0
+	add_child(_troupe)
+	_troupe.sprite.show_behind_parent = true  # under the pop-ups and score strip; the log's front hides their toes
+	add_child(_troupe.sprite)
+	for k in 4:
+		for f in 3:
+			var at := _section_pos(k) + Vector2((f - 1) * 118 * SIZES[k], 0)
+			at.y = LOG_TOP + (6 if f == 1 else 0)
+			var mover := _troupe.add(at, {
+				"height": SIZES[k] * (1.04 if f == 1 else 1.0), "skin": SKINS[k],
+				"depth": 0.3 if f == 1 else 0.0, "turn": (f - 1) * -0.18,
+			})
+			mover.groove = 0.35
+			_sections[k].append(mover)
 	_pip = AnimatedSprite2D.new()
 	_pip.sprite_frames = load("res://assets/pip/pip_frames.tres")
 	_pip.offset = Vector2(0, -117)
@@ -65,7 +88,7 @@ func _ready() -> void:
 	_pip.animation = &"idle_up"
 	_pip.play()
 	add_child(_pip)
-	clock.use_song({
+	play_music({
 		"bpm": 90, "beats": 16,
 		"tracks": [
 			{"wave": "tri", "vol": 0.3, "notes": ChipSynth.notes_from("c---a---f---g---", 1.0, 2)},
@@ -73,7 +96,6 @@ func _ready() -> void:
 			{"wave": "kick", "vol": 0.35, "notes": ChipSynth.notes_from("x.x.x.x.x.x.x.x.", 1.0)},
 		],
 	})
-	clock.start()
 
 
 func _on_beat(n: int) -> void:
@@ -86,6 +108,8 @@ func _on_beat(n: int) -> void:
 			_voices[k].stream = _croaks["%d:%d" % [k, chord[k]]]
 			_voices[k].play()
 			_mouth[k] = 1.0
+			for m: BeatFrog in _sections[k]:
+				m.sing(1.0)
 
 
 func _process(delta: float) -> void:
@@ -93,6 +117,10 @@ func _process(delta: float) -> void:
 	for k in 4:
 		_mouth[k] = maxf(0.0, _mouth[k] - delta * 3.0)
 	var b := clock.beat_now()
+	_troupe.step(b)
+	for k in 4:
+		for m: BeatFrog in _sections[k]:
+			m.groove = 1.0 if b < _singing[k] else 0.35
 	clock.player.volume_db = lerpf(clock.player.volume_db, -26.0 if b < _stare_until else clock.volume_db, minf(1.0, delta * 10.0))
 	if _over:
 		return
@@ -145,6 +173,9 @@ func _stare(section: int) -> void:
 	_stare_until = b + STARE_BEATS
 	for k in 4:
 		_singing[k] = -100.0
+	var pip_at := _troupe.to_world(_pip.position, 5.0)
+	for m: BeatFrog in _troupe.movers:
+		m.stare(pip_at, _stare_until)
 	show_judgement("miss", _section_pos(section) + Vector2(0, -170))
 	shake(0.4)
 
@@ -162,9 +193,6 @@ func _draw() -> void:
 	for k in 4:
 		var centre := _section_pos(k)
 		var on: bool = b < _singing[k]
-		for f in 3:
-			var p := centre + Vector2((f - 1) * 110 * SIZES[k], (8 if f == 1 else 0))
-			_frog(p, SIZES[k], COLOURS[k], _mouth[k] if on else 0.0, staring)
 		draw_arrow(centre + Vector2(0, 190), LANES[k], 30.0, Color(1, 1, 1, 0.85))
 		text_at(NAMES[k], centre + Vector2(0, 250), 30, Color(1, 1, 1, 0.8), 6)
 		if on:
@@ -195,26 +223,3 @@ func _draw() -> void:
 		text_at(tally(), Vector2(960, 630), 36, Color(1, 1, 1, 0.85))
 		text_at("A / Space: conduct again", Vector2(960, 740), 34, Color(1, 1, 1, 0.7))
 	draw_hud("Conducting the frog choir", "D-pad / arrows: cue a section")
-
-
-## One frog: body, eye bumps (pupils on Pip when staring), and a mouth that opens when it sings.
-func _frog(at: Vector2, size: float, colour: Color, mouth: float, staring: bool) -> void:
-	var s := 46.0 * size
-	_ellipse(at + Vector2(0, -s * 0.2), Vector2(s * 1.15, s * 0.95 + mouth * s * 0.12), colour)
-	_ellipse(at + Vector2(0, -s * 0.05), Vector2(s * 0.8, s * 0.6), colour.lightened(0.35))
-	var look := (Vector2(960, 1000) - at).normalized() * s * 0.09 if staring else Vector2(0, -s * 0.02)
-	for side: float in [-1.0, 1.0]:
-		var e := at + Vector2(side * s * 0.55, -s * 1.0)
-		draw_circle(e, s * 0.36, colour)
-		draw_circle(e, s * 0.26, Color(1, 1, 0.92))
-		draw_circle(e + look, s * (0.15 if staring else 0.12), Color(0.08, 0.06, 0.05))
-	if mouth > 0.02:
-		_ellipse(at + Vector2(0, -s * 0.35), Vector2(s * 0.42, s * 0.32 * mouth), Color(0.35, 0.08, 0.1))
-	else:
-		draw_arc(at + Vector2(0, -s * 0.55), s * 0.5, 0.5, PI - 0.5, 12, Color(0.15, 0.2, 0.1), 4.0)
-
-
-func _ellipse(at: Vector2, radii: Vector2, colour: Color) -> void:
-	draw_set_transform(at, 0.0, Vector2(radii.x / radii.y, 1.0))
-	draw_circle(Vector2.ZERO, radii.y, colour)
-	draw_set_transform(Vector2.ZERO)

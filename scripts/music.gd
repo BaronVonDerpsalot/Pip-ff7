@@ -1,44 +1,89 @@
 class_name Music
 extends Node
-## The slice's music: one track (Filmstro's "Olympus") in four states rendered at flat settings, played as
-## layers of one AudioStreamSynchronized so they stay sample-locked, and blended by `level`:
-## 0 ambient, 1 uneasy, 2 alert, 3 full. Between two whole numbers the two neighbouring states crossfade.
+## The game's music: a layered, adaptive engine. One track (MusicTrack: a folder of stems plus track.json
+## with its tempo) plays as layers of one AudioStreamSynchronized, so the stems stay sample-locked, and its
+## moods (explore, tension, battle...) are mixes of those stems on an intensity ladder.
 ##
-## One Music lives under the tree's root, so it keeps playing through screen changes (Music.ensure, from
-## Screen). A screen that cares sets `target` every frame (MoleMusic on the marsh); with nobody setting it,
-## it drifts back to ambient. The four files are 64-beat loops (62 bpm) cut from the same place in each
-## render, so a level change never jumps the music, only its intensity.
+## Three ways to steer it:
+##   set_mood("battle")       crossfade to a mood, starting on the next bar (or beat, or now), over a few
+##                            beats of the music's own clock, so the change lands musically. It stays there.
+##   drive(level)             call every frame to hold the music at a point on the ladder (0 = first mood),
+##                            blending neighbouring moods; stop calling and it eases back to the set mood.
+##                            This is how MoleMusic tightens the marsh as Pip nears the mole.
+##   play_stinger("danger")   a one-shot timed to the music: its hit lands on the next beat or bar (its
+##                            pickup, if any, starts that much earlier), and the music ducks under it.
+##
+## Time comes from BeatClock (the rhythm games' clock) following the music's own player, so scheduling is
+## against the audio actually being mixed, not the frame clock. One Music lives under the tree's root, so it
+## keeps playing through screen changes (Music.ensure, from Screen). How to add a track: recipes/music.md.
+##
+## On the Web the stems are plain players started together instead: a single-threaded web build plays a plain
+## OGG through the browser's own audio ("Sample" playback), but has to mix an AudioStreamSynchronized itself,
+## frame by frame, and on a phone that stuttered (`recipes/delivery.md`). There a track change cuts rather than
+## crossfades.
 
-const STATES: Array[String] = [
-	"res://assets/music/olympus/olympus_ambient.ogg",
-	"res://assets/music/olympus/olympus_uneasy.ogg",
-	"res://assets/music/olympus/olympus_alert.ogg",
-	"res://assets/music/olympus/olympus_full.ogg",
-]
+## Emitted when a scheduled mood change starts its crossfade (on its beat or bar).
+signal mood_changed(mood: String)
+## Emitted when a stinger starts playing; `hit_beat` is the music beat its hit lands on.
+signal stinger_played(stinger: String, hit_beat: float)
+## Emitted as each beat and bar is heard (counted from the track's start, on through loops).
+signal beat(n: int)
+signal bar(n: int)
+
+const DEFAULT_TRACK := "res://assets/music/olympus/track.json"
 ## Quieter than this, a layer counts as off.
 const SILENT_DB := -80.0
+## Scheduling never picks a boundary closer than this, so a frame's lag can't make it miss one.
+const LEAD := 0.06
+## How fast the music ducks under a stinger and comes back, in dB per second.
+const DUCK_SPEED := 60.0
+
+## Print what the engine schedules and when it fires, with the music time (for checking by ear or log).
+static var log_events := true
 
 ## The whole track's volume.
 @export var volume_db := -4.0
-## How fast the music climbs towards a higher target, and eases back to a lower one, in levels per second.
+## How fast drive() climbs towards a higher level, and eases back to a lower one, in levels per second.
 @export var rise_speed := 0.8
 @export var fall_speed := 0.25
 
-## Where the music is heading, 0 to 3. Set by whatever drives it; reset to 0 when nothing does.
+var track: MusicTrack
+var clock: BeatClock
+## Where drive() is heading this frame, and where the music is now, on the mood ladder.
 var target := 0.0
-## Where it is now.
 var level := 0.0
 ## Set for one change to jump faster than rise_speed (the mole waking): levels per second.
 var urgent_speed := 0.0
 
 var _stream: AudioStreamSynchronized
 var _player: AudioStreamPlayer
+var _requested: MusicTrack
+## Web only: one player per stem, in the track's stem order (the first is _player, which the clock follows).
+var _layers: Array[AudioStreamPlayer] = []
+## Web only: each stem's share in dB, from _apply.
+var _layer_db: Array[float] = []
+var _requested_fade := 0.0
 var _driven := false
+var _easing_home := false
+## The set mood's crossfade, in music time.
+var _mood_from := 0.0
+var _mood_to := 0.0
+var _mood_start := 0.0
+var _mood_len := 0.0
+var _pending_mood := {}
+var _pending_stingers: Array[Dictionary] = []
+var _playing_stingers: Array[Dictionary] = []
+var _duck_db := 0.0
+## The new track's fade-in, tweened from SILENT_DB to 0.
+var _fade_db := 0.0
+## A mood asked for before the music was ready: it starts in it.
+var _requested_mood := ""
+var _last_beat := -1
 
 static var _instance: Music
 
 
-## The one Music, made and started the first time a screen asks.
+## The one Music, made and started the first time something asks.
 static func ensure(from: Node) -> Music:
 	if is_instance_valid(_instance):
 		return _instance
@@ -49,51 +94,308 @@ static func ensure(from: Node) -> Music:
 	return music
 
 
-## Drivers call this every frame they want the music somewhere; skipping a frame lets it ease home.
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	clock = BeatClock.new()
+	clock.name = "Clock"
+	add_child(clock)
+	if _requested == null:
+		_requested = MusicTrack.load_json(DEFAULT_TRACK)
+	_start(_requested, _requested_fade)
+	_requested = null
+
+
+## Switches to another track, fading the old one out over `fade` seconds. The new one starts in the mood of
+## the same name as the old one's, if it has one, else its first mood. Takes a MusicTrack or a track.json path.
+func play_track(what: Variant, fade := 1.0) -> void:
+	var next: MusicTrack = what if what is MusicTrack else MusicTrack.load_json(str(what))
+	if not is_node_ready():
+		_requested = next
+		_requested_fade = fade
+		return
+	_start(next, fade)
+
+
+func _start(next: MusicTrack, fade: float) -> void:
+	for e in next.errors:
+		push_error("Music: " + e)
+	var mood := _requested_mood if _requested_mood != "" else current_mood()
+	_requested_mood = ""
+	var old := _player
+	track = next
+	if OS.has_feature("web"):
+		_start_web()
+		if old != null:
+			old.queue_free()  # its other stems are its children, so they go with it
+		old = null
+	else:
+		_stream = AudioStreamSynchronized.new()
+		_stream.stream_count = track.stems.size()
+		for i in track.stems.size():
+			var layer := _load_stem(i)
+			if layer:
+				_stream.set_sync_stream(i, layer)
+		_player = AudioStreamPlayer.new()
+		_player.name = "Track"
+		_player.stream = _stream
+		_player.bus = GameSettings.bus("Music")
+		add_child(_player)
+	var start_mood := maxi(track.mood_index(mood), 0)
+	_mood_from = start_mood
+	_mood_to = start_mood
+	_mood_len = 0.0
+	_pending_mood = {}
+	_pending_stingers.clear()
+	level = start_mood
+	_easing_home = false
+	_last_beat = -1
+	_apply()
+	_fade_db = 0.0
+	_player.volume_db = volume_db
+	if old != null and fade > 0.0:
+		_fade_db = SILENT_DB
+		_player.volume_db = SILENT_DB
+		create_tween().tween_property(self, "_fade_db", 0.0, fade)
+		var out := create_tween()
+		out.tween_property(old, "volume_db", SILENT_DB, fade)
+		out.tween_callback(old.queue_free)
+	elif old != null:
+		old.queue_free()
+	_player.play()
+	for p in _layers.slice(1):
+		p.play()
+	clock.follow(_player, track.bpm, track.loop_seconds())
+	_log("track %s: %d stems, %s bpm, %d-beat loop, moods %s" % [track.name, track.stems.size(), track.bpm, track.loop_beats, track.moods])
+
+
+## Web: a plain player per stem. The first is _player; the rest are its children, so they go when it does.
+func _start_web() -> void:
+	_layers.clear()
+	_layer_db.clear()
+	for i in track.stems.size():
+		var p := AudioStreamPlayer.new()
+		p.name = "Track" if i == 0 else "Stem%d" % i
+		p.bus = GameSettings.bus("Music")
+		p.stream = _load_stem(i)
+		if i == 0:
+			_player = p
+			add_child(p)
+		else:
+			_player.add_child(p)
+		_layers.append(p)
+		_layer_db.append(SILENT_DB)
+
+
+func _load_stem(i: int) -> AudioStream:
+	var layer := load(track.stem_files[i]) as AudioStream
+	if layer == null:
+		push_warning("Music: missing %s" % track.stem_files[i])
+		return null
+	if layer is AudioStreamOggVorbis:
+		(layer as AudioStreamOggVorbis).loop = true
+	elif layer is AudioStreamWAV:
+		(layer as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	return layer
+
+
+## Seconds of music since beat 0 of the track, running on through loops: where the mix is, which is what
+## sounds are scheduled against.
+func music_time() -> float:
+	if clock == null or track == null:
+		return 0.0
+	return clock.audio_time() - track.first_beat
+
+
+## The beat the player is hearing now (after output latency), for visuals.
+func heard_beat() -> float:
+	if clock == null or track == null:
+		return 0.0
+	return (clock.time_now() + BeatClock.calibration - track.first_beat) / track.seconds_per_beat()
+
+
+## The mood the music is set to (or crossfading to).
+func current_mood() -> String:
+	if track == null:
+		return ""
+	return track.moods[clampi(roundi(_mood_to), 0, track.moods.size() - 1)]
+
+
+## Crossfades to `mood` from the next `on` boundary ("now", "beat", "bar" or "phrase"), over `fade_beats`
+## beats (the track's own fade_beats when left at -1). Replaces a change that hasn't started yet. Returns the
+## music time it starts at, or -1 for a mood the track doesn't have.
+func set_mood(mood: String, on := "bar", fade_beats := -1.0) -> float:
+	if track == null:
+		_requested_mood = mood
+		return 0.0
+	var i := track.mood_index(mood)
+	if i < 0:
+		push_warning("Music: %s has no mood %s (it has %s)" % [track.name, mood, track.moods])
+		return -1.0
+	var now := music_time()
+	var at := track.next_boundary(now, on, LEAD)
+	var fade := (track.fade_beats if fade_beats < 0.0 else fade_beats) * track.seconds_per_beat()
+	_pending_mood = {"index": float(i), "at": at, "fade": fade, "name": mood}
+	_log("mood %s asked for, starts at %s, fades over %.2f beats" % [mood, _where(at), fade / track.seconds_per_beat()])
+	return at
+
+
+## Plays a stinger so its hit lands on the next `on` boundary (the stinger's own default when left empty).
+## Returns the beat its hit lands on, or -1 for a stinger the track doesn't have.
+func play_stinger(stinger: String, on := "") -> float:
+	if track == null:
+		push_warning("Music: stinger %s asked for before the music started" % stinger)
+		return -1.0
+	if not track.stingers.has(stinger):
+		push_warning("Music: %s has no stinger %s (it has %s)" % [track.name, stinger, track.stingers.keys()])
+		return -1.0
+	var info: Dictionary = track.stingers[stinger]
+	var when: String = on if on != "" else str(info["on"])
+	var pickup: float = info["pickup_beats"] * track.seconds_per_beat()
+	var now := music_time()
+	var hit := track.next_boundary(now, when, LEAD + pickup)
+	_pending_stingers.append({"name": stinger, "start": hit - pickup, "hit": hit, "info": info})
+	_log("stinger %s asked for, hit at %s (on the %s)" % [stinger, _where(hit), when])
+	return hit / track.seconds_per_beat()
+
+
+## Drivers call this every frame they want the music somewhere on the ladder; skipping a frame lets it ease
+## back to the set mood.
 func drive(to: float, fast := 0.0) -> void:
-	target = clampf(to, 0.0, STATES.size() - 1.0)
+	if track == null:
+		return
+	target = clampf(to, 0.0, track.moods.size() - 1.0)
 	_driven = true
 	if fast > 0.0:
 		urgent_speed = fast
 
 
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	_stream = AudioStreamSynchronized.new()
-	_stream.stream_count = STATES.size()
-	for i in STATES.size():
-		var layer := load(STATES[i]) as AudioStreamOggVorbis
-		if layer == null:
-			push_warning("Music: missing %s" % STATES[i])
-			continue
-		layer.loop = true
-		_stream.set_sync_stream(i, layer)
-	_player = AudioStreamPlayer.new()
-	_player.stream = _stream
-	_player.volume_db = volume_db
-	add_child(_player)
-	_apply()
-	_player.play()
+## Where the set mood is on the ladder at music time `t` (mid-crossfade, a fraction).
+func mood_level(t: float) -> float:
+	if _mood_len <= 0.0 or t >= _mood_start + _mood_len:
+		return _mood_to
+	if t <= _mood_start:
+		return _mood_from
+	return lerpf(_mood_from, _mood_to, (t - _mood_start) / _mood_len)
 
 
 func _process(delta: float) -> void:
-	if not _driven:
-		target = 0.0
-		urgent_speed = 0.0
-	_driven = false
-	var speed := rise_speed if target > level else fall_speed
-	if urgent_speed > 0.0:
-		speed = maxf(speed, urgent_speed)
-	level = move_toward(level, target, speed * delta)
-	if is_equal_approx(level, target):
-		urgent_speed = 0.0
-	_player.volume_db = volume_db
+	if track == null or _player == null:
+		return
+	var now := music_time()
+	if not _pending_mood.is_empty() and now >= float(_pending_mood["at"]):
+		var at: float = _pending_mood["at"]
+		_mood_from = mood_level(at)
+		_mood_to = _pending_mood["index"]
+		_mood_start = at
+		_mood_len = _pending_mood["fade"]
+		var name_: String = _pending_mood["name"]
+		_pending_mood = {}
+		_log("mood %s starts (%.1f ms after its %s)" % [name_, (now - at) * 1000.0, _where(at)])
+		mood_changed.emit(name_)
+	_fire_stingers(now)
+	_step_level(now, delta)
+	_step_duck(now, delta)
 	_apply()
+	var master := volume_db + _duck_db + _fade_db
+	if _layers.is_empty():
+		_player.volume_db = master
+	else:
+		for i in _layers.size():
+			if is_instance_valid(_layers[i]):
+				_layers[i].volume_db = maxf(master + _layer_db[i], SILENT_DB)
+	_emit_beats()
 
 
-## Each state's share: full at its own level, fading linearly to nothing one level away. The states are
-## the same music with more on top, so a plain (not equal-power) crossfade keeps the loudness even.
+func _step_level(now: float, delta: float) -> void:
+	var rest := mood_level(now)
+	if _driven:
+		var speed := rise_speed if target > level else fall_speed
+		if urgent_speed > 0.0:
+			speed = maxf(speed, urgent_speed)
+		level = move_toward(level, target, speed * delta)
+		if is_equal_approx(level, target):
+			urgent_speed = 0.0
+		_easing_home = true
+	elif _easing_home:
+		urgent_speed = 0.0
+		level = move_toward(level, rest, fall_speed * delta)
+		if is_equal_approx(level, rest):
+			_easing_home = false
+	else:
+		level = rest
+	_driven = false
+
+
+func _fire_stingers(now: float) -> void:
+	var i := 0
+	while i < _pending_stingers.size():
+		var s := _pending_stingers[i]
+		if now < float(s["start"]):
+			i += 1
+			continue
+		_pending_stingers.remove_at(i)
+		var info: Dictionary = s["info"]
+		var sound := load(str(info["file"])) as AudioStream
+		if sound == null:
+			push_warning("Music: missing stinger file %s" % info["file"])
+			continue
+		var p := AudioStreamPlayer.new()
+		p.name = "Stinger"
+		p.stream = sound
+		p.bus = GameSettings.bus("Music")
+		p.volume_db = volume_db + float(info["volume_db"])
+		add_child(p)
+		# Started a little late (frames come when they come), so skip that much of it: it stays on the beat.
+		var late := now - float(s["start"])
+		p.play(late)
+		p.finished.connect(p.queue_free)
+		var end := float(s["start"]) + sound.get_length()
+		_playing_stingers.append({"end": end, "duck": float(info["duck_db"])})
+		_log("stinger %s plays (%.1f ms after its start, skipped in), hit at %s" % [s["name"], late * 1000.0, _where(float(s["hit"]))])
+		stinger_played.emit(str(s["name"]), float(s["hit"]) / track.seconds_per_beat())
+
+
+func _step_duck(now: float, delta: float) -> void:
+	var want := 0.0
+	var i := 0
+	while i < _playing_stingers.size():
+		var s := _playing_stingers[i]
+		if now >= float(s["end"]):
+			_playing_stingers.remove_at(i)
+			continue
+		want = minf(want, float(s["duck"]))
+		i += 1
+	_duck_db = move_toward(_duck_db, want, DUCK_SPEED * delta)
+
+
+## Each stem's share at the current level.
 func _apply() -> void:
-	for i in STATES.size():
-		var weight := maxf(0.0, 1.0 - absf(level - i))
-		_stream.set_sync_stream_volume(i, maxf(linear_to_db(weight), SILENT_DB) if weight > 0.0 else SILENT_DB)
+	var gains := track.gains_at(level)
+	for i in gains.size():
+		var db := linear_to_db(gains[i]) if gains[i] > 0.0001 else SILENT_DB
+		if _layers.is_empty():
+			_stream.set_sync_stream_volume(i, db)
+		elif i < _layer_db.size():
+			_layer_db[i] = db
+
+
+func _emit_beats() -> void:
+	var b := floori(heard_beat())
+	while _last_beat < b:
+		_last_beat += 1
+		if _last_beat >= 0:
+			beat.emit(_last_beat)
+			if _last_beat % track.beats_per_bar == 0:
+				bar.emit(_last_beat / track.beats_per_bar)
+
+
+## "bar 3 beat 2 (7.81 s)" for a music time, counting bars and beats from 1 the way musicians do.
+func _where(t: float) -> String:
+	var b := t / track.seconds_per_beat()
+	var whole := floori(b + 0.0001)
+	return "bar %d beat %d (%.3f s)" % [whole / track.beats_per_bar + 1, whole % track.beats_per_bar + 1, t]
+
+
+func _log(msg: String) -> void:
+	if log_events:
+		print("[Music %7.3f] %s" % [music_time(), msg])
