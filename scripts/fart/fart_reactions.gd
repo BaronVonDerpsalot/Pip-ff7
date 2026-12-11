@@ -33,7 +33,7 @@ var _blast_at := Vector2(-10000, -10000)
 var _blast_power := 0.0
 var _blast_radius := 200.0
 var _blast_t := 99.0
-## How hard the swaying pieces thrash while Pip charges (0..1, eased in and out).
+## How hard the swaying pieces thrash after a fart (0..1, follows its power, dies away).
 var _agitate := 0.0
 var _rings: Array[Vector4] = []
 var _next_ring := 0
@@ -146,11 +146,11 @@ func _process(delta: float) -> void:
 func _update_reeds() -> void:
 	if not reeds or _mats.is_empty():
 		return
-	var want := 0.0
-	if _pip.fart_power.charging:
-		# Starts at once, and builds to full by the time the mega is charged.
-		want = 0.35 + 0.65 * clampf(_pip.fart_power.held / FartMoves.INFO[FartMoves.Level.MEGA].hold, 0.0, 1.0)
-	_agitate = move_toward(_agitate, want, get_process_delta_time() * (4.0 if want > _agitate else 1.2))
+	# The thrash comes with the fart itself, not the charge: it jumps in at the blast, then dies away, and a
+	# stronger fart thrashes further (power 1.3 reaches the padding's limit).
+	_agitate = 0.0
+	if _blast_t < 4.0:
+		_agitate = clampf(_blast_power / 1.3, 0.0, 1.0) * (1.0 - exp(-40.0 * _blast_t)) * exp(-1.3 * _blast_t)
 	for m in _mats:
 		m.set_shader_parameter("agitate", _agitate)
 	var t := _blast_t
