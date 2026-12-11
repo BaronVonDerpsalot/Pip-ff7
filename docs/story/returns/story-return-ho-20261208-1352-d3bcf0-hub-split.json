@@ -1,0 +1,488 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip storyboard project, M8 story plan thread)",
+ "summary": "Splits the three hubs into one beat per quest and finale (THE-91): five hub 1 quests, five hub 2 quests plus The Clog, five hub 3 quests. Wording is copied from the canon hub beats; each beat names the screens it plays on. Builds on the overworld-route return (import that first).",
+ "changes": [
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h1_q1_the_lost_tadpoles",
+   "data": {
+    "title": "Hub 1 quest: the lost tadpoles",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 81,
+    "place": "monarchs_wallow_village",
+    "body": "Given by [[her_moistness_bulratha]]. A frog mum has lost three in the reeds before the festival. It's hide-and-seek, and the music gets louder as Pip gets close. Teaches the marsh rule: follow the music, which gets louder as you get close. Reward: Pip is made an honorary minor royal, a title that means nothing, plus a handful of lollies (health). Split from [[win_the_village_over]], wording kept from it. Plays on: h1_sq_tadpole_reeds_day_01, h1_sq_tadpole_reeds_day_02, h1_sq_tadpole_reeds_day_03, h1_frog_homes_day_01.",
+    "requires": [
+     "the_festival_village"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h1_q2_the_festival_bunting",
+   "data": {
+    "title": "Hub 1 quest: the festival bunting",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 82,
+    "place": "monarchs_wallow_village",
+    "body": "Given by [[mr_teeterlow]]. A fetch quest: the bunting blew across the marsh and Pip collects the bits. One bit is stuck up a tree and needs [[firefly]]. The first quest that needs Firefly, so it teaches feeding her. Reward: an item from his fallen-from-trees collection that raises Pip's lolly cap. Teeterlow has no idea what it is. Split from [[win_the_village_over]], wording kept from it. Plays on: h1_sq_bunting_tree_day_01, h1_sq_bunting_reeds_day_01.",
+    "requires": [
+     "h1_q1_the_lost_tadpoles"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h1_q3_tiptoe_past_the_organ",
+   "data": {
+    "title": "Hub 1 quest: tiptoe past the Organ",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 83,
+    "place": "monarchs_wallow_village",
+    "body": "Given by [[hazel_pellicott]]. She is moving the festival kitchen's pots across the courtyard, refuses to pay a porter, and Pip is cheaper. Pip carries a crate of clanking pots past the pond without waking the Organ ([[the_bog_organ_whose_snoring_is_the_music]]). A stealth bit that plays on his \"HELLO!?!\" habit, and it shows the stakes before the festival: if the Organ wakes, everything goes dark. Reward: exactly one counted scoop of ice cream, written down. This is the first counted tub ([[pip_2_ice_cream_blast_leftovers_wary_folk_nobody_rationing_y]]). Split from [[win_the_village_over]], wording kept from it. Plays on: h1_sq_tiptoe_route_day_01, h1_sq_tiptoe_route_day_02, h1_organ_close_day_01.",
+    "requires": [
+     "h1_q2_the_festival_bunting"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h1_q4_tune_the_band",
+   "data": {
+    "title": "Hub 1 quest: tune the band",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 84,
+    "place": "monarchs_wallow_village",
+    "body": "Given by [[fennick_glissade]]. The biggest quest. Pip fetches three parts: a fresh reed for the pipes, a string the squirrels pinched for a nest, and a new skin for a drum. Then a short tuning game for each instrument: Pip turns a peg, the pitch slides, and when it matches the lights steady and a chime plays. Each fix brings a patch of the village back into time ([[marsh_rule_the_music_and_the_lights_are_one_thing]]). The simple pitch-bend version, not a rhythm-tap one. Ends with the village in time, ready for the festival. Reward: the ice cream meter grows by one scoop, and Fennick plays Pip the overture, which is all anyone will ever hear of the symphony. Split from [[win_the_village_over]], wording kept from it. Plays on: h1_sq_reed_bed_day_01, h1_sq_squirrel_nest_day_01, h1_sq_drying_frames_day_01, h1_bandstand_day_01.",
+    "requires": [
+     "h1_q3_tiptoe_past_the_organ"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h1_q5_waking_the_swirl_eyed_visitors",
+   "data": {
+    "title": "Hub 1 quest: waking the swirl-eyed visitors",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 91,
+    "place": "monarchs_wallow_village",
+    "body": "Given by Mistle ([[the_worried_fairy]]). At the festival, as the dread starts ([[the_festival_where_the_dread_starts]]): off-beat visitors wander the village swirl-eyed, so it's fart practice on willing-ish targets, leading straight into the murk push. Reward: Mistle's glow steadies and she tops up Firefly for free, the only free light in the game. Split from [[win_the_village_over]], wording kept from it. Plays on: h1_hyp_courtyard_night_02, h1_hyp_pond_edge_night_01, h1_hyp_village_edge_night_01.",
+    "requires": [
+     "the_festival_where_the_dread_starts",
+     "h1_q4_tune_the_band"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h2_q1_the_beached_barge",
+   "data": {
+    "title": "Hub 2 quest: the beached barge",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 120.1,
+    "place": "stilt_village",
+    "body": "Given by [[archduke_croaksworth]]. A cargo barge is stuck in the mud on the dry side; Pip raises the water to float it off. Teaches flooding. Reward: a handful of lollies and a title, which Spawnbury instantly declares invalid. Split from [[hub_2_the_stilt_village]], wording kept from it. Plays on: h2_barge_stuck_day_01, h2_beached_lane_morning_01.",
+    "requires": [
+     "hub_2_the_stilt_village"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h2_q2_the_drowned_huts",
+   "data": {
+    "title": "Hub 2 quest: the drowned huts",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 120.2,
+    "place": "stilt_village",
+    "body": "Given by [[grand_duchess_spawnbury]]. A home on the wet side is half underwater with belongings floating out of the windows; Pip lowers the water to get in and save them. Teaches draining. Reward: a lolly-cap item from her floating heirlooms, and a rival title Croaksworth declares invalid. Split from [[hub_2_the_stilt_village]], wording kept from it. Plays on: h2_drowned_lane_morning_01, h2_drowned_interior_day_01.",
+    "requires": [
+     "h2_q1_the_beached_barge"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h2_q3_the_halfway_path",
+   "data": {
+    "title": "Hub 2 quest: the halfway path",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 120.3,
+    "place": "stilt_village",
+    "body": "Given by both cousins jointly. The only route between their houses, walkable only at mid-tide: too high and it's underwater, too low and it's a cliff of sludge. Pip holds the level while they edge toward each other, bickering, and they literally meet halfway. They never make up, but they end up standing on the same path. Teaches holding a level. Reward: one extra ice cream meter scoop, split between them and argued over; Pip only gets it once they grudgingly agree. Split from [[hub_2_the_stilt_village]], wording kept from it. Plays on: h2_halfway_path_afternoon_01.",
+    "requires": [
+     "h2_q2_the_drowned_huts"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h2_q4_the_stilt_lickers",
+   "data": {
+    "title": "Hub 2 quest: the stilt-lickers",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 120.4,
+    "place": "stilt_village",
+    "body": "No giver ([[stilt_lickers]]): the houses are visibly listing, and Pip notices and gets stuck in because he can't not help ([[walking_on_he_cant_not_help]]). Drain the water to expose them, then knock them off. Reward: nothing from anyone, because nobody asked; the houses straighten and the village quietly cheers. Split from [[hub_2_the_stilt_village]], wording kept from it. Plays on: h2_listing_houses_day_01, h2_beached_underside_day_01.",
+    "requires": [
+     "h2_q3_the_halfway_path"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h2_q5_the_swirl_eyed_sluice_keeper",
+   "data": {
+    "title": "Hub 2 quest: the swirl-eyed sluice-keeper",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 120.5,
+    "place": "stilt_village",
+    "body": "[[bartholomew_lodgemoor]] is hypnotised and re-jams the gates as fast as Pip opens them. Waking him with a fart gets the key to the main sluice. Reward: the key, plus a wet doormat he slips Pip on condition he never tells anyone. Split from [[hub_2_the_stilt_village]], wording kept from it. Plays on: h2_sluice_house_day_01, h2_sluice_interior_day_01.",
+    "requires": [
+     "h2_q4_the_stilt_lickers"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h2_finale_the_clog",
+   "data": {
+    "title": "Hub 2 finale: The Clog",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 120.6,
+    "place": "stilt_village",
+    "body": "[[the_clog]], a murk blob that has swallowed the main sluice gate and swells and shrinks with the tide. Pip drains it so it shrinks and sags, floods it so it bloats past what it can hold, then farts it at its weakest. A puzzle-boss built entirely from the tides mechanic, kept distinct from hub 1's hypnotised giant. Split from [[hub_2_the_stilt_village]], wording kept from it. Plays on: h2_sluice_gate_main_afternoon_01, h2_sluice_gate_night_01, h2_restored_morning_01.",
+    "requires": [
+     "h2_q5_the_swirl_eyed_sluice_keeper"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h3_q1_the_vine_bridge",
+   "data": {
+    "title": "Hub 3 quest: the vine bridge",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 130.1,
+    "place": "garden_village",
+    "body": "Given by [[judge_ermine_fitchwell]]. A gap between two gardens; Pip tends a vine until it grows across. The basic growth move. Reward: a show rosette marked \"Participant, Otter Category\", which he insists isn't a joke. Split from [[hub_3_the_garden_village]], wording kept from it. Plays on: h3_vine_ditch_day_01.",
+    "requires": [
+     "hub_3_the_garden_village"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h3_q2_the_overgrown_greenhouse",
+   "data": {
+    "title": "Hub 3 quest: the overgrown greenhouse",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 130.2,
+    "place": "garden_village",
+    "body": "Given by Fitchwell. The murk has made everything inside grow wild and choke the doors; Pip prunes his way in, growth in reverse. Reward: a lolly-cap item found inside, which Fitchwell confiscates under rule 412, then gives back under rule 413. Split from [[hub_3_the_garden_village]], wording kept from it. Plays on: h3_greenhouse_overgrown_day_01, h3_greenhouse_interior_day_01.",
+    "requires": [
+     "h3_q1_the_vine_bridge"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h3_q3_the_prize_marrow",
+   "data": {
+    "title": "Hub 3 quest: the prize marrow",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 130.3,
+    "place": "garden_village",
+    "body": "Given by [[gastropod_hargreaves]]. A marrow for the show by sundown; Pip times the tending: too little and it's puny, too much and the murk makes it grow out of control and eat the shed. Teaches pacing growth. Reward: the marrow wins, and Hargreaves is so moved he gives Pip an extra ice cream meter scoop, then quietly eats the trophy. Split from [[hub_3_the_garden_village]], wording kept from it. Plays on: h3_marrow_patch_afternoon_01, h3_show_ground_day_01.",
+    "requires": [
+     "h3_q2_the_overgrown_greenhouse"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h3_q4_the_shade_garden",
+   "data": {
+    "title": "Hub 3 quest: the shade garden",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 130.4,
+    "place": "garden_village",
+    "body": "Given by [[venerable_shellingham]]. The fungus is creeping into his garden. Pip leads [[firefly]] through and it shrinks back wherever she shines, but she dims fast, so it's a balancing act with feeding her. Teaches that light hurts it. Reward: Firefly's glow lasts longer from here on; Shellingham teaches her an old trick for shining slowly. Split from [[hub_3_the_garden_village]], wording kept from it. Plays on: h3_shade_garden_day_01.",
+    "requires": [
+     "h3_q3_the_prize_marrow"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "h3_q5_the_sunflower_relay",
+   "data": {
+    "title": "Hub 3 quest: the sunflower relay",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 130.5,
+    "place": "garden_village",
+    "body": "Given by Fitchwell. The fungus is taking the village square; Pip grows a line of sunflowers that turn and pass sunlight along like mirrors, lighting the square and leading into the finale ([[hub_3_finale_the_lid]]). Reward: Fitchwell declares the village show-ready and finally, grudgingly, says Pip may be \"adjacent to an otter\". Split from [[hub_3_the_garden_village]], wording kept from it. Plays on: h3_sunflower_square_afternoon_01.",
+    "requires": [
+     "h3_q4_the_shade_garden"
+    ],
+    "leads_to": [],
+    "tags": [
+     "quest",
+     "split"
+    ],
+    "source": "claude"
+   },
+   "why": "One beat per quest so each build issue can name one beat (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "the_murk_push_pip_2_climax",
+   "text": "Should now require [[h1_q5_waking_the_swirl_eyed_visitors]] (quest 5 leads straight into it). Canon, so left as is. Plays on h1_festival_night_01 and h1_courtyard_night_01. The toad who won't gives his grumpy yes here, as the hub 1 finale is the natural place for it."
+  },
+  {
+   "op": "note",
+   "about": "hub_3_finale_the_lid",
+   "text": "Should now require [[h3_q5_the_sunflower_relay]]. Canon, so left as is."
+  },
+  {
+   "op": "note",
+   "about": "win_the_village_over",
+   "text": "Now the umbrella for hub 1's five quest beats (h1_q1 to h1_q5). Canon, so its text stays; you might trim it to the intro paragraph once the quest beats are in."
+  },
+  {
+   "op": "note",
+   "about": "hub_2_the_stilt_village",
+   "text": "Now the umbrella for hub 2's quest beats (h2_q1 to h2_q5) and [[h2_finale_the_clog]]. Canon, so its text stays; trim to the intro once the split is in, and the walk-out chokepoint [[ow_b1_the_far_sluice]] should then require [[h2_finale_the_clog]]."
+  },
+  {
+   "op": "note",
+   "about": "hub_3_the_garden_village",
+   "text": "Now the umbrella for hub 3's quest beats (h3_q1 to h3_q5). Canon, so its text stays; trim to the intro once the split is in."
+  },
+  {
+   "op": "note",
+   "about": "h2_q1_the_beached_barge",
+   "text": "Orders use decimals (81 to 84 and 91 for hub 1, 120.1 to 120.6, 130.1 to 130.5) to fit between existing beats. Renumber if the Story Room prefers whole numbers."
+  },
+  {
+   "op": "note",
+   "about": "h1_q1_the_lost_tadpoles",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h1_q2_the_festival_bunting",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h1_q3_tiptoe_past_the_organ",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h1_q4_tune_the_band",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h1_q5_waking_the_swirl_eyed_visitors",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h2_q1_the_beached_barge",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h2_q2_the_drowned_huts",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h2_q3_the_halfway_path",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h2_q4_the_stilt_lickers",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h2_q5_the_swirl_eyed_sluice_keeper",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h2_finale_the_clog",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h3_q1_the_vine_bridge",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h3_q2_the_overgrown_greenhouse",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h3_q3_the_prize_marrow",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h3_q4_the_shade_garden",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  },
+  {
+   "op": "note",
+   "about": "h3_q5_the_sunflower_relay",
+   "text": "Set to canon: the wording is the canon hub beat's, split as the user agreed on 11 Dec (THE-91)."
+  }
+ ]
+}
