@@ -31,6 +31,11 @@ const FEET_BELOW_CENTRE := 2.308
 
 ## Frames per second of each loop, as the sprite sheets play them (tools/build_pip_frames.gd).
 const FPS := {"idle": 8.0, "walk": 9.0, "run": 12.0, "creep": 7.0}
+## The action in the .glb that each gait loops. A gait whose action is missing from the .glb plays the walk.
+const GAIT_CLIPS := {"idle": "pip_idle", "walk": "pip_walk", "run": "pip_run", "creep": "pip_creep"}
+## The frame (1 to 8, as keyed on the rig) on which each moving loop puts his left foot down; the right one lands
+## half a loop later. Measured on the rig: the lowest point of that foot reaches the ground on that frame.
+const FOOTFALLS := {"pip_walk": 4, "pip_run": 1, "pip_creep": 1}
 ## The export samples each 8-frame loop at 24 frames a second, so frame k sits at k / 24 s.
 const CLIP_FPS := 24.0
 ## Lines boil every this many animation frames (Blender's Noise modifier: step 2).
@@ -194,7 +199,9 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_tick_life(delta, false)
 		_ease_rest(delta)
 		return
-	var clip := "pip_idle" if gait == "idle" or gait == "fart" else "pip_walk"
+	var clip: String = "pip_idle" if gait == "fart" else GAIT_CLIPS.get(gait, "pip_walk")
+	if not has_clip(clip):
+		clip = "pip_walk"
 	var fps: float = FPS.get(gait, 8.0) * maxf(pace, 0.1)
 	if clip != _clip:
 		_clip = clip
@@ -252,10 +259,18 @@ func _ease_sleep(delta: float) -> void:
 
 ## The blink in his idle loop, at its most shut, for each lid bone: where the key strays furthest from the
 ## loop's first (eyes open) frame. Read from the .glb, so it follows the rig if the blink is re-keyed.
+## Read once per game: _hold_lids_open then flattens the lid keys in the shared idle clip, so a second Pip (a new
+## screen, a test) would find no blink left to read.
+static var _shut_cache := {}
+
+
 func _shut_lids(upper_more: float) -> Dictionary:
+	if _shut_cache.has(upper_more):
+		return _shut_cache[upper_more]
 	var shut := {}
 	if _anim == null or not _anim.has_animation("pip_idle"):
 		return shut
+	_shut_cache[upper_more] = shut
 	var idle := _anim.get_animation("pip_idle")
 	for track in idle.get_track_count():
 		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
@@ -397,6 +412,15 @@ func is_resting() -> bool:
 ## Plays the next one-off action from its start, even straight after the last one ended (Pip calls it per fart).
 func restart() -> void:
 	_clip = ""
+
+
+## How far through his stride the loop he's playing is, in steps: a foot lands on each whole number, and a loop
+## holds two steps. -1 while no moving loop plays (standing, the fart). PipJuice times his squash and dust by it.
+func stride() -> float:
+	if not FOOTFALLS.has(_clip) or not has_clip(_clip):
+		return -1.0
+	var frames_in_loop := roundf(clip_length(_clip) * CLIP_FPS)
+	return fposmod(_time - FOOTFALLS[_clip], frames_in_loop) / (frames_in_loop * 0.5)
 
 
 ## Whether the .glb has an action by this name.

@@ -493,6 +493,12 @@ func _face(input: Vector2) -> void:
 	sprite.flip_h = sector >= 3 and sector <= 5
 
 
+## How far through his stride Pip's live 3D loop is, in steps (a foot lands on each whole number), or -1 when no
+## moving loop of his own plays (his old sprites, standing, farting). PipJuice times its squash and dust by it.
+func stride() -> float:
+	return _live.stride() if _live and live_3d > 0 else -1.0
+
+
 ## Swaps his sprite between the rendered sheets and the live 3D viewport (made on first use).
 func _apply_live_3d() -> void:
 	if live_3d > 0:
