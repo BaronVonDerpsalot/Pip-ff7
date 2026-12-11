@@ -7,7 +7,7 @@ Working in the Godot 4.7 project, through the editor or the Ziva MCP tools. How 
 
 ## Save quota
 Agents read images and logs as tokens, so keep both small (budget mode, 2026-12-11).
-- **Screenshots an agent reads:** about 1,000 px on the long edge, cropped to the area that matters or tiled into one contact sheet. Cost is by pixel size only, roughly ceil(w/28)*ceil(h/28) tokens: 1920x1080 is about 2,700, 1000x560 about 750. File size and format don't matter. Pictures shown to Mike can stay full size.
+- **Screenshots an agent reads:** about 1,000 px on the long edge, cropped to the area that matters or tiled into one contact sheet. Cost is by pixel size only, roughly ceil(w/28)*ceil(h/28) tokens: 1920x1080 is about 2,700, 1000x560 about 750. File size and format don't matter. Pictures shown to the user can stay full size.
 - **Logs:** redirect Godot import, run and test output to a file and read only the errors and warnings or the tail, as `.github/workflows/tests.yml` does: `godot ... > out.log 2>&1; grep -iE "error|warning" out.log | head -40; tail -20 out.log`.
 
 ## Gotchas
