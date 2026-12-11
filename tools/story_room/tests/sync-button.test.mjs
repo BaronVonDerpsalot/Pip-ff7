@@ -220,6 +220,21 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// 5c. Fetch never goes backwards: a twin loaded from a newer zip refuses Drive's older handover and its page
+{
+  const { ctx, page } = await open({ seed: empty, src: OLD, hash: "inbox", drive: { files: drive } });
+  await tapSync(page); await tapItem(page, "fetch"); await page.click('[data-im="load-go"]');
+  await page.waitForFunction(() => S.twin && S.twin.handover && !S.twin.loading, null, { timeout: 60000 });
+  await page.evaluate(() => { S.imApp = null; return S.db.collection("twin").doc("meta").set({ ...S.twin, handover: "ho-from-a-zip", made: "2099-01-01T00:00:00Z" }); });
+  await page.waitForTimeout(400);
+  const pubs = await page.evaluate(() => window.__published.length);
+  await tapSync(page); await tapItem(page, "fetch");
+  const st = await status(page);
+  check(/older than the one this twin already has/.test(st) && !(await page.evaluate(() => !!S.imPack || !!S.imApp)), "Fetch refuses an older handover and offers no page: " + st.slice(0, 80));
+  check((await page.evaluate(() => window.__published.length)) === pubs && (await page.evaluate(() => S.twin.handover)) === "ho-from-a-zip", "nothing was loaded or published");
+  await ctx.close();
+}
+
 // 5. guests never see it
 {
   const { ctx, page } = await open({ owner: false, seed: story, hash: "world" });

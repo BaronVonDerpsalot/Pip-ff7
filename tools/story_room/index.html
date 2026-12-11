@@ -2640,6 +2640,8 @@ async function twinLoad(pack){
   say(""); return total;
 }
 function twinHalf(){ return !!(S.twin&&S.twin.loading); }
+/* a pack made before the one this twin was loaded from */
+function twinOlder(P){ const T=S.twin; return !!(T&&T.made&&P&&P.made&&String(P.made)<String(T.made)&&P.handover!==T.handover); }
 async function twinDiff(){
   const rows=await imGetAll(TWIN_BASE_COL); const base={};
   for(const [,d] of rows) if(d&&d.type&&d.id) (base[d.type]=base[d.type]||{})[d.id]=d.rec||{};
@@ -2817,6 +2819,9 @@ async function drvFetchHandover(){
     if(parsed.kind!=="pack") throw Object.assign(new Error("The newest handover on Drive isn’t a handover’s data.json."),{code:"not_found"});
     await appBuildLoad();
     const P=parsed.data, want=P.app_build;
+    /* never go backwards: the newest handover on Drive can be older than the one loaded from a zip (11 Dec 2026, a big
+       handover was too large for the Drive upload, so Drive still held Tuesday's and Fetch loaded it and its older page) */
+    if(twinOlder(P)){ drvBusy(false); S.drvMsg="The newest handover on Drive ("+P.handover+", made "+ago(P.made)+") is older than the one this twin already has ("+S.twin.handover+"), so it wasn’t loaded. The original’s latest probably didn’t reach Drive (big ones need the zip): load that zip with “Load a newer handover” below."; render(); return; }
     if(want&&want!==S.appBuild){
       drvBusy(true,"Fetching the newer page…");
       const pf=await drvNewest("page "+want);
@@ -2927,7 +2932,7 @@ function imRoomHtml(){
   const pv=P&&S.twin?twinPreview(P):null, pvN=pv?pv.add+pv.change+pv.gone:0;
   const confirm=P?`<div class="card twincard"><p><b>Load ${esc(P.handover||"this handover")}?</b> ${(P.entries||[]).length} entries, ${(P.beats||[]).length} beats, ${(P.scenes||[]).length} scenes, ${(P.loose_ends||[]).length} loose ends${(P.specs||[]).length?", "+P.specs.length+" visual specs":""}.</p>
     ${pv?`<p class="small">${pvN?`Against what’s here now: ${[pv.add?pv.add+" new":"",pv.change?pv.change+" changed":"",pv.gone?pv.gone+" gone":""].filter(Boolean).join(", ")}.`:"The story in it is the same as what’s here now."}${S.twinChanges?` <b class="imwarn">${S.twinChanges===1?"1 change made here hasn’t gone back yet, and loading drops it.":S.twinChanges+" changes made here haven’t gone back yet, and loading drops them."}</b>`:""}</p>`:""}
-    ${S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild?`<p class="small muted">It also carries a newer page. You’ll be offered that once the story has loaded.</p>`:""}
+    ${twinOlder(P)?`<p class="small imwarn"><b>This handover is older than the one in the twin now</b> (${esc(S.twin.handover)}). Loading it goes backwards: only do it on purpose.</p>`:S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild?`<p class="small muted">It also carries a newer page. You’ll be offered that once the story has loaded.</p>`:""}
     <div class="btnrow"><button class="btn primary" data-im="load-go"${S.imLoading?" disabled":""}>${S.imLoading?"Loading…":S.armed==="im-replace"?"Tap again: "+S.twinChanges+" unsent change"+(S.twinChanges===1?"":"s")+" will be lost":S.imLoadErr?"Try again":S.twin?"Replace the twin with it":"Load it"}</button>${S.imLoading?"":`<button class="btn ghost" data-im="load-cancel">Cancel</button>`}</div><p class="small${S.imLoadErr?" imwarn":""}" id="im-status">${esc(S.imLoadErr||S.imLoadMsg||"")}</p></div>`:"";
   return `${twin}${confirm}${twinAppHtml()}<h2 id="bring-back">Bring changes back</h2>
   <p class="small muted">A return file from the other account: from an agent working off a handover, or from a twin. You see each change before anything is saved, and the whole import undoes in one go.</p>
@@ -2968,9 +2973,9 @@ async function imAct(a,el){
   if(a==="load-go"){
     if(S.imLoading) return;
     if(S.twin&&S.twinChanges&&S.armed!=="im-replace"){ S.armed="im-replace"; render(); return; }
-    S.armed=null; el.disabled=true; S.imLoading=true; S.imLoadErr=""; render();
+    S.armed=null; el.disabled=true; S.imLoading=true; S.imLoadErr=""; const wasOlder=twinOlder(S.imPack); render();
     try{ const n=await twinLoad(S.imPack); S.imLoading=false; S.imLoadMsg=""; S.imPack=null; S.twinChanges=0; toast("Loaded "+n+" records. This room is now a twin.");
-      if(S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild){ S.imApp={src:S.imPackApp,from:"the same handover"}; S.imAppErr=""; } S.imPackApp=null; render(); }
+      if(S.imPackApp&&appBuildOf(S.imPackApp)!==S.appBuild&&!wasOlder){ S.imApp={src:S.imPackApp,from:"the same handover"}; S.imAppErr=""; } S.imPackApp=null; render(); }
     catch(e){ S.imLoading=false; S.imLoadMsg=""; S.imLoadErr=(e.message||String(e))+" Nothing is lost: the original and the handover are untouched. Tap Try again to carry on loading."; render(); toast("The load stopped partway. Tap Try again."); }
     return; }
   if(a==="send"){ el.disabled=true; try{ await twinSend(); }finally{ el.disabled=false; } return; }
