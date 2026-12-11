@@ -23,6 +23,7 @@ The Planning agent (each account's claude.ai Project) also follows `docs/plannin
 1. `docs/BRIEF.md`: what the game is and what the slice is.
 2. The board (link in the README): what is active and who owns what.
 3. The recipe in `docs/recipes/` for whatever you are about to touch.
+4. `docs/ONBOARDING.md`: PC and cloud setup, money rules, model policy, access to set up. Skim it if you are new here.
 
 ## One home per fact
 - Scope: `docs/BRIEF.md`. Changes only when Mike has said yes.
