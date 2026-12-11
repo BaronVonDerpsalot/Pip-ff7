@@ -3883,7 +3883,7 @@ function actionTools(a,turn,pushNote){
        if(!existing||(before.beat||"")!==(r.beat||"")) r.order=nextSceneOrder(r.beat,r.game,sid);
        if(existing&&JSON.stringify(r)===JSON.stringify(before)) return {ok:true,unchanged:true};
        r.updated=now(); if(existing) r.edited_by="claude";
-       const g=gate(inp,existing?[]:structuralBlockers("scenes",id,r,true),needs);
+       const g=gate(inp,existing?truthLeaks("scenes",r):structuralBlockers("scenes",id,r,true),needs);
        const title=String(r.title);
        if(g.blocked) return heldResult(title,g.blockers);
        bump();
@@ -3902,7 +3902,7 @@ async function runTurn(){
   try{ const L=await sample.limits(); if(L?.maxPromptBytes) lim=L.maxPromptBytes; toolsOk=!!L?.tools; }catch(e){}
   const build=(trim)=>{
     /* bible FIRST so the biggest block is a stable prefix; the mode intro, rules and task (which change per tab) come after it */
-    const msgs=[{role:"user",content:`STORY BIBLE:\n${storyDump(trim,a.scope)}\n\n===== END OF STORY BIBLE =====\n\n${a.write?WRITE_INTRO:ASK_INTRO}\n\n${JOKE_RULES}\n\n${a.task}${a.write&&!toolsOk?"\n\n(The pitch tool is unavailable in this view: put your options in your reply as numbered points instead.)":""}${a.write?shelfDump():""}`}];
+    const msgs=[{role:"user",content:`STORY BIBLE:\n${storyDump(trim,a.scope)}\n\n===== END OF STORY BIBLE =====\n\n${a.write?WRITE_INTRO:ASK_INTRO}\n\n${JOKE_RULES}\n\n${a.task}${a.write&&!toolsOk?"\n\n(The pitch tool is unavailable in this view: put your options in your reply as numbered points instead.)":""}${a.write?shelfDump():""}${truthDump(a.scope)}`}];
     a.thread.forEach((t,i)=>{
       if(i>0) msgs.push({role:"user",content:"Mike replies:\n"+t.q});
       if(t!==turn) msgs.push({role:"assistant",content:(t.a||"(no answer)")+pitchSummary(t)});
@@ -3980,7 +3980,7 @@ function sizeHint(kind){
   const a=S.ask; let task="", scope=null, extra=0;
   if(kind==="follow"){ task=a.task||""; scope=a.scope||null; extra=a.thread.reduce((n,t)=>n+(t.q||"").length+(t.a||"").length,0)+(a.follow||"").length; }
   else { const b=buildAsk(true); if(b){ task=b.task; scope=b.scope; } else if(a.mode==="free"&&S.q.askfree.trim()) scope={filter:S.q.askfree}; }
-  const k=((S.ask.write||["arc","brain","interview"].includes(a.mode)?WRITE_INTRO:ASK_INTRO).length+task.length+storyDump(0,scope).length+extra)/3.6/1000;
+  const k=((S.ask.write||["arc","brain","interview"].includes(a.mode)?WRITE_INTRO:ASK_INTRO).length+task.length+storyDump(0,scope).length+truthDump(scope).length+extra)/3.6/1000;
   return `≈${k<10?k.toFixed(1):Math.round(k)}k tokens · ${modelLabel(kind)}`;
 }
 function updateSizes(){ const x=$("#a-size"); if(x) x.textContent=sizeHint("new"); const y=$("#f-size"); if(y) y.textContent=sizeHint("follow"); }
@@ -4827,6 +4827,37 @@ function truthOf(r){
   if(typeof r.what_happened==="string"){ const w=r.what_happened.trim(); if(/^undecided$/i.test(w)) return {state:"undecided",text:""}; if(/^never( decided)?$/i.test(w)) return {state:"never",text:""}; return {state:w?"decided":"undecided",text:w}; }
   return null;
 }
+/* Write tab only (runTurn, 11 Dec, Mike): settled truths go to Claude as background so new writing
+   stays consistent with them. Decided ones carry their text; "never" ones say only that the answer stays a
+   mystery; undecided ones are left out. Never in storyDump or recordDump, so roleplay, briefs, exports
+   and guest requests stay blind. */
+function truthDump(scope){
+  const near=scopeIds(scope), dec=[], never=[];
+  for(const [id,r] of Object.entries(S.entries)){
+    const t=truthOf(r); if(!t) continue;
+    if(near&&!near.has(id)&&!(scope&&scope.game&&(r.game===scope.game||r.game==="series"))) continue;
+    if(t.state==="decided"&&t.text.trim()) dec.push(`- [[${id}]] ${titleOf("entries",r)}: ${t.text.trim()}`);
+    else if(t.state==="never") never.push(`- [[${id}]] ${titleOf("entries",r)}`);
+  }
+  if(!dec.length&&!never.length) return "";
+  let t="\n\n===== WHAT ACTUALLY HAPPENED (Mike's private answers; background only) =====\nUse these to keep what you write consistent: don't contradict them, and any hint you plant must fit them. You may refer to them in your reply to Mike when it helps him. Never put them into the bible or the game: not in a scene line, a body, a claim, a hook or a pitch. Never let a character know or confirm them, and never hint so plainly that a player could work them out before Mike reveals them. Claims in the bible stay unconfirmed in what you write.";
+  if(dec.length) t+="\nDecided:\n"+dec.join("\n");
+  if(never.length) t+="\nNever to be answered (keep these a mystery; don't solve them or lean towards one answer):\n"+never.join("\n");
+  return t;
+}
+/* a scene or beat that repeats six or more words in a row from a decided truth is held for Mike */
+function truthLeaks(type,data){
+  if(!(type==="beats"||type==="scenes")||!data) return [];
+  const words=x=>normT(x).split(" ").filter(Boolean), N=6;
+  const mine=" "+words(bodyText(data)).join(" ")+" "; if(mine.length<3) return [];
+  const out=[];
+  for(const [id,r] of Object.entries(S.entries)){
+    const t=truthOf(r); if(!t||t.state!=="decided") continue;
+    const w=words(t.text);
+    for(let i=0;i+N<=w.length;i++){ const g=w.slice(i,i+N).join(" "); if(mine.includes(" "+g+" ")){ out.push(`Truth: repeats what actually happened for [[${id}]] ("${g}…"). That answer is background only.`); break; } }
+  }
+  return out;
+}
 function claimsRecordHtml(id,f){
   if(f.type!=="entries") return ""; const r=f.rec; let h="";
   const cs=claimsOf(r);
@@ -4837,7 +4868,7 @@ function claimsRecordHtml(id,f){
     const tt=t||{state:"undecided",text:""};
     const lab=(TRUTH_STATES.find(x=>x[0]===tt.state)||TRUTH_STATES[0])[1];
     const note=tt.state==="never"?"On purpose: nobody ever gets to know, you included.":tt.state==="decided"&&!tt.text?"Decided, but not written down yet.":tt.state==="undecided"&&!tt.text?"Not decided yet.":"";
-    h+=`<div class="card truth"><div class="small"><b>What actually happened</b> <span class="tag">${lab}</span> <span class="muted">· yours only: never in briefs or Christine’s view</span></div>${tt.text?`<div class="prose">${renderText(tt.text)}</div>`:""}${note?`<div class="small muted">${note}</div>`:""}</div>`;
+    h+=`<div class="card truth"><div class="small"><b>What actually happened</b> <span class="tag">${lab}</span> <span class="muted">· yours only: never in briefs or exports; the Write tab uses it as background</span></div>${tt.text?`<div class="prose">${renderText(tt.text)}</div>`:""}${note?`<div class="small muted">${note}</div>`:""}</div>`;
   }
   return h;
 }
@@ -5075,8 +5106,9 @@ function syncExtra(d,v){
   syncHook(d,v);
 }
 function revealLeaks(type,data){
-  if(!(type==="beats"||type==="scenes")||!data||!data.game||data.game==="series") return [];
-  const out=[], seen=new Set();
+  const tl=truthLeaks(type,data);
+  if(!(type==="beats"||type==="scenes")||!data||!data.game||data.game==="series") return tl;
+  const out=[...tl], seen=new Set();
   for(const m of bodyText(data).matchAll(MENTION_RE)){
     if(seen.has(m[1])) continue; seen.add(m[1]);
     const f=find(m[1]); const rg=f&&f.rec.reveal_from;

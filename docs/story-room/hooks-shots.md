@@ -69,5 +69,5 @@ Playwright with a mock db/sample and synthetic data (40 checks), including the g
 - No screen spec has a route or standing spots yet, so every screen in the shot list says "NOT SET YET". Backfilling them is a data job (about 200 screens) waiting on Mike.
 - Camera words are flagged, not rewritten.
 - The skipped characters and groups still show in Health as speaking with no hook, wherever they have lines.
-- Truth isn't in any prompt, so the Write tab can set a truth but can't read the current one.
+- (Done 11 Dec) The Write tab now reads the truths, as background only: see claims.md.
 - (Done 9 Dec) The shot list is kept live: it rides in each game's `engine_feed/<game>` doc as `shots` (every area, `shots_file` names it), see build-plan.md, "Engine export".
