@@ -17,9 +17,11 @@ Shared by both accounts already, because they live on the PC rather than the acc
 ## The Linear board
 - Workspace ThePipster, team THE: https://linear.app/thepipster/team/THE/all. Rules for running it are in `CLAUDE.md`, "The board".
 - Labels: the **Owner** group (User, Planning, Code, Cowork, Antigravity) and the **Area** group (Minigames, Creatures and world, Combat, Look and polish, Tools, Parking lot). Both groups are single-select, so an issue has at most one of each.
-- Statuses: Backlog (Later areas and Parking lot), Todo (active milestone or side track), In Progress (claimed), In Review, Done, Canceled, Duplicate.
-- Milestones and the side track are projects; the project description holds the "Done when". Side track on 2026-12-11: "Side track: Creature kit".
-- Reading the board: `list_issues` with `team: "THE"` plus `project`, `label` or `state`. Read comments with `list_comments`; `get_issue` leaves them out.
+- Statuses: Backlog (future milestones, Later areas and Parking lot), Todo (active milestone or side track), In Progress (claimed), In Review, Done, Canceled, Duplicate.
+- One project, "Pip FF7" (P-THE-1), holds every open issue. Its milestones are M8 to M15 plus "Side track: Creature kit"; each milestone's description holds its "Done when", and its last issue is a ◆ sign-off owned by User. Later and Parking lot issues sit in the project with no milestone.
+- The one view: the project's Issues tab as a board (Ctrl B), Display → Grouping: Milestone, Sub-grouping: Area label group, finished issues hidden. Grouping by milestone is offered inside a project, so open the board from the project, not the team's issues.
+- Moving an issue: `save_issue` with `project: "P-THE-1"` and `milestone` (name or id). New issues go in the project too, with a milestone or with none.
+- Reading the board: `list_issues` with `team: "THE"` plus `project`, `label` or `state`; `list_milestones` with `project: "P-THE-1"` for the columns. Read comments with `list_comments`; `get_issue` leaves them out.
 - **GitHub link** (one-off, the user in Linear): Settings → Integrations → GitHub → connect, and allow `BaronVonDerpsalot/Pip-ff7`. After that a branch or PR that names `THE-12` shows on the issue, and `Fixes THE-12` in a PR moves it to Done on merge.
 - **Archive:** the Asana project "Pip FF7" (id 1220489972903806, workspace HeadSmart Design) holds M0 to M7 and their comments. Every migrated issue links back to its Asana card. Read it with `get_tasks`, not `search_tasks` (search needs a paid plan). Don't add or tick cards there.
 
@@ -33,7 +35,7 @@ An artifact belongs to the account that published it. The other account can open
 
 ## Gotchas
 - **The two browsers sign in separately** (2026-11-13, M0): Claude in Chrome was not connected at first, and the built-in browser pane opened Asana's login page. When one browser fails, try the other, and expect the built-in one to need its own sign-in.
-- **Update the milestone's "Done when" when a decision changes it** (2026-11-13, M2): M2's card still said three directions a day after the eight-directions decision, and it was only caught when the milestone came up for sign-off. When a `DECISIONS.md` line changes what a milestone needs, edit that milestone project's "Done when" in the same session.
+- **Update the milestone's "Done when" when a decision changes it** (2026-11-13, M2): M2's card still said three directions a day after the eight-directions decision, and it was only caught when the milestone came up for sign-off. When a `DECISIONS.md` line changes what a milestone needs, edit that milestone's "Done when" (its description) in the same session.
 - **Shell deletes with a variable or glob get refused** (2026-11-20, M5): Claude Code's safety check refused `rm -f $D/*`, and a glob after `cd`. When clearing generated files, try removing them by exact name, or `"${D:?}"/name`, rather than a wildcard.
 - **The GitHub connector and the github plugin can be different accounts** (2026-11-22, M5): one had admin on the repo and the other only push and triage. When a GitHub action needs admin, or should come from a particular account, try `get_me` on the tool you're about to use first.
 - **A terminal opened before installing gh doesn't find it** (2026-11-22, M5): after `winget install GitHub.cli`, `gh` was "not recognized" in the already-open terminal and in Claude's shell. When a new install isn't found, open a new terminal, or call `& "C:\Program Files\GitHub CLI\gh.exe"`.

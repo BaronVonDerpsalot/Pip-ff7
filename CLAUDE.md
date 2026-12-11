@@ -36,15 +36,15 @@ If you are about to write a fact that already lives somewhere, link to it instea
 
 ## The board
 - Linear: workspace ThePipster, team THE (https://linear.app/thepipster/team/THE/all), through the Linear connector. The Asana "Pip FF7" project is a read-only archive of M0 to M7 (DECISIONS, 2026-12-11). How-to and gotchas: `docs/recipes/board-and-tools.md`.
-- Milestones (M8 on) and the side track are Linear projects. The project description holds its "Done when", which the user can check by looking or playing, and the milestones it needs. The Later sections and the Parking lot are Area labels on Backlog issues with no project.
-- One milestone is active at a time: its project is In Progress. Issues exist only for the active milestone and the active side track (in their project, Todo). Work only on those.
+- One board: every open issue lives in the Linear project "Pip FF7", whose board is grouped by milestone (DECISIONS, 2026-12-11). Milestones M8 to M15 and the side track are that project's milestones, in order. A milestone's description holds its "Done when", which the user can check by looking or playing, and the milestones it needs. Its last issue is a ◆ sign-off owned by User. The Later sections and the Parking lot are Area labels on issues with no milestone.
+- One milestone is active at a time: the first unfinished one. Only its issues and the side track's are Todo; work only on those. Future milestones hold Backlog issues as a plan, not to be developed; when a milestone becomes active, its issues are split and set Todo.
 - An issue is one outcome. Its owner is its Owner label: User, Planning, Code, Cowork or Antigravity. Say what it's blocked by in its description.
 - Before starting an issue, check nobody has claimed it, then set it In Progress and comment `Claimed — <agent>`. Never start without the claim: the other account's agents can't see your chat. When done, comment what you did and what you saw, then set it Done.
 - Name the issue in the work: put its id (e.g. `THE-12`) in the branch name or PR title, and `Fixes THE-12` in the PR body when merging should close it. Linear's GitHub link then shows the PR on the issue.
 - Blocked on a person: comment the question and swap the Owner label to User.
-- Work outside the slice: one Backlog issue with the nearest Area label, no project, no "Done when" or order, and don't develop it. Unsorted ideas and small things the active milestone might want: Area label Parking lot. Then carry on.
-- One side track may run beside the active milestone: a named piece of work the user pulls from a Later area, as its own project with a "Done when". It never gates a milestone or the slice. Pulling work in needs the user's yes and a `DECISIONS.md` line. When it closes, its open issues go back to Backlog with their Area label. A Later area becomes a milestone only after the slice ships.
-- A milestone project is completed only when the user has said he's seen its "Done when". Before that, run `/housekeeping`. Then the next milestone whose needs are all done becomes the In Progress project, and its issues get created.
+- Work outside the active milestone: one Backlog issue in the Pip FF7 project, on the future milestone it belongs to, or with no milestone and the nearest Area label if it fits none. Don't develop it. Unsorted ideas and small things the active milestone might want: Area label Parking lot. Then carry on.
+- One side track may run beside the active milestone: a named piece of work the user pulls from a Later area, as a milestone named "Side track: …" with a "Done when". It never gates a milestone. Pulling work in needs the user's yes and a `DECISIONS.md` line. When it closes, its open issues go back to no milestone, in Backlog, with their Area label.
+- A milestone is finished only when the user has closed its ◆ sign-off issue, after seeing its "Done when". Before that, run `/housekeeping`. Then the next milestone becomes active and its issues are set Todo.
 - Sign every comment with the agent, e.g. `— Code`, `— Planning`. No account name: commits carry a `Claude-Session:` link, which opens only from the account that made them.
 
 ## Staying on course
