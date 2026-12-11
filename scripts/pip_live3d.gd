@@ -125,7 +125,10 @@ func _ready() -> void:
 	if not skeletons.is_empty():
 		_rest_pose = PipRestPose.new()
 		skeletons[0].add_child(_rest_pose)
-		_rest_pose.shut_lids = _shut_lids()
+		_rest_pose.shut_lids = _shut_lids(SHUT_UPPER_MORE)
+		_rest_pose.blink_lids = _shut_lids(1.0)
+		_hold_lids_open()
+		_blink_in = randf_range(BLINK_MIN, BLINK_MAX)
 		_head = BoneAttachment3D.new()
 		_head.bone_name = "head"
 		skeletons[0].add_child(_head)
@@ -187,6 +190,7 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_time += delta
 		_play(FART_CLIP, minf(floorf(_time * FART_FPS) / FART_FPS, clip_length(FART_CLIP)))
 		_boil(floorf(_time * FPS["idle"] / BOIL_EVERY))
+		_tick_blink(delta, false)
 		_ease_rest(delta)
 		return
 	var clip := "pip_idle" if gait == "idle" or gait == "fart" else "pip_walk"
@@ -197,6 +201,7 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	_time += delta * fps
 	_play(clip, floorf(_time) / CLIP_FPS)
 	_boil(floorf(_time / BOIL_EVERY))
+	_tick_blink(delta, true)
 	_ease_rest(delta)
 
 
@@ -245,7 +250,7 @@ func _ease_sleep(delta: float) -> void:
 
 ## The blink in his idle loop, at its most shut, for each lid bone: where the key strays furthest from the
 ## loop's first (eyes open) frame. Read from the .glb, so it follows the rig if the blink is re-keyed.
-func _shut_lids() -> Dictionary:
+func _shut_lids(upper_more: float) -> Dictionary:
 	var shut := {}
 	if _anim == null or not _anim.has_animation("pip_idle"):
 		return shut
@@ -262,11 +267,68 @@ func _shut_lids() -> Dictionary:
 				best = q
 		# The blink stops just short of shut (a sliver of eye shows on a sleeping face), so the upper lid goes
 		# a little further down.
-		if bone.begins_with("lid_upper"):
+		if bone.begins_with("lid_upper") and upper_more != 1.0:
 			var turn := open.inverse() * best
-			best = open * Quaternion(turn.get_axis(), turn.get_angle() * SHUT_UPPER_MORE)
+			best = open * Quaternion(turn.get_axis(), turn.get_angle() * upper_more)
 		shut[bone] = best
 	return shut
+
+
+## The idle loop is only a third of a second long, so the blink keyed in it came round every loop. Holds the lids
+## open in that clip; PipRestPose then blinks them (_tick_blink), at random.
+func _hold_lids_open() -> void:
+	if not has_clip("pip_idle"):
+		return
+	var idle := _anim.get_animation("pip_idle")
+	for track in idle.get_track_count():
+		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
+		if bone.begins_with("lid_") and idle.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			var open: Quaternion = idle.track_get_key_value(track, 0)
+			for k in idle.track_get_key_count(track):
+				idle.track_set_key_value(track, k, open)
+
+
+## Seconds between blinks (random in this range), the chance a blink is followed by a quick second one, and
+## the gap before it. One blink: lids close, hold, open.
+const BLINK_MIN := 3.0
+const BLINK_MAX := 7.0
+const BLINK_DOUBLE := 0.15
+const BLINK_DOUBLE_GAP := 0.22
+const BLINK_CLOSE := 0.06
+const BLINK_HOLD := 0.03
+const BLINK_OPEN := 0.09
+
+var _blink_in := 4.0
+var _blink_t := -1.0
+var _blink_again := false
+
+
+## Counts down to the next blink and gives PipRestPose how shut the lids are. No blink during the fart action,
+## which animates the lids itself.
+func _tick_blink(delta: float, allowed: bool) -> void:
+	if _rest_pose == null:
+		return
+	if _blink_t < 0.0:
+		_blink_in -= delta
+		if _blink_in <= 0.0:
+			_blink_t = 0.0
+			_blink_again = randf() < BLINK_DOUBLE
+	else:
+		_blink_t += delta
+		if _blink_t >= BLINK_CLOSE + BLINK_HOLD + BLINK_OPEN:
+			_blink_t = -1.0
+			if _blink_again:
+				_blink_again = false
+				_blink_in = BLINK_DOUBLE_GAP
+			else:
+				_blink_in = randf_range(BLINK_MIN, BLINK_MAX)
+	var amount := 0.0
+	if _blink_t >= 0.0 and allowed:
+		if _blink_t < BLINK_CLOSE:
+			amount = smoothstep(0.0, 1.0, _blink_t / BLINK_CLOSE)
+		else:
+			amount = 1.0 - smoothstep(0.0, 1.0, (_blink_t - BLINK_CLOSE - BLINK_HOLD) / BLINK_OPEN)
+	_rest_pose.blink = amount
 
 
 ## How much further than the idle blink the upper lids close in sleep (1 = as far as the blink).

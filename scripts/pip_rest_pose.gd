@@ -13,6 +13,9 @@ var doze := 0.0
 var breath := 0.0
 ## Each lid bone's shut rotation, taken from the blink in his idle loop (PipLive3D._shut_lids).
 var shut_lids := {}
+## A passing blink, 0 open to 1 shut, and each lid bone's rotation at its most shut (PipLive3D drives it at random).
+var blink := 0.0
+var blink_lids := {}
 
 ## How far his hips drop to sit (model units; his hips stand 0.91 above his feet).
 const SIT_DROP := 0.62
@@ -35,7 +38,14 @@ const SNORE_CHEST := -5.0
 
 func _process_modification() -> void:
 	var skeleton := get_skeleton()
-	if skeleton == null or (sit <= 0.0 and lie <= 0.0 and sink <= 0.0 and doze <= 0.0):
+	if skeleton == null:
+		return
+	if blink > 0.0 and doze < 1.0:
+		for lid: String in blink_lids:
+			var eye := skeleton.find_bone(lid)
+			if eye >= 0:
+				skeleton.set_bone_pose_rotation(eye, skeleton.get_bone_pose_rotation(eye).slerp(blink_lids[lid], blink * (1.0 - doze)))
+	if (sit <= 0.0 and lie <= 0.0 and sink <= 0.0 and doze <= 0.0):
 		return
 	var hips := skeleton.find_bone("hips")
 	if hips < 0:
