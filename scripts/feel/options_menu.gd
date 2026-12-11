@@ -81,6 +81,7 @@ func _ready() -> void:
 
 func _label(font_size: int, colour: Color) -> Label:
 	var l := Label.new()
+	UIStyle.menu_font_on(l)
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", colour)
 	return l

@@ -7,7 +7,7 @@ through the save slots (`recipes/saves.md`).
 - **One look, one file.** Every window draws from the theme `assets/ui/ui_theme.tres` (`UIStyle`): font, font
   size, text colours (type `UIPalette`) and the window's gradient, edge and corner (type `UIWindow`). To try a
   font, open the theme in the editor and set Default Font; while the game runs, `UIStyle.set_font(font)` swaps it
-  everywhere (the font shortlist tool does this). The font is still open (BRIEF, open decision 1).
+  everywhere (the font shortlist tool does this). Fonts: Alegreya for dialogue and narration (the theme's default), Fredoka for menus, buttons and minigame scores (`UIStyle.menu_theme()` for windows, `UIStyle.menu_font_on(label)` for a plain Label). Both are OFL, licences beside the fonts.
   `tools/ui/make_ui_theme.gd` wrote the first version and would overwrite editor changes: don't re-run it.
 - **New windows** are `UIWindow` (a PanelContainer): add children as usual. Pointers are `UICursor`, drawn
   rather than typed so a font without the glyph still works.

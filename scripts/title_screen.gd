@@ -92,6 +92,7 @@ func _ready() -> void:
 
 func _label(text: String, font_size: int, colour: Color) -> Label:
 	var l := Label.new()
+	UIStyle.menu_font_on(l)
 	l.text = text
 	l.size = Vector2(VIEW.x, font_size * 1.4)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

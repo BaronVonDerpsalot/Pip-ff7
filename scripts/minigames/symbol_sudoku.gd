@@ -108,6 +108,7 @@ func _start(level: int) -> void:
 
 func _make_label(font_size: int, at: Vector2, box: Vector2) -> Label:
 	var l := Label.new()
+	UIStyle.menu_font_on(l)
 	l.position = at
 	l.size = box
 	l.add_theme_font_size_override("font_size", font_size)

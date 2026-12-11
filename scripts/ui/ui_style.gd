@@ -1,15 +1,20 @@
 class_name UIStyle
 extends RefCounted
 ## The look of every window, menu and dialogue box, read from one Theme: res://assets/ui/ui_theme.tres.
-## To try another font, open that file in the editor and set Default Font (or call `set_font` while the game
-## runs, as the font shortlist does); everything that uses the theme changes at once. The font is still an open
-## decision (BRIEF, open decision 1), so the theme's font is a stand-in.
+## Fonts (DECISIONS, 2026-12-11): Alegreya for dialogue and narration, which is the theme's Default Font, and
+## Fredoka for menus, buttons and minigame scores, through `menu_theme()` and `menu_font()`. To try another
+## font, open the theme in the editor and set Default Font (or call `set_font` while the game runs, as the
+## font shortlist does); everything that uses the theme changes at once.
 ## The window's colours live in the same theme, under the type UIWindow: colours top, bottom, edge and
 ## edge_shade, constants radius, edge and padding.
 
 const THEME_PATH := "res://assets/ui/ui_theme.tres"
 
+const MENU_FONT_PATH := "res://assets/fonts/fredoka/Fredoka.ttf"
+
 static var _theme: Theme
+static var _menu_theme: Theme
+static var _menu_font: Font
 
 
 ## The shared UI theme (loaded once).
@@ -20,6 +25,30 @@ static func theme() -> Theme:
 			push_error("Can't load the UI theme %s" % THEME_PATH)
 			_theme = Theme.new()
 	return _theme
+
+
+## Fredoka (medium weight) for menus, buttons and minigame scores.
+static func menu_font() -> Font:
+	if _menu_font == null:
+		var v := FontVariation.new()
+		v.base_font = load(MENU_FONT_PATH) as Font
+		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 500}
+		_menu_font = v
+	return _menu_font
+
+
+## The UI theme with Fredoka as its font: for the pause menu and other windows that aren't dialogue.
+static func menu_theme() -> Theme:
+	if _menu_theme == null:
+		_menu_theme = theme().duplicate() as Theme
+		_menu_theme.default_font = menu_font()
+	return _menu_theme
+
+
+## Gives a plain Label (minigame score, title or settings text) the menu font.
+static func menu_font_on(l: Label) -> Label:
+	l.add_theme_font_override("font", menu_font())
+	return l
 
 
 ## Swaps the font of every window at once (null puts Godot's default back).

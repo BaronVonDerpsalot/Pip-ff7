@@ -145,6 +145,7 @@ func _when(stamp: String) -> String:
 
 func _label(text: String, font_size: int, colour: Color, centred := true) -> Label:
 	var l := Label.new()
+	UIStyle.menu_font_on(l)
 	l.text = text
 	if centred:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

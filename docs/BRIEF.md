@@ -39,5 +39,4 @@ Screens are hand-painted animated-film backgrounds in a modern Ghibli style (DEC
 
 ## Open decisions
 This is the only list of open decisions. When one closes, it moves to `DECISIONS.md` and leaves this list.
-1. The font.
 2. How often character lines redraw.

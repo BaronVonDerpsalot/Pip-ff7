@@ -403,6 +403,7 @@ func _point() -> void:
 
 func _window(rect: Rect2) -> UIWindow:
 	var w := UIWindow.new()
+	w.theme = UIStyle.menu_theme()  # Fredoka for the menus; the dialogue box keeps Alegreya
 	w.position = rect.position
 	w.custom_minimum_size = rect.size
 	_pages.add_child(w)

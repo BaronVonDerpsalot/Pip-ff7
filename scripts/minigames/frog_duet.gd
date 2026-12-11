@@ -386,6 +386,7 @@ func _update_label() -> void:
 
 func _make_label(font_size: int, outline: int) -> Label:
 	var l := Label.new()
+	UIStyle.menu_font_on(l)
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_outline_color", Color(0.16, 0.1, 0.09))
 	l.add_theme_constant_override("outline_size", outline)

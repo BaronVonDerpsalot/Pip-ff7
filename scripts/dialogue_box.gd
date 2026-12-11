@@ -15,7 +15,7 @@ extends CanvasLayer
 ## Portraits: a speaker's picture is res://assets/portraits/<speaker in snake_case>_<expression>.png
 ## (mole_worried.png), else <speaker>.png (mole.png). Until one exists the slot shows a placeholder with the
 ## speaker's initial. Narration has no portrait.
-## Font, colours and window: the UI theme (UIStyle). The font is still an open decision (BRIEF).
+## Font, colours and window: the UI theme (UIStyle). Alegreya here; menus use Fredoka (UIStyle.menu_theme).
 
 signal finished
 signal chose(index: int, conversation: String)

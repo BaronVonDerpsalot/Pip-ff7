@@ -139,12 +139,14 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_label = Label.new()
+	UIStyle.menu_font_on(_label)
 	_label.position = Vector2(40, 30)
 	_label.add_theme_font_size_override("font_size", 44)
 	_label.add_theme_color_override("font_outline_color", Color(0.15, 0.05, 0.2))
 	_label.add_theme_constant_override("outline_size", 10)
 	layer.add_child(_label)
 	_big = Label.new()
+	UIStyle.menu_font_on(_big)
 	_big.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
