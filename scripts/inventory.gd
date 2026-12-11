@@ -95,6 +95,40 @@ static func use_item(id: String, who := "pip") -> String:
 	return ""
 
 
+## What a fart of `level` (FartMoves.Level) on a screen takes off Pip's wind ([wind] in the data file).
+static func wind_cost(level: int) -> int:
+	match level:
+		FartMoves.Level.TOOT:
+			return int(data().get_value("wind", "toot", 1))
+		FartMoves.Level.BLAST:
+			return int(data().get_value("wind", "blast", 3))
+		FartMoves.Level.MEGA:
+			return int(data().get_value("wind", "mega", 5))
+	return 0
+
+
+## The strongest fart up to `wanted` that Pip's wind allows. A toot is always allowed: with too little wind
+## it's free, so he's never stuck unable to fart past something.
+static func wind_allows(wanted: int, who := "pip") -> int:
+	var level := wanted
+	while level > FartMoves.Level.TOOT and stats(who).wind < wind_cost(level):
+		level -= 1
+	return level
+
+
+## Takes a fart of `level` off member `who`'s wind, down to 0 at most (a toot with no wind left is free).
+static func spend_wind_on(level: int, who := "pip") -> void:
+	ensure_started()
+	var s := stats(who)
+	s.wind = maxi(0, s.wind - wind_cost(level))
+
+
+## Fills member `who`'s wind back up (resting at a save point).
+static func refill_wind(who := "pip") -> void:
+	ensure_started()
+	stats(who).wind = int(member(who, "wind_max", 0))
+
+
 ## Spends `cost` wind of member `who`. Returns whether there was enough.
 static func spend_wind(who: String, cost: int) -> bool:
 	var s := stats(who)

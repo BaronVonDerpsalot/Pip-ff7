@@ -24,5 +24,8 @@ through the save slots (`recipes/saves.md`).
   `lines/menu.cfg` (items, fart abilities, the party sheet, place names); Quests opens the quest log
   (`QuestLogPanel`). What a run carries is in
   `GameState`, so it saves. Save works only beside a node in the group `save_point` (the save toad).
+- **Wind and gas**: every fart on a screen takes Wind as well as gas (`[wind]` in `lines/menu.cfg`,
+  `Inventory.wind_allows` and `spend_wind_on`). At 0 Wind only a toot comes out, for free. Talking to the save
+  toad refills it.
 - **Demo**: `tools/ui/ui_demo.tscn` is the marsh with the save toad by Pip and a mole whose lines have choices
   (`tools/ui/ui_demo.txt`).

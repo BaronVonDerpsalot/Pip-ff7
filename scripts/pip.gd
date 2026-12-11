@@ -166,6 +166,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif InputMap.has_action("fart") and event.is_action_pressed("fart") and not event.is_echo() \
 			and not talking and not farting and not ScreenChanger.busy:
 		get_viewport().set_input_as_handled()
+		Inventory.spend_wind_on(FartMoves.Level.TOOT)  # a plain fart is a toot: 1 wind, free with none left
 		fart()
 	if event.is_action_pressed(SNORE_TOGGLE) and not event.is_echo():
 		snore_after = 0.0 if snore_after > 0.0 else SNORE_TRIAL
