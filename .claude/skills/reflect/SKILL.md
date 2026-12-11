@@ -46,7 +46,7 @@ Each gotcha goes in the **Gotchas** section of the recipe for the area it's abou
 | Pip's Blender render | `docs/recipes/pip-blender.md` |
 | Pip's rig | `docs/recipes/pip-rig.md` |
 | Godot, Ziva, the editor, scenes, scripts | `docs/recipes/godot.md` |
-| The Asana board, the repo, tools around them | `docs/recipes/board-and-tools.md` |
+| The Linear board, the repo, tools around them | `docs/recipes/board-and-tools.md` |
 
 Create the file if it doesn't exist yet: a `# Recipe: <area>` heading, one line saying what it covers, then `## Gotchas`. If an area doesn't fit, propose a new recipe rather than a catch-all file.
 

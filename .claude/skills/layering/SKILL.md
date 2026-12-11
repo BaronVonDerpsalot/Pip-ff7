@@ -41,7 +41,7 @@ It watches every screen at once, so a batch needs only one watcher. Don't poll i
 ## 3. On a send
 1. `bash tools/send_layers.sh <screen>`. It prints each layer's position, anything skipped, and `DONE`. If a layer is missing, say why (hidden, empty, not a pixel layer). An empty send prints `DONE 0 layer(s)`: say the screen is marked as needing none.
 2. One screen: run it with Ziva's `run_scene` (if it refuses because the person is playing, ask them to stop their game), walk Pip both behind and in front of each shape (about 360 px per second; the walk area is `WalkArea` in the scene), zoom in on the screenshot if the overlap is small, and say what you saw: which layers cover him and where, and anything wrong. A batch: don't stop after each screen. Collect the lines and review at the end (step 4).
-3. Don't tick any card for it; judging by eye is the person's call.
+3. Don't set any issue Done for it; judging by eye is the person's call.
 
 ## 4. End of a run
 Run `bash tools/layering_status.sh` again and report what's left. For a batch, run each screen sent in this run once with `run_scene`, with Pip standing where the overlays should meet him, and give one screenshot each so they can be reviewed together. Say what's still `TODO`. Suggest a board card for any large run to come, but don't create one.

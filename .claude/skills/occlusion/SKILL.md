@@ -9,7 +9,7 @@ How it works, its tools and gotchas: `docs/recipes/screens-layering.md`, "Depth 
 itself `docs/recipes/comfyui.md`. Read them first. The screen's
 scene must exist (`docs/recipes/screens-flow.md`): `scenes/screens/<screen>.tscn` with its painting
 `assets/screens/<screen>/<screen>_bg.jpg` and a `WalkArea` (any rough polygon will do; step 3 replaces it).
-Python: `PY=../segment-env/venv/Scripts/python.exe`, run from the repo root. Board: claim the card first, and say on it
+Python: `PY=../segment-env/venv/Scripts/python.exe`, run from the repo root. Board: claim the issue first, and say on it
 what you did and saw.
 
 ## 1. GPU run on ComfyUI (the person starts the machine)
@@ -68,6 +68,6 @@ Don't trim the walk area to fix a bank: being able to walk behind a bank is want
 
 ## 7. Finish
 Stage files by name (`git status` first): the depth map, `tools/depth/comfy/<screen>/`, `assets/screens/<screen>/auto/`
-(PNGs and `.import`), the scene. One outcome per commit, push. On the card: what ran, the probe sheet's verdict,
-what the person marked. The card goes to the person until they've walked the screen. If a screen still has
+(PNGs and `.import`), the scene. One outcome per commit, push. On the issue: what ran, the probe sheet's verdict,
+what the person marked. The issue goes to the person until they've walked the screen. If a screen still has
 Affinity `Occ_` shapes, they can stay switched off (`process_mode = 4`, `visible = false`) as the slice screens' are.

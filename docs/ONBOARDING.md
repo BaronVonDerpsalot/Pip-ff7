@@ -7,7 +7,7 @@ Written 2026-12-11 so a second Claude, a collaborator or any new agent starts le
 ## Where things are
 - Mike works from one machine, the Spectre (DESKTOP-SS3FGNQ, Windows). "The PC" and "the laptop" are the same thing.
 - Repo on the PC: `C:\Users\Mikea\Projects\Personal Projects\Pip FF7\Pip-ff7\`. Beside it, outside git: `kept-assets\` (originals, Pip's Blender rig, music, voice takes), `builds\`, `preprocessing\` (including `_inbox`, where the dedicated Pip Chrome profile saves downloads) and `segment-env\`. Details are in the recipe that names each (`recipes/delivery.md`, `recipes/music.md`, `recipes/pip-blender.md`).
-- Status board: Asana "Pip FF7", project id 1220489972903806, workspace HeadSmart Design. Use `get_tasks`, not `search_tasks`. Check it before adding a card.
+- Status board: Linear, workspace ThePipster, team THE (https://linear.app/thepipster/team/THE/all), through the Linear connector. Check it (`list_issues`) before adding an issue. Asana "Pip FF7" is a read-only archive of M0 to M7. How-to: `recipes/board-and-tools.md`.
 - Christine only ever sees finished things.
 
 ## Where threads run
@@ -28,7 +28,7 @@ Cloud threads can run Godot headless and take real screenshots; the project uses
 
 ## Board and git, short version
 `CLAUDE.md` has the rules; the bits people forget:
-- Comment `Claimed — <agent>` before starting a card. Run `/housekeeping` before ticking a milestone ◆. Milestone ticks wait for Mike.
+- Set an issue In Progress and comment `Claimed — <agent>` before starting it. Owner is a label (Mike, Planning, Code, Cowork, Antigravity), not a title prefix. Put `THE-n` in the branch or PR title, and `Fixes THE-n` in the PR body. Run `/housekeeping` before completing a milestone project; completing it waits for Mike.
 - M7 (the slice) finished on 2026-12-11 with Mike playing it start to end on the pad. There is no M8 yet; Mike picks. Check the board before saying what is active.
 - Non-high-stakes work goes straight to main after the game imports clean and a probe runs clean. High stakes (Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board, deleting files or branches) wait for his yes. Cloud sessions can't delete remote branches; ask him.
 - Never merge or rebase a draft PR from another Claude, a collaborator or Antigravity until Mike has passed it. Such drafts go into themed batches, each on its own preview branch on current main, with a pass/fail/other checklist artifact covering the batch's open drafts.
@@ -75,7 +75,7 @@ Sims-style character speech. Tools: `tools/voice/build_banks.py`, `scripts/babbl
 Filmstro tracks are exported with Mike's skill `filmstro-stem-export` into `kept-assets\music\Filmstro\`. Three zips per track: bare name is neutral/low, "(1)" medium, "(2)" full power. Every Gisa zip's WAV is named "Gisa Percussion.wav", so trust the zip name. Renders are layered with `AudioStreamSynchronized`. The keep-the-band-awake minigame is on main (recipe in `recipes/music.md`).
 
 ## Antigravity
-Plan: `docs/plans/antigravity-offload.md`, rules in `AGENTS.md`. Grunt jobs with a written recipe only, on `antigravity/<card>` branches, draft PRs only, reviewed like any other drafts.
+Plan: `docs/plans/antigravity-offload.md`, rules in `AGENTS.md`. Grunt jobs with a written recipe only, on `antigravity/<issue>` branches, draft PRs only, reviewed like any other drafts.
 
 ## In flight on 2026-12-11 (stale quickly; the board is the truth)
 - Review page for PRs 86, 109, 110 and the band minigame, awaiting Mike's verdicts: https://claude.ai/artifact/XEew34Tz1V8QY4exoNwyAX. PR 110 conflicts with main.
@@ -94,7 +94,9 @@ Mike moves these through his own account's environment settings.
 | Network host `github.com` and `raw.githubusercontent.com` style release downloads | Godot Linux zip, big-lama weights |
 | Network host `blob.core.windows.net` (optional) | Download CI build artifacts from the cloud |
 | Meshy connector (official, new account) | 3D generation, rigging, animation |
-| Asana connector | The status board |
+| Linear connector (workspace ThePipster) | The status board |
+| Linear's GitHub integration (Linear settings, one-off) | PRs and branches show on issues; `Fixes THE-n` closes them |
+| Asana connector (optional) | Reading the M0 to M7 archive |
 | Claude in Chrome with the dedicated Pip profile | Flow, MimicPC, Filmstro; downloads go to `preprocessing\_inbox` |
 | Remote Control folder approval for the `Pip-ff7` repo folder and `kept-assets` | Running Godot and copying files on the PC |
 | GitHub access to `BaronVonDerpsalot/Pip-ff7` | Branches, PRs, CI |

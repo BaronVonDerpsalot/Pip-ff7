@@ -1,18 +1,27 @@
 # Recipe: the board and the tools around it
 
-Working with the Asana board and the browsers agents use to reach it. How the board is run is in `CLAUDE.md`.
+Working with the Linear board and the browsers agents use to reach it. How the board is run is in `CLAUDE.md`.
 
 ## Each account needs
 Mike works from two Claude accounts on one PC. Anything set up per account has to be set up in both, or agents in one account hit a wall the other doesn't. `/housekeeping` checks this list.
 - **The Pip FF7 Project** on claude.ai, with the instructions in `docs/planning.md` ("The Project's instructions") pasted exactly, and no project files.
 - **Project memory** off, or swept at each housekeeping (anything real moves into the repo, the rest is deleted).
-- **Connectors:** Asana (the board) and GitHub (Planning's clone). Others are optional and nothing in the project relies on them.
+- **Connectors:** Linear (the board), with the ThePipster workspace, and GitHub (Planning's clone). Asana only to read the M0 to M7 archive. Others are optional and nothing in the project relies on them.
 - **Claude in Chrome** signed in to that account, for `/occlusion` (MimicPC) and as the board's fallback.
 - **Claude Code** in the desktop app signed in, with sessions opened in `Pip-ff7/`.
 
 Artifacts don't need to open in both accounts: Mike moves their content between accounts by export (DECISIONS, 2026-11-27).
 
 Shared by both accounts already, because they live on the PC rather than the account: `~/.claude` (output style, rules, user skills), the local MCP servers (Ziva, Blender, Affinity, Meshy), the repo's `.claude/settings.json` (shared permissions, committed) and `.claude/settings.local.json` (this PC's extras, not committed). Connector tools are named by an ID that differs per account (`mcp__<id>__get_tasks`), so allow them in the local file, once per account, never in the committed one.
+
+## The Linear board
+- Workspace ThePipster, team THE: https://linear.app/thepipster/team/THE/all. Rules for running it are in `CLAUDE.md`, "The board".
+- Labels: the **Owner** group (Mike, Planning, Code, Cowork, Antigravity) and the **Area** group (Minigames, Creatures and world, Combat, Look and polish, Tools, Parking lot). Both groups are single-select, so an issue has at most one of each.
+- Statuses: Backlog (Later areas and Parking lot), Todo (active milestone or side track), In Progress (claimed), In Review, Done, Canceled, Duplicate.
+- Milestones and the side track are projects; the project description holds the "Done when". Side track on 2026-12-11: "Side track: Creature kit".
+- Reading the board: `list_issues` with `team: "THE"` plus `project`, `label` or `state`. Read comments with `list_comments`; `get_issue` leaves them out.
+- **GitHub link** (one-off, Mike in Linear): Settings → Integrations → GitHub → connect, and allow `BaronVonDerpsalot/Pip-ff7`. After that a branch or PR that names `THE-12` shows on the issue, and `Fixes THE-12` in a PR moves it to Done on merge.
+- **Archive:** the Asana project "Pip FF7" (id 1220489972903806, workspace HeadSmart Design) holds M0 to M7 and their comments. Every migrated issue links back to its Asana card. Read it with `get_tasks`, not `search_tasks` (search needs a paid plan). Don't add or tick cards there.
 
 ## Artifacts
 An artifact belongs to the account that published it. The other account can open it only once the owner shares it, and can't edit it unless both accounts are in the same claude.ai organization (on 2026-11-27, Claude Code could not open the Story Room at all). So nothing in an artifact may exist only there: its source, and anything people add to it, also lives in the repo, and either account can rebuild its own copy from that.
@@ -23,13 +32,9 @@ An artifact belongs to the account that published it. The other account can open
 | Pip Style Browser (retired 2026-12-08: the style is settled) | https://claude.ai/artifact/U1ST3JJsFgWyApv688VFpa | Claude Code | `tools/style_browser/` built the page; no longer updated |
 
 ## Gotchas
-- **Rename Asana sections with the connector's `update_project`** (2026-11-13, M1): its `rename_sections` option does it directly. It's a deferred tool, so search for it before concluding the connector can't; an earlier note here said it couldn't, which was wrong.
-- **If renaming a section in the browser, finish with Tab, not Enter** (2026-11-13, M0): Enter saved the name but also opened a new blank task under it, which Asana saved. Press Tab to leave the field, then check the task count hasn't changed.
-- **The two browsers sign in separately** (2026-11-13, M0): Claude in Chrome was not connected at first, and the built-in browser pane opened Asana's login page. When one browser fails, try the other, and expect the built-in one to need its own Asana sign-in.
-- **Update the ◆ card when a decision changes its "Done when"** (2026-11-13, M2): M2's card still said three directions a day after the eight-directions decision, and it was only caught when the milestone came up for sign-off. When a `DECISIONS.md` line changes what a milestone needs, edit that ◆ card's "Done when" in the same session.
-- **Win: the Asana connector reads the board directly** (2026-11-13, M2): with Chrome disconnected and the built-in browser stuck at sign-in, the Asana MCP tools (`get_project`, `get_tasks`, `add_comment`, `update_tasks`) read and updated the board in a few calls. When the board is needed, try the connector before either browser.
+- **The two browsers sign in separately** (2026-11-13, M0): Claude in Chrome was not connected at first, and the built-in browser pane opened Asana's login page. When one browser fails, try the other, and expect the built-in one to need its own sign-in.
+- **Update the milestone's "Done when" when a decision changes it** (2026-11-13, M2): M2's card still said three directions a day after the eight-directions decision, and it was only caught when the milestone came up for sign-off. When a `DECISIONS.md` line changes what a milestone needs, edit that milestone project's "Done when" in the same session.
 - **Shell deletes with a variable or glob get refused** (2026-11-20, M5): Claude Code's safety check refused `rm -f $D/*`, and a glob after `cd`. When clearing generated files, try removing them by exact name, or `"${D:?}"/name`, rather than a wildcard.
-- **Asana search needs a paid plan** (2026-11-20, M5): `search_tasks` failed with "payment_required". When looking for cards, try `get_tasks` on the project with `opt_fields=name,completed,memberships.section.name`, which lists every card with its section.
 - **The GitHub connector and the github plugin can be different accounts** (2026-11-22, M5): one had admin on the repo and the other only push and triage. When a GitHub action needs admin, or should come from a particular account, try `get_me` on the tool you're about to use first.
 - **A terminal opened before installing gh doesn't find it** (2026-11-22, M5): after `winget install GitHub.cli`, `gh` was "not recognized" in the already-open terminal and in Claude's shell. When a new install isn't found, open a new terminal, or call `& "C:\Program Files\GitHub CLI\gh.exe"`.
 - **A successful git push can show as a failure in PowerShell** (2026-11-22, M5): `git push` printed `941dc8c..5eaa8f8 main -> main`, but the PowerShell tool reported exit code 255, because git writes its progress to stderr. When a git command seems to fail there, read its output and `git status -sb` before retrying.
@@ -48,3 +53,6 @@ An artifact belongs to the account that published it. The other account can open
 - **Win: try a branch in a separate worktree** (2026-12-08, M6): `Pip-ff7` was on `pip-fart-action` with uncommitted work, so switching branches there could have mixed things up. When you need to play a branch on the PC, try `git worktree add --detach ..\Pip-ff7-<name> origin/<branch>` from `Pip-ff7`, then import it headless and open a second editor on it. Remove it with `git worktree remove` afterwards.
 - **`git worktree remove` fails with "Permission denied" while your shell is inside it** (2026-12-08, M6): git unregistered the worktree but left the folder behind. When removing a worktree, `cd` out of it first (and close its Godot window), or delete the empty folder afterwards.
 - **Another session may finish the work while a thread is offline** (2026-12-09, M7): the fart thread came back to a note saying the fart still needed Mike's yes, but a session on the PC had already merged PR 21 and ticked the card. When a thread picks work up after a gap, try checking main's `git log`, the PR and the card's comments first.
+- **`save_issue`'s `labels` replaces every label** (2026-12-11, board move): to hand an issue over, use `addLabels`/`removeLabels` (e.g. remove Code, add Mike) so the Area label survives.
+- **Underscores in Linear descriptions turn into italics** (2026-12-11, board move): `_part1.zip ... _00001_.png` came out as italic text with the underscores eaten. Put file names in backticks.
+- **The Linear connector's tools are deferred** (2026-12-11, board move): load them with ToolSearch (`select:mcp__Linear__save_issue,...`) in one call before concluding the board can't be reached.

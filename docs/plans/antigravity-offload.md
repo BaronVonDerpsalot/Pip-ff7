@@ -19,7 +19,7 @@ Mostly third-party write-ups, dated Sept to Nov 2026, plus Google's own docs pag
 - **Godot headless:** also just a shell command (`Godot_v4.7.2-stable_win64_console.exe --headless --import`, then a probe scene). Nothing in Antigravity blocks it, but it hasn't been tried here.
 
 ## Scope
-Antigravity runs as Mike's Google account on his PC. It doesn't touch the Asana board (no Asana MCP in phase 1) and never merges anything.
+Antigravity runs as Mike's Google account on his PC. It doesn't touch the board (no Linear connector in phase 1) and never merges anything.
 
 ## What goes to Antigravity
 Anything with a written recipe, a clear pass/fail check, and a cheap undo. Always on a branch, always a draft PR.
@@ -35,7 +35,7 @@ Anything with a written recipe, a clear pass/fail check, and a cheap undo. Alway
 | Running `--import`, tests and probes and reporting the result | Read-only |
 
 ## What stays with Claude
-- High-stakes work as already defined: Pip's Blender rig, LFS assets, `DECISIONS.md`, `CLAUDE.md`, the Asana board, deleting files or branches, anything touching main outside a probed merge.
+- High-stakes work as already defined: Pip's Blender rig, LFS assets, `DECISIONS.md`, `CLAUDE.md`, the board, deleting files or branches, anything touching main outside a probed merge.
 - First time through any tool, service or pipeline (no recipe yet). Writing the recipe is Claude's job, running it is Antigravity's.
 - Tricky debugging and design calls.
 - Judging by eye: Antigravity can make the sheet, but "does it look right" goes to Mike, not to either agent.
@@ -51,11 +51,11 @@ Keep `CLAUDE.md` as the single rulebook and don't copy it.
 5. `CLAUDE.md` reads "Claude agents" in places, so one line in it ("agents of other makes follow `AGENTS.md`") is needed. That's a `CLAUDE.md` edit and needs Mike's yes.
 
 ## Handoff
-1. A card is tagged for Antigravity on the Asana board. Prefix proposal: `[Antigravity]`, joining [Mike] [Planning] [Code] [Cowork]. Adding it is a board change that needs Mike's yes.
+1. An issue gets the Antigravity Owner label on the Linear board (the label exists since the 2026-12-11 move to Linear).
 2. Claude (Planning or Code) is the one who writes the card: recipe link, exact inputs, "Done when", and the model/tier note. Antigravity doesn't read the board in phase 1, so Mike pastes the card text into Antigravity as the prompt, or Claude writes a ready-to-paste `docs/plans/jobs/<card>.md`.
 3. Antigravity works on `antigravity/<card>`, runs the probe, and opens a draft PR with what it saw (screenshot or log) and anything odd.
 4. Review: the same path as the other account's drafts. Themed batches on a preview branch, checklist for Mike, merge only what he passes. Claude can do a first pass for the cheap checks (diff stays inside the card's files, imports clean, probe clean), then Mike plays.
-5. Claude ticks the card and comments `— Code`, because Antigravity doesn't own the board.
+5. Claude sets the issue Done and comments `— Code`, because Antigravity doesn't own the board.
 
 ## Risks
 - **Two agents on main.** Never allow Antigravity to push to main. Branch plus draft PR only, and its permission mode shouldn't be Turbo on Windows (no sandbox). On GitHub, the cheap guard is branch protection on main requiring a PR, but that's a repo setting and Mike's call.
