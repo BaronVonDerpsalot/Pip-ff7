@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_fungus_shadow_day_01/r12_d_fungus_shadow_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r12_d_fungus_shadow_day_01/r12_d_fungus_shadow_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R12DFungusShadowDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 731.0
+far_height = 116.9
+near_y = 1075.0
+near_height = 224.6
+metadata/bulk = true
+metadata/story_id = "r12_d_fungus_shadow_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(380, 886)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(106, 767, 117, 785, 144, 786, 159, 797, 152, 810, 156, 836, 128, 847, 128, 866, 144, 859, 161, 869, 177, 864, 204, 892, 222, 875, 245, 876, 251, 883, 252, 901, 261, 923, 277, 930, 287, 926, 282, 913, 284, 902, 300, 890, 311, 873, 298, 859, 296, 849, 303, 840, 322, 836, 353, 856, 363, 881, 384, 888, 392, 896, 399, 922, 381, 938, 383, 947, 413, 950, 427, 940, 435, 946, 438, 958, 458, 955, 478, 985, 506, 995, 522, 989, 522, 981, 513, 968, 512, 953, 524, 945, 525, 937, 499, 919, 479, 888, 458, 878, 439, 876, 432, 880, 427, 893, 408, 892, 398, 881, 404, 866, 382, 850, 384, 836, 354, 826, 350, 807, 324, 793, 322, 776, 326, 760, 341, 751, 351, 735, 351, 722, 345, 714, 306, 714, 302, 717, 301, 737, 277, 746, 254, 727, 252, 712, 233, 711, 220, 723, 181, 729, 152, 740, 152, 754, 147, 759)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="left" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(106, 737, 162, 737, 162, 870, 106, 870)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r12_d_ferry_crossing_afternoon_01.tscn"
+to_entry = &"top"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="left" type="Marker2D" parent="Entries"]
+position = Vector2(272, 803)
+script = ExtResource("9_entry")
+facing = Vector2(1, 0)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

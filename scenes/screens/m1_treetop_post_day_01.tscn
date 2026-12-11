@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/m1_treetop_post_day_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/m1_treetop_post_day_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_1.png" id="auto_leaves_1"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_2.png" id="auto_leaves_2"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_3.png" id="auto_leaves_3"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_4.png" id="auto_leaves_4"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_5.png" id="auto_leaves_5"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_6.png" id="auto_leaves_6"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_7.png" id="auto_leaves_7"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_8.png" id="auto_leaves_8"]
+[ext_resource type="Texture2D" path="res://assets/screens/m1_treetop_post_day_01/auto/m1_treetop_post_day_01_leaves_9.png" id="auto_leaves_9"]
+
+[node name="M1TreetopPostDay01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 2021.0
+far_height = 260.0
+near_y = 1075.0
+near_height = 260.0
+metadata/bulk = true
+metadata/story_id = "m1_treetop_post_day_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(982, 2574)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Auto_leaves_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(620, 154)
+texture = ExtResource("auto_leaves_1")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(70, 238)
+texture = ExtResource("auto_leaves_2")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1272, 452)
+texture = ExtResource("auto_leaves_3")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1267, 567)
+texture = ExtResource("auto_leaves_4")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(659, 1058)
+texture = ExtResource("auto_leaves_5")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(1293, 1353)
+texture = ExtResource("auto_leaves_6")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(515, 1663)
+texture = ExtResource("auto_leaves_7")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(730, 1810)
+texture = ExtResource("auto_leaves_8")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="Auto_leaves_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1281, 1905)
+texture = ExtResource("auto_leaves_9")
+centered = false
+script = ExtResource("occ_script")
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(999, 2002, 994, 2009, 990, 2040, 930, 2081, 894, 2123, 876, 2181, 876, 2218, 852, 2235, 843, 2250, 779, 2260, 753, 2290, 731, 2293, 723, 2301, 716, 2317, 714, 2345, 691, 2376, 673, 2434, 646, 2464, 645, 2488, 654, 2493, 674, 2494, 703, 2490, 711, 2496, 705, 2553, 710, 2556, 721, 2551, 732, 2561, 730, 2572, 715, 2592, 715, 2601, 731, 2620, 734, 2649, 745, 2672, 746, 2685, 759, 2700, 1245, 2700, 1254, 2689, 1280, 2682, 1305, 2691, 1312, 2677, 1310, 2666, 1291, 2647, 1283, 2632, 1267, 2626, 1262, 2611, 1245, 2597, 1232, 2564, 1237, 2553, 1261, 2556, 1270, 2547, 1253, 2470, 1229, 2443, 1199, 2438, 1187, 2429, 1177, 2339, 1118, 2272, 1113, 2246, 1124, 2237, 1123, 2224, 1093, 2151, 1098, 2140, 1111, 2137, 1109, 2114, 1082, 2085, 1039, 2064, 1018, 2037, 1017, 2006, 1010, 2001)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(733, 2644, 1313, 2644, 1313, 2700, 733, 2700)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/m1_low_branches_day_01.tscn"
+to_entry = &"right"
+metadata/guess = true
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1023, 2534)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

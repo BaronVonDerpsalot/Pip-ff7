@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_blocked_afternoon_01/r23_b_tunnel_blocked_afternoon_01_depth.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/r23_b_tunnel_blocked_afternoon_01/r23_b_tunnel_blocked_afternoon_01_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ_script"]
+[ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="R23BTunnelBlockedAfternoon01" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 545.0
+far_height = 33.7
+near_y = 1075.0
+near_height = 153.5
+metadata/bulk = true
+metadata/story_id = "r23_b_tunnel_blocked_afternoon_01"
+metadata/proposal = false
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(944, 991)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1740, 889, 1733, 860, 1702, 864, 1668, 851, 1666, 839, 1673, 820, 1687, 803, 1679, 787, 1672, 784, 1611, 814, 1595, 830, 1593, 850, 1587, 857, 1567, 861, 1548, 872, 1548, 877, 1568, 897, 1563, 909, 1545, 916, 1532, 914, 1517, 900, 1518, 883, 1503, 888, 1499, 898, 1512, 927, 1506, 942, 1475, 942, 1387, 974, 1360, 961, 1346, 946, 1314, 954, 1311, 962, 1317, 975, 1293, 1008, 1205, 1040, 1185, 1065, 1153, 1061, 1142, 1047, 1176, 1019, 1175, 1007, 1160, 997, 1137, 998, 1075, 987, 1071, 978, 1082, 968, 1088, 952, 1064, 944, 1051, 934, 1052, 927, 1067, 911, 1034, 908, 1021, 899, 1022, 893, 1050, 870, 1078, 885, 1103, 917, 1122, 916, 1133, 910, 1138, 901, 1136, 895, 1117, 894, 1100, 887, 1094, 876, 1109, 859, 1089, 849, 1080, 835, 1066, 834, 1058, 828, 1065, 816, 1083, 805, 1084, 792, 1044, 785, 1036, 779, 1037, 773, 1059, 751, 1072, 752, 1078, 748, 1067, 733, 1067, 719, 1043, 700, 995, 686, 976, 668, 976, 656, 981, 650, 1020, 636, 1032, 624, 1031, 612, 1035, 607, 1060, 610, 1072, 602, 1071, 594, 1058, 582, 1057, 563, 1038, 548, 1041, 531, 1023, 525, 929, 526, 892, 536, 896, 550, 878, 565, 877, 575, 892, 593, 894, 602, 880, 626, 859, 625, 854, 638, 898, 664, 896, 680, 905, 687, 906, 701, 921, 721, 913, 727, 862, 737, 863, 747, 869, 753, 894, 753, 903, 758, 904, 764, 889, 778, 861, 788, 820, 811, 823, 819, 847, 833, 854, 851, 841, 859, 793, 864, 783, 889, 792, 896, 830, 896, 838, 906, 830, 912, 804, 915, 803, 930, 767, 955, 755, 956, 730, 946, 613, 940, 541, 948, 524, 938, 503, 933, 495, 925, 493, 916, 505, 901, 484, 886, 437, 874, 432, 877, 427, 893, 412, 893, 399, 882, 405, 865, 393, 853, 392, 839, 362, 821, 318, 773, 296, 761, 196, 686, 178, 707, 143, 703, 128, 710, 133, 737, 167, 754, 167, 763, 162, 768, 116, 753, 100, 759, 116, 788, 150, 798, 148, 813, 157, 850, 184, 847, 207, 819, 226, 824, 232, 832, 231, 843, 192, 861, 194, 891, 201, 895, 216, 889, 220, 875, 233, 863, 250, 864, 256, 872, 254, 896, 263, 906, 269, 925, 279, 922, 279, 906, 304, 888, 300, 878, 302, 848, 321, 838, 353, 855, 361, 874, 362, 891, 371, 897, 387, 897, 392, 916, 426, 937, 434, 962, 460, 959, 468, 975, 484, 989, 504, 986, 515, 965, 536, 951, 546, 960, 547, 971, 564, 978, 574, 996, 594, 1009, 728, 1016, 746, 1011, 763, 997, 778, 1004, 788, 1022, 781, 1036, 760, 1047, 703, 1052, 696, 1070, 698, 1080, 1316, 1080, 1320, 1072, 1498, 1009, 1520, 991, 1535, 988, 1549, 966, 1553, 935, 1562, 926, 1574, 926, 1591, 945, 1607, 947, 1624, 921, 1635, 914, 1654, 929, 1656, 940, 1668, 955, 1681, 942, 1698, 936, 1703, 928, 1703, 908, 1717, 890)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="bottom" type="Polygon2D" parent="Exits"]
+color = Color(0.2, 0.5, 1, 0.4)
+polygon = PackedVector2Array(696, 1024, 1458, 1024, 1458, 1080, 696, 1080)
+script = ExtResource("8_exit")
+to_screen = "res://scenes/screens/r23_b_tunnel_midday_01.tscn"
+to_entry = &"top"
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="bottom" type="Marker2D" parent="Entries"]
+position = Vector2(1067, 911)
+script = ExtResource("9_entry")
+facing = Vector2(0, -1)
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.15

@@ -15,6 +15,7 @@ How to write the world's background copy (NPC small talk, lootable lore books, s
   - `copy`: `dialogue`, `bark`, `sign`, `book`, `item`, `narration` or `ui`.
   - `repeat`: `once`, `always` or `cycle` (one line per go, in turn: barks).
   - Conditions go on each line's `cond`, in the scene-line flag syntax.
+  - Give every line a short `k` that is unique across your whole batch file (e.g. `bk03p2`), so lines never collide on import.
 - Typical shapes: a bark set is `talk` / `bark` / `cycle`, speaker the NPC's entry id. A book is `read` / `book` / `always`, one line per page, speaker empty. A sign is `read` / `sign`. Examine text is `examine` / `narration`. A pickup is `pickup` / `item`.
 - A speaking NPC who isn't in the bible yet gets a new `entries` character with `minor: true`, a `place`, and a `hook` (`affiliation`, `belief`, `obsession`, `hobby` or `grudge`), like Fennick Glissade or Mr Teeterlow.
 
@@ -27,6 +28,7 @@ Read `docs/story/START-HERE.md` and the rules section of `story-all.md` first. T
 - No new in-jokes, and no real-world references.
 - The murk: say nothing that confirms or adds to the murk being in charge. Only the three canon hints exist in Pip 2.
 - Pip 2's ice cream: the marsh folk are wary of the tubs. Nobody counts them or calls them "ours" yet, except the canon first counted scoop.
+- Mystery screens (spec `mystery: true`): examine text describes and hints, never explains. Rumours about a mystery are bark sets placed on nearby screens, from generic speakers (a faction id such as `marsh_folk_of_monarchs_wallow` or `court_of_bubble_readers`), contradicting each other. No NPC stands on the mystery screen itself.
 - Squirrels are never dangerous. Bessie is never played for laughs. Shrooms never explain themselves.
 - Who reads lore books to Pip is not settled, so book lines are narration with an empty speaker.
 - Lore tone: grand, mock-solemn, played straight, with a hint of the ridiculous. Dated "before the Third Unspooling".
