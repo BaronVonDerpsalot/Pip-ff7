@@ -16,6 +16,22 @@ var shut_lids := {}
 ## A passing blink, 0 open to 1 shut, and each lid bone's rotation at its most shut (PipLive3D drives it at random).
 var blink := 0.0
 var blink_lids := {}
+## Standing idle life (PipLive3D drives these): 0 to 1 how much applies (0 while he moves), breath 0 to 1 and back
+## each breath, weight -1 (on his right foot) to 1 (left), shuffle a short 0 to 1 and back wiggle.
+var life := 0.0
+var breath_cycle := 0.0
+var weight := 0.0
+var shuffle := 0.0
+var shuffle_dir := 1.0
+
+## Degrees and model units. All small on purpose: it should read as alive, not as a dance.
+const BREATH_CHEST := -1.4
+const BREATH_SPINE := -0.5
+const BREATH_RISE := 0.006
+const WEIGHT_SLIDE := 0.022
+const WEIGHT_ROLL := 1.6
+const WEIGHT_COUNTER := 1.3
+const SHUFFLE_YAW := 2.2
 
 ## How far his hips drop to sit (model units; his hips stand 0.91 above his feet).
 const SIT_DROP := 0.62
@@ -45,6 +61,9 @@ func _process_modification() -> void:
 			var eye := skeleton.find_bone(lid)
 			if eye >= 0:
 				skeleton.set_bone_pose_rotation(eye, skeleton.get_bone_pose_rotation(eye).slerp(blink_lids[lid], blink * (1.0 - doze)))
+	var f := life * (1.0 - maxf(sit, maxf(lie, sink)))
+	if f > 0.0:
+		_idle_life(skeleton, f)
 	if (sit <= 0.0 and lie <= 0.0 and sink <= 0.0 and doze <= 0.0):
 		return
 	var hips := skeleton.find_bone("hips")
@@ -73,12 +92,40 @@ func _process_modification() -> void:
 		_pitch(skeleton, "jaw", SNORE_JAW * breath)
 
 
+## Breathing, weight on one foot and the odd shuffle, as small offsets on the idle pose.
+func _idle_life(skeleton: Skeleton3D, f: float) -> void:
+	var hips := skeleton.find_bone("hips")
+	if hips < 0:
+		return
+	var breath := sin(breath_cycle * PI)
+	var w := weight * f
+	var yaw := shuffle_dir * SHUFFLE_YAW * sin(shuffle * PI) * f
+	var roll := Quaternion(Vector3.BACK, deg_to_rad(WEIGHT_ROLL * w))
+	var turn := Quaternion(Vector3.UP, deg_to_rad(yaw))
+	skeleton.set_bone_pose_rotation(hips, turn * roll * skeleton.get_bone_pose_rotation(hips))
+	var at := skeleton.get_bone_pose_position(hips)
+	at.x += WEIGHT_SLIDE * w
+	at.y += BREATH_RISE * breath * f - 0.004 * absf(w)
+	skeleton.set_bone_pose_position(hips, at)
+	_turn(skeleton, "spine", Vector3.BACK, -WEIGHT_COUNTER * w)
+	_turn(skeleton, "spine", Vector3.UP, -yaw * 0.6)
+	_turn(skeleton, "head", Vector3.BACK, -WEIGHT_COUNTER * 0.5 * w)
+	_turn(skeleton, "head", Vector3.UP, -yaw * 0.5)
+	_pitch(skeleton, "chest", BREATH_CHEST * breath * f)
+	_pitch(skeleton, "spine", BREATH_SPINE * breath * f)
+
+
 ## Turns a bone about the skeleton's left-right axis (through the bone's own head), whatever its parents did.
 func _pitch(skeleton: Skeleton3D, bone_name: String, degrees: float) -> void:
+	_turn(skeleton, bone_name, Vector3.RIGHT, degrees)
+
+
+## The same about any skeleton axis.
+func _turn(skeleton: Skeleton3D, bone_name: String, axis: Vector3, degrees: float) -> void:
 	var bone := skeleton.find_bone(bone_name)
 	if bone < 0 or is_zero_approx(degrees):
 		return
 	var parent := skeleton.get_bone_parent(bone)
 	var up := skeleton.get_bone_global_pose(parent).basis.get_rotation_quaternion() if parent >= 0 else Quaternion.IDENTITY
-	var turn := Quaternion(Vector3.RIGHT, deg_to_rad(degrees))
+	var turn := Quaternion(axis, deg_to_rad(degrees))
 	skeleton.set_bone_pose_rotation(bone, (up.inverse() * turn * up) * skeleton.get_bone_pose_rotation(bone))

@@ -191,6 +191,7 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_play(FART_CLIP, minf(floorf(_time * FART_FPS) / FART_FPS, clip_length(FART_CLIP)))
 		_boil(floorf(_time * FPS["idle"] / BOIL_EVERY))
 		_tick_blink(delta, false)
+		_tick_life(delta, false)
 		_ease_rest(delta)
 		return
 	var clip := "pip_idle" if gait == "idle" or gait == "fart" else "pip_walk"
@@ -202,6 +203,7 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	_play(clip, floorf(_time) / CLIP_FPS)
 	_boil(floorf(_time / BOIL_EVERY))
 	_tick_blink(delta, true)
+	_tick_life(delta, gait == "idle")
 	_ease_rest(delta)
 
 
@@ -286,6 +288,47 @@ func _hold_lids_open() -> void:
 			var open: Quaternion = idle.track_get_key_value(track, 0)
 			for k in idle.track_get_key_count(track):
 				idle.track_set_key_value(track, k, open)
+
+
+## Standing idle: a slow breath, his weight drifting from foot to foot every several seconds, and now and then a
+## quick little shuffle. All of it is tiny offsets in PipRestPose and fades out while he moves.
+const BREATH_SECONDS := 4.2
+const WEIGHT_EVERY_MIN := 5.0
+const WEIGHT_EVERY_MAX := 11.0
+const SHUFFLE_EVERY_MIN := 9.0
+const SHUFFLE_EVERY_MAX := 20.0
+const SHUFFLE_SECONDS := 0.45
+
+var _weight_goal := 0.0
+var _weight_in := 6.0
+var _shuffle_in := 12.0
+var _shuffle_t := -1.0
+
+
+func _tick_life(delta: float, idling: bool) -> void:
+	if _rest_pose == null:
+		return
+	var r := _rest_pose
+	r.life = move_toward(r.life, 1.0 if idling else 0.0, delta / 0.6)
+	r.breath_cycle = fmod(r.breath_cycle + delta / BREATH_SECONDS, 1.0)
+	if idling:
+		_weight_in -= delta
+		if _weight_in <= 0.0:
+			_weight_in = randf_range(WEIGHT_EVERY_MIN, WEIGHT_EVERY_MAX)
+			_weight_goal = clampf(-signf(_weight_goal if _weight_goal != 0.0 else randf() - 0.5) * randf_range(0.6, 1.0), -1.0, 1.0)
+		_shuffle_in -= delta
+		if _shuffle_in <= 0.0 and _shuffle_t < 0.0:
+			_shuffle_t = 0.0
+			_shuffle_in = randf_range(SHUFFLE_EVERY_MIN, SHUFFLE_EVERY_MAX)
+			r.shuffle_dir = 1.0 if randf() < 0.5 else -1.0
+			_weight_goal = -_weight_goal if randf() < 0.5 else _weight_goal
+	r.weight = lerpf(r.weight, _weight_goal, 1.0 - exp(-delta * 1.2))
+	if _shuffle_t >= 0.0:
+		_shuffle_t += delta
+		r.shuffle = _shuffle_t / SHUFFLE_SECONDS
+		if _shuffle_t >= SHUFFLE_SECONDS:
+			_shuffle_t = -1.0
+			r.shuffle = 0.0
 
 
 ## Seconds between blinks (random in this range), the chance a blink is followed by a quick second one, and
