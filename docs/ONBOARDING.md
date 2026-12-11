@@ -1,6 +1,6 @@
 # Onboarding: what any Claude needs that isn't in the other docs
 
-Written 2026-12-11 so the second Claude account (and any new agent) starts level with the first. It holds working notes and pointers, not decisions. Where it disagrees with `CLAUDE.md`, `docs/BRIEF.md` or `docs/DECISIONS.md`, they win. Facts here can go stale: check the recipe it points to before relying on one. Status lives on the board, never here.
+Written 2026-12-11 so a second Claude, a collaborator or any new agent starts level with whoever came before. It holds working notes and pointers, not decisions. Where it disagrees with `CLAUDE.md`, `docs/BRIEF.md` or `docs/DECISIONS.md`, they win. Facts here can go stale: check the recipe it points to before relying on one. Status lives on the board, never here.
 
 **No secrets are written here, only their names.** Values travel through each account's own environment settings, never the repo.
 
@@ -31,9 +31,9 @@ Cloud threads can run Godot headless and take real screenshots; the project uses
 - Comment `Claimed — <agent>` before starting a card. Run `/housekeeping` before ticking a milestone ◆. Milestone ticks wait for Mike.
 - M7 (the slice) finished on 2026-12-11 with Mike playing it start to end on the pad. There is no M8 yet; Mike picks. Check the board before saying what is active.
 - Non-high-stakes work goes straight to main after the game imports clean and a probe runs clean. High stakes (Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board, deleting files or branches) wait for his yes. Cloud sessions can't delete remote branches; ask him.
-- Never merge or rebase a draft PR from the other account or from Antigravity until Mike has passed it. Such drafts go into themed batches, each on its own preview branch on current main, with a pass/fail/other checklist artifact covering the batch's open drafts.
+- Never merge or rebase a draft PR from another Claude, a collaborator or Antigravity until Mike has passed it. Such drafts go into themed batches, each on its own preview branch on current main, with a pass/fail/other checklist artifact covering the batch's open drafts.
 - Slice first: when work beyond the current milestone is proposed, flag once that it is building ahead, then do what he picks.
-- To see what the other account is doing, check open PRs (`gh api repos/BaronVonDerpsalot/Pip-ff7/pulls`), not just `git log`.
+- To see what another agent is doing, check open PRs (`gh api repos/BaronVonDerpsalot/Pip-ff7/pulls`), not just `git log`.
 
 ## Reviews
 When Mike has to check or pick visual things (screens, paintings, models, links), show pictures, not file names or ids. Put each review on one standalone artifact page with numbered items and images, so he can talk it through in a voice chat in an ordinary Claude tab. For every PR or item, say what to check and exactly which files or scenes to open and how (for example `git pull`, open `scenes/x.tscn`, press F6). He brings the verdicts back.
@@ -75,7 +75,7 @@ Sims-style character speech. Tools: `tools/voice/build_banks.py`, `scripts/babbl
 Filmstro tracks are exported with Mike's skill `filmstro-stem-export` into `kept-assets\music\Filmstro\`. Three zips per track: bare name is neutral/low, "(1)" medium, "(2)" full power. Every Gisa zip's WAV is named "Gisa Percussion.wav", so trust the zip name. Renders are layered with `AudioStreamSynchronized`. The keep-the-band-awake minigame is on main (recipe in `recipes/music.md`).
 
 ## Antigravity
-Plan: `docs/plans/antigravity-offload.md`, rules in `AGENTS.md`. Grunt jobs with a written recipe only, on `antigravity/<card>` branches, draft PRs only, reviewed like the other account's drafts.
+Plan: `docs/plans/antigravity-offload.md`, rules in `AGENTS.md`. Grunt jobs with a written recipe only, on `antigravity/<card>` branches, draft PRs only, reviewed like any other drafts.
 
 ## In flight on 2026-12-11 (stale quickly; the board is the truth)
 - Review page for PRs 86, 109, 110 and the band minigame, awaiting Mike's verdicts: https://claude.ai/artifact/XEew34Tz1V8QY4exoNwyAX. PR 110 conflicts with main.
