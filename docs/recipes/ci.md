@@ -9,10 +9,10 @@ What runs on GitHub by itself, where to see it, and how to change it. Why it onl
 - `.github/actions/godot/action.yml` downloads Godot and only the templates the presets use from the godot-builds GitHub release, checks them against `SHA512-SUMS.txt`, and caches both.
 
 ## Rules it keeps
-- **Reports, never blocks.** No branch protection, no required checks. Both accounts push straight to main; a red cross is a note, not a gate. Don't add required checks without Mike's yes.
+- **Reports, never blocks.** No branch protection, no required checks. Both accounts push straight to main; a red cross is a note, not a gate. Don't add required checks without the user's yes.
 - **Cheap on minutes.** The repo is private, so runs come out of the free monthly minutes. Tests run everywhere because they're cheap; builds only on main, path-filtered. A newer push to the same branch cancels the older run.
 - **No LFS.** Checkout uses `lfs: false`. The repo has no LFS files today, and fetching `.ogv` loops would burn the ~1 GB/month free LFS bandwidth. If a test ever needs an LFS file, fetch only that path (`git lfs pull --include=<path>`) and say why in the workflow.
-- **The phone link isn't CI's job.** CI can't publish a Claude artifact. A thread that republishes it builds with `tools/build/build.sh` and runs `tools/build/web_to_artifact.py` as in `recipes/delivery.md` (see the gotcha on downloads below). Mike can download either build from the run's page on github.com (Actions, Builds, the run, Artifacts).
+- **The phone link isn't CI's job.** CI can't publish a Claude artifact. A thread that republishes it builds with `tools/build/build.sh` and runs `tools/build/web_to_artifact.py` as in `recipes/delivery.md` (see the gotcha on downloads below). The user can download either build from the run's page on github.com (Actions, Builds, the run, Artifacts).
 
 ## Changing it
 - New tests need nothing here: any `tests/test_*.gd` is picked up.

@@ -1,6 +1,6 @@
 extends Node2D
 ## Fart mirage (Later: Look and polish): when Pip farts, a patch of heat haze billows up from him and bends
-## the painting behind it, with two smaller wisps trailing it, then thins out. With `over_characters` (on: Mike's
+## the painting behind it, with two smaller wisps trailing it, then thins out. With `over_characters` (on: the user's
 ## pick, 9 Dec) it draws over everything and bends Pip and the mole too; off, it lives under World at y 0, so the
 ## y-sort draws it before the characters and it bends only the painting. A trial: off when the screen loads
 ## (`enabled`), F9 turns it on and off; Q (fart) sets it off.

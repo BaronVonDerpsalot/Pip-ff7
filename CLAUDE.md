@@ -15,7 +15,9 @@ The engine is Godot 4.7, scripted in GDScript. It is newer than most examples on
 ## Who works here
 Agents that aren't Claude (Antigravity) follow `AGENTS.md`, which points back here, and only open draft PRs (`docs/plans/antigravity-offload.md`).
 
-Mike works on this from two Claude accounts (DECISIONS, 2026-11-20). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from either account is Mike's yes. Older comments and log lines that say Mark mean Mike. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
+The user works on this from two Claude accounts (DECISIONS, 2026-11-20). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from either account is the user's yes. Older comments and log lines that name the owner (the user or the user) mean the user. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
+
+Never write the owner's personal names in the repo, the board or commits: say "the user". (The Linear Owner label is `User`.)
 
 The Planning agent (each account's claude.ai Project) also follows `docs/planning.md`.
 
@@ -26,7 +28,7 @@ The Planning agent (each account's claude.ai Project) also follows `docs/plannin
 4. `docs/ONBOARDING.md`: PC and cloud setup, money rules, model policy, access to set up. Skim it if you are new here.
 
 ## One home per fact
-- Scope: `docs/BRIEF.md`. Changes only when Mike has said yes.
+- Scope: `docs/BRIEF.md`. Changes only when the user has said yes.
 - Decisions: `docs/DECISIONS.md`. Append one dated line; never rewrite.
 - How-to and gotchas: `docs/recipes/`. At the end of a session, run `/reflect` to turn the session's snags and wins into gotchas there.
 - Status: the board, and nowhere else. Don't write status into any file.
@@ -34,28 +36,28 @@ If you are about to write a fact that already lives somewhere, link to it instea
 
 ## The board
 - Linear: workspace ThePipster, team THE (https://linear.app/thepipster/team/THE/all), through the Linear connector. The Asana "Pip FF7" project is a read-only archive of M0 to M7 (DECISIONS, 2026-12-11). How-to and gotchas: `docs/recipes/board-and-tools.md`.
-- Milestones (M8 on) and the side track are Linear projects. The project description holds its "Done when", which Mike can check by looking or playing, and the milestones it needs. The Later sections and the Parking lot are Area labels on Backlog issues with no project.
+- Milestones (M8 on) and the side track are Linear projects. The project description holds its "Done when", which the user can check by looking or playing, and the milestones it needs. The Later sections and the Parking lot are Area labels on Backlog issues with no project.
 - One milestone is active at a time: its project is In Progress. Issues exist only for the active milestone and the active side track (in their project, Todo). Work only on those.
-- An issue is one outcome. Its owner is its Owner label: Mike, Planning, Code, Cowork or Antigravity. Say what it's blocked by in its description.
+- An issue is one outcome. Its owner is its Owner label: User, Planning, Code, Cowork or Antigravity. Say what it's blocked by in its description.
 - Before starting an issue, check nobody has claimed it, then set it In Progress and comment `Claimed — <agent>`. Never start without the claim: the other account's agents can't see your chat. When done, comment what you did and what you saw, then set it Done.
 - Name the issue in the work: put its id (e.g. `THE-12`) in the branch name or PR title, and `Fixes THE-12` in the PR body when merging should close it. Linear's GitHub link then shows the PR on the issue.
-- Blocked on a person: comment the question and swap the Owner label to Mike.
+- Blocked on a person: comment the question and swap the Owner label to User.
 - Work outside the slice: one Backlog issue with the nearest Area label, no project, no "Done when" or order, and don't develop it. Unsorted ideas and small things the active milestone might want: Area label Parking lot. Then carry on.
-- One side track may run beside the active milestone: a named piece of work Mike pulls from a Later area, as its own project with a "Done when". It never gates a milestone or the slice. Pulling work in needs Mike's yes and a `DECISIONS.md` line. When it closes, its open issues go back to Backlog with their Area label. A Later area becomes a milestone only after the slice ships.
-- A milestone project is completed only when Mike has said he's seen its "Done when". Before that, run `/housekeeping`. Then the next milestone whose needs are all done becomes the In Progress project, and its issues get created.
+- One side track may run beside the active milestone: a named piece of work the user pulls from a Later area, as its own project with a "Done when". It never gates a milestone or the slice. Pulling work in needs the user's yes and a `DECISIONS.md` line. When it closes, its open issues go back to Backlog with their Area label. A Later area becomes a milestone only after the slice ships.
+- A milestone project is completed only when the user has said he's seen its "Done when". Before that, run `/housekeeping`. Then the next milestone whose needs are all done becomes the In Progress project, and its issues get created.
 - Sign every comment with the agent, e.g. `— Code`, `— Planning`. No account name: commits carry a `Claude-Session:` link, which opens only from the account that made them.
 
 ## Staying on course
-- Asked for something outside the active milestone and the side track: say so once and ask whether to file it in a Later section, pull it into the side track, or swap the milestone. Then do what Mike chooses.
-- Changing direction (engine, art style, scope, the slice) is its own step that needs Mike's yes: say what it invalidates, update the brief, log the decision and re-plan the board before any other work.
+- Asked for something outside the active milestone and the side track: say so once and ask whether to file it in a Later section, pull it into the side track, or swap the milestone. Then do what the user chooses.
+- Changing direction (engine, art style, scope, the slice) is its own step that needs the user's yes: say what it invalidates, update the brief, log the decision and re-plan the board before any other work.
 
 ## Done means
-You ran it, looked at the result, and said on the issue what you saw. For game work that means running the scene (Ziva's `run_scene`, with inputs if it needs walking) and looking at the screenshot, not just checking the code parses. For anything a person has to judge by eye or by feel, the issue goes to them (Owner label Mike) instead of being set Done.
+You ran it, looked at the result, and said on the issue what you saw. For game work that means running the scene (Ziva's `run_scene`, with inputs if it needs walking) and looking at the screenshot, not just checking the code parses. For anything a person has to judge by eye or by feel, the issue goes to them (Owner label the user) instead of being set Done.
 
 ## Commits
 - Pull before you start. Commit and push when an issue's work is done, before setting it Done.
-- Work goes straight to main, with no waiting for review. A session working on its own branch, as cloud threads do, merges it into main itself (one squashed commit, or squash-merge its PR) once the game imports clean and a probe of what changed runs clean; in the cloud, see "cloud threads can get Godot from GitHub" in `recipes/godot.md`. Mike pulls main and plays, and anything he doesn't like is reverted on his say-so. Merging isn't Done: an issue he has to judge by eye or feel still goes to him.
-- High-stakes changes wait for Mike's explicit yes before they reach main: Pip's Blender rig, LFS assets, rewriting `docs/DECISIONS.md` or the board, and deleting branches or files (beyond files the change itself replaces).
+- Work goes straight to main, with no waiting for review. A session working on its own branch, as cloud threads do, merges it into main itself (one squashed commit, or squash-merge its PR) once the game imports clean and a probe of what changed runs clean; in the cloud, see "cloud threads can get Godot from GitHub" in `recipes/godot.md`. The user pulls main and plays, and anything he doesn't like is reverted on his say-so. Merging isn't Done: an issue he has to judge by eye or feel still goes to him.
+- High-stakes changes wait for the user's explicit yes before they reach main: Pip's Blender rig, LFS assets, rewriting `docs/DECISIONS.md` or the board, and deleting branches or files (beyond files the change itself replaces).
 - One outcome per commit, and the message says the outcome. A DECISIONS line goes in with the doc it changes, never with unrelated work.
 - Stage files by name after checking `git status`. Never `git add -A` or `git add .`.
 - Nothing is left uncommitted at the end of a session: commit it, or say on the issue what's left and why.

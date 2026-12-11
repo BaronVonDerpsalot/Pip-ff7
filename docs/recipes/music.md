@@ -25,7 +25,7 @@ Gisa (`assets/music/gisa/`) is a Filmstro track exported as four instrument stem
 - Its downbeat is unmeasured, as Olympus's was: `first_beat` is 0. Nothing in the minigame waits on the bar.
 
 ## Making the loops again
-1. Export each state from Filmstro as WAV (48 kHz stereo). Filmstro names every export "Ambient", so rename them as they come out. Keep the WAVs and the licence PDF in `../kept-assets/music/olympus/`, never in the repo (the licence names Mike).
+1. Export each state from Filmstro as WAV (48 kHz stereo). Filmstro names every export "Ambient", so rename them as they come out. Keep the WAVs and the licence PDF in `../kept-assets/music/olympus/`, never in the repo (the licence names the user).
 2. Check the four are the same length; `make_loops.py` refuses if not.
 3. `python tools/music/make_loops.py ambient.wav uneasy.wav alert.wav full.wav assets/music/olympus` (needs numpy and ffmpeg). Vorbis q5 gives about 1 MB per state.
 4. The `.import` files set `loop=true`, `bpm=62`, `beat_count=64`; `Music` also sets `loop` in code, so a reimport can't break it.

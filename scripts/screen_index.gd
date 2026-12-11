@@ -1,6 +1,6 @@
 extends Control
 ## A list of every bulk screen (tools/screens/build_bulk.py writes scenes/screens/index.tscn). Run it with F6 and
-## pick a screen to walk it; proposals Mike hasn't signed off are marked. Esc on a bulk screen comes back here.
+## pick a screen to walk it; proposals the user hasn't signed off are marked. Esc on a bulk screen comes back here.
 
 @export var screens: PackedStringArray = []
 

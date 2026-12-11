@@ -5,15 +5,15 @@ Since 2026-12-08 stills are painted on ComfyUI, not in Flow (DECISIONS: modern G
 ## Accounts
 Image generation is free but rate-capped per account, so work is spread across five, known by suffix: hsd, m35, wgv6, wgv7, wgv8. Each has its own Flow project. Which address each suffix is: `../kept-assets/flow-accounts.md` (outside git, since the repo is public).
 
-Before generating, confirm the active account by clicking the username at the top right of Flow. Never trust the user number in the URL. If you can't confirm it, stop and ask Mike.
+Before generating, confirm the active account by clicking the username at the top right of Flow. Never trust the user number in the URL. If you can't confirm it, stop and ask the user.
 
 ## Style block
-Use Mike's prompt shape, word for word apart from the scene in the middle, and attach the style montage as a reference:
+Use the user's prompt shape, word for word apart from the scene in the middle, and attach the style montage as a reference:
 
 > In the style of Hayao Miyazaki, but slightly more subdued colours, I'd like high angle overhead image with ray tracing and reflections of a marsh land path, seen from a raised viewpoint about as high as a two-storey house, looking down at the path at about 45 degrees, close enough that the path is wide and fills the lower half of the picture. **[The scene: where the path runs, what's in it, what it passes.]** Only a thin band of distant marsh and sky along the top. Soft, muted greens and browns. There should be a few very small red and white mushrooms along the path, there should be the occasional puddle. Sunset lighting
 
-- **Reference:** attach `kept-assets/look-reference/flow_style_montage.jpg` (outside git; Mike drags it in, since agents can't upload).
-- **Say "image with ray tracing and reflections", not "photo"** (2026-11-19, supersedes 2026-11-13): "photo" sometimes pushes the result too photorealistic. "With ray tracing and reflections" is still the look Mike is after (`kept-assets/style-tests/reeds_bridge_stream_raytraced.jpg`). The montage keeps it painted.
+- **Reference:** attach `kept-assets/look-reference/flow_style_montage.jpg` (outside git; the user drags it in, since agents can't upload).
+- **Say "image with ray tracing and reflections", not "photo"** (2026-11-19, supersedes 2026-11-13): "photo" sometimes pushes the result too photorealistic. "With ray tracing and reflections" is still the look the user is after (`kept-assets/style-tests/reeds_bridge_stream_raytraced.jpg`). The montage keeps it painted.
 - More looks to aim for, for later screens with people: `kept-assets/look-reference/village_market_squirrels_1.jpg` and `_2.jpg`. Marsh screens still have no characters in them.
 - **The camera sentence is fixed** (2026-11-19): "seen from a raised viewpoint about as high as a two-storey house, looking down at the path at about 45 degrees, close enough that the path is wide and fills the lower half of the picture", plus "only a thin band of distant marsh and sky along the top". Without it Flow drifts to ground level; "seen from high above" swung between ground level and a drone shot with a tiny path. With it, 3 of 3 test screens matched the marsh's raised three-quarter view. Keep words like "towering" out of the scene: they pull the camera down.
 - **Name the path's route** (bottom left corner to top right, and so on) so exits line up between screens, and leave open ground where characters will stand.
@@ -24,7 +24,7 @@ Use Mike's prompt shape, word for word apart from the scene in the middle, and a
 ## A still screen
 1. Generate the painting at 16:9 from the style block, with no characters in it. The block's fixed camera sentence is what sets the camera.
 2. Check the camera steepness against the screens already accepted. Pip is drawn from one fixed camera angle (22 degrees, live 3D or sprites), so screens must roughly agree.
-3. Mike picks. Download at 1K (original size); 2K is an upscale.
+3. The user picks. Download at 1K (original size); 2K is an upscale.
 4. Layer anything that should pass in front of a character in Affinity (`screens-layering.md`).
    To make a still screen move without a video, see `screens-shader-motion.md`.
 5. Mark where characters can walk and where the exits are. See "Building a screen in Godot" below.
@@ -43,7 +43,7 @@ A screen is a flat picture (see DECISIONS, 2026-11-13). Copy `scenes/screens/mar
 
 ## Cut-outs
 `tools/cutout.gd` cuts a foreground piece straight out of the painting: it finds the ink lines inside a rough outline, bridges small gaps, fills enclosed shapes (leaves, reed heads) and keeps the painting's own colours. Because the colours are the painting's, a cut-out is invisible until Pip walks behind it, so rough edges don't show.
-1. Mike marks what should hide Pip on a screenshot (blue pen works).
+1. The user marks what should hide Pip on a screenshot (blue pen works).
 2. Run `Cutout.cut(painting, outline, options)` from `execute_script` for each piece and save the PNG to `assets/screens/<name>/`. Useful options: `keep = "tall"` drops flat ground lines, `keep = "top"` keeps only shapes hanging from the outline's top edge (canopies), and `source_alpha` starts from an existing mask instead of finding ink.
 3. Play it, look for lines that cross Pip where they shouldn't, and erase them.
 4. Works because Flow screens are ink outlines over watercolour. A soft painted shape with no outline won't cut cleanly.
@@ -55,7 +55,7 @@ Godot-side gotchas (stale imports and so on) are in `godot.md`.
 ## An animated screen
 Proven on the marsh and the lily pond, 2026-11-19 (M4). Flow's video models change often, so check the model picker rather than trusting a name written here. Cowork's part ends at `preprocessing/<name>/`; masking and putting the loop in the game are Code's (`screens-layering.md`).
 
-1. **Start from the picked still**, the one Mike moved into Flow's "For video" folder.
+1. **Start from the picked still**, the one the user moved into Flow's "For video" folder.
 2. **Flow, Video, "Frames" mode**: the same still as Start and End (pick it from the library; nothing needs uploading), 16:9, 720p, length 3 seconds, **x2**, and the loop prompt below. x2 makes the two clips in one submit (2 × 9 credits). On 2026-11-19 the picker said Omni 1.2 Flash.
 
    > Cinemagraph: a locked-off, perfectly still shot of this painting where almost nothing moves. Only quiet ambient life: **[2–4 light, water and breeze details for this screen, e.g. warm sunlight shimmering softly on the water, faint ripples spreading under the lily pads, the reflections wavering slightly, the tips of the reeds barely swaying in a light breeze, a few specks of pollen drifting through the low sunbeams]**. The path, ground, trees, sky and every outline stay exactly where they are. No camera movement, no zoom, no new objects or creatures, no gusts. Seamless loop.
@@ -64,7 +64,7 @@ Proven on the marsh and the lily pond, 2026-11-19 (M4). Flow's video models chan
 5. **Save to `preprocessing/<name>/`**: `<name>_bg.jpg` and `<name>_loop.ogv`. The raw clips go to `kept-assets/screen-video/`. Only Code moves anything into the repo (`.ogv` under Git LFS).
 
 ## Collecting from Flow
-Mike sorts picks into two Flow library folders in the project: **Game images** (stills) and **For video** (stills to animate). Cowork then:
+The user sorts picks into two Flow library folders in the project: **Game images** (stills) and **For video** (stills to animate). Cowork then:
 1. Downloads each still at 1K (original size). Chrome's download location is `Pip FF7\preprocessing\_inbox\` (never import from there: `delivery.md`, "Downloads"), with "Ask where to save" off: the Chrome extension can't drive a Save As window, and desktop control can only look at Chrome, not type in it. Flow adds a short hash to each name (`reedbed_v3_4ae1dc7b.jpg`).
 2. Sorts each file into `preprocessing/<name>/<name>_bg.jpg`, using the Flow title without the hash or any `_vN` round suffix.
 3. For each For video still, runs "An animated screen" above.
@@ -84,7 +84,7 @@ Gotchas
 ## Gotchas
 - Flow paints every scene in its own perspective. Asking for a flat top-down view doesn't work; judge steepness across screens instead.
 - Don't use Pip's sheet as a style reference: it makes every character look like Pip, and childish. Describe the rendering style in words and ask for grounded proportions.
-- Agents can't upload files into Flow (the Chrome file upload fails). Mike drags references in by hand. Don't retry in a loop.
+- Agents can't upload files into Flow (the Chrome file upload fails). The user drags references in by hand. Don't retry in a loop.
 - References and prompt text clear after every submit, so re-attach each run. Check the mode chip says Image before submitting.
 - The grid reshuffles. Identify images by title, never by position. Titles are editable and a good place for scores.
 - Downloads are JPEG named after the image title, plus a short hash Flow adds (see "Collecting from Flow").

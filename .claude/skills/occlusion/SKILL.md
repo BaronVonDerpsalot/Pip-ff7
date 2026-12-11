@@ -64,7 +64,7 @@ Ask them to walk Pip on the screen. For anything not hidden that should be (SAM 
 opacity, over everything that should hide Pip. Then
 `$PY tools/depth/hand_mask.py <what you sent> <their image> tools/depth/comfy/<screen>/<screen>_bank_hand_mask.png [--crop=x0,y0,x1,y1]`,
 show them the marks over the painting, and redo step 4's bank line with `--raised=` that mask, then step 5.
-Don't trim the walk area to fix a bank: being able to walk behind a bank is wanted (Mike, 2026-11-24).
+Don't trim the walk area to fix a bank: being able to walk behind a bank is wanted (the user, 2026-11-24).
 
 ## 7. Finish
 Stage files by name (`git status` first): the depth map, `tools/depth/comfy/<screen>/`, `assets/screens/<screen>/auto/`

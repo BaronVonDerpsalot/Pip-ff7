@@ -1,6 +1,6 @@
 # Voice recording scripts (Sims-style babble)
 
-Mike records these in his own voice. Later, a tool chops the takes into syllables and plays them back pitched and shifted per character, so nobody ever hears the words. The words only exist to make the lines easy to read and easy to act. Get the feeling right and let the sentences do the phonetics.
+The user records these in his own voice. Later, a tool chops the takes into syllables and plays them back pitched and shifted per character, so nobody ever hears the words. The words only exist to make the lines easy to read and easy to act. Get the feeling right and let the sentences do the phonetics.
 
 Nothing here is decided for the game yet. This is a recording script and a plan, not a feature.
 

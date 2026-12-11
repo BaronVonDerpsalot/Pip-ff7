@@ -33,7 +33,7 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 
 ## Escalating idles (live 3D Pip only): left alone this long, in seconds, he sits, then lies back, then sinks into
 ## the marsh (not where the screen's ground is hard). Any move, fart or talk gets him straight back up. 0 skips a stage.
-## Sinking is off (0) by default: Mike found it creepy (9 Dec), so he stops at lying down.
+## Sinking is off (0) by default: the user found it creepy (9 Dec), so he stops at lying down.
 @export var sit_after := 8.0
 @export var lie_after := 16.0
 @export var sink_after := 0.0

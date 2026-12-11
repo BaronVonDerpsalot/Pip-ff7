@@ -1,6 +1,6 @@
 # Recipe: shader motion on a still screen
 
-A still screen made to move by shaders instead of a Flow video: rivers flow along their bends, puddles and ponds ripple in place, reeds sway from their roots and willow fronds from their tops. No credits, no video in the build, and everything that doesn't move stays at the painting's own sharpness. Trialled on the stream, boardwalk and marsh, 2026-11-20 (DECISIONS). A screen has one `Loop`: this or a video. Mike picked shaders over the marsh's video side by side (DECISIONS); building shader motion into a screen with a video drops the video's `Loop` and its now-unused resources.
+A still screen made to move by shaders instead of a Flow video: rivers flow along their bends, puddles and ponds ripple in place, reeds sway from their roots and willow fronds from their tops. No credits, no video in the build, and everything that doesn't move stays at the painting's own sharpness. Trialled on the stream, boardwalk and marsh, 2026-11-20 (DECISIONS). A screen has one `Loop`: this or a video. The user picked shaders over the marsh's video side by side (DECISIONS); building shader motion into a screen with a video drops the video's `Loop` and its now-unused resources.
 
 What a screen costs: writing and fixing its spec. The stream and boardwalk took 2 to 3 runs each (about 30 s a run) and a few hand boxes for water; the busier marsh took 3 runs and seven hand boxes. Expect more hand boxes the more water and overlapping plants a painting has.
 
@@ -29,7 +29,7 @@ Proven on the Ghibli marsh, 2026-12-08. A screen made with `/occlusion` already 
 3. In the cloud, `MotionToGame.build` runs headless from a throwaway `extends SceneTree` script with `-s`, after `--import`.
 
 ## Fully automatic (one command, no models to download beyond 66 MB)
-Tried on the market test painting, 2026-12-09 (overnight PR; not yet judged by Mike). For a screen whose motion is only plants and still water, this does the spec, masks, plate and scene in one go, and Mike only judges the capture:
+Tried on the market test painting, 2026-12-09 (overnight PR; not yet judged by the user). For a screen whose motion is only plants and still water, this does the spec, masks, plate and scene in one go, and the user only judges the capture:
 
 `python tools/segment/auto_motion.py <screen> --scene <scene> --godot <godot binary>`
 
@@ -52,7 +52,7 @@ Gotchas
 - **"puddle." also finds a river's narrow reach** (2026-11-20): on the stream it boxed the upstream channel (6% of the screen) along with the real puddles (2% or less). With river and puddles moving differently, cap the puddle group at `max_box` 0.03 and give the channel to the river as a hand box.
 - **A flow map from one end fans out** (2026-11-20): measuring distance along the water from the upstream end alone pointed the wide foreground stream straight down, radiating from under the bridge. Taking it from both ends (upstream minus distance from the far end) ran it along the channel, and the drift measured in the capture matched the map (cos 0.98 foreground, 0.89 upstream). When ripples look like they flow the wrong way, draw the map as arrows on the painting before touching the shader.
 - **Words match the whole tree** (2026-11-20, marsh): "willow branches" and "tree trunk" each boxed 40 to 97% of the screen, so the fronds swallowed everything and the trunk took the fronds with it. Cap hanging groups with `max_box`, limit them with `within`, and give a trunk a hand box with points on the bark and off it on the fronds.
-- **A distant road can look like a river** (2026-11-20, marsh): a pale winding strip toward the horizon was given a flowing-water box, and Mike saw it was the road. When a winding strip has no reflections or banks, ask before making it water.
+- **A distant road can look like a river** (2026-11-20, marsh): a pale winding strip toward the horizon was given a flowing-water box, and the user saw it was the road. When a winding strip has no reflections or banks, ask before making it water.
 - **Parse a resource's id with the space** (2026-11-20): `get_slice('id="')` on an `[ext_resource uid="..." ... id="..."]` line finds the `uid` first, so every resource looked unused and the builder dropped them all; the editor caught the broken scene and restored it. Match `' id="'`.
 - **Stale pieces from an earlier run** (2026-11-20): a re-run that made fewer pieces left the old `fronds_7..13.png` in the out folder, and a wildcard copy took them into the game. The script now deletes what its previous manifest listed; still copy only what the manifest names.
 - **Cattail heads read as "mushroom"** (2026-11-20): they then froze while their stems swayed. When a `still` group's words catch tall things, cap it with `max_side`.

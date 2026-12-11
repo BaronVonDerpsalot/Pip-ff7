@@ -65,7 +65,7 @@ var families := {
 ## The layer's resolution, as a share of the screen's: below 1 the strokes grow and the cost falls.
 @export_range(0.25, 1.0) var paint_scale := 1.0
 ## As pip_light's sun_rim (0 to 1), toward sun_dir, a screen direction (Screen.shadow_dir's default, reversed).
-## Kept low (Mike, 2026-12-10: the first 1.0 was far too strong): a faint lit edge, not an outline.
+## Kept low (the user, 2026-12-10: the first 1.0 was far too strong): a faint lit edge, not an outline.
 @export_range(0.0, 1.0) var sun_rim := 0.25
 @export var sun_dir := Vector2(-0.3, -0.35)
 ## As Pip's light_strength and light_spread, and pip_light's bounce.

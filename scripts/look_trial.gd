@@ -7,7 +7,7 @@ extends RefCounted
 
 
 ## Debug keys (the trials' F keys, F for the walk area, F3 or the pad's Back for Pip's render modes) work in the
-## editor and in debug exports. A release export (the builds Mike plays, `docs/recipes/delivery.md`) leaves the
+## editor and in debug exports. A release export (the builds the user plays, `docs/recipes/delivery.md`) leaves the
 ## actions in place but with no keys, so a stray press can't change the look; the "dev" feature tag brings
 ## them back in a release export.
 const PROJECT_DEBUG_ACTIONS: Array[StringName] = [&"debug_walk_area", &"debug_live3d"]

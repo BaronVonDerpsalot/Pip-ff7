@@ -5,7 +5,7 @@ extends Node2D
 ##
 ## Pip's own script is left alone: this node sits under him (scenes/pip.tscn) and runs after his
 ## _physics_process, nudging his position and his sprite. There are no clips for these moves yet, so the
-## motion is code-driven. Clips Mike would need from the rig: pip_jump (crouch, air, land), pip_sneak (a
+## motion is code-driven. Clips the user would need from the rig: pip_jump (crouch, air, land), pip_sneak (a
 ## crouched creep), pip_push and pip_pull (leaning into, and heaving back on, something held), pip_fall_in
 ## (a plop into water).
 ##
