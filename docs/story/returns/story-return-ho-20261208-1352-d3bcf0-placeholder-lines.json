@@ -1,0 +1,2630 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip storyboard project, placeholder-lines thread, THE-93)",
+ "summary": "One placeholder scene per M8 beat (50 scenes, 3 to 8 lines each), placed by screen or overworld spot, trigger, copy and repeat. Builds on the overworld-route and hub-split returns (import those first). Left out: catch the squirrel, festival barrow race, master chef (brainstorm). Wrong-door draft unchanged. Q14 stays open; ends on a to-be-continued card.",
+ "changes": [
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_last_time_on_pip",
+   "data": {
+    "title": "Placeholder: Last time on PIP",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "pip_2_opens_on_the_game_show_door_and_a_last_time_on_pip_rec",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the game-show door in the meadow",
+    "lines": [
+     {
+      "k": "ph01a",
+      "speaker": "",
+      "text": "LAST TIME ON PIP..."
+     },
+     {
+      "k": "ph01b",
+      "speaker": "",
+      "text": "Wobbly footage. Pip goes through the game-show door. The door slams."
+     },
+     {
+      "k": "ph01c",
+      "speaker": "firefly",
+      "text": "Pip! Wait! Pip!"
+     },
+     {
+      "k": "ph01d",
+      "speaker": "",
+      "text": "The door is jammed shut. Firefly bumps into it and falls back."
+     },
+     {
+      "k": "ph01e",
+      "speaker": "",
+      "text": "GAME 2."
+     }
+    ],
+    "screen": "fb_door_day_01",
+    "at": "the recap card"
+   },
+   "why": "Placeholder scene for beat pip_2_opens_on_the_game_show_door_and_a_last_time_on_pip_rec"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_first_land",
+   "data": {
+    "title": "Placeholder: Arriving in the marsh",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "pip_2s_first_land_is_wet_and_strange_magical_mystical_marshe",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "where Pip lands in the soggy patch",
+    "lines": [
+     {
+      "k": "ph02a",
+      "speaker": "",
+      "text": "Mist. Reeds. A very wet noise, somewhere. Novel music."
+     },
+     {
+      "k": "ph02b",
+      "speaker": "pip",
+      "text": "Hello?!"
+     },
+     {
+      "k": "ph02c",
+      "speaker": "pip",
+      "text": "HELLO!?!"
+     },
+     {
+      "k": "ph02d",
+      "speaker": "",
+      "text": "Something far off hums back, slightly out of tune."
+     },
+     {
+      "k": "ph02e",
+      "speaker": "pip",
+      "text": "Right. Marsh. Okay. I can do marsh."
+     }
+    ],
+    "screen": "m1_arrival_morning_01",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat pip_2s_first_land_is_wet_and_strange_magical_mystical_marshe"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_first_puddle",
+   "data": {
+    "title": "Placeholder: The first puddle",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "the_first_puddle",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "examine",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the puddle just past the arrival pools",
+    "lines": [
+     {
+      "k": "ph03a",
+      "speaker": "",
+      "text": "Pip steps in. He stops. He looks down."
+     },
+     {
+      "k": "ph03b",
+      "speaker": "",
+      "text": "He lifts his foot. The footprint stays, glistening."
+     },
+     {
+      "k": "ph03c",
+      "speaker": "pip",
+      "text": "...look at that. Look at the definition."
+     },
+     {
+      "k": "ph03d",
+      "speaker": "",
+      "text": "He steps again, just to check. Still there."
+     },
+     {
+      "k": "ph03e",
+      "speaker": "pip",
+      "text": "Okay. Okay. I'm fine. I'm fine."
+     }
+    ],
+    "screen": "m1_first_puddle_morning_01",
+    "at": "the first proper puddle",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat the_first_puddle"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_first_tub",
+   "data": {
+    "title": "Placeholder: The first tub",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "the_first_tub",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "pickup",
+    "copy": "item",
+    "repeat": "once",
+    "spot": "the mossy hummock in the still pool",
+    "lines": [
+     {
+      "k": "ph04a",
+      "speaker": "",
+      "text": "A round lidded tub sits on the hummock, lid knocked askew, frost on its side."
+     },
+     {
+      "k": "ph04b",
+      "speaker": "pip",
+      "text": "Is that... that's mine. Is that mine?"
+     },
+     {
+      "k": "ph04c",
+      "speaker": "",
+      "text": "Pip takes it. It is cold and full."
+     },
+     {
+      "k": "ph04d",
+      "speaker": "pip",
+      "text": "Somebody blew up my whole hoard and left me one. Fair. Fair enough."
+     },
+     {
+      "k": "ph04e",
+      "speaker": "",
+      "text": "Ice cream meter: one scoop."
+     }
+    ],
+    "screen": "m1_first_tub_day_01",
+    "at": "the ice cream tub on the hummock",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat the_first_tub"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_fairy_and_frog",
+   "data": {
+    "title": "Placeholder: The fairy and the frog",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "the_fairy_and_the_frog",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "by the frog's log",
+    "lines": [
+     {
+      "k": "ph05a",
+      "speaker": "the_worried_fairy",
+      "text": "Please, are you good at helping? My glow runs on the music, and his beat is wrong, and I keep going dim."
+     },
+     {
+      "k": "ph05b",
+      "speaker": "pip",
+      "text": "I'm very good at helping. Ask anyone. Ask the nearest anyone."
+     },
+     {
+      "k": "ph05c",
+      "speaker": "the_worried_fairy",
+      "text": "He's not himself. Look at his eyes. They're all swirly."
+     },
+     {
+      "k": "ph05d",
+      "speaker": "",
+      "text": "The frog drummer thumps away, swirl-eyed, half a beat late."
+     },
+     {
+      "k": "ph05e",
+      "speaker": "pip",
+      "text": "Stand back. This is a delicate operation."
+     },
+     {
+      "k": "ph05f",
+      "speaker": "",
+      "text": "Pip farts. The frog blinks, wakes, and finds the beat. The fairy brightens."
+     },
+     {
+      "k": "ph05g",
+      "speaker": "the_worried_fairy",
+      "text": "Oh! Oh, that's better. Thank you. I think. What was that?"
+     }
+    ],
+    "screen": "m1_frog_log_afternoon_01",
+    "at": "the_worried_fairy",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat the_fairy_and_the_frog"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_firefly_arrives",
+   "data": {
+    "title": "Placeholder: Firefly catches up",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "firefly_comes_down_the_hill",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "by the camp at the foot of the hill path",
+    "lines": [
+     {
+      "k": "ph06a",
+      "speaker": "firefly",
+      "text": "There you are. Your farts are very easy to follow."
+     },
+     {
+      "k": "ph06b",
+      "speaker": "pip",
+      "text": "Firefly! You came through! The door was jammed!"
+     },
+     {
+      "k": "ph06c",
+      "speaker": "firefly",
+      "text": "It let me through a day late. I'm not here to take you back."
+     },
+     {
+      "k": "ph06d",
+      "speaker": "pip",
+      "text": "...Okay."
+     },
+     {
+      "k": "ph06e",
+      "speaker": "firefly",
+      "text": "You don't believe me."
+     },
+     {
+      "k": "ph06f",
+      "speaker": "pip",
+      "text": "I believe you about forty per cent."
+     },
+     {
+      "k": "ph06g",
+      "speaker": "firefly",
+      "text": "Fair. I've got one flicker left. Feed me, and I'll walk with you."
+     }
+    ],
+    "screen": "m1_camp_dawn_01",
+    "at": "firefly",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat firefly_comes_down_the_hill"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_spread_the_light",
+   "data": {
+    "title": "Placeholder: Keeping her lit",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "spread_the_light",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "on the path down from the hill",
+    "lines": [
+     {
+      "k": "ph07a",
+      "speaker": "firefly",
+      "text": "I'm dimming."
+     },
+     {
+      "k": "ph07b",
+      "speaker": "pip",
+      "text": "On it."
+     },
+     {
+      "k": "ph07c",
+      "speaker": "",
+      "text": "Pip farts. Firefly flares up, bright for a few steps, then slowly fades again."
+     },
+     {
+      "k": "ph07d",
+      "speaker": "firefly",
+      "text": "That's the whole deal, isn't it? I light the way, you keep me lit."
+     },
+     {
+      "k": "ph07e",
+      "speaker": "pip",
+      "text": "Teamwork. It's very smelly, but it's teamwork."
+     }
+    ],
+    "screen": "m1_hill_path_dawn_02",
+    "at": "firefly",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat spread_the_light"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_squirrels_run",
+   "data": {
+    "title": "Placeholder: Squirrels! Run!",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "squirrels_run",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "the reed bridge",
+    "lines": [
+     {
+      "k": "ph08a",
+      "speaker": "firefly",
+      "text": "Squirrels! Run!"
+     },
+     {
+      "k": "ph08b",
+      "speaker": "",
+      "text": "They run. Pip and Firefly flee across the reed bridge, and a squirrel chases them with a bag over her shoulder."
+     },
+     {
+      "k": "ph08c",
+      "speaker": "pip",
+      "text": "Why is she so fast?!"
+     },
+     {
+      "k": "ph08d",
+      "speaker": "",
+      "text": "They outrun her. She gives up, panting, and sits down on a post."
+     },
+     {
+      "k": "ph08e",
+      "speaker": "firefly",
+      "text": "...Wait. She's got a letter. It says 'a peach on legs'."
+     },
+     {
+      "k": "ph08f",
+      "speaker": "pip",
+      "text": "That's me! That's my letter!"
+     },
+     {
+      "k": "ph08g",
+      "speaker": "",
+      "text": "The squirrel is already gone. Pip stares after her. The letter will have to wait."
+     }
+    ],
+    "screen": "m1_reed_bridge_day_01",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat squirrels_run"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_toad_who_wont",
+   "data": {
+    "title": "Placeholder: The toad who won't",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "the_toad_who_wont",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at his door on the marsh edge",
+    "lines": [
+     {
+      "k": "ph09a",
+      "speaker": "toad_who_wont",
+      "text": "No."
+     },
+     {
+      "k": "ph09b",
+      "speaker": "pip",
+      "text": "I haven't asked yet!"
+     },
+     {
+      "k": "ph09c",
+      "speaker": "toad_who_wont",
+      "text": "I'm saying it early to save time. The noise from that festival goes on all day. No."
+     },
+     {
+      "k": "ph09d",
+      "speaker": "pip",
+      "text": "What if I fetch you some peace and quiet?"
+     },
+     {
+      "k": "ph09e",
+      "speaker": "toad_who_wont",
+      "text": "No. And no to singing. And no to all of it."
+     },
+     {
+      "k": "ph09f",
+      "speaker": "firefly",
+      "text": "He isn't hypnotised. He's just a neighbour."
+     },
+     {
+      "k": "ph09g",
+      "speaker": "pip",
+      "text": "A very firm neighbour. We'll come back."
+     }
+    ],
+    "screen": "m1_toad_house_afternoon_01",
+    "at": "toad_who_wont",
+    "place": "monarchs_wallow"
+   },
+   "why": "Placeholder scene for beat the_toad_who_wont"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_festival_village",
+   "data": {
+    "title": "Placeholder: The festival village",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "the_festival_village",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the courtyard round the sleeping Organ",
+    "lines": [
+     {
+      "k": "ph10a",
+      "speaker": "",
+      "text": "A clearing of dry land in the marsh. A big courtyard. In the middle, a pond, and in the pond, the Bog Organ, snoring a tune."
+     },
+     {
+      "k": "ph10b",
+      "speaker": "",
+      "text": "Everyone tiptoes past the water."
+     },
+     {
+      "k": "ph10c",
+      "speaker": "pip",
+      "text": "Hello?!"
+     },
+     {
+      "k": "ph10d",
+      "speaker": "",
+      "text": "Forty frogs freeze and look at him."
+     },
+     {
+      "k": "ph10e",
+      "speaker": "firefly",
+      "text": "Pip. They tiptoe here."
+     },
+     {
+      "k": "ph10f",
+      "speaker": "pip",
+      "text": "(whispering) HELLO!?!"
+     }
+    ],
+    "screen": "h1_courtyard_day_01",
+    "at": "the_bog_organ_whose_snoring_is_the_music",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat the_festival_village"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ice_cream_counted",
+   "data": {
+    "title": "Placeholder: Counting the tub",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ice_cream_rain",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at a market stall",
+    "lines": [
+     {
+      "k": "ph11a",
+      "speaker": "marsh_folk_of_monarchs_wallow",
+      "text": "Is that a tub? A whole tub?"
+     },
+     {
+      "k": "ph11b",
+      "speaker": "pip",
+      "text": "Yeah! Here, have a scoop."
+     },
+     {
+      "k": "ph11c",
+      "speaker": "marsh_folk_of_monarchs_wallow",
+      "text": "Hang on. Let's count it first. Just so we know."
+     },
+     {
+      "k": "ph11d",
+      "speaker": "",
+      "text": "The stallholder counts the scoops in the tub, then counts them again."
+     },
+     {
+      "k": "ph11e",
+      "speaker": "marsh_folk_of_monarchs_wallow",
+      "text": "Just for a while. Just to be safe."
+     },
+     {
+      "k": "ph11f",
+      "speaker": "pip",
+      "text": "...Weird. Have a scoop anyway."
+     }
+    ],
+    "screen": "h1_market_day_01",
+    "at": "a marsh stallholder",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat ice_cream_rain"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_dread_starts",
+   "data": {
+    "title": "Placeholder: Visitors arrive off-beat",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "the_festival_where_the_dread_starts",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "at the festival gate, dusk",
+    "lines": [
+     {
+      "k": "ph12a",
+      "speaker": "",
+      "text": "The festival lights come on. The band plays. Everyone sways."
+     },
+     {
+      "k": "ph12b",
+      "speaker": "",
+      "text": "At the gate, a few visitors shuffle in. Their eyes are swirls. They are a little off the beat."
+     },
+     {
+      "k": "ph12c",
+      "speaker": "firefly",
+      "text": "Pip. Those are the same eyes as the frog."
+     },
+     {
+      "k": "ph12d",
+      "speaker": "pip",
+      "text": "The Organ is keeping it out of the village, right? Right?"
+     },
+     {
+      "k": "ph12e",
+      "speaker": "",
+      "text": "The Organ snores on. The off-beat visitors step into the courtyard."
+     }
+    ],
+    "screen": "h1_festival_dusk_01",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat the_festival_where_the_dread_starts"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h1q1_tadpoles",
+   "data": {
+    "title": "Placeholder: The lost tadpoles",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h1_q1_the_lost_tadpoles",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "by the frog homes",
+    "lines": [
+     {
+      "k": "ph13a",
+      "speaker": "her_moistness_bulratha",
+      "text": "I had three. I had them this morning. Now I have none, and the festival's tonight."
+     },
+     {
+      "k": "ph13b",
+      "speaker": "pip",
+      "text": "Which way did they go?"
+     },
+     {
+      "k": "ph13c",
+      "speaker": "her_moistness_bulratha",
+      "text": "The reeds. Listen. If you hear the music get louder, you're close."
+     },
+     {
+      "k": "ph13d",
+      "speaker": "",
+      "text": "In the reeds the music swells as Pip nears each tadpole. He finds all three."
+     },
+     {
+      "k": "ph13e",
+      "speaker": "her_moistness_bulratha",
+      "text": "Oh, my darlings. You're made Honorary Frog. It's only a title. Don't let it go to your head."
+     }
+    ],
+    "screen": "h1_frog_homes_day_01",
+    "at": "her_moistness_bulratha",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat h1_q1_the_lost_tadpoles"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h1q2_bunting",
+   "data": {
+    "title": "Placeholder: The festival bunting",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h1_q2_the_festival_bunting",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "under the tree with the last scrap of bunting",
+    "lines": [
+     {
+      "k": "ph14a",
+      "speaker": "mr_teeterlow",
+      "text": "The wind took the bunting. All of it. It's across the marsh in bits."
+     },
+     {
+      "k": "ph14b",
+      "speaker": "pip",
+      "text": "I'll get it."
+     },
+     {
+      "k": "ph14c",
+      "speaker": "",
+      "text": "Pip gathers the bits. One is stuck up a tree, out of reach."
+     },
+     {
+      "k": "ph14d",
+      "speaker": "firefly",
+      "text": "Let me. But I'll need feeding."
+     },
+     {
+      "k": "ph14e",
+      "speaker": "",
+      "text": "Pip feeds Firefly. She flies up and brings the scrap down."
+     },
+     {
+      "k": "ph14f",
+      "speaker": "mr_teeterlow",
+      "text": "Thank you. Here's something from my fallen-from-trees collection."
+     }
+    ],
+    "screen": "h1_sq_bunting_tree_day_01",
+    "at": "mr_teeterlow",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat h1_q2_the_festival_bunting"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h1q3_tiptoe",
+   "data": {
+    "title": "Placeholder: Tiptoe past the Organ",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h1_q3_tiptoe_past_the_organ",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "by the festival kitchen",
+    "lines": [
+     {
+      "k": "ph15a",
+      "speaker": "hazel_pellicott",
+      "text": "These pots go across the courtyard. A porter wants coin. You, I'm told, are cheaper."
+     },
+     {
+      "k": "ph15b",
+      "speaker": "pip",
+      "text": "I'm free!"
+     },
+     {
+      "k": "ph15c",
+      "speaker": "hazel_pellicott",
+      "text": "Then you're hired. Don't wake the Organ."
+     },
+     {
+      "k": "ph15d",
+      "speaker": "",
+      "text": "A crate of clanking pots. A pond with a sleeping giant in it. Pip takes a breath."
+     },
+     {
+      "k": "ph15e",
+      "speaker": "pip",
+      "text": "(whispering) Nobody say hello."
+     },
+     {
+      "k": "ph15f",
+      "speaker": "",
+      "text": "The pots clank. The Organ snores. Pip makes it across."
+     }
+    ],
+    "screen": "h1_sq_tiptoe_route_day_01",
+    "at": "hazel_pellicott",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat h1_q3_tiptoe_past_the_organ"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h1q4_tune_band",
+   "data": {
+    "title": "Placeholder: Tune the band",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h1_q4_tune_the_band",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "by the bandstand steps",
+    "lines": [
+     {
+      "k": "ph16a",
+      "speaker": "fennick_glissade",
+      "text": "We can't play like this. The pipes need a reed, the fiddle needs a string, the drum needs a skin."
+     },
+     {
+      "k": "ph16b",
+      "speaker": "pip",
+      "text": "I'll find them."
+     },
+     {
+      "k": "ph16c",
+      "speaker": "",
+      "text": "A reed from the reed bed. A string from a squirrel's nest. A skin from the drying frames."
+     },
+     {
+      "k": "ph16d",
+      "speaker": "",
+      "text": "Pip turns each peg until the pitch slides into tune. A chime. The lights steady."
+     },
+     {
+      "k": "ph16e",
+      "speaker": "fennick_glissade",
+      "text": "Listen to that! In time at last!"
+     }
+    ],
+    "screen": "h1_bandstand_day_01",
+    "at": "fennick_glissade",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat h1_q4_tune_the_band"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h1q5_visitors",
+   "data": {
+    "title": "Placeholder: Waking the visitors",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h1_q5_waking_the_swirl_eyed_visitors",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "near the festival lights",
+    "lines": [
+     {
+      "k": "ph17a",
+      "speaker": "the_worried_fairy",
+      "text": "Pip, the visitors. They keep wandering into the dancing. Their eyes are wrong."
+     },
+     {
+      "k": "ph17b",
+      "speaker": "pip",
+      "text": "Oh, I know a cure."
+     },
+     {
+      "k": "ph17c",
+      "speaker": "firefly",
+      "text": "Gently, Pip."
+     },
+     {
+      "k": "ph17d",
+      "speaker": "",
+      "text": "Pip farts. One visitor blinks, wakes and says sorry."
+     },
+     {
+      "k": "ph17e",
+      "speaker": "",
+      "text": "More visitors turn up at the village edge."
+     },
+     {
+      "k": "ph17f",
+      "speaker": "the_worried_fairy",
+      "text": "There are more coming. The music is slipping."
+     }
+    ],
+    "screen": "h1_festival_dusk_02",
+    "at": "the_worried_fairy",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat h1_q5_waking_the_swirl_eyed_visitors"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h1_murk_push",
+   "data": {
+    "title": "Placeholder: The murk push",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "the_murk_push_pip_2_climax",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the courtyard at night",
+    "lines": [
+     {
+      "k": "ph18a",
+      "speaker": "",
+      "text": "The music stutters. Murk pours over the village wall. Swirl-eyed villagers stop playing."
+     },
+     {
+      "k": "ph18b",
+      "speaker": "pip",
+      "text": "Keep the music going! Keep everyone playing!"
+     },
+     {
+      "k": "ph18c",
+      "speaker": "",
+      "text": "Pip farts one villager awake, then another. Firefly feeds on the rest."
+     },
+     {
+      "k": "ph18d",
+      "speaker": "",
+      "text": "The toad stomps in, grumbling. He stomps the beat he has always hated."
+     },
+     {
+      "k": "ph18e",
+      "speaker": "toad_who_wont",
+      "text": "Fine. Yes. This once. Don't tell anyone."
+     },
+     {
+      "k": "ph18f",
+      "speaker": "",
+      "text": "The village plays in time. The Bog Organ falls back into time with them."
+     }
+    ],
+    "screen": "h1_hyp_courtyard_night_02",
+    "at": "the_bog_organ_whose_snoring_is_the_music",
+    "place": "monarchs_wallow_village"
+   },
+   "why": "Placeholder scene for beat the_murk_push_pip_2_climax"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_a1_map_reveal",
+   "data": {
+    "title": "Placeholder: The map reveal",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_a1_the_map_reveal",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the last lantern post out of hub 1",
+    "lines": [
+     {
+      "k": "ph19a",
+      "speaker": "",
+      "text": "Dawn. The last lantern post. Pip steps past it."
+     },
+     {
+      "k": "ph19b",
+      "speaker": "",
+      "text": "The whole world opens out below, marsh and flats and hills."
+     },
+     {
+      "k": "ph19c",
+      "speaker": "firefly",
+      "text": "Look. A thread of purple smoke. It's coming from the Organ's pond."
+     },
+     {
+      "k": "ph19d",
+      "speaker": "pip",
+      "text": "It's heading... that way."
+     },
+     {
+      "k": "ph19e",
+      "speaker": "pip",
+      "text": "I'll just have a look. Quick look."
+     }
+    ],
+    "place": "road_h1_h2"
+   },
+   "why": "Placeholder scene for beat ow_a1_the_map_reveal"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_a2_signpost",
+   "data": {
+    "title": "Placeholder: The turning signpost",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_a2_the_turning_signpost",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "overworld: the fork island signpost",
+    "lines": [
+     {
+      "k": "ph20a",
+      "speaker": "",
+      "text": "A signpost reads THIS WAY / THAT WAY / NOT THAT WAY. A newt keeps turning it round and round."
+     },
+     {
+      "k": "ph20b",
+      "speaker": "pip",
+      "text": "Excuse me. Hello?!"
+     },
+     {
+      "k": "ph20c",
+      "speaker": "",
+      "text": "The newt keeps turning. Pip farts. The newt blinks."
+     },
+     {
+      "k": "ph20d",
+      "speaker": "",
+      "text": "Newt: Oh! Hi. Sorry. I never knew which way it went either."
+     },
+     {
+      "k": "ph20e",
+      "speaker": "firefly",
+      "text": "At least he's stopped spinning it."
+     }
+    ],
+    "at": "a swirl-eyed newt",
+    "place": "road_h1_h2"
+   },
+   "why": "Placeholder scene for beat ow_a2_the_turning_signpost"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_a3_wrong_lights",
+   "data": {
+    "title": "Placeholder: The wrong lights",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_a3_the_wrong_lights",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the wrong-lights clearing",
+    "lines": [
+     {
+      "k": "ph21a",
+      "speaker": "",
+      "text": "Marsh lights glow on the ground, upside down on reed tips, under the pool."
+     },
+     {
+      "k": "ph21b",
+      "speaker": "pip",
+      "text": "Which way?"
+     },
+     {
+      "k": "ph21c",
+      "speaker": "firefly",
+      "text": "Not the lights. They're in all the wrong places."
+     },
+     {
+      "k": "ph21d",
+      "speaker": "pip",
+      "text": "Then... the tune. Hear it?"
+     },
+     {
+      "k": "ph21e",
+      "speaker": "",
+      "text": "Pip follows the humming, with Firefly lighting the real path."
+     }
+    ],
+    "place": "road_h1_h2"
+   },
+   "why": "Placeholder scene for beat ow_a3_the_wrong_lights"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_a4_first_sight_stilts",
+   "data": {
+    "title": "Placeholder: First sight of the stilts",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_a4_first_sight_of_the_stilts",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the tide flats by the jammed sluice",
+    "lines": [
+     {
+      "k": "ph22a",
+      "speaker": "",
+      "text": "A village on stilts. One side drowning. One side stuck in the mud."
+     },
+     {
+      "k": "ph22b",
+      "speaker": "",
+      "text": "The sluice between them is packed with purple-black sludge."
+     },
+     {
+      "k": "ph22c",
+      "speaker": "firefly",
+      "text": "That sludge is murk."
+     },
+     {
+      "k": "ph22d",
+      "speaker": "pip",
+      "text": "Somebody's having a very bad tide."
+     }
+    ],
+    "at": "stilt_village",
+    "place": "road_h1_h2"
+   },
+   "why": "Placeholder scene for beat ow_a4_first_sight_of_the_stilts"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h2_arrival",
+   "data": {
+    "title": "Placeholder: Arriving at the stilt village",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_2_the_stilt_village",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "at the village entrance",
+    "lines": [
+     {
+      "k": "ph23a",
+      "speaker": "",
+      "text": "A village on stilts, split in two by a muddy channel."
+     },
+     {
+      "k": "ph23b",
+      "speaker": "archduke_croaksworth",
+      "text": "You! New face! Fetch me my barge."
+     },
+     {
+      "k": "ph23c",
+      "speaker": "grand_duchess_spawnbury",
+      "text": "Don't listen to him. Come to me first."
+     },
+     {
+      "k": "ph23d",
+      "speaker": "pip",
+      "text": "Hello?!"
+     },
+     {
+      "k": "ph23e",
+      "speaker": "firefly",
+      "text": "They're cousins. I think they're fighting."
+     }
+    ],
+    "screen": "h2_entrance_morning_01",
+    "at": "stilt_village",
+    "place": "stilt_village"
+   },
+   "why": "Placeholder scene for beat hub_2_the_stilt_village"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h2q1_barge",
+   "data": {
+    "title": "Placeholder: The beached barge",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h2_q1_the_beached_barge",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "by the stuck barge",
+    "lines": [
+     {
+      "k": "ph24a",
+      "speaker": "archduke_croaksworth",
+      "text": "My cargo barge is stuck in the mud on the dry side. Shameful."
+     },
+     {
+      "k": "ph24b",
+      "speaker": "pip",
+      "text": "I can raise the water."
+     },
+     {
+      "k": "ph24c",
+      "speaker": "",
+      "text": "Pip floods the channel. The barge floats free."
+     },
+     {
+      "k": "ph24d",
+      "speaker": "archduke_croaksworth",
+      "text": "A handful of lollies, and a title. Archduke's Bargehand."
+     },
+     {
+      "k": "ph24e",
+      "speaker": "grand_duchess_spawnbury",
+      "text": "That title is invalid."
+     }
+    ],
+    "screen": "h2_barge_stuck_day_01",
+    "at": "archduke_croaksworth",
+    "place": "stilt_village"
+   },
+   "why": "Placeholder scene for beat h2_q1_the_beached_barge"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h2q2_huts",
+   "data": {
+    "title": "Placeholder: The drowned huts",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h2_q2_the_drowned_huts",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "on the drowned lane",
+    "lines": [
+     {
+      "k": "ph25a",
+      "speaker": "grand_duchess_spawnbury",
+      "text": "My hut is half underwater. My heirlooms are floating out of the windows."
+     },
+     {
+      "k": "ph25b",
+      "speaker": "pip",
+      "text": "I'll lower the water."
+     },
+     {
+      "k": "ph25c",
+      "speaker": "",
+      "text": "Pip drains the lane. He climbs in and rescues the heirlooms."
+     },
+     {
+      "k": "ph25d",
+      "speaker": "grand_duchess_spawnbury",
+      "text": "A lolly-cap from my heirlooms. And a title. Duchess's Waterhand."
+     },
+     {
+      "k": "ph25e",
+      "speaker": "archduke_croaksworth",
+      "text": "Invalid."
+     }
+    ],
+    "screen": "h2_drowned_lane_morning_01",
+    "at": "grand_duchess_spawnbury",
+    "place": "stilt_village"
+   },
+   "why": "Placeholder scene for beat h2_q2_the_drowned_huts"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h2q3_halfway",
+   "data": {
+    "title": "Placeholder: The halfway path",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h2_q3_the_halfway_path",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at the middle of the path between the houses",
+    "lines": [
+     {
+      "k": "ph26a",
+      "speaker": "archduke_croaksworth",
+      "text": "The only way to my cousin's house is the path. It floods."
+     },
+     {
+      "k": "ph26b",
+      "speaker": "grand_duchess_spawnbury",
+      "text": "Or it's a cliff of sludge. I refuse to climb it."
+     },
+     {
+      "k": "ph26c",
+      "speaker": "pip",
+      "text": "I'll hold the tide at the middle."
+     },
+     {
+      "k": "ph26d",
+      "speaker": "",
+      "text": "Pip holds the water level. The cousins edge toward each other, bickering."
+     },
+     {
+      "k": "ph26e",
+      "speaker": "",
+      "text": "They meet halfway. Neither will admit it."
+     }
+    ],
+    "screen": "h2_halfway_path_afternoon_01",
+    "place": "stilt_village"
+   },
+   "why": "Placeholder scene for beat h2_q3_the_halfway_path"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h2q4_lickers",
+   "data": {
+    "title": "Placeholder: The stilt-lickers",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h2_q4_the_stilt_lickers",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "examine",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the leaning houses",
+    "lines": [
+     {
+      "k": "ph27a",
+      "speaker": "",
+      "text": "The houses lean. Something is licking the stilts."
+     },
+     {
+      "k": "ph27b",
+      "speaker": "pip",
+      "text": "Nobody asked me. But I'm going to help."
+     },
+     {
+      "k": "ph27c",
+      "speaker": "",
+      "text": "Pip drains the water. The stilt-lickers are stuck to the posts, mid-lick."
+     },
+     {
+      "k": "ph27d",
+      "speaker": "",
+      "text": "He knocks them off, one by one."
+     },
+     {
+      "k": "ph27e",
+      "speaker": "pip",
+      "text": "Nobody gave me anything. I feel great."
+     }
+    ],
+    "screen": "h2_listing_houses_day_01",
+    "at": "stilt_lickers",
+    "place": "stilt_village"
+   },
+   "why": "Placeholder scene for beat h2_q4_the_stilt_lickers"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h2q5_keeper",
+   "data": {
+    "title": "Placeholder: The sluice-keeper",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h2_q5_the_swirl_eyed_sluice_keeper",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "outside the sluice house",
+    "lines": [
+     {
+      "k": "ph28a",
+      "speaker": "bartholomew_lodgemoor",
+      "text": "Gates stay shut. Gates stay shut."
+     },
+     {
+      "k": "ph28b",
+      "speaker": "pip",
+      "text": "He's hypnotised. He keeps jamming them."
+     },
+     {
+      "k": "ph28c",
+      "speaker": "",
+      "text": "Pip farts. Lodgemoor blinks. He looks at the gates, then at Pip."
+     },
+     {
+      "k": "ph28d",
+      "speaker": "bartholomew_lodgemoor",
+      "text": "Oh. Oh no. Here's the key to the main sluice."
+     },
+     {
+      "k": "ph28e",
+      "speaker": "bartholomew_lodgemoor",
+      "text": "And this wet doormat. Don't tell anyone."
+     }
+    ],
+    "screen": "h2_sluice_house_day_01",
+    "at": "bartholomew_lodgemoor",
+    "place": "stilt_village"
+   },
+   "why": "Placeholder scene for beat h2_q5_the_swirl_eyed_sluice_keeper"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h2_finale_clog",
+   "data": {
+    "title": "Placeholder: The Clog",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h2_finale_the_clog",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "at the main sluice gate",
+    "lines": [
+     {
+      "k": "ph29a",
+      "speaker": "",
+      "text": "A murk blob has swallowed the gate. It swells and shrinks with the tide."
+     },
+     {
+      "k": "ph29b",
+      "speaker": "pip",
+      "text": "It's huge."
+     },
+     {
+      "k": "ph29c",
+      "speaker": "firefly",
+      "text": "Drain it. Flood it. Then hit it when it's weak."
+     },
+     {
+      "k": "ph29d",
+      "speaker": "",
+      "text": "Pip drains it and it sags. He floods it and it bloats. He farts it at its weakest."
+     },
+     {
+      "k": "ph29e",
+      "speaker": "",
+      "text": "The Clog pops. The gate rattles open. The tide runs free."
+     }
+    ],
+    "screen": "h2_sluice_gate_main_afternoon_01",
+    "at": "the_clog",
+    "place": "stilt_village"
+   },
+   "why": "Placeholder scene for beat h2_finale_the_clog"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_b1_far_sluice",
+   "data": {
+    "title": "Placeholder: The far sluice",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_b1_the_far_sluice",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "overworld: the flats' far sluice",
+    "lines": [
+     {
+      "k": "ph30a",
+      "speaker": "",
+      "text": "The channel ahead is full. Pip drains it to walk out."
+     },
+     {
+      "k": "ph30b",
+      "speaker": "archduke_croaksworth",
+      "text": "Who opened it?"
+     },
+     {
+      "k": "ph30c",
+      "speaker": "grand_duchess_spawnbury",
+      "text": "Not me. You did."
+     },
+     {
+      "k": "ph30d",
+      "speaker": "pip",
+      "text": "Bye!"
+     },
+     {
+      "k": "ph30e",
+      "speaker": "",
+      "text": "Their argument carries on behind him across the flats."
+     }
+    ],
+    "at": "archduke_croaksworth",
+    "place": "road_h2_h3"
+   },
+   "why": "Placeholder scene for beat ow_b1_the_far_sluice"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_b2_mud_to_grass",
+   "data": {
+    "title": "Placeholder: Mud to grass",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_b2_mud_to_grass",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the region border",
+    "lines": [
+     {
+      "k": "ph31a",
+      "speaker": "",
+      "text": "The mud stops. Dry grass begins."
+     },
+     {
+      "k": "ph31b",
+      "speaker": "firefly",
+      "text": "The ground is dry."
+     },
+     {
+      "k": "ph31c",
+      "speaker": "pip",
+      "text": "I don't trust it."
+     },
+     {
+      "k": "ph31d",
+      "speaker": "",
+      "text": "Pip steps on. The grass holds. He frowns at it anyway."
+     }
+    ],
+    "place": "road_h2_h3"
+   },
+   "why": "Placeholder scene for beat ow_b2_mud_to_grass"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_b3_terraces",
+   "data": {
+    "title": "Placeholder: The sliding terraces",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_b3_the_sliding_terraces",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the collapsed terraces",
+    "lines": [
+     {
+      "k": "ph32a",
+      "speaker": "",
+      "text": "The terraces are sliding. Moles with swirly eyes dig them away as fast as anyone builds them."
+     },
+     {
+      "k": "ph32b",
+      "speaker": "pip",
+      "text": "They're hypnotised. And the slope's going."
+     },
+     {
+      "k": "ph32c",
+      "speaker": "",
+      "text": "Pip farts the moles awake. He floods the cut so the slope holds."
+     },
+     {
+      "k": "ph32d",
+      "speaker": "",
+      "text": "Mole: Oh dear. Did we do that? Sorry."
+     }
+    ],
+    "place": "road_h2_h3"
+   },
+   "why": "Placeholder scene for beat ow_b3_the_sliding_terraces"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_b4_grey_tunnel",
+   "data": {
+    "title": "Placeholder: The grey tunnel",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_b4_the_grey_tunnel",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the blocked tunnel to the garden wall",
+    "lines": [
+     {
+      "k": "ph33a",
+      "speaker": "",
+      "text": "Grey fungus chokes the tunnel. It shrivels at the edge of Firefly's glow."
+     },
+     {
+      "k": "ph33b",
+      "speaker": "firefly",
+      "text": "It doesn't like me."
+     },
+     {
+      "k": "ph33c",
+      "speaker": "pip",
+      "text": "Hold on. I'll top you up."
+     },
+     {
+      "k": "ph33d",
+      "speaker": "",
+      "text": "Pip farts, Firefly brightens, and the fungus pulls back."
+     },
+     {
+      "k": "ph33e",
+      "speaker": "firefly",
+      "text": "Remember this. We'll meet it again."
+     }
+    ],
+    "place": "road_h2_h3"
+   },
+   "why": "Placeholder scene for beat ow_b4_the_grey_tunnel"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h3_arrival",
+   "data": {
+    "title": "Placeholder: Arriving at the garden village",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_3_the_garden_village",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "at the village gate",
+    "lines": [
+     {
+      "k": "ph34a",
+      "speaker": "",
+      "text": "A village of neat gardens, ready for a show. Some of the plants have wilted. Some have grown wild."
+     },
+     {
+      "k": "ph34b",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "Visitors must be show-ready. Are you show-ready?"
+     },
+     {
+      "k": "ph34c",
+      "speaker": "pip",
+      "text": "I'm... ready."
+     },
+     {
+      "k": "ph34d",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "Rule one: no mud on the gravel. Rule two: see rule one."
+     }
+    ],
+    "screen": "h3_garden_village_day_01",
+    "at": "garden_village",
+    "place": "garden_village"
+   },
+   "why": "Placeholder scene for beat hub_3_the_garden_village"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h3q1_vine_bridge",
+   "data": {
+    "title": "Placeholder: The vine bridge",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h3_q1_the_vine_bridge",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at the ditch between two gardens",
+    "lines": [
+     {
+      "k": "ph35a",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "There's a gap between the gardens. A bridge is needed. A vine will do."
+     },
+     {
+      "k": "ph35b",
+      "speaker": "",
+      "text": "Pip tends the vine. It grows slowly, then reaches across."
+     },
+     {
+      "k": "ph35c",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "Acceptable. A rosette."
+     },
+     {
+      "k": "ph35d",
+      "speaker": "",
+      "text": "The rosette says: Participant, Otter Category."
+     },
+     {
+      "k": "ph35e",
+      "speaker": "pip",
+      "text": "That's not a joke, right?"
+     }
+    ],
+    "screen": "h3_vine_ditch_day_01",
+    "at": "judge_ermine_fitchwell",
+    "place": "garden_village"
+   },
+   "why": "Placeholder scene for beat h3_q1_the_vine_bridge"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h3q2_greenhouse",
+   "data": {
+    "title": "Placeholder: The overgrown greenhouse",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h3_q2_the_overgrown_greenhouse",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at the greenhouse door",
+    "lines": [
+     {
+      "k": "ph36a",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "The greenhouse is choked. The doors are stuck."
+     },
+     {
+      "k": "ph36b",
+      "speaker": "",
+      "text": "Pip prunes his way in, making the plants smaller instead of larger."
+     },
+     {
+      "k": "ph36c",
+      "speaker": "",
+      "text": "Inside, there's a lolly-cap on a shelf."
+     },
+     {
+      "k": "ph36d",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "Rule 412: confiscated."
+     },
+     {
+      "k": "ph36e",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "...Rule 413: returned."
+     }
+    ],
+    "screen": "h3_greenhouse_overgrown_day_01",
+    "at": "judge_ermine_fitchwell",
+    "place": "garden_village"
+   },
+   "why": "Placeholder scene for beat h3_q2_the_overgrown_greenhouse"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h3q3_marrow",
+   "data": {
+    "title": "Placeholder: The prize marrow",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h3_q3_the_prize_marrow",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at the marrow patch",
+    "lines": [
+     {
+      "k": "ph37a",
+      "speaker": "gastropod_hargreaves",
+      "text": "The show is at sundown. My marrow is tiny."
+     },
+     {
+      "k": "ph37b",
+      "speaker": "pip",
+      "text": "I'll tend it. A bit, but not too much."
+     },
+     {
+      "k": "ph37c",
+      "speaker": "",
+      "text": "Too little, and it's puny. Too much, and it eats the shed."
+     },
+     {
+      "k": "ph37d",
+      "speaker": "",
+      "text": "Pip finds the middle. The marrow wins."
+     },
+     {
+      "k": "ph37e",
+      "speaker": "gastropod_hargreaves",
+      "text": "An extra scoop for you. Excuse me, I need a moment with the trophy."
+     },
+     {
+      "k": "ph37f",
+      "speaker": "",
+      "text": "He quietly eats the trophy."
+     }
+    ],
+    "screen": "h3_marrow_patch_afternoon_01",
+    "at": "gastropod_hargreaves",
+    "place": "garden_village"
+   },
+   "why": "Placeholder scene for beat h3_q3_the_prize_marrow"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h3q4_shade_garden",
+   "data": {
+    "title": "Placeholder: The shade garden",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h3_q4_the_shade_garden",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at the shade garden",
+    "lines": [
+     {
+      "k": "ph38a",
+      "speaker": "venerable_shellingham",
+      "text": "The grey fungus is creeping into my garden."
+     },
+     {
+      "k": "ph38b",
+      "speaker": "firefly",
+      "text": "It's afraid of me. But I dim fast."
+     },
+     {
+      "k": "ph38c",
+      "speaker": "",
+      "text": "Pip leads Firefly through. The fungus shrinks wherever she shines. He feeds her between the beds."
+     },
+     {
+      "k": "ph38d",
+      "speaker": "venerable_shellingham",
+      "text": "Let me teach you an old trick, little light. How to shine slowly."
+     },
+     {
+      "k": "ph38e",
+      "speaker": "firefly",
+      "text": "Thank you. That helps."
+     }
+    ],
+    "screen": "h3_shade_garden_day_01",
+    "at": "venerable_shellingham",
+    "place": "garden_village"
+   },
+   "why": "Placeholder scene for beat h3_q4_the_shade_garden"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h3q5_sunflowers",
+   "data": {
+    "title": "Placeholder: The sunflower relay",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h3_q5_the_sunflower_relay",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "talk",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at the square",
+    "lines": [
+     {
+      "k": "ph39a",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "The fungus has taken the square. The show is ruined."
+     },
+     {
+      "k": "ph39b",
+      "speaker": "pip",
+      "text": "Sunflowers. A line of them. They turn and pass the sunlight along."
+     },
+     {
+      "k": "ph39c",
+      "speaker": "",
+      "text": "Pip grows the line. Each flower turns, catches the light, and sends it on. The square brightens."
+     },
+     {
+      "k": "ph39d",
+      "speaker": "judge_ermine_fitchwell",
+      "text": "Show-ready. You may be... adjacent to an otter."
+     },
+     {
+      "k": "ph39e",
+      "speaker": "pip",
+      "text": "Best day of my life."
+     }
+    ],
+    "screen": "h3_sunflower_square_afternoon_01",
+    "at": "judge_ermine_fitchwell",
+    "place": "garden_village"
+   },
+   "why": "Placeholder scene for beat h3_q5_the_sunflower_relay"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h3_finale_lid",
+   "data": {
+    "title": "Placeholder: The Lid",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_3_finale_the_lid",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the crown of the bean plant",
+    "lines": [
+     {
+      "k": "ph40a",
+      "speaker": "",
+      "text": "A grey ceiling of fungus hangs over the village like a lid."
+     },
+     {
+      "k": "ph40b",
+      "speaker": "",
+      "text": "Pip climbs the bean plant to the crown. One patch overhead is thin and faintly bright."
+     },
+     {
+      "k": "ph40c",
+      "speaker": "firefly",
+      "text": "There. That's where the light gets in."
+     },
+     {
+      "k": "ph40d",
+      "speaker": "pip",
+      "text": "Hold still. I'm going to cut a hole in the sky."
+     },
+     {
+      "k": "ph40e",
+      "speaker": "",
+      "text": "Pip cuts. Sunlight pours through. The fungus shrivels away."
+     }
+    ],
+    "screen": "h3_lid_crown_01",
+    "place": "garden_village"
+   },
+   "why": "Placeholder scene for beat hub_3_finale_the_lid"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_road_down",
+   "data": {
+    "title": "Placeholder: The road down",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_the_road_down",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the gate in the garden wall",
+    "lines": [
+     {
+      "k": "ph41a",
+      "speaker": "",
+      "text": "A narrow gate opens onto rough grass. The ground falls away downhill."
+     },
+     {
+      "k": "ph41b",
+      "speaker": "firefly",
+      "text": "Smoke. Purple smoke, all drifting the same way."
+     },
+     {
+      "k": "ph41c",
+      "speaker": "",
+      "text": "The threads bend toward a dark basin full of fog."
+     },
+     {
+      "k": "ph41d",
+      "speaker": "pip",
+      "text": "That's where it's all going."
+     },
+     {
+      "k": "ph41e",
+      "speaker": "firefly",
+      "text": "And that's where we are going."
+     }
+    ],
+    "screen": "r34_leave_day_01",
+    "place": "road_h3_h4"
+   },
+   "why": "Placeholder scene for beat hub_4_the_road_down"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_ow_c2_swirl_meadow",
+   "data": {
+    "title": "Placeholder: The swirl meadow",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_c2_the_swirl_meadow",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the boggy meadow, dusk",
+    "lines": [
+     {
+      "k": "ph42a",
+      "speaker": "",
+      "text": "A boggy meadow full of swirl-eyed creatures, circling."
+     },
+     {
+      "k": "ph42b",
+      "speaker": "pip",
+      "text": "There are too many. I haven't got that many scoops."
+     },
+     {
+      "k": "ph42c",
+      "speaker": "firefly",
+      "text": "Then don't wake all of them. Make a path."
+     },
+     {
+      "k": "ph42d",
+      "speaker": "",
+      "text": "Pip grows a hedge path through the meadow. He wakes only the ones in the way."
+     },
+     {
+      "k": "ph42e",
+      "speaker": "",
+      "text": "At the far end, the steps down to the rim."
+     }
+    ],
+    "screen": "r34_swirl_meadow_dusk_01",
+    "place": "road_h3_h4"
+   },
+   "why": "Placeholder scene for beat ow_c2_the_swirl_meadow"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_hes_waiting",
+   "data": {
+    "title": "Placeholder: He's waiting",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_hes_waiting",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the rim of the basin at night",
+    "lines": [
+     {
+      "k": "ph43a",
+      "speaker": "",
+      "text": "The rim of a wide basin. Rough steps lead down into purple fog."
+     },
+     {
+      "k": "ph43b",
+      "speaker": "pip",
+      "text": "Somebody's down there."
+     },
+     {
+      "k": "ph43c",
+      "speaker": "firefly",
+      "text": "He's waiting."
+     },
+     {
+      "k": "ph43d",
+      "speaker": "pip",
+      "text": "Okay. Okay, okay, okay."
+     },
+     {
+      "k": "ph43e",
+      "speaker": "",
+      "text": "Pip goes down the steps."
+     }
+    ],
+    "screen": "r34_rim_night_01",
+    "place": "road_h3_h4"
+   },
+   "why": "Placeholder scene for beat hub_4_hes_waiting"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_the_general",
+   "data": {
+    "title": "Placeholder: The general",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_the_general",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "looking over the whole basin",
+    "lines": [
+     {
+      "k": "ph44a",
+      "speaker": "",
+      "text": "A round basin of dark silt. A lock gate on one side. A ledge on the other."
+     },
+     {
+      "k": "ph44b",
+      "speaker": "",
+      "text": "Purple smoke drifts in from all sides and settles round one figure."
+     },
+     {
+      "k": "ph44c",
+      "speaker": "the_general",
+      "text": "Pip. You took your time."
+     },
+     {
+      "k": "ph44d",
+      "speaker": "pip",
+      "text": "Do I know you?"
+     },
+     {
+      "k": "ph44e",
+      "speaker": "the_general",
+      "text": "You will."
+     }
+    ],
+    "screen": "h4_lowmere_overhead_night_01",
+    "at": "the_general",
+    "place": "lowmere"
+   },
+   "why": "Placeholder scene for beat hub_4_the_general"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_alone_losing",
+   "data": {
+    "title": "Placeholder: Alone, and losing",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_alone_and_losing",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "in the fog on the basin floor",
+    "lines": [
+     {
+      "k": "ph45a",
+      "speaker": "",
+      "text": "Thick fog. Only a small circle of ground is clear."
+     },
+     {
+      "k": "ph45b",
+      "speaker": "",
+      "text": "The general moves in the fog, always at the edge."
+     },
+     {
+      "k": "ph45c",
+      "speaker": "pip",
+      "text": "Firefly? Hello?!"
+     },
+     {
+      "k": "ph45d",
+      "speaker": "",
+      "text": "Pip's fart fizzles. His scoops run low."
+     },
+     {
+      "k": "ph45e",
+      "speaker": "pip",
+      "text": "I'm losing."
+     }
+    ],
+    "screen": "h4_lowmere_fog_night_01",
+    "at": "the_general",
+    "place": "lowmere"
+   },
+   "why": "Placeholder scene for beat hub_4_alone_and_losing"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_help_returns",
+   "data": {
+    "title": "Placeholder: Help comes back",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_help_comes_back",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "enter",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "around the edges of the basin",
+    "lines": [
+     {
+      "k": "ph46a",
+      "speaker": "",
+      "text": "A tune, very faint, from the ledge."
+     },
+     {
+      "k": "ph46b",
+      "speaker": "",
+      "text": "The band from hub 1 is on the ledge, tuning up."
+     },
+     {
+      "k": "ph46c",
+      "speaker": "",
+      "text": "Lodgemoor has taken the lock wheel. The gardeners are at the beds."
+     },
+     {
+      "k": "ph46d",
+      "speaker": "pip",
+      "text": "You came!"
+     },
+     {
+      "k": "ph46e",
+      "speaker": "firefly",
+      "text": "Nobody wanted to miss it."
+     }
+    ],
+    "screen": "h4_lowmere_battle_night_01",
+    "place": "lowmere"
+   },
+   "why": "Placeholder scene for beat hub_4_help_comes_back"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_all_three",
+   "data": {
+    "title": "Placeholder: All three at once",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_all_three_at_once",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "the battle in the basin",
+    "lines": [
+     {
+      "k": "ph47a",
+      "speaker": "",
+      "text": "Music, so Firefly's glow holds."
+     },
+     {
+      "k": "ph47b",
+      "speaker": "",
+      "text": "Lodgemoor turns the wheel. The water floods in, then drains."
+     },
+     {
+      "k": "ph47c",
+      "speaker": "",
+      "text": "The gardeners grow the beds up and cut them back."
+     },
+     {
+      "k": "ph47d",
+      "speaker": "pip",
+      "text": "Music! Tide! Growth!"
+     },
+     {
+      "k": "ph47e",
+      "speaker": "",
+      "text": "The general is pressed into the middle of the basin."
+     }
+    ],
+    "screen": "h4_lowmere_battle_night_01",
+    "at": "the_general",
+    "place": "lowmere"
+   },
+   "why": "Placeholder scene for beat hub_4_all_three_at_once"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_the_twitch",
+   "data": {
+    "title": "Placeholder: The twitch",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_the_twitch",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "in the middle of the basin",
+    "lines": [
+     {
+      "k": "ph48a",
+      "speaker": "",
+      "text": "The general stops. His arm twitches. Then his eye."
+     },
+     {
+      "k": "ph48b",
+      "speaker": "",
+      "text": "The purple smoke tugs at him, like a string."
+     },
+     {
+      "k": "ph48c",
+      "speaker": "firefly",
+      "text": "It's not him. It's the smoke."
+     },
+     {
+      "k": "ph48d",
+      "speaker": "pip",
+      "text": "The smoke is the one doing it?"
+     },
+     {
+      "k": "ph48e",
+      "speaker": "the_general",
+      "text": "(hoarse) ... Don't. Don't finish it."
+     }
+    ],
+    "screen": "h4_lowmere_battle_night_01",
+    "at": "the_general",
+    "place": "lowmere"
+   },
+   "why": "Placeholder scene for beat hub_4_the_twitch"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_h4_he_gets_away",
+   "data": {
+    "title": "Placeholder: He gets away",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_he_gets_away",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "at the top of the basin steps",
+    "lines": [
+     {
+      "k": "ph49a",
+      "speaker": "",
+      "text": "The smoke wraps round the general. He steps back out of the light."
+     },
+     {
+      "k": "ph49b",
+      "speaker": "pip",
+      "text": "No! Wait!"
+     },
+     {
+      "k": "ph49c",
+      "speaker": "",
+      "text": "The smoke lifts him up and carries him over the rim, out of sight."
+     },
+     {
+      "k": "ph49d",
+      "speaker": "",
+      "text": "Silence. The basin is quiet. The lock gate drips."
+     },
+     {
+      "k": "ph49e",
+      "speaker": "firefly",
+      "text": "He's gone, Pip."
+     },
+     {
+      "k": "ph49f",
+      "speaker": "pip",
+      "text": "He got away."
+     }
+    ],
+    "screen": "h4_lowmere_battle_night_01",
+    "at": "the_general",
+    "place": "lowmere"
+   },
+   "why": "Placeholder scene for beat hub_4_he_gets_away"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_to_be_continued",
+   "data": {
+    "title": "Placeholder: To be continued",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_he_gets_away",
+    "body": "PLACEHOLDER lines so M8 can be walked end to end. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "ui",
+    "repeat": "once",
+    "spot": "after the escape; how the story ends is still open (Q14)",
+    "lines": [
+     {
+      "k": "ph50a",
+      "speaker": "",
+      "text": "PIP 2"
+     },
+     {
+      "k": "ph50b",
+      "speaker": "",
+      "text": "To be continued..."
+     },
+     {
+      "k": "ph50c",
+      "speaker": "",
+      "text": "Thanks for playing."
+     }
+    ],
+    "at": "the closing card",
+    "place": "lowmere"
+   },
+   "why": "Placeholder scene for beat hub_4_he_gets_away"
+  },
+  {
+   "op": "note",
+   "about": "the_wrong_door",
+   "text": "Left as is: the wrong-door draft stays as written (the_wrong_door and mid_step_into_the_marsh). No placeholder scene added for pip_2_prelude_the_wrong_door."
+  },
+  {
+   "op": "note",
+   "about": "catch_the_squirrel",
+   "text": "Out of the M8 walk (brainstorm). squirrels_run ends with the post-runner getting away and the letter unresolved."
+  },
+  {
+   "op": "note",
+   "about": "festival_barrow_race",
+   "text": "Out of the M8 walk (brainstorm)."
+  },
+  {
+   "op": "note",
+   "about": "master_chef_surgeon_dj",
+   "text": "Out of the M8 walk (brainstorm)."
+  },
+  {
+   "op": "note",
+   "about": "spread_the_light",
+   "text": "In the M8 walk as a short scene (maybe beat)."
+  },
+  {
+   "op": "note",
+   "about": "ice_cream_rain",
+   "text": "In the M8 walk as a short scene (maybe beat): one tub counted, 'just for a while'."
+  },
+  {
+   "op": "note",
+   "about": "walking_on_he_cant_not_help",
+   "text": "No scene of its own: it is the overworld umbrella and ow_a1 to ow_c2 carry its placeholder lines."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_the_twitch",
+   "text": "The Story Room text for the seven Lowmere beats and the Lid is not in the repo snapshot. These placeholders follow the beat titles and screen specs only. Check them against the Story Room text on import."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_he_gets_away",
+   "text": "Q14 (how Pip 2 ends after the escape) stays open. ph_to_be_continued is a closing card only."
+  }
+ ]
+}
