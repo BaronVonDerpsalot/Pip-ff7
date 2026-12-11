@@ -18,8 +18,8 @@ Mostly third-party write-ups, dated Sept to Nov 2026, plus Google's own docs pag
 - **Git:** it's a terminal agent, so it uses plain `git` and `gh` like any shell. Nothing special, and nothing stops it pushing to main.
 - **Godot headless:** also just a shell command (`Godot_v4.7.2-stable_win64_console.exe --headless --import`, then a probe scene). Nothing in Antigravity blocks it, but it hasn't been tried here.
 
-## Hard rule: only Mike's own quota
-Antigravity runs as Mike's Google account on his PC. It never touches the Asana board unless an Asana MCP is added (not in phase 1) and it never merges anything.
+## Scope
+Antigravity runs as Mike's Google account on his PC. It doesn't touch the Asana board (no Asana MCP in phase 1) and never merges anything.
 
 ## What goes to Antigravity
 Anything with a written recipe, a clear pass/fail check, and a cheap undo. Always on a branch, always a draft PR.
@@ -60,7 +60,7 @@ Keep `CLAUDE.md` as the single rulebook and don't copy it.
 ## Risks
 - **Two agents on main.** Never allow Antigravity to push to main. Branch plus draft PR only, and its permission mode shouldn't be Turbo on Windows (no sandbox). On GitHub, the cheap guard is branch protection on main requiring a PR, but that's a repo setting and Mike's call.
 - **Drift from recipes.** The AGENTS.md pointer carries no facts. A cheaper model can still ignore a recipe, so reviews check for it, and any job that goes wrong twice goes back to Claude.
-- **Lower-tier quality on free.** Free is Flash-class models. Fine for copies and wiring, poor for design calls. If Claude Sonnet is on Pro, jobs still count against Mike's money, not Claude's quota. Decide whether Pro is worth $19.99 only after a free trial.
+- **Lower-tier quality on free.** Free is Flash-class models. Fine for copies and wiring, poor for design calls. Decide whether Pro ($19.99/month, and the only tier with Claude models) is worth it only after a free trial.
 - **Quota is opaque.** Free can run out mid-job and reset weekly. Jobs are small, one per branch, so a stop mid-way leaves a clean branch.
 - **Windows approvals.** No sandbox means a wrong "always allow" on `command(*)` runs anything on the PC. Allow-list `git`, `gh`, `godot`, `python tools/...` only.
 - **Secrets and money.** The RunPod and ComfyUI credentials live in Claude's network proxy and aren't in the repo, so Antigravity can't run RunPod jobs unless Mike gives it keys. Keep RunPod, Meshy and Flow jobs with Claude until he decides.
