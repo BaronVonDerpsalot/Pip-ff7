@@ -20,7 +20,7 @@ The slice is done when Mike plays this from start to end, on the pad, on final a
 4. One villager, hypnotised, blocks the way. Pip can talk to them.
 5. Pip's fart wakes the villager and the way on opens.
 
-Not in the slice: sword combat, a boss, saves, Firefly, a story data pipeline, the phone.
+Not in the slice: sword combat, a boss, Firefly, a story data pipeline.
 
 ## Look
 Screens are hand-painted animated-film backgrounds in a modern Ghibli style (DECISIONS, 2026-12-08): crisp and high definition with no grain, clean outlines, vibrant colours and bright daylight, at full HD. Pip keeps his own look: watercolour fill, pencil linework, paper grain. A quiet painted world, with Pip the cleanest thing in it. Pip is the only chibi character; everyone else has grounded proportions. Lines on characters redraw every couple of frames.
@@ -39,4 +39,4 @@ Screens are hand-painted animated-film backgrounds in a modern Ghibli style (DEC
 
 ## Open decisions
 This is the only list of open decisions. When one closes, it moves to `DECISIONS.md` and leaves this list.
-2. How often character lines redraw.
+None open.

@@ -1,7 +1,7 @@
 class_name PipMoves
 extends Node2D
 ## Pip's extra moves, as a trial (Later: Creatures and world): jump, sneak, and push and pull. Off on every
-## screen until M turns it on; the moves test scene (scenes/moves_test.tscn) turns it on itself.
+## screen until M turns it on; a test scene can turn it on itself.
 ##
 ## Pip's own script is left alone: this node sits under him (scenes/pip.tscn) and runs after his
 ## _physics_process, nudging his position and his sprite. There are no clips for these moves yet, so the
