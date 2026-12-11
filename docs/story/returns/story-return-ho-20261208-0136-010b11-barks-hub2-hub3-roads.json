@@ -6622,8 +6622,8 @@
         "copy": "bark",
         "repeat": "cycle",
         "screen": "h3_garden_village_day_01",
-        "at": "a hedgehog holding a lantern at the edge of the wilted corner",
-        "spot": "on the path facing the grey corner, lantern held out",
+        "at": "a hedgehog leaning on a rake at the edge of the wilted corner",
+        "spot": "on the path facing the grey corner, keeping well back",
         "place": "garden_village",
         "lines": [
           {
@@ -6634,7 +6634,7 @@
           {
             "k": "hb216",
             "speaker": "garden_folk",
-            "text": "It doesn't like a lamp. Hold one up, it shrinks back like it's been told off. Put it down, it creeps."
+            "text": "Don't poke it. Don't water it. Don't talk to it. We've tried all three. It just keeps coming."
           },
           {
             "k": "hb217",
