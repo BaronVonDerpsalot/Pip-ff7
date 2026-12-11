@@ -1,0 +1,406 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip storyboard project, M8 story plan thread)",
+ "summary": "Locks the story route for M8 (THE-69, THE-92): nine new overworld chokepoint beats (A1 to A4, B1 to B4, C2; C1 and C3 are the existing The road down and He's waiting), the three road places reworded as overworld regions, and notes asking to set the chokepoints, Lowmere's seven beats, Lowmere and the regions canon, as the user picked on 11 Dec.",
+ "changes": [
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_a1_the_map_reveal",
+   "data": {
+    "title": "The map reveal",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 111,
+    "place": "road_h1_h2",
+    "body": "Overworld chokepoint, leaving hub 1 at the last lantern post out of [[monarchs_wallow_village]]. Pip and [[firefly]] see the world laid out for the first time. A thread of purple smoke from the woken [[the_bog_organ_whose_snoring_is_the_music]] drifts off toward the horizon. Opens the overworld ([[walking_on_he_cant_not_help]]). No mechanic needed.",
+    "requires": [
+     "the_murk_push_pip_2_climax"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_a2_the_turning_signpost",
+   "data": {
+    "title": "The turning signpost",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 112,
+    "place": "road_h1_h2",
+    "body": "Overworld chokepoint at the fork island, the only dry crossing, under the signpost \"THIS WAY / THAT WAY / NOT THAT WAY\". A swirl-eyed newt keeps turning the signpost round and round. Pip farts him awake, and he admits he never knew which way either. Mechanic: the fart.",
+    "requires": [
+     "ow_a1_the_map_reveal"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_a3_the_wrong_lights",
+   "data": {
+    "title": "The wrong lights",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 113,
+    "place": "road_h1_h2",
+    "body": "Overworld chokepoint at the wrong-lights clearing, the gate to the tide flats. The marsh lights sit in all the wrong places (on the ground, upside down on reed tips, under the pool) and lead travellers in circles. Pip follows the tune instead, with [[firefly]] lighting the real path ([[marsh_rule_the_music_and_the_lights_are_one_thing]]). Mechanic: music and light.",
+    "requires": [
+     "ow_a2_the_turning_signpost"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_a4_first_sight_of_the_stilts",
+   "data": {
+    "title": "First sight of the stilts",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 114,
+    "place": "road_h1_h2",
+    "body": "Overworld story point near hub 2, on the tide flats by the jammed sluice. First sight of [[stilt_village]]: one side drowning, one side beached, the sluice packed with purple-black sludge. Sets up hub 2. No mechanic needed.",
+    "requires": [
+     "ow_a3_the_wrong_lights"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_b1_the_far_sluice",
+   "data": {
+    "title": "The far sluice",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 121,
+    "place": "road_h2_h3",
+    "body": "Overworld chokepoint, leaving hub 2 by the flats' far sluice. Pip drains the channel to walk out. [[archduke_croaksworth]] and [[grand_duchess_spawnbury]] argue about who opened it. Mechanic: tides.",
+    "requires": [
+     "hub_2_the_stilt_village"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_b2_mud_to_grass",
+   "data": {
+    "title": "Mud to grass",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 122,
+    "place": "road_h2_h3",
+    "body": "Overworld story point at the region border, where the mud turns to grass. The marsh ends. [[firefly]] notices the ground is dry; Pip doesn't trust it. No mechanic needed.",
+    "requires": [
+     "ow_b1_the_far_sluice"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_b3_the_sliding_terraces",
+   "data": {
+    "title": "The sliding terraces",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 123,
+    "place": "road_h2_h3",
+    "body": "Overworld chokepoint at the collapsed terraces, the only way uphill. Swirl-eyed moles are digging the terraces down as fast as anyone builds them. Pip farts them awake and floods the cut so the slope holds. Mechanic: the fart and tides.",
+    "requires": [
+     "ow_b2_mud_to_grass"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_b4_the_grey_tunnel",
+   "data": {
+    "title": "The grey tunnel",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 124,
+    "place": "road_h2_h3",
+    "body": "Overworld chokepoint at the blocked tunnel, the gate to the garden wall. Grey fungus chokes the tunnel. [[firefly]]'s light pushes it back, fed with farts, which foreshadows hub 3 ([[the_light_hating_fungus_the_rots_cousin]]). No lamp keeps the fungus off here, to keep clear of the lantern mystery screen. Mechanic: light.",
+    "requires": [
+     "ow_b3_the_sliding_terraces"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "ow_c2_the_swirl_meadow",
+   "data": {
+    "title": "The swirl meadow",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 141.5,
+    "place": "road_h3_h4",
+    "body": "Overworld chokepoint at the swirl meadow, the only way down to [[lowmere]]. More swirl-eyed creatures than Pip has scoops for. He can't wake them all, so he grows a hedge path through and wakes only the ones in the way. Mechanic: growth and the fart.",
+    "requires": [
+     "hub_4_the_road_down"
+    ],
+    "leads_to": [],
+    "tags": [
+     "overworld",
+     "chokepoint"
+    ],
+    "source": "claude"
+   },
+   "why": "Chokepoint beat for the overworld (THE-92). Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats)."
+  },
+  {
+   "op": "update",
+   "type": "beats",
+   "id": "hub_4_hes_waiting",
+   "fields": {
+    "requires": {
+     "from": [
+      "hub_4_the_road_down"
+     ],
+     "to": [
+      "ow_c2_the_swirl_meadow"
+     ]
+    }
+   },
+   "why": "The swirl meadow (C2) now sits between The road down (C1) and He's waiting (C3)."
+  },
+  {
+   "op": "update",
+   "type": "beats",
+   "id": "hub_4_the_road_down",
+   "fields": {
+    "requires": {
+     "from": [
+      "hub_3_the_garden_village"
+     ],
+     "to": [
+      "hub_3_finale_the_lid"
+     ]
+    }
+   },
+   "why": "Pip leaves hub 3 after its finale, The Lid. The road down is chokepoint C1."
+  },
+  {
+   "op": "update",
+   "type": "entries",
+   "id": "road_h1_h2",
+   "fields": {
+    "name": {
+     "from": "The road from hub 1 to hub 2",
+     "to": "The overworld: hub 1 to hub 2"
+    },
+    "body": {
+     "from": "The stretch of murky marsh between [[monarchs_wallow_village]] and [[stilt_village]] ([[walking_on_he_cant_not_help]]). A route place: the road's padding screens hang their visual specs here instead of each becoming a place record.",
+     "to": "The overworld region between [[monarchs_wallow_village]] and [[stilt_village]] ([[walking_on_he_cant_not_help]]). Since 11 Dec the roads are a 3D overworld, FF7-style, not painted screens: hubs have simple exits onto the map, side quests are dotted around it, and story points trigger at chokepoints. Chokepoints: [[ow_a1_the_map_reveal]], [[ow_a2_the_turning_signpost]], [[ow_a3_the_wrong_lights]], [[ow_a4_first_sight_of_the_stilts]]. Dotted side quests: the shipwreck and the tub nest, the ferry hut, the tower stump. Region mechanics: music, light and the fart."
+    }
+   },
+   "why": "The road becomes an overworld region (DECISIONS, 2026-12-11), with its chokepoints listed."
+  },
+  {
+   "op": "update",
+   "type": "entries",
+   "id": "road_h2_h3",
+   "fields": {
+    "name": {
+     "from": "The road from hub 2 to hub 3",
+     "to": "The overworld: hub 2 to hub 3"
+    },
+    "body": {
+     "from": "The stretch between [[stilt_village]] and [[garden_village]]. A route place: the road's padding screens hang their visual specs here instead of each becoming a place record.",
+     "to": "The overworld region between [[stilt_village]] and [[garden_village]], part of the 3D overworld (since 11 Dec). Chokepoints: [[ow_b1_the_far_sluice]], [[ow_b2_mud_to_grass]], [[ow_b3_the_sliding_terraces]], [[ow_b4_the_grey_tunnel]]. Dotted side quests: the orchard and the press house, the well, the overgrown cart. The scarecrows and the fungus lantern stay hint-only mystery spots. Region mechanics add tides."
+    }
+   },
+   "why": "The road becomes an overworld region (DECISIONS, 2026-12-11), with its chokepoints listed."
+  },
+  {
+   "op": "update",
+   "type": "entries",
+   "id": "road_h3_h4",
+   "fields": {
+    "name": {
+     "from": "The road from hub 3 to hub 4",
+     "to": "The overworld: hub 3 to Lowmere"
+    },
+    "body": {
+     "from": "The short stretch from [[garden_village]] down to [[lowmere]], through a far gate off the show ground. A route place: the road's padding screens hang their visual specs here. It runs downhill and gets darker, with more swirl-eyed creatures than anywhere before.",
+     "to": "The short overworld stretch from [[garden_village]] down to [[lowmere]], through a far gate off the show ground, part of the 3D overworld (since 11 Dec). It runs downhill and gets darker, with more swirl-eyed creatures than anywhere before. Chokepoints: [[hub_4_the_road_down]], [[ow_c2_the_swirl_meadow]], then [[hub_4_hes_waiting]] at the rim. Region mechanics add growth."
+    }
+   },
+   "why": "The road becomes an overworld region (DECISIONS, 2026-12-11), with its chokepoints listed."
+  },
+  {
+   "op": "note",
+   "about": "ow_a1_the_map_reveal",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_a2_the_turning_signpost",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_a3_the_wrong_lights",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_a4_first_sight_of_the_stilts",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_b1_the_far_sluice",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_b2_mud_to_grass",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_b3_the_sliding_terraces",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_b4_the_grey_tunnel",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "ow_c2_the_swirl_meadow",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_the_road_down",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_hes_waiting",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_alone_and_losing",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_help_comes_back",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_all_three_at_once",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_the_twitch",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "hub_4_he_gets_away",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "lowmere",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "road_h1_h2",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "road_h2_h3",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "road_h3_h4",
+   "text": "Set to canon. Picked by the user on 11 Dec 2026 (decision card: canon the eleven chokepoints and Lowmere's seven beats). This locks the story route (THE-69)."
+  },
+  {
+   "op": "note",
+   "about": "walking_on_he_cant_not_help",
+   "text": "Now the overworld reveal and its chokepoints: B42 opens with [[ow_a1_the_map_reveal]] and runs through the A, B and C chokepoints. Canon, so left as written; reword if you like."
+  },
+  {
+   "op": "note",
+   "about": "ow_c2_the_swirl_meadow",
+   "text": "Order 141.5 squeezes it between The road down (141) and He's waiting (142). Renumber if the Story Room prefers whole numbers."
+  }
+ ]
+}
