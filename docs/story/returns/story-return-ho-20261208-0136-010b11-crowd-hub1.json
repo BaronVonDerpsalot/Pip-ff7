@@ -1,0 +1,2626 @@
+{
+  "format": "story_room_return_v1",
+  "based_on": "ho-20261208-0136-010b11",
+  "fingerprint": "010b11a4",
+  "by": "Claude (Pip storyboard project, crowd voices thread for hub 1)",
+  "summary": "World filler, hub 1 crowd: 12 shared crowd voices for the unnamed villagers who fill Monarch's Wallow village centre (pond tiptoers, market shoppers, squirrel gossips, froglets, festival helpers, off-duty lamplighters, bench grumblers, tub watchers, band fans, light watchers, sweethearts and the festival visitors), 418 lines in all. Each voice is one bark scene (talk, bark, cycle) spoken by marsh_folk_of_monarchs_wallow and shared by many crowd bodies; most lines carry a cond on the shared world-event flags defined in the barks-marsh-hub1 file, so the crowd reacts to the side quests, the festival, the murk push, the aftermath and news from hubs 2 and 3. Import the barks-marsh-hub1 file first. All brainstorm; nothing canon is changed.",
+  "changes": [
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_pond_tiptoers",
+      "data": {
+        "title": "Crowd voice: a villager tiptoeing round the Organ's pond (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_day_01, h1_courtyard_dusk_01, h1_courtyard_night_01, h1_courtyard_north_day_01, h1_courtyard_south_afternoon_01. Whispered lines: these villagers are closest to the sleeping Organ. See [[the_bog_organ_whose_snoring_is_the_music]], [[marsh_sayings]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_day_01",
+        "at": "crowd voice: a villager tiptoeing round the Organ's pond",
+        "spot": "creeping round the pond's edge on tiptoe, whispering",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "tip01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Shh. Shh. Sorry. Shh."
+          },
+          {
+            "k": "tip02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Never wake a sleeping tune. Say it with me. Quietly."
+          },
+          {
+            "k": "tip03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Walk on the outsides of your feet. Like this. Rolling. That's it."
+          },
+          {
+            "k": "tip04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "He breathes in, you step. He breathes out, you stop. You'll get it."
+          },
+          {
+            "k": "tip05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've lived by this pond forty years and I've never once said anything above a whisper. My wife's never heard my real voice."
+          },
+          {
+            "k": "tip06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't look at his toes. I don't know why. Everyone says don't look at his toes."
+          },
+          {
+            "k": "tip07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Mind the Organ, mind the hour."
+          },
+          {
+            "k": "tip08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If he coughs, freeze. If he sneezes, run. He's never sneezed. We practise anyway."
+          },
+          {
+            "k": "tip09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The ripples come round every twelve breaths. You can set your day by them. I do."
+          },
+          {
+            "k": "tip10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I sneezed once, by the pond. Into my hat. Held the hat on my face till the next breath. Longest moment of my life."
+          },
+          {
+            "k": "tip11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Hoiii? Oh no. Oh no no no. Not here, little one. Not by the pond."
+          },
+          {
+            "k": "tip12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You learn to hear him through your feet. A good snore comes up through the stones like warm soup."
+          },
+          {
+            "k": "tip13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Some nights the snore goes up a note and the whole village sits up in bed. Then it comes back down and we all lie down again."
+          },
+          {
+            "k": "tip14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I bring him a reed every morning and leave it at the edge. He's never taken one. I keep hoping."
+          },
+          {
+            "k": "tip15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The children play tiptoe-tag here. Last one to make a noise wins. Nobody ever wins. It's a lovely quiet game."
+          },
+          {
+            "k": "tip16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival's on his banks this year, as ever. A whole party, on tiptoe. You've never seen dancing like it. Very slow.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "tip17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They're stringing lanterns over the pond. Up ladders. In socks. I can't watch.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "tip18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Someone carried a whole crate of pots past here and not a clink. I heard nothing. That's the highest praise I've got.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "tip19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The band's in time. Hear how he settles? Like a cat on a warm step.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "tip20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The tadpoles are home, so the reeds have stopped shouting for them. He sleeps better for it. So do I.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "tip21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival's on, but keep it down by the pond. Party up there, tiptoe down here.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tip22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There's a visitor standing at the very edge, humming. Humming at him! Someone fetch someone.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tip23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "His snore's got a hitch in it tonight. Just a little one. Like he's dreaming of something he doesn't like.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tip24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "He's not asleep. He's not awake either. He's playing, and it's wrong, and his eyes are all swirls.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tip25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't tiptoe now. There's no point. Run! Quietly if you can. Run!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tip26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've tiptoed my whole life so he'd never stop. Now please, please, make him stop.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tip27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Listen. Back in time. Back to snoring. I could cry. I'm whispering it, but I could cry.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tip28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We stood round the pond and played and sang and he came back to us. Every one of us, in time. I'll never get over it.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tip29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "He rolled over a little, after. Just a little. The water's settled the other way. Nobody's saying anything.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tip30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I still whisper. I'll always whisper. But I whisper happier.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tip31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Someone said the stilt village has a whole tide that's stuck. Imagine tiptoeing round that.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "tip32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The stilt folk's water's moving again, they say. Good. Water ought to move. Just quietly.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "tip33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A garden village, out past the roads? Do they have anything asleep in theirs? No? Lucky them. Loud lot, probably.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "tip34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The fungus out in the gardens is beaten, I hear. With light, of course. Light and tune. Same thing.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "tip35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Ever so sorry. Didn't mean to breathe on your shoulder. I breathe in time with him. It's a habit."
+          },
+          {
+            "k": "tip36",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Bunting over the pond again. It sways when he breathes out. That's how you know it's hung right.",
+            "cond": "bunting_back"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (36 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_market_hagglers",
+      "data": {
+        "title": "Crowd voice: a villager shopping at the market (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_market_day_01, h1_courtyard_south_afternoon_01. Shoppers, not stallholders: the stallholders have their own bark sets.",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_market_day_01",
+        "at": "crowd voice: a villager shopping at the market",
+        "spot": "with a basket, between the stalls",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "hag01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "How much? For a reed? I could grow a reed. I won't, but I could."
+          },
+          {
+            "k": "hag02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Two for one on bulrush buns. Two for one! I've bought six. I've no idea why."
+          },
+          {
+            "k": "hag03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I only came out for string. I've got string. I've also got a pot, a hat and a very small chair."
+          },
+          {
+            "k": "hag04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Haggling's half the fun. The other half's going home and finding you paid more."
+          },
+          {
+            "k": "hag05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The berry stall's berries are lovely. The berry stall's prices are a crime. I keep going back. Like a moth."
+          },
+          {
+            "k": "hag06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't buy the first thing you see. Buy the third. The third's always better. I don't know why. It's a rule."
+          },
+          {
+            "k": "hag07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm looking for a gift for my mother. She's got everything. Mostly from this market. She returns it all."
+          },
+          {
+            "k": "hag08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The carver does a frog in a little boat. I've got eleven. They're all slightly different frogs. Or the same frog, aging."
+          },
+          {
+            "k": "hag09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Market's quieter than it used to be. Everyone's saving up for the festival. Or the tubs scared them. Or both."
+          },
+          {
+            "k": "hag10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody's selling tub lids as plates. I wouldn't. You don't know where they've been. You know exactly where they've been. That's worse."
+          },
+          {
+            "k": "hag11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Bargain! It's a bargain. I've no idea what it is, but it's a bargain."
+          },
+          {
+            "k": "hag12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You look like you've got pocket lollies. Don't let the stalls see. They can smell a lolly at forty paces."
+          },
+          {
+            "k": "hag13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival hats are in. Paper ones. Folded ones. Ones with a little pond on top. I'm having the pond.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "hag14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Everyone's buying bunting thread. The real bunting blew away, didn't you hear? Whole village is knitting a spare.",
+            "cond": "!bunting_back"
+          },
+          {
+            "k": "hag15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Bunting's back, so now there's a heap of spare bunting thread nobody wants. Half price. I've bought it all.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "hag16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Prices went up the moment the band got in tune. Music's good for business. Bad for me.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "hag17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival prices! Twice the price, half the size, and I'm buying it all anyway. Festival.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "hag18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A visitor tried to buy a pie with a pebble. Stood there holding it out. Eyes all swirly. The pie-seller gave him the pie. Too frightened not to.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "hag19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Have you seen the visitors? They don't haggle. They don't anything. Just stand and sway. It's bad for the market.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "hag20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Leave the basket! Leave it! Nobody's buying anything now!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "hag21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "All the stalls are shut and the lights are wrong. I've never seen the market dark. Not once.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "hag22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm hiding under the berry stall. It's the safest place in the market. Nobody can afford to come near it.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "hag23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Market's back open! Everything's half price. They're calling it the Back-in-Time Sale. I'm calling it about time.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hag24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I bought a little carving of you. Round, with a happy face. The carver says he's been doing it for years and it's just a coincidence.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hag25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Everyone's spending like the world nearly ended. Well. It nearly did. Get the buns while they're warm.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hag26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Stilt folk came in selling jars of water. Jars! Of water! Labelled! I bought one. It says Tuesday.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "hag27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There's a stall now with garden vegetables from out past the roads. Lovely marrow. Bit chewed at one end.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "hag28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Traders from the stilt village are back now their tide's moving. Fish on sticks. Very fresh. Very surprised-looking.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "hag29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'll give you a lolly for it. Two lollies? A lolly and a nod? A nod, then. A big nod."
+          },
+          {
+            "k": "hag30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The pot stall's pots are lovely and quiet. You need quiet pots in this village. Loud pots get you looks."
+          },
+          {
+            "k": "hag31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Rope's gone up again. Everything goes up but the roofs."
+          },
+          {
+            "k": "hag32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I come to the market for the gossip. The shopping's an excuse. The gossip's free."
+          },
+          {
+            "k": "hag33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Fairies pay in tunes, frogs pay in lollies, squirrels pay in promises. Guess whose stall's empty."
+          },
+          {
+            "k": "hag34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Ooh, cloth with little Organs on. Sleeping ones. Very tasteful. Very expensive. Very mine."
+          },
+          {
+            "k": "hag35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I keep a little purse for the market and a little purse for the festival and a little purse for regrets. The regrets purse is the fullest."
+          },
+          {
+            "k": "hag36",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody's selling ear trumpets for the band. Lean-in trumpets, they call them. I've bought two. One for each ear.",
+            "cond": "!band_tuned"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (36 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_squirrel_gossips",
+      "data": {
+        "title": "Crowd voice: a squirrel passing on news (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_day_01, h1_courtyard_dusk_01, h1_courtyard_night_01, h1_courtyard_north_day_01, h1_courtyard_south_afternoon_01, h1_market_day_01, h1_bandstand_day_01. Fast-talking village squirrels, never dangerous. Committee news; never puts words in the canon committee's mouths. See [[why_the_festival_is_held]], [[marsh_sayings]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_day_01",
+        "at": "crowd voice: a squirrel passing on news",
+        "spot": "perched on a post, a rail or a stall roof, talking fast",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "gos01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Did you hear? You didn't hear. Everyone's heard. I'll tell you anyway."
+          },
+          {
+            "k": "gos02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The committee met again. They agreed to disagree. Then they disagreed about the agreeing. Then lunch."
+          },
+          {
+            "k": "gos03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Up's quicker. Down's quicker too, if you're not careful."
+          },
+          {
+            "k": "gos04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody's moving huts. Somebody's always moving huts. Nobody's ever seen it happen. Funny that."
+          },
+          {
+            "k": "gos05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Ask me why the festival's held. Go on. I've got three answers and they're all official."
+          },
+          {
+            "k": "gos06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My cousin knows a fairy who knows a frog whose aunt saw a tub open itself. Well. Nearly. It wobbled."
+          },
+          {
+            "k": "gos07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't believe a word the old toads say about the Turning Year. Believe half. Believe the good half."
+          },
+          {
+            "k": "gos08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I know everything that happens in this village. Ask me anything. Not that. Anything else."
+          },
+          {
+            "k": "gos09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Nuts are up a shell this season. Very political. I can't say more. I can, but I won't."
+          },
+          {
+            "k": "gos10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There's a heron in the village who's afraid of heights. A heron! Afraid of heights! I love him. I'd never tell him."
+          },
+          {
+            "k": "gos11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "That's the third time today you've walked past. Are you new? You're new. Everyone, he's new!"
+          },
+          {
+            "k": "gos12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've got a nest with a view of the whole courtyard. Best gossip spot in the village. I charge rent. In gossip."
+          },
+          {
+            "k": "gos13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival's coming, festival's coming, festival's coming. Sorry. I get like this.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "gos14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Her Moistness lost three tadpoles. Three! In the reeds! Before the festival! Somebody ought to do something.",
+            "cond": "!tadpoles_found"
+          },
+          {
+            "k": "gos15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You found the tadpoles! Everyone knows. Everyone. I told them. You're a minor royal now. That's a big deal. It isn't. It is.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "gos16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The band's string went missing, did you hear? Squirrels, they're saying. Which squirrels? Not me. I'd have said. Wouldn't I?",
+            "cond": "!band_tuned"
+          },
+          {
+            "k": "gos17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Treasurer Pellicott paid somebody in ice cream and wrote it down! Wrote it down! In ink! First time anybody's counted a scoop!",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "gos18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The bunting's back and Teeterlow went pink and had to sit down. I saw it. Everybody saw it. Lovely.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "gos19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Visitors! Funny ones. Swirly. Who invited them? Nobody invited them. That's what I'm saying.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "gos20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Someone said the pond's gone cold at one end. Someone else said it's always been cold at that end. I said both. I'm hedging.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "gos21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Something's wrong. Something's wrong. I don't even want to gossip about it. That's how wrong.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "gos22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Everybody up a tree! Everybody! Up's quicker!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "gos23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The Organ's back! In time! You did it! Well, everybody did it, but you did the farting. Everyone's saying. Everyone.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "gos24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The committee's meeting about it. They'll agree it was good, eventually. By compromise.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "gos25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Big news: there's no news. Everything's normal. I've never been so pleased to have nothing to say. I'll find something.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "gos26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I heard the stilt village's got two frogs who won't stand on the same path. Two! On a path! Gossip gold. I'm going there.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "gos27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Did you hear the cousins met halfway? Halfway! On a path! At mid-tide! I've told everyone twice.",
+            "cond": "halfway_met"
+          },
+          {
+            "k": "gos28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The garden village has a show and a judge who's a stoat and a rulebook in a wheelbarrow. I've never wanted anything more.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "gos29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The marrow won! The slug's marrow, out in the gardens! Then he ate the trophy! Pass it on.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "gos30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A toad on the edge of the marsh says no to everything. Everything! Someone asked him the time. He said no."
+          },
+          {
+            "k": "gos31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Heard the fairies are short on pods this season. Heard it from a fairy. She was very pink about it."
+          },
+          {
+            "k": "gos32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody's moved the bench. Six inches. The old ones are furious. Best thing that's happened all week."
+          },
+          {
+            "k": "gos33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Honorary minor royal. You! Ha! I mean, well done. I mean ha!",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "gos34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Who's that little round one with the light? Nobody knows! Everybody wants to know! I'm going to find out first!",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "gos35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I heard the visitors came from past the boardwalk. Or past the reeds. Or past the past. Nobody can agree. That's my favourite kind.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "gos36",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Everyone's talking about you. In a good way. Mostly. The farting was mentioned.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (36 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_froglets",
+      "data": {
+        "title": "Crowd voice: a young villager running about (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_day_01, h1_courtyard_dusk_01, h1_courtyard_night_01, h1_courtyard_north_day_01, h1_courtyard_south_afternoon_01, h1_market_day_01, h1_festival_dusk_01. Village children of every kind. Squirrel children stay harmless. See [[tub_etiquette]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_day_01",
+        "at": "crowd voice: a young villager running about",
+        "spot": "darting between the grown-ups, never still",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "frl01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Tag! You're it! No you're not, you're new. New ones can't be it."
+          },
+          {
+            "k": "frl02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Are you a frog? You're not a frog. Are you a squirrel? What are you? Can I touch you?"
+          },
+          {
+            "k": "frl03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My gran says if you hum near a tub it joins in. I hummed near one. It didn't. I'm going to try louder."
+          },
+          {
+            "k": "frl04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I can hold my breath for a whole Organ breath. Watch. Mmmmmmmmm. Did you watch?"
+          },
+          {
+            "k": "frl05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm not allowed near the pond. I'm not allowed near the tubs. I'm not allowed near the bandstand. I'm allowed here. Here's boring."
+          },
+          {
+            "k": "frl06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Do you want to see my tadpole? It's in my pocket. Oh. It was in my pocket."
+          },
+          {
+            "k": "frl07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "When I grow up I'm going to be a lamplighter. Or a drum. One of those."
+          },
+          {
+            "k": "frl08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You walk funny. I like it. Walk funny again."
+          },
+          {
+            "k": "frl09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Jumped in a puddle! Jumped in another puddle! It's the same puddle! Twice!"
+          },
+          {
+            "k": "frl10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Hoiiii! Hoiiii! Ha! Everyone's looking at me! Sorry! Sorry, everyone!"
+          },
+          {
+            "k": "frl11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My brother says squirrels can fly. He's a squirrel. He's never flown. He says he's waiting till it matters."
+          },
+          {
+            "k": "frl12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Is your friend a firefly? Can she light my hat? Can she light my brother? Just a bit?",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "frl13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival festival festival festival! How many sleeps? I've lost count! I've been sleeping wrong!",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "frl14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There were three tadpoles lost. I looked for them. I found a stick. Was it you who found them? You're good at finding.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "frl15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The bunting's back! I'm going to swing on it. I'm not allowed to swing on it. I'm going to look at it hard instead.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "frl16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I tiptoed past the pond carrying a spoon, like you did with all those pots. Nobody heard me. Nobody was listening. Still counts.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "frl17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The band sounds right now! I'm dancing! This is how I dance! It's mostly shaking!",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "frl18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival! I've had a pie and a paper hat and I've lost a shoe. Best day ever.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "frl19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There's a grown-up at the gate who won't play. He just stares. His eyes go round and round. I don't like him.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "frl20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Mum says stay by the lanterns. I'm by the lanterns. I'm by all the lanterns. I keep moving between them.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "frl21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I want my mum. I want my mum. Where's the music gone?",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "frl22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm hiding! Don't tell! I'm hiding in a bucket! It's a good bucket!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "frl23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Make it stop. Please make it stop. You're big. Bigger than me. Make it stop.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "frl24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You saved the village! Can I have your autograph? What's an autograph? Can I have one anyway?",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "frl25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm playing Pip. I'm you. I go round and save everybody. Pffft! That's the fart bit. It's the best bit.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "frl26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We all played music at the end. I played a saucepan. Mum says it was the most important saucepan in the village.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "frl27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "When I grow up I want to be round. Like you.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "frl28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Is it true there's a village on stilts? With rope bridges? Can you take me? Can you take me in your pocket?",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "frl29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Is it true there's a slug that eats trophies? Can I see him eat one? Just a little one?",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "frl30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Can you jump? Jump! Higher! That's not very high. That's quite high, for you."
+          },
+          {
+            "k": "frl31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I know a secret. The secret is I don't know a secret. That's the secret."
+          },
+          {
+            "k": "frl32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Squirrel children can run up walls. I can't. I'm practising on a step."
+          },
+          {
+            "k": "frl33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm a lamplighter now. Look. I'm glowing. I'm not glowing. I'm thinking very bright."
+          },
+          {
+            "k": "frl34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My big sister says I'm too little to go past the lanterns. I'm too little to go past the bench."
+          },
+          {
+            "k": "frl35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm being an Organ. Zzzzzz. Zzzzzz. You have to tiptoe past me. That's the game.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "frl36",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Is it over? Is it all over? Can I come out? Is it really over?",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (36 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_festival_helpers",
+      "data": {
+        "title": "Crowd voice: a villager getting the festival ready (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_day_01, h1_courtyard_dusk_01, h1_courtyard_night_01, h1_courtyard_north_day_01, h1_courtyard_south_afternoon_01, h1_bandstand_day_01, h1_after_courtyard_dawn_01. Busy before the festival, tidying after it. Mind the Organ while carrying. See [[marsh_festival]], [[bandstand_courtesies]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_day_01",
+        "at": "crowd voice: a villager getting the festival ready",
+        "spot": "carrying lanterns, chairs, poles or bunting across the courtyard",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "hlp01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Mind your back! Mind my back! Mind everyone's back!"
+          },
+          {
+            "k": "hlp02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lanterns go up on the poles, chairs go round the bandstand, bunting goes everywhere else. That's the whole plan. It's taken eleven meetings."
+          },
+          {
+            "k": "hlp03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Can't stop. Carrying. If I stop I'll drop it. If I drop it by the pond, I'll have to leave the village."
+          },
+          {
+            "k": "hlp04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Committee says the chairs go in rows. Other committee says the chairs go in a ring. Same committee. Different day."
+          },
+          {
+            "k": "hlp05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We roll the barrels on straw so they don't rumble. Took us three festivals to learn that."
+          },
+          {
+            "k": "hlp06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm on poles. Rushwick's on ropes. Nobody's on knots. That's going to be a problem."
+          },
+          {
+            "k": "hlp07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Band's playing quietly tonight. They're always playing quietly. Never louder than the snore. It's the first rule."
+          },
+          {
+            "k": "hlp08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Busy busy busy. Sorry. Hello. Busy."
+          },
+          {
+            "k": "hlp09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Pass that up to the fairy on the pole. No, the other fairy. No, the one glowing on the beat. Thank you."
+          },
+          {
+            "k": "hlp10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival's in a few days. We're right on schedule. We've never been on schedule. Something must be wrong.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "hlp11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Where's the bunting? Who had the bunting? The bunting's in the marsh? The bunting's in the MARSH?",
+            "cond": "!bunting_back !festival_on"
+          },
+          {
+            "k": "hlp12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Bunting's back! Every bit! Even the bit from up the tree! Somebody give that little round one a medal. Or a bun.",
+            "cond": "bunting_back !festival_on"
+          },
+          {
+            "k": "hlp13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Pellicott's pots are over at the kitchen. All of them. Without a single clank. We've been trying for years.",
+            "cond": "pots_carried !festival_on"
+          },
+          {
+            "k": "hlp14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Band's tuned, bunting's up, lanterns are lit. If I sit down now I'll never get up. I'm sitting down.",
+            "cond": "band_tuned bunting_back !festival_on"
+          },
+          {
+            "k": "hlp15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Done. It's all up. It's all lit. Go and enjoy it. I'm going to lie on a bench.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "hlp16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Someone keeps moving the chairs. In a spiral. Round the pond. I put them back. They go back to a spiral.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "hlp17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The visitors are standing where the dancing's meant to be. Just standing. I can't put chairs round them. I've tried.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "hlp18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Drop everything! Drop it all! Lanterns, chairs, all of it! Grab something that makes a noise!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "hlp19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Get the drums out of storage! Get the pots! Anything that bangs in time!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "hlp20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody pass me a lantern that's still on the beat! Any lantern! Please!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "hlp21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Tidying up. Best tidying up I've ever done. Every chair I stack, I think: we're still here.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hlp22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We'll leave one lantern up over the pond. All year. The committee hasn't agreed. We're doing it anyway.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hlp23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Found a lot of paper hats in the reeds. Also a shoe. Also a saucepan with a dent in. That's a hero's saucepan, that.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hlp24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Folding bunting. Folding bunting. It's a lovely job, after a night like that. Very calm.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hlp25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Next year's festival's going to be twice as big, they say. I've already got a bad back about it.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "hlp26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Word is the stilt folk are putting on a do now their tide's back. Do they need chairs? I've got chairs.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "hlp27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A garden village with a show every year? Who sets their chairs out? I've questions. Professional ones.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "hlp28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Who ordered forty lanterns and four poles? That's ten lanterns a pole. They don't hold ten. They hold three. Who's doing the sums?"
+          },
+          {
+            "k": "hlp29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've been told to look busy. So I'm carrying this. I don't know what it's for. It's very convincing."
+          },
+          {
+            "k": "hlp30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Every year we say next year we'll start earlier. Every year we start this year."
+          },
+          {
+            "k": "hlp31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If you see a squirrel with a clipboard, run. That's the committee. They'll give you a job."
+          },
+          {
+            "k": "hlp32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Paper hats need folding. Hundreds. My fingers are paper hat shaped now.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "hlp33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Fennick wants the bandstand swept. Swept quietly. You try sweeping quietly. It's just leaning on a broom.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "hlp34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The pie stall's set up next to the pond. Somebody's going to drop a pie. Somebody's always going to drop a pie.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "hlp35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A visitor asked me where the music was coming from. I said the pond. He said no, the other music. There isn't any other music.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "hlp36",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Next year, a lantern for every one of us who played. Committee's arguing about the colour. All of them, probably.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (36 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_off_duty_lamplighters",
+      "data": {
+        "title": "Crowd voice: an off-duty lamplighter fairy (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_dusk_01, h1_courtyard_night_01, h1_festival_night_01, h1_festival_dusk_01. Fairies between shifts. Glow in time with the music; never a rival to Firefly. See [[lamplighters_rota]], [[lantern_pods]], [[marsh_rule_the_music_and_the_lights_are_one_thing]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_dusk_01",
+        "at": "crowd voice: an off-duty lamplighter fairy",
+        "spot": "resting on a reed, a rail or a lantern hook, glowing low",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "ofd01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Off shift. Glowing on low. Don't ask me to light anything. I'll do it, but don't ask."
+          },
+          {
+            "k": "ofd02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I asked for the bar with the double croak in for my pay. Everyone asks for that one. It's popular for a reason."
+          },
+          {
+            "k": "ofd03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Rota says I'm on boardwalk three tomorrow. I think. It might say boardwalk eight. It might say Tuesday."
+          },
+          {
+            "k": "ofd04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Glowing on the beat all night does something to your wings. Pins and needles, but in light."
+          },
+          {
+            "k": "ofd05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't say flickering. We know. We always know."
+          },
+          {
+            "k": "ofd06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If the lights go out, hum. That's what we tell everyone. We hum too. It helps us find each other."
+          },
+          {
+            "k": "ofd07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I picked twelve lantern pods this dusk. Eleven were shy. One glowed at me. I've kept that one."
+          },
+          {
+            "k": "ofd08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Off-beat? Me? I was syncopating. There's a difference."
+          },
+          {
+            "k": "ofd09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Old Glimmerwick's been on the rota since before the rota. She taught me to glow. She still corrects me. I'm two hundred."
+          },
+          {
+            "k": "ofd10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lights on the ground means something's wrong with the music. Lights upside down means somebody's showing off. That's usually me."
+          },
+          {
+            "k": "ofd11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Your friend's ever so bright. Can I ask her how she does it? No, don't. I'll be jealous. I'll be jealous anyway.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "ofd12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Practising the festival glow. On, on, on, off, on. It's harder than it looks. Everything's harder than it looks.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "ofd13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Band's in tune! I've stopped having to correct my glow every three bars. My wings are so relieved.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "ofd14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival shift! Double pay! Two bars of tune! I'm having the double croak, twice.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "ofd15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There's a light at the edge of the festival that isn't one of ours. It doesn't glow on the beat. It doesn't glow on anything.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "ofd16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I can't get on the beat tonight. Nobody can. Something's pulling the tune sideways.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "ofd17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We're all going off! I'm trying! I'm trying to hold it! Hum! Everybody hum!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "ofd18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm on the ground. I'm on the ground. That's the worst sign there is.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "ofd19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Light's in the middle. That's what Glimmerwick says. Light's in the middle. Find it. Find it!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "ofd20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Back on the beat. All of us. You should've seen it from up the poles. It went round the pond like a ripple.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "ofd21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I asked for the bar where it all came back as my pay. So did everyone else. The band's playing it all night.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "ofd22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I glowed so bright when the music came back, I set my own hat on fire. Just a little. Worth it.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "ofd23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lamplighters out east don't have an Organ to glow to, I'm told. They glow to the tide. Must be very slow work.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "ofd24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The garden folk beat a fungus that hated the light! We're having a glow about it. A quiet, proud glow.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "ofd25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Off shift means glow low, sit still, and don't let any squirrels see you. They'll want you to light something."
+          },
+          {
+            "k": "ofd26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The rota changed again. I'm on the pond now. Pond's the hard one. You glow too bright, he stirs. Too dim, the frogs trip."
+          },
+          {
+            "k": "ofd27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Ever tried glowing in a hurry? Don't. You go a funny colour. Sort of mauve."
+          },
+          {
+            "k": "ofd28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We're paid in tunes. One bar. People think that's not much. You've not heard the right bar."
+          },
+          {
+            "k": "ofd29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "When I'm tired I glow a bit blue. When I'm happy, pink. Right now I'm glowing taxed."
+          },
+          {
+            "k": "ofd30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody says the lamplighters started out as one fairy, glowing on her own, and the others joined in. Lovely story. Hard to prove."
+          },
+          {
+            "k": "ofd31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I don't like the dark bits past the boardwalk. Nobody's on the rota out there. Lights don't go where the tune doesn't."
+          },
+          {
+            "k": "ofd32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Pond shift's the honour shift. Glow too bright and he twitches. Glow too dim and someone falls in. I've done both."
+          },
+          {
+            "k": "ofd33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival hats look lovely lit from underneath. Everybody wants a fairy under their hat. We've had to make a rule.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "ofd34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The bunting's back and it's got little lanterns in it. Little lanterns! Who's lighting those? It's me, isn't it. It's me.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "ofd35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm going to sleep for a week. Glowing, of course. On the beat. Even asleep. Especially asleep.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (35 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_bench_grumblers",
+      "data": {
+        "title": "Crowd voice: an old villager on a bench (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_day_01, h1_courtyard_dusk_01, h1_courtyard_night_01, h1_courtyard_north_day_01, h1_courtyard_south_afternoon_01, h1_market_day_01. Old frogs and toads who have seen it all and liked none of it. Gentle. See [[the_turning_year]], [[war_of_wet_and_dry]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_day_01",
+        "at": "crowd voice: an old villager on a bench",
+        "spot": "sitting on a bench by the courtyard wall, with opinions",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "grm01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "In my day the snore was louder. And the pond was wetter. And the frogs were frogs."
+          },
+          {
+            "k": "grm02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They've moved the bench. Six inches to the left. Nobody asked me. I've sat here sixty years."
+          },
+          {
+            "k": "grm03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Young people. Up trees. Down holes. Never sit on a bench. Benches are the backbone of a village."
+          },
+          {
+            "k": "grm04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Turning Year? Never happened. My dad said it never happened. His dad said it happened twice."
+          },
+          {
+            "k": "grm05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The band's too loud. It's always too loud. It's been quiet for three hundred years and it's still too loud."
+          },
+          {
+            "k": "grm06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Rain. Again. Not complaining. Well. I am. Somebody has to."
+          },
+          {
+            "k": "grm07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival costs more every year and the pies get smaller. Next year it'll be a pie the size of a pea."
+          },
+          {
+            "k": "grm08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Sit down, young one. No, the other end. That end's taken. By my hat."
+          },
+          {
+            "k": "grm09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You'll want to wipe your feet. You won't. Nobody does. Clause Two. Look it up. Nobody will."
+          },
+          {
+            "k": "grm10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've seen tubs fall from the sky. I've seen huts move in the night. I've seen a heron afraid of heights. Nothing surprises me. I'm surprised by that."
+          },
+          {
+            "k": "grm11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "When I was a tadpole we had to swim to the market. Both ways. In the dry season."
+          },
+          {
+            "k": "grm12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I keep a list of everything that's gone wrong since the Tubfall. It's a short list. I write very big."
+          },
+          {
+            "k": "grm13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "All this festival fuss. I'll be there, of course. Front row. Complaining.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "grm14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Tadpoles found, are they? In my day they found themselves. Good. Good on you. Don't tell anyone I said.",
+            "cond": "tadpoles_found"
+          },
+          {
+            "k": "grm15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Band's in tune. Hmph. Took them long enough. Sounds lovely. Hmph.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "grm16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Who are those strangers? Standing about with their eyes going round? I don't like their eyes. I don't like anybody's eyes, mind, but I don't like theirs more.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "grm17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Too loud. Too bright. Too many strangers. Best festival in years.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "grm18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm not moving. I've sat through the Turning Year, I'll sit through this. Probably.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "grm19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "This is what I've been warning everyone about! I didn't know it was this, but this is it!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "grm20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Fine. Fine. I'm getting up. Hand me a drum. Don't watch.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "grm21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I played the drum. I'm not saying I was good. I'm saying the Organ came back. Draw your own conclusions.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "grm22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You did well. I'm telling you that now so I can complain about something else later.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "grm23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Everything's back how it was. Which I never liked. But I like it now. Don't tell anyone.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "grm24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Stilt village. Built on legs. Doesn't trust the ground. I've some sympathy, actually.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "grm25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Out in the gardens they judge vegetables. Judge them! I've been judging vegetables for ninety years. Never once got a rosette.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "grm26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Tubs everywhere. Fell out of the sky, they say. In my day things fell out of trees. Like they're supposed to."
+          },
+          {
+            "k": "grm27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I don't hold with squirrels on committees. Squirrels on branches, fine. Squirrels with clipboards. Hmph."
+          },
+          {
+            "k": "grm28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "This bench is wet. All benches are wet. A dry frog is a sad frog. I'm not sad. I'm cross."
+          },
+          {
+            "k": "grm29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Here comes another one. Running. In a village. Near a pond. I give up. I don't. But I could."
+          },
+          {
+            "k": "grm30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My knees know the weather. They're saying rain. They always say rain. They're usually right. It's the marsh."
+          },
+          {
+            "k": "grm31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They want me on the festival committee. I said I'd rather sit in Mulch's barrel. They said that could be arranged."
+          },
+          {
+            "k": "grm32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Sixty years on this bench and I've never once seen the Organ wake. I'd like to keep that record."
+          },
+          {
+            "k": "grm33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "New folk. Always new folk. It's lovely, mind. Don't tell them."
+          },
+          {
+            "k": "grm34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Bunting's back. Same colours as last year. Same colours as forever. Lovely. Hmph.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "grm35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There was a pie stall where the bench was. Now there's a bench where the pie stall was. Things don't stay put.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "grm36",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You're still here. Good. Sit down. Don't talk. Just sit. That's what benches are for.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (36 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_tub_watchers",
+      "data": {
+        "title": "Crowd voice: a villager keeping an eye on a tub (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_market_day_01, h1_courtyard_south_afternoon_01, h1_courtyard_day_01. Wary of the tubs; nobody counts them or calls them theirs. Only the canon first counted scoop is ever counted. See [[tub_etiquette]], [[the_tubfall]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_market_day_01",
+        "at": "crowd voice: a villager keeping an eye on a tub",
+        "spot": "standing a respectful distance from a fallen tub, with a long stick",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "tbw01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Prod. Step back. Introduce yourself. Wait. That's the etiquette. I'm on the Wait. I've been on the Wait since breakfast."
+          },
+          {
+            "k": "tbw02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't hum near it. In case it joins in."
+          },
+          {
+            "k": "tbw03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Whose is it? Nobody knows. Nobody asks. If you ask, everyone goes quiet and looks at their feet."
+          },
+          {
+            "k": "tbw04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I lifted a lid once. Just a crack. Something cold came out and sat on my face. Nice, actually. I've never told anyone."
+          },
+          {
+            "k": "tbw05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Fell from the sky, they say. Or from the side. Depends on your clause."
+          },
+          {
+            "k": "tbw06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I keep my distance. Not because it's dangerous. Because it might be rude."
+          },
+          {
+            "k": "tbw07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Good morning, tub. It's me again. Just passing. No business. Good morning."
+          },
+          {
+            "k": "tbw08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My uncle says they're eggs. My aunt says they're hats. My cousin sat on one and said it's a stool. The family's divided."
+          },
+          {
+            "k": "tbw09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If you're going to look inside, do it when I'm not here. I'd rather not be a witness."
+          },
+          {
+            "k": "tbw10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "It's been here since the Tubfall and it's never once done anything. That's what worries me."
+          },
+          {
+            "k": "tbw11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There's a frog who sleeps next to one every night. Guarding it, he says. From what, I said. He said: questions."
+          },
+          {
+            "k": "tbw12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've given this one a name. Just in my head. So I know which one I'm being polite to."
+          },
+          {
+            "k": "tbw13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Treasurer Pellicott wrote down a scoop. In a book. One scoop. People are talking. I'm not. I'm wary.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "tbw14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival's on and someone's put a paper hat on the tub. Disrespectful. Also it suits it.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tbw15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "One of the visitors is standing right next to the tub. No prod. No introduction. No wait. Just standing. I can't look.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "tbw16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The tubs are humming. Or I'm humming. I can't tell any more. Everyone's humming wrong.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tbw17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Stay behind the tub! It's never done anything. It's the safest thing in the village.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "tbw18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Back to normal. Back to wary. I prefer wary. Wary's restful.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tbw19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Some folk are saying the tubs helped. Some folk are saying the tubs are just tubs. I'm saying good morning to it, same as ever.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tbw20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I gave it a little pat, after. First pat in my life. It was cold. It was fine. We're closer now.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "tbw21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The stilt folk have tubs too, I hear. Stuck in the mud. They're even warier than us. Well, they would be.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "tbw22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Garden folk out past the roads tried to enter a tub in their show. Disqualified for not being a vegetable. Rightly so.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "tbw23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Good tub. Quiet tub. Nobody's going to bother you."
+          },
+          {
+            "k": "tbw24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Some say the tubs came with the side of the world. Some say the sky dropped them. I say they're here now, so manners."
+          },
+          {
+            "k": "tbw25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A brave squirrel once got the lid half off. Looked in. Put the lid back. Never said what she saw. Took up knitting."
+          },
+          {
+            "k": "tbw26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You can tell a tub's mood by the frost on its lid. This one's mostly frost. It's thinking."
+          },
+          {
+            "k": "tbw27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't count them. You'll want to count them. Don't. It feels like claiming, and they're nobody's."
+          },
+          {
+            "k": "tbw28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've done the Prod, the Introduction and the Wait. I'm considering a fourth step. Leaving."
+          },
+          {
+            "k": "tbw29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Children leave little stones on the lids. For luck. Or for the tub. Nobody's decided who the luck's for."
+          },
+          {
+            "k": "tbw30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "It went plip this morning. Just once. Plip. I've been standing here ever since in case it does it again."
+          },
+          {
+            "k": "tbw31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I sat on one once, by accident. Very cold. Very sorry. I introduced myself afterwards. Bit late."
+          },
+          {
+            "k": "tbw32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Clause Six says anything that falls in from above is the marsh's. Clause Six can say what it likes. I'm not touching it."
+          },
+          {
+            "k": "tbw33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival lanterns make the frost on the lids glitter. It's quite pretty. I'm still not touching it.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "tbw34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "You've got a very confident way of walking past tubs. Has anyone told you that? Don't let it go to your head."
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (34 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_band_fans",
+      "data": {
+        "title": "Crowd voice: a villager waiting for the band (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_bandstand_day_01, h1_festival_dusk_02, h1_festival_dusk_01. Fans of the quietest band in the lands. See [[bandstand_courtesies]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_bandstand_day_01",
+        "at": "crowd voice: a villager waiting for the band",
+        "spot": "hanging about the bandstand steps, swaying very slightly",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "fan01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Quietest band in the lands, ours. You have to lean in. I've been leaning in for years. I've got a lean."
+          },
+          {
+            "k": "fan02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Never louder than the snore. That's the First Courtesy. The pipes nearly broke it in my granny's day. Nearly. She told it like a ghost story."
+          },
+          {
+            "k": "fan03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I know every tune they play. There are nine. Seven of them are the same tune slower."
+          },
+          {
+            "k": "fan04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Fennick's writing a symphony, you know. Has been for years. Nobody's heard it. I'm his biggest fan."
+          },
+          {
+            "k": "fan05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The drummers can read the Courtesies off the roof. The rest of us have to take their word for it."
+          },
+          {
+            "k": "fan06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Listen. Listen. That's the bit where the strings come in. Did you hear it? You didn't. Lean in."
+          },
+          {
+            "k": "fan07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I tried to join the band. They asked me to play quieter. I wasn't playing yet."
+          },
+          {
+            "k": "fan08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Every tune ends on the Organ's next breath. Not before. You can feel the whole village hold still for it."
+          },
+          {
+            "k": "fan09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Reed tea for the band, if anybody plays over him. I've only seen it happen once. The whole stand went silent. Then they all had tea."
+          },
+          {
+            "k": "fan10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Band's sounding a bit off. Not their fault. Missing bits. A reed, a string, a skin. You can't play a drum with a hole in.",
+            "cond": "!band_tuned"
+          },
+          {
+            "k": "fan11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Tuned! They're tuned! Every instrument! I'm leaning in so far I'm nearly lying down!",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "fan12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They say Fennick played somebody the overture. The overture! Of the symphony! Who? You? What was it like? No, don't tell me. Yes, tell me.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "fan13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival set's about to start. Front row. Leaning. This is my moment.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "fan14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They're playing! Quietly! Beautifully! A bit tense, but that's the Courtesies.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "fan15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Something's off. They're in time but the pond isn't. The tune's coming from two places.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "fan16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Play! Keep playing! Don't stop on a downbeat! Never stop on a downbeat!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "fan17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Get an instrument! Any instrument! Everybody's in the band now!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "fan18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm playing a spoon on a pot lid. In time. In time! Come on!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "fan19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We were all the band. All of us. For one tune. I'm never going to stop talking about it.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "fan20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They let me keep the pot lid. It's got a dent where I hit it on the beat. I'm having it framed.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "fan21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Even the band's crying. Quietly. Never louder than the snore.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "fan22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Stilt village has its own music, I hear. All tide bells and creaky ropes. I'd lean in for that.",
+            "cond": "reached_stilt_village"
+          },
+          {
+            "k": "fan23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I don't play. I listen. Somebody has to listen properly. That's a job too."
+          },
+          {
+            "k": "fan24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The pipes do a little wobble at the end of the third tune. On purpose. They say. I believe them."
+          },
+          {
+            "k": "fan25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've a seat on the steps that's worn to my exact shape. Forty years of leaning."
+          },
+          {
+            "k": "fan26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My favourite bit is the gap between tunes. The whole village waits for the Organ's next breath. Then off they go."
+          },
+          {
+            "k": "fan27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've heard the band play the same tune at three speeds in one evening. They called it a suite. I called it Tuesday."
+          },
+          {
+            "k": "fan28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The drummer from the reeds plays in the band now. Doesn't lead it. Just plays. Beautifully."
+          },
+          {
+            "k": "fan29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody said the band should play louder. The whole bandstand went pale."
+          },
+          {
+            "k": "fan30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Every evening I ask for an encore. Quietly. It's never been heard."
+          },
+          {
+            "k": "fan31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "New reed for the pipes! I heard it go in. The whole tune lifted. Like a frog standing up straight.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "fan32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They're rehearsing for the festival. I'm rehearsing my listening. I've got a whole face for it.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "fan33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A visitor was humming against the band. Not with it. Against it. The strings kept losing their place.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "fan34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The band's playing the tune that came back for every encore. We keep asking. They keep playing. Never louder than the snore.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "fan35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I asked Fennick if the symphony was finished. He said it was nearer. He looked happy about it. Happier than I've ever seen him.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (35 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_light_watchers",
+      "data": {
+        "title": "Crowd voice: a villager watching the lights (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_dusk_01, h1_courtyard_night_01, h1_courtyard_north_day_01. Nervous villagers who watch the lights for any slip off the beat. See [[marsh_rule_the_music_and_the_lights_are_one_thing]], [[lamplighters_rota]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_dusk_01",
+        "at": "crowd voice: a villager watching the lights",
+        "spot": "staring up at the lanterns and the fairies, counting under their breath",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "lwt01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "One, two, three, glow. One, two, three, glow. All on the beat. Good. Good."
+          },
+          {
+            "k": "lwt02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "That one flickered. Didn't it? Did it? Don't tell her I said. It's rude."
+          },
+          {
+            "k": "lwt03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The music and the lights are one thing. If one goes, the other goes. So I watch both. Somebody has to."
+          },
+          {
+            "k": "lwt04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I can tell what time it is by which fairies are lit. I can tell what mood the Organ's in by how bright. Mostly sleepy."
+          },
+          {
+            "k": "lwt05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lights on the ground is the worst sign. I check the ground every evening. It's mostly ground."
+          },
+          {
+            "k": "lwt06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My mother watched the lights. Her mother watched the lights. I watch the lights. Nobody's ever paid us. We're not on the rota."
+          },
+          {
+            "k": "lwt07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "A light in the wrong place is a bad sign. A light in the right place at the wrong time is worse. I've a whole list."
+          },
+          {
+            "k": "lwt08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Your light's not on the beat. Your friend's. No, it's fine. It's lovely. It's just its own beat. I'm writing it down.",
+            "cond": "firefly_joined"
+          },
+          {
+            "k": "lwt09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The festival lanterns are going up. I'll have to count them all. Every night. I've cleared my diary.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "lwt10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lights are steadier since the band got tuned. I counted for a whole evening and didn't flinch once.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "lwt11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Every lantern on the beat for the festival. I've never seen it so tidy. It's making me nervous.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "lwt12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There. Down by the gate. A light on the ground. I said. I've always said.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "lwt13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The lights are going off the beat one by one, like somebody's pulling a thread.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "lwt14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "They're all off the beat! All of them! Hum! If the lights go out, hum!",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "lwt15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I can't count them. I can't count them. They won't stay still long enough to count.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "lwt16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Back on the beat. Every one. I counted twice. Then I sat down and cried. Then I counted again.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "lwt17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'll still watch. I'll always watch. But now I know someone will come if they go wrong.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "lwt18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Light beat a fungus out in the gardens, I hear. Light! I always said light was underrated.",
+            "cond": "fungus_beaten"
+          },
+          {
+            "k": "lwt19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Fairy on the third post's a fraction late. It's her style. I allow it. I note it."
+          },
+          {
+            "k": "lwt20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I have a little book. Every lantern, every night. Nothing's ever gone wrong. I keep writing in case it does."
+          },
+          {
+            "k": "lwt21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "When I was small a lantern went out and my grandad stood up so fast he knocked over the soup. It came back on. The soup didn't."
+          },
+          {
+            "k": "lwt22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Do you hear that? No? Good. That's the sound of everything being fine."
+          },
+          {
+            "k": "lwt23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I don't sleep till the pond lanterns settle. They do a little shimmer at midnight. Then I can go in."
+          },
+          {
+            "k": "lwt24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Folk think I'm odd, staring up all evening. I think they're odd, not."
+          },
+          {
+            "k": "lwt25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Bit of a flicker on the boardwalk tonight. Not here. Out there. Out there's not my patch. Still. I noted it."
+          },
+          {
+            "k": "lwt26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Watch the lights long enough and you'll see the music. Not hear it. See it. It goes round the village like a breath."
+          },
+          {
+            "k": "lwt27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Somebody hung a lantern upside down for a joke. I nearly fainted. Showing off. Lamplighters."
+          },
+          {
+            "k": "lwt28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Count with me. One. Two. Three. Glow. See? Lovely. Again."
+          },
+          {
+            "k": "lwt29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The pond's lights wobbled when someone went past with a crate. Not a clank, though. I noted that too. Approvingly.",
+            "cond": "pots_carried"
+          },
+          {
+            "k": "lwt30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lights on the bunting now. Hundreds. I'll be up till dawn counting. I'm thrilled.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "lwt31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm going to have a night off. One night. I'll still look up. Just with my eyes half shut.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "lwt32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If you ever see a light on the ground, little one, it's not a light. It's a warning. Come and tell someone.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "lwt33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "There's a gap in the lights where the visitors stand. Like the dark's following them.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "lwt34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I wrote it all down. Every lantern, every second. Nobody will ever read it. That's the point.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "lwt35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lights are steady out on the boardwalk too, now. Further than they've been in ages. I walked out to check.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (35 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_sweethearts",
+      "data": {
+        "title": "Crowd voice: a villager out courting (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_courtyard_dusk_01, h1_festival_dusk_01, h1_festival_night_01. Courting couples and hopefuls. Gentle and silly. See [[marsh_sayings]].",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_courtyard_dusk_01",
+        "at": "crowd voice: a villager out courting",
+        "spot": "strolling slowly in a pair, or waiting by the pond's edge for someone",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "swt01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Is it too soon to say I'm fond of him? We've only been walking out for six Tides. He hasn't noticed yet."
+          },
+          {
+            "k": "swt02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We met by the pond. Neither of us could say hello, because of the snore. So we just sort of nodded. For a year."
+          },
+          {
+            "k": "swt03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "She glows on the beat when I'm near. Well. She glows on the beat all the time. She's a lamplighter. Still."
+          },
+          {
+            "k": "swt04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I wrote her a song. Then I remembered the Courtesies and whispered it. She thought I was sneezing."
+          },
+          {
+            "k": "swt05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Wet feet, honest heart. That's why I'm standing in the puddle. To show I mean it."
+          },
+          {
+            "k": "swt06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've been waiting here an hour. He's late. He's always late. He's a toad. It's sort of the point of him."
+          },
+          {
+            "k": "swt07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Would you hold my flowers a minute? I'm going to say something brave and I need both hands to wave about."
+          },
+          {
+            "k": "swt08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Rain is just the sky agreeing with you. That's what she said. Then it rained. I've never felt so agreed with."
+          },
+          {
+            "k": "swt09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Festival dance is coming. Very slow. Very close. Very quiet. I'm terrified.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "swt10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "He brought me a lily for the festival. I brought him a lily for the festival. Now we've two lilies and no plan.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "swt11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Someone swirly cut in on our dance. Just stood between us, swaying. We danced round him. It was quite romantic, actually.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "swt12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Hold my hand. Hold it. Don't let go. Whatever happens, keep in time.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "swt13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm not leaving without her. Where is she? She was right here, glowing.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "swt14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We played together at the end. Me on a pot, her on a lantern. Same beat. Best night of our lives. Worst night. Both.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "swt15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "He asked me. Right there, as the Organ came back into time. I said yes. I'd have said yes anyway, but the timing was very good.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "swt16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We're naming our first tadpole after you. All of them, actually. It saves time.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "swt17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "She says I've lovely webbing. I've been holding my hands like this ever since."
+          },
+          {
+            "k": "swt18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We sit by the pond and listen to the Organ breathe. Ten breaths, then he says something sweet. Ten more, then I do."
+          },
+          {
+            "k": "swt19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I picked her a reed bouquet. She's a fairy. It's taller than her. She was very gracious about it."
+          },
+          {
+            "k": "swt20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If you see a frog in a blue scarf, tell him I'm here. Don't tell him I've been here an hour. Say I just arrived."
+          },
+          {
+            "k": "swt21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We had our first argument. About whether to tiptoe left or right round the pond. We went both ways and met in the middle."
+          },
+          {
+            "k": "swt22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My mum says he's not good enough for me. His mum says I'm not good enough for him. We're thinking of running away to the next bench."
+          },
+          {
+            "k": "swt23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "He's a squirrel and I'm a toad. Up's quicker, he says. I say down's comfier. It's working, somehow."
+          },
+          {
+            "k": "swt24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm writing a letter. In pond ink. It keeps running. That's romantic, isn't it? It's just illegible."
+          },
+          {
+            "k": "swt25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "She glows on the beat. I croak on the beat. Together we're a very small band."
+          },
+          {
+            "k": "swt26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We're going to have the slow dance under the middle lantern. Old Glimmerwick says she'll glow a bit brighter for us. I could burst.",
+            "cond": "!festival_on"
+          },
+          {
+            "k": "swt27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We're going to dance under the bunting. The bunting's back, so we're going to dance under it. We'd have danced under string.",
+            "cond": "bunting_back"
+          },
+          {
+            "k": "swt28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The band's tuned, so tonight's tune will be perfect. Which means I've no excuse if I tread on her feet.",
+            "cond": "band_tuned"
+          },
+          {
+            "k": "swt29",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "He's gone all quiet. Not the good quiet. The visitors keep looking at us.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "swt30",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm glad you're here. Not like that. I mean, someone sensible. Is something wrong with the festival?",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "swt31",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "When the lights came back he was holding my hand so tight I couldn't feel my webbing. I don't want it back.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "swt32",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We've decided. We'll live by the pond. In time with him. Forever. Or until the rent goes up.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "swt33",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Wet feet, honest heart. We're both soaked to the knee. We're very honest.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "swt34",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "We've been told there's a halfway path in the stilt village where folk meet in the middle. We're going on holiday there. To meet in the middle.",
+            "cond": "halfway_met"
+          },
+          {
+            "k": "swt35",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Garden village has a show for prettiest pair, I hear. We're entering. We'll come second. We'll still be happy.",
+            "cond": "reached_garden_village"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (35 lines) that reacts to the story through the shared world-event flags."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "crowd_h1_festival_visitors",
+      "data": {
+        "title": "Crowd voice: a visitor from beyond the village (hub 1 centre)",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A crowd voice: one pool of lines shared by every crowd villager of this kind in the village centre (Mike, 10 Dec: about 12 shared voices per hub). Plays on: h1_festival_gate_dusk_01, h1_festival_dusk_01, h1_festival_games_dusk_01, h1_courtyard_dusk_01. Only here from festival_on. Visitors from outside the village who arrive already affected (canon). They never explain what is wrong or who sent them. Once the Organ is back in time they are woken, dazed and grateful.",
+        "tags": [
+          "world-filler",
+          "crowd"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "screen": "h1_festival_gate_dusk_01",
+        "at": "crowd voice: a visitor from beyond the village",
+        "spot": "standing too still where the festival is busiest, eyes slowly swirling",
+        "place": "monarchs_wallow_village",
+        "lines": [
+          {
+            "k": "vis01",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Lovely... lovely tune. The other one. Not this one. The other one.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis02",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Hum it backwards. That's how it goes. Doesn't it? Hum it backwards.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis03",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Came for the festival. Think I did. Can't remember the walk. Can't remember the marsh. Lovely lanterns.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis04",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Round and round. Round and round. Have you noticed everything goes round?",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis05",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't mind me. I'm just standing. I'm very good at standing now.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis06",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The pond. Is the pond. Listening? I think the pond is listening.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis07",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Hello. Hello. Hello. Sorry. I'm stuck on hello.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis08",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Your friend's light is too bright. Too bright. Put her out. No. Sorry. I don't know why I said that.",
+            "cond": "festival_on !organ_back_in_time firefly_joined"
+          },
+          {
+            "k": "vis09",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Wrong tune. Right tune. Wrong tune. Right tune. Which one's mine?",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "vis10",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Play along. Everyone's playing along. Why won't you play along?",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "vis11",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Swaying. Swaying. Can't stop swaying. Don't want to. Do want to.",
+            "cond": "organ_hypnotised !organ_back_in_time"
+          },
+          {
+            "k": "vis12",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Where am I? This is a festival. Why am I at a festival? I came out for bread.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis13",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Something smelt dreadful and then I woke up. Was that you? Thank you. I think. Thank you.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis14",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I was standing very still for a very long time, wasn't I? My legs are telling me so.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis15",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I live just past the boardwalk. Things have felt odd out there. Like the tune's thinner. It's better in here. I might stay a while.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis16",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Everyone's being so kind. Someone gave me a pie. I don't remember the last pie. I'll remember this one.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis17",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I've been told I bowed at a dowager for an hour. I'll be going round to apologise. With a lily.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis18",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "If you go on out past the lanterns, mind how you go. I don't remember much. I remember it felt like being sung at wrong.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis19",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "The lanterns are beautiful. Too many. Too bright. Beautiful.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis20",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'll stand here. Here's good. Here's very good. I'll stand here a long time.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis21",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Is there a pond? There's a pond. I came for the pond. Didn't I?",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis22",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "My feet are wet. Are my feet wet? I can't feel whether my feet are wet.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis23",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I had a name. I'm sure I had a name. It'll come back. It's humming somewhere.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis24",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Don't wipe. Don't wipe. Don't anything. Just stand. Stand and listen to the other tune.",
+            "cond": "festival_on !organ_hypnotised"
+          },
+          {
+            "k": "vis25",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "Thank you for the... what did you do? Thank you anyway. My head's clear as a puddle.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis26",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm going home tomorrow. Past the boardwalk. Will you light me to the edge? Your friend, I mean. Thank you.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis27",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "When I get home I'll tell them the festival was lovely. It was, I think. The last bit. The bit where I was in it.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "vis28",
+            "speaker": "marsh_folk_of_monarchs_wallow",
+            "text": "I'm stopping in the village till the tune feels thick again out where I live. They say that might be a while.",
+            "cond": "organ_back_in_time"
+          }
+        ]
+      },
+      "why": "Hub 1 crowd voice (28 lines) that reacts to the story through the shared world-event flags."
+    }
+  ]
+}
