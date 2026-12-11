@@ -60,6 +60,9 @@ You ran it, looked at the result, and said on the issue what you saw. For game w
 - Stage files by name after checking `git status`. Never `git add -A` or `git add .`.
 - Nothing is left uncommitted at the end of a session: commit it, or say on the issue what's left and why.
 
+## Save quota
+- Screenshots you read: about 1,000 px on the long edge, cropped or tiled into one sheet. Logs from Godot runs go to a file; read only errors, warnings or the tail. Detail: `docs/recipes/godot.md`, "Save quota".
+
 ## Never
 - Commit `.blend` files, raw Flow output or secrets.
 - Generate Pip. He comes from the Blender rig. The one exception is a cinematic too complex to stage in-engine, which Flow, or ComfyUI with a Pip LoRA, may make (DECISIONS, 2026-11-21 and 2026-11-24).
