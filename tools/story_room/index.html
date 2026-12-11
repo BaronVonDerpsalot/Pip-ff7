@@ -2572,7 +2572,10 @@ function viewImport(){
   <div class="btnrow"><button class="btn" data-im="all" data-v="accept">Accept everything clean</button><button class="btn ghost" data-im="all" data-v="reject">Reject all</button></div>
   <p class="small muted">Swipe a card right to accept it, left to reject it.</p></div>
   <div class="list imlist">${I.cards.map(imCardHtml).join("")||`<div class="empty">The file has no changes in it.</div>`}</div>
-  <div class="imbar"><button class="btn primary" data-im="apply" ${k.accept?"":"disabled"}>${S.armed==="im-apply"?"Tap again to apply "+k.accept:"Apply "+k.accept+" change"+(k.accept===1?"":"s")}</button><span class="small muted">${k.open?k.open+" undecided count as rejected":"Undo-able in one go"}</span></div>`;
+  <div class="imbar">${S.imBusy?`<button class="btn primary" id="im-apply" data-im="apply" disabled>${imBusyText()}</button><span class="small muted" id="im-apply-note">Keep this page open until it finishes.</span>`:`<button class="btn primary" id="im-apply" data-im="apply" ${k.accept?"":"disabled"}>${S.armed==="im-apply"?"Tap again to apply "+k.accept:"Apply "+k.accept+" change"+(k.accept===1?"":"s")}</button><span class="small muted">${k.open?k.open+" undecided count as rejected":"Undo-able in one go"}</span>`}</div>`;
+}
+function imBusyText(){ const b=S.imBusy; return b?"Applying… "+b.n+" of "+b.total:""; }
+function imBusyShow(){ const el=$("#im-apply"); if(!el) return; if(!el.disabled||!el.textContent.startsWith("Applying")){ imRefresh(); return; } el.textContent=imBusyText();
 }
 async function imApply(){
   const I=S.im; if(!I) return; const ts=now(); const ops=[]; const stamp=ts.replace(/[^0-9]/g,"").slice(0,14);
@@ -2588,8 +2591,13 @@ async function imApply(){
     if(c.op==="delete"&&cur) ops.push({type:c.type,id:c.id,before:clone(cur),after:null});
   }
   if(!ops.length){ toast("Nothing to apply."); return; }
-  try{ await commit(ops,"Imported "+(I.ret.based_on?"changes on "+I.ret.based_on:"a return file")+" ("+ops.length+")",""); }
-  catch(e){ toast("Stopped partway: "+(e.message||e)+". What did save is in the change list."); return; }
+  /* 11 Dec 2026: a 494-change import ran silently, and every save's redraw re-enabled the button, so each tap started another run.
+     S.imBusy keeps the button locked and counting until the run ends, whatever redraws in between. */
+  S.imBusy={n:0,total:ops.length}; imBusyShow();
+  const step=(n,t)=>{ S.imBusy={n,total:t}; imBusyShow(); };
+  try{ await commit(ops,"Imported "+(I.ret.based_on?"changes on "+I.ret.based_on:"a return file")+" ("+ops.length+")","",step); }
+  catch(e){ S.imBusy=null; imRefresh(); toast("Stopped partway: "+(e.message||e)+". What did save is in the change list."); return; }
+  S.imBusy=null;
   try{ const done=JSON.parse(recall("imported")||"[]"); done.unshift({based_on:I.ret.based_on||"",at:ts,n:ops.length,src:I.src}); store("imported",JSON.stringify(done.slice(0,20))); }catch(e){}
   I.done={n:ops.length}; render();
 }
@@ -2955,7 +2963,7 @@ async function imAct(a,el){
   if(a==="state"){ const c=S.im?.cards[+el.dataset.i]; if(c){ c.state=c.state===el.dataset.v?"":el.dataset.v; S.armed=null; imRefresh(); } return; }
   if(a==="pick"){ const c=S.im?.cards[+el.dataset.i]; if(c){ c.pick[el.dataset.k]=el.dataset.v; if(!c.state) c.state="accept"; imRefresh(); } return; }
   if(a==="all"){ for(const c of S.im?.cards||[]){ if(c.lock||c.already) continue; if(el.dataset.v==="reject") c.state="reject"; else if(!c.clash) c.state="accept"; } imRefresh(); return; }
-  if(a==="apply"){ if(S.armed!=="im-apply"){ S.armed="im-apply"; imRefresh(); return; } S.armed=null; el.disabled=true; await imApply(); return; }
+  if(a==="apply"){ if(S.imBusy) return; if(S.armed!=="im-apply"){ S.armed="im-apply"; imRefresh(); return; } S.armed=null; el.disabled=true; await imApply(); return; }
   if(a==="load-cancel"){ if(S.imLoading) return; S.imPack=null; S.imPackApp=null; S.imLoadErr=""; render(); return; }
   if(a==="load-go"){
     if(S.imLoading) return;
@@ -3154,7 +3162,7 @@ function gate(inp,structural,needs){
   return {ok:true,blockers:all,authority:auth};
 }
 const LOG_PART=300000;
-async function commit(ops,label,authority){
+async function commit(ops,label,authority,onStep){
   const done=[];
   /* one change-list entry per commit, split into parts when it would be too big for one document (a large import) */
   const log=async(lbl)=>{
@@ -3169,7 +3177,7 @@ async function commit(ops,label,authority){
     for(const o of ops){
       const ok = o.after===null ? await remove(o.type,o.id) : await put(o.type,o.id,clone(o.after));
       if(!ok) throw new Error("save failed");
-      done.push(o);
+      done.push(o); if(onStep) onStep(done.length,ops.length);
     }
   }catch(e){ if(done.length) await log(label+" (partial)"); throw e; }
   return await log(label);
