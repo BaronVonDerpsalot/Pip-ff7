@@ -40,7 +40,7 @@ uniform float blast_radius = 200.0;
 uniform float blast_amp = 0.0;
 uniform float blast_flat = 0.0;
 
-// Agitation while Pip charges a fart (scripts/fart/fart_reactions.gd sets it, 0..1; 0 = off, as by default):
+// Agitation after a fart (scripts/fart/fart_reactions.gd sets it, 0..1 with the fart's power; 0 = off, as by default):
 // stems thrash back and forth, fast, up to the padding's limit, and settle again when it goes back to 0.
 uniform float agitate = 0.0;
 
@@ -93,7 +93,7 @@ void fragment() {
 		dx = clamp(dx, -1.1 * amp, 1.1 * amp);  // the pieces are padded by about 1.3 x amp
 	}
 	if (agitate > 0.0) {
-		float f = TIME * (9.0 + 9.0 * agitate) + phase * 2.3 - lag * 4.0;
+		float f = TIME * (9.0 + 6.0 * agitate) + phase * 2.3 - lag * 4.0;
 		dx += amp * w * agitate * (0.75 * sin(f) + 0.35 * sin(f * 1.9 + phase));
 		dx = clamp(dx, -1.2 * amp, 1.2 * amp);  // the pieces are padded by about 1.3 x amp
 	}
