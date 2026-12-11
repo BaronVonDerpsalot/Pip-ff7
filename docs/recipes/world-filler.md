@@ -28,9 +28,21 @@ Read `docs/story/START-HERE.md` and the rules section of `story-all.md` first. T
 - No new in-jokes, and no real-world references.
 - The murk: say nothing that confirms or adds to the murk being in charge. Only the three canon hints exist in Pip 2.
 - Pip 2's ice cream: the marsh folk are wary of the tubs. Nobody counts them or calls them "ours" yet, except the canon first counted scoop.
+- Mystery screens (spec `mystery: true`): examine text describes and hints, never explains. Rumours about a mystery are bark sets placed on nearby screens, from generic speakers (a faction id such as `marsh_folk_of_monarchs_wallow` or `court_of_bubble_readers`), contradicting each other. No NPC stands on the mystery screen itself.
 - Squirrels are never dangerous. Bessie is never played for laughs. Shrooms never explain themselves.
 - Who reads lore books to Pip is not settled, so book lines are narration with an empty speaker.
 - Lore tone: grand, mock-solemn, played straight, with a hint of the ridiculous. Dated "before the Third Unspooling".
+
+## Lines that react to the story
+
+Mike wants deep pools of filler, not one or two lines per NPC (10 Dec 2026), and wants them to react to story events. A named minor character's bark set holds 30 to 50 lines, and most of them carry a `cond`.
+
+- Use the shared world-event flags, created in `story-return-ho-20261208-0136-010b11-barks-marsh-hub1.json` with their meanings: `firefly_joined`; hub 1's `tadpoles_found`, `bunting_back`, `pots_carried`, `band_tuned`, `festival_on`, `organ_hypnotised`, `organ_back_in_time`; hub 2's `reached_stilt_village`, `barge_floated`, `huts_saved`, `halfway_met`, `stilt_lickers_gone`, `lodgemoor_woken`, `clog_burst`; hub 3's `reached_garden_village`, `vine_bridge_grown`, `greenhouse_cleared`, `marrow_won`, `shade_garden_lit`, `sunflowers_relayed`, `fungus_beaten`. Reuse them; add a new one only with a meaning, in your own batch file.
+- Flags only ever turn on, so a period is a pair: `festival_on !organ_hypnotised` is the festival, `organ_hypnotised !organ_back_in_time` is the murk push.
+- Shape of a pool: about a third timeless (no `cond`); the rest split across the periods the NPC lives through, plus a line or two reacting to each nearby side quest, and a few that react to news from other hubs. Lines that are only true before something happens must say `!that_flag`.
+- How the game plays it (a suggestion for the game side, not built yet): `cycle` walks the lines whose `cond` holds, in order, and doesn't repeat one until it has played them all. When a flag turns on, lines that need it go to the front, so the reaction is heard first.
+- Crowd voices (Mike, 10 Dec 2026: hub centres hold 50 or more unnamed villagers). Don't write a scene per body. Each hub gets about 12 crowd voices, each one bark scene shared by every crowd body of that kind: id `crowd_h<n>_<voice>`, speaker the hub's generic faction id, `at` "crowd voice: <role>", `screen` the voice's main centre screen, with every screen it plays on listed in the body, 35 to 40 lines on the same flags. The game gives each crowd body a voice; bodies sharing a voice share one cycle, so two of them never repeat each other.
+- A line about a later hub is fine in an earlier one's pool, as gossip: Pip may never come back to hear it.
 
 ## The lore foundation
 
