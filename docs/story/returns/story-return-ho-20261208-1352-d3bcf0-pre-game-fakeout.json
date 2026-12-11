@@ -1,0 +1,145 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip storyboard project, pre-game fakeout thread, THE-88)",
+ "summary": "One new opening beat, pip_2_pre_game_fakeout (order 4, before the recap and the wrong-door prelude), with two placeholder scenes (title and boast; the comedy bit). Taken from THE-88. Flags overlap with the canon prelude, which is untouched.",
+ "changes": [
+  {
+   "op": "create",
+   "type": "beats",
+   "id": "pip_2_pre_game_fakeout",
+   "data": {
+    "title": "Pre-game fakeout",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "order": 4,
+    "body": "Pip 2's very first thing, before the \"last time on PIP\" recap ([[pip_2_opens_on_the_game_show_door_and_a_last_time_on_pip_rec]]) and the prelude ([[pip_2_prelude_the_wrong_door]]). The game opens with a video of [[pip]] exiting the door of Pip 1. A title screen pops up, followed by a preamble about how massively improved the graphics will be, something leagues ahead of Pip 1. Then the scene fades back in on Pip standing in a barely improved scene: FF7-style prerendered, but incredibly pixelated, and Pip himself is a low-poly nightmare. Comedy bit: Pip gets angry that it looks like this, and angry at the creator. He goes through the next door expecting everything to be better, but comes out even more mangled, with the screen glitching and his voice compressed. On the last door he is monochromatic and sounds barely better than a modem. He says, by text, to blow on the cartridge. In real life, the companion app shows an animated NES cartridge and a \"blow\" prompt; the player holds the phone out, mic first, to the second player. The app registers a blow and starts a reboot cinematic. Source: Linear THE-88 (the user decided on 11 Dec 2026 that this is how the game opens).",
+    "requires": [],
+    "leads_to": [
+     "pip_2_prelude_the_wrong_door"
+    ],
+    "tags": [
+     "fakeout",
+     "opening",
+     "companion-app"
+    ],
+    "source": "claude"
+   },
+   "why": "The user decided on 11 Dec 2026 that the pre-game fakeout (THE-88) is how the game opens, so it needs its own beat before the opening flashback."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_prefakeout_title_boast",
+   "data": {
+    "title": "Placeholder: Pre-game fakeout, title and boast",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "pip_2_pre_game_fakeout",
+    "body": "PLACEHOLDER lines. Not final wording. Joke beats from THE-88 only.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "before anything else: video, title screen, then the first pixelated room",
+    "at": "the opening video and title card",
+    "lines": [
+     {
+      "k": "pf1a",
+      "speaker": "",
+      "text": "Video: Pip walks out of the door of Pip 1."
+     },
+     {
+      "k": "pf1b",
+      "speaker": "",
+      "text": "TITLE SCREEN: PIP 2."
+     },
+     {
+      "k": "pf1c",
+      "speaker": "",
+      "text": "\"Leagues ahead of Pip 1. Massively improved graphics. You have never seen anything like it.\""
+     },
+     {
+      "k": "pf1d",
+      "speaker": "",
+      "text": "Fade in: Pip stands in a room that is barely better. Prerendered, FF7 style, and incredibly pixelated."
+     },
+     {
+      "k": "pf1e",
+      "speaker": "",
+      "text": "Pip himself is a low-poly nightmare."
+     }
+    ]
+   },
+   "why": "Placeholder scene for the opening of the pre-game fakeout (THE-88)."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_prefakeout_comedy_bit",
+   "data": {
+    "title": "Placeholder: Pre-game fakeout, the comedy bit",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "pip_2_pre_game_fakeout",
+    "body": "PLACEHOLDER lines. Not final wording. The creator is not named here; set the name when this is written for real. Joke beats from THE-88 only.",
+    "tags": [
+     "placeholder",
+     "m8"
+    ],
+    "trigger": "cinematic",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "the three doors, each one worse than the last",
+    "at": "the pixelated room and the doors out of it",
+    "lines": [
+     {
+      "k": "pf2a",
+      "speaker": "pip",
+      "text": "Is THIS the improved graphics? I look like a pile of triangles!"
+     },
+     {
+      "k": "pf2b",
+      "speaker": "pip",
+      "text": "Where is the creator? I want a word. I want several words."
+     },
+     {
+      "k": "pf2c",
+      "speaker": "",
+      "text": "Pip goes through the next door. The screen glitches, and his voice comes out squashed."
+     },
+     {
+      "k": "pf2d",
+      "speaker": "pip",
+      "text": "It's WORSE. Why is it WORSE?"
+     },
+     {
+      "k": "pf2e",
+      "speaker": "",
+      "text": "Last door. Pip is one colour, and his voice sounds like a modem."
+     },
+     {
+      "k": "pf2f",
+      "speaker": "pip",
+      "text": "(text only) Blow on the cartridge."
+     },
+     {
+      "k": "pf2g",
+      "speaker": "",
+      "text": "Companion app: an animated NES cartridge and a BLOW prompt. The app registers a blow and starts the reboot cinematic."
+     }
+    ]
+   },
+   "why": "Placeholder scene for the comedy bit of the pre-game fakeout (THE-88)."
+  },
+  {
+   "op": "note",
+   "about": "pip_2_prelude_the_wrong_door",
+   "text": "The new beat pip_2_pre_game_fakeout (order 4) plays the same joke family as this canon prelude (rubbish rooms, door after door, cartridge blow). THE-88 adds the title screen and graphics boast, the pixelated FF7 room, the creator row, and the companion-app blow. This return does not edit the canon prelude. Merge, replace or keep both is the user's call at import."
+  }
+ ]
+}
