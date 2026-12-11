@@ -13,6 +13,8 @@ The engine is Godot 4.7, scripted in GDScript. It is newer than most examples on
 - How a screen is built: `docs/recipes/screens-flow.md`. Godot and Ziva gotchas: `docs/recipes/godot.md`.
 
 ## Who works here
+Agents that aren't Claude (Antigravity) follow `AGENTS.md`, which points back here, and only open draft PRs (`docs/plans/antigravity-offload.md`).
+
 Mike works on this from two Claude accounts (DECISIONS, 2026-11-20). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from either account is Mike's yes. Older comments and log lines that say Mark mean Mike. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
 
 The Planning agent (each account's claude.ai Project) also follows `docs/planning.md`.
