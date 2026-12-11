@@ -60,7 +60,7 @@ Keep `CLAUDE.md` as the single rulebook and don't copy it.
 ## Risks
 - **Two agents on main.** Never allow Antigravity to push to main. Branch plus draft PR only, and its permission mode shouldn't be Turbo on Windows (no sandbox). On GitHub, the cheap guard is branch protection on main requiring a PR, but that's a repo setting and Mike's call.
 - **Drift from recipes.** The AGENTS.md pointer carries no facts. A cheaper model can still ignore a recipe, so reviews check for it, and any job that goes wrong twice goes back to Claude.
-- **Lower-tier quality on free.** Free is Flash-class models. Fine for copies and wiring, poor for design calls. Decide whether Pro ($19.99/month, and the only tier with Claude models) is worth it only after a free trial.
+- **Lower-tier quality on free.** Free is Flash-class models. Fine for copies and wiring, poor for design calls. Mike is on Pro for one month, so the trial is that month: judge at the end whether renewing ($19.99) earned it.
 - **Quota is opaque.** Free can run out mid-job and reset weekly. Jobs are small, one per branch, so a stop mid-way leaves a clean branch.
 - **Windows approvals.** No sandbox means a wrong "always allow" on `command(*)` runs anything on the PC. Allow-list `git`, `gh`, `godot`, `python tools/...` only.
 - **Secrets and money.** The RunPod and ComfyUI credentials live in Claude's network proxy and aren't in the repo, so Antigravity can't run RunPod jobs unless Mike gives it keys. Keep RunPod, Meshy and Flow jobs with Claude until he decides.
@@ -74,6 +74,6 @@ Keep `CLAUDE.md` as the single rulebook and don't copy it.
 4. **Review.** After a week, look at how many PRs Mike passed first time against how many went back to Claude. If it's under half, shrink the list.
 
 ## Questions for Mike
-- Free tier first, then Pro only if it earns it? (Recommended.)
+- Mike is on AI Pro for one month (said 2026-12-11), so skip the free trial and use Pro's 5-hour refresh and Gemini or Claude models. Treat the month as the trial, and set AI Credit Overages off so it can't bill extra.
 - OK to add a root `AGENTS.md` pointer and one line in `CLAUDE.md`?
 - Is `[Antigravity]` the right board prefix, or should these be [Code] cards with a tag?
