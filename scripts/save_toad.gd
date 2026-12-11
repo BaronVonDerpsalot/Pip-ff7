@@ -71,6 +71,7 @@ func _talk(id: String) -> void:
 	await super._talk(conversation_again if known else id)
 	if screen == null:
 		return
+	Inventory.refill_wind()  # a rest beside him fills Pip's wind back up (Inventory), saved or not
 	var menu := SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE)
 	var slot: int = await menu.closed
 	if menu.failed:

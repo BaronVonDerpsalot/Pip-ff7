@@ -75,3 +75,22 @@ func _conversations(path: String, header: RegEx) -> Array[String]:
 		if m:
 			out.append(m.get_string(1))
 	return out
+
+
+## Farts take wind (toot 1, blast 3, mega 5); with no wind left Pip can still toot, for free.
+func test_farts_spend_wind() -> void:
+	var before := GameState.to_dict()
+	GameState.reset()
+	Inventory.ensure_started()
+	var s := Inventory.stats("pip")
+	s.wind = 4
+	check(Inventory.wind_allows(FartMoves.Level.MEGA) == FartMoves.Level.BLAST, "4 wind should allow a blast, not a mega")
+	Inventory.spend_wind_on(FartMoves.Level.BLAST)
+	check(s.wind == 1, "a blast should take 3 wind, left %d" % s.wind)
+	Inventory.spend_wind_on(FartMoves.Level.TOOT)
+	Inventory.spend_wind_on(FartMoves.Level.TOOT)
+	check(s.wind == 0, "toots should stop at 0 wind, left %d" % s.wind)
+	check(Inventory.wind_allows(FartMoves.Level.MEGA) == FartMoves.Level.TOOT, "with no wind only a toot is allowed")
+	Inventory.refill_wind()
+	check(s.wind == int(Inventory.member("pip", "wind_max", 0)), "refill should fill wind")
+	GameState.from_dict(before)

@@ -98,16 +98,17 @@ func release() -> void:
 		return
 	charging = false
 	_settle()
-	var level := FartMoves.affordable(FartMoves.level_for_hold(held), meter)
+	var level := charged_level()
 	if _pip.farting:
 		_queued = level
 	else:
 		_fire(level)
 
 
-## The level the current charge would let out, given the gas there is.
+## The level the current charge would let out, given the gas there is and Pip's wind (Inventory: with no wind
+## left he can only toot).
 func charged_level() -> int:
-	return FartMoves.affordable(FartMoves.level_for_hold(held), meter)
+	return FartMoves.affordable(Inventory.wind_allows(FartMoves.level_for_hold(held)), meter)
 
 
 func _cancel() -> void:
@@ -162,6 +163,7 @@ func _fire(level: int) -> void:
 		return
 	var was_running := _pip.running and _pip.gait == "run"
 	meter.spend(FartMoves.cost(level))
+	Inventory.spend_wind_on(level)
 	# The chain carries on if this fart was started (pressed) soon enough after the last one came out, so
 	# charging a big finisher doesn't break it.
 	if _pressed_at - _last_release > combo_window:

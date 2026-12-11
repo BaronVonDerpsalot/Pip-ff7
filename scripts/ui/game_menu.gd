@@ -331,6 +331,7 @@ func _use_fart() -> void:
 		return
 	var pip: Node = get_tree().current_scene.get("pip") if _on_a_screen() else null
 	close()
+	Inventory.spend_wind_on(FartMoves.Level.TOOT)
 	if pip != null and pip.has_method("fart"):
 		pip.call_deferred("fart")
 
