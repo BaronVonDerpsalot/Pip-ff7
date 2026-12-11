@@ -2,7 +2,7 @@ class_name PipJuice
 extends Node
 ## Makes Pip's walk and run feel alive (the Juicy walk and run setting, GameSettings.juicy_moves):
 ## - anticipation: a quick squash before he sets off, and a bigger one as he pushes off into a run;
-## - squash and stretch with each stride, more on a run than a walk;
+## - squash and stretch with each stride, more on a run than a walk, landing with his feet when his live 3D loop plays;
 ## - dust: a puff as he sets off, a little at each running footfall, and a skid when he stops or turns hard
 ##   on a run, coloured from the painting under his feet so it reads as that ground's dirt;
 ## - a light buzz of the pad on push-off, footfalls and skids (Feel's rumble profiles).
@@ -23,6 +23,8 @@ var _pulse := Vector2.ONE
 var _pulse_tween: Tween
 var _was := "idle"
 var _phase := 0.0
+## His live loop's stride last frame (Pip.stride), or -1 when he wasn't on one.
+var _stride := -1.0
 var _last_heading := Vector2(0, 1)
 var _active := false
 var _painting: Image
@@ -44,6 +46,7 @@ func step(gait: String, heading: Vector2, busy: bool, delta: float) -> void:
 	if gait != _was:
 		_changed(_was, gait, heading)
 		_was = gait
+		_stride = -1.0  # a new loop starts from its own beginning: not a footfall
 	elif gait == "run" and heading.dot(_last_heading) < skid_turn and _turn_wait <= 0.0:
 		# A hard turn on a run: dig in.
 		_turn_wait = 0.25
@@ -54,16 +57,29 @@ func step(gait: String, heading: Vector2, busy: bool, delta: float) -> void:
 
 	var bob := 0.0
 	if gait == "walk" or gait == "run" or gait == "creep":
-		var rate := run_steps if gait == "run" else walk_steps * pip.sprite.speed_scale
-		var before := _phase
-		_phase += rate * delta
-		# One squash per step: down as a foot lands, up between.
-		bob = (run_bob if gait == "run" else walk_bob * (0.5 if gait == "creep" else 1.0)) * sin(_phase * TAU)
-		if gait == "run" and floori(_phase) != floori(before):
+		var amount := run_bob if gait == "run" else walk_bob * (0.5 if gait == "creep" else 1.0)
+		var landed := false
+		var stride := pip.stride()
+		if stride >= 0.0:
+			# His own loop (live 3D) says where his feet are: a foot lands on each whole step. Squash as it lands,
+			# stretch between, and kick up the footfall dust right then.
+			landed = _stride >= 0.0 and floorf(stride) != floorf(_stride)
+			_stride = stride
+			bob = amount * -cos(stride * TAU)
+		else:
+			_stride = -1.0
+			var rate := run_steps if gait == "run" else walk_steps * pip.sprite.speed_scale
+			var before := _phase
+			_phase += rate * delta
+			# One squash per step: down as a foot lands, up between.
+			bob = amount * sin(_phase * TAU)
+			landed = floori(_phase) != floori(before)
+		if gait == "run" and landed:
 			_dust(heading, 3, 0.6)
 			Feel.rumble(&"footstep")
 	else:
 		_phase = 0.0
+		_stride = -1.0
 	# Only while there's something to show, so other scripts' tweens of his scale (the combat spike's bonk)
 	# aren't overwritten while he stands still.
 	var shape := _pulse * Vector2(1.0 - bob * 0.6, 1.0 + bob)
@@ -113,6 +129,7 @@ func _stop() -> void:
 		_pulse_tween.kill()
 	_pulse = Vector2.ONE
 	_phase = 0.0
+	_stride = -1.0
 	if not pip.farting:
 		pip.sprite.scale = Vector2.ONE
 
