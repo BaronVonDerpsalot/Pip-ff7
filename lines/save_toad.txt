@@ -1,4 +1,4 @@
-# The save toad's lines (scenes/save_toad_test.tscn). Brainstorm, not canon: placeholder for Mike to rewrite.
+# The save toad's lines (scenes/save_toad_test.tscn). Brainstorm, not canon: placeholder for the user to rewrite.
 # Same format as slice.txt: "== name" starts a conversation, "Speaker: text" is spoken, (brackets) narrate.
 
 == save_toad_first

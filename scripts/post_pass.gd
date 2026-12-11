@@ -2,7 +2,7 @@ extends Node
 ## Post-processing trial (Later: Look and polish): Godot's colour grading on a WorldEnvironment, and a
 ## tilt-shift blur that keeps a band around Pip sharp. Each is off when the screen loads, so the slice looks
 ## as it did: F10 colour grade, F11 tilt-shift. (Glow was tried and dropped on 9 Dec: nothing showed on the
-## Compatibility renderer on Mike's PC.)
+## Compatibility renderer on the user's PC.)
 
 @export var grade := false:
 	set(value):

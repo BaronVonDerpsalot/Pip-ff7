@@ -39,7 +39,7 @@ var colours: Image
 var water_cells := PackedByteArray()
 var plant_cells := PackedByteArray()
 ## Which cells are open sky (1 or 0): sky-coloured and joined to the top edge, so birds fly only where the painting
-## shows sky and not in front of reeds, trees or roofs (Mike, 2026-12-10).
+## shows sky and not in front of reeds, trees or roofs (the user, 2026-12-10).
 var sky_cells := PackedByteArray()
 ## Screen y above which is sky (the screen's far_y, where the walk area ends in the distance).
 var horizon := 260.0

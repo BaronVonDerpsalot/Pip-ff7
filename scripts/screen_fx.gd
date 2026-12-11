@@ -38,7 +38,7 @@ const OVER_EVERYTHING := 200
 	set(v):
 		hollow_mist = v
 		_apply()
-@export_range(0.0, 1.0) var mist_thickness := 0.79:  # Mike's pick, 9 Dec
+@export_range(0.0, 1.0) var mist_thickness := 0.79:  # the user's pick, 9 Dec
 	set(v):
 		mist_thickness = v
 		_apply()
