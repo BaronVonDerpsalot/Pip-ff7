@@ -25,9 +25,9 @@ var shuffle := 0.0
 var shuffle_dir := 1.0
 
 ## Degrees and model units. All small on purpose: it should read as alive, not as a dance.
-const BREATH_CHEST := -1.4
-const BREATH_SPINE := -0.5
-const BREATH_RISE := 0.006
+const BREATH_CHEST := -1.0
+const BREATH_SPINE := -0.35
+const BREATH_RISE := 0.004
 const WEIGHT_SLIDE := 0.022
 const WEIGHT_ROLL := 1.6
 const WEIGHT_COUNTER := 1.3

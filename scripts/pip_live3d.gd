@@ -292,7 +292,7 @@ func _hold_lids_open() -> void:
 
 ## Standing idle: a slow breath, his weight drifting from foot to foot every several seconds, and now and then a
 ## quick little shuffle. All of it is tiny offsets in PipRestPose and fades out while he moves.
-const BREATH_SECONDS := 4.2
+const BREATH_SECONDS := 7.0
 const WEIGHT_EVERY_MIN := 5.0
 const WEIGHT_EVERY_MAX := 11.0
 const SHUFFLE_EVERY_MIN := 9.0
