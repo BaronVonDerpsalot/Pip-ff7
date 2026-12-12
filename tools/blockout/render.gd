@@ -68,8 +68,9 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 	var cam_spec: Dictionary = spec["camera"]
 	var cam := Camera3D.new()
 	cam.fov = cam_spec["fov"]
-	cam.near = 1.0
-	cam.far = 250.0
+	# clip planes follow the spec's camera (board presets: wide, mid, low) so close, low shots are not cut off
+	cam.near = clampf(float(cam_spec.get("near", 1.0)) * 0.5, 0.05, 1.0)
+	cam.far = maxf(250.0, float(cam_spec.get("far", 250.0)) + 50.0)
 	sv.add_child(cam)
 	var t: Array = cam_spec["target"]
 	var target := Vector3(t[0], t[1], t[2])

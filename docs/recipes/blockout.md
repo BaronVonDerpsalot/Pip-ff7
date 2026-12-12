@@ -28,7 +28,7 @@ Plurals and a few alternative names work (`heaps`, `houses`, `ponds`, `trash hea
 
 **Building blocks.** `block WxDxH` (box), `cyl WxH` (cylinder, W is the **diameter**), `roof WxDxH` (gable, ridge along W). Optional `@x:z` places it (scene metres from the centre; north is -z) and `^y` lifts it, e.g. `block 3x2x1 @2:-1 ^0.5`. Without `@` it is dropped on a free spot. A **recipe** is a named group of blocks, passed in the input as `"custom": {"shed": "block 3x2.5x2; roof 3.6x3x1.2 ^2"}` and used as `shed x3`: inside a recipe `@x:z` is relative to the spot the recipe was placed on. A recipe with the name of a built-in prop replaces it. Blocks get the role `block` (roofs `roof`), so they show in the sketch and render with no change.
 
-`render.gd` draws any box, cylinder, ellipse or gable in the spec, so new props only need a colour in `PALETTE` (and `COLORS` in `layout.js`); no Godot code per prop.
+`render.gd` reads the spec camera (pitch, dist, fov, target, near, far), so board presets wide, mid and low work; clip planes follow near and far. It draws any box, cylinder, ellipse or gable in the spec, so new props only need a colour in `PALETTE` (and `COLORS` in `layout.js`); no Godot code per prop.
 
 ## Run it (cloud or PC, no pod, no cost)
 ```
