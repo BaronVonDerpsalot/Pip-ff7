@@ -1,0 +1,23 @@
+# Recipe: splitting a track into stems (Demucs)
+
+Turns a flat track (e.g. one made with Gemini) into separate stems for the layered music engine (`docs/recipes/music.md`). First run: 2026-12-12, on a 172 s stereo mp3. Not wired into the engine yet.
+
+## Install (cloud or PC, CPU is fine)
+1. `python3 -m venv venv && venv/bin/pip install demucs soundfile`. About 1 min. It pulled torch from PyPI (a CUDA build, large but it runs on CPU); `download.pytorch.org` is not needed.
+2. The model weights download on first run from `dl.fbaipublicfiles.com`. In a cloud thread that host must be allowed in the environment's network settings, or the run can't start. Nothing else is needed (`huggingface.co` is tried and refused; ignore it).
+3. `ffmpeg` must be on the PATH to read mp3.
+
+## Run
+- 4 stems (drums, bass, vocals, other): `demucs -n htdemucs -d cpu -o out track.mp3`
+- 6 stems (adds guitar, piano): `demucs -n htdemucs_6s -d cpu -o out track.mp3`
+- Output is 44.1 kHz stereo 16-bit wav in `out/<model>/<track>/<stem>.wav`, about 30 MB each for 3 minutes.
+- Time on 4 CPUs: about 60 s (4-stem) and 45 s (6-stem) for a 172 s track, plus a one-off 80 MB weight download.
+- Compress for sharing: `ffmpeg -i x.wav -c:a libvorbis -q:a 6 x.ogg` (4 stems about 13 MB, 6 stems about 19 MB).
+
+## Checking without ears
+Decode the original with ffmpeg and compare with numpy: per-stem RMS and peak, share of half-second windows below -50 dB (a stem that is silent most of the time means the split found little of it), and the sum of stems against the original. First run: 4-stem sum matched the original at 25 dB SNR, 6-stem at 19 dB (stems are not an exact decomposition). Numbers can't say whether a stem sounds clean: someone has to listen for bleed (e.g. hi-hat in "other", melody leaking into "vocals").
+
+## Gotchas
+- The 6-stem `guitar` and `piano` stems are the weaker ones in Demucs's own docs; expect bleed.
+- On a track with no real vocals, the "vocals" stem catches lead synth and choir: read it as a melody layer.
+- Stems are separated from one mix, so they won't be cut to a loop: the engine needs them cut to whole bars with `make_loops.py` and a `track.json` (music recipe, "Adding a Filmstro track").
