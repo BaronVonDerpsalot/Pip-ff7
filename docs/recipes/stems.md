@@ -21,3 +21,9 @@ Decode the original with ffmpeg and compare with numpy: per-stem RMS and peak, s
 - The 6-stem `guitar` and `piano` stems are the weaker ones in Demucs's own docs; expect bleed.
 - Not verified by ear: on a track with little singing, the "vocals" stem may just hold lead synth or choir-like sounds.
 - Stems are separated from one mix, so they won't be cut to a loop: the engine needs them cut to whole bars with `make_loops.py` and a `track.json` (music recipe, "Adding a Filmstro track").
+
+## Better quality and tone (2026-12-12)
+- Best split: `demucs -n htdemucs_ft -d cpu --shifts 2 --overlap 0.5 -o out track.mp3`. It runs four models, so about 10 min on 4 CPUs for a 172 s track (the plain `htdemucs` takes about 1 min). Run it in the background.
+- Tone fix per stem with ffmpeg: `equalizer` (cut about 250-300 Hz), `highshelf` (about +3 to +4 dB at 4-5 kHz) and `aexciter`. `aexciter` only accepts `freq` between 2000 and 12000, so the bass gets a low shelf only. Add `alimiter`, then `volume=-5dB` per stem: boosted stems sum to a peak above 1.7 and clip otherwise.
+- Compare two versions at the same loudness (match RMS), or the louder one always sounds better.
+- A source with almost nothing above 6 kHz can't be fixed by EQ; only AI bandwidth extension adds highs.
