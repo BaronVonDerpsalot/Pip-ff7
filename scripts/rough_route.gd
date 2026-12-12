@@ -8,6 +8,8 @@ const ROUTE := "res://lines/rough_route.txt"
 ## Screen -> [exit node name, next screen id].
 static var _route := {}
 static var show_way := false
+## Arrow size, as a share of the first version (it was too big).
+const SCALE := 0.55
 
 
 static func _load() -> void:
@@ -70,15 +72,16 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var bob := sin(Time.get_ticks_msec() / 160.0) * 14.0
-	var tip := _at + _dir * (60.0 + bob)
+	var k := SCALE
+	var tip := _at + _dir * ((60.0 + bob) * k)
 	var side := Vector2(-_dir.y, _dir.x)
 	var gold := Color(1.0, 0.85, 0.2)
 	var dark := Color(0.15, 0.1, 0.0)
-	var pts := PackedVector2Array([tip, tip - _dir * 70.0 + side * 55.0, tip - _dir * 70.0 - side * 55.0])
+	var pts := PackedVector2Array([tip, tip - _dir * 70.0 * k + side * 55.0 * k, tip - _dir * 70.0 * k - side * 55.0 * k])
 	draw_colored_polygon(pts, gold)
-	draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[0]]), dark, 5.0)
-	draw_line(tip - _dir * 70.0, tip - _dir * 150.0, gold, 24.0)
+	draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[0]]), dark, 3.0)
+	draw_line(tip - _dir * 70.0 * k, tip - _dir * 150.0 * k, gold, 24.0 * k)
 	var font := ThemeDB.fallback_font
-	var text_at := tip - _dir * 175.0 + Vector2(-90, 28) + (side * 0.0)
-	draw_string_outline(font, text_at, _label, HORIZONTAL_ALIGNMENT_CENTER, 180, 34, 8, dark)
-	draw_string(font, text_at, _label, HORIZONTAL_ALIGNMENT_CENTER, 180, 34, gold)
+	var text_at := tip - _dir * 175.0 * k + Vector2(-60, 22) + (side * 0.0)
+	draw_string_outline(font, text_at, _label, HORIZONTAL_ALIGNMENT_CENTER, 120, 24, 6, dark)
+	draw_string(font, text_at, _label, HORIZONTAL_ALIGNMENT_CENTER, 120, 24, gold)
