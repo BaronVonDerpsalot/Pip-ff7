@@ -275,6 +275,9 @@ func _main_rows() -> Array[Dictionary]:
 	rows.append(_page("Music", "Tracks, moods, stingers and volume."))
 	rows.append(_page("Babble", "Hear each character's voice in each mood."))
 	rows.append(_page("Saves", "Save and load slots."))
+	rows.append(_toggle("Show the way (Rough run)", "A gold arrow on the exit that leads toward the credits, on the Rough run's route. Walkthrough: docs/rough-run-route.md.",
+			func() -> bool: return RoughRoute.show_way,
+			func(v: bool) -> void: RoughRoute.show_way = v))
 	rows.append(_toggle("FPS and info", "Frame rate, frame time, the scene, Pip's spot and the clock, top left.",
 			func() -> bool: return show_fps,
 			func(v: bool) -> void:

@@ -176,6 +176,7 @@ func _physics_process(_delta: float) -> void:
 ## Puts Pip at the entry point he came through (or where a loaded save left him), and holds him still until
 ## the fade-in ends. Then the screen counts as visited, and coming through an exit autosaves (SaveGame).
 func _arrive() -> void:
+	RoughRoute.attach(self)  # the debug menu's optional arrow toward the credits (Rough run)
 	var resume := SaveGame.take_arrival(scene_file_path)
 	var entry_name := ScreenChanger.take_entry()
 	if not resume.is_empty():
