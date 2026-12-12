@@ -3,11 +3,15 @@ extends Node3D
 ## from Kenney's CC0 kits (assets/fancy_world/CREDITS.md): rolling hills, a clearing, a camp, a pond, a house he can
 ## walk into. He stands idle (the camera slowly circles) until the stick moves, runs about for a few seconds, then
 ## stops, turns to the camera and says a placeholder line. The left stick moves him, the right stick (or the keypad
-## 4 6 8 2) turns the camera. The corner shows FPS, draw calls and triangles, since a 4 GB GTX 1050 Ti Max-Q is the
+## 4 6 8 2) turns the camera. Talk makes Pip do the fourth-wall bit whenever you like; otherwise run about as long as
+## you want, over the whole map. The corner shows FPS, draw calls and triangles, since a 4 GB GTX 1050 Ti Max-Q is the
 ## target.
 ##
 ## It runs in the project's Compatibility renderer like everything else (no SDFGI or volumetric fog): a sun with
-## shadows, sky, fog, glow, swaying foliage, fireflies and a campfire. Every kind of prop is drawn as one MultiMesh so
+## shadows, sky, fog, glow, swaying foliage, fireflies and a campfire. Started in Forward+ (tools/fancy_world_forward_plus.bat,
+## which passes --rendering-method; project.godot stays on Compatibility) it also turns on SSAO, volumetric fog, SDFGI
+## and depth of field, each toggled from the keypad (1 SSAO, 3 fog, 7 SDFGI, 9 depth of field) or the d-pad (left, down,
+## up, right). The corner says which renderer is running. Every kind of prop is drawn as one MultiMesh so
 ## the scene stays a few hundred draw calls. Cloud renders (software GL) can't judge speed; read the FPS on the PC.
 
 const NATURE := "res://assets/fancy_world/models/%s.glb"
@@ -28,10 +32,11 @@ enum Phase { WAIT, RUN, TURN, DONE }
 @export var line := "Not this time!"
 @export var pip_height := 1.2
 @export var run_speed := 5.0
-## Seconds of actual movement before Pip stops and turns to the camera.
-@export var run_for := 9.0
-## The clearing's radius (Pip can't leave it) and the seed for the scatter.
+## Seconds of actual movement before Pip stops and turns to the camera by himself (0: never, free roam; talk does it).
+@export var run_for := 0.0
+## The flat clearing's radius, how far Pip can roam, and the seed for the scatter.
 @export var clearing := 12.0
+@export var roam_radius := 70.0
 @export var seed_value := 7
 @export var fps_readout := true
 
@@ -72,9 +77,13 @@ var _scatter_count := 0
 var _lights: Array[OmniLight3D] = []
 var _indoor_lights: Array[OmniLight3D] = []
 var _flicker: Array[OmniLight3D] = []
+var _forward_plus := false
+var _fx_label: Label
+var _fx := {"ssao": true, "fog": true, "sdfgi": false, "dof": true}
 
 
 func _ready() -> void:
+	var started := Time.get_ticks_msec()
 	_add_camera_actions()
 	_rng.seed = seed_value
 	_noise.seed = seed_value
@@ -93,9 +102,11 @@ func _ready() -> void:
 	_camera.fov = 52.0
 	_camera.far = 260.0
 	add_child(_camera)
+	_setup_forward_plus()
 	_pip.position = Vector3(0.6, 0.0, 3.0)
 	_cam_look = _pip.position + Vector3(0.0, 0.6, 0.0)
 	_place_camera(1.0, 1.0)
+	print("Fancy world built in %d ms" % (Time.get_ticks_msec() - started))
 
 
 func _physics_process(delta: float) -> void:
@@ -111,7 +122,7 @@ func _physics_process(delta: float) -> void:
 				_cam_yaw += 0.10 * delta
 			if input.length() > 0.1:
 				_phase = Phase.RUN
-				_hint.visible = false
+				_show_hint("Talk: make Pip break the fourth wall.   Run about as long as you like.")
 		Phase.RUN:
 			if input.length() > 0.05:
 				_walk(input, delta)
@@ -119,9 +130,8 @@ func _physics_process(delta: float) -> void:
 				_play(_run_clip(), 1.0)
 			else:
 				_play("pip_idle", 1.0)
-			if _moved >= run_for and not _busy:
-				_phase = Phase.TURN
-				_clock = 0.0
+			if run_for > 0.0 and _moved >= run_for and not _busy:
+				_start_turn()
 				look = Vector2.ZERO
 		Phase.TURN:
 			_play("pip_idle", 1.0)
@@ -131,15 +141,11 @@ func _physics_process(delta: float) -> void:
 			if _clock > 0.9 and not _bubble.visible:
 				_bubble.visible = true
 			if _clock > 4.5:
-				_phase = Phase.DONE
-				_hint.text = "Press talk to go again"
-				_hint.modulate.a = 0.9
-				_hint.visible = true
+				_phase = Phase.RUN
+				_bubble.visible = false
+				_show_hint("Press talk to do it again.   Run about as long as you like.")
 		Phase.DONE:
-			_play("pip_idle", 1.0)
-			if input.length() > 0.05:
-				_walk(input, delta)
-				_play(_run_clip(), 1.0)
+			pass
 	_orbit(look, delta)
 	_pip.rotation.y = _yaw
 	_place_camera(minf(1.0, delta * 4.0), minf(1.0, delta * 6.0))
@@ -153,8 +159,28 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _phase == Phase.DONE and event.is_action_pressed("talk"):
-		get_tree().reload_current_scene()
+	if event.is_action_pressed("talk") and _phase == Phase.RUN and not _busy:
+		_start_turn()
+	for key: String in _fx:
+		if event.is_action_pressed("fx_" + key):
+			_fx[key] = not _fx[key]
+			_apply_forward_plus()
+
+
+func _start_turn() -> void:
+	_phase = Phase.TURN
+	_clock = 0.0
+	_hint.visible = false
+
+
+func _show_hint(text: String) -> void:
+	_hint.text = text
+	_hint.visible = true
+	_hint.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(_hint, "modulate:a", 0.9, 0.6)
+	tween.tween_interval(6.0)
+	tween.tween_property(_hint, "modulate:a", 0.0, 1.0)
 
 
 ## The right stick and the keypad (4 6 8 2) turn the camera. Added here at run time, as the other trials do, so
@@ -166,6 +192,23 @@ func _add_camera_actions() -> void:
 		"cam_up": [JOY_AXIS_RIGHT_Y, -1.0, KEY_KP_8],
 		"cam_down": [JOY_AXIS_RIGHT_Y, 1.0, KEY_KP_2],
 	}
+	var fx := {
+		"fx_ssao": [KEY_KP_1, JOY_BUTTON_DPAD_LEFT],
+		"fx_fog": [KEY_KP_3, JOY_BUTTON_DPAD_DOWN],
+		"fx_sdfgi": [KEY_KP_7, JOY_BUTTON_DPAD_UP],
+		"fx_dof": [KEY_KP_9, JOY_BUTTON_DPAD_RIGHT],
+	}
+	for action: String in fx:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		var spec: Array = fx[action]
+		var key := InputEventKey.new()
+		key.physical_keycode = spec[0] as Key
+		InputMap.action_add_event(action, key)
+		var button := InputEventJoypadButton.new()
+		button.button_index = spec[1] as JoyButton
+		InputMap.action_add_event(action, button)
 	for action: String in map:
 		if InputMap.has_action(action):
 			continue
@@ -196,8 +239,8 @@ func _walk(input: Vector2, delta: float) -> void:
 		if flat.distance_to(_exit_point()) < 1.1 and dir.z < 0.0 and not _busy:
 			leave_house()
 	else:
-		if flat.length() > clearing:
-			flat = flat.normalized() * clearing
+		if flat.length() > roam_radius:
+			flat = flat.normalized() * roam_radius
 		for o in _obstacles:
 			var d := flat - Vector2(o.x, o.z)
 			if d.length() < o.y:
@@ -282,6 +325,7 @@ func _set_light(indoors: bool) -> void:
 		l.visible = not indoors
 	for l in _indoor_lights:
 		l.visible = indoors
+	_apply_forward_plus()
 
 
 # --- camera -----------------------------------------------------------------------------------------------------
@@ -359,6 +403,56 @@ func _play(clip: String, pace: float) -> void:
 	_anim.speed_scale = pace
 
 
+# --- Forward+ extras ----------------------------------------------------------------------------------------------
+
+## Only when the game was started with --rendering-method forward_plus (tools/fancy_world_forward_plus.bat): the
+## Compatibility renderer ignores these settings, so the scene looks the same there.
+func _setup_forward_plus() -> void:
+	_forward_plus = RenderingServer.get_current_rendering_method() == "forward_plus"
+	if _forward_plus:
+		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		_sun.directional_shadow_max_distance = 90.0
+		_sun.light_volumetric_fog_energy = 1.4
+		_env.ssao_radius = 1.6
+		_env.ssao_intensity = 2.2
+		_env.ssao_power = 1.6
+		_env.sdfgi_use_occlusion = true
+		_env.sdfgi_cascades = 4
+		_env.sdfgi_min_cell_size = 0.4
+		_env.sdfgi_energy = 1.0
+		_env.volumetric_fog_density = 0.014
+		_env.volumetric_fog_albedo = Color(1.0, 0.92, 0.80)
+		_env.volumetric_fog_length = 90.0
+		_env.volumetric_fog_gi_inject = 0.6
+		_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+		_env.glow_intensity = 0.7
+		_env.glow_hdr_threshold = 1.0
+		var attrs := CameraAttributesPractical.new()
+		attrs.dof_blur_far_distance = 45.0
+		attrs.dof_blur_far_transition = 30.0
+		attrs.dof_blur_amount = 0.07
+		_camera.attributes = attrs
+	_apply_forward_plus()
+
+
+func _apply_forward_plus() -> void:
+	if _forward_plus:
+		_env.ssao_enabled = _fx["ssao"]
+		_env.volumetric_fog_enabled = _fx["fog"] and not _inside
+		_env.sdfgi_enabled = _fx["sdfgi"] and not _inside
+		(_camera.attributes as CameraAttributesPractical).dof_blur_far_enabled = _fx["dof"]
+	if _fx_label:
+		if _forward_plus:
+			_fx_label.text = "Forward+   SSAO %s (KP1)   fog %s (KP3)   SDFGI %s (KP7)   depth of field %s (KP9)" % [
+				_on(_fx["ssao"]), _on(_fx["fog"]), _on(_fx["sdfgi"]), _on(_fx["dof"])]
+		else:
+			_fx_label.text = "Compatibility renderer.   Run tools/fancy_world_forward_plus.bat for Forward+."
+
+
+func _on(v: bool) -> String:
+	return "on" if v else "off"
+
+
 # --- the place: sky, light, hills -------------------------------------------------------------------------------
 
 func _build_environment() -> void:
@@ -413,25 +507,56 @@ func _ground_height(x: float, z: float) -> float:
 
 
 func _build_ground() -> void:
-	var steps := 150
-	var extent := 85.0
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 170
+	var extent := 130.0
 	var cell := extent * 2.0 / steps
+	var side := steps + 1
+	var heights := PackedFloat32Array()
+	heights.resize(side * side)
+	var verts := PackedVector3Array()
+	verts.resize(side * side)
+	for iz in side:
+		for ix in side:
+			var x := -extent + ix * cell
+			var z := -extent + iz * cell
+			var h := _ground_height(x, z)
+			heights[iz * side + ix] = h
+			verts[iz * side + ix] = Vector3(x, h, z)
+	var normals := PackedVector3Array()
+	normals.resize(side * side)
+	for iz in side:
+		for ix in side:
+			var hl := heights[iz * side + maxi(ix - 1, 0)]
+			var hr := heights[iz * side + mini(ix + 1, side - 1)]
+			var hu := heights[maxi(iz - 1, 0) * side + ix]
+			var hd := heights[mini(iz + 1, side - 1) * side + ix]
+			normals[iz * side + ix] = Vector3(hl - hr, 2.0 * cell, hu - hd).normalized()
+	# Godot's front faces are clockwise.
+	var indices := PackedInt32Array()
+	indices.resize(steps * steps * 6)
+	var k := 0
 	for iz in steps:
 		for ix in steps:
-			var corners: Array[Vector3] = []
-			for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-				var x := -extent + (ix + c.x) * cell
-				var z := -extent + (iz + c.y) * cell
-				corners.append(Vector3(x, _ground_height(x, z), z))
-			for tri: Array in [[0, 1, 2], [1, 3, 2]]:
-				for k: int in tri:
-					var v: Vector3 = corners[k]
-					st.add_vertex(v)
-	st.generate_normals()
+			var i0 := iz * side + ix
+			var i1 := i0 + 1
+			var i2 := i0 + side
+			var i3 := i2 + 1
+			indices[k] = i0
+			indices[k + 1] = i1
+			indices[k + 2] = i2
+			indices[k + 3] = i1
+			indices[k + 4] = i3
+			indices[k + 5] = i2
+			k += 6
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
+	mi.mesh = mesh
 	var mat := ShaderMaterial.new()
 	mat.shader = GROUND
 	var tex := NoiseTexture2D.new()
@@ -452,21 +577,25 @@ func _scatter() -> void:
 	var batches: Dictionary = {}
 	# The forest on the hills.
 	for t in ["tree_oak", "tree_oak_fall", "tree_default", "tree_default_fall", "tree_fat", "tree_detailed", "tree_plateau", "tree_simple"]:
-		_ring(batches, t, 16, clearing + 2.5, clearing + 34.0, 2.6, 3.8)
+		_ring(batches, t, 44, clearing + 2.5, roam_radius + 40.0, 2.6, 3.8)
 	for t in ["tree_pineTallA", "tree_pineTallB", "tree_pineRoundA", "tree_thin"]:
-		_ring(batches, t, 18, clearing + 4.0, clearing + 40.0, 2.8, 4.2)
+		_ring(batches, t, 50, clearing + 4.0, roam_radius + 40.0, 2.8, 4.2)
 	# The edge: bushes, rocks and stumps.
 	for t in ["plant_bush", "plant_bushLarge", "plant_bushDetailed"]:
 		_ring(batches, t, 18, clearing - 1.5, clearing + 5.0, 2.0, 3.0)
+		_ring(batches, t, 40, clearing + 5.0, roam_radius + 20.0, 2.0, 3.2)
 	for t in ["rock_largeA", "rock_largeB", "rock_largeC", "rock_tallA", "rock_tallC", "stone_largeA"]:
 		_ring(batches, t, 5, clearing - 1.0, clearing + 12.0, 2.2, 3.6)
+		_ring(batches, t, 10, clearing + 12.0, roam_radius + 20.0, 2.2, 4.4)
 	for t in ["stump_round", "stump_old", "log", "log_stack"]:
 		_ring(batches, t, 3, clearing - 3.0, clearing + 1.0, 1.7, 2.4)
 	# The meadow.
 	for t in ["flower_purpleA", "flower_redA", "flower_yellowA", "flower_purpleB", "flower_yellowB"]:
 		_ring(batches, t, 40, 1.5, clearing - 0.5, 1.5, 2.2)
+		_ring(batches, t, 70, clearing, roam_radius, 1.5, 2.4)
 	for t in ["grass", "grass_large", "grass_leafs"]:
 		_ring(batches, t, 90, 0.5, clearing + 2.0, 1.2, 2.0)
+		_ring(batches, t, 220, clearing + 2.0, roam_radius + 10.0, 1.2, 2.2)
 	for t in ["rock_smallA", "rock_smallB", "rock_smallC", "stone_smallA"]:
 		_ring(batches, t, 6, 3.0, clearing - 0.5, 1.8, 2.8)
 	for t in ["mushroom_redGroup", "mushroom_tanGroup"]:
@@ -484,7 +613,7 @@ func _scatter() -> void:
 	var town_batches: Dictionary = {}
 	_place_town(town_batches, "stall-red", Vector3(10.0, 0.0, -2.6), -1.2, TILE, 1.8)
 	_place_town(town_batches, "cart", Vector3(10.4, 0.0, 0.2), 0.9, TILE, 1.5)
-	_place_town(town_batches, "windmill", Vector3(-18.0, 4.0, -26.0), 0.6, 7.0, 0.0)
+	_place_town(town_batches, "windmill", Vector3(-18.0, _ground_height(-18.0, -26.0) - 0.4, -26.0), 0.6, 7.0, 0.0)
 	_place_town(town_batches, "lantern", Vector3(HOUSE_CENTRE.x - 1.9, 0.0, HOUSE_CENTRE.y + 5.3), 0.0, 2.4, 0.0)
 	_place_town(town_batches, "lantern", Vector3(HOUSE_CENTRE.x + 1.9, 0.0, HOUSE_CENTRE.y + 5.3), 0.0, 2.4, 0.0)
 	_place_town(town_batches, "banner-red", Vector3(1.4, 0.0, -5.4), PI * 0.5, 2.8, 0.0)
@@ -503,8 +632,9 @@ func _ring(batches: Dictionary, model: String, count: int, r_min: float, r_max: 
 			continue
 		if model.begins_with("tree") and Vector2(pos.x, pos.z).length() < clearing + 1.0:
 			continue
+		# Keep the first approach to the camp, pond and house open of anything big.
 		var big := model.begins_with("tree") or model.begins_with("rock_large") or model.begins_with("rock_tall") or model.begins_with("stone_large")
-		_place(batches, model, pos, _rng.randf() * TAU, _rng.randf_range(s_min, s_max), 0.6 if big and r < clearing + 6.0 else 0.0)
+		_place(batches, model, pos, _rng.randf() * TAU, _rng.randf_range(s_min, s_max), 0.6 if big and r < roam_radius + 4.0 else 0.0)
 
 
 ## `block` is a collision radius for Pip (0: he walks through, for flowers and grass). Props sit on the hills.
@@ -818,6 +948,10 @@ func _build_hud() -> void:
 	_label.position = Vector2(16, 12)
 	_style(_label, 26)
 	hud.add_child(_label)
+	_fx_label = Label.new()
+	_fx_label.position = Vector2(16, 52)
+	_style(_fx_label, 20)
+	hud.add_child(_fx_label)
 	var credit := Label.new()
 	credit.text = "Nature, Fantasy Town and Furniture Kits by Kenney (CC0, kenney.nl)"
 	credit.position = Vector2(16, 1040)
@@ -825,14 +959,16 @@ func _build_hud() -> void:
 	credit.modulate = Color(1, 1, 1, 0.8)
 	hud.add_child(credit)
 	_hint = Label.new()
-	_hint.text = "Left stick: move Pip.   Right stick: look around."
+	_hint.text = ""
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.position.y -= 90.0
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_style(_hint, 30)
 	_hint.modulate = Color(1, 1, 1, 0.0)
 	hud.add_child(_hint)
-	create_tween().tween_property(_hint, "modulate:a", 0.9, 1.0).set_delay(6.0)
+	get_tree().create_timer(6.0).timeout.connect(func() -> void:
+		if _phase == Phase.WAIT:
+			_show_hint("Left stick: move Pip.   Right stick: look around."))
 	_bubble = PanelContainer.new()
 	_bubble.visible = false
 	var say := Label.new()
