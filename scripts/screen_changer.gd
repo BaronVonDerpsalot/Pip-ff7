@@ -20,6 +20,10 @@ var _fx: ShaderMaterial
 var busy := false
 ## The entry point the next screen should put Pip at, or &"" for its default.
 var _pending_entry: StringName = &""
+## The last exit taken: the scene path Pip left, the one he went to, and the entry point there (PlaytestHelper reads them).
+var last_from := ""
+var last_to := ""
+var last_entry: StringName = &""
 var _veil: ColorRect
 
 signal arrived
@@ -63,6 +67,10 @@ func go(path: String, entry: StringName, just_this := -1) -> void:
 		return
 	busy = true
 	_pending_entry = entry
+	var here := get_tree().current_scene
+	last_from = here.scene_file_path if here else ""
+	last_to = path
+	last_entry = entry
 	var was := style
 	if just_this >= 0:
 		style = just_this as Style

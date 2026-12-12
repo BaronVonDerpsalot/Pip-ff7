@@ -79,6 +79,7 @@ static func enabled() -> bool:
 ## Adds F1 as the debug menu's key (kept out of project.godot, like the look trials' keys).
 static func add_key() -> void:
 	LookTrial.add_key(ACTION, KEY_F1)
+	PlaytestHelper.add_keys()
 	# The pad's way to slide the menu in and out: R3. (A, B, X, Y, LB, L3, View and Menu are all used.)
 	for e in InputMap.action_get_events(ACTION):
 		if e is InputEventJoypadButton:
@@ -320,6 +321,15 @@ func _main_rows() -> Array[Dictionary]:
 			func(v: bool) -> void:
 				show_fps = v
 				_ensure_overlay()))
+	rows.append(_toggle("Playtest helper", "On-screen playtest readout, marks (K or RB), a what-to-look-for note per screen, and a session report (P, or Write report below) to paste into the chat.",
+			func() -> bool: return PlaytestHelper.on,
+			func(v: bool) -> void: PlaytestHelper.set_on(get_tree(), v)))
+	if PlaytestHelper.on:
+		rows.append(_button("Write playtest report", "Saves the report and copies it, ready to paste into the chat.", func() -> void:
+			var helper := PlaytestHelper.current()
+			if helper:
+				helper.write_report(true)
+				helper.toast("Report saved and copied")))
 	rows.append(_pick("Game speed", "Slows or speeds the whole game. Hit-stops still work.",
 			["0.1×", "0.25×", "0.5×", "1×", "2×", "4×"],
 			func() -> int: return [0.1, 0.25, 0.5, 1.0, 2.0, 4.0].find(game_speed),
