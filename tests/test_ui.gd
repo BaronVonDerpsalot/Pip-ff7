@@ -94,3 +94,17 @@ func test_farts_spend_wind() -> void:
 	Inventory.refill_wind()
 	check(s.wind == int(Inventory.member("pip", "wind_max", 0)), "refill should fill wind")
 	GameState.from_dict(before)
+
+
+## Every kind of file in lines/ is packed into exported builds: the presets list what to include, and a
+## built game without lines/menu.cfg starts Pip with no wind, so farts seem not to touch it.
+func test_lines_files_are_exported() -> void:
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	var filters := RegEx.create_from_string('include_filter="([^"]*)"').search_all(presets)
+	check(not filters.is_empty(), "no include_filter in export_presets.cfg")
+	var kinds := {}
+	for f in DirAccess.get_files_at("res://lines/"):
+		kinds[f.get_extension()] = true
+	for m in filters:
+		for ext: String in kinds:
+			check(m.get_string(1).contains("lines/*." + ext), "an export preset leaves out lines/*.%s files" % ext)
