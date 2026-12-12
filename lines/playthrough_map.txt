@@ -52,7 +52,7 @@ ph_h4_the_twitch | lowmere | unbuilt h4_lowmere_battle_night_01
 ph_h4_he_gets_away | lowmere | unbuilt h4_lowmere_battle_night_01
 ph_to_be_continued | lowmere | 
 
-# What happens after a scene: go to the overworld at a marker (overworld_flat.tscn, or the 3D map later).
+# What happens after a scene: go to the overworld at a marker (overworld_fancy.tscn; the debug menu can switch).
 after ph_h1_murk_push | overworld | H1
 after ph_h2_finale_clog | overworld | H2
 after ph_h3_finale_lid | overworld | H3
@@ -62,6 +62,6 @@ hub H1 | h1_courtyard_day_01 |
 hub H2 | h2_gate_crossing_day_01 |
 hub H3 | h3_garden_square_day_01 |
 
-# The overworld scene to use: the 3D map. The debug menu's "Flat overworld" switches to scenes/overworld_flat.tscn.
-overworld_scene | res://scenes/overworld_3d.tscn
+# The overworld scene to use: the fancy-world-style overworld. The debug menu switches to the Lake District map (scenes/overworld_3d.tscn) or the flat one (scenes/overworld_flat.tscn).
+overworld_scene | res://scenes/overworld_fancy.tscn
 start | m1_arrival_morning_01

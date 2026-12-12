@@ -98,8 +98,8 @@ for a, b, marker, steps in md:
     o.append(f"{n+1}. `{b}`: the last scene here sends Pip on" + (f" ({', '.join(beats.get(b, []))})" if beats.get(b) else ""))
     n += 1
     o.append("")
-o += ["## The overworld (flat placeholder)", "",
-      "Walk east. Step on each hub square (H1, H2, H3) to enter it; the rings along the way play their scene.",
+o += ["## The overworld (3D, fancy-world style)", "",
+      "Walk east along the road (hold run). Step on each hub square (H1, H2, H3) to enter it; the rings along the way play their scene.",
       "After the hub's last scene Pip lands back on the map: keep walking east to the next square, and on Lowmere "
       "the last cards play and the credits roll."]
 o.append("")

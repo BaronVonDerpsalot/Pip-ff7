@@ -41,7 +41,7 @@ In the game: Debug menu (F1) > Rough run > Show the way puts a gold arrow on the
 27. `h3_vine_bridge_day_01`: take **right** (plays ph_h3q1_vine_bridge)
 28. `h3_bean_shed_day_01`: the last scene here sends Pip on (ph_h3q2_greenhouse, ph_h3_finale_lid)
 
-## The overworld (flat placeholder)
+## The overworld (3D, fancy-world style)
 
-Walk east. Step on each hub square (H1, H2, H3) to enter it; the rings along the way play their scene.
+Walk east along the road (hold run). Step on each hub square (H1, H2, H3) to enter it; the rings along the way play their scene.
 After the hub's last scene Pip lands back on the map: keep walking east to the next square, and on Lowmere the last cards play and the credits roll.
