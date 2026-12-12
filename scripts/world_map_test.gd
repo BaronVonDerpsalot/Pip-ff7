@@ -19,6 +19,7 @@ const PIP_TEX := preload("res://assets/pip/live3d/pip_live_pip_base_belly.png")
 const PIP_BROW := preload("res://assets/pip/live3d/pip_live_pip texture.png")
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
+const LOOK := preload("res://scripts/world_map_look.gd")
 
 ## The height map's range in metres (printed by make_world_map.py).
 @export var metres_low := 0.0
@@ -97,6 +98,20 @@ func _ready() -> void:
 	credit.add_theme_color_override("font_outline_color", Color.BLACK)
 	credit.add_theme_constant_override("outline_size", 4)
 	hud.add_child(credit)
+
+	# Look levers (keys 1 to 5, 0 for all), off until pressed.
+	var look := LOOK.new()
+	add_child(look)
+	look.setup(env.environment, _materials)
+	var on := OS.get_environment("LOOK").split(",")  # probes: LOOK=paint,light,grade,tilt,wind or all
+	if on.has("all"):
+		look.set_all(true)
+	else:
+		look.paint = on.has("paint")
+		look.light = on.has("light")
+		look.grade = on.has("grade")
+		look.tilt = on.has("tilt")
+		look.wind = on.has("wind")
 
 	_pip.position = _to_world(_dry_near(start_cell))
 	_follow(1.0)
