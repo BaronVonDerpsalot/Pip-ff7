@@ -98,7 +98,13 @@ func _ready() -> void:
 	credit.add_theme_constant_override("outline_size", 4)
 	hud.add_child(credit)
 
+	# Stylized grass trial (off until the debug menu's "Stylized grass" page turns it on; probes: GRASS=1).
+	var grass := StylizedGrass.new()
+	grass.name = "StylizedGrass"
+	add_child(grass)
+	grass.setup(self, BIOME_TEX.get_image(), curve)
 	_pip.position = _to_world(_dry_near(start_cell))
+	grass.grass_on = OS.get_environment("GRASS") == "1"
 	_follow(1.0)
 
 

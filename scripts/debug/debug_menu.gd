@@ -234,6 +234,10 @@ func _build(page: String) -> Array[Dictionary]:
 			var lab := _find("ScreenFX")
 			if lab:
 				rows.append_array(_prop_rows(lab))
+		"Stylized grass":
+			var grass := _find("StylizedGrass")
+			if grass:
+				rows.append_array(_prop_rows(grass))
 		"Look trials":
 			rows = _trial_rows()
 		"Pip":
@@ -266,6 +270,8 @@ func _main_rows() -> Array[Dictionary]:
 		rows.append(_page("Time and weather", "The hour, the clock, and rain, fog, cloud and wind."))
 	if _find("ScreenFX"):
 		rows.append(_page("Shader lab", "This screen's shader toggles and settings (its ShaderLab)."))
+	if _find("StylizedGrass"):
+		rows.append(_page("Stylized grass", "The overworld's grass trial: on or off, how many blades, wind and colour."))
 	rows.append(_page("Look trials", "The look-and-polish trials on this screen (the F-key toggles)."))
 	if _pip():
 		rows.append(_page("Pip", "Walk through walls, teleport, speeds, live 3D and the walk area."))
