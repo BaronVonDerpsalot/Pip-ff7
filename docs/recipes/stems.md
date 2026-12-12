@@ -19,5 +19,5 @@ Decode the original with ffmpeg and compare with numpy: per-stem RMS and peak, s
 
 ## Gotchas
 - The 6-stem `guitar` and `piano` stems are the weaker ones in Demucs's own docs; expect bleed.
-- On a track with no real vocals, the "vocals" stem catches lead synth and choir: read it as a melody layer.
+- Not verified by ear: on a track with little singing, the "vocals" stem may just hold lead synth or choir-like sounds.
 - Stems are separated from one mix, so they won't be cut to a loop: the engine needs them cut to whole bars with `make_loops.py` and a `track.json` (music recipe, "Adding a Filmstro track").
