@@ -194,6 +194,7 @@ func _arrive() -> void:
 	if entry_name != &"" and resume.is_empty():
 		SaveGame.autosave(self)
 	_first_visit_talk()
+	Playthrough.on_screen(self)  # the rough run's placeholder scenes (THE-71), only when it's switched on
 
 
 func _first_visit_talk() -> void:

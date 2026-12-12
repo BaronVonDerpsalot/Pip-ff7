@@ -69,9 +69,9 @@ func _ready() -> void:
 		var sub := _label(subtitle, 44, Color(0.95, 0.88, 0.7))
 		sub.position = Vector2(0, 780)
 	if SaveGame.has_any():
-		_choices.assign(["Continue", "Load", "New game", "Options", "Credits"])
+		_choices.assign(["Continue", "Load", "New game", "Rough run", "Options", "Credits"])
 	else:
-		_choices.assign(["Start", "Options", "Credits"])
+		_choices.assign(["Start", "Rough run", "Options", "Credits"])
 	var few := _choices.size() <= 2
 	for i in _choices.size():
 		var item := _label(_choices[i], 46 if few else 42, Color.WHITE)
@@ -144,6 +144,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			"Start", "New game":
 				SaveGame.new_game()
 				ScreenChanger.go(start_scene, &"")
+			"Rough run":
+				# The whole story as placeholder lines, start to end (Playthrough, THE-71).
+				SaveGame.new_game()
+				GameState.set_flag(Playthrough.FLAG)
+				ScreenChanger.go(Playthrough.start_screen(), &"")
 			_:
 				var fade := create_tween()
 				fade.tween_property(_veil, "color:a", 1.0, 0.8)

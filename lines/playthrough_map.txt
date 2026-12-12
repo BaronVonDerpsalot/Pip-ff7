@@ -1,0 +1,67 @@
+# Where each placeholder scene plays in the rough run (Playthrough, scripts/playthrough.gd). GENERATED.
+# scene | where: a screen id, or the overworld / lowmere zones | note
+
+ph_last_time_on_pip | m1_arrival_morning_01 | stand-in for unbuilt fb_door_day_01
+ph_first_land | m1_arrival_morning_01 | 
+ph_first_puddle | m1_sign_morning_01 | stand-in for unbuilt m1_first_puddle_morning_01
+ph_first_tub | m1_first_tub_day_01 | 
+ph_fairy_and_frog | m1_frog_log_afternoon_01 | 
+ph_firefly_arrives | m1_camp_dawn_01 | 
+ph_spread_the_light | m1_hill_path_dawn_01 | stand-in for unbuilt m1_hill_path_dawn_02
+ph_squirrels_run | m1_reed_bridge_day_01 | 
+ph_toad_who_wont | m1_reed_bridge_day_02 | m1_toad_house_afternoon_01 isn't reachable by walking yet
+ph_festival_village | h1_courtyard_day_01 | 
+ph_ice_cream_counted | h1_market_day_01 | 
+ph_dread_starts | h1_courtyard_south_afternoon_01 | h1_festival_dusk_01 isn't reachable by walking yet
+ph_h1q1_tadpoles | h1_frog_homes_day_01 | 
+ph_h1q2_bunting | h1_lane_washing_day_01 | h1_sq_bunting_tree_day_01 isn't reachable by walking yet
+ph_h1q3_tiptoe | h1_squirrel_tree_day_01 | stand-in for unbuilt h1_sq_tiptoe_route_day_01
+ph_h1q4_tune_band | h1_bandstand_day_01 | 
+ph_h1q5_visitors | h1_fairy_nooks_dusk_01 | h1_festival_dusk_02 isn't reachable by walking yet
+ph_h1_murk_push | h1_back_jetty_dusk_01 | h1_hyp_courtyard_night_02 isn't reachable by walking yet
+ph_ow_a1_map_reveal | overworld | 
+ph_ow_a2_signpost | overworld | 
+ph_ow_a3_wrong_lights | overworld | 
+ph_ow_a4_first_sight_stilts | overworld | 
+ph_h2_arrival | h2_gate_crossing_day_01 | stand-in for unbuilt h2_entrance_morning_01
+ph_h2q1_barge | h2_boatyard_day_01 | stand-in for unbuilt h2_barge_stuck_day_01
+ph_h2q2_huts | h2_drowned_lane_morning_01 | 
+ph_h2q3_halfway | h2_rope_walkways_day_01 | stand-in for unbuilt h2_halfway_path_afternoon_01
+ph_h2q4_lickers | h2_split_afternoon_01 | stand-in for unbuilt h2_listing_houses_day_01
+ph_h2q5_keeper | h2_sluice_house_day_01 | 
+ph_h2_finale_clog | h2_sluice_gate_side_morning_01 | stand-in for unbuilt h2_sluice_gate_main_afternoon_01
+ph_ow_b1_far_sluice | overworld | 
+ph_ow_b2_mud_to_grass | overworld | 
+ph_ow_b3_terraces | overworld | 
+ph_ow_b4_grey_tunnel | overworld | 
+ph_h3_arrival | h3_garden_square_day_01 | stand-in for unbuilt h3_garden_village_day_01
+ph_h3q1_vine_bridge | h3_vine_bridge_day_01 | stand-in for unbuilt h3_vine_ditch_day_01
+ph_h3q2_greenhouse | h3_bean_shed_day_01 | stand-in for unbuilt h3_greenhouse_overgrown_day_01
+ph_h3q3_marrow | h3_garden_square_day_01 | stand-in for unbuilt h3_marrow_patch_afternoon_01
+ph_h3q4_shade_garden | h3_wilted_corner_day_01 | stand-in for unbuilt h3_shade_garden_day_01
+ph_h3q5_sunflowers | h3_garden_square_day_01 | stand-in for unbuilt h3_sunflower_square_afternoon_01
+ph_h3_finale_lid | h3_bean_shed_day_01 | stand-in for unbuilt h3_lid_crown_01
+ph_h4_road_down | overworld | unbuilt r34_leave_day_01
+ph_ow_c2_swirl_meadow | overworld | unbuilt r34_swirl_meadow_dusk_01
+ph_h4_hes_waiting | overworld | unbuilt r34_rim_night_01
+ph_h4_the_general | lowmere | unbuilt h4_lowmere_overhead_night_01
+ph_h4_alone_losing | lowmere | unbuilt h4_lowmere_fog_night_01
+ph_h4_help_returns | lowmere | unbuilt h4_lowmere_battle_night_01
+ph_h4_all_three | lowmere | unbuilt h4_lowmere_battle_night_01
+ph_h4_the_twitch | lowmere | unbuilt h4_lowmere_battle_night_01
+ph_h4_he_gets_away | lowmere | unbuilt h4_lowmere_battle_night_01
+ph_to_be_continued | lowmere | 
+
+# What happens after a scene: go to the overworld at a marker (overworld_flat.tscn, or the 3D map later).
+after ph_h1_murk_push | overworld | H1
+after ph_h2_finale_clog | overworld | H2
+after ph_h3_finale_lid | overworld | H3
+
+# Hubs entered from a marker on the map: marker | screen | entry
+hub H1 | h1_courtyard_day_01 |
+hub H2 | h2_gate_crossing_day_01 |
+hub H3 | h3_garden_square_day_01 |
+
+# The overworld scene to use (swap to the 3D map here once it lands on main).
+overworld_scene | res://scenes/overworld_flat.tscn
+start | m1_arrival_morning_01
