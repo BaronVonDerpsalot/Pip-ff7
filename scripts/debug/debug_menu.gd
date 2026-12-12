@@ -316,9 +316,12 @@ func _main_rows() -> Array[Dictionary]:
 	rows.append(_toggle("Show the way (Rough run)", "A gold arrow on the exit that leads toward the credits, on the Rough run's route. Walkthrough: docs/rough-run-route.md.",
 			func() -> bool: return RoughRoute.show_way,
 			func(v: bool) -> void: RoughRoute.show_way = v))
-	rows.append(_toggle("Flat overworld (Rough run)", "Use the flat placeholder map between hubs instead of the 3D one (a fallback).",
-			func() -> bool: return Playthrough.flat_overworld,
-			func(v: bool) -> void: Playthrough.flat_overworld = v))
+	rows.append(_toggle("Flat overworld (Rough run)", "Use the flat placeholder map between hubs instead of the default 3D overworld (a fallback).",
+			func() -> bool: return Playthrough.overworld_override == "flat",
+			func(v: bool) -> void: Playthrough.overworld_override = "flat" if v else ""))
+	rows.append(_toggle("Lake District map overworld (Rough run)", "Use the older real-terrain 3D map between hubs instead of the default overworld (a fallback).",
+			func() -> bool: return Playthrough.overworld_override == "map",
+			func(v: bool) -> void: Playthrough.overworld_override = "map" if v else ""))
 	rows.append(_toggle("FPS and info", "Frame rate, frame time, the scene, Pip's spot and the clock, top left.",
 			func() -> bool: return show_fps,
 			func(v: bool) -> void:

@@ -76,12 +76,12 @@ for c in d["changes"]:
         note = note or ("unbuilt " + screen if screen else "")
     mp.append(f"{sid} | {where} | {note}")
 open("lines/playthrough.txt", "w").write("\n".join(out))
-mp += ["", "# What happens after a scene: go to the overworld at a marker (overworld_3d.tscn; debug menu switches to overworld_flat.tscn).",
+mp += ["", "# What happens after a scene: go to the overworld at a marker (overworld_fancy.tscn; the debug menu can switch).",
        "after ph_h1_murk_push | overworld | H1", "after ph_h2_finale_clog | overworld | H2",
        "after ph_h3_finale_lid | overworld | H3", "",
        "# Hubs entered from a marker on the map: marker | screen | entry", "hub H1 | h1_courtyard_day_01 |",
        "hub H2 | h2_gate_crossing_day_01 |", "hub H3 | h3_garden_square_day_01 |", "",
-       "# The overworld scene to use (swap to the 3D map here once it lands on main).",
-       "overworld_scene | res://scenes/overworld_3d.tscn", "start | m1_arrival_morning_01"]
+       "# The overworld scene to use: the fancy-world-style overworld. The debug menu switches to the Lake District map (scenes/overworld_3d.tscn) or the flat one (scenes/overworld_flat.tscn).",
+       "overworld_scene | res://scenes/overworld_fancy.tscn", "start | m1_arrival_morning_01"]
 open("lines/playthrough_map.txt", "w").write("\n".join(mp) + "\n")
 print("stand-ins:", len(missing))

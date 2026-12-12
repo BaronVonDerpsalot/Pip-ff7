@@ -11,9 +11,9 @@ const FLAG := "rough_run"
 
 ## The overworld marker Pip appears at next (set before changing to the overworld).
 static var arrive_marker := "H1"
-## Debug menu: use the flat placeholder overworld instead of the 3D map.
-static var flat_overworld := false
-const FLAT_OVERWORLD := "res://scenes/overworld_flat.tscn"
+## Debug menu: which overworld the Rough run uses. "" is the one in the map file; "flat" and "map" are the fallbacks.
+static var overworld_override := ""
+const OVERWORLDS := {"flat": "res://scenes/overworld_flat.tscn", "map": "res://scenes/overworld_3d.tscn"}
 static var _map := {}
 
 
@@ -48,7 +48,7 @@ static func _load() -> void:
 
 static func overworld_scene() -> String:
 	_load()
-	return FLAT_OVERWORLD if flat_overworld else _map.overworld_scene
+	return OVERWORLDS.get(overworld_override, _map.overworld_scene)
 
 
 static func start_screen() -> String:
