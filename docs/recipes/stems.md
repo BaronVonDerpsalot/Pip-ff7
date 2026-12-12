@@ -27,3 +27,10 @@ Decode the original with ffmpeg and compare with numpy: per-stem RMS and peak, s
 - Tone fix per stem with ffmpeg: `equalizer` (cut about 250-300 Hz), `highshelf` (about +3 to +4 dB at 4-5 kHz) and `aexciter`. `aexciter` only accepts `freq` between 2000 and 12000, so the bass gets a low shelf only. Add `alimiter`, then `volume=-5dB` per stem: boosted stems sum to a peak above 1.7 and clip otherwise.
 - Compare two versions at the same loudness (match RMS), or the louder one always sounds better.
 - A source with almost nothing above 6 kHz can't be fixed by EQ; only AI bandwidth extension adds highs.
+
+## Idea, not tried: making a track run longer
+Reminder for next time we do audio (2026-12-12). None of this has been tested here.
+- Loop in the music engine (best fit): stems already loop sample-locked; cut them on a bar line, and vary the layers (drums in and out, stems of different loop lengths) so the repeat is hard to notice.
+- Cut and repeat sections: repeat the main groove bars of the stems in an editor or script.
+- Ask Gemini for a longer or extended track: new music, not a stretch of this one.
+- Time-stretching changes the feel; not a way to add length.
