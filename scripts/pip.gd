@@ -86,8 +86,8 @@ const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.
 @export_range(0.0, 1.0) var fart_shake := 0.35
 @export var fart_hold := 0.06
 ## The fart system (FartPower: gas, charged farts, combos, the world reacting): on when the screen loads.
-## Off by default, as a trial; G turns it on and off in game.
-@export var fart_system := false
+## On by default since 11 Dec (DECISIONS); G still turns it on and off in debug builds.
+@export var fart_system := true
 
 ## Walk anywhere, through the walk area's edges (the debug menu's Pip page). Kept across screens.
 static var noclip := false

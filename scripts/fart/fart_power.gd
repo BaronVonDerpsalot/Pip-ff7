@@ -5,8 +5,8 @@ extends Node2D
 ## a tap toots, a short hold blasts, a long hold lets out a mega (FartMoves). Farts let out close together chain
 ## into combos, and a blast or mega let out while running shoots him forward (Jet Dash). The world reacts to
 ## each fart's strength (FartReactions, which this adds to the screen). A gas gauge shows in the corner.
-## Lives under Pip (he makes it). A trial: off when the screen loads unless Pip's `fart_system` is on, G turns
-## it on and off (G, for gas; F7 is the editor's pause key). Off, fart works exactly as before: one press, one fart.
+## Lives under Pip (he makes it). On when the screen loads while Pip's `fart_system` is on (the default since
+## 11 Dec); G turns it on and off (G, for gas; F7 is the editor's pause key). Off, one press is one fart.
 
 ## A fart was let out: its level (FartMoves.Level), final power, combo name ("" if none) and how many in the chain.
 signal fart_released(level: int, power: float, combo_name: String, chain: int)
