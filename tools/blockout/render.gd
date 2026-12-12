@@ -75,7 +75,13 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 	var t: Array = cam_spec["target"]
 	var target := Vector3(t[0], t[1], t[2])
 	var p: float = deg_to_rad(cam_spec["pitch"])
-	cam.look_at_from_position(target + Vector3(0, sin(p), cos(p)) * float(cam_spec["dist"]), target, Vector3.UP)
+	# orbit: yaw (degrees, default 0 = the camera south of the target) turns the camera around the scene.
+	# pos = target + dist * (cos p * sin yaw, sin p, cos p * cos yaw), same as the board's camera()
+	var yaw: float = deg_to_rad(float(cam_spec.get("yaw", 0.0)))
+	var offset := Vector3(cos(p) * sin(yaw), sin(p), cos(p) * cos(yaw)) * float(cam_spec["dist"])
+	# straight-down shots: UP is parallel to the view, so use the horizontal direction away from the camera as screen-up
+	var up := Vector3.UP if p < deg_to_rad(85.0) else Vector3(-sin(yaw), 0, -cos(yaw))
+	cam.look_at_from_position(target + offset, target, up)
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
