@@ -408,8 +408,21 @@ func _weather_rows() -> Array[Dictionary]:
 	return rows
 
 
+const ENDING_TRIAL := "res://scenes/fancy_world_test.tscn"
+
+
 func _trial_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
+	if ResourceLoader.exists(ENDING_TRIAL):
+		rows.append(_header("Ending trial (THE-104)"))
+		if RendererRelaunch.can_relaunch():
+			rows.append(_button("Ending trial in Forward+", "Closes the game and opens it again in Forward+ straight into the ending trial, as the real ending would.",
+					func() -> void:
+						close()
+						RendererRelaunch.open_in_forward_plus(get_tree(), ENDING_TRIAL)))
+		var here := "Forward+" if RenderingServer.get_current_rendering_method() == "forward_plus" else "Compatibility"
+		rows.append(_jump("Ending trial in %s" % here, ENDING_TRIAL, false))
+		rows.append(_header("Trial toggles"))
 	var actions: Array[StringName] = []
 	for action in InputMap.get_actions():
 		var a := String(action)

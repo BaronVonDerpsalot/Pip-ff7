@@ -41,6 +41,10 @@ func _ready() -> void:
 	LookTrial.strip_project_keys()
 	# On-screen stick and buttons for phones; hidden until the screen is touched (scripts/touch_controls.gd).
 	get_tree().root.add_child.call_deferred(TouchControls.new())
+	# Started again in Forward+ for one scene (scripts/renderer_relaunch.gd): open it in place of the main scene.
+	var relaunch_scene := RendererRelaunch.pending_scene()
+	if relaunch_scene != "" and ResourceLoader.exists(relaunch_scene):
+		get_tree().change_scene_to_file.call_deferred(relaunch_scene)
 	add_child(QuestKeys.new())  # J quest log, N quest notes (a trial, off until pressed)
 
 

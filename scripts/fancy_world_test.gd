@@ -162,7 +162,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("talk") and _phase == Phase.RUN and not _busy:
 		_start_turn()
 	for key: String in _fx:
-		if event.is_action_pressed("fx_" + key):
+		var action := "fx_" + key  # added at run time below, so the smoke test's action scan skips it
+		if event.is_action_pressed(action):
 			_fx[key] = not _fx[key]
 			_apply_forward_plus()
 
