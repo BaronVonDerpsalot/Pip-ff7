@@ -1,6 +1,6 @@
 class_name DebugMenu
 extends CanvasLayer
-## The debug menu (debug builds only): jump to any screen or scene, set the time and weather, flip the shader
+## The debug menu (debug builds, and release builds too until launch, see KEEP_IN_RELEASE): jump to any screen or scene, set the time and weather, flip the shader
 ## lab and look trials, move Pip anywhere, start a battle, drive the music, hear the babble voices, save and
 ## load, and show an FPS readout. Opened with F1 on any scene (and from Options' "Debug" row once the Options menu is in).
 ##
@@ -16,6 +16,17 @@ extends CanvasLayer
 signal closed
 
 const ACTION := &"debug_menu"
+## The debug menu (F1, Options > Debug), the look trials' keys and the weather panel stay in release builds until
+## launch (DECISIONS, 2026-12-12). To strip them for the final build, set this to false: nothing else changes.
+const KEEP_IN_RELEASE := true
+## Holding left or right: seconds before it starts repeating, then seconds between repeats.
+const HOLD_DELAY := 0.35
+const HOLD_EVERY := 0.07
+## Hold Shift or the right shoulder to change numbers by 10×; Ctrl or the left shoulder for a tenth.
+const FAST := 10.0
+const FINE := 0.1
+const NICE_STEPS: Array[float] = [0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0]
+const CONTROLS_NUMBER := "◄ ► change, hold to speed up. Shift or R1: ×10. Ctrl or L1: ×0.1. Or type a number and press Enter."
 const VIEW := Vector2(1920, 1080)
 const ROWS_SHOWN := 15
 const PANEL_W := 760.0
@@ -47,6 +58,15 @@ var _babble: Node
 var _babble_who := 0
 var _babble_mood := 0
 var _babble_line := 0
+var _held := {}  # direction action -> seconds held
+var _next_fire := {}  # direction action -> held time of the next repeat
+var _typing := ""
+
+
+## Whether the debug tools are on: always in the editor and debug builds, and in release builds while
+## KEEP_IN_RELEASE is true.
+static func enabled() -> bool:
+	return KEEP_IN_RELEASE or OS.is_debug_build() or OS.has_feature("dev")
 
 
 ## Adds F1 as the debug menu's key (kept out of project.godot, like the look trials' keys).
@@ -54,9 +74,9 @@ static func add_key() -> void:
 	LookTrial.add_key(ACTION, KEY_F1)
 
 
-## Opens the menu on the current scene, unless it's already open. Returns it, or null in a release build.
+## Opens the menu on the current scene, unless it's already open. Returns it, or null when the debug tools are off.
 static func open(tree: SceneTree) -> DebugMenu:
-	if not OS.is_debug_build():
+	if not enabled():
 		return null
 	if is_instance_valid(_open):
 		return _open
@@ -108,7 +128,7 @@ func _ready() -> void:
 		_values.append(value)
 	_hint = _label(24, Color(0.8, 0.85, 0.8))
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.custom_minimum_size = Vector2(0, 110)
+	_hint.custom_minimum_size = Vector2(0, 150)
 	column.add_child(_hint)
 	_go("main")
 
@@ -184,6 +204,7 @@ func _go(page: String, push := true) -> void:
 		_pages.append(page)
 	_choice = 0
 	_top = 0
+	_typing = ""
 	_rows = _build(page)
 	_title.text = "Debug" if page == "main" else "Debug › " + page
 	_skip_headers(1)
@@ -566,23 +587,26 @@ func _prop_rows(obj: Object) -> Array[Dictionary]:
 		var hint_string: String = p.hint_string
 		match int(p.type):
 			TYPE_BOOL:
-				rows.append(_toggle(label, prop, getter, setter))
+				rows.append(_toggle(label, DebugTips.tip(prop), getter, setter))
 			TYPE_INT:
 				if p.hint == PROPERTY_HINT_ENUM:
 					var names: Array = []
 					for part in hint_string.split(","):
 						names.append(part.get_slice(":", 0))
-					rows.append(_pick(label, prop, names, getter, setter))
+					rows.append(_pick(label, DebugTips.tip(prop), names, getter, setter))
 				else:
-					var r := _range(hint_string, p.hint == PROPERTY_HINT_RANGE, -1000000.0, 1000000.0, 1.0)
-					rows.append(_slider(label, prop, getter, setter, r.x, r.y, maxf(r.z, 1.0), true))
+					var r := _range(hint_string, p.hint == PROPERTY_HINT_RANGE,
+							0.0 if int(obj.get(prop)) >= 0 else -1000000.0, 1000000.0, 1.0)
+					rows.append(_slider(label, DebugTips.tip(prop), getter, setter, r.x, r.y, maxf(r.z, 1.0), true))
 			TYPE_FLOAT:
 				var current := float(obj.get(prop))
-				var guess := maxf(snappedf(absf(current) * 0.1, 0.01), 0.01)
-				var r := _range(hint_string, p.hint == PROPERTY_HINT_RANGE, -1000000.0, 1000000.0, guess)
+				var guess := _nice_step(absf(current) * 0.1)
+				# With no range given, a setting that starts at or above 0 stays there (timers, speeds).
+				var floor_at := 0.0 if current >= 0.0 else -1000000.0
+				var r := _range(hint_string, p.hint == PROPERTY_HINT_RANGE, floor_at, 1000000.0, guess)
 				if p.hint == PROPERTY_HINT_RANGE and r.z <= 0.0:
 					r.z = maxf((r.y - r.x) / 50.0, 0.001)
-				rows.append(_slider(label, prop, getter, setter, r.x, r.y, r.z))
+				rows.append(_slider(label, DebugTips.tip(prop), getter, setter, r.x, r.y, r.z))
 	# Drop group headers with nothing under them.
 	var kept: Array[Dictionary] = []
 	for i in rows.size():
@@ -590,6 +614,20 @@ func _prop_rows(obj: Object) -> Array[Dictionary]:
 			continue
 		kept.append(rows[i])
 	return kept
+
+
+## The tidy step nearest a tenth of the value, so a setting that is 0 still moves by whole units, not 0.01.
+func _nice_step(raw: float) -> float:
+	var best := 1.0
+	var best_gap := INF
+	for n in NICE_STEPS:
+		var gap := absf(log(n) - log(maxf(raw, 0.001)))
+		if raw <= 0.001:
+			return 1.0
+		if gap < best_gap:
+			best_gap = gap
+			best = n
+	return best
 
 
 ## min, max and step from a range hint ("0,1,0.05,or_greater"), else the fallbacks.
@@ -657,7 +695,10 @@ func _refresh() -> void:
 	var more := ""
 	if _top > 0 or _top + ROWS_SHOWN < _rows.size():
 		more = "   (%d of %d)" % [_choice + 1, _rows.size()]
-	_hint.text = str(_rows[_choice].hint) + more
+	var text := str(_rows[_choice].hint)
+	if _rows[_choice].kind == "slider":
+		text += "\n" + CONTROLS_NUMBER
+	_hint.text = text + more
 
 
 func _skip_headers(dir: int) -> void:
@@ -669,27 +710,44 @@ func _skip_headers(dir: int) -> void:
 
 # --- Input ---
 
+const DIRS := {
+	&"move_up": &"ui_up", &"move_down": &"ui_down", &"move_left": &"ui_left", &"move_right": &"ui_right",
+}
+
+
+## The direction action this event is (or &""), in the menu's own terms: up and down pick a row, left and right
+## change it.
+func _dir_of(event: InputEvent) -> StringName:
+	for action: StringName in DIRS:
+		if event.is_action_pressed(action, true) or event.is_action_pressed(DIRS[action], true):
+			return action
+	return &""
+
+
+func _dir_down(action: StringName) -> bool:
+	return Input.is_action_pressed(action) or Input.is_action_pressed(DIRS[action])
+
+
 func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event is InputEventAction:
 		return
 	var handled := true
 	var echo := event.is_echo()
-	if event.is_action_pressed(ACTION) or event.is_action_pressed("ui_cancel") \
+	if event is InputEventKey and _row_is_slider() and _type_key(event as InputEventKey):
+		get_viewport().set_input_as_handled()
+		return
+	var dir := _dir_of(event)
+	if dir != &"":
+		# Only the first press acts here; _process repeats it while it's held. A stick held past its threshold
+		# keeps sending motion events, and a held key sends echoes: both are ignored.
+		if not _held.has(dir):
+			_held[dir] = 0.0
+			_next_fire[dir] = HOLD_DELAY
+			_step(dir, 1.0)
+	elif event.is_action_pressed(ACTION) or event.is_action_pressed("ui_cancel") \
 			or (InputMap.has_action(&"options") and event.is_action_pressed(&"options")):
 		if not echo:
 			_back()
-	elif event.is_action_pressed("move_up", true) or event.is_action_pressed("ui_up", true):
-		_choice = wrapi(_choice - 1, 0, _rows.size())
-		_skip_headers(-1)
-		_refresh()
-	elif event.is_action_pressed("move_down", true) or event.is_action_pressed("ui_down", true):
-		_choice = wrapi(_choice + 1, 0, _rows.size())
-		_skip_headers(1)
-		_refresh()
-	elif event.is_action_pressed("move_left", true) or event.is_action_pressed("ui_left", true):
-		_change(-1)
-	elif event.is_action_pressed("move_right", true) or event.is_action_pressed("ui_right", true):
-		_change(1)
 	elif event.is_action_pressed("talk") or event.is_action_pressed("ui_accept"):
 		if not echo:
 			_press()
@@ -699,7 +757,108 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _change(by: int) -> void:
+## Repeats a held direction (polled, so a stick that is simply held in a direction keeps going), faster the
+## longer it's held.
+func _process(delta: float) -> void:
+	for dir: StringName in _held.keys():
+		if not _dir_down(dir):
+			_held.erase(dir)
+			_next_fire.erase(dir)
+			continue
+		var t: float = _held[dir] + delta
+		_held[dir] = t
+		while t >= _next_fire[dir]:
+			_next_fire[dir] += HOLD_EVERY
+			var hold := t - HOLD_DELAY
+			_step(dir, minf(1.0 + floorf(hold * 1.5), 20.0))
+
+
+func _step(dir: StringName, accel: float) -> void:
+	_typing = ""
+	match dir:
+		&"move_up":
+			_choice = wrapi(_choice - 1, 0, _rows.size())
+			_skip_headers(-1)
+			_refresh()
+		&"move_down":
+			_choice = wrapi(_choice + 1, 0, _rows.size())
+			_skip_headers(1)
+			_refresh()
+		&"move_left":
+			_change(-1, accel * _modifier())
+		&"move_right":
+			_change(1, accel * _modifier())
+
+
+## 10× while Shift or the right shoulder is down, a tenth with Ctrl or the left shoulder.
+func _modifier() -> float:
+	var fast := Input.is_key_pressed(KEY_SHIFT)
+	var fine := Input.is_key_pressed(KEY_CTRL)
+	for pad in Input.get_connected_joypads():
+		fast = fast or Input.is_joy_button_pressed(pad, JOY_BUTTON_RIGHT_SHOULDER)
+		fine = fine or Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_SHOULDER)
+	if fast:
+		return FAST
+	return FINE if fine else 1.0
+
+
+func _row_is_slider() -> bool:
+	return not _rows.is_empty() and _rows[_choice].kind == "slider"
+
+
+## Typed number entry on a number row. Returns true if it used the key.
+func _type_key(e: InputEventKey) -> bool:
+	if e.echo:
+		return _typing != "" and e.keycode in [KEY_BACKSPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]
+	var ch := ""
+	match e.keycode:
+		KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+			ch = str(e.keycode - KEY_0)
+		KEY_KP_0, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9:
+			ch = str(e.keycode - KEY_KP_0)
+		KEY_PERIOD, KEY_KP_PERIOD:
+			ch = "."
+		KEY_MINUS, KEY_KP_SUBTRACT:
+			ch = "-"
+		KEY_BACKSPACE:
+			if _typing == "":
+				return false
+			_typing = _typing.left(-1)
+			_refresh()
+			return true
+		KEY_ENTER, KEY_KP_ENTER:
+			if _typing == "":
+				return false
+			_commit_typed()
+			return true
+		KEY_ESCAPE:
+			if _typing == "":
+				return false
+			_typing = ""
+			_refresh()
+			return true
+		_:
+			return false
+	if ch == "-" and _typing != "":
+		return true
+	if ch == "." and _typing.contains("."):
+		return true
+	_typing += ch
+	_refresh()
+	return true
+
+
+func _commit_typed() -> void:
+	var row := _rows[_choice]
+	if _typing.is_valid_float():
+		var v := clampf(_typing.to_float(), row.min, row.max)
+		(row.set as Callable).call(roundi(v) if row.whole else v)
+	_typing = ""
+	_refresh()
+
+
+## Moves a number by its step times mult (hold time, Shift, Ctrl), or flips a toggle, or picks the next choice.
+func _change(by: int, mult := 1.0) -> void:
 	var row := _rows[_choice]
 	match row.kind:
 		"toggle":
@@ -709,8 +868,19 @@ func _change(by: int) -> void:
 			(row.set as Callable).call(wrapi(int((row.get as Callable).call()) + by, 0, n))
 		"slider":
 			var step: float = row.step
-			var v := clampf(snappedf(float((row.get as Callable).call()) + by * step, step), row.min, row.max)
-			(row.set as Callable).call(int(v) if row.whole else v)
+			var span: float = row.max - row.min
+			var amount := step * mult
+			if span < 100000.0:
+				amount = minf(amount, maxf(span / 8.0, step))  # a held key can't leap across a small range
+			var now := float((row.get as Callable).call())
+			var v := clampf(snappedf(now + by * amount, 0.0001), row.min, row.max)
+			if row.whole:
+				var whole := roundi(v)
+				if whole == int(now) and v != float(row.min) and v != float(row.max):
+					whole += by
+				(row.set as Callable).call(clampi(whole, int(row.min), int(row.max)))
+			else:
+				(row.set as Callable).call(v)
 		_:
 			return
 	_refresh()

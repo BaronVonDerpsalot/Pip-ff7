@@ -143,7 +143,7 @@ func _main_rows() -> Array[Dictionary]:
 				Credits.return_to = "" if here.ends_with("title_screen.tscn") else here
 				close()
 				tree.change_scene_to_file("res://scenes/credits.tscn")})
-	if OS.is_debug_build():
+	if DebugMenu.enabled():
 		rows.append({"name": "Debug", "kind": "button",
 				"hint": "Screens, scenes, weather, shader lab, Pip, battle, music, babble, saves, FPS (also F1).",
 				"press": func() -> void:

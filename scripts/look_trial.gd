@@ -14,7 +14,7 @@ const PROJECT_DEBUG_ACTIONS: Array[StringName] = [&"debug_walk_area", &"debug_li
 
 
 static func keys_on() -> bool:
-	return OS.is_debug_build() or OS.has_feature("dev")
+	return DebugMenu.enabled()
 
 
 ## In a release export, takes the keys off the project's own debug actions. ScreenChanger calls it at start.

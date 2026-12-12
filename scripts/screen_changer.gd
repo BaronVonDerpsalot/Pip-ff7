@@ -28,7 +28,7 @@ signal arrived
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if OS.is_debug_build():
+	if DebugMenu.enabled():
 		DebugMenu.add_key()
 	_veil = ColorRect.new()
 	_veil.color = Color(0, 0, 0, 0)
@@ -44,9 +44,9 @@ func _ready() -> void:
 	add_child(QuestKeys.new())  # J quest log, N quest notes (a trial, off until pressed)
 
 
-## F1 opens the debug menu on any scene, in debug builds (DebugMenu). This autoload is always there, so it's here.
+## F1 opens the debug menu on any scene (DebugMenu.enabled) (DebugMenu). This autoload is always there, so it's here.
 func _unhandled_input(event: InputEvent) -> void:
-	if OS.is_debug_build() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy:
+	if DebugMenu.enabled() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy:
 		get_viewport().set_input_as_handled()
 		DebugMenu.open(get_tree())
 

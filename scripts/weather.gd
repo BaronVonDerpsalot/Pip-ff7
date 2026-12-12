@@ -67,7 +67,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	get_tree().scene_changed.connect(_on_scene_changed)
 	_on_scene_changed.call_deferred()
-	if OS.is_debug_build():
+	if DebugMenu.enabled():
 		var panel := preload("res://scripts/weather_debug.gd").new()
 		panel.name = "Debug"
 		add_child(panel)
