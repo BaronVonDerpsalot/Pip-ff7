@@ -8,6 +8,28 @@ Draws a rough 3D blockout of a scene from its card on the Map planning board, so
 - `tools/blockout/edges.py`: makes `edges.png` (white lines on black) from id, normal and depth.
 - `tools/blockout/market_square.input.json` and `.spec.json`: the sample, six exits.
 
+## Props
+Names go in the card's props text (`heap x2, house, pond`). A count is `x3` (max 12). Sizes in metres; footprints are w (x) by d (z).
+| Prop | Shape and size |
+|---|---|
+| fountain / well | round basin 4.4 wide, 0.6 high, water, pillar 2.0 high (centre) |
+| stall | counter 2.4x1.2x1.0, awning 2.8x2.0 at 2.1 m, two posts; faces the centre |
+| tree | trunk 0.6 x 2.4, canopy about 3.4 wide x 2.4 high from 1.9 m |
+| bush / barrel / crate / rock / lamp / sign / hut | as before (bush 1.8x0.9, barrel 0.9x0.95, crate 0.95 cube, rock 1.5x1.1x0.9, lamp 3.0 high, hut 3.2x3.0x2.2 + roof) |
+| heap (also `pile`, `trash`) | three stacked round lumps, 5 to 6.4 wide, 2.6 high in all, plus two crates and a barrel; kept near the middle |
+| house (`cottage`) | walls 4.4x3.8x2.8, gable roof 4.9x4.3, ridge 1.5 high, door 0.95x1.75 on the side facing the centre |
+| fence | run 4.2 long: two rails (0.25 and 0.68 m up) and three posts 0.95 high, random angle |
+| pond | flat: muddy bank ellipse 5.4x4.0, water 4.4x3.0 on top (about 0.1 m, so it shows in `edges.png`, hardly in depth) |
+| log | box 2.8x0.6x0.55 lying down |
+| mushroom | stalk 0.3 wide x 0.6, cap 1.1 wide x 0.35 |
+| stump | cylinder 0.9 wide x 0.55 |
+
+Plurals and a few alternative names work (`heaps`, `houses`, `ponds`, `trash heap`...). An unknown name is ignored; if a scene is crowded some props may not find a free spot (80 tries each).
+
+**Building blocks.** `block WxDxH` (box), `cyl WxH` (cylinder, W is the **diameter**), `roof WxDxH` (gable, ridge along W). Optional `@x:z` places it (scene metres from the centre; north is -z) and `^y` lifts it, e.g. `block 3x2x1 @2:-1 ^0.5`. Without `@` it is dropped on a free spot. A **recipe** is a named group of blocks, passed in the input as `"custom": {"shed": "block 3x2.5x2; roof 3.6x3x1.2 ^2"}` and used as `shed x3`: inside a recipe `@x:z` is relative to the spot the recipe was placed on. A recipe with the name of a built-in prop replaces it. Blocks get the role `block` (roofs `roof`), so they show in the sketch and render with no change.
+
+`render.gd` draws any box, cylinder, ellipse or gable in the spec, so new props only need a colour in `PALETTE` (and `COLORS` in `layout.js`); no Godot code per prop.
+
 ## Run it (cloud or PC, no pod, no cost)
 ```
 godot --headless --import --path .            # once per fresh clone

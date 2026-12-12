@@ -18,6 +18,7 @@ const PALETTE := {
 	"outer": "a9c18d", "ground": "d8d2a2", "paving": "cdc5b0", "path": "e8dcab", "wall": "f0e4cb", "roof": "b9634b",
 	"fence": "8d7350", "stall": "c44d3c", "awning": "f3efe4", "post": "7a5a3a", "trunk": "7a5a3a", "canopy": "5f9a4a",
 	"bush": "4f8a3f", "barrel": "8a6240", "crate": "b48f58", "rock": "8d8d8d", "stone": "a3adb3", "water": "7fb4c9", "lamp": "4a4a4a",
+	"heap": "7d705c", "block": "c9b99a", "door": "5a3d28", "bank": "9a8a5e", "log": "8a6a44", "stalk": "f0e8d8", "cap": "c4503c", "stump": "8a6a44",
 }
 
 var _size := Vector2i(1920, 1080)

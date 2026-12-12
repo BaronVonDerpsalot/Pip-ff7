@@ -3,7 +3,7 @@
  * One file, two homes: the Map planning board embeds this code, and tools/blockout/render.gd reads the
  * spec JSON it makes. Run in Node (`node tools/blockout/layout.js scene.json > spec.json`) or in a browser.
  *
- * buildSpec(input) -> spec    input: {id,name,kind,central,props,exits:[{to,toName,angle,oneway}]}
+ * buildSpec(input) -> spec    input: {id,name,kind,central,props,custom,exits:[{to,toName,angle,oneway}]}
  * renderSketch(ctx,spec,W,H,{mode:"sketch"|"depth",labels:bool})
  *
  * World: x east, y up, z south (toward the camera). Compass angle: 0 = north (away from the camera, the
@@ -33,6 +33,9 @@
     lane: "stall x2, barrel x3, crate x2, lamp x2",
     clearing: "tree x6, bush x5, rock x3",
   };
+
+  // plural / alternative names accepted in the props text
+  const PROP_ALIAS = { heaps: "heap", "trash heap": "heap", "trash heaps": "heap", rubbish: "heap", piles: "pile", houses: "house", cottage: "house", fences: "fence", ponds: "pond", logs: "log", mushrooms: "mushroom", stumps: "stump" };
 
   function autoKind(input) {
     const n = (input.exits || []).length;
@@ -101,8 +104,15 @@
     }
 
     // props
-    const text = (input.props && input.props.trim()) ? input.props : DEFAULT_PROPS[kind];
-    const wants = []; String(text).split(/[,;\n]/).forEach(tok => { const mm = tok.trim().toLowerCase().match(/^([a-z ]+?)\s*(?:[x×*]\s*(\d+))?$/); if (mm && mm[1]) wants.push([mm[1].trim(), Math.min(12, +(mm[2] || 1))]); });
+    // generic building blocks, same syntax as the board: block WxDxH, cyl WxH (W = diameter), roof WxDxH (gable, ridge along W),
+    // each with optional @x:z (place; relative to the prop's spot inside a recipe) and ^y (lift)
+    const SHAPE_RE = /^(block|cyl|roof)\s+(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*[x×]\s*(\d+(?:\.\d+)?))?(?:\s*@\s*(-?\d+(?:\.\d+)?)\s*:\s*(-?\d+(?:\.\d+)?))?(?:\s*\^\s*(\d+(?:\.\d+)?))?$/;
+    const custom = input.custom || {};                                  // named recipes: {shed: "block 3x2.5x2; roof 3.6x3x1.2 ^2"}
+    const parseShapes = t => String(t).split(/[,;\n]/).map(x => x.trim().toLowerCase().match(SHAPE_RE)).filter(Boolean);
+    const text0 = (input.props && input.props.trim()) ? input.props : DEFAULT_PROPS[kind];
+    const shapes = parseShapes(text0);
+    const text = String(text0).split(/[,;\n]/).filter(t => !SHAPE_RE.test(t.trim().toLowerCase())).join(",");
+    const wants = []; String(text).split(/[,;\n]/).forEach(tok => { const mm = tok.trim().toLowerCase().match(/^([a-z ]+?)\s*(?:[x×*]\s*(\d+))?$/); if (mm && mm[1]) wants.push([PROP_ALIAS[mm[1].trim()] || mm[1].trim(), Math.min(12, +(mm[2] || 1))]); });
     const placed = [];
     const clearOfPaths = (x, z, pad) => exits.every(e => { const d = dirOf(e.angle), t = x * d[0] + z * d[1], perp = Math.abs(x * (-d[1]) + z * d[0]); return t < 0 || perp > e.width / 2 + pad; });
     const spot = (minR, maxR, pad, own) => {
@@ -114,7 +124,14 @@
       }
       return null;
     };
+    const putShape = (m, ox, oz) => {
+      const a = +m[2], b = +m[3], c = m[4] ? +m[4] : null, x = r1(ox + (m[5] ? +m[5] : 0)), z = r1(oz + (m[6] ? +m[6] : 0)), y = m[7] ? +m[7] : 0;
+      if (m[1] === "block") add({ role: "block", x, z, y, w: a, d: b, h: c == null ? 1.5 : c });
+      else if (m[1] === "cyl") add({ role: "block", shape: "cyl", x, z, y, w: a, d: a, h: b });
+      else add({ role: "roof", shape: "gable", x, z, y, w: a, d: b, h: c == null ? 1.5 : c });
+    };
     wants.forEach(([kindName, count]) => {
+      if (custom[kindName]) { for (let i = 0; i < count; i++) { const p = spot(0.25, 0.8, 1.2, 2.6); if (!p) continue; parseShapes(custom[kindName]).forEach(m => putShape(m, p.x, p.z)); } return; }
       for (let i = 0; i < count; i++) {
         if (kindName === "fountain" || kindName === "well") { add({ role: "stone", shape: "cyl", w: 4.4, d: 4.4, h: 0.6, y: 0.1, kenney: "fountain", kw: 4.6 }); add({ role: "stone", shape: "cyl", w: 1.2, d: 1.2, h: 2.0, y: 0.1, kskip: true }); add({ role: "water", shape: "cyl", w: 2.6, d: 2.6, h: 0.1, y: 0.72, kskip: true }); add({ role: "stone", shape: "cyl", w: 2.2, d: 2.2, h: 0.3, y: 2.0, kskip: true }); placed.push([0, 0, 3.4]); break; }
         if (kindName === "stall") {
@@ -133,9 +150,46 @@
         if (kindName === "rock") { const p = spot(0.4, 0.9, 1.0, 1.0); if (!p) continue; add({ role: "rock", x: p.x, z: p.z, w: 1.5, d: 1.1, h: 0.9, yaw: r1(rand() * 180) }); continue; }
         if (kindName === "lamp") { const p = spot(0.45, 0.85, 1.0, 0.5); if (!p) continue; add({ role: "lamp", shape: "cyl", x: p.x, z: p.z, w: 0.2, d: 0.2, h: 3.0 }); add({ role: "lamp", shape: "cyl", x: p.x, z: p.z, y: 2.9, w: 0.6, d: 0.6, h: 0.45 }); continue; }
         if (kindName === "sign") { const p = spot(0.4, 0.8, 1.0, 0.8); if (!p) continue; add({ role: "post", x: p.x, z: p.z, w: 0.14, d: 0.14, h: 1.3 }); add({ role: "crate", x: p.x, z: p.z, y: 1.2, w: 1.4, d: 0.12, h: 0.8, yaw: r1(rand() * 40 - 20) }); continue; }
+        if (kindName === "heap" || kindName === "pile" || kindName === "trash") {   // heap: three stacked lumps (5-6.4 m wide, 2.6 m tall) with crates and a barrel
+          const p = spot(0.0, 0.55, 1.5, 3.2); if (!p) continue; const w0 = 5 + rand() * 1.4;
+          add({ role: "heap", shape: "cyl", x: p.x, z: p.z, w: w0, d: w0 * 0.88, h: 0.9 });
+          add({ role: "heap", shape: "cyl", x: r1(p.x + 0.3), z: r1(p.z - 0.2), y: 0.9, w: w0 * 0.68, d: w0 * 0.6, h: 0.9 });
+          add({ role: "heap", shape: "cyl", x: r1(p.x - 0.2), z: r1(p.z + 0.1), y: 1.8, w: w0 * 0.36, d: w0 * 0.34, h: 0.8 });
+          add({ role: "crate", x: r1(p.x + w0 * 0.42), z: r1(p.z + 1.2), w: 0.9, d: 0.9, h: 0.9, yaw: r1(rand() * 90) });
+          add({ role: "barrel", shape: "cyl", x: r1(p.x - w0 * 0.4), z: r1(p.z + 1.4), w: 0.9, d: 0.9, h: 0.95 });
+          add({ role: "crate", x: r1(p.x + 0.4), y: 2.6, z: r1(p.z), w: 0.8, d: 0.8, h: 0.7, yaw: r1(rand() * 90) });
+          continue;
+        }
+        if (kindName === "house") {                                             // house: 4.4 x 3.8 x 2.8 m walls, gable roof 1.5 m, door on the side facing the centre
+          const p = spot(0.5, 0.85, 1.6, 3.0); if (!p) continue;
+          const yaw = r1(Math.atan2(p.x, p.z) / DEG + 180), sn = Math.sin(yaw * DEG), cs = Math.cos(yaw * DEG);
+          add({ role: "wall", x: p.x, z: p.z, w: 4.4, d: 3.8, h: 2.8, yaw });
+          add({ role: "roof", shape: "gable", x: p.x, y: 2.8, z: p.z, w: 4.9, d: 4.3, h: 1.5, yaw });
+          add({ role: "door", x: r1(p.x + sn * 1.93), z: r1(p.z + cs * 1.93), w: 0.95, d: 0.1, h: 1.75, yaw });
+          continue;
+        }
+        if (kindName === "fence") {                                             // fence run: 4.2 m long, posts at both ends and the middle, two rails
+          const p = spot(0.4, 0.88, 1.0, 2.2); if (!p) continue;
+          const yaw = r1(rand() * 180), sn = Math.sin(yaw * DEG), cs = Math.cos(yaw * DEG);
+          add({ role: "fence", x: p.x, z: p.z, y: 0.25, w: 4.2, d: 0.1, h: 0.12, yaw });
+          add({ role: "fence", x: p.x, z: p.z, y: 0.68, w: 4.2, d: 0.1, h: 0.12, yaw });
+          [-2, 0, 2].forEach(o => add({ role: "post", x: r1(p.x + cs * o), z: r1(p.z - sn * o), w: 0.16, d: 0.16, h: 0.95, yaw }));
+          continue;
+        }
+        if (kindName === "pond") {                                              // pond: muddy bank 5.4 x 4.0 m, water 4.4 x 3.0 m, flat (shows in edges, not depth)
+          const p = spot(0.3, 0.8, 1.2, 3.0); if (!p) continue;
+          const yaw = r1(rand() * 180);
+          add({ role: "bank", shape: "ellipse", x: p.x, y: 0.06, z: p.z, w: 5.4, d: 4.0, h: 0.06, yaw });
+          add({ role: "water", shape: "ellipse", x: p.x, y: 0.06, z: p.z, w: 4.4, d: 3.0, h: 0.11, yaw });
+          continue;
+        }
+        if (kindName === "log") { const p = spot(0.35, 0.9, 1.0, 1.5); if (!p) continue; add({ role: "log", x: p.x, z: p.z, w: 2.8, d: 0.6, h: 0.55, yaw: r1(rand() * 180) }); continue; }   // log: box 2.8 x 0.6 x 0.55 m lying down
+        if (kindName === "mushroom") { const p = spot(0.35, 0.9, 1.0, 0.7); if (!p) continue; add({ role: "stalk", shape: "cyl", x: p.x, z: p.z, w: 0.3, d: 0.3, h: 0.6 }); add({ role: "cap", shape: "cyl", x: p.x, z: p.z, y: 0.55, w: 1.1, d: 1.1, h: 0.35 }); continue; }   // mushroom: stalk 0.3 x 0.6, cap 1.1 x 0.35
+        if (kindName === "stump") { const p = spot(0.35, 0.9, 1.0, 0.8); if (!p) continue; add({ role: "stump", shape: "cyl", x: p.x, z: p.z, w: 0.9, d: 0.9, h: 0.55 }); continue; }   // stump: cylinder 0.9 x 0.55
         if (kindName === "hut") { const p = spot(0.45, 0.85, 1.4, 2.6); if (!p) continue; add({ role: "wall", x: p.x, z: p.z, w: 3.2, d: 3.0, h: 2.2, yaw: r1(rand() * 90) }); add({ role: "roof", shape: "gable", x: p.x, y: 2.2, z: p.z, w: 3.6, d: 3.5, h: 1.4, yaw: 0 }); continue; }
       }
     });
+    shapes.forEach(m => { if (m[5] === undefined) { const p = spot(0.0, 0.75, 0.8, Math.max(+m[2], +m[3]) / 2 + 0.4); if (!p) return; putShape(m, p.x, p.z); } else putShape(m, 0, 0); });
     // huts need matching roof yaw: fix up after the fact
     for (let i = 0; i < boxes.length - 1; i++) if (boxes[i].role === "wall" && boxes[i + 1].shape === "gable" && boxes[i].w === 3.2) boxes[i + 1].yaw = boxes[i].yaw;
 
@@ -189,7 +243,7 @@
     const proj = P => { const v = view(P); return [W / 2 + v[0] / v[2] / tx * W / 2, H / 2 - v[1] / v[2] / ty * H / 2, v[2]]; };
     return { pos, proj, view };
   }
-  const COLORS = { outer: "#a9c18d", ground: "#d8d2a2", paving: "#cdc5b0", path: "#e8dcab", wall: "#f0e4cb", roof: "#b9634b", fence: "#8d7350", stall: "#c44d3c", awning: "#f3efe4", post: "#7a5a3a", trunk: "#7a5a3a", canopy: "#5f9a4a", bush: "#4f8a3f", barrel: "#8a6240", crate: "#b48f58", rock: "#8d8d8d", stone: "#a3adb3", water: "#7fb4c9", lamp: "#4a4a4a" };
+  const COLORS = { outer: "#a9c18d", ground: "#d8d2a2", paving: "#cdc5b0", path: "#e8dcab", wall: "#f0e4cb", roof: "#b9634b", fence: "#8d7350", stall: "#c44d3c", awning: "#f3efe4", post: "#7a5a3a", trunk: "#7a5a3a", canopy: "#5f9a4a", bush: "#4f8a3f", barrel: "#8a6240", crate: "#b48f58", rock: "#8d8d8d", stone: "#a3adb3", water: "#7fb4c9", lamp: "#4a4a4a", heap: "#7d705c", block: "#c9b99a", door: "#5a3d28", bank: "#9a8a5e", log: "#8a6a44", stalk: "#f0e8d8", cap: "#c4503c", stump: "#8a6a44" };
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = i => Math.max(0, Math.min(255, Math.round(((n >> i) & 255) * k))); return `rgb(${c(16)},${c(8)},${c(0)})`; };
   const LIGHT = (() => { const l = [-0.45, 0.8, 0.4], m = Math.hypot(...l); return l.map(v => v / m); })();
 
