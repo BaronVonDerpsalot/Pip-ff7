@@ -5,6 +5,7 @@ A short game for Christine starring Pip, on FF7-style painted screens. Built in 
 - What the game is and what the slice is: [docs/BRIEF.md](docs/BRIEF.md)
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - How each pipeline works, and gotchas: [docs/recipes/](docs/recipes/). Making builds and the itch.io link: [docs/recipes/delivery.md](docs/recipes/delivery.md)
+- Switching branches on the PC: double-click `tools/branch-picker/pick-branch.bat` ([docs/recipes/branch-picker.md](docs/recipes/branch-picker.md))
 - Rules for agents: [CLAUDE.md](CLAUDE.md)
 - Status and what's next: the Linear board (workspace ThePipster, team THE), https://linear.app/thepipster/team/THE/all. The old Asana board is a read-only archive of M0 to M7.
 
