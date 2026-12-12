@@ -1,0 +1,520 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip storyboard project, her thread)",
+ "summary": "Her thread through Pip 2, direction A (visions answer, plus keepsakes), picked by the user on 12 Dec 2026. New entry her_thread_pip_2 (set to canon by note); three visions at ow_a1, ow_b2 and hub_4_alone_and_losing; Firefly's question before and after; four keepsakes. Closes Q32 and answers Q4. Ten placeholder scenes ph_her_*, line keys hr01a to hr09c. Builds on the unimported overworld-route, hub-split and placeholder-lines returns: import after them.",
+ "changes": [
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "her_thread_pip_2",
+   "data": {
+    "name": "Her thread in Pip 2: visions answer, plus keepsakes",
+    "kind": "thread",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "body": "How [[the_woman]] runs through Pip 2. Pip still keeps going because that's all there is: he always chooses first, and only then does she answer ([[visions_confirm_they_never_steer]]). Each moment gives Pip one more true thing about her, so by the end he has three answers to Firefly's question \"Who's her?\".\n\nOrder: 1. Firefly asks \"Who's her?\" on the road after [[firefly_comes_down_the_hill]] ([[spread_the_light]]); Pip realises he barely knows: \"She's warm. That's all I've got.\" 2. Vision 1, her laugh, at [[ow_a1_the_map_reveal]], after he chooses to walk on ([[walking_on_he_cant_not_help]]). 3. Vision 2, she holds out a lolly, at [[ow_b2_mud_to_grass]], after he steps off the marsh anyway. An unnamed early hint of the lolly lady ([[le_sky_pilot]]). 4. Vision 3, her light keeps time with his wrong tune, at [[hub_4_alone_and_losing]], after Pip picks himself up and hums. She makes no sound: her glow pulses with his hum and wobbles on his wrong note, exactly where he always goes wrong, as if she goes wrong there too ([[marsh_rule_the_music_and_the_lights_are_one_thing]]). The band hears his tune, which leads into [[hub_4_help_comes_back]] ([[the_old_songs]], hope is braver than endurance). 5. After [[hub_4_he_gets_away]], Firefly asks again: \"She laughs. She gives you things. She goes wrong in the same place as me.\" \"Further on.\"\n\nKeepsakes: one small found object per hub that Pip feels is hers (hub 1 spoon, hub 2 ribbon, hub 3 lolly stick, Lowmere scrap of wool). Nobody in the lands recognises them, and it is never confirmed whose they are. Kept in the knapsack.\n\nRules for the thread: nobody in the lands knows her or has met her, so \"she's real\" stays [[bessie]]'s line ([[the_bessie_arc]]). She has no name, no words and no voice of her own: the laugh in vision 1 is the only sound she makes, and nothing needs her to sing or hum. She stays soft and glowing in visions (Q17 is otherwise untouched). Nothing here touches Pip's past ([[le_pips_past]])."
+   }
+  },
+  {
+   "op": "note",
+   "about": "her_thread_pip_2",
+   "text": "Set to canon. Picked by the user on 12 Dec 2026 (decision card: visions answer, plus keepsakes). Lines in the her-thread scenes are placeholders."
+  },
+  {
+   "op": "note",
+   "about": "visions_confirm_they_never_steer",
+   "text": "Set to canon with [[her_thread_pip_2]] (user's pick, 12 Dec 2026). Pip 2 has three visions: ow_a1, ow_b2, hub_4_alone_and_losing."
+  },
+  {
+   "op": "note",
+   "about": "le_where_do_the_visions_of_the_woman_go",
+   "text": "Closed by [[her_thread_pip_2]] (user's pick, 12 Dec 2026): the map reveal, mud to grass, and alone and losing at Lowmere."
+  },
+  {
+   "op": "note",
+   "about": "le_does_a_dream_point_pip_2_somewhere_or_do",
+   "text": "Answered by [[her_thread_pip_2]]: no dream points the way; three visions answer after Pip chooses, and she does appear in Pip 2."
+  },
+  {
+   "op": "note",
+   "about": "ph_h4_help_returns",
+   "text": "With [[her_thread_pip_2]], the faint tune in ph46a is Pip's wrong hum, answered: the band heard it. Reword at import or when the scene is written for real."
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_who_is_her",
+   "data": {
+    "title": "Placeholder: Who's her?",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "spread_the_light",
+    "body": "PLACEHOLDER lines so the her thread can be walked. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "enter",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "on the path down from the hill, after ph_spread_the_light",
+    "lines": [
+     {
+      "k": "hr01a",
+      "speaker": "firefly",
+      "text": "You were mumbling about her. In the Hollow, when you were out cold."
+     },
+     {
+      "k": "hr01b",
+      "speaker": "firefly",
+      "text": "So. Who's her?"
+     },
+     {
+      "k": "hr01c",
+      "speaker": "pip",
+      "text": "She's... she's..."
+     },
+     {
+      "k": "hr01d",
+      "speaker": "",
+      "text": "Pip opens his mouth. Nothing else comes out."
+     },
+     {
+      "k": "hr01e",
+      "speaker": "pip",
+      "text": "She's warm. That's all I've got."
+     },
+     {
+      "k": "hr01f",
+      "speaker": "firefly",
+      "text": "That's not much to walk across the world for."
+     },
+     {
+      "k": "hr01g",
+      "speaker": "pip",
+      "text": "It's loads. You'd know if you'd felt it."
+     }
+    ],
+    "screen": "m1_hill_path_dawn_02",
+    "place": "monarchs_wallow",
+    "at": "firefly"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Who's her?"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_vision_laugh",
+   "data": {
+    "title": "Placeholder: Vision 1, her laugh",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_a1_the_map_reveal",
+    "body": "PLACEHOLDER lines so the her thread can be walked. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the last lantern post out of hub 1, after Pip sets off",
+    "lines": [
+     {
+      "k": "hr02a",
+      "speaker": "",
+      "text": "Pip takes the first step off the lantern path. Then the second."
+     },
+     {
+      "k": "hr02b",
+      "speaker": "",
+      "text": "The light goes soft at the edges. She's there, blurred and glowing, laughing at something."
+     },
+     {
+      "k": "hr02c",
+      "speaker": "",
+      "text": "For the first time, he can hear it."
+     },
+     {
+      "k": "hr02d",
+      "speaker": "",
+      "text": "Then it's just the road again."
+     },
+     {
+      "k": "hr02e",
+      "speaker": "pip",
+      "text": "She laughs. Firefly! She LAUGHS."
+     },
+     {
+      "k": "hr02f",
+      "speaker": "firefly",
+      "text": "Most people do, Pip."
+     },
+     {
+      "k": "hr02g",
+      "speaker": "pip",
+      "text": "Not like that."
+     }
+    ],
+    "place": "road_h1_h2"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Vision 1, her laugh"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_vision_lolly",
+   "data": {
+    "title": "Placeholder: Vision 2, the lolly",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "ow_b2_mud_to_grass",
+    "body": "PLACEHOLDER lines so the her thread can be walked. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "overworld: the region border, after Pip steps onto the grass",
+    "lines": [
+     {
+      "k": "hr03a",
+      "speaker": "",
+      "text": "Pip puts one foot on the dry grass. Nothing bites it. He puts the other one down."
+     },
+     {
+      "k": "hr03b",
+      "speaker": "",
+      "text": "The light goes soft. She's crouched in front of him, smiling, holding something out."
+     },
+     {
+      "k": "hr03c",
+      "speaker": "",
+      "text": "A lolly. Just for him. Nobody counting it."
+     },
+     {
+      "k": "hr03d",
+      "speaker": "",
+      "text": "He reaches for it, and she's gone."
+     },
+     {
+      "k": "hr03e",
+      "speaker": "pip",
+      "text": "She was giving me a lolly."
+     },
+     {
+      "k": "hr03f",
+      "speaker": "firefly",
+      "text": "Did you get it?"
+     },
+     {
+      "k": "hr03g",
+      "speaker": "pip",
+      "text": "...I think I'm going to."
+     }
+    ],
+    "place": "road_h2_h3"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Vision 2, the lolly"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_vision_hum",
+   "data": {
+    "title": "Placeholder: Vision 3, the light keeps time",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_alone_and_losing",
+    "body": "PLACEHOLDER lines so the her thread can be walked. Not final wording.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "cinematic",
+    "copy": "narration",
+    "repeat": "once",
+    "spot": "in the fog on the basin floor, between ph_h4_alone_losing and ph_h4_help_returns",
+    "lines": [
+     {
+      "k": "hr04a",
+      "speaker": "",
+      "text": "Pip is on the ground. The fog closes in."
+     },
+     {
+      "k": "hr04b",
+      "speaker": "",
+      "text": "He gets one knee under him. Then the other foot. He's up."
+     },
+     {
+      "k": "hr04c",
+      "speaker": "",
+      "text": "He hums the marsh tune. He gets it wrong, the way he always does."
+     },
+     {
+      "k": "hr04d",
+      "speaker": "",
+      "text": "The fog goes soft and glowing at the edges. She's there, silent, her glow pulsing in time with him."
+     },
+     {
+      "k": "hr04e",
+      "speaker": "",
+      "text": "On his wrong note her light wobbles too. Exactly there. Every time."
+     },
+     {
+      "k": "hr04f",
+      "speaker": "pip",
+      "text": "You go wrong there too."
+     },
+     {
+      "k": "hr04g",
+      "speaker": "",
+      "text": "He hums louder. Far off, on the ledge, a band picks up the tune."
+     }
+    ],
+    "screen": "h4_lowmere_fog_night_01",
+    "place": "lowmere",
+    "at": "the_general"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Vision 3, the light keeps time"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_further_on",
+   "data": {
+    "title": "Placeholder: Further on",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_he_gets_away",
+    "body": "PLACEHOLDER lines. Not final wording. Q14 (how Pip 2 ends) stays open; this is only the emotional close before the card.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "cinematic",
+    "copy": "dialogue",
+    "repeat": "once",
+    "spot": "at the top of the basin steps, after ph_h4_he_gets_away and before ph_to_be_continued",
+    "lines": [
+     {
+      "k": "hr05a",
+      "speaker": "firefly",
+      "text": "So. Who's her? Do you know yet?"
+     },
+     {
+      "k": "hr05b",
+      "speaker": "pip",
+      "text": "She laughs."
+     },
+     {
+      "k": "hr05c",
+      "speaker": "pip",
+      "text": "She gives you things."
+     },
+     {
+      "k": "hr05d",
+      "speaker": "pip",
+      "text": "She goes wrong in the same place as me."
+     },
+     {
+      "k": "hr05e",
+      "speaker": "firefly",
+      "text": "That's more than you had."
+     },
+     {
+      "k": "hr05f",
+      "speaker": "pip",
+      "text": "She's out there somewhere. Further on."
+     },
+     {
+      "k": "hr05g",
+      "speaker": "pip",
+      "text": "Always further on."
+     }
+    ],
+    "screen": "h4_lowmere_battle_night_01",
+    "place": "lowmere",
+    "at": "firefly"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Further on"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_keepsake_spoon",
+   "data": {
+    "title": "Placeholder: Keepsake 1, the spoon",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h1_q2_the_festival_bunting",
+    "body": "PLACEHOLDER examine text for a keepsake. Not final wording. Nobody else recognises it; never confirm whose it is.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "examine",
+    "copy": "examine",
+    "repeat": "once",
+    "spot": "in the branch where the last bunting scrap was caught; Firefly's light shows it",
+    "lines": [
+     {
+      "k": "hr06a",
+      "speaker": "",
+      "text": "A little spoon, tangled in the bunting. Nobody in the village has ever seen one like it."
+     },
+     {
+      "k": "hr06b",
+      "speaker": "pip",
+      "text": "This is hers. I don't know how I know. I just know."
+     },
+     {
+      "k": "hr06c",
+      "speaker": "",
+      "text": "Pip puts it in the knapsack, carefully, with the lollies."
+     }
+    ],
+    "screen": "h1_sq_bunting_tree_day_01",
+    "place": "monarchs_wallow_village",
+    "at": "the spoon"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Keepsake 1, the spoon"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_keepsake_ribbon",
+   "data": {
+    "title": "Placeholder: Keepsake 2, the ribbon",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h2_q2_the_drowned_huts",
+    "body": "PLACEHOLDER examine text for a keepsake. Not final wording. Nobody else recognises it; never confirm whose it is.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "examine",
+    "copy": "examine",
+    "repeat": "once",
+    "spot": "floating among the heirlooms out of the drowned hut, after the water is lowered",
+    "lines": [
+     {
+      "k": "hr07a",
+      "speaker": "",
+      "text": "A ribbon, the colour of warm light, drifting with the heirlooms. The Grand Duchess says it isn't hers. Nobody says it's theirs."
+     },
+     {
+      "k": "hr07b",
+      "speaker": "pip",
+      "text": "It was waiting for me."
+     },
+     {
+      "k": "hr07c",
+      "speaker": "",
+      "text": "He ties it round the knapsack strap."
+     }
+    ],
+    "screen": "h2_drowned_lane_morning_01",
+    "place": "stilt_village",
+    "at": "the ribbon"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Keepsake 2, the ribbon"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_keepsake_lolly_stick",
+   "data": {
+    "title": "Placeholder: Keepsake 3, the lolly stick",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "h3_q2_the_overgrown_greenhouse",
+    "body": "PLACEHOLDER examine text for a keepsake. Not final wording. Nobody else recognises it; never confirm whose it is.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "examine",
+    "copy": "examine",
+    "repeat": "once",
+    "spot": "deep in the greenhouse, once the overgrowth is pruned back",
+    "lines": [
+     {
+      "k": "hr08a",
+      "speaker": "",
+      "text": "An old lolly stick, worn smooth, as if someone carried it for a long time."
+     },
+     {
+      "k": "hr08b",
+      "speaker": "pip",
+      "text": "Someone kept this. Someone kept it because it mattered."
+     },
+     {
+      "k": "hr08c",
+      "speaker": "",
+      "text": "He keeps it too."
+     }
+    ],
+    "screen": "h3_greenhouse_overgrown_day_01",
+    "place": "garden_village",
+    "at": "the lolly stick"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Keepsake 3, the lolly stick"
+  },
+  {
+   "op": "create",
+   "type": "scenes",
+   "id": "ph_her_keepsake_wool",
+   "data": {
+    "title": "Placeholder: Keepsake 4, the scrap of wool",
+    "game": "pip_2",
+    "status": "brainstorm",
+    "beat": "hub_4_hes_waiting",
+    "body": "PLACEHOLDER examine text for a keepsake. Not final wording. Nobody else recognises it; never confirm whose it is.",
+    "tags": [
+     "placeholder",
+     "m8",
+     "her_thread"
+    ],
+    "trigger": "examine",
+    "copy": "examine",
+    "repeat": "once",
+    "spot": "caught on the top step down into the basin",
+    "lines": [
+     {
+      "k": "hr09a",
+      "speaker": "",
+      "text": "A scrap of soft, warm wool, caught on the step. Down here, of all places."
+     },
+     {
+      "k": "hr09b",
+      "speaker": "pip",
+      "text": "You're keeping up with me, aren't you."
+     },
+     {
+      "k": "hr09c",
+      "speaker": "",
+      "text": "Pip ties it round his wrist. Then he goes down the steps."
+     }
+    ],
+    "screen": "r34_rim_night_01",
+    "place": "road_h3_h4",
+    "at": "the scrap of wool"
+   },
+   "why": "Her thread (direction A, picked by the user 12 Dec 2026): Keepsake 4, the scrap of wool"
+  }
+ ]
+}
