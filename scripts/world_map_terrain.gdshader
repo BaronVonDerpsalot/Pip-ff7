@@ -42,15 +42,10 @@ float vnoise(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+// Fractal noise from one baked tileable texture (made by world_map_look.gd), one lookup instead of four octaves.
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 float fbm(vec2 p) {
-	float a = 0.5;
-	float v = 0.0;
-	for (int i = 0; i < 4; i++) {
-		v += a * vnoise(p);
-		p = p * 2.03 + 11.7;
-		a *= 0.5;
-	}
-	return v;
+	return texture(noise_tex, p * 0.0625).r;
 }
 // Noise stretched along a direction: a brush stroke.
 float stroke(vec2 p, float angle, vec2 stretch) {
@@ -93,7 +88,7 @@ void fragment() {
 		float mid = stroke(wp, -0.35, vec2(0.16, 0.55));             // shorter ones across them
 		float patch = fbm(wp * 0.05 + 3.0);                         // meadow-sized colour drift
 		vec3 p = base;
-		p *= 1.0 + (big - 0.5) * 0.30 + (mid - 0.5) * 0.22;
+		p *= 1.0 + (big - 0.5) * 0.20 + (mid - 0.5) * 0.14;
 		// Meadows drift between a yellow-warm and a blue-cool green.
 		p = mix(p, p * vec3(1.12, 1.04, 0.72), grass * smoothstep(0.45, 0.7, patch) * 0.8);
 		p = mix(p, p * vec3(0.80, 0.98, 1.08), grass * smoothstep(0.45, 0.2, patch) * 0.8);

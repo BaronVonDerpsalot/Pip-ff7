@@ -15,15 +15,15 @@ void fragment() {
 	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
 	// Bloom: average a ring of taps, keep only what's brighter than the threshold, add it back.
 	vec3 glow = vec3(0.0);
-	for (int i = 0; i < 12; i++) {
-		float a = float(i) * 0.5236;
-		for (int k = 1; k <= 2; k++) {
-			vec2 o = vec2(cos(a), sin(a)) * float(k) * 9.0 * SCREEN_PIXEL_SIZE;
+	for (int i = 0; i < 6; i++) {
+		float a = float(i) * 1.0472;
+		for (int k = 1; k <= 1; k++) {
+			vec2 o = vec2(cos(a), sin(a)) * float(k) * 12.0 * SCREEN_PIXEL_SIZE;
 			vec3 s = texture(screen_tex, SCREEN_UV + o).rgb;
 			glow += max(s - vec3(0.72), vec3(0.0));
 		}
 	}
-	c += glow / 24.0 * 3.0 * bloom;
+	c += glow / 6.0 * 3.0 * bloom;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(l), c, saturation);
 	c = (c - 0.5) * contrast + 0.5;

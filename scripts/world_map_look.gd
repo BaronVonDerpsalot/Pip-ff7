@@ -40,6 +40,14 @@ func setup(env: Environment, materials: Array[ShaderMaterial]) -> void:
 			_terrain = m
 		elif path.ends_with("world_map_tree.gdshader"):
 			_trees = m
+	# One tileable fractal-noise image feeds the ground shader's strokes, drift and cloud shadows.
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 1.0 / 28.0
+	noise.fractal_octaves = 4
+	var img := noise.get_seamless_image(512, 512)
+	img.generate_mipmaps()
+	_terrain.set_shader_parameter("noise_tex", ImageTexture.create_from_image(img))
 	_fog_begin = env.fog_depth_begin
 	_fog_end = env.fog_depth_end
 	_fog_colour = env.fog_light_color
