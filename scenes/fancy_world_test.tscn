@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fancy_world_test.gd" id="1_fw"]
+
+[node name="FancyWorldTest" type="Node3D"]
+script = ExtResource("1_fw")
