@@ -1,0 +1,8 @@
+{"id":"sc_market_square","name":"Market square","kind":"auto","central":true,"props":"",
+ "exits":[
+  {"to":"h1_market_day_01","toName":"Market lane","angle":0},
+  {"to":"sc_market_spoke_2","toName":"Spoke 2","angle":67},
+  {"to":"sc_market_spoke_3","toName":"Spoke 3","angle":113},
+  {"to":"sc_market_spoke_4","toName":"Spoke 4","angle":180},
+  {"to":"sc_market_spoke_5","toName":"Spoke 5","angle":247},
+  {"to":"sc_market_spoke_6","toName":"Spoke 6","angle":293}]}

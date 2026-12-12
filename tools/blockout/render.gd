@@ -1,0 +1,218 @@
+extends SceneTree
+## Builds a scene blockout from a spec made by layout.js (the Map planning board's "Scene specs" export)
+## and renders it from the spec's fixed camera: shaded colour, depth (nearer = whiter, the game's convention),
+## world normals and per-piece ids. edges.py turns normals + ids + depth into the edge image.
+##
+##   xvfb-run -a godot --rendering-driver opengl3 --path <repo> -s res://tools/blockout/render.gd -- \
+##       <spec.json> <out_dir> [--size 1920x1080] [--only <spec id>] [--kenney]
+##
+## --kenney swaps the stall, tree and fountain boxes for the Kenney pieces in assets/fancy_world (same footprint).
+## Writes <out_dir>/<spec id>/{color,depth,normal,id}.png. Needs a window (xvfb), so no --headless.
+
+const KENNEY := {
+	"stall": "res://assets/fancy_world/town/stall-red.glb",
+	"tree": "res://assets/fancy_world/town/tree-high-round.glb",
+	"fountain": "res://assets/fancy_world/town/fountain-round.glb",
+}
+const PALETTE := {
+	"outer": "a9c18d", "ground": "d8d2a2", "paving": "cdc5b0", "path": "e8dcab", "wall": "f0e4cb", "roof": "b9634b",
+	"fence": "8d7350", "stall": "c44d3c", "awning": "f3efe4", "post": "7a5a3a", "trunk": "7a5a3a", "canopy": "5f9a4a",
+	"bush": "4f8a3f", "barrel": "8a6240", "crate": "b48f58", "rock": "8d8d8d", "stone": "a3adb3", "water": "7fb4c9", "lamp": "4a4a4a",
+}
+
+var _size := Vector2i(1920, 1080)
+var _kenney := false
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() < 2:
+		push_error("usage: -s render.gd -- spec.json out_dir [--size WxH] [--only id] [--kenney]")
+		quit(2)
+		return
+	var only := ""
+	var i := 2
+	while i < args.size():
+		match args[i]:
+			"--size":
+				var p := String(args[i + 1]).split("x")
+				_size = Vector2i(int(p[0]), int(p[1]))
+				i += 1
+			"--only":
+				only = args[i + 1]
+				i += 1
+			"--kenney":
+				_kenney = true
+		i += 1
+	var data = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	if data == null:
+		push_error("cannot read " + args[0])
+		quit(2)
+		return
+	var specs: Array = data["specs"] if data is Dictionary and data.has("specs") else [data]
+	for spec in specs:
+		if only != "" and spec["id"] != only:
+			continue
+		await _render_spec(spec, String(args[1]).path_join(spec["id"]))
+	quit(0)
+
+func _render_spec(spec: Dictionary, out_dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var sv := SubViewport.new()
+	sv.size = _size
+	sv.own_world_3d = true
+	sv.msaa_3d = Viewport.MSAA_DISABLED
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(sv)
+
+	var cam_spec: Dictionary = spec["camera"]
+	var cam := Camera3D.new()
+	cam.fov = cam_spec["fov"]
+	cam.near = 1.0
+	cam.far = 250.0
+	sv.add_child(cam)
+	var t: Array = cam_spec["target"]
+	var target := Vector3(t[0], t[1], t[2])
+	var p: float = deg_to_rad(cam_spec["pitch"])
+	cam.look_at_from_position(target + Vector3(0, sin(p), cos(p)) * float(cam_spec["dist"]), target, Vector3.UP)
+
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	var we := WorldEnvironment.new()
+	we.environment = env
+	sv.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sv.add_child(sun)
+	sun.look_at_from_position(Vector3.ZERO, -Vector3(-0.45, 0.8, 0.4))
+
+	var holder := Node3D.new()
+	sv.add_child(holder)
+	var meshes: Array[MeshInstance3D] = []
+	var roles: Array[String] = []
+	for b in spec["boxes"]:
+		if _kenney and b.get("kskip", false):
+			continue
+		var n := _build(b)
+		holder.add_child(n)
+		for m in n.find_children("*", "MeshInstance3D", true, false):
+			meshes.append(m)
+			roles.append(String(b["role"]))
+		if n is MeshInstance3D:
+			meshes.append(n)
+			roles.append(String(b["role"]))
+
+	var shader_depth := Shader.new()
+	shader_depth.code = "shader_type spatial;\nrender_mode unshaded, fog_disabled;\nuniform float near;\nuniform float far;\nvoid fragment() {\n\tfloat v = clamp(1.0 - (-VERTEX.z - near) / (far - near), 0.0, 1.0);\n\tALBEDO = vec3(v);\n}\n"
+	var shader_normal := Shader.new()
+	shader_normal.code = "shader_type spatial;\nrender_mode unshaded, fog_disabled;\nvoid fragment() {\n\tvec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);\n\tALBEDO = n * 0.5 + 0.5;\n}\n"
+
+	# colour
+	env.background_color = Color("dfe9ee")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.62, 0.66, 0.7)
+	env.ambient_light_energy = 0.8
+	sun.light_energy = 1.0
+	sv.msaa_3d = Viewport.MSAA_4X
+	for k in meshes.size():
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(PALETTE.get(roles[k], "cccccc"))
+		meshes[k].material_override = mat
+	await _grab(sv, out_dir.path_join("color.png"))
+
+	# depth / normal / id on black, no light, no antialiasing
+	sv.msaa_3d = Viewport.MSAA_DISABLED
+	env.background_color = Color.BLACK
+	env.ambient_light_energy = 0.0
+	sun.visible = false
+	for k in meshes.size():
+		var sm := ShaderMaterial.new()
+		sm.shader = shader_depth
+		sm.set_shader_parameter("near", float(cam_spec["near"]))
+		sm.set_shader_parameter("far", float(cam_spec["far"]))
+		meshes[k].material_override = sm
+	await _grab(sv, out_dir.path_join("depth.png"))
+	for k in meshes.size():
+		var sm := ShaderMaterial.new()
+		sm.shader = shader_normal
+		meshes[k].material_override = sm
+	await _grab(sv, out_dir.path_join("normal.png"))
+	for k in meshes.size():
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var h := hash(str(k) + roles[k])
+		m.albedo_color = Color.from_hsv(float(h % 997) / 997.0, 0.6, 0.5 + float((h >> 10) % 5) / 10.0)
+		meshes[k].material_override = m
+	await _grab(sv, out_dir.path_join("id.png"))
+	print("blockout: ", out_dir, " (", meshes.size(), " meshes)")
+	sv.queue_free()
+
+func _grab(sv: SubViewport, path: String) -> void:
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	sv.get_texture().get_image().save_png(path)
+
+func _build(b: Dictionary) -> Node3D:
+	var shape: String = b["shape"]
+	var w: float = b["w"]
+	var d: float = b["d"]
+	var h: float = b["h"]
+	var node := MeshInstance3D.new()
+	node.position = Vector3(b["x"], float(b["y"]) + h / 2.0, b["z"])
+	node.rotation_degrees.y = b["yaw"]
+	if _kenney and b.has("kenney") and ResourceLoader.exists(KENNEY[b["kenney"]]):
+		return _kenney_piece(b)
+	match shape:
+		"box":
+			var m := BoxMesh.new()
+			m.size = Vector3(w, h, d)
+			node.mesh = m
+		"cyl", "ellipse":
+			var m := CylinderMesh.new()
+			m.top_radius = w / 2.0
+			m.bottom_radius = w / 2.0
+			m.height = h
+			m.radial_segments = 48 if shape == "ellipse" else 12
+			m.rings = 1
+			node.mesh = m
+			node.scale.z = d / w
+		"gable":
+			var m := PrismMesh.new()
+			m.size = Vector3(d, h, w)
+			node.mesh = m
+			var holder := Node3D.new()
+			holder.position = node.position
+			holder.rotation_degrees.y = b["yaw"]
+			node.position = Vector3.ZERO
+			node.rotation_degrees = Vector3(0, 90, 0)
+			holder.add_child(node)
+			return holder
+	return node
+
+## A Kenney model standing on the box's spot, scaled so its widest footprint side is b.kw, base on y.
+func _kenney_piece(b: Dictionary) -> Node3D:
+	var holder := Node3D.new()
+	holder.position = Vector3(b["x"], b["y"], b["z"])
+	holder.rotation_degrees.y = b["yaw"]
+	var inst := (load(KENNEY[b["kenney"]]) as PackedScene).instantiate() as Node3D
+	var box := _aabb(inst, Transform3D.IDENTITY)
+	var s := float(b["kw"]) / maxf(box.size.x, box.size.z)
+	inst.scale = Vector3.ONE * s
+	var c := box.get_center()
+	inst.position = Vector3(-c.x, -box.position.y, -c.z) * s
+	holder.add_child(inst)
+	return holder
+
+func _aabb(n: Node, xf: Transform3D) -> AABB:
+	var out := AABB()
+	var have := false
+	if n is MeshInstance3D:
+		out = xf * (n as MeshInstance3D).get_aabb()
+		have = true
+	for c in n.get_children():
+		if c is Node3D:
+			var sub := _aabb(c, xf * (c as Node3D).transform)
+			if sub.size != Vector3.ZERO:
+				out = sub if not have else out.merge(sub)
+				have = true
+	return out
