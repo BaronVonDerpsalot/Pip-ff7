@@ -4,9 +4,11 @@ extends CanvasLayer
 ## lab and look trials, move Pip anywhere, start a battle, drive the music, hear the babble voices, save and
 ## load, and show an FPS readout. Opened with F1 on any scene (and from Options' "Debug" row once the Options menu is in).
 ##
-## It sits on the right and doesn't pause the game, so what it changes shows at once; Pip stands still while
-## it's open. Up and down pick a row, left and right change it (hold to keep changing), `talk` opens a page or
-## presses a button, and Esc / B / Menu goes back a page or closes it.
+## It's a translucent sidebar on the right and doesn't pause the game, so what it changes shows at once; Pip
+## stands still while it's in. F1 on the keyboard or R3 (press the right stick) on the pad slides it out of the
+## way and back in, on the same page and row, so the whole screen can be seen while a value is changed. Up and
+## down pick a row, left and right change it (hold to keep changing), `talk` opens a page or presses a button,
+## and Esc / B / View goes back a page or closes it.
 ##
 ## Pages are built from what's loaded: the shader lab, weather, Pip and fart pages list the nodes' own exported
 ## settings, and the look trials page lists every `debug_*` action, so new toggles show up without changes here.
@@ -29,7 +31,9 @@ const NICE_STEPS: Array[float] = [0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.
 const CONTROLS_NUMBER := "◄ ► change, hold to speed up. Shift or R1: ×10. Ctrl or L1: ×0.1. Or type a number and press Enter."
 const VIEW := Vector2(1920, 1080)
 const ROWS_SHOWN := 15
-const PANEL_W := 760.0
+const PANEL_W := 700.0
+const SLIDE_TIME := 0.2
+const PAD_BUTTON := JOY_BUTTON_RIGHT_STICK
 const BABBLE_LINES: Array[String] = [
 	"Oi! Who's tramping about on my roof at this hour?",
 	"Lovely morning for it. Mind the bog, it bites.",
@@ -61,6 +65,9 @@ var _babble_line := 0
 var _held := {}  # direction action -> seconds held
 var _next_fire := {}  # direction action -> held time of the next repeat
 var _typing := ""
+var _panel: PanelContainer
+var _shown := true
+var _slide: Tween
 
 
 ## Whether the debug tools are on: always in the editor and debug builds, and in release builds while
@@ -72,6 +79,13 @@ static func enabled() -> bool:
 ## Adds F1 as the debug menu's key (kept out of project.godot, like the look trials' keys).
 static func add_key() -> void:
 	LookTrial.add_key(ACTION, KEY_F1)
+	# The pad's way to slide the menu in and out: R3. (A, B, X, Y, LB, L3, View and Menu are all used.)
+	for e in InputMap.action_get_events(ACTION):
+		if e is InputEventJoypadButton:
+			return
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = PAD_BUTTON
+	InputMap.action_add_event(ACTION, pad)
 
 
 ## Opens the menu on the current scene, unless it's already open. Returns it, or null when the debug tools are off.
@@ -79,6 +93,7 @@ static func open(tree: SceneTree) -> DebugMenu:
 	if not enabled():
 		return null
 	if is_instance_valid(_open):
+		_open.set_shown(true)
 		return _open
 	var menu := DebugMenu.new()
 	_open = menu
@@ -96,15 +111,16 @@ func _ready() -> void:
 	_freeze_pip(true)
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.07, 0.09, 0.88)
+	style.bg_color = Color(0.06, 0.07, 0.09, 0.74)
 	style.border_color = Color(0.55, 0.85, 0.6, 0.9)
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(12)
 	style.set_content_margin_all(26)
 	panel.add_theme_stylebox_override("panel", style)
-	panel.position = Vector2(VIEW.x - PANEL_W - 30.0, 30.0)
+	panel.position = Vector2(_panel_x(true), 30.0)
 	panel.size = Vector2(PANEL_W, VIEW.y - 60.0)
 	add_child(panel)
+	_panel = panel
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	panel.add_child(column)
@@ -140,6 +156,30 @@ func _label(font_size: int, colour: Color) -> Label:
 	return l
 
 
+func _panel_x(shown: bool) -> float:
+	return VIEW.x - PANEL_W - 30.0 if shown else VIEW.x + 20.0
+
+
+## Slides the panel in (Pip stands still, the arrows drive the menu) or out (Pip walks again, the menu keeps its
+## page and row until it comes back).
+func set_shown(on: bool) -> void:
+	if on == _shown:
+		return
+	_shown = on
+	_held.clear()
+	_next_fire.clear()
+	_typing = ""
+	if on:
+		_freeze_pip(true)
+		_go(_pages.back(), false, _choice)
+	else:
+		_freeze_pip(false)
+	if _slide:
+		_slide.kill()
+	_slide = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_slide.tween_property(_panel, "position:x", _panel_x(on), SLIDE_TIME)
+
+
 func close() -> void:
 	_freeze_pip(false)
 	closed.emit()
@@ -164,10 +204,7 @@ func _freeze_pip(on: bool) -> void:
 
 func _pips() -> Array[Node]:
 	var out: Array[Node] = []
-	var scene := get_tree().current_scene
-	if scene == null:
-		return out
-	for n in scene.find_children("*", "", true, false):
+	for n in get_tree().root.find_children("*", "", true, false):
 		if n is Pip:
 			out.append(n)
 	return out
@@ -199,14 +236,15 @@ func _autoload(node_name: String) -> Node:
 
 # --- Pages ---
 
-func _go(page: String, push := true) -> void:
+func _go(page: String, push := true, keep_row := 0) -> void:
 	if push:
 		_pages.append(page)
-	_choice = 0
+	_choice = keep_row
 	_top = 0
 	_typing = ""
 	_rows = _build(page)
 	_title.text = "Debug" if page == "main" else "Debug › " + page
+	_choice = clampi(_choice, 0, _rows.size() - 1)
 	_skip_headers(1)
 	_refresh()
 
@@ -267,10 +305,9 @@ func _main_rows() -> Array[Dictionary]:
 	if _find("ScreenFX"):
 		rows.append(_page("Shader lab", "This screen's shader toggles and settings (its ShaderLab)."))
 	rows.append(_page("Look trials", "The look-and-polish trials on this screen (the F-key toggles)."))
-	if _pip():
-		rows.append(_page("Pip", "Walk through walls, teleport, speeds, live 3D and the walk area."))
-		if _pip().get("fart_power") != null:
-			rows.append(_page("Fart system", "Gas, charged farts and combos."))
+	rows.append(_page("Pip", "Walk through walls, teleport, speeds, live 3D and the walk area (needs a screen with Pip on it)."))
+	if _pip() and _pip().get("fart_power") != null:
+		rows.append(_page("Fart system", "Gas, charged farts and combos."))
 	rows.append(_page("Battle", "Start the murk blob battle from here."))
 	rows.append(_page("Music", "Tracks, moods, stingers and volume."))
 	rows.append(_page("Babble", "Hear each character's voice in each mood."))
@@ -408,6 +445,9 @@ func _pip_rows() -> Array[Dictionary]:
 	var pip := _pip()
 	var rows: Array[Dictionary] = []
 	if pip == null:
+		rows.append(_header("No Pip on this scene."))
+		rows.append(_header("Jump to a screen (Debug › Screens) and"))
+		rows.append(_header("this page fills in."))
 		return rows
 	rows.append(_toggle("Walk through walls", "Pip ignores the walk area's edges. Stays on across screens.",
 			func() -> bool: return Pip.noclip,
@@ -576,8 +616,15 @@ func _slider(label: String, hint: String, getter: Callable, setter: Callable, lo
 ## A row for each exported bool, number and enum on obj, under its export groups.
 func _prop_rows(obj: Object) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
+	var in_script := false
 	for p: Dictionary in obj.get_property_list():
 		var usage: int = p.usage
+		if usage & PROPERTY_USAGE_CATEGORY:
+			# Only the script's own category counts: the node's built-in groups (Transform, Visibility) come before it.
+			in_script = p.get("hint_string", "") != "" and String(p.hint_string).ends_with(".gd")
+			continue
+		if not in_script:
+			continue
 		if usage & PROPERTY_USAGE_GROUP:
 			rows.append(_header(String(p.name)))
 			continue
@@ -601,6 +648,16 @@ func _prop_rows(obj: Object) -> Array[Dictionary]:
 					var r := _range(hint_string, p.hint == PROPERTY_HINT_RANGE,
 							0.0 if int(obj.get(prop)) >= 0 else -1000000.0, 1000000.0, 1.0)
 					rows.append(_slider(label, DebugTips.tip(prop), getter, setter, r.x, r.y, maxf(r.z, 1.0), true))
+			TYPE_VECTOR2:
+				for axis in ["x", "y"]:
+					var vget := func() -> Variant: return (obj.get(prop) as Vector2)[axis]
+					var vset := func(v: Variant) -> void:
+						var now: Vector2 = obj.get(prop)
+						now[axis] = float(v)
+						obj.set(prop, now)
+					var cur: float = (obj.get(prop) as Vector2)[axis]
+					rows.append(_slider("%s %s" % [label, axis.to_upper()], DebugTips.tip(prop), vget, vset,
+							-1000000.0, 1000000.0, _nice_step(absf(cur) * 0.1)))
 			TYPE_FLOAT:
 				var current := float(obj.get(prop))
 				var guess := _nice_step(absf(current) * 0.1)
@@ -734,8 +791,15 @@ func _dir_down(action: StringName) -> bool:
 func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event is InputEventAction:
 		return
-	var handled := true
 	var echo := event.is_echo()
+	if event.is_action_pressed(ACTION):
+		if not echo:
+			set_shown(not _shown)
+		get_viewport().set_input_as_handled()
+		return
+	if not _shown:
+		return
+	var handled := true
 	if event is InputEventKey and _row_is_slider() and _type_key(event as InputEventKey):
 		get_viewport().set_input_as_handled()
 		return
@@ -747,7 +811,7 @@ func _input(event: InputEvent) -> void:
 			_held[dir] = 0.0
 			_next_fire[dir] = HOLD_DELAY
 			_step(dir, 1.0)
-	elif event.is_action_pressed(ACTION) or event.is_action_pressed("ui_cancel") \
+	elif event.is_action_pressed("ui_cancel") \
 			or (InputMap.has_action(&"options") and event.is_action_pressed(&"options")):
 		if not echo:
 			_back()

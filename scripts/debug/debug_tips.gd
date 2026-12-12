@@ -22,6 +22,7 @@ const TIPS := {
 	"live_3d": "How Pip is drawn: 1 live 3D with outline, 0 old sprites, 2 edge lines, 3 both.",
 	"fart_rumble": "How hard a fart rumbles the pad (0 = none).",
 	"fart_shake": "How hard a fart shakes the screen (0 to 1).",
+	"fart_puff_at": "Where the fart puff appears, in Pip-heights from his feet (X sideways, Y up is negative).",
 	"fart_hold": "Seconds the game freezes on a fart (the hit-stop).",
 	"fart_system": "Gas meter, charged farts and combos on or off for this screen.",
 	# Fart power and the gas meter
