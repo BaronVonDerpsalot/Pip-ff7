@@ -21,9 +21,10 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 ## Rules for running the work
 ### Models and effort
 Quota is tight (budget mode since 2026-12-10, the settled setup), so use the cheapest tier that does the job well. Name your pick when you start a piece of work or a helper (a thread, a session, a subagent), so the user can overrule it.
+- The cycle (steer clear of Opus for the most part until the methods are solid): Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe.
 - Opus, max effort: high-stakes work only: Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board.
-- Opus, normal effort: the first time through a new tool, service or pipeline (no recipe yet), and genuinely tricky debugging or design calls.
-- Sonnet: the default. Anything with a written recipe, ordinary Godot features, docs, board passes, tidy-ups, and deleting files or branches (still high-stakes: the user's yes first). Plumbing in and rough drafts of look-and-feel work (shaders, textures, visual prototypes) are Sonnet too: Opus settles a direction, it doesn't draft it.
+- Opus, normal effort: only to make a proven idea solid and write its recipe, or for genuinely tricky debugging or design calls once Sonnet has had a go. Never for a first try at something new: that's Sonnet's job.
+- Sonnet: the default, and the first try at any new tool, service or pipeline (no recipe yet). Anything with a written recipe, ordinary Godot features, docs, board passes, tidy-ups, and deleting files or branches (still high-stakes: the user's yes first). Plumbing in and rough drafts of look-and-feel work (shaders, textures, visual prototypes) are Sonnet too: Opus settles a direction, it doesn't draft it.
 - Haiku: quick read-only lookups and file copies.
 - In doubt between Sonnet and Opus: is there a recipe? If so, Sonnet.
 - The model you run on yourself: Sonnet by default. Suggest moving up to Opus, in one line, when the user starts brainstorming, planning, weighing a design or direction call, or reorganising the board or milestones, and suggest dropping back once that's over. Switch only when he says so.
@@ -63,13 +64,13 @@ Both accounts carry exactly the block below, plus one local line (below it), and
 To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into both accounts. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-13. Both of the user's accounts carry exactly this text, plus one local line about names.
+Pip FF7 rules v2026-12-13b. Both of the user's accounts carry exactly this text, plus one local line about names.
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
 Even before you read the repo:
 - Never write the owner's names (see the local line) into anything that reaches GitHub, Linear or the repo; say "the user".
-- Quota is tight. Pick the cheapest model that does the job well and name your pick: Sonnet by default and for anything with a recipe; Opus for a first time through a new tool, tricky debugging or a design call; Opus max only for high-stakes work; Haiku for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
+- Quota is tight, so steer clear of Opus for the most part until the methods are solid. Name your model pick every time. The cycle: Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe. Sonnet is the default for ordinary work. Opus max only for high-stakes work; Haiku (where available) for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
 - Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into both accounts" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
