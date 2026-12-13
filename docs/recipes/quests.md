@@ -27,3 +27,4 @@ progress (a pause menu's Quests page). A trial: nothing shows until J or N is pr
 - **Never name a static function `reload()` on a script class** (2026-12-10): `QuestLog.reload()` called
   GDScript's own `Script.reload()`, which reset every static var, so the test file it had just set was lost.
   It's `reread()` now. Check a static helper's name against Script's and Object's methods.
+- **A new hypnotised villager must be added to `== @villagers` in `lines/quests.txt`**, or `test_quest_log` fails (2026-12-10).

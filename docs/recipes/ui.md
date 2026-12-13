@@ -29,3 +29,12 @@ through the save slots (`recipes/saves.md`).
   toad refills it.
 - **Demo**: `tools/ui/ui_demo.tscn` is the marsh with the save toad by Pip and a mole whose lines have choices
   (`tools/ui/ui_demo.txt`).
+
+## Keys and buttons already taken
+A new trial or feature must not reuse these (checked 2026-12-10 and 2026-12-12; grep `project.godot` and `InputEventKey` before relying on the list). Game code reads actions; these are the keys behind the trials, many added at run time.
+- F keys are all taken: F1 (debug menu; pad R3 slides it), F2, F3, F4, F5 (title screen), F6, F9, F10, F11, F12. F5 to F8 are also the editor's while a game runs.
+- Letters: Q fart, E talk, F walk area, C creep, G fart system, L weather, R and Tab combat spike, M moves trial (toggle), Z jump, X grab, J quest log, N quest notes, K mark, P playtest report, H hide the playtest note. Esc is options and the debug menu's Back. Space and Enter talk. Keypad 1 3 7 9 and 4 6 8 2 drive the fancy-world trial.
+- Pad: A talk, X fart, B jump, Y grab, LB, L3 run, RB mark, R3 debug menu.
+
+## Debug menu
+`DebugMenu` (F1 or pad R3) is a translucent right sidebar; it stays in every build until launch through one flag, `DebugMenu.KEEP_IN_RELEASE` in `scripts/debug/debug_menu.gd` (DECISIONS, 2026-12-12). Tips for auto-listed settings live in `scripts/debug/debug_tips.gd`: add one when you add an export to Pip, ScreenFX, Weather, music or fart power. Number rows poll the held direction in `_process` (a held stick sends no echoes); Shift or R1 is x10, Ctrl or L1 x0.1, or type digits and Enter. The Pip page always lists, and says "No Pip on this scene" on minigames, title and labs. Vector2 exports get X and Y rows. Pad feel is untested from the cloud.
