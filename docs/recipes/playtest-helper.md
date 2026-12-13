@@ -22,7 +22,7 @@ Off by default; Debug menu (F1 or R3) > **Playtest helper**.
   `[_start]` shows once, on the first screen. The box shows for 14 seconds on arrival; H hides or shows it.
   **When you ship a feature the user should try, add a section; when they have judged it, remove it.**
   Keep each line short, it is read from the sofa.
-- **Keys**: K, P, H and RB were free (see `trial-keys` in project memory). A new trial must not take them.
+- **Keys**: K, P, H and RB are taken (list: `ui.md`, "Keys and buttons already taken"). A new trial must not take them.
 
 ## Gotchas
 - 2026-12-12: the Logger's `_log_error` takes `Array[ScriptBacktrace]` (not `ScriptBackTrace`), and runs on any

@@ -88,3 +88,6 @@ The user moves these through his own account's environment settings.
 | Claude in Chrome with the dedicated Pip profile | Flow, MimicPC, Filmstro; downloads go to `preprocessing\_inbox` |
 | Remote Control folder approval for the `Pip-ff7` repo folder and `kept-assets` | Running Godot and copying files on the PC |
 | GitHub access to `BaronVonDerpsalot/Pip-ff7` | Branches, PRs, CI |
+
+## Known gaps in each account's cloud environment (checked 2026-12-13)
+The account that ran the overnight blockout test has no network secrets on its cloud Default environment: `api.runpod.io` and `*.proxy.runpod.net` were refused by the proxy, so a cloud thread there can't start a pod. The other account carries them (`recipes/comfyui.md`). To fix: Project settings > Cloud environment > gear on Default > Network secrets, add both. Use the table above as the checklist for every account; `recipes/board-and-tools.md`, "Each account needs".
