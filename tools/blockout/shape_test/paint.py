@@ -21,17 +21,24 @@ def wf(text, depth, edges, j, prefix):
      "2": {"class_type": "LoraLoader", "inputs": {"model": ["1", 0], "clip": ["1", 1], "lora_name": "Ghibli-Art.safetensors", "strength_model": j.get("lora", 1.0), "strength_clip": j.get("lora", 1.0)}},
      "3": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": text}},
      "4": {"class_type": "FluxGuidance", "inputs": {"conditioning": ["3", 0], "guidance": 3.5}},
-     "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": ""}},
+     "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": j.get("neg", "")}},
      "6": {"class_type": "ControlNetLoader", "inputs": {"control_net_name": "flux-union-pro-2.safetensors"}},
      "7": {"class_type": "LoadImage", "inputs": {"image": depth}},
      "8": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["4", 0], "negative": ["5", 0], "control_net": ["6", 0], "image": ["7", 0], "strength": s, "start_percent": 0.0, "end_percent": e, "vae": ["1", 2]}}}
     last = "8"
+    if j.get("ref"):   # FLUX Redux: carry a reference painting's look into this one (models: sigclip_vision_patch14_384, flux1-redux-dev)
+        w["20"] = {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "sigclip_vision_patch14_384.safetensors"}}
+        w["21"] = {"class_type": "StyleModelLoader", "inputs": {"style_model_name": "flux1-redux-dev.safetensors"}}
+        w["22"] = {"class_type": "LoadImage", "inputs": {"image": j["_ref_name"]}}
+        w["23"] = {"class_type": "CLIPVisionEncode", "inputs": {"clip_vision": ["20", 0], "image": ["22", 0], "crop": "center"}}
+        w["24"] = {"class_type": "StyleModelApply", "inputs": {"conditioning": ["4", 0], "style_model": ["21", 0], "clip_vision_output": ["23", 0], "strength": j.get("ref_strength", 0.7), "strength_type": "multiply"}}
+        w["8"]["inputs"]["positive"] = ["24", 0]
     if es > 0:
         w["13"] = {"class_type": "LoadImage", "inputs": {"image": edges}}
         w["14"] = {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["8", 0], "negative": ["8", 1], "control_net": ["6", 0], "image": ["13", 0], "strength": es, "start_percent": 0.0, "end_percent": e, "vae": ["1", 2]}}
         last = "14"
     w.update({"9": {"class_type": "EmptySD3LatentImage", "inputs": {"width": 1344, "height": 768, "batch_size": 1}},
-     "10": {"class_type": "KSampler", "inputs": {"model": ["2", 0], "positive": [last, 0], "negative": [last, 1], "latent_image": ["9", 0], "seed": j["seed"], "steps": j.get("steps", 28), "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+     "10": {"class_type": "KSampler", "inputs": {"model": ["2", 0], "positive": [last, 0], "negative": [last, 1], "latent_image": ["9", 0], "seed": j["seed"], "steps": j.get("steps", 28), "cfg": j.get("cfg", 1.0), "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
      "11": {"class_type": "VAEDecode", "inputs": {"samples": ["10", 0], "vae": ["1", 2]}},
      "12": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": prefix}}})
     return w
@@ -42,6 +49,7 @@ for j in json.load(open(jobs_f)):
     sc = j["scene"]
     if sc not in ups:
         ups[sc] = (upload(f"{rd}/{sc}/depth.png", f"{sc}_depth.png"), upload(f"{rd}/{sc}/edges.png", f"{sc}_edges.png"))
+    if j.get("ref"): j["_ref_name"] = upload(j["ref"], os.path.basename(j["ref"]))
     text = j.get("prompt") or PR[sc]
     if j.get("suffix", True): text += ". " + SUFFIX
     t0 = time.time()
