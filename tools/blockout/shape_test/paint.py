@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Paint blockout guides on the RunPod ComfyUI pod from a cloud thread (FLUX + Ghibli LoRA + Union Pro 2.0).
+usage: paint.py <pod_url> <render_dir> <out_dir> <jobs.json>
+jobs: [{"name":"a1_base","scene":"sc_t_a1","strength":0.6,"end":0.6,"edges":0.4,"seed":1,"suffix":true,"prompt":"override optional"}]
+edges 0 = depth only. Skips jobs whose PNG exists. Prints the elapsed seconds per job. Writes <out_dir>/<name>.png (1344x768)."""
+import json, sys, time, os, urllib.request, urllib.parse, uuid
+url, rd, out, jobs_f = sys.argv[1:5]; os.makedirs(out, exist_ok=True)
+H = {"User-Agent": "pip-paint"}
+PR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompts.json")))
+SUFFIX = "Ghibli Art, modern Studio Ghibli animated-film background painting, crisp and high definition, no grain, clean outlines, vibrant rich colours, bright daylight"
+def call(path, data=None, ctype="application/json", timeout=60):
+    r = urllib.request.Request(url + path, data=data, headers={**H, "Content-Type": ctype})
+    return json.load(urllib.request.urlopen(r, timeout=timeout))
+def upload(local, name):
+    b = uuid.uuid4().hex
+    body = (f'--{b}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n').encode() + open(local, "rb").read() + f'\r\n--{b}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{b}--\r\n'.encode()
+    return call("/upload/image", body, "multipart/form-data; boundary=" + b)["name"]
+def wf(text, depth, edges, j, prefix):
+    s, e, es = j["strength"], j["end"], j["edges"]
+    w = {"1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "flux1-dev-fp8.safetensors"}},
+     "2": {"class_type": "LoraLoader", "inputs": {"model": ["1", 0], "clip": ["1", 1], "lora_name": "Ghibli-Art.safetensors", "strength_model": j.get("lora", 1.0), "strength_clip": j.get("lora", 1.0)}},
+     "3": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": text}},
+     "4": {"class_type": "FluxGuidance", "inputs": {"conditioning": ["3", 0], "guidance": 3.5}},
+     "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": ""}},
+     "6": {"class_type": "ControlNetLoader", "inputs": {"control_net_name": "flux-union-pro-2.safetensors"}},
+     "7": {"class_type": "LoadImage", "inputs": {"image": depth}},
+     "8": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["4", 0], "negative": ["5", 0], "control_net": ["6", 0], "image": ["7", 0], "strength": s, "start_percent": 0.0, "end_percent": e, "vae": ["1", 2]}}}
+    last = "8"
+    if es > 0:
+        w["13"] = {"class_type": "LoadImage", "inputs": {"image": edges}}
+        w["14"] = {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["8", 0], "negative": ["8", 1], "control_net": ["6", 0], "image": ["13", 0], "strength": es, "start_percent": 0.0, "end_percent": e, "vae": ["1", 2]}}
+        last = "14"
+    w.update({"9": {"class_type": "EmptySD3LatentImage", "inputs": {"width": 1344, "height": 768, "batch_size": 1}},
+     "10": {"class_type": "KSampler", "inputs": {"model": ["2", 0], "positive": [last, 0], "negative": [last, 1], "latent_image": ["9", 0], "seed": j["seed"], "steps": j.get("steps", 28), "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+     "11": {"class_type": "VAEDecode", "inputs": {"samples": ["10", 0], "vae": ["1", 2]}},
+     "12": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": prefix}}})
+    return w
+ups = {}
+for j in json.load(open(jobs_f)):
+    dst = f"{out}/{j['name']}.png"
+    if os.path.exists(dst): continue
+    sc = j["scene"]
+    if sc not in ups:
+        ups[sc] = (upload(f"{rd}/{sc}/depth.png", f"{sc}_depth.png"), upload(f"{rd}/{sc}/edges.png", f"{sc}_edges.png"))
+    text = j.get("prompt") or PR[sc]
+    if j.get("suffix", True): text += ". " + SUFFIX
+    t0 = time.time()
+    pid = call("/prompt", json.dumps({"prompt": wf(text, ups[sc][0], ups[sc][1], j, "pip/shapetest/" + j["name"])}).encode())["prompt_id"]
+    while True:
+        h = json.load(urllib.request.urlopen(urllib.request.Request(f"{url}/history/{pid}", headers=H), timeout=60))
+        if pid in h: break
+        time.sleep(3)
+    st = h[pid]["status"]
+    if st.get("status_str") == "error": print(j["name"], "ERROR", json.dumps(st)[:800]); continue
+    im = [i for o in h[pid]["outputs"].values() for i in o.get("images", [])][0]
+    q = urllib.parse.urlencode({"filename": im["filename"], "subfolder": im["subfolder"], "type": im["type"]})
+    open(dst, "wb").write(urllib.request.urlopen(urllib.request.Request(f"{url}/view?{q}", headers=H), timeout=120).read())
+    print(j["name"], "done %.0fs" % (time.time() - t0), flush=True)
