@@ -4,8 +4,9 @@ Working with the Linear board and the browsers agents use to reach it. How the b
 
 ## Each account needs
 The user works from two Claude accounts on one PC. Anything set up per account has to be set up in both, or agents in one account hit a wall the other doesn't. `/housekeeping` checks this list.
-- **The Pip FF7 Project** on claude.ai, with the instructions in `docs/planning.md` ("The Project's instructions") pasted exactly, and no project files.
-- **Project memory** off, or swept at each housekeeping (anything real moves into the repo, the rest is deleted).
+- **The Pip FF7 Project** on claude.ai (a classic Project or a project with a coordinator), with the block in `docs/planning.md` ("The instructions") pasted exactly plus the local names line, and no project files.
+- **Memory** holding only pointers and notes about that account's own tools, swept at each housekeeping (anything either account would need moves into the repo).
+- **The same access**: every secret, network host and connector in `ONBOARDING.md`, "Secrets and access to set up", set up in both accounts' cloud environments.
 - **Connectors:** Linear (the board), with the ThePipster workspace, and GitHub (Planning's clone). Asana only to read the M0 to M7 archive. Others are optional and nothing in the project relies on them.
 - **Claude in Chrome** signed in to that account, for `/occlusion` (MimicPC) and as the board's fallback.
 - **Claude Code** in the desktop app signed in, with sessions opened in `Pip-ff7/`.

@@ -1,6 +1,6 @@
 # Recipe: builds and the itch.io link
 
-Making the web build and the Windows build, and putting the web one on itch.io. Why these two: `DECISIONS.md`, 2026-11-13.
+Making the web build and the Windows build, and putting the web one on itch.io. Why these two: `DECISIONS.md`, 2026-11-13. Playable builds reach the user as a link that opens on his phone, never a big zip, and Christine only ever sees finished things.
 
 ## Once per PC
 1. Install Godot 4.7.2's export templates, the official ones, version-matched to the editor. Use the editor's **Editor > Manage Export Templates**, or download `Godot_v4.7.2-stable_export_templates.tpz` from the 4.7.2-stable GitHub release. If you download it, check it against that release's `SHA512-SUMS.txt`. The game needs only `web_*`, `windows_*x86_64*`, `version.txt` and `icudt_godot.dat`. They go in `%APPDATA%/Godot/export_templates/4.7.2.stable/`.
