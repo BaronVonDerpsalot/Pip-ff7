@@ -15,11 +15,11 @@ The engine is Godot 4.7, scripted in GDScript. It is newer than most examples on
 ## Who works here
 Agents that aren't Claude (Antigravity) follow `AGENTS.md`, which points back here, and only open draft PRs (`docs/plans/antigravity-offload.md`).
 
-The user works on this from two Claude accounts (DECISIONS, 2026-11-20). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from either account is the user's yes. Older comments and log lines that name the owner (the user or the user) mean the user. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
+The user works on this from two Claude accounts (DECISIONS, 2026-11-20). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from either account is the user's yes. The two accounts are identical: no split of tasks, access or knowledge between them (DECISIONS, 2026-12-13). Older comments and log lines that name the owner (the user or the user) mean the user. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
 
 Never write the owner's personal names in the repo, the board or commits: say "the user". (The Linear Owner label is `User`.)
 
-The Planning agent (each account's claude.ai Project) also follows `docs/planning.md`.
+Whoever plans or coordinates (each account's claude.ai Project, coordinator or Cowork) also follows `docs/planning.md`, which holds the rules for models, where work runs, grouping, reporting and `/reflect`, and the exact instructions both accounts carry.
 
 ## Read first
 1. `docs/BRIEF.md`: what the game is and what the slice is.
@@ -52,15 +52,19 @@ If you are about to write a fact that already lives somewhere, link to it instea
 - Changing direction (engine, art style, scope, the slice) is its own step that needs the user's yes: say what it invalidates, update the brief, log the decision and re-plan the board before any other work.
 
 ## Done means
-You ran it, looked at the result, and said on the issue what you saw. For game work that means running the scene (Ziva's `run_scene`, with inputs if it needs walking) and looking at the screenshot, not just checking the code parses. For anything a person has to judge by eye or by feel, the issue goes to them (Owner label the user) instead of being set Done.
+You ran it, looked at the result, and said on the issue what you saw. For game work that means running the scene (Ziva's `run_scene`, with inputs if it needs walking) and looking at the screenshot, not just checking the code parses. For anything a person has to judge by eye or by feel, the issue goes to them (Owner label the user) instead of being set Done. When asking the user to check or pick visual things, show pictures (contact sheets, side-by-sides), not file names or ids.
 
 ## Commits
 - Pull before you start. Commit and push when an issue's work is done, before setting it Done.
 - Work goes straight to main, with no waiting for review. A session working on its own branch, as cloud threads do, merges it into main itself (one squashed commit, or squash-merge its PR) once the game imports clean and a probe of what changed runs clean; in the cloud, see "cloud threads can get Godot from GitHub" in `recipes/godot.md`. The user pulls main and plays, and anything he doesn't like is reverted on his say-so. Merging isn't Done: an issue he has to judge by eye or feel still goes to him.
+- If the import or the probe fails and you can't fix it, open a draft PR instead and tell the user in one line that it's there and why. Never leave a draft without telling him.
 - High-stakes changes wait for the user's explicit yes before they reach main: Pip's Blender rig, LFS assets, rewriting `docs/DECISIONS.md` or the board, and deleting branches or files (beyond files the change itself replaces).
 - One outcome per commit, and the message says the outcome. A DECISIONS line goes in with the doc it changes, never with unrelated work.
 - Stage files by name after checking `git status`. Never `git add -A` or `git add .`.
 - Nothing is left uncommitted at the end of a session: commit it, or say on the issue what's left and why.
+
+## Money
+- Cost out any paid job (RunPod time, Meshy credits, anything billed) before spending, and pause and ask if it heads past the agreed cap. RunPod pods always run under the watchdog and kill switch (`recipes/runpod-killswitch.md`). Meshy: only the new account, through the official connector (`ONBOARDING.md`, "Meshy").
 
 ## Save quota
 - Screenshots you read: about 1,000 px on the long edge, cropped or tiled into one sheet. Logs from Godot runs go to a file; read only errors, warnings or the tail. Detail: `docs/recipes/godot.md`, "Save quota".

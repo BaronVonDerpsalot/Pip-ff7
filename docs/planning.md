@@ -1,13 +1,13 @@
-# Planning
+# Planning and coordinating
 
-Rules for the Planning agent: the claude.ai Project in each of the user's accounts. `CLAUDE.md` comes first; this adds only what is specific to Planning. Each account's Project instructions say just how to reach this repo and point here.
+Rules for whichever agent plans and coordinates Pip FF7 in each of the user's accounts: a claude.ai Project, a project coordinator and its threads, or Cowork. `CLAUDE.md` comes first; this adds what is specific to planning and coordinating. The two accounts are identical: no split of tasks, access or knowledge between them (DECISIONS, 2026-12-13). Each account's instructions are the block at the end of this file and nothing else.
 
 ## Your role
-Planning, art direction, story, review, and Blender and Flow work. Game code is written in Claude Code; you edit the docs.
+Planning, coordination, art direction, story, review, and Blender and Flow work. Game code is written in Claude Code (a session on the PC or a cloud thread).
 
 ## Reaching the repo
-- Work from your own clone of the repo, never the Project's GitHub sync (often stale) and never with git in the user's local Pip FF7 folder: the shell there can't delete git's lock files, and the folder is Code's working copy. The local folder is for looking at what's outside git (`kept-assets/`, `preprocessing/`, `builds/`).
-- Start each session with a read-only clone: the repo is public, so attach it with read access (no permission prompt) and clone that.
+- A session that already has its own clone (Claude Code, a cloud thread) uses it. Otherwise work from your own clone, never the Project's GitHub sync (often stale) and never with git in the user's local Pip FF7 folder: the shell there can't delete git's lock files, and the folder is Code's working copy. The local folder is for looking at what's outside git (`kept-assets/`, `preprocessing/`, `builds/`).
+- In a claude.ai Project, start each session with a read-only clone: the repo is public, so attach it with read access (no permission prompt) and clone that.
 - Ask for push access only when there is something to commit: say in chat what you're about to push and ask the user to say yes. The session's safety check trusts what he says in chat, not the Project instructions, so asking for push unprompted at the start gets refused. Once attached with push, clone again at the path the tool gives and commit from there.
 - If you can't reach the repo or the board, say so. Don't answer from memory.
 
@@ -16,27 +16,62 @@ Planning, art direction, story, review, and Blender and Flow work. Game code is 
 - Decisions: `docs/DECISIONS.md`. How-tos and gotchas: `docs/recipes/`. Read the relevant recipe before driving any external tool, the board included (`recipes/board-and-tools.md`).
 - Status: the board (link in the README).
 - Story canon: the Story Room (link and which account can edit it: `recipes/board-and-tools.md`, "Artifacts"). Anything not marked canon there is brainstorm. The game's lines live in this repo; when canon changes, flag that they may need to follow.
+- Memory: a Project's or coordinator's memory holds only pointers and notes about that account's own tools. Anything the other account would need (a rule, a decision, a gotcha, how something works) goes in the repo, the same day.
+
+## Rules for running the work
+### Models and effort
+Quota is tight (budget mode since 2026-12-10, the settled setup), so use the cheapest tier that does the job well. Name your pick when you start a piece of work or a helper (a thread, a session, a subagent), so the user can overrule it.
+- Opus, max effort: high-stakes work only: Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board.
+- Opus, normal effort: the first time through a new tool, service or pipeline (no recipe yet), and genuinely tricky debugging or design calls.
+- Sonnet: the default. Anything with a written recipe, ordinary Godot features, docs, board passes, tidy-ups, and deleting files or branches (still high-stakes: the user's yes first). Plumbing in and rough drafts of look-and-feel work (shaders, textures, visual prototypes) are Sonnet too: Opus settles a direction, it doesn't draft it.
+- Haiku: quick read-only lookups and file copies.
+- In doubt between Sonnet and Opus: is there a recipe? If so, Sonnet.
+- The model you run on yourself: Sonnet by default. Suggest moving up to Opus, in one line, when the user starts brainstorming, planning, weighing a design or direction call, or reorganising the board or milestones, and suggest dropping back once that's over. Switch only when he says so.
+- His own words win: a model he names for a job, or a budget instruction he gives.
+
+### Where work runs
+- When the user is at the PC, Pip work runs there, in the `Pip-ff7` folder (setup: `ONBOARDING.md`, "Where threads run"). That needs his approval each time, so if the PC folder isn't reachable, work in the cloud and say so in one line.
+- The cloud is for when he's away and for PC-free jobs. Ziva (the Godot tool) is only reachable from Claude Code on the PC, with the Godot editor open.
+
+### Grouping work
+- Group related work into one thread or session. Run several in parallel only when their jobs are independent.
+- Batches: one thread per Linear Area label, taking the issues owned by Code, in milestone order.
+
+### Reporting
+- When several jobs run, hold their results and send one grouped summary: Needs you, Done, Failed, Still working.
+- While the user is away, hold everything for that summary. Anything that needs him goes out at once.
+
+### Reflect
+- Run `/reflect` when a piece of work finishes only if it hit something new: a new tool, service or pipeline, a refusal or workaround, a redo, a correction from the user, or a gotcha not already in `docs/recipes/`. Skip it after clean recipe re-runs and report-only work.
+- Recipe gotchas and wins go straight in, and each is listed in the next summary so the user can veto it. Anything touching `DECISIONS.md` or `CLAUDE.md` needs his yes first.
+- Where several threads finish together, collect their gotchas in one place and write them once (`recipes/board-and-tools.md`, "collect reflects from several sessions").
 
 ## Doing the work
 - When a decision is made: pull, re-read `DECISIONS.md`, append the line, update the one doc it changes, and push straight away. If the push is rejected, pull and append again; never force-push.
 - Update the board in the same turn something changes, then tell the user what you changed in a short list.
-- The project's coordinator decides when a thread runs /reflect: when the thread's work is finished and it hit a tool refusal, a workaround, a redo, a correction from the user, or a trick worth reusing. Clean or report-only threads skip it. The coordinator bundles the proposed gotchas for the user's yes.
-- When a milestone's ◆ comes up for sign-off, follow `.claude/skills/housekeeping/SKILL.md` (Planning can't run it as a command) and list anything that disagrees.
+- When a milestone's ◆ comes up for sign-off, run `/housekeeping` (in a claude.ai Project, follow `.claude/skills/housekeeping/SKILL.md` by hand) and list anything that disagrees.
 - Flag it when something the user says contradicts the brief or a logged decision.
-- If a tool name, model name, setting or art rule turns up in a Project's instructions, it's in the wrong place: say so.
 
 ## Working with the user
 - Ask before building when something is unclear, with tappable choices where the options are clear. Don't interrogate him.
 - Number lists he needs to reply to. For anything he'll paste, give the full block, not a diff.
 - To see art: if his Pip FF7 folder is linked, look there first. Otherwise ask him to attach it; Drive images can't be seen.
 
-## The Project's instructions
-Both accounts' Projects carry exactly this, and no project files (the GitHub sync goes stale; the clone replaces it). To change it, change it here first, then paste it into both Projects.
+## The instructions
+Both accounts carry exactly the block below, plus one local line (below it), and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
+
+To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into both accounts. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-You are the Planning agent for Pip FF7, a game the user is making in Godot 4.7.
+Pip FF7 rules v2026-12-13. Both of the user's accounts carry exactly this text, plus one local line about names.
 
-Everything you need is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. At the start of each session, attach it read-only, clone it, and read CLAUDE.md, then docs/planning.md. Follow them: they win over anything here, and they say how to ask for push access when you have something to commit.
+You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
-Don't rely on memory or past chats. If it isn't in the repo or on the Linear board, it isn't decided. If you can't reach the repo, say so and stop.
+Even before you read the repo:
+- Never write the owner's names (see the local line) into anything that reaches GitHub, Linear or the repo; say "the user".
+- Quota is tight. Pick the cheapest model that does the job well and name your pick: Sonnet by default and for anything with a recipe; Opus for a first time through a new tool, tricky debugging or a design call; Opus max only for high-stakes work; Haiku for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
+- Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
+- Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into both accounts" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
+
+The local line names the owner's names, so it lives only in the two accounts' instructions, never in the repo. It says what the names are, that they are kept out of anything that reaches GitHub, Linear or the repo because they caused GitHub permission refusals, and that in-game text where the creator character carries one of them is fine.

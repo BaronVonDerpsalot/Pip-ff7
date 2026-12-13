@@ -1,6 +1,6 @@
 ---
 name: reflect
-description: End-of-session review for Pip FF7. Looks back over this session for what went wrong, what cost time and what worked unexpectedly well, turns each into a dated gotcha, proposes where it belongs in docs/recipes/, prunes gotchas the session proved stale, flags docs the session showed to be out of date, and writes only what the user approves. Use when the user says /reflect, "reflect", "what did we learn", "wrap up the session", or asks to capture gotchas or lessons.
+description: End-of-session review for Pip FF7. Looks back over this session for what went wrong, what cost time and what worked unexpectedly well, turns each into a dated gotcha, proposes where it belongs in docs/recipes/, prunes gotchas the session proved stale, flags docs the session showed to be out of date, writes recipe gotchas straight in for the user to veto, and asks first for anything touching DECISIONS.md or CLAUDE.md. Use when the user says /reflect, "reflect", "what did we learn", "wrap up the session", or asks to capture gotchas or lessons.
 ---
 
 # Reflect
@@ -62,11 +62,11 @@ List anything this session showed to be out of step, and only what the session a
 
 For each, propose the fix. Anything that changes scope or a decision needs a yes from the user and goes to `DECISIONS.md`.
 
-## 7. Ask, then write
+## 7. Write, then show
 Show the user one list, grouped by file:
 - **Add**: each new gotcha, worded as it would be written.
 - **Change or remove**: each existing one, with why.
 - **Wins** worth keeping, placed the same way.
 - **Drift fixes**, each with what it changes.
 
-Ask which to keep. Write only the approved ones, exactly as approved. Commit what was written as its own commit and push, as `CLAUDE.md` "Commits" says. If the board is in use, leave a one-line comment on the session's card naming the files you changed, signed `— <agent>`.
+Write the recipe gotchas and wins straight away, and show the user the list so he can veto any of them (`docs/planning.md`, "Reflect"); a vetoed one is reverted. Drift fixes that touch `DECISIONS.md`, `CLAUDE.md`, scope or a decision wait for his yes. Where a coordinator collects gotchas from several threads, it writes them once and lists them in its next summary. Commit what was written as its own commit and push, as `CLAUDE.md` "Commits" says. If the board is in use, leave a one-line comment on the session's card naming the files you changed, signed `— <agent>`.
