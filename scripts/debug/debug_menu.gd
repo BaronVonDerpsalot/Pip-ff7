@@ -316,6 +316,15 @@ func _main_rows() -> Array[Dictionary]:
 	rows.append(_toggle("Show the way (Rough run)", "A gold arrow on the exit that leads toward the credits, on the Rough run's route. Walkthrough: docs/rough-run-route.md.",
 			func() -> bool: return RoughRoute.show_way,
 			func(v: bool) -> void: RoughRoute.show_way = v))
+	for hub in ["H1", "H2", "H3"]:
+		rows.append(_button("Jump to the overworld at %s (Rough run)" % hub, "Starts the Rough run (if it isn't on) and drops Pip on the overworld next to %s, skipping the painted marsh. Uses the overworld picked below." % hub,
+				func() -> void:
+					close()
+					if not Playthrough.active():
+						SaveGame.new_game()
+					GameState.set_flag(Playthrough.FLAG)
+					Playthrough.arrive_marker = hub
+					ScreenChanger.go(Playthrough.overworld_scene(), &"")))
 	rows.append(_toggle("Flat overworld (Rough run)", "Use the flat placeholder map between hubs instead of the default 3D overworld (a fallback).",
 			func() -> bool: return Playthrough.overworld_override == "flat",
 			func(v: bool) -> void: Playthrough.overworld_override = "flat" if v else ""))
