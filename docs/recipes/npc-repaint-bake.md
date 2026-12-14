@@ -13,3 +13,9 @@ Gives a 3D creature the painted Ghibli look by painting it from several sides an
 - **A Compatibility SubViewport writes unshaded colour with no sRGB step** (2026-12-14): undoing sRGB in the shader scrambled the texel map. Write the bytes straight out.
 - **FLUX paints a face on the back of the head** in "back view" (2026-12-14): the ferret's back views had eyes on the back of the head. Say "seen from behind, showing the back of the head, the face is hidden, no face, no eyes" for every back and back three-quarter view.
 - **Guided 0.5 still invents colours** (2026-12-14): the general's armour came out with a teal tunic and the foreman's cap went from pink to mauve; Redux keeps the sides agreeing with the front but not with the Meshy texture. Small, thin bits (the ferret's black tail tip) can wash out to grey where sides disagree.
+
+## Verdict and open questions (2026-12-14)
+The user played the test scene: "the jury is out". The textures don't map perfectly, and it isn't clear that better paint with janky mapping beats the original Meshy textures. Nothing in the game uses the repaints yet; the originals stay the default.
+- **Mapping.** The likely cause: guided paintings at 0.5 drift a few pixels from the render (depth and edges hold the silhouette, not every detail), so details land slightly off on the mesh, and sides that disagree blur together where they overlap. Things to try: img2img from the render at 0.6 to 0.7 with the same guides (stays pixel-aligned and keeps true colours), guide end 1.0, a sharper facing weight so one side wins each texel, and checking drift per view before baking.
+- **Colour drift.** The general's tunic went teal and the foreman's cap mauve; the ferret's tail tip went grey.
+- **Keep or not, per character.** Undecided for all three; the user is still not sold on the general (rerolls wanted).
