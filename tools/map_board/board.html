@@ -1158,10 +1158,11 @@ function overviewInsp(){
   <p class="hint">${p?"Nothing selected. Click a card for its details.":"Regions are big areas linked by the 3D overworld. Each holds districts, and each district holds scenes (one painted screen each). Open a card with the Open button or by double-clicking it."}</p>
   <div class="row">${counts}</div>
   ${p?`<label><span class="lbl">Name</span><input type="text" id="fName" data-live="1" value="${esc(p.name)}"></label><label><span class="lbl">Notes</span><textarea id="fNotes" data-live="1">${esc(p.notes)}</textarea></label>${styleHtml(p)}${musicHtml(p)}`:""}
+  ${!p||p.type!=="scene"?growHtml(p):""}
   ${gapsHtml(pid)}
   ${p&&p.type==="district"?`<button class="sm" id="iArt">${artOn?"Hide":"Show"} art run order</button>`:""}
   <p class="hint">Seed labels: <b>From repo</b> came from the docs and screen links, <b>From the call</b> was agreed with the user, <b>Placeholder</b> is a stand-in to rename. Nothing here is canon until the user says yes.</p>`;
-  bindFields(p);if(p){musicBind(p);styleBind(p)}const b=$("#iArt");if(b)b.onclick=()=>toggleArt();const ge=$("#exits");if(ge)ge.onclick=exitClick;
+  bindFields(p);if(p){musicBind(p);styleBind(p)};growBind(p);const b=$("#iArt");if(b)b.onclick=()=>toggleArt();const ge=$("#exits");if(ge)ge.onclick=exitClick;
 }
 function gapsHtml(pid){
   const sc=(pid?scenesUnder(pid):[]).filter(s=>s.type==="scene");if(!sc.length)return"";
@@ -1196,8 +1197,9 @@ function itemInsp(it){
   h+=(isS?styleSceneHtml(it):styleHtml(it))+musicHtml(it);
   h+=`<label><span class="lbl">Notes</span><textarea id="fNotes" data-live="1">${esc(it.notes)}</textarea></label>
   ${it.src?`<p class="kv">Repo screen <code>${esc(it.src)}</code></p>`:""}
+  ${isS?"":growHtml(it)}
   <div class="row"><button class="sm" id="iDup">Duplicate</button><button class="sm danger" id="iDel">Delete</button></div>`;
-  insp.innerHTML=h;bindFields(it);
+  insp.innerHTML=h;bindFields(it);if(!isS)growBind(it);
   const q=s=>insp.querySelector(s);
   insp.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{snap();it.status=b.dataset.st;render();renderInsp();save()});
   const ex=q("#exits");if(ex)ex.onclick=exitClick;
@@ -1348,6 +1350,79 @@ async function suggestNext(it){
 }
 function openBrainFor(id){sel=new Set([id]);selLink=null;paintSel();renderInsp();openInsp();setTimeout(()=>{const i=$("#chatIn");if(i){const ir=i.getBoundingClientRect(),pr=insp.getBoundingClientRect();insp.scrollTop+=ir.top-pr.top-pr.height/2+ir.height/2;if(sampleFn)i.focus({preventScroll:true})}},120)}
 
+/* ---------- grow: make regions, districts and scenes from a spec ---------- */
+// Spec shapes (the same ones Claude writes, and the Import tab accepts):
+//  at the top level:   {"regions":[{name,purpose,notes,districts:[DISTRICT]}]}
+//  inside a region:    {"districts":[DISTRICT]}
+//  inside a district:  DISTRICT body: {centre:SCENE, tails:[{type,name,scenes:[SCENE]}], joins:[["key","key"]]}
+//  SCENE = {key?,name,purpose,pip,artPrompt,notes}. Every card is a proposal.
+const GROW_RULES=`Rules for a district: one central scene (the square, with 3 to 10 exits, one per tail), then that many tails. Each tail is 1 to 6 scenes deep, in walking order away from the centre. Give each tail a type: shop, quest, vista, secret, minigame, lore, landmark, home, shortcut or street. About one scene in four is a hero scene (a quest, a minigame, a big view); the rest are lighter streets and corners with atmosphere. Add a few "joins" (cut-throughs) that link the far end of one tail to another tail or back to the centre, using each scene's "key", so the district has loops and not only dead ends. Keep names short and natural. Each scene needs a name, a one-sentence purpose, one sentence on what Pip does, and an artPrompt (modern Ghibli hand-painted screen, fixed camera raised about 45 degrees, bright daylight, wide walkable ground, entrance at the bottom edge).`;
+const GROW_WORLD=`World: Pip FF7, a soft, hopeful fantasy world of marsh, water and gardens. Pip, a tiny chibi creature, travels it to find the woman from his dreams. No real-world places or references appear anywhere; everything has a natural fantasy name. Regions are big areas linked by a 3D overworld; each region holds districts; each district holds scenes (one painted screen each). Everything you write is a proposal for the user to approve, never canon.`;
+let growBusy=false;
+function growApply(pid,spec){
+  const kind=pid&&S.items[pid]?S.items[pid].type:"root";
+  const made={region:0,district:0,scene:0};let nl=0;const str=(v,n)=>String(v==null?"":v).slice(0,n);
+  const sn=v=>Math.round(v/G)*G;
+  const kidsR=p=>Object.values(S.items).filter(i=>i.parent===p).map(rectOf);
+  const nextX=(p,gap)=>{const k=kidsR(p);return k.length?Math.max(...k.map(r=>r.x+r.w))+gap:0};
+  const mk=(type,parent,o,x,y,extra)=>{const id=uid(type[0]);S.items[id]=Object.assign({id,type,parent,name:str(o.name,60)||"Untitled",purpose:str(o.purpose,600),pip:str(o.pip,600),status:"idea",x:sn(x),y:sn(y),central:false,seed:"placeholder",src:null,img:null,notes:str(o.notes,1200)},extra||{});made[type]++;return id};
+  const link=(a,b)=>{if(!a||!b||a===b||Object.values(S.links).some(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a)))return;const lid=uid("l");S.links[lid]={id:lid,a,b,oneway:false,guess:false,seed:null,fresh:true};nl++};
+  const body=(did,d)=>{
+    const keys={},ex=kidsR(did),oy=ex.length?Math.max(...ex.map(r=>r.y+r.h))+300:0;
+    const tails=(Array.isArray(d.tails)?d.tails:[]).slice(0,12),rowH=260,cy=oy+((tails.length-1)/2)*rowH;
+    const c=d.centre||d.center;let cid=null,left=60;
+    if(c){cid=mk("scene",did,c,0,cy,{central:true,artPrompt:str(c.artPrompt,900),notes:str(c.notes,600)||"Proposal by Claude."});if(c.key)keys[c.key]=cid}
+    else{const e=Object.values(S.items).find(i=>i.parent===did&&i.central);if(e)cid=e.id}
+    tails.forEach((t,i)=>{let prev=cid;(Array.isArray(t.scenes)?t.scenes:[]).slice(0,6).forEach((s,j)=>{if(left--<=0)return;
+      const id=mk("scene",did,s,(j+1)*300,oy+i*rowH,{artPrompt:str(s.artPrompt,900),notes:((t.type?"Tail: "+str(t.type,30)+(t.name?" ("+str(t.name,40)+")":"")+". ":"")+str(s.notes,600)+" Proposal by Claude.").trim()});
+      if(s.key)keys[s.key]=id;link(prev,id);prev=id})});
+    (Array.isArray(d.joins)?d.joins:[]).forEach(j=>{if(Array.isArray(j)&&keys[j[0]]&&keys[j[1]])link(keys[j[0]],keys[j[1]])});
+  };
+  const district=(rid,d)=>{const did=mk("district",rid,d,nextX(rid,120),0);if(d.tails||d.centre||d.center)body(did,d);return did};
+  if(spec.regions){if(kind!=="root")throw new Error("Regions go on the whole-plan level");spec.regions.slice(0,8).forEach(r=>{const rid=mk("region",null,r,nextX(null,120),0);(Array.isArray(r.districts)?r.districts:[]).slice(0,10).forEach(d=>district(rid,d))})}
+  else if(spec.districts){if(kind!=="region")throw new Error("Districts go inside a region");spec.districts.slice(0,10).forEach(d=>district(pid,d))}
+  else if(spec.tails||spec.centre||spec.center){if(kind!=="district")throw new Error("A centre and tails go inside a district");body(pid,spec)}
+  else throw new Error("Not a spec");
+  return{made,links:nl};
+}
+function growFinish(r,label){render();renderInsp();save();toast(`${label}: ${r.made.region+r.made.district+r.made.scene} cards, ${r.links} exits`,"Undo",undo)}
+function growContext(it){
+  const L=[GROW_WORLD];const chain=[];let p=it;while(p){chain.unshift(p);p=p.parent?S.items[p.parent]:null}
+  chain.forEach(c=>L.push(`${KINDLBL[c.type]} "${c.name}": ${c.purpose||""} ${c.notes||""}`.trim()));
+  if(it){const sib=Object.values(S.items).filter(i=>i.parent===it.parent&&i.id!==it.id&&i.type===it.type).map(i=>i.name);if(sib.length)L.push("Sibling "+it.type+"s already planned (stay distinct from them): "+sib.slice(0,20).join(", ")+".")}
+  const kids=Object.values(S.items).filter(i=>i.parent===(it?it.id:null));
+  if(kids.length)L.push("Already inside it (do not repeat; add to it): "+kids.slice(0,50).map(k=>k.name+(k.purpose?" ("+k.purpose.slice(0,60)+")":"")).join("; ")+".");
+  return L.join("\n");
+}
+function growPrompt(it,size,dir){
+  const kind=it?it.type:"root";
+  const n={region:[3,4,6],district:[10,18,30]}[kind==="district"?"district":"region"][size];
+  let ask,fmt;
+  if(kind==="root"){ask=`Propose 1 new region (a big themed area). Give it about ${[3,4,6][size]} districts, name and purpose only for each.`;fmt='{"regions":[{"name":"","purpose":"","notes":"","districts":[{"name":"","purpose":"","notes":""}]}]}'}
+  else if(kind==="region"){ask=`Propose ${[3,4,6][size]} districts for this region. Include a marketplace, a residential district and a governmental district, plus others that suit the region. Give each a name, a purpose, and notes on its look and feel (architecture, palette, props) so its scenes stay consistent. Do not make the scenes yet.`;fmt='{"districts":[{"name":"","purpose":"","notes":""}]}'}
+  else{ask=`Lay out this district: about ${n} scenes in total. ${GROW_RULES}`;fmt='{"centre":{"key":"c","name":"","purpose":"","pip":"","artPrompt":""},"tails":[{"type":"shop","name":"short tail name","scenes":[{"key":"a1","name":"","purpose":"","pip":"","artPrompt":""}]}],"joins":[["a1","b2"]]}'}
+  return growContext(it)+(dir?"\nExtra direction from the user: "+dir:"")+"\n\n"+ask+"\nReply with JSON only, in exactly this shape: "+fmt;
+}
+function growHtml(it){
+  const kind=it?it.type:"root",lbl={root:"Create regions",region:"Create districts",district:"Create district layout"}[kind];
+  const what={root:"Reads the plan so far and proposes a new region with its districts.",region:"Reads this region's name and notes and proposes its districts (marketplace, residential, governmental and others). Press it again on each district to lay out its scenes.",district:"Reads this district's name and notes and lays out a centre, typed exits, tails and cut-throughs as proposed cards, linked up."}[kind];
+  return`<div id="grow" class="prop"><span class="lbl">Create with Claude</span><p class="hint">${what} Write more in Notes first for a better result. New cards are ideas, and Undo removes them.</p>
+  <textarea id="growDir" data-live="1" rows="2" placeholder="Optional extra direction, e.g. lots of lantern-lit alleys, one big secret"></textarea>
+  <div class="row"><select id="growSize" aria-label="Size"><option value="0">Compact</option><option value="1" selected>Standard</option><option value="2">Grand</option></select>
+  <button class="sm" id="growGo" style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent)">${growBusy?"Working…":lbl}</button><button class="sm" id="growCopy">Copy prompt</button></div></div>`;
+}
+function growBind(it){
+  const go=$("#growGo");if(!go)return;const dir=()=>$("#growDir").value.trim(),size=()=>+$("#growSize").value||0;
+  const pid=it?it.id:null;
+  $("#growCopy").onclick=async()=>{const t=growPrompt(it,size(),dir())+"\n\nPaste the JSON into Export > Import on the board.";try{await navigator.clipboard.writeText(t);toast("Prompt copied. Paste Claude's JSON reply into Export > Import.")}catch(e){$("#growDir").value=t;toast("Prompt put in the box. Copy it from there.")}};
+  go.onclick=async()=>{
+    if(!sampleFn){toast("Claude chat is not available in this view. Use Copy prompt.");return}
+    if(growBusy)return;growBusy=true;go.textContent="Working…";
+    try{const spec=await sampleFn.json([{role:"user",content:growPrompt(it,size(),dir())}],{cache:false});snap();const r=growApply(pid,spec);growFinish(r,"Created")}
+    catch(e){toast(e&&e.message&&e.message.length<80?e.message:"That did not come back usable. Try again.")}
+    growBusy=false;if(sel.size<2)renderInsp()};
+}
+
 /* ---------- art run order ---------- */
 function defaultOrder(did){
   const sc=kidsOf(did).filter(k=>k.type==="scene");if(!sc.length)return[];
@@ -1406,7 +1481,7 @@ let xTab="md";
 function xRender(){
   const t=$("#xText"),ap=$("#xApply");ap.style.display=xTab==="import"?"":"none";$("#xCopy").style.display=xTab==="import"?"none":"";
   t.readOnly=xTab!=="import";$("#xDl").style.display=xTab==="import"?"none":"";$("#xPick").style.display=xTab==="import"?"":"none";$("#xMsg").textContent="";
-  $("#xHint").textContent=xTab==="md"?"Paste this into the project chat to turn it into Linear issues and art run prompts.":xTab==="specs"?"Blockout specs for one district: every scene drawn from its exits. Save as a .json file and feed it to tools/blockout/render.gd (recipe docs/recipes/blockout.md) to get depth and edge images.":xTab==="json"?"The full plan, including every card, position and exit. Images stay on the board; the JSON keeps their ids.":"Paste an exported JSON plan here. It replaces the current plan, and Undo brings the old one back.";
+  $("#xHint").textContent=xTab==="md"?"Paste this into the project chat to turn it into Linear issues and art run prompts.":xTab==="specs"?"Blockout specs for one district: every scene drawn from its exits. Save as a .json file and feed it to tools/blockout/render.gd (recipe docs/recipes/blockout.md) to get depth and edge images.":xTab==="json"?"The full plan, including every card, position and exit. Images stay on the board; the JSON keeps their ids.":"Paste an exported JSON plan here. It replaces the current plan, and Undo brings the old one back. Or paste a Create-with-Claude spec (regions, districts, or a centre with tails): it adds cards to the level you are looking at and replaces nothing.";
   t.value=xTab==="md"?exportMd():xTab==="json"?JSON.stringify(dump(),null,1):xTab==="specs"?specsJson():"";
   document.querySelectorAll("#xTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===xTab));
 }
@@ -1421,7 +1496,7 @@ $("#xDl").onclick=async()=>{const ext=xTab==="md"?"md":"json",name="pip-ff7-"+(x
   try{const bl=new Blob([txt],{type:ext==="md"?"text/markdown":"application/json"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$("#xMsg").textContent="Saved as "+name+" (check your downloads)."}catch(e){$("#xMsg").textContent="The download did not start. Use Copy instead."}};
 $("#xPick").onclick=()=>$("#xFile").click();
 $("#xFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const tx=await f.text();const o=JSON.parse(tx);if(!Array.isArray(o.items))throw 0;$("#xText").value=tx;$("#xMsg").textContent="Loaded "+f.name+" ("+o.items.length+" cards). Press Replace to use it."}catch(err){$("#xMsg").textContent="That file is not a plan exported from this board."}e.target.value=""};
-$("#xApply").onclick=()=>{try{const o=JSON.parse($("#xText").value);if(!Array.isArray(o.items))throw 0;snap();const cur=S.updated;load(o);path=[];sel.clear();selLink=null;fullRender();fit(false);save();$("#mExport").classList.remove("on");toast("Plan replaced","Undo",undo)}catch(e){$("#xMsg").textContent="That is not a plan exported from this board."}};
+$("#xApply").onclick=()=>{try{const o=JSON.parse($("#xText").value);if(!Array.isArray(o.items)&&(o.regions||o.districts||o.tails||o.centre||o.center)){const pid=parentId()||null;snap();const r=growApply(pid,o);fullRender();save();$("#mExport").classList.remove("on");growFinish(r,"Added");return}if(!Array.isArray(o.items))throw 0;snap();const cur=S.updated;load(o);path=[];sel.clear();selLink=null;fullRender();fit(false);save();$("#mExport").classList.remove("on");toast("Plan replaced","Undo",undo)}catch(e){$("#xMsg").textContent="That is not a plan exported from this board."}};
 
 /* ---------- help ---------- */
 $("#helpBody").innerHTML=`<p class="hint">Regions hold districts, districts hold scenes. Double-click (or double-tap) a region or district card, or press its Open button, to zoom in. Use the path at the top left, or Esc, to zoom back out.</p>
@@ -1492,7 +1567,7 @@ crumbs();render();renderInsp();updBtns();
 {const c=cams[camKey()];if(c){cam={...c}}else{fit(false)}applyCam()}
 if(matchMedia("(max-width:760px)").matches)insp.classList.remove("hidden");
 if(!stage.clientWidth)requestAnimationFrame(()=>fit(false));
-window.__board={S,get cam(){return cam},goto,get path(){return path}};
+window.__board={S,growApply,growPrompt,snap,fullRender,get cam(){return cam},goto,get path(){return path}};
 })();
 </script>
 </body>
