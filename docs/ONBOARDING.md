@@ -89,5 +89,5 @@ The user moves these through his own account's environment settings.
 | Remote Control folder approval for the `Pip-ff7` repo folder and `kept-assets` | Running Godot and copying files on the PC |
 | GitHub access to `BaronVonDerpsalot/Pip-ff7` | Branches, PRs, CI |
 
-## Known gaps in each account's cloud environment (checked 2026-12-13)
-The account that ran the overnight blockout test has no network secrets on its cloud Default environment: `api.runpod.io` and `*.proxy.runpod.net` were refused by the proxy, so a cloud thread there can't start a pod. The other account carries them (`recipes/comfyui.md`). To fix: Project settings > Cloud environment > gear on Default > Network secrets, add both. Use the table above as the checklist for every account; `recipes/board-and-tools.md`, "Each account needs".
+## Known gaps in each account's cloud environment (rechecked 2026-12-14)
+Both accounts can now reach RunPod from a cloud thread: this account's proxy lists `api.runpod.io` and `*.proxy.runpod.net` and several paint-test pods were started and stopped from it on 2026-12-13 and 2026-12-14. The earlier gap (secrets missing on one account) is closed there. Still unchecked: that the other account's environment holds the same two hosts. Fix if not: Project settings > Cloud environment > gear on Default > Network secrets. Use the table above as the checklist for every account; `recipes/board-and-tools.md`, "Each account needs".
