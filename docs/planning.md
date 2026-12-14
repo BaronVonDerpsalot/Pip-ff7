@@ -30,6 +30,9 @@ Quota is tight (budget mode since 2026-12-10, the settled setup), so use the che
 - The model you run on yourself: Sonnet by default. Suggest moving up to Opus, in one line, when the user starts brainstorming, planning, weighing a design or direction call, or reorganising the board or milestones, and suggest dropping back once that's over. Switch only when he says so.
 - His own words win: a model he names for a job, or a budget instruction he gives.
 
+### Images
+Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
+
 ### Where work runs
 - When the user is at the PC, Pip work runs there, in the `Pip-ff7` folder (setup: `ONBOARDING.md`, "Where threads run"). That needs his approval each time, so if the PC folder isn't reachable, work in the cloud and say so in one line.
 - The cloud is for when he's away and for PC-free jobs. Ziva (the Godot tool) is only reachable from Claude Code on the PC, with the Godot editor open.
@@ -64,13 +67,14 @@ Both accounts carry exactly the block below, plus one local line (below it), and
 To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into both accounts. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-13b. Both of the user's accounts carry exactly this text, plus one local line about names.
+Pip FF7 rules v2026-12-14. Both of the user's accounts carry exactly this text, plus one local line about names.
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
 Even before you read the repo:
 - Never write the owner's names (see the local line) into anything that reaches GitHub, Linear or the repo; say "the user".
 - Quota is tight, so steer clear of Opus for the most part until the methods are solid. Name your model pick every time. The cycle: Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe. Sonnet is the default for ordinary work. Opus max only for high-stakes work; Haiku (where available) for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
+- Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
 - Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into both accounts" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
