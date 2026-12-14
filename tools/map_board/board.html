@@ -1356,7 +1356,7 @@ function openBrainFor(id){sel=new Set([id]);selLink=null;paintSel();renderInsp()
 //  inside a region:    {"districts":[DISTRICT]}
 //  inside a district:  DISTRICT body: {centre:SCENE, tails:[{type,name,scenes:[SCENE]}], joins:[["key","key"]]}
 //  SCENE = {key?,name,purpose,pip,artPrompt,notes}. Every card is a proposal.
-const GROW_RULES=`Rules for a district: one central scene (the square, with 3 to 10 exits, one per tail), then that many tails. Each tail is 1 to 6 scenes deep, in walking order away from the centre. Give each tail a type: shop, quest, vista, secret, minigame, lore, landmark, home, shortcut or street. About one scene in four is a hero scene (a quest, a minigame, a big view); the rest are lighter streets and corners with atmosphere. Add a few "joins" (cut-throughs) that link the far end of one tail to another tail or back to the centre, using each scene's "key", so the district has loops and not only dead ends. Keep names short and natural. Each scene needs a name, a one-sentence purpose, one sentence on what Pip does, and an artPrompt (modern Ghibli hand-painted screen, fixed camera raised about 45 degrees, bright daylight, wide walkable ground, entrance at the bottom edge).`;
+const GROW_RULES=`Rules for a district: one central scene (the square, with 3 to 10 exits, one per tail), then that many tails. Each tail is 1 to 6 scenes deep, in walking order away from the centre. Give each tail a type: shop, quest, vista, secret, minigame, lore, landmark, home, shortcut or street. About one scene in four is a hero scene (a quest, a minigame, a big view); the rest are lighter streets and corners with atmosphere. Add a few "joins" (cut-throughs) that link the far end of one tail to another tail or back to the centre, using each scene's "key", so the district has loops and not only dead ends. Keep names short and natural. Each scene needs a name, a one-sentence purpose, one sentence on what Pip does, and an artPrompt that LEADS WITH THE SUBJECT AND SHOT (for example \"Close shot: a steaming dumpling stall fills the middle of a narrow alley, ...\"), written for that one scene only. Do not repeat the district's overall style in it; put that once in the district's short \"style\" phrases instead. Also set \"shot\" to close (a stall, counter or doorway fills the frame), mid, or wide (squares, vistas, streets); \"kind\" (the sketch layout) to lane, plaza, junction, yard or clearing; and \"props\" for the sketch, a short list like \"stall x1, barrel x2, lamp x1\" using stall, shopfront, house, hut, tree, bush, barrel, crate, rock, lamp, sign, bench, fence, pond, fountain. Set \"env\" to int for interiors.`;
 const GROW_WORLD=`World: Pip FF7, a soft, hopeful fantasy world of marsh, water and gardens. Pip, a tiny chibi creature, travels it to find the woman from his dreams. No real-world places or references appear anywhere; everything has a natural fantasy name. Regions are big areas linked by a 3D overworld; each region holds districts; each district holds scenes (one painted screen each). Everything you write is a proposal for the user to approve, never canon.`;
 let growBusy=false;
 function growApply(pid,spec){
@@ -1365,16 +1365,21 @@ function growApply(pid,spec){
   const sn=v=>Math.round(v/G)*G;
   const kidsR=p=>Object.values(S.items).filter(i=>i.parent===p).map(rectOf);
   const nextX=(p,gap)=>{const k=kidsR(p);return k.length?Math.max(...k.map(r=>r.x+r.w))+gap:0};
-  const mk=(type,parent,o,x,y,extra)=>{const id=uid(type[0]);S.items[id]=Object.assign({id,type,parent,name:str(o.name,60)||"Untitled",purpose:str(o.purpose,600),pip:str(o.pip,600),status:"idea",x:sn(x),y:sn(y),central:false,seed:"placeholder",src:null,img:null,notes:str(o.notes,1200)},extra||{});made[type]++;return id};
+  const styleOf=a=>(Array.isArray(a)?a:[]).slice(0,8).map(t=>typeof t==="string"?{text:t,tag:"all"}:{text:str(t&&t.text,80),tag:(t&&t.tag)||"all"}).filter(t=>t.text.trim()).map(t=>({id:uid("y"),text:t.text.trim(),tag:t.tag}));
+  const sceneX=o=>{const x={},bo={};if(["lane","plaza","junction","yard","clearing"].includes(o.kind))bo.kind=o.kind;if(o.props)bo.props=str(o.props,200);
+    if(o.shot==="close")bo.cam={h:"mid",d:"close",a:0};else if(o.shot==="mid")bo.cam={h:"mid",d:"mid",a:0};
+    if(Object.keys(bo).length)x.bo=bo;if(["ext","extnosky","int"].includes(o.env))x.env=o.env;if(o.artPrompt)x.artPrompt=str(o.artPrompt,900);return x};
+  const mk=(type,parent,o,x,y,extra)=>{const id=uid(type[0]);S.items[id]=Object.assign({id,type,parent,name:str(o.name,60)||"Untitled",purpose:str(o.purpose,600),pip:str(o.pip,600),status:"idea",x:sn(x),y:sn(y),central:false,seed:"placeholder",src:null,img:null,notes:str(o.notes,1200)},type==="scene"?sceneX(o):{},o.style?{style:styleOf(o.style)}:{},extra||{});made[type]++;return id};
   const link=(a,b)=>{if(!a||!b||a===b||Object.values(S.links).some(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a)))return;const lid=uid("l");S.links[lid]={id:lid,a,b,oneway:false,guess:false,seed:null,fresh:true};nl++};
   const body=(did,d)=>{
     const keys={},ex=kidsR(did),oy=ex.length?Math.max(...ex.map(r=>r.y+r.h))+300:0;
     const tails=(Array.isArray(d.tails)?d.tails:[]).slice(0,12),rowH=260,cy=oy+((tails.length-1)/2)*rowH;
     const c=d.centre||d.center;let cid=null,left=60;
-    if(c){cid=mk("scene",did,c,0,cy,{central:true,artPrompt:str(c.artPrompt,900),notes:str(c.notes,600)||"Proposal by Claude."});if(c.key)keys[c.key]=cid}
+    if(d.style&&S.items[did]){const have=(S.items[did].style||[]).map(t=>t.text);S.items[did].style=(S.items[did].style||[]).concat(styleOf(d.style).filter(t=>!have.includes(t.text)))}
+    if(c){cid=mk("scene",did,c,0,cy,{central:true,notes:str(c.notes,600)||"Proposal by Claude."});if(c.key)keys[c.key]=cid}
     else{const e=Object.values(S.items).find(i=>i.parent===did&&i.central);if(e)cid=e.id}
     tails.forEach((t,i)=>{let prev=cid;(Array.isArray(t.scenes)?t.scenes:[]).slice(0,6).forEach((s,j)=>{if(left--<=0)return;
-      const id=mk("scene",did,s,(j+1)*300,oy+i*rowH,{artPrompt:str(s.artPrompt,900),notes:((t.type?"Tail: "+str(t.type,30)+(t.name?" ("+str(t.name,40)+")":"")+". ":"")+str(s.notes,600)+" Proposal by Claude.").trim()});
+      const id=mk("scene",did,s,(j+1)*300,oy+i*rowH,{notes:((t.type?"Tail: "+str(t.type,30)+(t.name?" ("+str(t.name,40)+")":"")+". ":"")+str(s.notes,600)+" Proposal by Claude.").trim()});
       if(s.key)keys[s.key]=id;link(prev,id);prev=id})});
     (Array.isArray(d.joins)?d.joins:[]).forEach(j=>{if(Array.isArray(j)&&keys[j[0]]&&keys[j[1]])link(keys[j[0]],keys[j[1]])});
   };
@@ -1402,7 +1407,7 @@ function growPrompt(it,size,dir){
   let ask,fmt;
   if(kind==="root"){ask=`Propose 1 new region (a big themed area). Give it about ${[3,4,6][size]} districts, name and purpose only for each.`;fmt='{"regions":[{"name":"","purpose":"","notes":"","districts":[{"name":"","purpose":"","notes":""}]}]}'}
   else if(kind==="region"){ask=`Propose ${[3,4,6][size]} districts for this region. Include a marketplace, a residential district and a governmental district, plus others that suit the region. Give each a name, a purpose, and notes on its look and feel (architecture, palette, props) so its scenes stay consistent. Do not make the scenes yet.`;fmt='{"districts":[{"name":"","purpose":"","notes":""}]}'}
-  else{ask=`Lay out this district: about ${n} scenes in total. ${GROW_RULES}`;fmt='{"centre":{"key":"c","name":"","purpose":"","pip":"","artPrompt":""},"tails":[{"type":"shop","name":"short tail name","scenes":[{"key":"a1","name":"","purpose":"","pip":"","artPrompt":""}]}],"joins":[["a1","b2"]]}'}
+  else{ask=`Lay out this district: about ${n} scenes in total. ${GROW_RULES}`;fmt='{"centre":{"key":"c","name":"","purpose":"","pip":"","artPrompt":"","shot":"wide","kind":"plaza","props":""},"tails":[{"type":"shop","name":"short tail name","scenes":[{"key":"a1","name":"","purpose":"","pip":"","artPrompt":"","shot":"close","kind":"lane","props":"","env":"ext"}]}],"joins":[["a1","b2"]],"style":["3 to 5 short style phrases for the whole district"]}'}
   return growContext(it)+(dir?"\nExtra direction from the user: "+dir:"")+"\n\n"+ask+"\nReply with JSON only, in exactly this shape: "+fmt;
 }
 function growHtml(it){
