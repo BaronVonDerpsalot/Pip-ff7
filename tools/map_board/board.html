@@ -1379,8 +1379,10 @@ function growApply(pid,spec){
     (Array.isArray(d.joins)?d.joins:[]).forEach(j=>{if(Array.isArray(j)&&keys[j[0]]&&keys[j[1]])link(keys[j[0]],keys[j[1]])});
   };
   const district=(rid,d)=>{const did=mk("district",rid,d,nextX(rid,120),0);if(d.tails||d.centre||d.center)body(did,d);return did};
-  if(spec.regions){if(kind!=="root")throw new Error("Regions go on the whole-plan level");spec.regions.slice(0,8).forEach(r=>{const rid=mk("region",null,r,nextX(null,120),0);(Array.isArray(r.districts)?r.districts:[]).slice(0,10).forEach(d=>district(rid,d))})}
-  else if(spec.districts){if(kind!=="region")throw new Error("Districts go inside a region");spec.districts.slice(0,10).forEach(d=>district(pid,d))}
+  const byName={},dl=(list)=>(Array.isArray(list)?list:[]).forEach(j=>{if(Array.isArray(j)&&byName[j[0]]&&byName[j[1]])link(byName[j[0]],byName[j[1]])});
+  const dists=(rid,arr,ex)=>{(Array.isArray(arr)?arr:[]).slice(0,10).forEach(d=>{byName[d.name]=district(rid,d)});dl(ex)};
+  if(spec.regions){if(kind!=="root")throw new Error("Regions go on the whole-plan level");spec.regions.slice(0,8).forEach(r=>{const rid=mk("region",null,r,nextX(null,120),0);dists(rid,r.districts,r.districtLinks)})}
+  else if(spec.districts){if(kind!=="region")throw new Error("Districts go inside a region");dists(pid,spec.districts,spec.districtLinks)}
   else if(spec.tails||spec.centre||spec.center){if(kind!=="district")throw new Error("A centre and tails go inside a district");body(pid,spec)}
   else throw new Error("Not a spec");
   return{made,links:nl};
