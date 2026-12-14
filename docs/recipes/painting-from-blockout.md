@@ -1,0 +1,33 @@
+# Recipe: paint a scene from a blockout (best known settings)
+
+The short version of the painting tests of 2026-12-13 and 2026-12-14. The full evidence, scripts and sheets are in `recipes/blockout.md` ("Painting test" and the rounds under it) and `tools/blockout/shape_test/`. Start here, go there for why. Rule of thumb from `CLAUDE.md`: Sonnet runs this; Opus only if the user asks for a redesign.
+
+## The setup that works
+- Model: FLUX.1 dev + Ghibli LoRA, 1344x768, about 24 s a painting on a 4090. No LoRA is muddy; "watercolour" kills the colour.
+- Guides: depth **and** edges, as two chained Union Pro 2.0 applies, strength 0.4 to 0.45 each (0.6 is stiff, 0.8 keeps the blockout look). Depth alone drops the composition. Blurring the depth (radius 4 to 6) gives more organic trees.
+- One layout for every camera: build one spec and change only `camera`. Never give each view its own scene id.
+- Camera: at least 3 to 5 m from the nearest prop, not at the exact centre of a fountain, a low street camera is fine. A close box that isn't recognisable gets repainted as something else.
+- People: never in the positive prompt; add them in the engine. Pip comes from the rig.
+
+## Keeping what each object is
+- Colour start image (`init` = the view's `color.png`) at denoise 0.9 keeps trees, barrels and benches in place. 0.95 loses it, 0.65 to 0.8 stays pale. It fights other worlds (swamp, snow, night stay sunny): use no start image for those.
+- Name the near objects in the prompt, awning words last, or the stripes jump onto the biggest box (the tree canopy).
+- Redux (style reference) is global: 0.3 to 0.5 carries palette and architecture between views; higher copies the reference's composition. It can't give one building its own identity.
+- Count check: SAM 3 on the pod (`sam_count.py`), then `reroll.py` until every projected spot has a mask. Compare at projected spots, not piece counts.
+
+## Editing a finished painting
+- FLUX Kontext (`flux1-dev-kontext_fp8_scaled`, no guides) is the tool for edits: banner to tree, snow, night with lamps all worked. Edit the object first, the weather after.
+- Inpainting with the blockout guides on repaints the box as a box; with guides at 0.15 it follows only the mask outline. The blockout shape has to be roughly right already.
+- Extra guides (grey shading, id image) don't help.
+
+## Shapes
+- Read well: oak, bench, large regular grids. 
+- Need a cue: shopfront and barn read as red-roofed cottages (give them a sign box, a big door, a different roof); stilts need water or a deck above them; a bridge needs water or a gap below.
+- The board's shape set (`tools/blockout/board_layout.js`, a copy of the planning board's code as of 2026-12-14) has these; the repo's `layout.js` does not yet. Merging the two is open work.
+
+## Doesn't work yet
+- Pan (four views round one point): the painter paints a high overview and the views don't join. Needs a reference from the same eye level, or no Redux.
+- Other base models: Qwen-Image 20B and Z-Image Turbo are the candidates, not run (`docs/plans/base-model-comparison-2026-12-13.md`).
+
+## Pods
+Every test cost 0.15 to 0.60 USD. Always under the watchdog; check `desiredStatus` is EXITED through GraphQL after (the status line lags). `recipes/runpod-killswitch.md`, `recipes/comfyui.md`.
