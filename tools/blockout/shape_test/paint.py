@@ -37,8 +37,13 @@ def wf(text, depth, edges, j, prefix):
         w["13"] = {"class_type": "LoadImage", "inputs": {"image": edges}}
         w["14"] = {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["8", 0], "negative": ["8", 1], "control_net": ["6", 0], "image": ["13", 0], "strength": es, "start_percent": 0.0, "end_percent": e, "vae": ["1", 2]}}
         last = "14"
+    lat = ["9", 0]
+    if j.get("init"):   # start from the blockout's colour render (img2img): every shape keeps its colour and meaning
+        w["30"] = {"class_type": "LoadImage", "inputs": {"image": j["_init_name"]}}
+        w["31"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["30", 0], "vae": ["1", 2]}}
+        lat = ["31", 0]
     w.update({"9": {"class_type": "EmptySD3LatentImage", "inputs": {"width": 1344, "height": 768, "batch_size": 1}},
-     "10": {"class_type": "KSampler", "inputs": {"model": ["2", 0], "positive": [last, 0], "negative": [last, 1], "latent_image": ["9", 0], "seed": j["seed"], "steps": j.get("steps", 28), "cfg": j.get("cfg", 1.0), "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+     "10": {"class_type": "KSampler", "inputs": {"model": ["2", 0], "positive": [last, 0], "negative": [last, 1], "latent_image": lat, "seed": j["seed"], "steps": j.get("steps", 28), "cfg": j.get("cfg", 1.0), "sampler_name": "euler", "scheduler": "simple", "denoise": j.get("denoise", 1.0)}},
      "11": {"class_type": "VAEDecode", "inputs": {"samples": ["10", 0], "vae": ["1", 2]}},
      "12": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": prefix}}})
     return w
@@ -49,6 +54,7 @@ for j in json.load(open(jobs_f)):
     sc = j["scene"]
     if sc not in ups:
         ups[sc] = (upload(f"{rd}/{sc}/depth.png", f"{sc}_depth.png"), upload(f"{rd}/{sc}/edges.png", f"{sc}_edges.png"))
+    if j.get("init"): j["_init_name"] = upload(j["init"], os.path.basename(j["init"]).replace(".png", "") + "_" + sc + ".png")
     if j.get("ref"): j["_ref_name"] = upload(j["ref"], os.path.basename(j["ref"]))
     text = j.get("prompt") or PR[sc]
     if j.get("suffix", True): text += ". " + SUFFIX
