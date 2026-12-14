@@ -45,6 +45,9 @@ Images cost quota: keep images you read small. Downscale or crop them (a long si
 - When several jobs run, hold their results and send one grouped summary: Needs you, Done, Failed, Still working.
 - While the user is away, hold everything for that summary. Anything that needs him goes out at once.
 
+### Review packs
+- When the user says anything like "let's review", "I want to go through what's changed", "check the recent work with me" or "time to test", run `recipes/review-pack.md`: pack what awaits his eye into one brief for a fresh chat, and process the result block he pastes back. He never has to remember a command.
+
 ### Reflect
 - Run `/reflect` when a piece of work finishes only if it hit something new: a new tool, service or pipeline, a refusal or workaround, a redo, a correction from the user, or a gotcha not already in `docs/recipes/`. Skip it after clean recipe re-runs and report-only work.
 - Recipe gotchas and wins go straight in, and each is listed in the next summary so the user can veto it. Anything touching `DECISIONS.md` or `CLAUDE.md` needs his yes first.
