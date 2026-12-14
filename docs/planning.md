@@ -40,6 +40,8 @@ Images cost quota: keep images you read small. Downscale or crop them (a long si
 ### Grouping work
 - Group related work into one thread or session. Run several in parallel only when their jobs are independent.
 - Batches: one thread per Linear Area label, taking the issues owned by Code, in milestone order.
+- Unattended or overnight work: prefer a few big threads over many small ones. Every new thread re-reads `CLAUDE.md`, `planning.md` and the recipes, so ten small threads cost far more quota than the same work in a few long ones. Use one thread per Linear Area, each working through its Code-owned issues in milestone order, and cap the number of threads (three or four).
+- Before the user leaves, list the threads and what each will take, and get his confirmation. Run threads in parallel only for truly independent jobs.
 
 ### Reporting
 - When several jobs run, hold their results and send one grouped summary: Needs you, Done, Failed, Still working.
