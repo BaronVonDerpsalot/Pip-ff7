@@ -31,3 +31,8 @@ The short version of the painting tests of 2026-12-13 and 2026-12-14. The full e
 
 ## Pods
 Every test cost 0.15 to 0.60 USD. Always under the watchdog; check `desiredStatus` is EXITED through GraphQL after (the status line lags). `recipes/runpod-killswitch.md`, `recipes/comfyui.md`.
+
+## Base model (bake-off 2026-12-14; numbers in `blockout.md`)
+- FLUX.1 dev + Ghibli-Art LoRA + Union Pro 2.0 (depth and edges, soft guides) stays the painter. Qwen-Image 20B was rejected (aligned only when it copies the blockout flat; painterly only when it ignores the layout) and Z-Image Turbo was rejected (muddy look, painted people in). Their files were deleted from the volume (Qwen) or are surplus (Z-Image).
+- Ghibli LoRAs for other bases live outside git, in the project files: Ghiblioror for Qwen (`6.safetensors`, 236 MB) and one for FLUX.2 klein 9B (`Ghibli_style_Flux 9B.safetensors`, 166 MB). FLUX.2 klein 9B is the next candidate: its weights are gated, and for control only RefControl depth and canny LoRAs (reference plus depth map, trained mostly on people) exist, not a depth and edge control net.
+- Repainting finished 3D renders (Meshy NPCs) with FLUX, guided by depth and edges taken from the render, is the next test; birefnet and moge were deleted from the volume (SAM 3 and Depth Anything V2 remain), re-download only if needed.
