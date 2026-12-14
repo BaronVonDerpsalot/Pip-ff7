@@ -33,10 +33,10 @@ func _ready() -> void:
 			node.scale = Vector3.ONE * s
 			node.position = Vector3(-box.get_center().x * s, -box.position.y * s, -box.get_center().z * s)
 			if repainted:
-				_skin(node, load(C + id + "/repaint/" + id + "_repaint.png") as Texture2D)
+				_skin(node, load(C + id + "/repaint/" + id + "_repaint_i2i.png") as Texture2D)
 			_play_first(node)
 			var label := Label3D.new()
-			label.text = "%s (%s)" % [CAST[i][0], "repainted" if repainted else "original"]
+			label.text = "%s (%s)" % [CAST[i][0], "repainted, img2img" if repainted else "original"]
 			label.font_size = 28
 			label.pixel_size = 0.004
 			label.modulate = Color(0.15, 0.1, 0.1)
