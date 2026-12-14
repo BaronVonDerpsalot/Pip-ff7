@@ -106,7 +106,7 @@
     // props
     // generic building blocks, same syntax as the board: block WxDxH, cyl WxH (W = diameter), roof WxDxH (gable, ridge along W),
     // each with optional @x:z (place; relative to the prop's spot inside a recipe) and ^y (lift)
-    const SHAPE_RE = /^(block|cyl|roof)\s+(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*[x×]\s*(\d+(?:\.\d+)?))?(?:\s*@\s*(-?\d+(?:\.\d+)?)\s*:\s*(-?\d+(?:\.\d+)?))?(?:\s*\^\s*(\d+(?:\.\d+)?))?$/;
+    const SHAPE_RE = /^(block|cyl|roof)\s+(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*[x×]\s*(\d+(?:\.\d+)?))?(?:\s*@\s*(-?\d+(?:\.\d+)?)\s*:\s*(-?\d+(?:\.\d+)?))?(?:\s*\^\s*(\d+(?:\.\d+)?))?(?:\s+(row|grid)\s+(\d+(?:\s*[x×]\s*\d+)?)\s+step\s+(\d+(?:\.\d+)?)(?:\s+turn\s+(-?\d+(?:\.\d+)?))?)?$/;
     const custom = input.custom || {};                                  // named recipes: {shed: "block 3x2.5x2; roof 3.6x3x1.2 ^2"}
     const parseShapes = t => String(t).split(/[,;\n]/).map(x => x.trim().toLowerCase().match(SHAPE_RE)).filter(Boolean);
     const text0 = (input.props && input.props.trim()) ? input.props : DEFAULT_PROPS[kind];
@@ -124,11 +124,24 @@
       }
       return null;
     };
+    const putOne = (m, ox, oz, yw, noOff) => {
+      const a = +m[2], b = +m[3], c = m[4] ? +m[4] : null, x = r1(ox + (noOff || !m[5] ? 0 : +m[5])), z = r1(oz + (noOff || !m[6] ? 0 : +m[6])), y = m[7] ? +m[7] : 0;
+      if (m[1] === "block") add({ role: "block", x, z, y, yaw: yw || 0, w: a, d: b, h: c == null ? 1.5 : c });
+      else if (m[1] === "cyl") add({ role: "block", shape: "cyl", x, z, y, yaw: yw || 0, w: a, d: a, h: b });
+      else add({ role: "roof", shape: "gable", x, z, y, yaw: yw || 0, w: a, d: b, h: c == null ? 1.5 : c });
+    };
+    /* repeat (ported from the board): 'row N step S' or 'grid CxR step S' [turn DEG], centred on the shape's position (scene centre when no @) */
     const putShape = (m, ox, oz) => {
-      const a = +m[2], b = +m[3], c = m[4] ? +m[4] : null, x = r1(ox + (m[5] ? +m[5] : 0)), z = r1(oz + (m[6] ? +m[6] : 0)), y = m[7] ? +m[7] : 0;
-      if (m[1] === "block") add({ role: "block", x, z, y, w: a, d: b, h: c == null ? 1.5 : c });
-      else if (m[1] === "cyl") add({ role: "block", shape: "cyl", x, z, y, w: a, d: a, h: b });
-      else add({ role: "roof", shape: "gable", x, z, y, w: a, d: b, h: c == null ? 1.5 : c });
+      if (!m[8]) return putOne(m, ox, oz, 0, false);
+      const cs = String(m[9]).split(/[x×]/).map(s => Math.max(1, Math.round(+s.trim())));
+      const cols = Math.min(m[8] === "row" ? 40 : 20, cs[0]);
+      const rows = m[8] === "row" ? 1 : Math.max(1, Math.min(20, cs[1] || cs[0], Math.floor(200 / cols)));
+      const step = +m[10], turn = m[11] ? +m[11] : 0;
+      const cx = ox + (m[5] ? +m[5] : 0), cz = oz + (m[6] ? +m[6] : 0);
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const r = rotY((i - (cols - 1) / 2) * step, (j - (rows - 1) / 2) * step, turn);
+        putOne(m, cx + r[0], cz + r[1], turn, true);
+      }
     };
     wants.forEach(([kindName, count]) => {
       if (custom[kindName]) { for (let i = 0; i < count; i++) { const p = spot(0.25, 0.8, 1.2, 2.6); if (!p) continue; parseShapes(custom[kindName]).forEach(m => putShape(m, p.x, p.z)); } return; }
@@ -189,7 +202,7 @@
         if (kindName === "hut") { const p = spot(0.45, 0.85, 1.4, 2.6); if (!p) continue; add({ role: "wall", x: p.x, z: p.z, w: 3.2, d: 3.0, h: 2.2, yaw: r1(rand() * 90) }); add({ role: "roof", shape: "gable", x: p.x, y: 2.2, z: p.z, w: 3.6, d: 3.5, h: 1.4, yaw: 0 }); continue; }
       }
     });
-    shapes.forEach(m => { if (m[5] === undefined) { const p = spot(0.0, 0.75, 0.8, Math.max(+m[2], +m[3]) / 2 + 0.4); if (!p) return; putShape(m, p.x, p.z); } else putShape(m, 0, 0); });
+    shapes.forEach(m => { if (m[5] === undefined && !m[8]) { const p = spot(0.0, 0.75, 0.8, Math.max(+m[2], +m[3]) / 2 + 0.4); if (!p) return; putShape(m, p.x, p.z); } else putShape(m, 0, 0); });
     // huts need matching roof yaw: fix up after the fact
     for (let i = 0; i < boxes.length - 1; i++) if (boxes[i].role === "wall" && boxes[i + 1].shape === "gable" && boxes[i].w === 3.2) boxes[i + 1].yaw = boxes[i].yaw;
 
