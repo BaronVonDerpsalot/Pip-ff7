@@ -29,6 +29,8 @@ func _ready() -> void:
 			close = true
 		if a.begins_with("only="):
 			only = a.substr(5)
+	if DisplayServer.get_name() == "headless":
+		return  # needs a real renderer to read pixels back; the smoke test only opens the scene
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = SIZE
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -37,6 +39,8 @@ func _ready() -> void:
 			var p := "res://assets/creatures/%s/trial/%s_%s.png" % [n, n, tag]
 			if FileAccess.file_exists(p):
 				var img := Image.load_from_file(p)
+				if img == null:
+					continue
 				img.generate_mipmaps()
 				tex_over["%s_%s" % [n, tag]] = ImageTexture.create_from_image(img)
 	_define()
