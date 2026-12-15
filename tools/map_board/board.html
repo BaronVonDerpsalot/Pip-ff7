@@ -1919,9 +1919,10 @@ function setView(v){
 function saveShot(){
   const c=ed.cam,f=vecs(c).f,dist=clamp(ed.distGuess||20,6,90),t=[0,1,2].map(i=>r3(c.pos[i]+f[i]*dist));
   const it=ed.it;snap();const cu={pitch:r3(c.pitch),yaw:r3(((c.yaw%360)+540)%360-180),dist:r3(dist),fov:r3(c.fov),target:t,near:r3(Math.max(.5,dist-26)),far:r3(dist+70)};
-  const fit=fitRange(fromSpec(Object.assign({},cu,{target:t})),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}
+  const old=it.bo&&it.bo.cam&&it.bo.cam.custom,keep=old&&old.near!=null&&old.far!=null; /* a range you set (or fitted) before stays; only a first save fits */
+  if(keep){cu.near=old.near;cu.far=old.far}else{const fit=fitRange(fromSpec(Object.assign({},cu,{target:t})),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}}
   (it.bo=it.bo||{}).cam={custom:cu};
-  save();ed.need=true;toast("Saved as this scene's painting camera");say("Shot saved with depth range "+cu.near+" to "+cu.far+" m, fitted to what the camera sees.")
+  save();ed.need=true;toast("Saved as this scene's painting camera");say("Shot saved. Depth range "+cu.near+" to "+cu.far+" m "+(keep?"kept as you set it":"fitted to what the camera sees")+"; press Fit depth to refit for this view.")
 }
 
 /* ---------- panels ---------- */
