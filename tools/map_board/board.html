@@ -600,7 +600,7 @@ html,body,#app,#main,#stage{overflow:clip}
   <button class="bb" id="bedWalk" title="Draw where Pip can walk, with holes around blockers">Walk area</button>
   <button class="bb" id="bedPip" title="Drop a Pip-sized stand-in into the scene">Pip</button>
   <span class="sep"></span>
-  <button class="bb" id="bedExpJson">Export JSON</button><button class="bb" id="bedImp">Import</button><button class="bb" id="bedExpDepth" title="1344x768 depth image of the active shot's camera">Export depth</button><button class="bb" id="bedExpAll" title="A depth image for every shot">All shots</button>
+  <button class="bb" id="bedExpJson">Export JSON</button><button class="bb" id="bedImp">Import</button><button class="bb" id="bedExpDepth" title="1344x768 depth image of the active shot's camera">Export depth</button><button class="bb" id="bedExpObj" title="The whole blockout as a mesh Godot can import, with rough and extra shapes included">Export OBJ</button><button class="bb" id="bedExpAll" title="A depth image for every shot">All shots</button>
   <button class="bb" id="bedClose" style="font-weight:700">Done</button>
   <input type="file" id="bedFile" accept=".json,application/json" style="display:none">
  </div>
@@ -1708,6 +1708,81 @@ const curShot=()=>ed.shotIdx||0;
 function shotCamOf(i){const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,camOf(i));return s.camera}
 function shotCam(){return shotCamOf(curShot())}
 
+/* ---------- extended shapes and deformation (cone, dome, clump, stairs, wedge, arch; rough, taper, lean, twist, bulge) ----------
+   The board's facesOf only knows box, cyl, ellipse and gable. Anything else, or any deformation, is built here as triangles.
+   render.gd does not draw these yet: use Export depth (drawn here) or Export OBJ (a mesh Godot can import). */
+const EXT_SHAPES=["cone","dome","clump","stairs","wedge","arch"];
+const SHAPE_LIST=["box","cyl","ellipse","gable"].concat(EXT_SHAPES);
+function hash3(x,y,z,sd){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1274126177)+Math.imul(sd|0,2147483629))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967295*2-1}
+function vnoise(x,y,z,sd){
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),f=t=>t*t*(3-2*t),xf=f(x-xi),yf=f(y-yi),zf=f(z-zi),L=(a,b,t)=>a+(b-a)*t,H=(a,b,c)=>hash3(xi+a,yi+b,zi+c,sd);
+  return L(L(L(H(0,0,0),H(1,0,0),xf),L(H(0,1,0),H(1,1,0),xf),yf),L(L(H(0,0,1),H(1,0,1),xf),L(H(0,1,1),H(1,1,1),xf),yf),zf);
+}
+const needsExt=b=>EXT_SHAPES.includes(b.shape)||b.rough>0||!!b.taper||!!b.lean||!!b.twist||!!b.bulge||((b.shape==="cyl"||b.shape==="ellipse")&&b.top!=null&&b.top!==1);
+function localTris(b){
+  const T=[],hw=b.w/2,hd=b.d/2,h=b.h,rough=b.rough!=null?b.rough:(b.shape==="clump"?.35:0),sz=Math.max(.15,b.roughSize||(b.shape==="clump"?Math.max(.8,Math.min(b.w,b.d)/3):1));
+  const deformed=rough>0||b.taper||b.lean||b.twist||b.bulge,step=deformed?Math.max(.25,sz/1.5):1e9,seg=len=>clamp(Math.ceil(len/step),deformed?4:1,16);
+  const tri=(a,c,d)=>T.push([a,c,d]),quad=(a,c,d,e)=>{tri(a,c,d);tri(a,d,e)};
+  const grid=(na,nb,P)=>{for(let i=0;i<na;i++)for(let j=0;j<nb;j++)quad(P(i/na,j/nb),P((i+1)/na,j/nb),P((i+1)/na,(j+1)/nb),P(i/na,(j+1)/nb))};
+  const L=(a,c,t)=>a+(c-a)*t;
+  const boxT=(x0,x1,y0,y1,z0,z1)=>{
+    const nx=seg(x1-x0),ny=seg(y1-y0),nz=seg(z1-z0);
+    grid(nx,nz,(u,v)=>[L(x0,x1,u),y1,L(z0,z1,v)]);
+    grid(nx,ny,(u,v)=>[L(x0,x1,u),L(y0,y1,v),z1]);grid(nx,ny,(u,v)=>[L(x1,x0,u),L(y0,y1,v),z0]);
+    grid(nz,ny,(u,v)=>[x1,L(y0,y1,v),L(z1,z0,u)]);grid(nz,ny,(u,v)=>[x0,L(y0,y1,v),L(z0,z1,u)]);
+  };
+  const lathe=(rx,rz,topF,hh,capTop)=>{
+    const S=clamp(Math.ceil(Math.PI*(rx+rz)/step),b.shape==="ellipse"?24:12,36),R=seg(hh);
+    const P=(a,t)=>{const r=L(1,topF,t);return[rx*r*Math.cos(a),hh*t,rz*r*Math.sin(a)]};
+    for(let i=0;i<S;i++)for(let j=0;j<R;j++){const a0=i/S*6.2832,a1=(i+1)/S*6.2832,t0=j/R,t1=(j+1)/R;quad(P(a0,t0),P(a1,t0),P(a1,t1),P(a0,t1))}
+    if(capTop&&topF>0.001)for(let i=0;i<S;i++){const a0=i/S*6.2832,a1=(i+1)/S*6.2832;tri([0,hh,0],P(a1,1),P(a0,1))}
+  };
+  const sphere=(rx,rz,y0,hh,phiLo)=>{
+    const S=clamp(Math.ceil(Math.PI*(rx+rz)/step),12,32),R=Math.max(5,Math.min(12,seg(hh)+2));
+    const P=(a,u)=>{const ph=L(phiLo,Math.PI/2,u);return[rx*Math.cos(a)*Math.cos(ph),y0+hh*(phiLo<0?(1+Math.sin(ph))/2:Math.sin(ph)),rz*Math.sin(a)*Math.cos(ph)]};
+    for(let i=0;i<S;i++)for(let j=0;j<R;j++){const a0=i/S*6.2832,a1=(i+1)/S*6.2832,u0=j/R,u1=(j+1)/R;quad(P(a0,u0),P(a1,u0),P(a1,u1),P(a0,u1))}
+  };
+  switch(b.shape){
+    case"box":boxT(-hw,hw,0,h,-hd,hd);break;
+    case"cyl":case"ellipse":lathe(hw,hd,b.top!=null?b.top:1,h,true);break;
+    case"cone":lathe(hw,hd,b.top!=null?b.top:0,h,true);break;
+    case"dome":sphere(hw,hd,0,h,0);break;
+    case"clump":sphere(hw,hd,0,h,-Math.PI/2);break;
+    case"stairs":{const n=clamp(Math.round(b.steps||5),2,24);for(let j=0;j<n;j++)boxT(-hw,hw,0,(j+1)*h/n,hd-(j+1)*b.d/n,hd-j*b.d/n);break}
+    case"wedge":{const nz=seg(b.d),nx=seg(b.w);grid(nx,nz,(u,v)=>{const z=L(hd,-hd,v);return[L(-hw,hw,u),h*(hd-z)/b.d,z]});
+      grid(nx,seg(h),(u,v)=>[L(-hw,hw,u),L(0,h,v),-hd]);
+      const ns=seg(b.d);for(let k=0;k<ns;k++){const z0=L(hd,-hd,k/ns),z1=L(hd,-hd,(k+1)/ns),y0=h*(hd-z0)/b.d,y1=h*(hd-z1)/b.d;
+        quad([hw,0,z0],[hw,0,z1],[hw,y1,z1],[hw,y0,z0]);quad([-hw,0,z1],[-hw,0,z0],[-hw,y0,z0],[-hw,y1,z1])}
+      break}
+    case"arch":{const pw=Math.max(.25,b.w*.2),lh=Math.max(.3,h*.22);boxT(-hw,-hw+pw,0,h-lh,-hd,hd);boxT(hw-pw,hw,0,h-lh,-hd,hd);boxT(-hw,hw,h-lh,h,-hd,hd);break}
+    case"gable":{const A=[-hw,0,-hd],B=[hw,0,-hd],C=[hw,0,hd],D=[-hw,0,hd],R1=[-hw,h,0],R2=[hw,h,0];quad(D,C,R2,R1);quad(B,A,R1,R2);tri(C,B,R2);tri(A,D,R1);break}
+    default:boxT(-hw,hw,0,h,-hd,hd);
+  }
+  if(!deformed)return T;
+  const amp=rough*sz*.6,sharp=b.sharp||0,sd=b.seed||0,tw=(b.twist||0)*DEG,tp=b.taper||0,bg=b.bulge||0,ln=b.lean||0;
+  return T.map(t=>t.map(v=>{
+    let[x,y,z]=v;
+    if(rough>0){
+      const n1=vnoise(x/sz,y/sz,z/sz,sd),n2=vnoise(x*2/sz,y*2/sz,z*2/sz,sd+17)*.5,n=(n1+n2)/1.5,r=1-2*Math.abs(n),m=n+(r-n)*sharp;
+      let dx=x,dy=y-h/2,dz=z;const dl=Math.hypot(dx,dy,dz)||1;x+=dx/dl*m*amp;y+=dy/dl*m*amp;z+=dz/dl*m*amp;
+    }
+    const tt=h>0?clamp(y/h,0,1):0,sc=(1-tp*tt)*(1+bg*Math.sin(Math.PI*tt));x*=sc;z*=sc;
+    if(tw){const a=tw*tt,c=Math.cos(a),sn=Math.sin(a),nx=x*c+z*sn,nz=-x*sn+z*c;x=nx;z=nz}
+    x+=ln*tt;return[x,y,z];
+  }));
+}
+function facesExt(b){
+  if(!needsExt(b))return PipBlockout.facesOf(b);
+  const yaw=b.yaw||0,out=[];
+  localTris(b).forEach(t=>{
+    const w=t.map(v=>{const r=rotY(v[0],v[2],yaw);return[b.x+r[0],b.y+v[1],b.z+r[1]]}),
+      e1=[w[1][0]-w[0][0],w[1][1]-w[0][1],w[1][2]-w[0][2]],e2=[w[2][0]-w[0][0],w[2][1]-w[0][1],w[2][2]-w[0][2]],
+      n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],m=Math.hypot(...n);
+    if(m<1e-9)return;out.push({v:w,n:[n[0]/m,n[1]/m,n[2]/m],role:b.role});
+  });
+  return out;
+}
+
 /* ---------- mesh: triangles from the board's own facesOf, so the editor shows exactly the sketch's shapes ---------- */
 const pipH=()=>{const sh=curShot()?(boo().shots||[])[curShot()-1]:null;return sh&&sh.pipH!=null?sh.pipH:ed.spec.pip.h};
 function setPipH(v){if(curShot()===0||!ed.spec.pip){ed.spec.pip.h=v}else{boo().shots[curShot()-1].pipH=v}}
@@ -1718,7 +1793,7 @@ function buildMesh(){
   const add=(b,idx)=>{
     let col=hex(COLORS[b.role]||"#cccccc");
     if(sel.has(idx))col=col.map((c,i)=>c*.45+[1,.55,.15][i]*.55);else if(hv===idx)col=col.map(c=>Math.min(1,c*.8+.2));
-    PipBlockout.facesOf(b).forEach(f=>{for(let k=1;k<f.v.length-1;k++){const t=[f.v[0],f.v[k],f.v[k+1]];t.forEach(P=>out.push(P[0],P[1],P[2],f.n[0],f.n[1],f.n[2],col[0],col[1],col[2]));tris.push({a:t[0],b:t[1],c:t[2],i:idx})}});
+    facesExt(b).forEach(f=>{for(let k=1;k<f.v.length-1;k++){const t=[f.v[0],f.v[k],f.v[k+1]];t.forEach(P=>out.push(P[0],P[1],P[2],f.n[0],f.n[1],f.n[2],col[0],col[1],col[2]));tris.push({a:t[0],b:t[1],c:t[2],i:idx})}});
   };
   ed.spec.boxes.forEach((b,i)=>add(b,i));cleanCount=out.length/9;
   if(ed.spec.pip)pipBoxes(Object.assign({},ed.spec.pip,{h:pipH()})).forEach(b=>add(b,-1));
@@ -1846,7 +1921,7 @@ function onDown(e){
   const hit=pick(mx,my);
   if(!hit){if(!e.shiftKey&&ed.sel.size){ed.sel.clear();dirtyAll()}return}
   if(e.ctrlKey||e.metaKey||e.shiftKey&&ed.tool!=="move"){if(ed.sel.has(hit.i))ed.sel.delete(hit.i);else ed.sel.add(hit.i)}
-  else if(!ed.sel.has(hit.i))ed.sel=new Set([hit.i]);
+  else if(!ed.sel.has(hit.i)){const g=hit.i>=0&&!e.altKey&&ed.spec.boxes[hit.i].grp;ed.sel=new Set(g?ed.spec.boxes.map((b,i)=>b.grp===g?i:-9).filter(i=>i>=0):[hit.i])}
   dirtyAll();startDrag(e,hit);
 }
 function onMove(e){
@@ -1879,6 +1954,7 @@ function onKey(e){
   if(mod&&e.code==="KeyZ"){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&e.code==="KeyY"){e.preventDefault();redo();return}
   if(mod&&e.code==="KeyD"){e.preventDefault();dup();return}
+  if(mod&&e.code==="KeyG"){e.preventDefault();e.shiftKey?ungroupSel():groupSel();return}
   if(ed.walk){
     if(e.code==="Enter"){closeRing();return}
     if(e.code==="Escape"){if(ed.drawing){ed.drawing=null;ed.need=true}else setWalk(false);return}
@@ -2071,17 +2147,39 @@ function listHtml(){
   return h;
 }
 function num(i,f,v,title){return`<label title="${title||f}">${f}</label><input type="number" step="0.1" data-n="${f}" data-i="${i}" data-live="1" value="${r3(v)}">`}
+const DEFORM_FIELDS=[["rough",0,1,.05,0,"how rough the surface is: 0 smooth, 1 very rough"],["roughSize",.1,6,.1,1,"size of the lumps, metres"],["sharp",0,1,.05,0,"0 soft lumps, 1 spiky"],["taper",-1,1,.05,0,"narrower (positive) or wider (negative) toward the top"],["lean",-6,6,.1,0,"how far the top leans sideways, metres"],["twist",-180,180,5,0,"turn of the top against the bottom, degrees"],["bulge",-1,1,.05,0,"belly in the middle (positive) or pinched (negative)"],["seed",0,999,1,0,"changes the random pattern"]];
+const defOf=(b,f)=>f==="rough"&&b.rough==null&&b.shape==="clump"?.35:f==="sharp"&&b.sharp==null&&b.shape==="clump"?0:(b[f]!=null?b[f]:DEFORM_FIELDS.find(x=>x[0]===f)[4]);
+const selIdx=()=>[...ed.sel].filter(i=>i>=0);
+function deformHtml(bs){
+  const b=ed.spec.boxes[bs[0]];
+  return`<details open><summary>Deformation${bs.length>1?" ("+bs.length+" objects)":""}</summary><div class="g">${DEFORM_FIELDS.map(([f,lo,hi,st,df,tt])=>`<label title="${tt}">${f}</label><input type="number" data-d="${f}" min="${lo}" max="${hi}" step="${st}" data-live="1" value="${r3(defOf(b,f))}">`).join("")}<button class="bb full" id="bedReroll">Re-roll the pattern</button></div></details>`;
+}
+function copiesHtml(){
+  const c=ed.copyCfg=ed.copyCfg||{mode:"row",n:4,sp:2,rows:2,jit:0,vs:15,vt:20,vl:.3,vr:.1};const o=(v,l)=>`<option value="${v}"${c.mode===v?" selected":""}>${l}</option>`,f=(k,l,st,tt)=>`<label title="${tt||l}">${l}</label><input type="number" data-c="${k}" step="${st}" value="${c[k]}">`;
+  return`<details><summary>Copies and variation</summary><div class="g"><label>pattern</label><select data-c="mode">${o("row","Row")}${o("grid","Grid")}${o("ring","Ring round it")}</select>${f("n","count",1)}${f("rows","rows (grid)",1)}${f("sp","spacing / radius m",.25)}${f("jit","jitter m",.1)}<button class="bb full" id="bedMakeCopies">Make copies</button>
+  <button class="bb" id="bedMirX" title="A mirrored copy across the selection's centre, left to right">Mirror copy L/R</button><button class="bb" id="bedMirZ" title="A mirrored copy front to back">Mirror copy F/B</button>
+  ${f("vs","size ±%",5)}${f("vt","turn ±°",5)}${f("vl","lean ± m",.1)}${f("vr","rough ±",.05)}<button class="bb full" id="bedVary">Randomise the selection</button></div></details>`;
+}
+function placeHtml(){return`<details><summary>Placement</summary><div class="g"><button class="bb" data-pl="centre" title="Turn the front toward the scene centre">Face centre</button><button class="bb" data-pl="camera">Face camera</button><button class="bb" data-pl="path" title="Turn toward the nearest path">Face path</button><button class="bb" data-pl="ground">Drop to ground</button><button class="bb" data-pl="spread" title="Push overlapping objects apart">Avoid overlaps</button><button class="bb" data-pl="line" title="Space evenly between the two ends">Distribute</button></div></details>`}
+function groupHtml(bs){const gs=new Set(bs.map(i=>ed.spec.boxes[i].grp).filter(Boolean));return`<div class="row" style="display:flex;gap:6px;margin:0 0 8px"><button class="bb" id="bedGroup"${bs.length<2?" disabled":""}>Group</button><button class="bb" id="bedUngroup"${gs.size?"":" disabled"}>Ungroup</button><button class="bb" id="bedSaveProp" title="Keep this selection on the shelf as a reusable prop">Save as prop</button></div>`}
+function shelfHtml(){
+  const sh=[["box","Box"],["cyl","Cylinder"],["cone","Cone"],["dome","Dome"],["clump","Clump"],["stairs","Stairs"],["wedge","Ramp"],["arch","Gate"],["gable","Roof"]],pr=["tree","pine","bush","rock","house","stall"].concat(loadProps().map((p,i)=>"saved:"+i));
+  return`<details open><summary>Add</summary><div class="g" style="grid-template-columns:1fr 1fr 1fr">${sh.map(([k,l])=>`<button class="bb" data-add="${k}">${l}</button>`).join("")}</div></details>
+  <details open><summary>Prop shelf</summary><div class="g" style="grid-template-columns:1fr 1fr 1fr">${pr.map(k=>k.startsWith("saved:")?`<button class="bb" data-prop="${k}" title="A prop you saved">${esc(loadProps()[+k.slice(6)].name)}</button>`:`<button class="bb" data-prop="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div></details>`;
+}
 function inspHtml(){
   if(ed.walk)return walkHtml();
-  const bs=[...ed.sel].filter(i=>i>=0);
-  if(ed.sel.size===0)return`<p class="hint">Nothing selected. Click an object or pick one from the list. Double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
-  if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip,ov=curShot()&&pipH()!==p.h,sn=shotsAll()[curShot()].name;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",pipH(),"height in metres, for the "+sn+" shot")}${curShot()?`<button class="bb full" id="bedPipDef">Use the scene's ${p.h} m in this shot</button>`:""}</div></details><p class="hint">${curShot()?"Height for the "+esc(sn)+" shot (the scene's default is "+p.h+" m)":"Scene default height. Other shots can override it."}. Saved per scene and per shot so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
-  if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p><p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
+  const bs=selIdx();
+  if(ed.sel.size===0)return`${shelfHtml()}<p class="hint">Nothing selected. Click an object or pick one from the list. Alt-click picks one part of a group; double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
+  if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip,sn=shotsAll()[curShot()].name;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",pipH(),"height in metres, for the "+sn+" shot")}${curShot()?`<button class="bb full" id="bedPipDef">Use the scene's ${p.h} m in this shot</button>`:""}</div></details><p class="hint">${curShot()?"Height for the "+esc(sn)+" shot (the scene's default is "+p.h+" m)":"Scene default height. Other shots can override it."}. Saved per scene and per shot so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
+  if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p>${groupHtml(bs)}${deformHtml(bs)}${placeHtml()}${copiesHtml()}<p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
   const b=ed.spec.boxes[bs[0]],i=bs[0],opt=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
-  return`<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
-  <details open><summary>Shape</summary><div class="g"><label>shape</label><select data-f="shape" data-i="${i}">${opt(SHAPES,b.shape)}</select><label>role</label><select data-f="role" data-i="${i}">${opt(ROLES,b.role)}</select></div></details>
-  <details open><summary>Identity and tags</summary><div class="g"><label>name</label><input data-f="name" data-i="${i}" data-live="1" value="${esc(b.name||"")}" placeholder="${esc(b.role)}"><label>tags</label><input data-f="tags" data-i="${i}" data-live="1" value="${esc((b.tags||[]).join(", "))}" placeholder="walkable, hero-prop"><div class="full hint">${TAGS.map(t=>`<a href="#" data-tag="${t}" style="margin-right:6px">${t}</a>`).join("")}</div><label>locked</label><input type="checkbox" data-f="locked" data-i="${i}"${b.locked?" checked":""} style="width:auto"></div></details>
-  <p class="hint">id ${esc(b.oid||"(set on first edit)")}</p>`;
+  const extra=(b.shape==="cyl"||b.shape==="ellipse"||b.shape==="cone"?`<label title="top width as a fraction of the bottom: 1 straight, 0 a point">top</label><input type="number" data-d="top" min="0" max="2" step="0.05" data-live="1" value="${b.top!=null?b.top:(b.shape==="cone"?0:1)}">`:"")+(b.shape==="stairs"?`<label>steps</label><input type="number" data-d="steps" min="2" max="24" step="1" data-live="1" value="${b.steps||5}">`:"");
+  return`${groupHtml(bs)}<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
+  <details open><summary>Shape</summary><div class="g"><label>shape</label><select data-f="shape" data-i="${i}">${opt(SHAPE_LIST,b.shape)}</select><label>role</label><select data-f="role" data-i="${i}">${opt(ROLES,b.role)}</select>${extra}</div></details>
+  ${deformHtml(bs)}${placeHtml()}${copiesHtml()}
+  <details><summary>Identity and tags</summary><div class="g"><label>name</label><input data-f="name" data-i="${i}" data-live="1" value="${esc(b.name||"")}" placeholder="${esc(b.role)}"><label title="Words for the painting prompt, e.g. a large leafy oak">prompt hint</label><input data-f="hint" data-i="${i}" data-live="1" value="${esc(b.hint||"")}" placeholder="large leafy oak"><label>tags</label><input data-f="tags" data-i="${i}" data-live="1" value="${esc((b.tags||[]).join(", "))}" placeholder="walkable, hero-prop"><div class="full hint">${TAGS.map(t=>`<a href="#" data-tag="${t}" style="margin-right:6px">${t}</a>`).join("")}</div><label title="The painting should make this look right">hero prop</label><input type="checkbox" data-f="hero" data-i="${i}"${b.hero?" checked":""} style="width:auto"><label>locked</label><input type="checkbox" data-f="locked" data-i="${i}"${b.locked?" checked":""} style="width:auto"></div></details>
+  <p class="hint">id ${esc(b.oid||"(set on first edit)")}${b.grp?" · group "+esc(b.grp):""}</p>`;
 }
 function refreshPanels(){
   if(ed.listDirty){$$("#bedList").innerHTML=listHtml();ed.listDirty=false}
@@ -2090,6 +2188,81 @@ function refreshPanels(){
     if(!inInsp||ed.forceInsp){$$("#bedInsp").innerHTML=inspHtml();bindInsp();ed.inspDirty=false;ed.forceInsp=false}else ed.inspDirty=false;
   }
 }
+/* ---------- bulk actions on the selection ---------- */
+function eachSel(fn){selIdx().forEach(i=>fn(ed.spec.boxes[i],i))}
+function selCentre(){const bs=selBoxes();return bs.length?[bs.reduce((a,b)=>a+b.x,0)/bs.length,bs.reduce((a,b)=>a+b.z,0)/bs.length]:[0,0]}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function newGrp(){return"g"+Math.random().toString(36).slice(2,7)}
+function dropCopies(offsets){ /* offsets: [{dx,dz,dyaw}] -> duplicates the whole selection for each offset, each copy its own group */
+  const bs=selIdx();if(!bs.length)return;hpush();const c=selCentre(),made=[];
+  offsets.forEach(o=>{const g=bs.length>1?newGrp():null;bs.forEach(i=>{const n=clone(ed.spec.boxes[i]);delete n.oid;if(g)n.grp=g;else delete n.grp;
+    if(o.dyaw){const r=rotY(n.x-c[0],n.z-c[1],o.dyaw);n.x=c[0]+r[0];n.z=c[1]+r[1];n.yaw=(n.yaw||0)+o.dyaw}
+    n.x=r3(n.x+o.dx);n.z=r3(n.z+o.dz);ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)})});
+  ed.sel=new Set(made);changed(true);say("Made "+offsets.length+" cop"+(offsets.length===1?"y":"ies"))
+}
+function makeCopies(){
+  const c=ed.copyCfg,n=Math.max(1,Math.round(c.n)),sp=c.sp,jr=()=>(Math.random()*2-1)*c.jit,first=selBoxes()[0];if(!first)return;const yw=first.yaw||0,offs=[];
+  if(c.mode==="row"){for(let k=1;k<n;k++){const r=rotY(k*sp,0,yw);offs.push({dx:r[0]+jr(),dz:r[1]+jr()})}}
+  else if(c.mode==="grid"){const rows=Math.max(1,Math.round(c.rows));for(let a=0;a<n;a++)for(let b=0;b<rows;b++){if(!a&&!b)continue;const r=rotY(a*sp,b*sp,yw);offs.push({dx:r[0]+jr(),dz:r[1]+jr()})}}
+  else{for(let k=0;k<n;k++){const a=k/n*360;offs.push({dx:Math.sin(a*DEG)*sp+jr(),dz:Math.cos(a*DEG)*sp+jr(),dyaw:a})}}
+  dropCopies(offs)
+}
+function mirrorCopy(axis){
+  const bs=selIdx();if(!bs.length)return;hpush();const c=selCentre(),made=[],g=bs.length>1?newGrp():null;
+  bs.forEach(i=>{const n=clone(ed.spec.boxes[i]);delete n.oid;if(g)n.grp=g;else delete n.grp;
+    if(axis==="x"){n.x=r3(2*c[0]-n.x);n.yaw=r3(-(n.yaw||0))}else{n.z=r3(2*c[1]-n.z);n.yaw=r3(180-(n.yaw||0))}
+    if(n.lean)n.lean=-n.lean;if(n.twist)n.twist=-n.twist;ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)});
+  ed.sel=new Set(made);changed(true);say("Mirrored copy made")
+}
+function randomise(){
+  const c=ed.copyCfg;hpush();const j=a=>(Math.random()*2-1)*a;
+  eachSel(b=>{const k=1+j(c.vs/100);b.w=r3(Math.max(.05,b.w*k));b.d=r3(Math.max(.05,b.d*(1+j(c.vs/100))));b.h=r3(Math.max(.05,b.h*(1+j(c.vs/100))));b.yaw=r3((b.yaw||0)+j(c.vt));
+    if(c.vl)b.lean=r3((b.lean||0)+j(c.vl));if(c.vr&&(b.rough!=null||b.shape==="clump"))b.rough=r3(clamp((b.rough!=null?b.rough:.35)+j(c.vr),0,1));b.seed=Math.floor(Math.random()*999)});
+  changed(false);ed.forceInsp=true;say("Randomised "+selIdx().length+" object(s)")
+}
+function groupSel(){const bs=selIdx();if(bs.length<2)return;hpush();const g=newGrp();bs.forEach(i=>ed.spec.boxes[i].grp=g);changed(false);ed.forceInsp=true;say("Grouped: a click now selects all "+bs.length+". Alt-click picks one part.")}
+function ungroupSel(){hpush();eachSel(b=>delete b.grp);changed(false);ed.forceInsp=true;say("Ungrouped")}
+function place(kind){
+  const bs=selIdx();if(!bs.length)return;hpush();const B=ed.spec.boxes,paths=B.filter(b=>b.role==="path"||b.role==="paving");
+  const face=(b,tx,tz)=>{b.yaw=r3(Math.atan2(tx-b.x,tz-b.z)/DEG)};
+  if(kind==="centre")eachSel(b=>face(b,0,0));
+  else if(kind==="camera")eachSel(b=>face(b,ed.cam.pos[0],ed.cam.pos[2]));
+  else if(kind==="path")eachSel(b=>{let best=null,bd=1e9;paths.forEach(p=>{const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<bd){bd=d;best=p}});if(best)face(b,best.x,best.z)});
+  else if(kind==="ground")eachSel(b=>{b.y=0});
+  else if(kind==="spread"){for(let it=0;it<60;it++){let moved=false;for(let a=0;a<bs.length;a++)for(let c=a+1;c<bs.length;c++){const p=B[bs[a]],q=B[bs[c]],r=(Math.hypot(p.w,p.d)+Math.hypot(q.w,q.d))/4,d=Math.hypot(p.x-q.x,p.z-q.z);if(d<r){const k=(r-d)/2+.01,ux=d>1e-6?(p.x-q.x)/d:1,uz=d>1e-6?(p.z-q.z)/d:0;p.x+=ux*k;p.z+=uz*k;q.x-=ux*k;q.z-=uz*k;moved=true}}if(!moved)break}bs.forEach(i=>{B[i].x=r3(B[i].x);B[i].z=r3(B[i].z)})}
+  else if(kind==="line"&&bs.length>2){const xs=bs.map(i=>B[i].x),zs=bs.map(i=>B[i].z),byX=Math.max(...xs)-Math.min(...xs)>=Math.max(...zs)-Math.min(...zs),o=bs.map(i=>B[i]).sort((a,b)=>byX?a.x-b.x:a.z-b.z),f=o[0],l=o[o.length-1];o.forEach((b,k)=>{const t=k/(o.length-1);b.x=r3(f.x+(l.x-f.x)*t);b.z=r3(f.z+(l.z-f.z)*t)})}
+  changed(false);ed.forceInsp=true
+}
+
+/* ---------- shelf: shapes and props ---------- */
+function loadProps(){try{return JSON.parse(localStorage.getItem("pipboard-edprops")||"[]")}catch(e){return[]}}
+function saveProps(a){try{localStorage.setItem("pipboard-edprops",JSON.stringify(a))}catch(e){}}
+const PROPS={
+  tree:()=>[{shape:"cyl",role:"trunk",x:0,z:0,y:0,w:.6,d:.6,h:2.4},{shape:"clump",role:"canopy",x:0,z:0,y:1.7,w:3.4,d:3.4,h:2.8,rough:.4,sharp:.45,roughSize:.9,seed:Math.floor(Math.random()*999)}],
+  pine:()=>[{shape:"cyl",role:"trunk",x:0,z:0,y:0,w:.5,d:.5,h:1.6}].concat([0,1,2,3].map(k=>({shape:"cone",role:"canopy",x:0,z:0,y:1.1+k*1.15,w:3.2-k*.7,d:3.2-k*.7,h:1.9,rough:.08,sharp:.6,roughSize:.5,seed:k*7}))),
+  bush:()=>[{shape:"clump",role:"bush",x:0,z:0,y:0,w:1.9,d:1.9,h:1.1,seed:Math.floor(Math.random()*999)}],
+  rock:()=>[{shape:"clump",role:"rock",x:0,z:0,y:0,w:1.6,d:1.3,h:.9,rough:.5,sharp:.7,roughSize:.7,seed:Math.floor(Math.random()*999)}],
+  house:()=>[{shape:"box",role:"wall",x:0,z:0,y:0,w:4.4,d:3.8,h:2.8},{shape:"gable",role:"roof",x:0,z:0,y:2.8,w:4.9,d:4.3,h:1.5},{shape:"box",role:"door",x:0,z:1.92,y:0,w:.95,d:.1,h:1.75}],
+  stall:()=>[{shape:"box",role:"stall",x:0,z:0,y:0,w:2.4,d:1.2,h:1},{shape:"box",role:"awning",x:0,z:-.4,y:2.1,w:2.8,d:2,h:.12},{shape:"cyl",role:"post",x:-1.2,z:-1,y:0,w:.14,d:.14,h:2.1},{shape:"cyl",role:"post",x:1.2,z:-1,y:0,w:.14,d:.14,h:2.1}]
+};
+const SHAPE_DEF={box:{w:2,d:2,h:2,role:"block"},cyl:{w:1.2,d:1.2,h:2,role:"block"},cone:{w:2,d:2,h:3,role:"block"},dome:{w:3,d:3,h:2,role:"block"},clump:{w:3,d:3,h:2.4,role:"bush"},stairs:{w:2.4,d:3,h:1.2,role:"block",steps:5},wedge:{w:3,d:4,h:1.5,role:"block"},arch:{w:4,d:1,h:3,role:"block"},gable:{w:4,d:4,h:1.5,role:"roof"}};
+function dropPoint(){ /* where the middle of the view meets the ground, else 6 m ahead */
+  const fr=frameRect(),p=planeHit(ed.W/2,fr.y+fr.h/2,0);if(p&&Math.hypot(p[0]-ed.cam.pos[0],p[1]-ed.cam.pos[2])<80)return[r3(snapV(p[0])),r3(snapV(p[1]))];
+  const f=vecs(ed.cam).f;return[r3(ed.cam.pos[0]+f[0]*6),r3(ed.cam.pos[2]+f[2]*6)];
+}
+function addBoxes(list,name){
+  hpush();const at=dropPoint(),g=list.length>1?newGrp():null,made=[];
+  list.forEach(o=>{const n=Object.assign({yaw:0,y:0},clone(o));n.x=r3(at[0]+n.x);n.z=r3(at[1]+n.z);if(g)n.grp=g;ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)});
+  ed.sel=new Set(made);changed(true);say("Added "+name+" at the middle of the view. Drag to place it.")
+}
+function addShape(k){const d=SHAPE_DEF[k];addBoxes([Object.assign({shape:k,x:0,z:0},d)],k)}
+function addProp(k){if(k.startsWith("saved:")){const p=loadProps()[+k.slice(6)];if(p)addBoxes(p.boxes,p.name);return}addBoxes(PROPS[k](),k)}
+function saveSelAsProp(){
+  const bs=selBoxes();if(!bs.length)return;const c=selCentre(),name=(bs[0].name||bs[0].role)+(bs.length>1?" +"+(bs.length-1):"");
+  const list=bs.map(b=>{const n=clone(b);delete n.oid;delete n.grp;n.x=r3(n.x-c[0]);n.z=r3(n.z-c[1]);return n});
+  const a=loadProps();a.push({name,boxes:list});saveProps(a);ed.forceInsp=ed.inspDirty=true;say("Saved \""+name+"\" to the prop shelf (kept on this device).")
+}
+
 function bindInsp(){
   if(ed.walk){bindWalk();return}
   const root=$$("#bedInsp"),tgt=i=>+i<0?ed.spec.pip:ed.spec.boxes[+i];
@@ -2099,10 +2272,21 @@ function bindInsp(){
   root.querySelectorAll("select[data-f],input[data-f]").forEach(el=>el.onchange=el.oninput=()=>{
     const o=tgt(el.dataset.i),f=el.dataset.f;if(!o)return;hpushText(el.dataset.i+f);
     if(f==="tags")o.tags=el.value.split(",").map(s=>s.trim()).filter(Boolean);
-    else if(f==="locked"){if(el.checked)o.locked=true;else delete o.locked}
-    else if(f==="name"){if(el.value)o.name=el.value;else delete o.name}
+    else if(f==="locked"||f==="hero"){if(el.checked)o[f]=true;else delete o[f]}
+    else if(f==="name"||f==="hint"){if(el.value)o[f]=el.value;else delete o[f]}
     else o[f]=el.value;
-    changed(f==="name"||f==="role");ed.inspDirty=false});
+    changed(f==="name"||f==="role"||f==="shape");ed.inspDirty=false;if(f==="shape")ed.forceInsp=ed.inspDirty=true});
+  root.querySelectorAll("[data-d]").forEach(el=>el.oninput=()=>{
+    const v=parseFloat(el.value);if(!isFinite(v))return;const f=el.dataset.d;hpushText("d"+f);
+    eachSel(b=>{if(v===0&&f!=="top"||f==="top"&&v===(b.shape==="cone"?0:1)||f==="roughSize"&&v===1||f==="steps"&&v===5)delete b[f];else b[f]=f==="seed"||f==="steps"?Math.round(v):r3(v)});
+    changed(false);ed.inspDirty=false});
+  const rr=$$("#bedReroll");if(rr)rr.onclick=()=>{hpush();eachSel(b=>{b.seed=Math.floor(Math.random()*999)});changed(false);ed.forceInsp=true};
+  root.querySelectorAll("[data-c]").forEach(el=>el.onchange=()=>{const k=el.dataset.c;ed.copyCfg[k]=k==="mode"?el.value:parseFloat(el.value)||0});
+  const q=(id,fn)=>{const e=$$(id);if(e)e.onclick=fn};
+  q("#bedMakeCopies",makeCopies);q("#bedMirX",()=>mirrorCopy("x"));q("#bedMirZ",()=>mirrorCopy("z"));q("#bedVary",randomise);q("#bedGroup",groupSel);q("#bedUngroup",ungroupSel);q("#bedSaveProp",saveSelAsProp);
+  root.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>place(b.dataset.pl));
+  root.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addShape(b.dataset.add));
+  root.querySelectorAll("[data-prop]").forEach(b=>b.onclick=()=>addProp(b.dataset.prop));
   root.querySelectorAll("[data-tag]").forEach(a=>a.onclick=e=>{e.preventDefault();const i=[...ed.sel].find(x=>x>=0),o=ed.spec.boxes[i];if(!o)return;hpush();o.tags=o.tags||[];const t=a.dataset.tag,k=o.tags.indexOf(t);if(k<0)o.tags.push(t);else o.tags.splice(k,1);changed(false);ed.forceInsp=true});
   const pd=$$("#bedPipDef");if(pd)pd.onclick=()=>{const sh=boo().shots[curShot()-1];delete sh.pipH;save();ed.meshDirty=ed.need=true;ed.forceInsp=ed.inspDirty=true};
   const dr=$$("#bedDrop");if(dr)dr.onclick=()=>{const b=selBoxes()[0];if(!b)return;hpush();b.y=0;changed(false);ed.forceInsp=true};
@@ -2179,6 +2363,11 @@ function exportJson(){
   if(typeof dlApi!=="undefined"&&dlApi){dlApi.save({filename:name,data:txt}).then(()=>say("Saved "+name)).catch(e=>{if(!(e&&e.code==="declined"))saveBlob(new Blob([txt],{type:"application/json"}),name)});return}
   saveBlob(new Blob([txt],{type:"application/json"}),name);say("Saved "+name+" (check your downloads)")
 }
+function exportObj(){
+  if(ed.meshDirty)buildMesh();const L=["# Blockout from the Map planning board 3D editor. Y is up, metres.","o "+slug()];let n=0;
+  ed.tris.forEach(t=>{if(t.i<0)return;[t.a,t.b,t.c].forEach(v=>L.push("v "+r3(v[0])+" "+r3(v[1])+" "+r3(v[2])));L.push("f "+(n+1)+" "+(n+2)+" "+(n+3));n+=3});
+  const name=slug()+".obj";saveBlob(new Blob([L.join("\n")],{type:"text/plain"}),name);say("Saved "+name+" ("+n/3+" triangles, no Pip). Godot imports .obj files directly.")
+}
 function exportDepth(idx,quiet){
   if(ed.meshDirty)buildMesh();idx=typeof idx==="number"?idx:curShot();
   const sc=shotCamOf(idx),cv=document.createElement("canvas");cv.width=1344;cv.height=768;const R=mkRenderer(cv);if(!R){say("WebGL is not available here");return}
@@ -2227,7 +2416,7 @@ $$("#bedSnap").onchange=e=>{ed.snapStep=+e.target.value};
 $$("#bedBlur").oninput=e=>{ed.blur=+e.target.value;ed.need=true};
 $$("#bedSaveShot").onclick=()=>saveShot();$$("#bedFit").onclick=()=>fitShotDepth();$$("#bedNear").onchange=$$("#bedFar").onchange=()=>setDepthRange();$$("#bedUndo").onclick=()=>undo();$$("#bedRedo").onclick=()=>redo();
 $$("#bedDup").onclick=()=>dup();$$("#bedDel").onclick=()=>del();$$("#bedPip").onclick=()=>addPip();$$("#bedShotSel").onchange=e=>switchShot(+e.target.value);$$("#bedShotNew").onclick=()=>newShot();$$("#bedShotDel").onclick=()=>delShot();$$("#bedShotName").onchange=e=>renameShot(e.target.value);$$("#bedWalk").onclick=()=>setWalk(!ed.walk);$$("#bedGrp").onclick=()=>selGroup();
-$$("#bedExpJson").onclick=()=>exportJson();$$("#bedExpDepth").onclick=()=>exportDepth();$$("#bedExpAll").onclick=()=>shotsAll().forEach((sh,k)=>setTimeout(()=>ed&&exportDepth(sh.idx),k*400));
+$$("#bedExpJson").onclick=()=>exportJson();$$("#bedExpDepth").onclick=()=>exportDepth();$$("#bedExpObj").onclick=()=>exportObj();$$("#bedExpAll").onclick=()=>shotsAll().forEach((sh,k)=>setTimeout(()=>ed&&exportDepth(sh.idx),k*400));
 $$("#bedImp").onclick=()=>$$("#bedFile").click();$$("#bedFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importJson(f);e.target.value=""};
 $$("#bedClose").onclick=()=>close();
 $$("#bedList").addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(!d||!ed)return;const i=+d.dataset.i;if(e.shiftKey||e.ctrlKey){if(ed.sel.has(i))ed.sel.delete(i);else ed.sel.add(i)}else ed.sel=new Set([i]);dirtyAll()});
