@@ -2176,14 +2176,14 @@ function shelfHtml(){
 function inspHtml(){
   if(ed.walk)return walkHtml();
   const bs=selIdx();
-  if(ed.sel.size===0)return`${askHtml()}${shelfHtml()}<p class="hint">Nothing selected. Click an object or pick one from the list. Alt-click picks one part of a group; double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
+  if(ed.sel.size===0)return`${askHtml()}${shelfHtml()}${warnHtml()}${paintHtml()}<p class="hint">Nothing selected. Click an object or pick one from the list. Alt-click picks one part of a group; double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
   if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip,sn=shotsAll()[curShot()].name;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",pipH(),"height in metres, for the "+sn+" shot")}${curShot()?`<button class="bb full" id="bedPipDef">Use the scene's ${p.h} m in this shot</button>`:""}</div></details><p class="hint">${curShot()?"Height for the "+esc(sn)+" shot (the scene's default is "+p.h+" m)":"Scene default height. Other shots can override it."}. Saved per scene and per shot so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
-  if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p>${askHtml()}${groupHtml(bs)}${deformHtml(bs)}${placeHtml()}${copiesHtml()}<p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
+  if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p>${askHtml()}${groupHtml(bs)}${deformHtml(bs)}${placeHtml()}${copiesHtml()}${scatterHtml()}${groundHtml()}<p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
   const b=ed.spec.boxes[bs[0]],i=bs[0],opt=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
   const extra=(b.shape==="cyl"||b.shape==="ellipse"||b.shape==="cone"?`<label title="top width as a fraction of the bottom: 1 straight, 0 a point">top</label><input type="number" data-d="top" min="0" max="2" step="0.05" data-live="1" value="${b.top!=null?b.top:(b.shape==="cone"?0:1)}">`:"")+(b.shape==="stairs"?`<label>steps</label><input type="number" data-d="steps" min="2" max="24" step="1" data-live="1" value="${b.steps||5}">`:"");
   return`${askHtml()}${groupHtml(bs)}<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
   <details open><summary>Shape</summary><div class="g"><label>shape</label><select data-f="shape" data-i="${i}">${opt(SHAPE_LIST,b.shape)}</select><label>role</label><select data-f="role" data-i="${i}">${opt(ROLES,b.role)}</select>${extra}</div></details>
-  ${deformHtml(bs)}${placeHtml()}${copiesHtml()}
+  ${deformHtml(bs)}${placeHtml()}${copiesHtml()}${scatterHtml()}${groundHtml()}
   <details><summary>Identity and tags</summary><div class="g"><label>name</label><input data-f="name" data-i="${i}" data-live="1" value="${esc(b.name||"")}" placeholder="${esc(b.role)}"><label title="Words for the painting prompt, e.g. a large leafy oak">prompt hint</label><input data-f="hint" data-i="${i}" data-live="1" value="${esc(b.hint||"")}" placeholder="large leafy oak"><label>tags</label><input data-f="tags" data-i="${i}" data-live="1" value="${esc((b.tags||[]).join(", "))}" placeholder="walkable, hero-prop"><div class="full hint">${TAGS.map(t=>`<a href="#" data-tag="${t}" style="margin-right:6px">${t}</a>`).join("")}</div><label title="The painting should make this look right">hero prop</label><input type="checkbox" data-f="hero" data-i="${i}"${b.hero?" checked":""} style="width:auto"><label>locked</label><input type="checkbox" data-f="locked" data-i="${i}"${b.locked?" checked":""} style="width:auto"></div></details>
   <p class="hint">id ${esc(b.oid||"(set on first edit)")}${b.grp?" · group "+esc(b.grp):""}</p>`;
 }
@@ -2316,6 +2316,56 @@ function saveSelAsProp(){
   const a=loadProps();a.push({name,boxes:list});saveProps(a);ed.forceInsp=ed.inspDirty=true;say("Saved \""+name+"\" to the prop shelf (kept on this device).")
 }
 
+/* ---------- phase 4: scatter, ground tools, hints, shot warnings, painting overlay ---------- */
+function inRing(x,z,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function onWalk(x,z){const w=ed.spec.walk;if(!w||!w.areas.length)return false;return w.areas.some(r=>inRing(x,z,r))&&!w.holes.some(r=>inRing(x,z,r))}
+function scatterHtml(){
+  const c=ed.scCfg=ed.scCfg||{n:12,r:6,gap:1.2,vs:25,vt:180,hug:0,avoid:1},f=(k,l,st,tt)=>`<label title="${tt||l}">${l}</label><input type="number" data-sc="${k}" step="${st}" value="${c[k]}">`;
+  return`<details><summary>Scatter (trees, rocks, crowds)</summary><div class="g">${f("n","count",1)}${f("r","radius m",.5,"How far from the selection's centre")}${f("hug","hole in middle m",.5,"Keep clear of the middle, for a ring round a trunk or fountain")}${f("gap","min gap m",.1,"Closest two copies may sit")}${f("vs","size ±%",5)}${f("vt","turn ±°",15)}<label>keep off walk area</label><input type="checkbox" data-sc="avoid"${c.avoid?" checked":""}><button class="bb full" id="bedScatter">Scatter copies of the selection</button></div></details>`
+}
+function scatter(){
+  const c=ed.scCfg,bs=selIdx();if(!bs.length)return;const ctr=selCentre(),pts=[],n=Math.max(1,Math.round(c.n));let tries=0;
+  while(pts.length<n&&tries++<n*60){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()*(c.r*c.r-c.hug*c.hug)+c.hug*c.hug),x=ctr[0]+Math.sin(a)*r,z=ctr[1]+Math.cos(a)*r;
+    if(pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<c.gap))continue;if(c.avoid&&onWalk(x,z))continue;pts.push([x,z])}
+  if(!pts.length){say("No room: widen the radius or lower the gap");return}
+  hpush();const made=[],j=a=>(Math.random()*2-1)*a;
+  pts.forEach(p=>{const g=bs.length>1?newGrp():null,k=1+j(c.vs/100),dy=j(c.vt);bs.forEach(i=>{const n=clone(ed.spec.boxes[i]);delete n.oid;if(g)n.grp=g;else delete n.grp;
+    const r=rotY(n.x-ctr[0],n.z-ctr[1],dy);n.x=r3(p[0]+r[0]*k);n.z=r3(p[1]+r[1]*k);n.w=r3(n.w*k);n.d=r3(n.d*k);n.h=r3(n.h*k);n.y=r3((n.y||0)*k);n.yaw=r3((n.yaw||0)+dy);if(n.seed!=null||n.shape==="clump")n.seed=Math.floor(Math.random()*999);
+    ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)})});
+  ed.sel=new Set(made);changed(true);say("Scattered "+pts.length+" cop"+(pts.length===1?"y":"ies")+(pts.length<n?" (only "+pts.length+" fitted)":""))
+}
+function groundHtml(){return`<details><summary>Ground</summary><div class="g"><button class="bb" data-gr="platform" title="A flat raised slab">Platform</button><button class="bb" data-gr="rpath" title="A 20 cm raised path so lanes show in the depth image">Raised path</button><button class="bb" data-gr="steps">Steps</button><button class="bb" data-gr="slope">Slope</button><button class="bb" data-gr="up" title="Lift the selection 20 cm">Raise 0.2</button><button class="bb" data-gr="down">Lower 0.2</button></div></details>`}
+function groundAct(k){
+  if(k==="up"||k==="down"){const bs=selIdx();if(!bs.length)return;hpush();eachSel(b=>{b.y=r3(Math.max(0,(b.y||0)+(k==="up"?.2:-.2)))});changed(false);ed.forceInsp=true;return}
+  const d={platform:{shape:"box",role:"ground",w:6,d:6,h:.5},rpath:{shape:"box",role:"path",w:2,d:8,h:.2},steps:{shape:"stairs",role:"block",w:2.4,d:3,h:1,steps:5},slope:{shape:"wedge",role:"ground",w:3,d:4,h:1}}[k];
+  addBoxes([Object.assign({x:0,z:0},d)],k==="rpath"?"raised path":k)
+}
+function hintsText(){
+  const B=ed.spec.boxes,nm=b=>b.name||b.role,hero=B.filter(b=>b.hero),hint=B.filter(b=>b.hint),L=[];
+  if(hero.length)L.push("Focal objects: "+hero.map(nm).join(", ")+".");
+  hint.forEach(b=>L.push(nm(b)+": "+b.hint));return L.join(" ")
+}
+function warnings(){
+  const W=[],B=ed.spec.boxes,cam=shotCamOf(curShot()),p=fromSpec(cam).pos;let near=1e9;
+  B.forEach(b=>{if(b.locked||b.role==="ground"||b.role==="outer"||b.h<.35)return;const d=Math.max(0,Math.hypot(b.x-p[0],b.z-p[2])-Math.hypot(b.w,b.d)/2);if(d<near)near=d});
+  if(near<2)W.push("An object is only "+r3(near)+" m from the camera: it may fill or cut the frame.");
+  if(cam.dist<10&&!B.some(b=>b.hero))W.push("Close shot with no hero object marked: tick Hero on the thing the eye should land on.");
+  if(!(ed.spec.walk&&ed.spec.walk.areas.length))W.push("No walk area yet (Walk area, then Guess).");
+  return W
+}
+function warnHtml(){const w=warnings(),h=hintsText();return`<details><summary>Shot check${w.length?" ("+w.length+")":""}</summary>${w.length?w.map(t=>`<p class="hint" style="color:#ffb347">⚠ ${esc(t)}</p>`).join(""):`<p class="hint">Nothing to flag in this shot.</p>`}<div class="g"><button class="bb full" id="bedHints" title="Copy the hero and hint text to paste into a painting prompt">Copy prompt hints</button></div>${h?`<p class="hint">${esc(h)}</p>`:""}</details>`}
+function paintHtml(){const o=ed.ovOp==null?50:ed.ovOp;return`<details><summary>Last painting overlay</summary><div class="g"><label>image</label><input type="file" id="bedOvFile" accept="image/*"><label>opacity %</label><input type="number" id="bedOvOp" min="0" max="100" step="10" value="${o}"><button class="bb full" id="bedOvClear">Remove</button></div><p class="hint">Draws a painting over the frame so you can see where it drifted from the blockout.</p></details>`}
+function drawPaintOverlay(c,fr){if(!ed.ovImg)return;c.save();c.globalAlpha=(ed.ovOp==null?50:ed.ovOp)/100;c.drawImage(ed.ovImg,fr.x,fr.y,fr.w,fr.h);c.restore()}
+function bindPhase4(root){
+  root.querySelectorAll("[data-sc]").forEach(el=>el.onchange=()=>{const k=el.dataset.sc;ed.scCfg[k]=el.type==="checkbox"?(el.checked?1:0):(parseFloat(el.value)||0)});
+  root.querySelectorAll("[data-gr]").forEach(b=>b.onclick=()=>groundAct(b.dataset.gr));
+  const q=(id,fn)=>{const e=$$(id);if(e)e.onclick=fn};q("#bedScatter",scatter);
+  q("#bedHints",()=>{const t=hintsText();if(!t){say("No hero or hint text yet. Tick Hero or write a Hint on an object.");return}try{navigator.clipboard.writeText(t)}catch(e){}say("Prompt hints: "+t)});
+  const f=$$("#bedOvFile");if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;const im=new Image();im.onload=()=>{ed.ovImg=im;ed.need=true;say("Overlay on")};im.src=URL.createObjectURL(file)};
+  const o=$$("#bedOvOp");if(o)o.onchange=()=>{ed.ovOp=clamp(parseFloat(o.value)||0,0,100);ed.need=true};
+  q("#bedOvClear",()=>{ed.ovImg=null;ed.need=true})
+}
+
 function bindInsp(){
   if(ed.walk){bindWalk();return}
   const root=$$("#bedInsp"),tgt=i=>+i<0?ed.spec.pip:ed.spec.boxes[+i];
@@ -2344,6 +2394,7 @@ function bindInsp(){
   root.querySelectorAll("[data-prop]").forEach(b=>b.onclick=()=>addProp(b.dataset.prop));
   root.querySelectorAll("[data-tag]").forEach(a=>a.onclick=e=>{e.preventDefault();const i=[...ed.sel].find(x=>x>=0),o=ed.spec.boxes[i];if(!o)return;hpush();o.tags=o.tags||[];const t=a.dataset.tag,k=o.tags.indexOf(t);if(k<0)o.tags.push(t);else o.tags.splice(k,1);changed(false);ed.forceInsp=true});
   const pd=$$("#bedPipDef");if(pd)pd.onclick=()=>{const sh=boo().shots[curShot()-1];delete sh.pipH;save();ed.meshDirty=ed.need=true;ed.forceInsp=ed.inspDirty=true};
+  bindPhase4(root);
   const dr=$$("#bedDrop");if(dr)dr.onclick=()=>{const b=selBoxes()[0];if(!b)return;hpush();b.y=0;changed(false);ed.forceInsp=true};
 }
 
@@ -2354,6 +2405,7 @@ function drawOverlay(){
   const fr=frameRect();c.fillStyle="rgba(0,0,0,.35)";c.fillRect(0,0,W,fr.y);c.fillRect(0,fr.y+fr.h,W,H);c.fillRect(0,fr.y,fr.x,fr.h);c.fillRect(fr.x+fr.w,fr.y,W,fr.h);
   c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.5;c.setLineDash([6,4]);c.strokeRect(fr.x,fr.y,fr.w,fr.h);c.setLineDash([]);
   c.fillStyle="#fff";c.font="11px sans-serif";c.fillText("Painting frame 1344x768, field of view "+Math.round(ed.cam.fov)+"°",fr.x+6,fr.y+14);
+  drawPaintOverlay(c,fr);
   const edge=(a,b)=>{const p=toScreen(a),q=toScreen(b);if(!p||!q)return;c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1])};
   const outline=(b,col)=>{
     const hw=b.w/2,hd=b.d/2,P=(lx,ly,lz)=>{const r=rotY(lx,lz,b.yaw||0);return[b.x+r[0],b.y+ly,b.z+r[1]]},k=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(q=>[P(q[0],0,q[1]),P(q[0],b.h,q[1])]);
@@ -2414,6 +2466,7 @@ function exportJson(){
   s.shots=shotsAll().map(sh=>{const c=shotCamOf(sh.idx),cam=fromSpec(c),o={id:sh.id,name:sh.name,camera:c,pipElevation:r3(c.pitch)};
     if(ed.spec.pip)o.pipH=sh.idx&&sh.pipH!=null?sh.pipH:ed.spec.pip.h;const w2=walkPx(sh.idx);if(w2)o.walkPx=w2;
     if((ed.spec.zones||[]).length)o.zonesPx=ed.spec.zones.map(z=>({id:z.id,shot:z.shot,ring:ringToPx(z.ring,cam,1344,768)})).filter(z=>z.ring.length>=3);return o});
+  s.promptHints=hintsText();
   const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders. walk is the walk area on the ground in metres (areas and holes, x/z rings); walkPx is the same projected through the main shot camera into 1344x768 painting pixels. shots lists every shot (camera, pipElevation = its tilt for Pip's game camera, pipH, and walkPx and zonesPx for that camera); zones are trigger areas on the ground (metres) with the id of the shot they switch to.",specs:[s]},null,1);
   if(typeof dlApi!=="undefined"&&dlApi){dlApi.save({filename:name,data:txt}).then(()=>say("Saved "+name)).catch(e=>{if(!(e&&e.code==="declined"))saveBlob(new Blob([txt],{type:"application/json"}),name)});return}
   saveBlob(new Blob([txt],{type:"application/json"}),name);say("Saved "+name+" (check your downloads)")

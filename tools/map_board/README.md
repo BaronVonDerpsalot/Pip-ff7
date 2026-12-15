@@ -15,5 +15,7 @@ A scene's Details panel has **Edit in 3D**. It opens a full-screen WebGL editor 
 - Editing locks the scene's layout (`bo.lock`), so edits survive exit changes and every camera uses them. Boxes gain `oid` (stable id), `name`, `tags` and `locked`; `render.gd` ignores them.
 - The **Pip stand-in** (`pip: {x, z, yaw, h}` on the spec) keeps Pip's size and spot per scene. It is never drawn into the depth image, the inset or the Godot render.
 - Checked 2026-12-15: the editor's depth PNG and `render.gd`'s depth for the same spec and shot differ by 0.3 grey levels on average (correlation 0.998).
-- Phase 1 draws the `jag` canopy option as a smooth cylinder (Godot renders the jagged one). Shapes, roughness, groups, scatter and the ask-Claude box are later phases.
+- Phase 1 draws the `jag` canopy option as a smooth cylinder (Godot renders the jagged one). `render.gd` draws only box, cyl, ellipse and gable; cones, domes, clumps, stairs, ramps, gates and any deformation reach the painter through **Export depth** or **Export OBJ**.
+- Later phases (THE-113 to THE-118): extra shapes and per-object deformation (rough, taper, lean, twist, bulge), groups, copies, a prop shelf (saved props live in this browser's localStorage), an **Ask Claude** box with a Keep/Discard preview, scatter and ground tools, several shots per scene each with its own camera, depth range and Pip height, trigger zones, a drawn or guessed walk area, and a shot check with prompt hints and a last-painting overlay.
+- Export JSON adds `walk` and `zones` (metres), per-shot `camera`, `pipElevation`, `pipH`, `walkPx` and `zonesPx` (1344x768 painting pixels), and `promptHints`. How the game uses them is THE-116 and THE-119.
 
