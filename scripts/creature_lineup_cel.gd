@@ -21,11 +21,16 @@ var cast := [
 ]
 ## Pip's height in metres in this scene; everyone else is sized against it.
 var pip_height := 1.0
+## Outline thickness for the cel versions, as a share of Pip's (their textures already carry ink lines). Set with --line=0.3 after --.
+var cel_line := 0.3
 var gap := 0.35
 var _pending: Array = []
 
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--line="):
+			cel_line = float(a.trim_prefix("--line="))
 	# Two rows: the villagers on top, the murk forces below (each row starts with Pip for scale).
 	var row_y := 3.2
 	var x := 0.0
@@ -48,7 +53,10 @@ func _ready() -> void:
 		node.position = Vector3(x - (box.position.x + box.size.x / 2.0) * s * float(entry[4]), row_y - box.position.y * s, 0)
 		x += width / 2.0 + gap
 		var skin: Texture2D = load(entry[2]) if entry[2] != "" else null
-		_dress(node, skin, 0.022 / s)
+		var line_k := 1.0
+		if String(entry[0]).contains("cel"):
+			line_k = cel_line
+		_dress(node, skin, 0.022 * line_k / s)
 		for p: Array in entry[5]:
 			_pending.append([node, p, float(entry[3])])
 		var label := Label3D.new()
