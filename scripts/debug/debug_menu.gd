@@ -277,6 +277,8 @@ func _build(page: String) -> Array[Dictionary]:
 			rows = _trial_rows()
 		"Pip":
 			rows = _pip_rows()
+		"NPC graphics":
+			rows = _npc_rows()
 		"Fart system":
 			rows = _fart_rows()
 		"Battle":
@@ -306,6 +308,7 @@ func _main_rows() -> Array[Dictionary]:
 	if _find("ScreenFX"):
 		rows.append(_page("Shader lab", "This screen's shader toggles and settings (its ShaderLab)."))
 	rows.append(_page("Look trials", "The look-and-polish trials on this screen (the F-key toggles)."))
+	rows.append(_page("NPC graphics", "Live levers for how the NPCs look: outline, toon ramp, flattening, rim, light tint, texture, screen finish, and original or cel models."))
 	rows.append(_page("Pip", "Walk through walls, teleport, speeds, live 3D and the walk area (needs a screen with Pip on it)."))
 	if _pip() and _pip().get("fart_power") != null:
 		rows.append(_page("Fart system", "Gas, charged farts and combos."))
@@ -505,6 +508,33 @@ func _pip_rows() -> Array[Dictionary]:
 						pip.arrive_at(pip.get_parent().to_local(e.global_position), e.facing)))
 	rows.append(_header("Pip's settings"))
 	rows.append_array(_prop_rows(pip))
+	return rows
+
+
+func _npc_rows() -> Array[Dictionary]:
+	var tree := get_tree()
+	var rows: Array[Dictionary] = []
+	NpcGfx.ensure(tree)
+	rows.append(_header("Applies to all NPCs, live"))
+	rows.append(_pick("Models", "Switch every general, Fitchwell and squirrel between the original Meshy model and the new cel-concept one. Cel models start with their outline at 0.3.",
+			["Unchanged", "Originals", "Cel versions"],
+			func() -> int: return NpcGfx.model_choice + 1,
+			func(i: int) -> void:
+				NpcGfx.set_model(tree, i - 1)))
+	for l in NpcGfx.LEVERS:
+		var key: String = l.key
+		rows.append(_slider(l.label, l.hint,
+				func() -> float: return NpcGfx.value(key),
+				func(v: float) -> void: NpcGfx.set_value(tree, key, v),
+				l.min, l.max, l.step, l.has("whole")))
+	rows.append(_button("Reset to the game's settings", "Puts every lever and the models back as the game has them.", func() -> void:
+		NpcGfx.reset(tree)
+		_go("NPC graphics", false, _choice)))
+	rows.append(_button("Copy values", "Prints the settings, copies them to the clipboard and saves them to user://npc_gfx.txt, to paste back as a report. A * marks levers you moved.", func() -> void:
+		NpcGfx.copy_report(tree)
+		_go("NPC graphics", false, _choice)))
+	if NpcGfx.status != "":
+		rows.append(_header(NpcGfx.status))
 	return rows
 
 

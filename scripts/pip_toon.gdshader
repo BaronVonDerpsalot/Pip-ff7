@@ -101,6 +101,22 @@ uniform vec2 feet_uv = vec2(0.5);
 uniform float bounce = 0.0;
 uniform float body_height = 1.0;
 
+// NPC graphics levers (debug menu, Debug > NPC graphics; all off by default, so Pip and the existing NPCs are unchanged).
+// Softness of the band edges (0 = hard, as Pip), texture saturation, normals blended toward the body's own rounded
+// shape around flat_centre (model units), a soft rim light, a tint of the painting's light over everything, and
+// a final grade (saturation, lift).
+uniform float band_soft = 0.0;
+uniform float tex_sat = 1.0;
+uniform float flatten = 0.0;
+uniform vec3 flat_centre = vec3(0.0, 0.5, 0.0);
+uniform float rim = 0.0;
+uniform float rim_power = 2.5;
+uniform vec3 rim_colour : source_color = vec3(1.0, 0.92, 0.8);
+uniform vec3 ambient_tint : source_color = vec3(1.0);
+uniform float ambient_mix = 0.0;
+uniform float grade_sat = 1.0;
+uniform float grade_lift = 0.0;
+
 varying vec3 local_pos;
 varying vec3 rest_pos;
 
@@ -227,13 +243,32 @@ void fragment() {
 			float l = max(luma(tex), 0.001);
 			tex *= (floor(l * tex_levels + 0.5) / tex_levels) / l;
 		}
+		if (tex_sat != 1.0) {
+			tex = mix(vec3(luma(tex)), tex, tex_sat);
+		}
 		col *= area_mode > 0 && !on_eye() ? tint_areas(tex, UV) : tex;
+	}
+	vec3 shade_n = normalize(NORMAL);
+	if (flatten > 0.0) {
+		vec3 round_n = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * normalize(local_pos - flat_centre));
+		shade_n = normalize(mix(shade_n, round_n, flatten));
 	}
 	if (!flat_tone) {
 		vec3 l = normalize((VIEW_MATRIX * vec4(-light_dir, 0.0)).xyz);
-		float ndl = dot(normalize(NORMAL), l);
-		vec3 tone = ndl > edge_lit ? vec3(1.0) : (ndl > edge_mid ? tone_mid : tone_dark);
+		float ndl = dot(shade_n, l);
+		vec3 tone;
+		if (band_soft > 0.0) {
+			tone = mix(tone_dark, tone_mid, smoothstep(edge_mid - band_soft, edge_mid + band_soft, ndl));
+			tone = mix(tone, vec3(1.0), smoothstep(edge_lit - band_soft, edge_lit + band_soft, ndl));
+		} else {
+			tone = ndl > edge_lit ? vec3(1.0) : (ndl > edge_mid ? tone_mid : tone_dark);
+		}
 		col *= tone;
+		if (rim > 0.0) {
+			float f = pow(1.0 - clamp(dot(shade_n, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), rim_power);
+			f *= smoothstep(-0.3, 0.4, ndl);
+			col = mix(col, col + rim_colour * 0.35, f * rim);
+		}
 	}
 	if (occluder_count > 0) {
 		float dark = max(prop_shadow(world_pos) * occluder_strength, prop_contact(world_pos) * contact_strength);
@@ -261,6 +296,12 @@ void fragment() {
 		vec3 ground = at_feet / max(dot(at_feet, vec3(0.333)), 0.001);
 		float low = 1.0 - smoothstep(0.1, 0.55, world_y / body_height);
 		col *= mix(vec3(1.0), ground, bounce * low * 0.6);
+	}
+	if (ambient_mix > 0.0) {
+		col *= mix(vec3(1.0), ambient_tint, ambient_mix);
+	}
+	if (grade_sat != 1.0 || grade_lift != 0.0) {
+		col = mix(vec3(luma(col)), col, grade_sat) + grade_lift;
 	}
 	ALBEDO = col;
 }
