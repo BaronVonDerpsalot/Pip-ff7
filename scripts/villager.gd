@@ -145,6 +145,33 @@ var _met := false
 func _ready() -> void:
 	add_to_group(&"villagers")
 	screen = _find_screen()
+	_build_live()
+	if hypnotised:
+		if _woken.has(_key()):
+			position = aside_at
+		else:
+			state = State.HYPNOTISED
+	if screen != null:
+		_pip = screen.get_node_or_null("World/Pip") as Node2D
+		_apply_depth_scale()
+		var light := Pip.light_material(screen, light_strength, light_spread)
+		if light != null:
+			light.set_shader_parameter("feet", global_position)
+			sprite.material = light
+	if _pip != null and _pip.has_signal("farted"):
+		_pip.connect("farted", _on_pip_farted)
+	_set_exit_open(state == State.AWAKE)
+	if state == State.HYPNOTISED:
+		GameState.set_npc_flag(npc(), "seen")
+		_stare()
+	else:
+		_face_pip(true)
+
+
+
+## Builds the live 3D model (VillagerLive3D) from `creature` or `live_model`. Its own function so the debug menu can
+## swap a kit creature's model (original or cel) while the game runs.
+func _build_live() -> void:
 	if creature != "":
 		var path := KIT_DIR + "%s/%s_live.glb" % [creature, creature]
 		if ResourceLoader.exists(path):
@@ -181,26 +208,20 @@ func _ready() -> void:
 		_live.line_thickness = live_line_thickness
 		add_child(_live)
 		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
-	if hypnotised:
-		if _woken.has(_key()):
-			position = aside_at
-		else:
-			state = State.HYPNOTISED
-	if screen != null:
-		_pip = screen.get_node_or_null("World/Pip") as Node2D
-		_apply_depth_scale()
-		var light := Pip.light_material(screen, light_strength, light_spread)
-		if light != null:
-			light.set_shader_parameter("feet", global_position)
-			sprite.material = light
-	if _pip != null and _pip.has_signal("farted"):
-		_pip.connect("farted", _on_pip_farted)
-	_set_exit_open(state == State.AWAKE)
-	if state == State.HYPNOTISED:
-		GameState.set_npc_flag(npc(), "seen")
-		_stare()
-	else:
-		_face_pip(true)
+
+
+## Debug menu: puts another kit creature (a folder in assets/creatures/) on this villager now, rebuilding its live model.
+func swap_creature(new_creature: String) -> void:
+	if creature == "" or new_creature == creature:
+		return
+	if not ResourceLoader.exists(KIT_DIR + "%s/%s_live.glb" % [new_creature, new_creature]):
+		return
+	creature = new_creature
+	if _live != null:
+		remove_child(_live)
+		_live.queue_free()
+		_live = null
+	_build_live()
 
 
 ## Hands the kit creature's inspector options to its live model.
