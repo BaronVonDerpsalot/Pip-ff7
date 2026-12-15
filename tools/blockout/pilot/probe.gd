@@ -27,9 +27,14 @@ func _load() -> void:
 	if _screen != null:
 		_screen.queue_free()
 	var scene_i := 0 if _col == 0 else _col - 1
-	_screen = load(_scenes[scene_i]).instantiate()
+	var parts: PackedStringArray = String(_scenes[scene_i]).split("@")  # "res://scene.tscn@0.03" overrides tolerance
+	_screen = load(parts[0]).instantiate()
 	add_child(_screen)
 	await get_tree().process_frame
+	if parts.size() > 1:
+		var occ := _screen.get_node("Overhead/DepthOcc")
+		occ.tolerance = float(parts[1])
+		occ._mat.set_shader_parameter("tolerance", float(parts[1]))
 	if _col == 0:
 		_screen.get_node("Overhead/DepthOcc").visible = false
 		_screen.get_node("Overhead/DepthOcc").process_mode = Node.PROCESS_MODE_DISABLED
