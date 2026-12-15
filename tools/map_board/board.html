@@ -593,6 +593,7 @@ html,body,#app,#main,#stage{overflow:clip}
   <button class="bb" id="bedUndo">Undo</button><button class="bb" id="bedRedo">Redo</button>
   <button class="bb" id="bedDup" title="Ctrl+D">Duplicate</button><button class="bb" id="bedDel" title="Delete">Delete</button>
   <button class="bb" id="bedGrp" title="Select the parts that belong together (G, or double-click)">Select group</button>
+  <button class="bb" id="bedWalk" title="Draw where Pip can walk, with holes around blockers">Walk area</button>
   <button class="bb" id="bedPip" title="Drop a Pip-sized stand-in into the scene">Pip</button>
   <span class="sep"></span>
   <button class="bb" id="bedExpJson">Export JSON</button><button class="bb" id="bedImp">Import</button><button class="bb" id="bedExpDepth" title="1344x768 depth image of the shot camera">Export depth</button>
@@ -1758,10 +1759,10 @@ function mkRenderer(cv){
 }
 
 /* ---------- history and saving ---------- */
-const snapJson=()=>JSON.stringify({b:ed.spec.boxes,p:ed.spec.pip||null});
+const snapJson=()=>JSON.stringify({b:ed.spec.boxes,p:ed.spec.pip||null,w:ed.spec.walk||null});
 function hpush(){ed.hist.u.push(snapJson());if(ed.hist.u.length>200)ed.hist.u.shift();ed.hist.r=[];updBtns()}
 let txtK="",txtT=0;function hpushText(k){const n=Date.now();if(k!==txtK||n-txtT>1500)hpush();txtK=k;txtT=n}
-function hrestore(s){const o=JSON.parse(s);ed.spec.boxes=o.b;if(o.p)ed.spec.pip=o.p;else delete ed.spec.pip;ed.sel=new Set([...ed.sel].filter(i=>i<0?!!o.p:i<o.b.length));changed(true)}
+function hrestore(s){const o=JSON.parse(s);ed.spec.boxes=o.b;if(o.p)ed.spec.pip=o.p;else delete ed.spec.pip;if(o.w)ed.spec.walk=o.w;else delete ed.spec.walk;ed.drawing=null;ed.vsel=null;ed.sel=new Set([...ed.sel].filter(i=>i<0?!!o.p:i<o.b.length));changed(true)}
 function undo(){if(!ed.hist.u.length)return;ed.hist.r.push(snapJson());hrestore(ed.hist.u.pop());updBtns()}
 function redo(){if(!ed.hist.r.length)return;ed.hist.u.push(snapJson());hrestore(ed.hist.r.pop());updBtns()}
 function updBtns(){$$("#bedUndo").disabled=!ed.hist.u.length;$$("#bedRedo").disabled=!ed.hist.r.length}
@@ -1830,6 +1831,7 @@ function onDown(e){
   const[mx,my]=ptr(e);
   if(e.button===2){ed.look={x:e.clientX,y:e.clientY};ed.ovl.style.cursor="grabbing";return}
   if(e.button!==0)return;
+  if(ed.walk){walkDown(e);return}
   const hit=pick(mx,my);
   if(!hit){if(!e.shiftKey&&ed.sel.size){ed.sel.clear();dirtyAll()}return}
   if(e.ctrlKey||e.metaKey||e.shiftKey&&ed.tool!=="move"){if(ed.sel.has(hit.i))ed.sel.delete(hit.i);else ed.sel.add(hit.i)}
@@ -1839,18 +1841,21 @@ function onDown(e){
 function onMove(e){
   if(!ed)return;
   if(ed.look){const dx=e.clientX-ed.look.x,dy=e.clientY-ed.look.y;ed.look={x:e.clientX,y:e.clientY};ed.cam.yaw-=dx*.2;ed.cam.pitch=clamp(ed.cam.pitch+dy*.2,-80,89);ed.need=true;return}
+  if(ed.vdrag){const p=planeHit(...ptr(e),0),h=ed.vdrag,w=ed.spec.walk;if(p&&w&&w[h.k][h.i]){w[h.k][h.i][h.vi]=[r3(snapV(p[0])),r3(snapV(p[1]))];changed(false);ed.inspDirty=false}return}
+  if(ed.walk){ed.need=true;return}
   if(ed.drag){applyDrag(e);return}
   const[mx,my]=ptr(e),h=pick(mx,my),hi=h?h.i:-2;
   if(hi!==ed.hover){ed.hover=hi;ed.meshDirty=true;ed.need=true}
   if(h&&h.i>=0){const b=ed.spec.boxes[h.i];say("#"+h.i+" "+(b.name||b.role)+": "+b.w+" x "+b.d+" x "+b.h+" m, "+(Math.hypot(h.p[0]-ed.cam.pos[0],h.p[1]-ed.cam.pos[1],h.p[2]-ed.cam.pos[2])).toFixed(1)+" m from the camera")}
 }
 function onUp(e){
+  if(ed.vdrag){ed.vdrag=null;ed.inspDirty=true}
   if(ed.look){ed.look=null;ed.ovl.style.cursor=""}
   if(ed.drag){const d=ed.drag;ed.drag=null;if(d.moved){ed.inspDirty=true;ed.forceInsp=true;ed.need=true}}
   try{ed.ovl.releasePointerCapture(e.pointerId)}catch(x){}
 }
 function onWheel(e){e.preventDefault();const f=vecs(ed.cam).f,k=-Math.sign(e.deltaY)*(e.shiftKey?6:1.6);for(let i=0;i<3;i++)ed.cam.pos[i]+=f[i]*k;ed.need=true}
-function onDbl(e){const[mx,my]=ptr(e),h=pick(mx,my);if(h&&h.i>=0){ed.sel=new Set(groupOf(h.i));dirtyAll()}}
+function onDbl(e){if(ed.walk){if(ed.drawing&&ed.drawing.length>1){const a=ed.drawing[ed.drawing.length-1],b=ed.drawing[ed.drawing.length-2];if(a[0]===b[0]&&a[1]===b[1])ed.drawing.pop()}closeRing();return}const[mx,my]=ptr(e),h=pick(mx,my);if(h&&h.i>=0){ed.sel=new Set(groupOf(h.i));dirtyAll()}}
 
 /* ---------- keyboard ---------- */
 function typing(e){return/input|select|textarea/i.test(e.target.tagName)&&e.target.type!=="range"}
@@ -1863,6 +1868,11 @@ function onKey(e){
   if(mod&&e.code==="KeyZ"){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&e.code==="KeyY"){e.preventDefault();redo();return}
   if(mod&&e.code==="KeyD"){e.preventDefault();dup();return}
+  if(ed.walk){
+    if(e.code==="Enter"){closeRing();return}
+    if(e.code==="Escape"){if(ed.drawing){ed.drawing=null;ed.need=true}else setWalk(false);return}
+    if(e.code==="Delete"||e.code==="Backspace"){e.preventDefault();delVertex();return}
+  }
   if(e.code==="Escape"){if(ed.sel.size){ed.sel.clear();dirtyAll()}else close();return}
   if(e.code==="Delete"||e.code==="Backspace"){e.preventDefault();del();return}
   if(mod)return;
@@ -1925,6 +1935,99 @@ function saveShot(){
   save();ed.need=true;toast("Saved as this scene's painting camera");say("Shot saved. Depth range "+cu.near+" to "+cu.far+" m "+(keep?"kept as you set it":"fitted to what the camera sees")+"; press Fit depth to refit for this view.")
 }
 
+/* ---------- walk area: polygons on the ground (metres), holes, an automatic first guess, and a projection into painting pixels ---------- */
+function inShape(b,x,z,m){
+  const c=Math.cos((b.yaw||0)*DEG),sn=Math.sin((b.yaw||0)*DEG),dx=x-b.x,dz=z-b.z,lx=dx*c-dz*sn,lz=dx*sn+dz*c,hw=b.w/2+m,hd=b.d/2+m;
+  if(b.shape==="cyl"||b.shape==="ellipse")return(lx/hw)*(lx/hw)+(lz/hd)*(lz/hd)<=1;
+  return Math.abs(lx)<=hw&&Math.abs(lz)<=hd;
+}
+const ringArea=r=>{let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
+function dpLine(pts,tol){
+  if(pts.length<3)return pts;const a=pts[0],b=pts[pts.length-1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;let md=-1,mi=0;
+  for(let i=1;i<pts.length-1;i++){const d=Math.abs((pts[i][0]-a[0])*dz-(pts[i][1]-a[1])*dx)/L;if(d>md){md=d;mi=i}}
+  if(md<=tol)return[a,b];const l=dpLine(pts.slice(0,mi+1),tol),r=dpLine(pts.slice(mi),tol);return l.slice(0,-1).concat(r);
+}
+function simplifyRing(r,tol){
+  if(r.length<5)return r;let k=0,md=-1;for(let i=1;i<r.length;i++){const d=Math.hypot(r[i][0]-r[0][0],r[i][1]-r[0][1]);if(d>md){md=d;k=i}}
+  const a=dpLine(r.slice(0,k+1),tol),b=dpLine(r.slice(k).concat([r[0]]),tol);return a.slice(0,-1).concat(b.slice(0,-1));
+}
+/* walkable = ground, paths and paving (or anything tagged walkable) minus tall things (or anything tagged blocks-pip), with room for Pip's width */
+function autoWalk(){
+  const B=ed.spec.boxes,tag=(b,t)=>b.tags&&b.tags.includes(t);
+  const grounds=B.filter(b=>tag(b,"walkable")||["ground","path","paving"].includes(b.role));
+  const blockers=B.filter(b=>!tag(b,"walkable")&&!tag(b,"decor")&&(tag(b,"blocks-pip")||(!FLAT[b.role]&&b.h>=.35)));
+  if(!grounds.length)return null;
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;grounds.forEach(b=>{const r=Math.hypot(b.w,b.d)/2;x0=Math.min(x0,b.x-r);x1=Math.max(x1,b.x+r);z0=Math.min(z0,b.z-r);z1=Math.max(z1,b.z+r)});
+  x0=Math.max(x0,-45);x1=Math.min(x1,45);z0=Math.max(z0,-60);z1=Math.min(z1,45);
+  let cs=.4;const area=(x1-x0)*(z1-z0);if(area/cs/cs>40000)cs=Math.sqrt(area/40000);
+  const nx=Math.ceil((x1-x0)/cs),nz=Math.ceil((z1-z0)/cs),m=new Uint8Array(nx*nz);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const x=x0+(i+.5)*cs,z=z0+(j+.5)*cs;
+    if(grounds.some(b=>inShape(b,x,z,0))&&!blockers.some(b=>inShape(b,x,z,.3)))m[j*nx+i]=1;
+  }
+  const on=(i,j)=>i>=0&&j>=0&&i<nx&&j<nz&&m[j*nx+i]===1,edges=new Map(),key=(i,j)=>i+","+j,add=(a,b)=>{const k=key(a[0],a[1]);if(!edges.has(k))edges.set(k,[]);edges.get(k).push({a,b,used:false})};
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!on(i,j))continue;
+    if(!on(i,j-1))add([i,j],[i+1,j]);if(!on(i+1,j))add([i+1,j],[i+1,j+1]);if(!on(i,j+1))add([i+1,j+1],[i,j+1]);if(!on(i-1,j))add([i,j+1],[i,j])}
+  const areas=[],holes=[];
+  edges.forEach(list=>list.forEach(e0=>{
+    if(e0.used)return;const ring=[];let e=e0;
+    while(e&&!e.used){e.used=true;ring.push([x0+e.a[0]*cs,z0+e.a[1]*cs]);const nxt=(edges.get(key(e.b[0],e.b[1]))||[]).find(q=>!q.used);e=nxt}
+    if(ring.length<4)return;const rs=simplifyRing(ring,cs*.9);if(rs.length<3||Math.abs(ringArea(rs))<1)return;
+    const rr=rs.map(p=>[r3(p[0]),r3(p[1])]);(ringArea(rr)>0?areas:holes).push(rr);
+  }));
+  return{areas,holes};
+}
+/* a ground polygon seen through a camera, in painting pixels. Parts behind the camera are cut off. */
+function ringToPx(ring,cam,W,H){
+  const v=vecs(cam),ty=Math.tan(cam.fov*DEG/2),tx=ty*W/H,NEAR=.3;
+  const V=ring.map(p=>{const d=[p[0]-cam.pos[0],-cam.pos[1],p[1]-cam.pos[2]];return[dot(d,v.r),dot(d,v.u),dot(d,v.f)]});
+  const out=[];
+  for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length],ain=a[2]>=NEAR,bin=b[2]>=NEAR;
+    if(ain)out.push(a);if(ain!==bin){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR])}}
+  return out.map(q=>[Math.round(W/2+q[0]/q[2]/tx*W/2),Math.round(H/2-q[1]/q[2]/ty*H/2)]);
+}
+function walkPx(){
+  const w=ed.spec.walk;if(!w)return null;const cam=fromSpec(shotCam());
+  return{size:[1344,768],note:"Ground polygons projected through the shot camera into painting pixels; a first guess, nudge in Godot (WalkArea, Block_*).",areas:w.areas.map(r=>ringToPx(r,cam,1344,768)).filter(r=>r.length>=3),holes:w.holes.map(r=>ringToPx(r,cam,1344,768)).filter(r=>r.length>=3)};
+}
+function setWalk(on){
+  ed.walk=on;ed.drawing=null;ed.vsel=null;ed.sel.clear();ed.walkTool=ed.walkTool||"area";$$("#bedWalk").classList.toggle("on",on);dirtyAll();
+  say(on?"Walk area: pick Draw area or Draw hole, click points on the ground, Enter or click the first point to close. Esc leaves.":"")
+}
+function closeRing(){
+  const d=ed.drawing;ed.drawing=null;ed.need=true;if(!d||d.length<3)return;
+  hpush();const w=ed.spec.walk=ed.spec.walk||{areas:[],holes:[]};(ed.walkTool==="hole"?w.holes:w.areas).push(d);changed(false);ed.forceInsp=true
+}
+function walkRings(){const w=ed.spec.walk;if(!w)return[];return w.areas.map((r,i)=>({r,k:"areas",i})).concat(w.holes.map((r,i)=>({r,k:"holes",i})))}
+function nearestVertex(mx,my){
+  let best=null,bd=12;walkRings().forEach(g=>g.r.forEach((p,vi)=>{const sc=toScreen([p[0],0,p[1]]);if(!sc)return;const d=Math.hypot(sc[0]-mx,sc[1]-my);if(d<bd){bd=d;best={k:g.k,i:g.i,vi}}}));return best;
+}
+function walkDown(e){
+  const[mx,my]=ptr(e);
+  if(ed.walkTool==="edit"){const h=nearestVertex(mx,my);ed.vsel=h;if(h){hpush();ed.vdrag=h}ed.need=true;return}
+  const p=planeHit(mx,my,0);if(!p)return;const q=[r3(snapV(p[0])),r3(snapV(p[1]))];
+  if(ed.drawing&&ed.drawing.length>=3){const f=toScreen([ed.drawing[0][0],0,ed.drawing[0][1]]);if(f&&Math.hypot(f[0]-mx,f[1]-my)<12){closeRing();return}}
+  (ed.drawing=ed.drawing||[]).push(q);ed.need=true;
+}
+function delVertex(){
+  const h=ed.vsel,w=ed.spec.walk;if(!h||!w)return;hpush();const ring=w[h.k][h.i];ring.splice(h.vi,1);if(ring.length<3)w[h.k].splice(h.i,1);ed.vsel=null;changed(false);ed.forceInsp=true
+}
+function walkHtml(){
+  const w=ed.spec.walk,na=w?w.areas.length:0,nh=w?w.holes.length:0,on=t=>ed.walkTool===t?" on":"";
+  return`<details open><summary>Walk area</summary><div class="g"><button class="bb full${on("area")}" data-w="area">Draw area</button><button class="bb full${on("hole")}" data-w="hole">Draw hole</button><button class="bb full${on("edit")}" data-w="edit">Move points</button>
+  <button class="bb full" id="bedWAuto" title="Ground, paths and paving, minus tall objects and anything tagged blocks-pip">Auto guess from the blockout</button><button class="bb full" id="bedWClear">Clear</button>
+  <label>show</label><input type="checkbox" id="bedWShow"${ed.hideWalk?"":" checked"} style="width:auto"></div></details>
+  <p class="hint">${na} area${na===1?"":"s"}, ${nh} hole${nh===1?"":"s"}. Click points on the ground; Enter, double-click or the first point closes the shape. Move points: drag one, Delete removes it. Holes mark stalls, the fountain and other blockers. Tag objects walkable, blocks-pip or decor to steer the auto guess.</p>
+  <p class="hint">Export JSON includes the area in metres and projected through the shot camera into 1344x768 painting pixels, for the game's walk area and its block polygons.</p>`;
+}
+function bindWalk(){
+  const root=$$("#bedInsp");
+  root.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ed.walkTool=b.dataset.w;ed.drawing=null;ed.vsel=null;ed.forceInsp=ed.inspDirty=true;ed.need=true});
+  const a=$$("#bedWAuto");if(a)a.onclick=()=>{const g=autoWalk();if(!g){say("No ground, path or paving to walk on in this blockout");return}hpush();ed.spec.walk=g;changed(false);ed.forceInsp=true;say("Auto guess: "+g.areas.length+" area(s) and "+g.holes.length+" hole(s). Edit points or draw holes to fix it.")};
+  const c=$$("#bedWClear");if(c)c.onclick=()=>{if(!ed.spec.walk)return;hpush();delete ed.spec.walk;changed(false);ed.forceInsp=true};
+  const sh=$$("#bedWShow");if(sh)sh.onchange=()=>{ed.hideWalk=!sh.checked;ed.need=true};
+}
+
 /* ---------- panels ---------- */
 function listHtml(){
   let h="";
@@ -1934,6 +2037,7 @@ function listHtml(){
 }
 function num(i,f,v,title){return`<label title="${title||f}">${f}</label><input type="number" step="0.1" data-n="${f}" data-i="${i}" data-live="1" value="${r3(v)}">`}
 function inspHtml(){
+  if(ed.walk)return walkHtml();
   const bs=[...ed.sel].filter(i=>i>=0);
   if(ed.sel.size===0)return`<p class="hint">Nothing selected. Click an object or pick one from the list. Double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
   if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",p.h,"height in metres")}</div></details><p class="hint">Saved per scene so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
@@ -1952,6 +2056,7 @@ function refreshPanels(){
   }
 }
 function bindInsp(){
+  if(ed.walk){bindWalk();return}
   const root=$$("#bedInsp"),tgt=i=>+i<0?ed.spec.pip:ed.spec.boxes[+i];
   root.querySelectorAll("[data-n]").forEach(el=>el.oninput=()=>{
     const v=parseFloat(el.value);if(!isFinite(v))return;const o=tgt(el.dataset.i);if(!o)return;hpushText(el.dataset.i+el.dataset.n);
@@ -1979,6 +2084,17 @@ function drawOverlay(){
     const hw=b.w/2,hd=b.d/2,P=(lx,ly,lz)=>{const r=rotY(lx,lz,b.yaw||0);return[b.x+r[0],b.y+ly,b.z+r[1]]},k=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(q=>[P(q[0],0,q[1]),P(q[0],b.h,q[1])]);
     c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let i=0;i<4;i++){const j=(i+1)%4;edge(k[i][0],k[j][0]);edge(k[i][1],k[j][1]);edge(k[i][0],k[i][1])}c.stroke()};
   ed.sel.forEach(i=>{if(i>=0&&ed.spec.boxes[i])outline(ed.spec.boxes[i],"#ffb347");else if(i<0&&ed.spec.pip){const p=ed.spec.pip;outline({x:p.x,y:0,z:p.z,yaw:p.yaw||0,w:.6,d:.6,h:p.h},"#ffb347")}});
+  if(!ed.hideWalk||ed.walk){
+    const ringPath=r=>{let first=true;c.beginPath();r.forEach(p=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;if(first){c.moveTo(sc[0],sc[1]);first=false}else c.lineTo(sc[0],sc[1])});c.closePath()};
+    const w=ed.spec.walk;
+    if(w){w.areas.forEach(r=>{ringPath(r);c.fillStyle="rgba(70,200,120,.28)";c.fill();c.strokeStyle="rgba(120,255,170,.95)";c.lineWidth=2;c.stroke()});
+      w.holes.forEach(r=>{ringPath(r);c.fillStyle="rgba(230,70,60,.38)";c.fill();c.strokeStyle="rgba(255,120,110,.95)";c.lineWidth=2;c.stroke()})}
+    if(ed.walk){
+      walkRings().forEach(g=>g.r.forEach((p,vi)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;const sel=ed.vsel&&ed.vsel.k===g.k&&ed.vsel.i===g.i&&ed.vsel.vi===vi;c.fillStyle=sel?"#ffb347":"#fff";c.strokeStyle="#000";c.lineWidth=1;c.beginPath();c.arc(sc[0],sc[1],sel?6:4,0,6.3);c.fill();c.stroke()}));
+      if(ed.drawing){c.strokeStyle=ed.walkTool==="hole"?"#ff8a80":"#7dffb0";c.lineWidth=2;c.beginPath();ed.drawing.forEach((p,i)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;if(i)c.lineTo(sc[0],sc[1]);else c.moveTo(sc[0],sc[1])});c.stroke();
+        ed.drawing.forEach((p,i)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;c.fillStyle=i?"#fff":"#ffe14d";c.beginPath();c.arc(sc[0],sc[1],i?4:6,0,6.3);c.fill()})}
+    }
+  }
   if(ed.hover>=0&&!ed.sel.has(ed.hover)&&ed.spec.boxes[ed.hover])outline(ed.spec.boxes[ed.hover],"rgba(255,255,255,.7)");
 }
 function resize(){
@@ -2016,8 +2132,8 @@ function frame(t){
 function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const slug=()=>(ed.it.name||"scene").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"scene";
 function exportJson(){
-  commit();const s=boSpec(ed.it),name=slug()+".blockout.json";
-  const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders.",specs:[s]},null,1);
+  commit();const s=boSpec(ed.it),name=slug()+".blockout.json",wp=walkPx();if(wp)s.walkPx=wp;
+  const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders. walk is the walk area on the ground in metres (areas and holes, x/z rings); walkPx is the same projected through the shot camera into 1344x768 painting pixels.",specs:[s]},null,1);
   if(typeof dlApi!=="undefined"&&dlApi){dlApi.save({filename:name,data:txt}).then(()=>say("Saved "+name)).catch(e=>{if(!(e&&e.code==="declined"))saveBlob(new Blob([txt],{type:"application/json"}),name)});return}
   saveBlob(new Blob([txt],{type:"application/json"}),name);say("Saved "+name+" (check your downloads)")
 }
@@ -2046,7 +2162,7 @@ function open(it){
   try{ed.gl=mkRenderer(ed.glcv);ed.ictx=ed.insetCv.getContext("2d")}catch(e){console.error(e);ed.gl=null}
   if(!ed.gl){$$("#bed").classList.remove("on");ed=null;toast("This browser can't draw the 3D view (WebGL is off)");return}
   $$("#bedTitle").textContent="Blockout: "+(it.name||"scene");
-  resize();setView("shot");setTool("move");setMode("color");updBtns();$$("#bedSnap").value="0.5";$$("#bedBlur").value=0;
+  $$("#bedWalk").classList.remove("on");resize();setView("shot");setTool("move");setMode("color");updBtns();$$("#bedSnap").value="0.5";$$("#bedBlur").value=0;
   ed.ro=new ResizeObserver(()=>{if(ed)resize()});ed.ro.observe($$("#bedView"));
   requestAnimationFrame(frame);
 }
@@ -2068,7 +2184,7 @@ document.querySelectorAll("#bed [data-m]").forEach(b=>b.onclick=()=>setMode(b.da
 $$("#bedSnap").onchange=e=>{ed.snapStep=+e.target.value};
 $$("#bedBlur").oninput=e=>{ed.blur=+e.target.value;ed.need=true};
 $$("#bedSaveShot").onclick=()=>saveShot();$$("#bedFit").onclick=()=>fitShotDepth();$$("#bedNear").onchange=$$("#bedFar").onchange=()=>setDepthRange();$$("#bedUndo").onclick=()=>undo();$$("#bedRedo").onclick=()=>redo();
-$$("#bedDup").onclick=()=>dup();$$("#bedDel").onclick=()=>del();$$("#bedPip").onclick=()=>addPip();$$("#bedGrp").onclick=()=>selGroup();
+$$("#bedDup").onclick=()=>dup();$$("#bedDel").onclick=()=>del();$$("#bedPip").onclick=()=>addPip();$$("#bedWalk").onclick=()=>setWalk(!ed.walk);$$("#bedGrp").onclick=()=>selGroup();
 $$("#bedExpJson").onclick=()=>exportJson();$$("#bedExpDepth").onclick=()=>exportDepth();
 $$("#bedImp").onclick=()=>$$("#bedFile").click();$$("#bedFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importJson(f);e.target.value=""};
 $$("#bedClose").onclick=()=>close();
