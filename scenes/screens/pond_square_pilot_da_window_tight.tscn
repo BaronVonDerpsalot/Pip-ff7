@@ -33,7 +33,6 @@ metadata/layered = true
 
 [node name="DepthOcc" type="Sprite2D" parent="Overhead"]
 script = ExtResource("depth_occ")
-tolerance = 0.03
 
 [node name="WalkArea" type="Polygon2D" parent="."]
 color = Color(1, 0.2, 0.2, 0.3)
