@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Bake the paintings of every side back onto a model's own texture, using the texel map render_views.gd wrote.
-usage: bake.py <views_dir> <paint_dir> <original_texture.png> <out.png> [--coverage cov.png]
+usage: bake.py <views_dir> <paint_dir> <original_texture.png> <out.png> [--coverage cov.png] [--power N] [--erode PX]
 Each painted pixel goes to the texel it shows, weighted by how squarely that surface faced the camera (so the
 side view wins on the flank); a few pixels in from the outline are skipped in case the painting drifted.
 Texels no view saw are filled from their painted neighbours (push-pull), so seams and undersides don't show the old texture."""
 import sys, glob, os, numpy as np, cv2
 vd, pd, tex_f, out = sys.argv[1:5]
+POW = float(sys.argv[sys.argv.index("--power") + 1]) if "--power" in sys.argv else 4.0
+ER = int(sys.argv[sys.argv.index("--erode") + 1]) if "--erode" in sys.argv else 7
 tex = cv2.imread(tex_f)
 Ht, Wt = tex.shape[:2]
 acc = np.zeros((Ht * Wt, 3)); wsum = np.zeros(Ht * Wt)
@@ -14,10 +16,10 @@ for f in sorted(glob.glob(f"{pd}/v*_paint.png")):
     p = cv2.imread(f).astype(float)
     a = cv2.imread(f"{vd}/{v}_uva.png").astype(np.int64)[..., ::-1]   # to RGB
     b = cv2.imread(f"{vd}/{v}_uvb.png").astype(np.int64)[..., ::-1]
-    m = cv2.erode((b[..., 2] > 128).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    m = cv2.erode((b[..., 2] > 128).astype(np.uint8), np.ones((ER, ER), np.uint8)) > 0
     u = (a[..., 0] * 256 + a[..., 1]) / 65535.0; t = (a[..., 2] * 256 + b[..., 0]) / 65535.0
     x = np.clip((u * Wt).astype(int), 0, Wt - 1); y = np.clip((t * Ht).astype(int), 0, Ht - 1)
-    w = (b[..., 1] / 255.0) ** 4
+    w = (b[..., 1] / 255.0) ** POW
     k = m & (w > 0.02)
     idx = (y * Wt + x)[k]
     np.add.at(acc, idx, p[k] * w[k, None]); np.add.at(wsum, idx, w[k])

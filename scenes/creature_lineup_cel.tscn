@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/creature_lineup_cel.gd" id="1_lineup"]
+
+[node name="CreatureLineupCel" type="Node3D"]
+script = ExtResource("1_lineup")
