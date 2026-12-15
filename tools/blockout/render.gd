@@ -97,6 +97,7 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 	sv.add_child(holder)
 	var meshes: Array[MeshInstance3D] = []
 	var roles: Array[String] = []
+	var piece_oids: Array[String] = []
 	for b in spec["boxes"]:
 		if _kenney and b.get("kskip", false):
 			continue
@@ -105,9 +106,11 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			meshes.append(m)
 			roles.append(String(b["role"]))
+			piece_oids.append(String(b.get("oid", "")))
 		if n is MeshInstance3D:
 			meshes.append(n)
 			roles.append(String(b["role"]))
+			piece_oids.append(String(b.get("oid", "")))
 
 	var shader_depth := Shader.new()
 	shader_depth.code = "shader_type spatial;\nrender_mode unshaded, fog_disabled;\nuniform float near;\nuniform float far;\nvoid fragment() {\n\tfloat v = clamp(1.0 - (-VERTEX.z - near) / (far - near), 0.0, 1.0);\n\tALBEDO = vec3(v);\n}\n"
@@ -151,6 +154,19 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 		m.albedo_color = Color.from_hsv(float(h % 997) / 997.0, 0.6, 0.5 + float((h >> 10) % 5) / 10.0)
 		meshes[k].material_override = m
 	await _grab(sv, out_dir.path_join("id.png"))
+	# index.png: piece k (1-based, in spec order) drawn as colour (k & 255, k >> 8, 0), exact, for per-object silhouettes;
+	# index.json lists oid and role per k (the occlusion pilot reads these).
+	var index_list: Array = []
+	for k in meshes.size():
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color8((k + 1) & 255, (k + 1) >> 8, 0)
+		meshes[k].material_override = m
+		index_list.append({"k": k + 1, "role": roles[k], "oid": piece_oids[k]})
+	await _grab(sv, out_dir.path_join("index.png"))
+	var jf := FileAccess.open(out_dir.path_join("index.json"), FileAccess.WRITE)
+	jf.store_string(JSON.stringify(index_list))
+	jf.close()
 	print("blockout: ", out_dir, " (", meshes.size(), " meshes)")
 	sv.queue_free()
 
