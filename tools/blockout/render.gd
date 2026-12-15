@@ -176,6 +176,9 @@ func _build(b: Dictionary) -> Node3D:
 			m.size = Vector3(w, h, d)
 			node.mesh = m
 		"cyl", "ellipse":
+			if b.has("jag") and float(b["jag"]) > 0.0:
+				node.mesh = _jag_mesh(w, d, h, float(b["jag"]), hash(str(b["x"]) + ":" + str(b["z"])))
+				return node
 			var m := CylinderMesh.new()
 			m.top_radius = w / 2.0
 			m.bottom_radius = w / 2.0
@@ -196,6 +199,43 @@ func _build(b: Dictionary) -> Node3D:
 			holder.add_child(node)
 			return holder
 	return node
+
+## A rough "cylinder": three rings (foot, middle, top) whose radii jump around, with every other point on a ring
+## pushed out, so the silhouette is jagged or spiky instead of smooth. jag is 0 (smooth) to about 0.6 (very spiky).
+func _jag_mesh(w: float, d: float, h: float, jag: float, seed_s: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_s
+	var n := 20
+	var ring_y := [-h / 2.0, 0.0, h / 2.0]
+	var ring_r := [0.78, 1.0, 0.55]
+	var rings: Array = []
+	for r in 3:
+		var pts: Array[Vector3] = []
+		for i in n:
+			var a := TAU * float(i) / float(n)
+			var f: float = 1.0 + jag * (1.0 if i % 2 == 0 else -0.55) * rng.randf_range(0.5, 1.3)
+			f *= ring_r[r] * rng.randf_range(0.92, 1.08)
+			pts.append(Vector3(cos(a) * w * 0.5 * f, ring_y[r], sin(a) * d * 0.5 * f))
+		rings.append(pts)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for r in 2:
+		for i in n:
+			var j := (i + 1) % n
+			var a0: Vector3 = rings[r][i]
+			var a1: Vector3 = rings[r][j]
+			var b0: Vector3 = rings[r + 1][i]
+			var b1: Vector3 = rings[r + 1][j]
+			for v in [a0, b1, b0, a0, a1, b1]:
+				st.add_vertex(v)
+	var top_c := Vector3(0, h / 2.0, 0)
+	for i in n:
+		var j := (i + 1) % n
+		for v in [top_c, rings[2][i], rings[2][j]]:
+			st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
 
 ## A Kenney model standing on the box's spot, scaled so its widest footprint side is b.kw, base on y.
 func _kenney_piece(b: Dictionary) -> Node3D:
