@@ -566,6 +566,9 @@ html,body,#app,#main,#stage{overflow:clip}
 #bedInsp input,#bedInsp select{width:100%;box-sizing:border-box;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px}
 #bedInsp .full{grid-column:1/3}
 #bedInsp .hint{color:var(--muted);font-size:12px}
+#bedPv{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel);color:var(--ink);border:2px solid #4fc3f7;border-radius:10px;padding:8px 12px;max-width:70%;z-index:5}
+#bedPv.on{display:flex}
+#bedAskBox textarea{width:100%;box-sizing:border-box;min-height:62px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px;resize:vertical}
 #bedStat{padding:5px 10px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
 </style>
 <div id="bed" role="dialog" aria-modal="true" aria-label="3D blockout editor">
@@ -606,7 +609,7 @@ html,body,#app,#main,#stage{overflow:clip}
  </div>
  <div id="bedBody">
   <div id="bedList" aria-label="Objects"></div>
-  <div id="bedView"><canvas id="bedGL"></canvas><canvas id="bedOvl"></canvas><canvas id="bedInset" width="320" height="183"></canvas><div id="bedInsetLbl">What the painter gets (shot camera, depth)</div></div>
+  <div id="bedView"><canvas id="bedGL"></canvas><canvas id="bedOvl"></canvas><canvas id="bedInset" width="320" height="183"></canvas><div id="bedPv"><span id="bedPvNote"></span><button class="bb" id="bedPvKeep" style="background:var(--accent);color:var(--accent-ink)">Keep</button><button class="bb" id="bedPvNo">Discard</button></div><div id="bedInsetLbl">What the painter gets (shot camera, depth)</div></div>
   <div id="bedInsp"></div>
  </div>
  <div id="bedStat"><span id="bedMsg">Click to select. Fly: W A S D, Q down, E up, hold right mouse to look, scroll to dolly, Shift to go faster. F frames the selection.</span></div>
@@ -1792,10 +1795,11 @@ function buildMesh(){
   const out=[],tris=[],sel=ed.sel,hv=ed.hover;let cleanCount=0;
   const add=(b,idx)=>{
     let col=hex(COLORS[b.role]||"#cccccc");
-    if(sel.has(idx))col=col.map((c,i)=>c*.45+[1,.55,.15][i]*.55);else if(hv===idx)col=col.map(c=>Math.min(1,c*.8+.2));
+    if(b._g)col=col.map((c,i)=>c*.4+[.2,.75,1][i]*.6);else if(b._x)col=col.map((c,i)=>c*.4+[1,.2,.2][i]*.6);else if(b._e)col=col.map((c,i)=>c*.6+[.4,.9,1][i]*.4);
+    else if(sel.has(idx))col=col.map((c,i)=>c*.45+[1,.55,.15][i]*.55);else if(hv===idx)col=col.map(c=>Math.min(1,c*.8+.2));
     facesExt(b).forEach(f=>{for(let k=1;k<f.v.length-1;k++){const t=[f.v[0],f.v[k],f.v[k+1]];t.forEach(P=>out.push(P[0],P[1],P[2],f.n[0],f.n[1],f.n[2],col[0],col[1],col[2]));tris.push({a:t[0],b:t[1],c:t[2],i:idx})}});
   };
-  ed.spec.boxes.forEach((b,i)=>add(b,i));cleanCount=out.length/9;
+  (ed.pv?ed.pv.boxes:ed.spec.boxes).forEach((b,i)=>add(b,i));cleanCount=out.length/9;
   if(ed.spec.pip)pipBoxes(Object.assign({},ed.spec.pip,{h:pipH()})).forEach(b=>add(b,-1));
   const data=new Float32Array(out),v=((ed.mesh?ed.mesh.ver:0)>>1)+1;
   ed.mesh={data,count:out.length/9,ver:v*2};ed.meshClean={data:data.subarray(0,cleanCount*9),count:cleanCount,ver:v*2+1};ed.tris=tris;ed.meshDirty=false;
@@ -1808,6 +1812,7 @@ function rayTri(o,d,t){
   const tt=dot(e2,q)*inv;return tt>0.05?tt:-1;
 }
 function pick(mx,my){
+  if(ed.pv)return null;
   if(ed.meshDirty)buildMesh();
   const{o,d}=rayAt(mx,my);let best=null,flat=null;
   for(const t of ed.tris){
@@ -1955,6 +1960,7 @@ function onKey(e){
   if(mod&&e.code==="KeyY"){e.preventDefault();redo();return}
   if(mod&&e.code==="KeyD"){e.preventDefault();dup();return}
   if(mod&&e.code==="KeyG"){e.preventDefault();e.shiftKey?ungroupSel():groupSel();return}
+  if(ed.pv){if(e.code==="Escape")pvDiscard();else if(e.code==="Enter")pvKeep();return}
   if(ed.walk){
     if(e.code==="Enter"){closeRing();return}
     if(e.code==="Escape"){if(ed.drawing){ed.drawing=null;ed.need=true}else setWalk(false);return}
@@ -2170,12 +2176,12 @@ function shelfHtml(){
 function inspHtml(){
   if(ed.walk)return walkHtml();
   const bs=selIdx();
-  if(ed.sel.size===0)return`${shelfHtml()}<p class="hint">Nothing selected. Click an object or pick one from the list. Alt-click picks one part of a group; double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
+  if(ed.sel.size===0)return`${askHtml()}${shelfHtml()}<p class="hint">Nothing selected. Click an object or pick one from the list. Alt-click picks one part of a group; double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
   if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip,sn=shotsAll()[curShot()].name;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",pipH(),"height in metres, for the "+sn+" shot")}${curShot()?`<button class="bb full" id="bedPipDef">Use the scene's ${p.h} m in this shot</button>`:""}</div></details><p class="hint">${curShot()?"Height for the "+esc(sn)+" shot (the scene's default is "+p.h+" m)":"Scene default height. Other shots can override it."}. Saved per scene and per shot so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
-  if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p>${groupHtml(bs)}${deformHtml(bs)}${placeHtml()}${copiesHtml()}<p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
+  if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p>${askHtml()}${groupHtml(bs)}${deformHtml(bs)}${placeHtml()}${copiesHtml()}<p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
   const b=ed.spec.boxes[bs[0]],i=bs[0],opt=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
   const extra=(b.shape==="cyl"||b.shape==="ellipse"||b.shape==="cone"?`<label title="top width as a fraction of the bottom: 1 straight, 0 a point">top</label><input type="number" data-d="top" min="0" max="2" step="0.05" data-live="1" value="${b.top!=null?b.top:(b.shape==="cone"?0:1)}">`:"")+(b.shape==="stairs"?`<label>steps</label><input type="number" data-d="steps" min="2" max="24" step="1" data-live="1" value="${b.steps||5}">`:"");
-  return`${groupHtml(bs)}<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
+  return`${askHtml()}${groupHtml(bs)}<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
   <details open><summary>Shape</summary><div class="g"><label>shape</label><select data-f="shape" data-i="${i}">${opt(SHAPE_LIST,b.shape)}</select><label>role</label><select data-f="role" data-i="${i}">${opt(ROLES,b.role)}</select>${extra}</div></details>
   ${deformHtml(bs)}${placeHtml()}${copiesHtml()}
   <details><summary>Identity and tags</summary><div class="g"><label>name</label><input data-f="name" data-i="${i}" data-live="1" value="${esc(b.name||"")}" placeholder="${esc(b.role)}"><label title="Words for the painting prompt, e.g. a large leafy oak">prompt hint</label><input data-f="hint" data-i="${i}" data-live="1" value="${esc(b.hint||"")}" placeholder="large leafy oak"><label>tags</label><input data-f="tags" data-i="${i}" data-live="1" value="${esc((b.tags||[]).join(", "))}" placeholder="walkable, hero-prop"><div class="full hint">${TAGS.map(t=>`<a href="#" data-tag="${t}" style="margin-right:6px">${t}</a>`).join("")}</div><label title="The painting should make this look right">hero prop</label><input type="checkbox" data-f="hero" data-i="${i}"${b.hero?" checked":""} style="width:auto"><label>locked</label><input type="checkbox" data-f="locked" data-i="${i}"${b.locked?" checked":""} style="width:auto"></div></details>
@@ -2188,6 +2194,53 @@ function refreshPanels(){
     if(!inInsp||ed.forceInsp){$$("#bedInsp").innerHTML=inspHtml();bindInsp();ed.inspDirty=false;ed.forceInsp=false}else ed.inspDirty=false;
   }
 }
+/* ---------- ask Claude: describe a change to the selection or the whole scene, preview it, keep or discard ---------- */
+const ASK_FIELDS=["name","role","shape","x","y","z","yaw","w","d","h","rough","roughSize","sharp","taper","lean","twist","bulge","seed","top","steps","tags","hint","hero"];
+const sampler=()=>BED.sampleOverride||(typeof sampleFn!=="undefined"?sampleFn:null);
+function cleanObj(o,base){
+  if(!o||typeof o!=="object")return null;const n=Object.assign({},base||{});
+  const num=(v,lo,hi)=>{v=+v;return isFinite(v)?clamp(v,lo,hi):undefined};
+  ASK_FIELDS.forEach(f=>{if(!(f in o))return;let v=o[f];
+    if(f==="shape"){if(SHAPE_LIST.includes(v))n.shape=v}else if(f==="role"){if(ROLES.includes(v))n.role=v}
+    else if(f==="name"||f==="hint"){n[f]=String(v).slice(0,60)}
+    else if(f==="tags"){if(Array.isArray(v))n.tags=v.map(t=>String(t).slice(0,24)).slice(0,8)}
+    else if(f==="hero"){if(v)n.hero=true;else delete n.hero}
+    else{const lim={x:[-80,80],y:[0,40],z:[-80,80],yaw:[-360,360],w:[.05,60],d:[.05,60],h:[.05,40],rough:[0,1],roughSize:[.1,6],sharp:[0,1],taper:[-1,1],lean:[-6,6],twist:[-180,180],bulge:[-1,1],seed:[0,999],top:[0,2],steps:[2,24]}[f],x=num(v,lim[0],lim[1]);if(x!==undefined)n[f]=r3(x)}
+  });
+  return n;
+}
+function objForClaude(b,i){const o={i};ASK_FIELDS.forEach(f=>{if(b[f]!=null&&b[f]!=="")o[f]=b[f]});return o}
+async function askClaude(){
+  const fn=sampler(),box=$$("#bedAsk");if(!fn){say("Ask Claude needs the Claude chat feature, which this view doesn't have.");return}
+  if(ed.asking||!box)return;const text=box.value.trim();if(!text)return;
+  const bs=selIdx(),scene=$$("#bedAskScene").checked||!bs.length,B=ed.spec.boxes;
+  const list=(scene?B.map((b,i)=>i).filter(i=>B[i].role!=="outer"):bs).slice(0,120).map(i=>objForClaude(B[i],i));
+  const prompt=`You edit a rough 3D blockout of a small cosy town scene for a game. Metres. x is east, z is south (toward the camera), y is up. An object's x,z is its centre, y is its base height, yaw turns it in degrees, w is width (x), d is depth (z), h is height. Shapes: box, cyl (w is the diameter), ellipse, gable (roof, ridge along w), cone, dome, clump (a lumpy blob, good for foliage), stairs (w, d, h, steps), wedge (a ramp that rises toward -z), arch (a gate). Roles set the colour: ${ROLES.join(", ")}. Optional deformation on any object: rough 0 to 1, roughSize in metres, sharp 0 (soft lumps) to 1 (spiky), taper -1 to 1 (narrower toward the top), lean (metres the top leans), twist (degrees), bulge -1 to 1, seed, top (cyl, ellipse and cone: top width as a fraction of the bottom, 0 is a point). Scale: a person is 1.2 m, a house wall 4.4 x 3.8 x 2.8, a tree trunk 0.6 x 2.4 with a canopy about 3.4 wide.
+${scene?"These are the objects in the scene (the ground and paths are in it too).":"These are the selected objects."}
+${JSON.stringify(list)}
+The user asks: "${text.replace(/"/g,"'")}"
+${scene?"":"Keep the result where the selected objects are. To turn the selection into something else, remove it and add new objects at the same x and z, standing on the same y.\n"}Reply with JSON only: {"remove":[object numbers to delete],"edit":[{"i":3,"set":{"rough":0.4}}],"add":[{"shape":"cone","role":"canopy","x":0,"y":1.5,"z":0,"yaw":0,"w":3,"d":3,"h":2}],"note":"one short sentence saying what you did"}. At most 40 added objects. Use only the shapes, roles and fields above. A pointy Christmas tree, for example, is a thin trunk cyl plus four stacked cones, each narrower than the one below, with a little rough and sharp 0.6.`;
+  ed.asking=true;const btn=$$("#bedAskGo");if(btn){btn.disabled=true;btn.textContent="Thinking…"}
+  try{
+    const o=await fn.json([{role:"user",content:prompt}],{cache:false});
+    const pv={boxes:clone(B),note:String(o.note||"").slice(0,200)},allowed=new Set(scene?B.map((b,i)=>i):bs);
+    (Array.isArray(o.remove)?o.remove:[]).forEach(i=>{i=+i;if(allowed.has(i)&&pv.boxes[i]&&pv.boxes[i].role!=="outer")pv.boxes[i]._x=true});
+    (Array.isArray(o.edit)?o.edit:[]).forEach(e=>{const i=+e.i;if(!allowed.has(i)||!pv.boxes[i]||pv.boxes[i]._x)return;pv.boxes[i]=Object.assign(cleanObj(e.set,pv.boxes[i])||pv.boxes[i],{_e:true})});
+    const adds=(Array.isArray(o.add)?o.add:[]).slice(0,40).map(a=>cleanObj(a,{shape:"box",role:"block",x:0,y:0,z:0,yaw:0,w:1,d:1,h:1})).filter(Boolean),g=adds.length>1?newGrp():null;
+    adds.forEach(a=>{a._g=true;if(g)a.grp=g;pv.boxes.push(a)});
+    if(!adds.length&&!pv.boxes.some(b=>b._x||b._e)){say("Claude didn't change anything"+(pv.note?": "+pv.note:""));return}
+    ed.pv=pv;ed.meshDirty=ed.need=true;$$("#bedPvNote").textContent=(pv.note||"Preview")+" ("+adds.length+" added, "+pv.boxes.filter(b=>b._x).length+" removed, "+pv.boxes.filter(b=>b._e).length+" changed)";$$("#bedPv").classList.add("on");
+  }catch(e){say("Claude's answer didn't come through; try again or say it differently.")}
+  finally{ed.asking=false;const b2=$$("#bedAskGo");if(b2){b2.disabled=false;b2.textContent="Ask Claude"}}
+}
+function pvKeep(){
+  if(!ed.pv)return;hpush();const keep=[],made=[];
+  ed.pv.boxes.forEach(b=>{if(b._x)return;const n=clone(b);const wasNew=!!n._g;delete n._g;delete n._e;delete n._x;if(wasNew)delete n.oid;keep.push(n);if(wasNew)made.push(keep.length-1)});
+  ed.spec.boxes=keep;ed.sel=new Set(made);ed.pv=null;$$("#bedPv").classList.remove("on");changed(true);say("Kept. Ctrl+Z undoes the whole change.")
+}
+function pvDiscard(){ed.pv=null;$$("#bedPv").classList.remove("on");ed.meshDirty=ed.need=true;say("Discarded")}
+function askHtml(){return`<details open id="bedAskBox"><summary>Ask Claude</summary><div style="padding:4px 8px 8px"><textarea id="bedAsk" placeholder="e.g. make this a Christmas tree with pointy tiers">${esc(ed.askText||"")}</textarea><label style="font-size:12px"><input type="checkbox" id="bedAskScene"${ed.askScene?" checked":""} style="width:auto"> the whole scene${ed.sel.size?"":" (nothing is selected)"}</label><button class="bb" id="bedAskGo" style="width:100%;margin-top:6px">Ask Claude</button><p class="hint" style="margin:6px 0 0">Claude builds with the editor's shapes. You see a preview, then Keep or Discard.</p></div></details>`}
+
 /* ---------- bulk actions on the selection ---------- */
 function eachSel(fn){selIdx().forEach(i=>fn(ed.spec.boxes[i],i))}
 function selCentre(){const bs=selBoxes();return bs.length?[bs.reduce((a,b)=>a+b.x,0)/bs.length,bs.reduce((a,b)=>a+b.z,0)/bs.length]:[0,0]}
@@ -2280,6 +2333,8 @@ function bindInsp(){
     const v=parseFloat(el.value);if(!isFinite(v))return;const f=el.dataset.d;hpushText("d"+f);
     eachSel(b=>{if(v===0&&f!=="top"||f==="top"&&v===(b.shape==="cone"?0:1)||f==="roughSize"&&v===1||f==="steps"&&v===5)delete b[f];else b[f]=f==="seed"||f==="steps"?Math.round(v):r3(v)});
     changed(false);ed.inspDirty=false});
+  const ak=$$("#bedAsk");if(ak){ak.oninput=()=>{ed.askText=ak.value};ak.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();askClaude()}};
+    const sc=$$("#bedAskScene");sc.onchange=()=>{ed.askScene=sc.checked};$$("#bedAskGo").onclick=askClaude}
   const rr=$$("#bedReroll");if(rr)rr.onclick=()=>{hpush();eachSel(b=>{b.seed=Math.floor(Math.random()*999)});changed(false);ed.forceInsp=true};
   root.querySelectorAll("[data-c]").forEach(el=>el.onchange=()=>{const k=el.dataset.c;ed.copyCfg[k]=k==="mode"?el.value:parseFloat(el.value)||0});
   const q=(id,fn)=>{const e=$$(id);if(e)e.onclick=fn};
@@ -2402,7 +2457,7 @@ function close(){
   const wasEdited=!ed.first;ed=null;
   if(wasEdited){render();renderInsp();save()}else renderInsp();
 }
-window.BED={open,close,get state(){return ed}};
+window.BED={open,close,sampleOverride:null,get state(){return ed}};
 
 /* ---------- wiring ---------- */
 document.addEventListener("keydown",onKey,true);document.addEventListener("keyup",onKey,true);
@@ -2418,7 +2473,7 @@ $$("#bedSaveShot").onclick=()=>saveShot();$$("#bedFit").onclick=()=>fitShotDepth
 $$("#bedDup").onclick=()=>dup();$$("#bedDel").onclick=()=>del();$$("#bedPip").onclick=()=>addPip();$$("#bedShotSel").onchange=e=>switchShot(+e.target.value);$$("#bedShotNew").onclick=()=>newShot();$$("#bedShotDel").onclick=()=>delShot();$$("#bedShotName").onchange=e=>renameShot(e.target.value);$$("#bedWalk").onclick=()=>setWalk(!ed.walk);$$("#bedGrp").onclick=()=>selGroup();
 $$("#bedExpJson").onclick=()=>exportJson();$$("#bedExpDepth").onclick=()=>exportDepth();$$("#bedExpObj").onclick=()=>exportObj();$$("#bedExpAll").onclick=()=>shotsAll().forEach((sh,k)=>setTimeout(()=>ed&&exportDepth(sh.idx),k*400));
 $$("#bedImp").onclick=()=>$$("#bedFile").click();$$("#bedFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importJson(f);e.target.value=""};
-$$("#bedClose").onclick=()=>close();
+$$("#bedClose").onclick=()=>close();$$("#bedPvKeep").onclick=()=>pvKeep();$$("#bedPvNo").onclick=()=>pvDiscard();
 $$("#bedList").addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(!d||!ed)return;const i=+d.dataset.i;if(e.shiftKey||e.ctrlKey){if(ed.sel.has(i))ed.sel.delete(i);else ed.sel.add(i)}else ed.sel=new Set([i]);dirtyAll()});
 })();
 })();
