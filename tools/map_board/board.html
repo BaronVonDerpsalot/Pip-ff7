@@ -572,7 +572,11 @@ html,body,#app,#main,#stage{overflow:clip}
  <div id="bedTop">
   <strong id="bedTitle">Blockout</strong>
   <span class="sep"></span>
-  <button class="bb" data-v="shot" title="The scene's current painting camera">Shot</button>
+  <select class="bb" id="bedShotSel" title="Which shot you are editing"></select>
+  <input id="bedShotName" class="bb" style="width:96px;cursor:text" title="Rename this shot" aria-label="Shot name">
+  <button class="bb" id="bedShotNew" title="Save the current view as a new shot of this scene">+ Shot</button>
+  <button class="bb" id="bedShotDel" title="Delete this shot">Delete shot</button>
+  <button class="bb" data-v="shot" title="Fly back to the active shot's camera">Go to shot</button>
   <button class="bb" data-v="wide" title="High and wide">Wide</button>
   <button class="bb" data-v="mid">Mid</button>
   <button class="bb" data-v="low" title="Low and close">Low</button>
@@ -596,7 +600,7 @@ html,body,#app,#main,#stage{overflow:clip}
   <button class="bb" id="bedWalk" title="Draw where Pip can walk, with holes around blockers">Walk area</button>
   <button class="bb" id="bedPip" title="Drop a Pip-sized stand-in into the scene">Pip</button>
   <span class="sep"></span>
-  <button class="bb" id="bedExpJson">Export JSON</button><button class="bb" id="bedImp">Import</button><button class="bb" id="bedExpDepth" title="1344x768 depth image of the shot camera">Export depth</button>
+  <button class="bb" id="bedExpJson">Export JSON</button><button class="bb" id="bedImp">Import</button><button class="bb" id="bedExpDepth" title="1344x768 depth image of the active shot's camera">Export depth</button><button class="bb" id="bedExpAll" title="A depth image for every shot">All shots</button>
   <button class="bb" id="bedClose" style="font-weight:700">Done</button>
   <input type="file" id="bedFile" accept=".json,application/json" style="display:none">
  </div>
@@ -1695,11 +1699,18 @@ function fitRange(cam,W,H,sy){
   let near=Math.max(.3,q(.01)*.85),far=q(.98)*1.05;if(far-near<2)far=near+2;
   return{near:r3(near),far:r3(far)};
 }
-function shotCam(){
-  const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,ed.it.bo&&ed.it.bo.cam);return s.camera;
-}
+/* Shots: the scene's main shot is bo.cam; extra shots live in bo.shots [{id,name,cam,pipH}]. Index 0 is the main shot. */
+const boo=()=>ed.it.bo=ed.it.bo||{};
+const camOf=i=>i===0?boo().cam:((boo().shots||[])[i-1]||{}).cam;
+function setCamOf(i,v){if(i===0)boo().cam=v;else boo().shots[i-1].cam=v}
+const shotsAll=()=>[{id:"main",name:boo().mainName||"Main",idx:0}].concat((boo().shots||[]).map((s,k)=>({id:s.id,name:s.name,idx:k+1,pipH:s.pipH})));
+const curShot=()=>ed.shotIdx||0;
+function shotCamOf(i){const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,camOf(i));return s.camera}
+function shotCam(){return shotCamOf(curShot())}
 
 /* ---------- mesh: triangles from the board's own facesOf, so the editor shows exactly the sketch's shapes ---------- */
+const pipH=()=>{const sh=curShot()?(boo().shots||[])[curShot()-1]:null;return sh&&sh.pipH!=null?sh.pipH:ed.spec.pip.h};
+function setPipH(v){if(curShot()===0||!ed.spec.pip){ed.spec.pip.h=v}else{boo().shots[curShot()-1].pipH=v}}
 function pipBoxes(p){return[{x:p.x,y:0,z:p.z,yaw:p.yaw||0,shape:"cyl",role:"pip",w:.5,d:.5,h:p.h*.72},{x:p.x,y:p.h*.72,z:p.z,yaw:p.yaw||0,shape:"cyl",role:"pip",w:.4,d:.4,h:p.h*.28}]}
 /* ed.mesh has everything; ed.meshClean leaves Pip out. The depth inset and the depth export use the clean one, so the painter never sees him. */
 function buildMesh(){
@@ -1710,7 +1721,7 @@ function buildMesh(){
     PipBlockout.facesOf(b).forEach(f=>{for(let k=1;k<f.v.length-1;k++){const t=[f.v[0],f.v[k],f.v[k+1]];t.forEach(P=>out.push(P[0],P[1],P[2],f.n[0],f.n[1],f.n[2],col[0],col[1],col[2]));tris.push({a:t[0],b:t[1],c:t[2],i:idx})}});
   };
   ed.spec.boxes.forEach((b,i)=>add(b,i));cleanCount=out.length/9;
-  if(ed.spec.pip)pipBoxes(ed.spec.pip).forEach(b=>add(b,-1));
+  if(ed.spec.pip)pipBoxes(Object.assign({},ed.spec.pip,{h:pipH()})).forEach(b=>add(b,-1));
   const data=new Float32Array(out),v=((ed.mesh?ed.mesh.ver:0)>>1)+1;
   ed.mesh={data,count:out.length/9,ver:v*2};ed.meshClean={data:data.subarray(0,cleanCount*9),count:cleanCount,ver:v*2+1};ed.tris=tris;ed.meshDirty=false;
 }
@@ -1759,10 +1770,10 @@ function mkRenderer(cv){
 }
 
 /* ---------- history and saving ---------- */
-const snapJson=()=>JSON.stringify({b:ed.spec.boxes,p:ed.spec.pip||null,w:ed.spec.walk||null});
+const snapJson=()=>JSON.stringify({b:ed.spec.boxes,p:ed.spec.pip||null,w:ed.spec.walk||null,z:ed.spec.zones||null});
 function hpush(){ed.hist.u.push(snapJson());if(ed.hist.u.length>200)ed.hist.u.shift();ed.hist.r=[];updBtns()}
 let txtK="",txtT=0;function hpushText(k){const n=Date.now();if(k!==txtK||n-txtT>1500)hpush();txtK=k;txtT=n}
-function hrestore(s){const o=JSON.parse(s);ed.spec.boxes=o.b;if(o.p)ed.spec.pip=o.p;else delete ed.spec.pip;if(o.w)ed.spec.walk=o.w;else delete ed.spec.walk;ed.drawing=null;ed.vsel=null;ed.sel=new Set([...ed.sel].filter(i=>i<0?!!o.p:i<o.b.length));changed(true)}
+function hrestore(s){const o=JSON.parse(s);ed.spec.boxes=o.b;if(o.p)ed.spec.pip=o.p;else delete ed.spec.pip;if(o.w)ed.spec.walk=o.w;else delete ed.spec.walk;if(o.z)ed.spec.zones=o.z;else delete ed.spec.zones;ed.drawing=null;ed.vsel=null;ed.sel=new Set([...ed.sel].filter(i=>i<0?!!o.p:i<o.b.length));changed(true)}
 function undo(){if(!ed.hist.u.length)return;ed.hist.r.push(snapJson());hrestore(ed.hist.u.pop());updBtns()}
 function redo(){if(!ed.hist.r.length)return;ed.hist.u.push(snapJson());hrestore(ed.hist.r.pop());updBtns()}
 function updBtns(){$$("#bedUndo").disabled=!ed.hist.u.length;$$("#bedRedo").disabled=!ed.hist.r.length}
@@ -1795,7 +1806,7 @@ function planeHit(mx,my,y){const{o,d}=rayAt(mx,my);if(Math.abs(d[1])<1e-4)return
 function startDrag(e,hit){
   const[mx,my]=ptr(e),starts=new Map();
   selBoxes().forEach(b=>starts.set(b,{x:b.x,y:b.y,z:b.z,yaw:b.yaw||0,w:b.w,d:b.d,h:b.h}));
-  const pip=ed.sel.has(-1)&&ed.spec.pip?{x:ed.spec.pip.x,z:ed.spec.pip.z,yaw:ed.spec.pip.yaw||0,h:ed.spec.pip.h}:null;
+  const pip=ed.sel.has(-1)&&ed.spec.pip?{x:ed.spec.pip.x,z:ed.spec.pip.z,yaw:ed.spec.pip.yaw||0,h:pipH()}:null;
   ed.drag={kind:ed.tool,mx,my,starts,pip,c:centre(),py:hit.p[1],p0:planeHit(mx,my,hit.p[1]),moved:false,vy:hit.p[1]};
 }
 function applyDrag(e){
@@ -1822,7 +1833,7 @@ function applyDrag(e){
       if(e.shiftKey){b.h=r3(Math.max(.05,s.h*k));b.y=r3(s.y*k)}
       else{b.x=r3(dr.c[0]+(s.x-dr.c[0])*k);b.z=r3(dr.c[1]+(s.z-dr.c[1])*k);b.w=r3(Math.max(.05,s.w*k));b.d=r3(Math.max(.05,s.d*k))}
     });
-    if(dr.pip)ed.spec.pip.h=r3(clamp(dr.pip.h*k,.3,4));
+    if(dr.pip)setPipH(r3(clamp(dr.pip.h*k,.3,4)));
   }
   changed(false);
 }
@@ -1841,7 +1852,7 @@ function onDown(e){
 function onMove(e){
   if(!ed)return;
   if(ed.look){const dx=e.clientX-ed.look.x,dy=e.clientY-ed.look.y;ed.look={x:e.clientX,y:e.clientY};ed.cam.yaw-=dx*.2;ed.cam.pitch=clamp(ed.cam.pitch+dy*.2,-80,89);ed.need=true;return}
-  if(ed.vdrag){const p=planeHit(...ptr(e),0),h=ed.vdrag,w=ed.spec.walk;if(p&&w&&w[h.k][h.i]){w[h.k][h.i][h.vi]=[r3(snapV(p[0])),r3(snapV(p[1]))];changed(false);ed.inspDirty=false}return}
+  if(ed.vdrag){const p=planeHit(...ptr(e),0),h=ed.vdrag,ring=ringsOf(h.k)[h.i];if(p&&ring){ring[h.vi]=[r3(snapV(p[0])),r3(snapV(p[1]))];changed(false);ed.inspDirty=false}return}
   if(ed.walk){ed.need=true;return}
   if(ed.drag){applyDrag(e);return}
   const[mx,my]=ptr(e),h=pick(mx,my),hi=h?h.i:-2;
@@ -1914,13 +1925,32 @@ function addPip(){
 }
 function fitShotDepth(){
   const sc=shotCam(),fit=fitRange(fromSpec(sc),1344,768,1);if(!fit){say("Nothing in view of the shot camera to measure");return}
-  snap();const it=ed.it,cu=Object.assign({},sc,{near:fit.near,far:fit.far});delete cu.exits;(it.bo=it.bo||{}).cam={custom:{pitch:cu.pitch,yaw:cu.yaw||0,dist:cu.dist,fov:cu.fov,target:cu.target,near:cu.near,far:cu.far}};
+  snap();const it=ed.it,cu=Object.assign({},sc,{near:fit.near,far:fit.far});delete cu.exits;setCamOf(curShot(),{custom:{pitch:cu.pitch,yaw:cu.yaw||0,dist:cu.dist,fov:cu.fov,target:cu.target,near:cu.near,far:cu.far}});
   save();ed.need=true;say("Depth range set to "+fit.near+" to "+fit.far+" m for the shot camera (white is "+fit.near+" m away, black "+fit.far+" m).")
 }
 function setDepthRange(){
   const n=parseFloat($$("#bedNear").value),f=parseFloat($$("#bedFar").value);if(!isFinite(n)||!isFinite(f)||n<.1||f<=n+.5)return;
-  const sc=shotCam(),it=ed.it;snap();(it.bo=it.bo||{}).cam={custom:{pitch:sc.pitch,yaw:sc.yaw||0,dist:sc.dist,fov:sc.fov,target:sc.target,near:r3(n),far:r3(f)}};save();ed.need=true;say("Depth range set to "+n+" to "+f+" m for the shot camera.")
+  const sc=shotCam(),it=ed.it;snap();setCamOf(curShot(),{custom:{pitch:sc.pitch,yaw:sc.yaw||0,dist:sc.dist,fov:sc.fov,target:sc.target,near:r3(n),far:r3(f)}});save();ed.need=true;say("Depth range set to "+n+" to "+f+" m for the shot camera.")
 }
+function camFromView(){
+  const c=ed.cam,f=vecs(c).f,dist=clamp(ed.distGuess||20,6,90),t=[0,1,2].map(i=>r3(c.pos[i]+f[i]*dist));
+  const cu={pitch:r3(c.pitch),yaw:r3(((c.yaw%360)+540)%360-180),dist:r3(dist),fov:r3(c.fov),target:t,near:r3(Math.max(.5,dist-26)),far:r3(dist+70)};
+  const fit=fitRange(fromSpec(cu),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}return cu;
+}
+function refreshShotUi(){
+  const all=shotsAll(),sel=$$("#bedShotSel");sel.innerHTML=all.map(x=>`<option value="${x.idx}">${esc(x.name)}</option>`).join("");sel.value=String(curShot());
+  $$("#bedShotName").value=all[curShot()].name;$$("#bedShotDel").disabled=curShot()===0;
+}
+function switchShot(i){ed.shotIdx=i;refreshShotUi();setView("shot");ed.meshDirty=true;ed.forceInsp=ed.inspDirty=true;ed.need=true;
+  const sc=shotCam();say("Shot "+shotsAll()[i].name+": tilt "+r3(sc.pitch)+" degrees. Pip's game camera takes this as his elevation for the shot.")}
+function newShot(){
+  snap();const b=boo();b.shots=b.shots||[];const cu=camFromView(),n=String.fromCharCode(66+b.shots.length);
+  b.shots.push({id:uid(),name:"Shot "+n,cam:{custom:cu}});save();switchShot(b.shots.length);toast("New shot "+n+" saved from the current view")
+}
+function delShot(){
+  if(!curShot())return;snap();const b=boo(),g=b.shots.splice(curShot()-1,1)[0];(ed.spec.zones||[]).forEach(z=>{if(z.shot===g.id)z.shot="main"});changed(false);switchShot(0);toast("Deleted "+g.name,"Undo",()=>{})
+}
+function renameShot(v){v=v.trim();if(!v)return;snap();if(curShot()===0)boo().mainName=v;else boo().shots[curShot()-1].name=v;save();refreshShotUi();ed.forceInsp=ed.inspDirty=true}
 function setView(v){
   let c;
   if(v==="shot")c=shotCam();else{const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,Object.assign({a:0},PRESETS[v]));c=s.camera}
@@ -1929,10 +1959,10 @@ function setView(v){
 function saveShot(){
   const c=ed.cam,f=vecs(c).f,dist=clamp(ed.distGuess||20,6,90),t=[0,1,2].map(i=>r3(c.pos[i]+f[i]*dist));
   const it=ed.it;snap();const cu={pitch:r3(c.pitch),yaw:r3(((c.yaw%360)+540)%360-180),dist:r3(dist),fov:r3(c.fov),target:t,near:r3(Math.max(.5,dist-26)),far:r3(dist+70)};
-  const old=it.bo&&it.bo.cam&&it.bo.cam.custom,keep=old&&old.near!=null&&old.far!=null; /* a range you set (or fitted) before stays; only a first save fits */
+  const old=camOf(curShot())&&camOf(curShot()).custom,keep=old&&old.near!=null&&old.far!=null; /* a range you set (or fitted) before stays; only a first save fits */
   if(keep){cu.near=old.near;cu.far=old.far}else{const fit=fitRange(fromSpec(Object.assign({},cu,{target:t})),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}}
-  (it.bo=it.bo||{}).cam={custom:cu};
-  save();ed.need=true;toast("Saved as this scene's painting camera");say("Shot saved. Depth range "+cu.near+" to "+cu.far+" m "+(keep?"kept as you set it":"fitted to what the camera sees")+"; press Fit depth to refit for this view.")
+  setCamOf(curShot(),{custom:cu});
+  save();ed.need=true;toast("Saved as the "+shotsAll()[curShot()].name+" shot's painting camera");say("Shot saved. Depth range "+cu.near+" to "+cu.far+" m "+(keep?"kept as you set it":"fitted to what the camera sees")+"; press Fit depth to refit for this view.")
 }
 
 /* ---------- walk area: polygons on the ground (metres), holes, an automatic first guess, and a projection into painting pixels ---------- */
@@ -1986,8 +2016,8 @@ function ringToPx(ring,cam,W,H){
     if(ain)out.push(a);if(ain!==bin){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR])}}
   return out.map(q=>[Math.round(W/2+q[0]/q[2]/tx*W/2),Math.round(H/2-q[1]/q[2]/ty*H/2)]);
 }
-function walkPx(){
-  const w=ed.spec.walk;if(!w)return null;const cam=fromSpec(shotCam());
+function walkPx(idx){
+  const w=ed.spec.walk;if(!w)return null;const cam=fromSpec(shotCamOf(idx==null?curShot():idx));
   return{size:[1344,768],note:"Ground polygons projected through the shot camera into painting pixels; a first guess, nudge in Godot (WalkArea, Block_*).",areas:w.areas.map(r=>ringToPx(r,cam,1344,768)).filter(r=>r.length>=3),holes:w.holes.map(r=>ringToPx(r,cam,1344,768)).filter(r=>r.length>=3)};
 }
 function setWalk(on){
@@ -1996,9 +2026,12 @@ function setWalk(on){
 }
 function closeRing(){
   const d=ed.drawing;ed.drawing=null;ed.need=true;if(!d||d.length<3)return;
-  hpush();const w=ed.spec.walk=ed.spec.walk||{areas:[],holes:[]};(ed.walkTool==="hole"?w.holes:w.areas).push(d);changed(false);ed.forceInsp=true
+  hpush();if(ed.walkTool==="zone"){const all=shotsAll();(ed.spec.zones=ed.spec.zones||[]).push({id:uid(),shot:ed.zoneShot||(all[curShot()===0&&all[1]?1:0].id),ring:d})}
+  else{const w=ed.spec.walk=ed.spec.walk||{areas:[],holes:[]};(ed.walkTool==="hole"?w.holes:w.areas).push(d)}changed(false);ed.forceInsp=true
 }
-function walkRings(){const w=ed.spec.walk;if(!w)return[];return w.areas.map((r,i)=>({r,k:"areas",i})).concat(w.holes.map((r,i)=>({r,k:"holes",i})))}
+function ringsOf(k){if(k==="zones")return(ed.spec.zones||[]).map(z=>z.ring);const w=ed.spec.walk;return w?w[k]:[]}
+function dropRing(k,i){if(k==="zones")ed.spec.zones.splice(i,1);else ed.spec.walk[k].splice(i,1)}
+function walkRings(){const w=ed.spec.walk,out=[];if(w){w.areas.forEach((r,i)=>out.push({r,k:"areas",i}));w.holes.forEach((r,i)=>out.push({r,k:"holes",i}))}(ed.spec.zones||[]).forEach((z,i)=>out.push({r:z.ring,k:"zones",i}));return out}
 function nearestVertex(mx,my){
   let best=null,bd=12;walkRings().forEach(g=>g.r.forEach((p,vi)=>{const sc=toScreen([p[0],0,p[1]]);if(!sc)return;const d=Math.hypot(sc[0]-mx,sc[1]-my);if(d<bd){bd=d;best={k:g.k,i:g.i,vi}}}));return best;
 }
@@ -2010,11 +2043,12 @@ function walkDown(e){
   (ed.drawing=ed.drawing||[]).push(q);ed.need=true;
 }
 function delVertex(){
-  const h=ed.vsel,w=ed.spec.walk;if(!h||!w)return;hpush();const ring=w[h.k][h.i];ring.splice(h.vi,1);if(ring.length<3)w[h.k].splice(h.i,1);ed.vsel=null;changed(false);ed.forceInsp=true
+  const h=ed.vsel;if(!h)return;const ring=ringsOf(h.k)[h.i];if(!ring)return;hpush();ring.splice(h.vi,1);if(ring.length<3)dropRing(h.k,h.i);ed.vsel=null;changed(false);ed.forceInsp=true
 }
 function walkHtml(){
   const w=ed.spec.walk,na=w?w.areas.length:0,nh=w?w.holes.length:0,on=t=>ed.walkTool===t?" on":"";
   return`<details open><summary>Walk area</summary><div class="g"><button class="bb full${on("area")}" data-w="area">Draw area</button><button class="bb full${on("hole")}" data-w="hole">Draw hole</button><button class="bb full${on("edit")}" data-w="edit">Move points</button>
+  <button class="bb full${on("zone")}" data-w="zone" title="A flat area that switches the shot when Pip walks into it">Draw trigger zone</button><label>switches to</label><select id="bedZoneShot">${shotsAll().map(x=>`<option value="${x.id}"${x.id===(ed.zoneShot||shotsAll()[curShot()===0&&shotsAll()[1]?1:0].id)?" selected":""}>${esc(x.name)}</option>`).join("")}</select>
   <button class="bb full" id="bedWAuto" title="Ground, paths and paving, minus tall objects and anything tagged blocks-pip">Auto guess from the blockout</button><button class="bb full" id="bedWClear">Clear</button>
   <label>show</label><input type="checkbox" id="bedWShow"${ed.hideWalk?"":" checked"} style="width:auto"></div></details>
   <p class="hint">${na} area${na===1?"":"s"}, ${nh} hole${nh===1?"":"s"}. Click points on the ground; Enter, double-click or the first point closes the shape. Move points: drag one, Delete removes it. Holes mark stalls, the fountain and other blockers. Tag objects walkable, blocks-pip or decor to steer the auto guess.</p>
@@ -2025,6 +2059,7 @@ function bindWalk(){
   root.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ed.walkTool=b.dataset.w;ed.drawing=null;ed.vsel=null;ed.forceInsp=ed.inspDirty=true;ed.need=true});
   const a=$$("#bedWAuto");if(a)a.onclick=()=>{const g=autoWalk();if(!g){say("No ground, path or paving to walk on in this blockout");return}hpush();ed.spec.walk=g;changed(false);ed.forceInsp=true;say("Auto guess: "+g.areas.length+" area(s) and "+g.holes.length+" hole(s). Edit points or draw holes to fix it.")};
   const c=$$("#bedWClear");if(c)c.onclick=()=>{if(!ed.spec.walk)return;hpush();delete ed.spec.walk;changed(false);ed.forceInsp=true};
+  const zs=$$("#bedZoneShot");if(zs)zs.onchange=()=>{ed.zoneShot=zs.value;const h=ed.vsel;const z=h&&h.k==="zones"&&ed.spec.zones[h.i];if(z){hpush();z.shot=zs.value;changed(false)}};
   const sh=$$("#bedWShow");if(sh)sh.onchange=()=>{ed.hideWalk=!sh.checked;ed.need=true};
 }
 
@@ -2040,7 +2075,7 @@ function inspHtml(){
   if(ed.walk)return walkHtml();
   const bs=[...ed.sel].filter(i=>i>=0);
   if(ed.sel.size===0)return`<p class="hint">Nothing selected. Click an object or pick one from the list. Double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
-  if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",p.h,"height in metres")}</div></details><p class="hint">Saved per scene so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
+  if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip,ov=curShot()&&pipH()!==p.h,sn=shotsAll()[curShot()].name;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",pipH(),"height in metres, for the "+sn+" shot")}${curShot()?`<button class="bb full" id="bedPipDef">Use the scene's ${p.h} m in this shot</button>`:""}</div></details><p class="hint">${curShot()?"Height for the "+esc(sn)+" shot (the scene's default is "+p.h+" m)":"Scene default height. Other shots can override it."}. Saved per scene and per shot so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
   if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p><p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
   const b=ed.spec.boxes[bs[0]],i=bs[0],opt=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
   return`<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
@@ -2060,7 +2095,7 @@ function bindInsp(){
   const root=$$("#bedInsp"),tgt=i=>+i<0?ed.spec.pip:ed.spec.boxes[+i];
   root.querySelectorAll("[data-n]").forEach(el=>el.oninput=()=>{
     const v=parseFloat(el.value);if(!isFinite(v))return;const o=tgt(el.dataset.i);if(!o)return;hpushText(el.dataset.i+el.dataset.n);
-    const f=el.dataset.n;o[f]=r3(["w","d","h"].includes(f)?Math.max(.05,v):f==="y"?Math.max(0,v):v);changed(false);ed.inspDirty=false});
+    const f=el.dataset.n;if(el.dataset.i==="-1"&&f==="h"){setPipH(r3(clamp(v,.3,4)));save()}else o[f]=r3(["w","d","h"].includes(f)?Math.max(.05,v):f==="y"?Math.max(0,v):v);changed(false);ed.inspDirty=false});
   root.querySelectorAll("select[data-f],input[data-f]").forEach(el=>el.onchange=el.oninput=()=>{
     const o=tgt(el.dataset.i),f=el.dataset.f;if(!o)return;hpushText(el.dataset.i+f);
     if(f==="tags")o.tags=el.value.split(",").map(s=>s.trim()).filter(Boolean);
@@ -2069,6 +2104,7 @@ function bindInsp(){
     else o[f]=el.value;
     changed(f==="name"||f==="role");ed.inspDirty=false});
   root.querySelectorAll("[data-tag]").forEach(a=>a.onclick=e=>{e.preventDefault();const i=[...ed.sel].find(x=>x>=0),o=ed.spec.boxes[i];if(!o)return;hpush();o.tags=o.tags||[];const t=a.dataset.tag,k=o.tags.indexOf(t);if(k<0)o.tags.push(t);else o.tags.splice(k,1);changed(false);ed.forceInsp=true});
+  const pd=$$("#bedPipDef");if(pd)pd.onclick=()=>{const sh=boo().shots[curShot()-1];delete sh.pipH;save();ed.meshDirty=ed.need=true;ed.forceInsp=ed.inspDirty=true};
   const dr=$$("#bedDrop");if(dr)dr.onclick=()=>{const b=selBoxes()[0];if(!b)return;hpush();b.y=0;changed(false);ed.forceInsp=true};
 }
 
@@ -2089,6 +2125,9 @@ function drawOverlay(){
     const w=ed.spec.walk;
     if(w){w.areas.forEach(r=>{ringPath(r);c.fillStyle="rgba(70,200,120,.28)";c.fill();c.strokeStyle="rgba(120,255,170,.95)";c.lineWidth=2;c.stroke()});
       w.holes.forEach(r=>{ringPath(r);c.fillStyle="rgba(230,70,60,.38)";c.fill();c.strokeStyle="rgba(255,120,110,.95)";c.lineWidth=2;c.stroke()})}
+    (ed.spec.zones||[]).forEach(z=>{ringPath(z.ring);c.fillStyle="rgba(150,90,230,.32)";c.fill();c.strokeStyle="rgba(200,160,255,.95)";c.lineWidth=2;c.setLineDash([6,4]);c.stroke();c.setLineDash([]);
+      const cx=z.ring.reduce((a,p)=>a+p[0],0)/z.ring.length,cz=z.ring.reduce((a,p)=>a+p[1],0)/z.ring.length,sc=toScreen([cx,.03,cz]),nm=(shotsAll().find(x=>x.id===z.shot)||{name:"?"}).name;
+      if(sc){c.fillStyle="#fff";c.font="12px sans-serif";c.fillText("to "+nm,sc[0]-16,sc[1])}})
     if(ed.walk){
       walkRings().forEach(g=>g.r.forEach((p,vi)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;const sel=ed.vsel&&ed.vsel.k===g.k&&ed.vsel.i===g.i&&ed.vsel.vi===vi;c.fillStyle=sel?"#ffb347":"#fff";c.strokeStyle="#000";c.lineWidth=1;c.beginPath();c.arc(sc[0],sc[1],sel?6:4,0,6.3);c.fill();c.stroke()}));
       if(ed.drawing){c.strokeStyle=ed.walkTool==="hole"?"#ff8a80":"#7dffb0";c.lineWidth=2;c.beginPath();ed.drawing.forEach((p,i)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;if(i)c.lineTo(sc[0],sc[1]);else c.moveTo(sc[0],sc[1])});c.stroke();
@@ -2132,17 +2171,20 @@ function frame(t){
 function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const slug=()=>(ed.it.name||"scene").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"scene";
 function exportJson(){
-  commit();const s=boSpec(ed.it),name=slug()+".blockout.json",wp=walkPx();if(wp)s.walkPx=wp;
-  const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders. walk is the walk area on the ground in metres (areas and holes, x/z rings); walkPx is the same projected through the shot camera into 1344x768 painting pixels.",specs:[s]},null,1);
+  commit();const s=boSpec(ed.it),name=slug()+".blockout.json",wp=walkPx(0);if(wp)s.walkPx=wp;
+  s.shots=shotsAll().map(sh=>{const c=shotCamOf(sh.idx),cam=fromSpec(c),o={id:sh.id,name:sh.name,camera:c,pipElevation:r3(c.pitch)};
+    if(ed.spec.pip)o.pipH=sh.idx&&sh.pipH!=null?sh.pipH:ed.spec.pip.h;const w2=walkPx(sh.idx);if(w2)o.walkPx=w2;
+    if((ed.spec.zones||[]).length)o.zonesPx=ed.spec.zones.map(z=>({id:z.id,shot:z.shot,ring:ringToPx(z.ring,cam,1344,768)})).filter(z=>z.ring.length>=3);return o});
+  const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders. walk is the walk area on the ground in metres (areas and holes, x/z rings); walkPx is the same projected through the main shot camera into 1344x768 painting pixels. shots lists every shot (camera, pipElevation = its tilt for Pip's game camera, pipH, and walkPx and zonesPx for that camera); zones are trigger areas on the ground (metres) with the id of the shot they switch to.",specs:[s]},null,1);
   if(typeof dlApi!=="undefined"&&dlApi){dlApi.save({filename:name,data:txt}).then(()=>say("Saved "+name)).catch(e=>{if(!(e&&e.code==="declined"))saveBlob(new Blob([txt],{type:"application/json"}),name)});return}
   saveBlob(new Blob([txt],{type:"application/json"}),name);say("Saved "+name+" (check your downloads)")
 }
-function exportDepth(){
-  if(ed.meshDirty)buildMesh();
-  const sc=shotCam(),cv=document.createElement("canvas");cv.width=1344;cv.height=768;const R=mkRenderer(cv);if(!R){say("WebGL is not available here");return}
+function exportDepth(idx,quiet){
+  if(ed.meshDirty)buildMesh();idx=typeof idx==="number"?idx:curShot();
+  const sc=shotCamOf(idx),cv=document.createElement("canvas");cv.width=1344;cv.height=768;const R=mkRenderer(cv);if(!R){say("WebGL is not available here");return}
   R.draw(ed.meshClean,{cam:fromSpec(sc),sy:1,mode:"depth",near:sc.near,far:sc.far});
   const out=document.createElement("canvas");out.width=1344;out.height=768;const x=out.getContext("2d");if(ed.blur)x.filter="blur("+ed.blur+"px)";x.drawImage(cv,0,0);
-  out.toBlob(b=>{const name=slug()+"-depth.png";saveBlob(b,name);say("Saved "+name+" (1344x768, nearer is whiter, no Pip"+(ed.blur?", blur "+ed.blur:"")+")")},"image/png")
+  out.toBlob(b=>{const nm=shotsAll()[idx].name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name=slug()+(idx?"-"+nm:"")+"-depth.png";saveBlob(b,name);say("Saved "+name+" (1344x768, nearer is whiter, no Pip"+(ed.blur?", blur "+ed.blur:"")+")")},"image/png")
 }
 async function importJson(f){
   try{
@@ -2162,7 +2204,7 @@ function open(it){
   try{ed.gl=mkRenderer(ed.glcv);ed.ictx=ed.insetCv.getContext("2d")}catch(e){console.error(e);ed.gl=null}
   if(!ed.gl){$$("#bed").classList.remove("on");ed=null;toast("This browser can't draw the 3D view (WebGL is off)");return}
   $$("#bedTitle").textContent="Blockout: "+(it.name||"scene");
-  $$("#bedWalk").classList.remove("on");resize();setView("shot");setTool("move");setMode("color");updBtns();$$("#bedSnap").value="0.5";$$("#bedBlur").value=0;
+  $$("#bedWalk").classList.remove("on");ed.shotIdx=0;refreshShotUi();resize();setView("shot");setTool("move");setMode("color");updBtns();$$("#bedSnap").value="0.5";$$("#bedBlur").value=0;
   ed.ro=new ResizeObserver(()=>{if(ed)resize()});ed.ro.observe($$("#bedView"));
   requestAnimationFrame(frame);
 }
@@ -2184,8 +2226,8 @@ document.querySelectorAll("#bed [data-m]").forEach(b=>b.onclick=()=>setMode(b.da
 $$("#bedSnap").onchange=e=>{ed.snapStep=+e.target.value};
 $$("#bedBlur").oninput=e=>{ed.blur=+e.target.value;ed.need=true};
 $$("#bedSaveShot").onclick=()=>saveShot();$$("#bedFit").onclick=()=>fitShotDepth();$$("#bedNear").onchange=$$("#bedFar").onchange=()=>setDepthRange();$$("#bedUndo").onclick=()=>undo();$$("#bedRedo").onclick=()=>redo();
-$$("#bedDup").onclick=()=>dup();$$("#bedDel").onclick=()=>del();$$("#bedPip").onclick=()=>addPip();$$("#bedWalk").onclick=()=>setWalk(!ed.walk);$$("#bedGrp").onclick=()=>selGroup();
-$$("#bedExpJson").onclick=()=>exportJson();$$("#bedExpDepth").onclick=()=>exportDepth();
+$$("#bedDup").onclick=()=>dup();$$("#bedDel").onclick=()=>del();$$("#bedPip").onclick=()=>addPip();$$("#bedShotSel").onchange=e=>switchShot(+e.target.value);$$("#bedShotNew").onclick=()=>newShot();$$("#bedShotDel").onclick=()=>delShot();$$("#bedShotName").onchange=e=>renameShot(e.target.value);$$("#bedWalk").onclick=()=>setWalk(!ed.walk);$$("#bedGrp").onclick=()=>selGroup();
+$$("#bedExpJson").onclick=()=>exportJson();$$("#bedExpDepth").onclick=()=>exportDepth();$$("#bedExpAll").onclick=()=>shotsAll().forEach((sh,k)=>setTimeout(()=>ed&&exportDepth(sh.idx),k*400));
 $$("#bedImp").onclick=()=>$$("#bedFile").click();$$("#bedFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importJson(f);e.target.value=""};
 $$("#bedClose").onclick=()=>close();
 $$("#bedList").addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(!d||!ed)return;const i=+d.dataset.i;if(e.shiftKey||e.ctrlKey){if(ed.sel.has(i))ed.sel.delete(i);else ed.sel.add(i)}else ed.sel=new Set([i]);dirtyAll()});
