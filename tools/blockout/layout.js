@@ -156,7 +156,7 @@
           [-1, 1].forEach(s => add({ kskip: true, role: "post", x: r1(p.x + Math.cos(yaw * DEG) * 1.25 * s), z: r1(p.z - Math.sin(yaw * DEG) * 1.25 * s), w: 0.14, d: 0.14, h: 2.1, yaw }));
           continue;
         }
-        if (kindName === "tree") { const p = spot(0.5, 0.9, 1.6, 1.8); if (!p) continue; add({ role: "trunk", shape: "cyl", x: p.x, z: p.z, w: 0.6, d: 0.6, h: 2.4, kenney: "tree", kw: 3.4 }); add({ role: "canopy", shape: "cyl", x: p.x, z: p.z, y: 1.9, w: 3.4 + rand() * 0.8, d: 3.4, h: 2.4, kskip: true }); continue; }
+        if (kindName === "tree") { const p = spot(0.5, 0.9, 1.6, 1.8); if (!p) continue; add({ role: "trunk", shape: "cyl", x: p.x, z: p.z, w: 0.6, d: 0.6, h: 2.4, kenney: "tree", kw: 3.4 }); add({ role: "canopy", shape: "cyl", x: p.x, z: p.z, y: 1.9, w: 3.4 + rand() * 0.8, d: 3.4, h: 2.4, kskip: true, jag: 0.4 }); continue; }
         if (kindName === "bush") { const p = spot(0.35, 0.9, 1.0, 0.9); if (!p) continue; add({ role: "bush", shape: "cyl", x: p.x, z: p.z, w: 1.8, d: 1.8, h: 0.9 }); continue; }
         if (kindName === "barrel") { const p = spot(0.3, 0.88, 1.0, 0.6); if (!p) continue; add({ role: "barrel", shape: "cyl", x: p.x, z: p.z, w: 0.9, d: 0.9, h: 0.95 }); continue; }
         if (kindName === "crate") { const p = spot(0.3, 0.88, 1.0, 0.8); if (!p) continue; add({ role: "crate", x: p.x, z: p.z, w: 0.95, d: 0.95, h: 0.95, yaw: r1(rand() * 90) }); continue; }
