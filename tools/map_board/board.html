@@ -1662,6 +1662,9 @@ const COLORS={outer:"#a9c18d",ground:"#d8d2a2",paving:"#cdc5b0",path:"#e8dcab",w
 const ROLES=Object.keys(COLORS).filter(r=>r!=="pip"),SHAPES=["box","cyl","ellipse","gable"];
 const FLAT={outer:1,ground:1,paving:1,path:1,water:1,bank:1};
 const TAGS=["walkable","blocks-pip","hero-prop","occluder","exit","decor"];
+/* occluder: can hide Pip when he stands behind it. Default by role, decided by the Pond Square pilot (2026-12-15): anything standing (not a flat ground layer) and at least 0.35 m tall, the same rule that keeps Pip off it. b.occ (the inspector checkbox) overrides it either way; the "occluder" tag still forces it on. */
+const occDefault=b=>!FLAT[b.role]&&b.h>=.35;
+const isOcc=b=>b.occ!=null?!!b.occ:(b.tags&&b.tags.includes("occluder"))||occDefault(b);
 const ASPECT=1344/768,PRESETS={wide:{h:"high",d:"wide"},mid:{h:"mid",d:"mid"},low:{h:"low",d:"close"},over:{h:"overhead",d:"wide"}};
 let ed=null;
 const r3=v=>Math.round(v*1000)/1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2184,7 +2187,7 @@ function inspHtml(){
   return`${askHtml()}${groupHtml(bs)}<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
   <details open><summary>Shape</summary><div class="g"><label>shape</label><select data-f="shape" data-i="${i}">${opt(SHAPE_LIST,b.shape)}</select><label>role</label><select data-f="role" data-i="${i}">${opt(ROLES,b.role)}</select>${extra}</div></details>
   ${deformHtml(bs)}${placeHtml()}${copiesHtml()}${scatterHtml()}${groundHtml()}
-  <details><summary>Identity and tags</summary><div class="g"><label>name</label><input data-f="name" data-i="${i}" data-live="1" value="${esc(b.name||"")}" placeholder="${esc(b.role)}"><label title="Words for the painting prompt, e.g. a large leafy oak">prompt hint</label><input data-f="hint" data-i="${i}" data-live="1" value="${esc(b.hint||"")}" placeholder="large leafy oak"><label>tags</label><input data-f="tags" data-i="${i}" data-live="1" value="${esc((b.tags||[]).join(", "))}" placeholder="walkable, hero-prop"><div class="full hint">${TAGS.map(t=>`<a href="#" data-tag="${t}" style="margin-right:6px">${t}</a>`).join("")}</div><label title="The painting should make this look right">hero prop</label><input type="checkbox" data-f="hero" data-i="${i}"${b.hero?" checked":""} style="width:auto"><label>locked</label><input type="checkbox" data-f="locked" data-i="${i}"${b.locked?" checked":""} style="width:auto"></div></details>
+  <details><summary>Identity and tags</summary><div class="g"><label>name</label><input data-f="name" data-i="${i}" data-live="1" value="${esc(b.name||"")}" placeholder="${esc(b.role)}"><label title="Words for the painting prompt, e.g. a large leafy oak">prompt hint</label><input data-f="hint" data-i="${i}" data-live="1" value="${esc(b.hint||"")}" placeholder="large leafy oak"><label>tags</label><input data-f="tags" data-i="${i}" data-live="1" value="${esc((b.tags||[]).join(", "))}" placeholder="walkable, hero-prop"><div class="full hint">${TAGS.map(t=>`<a href="#" data-tag="${t}" style="margin-right:6px">${t}</a>`).join("")}</div><label title="The painting should make this look right">hero prop</label><input type="checkbox" data-f="hero" data-i="${i}"${b.hero?" checked":""} style="width:auto"><label title="Can hide Pip when he stands behind it. Ticked by default for anything standing and 0.35 m or taller; tick or untick to override it. Exported in the scene JSON.">occluder</label><input type="checkbox" data-f="occ" data-i="${i}"${isOcc(b)?" checked":""} style="width:auto"><label>locked</label><input type="checkbox" data-f="locked" data-i="${i}"${b.locked?" checked":""} style="width:auto"></div></details>
   <p class="hint">id ${esc(b.oid||"(set on first edit)")}${b.grp?" · group "+esc(b.grp):""}</p>`;
 }
 function refreshPanels(){
@@ -2376,6 +2379,7 @@ function bindInsp(){
     const o=tgt(el.dataset.i),f=el.dataset.f;if(!o)return;hpushText(el.dataset.i+f);
     if(f==="tags")o.tags=el.value.split(",").map(s=>s.trim()).filter(Boolean);
     else if(f==="locked"||f==="hero"){if(el.checked)o[f]=true;else delete o[f]}
+    else if(f==="occ"){if(el.checked===occDefault(o)&&!(o.tags&&o.tags.includes("occluder")))delete o.occ;else o.occ=el.checked}
     else if(f==="name"||f==="hint"){if(el.value)o[f]=el.value;else delete o[f]}
     else o[f]=el.value;
     changed(f==="name"||f==="role"||f==="shape");ed.inspDirty=false;if(f==="shape")ed.forceInsp=ed.inspDirty=true});
@@ -2467,7 +2471,8 @@ function exportJson(){
     if(ed.spec.pip)o.pipH=sh.idx&&sh.pipH!=null?sh.pipH:ed.spec.pip.h;const w2=walkPx(sh.idx);if(w2)o.walkPx=w2;
     if((ed.spec.zones||[]).length)o.zonesPx=ed.spec.zones.map(z=>({id:z.id,shot:z.shot,ring:ringToPx(z.ring,cam,1344,768)})).filter(z=>z.ring.length>=3);return o});
   s.promptHints=hintsText();
-  const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders. walk is the walk area on the ground in metres (areas and holes, x/z rings); walkPx is the same projected through the main shot camera into 1344x768 painting pixels. shots lists every shot (camera, pipElevation = its tilt for Pip's game camera, pipH, and walkPx and zonesPx for that camera); zones are trigger areas on the ground (metres) with the id of the shot they switch to.",specs:[s]},null,1);
+  s.boxes=s.boxes.map(b=>Object.assign({},b,{occluder:isOcc(b)}));
+  const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. Every box carries occluder (true when it can hide Pip: the role default, standing and at least 0.35 m tall, unless the occluder checkbox overrides it). pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders. walk is the walk area on the ground in metres (areas and holes, x/z rings); walkPx is the same projected through the main shot camera into 1344x768 painting pixels. shots lists every shot (camera, pipElevation = its tilt for Pip's game camera, pipH, and walkPx and zonesPx for that camera); zones are trigger areas on the ground (metres) with the id of the shot they switch to.",specs:[s]},null,1);
   if(typeof dlApi!=="undefined"&&dlApi){dlApi.save({filename:name,data:txt}).then(()=>say("Saved "+name)).catch(e=>{if(!(e&&e.code==="declined"))saveBlob(new Blob([txt],{type:"application/json"}),name)});return}
   saveBlob(new Blob([txt],{type:"application/json"}),name);say("Saved "+name+" (check your downloads)")
 }
