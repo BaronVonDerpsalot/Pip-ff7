@@ -2684,7 +2684,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const HUES=[[255,60,70],[60,160,255],[255,190,40],[90,210,110],[200,90,255],[40,220,220],[255,120,40],[230,90,170]];
 const M={on:false,job:null,pc:null,px:null,grad:null,dgrad:null,depth:null,objs:[],cur:null,tool:"wand",mode:"replace",view:{k:1,x:0,y:0},
-  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:28,smart:0,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,pipH:150},
+  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:28,smart:1,smartEdge:50,reach:2.5,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,pipH:150},
   show:{mask:true,edges:false,depth:false,sil:true,pip:false},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
 window.MSK_ON=false;
 const say=t=>{$$("#mskMsg").textContent=t};
@@ -2788,16 +2788,34 @@ function wandSel(o,sx,sy){
 }
 
 /* ---------- brush ---------- */
-function stamp(o,x,y,add,seed){
-  const m=mk(o),r=M.cfg.brush/2,r2=r*r,x0=Math.max(0,Math.floor(x-r)),x1=Math.min(W-1,Math.ceil(x+r)),y0=Math.max(0,Math.floor(y-r)),y1=Math.min(H-1,Math.ceil(y+r)),px=M.px,
-    t=M.cfg.tol*2.2,t2=t*t,val=add?255:0;
-  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const dx=xx-x,dy=yy-y;if(dx*dx+dy*dy>r2)continue;const i=yy*W+xx;
-    if(seed){const j=i*4,a=px[j]-seed[0],b=px[j+1]-seed[1],c=px[j+2]-seed[2];if(a*a+b*b+c*c>t2)continue}
-    m[i]=val}
+/* Smart brush (like Photoshop's Quick Selection): at each point of the stroke, grow a region from under the brush over pixels whose colour is
+   within the tolerance of the colour there, stopping at strong painting edges, within a reach of a few brush radii. The stroke unites the regions. */
+const vis=new Uint32Array(N);let visGen=0;
+function smartRegion(cx,cy,o){
+  const c=M.cfg,px=M.px,G=gradC(),r=c.brush/2,reach=Math.max(r+1,r*c.reach),reach2=reach*reach,core2=r*r*.25,t=c.tol*2.2,t2=t*t,E=c.smartEdge;
+  const lim=o?limitMask(o):null;let rr=0,gg=0,bb=0,n=0;cx=Math.round(cx);cy=Math.round(cy);if(cx<0||cy<0||cx>=W||cy>=H)return[];
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=(clamp(cy+dy,0,H-1)*W+clamp(cx+dx,0,W-1))*4;rr+=px[i];gg+=px[i+1];bb+=px[i+2];n++}
+  rr/=n;gg/=n;bb/=n;
+  const out=[],st=[],x0=Math.max(0,Math.floor(cx-reach)),x1=Math.min(W-1,Math.ceil(cx+reach)),y0=Math.max(0,Math.floor(cy-reach)),y1=Math.min(H-1,Math.ceil(cy+reach));
+  visGen++;
+  const ok=(x,y,i)=>{if(vis[i]===visGen)return false;const dx=x-cx,dy=y-cy,d2=dx*dx+dy*dy;if(d2>reach2)return false;
+    const j=i*4,a=px[j]-rr,b2=px[j+1]-gg,c2=px[j+2]-bb;if(a*a+b2*b2+c2*c2>t2)return false;if(d2>core2&&G[i]>E)return false;if(lim&&!lim[i])return false;return true};
+  const seed=(x,y)=>{if(x<x0||x>x1||y<y0||y>y1)return;const i=y*W+x;if(ok(x,y,i)){vis[i]=visGen;st.push(i);out.push(i)}};
+  seed(cx,cy);for(let k=0;k<8;k++){const a=k*Math.PI/4;seed(Math.round(cx+Math.cos(a)*r*.6),Math.round(cy+Math.sin(a)*r*.6))}
+  while(st.length){const i=st.pop(),x=i%W,y=(i/W)|0;
+    if(x>x0){const k=i-1;if(ok(x-1,y,k)){vis[k]=visGen;st.push(k);out.push(k)}}if(x<x1){const k=i+1;if(ok(x+1,y,k)){vis[k]=visGen;st.push(k);out.push(k)}}
+    if(y>y0){const k=i-W;if(ok(x,y-1,k)){vis[k]=visGen;st.push(k);out.push(k)}}if(y<y1){const k=i+W;if(ok(x,y+1,k)){vis[k]=visGen;st.push(k);out.push(k)}}}
+  return out;
 }
-function stroke(o,x0,y0,x1,y1,add,seed){
-  const d=Math.hypot(x1-x0,y1-y0),st=Math.max(1,M.cfg.brush/4),n=Math.max(1,Math.ceil(d/st));
-  for(let k=0;k<=n;k++)stamp(o,x0+(x1-x0)*k/n,y0+(y1-y0)*k/n,add,seed);
+function stamp(o,x,y,add,smart){
+  const m=mk(o),val=add?255:0;
+  if(smart){const L=smartRegion(x,y,o);for(let k=0;k<L.length;k++)m[L[k]]=val;return}
+  const r=M.cfg.brush/2,r2=r*r,x0=Math.max(0,Math.floor(x-r)),x1=Math.min(W-1,Math.ceil(x+r)),y0=Math.max(0,Math.floor(y-r)),y1=Math.min(H-1,Math.ceil(y+r));
+  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const dx=xx-x,dy=yy-y;if(dx*dx+dy*dy<=r2)m[yy*W+xx]=val}
+}
+function stroke(o,x0,y0,x1,y1,add,smart){
+  const d=Math.hypot(x1-x0,y1-y0),st=Math.max(2,M.cfg.brush/(smart?3:4)),n=Math.max(1,Math.ceil(d/st));
+  for(let k=0;k<=n;k++)stamp(o,x0+(x1-x0)*k/n,y0+(y1-y0)*k/n,add,smart);
 }
 
 /* ---------- snap to edges: marker watershed on the edge strength, in a band round the outline ---------- */
@@ -2887,8 +2905,10 @@ function buildInsp(){
   </div></details>
   <details open><summary>Brush</summary><div class="g">
    ${slider("brush","Size px",2,200,1)}
-   <label title="Only paint pixels near the colour where the stroke starts">Smart brush</label><input type="checkbox" data-c="smart" ${M.cfg.smart?"checked":""}>
-  </div><p class="hint">Smart brush uses the wand tolerance.</p></details>
+   <label title="Like Photoshop's Quick Selection: the brush grows the selection over the similar-coloured shape under it and stops at edges">Smart brush (snaps to shapes)</label><input type="checkbox" data-c="smart" ${M.cfg.smart?"checked":""}>
+   ${slider("smartEdge","Edge stop",5,200,5,"Lower stops at fainter edges. Higher lets the selection cross them")}
+   ${slider("reach","Reach (× brush radius)",1,6,.5,"How far from the brush the selection may grow")}
+  </div><p class="hint">Paint along inside the object: the selection grows over what is the same colour (wand tolerance) and stops at edges. A cyan preview shows what a click would add. Alt or the Eraser removes. Untick for a plain round brush.</p></details>
   <details open><summary>Selection</summary><div class="g">
    <button class="mb full" data-a="sil" title="I">Start from blockout silhouette</button>
    ${num("snapR","Snap radius px",1)}${num("snapK","Edge stickiness",1,"Higher keeps the outline you drew, lower follows edges harder")}
@@ -2992,6 +3012,10 @@ function draw(){
   if(o){const g=groundOf(o);if(g!=null){ctx.lineWidth=2/v.k;ctx.strokeStyle="#3ddc84";ctx.setLineDash([10/v.k,6/v.k]);ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(W,g);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#3ddc84";ctx.font=(12/v.k)+"px sans-serif";ctx.fillText("ground line (Pip tool: drag it)",8/v.k,g-5/v.k)}}
   if(M.show.pip&&M.cur===null){}
   if(M.show.pip){const s=M.pip;ctx.fillStyle="rgba(255,255,255,.9)";ctx.font=(13/v.k)+"px sans-serif";ctx.fillText(behind.length?"Pip is behind: "+behind.join(", "):"Pip is in front of every mask",s.x+s.h*.2,s.y-s.h*.6)}
+  if(M.hover&&M.px&&!M.drag&&M.cur&&M.cfg.smart&&(M.tool==="brush"||M.tool==="erase")){
+    const L=smartRegion(M.hover[0],M.hover[1],M.cur);if(L.length){let a=W,b=H,c2=0,d2=0;L.forEach(i=>{const x=i%W,y=(i/W)|0;if(x<a)a=x;if(x>c2)c2=x;if(y<b)b=y;if(y>d2)d2=y});
+      const pw=c2-a+1,ph=d2-b+1,cvp=M.pvc||(M.pvc=document.createElement("canvas"));cvp.width=pw;cvp.height=ph;const px2=cvp.getContext("2d"),id=px2.createImageData(pw,ph),dd=id.data,rgb=M.tool==="erase"||M.altDown?[255,80,80]:[0,230,255];
+      L.forEach(i=>{const k=(((i/W)|0)-b)*pw*4+((i%W)-a)*4;dd[k]=rgb[0];dd[k+1]=rgb[1];dd[k+2]=rgb[2];dd[k+3]=110});px2.putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(cvp,a,b)}}
   if(M.hover&&(M.tool==="brush"||M.tool==="erase")){ctx.lineWidth=1.5/v.k;ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(M.hover[0],M.hover[1],M.cfg.brush/2,0,7);ctx.stroke()}
 }
 function upd(){
@@ -3016,11 +3040,11 @@ cv.addEventListener("pointerdown",e=>{
   const x=Math.round(clamp(ix,0,W-1)),y=Math.round(clamp(iy,0,H-1));
   const mode=e.shiftKey?"add":e.altKey?"sub":M.mode;
   if(M.tool==="wand"){histPush(o);combine(o,wandSel(o,x,y),mode);touch(o);persist(o);buildList();refreshObj();upd();say("Wand at "+x+","+y+", tolerance "+M.cfg.tol+" ("+Math.round(area(o)/N*100)+"% of the frame selected)")}
-  else{const add=M.tool==="erase"?false:!e.altKey;histPush(o);const j=(y*W+x)*4,seed=M.cfg.smart?[M.px[j],M.px[j+1],M.px[j+2]]:null;
+  else{const add=M.tool==="erase"?false:!e.altKey;histPush(o);const seed=M.cfg.smart?1:0;
     if(M.tool==="brush"&&M.mode==="sub"&&!e.altKey){M.drag={k:"brush",add:false,lx:ix,ly:iy,seed};stamp(o,ix,iy,false,seed)}else{M.drag={k:"brush",add,lx:ix,ly:iy,seed};stamp(o,ix,iy,add,seed)}touch(o)}
 });
 cv.addEventListener("pointermove",e=>{
-  if(!M.on)return;const[sx,sy]=evPos(e),[ix,iy]=toImg(sx,sy);M.hover=[ix,iy];const d=M.drag;
+  if(!M.on)return;const[sx,sy]=evPos(e),[ix,iy]=toImg(sx,sy);M.hover=[ix,iy];M.altDown=e.altKey;const d=M.drag;
   if(!d){need();return}
   if(d.k==="pan"){M.view.x=d.vx+sx-d.sx;M.view.y=d.vy+sy-d.sy;need()}
   else if(d.k==="pip")movePip(ix,iy);
