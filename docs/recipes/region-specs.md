@@ -51,6 +51,7 @@ If the user wants the board cleared first (as for Wickwater), a thread can write
 3. Build the new board from the Playwright import (`dump()`), add the kept cards, set `updated` to now, and write `{json: <board as a string>, updated}` with `db_write_files set board/main` and the `ifVersion` you just read. The page loads the database copy when it is newer than the browser's own.
 
 ## Gotchas
+- The importer lays each district out radially (2026-12-16): centre in the middle, tail i as a spoke. Card positions set the blockout's exit directions, so the old left-to-right rows made every centre's roads fan out to one side. Tail order in the spec is the order round the square, clockwise from the top.
 - Scenes in different districts can only be linked with `gates` (added 2026-12-16); `joins` only see keys in their own district, and `districtLinks` only link district cards.
 - The importer silently drops tails past 12, scenes past 6 a tail, districts past 10, names past 60 characters and prompts past 900. The checker flags all of these.
 - `board.html`'s script is wrapped in an IIFE, so a test page can't reach `S` or `growApply` without the `__dbg` line above.

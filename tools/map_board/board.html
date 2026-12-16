@@ -1635,13 +1635,17 @@ function growApply(pid,spec){
   const link=(a,b)=>{if(!a||!b||a===b||Object.values(S.links).some(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a)))return;const lid=uid("l");S.links[lid]={id:lid,a,b,oneway:false,guess:false,seed:null,fresh:true};nl++};
   const body=(did,d)=>{
     const keys={},ex=kidsR(did),oy=ex.length?Math.max(...ex.map(r=>r.y+r.h))+300:0;
-    const tails=(Array.isArray(d.tails)?d.tails:[]).slice(0,12),rowH=260,cy=oy+((tails.length-1)/2)*rowH;
+    const tails=(Array.isArray(d.tails)?d.tails:[]).slice(0,12);
+    /* radial layout: the centre in the middle, each tail a spoke, so the blockout's exits spread all round the square */
+    const nT=Math.max(1,tails.length),R1=Math.max(360,nT*290/(2*Math.PI)),RS=330,deep=Math.max(1,...tails.map(t=>Math.min(6,(t.scenes||[]).length)));
+    const half=R1+RS*(deep-1),ccx=half+SZ.scene.w/2,ccy=oy+half+SZ.scene.h/2;
+    const spoke=(i,j)=>{const a=-Math.PI/2+i*2*Math.PI/nT,r=R1+RS*j;return[ccx+Math.cos(a)*r-SZ.scene.w/2,ccy+Math.sin(a)*r-SZ.scene.h/2]};
     const c=d.centre||d.center;let cid=null,left=60;
     if(d.style&&S.items[did]){const have=(S.items[did].style||[]).map(t=>t.text);S.items[did].style=(S.items[did].style||[]).concat(styleOf(d.style).filter(t=>!have.includes(t.text)))}
-    if(c){cid=mk("scene",did,c,0,cy,{central:true,notes:str(c.notes,600)||"Proposal by Claude."});if(c.key)keys[c.key]=cid}
+    if(c){cid=mk("scene",did,c,ccx-SZ.scene.w/2,ccy-SZ.scene.h/2,{central:true,notes:str(c.notes,600)||"Proposal by Claude."});if(c.key)keys[c.key]=cid}
     else{const e=Object.values(S.items).find(i=>i.parent===did&&i.central);if(e)cid=e.id}
     tails.forEach((t,i)=>{let prev=cid;(Array.isArray(t.scenes)?t.scenes:[]).slice(0,6).forEach((s,j)=>{if(left--<=0)return;
-      const id=mk("scene",did,s,(j+1)*300,oy+i*rowH,{notes:((t.type?"Tail: "+str(t.type,30)+(t.name?" ("+str(t.name,40)+")":"")+". ":"")+str(s.notes,600)+" Proposal by Claude.").trim()});
+      const id=mk("scene",did,s,...spoke(i,j),{notes:((t.type?"Tail: "+str(t.type,30)+(t.name?" ("+str(t.name,40)+")":"")+". ":"")+str(s.notes,600)+" Proposal by Claude.").trim()});
       if(s.key)keys[s.key]=id;link(prev,id);prev=id})});
     (Array.isArray(d.joins)?d.joins:[]).forEach(j=>{if(Array.isArray(j)&&keys[j[0]]&&keys[j[1]])link(keys[j[0]],keys[j[1]])});
     return keys;
