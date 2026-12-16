@@ -196,6 +196,12 @@ button.open{align-self:flex-start;height:32px;border-radius:9px;border:1px solid
   .card .handle{opacity:1}
 }
 .card .thumb img.bo{object-position:center}
+.dchip{cursor:pointer;font:inherit;font-size:11px;text-transform:none;letter-spacing:0;border-style:solid;color:var(--ink);pointer-events:auto;z-index:3}
+.dchip.by{border-color:#e8822a}
+.dw .dwPlot{width:100%;height:auto;display:block;touch-action:none;cursor:ew-resize;margin-top:4px}
+.dw .dwRow{gap:6px;margin-top:4px;flex-wrap:wrap;align-items:center}.dw .dwRow label{font-size:12px;color:var(--muted)}.dw .dwRow input{width:64px;height:28px}
+#dfly{position:fixed;right:16px;top:70px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow:auto;z-index:60;background:var(--panel,var(--card));color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px 12px;display:none}
+#dfly.on{display:block}#dfly .dfh{display:flex;gap:6px;align-items:center;margin-bottom:6px}#dfly .dfh .dir{color:var(--muted);font-size:12px}#dfly canvas#dfCv{width:100%;height:auto;border-radius:8px;display:block}
 .bochip{position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--card) 85%,transparent);border:1px dashed var(--card-edge);color:var(--muted)}
 #boCv{width:100%;aspect-ratio:16/9;display:block;border-radius:10px;border:1px solid var(--line);background:#dfe9ee}
 .sm.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -242,6 +248,7 @@ html,body,#app,#main,#stage{overflow:clip}
         <span class="vr"></span>
         <button class="tb on" id="bSnap" aria-label="Snap to grid and guides (G)" title="Snap (G)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg><span class="lbl">Snap</span></button>
         <button class="tb" id="bArt" aria-label="Art run order (R)" title="Art run order (R)"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="lbl">Art run</span></button>
+        <button class="tb" id="bDepth" aria-label="Depth view: every card shows its depth image and range" title="Depth view"><svg class="ic" viewBox="0 0 24 24"><path d="M3 20h18M5 16h14M7 12h10M9 8h6M11 4h2"/></svg><span class="lbl">Depth</span></button>
         <span class="vr"></span>
         <button class="tb" id="bZout" aria-label="Zoom out (-)"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
         <button class="tb" id="zoomlbl" aria-label="Fit everything (0)" title="Fit (0)">100%</button>
@@ -313,7 +320,7 @@ html,body,#app,#main,#stage{overflow:clip}
     if (kind === "plaza") add({ role: "paving", shape: "cyl", x: 0, y: 0.06, z: 0, w: 13, d: 13, h: 0.12 });
     exits.forEach(e => {
       const L = 30, c = at(e.angle, L / 2 + 1);
-      add({ role: "path", x: r1(c[0]), y: 0.06, z: r1(c[1]), w: e.width, d: L, h: 0.2, yaw: r1(180 - e.angle) }); /* raised 20 cm so roads show in depth (pond-test4 R_raisedpaths, 2026-12-16) */
+      add({ role: "path", x: r1(c[0]), y: 0.06, z: r1(c[1]), w: e.width, d: L, h: 0.5, yaw: r1(180 - e.angle) }); /* raised 50 cm so roads show in depth (20 cm was faint; the user asked for more, 2026-12-16) */
     });
     if (K.ring) {
       const blocked = exits.map(e => { const r = radius(e.angle), ha = Math.atan((e.width / 2 + 1.3) / r) / DEG; return [e.angle - ha, e.angle + ha]; });
@@ -945,7 +952,7 @@ function fillCard(el,it,ord){
   const xchip=chips?`<div class="xchips">${chips}</div>`:"";
   if(it.type==="scene"){
     const qd=window.PIPQ?PIPQ.forScene(it.id):null,img=qd&&qd.thumb?qd.thumb:imgSrc(it);
-    el.innerHTML=`<div class="thumb">${img?`<img src="${esc(img)}" alt="">`:`${boThumb(it)}`}${qd?`<span class="qlight ${qd.status}" title="Painting ${qd.status}${qd.repaint?", flagged for repaint":""}"></span>${qd.repaint?`<span class="qrep">repaint</span>`:""}`:""}${seed}${it.central?`<b class="star">Centre</b>`:""}${ord?`<i class="ord">${ord}</i>`:""}</div>
+    el.innerHTML=`<div class="thumb">${depthView?boThumb(it,"depth"):img?`<img src="${esc(img)}" alt="">`:`${boThumb(it)}`}${qd?`<span class="qlight ${qd.status}" title="Painting ${qd.status}${qd.repaint?", flagged for repaint":""}"></span>${qd.repaint?`<span class="qrep">repaint</span>`:""}`:""}${seed}${it.central?`<b class="star">Centre</b>`:""}${ord?`<i class="ord">${ord}</i>`:""}</div>
     <div class="body"><div class="nm">${esc(it.name)||"Untitled"}</div><div class="meta" style="flex-wrap:wrap"><span class="pill s-${SK[it.status]||"idea"}">${esc(it.status)}</span><span title="Exits, counted from the lines">&#8644; ${exitsOf(it.id).length}</span>${flagHtml(it)}</div>${it.src?`<div class="src">${esc(it.src)}</div>`:""}</div>${xchip}${handle}`;
   }else{
     const sc=scenesUnder(it.id), n=kidsOf(it.id).length;
@@ -1017,9 +1024,9 @@ function drawLinks(){
 const ptrs=new Map();
 let drag=null, lastTap={id:null,t:0};
 const tgtInfo=e=>{const t=e.target;return{handle:t.closest&&t.closest("[data-handle]"),card:t.closest&&t.closest(".card"),open:t.closest&&t.closest("[data-open]"),link:t.closest&&t.closest(".hit")}};
-stage.addEventListener("click",e=>{if(e.target.closest(".xchip[data-go]"))exitClick(e)});
+stage.addEventListener("click",e=>{if(e.target.closest(".xchip[data-go]"))exitClick(e);const dc=e.target.closest(".dchip");if(dc){e.stopPropagation();openDepthFly(dc.dataset.depth)}});
 stage.addEventListener("pointerdown",e=>{
-  if(e.target.closest("#dock,#art,#selbar,.xchip[data-go]"))return;
+  if(e.target.closest("#dock,#art,#selbar,.xchip[data-go],.dchip"))return;
   stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   cancelAnimationFrame(raf);
   if(ptrs.size===2){endDrag(true);const [a,b]=[...ptrs.values()];drag={mode:"pinch",d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
@@ -1224,14 +1231,106 @@ const boCache=new Map();
 function regionOf(it){let x=it;for(let k=0;x&&k<6;k++){if(x.type==="region")return x;x=S.items[x.parent]}return null}
 function flavourOf(it){const r=regionOf(it);return r&&r.flavour&&PipBlockout.FLAVOURS[r.flavour]?r.flavour:""}
 function boBase(it){if(!(it.bo&&it.bo.lock))return PipBlockout.buildSpec(boInput(it));const s=JSON.parse(JSON.stringify(it.bo.lock)),f=flavourOf(it);if(f){s.flavour=f;s.palette=Object.assign({},PipBlockout.FLAVOURS[f].palette)}else{delete s.flavour;delete s.palette}return s}
-const boSpec=it=>boApplyCam(boBase(it),it.bo&&it.bo.cam);
+const boSpec=it=>applyDepth(boApplyCam(boBase(it),it.bo&&it.bo.cam),it);
 function boDraw(cv,spec,mode,labels){PipBlockout.renderSketch(cv.getContext("2d"),spec,cv.width,cv.height,{mode,labels})}
-function boThumb(it){
-  try{const inp=boInput(it),lk=it.bo&&it.bo.lock,key=lk?"L"+it.id+(it.bo.lockT||0)+inp.flavour+JSON.stringify(inp.cam):JSON.stringify(inp);let u=boCache.get(key);
-    if(!u){const cv=document.createElement("canvas");cv.width=320;cv.height=180;boDraw(cv,boApplyCam(boBase(it),inp.cam),"sketch",false);u=cv.toDataURL("image/jpeg",.8);if(boCache.size>400)boCache.clear();boCache.set(key,u)}
+function boThumb(it,mode){
+  try{mode=mode||"sketch";const inp=boInput(it),lk=it.bo&&it.bo.lock,dp=mode==="depth"?depthNow(it):null,key=mode+(dp?dp.near+"-"+dp.far:"")+(lk?"L"+it.id+(it.bo.lockT||0)+inp.flavour+JSON.stringify(inp.cam):JSON.stringify(inp));let u=boCache.get(key);
+    if(!u){const cv=document.createElement("canvas");cv.width=320;cv.height=180;boDraw(cv,mode==="depth"?boSpec(it):boApplyCam(boBase(it),inp.cam),mode,false);u=cv.toDataURL("image/jpeg",.8);if(boCache.size>400)boCache.clear();boCache.set(key,u)}
+    if(dp)return`<img class="bo" src="${u}" alt="Depth image for the painting camera"><button class="bochip dchip${dp.by==="user"?" by":""}" data-depth="${it.id}" title="Edit the depth range">${r1(dp.near)}–${r1(dp.far)} m${dp.by==="user"?" ✓":""}</button>`;
     return`<img class="bo" src="${u}" alt="Blockout sketch drawn from the exits"><span class="bochip">sketch</span>`;
   }catch(e){return"<span>No prototype yet</span>"}
 }
+/* ---------- depth range per scene: bo.depth {near,far,by:"user"|"fit",t} overrides the main shot's near and far.
+   by:"user" marks a range set by hand, so a later pass can learn from hand-set ranges and fill in the rest. ---------- */
+function applyDepth(spec,it){const d=it&&it.bo&&it.bo.depth;if(d&&isFinite(d.near)&&isFinite(d.far)&&d.far>d.near){spec.camera.near=d.near;spec.camera.far=d.far}return spec}
+var depthView=localStorage.getItem("pipDepthView")==="1";
+function r1(v){return Math.round(v*10)/10}
+var depthCache=new Map();
+/* What the main camera sees, as a sorted list of distances (one per pixel of a small depth render) */
+function depthSamples(it){
+  const base=boApplyCam(boBase(it),it.bo&&it.bo.cam);base.boxes=base.boxes.filter(b=>b.role!=="outer"); /* the far surrounding ground would drag every fit out to the horizon */
+  const key=JSON.stringify(base.camera)+JSON.stringify(boInput(it))+((it.bo&&it.bo.lockT)||0);
+  if(depthCache.has(key))return depthCache.get(key);
+  const W=224,H=128,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d",{willReadFrequently:true});
+  const pass=(n,f)=>{const s=JSON.parse(JSON.stringify(base));s.camera.near=n;s.camera.far=f;ctx.clearRect(0,0,W,H);PipBlockout.renderSketch(ctx,s,W,H,{mode:"depth"});const d=ctx.getImageData(0,0,W,H).data,o=new Uint8Array(W*H);for(let i=0;i<W*H;i++)o[i]=d[i*4];return o};
+  const N1=.3,F1=400,g1=pass(N1,F1),z1=[];let sky=0;
+  for(let i=0;i<g1.length;i++){if(g1[i]===0)sky++;else z1.push(N1+(1-g1[i]/255)*(F1-N1))}
+  let out=null;
+  if(z1.length>50){z1.sort((a,b)=>a-b);const lo=z1[Math.floor(z1.length*.005)],hi=z1[Math.floor(z1.length*.995)];
+    const N2=Math.max(.3,lo-1.5),F2=Math.max(N2+3,hi+3),g2=pass(N2,F2),zs=[];
+    for(let i=0;i<g2.length;i++){if(g1[i]===0)continue;zs.push(g2[i]>0&&g2[i]<255?N2+(1-g2[i]/255)*(F2-N2):N1+(1-g1[i]/255)*(F1-N1))}
+    zs.sort((a,b)=>a-b);out={zs,sky:sky/g1.length}}
+  if(depthCache.size>300)depthCache.clear();depthCache.set(key,out);return out;
+}
+const qz=(zs,p)=>zs[Math.min(zs.length-1,Math.max(0,Math.floor(zs.length*p)))];
+function depthFit(it){const s=depthSamples(it);if(!s)return null;let near=Math.max(.3,qz(s.zs,.01)*.85),far=qz(s.zs,.92)*1.1; /* 92%: the far ground runs out to the horizon in a long thin tail */if(far-near<2)far=near+2;return{near:r1(near),far:r1(far)}}
+function depthNow(it){const c=boSpec(it).camera;return{near:c.near,far:c.far,by:it.bo&&it.bo.depth?it.bo.depth.by:"default"}}
+function setDepth(it,near,far,by){
+  it.bo=it.bo||{};if(near==null){delete it.bo.depth}else{near=Math.max(.1,r1(near));far=Math.max(near+.5,r1(far));it.bo.depth={near,far,by,t:Date.now()}}
+  const el=cardEls.get(it.id);if(el)fillCard(el,it,artMap[it.id]);save();
+}
+/* The plot: a histogram of what the camera sees (x is metres), each bar painted in the grey it will get, with a white-to-black band
+   between near and far. Drag a handle to move one end, drag inside the band to slide both, click elsewhere to bring the nearer end there. */
+function depthWidget(host,it,onLive){
+  host.innerHTML=`<div class="dw"><canvas class="dwPlot" width="640" height="170" aria-label="Depth range plot: drag the near and far handles"></canvas>
+  <div class="row dwRow"><label>Near <input type="number" class="dwN" min="0.1" step="0.5"></label><label>Far <input type="number" class="dwF" min="1" step="1"></label><button class="sm dwFit" title="Spread the greys over what the camera sees (the nearest 1% to 92% of it; the far ground beyond goes black)">Fit</button><button class="sm dwReset" title="Back to the default range for this camera">Reset</button></div><p class="hint dwInfo"></p></div>`;
+  const cv=host.querySelector(".dwPlot"),ctx=cv.getContext("2d"),nI=host.querySelector(".dwN"),fI=host.querySelector(".dwF"),info=host.querySelector(".dwInfo");
+  const S0=depthSamples(it);let cur=depthNow(it),X=10,drag=null;
+  const W=cv.width,H=cv.height,PL=10,PR=10,PT=34,PB=22,pw=W-PL-PR,ph=H-PT-PB;
+  const xOf=z=>PL+z/X*pw,zOf=x=>Math.max(0,(x-PL)/pw*X);
+  const range=()=>{X=Math.max(10,(S0?qz(S0.zs,.95)*1.3:0),cur.far*1.1)};range();
+  function draw(){
+    const cs=getComputedStyle(document.body),ink=cs.getPropertyValue("--ink")||"#222",mut=cs.getPropertyValue("--muted")||"#888";
+    ctx.clearRect(0,0,W,H);ctx.fillStyle="rgba(127,127,127,.12)";ctx.fillRect(PL,PT,pw,ph);
+    const g=ctx.createLinearGradient(xOf(cur.near),0,xOf(cur.far),0);g.addColorStop(0,"#fff");g.addColorStop(1,"#000");
+    ctx.fillStyle=g;ctx.globalAlpha=.35;ctx.fillRect(xOf(cur.near),PT,xOf(cur.far)-xOf(cur.near),ph);ctx.globalAlpha=1;
+    if(S0){const B=80,c=new Array(B).fill(0);S0.zs.forEach(z=>{const b=Math.min(B-1,Math.floor(z/X*B));if(b>=0)c[b]++});const mx=Math.max(...c)||1;
+      for(let b=0;b<B;b++){if(!c[b])continue;const z=(b+.5)/B*X,v=Math.max(0,Math.min(1,1-(z-cur.near)/(cur.far-cur.near))),gg=Math.round(v*255),h=Math.sqrt(c[b]/mx)*ph;
+        ctx.fillStyle=`rgb(${gg},${gg},${gg})`;ctx.fillRect(PL+b/B*pw+.5,PT+ph-h,pw/B-1,h);ctx.strokeStyle="rgba(120,120,120,.7)";ctx.strokeRect(PL+b/B*pw+.5,PT+ph-h,pw/B-1,h)}}
+    else{ctx.fillStyle=mut;ctx.font="12px system-ui";ctx.fillText("Nothing in view to measure",PL+8,PT+20)}
+    ctx.fillStyle=mut;ctx.font="11px system-ui";ctx.textAlign="center";const st=X>120?25:X>60?10:X>25?5:2;
+    for(let z=0;z<=X;z+=st)ctx.fillText(z+" m",xOf(z),H-6);
+    [["near",cur.near,"#e8822a"],["far",cur.far,"#2a7de8"]].forEach(([l,z,col])=>{const x=xOf(z);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,PT-4);ctx.lineTo(x,PT+ph);ctx.stroke();ctx.lineWidth=1;
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,PT-8,7,0,7);ctx.fill();ctx.fillStyle=ink;ctx.fillText(l+" "+r1(z)+" m",Math.max(36,Math.min(W-36,x+(l==="near"?-1:1)*(Math.abs(xOf(cur.far)-xOf(cur.near))<90?30:0))),PT-19)});
+    ctx.textAlign="left";
+    const ae=document.activeElement;if(ae!==nI)nI.value=r1(cur.near);if(ae!==fI)fI.value=r1(cur.far);
+    if(S0){const zs=S0.zs,inn=zs.filter(z=>z>=cur.near&&z<=cur.far).length/zs.length,spread=(Math.min(cur.far,qz(zs,.98))-Math.max(cur.near,qz(zs,.02)))/(cur.far-cur.near);
+      info.textContent=`${Math.round(inn*100)}% of what the camera sees is inside the range, using about ${Math.max(0,Math.round(spread*255))} of 255 greys. ${cur.by==="user"?"Set by hand.":cur.by==="fit"?"Fitted.":cur.by==="learned"?"From the learned rule.":"Default for this camera."}`}
+  }
+  const live=()=>{draw();onLive&&onLive(cur.near,cur.far)};
+  const commit=by=>{setDepth(it,cur.near,cur.far,by);cur.by=by;draw();onLive&&onLive(cur.near,cur.far)};
+  const px=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)*W/r.width};
+  cv.addEventListener("pointerdown",e=>{e.stopPropagation();cv.setPointerCapture(e.pointerId);const x=px(e),xn=xOf(cur.near),xf=xOf(cur.far);snap();
+    if(Math.abs(x-xn)<14&&Math.abs(x-xn)<=Math.abs(x-xf))drag={m:"n"};else if(Math.abs(x-xf)<14)drag={m:"f"};else if(x>xn&&x<xf)drag={m:"b",z0:zOf(x),n0:cur.near,f0:cur.far};
+    else{drag={m:Math.abs(x-xn)<Math.abs(x-xf)?"n":"f"}}cv.dispatchEvent(new PointerEvent("pointermove",e))});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;const z=zOf(px(e));
+    if(drag.m==="n")cur.near=Math.max(.1,Math.min(cur.far-.5,z));else if(drag.m==="f")cur.far=Math.max(cur.near+.5,z);else{const d=Math.max(.1-drag.n0,z-drag.z0);cur.near=drag.n0+d;cur.far=drag.f0+d}
+    cur.near=r1(cur.near);cur.far=r1(cur.far);live()});
+  const up=()=>{if(!drag)return;drag=null;range();commit("user")};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  const typed=()=>{const n=parseFloat(nI.value),f=parseFloat(fI.value);if(!isFinite(n)||!isFinite(f)||f<=n+.4)return;snap();cur.near=n;cur.far=f;range();commit("user")};
+  nI.onchange=fI.onchange=typed;
+  host.querySelector(".dwFit").onclick=()=>{const f=depthFit(it);if(!f)return toast("Nothing in view to measure");snap();cur.near=f.near;cur.far=f.far;range();commit("fit")};
+  host.querySelector(".dwReset").onclick=()=>{snap();setDepth(it,null);cur=depthNow(it);range();draw();onLive&&onLive(cur.near,cur.far)};
+  draw();return{redraw:draw};
+}
+function depthPreview(cv,it,near,far){const s=boSpec(it);if(near!=null){s.camera.near=near;s.camera.far=far}boDraw(cv,s,"depth",false)}
+/* Flyout from a card in Depth view: preview, plot, and Prev / Next through the district's scenes */
+function depthOrder(it){return kidsOf(it.parent).filter(k=>k.type==="scene").sort((a,b)=>(b.central?1:0)-(a.central?1:0)||Math.round(a.y/60)-Math.round(b.y/60)||a.x-b.x)}
+function openDepthFly(id){
+  const it=S.items[id];if(!it)return;let fl=$("#dfly");
+  if(!fl){fl=document.createElement("div");fl.id="dfly";fl.setAttribute("role","dialog");fl.setAttribute("aria-label","Depth range");document.body.appendChild(fl)}
+  const ord=depthOrder(it),i=ord.findIndex(o=>o.id===id),p=S.items[it.parent];
+  fl.innerHTML=`<div class="dfh"><b>${esc(it.name)}</b><span class="dir">${p?esc(p.name):""} · ${i+1} of ${ord.length}</span><span style="flex:1"></span><button class="sm" id="dfPrev" title="Previous scene ([)">&#8249;</button><button class="sm" id="dfNext" title="Next scene (])">&#8250;</button><button class="sm" id="dfX" aria-label="Close">&times;</button></div>
+  <canvas id="dfCv" width="448" height="256"></canvas><div id="dfW"></div>`;
+  const cv=$("#dfCv");depthPreview(cv,it);
+  depthWidget($("#dfW"),it,(n,f)=>depthPreview(cv,it,n,f));
+  fl.classList.add("on");fl.dataset.id=id;sel=new Set([id]);selLink=null;paintSel();
+  $("#dfPrev").onclick=()=>openDepthFly(ord[(i-1+ord.length)%ord.length].id);$("#dfNext").onclick=()=>openDepthFly(ord[(i+1)%ord.length].id);$("#dfX").onclick=closeDepthFly;
+}
+function closeDepthFly(){const fl=$("#dfly");if(fl)fl.classList.remove("on")}
+document.addEventListener("keydown",e=>{const fl=$("#dfly");if(!fl||!fl.classList.contains("on")||/input|textarea|select/i.test(document.activeElement.tagName))return;
+  if(e.key==="Escape"){e.stopImmediatePropagation();closeDepthFly()}else if(e.key==="]"){e.preventDefault();$("#dfNext").click()}else if(e.key==="["){e.preventDefault();$("#dfPrev").click()}},true);
+function toggleDepthView(){depthView=!depthView;localStorage.setItem("pipDepthView",depthView?"1":"0");$("#bDepth").classList.toggle("on",depthView);if(!depthView)closeDepthFly();render();toast(depthView?"Depth view: click a card's range chip to edit it":"Depth view off")}
 function boHtml(it){
   const b=it.bo||{},auto=PipBlockout.autoKind(boInput(it));
   return`<div id="bosec"><span class="lbl">Blockout sketch</span><canvas id="boCv" width="640" height="360"></canvas>
@@ -1239,6 +1338,7 @@ function boHtml(it){
   <select id="boKind" aria-label="Layout kind" style="margin-top:6px">${["auto","plaza","junction","yard","lane","clearing"].map(k=>`<option value="${k}"${(b.kind||"auto")===k?" selected":""}>${k==="auto"?"Layout: auto ("+auto+")":"Layout: "+k}</option>`).join("")}</select>
   ${Object.keys(S.props||{}).length?`<p class="hint" style="margin-top:6px">Your named props: ${Object.keys(S.props).map(n=>`<span class="flag ok" title="${esc(S.props[n])}">${esc(n)} <button class="sm" data-delprop="${esc(n)}" style="height:18px;padding:0 5px;border:0" aria-label="Delete ${esc(n)}">&times;</button></span>`).join(" ")}</p>`:""}
   ${(()=>{const cu=boCamUi(b.cam),opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${l}</option>`;return`<div class="row" style="margin-top:6px;gap:4px;flex-wrap:nowrap"><select id="boCamH" aria-label="Camera height" title="Camera height">${opt("","Height: default",cu.custom?"x":cu.h||"")}${opt("low","Low",cu.h)}${opt("mid","Mid",cu.h)}${opt("high","High",cu.h)}${opt("overhead","Overhead",cu.h)}</select><select id="boCamD" aria-label="Camera distance" title="Camera distance">${opt("","Distance: default",cu.custom?"x":cu.d||"")}${opt("close","Close",cu.d)}${opt("mid","Mid",cu.d)}${opt("wide","Wide",cu.d)}</select><select id="boCamA" aria-label="Camera angle" title="Camera angle">${opt("0","Angle: front",cu.custom?"x":(cu.a||0))}${opt("45","Diagonal right",cu.a)}${opt("-45","Diagonal left",cu.a)}${opt("90","Side right",cu.a)}${opt("-90","Side left",cu.a)}${opt("180","Behind",cu.a)}</select></div>${cu.custom?`<p class="hint">Custom camera from Claude: pitch ${Math.round(cu.custom.pitch??0)}, distance ${Math.round(cu.custom.dist??0)}, turn ${Math.round(cu.custom.yaw??0)}. Change a menu above to go back to presets.</p>`:""}`})()}
+  <span class="lbl" style="margin-top:8px;display:block">Depth range (main shot)</span><div id="boDepthW"></div>
   <input type="text" id="boSteer" data-live="1" placeholder="Tell Claude what to change, e.g. heap fills the whole scene, low close shot" style="margin-top:6px">
   <select id="boMode" aria-label="How Claude fills shapes" style="margin-top:6px"><option value="auto"${boFillMode==="auto"?" selected":""}>Fill: premade props, then blocks, then new named props</option><option value="blocks"${boFillMode==="blocks"?" selected":""}>Fill: build from blocks only</option><option value="named"${boFillMode==="named"?" selected":""}>Fill: define a new named prop</option></select>
   <input type="text" id="boProps" data-live="1" placeholder="${esc(PipBlockout.DEFAULT_PROPS[b.kind&&b.kind!=="auto"?b.kind:auto])}" value="${esc(b.props||"")}" style="margin-top:6px">
@@ -1248,6 +1348,7 @@ function boBind(it,q){
   const cv=q("#boCv");if(!cv)return;
   const draw=()=>boDraw(cv,boSpec(it),boMode,boMode==="sketch");
   draw();
+  depthWidget(q("#boDepthW"),it,(n,f)=>{if(boMode!=="depth"){boMode="depth";insp.querySelectorAll("[data-bom]").forEach(x=>x.classList.toggle("on",x.dataset.bom==="depth"))}depthPreview(cv,it,n,f)});
   insp.querySelectorAll("[data-bom]").forEach(b=>b.onclick=()=>{boMode=b.dataset.bom;insp.querySelectorAll("[data-bom]").forEach(x=>x.classList.toggle("on",x===b));draw()});
   q("#boKind").onchange=e=>{snap();(it.bo=it.bo||{}).kind=e.target.value;it.bo.lock=null;render();renderInsp();save()};
   q("#boLock").onclick=()=>{snap();const bb=it.bo=it.bo||{};if(bb.lock)bb.lock=null;else{bb.lock=PipBlockout.buildSpec(boInput(it));bb.lockT=Date.now()}render();renderInsp();save();toast(bb.lock?"Layout locked: every camera uses this exact layout":"Layout unlocked: it follows exits and props again")};
@@ -1808,7 +1909,7 @@ $("#bAdd").onclick=()=>{const T=levelType(),r=stage.getBoundingClientRect(),w=to
 $("#bUndo").onclick=undo;$("#bRedo").onclick=redo;
 $("#bSnap").onclick=()=>{snapOn=!snapOn;$("#bSnap").classList.toggle("on",snapOn);toast(snapOn?"Snapping on":"Snapping off")};
 $("#bTool").onclick=()=>{tool=tool==="pan"?"select":"pan";$("#toollbl").textContent=tool==="pan"?"Pan":"Select";$("#toolic").innerHTML=tool==="pan"?'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>':'<path d="M4 4l7 17 2.5-7.5L21 11z"/>';$("#bTool").classList.toggle("on",tool==="select");stage.style.cursor=tool==="select"?"crosshair":""};
-$("#bArt").onclick=toggleArt;
+$("#bArt").onclick=toggleArt;$("#bDepth").onclick=toggleDepthView;$("#bDepth").classList.toggle("on",depthView);
 const zc=f=>{const r=stage.getBoundingClientRect();zoomAt(r.width/2,r.height/2,cam.k*f)};
 $("#bZin").onclick=()=>zc(1.25);$("#bZout").onclick=()=>zc(.8);$("#bFit").onclick=()=>fit();$("#zoomlbl").onclick=()=>fit();
 $("#bPanel").onclick=()=>{if(matchMedia("(max-width:760px)").matches){inspOpen?closeInsp():openInsp()}else{inspHidden=!inspHidden;insp.classList.toggle("hidden",inspHidden);setTimeout(()=>{applyCam()},0)}};
@@ -1905,7 +2006,7 @@ const camOf=i=>i===0?boo().cam:((boo().shots||[])[i-1]||{}).cam;
 function setCamOf(i,v){if(i===0)boo().cam=v;else boo().shots[i-1].cam=v}
 const shotsAll=()=>[{id:"main",name:boo().mainName||"Main",idx:0}].concat((boo().shots||[]).map((s,k)=>({id:s.id,name:s.name,idx:k+1,pipH:s.pipH})));
 const curShot=()=>ed.shotIdx||0;
-function shotCamOf(i){const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,camOf(i));return s.camera}
+function shotCamOf(i){const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,camOf(i));if(i===0)applyDepth(s,ed.it);return s.camera}
 function shotCam(){return shotCamOf(curShot())}
 
 /* ---------- extended shapes and deformation (cone, dome, clump, stairs, wedge, arch; rough, taper, lean, twist, bulge) ----------
@@ -2204,11 +2305,13 @@ function addPip(){
 }
 function fitShotDepth(){
   const sc=shotCam(),fit=fitRange(fromSpec(sc),1344,768,1);if(!fit){say("Nothing in view of the shot camera to measure");return}
+  if(curShot()===0){snap();setDepth(ed.it,fit.near,fit.far,"fit");ed.need=true;say("Depth range set to "+fit.near+" to "+fit.far+" m for the shot camera (white is "+fit.near+" m away, black "+fit.far+" m).");return}
   snap();const it=ed.it,cu=Object.assign({},sc,{near:fit.near,far:fit.far});delete cu.exits;setCamOf(curShot(),{custom:{pitch:cu.pitch,yaw:cu.yaw||0,dist:cu.dist,fov:cu.fov,target:cu.target,near:cu.near,far:cu.far}});
   save();ed.need=true;say("Depth range set to "+fit.near+" to "+fit.far+" m for the shot camera (white is "+fit.near+" m away, black "+fit.far+" m).")
 }
 function setDepthRange(){
   const n=parseFloat($$("#bedNear").value),f=parseFloat($$("#bedFar").value);if(!isFinite(n)||!isFinite(f)||n<.1||f<=n+.5)return;
+  if(curShot()===0){snap();setDepth(ed.it,n,f,"user");ed.need=true;say("Depth range set to "+n+" to "+f+" m for the shot camera.");return}
   const sc=shotCam(),it=ed.it;snap();setCamOf(curShot(),{custom:{pitch:sc.pitch,yaw:sc.yaw||0,dist:sc.dist,fov:sc.fov,target:sc.target,near:r3(n),far:r3(f)}});save();ed.need=true;say("Depth range set to "+n+" to "+f+" m for the shot camera.")
 }
 function camFromView(){
@@ -2238,8 +2341,8 @@ function setView(v){
 function saveShot(){
   const c=ed.cam,f=vecs(c).f,dist=clamp(ed.distGuess||20,6,90),t=[0,1,2].map(i=>r3(c.pos[i]+f[i]*dist));
   const it=ed.it;snap();const cu={pitch:r3(c.pitch),yaw:r3(((c.yaw%360)+540)%360-180),dist:r3(dist),fov:r3(c.fov),target:t,near:r3(Math.max(.5,dist-26)),far:r3(dist+70)};
-  const old=camOf(curShot())&&camOf(curShot()).custom,keep=old&&old.near!=null&&old.far!=null; /* a range you set (or fitted) before stays; only a first save fits */
-  if(keep){cu.near=old.near;cu.far=old.far}else{const fit=fitRange(fromSpec(Object.assign({},cu,{target:t})),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}}
+  const old=camOf(curShot())&&camOf(curShot()).custom,dep=curShot()===0&&boo().depth,keep=!!dep||(old&&old.near!=null&&old.far!=null); /* a range you set (or fitted) before stays; only a first save fits */
+  if(dep){cu.near=dep.near;cu.far=dep.far}else if(keep){cu.near=old.near;cu.far=old.far}else{const fit=fitRange(fromSpec(Object.assign({},cu,{target:t})),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}}
   setCamOf(curShot(),{custom:cu});
   save();ed.need=true;toast("Saved as the "+shotsAll()[curShot()].name+" shot's painting camera");say("Shot saved. Depth range "+cu.near+" to "+cu.far+" m "+(keep?"kept as you set it":"fitted to what the camera sees")+"; press Fit depth to refit for this view.")
 }
