@@ -12,15 +12,20 @@ uniform vec4 pool_box = vec4(380.0, 270.0, 930.0, 580.0);
 uniform vec2 texel;
 uniform float foam_gain = 1.4;
 uniform float ink = 0.35;
-// Radiating streaks: drawn dashes that run outward and sweep sideways, like sound waves.
+// Radiating arcs: short curved strokes that run round the centre, like pieces of ripple rings,
+// in nested groups that travel outward. Drawn on the ground plane, then squashed to the painting.
 uniform bool streaks_on = true;
-uniform int streak_count = 24;
-uniform float streak_speed = 70.0;     // ground px per second
-uniform float streak_width = 5.0;      // ground px
-uniform float streak_length = 120.0;    // ground px
+uniform int streak_count = 10;         // arc groups round the circle
+uniform float streak_speed = 60.0;     // ground px per second, outward
+uniform float streak_width = 4.5;      // ground px
+uniform float streak_length = 0.7;     // share of its slot of the circle that an arc fills
+uniform float streak_gap = 16.0;       // ground px between the arcs of a group
+uniform int streak_group = 3;          // arcs per group
 uniform float streak_fade = 0.004;     // opacity lost per px of distance
-uniform float streak_curl = 0.003;     // radians of sideways sweep per px
+uniform float streak_curl = 0.0;       // radians the groups drift round the circle per px outward
 uniform float streak_opacity = 0.9;
+uniform float feat_scale = 0.6;        // size of waves, arcs and ink lines: smaller reads as a smaller pool
+uniform float water_opacity = 0.75;    // 1 hides the painted pool bottom, lower lets it show through
 uniform vec4 streak_color : source_color = vec4(1.0, 0.88, 0.5, 1.0);
 float hash11(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float streak_alpha(vec2 gp) {
@@ -29,17 +34,24 @@ float streak_alpha(vec2 gp) {
 	float sector = 6.2831853 / float(streak_count);
 	float idx = floor(a / sector);
 	float local = a / sector - idx;
-	float centre = 0.25 + 0.5 * hash11(idx + 1.0);
-	float perp = abs(local - centre) * sector * max(d, 1.0);
-	float spd = streak_speed * (0.7 + 0.6 * hash11(idx + 7.0));
-	float period = streak_length * (2.2 + 1.6 * hash11(idx + 3.0));
-	float x = mod(d - spd * TIME + hash11(idx + 5.0) * period, period);
-	float t = x / streak_length;
-	float head = (t < 1.0) ? pow(t, 1.6) : 0.0;            // bright at the leading end, tapering behind
-	float w = streak_width * (0.35 + 0.65 * t);
-	float line = 1.0 - smoothstep(w * 0.5, w, perp);
-	float start = smoothstep(30.0, 90.0, d);                // none right at the centre
-	return line * head * start * exp(-streak_fade * d * 1.0) * (1.0 - smoothstep(0.0, 1.0, d * streak_fade * 0.5));
+	float centre = 0.5 + (hash11(idx + 1.0) - 0.5) * (1.0 - streak_length) * 0.8;
+	float u = abs(local - centre) / (0.5 * streak_length);     // 0 at the arc's middle, 1 at its ends
+	if (u >= 1.0) return 0.0;
+	float spd = streak_speed * (0.75 + 0.5 * hash11(idx + 7.0));
+	float period = 190.0 * feat_scale * (0.8 + 0.5 * hash11(idx + 3.0));
+	float front = mod(spd * TIME + hash11(idx + 5.0) * period, period);
+	float x = mod(d - front, period);                          // distance behind this group's front
+	float taper = 1.0 - u * u;
+	float w = streak_width * feat_scale * (0.4 + 0.6 * taper);
+	float best = 0.0;
+	for (int k = 0; k < 4; k++) {
+		if (k >= streak_group) break;
+		float dist = abs(x - float(k) * streak_gap * feat_scale);
+		float line = 1.0 - smoothstep(w * 0.5, w, dist);
+		best = max(best, line * (1.0 - 0.3 * float(k)));      // the leading arc is the brightest
+	}
+	float start = smoothstep(40.0 * feat_scale, 100.0 * feat_scale, d);
+	return best * start * exp(-streak_fade * d);
 }
 void fragment() {
 	vec3 p = texture(paint, UV).rgb;
@@ -56,13 +68,13 @@ void fragment() {
 	float edge = clamp(length(vec2(gx, gy)) * 5.0, 0.0, 1.0);
 	// banks darker: use how far the painting is from blue neighbours (cheap: just the mask itself)
 	vec3 base = mix(vec3(0.15, 0.50, 0.66), vec3(0.24, 0.66, 0.80), 0.5 + 0.5 * sin(px.x * 0.01 + px.y * 0.013 + TIME * 0.4));
-	vec3 col = base;
-	col = mix(col, vec3(0.20, 0.55, 0.72), smoothstep(0.08, 0.3, foam) * 0.6);
-	col = mix(col, vec3(0.86, 0.97, 1.0), smoothstep(0.38, 0.55, foam) * 0.92);
+	vec3 water = mix(base, vec3(0.20, 0.55, 0.72), smoothstep(0.08, 0.3, foam) * 0.6);
+	vec3 res = mix(p, water, mask * water_opacity);              // the painted bottom shows through when < 1
+	res = mix(res, vec3(0.86, 0.97, 1.0), smoothstep(0.38, 0.55, foam) * 0.92 * mask);   // foam stays solid
 	if (streaks_on) {
 		vec2 gp = vec2(px.x - centre_px.x, (px.y - centre_px.y) / squash);
-		col = mix(col, streak_color.rgb, clamp(streak_alpha(gp) * streak_opacity, 0.0, 1.0));
+		res = mix(res, streak_color.rgb, clamp(streak_alpha(gp) * streak_opacity, 0.0, 1.0) * mask);
 	}
-	col = mix(col, vec3(0.06, 0.28, 0.42), edge * ink);
-	COLOR = vec4(mix(p, col, mask), 1.0);
+	res = mix(res, vec3(0.06, 0.28, 0.42), edge * ink * mask);
+	COLOR = vec4(res, 1.0);
 }

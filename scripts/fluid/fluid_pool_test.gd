@@ -19,7 +19,8 @@ var jet: Sprite2D
 var painting: Image
 var foam_amount := 0.22
 var foam_push := 25.0
-var wake_size := 0.04
+var wake_size := 0.067     ## at detail size 1
+var detail := 0.6          ## the size of waves, foam and arcs, 1 = as first built (felt huge)
 var wader_on := true
 var _t := 0.0
 var _emit := 0.0
@@ -112,12 +113,12 @@ func _process(delta: float) -> void:
 		var r := LAND_R * randf_range(0.85, 1.15)
 		var dir := Vector2(cos(a), sin(a))
 		sim.splat(_ground_to_uv(dir * r), (dir * foam_push + dir.orthogonal() * foam_push * 0.4) * k,
-				Color(1, 1, 1), foam_amount, 0.03)
+				Color(1, 1, 1), foam_amount, 0.05 * detail)
 	if wader_on:
 		var ang := _t * 0.45
 		var pos := Vector2(cos(ang), sin(ang)) * 215.0
 		var tangent := Vector2(-sin(ang), cos(ang))
-		sim.splat(_ground_to_uv(pos), tangent * 20.0 * k, Color(1, 1, 1), 0.3 * minf(rate, 1.0), wake_size)
+		sim.splat(_ground_to_uv(pos), tangent * 20.0 * k, Color(1, 1, 1), 0.3 * minf(rate, 1.0), wake_size * detail)
 	var m := water.material as ShaderMaterial
 	m.set_shader_parameter("texel", Vector2.ONE / sim.sim_res)
 
@@ -126,7 +127,7 @@ func _input(e: InputEvent) -> void:
 		var local := stage.get_local_mouse_position()
 		var rel := (e as InputEventMouseMotion).relative / stage.scale.x
 		sim.splat(_ground_to_uv(_stage_to_ground(local)), Vector2(rel.x, rel.y / SQUASH) * 1.0 * (sim.sim_res / 128.0),
-				Color(1, 1, 1), 0.4, wake_size)
+				Color(1, 1, 1), 0.4, wake_size * detail)
 	elif e is InputEventKey and e.pressed:
 		if e.keycode == KEY_W:
 			wader_on = not wader_on
@@ -152,13 +153,18 @@ func _build_panel() -> void:
 	var pc := PanelContainer.new(); pc.position = Vector2(10, 10); cl.add_child(pc)
 	_panel = VBoxContainer.new(); pc.add_child(_panel)
 	var t := Label.new(); t.text = "Pool water (drag = wake, W = wader, Tab hides)"; _panel.add_child(t)
+	_slider("Pool detail size", 0.3, 1.5, 0.02, detail, func(x: float) -> void:
+		detail = x
+		(water.material as ShaderMaterial).set_shader_parameter("feat_scale", x))
+	_slider("Water opacity", 0.0, 1.0, 0.02, 0.75, func(x: float) -> void:
+		(water.material as ShaderMaterial).set_shader_parameter("water_opacity", x))
 	_slider("Landing foam", 0.0, 1.5, 0.02, foam_amount, func(x: float) -> void: foam_amount = x)
 	_slider("Foam push", 0.0, 250.0, 2.0, foam_push, func(x: float) -> void: foam_push = x)
 	_slider("Current X", -60.0, 60.0, 1.0, 0.0, func(x: float) -> void: sim.current.x = x)
 	_slider("Current Y", -60.0, 60.0, 1.0, 0.0, func(x: float) -> void: sim.current.y = x)
 	_slider("Viscosity", 0.0, 0.5, 0.005, sim.viscosity, func(x: float) -> void: sim.viscosity = x)
 	_slider("Dissipation", 0.0, 3.0, 0.02, sim.dissipation, func(x: float) -> void: sim.dissipation = x)
-	_slider("Wake size", 0.01, 0.08, 0.002, wake_size, func(x: float) -> void: wake_size = x)
+	_slider("Wake size", 0.02, 0.13, 0.002, wake_size, func(x: float) -> void: wake_size = x)
 	_slider("Speed", 0.02, 1.0, 0.01, sim.time_scale, func(x: float) -> void: sim.time_scale = x)
 	_slider("Ink outline", 0.0, 1.0, 0.02, 0.35, func(x: float) -> void:
 		(water.material as ShaderMaterial).set_shader_parameter("ink", x))
@@ -180,12 +186,14 @@ func _build_streak_panel() -> void:
 	var cp := ColorPickerButton.new(); cp.color = Color(1.0, 0.88, 0.5); cp.custom_minimum_size = Vector2(120, 26)
 	cp.color_changed.connect(func(c: Color) -> void: _streak("streak_color", c))
 	row.add_child(cp)
-	_streak_slider("Streak count", "streak_count", 4, 48, 1, 24)
-	_streak_slider("Streak speed", "streak_speed", 10.0, 200.0, 1.0, 70.0)
-	_streak_slider("Streak width", "streak_width", 1.0, 12.0, 0.1, 5.0)
-	_streak_slider("Streak length", "streak_length", 20.0, 200.0, 1.0, 120.0)
+	_streak_slider("Arc groups", "streak_count", 3, 32, 1, 10)
+	_streak_slider("Arcs per group", "streak_group", 1, 4, 1, 3)
+	_streak_slider("Arc spacing", "streak_gap", 6.0, 40.0, 0.5, 16.0)
+	_streak_slider("Arc length", "streak_length", 0.2, 0.95, 0.01, 0.7)
+	_streak_slider("Streak speed", "streak_speed", 10.0, 200.0, 1.0, 60.0)
+	_streak_slider("Streak width", "streak_width", 1.0, 12.0, 0.1, 4.5)
 	_streak_slider("Streak fade", "streak_fade", 0.0, 0.01, 0.0002, 0.004)
-	_streak_slider("Sideways sweep", "streak_curl", -0.01, 0.01, 0.0002, 0.003)
+	_streak_slider("Sideways drift", "streak_curl", -0.01, 0.01, 0.0002, 0.0)
 	_streak_slider("Streak opacity", "streak_opacity", 0.0, 1.0, 0.02, 0.9)
 
 func _auto_shots() -> void:
