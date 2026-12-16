@@ -47,7 +47,7 @@ func _initialize() -> void:
 	var first := true
 	for n in meshes:
 		var m := n as MeshInstance3D
-		var b := m.global_transform * m.get_aabb()
+		var b := m.get_aabb()   # mesh-local box: global_transform is empty before the tree is live, and the skinned bind box is what framed well
 		box = b if first else box.merge(b)
 		first = false
 	var c := box.get_center()

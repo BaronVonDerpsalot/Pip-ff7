@@ -536,6 +536,84 @@ html,body,#app,#main,#stage{overflow:clip}
 })(typeof self !== "undefined" ? self : this);
 </script>
 
+<!-- ===== 3D blockout editor (phase 1). Opens from a scene's Details panel: "Edit in 3D". ===== -->
+<style>
+#bed{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--ink);display:none;flex-direction:column;font-size:14px}
+#bed.on{display:flex}
+#bed button,#bed select,#bed input{font:inherit;color:inherit}
+#bed .bb{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;white-space:nowrap}
+#bed .bb:hover{border-color:var(--accent)}
+#bed .bb.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#bed .bb:disabled{opacity:.4;cursor:default}
+#bed select.bb{padding:0 6px}
+#bedTop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+#bedTop .sp{flex:1}
+#bedTop .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+#bedBody{flex:1;min-height:0;display:flex}
+#bedList{width:190px;flex:none;overflow:auto;border-right:1px solid var(--line);background:var(--panel);font-size:13px}
+#bedList div{padding:4px 8px;cursor:pointer;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bedList div.on{background:var(--sel);color:#fff}
+#bedList div:hover:not(.on){background:var(--bg)}
+#bedView{flex:1;min-width:0;position:relative;background:#000}
+#bedView canvas{position:absolute;inset:0;width:100%;height:100%}
+#bedOvl{touch-action:none}
+#bedView canvas#bedInset{inset:auto 10px 10px auto;width:320px;height:183px;border:2px solid var(--line);background:#000;pointer-events:none}
+#bedInsetLbl{position:absolute;right:14px;bottom:196px;font-size:12px;color:#fff;text-shadow:0 0 3px #000;pointer-events:none}
+#bedInsp{width:270px;flex:none;overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:8px 10px}
+#bedInsp details{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card,var(--panel))}
+#bedInsp summary{padding:6px 8px;font-weight:700;cursor:pointer}
+#bedInsp .g{padding:4px 8px 8px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
+#bedInsp input,#bedInsp select{width:100%;box-sizing:border-box;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px}
+#bedInsp .full{grid-column:1/3}
+#bedInsp .hint{color:var(--muted);font-size:12px}
+#bedPv{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel);color:var(--ink);border:2px solid #4fc3f7;border-radius:10px;padding:8px 12px;max-width:70%;z-index:5}
+#bedPv.on{display:flex}
+#bedAskBox textarea{width:100%;box-sizing:border-box;min-height:62px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px;resize:vertical}
+#bedStat{padding:5px 10px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+</style>
+<div id="bed" role="dialog" aria-modal="true" aria-label="3D blockout editor">
+ <div id="bedTop">
+  <strong id="bedTitle">Blockout</strong>
+  <span class="sep"></span>
+  <select class="bb" id="bedShotSel" title="Which shot you are editing"></select>
+  <input id="bedShotName" class="bb" style="width:96px;cursor:text" title="Rename this shot" aria-label="Shot name">
+  <button class="bb" id="bedShotNew" title="Save the current view as a new shot of this scene">+ Shot</button>
+  <button class="bb" id="bedShotDel" title="Delete this shot">Delete shot</button>
+  <button class="bb" data-v="shot" title="Fly back to the active shot's camera">Go to shot</button>
+  <button class="bb" data-v="wide" title="High and wide">Wide</button>
+  <button class="bb" data-v="mid">Mid</button>
+  <button class="bb" data-v="low" title="Low and close">Low</button>
+  <button class="bb" data-v="over">Overhead</button>
+  <button class="bb" id="bedSaveShot" title="Make the current view this scene's painting camera">Save as shot</button>
+  <span class="sep"></span>
+  <button class="bb on" data-t="move" title="Move: drag. Shift-drag lifts. (M)">Move</button>
+  <button class="bb" data-t="rot" title="Rotate: drag sideways (R)">Rotate</button>
+  <button class="bb" data-t="scale" title="Scale: drag sideways. Shift for height only (X)">Scale</button>
+  <select class="bb" id="bedSnap" title="Snap to grid"><option value="0">Snap off</option><option value="0.1">0.1 m</option><option value="0.25">0.25 m</option><option value="0.5" selected>0.5 m</option><option value="1">1 m</option></select>
+  <span class="sep"></span>
+  <button class="bb on" data-m="color">Colour</button>
+  <button class="bb" data-m="depth">Depth</button>
+  <button class="bb" id="bedFit" title="Spread the depth over what the shot camera actually sees, so close shots aren't flat white">Fit depth</button>
+  <label style="font-size:12px;color:var(--muted)" title="Distance that paints white (nearest) and black (farthest) in the depth image. Fit depth sets both; edit to push contrast onto what matters.">Near <input type="number" id="bedNear" min="0.1" step="0.5" style="width:56px;height:28px"> Far <input type="number" id="bedFar" min="1" step="1" style="width:56px;height:28px"></label>
+  <label style="font-size:12px;color:var(--muted)">Blur <input type="range" id="bedBlur" min="0" max="8" step="1" value="0" style="width:70px;vertical-align:middle"></label>
+  <span class="sp"></span>
+  <button class="bb" id="bedUndo">Undo</button><button class="bb" id="bedRedo">Redo</button>
+  <button class="bb" id="bedDup" title="Ctrl+D">Duplicate</button><button class="bb" id="bedDel" title="Delete">Delete</button>
+  <button class="bb" id="bedGrp" title="Select the parts that belong together (G, or double-click)">Select group</button>
+  <button class="bb" id="bedWalk" title="Draw where Pip can walk, with holes around blockers">Walk area</button>
+  <button class="bb" id="bedPip" title="Drop a Pip-sized stand-in into the scene">Pip</button>
+  <span class="sep"></span>
+  <button class="bb" id="bedExpJson">Export JSON</button><button class="bb" id="bedImp">Import</button><button class="bb" id="bedExpDepth" title="1344x768 depth image of the active shot's camera">Export depth</button><button class="bb" id="bedExpObj" title="The whole blockout as a mesh Godot can import, with rough and extra shapes included">Export OBJ</button><button class="bb" id="bedExpAll" title="A depth image for every shot">All shots</button>
+  <button class="bb" id="bedClose" style="font-weight:700">Done</button>
+  <input type="file" id="bedFile" accept=".json,application/json" style="display:none">
+ </div>
+ <div id="bedBody">
+  <div id="bedList" aria-label="Objects"></div>
+  <div id="bedView"><canvas id="bedGL"></canvas><canvas id="bedOvl"></canvas><canvas id="bedInset" width="320" height="183"></canvas><div id="bedPv"><span id="bedPvNote"></span><button class="bb" id="bedPvKeep" style="background:var(--accent);color:var(--accent-ink)">Keep</button><button class="bb" id="bedPvNo">Discard</button></div><div id="bedInsetLbl">What the painter gets (shot camera, depth)</div></div>
+  <div id="bedInsp"></div>
+ </div>
+ <div id="bedStat"><span id="bedMsg">Click to select. Fly: W A S D, Q down, E up, hold right mouse to look, scroll to dolly, Shift to go faster. F frames the selection.</span></div>
+</div>
 <script>
 (()=>{
 "use strict";
@@ -975,7 +1053,7 @@ function boThumb(it){
 function boHtml(it){
   const b=it.bo||{},auto=PipBlockout.autoKind(boInput(it));
   return`<div id="bosec"><span class="lbl">Blockout sketch</span><canvas id="boCv" width="640" height="360"></canvas>
-  <div class="row" style="margin-top:6px"><button class="sm${boMode==="sketch"?" on":""}" data-bom="sketch">Sketch</button><button class="sm${boMode==="depth"?" on":""}" data-bom="depth">Depth</button><button class="sm${b.lock?" on":""}" id="boLock" title="Keep this exact layout for every camera and after exit changes">${b.lock?"Layout locked":"Lock layout"}</button><button class="sm" id="boReroll" title="Generate a different layout">Re-roll</button><button class="sm" id="boSpecs">Scene specs</button><button class="sm" id="boFill" title="Claude reads the brainstorm and fills in the layout and props">Fill props from chat</button></div>
+  <div class="row" style="margin-top:6px"><button class="sm${boMode==="sketch"?" on":""}" data-bom="sketch">Sketch</button><button class="sm${boMode==="depth"?" on":""}" data-bom="depth">Depth</button><button class="sm${b.lock?" on":""}" id="boLock" title="Keep this exact layout for every camera and after exit changes">${b.lock?"Layout locked":"Lock layout"}</button><button class="sm" id="boReroll" title="Generate a different layout">Re-roll</button><button class="sm" id="boEdit" title="Fly around this blockout in 3D, move things, save the painting camera">Edit in 3D</button><button class="sm" id="boSpecs">Scene specs</button><button class="sm" id="boFill" title="Claude reads the brainstorm and fills in the layout and props">Fill props from chat</button></div>
   <select id="boKind" aria-label="Layout kind" style="margin-top:6px">${["auto","plaza","junction","yard","lane","clearing"].map(k=>`<option value="${k}"${(b.kind||"auto")===k?" selected":""}>${k==="auto"?"Layout: auto ("+auto+")":"Layout: "+k}</option>`).join("")}</select>
   ${Object.keys(S.props||{}).length?`<p class="hint" style="margin-top:6px">Your named props: ${Object.keys(S.props).map(n=>`<span class="flag ok" title="${esc(S.props[n])}">${esc(n)} <button class="sm" data-delprop="${esc(n)}" style="height:18px;padding:0 5px;border:0" aria-label="Delete ${esc(n)}">&times;</button></span>`).join(" ")}</p>`:""}
   ${(()=>{const cu=boCamUi(b.cam),opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${l}</option>`;return`<div class="row" style="margin-top:6px;gap:4px;flex-wrap:nowrap"><select id="boCamH" aria-label="Camera height" title="Camera height">${opt("","Height: default",cu.custom?"x":cu.h||"")}${opt("low","Low",cu.h)}${opt("mid","Mid",cu.h)}${opt("high","High",cu.h)}${opt("overhead","Overhead",cu.h)}</select><select id="boCamD" aria-label="Camera distance" title="Camera distance">${opt("","Distance: default",cu.custom?"x":cu.d||"")}${opt("close","Close",cu.d)}${opt("mid","Mid",cu.d)}${opt("wide","Wide",cu.d)}</select><select id="boCamA" aria-label="Camera angle" title="Camera angle">${opt("0","Angle: front",cu.custom?"x":(cu.a||0))}${opt("45","Diagonal right",cu.a)}${opt("-45","Diagonal left",cu.a)}${opt("90","Side right",cu.a)}${opt("-90","Side left",cu.a)}${opt("180","Behind",cu.a)}</select></div>${cu.custom?`<p class="hint">Custom camera from Claude: pitch ${Math.round(cu.custom.pitch??0)}, distance ${Math.round(cu.custom.dist??0)}, turn ${Math.round(cu.custom.yaw??0)}. Change a menu above to go back to presets.</p>`:""}`})()}
@@ -993,6 +1071,7 @@ function boBind(it,q){
   q("#boLock").onclick=()=>{snap();const bb=it.bo=it.bo||{};if(bb.lock)bb.lock=null;else{bb.lock=PipBlockout.buildSpec(boInput(it));bb.lockT=Date.now()}render();renderInsp();save();toast(bb.lock?"Layout locked: every camera uses this exact layout":"Layout unlocked: it follows exits and props again")};
   q("#boReroll").onclick=()=>{snap();const bb=it.bo=it.bo||{};bb.seed=(bb.seed||0)+1;if(bb.lock){bb.lock=null;bb.lock=PipBlockout.buildSpec(boInput(it));bb.lockT=Date.now()}render();renderInsp();save();toast("New layout rolled","Undo",undo)};
   q("#boProps").addEventListener("input",e=>{snapText(it.id+"bo");(it.bo=it.bo||{}).props=e.target.value;if(it.bo.lock){it.bo.lock=null;const lb=q("#boLock");if(lb){lb.textContent="Lock layout";lb.classList.remove("on")}}draw();const el=cardEls.get(it.id);if(el)fillCard(el,it,artMap[it.id]);save()});
+  q("#boEdit").onclick=()=>BED.open(it);
   q("#boSpecs").onclick=()=>{xTab="specs";xRender();$("#mExport").classList.add("on")};
   q("#boFill").onclick=()=>boFill3(it);
   q("#boMode").onchange=e=>{boFillMode=e.target.value};
@@ -1012,7 +1091,7 @@ function boApplyCam(spec,cam){
   const c=spec.camera;let o={};
   if(cam.custom){o=Object.assign({},cam.custom);if(o.ty!=null){o.target=[0,o.ty,-1];delete o.ty}}
   else{const h=BO_H[cam.h],d=BO_D[cam.d];if(h){o.pitch=h.pitch;o.target=[0,h.ty,-1]}if(d){o.dist=d.dist;o.fov=d.fov}if(cam.a)o.yaw=+cam.a}
-  Object.assign(c,o);c.near=Math.max(0.5,c.dist-26);c.far=c.dist+70;return spec;
+  Object.assign(c,o);if(o.near==null)c.near=Math.max(0.5,c.dist-26);if(o.far==null)c.far=c.dist+70;return spec;
 }
 let boBusy=false;
 async function boFill3(it){
@@ -1575,6 +1654,881 @@ crumbs();render();renderInsp();updBtns();
 if(matchMedia("(max-width:760px)").matches)insp.classList.remove("hidden");
 if(!stage.clientWidth)requestAnimationFrame(()=>fit(false));
 window.__board={S,growApply,growPrompt,snap,fullRender,get cam(){return cam},goto,get path(){return path}};
+/* ---------- 3D blockout editor (phase 1), UI markup is below the script ---------- */
+(()=>{
+"use strict";
+const DEG=Math.PI/180,$$=s=>document.querySelector(s);
+const COLORS={outer:"#a9c18d",ground:"#d8d2a2",paving:"#cdc5b0",path:"#e8dcab",wall:"#f0e4cb",roof:"#b9634b",fence:"#8d7350",stall:"#c44d3c",awning:"#f3efe4",post:"#7a5a3a",trunk:"#7a5a3a",canopy:"#5f9a4a",bush:"#4f8a3f",barrel:"#8a6240",crate:"#b48f58",rock:"#8d8d8d",stone:"#a3adb3",water:"#7fb4c9",lamp:"#4a4a4a",heap:"#7d705c",block:"#c9b99a",door:"#5a3d28",bank:"#9a8a5e",log:"#8a6a44",stalk:"#f0e8d8",cap:"#c4503c",stump:"#8a6a44",deck:"#a98558",pip:"#f2c53d"};
+const ROLES=Object.keys(COLORS).filter(r=>r!=="pip"),SHAPES=["box","cyl","ellipse","gable"];
+const FLAT={outer:1,ground:1,paving:1,path:1,water:1,bank:1};
+const TAGS=["walkable","blocks-pip","hero-prop","occluder","exit","decor"];
+const ASPECT=1344/768,PRESETS={wide:{h:"high",d:"wide"},mid:{h:"mid",d:"mid"},low:{h:"low",d:"close"},over:{h:"overhead",d:"wide"}};
+let ed=null;
+const r3=v=>Math.round(v*1000)/1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const hex=h=>{const n=parseInt(h.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+const rotY=(x,z,yaw)=>{const c=Math.cos(yaw*DEG),s=Math.sin(yaw*DEG);return[x*c+z*s,-x*s+z*c]};
+
+/* ---------- camera maths: the same as layout.js camera() and render.gd ---------- */
+function vecs(c){const p=c.pitch*DEG,y=c.yaw*DEG,sy=Math.sin(y),cy=Math.cos(y),cp=Math.cos(p),sp=Math.sin(p);return{f:[-cp*sy,-sp,-cp*cy],r:[cy,0,-sy],u:[-sp*sy,cp,-sp*cy]}}
+function fromSpec(c){const p=c.pitch*DEG,y=(c.yaw||0)*DEG,t=c.target;return{pos:[t[0]+c.dist*Math.cos(p)*Math.sin(y),t[1]+c.dist*Math.sin(p),t[2]+c.dist*Math.cos(p)*Math.cos(y)],yaw:c.yaw||0,pitch:c.pitch,fov:c.fov}}
+function proj(cam,W,H,sy){const v=vecs(cam),ty=Math.tan(cam.fov*DEG/2)*sy;return{v,ty,tx:ty*W/H}}
+function vpMat(cam,W,H,sy){
+  const{v,ty,tx}=proj(cam,W,H,sy),n=0.1,fa=600,A=(fa+n)/(fa-n),B=-2*fa*n/(fa-n);
+  const px=dot(v.r,cam.pos),py=dot(v.u,cam.pos),pz=dot(v.f,cam.pos);
+  const rows=[[v.r[0]/tx,v.r[1]/tx,v.r[2]/tx,-px/tx],[v.u[0]/ty,v.u[1]/ty,v.u[2]/ty,-py/ty],[A*v.f[0],A*v.f[1],A*v.f[2],-A*pz+B],[v.f[0],v.f[1],v.f[2],-pz]];
+  const m=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)m[c*4+r]=rows[r][c];return m;
+}
+function toScreen(P){
+  const{v,tx,ty}=proj(ed.cam,ed.W,ed.H,ed.sy),d=[P[0]-ed.cam.pos[0],P[1]-ed.cam.pos[1],P[2]-ed.cam.pos[2]],z=dot(d,v.f);
+  if(z<0.1)return null;return[ed.W/2+dot(d,v.r)/z/tx*ed.W/2,ed.H/2-dot(d,v.u)/z/ty*ed.H/2,z];
+}
+function rayAt(mx,my){
+  const{v,tx,ty}=proj(ed.cam,ed.W,ed.H,ed.sy),nx=2*mx/ed.W-1,ny=1-2*my/ed.H;
+  const d=[0,1,2].map(i=>v.f[i]+v.r[i]*nx*tx+v.u[i]*ny*ty),m=Math.hypot(...d);return{o:ed.cam.pos,d:d.map(x=>x/m)};
+}
+/* Measure what a camera really sees (a grid of rays) and return a near/far that spreads the depth over it,
+   so a close shot isn't one flat white and a far shot isn't one grey. Uses the clean mesh (no Pip). */
+function fitRange(cam,W,H,sy){
+  if(ed.meshDirty)buildMesh();
+  const{v,tx,ty}=proj(cam,W,H,sy),zs=[],NX=48,NY=27,tris=ed.tris.filter(t=>t.i>=0);
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+    const nx=(i+.5)/NX*2-1,ny=1-(j+.5)/NY*2,d=[0,1,2].map(k=>v.f[k]+v.r[k]*nx*tx+v.u[k]*ny*ty),m=Math.hypot(...d),dn=d.map(x=>x/m);
+    let best=1e9;for(const t of tris){const k=rayTri(cam.pos,dn,t);if(k>0&&k<best)best=k}
+    if(best<1e8)zs.push(best*dot(dn,v.f));
+  }
+  if(zs.length<10)return null;zs.sort((a,b)=>a-b);
+  const q=p=>zs[Math.min(zs.length-1,Math.floor(p*zs.length))];
+  let near=Math.max(.3,q(.01)*.85),far=q(.98)*1.05;if(far-near<2)far=near+2;
+  return{near:r3(near),far:r3(far)};
+}
+/* Shots: the scene's main shot is bo.cam; extra shots live in bo.shots [{id,name,cam,pipH}]. Index 0 is the main shot. */
+const boo=()=>ed.it.bo=ed.it.bo||{};
+const camOf=i=>i===0?boo().cam:((boo().shots||[])[i-1]||{}).cam;
+function setCamOf(i,v){if(i===0)boo().cam=v;else boo().shots[i-1].cam=v}
+const shotsAll=()=>[{id:"main",name:boo().mainName||"Main",idx:0}].concat((boo().shots||[]).map((s,k)=>({id:s.id,name:s.name,idx:k+1,pipH:s.pipH})));
+const curShot=()=>ed.shotIdx||0;
+function shotCamOf(i){const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,camOf(i));return s.camera}
+function shotCam(){return shotCamOf(curShot())}
+
+/* ---------- extended shapes and deformation (cone, dome, clump, stairs, wedge, arch; rough, taper, lean, twist, bulge) ----------
+   The board's facesOf only knows box, cyl, ellipse and gable. Anything else, or any deformation, is built here as triangles.
+   render.gd does not draw these yet: use Export depth (drawn here) or Export OBJ (a mesh Godot can import). */
+const EXT_SHAPES=["cone","dome","clump","stairs","wedge","arch"];
+const SHAPE_LIST=["box","cyl","ellipse","gable"].concat(EXT_SHAPES);
+function hash3(x,y,z,sd){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1274126177)+Math.imul(sd|0,2147483629))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967295*2-1}
+function vnoise(x,y,z,sd){
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),f=t=>t*t*(3-2*t),xf=f(x-xi),yf=f(y-yi),zf=f(z-zi),L=(a,b,t)=>a+(b-a)*t,H=(a,b,c)=>hash3(xi+a,yi+b,zi+c,sd);
+  return L(L(L(H(0,0,0),H(1,0,0),xf),L(H(0,1,0),H(1,1,0),xf),yf),L(L(H(0,0,1),H(1,0,1),xf),L(H(0,1,1),H(1,1,1),xf),yf),zf);
+}
+const needsExt=b=>EXT_SHAPES.includes(b.shape)||b.rough>0||!!b.taper||!!b.lean||!!b.twist||!!b.bulge||((b.shape==="cyl"||b.shape==="ellipse")&&b.top!=null&&b.top!==1);
+function localTris(b){
+  const T=[],hw=b.w/2,hd=b.d/2,h=b.h,rough=b.rough!=null?b.rough:(b.shape==="clump"?.35:0),sz=Math.max(.15,b.roughSize||(b.shape==="clump"?Math.max(.8,Math.min(b.w,b.d)/3):1));
+  const deformed=rough>0||b.taper||b.lean||b.twist||b.bulge,step=deformed?Math.max(.25,sz/1.5):1e9,seg=len=>clamp(Math.ceil(len/step),deformed?4:1,16);
+  const tri=(a,c,d)=>T.push([a,c,d]),quad=(a,c,d,e)=>{tri(a,c,d);tri(a,d,e)};
+  const grid=(na,nb,P)=>{for(let i=0;i<na;i++)for(let j=0;j<nb;j++)quad(P(i/na,j/nb),P((i+1)/na,j/nb),P((i+1)/na,(j+1)/nb),P(i/na,(j+1)/nb))};
+  const L=(a,c,t)=>a+(c-a)*t;
+  const boxT=(x0,x1,y0,y1,z0,z1)=>{
+    const nx=seg(x1-x0),ny=seg(y1-y0),nz=seg(z1-z0);
+    grid(nx,nz,(u,v)=>[L(x0,x1,u),y1,L(z0,z1,v)]);
+    grid(nx,ny,(u,v)=>[L(x0,x1,u),L(y0,y1,v),z1]);grid(nx,ny,(u,v)=>[L(x1,x0,u),L(y0,y1,v),z0]);
+    grid(nz,ny,(u,v)=>[x1,L(y0,y1,v),L(z1,z0,u)]);grid(nz,ny,(u,v)=>[x0,L(y0,y1,v),L(z0,z1,u)]);
+  };
+  const lathe=(rx,rz,topF,hh,capTop)=>{
+    const S=clamp(Math.ceil(Math.PI*(rx+rz)/step),b.shape==="ellipse"?24:12,36),R=seg(hh);
+    const P=(a,t)=>{const r=L(1,topF,t);return[rx*r*Math.cos(a),hh*t,rz*r*Math.sin(a)]};
+    for(let i=0;i<S;i++)for(let j=0;j<R;j++){const a0=i/S*6.2832,a1=(i+1)/S*6.2832,t0=j/R,t1=(j+1)/R;quad(P(a0,t0),P(a1,t0),P(a1,t1),P(a0,t1))}
+    if(capTop&&topF>0.001)for(let i=0;i<S;i++){const a0=i/S*6.2832,a1=(i+1)/S*6.2832;tri([0,hh,0],P(a1,1),P(a0,1))}
+  };
+  const sphere=(rx,rz,y0,hh,phiLo)=>{
+    const S=clamp(Math.ceil(Math.PI*(rx+rz)/step),12,32),R=Math.max(5,Math.min(12,seg(hh)+2));
+    const P=(a,u)=>{const ph=L(phiLo,Math.PI/2,u);return[rx*Math.cos(a)*Math.cos(ph),y0+hh*(phiLo<0?(1+Math.sin(ph))/2:Math.sin(ph)),rz*Math.sin(a)*Math.cos(ph)]};
+    for(let i=0;i<S;i++)for(let j=0;j<R;j++){const a0=i/S*6.2832,a1=(i+1)/S*6.2832,u0=j/R,u1=(j+1)/R;quad(P(a0,u0),P(a1,u0),P(a1,u1),P(a0,u1))}
+  };
+  switch(b.shape){
+    case"box":boxT(-hw,hw,0,h,-hd,hd);break;
+    case"cyl":case"ellipse":lathe(hw,hd,b.top!=null?b.top:1,h,true);break;
+    case"cone":lathe(hw,hd,b.top!=null?b.top:0,h,true);break;
+    case"dome":sphere(hw,hd,0,h,0);break;
+    case"clump":sphere(hw,hd,0,h,-Math.PI/2);break;
+    case"stairs":{const n=clamp(Math.round(b.steps||5),2,24);for(let j=0;j<n;j++)boxT(-hw,hw,0,(j+1)*h/n,hd-(j+1)*b.d/n,hd-j*b.d/n);break}
+    case"wedge":{const nz=seg(b.d),nx=seg(b.w);grid(nx,nz,(u,v)=>{const z=L(hd,-hd,v);return[L(-hw,hw,u),h*(hd-z)/b.d,z]});
+      grid(nx,seg(h),(u,v)=>[L(-hw,hw,u),L(0,h,v),-hd]);
+      const ns=seg(b.d);for(let k=0;k<ns;k++){const z0=L(hd,-hd,k/ns),z1=L(hd,-hd,(k+1)/ns),y0=h*(hd-z0)/b.d,y1=h*(hd-z1)/b.d;
+        quad([hw,0,z0],[hw,0,z1],[hw,y1,z1],[hw,y0,z0]);quad([-hw,0,z1],[-hw,0,z0],[-hw,y0,z0],[-hw,y1,z1])}
+      break}
+    case"arch":{const pw=Math.max(.25,b.w*.2),lh=Math.max(.3,h*.22);boxT(-hw,-hw+pw,0,h-lh,-hd,hd);boxT(hw-pw,hw,0,h-lh,-hd,hd);boxT(-hw,hw,h-lh,h,-hd,hd);break}
+    case"gable":{const A=[-hw,0,-hd],B=[hw,0,-hd],C=[hw,0,hd],D=[-hw,0,hd],R1=[-hw,h,0],R2=[hw,h,0];quad(D,C,R2,R1);quad(B,A,R1,R2);tri(C,B,R2);tri(A,D,R1);break}
+    default:boxT(-hw,hw,0,h,-hd,hd);
+  }
+  if(!deformed)return T;
+  const amp=rough*sz*.6,sharp=b.sharp||0,sd=b.seed||0,tw=(b.twist||0)*DEG,tp=b.taper||0,bg=b.bulge||0,ln=b.lean||0;
+  return T.map(t=>t.map(v=>{
+    let[x,y,z]=v;
+    if(rough>0){
+      const n1=vnoise(x/sz,y/sz,z/sz,sd),n2=vnoise(x*2/sz,y*2/sz,z*2/sz,sd+17)*.5,n=(n1+n2)/1.5,r=1-2*Math.abs(n),m=n+(r-n)*sharp;
+      let dx=x,dy=y-h/2,dz=z;const dl=Math.hypot(dx,dy,dz)||1;x+=dx/dl*m*amp;y+=dy/dl*m*amp;z+=dz/dl*m*amp;
+    }
+    const tt=h>0?clamp(y/h,0,1):0,sc=(1-tp*tt)*(1+bg*Math.sin(Math.PI*tt));x*=sc;z*=sc;
+    if(tw){const a=tw*tt,c=Math.cos(a),sn=Math.sin(a),nx=x*c+z*sn,nz=-x*sn+z*c;x=nx;z=nz}
+    x+=ln*tt;return[x,y,z];
+  }));
+}
+function facesExt(b){
+  if(!needsExt(b))return PipBlockout.facesOf(b);
+  const yaw=b.yaw||0,out=[];
+  localTris(b).forEach(t=>{
+    const w=t.map(v=>{const r=rotY(v[0],v[2],yaw);return[b.x+r[0],b.y+v[1],b.z+r[1]]}),
+      e1=[w[1][0]-w[0][0],w[1][1]-w[0][1],w[1][2]-w[0][2]],e2=[w[2][0]-w[0][0],w[2][1]-w[0][1],w[2][2]-w[0][2]],
+      n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],m=Math.hypot(...n);
+    if(m<1e-9)return;out.push({v:w,n:[n[0]/m,n[1]/m,n[2]/m],role:b.role});
+  });
+  return out;
+}
+
+/* ---------- mesh: triangles from the board's own facesOf, so the editor shows exactly the sketch's shapes ---------- */
+const pipH=()=>{const sh=curShot()?(boo().shots||[])[curShot()-1]:null;return sh&&sh.pipH!=null?sh.pipH:ed.spec.pip.h};
+function setPipH(v){if(curShot()===0||!ed.spec.pip){ed.spec.pip.h=v}else{boo().shots[curShot()-1].pipH=v}}
+function pipBoxes(p){return[{x:p.x,y:0,z:p.z,yaw:p.yaw||0,shape:"cyl",role:"pip",w:.5,d:.5,h:p.h*.72},{x:p.x,y:p.h*.72,z:p.z,yaw:p.yaw||0,shape:"cyl",role:"pip",w:.4,d:.4,h:p.h*.28}]}
+/* ed.mesh has everything; ed.meshClean leaves Pip out. The depth inset and the depth export use the clean one, so the painter never sees him. */
+function buildMesh(){
+  const out=[],tris=[],sel=ed.sel,hv=ed.hover;let cleanCount=0;
+  const add=(b,idx)=>{
+    let col=hex(COLORS[b.role]||"#cccccc");
+    if(b._g)col=col.map((c,i)=>c*.4+[.2,.75,1][i]*.6);else if(b._x)col=col.map((c,i)=>c*.4+[1,.2,.2][i]*.6);else if(b._e)col=col.map((c,i)=>c*.6+[.4,.9,1][i]*.4);
+    else if(sel.has(idx))col=col.map((c,i)=>c*.45+[1,.55,.15][i]*.55);else if(hv===idx)col=col.map(c=>Math.min(1,c*.8+.2));
+    facesExt(b).forEach(f=>{for(let k=1;k<f.v.length-1;k++){const t=[f.v[0],f.v[k],f.v[k+1]];t.forEach(P=>out.push(P[0],P[1],P[2],f.n[0],f.n[1],f.n[2],col[0],col[1],col[2]));tris.push({a:t[0],b:t[1],c:t[2],i:idx})}});
+  };
+  (ed.pv?ed.pv.boxes:ed.spec.boxes).forEach((b,i)=>add(b,i));cleanCount=out.length/9;
+  if(ed.spec.pip)pipBoxes(Object.assign({},ed.spec.pip,{h:pipH()})).forEach(b=>add(b,-1));
+  const data=new Float32Array(out),v=((ed.mesh?ed.mesh.ver:0)>>1)+1;
+  ed.mesh={data,count:out.length/9,ver:v*2};ed.meshClean={data:data.subarray(0,cleanCount*9),count:cleanCount,ver:v*2+1};ed.tris=tris;ed.meshDirty=false;
+}
+function rayTri(o,d,t){
+  const e1=[t.b[0]-t.a[0],t.b[1]-t.a[1],t.b[2]-t.a[2]],e2=[t.c[0]-t.a[0],t.c[1]-t.a[1],t.c[2]-t.a[2]];
+  const p=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],det=dot(e1,p);if(Math.abs(det)<1e-9)return-1;
+  const inv=1/det,s=[o[0]-t.a[0],o[1]-t.a[1],o[2]-t.a[2]],u=dot(s,p)*inv;if(u<0||u>1)return-1;
+  const q=[s[1]*e1[2]-s[2]*e1[1],s[2]*e1[0]-s[0]*e1[2],s[0]*e1[1]-s[1]*e1[0]],w=dot(d,q)*inv;if(w<0||u+w>1)return-1;
+  const tt=dot(e2,q)*inv;return tt>0.05?tt:-1;
+}
+function pick(mx,my){
+  if(ed.pv)return null;
+  if(ed.meshDirty)buildMesh();
+  const{o,d}=rayAt(mx,my);let best=null,flat=null;
+  for(const t of ed.tris){
+    const b=t.i<0?null:ed.spec.boxes[t.i];if(b&&b.role==="outer")continue;if(b&&b.locked)continue;
+    const k=rayTri(o,d,t);if(k<0)continue;
+    const isFlat=b&&(FLAT[b.role]||b.h<.35);
+    if(isFlat){if(!flat||k<flat.t)flat={i:t.i,t:k}}else if(!best||k<best.t)best={i:t.i,t:k};
+  }
+  const h=best||flat;return h?{i:h.i,t:h.t,p:[o[0]+d[0]*h.t,o[1]+d[1]*h.t,o[2]+d[2]*h.t]}:null;
+}
+
+/* ---------- WebGL ---------- */
+const VS="attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP;varying vec3 vN;varying vec3 vC;varying vec3 vW;void main(){vN=aN;vC=aC;vW=aP;gl_Position=uVP*vec4(aP,1.0);}";
+const FS="precision highp float;varying vec3 vN;varying vec3 vC;varying vec3 vW;uniform vec3 uCam;uniform vec3 uF;uniform float uMode;uniform float uNear;uniform float uFar;void main(){if(uMode>.5){float z=dot(vW-uCam,uF);float v=clamp(1.0-(z-uNear)/(uFar-uNear),0.0,1.0);gl_FragColor=vec4(vec3(v),1.0);}else{vec3 L=normalize(vec3(-0.45,0.8,0.4));float l=max(dot(normalize(vN),L),0.0);gl_FragColor=vec4(vC*(0.55+0.45*l),1.0);}}";
+function mkRenderer(cv){
+  const gl=cv.getContext("webgl",{antialias:true,preserveDrawingBuffer:true,alpha:false});if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+  const buf=gl.createBuffer(),loc=n=>gl.getAttribLocation(pr,n),U=n=>gl.getUniformLocation(pr,n);
+  const R={gl,cv,ver:-1,
+    draw(mesh,o){
+      gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+      if(R.ver!==mesh.ver){gl.bufferData(gl.ARRAY_BUFFER,mesh.data,gl.STATIC_DRAW);R.ver=mesh.ver}
+      [["aP",0],["aN",3],["aC",6]].forEach(([n,off])=>{const l=loc(n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,36,off*4)});
+      const vp=o.vp||[0,0,cv.width,cv.height];gl.viewport(vp[0],vp[1],vp[2],vp[3]);gl.enable(gl.SCISSOR_TEST);gl.scissor(vp[0],vp[1],vp[2],vp[3]);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+      if(o.mode==="depth")gl.clearColor(0,0,0,1);else gl.clearColor(.78,.87,.85,1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(U("uVP"),false,vpMat(o.cam,vp[2],vp[3],o.sy));
+      const v=vecs(o.cam);gl.uniform3fv(U("uCam"),o.cam.pos);gl.uniform3fv(U("uF"),v.f);
+      gl.uniform1f(U("uMode"),o.mode==="depth"?1:0);gl.uniform1f(U("uNear"),o.near);gl.uniform1f(U("uFar"),o.far);
+      gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+    },
+    read(w,h){const px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);return px}};
+  return R;
+}
+
+/* ---------- history and saving ---------- */
+const snapJson=()=>JSON.stringify({b:ed.spec.boxes,p:ed.spec.pip||null,w:ed.spec.walk||null,z:ed.spec.zones||null});
+function hpush(){ed.hist.u.push(snapJson());if(ed.hist.u.length>200)ed.hist.u.shift();ed.hist.r=[];updBtns()}
+let txtK="",txtT=0;function hpushText(k){const n=Date.now();if(k!==txtK||n-txtT>1500)hpush();txtK=k;txtT=n}
+function hrestore(s){const o=JSON.parse(s);ed.spec.boxes=o.b;if(o.p)ed.spec.pip=o.p;else delete ed.spec.pip;if(o.w)ed.spec.walk=o.w;else delete ed.spec.walk;if(o.z)ed.spec.zones=o.z;else delete ed.spec.zones;ed.drawing=null;ed.vsel=null;ed.sel=new Set([...ed.sel].filter(i=>i<0?!!o.p:i<o.b.length));changed(true)}
+function undo(){if(!ed.hist.u.length)return;ed.hist.r.push(snapJson());hrestore(ed.hist.u.pop());updBtns()}
+function redo(){if(!ed.hist.r.length)return;ed.hist.u.push(snapJson());hrestore(ed.hist.r.pop());updBtns()}
+function updBtns(){$$("#bedUndo").disabled=!ed.hist.u.length;$$("#bedRedo").disabled=!ed.hist.r.length}
+function uid(){return"o"+Math.random().toString(36).slice(2,8)}
+/* every change goes into the scene's locked layout, so it survives a reload and every camera uses it */
+function commit(){
+  const it=ed.it,bb=it.bo=it.bo||{};
+  if(ed.first){snap();ed.first=false;if(!bb.lock)toast("Layout locked so your edits stay. Unlock it in Details to go back to the automatic layout.")}
+  ed.spec.boxes.forEach(b=>{if(!b.oid)b.oid=uid()});
+  bb.lock=JSON.parse(JSON.stringify(ed.spec));bb.lockT=Date.now();save();
+}
+function changed(structural){ed.meshDirty=true;ed.need=true;if(structural)ed.listDirty=true;ed.inspDirty=true;commit()}
+
+/* ---------- selection helpers ---------- */
+const selBoxes=()=>[...ed.sel].filter(i=>i>=0).map(i=>ed.spec.boxes[i]);
+function groupOf(i){
+  const B=ed.spec.boxes,ok=b=>!FLAT[b.role]&&b.h>=.35&&b.role!=="outer",rad=b=>Math.hypot(b.w,b.d)/2;
+  if(!ok(B[i]))return[i];const seen=new Set([i]),q=[i];
+  while(q.length){const a=B[q.pop()];B.forEach((b,j)=>{if(seen.has(j)||!ok(b))return;const d=Math.hypot(a.x-b.x,a.z-b.z);if(d<Math.max(rad(a),rad(b))+.15&&a.y<b.y+b.h+.2&&b.y<a.y+a.h+.2){seen.add(j);q.push(j)}})}
+  return[...seen];
+}
+function centre(){const bs=selBoxes();if(!bs.length&&ed.sel.has(-1)&&ed.spec.pip)return[ed.spec.pip.x,ed.spec.pip.z];if(!bs.length)return[0,0];return[bs.reduce((s,b)=>s+b.x,0)/bs.length,bs.reduce((s,b)=>s+b.z,0)/bs.length]}
+const snapV=v=>ed.snapStep?Math.round(v/ed.snapStep)*ed.snapStep:v;
+function say(t){$$("#bedMsg").textContent=t}
+function dirtyAll(){ed.meshDirty=ed.listDirty=ed.inspDirty=true;ed.need=true}
+
+/* ---------- pointer interaction ---------- */
+function ptr(e){const r=ed.ovl.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function planeHit(mx,my,y){const{o,d}=rayAt(mx,my);if(Math.abs(d[1])<1e-4)return null;const t=(y-o[1])/d[1];return t>0?[o[0]+d[0]*t,o[2]+d[2]*t]:null}
+function startDrag(e,hit){
+  const[mx,my]=ptr(e),starts=new Map();
+  selBoxes().forEach(b=>starts.set(b,{x:b.x,y:b.y,z:b.z,yaw:b.yaw||0,w:b.w,d:b.d,h:b.h}));
+  const pip=ed.sel.has(-1)&&ed.spec.pip?{x:ed.spec.pip.x,z:ed.spec.pip.z,yaw:ed.spec.pip.yaw||0,h:pipH()}:null;
+  ed.drag={kind:ed.tool,mx,my,starts,pip,c:centre(),py:hit.p[1],p0:planeHit(mx,my,hit.p[1]),moved:false,vy:hit.p[1]};
+}
+function applyDrag(e){
+  const dr=ed.drag,[mx,my]=ptr(e);if(!dr)return;
+  const dx=mx-dr.mx,dy=my-dr.my;if(!dr.moved&&Math.hypot(dx,dy)<3)return;
+  if(!dr.moved){dr.moved=true;hpush()}
+  if(dr.kind==="move"){
+    if(e.shiftKey){
+      const dist=Math.max(4,dot([dr.c[0]-ed.cam.pos[0],dr.vy-ed.cam.pos[1],dr.c[1]-ed.cam.pos[2]],vecs(ed.cam).f)),k=2*dist*Math.tan(ed.cam.fov*DEG/2)*ed.sy/ed.H;
+      const dyw=-dy*k;dr.starts.forEach((s,b)=>{b.y=r3(Math.max(0,snapV(s.y+dyw)))});
+    }else{
+      const p=dr.p0&&planeHit(mx,my,dr.py);if(!p)return;let ddx=p[0]-dr.p0[0],ddz=p[1]-dr.p0[1];
+      const first=dr.starts.values().next().value||dr.pip;
+      if(first&&ed.snapStep){ddx=snapV(first.x+ddx)-first.x;ddz=snapV(first.z+ddz)-first.z}
+      dr.starts.forEach((s,b)=>{b.x=r3(s.x+ddx);b.z=r3(s.z+ddz)});if(dr.pip){ed.spec.pip.x=r3(dr.pip.x+ddx);ed.spec.pip.z=r3(dr.pip.z+ddz)}
+    }
+  }else if(dr.kind==="rot"){
+    let a=dx*.5;if(ed.snapStep)a=Math.round(a/15)*15;
+    dr.starts.forEach((s,b)=>{const o=rotY(s.x-dr.c[0],s.z-dr.c[1],a);b.x=r3(dr.c[0]+o[0]);b.z=r3(dr.c[1]+o[1]);b.yaw=r3(s.yaw+a)});
+    if(dr.pip)ed.spec.pip.yaw=r3(dr.pip.yaw+a);
+  }else if(dr.kind==="scale"){
+    const k=Math.exp(dx*.006);
+    dr.starts.forEach((s,b)=>{
+      if(e.shiftKey){b.h=r3(Math.max(.05,s.h*k));b.y=r3(s.y*k)}
+      else{b.x=r3(dr.c[0]+(s.x-dr.c[0])*k);b.z=r3(dr.c[1]+(s.z-dr.c[1])*k);b.w=r3(Math.max(.05,s.w*k));b.d=r3(Math.max(.05,s.d*k))}
+    });
+    if(dr.pip)setPipH(r3(clamp(dr.pip.h*k,.3,4)));
+  }
+  changed(false);
+}
+function onDown(e){
+  ed.ovl.setPointerCapture(e.pointerId);
+  const[mx,my]=ptr(e);
+  if(e.button===2){ed.look={x:e.clientX,y:e.clientY};ed.ovl.style.cursor="grabbing";return}
+  if(e.button!==0)return;
+  if(ed.walk){walkDown(e);return}
+  const hit=pick(mx,my);
+  if(!hit){if(!e.shiftKey&&ed.sel.size){ed.sel.clear();dirtyAll()}return}
+  if(e.ctrlKey||e.metaKey||e.shiftKey&&ed.tool!=="move"){if(ed.sel.has(hit.i))ed.sel.delete(hit.i);else ed.sel.add(hit.i)}
+  else if(!ed.sel.has(hit.i)){const g=hit.i>=0&&!e.altKey&&ed.spec.boxes[hit.i].grp;ed.sel=new Set(g?ed.spec.boxes.map((b,i)=>b.grp===g?i:-9).filter(i=>i>=0):[hit.i])}
+  dirtyAll();startDrag(e,hit);
+}
+function onMove(e){
+  if(!ed)return;
+  if(ed.look){const dx=e.clientX-ed.look.x,dy=e.clientY-ed.look.y;ed.look={x:e.clientX,y:e.clientY};ed.cam.yaw-=dx*.2;ed.cam.pitch=clamp(ed.cam.pitch+dy*.2,-80,89);ed.need=true;return}
+  if(ed.vdrag){const p=planeHit(...ptr(e),0),h=ed.vdrag,ring=ringsOf(h.k)[h.i];if(p&&ring){ring[h.vi]=[r3(snapV(p[0])),r3(snapV(p[1]))];changed(false);ed.inspDirty=false}return}
+  if(ed.walk){ed.need=true;return}
+  if(ed.drag){applyDrag(e);return}
+  const[mx,my]=ptr(e),h=pick(mx,my),hi=h?h.i:-2;
+  if(hi!==ed.hover){ed.hover=hi;ed.meshDirty=true;ed.need=true}
+  if(h&&h.i>=0){const b=ed.spec.boxes[h.i];say("#"+h.i+" "+(b.name||b.role)+": "+b.w+" x "+b.d+" x "+b.h+" m, "+(Math.hypot(h.p[0]-ed.cam.pos[0],h.p[1]-ed.cam.pos[1],h.p[2]-ed.cam.pos[2])).toFixed(1)+" m from the camera")}
+}
+function onUp(e){
+  if(ed.vdrag){ed.vdrag=null;ed.inspDirty=true}
+  if(ed.look){ed.look=null;ed.ovl.style.cursor=""}
+  if(ed.drag){const d=ed.drag;ed.drag=null;if(d.moved){ed.inspDirty=true;ed.forceInsp=true;ed.need=true}}
+  try{ed.ovl.releasePointerCapture(e.pointerId)}catch(x){}
+}
+function onWheel(e){e.preventDefault();const f=vecs(ed.cam).f,k=-Math.sign(e.deltaY)*(e.shiftKey?6:1.6);for(let i=0;i<3;i++)ed.cam.pos[i]+=f[i]*k;ed.need=true}
+function onDbl(e){if(ed.walk){if(ed.drawing&&ed.drawing.length>1){const a=ed.drawing[ed.drawing.length-1],b=ed.drawing[ed.drawing.length-2];if(a[0]===b[0]&&a[1]===b[1])ed.drawing.pop()}closeRing();return}const[mx,my]=ptr(e),h=pick(mx,my);if(h&&h.i>=0){ed.sel=new Set(groupOf(h.i));dirtyAll()}}
+
+/* ---------- keyboard ---------- */
+function typing(e){return/input|select|textarea/i.test(e.target.tagName)&&e.target.type!=="range"}
+function onKey(e){
+  if(!ed)return;
+  if(e.type==="keyup"){ed.keys.delete(e.code);return}
+  if(typing(e)){if(e.key==="Escape")e.target.blur();e.stopPropagation();return}
+  e.stopPropagation();
+  const mod=e.ctrlKey||e.metaKey;
+  if(mod&&e.code==="KeyZ"){e.preventDefault();e.shiftKey?redo():undo();return}
+  if(mod&&e.code==="KeyY"){e.preventDefault();redo();return}
+  if(mod&&e.code==="KeyD"){e.preventDefault();dup();return}
+  if(mod&&e.code==="KeyG"){e.preventDefault();e.shiftKey?ungroupSel():groupSel();return}
+  if(ed.pv){if(e.code==="Escape")pvDiscard();else if(e.code==="Enter")pvKeep();return}
+  if(ed.walk){
+    if(e.code==="Enter"){closeRing();return}
+    if(e.code==="Escape"){if(ed.drawing){ed.drawing=null;ed.need=true}else setWalk(false);return}
+    if(e.code==="Delete"||e.code==="Backspace"){e.preventDefault();delVertex();return}
+  }
+  if(e.code==="Escape"){if(ed.sel.size){ed.sel.clear();dirtyAll()}else close();return}
+  if(e.code==="Delete"||e.code==="Backspace"){e.preventDefault();del();return}
+  if(mod)return;
+  if(["KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE","ShiftLeft","ShiftRight"].includes(e.code)){ed.keys.add(e.code);e.preventDefault();return}
+  if(e.code==="KeyM")setTool("move");else if(e.code==="KeyR")setTool("rot");else if(e.code==="KeyX")setTool("scale");
+  else if(e.code==="KeyF")frameSel();
+  else if(e.code==="KeyG")selGroup();
+}
+function tick(dt){
+  const k=ed.keys;if(!k.size)return;
+  const v=vecs(ed.cam),sp=(k.has("ShiftLeft")||k.has("ShiftRight")?24:8)*dt,mv=[0,0,0],add=(a,s)=>{for(let i=0;i<3;i++)mv[i]+=a[i]*s};
+  if(k.has("KeyW"))add(v.f,1);if(k.has("KeyS"))add(v.f,-1);if(k.has("KeyD"))add(v.r,1);if(k.has("KeyA"))add(v.r,-1);if(k.has("KeyE"))add([0,1,0],1);if(k.has("KeyQ"))add([0,1,0],-1);
+  for(let i=0;i<3;i++)ed.cam.pos[i]+=mv[i]*sp;ed.need=true;
+}
+
+/* ---------- edit actions ---------- */
+function setTool(t){ed.tool=t;document.querySelectorAll("#bed [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}
+function setMode(m){ed.mode=m;document.querySelectorAll("#bed [data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m));ed.need=true}
+function selGroup(){const s=new Set();[...ed.sel].forEach(i=>i>=0?groupOf(i).forEach(j=>s.add(j)):s.add(i));if(s.size){ed.sel=s;dirtyAll()}}
+function dup(){
+  const bs=[...ed.sel].filter(i=>i>=0);if(!bs.length)return;hpush();const ns=new Set();
+  bs.forEach(i=>{const c=JSON.parse(JSON.stringify(ed.spec.boxes[i]));delete c.oid;c.x=r3(c.x+1);c.z=r3(c.z+1);ed.spec.boxes.push(c);ns.add(ed.spec.boxes.length-1)});
+  ed.sel=ns;changed(true);say("Duplicated "+bs.length+" (offset 1 m)")
+}
+function del(){
+  if(!ed.sel.size)return;hpush();const rm=new Set([...ed.sel].filter(i=>i>=0)),n=rm.size+(ed.sel.has(-1)?1:0);
+  ed.spec.boxes=ed.spec.boxes.filter((b,i)=>!rm.has(i));if(ed.sel.has(-1))delete ed.spec.pip;ed.sel.clear();changed(true);say("Deleted "+n+" object(s)")
+}
+function frameSel(){
+  const bs=selBoxes();let c,sz=6;
+  if(bs.length){c=[bs.reduce((s,b)=>s+b.x,0)/bs.length,bs.reduce((s,b)=>s+b.y+b.h/2,0)/bs.length,bs.reduce((s,b)=>s+b.z,0)/bs.length];sz=Math.max(...bs.map(b=>Math.hypot(b.w,b.d,b.h)))*1.6+4}
+  else if(ed.sel.has(-1)&&ed.spec.pip){c=[ed.spec.pip.x,.6,ed.spec.pip.z]}else return;
+  const f=vecs(ed.cam).f;for(let i=0;i<3;i++)ed.cam.pos[i]=c[i]-f[i]*sz;ed.need=true
+}
+function addPip(){
+  if(ed.spec.pip){ed.sel=new Set([-1]);dirtyAll();return}
+  hpush();const f=vecs(ed.cam).f;ed.spec.pip={x:r3(ed.cam.pos[0]+f[0]*6),z:r3(ed.cam.pos[2]+f[2]*6),yaw:0,h:1.2};
+  ed.sel=new Set([-1]);changed(true);say("Pip stand-in added, 1.2 m tall. Set his height in the side panel. He is saved with the scene but never drawn into the depth image or the Godot render.")
+}
+function fitShotDepth(){
+  const sc=shotCam(),fit=fitRange(fromSpec(sc),1344,768,1);if(!fit){say("Nothing in view of the shot camera to measure");return}
+  snap();const it=ed.it,cu=Object.assign({},sc,{near:fit.near,far:fit.far});delete cu.exits;setCamOf(curShot(),{custom:{pitch:cu.pitch,yaw:cu.yaw||0,dist:cu.dist,fov:cu.fov,target:cu.target,near:cu.near,far:cu.far}});
+  save();ed.need=true;say("Depth range set to "+fit.near+" to "+fit.far+" m for the shot camera (white is "+fit.near+" m away, black "+fit.far+" m).")
+}
+function setDepthRange(){
+  const n=parseFloat($$("#bedNear").value),f=parseFloat($$("#bedFar").value);if(!isFinite(n)||!isFinite(f)||n<.1||f<=n+.5)return;
+  const sc=shotCam(),it=ed.it;snap();setCamOf(curShot(),{custom:{pitch:sc.pitch,yaw:sc.yaw||0,dist:sc.dist,fov:sc.fov,target:sc.target,near:r3(n),far:r3(f)}});save();ed.need=true;say("Depth range set to "+n+" to "+f+" m for the shot camera.")
+}
+function camFromView(){
+  const c=ed.cam,f=vecs(c).f,dist=clamp(ed.distGuess||20,6,90),t=[0,1,2].map(i=>r3(c.pos[i]+f[i]*dist));
+  const cu={pitch:r3(c.pitch),yaw:r3(((c.yaw%360)+540)%360-180),dist:r3(dist),fov:r3(c.fov),target:t,near:r3(Math.max(.5,dist-26)),far:r3(dist+70)};
+  const fit=fitRange(fromSpec(cu),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}return cu;
+}
+function refreshShotUi(){
+  const all=shotsAll(),sel=$$("#bedShotSel");sel.innerHTML=all.map(x=>`<option value="${x.idx}">${esc(x.name)}</option>`).join("");sel.value=String(curShot());
+  $$("#bedShotName").value=all[curShot()].name;$$("#bedShotDel").disabled=curShot()===0;
+}
+function switchShot(i){ed.shotIdx=i;refreshShotUi();setView("shot");ed.meshDirty=true;ed.forceInsp=ed.inspDirty=true;ed.need=true;
+  const sc=shotCam();say("Shot "+shotsAll()[i].name+": tilt "+r3(sc.pitch)+" degrees. Pip's game camera takes this as his elevation for the shot.")}
+function newShot(){
+  snap();const b=boo();b.shots=b.shots||[];const cu=camFromView(),n=String.fromCharCode(66+b.shots.length);
+  b.shots.push({id:uid(),name:"Shot "+n,cam:{custom:cu}});save();switchShot(b.shots.length);toast("New shot "+n+" saved from the current view")
+}
+function delShot(){
+  if(!curShot())return;snap();const b=boo(),g=b.shots.splice(curShot()-1,1)[0];(ed.spec.zones||[]).forEach(z=>{if(z.shot===g.id)z.shot="main"});changed(false);switchShot(0);toast("Deleted "+g.name,"Undo",()=>{})
+}
+function renameShot(v){v=v.trim();if(!v)return;snap();if(curShot()===0)boo().mainName=v;else boo().shots[curShot()-1].name=v;save();refreshShotUi();ed.forceInsp=ed.inspDirty=true}
+function setView(v){
+  let c;
+  if(v==="shot")c=shotCam();else{const s={camera:JSON.parse(JSON.stringify(ed.spec.camera))};boApplyCam(s,Object.assign({a:0},PRESETS[v]));c=s.camera}
+  ed.cam=fromSpec(c);ed.distGuess=c.dist;ed.need=true
+}
+function saveShot(){
+  const c=ed.cam,f=vecs(c).f,dist=clamp(ed.distGuess||20,6,90),t=[0,1,2].map(i=>r3(c.pos[i]+f[i]*dist));
+  const it=ed.it;snap();const cu={pitch:r3(c.pitch),yaw:r3(((c.yaw%360)+540)%360-180),dist:r3(dist),fov:r3(c.fov),target:t,near:r3(Math.max(.5,dist-26)),far:r3(dist+70)};
+  const old=camOf(curShot())&&camOf(curShot()).custom,keep=old&&old.near!=null&&old.far!=null; /* a range you set (or fitted) before stays; only a first save fits */
+  if(keep){cu.near=old.near;cu.far=old.far}else{const fit=fitRange(fromSpec(Object.assign({},cu,{target:t})),1344,768,1);if(fit){cu.near=fit.near;cu.far=fit.far}}
+  setCamOf(curShot(),{custom:cu});
+  save();ed.need=true;toast("Saved as the "+shotsAll()[curShot()].name+" shot's painting camera");say("Shot saved. Depth range "+cu.near+" to "+cu.far+" m "+(keep?"kept as you set it":"fitted to what the camera sees")+"; press Fit depth to refit for this view.")
+}
+
+/* ---------- walk area: polygons on the ground (metres), holes, an automatic first guess, and a projection into painting pixels ---------- */
+function inShape(b,x,z,m){
+  const c=Math.cos((b.yaw||0)*DEG),sn=Math.sin((b.yaw||0)*DEG),dx=x-b.x,dz=z-b.z,lx=dx*c-dz*sn,lz=dx*sn+dz*c,hw=b.w/2+m,hd=b.d/2+m;
+  if(b.shape==="cyl"||b.shape==="ellipse")return(lx/hw)*(lx/hw)+(lz/hd)*(lz/hd)<=1;
+  return Math.abs(lx)<=hw&&Math.abs(lz)<=hd;
+}
+const ringArea=r=>{let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
+function dpLine(pts,tol){
+  if(pts.length<3)return pts;const a=pts[0],b=pts[pts.length-1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;let md=-1,mi=0;
+  for(let i=1;i<pts.length-1;i++){const d=Math.abs((pts[i][0]-a[0])*dz-(pts[i][1]-a[1])*dx)/L;if(d>md){md=d;mi=i}}
+  if(md<=tol)return[a,b];const l=dpLine(pts.slice(0,mi+1),tol),r=dpLine(pts.slice(mi),tol);return l.slice(0,-1).concat(r);
+}
+function simplifyRing(r,tol){
+  if(r.length<5)return r;let k=0,md=-1;for(let i=1;i<r.length;i++){const d=Math.hypot(r[i][0]-r[0][0],r[i][1]-r[0][1]);if(d>md){md=d;k=i}}
+  const a=dpLine(r.slice(0,k+1),tol),b=dpLine(r.slice(k).concat([r[0]]),tol);return a.slice(0,-1).concat(b.slice(0,-1));
+}
+/* walkable = ground, paths and paving (or anything tagged walkable) minus tall things (or anything tagged blocks-pip), with room for Pip's width */
+function autoWalk(){
+  const B=ed.spec.boxes,tag=(b,t)=>b.tags&&b.tags.includes(t);
+  const grounds=B.filter(b=>tag(b,"walkable")||["ground","path","paving"].includes(b.role));
+  const blockers=B.filter(b=>!tag(b,"walkable")&&!tag(b,"decor")&&(tag(b,"blocks-pip")||(!FLAT[b.role]&&b.h>=.35)));
+  if(!grounds.length)return null;
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;grounds.forEach(b=>{const r=Math.hypot(b.w,b.d)/2;x0=Math.min(x0,b.x-r);x1=Math.max(x1,b.x+r);z0=Math.min(z0,b.z-r);z1=Math.max(z1,b.z+r)});
+  x0=Math.max(x0,-45);x1=Math.min(x1,45);z0=Math.max(z0,-60);z1=Math.min(z1,45);
+  let cs=.4;const area=(x1-x0)*(z1-z0);if(area/cs/cs>40000)cs=Math.sqrt(area/40000);
+  const nx=Math.ceil((x1-x0)/cs),nz=Math.ceil((z1-z0)/cs),m=new Uint8Array(nx*nz);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const x=x0+(i+.5)*cs,z=z0+(j+.5)*cs;
+    if(grounds.some(b=>inShape(b,x,z,0))&&!blockers.some(b=>inShape(b,x,z,.3)))m[j*nx+i]=1;
+  }
+  const on=(i,j)=>i>=0&&j>=0&&i<nx&&j<nz&&m[j*nx+i]===1,edges=new Map(),key=(i,j)=>i+","+j,add=(a,b)=>{const k=key(a[0],a[1]);if(!edges.has(k))edges.set(k,[]);edges.get(k).push({a,b,used:false})};
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!on(i,j))continue;
+    if(!on(i,j-1))add([i,j],[i+1,j]);if(!on(i+1,j))add([i+1,j],[i+1,j+1]);if(!on(i,j+1))add([i+1,j+1],[i,j+1]);if(!on(i-1,j))add([i,j+1],[i,j])}
+  const areas=[],holes=[];
+  edges.forEach(list=>list.forEach(e0=>{
+    if(e0.used)return;const ring=[];let e=e0;
+    while(e&&!e.used){e.used=true;ring.push([x0+e.a[0]*cs,z0+e.a[1]*cs]);const nxt=(edges.get(key(e.b[0],e.b[1]))||[]).find(q=>!q.used);e=nxt}
+    if(ring.length<4)return;const rs=simplifyRing(ring,cs*.9);if(rs.length<3||Math.abs(ringArea(rs))<1)return;
+    const rr=rs.map(p=>[r3(p[0]),r3(p[1])]);(ringArea(rr)>0?areas:holes).push(rr);
+  }));
+  return{areas,holes};
+}
+/* a ground polygon seen through a camera, in painting pixels. Parts behind the camera are cut off. */
+function ringToPx(ring,cam,W,H){
+  const v=vecs(cam),ty=Math.tan(cam.fov*DEG/2),tx=ty*W/H,NEAR=.3;
+  const V=ring.map(p=>{const d=[p[0]-cam.pos[0],-cam.pos[1],p[1]-cam.pos[2]];return[dot(d,v.r),dot(d,v.u),dot(d,v.f)]});
+  const out=[];
+  for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length],ain=a[2]>=NEAR,bin=b[2]>=NEAR;
+    if(ain)out.push(a);if(ain!==bin){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR])}}
+  return out.map(q=>[Math.round(W/2+q[0]/q[2]/tx*W/2),Math.round(H/2-q[1]/q[2]/ty*H/2)]);
+}
+function walkPx(idx){
+  const w=ed.spec.walk;if(!w)return null;const cam=fromSpec(shotCamOf(idx==null?curShot():idx));
+  return{size:[1344,768],note:"Ground polygons projected through the shot camera into painting pixels; a first guess, nudge in Godot (WalkArea, Block_*).",areas:w.areas.map(r=>ringToPx(r,cam,1344,768)).filter(r=>r.length>=3),holes:w.holes.map(r=>ringToPx(r,cam,1344,768)).filter(r=>r.length>=3)};
+}
+function setWalk(on){
+  ed.walk=on;ed.drawing=null;ed.vsel=null;ed.sel.clear();ed.walkTool=ed.walkTool||"area";$$("#bedWalk").classList.toggle("on",on);dirtyAll();
+  say(on?"Walk area: pick Draw area or Draw hole, click points on the ground, Enter or click the first point to close. Esc leaves.":"")
+}
+function closeRing(){
+  const d=ed.drawing;ed.drawing=null;ed.need=true;if(!d||d.length<3)return;
+  hpush();if(ed.walkTool==="zone"){const all=shotsAll();(ed.spec.zones=ed.spec.zones||[]).push({id:uid(),shot:ed.zoneShot||(all[curShot()===0&&all[1]?1:0].id),ring:d})}
+  else{const w=ed.spec.walk=ed.spec.walk||{areas:[],holes:[]};(ed.walkTool==="hole"?w.holes:w.areas).push(d)}changed(false);ed.forceInsp=true
+}
+function ringsOf(k){if(k==="zones")return(ed.spec.zones||[]).map(z=>z.ring);const w=ed.spec.walk;return w?w[k]:[]}
+function dropRing(k,i){if(k==="zones")ed.spec.zones.splice(i,1);else ed.spec.walk[k].splice(i,1)}
+function walkRings(){const w=ed.spec.walk,out=[];if(w){w.areas.forEach((r,i)=>out.push({r,k:"areas",i}));w.holes.forEach((r,i)=>out.push({r,k:"holes",i}))}(ed.spec.zones||[]).forEach((z,i)=>out.push({r:z.ring,k:"zones",i}));return out}
+function nearestVertex(mx,my){
+  let best=null,bd=12;walkRings().forEach(g=>g.r.forEach((p,vi)=>{const sc=toScreen([p[0],0,p[1]]);if(!sc)return;const d=Math.hypot(sc[0]-mx,sc[1]-my);if(d<bd){bd=d;best={k:g.k,i:g.i,vi}}}));return best;
+}
+function walkDown(e){
+  const[mx,my]=ptr(e);
+  if(ed.walkTool==="edit"){const h=nearestVertex(mx,my);ed.vsel=h;if(h){hpush();ed.vdrag=h}ed.need=true;return}
+  const p=planeHit(mx,my,0);if(!p)return;const q=[r3(snapV(p[0])),r3(snapV(p[1]))];
+  if(ed.drawing&&ed.drawing.length>=3){const f=toScreen([ed.drawing[0][0],0,ed.drawing[0][1]]);if(f&&Math.hypot(f[0]-mx,f[1]-my)<12){closeRing();return}}
+  (ed.drawing=ed.drawing||[]).push(q);ed.need=true;
+}
+function delVertex(){
+  const h=ed.vsel;if(!h)return;const ring=ringsOf(h.k)[h.i];if(!ring)return;hpush();ring.splice(h.vi,1);if(ring.length<3)dropRing(h.k,h.i);ed.vsel=null;changed(false);ed.forceInsp=true
+}
+function walkHtml(){
+  const w=ed.spec.walk,na=w?w.areas.length:0,nh=w?w.holes.length:0,on=t=>ed.walkTool===t?" on":"";
+  return`<details open><summary>Walk area</summary><div class="g"><button class="bb full${on("area")}" data-w="area">Draw area</button><button class="bb full${on("hole")}" data-w="hole">Draw hole</button><button class="bb full${on("edit")}" data-w="edit">Move points</button>
+  <button class="bb full${on("zone")}" data-w="zone" title="A flat area that switches the shot when Pip walks into it">Draw trigger zone</button><label>switches to</label><select id="bedZoneShot">${shotsAll().map(x=>`<option value="${x.id}"${x.id===(ed.zoneShot||shotsAll()[curShot()===0&&shotsAll()[1]?1:0].id)?" selected":""}>${esc(x.name)}</option>`).join("")}</select>
+  <button class="bb full" id="bedWAuto" title="Ground, paths and paving, minus tall objects and anything tagged blocks-pip">Auto guess from the blockout</button><button class="bb full" id="bedWClear">Clear</button>
+  <label>show</label><input type="checkbox" id="bedWShow"${ed.hideWalk?"":" checked"} style="width:auto"></div></details>
+  <p class="hint">${na} area${na===1?"":"s"}, ${nh} hole${nh===1?"":"s"}. Click points on the ground; Enter, double-click or the first point closes the shape. Move points: drag one, Delete removes it. Holes mark stalls, the fountain and other blockers. Tag objects walkable, blocks-pip or decor to steer the auto guess.</p>
+  <p class="hint">Export JSON includes the area in metres and projected through the shot camera into 1344x768 painting pixels, for the game's walk area and its block polygons.</p>`;
+}
+function bindWalk(){
+  const root=$$("#bedInsp");
+  root.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ed.walkTool=b.dataset.w;ed.drawing=null;ed.vsel=null;ed.forceInsp=ed.inspDirty=true;ed.need=true});
+  const a=$$("#bedWAuto");if(a)a.onclick=()=>{const g=autoWalk();if(!g){say("No ground, path or paving to walk on in this blockout");return}hpush();ed.spec.walk=g;changed(false);ed.forceInsp=true;say("Auto guess: "+g.areas.length+" area(s) and "+g.holes.length+" hole(s). Edit points or draw holes to fix it.")};
+  const c=$$("#bedWClear");if(c)c.onclick=()=>{if(!ed.spec.walk)return;hpush();delete ed.spec.walk;changed(false);ed.forceInsp=true};
+  const zs=$$("#bedZoneShot");if(zs)zs.onchange=()=>{ed.zoneShot=zs.value;const h=ed.vsel;const z=h&&h.k==="zones"&&ed.spec.zones[h.i];if(z){hpush();z.shot=zs.value;changed(false)}};
+  const sh=$$("#bedWShow");if(sh)sh.onchange=()=>{ed.hideWalk=!sh.checked;ed.need=true};
+}
+
+/* ---------- panels ---------- */
+function listHtml(){
+  let h="";
+  ed.spec.boxes.forEach((b,i)=>{if(b.role==="outer")return;h+=`<div data-i="${i}" class="${ed.sel.has(i)?"on":""}">#${i} ${esc(b.name||b.role)}${b.shape!=="box"?" ("+b.shape+")":""}</div>`});
+  if(ed.spec.pip)h+=`<div data-i="-1" class="${ed.sel.has(-1)?"on":""}">Pip stand-in</div>`;
+  return h;
+}
+function num(i,f,v,title){return`<label title="${title||f}">${f}</label><input type="number" step="0.1" data-n="${f}" data-i="${i}" data-live="1" value="${r3(v)}">`}
+const DEFORM_FIELDS=[["rough",0,1,.05,0,"how rough the surface is: 0 smooth, 1 very rough"],["roughSize",.1,6,.1,1,"size of the lumps, metres"],["sharp",0,1,.05,0,"0 soft lumps, 1 spiky"],["taper",-1,1,.05,0,"narrower (positive) or wider (negative) toward the top"],["lean",-6,6,.1,0,"how far the top leans sideways, metres"],["twist",-180,180,5,0,"turn of the top against the bottom, degrees"],["bulge",-1,1,.05,0,"belly in the middle (positive) or pinched (negative)"],["seed",0,999,1,0,"changes the random pattern"]];
+const defOf=(b,f)=>f==="rough"&&b.rough==null&&b.shape==="clump"?.35:f==="sharp"&&b.sharp==null&&b.shape==="clump"?0:(b[f]!=null?b[f]:DEFORM_FIELDS.find(x=>x[0]===f)[4]);
+const selIdx=()=>[...ed.sel].filter(i=>i>=0);
+function deformHtml(bs){
+  const b=ed.spec.boxes[bs[0]];
+  return`<details open><summary>Deformation${bs.length>1?" ("+bs.length+" objects)":""}</summary><div class="g">${DEFORM_FIELDS.map(([f,lo,hi,st,df,tt])=>`<label title="${tt}">${f}</label><input type="number" data-d="${f}" min="${lo}" max="${hi}" step="${st}" data-live="1" value="${r3(defOf(b,f))}">`).join("")}<button class="bb full" id="bedReroll">Re-roll the pattern</button></div></details>`;
+}
+function copiesHtml(){
+  const c=ed.copyCfg=ed.copyCfg||{mode:"row",n:4,sp:2,rows:2,jit:0,vs:15,vt:20,vl:.3,vr:.1};const o=(v,l)=>`<option value="${v}"${c.mode===v?" selected":""}>${l}</option>`,f=(k,l,st,tt)=>`<label title="${tt||l}">${l}</label><input type="number" data-c="${k}" step="${st}" value="${c[k]}">`;
+  return`<details><summary>Copies and variation</summary><div class="g"><label>pattern</label><select data-c="mode">${o("row","Row")}${o("grid","Grid")}${o("ring","Ring round it")}</select>${f("n","count",1)}${f("rows","rows (grid)",1)}${f("sp","spacing / radius m",.25)}${f("jit","jitter m",.1)}<button class="bb full" id="bedMakeCopies">Make copies</button>
+  <button class="bb" id="bedMirX" title="A mirrored copy across the selection's centre, left to right">Mirror copy L/R</button><button class="bb" id="bedMirZ" title="A mirrored copy front to back">Mirror copy F/B</button>
+  ${f("vs","size ±%",5)}${f("vt","turn ±°",5)}${f("vl","lean ± m",.1)}${f("vr","rough ±",.05)}<button class="bb full" id="bedVary">Randomise the selection</button></div></details>`;
+}
+function placeHtml(){return`<details><summary>Placement</summary><div class="g"><button class="bb" data-pl="centre" title="Turn the front toward the scene centre">Face centre</button><button class="bb" data-pl="camera">Face camera</button><button class="bb" data-pl="path" title="Turn toward the nearest path">Face path</button><button class="bb" data-pl="ground">Drop to ground</button><button class="bb" data-pl="spread" title="Push overlapping objects apart">Avoid overlaps</button><button class="bb" data-pl="line" title="Space evenly between the two ends">Distribute</button></div></details>`}
+function groupHtml(bs){const gs=new Set(bs.map(i=>ed.spec.boxes[i].grp).filter(Boolean));return`<div class="row" style="display:flex;gap:6px;margin:0 0 8px"><button class="bb" id="bedGroup"${bs.length<2?" disabled":""}>Group</button><button class="bb" id="bedUngroup"${gs.size?"":" disabled"}>Ungroup</button><button class="bb" id="bedSaveProp" title="Keep this selection on the shelf as a reusable prop">Save as prop</button></div>`}
+function shelfHtml(){
+  const sh=[["box","Box"],["cyl","Cylinder"],["cone","Cone"],["dome","Dome"],["clump","Clump"],["stairs","Stairs"],["wedge","Ramp"],["arch","Gate"],["gable","Roof"]],pr=["tree","pine","bush","rock","house","stall"].concat(loadProps().map((p,i)=>"saved:"+i));
+  return`<details open><summary>Add</summary><div class="g" style="grid-template-columns:1fr 1fr 1fr">${sh.map(([k,l])=>`<button class="bb" data-add="${k}">${l}</button>`).join("")}</div></details>
+  <details open><summary>Prop shelf</summary><div class="g" style="grid-template-columns:1fr 1fr 1fr">${pr.map(k=>k.startsWith("saved:")?`<button class="bb" data-prop="${k}" title="A prop you saved">${esc(loadProps()[+k.slice(6)].name)}</button>`:`<button class="bb" data-prop="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div></details>`;
+}
+function inspHtml(){
+  if(ed.walk)return walkHtml();
+  const bs=selIdx();
+  if(ed.sel.size===0)return`${askHtml()}${shelfHtml()}${warnHtml()}${paintHtml()}<p class="hint">Nothing selected. Click an object or pick one from the list. Alt-click picks one part of a group; double-click selects the parts that belong together (a house's walls and roof, a stall's counter and awning).</p><p class="hint">${esc(ed.it.name||"")}: ${ed.spec.boxes.length} objects</p>`;
+  if(ed.sel.size===1&&ed.sel.has(-1)){const p=ed.spec.pip,sn=shotsAll()[curShot()].name;return`<details open><summary>Pip stand-in</summary><div class="g">${num("-1","x",p.x)}${num("-1","z",p.z)}${num("-1","yaw",p.yaw||0)}${num("-1","h",pipH(),"height in metres, for the "+sn+" shot")}${curShot()?`<button class="bb full" id="bedPipDef">Use the scene's ${p.h} m in this shot</button>`:""}</div></details><p class="hint">${curShot()?"Height for the "+esc(sn)+" shot (the scene's default is "+p.h+" m)":"Scene default height. Other shots can override it."}. Saved per scene and per shot so Pip's size against the scene can reach the game. Left out of the depth image and the Godot render. The sketches' people are 1.2 m.</p>`}
+  if(bs.length!==1||ed.sel.size!==1)return`<p><strong>${ed.sel.size} objects selected</strong></p>${askHtml()}${groupHtml(bs)}${deformHtml(bs)}${placeHtml()}${copiesHtml()}${scatterHtml()}${groundHtml()}<p class="hint">Drag to move them together. Rotate and Scale turn and resize the group about its centre. Shift-click adds or removes one.</p>`;
+  const b=ed.spec.boxes[bs[0]],i=bs[0],opt=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
+  const extra=(b.shape==="cyl"||b.shape==="ellipse"||b.shape==="cone"?`<label title="top width as a fraction of the bottom: 1 straight, 0 a point">top</label><input type="number" data-d="top" min="0" max="2" step="0.05" data-live="1" value="${b.top!=null?b.top:(b.shape==="cone"?0:1)}">`:"")+(b.shape==="stairs"?`<label>steps</label><input type="number" data-d="steps" min="2" max="24" step="1" data-live="1" value="${b.steps||5}">`:"");
+  return`${askHtml()}${groupHtml(bs)}<details open><summary>Transform</summary><div class="g">${num(i,"x",b.x)}${num(i,"y",b.y,"height above ground")}${num(i,"z",b.z)}${num(i,"yaw",b.yaw||0,"turn, degrees")}${num(i,"w",b.w,"width")}${num(i,"d",b.d,"depth")}${num(i,"h",b.h,"height")}<button class="bb full" id="bedDrop">Drop to ground</button></div></details>
+  <details open><summary>Shape</summary><div class="g"><label>shape</label><select data-f="shape" data-i="${i}">${opt(SHAPE_LIST,b.shape)}</select><label>role</label><select data-f="role" data-i="${i}">${opt(ROLES,b.role)}</select>${extra}</div></details>
+  ${deformHtml(bs)}${placeHtml()}${copiesHtml()}${scatterHtml()}${groundHtml()}
+  <details><summary>Identity and tags</summary><div class="g"><label>name</label><input data-f="name" data-i="${i}" data-live="1" value="${esc(b.name||"")}" placeholder="${esc(b.role)}"><label title="Words for the painting prompt, e.g. a large leafy oak">prompt hint</label><input data-f="hint" data-i="${i}" data-live="1" value="${esc(b.hint||"")}" placeholder="large leafy oak"><label>tags</label><input data-f="tags" data-i="${i}" data-live="1" value="${esc((b.tags||[]).join(", "))}" placeholder="walkable, hero-prop"><div class="full hint">${TAGS.map(t=>`<a href="#" data-tag="${t}" style="margin-right:6px">${t}</a>`).join("")}</div><label title="The painting should make this look right">hero prop</label><input type="checkbox" data-f="hero" data-i="${i}"${b.hero?" checked":""} style="width:auto"><label>locked</label><input type="checkbox" data-f="locked" data-i="${i}"${b.locked?" checked":""} style="width:auto"></div></details>
+  <p class="hint">id ${esc(b.oid||"(set on first edit)")}${b.grp?" · group "+esc(b.grp):""}</p>`;
+}
+function refreshPanels(){
+  if(ed.listDirty){$$("#bedList").innerHTML=listHtml();ed.listDirty=false}
+  if(ed.inspDirty){
+    const a=document.activeElement,inInsp=a&&$$("#bedInsp").contains(a)&&/input|select/i.test(a.tagName);
+    if(!inInsp||ed.forceInsp){$$("#bedInsp").innerHTML=inspHtml();bindInsp();ed.inspDirty=false;ed.forceInsp=false}else ed.inspDirty=false;
+  }
+}
+/* ---------- ask Claude: describe a change to the selection or the whole scene, preview it, keep or discard ---------- */
+const ASK_FIELDS=["name","role","shape","x","y","z","yaw","w","d","h","rough","roughSize","sharp","taper","lean","twist","bulge","seed","top","steps","tags","hint","hero"];
+const sampler=()=>BED.sampleOverride||(typeof sampleFn!=="undefined"?sampleFn:null);
+function cleanObj(o,base){
+  if(!o||typeof o!=="object")return null;const n=Object.assign({},base||{});
+  const num=(v,lo,hi)=>{v=+v;return isFinite(v)?clamp(v,lo,hi):undefined};
+  ASK_FIELDS.forEach(f=>{if(!(f in o))return;let v=o[f];
+    if(f==="shape"){if(SHAPE_LIST.includes(v))n.shape=v}else if(f==="role"){if(ROLES.includes(v))n.role=v}
+    else if(f==="name"||f==="hint"){n[f]=String(v).slice(0,60)}
+    else if(f==="tags"){if(Array.isArray(v))n.tags=v.map(t=>String(t).slice(0,24)).slice(0,8)}
+    else if(f==="hero"){if(v)n.hero=true;else delete n.hero}
+    else{const lim={x:[-80,80],y:[0,40],z:[-80,80],yaw:[-360,360],w:[.05,60],d:[.05,60],h:[.05,40],rough:[0,1],roughSize:[.1,6],sharp:[0,1],taper:[-1,1],lean:[-6,6],twist:[-180,180],bulge:[-1,1],seed:[0,999],top:[0,2],steps:[2,24]}[f],x=num(v,lim[0],lim[1]);if(x!==undefined)n[f]=r3(x)}
+  });
+  return n;
+}
+function objForClaude(b,i){const o={i};ASK_FIELDS.forEach(f=>{if(b[f]!=null&&b[f]!=="")o[f]=b[f]});return o}
+async function askClaude(){
+  const fn=sampler(),box=$$("#bedAsk");if(!fn){say("Ask Claude needs the Claude chat feature, which this view doesn't have.");return}
+  if(ed.asking||!box)return;const text=box.value.trim();if(!text)return;
+  const bs=selIdx(),scene=$$("#bedAskScene").checked||!bs.length,B=ed.spec.boxes;
+  const list=(scene?B.map((b,i)=>i).filter(i=>B[i].role!=="outer"):bs).slice(0,120).map(i=>objForClaude(B[i],i));
+  const prompt=`You edit a rough 3D blockout of a small cosy town scene for a game. Metres. x is east, z is south (toward the camera), y is up. An object's x,z is its centre, y is its base height, yaw turns it in degrees, w is width (x), d is depth (z), h is height. Shapes: box, cyl (w is the diameter), ellipse, gable (roof, ridge along w), cone, dome, clump (a lumpy blob, good for foliage), stairs (w, d, h, steps), wedge (a ramp that rises toward -z), arch (a gate). Roles set the colour: ${ROLES.join(", ")}. Optional deformation on any object: rough 0 to 1, roughSize in metres, sharp 0 (soft lumps) to 1 (spiky), taper -1 to 1 (narrower toward the top), lean (metres the top leans), twist (degrees), bulge -1 to 1, seed, top (cyl, ellipse and cone: top width as a fraction of the bottom, 0 is a point). Scale: a person is 1.2 m, a house wall 4.4 x 3.8 x 2.8, a tree trunk 0.6 x 2.4 with a canopy about 3.4 wide.
+${scene?"These are the objects in the scene (the ground and paths are in it too).":"These are the selected objects."}
+${JSON.stringify(list)}
+The user asks: "${text.replace(/"/g,"'")}"
+${scene?"":"Keep the result where the selected objects are. To turn the selection into something else, remove it and add new objects at the same x and z, standing on the same y.\n"}Reply with JSON only: {"remove":[object numbers to delete],"edit":[{"i":3,"set":{"rough":0.4}}],"add":[{"shape":"cone","role":"canopy","x":0,"y":1.5,"z":0,"yaw":0,"w":3,"d":3,"h":2}],"note":"one short sentence saying what you did"}. At most 40 added objects. Use only the shapes, roles and fields above. A pointy Christmas tree, for example, is a thin trunk cyl plus four stacked cones, each narrower than the one below, with a little rough and sharp 0.6.`;
+  ed.asking=true;const btn=$$("#bedAskGo");if(btn){btn.disabled=true;btn.textContent="Thinking…"}
+  try{
+    const o=await fn.json([{role:"user",content:prompt}],{cache:false});
+    const pv={boxes:clone(B),note:String(o.note||"").slice(0,200)},allowed=new Set(scene?B.map((b,i)=>i):bs);
+    (Array.isArray(o.remove)?o.remove:[]).forEach(i=>{i=+i;if(allowed.has(i)&&pv.boxes[i]&&pv.boxes[i].role!=="outer")pv.boxes[i]._x=true});
+    (Array.isArray(o.edit)?o.edit:[]).forEach(e=>{const i=+e.i;if(!allowed.has(i)||!pv.boxes[i]||pv.boxes[i]._x)return;pv.boxes[i]=Object.assign(cleanObj(e.set,pv.boxes[i])||pv.boxes[i],{_e:true})});
+    const adds=(Array.isArray(o.add)?o.add:[]).slice(0,40).map(a=>cleanObj(a,{shape:"box",role:"block",x:0,y:0,z:0,yaw:0,w:1,d:1,h:1})).filter(Boolean),g=adds.length>1?newGrp():null;
+    adds.forEach(a=>{a._g=true;if(g)a.grp=g;pv.boxes.push(a)});
+    if(!adds.length&&!pv.boxes.some(b=>b._x||b._e)){say("Claude didn't change anything"+(pv.note?": "+pv.note:""));return}
+    ed.pv=pv;ed.meshDirty=ed.need=true;$$("#bedPvNote").textContent=(pv.note||"Preview")+" ("+adds.length+" added, "+pv.boxes.filter(b=>b._x).length+" removed, "+pv.boxes.filter(b=>b._e).length+" changed)";$$("#bedPv").classList.add("on");
+  }catch(e){say("Claude's answer didn't come through; try again or say it differently.")}
+  finally{ed.asking=false;const b2=$$("#bedAskGo");if(b2){b2.disabled=false;b2.textContent="Ask Claude"}}
+}
+function pvKeep(){
+  if(!ed.pv)return;hpush();const keep=[],made=[];
+  ed.pv.boxes.forEach(b=>{if(b._x)return;const n=clone(b);const wasNew=!!n._g;delete n._g;delete n._e;delete n._x;if(wasNew)delete n.oid;keep.push(n);if(wasNew)made.push(keep.length-1)});
+  ed.spec.boxes=keep;ed.sel=new Set(made);ed.pv=null;$$("#bedPv").classList.remove("on");changed(true);say("Kept. Ctrl+Z undoes the whole change.")
+}
+function pvDiscard(){ed.pv=null;$$("#bedPv").classList.remove("on");ed.meshDirty=ed.need=true;say("Discarded")}
+function askHtml(){return`<details open id="bedAskBox"><summary>Ask Claude</summary><div style="padding:4px 8px 8px"><textarea id="bedAsk" placeholder="e.g. make this a Christmas tree with pointy tiers">${esc(ed.askText||"")}</textarea><label style="font-size:12px"><input type="checkbox" id="bedAskScene"${ed.askScene?" checked":""} style="width:auto"> the whole scene${ed.sel.size?"":" (nothing is selected)"}</label><button class="bb" id="bedAskGo" style="width:100%;margin-top:6px">Ask Claude</button><p class="hint" style="margin:6px 0 0">Claude builds with the editor's shapes. You see a preview, then Keep or Discard.</p></div></details>`}
+
+/* ---------- bulk actions on the selection ---------- */
+function eachSel(fn){selIdx().forEach(i=>fn(ed.spec.boxes[i],i))}
+function selCentre(){const bs=selBoxes();return bs.length?[bs.reduce((a,b)=>a+b.x,0)/bs.length,bs.reduce((a,b)=>a+b.z,0)/bs.length]:[0,0]}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function newGrp(){return"g"+Math.random().toString(36).slice(2,7)}
+function dropCopies(offsets){ /* offsets: [{dx,dz,dyaw}] -> duplicates the whole selection for each offset, each copy its own group */
+  const bs=selIdx();if(!bs.length)return;hpush();const c=selCentre(),made=[];
+  offsets.forEach(o=>{const g=bs.length>1?newGrp():null;bs.forEach(i=>{const n=clone(ed.spec.boxes[i]);delete n.oid;if(g)n.grp=g;else delete n.grp;
+    if(o.dyaw){const r=rotY(n.x-c[0],n.z-c[1],o.dyaw);n.x=c[0]+r[0];n.z=c[1]+r[1];n.yaw=(n.yaw||0)+o.dyaw}
+    n.x=r3(n.x+o.dx);n.z=r3(n.z+o.dz);ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)})});
+  ed.sel=new Set(made);changed(true);say("Made "+offsets.length+" cop"+(offsets.length===1?"y":"ies"))
+}
+function makeCopies(){
+  const c=ed.copyCfg,n=Math.max(1,Math.round(c.n)),sp=c.sp,jr=()=>(Math.random()*2-1)*c.jit,first=selBoxes()[0];if(!first)return;const yw=first.yaw||0,offs=[];
+  if(c.mode==="row"){for(let k=1;k<n;k++){const r=rotY(k*sp,0,yw);offs.push({dx:r[0]+jr(),dz:r[1]+jr()})}}
+  else if(c.mode==="grid"){const rows=Math.max(1,Math.round(c.rows));for(let a=0;a<n;a++)for(let b=0;b<rows;b++){if(!a&&!b)continue;const r=rotY(a*sp,b*sp,yw);offs.push({dx:r[0]+jr(),dz:r[1]+jr()})}}
+  else{for(let k=0;k<n;k++){const a=k/n*360;offs.push({dx:Math.sin(a*DEG)*sp+jr(),dz:Math.cos(a*DEG)*sp+jr(),dyaw:a})}}
+  dropCopies(offs)
+}
+function mirrorCopy(axis){
+  const bs=selIdx();if(!bs.length)return;hpush();const c=selCentre(),made=[],g=bs.length>1?newGrp():null;
+  bs.forEach(i=>{const n=clone(ed.spec.boxes[i]);delete n.oid;if(g)n.grp=g;else delete n.grp;
+    if(axis==="x"){n.x=r3(2*c[0]-n.x);n.yaw=r3(-(n.yaw||0))}else{n.z=r3(2*c[1]-n.z);n.yaw=r3(180-(n.yaw||0))}
+    if(n.lean)n.lean=-n.lean;if(n.twist)n.twist=-n.twist;ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)});
+  ed.sel=new Set(made);changed(true);say("Mirrored copy made")
+}
+function randomise(){
+  const c=ed.copyCfg;hpush();const j=a=>(Math.random()*2-1)*a;
+  eachSel(b=>{const k=1+j(c.vs/100);b.w=r3(Math.max(.05,b.w*k));b.d=r3(Math.max(.05,b.d*(1+j(c.vs/100))));b.h=r3(Math.max(.05,b.h*(1+j(c.vs/100))));b.yaw=r3((b.yaw||0)+j(c.vt));
+    if(c.vl)b.lean=r3((b.lean||0)+j(c.vl));if(c.vr&&(b.rough!=null||b.shape==="clump"))b.rough=r3(clamp((b.rough!=null?b.rough:.35)+j(c.vr),0,1));b.seed=Math.floor(Math.random()*999)});
+  changed(false);ed.forceInsp=true;say("Randomised "+selIdx().length+" object(s)")
+}
+function groupSel(){const bs=selIdx();if(bs.length<2)return;hpush();const g=newGrp();bs.forEach(i=>ed.spec.boxes[i].grp=g);changed(false);ed.forceInsp=true;say("Grouped: a click now selects all "+bs.length+". Alt-click picks one part.")}
+function ungroupSel(){hpush();eachSel(b=>delete b.grp);changed(false);ed.forceInsp=true;say("Ungrouped")}
+function place(kind){
+  const bs=selIdx();if(!bs.length)return;hpush();const B=ed.spec.boxes,paths=B.filter(b=>b.role==="path"||b.role==="paving");
+  const face=(b,tx,tz)=>{b.yaw=r3(Math.atan2(tx-b.x,tz-b.z)/DEG)};
+  if(kind==="centre")eachSel(b=>face(b,0,0));
+  else if(kind==="camera")eachSel(b=>face(b,ed.cam.pos[0],ed.cam.pos[2]));
+  else if(kind==="path")eachSel(b=>{let best=null,bd=1e9;paths.forEach(p=>{const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<bd){bd=d;best=p}});if(best)face(b,best.x,best.z)});
+  else if(kind==="ground")eachSel(b=>{b.y=0});
+  else if(kind==="spread"){for(let it=0;it<60;it++){let moved=false;for(let a=0;a<bs.length;a++)for(let c=a+1;c<bs.length;c++){const p=B[bs[a]],q=B[bs[c]],r=(Math.hypot(p.w,p.d)+Math.hypot(q.w,q.d))/4,d=Math.hypot(p.x-q.x,p.z-q.z);if(d<r){const k=(r-d)/2+.01,ux=d>1e-6?(p.x-q.x)/d:1,uz=d>1e-6?(p.z-q.z)/d:0;p.x+=ux*k;p.z+=uz*k;q.x-=ux*k;q.z-=uz*k;moved=true}}if(!moved)break}bs.forEach(i=>{B[i].x=r3(B[i].x);B[i].z=r3(B[i].z)})}
+  else if(kind==="line"&&bs.length>2){const xs=bs.map(i=>B[i].x),zs=bs.map(i=>B[i].z),byX=Math.max(...xs)-Math.min(...xs)>=Math.max(...zs)-Math.min(...zs),o=bs.map(i=>B[i]).sort((a,b)=>byX?a.x-b.x:a.z-b.z),f=o[0],l=o[o.length-1];o.forEach((b,k)=>{const t=k/(o.length-1);b.x=r3(f.x+(l.x-f.x)*t);b.z=r3(f.z+(l.z-f.z)*t)})}
+  changed(false);ed.forceInsp=true
+}
+
+/* ---------- shelf: shapes and props ---------- */
+function loadProps(){try{return JSON.parse(localStorage.getItem("pipboard-edprops")||"[]")}catch(e){return[]}}
+function saveProps(a){try{localStorage.setItem("pipboard-edprops",JSON.stringify(a))}catch(e){}}
+const PROPS={
+  tree:()=>[{shape:"cyl",role:"trunk",x:0,z:0,y:0,w:.6,d:.6,h:2.4},{shape:"clump",role:"canopy",x:0,z:0,y:1.7,w:3.4,d:3.4,h:2.8,rough:.4,sharp:.45,roughSize:.9,seed:Math.floor(Math.random()*999)}],
+  pine:()=>[{shape:"cyl",role:"trunk",x:0,z:0,y:0,w:.5,d:.5,h:1.6}].concat([0,1,2,3].map(k=>({shape:"cone",role:"canopy",x:0,z:0,y:1.1+k*1.15,w:3.2-k*.7,d:3.2-k*.7,h:1.9,rough:.08,sharp:.6,roughSize:.5,seed:k*7}))),
+  bush:()=>[{shape:"clump",role:"bush",x:0,z:0,y:0,w:1.9,d:1.9,h:1.1,seed:Math.floor(Math.random()*999)}],
+  rock:()=>[{shape:"clump",role:"rock",x:0,z:0,y:0,w:1.6,d:1.3,h:.9,rough:.5,sharp:.7,roughSize:.7,seed:Math.floor(Math.random()*999)}],
+  house:()=>[{shape:"box",role:"wall",x:0,z:0,y:0,w:4.4,d:3.8,h:2.8},{shape:"gable",role:"roof",x:0,z:0,y:2.8,w:4.9,d:4.3,h:1.5},{shape:"box",role:"door",x:0,z:1.92,y:0,w:.95,d:.1,h:1.75}],
+  stall:()=>[{shape:"box",role:"stall",x:0,z:0,y:0,w:2.4,d:1.2,h:1},{shape:"box",role:"awning",x:0,z:-.4,y:2.1,w:2.8,d:2,h:.12},{shape:"cyl",role:"post",x:-1.2,z:-1,y:0,w:.14,d:.14,h:2.1},{shape:"cyl",role:"post",x:1.2,z:-1,y:0,w:.14,d:.14,h:2.1}]
+};
+const SHAPE_DEF={box:{w:2,d:2,h:2,role:"block"},cyl:{w:1.2,d:1.2,h:2,role:"block"},cone:{w:2,d:2,h:3,role:"block"},dome:{w:3,d:3,h:2,role:"block"},clump:{w:3,d:3,h:2.4,role:"bush"},stairs:{w:2.4,d:3,h:1.2,role:"block",steps:5},wedge:{w:3,d:4,h:1.5,role:"block"},arch:{w:4,d:1,h:3,role:"block"},gable:{w:4,d:4,h:1.5,role:"roof"}};
+function dropPoint(){ /* where the middle of the view meets the ground, else 6 m ahead */
+  const fr=frameRect(),p=planeHit(ed.W/2,fr.y+fr.h/2,0);if(p&&Math.hypot(p[0]-ed.cam.pos[0],p[1]-ed.cam.pos[2])<80)return[r3(snapV(p[0])),r3(snapV(p[1]))];
+  const f=vecs(ed.cam).f;return[r3(ed.cam.pos[0]+f[0]*6),r3(ed.cam.pos[2]+f[2]*6)];
+}
+function addBoxes(list,name){
+  hpush();const at=dropPoint(),g=list.length>1?newGrp():null,made=[];
+  list.forEach(o=>{const n=Object.assign({yaw:0,y:0},clone(o));n.x=r3(at[0]+n.x);n.z=r3(at[1]+n.z);if(g)n.grp=g;ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)});
+  ed.sel=new Set(made);changed(true);say("Added "+name+" at the middle of the view. Drag to place it.")
+}
+function addShape(k){const d=SHAPE_DEF[k];addBoxes([Object.assign({shape:k,x:0,z:0},d)],k)}
+function addProp(k){if(k.startsWith("saved:")){const p=loadProps()[+k.slice(6)];if(p)addBoxes(p.boxes,p.name);return}addBoxes(PROPS[k](),k)}
+function saveSelAsProp(){
+  const bs=selBoxes();if(!bs.length)return;const c=selCentre(),name=(bs[0].name||bs[0].role)+(bs.length>1?" +"+(bs.length-1):"");
+  const list=bs.map(b=>{const n=clone(b);delete n.oid;delete n.grp;n.x=r3(n.x-c[0]);n.z=r3(n.z-c[1]);return n});
+  const a=loadProps();a.push({name,boxes:list});saveProps(a);ed.forceInsp=ed.inspDirty=true;say("Saved \""+name+"\" to the prop shelf (kept on this device).")
+}
+
+/* ---------- phase 4: scatter, ground tools, hints, shot warnings, painting overlay ---------- */
+function inRing(x,z,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function onWalk(x,z){const w=ed.spec.walk;if(!w||!w.areas.length)return false;return w.areas.some(r=>inRing(x,z,r))&&!w.holes.some(r=>inRing(x,z,r))}
+function scatterHtml(){
+  const c=ed.scCfg=ed.scCfg||{n:12,r:6,gap:1.2,vs:25,vt:180,hug:0,avoid:1},f=(k,l,st,tt)=>`<label title="${tt||l}">${l}</label><input type="number" data-sc="${k}" step="${st}" value="${c[k]}">`;
+  return`<details><summary>Scatter (trees, rocks, crowds)</summary><div class="g">${f("n","count",1)}${f("r","radius m",.5,"How far from the selection's centre")}${f("hug","hole in middle m",.5,"Keep clear of the middle, for a ring round a trunk or fountain")}${f("gap","min gap m",.1,"Closest two copies may sit")}${f("vs","size ±%",5)}${f("vt","turn ±°",15)}<label>keep off walk area</label><input type="checkbox" data-sc="avoid"${c.avoid?" checked":""}><button class="bb full" id="bedScatter">Scatter copies of the selection</button></div></details>`
+}
+function scatter(){
+  const c=ed.scCfg,bs=selIdx();if(!bs.length)return;const ctr=selCentre(),pts=[],n=Math.max(1,Math.round(c.n));let tries=0;
+  while(pts.length<n&&tries++<n*60){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()*(c.r*c.r-c.hug*c.hug)+c.hug*c.hug),x=ctr[0]+Math.sin(a)*r,z=ctr[1]+Math.cos(a)*r;
+    if(pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<c.gap))continue;if(c.avoid&&onWalk(x,z))continue;pts.push([x,z])}
+  if(!pts.length){say("No room: widen the radius or lower the gap");return}
+  hpush();const made=[],j=a=>(Math.random()*2-1)*a;
+  pts.forEach(p=>{const g=bs.length>1?newGrp():null,k=1+j(c.vs/100),dy=j(c.vt);bs.forEach(i=>{const n=clone(ed.spec.boxes[i]);delete n.oid;if(g)n.grp=g;else delete n.grp;
+    const r=rotY(n.x-ctr[0],n.z-ctr[1],dy);n.x=r3(p[0]+r[0]*k);n.z=r3(p[1]+r[1]*k);n.w=r3(n.w*k);n.d=r3(n.d*k);n.h=r3(n.h*k);n.y=r3((n.y||0)*k);n.yaw=r3((n.yaw||0)+dy);if(n.seed!=null||n.shape==="clump")n.seed=Math.floor(Math.random()*999);
+    ed.spec.boxes.push(n);made.push(ed.spec.boxes.length-1)})});
+  ed.sel=new Set(made);changed(true);say("Scattered "+pts.length+" cop"+(pts.length===1?"y":"ies")+(pts.length<n?" (only "+pts.length+" fitted)":""))
+}
+function groundHtml(){return`<details><summary>Ground</summary><div class="g"><button class="bb" data-gr="platform" title="A flat raised slab">Platform</button><button class="bb" data-gr="rpath" title="A 20 cm raised path so lanes show in the depth image">Raised path</button><button class="bb" data-gr="steps">Steps</button><button class="bb" data-gr="slope">Slope</button><button class="bb" data-gr="up" title="Lift the selection 20 cm">Raise 0.2</button><button class="bb" data-gr="down">Lower 0.2</button></div></details>`}
+function groundAct(k){
+  if(k==="up"||k==="down"){const bs=selIdx();if(!bs.length)return;hpush();eachSel(b=>{b.y=r3(Math.max(0,(b.y||0)+(k==="up"?.2:-.2)))});changed(false);ed.forceInsp=true;return}
+  const d={platform:{shape:"box",role:"ground",w:6,d:6,h:.5},rpath:{shape:"box",role:"path",w:2,d:8,h:.2},steps:{shape:"stairs",role:"block",w:2.4,d:3,h:1,steps:5},slope:{shape:"wedge",role:"ground",w:3,d:4,h:1}}[k];
+  addBoxes([Object.assign({x:0,z:0},d)],k==="rpath"?"raised path":k)
+}
+function hintsText(){
+  const B=ed.spec.boxes,nm=b=>b.name||b.role,hero=B.filter(b=>b.hero),hint=B.filter(b=>b.hint),L=[];
+  if(hero.length)L.push("Focal objects: "+hero.map(nm).join(", ")+".");
+  hint.forEach(b=>L.push(nm(b)+": "+b.hint));return L.join(" ")
+}
+function warnings(){
+  const W=[],B=ed.spec.boxes,cam=shotCamOf(curShot()),p=fromSpec(cam).pos;let near=1e9;
+  B.forEach(b=>{if(b.locked||b.role==="ground"||b.role==="outer"||b.h<.35)return;const d=Math.max(0,Math.hypot(b.x-p[0],b.z-p[2])-Math.hypot(b.w,b.d)/2);if(d<near)near=d});
+  if(near<2)W.push("An object is only "+r3(near)+" m from the camera: it may fill or cut the frame.");
+  if(cam.dist<10&&!B.some(b=>b.hero))W.push("Close shot with no hero object marked: tick Hero on the thing the eye should land on.");
+  if(!(ed.spec.walk&&ed.spec.walk.areas.length))W.push("No walk area yet (Walk area, then Guess).");
+  return W
+}
+function warnHtml(){const w=warnings(),h=hintsText();return`<details><summary>Shot check${w.length?" ("+w.length+")":""}</summary>${w.length?w.map(t=>`<p class="hint" style="color:#ffb347">⚠ ${esc(t)}</p>`).join(""):`<p class="hint">Nothing to flag in this shot.</p>`}<div class="g"><button class="bb full" id="bedHints" title="Copy the hero and hint text to paste into a painting prompt">Copy prompt hints</button></div>${h?`<p class="hint">${esc(h)}</p>`:""}</details>`}
+function paintHtml(){const o=ed.ovOp==null?50:ed.ovOp;return`<details><summary>Last painting overlay</summary><div class="g"><label>image</label><input type="file" id="bedOvFile" accept="image/*"><label>opacity %</label><input type="number" id="bedOvOp" min="0" max="100" step="10" value="${o}"><button class="bb full" id="bedOvClear">Remove</button></div><p class="hint">Draws a painting over the frame so you can see where it drifted from the blockout.</p></details>`}
+function drawPaintOverlay(c,fr){if(!ed.ovImg)return;c.save();c.globalAlpha=(ed.ovOp==null?50:ed.ovOp)/100;c.drawImage(ed.ovImg,fr.x,fr.y,fr.w,fr.h);c.restore()}
+function bindPhase4(root){
+  root.querySelectorAll("[data-sc]").forEach(el=>el.onchange=()=>{const k=el.dataset.sc;ed.scCfg[k]=el.type==="checkbox"?(el.checked?1:0):(parseFloat(el.value)||0)});
+  root.querySelectorAll("[data-gr]").forEach(b=>b.onclick=()=>groundAct(b.dataset.gr));
+  const q=(id,fn)=>{const e=$$(id);if(e)e.onclick=fn};q("#bedScatter",scatter);
+  q("#bedHints",()=>{const t=hintsText();if(!t){say("No hero or hint text yet. Tick Hero or write a Hint on an object.");return}try{navigator.clipboard.writeText(t)}catch(e){}say("Prompt hints: "+t)});
+  const f=$$("#bedOvFile");if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;const im=new Image();im.onload=()=>{ed.ovImg=im;ed.need=true;say("Overlay on")};im.src=URL.createObjectURL(file)};
+  const o=$$("#bedOvOp");if(o)o.onchange=()=>{ed.ovOp=clamp(parseFloat(o.value)||0,0,100);ed.need=true};
+  q("#bedOvClear",()=>{ed.ovImg=null;ed.need=true})
+}
+
+function bindInsp(){
+  if(ed.walk){bindWalk();return}
+  const root=$$("#bedInsp"),tgt=i=>+i<0?ed.spec.pip:ed.spec.boxes[+i];
+  root.querySelectorAll("[data-n]").forEach(el=>el.oninput=()=>{
+    const v=parseFloat(el.value);if(!isFinite(v))return;const o=tgt(el.dataset.i);if(!o)return;hpushText(el.dataset.i+el.dataset.n);
+    const f=el.dataset.n;if(el.dataset.i==="-1"&&f==="h"){setPipH(r3(clamp(v,.3,4)));save()}else o[f]=r3(["w","d","h"].includes(f)?Math.max(.05,v):f==="y"?Math.max(0,v):v);changed(false);ed.inspDirty=false});
+  root.querySelectorAll("select[data-f],input[data-f]").forEach(el=>el.onchange=el.oninput=()=>{
+    const o=tgt(el.dataset.i),f=el.dataset.f;if(!o)return;hpushText(el.dataset.i+f);
+    if(f==="tags")o.tags=el.value.split(",").map(s=>s.trim()).filter(Boolean);
+    else if(f==="locked"||f==="hero"){if(el.checked)o[f]=true;else delete o[f]}
+    else if(f==="name"||f==="hint"){if(el.value)o[f]=el.value;else delete o[f]}
+    else o[f]=el.value;
+    changed(f==="name"||f==="role"||f==="shape");ed.inspDirty=false;if(f==="shape")ed.forceInsp=ed.inspDirty=true});
+  root.querySelectorAll("[data-d]").forEach(el=>el.oninput=()=>{
+    const v=parseFloat(el.value);if(!isFinite(v))return;const f=el.dataset.d;hpushText("d"+f);
+    eachSel(b=>{if(v===0&&f!=="top"||f==="top"&&v===(b.shape==="cone"?0:1)||f==="roughSize"&&v===1||f==="steps"&&v===5)delete b[f];else b[f]=f==="seed"||f==="steps"?Math.round(v):r3(v)});
+    changed(false);ed.inspDirty=false});
+  const ak=$$("#bedAsk");if(ak){ak.oninput=()=>{ed.askText=ak.value};ak.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();askClaude()}};
+    const sc=$$("#bedAskScene");sc.onchange=()=>{ed.askScene=sc.checked};$$("#bedAskGo").onclick=askClaude}
+  const rr=$$("#bedReroll");if(rr)rr.onclick=()=>{hpush();eachSel(b=>{b.seed=Math.floor(Math.random()*999)});changed(false);ed.forceInsp=true};
+  root.querySelectorAll("[data-c]").forEach(el=>el.onchange=()=>{const k=el.dataset.c;ed.copyCfg[k]=k==="mode"?el.value:parseFloat(el.value)||0});
+  const q=(id,fn)=>{const e=$$(id);if(e)e.onclick=fn};
+  q("#bedMakeCopies",makeCopies);q("#bedMirX",()=>mirrorCopy("x"));q("#bedMirZ",()=>mirrorCopy("z"));q("#bedVary",randomise);q("#bedGroup",groupSel);q("#bedUngroup",ungroupSel);q("#bedSaveProp",saveSelAsProp);
+  root.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>place(b.dataset.pl));
+  root.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addShape(b.dataset.add));
+  root.querySelectorAll("[data-prop]").forEach(b=>b.onclick=()=>addProp(b.dataset.prop));
+  root.querySelectorAll("[data-tag]").forEach(a=>a.onclick=e=>{e.preventDefault();const i=[...ed.sel].find(x=>x>=0),o=ed.spec.boxes[i];if(!o)return;hpush();o.tags=o.tags||[];const t=a.dataset.tag,k=o.tags.indexOf(t);if(k<0)o.tags.push(t);else o.tags.splice(k,1);changed(false);ed.forceInsp=true});
+  const pd=$$("#bedPipDef");if(pd)pd.onclick=()=>{const sh=boo().shots[curShot()-1];delete sh.pipH;save();ed.meshDirty=ed.need=true;ed.forceInsp=ed.inspDirty=true};
+  bindPhase4(root);
+  const dr=$$("#bedDrop");if(dr)dr.onclick=()=>{const b=selBoxes()[0];if(!b)return;hpush();b.y=0;changed(false);ed.forceInsp=true};
+}
+
+/* ---------- drawing ---------- */
+function frameRect(){const W=ed.W,H=ed.H;let fw=W,fh=W/ASPECT;if(fh>H){fh=H;fw=H*ASPECT}return{x:(W-fw)/2,y:(H-fh)/2,w:fw,h:fh}}
+function drawOverlay(){
+  const c=ed.octx,W=ed.W,H=ed.H;c.setTransform(ed.dpr,0,0,ed.dpr,0,0);c.clearRect(0,0,W,H);
+  const fr=frameRect();c.fillStyle="rgba(0,0,0,.35)";c.fillRect(0,0,W,fr.y);c.fillRect(0,fr.y+fr.h,W,H);c.fillRect(0,fr.y,fr.x,fr.h);c.fillRect(fr.x+fr.w,fr.y,W,fr.h);
+  c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.5;c.setLineDash([6,4]);c.strokeRect(fr.x,fr.y,fr.w,fr.h);c.setLineDash([]);
+  c.fillStyle="#fff";c.font="11px sans-serif";c.fillText("Painting frame 1344x768, field of view "+Math.round(ed.cam.fov)+"°",fr.x+6,fr.y+14);
+  drawPaintOverlay(c,fr);
+  const edge=(a,b)=>{const p=toScreen(a),q=toScreen(b);if(!p||!q)return;c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1])};
+  const outline=(b,col)=>{
+    const hw=b.w/2,hd=b.d/2,P=(lx,ly,lz)=>{const r=rotY(lx,lz,b.yaw||0);return[b.x+r[0],b.y+ly,b.z+r[1]]},k=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(q=>[P(q[0],0,q[1]),P(q[0],b.h,q[1])]);
+    c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let i=0;i<4;i++){const j=(i+1)%4;edge(k[i][0],k[j][0]);edge(k[i][1],k[j][1]);edge(k[i][0],k[i][1])}c.stroke()};
+  ed.sel.forEach(i=>{if(i>=0&&ed.spec.boxes[i])outline(ed.spec.boxes[i],"#ffb347");else if(i<0&&ed.spec.pip){const p=ed.spec.pip;outline({x:p.x,y:0,z:p.z,yaw:p.yaw||0,w:.6,d:.6,h:p.h},"#ffb347")}});
+  if(!ed.hideWalk||ed.walk){
+    const ringPath=r=>{let first=true;c.beginPath();r.forEach(p=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;if(first){c.moveTo(sc[0],sc[1]);first=false}else c.lineTo(sc[0],sc[1])});c.closePath()};
+    const w=ed.spec.walk;
+    if(w){w.areas.forEach(r=>{ringPath(r);c.fillStyle="rgba(70,200,120,.28)";c.fill();c.strokeStyle="rgba(120,255,170,.95)";c.lineWidth=2;c.stroke()});
+      w.holes.forEach(r=>{ringPath(r);c.fillStyle="rgba(230,70,60,.38)";c.fill();c.strokeStyle="rgba(255,120,110,.95)";c.lineWidth=2;c.stroke()})}
+    (ed.spec.zones||[]).forEach(z=>{ringPath(z.ring);c.fillStyle="rgba(150,90,230,.32)";c.fill();c.strokeStyle="rgba(200,160,255,.95)";c.lineWidth=2;c.setLineDash([6,4]);c.stroke();c.setLineDash([]);
+      const cx=z.ring.reduce((a,p)=>a+p[0],0)/z.ring.length,cz=z.ring.reduce((a,p)=>a+p[1],0)/z.ring.length,sc=toScreen([cx,.03,cz]),nm=(shotsAll().find(x=>x.id===z.shot)||{name:"?"}).name;
+      if(sc){c.fillStyle="#fff";c.font="12px sans-serif";c.fillText("to "+nm,sc[0]-16,sc[1])}})
+    if(ed.walk){
+      walkRings().forEach(g=>g.r.forEach((p,vi)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;const sel=ed.vsel&&ed.vsel.k===g.k&&ed.vsel.i===g.i&&ed.vsel.vi===vi;c.fillStyle=sel?"#ffb347":"#fff";c.strokeStyle="#000";c.lineWidth=1;c.beginPath();c.arc(sc[0],sc[1],sel?6:4,0,6.3);c.fill();c.stroke()}));
+      if(ed.drawing){c.strokeStyle=ed.walkTool==="hole"?"#ff8a80":"#7dffb0";c.lineWidth=2;c.beginPath();ed.drawing.forEach((p,i)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;if(i)c.lineTo(sc[0],sc[1]);else c.moveTo(sc[0],sc[1])});c.stroke();
+        ed.drawing.forEach((p,i)=>{const sc=toScreen([p[0],.03,p[1]]);if(!sc)return;c.fillStyle=i?"#fff":"#ffe14d";c.beginPath();c.arc(sc[0],sc[1],i?4:6,0,6.3);c.fill()})}
+    }
+  }
+  if(ed.hover>=0&&!ed.sel.has(ed.hover)&&ed.spec.boxes[ed.hover])outline(ed.spec.boxes[ed.hover],"rgba(255,255,255,.7)");
+}
+function resize(){
+  const v=$$("#bedView"),dpr=Math.min(2,window.devicePixelRatio||1);ed.dpr=dpr;ed.W=Math.max(100,v.clientWidth);ed.H=Math.max(100,v.clientHeight);
+  [ed.glcv,ed.ovl].forEach(c=>{c.width=Math.round(ed.W*dpr);c.height=Math.round(ed.H*dpr)});
+  const fr=frameRect();ed.sy=ed.H/fr.h;ed.need=true;
+}
+function draw(){
+  if(ed.meshDirty)buildMesh();
+  const sc=shotCam();
+  /* the depth inset is drawn first into a corner of the same GL canvas, copied out to a 2D canvas, then the main view paints over the whole canvas */
+  ed.gl.draw(ed.meshClean,{cam:fromSpec(sc),sy:1,mode:"depth",near:sc.near,far:sc.far,vp:[0,0,320,183]});
+  const px=ed.gl.read(320,183),img=ed.ictx.createImageData(320,183);
+  for(let y=0;y<183;y++)img.data.set(px.subarray((182-y)*320*4,(183-y)*320*4),y*320*4);
+  ed.ictx.putImageData(img,0,0);
+  let vn=sc.near,vf=sc.far;
+  if(ed.mode==="depth"){ /* the free camera gets its own fitted range, refreshed at most every 250 ms while you fly */
+    const now=performance.now();
+    if(!ed.vr||now-ed.vrT>250&&ed.vrKey!==JSON.stringify([ed.cam.pos.map(r3),ed.cam.yaw,ed.cam.pitch,ed.mesh.ver])){const f=fitRange(ed.cam,ed.W,ed.H,ed.sy);if(f)ed.vr=f;ed.vrT=now;ed.vrKey=JSON.stringify([ed.cam.pos.map(r3),ed.cam.yaw,ed.cam.pitch,ed.mesh.ver])}else if(ed.vrKey!==JSON.stringify([ed.cam.pos.map(r3),ed.cam.yaw,ed.cam.pitch,ed.mesh.ver]))ed.need=true;
+    if(ed.vr){vn=ed.vr.near;vf=ed.vr.far}
+  }
+  ed.gl.draw(ed.mode==="depth"?ed.meshClean:ed.mesh,{cam:ed.cam,sy:ed.sy,mode:ed.mode,near:vn,far:vf});
+  drawOverlay();
+  ed.insetCv.style.filter=ed.blur?"blur("+(ed.blur*320/1344).toFixed(2)+"px)":"";
+  const ae=document.activeElement;if(ae!==$$("#bedNear"))$$("#bedNear").value=r3(sc.near);if(ae!==$$("#bedFar"))$$("#bedFar").value=r3(sc.far);
+  refreshPanels();
+}
+function frame(t){
+  if(!ed)return;requestAnimationFrame(frame);
+  const dt=Math.min(.1,(t-(ed.last||t))/1000);ed.last=t;tick(dt);
+  if(ed.need){ed.need=false;try{draw()}catch(e){console.error(e)}}
+}
+
+/* ---------- export, import ---------- */
+function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const slug=()=>(ed.it.name||"scene").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"scene";
+function exportJson(){
+  commit();const s=boSpec(ed.it),name=slug()+".blockout.json",wp=walkPx(0);if(wp)s.walkPx=wp;
+  s.shots=shotsAll().map(sh=>{const c=shotCamOf(sh.idx),cam=fromSpec(c),o={id:sh.id,name:sh.name,camera:c,pipElevation:r3(c.pitch)};
+    if(ed.spec.pip)o.pipH=sh.idx&&sh.pipH!=null?sh.pipH:ed.spec.pip.h;const w2=walkPx(sh.idx);if(w2)o.walkPx=w2;
+    if((ed.spec.zones||[]).length)o.zonesPx=ed.spec.zones.map(z=>({id:z.id,shot:z.shot,ring:ringToPx(z.ring,cam,1344,768)})).filter(z=>z.ring.length>=3);return o});
+  s.promptHints=hintsText();
+  const txt=JSON.stringify({note:"Edited in the Map planning board 3D editor. Same boxes render.gd reads. Boxes may carry name, tags, oid and locked. pip is Pip's stand-in for this scene (x, z, yaw, h in metres); it is not drawn into depth or Godot renders. walk is the walk area on the ground in metres (areas and holes, x/z rings); walkPx is the same projected through the main shot camera into 1344x768 painting pixels. shots lists every shot (camera, pipElevation = its tilt for Pip's game camera, pipH, and walkPx and zonesPx for that camera); zones are trigger areas on the ground (metres) with the id of the shot they switch to.",specs:[s]},null,1);
+  if(typeof dlApi!=="undefined"&&dlApi){dlApi.save({filename:name,data:txt}).then(()=>say("Saved "+name)).catch(e=>{if(!(e&&e.code==="declined"))saveBlob(new Blob([txt],{type:"application/json"}),name)});return}
+  saveBlob(new Blob([txt],{type:"application/json"}),name);say("Saved "+name+" (check your downloads)")
+}
+function exportObj(){
+  if(ed.meshDirty)buildMesh();const L=["# Blockout from the Map planning board 3D editor. Y is up, metres.","o "+slug()];let n=0;
+  ed.tris.forEach(t=>{if(t.i<0)return;[t.a,t.b,t.c].forEach(v=>L.push("v "+r3(v[0])+" "+r3(v[1])+" "+r3(v[2])));L.push("f "+(n+1)+" "+(n+2)+" "+(n+3));n+=3});
+  const name=slug()+".obj";saveBlob(new Blob([L.join("\n")],{type:"text/plain"}),name);say("Saved "+name+" ("+n/3+" triangles, no Pip). Godot imports .obj files directly.")
+}
+function exportDepth(idx,quiet){
+  if(ed.meshDirty)buildMesh();idx=typeof idx==="number"?idx:curShot();
+  const sc=shotCamOf(idx),cv=document.createElement("canvas");cv.width=1344;cv.height=768;const R=mkRenderer(cv);if(!R){say("WebGL is not available here");return}
+  R.draw(ed.meshClean,{cam:fromSpec(sc),sy:1,mode:"depth",near:sc.near,far:sc.far});
+  const out=document.createElement("canvas");out.width=1344;out.height=768;const x=out.getContext("2d");if(ed.blur)x.filter="blur("+ed.blur+"px)";x.drawImage(cv,0,0);
+  out.toBlob(b=>{const nm=shotsAll()[idx].name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name=slug()+(idx?"-"+nm:"")+"-depth.png";saveBlob(b,name);say("Saved "+name+" (1344x768, nearer is whiter, no Pip"+(ed.blur?", blur "+ed.blur:"")+")")},"image/png")
+}
+async function importJson(f){
+  try{
+    const o=JSON.parse(await f.text()),list=Array.isArray(o.specs)?o.specs:o.boxes?[o]:null;if(!list||!list.length)throw 0;
+    const s=list.find(x=>x.id===ed.it.id)||list[0];if(!Array.isArray(s.boxes))throw 0;
+    hpush();ed.spec.boxes=s.boxes;if(s.pip)ed.spec.pip=s.pip;else delete ed.spec.pip;ed.sel.clear();changed(true);say("Imported "+s.boxes.length+" objects from "+f.name+(s.camera?" (the camera in the file is ignored; use Save as shot)":""))
+  }catch(e){say("That file is not a blockout JSON (a spec, or {specs:[...]}).")}
+}
+
+/* ---------- open and close ---------- */
+function open(it){
+  if(ed)close();
+  $$("#bed").classList.add("on");
+  ed={it,spec:boBase(it),sel:new Set(),hover:-2,hist:{u:[],r:[]},mode:"color",tool:"move",snapStep:.5,keys:new Set(),need:true,first:true,drag:null,look:null,meshDirty:true,listDirty:true,inspDirty:true,blur:0,
+    glcv:$$("#bedGL"),ovl:$$("#bedOvl"),insetCv:$$("#bedInset")};
+  ed.octx=ed.ovl.getContext("2d");
+  try{ed.gl=mkRenderer(ed.glcv);ed.ictx=ed.insetCv.getContext("2d")}catch(e){console.error(e);ed.gl=null}
+  if(!ed.gl){$$("#bed").classList.remove("on");ed=null;toast("This browser can't draw the 3D view (WebGL is off)");return}
+  $$("#bedTitle").textContent="Blockout: "+(it.name||"scene");
+  $$("#bedWalk").classList.remove("on");ed.shotIdx=0;refreshShotUi();resize();setView("shot");setTool("move");setMode("color");updBtns();$$("#bedSnap").value="0.5";$$("#bedBlur").value=0;
+  ed.ro=new ResizeObserver(()=>{if(ed)resize()});ed.ro.observe($$("#bedView"));
+  requestAnimationFrame(frame);
+}
+function close(){
+  if(!ed)return;ed.ro.disconnect();$$("#bed").classList.remove("on");
+  const wasEdited=!ed.first;ed=null;
+  if(wasEdited){render();renderInsp();save()}else renderInsp();
+}
+window.BED={open,close,sampleOverride:null,get state(){return ed}};
+
+/* ---------- wiring ---------- */
+document.addEventListener("keydown",onKey,true);document.addEventListener("keyup",onKey,true);
+const ovl=$$("#bedOvl");
+ovl.addEventListener("pointerdown",e=>ed&&onDown(e));ovl.addEventListener("pointermove",onMove);ovl.addEventListener("pointerup",e=>ed&&onUp(e));ovl.addEventListener("pointercancel",e=>ed&&onUp(e));
+ovl.addEventListener("wheel",e=>ed&&onWheel(e),{passive:false});ovl.addEventListener("dblclick",e=>ed&&onDbl(e));ovl.addEventListener("contextmenu",e=>e.preventDefault());
+document.querySelectorAll("#bed [data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.querySelectorAll("#bed [data-t]").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+document.querySelectorAll("#bed [data-m]").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$$("#bedSnap").onchange=e=>{ed.snapStep=+e.target.value};
+$$("#bedBlur").oninput=e=>{ed.blur=+e.target.value;ed.need=true};
+$$("#bedSaveShot").onclick=()=>saveShot();$$("#bedFit").onclick=()=>fitShotDepth();$$("#bedNear").onchange=$$("#bedFar").onchange=()=>setDepthRange();$$("#bedUndo").onclick=()=>undo();$$("#bedRedo").onclick=()=>redo();
+$$("#bedDup").onclick=()=>dup();$$("#bedDel").onclick=()=>del();$$("#bedPip").onclick=()=>addPip();$$("#bedShotSel").onchange=e=>switchShot(+e.target.value);$$("#bedShotNew").onclick=()=>newShot();$$("#bedShotDel").onclick=()=>delShot();$$("#bedShotName").onchange=e=>renameShot(e.target.value);$$("#bedWalk").onclick=()=>setWalk(!ed.walk);$$("#bedGrp").onclick=()=>selGroup();
+$$("#bedExpJson").onclick=()=>exportJson();$$("#bedExpDepth").onclick=()=>exportDepth();$$("#bedExpObj").onclick=()=>exportObj();$$("#bedExpAll").onclick=()=>shotsAll().forEach((sh,k)=>setTimeout(()=>ed&&exportDepth(sh.idx),k*400));
+$$("#bedImp").onclick=()=>$$("#bedFile").click();$$("#bedFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importJson(f);e.target.value=""};
+$$("#bedClose").onclick=()=>close();$$("#bedPvKeep").onclick=()=>pvKeep();$$("#bedPvNo").onclick=()=>pvDiscard();
+$$("#bedList").addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(!d||!ed)return;const i=+d.dataset.i;if(e.shiftKey||e.ctrlKey){if(ed.sel.has(i))ed.sel.delete(i);else ed.sel.add(i)}else ed.sel=new Set([i]);dirtyAll()});
+})();
 })();
 </script>
 </body>
