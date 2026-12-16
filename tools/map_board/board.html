@@ -952,7 +952,7 @@ function afterRemote(){
 }
 async function freshGroup(key){ // read the group's documents now, merge anything others changed
   const ids=gdocs[key]&&gdocs[key].length?gdocs[key]:[docIdOf(key)];
-  for(const d of ids){const s=await dbCol.doc(d).get();if(s.metadata&&s.metadata.fromCache&&!s.exists)continue;rdocs[d]=s.exists?s.data():null}
+  for(const d of ids){const s=await dbCol.doc(d).get();if(s.metadata&&s.metadata.fromCache&&!s.exists)continue;rdocs[d]=s.exists?thaw(s.data()):null}
   const rg=remoteGroup(key);gdocs[key]=rg.ids;
   if(!sameMaps(mapsOf(rg.g),base[key]||{items:{},links:{}}))if(mergeRemote(key,rg.g))afterRemote();
 }
@@ -982,9 +982,10 @@ async function flush(){
   }catch(e){setSync("Saved on this device only");toast("Could not save to the board: "+(e&&e.message||e))}
   saving=false;if(dirty)flush();
 }
+const thaw=o=>o==null?o:JSON.parse(JSON.stringify(o)); // db snapshots are frozen; the page edits its cards in place
 function ingest(snap,first){
   const bodies={};let idx=null,legacy=null;
-  snap.docs.forEach(d=>{const x=d.data();if(d.id==="index")idx=x;else if(d.id==="main")legacy=x;else if(x&&x.g)bodies[d.id]=x});
+  snap.docs.forEach(d=>{const x=thaw(d.data());if(d.id==="index")idx=x;else if(d.id==="main")legacy=x;else if(x&&x.g)bodies[d.id]=x});
   if(first){
     rdocs=bodies;const keys=new Set(Object.values(bodies).map(b=>b.g));
     keys.forEach(k=>{const rg=remoteGroup(k);gdocs[k]=rg.ids;base[k]=mapsOf(rg.g);rg.g.items.forEach(i=>remoteLoc[i.id]=k)});
@@ -1005,7 +1006,7 @@ function ingest(snap,first){
   }
   // later snapshots: other writers (threads, other tabs)
   snap.docChanges().forEach(c=>{
-    const id=c.doc.id,x=c.doc.exists?c.doc.data():null;
+    const id=c.doc.id,x=c.doc.exists?thaw(c.doc.data()):null;
     if(id==="index"){
       if(x&&JSON.stringify({seedv:x.seedv||1,props:x.props||{}})!==baseMeta){
         if(JSON.stringify({seedv:S.seedv||1,props:S.props||{}})===baseMeta){S.seedv=x.seedv||1;S.props=x.props||{};remoteKeys.add("*")}
