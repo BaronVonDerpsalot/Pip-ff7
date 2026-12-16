@@ -769,10 +769,17 @@ html,body,#app,#main,#stage{overflow:clip}
 .card .thumb .qlight{top:auto;bottom:8px;width:18px;height:18px}.card .thumb .qrep{top:auto;bottom:9px;left:32px}
 .qrep{position:absolute;left:30px;top:6px;font-size:11px;font-weight:700;background:#6d4fc4;color:#fff;border-radius:999px;padding:1px 7px}
 #rqRev{display:none;gap:14px;height:100%}#rqRev.on{display:flex}
-#rqRevList{width:210px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:8px}
-#rqRevList .it{flex:none;position:relative;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card)}
-#rqRevList .it.on{border-color:var(--sel)}#rqRevList img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-#rqRevList .it span.t{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rqRevList{width:330px;min-width:220px;max-width:60vw;resize:horizontal;flex:none;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+#rqRevList .it{flex:none;display:flex;gap:8px;align-items:flex-start;padding:6px;border:2px solid transparent;border-radius:10px;cursor:pointer;background:var(--card)}
+#rqRevList .it.on{border-color:var(--sel)}
+#rqRevList .it img{width:104px;flex:none;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:6px;background:#000}
+#rqRevList .txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;font-size:12px}
+#rqRevList .txt b{font-size:13px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#rqRevList .txt .mt{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;color:var(--muted)}
+#rqRevList .qlight{position:static;flex:none;width:11px;height:11px;border-width:1.5px;display:inline-block}
+.vchip{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;color:#fff;background:#6b7a88;white-space:nowrap}
+.vchip.noon{background:#2f8f6b}.vchip.depth{background:#4f7bc4}.vchip.on{background:#8a6bc4}.vchip.off{background:#b9803a}.vchip.example{background:#7d7d7d}
+#rqTop select{height:30px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 6px}
 #rqRevMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
 #rqRevMain img{max-width:100%;max-height:62vh;object-fit:contain;border-radius:10px;background:#000;align-self:flex-start}
 #rqRevMain .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -825,6 +832,8 @@ html,body,#app,#main,#stage{overflow:clip}
  <div id="rqTop">
   <strong style="font-family:var(--font-d);font-size:17px">Review queue</strong>
   <button class="mb on" data-rf="pending">Pending <span id="rqN1"></span></button><button class="mb" data-rf="accepted">Accepted <span id="rqN2"></span></button><button class="mb" data-rf="rejected">Rejected <span id="rqN3"></span></button><button class="mb" data-rf="repaint">Repaint <span id="rqN4"></span></button><button class="mb" data-rf="all">All</button>
+  <span class="sep" style="width:1px;height:22px;background:var(--line)"></span>
+  <select id="rqVar" title="Show only one variant"></select><select id="rqSort" title="Order of the list, and of Next"><option value="variant">Sort: midday first</option><option value="scene">Sort: scene A to Z</option><option value="masks">Sort: fewest masks first</option><option value="status">Sort: pending first</option><option value="new">Sort: newest first</option></select>
   <span class="sep" style="width:1px;height:22px;background:var(--line)"></span>
   <button class="mb on" data-rv="review" title="One at a time: A accept, R reject, F repaint, arrows move">Review</button><button class="mb" data-rv="grid">Grid</button>
   <span class="sp"></span>
@@ -3639,12 +3648,19 @@ $$("#mskRep").onclick=async()=>{const id=M.job&&M.job.qid;if(!id)return;const d=
 /* A queue entry is one candidate painting (collection "queue", one document each; a thread can write and read them):
    title, scene, sceneId, shot, status "pending"|"accepted"|"rejected", repaint (true/false), note, painting/thumb/gallery/depth (asset ids),
    w, h, created, objects [{id,name,tags,flag}], masks {objectId:{asset,groundY,depth,...}} */
-const Q={db:null,assets:null,list:[],filter:"pending",view:"review",rev:null,
+const VAR={noon:{l:"Midday",r:0},depth:{l:"Depth-only 0.7",r:1},on:{l:"Colour, cobbles ON",r:2},off:{l:"Colour, cobbles OFF",r:3},example:{l:"Example / test",r:4}};
+const varOf=d=>{const m=/^wick-.+-(noon|depth|on|off)$/.exec(d.id);return m?m[1]:"example"};
+const maskN=d=>Object.keys(d.masks||{}).length,flagN=d=>(d.objects||[]).filter(o=>o.flag).length;
+const Q={db:null,assets:null,list:[],filter:"pending",view:"review",rev:null,vf:"all",sort:"variant",
   byId(id){return this.list.find(d=>d.id===id)},
-  sorted(){return this.list.slice().sort((a,b)=>(a.created||0)-(b.created||0))},
+  inVar(d){return this.vf==="all"||varOf(d)===this.vf},
+  sorted(){const nm=d=>(d.scene||d.title||d.id).toLowerCase(),rk=d=>VAR[varOf(d)].r,sr={pending:0,rejected:1,accepted:2},cr=(a,b)=>(a.created||0)-(b.created||0);
+    const f={variant:(a,b)=>rk(a)-rk(b)||nm(a).localeCompare(nm(b))||cr(a,b),scene:(a,b)=>nm(a).localeCompare(nm(b))||rk(a)-rk(b)||cr(a,b),masks:(a,b)=>maskN(a)-maskN(b)||rk(a)-rk(b)||nm(a).localeCompare(nm(b)),
+      status:(a,b)=>sr[this.statusOf(a)]-sr[this.statusOf(b)]||rk(a)-rk(b)||nm(a).localeCompare(nm(b)),new:(a,b)=>-cr(a,b)}[this.sort]||cr;
+    return this.list.slice().sort(f)},
   statusOf(d){return d.status==="accepted"||d.status==="rejected"?d.status:"pending"},
-  shown(){const f=this.filter;return this.sorted().filter(d=>f==="all"||(f==="repaint"?d.repaint:this.statusOf(d)===f))},
-  nextPending(afterId){const s=this.sorted().filter(d=>this.statusOf(d)==="pending"||d.id===afterId),i=s.findIndex(d=>d.id===afterId);
+  shown(){const f=this.filter;return this.sorted().filter(d=>this.inVar(d)&&(f==="all"||(f==="repaint"?d.repaint:this.statusOf(d)===f)))},
+  nextPending(afterId){const s=this.sorted().filter(d=>this.inVar(d)&&(this.statusOf(d)==="pending"||d.id===afterId)),i=s.findIndex(d=>d.id===afterId);
     const rest=s.slice(i+1).concat(s.slice(0,Math.max(i,0))).filter(d=>d.id!==afterId&&this.statusOf(d)==="pending");return rest[0]||null},
   forScene(sid){const L=this.list.filter(d=>d.sceneId===sid);if(!L.length)return null;const rank={accepted:0,pending:1,rejected:2};
     L.sort((a,b)=>rank[this.statusOf(a)]-rank[this.statusOf(b)]||(b.created||0)-(a.created||0));const d=L[0];return{status:this.statusOf(d),repaint:!!d.repaint,thumb:urlOf(d,"thumb")||urlOf(d,"painting"),id:d.id}},
@@ -3669,10 +3685,11 @@ function sceneOptions(sel){
 }
 const stOf=d=>Q.statusOf(d);
 function renderQ(){
-  const cnt=s=>Q.list.filter(d=>stOf(d)===s).length,np=cnt("pending");
-  try{$$("#qCount").textContent=np?String(np):"";$$("#rqN1").textContent=np;$$("#rqN2").textContent=cnt("accepted");$$("#rqN3").textContent=cnt("rejected");$$("#rqN4").textContent=Q.list.filter(d=>d.repaint).length}catch(e){}
+  const cnt=s=>Q.list.filter(d=>stOf(d)===s&&Q.inVar(d)).length,np=Q.list.filter(d=>stOf(d)==="pending").length,npv=cnt("pending");
+  try{$$("#qCount").textContent=np?String(np):"";$$("#rqN1").textContent=npv;$$("#rqN2").textContent=cnt("accepted");$$("#rqN3").textContent=cnt("rejected");$$("#rqN4").textContent=Q.list.filter(d=>d.repaint&&Q.inVar(d)).length}catch(e){}
   try{if(window.__board&&window.__board.render)window.__board.render()}catch(e){}
   if(!$$("#rq").classList.contains("on"))return;
+  {const vs=$$("#rqVar"),cn=k=>Q.list.filter(d=>k==="all"||varOf(d)===k).length;vs.innerHTML=`<option value="all">All variants (${cn("all")})</option>`+Object.keys(VAR).map(k=>`<option value="${k}"${cn(k)?"":" disabled"}>${VAR[k].l} (${cn(k)})</option>`).join("");vs.value=Q.vf;$$("#rqSort").value=Q.sort}
   const L=Q.shown();$A("#rq [data-rf]").forEach(b=>b.classList.toggle("on",b.dataset.rf===Q.filter));$A("#rq [data-rv]").forEach(b=>b.classList.toggle("on",b.dataset.rv===Q.view));
   const rev=Q.view==="review";$$("#rqRev").classList.toggle("on",rev);$$("#rqGrid").style.display=rev?"none":"";
   $$("#rqEmpty").innerHTML=L.length?"":(Q.list.length?"Nothing here.":"No paintings in the queue yet.<br>After an art run, Claude adds the candidates here. You can also add paintings yourself with <b>Add paintings…</b>.");
@@ -3681,14 +3698,14 @@ function renderQ(){
   $$("#rqGrid").innerHTML=L.map(d=>{const nm=Object.keys(d.masks||{}).length,st=stOf(d);return`<div class="rqc" data-id="${esc(d.id)}">
    <div style="position:relative"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt="${esc(d.title)}" data-act="review"><span class="qlight ${st}" title="${st}"></span>${d.repaint?`<span class="qrep">repaint</span>`:""}</div>
    <div class="in"><div class="row"><h3 style="flex:1">${esc(d.title||d.id)}</h3><span class="chip ${st}">${st}</span></div>
-   <div class="row" style="font-size:12px;color:var(--muted)">${nm} mask${nm===1?"":"s"}${d.scene?" · "+esc(d.scene):""}</div>
+   <div class="row" style="font-size:12px;color:var(--muted)"><span class="vchip ${varOf(d)}">${VAR[varOf(d)].l}</span>${nm} mask${nm===1?"":"s"}${flagN(d)?", "+flagN(d)+" flagged":""}${d.scene?" · "+esc(d.scene):""}</div>
    <div class="row"><select data-act="scene" title="Blockout scene: gives silhouettes, and the scene card shows this painting">${sceneOptions(d.sceneId)}</select></div>
    <div class="row"><input data-act="note" placeholder="Note" value="${esc(d.note||"")}"></div>
    <div class="row"><button class="mb pri" data-act="open">Fix</button>${st==="accepted"?`<button class="mb" data-act="pend">Back to pending</button>`:`<button class="mb" data-act="accept">Accept</button>`}${st==="rejected"?"":`<button class="mb" data-act="reject">Reject</button>`}<button class="mb${d.repaint?" on":""}" data-act="repaint">Repaint</button></div></div></div>`}).join("")}
 }
 function renderRev(L){
   if(!L.find(d=>d.id===Q.rev))Q.rev=L[0]?L[0].id:null;
-  const lst=$$("#rqRevList"),st0=lst.scrollTop;lst.innerHTML=L.map(d=>`<div class="it${d.id===Q.rev?" on":""}" data-rid="${esc(d.id)}"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt=""><span class="qlight ${stOf(d)}"></span><span class="t">${esc(d.title||d.id)}</span></div>`).join("");
+  const lst=$$("#rqRevList"),st0=lst.scrollTop;lst.innerHTML=L.map(d=>{const v=varOf(d),nm=maskN(d),fl=flagN(d),st=stOf(d);return`<div class="it${d.id===Q.rev?" on":""}" data-rid="${esc(d.id)}" title="${esc((d.title||d.id)+" ("+d.id+")")}"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt=""><div class="txt"><b>${esc(d.title||d.id)}</b><span class="mt"><span class="vchip ${v}">${VAR[v].l}</span></span><span class="mt"><span class="qlight ${st}"></span><span>${st}</span><span>·</span><span${nm?"":' style="opacity:.7"'}>${nm} mask${nm===1?"":"s"}${fl?", "+fl+" flagged":""}</span>${d.repaint?'<span class="vchip" style="background:#6d4fc4">repaint</span>':""}</span></div></div>`}).join("");
   lst.scrollTop=st0;const sel=lst.querySelector(".it.on");if(sel)sel.scrollIntoView({block:"nearest"});
   const d=Q.byId(Q.rev),box=$$("#rqRevMain");if(!d||!L.length){box.innerHTML="";return}
   const nm=Object.keys(d.masks||{}).length,st=stOf(d),i=L.findIndex(x=>x.id===d.id);
@@ -3728,6 +3745,7 @@ $$("#rqGrid").addEventListener("change",async e=>{
 });
 $A("#rq [data-rf]").forEach(b=>b.onclick=()=>{Q.filter=b.dataset.rf;renderQ()});
 $A("#rq [data-rv]").forEach(b=>b.onclick=()=>{Q.view=b.dataset.rv;renderQ()});
+$$("#rqVar").onchange=e=>{Q.vf=e.target.value;renderQ()};$$("#rqSort").onchange=e=>{Q.sort=e.target.value;renderQ()};
 $$("#rqClose").onclick=()=>$$("#rq").classList.remove("on");
 $$("#rqAdd").onclick=()=>$$("#rqFile").click();
 $$("#rqFile").onchange=async e=>{
