@@ -1,11 +1,11 @@
-import json, numpy as np
+import json, os, sys, numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from index_decode import load_index
 OCC = {"wall","roof","stall","awning","post","trunk","canopy","stone","barrel","crate","lamp","fence"}
 def load(scene_dir, spec_path):
     spec = json.load(open(spec_path))["specs"][0]
-    idx = np.asarray(Image.open(scene_dir + "/index.png").convert("RGB")).astype(int)
-    k = idx[..., 0] + 256 * idx[..., 1]
-    meta = json.load(open(scene_dir + "/index.json"))
+    k, meta = load_index(scene_dir)
     boxes = spec["boxes"]  # meta k-1 aligned with boxes (no kenney skips)
     assert len(meta) == len(boxes)
     items = [(m["k"], b) for m, b in zip(meta, boxes) if b["role"] in OCC]

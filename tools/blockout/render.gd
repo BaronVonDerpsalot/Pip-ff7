@@ -154,15 +154,18 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 		m.albedo_color = Color.from_hsv(float(h % 997) / 997.0, 0.6, 0.5 + float((h >> 10) % 5) / 10.0)
 		meshes[k].material_override = m
 	await _grab(sv, out_dir.path_join("id.png"))
-	# index.png: piece k (1-based, in spec order) drawn as colour (k & 255, k >> 8, 0), exact, for per-object silhouettes;
-	# index.json lists oid and role per k (the occlusion pilot reads these).
+	# index.png: piece k (1-based, in spec order) drawn as an unshaded colour, for per-object silhouettes. Dark colours do not survive the
+	# compatibility renderer's 8-bit linear buffer (pieces 1-12 merged, 2026-12-16), so the colours are kept above 128 and index.json lists
+	# the exact colour of every k with its oid and role; decode by nearest colour (tools/blockout/pilot/groups.py).
 	var index_list: Array = []
 	for k in meshes.size():
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color8((k + 1) & 255, (k + 1) >> 8, 0)
+		var cr := 128 + 3 * (k % 40)
+		var cg := 128 + 3 * (k / 40)
+		m.albedo_color = Color8(cr, cg, 128)
 		meshes[k].material_override = m
-		index_list.append({"k": k + 1, "role": roles[k], "oid": piece_oids[k]})
+		index_list.append({"k": k + 1, "role": roles[k], "oid": piece_oids[k], "color": [cr, cg, 128]})
 	await _grab(sv, out_dir.path_join("index.png"))
 	var jf := FileAccess.open(out_dir.path_join("index.json"), FileAccess.WRITE)
 	jf.store_string(JSON.stringify(index_list))

@@ -52,6 +52,10 @@ case('J','Far houses','three houses about 40 m away; Pip in front of a door',[-3
 # K near barrel and L lamp
 B('barrel','cyl',3.2,11,.9,.9,.95,case='K'); case('K','Near barrel','the closest object, about 13 m',[3.2,10.0],[3.2,12.6])
 B('lamp','cyl',-0.5,8,.2,.2,3.0,case='L'); B('lamp','cyl',-0.5,8,.6,.6,.45,y=2.9,case='L'); case('L','Lamp post','thin post with a lantern; Pip behind it',[-0.5,7.2],[-0.5,9.4])
+for b in boxes:   # which object a box belongs to: the case, except fence segments, lamp posts and houses are one object each
+    c = b.get('case')
+    if not c: continue
+    b['obj'] = c + (str(round(b['x'])) if (c == 'J' or (c == 'E')) else '')
 spec = dict(base, id='stress1', name='Stress Yard', boxes=boxes, exits=[])
 json.dump({'district':'Stress','note':'stress-test scene for hiding Pip','specs':[spec]}, open(out + '/spec.json','w'))
 json.dump(cases, open(out + '/cases.json','w'), indent=1)
