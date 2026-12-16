@@ -939,7 +939,7 @@ function fillCard(el,it,ord){
   const seed=it.seed&&SEEDLBL[it.seed]?`<span class="seed ${it.seed}" title="${it.seed==="repo"?"Seeded from the repo docs and screen links":it.seed==="call"?"Seeded from what was agreed on the call":"Placeholder to rename and fill in"}">${SEEDLBL[it.seed]}</span>`:"";
   const handle=`<div class="handle" data-handle="1" title="Drag to another card to add an exit"></div>`;
   const out=Object.values(S.links).filter(l=>(l.a===it.id||l.b===it.id)&&S.items[otherEnd(l,it.id)]&&S.items[otherEnd(l,it.id)].parent!==it.parent).length;
-  const xchip=out?`<span class="xchip" title="Exits to other places">&#8599; ${out} elsewhere</span>`:"";
+  const xchip=(out?`<span class="xchip" title="Exits to scenes in other districts">&#8599; ${out} to other district${out===1?"":"s"}</span>`:"")+(it.overworld?`<span class="xchip" title="A road to the 3D overworld">&#127757; overworld (${({main:"main road",second:"second road",in:"in",out:"out",both:"in and out"})[it.overworld]||"road"})</span>`:"");
   if(it.type==="scene"){
     const qd=window.PIPQ?PIPQ.forScene(it.id):null,img=qd&&qd.thumb?qd.thumb:imgSrc(it);
     el.innerHTML=`<div class="thumb">${img?`<img src="${esc(img)}" alt="">`:`${boThumb(it)}`}${qd?`<span class="qlight ${qd.status}" title="Painting ${qd.status}${qd.repaint?", flagged for repaint":""}"></span>${qd.repaint?`<span class="qrep">repaint</span>`:""}`:""}${seed}${it.central?`<b class="star">Centre</b>`:""}${ord?`<i class="ord">${ord}</i>`:""}</div>
