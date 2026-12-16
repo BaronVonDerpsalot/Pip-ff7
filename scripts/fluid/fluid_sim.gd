@@ -165,5 +165,6 @@ func _process(delta: float) -> void:
 		adv.set_shader_parameter("water_mask", water_mask)
 		dye.set_shader_parameter("water_mask", water_mask)
 	dye.set_shader_parameter("dt", dt)
+	dye.set_shader_parameter("dt_decay", 1.0 / 60.0)
 	dye.set_shader_parameter("dissipation", dissipation)
 	dye.set_shader_parameter("aspect", aspect)

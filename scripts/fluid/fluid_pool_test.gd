@@ -17,11 +17,12 @@ var stage: Control
 var water: ColorRect
 var jet: Sprite2D
 var painting: Image
-var foam_amount := 0.5
-var foam_push := 90.0
+var foam_amount := 0.22
+var foam_push := 25.0
 var wake_size := 0.04
 var wader_on := true
 var _t := 0.0
+var _emit := 0.0
 var _panel: VBoxContainer
 var _shot := ""
 
@@ -37,10 +38,12 @@ func _ready() -> void:
 	sim.pressure_iters = 14
 	sim.palette = 3
 	sim.palette_rate = 0.0
-	sim.dissipation = 0.9
+	sim.dissipation = 1.5
 	sim.viscosity = 0.05
 	sim.damping = 0.5
 	sim.splat_radius = 0.02
+	sim.time_scale = 0.2      # calm by default; the slider goes down to 0.02
+	sim.vorticity = 12.0
 	sim.water_mask = _make_mask(sim.sim_res)
 	add_child(sim)
 	water = ColorRect.new()
@@ -99,8 +102,12 @@ func _process(delta: float) -> void:
 	jet.frame = int(Time.get_ticks_msec() / 1000.0 * 24.0) % 48
 	sim.aspect = 1.0
 	var k := sim.sim_res / 128.0
-	# foam where the jets land
-	for i in 3:
+	# foam where the jets land. Density per sim second stays the same at any speed: spawn in
+	# proportion to the speed.
+	var rate := clampf(sim.time_scale / 0.3, 0.05, 3.0)
+	_emit += 3.0 * rate
+	while _emit >= 1.0:
+		_emit -= 1.0
 		var a := randf() * TAU
 		var r := LAND_R * randf_range(0.85, 1.15)
 		var dir := Vector2(cos(a), sin(a))
@@ -110,7 +117,7 @@ func _process(delta: float) -> void:
 		var ang := _t * 0.45
 		var pos := Vector2(cos(ang), sin(ang)) * 215.0
 		var tangent := Vector2(-sin(ang), cos(ang))
-		sim.splat(_ground_to_uv(pos), tangent * 70.0 * k, Color(1, 1, 1), 0.3, wake_size)
+		sim.splat(_ground_to_uv(pos), tangent * 20.0 * k, Color(1, 1, 1), 0.3 * minf(rate, 1.0), wake_size)
 	var m := water.material as ShaderMaterial
 	m.set_shader_parameter("texel", Vector2.ONE / sim.sim_res)
 
@@ -118,11 +125,14 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		var local := stage.get_local_mouse_position()
 		var rel := (e as InputEventMouseMotion).relative / stage.scale.x
-		sim.splat(_ground_to_uv(_stage_to_ground(local)), Vector2(rel.x, rel.y / SQUASH) * 3.0 * (sim.sim_res / 128.0),
+		sim.splat(_ground_to_uv(_stage_to_ground(local)), Vector2(rel.x, rel.y / SQUASH) * 1.0 * (sim.sim_res / 128.0),
 				Color(1, 1, 1), 0.4, wake_size)
 	elif e is InputEventKey and e.pressed:
 		if e.keycode == KEY_W:
 			wader_on = not wader_on
+		elif e.keycode == KEY_S:
+			var mm := water.material as ShaderMaterial
+			mm.set_shader_parameter("streaks_on", not bool(mm.get_shader_parameter("streaks_on")))
 		elif e.keycode == KEY_TAB:
 			_panel.get_parent().visible = not _panel.get_parent().visible
 
@@ -149,9 +159,34 @@ func _build_panel() -> void:
 	_slider("Viscosity", 0.0, 0.5, 0.005, sim.viscosity, func(x: float) -> void: sim.viscosity = x)
 	_slider("Dissipation", 0.0, 3.0, 0.02, sim.dissipation, func(x: float) -> void: sim.dissipation = x)
 	_slider("Wake size", 0.01, 0.08, 0.002, wake_size, func(x: float) -> void: wake_size = x)
-	_slider("Speed", 0.2, 2.0, 0.05, 1.0, func(x: float) -> void: sim.time_scale = x)
+	_slider("Speed", 0.02, 1.0, 0.01, sim.time_scale, func(x: float) -> void: sim.time_scale = x)
 	_slider("Ink outline", 0.0, 1.0, 0.02, 0.35, func(x: float) -> void:
 		(water.material as ShaderMaterial).set_shader_parameter("ink", x))
+	_build_streak_panel()
+
+func _streak(name: String, v: Variant) -> void:
+	(water.material as ShaderMaterial).set_shader_parameter(name, v)
+
+func _streak_slider(label: String, uniform_name: String, lo: float, hi: float, step: float, value: float) -> void:
+	_slider(label, lo, hi, step, value, func(x: float) -> void: _streak(uniform_name, x))
+
+func _build_streak_panel() -> void:
+	var sep := HSeparator.new(); _panel.add_child(sep)
+	var tog := CheckButton.new(); tog.text = "Radiating streaks (S)"; tog.button_pressed = true
+	tog.toggled.connect(func(on: bool) -> void: _streak("streaks_on", on))
+	_panel.add_child(tog)
+	var row := HBoxContainer.new(); _panel.add_child(row)
+	var cl := Label.new(); cl.text = "Streak colour"; cl.custom_minimum_size = Vector2(120, 0); row.add_child(cl)
+	var cp := ColorPickerButton.new(); cp.color = Color(1.0, 0.88, 0.5); cp.custom_minimum_size = Vector2(120, 26)
+	cp.color_changed.connect(func(c: Color) -> void: _streak("streak_color", c))
+	row.add_child(cp)
+	_streak_slider("Streak count", "streak_count", 4, 48, 1, 24)
+	_streak_slider("Streak speed", "streak_speed", 10.0, 200.0, 1.0, 70.0)
+	_streak_slider("Streak width", "streak_width", 1.0, 12.0, 0.1, 5.0)
+	_streak_slider("Streak length", "streak_length", 20.0, 200.0, 1.0, 120.0)
+	_streak_slider("Streak fade", "streak_fade", 0.0, 0.01, 0.0002, 0.004)
+	_streak_slider("Sideways sweep", "streak_curl", -0.01, 0.01, 0.0002, 0.003)
+	_streak_slider("Streak opacity", "streak_opacity", 0.0, 1.0, 0.02, 0.9)
 
 func _auto_shots() -> void:
 	for i in 4:
