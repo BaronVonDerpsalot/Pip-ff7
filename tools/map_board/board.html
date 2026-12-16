@@ -715,7 +715,7 @@ html,body,#app,#main,#stage{overflow:clip}
  <div id="mskBody">
   <div id="mskList"><label id="mskOnly" style="display:none;padding:6px 8px;border-bottom:1px solid var(--line);font-size:12px"><input type="checkbox" id="mskOnlyCb"> Only flagged (⚑)</label><div id="mskObjs"></div><div id="mskAdd"><input id="mskNew" placeholder="Free mask name" aria-label="Free mask name"><button class="mb" id="mskNewB">+ Add</button></div></div>
   <div id="mskView"><canvas id="mskCv"></canvas>
-   <div id="mskHelp"><b>Keys</b><br><kbd>W</kbd> wand <kbd>B</kbd> brush <kbd>E</kbd> eraser <kbd>P</kbd> Pip<br><kbd>Shift</kbd>+click add, <kbd>Alt</kbd>+click subtract<br><kbd>[</kbd> <kbd>]</kbd> brush size, <kbd>Space</kbd>+drag or middle-drag pans, wheel zooms<br><kbd>I</kbd> start from the blockout silhouette<br><kbd>S</kbd> snap to edges, <kbd>G</kbd> grow, <kbd>Shift+G</kbd> shrink, <kbd>F</kbd> fill holes, <kbd>Shift+I</kbd> invert<br><kbd>Ctrl+D</kbd> clear, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Shift+Z</kbd> redo<br><kbd>M</kbd> mask, <kbd>X</kbd> edges, <kbd>D</kbd> depth edges, <kbd>O</kbd> outline, <kbd>V</kbd> Pip preview<br><kbd>Tab</kbd> next object, <kbd>0</kbd> fit, <kbd>1</kbd> 100%, <kbd>Enter</kbd> save, <kbd>Esc</kbd> back</div>
+   <div id="mskHelp"><b>Keys</b><br><kbd>W</kbd> wand <kbd>B</kbd> brush <kbd>E</kbd> eraser <kbd>P</kbd> Pip<br><kbd>Shift</kbd>+click add, <kbd>Alt</kbd>+click subtract<br><kbd>[</kbd> <kbd>]</kbd> brush size, <kbd>Space</kbd>+drag or middle-drag pans, wheel zooms<br><kbd>I</kbd> start from the blockout silhouette<br><kbd>Q</kbd> grow to edges (repeat), <kbd>S</kbd> snap to edges, <kbd>G</kbd> grow, <kbd>Shift+G</kbd> shrink, <kbd>F</kbd> fill holes, <kbd>Shift+I</kbd> invert<br><kbd>Ctrl+D</kbd> clear, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Shift+Z</kbd> redo<br><kbd>M</kbd> mask, <kbd>X</kbd> edges, <kbd>D</kbd> depth edges, <kbd>O</kbd> outline, <kbd>V</kbd> Pip preview<br><kbd>Tab</kbd> next object, <kbd>0</kbd> fit, <kbd>1</kbd> 100%, <kbd>Enter</kbd> save, <kbd>Esc</kbd> back</div>
   </div>
   <div id="mskInsp"></div>
  </div>
@@ -2684,7 +2684,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const HUES=[[255,60,70],[60,160,255],[255,190,40],[90,210,110],[200,90,255],[40,220,220],[255,120,40],[230,90,170]];
 const M={on:false,job:null,pc:null,px:null,grad:null,dgrad:null,depth:null,objs:[],cur:null,tool:"wand",mode:"replace",view:{k:1,x:0,y:0},
-  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,smartEdge:55,reach:3,coarse:0,palK:.75,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,pipH:150},
+  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,pipH:150},
   show:{mask:true,edges:false,depth:false,sil:true,pip:false},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
 window.MSK_ON=false;
 const say=t=>{$$("#mskMsg").textContent=t};
@@ -2797,7 +2797,7 @@ function wandSel(o,sx,sy){
    within the tolerance of the colour there, stopping at strong painting edges, within a reach of a few brush radii. The stroke unites the regions. */
 const vis=new Uint32Array(N);let visGen=0;
 function smartRegion(cx,cy,o){
-  const c=M.cfg,px=M.px,G=c.coarse?gradS():gradC(),r=c.brush/2,reach=Math.max(r+1,r*c.reach),reach2=reach*reach,core2=r*r*.36,t=c.tol*2.2*(c.palK||1),t2=t*t,E=c.smartEdge;
+  const c=M.cfg,px=M.px,G=c.coarse?gradS():gradC(),r=c.brush/2,reach=Math.max(r+1,r*c.reach),reach2=reach*reach,core2=r*r*.36,t=(c.stol||c.tol)*2.2*(c.palK||1),t2=t*t,E=c.smartEdge;
   const lim=o?limitMask(o):null;cx=Math.round(cx);cy=Math.round(cy);if(cx<0||cy<0||cx>=W||cy>=H)return[];
   /* the colours under the brush, not one average: a textured surface (cobbles, leaves) has several tones, and pixels near any of them count */
   const pal=[],step=Math.max(1,Math.round(r*.5/2));
@@ -2828,6 +2828,29 @@ function stroke(o,x0,y0,x1,y1,add,smart){
   for(let k=0;k<=n;k++)stamp(o,x0+(x1-x0)*k/n,y0+(y1-y0)*k/n,add,smart);
 }
 
+/* the mortar lines of cobbles and the like leave pin-holes in a smart selection; close the small ones */
+function fillSmallHoles(m,maxA){
+  const lab=new Uint8Array(N),st=new Int32Array(N);let filled=0;
+  for(let s=0;s<N;s++){if(m[s]||lab[s])continue;let sp=0,cnt=0,border=false;const comp=[];lab[s]=1;st[sp++]=s;
+    while(sp){const i=st[--sp];comp.push(i);cnt++;const x=i%W,y=(i/W)|0;if(x===0||y===0||x===W-1||y===H-1)border=true;
+      if(x>0&&!m[i-1]&&!lab[i-1]){lab[i-1]=1;st[sp++]=i-1}if(x<W-1&&!m[i+1]&&!lab[i+1]){lab[i+1]=1;st[sp++]=i+1}
+      if(y>0&&!m[i-W]&&!lab[i-W]){lab[i-W]=1;st[sp++]=i-W}if(y<H-1&&!m[i+W]&&!lab[i+W]){lab[i+W]=1;st[sp++]=i+W}}
+    if(!border&&cnt<=maxA){for(let k=0;k<comp.length;k++)m[comp[k]]=255;filled+=cnt}}
+  return filled;
+}
+/* Grow to edges: spreads the selection outwards, step by step, over pixels close to the colours already selected, and stops at painting edges. Repeatable. */
+function growEdges(o){
+  const m=mk(o),c=M.cfg;let n=0;for(let i=0;i<N;i++)if(m[i])n++;if(!n){say("Select something first");return 0}
+  const pal=[],stride=Math.max(1,Math.floor(n/48));let k=0;const px=M.px;for(let i=0;i<N;i++)if(m[i]){if(k++%stride===0){pal.push(px[i*4],px[i*4+1],px[i*4+2])}}
+  const G=c.coarse?gradS():gradC(),E=c.smartEdge,t=(c.stol||c.tol)*2.2*.85,t2=t*t,lim=limitMask(o);visGen++;
+  let fr=[];for(let i=0;i<N;i++)if(m[i]){const x=i%W;if((x>0&&!m[i-1])||(x<W-1&&!m[i+1])||(i>=W&&!m[i-W])||(i<N-W&&!m[i+W]))fr.push(i)}
+  histPush(o);let added=0;
+  const tryAdd=(q,nx)=>{if(m[q]||vis[q]===visGen)return;vis[q]=visGen;if(G[q]>E)return;if(lim&&!lim[q])return;const j=q*4,pr=px[j],pg=px[j+1],pb=px[j+2];
+    for(let p=0;p<pal.length;p+=3){const a=pr-pal[p],b2=pg-pal[p+1],c2=pb-pal[p+2];if(a*a+b2*b2+c2*c2<=t2){m[q]=255;nx.push(q);added++;return}}};
+  for(let s=0;s<Math.max(1,c.growStep);s++){const nx=[];for(let f=0;f<fr.length;f++){const i=fr[f],x=i%W,up=i>=W,dn=i<N-W;if(x>0){tryAdd(i-1,nx);if(up)tryAdd(i-W-1,nx);if(dn)tryAdd(i+W-1,nx)}if(x<W-1){tryAdd(i+1,nx);if(up)tryAdd(i-W+1,nx);if(dn)tryAdd(i+W+1,nx)}if(up)tryAdd(i-W,nx);if(dn)tryAdd(i+W,nx)}fr=nx;if(!fr.length)break}
+  fillSmallHoles(m,600);touch(o);persist(o);buildList();upd();
+  say(added?"Grew by "+added+" px. Press Q again to keep going; raise Brush tolerance or Edge stop if it stops too soon.":"Nothing more to grow: edges or colour stop it. Raise Brush tolerance or Edge stop.");return added;
+}
 /* ---------- snap to edges: marker watershed on the edge strength, in a band round the outline ---------- */
 function snapEdges(o){
   const m=mk(o);let R=M.cfg.snapR;let area0=0;for(let i=0;i<N;i++)if(m[i])area0++;if(!area0){say("Nothing to snap: select something first");return}
@@ -2917,13 +2940,16 @@ function buildInsp(){
    ${slider("brush","Size px",2,200,1)}
    <label title="Like Photoshop's Quick Selection: the brush grows the selection over the similar-coloured shape under it and stops at edges">Smart brush (snaps to shapes)</label><input type="checkbox" data-c="smart" ${M.cfg.smart?"checked":""}>
    ${slider("smartEdge","Edge stop",5,200,5,"Lower stops at fainter edges. Higher lets the selection cross them")}
-   ${slider("reach","Reach (× brush radius)",1,6,.5,"How far from the brush the selection may grow")}
-  </div><p class="hint">Paint along inside the object: the selection grows over what is the same colour (wand tolerance) and stops at edges. A cyan preview shows what a click would add. Alt or the Eraser removes. Untick for a plain round brush.</p></details>
+   ${slider("stol","Brush tolerance",5,100,1,"How different a colour may be from the colours under the brush. The wand has its own tolerance")}
+   ${slider("reach","Reach (× brush radius)",1,12,.5,"How far from the brush the selection may grow. Grows with the brush size")}
+  </div><p class="hint">Paint along inside the object: the selection grows over what is the same colour (Brush tolerance) and stops at edges. Then press Q (Grow to edges) as often as you like to keep expanding until edges or colour stop it. A cyan preview shows what a click would add. Alt or the Eraser removes. Untick for a plain round brush.</p></details>
   <details open><summary>Selection</summary><div class="g">
    <button class="mb full" data-a="sil" title="I">Start from blockout silhouette</button>
    ${num("snapR","Snap radius px",1)}${num("snapK","Edge stickiness",1,"Higher keeps the outline you drew, lower follows edges harder")}
    <button class="mb full" data-a="snap" title="S">Snap to edges</button>
    ${num("grow","Grow / shrink px",1)}
+   <button class="mb full" data-a="growedge" title="Q: spread the selection over similar colour until edges stop it. Repeat as needed">Grow to edges (Q)</button>
+   ${num("growStep","Grow to edges: px per press",5)}
    <button class="mb" data-a="grow" title="G">Grow</button><button class="mb" data-a="shrink" title="Shift+G">Shrink</button>
    <button class="mb" data-a="holes" title="F">Fill holes</button><button class="mb" data-a="smooth">Smooth</button>
    <button class="mb" data-a="invert" title="Shift+I">Invert</button><button class="mb" data-a="clear" title="Ctrl+D">Clear</button>
@@ -2964,6 +2990,7 @@ function act(a){
   if(a==="sil"){const s=silOf(o);if(!s){say("This object has no blockout silhouette");return}histPush(o);combine(o,s,M.mode==="replace"?"replace":M.mode);say("Started from the blockout silhouette. Refine it with the wand and brush, then Snap to edges.")}
   else if(a==="snap"){snapEdges(o);buildList();return}
   else if(a==="grow"||a==="shrink"){if(!area(o)){say("Nothing selected");return}histPush(o);const r=Math.max(1,M.cfg.grow);m.set(a==="grow"?dilate(m,r):erode(m,r));say((a==="grow"?"Grew":"Shrank")+" by "+r+" px")}
+  else if(a==="growedge"){growEdges(o);return}
   else if(a==="holes"){histPush(o);const n=fillHoles(m);say("Filled "+n+" hole pixels")}
   else if(a==="smooth"){if(!area(o))return;histPush(o);const b=boxBlur(m,3);for(let i=0;i<N;i++)m[i]=b[i]>=128?255:0;say("Smoothed")}
   else if(a==="invert"){histPush(o);for(let i=0;i<N;i++)m[i]=255-m[i];say("Inverted")}
@@ -3061,7 +3088,7 @@ cv.addEventListener("pointermove",e=>{
   else if(d.k==="gy"&&M.cur){M.cur.groundY=Math.round(clamp(iy,0,H-1));need()}
   else if(d.k==="brush"&&M.cur){stroke(M.cur,d.lx,d.ly,ix,iy,d.add,d.seed);d.lx=ix;d.ly=iy;touch(M.cur)}
 });
-function endDrag(){const d=M.drag;M.drag=null;if(!d)return;if(d.k==="brush"){persist(M.cur);buildList();upd()}if(d.k==="gy"){persist(M.cur);refreshObj()}}
+function endDrag(){const d=M.drag;M.drag=null;if(!d)return;if(d.k==="brush"){if(M.cfg.smart&&M.cur&&M.cur.mask){fillSmallHoles(M.cur.mask,600);touch(M.cur)}persist(M.cur);buildList();upd()}if(d.k==="gy"){persist(M.cur);refreshObj()}}
 cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);cv.addEventListener("pointerleave",()=>{M.hover=null;need()});
 function movePip(ix,iy){
   M.pip.x=clamp(ix,0,W);M.pip.y=clamp(iy,0,H);const s=M.snapshot;
@@ -3082,7 +3109,7 @@ document.addEventListener("keydown",e=>{
   if(mod)return;
   if(k==="w")setTool("wand");else if(k==="b")setTool("brush");else if(k==="e")setTool("erase");else if(k==="p")setTool("pip");
   else if(k==="["){M.cfg.brush=Math.max(2,Math.round(M.cfg.brush*.8));buildInsp();say("Brush "+M.cfg.brush+" px")}else if(k==="]"){M.cfg.brush=Math.min(200,Math.round(M.cfg.brush*1.25));buildInsp();say("Brush "+M.cfg.brush+" px")}
-  else if(k==="i"&&e.shiftKey)act("invert");else if(k==="i")act("sil");else if(k==="s")act("snap");else if(k==="g")act(e.shiftKey?"shrink":"grow");else if(k==="f")act("holes");
+  else if(k==="i"&&e.shiftKey)act("invert");else if(k==="i")act("sil");else if(k==="s")act("snap");else if(k==="g")act(e.shiftKey?"shrink":"grow");else if(k==="f")act("holes");else if(k==="q")act("growedge");
   else if(k==="m")tog("mask");else if(k==="x")tog("edges");else if(k==="d")tog("depth");else if(k==="o")tog("sil");else if(k==="v")tog("pip");
   else if(k==="0")fit();else if(k==="1")one();
   else if(e.key==="Tab"){e.preventDefault();if(M.objs.length)select(M.objs[(M.objs.indexOf(M.cur)+(e.shiftKey?M.objs.length-1:1))%M.objs.length])}
@@ -3278,7 +3305,7 @@ renderQ();
 
 /* the editor's own button, and tests */
 const eb=$$("#bedMasks");if(eb)eb.onclick=()=>{const it=BED.state&&BED.state.it;if(!it)return;const snapshot=BED.maskSnapshot();open({id:"scene-"+it.id,title:(it.name||"scene"),scene:it.name||"",shotName:snapshot.shot,snapshot,src:null})};
-window.MSK={open,close:closeTool,state:M,Q,wandSel,snapEdges,setPainting,setDepth,act,select,maskPng,manifestOf,zip,openCand,dist,fillHoles,dilate,erode,setTool,pipFront:frontCv};
+window.MSK={growEdges,open,close:closeTool,state:M,Q,wandSel,snapEdges,setPainting,setDepth,act,select,maskPng,manifestOf,zip,openCand,dist,fillHoles,dilate,erode,setTool,pipFront:frontCv};
 })();
 })();
 </script>
