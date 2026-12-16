@@ -11,7 +11,7 @@ def frame(t):
     ph=t/T
     acc=0
     for i,g in enumerate(L):
-        sy=int(round(ph*H*(1+i*0.5)))   # rise: integer wraps => loop
+        sy=-int(round(ph*H*(1+i*0.5)))   # rise: integer wraps => loop
         sx=int(round(np.sin(2*np.pi*ph)*6*(i+1)))
         acc=acc+np.roll(np.roll(g,sy,0),sx,1)*[0.5,0.3,0.2][i]
     wx=(xx+14*np.sin(acc*7+2*np.pi*ph))%W
