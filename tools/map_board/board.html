@@ -324,12 +324,12 @@ html,body,#app,#main,#stage{overflow:clip}
       const L = 30, c = at(e.angle, L / 2);
       add({ role: "path", x: r1(c[0]), y: 0.06, z: r1(c[1]), w: e.width, d: L, h: roadH, yaw: r1(180 - e.angle) }); /* raised so roads show in depth: 50 cm, 1 m for high shots (the user asked for more, 2026-12-16) */
     });
-    /* Kerbs: a 25 cm lip along both sides of every road, so roads that overlap still each show an edge in depth (the user, 2026-12-16).
+    /* Kerbs: a 10 cm lip along both sides (just enough to delineate, not a painted feature) of every road, so roads that overlap still each show an edge in depth (the user, 2026-12-16).
        Built in 1 m steps; a step that would land on another road or on the hub is left out, so kerbs never cut across a junction. */
     if (exits.length) {
       const hubR = Math.max(...exits.map(e => e.width)) * 1.25 / 2, onRoad = (x, z, skip) => Math.hypot(x, z) < hubR + 0.2 || exits.some(o => { if (o === skip) return false; const d = dirOf(o.angle), al = x * d[0] + z * d[1], lat = Math.abs(-x * d[1] + z * d[0]); return al > 0 && al < 31 && lat < o.width / 2 + 0.25; });
       exits.forEach(e => { const d = dirOf(e.angle), n = [-d[1], d[0]];
-        [-1, 1].forEach(side => { const off = side * (e.width / 2 + 0.15); let run = null; const flush = () => { if (run && run[1] - run[0] >= 0.9) { const m = (run[0] + run[1]) / 2; add({ role: "kerb", x: r1(d[0] * m + n[0] * off), y: 0.06, z: r1(d[1] * m + n[1] * off), w: 0.3, d: r1(run[1] - run[0]), h: r1(roadH + 0.25), yaw: r1(180 - e.angle) }); } run = null; };
+        [-1, 1].forEach(side => { const off = side * (e.width / 2 + 0.1); let run = null; const flush = () => { if (run && run[1] - run[0] >= 0.9) { const m = (run[0] + run[1]) / 2; add({ role: "kerb", x: r1(d[0] * m + n[0] * off), y: 0.06, z: r1(d[1] * m + n[1] * off), w: 0.2, d: r1(run[1] - run[0]), h: r1(roadH + 0.1), yaw: r1(180 - e.angle) }); } run = null; };
           for (let s0 = 0; s0 < 31; s0 += 1) { const sm = s0 + 0.5, x = d[0] * sm + n[0] * off, z = d[1] * sm + n[1] * off; if (onRoad(x, z, e)) flush(); else run = run ? [run[0], s0 + 1] : [s0, s0 + 1]; }
           flush(); });
       });
