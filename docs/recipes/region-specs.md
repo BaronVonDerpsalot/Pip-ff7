@@ -34,6 +34,20 @@ SCENE = {key, name, shot, kind, env, props, purpose, pip, artPrompt, notes?, ove
 - **Close shots need a hero shape** near the middle, big enough to fill the frame: about 4 to 6 m wide at `@0:-2` (a 2.4 m stall reads tiny). Wickwater's generator scales the hero shapes of close shots by 1.8; the checker refuses a close shot without one.
 - `env` is `int` for interiors (the sketch still draws an outdoor ring; the painting prompt is what makes it a room).
 
+## Cameras
+Every scene gets a painting camera before import, picked by its look (`look` on a scene, else from its shot and kind):
+```
+node tools/map_board/pick_cameras.js tools/map_board/specs/<region>.json [sheet_dir]
+```
+It imports the spec into a blank board, finds each scene's way in (the exit back towards the centre; for a centre, a gate from another district or the overworld road) and writes `"camera": {h, d, a}` into the spec. The looks, settled on Wickwater's sketches (2026-12-16):
+- **square** (centres): high and wide, from just off the arrival road.
+- **grand** (the Organ, gates, giant trees, the hall and bathhouse fronts): low, looking up; a clearing gets the mid distance so the subject isn't tiny.
+- **lane** (most mid shots): high with the long lens, nearly straight down the way in, so the path leads into the picture and the houses flank it. Mid height or a diagonal over 12 degrees put a ring house's roof across the foreground.
+- **close**: mid height, close, straight down the way in onto the hero; a diagonal put a house in front.
+- **overlook** (bridges, balconies, tree tops, picnic banks): high and wide down the way in.
+- **room** (interiors): mid, square-on like a stage set.
+Mark the grand and overlook scenes by hand with `look`; the rest come out right by default. Regenerating the spec from a generator drops the cameras, so run this after it.
+
 ## Check, then look
 ```
 python3 tools/map_board/spec_check.py tools/map_board/specs/<region>.json

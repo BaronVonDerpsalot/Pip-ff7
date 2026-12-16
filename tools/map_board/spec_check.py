@@ -106,6 +106,14 @@ def main(path: str) -> int:
                 if shot == "close" and not hero:
                     probs.append(f"{where}: close shot needs a hero shape near the middle, e.g. 'block 3x1.4x1.1 @0:-1'.")
                 scene_of[(dn, k)] = where
+                if s.get("look") not in (None, "square", "grand", "overlook", "lane", "close", "room"):
+                    probs.append(f"{where}: look '{s.get('look')}' is not square, grand, overlook, lane, close or room.")
+                cam = s.get("camera")
+                if cam is not None and not (isinstance(cam, dict) and cam.get("h") in ("low", "mid", "high", "overhead")
+                                            and cam.get("d") in ("close", "mid", "wide")):
+                    probs.append(f"{where}: camera must be {{h: low|mid|high|overhead, d: close|mid|wide, a: degrees}}.")
+                if cam is None:
+                    notes.append(f"{where}: no camera yet (run pick_cameras.js).")
                 o = s.get("overworld")
                 if o:
                     if o not in ("main", "second", "in", "out", "both"):

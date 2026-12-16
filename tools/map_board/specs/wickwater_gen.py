@@ -530,4 +530,13 @@ region = {
     ],
 }
 
+# camera looks (pick_cameras.js); scenes not listed get the default for their shot and kind
+LOOKS = {"Organ Courtyard": "grand", "Lantern Gate": "grand", "Pipe Hill": "grand", "Old Willow": "grand",
+         "Nutkeep Tree": "grand", "Hall Square": "grand", "Bathhouse Forecourt": "grand",
+         "Nutkeep Top": "overlook", "Bathhouse Balcony": "overlook", "Humpback Bridge": "overlook", "Picnic Bank": "overlook"}
+for d in districts:
+    for sc in [d["centre"]] + [x for t in d["tails"] for x in t["scenes"]]:
+        if sc["name"] in LOOKS:
+            sc["look"] = LOOKS[sc["name"]]
+
 json.dump({"regions": [region]}, open(sys.argv[1], "w"), indent=1, ensure_ascii=False)
