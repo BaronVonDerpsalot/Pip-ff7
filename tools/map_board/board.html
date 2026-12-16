@@ -887,30 +887,168 @@ function snapText(k){const n=Date.now();if(lastTxt.k!==k||n-lastTxt.t>1500)snap(
 function updBtns(){$("#bUndo").disabled=!hist.u.length;$("#bRedo").disabled=!hist.r.length}
 
 /* ---------- persistence ---------- */
-let dbDoc=null, saveTimer=0, saving=false, dirty=false;
+/* One db document per district (2026-12-16), not one for the whole board, so the 256 KiB cap is per district:
+   board/index {v:2,seedv,props,updated}; board/r~<regionId> = region card, its district cards and the links between
+   districts or between scenes of different districts; board/s~<parentId> = the scenes of one district and the links
+   inside it; board/<key>.2 ... = overflow parts of a group past MAXPART. Same grouping as tools/map_board/boardstore.py.
+   Saves write only the groups that changed, merging with what other writers put there first (3-way, per card and link). */
+const MAXPART=150000;
+const docIdOf=k=>k.replace(/[^A-Za-z0-9_\-.~:@+]/g,"_");
+function groupsOf(b){
+  const items={};b.items.forEach(i=>items[i.id]=i);
+  const regionOf=i=>{let n=0;while(i.parent&&items[i.parent]&&n++<10)i=items[i.parent];return i.id};
+  const g={},grp=k=>g[k]||(g[k]={items:[],links:[]});
+  b.items.forEach(i=>grp(i.type==="scene"?"s~"+(i.parent||"none"):"r~"+regionOf(i)).items.push(i));
+  b.links.forEach(l=>{const a=items[l.a],c=items[l.b];
+    const k=!a||!c?"r~orphans":(a.type==="scene"&&c.type==="scene"&&a.parent===c.parent)?"s~"+(a.parent||"none"):"r~"+regionOf(a);
+    grp(k).links.push(l)});
+  return g;
+}
+function packGroup(key,grp,updated){
+  const parts=[];let cur={items:[],links:[]},size=0;
+  for(const kind of ["items","links"])for(const o of grp[kind]){
+    const n=JSON.stringify(o).length;
+    if(size+n>MAXPART&&(cur.items.length||cur.links.length)){parts.push(cur);cur={items:[],links:[]};size=0}
+    cur[kind].push(o);size+=n}
+  parts.push(cur);
+  return parts.map((p,n)=>({id:n?docIdOf(key)+"."+(n+1):docIdOf(key),body:{g:key,items:p.items,links:p.links,updated}}));
+}
+const mapsOf=g=>{const m={items:{},links:{}};g.items.forEach(i=>m.items[i.id]=JSON.stringify(i));g.links.forEach(l=>m.links[l.id]=JSON.stringify(l));return m};
+const sameMap=(a,b)=>{const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(k=>a[k]===b[k])};
+const sameMaps=(a,b)=>sameMap(a.items,b.items)&&sameMap(a.links,b.links);
+let dbCol=null, base={}, baseMeta="", gdocs={}, rdocs={}, remoteLoc={}, saveTimer=0, saving=false, dirty=false, remoteTimer=0, remoteKeys=new Set();
 function setSync(t){$("#sync").textContent=t}
 function save(){S.updated=Date.now();dirty=true;try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch(e){}
   clearTimeout(saveTimer);saveTimer=setTimeout(flush,700)}
+/* remote copy of one group, from the cache of documents seen (or fresh reads) */
+function remoteGroup(key){
+  const ids=Object.keys(rdocs).filter(d=>rdocs[d]&&rdocs[d].g===key).sort();
+  const g={items:[],links:[]};ids.forEach(d=>{g.items.push(...rdocs[d].items||[]);g.links.push(...rdocs[d].links||[])});
+  return{g,ids};
+}
+/* 3-way merge of a group: base (last synced), local (S now), remote. A card or link changed on one side only takes that
+   side; changed on both, this page wins. Returns true when S changed. */
+function mergeRemote(key,rg){
+  const b=base[key]||{items:{},links:{}},cur=groupsOf(dump())[key]||{items:[],links:[]},l=mapsOf(cur),r=mapsOf(rg);
+  let changed=false;
+  for(const kind of ["items","links"]){
+    const tgt=kind==="items"?S.items:S.links;
+    new Set([...Object.keys(b[kind]),...Object.keys(l[kind]),...Object.keys(r[kind])]).forEach(id=>{
+      if(l[kind][id]!==b[kind][id])return;                 // edited here: keep ours
+      if(r[kind][id]===l[kind][id])return;                 // same
+      if(r[kind][id]===undefined){                         // removed there (unless it moved to another group)
+        if(kind==="items"&&remoteLoc[id]&&remoteLoc[id]!==key)return;
+        delete tgt[id];changed=true}
+      else{tgt[id]=JSON.parse(r[kind][id]);changed=true}
+    });
+  }
+  rg.items.forEach(i=>remoteLoc[i.id]=key);
+  base[key]=r;return changed;
+}
+function afterRemote(){
+  path=path.filter(id=>S.items[id]);sel=new Set([...sel].filter(i=>S.items[i]));if(selLink&&!S.links[selLink])selLink=null;
+  try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch(e){}
+  fullRender();
+}
+async function freshGroup(key){ // read the group's documents now, merge anything others changed
+  const ids=gdocs[key]&&gdocs[key].length?gdocs[key]:[docIdOf(key)];
+  for(const d of ids){const s=await dbCol.doc(d).get();if(s.metadata&&s.metadata.fromCache&&!s.exists)continue;rdocs[d]=s.exists?thaw(s.data()):null}
+  const rg=remoteGroup(key);gdocs[key]=rg.ids;
+  if(!sameMaps(mapsOf(rg.g),base[key]||{items:{},links:{}}))if(mergeRemote(key,rg.g))afterRemote();
+}
 async function flush(){
-  if(!dbDoc){setSync("Saved on this device");return}
+  if(!dbCol){setSync("Saved on this device");return}
   if(saving){saveTimer=setTimeout(flush,400);return}
   saving=true;dirty=false;setSync("Saving…");
-  try{await dbDoc.set({json:JSON.stringify(dump()),updated:S.updated});setSync("Saved")}catch(e){setSync("Saved on this device only")}
+  try{
+    const cur=groupsOf(dump());
+    for(const k of new Set([...Object.keys(cur),...Object.keys(base)])){
+      const empty={items:[],links:[]};
+      if(sameMaps(mapsOf(cur[k]||empty),base[k]||mapsOf(empty)))continue;
+      await freshGroup(k);
+      const g=groupsOf(dump())[k]||empty,parts=packGroup(k,g,S.updated),old=gdocs[k]||[];
+      if(!g.items.length&&!g.links.length){for(const d of old){await dbCol.doc(d).delete();delete rdocs[d]}delete gdocs[k];delete base[k];continue}
+      for(const p of parts){
+        if(JSON.stringify(p.body).length>250000)throw new Error("A district is too big for one document");
+        const prev=rdocs[p.id];
+        if(prev&&sameMaps(mapsOf(prev),mapsOf(p.body))&&prev.g===k)continue;
+        await dbCol.doc(p.id).set(p.body);rdocs[p.id]=p.body}
+      for(const d of old)if(!parts.some(p=>p.id===d)){await dbCol.doc(d).delete();delete rdocs[d]}
+      gdocs[k]=parts.map(p=>p.id);base[k]=mapsOf(g);g.items.forEach(i=>remoteLoc[i.id]=k);
+    }
+    const meta=JSON.stringify({seedv:S.seedv||1,props:S.props||{}});
+    if(meta!==baseMeta){await dbCol.doc("index").set({v:2,seedv:S.seedv||1,props:S.props||{},updated:S.updated});baseMeta=meta}
+    setSync("Saved");
+  }catch(e){setSync("Saved on this device only");toast("Could not save to the board: "+(e&&e.message||e))}
   saving=false;if(dirty)flush();
+}
+const thaw=o=>o==null?o:JSON.parse(JSON.stringify(o)); // db snapshots are frozen; the page edits its cards in place
+function ingest(snap,first){
+  const bodies={};let idx=null,legacy=null;
+  snap.docs.forEach(d=>{const x=thaw(d.data());if(d.id==="index")idx=x;else if(d.id==="main")legacy=x;else if(x&&x.g)bodies[d.id]=x});
+  if(first){
+    rdocs=bodies;const keys=new Set(Object.values(bodies).map(b=>b.g));
+    keys.forEach(k=>{const rg=remoteGroup(k);gdocs[k]=rg.ids;base[k]=mapsOf(rg.g);rg.g.items.forEach(i=>remoteLoc[i.id]=k)});
+    if(idx)baseMeta=JSON.stringify({seedv:idx.seedv||1,props:idx.props||{}});
+    let upd=idx?idx.updated||0:0;Object.values(bodies).forEach(b=>upd=Math.max(upd,b.updated||0));
+    if(keys.size){
+      if(upd>S.updated||!loadedLocal){
+        const items=[],links=[];keys.forEach(k=>{const rg=remoteGroup(k).g;items.push(...rg.items);links.push(...rg.links)});
+        load({seedv:idx?idx.seedv:1,props:idx?idx.props:{},updated:upd,items,links});
+        if(mergeSeed())save();hist.u=[];hist.r=[];path=path.filter(id=>S.items[id]);sel.clear();fullRender();fit(false);updBtns();
+        try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch(e){}
+      }else dirty=true;               // this device is newer: the next flush writes what differs
+    }else if(legacy&&legacy.json){    // board from before the split: load it, then flush writes every group
+      if((legacy.updated||0)>S.updated||!loadedLocal){try{load(JSON.parse(legacy.json));if(mergeSeed());hist.u=[];hist.r=[];path=path.filter(id=>S.items[id]);fullRender();fit(false);updBtns()}catch(e){}}
+      dirty=true;
+    }else dirty=true;                 // empty database: this page's board (local or seed) is written in full
+    return;
+  }
+  // later snapshots: other writers (threads, other tabs)
+  snap.docChanges().forEach(c=>{
+    const id=c.doc.id,x=c.doc.exists?thaw(c.doc.data()):null;
+    if(id==="index"){
+      if(x&&JSON.stringify({seedv:x.seedv||1,props:x.props||{}})!==baseMeta){
+        if(JSON.stringify({seedv:S.seedv||1,props:S.props||{}})===baseMeta){S.seedv=x.seedv||1;S.props=x.props||{};remoteKeys.add("*")}
+        baseMeta=JSON.stringify({seedv:x.seedv||1,props:x.props||{}})}
+      return}
+    if(id==="main")return;
+    const prev=rdocs[id];
+    if(c.type==="removed"||!x){delete rdocs[id];if(prev&&prev.g)remoteKeys.add(prev.g);return}
+    rdocs[id]=x;remoteKeys.add(x.g);if(prev&&prev.g!==x.g)remoteKeys.add(prev.g);
+  });
+  clearTimeout(remoteTimer);remoteTimer=setTimeout(applyRemoteKeys,500);
+}
+function applyRemoteKeys(){
+  if(saving){remoteTimer=setTimeout(applyRemoteKeys,500);return}
+  let ch=false;
+  remoteKeys.forEach(k=>{
+    if(k==="*"){ch=true;return}
+    const rg=remoteGroup(k);gdocs[k]=rg.ids;
+    if(sameMaps(mapsOf(rg.g),base[k]||{items:{},links:{}}))return;   // our own write coming back
+    if(mergeRemote(k,rg.g))ch=true;
+  });
+  remoteKeys.clear();
+  if(ch){afterRemote();setSync("Updated from the board")}
+  if(dirty)clearTimeout(saveTimer),saveTimer=setTimeout(flush,300);
 }
 (async()=>{
   setSync("Saved on this device");
   try{
     if(typeof claude==="undefined")return;
     const db=await claude.use("db");if(!db)return;
-    const d=db.doc("board/main");
-    const s=await Promise.race([d.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("t")),10000))]);
-    const cached=s.metadata&&s.metadata.fromCache;
-    if(s.exists&&!cached){
-      const r=s.data();
-      if((r.updated||0)>S.updated){try{load(JSON.parse(r.json));if(mergeSeed())save();hist.u=[];hist.r=[];path=path.filter(id=>S.items[id]);sel.clear();fullRender();fit(false);updBtns();try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch(e){}}catch(e){}}
-    }
-    if(!cached||s.exists){dbDoc=d;setSync(dirty?"Saving…":"Saved");if(dirty)flush()}
+    const col=db.collection("board");let first=true,t=setTimeout(()=>{},0);
+    await new Promise(res=>{
+      const timer=setTimeout(res,10000);
+      col.onSnapshot(snap=>{
+        if(first){
+          if(snap.metadata&&snap.metadata.fromCache)return;   // not confirmed yet: wait for the store
+          first=false;clearTimeout(timer);
+          try{ingest(snap,true)}catch(e){console.error(e)}
+          dbCol=col;setSync(dirty?"Saving…":"Saved");if(dirty)flush();res();
+        }else{try{ingest(snap,false)}catch(e){console.error(e)}}
+      },e=>{res()});
+    });
   }catch(e){}
 })();
 try{const a=await_assets()}catch(e){}

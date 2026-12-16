@@ -62,10 +62,12 @@ Then import it into a blank board with Playwright and sketch the close shots and
 ## Put it on the board
 The user imports it: Export > paste the spec > Apply, at the whole-plan level. It adds cards and replaces nothing; Undo removes it.
 
-If the user wants the board cleared first (as for Wickwater), a thread can write the board itself:
-1. `db_get board/main` from the artifact (slug in project memory) with `as_file`, and save the file to `/mnt/project-files/map-board/<region>/board-backup-<date>.json` (the board's Export > Replace restores it).
+If the user wants the board cleared first (as for Wickwater), a thread can write the board itself. The board is no longer one document (2026-12-16; `board/main` hit the 256 KiB cap): it is the collection `board`, one document per district. Layout and tool: `tools/map_board/boardstore.py` (docstring) and the README, "Storage".
+1. `db_list board` with `as_file` from the artifact (slug in project memory). `python3 tools/map_board/boardstore.py join <dump.jsonl> board.json` rebuilds the whole board JSON (prints the counts). Save a copy to `/mnt/project-files/map-board/<region>/board-backup-<date>.json` (the board's Export > Replace restores it).
 2. Keep every scene whose `bo.lock` is set (a hand-edited blockout) and the board's `props` (custom prop shapes): move those scenes into a "Kept blockouts" region with the same ids, so review-queue entries that point at them still work.
-3. Build the new board from the Playwright import (`dump()`), add the kept cards, set `updated` to now, and write `{json: <board as a string>, updated}` with `db_write_files set board/main` and the `ifVersion` you just read. The page loads the database copy when it is newer than the browser's own.
+3. Build the new board from the Playwright import (`dump()`), add the kept cards, set `updated` to now, save as `board.json`.
+4. `python3 tools/map_board/boardstore.py changed board.json <dump.jsonl> out/` writes only the documents that differ, with `manifest.json` (path and `ifVersion` of each, and the documents to delete). Send them with `db_write_files` (`set`, with that `ifVersion`; at most 50 files and 960 KiB a call), then delete anything under `delete` with `db_write`. Only the documents that changed are touched, so a thread working in another region is not overwritten; if a write is refused for `ifVersion`, re-dump and run `changed` again.
+Adding a region does not need the whole board: write the new region's documents (`split` gives them all; keep the `r~`/`s~` ones for the new region only) with no `ifVersion`.
 
 ## Gotchas
 - The importer lays each district out radially (2026-12-16): centre in the middle, tail i as a spoke. Card positions set the blockout's exit directions, so the old left-to-right rows made every centre's roads fan out to one side. Tail order in the spec is the order round the square, clockwise from the top.
@@ -74,7 +76,7 @@ If the user wants the board cleared first (as for Wickwater), a thread can write
 - `board.html`'s script is wrapped in an IIFE, so a test page can't reach `S` or `growApply` without the `__dbg` line above.
 - The live artifact must carry the same `board.html` as main before republishing (compare `list_files` sha256 with `git show origin/main:tools/map_board/board.html | sha256sum`).
 
-- The database document `board/main` is capped at 256 KiB, and the board with four regions sits right at it (Tidesend, 2026-12-16, left about 0.3 KiB). Before writing, drop what the page treats as default from the new cards only: null `src` and `img`, `central:false`, empty `pip`, `env:"ext"`, and on links `fresh`, `oneway:false`, `guess:false` and a null `seed`. The next region will not fit without trimming the board itself (shorter prompts, or storing scene text out of the document).
+- Storage is one db document per district (see "Put it on the board"); the old 256 KiB cap on the whole board is gone, so no trimming of cards is needed. A district's document is split into parts by the page and `boardstore.py` past 150 KiB, and the cap still applies to one card (a 3D blockout with thousands of shapes): keep a card well under 100 KiB.
 
 ## Depth ranges
 Nothing to do. A scene with no hand-set range uses the learned rule in the board (`DEPTH_RULE` in board.html, table in tools/map_board/README.md), worked out from the user's own ranges on 2026-12-16. The user then checks a district in the board's Depth view and drags any that look off; a hand-set range always wins. If the user later hand-sets many ranges in a new region and they drift from the rule, re-fit it the same way: read `board/main`, compare `by: "user"` ranges with the percentiles of what each camera sees, per shot type.
