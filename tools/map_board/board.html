@@ -2463,6 +2463,8 @@ function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.create
 const slug=()=>(ed.it.name||"scene").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"scene";
 function exportJson(){
   commit();const s=boSpec(ed.it),name=slug()+".blockout.json",wp=walkPx(0);if(wp)s.walkPx=wp;
+  /* shapes render.gd cannot build itself (cone, dome, clump, stairs, wedge, arch, or anything deformed) travel as ready-made world triangles */
+  (s.boxes||[]).forEach(b=>{if(needsExt(b)){const T=[];facesExt(b).forEach(f=>{for(let k=1;k<f.v.length-1;k++)[f.v[0],f.v[k],f.v[k+1]].forEach(P=>T.push(r3(P[0]),r3(P[1]),r3(P[2])))});b.tris=T}});
   s.shots=shotsAll().map(sh=>{const c=shotCamOf(sh.idx),cam=fromSpec(c),o={id:sh.id,name:sh.name,camera:c,pipElevation:r3(c.pitch)};
     if(ed.spec.pip)o.pipH=sh.idx&&sh.pipH!=null?sh.pipH:ed.spec.pip.h;const w2=walkPx(sh.idx);if(w2)o.walkPx=w2;
     if((ed.spec.zones||[]).length)o.zonesPx=ed.spec.zones.map(z=>({id:z.id,shot:z.shot,ring:ringToPx(z.ring,cam,1344,768)})).filter(z=>z.ring.length>=3);return o});

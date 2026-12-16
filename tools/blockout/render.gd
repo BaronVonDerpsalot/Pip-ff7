@@ -170,6 +170,8 @@ func _build(b: Dictionary) -> Node3D:
 	node.rotation_degrees.y = b["yaw"]
 	if _kenney and b.has("kenney") and ResourceLoader.exists(KENNEY[b["kenney"]]):
 		return _kenney_piece(b)
+	if b.has("tris"):
+		return _tri_mesh(b)
 	match shape:
 		"box":
 			var m := BoxMesh.new()
@@ -264,3 +266,24 @@ func _aabb(n: Node, xf: Transform3D) -> AABB:
 				out = sub if not have else out.merge(sub)
 				have = true
 	return out
+
+
+## Ready-made world-space triangles from the board's 3D editor (cones, domes, clumps, stairs, anything deformed).
+## Flat array of x,y,z per vertex, three vertices per triangle, counter-clockwise seen from outside; Godot wants clockwise.
+func _tri_mesh(b: Dictionary) -> Node3D:
+	var t: Array = b["tris"]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var i := 0
+	while i + 8 < t.size():
+		var v0 := Vector3(t[i], t[i + 1], t[i + 2])
+		var v1 := Vector3(t[i + 3], t[i + 4], t[i + 5])
+		var v2 := Vector3(t[i + 6], t[i + 7], t[i + 8])
+		st.add_vertex(v0)
+		st.add_vertex(v2)
+		st.add_vertex(v1)
+		i += 9
+	st.generate_normals()
+	var node := MeshInstance3D.new()
+	node.mesh = st.commit()
+	return node
