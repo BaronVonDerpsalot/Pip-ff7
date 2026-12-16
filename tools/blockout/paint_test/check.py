@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Accept-or-flag check on one painting of a board scene, plus the walk area with the accepted objects' base lines carved out.
+Same rule as tools/blockout/pilot/objects_pipeline.py (blockout-to-screen.md, "Confidence-gated occluder masks"), generalised to board scenes whose
+spec boxes carry `obj` (the object a piece belongs to) and `case` (its kind). Accepts a SAM 3 text mask only when two independent signals back it:
+  SAM and depth agree (IoU >= agree) and SAM sits on the silhouette (IoU >= keep), or SAM on the silhouette >= 0.55 and SAM/depth >= 0.35, and the area is 0.4..2.5x the silhouette.
+Everything else is flagged with a reason and a cut-out for a hand mask (queue entry, wand tool).
+Walk area: ground plane pixels inside the ground ellipse or a path, outside every standing object's footprint (as to_screen.py); then, for each accepted object,
+its mask and a strip of Pip's foot radius below its base line (the mask's lowest pixel in each column) are removed, so Pip never stands on the line that decides behind or in front.
+usage: check.py spec.json render_dir painting.png da.png sam.npz out_dir [--agree 0.6] [--keep 0.35]
+Writes: report.json, masks/<obj>.png (1344x768 grey, accepted only), overlay.png, walk.png (blockout walk area, carved area), flagged/<obj>_cutout.png, base_lines.json."""
+import sys, os, json, math, argparse
+import numpy as np, cv2
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from index_decode import load_index
+
+ap = argparse.ArgumentParser()
+for n in ("spec", "render_dir", "painting", "da", "sam", "out"): ap.add_argument(n)
+ap.add_argument("--agree", type=float, default=0.6); ap.add_argument("--keep", type=float, default=0.35)
+ap.add_argument("--pip-height", type=float, default=1.2); ap.add_argument("--pip-radius", type=float, default=0.35)
+a = ap.parse_args()
+os.makedirs(a.out + "/masks", exist_ok=True); os.makedirs(a.out + "/flagged", exist_ok=True)
+spec = json.load(open(a.spec))["specs"][0]; cam = spec["camera"]; near, far = cam["near"], cam["far"]
+R = a.render_dir.rstrip("/") + "/"
+K, ij = load_index(R); H, W = K.shape
+oid_of = {e["k"]: e["oid"] for e in ij}; role_of = {e["k"]: e["role"] for e in ij}
+boxes = {b["oid"]: b for b in spec["boxes"]}
+bd = np.asarray(Image.open(R + "depth.png").convert("L")).astype(np.float32) / 255; s_b = (1 - bd) * (far - near) + near
+img = cv2.resize(cv2.imread(a.painting), (W, H))
+da = cv2.resize(np.asarray(Image.open(a.da).convert("L")).astype(np.float32) / 255, (W, H))
+SAM = np.load(a.sam)
+
+# ---- camera maths (as to_screen.py) ----
+p = math.radians(cam["pitch"]); yw = math.radians(cam.get("yaw", 0)); t = np.array(cam["target"], float); d = cam["dist"]
+off = np.array([math.cos(p) * math.sin(yw), math.sin(p), math.cos(p) * math.cos(yw)]) * d
+pos = t + off; fwd = -off / d; right = np.cross(fwd, [0, 1, 0]); right /= np.linalg.norm(right); up = np.cross(right, fwd)
+tanv = math.tan(math.radians(cam["fov"]) / 2); tanh = tanv * W / H
+def project(P):
+    v = np.array(P, float) - pos; z = v @ fwd
+    return ((v @ right) / (z * tanh) * 0.5 + 0.5) * W, (0.5 - (v @ up) / (z * tanv) * 0.5) * H, z
+uu, vv = np.meshgrid((np.arange(W) + 0.5) / W * 2 - 1, 1 - (np.arange(H) + 0.5) / H * 2)
+dirs = fwd + uu[..., None] * tanh * right + vv[..., None] * tanv * up
+with np.errstate(all="ignore"): sg = -pos[1] / dirs[..., 1]
+okg = (dirs[..., 1] < -1e-4) & (sg > 0)
+X = np.where(okg, pos[0] + sg * dirs[..., 0], np.nan); Z = np.where(okg, pos[2] + sg * dirs[..., 2], np.nan)
+def local(b, X, Z):
+    th = math.radians(b["yaw"]); dx, dz = X - b["x"], Z - b["z"]
+    return dx * math.cos(th) - dz * math.sin(th), dx * math.sin(th) + dz * math.cos(th)
+def inside(b, X, Z, grow=0.0):
+    lx, lz = local(b, X, Z)
+    if b["shape"] in ("cyl", "ellipse"): return (lx / (b["w"] / 2 + grow)) ** 2 + (lz / (b["d"] / 2 + grow)) ** 2 <= 1
+    return (np.abs(lx) <= b["w"] / 2 + grow) & (np.abs(lz) <= b["d"] / 2 + grow)
+
+# ---- ground plane in 1/s, and Depth Anything fitted to the blockout ground ----
+gk = [e["k"] for e in ij if e["role"] in ("ground", "outer")]
+gm = np.isin(K, gk) & (bd > 0.02)
+if gm.sum() < 4000: gm |= np.isin(K, [e["k"] for e in ij if e["role"] in ("path", "paving")]) & (bd > 0.02)
+n_, lab, st, _ = cv2.connectedComponentsWithStats(gm.astype(np.uint8)); gm = lab == (1 + np.argmax(st[1:, 4]))
+ys, xs = np.mgrid[0:H, 0:W]; Xm = np.stack([xs[gm] / W, ys[gm] / H, np.ones(gm.sum())], 1); y = 1 / s_b[gm]
+pp, *_ = np.linalg.lstsq(Xm, y, rcond=None); inv = pp[0] * xs / W + pp[1] * ys / H + pp[2]; s_g = np.where(inv > 1e-4, 1 / np.maximum(inv, 1e-4), 1e4)
+x = 1 / s_b[gm]; yy = da[gm]; keep = np.ones(len(x), bool)
+for _ in range(6):
+    A = np.stack([x[keep], np.ones(keep.sum())], 1); (ca, cb), *_ = np.linalg.lstsq(A, yy[keep], rcond=None); res = np.abs(yy - (ca * x + cb)); keep = res < np.percentile(res, 80)
+s_da = np.clip(ca / np.maximum(da - cb, 1e-3), near, 200)
+fit_r = float(np.corrcoef(1 / s_b[gm], da[gm])[0, 1])
+
+# ---- objects ----
+objs = []
+for ob in sorted({b.get("obj") for b in boxes.values() if b.get("obj")}):
+    ks = [k for k, o in oid_of.items() if boxes[o].get("obj") == ob]
+    S = np.isin(K, ks)
+    if S.sum() < 150: continue
+    objs.append(dict(kind=boxes[oid_of[ks[0]]]["case"], S=S, name=ob))
+def iou(m1, m2):
+    u = (m1 | m2).sum(); return float((m1 & m2).sum() / u) if u else 0.0
+report = []; flagged = []; sheet = img.copy(); accepted = {}
+for o in objs:
+    S = o["S"]; ring = cv2.dilate(S.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
+    ssz = int(S.sum()); sam = np.zeros_like(S)
+    for key in SAM.files:
+        if key.split("__")[0] != o["kind"]: continue
+        km = SAM[key]
+        if km.sum() == 0: continue
+        nn, lab = cv2.connectedComponents(km.astype(np.uint8))
+        for i in range(1, nn):
+            c = lab == i
+            if c.sum() >= 0.15 * H * W: continue                 # a component over 15% of the frame is a failed prompt (it grabbed the floor)
+            if c.sum() > 120 and (c & ring).sum() / min(c.sum(), ring.sum()) > 0.5: sam |= c
+    gap = 0.8 + 0.04 * s_g
+    dep = (s_da < s_g - gap) & ring
+    dep = cv2.morphologyEx(dep.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+    sam_in = sam & ring
+    r = dict(object=o["name"], kind=o["kind"], silhouette_px=ssz, sam_px=int(sam_in.sum()), depth_px=int(dep.sum()),
+             iou_sam_depth=round(iou(sam_in, dep), 2), iou_sam_sil=round(iou(sam_in, S), 2), area_ratio=round(float(sam_in.sum() / max(ssz, 1)), 2))
+    if ((r["iou_sam_depth"] >= a.agree and r["iou_sam_sil"] >= a.keep or r["iou_sam_sil"] >= 0.55 and r["iou_sam_depth"] >= 0.35) and 0.4 <= r["area_ratio"] <= 2.5):
+        r["status"] = "accepted"; accepted[o["name"]] = (sam_in, S)
+        Image.fromarray((cv2.GaussianBlur(sam_in.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
+        sheet[sam_in] = (sheet[sam_in] * 0.45 + np.array((0, 200, 0)[::-1]) * 0.55).astype(np.uint8)
+    else:
+        r["status"] = "flagged"; why = []
+        if r["sam_px"] == 0: why.append("SAM found nothing")
+        elif r["iou_sam_sil"] < a.keep: why.append("SAM mask is not where the blockout put the object")
+        if not 0.4 <= r["area_ratio"] <= 2.5 and r["sam_px"]: why.append("SAM mask size is off")
+        if r["iou_sam_depth"] < a.agree: why.append("SAM and depth disagree")
+        r["why"] = "; ".join(why)
+        ys_, xs_ = np.where(ring); x0, x1, y0, y1 = xs_.min(), xs_.max() + 1, ys_.min(), ys_.max() + 1
+        cut = img[y0:y1, x0:x1].copy(); cv2.drawContours(cut, cv2.findContours(S[y0:y1, x0:x1].astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], -1, (0, 0, 255), 1)
+        cv2.imwrite("%s/flagged/%s_cutout.png" % (a.out, o["name"]), cut)
+        flagged.append(dict(object=o["name"], kind=o["kind"], bbox=[int(x0), int(y0), int(x1), int(y1)], why=r["why"]))
+        cv2.drawContours(sheet, cv2.findContours(S.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], -1, (0, 0, 255), 2)
+    cx, cy = [int(v.mean()) for v in np.where(S)[::-1]]
+    cv2.putText(sheet, o["name"], (cx - 10, cy), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2); cv2.putText(sheet, o["name"], (cx - 10, cy), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+    report.append(r)
+
+# ---- walk area from the blockout (as to_screen.py), then the base lines of accepted objects ----
+walk = np.zeros((H, W), bool)
+for b in spec["boxes"]:
+    if b["role"] in ("ground", "path"): walk |= inside(b, X, Z)
+blocked = np.zeros_like(walk)
+for b in spec["boxes"]:
+    if b["role"] in ("outer", "ground", "paving", "path", "kerb", "bank", "door", "log", "roof", "awning", "canopy", "deck"): continue
+    if b["h"] > 0.3 or (b["role"] == "water" and b["w"] > 5): blocked |= inside(b, X, Z, a.pip_radius)
+walk &= okg & ~blocked
+walk = cv2.morphologyEx(walk.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+n_, lab, st, _ = cv2.connectedComponentsWithStats(walk)
+walk = (lab == (1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))) if n_ > 1 else walk.astype(bool)
+walk0 = walk.copy()
+# Pip's foot radius in pixels, at a row
+def foot_px(row, col):
+    Pf = np.array([X[row, col], 0, Z[row, col]])
+    if not np.isfinite(Pf).all(): return 6
+    fx, fy, _ = project(Pf); hx, hy, _ = project(Pf + [0, a.pip_height, 0]); hpx = fy - hy
+    return max(3, int(round(a.pip_radius / a.pip_height * hpx * math.sin(p))) + 2)
+carve = np.zeros((H, W), bool); base_lines = {}; stood_on = 0
+for name, (m, S) in accepted.items():
+    cols = np.where(m.any(0))[0]
+    base = {int(c): int(np.where(m[:, c])[0].max()) for c in cols}
+    rows = np.array(list(base.values())); ground_y = int(np.median(rows))
+    strip = np.zeros((H, W), bool)
+    for c, rb in base.items():
+        rr = foot_px(min(rb, H - 1), c); strip[max(rb - 1, 0):min(rb + rr, H), c] = True
+    c_obj = m | strip
+    carve |= c_obj
+    sy = np.where(S)[0]; foot_rows = np.where(S)[0] >= np.percentile(sy, 90)
+    base_lines[name] = dict(groundY=ground_y, base_row_range=[int(rows.min()), int(rows.max())], columns=[int(cols.min()), int(cols.max())],
+                            depth=round(float(np.median(s_b[S][foot_rows])), 1), area_px=int(m.sum()), polyline=[[c, base[c]] for c in sorted(base)[::6]])
+stood_on = int((walk0 & carve).sum())
+walk = walk0 & ~carve
+walk = cv2.morphologyEx(walk.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+for r in report:
+    if r["status"] == "accepted": r.update(base_lines[r["object"]]); r.pop("polyline", None)
+vis = img.copy(); vis[walk0 & ~walk] = (vis[walk0 & ~walk] * 0.4 + np.array([0, 0, 255]) * 0.6).astype(np.uint8)
+vis[walk] = (vis[walk] * 0.6 + np.array([255, 180, 0]) * 0.4).astype(np.uint8)
+for name, bl in base_lines.items():
+    pts = np.array(bl["polyline"], np.int32).reshape(-1, 1, 2); cv2.polylines(vis, [pts], False, (0, 255, 0), 2)
+cv2.imwrite(a.out + "/walk.png", vis); cv2.imwrite(a.out + "/overlay.png", sheet)
+json.dump(report, open(a.out + "/report.json", "w"), indent=1); json.dump(flagged, open(a.out + "/flagged.json", "w"), indent=1); json.dump(base_lines, open(a.out + "/base_lines.json", "w"))
+Image.fromarray((walk * 255).astype(np.uint8)).save(a.out + "/walk_carved.png"); Image.fromarray((walk0 * 255).astype(np.uint8)).save(a.out + "/walk_blockout.png")
+
+# ---- game-ready data (1920x1080): the carved walk polygon, Pip's scale, and each accepted object's base line as an Occluder `edge` ----
+GW, GH = 1920, 1080; sx, sy = GW / W, GH / H
+def to_poly(m):
+    m = m.astype(np.uint8); n_, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    if n_ < 2: return []
+    m = (lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+    cnts, hier = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+    outer = max([ci for ci, h in zip(cnts, hier[0]) if h[3] < 0], key=cv2.contourArea)
+    poly = [tuple(int(v) for v in q[0]) for q in cv2.approxPolyDP(outer, 2.0, True)]
+    for ci, h in zip(cnts, hier[0]):
+        if h[3] >= 0 and cv2.contourArea(ci) > 1500:   # a hole: cut a slit from the outer edge so one polygon holds it
+            hole = [tuple(int(v) for v in q[0]) for q in cv2.approxPolyDP(ci, 2.0, True)]
+            i, j = min(((i, j) for i in range(len(poly)) for j in range(len(hole))), key=lambda ij: (poly[ij[0]][0] - hole[ij[1]][0]) ** 2 + (poly[ij[0]][1] - hole[ij[1]][1]) ** 2)
+            hr = hole[j:] + hole[:j + 1]; poly = poly[:i + 1] + hr + [poly[i]] + poly[i + 1:]
+    return poly
+ys_w, xs_w = np.nonzero(walk)
+def pip_px(row, col):
+    Pf = np.array([X[row, col], 0, Z[row, col]]); fx, fy, _ = project(Pf); hx, hy, _ = project(Pf + [0, a.pip_height, 0]); return fy, fy - hy
+def row_pt(row):
+    cs = xs_w[ys_w == row]; return cs[len(cs) // 2] if len(cs) else int(np.median(xs_w))
+scale = {}
+if len(ys_w):
+    far_row, near_row = int(np.percentile(ys_w, 2)), int(np.percentile(ys_w, 99))
+    try:
+        fy0, fh0 = pip_px(far_row, row_pt(far_row)); fy1, fh1 = pip_px(near_row, row_pt(near_row))
+        scale = dict(far_y=round(fy0 * sy, 1), far_height=round(fh0 * sy, 1), near_y=round(fy1 * sy, 1), near_height=round(fh1 * sy, 1))
+    except Exception: pass
+screen = dict(walk_area=[(round(x * sx), round(y * sy)) for x, y in to_poly(walk)], walk_area_blockout_only=[(round(x * sx), round(y * sy)) for x, y in to_poly(walk0)], scale=scale, camera_elevation=cam["pitch"],
+              occluders=[dict(object=nm, kind=next(r["kind"] for r in report if r["object"] == nm), mask=f"masks/{nm}.png", ground_y=round(bl["groundY"] * sy), depth_m=bl["depth"],
+                              edge=[(round(c * sx), round(r_ * sy)) for c, r_ in bl["polyline"]]) for nm, bl in base_lines.items()])
+json.dump(screen, open(a.out + "/screen.json", "w"))
+summ = dict(objects=len(objs), accepted=len(accepted), flagged=len(flagged), walk_blockout_pct=round(100 * walk0.mean(), 1), walk_carved_pct=round(100 * walk.mean(), 1),
+            walk_px_on_accepted_objects=stood_on, walk_removed_pct=round(100 * (1 - walk.sum() / max(walk0.sum(), 1)), 1), da_fit_r=round(fit_r, 2))
+json.dump(summ, open(a.out + "/summary.json", "w"))
+print(json.dumps(summ))
+for r in report: print("%-12s %-9s sam/depth %.2f sam/sil %.2f area x%.2f  %s" % (r["object"], r["status"], r["iou_sam_depth"], r["iou_sam_sil"], r["area_ratio"], r.get("why", "")))
