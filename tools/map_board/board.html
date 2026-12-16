@@ -803,6 +803,9 @@ html,body,#app,#main,#stage{overflow:clip}
   <button class="mb" id="mskFit" title="0">Fit</button><button class="mb" id="mskOne" title="1">100%</button>
   <span class="sep"></span>
   <button class="mb" data-sv="mask" title="Show the masks (M)">Mask</button>
+  <button class="mb" data-sv="ants" title="Marching ants round the selected mask (A). Off keeps a plain outline">Ants</button>
+  <button class="mb" data-sv="lab" title="Show each mask's name on it (N)">Names</button>
+  <button class="mb" data-sv="dim" title="Darken everything outside the selected mask (Y)">Dim outside</button>
   <button class="mb" data-sv="edges" title="Painting edges (X)">Edges</button>
   <button class="mb" data-sv="depth" title="Depth-map edges (D)">Depth edges</button>
   <button class="mb" data-sv="sil" title="Blockout silhouette outline (O)">Outline</button>
@@ -822,7 +825,7 @@ html,body,#app,#main,#stage{overflow:clip}
  <div id="mskBody">
   <div id="mskList"><label id="mskOnly" style="display:none;padding:6px 8px;border-bottom:1px solid var(--line);font-size:12px"><input type="checkbox" id="mskOnlyCb"> Only flagged (⚑)</label><div id="mskObjs"></div><div id="mskAdd"><input id="mskNew" placeholder="Free mask name" aria-label="Free mask name"><button class="mb" id="mskNewB">+ Add</button></div></div>
   <div id="mskView"><canvas id="mskCv"></canvas>
-   <div id="mskHelp"><b>Keys</b><br><kbd>W</kbd> wand <kbd>B</kbd> brush <kbd>E</kbd> eraser <kbd>P</kbd> Pip<br><kbd>Shift</kbd>+click add, <kbd>Alt</kbd>+click subtract<br><kbd>[</kbd> <kbd>]</kbd> brush size, <kbd>Space</kbd>+drag or middle-drag pans, wheel zooms<br><kbd>I</kbd> start from the blockout silhouette<br><kbd>Q</kbd> grow to edges (repeat), <kbd>S</kbd> snap to edges, <kbd>G</kbd> grow, <kbd>Shift+G</kbd> shrink, <kbd>F</kbd> fill holes, <kbd>Shift+I</kbd> invert<br><kbd>Ctrl+D</kbd> clear, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Shift+Z</kbd> redo<br><kbd>M</kbd> mask, <kbd>X</kbd> edges, <kbd>D</kbd> depth edges, <kbd>O</kbd> outline, <kbd>V</kbd> Pip preview<br><kbd>Tab</kbd> next object, <kbd>0</kbd> fit, <kbd>1</kbd> 100%, <kbd>Enter</kbd> save, <kbd>Esc</kbd> back</div>
+   <div id="mskHelp"><b>Keys</b><br><kbd>W</kbd> wand <kbd>B</kbd> brush <kbd>E</kbd> eraser <kbd>P</kbd> Pip<br><kbd>Shift</kbd>+click add, <kbd>Alt</kbd>+click subtract<br><kbd>[</kbd> <kbd>]</kbd> brush size, <kbd>Space</kbd>+drag or middle-drag pans, wheel zooms<br><kbd>I</kbd> start from the blockout silhouette<br><kbd>Q</kbd> grow to edges (repeat), <kbd>S</kbd> snap to edges, <kbd>G</kbd> grow, <kbd>Shift+G</kbd> shrink, <kbd>F</kbd> fill holes, <kbd>Shift+I</kbd> invert<br><kbd>Ctrl+D</kbd> clear, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Shift+Z</kbd> redo<br><kbd>M</kbd> mask, <kbd>A</kbd> ants, <kbd>N</kbd> names, <kbd>Y</kbd> dim outside, <kbd>X</kbd> edges, <kbd>D</kbd> depth edges, <kbd>O</kbd> outline, <kbd>V</kbd> Pip preview<br><kbd>Tab</kbd> next object, <kbd>0</kbd> fit, <kbd>1</kbd> 100%, <kbd>Enter</kbd> save, <kbd>Esc</kbd> back</div>
   </div>
   <div id="mskInsp"></div>
  </div>
@@ -2108,6 +2111,7 @@ $("#bPanel").onclick=()=>{if(matchMedia("(max-width:760px)").matches){inspOpen?c
 $("#selDetails").onclick=openInsp;$("#selDel").onclick=delSel;
 insp.addEventListener("pointerdown",e=>{if(!e.target.closest("button,input,textarea,select,img,label")&&matchMedia("(max-width:760px)").matches&&e.offsetY<24)closeInsp()});
 document.addEventListener("keydown",e=>{
+  if(window.MSK_ON)return;/* the mask tool has its own keys (N, G, V and others would otherwise reach the board too) */
   const typing=/input|textarea|select/i.test(document.activeElement.tagName);
   if(e.key==="Escape"){if($("#lightbox").classList.contains("on"))return $("#lightbox").classList.remove("on");const m=document.querySelector(".modal.on");if(m)return m.classList.remove("on");
     if(typing){document.activeElement.blur();return}
@@ -3055,8 +3059,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const HUES=[[255,60,70],[60,160,255],[255,190,40],[90,210,110],[200,90,255],[40,220,220],[255,120,40],[230,90,170]];
 const M={on:false,job:null,pc:null,px:null,grad:null,dgrad:null,depth:null,objs:[],cur:null,tool:"wand",mode:"replace",view:{k:1,x:0,y:0},
-  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,obj:1,cutFar:1,cutFarW:2,cutEdge:3,cutPrior:.15,cutTh:.5,cutRes:230,cutIter:400,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,pipH:150},
-  show:{mask:true,edges:false,depth:false,sil:true,pip:false},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
+  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,obj:1,cutFar:1,cutFarW:2,cutEdge:3,cutPrior:.15,cutTh:.5,cutRes:230,cutIter:400,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,dimA:60,pipH:150},
+  show:{mask:true,edges:false,depth:false,sil:true,pip:false,ants:true,dim:false,lab:true},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
 window.MSK_ON=false;
 const say=t=>{$$("#mskMsg").textContent=t};
 const idx=(x,y)=>y*W+x;
@@ -3417,6 +3421,7 @@ function buildInsp(){
   <details><summary>Preview and output</summary><div class="g">
    ${slider("feather","Feather px",0,24,1,"Soft edge on the saved mask and in the preview")}
    ${slider("opacity","Mask tint %",5,90,5)}
+   ${slider("dimA","Dim outside %",10,90,5,"How dark everything outside the selected mask gets when Dim outside is on")}
    ${slider("edgeT","Edge threshold",5,200,5,"Painting edges shown with the Edges button")}
    ${slider("depthT","Depth-edge threshold",5,200,5)}
    ${num("pipH","Pip height px",5,"Used when the blockout cannot size him")}
@@ -3459,6 +3464,7 @@ function act(a){
 
 /* ---------- view ---------- */
 const cv=$$("#mskCv"),ctx=cv.getContext("2d");let needF=false;
+setInterval(()=>{if(M.on&&M.show.ants&&M.show.mask&&M.cur&&M.cur.mask&&!M.drag&&!document.hidden){M.ph=((M.ph||0)+1)&1023;need()}},110);
 function need(){if(M.on&&!needF){needF=true;requestAnimationFrame(()=>{needF=false;try{draw()}catch(e){console.error(e)}})}}
 function resize(){const r=$$("#mskView").getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));cv.style.width=r.width+"px";cv.style.height=r.height+"px";need()}
 function fit(){const r=$$("#mskView").getBoundingClientRect(),k=Math.min(r.width/W,r.height/H)*.98;M.view={k,x:(r.width-W*k)/2,y:(r.height-H*k)/2};need()}
@@ -3470,11 +3476,34 @@ function ovOf(o,cur){
   if(!o.mask||!area(o))return null;const op=cur?M.cfg.opacity:22,key=o.ver+":"+op+":"+(cur?1:0);if(o.ov&&o.ovKey===key)return o.ov;
   const c=o.ov||(o.ov=document.createElement("canvas"));c.width=W;c.height=H;const x=c.getContext("2d"),id=x.createImageData(W,H),d=id.data,m=o.mask,a=op*2.55,[r,g,b]=o.hue;
   for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const i=y*W+xx;if(!m[i])continue;const j=i*4;
-    const edge=cur&&(xx===0||yy0(m,i-1)||xx===W-1||yy0(m,i+1)||y===0||yy0(m,i-W)||y===H-1||yy0(m,i+W));
-    if(edge){const w=((xx+y)>>2)&1;d[j]=d[j+1]=d[j+2]=w?255:0;d[j+3]=255}else{d[j]=r;d[j+1]=g;d[j+2]=b;d[j+3]=a}}
+    const band=!cur&&(xx<2||xx>=W-2||y<2||y>=H-2||yy0(m,i-1)||yy0(m,i-2)||yy0(m,i+1)||yy0(m,i+2)||yy0(m,i-W)||yy0(m,i-2*W)||yy0(m,i+W)||yy0(m,i+2*W));
+    if(band){d[j]=r;d[j+1]=g;d[j+2]=b;d[j+3]=255}else{d[j]=r;d[j+1]=g;d[j+2]=b;d[j+3]=a}}
   x.putImageData(id,0,0);o.ovKey=key;return c;
 }
 const yy0=(m,i)=>i<0||i>=N||!m[i];
+/* the boundary pixels of a mask (for marching ants) and a pixel well inside it (for its name), kept per edit */
+function ringOf(o){
+  if(o.rg&&o.rgVer===o.ver)return o.rg;const m=o.mask,a=[];let n=0;
+  for(let i=0;i<N;i++)if(m[i]){n++;const x=i%W;if(x===0||!m[i-1]||x===W-1||!m[i+1]||i<W||!m[i-W]||i>=N-W||!m[i+W])a.push(i)}
+  let c=0,at=-1;const half=n>>1;if(n)for(let i=0;i<N;i++)if(m[i]&&c++===half){at=i;break}
+  o.rg=Int32Array.from(a);o.rgAt=at;o.rgVer=o.ver;return o.rg;
+}
+function dimCv(o){
+  const key=o.ver+":"+M.cfg.feather+":"+M.cfg.dimA;if(o.dm&&o.dmKey===key)return o.dm;
+  const c=o.dm||(o.dm=document.createElement("canvas"));c.width=W;c.height=H;const x=c.getContext("2d");x.globalCompositeOperation="source-over";x.clearRect(0,0,W,H);
+  x.fillStyle="rgba(0,0,0,"+(M.cfg.dimA/100)+")";x.fillRect(0,0,W,H);x.globalCompositeOperation="destination-out";x.drawImage(maskAlpha(o),0,0);o.dmKey=key;return c;
+}
+function drawRing(o,k){
+  const ring=ringOf(o);if(!ring.length)return;const s=Math.max(1,1.7/k),ph=M.ph||0,ants=M.show.ants;
+  const pass=(col,want)=>{ctx.fillStyle=col;ctx.beginPath();for(let q=0;q<ring.length;q++){const i=ring[q],x=i%W,y=(i/W)|0;if(want!=null&&((((x+y+ph)>>2)&1)!==want))continue;ctx.rect(x+.5-s/2,y+.5-s/2,s,s)}ctx.fill()};
+  if(ants){pass("#000",1);pass("#fff",0)}else{const s0=s;ctx.fillStyle="#000";ctx.beginPath();for(let q=0;q<ring.length;q++){const i=ring[q];ctx.rect(i%W+.5-s0,((i/W)|0)+.5-s0,2*s0,2*s0)}ctx.fill();pass("#fff",null)}
+}
+function drawName(o,k,cur){
+  ringOf(o);if(o.rgAt<0)return;const x=o.rgAt%W,y=(o.rgAt/W)|0,[r,g,b]=o.hue,t=o.name||o.id,fs=(cur?14:11)/k;
+  ctx.font=(cur?"700 ":"600 ")+fs+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+8/k;
+  ctx.fillStyle="rgba(0,0,0,.62)";ctx.fillRect(x-w/2,y-fs*.7,w,fs*1.4);ctx.fillStyle="rgb("+r+","+g+","+b+")";ctx.fillRect(x-w/2,y+fs*.7-2/k,w,2/k);
+  ctx.fillStyle="#fff";ctx.fillText(t,x,y);ctx.textAlign="start";ctx.textBaseline="alphabetic";
+}
 function edgeCv(){
   const key=[M.show.edges,M.show.depth,M.cfg.edgeT,M.cfg.depthT,!!M.depth].join();if(M.ec&&M.ecKey===key)return M.ec;
   const c=M.ec||(M.ec=document.createElement("canvas"));c.width=W;c.height=H;const x=c.getContext("2d"),id=x.createImageData(W,H),d=id.data,gc=M.show.edges&&M.px?gradC():null,gd=M.show.depth?gradD():null;
@@ -3501,7 +3530,10 @@ function draw(){
   if(M.pc)ctx.drawImage(M.pc,0,0);else{ctx.fillStyle="#333";ctx.fillRect(0,0,W,H);ctx.fillStyle="#999";ctx.font="28px sans-serif";ctx.fillText("No painting loaded",W/2-120,H/2)}
   let behind=[];
   if(M.show.pip&&M.pc){drawPip(M.pip.x,M.pip.y,M.pip.h);const f=frontCv(M.pip.y);if(f)ctx.drawImage(f,0,0);behind=M.objs.filter(o=>o.mask&&area(o)&&groundOf(o)!=null&&M.pip.y<groundOf(o)).map(o=>o.name)}
-  if(M.show.mask){M.objs.forEach(o=>{if(o===M.cur)return;const c=ovOf(o,false);if(c)ctx.drawImage(c,0,0)});if(M.cur){const c=ovOf(M.cur,true);if(c)ctx.drawImage(c,0,0)}}
+  if(M.show.dim&&M.cur&&M.cur.mask&&area(M.cur))ctx.drawImage(dimCv(M.cur),0,0);
+  if(M.show.mask){M.objs.forEach(o=>{if(o===M.cur)return;const c=ovOf(o,false);if(c)ctx.drawImage(c,0,0)});if(M.cur){const c=ovOf(M.cur,true);if(c)ctx.drawImage(c,0,0)}
+    if(M.cur&&M.cur.mask&&area(M.cur))drawRing(M.cur,v.k);
+    if(M.show.lab){M.objs.forEach(o=>{if(o!==M.cur&&o.mask&&area(o))drawName(o,v.k,false)});if(M.cur&&M.cur.mask&&area(M.cur))drawName(M.cur,v.k,true)}}
   if(M.show.edges||M.show.depth)ctx.drawImage(edgeCv(),0,0);
   const o=M.cur;
   if(o&&M.show.sil&&o.polys){ctx.lineWidth=1.5/v.k;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.setLineDash([6/v.k,4/v.k]);ctx.beginPath();o.polys.forEach(p=>{for(let i=0;i<p.length;i+=2)i?ctx.lineTo(p[i],p[i+1]):ctx.moveTo(p[i],p[i+1]);ctx.closePath()});ctx.stroke();ctx.setLineDash([])}
@@ -3574,7 +3606,7 @@ document.addEventListener("keydown",e=>{
   if(k==="w")setTool("wand");else if(k==="b")setTool("brush");else if(k==="e")setTool("erase");else if(k==="p")setTool("pip");
   else if(k==="["){M.cfg.brush=Math.max(2,Math.round(M.cfg.brush*.8));buildInsp();say("Brush "+M.cfg.brush+" px")}else if(k==="]"){M.cfg.brush=Math.min(200,Math.round(M.cfg.brush*1.25));buildInsp();say("Brush "+M.cfg.brush+" px")}
   else if(k==="i"&&e.shiftKey)act("invert");else if(k==="i")act("sil");else if(k==="s")act("snap");else if(k==="g")act(e.shiftKey?"shrink":"grow");else if(k==="f")act("holes");else if(k==="q")act("growedge");
-  else if(k==="m")tog("mask");else if(k==="x")tog("edges");else if(k==="d")tog("depth");else if(k==="o")tog("sil");else if(k==="v")tog("pip");
+  else if(k==="m")tog("mask");else if(k==="a")tog("ants");else if(k==="n")tog("lab");else if(k==="y")tog("dim");else if(k==="x")tog("edges");else if(k==="d")tog("depth");else if(k==="o")tog("sil");else if(k==="v")tog("pip");
   else if(k==="0")fit();else if(k==="1")one();
   else if(e.key==="Tab"){e.preventDefault();if(M.objs.length)select(M.objs[(M.objs.indexOf(M.cur)+(e.shiftKey?M.objs.length-1:1))%M.objs.length])}
   else if(e.key==="Enter"&&M.job&&M.job.qid)$$("#mskSave").click();
