@@ -1,0 +1,18 @@
+# Motion tests: fountain, steam, smoke (2026-12-16)
+
+Throwaway tests from the motion survey (`motion-survey.md`), all made in the cloud with no paid service. Pictures and clips: project files `motion-tests/` (`motion_tests_sheet.jpg`, `fountain_test.mp4`, `steam_test.mp4`, `smoke_noise_test.mp4`). Scripts: `tools/motion_tests/`. None is in the game yet and none has been judged by the user.
+
+## Fountain: Blender jet, rendered as a loop (worked)
+- `pip install bpy` (PyPI wheel, Blender 5.3 as a module) runs in the cloud with no Blender install and no GPU. `fountain_jet_bpy.py` builds the water as tubes (a central column plus 14 falling arcs, travelling lumps and drops), a Cycles CPU Toon BSDF with Freestyle outline, transparent film. 16 poses in about 18 s. Poses are held ("on 3s" at 8 fps) and loop by construction.
+- `fountain_composite.py` places it over the Pond Square painting at the well's mouth (1 world unit = 73 px across, 57 px up at render scale; used at 0.55).
+- Looks like a fountain on the painting and sits right. Weaknesses: arcs land on the stone ring not the pond, no splash or rings at the foot yet (reuse `fountain_ripples.gdshader`), paler and thinner than the painting's saturated style.
+- Gotcha: Cycles has no Shader-to-RGB, so the toon look is the Toon BSDF plus a faint emission, not an EEVEE ramp. Freestyle prints "strokes set empty" on empty views; harmless.
+
+## Steam: scrolling noise, banded (worked)
+`steam_noise.py`: three noise layers rolled by whole pixels (so it loops), domain-warped sideways, widening plume, semi-banded alpha, pale tint. Reads as soft rising steam over the painting's roofs. No addon needed.
+
+## Lowmere smoke: noise versus fluid sim
+- `smoke_noise_vs_fluid.py` compares the same purple on a plain dark backdrop (no Lowmere painting exists).
+- Warped scrolling noise: wispy, curling, looks good already.
+- `fluid_sim_numpy.py` (a quick Stable Fluids sim with vorticity, 256x256): after two settings it gave blobs, then grainy turbulence. Not better than the noise. A tuned sim at higher resolution, ideally on the GPU in Godot, was not tried.
+- Verdict: use the noise smoke for Lowmere. Keep a fluid sim for short bursts (Pip's fart), where no loop is needed.
