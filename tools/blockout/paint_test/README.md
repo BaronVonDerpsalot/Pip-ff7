@@ -20,3 +20,5 @@ Findings, gotchas and thresholds are written up in `docs/recipes/painting-from-b
 Added 2026-12-16 (midday repaint): `roads_sam.py` and `roads.py` (rough road comparison), `build_probe.py` with `probe.gd`/`probe.tscn`
 (Godot hiding probe, run from a project copy after `--import`: `godot --path . res://tools/blockout/paint_test/probe.tscn -- spots.json out_prefix res://scenes/probe/<name>.tscn`),
 and `build_queue_noon.py`. `run_checks.py` takes `paint_dir sam_dir chk_dir`.
+
+`boxes.py` adds `box` and `nearWalk` to a queue entry's objects (run on the live doc, then `db_write_files` merge with `ifVersion` so hand edits survive). Run it for every new queue entry.
