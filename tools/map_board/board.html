@@ -562,7 +562,7 @@ html,body,#app,#main,#stage{overflow:clip}
       f.z = cam.view(cen)[2]; f.layer = (f.role === "outer") ? 0 : (f.role === "ground" ? 1 : ((f.role === "paving" || f.role === "path") ? 2 : 3));
     });
     faces = faces.filter(f => f.front && f.pts.every(p => p[2] > 0.5));
-    faces.sort((a, b) => a.layer - b.layer || (a.layer === 3 ? b.z - a.z : 0));
+    faces.sort((a, b) => a.layer - b.layer || (a.layer === 3 ? b.z - a.z : a.layer === 2 ? ((a.n[1] > 0.5) - (b.n[1] > 0.5)) || b.z - a.z : 0)); /* roads: every side before any top, so overlapping roads merge instead of stacking */
     faces.forEach(f => {
       const col = (spec.palette && spec.palette[f.role]) || COLORS[f.role] || "#ccc", lit = Math.max(0, f.n[0] * LIGHT[0] + f.n[1] * LIGHT[1] + f.n[2] * LIGHT[2]);
       ctx.beginPath(); f.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
@@ -582,7 +582,7 @@ html,body,#app,#main,#stage{overflow:clip}
         ctx.fillStyle = g; ctx.fill();
       } else {
         ctx.fillStyle = shade(col, 0.62 + 0.5 * lit); ctx.fill();
-        if (f.layer >= 2) { ctx.strokeStyle = "rgba(30,45,42,.55)"; ctx.lineWidth = 1; ctx.stroke(); }
+        if (f.layer >= 2 && !(f.layer === 2 && f.n[1] > 0.5)) { ctx.strokeStyle = "rgba(30,45,42,.55)"; ctx.lineWidth = 1; ctx.stroke(); }
       }
     });
     if (opts.labels && !depthMode) {
