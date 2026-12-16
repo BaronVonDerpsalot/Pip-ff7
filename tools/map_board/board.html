@@ -558,7 +558,7 @@ html,body,#app,#main,#stage{overflow:clip}
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = i => Math.max(0, Math.min(255, Math.round(((n >> i) & 255) * k))); return `rgb(${c(16)},${c(8)},${c(0)})`; };
   const LIGHT = (() => { const l = [-0.45, 0.8, 0.4], m = Math.hypot(...l); return l.map(v => v / m); })();
   /* Road surface pattern, colour only (never depth): cobbles, flagstones, planks or pebbles by region flavour.
-     Drawn as seam lines in the road's own frame, clipped to its top face; rows closer than 3 px on screen are skipped. */
+     Drawn as seam lines in the road's own frame, clipped to its top face. */
   const ROADPAT = { lantern: "cobble", garden: "flagstone", bayou: "planks", drowned: "pebble" };
   const PAT = { cobble: { row: 0.4, len: 0.5 }, flagstone: { row: 0.9, len: 1.1 }, planks: { row: 0.3, len: 0 }, pebble: { row: 0.55, len: 0 } };
   function roadPattern(ctx, f, b, cam, kind) {
@@ -567,16 +567,20 @@ html,body,#app,#main,#stage{overflow:clip}
     const W3 = (u, v) => cam.proj([b.x + u * c + v * s, top, b.z - u * s + v * c]);
     const hw = b.w / 2, hd = b.d / 2;
     ctx.save(); ctx.beginPath(); f.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
-    ctx.beginPath(); let n = 0;
+    /* Rows are drawn in bands, each fading with its on-screen spacing (full at 8 px, gone at 2 px), so the pattern dissolves
+       smoothly into the base colour with distance instead of stopping at a hard line the painter could read as a new material. */
+    const col = kind === "pebble" ? [70, 60, 45, .55] : [80, 68, 50, .35]; let n = 0, band = -1;
+    ctx.lineWidth = kind === "pebble" ? 1.6 : 0.8;
+    const begin = a => { const q = Math.round(a * 8) / 8; if (q === band) return; if (band > 0) ctx.stroke(); band = q; ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${col[3] * q})`; ctx.beginPath(); };
     const seg = (u0, v0, u1, v1) => { const p = W3(u0, v0), q = W3(u1, v1); if (p[2] < 0.5 || q[2] < 0.5) return; ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); n++; };
     for (let v = -hd, r = 0; v < hd && n < 4000; v += P.row, r++) {
-      const a = W3(0, v), z = W3(0, v + P.row); if (a[2] < 0.5) continue; if (Math.hypot(a[0] - z[0], a[1] - z[1]) < 3) continue;
+      const a = W3(0, v), z = W3(0, v + P.row); if (a[2] < 0.5) continue; const sp = Math.hypot(a[0] - z[0], a[1] - z[1]), fade = Math.max(0, Math.min(1, (sp - 2) / 6)); if (fade <= 0) continue; begin(fade);
       if (kind === "pebble") { for (let u = -hw; u < hw; u += P.row) { const h1 = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453, j = h1 - Math.floor(h1); if (j < 0.45) continue; const uu = u + j * 0.3, vv = v + (1 - j) * 0.3; seg(uu - 0.07, vv, uu + 0.07, vv + 0.03); } continue; }
       seg(-hw, v, hw, v);
       if (P.len) for (let u = -hw + (r % 2 ? P.len / 2 : 0); u < hw; u += P.len) seg(u, v, u, Math.min(hd, v + P.row));
       else if (kind === "planks" && r % 7 === 3) seg(0, v, 0, Math.min(hd, v + P.row));
     }
-    ctx.strokeStyle = kind === "pebble" ? "rgba(70,60,45,.55)" : "rgba(80,68,50,.35)"; ctx.lineWidth = kind === "pebble" ? 1.6 : 0.8; ctx.stroke(); ctx.restore();
+    if (band > 0) ctx.stroke(); ctx.restore();
   }
   function renderSketch(ctx, spec, W, H, opts) {
     opts = opts || {}; const depthMode = opts.mode === "depth";

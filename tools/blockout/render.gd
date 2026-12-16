@@ -30,7 +30,8 @@ void fragment() {
 		if (kind == 3) {
 			vec2 cell = floor(uv / 0.55); vec2 f = fract(uv / 0.55);
 			float r = h21(cell); vec2 ctr = vec2(0.25 + 0.5 * r, 0.25 + 0.5 * h21(cell + 7.0));
-			if (r > 0.45 && length((f - ctr) * vec2(1.0, 1.8)) < 0.16) c *= 0.62;
+			float fade = clamp((0.55 / max(fwidth(uv.y), 1e-4) - 2.0) / 6.0, 0.0, 1.0);
+			if (r > 0.45 && length((f - ctr) * vec2(1.0, 1.8)) < 0.16) c *= mix(1.0, 0.62, fade);
 		} else {
 			float row = kind == 1 ? 0.9 : (kind == 2 ? 0.3 : 0.4);
 			float len = kind == 1 ? 1.1 : (kind == 2 ? 2.1 : 0.5);
@@ -40,8 +41,10 @@ void fragment() {
 			float ev = min(fract(uv.y / row), 1.0 - fract(uv.y / row)) * row;
 			float eu = min(fract(u / len), 1.0 - fract(u / len)) * len;
 			float seam = kind == 2 ? (kind == 2 && eu < 0.02 ? 1.0 : 0.0) : 0.0;
-			if (ev < 0.025 || seam > 0.5 || (kind != 2 && eu < 0.025)) c *= 0.72;
-			else c *= 0.92 + 0.12 * h21(vec2(ci, ri));
+			// fade the pattern out as a row shrinks on screen (fwidth), so distance blends it into the base colour, never a hard edge
+			float fade = clamp((row / max(fwidth(uv.y), 1e-4) - 2.0) / 6.0, 0.0, 1.0);
+			if (ev < 0.025 || seam > 0.5 || (kind != 2 && eu < 0.025)) c *= mix(1.0, 0.72, fade);
+			else c *= mix(1.0, 0.92 + 0.12 * h21(vec2(ci, ri)), fade);
 		}
 	}
 	ALBEDO = c;
