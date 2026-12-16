@@ -26,7 +26,7 @@ Use the user's prompt shape, word for word apart from the scene in the middle, a
 2. Check the camera steepness against the screens already accepted. Pip is drawn from one fixed camera angle (22 degrees, live 3D or sprites), so screens must roughly agree.
 3. The user picks. Download at 1K (original size); 2K is an upscale.
 4. Layer anything that should pass in front of a character in Affinity (`screens-layering.md`).
-   To make a still screen move without a video, see `screens-shader-motion.md`.
+   To make a still screen move without a video, see `screens-shader-motion.md`. To animate only one part (a fountain) over the sharp painting, from a Flow clip or with no Flow, see `motion-overlay.md`.
 5. Mark where characters can walk and where the exits are. See "Building a screen in Godot" below.
 
 ## Building a screen in Godot
