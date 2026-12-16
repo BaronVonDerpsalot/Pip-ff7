@@ -770,7 +770,7 @@ html,body,#app,#main,#stage{overflow:clip}
 .qrep{position:absolute;left:30px;top:6px;font-size:11px;font-weight:700;background:#6d4fc4;color:#fff;border-radius:999px;padding:1px 7px}
 #rqRev{display:none;gap:14px;height:100%}#rqRev.on{display:flex}
 #rqRevList{width:210px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:8px}
-#rqRevList .it{position:relative;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card)}
+#rqRevList .it{flex:none;position:relative;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card)}
 #rqRevList .it.on{border-color:var(--sel)}#rqRevList img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 #rqRevList .it span.t{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rqRevMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
@@ -3688,7 +3688,8 @@ function renderQ(){
 }
 function renderRev(L){
   if(!L.find(d=>d.id===Q.rev))Q.rev=L[0]?L[0].id:null;
-  $$("#rqRevList").innerHTML=L.map(d=>`<div class="it${d.id===Q.rev?" on":""}" data-rid="${esc(d.id)}"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt=""><span class="qlight ${stOf(d)}"></span><span class="t">${esc(d.title||d.id)}</span></div>`).join("");
+  const lst=$$("#rqRevList"),st0=lst.scrollTop;lst.innerHTML=L.map(d=>`<div class="it${d.id===Q.rev?" on":""}" data-rid="${esc(d.id)}"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt=""><span class="qlight ${stOf(d)}"></span><span class="t">${esc(d.title||d.id)}</span></div>`).join("");
+  lst.scrollTop=st0;const sel=lst.querySelector(".it.on");if(sel)sel.scrollIntoView({block:"nearest"});
   const d=Q.byId(Q.rev),box=$$("#rqRevMain");if(!d||!L.length){box.innerHTML="";return}
   const nm=Object.keys(d.masks||{}).length,st=stOf(d),i=L.findIndex(x=>x.id===d.id);
   const keep=document.activeElement&&document.activeElement.id==="rqRevNote";
