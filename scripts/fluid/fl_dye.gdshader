@@ -1,0 +1,24 @@
+shader_type canvas_item;
+render_mode unshaded;
+uniform sampler2D vel : filter_linear, repeat_disable;
+uniform sampler2D dye : filter_linear, repeat_disable;
+uniform vec2 texel;
+uniform float dt = 0.016;
+uniform float dissipation = 0.5;
+uniform float aspect = 1.0;
+uniform int n_splats = 0;
+uniform vec4 splat_pos_r[8];
+uniform vec4 splat_color[8];
+void fragment() {
+	vec2 v = texture(vel, UV).xy;
+	vec4 c = texture(dye, UV - dt * v * texel);
+	c.rgb *= 1.0 / (1.0 + dissipation * dt);
+	for (int i = 0; i < 8; i++) {
+		if (i >= n_splats) break;
+		vec2 d = UV - splat_pos_r[i].xy;
+		d.x *= aspect;
+		float w = exp(-dot(d, d) / splat_pos_r[i].z);
+		c.rgb += splat_color[i].rgb * w;
+	}
+	COLOR = vec4(min(c.rgb, vec3(4.0)), 1.0);
+}
