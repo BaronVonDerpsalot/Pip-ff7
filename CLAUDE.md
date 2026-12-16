@@ -17,7 +17,7 @@ Agents that aren't Claude (Antigravity) follow `AGENTS.md`, which points back he
 
 The user works on this from three Claude accounts (DECISIONS, 2026-11-20 and 2026-12-16). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from any account is the user's yes. The accounts are identical: no split of tasks, access or knowledge between them (DECISIONS, 2026-12-13). Older comments and log lines that name the owner (the user or the user) mean the user. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
 
-Never write the owner's personal names in the repo, the board or commits: say "the user". (The Linear Owner label is `User`.)
+The owner's personal names are fine in content: the board, docs, in-jokes and in-game text. Never put them in anything GitHub acts on (commits and their author or sign-off lines, comment sign-offs, PR titles and bodies, branch names): say "the user" there, because the names caused GitHub permission refusals (DECISIONS, 2026-12-16). The Linear Owner label stays `User`.
 
 Whoever plans or coordinates (each account's claude.ai Project, coordinator or Cowork) also follows `docs/planning.md`, which holds the rules for models, where work runs, grouping, reporting and `/reflect`, and the exact instructions every account carries.
 
