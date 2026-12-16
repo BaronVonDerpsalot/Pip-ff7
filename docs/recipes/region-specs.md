@@ -70,3 +70,6 @@ If the user wants the board cleared first (as for Wickwater), a thread can write
 - The importer silently drops tails past 12, scenes past 6 a tail, districts past 10, names past 60 characters and prompts past 900. The checker flags all of these.
 - `board.html`'s script is wrapped in an IIFE, so a test page can't reach `S` or `growApply` without the `__dbg` line above.
 - The live artifact must carry the same `board.html` as main before republishing (compare `list_files` sha256 with `git show origin/main:tools/map_board/board.html | sha256sum`).
+
+## Depth ranges
+Nothing to do. A scene with no hand-set range uses the learned rule in the board (`DEPTH_RULE` in board.html, table in tools/map_board/README.md), worked out from the user's own ranges on 2026-12-16. The user then checks a district in the board's Depth view and drags any that look off; a hand-set range always wins. If the user later hand-sets many ranges in a new region and they drift from the rule, re-fit it the same way: read `board/main`, compare `by: "user"` ranges with the percentiles of what each camera sees, per shot type.

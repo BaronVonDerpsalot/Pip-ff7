@@ -1280,7 +1280,14 @@ function boThumb(it,mode){
 }
 /* ---------- depth range per scene: bo.depth {near,far,by:"user"|"fit",t} overrides the main shot's near and far.
    by:"user" marks a range set by hand, so a later pass can learn from hand-set ranges and fill in the rest. ---------- */
-function applyDepth(spec,it){const d=it&&it.bo&&it.bo.depth;if(d&&isFinite(d.near)&&isFinite(d.far)&&d.far>d.near){spec.camera.near=d.near;spec.camera.far=d.far}return spec}
+function applyDepth(spec,it){const d=it&&it.bo&&it.bo.depth;if(d&&isFinite(d.near)&&isFinite(d.far)&&d.far>d.near){spec.camera.near=d.near;spec.camera.far=d.far;return spec}
+  const cu=it&&it.bo&&it.bo.cam&&it.bo.cam.custom;if(cu&&cu.near!=null&&cu.far!=null)return spec; /* a range saved in the 3D editor stays */
+  const l=it&&it.type==="scene"?depthLearned(it):null;if(l){spec.camera.near=l.near;spec.camera.far=l.far}return spec}
+/* The learned rule (2026-12-16, from the user's 24 hand-set ranges in Committee Hall and Organ Courtyard) is every scene's default:
+   percentiles of what the main camera sees, by shot type. A new region gets these with no extra step. */
+const DEPTH_RULE={close:{n:[.01,.85],f:[.90,1.3],max:40},highwide:{n:[.01,.85],f:[.90,1.17]},low:{n:[.01,.9],f:[.75,1.5]},other:{n:[.01,.85],f:[.90,1.25]}};
+function depthGroup(cam){cam=boCamUi(cam);if(cam.custom)return cam.custom.pitch<15?"low":"other";return cam.h==="low"?"low":cam.d==="close"?"close":(cam.h==="high"&&cam.d==="wide")?"highwide":"other"}
+function depthLearned(it){const s=depthSamples(it);if(!s)return null;const R=DEPTH_RULE[depthGroup(it.bo&&it.bo.cam)];let near=Math.max(.3,qz(s.zs,R.n[0])*R.n[1]),far=qz(s.zs,R.f[0])*R.f[1];if(R.max)far=Math.min(far,R.max);if(far-near<3)far=near+3;return{near:r1(near),far:r1(far)}}
 var depthView=localStorage.getItem("pipDepthView")==="1";
 function r1(v){return Math.round(v*10)/10}
 var depthCache=new Map();
@@ -1302,7 +1309,7 @@ function depthSamples(it){
 }
 const qz=(zs,p)=>zs[Math.min(zs.length-1,Math.max(0,Math.floor(zs.length*p)))];
 function depthFit(it){const s=depthSamples(it);if(!s)return null;let near=Math.max(.3,qz(s.zs,.01)*.85),far=qz(s.zs,.92)*1.1; /* 92%: the far ground runs out to the horizon in a long thin tail */if(far-near<2)far=near+2;return{near:r1(near),far:r1(far)}}
-function depthNow(it){const c=boSpec(it).camera;return{near:c.near,far:c.far,by:it.bo&&it.bo.depth?it.bo.depth.by:"default"}}
+function depthNow(it){const c=boSpec(it).camera,cu=it.bo&&it.bo.cam&&it.bo.cam.custom;return{near:c.near,far:c.far,by:it.bo&&it.bo.depth?it.bo.depth.by:(cu&&cu.near!=null?"editor":"learned")}}
 function setDepth(it,near,far,by){
   it.bo=it.bo||{};if(near==null){delete it.bo.depth}else{near=Math.max(.1,r1(near));far=Math.max(near+.5,r1(far));it.bo.depth={near,far,by,t:Date.now()}}
   const el=cardEls.get(it.id);if(el)fillCard(el,it,artMap[it.id]);save();
@@ -1311,7 +1318,7 @@ function setDepth(it,near,far,by){
    between near and far. Drag a handle to move one end, drag inside the band to slide both, click elsewhere to bring the nearer end there. */
 function depthWidget(host,it,onLive){
   host.innerHTML=`<div class="dw"><canvas class="dwPlot" width="640" height="170" aria-label="Depth range plot: drag the near and far handles"></canvas>
-  <div class="row dwRow"><label>Near <input type="number" class="dwN" min="0.1" step="0.5"></label><label>Far <input type="number" class="dwF" min="1" step="1"></label><button class="sm dwFit" title="Spread the greys over what the camera sees (the nearest 1% to 92% of it; the far ground beyond goes black)">Fit</button><button class="sm dwReset" title="Back to the default range for this camera">Reset</button></div><p class="hint dwInfo"></p></div>`;
+  <div class="row dwRow"><label>Near <input type="number" class="dwN" min="0.1" step="0.5"></label><label>Far <input type="number" class="dwF" min="1" step="1"></label><button class="sm dwFit" title="Spread the greys over what the camera sees (the nearest 1% to 92% of it; the far ground beyond goes black)">Fit</button><button class="sm dwReset" title="Back to the learned range for this shot">Reset</button></div><p class="hint dwInfo"></p></div>`;
   const cv=host.querySelector(".dwPlot"),ctx=cv.getContext("2d"),nI=host.querySelector(".dwN"),fI=host.querySelector(".dwF"),info=host.querySelector(".dwInfo");
   const S0=depthSamples(it);let cur=depthNow(it),X=10,drag=null;
   const W=cv.width,H=cv.height,PL=10,PR=10,PT=34,PB=22,pw=W-PL-PR,ph=H-PT-PB;
@@ -1333,7 +1340,7 @@ function depthWidget(host,it,onLive){
     ctx.textAlign="left";
     const ae=document.activeElement;if(ae!==nI)nI.value=r1(cur.near);if(ae!==fI)fI.value=r1(cur.far);
     if(S0){const zs=S0.zs,inn=zs.filter(z=>z>=cur.near&&z<=cur.far).length/zs.length,spread=(Math.min(cur.far,qz(zs,.98))-Math.max(cur.near,qz(zs,.02)))/(cur.far-cur.near);
-      info.textContent=`${Math.round(inn*100)}% of what the camera sees is inside the range, using about ${Math.max(0,Math.round(spread*255))} of 255 greys. ${cur.by==="user"?"Set by hand.":cur.by==="fit"?"Fitted.":cur.by==="learned"?"From the learned rule.":"Default for this camera."}`}
+      info.textContent=`${Math.round(inn*100)}% of what the camera sees is inside the range, using about ${Math.max(0,Math.round(spread*255))} of 255 greys. ${cur.by==="user"?"Set by hand.":cur.by==="fit"?"Fitted.":cur.by==="learned"?"From the learned rule.":"Saved in the 3D editor."}`}
   }
   const live=()=>{draw();onLive&&onLive(cur.near,cur.far)};
   const commit=by=>{setDepth(it,cur.near,cur.far,by);cur.by=by;draw();onLive&&onLive(cur.near,cur.far)};

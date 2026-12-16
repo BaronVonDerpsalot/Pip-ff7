@@ -46,7 +46,7 @@ Each scene's main shot keeps its depth range in `bo.depth` `{near, far, by, t}`,
 - Depth view (dock button "Depth") shows every card as its depth image with a range chip; a chip with a tick was set by hand. Click a chip for the flyout; `[` and `]` step through the district's scenes, Esc closes.
 - Extra shots made in the 3D editor keep their range in their own custom camera.
 
-Learned rule (2026-12-16, from the user's 24 ranges in Committee Hall and Organ Courtyard; applied to the other 51 scenes as `by: "learned"`). Percentiles are of what the main camera sees, with the far surrounding ground left out:
+Learned rule (2026-12-16, from the user's 24 ranges in Committee Hall and Organ Courtyard; applied to the other 51 scenes as `by: "learned"`; since then it is also the default for any scene without a range, `DEPTH_RULE` in board.html). Percentiles are of what the main camera sees, with the far surrounding ground left out:
 
 | Shot | Near | Far |
 | --- | --- | --- |
