@@ -2684,7 +2684,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const HUES=[[255,60,70],[60,160,255],[255,190,40],[90,210,110],[200,90,255],[40,220,220],[255,120,40],[230,90,170]];
 const M={on:false,job:null,pc:null,px:null,grad:null,dgrad:null,depth:null,objs:[],cur:null,tool:"wand",mode:"replace",view:{k:1,x:0,y:0},
-  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,pipH:150},
+  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,obj:1,cutFar:1,cutFarW:2,cutEdge:3,cutPrior:.15,cutTh:.5,cutRes:230,cutIter:400,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,pipH:150},
   show:{mask:true,edges:false,depth:false,sil:true,pip:false},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
 window.MSK_ON=false;
 const say=t=>{$$("#mskMsg").textContent=t};
@@ -2828,6 +2828,82 @@ function stroke(o,x0,y0,x1,y1,add,smart){
   for(let k=0;k<=n;k++)stamp(o,x0+(x1-x0)*k/n,y0+(y1-y0)*k/n,add,smart);
 }
 
+/* Object select (graph-cut-like, as in Photoshop's Quick Selection / Object Selection): the stroke marks the object, a ring round it marks what is not,
+   and the painting's own edges decide the outline. It solves, over a downsized window round the stroke, the smooth 0..1 field that is 1 on the stroke, 0 on the ring,
+   changes little across flat colour, changes fast across edges, and is pulled towards 1 where the colour looks like the stroke's and towards 0 where it looks like the ring's. */
+function objectCut(o,pts,opt){
+  opt=opt||{};const c=M.cfg,px=M.px;if(!px)return null;
+  const rs=opt.rs!=null?opt.rs:Math.max(2,c.brush*.3);
+  let bx0=W,by0=H,bx1=-1,by1=-1;
+  const fgFull=opt.fgMask||null;
+  if(fgFull){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(fgFull[y*W+x]){if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y}}
+  else pts.forEach(p=>{bx0=Math.min(bx0,p[0]-rs);bx1=Math.max(bx1,p[0]+rs);by0=Math.min(by0,p[1]-rs);by1=Math.max(by1,p[1]+rs)});
+  if(bx1<0)return null;
+  const pad=opt.pad!=null?opt.pad:Math.max(30,c.brush/2*c.reach);
+  const rx0=Math.max(0,Math.floor(bx0-pad)),ry0=Math.max(0,Math.floor(by0-pad)),rx1=Math.min(W-1,Math.ceil(bx1+pad)),ry1=Math.min(H-1,Math.ceil(by1+pad));
+  const rw=rx1-rx0+1,rh=ry1-ry0+1,f=Math.max(1,Math.ceil(Math.max(rw,rh)/(c.cutRes||230))),cw=Math.ceil(rw/f),ch=Math.ceil(rh/f),n=cw*ch;
+  const R=new Float32Array(n),G=new Float32Array(n),B=new Float32Array(n),seed=new Uint8Array(n);
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){let r=0,g=0,b=0,k=0;for(let yy=0;yy<f;yy++)for(let xx=0;xx<f;xx++){const X=rx0+x*f+xx,Y=ry0+y*f+yy;if(X>rx1||Y>ry1)continue;const j=(Y*W+X)*4;r+=px[j];g+=px[j+1];b+=px[j+2];k++}const i=y*cw+x;R[i]=r/k;G[i]=g/k;B[i]=b/k}
+  /* seeds: 1 object, 2 not object */
+  const lim=opt.noLim?null:(c.limit?limitMask(opt.o):null);
+  const cx0=rx0,cy0=ry0;
+  if(fgFull){const e=erode(fgFull,Math.max(2,Math.round(c.brush*.15)));for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const X=Math.min(rx1,cx0+x*f+(f>>1)),Y=Math.min(ry1,cy0+y*f+(f>>1));if(e[Y*W+X])seed[y*cw+x]=1}}
+  else{for(let k=0;k<pts.length;k++){const p=pts[k],ax0=Math.floor((p[0]-rs-cx0)/f),ax1=Math.ceil((p[0]+rs-cx0)/f),ay0=Math.floor((p[1]-rs-cy0)/f),ay1=Math.ceil((p[1]+rs-cy0)/f);
+    for(let y=Math.max(0,ay0);y<=Math.min(ch-1,ay1);y++)for(let x=Math.max(0,ax0);x<=Math.min(cw-1,ax1);x++){const dx=cx0+x*f+f/2-p[0],dy=cy0+y*f+f/2-p[1];if(dx*dx+dy*dy<=rs*rs)seed[y*cw+x]=1}}}
+  const ringW=2,sides=[rx0>0,rx1<W-1,ry0>0,ry1<H-1],anySide=sides.some(Boolean);
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x;if(seed[i]===1)continue;
+    const edge=(x<ringW&&(sides[0]||!anySide))||(x>=cw-ringW&&(sides[1]||!anySide))||(y<ringW&&(sides[2]||!anySide))||(y>=ch-ringW&&(sides[3]||!anySide));
+    let bad=edge;if(!bad&&lim){const X=Math.min(rx1,cx0+x*f+(f>>1)),Y=Math.min(ry1,cy0+y*f+(f>>1));if(!lim[Y*W+X])bad=true}
+    if(bad)seed[i]=2}
+  /* colour models: 16 bins a channel, smoothed */
+  const NB=4096,Hf=new Float32Array(NB),Hb=new Float32Array(NB);let nf=0,nb=0;const bin=i=>((R[i]>>4)<<8)|((G[i]>>4)<<4)|(B[i]>>4);
+  for(let i=0;i<n;i++){if(seed[i]===1){Hf[bin(i)]++;nf++}else if(seed[i]===2){Hb[bin(i)]++;nb++}}
+  if(!nf)return null;
+  const blur=h=>{const o2=new Float32Array(NB);for(let r=0;r<16;r++)for(let g=0;g<16;g++)for(let b=0;b<16;b++){let s=0;for(let dr=-1;dr<=1;dr++)for(let dg=-1;dg<=1;dg++)for(let db=-1;db<=1;db++){const rr=r+dr,gg=g+dg,bb=b+db;if(rr<0||gg<0||bb<0||rr>15||gg>15||bb>15)continue;s+=h[(rr<<8)|(gg<<4)|bb]}o2[(r<<8)|(g<<4)|b]=s}return o2};
+  const Bf=blur(Hf),Bb=blur(Hb),eps=.002,P=new Float32Array(n);
+  for(let i=0;i<n;i++){const b=bin(i),a=Bf[b]/(nf*27)+eps,d=(nb?Bb[b]/(nb*27):0)+eps;P[i]=a/(a+d)}
+  /* far from the stroke is unlikely to be the object: a compact-blob preference that grows with distance */
+  const DT=new Float32Array(n).fill(1e9);for(let i=0;i<n;i++)if(seed[i]===1)DT[i]=0;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x;let v=DT[i];if(x>0)v=Math.min(v,DT[i-1]+1);if(y>0)v=Math.min(v,DT[i-cw]+1);if(x>0&&y>0)v=Math.min(v,DT[i-cw-1]+1.41);if(x<cw-1&&y>0)v=Math.min(v,DT[i-cw+1]+1.41);DT[i]=v}
+  for(let y=ch-1;y>=0;y--)for(let x=cw-1;x>=0;x--){const i=y*cw+x;let v=DT[i];if(x<cw-1)v=Math.min(v,DT[i+1]+1);if(y<ch-1)v=Math.min(v,DT[i+cw]+1);if(x<cw-1&&y<ch-1)v=Math.min(v,DT[i+cw+1]+1.41);if(x>0&&y<ch-1)v=Math.min(v,DT[i+cw-1]+1.41);DT[i]=v}
+  const dsc=Math.max(8,(pad/f)*(c.cutFar!=null?c.cutFar:.6)),farW=c.cutFarW!=null?c.cutFarW:2;
+  for(let i=0;i<n;i++){const q=DT[i]/dsc;P[i]*=Math.exp(-q*q)}
+  /* edge weights between 4-neighbours */
+  const wR=new Float32Array(n),wD=new Float32Array(n);let sum=0,cnt=0;const dd=(i,j)=>{const a=R[i]-R[j],b=G[i]-G[j],c2=B[i]-B[j];return a*a+b*b+c2*c2};
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x;if(x<cw-1){const d=dd(i,i+1);wR[i]=d;sum+=d;cnt++}if(y<ch-1){const d=dd(i,i+cw);wD[i]=d;sum+=d;cnt++}}
+  const beta=(c.cutEdge||3)/Math.max(30,sum/cnt);
+  for(let i=0;i<n;i++){wR[i]=Math.exp(-beta*wR[i])+1e-4;wD[i]=Math.exp(-beta*wD[i])+1e-4}
+  /* solve (L + lambda) x = lambda P with x fixed on seeds, by preconditioned conjugate gradient */
+  const lam0=c.cutPrior!=null?c.cutPrior:.15,U=new Uint8Array(n);for(let i=0;i<n;i++)U[i]=seed[i]?0:1;
+  const diag=new Float32Array(n),bvec=new Float32Array(n);
+  const LAM=new Float32Array(n);for(let i=0;i<n;i++)LAM[i]=lam0*(1+farW*Math.min(4,DT[i]/dsc));
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x;let d=LAM[i],bb=LAM[i]*P[i];
+    const nbr=(j,w)=>{d+=w;if(seed[j]===1)bb+=w};
+    if(x>0)nbr(i-1,wR[i-1]);if(x<cw-1)nbr(i+1,wR[i]);if(y>0)nbr(i-cw,wD[i-cw]);if(y<ch-1)nbr(i+cw,wD[i]);diag[i]=d;bvec[i]=U[i]?bb:0}
+  const X=new Float32Array(n),Rr=new Float32Array(bvec),Z=new Float32Array(n),Pp=new Float32Array(n),Ap=new Float32Array(n);
+  let rz=0;for(let i=0;i<n;i++)if(U[i]){Z[i]=Rr[i]/diag[i];Pp[i]=Z[i];rz+=Rr[i]*Z[i]}
+  const bn=Math.sqrt(rz)+1e-9;
+  for(let it=0;it<(c.cutIter||400);it++){
+    for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x;if(!U[i]){Ap[i]=0;continue}let s=diag[i]*Pp[i];
+      if(x>0)s-=wR[i-1]*Pp[i-1];if(x<cw-1)s-=wR[i]*Pp[i+1];if(y>0)s-=wD[i-cw]*Pp[i-cw];if(y<ch-1)s-=wD[i]*Pp[i+cw];Ap[i]=s}
+    let pap=0;for(let i=0;i<n;i++)pap+=Pp[i]*Ap[i];if(pap<=0)break;const al=rz/pap;let rz2=0;
+    for(let i=0;i<n;i++)if(U[i]){X[i]+=al*Pp[i];Rr[i]-=al*Ap[i];Z[i]=Rr[i]/diag[i];rz2+=Rr[i]*Z[i]}
+    if(Math.sqrt(rz2)/bn<1e-3)break;const be=rz2/rz;rz=rz2;for(let i=0;i<n;i++)if(U[i])Pp[i]=Z[i]+be*Pp[i]}
+  for(let i=0;i<n;i++)if(seed[i]===1)X[i]=1;else if(seed[i]===2)X[i]=0;
+  /* back to full size: bilinear on the field, threshold, keep the part touching the stroke */
+  const th=opt.th!=null?opt.th:(c.cutTh!=null?c.cutTh:.5),out=new Uint8Array(N);
+  for(let y=ry0;y<=ry1;y++){const fy=(y-ry0+.5)/f-.5,y0=Math.max(0,Math.min(ch-1,Math.floor(fy))),y1=Math.min(ch-1,y0+1),ty=Math.max(0,Math.min(1,fy-y0));
+    for(let x=rx0;x<=rx1;x++){const fx=(x-rx0+.5)/f-.5,x0=Math.max(0,Math.min(cw-1,Math.floor(fx))),x1=Math.min(cw-1,x0+1),tx=Math.max(0,Math.min(1,fx-x0));
+      const v=(X[y0*cw+x0]*(1-tx)+X[y0*cw+x1]*tx)*(1-ty)+(X[y1*cw+x0]*(1-tx)+X[y1*cw+x1]*tx)*ty;if(v>th)out[y*W+x]=255}}
+  /* connected to a seed only */
+  const keep=new Uint8Array(N),st=[];const sd=(x,y)=>{if(x<rx0||x>rx1||y<ry0||y>ry1)return;const i=y*W+x;if(out[i]&&!keep[i]){keep[i]=1;st.push(i)}};
+  if(fgFull){for(let i=0;i<N;i++)if(fgFull[i]&&out[i]&&!keep[i]){keep[i]=1;st.push(i)}}else pts.forEach(p=>sd(Math.round(p[0]),Math.round(p[1])));
+  while(st.length){const i=st.pop(),x=i%W,y=(i/W)|0;if(x>rx0&&out[i-1]&&!keep[i-1]){keep[i-1]=1;st.push(i-1)}if(x<rx1&&out[i+1]&&!keep[i+1]){keep[i+1]=1;st.push(i+1)}
+    if(y>ry0&&out[i-W]&&!keep[i-W]){keep[i-W]=1;st.push(i-W)}if(y<ry1&&out[i+W]&&!keep[i+W]){keep[i+W]=1;st.push(i+W)}}
+  for(let i=0;i<N;i++)keep[i]=keep[i]?255:0;
+  return keep;
+}
+
 /* the mortar lines of cobbles and the like leave pin-holes in a smart selection; close the small ones */
 function fillSmallHoles(m,maxA){
   const lab=new Uint8Array(N),st=new Int32Array(N);let filled=0;
@@ -2841,6 +2917,13 @@ function fillSmallHoles(m,maxA){
 /* Grow to edges: spreads the selection outwards, step by step, over pixels close to the colours already selected, and stops at painting edges. Repeatable. */
 function growEdges(o){
   const m=mk(o),c=M.cfg;let n=0;for(let i=0;i<N;i++)if(m[i])n++;if(!n){say("Select something first");return 0}
+  if(c.obj){/* object select: search a wider area round the selection, with the selection as the object seed; repeatable */
+    const L=o.lastCut;let cut,added=0;histPush(o);
+    if(L){L.n=(L.n||0)+1;cut=objectCut(o,L.pts,{o,pad:Math.max(30,c.brush/2*c.reach)*(1+.6*L.n)})}/* the same stroke, searched over a wider area each press */
+    else cut=objectCut(o,null,{o,fgMask:m,pad:Math.max(30,c.brush/2*c.reach*.6+c.growStep*2)});
+    if(cut)for(let i=0;i<N;i++)if(cut[i]&&!m[i]){m[i]=255;added++}
+    fillSmallHoles(m,600);touch(o);persist(o);buildList();upd();
+    say(added?"Grew by "+added+" px. Press Q again to search wider.":"Nothing more found. Press Q again after painting more of the object, or raise the Search area.");return added}
   const pal=[],stride=Math.max(1,Math.floor(n/48));let k=0;const px=M.px;for(let i=0;i<N;i++)if(m[i]){if(k++%stride===0){pal.push(px[i*4],px[i*4+1],px[i*4+2])}}
   const G=c.coarse?gradS():gradC(),E=c.smartEdge,t=(c.stol||c.tol)*2.2*.85,t2=t*t,lim=limitMask(o);visGen++;
   let fr=[];for(let i=0;i<N;i++)if(m[i]){const x=i%W;if((x>0&&!m[i-1])||(x<W-1&&!m[i+1])||(i>=W&&!m[i-W])||(i<N-W&&!m[i+W]))fr.push(i)}
@@ -2939,16 +3022,21 @@ function buildInsp(){
   <details open><summary>Brush</summary><div class="g">
    ${slider("brush","Size px",2,200,1)}
    <label title="Like Photoshop's Quick Selection: the brush grows the selection over the similar-coloured shape under it and stops at edges">Smart brush (snaps to shapes)</label><input type="checkbox" data-c="smart" ${M.cfg.smart?"checked":""}>
-   ${slider("smartEdge","Edge stop",5,200,5,"Lower stops at fainter edges. Higher lets the selection cross them")}
-   ${slider("stol","Brush tolerance",5,100,1,"How different a colour may be from the colours under the brush. The wand has its own tolerance")}
-   ${slider("reach","Reach (× brush radius)",1,12,.5,"How far from the brush the selection may grow. Grows with the brush size")}
-  </div><p class="hint">Paint along inside the object: the selection grows over what is the same colour (Brush tolerance) and stops at edges. Then press Q (Grow to edges) as often as you like to keep expanding until edges or colour stop it. A cyan preview shows what a click would add. Alt or the Eraser removes. Untick for a plain round brush.</p></details>
+   <label title="Click on an object or drag a little inside it: the brush works out the whole object from your stroke, the colours round it and the painting's edges, as Photoshop's Object Selection does. Untick to use the older colour-flood brush">Object select (edge-aware)</label><input type="checkbox" data-c="obj" ${M.cfg.obj?"checked":""}>
+   ${slider("reach","Search area (× brush radius)",1,12,.5,"How far round your stroke it looks for the object's edges. Make it bigger for big objects")}
+   ${slider("cutFar","Spread",.3,2.5,.1,"How far from your stroke the selection may spread over similar colours, as a share of the search area. Lower keeps it compact, higher lets it run further")}
+   ${slider("cutEdge","Edge sensitivity",.5,10,.5,"Higher stops harder at faint edges. Lower lets the selection cross them")}
+   ${slider("cutPrior","Colour influence",0,1,.05,"Higher keeps the selection to colours like your stroke's and unlike the surroundings. Lower follows edges only")}
+   ${slider("cutTh","Size bias",.2,.8,.05,"Lower makes the selection a little bigger, higher a little smaller")}
+   ${slider("smartEdge","Edge stop (flood brush)",5,200,5,"For the flood brush only: lower stops at fainter edges")}
+   ${slider("stol","Brush tolerance (flood brush)",5,100,1,"For the flood brush only: how different a colour may be from the colours under the brush")}
+  </div><p class="hint">Click on an object, or drag a little inside it: the whole object is worked out from your stroke, the colours round it and the painting's edges. More strokes add to it. Press Q to search a wider area for more of it. Alt or the Eraser removes. Untick Smart brush for a plain round brush, or Object select for the older colour-flood brush.</p></details>
   <details open><summary>Selection</summary><div class="g">
    <button class="mb full" data-a="sil" title="I">Start from blockout silhouette</button>
    ${num("snapR","Snap radius px",1)}${num("snapK","Edge stickiness",1,"Higher keeps the outline you drew, lower follows edges harder")}
    <button class="mb full" data-a="snap" title="S">Snap to edges</button>
    ${num("grow","Grow / shrink px",1)}
-   <button class="mb full" data-a="growedge" title="Q: spread the selection over similar colour until edges stop it. Repeat as needed">Grow to edges (Q)</button>
+   <button class="mb full" data-a="growedge" title="Q: search a little wider round the selection for more of the object, stopping at edges. Repeat as needed">Grow to edges (Q)</button>
    ${num("growStep","Grow to edges: px per press",5)}
    <button class="mb" data-a="grow" title="G">Grow</button><button class="mb" data-a="shrink" title="Shift+G">Shrink</button>
    <button class="mb" data-a="holes" title="F">Fill holes</button><button class="mb" data-a="smooth">Smooth</button>
@@ -3049,7 +3137,7 @@ function draw(){
   if(o){const g=groundOf(o);if(g!=null){ctx.lineWidth=2/v.k;ctx.strokeStyle="#3ddc84";ctx.setLineDash([10/v.k,6/v.k]);ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(W,g);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#3ddc84";ctx.font=(12/v.k)+"px sans-serif";ctx.fillText("ground line (Pip tool: drag it)",8/v.k,g-5/v.k)}}
   if(M.show.pip&&M.cur===null){}
   if(M.show.pip){const s=M.pip;ctx.fillStyle="rgba(255,255,255,.9)";ctx.font=(13/v.k)+"px sans-serif";ctx.fillText(behind.length?"Pip is behind: "+behind.join(", "):"Pip is in front of every mask",s.x+s.h*.2,s.y-s.h*.6)}
-  if(M.hover&&M.px&&!M.drag&&M.cur&&M.cfg.smart&&(M.tool==="brush"||M.tool==="erase")){
+  if(M.hover&&M.px&&!M.drag&&M.cur&&M.cfg.smart&&(M.tool==="brush"||M.tool==="erase")&&!(M.cfg.obj&&M.tool==="brush"&&M.mode!=="sub"&&!M.altDown)){
     const L=smartRegion(M.hover[0],M.hover[1],M.cur);if(L.length){let a=W,b=H,c2=0,d2=0;L.forEach(i=>{const x=i%W,y=(i/W)|0;if(x<a)a=x;if(x>c2)c2=x;if(y<b)b=y;if(y>d2)d2=y});
       const pw=c2-a+1,ph=d2-b+1,cvp=M.pvc||(M.pvc=document.createElement("canvas"));cvp.width=pw;cvp.height=ph;const px2=cvp.getContext("2d"),id=px2.createImageData(pw,ph),dd=id.data,rgb=M.tool==="erase"||M.altDown?[255,80,80]:[0,230,255];
       L.forEach(i=>{const k=(((i/W)|0)-b)*pw*4+((i%W)-a)*4;dd[k]=rgb[0];dd[k+1]=rgb[1];dd[k+2]=rgb[2];dd[k+3]=110});px2.putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(cvp,a,b)}}
@@ -3078,7 +3166,9 @@ cv.addEventListener("pointerdown",e=>{
   const mode=e.shiftKey?"add":e.altKey?"sub":M.mode;
   if(M.tool==="wand"){histPush(o);combine(o,wandSel(o,x,y),mode);touch(o);persist(o);buildList();refreshObj();upd();say("Wand at "+x+","+y+", tolerance "+M.cfg.tol+" ("+Math.round(area(o)/N*100)+"% of the frame selected)")}
   else{const add=M.tool==="erase"?false:!e.altKey;histPush(o);const seed=M.cfg.smart?1:0;
-    if(M.tool==="brush"&&M.mode==="sub"&&!e.altKey){M.drag={k:"brush",add:false,lx:ix,ly:iy,seed};stamp(o,ix,iy,false,seed)}else{M.drag={k:"brush",add,lx:ix,ly:iy,seed};stamp(o,ix,iy,add,seed)}touch(o)}
+    if(M.tool==="brush"&&M.mode==="sub"&&!e.altKey){M.drag={k:"brush",add:false,lx:ix,ly:iy,seed};stamp(o,ix,iy,false,seed)}
+    else if(seed&&M.cfg.obj&&add){M.drag={k:"cut",pts:[[ix,iy]],base:Uint8Array.from(mk(o)),t:0};o.lastCut={pts:M.drag.pts,n:0};liveCut(o,M.drag)}
+    else{M.drag={k:"brush",add,lx:ix,ly:iy,seed};stamp(o,ix,iy,add,seed)}touch(o)}
 });
 cv.addEventListener("pointermove",e=>{
   if(!M.on)return;const[sx,sy]=evPos(e),[ix,iy]=toImg(sx,sy);M.hover=[ix,iy];M.altDown=e.altKey;const d=M.drag;
@@ -3087,8 +3177,11 @@ cv.addEventListener("pointermove",e=>{
   else if(d.k==="pip")movePip(ix,iy);
   else if(d.k==="gy"&&M.cur){M.cur.groundY=Math.round(clamp(iy,0,H-1));need()}
   else if(d.k==="brush"&&M.cur){stroke(M.cur,d.lx,d.ly,ix,iy,d.add,d.seed);d.lx=ix;d.ly=iy;touch(M.cur)}
+  else if(d.k==="cut"&&M.cur){const l=d.pts[d.pts.length-1];if(Math.hypot(ix-l[0],iy-l[1])>=Math.max(3,M.cfg.brush/6)){d.pts.push([ix,iy]);const t=performance.now();if(t-d.t>80){liveCut(M.cur,d)}}}
 });
-function endDrag(){const d=M.drag;M.drag=null;if(!d)return;if(d.k==="brush"){if(M.cfg.smart&&M.cur&&M.cur.mask){fillSmallHoles(M.cur.mask,600);touch(M.cur)}persist(M.cur);buildList();upd()}if(d.k==="gy"){persist(M.cur);refreshObj()}}
+/* Object select while dragging: the cut is recomputed from the whole stroke so far (about 20 to 100 ms) and united with what was selected before the stroke */
+function liveCut(o,d){const t0=performance.now(),cut=objectCut(o,d.pts,{o}),m=mk(o);m.set(d.base);if(cut)for(let i=0;i<N;i++)if(cut[i])m[i]=255;touch(o);d.t=performance.now()+(performance.now()-t0)}
+function endDrag(){const d=M.drag;M.drag=null;if(!d)return;if(d.k==="cut"&&M.cur){liveCut(M.cur,d);fillSmallHoles(M.cur.mask,600);touch(M.cur);persist(M.cur);buildList();upd();return}if(d.k==="brush"){if(M.cfg.smart&&M.cur&&M.cur.mask){fillSmallHoles(M.cur.mask,600);touch(M.cur)}persist(M.cur);buildList();upd()}if(d.k==="gy"){persist(M.cur);refreshObj()}}
 cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);cv.addEventListener("pointerleave",()=>{M.hover=null;need()});
 function movePip(ix,iy){
   M.pip.x=clamp(ix,0,W);M.pip.y=clamp(iy,0,H);const s=M.snapshot;
@@ -3305,7 +3398,7 @@ renderQ();
 
 /* the editor's own button, and tests */
 const eb=$$("#bedMasks");if(eb)eb.onclick=()=>{const it=BED.state&&BED.state.it;if(!it)return;const snapshot=BED.maskSnapshot();open({id:"scene-"+it.id,title:(it.name||"scene"),scene:it.name||"",shotName:snapshot.shot,snapshot,src:null})};
-window.MSK={growEdges,open,close:closeTool,state:M,Q,wandSel,snapEdges,setPainting,setDepth,act,select,maskPng,manifestOf,zip,openCand,dist,fillHoles,dilate,erode,setTool,pipFront:frontCv};
+window.MSK={objectCut,growEdges,open,close:closeTool,state:M,Q,wandSel,snapEdges,setPainting,setDepth,act,select,maskPng,manifestOf,zip,openCand,dist,fillHoles,dilate,erode,setTool,pipFront:frontCv};
 })();
 })();
 </script>
