@@ -3116,7 +3116,7 @@ function snapGrad(){const c=gradC(),d=gradD();if(!d)return c;const o=new Uint8Ar
 /* ---------- masks ---------- */
 const mk=o=>o.mask||(o.mask=new Uint8Array(N));
 function newObj(o,i){return{id:String(o.id),name:o.name||String(o.id),tags:o.tags||[],polys:o.polys||null,groundY:o.groundY==null?null:o.groundY,depth:o.depth==null?null:o.depth,
-  mask:null,sil:null,limKey:"",lim:null,hist:{u:[],r:[]},ver:0,ov:null,ovKey:"",fv:null,fVer:-1,flag:!!o.flag,free:!!o.free,hue:HUES[i%HUES.length],saved:o.saved||null,botVer:-1,bot:null}}
+  mask:null,sil:null,limKey:"",lim:null,hist:{u:[],r:[]},ver:0,ov:null,ovKey:"",fv:null,fVer:-1,flag:!!o.flag,flagWhy:typeof o.flag==="string"?o.flag:"",box:Array.isArray(o.box)&&o.box.length===4?o.box.map(Number):null,free:!!o.free,hue:HUES[i%HUES.length],saved:o.saved||null,botVer:-1,bot:null}}
 function touch(o){o.ver++;M.dirty=true;need()}
 function area(o){let n=0;const m=o.mask;if(!m)return 0;for(let i=0;i<N;i++)if(m[i])n++;return n}
 function bottomOf(o){if(o.botVer===o.ver)return o.bot;const m=o.mask;let b=null;if(m){const cnt=new Int32Array(H);for(let i=0;i<N;i++)if(m[i])cnt[(i/W)|0]++;for(let y=H-1;y>=0;y--)if(cnt[y]>=3){b=y;break}}o.bot=b;o.botVer=o.ver;return b}
@@ -3347,7 +3347,7 @@ async function open(job){
   M.job=job;M.objs=[];M.cur=null;M.depth=null;M.dgrad=null;M.grad=null;M.snapshot=job.snapshot||null;M.dirty=false;
   const snap=M.snapshot,list=[];
   ((snap&&snap.objects)||[]).forEach(o=>list.push(o));
-  (job.objects||[]).forEach(o=>{const e=list.find(x=>String(x.id)===String(o.id));if(e)Object.assign(e,{name:o.name||e.name,flag:o.flag||e.flag});else list.push(o)});
+  (job.objects||[]).forEach(o=>{const e=list.find(x=>String(x.id)===String(o.id));if(e)Object.assign(e,{name:o.name||e.name,flag:o.flag||e.flag,...(o.box?{box:o.box}:{})});else list.push(o)});
   Object.keys(job.masks||{}).forEach(id=>{if(!list.find(x=>String(x.id)===id)){const m=job.masks[id];list.push({id,name:m.name||id,tags:m.tags||[],free:true})}});
   list.sort((a,b)=>(b.flag?1:0)-(a.flag?1:0));
   M.objs=list.map(newObj);wkLoad(job);try{buildInsp()}catch(e){}
@@ -3380,6 +3380,8 @@ function buildList(){
   box.innerHTML=M.objs.map((o,i)=>(M.onlyFlag&&anyFlag&&!o.flag&&o!==M.cur)?"":`<div data-i="${i}" class="${o===M.cur?"on":""}" title="${esc(o.id)}"><i style="background:rgb(${o.hue})"></i>${esc(o.name)}${o.flag?" ⚑":""}<small>${o.mask&&area(o)?"● "+Math.round(area(o)/N*100)+"%":""}</small></div>`).join("")||`<div style="cursor:default;opacity:.7">No objects yet. Add a free mask below, or open the tool from a scene with a blockout.</div>`;
 }
 $$("#mskOnlyCb").onchange=e=>{M.onlyFlag=e.target.checked;buildList()};
+$$("#mskObjs").addEventListener("mouseover",e=>{const d=e.target.closest("[data-i]"),o=d?M.objs[+d.dataset.i]:null;if(o!==M.hov){M.hov=o;need()}});
+$$("#mskObjs").addEventListener("mouseleave",()=>{M.hov=null;need()});
 $$("#mskObjs").addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(d)select(M.objs[+d.dataset.i])});
 $$("#mskNewB").onclick=()=>{const n=$$("#mskNew").value.trim();if(!n)return;const id=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||("free-"+M.objs.length);
   if(M.objs.find(o=>o.id===id)){say("There is already a mask called "+id);return}const o=newObj({id,name:n,free:true},M.objs.length);M.objs.push(o);$$("#mskNew").value="";select(o)};
@@ -3451,13 +3453,15 @@ function refreshObj(){
   const o=M.cur,g=$$("#mskObj");if(!g)return;
   if(!o){g.innerHTML=`<p class="hint full">No object selected.</p>`;return}
   const bo=bottomOf(o);
-  g.innerHTML=`<label>Name</label><input type="text" id="moName" value="${esc(o.name)}">
+  g.innerHTML=`${o.flag?`<p class="hint full" style="color:#ffd63d">Flagged${o.flagWhy?": "+esc(o.flagWhy):""}.</p><button class="mb full" id="moNotIn" title="This object is not visible in the painting: clear its flag and go to the next flagged one">Not in painting (clear flag)</button>`:""}
+   <label>Name</label><input type="text" id="moName" value="${esc(o.name)}">
    <label title="The file is named after this id">Id</label><input type="text" value="${esc(o.id)}" disabled>
    <label title="Pip is hidden by this object when his feet are above this row (smaller y). With the Pip tool, drag the green line in the painting, or type it.">Ground line y</label><input type="number" id="moGy" step="1" value="${o.groundY==null?"":o.groundY}" placeholder="${bo==null?"auto":bo}">
    <button class="mb full" id="moGyB">Set from mask bottom</button>
    <label title="Metres from the camera to the object's foot. The blockout fills it in. It sorts masks behind each other.">Depth m</label><input type="number" id="moDp" step="0.1" value="${o.depth==null?"":o.depth}">
    <button class="mb full" id="moPng" title="Download just this object's mask">Download this mask (PNG)</button>
    <p class="hint full">${o.tags.length?"Tags: "+esc(o.tags.join(", "))+". ":""}${o.polys?"Has a blockout silhouette.":"No blockout silhouette."}${o.saved?" Saved to the board.":""}</p>`;
+  if($$("#moNotIn"))$$("#moNotIn").onclick=()=>notInPainting(o);
   $$("#moName").onchange=e=>{o.name=e.target.value||o.id;buildList()};
   $$("#moGy").onchange=e=>{o.groundY=e.target.value===""?null:+e.target.value;persist(o);need()};
   $$("#moDp").onchange=e=>{o.depth=e.target.value===""?null:+e.target.value;persist(o)};
@@ -3480,7 +3484,7 @@ function act(a){
 
 /* ---------- view ---------- */
 const cv=$$("#mskCv"),ctx=cv.getContext("2d");let needF=false;
-setInterval(()=>{if(M.on&&M.show.ants&&M.show.mask&&M.cur&&M.cur.mask&&!M.drag&&!document.hidden){M.ph=((M.ph||0)+1)&1023;need()}},110);
+setInterval(()=>{if(M.on&&!document.hidden&&!M.drag&&((M.show.ants&&M.show.mask&&M.cur&&M.cur.mask)||M.locActive)){M.ph=((M.ph||0)+1)&1023;need()}},110);
 function need(){if(M.on&&!needF){needF=true;requestAnimationFrame(()=>{needF=false;try{draw()}catch(e){console.error(e)}})}}
 function resize(){const r=$$("#mskView").getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));cv.style.width=r.width+"px";cv.style.height=r.height+"px";need()}
 function fit(){const r=$$("#mskView").getBoundingClientRect(),k=Math.min(r.width/W,r.height/H)*.98;M.view={k,x:(r.width-W*k)/2,y:(r.height-H*k)/2};need()}
@@ -3553,7 +3557,9 @@ function draw(){
   if(M.show.edges||M.show.depth)ctx.drawImage(edgeCv(),0,0);
   wkDraw();
   const o=M.cur;
-  if(o&&M.px&&M.tool!=="walk"&&!(o.mask&&area(o))&&!M.drag)drawNoMask(o);
+  M.locActive=false;
+  if(o&&M.px&&M.tool!=="walk"&&!M.drag){const empty=!(o.mask&&area(o));if(empty||o.flag)drawLoc(o,false);if(empty)drawNoMask(o)}
+  if(M.hov&&M.hov!==o&&M.px&&M.tool!=="walk")drawLoc(M.hov,true);
   if(o&&M.show.sil&&o.polys){ctx.lineWidth=1.5/v.k;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.setLineDash([6/v.k,4/v.k]);ctx.beginPath();o.polys.forEach(p=>{for(let i=0;i<p.length;i+=2)i?ctx.lineTo(p[i],p[i+1]):ctx.moveTo(p[i],p[i+1]);ctx.closePath()});ctx.stroke();ctx.setLineDash([])}
   if(o){const g=groundOf(o);if(g!=null){ctx.lineWidth=2/v.k;ctx.strokeStyle="#3ddc84";ctx.setLineDash([10/v.k,6/v.k]);ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(W,g);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#3ddc84";ctx.font=(12/v.k)+"px sans-serif";ctx.fillText("ground line (Pip tool: drag it)",8/v.k,g-5/v.k)}}
   if(M.show.pip&&M.cur===null){}
@@ -3708,16 +3714,52 @@ function wkAct(a){
     WK.areas=cloneRings(b.areas).map(r=>r.map(p=>[Math.round(p[0]),Math.round(p[1])]));WK.holes=cloneRings(b.holes||[]).map(r=>r.map(p=>[Math.round(p[0]),Math.round(p[1])]));WK.drawing=null;WK.sel=null;setTool("walk");wkChanged();say("Copied the blockout's walk area. Edit it to match the painting.");return}
   if(a==="walkdl"){wkFiles().then(f=>{if(!f.length){say("Draw a walk area first");return}const nm=((M.job&&M.job.id)||"walk").replace(/[^a-z0-9_-]+/gi,"-")+"-walk-area.zip";dl(zip(f),nm)});return}
 }
-/* a selected object with no mask yet: say so on the canvas, and show the blockout's outline where there is one */
+/* where the blockout puts an object, projected onto the painting: its own outline if it has one, a box a thread supplied (objects[].box = [x0,y0,x1,y1] in painting px),
+   or else the blockout objects of the same kind (all the fences, all the lamps) as numbered candidates. The painting can differ from the blockout, so this is a guide. */
+const KIND={house:["wall","roof","door","house"],lamp:["lamp"],fence:["fence"],tree:["trunk","canopy","tree"],stall:["stall","counter","awning"],barrel:["barrel"],bench:["bench"]};
+function bboxPolys(polys){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;polys.forEach(p=>{for(let i=0;i<p.length;i+=2){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<y0)y0=p[i+1];if(p[i+1]>y1)y1=p[i+1]}});return x1<x0?null:[x0,y0,x1,y1]}
+function locOf(o){
+  if(o.locFor===M.job&&o.loc!==undefined)return o.loc;let loc=null;
+  if(o.polys&&o.polys.length){const b=bboxPolys(o.polys);if(b)loc={polys:o.polys,box:b,approx:false}}
+  else if(o.box)loc={polys:null,box:o.box,approx:false};
+  else{const kind=((o.id||"").toLowerCase().match(/^[a-z]+/)||[""])[0],names=KIND[kind]||(kind?[kind]:[]),cands=[];
+    if(names.length)M.objs.forEach(c=>{if(c===o||!c.polys||!c.polys.length||c.free)return;if(!names.includes((c.name||"").toLowerCase()))return;const b=bboxPolys(c.polys);if(!b||b[2]<0||b[0]>W||b[3]<0||b[1]>H||(b[2]-b[0])*(b[3]-b[1])<40)return;cands.push({polys:c.polys,box:b})});
+    if(cands.length>5)cands.sort((a,b)=>(b.box[2]-b.box[0])*(b.box[3]-b.box[1])-(a.box[2]-a.box[0])*(a.box[3]-a.box[1])),cands.length=5;/* many small parts: keep the biggest five */
+    if(cands.length)loc={cands,kind,approx:true}}
+  o.loc=loc;o.locFor=M.job;return loc;
+}
+function locTag(x,y,text,col,k,big){ctx.save();const f=(big?14:12)/k;ctx.font="700 "+f+"px sans-serif";const w=ctx.measureText(text).width+10/k,h=f*1.5;
+  const yy=y-h-2/k<0?y+2/k:y-h-2/k;ctx.fillStyle="rgba(15,20,24,.9)";ctx.fillRect(x,yy,w,h);ctx.fillStyle=col;ctx.fillRect(x,yy+h-2/k,w,2/k);ctx.textBaseline="middle";ctx.fillText(text,x+5/k,yy+h/2);ctx.restore()}
+function drawLoc(o,hover){
+  const loc=locOf(o);if(!loc)return;const k=M.view.k,pulse=.5+.5*Math.sin(Date.now()/150);M.locActive=true;
+  const pathOf=polys=>{ctx.beginPath();polys.forEach(p=>{for(let i=0;i<p.length;i+=2)i?ctx.lineTo(p[i],p[i+1]):ctx.moveTo(p[i],p[i+1]);ctx.closePath()})};
+  if(!loc.approx){
+    if(loc.polys){ctx.save();pathOf(loc.polys);ctx.fillStyle="rgba(255,214,61,"+(hover?.12:.2)+")";ctx.fill();ctx.restore()}
+    const b=loc.box,pd=8/k;ctx.save();ctx.lineJoin="round";
+    ctx.lineWidth=(hover?3:6)/k;ctx.strokeStyle="rgba(0,0,0,.55)";ctx.strokeRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd);
+    ctx.lineWidth=(hover?2:3.5)/k;ctx.strokeStyle="rgba(255,235,59,"+(hover?.85:.45+.55*pulse)+")";ctx.setLineDash([12/k,7/k]);ctx.strokeRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd);ctx.restore();
+    locTag(b[0]-pd,b[1]-pd,(o.name||o.id)+(loc.polys?" (blockout)":" (expected here)"),"#ffeb3b",k,!hover);
+  }else{
+    loc.cands.forEach((c,i)=>{const b=c.box,pd=5/k;ctx.save();ctx.lineWidth=(hover?2:3)/k;ctx.strokeStyle="rgba(0,229,255,"+(hover?.8:.5+.5*pulse)+")";ctx.setLineDash([8/k,5/k]);ctx.strokeRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd);ctx.restore();locTag(b[0]-pd,b[1]-pd,String(i+1),"#00e5ff",k,false)});
+  }
+}
+/* a selected object with no mask yet: say so on the canvas and where to look */
 function drawNoMask(o){
-  const d=window.devicePixelRatio||1,v=M.view;
-  if(o.polys&&o.polys.length){ctx.save();ctx.beginPath();o.polys.forEach(p=>{for(let i=0;i<p.length;i+=2)i?ctx.lineTo(p[i],p[i+1]):ctx.moveTo(p[i],p[i+1]);ctx.closePath()});
-    ctx.fillStyle="rgba(255,214,61,.16)";ctx.fill();ctx.lineWidth=2.5/v.k;ctx.strokeStyle="#ffd63d";ctx.setLineDash([9/v.k,6/v.k]);ctx.stroke();ctx.restore()}
-  const t1=(o.name||o.id)+": no mask yet",t2=o.polys&&o.polys.length?"Click it with the Wand or Brush, or press I to start from the blockout outline (dashed yellow).":"Click it with the Wand or Brush. This object has no blockout outline to start from.";
+  const d=window.devicePixelRatio||1,loc=locOf(o);
+  const t1=(o.name||o.id)+": no mask yet",
+    t2=!loc?"No blockout position is known for it. If you cannot see it in the painting, use Not in painting.":loc.approx?"No exact position. The blockout has "+loc.cands.length+" "+loc.kind+(loc.cands.length===1?"":"s")+" in view (cyan boxes, numbered in blockout order).":"The pulsing yellow box is where the blockout puts it. The painting can differ, so look near it.",
+    t3="Click it with the Wand or Brush"+(o.polys&&o.polys.length?", or press I to start from the blockout outline.":".")+(o.flagWhy?"  Flagged: "+o.flagWhy+".":"");
   ctx.save();ctx.setTransform(d,0,0,d,0,0);const w=cv.width/d;ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.font="700 15px sans-serif";const w1=ctx.measureText(t1).width;ctx.font="13px sans-serif";const w2=ctx.measureText(t2).width,bw=Math.max(w1,w2)+28,x=w/2;
-  ctx.fillStyle="rgba(15,20,24,.88)";ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,14,bw,54,10):ctx.rect(x-bw/2,14,bw,54);ctx.fill();ctx.strokeStyle="#ffd63d";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle="#ffd63d";ctx.font="700 15px sans-serif";ctx.fillText(t1,x,32);ctx.fillStyle="#fff";ctx.font="13px sans-serif";ctx.fillText(t2,x,52);ctx.restore();
+  ctx.font="700 15px sans-serif";const w1=ctx.measureText(t1).width;ctx.font="13px sans-serif";const w2=ctx.measureText(t2).width,w3=ctx.measureText(t3).width,bw=Math.min(w-20,Math.max(w1,w2,w3)+28),x=w/2;
+  ctx.fillStyle="rgba(15,20,24,.9)";ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-bw/2,14,bw,74,10);else ctx.rect(x-bw/2,14,bw,74);ctx.fill();ctx.strokeStyle="#ffd63d";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle="#ffd63d";ctx.font="700 15px sans-serif";ctx.fillText(t1,x,32);ctx.fillStyle="#fff";ctx.font="13px sans-serif";ctx.fillText(t2,x,52,bw-20);ctx.fillStyle="#cfd8dc";ctx.fillText(t3,x,72,bw-20);ctx.restore();
+}
+function notInPainting(o){
+  o.flag=false;o.flagWhy="";o.notIn=true;const j=M.job;
+  if(j&&j.objects){const e=j.objects.find(x=>String(x.id)===o.id);if(e){e.flag="";e.notInPainting=true}}
+  const d=j&&j.qid&&Q.byId(j.qid);if(d&&Array.isArray(d.objects))Q.update(j.qid,{objects:d.objects.map(x=>String(x.id)===o.id?{...x,flag:"",notInPainting:true}:x)});
+  const nx=M.objs.find(x=>x.flag&&!(x.mask&&area(x)));say(o.name+" marked as not in the painting; flag cleared."+(nx?" Next: "+nx.name+".":""));
+  if(nx)select(nx);else{buildList();refreshObj();need()}
 }
 function wkDraw(){
   const k=M.view.k,tool=M.tool==="walk",b=M.cfg.wkCmp&&blockWalk();
