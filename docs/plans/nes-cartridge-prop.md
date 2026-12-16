@@ -64,13 +64,23 @@ Note: the blow only needs one button press, but tilt, shake and a blow meter nee
 
 Constraint: any minigame must still work on a normal controller. The cartridge is an extra, never the only way to play, since only the user's copy has one.
 
-## What we need to know
-1. The exact board model (most likely a Seeed XIAO ESP32S3 Sense; the name on the board or order page will say). This decides pins, USB, the mic and the charger.
-2. What the game runs on on the day (a PC or laptop to a TV, a handheld, something else), whether it has Bluetooth, and a free USB port.
-3. Whether the day has reliable Wi-Fi, and whether it would be the player's or the user's own.
-4. Whether a cable is OK for the gift, or whether the cartridge must be wireless.
-5. What the battery is (a bare LiPo, a power bank, its size and connector).
-6. Printer bed size and material.
+## Answers so far (the user, 2026-12-16)
+- Board: a Seeed XIAO ESP32S3 Sense with an accelerometer and no camera. (Note: the stock Sense expansion board has a camera, mic and SD slot but no accelerometer, so he may have a variant or an add-on. Confirm the exact name and that the mic and accelerometer both read, with a first test sketch.)
+- The game runs on a Windows laptop with Bluetooth.
+- The cartridge must be wireless. So option B (Bluetooth LE gamepad) is the main route; USB is for charging, flashing and as a fallback if Bluetooth misbehaves.
+- Power: a USB power bank with a button, with a printed button in the cartridge that presses the bank's button to wake it.
+
+What this changes:
+- **Wireless gamepad over Bluetooth LE** is now the plan, with analogue axes for tilt. Windows pairs BLE gamepads and keyboards fine, and Godot reads them as normal joypads. Pair it once the day before and test in the game.
+- **Power bank cut-off is the main risk.** Banks switch off when the draw is small (often under about 50 to 100 mA), and this board draws little. The wake button handles waking it, but it can still switch itself off mid-session. Options: pick a bank with a "low-current" or "trickle charge" mode; or add a small dummy load or a short wake-up pulse from the board (needs testing with the actual bank); or use a bare LiPo instead. Test the real bank for an hour before designing the shell around it.
+- **Printed wake button:** a lever or plunger that presses the bank's own button from outside the shell. Needs the bank's size and button position, so the shell can't be drafted until the bank is chosen.
+- **Wake and sleep:** the board should start advertising over Bluetooth within a few seconds of power-up and stay awake only for the fakeout, so the battery isn't an issue.
+
+## Still to find out
+1. The exact bank (size, button position, whether it has a low-current mode) and its capacity.
+2. Whether the accelerometer is on the board or an add-on, and its model.
+3. Printer bed size and material.
+4. The laptop's Bluetooth version, and whether it's the only machine on the day (a spare adapter is cheap insurance).
 
 ## Open questions
 - Is the blow sensed only once, at the end of the fakeout, or should the cartridge keep working for other gags later? (This changes whether it needs to stay on and paired.)
