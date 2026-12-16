@@ -23,6 +23,8 @@ var bloom_threshold := 0.6
 var vorticity := 25.0
 var damping := 0.3
 var aspect := 1.0
+var current := Vector2.ZERO     ## constant push (texels/s per s): a river current, or gravity if pointing down
+var water_mask: Texture2D       ## optional: white where fluid may flow, black for banks and obstacles
 
 var _vps: Array[SubViewport] = []
 var _mats: Dictionary = {}
@@ -107,13 +109,13 @@ func palette_color(t: float) -> Color:
 			return Color(g, g, g * 1.04)
 
 ## Queue a puff: position in 0..1 picture coordinates, force in texels/s, optional colour.
-func splat(pos: Vector2, force: Vector2, color: Color = Color(-1, 0, 0), amount := 0.6) -> void:
+func splat(pos: Vector2, force: Vector2, color: Color = Color(-1, 0, 0), amount := 0.6, radius := -1.0) -> void:
 	if _queue.size() >= 8:
 		return
 	var c := color
 	if c.r < 0.0:
 		c = palette_color(_hue)
-	_queue.append({"pos": pos, "force": force, "color": c * amount})
+	_queue.append({"pos": pos, "force": force, "color": c * amount, "radius": radius if radius > 0.0 else splat_radius})
 
 ## A fart-style burst: a spray of puffs from one point along a direction.
 func burst(pos: Vector2, dir: Vector2, strength := 120.0, puffs := 4) -> void:
@@ -136,7 +138,8 @@ func _process(delta: float) -> void:
 			var p: Vector2 = q["pos"]
 			var f: Vector2 = q["force"]
 			var c: Color = q["color"]
-			pr.append(Vector4(p.x, p.y, splat_radius * splat_radius, 0.0))
+			var rad: float = q["radius"]
+			pr.append(Vector4(p.x, p.y, rad * rad, 0.0))
 			fr.append(Vector4(f.x, f.y, 0.0, 0.0))
 			co.append(Vector4(c.r, c.g, c.b, 0.0))
 		else:
@@ -155,6 +158,12 @@ func _process(delta: float) -> void:
 	adv.set_shader_parameter("viscosity", viscosity)
 	adv.set_shader_parameter("vorticity", vorticity)
 	adv.set_shader_parameter("aspect", aspect)
+	adv.set_shader_parameter("current", current)
+	adv.set_shader_parameter("use_mask", water_mask != null)
+	dye.set_shader_parameter("use_mask", water_mask != null)
+	if water_mask != null:
+		adv.set_shader_parameter("water_mask", water_mask)
+		dye.set_shader_parameter("water_mask", water_mask)
 	dye.set_shader_parameter("dt", dt)
 	dye.set_shader_parameter("dissipation", dissipation)
 	dye.set_shader_parameter("aspect", aspect)
