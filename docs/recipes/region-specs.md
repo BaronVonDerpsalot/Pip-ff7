@@ -71,5 +71,7 @@ If the user wants the board cleared first (as for Wickwater), a thread can write
 - `board.html`'s script is wrapped in an IIFE, so a test page can't reach `S` or `growApply` without the `__dbg` line above.
 - The live artifact must carry the same `board.html` as main before republishing (compare `list_files` sha256 with `git show origin/main:tools/map_board/board.html | sha256sum`).
 
+- The database document `board/main` is capped at 256 KiB, and the board with four regions sits right at it (Tidesend, 2026-12-16, left about 0.3 KiB). Before writing, drop what the page treats as default from the new cards only: null `src` and `img`, `central:false`, empty `pip`, `env:"ext"`, and on links `fresh`, `oneway:false`, `guess:false` and a null `seed`. The next region will not fit without trimming the board itself (shorter prompts, or storing scene text out of the document).
+
 ## Depth ranges
 Nothing to do. A scene with no hand-set range uses the learned rule in the board (`DEPTH_RULE` in board.html, table in tools/map_board/README.md), worked out from the user's own ranges on 2026-12-16. The user then checks a district in the board's Depth view and drags any that look off; a hand-set range always wins. If the user later hand-sets many ranges in a new region and they drift from the rule, re-fit it the same way: read `board/main`, compare `by: "user"` ranges with the percentiles of what each camera sees, per shot type.
