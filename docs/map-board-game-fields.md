@@ -51,7 +51,7 @@ Region-level tables keyed by scene, not fields on 259 scenes, because the facts 
 3. **Opening and overworld:** a decision for the user, not a data job: put B25 to B35 and the eleven chokepoints on the board as a "Monarch's Wallow" region and an overworld level, or keep them in the story docs.
 4. **Landing it on the board waits** until the storage thread (Split map board data to lift size cap) has merged. After that: `board.html` reads the sidecar tables (import, a pin row on cards, orphan list in the Details panel), and the Export/Apply path carries a `game` block. Until then nothing here touches the board, the database or the artifact.
 
-## Decisions for the user
-- Sidecar files in the repo (proposed), or fields on the board cards? Sidecars are safe from regenerates and the size cap; cards are nicer to edit by hand. Both can coexist: the board reads, the repo is the source.
-- Should regions 1 to 3 have fights at all, or only the three set pieces (the Clog, the fungus, the general) plus the Wickwater murk push?
-- Does Firefly follow Pip from Wickwater on? It decides how many scenes need her pinned.
+## Decided (2026-12-16, the user; in DECISIONS)
+- Fights: no random encounters inside regions. A few monster-filled tails per region, each ending in a quest item; random encounters only on the 3D overworld. The sidecar's `encounters` table lists those tails (`at` a tail's scenes).
+- Firefly stays with Pip from Wickwater on, in prerendered scenes and the overworld, and lights dark areas with Godot's lighting. Sidecar: a `lights` flag per scene is worth adding (dark scenes where she is needed).
+- Still open: sidecar files in the repo (proposed) or fields on the board cards.
