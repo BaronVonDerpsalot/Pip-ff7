@@ -1,6 +1,6 @@
 import bpy, math, sys, numpy as np, random
 OUT = sys.argv[sys.argv.index('--')+1]
-NF = 16
+NF = 48
 RES = 640
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -88,6 +88,9 @@ for i in range(14):
     ARCS.append(dict(ph=ph, vz=rng.uniform(2.0,2.8), vh=rng.uniform(0.7,1.0), lp=rng.uniform(0,1)))
 G = 9.0
 FL = -0.9
+def sm(seed,T,amp):
+    r=random.Random(seed)
+    return amp*(0.6*math.sin(2*math.pi*(T+r.random()))+0.4*math.sin(2*math.pi*(2*T+r.random())))
 def build(frame):
     T = frame/NF
     jr = random.Random(1000+frame)
@@ -95,7 +98,7 @@ def build(frame):
     # central column
     N=26
     H=3.7+0.12*math.sin(2*math.pi*(T*2))
-    jx=jr.uniform(-0.07,0.07); jy=jr.uniform(-0.07,0.07)
+    jx=sm(901,T,0.07); jy=sm(902,T,0.07)
     path=[]; rad=[]
     for i in range(N):
         s=i/(N-1)
@@ -118,8 +121,8 @@ def build(frame):
         sphere(np.array([r*math.cos(ang), r*math.sin(ang), z]), 0.07*(1-0.4*u), 0, verts, faces)
     # arcs
     ZT=H*0.9
-    for a0 in ARCS:
-        a=dict(a0); a['vz']*=1+jr.uniform(-0.08,0.08); a['vh']*=1+jr.uniform(-0.1,0.1); a['ph']+=jr.uniform(-0.06,0.06)
+    for ai,a0 in enumerate(ARCS):
+        a=dict(a0); a['vz']*=1+sm(ai*7+1,T,0.08); a['vh']*=1+sm(ai*7+2,T,0.1); a['ph']+=sm(ai*7+3,T,0.06)
         tf=(a['vz']+math.sqrt(a['vz']**2+2*G*(ZT-FL)))/G
         N=28; path=[]; rad=[]
         for i in range(N):
