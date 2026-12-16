@@ -14,6 +14,39 @@ const KENNEY := {
 	"tree": "res://assets/fancy_world/town/tree-high-round.glb",
 	"fountain": "res://assets/fancy_world/town/fountain-round.glb",
 }
+const ROADPAT := {"lantern": "cobble", "garden": "flagstone", "bayou": "planks", "drowned": "pebble"}
+## Seams in the object's own frame (metres), only on up-facing faces. kind 0 cobble, 1 flagstone, 2 planks, 3 pebble.
+const ROAD_SHADER := """shader_type spatial;
+uniform vec4 base : source_color;
+uniform int kind = 0;
+varying vec3 lp;
+varying vec3 ln;
+void vertex() { lp = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), 1.0, length(MODEL_MATRIX[2].xyz)); ln = NORMAL; }
+float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	vec3 c = base.rgb;
+	if (ln.y > 0.5 && kind >= 0) {
+		vec2 uv = lp.xz;
+		if (kind == 3) {
+			vec2 cell = floor(uv / 0.55); vec2 f = fract(uv / 0.55);
+			float r = h21(cell); vec2 ctr = vec2(0.25 + 0.5 * r, 0.25 + 0.5 * h21(cell + 7.0));
+			if (r > 0.45 && length((f - ctr) * vec2(1.0, 1.8)) < 0.16) c *= 0.62;
+		} else {
+			float row = kind == 1 ? 0.9 : (kind == 2 ? 0.3 : 0.4);
+			float len = kind == 1 ? 1.1 : (kind == 2 ? 2.1 : 0.5);
+			float ri = floor(uv.y / row);
+			float u = uv.x + (mod(ri, 2.0) > 0.5 ? len * 0.5 : 0.0) + (kind == 2 ? ri * 0.7 : 0.0);
+			float ci = floor(u / len);
+			float ev = min(fract(uv.y / row), 1.0 - fract(uv.y / row)) * row;
+			float eu = min(fract(u / len), 1.0 - fract(u / len)) * len;
+			float seam = kind == 2 ? (kind == 2 && eu < 0.02 ? 1.0 : 0.0) : 0.0;
+			if (ev < 0.025 || seam > 0.5 || (kind != 2 && eu < 0.025)) c *= 0.72;
+			else c *= 0.92 + 0.12 * h21(vec2(ci, ri));
+		}
+	}
+	ALBEDO = c;
+}
+"""
 const PALETTE := {
 	"outer": "a9c18d", "ground": "d8d2a2", "paving": "cdc5b0", "path": "e8dcab", "kerb": "b9aa82", "wall": "f0e4cb", "roof": "b9634b",
 	"fence": "8d7350", "stall": "c44d3c", "awning": "f3efe4", "post": "7a5a3a", "trunk": "7a5a3a", "canopy": "5f9a4a",
@@ -127,7 +160,18 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 	if spec_palette is Dictionary:
 		for role in spec_palette:
 			palette[role] = String(spec_palette[role]).trim_prefix("#")
+	# road surface pattern (colour only, never depth): cobbles, flagstones, planks or pebbles by region flavour
+	var pat_kind: String = String(spec.get("roadPattern", ROADPAT.get(String(spec.get("flavour", "")), "cobble")))
+	var shader_road := Shader.new()
+	shader_road.code = ROAD_SHADER
 	for k in meshes.size():
+		if roles[k] == "path" or roles[k] == "paving":
+			var rm := ShaderMaterial.new()
+			rm.shader = shader_road
+			rm.set_shader_parameter("base", Color(palette.get(roles[k], "cccccc")))
+			rm.set_shader_parameter("kind", ["cobble", "flagstone", "planks", "pebble"].find(pat_kind))
+			meshes[k].material_override = rm
+			continue
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(palette.get(roles[k], "cccccc"))
 		meshes[k].material_override = mat
