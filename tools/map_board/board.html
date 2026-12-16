@@ -1552,7 +1552,7 @@ function openBrainFor(id){sel=new Set([id]);selLink=null;paintSel();renderInsp()
 
 /* ---------- grow: make regions, districts and scenes from a spec ---------- */
 // Spec shapes (the same ones Claude writes, and the Import tab accepts):
-//  at the top level:   {"regions":[{name,purpose,notes,districts:[DISTRICT]}]}
+//  at the top level:   {"regions":[{name,purpose,notes,districts:[DISTRICT],districtLinks:[["name","name"]],gates:[["District:key","District:key"]]}]}
 //  inside a region:    {"districts":[DISTRICT]}
 //  inside a district:  DISTRICT body: {centre:SCENE, tails:[{type,name,scenes:[SCENE]}], joins:[["key","key"]]}
 //  SCENE = {key?,name,purpose,pip,artPrompt,notes}. Every card is a proposal.
@@ -1582,12 +1582,17 @@ function growApply(pid,spec){
       const id=mk("scene",did,s,(j+1)*300,oy+i*rowH,{notes:((t.type?"Tail: "+str(t.type,30)+(t.name?" ("+str(t.name,40)+")":"")+". ":"")+str(s.notes,600)+" Proposal by Claude.").trim()});
       if(s.key)keys[s.key]=id;link(prev,id);prev=id})});
     (Array.isArray(d.joins)?d.joins:[]).forEach(j=>{if(Array.isArray(j)&&keys[j[0]]&&keys[j[1]])link(keys[j[0]],keys[j[1]])});
+    return keys;
   };
-  const district=(rid,d)=>{const did=mk("district",rid,d,nextX(rid,120),0);if(d.tails||d.centre||d.center)body(did,d);return did};
+  const keysOf={};
+  const district=(rid,d)=>{const did=mk("district",rid,d,nextX(rid,120),0);if(d.tails||d.centre||d.center)keysOf[d.name]=body(did,d);return did};
   const byName={},dl=(list)=>(Array.isArray(list)?list:[]).forEach(j=>{if(Array.isArray(j)&&byName[j[0]]&&byName[j[1]])link(byName[j[0]],byName[j[1]])});
-  const dists=(rid,arr,ex)=>{(Array.isArray(arr)?arr:[]).slice(0,10).forEach(d=>{byName[d.name]=district(rid,d)});dl(ex)};
-  if(spec.regions){if(kind!=="root")throw new Error("Regions go on the whole-plan level");spec.regions.slice(0,8).forEach(r=>{const rid=mk("region",null,r,nextX(null,120),0);dists(rid,r.districts,r.districtLinks)})}
-  else if(spec.districts){if(kind!=="region")throw new Error("Districts go inside a region");dists(pid,spec.districts,spec.districtLinks)}
+  /* gates: scene-to-scene exits between districts, ["District name:key","District name:key"] */
+  const gateId=s=>{const i=String(s).lastIndexOf(":");if(i<0)return null;const k=keysOf[String(s).slice(0,i)];return k?k[String(s).slice(i+1)]:null};
+  const gl=(list)=>(Array.isArray(list)?list:[]).forEach(g=>{if(Array.isArray(g))link(gateId(g[0]),gateId(g[1]))});
+  const dists=(rid,arr,ex,gates)=>{(Array.isArray(arr)?arr:[]).slice(0,10).forEach(d=>{byName[d.name]=district(rid,d)});dl(ex);gl(gates)};
+  if(spec.regions){if(kind!=="root")throw new Error("Regions go on the whole-plan level");spec.regions.slice(0,8).forEach(r=>{const rid=mk("region",null,r,nextX(null,120),0);dists(rid,r.districts,r.districtLinks,r.gates)})}
+  else if(spec.districts){if(kind!=="region")throw new Error("Districts go inside a region");dists(pid,spec.districts,spec.districtLinks,spec.gates)}
   else if(spec.tails||spec.centre||spec.center){if(kind!=="district")throw new Error("A centre and tails go inside a district");body(pid,spec)}
   else throw new Error("Not a spec");
   return{made,links:nl};
