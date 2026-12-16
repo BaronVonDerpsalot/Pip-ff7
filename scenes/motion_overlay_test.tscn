@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/screens/motion_overlay_test/pond_square_bg.jpg" id="1_bg"]
+[ext_resource type="Script" path="res://scripts/motion_overlay.gd" id="2_overlay"]
+[ext_resource type="Script" path="res://scripts/motion_overlay_test.gd" id="3_test"]
+[ext_resource type="Script" path="res://scripts/fountain_water.gd" id="4_water"]
+
+[node name="MotionOverlayTest" type="Node2D"]
+script = ExtResource("3_test")
+
+[node name="Background" type="Sprite2D" parent="."]
+scale = Vector2(1.4285714, 1.4285714)
+texture = ExtResource("1_bg")
+centered = false
+
+[node name="Fountain" type="Sprite2D" parent="."]
+script = ExtResource("2_overlay")
+meta_path = "res://assets/screens/motion_overlay_test/fountain.json"
+
+[node name="Procedural" type="Node2D" parent="."]
+script = ExtResource("4_water")
