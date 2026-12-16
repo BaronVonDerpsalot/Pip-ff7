@@ -4,7 +4,7 @@
    "name": "Wickwater",
    "flavour": "lantern",
    "purpose": "Region 1, the festival village: a vibrant, mystical lantern town built round the pond where the Bog Organ sleeps.",
-   "notes": "Proposal for the user to correct, from the settled story (DECISIONS 2026-12-16). Signature: lanterns that brighten and dim with the Organ's snoring. Six districts, Organ Courtyard at the centre with a lane to each of the other five. Bunting quest: one stray piece per district, the last at the top of the Nutkeep (needs Firefly). Barrow race: starts and ends on Bandstand Green and loops through the Lantern Market, the Organ Courtyard and Reed Row. Roads to the 3D overworld: the main road at the Approach Boardwalk (Organ Courtyard, first arrival) and a second road at the Far Boardwalk (Reed Row), both two-way once the festival is saved. Outside visitors also arrive by boat at the Visitors' Landing. No real-world names, no humans: frogs, squirrels, herons, kingfishers, newts, toads, otters, moths and fairies. Hint of Japan in the buildings and festival, not the names.",
+   "notes": "Proposal for the user to correct, from the settled story (DECISIONS 2026-12-16). Signature: lanterns that brighten and dim with the Organ's snoring. Six districts, Organ Courtyard at the centre with a lane to each of the other five. Bunting quest: one stray piece per district, piece 5 at the top of the Nutkeep (needs Firefly) and the last in the Steam Baths' foot bath garden. Barrow race: starts and ends on Bandstand Green and loops through the Lantern Market, the Organ Courtyard and Reed Row. Roads to the 3D overworld: the main road at the Approach Boardwalk (Organ Courtyard, first arrival) and a second road at the Far Boardwalk (Reed Row), both two-way once the festival is saved. Outside visitors also arrive by boat at the Visitors' Landing. No real-world names, no humans: frogs, squirrels, herons, kingfishers, newts, toads, otters, moths and fairies. Hint of Japan in the buildings and festival, not the names.",
    "style": [
     "modern Ghibli hand-painted game screen",
     "bright daylight",
@@ -1217,7 +1217,7 @@
     {
      "name": "Committee Hall",
      "purpose": "The governmental district: the stacked-roof hall where three squirrels run the festival and never agree.",
-     "notes": "Canon here: the festival committee (Chairsquirrel Bramwell Nutley, Treasurer Hazel Pellicott, Secretary Ondine Twitch) and the Treaty of Wetfoot, about which each holds a different wrong belief. Pellicott gives the tiptoe quest from the festival kitchen. The squirrel nest with the pinched string is up the Nutkeep, and the last bunting piece is at its top (needs Firefly).",
+     "notes": "Canon here: the festival committee (Chairsquirrel Bramwell Nutley, Treasurer Hazel Pellicott, Secretary Ondine Twitch) and the Treaty of Wetfoot, about which each holds a different wrong belief. Pellicott gives the tiptoe quest from the festival kitchen. The squirrel nest with the pinched string is up the Nutkeep, and bunting piece 5 is at its top (needs Firefly) and the last is in the Steam Baths' foot bath garden.",
      "style": [
       "a tall stacked-roof timber hall",
       "paperwork, stamps and ribbons",
