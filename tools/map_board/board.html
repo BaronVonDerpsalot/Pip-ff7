@@ -313,6 +313,7 @@ html,body,#app,#main,#stage{overflow:clip}
     const m = dirOf(rot), pp = [-m[1], m[0]];
     const radius = a => { const d = dirOf(a), du = d[0] * m[0] + d[1] * m[1], dv = d[0] * pp[0] + d[1] * pp[1]; return 1 / Math.sqrt((du / K.rz) ** 2 + (dv / K.rx) ** 2); };
     const at = (a, dist) => { const d = dirOf(a); return [d[0] * dist, d[1] * dist]; };
+    const cm = input.cam && typeof input.cam === "object" ? input.cam : {}, roadH = (cm.h === "high" || cm.h === "overhead" || (cm.custom && cm.custom.pitch >= 30)) ? 1.0 : 0.5;
     const boxes = [];
     const add = b => { boxes.push(Object.assign({ x: 0, y: 0, z: 0, yaw: 0, shape: "box" }, b)); };
     add({ role: "outer", shape: "box", x: 0, y: -0.08, z: -24, w: 170, d: 90, h: 0.08 });
@@ -320,7 +321,7 @@ html,body,#app,#main,#stage{overflow:clip}
     if (kind === "plaza") add({ role: "paving", shape: "cyl", x: 0, y: 0.06, z: 0, w: 13, d: 13, h: 0.12 });
     exits.forEach(e => {
       const L = 30, c = at(e.angle, L / 2 + 1);
-      add({ role: "path", x: r1(c[0]), y: 0.06, z: r1(c[1]), w: e.width, d: L, h: 0.5, yaw: r1(180 - e.angle) }); /* raised 50 cm so roads show in depth (20 cm was faint; the user asked for more, 2026-12-16) */
+      add({ role: "path", x: r1(c[0]), y: 0.06, z: r1(c[1]), w: e.width, d: L, h: roadH, yaw: r1(180 - e.angle) }); /* raised so roads show in depth: 50 cm, 1 m for high shots (the user asked for more, 2026-12-16) */
     });
     if (K.ring) {
       const blocked = exits.map(e => { const r = radius(e.angle), ha = Math.atan((e.width / 2 + 1.3) / r) / DEG; return [e.angle - ha, e.angle + ha]; });

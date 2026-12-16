@@ -45,3 +45,14 @@ Each scene's main shot keeps its depth range in `bo.depth` `{near, far, by, t}`,
 - The plot (scene Details, and the flyout) is a histogram of what the camera sees, x in metres, each bar painted in the grey it will get. Drag the orange (near) or blue (far) handle, drag inside the band to slide both, or type the numbers. Fit spreads the greys over the nearest 1% to 92% of what is seen (the far ground beyond goes black); Reset goes back to the default.
 - Depth view (dock button "Depth") shows every card as its depth image with a range chip; a chip with a tick was set by hand. Click a chip for the flyout; `[` and `]` step through the district's scenes, Esc closes.
 - Extra shots made in the 3D editor keep their range in their own custom camera.
+
+Learned rule (2026-12-16, from the user's 24 ranges in Committee Hall and Organ Courtyard; applied to the other 51 scenes as `by: "learned"`). Percentiles are of what the main camera sees, with the far surrounding ground left out:
+
+| Shot | Near | Far |
+| --- | --- | --- |
+| Close (mid height) | 1% × 0.85 | 90% × 1.3, at most 40 m |
+| High wide | 1% × 0.85 | 90% × 1.17 |
+| Low (any distance) | 1% × 0.9 | 75% × 1.5 |
+| Anything else | 1% × 0.85 | 90% × 1.25 |
+
+Pond Square and locked blockouts were left alone.
