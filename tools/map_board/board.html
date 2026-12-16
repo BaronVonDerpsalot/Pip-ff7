@@ -319,8 +319,9 @@ html,body,#app,#main,#stage{overflow:clip}
     add({ role: "outer", shape: "box", x: 0, y: -0.08, z: -24, w: 170, d: 90, h: 0.08 });
     add({ role: "ground", shape: "ellipse", x: 0, y: -0.0, z: 0, w: K.rx * 2, d: K.rz * 2, h: 0.06, yaw: -rot + 0 });
     if (kind === "plaza") add({ role: "paving", shape: "cyl", x: 0, y: 0.06, z: 0, w: 13, d: 13, h: 0.12 });
+    if (exits.length) { const pw = Math.max(...exits.map(e => e.width)) * 1.25; add({ role: "path", shape: "cyl", x: 0, y: 0.06, z: 0, w: r1(pw), d: r1(pw), h: roadH }); } /* a raised hub so every road meets the others with no dip in the middle (the user, 2026-12-16) */
     exits.forEach(e => {
-      const L = 30, c = at(e.angle, L / 2 + 1);
+      const L = 30, c = at(e.angle, L / 2);
       add({ role: "path", x: r1(c[0]), y: 0.06, z: r1(c[1]), w: e.width, d: L, h: roadH, yaw: r1(180 - e.angle) }); /* raised so roads show in depth: 50 cm, 1 m for high shots (the user asked for more, 2026-12-16) */
     });
     if (K.ring) {
