@@ -806,7 +806,7 @@ html,body,#app,#main,#stage{overflow:clip}
   <button class="mb" data-sv="mask" title="Show the masks (M)">Mask</button>
   <button class="mb" data-sv="ants" title="Marching ants round the selected mask (A). Off keeps a plain outline">Ants</button>
   <button class="mb" data-sv="lab" title="Show each mask's name on it (N)">Names</button>
-  <button class="mb" data-sv="dim" title="Darken everything outside the selected mask (Y)">Dim outside</button>
+  <button class="mb" data-sv="dim" title="Darken everything outside the selected mask (Y)">Dim</button>
   <button class="mb" data-sv="edges" title="Painting edges (X)">Edges</button>
   <button class="mb" data-sv="depth" title="Depth-map edges (D)">Depth edges</button>
   <button class="mb" data-sv="sil" title="Blockout silhouette outline (O)">Outline</button>
@@ -3062,7 +3062,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const HUES=[[255,60,70],[60,160,255],[255,190,40],[90,210,110],[200,90,255],[40,220,220],[255,120,40],[230,90,170]];
 const M={on:false,job:null,pc:null,px:null,grad:null,dgrad:null,depth:null,objs:[],cur:null,tool:"wand",mode:"replace",view:{k:1,x:0,y:0},
   cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,obj:1,cutFar:1,cutFarW:2,cutEdge:3,cutPrior:.15,cutTh:.5,cutRes:230,cutIter:400,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,dimA:60,wkSmooth:24,wkGw:1920,wkCmp:1,wkShow:1,pipH:150},
-  show:{mask:true,edges:false,depth:false,sil:true,pip:false,ants:true,dim:false,lab:true},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
+  show:{mask:true,edges:false,depth:false,sil:true,pip:false,ants:true,dim:true,lab:true},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
 window.MSK_ON=false;
 const say=t=>{$$("#mskMsg").textContent=t};
 const idx=(x,y)=>y*W+x;
@@ -3374,7 +3374,7 @@ function closeTool(o){
 }
 
 /* ---------- selecting and listing ---------- */
-function select(o){M.cur=o;buildList();refreshObj();need()}
+function select(o){M.cur=o;if(o&&!(o.mask&&area(o))&&M.mode==="sub"){M.mode="add";say("Switched from Subtract to Add: this mask is empty")}buildList();refreshObj();upd();need()}
 function buildList(){
   const box=$$("#mskObjs"),anyFlag=M.objs.some(o=>o.flag);$$("#mskOnly").style.display=anyFlag?"":"none";
   box.innerHTML=M.objs.map((o,i)=>(M.onlyFlag&&anyFlag&&!o.flag&&o!==M.cur)?"":`<div data-i="${i}" class="${o===M.cur?"on":""}" title="${esc(o.id)}"><i style="background:rgb(${o.hue})"></i>${esc(o.name)}${o.flag?" ⚑":""}<small>${o.mask&&area(o)?"● "+Math.round(area(o)/N*100)+"%":""}</small></div>`).join("")||`<div style="cursor:default;opacity:.7">No objects yet. Add a free mask below, or open the tool from a scene with a blockout.</div>`;
@@ -3553,6 +3553,7 @@ function draw(){
   if(M.show.edges||M.show.depth)ctx.drawImage(edgeCv(),0,0);
   wkDraw();
   const o=M.cur;
+  if(o&&M.px&&M.tool!=="walk"&&!(o.mask&&area(o))&&!M.drag)drawNoMask(o);
   if(o&&M.show.sil&&o.polys){ctx.lineWidth=1.5/v.k;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.setLineDash([6/v.k,4/v.k]);ctx.beginPath();o.polys.forEach(p=>{for(let i=0;i<p.length;i+=2)i?ctx.lineTo(p[i],p[i+1]):ctx.moveTo(p[i],p[i+1]);ctx.closePath()});ctx.stroke();ctx.setLineDash([])}
   if(o){const g=groundOf(o);if(g!=null){ctx.lineWidth=2/v.k;ctx.strokeStyle="#3ddc84";ctx.setLineDash([10/v.k,6/v.k]);ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(W,g);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#3ddc84";ctx.font=(12/v.k)+"px sans-serif";ctx.fillText("ground line (Pip tool: drag it)",8/v.k,g-5/v.k)}}
   if(M.show.pip&&M.cur===null){}
@@ -3706,6 +3707,17 @@ function wkAct(a){
   if(a==="walkblock"){const b=blockWalk();if(!b){say("This painting's scene has no blockout walk area (draw one in the 3D editor: Walk area)");return}
     WK.areas=cloneRings(b.areas).map(r=>r.map(p=>[Math.round(p[0]),Math.round(p[1])]));WK.holes=cloneRings(b.holes||[]).map(r=>r.map(p=>[Math.round(p[0]),Math.round(p[1])]));WK.drawing=null;WK.sel=null;setTool("walk");wkChanged();say("Copied the blockout's walk area. Edit it to match the painting.");return}
   if(a==="walkdl"){wkFiles().then(f=>{if(!f.length){say("Draw a walk area first");return}const nm=((M.job&&M.job.id)||"walk").replace(/[^a-z0-9_-]+/gi,"-")+"-walk-area.zip";dl(zip(f),nm)});return}
+}
+/* a selected object with no mask yet: say so on the canvas, and show the blockout's outline where there is one */
+function drawNoMask(o){
+  const d=window.devicePixelRatio||1,v=M.view;
+  if(o.polys&&o.polys.length){ctx.save();ctx.beginPath();o.polys.forEach(p=>{for(let i=0;i<p.length;i+=2)i?ctx.lineTo(p[i],p[i+1]):ctx.moveTo(p[i],p[i+1]);ctx.closePath()});
+    ctx.fillStyle="rgba(255,214,61,.16)";ctx.fill();ctx.lineWidth=2.5/v.k;ctx.strokeStyle="#ffd63d";ctx.setLineDash([9/v.k,6/v.k]);ctx.stroke();ctx.restore()}
+  const t1=(o.name||o.id)+": no mask yet",t2=o.polys&&o.polys.length?"Click it with the Wand or Brush, or press I to start from the blockout outline (dashed yellow).":"Click it with the Wand or Brush. This object has no blockout outline to start from.";
+  ctx.save();ctx.setTransform(d,0,0,d,0,0);const w=cv.width/d;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="700 15px sans-serif";const w1=ctx.measureText(t1).width;ctx.font="13px sans-serif";const w2=ctx.measureText(t2).width,bw=Math.max(w1,w2)+28,x=w/2;
+  ctx.fillStyle="rgba(15,20,24,.88)";ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,14,bw,54,10):ctx.rect(x-bw/2,14,bw,54);ctx.fill();ctx.strokeStyle="#ffd63d";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle="#ffd63d";ctx.font="700 15px sans-serif";ctx.fillText(t1,x,32);ctx.fillStyle="#fff";ctx.font="13px sans-serif";ctx.fillText(t2,x,52);ctx.restore();
 }
 function wkDraw(){
   const k=M.view.k,tool=M.tool==="walk",b=M.cfg.wkCmp&&blockWalk();
