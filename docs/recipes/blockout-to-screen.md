@@ -39,6 +39,32 @@ Cost: about $0.11 of RunPod (one 12-minute session, balance 5.245 to 5.137, pod 
 - What fixes it is the repo's existing route: SAM 3 text masks ("stone fountain", "market stall", "timber house", "wooden crate", "barrel", "lamp post", `sam_objects.py`, about $0.09) turned into `Auto_` shapes with `tools/depth/mask_shapes.py` and the bottom-edge rule. Scene `pond_square_pilot.tscn` (depth 8-46, tolerance 0.02, ground 0.2, plus the shapes): at the fountain only his head shows over the rim; at the blue-canopy stall only his left face; the lantern hides his head; open ground and the tables leave him whole. Sheet: `hiding_none_depth_depth_plus_shapes.png` (columns: no hiding, depth only, depth plus shapes).
 - Not done: carving the painted objects out of the walk area (the shapes already hide him, but he can still stand on the rim).
 
+## Stress-test scene (2026-12-16): every hard case on one set
+`stress_spec.py` writes a blockout with 12 cases (same camera as Pond Square, every standing object tagged `occluder`): A tall tree, B fountain (column and basin), C stall with awning, D arch, E thin fence with lamp posts, F pergola (Pip stands under it), G 0.5 m wall, H 0.45 m step, I overlapping crates and a barrel (14 m), J far houses (40 m), K near barrel (13 m), L lamp post. Painted three times on one pod (seed 303 stayed closest to the layout, DA-to-blockout r 0.84; windowing it gave 0.95, ground fit residual 0.009). `stress_spots.py` puts Pip behind and in front of each case; `stress_score.py` scores every method against the blockout's own answer (a Pip pixel is hidden if the blockout depth there is nearer than Pip). The painter drifts, so absolute numbers are pessimistic; the ranking between methods is what counts. Spend: about $0.12 (pilot total about $0.55). Pictures: `stress_blockout_and_3_paintings.png`, `stress_behind_cases_A-F.png`, `stress_behind_cases_G-L.png` (columns: none, blockout depth, raw painting depth, windowed 8-62, windowed 8-46 plus ground pick, that plus SAM shapes); numbers `stress_scores.json`.
+
+Mean gap between the hidden share a method gives and the truth, over 22 spots (case A left out, below): blockout depth 25.8%, raw painting depth 17.1%, windowed 8-62 22.2%, windowed 8-46 with ground pick 20.2%, **windowed plus SAM shapes 11.8%**. Nearly all of the error is hiding too little (missed 12 to 28%); false hiding is 3 to 5%. A "front" spot scores 12 to 20% hidden in every method (his feet sit just under the ground line), so only differences above that mean something.
+
+| Case (behind spot) | truth | blockout depth | raw | win 8-62 | win 8-46 | + SAM shapes | What it showed |
+|---|---|---|---|---|---|---|---|
+| B fountain | 97 | 3 | 5 | 10 | 11 | **99** | depth never hides a basin on a column; the shape does |
+| D arch | 95 | 18 | 84 | 69 | **99** | 100 | thin posts and a lintel: windowed 8-46 is enough |
+| E fence + lamps | 60 | 2 | 2 | 13 | 13 | **61** | a 1 m fence is invisible to depth; SAM "wooden fence" found it |
+| I crates + barrel (14 m) | 100 | 3 | 83 | 4 | 8 | 85 | **windowing lost it**: linear window shrinks near differences (a 3 m step at 14 m is 0.055 of the 8-62 window); raw painting depth (inverse depth) kept it |
+| L lamp post | 42 | 10 | 28 | 10 | 23 | 32 | thin pole: all partial, raw best |
+| F pergola (under it) | 7 | 2 | 4 | 3 | 4 | 3 | no method hides him under a roof: good |
+| J far houses | 10 | 3 | 3 | 3 | 5 | 4 | no false hiding at 40 m |
+| G low wall, H step | 25, 26 | 11, 1 | 12, 4 | 14, 5 | 13, 4 | 12, 3 | 0.5 m is about the noise floor; nothing separates |
+| C stall | 18 | 1 | 3 | 4 | 3 | 2 | painter moved the stall away from the spot; SAM found no stall (prompts "market stall", "white canopy on four posts" gave nothing, "small wooden stall" 198k px) |
+| K near barrel, front spot | 12 | 2 | 11 | 2 | 3 | **42** | a SAM mask that reaches below Pip's feet hides him from the front: shapes can false-hide |
+| A tree | invalid | | | | | | the pergola roof stands in front of the tree in this camera; spots dropped (a layout flaw, not a method result) |
+
+What this teaches, in order of importance:
+1. **No single method wins.** Depth (windowed or raw) handles walls, arches and big bodies; thin things (fence, lamp posts) and bodies with a basin on top (fountain) need a text-found shape; near clutter (crates at 14 m) needs the raw inverse depth or a shape.
+2. **Linear windowing trades near for far.** Tolerance is in window units, so a fixed tolerance means 0.5 m at 8-46 but the same step at the camera end is a bigger share of what DA resolves. A tolerance in inverse depth (or a per-object tolerance from the occluder tags) is the next thing to try.
+3. **SAM text prompts fail on objects the painter draws unusually** (a table with a white canopy was not a "stall"; a flat stone step grabbed the whole floor, 560k px) and must be checked per mask: gate by size and by overlap with the blockout silhouette.
+4. **The painter keeps the big layout (houses, fountain, pergola, arch, wall, crates, barrels, lamp) and loses small or odd things** (stall, step). So a tagged object that is small, low or unusual should be flagged for a hand look.
+5. **Pip stands under roofs fine** with every method.
+
 ## Next
 1. Judge the screen on the PC (`scenes/screens/pond_square_pilot_*_depth.tscn` and the new `_da_window*` scenes).
 2. Windowing stays a tested option, not a standard step, until the user has settled the overall workflow (DECISIONS 2026-12-16).
