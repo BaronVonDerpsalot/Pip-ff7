@@ -2691,8 +2691,11 @@ const say=t=>{$$("#mskMsg").textContent=t};
 const idx=(x,y)=>y*W+x;
 
 /* ---------- image helpers ---------- */
-function loadIm(src){return new Promise((res,rej)=>{const im=new Image();let u=null;im.onload=()=>{if(u)URL.revokeObjectURL(u);res(im)};im.onerror=()=>rej(new Error("The image would not load"));
-  if(src instanceof Blob){u=URL.createObjectURL(src);im.src=u}else im.src=src})}
+async function loadIm(src){
+  /* a fetched blob is same-origin, so the canvas it is drawn on can be read back even where the page's own address is odd */
+  if(typeof src==="string"&&!/^(blob|data):/.test(src)){try{const r=await fetch(src);if(r.ok)src=await r.blob()}catch(e){}}
+  return new Promise((res,rej)=>{const im=new Image();let u=null;im.onload=()=>{if(u)URL.revokeObjectURL(u);res(im)};im.onerror=()=>rej(new Error("The image would not load"));
+    if(src instanceof Blob){u=URL.createObjectURL(src);im.src=u}else im.src=src})}
 function toBlob(cv,type,q){return new Promise(r=>cv.toBlob(r,type,q))}
 async function setPainting(src){
   const im=src instanceof HTMLCanvasElement?src:await loadIm(src);
@@ -2917,10 +2920,12 @@ function refreshObj(){
    <label title="Pip is hidden by this object when his feet are above this row (smaller y). With the Pip tool, drag the green line in the painting, or type it.">Ground line y</label><input type="number" id="moGy" step="1" value="${o.groundY==null?"":o.groundY}" placeholder="${bo==null?"auto":bo}">
    <button class="mb full" id="moGyB">Set from mask bottom</button>
    <label title="Metres from the camera to the object's foot. The blockout fills it in. It sorts masks behind each other.">Depth m</label><input type="number" id="moDp" step="0.1" value="${o.depth==null?"":o.depth}">
+   <button class="mb full" id="moPng" title="Download just this object's mask">Download this mask (PNG)</button>
    <p class="hint full">${o.tags.length?"Tags: "+esc(o.tags.join(", "))+". ":""}${o.polys?"Has a blockout silhouette.":"No blockout silhouette."}${o.saved?" Saved to the board.":""}</p>`;
   $$("#moName").onchange=e=>{o.name=e.target.value||o.id;buildList()};
   $$("#moGy").onchange=e=>{o.groundY=e.target.value===""?null:+e.target.value;persist(o);need()};
   $$("#moDp").onchange=e=>{o.depth=e.target.value===""?null:+e.target.value;persist(o)};
+  $$("#moPng").onclick=async()=>{if(!o.mask||!area(o)){say("Nothing selected on this object yet");return}dl(await maskPng(o),o.id+".png")};
   $$("#moGyB").onclick=()=>{o.groundY=bottomOf(o);persist(o);refreshObj();need()};
 }
 function act(a){
@@ -3071,7 +3076,10 @@ function zip(files){
   const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
   return new Blob([...parts,...cen,end.buffer],{type:"application/zip"});
 }
-function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function dl(blob,name){
+  /* the artifact frame blocks direct downloads: the downloads capability asks the viewer instead */
+  if(typeof dlApi!=="undefined"&&dlApi){dlApi.save({filename:name,data:blob}).then(()=>say("Saved "+name)).catch(e=>{if(!(e&&e.code==="declined"))say("Could not save "+name+": "+(e&&e.message||e))});return}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function manifestOf(extra){
   const j=M.job||{};return{format:"pip-masks-v1",note:"One 8-bit grey PNG per object, named by its id, 1344x768 like the painting. White is the object, black is not; the edge is feathered by `feather` px. Threshold at 128 for a hard mask (tools/depth/mask_shapes.py reads >=128). groundY is the painting row where the object meets the ground: Pip is hidden by it when his feet are above that row. depth is metres from the camera to the object's foot (the blockout fills it in).",
     size:[W,H],job:{id:j.id||"",title:j.title||"",scene:j.scene||"",shot:j.shotName||""},feather:M.cfg.feather,
