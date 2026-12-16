@@ -1,0 +1,1692 @@
+{
+ "regions": [
+  {
+   "name": "Tendwell",
+   "flavour": "garden",
+   "purpose": "Region 3, the garden village: steep-roofed cottages and greenhouses that live for the village show.",
+   "notes": "Proposal for the user to correct, from the settled story (DECISIONS 2026-12-16). Signature: the village show runs through the whole region, with Judge Fitchwell judging each category (the marrow, the sunflowers, the greenhouse) and a rosette ceremony just before the fungus strikes. The wilt creeps further into the village after each quest, moving with the story, not a timer, and needs a 3D Godot effect that wraps the blockouts. Six districts, Show Green at the centre with a lane to four of them; The Wilt is reached only by the vine bridge in Shellingham's Shade. Quest order: vine bridge (growth), overgrown greenhouse (growth in reverse), prize marrow (pacing), shade garden (light), sunflower relay, rosette ceremony, fungus finale. Roads to the 3D overworld: the main road at the Cottage Road (Show Green, first arrival) and a second road at the Hedgerow Road (Sunflower Square), open both ways once the fungus is beaten. Folk are gardeners only: stoats, hedgehogs, moles, snails and slugs, a tortoise. No real-world names, no humans.",
+   "style": [
+    "modern Ghibli hand-painted game screen",
+    "bright daylight",
+    "fixed camera raised about 45 degrees",
+    "a cosy garden village of steep-roofed cottages, chimneys and glass houses",
+    "cream plaster walls, green shutters and mossy roofs",
+    "flower beds in neat rows, hedges, trellises and bunting",
+    "no people, no real-world signage"
+   ],
+   "districts": [
+    {
+     "name": "Show Green",
+     "purpose": "The heart of Tendwell: the village green where the show is judged, ringed by marquees, with a lane to every other district.",
+     "notes": "Region centre. Judge Fitchwell holds court here and gives the vine bridge and greenhouse quests. The rosette ceremony takes place here just before the fungus strikes (a lighting and decor variant of the centre, not extra scenes). Entry from the overworld is the Cottage Road. Rules 412 and 413 are on the Rules Board.",
+     "style": [
+      "a neat village green ringed by striped show marquees",
+      "bunting, rosettes and trestle tables",
+      "tidy flower beds in rows",
+      "fussy, proud, a little nervous"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Show Green",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 9x4x3 @0:-6, roof 10x5x1.5 @0:-6 ^3, tree x2, lamp x4, bench x3, fence x3",
+      "purpose": "The village green where the show is held, marquees and trestle tables all round.",
+      "pip": "Arrives at the show and is handed a rosette form by a twitchy stoat.",
+      "artPrompt": "Wide shot: a trim village green with a striped judging marquee at the far end, bunting between poles, trestle tables of vegetables and flowers, steep-roofed cottages and chimneys all round, lanes leading off between hedges.",
+      "look": "grand",
+      "camera": {
+       "h": "low",
+       "d": "wide",
+       "a": 165
+      }
+     },
+     "tails": [
+      {
+       "type": "landmark",
+       "name": "Way in",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Lych Gate",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x1, fence x3, bush x4, sign x1",
+         "purpose": "The little roofed gate where the lane from the road meets the green.",
+         "pip": "Passes under the gate and is handed a numbered ticket.",
+         "artPrompt": "Mid shot: a small tiled-roof timber gate in a clipped hedge frames a gravel path leading to a green with marquees beyond, a rules sign beside it.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 8
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Cottage Road",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x4, tree x3, bush x4, lowwall x2",
+         "purpose": "The country road between hedgerows that leads from the wider world into Tendwell.",
+         "pip": "Arrives from the overworld; the region's way in and out.",
+         "artPrompt": "Wide shot: a gravel road winds between tall hedgerows and flowering banks towards a cluster of steep cottage roofs and chimneys, a church-like show marquee on the horizon.",
+         "notes": "Main road to the 3D overworld: Pip first arrives here.",
+         "overworld": "main",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 8
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Judging",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Judging Table",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.2x1.8 @0:-3.6, bench x1, lamp x1",
+         "purpose": "Judge Fitchwell's long table with scorecards, a magnifying glass and a bell.",
+         "pip": "Gets quests and a stern look from Judge Fitchwell.",
+         "artPrompt": "Close shot: a long white-clothed judging table fills the frame with scorecards, a brass bell and a magnifying glass, a very tidy rosette box beside it.",
+         "notes": "Vine bridge and greenhouse quests start here.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 319
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Rosette Stage",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5x3x0.8 @0:-5, pillar x2, lamp x2, bench x2",
+         "purpose": "A little raised stage hung with ribbons where prizes are given.",
+         "pip": "Stands on the stage for the rosette ceremony just before the fungus strikes.",
+         "artPrompt": "Mid shot: a small raised stage with ribbons and a row of rosettes on a rack, red carpet steps up, folding chairs in front.",
+         "notes": "Rosette ceremony beat before the finale.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 312
+         }
+        }
+       ]
+      },
+      {
+       "type": "shop",
+       "name": "Seed stall",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Seed Stall",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x3.2 @0:-3.6, roof 6.1x3.6x1.4 @0:-3.6 ^3.2, barrel x2",
+         "purpose": "A striped stall of seed packets, bulbs and tiny watering cans.",
+         "pip": "Buys seeds that grow when he tends them.",
+         "artPrompt": "Close shot: a striped-awning stall fills the frame with rows of seed packets, labelled bulbs and little watering cans.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 271
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Rules board",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Rules Board",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x0.7x4 @0:-3.6, pillar x2, bench x1",
+         "purpose": "A glass-fronted board of show rules, rule 412 crossed out beside rule 413.",
+         "pip": "Reads why Fitchwell confiscates things and gives them back.",
+         "artPrompt": "Close shot: a glass-fronted notice board fills the frame, dozens of neat typed rules, two numbered 412 and 413 side by side with little pins.",
+         "notes": "Rule 412 confiscates the lolly-cap, rule 413 gives it back.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 239
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "Judge's lodge",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Judge's Lodge",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4x3x2.4 @0:-5, bench x1, lamp x1, crate x2",
+         "purpose": "Judge Fitchwell's tidy lodge, rosettes pinned on every wall.",
+         "pip": "Peeks at a filing cabinet of grudges.",
+         "artPrompt": "Mid shot: a snug room with a desk of stacked forms and rows of rosettes pinned on the walls, a tall lamp, a window onto the green.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Glasshouse Row",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Trellis Walk",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x3, fence x2, lamp x2, bush x3",
+         "purpose": "A rose-trellised walk leading to the glass houses.",
+         "pip": "Heads towards Glasshouse Row.",
+         "artPrompt": "Mid shot: a gravel walk under a run of rose trellis arches leads towards glinting glass roofs, flower beds either side.",
+         "notes": "Leads to Glasshouse Row.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 153
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To the Allotments",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Bean Row Lane",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x4, bush x3, barrel x2, lowwall x2",
+         "purpose": "A rutted lane between bean rows and cold frames.",
+         "pip": "Walks out towards the allotments.",
+         "artPrompt": "Mid shot: a rutted lane runs between tall bean poles and low cold frames out to open plots, a wheelbarrow tipped on its side.",
+         "notes": "Leads to the Allotments.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 120
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Sunflower Square",
+       "scenes": [
+        {
+         "key": "h1",
+         "name": "Hollyhock Way",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bush x6, fence x3, lamp x3, house x2",
+         "purpose": "A wide way lined with towering hollyhocks.",
+         "pip": "Follows the tall flowers to the sunflower square.",
+         "artPrompt": "Wide shot: a broad path lined with towering hollyhocks in pink and cream leads to a distant sea of yellow sunflowers, cottage chimneys above the blooms.",
+         "notes": "Leads to Sunflower Square.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 74
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Shellingham's Shade",
+       "scenes": [
+        {
+         "key": "i1",
+         "name": "Willow Path",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "tree x3, bush x3, rock x2, fence x1",
+         "purpose": "A cool path under weeping willows heading to the shade garden.",
+         "pip": "Follows the shade towards the old tortoise's garden.",
+         "artPrompt": "Mid shot: a dappled path under weeping willow curtains leads into a green shade, mossy stones on either side.",
+         "notes": "Leads to Shellingham's Shade.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 47
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a1",
+       "i1"
+      ],
+      [
+       "b2",
+       "d1"
+      ],
+      [
+       "c1",
+       "g1"
+      ],
+      [
+       "e1",
+       "b1"
+      ]
+     ]
+    },
+    {
+     "name": "Glasshouse Row",
+     "purpose": "The district of glass houses, potting sheds and cold frames, where the overgrown greenhouse waits.",
+     "notes": "Canon here: the overgrown greenhouse quest (given by Fitchwell): the murk made everything inside grow wild and choke the doors, so Pip prunes his way in, growth in reverse. Reward: a lolly-cap, confiscated under rule 412, returned under 413. The wilt creeps into the far end of the row after this quest.",
+     "style": [
+      "tall glass houses with white iron frames",
+      "potting benches and clay pots stacked in towers",
+      "steamy green light",
+      "tidy, bright, a little damp"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Glasshouse Square",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 6x4x3.5 @-5:-6, roof 7x5x1.5 @-5:-6 ^3.5, block 6x4x3.5 @5:-6, roof 7x5x1.5 @5:-6 ^3.5, bench x2, lamp x3, barrel x3",
+      "purpose": "A paved square between two great glass houses.",
+      "pip": "Looks at the greenhouse nobody can get into.",
+      "artPrompt": "Wide shot: a paved square between two glittering glass houses on white iron frames, one thick with wild leaves pressing on the glass, clay pot towers and benches in the middle.",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 174
+      }
+     },
+     "tails": [
+      {
+       "type": "quest",
+       "name": "Overgrown greenhouse",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Choked Door",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 4x2x3 @0:-5, bush x5, crate x1",
+         "purpose": "The greenhouse door, blocked by a thick knot of vines.",
+         "pip": "Starts pruning a path through the vines.",
+         "artPrompt": "Mid shot: the white-framed door of a big glass house is swallowed by thick twisting vines and huge leaves, a few clay pots knocked over.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Wild Inside",
+         "shot": "wide",
+         "kind": "yard",
+         "env": "int",
+         "props": "bush x8, tree x2, block 8x2x0.8 @0:-4, barrel x2",
+         "purpose": "The tangled inside of the greenhouse, everything grown out of hand.",
+         "pip": "Prunes through the jungle towards the middle.",
+         "artPrompt": "Wide shot: the inside of a glass house is a green jungle of giant leaves, climbing stems and fat fruit, light filtering through foggy glass.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        },
+        {
+         "key": "a3",
+         "name": "Lolly-cap Corner",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 3.6x2.2x1.8 @0:-1.8, mushroom x2, bush x2",
+         "purpose": "The corner where a lolly-cap sits in a seed tray.",
+         "pip": "Finds the lolly-cap that Fitchwell will confiscate.",
+         "artPrompt": "Close shot: a seed tray on a potting bench fills the frame with one glossy lolly-cap growing in rich dark soil, curling tendrils around it.",
+         "notes": "Lolly-cap item. Fitchwell confiscates it (rule 412), then returns it (rule 413).",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "shop",
+       "name": "Potting shed",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Potting Shed",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x3.2 @0:-3.6, roof 6.1x3.6x1.4 @0:-3.6 ^3.2, crate x2",
+         "purpose": "A tiny potting shed selling trowels, twine and tonic.",
+         "pip": "Buys a trowel that digs a bit too eagerly.",
+         "artPrompt": "Close shot: a little potting shed's open front fills the frame with hanging trowels, twine, labelled tonic bottles and stacked clay pots.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 315
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Rooftops",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Cold Frame Roof",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "block 8x3x0.6 @0:-5, bush x3, rock x2, lamp x2",
+         "purpose": "A row of low cold frames Pip can walk across for a view of the row.",
+         "pip": "Looks over the glass roofs and sees the wilt in the distance.",
+         "artPrompt": "Wide shot: from a row of low glass cold frames, the whole row of glinting greenhouse roofs spreads away, the far end faintly grey and drooping.",
+         "notes": "First sight of the wilt, which creeps closer after each quest.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 270
+         }
+        }
+       ]
+      },
+      {
+       "type": "minigame",
+       "name": "Watering",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Watering Can Alley",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "barrel x4, fence x2, lamp x2, bush x3",
+         "purpose": "A narrow alley of rain barrels and sprinkler pipes.",
+         "pip": "Waters thirsty plants against the clock.",
+         "artPrompt": "Mid shot: a narrow alley between glass walls lined with rain barrels, hose reels and dangling watering cans, wet stones glistening.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 217
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Seed library",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Seed Library",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4x2x2.4 @0:-5, bench x1, lamp x2, crate x3",
+         "purpose": "A cosy glass annexe lined with labelled seed drawers.",
+         "pip": "Reads about why seeds grow when she's near.",
+         "artPrompt": "Mid shot: a cosy room of floor-to-ceiling wooden drawers labelled with seed names, a reading stool and a tiny lamp in the middle.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "Mole's burrow",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Mole's Burrow Door",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 3.2x1.8x3.6 @0:-3.6, roof 4.3x2.5x1.4 @0:-3.6 ^3.6, rock x2",
+         "purpose": "A round burrow door tucked under a potting bench.",
+         "pip": "Knocks on a door that is mostly dirt.",
+         "artPrompt": "Close shot: a round green door set in a mound of dark soil fills the frame, a tiny doorbell made of a thimble, flowers sprouting round the frame.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 137
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Behind the pots",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Pot Tower Hideaway",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 4.3x5.4 @0:-1.8, cyl 3.6x4 @3.6:-3.6, bush x2",
+         "purpose": "A gap among the tallest towers of clay pots.",
+         "pip": "Squeezes in and finds a hidden stash of seeds.",
+         "artPrompt": "Close shot: towers of stacked clay pots fill the frame with a small dark gap between them, a few seeds spilled on the floor.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 89
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To the Allotments",
+       "scenes": [
+        {
+         "key": "h1",
+         "name": "Hose Reel Path",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x3, barrel x2, bush x3, lamp x2",
+         "purpose": "A winding path past coiled hoses out towards the plots.",
+         "pip": "Heads away from the glass to the allotments.",
+         "artPrompt": "Mid shot: a gravel path winds from the glass houses past coiled green hoses and rain barrels towards open vegetable plots.",
+         "notes": "Leads to the Allotments.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 37
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a1",
+       "c"
+      ],
+      [
+       "c1",
+       "d1"
+      ],
+      [
+       "g1",
+       "b1"
+      ]
+     ]
+    },
+    {
+     "name": "Allotments",
+     "purpose": "Rows of vegetable plots, sheds and compost heaps where the prize marrow grows.",
+     "notes": "Canon here: Gastropod Hargreaves and the prize marrow (a pacing quest: too little tending and it's puny, too much and the murk makes it eat the shed). The marrow wins, and Hargreaves quietly eats the trophy. The wilt creeps into the outer plots after this quest. Folk here: hedgehogs, moles, slugs.",
+     "style": [
+      "long rows of vegetable plots with bean poles",
+      "ramshackle sheds with tin roofs",
+      "compost heaps and wheelbarrows",
+      "earthy, homely, a bit scruffy"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Allotment Crossroads",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 3x3x2.4 @-6:-6, roof 3.6x3.6x1 @-6:-6 ^2.4, barn x1, fence x4, barrel x3, bench x2, heap x2",
+      "purpose": "A muddy crossroads between plots, with a communal tool shed and tea bench.",
+      "pip": "Meets Hargreaves, who swears this time it's legitimate.",
+      "artPrompt": "Wide shot: a trampled crossroads between long vegetable plots with bean poles and cabbage rows, a ramshackle tin-roofed shed and a communal tea bench, compost heaps steaming softly.",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 174
+      }
+     },
+     "tails": [
+      {
+       "type": "quest",
+       "name": "The prize marrow",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Marrow Patch",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "bush x5, fence x3, heap x1, barrel x2",
+         "purpose": "A staked-off patch where the prize marrow is growing.",
+         "pip": "Tends the marrow just the right amount.",
+         "artPrompt": "Mid shot: a staked and roped-off vegetable patch where one enormous striped marrow sits among curling leaves, a watering can beside it.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Hargreaves' Shed",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 6.1x3.6x4.3 @0:-3.6, roof 6.8x4.3x1.8 @0:-3.6 ^4.3, barrel x2",
+         "purpose": "Gastropod Hargreaves's crooked shed, where a marrow is getting too big.",
+         "pip": "Watches the marrow grow out of control and eat the shed.",
+         "artPrompt": "Close shot: a crooked tin-roofed shed fills the frame, a vast marrow squeezing through its door and walls, a hand-painted sign that reads Legitimate Entrant.",
+         "notes": "If the murk makes it grow out of control, the marrow eats the shed.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 13
+         }
+        },
+        {
+         "key": "a3",
+         "name": "Trophy Bench",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 4x1x1 @0:-4, bench x2, lamp x1",
+         "purpose": "A little bench where the winning trophy sits, briefly.",
+         "pip": "Hands over the trophy, then watches Hargreaves quietly eat it.",
+         "artPrompt": "Mid shot: a wooden bench with a shiny silver trophy on a cloth, a slug in a bow tie hovering close, a few crumbs already on the bench.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        }
+       ]
+      },
+      {
+       "type": "shop",
+       "name": "Compost cart",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Compost Cart",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 4.7x2.5x2.2 @0:-3.6, cyl 1.8x1.1 @-3.6:-3.6, barrel x2",
+         "purpose": "A wheelbarrow stall of compost, fertiliser tonic and slug-proof fencing.",
+         "pip": "Buys a tonic for faster growth.",
+         "artPrompt": "Close shot: a wooden wheelbarrow stall fills the frame, heaped with dark crumbly compost and labelled tonic jars, a hand-written price sign.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 313
+         }
+        }
+       ]
+      },
+      {
+       "type": "minigame",
+       "name": "Scarecrow row",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Scarecrow Row",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "pillar x5, fence x3, bush x3, lamp x1",
+         "purpose": "A row of scarecrows that all look a little too alive.",
+         "pip": "Plays a hide-and-seek game among the scarecrows.",
+         "artPrompt": "Mid shot: a long straight row of scarecrows in patched coats and wonky hats stands along a dirt track between cabbage plots.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 278
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Bean Pole Tunnel",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x5, fence x2, bush x3",
+         "purpose": "A tunnel of towering runner beans.",
+         "pip": "Sneaks through the green tunnel without being seen.",
+         "artPrompt": "Mid shot: a long tunnel of bean poles thick with runner beans and red flowers arches over a narrow dirt path, sun dappling through.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 262
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Water butt hill",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Water Butt Hill",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "cyl 1.6x1.8 @-3:-5, rock x3, tree x1, bush x3, fence x2",
+         "purpose": "A little hill above the plots with a big rain butt.",
+         "pip": "Looks across the plots, patchwork under the sky.",
+         "artPrompt": "Wide shot: from a small hill with a barrel-shaped rain butt, patchwork vegetable plots stretch away in neat bands to the cottages on the horizon.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 225
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Slug hollow",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Slug Hollow",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x2.2 @0:-3.6, rock x3, bush x2",
+         "purpose": "A damp hollow under a rhubarb leaf where slugs gather.",
+         "pip": "Finds the slugs' secret tasting club.",
+         "artPrompt": "Close shot: a damp, shady hollow fills the frame, under the shade of a huge rhubarb leaf, a few slugs on a mossy log with tiny plates.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 193
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "Hedgehog cottage",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Hedgehog Kitchen",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4x3x2.4 @0:-5, bench x1, crate x2, lamp x1",
+         "purpose": "A snug kitchen in a hedgehog's allotment cottage.",
+         "pip": "Is given a cup of nettle tea.",
+         "artPrompt": "Mid shot: a small snug kitchen with a round table, jars of pickles on shelves and a stove, a window onto the bean rows.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Glasshouse Row",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Hose Reel Track",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x3, barrel x2, bush x2, lamp x1",
+         "purpose": "A cart track leading back to the glass houses.",
+         "pip": "Heads back to Glasshouse Row.",
+         "artPrompt": "Mid shot: a muddy cart track runs from the plots towards distant white glass roofs, wheelbarrows and hoses at the edges.",
+         "notes": "Leads to Glasshouse Row.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 82
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Sunflower Square",
+       "scenes": [
+        {
+         "key": "h1",
+         "name": "Marigold Track",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bush x6, fence x3, lamp x2, tree x2",
+         "purpose": "A long track edged with orange marigolds.",
+         "pip": "Follows the marigolds to the sunflower square.",
+         "artPrompt": "Wide shot: a long straight track edged with orange marigolds runs between plots to a distant wall of tall sunflowers.",
+         "notes": "Leads to Sunflower Square.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 37
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a1",
+       "c1"
+      ],
+      [
+       "c2",
+       "d1"
+      ],
+      [
+       "e1",
+       "a2"
+      ]
+     ]
+    },
+    {
+     "name": "Sunflower Square",
+     "purpose": "A sunny square ringed by giant sunflowers, home of the sunflower relay, with the far road out of Tendwell.",
+     "notes": "Canon here: the sunflower relay (a baton passes up through the sunflower stems; the quest is a growth-and-light race). The second road to the overworld is the Far Gate at the district's outer side, open both ways once the fungus is beaten. The wilt creeps into the edge of the square after this quest.",
+     "style": [
+      "giant sunflowers taller than the cottages",
+      "golden warm light",
+      "sundials and bird baths",
+      "cheerful, buzzing with bees"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Sunflower Square",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "cyl 0.6x9 @-6:-6 row 5 step 3, fountain, bench x3, lamp x3, house x2, bush x3",
+      "purpose": "A sunny circular square circled by sunflowers taller than the houses.",
+      "pip": "Looks up at the sunflowers and meets the relay team.",
+      "artPrompt": "Wide shot: a sunny round square with a stone bird bath fountain at its middle, giant sunflowers taller than the cottages on every side, golden light, lanes leading off between the stems.",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 340
+      }
+     },
+     "tails": [
+      {
+       "type": "quest",
+       "name": "Sunflower relay",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Starting Stems",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 0.6x7 @-4:-5 row 4 step 2.6, block 3x0.6x0.4 @0:-3, bench x1",
+         "purpose": "The starting line of the relay, marked in chalk between two sunflowers.",
+         "pip": "Takes the baton and waits for the signal.",
+         "artPrompt": "Mid shot: a chalk line between two huge sunflower stems, a wooden baton on a cushion, a stoat in a flat cap holding a stopwatch.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Stalk Maze",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "cyl 0.6x8 @-5:-5 row 6 step 2, bush x4, fence x2",
+         "purpose": "A maze of towering stalks the baton must be carried through.",
+         "pip": "Weaves through the maze without losing the baton.",
+         "artPrompt": "Mid shot: a twisting maze of thick sunflower stalks and big leaves closes in on a narrow path, shafts of light between the heads.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        },
+        {
+         "key": "a3",
+         "name": "Finishing Bloom",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "cyl 0.6x10 @0:-7, block 6x3x0.4 @0:-4, lamp x2, bench x1",
+         "purpose": "The finish line under the biggest bloom in the village.",
+         "pip": "Crosses the line under the great bloom as Firefly's light follows.",
+         "artPrompt": "Wide shot: one gigantic sunflower bloom towers over a finish ribbon on a trampled lawn, small banners on poles, bees swirling in the light.",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "mid",
+          "a": 340
+         }
+        }
+       ]
+      },
+      {
+       "type": "shop",
+       "name": "Honey stall",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Honey Stall",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x2.9 @0:-3.6, roof 6.1x3.6x1.4 @0:-3.6 ^2.9, barrel x2",
+         "purpose": "A stall of honey jars, seed cakes and beeswax candles.",
+         "pip": "Buys honey to ease his tummy.",
+         "artPrompt": "Close shot: a stall draped with yellow cloth fills the frame, rows of honey jars glowing amber, seed cakes on a stand, a bee on the till.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 321
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Sundial",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Sundial",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 3.6x1.4 @0:-3.6, pillar x1, bench x1",
+         "purpose": "A great sundial whose shadow never quite lines up.",
+         "pip": "Reads the odd carved verses round the dial.",
+         "artPrompt": "Close shot: a broad stone sundial fills the frame with carved sunflower-petal numerals, its long shadow cutting across it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 273
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Roof lookout",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Sun Roof Lookout",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "block 6x3x0.6 @0:-5, cyl 0.6x9 @-4:-7 row 3 step 4, rock x2",
+         "purpose": "A tall cottage roof from which the whole village shows.",
+         "pip": "Looks across the village and sees the wilt creeping.",
+         "artPrompt": "Wide shot: from a mossy roof ridge among sunflower heads, the whole of Tendwell's cottages and fields spreads away, the far side faintly grey.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 241
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "Hedgehog hollow",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Hedgehog Hollow",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 3.6x3x2.2 @0:-5, bench x1, crate x2, lamp x1",
+         "purpose": "A warm, spiky-cushioned hollow home.",
+         "pip": "Rests on a pile of pine-needle cushions.",
+         "artPrompt": "Mid shot: a round snug room with pine-needle cushions, a tiny fire and a window full of sunflower faces.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Seed heap",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Seed Heap Den",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x2.5 @0:-3.6, heap x2, crate x2",
+         "purpose": "A mound of drying sunflower seed heads with a hidden gap.",
+         "pip": "Crawls into the den and finds a stash of treats.",
+         "artPrompt": "Close shot: a great heap of drying sunflower heads fills the frame, a small hole between them, a trail of spilled seeds leading inside.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 160
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To the Allotments",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Cabbage Row Track",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x3, bush x4, barrel x2, lamp x1",
+         "purpose": "A track edged with cabbages heading back to the plots.",
+         "pip": "Walks back to the allotments.",
+         "artPrompt": "Mid shot: a gravel track edged with fat cabbages and bean poles runs between plots away from the sunflowers.",
+         "notes": "Leads to the Allotments.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 119
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Shellingham's Shade",
+       "scenes": [
+        {
+         "key": "h1",
+         "name": "Fern Lane",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "tree x3, bush x4, rock x2, lowwall x2",
+         "purpose": "A shady lane of ferns dipping into the shade garden.",
+         "pip": "Follows the ferns into the shade.",
+         "artPrompt": "Mid shot: a lane drops from sunlight into cool green, ferns arching over low stone walls on either side.",
+         "notes": "Leads to Shellingham's Shade.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 87
+         }
+        }
+       ]
+      },
+      {
+       "type": "landmark",
+       "name": "Far road",
+       "scenes": [
+        {
+         "key": "z1",
+         "name": "Far Gate",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x1, fence x3, bush x3, sign x1",
+         "purpose": "The little gate on the far side of the square.",
+         "pip": "Leaves through the gate once the village is saved.",
+         "artPrompt": "Mid shot: a small tiled-roof gate in a clipped hedge, a gravel road beyond leading off between golden fields, a signpost pointing the way.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 33
+         }
+        },
+        {
+         "key": "z2",
+         "name": "Hedgerow Road",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x4, tree x3, bush x4, lowwall x2",
+         "purpose": "The road between hedgerows that leads on from Tendwell.",
+         "pip": "Leaves for the overworld once the fungus is beaten.",
+         "artPrompt": "Wide shot: a gravel road between tall hedgerows and wildflower banks runs away over a gentle rise towards distant hills, the cottages behind.",
+         "notes": "Second road to the 3D overworld: opens both ways once the fungus is beaten.",
+         "overworld": "second",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 46
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a1",
+       "b1"
+      ],
+      [
+       "a3",
+       "d1"
+      ],
+      [
+       "c1",
+       "g1"
+      ]
+     ]
+    },
+    {
+     "name": "Shellingham's Shade",
+     "purpose": "A cool, mossy garden under old trees where the old tortoise lives, and the gap that the vine bridge crosses.",
+     "notes": "Canon here: the shade garden quest (given by The Venerable Shellingham; Firefly learns to shine slowly and the fungus shrinks wherever she shines) and the vine bridge (given by Fitchwell: Pip tends a vine until it grows across the gap; reward the Participant rosette marked Otter Category). The vine bridge is the only way into The Wilt. Its last scene is gated to the Wilt's centre. The bridge only opens fully after the sunflower relay and the rosette ceremony.",
+     "style": [
+      "cool deep shade under old trees",
+      "mossy walls and ferns",
+      "dappled green light",
+      "quiet, slow, a little sad"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Shade Garden Gate",
+      "shot": "wide",
+      "kind": "clearing",
+      "env": "ext",
+      "props": "tree x5, oak x1, lowwall x3, bench x1, lamp x2, rock x3, bush x4",
+      "purpose": "The mossy entrance of the shade garden under the old trees.",
+      "pip": "Slows down and listens to the quiet.",
+      "artPrompt": "Wide shot: a mossy clearing under huge old trees, a low ivy-covered garden wall with an arched gap, dappled light, a stone bench, paths leading into the green.",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 20
+      }
+     },
+     "tails": [
+      {
+       "type": "quest",
+       "name": "The shade garden",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Fern Path",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bush x6, rock x3, tree x2, lamp x1",
+         "purpose": "A dim fern path where something is creeping in.",
+         "pip": "Leads Firefly through the dark and watches the fungus shrink back.",
+         "artPrompt": "Mid shot: a dim fern-lined path through old trees, a pale grey fuzz of fungus creeping along one edge, a single warm glow in the middle.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Shellingham's Bench",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x1.8 @0:-3.6, rock x2, bush x2",
+         "purpose": "The old tortoise's favourite bench, which he is too slow to leave.",
+         "pip": "Learns the old trick of shining slowly.",
+         "artPrompt": "Close shot: a mossy stone bench fills the frame with an ancient tortoise on it, one eye half closed, a pale fungus creeping very slowly along the bench leg.",
+         "notes": "Firefly learns to shine slowly here.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        },
+        {
+         "key": "a3",
+         "name": "Creeping Edge",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "heap x3, mushroom x4, bush x3, rock x2",
+         "purpose": "The grey, creeping border where the fungus meets the garden.",
+         "pip": "Shines Firefly's light along the border to push it back.",
+         "artPrompt": "Mid shot: the edge of a mossy garden where a pale grey carpet of fungus creeps over green leaves, a clear ring of bright growth where light has pushed it back.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 349
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "The vine bridge",
+       "scenes": [
+        {
+         "key": "v1",
+         "name": "Gap Edge",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "block 6x2x0.8 @0:-5, fence x2, rock x3, lamp x1",
+         "purpose": "The edge of a deep gap between two gardens, with a bare stump of vine.",
+         "pip": "Stands at the edge and plants the first tendril.",
+         "artPrompt": "Mid shot: the grassy edge of a deep ravine between two gardens, a single bare vine stump at the lip, the far side faint through mist.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 316
+         }
+        },
+        {
+         "key": "v2",
+         "name": "Tending Vine",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 2.2x3.6 @0:-1.8, block 1.8x1.8x2.2 @2.7:-1.8, bush x2",
+         "purpose": "A young vine that grows as it is tended.",
+         "pip": "Waters and tends the vine so it climbs.",
+         "artPrompt": "Close shot: a thick green vine fills the frame, curling up around a wooden stake, a watering can beside it and a fresh bud opening.",
+         "notes": "Tending the vine is the growth move.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 310
+         }
+        },
+        {
+         "key": "v3",
+         "name": "Vine Bridge",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bridge x1, rock x3, fence x2, bush x3",
+         "purpose": "The long green bridge of living vine over the gap, the only way into The Wilt.",
+         "pip": "Crosses the vine bridge into the wilt.",
+         "artPrompt": "Wide shot: a long bridge of woven living vines spans a misty gap between two gardens, leading over into a grey, withered garden beyond.",
+         "notes": "Gated to The Wilt's centre. The only way into the finale district.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 299
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Mossy well",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Mossy Well",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 4x2.5 @0:-3.6, pillar x2, bench x1",
+         "purpose": "A moss-covered well that tells the garden's history.",
+         "pip": "Reads old rhymes carved round the rim.",
+         "artPrompt": "Close shot: a round mossy stone well fills the frame with carved rhymes round its rim and a bucket on a rope, ferns spilling over it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 258
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "Shellingham's lodge",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Tortoise Lodge",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4x3x2 @0:-5, crate x2, bench x1, lamp x1",
+         "purpose": "The old tortoise's cosy, round-shelled lodge.",
+         "pip": "Is offered a very slow cup of tea.",
+         "artPrompt": "Mid shot: a low, rounded lodge with a shell-shaped roof, a rocking chair and a pile of ancient books, a tiny stove giving gentle light.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Wall top",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Old Wall Top",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "lowwall x3, block 8x1x0.8 @0:-4, tree x3, bush x3",
+         "purpose": "The ivy-covered top of the old wall, with a view of both gardens.",
+         "pip": "Sees the wilt creeping across the far gardens.",
+         "artPrompt": "Wide shot: from a mossy wall top, a deep green shade garden on one side and a withered grey garden on the other, a thin vine glimmering across the gap.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 157
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Snail hollow",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Snail Hollow",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 4.3x2.5x1.8 @0:-3.6, rock x3, bush x2",
+         "purpose": "A damp hollow under a log where snails share secrets.",
+         "pip": "Finds the snails' hidden library.",
+         "artPrompt": "Close shot: a damp hollow under a log fills the frame, tiny snails reading tiny books by a glowing mushroom lamp.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 103
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Sunflower Square",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Fern Slope",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bush x4, tree x2, rock x3, lowwall x1",
+         "purpose": "A fern slope climbing from the shade into the sunlight.",
+         "pip": "Climbs back towards the sunny square.",
+         "artPrompt": "Mid shot: a path climbs a fern-covered slope from cool shade towards a bright golden glow, sunflower heads peeping over the top.",
+         "notes": "Leads to Sunflower Square.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 44
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a1",
+       "b1"
+      ],
+      [
+       "a3",
+       "v1"
+      ],
+      [
+       "d1",
+       "v3"
+      ]
+     ]
+    },
+    {
+     "name": "The Wilt",
+     "purpose": "The withered garden over the vine bridge, where the light-hating fungus waits.",
+     "notes": "The finale district, reached only over the vine bridge. Wilting gardens, fungus thickets and the fungus heart. Fart growth and Firefly's light push it back. The wilt that creeps into the other districts after each quest comes from here. After the fungus is beaten the second road opens at Sunflower Square. Rosette ceremony ruins here are the show's remains.",
+     "style": [
+      "withered brown and grey gardens",
+      "pale glowing fungus on everything",
+      "drooping flowers and cracked glass",
+      "hushed, eerie, a little sad"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Wilt Landing",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "bridge x1, rock x3, mushroom x4, heap x2, fence x3, tree x2, lamp x2",
+      "purpose": "The withered garden at the far end of the vine bridge.",
+      "pip": "Steps off the bridge into a grey, silent garden.",
+      "artPrompt": "Wide shot: a withered garden on the far side of a bridge of living vine, grey drooping flowers, pale fungus on every post and wall, a hushed grey sky, paths leading into the dim.",
+      "look": "grand",
+      "camera": {
+       "h": "low",
+       "d": "wide",
+       "a": 105
+      }
+     },
+     "tails": [
+      {
+       "type": "quest",
+       "name": "Fungus path",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Withered Rows",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x4, bush x4, mushroom x3, barrel x2",
+         "purpose": "Rows of drooping plants in a pale grey plot.",
+         "pip": "Pushes through rows of wilted plants.",
+         "artPrompt": "Mid shot: a path between rows of drooping brown and grey plants, pale fungus on the stakes and a faint spore haze above.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 8
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Fungus Thicket",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "mushroom x6, heap x3, tree x2, rock x2",
+         "purpose": "A thicket of pale fungus stalks taller than Pip.",
+         "pip": "Uses Firefly's light to make a path.",
+         "artPrompt": "Mid shot: a thicket of tall pale fungus stalks and fat caps closes over a narrow path, a thin fuzz of spores in the air.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 349
+         }
+        },
+        {
+         "key": "a3",
+         "name": "Spore Hollow",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "mushroom x8, heap x4, rock x3, bush x2",
+         "purpose": "A hollow thick with spores, the last stretch before the fungus heart.",
+         "pip": "Crosses the hollow with Firefly shining slowly.",
+         "artPrompt": "Wide shot: a wide grey hollow filled with fat pale fungus and floating spores, a huge fungus mound on the far rise.",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "mid",
+          "a": 350
+         }
+        },
+        {
+         "key": "a4",
+         "name": "Fungus Heart",
+         "shot": "wide",
+         "kind": "plaza",
+         "env": "ext",
+         "props": "mushroom x6, heap x4, cyl 4x5 @0:-6, rock x3",
+         "purpose": "The great fungus heart, the light-hating rot's cousin.",
+         "pip": "Faces the fungus and pushes it back with Firefly's light.",
+         "artPrompt": "Wide shot: a huge pale fungus mound pulses in the middle of a cracked, withered garden, thick spore clouds, withered flowers all round.",
+         "notes": "Finale: Firefly's light and Pip's good farts push the fungus back.",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "wide",
+          "a": 345
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Cracked glass",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Wilted Greenhouse",
+         "shot": "wide",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 8x5x3.5 @0:-6, roof 9x6x1.5 @0:-6 ^3.5, mushroom x3, bush x2",
+         "purpose": "A glass house cracked and filled with withered plants.",
+         "pip": "Looks inside at the wilted jungle.",
+         "artPrompt": "Wide shot: a big glass house with cracked and clouded panes, withered brown vines inside and fungus growing on the iron frame, drooping flowers in rows.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 293
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Rosette ruins",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Rosette Ruins",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5x2x0.8 @0:-4, pillar x2, bench x2, lamp x1",
+         "purpose": "The ruined tent where the wilt's show was held.",
+         "pip": "Finds the old rosettes, ribbons grey with spores.",
+         "artPrompt": "Mid shot: the collapsed frame of a striped marquee, grey ribbons and sagging rosettes on a rack, a trampled stage under fungus.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 247
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Last sunflower",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Last Sunflower",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 1.1x10.8 @0:-1.8, block 3.6x3.6x0.7 @0:-1.8, mushroom x2",
+         "purpose": "The last living sunflower in the wilt, drooping but still golden.",
+         "pip": "Waters it and watches it lift its head.",
+         "artPrompt": "Close shot: a single drooping sunflower fills the frame, a gold halo of petals, a thin grey fuzz around its base and a faint light around the bloom.",
+         "notes": "Good farts help things grow: Pip can wake it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 180
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "Mole's shelter",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Cellar Shelter",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4x3x2.2 @0:-5, crate x3, lamp x1",
+         "purpose": "A dark cellar where the last gardeners hide.",
+         "pip": "Meets the gardeners who stayed.",
+         "artPrompt": "Mid shot: a low brick cellar with candles and sacks of seed, a few round shapes huddled in the corner, a thin crack of grey light.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Cold frame",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Cracked Cold Frame",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x1.4 @0:-3.6, mushroom x2, bush x1",
+         "purpose": "A cracked cold frame in which a pale sprout is growing.",
+         "pip": "Finds a sprout that Pip can tend.",
+         "artPrompt": "Close shot: a cracked cold frame fills the frame with a single green sprout in the middle, grey fungus creeping up from the sides.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 61
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a1",
+       "b1"
+      ],
+      [
+       "a2",
+       "c1"
+      ],
+      [
+       "a3",
+       "e1"
+      ]
+     ]
+    }
+   ],
+   "districtLinks": [
+    [
+     "Show Green",
+     "Glasshouse Row"
+    ],
+    [
+     "Show Green",
+     "Allotments"
+    ],
+    [
+     "Show Green",
+     "Sunflower Square"
+    ],
+    [
+     "Show Green",
+     "Shellingham's Shade"
+    ],
+    [
+     "Glasshouse Row",
+     "Allotments"
+    ],
+    [
+     "Allotments",
+     "Sunflower Square"
+    ],
+    [
+     "Sunflower Square",
+     "Shellingham's Shade"
+    ],
+    [
+     "Shellingham's Shade",
+     "The Wilt"
+    ]
+   ],
+   "gates": [
+    [
+     "Show Green:f1",
+     "Glasshouse Row:c"
+    ],
+    [
+     "Show Green:g1",
+     "Allotments:c"
+    ],
+    [
+     "Show Green:h1",
+     "Sunflower Square:c"
+    ],
+    [
+     "Show Green:i1",
+     "Shellingham's Shade:c"
+    ],
+    [
+     "Glasshouse Row:h1",
+     "Allotments:g1"
+    ],
+    [
+     "Allotments:h1",
+     "Sunflower Square:g1"
+    ],
+    [
+     "Sunflower Square:h1",
+     "Shellingham's Shade:f1"
+    ],
+    [
+     "Shellingham's Shade:v3",
+     "The Wilt:c"
+    ]
+   ]
+  }
+ ]
+}
