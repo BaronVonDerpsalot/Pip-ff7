@@ -45,13 +45,18 @@ Region-level tables keyed by scene, not fields on 259 scenes, because the facts 
 
 **Per-scene cost in the board, later:** one short `game` string on a scene (cast ids and pickup ids, about 40 bytes) and an icon row, with the tables kept out of `board/main` so the 256 KiB cap is untouched.
 
+## Backfilled (2026-12-16, same PR)
+All four regions now have a sidecar (`specs/game/*.game.json`); `game_check.py` finds no problems and no gaps on any. Pinned scenes (a cast home, quest step, pickup, fight, light, gate or variant): Wickwater 48 of 75, Tidesend 62 of 94, Tendwell 33 of 70, Lowmere 13 of 20. What is left unpinned is mostly plain streets, vistas, shops and centres, plus a few scenes worth a look (Wickwater's Listening Horn and First Lantern Shrine, Lowmere's three phase scenes). New in the format since the first draft: `lights` (scenes that need Firefly's light), `gates_default: open`, and `encounters` with `kind: monster_tail` (a few monster scenes ending in a quest item, per the user) or `set_piece`.
+
+Proposed, not canon: every id marked (new), the monster tails (Wickwater's Boiler Room, Tidesend's Piling Row and Sunken Quarter, Tendwell's Wilt path and Wild Inside), the music track names, and the tide and flag conditions on gates. One inconsistency found: the Wickwater notes say the last bunting piece is at the top of the Nutkeep, but the spec puts piece 6 in the Foot Bath Garden and piece 5 at the Nutkeep top; the sidecar follows the spec.
+
 ## Order of work
-1. **Now (done in this PR):** report, recipe pointer, `game_check.py`, the Lowmere sidecar.
-2. **Backfill the other three sidecars,** Sonnet, one thread each, Tidesend first (thinnest). Source: DECISIONS 2026-12-16 plus story-all's characters and the 21 Nov side-quest lists. Cheap; no painting.
+1. **Done in this PR:** report, recipe pointer, `game_check.py`, all four sidecars.
+2. **The user corrects the sidecars** (monster tails, items, flags) as he corrects the spec.
 3. **Opening and overworld:** a decision for the user, not a data job: put B25 to B35 and the eleven chokepoints on the board as a "Monarch's Wallow" region and an overworld level, or keep them in the story docs.
 4. **Landing it on the board waits** until the storage thread (Split map board data to lift size cap) has merged. After that: `board.html` reads the sidecar tables (import, a pin row on cards, orphan list in the Details panel), and the Export/Apply path carries a `game` block. Until then nothing here touches the board, the database or the artifact.
 
 ## Decided (2026-12-16, the user; in DECISIONS)
 - Fights: no random encounters inside regions. A few monster-filled tails per region, each ending in a quest item; random encounters only on the 3D overworld. The sidecar's `encounters` table lists those tails (`at` a tail's scenes).
 - Firefly stays with Pip from Wickwater on, in prerendered scenes and the overworld, and lights dark areas with Godot's lighting. Sidecar: a `lights` flag per scene is worth adding (dark scenes where she is needed).
-- Still open: sidecar files in the repo (proposed) or fields on the board cards.
+- Sidecar files in the repo, 2026-12-16 (the user: "Let's do the sidecar"). The board will read them after the storage split merges.

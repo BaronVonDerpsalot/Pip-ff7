@@ -44,6 +44,10 @@ def main(spec_path, side_path=None):
         return True
 
     def pin(ref, what):
+        if isinstance(ref, list):
+            for x in ref:
+                pin(x, what)
+            return
         if ref_ok(ref, what) and ref in scenes:
             used[ref].add(what.split(":")[0])
 
@@ -79,7 +83,10 @@ def main(spec_path, side_path=None):
         if total and have != list(range(1, int(max(total)) + 1)):
             gaps.append(f"pickup group '{k}': pieces {have} of {sorted(total)}.")
     for e in g.get("encounters", []):
-        pin(e["at"], "fight")
+        for r in ([e["at"]] if isinstance(e["at"], str) else e["at"]):
+            pin(r, "fight")
+        if e.get("item"):
+            pin(e["item"]["at"], "pickup")
         for f in e.get("sets", []):
             sets_.add(f)
     gate_conds = {}
@@ -94,7 +101,7 @@ def main(spec_path, side_path=None):
         for f in x.get("sets", []):
             sets_.add(f)
     for a, b, *_ in gates:
-        if frozenset((a, b)) not in gate_conds:
+        if frozenset((a, b)) not in gate_conds and g.get("gates_default") != "open":
             gaps.append(f"gate {a} to {b} has no condition (open from the start).")
     for r, s in scenes.items():
         if r.startswith("overworld") and f"overworld:{s['overworld']}" == r:
@@ -107,6 +114,8 @@ def main(spec_path, side_path=None):
             gaps.append(f"district '{d}' has no music or ambience.")
     for v in g.get("variants", []):
         pin(v["at"], "variant")
+    for r in g.get("lights", []):
+        pin(r, "light")
     for f in g.get("flags", {}):
         sets_.add(f)
     for what, cond in needs:
@@ -117,7 +126,7 @@ def main(spec_path, side_path=None):
     byk = Counter(kind_of[r] for r in orphan)
     cnt = Counter(w for ws in used.values() for w in ws)
     print(f"  pinned: {n - len(orphan)}/{n} scenes; by kind {dict(cnt)}")
-    print(f"  cast {len(cast)}, quests {len(g.get('quests', []))}, pickups {len(g.get('pickups', []))}, fights {len(g.get('encounters', []))}, spec gates with a condition {sum(1 for a, b, *_ in gates if frozenset((a, b)) in gate_conds)}/{len(gates)}")
+    print(f"  cast {len(cast)}, quests {len(g.get('quests', []))}, pickups {len(g.get('pickups', []))}, fights {len(g.get('encounters', []))}, spec gates with an entry {sum(1 for a, b, *_ in gates if frozenset((a, b)) in gate_conds)}/{len(gates)}")
     print(f"  scenes nothing pins: {len(orphan)} by tail type {dict(byk)}")
     for r in orphan[:12]:
         print(f"    {r}  {scenes[r]['name']}  ({kind_of[r]})")

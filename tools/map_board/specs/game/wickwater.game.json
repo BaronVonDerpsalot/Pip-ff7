@@ -1,0 +1,78 @@
+{
+  "_note": "Proposal for the user to correct. Ids follow the Story Room; ids marked (new) are proposals. gates_default open: every spec gate not listed is open from the start.",
+  "gates_default": "open",
+  "cast": [
+    {"id": "mistle", "name": "Mistle", "kind": "npc", "at": ["Lantern Market:d1", "Steam Baths:c1"]},
+    {"id": "swirl_eyed_frog_drummer", "name": "Swirl-eyed frog drummer", "kind": "hypnotised", "at": ["Bandstand Green:a2"]},
+    {"id": "her_moistness_bulratha", "name": "Her Moistness Bulratha", "kind": "npc", "at": ["Reed Row:a1", "Reed Row:a2"]},
+    {"id": "toad_who_wont", "name": "The grumpy toad", "kind": "npc", "at": ["Reed Row:b1", "Reed Row:b2"]},
+    {"id": "fennick_glissade", "name": "Fennick Glissade", "kind": "npc", "at": ["Bandstand Green:a1", "Bandstand Green:c"]},
+    {"id": "bramwell_nutley", "name": "Chairsquirrel Bramwell Nutley", "kind": "npc", "at": ["Committee Hall:a2", "Committee Hall:a1"]},
+    {"id": "hazel_pellicott", "name": "Treasurer Hazel Pellicott", "kind": "npc", "at": ["Committee Hall:e1", "Committee Hall:f1"]},
+    {"id": "ondine_twitch", "name": "Secretary Ondine Twitch", "kind": "npc", "at": ["Committee Hall:a3"]},
+    {"id": "mr_teeterlow", "name": "Mr Teeterlow", "kind": "npc", "at": ["Committee Hall:c"]},
+    {"id": "swirl_eyed_visitors", "name": "Swirl-eyed visitors", "kind": "hypnotised", "at": ["Steam Baths:b2", "Steam Baths:c1", "Steam Baths:c2"]},
+    {"id": "market_stallholders", "name": "Stallholders (generic)", "kind": "ambient", "at": ["Lantern Market:c", "Lantern Market:a1", "Lantern Market:b1", "Lantern Market:c1"]},
+    {"id": "bog_organ", "name": "The Bog Organ", "kind": "boss", "at": ["Organ Courtyard:c", "Organ Courtyard:b2"]},
+    {"id": "moth_fortune_teller", "name": "Moth fortune teller (new)", "kind": "npc", "at": ["Lantern Market:f2"]},
+    {"id": "firefly", "name": "Firefly", "kind": "companion", "at": ["Organ Courtyard:a2"]}
+  ],
+  "quests": [
+    {"id": "tiptoe", "title": "Tiptoe past the Organ", "giver": "hazel_pellicott", "steps": [
+      {"id": "take_pots", "at": "Committee Hall:f1", "check": "flag:tiptoe_given"},
+      {"id": "walk", "at": ["Organ Courtyard:b1", "Organ Courtyard:b2", "Organ Courtyard:b3"], "check": "flag:tiptoe_done", "sets": ["tiptoe_done"]}]},
+    {"id": "tune_band", "title": "Tune the band", "giver": "fennick_glissade", "steps": [
+      {"id": "reed", "at": "Reed Row:c1", "check": "item:band_part:1", "sets": ["band_reed"]},
+      {"id": "string", "at": "Committee Hall:d2", "check": "item:band_part:2", "sets": ["band_string"]},
+      {"id": "skin", "at": "Bandstand Green:d1", "check": "item:band_part:3", "sets": ["band_skin"]},
+      {"id": "tune", "at": "Bandstand Green:a1", "check": "flag:band_tuned", "sets": ["band_tuned"]}]},
+    {"id": "lost_tadpoles", "title": "Bulratha's lost tadpoles", "giver": "her_moistness_bulratha", "steps": [
+      {"id": "find", "at": ["Reed Row:c1", "Reed Row:c2", "Reed Row:c3"], "check": "flag:tadpoles_found", "sets": ["tadpoles_found"]}]},
+    {"id": "grumpy_toad", "title": "The toad who won't", "giver": "toad_who_wont", "steps": [
+      {"id": "say_no", "at": "Reed Row:b2", "check": "talked:toad_who_wont"}]},
+    {"id": "wake_visitors", "title": "Wake the swirl-eyed visitors", "giver": "mistle", "steps": [
+      {"id": "wake", "at": ["Steam Baths:b2", "Steam Baths:c2", "Steam Baths:c1"], "check": "wake_all:Visitors", "sets": ["visitors_woken"]}]},
+    {"id": "fairy_and_frog", "title": "The fairy and the frog", "giver": "mistle", "steps": [
+      {"id": "wake_drummer", "at": "Bandstand Green:a2", "check": "woken:swirl_eyed_frog_drummer", "sets": ["drummer_woken"]}]},
+    {"id": "ice_cream_rain", "title": "Ice cream rain", "giver": "market_stallholders", "steps": [
+      {"id": "count", "at": "Lantern Market:b1", "check": "flag:tub_counted"}]},
+    {"id": "barrow_race", "title": "Festival barrow race", "steps": [
+      {"id": "race", "at": ["Bandstand Green:b1", "Bandstand Green:b2", "Organ Courtyard:e1", "Organ Courtyard:f1", "Bandstand Green:g1"], "check": "flag:barrow_raced"}]},
+    {"id": "treaty", "title": "The Treaty of Wetfoot (three wrong beliefs)", "giver": "bramwell_nutley", "steps": [
+      {"id": "stone", "at": "Committee Hall:b2", "check": "flag:treaty_seen"}]},
+    {"id": "murk_push", "title": "The murk push", "steps": [
+      {"id": "push", "at": "Organ Courtyard:c", "check": "flag:wickwater_done", "sets": ["wickwater_done"]}]}
+  ],
+  "pickups": [
+    {"id": "bunting_1", "kind": "bunting", "group": "bunting", "n": "1/6", "at": "Organ Courtyard:c1", "sets": ["bunting_1"]},
+    {"id": "bunting_2", "kind": "bunting", "group": "bunting", "n": "2/6", "at": "Lantern Market:e2", "sets": ["bunting_2"]},
+    {"id": "bunting_3", "kind": "bunting", "group": "bunting", "n": "3/6", "at": "Reed Row:d1", "sets": ["bunting_3"]},
+    {"id": "bunting_4", "kind": "bunting", "group": "bunting", "n": "4/6", "at": "Bandstand Green:e1", "sets": ["bunting_4"]},
+    {"id": "bunting_5", "kind": "bunting", "group": "bunting", "n": "5/6", "at": "Committee Hall:d3", "sets": ["bunting_5"]},
+    {"id": "bunting_6", "kind": "bunting", "group": "bunting", "n": "6/6", "at": "Steam Baths:e1", "sets": ["bunting_6"]},
+    {"id": "fruit_stack", "kind": "joke", "at": "Lantern Market:c1", "note": "THE-125: an NPC hands Pip a rubbish fruit stack (proposed home)."}
+  ],
+  "encounters": [
+    {"at": ["Steam Baths:a1", "Steam Baths:a2", "Steam Baths:a3"], "kind": "monster_tail", "foes": ["murk_blob", "drooping_shroom"], "backdrop": "battle_village_b", "when": "once", "item": {"id": "boiler_valve (new)", "at": "Steam Baths:a3"}, "sets": ["boiler_cleared"]},
+    {"at": "Organ Courtyard:c", "kind": "set_piece", "foes": ["murk_horde"], "backdrop": "battle_village_c", "when": "once", "sets": ["wickwater_done"]}
+  ],
+  "gates": [
+    {"a": "Committee Hall:d2", "b": "Committee Hall:d3", "needs": "flag:firefly_with_pip", "why": "Nutkeep Top needs Firefly (spec note)."},
+    {"a": "overworld:main", "b": "Organ Courtyard:a2", "needs": "flag:game_start", "why": "First arrival; always open."},
+    {"a": "overworld:second", "b": "Reed Row:f2", "needs": "flag:wickwater_done", "why": "Opens both ways once the festival is saved (region notes)."}
+  ],
+  "flags": {"firefly_with_pip": "Firefly joins before the village (story B31)", "game_start": "always", "tiptoe_given": "talking to Pellicott", "tub_counted": "talking to the ice cream counter", "barrow_raced": "finishing the race", "treaty_seen": "reading the stone"},
+  "lights": ["Steam Baths:a3", "Committee Hall:d3", "Organ Courtyard:b2"],
+  "audio": {
+    "Organ Courtyard": {"track": "wickwater_organ", "mood": "explore", "amb": "slow snoring organ, lanterns pulse"},
+    "Lantern Market": {"track": "wickwater_market", "mood": "explore", "amb": "crowd, sizzling"},
+    "Reed Row": {"track": "wickwater_reeds", "mood": "explore", "amb": "frogs, water; louder music near a tadpole"},
+    "Bandstand Green": {"track": "wickwater_band", "mood": "explore", "amb": "band tuning; detuned until the quest is done"},
+    "Committee Hall": {"track": "wickwater_hall", "mood": "explore", "amb": "paper, squabbling"},
+    "Steam Baths": {"track": "wickwater_baths", "mood": "tension", "amb": "steam hiss, drips"}
+  },
+  "variants": [
+    {"at": "Organ Courtyard:c", "kind": "time", "values": ["day", "dusk", "murk_push"]},
+    {"at": "Lantern Market:c", "kind": "time", "values": ["day", "dusk"]}
+  ]
+}

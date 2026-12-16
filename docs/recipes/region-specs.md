@@ -35,7 +35,7 @@ SCENE = {key, name, shot, kind, env, props, purpose, pip, artPrompt, notes?, ove
 - `env` is `int` for interiors (the sketch still draws an outdoor ring; the painting prompt is what makes it a room).
 
 ## Game data (proposed 2026-12-16)
-The spec holds places only. NPCs, quest steps, pickups, gate conditions, fights, music and variants go in a sidecar, `tools/map_board/specs/game/<region>.game.json`, checked with `python3 tools/map_board/game_check.py specs/<region>.json`. Format, the gap counts and what is still open: `docs/map-board-game-fields.md`. Only Lowmere has one so far; the board does not read it yet (waits on the storage split).
+The spec holds places only. NPCs, quest steps, pickups, gate conditions, fights, music and variants go in a sidecar, `tools/map_board/specs/game/<region>.game.json`, checked with `python3 tools/map_board/game_check.py specs/<region>.json`. Format, the gap counts and what is still open: `docs/map-board-game-fields.md`. All four regions have one; the board does not read them yet (waits on the storage split).
 
 ## Cameras
 Every scene gets a painting camera before import, picked by its look (`look` on a scene, else from its shot and kind):
