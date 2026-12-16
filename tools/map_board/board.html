@@ -794,6 +794,7 @@ html,body,#app,#main,#stage{overflow:clip}
   <button class="mb" data-mt="brush" title="Brush adds (B). Alt subtracts.">Brush</button>
   <button class="mb" data-mt="erase" title="Eraser subtracts (E)">Eraser</button>
   <button class="mb" data-mt="pip" title="Drag Pip to test the hiding (P)">Pip</button>
+  <button class="mb" data-mt="walk" title="Walk area: draw the polygon Pip can walk in, with holes (T)">Walk area</button>
   <span class="sep"></span>
   <button class="mb on" data-mm="replace" title="New selection replaces the mask">New</button>
   <button class="mb" data-mm="add" title="Add to the mask (Shift)">Add</button>
@@ -3009,7 +3010,8 @@ function maskSnapshot(idx){
   const ps=ed.spec.pip,sh=idx?(boo().shots||[])[idx-1]:null,ph=ps?(sh&&sh.pipH!=null?sh.pipH:ps.h):1.2,pp=ps?[ps.x,ps.z]:[sc.target[0],sc.target[2]];
   const ground=(mx,my)=>{const nx=2*mx/W-1,ny=1-2*my/H,d=[0,1,2].map(i=>v.f[i]+v.r[i]*nx*tx+v.u[i]*ny*ty);if(d[1]>=-1e-4)return null;const s=-cam.pos[1]/d[1];return[cam.pos[0]+s*d[0],cam.pos[2]+s*d[2]]};
   const pipAt=(x,z)=>{const f=cs([x,0,z]),hd=cs([x,ph,z]);if(f[2]<NEAR)return null;const a=px(f),b=px(hd);return{x:a[0],y:a[1],h:a[1]-b[1]}};
-  return{shot:shotsAll()[idx].name,scene:ed.it.name||"",sceneId:ed.it.id,idx,objects,pip:{x:pp[0],z:pp[1],h:ph},ground,pipAt,overlay:ed.ovImg||null};
+  let walkPxS=null;try{walkPxS=walkPx(idx)}catch(e){}
+  return{shot:shotsAll()[idx].name,scene:ed.it.name||"",sceneId:ed.it.id,idx,objects,pip:{x:pp[0],z:pp[1],h:ph},ground,pipAt,walkPx:walkPxS,overlay:ed.ovImg||null};
 }
 
 /* ---------- open and close ---------- */
@@ -3059,7 +3061,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const HUES=[[255,60,70],[60,160,255],[255,190,40],[90,210,110],[200,90,255],[40,220,220],[255,120,40],[230,90,170]];
 const M={on:false,job:null,pc:null,px:null,grad:null,dgrad:null,depth:null,objs:[],cur:null,tool:"wand",mode:"replace",view:{k:1,x:0,y:0},
-  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,obj:1,cutFar:1,cutFarW:2,cutEdge:3,cutPrior:.15,cutTh:.5,cutRes:230,cutIter:400,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,dimA:60,pipH:150},
+  cfg:{tol:32,contig:1,sample:3,feather:2,limit:0,dw:0,brush:36,smart:1,obj:1,cutFar:1,cutFarW:2,cutEdge:3,cutPrior:.15,cutTh:.5,cutRes:230,cutIter:400,stol:36,smartEdge:60,reach:5,coarse:0,palK:1,growStep:14,snapR:8,snapK:10,grow:2,edgeT:40,depthT:40,opacity:45,dimA:60,wkSmooth:24,wkGw:1920,wkCmp:1,wkShow:1,pipH:150},
   show:{mask:true,edges:false,depth:false,sil:true,pip:false,ants:true,dim:false,lab:true},pip:{x:672,y:640,h:150,auto:false},snapshot:null,drag:null,space:false,dirty:false,ec:null,ecKey:""};
 window.MSK_ON=false;
 const say=t=>{$$("#mskMsg").textContent=t};
@@ -3348,7 +3350,7 @@ async function open(job){
   (job.objects||[]).forEach(o=>{const e=list.find(x=>String(x.id)===String(o.id));if(e)Object.assign(e,{name:o.name||e.name,flag:o.flag||e.flag});else list.push(o)});
   Object.keys(job.masks||{}).forEach(id=>{if(!list.find(x=>String(x.id)===id)){const m=job.masks[id];list.push({id,name:m.name||id,tags:m.tags||[],free:true})}});
   list.sort((a,b)=>(b.flag?1:0)-(a.flag?1:0));
-  M.objs=list.map(newObj);
+  M.objs=list.map(newObj);wkLoad(job);try{buildInsp()}catch(e){}
   $$("#msk").classList.add("on");window.MSK_ON=true;M.on=true;$$("#mskTitle").textContent="Masks: "+(job.title||"painting");
   $$("#mskQ").classList.remove("on");
   const q=!!job.qid;["#mskReady","#mskSave","#mskRej","#mskRep"].forEach(i=>$$(i).style.display=q?"":"none");
@@ -3417,6 +3419,19 @@ function buildInsp(){
    <button class="mb" data-a="holes" title="F">Fill holes</button><button class="mb" data-a="smooth">Smooth</button>
    <button class="mb" data-a="invert" title="Shift+I">Invert</button><button class="mb" data-a="clear" title="Ctrl+D">Clear</button>
   </div></details>
+  <details open><summary>Walk area</summary><div class="g">
+   <button class="mb full pri" data-a="walknewarea" title="T. Click points over the painting, close the shape by clicking the first point, double-click or Enter">Draw walkable area</button>
+   <button class="mb full" data-a="walknewhole" title="An obstacle inside the walkable area: a bush, a stall, a pond">Draw hole (obstacle)</button>
+   <button class="mb" data-a="walkdelv" title="Delete or Backspace, or Alt-click a point">Delete point</button><button class="mb" data-a="walkdels">Delete shape</button>
+   <button class="mb" data-a="walkclear">Clear all</button><button class="mb" data-a="walkblock" title="Copy the 3D editor's walk area for this scene as a starting point">From blockout</button>
+   ${slider("wkSmooth","Smoothing px",0,120,2,"Rounds off corners and removes jagged spurs so Pip does not snag on a bush edge. The smoothed outline is what is shown, saved and exported")}
+   <label title="Show the walk area on the painting when another tool is selected">Show</label><input type="checkbox" data-c="wkShow" ${M.cfg.wkShow?"checked":""}>
+   <label title="Dashed yellow: the walk area made from the blockout, for comparison">Compare with blockout</label><input type="checkbox" data-c="wkCmp" ${M.cfg.wkCmp?"checked":""}>
+   ${num("wkGw","Godot screen width px",10,"Scales the polygon below for the game's screen")}
+   <button class="mb full" data-a="walkdl">Download walk area (zip)</button>
+   <textarea id="wkGodot" class="full" readonly rows="3" style="font:11px monospace;width:100%" onclick="this.select()"></textarea>
+   <p class="hint full" id="wkInfo"></p>
+  </div><p class="hint">Walk area tool (T): click to add points, click the first point or double-click to close. Drag a point to move it, click an edge to add one, Alt-click or Delete removes one. Points near the picture's edge snap onto it (hold Shift to place freely) so exits reach the edge. Green is walkable, red outlines are holes. Saved with the painting when you press Save, and in the zip.</p></details>
   <details open><summary>Object</summary><div class="g" id="mskObj"></div></details>
   <details><summary>Preview and output</summary><div class="g">
    ${slider("feather","Feather px",0,24,1,"Soft edge on the saved mask and in the preview")}
@@ -3428,8 +3443,9 @@ function buildInsp(){
   </div></details>`;
   $$("#mskInsp").querySelectorAll("[data-c]").forEach(el=>{el.oninput=el.onchange=()=>{const k=el.dataset.c;M.cfg[k]=el.type==="checkbox"?(el.checked?1:0):(parseFloat(el.value)||0);
     const sp=$$("#mskInsp [data-v='"+k+"']");if(sp)sp.textContent=M.cfg[k];
-    if(k==="pipH"&&!M.pip.auto)M.pip.h=M.cfg.pipH;if(k==="feather"){M.objs.forEach(o=>o.fVer=-1)}M.ec=null;need()}});
-  $$("#mskInsp").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));
+    if(k==="pipH"&&!M.pip.auto)M.pip.h=M.cfg.pipH;if(k==="feather"){M.objs.forEach(o=>o.fVer=-1)}M.ec=null;if(/^wk/.test(k))wkChanged();need()}});
+  $$("#mskInsp").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>/^walk/.test(b.dataset.a)?wkAct(b.dataset.a):act(b.dataset.a));
+  wkInfo();
 }
 function refreshObj(){
   const o=M.cur,g=$$("#mskObj");if(!g)return;
@@ -3535,6 +3551,7 @@ function draw(){
     if(M.cur&&M.cur.mask&&area(M.cur))drawRing(M.cur,v.k);
     if(M.show.lab){M.objs.forEach(o=>{if(o!==M.cur&&o.mask&&area(o))drawName(o,v.k,false)});if(M.cur&&M.cur.mask&&area(M.cur))drawName(M.cur,v.k,true)}}
   if(M.show.edges||M.show.depth)ctx.drawImage(edgeCv(),0,0);
+  wkDraw();
   const o=M.cur;
   if(o&&M.show.sil&&o.polys){ctx.lineWidth=1.5/v.k;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.setLineDash([6/v.k,4/v.k]);ctx.beginPath();o.polys.forEach(p=>{for(let i=0;i<p.length;i+=2)i?ctx.lineTo(p[i],p[i+1]):ctx.moveTo(p[i],p[i+1]);ctx.closePath()});ctx.stroke();ctx.setLineDash([])}
   if(o){const g=groundOf(o);if(g!=null){ctx.lineWidth=2/v.k;ctx.strokeStyle="#3ddc84";ctx.setLineDash([10/v.k,6/v.k]);ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(W,g);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#3ddc84";ctx.font=(12/v.k)+"px sans-serif";ctx.fillText("ground line (Pip tool: drag it)",8/v.k,g-5/v.k)}}
@@ -3556,10 +3573,12 @@ function upd(){
 /* ---------- pointer ---------- */
 function setTool(t){M.tool=t;cv.style.cursor=t==="pip"?"grab":"crosshair";if(t==="pip")M.show.pip=true;upd()}
 cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("dblclick",()=>{if(M.tool==="walk"&&WK.drawing){const d=WK.drawing;if(d.length>1){const a=d[d.length-1],b=d[d.length-2];if(a[0]===b[0]&&a[1]===b[1])d.pop()}wkClose()}});
 cv.addEventListener("wheel",e=>{e.preventDefault();const[sx,sy]=evPos(e),v=M.view,nk=clamp(v.k*(e.deltaY<0?1.15:1/1.15),.1,16);v.x=sx-(sx-v.x)*(nk/v.k);v.y=sy-(sy-v.y)*(nk/v.k);v.k=nk;need()},{passive:false});
 cv.addEventListener("pointerdown",e=>{
   if(!M.on)return;cv.setPointerCapture(e.pointerId);const[sx,sy]=evPos(e),[ix,iy]=toImg(sx,sy);
   if(e.button===1||e.button===2||M.space){M.drag={k:"pan",sx,sy,vx:M.view.x,vy:M.view.y};return}
+  if(M.tool==="walk"){wkDown(e,ix,iy);return}
   const o=M.cur;
   if(M.tool==="pip"&&o){const g=groundOf(o);if(g!=null&&Math.abs(iy-g)*M.view.k<6){M.drag={k:"gy"};return}}
   if(M.tool==="pip"||(M.show.pip&&Math.abs(ix-M.pip.x)<M.pip.h*.2&&iy<M.pip.y&&iy>M.pip.y-M.pip.h)){M.drag={k:"pip"};movePip(ix,iy);return}
@@ -3578,13 +3597,14 @@ cv.addEventListener("pointermove",e=>{
   if(!d){need();return}
   if(d.k==="pan"){M.view.x=d.vx+sx-d.sx;M.view.y=d.vy+sy-d.sy;need()}
   else if(d.k==="pip")movePip(ix,iy);
+  else if(d.k==="wkv")wkMove(e,ix,iy);
   else if(d.k==="gy"&&M.cur){M.cur.groundY=Math.round(clamp(iy,0,H-1));need()}
   else if(d.k==="brush"&&M.cur){stroke(M.cur,d.lx,d.ly,ix,iy,d.add,d.seed);d.lx=ix;d.ly=iy;touch(M.cur)}
   else if(d.k==="cut"&&M.cur){const l=d.pts[d.pts.length-1];if(Math.hypot(ix-l[0],iy-l[1])>=Math.max(3,M.cfg.brush/6)){d.pts.push([ix,iy]);const t=performance.now();if(t-d.t>80){liveCut(M.cur,d)}}}
 });
 /* Object select while dragging: the cut is recomputed from the whole stroke so far (about 20 to 100 ms) and united with what was selected before the stroke */
 function liveCut(o,d){const t0=performance.now(),cut=objectCut(o,d.pts,{o}),m=mk(o);m.set(d.base);if(cut)for(let i=0;i<N;i++)if(cut[i])m[i]=255;touch(o);d.t=performance.now()+(performance.now()-t0)}
-function endDrag(){const d=M.drag;M.drag=null;if(!d)return;if(d.k==="cut"&&M.cur){liveCut(M.cur,d);fillSmallHoles(M.cur.mask,600);touch(M.cur);persist(M.cur);buildList();upd();return}if(d.k==="brush"){if(M.cfg.smart&&M.cur&&M.cur.mask){fillSmallHoles(M.cur.mask,600);touch(M.cur)}persist(M.cur);buildList();upd()}if(d.k==="gy"){persist(M.cur);refreshObj()}}
+function endDrag(){const d=M.drag;M.drag=null;if(!d)return;if(d.k==="wkv"){wkChanged();return}if(d.k==="cut"&&M.cur){liveCut(M.cur,d);fillSmallHoles(M.cur.mask,600);touch(M.cur);persist(M.cur);buildList();upd();return}if(d.k==="brush"){if(M.cfg.smart&&M.cur&&M.cur.mask){fillSmallHoles(M.cur.mask,600);touch(M.cur)}persist(M.cur);buildList();upd()}if(d.k==="gy"){persist(M.cur);refreshObj()}}
 cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);cv.addEventListener("pointerleave",()=>{M.hover=null;need()});
 function movePip(ix,iy){
   M.pip.x=clamp(ix,0,W);M.pip.y=clamp(iy,0,H);const s=M.snapshot;
@@ -3592,18 +3612,128 @@ function movePip(ix,iy){
   need();
 }
 
+/* ---------- walk area: a polygon over the painting (with holes), a smoothing option, saved with the queue entry ---------- */
+const WK={areas:[],holes:[],drawing:null,kind:"area",sel:null,ver:0,sm:null,ov:null,ovKey:""};
+const onB=p=>p[0]<=1||p[1]<=1||p[0]>=W-1||p[1]>=H-1;
+const snapB=p=>[p[0]<=8?0:p[0]>=W-8?W:p[0],p[1]<=8?0:p[1]>=H-8?H:p[1]];
+const cloneRings=a=>(a||[]).map(r=>r.map(p=>[p[0],p[1]]));
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return[Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t),a[0]+dx*t,a[1]+dy*t]}
+function rdp(pts,eps){if(pts.length<3)return pts;const a=pts[0],b=pts[pts.length-1];let dm=0,ix=0;for(let i=1;i<pts.length-1;i++){const d=segDist(pts[i],a,b)[0];if(d>dm){dm=d;ix=i}}
+  if(dm>eps){const l=rdp(pts.slice(0,ix+1),eps),r=rdp(pts.slice(ix),eps);return l.slice(0,-1).concat(r)}return[a,b]}
+function simplifyClosed(r,eps){if(r.length<4)return r;let far=0,fd=0;for(let i=1;i<r.length;i++){const d=Math.hypot(r[i][0]-r[0][0],r[i][1]-r[0][1]);if(d>fd){fd=d;far=i}}
+  const A=rdp(r.slice(0,far+1),eps),B=rdp(r.slice(far).concat([r[0]]),eps);return A.slice(0,-1).concat(B.slice(0,-1))}
+/* rounds off corners and removes jagged spurs: resample the outline every 3 px and average each point with its neighbours either side; points on the picture's edge stay put so exits still reach it */
+function smoothRing(r,s){
+  const n=r.length;if(n<3||s<=0)return r.map(p=>[Math.round(p[0]),Math.round(p[1])]);
+  const st=3,pts=[],fx=[];
+  for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.ceil(L/st));for(let j=0;j<k;j++){const t=j/k,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];pts.push(p);fx.push(onB(p))}}
+  const m=Math.max(1,Math.round(s/st/2)),L2=pts.length,res=[];
+  for(let i=0;i<L2;i++){if(fx[i]){res.push(pts[i]);continue}let x=0,y=0,c=0;for(let j=-m;j<=m;j++){const q=pts[(((i+j)%L2)+L2)%L2];x+=q[0];y+=q[1];c++}res.push([x/c,y/c])}
+  return simplifyClosed(res,1.5).map(p=>[Math.round(p[0]),Math.round(p[1])]);
+}
+function wkSm(){const key=WK.ver+":"+M.cfg.wkSmooth;if(WK.sm&&WK.smKey===key)return WK.sm;const s=M.cfg.wkSmooth;WK.sm={areas:WK.areas.map(r=>smoothRing(r,s)),holes:WK.holes.map(r=>smoothRing(r,s))};WK.smKey=key;return WK.sm}
+const wkHas=()=>WK.areas.length+WK.holes.length>0;
+const ringPath=(rs,p)=>{rs.forEach(r=>{if(r.length<3)return;p.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)p.lineTo(r[i][0],r[i][1]);p.closePath()});return p};
+/* walkable = areas minus holes, drawn on a canvas at a scale: used for the overlay, the PNG and the comparison */
+function walkCanvas(areas,holes,sc,col){
+  const c=document.createElement("canvas");c.width=Math.round(W*sc);c.height=Math.round(H*sc);const x=c.getContext("2d",{willReadFrequently:true});x.scale(sc,sc);
+  x.fillStyle=col||"#fff";x.fill(ringPath(areas,new Path2D()));x.globalCompositeOperation="destination-out";x.fillStyle="#000";x.fill(ringPath(holes,new Path2D()));return c;
+}
+function wkOverlay(){const key=WK.ver+":"+M.cfg.wkSmooth;if(WK.ov&&WK.ovKey===key)return WK.ov;const s=wkSm();WK.ov=walkCanvas(s.areas,s.holes,1,"rgba(60,220,120,.34)");WK.ovKey=key;return WK.ov}
+const blockWalk=()=>{const s=M.snapshot;return s&&s.walkPx&&(s.walkPx.areas&&s.walkPx.areas.length)?s.walkPx:null};
+function wkAgree(){
+  const b=blockWalk();if(!b||!wkHas())return null;const s=wkSm(),sc=.25,A=walkCanvas(s.areas,s.holes,sc),B=walkCanvas(b.areas,b.holes||[],sc);
+  const a=A.getContext("2d").getImageData(0,0,A.width,A.height).data,d=B.getContext("2d").getImageData(0,0,B.width,B.height).data;let i1=0,u=0,na=0,nb=0;
+  for(let i=3;i<a.length;i+=4){const x=a[i]>127,y=d[i]>127;if(x&&y)i1++;if(x||y)u++;if(x)na++;if(y)nb++}
+  const tot=a.length/4;return{iou:u?i1/u:0,painted:na/tot,blockout:nb/tot};
+}
+const ringArea=r=>{let s=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2};
+function wkOut(){
+  const s=wkSm(),j=M.job||{},gw=M.cfg.wkGw||1920,k=gw/W,big=s.areas.slice().sort((a,b)=>ringArea(b)-ringArea(a))[0];
+  const flat=r=>r.map(p=>Math.round(p[0]*k)+", "+Math.round(p[1]*k)).join(", ");
+  return{format:"pip-walkarea-v1",note:"Walkable area drawn over the painting in the map board. areas and holes are rings of [x, y] in painting pixels (size), after smoothing by `smooth` px; raw is what was drawn. Same form as a blockout's walkPx. godot.WalkArea is the biggest area scaled to a screen godot.width wide: paste into the WalkArea polygon in scenes/screens/<screen>.tscn. godot.holes are obstacle outlines for Block_ shapes. walk.png in the zip is the same area as a mask (white walkable), which tools/depth/walk_guess.py --from reads.",
+    size:[W,H],job:{id:j.id||"",title:j.title||"",scene:j.scene||""},smooth:M.cfg.wkSmooth,areas:s.areas,holes:s.holes,raw:{areas:WK.areas,holes:WK.holes},
+    godot:{width:gw,scale:k,WalkArea:big?"PackedVector2Array("+flat(big)+")":"",holes:s.holes.map(r=>"PackedVector2Array("+flat(r)+")")},agreement:wkAgree()};
+}
+async function wkFiles(){
+  if(!wkHas())return[];const s=wkSm(),c=walkCanvas(s.areas,s.holes,1,"#fff"),o=document.createElement("canvas");o.width=W;o.height=H;const x=o.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,W,H);x.drawImage(c,0,0);
+  const b=await toBlob(o,"image/png");return[{name:"walk-area.json",data:new TextEncoder().encode(JSON.stringify(wkOut(),null,1))},{name:"walk.png",data:new Uint8Array(await b.arrayBuffer())}];
+}
+function wkInfo(){
+  const el=$$("#wkInfo");if(!el)return;const np=WK.areas.concat(WK.holes).reduce((a,r)=>a+r.length,0),s=wkSm(),ns=s.areas.concat(s.holes).reduce((a,r)=>a+r.length,0),ag=wkAgree(),b=blockWalk();
+  el.textContent=(wkHas()?WK.areas.length+" area"+(WK.areas.length===1?"":"s")+", "+WK.holes.length+" hole"+(WK.holes.length===1?"":"s")+", "+np+" points drawn, "+ns+" after smoothing.":"Nothing drawn yet.")+
+    (ag?" Agreement with the blockout's walk area: "+Math.round(ag.iou*100)+"% (yours covers "+Math.round(ag.painted*100)+"% of the frame, the blockout's "+Math.round(ag.blockout*100)+"%).":b?" The blockout has a walk area to compare with.":" (No blockout walk area to compare with.)");
+  const t=$$("#wkGodot");if(t){const o=wkHas()?wkOut().godot:null;t.value=o&&o.WalkArea?"polygon = "+o.WalkArea:""}
+}
+function persistWalk(){try{const k="pipwalk:"+(M.job?M.job.id:"");if(!wkHas())localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify({areas:WK.areas,holes:WK.holes,smooth:M.cfg.wkSmooth,t:Date.now()}))}catch(e){}}
+function wkChanged(){WK.ver++;WK.sm=null;persistWalk();M.dirty=true;wkInfo();need()}
+function wkLoad(job){
+  WK.areas=[];WK.holes=[];WK.drawing=null;WK.sel=null;WK.ver++;WK.sm=null;
+  const w=job.walk&&job.walk.raw;
+  if(w){WK.areas=cloneRings(w.areas);WK.holes=cloneRings(w.holes);if(job.walk.smooth!=null)M.cfg.wkSmooth=job.walk.smooth}
+  else try{const s=localStorage.getItem("pipwalk:"+job.id);if(s){const j=JSON.parse(s);WK.areas=cloneRings(j.areas);WK.holes=cloneRings(j.holes);if(j.smooth!=null)M.cfg.wkSmooth=j.smooth}}catch(e){}
+}
+function wkRecord(){const o=wkOut();return{format:o.format,size:o.size,smooth:o.smooth,areas:o.areas,holes:o.holes,raw:o.raw,godot:{width:o.godot.width,WalkArea:o.godot.WalkArea},saved:Date.now()}}
+function wkHitV(ix,iy,r){let best=null,bd=r;["areas","holes"].forEach(k=>WK[k].forEach((ring,i)=>ring.forEach((p,vi)=>{const d=Math.hypot(p[0]-ix,p[1]-iy);if(d<bd){bd=d;best={k,i,vi}}})));return best}
+function wkHitE(ix,iy,r){let best=null,bd=r;["areas","holes"].forEach(k=>WK[k].forEach((ring,i)=>ring.forEach((p,vi)=>{const q=ring[(vi+1)%ring.length],s=segDist([ix,iy],p,q);if(s[0]<bd){bd=s[0];best={k,i,vi,x:Math.round(s[1]),y:Math.round(s[2])}}})));return best}
+function wkClose(){
+  const d=WK.drawing;if(!d)return;WK.drawing=null;
+  if(d.length<3){say("A shape needs at least three points; cancelled");need();return}
+  WK[WK.kind==="hole"?"holes":"areas"].push(d);WK.sel=null;wkChanged();say("Closed. Drag points to move them, click an edge to add one, Alt-click a point to delete it.");
+}
+function wkDelV(h){const ring=WK[h.k][h.i];if(!ring)return;if(ring.length<=3)WK[h.k].splice(h.i,1);else ring.splice(h.vi,1);WK.sel=null;wkChanged()}
+function wkDown(e,ix,iy){
+  const k=1/M.view.k;
+  if(WK.drawing){const d=WK.drawing;if(d.length>=3&&Math.hypot(ix-d[0][0],iy-d[0][1])<10*k){wkClose();return}d.push(snapB([Math.round(ix),Math.round(iy)]));need();return}
+  const h=wkHitV(ix,iy,10*k);
+  if(h){if(e.altKey){wkDelV(h);return}WK.sel=h;M.drag={k:"wkv",h};need();return}
+  const eh=wkHitE(ix,iy,7*k);
+  if(eh){WK[eh.k][eh.i].splice(eh.vi+1,0,[eh.x,eh.y]);WK.sel={k:eh.k,i:eh.i,vi:eh.vi+1};M.drag={k:"wkv",h:WK.sel};wkChanged();return}
+  WK.sel=null;need();
+}
+function wkMove(e,ix,iy){const d=M.drag,p=WK[d.h.k][d.h.i][d.h.vi];if(!p)return;const q=e.shiftKey?[ix,iy]:snapB([ix,iy]);p[0]=Math.max(0,Math.min(W,Math.round(q[0])));p[1]=Math.max(0,Math.min(H,Math.round(q[1])));WK.ver++;WK.sm=null;need()}
+function wkKey(e,k){
+  if(k==="enter"&&WK.drawing){e.preventDefault();wkClose();return true}
+  if((k==="delete"||k==="backspace")&&WK.sel){e.preventDefault();wkDelV(WK.sel);return true}
+  return false;
+}
+function wkAct(a){
+  if(a==="walknewarea"||a==="walknewhole"){setTool("walk");WK.drawing=[];WK.kind=a==="walknewhole"?"hole":"area";WK.sel=null;say((WK.kind==="hole"?"Hole":"Walkable area")+": click to add points. Click the first point, double-click or press Enter to close. Esc cancels.");need();return}
+  if(a==="walkclose"){wkClose();return}
+  if(a==="walkdelv"){if(WK.sel)wkDelV(WK.sel);else say("Click a point first");return}
+  if(a==="walkdels"){if(WK.sel){WK[WK.sel.k].splice(WK.sel.i,1);WK.sel=null;wkChanged()}else say("Click a point of the shape first");return}
+  if(a==="walkclear"){WK.areas=[];WK.holes=[];WK.drawing=null;WK.sel=null;wkChanged();return}
+  if(a==="walkblock"){const b=blockWalk();if(!b){say("This painting's scene has no blockout walk area (draw one in the 3D editor: Walk area)");return}
+    WK.areas=cloneRings(b.areas).map(r=>r.map(p=>[Math.round(p[0]),Math.round(p[1])]));WK.holes=cloneRings(b.holes||[]).map(r=>r.map(p=>[Math.round(p[0]),Math.round(p[1])]));WK.drawing=null;WK.sel=null;setTool("walk");wkChanged();say("Copied the blockout's walk area. Edit it to match the painting.");return}
+  if(a==="walkdl"){wkFiles().then(f=>{if(!f.length){say("Draw a walk area first");return}const nm=((M.job&&M.job.id)||"walk").replace(/[^a-z0-9_-]+/gi,"-")+"-walk-area.zip";dl(zip(f),nm)});return}
+}
+function wkDraw(){
+  const k=M.view.k,tool=M.tool==="walk",b=M.cfg.wkCmp&&blockWalk();
+  if(!tool&&!M.cfg.wkShow)return;
+  if(wkHas()){ctx.drawImage(wkOverlay(),0,0);const s=wkSm();ctx.lineJoin="round";
+    ctx.lineWidth=2.5/k;ctx.strokeStyle="#3df08c";ctx.stroke(ringPath(s.areas,new Path2D()));ctx.strokeStyle="#ff5a5a";ctx.stroke(ringPath(s.holes,new Path2D()))}
+  if(b){ctx.save();ctx.setLineDash([8/k,6/k]);ctx.lineWidth=2/k;ctx.strokeStyle="#ffd23d";ctx.stroke(ringPath(b.areas,new Path2D()));ctx.strokeStyle="#ff9a3d";ctx.stroke(ringPath(b.holes||[],new Path2D()));ctx.restore()}
+  if(tool){
+    ctx.save();ctx.setLineDash([5/k,4/k]);ctx.lineWidth=1/k;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.stroke(ringPath(WK.areas,new Path2D()));ctx.stroke(ringPath(WK.holes,new Path2D()));ctx.restore();
+    const hs=7/k,hd=(p,sel)=>{ctx.fillStyle=sel?"#ff8a00":"#fff";ctx.strokeStyle="#000";ctx.lineWidth=1/k;ctx.fillRect(p[0]-hs/2,p[1]-hs/2,hs,hs);ctx.strokeRect(p[0]-hs/2,p[1]-hs/2,hs,hs)};
+    ["areas","holes"].forEach(kk=>WK[kk].forEach((r,i)=>r.forEach((p,vi)=>hd(p,WK.sel&&WK.sel.k===kk&&WK.sel.i===i&&WK.sel.vi===vi))));
+    const d=WK.drawing;if(d){ctx.lineWidth=2/k;ctx.strokeStyle=WK.kind==="hole"?"#ff5a5a":"#3df08c";ctx.beginPath();d.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(M.hover&&d.length)ctx.lineTo(M.hover[0],M.hover[1]);ctx.stroke();d.forEach((p,i)=>hd(p,i===0))}
+  }
+}
+
 /* ---------- keys ---------- */
 document.addEventListener("keydown",e=>{
   if(!M.on)return;const t=e.target.tagName,typing=/input|textarea|select/i.test(t)&&e.target.type!=="range"&&e.target.type!=="checkbox";
-  if(e.key==="Escape"){if(typing){e.target.blur();e.stopPropagation();return}e.stopPropagation();closeTool();return}
+  if(e.key==="Escape"){if(typing){e.target.blur();e.stopPropagation();return}e.stopPropagation();if(M.tool==="walk"&&WK.drawing){WK.drawing=null;need();say("Cancelled");return}closeTool();return}
   if(typing){e.stopPropagation();return}
   e.stopPropagation();const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(e.code==="Space"){M.space=true;e.preventDefault();return}
+  if(M.tool==="walk"&&wkKey(e,k))return;
   if(mod&&k==="z"){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&k==="y"){e.preventDefault();redo();return}
   if(mod&&k==="d"){e.preventDefault();act("clear");return}
   if(mod)return;
-  if(k==="w")setTool("wand");else if(k==="b")setTool("brush");else if(k==="e")setTool("erase");else if(k==="p")setTool("pip");
+  if(k==="w")setTool("wand");else if(k==="b")setTool("brush");else if(k==="e")setTool("erase");else if(k==="p")setTool("pip");else if(k==="t")setTool("walk");
   else if(k==="["){M.cfg.brush=Math.max(2,Math.round(M.cfg.brush*.8));buildInsp();say("Brush "+M.cfg.brush+" px")}else if(k==="]"){M.cfg.brush=Math.min(200,Math.round(M.cfg.brush*1.25));buildInsp();say("Brush "+M.cfg.brush+" px")}
   else if(k==="i"&&e.shiftKey)act("invert");else if(k==="i")act("sil");else if(k==="s")act("snap");else if(k==="g")act(e.shiftKey?"shrink":"grow");else if(k==="f")act("holes");else if(k==="q")act("growedge");
   else if(k==="m")tog("mask");else if(k==="a")tog("ants");else if(k==="n")tog("lab");else if(k==="y")tog("dim");else if(k==="x")tog("edges");else if(k==="d")tog("depth");else if(k==="o")tog("sil");else if(k==="v")tog("pip");
@@ -3643,9 +3773,10 @@ function manifestOf(extra){
     masks:M.objs.filter(o=>o.mask&&area(o)).map(o=>({id:o.id,name:o.name,file:o.id+".png",tags:o.tags,groundY:groundOf(o),depth:o.depth,areaPx:area(o),bbox:bboxOf(o),flagged:o.flag,...(extra&&extra[o.id]||{})}))};
 }
 $$("#mskDl").onclick=async()=>{
-  const list=M.objs.filter(o=>o.mask&&area(o));if(!list.length){say("No masks to download yet");return}
+  const list=M.objs.filter(o=>o.mask&&area(o));if(!list.length&&!wkHas()){say("No masks or walk area to download yet");return}
   const files=[];for(const o of list){const b=await maskPng(o);files.push({name:o.id+".png",data:new Uint8Array(await b.arrayBuffer())})}
   files.push({name:"masks.json",data:new TextEncoder().encode(JSON.stringify(manifestOf(),null,1))});
+  (await wkFiles()).forEach(f=>files.push(f));
   const nm=((M.job&&M.job.id)||"masks").replace(/[^a-z0-9_-]+/gi,"-")+"-masks.zip";dl(zip(files),nm);say("Saved "+nm+" ("+list.length+" masks and masks.json)");
 };
 
@@ -3653,7 +3784,7 @@ $$("#mskDl").onclick=async()=>{
 async function saveBoard(quiet){
   const j=M.job;if(!j||!j.qid)return false;
   const list=M.objs.filter(o=>o.mask&&area(o));
-  if(!list.length&&!quiet){say("No masks to save yet");return false}
+  if(!list.length&&!wkHas()&&!quiet){say("No masks or walk area to save yet");return false}
   const up=Q.assets;if(!up&&Q.db&&list.length){say("This view cannot store files (only Editors can). Use Download all instead.");return false}
   say("Saving "+list.length+" mask"+(list.length===1?"":"s")+"…");const masks={};
   try{
@@ -3663,7 +3794,7 @@ async function saveBoard(quiet){
       masks[o.id]={...rec,name:o.name,tags:o.tags,groundY:groundOf(o),depth:o.depth==null?null:o.depth,areaPx:area(o),feather:M.cfg.feather,bytes:b.size,saved:Date.now()};
       o.saved={...masks[o.id]};
     }
-    await Q.update(j.qid,{masks,updated:Date.now()});M.dirty=false;refreshObj();say("Saved "+list.length+" mask"+(list.length===1?"":"s")+" to the board.");return true;
+    const patch={masks,updated:Date.now()};if(wkHas())patch.walk=wkRecord();else if(j.walk)patch.walk=null;await Q.update(j.qid,patch);if(wkHas())j.walk=wkRecord();M.dirty=false;refreshObj();say("Saved "+list.length+" mask"+(list.length===1?"":"s")+(wkHas()?" and the walk area":"")+" to the board.");return true;
   }catch(e){say("Saving failed: "+(e&&e.message||e));return false}
 }
 /* after a decision, the next pending painting opens in the same place (the tool or the review view) */
@@ -3798,7 +3929,7 @@ async function openCand(d){
   if(it&&window.BED){try{BED.open(it);snapshot=BED.maskSnapshot(d.shot||0);BED.close()}catch(e){console.error(e);try{BED.close()}catch(x){}}}
   const masks={};Object.keys(d.masks||{}).forEach(k=>{const m=d.masks[k];masks[k]={...m,url:m.url||(m.asset?"/_blob/"+m.asset:"")}});
   $$("#rq").classList.remove("on");Q.rev=d.id;
-  await open({id:d.id,qid:d.id,title:d.title||d.id,scene:d.scene||"",shotName:snapshot?snapshot.shot:"",src:urlOf(d,"painting"),depthSrc:urlOf(d,"depth")||"",objects:d.objects||[],masks,snapshot,onClose:()=>{}});
+  await open({id:d.id,qid:d.id,title:d.title||d.id,scene:d.scene||"",shotName:snapshot?snapshot.shot:"",src:urlOf(d,"painting"),depthSrc:urlOf(d,"depth")||"",objects:d.objects||[],masks,walk:d.walk||null,snapshot,onClose:()=>{}});
 }
 $$("#bQueue").onclick=()=>{$$("#rq").classList.add("on");renderQ()};
 window.PIPQ={forScene:id=>Q.forScene(id)};
