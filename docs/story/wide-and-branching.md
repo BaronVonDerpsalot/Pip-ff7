@@ -1,5 +1,7 @@
 # Wide, tall and branching screens: a shortlist (proposal)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 A proposal for Mike, 2026-12-09. Nothing here is decided: which screens go wide is "decided screen by screen" (DECISIONS, 2026-11-28), and any change to layout or branching is his call. If he says yes to any of it, it gets a DECISIONS line and the Story Room is updated, and this file is then out of date. None of it touches the slice.
 
 ## What already exists

@@ -1,5 +1,7 @@
 # Story export
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 A snapshot of the Story Room (the Pip series' writers' room), so agents on either account can read the story without opening the artifact. **The Story Room is the original; these files are a copy.** Send changes back as a return file (see `RETURN.md`), never by editing these.
 
 Current pack: handover `ho-20261208-0136-010b11`, made 8 Dec 2026, every game, with visual specs.

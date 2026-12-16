@@ -16,7 +16,7 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 - Decisions: `docs/DECISIONS.md`. How-tos and gotchas: `docs/recipes/`. Read the relevant recipe before driving any external tool, the board included (`recipes/board-and-tools.md`).
 - Status: the board (link in the README).
 - Story canon: the Story Room (link and which account can edit it: `recipes/board-and-tools.md`, "Artifacts"). Anything not marked canon there is brainstorm. The game's lines live in this repo; when canon changes, flag that they may need to follow.
-- Memory: a Project's or coordinator's memory holds only pointers and notes about that account's own tools. Anything the other account would need (a rule, a decision, a gotcha, how something works) goes in the repo, the same day.
+- Memory: a Project's or coordinator's memory holds only pointers and notes about that account's own tools. Anything another account would need (a rule, a decision, a gotcha, how something works) goes in the repo, the same day.
 
 ## Rules for running the work
 ### Models and effort
@@ -67,7 +67,7 @@ Images cost quota: keep images you read small. Downscale or crop them (a long si
 - To see art: if his Pip FF7 folder is linked, look there first. Otherwise ask him to attach it; Drive images can't be seen.
 
 ## The instructions
-Both accounts carry exactly the block below, plus one local line (below it), and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
+Every account carries exactly the block below, plus one local line (below it), and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
 
 To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into both accounts. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
@@ -84,4 +84,4 @@ Even before you read the repo:
 - Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into both accounts" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
 
-The local line names the owner's names, so it lives only in the two accounts' instructions, never in the repo. It says what the names are, that they are kept out of anything that reaches GitHub, Linear or the repo because they caused GitHub permission refusals, and that in-game text where the creator character carries one of them is fine.
+The local line names the owner's names, so it lives only in each account's instructions, never in the repo. It says what the names are, that they are kept out of anything that reaches GitHub, Linear or the repo because they caused GitHub permission refusals, and that in-game text where the creator character carries one of them is fine.

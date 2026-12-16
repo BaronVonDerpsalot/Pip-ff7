@@ -1,5 +1,7 @@
 # Pip: story brief
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 From Mike's Story Room, covering all games. Last change to anything here: 27 Nov 2026.
 
 How to read it:

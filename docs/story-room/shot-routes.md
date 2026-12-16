@@ -1,5 +1,7 @@
 # Shot-list batches: the opening marsh (22 Nov), then everything (27 Nov)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Follows hooks-shots.md. Live version `1795368574-7020`.
 
 ## App changes (22 Nov)

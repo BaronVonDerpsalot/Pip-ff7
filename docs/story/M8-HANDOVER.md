@@ -1,5 +1,7 @@
 # M8 story handover (for the game side)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Start here for M8 story wiring. Facts come from `docs/DECISIONS.md` (2026-12-11 lines), `docs/story/returns/` and Linear. The plan behind it: https://claude.ai/artifact/6P73ixtYQHNJtTMKqWPBw1
 
 ## 1. Where the story lives right now
