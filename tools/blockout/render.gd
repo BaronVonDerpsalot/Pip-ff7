@@ -121,9 +121,15 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 	env.ambient_light_energy = 0.8
 	sun.light_energy = 1.0
 	sv.msaa_3d = Viewport.MSAA_4X
+	# a region flavour's palette (map board, THE-140) overrides the default colours by role
+	var palette: Dictionary = PALETTE.duplicate()
+	var spec_palette: Variant = spec.get("palette", {})
+	if spec_palette is Dictionary:
+		for role in spec_palette:
+			palette[role] = String(spec_palette[role]).trim_prefix("#")
 	for k in meshes.size():
 		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(PALETTE.get(roles[k], "cccccc"))
+		mat.albedo_color = Color(palette.get(roles[k], "cccccc"))
 		meshes[k].material_override = mat
 	await _grab(sv, out_dir.path_join("color.png"))
 

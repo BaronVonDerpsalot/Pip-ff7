@@ -12,12 +12,12 @@ Turns a region's settled story into a scene plan the user can import into the Ma
 One JSON file, `tools/map_board/specs/<region>.json`:
 
 ```
-{"regions":[{name, purpose, notes, style:[...],
+{"regions":[{name, purpose, notes, flavour, style:[...],
   districts:[{name, purpose, notes, style:[...],
     centre:SCENE, tails:[{type, name, scenes:[SCENE, ...]}], joins:[["key","key"]]}],
   districtLinks:[["District","District"]],
   gates:[["District:key","District:key"]]}]}
-SCENE = {key, name, shot, kind, env, props, purpose, pip, artPrompt, notes?}
+SCENE = {key, name, shot, kind, env, props, purpose, pip, artPrompt, notes?, overworld?}
 ```
 
 - **Size**: 5 to 8 districts (whatever DECISIONS says), about 60 to 80 scenes, 10 to 15 per district. Lowmere is small: 1 or 2 districts, about 10 to 20 scenes.
@@ -25,7 +25,8 @@ SCENE = {key, name, shot, kind, env, props, purpose, pip, artPrompt, notes?}
 - **Districts connect by gates.** The region's centre district gets one `street` tail per neighbouring district; its end scene is gated to that district's centre or to one of its street scenes. Add a few gates between outer districts too, so the region is a ring, not a star. Every gate's two districts also go in `districtLinks` (that draws the district-level line).
 - **Joins** are cut-throughs inside a district (tail end back to the centre or to another tail). Two to six per district.
 - **Region-wide quests**: thread them through scene notes (Wickwater: "Bunting piece 3 of 6", "On the barrow race loop") and spell the whole route in the district's or region's notes.
-- **Ways in**: mark the overworld entrance(s) in notes ("Overworld exit").
+- **Roads to the 3D overworld**: every region needs an entrance and an exit (the user, 2026-12-16). Give the scene where Pip arrives `"overworld": "in"` and the one he leaves by `"overworld": "out"` (`"both"` if one road does both). Each draws an extra road in its blockout that leads nowhere on the board. They can be the centre or a side street.
+- **Flavour**: the region's building style and blockout colours, picked from familiar tropes: `lantern` (Wickwater: flared, tiered roofs, red and gold), `bayou` (Tidesend: crooked plank shacks with lean-tos, browns and greens), `garden` (Tendwell: steep cottage roofs and chimneys, cream and green), `drowned` (Lowmere: broken roofless walls, slate and grey). The user can change it in the region's Details. Roof shapes reach the paintings through depth, colours through the colour start image (`blockout.md`).
 - **Names**: plain, cosy English, the canon voice. No real-world places, no humans, no "people" in prompts (the checker flags these words). Any hint of a culture lives in buildings and festivals, never names.
 - **Shots**: about a third close, a third mid, the rest wide. Close: one thing fills the frame (a stall, counter, doorway, throne). Mid: a lane or yard. Wide: squares, vistas, long streets. Centres are wide.
 - **artPrompt** starts `Close shot:` / `Mid shot:` / `Wide shot:` and leads with the subject, one or two sentences for that scene only. The district and region `style` phrases carry the shared look; don't repeat them.

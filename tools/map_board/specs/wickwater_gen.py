@@ -20,13 +20,15 @@ def hero(props, k=1.8):
         out.append(tok)
     return ", ".join(out)
 
-def S(key, name, shot, kind, props, purpose, pip, art, env="ext", notes=""):
+def S(key, name, shot, kind, props, purpose, pip, art, env="ext", notes="", overworld=""):
     if shot == "close":
         props = hero(props)
     d = {"key": key, "name": name, "shot": shot, "kind": kind, "env": env, "props": props,
          "purpose": purpose, "pip": pip, "artPrompt": art}
     if notes:
         d["notes"] = notes
+    if overworld:
+        d["overworld"] = overworld
     return d
 
 def T(type_, name, *scenes):
@@ -56,7 +58,7 @@ organ = {
             "The long boardwalk over the reeds that leads from the marsh to the town.",
             "Arrives from the overworld; the region's way in and out.",
             "Wide shot: a long plank boardwalk winds over reeds and still water towards a lantern-lit town on dry ground, roofs and pipes on the horizon.",
-            notes="Overworld exit. Like the in-game approach (h1_approach_afternoon_01).")),
+            notes="Entrance from the 3D overworld. Like the in-game approach (h1_approach_afternoon_01).", overworld="in")),
         T("quest", "Tiptoe route",
           S("b1", "Pond Rim Walk", "mid", "lane", "fence x3, lamp x3, crate x2, block 3x2x2.5 @0:-7",
             "The narrow boardwalk round the pond's edge, where every creak echoes.",
@@ -271,7 +273,12 @@ reed = {
           S("f1", "Humpback Bridge", "wide", "lane", "bridge x1, hut x2, lamp x2, bush x3",
             "The high bridge at the end of the row, looking out over the marsh.",
             "Sits on the bridge and watches the lanterns breathe.",
-            "Wide shot: a high humpback bridge at the end of a canal looks out over open marsh, the row's thatched roofs behind, lanterns along the rail.")),
+            "Wide shot: a high humpback bridge at the end of a canal looks out over open marsh, the row's thatched roofs behind, lanterns along the rail."),
+          S("f2", "Far Boardwalk", "mid", "lane", "stilt x6, fence x2, lamp x2, bush x4",
+            "The boardwalk out of town at dawn, where the last lantern marks the edge of the Organ's protection.",
+            "Leaves Wickwater for the 3D overworld once the festival is saved.",
+            "Mid shot: a narrow plank boardwalk leads away from the last lantern post over misty reeds, the town's roofs behind and open marsh ahead.",
+            notes="Exit to the 3D overworld. Like the in-game exit boardwalk and back jetty (h1_exit_boardwalk_dawn_01, h1_back_jetty_dusk_01).", overworld="out")),
         T("street", "To the Steam Baths",
           S("g1", "Steamy Canal", "mid", "lane", "hut x2, fence x2, lamp x2, rock x2",
             "A canal where warm water from the baths steams into the row.",
@@ -467,9 +474,9 @@ baths = {
         T("quest", "Swirl-eyed visitors",
           S("c1", "Visitors' Landing", "wide", "lane", "stilt x6, fence x2, lamp x4, crate x2",
             "The boat landing where visitors from outside arrive, some already affected.",
-            "Watches boats come in; the region's second way out.",
+            "Watches boats come in with dazed visitors.",
             "Wide shot: a long boat landing of timber platforms over marsh water, small boats tied up, lanterns along the edge, the bathhouse behind.",
-            notes="Second overworld exit, by water."),
+            notes="Visitors arrive here by boat; not a road for Pip."),
           S("c2", "Waiting Benches", "mid", "yard", "bench x4, lamp x3, crate x2",
             "A covered row of benches where new arrivals wait, staring.",
             "Practises waking dazed visitors.",
@@ -499,8 +506,9 @@ districts = [organ, market, reed, green, hall, baths]
 
 region = {
     "name": "Wickwater",
+    "flavour": "lantern",
     "purpose": "Region 1, the festival village: a vibrant, mystical lantern town built round the pond where the Bog Organ sleeps.",
-    "notes": "Proposal for the user to correct, from the settled story (DECISIONS 2026-12-16). Signature: lanterns that brighten and dim with the Organ's snoring. Six districts, Organ Courtyard at the centre with a lane to each of the other five. Bunting quest: one stray piece per district, the last at the top of the Nutkeep (needs Firefly). Barrow race: starts and ends on Bandstand Green and loops through the Lantern Market, the Organ Courtyard and Reed Row. Ways in: the Approach Boardwalk (overworld) and the Visitors' Landing (by boat). No real-world names, no humans: frogs, squirrels, herons, kingfishers, newts, toads, otters, moths and fairies. Hint of Japan in the buildings and festival, not the names.",
+    "notes": "Proposal for the user to correct, from the settled story (DECISIONS 2026-12-16). Signature: lanterns that brighten and dim with the Organ's snoring. Six districts, Organ Courtyard at the centre with a lane to each of the other five. Bunting quest: one stray piece per district, the last at the top of the Nutkeep (needs Firefly). Barrow race: starts and ends on Bandstand Green and loops through the Lantern Market, the Organ Courtyard and Reed Row. Roads to the 3D overworld: in by the Approach Boardwalk (Organ Courtyard), out by the Far Boardwalk (Reed Row). Outside visitors also arrive by boat at the Visitors' Landing. No real-world names, no humans: frogs, squirrels, herons, kingfishers, newts, toads, otters, moths and fairies. Hint of Japan in the buildings and festival, not the names.",
     "style": ["modern Ghibli hand-painted game screen", "bright daylight", "fixed camera raised about 45 degrees",
               "a mystical lantern town of timber, paper and reed thatch on dry land in a marsh",
               "paper lanterns glowing everywhere", "curved roofs, curtained doorways, steam, small stone guardians",
