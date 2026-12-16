@@ -1,7 +1,7 @@
 import numpy as np, glob
 from PIL import Image
 from scipy.ndimage import gaussian_filter, distance_transform_edt, binary_closing, binary_fill_holes, map_coordinates
-W,H=1344,768; NF=16
+W,H=1344,768; NF=48
 bg=Image.open('/mnt/project-files/map-board/pond-test/pond_square_s101.png').convert('RGB')
 im=np.array(bg).astype(int); r,g,b=im[...,0],im[...,1],im[...,2]
 m=(b>r+50)&(b>=g-10)&(g>r+20)
@@ -33,13 +33,13 @@ def frame(k):
     rip2=np.sin((d-LAND)*0.16+2*np.pi*ph*2)
     ripi=(rip2>0.86).astype(np.float32)*np.clip(1-np.abs(d-LAND)/70,0,1)*(d<LAND-6)
     # foam ring where jets land, broken by noise that churns
-    foam_n=np.roll(n2,int(ph*W*0.3),1)
+    foam_n=n2+0.16*np.sin(ang*4+2*np.pi*ph*1+n1*6)
     foam=np.exp(-((d-LAND)**2)/(2*9**2))*(foam_n>0.42)
     base=np.array([46,148,186],np.float32); mid=np.array([62,176,208],np.float32); hi=np.array([214,244,252],np.float32)
     shade=np.clip(dist/22,0,1)[...,None]   # darker at the banks
     col=base*(0.78+0.22*shade)
     col=col*(1-0.35*band[...,None])+mid*0.35*band[...,None]
-    sparkle=((np.roll(n2,int(ph*40),0)>0.86)&(np.roll(n1,int(ph*30),1)>0.5)).astype(np.float32)
+    sparkle=((n2+0.2*np.sin(2*np.pi*ph*2+n1*25)>0.98)&(n1>0.45)).astype(np.float32)
     for a,c in ((ripm,0.55),(ripi,0.5),(foam,0.95),(sparkle*0.5,0.6)):
         col=col*(1-c*a[...,None])+hi*c*a[...,None]
     return np.clip(col,0,255).astype(np.uint8)
@@ -54,11 +54,11 @@ def comp(k,jetf=None):
     return im2.convert('RGB')
 if __name__=='__main__':
     import os
-    os.makedirs('fr3',exist_ok=True)
-    jets=[Image.open(f) for f in sorted(glob.glob('frames2/jet_*.png'))]
+    os.makedirs('fr4',exist_ok=True)
+    jets=[Image.open(f) for f in sorted(glob.glob('frames3/jet_*.png'))]
     for k in range(NF):
-        comp(k,jets[k]).crop((330,120,1010,560)).save(f'fr3/{k:02d}.png')
+        comp(k,jets[k]).crop((330,120,1010,560)).save(f'fr4/{k:02d}.png')
     s=Image.new('RGB',(1360,880))
-    for i,k in enumerate((0,5)): s.paste(Image.open(f'fr3/{k:02d}.png'),(i*680,0))
-    for i,k in enumerate((9,13)): s.paste(Image.open(f'fr3/{k:02d}.png'),(i*680,440))
+    for i,k in enumerate((0,5)): s.paste(Image.open(f'fr4/{k:02d}.png'),(i*680,0))
+    for i,k in enumerate((9,13)): s.paste(Image.open(f'fr4/{k:02d}.png'),(i*680,440))
     s.save('comp3.jpg',quality=88)

@@ -11,6 +11,9 @@ Throwaway tests from the motion survey (`motion-survey.md`), all made in the clo
 ### Fountain v2 (same day)
 `fountain_jet_bpy.py` now jitters each held pose (arc speed, angle and column lean re-rolled per pose), adds white wisps that travel down each arc and up the column, and lets the arcs fall to pool level (the pool is lower than the well's mouth). `fountain_pool_layer.py` builds an animated pool that covers the painted one: a mask from the painting's blue pixels (so the island and bridge stay the painting's), flat teal with banked edges, rotating swirl bands, rings out from and in towards the landing circle, churning foam and sparkles; 16 frames that loop. Clip `fountain_v2.mp4`, sheet `fountain_v2_sheet.jpg`. Rings read a little like a target; wisps are bulbous. Not in Godot yet.
 
+### Fountain v3: 24 fps
+The user found 8 fps with held, randomly re-rolled poses too stop-motion. `fountain_jet_bpy.py` now renders 48 poses for a 2 s loop at 24 fps (about 1 minute on CPU), and the jitter is a smooth periodic wobble (sines with whole cycles per loop) instead of random per pose. The pool layer also loops at 48 frames: its foam and sparkles are driven by sines, because rolling the noise by a fraction of the image leaves a jump at the loop point. Clip `fountain_v3_24fps.mp4`. The user: this is "the direction we're going", to be tightened later.
+
 ## Steam: scrolling noise, banded (worked)
 `steam_noise.py`: three noise layers rolled by whole pixels (so it loops), domain-warped sideways, widening plume, semi-banded alpha, pale tint. Reads as soft rising steam over the painting's roofs. Gotcha: `np.roll` with a positive shift on axis 0 moves things down; the first clip rose backwards (the user noticed), so the shift is negative. No addon needed.
 
