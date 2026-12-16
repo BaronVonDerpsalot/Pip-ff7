@@ -324,6 +324,16 @@ html,body,#app,#main,#stage{overflow:clip}
       const L = 30, c = at(e.angle, L / 2);
       add({ role: "path", x: r1(c[0]), y: 0.06, z: r1(c[1]), w: e.width, d: L, h: roadH, yaw: r1(180 - e.angle) }); /* raised so roads show in depth: 50 cm, 1 m for high shots (the user asked for more, 2026-12-16) */
     });
+    /* Kerbs: a 25 cm lip along both sides of every road, so roads that overlap still each show an edge in depth (the user, 2026-12-16).
+       Built in 1 m steps; a step that would land on another road or on the hub is left out, so kerbs never cut across a junction. */
+    if (exits.length) {
+      const hubR = Math.max(...exits.map(e => e.width)) * 1.25 / 2, onRoad = (x, z, skip) => Math.hypot(x, z) < hubR + 0.2 || exits.some(o => { if (o === skip) return false; const d = dirOf(o.angle), al = x * d[0] + z * d[1], lat = Math.abs(-x * d[1] + z * d[0]); return al > 0 && al < 31 && lat < o.width / 2 + 0.25; });
+      exits.forEach(e => { const d = dirOf(e.angle), n = [-d[1], d[0]];
+        [-1, 1].forEach(side => { const off = side * (e.width / 2 + 0.15); let run = null; const flush = () => { if (run && run[1] - run[0] >= 0.9) { const m = (run[0] + run[1]) / 2; add({ role: "kerb", x: r1(d[0] * m + n[0] * off), y: 0.06, z: r1(d[1] * m + n[1] * off), w: 0.3, d: r1(run[1] - run[0]), h: r1(roadH + 0.25), yaw: r1(180 - e.angle) }); } run = null; };
+          for (let s0 = 0; s0 < 31; s0 += 1) { const sm = s0 + 0.5, x = d[0] * sm + n[0] * off, z = d[1] * sm + n[1] * off; if (onRoad(x, z, e)) flush(); else run = run ? [run[0], s0 + 1] : [s0, s0 + 1]; }
+          flush(); });
+      });
+    }
     if (K.ring) {
       const blocked = exits.map(e => { const r = radius(e.angle), ha = Math.atan((e.width / 2 + 1.3) / r) / DEG; return [e.angle - ha, e.angle + ha]; });
       const isBlocked = a => blocked.some(([lo, hi]) => { const x = norm(a - lo); return x <= hi - lo; });
@@ -544,7 +554,7 @@ html,body,#app,#main,#stage{overflow:clip}
     const proj = P => { const v = view(P); return [W / 2 + v[0] / v[2] / tx * W / 2, H / 2 - v[1] / v[2] / ty * H / 2, v[2]]; };
     return { pos, proj, view };
   }
-  const COLORS = { outer: "#a9c18d", ground: "#d8d2a2", paving: "#cdc5b0", path: "#e8dcab", wall: "#f0e4cb", roof: "#b9634b", fence: "#8d7350", stall: "#c44d3c", awning: "#f3efe4", post: "#7a5a3a", trunk: "#7a5a3a", canopy: "#5f9a4a", bush: "#4f8a3f", barrel: "#8a6240", crate: "#b48f58", rock: "#8d8d8d", stone: "#a3adb3", water: "#7fb4c9", lamp: "#4a4a4a", heap: "#7d705c", block: "#c9b99a", door: "#5a3d28", bank: "#9a8a5e", log: "#8a6a44", stalk: "#f0e8d8", cap: "#c4503c", stump: "#8a6a44", deck: "#a98558" };
+  const COLORS = { outer: "#a9c18d", ground: "#d8d2a2", paving: "#cdc5b0", path: "#e8dcab", kerb: "#b9aa82", wall: "#f0e4cb", roof: "#b9634b", fence: "#8d7350", stall: "#c44d3c", awning: "#f3efe4", post: "#7a5a3a", trunk: "#7a5a3a", canopy: "#5f9a4a", bush: "#4f8a3f", barrel: "#8a6240", crate: "#b48f58", rock: "#8d8d8d", stone: "#a3adb3", water: "#7fb4c9", lamp: "#4a4a4a", heap: "#7d705c", block: "#c9b99a", door: "#5a3d28", bank: "#9a8a5e", log: "#8a6a44", stalk: "#f0e8d8", cap: "#c4503c", stump: "#8a6a44", deck: "#a98558" };
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = i => Math.max(0, Math.min(255, Math.round(((n >> i) & 255) * k))); return `rgb(${c(16)},${c(8)},${c(0)})`; };
   const LIGHT = (() => { const l = [-0.45, 0.8, 0.4], m = Math.hypot(...l); return l.map(v => v / m); })();
   function renderSketch(ctx, spec, W, H, opts) {
