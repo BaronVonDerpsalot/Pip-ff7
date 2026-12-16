@@ -108,8 +108,8 @@ def main(path: str) -> int:
                 scene_of[(dn, k)] = where
                 o = s.get("overworld")
                 if o:
-                    if o not in ("in", "out", "both"):
-                        probs.append(f"{where}: overworld must be in, out or both.")
+                    if o not in ("main", "second", "in", "out", "both"):
+                        probs.append(f"{where}: overworld must be main, second, in, out or both.")
                     ow[o] += 1
                     adj[(dn, k)].add(("overworld", o))
             keys_of[dn] = keys
@@ -157,15 +157,15 @@ def main(path: str) -> int:
         for n, w in scene_of.items():
             if n not in seen:
                 probs.append(f"{w}: cannot be reached from {names[0]}'s centre.")
-        if not (ow["in"] + ow["both"]):
-            probs.append("No entrance from the 3D overworld: give one scene \"overworld\": \"in\" (or \"both\").")
-        if not (ow["out"] + ow["both"]):
-            probs.append("No exit to the 3D overworld: give one scene \"overworld\": \"out\" (or \"both\").")
+        if ow["main"] != 1:
+            probs.append(f"{ow['main']} main overworld roads: give exactly one scene \"overworld\": \"main\" (Pip's first arrival).")
+        if not (ow["second"] + ow["in"] + ow["out"] + ow["both"]):
+            notes.append("Only one overworld road; the default is two (a main road and a second road).")
         dead = [w for n, w in scene_of.items() if len(adj[n]) == 1]
         print(f"Region {r.get('name')}: {len(dists)} districts, {total} scenes "
               f"(close {shots['close']}, mid {shots['mid']}, wide {shots['wide']}), "
               f"{len(r.get('districtLinks') or [])} district links, {len(r.get('gates') or [])} gates, "
-              f"overworld roads in {ow['in']}, out {ow['out']}, both {ow['both']}, flavour {r.get('flavour') or 'none'}.")
+              f"overworld roads main {ow['main']}, second {ow['second']}, other {ow['in'] + ow['out'] + ow['both']}, flavour {r.get('flavour') or 'none'}.")
         for d in dists:
             n = (1 if d.get("centre") else 0) + sum(len(t.get("scenes") or []) for t in d.get("tails") or [])
             print(f"  {d['name']}: {n} scenes, {len(d.get('tails') or [])} tails, {len(d.get('joins') or [])} joins")

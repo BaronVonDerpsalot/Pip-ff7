@@ -1207,7 +1207,7 @@ function boInput(it){
     else if(o.parent===it.parent){const q=ctr(o);ang=Math.atan2(q.x-me.x,-(q.y-me.y))*180/Math.PI}
     exs.push({to:o.id,toName:o.name,angle:ang,oneway:!!(l.oneway&&l.b===it.id)});
   });
-  if(it.overworld)exs.push({to:null,toName:({in:"From the overworld",out:"To the overworld"})[it.overworld]||"Overworld road",angle:it.overworldAngle!=null?+it.overworldAngle:null,oneway:false});
+  if(it.overworld)exs.push({to:null,toName:({main:"Overworld (main road)",second:"Overworld (second road)",in:"From the overworld",out:"To the overworld"})[it.overworld]||"Overworld road",angle:it.overworldAngle!=null?+it.overworldAngle:null,oneway:false});
   const gap=(a,b)=>{const x=Math.abs(a-b)%360;return Math.min(x,360-x)};
   exs.filter(e=>e.angle==null).forEach(e=>{let best=0,bd=-1;for(let a=0;a<360;a+=15){const d=Math.min(360,...exs.filter(x=>x.angle!=null).map(x=>gap(a,x.angle)));if(d>bd){bd=d;best=a}}e.angle=best});
   for(let k=0;k<24;k++){const s=exs.slice().sort((a,b)=>a.angle-b.angle);let moved=false;
@@ -1445,7 +1445,7 @@ function itemInsp(it){
       <div class="row" style="margin-top:6px"><button class="sm" id="iUp">${imgSrc(it)?"Replace":"Upload"} image</button>${imgSrc(it)?`<button class="sm" id="iView">View large</button><button class="sm danger" id="iRm">Remove</button>`:""}</div></div>
     <label class="chk"><input type="checkbox" id="fCentral" ${it.central?"checked":""}> Central scene of this district</label>
     <label class="chk"><input type="checkbox" id="fDeadOk" ${it.deadOk?"checked":""}> Intended dead end (do not flag it)</label>
-    <label><span class="lbl">Road to the 3D overworld</span><select id="fOverworld">${[["","None"],["in","Entrance: Pip arrives here"],["out","Exit: Pip leaves here"],["both","Entrance and exit"]].map(([v,l])=>`<option value="${v}"${(it.overworld===true?"both":it.overworld||"")===v?" selected":""}>${l}</option>`).join("")}</select></label>
+    <label><span class="lbl">Road to the 3D overworld</span><select id="fOverworld">${[["","None"],["main","Main road: first arrival, and in and out"],["second","Second road: in and out once the region's main quest is done"],["in","Entrance only"],["out","Exit only"],["both","Entrance and exit"]].map(([v,l])=>`<option value="${v}"${(it.overworld===true?"both":it.overworld||"")===v?" selected":""}>${l}</option>`).join("")}</select></label>
     <div id="brain"></div>`;
   }else{
     const sc=scenesUnder(it.id);
@@ -1630,7 +1630,7 @@ function growApply(pid,spec){
   const styleOf=a=>(Array.isArray(a)?a:[]).slice(0,8).map(t=>typeof t==="string"?{text:t,tag:"all"}:{text:str(t&&t.text,80),tag:(t&&t.tag)||"all"}).filter(t=>t.text.trim()).map(t=>({id:uid("y"),text:t.text.trim(),tag:t.tag}));
   const sceneX=o=>{const x={},bo={};if(["lane","plaza","junction","yard","clearing"].includes(o.kind))bo.kind=o.kind;if(o.props)bo.props=str(o.props,200);
     if(o.shot==="close")bo.cam={h:"mid",d:"close",a:0};else if(o.shot==="mid")bo.cam={h:"mid",d:"mid",a:0};
-    if(Object.keys(bo).length)x.bo=bo;if(["ext","extnosky","int"].includes(o.env))x.env=o.env;if(["in","out","both"].includes(o.overworld))x.overworld=o.overworld;if(o.artPrompt)x.artPrompt=str(o.artPrompt,900);return x};
+    if(Object.keys(bo).length)x.bo=bo;if(["ext","extnosky","int"].includes(o.env))x.env=o.env;if(["main","second","in","out","both"].includes(o.overworld))x.overworld=o.overworld;if(o.artPrompt)x.artPrompt=str(o.artPrompt,900);return x};
   const mk=(type,parent,o,x,y,extra)=>{const id=uid(type[0]);S.items[id]=Object.assign({id,type,parent,name:str(o.name,60)||"Untitled",purpose:str(o.purpose,600),pip:str(o.pip,600),status:"idea",x:sn(x),y:sn(y),central:false,seed:"placeholder",src:null,img:null,notes:str(o.notes,1200)},type==="scene"?sceneX(o):{},o.style?{style:styleOf(o.style)}:{},extra||{});made[type]++;return id};
   const link=(a,b)=>{if(!a||!b||a===b||Object.values(S.links).some(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a)))return;const lid=uid("l");S.links[lid]={id:lid,a,b,oneway:false,guess:false,seed:null,fresh:true};nl++};
   const body=(did,d)=>{
