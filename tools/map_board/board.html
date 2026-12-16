@@ -329,7 +329,7 @@ html,body,#app,#main,#stage{overflow:clip}
     if (exits.length) {
       const hubR = Math.max(...exits.map(e => e.width)) * 1.25 / 2, onRoad = (x, z, skip) => Math.hypot(x, z) < hubR + 0.2 || exits.some(o => { if (o === skip) return false; const d = dirOf(o.angle), al = x * d[0] + z * d[1], lat = Math.abs(-x * d[1] + z * d[0]); return al > 0 && al < 31 && lat < o.width / 2 + 0.25; });
       exits.forEach(e => { const d = dirOf(e.angle), n = [-d[1], d[0]];
-        [-1, 1].forEach(side => { const off = side * (e.width / 2 + 0.1); let run = null; const flush = () => { if (run && run[1] - run[0] >= 0.9) { const m = (run[0] + run[1]) / 2; add({ role: "kerb", x: r1(d[0] * m + n[0] * off), y: 0.06, z: r1(d[1] * m + n[1] * off), w: 0.2, d: r1(run[1] - run[0]), h: r1(roadH + 0.1), yaw: r1(180 - e.angle) }); } run = null; };
+        [-1, 1].forEach(side => { const off = side * (e.width / 2 - 0.1); let run = null; const flush = () => { if (run && run[1] - run[0] >= 0.9) { const m = (run[0] + run[1]) / 2; add({ role: "kerb", x: r1(d[0] * m + n[0] * off), y: r1(0.06 + roadH), z: r1(d[1] * m + n[1] * off), w: 0.2, d: r1(run[1] - run[0]), h: 0.1, yaw: r1(180 - e.angle) }); } run = null; };
           for (let s0 = 0; s0 < 31; s0 += 1) { const sm = s0 + 0.5, x = d[0] * sm + n[0] * off, z = d[1] * sm + n[1] * off; if (onRoad(x, z, e)) flush(); else run = run ? [run[0], s0 + 1] : [s0, s0 + 1]; }
           flush(); });
       });
@@ -569,10 +569,10 @@ html,body,#app,#main,#stage{overflow:clip}
       const cen = f.v.reduce((a, p) => [a[0] + p[0], a[1] + p[1], a[2] + p[2]], [0, 0, 0]).map(x => x / f.v.length);
       const toCam = [cam.pos[0] - cen[0], cam.pos[1] - cen[1], cam.pos[2] - cen[2]];
       f.front = f.n[0] * toCam[0] + f.n[1] * toCam[1] + f.n[2] * toCam[2] > 0;
-      f.z = cam.view(cen)[2]; f.layer = (f.role === "outer") ? 0 : (f.role === "ground" ? 1 : ((f.role === "paving" || f.role === "path") ? 2 : 3));
+      f.z = cam.view(cen)[2]; f.layer = (f.role === "outer") ? 0 : (f.role === "ground" ? 1 : ((f.role === "paving" || f.role === "path") ? 2 : f.role === "kerb" ? 2.5 : 3)); /* kerbs: after road tops, before anything standing */
     });
     faces = faces.filter(f => f.front && f.pts.every(p => p[2] > 0.5));
-    faces.sort((a, b) => a.layer - b.layer || (a.layer === 3 ? b.z - a.z : a.layer === 2 ? ((a.n[1] > 0.5) - (b.n[1] > 0.5)) || b.z - a.z : 0)); /* roads: every side before any top, so overlapping roads merge instead of stacking */
+    faces.sort((a, b) => a.layer - b.layer || (a.layer >= 2.5 ? b.z - a.z : a.layer === 2 ? ((a.n[1] > 0.5) - (b.n[1] > 0.5)) || b.z - a.z : 0)); /* roads: every side before any top, so overlapping roads merge instead of stacking */
     faces.forEach(f => {
       const col = (spec.palette && spec.palette[f.role]) || COLORS[f.role] || "#ccc", lit = Math.max(0, f.n[0] * LIGHT[0] + f.n[1] * LIGHT[1] + f.n[2] * LIGHT[2]);
       ctx.beginPath(); f.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
