@@ -1,0 +1,72 @@
+# The battle system: party, loop, growth, foes and encounters
+
+Design thread of 2026-12-17, a proposal for the user to correct. Nothing here is decided until it has a line in `docs/DECISIONS.md`; picks are marked **Picked** once made. It turns the combat spike (`scripts/combat/`, throwaway) into the game's real battle system for M9 ("a turn-based fight plays once in the real game").
+
+## Settled ground
+- Battles are turn-based and FF7-style, with time gauges (ATB); the action mode is gone (DECISIONS 2026-12-09). Why: every painted screen has its own angle and scale, so a battle cuts to its own screen at one fixed angle (THE-36).
+- No random fights inside regions. Each region has a few monster-filled tails ending in a quest item, plus set-piece fights; random encounters belong to the 3D overworld, off the road, more often the further from it (DECISIONS 2026-12-16, `docs/plans/overworld-design.md`).
+- Fights swirl in through murk and play on a painted backdrop of the area (`docs/story/battle-backdrops.md`, 18 painted for the old hubs).
+- Firefly is with Pip from Wickwater on and lights dark places (DECISIONS 2026-12-16). Canon: she eats Pip's farts to refill her glow, so farts are both a weapon and her food; feeding is deliberate, the fart button plus R1 (`docs/story/story-all.md`, "Firefly feeds on Pip's farts").
+- The fights already placed in the game sidecars (`tools/map_board/specs/game/*.game.json`): Wickwater's Steam Baths tail (murk blob, drooping shroom) and the murk horde at the Organ Courtyard; Tidesend's Bell Tower Quay tail (stilt-lickers), Sunken Quarter tail (murk blob) and the Clog; Tendwell's Glasshouse Row tail (vine thing), the Wilt tail (fungus thing, spore puff) and the fungus; Lowmere's general in three phases.
+
+## What exists (the spike, PRs 73 and 95)
+- `turn_fight.gd`: Pip alone against one foe, both live 3D on a painted backdrop, FF7 blue windows. Time gauges; time stops while Pip looks down a list (FF7's Wait mode). Commands: Bonk, Fart (Toot, Stink cloud, Squeaker, Bubble guff, paid in gas, GP), Item, Defend. Hits fill the Limit bar; a full one turns Bonk into "Trouser thunder".
+- The battle lab (`battle_lab.tscn`, F1 > battle): five foes (murk blob, stilt-licker, murk wraith, murk brute, hypnotised frog), Sleepy, Stinky and Hypnotised on both sides, the Snoozer fart and Pond mint, a victory screen, EXP and levels carried for the run (not saved).
+- All numbers live in `combat.gd` as constants. One foe per fight. The spike's buttons are made at run time, not in the project's input actions.
+
+## 1. Party (**Picked 2026-12-17: Pip plus Firefly**)
+Firefly fights beside Pip from Wickwater on; before that (the marsh) Pip fights alone. Proposal for how she works:
+- **Her own time gauge and command window**, smaller than Pip's. Commands: **Glow** (murk hates light: steady damage to murk foes, little to others), **Flash** (dazzles: knocks the foe's gauge back, wakes a hypnotised Pip), **Soothe** (heals Pip a little) and, later, one move per region.
+- **Light instead of HP and GP.** Every move costs Light. She can't be knocked out: hits on her drain Light, and at zero she dims and sits out until fed. So a lost fight is always Pip's, and she never needs reviving.
+- **Feed** is a Pip command (the canon fart plus R1): Pip spends gas to refill her Light instead of farting at the foe. That is the battle's main choice: fart to hurt, or feed her to keep the light up.
+- Pip's Limit Break can grow a two-hander with her once she's in ("Firefly sparkler": she lights his fart). Optional.
+
+Alternative: Firefly as an assist with no gauge (she acts when fed). Cheaper, but less FF7.
+
+## 2. The battle loop
+Keep what the spike has: time gauges with Wait mode, one command window per fighter, FF7 windows, Limit Break. Changes:
+- **Up to three foes per fight** (FF7 groups), picked with left and right. Tails and the overworld need groups; one foe is just a group of one.
+- **Run** in normal fights (a chance, better when Pip is faster); never in set pieces.
+- **Losing**, recommended: no game-over screen. "Try again" restarts the fight with full health, or "Back off" returns to the screen before with a little health. It's a gift; losing should cost a minute, not a save.
+- An Options setting for Active (time runs while choosing) versus Wait (default).
+
+## 3. Growing stronger (**Picked 2026-12-17: light levels plus new farts**)
+- **Levels**: EXP from fights, a cap of about 15 across the game. A level adds health and gas, nothing else to manage. A player who never strays off the road is still strong enough for every set piece, so nobody grinds; overworld fights and tails make the bosses easier, not possible.
+- **Farts come from the story**, one or two per region, tied to its mechanic, plus Firefly's new move:
+  | Where | Pip learns | Firefly learns |
+  |---|---|---|
+  | Marsh (before Firefly) | Toot, Squeaker | (not yet with him) |
+  | Wickwater (music and lights) | Stink cloud, a rhythm fart (press on the beat for more damage, using the beat clock) | Glow, Flash, Soothe |
+  | Tidesend (tides) | Bubble guff, a "low tide" fart (wash the foe's buffs away) | Lantern buoy (lights the field: foes miss more) |
+  | Tendwell (growth) | Snoozer, a "compost" fart (Stinky that spreads to every foe) | Sunbeam (heals over time) |
+  | Lowmere | the Limit Break's last level | the two-hander |
+  Exact names are placeholders until the user names them.
+- **Items** from tails, side spots and the trader: heal, gas, cure, Light. **Keepsakes** (the lab's drops) stay as collectables, with no stats.
+- No gear, no materia, no stat screens beyond health, gas, Light and level.
+
+## 4. Foes
+From the creature kit and the sidecars, about three normal foes per area plus each set piece:
+- **Marsh and Wickwater**: murk blob, drooping shroom, hypnotised frog. Set piece: the murk horde at the Organ (music and lights: Firefly's light and Pip's rhythm fart keep the instruments playing).
+- **Overworld A and Tidesend**: stilt-licker, murk blob stack, murk wraith. Set piece: the Clog (tides: the fight's water level rises and falls, changing who can reach whom).
+- **Overworld B and Tendwell**: fungus thing, spore puff, vine thing (new), murk brute. Set piece: the light-hating fungus (growth: Firefly's light makes it shrink, darkness makes it grow).
+- **Overworld C and Lowmere**: murk wraith choir, reed brute, swirled villager shapes (the Smoke Basin's wisps). Set piece: the general, three phases, needing all three mechanics (THE-80).
+- Hypnotised villagers are freed, not beaten (the lab's "freed" ending): a fart snaps them out, and they thank Pip.
+- Overworld foes match the biome Pip stands in.
+
+## 5. Encounters
+- **Tails inside regions**: visible foes on the painted screen that Pip walks into, as the spike's blob does; once beaten they stay gone (the sidecar's `when: once`). No random rolls inside regions.
+- **Overworld**: random, off the road only, the rate rising with distance from it (the land's encounter zones, THE-145). Each zone lists its foe groups by biome.
+- **Set pieces**: scripted from the quest steps, with their own music mood ("battle" on the layered engine) and backdrop.
+- Data: one foe file per foe (name, model or kit creature, stats, moves, rewards) and one group table, instead of `combat.gd` constants, so adding a foe never touches code.
+
+## 6. Backdrops
+- **Regions**: about three painted backdrops per region, remixes of its districts, from the same painting pipeline (the battle shot worked in blockout round four, `docs/recipes/blockout.md`). The old hub backdrops stand in until then. Paid: cost first (THE-39).
+- **Overworld**, recommended: fights stay in 3D, on a small clearing of the current biome built from its prop kit, with the same fixed battle camera. No painting needed, and the fight looks like where Pip was. Alternative: painted backdrops per biome (about 12 paintings).
+
+## Splitting the build (after the picks)
+Sonnet for all of it; each is a Backlog issue in M9 until the user starts it:
+1. **Battle core**: rebuild the spike into the real system: data-driven foes and groups, Pip plus Firefly with Feed and Light, up to three foes, Run, the lose rule, real input actions (in the editor). The lab becomes its test scene.
+2. **First real fight**: Wickwater's Steam Baths tail with visible foes on its screens, the boiler valve at the end, saved as beaten. Meets M9's fight goal.
+3. **Foe roster on paper**: every foe's stats, moves and rewards, and each region's fart unlocks, as data files and a Story Room return for names. No code; runs in parallel.
+4. **Overworld encounters**: random fights in the off-road zones and the 3D clearing backdrop, once THE-145's land exists.
+5. **Set pieces** stay with their chapters (M10 to M13).
