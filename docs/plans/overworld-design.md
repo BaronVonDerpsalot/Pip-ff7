@@ -28,7 +28,7 @@ How: bake one top-down picture of the land from the built map (an orthographic c
 
 Alternatives: no minimap and only the full map (most FF7), or a live top-down camera (exact but looks like a debug view and costs a second render).
 
-## 3. Placing things: rules plus a seed, reroll, pin and direct
+## 3. Placing things: rules plus a seed, reroll, pin and direct (**Picked 2026-12-17: map board view, Godot scatters**)
 Three layers, each with its own control:
 1. **Hand-placed**: the regions and their two roads, the chokepoints, the route and the side spots. Placed by hand, never rolled.
 2. **Rule-placed landmarks**: windmills, rock arches, ruins, lone trees, shrines, signposts. Each kind has rules (biome, distance from the road, spacing, how many per stretch) and the placer picks spots from a seed. A reroll gives new spots; a pinned one keeps its spot through every reroll; dragging one pins it where it's dropped.
