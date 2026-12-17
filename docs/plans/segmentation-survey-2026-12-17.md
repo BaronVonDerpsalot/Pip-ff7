@@ -145,5 +145,23 @@ Precision 0.93 to 0.99 in every picture: what SAM calls floor is floor, and hous
 
 What it does not give: ground hidden behind an object (visible floor only, same limit that broke the Pip-height rule above), water or ledges that are floor but not walkable, and objects with grass on top. So "open everywhere" would be: floor mask, plus a footprint under each kept object mask (bottom edge, as in the occlusion recipe), minus a short list of no-go kinds. One scene with real hand-marked floor would turn this from a good-looking result into a number.
 
+## Blockout edges showing in the paintings (user's catch, same day)
+Cause, from the specs: each road is a 30 m box that starts at the centre, so it pokes about 1 m past the playable ground ellipse and stops in mid air; the ground ellipse sits 6 cm above the 170 x 90 "outer" plane, which is 8 cm thick and lower still, so the depth guide has a step and an ellipse rim where the painter draws a lawn edge. Fix tried (`tools/segment/bench/mk_ext.py`, pictures `segmentation-bench/road-test/sheet3_ext.png` and `sheet_ext_guides.png`): roads and kerbs run to 120 m, the ground ellipse is 8 times bigger, the outer plane is raised to the same top (no step). Same recipe E, seed 101, X = raised roads, Y = 25 cm roads. Pod about 12 minutes, balance 3.20 to 3.13.
+- **Market Square: fixed.** Roads leave the frame, no end stubs, scenery beyond. Y (25 cm) is as good as X.
+- **Toads' Gate: fixed.** The path no longer stops at the gate line and the ground has no rim.
+- **Old Willow: side effect.** With no rim the painter lost the high camera and painted a low, horizon-level view of the tree (both X and Y). The rim was how the guide said "looking down". Next try: grow the ground only moderately (3 to 4 times), keep the outer plane flat and the same top, and run roads out past the frame; or keep a faint rim beyond the frame. Not run.
+Prompt side: "paved roads that run out of the picture" is not in the prompts yet; worth adding.
+
+## Free walking, first cut (CPU, free)
+`tools/segment/bench/walkable.py`: walkable = SAM floor (ground, grass, path, paving at 0.3) plus ground behind objects, minus object footprints. Objects are the filter's kept masks. A footprint is the bottom 14 px of an object mask. "Behind" is the rest of the mask, up to 2 Pip heights above its base, and only for objects whose base rests on floor (about 70 to 85 % of them; the rest, such as things on walls, count as solid). On the three noon paintings (picture `sheet_walkable.png`, masks in `walkable_masks/`; green floor, yellow behind-object, red footprint):
+
+| Scene | Floor | Behind objects | Footprints | Walkable |
+|---|---|---|---|---|
+| Market Square | 60 % | 8 % | 3 % | 68 % |
+| Old Willow | 32 % | 2 % | 4 % | 34 % |
+| Toads' Gate | 35 % | 11 % | 8 % | 45 % |
+
+It looks sensible by eye: lawns and roads walkable, stalls, houses, barrels and benches blocked at their bases, with space to walk behind them. Not checked: any number against a hand-marked answer, and Old Willow's low floor share (the painted lawn behind the tree is far away, small and partly called "grass" under 0.3). Known gaps: water and ledges look like floor, big objects such as houses get a "behind" band that may not be ground, and distance is not used (the reach is a fixed 2 Pip heights). The depth map or blockout ground could cap that.
+
 ## Money
-Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29); the round-2 pod about 15 minutes, balance 3.30 to 3.20 (about $0.10). Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
+Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29); the round-2 pod about 15 minutes, balance 3.30 to 3.20 (about $0.10); the edge test pod about $0.07, balance 3.20 to 3.13. Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
