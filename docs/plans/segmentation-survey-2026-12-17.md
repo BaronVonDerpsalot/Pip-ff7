@@ -1,0 +1,80 @@
+# Masking painted scenes: survey and bench (2026-12-17)
+
+Question: what is the best way to get masks for the objects in a painted scene that can hide Pip (houses, stalls, crates, lamps, fences, trees, statues)? SAM 3 text prompts found roads and buildings but missed crates, carts, statues and thin things in earlier runs. Status of the work is on the board; this file holds the findings only.
+
+Result in one line: **SAM 3 text prompts are good enough, and the earlier misses were mostly the 0.5 confidence cut-off, not the model.** At 0.25 to 0.35 it found 40 of 41 hand-marked objects, and the masks are tight. The open problem moved to choosing which masks to keep.
+
+## What the search found (and did not)
+No paper or community benchmark tests these tools on stylised game scenes with props. The closest are a 2026 survey of open-vocabulary models on visual art (Springer, paywalled, not read), an anime character segmenter (people only) and anime layer decomposition (See-through, characters only). Everything below on "will it work on paintings" is therefore either tested here or a judgement.
+
+Evidence that shaped the shortlist:
+- SAM 3's weak spot is recognition, not mask edges: it misses visible objects or confuses look-alikes, while its masks follow boundaries well ([TAG, arXiv 2610.14651](https://arxiv.org/pdf/2610.14651)). Its limits page lists stylised art, thin things and small objects ([sam3ai.com/limitations](https://sam3ai.com/limitations/)).
+- SAM 3 takes text, example boxes (positive and negative) or both in the Hugging Face transformers library ([docs](https://huggingface.co/docs/transformers/en/model_doc/sam3)). The ComfyUI `SAM3_Detect` node takes text, or boxes and points *without* text ([docs](https://docs.comfy.org/built-in-nodes/SAM3_Detect)), so the two modes cannot be combined there.
+- RF100-VL zero-shot (class names): Grounding DINO 15.7, SAM 3 15.2, OWLv2 13.6 ([Roboflow](https://roboflow.com/blog/best-zero-shot-open-vocabulary-detection-models)).
+- SAM 2 splits regions defined by texture into pieces ([TextureSAM](https://arxiv.org/pdf/2505.16540)); a fix exists but its release is unconfirmed.
+- Not tested here, worth knowing: SAM 3 Agent (a vision-language model plans prompts, [guide](https://www.mintlify.com/facebookresearch/sam3/guides/agent)), Qwen3-VL boxes into SAM, Florence-2, SAM-HQ, Mask2Former/OneFormer (ADE20K, fixed classes), YOLOE (natural-image trained), EVF-SAM, CLIPSeg (coarse masks), Entity/CropFormer (non-commercial licence).
+
+## The bench
+Script `tools/segment/bench/bench.py` (+ `gt.json`, `pod_run.sh`, `dump_sam3.py`, `precision.py`). Three midday paintings from the `wick-<scene>-noon` queue entries: Market Square, Old Willow, Toads' Gate. **Ground truth is 41 objects I marked by eye** (boxes in 1344x768 painting px): the blockout's flagged boxes drift off the painted objects (the "tree" box in Old Willow sits on a painted mill, the "bushes" are stone planters), so they could not be used. One noun list for every text tool (19 nouns: house, building, market stall, crate, wooden box, barrel, lamp post, fence, wall, fountain, statue, tree, bench, planter, stump, signboard, pillar, rock, bush), no per-scene tuning.
+
+An object counts as found when some mask's bounding box overlaps its box with IoU 0.5 or more. "Right label" also needs the prompt word to fit the object. Models: `jetjodh/sam3` (an ungated Hugging Face-format copy of `facebook/sam3`, which is gated), SAM 2.1 large, Grounding DINO base, OWLv2 base. RTX PRO 4000 Blackwell, about 10 minutes.
+
+| Tool | Found (IoU 0.5) | Found, tight (0.7) | Right label | Masks | Seconds |
+|---|---|---|---|---|---|
+| SAM 3 text, full frame, confidence 0.25 | **40 / 41** | 39 | 37 | 526 | 13 |
+| SAM 3 text, full frame, confidence 0.5 (the default) | 34 | 33 | 32 | 192 | 13 |
+| SAM 3 text, tiled (5 crops), 0.25 | **41 / 41** | 39 | 39 | 1617 | 50 |
+| SAM 3 text, tiled, 0.5 | 40 | 38 | 35 | 582 | 50 |
+| Grounding DINO boxes, SAM 2.1 masks | 34 | 34 | 26 | 104 | 15 |
+| OWLv2 boxes, SAM 2.1 masks | 31 | 30 | 26 | 118 | 4 |
+| SAM 2.1 automatic masks (no labels) | 20 | 20 | n/a | 207 | 9 |
+
+The three paintings (not in git) are in the project files under `segmentation-bench/paintings/`, and are the `painting` assets of the queue entries; `bench.py` reads them from an `img/` folder as `<scene>.webp`. Contact sheets (white box = found, red = missed, colour = the matched mask): `segmentation-bench/sheet_*.png` in the project files, numbers in `results.json`.
+
+What the sheets and numbers say:
+- **The 0.5 default hides the problem.** At 0.5 SAM 3 misses all four stalls, the dark statue and the painted mill; at 0.25 it finds them. Crates, lamps (thin posts), fences, benches, planters and stumps were found at both settings. Masks on the sheets follow object edges closely, including lamp posts and rail fences.
+- **Tiling is not worth it.** It matches what a lower threshold gives (41 vs 40; its one extra find is the left-hand house cluster in Toads' Gate) for three times the masks and four times the time.
+- **Grounding DINO plus SAM 2.1 is a useful second opinion.** It got the left house cluster in Toads' Gate that SAM 3 only half-covered (IoU 0.43), but missed the stumps, two crates and a stall. OWLv2 missed lamps, walls and the sign. SAM 2.1 automatic masks find only what has a clean outline (20/41) and carry no labels.
+- Thin things were not the problem here: lamps 4/4 and fences 3/3 with SAM 3.
+
+### The catch: precision
+Recall is easy at a low threshold; picking the right masks is not. From a per-mask dump on the full-frame run (`dump_sam3.py`, `precision.py`):
+
+| Confidence | Distinct masks | Match an object I marked | Found (any label) | Found (right label) |
+|---|---|---|---|---|
+| 0.25 | 513 | 87 | 40 | 37 |
+| 0.35 | 337 | 66 | 40 | 36 |
+| 0.50 | 191 | 55 | 34 | 32 |
+
+Most "extras" are real painted things I did not mark (the tree line, kerbs, left-hand houses in Toads' Gate), which is fine for hiding Pip. Some are not: the generic words `wall` and `rock` also cover the stone path and road kerbs (`segmentation-bench/sam3_text_thr035_green_matches_red_extras.png`: green matches a marked object, red is everything else). A path mask would hide Pip walking on it.
+
+## Recommendation
+1. Use SAM 3 text through the transformers library with a **confidence of 0.3**, not through the TBG node, and take one noun per prompt. Run the noun list from the scene's blockout object kinds (plus `building` for flat houses) rather than a fixed 19 words.
+2. **Subtract the road.** Run `road`, `path`, `paving` once (the walk-area scripts already do) and drop any object mask that mostly lies inside it. Keep only masks whose footprint touches the Pip-height strip above the walk area (the review list already has this filter).
+3. Merge duplicates per noun by box NMS (0.7). Optionally add Grounding DINO plus SAM 2.1 as a second opinion for large clusters and take the union.
+4. Skip tiling, OWLv2 and automatic masks.
+5. Open: judge mask quality, not just position, by pixel masks; the bench scores bounding boxes, and mask shape was checked only by eye on the sheets.
+
+## Doubts
+- Ground truth is my reading of three paintings in one region and style. A second region (Tidesend bayou, Tendwell) could behave differently.
+- Bounding-box IoU is lenient on shape; two masks of the same box score alike.
+- `jetjodh/sam3` is a third-party copy of Meta's weights. It loaded and behaved as expected, but its hash could not be checked against the gated original.
+- SAM 3 example-box prompts (find all crates like this one) were not tried. They are the next cheap thing if some prop type still fails.
+
+## Other tool types (searched, not tested)
+- **Depth:** Depth Anything 3 Mono-Large and Metric-Large are Apache 2.0 ([README](https://github.com/ByteDance-Seed/Depth-Anything-3)); the larger ones are non-commercial. Depth Pro and MoGe-2/3 claim sharper boundaries ([MoGe-3](https://arxiv.org/html/2607.17967v2)). None reports stylised-image results. The pilot already found Depth Anything V2 on the painting beats blockout depth at object level (`docs/recipes/blockout-to-screen.md`, PR 161).
+- **Edges:** Anyline, TEED and DexiNed are line detectors built for illustration. Their use here would be snapping a mask to painted outlines, a refinement after SAM.
+- **Colour and regions:** SLIC superpixels or GrabCut around a SAM mask clean up edges; they do not find objects. The mask tool's Object select is already this idea.
+- **Layers:** Qwen-Image-Layered splits an image into RGBA layers ([paper](https://arxiv.org/html/2512.15603v1)); no illustration evidence. See-through is anime characters only.
+
+## The other direction: making the painter follow the blockout without losing its style
+We paint with FLUX.1 dev, the Ghibli LoRA and Union Pro 2.0 depth plus edges, each at 0.4 to 0.45 (`docs/recipes/painting-from-blockout.md`), then mask the result. That is generator first, masks after. Qwen-Image and Z-Image were rejected for poor blockout adherence (DECISIONS, 2026-12-14); FLUX.2 klein 9B is the planned next base. What the search found:
+- **Strength is the style dial.** A FLUX depth guide at 0.7 (range 0.6 to 0.9) with a style LoRA at 1.0 kept a Dürer engraving look in one write-up ([tenitsky.com](https://tenitsky.com/guides/artist-style-transfer-3d-scenes-blender/)); near 1.0 looked bad, under 0.5 lost the pose. Our 0.4 to 0.45 is on the soft side. Releasing the guide in the last steps (end percent) is a standard ControlNet setting I found no test of; it is the cheapest thing to try, with no new model.
+- **FLUX.2 Fun ControlNet Union** (alibaba-pai, 2602 variant): canny, HED, depth, pose, MLSD, scribble, grey and an inpaint mask ([guide](https://hackernoon.com/a-guide-to-flux2-dev-fun-controlnet-union)). It needs FLUX.2 dev, its licence is listed as "other", and the guide runs it through VideoX-Fun, not ComfyUI. I found nothing on control for klein 9B.
+- **Seg2Any** (mask plus a regional prompt per object, on FLUX.1 dev with a LoRA): shape agreement 94.9 mIoU against 96.0 for real photos ([paper](https://arxiv.org/html/2506.00596)). If the blockout's id map were the input, the masks would be known by construction and the drift between blockout and painting (r 0.84) should shrink. Trained on photos; weights and painting quality unconfirmed.
+- **TeleStyle and UniCSG** keep content and apply a style from a reference image, built on Qwen-Image-Edit-2509 ([TeleStyle](https://arxiv.org/html/2601.20175), [UniCSG](https://arxiv.org/html/2604.17850)). That reverses the order: a clay render of the blockout, then a style reference. Neither reports illustration-specific results, and Qwen was already rejected for adherence.
+- **Qwen-Image control** (InstantX union, DiffSynth patches): depth held structure, canny carried over lighting from the source image ([write-up](https://diffusiondoodles.substack.com/p/qwen-image-controlnets)).
+Unverified for our painter: all of the above. Order of cheapness: control strength and end percent on the current recipe, then Seg2Any if weights exist, then FLUX.2 Fun Union.
+
+## Money
+Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
