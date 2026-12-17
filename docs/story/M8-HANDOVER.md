@@ -4,6 +4,8 @@
 
 Start here for M8 story wiring. Facts come from `docs/DECISIONS.md` (2026-12-11 lines), `docs/story/returns/` and Linear. The plan behind it: https://claude.ai/artifact/6P73ixtYQHNJtTMKqWPBw1
 
+> **Refreshed 17 Dec 2026 (THE-89).** `docs/story/data.json` and `story-all.md` now match the live Story Room (latest edit 11 Dec), so "The Lid" and the seven Lowmere beats have B-numbers (table in section 5). What changed is in `README.md`, "What the 17 Dec refresh changed". The return files below are still not imported (THE-94), so the beats they add have no B-number.
+
 ## 1. Where the story lives right now
 The return files in `docs/story/returns/` are the working story record for M8. The Story Room import is parked (THE-94), so nothing here is canon-flipped in the Story Room yet, and the Story Room does not match these files until the import. Read beats and lines straight from the files. Later files build on earlier ones, in this order:
 
@@ -37,7 +39,7 @@ Beat id, then where it plays (screen id, or overworld spot). Order follows play.
 
 **Overworld C and Lowmere:** `hub_4_the_road_down` (C1, r34_leave_day_01), `ow_c2_the_swirl_meadow` (r34_swirl_meadow_dusk_01), `hub_4_hes_waiting` (C3, r34_rim_night_01), then `hub_4_the_general` (h4_lowmere_overhead_night_01), `hub_4_alone_and_losing` (h4_lowmere_fog_night_01), `hub_4_help_comes_back`, `hub_4_all_three_at_once`, `hub_4_the_twitch` and `hub_4_he_gets_away` (all h4_lowmere_battle_night_01). After the escape there is a to-be-continued card (`ph_to_be_continued`).
 
-Linear issues: THE-88 fakeout, THE-90 rough overworld (flat placeholder map; the full 3D map stays THE-28), THE-91 hub-split beats, THE-92 chokepoints, THE-93 placeholder lines, THE-71 every beat in the game as placeholder lines (the build issue that uses this file), THE-89 refresh of this docs/story snapshot (still open), THE-94 Story Room import (parked). Left out of M8: catch the squirrel, the barrow race, master chef (brainstorm).
+Linear issues: THE-88 fakeout, THE-90 rough overworld (flat placeholder map; the full 3D map stays THE-28), THE-91 hub-split beats, THE-92 chokepoints, THE-93 placeholder lines, THE-71 every beat in the game as placeholder lines (the build issue that uses this file), THE-89 refresh of this docs/story snapshot (done 17 Dec, see the note at the top), THE-94 Story Room import (parked). Left out of M8: catch the squirrel, the barrow race, master chef (brainstorm).
 
 ## 4. Caveats
 - The Lid and Lowmere's beats were written from titles and screen specs only (the Story Room text is not in the repo). The user still needs to check them.
@@ -47,4 +49,39 @@ Linear issues: THE-88 fakeout, THE-90 rough overworld (flat placeholder map; the
 - The Story Room is not updated until the import.
 
 ## 5. Rule
-Every build issue names the beat it implements, by beat id (e.g. `h2_q3_the_halfway_path`) and its B-number where it has one (e.g. B39). Beats added since the 8 Dec snapshot have no B-number, so the id is the name.
+Every build issue names the beat it implements, by beat id (e.g. `h2_q3_the_halfway_path`) and its B-number where it has one (e.g. B39). Beats that only exist in the return files (everything with an `ow_`, `h1_q`, `h2_q`, `h3_q` or `ph_` id, plus the region quests) have no B-number yet, so the id is the name. B-numbers shift when a beat is inserted, so always name the id too.
+
+B-numbers as of the 17 Dec refresh (Pip 2; Pip 1 is B2 to B24 and the series-wide knapsack beat is B1):
+
+| B | Beat id | Title | Status |
+|---|---|---|---|
+| B25 | `pip_2_prelude_the_wrong_door` | Prelude: the wrong door | canon |
+| B26 | `pip_2_opens_on_the_game_show_door_and_a_last_time_on_pip_rec` | Pip 2 opens on the game-show door and a "last time on PIP" recap | canon |
+| B27 | `pip_2s_first_land_is_wet_and_strange_magical_mystical_marshe` | Pip 2's first land is wet and strange: "Magical, mystical marshes. Novel music." | canon |
+| B28 | `the_first_puddle` | The first puddle | canon |
+| B29 | `the_first_tub` | The first tub | canon |
+| B30 | `the_fairy_and_the_frog` | The fairy and the frog | canon |
+| B31 | `firefly_comes_down_the_hill` | Firefly comes down the hill | canon |
+| B32 | `spread_the_light` | Spread the light | maybe |
+| B33 | `squirrels_run` | "Squirrels! Run!" | canon |
+| B34 | `catch_the_squirrel` | Catch the squirrel | brainstorm |
+| B35 | `the_toad_who_wont` | The toad who won't | canon |
+| B36 | `the_festival_village` | The festival village | canon |
+| B37 | `festival_barrow_race` | Festival barrow race | brainstorm |
+| B38 | `ice_cream_rain` | Ice cream rain | maybe |
+| B39 | `the_festival_where_the_dread_starts` | The festival, where the dread starts | canon |
+| B40 | `win_the_village_over` | Win the village over | canon |
+| B41 | `the_murk_push_pip_2_climax` | The murk push (hub 1 finale) | canon |
+| B42 | `walking_on_he_cant_not_help` | Walking on: he can't not help | canon |
+| B43 | `hub_2_the_stilt_village` | Hub 2: the stilt village | canon |
+| B44 | `hub_3_the_garden_village` | Hub 3: the garden village | canon |
+| B45 | `hub_3_finale_the_lid` | Hub 3 finale: The Lid | canon |
+| B46 | `hub_4_the_general` | Hub 4: the general | canon |
+| B47 | `hub_4_the_road_down` | The road down | brainstorm |
+| B48 | `hub_4_hes_waiting` | He's waiting | brainstorm |
+| B49 | `hub_4_alone_and_losing` | Alone, and losing | brainstorm |
+| B50 | `hub_4_help_comes_back` | Help comes back | brainstorm |
+| B51 | `hub_4_all_three_at_once` | All three at once | brainstorm |
+| B52 | `hub_4_the_twitch` | The twitch | brainstorm |
+| B53 | `hub_4_he_gets_away` | He gets away | brainstorm |
+| B54 | `master_chef_surgeon_dj` | Master chef, surgeon, DJ | brainstorm |
