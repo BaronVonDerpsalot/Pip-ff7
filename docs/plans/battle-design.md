@@ -36,7 +36,7 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
   | Where | Pip learns | Firefly learns |
   |---|---|---|
   | Marsh (before Firefly) | Toot, Squeaker | (not yet with him) |
-  | Wickwater (music and lights) | Stink cloud, a rhythm fart (press on the beat for more damage, using the beat clock) | Glow, Flash, Soothe |
+  | Wickwater (music and lights) | Stink cloud, a rhythm fart (its timed tap lands on the music's beat, using the beat clock) | Glow, Flash, Soothe |
   | Tidesend (tides) | Bubble guff, a "low tide" fart (wash the foe's buffs away) | Lantern buoy (lights the field: foes miss more) |
   | Tendwell (growth) | Snoozer, a "compost" fart (Stinky that spreads to every foe) | Sunbeam (heals over time) |
   | Lowmere | the Limit Break's last level | the two-hander |
@@ -63,6 +63,14 @@ From the creature kit and the sidecars, about three normal foes per area plus ea
 - **Regions**: about three painted backdrops per region, remixes of its districts, from the same painting pipeline (the battle shot worked in blockout round four, `docs/recipes/blockout.md`). The old hub backdrops stand in until then. Paid: cost first (THE-39).
 - **Overworld** (**Picked 2026-12-17: 3D clearing**): fights stay in 3D, on a small clearing of the current biome built from its prop kit, with the same fixed battle camera. No painting needed, and the fight looks like where Pip was. Alternative: painted backdrops per biome (about 12 paintings).
 
+## 7. Fart moves: a show, a timed tap and a live cloud (the user's idea, 2026-12-17)
+Every fart is a little performance, and the cloud depends on how well the player times it.
+- **The show**: each fart move is a short animation that builds to a fart aimed at the foe. Early examples from the user: spin, jump, stop smoothly at the top of the jump and fart down on the foe; rush the foe, skid to a stop facing away and fart. As Pip learns new farts and the foes get tougher, the moves get weirder and funnier: he reads a book, then farts; he does a handstand, then farts.
+- **How they're made**: Mixamo clips retargeted onto Pip's own rig (never his rig swapped; `docs/recipes/pip-rig.md`). Each move is a clip, a **hold** (the clip pauses or slows at its peak, which most clips allow), the fart, and the rest of the clip. Ears, brows and face are keyed by hand on top (a squint, the cheeks puffing). The hold is where the timing happens.
+- **The timed tap** (Expedition 33 style): during the hold a ring closes on Pip, and the player taps `talk` as it closes. Perfect gives the biggest, trippiest cloud and the most damage, plus a little extra Limit; Good gives a normal cloud; a miss gives a sad little puff for half damage. The window is generous and an Options setting can widen it or turn timing off (always Good). In Wickwater the window lands on the music's beat.
+- **The cloud**: the fluid sim (`scripts/fluid/fluid_sim.gd`, its "Pip fart" preset, `docs/recipes/fluid-sim.md`) puffs out from Pip toward the foe in the battle. How good the tap was sets its size, swirl, colour cycling and neon glow: a perfect one turns into a psychedelic bloom that fills the screen for a moment. Each fart has its own colour and shape (Stink cloud lingers green round the foe, Squeaker is a sharp thin jet, Toot is one round puff). Firefly's Feed uses the same cloud, which she gulps down.
+- Order of work: one move end to end first (the spin and jump), judged by the user, then the rest.
+
 ## Splitting the build (after the picks)
 Sonnet for all of it; each is a Backlog issue in M9 until the user starts it:
 1. **Battle core**: rebuild the spike into the real system: data-driven foes and groups, Pip plus Firefly with Feed and Light, up to three foes, Run, the lose rule, real input actions (in the editor). The lab becomes its test scene.
@@ -70,5 +78,7 @@ Sonnet for all of it; each is a Backlog issue in M9 until the user starts it:
 3. **Foe roster on paper**: every foe's stats, moves and rewards, and each region's fart unlocks, as data files and a Story Room return for names. No code; runs in parallel.
 4. **Overworld encounters**: random fights in the off-road zones and the 3D clearing backdrop, once THE-145's land exists.
 
-Issues (Backlog, M9, 2026-12-17): THE-148 battle core, THE-149 Steam Baths first fight, THE-150 foe roster on paper, THE-151 overworld encounters.
+6. **Fart moves**: Pip's retargeted clips with holds, the timed tap and the fluid-sim cloud, starting with one move (section 7).
+
+Issues (M9, 2026-12-17): THE-148 battle core and THE-150 foe roster (Todo); THE-149 Steam Baths first fight, THE-151 overworld encounters and the fart moves issue (Backlog).
 5. **Set pieces** stay with their chapters (M10 to M13).
