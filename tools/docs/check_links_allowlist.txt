@@ -16,3 +16,4 @@ shots-pip-ff7-m1.md
 # Throwaway or not-yet-existing
 tools/_probe/                # scratch folder for probe scenes, deleted after each run
 GEMINI.md                    # a file Antigravity would read; we deliberately don't add one
+assets/screens/zz_probe/overlay/probe.json   # throwaway dummy used to check export packs, never committed
