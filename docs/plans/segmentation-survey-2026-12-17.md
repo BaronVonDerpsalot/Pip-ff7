@@ -97,5 +97,30 @@ We paint with FLUX.1 dev, the Ghibli LoRA and Union Pro 2.0 depth plus edges, ea
 - **Qwen-Image control** (InstantX union, DiffSynth patches): depth held structure, canny carried over lighting from the source image ([write-up](https://diffusiondoodles.substack.com/p/qwen-image-controlnets)).
 Unverified for our painter: all of the above. Order of cheapness: control strength and end percent on the current recipe, then Seg2Any if weights exist, then FLUX.2 Fun Union.
 
+## Road test: can the roads and kerbs go flat? (same day)
+Question: roads are raised 50 cm with 10 cm kerbs in the blockout so the painter draws them. If SAM can find roads afterwards, can that go? Test: three scenes (Market Square, Old Willow, Toads' Gate) with the new blockouts, one seed (101), depth guide 0.7 every time, five variants. "Flat" = path boxes 3 cm high, no kerbs. Roads counted by SAM 3 ("path", "paving") coverage of each blockout road polygon, 0.5 or more = painted. Pictures: project files `segmentation-bench/road-test/sheet_<scene>.png`, numbers in `roadcheck.json`.
+
+| Variant | Market Square (10 roads) | Old Willow (3) | Toads' Gate (3) | Look |
+|---|---|---|---|---|
+| A raised, depth 0.7 | 9 | 3 | 0* | rich, clear roads |
+| B flat, depth 0.7 | 4 | 3 | skipped | layout lost, spokes missing, Old Willow a different scene |
+| C flat, depth 0.7 + edges 0.45 | 2** | 3 | 2 | washed out, blockout-like |
+| D flat, depth 0.7 + edges 0.45, edges end at 0.6 | 10 | 3 | 2 | roads kept, duller than A |
+| E raised, depth 0.7, guide ends at 0.6 | 9 | 3 | 0* | as A, slightly looser |
+
+\* By eye the Toads' Gate path is painted in A and E (stone flags through the gate); SAM's "path" prompt missed it. \*\* On flat grey ground SAM also flagged non-road ground (extra 0.61), so C's 2 is not trustworthy either way. The checker is crude and was wrong at least once, so read the sheets, not just the counts.
+
+What it says:
+- **Depth alone on flat roads fails** (B): the painter does not draw a road it cannot see in depth. Keep raised roads for depth-only painting.
+- **Flat roads need an edge guide** (D): edges plus an early release of the guide (end 0.6) kept all ten Market Square roads. The price is a duller, more blockout-like painting than A. That is the style-versus-structure trade the user asked about, and it is real.
+- **End percent 0.6 on the raised recipe (E) is harmless**: roads held, painting a touch looser. It did not buy style that was visible by eye in this single seed.
+- Not tested: intermediate heights (for example 10 to 25 cm raised, kerbs 2 cm). That is the likely sweet spot and the next cheap test.
+
+### Inpaint repair (mask-guided, FLUX inpaint)
+Mask = blockout road polygons that SAM found under 0.5 covered, grown 9 px; prompt a paved stone path; depth guide 0.15, denoise 1.0. Run on E.
+- Market Square: mask was 1 % of the picture (two stub road ends that were already there); the repair changed nothing worth keeping.
+- Toads' Gate: the mask was 23 % because SAM missed a path that was already painted, so the inpaint redrew the path wider, swapped the gate posts for a wall and replaced a fence-side bush. Worse than the original.
+So repair only works when the "road missing" verdict is right, and the verdict is the weak link. Use it behind a by-eye check in the review queue, not automatically.
+
 ## Money
-Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
+Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29). Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
