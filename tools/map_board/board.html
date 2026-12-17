@@ -846,7 +846,7 @@ html,body,#app,#main,#stage{overflow:clip}
   <strong style="font-family:var(--font-d);font-size:17px">Review queue</strong>
   <button class="mb on" data-rf="pending">Pending <span id="rqN1"></span></button><button class="mb" data-rf="accepted">Accepted <span id="rqN2"></span></button><button class="mb" data-rf="rejected">Rejected <span id="rqN3"></span></button><button class="mb" data-rf="repaint">Repaint <span id="rqN4"></span></button><button class="mb" data-rf="all">All</button>
   <span class="sep" style="width:1px;height:22px;background:var(--line)"></span>
-  <select id="rqVar" title="Show only one variant"></select><select id="rqSort" title="Order of the list, and of Next"><option value="variant">Sort: midday first</option><option value="scene">Sort: scene A to Z</option><option value="masks">Sort: fewest masks first</option><option value="status">Sort: pending first</option><option value="new">Sort: newest first</option></select>
+  <select id="rqVar" title="Show only one variant"></select><select id="rqSort" title="Order of the list, and of Next"><option value="variant">Sort: midday first</option><option value="scene">Sort: scene A to Z</option><option value="masks">Sort: fewest masks first</option><option value="status">Sort: pending first</option><option value="walkg">Sort: walk area confident first</option><option value="new">Sort: newest first</option></select>
   <span class="sep" style="width:1px;height:22px;background:var(--line)"></span>
   <button class="mb on" data-rv="review" title="One at a time: A accept, R reject, F repaint, arrows move">Review</button><button class="mb" data-rv="grid">Grid</button>
   <span class="sp"></span>
@@ -3020,6 +3020,8 @@ function maskSnapshot(idx){
     ed.tris.forEach(t=>{if(t.i<0||!set.has(t.i))return;const p=poly([t.a,t.b,t.c]);if(p)polys.push(p);[t.a,t.b,t.c].forEach(P=>{if(P[1]<=.05){const q=cs(P);if(q[2]>=NEAR){const y=px(q)[1];if(y>gy)gy=y}}})});
     u.idx.forEach(i=>{cx+=ed.spec.boxes[i].x;cz+=ed.spec.boxes[i].z});cx/=u.idx.length;cz/=u.idx.length;const c=cs([cx,0,cz]);
     objects.push({id:u.id,name:u.name,tags:u.tags,polys,groundY:gy>-1e8?Math.round(gy):null,depth:c[2]>0?rd(c[2]):null,flag:u.tags.includes("occluder")})});
+  const roadSet=new Set();ed.spec.boxes.forEach((b,i)=>{if(b.role==="path"||b.role==="paving"||(b.tags||[]).includes("walkable"))roadSet.add(i)});
+  const roadPolys=[];ed.tris.forEach(t=>{if(t.i<0||!roadSet.has(t.i))return;const p=poly([t.a,t.b,t.c]);if(p)roadPolys.push(p)});
   const ps=ed.spec.pip,sh=idx?(boo().shots||[])[idx-1]:null,ph=ps?(sh&&sh.pipH!=null?sh.pipH:ps.h):1.2,pp=ps?[ps.x,ps.z]:[sc.target[0],sc.target[2]];
   const ground=(mx,my)=>{const nx=2*mx/W-1,ny=1-2*my/H,d=[0,1,2].map(i=>v.f[i]+v.r[i]*nx*tx+v.u[i]*ny*ty);if(d[1]>=-1e-4)return null;const s=-cam.pos[1]/d[1];return[cam.pos[0]+s*d[0],cam.pos[2]+s*d[2]]};
   const pipAt=(x,z)=>{const f=cs([x,0,z]),hd=cs([x,ph,z]);if(f[2]<NEAR)return null;const a=px(f),b=px(hd);return{x:a[0],y:a[1],h:a[1]-b[1]}};
@@ -3027,7 +3029,7 @@ function maskSnapshot(idx){
   const blk={};
   try{if(!ed.maskCv){ed.maskCv=document.createElement("canvas");ed.maskCv.width=W;ed.maskCv.height=H;ed.maskGl=mkRenderer(ed.maskCv)}
     if(ed.maskGl)["color","depth"].forEach(m=>{ed.maskGl.draw(m==="depth"?ed.meshClean:ed.mesh,{cam,sy:1,mode:m,near:sc.near,far:sc.far});const o=document.createElement("canvas");o.width=W;o.height=H;o.getContext("2d").drawImage(ed.maskCv,0,0);blk[m]=o})}catch(e){console.error(e)}
-  return{shot:shotsAll()[idx].name,scene:ed.it.name||"",sceneId:ed.it.id,idx,objects,pip:{x:pp[0],z:pp[1],h:ph},ground,pipAt,walkPx:walkPxS,overlay:ed.ovImg||null,blk};
+  return{shot:shotsAll()[idx].name,scene:ed.it.name||"",sceneId:ed.it.id,idx,objects,pip:{x:pp[0],z:pp[1],h:ph},ground,pipAt,walkPx:walkPxS,roadPolys,overlay:ed.ovImg||null,blk};
 }
 
 /* ---------- open and close ---------- */
@@ -3759,6 +3761,7 @@ function wkLoad(job){
   const w=job.walk&&job.walk.raw;
   if(w){WK.areas=cloneRings(w.areas);WK.holes=cloneRings(w.holes);if(job.walk.smooth!=null)M.cfg.wkSmooth=job.walk.smooth}
   else try{const s=localStorage.getItem("pipwalk:"+job.id);if(s){const j=JSON.parse(s);WK.areas=cloneRings(j.areas);WK.holes=cloneRings(j.holes);if(j.smooth!=null)M.cfg.wkSmooth=j.smooth}}catch(e){}
+  M.wkVer0=WK.ver;
 }
 function wkRecord(){const o=wkOut();return{format:o.format,size:o.size,smooth:o.smooth,areas:o.areas,holes:o.holes,raw:o.raw,godot:{width:o.godot.width,WalkArea:o.godot.WalkArea},saved:Date.now()}}
 function wkHitV(ix,iy,r){let best=null,bd=r;["areas","holes"].forEach(k=>WK[k].forEach((ring,i)=>ring.forEach((p,vi)=>{const d=Math.hypot(p[0]-ix,p[1]-iy);if(d<bd){bd=d;best={k,i,vi}}})));return best}
@@ -3928,7 +3931,7 @@ async function saveBoard(quiet){
       masks[o.id]={...rec,name:o.name,tags:o.tags,groundY:groundOf(o),depth:o.depth==null?null:o.depth,areaPx:area(o),feather:M.cfg.feather,bytes:b.size,saved:Date.now()};
       o.saved={...masks[o.id]};
     }
-    const patch={masks,updated:Date.now()};if(wkHas())patch.walk=wkRecord();else if(j.walk)patch.walk=null;await Q.update(j.qid,patch);if(wkHas())j.walk=wkRecord();M.dirty=false;refreshObj();say("Saved "+list.length+" mask"+(list.length===1?"":"s")+(wkHas()?" and the walk area":"")+" to the board.");return true;
+    const patch={masks,updated:Date.now()};if(wkHas())patch.walk=wkRecord();else if(j.walk)patch.walk=null;{const dq=Q.byId(j.qid);if(dq&&dq.walkGuess&&!dq.walkGuess.edited&&WK.ver!==M.wkVer0)patch.walkGuess={edited:true}}await Q.update(j.qid,patch);if(wkHas())j.walk=wkRecord();M.dirty=false;refreshObj();say("Saved "+list.length+" mask"+(list.length===1?"":"s")+(wkHas()?" and the walk area":"")+" to the board.");return true;
   }catch(e){say("Saving failed: "+(e&&e.message||e));return false}
 }
 /* after a decision, the next pending painting opens in the same place (the tool or the review view) */
@@ -3979,17 +3982,18 @@ async function toggleRepaint(id){const d=Q.byId(id);if(!d)return false;
 
 /* ---------- review queue ---------- */
 /* A queue entry is one candidate painting (collection "queue", one document each; a thread can write and read them):
-   title, scene, sceneId, shot, status "pending"|"accepted"|"rejected", repaint (true/false), reason {kind "reject"|"repaint", tags, note, change, at} (why it was rejected or flagged for repaint), note, painting/thumb/gallery/depth (asset ids),
+   title, scene, sceneId, shot, status "pending"|"accepted"|"rejected", repaint (true/false), reason {kind "reject"|"repaint", tags, note, change, at} (why it was rejected or flagged for repaint), walkGuess {source "sam-road", prompts, verdict "confident"|"likely"|"check", note, blockoutPathOnRoad, edited} (the walk field then holds a first-guess walk area from SAM road masks until the user edits it), note, painting/thumb/gallery/depth (asset ids),
    w, h, created, objects [{id,name,tags,flag}], masks {objectId:{asset,groundY,depth,...}} */
 const VAR={noon:{l:"Midday",r:0},depth:{l:"Depth-only 0.7",r:1},on:{l:"Colour, cobbles ON",r:2},off:{l:"Colour, cobbles OFF",r:3},example:{l:"Example / test",r:4}};
 const varOf=d=>{const m=/^wick-.+-(noon|depth|on|off)$/.exec(d.id);return m?m[1]:"example"};
 const maskN=d=>Object.keys(d.masks||{}).length,flagN=d=>(d.objects||[]).filter(o=>o.flag).length;
+const wgRank=d=>{const g=d.walkGuess;return !g?4:g.edited?3:({confident:0,likely:1,check:2}[g.verdict]??3)};
 const Q={db:null,assets:null,list:[],filter:"pending",view:"review",rev:null,vf:"all",sort:"variant",
   byId(id){return this.list.find(d=>d.id===id)},
   inVar(d){return this.vf==="all"||varOf(d)===this.vf},
   sorted(){const nm=d=>(d.scene||d.title||d.id).toLowerCase(),rk=d=>VAR[varOf(d)].r,sr={pending:0,rejected:1,accepted:2},cr=(a,b)=>(a.created||0)-(b.created||0);
     const f={variant:(a,b)=>rk(a)-rk(b)||nm(a).localeCompare(nm(b))||cr(a,b),scene:(a,b)=>nm(a).localeCompare(nm(b))||rk(a)-rk(b)||cr(a,b),masks:(a,b)=>maskN(a)-maskN(b)||rk(a)-rk(b)||nm(a).localeCompare(nm(b)),
-      status:(a,b)=>sr[this.statusOf(a)]-sr[this.statusOf(b)]||rk(a)-rk(b)||nm(a).localeCompare(nm(b)),new:(a,b)=>-cr(a,b)}[this.sort]||cr;
+      status:(a,b)=>sr[this.statusOf(a)]-sr[this.statusOf(b)]||rk(a)-rk(b)||nm(a).localeCompare(nm(b)),new:(a,b)=>-cr(a,b),walkg:(a,b)=>wgRank(a)-wgRank(b)||rk(a)-rk(b)||nm(a).localeCompare(nm(b))}[this.sort]||cr;
     return this.list.slice().sort(f)},
   statusOf(d){return d.status==="accepted"||d.status==="rejected"?d.status:"pending"},
   shown(){const f=this.filter;return this.sorted().filter(d=>this.inVar(d)&&(f==="all"||(f==="repaint"?d.repaint:this.statusOf(d)===f)))},
@@ -4017,6 +4021,7 @@ function sceneOptions(sel){
   return`<option value="">No blockout</option>`+scenes.map(s=>`<option value="${esc(s.id)}"${s.id===sel?" selected":""}>${esc(s.name||"scene")}</option>`).join("");
 }
 const stOf=d=>Q.statusOf(d);
+const wgChip=d=>{const g=d.walkGuess;if(!g)return"";const v=g.edited?"edited":g.verdict||"guess",c={confident:"#2e8b57",likely:"#3a7ca5",check:"#c47f17",edited:"#6b7a88",guess:"#6b7a88"}[v],t={confident:"walk: confident",likely:"walk: looks right",check:"walk: check",edited:"walk: edited",guess:"walk: guess"}[v];return`<span class="vchip" style="background:${c}" title="${esc((g.edited?"You changed it. ":"")+(g.note||"")+" (walk area from SAM road masks, editable with the Walk area tool)")}">${t}</span>`};
 function renderQ(){
   const cnt=s=>Q.list.filter(d=>stOf(d)===s&&Q.inVar(d)).length,np=Q.list.filter(d=>stOf(d)==="pending").length,npv=cnt("pending");
   try{$$("#qCount").textContent=np?String(np):"";$$("#rqN1").textContent=npv;$$("#rqN2").textContent=cnt("accepted");$$("#rqN3").textContent=cnt("rejected");$$("#rqN4").textContent=Q.list.filter(d=>d.repaint&&Q.inVar(d)).length}catch(e){}
@@ -4031,7 +4036,7 @@ function renderQ(){
   $$("#rqGrid").innerHTML=L.map(d=>{const nm=Object.keys(d.masks||{}).length,st=stOf(d);return`<div class="rqc" data-id="${esc(d.id)}">
    <div style="position:relative"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt="${esc(d.title)}" data-act="review"><span class="qlight ${st}" title="${st}"></span>${d.repaint?`<span class="qrep">repaint</span>`:""}</div>
    <div class="in"><div class="row"><h3 style="flex:1">${esc(d.title||d.id)}</h3><span class="chip ${st}">${st}</span></div>
-   <div class="row" style="font-size:12px;color:var(--muted)"><span class="vchip ${varOf(d)}">${VAR[varOf(d)].l}</span>${nm} mask${nm===1?"":"s"}${flagN(d)?", "+flagN(d)+" flagged":""}${d.scene?" · "+esc(d.scene):""}</div>
+   <div class="row" style="font-size:12px;color:var(--muted)"><span class="vchip ${varOf(d)}">${VAR[varOf(d)].l}</span>${nm} mask${nm===1?"":"s"}${flagN(d)?", "+flagN(d)+" flagged":""}${d.scene?" · "+esc(d.scene):""} ${wgChip(d)}</div>
    ${reasonText(d)?`<div class="rsnShow" title="Reason">${esc(reasonText(d))}</div>`:""}
    <div class="row"><select data-act="scene" title="Blockout scene: gives silhouettes, and the scene card shows this painting">${sceneOptions(d.sceneId)}</select></div>
    <div class="row"><input data-act="note" placeholder="Note" value="${esc(d.note||"")}"></div>
@@ -4039,13 +4044,13 @@ function renderQ(){
 }
 function renderRev(L){
   if(!L.find(d=>d.id===Q.rev))Q.rev=L[0]?L[0].id:null;
-  const lst=$$("#rqRevList"),st0=lst.scrollTop;lst.innerHTML=L.map(d=>{const v=varOf(d),nm=maskN(d),fl=flagN(d),st=stOf(d);return`<div class="it${d.id===Q.rev?" on":""}" data-rid="${esc(d.id)}" title="${esc((d.title||d.id)+" ("+d.id+")")}"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt=""><div class="txt"><b>${esc(d.title||d.id)}</b><span class="mt"><span class="vchip ${v}">${VAR[v].l}</span></span><span class="mt"><span class="qlight ${st}"></span><span>${st}</span><span>·</span><span${nm?"":' style="opacity:.7"'}>${nm} mask${nm===1?"":"s"}${fl?", "+fl+" flagged":""}</span>${d.repaint?'<span class="vchip" style="background:#6d4fc4">repaint</span>':""}</span>${reasonText(d)?`<span class="mt rsnShow">${esc(reasonText(d))}</span>`:""}</div></div>`}).join("");
+  const lst=$$("#rqRevList"),st0=lst.scrollTop;lst.innerHTML=L.map(d=>{const v=varOf(d),nm=maskN(d),fl=flagN(d),st=stOf(d);return`<div class="it${d.id===Q.rev?" on":""}" data-rid="${esc(d.id)}" title="${esc((d.title||d.id)+" ("+d.id+")")}"><img src="${esc(urlOf(d,"thumb")||urlOf(d,"painting"))}" alt=""><div class="txt"><b>${esc(d.title||d.id)}</b><span class="mt"><span class="vchip ${v}">${VAR[v].l}</span></span><span class="mt"><span class="qlight ${st}"></span><span>${st}</span><span>·</span><span${nm?"":' style="opacity:.7"'}>${nm} mask${nm===1?"":"s"}${fl?", "+fl+" flagged":""}</span>${d.repaint?'<span class="vchip" style="background:#6d4fc4">repaint</span>':""}${wgChip(d)}</span>${reasonText(d)?`<span class="mt rsnShow">${esc(reasonText(d))}</span>`:""}</div></div>`}).join("");
   lst.scrollTop=st0;const sel=lst.querySelector(".it.on");if(sel)sel.scrollIntoView({block:"nearest"});
   const d=Q.byId(Q.rev),box=$$("#rqRevMain");if(!d||!L.length){box.innerHTML="";return}
   const nm=Object.keys(d.masks||{}).length,st=stOf(d),i=L.findIndex(x=>x.id===d.id);
   const keep=document.activeElement&&document.activeElement.id==="rqRevNote";
   if(keep&&box.dataset.id===d.id)return;box.dataset.id=d.id;
-  box.innerHTML=`<div class="row"><h3 style="margin:0;font-family:var(--font-d)">${esc(d.title||d.id)}</h3><span class="chip ${st}">${st}</span>${d.repaint?`<span class="chip" style="background:#6d4fc4">repaint</span>`:""}<span style="color:var(--muted);font-size:12px">${i+1} of ${L.length} · ${nm} mask${nm===1?"":"s"}${d.scene?" · "+esc(d.scene):""}</span></div>
+  box.innerHTML=`<div class="row"><h3 style="margin:0;font-family:var(--font-d)">${esc(d.title||d.id)}</h3><span class="chip ${st}">${st}</span>${d.repaint?`<span class="chip" style="background:#6d4fc4">repaint</span>`:""}${wgChip(d)}<span style="color:var(--muted);font-size:12px">${i+1} of ${L.length} · ${nm} mask${nm===1?"":"s"}${d.scene?" · "+esc(d.scene):""}</span></div>
    ${reasonText(d)?`<div class="rsnShow" style="font-size:13px"><b>Reason:</b> ${esc(reasonText(d))}</div>`:""}
    <img src="${esc(urlOf(d,"painting")||urlOf(d,"thumb"))}" alt="${esc(d.title)}">
    <div class="row"><button class="mb pri" data-ra="open" title="Enter">Fix with the wand</button><button class="mb" data-ra="accept" title="A">Accept</button><button class="mb" data-ra="reject" title="R">Reject</button><button class="mb${d.repaint?" on":""}" data-ra="repaint" title="F">Repaint</button><button class="mb" data-ra="prev" title="Left arrow">‹ Previous</button><button class="mb" data-ra="next" title="Right arrow">Next ›</button></div>
@@ -4115,7 +4120,7 @@ renderQ();
 
 /* the editor's own button, and tests */
 const eb=$$("#bedMasks");if(eb)eb.onclick=()=>{const it=BED.state&&BED.state.it;if(!it)return;const snapshot=BED.maskSnapshot();open({id:"scene-"+it.id,title:(it.name||"scene"),scene:it.name||"",shotName:snapshot.shot,snapshot,src:null})};
-window.MSK={hideStats,hideInfo,pipZone,objectCut,growEdges,open,close:closeTool,state:M,Q,wandSel,snapEdges,setPainting,setDepth,act,select,maskPng,manifestOf,zip,openCand,dist,fillHoles,dilate,erode,setTool,pipFront:frontCv};
+window.MSK={wkAct,walkRecord:wkRecord,hideStats,hideInfo,pipZone,objectCut,growEdges,open,close:closeTool,state:M,Q,wandSel,snapEdges,setPainting,setDepth,act,select,maskPng,manifestOf,zip,openCand,dist,fillHoles,dilate,erode,setTool,pipFront:frontCv};
 })();
 })();
 </script>
