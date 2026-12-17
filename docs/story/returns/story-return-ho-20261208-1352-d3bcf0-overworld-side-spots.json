@@ -477,7 +477,7 @@
         "name": "The Skimming Pool",
         "kind": "place",
         "within": "monarchs_wallow_village",
-        "body": "The Skimming Pool. A reed path off the road just outside Wickwater, before the first lamp post (A1). Kind: Fun (stone skimming). Reward: The Lucky Flat Stone (Relic). Stamp: Plop. A gentle first spot: the first stamp post and the stack of blank cards are here. See [[wallow_stamps]].",
+        "body": "The Skimming Pool. A reed path off the road just outside Wickwater, before the first lamp post (A1). Kind: Fun (stone skimming). Reward: The Lucky Flat Stone (Keepsake). Stamp: Plop. A gentle first spot: the first stamp post and the stack of blank cards are here. See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -740,7 +740,7 @@
         "name": "The Lily Choir",
         "kind": "place",
         "within": "road_h1_h2",
-        "body": "The Lily Choir. The lily flats on the pond side of the fork, reached from the signpost island (A2). Kind: Fun (frog duet). Reward: Three reed-cakes (Snack). Stamp: Ribbit. Mr Throatley hosts the duet stand. Home of the \"I WROTE that!\" gag (THE-132). See [[wallow_stamps]].",
+        "body": "The Lily Choir. The lily flats on the pond side of the fork, reached from the signpost island (A2). Kind: Fun (frog duet). Reward: Three reed-cakes (Item (heal)). Stamp: Ribbit. Mr Throatley hosts the duet stand. Home of the \"I WROTE that!\" gag (THE-132). See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -853,7 +853,7 @@
         "name": "The Wreck and the Nest",
         "kind": "place",
         "within": "road_h1_h2",
-        "body": "The Wreck and the Nest. A ship lying in the reeds off the tide-flat side of the road (A3 to A4), with the nest tree a short way along. Kind: Loot. Reward: The Nest Spoon (Relic). Stamp: Miles from the Sea. Spoons among the relics (THE-135). The hold inside the wreck stays a hint-only sight with no stamp and no reward. See [[wallow_stamps]], [[junk_relics]].",
+        "body": "The Wreck and the Nest. A ship lying in the reeds off the tide-flat side of the road (A3 to A4), with the nest tree a short way along. Kind: Loot. Reward: The Nest Spoon (Keepsake). Stamp: Miles from the Sea. Spoons among the relics (THE-135). The hold inside the wreck stays a hint-only sight with no stamp and no reward. See [[wallow_stamps]], [[junk_relics]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -1149,7 +1149,7 @@
         "name": "The Reed Pipes",
         "kind": "place",
         "within": "stilt_village",
-        "body": "The Reed Pipes. A line of tall reed posts on the tide flats just before Tidesend (past A4). Kind: Fun (fart flight). Reward: The Flight Marshal's Pennant (Charm). Stamp: Parp. Farts are a purely good thing (DECISIONS, 2026-12-16): the marshal approves of them, officially. See [[wallow_stamps]].",
+        "body": "The Reed Pipes. A line of tall reed posts on the tide flats just before Tidesend (past A4). Kind: Fun (fart flight). Reward: The Flight Marshal's Pennant (Keepsake). Stamp: Parp. Farts are a purely good thing (DECISIONS, 2026-12-16): the marshal approves of them, officially. See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -1259,7 +1259,7 @@
         "name": "The Fairy Ring",
         "kind": "place",
         "within": "road_h2_h3",
-        "body": "The Fairy Ring. A ring of red mushrooms in the grass at the edge of the orchard, just past mud to grass (B2). Kind: Fun (mushroom snake). Reward: The Ring-Cap Brooch (Charm). Stamp: Ring of Red. No NPC and no explanation: the shrooms never explain themselves. The mock-up collects ice creams, which clashes with the Pip 2 ice cream rule; see the open question. See [[wallow_stamps]].",
+        "body": "The Fairy Ring. A ring of red mushrooms in the grass at the edge of the orchard, just past mud to grass (B2). Kind: Fun (mushroom snake). Reward: The Ring-Cap Brooch (Keepsake). Stamp: Ring of Red. No NPC and no explanation: the shrooms never explain themselves. The mock-up collects ice creams, which clashes with the Pip 2 ice cream rule; see the open question. See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -1369,7 +1369,7 @@
         "name": "The Press House",
         "kind": "place",
         "within": "road_h2_h3",
-        "body": "The Press House. The old cider press in the orchard, a short way off the road after the sliding terraces' foot (B2 to B3). Kind: Folk. Reward: A flask of press juice (Snack). Stamp: Fruit Stack. Home of the fruit stack (THE-125) and the \"PLEASE DO NOT BITE THE DEER\" sign (THE-132), both proposals. See the open question about Lantern Market. See [[wallow_stamps]], [[the_outer_gardens]].",
+        "body": "The Press House. The old cider press in the orchard, a short way off the road after the sliding terraces' foot (B2 to B3). Kind: Folk. Reward: A flask of press juice (Item (gas)). Stamp: Fruit Stack. Home of the fruit stack (THE-125) and the \"PLEASE DO NOT BITE THE DEER\" sign (THE-132), both proposals. See the open question about Lantern Market. See [[wallow_stamps]], [[the_outer_gardens]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -1482,7 +1482,7 @@
         "name": "The Marrow House",
         "kind": "place",
         "within": "road_h2_h3",
-        "body": "The Marrow House. A vegetable patch off the road before the grey tunnel (B3 to B4). Kind: Fun (symbol sudoku) and folk. Reward: The Nine-Seed Charm (Charm). Stamp: Nine of Everything. The riddling hermit. The puzzle is the symbol sudoku mock-up. She may call Pip \"Pippin\", an existing but unused nickname (THE-134). See [[wallow_stamps]].",
+        "body": "The Marrow House. A vegetable patch off the road before the grey tunnel (B3 to B4). Kind: Fun (symbol sudoku) and folk. Reward: The Nine-Seed Charm (Keepsake). Stamp: Nine of Everything. The riddling hermit. The puzzle is the symbol sudoku mock-up. She may call Pip \"Pippin\", an existing but unused nickname (THE-134). See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -1595,7 +1595,7 @@
         "name": "The Cart Aloft",
         "kind": "place",
         "within": "road_h2_h3",
-        "body": "The Cart Aloft. A clearing of overgrown stalks well off the road, after the sliding terraces (B3). Kind: Challenge (the one lair). Reward: The Stalk-Lifted Linchpin (Charm (the stretch's best)). Stamp: Cart Aloft. The murk overgrowth arena. The only optional fight. How it plays is a combat question, still open. Says nothing about who is behind the murk. See [[wallow_stamps]].",
+        "body": "The Cart Aloft. A clearing of overgrown stalks well off the road, after the sliding terraces (B3). Kind: Challenge (the one lair). Reward: The Stalk-Lifted Linchpin (Keepsake (the stretch's best)). Stamp: Cart Aloft. The murk overgrowth arena. The only optional fight. How it plays is a combat question, still open. Says nothing about who is behind the murk. See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -1821,7 +1821,7 @@
         "name": "The Slate Cairns",
         "kind": "place",
         "within": "road_h3_h4",
-        "body": "The Slate Cairns. A slate outcrop beside the road down (C1), with the cairns on the left. Kind: Lore. Reward: The Cairn Stone (Charm). Stamp: One More Stone. Hearsay only: nobody here says what is at the bottom, and nothing about the murk is confirmed. See [[wallow_stamps]], [[lowmere]].",
+        "body": "The Slate Cairns. A slate outcrop beside the road down (C1), with the cairns on the left. Kind: Lore. Reward: The Cairn Stone (Keepsake). Stamp: One More Stone. Hearsay only: nobody here says what is at the bottom, and nothing about the murk is confirmed. See [[wallow_stamps]], [[lowmere]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -1970,7 +1970,7 @@
         "name": "The Postsnail",
         "kind": "place",
         "within": "road_h3_h4",
-        "body": "The Postsnail. On the downhill road between the swirl meadow (C2) and the rim, off to the right. Kind: Folk. Reward: A stopped pocket-watch (Relic). Stamp: Delivered, Eventually. Snails are quicker downhill. The parcel's address is a claim, not a fact. See [[wallow_stamps]].",
+        "body": "The Postsnail. On the downhill road between the swirl meadow (C2) and the rim, off to the right. Kind: Folk. Reward: A stopped pocket-watch (Keepsake). Stamp: Delivered, Eventually. Snails are quicker downhill. The parcel's address is a claim, not a fact. See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -2080,7 +2080,7 @@
         "name": "The Beached Skiff",
         "kind": "place",
         "within": "road_h3_h4",
-        "body": "The Beached Skiff. A dead reed bed in a dry hollow, to the left of the swirl meadow path (C2). Kind: Loot. Reward: The Oar-Pin (Charm (rare)). Stamp: High and Dry. Everything drains here, so the boat is stranded. The cache under the stern is the hidden cache. See [[wallow_stamps]].",
+        "body": "The Beached Skiff. A dead reed bed in a dry hollow, to the left of the swirl meadow path (C2). Kind: Loot. Reward: The Oar-Pin (Keepsake (rare)). Stamp: High and Dry. Everything drains here, so the boat is stranded. The cache under the stern is the hidden cache. See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -2863,10 +2863,10 @@
       "type": "loose",
       "id": "ss_q_rewards",
       "data": {
-        "title": "What do the rewards do?",
+        "title": "Which item does each item reward give, and how big?",
         "kind": "question",
         "game": "pip_2",
-        "body": "The list names reward kinds (snack, relic, charm, lore page, postcard, stamp) and tiers, not effects. Which of these exist in Pip 2, whether anything heals, and what a charm does is a game-systems question nothing has settled.",
+        "body": "The battle design proposal (docs/plans/battle-design.md, section 3) says items from side spots are heal, gas, cure or Light, and keepsakes are collectables with no stats, with no gear. Here the two item rewards are tagged heal (reed-cakes) and gas (press juice), and every other reward is a keepsake, a lore page or a postcard. Sizes by tier, and whether keepsakes get a collection screen, are not set.",
         "links": [
           "wallow_stamps"
         ],
@@ -2882,7 +2882,7 @@
         "title": "What does a full stamp card give?",
         "kind": "question",
         "game": "pip_2",
-        "body": "Options: a charm and a small Committee ceremony scene, a look-only item for Pip, or a secret sixteenth spot that only a full card opens. Recommended: the charm and ceremony.",
+        "body": "Options: a rare keepsake and a small Committee ceremony scene, a look-only item for Pip, or a secret sixteenth spot that only a full card opens. Recommended: the keepsake and ceremony.",
         "links": [
           "wallow_stamps"
         ],
@@ -2962,7 +2962,7 @@
         "title": "What lives in the lair and how is it fought?",
         "kind": "question",
         "game": "pip_2",
-        "body": "The Cart Aloft is the one optional tougher fight (a murk overgrowth arena). The enemy, its moves and its reward scale depend on combat design, which is still open.",
+        "body": "The Cart Aloft is the one optional tougher fight (a murk overgrowth arena). The foe group and its moves belong to the foe roster (THE-150); the aftermath scene is written, the fight is not.",
         "links": [
           "wallow_stamps"
         ],
