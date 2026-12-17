@@ -1,0 +1,18 @@
+# Backticked paths that deliberately don't exist, so tools/docs/check_links.py skips them.
+# One path per line, exactly as written in the doc (a trailing slash is ignored). `#` starts a comment.
+# Add a line only when the doc is right to name a missing path; otherwise fix the doc.
+
+# Old names and retired tools, named to say they are gone
+docs/PIP_RIG.md              # old project's rig doc, now docs/recipes/pip-rig.md
+PIP_RIG.md
+tools/depth/layers.py        # retired tool, replaced by the SAM + depth route
+
+# Examples and placeholders
+scenes/x.tscn
+brief-pip-2.md               # Story Room download names (the app is not in this repo)
+story-pip-2.md
+shots-pip-ff7-m1.md
+
+# Throwaway or not-yet-existing
+tools/_probe/                # scratch folder for probe scenes, deleted after each run
+GEMINI.md                    # a file Antigravity would read; we deliberately don't add one
