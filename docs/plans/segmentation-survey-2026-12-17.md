@@ -15,7 +15,7 @@ Evidence that shaped the shortlist:
 - Not tested here, worth knowing: SAM 3 Agent (a vision-language model plans prompts, [guide](https://www.mintlify.com/facebookresearch/sam3/guides/agent)), Qwen3-VL boxes into SAM, Florence-2, SAM-HQ, Mask2Former/OneFormer (ADE20K, fixed classes), YOLOE (natural-image trained), EVF-SAM, CLIPSeg (coarse masks), Entity/CropFormer (non-commercial licence).
 
 ## The bench
-Script `tools/segment/bench/bench.py` (+ `gt.json`, `pod_run.sh`, `dump_sam3.py`, `precision.py`). Three midday paintings from the `wick-<scene>-noon` queue entries: Market Square, Old Willow, Toads' Gate. **Ground truth is 41 objects I marked by eye** (boxes in 1344x768 painting px): the blockout's flagged boxes drift off the painted objects (the "tree" box in Old Willow sits on a painted mill, the "bushes" are stone planters), so they could not be used. One noun list for every text tool (19 nouns: house, building, market stall, crate, wooden box, barrel, lamp post, fence, wall, fountain, statue, tree, bench, planter, stump, signboard, pillar, rock, bush), no per-scene tuning.
+Scripts in `tools/segment/bench/`: `bench.py` (+ `gt.json`, `pod_run.sh`), `dump_sam3.py`, `precision.py`, `filter_masks.py`. `filter_masks.py` reads a `queue3.json` of `{scene: {walk, objects}}` taken from the review queue entries. Three midday paintings from the `wick-<scene>-noon` queue entries: Market Square, Old Willow, Toads' Gate. **Ground truth is 41 objects I marked by eye** (boxes in 1344x768 painting px): the blockout's flagged boxes drift off the painted objects (the "tree" box in Old Willow sits on a painted mill, the "bushes" are stone planters), so they could not be used. One noun list for every text tool (19 nouns: house, building, market stall, crate, wooden box, barrel, lamp post, fence, wall, fountain, statue, tree, bench, planter, stump, signboard, pillar, rock, bush), no per-scene tuning.
 
 An object counts as found when some mask's bounding box overlaps its box with IoU 0.5 or more. "Right label" also needs the prompt word to fit the object. Models: `jetjodh/sam3` (an ungated Hugging Face-format copy of `facebook/sam3`, which is gated), SAM 2.1 large, Grounding DINO base, OWLv2 base. RTX PRO 4000 Blackwell, about 10 minutes.
 
@@ -48,16 +48,37 @@ Recall is easy at a low threshold; picking the right masks is not. From a per-ma
 
 Most "extras" are real painted things I did not mark (the tree line, kerbs, left-hand houses in Toads' Gate), which is fine for hiding Pip. Some are not: the generic words `wall` and `rock` also cover the stone path and road kerbs (`segmentation-bench/sam3_text_thr035_green_matches_red_extras.png`: green matches a marked object, red is everything else). A path mask would hide Pip walking on it.
 
+## The mask filter (built the same day, `filter_masks.py`)
+It runs on the per-mask dump (`dump_sam3.py`: SAM 3 text, every noun, confidence 0.2 and up, free on CPU, about 25 s a noun) and applies four rules: a confidence cut, a noun list, dropping masks that lie in the road, and merging duplicate boxes. Same 41 marked objects, same three scenes, nothing re-run on a pod:
+
+| Rules | Found of 41 | Masks kept |
+|---|---|---|
+| Confidence 0.3 only (all 19 nouns) | 40 | 326 |
+| + drop masks inside the walk area (over 80%; over 35% for `wall`, `rock`, `bush`, `stump`) | 40 | 285 |
+| + nouns from the blockout's object kinds only | 32 | 158 |
+| + blockout kinds plus generic props (bench, planter, stump, signboard, statue, pillar, crate) | **39** | **171** |
+| the same at confidence 0.35 | 38 | 147 |
+| the same at 0.4 | 38 | 127 |
+| Keep only masks touching the walk area grown up by Pip's height (SAM road as walk area) | 25 | 87 |
+
+What each rule did:
+- **Road rule works.** It removed the path-paver and kerb masks (326 to 285) with no loss of found objects. In the final sheet (`segmentation-bench/filter_final_blockoutplus_thr035.png`) the path in Toads' Gate and the roads in Market Square carry no masks.
+- **Blockout kinds alone are too narrow** (32/41): the painter adds benches, a signboard, a statue and a mill the blockout doesn't have. Adding a short list of generic props brings it back to 39 with fewer masks than the full word list. Words the blockout lacks but the painting shows are the cost of per-scene lists.
+- **Pip-height zone rule does not work with the SAM road as the walk area** (25/41). That walk area covers visible ground only: in Old Willow and Toads' Gate it is just the dirt path, so lawn objects fail, and ground hidden behind an object is never in it, which is exactly where an object hides Pip. Use the zone rule only with a walk area that includes hidden ground (the blockout's or a hand-drawn one), as the review list's "Pip zone" does.
+- **What is left is almost all real.** In the final sheet the red (not matching a marked object) is the big left-hand houses in Toads' Gate, side hedges and a post under the mill. Market Square keeps 25 masks, 19 of them marked objects. The tree line, kerbs and path are gone.
+
 ## Recommendation
-1. Use SAM 3 text through the transformers library with a **confidence of 0.3**, not through the TBG node, and take one noun per prompt. Run the noun list from the scene's blockout object kinds (plus `building` for flat houses) rather than a fixed 19 words.
-2. **Subtract the road.** Run `road`, `path`, `paving` once (the walk-area scripts already do) and drop any object mask that mostly lies inside it. Keep only masks whose footprint touches the Pip-height strip above the walk area (the review list already has this filter).
-3. Merge duplicates per noun by box NMS (0.7). Optionally add Grounding DINO plus SAM 2.1 as a second opinion for large clusters and take the union.
-4. Skip tiling, OWLv2 and automatic masks.
-5. Open: judge mask quality, not just position, by pixel masks; the bench scores bounding boxes, and mask shape was checked only by eye on the sheets.
+1. Use SAM 3 text through the transformers library, not the TBG node, one noun per prompt, **confidence 0.3 to 0.35**.
+2. Nouns: the blockout's object kinds plus the generic props above; keep `building` for flat houses.
+3. Drop masks inside the road (walk area) and merge duplicate boxes (`filter_masks.py` does both).
+4. Optional second opinion for large house clusters: Grounding DINO plus SAM 2.1, take the union.
+5. Skip tiling, OWLv2 and automatic masks. Do not use the walk-area zone rule until the walk area includes hidden ground.
+6. Next step if wanted: write the kept masks into the queue entries in the same form as the mask tool (8-bit grey PNG per object), so they show up as candidate masks to accept or reject.
 
 ## Doubts
 - Ground truth is my reading of three paintings in one region and style. A second region (Tidesend bayou, Tendwell) could behave differently.
-- Bounding-box IoU is lenient on shape; two masks of the same box score alike.
+- Bounding-box IoU is lenient on shape; two masks of the same box score alike. Mask shape was checked only by eye on the sheets.
+- The filter rules were tuned on the same three scenes they are scored on, so 39/41 is optimistic. A fourth scene from another region is the fair test.
 - `jetjodh/sam3` is a third-party copy of Meta's weights. It loaded and behaved as expected, but its hash could not be checked against the gated original.
 - SAM 3 example-box prompts (find all crates like this one) were not tried. They are the next cheap thing if some prop type still fails.
 
