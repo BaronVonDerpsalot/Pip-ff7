@@ -1,0 +1,19 @@
+{
+ "name": "The Clog",
+ "foes": [
+  "the_clog_p8"
+ ],
+ "can_run": false,
+ "backdrop": "hub2",
+ "par": 8,
+ "kind": "set_piece",
+ "waypoint": "tidesend_clog",
+ "scenes": [
+  "Sluice Works:d1"
+ ],
+ "sets": [
+  "tidesend_done"
+ ],
+ "set_piece": "the_clog",
+ "backdrop_painted": "battle_hub2_c"
+}

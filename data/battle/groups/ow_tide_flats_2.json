@@ -1,0 +1,12 @@
+{
+ "name": "Blob and licker",
+ "foes": [
+  "murk_blob_p8",
+  "stilt_licker_p8"
+ ],
+ "can_run": true,
+ "par": 8,
+ "kind": "overworld",
+ "biome": "tide_flats",
+ "weight": 3
+}

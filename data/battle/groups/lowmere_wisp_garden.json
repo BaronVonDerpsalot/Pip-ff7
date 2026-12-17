@@ -1,0 +1,16 @@
+{
+ "name": "Tendwell's wisp",
+ "foes": [
+  "villager_wisp_tendwell_p14"
+ ],
+ "can_run": true,
+ "backdrop": "hub3",
+ "par": 14,
+ "kind": "optional_wisp",
+ "waypoint": "lowmere_general",
+ "optional": true,
+ "proposed": true,
+ "scenes": [
+  "Smoke Basin:c2"
+ ]
+}

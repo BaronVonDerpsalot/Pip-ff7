@@ -1,0 +1,18 @@
+{
+ "name": "Glasshouse Row, the far door",
+ "foes": [
+  "overgrown_vine_thing_p11",
+  "spore_puff_p11",
+  "spore_puff_p11"
+ ],
+ "can_run": true,
+ "backdrop": "hub3",
+ "par": 11,
+ "kind": "monster_tail",
+ "waypoint": "tendwell_glass",
+ "scenes": [
+  "Glasshouse Row:a3"
+ ],
+ "tail": "glasshouse_row",
+ "item": "lolly_cap"
+}

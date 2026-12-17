@@ -1,0 +1,77 @@
+{
+ "name": "Gnarled fungus thing",
+ "tags": [
+  "fungus"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+ },
+ "size": {
+  "height": 1.2,
+  "scale": 1.4,
+  "frame": 400
+ },
+ "hp": 84,
+ "atb": 4.54,
+ "atb_angry": 3.4,
+ "angry_at": 0.4,
+ "sleep_resist": 0.7,
+ "moves": [
+  {
+   "name": "Mycelium lash",
+   "hit": 0.88,
+   "weight": 4,
+   "kind": "lunge",
+   "dmg": [
+    21,
+    27
+   ]
+  },
+  {
+   "name": "Creeping rot",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "spit",
+   "reach": 80,
+   "effect": "stinky",
+   "chance": 0.8,
+   "dmg": [
+    13,
+    17
+   ]
+  },
+  {
+   "name": "Regrow",
+   "hit": 1.0,
+   "weight": 2,
+   "kind": "cast",
+   "dmg": [
+    0,
+    0
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 49,
+  "pebbles": 20,
+  "drops": [
+   [
+    "berry",
+    0.5
+   ],
+   [
+    "Grey tuft",
+    0.8
+   ]
+  ]
+ },
+ "intro": "Something grey and furred hauls itself out of the dark.",
+ "blurb": "The light-hating fungus's relative. It grows in the dark and shrinks in Firefly's light.",
+ "generated": {
+  "archetype": "fungus_thing",
+  "par": 11,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

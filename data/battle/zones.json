@@ -1,0 +1,185 @@
+{
+ "_note": "Overworld random encounters by biome (THE-151, THE-145), generated from encounters.json. Biome ids and danger are in scaling.json. Each entry is a group id and a weight.",
+ "biomes": {
+  "wickwater_meadow": {
+   "stretch": "around Wickwater",
+   "danger": 1,
+   "par": 3,
+   "encounters": [
+    {
+     "group": "ow_wickwater_meadow_1",
+     "weight": 4
+    },
+    {
+     "group": "ow_wickwater_meadow_2",
+     "weight": 3
+    },
+    {
+     "group": "ow_wickwater_meadow_3",
+     "weight": 2
+    }
+   ]
+  },
+  "reed_marsh": {
+   "stretch": "A, early",
+   "danger": 1,
+   "par": 6,
+   "encounters": [
+    {
+     "group": "ow_reed_marsh_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_reed_marsh_2",
+     "weight": 2
+    },
+    {
+     "group": "ow_reed_marsh_3",
+     "weight": 2
+    }
+   ]
+  },
+  "tide_flats": {
+   "stretch": "A, late",
+   "danger": 2,
+   "par": 8,
+   "encounters": [
+    {
+     "group": "ow_tide_flats_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_tide_flats_2",
+     "weight": 3
+    },
+    {
+     "group": "ow_tide_flats_3",
+     "weight": 2
+    }
+   ]
+  },
+  "cypress_water": {
+   "stretch": "around Tidesend",
+   "danger": 2,
+   "par": 8,
+   "encounters": [
+    {
+     "group": "ow_cypress_water_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_cypress_water_2",
+     "weight": 2
+    },
+    {
+     "group": "ow_cypress_water_3",
+     "weight": 2
+    }
+   ]
+  },
+  "mud_grass": {
+   "stretch": "B, early",
+   "danger": 2,
+   "par": 10,
+   "encounters": [
+    {
+     "group": "ow_mud_grass_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_mud_grass_2",
+     "weight": 2
+    },
+    {
+     "group": "ow_mud_grass_3",
+     "weight": 2
+    }
+   ]
+  },
+  "terraces": {
+   "stretch": "B, late",
+   "danger": 3,
+   "par": 11,
+   "encounters": [
+    {
+     "group": "ow_terraces_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_terraces_2",
+     "weight": 2
+    },
+    {
+     "group": "ow_terraces_3",
+     "weight": 2
+    }
+   ]
+  },
+  "hedgerow_orchard": {
+   "stretch": "around Tendwell",
+   "danger": 3,
+   "par": 11,
+   "encounters": [
+    {
+     "group": "ow_hedgerow_orchard_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_hedgerow_orchard_2",
+     "weight": 3
+    },
+    {
+     "group": "ow_hedgerow_orchard_3",
+     "weight": 2
+    }
+   ]
+  },
+  "swirl_meadow": {
+   "stretch": "C, early",
+   "danger": 3,
+   "par": 13,
+   "encounters": [
+    {
+     "group": "ow_swirl_meadow_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_swirl_meadow_2",
+     "weight": 3
+    },
+    {
+     "group": "ow_swirl_meadow_3",
+     "weight": 2
+    }
+   ]
+  },
+  "dead_reed_slate": {
+   "stretch": "C, late",
+   "danger": 4,
+   "par": 14,
+   "encounters": [
+    {
+     "group": "ow_dead_reed_slate_1",
+     "weight": 3
+    },
+    {
+     "group": "ow_dead_reed_slate_2",
+     "weight": 2
+    },
+    {
+     "group": "ow_dead_reed_slate_3",
+     "weight": 2
+    },
+    {
+     "group": "ow_dead_reed_slate_4",
+     "weight": 2
+    }
+   ]
+  }
+ },
+ "lairs": {
+  "A": "lair_a",
+  "B": "lair_b",
+  "C": "lair_c"
+ }
+}

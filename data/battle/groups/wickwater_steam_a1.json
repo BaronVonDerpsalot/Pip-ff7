@@ -1,0 +1,15 @@
+{
+ "name": "Steam Baths, first cloud",
+ "foes": [
+  "murk_blob_p3"
+ ],
+ "can_run": true,
+ "backdrop": "village",
+ "par": 3,
+ "kind": "monster_tail",
+ "waypoint": "wickwater_tail",
+ "scenes": [
+  "Steam Baths:a1"
+ ],
+ "tail": "steam_baths"
+}

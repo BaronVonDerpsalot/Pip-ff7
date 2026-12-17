@@ -1,0 +1,16 @@
+{
+ "name": "The Wilt, the path in",
+ "foes": [
+  "fungus_thing_p11"
+ ],
+ "can_run": true,
+ "backdrop": "hub3",
+ "par": 11,
+ "kind": "monster_tail",
+ "waypoint": "tendwell_wilt",
+ "scenes": [
+  "The Wilt:a1"
+ ],
+ "tail": "wilt_path",
+ "backdrop_painted": "battle_hub3_c"
+}

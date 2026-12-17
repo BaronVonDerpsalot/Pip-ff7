@@ -1,0 +1,78 @@
+{
+ "name": "Gnarled overgrown vine",
+ "tags": [
+  "plant"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+ },
+ "size": {
+  "height": 1.1,
+  "scale": 1.4,
+  "frame": 400
+ },
+ "hp": 77,
+ "atb": 4.37,
+ "atb_angry": 3.28,
+ "angry_at": 0.4,
+ "sleep_resist": 0.5,
+ "moves": [
+  {
+   "name": "Lash",
+   "hit": 0.9,
+   "weight": 4,
+   "kind": "lunge",
+   "dmg": [
+    15,
+    20
+   ]
+  },
+  {
+   "name": "Tangle",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "cast",
+   "effect": "murky",
+   "chance": 1.0,
+   "dmg": [
+    7,
+    9
+   ]
+  },
+  {
+   "name": "Choke",
+   "hit": 0.85,
+   "weight": 2,
+   "kind": "lunge",
+   "effect": "gas",
+   "chance": 0.6,
+   "dmg": [
+    10,
+    13
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 45,
+  "pebbles": 18,
+  "drops": [
+   [
+    "ice_lolly",
+    0.2
+   ],
+   [
+    "Wild tendril",
+    0.8
+   ]
+  ]
+ },
+ "intro": "A tangle of vine bunches itself up and lurches at Pip.",
+ "blurb": "A garden gone wild. It likes Pip's farts a little too much.",
+ "generated": {
+  "archetype": "overgrown_vine_thing",
+  "par": 11,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

@@ -11,7 +11,12 @@
     26
    ],
    "learned": "start",
-   "help": "A sharp little blast. Murk hates fresh air."
+   "help": "A sharp little blast. Murk hates fresh air.",
+   "unlock": {
+    "region": "marsh",
+    "flag": null,
+    "how": "Known from the start: the fart is Pip's one trick (canon)."
+   }
   },
   {
    "id": "stink",
@@ -23,8 +28,14 @@
     6,
     9
    ],
-   "learned": "start",
-   "help": "Leaves it Stinky: it loses health as time passes. Strong enough to break a spell."
+   "learned": "wickwater",
+   "help": "Leaves it Stinky: it loses health as time passes. Strong enough to break a spell.",
+   "unlock": {
+    "region": "wickwater",
+    "flag": "visitors_quest_given",
+    "how": "Mistle sends Pip to wake the swirl-eyed visitors at the Steam Baths; a strong smell breaks a spell, so Stink cloud comes with the quest. Flag is a proposal.",
+    "flag_is_new": true
+   }
   },
   {
    "id": "squeak",
@@ -36,8 +47,13 @@
     4,
     6
    ],
-   "learned": "start",
-   "help": "A startling squeak. Knocks its time gauge back, and pops a swell."
+   "learned": "marsh",
+   "help": "A startling squeak. Knocks its time gauge back, and pops a swell.",
+   "unlock": {
+    "region": "marsh",
+    "flag": "drummer_woken",
+    "how": "After the swirl-eyed frog drummer is woken, Pip's first good deed; the fairy's thanks. Which scene teaches it is open."
+   }
   },
   {
    "id": "bubble",
@@ -49,8 +65,13 @@
     0,
     0
    ],
-   "learned": "start",
-   "help": "A bubble of gas around Pip. Halves the damage he takes for a while."
+   "learned": "tidesend",
+   "help": "A bubble of gas around Pip. Halves the damage he takes for a while.",
+   "unlock": {
+    "region": "tidesend",
+    "flag": "huts_saved",
+    "how": "The drowned huts (drain the water, wade in): a bubble of gas to keep the damp and the murk off him."
+   }
   },
   {
    "id": "snooze",
@@ -62,8 +83,76 @@
     0,
     0
    ],
-   "learned": "start",
-   "help": "A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump."
+   "learned": "tendwell",
+   "help": "A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump.",
+   "unlock": {
+    "region": "tendwell",
+    "flag": "greenhouse_done",
+    "how": "The overgrown greenhouse (the first Tendwell fight): put the wild things to sleep and prune."
+   }
+  },
+  {
+   "id": "rhythm",
+   "name": "Oompah",
+   "cost": 6,
+   "target": "one",
+   "effect": "damage",
+   "dmg": [
+    16,
+    22
+   ],
+   "learned": "wickwater",
+   "help": "A rhythm fart. Press the button on the beat for a much bigger blast (x1.7). Rings reeds and wraith choirs like a bell.",
+   "new_effect": "rhythm",
+   "kind": "sound",
+   "wants": "Needs the beat clock (docs/recipes/music.md): a timing window on the command; damage x1.7 on the beat. Until then it plays as a plain 'damage' fart.",
+   "unlock": {
+    "region": "wickwater",
+    "flag": "band_tuned",
+    "how": "After the band is tuned: the band's beat teaches him to time it. Name is the roster's placeholder."
+   }
+  },
+  {
+   "id": "tide_turner",
+   "name": "Tide-turner",
+   "cost": 9,
+   "target": "all",
+   "effect": "damage",
+   "dmg": [
+    8,
+    12
+   ],
+   "learned": "tidesend",
+   "help": "A low-tide fart. Washes every foe: strips swells, shields and Stinky, and exposes clingers. Hurts washy foes most.",
+   "new_effect": "wash",
+   "kind": "wash",
+   "wants": "Needs 'wash': ends Swell (the foe loses its readied move), Stinky and any foe buff, on all foes. Until then it plays as an all-foes 'damage' fart.",
+   "unlock": {
+    "region": "tidesend",
+    "flag": "lodgemoor_woken",
+    "how": "After Lodgemoor wakes and gives the sluice key: he teaches the tide's knack. Name is a placeholder."
+   }
+  },
+  {
+   "id": "compost",
+   "name": "Compost cloud",
+   "cost": 10,
+   "target": "all",
+   "effect": "stink",
+   "dmg": [
+    5,
+    7
+   ],
+   "learned": "tendwell",
+   "help": "A rich, warm cloud. Leaves every foe Stinky. Plants and fungus love it: it heals the plant ones.",
+   "new_effect": "spread_stink",
+   "kind": "growth",
+   "wants": "Needs 'spread_stink': Stinky on all foes at once. Heals plant- and fungus-tagged foes a little instead (Pip's farts help good things grow; here it helps the wrong ones). Until then it plays as an all-foes 'stink' fart.",
+   "unlock": {
+    "region": "tendwell",
+    "flag": "marrow_done",
+    "how": "The prize marrow (pacing growth): the garden village shows him the compost's worth. Name is a placeholder."
+   }
   }
  ]
 }

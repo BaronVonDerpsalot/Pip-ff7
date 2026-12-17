@@ -1,0 +1,76 @@
+{
+ "name": "Thick stilt-licker",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "model": "res://assets/creatures/stilt_licker/stilt_licker_live.glb"
+ },
+ "size": {
+  "height": 0.65,
+  "scale": 1.5,
+  "frame": 400
+ },
+ "hp": 31,
+ "atb": 2.07,
+ "atb_angry": 1.61,
+ "angry_at": 0.4,
+ "sleep_resist": 0.1,
+ "moves": [
+  {
+   "name": "Nibble",
+   "hit": 0.92,
+   "weight": 5,
+   "kind": "lunge",
+   "dmg": [
+    8,
+    10
+   ]
+  },
+  {
+   "name": "Long lick",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "lunge",
+   "effect": "gas",
+   "chance": 1.0,
+   "dmg": [
+    5,
+    6
+   ]
+  },
+  {
+   "name": "Sucker hop",
+   "hit": 0.7,
+   "weight": 2,
+   "kind": "lunge",
+   "dmg": [
+    13,
+    17
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 18,
+  "pebbles": 7,
+  "drops": [
+   [
+    "fizz",
+    0.4
+   ],
+   [
+    "Gnawed splinter",
+    0.8
+   ]
+  ]
+ },
+ "intro": "A stilt-licker skitters out, tongue first!",
+ "blurb": "Small and quick. Licks the gas right off Pip.",
+ "generated": {
+  "archetype": "stilt_licker",
+  "par": 8,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

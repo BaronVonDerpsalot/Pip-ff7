@@ -1,0 +1,14 @@
+{
+ "name": "Three bloblings",
+ "foes": [
+  "murk_blob_small_p1",
+  "murk_blob_small_p1",
+  "murk_blob_small_p1"
+ ],
+ "can_run": true,
+ "backdrop": "marsh",
+ "par": 1,
+ "kind": "tutorial",
+ "waypoint": "marsh",
+ "proposed": true
+}

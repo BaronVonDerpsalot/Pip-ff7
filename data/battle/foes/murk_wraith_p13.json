@@ -1,0 +1,80 @@
+{
+ "name": "Ancient murk wraith",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb"
+ },
+ "size": {
+  "height": 1.7,
+  "scale": 1.3,
+  "frame": 640
+ },
+ "hp": 83,
+ "atb": 3.2,
+ "atb_angry": 2.56,
+ "angry_at": 0.5,
+ "sleep_resist": 0.5,
+ "moves": [
+  {
+   "name": "Wisp lash",
+   "hit": 0.9,
+   "weight": 4,
+   "kind": "lunge",
+   "dmg": [
+    17,
+    22
+   ]
+  },
+  {
+   "name": "Lantern lullaby",
+   "hit": 1.0,
+   "weight": 3,
+   "kind": "cast",
+   "effect": "sleepy",
+   "chance": 0.8,
+   "angry_weight": 2,
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Swirl stare",
+   "hit": 1.0,
+   "weight": 2,
+   "kind": "cast",
+   "effect": "hypno",
+   "chance": 0.75,
+   "angry_weight": 4,
+   "dmg": [
+    0,
+    0
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 48,
+  "pebbles": 19,
+  "drops": [
+   [
+    "mint",
+    0.6
+   ],
+   [
+    "Purple lantern",
+    0.7
+   ]
+  ]
+ },
+ "intro": "A murk wraith unfolds out of the mist. Its lantern glows purple.",
+ "blurb": "Sends Pip to sleep and swirls his eyes. Bubble guff keeps it out.",
+ "generated": {
+  "archetype": "murk_wraith",
+  "par": 13,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

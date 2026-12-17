@@ -1,0 +1,62 @@
+{
+ "name": "Gnarled spore puff",
+ "tags": [
+  "fungus"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+ },
+ "size": {
+  "height": 0.6,
+  "scale": 1.3,
+  "frame": 400
+ },
+ "hp": 19,
+ "atb": 3.02,
+ "atb_angry": 2.27,
+ "angry_at": 0.0,
+ "sleep_resist": 0.2,
+ "moves": [
+  {
+   "name": "Puff",
+   "hit": 0.9,
+   "weight": 5,
+   "kind": "cast",
+   "effect": "sleepy",
+   "chance": 0.5,
+   "dmg": [
+    5,
+    6
+   ]
+  },
+  {
+   "name": "Drift bump",
+   "hit": 0.85,
+   "weight": 3,
+   "kind": "lunge",
+   "dmg": [
+    9,
+    11
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 11,
+  "pebbles": 4,
+  "drops": [
+   [
+    "Dusty spore",
+    0.7
+   ]
+  ]
+ },
+ "intro": "A spore puff drifts out of the gloom.",
+ "blurb": "A floating sac of sleep dust. Pop it before it pops on you.",
+ "generated": {
+  "archetype": "spore_puff",
+  "par": 11,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

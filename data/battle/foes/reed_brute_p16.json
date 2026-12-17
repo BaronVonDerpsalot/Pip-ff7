@@ -1,0 +1,80 @@
+{
+ "name": "Ancient reed brute",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "kit": "murk_brute"
+ },
+ "size": {
+  "height": 1.7,
+  "scale": 1.3,
+  "frame": 640
+ },
+ "hp": 137,
+ "atb": 4.29,
+ "atb_angry": 3.22,
+ "angry_at": 0.4,
+ "sleep_resist": 0.2,
+ "moves": [
+  {
+   "name": "Reed slam",
+   "hit": 0.85,
+   "weight": 4,
+   "kind": "lunge",
+   "clip": "punch",
+   "big": true,
+   "dmg": [
+    36,
+    46
+   ]
+  },
+  {
+   "name": "Reed whip",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "lunge",
+   "clip": "slash",
+   "dmg": [
+    25,
+    33
+   ]
+  },
+  {
+   "name": "Marsh grip",
+   "hit": 0.9,
+   "weight": 2,
+   "kind": "cast",
+   "clip": "stomp",
+   "effect": "gas",
+   "chance": 1.0,
+   "dmg": [
+    14,
+    19
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 80,
+  "pebbles": 32,
+  "drops": [
+   [
+    "ice_cream",
+    0.3
+   ],
+   [
+    "Hollow reed",
+    0.8
+   ]
+  ]
+ },
+ "intro": "A heap of dead reeds stands up and swings at Pip.",
+ "blurb": "Dead reeds knotted round murk. Hollow, loud, and it hums when you hit it.",
+ "generated": {
+  "archetype": "reed_brute",
+  "par": 16,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

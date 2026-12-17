@@ -1,0 +1,1704 @@
+{
+ "_note": "Every foe the roster adds, as an archetype: its look and moves with relative numbers (hp_k is health in Pip-turns at the par level, dmg_k and each move's k are damage in 'normal hits'), its drops, and its roster facts. tools/battle_roster_build.py turns an archetype and a par level into a foe file (foes/<id>_p<par>.json); change the numbers in scaling.json or here, then run the build. The five spike foes in foes/ (murk_blob, stilt_licker, murk_wraith, murk_brute, hypno_frog) are the battle lab's own and are not generated.",
+ "archetypes": {
+  "murk_blob_small": {
+   "name": "Murk blobling",
+   "tags": [
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+   },
+   "size": {
+    "height": 0.55,
+    "scale": 1.3,
+    "frame": 400
+   },
+   "hp_k": 0.8,
+   "dmg_k": 0.5,
+   "atb": 3.2,
+   "angry_atb": 0.75,
+   "angry_at": 0.4,
+   "sleep_resist": 0.2,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Nibble",
+     "k": 1.0,
+     "hit": 0.92,
+     "weight": 5,
+     "kind": "lunge"
+    },
+    {
+     "name": "Splash",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 60,
+     "effect": "murky",
+     "chance": 0.5
+    }
+   ],
+   "drops": [
+    [
+     "berry",
+     0.2
+    ],
+    [
+     "Murk bead",
+     0.5
+    ]
+   ],
+   "intro": "A little murk blob bounces out!",
+   "blurb": "A blob's pup. Quick, weak, and they come in threes.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "marsh",
+     "wickwater (horde)",
+     "tidesend",
+     "overworld A and B"
+    ],
+    "weak": [
+     "fresh",
+     "light"
+    ],
+    "resist": [],
+    "teaches": "Groups: Glow hits all of them at once, which is what Firefly is for.",
+    "art": "stand_in: the murk blob model drawn small."
+   }
+  },
+  "murk_blob": {
+   "name": "Murk blob",
+   "tags": [
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+   },
+   "size": {
+    "height": 1.0,
+    "scale": 1.45,
+    "frame": 400
+   },
+   "hp_k": 2.0,
+   "dmg_k": 0.9,
+   "atb": 4.6,
+   "angry_atb": 0.74,
+   "angry_at": 0.45,
+   "sleep_resist": 0.2,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Sludge slam",
+     "k": 1.0,
+     "hit": 0.9,
+     "weight": 0.52,
+     "kind": "lunge",
+     "reach": 160
+    },
+    {
+     "name": "Murk spit",
+     "k": 0.6,
+     "hit": 0.9,
+     "weight": 0.32,
+     "kind": "spit",
+     "reach": 60,
+     "effect": "murky",
+     "chance": 1.0
+    },
+    {
+     "name": "Swell",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 0.16,
+     "kind": "swell",
+     "next": "Murk burst",
+     "angry_weight": 0.32
+    },
+    {
+     "name": "Murk burst",
+     "k": 2.4,
+     "hit": 1.0,
+     "weight": 0,
+     "kind": "lunge",
+     "reach": 220,
+     "big": true
+    }
+   ],
+   "drops": [
+    [
+     "berry",
+     0.5
+    ],
+    [
+     "Murk bead",
+     1.0
+    ]
+   ],
+   "intro": "A murk blob oozes up out of the marsh!",
+   "blurb": "Slams, spits, swells.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "marsh",
+     "wickwater",
+     "tidesend",
+     "overworld A and B",
+     "lowmere"
+    ],
+    "weak": [
+     "fresh",
+     "light"
+    ],
+    "resist": [],
+    "teaches": "Toot hurts murk. Squeaker pops a swell before it bursts.",
+    "art": "made (the spike's model)"
+   }
+  },
+  "drooping_shroom": {
+   "name": "Drooping shroom",
+   "tags": [
+    "shroom"
+   ],
+   "look": {
+    "model": "res://assets/creatures/grunt_green/grunt_green_live.glb"
+   },
+   "size": {
+    "height": 0.9,
+    "scale": 1.4,
+    "frame": 400
+   },
+   "hp_k": 1.2,
+   "dmg_k": 0.8,
+   "atb": 5.0,
+   "angry_atb": 0.75,
+   "angry_at": 0.4,
+   "sleep_resist": 0.4,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Droop slump",
+     "k": 1.1,
+     "hit": 0.85,
+     "weight": 4,
+     "kind": "lunge"
+    },
+    {
+     "name": "Spore sniffle",
+     "k": 0,
+     "hit": 0.9,
+     "weight": 2,
+     "kind": "cast",
+     "effect": "sleepy",
+     "chance": 0.5
+    },
+    {
+     "name": "Sulk",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 2,
+     "kind": "cast"
+    }
+   ],
+   "drops": [
+    [
+     "mint",
+     0.3
+    ],
+    [
+     "Limp cap",
+     0.8
+    ]
+   ],
+   "intro": "A shroom slumps out of the steam, cap drooping.",
+   "blurb": "A shroom with the murk on it. Slow, sulky, and it hates a bad smell.",
+   "facts": {
+    "kind": "shroom",
+    "regions": [
+     "wickwater",
+     "overworld B"
+    ],
+    "weak": [
+     "stink"
+    ],
+    "resist": [],
+    "teaches": "Shrooms can't abide a bad smell: Stink cloud does most of the work (canon, 'the fart').",
+    "art": "stand_in: the green grunt model, static. Needs a drooping look.",
+    "open_question": "Is it a Mouldworks shroom that followed the visitors, or a marsh mushroom the murk sprouted on? The sidecar names it; the Story Room doesn't. Canon: shrooms are irredeemable, and the murk is the marsh's only violent thing.",
+    "needs_code": [
+     "Sulk: the foe loses its turn and heals about 10 percent of its health"
+    ]
+   }
+  },
+  "hypno_frog": {
+   "name": "Hypnotised frog",
+   "tags": [
+    "villager"
+   ],
+   "look": {
+    "kit": "frog",
+    "swirl": true
+   },
+   "size": {
+    "height": 0.85,
+    "scale": 1.45,
+    "frame": 400
+   },
+   "hp_k": 2.0,
+   "dmg_k": 0.7,
+   "atb": 3.3,
+   "angry_atb": 1.0,
+   "angry_at": 0.0,
+   "sleep_resist": 0.3,
+   "exp_mult": 1.1,
+   "moves": [
+    {
+     "name": "Tongue whip",
+     "k": 1.0,
+     "hit": 0.9,
+     "weight": 4,
+     "kind": "lunge",
+     "clip": "slash"
+    },
+    {
+     "name": "Dazed flop",
+     "k": 1.4,
+     "hit": 0.65,
+     "weight": 2,
+     "kind": "lunge",
+     "clip": "knock_down"
+    },
+    {
+     "name": "Blank stare",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 1,
+     "kind": "cast"
+    }
+   ],
+   "drops": [
+    [
+     "berry",
+     1.0
+    ],
+    [
+     "berry",
+     0.6
+    ]
+   ],
+   "intro": "A frog lurches out of the reeds. Its eyes are swirling!",
+   "blurb": "A villager under the murk's spell. A big enough smell might snap it out.",
+   "hypnotised": true,
+   "freed": {
+    "exp_scale": 1.5,
+    "items": [
+     "berry",
+     "mint"
+    ],
+    "note": "The frog presses a berry and some pond mint into Pip's hands. \"For the smell. I mean, help.\""
+   },
+   "beaten": {
+    "exp_scale": 0.5,
+    "note": "The frog wakes up sore and confused. Pip feels a bit rotten about it."
+   },
+   "freed_line": "The frog blinks. \"…Where am I? Phew, what's that smell?\"",
+   "facts": {
+    "kind": "villager",
+    "ends": "freed",
+    "regions": [
+     "marsh",
+     "wickwater (horde)",
+     "tidesend",
+     "overworld"
+    ],
+    "weak": [],
+    "resist": [],
+    "teaches": "Villagers are freed, not beaten: any fart may snap them out, Stink cloud always does, Flash too.",
+    "art": "made (frog kit with swirl eyes)"
+   }
+  },
+  "stilt_licker": {
+   "name": "Stilt-licker",
+   "tags": [
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/stilt_licker/stilt_licker_live.glb"
+   },
+   "size": {
+    "height": 0.65,
+    "scale": 1.5,
+    "frame": 400
+   },
+   "hp_k": 0.9,
+   "dmg_k": 0.5,
+   "atb": 2.3,
+   "angry_atb": 0.78,
+   "angry_at": 0.4,
+   "sleep_resist": 0.1,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Nibble",
+     "k": 1.0,
+     "hit": 0.92,
+     "weight": 5,
+     "kind": "lunge"
+    },
+    {
+     "name": "Long lick",
+     "k": 0.6,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "lunge",
+     "effect": "gas",
+     "chance": 1.0
+    },
+    {
+     "name": "Sucker hop",
+     "k": 1.6,
+     "hit": 0.7,
+     "weight": 2,
+     "kind": "lunge"
+    }
+   ],
+   "drops": [
+    [
+     "fizz",
+     0.4
+    ],
+    [
+     "Gnawed splinter",
+     0.8
+    ]
+   ],
+   "intro": "A stilt-licker skitters out, tongue first!",
+   "blurb": "Small and quick. Licks the gas right off Pip.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "tidesend",
+     "overworld A"
+    ],
+    "weak": [
+     "physical"
+    ],
+    "resist": [],
+    "teaches": "Guard the gas: Long lick takes it. Kill them first.",
+    "art": "made",
+    "note": "Canon: cling to stilts and eat them; Pip drains the water to expose them (the stilt-lickers quest). In a fight they just come out."
+   }
+  },
+  "murk_wraith": {
+   "name": "Murk wraith",
+   "tags": [
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb"
+   },
+   "size": {
+    "height": 1.7,
+    "scale": 1.3,
+    "frame": 640
+   },
+   "hp_k": 2.0,
+   "dmg_k": 0.8,
+   "atb": 4.0,
+   "angry_atb": 0.8,
+   "angry_at": 0.5,
+   "sleep_resist": 0.5,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Wisp lash",
+     "k": 1.0,
+     "hit": 0.9,
+     "weight": 4,
+     "kind": "lunge"
+    },
+    {
+     "name": "Lantern lullaby",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 3,
+     "kind": "cast",
+     "effect": "sleepy",
+     "chance": 0.8,
+     "angry_weight": 2
+    },
+    {
+     "name": "Swirl stare",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 2,
+     "kind": "cast",
+     "effect": "hypno",
+     "chance": 0.75,
+     "angry_weight": 4
+    }
+   ],
+   "drops": [
+    [
+     "mint",
+     0.6
+    ],
+    [
+     "Purple lantern",
+     0.7
+    ]
+   ],
+   "intro": "A murk wraith unfolds out of the mist. Its lantern glows purple.",
+   "blurb": "Sends Pip to sleep and swirls his eyes. Bubble guff keeps it out.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "wickwater (horde)",
+     "tidesend",
+     "overworld",
+     "lowmere"
+    ],
+    "weak": [
+     "light",
+     "fresh"
+    ],
+    "resist": [
+     "sleep"
+    ],
+    "teaches": "Sleepy and swirled: Flash wakes Pip, Bubble guff keeps the spells off.",
+    "art": "made"
+   }
+  },
+  "murk_brute": {
+   "name": "Murk brute",
+   "tags": [
+    "murk"
+   ],
+   "look": {
+    "kit": "murk_brute"
+   },
+   "size": {
+    "height": 1.7,
+    "scale": 1.3,
+    "frame": 640
+   },
+   "hp_k": 3.0,
+   "dmg_k": 1.5,
+   "atb": 6.2,
+   "angry_atb": 0.75,
+   "angry_at": 0.4,
+   "sleep_resist": 0.0,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Rock fist",
+     "k": 0.9,
+     "hit": 0.85,
+     "weight": 4,
+     "kind": "lunge",
+     "clip": "punch"
+    },
+    {
+     "name": "Boat bash",
+     "k": 1.4,
+     "hit": 0.6,
+     "weight": 2,
+     "kind": "lunge",
+     "clip": "slash",
+     "angry_weight": 3
+    },
+    {
+     "name": "Bog belch",
+     "k": 0.3,
+     "hit": 1.0,
+     "weight": 3,
+     "kind": "cast",
+     "clip": "stomp",
+     "effect": "stinky",
+     "chance": 1.0
+    }
+   ],
+   "drops": [
+    [
+     "berry",
+     0.8
+    ],
+    [
+     "Broken oar",
+     0.6
+    ]
+   ],
+   "intro": "A murk brute heaves itself up, rowing boat and all!",
+   "blurb": "Slow and huge. Hits like a falling tree. Sleeps like one too.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "overworld B",
+     "tendwell (lair)",
+     "overworld C",
+     "lowmere"
+    ],
+    "weak": [
+     "stink"
+    ],
+    "resist": [],
+    "teaches": "Slow and huge: Snoozer and Bubble guff pay off.",
+    "art": "made (kit)",
+    "note": "Canon: the murk brute stays a fight outside the festival, so never inside Wickwater."
+   }
+  },
+  "spore_puff": {
+   "name": "Spore puff",
+   "tags": [
+    "fungus"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+   },
+   "size": {
+    "height": 0.6,
+    "scale": 1.3,
+    "frame": 400
+   },
+   "hp_k": 0.5,
+   "dmg_k": 0.5,
+   "atb": 3.6,
+   "angry_atb": 0.75,
+   "angry_at": 0.0,
+   "sleep_resist": 0.2,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Puff",
+     "k": 0.5,
+     "hit": 0.9,
+     "weight": 5,
+     "kind": "cast",
+     "effect": "sleepy",
+     "chance": 0.5
+    },
+    {
+     "name": "Drift bump",
+     "k": 0.9,
+     "hit": 0.85,
+     "weight": 3,
+     "kind": "lunge"
+    }
+   ],
+   "drops": [
+    [
+     "Dusty spore",
+     0.7
+    ]
+   ],
+   "intro": "A spore puff drifts out of the gloom.",
+   "blurb": "A floating sac of sleep dust. Pop it before it pops on you.",
+   "facts": {
+    "kind": "fungus",
+    "regions": [
+     "tendwell",
+     "overworld B"
+    ],
+    "weak": [
+     "light",
+     "wash"
+    ],
+    "resist": [],
+    "teaches": "Sleepy again: Bubble guff, and keep the dust off.",
+    "art": "stand_in: the murk blob model. Needs a spore sac.",
+    "needs_code": [
+     "Pop: when it dies it may put Pip to sleep (60%)"
+    ]
+   }
+  },
+  "fungus_thing": {
+   "name": "Fungus thing",
+   "tags": [
+    "fungus"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+   },
+   "size": {
+    "height": 1.2,
+    "scale": 1.4,
+    "frame": 400
+   },
+   "hp_k": 2.2,
+   "dmg_k": 1.0,
+   "atb": 5.4,
+   "angry_atb": 0.75,
+   "angry_at": 0.4,
+   "sleep_resist": 0.7,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Mycelium lash",
+     "k": 1.1,
+     "hit": 0.88,
+     "weight": 4,
+     "kind": "lunge"
+    },
+    {
+     "name": "Creeping rot",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 80,
+     "effect": "stinky",
+     "chance": 0.8
+    },
+    {
+     "name": "Regrow",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 2,
+     "kind": "cast"
+    }
+   ],
+   "drops": [
+    [
+     "berry",
+     0.5
+    ],
+    [
+     "Grey tuft",
+     0.8
+    ]
+   ],
+   "intro": "Something grey and furred hauls itself out of the dark.",
+   "blurb": "The light-hating fungus's relative. It grows in the dark and shrinks in Firefly's light.",
+   "facts": {
+    "kind": "fungus",
+    "regions": [
+     "tendwell",
+     "overworld B"
+    ],
+    "weak": [
+     "light"
+    ],
+    "resist": [
+     "stink",
+     "sleep"
+    ],
+    "teaches": "Light is the weapon: Glow hurts it twice as much, and a dim Firefly lets it regrow. Feed her.",
+    "art": "stand_in: the murk blob model. Needs a grey furred lump.",
+    "needs_code": [
+     "Regrow: heals about 12 percent, and more every turn Firefly's Light is 0",
+     "Takes double from Glow, Flash and Sunbeam (a 'fungus' tag like 'murk')"
+    ]
+   }
+  },
+  "overgrown_vine_thing": {
+   "name": "Overgrown vine",
+   "tags": [
+    "plant"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+   },
+   "size": {
+    "height": 1.1,
+    "scale": 1.4,
+    "frame": 400
+   },
+   "hp_k": 2.0,
+   "dmg_k": 0.9,
+   "atb": 5.2,
+   "angry_atb": 0.75,
+   "angry_at": 0.4,
+   "sleep_resist": 0.5,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Lash",
+     "k": 0.9,
+     "hit": 0.9,
+     "weight": 4,
+     "kind": "lunge"
+    },
+    {
+     "name": "Tangle",
+     "k": 0.4,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "cast",
+     "effect": "murky",
+     "chance": 1.0
+    },
+    {
+     "name": "Choke",
+     "k": 0.6,
+     "hit": 0.85,
+     "weight": 2,
+     "kind": "lunge",
+     "effect": "gas",
+     "chance": 0.6
+    }
+   ],
+   "drops": [
+    [
+     "ice_lolly",
+     0.2
+    ],
+    [
+     "Wild tendril",
+     0.8
+    ]
+   ],
+   "intro": "A tangle of vine bunches itself up and lurches at Pip.",
+   "blurb": "A garden gone wild. It likes Pip's farts a little too much.",
+   "facts": {
+    "kind": "plant",
+    "regions": [
+     "tendwell"
+    ],
+    "weak": [
+     "physical",
+     "stink"
+    ],
+    "resist": [
+     "sleep"
+    ],
+    "teaches": "Pip's farts help things grow, so this one eats Toots and heals. Bonk it, or Stink it (prune and rot, growth in reverse).",
+    "art": "stand_in: the murk blob model. Needs a vine tangle.",
+    "open_question": "The sidecar calls it 'overgrown vine thing (new)'. The murk made it grow wild; is it still garden folk in need, or just a monster? Proposed: a monster, no freed ending.",
+    "needs_code": [
+     "Tangle: Pip's Bonk misses more and his gauge slows ('murky' stands in)",
+     "Eats farts: Toot, Squeaker and Bubble guff heal it a little instead of hurting it"
+    ]
+   }
+  },
+  "hypno_mole": {
+   "name": "Hypnotised mole",
+   "tags": [
+    "villager"
+   ],
+   "look": {
+    "kit": "old_mole",
+    "swirl": true
+   },
+   "size": {
+    "height": 0.8,
+    "scale": 1.45,
+    "frame": 400
+   },
+   "hp_k": 2.0,
+   "dmg_k": 1.0,
+   "atb": 3.8,
+   "angry_atb": 1.0,
+   "angry_at": 0.0,
+   "sleep_resist": 0.3,
+   "exp_mult": 1.1,
+   "moves": [
+    {
+     "name": "Dig-in",
+     "k": 1.0,
+     "hit": 0.9,
+     "weight": 4,
+     "kind": "lunge",
+     "clip": "slash"
+    },
+    {
+     "name": "Dirt flick",
+     "k": 0.5,
+     "hit": 0.95,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 60,
+     "effect": "murky",
+     "chance": 0.7
+    },
+    {
+     "name": "Blank stare",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 1,
+     "kind": "cast"
+    }
+   ],
+   "drops": [
+    [
+     "berry",
+     1.0
+    ],
+    [
+     "berry",
+     0.6
+    ]
+   ],
+   "intro": "A mole lurches out of a molehill. Its eyes are swirling!",
+   "blurb": "A gardener under the murk's spell. A big enough smell might snap it out.",
+   "hypnotised": true,
+   "freed": {
+    "exp_scale": 1.5,
+    "items": [
+     "ice_lolly"
+    ],
+    "note": "The mole shakes soil out of its ears. \"Terribly sorry about the hole.\""
+   },
+   "beaten": {
+    "exp_scale": 0.5,
+    "note": "The mole wakes up sore and confused. Pip feels a bit rotten about it."
+   },
+   "freed_line": "The mole blinks. \"…Was I digging? I was digging.\"",
+   "facts": {
+    "kind": "villager",
+    "ends": "freed",
+    "regions": [
+     "tendwell",
+     "overworld B and C"
+    ],
+    "weak": [],
+    "resist": [],
+    "teaches": "The same freeing rules as the frog.",
+    "art": "stand_in: Old Mole's kit with swirl eyes. Tendwell folk are stoats, hedgehogs, moles, snails and slugs, so a gardener skin may be wanted.",
+    "open_question": "Canon's swirl-eyed moles are at the sliding terraces (overworld B3), a scripted wake-up, not a fight. These are the random-encounter kind."
+   }
+  },
+  "reed_brute": {
+   "name": "Reed brute",
+   "tags": [
+    "murk"
+   ],
+   "look": {
+    "kit": "murk_brute"
+   },
+   "size": {
+    "height": 1.7,
+    "scale": 1.3,
+    "frame": 640
+   },
+   "hp_k": 3.0,
+   "dmg_k": 1.5,
+   "atb": 5.8,
+   "angry_atb": 0.75,
+   "angry_at": 0.4,
+   "sleep_resist": 0.2,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Reed slam",
+     "k": 1.0,
+     "hit": 0.85,
+     "weight": 4,
+     "kind": "lunge",
+     "clip": "punch",
+     "big": true
+    },
+    {
+     "name": "Reed whip",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "lunge",
+     "clip": "slash"
+    },
+    {
+     "name": "Marsh grip",
+     "k": 0.4,
+     "hit": 0.9,
+     "weight": 2,
+     "kind": "cast",
+     "clip": "stomp",
+     "effect": "gas",
+     "chance": 1.0
+    }
+   ],
+   "drops": [
+    [
+     "ice_cream",
+     0.3
+    ],
+    [
+     "Hollow reed",
+     0.8
+    ]
+   ],
+   "intro": "A heap of dead reeds stands up and swings at Pip.",
+   "blurb": "Dead reeds knotted round murk. Hollow, loud, and it hums when you hit it.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "overworld C",
+     "lowmere"
+    ],
+    "weak": [
+     "sound"
+    ],
+    "resist": [],
+    "teaches": "Reeds are instruments: the rhythm fart rings it like a bell and does extra.",
+    "art": "stand_in: the murk brute kit. Needs a reed look.",
+    "open_question": "Named in the battle plan and nowhere in the story; proposed for stretch C only.",
+    "needs_code": [
+     "Extra damage from the rhythm fart (sound weakness)"
+    ]
+   }
+  },
+  "murk_wraith_choir": {
+   "name": "Murk wraith choir",
+   "tags": [
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_wraith_choir/murk_wraith_choir_live.glb"
+   },
+   "size": {
+    "height": 1.7,
+    "scale": 1.3,
+    "frame": 640
+   },
+   "hp_k": 3.0,
+   "dmg_k": 1.0,
+   "atb": 4.4,
+   "angry_atb": 0.78,
+   "angry_at": 0.45,
+   "sleep_resist": 0.5,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Chorus",
+     "k": 0.8,
+     "hit": 0.9,
+     "weight": 4,
+     "kind": "cast",
+     "effect": "gas",
+     "chance": 0.5
+    },
+    {
+     "name": "Hymn of sleep",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 3,
+     "kind": "cast",
+     "effect": "sleepy",
+     "chance": 0.8
+    },
+    {
+     "name": "Swirl chant",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 3,
+     "kind": "cast",
+     "effect": "hypno",
+     "chance": 0.75
+    },
+    {
+     "name": "Rising note",
+     "k": 1.5,
+     "hit": 0.9,
+     "weight": 1,
+     "kind": "lunge",
+     "big": true
+    }
+   ],
+   "drops": [
+    [
+     "sherbet_spark",
+     0.5
+    ],
+    [
+     "Purple hymn sheet",
+     0.8
+    ]
+   ],
+   "intro": "A hum rises out of the smoke. Three purple lanterns sway in time.",
+   "blurb": "Three wraiths singing as one. Sleep, swirl, and a note that gets louder.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "overworld C",
+     "lowmere"
+    ],
+    "weak": [
+     "light",
+     "sound"
+    ],
+    "resist": [],
+    "teaches": "Break the song: Flash for the dazzle, the rhythm fart for the damage, Bubble guff for the spells.",
+    "art": "made (murk_wraith_choir model)",
+    "needs_code": [
+     "Chorus also drains some of Firefly's Light (the loader's 'gas' effect only drains Pip's)"
+    ]
+   }
+  },
+  "villager_wisp_wickwater": {
+   "name": "Wickwater wisp",
+   "tags": [
+    "wisp",
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb"
+   },
+   "size": {
+    "height": 1.3,
+    "scale": 1.3,
+    "frame": 640
+   },
+   "hp_k": 2.0,
+   "dmg_k": 0.5,
+   "atb": 4.8,
+   "angry_atb": 1.0,
+   "angry_at": 0.0,
+   "sleep_resist": 0.5,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Sorrowful drift",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 4,
+     "kind": "cast",
+     "effect": "gas",
+     "chance": 0.6
+    },
+    {
+     "name": "Swirl tug",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 60
+    },
+    {
+     "name": "Wail",
+     "k": 1.0,
+     "hit": 0.85,
+     "weight": 1,
+     "kind": "cast"
+    }
+   ],
+   "drops": [
+    [
+     "sherbet_spark",
+     0.6
+    ]
+   ],
+   "intro": "A wisp of purple smoke drifts up, shaped like someone Pip woke.",
+   "blurb": "The smoke Pip woke from a villager, and it still remembers the shape. Light lets it go.",
+   "hypnotised": true,
+   "freed": {
+    "exp_scale": 1.5,
+    "items": [
+     "sherbet_spark"
+    ],
+    "note": "The wisp thins and thanks him in a frog's voice, and drifts on toward the Arena."
+   },
+   "beaten": {
+    "exp_scale": 0.5,
+    "note": "The wisp scatters. It was somebody once."
+   },
+   "freed_line": "The smoke sighs, and goes where the other smoke is going.",
+   "facts": {
+    "kind": "wisp",
+    "ends": "freed",
+    "regions": [
+     "lowmere"
+    ],
+    "weak": [
+     "light",
+     "fresh"
+    ],
+    "resist": [],
+    "teaches": "Light lets go: Glow and Flash free it; Pip never hurts it.",
+    "art": "stand_in: the murk wraith model in the villager's colours; the Smoke Basin's wisps need their own shapes.",
+    "open_question": "Optional fights proposed by this roster, not in the sidecar: Smoke Basin has none yet. Pip would fight each wisp only to let it go. Is fighting them at all right for the scene?"
+   }
+  },
+  "villager_wisp_tidesend": {
+   "name": "Tidesend wisp",
+   "tags": [
+    "wisp",
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb"
+   },
+   "size": {
+    "height": 1.3,
+    "scale": 1.3,
+    "frame": 640
+   },
+   "hp_k": 2.0,
+   "dmg_k": 0.5,
+   "atb": 4.8,
+   "angry_atb": 1.0,
+   "angry_at": 0.0,
+   "sleep_resist": 0.5,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Sorrowful drift",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 4,
+     "kind": "cast",
+     "effect": "gas",
+     "chance": 0.6
+    },
+    {
+     "name": "Swirl tug",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 60
+    },
+    {
+     "name": "Wail",
+     "k": 1.0,
+     "hit": 0.85,
+     "weight": 1,
+     "kind": "cast"
+    }
+   ],
+   "drops": [
+    [
+     "sherbet_spark",
+     0.6
+    ]
+   ],
+   "intro": "A wisp of purple smoke drifts up, shaped like someone Pip woke.",
+   "blurb": "The smoke Pip woke from a villager, and it still remembers the shape. Light lets it go.",
+   "hypnotised": true,
+   "freed": {
+    "exp_scale": 1.5,
+    "items": [
+     "sherbet_spark"
+    ],
+    "note": "The wisp thins and thanks him in a boatfolk's voice, and drifts on toward the Arena."
+   },
+   "beaten": {
+    "exp_scale": 0.5,
+    "note": "The wisp scatters. It was somebody once."
+   },
+   "freed_line": "The smoke sighs, and goes where the other smoke is going.",
+   "facts": {
+    "kind": "wisp",
+    "ends": "freed",
+    "regions": [
+     "lowmere"
+    ],
+    "weak": [
+     "light",
+     "fresh"
+    ],
+    "resist": [],
+    "teaches": "Light lets go: Glow and Flash free it; Pip never hurts it.",
+    "art": "stand_in: the murk wraith model in the villager's colours; the Smoke Basin's wisps need their own shapes.",
+    "open_question": "Optional fights proposed by this roster, not in the sidecar: Smoke Basin has none yet. Pip would fight each wisp only to let it go. Is fighting them at all right for the scene?"
+   }
+  },
+  "villager_wisp_tendwell": {
+   "name": "Tendwell wisp",
+   "tags": [
+    "wisp",
+    "murk"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb"
+   },
+   "size": {
+    "height": 1.3,
+    "scale": 1.3,
+    "frame": 640
+   },
+   "hp_k": 2.0,
+   "dmg_k": 0.5,
+   "atb": 4.8,
+   "angry_atb": 1.0,
+   "angry_at": 0.0,
+   "sleep_resist": 0.5,
+   "exp_mult": 1.0,
+   "moves": [
+    {
+     "name": "Sorrowful drift",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 4,
+     "kind": "cast",
+     "effect": "gas",
+     "chance": 0.6
+    },
+    {
+     "name": "Swirl tug",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 60
+    },
+    {
+     "name": "Wail",
+     "k": 1.0,
+     "hit": 0.85,
+     "weight": 1,
+     "kind": "cast"
+    }
+   ],
+   "drops": [
+    [
+     "sherbet_spark",
+     0.6
+    ]
+   ],
+   "intro": "A wisp of purple smoke drifts up, shaped like someone Pip woke.",
+   "blurb": "The smoke Pip woke from a villager, and it still remembers the shape. Light lets it go.",
+   "hypnotised": true,
+   "freed": {
+    "exp_scale": 1.5,
+    "items": [
+     "sherbet_spark"
+    ],
+    "note": "The wisp thins and thanks him in a gardener's voice, and drifts on toward the Arena."
+   },
+   "beaten": {
+    "exp_scale": 0.5,
+    "note": "The wisp scatters. It was somebody once."
+   },
+   "freed_line": "The smoke sighs, and goes where the other smoke is going.",
+   "facts": {
+    "kind": "wisp",
+    "ends": "freed",
+    "regions": [
+     "lowmere"
+    ],
+    "weak": [
+     "light",
+     "fresh"
+    ],
+    "resist": [],
+    "teaches": "Light lets go: Glow and Flash free it; Pip never hurts it.",
+    "art": "stand_in: the murk wraith model in the villager's colours; the Smoke Basin's wisps need their own shapes.",
+    "open_question": "Optional fights proposed by this roster, not in the sidecar: Smoke Basin has none yet. Pip would fight each wisp only to let it go. Is fighting them at all right for the scene?"
+   }
+  },
+  "the_clog": {
+   "name": "The Clog",
+   "tags": [
+    "murk",
+    "boss"
+   ],
+   "look": {
+    "model": "res://assets/creatures/the_clog/the_clog_live.glb"
+   },
+   "size": {
+    "height": 2.0,
+    "scale": 1.1,
+    "frame": 640
+   },
+   "hp_k": 26,
+   "dmg_k": 2.6,
+   "atb": 5.5,
+   "angry_atb": 0.76,
+   "angry_at": 0.35,
+   "sleep_resist": 0.8,
+   "exp_mult": 0.9,
+   "moves": [
+    {
+     "name": "Gate slam",
+     "k": 1.0,
+     "hit": 0.9,
+     "weight": 4,
+     "kind": "lunge",
+     "reach": 200,
+     "big": true
+    },
+    {
+     "name": "Sluice spit",
+     "k": 0.6,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 60,
+     "effect": "murky",
+     "chance": 0.8
+    },
+    {
+     "name": "Swell",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 3,
+     "kind": "swell",
+     "next": "Flood burst"
+    },
+    {
+     "name": "Flood burst",
+     "k": 2.2,
+     "hit": 1.0,
+     "weight": 0,
+     "kind": "lunge",
+     "reach": 220,
+     "big": true
+    }
+   ],
+   "drops": [
+    [
+     "triple_scoop",
+     1.0
+    ],
+    [
+     "Sluice bolt",
+     1.0
+    ]
+   ],
+   "intro": "The sluice gate groans. The Clog heaves itself up out of the water!",
+   "blurb": "A murk blob that swallowed the sluice gate. It swells and shrinks with the tide.",
+   "facts": {
+    "kind": "murk",
+    "regions": [
+     "tidesend"
+    ],
+    "weak": [
+     "wash",
+     "light"
+    ],
+    "resist": [
+     "sleep"
+    ],
+    "set_piece": "the_clog",
+    "teaches": "The tides mechanic in a fight: drain it (it sags), flood it (it bloats), strike at its weakest.",
+    "art": "made (the_clog model)"
+   }
+  },
+  "the_fungus": {
+   "name": "The fungus",
+   "tags": [
+    "fungus",
+    "boss"
+   ],
+   "look": {
+    "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+   },
+   "size": {
+    "height": 2.2,
+    "scale": 1.1,
+    "frame": 640
+   },
+   "hp_k": 27,
+   "dmg_k": 1.75,
+   "atb": 5.0,
+   "angry_atb": 0.72,
+   "angry_at": 0.4,
+   "sleep_resist": 0.9,
+   "exp_mult": 0.9,
+   "moves": [
+    {
+     "name": "Mycelium slam",
+     "k": 1.0,
+     "hit": 0.88,
+     "weight": 4,
+     "kind": "lunge",
+     "reach": 200,
+     "big": true
+    },
+    {
+     "name": "Spore burst",
+     "k": 0.3,
+     "hit": 1.0,
+     "weight": 3,
+     "kind": "cast",
+     "effect": "sleepy",
+     "chance": 0.6
+    },
+    {
+     "name": "Creeping rot",
+     "k": 0.6,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "spit",
+     "reach": 80,
+     "effect": "stinky",
+     "chance": 0.9
+    },
+    {
+     "name": "Swell",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 2,
+     "kind": "swell",
+     "next": "Bloom"
+    },
+    {
+     "name": "Bloom",
+     "k": 1.9,
+     "hit": 1.0,
+     "weight": 0,
+     "kind": "lunge",
+     "reach": 220,
+     "big": true
+    }
+   ],
+   "drops": [
+    [
+     "sherbet_fountain",
+     1.0
+    ],
+    [
+     "Heart of grey",
+     1.0
+    ]
+   ],
+   "intro": "The grey in the walls draws together and rises. The light seems to be going out of the Wilt.",
+   "blurb": "The light-hating fungus, the rot's cousin: it grows in the dark and shrinks in Firefly's light.",
+   "facts": {
+    "kind": "fungus",
+    "regions": [
+     "tendwell"
+    ],
+    "weak": [
+     "light"
+    ],
+    "resist": [
+     "stink",
+     "sleep",
+     "growth"
+    ],
+    "set_piece": "the_fungus",
+    "teaches": "Light as the weapon. Pip's good farts feed it: the compost fart is the wrong move here.",
+    "art": "stand_in: the murk blob model. Needs the fungus."
+   }
+  },
+  "the_general_stage": {
+   "name": "The general (stage)",
+   "tags": [
+    "boss"
+   ],
+   "look": {
+    "model": "res://assets/creatures/general/general_live.glb"
+   },
+   "size": {
+    "height": 2.4,
+    "scale": 1.1,
+    "frame": 640
+   },
+   "hp_k": 3,
+   "dmg_k": 0.75,
+   "atb": 5.0,
+   "angry_atb": 0.8,
+   "angry_at": 0.3,
+   "sleep_resist": 0.9,
+   "exp_mult": 0.55,
+   "moves": [
+    {
+     "name": "Mace swing",
+     "k": 1.1,
+     "hit": 0.88,
+     "weight": 4,
+     "kind": "lunge",
+     "reach": 200,
+     "big": true
+    },
+    {
+     "name": "Giant stomp",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "cast",
+     "big": true
+    },
+    {
+     "name": "Back to the line",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 2,
+     "kind": "cast",
+     "effect": "hypno",
+     "chance": 0.6
+    }
+   ],
+   "drops": [
+    [
+     "triple_scoop",
+     1.0
+    ]
+   ],
+   "intro": "The lamps on the wall go out one by one. The general steps onto the stage.",
+   "blurb": "Phase one: music and lights.",
+   "facts": {
+    "kind": "boss",
+    "regions": [
+     "lowmere"
+    ],
+    "weak": [],
+    "resist": [
+     "sleep"
+    ],
+    "set_piece": "the_general",
+    "phase": "stage",
+    "teaches": "Music and lights, as in Wickwater.",
+    "art": "made (general model; phase three uses the dark general)",
+    "ends": "next_phase",
+    "open_question": "Canon: he escapes at the end of the fight. Rewards are for the player; the story lets him go."
+   }
+  },
+  "the_general_flooded": {
+   "name": "The general (flooded basin)",
+   "tags": [
+    "boss"
+   ],
+   "look": {
+    "model": "res://assets/creatures/general/general_live.glb"
+   },
+   "size": {
+    "height": 2.4,
+    "scale": 1.1,
+    "frame": 640
+   },
+   "hp_k": 3.5,
+   "dmg_k": 0.75,
+   "atb": 4.8,
+   "angry_atb": 0.8,
+   "angry_at": 0.3,
+   "sleep_resist": 0.9,
+   "exp_mult": 0.55,
+   "moves": [
+    {
+     "name": "Mace swing",
+     "k": 1.1,
+     "hit": 0.88,
+     "weight": 4,
+     "kind": "lunge",
+     "reach": 200,
+     "big": true
+    },
+    {
+     "name": "Giant stomp",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "cast",
+     "big": true
+    },
+    {
+     "name": "Back to the line",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 2,
+     "kind": "cast",
+     "effect": "hypno",
+     "chance": 0.6
+    },
+    {
+     "name": "Wade charge",
+     "k": 1.7,
+     "hit": 0.8,
+     "weight": 2,
+     "kind": "lunge",
+     "reach": 260,
+     "big": true
+    }
+   ],
+   "drops": [
+    [
+     "triple_scoop",
+     1.0
+    ]
+   ],
+   "intro": "Water pours into the basin. The general wades after him, mace up.",
+   "blurb": "Phase two: the flooding basin.",
+   "facts": {
+    "kind": "boss",
+    "regions": [
+     "lowmere"
+    ],
+    "weak": [],
+    "resist": [
+     "sleep"
+    ],
+    "set_piece": "the_general",
+    "phase": "flooded",
+    "teaches": "Tides, as in Tidesend.",
+    "art": "made (general model; phase three uses the dark general)",
+    "ends": "next_phase",
+    "open_question": "Canon: he escapes at the end of the fight. Rewards are for the player; the story lets him go."
+   }
+  },
+  "the_general_vined": {
+   "name": "The general (vines)",
+   "tags": [
+    "boss"
+   ],
+   "look": {
+    "model": "res://assets/creatures/general_dark/general_dark_live.glb"
+   },
+   "size": {
+    "height": 2.4,
+    "scale": 1.1,
+    "frame": 640
+   },
+   "hp_k": 4,
+   "dmg_k": 0.75,
+   "atb": 4.6,
+   "angry_atb": 0.8,
+   "angry_at": 0.3,
+   "sleep_resist": 0.9,
+   "exp_mult": 0.55,
+   "moves": [
+    {
+     "name": "Mace swing",
+     "k": 1.1,
+     "hit": 0.88,
+     "weight": 4,
+     "kind": "lunge",
+     "reach": 200,
+     "big": true
+    },
+    {
+     "name": "Giant stomp",
+     "k": 0.7,
+     "hit": 0.9,
+     "weight": 3,
+     "kind": "cast",
+     "big": true
+    },
+    {
+     "name": "Back to the line",
+     "k": 0,
+     "hit": 1.0,
+     "weight": 2,
+     "kind": "cast",
+     "effect": "hypno",
+     "chance": 0.6
+    },
+    {
+     "name": "Tear free",
+     "k": 1.9,
+     "hit": 0.8,
+     "weight": 2,
+     "kind": "lunge",
+     "reach": 240,
+     "big": true
+    }
+   ],
+   "drops": [
+    [
+     "knickerbocker_glory",
+     1.0
+    ]
+   ],
+   "intro": "The vines are climbing the pillars. The general rips the first one free and roars.",
+   "blurb": "Phase three: the vines. He escapes when this phase ends.",
+   "facts": {
+    "kind": "boss",
+    "regions": [
+     "lowmere"
+    ],
+    "weak": [],
+    "resist": [
+     "sleep"
+    ],
+    "set_piece": "the_general",
+    "phase": "vined",
+    "teaches": "Growth, as in Tendwell, with every mechanic still in play.",
+    "art": "made (general model; phase three uses the dark general)",
+    "ends": "escape",
+    "open_question": "Canon: he escapes at the end of the fight. Rewards are for the player; the story lets him go."
+   }
+  }
+ }
+}

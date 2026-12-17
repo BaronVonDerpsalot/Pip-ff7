@@ -1,0 +1,91 @@
+{
+ "name": "Ancient murk wraith choir",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_wraith_choir/murk_wraith_choir_live.glb"
+ },
+ "size": {
+  "height": 1.7,
+  "scale": 1.3,
+  "frame": 640
+ },
+ "hp": 137,
+ "atb": 3.26,
+ "atb_angry": 2.54,
+ "angry_at": 0.45,
+ "sleep_resist": 0.5,
+ "moves": [
+  {
+   "name": "Chorus",
+   "hit": 0.9,
+   "weight": 4,
+   "kind": "cast",
+   "effect": "gas",
+   "chance": 0.5,
+   "dmg": [
+    19,
+    25
+   ]
+  },
+  {
+   "name": "Hymn of sleep",
+   "hit": 1.0,
+   "weight": 3,
+   "kind": "cast",
+   "effect": "sleepy",
+   "chance": 0.8,
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Swirl chant",
+   "hit": 1.0,
+   "weight": 3,
+   "kind": "cast",
+   "effect": "hypno",
+   "chance": 0.75,
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Rising note",
+   "hit": 0.9,
+   "weight": 1,
+   "kind": "lunge",
+   "big": true,
+   "dmg": [
+    36,
+    46
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 80,
+  "pebbles": 32,
+  "drops": [
+   [
+    "sherbet_spark",
+    0.5
+   ],
+   [
+    "Purple hymn sheet",
+    0.8
+   ]
+  ]
+ },
+ "intro": "A hum rises out of the smoke. Three purple lanterns sway in time.",
+ "blurb": "Three wraiths singing as one. Sleep, swirl, and a note that gets louder.",
+ "generated": {
+  "archetype": "murk_wraith_choir",
+  "par": 16,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

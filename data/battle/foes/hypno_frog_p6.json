@@ -1,0 +1,91 @@
+{
+ "name": "Hypnotised frog",
+ "tags": [
+  "villager"
+ ],
+ "hypnotised": true,
+ "look": {
+  "kit": "frog",
+  "swirl": true
+ },
+ "size": {
+  "height": 0.85,
+  "scale": 1.45,
+  "frame": 400
+ },
+ "hp": 62,
+ "atb": 3.1,
+ "atb_angry": 3.1,
+ "angry_at": 0.0,
+ "sleep_resist": 0.3,
+ "moves": [
+  {
+   "name": "Tongue whip",
+   "hit": 0.9,
+   "weight": 4,
+   "kind": "lunge",
+   "clip": "slash",
+   "dmg": [
+    10,
+    13
+   ]
+  },
+  {
+   "name": "Dazed flop",
+   "hit": 0.65,
+   "weight": 2,
+   "kind": "lunge",
+   "clip": "knock_down",
+   "dmg": [
+    14,
+    18
+   ]
+  },
+  {
+   "name": "Blank stare",
+   "hit": 1.0,
+   "weight": 1,
+   "kind": "cast",
+   "dmg": [
+    0,
+    0
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 40,
+  "pebbles": 16,
+  "drops": [
+   [
+    "berry",
+    1.0
+   ],
+   [
+    "berry",
+    0.6
+   ]
+  ],
+  "freed": {
+   "exp_scale": 1.5,
+   "items": [
+    "berry",
+    "mint"
+   ],
+   "note": "The frog presses a berry and some pond mint into Pip's hands. \"For the smell. I mean, help.\""
+  },
+  "beaten": {
+   "exp_scale": 0.5,
+   "note": "The frog wakes up sore and confused. Pip feels a bit rotten about it."
+  }
+ },
+ "intro": "A frog lurches out of the reeds. Its eyes are swirling!",
+ "freed_line": "The frog blinks. \"…Where am I? Phew, what's that smell?\"",
+ "blurb": "A villager under the murk's spell. A big enough smell might snap it out.",
+ "generated": {
+  "archetype": "hypno_frog",
+  "par": 6,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

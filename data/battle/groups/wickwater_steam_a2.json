@@ -1,0 +1,16 @@
+{
+ "name": "Steam Baths, the damp corridor",
+ "foes": [
+  "drooping_shroom_p3",
+  "murk_blob_small_p3"
+ ],
+ "can_run": true,
+ "backdrop": "village",
+ "par": 3,
+ "kind": "monster_tail",
+ "waypoint": "wickwater_tail",
+ "scenes": [
+  "Steam Baths:a2"
+ ],
+ "tail": "steam_baths"
+}

@@ -1,0 +1,13 @@
+{
+ "name": "Stretch C lair",
+ "foes": [
+  "reed_brute_p16",
+  "murk_wraith_choir_p16"
+ ],
+ "can_run": true,
+ "par": 16,
+ "kind": "lair",
+ "biome": "dead_reed_slate",
+ "optional": true,
+ "note": "One optional tougher fight per stretch for a side spot (THE-147 picks the spot). Par is the biome's plus lair_par_bonus."
+}
