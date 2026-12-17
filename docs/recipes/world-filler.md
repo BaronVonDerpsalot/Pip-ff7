@@ -21,7 +21,7 @@ How to write the world's background copy (NPC small talk, lootable lore books, s
 
 ## Rules that bite
 
-Read `docs/story/START-HERE.md` and the rules section of `story-all.md` first. The ones filler most often breaks:
+Read `docs/story/START-HERE.md` and the rules section of `docs/story/story-all.md` first. The ones filler most often breaks:
 
 - Never change a canon record or set anything canon. To add a rumour about a canon thing, give it to an NPC as a hook or a bark, or write a new lore record that links to it.
 - Claims are what people say, not facts. NPCs can be confidently wrong and contradict each other. Never settle an open question or explain a screen spec marked `mystery`: rumours about it are fine, answers aren't.

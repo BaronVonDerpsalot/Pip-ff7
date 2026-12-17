@@ -34,7 +34,7 @@ For the RunPod painting run of 2026-12-09 (about 142 normal, 33 wide, 7 tall scr
 
 ## Opening marsh links (first pass, from the route text)
 arrival top to sign bottom; sign top to lily pad bottom:0.25; lily pad top:0.85 to mist 01 bottom; mist 01 top to mist 02 bottom; mist 02 top to bog 01 bottom; bog 01 top to bog 02 bottom; bog 02 left to gulch right (dead end); bog 02 right to bog 03 left; bog 03 top to first tub bottom; first tub right to frog log 01 left; frog log 01 top to camp night bottom; camp top to hill path bottom (tall); hill top to reed bridge 01 bottom; reed bridge 01 top to reed bridge 02 bottom; reed bridge 02 left to low branches right. Guesses: low branches left to cornered stump bottom; reed bridge 02 top to dark stretch 01 bottom; dark 01 top to dark 02 bottom; dark 02 top to hub 1 approach bottom; the toad's house and the treetop post hang off as side branches, place unsettled.
-Proposal: the wide crossroads `m1_deeper_bog_day_02` (`branching-specs.md`) enters left from bog 01 and leaves right to bog 03, bottom to the gulch, top to the first tub.
+Proposal: the wide crossroads `m1_deeper_bog_day_02` (`docs/story/branching-specs.md`) enters left from bog 01 and leaves right to bog 03, bottom to the gulch, top to the first tub.
 
 ## Seen so far
 - 2026-12-09 evening: the 19 marsh screens built and every exit walked in cloud Godot (29 of 29 land on their entry and stay). Many paintings don't follow their route text (paths that stop short of the edge they should leave by), so an exit sits where the walk area ends nearest that edge. The normal `m1_deeper_bog_day_02` stands in until the wide crossroads has its zip. Each screen is about 1 MB in git (JPEG 600 KB, depth 300 KB, shapes and masks).
