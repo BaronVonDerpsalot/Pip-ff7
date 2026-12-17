@@ -112,18 +112,50 @@ The other account's third set of answers ("unknown" where it has no record). No 
    - Quick answers preferred: **not logged** and too loose to log as a rule. Open.
    None of the open items was appended to DECISIONS: they are not clearly stated by the user in anything on record here, and DECISIONS is append-only. Each can be logged with one dated line once the user confirms it in his own words.
 
+## Volume read, 2026-12-17 (22:07 to 22:20 UTC)
+
+The user said yes to RunPod use ("Yes to any runpod stuff you need"). One pod (4090, EU-RO-1, volume `pip-ff7-comfy`) was started for about 12 minutes, used only to read file names, sizes, SHA-256 hashes and folder sizes through JupyterLab's contents API, then stopped. It showed `desiredStatus` EXITED afterwards, and `killswitch.py status` showed no pods running. The balance went from $1.62 to $1.51 (about $0.11). Nothing was deleted, moved or written on the volume.
+
+### Model files (under `/workspace/runpod-slim/ComfyUI/models/`)
+| Path | Size | SHA-256 | Source |
+|---|---|---|---|
+| `checkpoints/flux1-dev-fp8.safetensors` | 17,246,524,772 B | `8e91b68084b53a7fc44ed2a3756d821e355ac1a7b6fe29be760c1db532f3d88a` | Comfy-Org `flux1-dev-fp8` (`recipes/comfyui.md`, "Painting a screen on RunPod") |
+| `loras/Ghibli-Art.safetensors` | 613 MB | `df87a6a889c78cd5cc8e6bcb7d90f0996ed18f13eab0c11ce87a01b535169530` | `strangerzonehf/Flux-Ghibli-Art-LoRA` (`tools/screens/flux_repaint.py`) |
+| `loras/ghibsky_v2.safetensors` | 172 MB | `6b7a3d6bf24ba01bdc4eda8988f13de91dd94a9af03e15b72e4792c5059ddb84` | `aleksa-codes/flux-ghibsky-illustration`, file `lora_v2.safetensors` (dl_loras.py) |
+| `loras/ghibli_style_instantx.safetensors` | 172 MB | `07eba8879bec8717b65cc0e6e487b49d31f1ee597d3d109142fe088bf653f4c7` | `InstantX/FLUX.1-dev-LoRA-Ghibli`, file `ghibli_style.safetensors` (dl_loras.py) |
+| `loras/gh1bli-style.safetensors` | 18 MB | `de574799f5d7f049c1869d6e976381e072e511cf4e067c9dbb82288540c1974b` | `ikmalsaid/studio-ghibli-flux-dev-lora` (dl_loras.py) |
+| `controlnet/flux-union-pro-2.safetensors` | 4,282 MB | `9d03f63f36206bab2f36aed5cfedc8693c2881397534e9d5f9ae9a0a41362517` | `Shakker-Labs/FLUX.1-dev-ControlNet-Union-Pro-2.0` (`tools/screens/flux_repaint.py`) |
+| `vae/ae.safetensors` | 335 MB | `afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38` | FLUX VAE (repo not recorded) |
+| `sam3/sam3.pt` | 3,450 MB | `9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e` | ungated mirror `1038lab/sam3` (`recipes/comfyui.md`, Gotchas) |
+| `sam2/sam2.1_hiera_large-fp16.safetensors` | 449 MB | `278af5296fcc153aa94645a4981e93fe8b7a936a9fa27dbd71e8c850df6d7038` | repo not recorded |
+| `depthanything/depth_anything_v2_vitl_fp16.safetensors` | 671 MB | `f075a9099f94bae54a5bfe21a1423346429309bae40abb85b9935985b1f35a09` | repo not recorded |
+| `diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors` | 11,905 MB | `630ba795ec64283b4230ea23cf79406c2c68b7c578229ed139f30043eadb30a2` | repo not recorded |
+| `clip_vision/sigclip_vision_patch14_384.safetensors` | 857 MB | `1fee501deabac72f0ed17610307d7131e3e9d1e838d0363aa3c2b97a6e03fb33` | repo not recorded |
+| `style_models/flux1-redux-dev.safetensors` | 129 MB | `a1b3bdcb4bdc58ce04874b9ca776d61fc3e914bb6beab41efb63e4e2694dca45` | repo not recorded |
+
+The Ghibli-Art repo id, the one the other side could not name, is `strangerzonehf/Flux-Ghibli-Art-LoRA`: it was already in the repo (`tools/screens/flux_repaint.py`). The hashes are the volume's files, not checked against the Hugging Face pages (Hugging Face is blocked from cloud threads).
+
+### Output folders (`output/pip/`, 3,330 files, about 2,458 MB in all)
+Largest first: `bulk` 326 files, 1,116 MB (the Story Room bulk run, 2026-12-09); `shapetest` 250 files, 412 MB; `stills` 61 files, 188 MB; `roadtest` 90 files, 78 MB; `bake` 61 files, 73 MB; `npc` 76 files, 69 MB; `pond4` 61 MB; `lorabench` 60 MB; `sweep` 57 MB; `pond` 51 MB; `ext4` 21 files, 40 MB; `pond2` 26 MB; `drift` 20 MB; `boardwalk` and `stream` 16 MB each; `willow` 14 MB; `portraits` 13 MB; `pilot` 10 MB; `wick` 237 files, 2 MB; about 100 small `comfy_*` folders of 0 to 3 MB each. The slice bulk run is `bulk`; the road tests are `roadtest` (sheets copied to project files `segmentation-bench/road-test/`). **Nothing was deleted.** Deleting any of it still needs the user's yes (CLAUDE.md, Commits).
+
+### Zero-byte PNGs
+There are **26 zero-byte PNGs** on the volume, not one: 5 in `bake/` (`qwenL_cl_gap_*`), 2 in `shapetest/` (`flux_ms_a_*`), and 19 in `bulk/` (`h2_sluice_*`, `h2_beached_*`, `h2_drowned_*`, `h2_overview_high_day_01`, `r12_d_fungus_shadow_day_01`). None is in git. The `bulk/` ones are paintings that never finished writing, so a rerun of those ids would fill them (the paint scripts skip finished PNGs; a 0-byte file may need deleting first, which was not done).
+
+### Method note
+`GET /api/contents/<path>?content=0&hash=1&hash_algorithm=sha256` on the pod's JupyterLab (port 8888, root `/workspace`) returns a file's size and SHA-256 with no shell. A terminal websocket was refused (HTTP 400) through the proxy, so no shell was used. The `checkpoints` folder lists as empty through that API even though `flux1-dev-fp8.safetensors` is there; ask for the file path directly.
+
 ## Open questions (still unverified)
 1. Whether a bulk export of the 43 queue entries' images and 114 masks from the artifact asset store is possible (section 2).
 2. Whether the board or queue changed since the backup, and a fresh `db_list` plus `boardstore.py` join export (sections 3 and 4).
-3. Whether any uncommitted scratch scripts exist beyond `/home/user/rt` (section 5). The stray 0-byte PNG is not in git; where it lives is unknown.
-4. The Hugging Face repo id and file hashes for the Ghibli-Art LoRA, and hashes for all the other LoRAs and the Union Pro depth ControlNet (section 6; the other repo ids are now recorded in follow-up 6).
+3. Whether any uncommitted scratch scripts exist beyond `/home/user/rt` (section 5). The 0-byte PNGs are on the volume (26, listed in the volume read), not in git.
+4. Hugging Face repo ids for the FLUX VAE, SAM 2.1, Depth Anything V2, Kontext and Redux files (hashes are recorded in the volume read section; the Ghibli-Art repo id is known).
 5. What "keep strength 0.6" refers to, and whether the user stated it (section 8).
 6. Whether roads 25 cm with 5 cm kerbs was the user's call or the painting thread's (section 8).
-7. The $1.90 RunPod balance and whether anything on the volume can be deleted (section 7).
+7. The RunPod balance was $1.51 after the volume read (the other side said about $1.90). Whether anything on the volume can be deleted is the user's call; nothing was deleted.
 8. A hand-marked floor on one scene for a real walkable-floor number, and no-go kinds (section 1).
 9. Merge order and conflicts: PRs 200, 207, 229 and 232 all touch `comfyui.md` or `painting-from-blockout.md`, so the second to merge may need a small conflict fix.
 10. The walk-area method (SAM floor plus behind-object band vs hand-marked), the PR 212 stamp-card questions, THE-144's look test and THE-31 (follow-up 3).
 11. Close candidates for the user, board untouched: THE-34, THE-37 and THE-110. Current status of THE-13, THE-89 and THE-148 to THE-151 is unverified.
 12. **Never delete** the map board artifact or its asset store (slug 5b381761-6f65-4bee-a078-e9106d7736a2): the 43 queue paintings, thumbs and 114 masks live only there.
-13. Whether the user wants the section 6 preferences above (free walking, edge-free blockouts, occlusion and road count only, PR review by decision cards, quick answers) logged, and in what words.
-14. Whether older pod folders (slice bulk run, roadtest) can be deleted: needs the volume read and the user's yes.
+13. Whether the user wants edge-free blockouts, PR review by decision cards and quick answers logged, and in what words. (Only occlusion and road count, and opening the walk path beyond the roads, are logged now: DECISIONS, 2026-12-17.)
+14. Whether older pod folders (slice bulk run `bulk` 1,116 MB, `roadtest` 78 MB) can be deleted: sizes are now known; needs the user's yes.
