@@ -31,6 +31,9 @@ The older `motion-survey.md` reaches the same ranking (lanterns first) and alrea
 - Every layer changes over time (share of its pixels that move by more than a few grey levels between two moments: water 39%, trees 64%, lanterns 97% including halo, awning 66%, grass 23%).
 - Not checked: how it feels. Amplitudes (2 to 4 px) and speeds are first guesses. **A look on the PC is needed** to judge speed, amplitude and whether the glints read as water or as noise.
 
+## Added after review: wind ripples through the inner leaves (effect 5)
+The user asked for foliage that moves inside the canopy, not sway. `effect 5` (CANOPY): gust fronts about 90 px wide cross the canopy diagonally, warped so they aren't straight; inside a front, leaf clusters about 9 px flip, giving flashes of light then shade, plus a sub-2 px shimmer, with a weaker flutter between gusts. The silhouette doesn't move, so nothing behind is revealed. In the test scene press T to swap the trees between effect 1 and 5 (or start with `-- --ripple`). Clip: project files `object-fx/tree_ripple_zoom.mp4`. Checked: runs with no errors, trees change over time (mean difference about 15 to 20 of 765 inside the mask); strength and gust width are first guesses and need a look on the PC (`glint` is the strength knob, `scale` the gust size).
+
 ## Limits, honestly
 - **Gentle sway only.** A pixel can only borrow colour from inside its own mask, so a silhouette can't move past its own edge. A big leaf sway or a flag that swings out would reveal the background, which needs a repainted background plate behind the object (the clean-plate idea in `screens-shader-motion.md`).
 - **Mask cleanliness matters most.** A mask that spills onto the neighbouring wall drags the wall with it; a hole in the mask shows as a still patch. Soft edge and the mask-only sampling hide small errors, not a roof that is half in the tree mask.
