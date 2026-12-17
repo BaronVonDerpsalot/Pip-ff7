@@ -174,6 +174,34 @@ The prompts only said "Wide shot" or "Close shot". Tried "High-angle wide shot l
 - The fair test of angle words is depth-only, where the camera flips (Old Willow ground x3, Q1/Q2). Folded into the LoRA bench.
 Pod about 10 minutes, balance 3.00 to 2.94. Card facts for the Ghibli-Art LoRA: trigger "Ghibli Art", 20 training images, natural-language captions, advised 30 to 35 steps (we use 28), best size 1280 x 832.
 
+## LoRA bake-off (2026-12-17, user asked for side-by-side)
+Question: is Ghibli-Art (20 training images) the best style LoRA for FLUX.1 dev? Same seed 101, same guides, six setups: no LoRA, Ghibli-Art 1.0, [Ghibsky](https://huggingface.co/aleksa-codes/flux-ghibsky-illustration) (35 images, `GHIBSKY style painting`), [InstantX](https://huggingface.co/InstantX/FLUX.1-dev-LoRA-Ghibli) (`ghibli style`), [gh1bli](https://huggingface.co/ikmalsaid/studio-ghibli-flux-dev-lora) (`in the style of gh1bli`), and a stack of Ghibli-Art 0.6 plus Ghibsky 0.6. Three scenes. Condition "std": extended blockout, raised roads, depth 0.7 only, guide ends at 0.6, angle words in the prompt, object kinds named. Condition "stress": flat roads, depth 0.7 plus edges 0.45 to the end (the setup that used to kill style). 36 paintings, 28 steps, 1344 x 768. Scripts `stage_lora.py`, `lora_metrics.py`, `floor_lora.py`, `lora_report.py` (scratch paths inside; the metrics need CLIP base and Depth Anything V2 small, CPU). Pictures and raw numbers: project files `segmentation-bench/lora-bench/`.
+
+Metrics: Sharp = Laplacian variance (higher also means more texture noise); Sat = mean saturation; Ghibli = CLIP share of "Studio Ghibli animated film background painting" against "flat grey 3D blockout render" and "photograph" (crude); Depth r = |Pearson| between Depth Anything on the painting and the blockout depth (layout and camera match); Floor IoU/prec = SAM 3 "ground"+"path" against the blockout floor (std only). Averages over three scenes, one seed.
+
+| Condition | LoRA | Sharp | Sat | Ghibli (CLIP) | Depth r | Floor IoU | Floor prec |
+|---|---|---|---|---|---|---|---|
+| std | none | 772 | 0.38 | 0.80 | 0.96 | 0.70 | 0.96 |
+| std | art | 1619 | 0.37 | 0.86 | 0.91 | 0.54 | 0.95 |
+| std | ghibsky | 2145 | 0.44 | 0.68 | 0.97 | 0.67 | 0.95 |
+| std | instantx | 687 | 0.45 | 0.64 | 0.97 | 0.52 | 0.94 |
+| std | gh1bli | 1234 | 0.30 | 0.66 | 0.97 | 0.76 | 0.96 |
+| std | stack | 2149 | 0.42 | 0.88 | 0.95 | 0.70 | 0.94 |
+| stress | none | 228 | 0.37 | 0.24 | 0.97 | - | - |
+| stress | art | 410 | 0.34 | 0.39 | 0.98 | - | - |
+| stress | ghibsky | 404 | 0.39 | 0.32 | 0.97 | - | - |
+| stress | instantx | 257 | 0.37 | 0.33 | 0.97 | - | - |
+| stress | gh1bli | 318 | 0.30 | 0.36 | 0.97 | - | - |
+| stress | stack | 426 | 0.36 | 0.30 | 0.98 | - | - |
+
+Reading it (pictures `sheet_std_*.png`, `sheet_stress_*.png`):
+- **Ghibli-Art stays the best single LoRA for look.** Richest Ghibli feel and the only one that painted the willow's hanging fronds (Old Willow); in the stress case it keeps the most style (CLIP 0.39 against 0.24 with no LoRA), grass and texture survive where the others go flat beige. Its cost: it invents more, so layout match is lowest (depth r 0.91) and SAM floor IoU lowest (0.54).
+- **The stack (Ghibli-Art 0.6 + Ghibsky 0.6) is the best all-rounder in this run**: highest CLIP (0.88), sharpest, layout match 0.95, floor IoU 0.70, warmer game-like palette. Worth a second seed and a strength sweep before trusting it.
+- **Ghibsky alone** is sharp and colourful but flat-2D warm; **InstantX and no LoRA look like the blockout** (InstantX adds little); **gh1bli** is flat pastel, tiny file (18 MB), best floor IoU (0.76, flat grass is easy for SAM).
+- **Stress case**: every setup goes dull and blockout-like, as before; the LoRA choice softens it but does not fix it. The composition method, not the LoRA, is the main style killer.
+- **Angle words worked depth-only**: all 18 std paintings kept the high camera, including Old Willow with its bigger ground (which had flipped without angle words). Under an edge guide 0.3 they made no difference.
+- Caveats: one seed, crude CLIP metric, laplacian variance rewards noise, floor IoU compares against a drifted blockout. Pod ran about 55 minutes, balance 2.94 to 2.41 (about $0.53, more than the $0.35 I quoted: each painting took about 70 s with LoRA swaps, not 45).
+
 ## Free walking, first cut (CPU, free)
 `tools/segment/bench/walkable.py`: walkable = SAM floor (ground, grass, path, paving at 0.3) plus ground behind objects, minus object footprints. Objects are the filter's kept masks. A footprint is the bottom 14 px of an object mask. "Behind" is the rest of the mask, up to 2 Pip heights above its base, and only for objects whose base rests on floor (about 70 to 85 % of them; the rest, such as things on walls, count as solid). On the three noon paintings (picture `sheet_walkable.png`, masks in `walkable_masks/`; green floor, yellow behind-object, red footprint):
 
