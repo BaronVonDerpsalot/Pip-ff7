@@ -1,6 +1,6 @@
 # Pip's rig
 
-Reference for anyone working with the Pip 3D model. Carried over from the old project's `docs/PIP_RIG.md`.
+Reference for anyone working with the Pip 3D model. Carried over from the old project's `PIP_RIG.md` (not in this repo).
 
 ## Files
 
