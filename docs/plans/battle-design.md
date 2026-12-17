@@ -71,6 +71,14 @@ Every fart is a little performance, and the cloud depends on how well the player
 - **The cloud**: the fluid sim (`scripts/fluid/fluid_sim.gd`, its "Pip fart" preset, `docs/recipes/fluid-sim.md`) puffs out from Pip toward the foe in the battle. How good the tap was sets its size, swirl, colour cycling and neon glow: a perfect one turns into a psychedelic bloom that fills the screen for a moment. Each fart has its own colour and shape (Stink cloud lingers green round the foe, Squeaker is a sharp thin jet, Toot is one round puff). Firefly's Feed uses the same cloud, which she gulps down.
 - Order of work: one move end to end first (the spin and jump), judged by the user, then the rest.
 
+## 8. Scaling: doable but challenging (proposal, 2026-12-17)
+The usual JRPG recipe, for the user to correct:
+- **Par level per area**: the level a player who only follows the story reaches by each region and set piece (about 3 in Wickwater rising to about 14 at the general). Every foe's health, damage and speed come from one formula keyed to its area's par level, not tuned by hand.
+- **Target fight lengths at par**: a normal fight ends in 2 or 3 of Pip's turns; Pip survives 6 to 8 normal hits; a set piece lasts 3 to 5 minutes and can be lost by playing badly. Tune these counts, not raw numbers.
+- **EXP that fades when ahead**: a foe's EXP shrinks the further Pip's level is above its own, so optional fights help a little and grinding stops paying, and the game never turns trivial.
+- **A simulator**: a headless script plays each fight thousands of times at par level with a plain strategy (Good taps, sensible feeding) and reports win rate and length. Targets: normal fights about 99% wins, set pieces about 70 to 85%. Perfect taps are the skill edge on top.
+- **Difficulty setting**: Story / Normal / Hard in Options, scaling foes' damage and health, changeable any time. It matters more because losing is a classic game over.
+
 ## Splitting the build (after the picks)
 Sonnet for all of it; each is a Backlog issue in M9 until the user starts it:
 1. **Battle core**: rebuild the spike into the real system: data-driven foes and groups, Pip plus Firefly with Feed and Light, up to three foes, Run, the lose rule, real input actions (in the editor). The lab becomes its test scene.
