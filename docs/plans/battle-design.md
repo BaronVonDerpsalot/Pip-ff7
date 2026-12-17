@@ -108,6 +108,19 @@ The usual JRPG recipe, for the user to correct:
   - The simulator also checks a "grinder" player at par +10 and par +20.
 - **Difficulty setting**: Story / Normal / Hard in Options, scaling foes' damage and health, changeable any time. It matters more because losing is a classic game over.
 
+## 9. Also needed (proposal, 2026-12-17)
+The rest of what a battle system needs, not yet picked:
+- **Weaknesses**: each foe hates some things and shrugs off others (murk hates light and fresh air, fungus hates light, stilt-lickers hate sour smells). Sniff reveals them; the foe roster lists them.
+- **Foe tells**: big attacks are warned a turn ahead (the blob's swell is the model), and set pieces have phases with their own patterns.
+- **Ambushes**: on the overworld, tapping as a foe touches Pip gives a first strike (foes' gauges start empty); being caught from behind gives them the first move.
+- **Rewards screen**: EXP, pebbles (the money), drops and level-ups after each win, with a short victory dance and fanfare (the "battle" mood on the layered music engine ends in a stinger).
+- **A bestiary**: every foe seen and beaten, with a doodle, its weaknesses and a funny note; a stamp for each, which feeds Christine's urge to complete things.
+- **Grinding comfort**: "repeat last command" and a fast-forward (2x) button, so long grinds aren't a chore.
+- **Teaching**: the first fight teaches the time gauge, the second the timed tap, Firefly's arrival teaches Feed; short and skippable.
+- **Sound**: a set of fart sounds per move and per tap grade, foe hit and gag sounds, and Firefly's chimes.
+- **Settings**: battle speed, Active or Wait, the timing window, text speed, and difficulty.
+- **Heal and save points** before every tail end and set piece (needed for the classic game over).
+
 ## Splitting the build (after the picks)
 Sonnet for all of it; each is a Backlog issue in M9 until the user starts it:
 1. **Battle core**: rebuild the spike into the real system: data-driven foes and groups, Pip plus Firefly with Feed and Light, up to three foes, Run, the lose rule, real input actions (in the editor). The lab becomes its test scene.
