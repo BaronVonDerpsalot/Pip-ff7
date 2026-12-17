@@ -21,7 +21,7 @@ With A: a high chase camera about 50 degrees down, fov about 50, turning in 45-d
 
 Shape: one route Wickwater, stretch A, Tidesend, stretch B, Tendwell, stretch C, Lowmere. Each stretch is a wide band (not a corridor) narrowed at each chokepoint (the fork island, the terraces, the tunnel), so the chokepoints gate progress and the pockets between them hold the side spots. Later stretches stay locked by the chokepoints until the story opens them; earlier ones stay open for backtracking.
 
-## 2. Minimap
+## 2. Minimap (**Picked 2026-12-17: inked paper map, fills as you walk**)
 Recommended: a small round map in a corner, north-up with Pip as an arrow, drawn as an inked paper map in the game's look rather than a satellite view. It shows ground, roads, water and icons near Pip; a button (`map`) opens the whole land full screen. It reveals what Pip has seen: unexplored land stays blank paper and fills in as he walks (a fog mask the save keeps). Icons: regions and their roads, chokepoints once reached (the next story goal gets a small marker), save points, and side spots as a "?" once seen and their own icon once visited. A setting hides it.
 
 How: bake one top-down picture of the land from the built map (an orthographic camera, run once, stylised with a paper-and-ink shader), draw it in the corner through a mask, and paint the fog into a small image at runtime. No second live camera, so it costs almost nothing on the web build.
