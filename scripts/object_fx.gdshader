@@ -13,6 +13,7 @@ shader_type canvas_item;
 //   1 FOLIAGE  leaves shiver (fine wobble) and tilt a little in gusts, patches of light turn over
 //   2 LANTERN  flame flicker: brightness and a warm halo that breathes (pass `halo`); can follow a clock (`pulse`)
 //   3 CLOTH    awning or banner: a travelling wave along the cloth, pinned at the top edge, with shading
+//   5 CANOPY  wind ripples rolling through the inner leaves: gust fronts cross the canopy and leaf clusters flip, light and dark, with a shimmer (no sway)
 //   4 GRASS    wind ripples running across the tufts, pinned along each object's bottom edge
 uniform int effect = 0;
 uniform sampler2D mask : filter_linear;
@@ -83,6 +84,22 @@ void fragment() {
 			off = w * 2.0 * amp + vec2(tilt * amp, 0.0);
 			float patch = fbm(p / (16.0 * scale) + vec2(t * 0.35, id * 7.0)) - 0.5;
 			bright = patch * 1.4 * glint;
+		} else if (effect == 5) {
+			// Gust fronts travelling across the canopy (wind from the left, a little downward), each a band
+			// about 90 px wide, warped so it isn't a straight line. Inside a band, leaf clusters (about 9 px)
+			// flip over at their own pace: a flash of light, then shade, and a small shimmer.
+			vec2 dir = normalize(vec2(1.0, 0.35));
+			float warp = (fbm(p / (70.0 * scale) + vec2(0.0, t * 0.1)) - 0.5) * 0.9;
+			float f = fract(dot(p, dir) / (230.0 * scale) - t * 0.16 + warp + id * 0.37);
+			float band = smoothstep(0.0, 0.2, f) * (1.0 - smoothstep(0.2, 0.55, f));
+			float calm = 0.18;  // some flutter between gusts
+			float k = calm + (1.0 - calm) * band;
+			vec2 cq = p / (9.0 * scale);
+			float r = vnoise(cq + id * 13.0);
+			float r2 = vnoise(cq * 1.9 + vec2(7.0, id * 5.0));
+			float flip = sin(t * 8.0 + r * 12.566) * (0.6 + 0.4 * sin(t * 3.1 + r2 * 6.28));
+			bright = flip * k * 0.22 * glint * 2.0 + (fbm(p / (20.0 * scale) + vec2(-t * 0.3, 3.0)) - 0.5) * 0.25 * glint * 2.0 * band;
+			off = vec2(flip, cos(t * 7.0 + r2 * 12.566)) * k * amp * 0.5;
 		} else if (effect == 2) {
 			float fl;
 			if (pulse >= 0.0) {

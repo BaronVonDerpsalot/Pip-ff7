@@ -4,6 +4,7 @@ extends Node2D
 ## layers over it, one per kind of object (water, trees, lanterns, awning, grass), each running scripts/object_fx.gdshader.
 ## Keys: 1 to 5 toggle a layer, 0 turns all layers off/on (compare with the plain painting), Space pauses,
 ## [ and ] slow down/speed up every effect, M shows the masks.
+## T swaps the tree layer between shiver-and-tilt (effect 1) and wind ripples through the inner leaves (effect 5).
 ## Run: godot --path . res://scenes/object_fx_test.tscn   (add `-- --shots=<dir>` to save screenshots and quit)
 
 const DIR := "res://assets/tests/object_fx/"
@@ -23,6 +24,7 @@ var _show_masks := false
 var _label: Label
 var _shots_dir := ""
 var _frame := 0
+var _ripple := false  # `-- --ripple` starts the trees on the canopy-ripple effect
 var _demo := false  # `-- --demo`: first 2 s plain painting, then effects on, for a recorded clip (--write-movie)
 var _amp_mul := 1.0  # `-- --amp=0` checks that layers with no movement reproduce the painting exactly
 
@@ -33,6 +35,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--amp="):
 			_amp_mul = float(a.substr(6))
+		elif a == "--ripple":
+			_ripple = true
 		elif a == "--demo":
 			_demo = true
 	var tex := load(DIR + "painting.jpg") as Texture2D
@@ -47,13 +51,13 @@ func _ready() -> void:
 		s.centered = false
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
-		mat.set_shader_parameter("effect", int(k["effect"]))
+		mat.set_shader_parameter("effect", 5 if _ripple and k["name"] == "tree" else int(k["effect"]))
 		mat.set_shader_parameter("mask", load(DIR + "mask_%s.png" % k["name"]))
 		mat.set_shader_parameter("halo", load(DIR + "halo_lantern.png"))
 		mat.set_shader_parameter("amp", float(k["amp"]) * _amp_mul)
 		mat.set_shader_parameter("speed", float(k["speed"]))
 		mat.set_shader_parameter("scale", float(k["scale"]))
-		mat.set_shader_parameter("glint", float(k["glint"]) * _amp_mul)
+		mat.set_shader_parameter("glint", (0.5 if _ripple and k["name"] == "tree" else float(k["glint"])) * _amp_mul)
 		s.material = mat
 		add_child(s)
 		_layers.append(s)
@@ -96,6 +100,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		var f := 0.7 if code == KEY_BRACKETLEFT else 1.4
 		for j in _mats.size():
 			_mats[j].set_shader_parameter("speed", float(_mats[j].get_shader_parameter("speed")) * f)
+	elif code == KEY_T:
+		var tm := _mats[1]
+		var to_ripple := int(tm.get_shader_parameter("effect")) == 1
+		tm.set_shader_parameter("effect", 5 if to_ripple else 1)
+		tm.set_shader_parameter("glint", 0.5 if to_ripple else float(KINDS[1]["glint"]))
 	elif code == KEY_M:
 		_show_masks = not _show_masks
 		for j in _mats.size():
