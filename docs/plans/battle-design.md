@@ -15,7 +15,7 @@ Design thread of 2026-12-17, a proposal for the user to correct. Nothing here is
 - All numbers live in `combat.gd` as constants. One foe per fight. The spike's buttons are made at run time, not in the project's input actions.
 
 ## 1. Party (**Picked 2026-12-17: Pip plus Firefly**)
-Firefly fights beside Pip from Wickwater on; before that (the marsh) Pip fights alone. Proposal for how she works:
+Firefly fights beside Pip from Wickwater on; before that (the marsh) Pip fights alone. **Picked 2026-12-17: her own gauge, running on Light**, as below:
 - **Her own time gauge and command window**, smaller than Pip's. Commands: **Glow** (murk hates light: steady damage to murk foes, little to others), **Flash** (dazzles: knocks the foe's gauge back, wakes a hypnotised Pip), **Soothe** (heals Pip a little) and, later, one move per region.
 - **Light instead of HP and GP.** Every move costs Light. She can't be knocked out: hits on her drain Light, and at zero she dims and sits out until fed. So a lost fight is always Pip's, and she never needs reviving.
 - **Feed** is a Pip command (the canon fart plus R1): Pip spends gas to refill her Light instead of farting at the foe. That is the battle's main choice: fart to hurt, or feed her to keep the light up.
@@ -27,7 +27,7 @@ Alternative: Firefly as an assist with no gauge (she acts when fed). Cheaper, bu
 Keep what the spike has: time gauges with Wait mode, one command window per fighter, FF7 windows, Limit Break. Changes:
 - **Up to three foes per fight** (FF7 groups), picked with left and right. Tails and the overworld need groups; one foe is just a group of one.
 - **Run** in normal fights (a chance, better when Pip is faster); never in set pieces.
-- **Losing**, recommended: no game-over screen. "Try again" restarts the fight with full health, or "Back off" returns to the screen before with a little health. It's a gift; losing should cost a minute, not a save.
+- **Losing** (**Picked 2026-12-17: classic game over**): when Pip falls, it's game over and the player goes back to the last save, as in FF7. (The softer "try again or back off" was offered and turned down.) So save points need to sit before each tail and set piece.
 - An Options setting for Active (time runs while choosing) versus Wait (default).
 
 ## 3. Growing stronger (**Picked 2026-12-17: light levels plus new farts**)
@@ -61,7 +61,7 @@ From the creature kit and the sidecars, about three normal foes per area plus ea
 
 ## 6. Backdrops
 - **Regions**: about three painted backdrops per region, remixes of its districts, from the same painting pipeline (the battle shot worked in blockout round four, `docs/recipes/blockout.md`). The old hub backdrops stand in until then. Paid: cost first (THE-39).
-- **Overworld**, recommended: fights stay in 3D, on a small clearing of the current biome built from its prop kit, with the same fixed battle camera. No painting needed, and the fight looks like where Pip was. Alternative: painted backdrops per biome (about 12 paintings).
+- **Overworld** (**Picked 2026-12-17: 3D clearing**): fights stay in 3D, on a small clearing of the current biome built from its prop kit, with the same fixed battle camera. No painting needed, and the fight looks like where Pip was. Alternative: painted backdrops per biome (about 12 paintings).
 
 ## Splitting the build (after the picks)
 Sonnet for all of it; each is a Backlog issue in M9 until the user starts it:
@@ -69,4 +69,6 @@ Sonnet for all of it; each is a Backlog issue in M9 until the user starts it:
 2. **First real fight**: Wickwater's Steam Baths tail with visible foes on its screens, the boiler valve at the end, saved as beaten. Meets M9's fight goal.
 3. **Foe roster on paper**: every foe's stats, moves and rewards, and each region's fart unlocks, as data files and a Story Room return for names. No code; runs in parallel.
 4. **Overworld encounters**: random fights in the off-road zones and the 3D clearing backdrop, once THE-145's land exists.
+
+Issues (Backlog, M9, 2026-12-17): THE-148 battle core, THE-149 Steam Baths first fight, THE-150 foe roster on paper, THE-151 overworld encounters.
 5. **Set pieces** stay with their chapters (M10 to M13).
