@@ -31,6 +31,7 @@ Cloud threads can run Godot headless and take real screenshots; the project uses
 - M7 (the slice) finished on 2026-12-11 with the user playing it start to end on the pad. There is no M8 yet; the user picks. Check the board before saying what is active.
 - Non-high-stakes work goes straight to main after the game imports clean and a probe runs clean. High stakes (Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board, deleting files or branches) wait for his yes. Cloud sessions can't delete remote branches; ask him.
 - Never merge or rebase a draft PR from another Claude, a collaborator or Antigravity until the user has passed it. Such drafts go into themed batches, each on its own preview branch on current main, with a pass/fail/other checklist artifact covering the batch's open drafts.
+- Cloud clones are shallow (2026-12-17): run `git fetch --unshallow` before merging main, or the merge base is missing and the merge fails or conflicts wrongly.
 - To see what another agent is doing, check open PRs (`gh api repos/BaronVonDerpsalot/Pip-ff7/pulls`), not just `git log`.
 
 ## Reviews, models and reflect

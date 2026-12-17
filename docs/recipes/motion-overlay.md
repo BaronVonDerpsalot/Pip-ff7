@@ -41,5 +41,5 @@ Against the painting it stays crisp and fits the ink-and-flat-colour look better
 ## Gotchas
 - **A helper function can't see `TEXTURE`** (2026-12-16): in a canvas_item shader pass the sampler in (`cell(TEXTURE, UV, i)`), or it fails with "Unknown identifier".
 - **A `source_color` uniform wants a Color** (2026-12-16): passing a `Vector3` left the rings invisible; pass the `Color`.
-- **The overlay's json isn't exported** (2026-12-16): `export_presets.cfg` only includes `assets/voice/*.json`, so a built game can't read `fountain.json` (the editor can). Before a real overlay ships, add `assets/screens/*/overlay/*.json` to both presets' `include_filter` (the test scene's json isn't in a build).
+- **The overlay's json wasn't exported** (2026-12-16, fixed 2026-12-17): `export_presets.cfg` only included `assets/voice/*.json`, so a built game couldn't read `fountain.json`. Both presets' `include_filter` now also has `assets/screens/*/overlay/*.json`. Checked with `--export-pack` on both presets: a dummy `assets/screens/zz_probe/overlay/probe.json` was inside each pck. The test scene's json (not under a screen's `overlay/`) is still left out of a build.
 - **A first import of a repo copy takes about 2 minutes** (2026-12-16): run it in the background, it isn't hung.
