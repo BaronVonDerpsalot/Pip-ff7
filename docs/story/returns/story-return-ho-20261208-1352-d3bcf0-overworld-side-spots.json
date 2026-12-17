@@ -3,7 +3,7 @@
   "based_on": "ho-20261208-1352-d3bcf0",
   "fingerprint": "d3bcf062",
   "by": "Claude (Pip FF7 project, overworld side spots thread, THE-147)",
-  "summary": "Overworld side spots, brainstorm: fifteen places off the road (about four per stretch plus one near each region), each with a place record, arrival text, a stamp post, a reward pickup and where it fits, plus five hosts with seed bark sets, a short lore book at the Dry Tower and the Cairns, the Wallow stamps card (and its issuer, the Squirrel Committee for Pleasant Walking), and eleven open questions. Uses only existing in-jokes. Nothing canon is changed. Builds on the overworld-route return (the chokepoints and road places) and the lore foundation (the Dry Tower).",
+  "summary": "Overworld side spots, brainstorm: fifteen places off the road (about four per stretch plus one near each region), each with a place record, arrival text, a stamp post, a reward pickup and where it fits, plus five hosts with seed bark sets, a short lore book at the Dry Tower and the Cairns, the Wallow stamps card (and its issuer, the Squirrel Committee for Pleasant Walking), and ten open questions and one settled. Uses only existing in-jokes. Nothing canon is changed. Builds on the overworld-route return (the chokepoints and road places) and the lore foundation (the Dry Tower).",
   "changes": [
     {
       "op": "create",
@@ -45,7 +45,7 @@
       "data": {
         "name": "The Wallow stamps",
         "kind": "item",
-        "body": "A card of fifteen small boxes, issued by the [[squirrel_committee_walking]] and stamped at fifteen places off the road in Monarch's Wallow. Each stamp is a small inked picture with a name. A full card earns a prize (not settled). The first stack of blank cards hangs on a hook at the Skimming Pool. Stamp flags, each turning on once and staying on: stamp_skimming_pool, stamp_dry_tower_step, stamp_lily_choir, stamp_wreck_and_nest, stamp_ferry_hut_bell, stamp_reed_pipes, stamp_fairy_ring, stamp_press_house, stamp_marrow_hermit, stamp_cart_aloft, stamp_terrace_top, stamp_slate_cairns, stamp_postsnail, stamp_beached_skiff, stamp_smoke_overlook. stamps_full turns on when all fifteen are on. Not story: nothing the story needs is only on a stamp spot.",
+        "body": "A card of fifteen small boxes, issued by the [[squirrel_committee_walking]] and stamped at fifteen places off the road in Monarch's Wallow. Each stamp is a small inked picture with a name. A full card earns a rare keepsake and a short Committee ceremony scene (the user's pick, 2026-12-17). The first stack of blank cards hangs on a hook at the Skimming Pool. Stamp flags, each turning on once and staying on: stamp_skimming_pool, stamp_dry_tower_step, stamp_lily_choir, stamp_wreck_and_nest, stamp_ferry_hut_bell, stamp_reed_pipes, stamp_fairy_ring, stamp_press_house, stamp_marrow_hermit, stamp_cart_aloft, stamp_terrace_top, stamp_slate_cairns, stamp_postsnail, stamp_beached_skiff, stamp_smoke_overlook. stamps_full turns on when all fifteen are on. Not story: nothing the story needs is only on a stamp spot.",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -192,7 +192,7 @@
           {
             "k": "sp019",
             "speaker": "",
-            "text": "Full card: (prize not settled). Come back to the Committee for your reward.",
+            "text": "Full card: the Committee wishes to see you. Bring the card.",
             "cond": "stamps_full"
           }
         ]
@@ -347,7 +347,7 @@
           {
             "k": "sp037",
             "speaker": "",
-            "text": "PLACEHOLDER. The prize scene is not written until the user picks the prize.",
+            "text": "PLACEHOLDER. The full-card prize is a rare keepsake and a short Committee ceremony (the user's pick, 2026-12-17). Wording and the keepsake's name are not written yet.",
             "cond": "stamps_full"
           }
         ]
@@ -740,7 +740,7 @@
         "name": "The Lily Choir",
         "kind": "place",
         "within": "road_h1_h2",
-        "body": "The Lily Choir. The lily flats on the pond side of the fork, reached from the signpost island (A2). Kind: Fun (frog duet). Reward: Three reed-cakes (Item (heal)). Stamp: Ribbit. Mr Throatley hosts the duet stand. Home of the \"I WROTE that!\" gag (THE-132). See [[wallow_stamps]].",
+        "body": "The Lily Choir. The lily flats on the pond side of the fork, reached from the signpost island (A2). Kind: Fun (frog duet). Reward: Three honey reed-cakes (Item (heal)). Stamp: Ribbit. Mr Throatley hosts the duet stand. Home of the \"I WROTE that!\" gag (THE-132). See [[wallow_stamps]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -820,7 +820,7 @@
       "type": "scenes",
       "id": "ss_lily_choir_reward",
       "data": {
-        "title": "Reward: Three reed-cakes",
+        "title": "Reward: Three honey reed-cakes",
         "game": "pip_2",
         "status": "brainstorm",
         "body": "Pickup text for the reward at The Lily Choir. What the item does is not settled (open question).",
@@ -831,14 +831,14 @@
         "trigger": "pickup",
         "copy": "item",
         "repeat": "once",
-        "at": "Three reed-cakes",
+        "at": "Three honey reed-cakes",
         "spot": "where the reward is",
         "place": "spot_lily_choir",
         "lines": [
           {
             "k": "sp052",
             "speaker": "",
-            "text": "Reed-cakes, wrapped in a lily leaf and tied with a string of pondweed. \"Payment in kind,\" says a frog, \"the kind being cakes.\""
+            "text": "Honey reed-cakes, sweet and sticky, wrapped in a lily leaf and tied with a string of pondweed. \"Payment in kind,\" says a frog, \"the kind being cakes.\""
           }
         ],
         "screen": "r12_c_lily_flats_morning_01"
@@ -1369,7 +1369,7 @@
         "name": "The Press House",
         "kind": "place",
         "within": "road_h2_h3",
-        "body": "The Press House. The old cider press in the orchard, a short way off the road after the sliding terraces' foot (B2 to B3). Kind: Folk. Reward: A flask of press juice (Item (gas)). Stamp: Fruit Stack. Home of the fruit stack (THE-125) and the \"PLEASE DO NOT BITE THE DEER\" sign (THE-132), both proposals. See the open question about Lantern Market. See [[wallow_stamps]], [[the_outer_gardens]].",
+        "body": "The Press House. The old cider press in the orchard, a short way off the road after the sliding terraces' foot (B2 to B3). Kind: Folk. Reward: A flask of press juice (Item (FP)). Stamp: Fruit Stack. Home of the fruit stack (THE-125) and the \"PLEASE DO NOT BITE THE DEER\" sign (THE-132), both proposals. See the open question about Lantern Market. See [[wallow_stamps]], [[the_outer_gardens]].",
         "game": "pip_2",
         "status": "brainstorm",
         "tags": [
@@ -2866,7 +2866,7 @@
         "title": "Which item does each item reward give, and how big?",
         "kind": "question",
         "game": "pip_2",
-        "body": "The battle design proposal (docs/plans/battle-design.md, section 3) says items from side spots are heal, gas, cure or Light, and keepsakes are collectables with no stats, with no gear. Here the two item rewards are tagged heal (reed-cakes) and gas (press juice), and every other reward is a keepsake, a lore page or a postcard. Sizes by tier, and whether keepsakes get a collection screen, are not set.",
+        "body": "The battle design (docs/plans/battle-design.md) makes items sweet treats (Pip hates savoury food except gherkins): ice lolly for HP, ice cream for FP, buff treats, and keepsakes as collectables with no stats, no gear. Here the two item rewards are honey reed-cakes (HP) and a flask of apple press juice (FP), and every other reward is a keepsake, a lore page or a postcard. Sizes by tier, and whether keepsakes get a collection screen, are not set. Note the Pip 2 ice cream rule: the marsh treats here are not ice cream.",
         "links": [
           "wallow_stamps"
         ],
@@ -2882,11 +2882,11 @@
         "title": "What does a full stamp card give?",
         "kind": "question",
         "game": "pip_2",
-        "body": "Options: a rare keepsake and a small Committee ceremony scene, a look-only item for Pip, or a secret sixteenth spot that only a full card opens. Recommended: the keepsake and ceremony.",
+        "body": "Picked by the user on 2026-12-17: a rare keepsake and a short Committee ceremony scene. A look-only item for Pip and a secret sixteenth spot were turned down. Kept as a record; close it on import.",
         "links": [
           "wallow_stamps"
         ],
-        "open": true
+        "open": false
       },
       "why": "Open question from the side spots brainstorm (THE-147)."
     },

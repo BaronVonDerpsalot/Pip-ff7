@@ -5,7 +5,7 @@ A proposal for the user to correct (THE-147), written on 2026-12-17. Nothing her
 ## The rules it keeps
 - About 15 places off the main road, never needed for the story: nothing a chokepoint or a quest needs is only found at a spot.
 - Each spot gives one main reward, and rewards grow by stretch: tier 1 near Wickwater and on stretch A, tier 2 near Tidesend and on stretch B, tier 3 near Tendwell, on stretch C and at the rim.
-- Every spot gives one stamp on the "Wallow stamps" card, and a full card earns a prize.
+- Every spot gives one stamp on the "Wallow stamps" card, and a full card earns a rare keepsake and a short Committee ceremony scene (picked 2026-12-17).
 - It uses the dotted sights the route return already names (shipwreck and tub nest, ferry hut, tower stump, orchard and press house, overgrown cart) and the existing painted route screens where one exists. It does not invent in-jokes: only existing ones from the In-jokes milestone, listed below so any can be cut.
 - Mystery screens (ferry hut, the wreck's hold) get examine text that hints and never explains, and no NPC stands on them. Nothing confirms or adds to the murk being in charge. Squirrels are never dangerous. Shrooms never explain themselves. Pip 2's ice cream rule is kept: nobody counts the tubs.
 
@@ -15,12 +15,12 @@ A proposal for the user to correct (THE-147), written on 2026-12-17. Nothing her
 |---|---|---|---|---|---|
 | 1 | **The Skimming Pool** | Fun (stone skimming) | Near Wickwater | Keepsake: The Lucky Flat Stone (1) | Plop |
 | 2 | **The Dry Tower** | Lore | Stretch A | Lore page: A Wiper's Pocket Guide (1) | Wiped |
-| 3 | **The Lily Choir** | Fun (frog duet) | Stretch A | Item (heal): Three reed-cakes (1) | Ribbit |
+| 3 | **The Lily Choir** | Fun (frog duet) | Stretch A | Item (heal): Three honey reed-cakes (1) | Ribbit |
 | 4 | **The Wreck and the Nest** | Loot | Stretch A | Keepsake: The Nest Spoon (1) | Miles from the Sea |
 | 5 | **The Ferry Hut** | Lore (oddity, hint only) | Stretch A | Stamp only: No item. The stamp, and a hint (1) | Ring Once |
 | 6 | **The Reed Pipes** | Fun (fart flight) | Near Tidesend | Keepsake: The Flight Marshal's Pennant (2) | Parp |
 | 7 | **The Fairy Ring** | Fun (mushroom snake) | Stretch B | Keepsake: The Ring-Cap Brooch (2) | Ring of Red |
-| 8 | **The Press House** | Folk | Stretch B | Item (gas): A flask of press juice (2) | Fruit Stack |
+| 8 | **The Press House** | Folk | Stretch B | Item (FP): A flask of press juice (2) | Fruit Stack |
 | 9 | **The Marrow House** | Fun (symbol sudoku) and folk | Stretch B | Keepsake: The Nine-Seed Charm (2) | Nine of Everything |
 | 10 | **The Cart Aloft** | Challenge (the one lair) | Stretch B | Keepsake (the stretch's best): The Stalk-Lifted Linchpin (2) | Cart Aloft |
 | 11 | **The Top Step** | Vista | Near Tendwell | Postcard: The Wall from the Top (3) | Top Step |
@@ -50,7 +50,7 @@ Count: 15 spots. Fun 5 (stone skimming, frog duet, fart flight, mushroom snake, 
 ### 3. The Lily Choir
 - **Kind and place:** Fun (frog duet). Stretch A. The lily flats on the pond side of the fork, reached from the signpost island (A2).
 - **What Pip finds:** Three frogs sit on three lily pads in a very serious triangle. A fourth pad lies empty in the middle, and looks faintly hopeful.
-- **Reward:** Three reed-cakes (Item (heal), tier 1). Reed-cakes, wrapped in a lily leaf and tied with a string of pondweed. "Payment in kind," says a frog, "the kind being cakes."
+- **Reward:** Three honey reed-cakes (Item (heal), tier 1). Honey reed-cakes, sweet and sticky, wrapped in a lily leaf and tied with a string of pondweed. "Payment in kind," says a frog, "the kind being cakes."
 - **Stamp:** "Ribbit", a frog on a lily pad, one musical note.
 - **Notes:** Host: Mr Throatley (A bullfrog of unshakeable seriousness, who leads the Lily Choir from the middle lily pad and treats every duet as a matter of state). Plays on the existing route screen `r12_c_lily_flats_morning_01`. Minigame stand: `docs/minigames/frog_duet.jpg`. Mr Throatley hosts the duet stand. Home of the "I WROTE that!" gag (THE-132).
 
@@ -86,7 +86,7 @@ Count: 15 spots. Fun 5 (stone skimming, frog duet, fart flight, mushroom snake, 
 ### 8. The Press House
 - **Kind and place:** Folk. Stretch B. The old cider press in the orchard, a short way off the road after the sliding terraces' foot (B2 to B3).
 - **What Pip finds:** A stone press house in the middle of a wild orchard, roof half fallen in, a tree growing up through the gap. Inside, a wooden fruit press with a screw handle as thick as Pip. Fallen apples lie everywhere, being quietly delicious.
-- **Reward:** A flask of press juice (Item (gas), tier 2). A small flask of press juice, still cold from the cellar. It tastes of every apple that ever got away.
+- **Reward:** A flask of press juice (Item (FP), tier 2). A small flask of press juice, still cold from the cellar. It tastes of every apple that ever got away.
 - **Stamp:** "Fruit Stack", fruit stacked on a skewer.
 - **Notes:** Host: Cobnut Applewick (The keeper of the old press house: a stout, cheerful hedgehog with apple-stained paws and a talent for being proud). Plays on the existing route screen `r23_a_press_house_day_01`. Home of the fruit stack (THE-125) and the "PLEASE DO NOT BITE THE DEER" sign (THE-132), both proposals. See the open question about Lantern Market.
 
@@ -158,10 +158,10 @@ A card of fifteen boxes, issued by the Squirrel Committee for Pleasant Walking (
 14. High and Dry (a rowing boat on cracked ground)
 15. A Good Long Look (a bowl with a swirl in it)
 
-Each stamp turns on a flag (`stamp_<spot id>`) that stays on; `stamps_full` turns on at fifteen. The flags and the Committee are defined in the return file (`wallow_stamps`, `squirrel_committee_walking`). The full-card prize is open: a rare keepsake and a small Committee ceremony scene (recommended), a look-only item for Pip, or a secret sixteenth spot.
+Each stamp turns on a flag (`stamp_<spot id>`) that stays on; `stamps_full` turns on at fifteen. The flags and the Committee are defined in the return file (`wallow_stamps`, `squirrel_committee_walking`). The full-card prize is **picked 2026-12-17: a rare keepsake and a short Committee ceremony scene** (a look-only item and a secret sixteenth spot were turned down).
 
 ## Rewards by stretch
-The kinds follow the battle design proposal (`docs/plans/battle-design.md`, section 3: items from side spots are heal, gas, cure or Light; keepsakes are collectables with no stats; no gear). So: **item** (reed-cakes heal, press juice gas), **keepsake** (a relic or a charm: the stone, the Nest Spoon, the brooch, the pennant, the Nine-Seed Charm, the linchpin, the Cairn Stone, the pocket-watch, the Oar-Pin), **lore page** (the Dry Tower booklet), **postcard** (the two vistas) and **stamp only** (the ferry hut). Rewards grow by stretch: tier 1 small items and plain keepsakes, tier 2 a better keepsake and the lair's linchpin the best of the stretch, tier 3 the rarest keepsakes and the postcards. How big each item is, and whether keepsakes get a collection screen, is open.
+The kinds follow the battle design proposal (`docs/plans/battle-design.md`, section 3: items are sweet treats: HP, FP, cure, buffs; keepsakes are collectables with no stats; no gear). So: **item** (honey reed-cakes for HP, press juice for FP; Pip hates savoury food, so they are sweet), **keepsake** (a relic or a charm: the stone, the Nest Spoon, the brooch, the pennant, the Nine-Seed Charm, the linchpin, the Cairn Stone, the pocket-watch, the Oar-Pin), **lore page** (the Dry Tower booklet), **postcard** (the two vistas) and **stamp only** (the ferry hut). Rewards grow by stretch: tier 1 small items and plain keepsakes, tier 2 a better keepsake and the lair's linchpin the best of the stretch, tier 3 the rarest keepsakes and the postcards. How big each item is, and whether keepsakes get a collection screen, is open.
 
 ## In-jokes used (all existing, none invented)
 - The fruit stack, THE-125: Press House, Cobnut Applewick's "new creation" (an alternative to the Lantern Market stall the issue suggests).
@@ -174,7 +174,7 @@ Left out because they belong elsewhere: the cats (Dartwold's edges, a later game
 ## Open questions (also in the return file as open loose records)
 1. Do the spots play as the existing painted screens (eight of them) or as 3D set pieces (the other seven)? Proposal: painted where a screen exists.
 2. Which item does each item reward give, and how big? (The battle design proposal sets the kinds; sizes are open.)
-3. What does a full card give? Decision card posted in the thread.
+3. What does a full card give? **Picked 2026-12-17: a rare keepsake and a short Committee ceremony scene.**
 4. Fruit stack at the Press House or the Lantern Market? Use one.
 5. The mushroom snake mock-up collects ice creams, which clashes with the rule that nobody counts the tubs. Proposal: apples or dew-berries.
 6. Wreck and nest as one spot (here) or two (sixteen spots)?
@@ -211,4 +211,4 @@ Stretch letters count the spots near a region with the stretch they sit on: Skim
 
 **For the Story Room:** the return file holds, per spot, a place record, arrival text, a stamp post, and a reward pickup; five hosts as minor characters with bark seed pools of about ten lines each (to deepen to 30 to 50 if wanted); two short lore books (the Dry Tower, the Cairns); the fruit stack, the sudoku opening, the "I WROTE that!" and the Hoiiii scenes; the card, its labels and the Committee; eleven open questions. Import it after the overworld-route and lore-foundation returns, because it links to their ids (`road_h3_h4` and `lowmere` exist in the Story Room, though not in the repo's 8 December `data.json`).
 
-**Not done, on purpose:** no code, no painting, no positions, no `DECISIONS.md` line (nothing is decided yet), no sidecar entries, no ids for the final prize scene. Barks beyond seed pools and quest chains for the hermit are for after the user's yes.
+**Not done, on purpose:** no code, no painting, no positions, one `DECISIONS.md` line only, for the full-card prize (the rest is a proposal until the user says yes), no sidecar entries, no ids for the final prize scene. Barks beyond seed pools and quest chains for the hermit are for after the user's yes.
