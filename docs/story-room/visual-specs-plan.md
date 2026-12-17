@@ -1,5 +1,7 @@
 # Story Room: visual specs, world lore and NPC hooks (plan)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Agreed 21 Nov 2026 between Mike and Claude, after the Pip 2 planning room (the game agent) proposed screen specs, world lore and NPC hooks. The planning room accepted the revised version with four small changes (listed below). This is the next build item for the Story Room. It goes ahead of story flags (item 4 in build-plan.md), because Mike is making Flow assets now and the prompt doc gets more fragile with every batch.
 
 ## Mike's decisions (21 Nov)

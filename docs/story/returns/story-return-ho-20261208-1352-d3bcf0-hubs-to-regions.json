@@ -1,0 +1,15 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip FF7 project, world brainstorm thread)",
+ "summary": "Hubs are renamed regions (DECISIONS 2026-12-16, the user's call). Ladder: land > region > district > scene > shot. Notes only: rename the words people read in these records, keep every id. Also: the overworld-route return called the old road stretches 'overworld regions'; that word now means a former hub, so call the stretches 'overworld stretches'.",
+ "changes": [
+  {"op": "note", "about": "pip_2_four_hubs", "text": "Rename to 'Pip 2's shape: four regions' in the title and body. A region (was a hub) is a big town of about 4 to 7 districts (residential, commercial, royal, arts, reprieve and so on), each district a cluster of scenes round a central square; a scene is one painted place and a shot one painting of it. Regions are joined by a 3D overworld. Keep the id. (the user, 2026-12-16)"},
+  {"op": "note", "about": "monarchs_wallow_village", "text": "Hub 1 is now region 1. Feel: a vibrant, mystical lantern town with a hint of Spirited Away; the lanterns are region 1's alone. (the user, 2026-12-16)"},
+  {"op": "note", "about": "stilt_village", "text": "Hub 2 is now region 2. (the user, 2026-12-16)"},
+  {"op": "note", "about": "garden_village", "text": "Hub 3 is now region 3. (the user, 2026-12-16)"},
+  {"op": "note", "about": "pip_2_hub_4", "text": "Hub 4 is now region 4, Lowmere. Whether it is a full region of districts or a small finale area is being brainstormed, not settled. Keep the id. (2026-12-16)"},
+  {"op": "note", "about": "monarchs_wallow", "text": "Monarch's Wallow is the land; all four Pip 2 regions sit inside it. The Spirited Away art feel runs through every region. (the user, 2026-12-16)"}
+ ]
+}

@@ -3,17 +3,17 @@
 Working with the Linear board and the browsers agents use to reach it. How the board is run is in `CLAUDE.md`.
 
 ## Each account needs
-The user works from two Claude accounts on one PC. Anything set up per account has to be set up in both, or agents in one account hit a wall the other doesn't. `/housekeeping` checks this list.
+The user works from three Claude accounts on one PC (DECISIONS, 2026-12-16). Anything set up per account has to be set up in all of them, or agents in one account hit a wall the others don't. `/housekeeping` checks this list.
 - **The Pip FF7 Project** on claude.ai (a classic Project or a project with a coordinator), with the block in `docs/planning.md` ("The instructions") pasted exactly plus the local names line, and no project files.
 - **Memory** holding only pointers and notes about that account's own tools, swept at each housekeeping (anything either account would need moves into the repo).
-- **The same access**: every secret, network host and connector in `ONBOARDING.md`, "Secrets and access to set up", set up in both accounts' cloud environments.
+- **The same access**: every secret, network host and connector in `ONBOARDING.md`, "Secrets and access to set up", set up in every account's cloud environment.
 - **Connectors:** Linear (the board), with the ThePipster workspace, and GitHub (Planning's clone). Asana only to read the M0 to M7 archive. Others are optional and nothing in the project relies on them.
 - **Claude in Chrome** signed in to that account, for `/occlusion` (MimicPC) and as the board's fallback.
 - **Claude Code** in the desktop app signed in, with sessions opened in `Pip-ff7/`.
 
-Artifacts don't need to open in both accounts: the user moves their content between accounts by export (DECISIONS, 2026-11-27).
+Artifacts don't need to open in every account: the user moves their content between accounts by export (DECISIONS, 2026-11-27).
 
-Shared by both accounts already, because they live on the PC rather than the account: `~/.claude` (output style, rules, user skills), the local MCP servers (Ziva, Blender, Affinity, Meshy), the repo's `.claude/settings.json` (shared permissions, committed) and `.claude/settings.local.json` (this PC's extras, not committed). Connector tools are named by an ID that differs per account (`mcp__<id>__get_tasks`), so allow them in the local file, once per account, never in the committed one.
+Shared by every account already, because they live on the PC rather than the account: `~/.claude` (output style, rules, user skills), the local MCP servers (Ziva, Blender, Affinity, Meshy), the repo's `.claude/settings.json` (shared permissions, committed) and `.claude/settings.local.json` (this PC's extras, not committed). Connector tools are named by an ID that differs per account (`mcp__<id>__get_tasks`), so allow them in the local file, once per account, never in the committed one.
 
 ## The Linear board
 - Workspace ThePipster, team THE: https://linear.app/thepipster/team/THE/all. Rules for running it are in `CLAUDE.md`, "The board".
@@ -27,7 +27,7 @@ Shared by both accounts already, because they live on the PC rather than the acc
 - **Archive:** the Asana project "Pip FF7" (id 1220489972903806, workspace HeadSmart Design) holds M0 to M7 and their comments. Every migrated issue links back to its Asana card. Read it with `get_tasks`, not `search_tasks` (search needs a paid plan). Don't add or tick cards there.
 
 ## Artifacts
-An artifact belongs to the account that published it. The other account can open it only once the owner shares it, and can't edit it unless both accounts are in the same claude.ai organization (on 2026-11-27, Claude Code could not open the Story Room at all). So nothing in an artifact may exist only there: its source, and anything people add to it, also lives in the repo, and either account can rebuild its own copy from that.
+An artifact belongs to the account that published it. Another account can open it only once the owner shares it, and can't edit it unless both accounts are in the same claude.ai organization (on 2026-11-27, Claude Code could not open the Story Room at all). So nothing in an artifact may exist only there: its source, and anything people add to it, also lives in the repo, and either account can rebuild its own copy from that.
 
 | Artifact | Link | Made from | Source in the repo |
 |---|---|---|---|

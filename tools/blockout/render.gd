@@ -14,8 +14,44 @@ const KENNEY := {
 	"tree": "res://assets/fancy_world/town/tree-high-round.glb",
 	"fountain": "res://assets/fancy_world/town/fountain-round.glb",
 }
+const ROADPAT := {"lantern": "cobble", "garden": "flagstone", "bayou": "planks", "drowned": "pebble"}
+## Seams in the object's own frame (metres), only on up-facing faces. kind 0 cobble, 1 flagstone, 2 planks, 3 pebble.
+const ROAD_SHADER := """shader_type spatial;
+uniform vec4 base : source_color;
+uniform int kind = 0;
+varying vec3 lp;
+varying vec3 ln;
+void vertex() { lp = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), 1.0, length(MODEL_MATRIX[2].xyz)); ln = NORMAL; }
+float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	vec3 c = base.rgb;
+	if (ln.y > 0.5 && kind >= 0) {
+		vec2 uv = lp.xz;
+		if (kind == 3) {
+			vec2 cell = floor(uv / 0.55); vec2 f = fract(uv / 0.55);
+			float r = h21(cell); vec2 ctr = vec2(0.25 + 0.5 * r, 0.25 + 0.5 * h21(cell + 7.0));
+			float fade = clamp((0.55 / max(fwidth(uv.y), 1e-4) - 2.0) / 6.0, 0.0, 1.0);
+			if (r > 0.45 && length((f - ctr) * vec2(1.0, 1.8)) < 0.16) c *= mix(1.0, 0.62, fade);
+		} else {
+			float row = kind == 1 ? 0.9 : (kind == 2 ? 0.3 : 0.4);
+			float len = kind == 1 ? 1.1 : (kind == 2 ? 2.1 : 0.5);
+			float ri = floor(uv.y / row);
+			float u = uv.x + (mod(ri, 2.0) > 0.5 ? len * 0.5 : 0.0) + (kind == 2 ? ri * 0.7 : 0.0);
+			float ci = floor(u / len);
+			float ev = min(fract(uv.y / row), 1.0 - fract(uv.y / row)) * row;
+			float eu = min(fract(u / len), 1.0 - fract(u / len)) * len;
+			float seam = kind == 2 ? (kind == 2 && eu < 0.02 ? 1.0 : 0.0) : 0.0;
+			// fade the pattern out as a row shrinks on screen (fwidth), so distance blends it into the base colour, never a hard edge
+			float fade = clamp((row / max(fwidth(uv.y), 1e-4) - 2.0) / 6.0, 0.0, 1.0);
+			if (ev < 0.025 || seam > 0.5 || (kind != 2 && eu < 0.025)) c *= mix(1.0, 0.72, fade);
+			else c *= mix(1.0, 0.92 + 0.12 * h21(vec2(ci, ri)), fade);
+		}
+	}
+	ALBEDO = c;
+}
+"""
 const PALETTE := {
-	"outer": "a9c18d", "ground": "d8d2a2", "paving": "cdc5b0", "path": "e8dcab", "wall": "f0e4cb", "roof": "b9634b",
+	"outer": "a9c18d", "ground": "d8d2a2", "paving": "cdc5b0", "path": "e8dcab", "kerb": "b9aa82", "wall": "f0e4cb", "roof": "b9634b",
 	"fence": "8d7350", "stall": "c44d3c", "awning": "f3efe4", "post": "7a5a3a", "trunk": "7a5a3a", "canopy": "5f9a4a",
 	"bush": "4f8a3f", "barrel": "8a6240", "crate": "b48f58", "rock": "8d8d8d", "stone": "a3adb3", "water": "7fb4c9", "lamp": "4a4a4a",
 	"heap": "7d705c", "block": "c9b99a", "door": "5a3d28", "bank": "9a8a5e", "log": "8a6a44", "stalk": "f0e8d8", "cap": "c4503c", "stump": "8a6a44", "deck": "a98558",
@@ -124,9 +160,26 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 	env.ambient_light_energy = 0.8
 	sun.light_energy = 1.0
 	sv.msaa_3d = Viewport.MSAA_4X
+	# a region flavour's palette (map board, THE-140) overrides the default colours by role
+	var palette: Dictionary = PALETTE.duplicate()
+	var spec_palette: Variant = spec.get("palette", {})
+	if spec_palette is Dictionary:
+		for role in spec_palette:
+			palette[role] = String(spec_palette[role]).trim_prefix("#")
+	# road surface pattern (colour only, never depth): cobbles, flagstones, planks or pebbles by region flavour
+	var pat_kind: String = String(spec.get("roadPattern", ROADPAT.get(String(spec.get("flavour", "")), "cobble")))
+	var shader_road := Shader.new()
+	shader_road.code = ROAD_SHADER
 	for k in meshes.size():
+		if roles[k] == "path" or roles[k] == "paving":
+			var rm := ShaderMaterial.new()
+			rm.shader = shader_road
+			rm.set_shader_parameter("base", Color(palette.get(roles[k], "cccccc")))
+			rm.set_shader_parameter("kind", ["cobble", "flagstone", "planks", "pebble"].find(pat_kind))
+			meshes[k].material_override = rm
+			continue
 		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(PALETTE.get(roles[k], "cccccc"))
+		mat.albedo_color = Color(palette.get(roles[k], "cccccc"))
 		meshes[k].material_override = mat
 	await _grab(sv, out_dir.path_join("color.png"))
 
@@ -189,6 +242,8 @@ func _build(b: Dictionary) -> Node3D:
 	node.rotation_degrees.y = b["yaw"]
 	if _kenney and b.has("kenney") and ResourceLoader.exists(KENNEY[b["kenney"]]):
 		return _kenney_piece(b)
+	if b.has("tris"):
+		return _tri_mesh(b)
 	match shape:
 		"box":
 			var m := BoxMesh.new()
@@ -283,3 +338,24 @@ func _aabb(n: Node, xf: Transform3D) -> AABB:
 				out = sub if not have else out.merge(sub)
 				have = true
 	return out
+
+
+## Ready-made world-space triangles from the board's 3D editor (cones, domes, clumps, stairs, anything deformed).
+## Flat array of x,y,z per vertex, three vertices per triangle, counter-clockwise seen from outside; Godot wants clockwise.
+func _tri_mesh(b: Dictionary) -> Node3D:
+	var t: Array = b["tris"]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var i := 0
+	while i + 8 < t.size():
+		var v0 := Vector3(t[i], t[i + 1], t[i + 2])
+		var v1 := Vector3(t[i + 3], t[i + 4], t[i + 5])
+		var v2 := Vector3(t[i + 6], t[i + 7], t[i + 8])
+		st.add_vertex(v0)
+		st.add_vertex(v2)
+		st.add_vertex(v1)
+		i += 9
+	st.generate_normals()
+	var node := MeshInstance3D.new()
+	node.mesh = st.commit()
+	return node

@@ -1,5 +1,7 @@
 # Branching and tall screens: specs with prompts (proposal)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Companion to [`wide-and-branching.md`](wide-and-branching.md), 2026-12-09. Mike said go on the whole shortlist (project chat, 2026-12-09 15:37); it isn't logged in DECISIONS yet, so treat these as proposals until he's seen them. Prompts follow [`screen-prompts.md`](screen-prompts.md): style-free here, with the style suffix from that file added when painting. Daylight only, as the painting run does; dusk and night come from the time-of-day sliders.
 
 Ids: a **changed** screen keeps its Story Room id and replaces its prompt and route. A **new** screen gets a new id ending `_01` and is tagged `invented`. If Mike keeps them, the Story Room gets the same changes and `screen-prompts.md` is refreshed from a fresh export.

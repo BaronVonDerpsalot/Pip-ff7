@@ -1,5 +1,7 @@
 # NPC hooks, shot list, Claude-drafted specs, claims in the Write tools (built 21 Nov)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Finishes visual-specs-plan.md: section 3 (NPC hooks), the shot-list export, ground rule 0a (Claude drafts specs for gaps), and the claims/truths gap in the Write tab's tools. Live version `1795270909-6a2d` (built as `1795267757-4ed5`, then the open-questions fix, field-level undo and the game project's shot-list changes below).
 
 "The planning room" in these docs is the Pip FF7 game project (the Pip 2 game, built in its own Claude project, with the flow-assets agent).

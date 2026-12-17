@@ -1,0 +1,1779 @@
+{
+ "regions": [
+  {
+   "name": "Wickwater",
+   "flavour": "lantern",
+   "purpose": "Region 1, the festival village: a vibrant, mystical lantern town built round the pond where the Bog Organ sleeps.",
+   "notes": "Proposal for the user to correct, from the settled story (DECISIONS 2026-12-16). Signature: lanterns that brighten and dim with the Organ's snoring. Six districts, Organ Courtyard at the centre with a lane to each of the other five. Bunting quest: one stray piece per district, piece 5 at the top of the Nutkeep (needs Firefly) and the last in the Steam Baths' foot bath garden. Barrow race: starts and ends on Bandstand Green and loops through the Lantern Market, the Organ Courtyard and Reed Row. Roads to the 3D overworld: the main road at the Approach Boardwalk (Organ Courtyard, first arrival) and a second road at the Far Boardwalk (Reed Row), both two-way once the festival is saved. Outside visitors also arrive by boat at the Visitors' Landing. No real-world names, no humans: frogs, squirrels, herons, kingfishers, newts, toads, otters, moths and fairies. Hint of Japan in the buildings and festival, not the names.",
+   "style": [
+    "modern Ghibli hand-painted game screen",
+    "bright daylight",
+    "fixed camera raised about 45 degrees",
+    "a mystical lantern town of timber, paper and reed thatch on dry land in a marsh",
+    "paper lanterns glowing everywhere",
+    "curved roofs, curtained doorways, steam, small stone guardians",
+    "no people, no real-world signage"
+   ],
+   "districts": [
+    {
+     "name": "Organ Courtyard",
+     "purpose": "The heart of Wickwater: the great shallow pond where the Bog Organ sleeps, ringed by boardwalks, with a lane out to every district.",
+     "notes": "Landmark district and the region's centre. Canon beats here: arrival, the festival at dusk, tiptoeing past the Organ (Pellicott's pots), and the murk-push finale. Everyone walks quietly here. Entry from the overworld is the Approach Boardwalk. The festival at dusk and the finale are lighting variants of these scenes, not extra scenes.",
+     "style": [
+      "a wide shallow pond with a sleeping giant in it",
+      "boardwalks and stepping stones round the water",
+      "lanterns that brighten and dim with the snoring",
+      "hushed, tiptoe calm"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Organ Courtyard",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 9x5x3 @0:-5, cyl 1.1x8 @0:-8 row 5 step 1.6, lamp x4, bench x2, bush x3",
+      "purpose": "The great courtyard round the pond where the Bog Organ sleeps, lanterns pulsing with its snores.",
+      "pip": "Arrives, gawps at the Organ, and learns to keep his voice down.",
+      "artPrompt": "Wide shot: a huge moss-backed creature asleep in a wide shallow pond, a row of tall organ pipes rising from its back, lantern-hung boardwalks ringing the water, lanes leading off between timber houses on every side.",
+      "notes": "Matches the in-game courtyard (h1_courtyard_day_01). Murk-push finale and festival at dusk play here.",
+      "look": "grand",
+      "camera": {
+       "h": "low",
+       "d": "wide",
+       "a": 165
+      }
+     },
+     "tails": [
+      {
+       "type": "landmark",
+       "name": "Way in",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Lantern Gate",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x1, lamp x4, fence x2, sign x1",
+         "purpose": "The tall lantern-hung gate where the marsh boardwalk enters the town.",
+         "pip": "Walks under the gate and gets his first glimpse of the Organ.",
+         "artPrompt": "Mid shot: a tall timber gate hung with paper lanterns frames a boardwalk leading into town, a glimpse of organ pipes over the roofs beyond.",
+         "notes": "Like the in-game festival gate (h1_festival_gate_dusk_01, h1_gate_dusk_01).",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "wide",
+          "a": 15
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Approach Boardwalk",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stilt x6, fence x3, lamp x2, bush x4",
+         "purpose": "The long boardwalk over the reeds that leads from the marsh to the town.",
+         "pip": "Arrives from the overworld; the region's way in and out.",
+         "artPrompt": "Wide shot: a long plank boardwalk winds over reeds and still water towards a lantern-lit town on dry ground, roofs and pipes on the horizon.",
+         "notes": "Main road to the 3D overworld: Pip first arrives here. Like the in-game approach (h1_approach_afternoon_01).",
+         "overworld": "main",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 8
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Tiptoe route",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Pond Rim Walk",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x3, lamp x3, crate x2, block 3x2x2.5 @0:-7",
+         "purpose": "The narrow boardwalk round the pond's edge, where every creak echoes.",
+         "pip": "Starts carrying Pellicott's clanking pots past the Organ without a sound.",
+         "artPrompt": "Mid shot: a narrow boardwalk curves along the pond's edge, the Organ's mossy flank looming close behind it, lanterns low on posts.",
+         "notes": "Tiptoe quest start. Like the side-quest tiptoe route (h1_sq_tiptoe_route_day_01).",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 301
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Under the Snout",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 7.2x5.4x4 @0:-3.6, rock x2, lamp x1",
+         "purpose": "The closest pass, right beneath the Organ's huge sleeping snout.",
+         "pip": "Freezes each time a snore rolls out and the lanterns flare.",
+         "artPrompt": "Close shot: the Organ's enormous sleeping snout fills the frame, a soft bubble at one nostril, a strip of boardwalk passing right under its chin.",
+         "notes": "Hero prop: the snout. Like h1_organ_close_day_01.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 320
+         }
+        },
+        {
+         "key": "b3",
+         "name": "Belly Shallows",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "rock x5, bush x3, block 6x3x2 @0:-6",
+         "purpose": "Stepping stones through ankle-deep water beside the Organ's belly.",
+         "pip": "Hops stone to stone, timing each hop to the snores.",
+         "artPrompt": "Mid shot: a line of flat stepping stones crosses glassy shallow water beside a huge mossy belly that rises and falls, reeds and lily pads round the stones.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 325
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Behind the Organ",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Pipe Hill",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "cyl 1.2x9 @0:-6 row 5 step 1.7, tree x2, bush x4, rock x2",
+         "purpose": "A grassy rise behind the Organ, looking down along its row of pipes.",
+         "pip": "Finds the Organ Courtyard's stray bunting snagged on a pipe.",
+         "artPrompt": "Wide shot: from a grassy rise, a row of tall organ pipes on a sleeping creature's back steps away towards the town, lanterns strung between them.",
+         "notes": "Bunting piece 1 of 6.",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "mid",
+          "a": 296
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Listening Horn",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 2.9x4.7 @0:-1.8, block 2.2x2.2x1.8 @0:-1.8, bench x1, lamp x1",
+         "purpose": "A great brass listening horn the townsfolk use to check the Organ's snoring.",
+         "pip": "Puts his ear to it and hears the tune inside the snores.",
+         "artPrompt": "Close shot: a huge brass listening horn on a timber stand fills the frame, its bell turned towards the pond, a little bench beside it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 281
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Shrine",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "First Lantern Shrine",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 4.3x3.2x4 @0:-1.8, roof 5.4x4.3x1.8 @0:-1.8 ^4, lamp x2, rock x2",
+         "purpose": "A tiny shrine holding the first lantern, which pulses with the snoring.",
+         "pip": "Reads why the lanterns breathe with the Organ.",
+         "artPrompt": "Close shot: a tiny timber shrine with a curved roof fills the frame, one old paper lantern glowing inside, two small stone guardians either side.",
+         "notes": "Lore spot for the region's signature.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 233
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To the Lantern Market",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Market Steps",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stall x2, lamp x3, barrel x2, block 6x2x0.6 @0:-6",
+         "purpose": "Wide stone steps climbing from the pond to the market.",
+         "pip": "Heads up to the market; the barrow race clatters down these steps.",
+         "artPrompt": "Mid shot: broad shallow stone steps climb between lantern posts towards busy market awnings, a stall at the bottom of the steps.",
+         "notes": "Leads to Lantern Market. On the barrow race loop.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 208
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Reed Row",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Duckboard Lane",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x4, hut x2, lamp x2, bush x3",
+         "purpose": "A duckboard lane off the pond into the reed-thatched homes.",
+         "pip": "Heads into Reed Row; the barrow race bumps along here.",
+         "artPrompt": "Mid shot: a duckboard lane runs between reed fences and thatched huts away from the pond, puddles either side, lanterns on poles.",
+         "notes": "Leads to Reed Row. On the barrow race loop.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 176
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To the Steam Baths",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Steam Path",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "lowwall x2, lamp x3, rock x3, bush x2",
+         "purpose": "A misty stone path where steam drifts over from the baths.",
+         "pip": "Follows the warm mist towards the bathhouse.",
+         "artPrompt": "Mid shot: a stone path winds between low walls through drifting warm steam, the tall bathhouse roofs half seen beyond.",
+         "notes": "Leads to the Steam Baths.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 127
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Committee Hall",
+       "scenes": [
+        {
+         "key": "h1",
+         "name": "Lantern Avenue",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "lamp x6, house x2, tree x2",
+         "purpose": "A straight, grand avenue lined with tall lantern posts up to the hall.",
+         "pip": "Walks up to the Committee Hall; Pellicott's pots come down this way.",
+         "artPrompt": "Wide shot: a straight avenue lined with tall lantern posts runs up towards a grand stacked-roof timber hall, houses either side.",
+         "notes": "Leads to Committee Hall.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 79
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Bandstand Green",
+       "scenes": [
+        {
+         "key": "i1",
+         "name": "Festival Way",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stall x2, lamp x3, fence x2, bush x2",
+         "purpose": "A bunting-hung lane from the pond out to the green.",
+         "pip": "Follows the music out to the bandstand.",
+         "artPrompt": "Mid shot: a lane hung with criss-crossing bunting and lanterns leads towards open green lawn and a bandstand roof, festival stalls half built.",
+         "notes": "Leads to Bandstand Green.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 49
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a1",
+       "i1"
+      ],
+      [
+       "b3",
+       "c1"
+      ],
+      [
+       "c2",
+       "b1"
+      ],
+      [
+       "d1",
+       "h1"
+      ],
+      [
+       "b1",
+       "e1"
+      ],
+      [
+       "b1",
+       "f1"
+      ]
+     ]
+    },
+    {
+     "name": "Lantern Market",
+     "purpose": "The commercial district: lantern stalls, sweets, dumplings and gossip, packed under strings of lanterns.",
+     "notes": "Canon here: the ice cream rain (a counted tub, 'just for a while'), Mistle, and the lantern, dumpling and ice cream stalls. Stallholders stay generic. The barrow race runs through the back lane. Pond-test paintings exist for Lantern Maker, Ice Cream Counter, Dumpling Stand, Stair Alley, Notice Board, Awning Maze and Stall Roof.",
+     "style": [
+      "crowded market lanes",
+      "strings of paper lanterns crossing overhead",
+      "awnings and curtained stall fronts",
+      "steam from food carts"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Market Square",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "fountain, stall x6, lamp x4, barrel x3, crate x3",
+      "purpose": "The busy square at the heart of the market, stalls round a little fountain.",
+      "pip": "Talks to stallholders and sees the first tub of ice cream counted out.",
+      "artPrompt": "Wide shot: a busy square ringed by curtained market stalls round a small fountain, lantern strings criss-crossing overhead, lanes leading off between the stalls.",
+      "notes": "Ice cream rain beat. Like the in-game market lane (h1_market_day_01).",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 180
+      }
+     },
+     "tails": [
+      {
+       "type": "shop",
+       "name": "Lantern Row",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Lantern Maker",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stall x1, lamp x4, block 5.4x2.5x2 @0:-1.8",
+         "purpose": "A lantern maker's stall hung with lanterns that glow in time with the snoring.",
+         "pip": "Talks to the maker and lights a lantern of his own.",
+         "artPrompt": "Close shot: a lantern-maker's stall fills the frame, paper lanterns of every colour hanging and glowing, bamboo frames and paste pots on the counter.",
+         "notes": "Pond-test painting: hero_lantern_maker.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Lantern Workshop",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 5.8x2.9x1.8 @0:-1.8, crate x3, lamp x3",
+         "purpose": "The cluttered workshop behind the stall, half-made lanterns everywhere.",
+         "pip": "Finds a lantern that pulses to the wrong beat.",
+         "artPrompt": "Close shot: a long work table piled with half-made paper lanterns and bamboo ribs fills the frame, finished lanterns hanging from the rafters.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "shop",
+       "name": "Sweet Lane",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Ice Cream Counter",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "block 5.4x2.5x2.2 @0:-1.8, barrel x2, crate x2, lamp x1",
+         "purpose": "The one counter in town with ice cream, every scoop written down.",
+         "pip": "Earns one counted scoop and argues about the counting.",
+         "artPrompt": "Close shot: a striped ice cream counter fills the frame, tubs of bright ice cream behind glass, a ledger and pencil on the counter, a short queue line on the cobbles.",
+         "notes": "Pond-test painting: hero_ice_cream.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 315
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Sweet Shop",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "shopfront x1, block 4.7x2.2x1.8 @0:-1.8, crate x2, lamp x2",
+         "purpose": "A sweet shop of jars and lollies with a curtained door.",
+         "pip": "Spends lollies, or tries to trade a fart joke for a discount.",
+         "artPrompt": "Close shot: a sweet shop's front fills the frame, rows of glass jars of lollies in the window, a short curtain over the door, a little bench outside.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 315
+         }
+        }
+       ]
+      },
+      {
+       "type": "minigame",
+       "name": "Dumpling Alley",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Dumpling Stand",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stall x1, block 4.7x2.2x2 @0:-1.8, bench x2, lamp x2",
+         "purpose": "A steaming dumpling stand in a narrow alley.",
+         "pip": "Plays the dumpling-catching game and hiccups bubbles.",
+         "artPrompt": "Close shot: a steaming dumpling stand fills the frame, bamboo steamers stacked and billowing, stools in front, lanterns overhead in a narrow alley.",
+         "notes": "Pond-test painting: hero_dumpling_stand.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 270
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Rooftop Dumpling Run",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "roof 5x4x1.5 row 3 step 5, crate x2, lamp x2",
+         "purpose": "Rooftops above the alley where escaped dumplings roll away.",
+         "pip": "Chases runaway dumplings across the roofs.",
+         "artPrompt": "Mid shot: a run of tiled rooftops above a market alley, steam rising between them, lantern strings sagging from ridge to ridge.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 262
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Mistle's Corner",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Mistle's Lamp Post",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "cyl 1.1x7.2 @0:-1.8, block 1.8x1.8x1.8 @0:-1.8 ^5.4, bench x1, bush x2",
+         "purpose": "An old lamp post where the fairy Mistle keeps her tiny home.",
+         "pip": "Meets Mistle again; her glow stutters when she worries.",
+         "artPrompt": "Close shot: an old iron lamp post fills the frame, a tiny fairy home tucked into its lamp, a mossy bench at its foot in a quiet market corner.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 225
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Behind the awnings",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Awning Maze",
+         "shot": "mid",
+         "kind": "junction",
+         "env": "ext",
+         "props": "stall x4, crate x3, barrel x2",
+         "purpose": "A maze of stall backs and canvas behind the market.",
+         "pip": "Creeps through the gaps to reach the stall roofs.",
+         "artPrompt": "Mid shot: a tangle of stall backs, canvas awnings and stacked crates forms narrow gaps behind the market, lantern light through the cloth.",
+         "notes": "Pond-test painting: awning_maze.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 188
+         }
+        },
+        {
+         "key": "e2",
+         "name": "Stall Roof",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "block 7.2x4.3x0.5 @0:-1.8 ^4, crate x2, lamp x1",
+         "purpose": "The sagging top of a big awning, high above the crowd.",
+         "pip": "Finds the Lantern Market's stray bunting caught in the canvas.",
+         "artPrompt": "Close shot: a sagging striped awning roof fills the frame from above, a tangle of bunting caught on its edge, the market crowd's lanterns far below.",
+         "notes": "Bunting piece 2 of 6. Pond-test painting: stall_roof.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 180
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Notice Lane",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Notice Board",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "block 3x0.4x2.2 @0:-2, bench x1, lamp x2, barrel x1",
+         "purpose": "The town notice board, crowded with festival notices and committee minutes.",
+         "pip": "Reads the notices and learns of the barrow race.",
+         "artPrompt": "Mid shot: a big timber notice board crowded with paper notices stands at the side of a lane, a bench beside it, lanterns overhead.",
+         "notes": "Pond-test painting: notice_board.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 127
+         }
+        },
+        {
+         "key": "f2",
+         "name": "Fortune Teller's Nook",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 2.9x2.9x1.6 @0:-1.8, lamp x3",
+         "purpose": "A curtained nook where an old moth reads fortunes in lantern smoke.",
+         "pip": "Hears a fortune that hints at the murk.",
+         "artPrompt": "Close shot: a low round table under a single lantern fills the frame, a curtained nook around it, wisps of smoke curling in the lamplight.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 135
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "Stair Alley",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Stair Alley",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "house x2, lamp x3, block 3x5x1.6 @0:-3",
+         "purpose": "A steep stair alley climbing from the market up to the hall.",
+         "pip": "Climbs up to Committee Hall.",
+         "artPrompt": "Mid shot: a steep stone stair alley climbs between tall timber houses hung with lanterns, curtains in the doorways.",
+         "notes": "Leads to Committee Hall. Pond-test painting: stair_alley.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 82
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "Back lane",
+       "scenes": [
+        {
+         "key": "h1",
+         "name": "Market Back Lane",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "crate x4, barrel x3, fence x2, lamp x1",
+         "purpose": "A lane of crates and carts behind the stalls.",
+         "pip": "The barrow race swerves through here between the stacks.",
+         "artPrompt": "Mid shot: a back lane lined with stacked crates and barrels behind the market stalls, carts parked along it, a gap leading out to green lawn.",
+         "notes": "Leads to Bandstand Green. On the barrow race loop.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 53
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a2",
+       "b2"
+      ],
+      [
+       "c2",
+       "e2"
+      ],
+      [
+       "e1",
+       "c"
+      ],
+      [
+       "f2",
+       "d1"
+      ]
+     ]
+    },
+    {
+     "name": "Reed Row",
+     "purpose": "The residential district: reed-thatched homes along narrow canals, washing lines and lily pads, where most of the frogs live.",
+     "notes": "Canon here: Her Moistness Bulratha's lost tadpoles (follow the music, it gets louder as you get close), and the grumpy toad who hates the music, her next-door neighbour. The fresh reed for tuning the band is cut here.",
+     "style": [
+      "reed-thatched homes on narrow canals",
+      "duckboards and humpback bridges",
+      "washing lines and lily pads",
+      "frogspawn-green water"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Reed Row Crossing",
+      "shot": "wide",
+      "kind": "junction",
+      "env": "ext",
+      "props": "bridge x1, hut x4, lamp x3, bush x3",
+      "purpose": "A canal crossroads with a humpback bridge, homes on every bank.",
+      "pip": "Meets the frog folk and hears a tadpole is missing.",
+      "artPrompt": "Wide shot: two narrow canals cross under a humpback timber bridge, reed-thatched homes on every bank, washing lines and lanterns strung between them.",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 340
+      }
+     },
+     "tails": [
+      {
+       "type": "home",
+       "name": "Bulratha's",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Bulratha's Lily House",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "hut x1, block 6.3x5.4x4.7 @0:-3.6, pond x1, lamp x2",
+         "purpose": "The grandest frog home in the row, on a raised lily-pad terrace.",
+         "pip": "Meets Her Moistness Bulratha, who treats the lost tadpoles as a crisis of state.",
+         "artPrompt": "Close shot: a grand round frog house with a domed thatch roof fills the frame, a lily-pad terrace and a tiny pond at its door, ribbons on the gate.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Bulratha's Parlour",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 3.6x2.9x2.9 @0:-1.8, crate x2, lamp x2",
+         "purpose": "A damp, very formal parlour with a lily-pad throne.",
+         "pip": "Is made an honorary minor royal, which means nothing.",
+         "artPrompt": "Close shot: a lily-pad throne on a little dais fills the frame, damp cushions and portraits of frogs round a formal parlour.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "The toad's",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Toad's Gate",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x3, block 3.6x0.7x3.2 @0:-1.8, bush x3",
+         "purpose": "A shut gate and a high hedge, the grumpy toad's attempt at keeping the music out.",
+         "pip": "Gets told no, then no again.",
+         "artPrompt": "Close shot: a firmly shut garden gate in a tall hedge fills the frame, cloth stuffed in the gaps, a hand-painted wooden sign hung crooked on it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 308
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Toad's Cottage",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "hut x1, fence x2, bush x3, block 2x2x1 @3:-2",
+         "purpose": "A cottage with its shutters nailed shut against the festival.",
+         "pip": "Hears what the toad thinks of the music, at length.",
+         "artPrompt": "Mid shot: a squat cottage with its shutters nailed shut sits in a weedy garden, cotton stuffed in the window cracks, a lantern deliberately left unlit.",
+         "notes": "Next door to Bulratha's (joined).",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 318
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Tadpole reeds",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Reed Shallows",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "bush x6, rock x3, log x1",
+         "purpose": "Tall reeds in shallow water at the edge of the row.",
+         "pip": "Cuts a fresh reed for the band, and hears a faint tadpole giggle.",
+         "artPrompt": "Mid shot: tall reeds stand in sunlit shallow water at the edge of town, a log and some stones to stand on, rooftops behind.",
+         "notes": "Like h1_sq_reed_bed_day_01. Tune-the-band fetch: the reed.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 266
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Hide-and-Seek Reeds",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "bush x8, rock x2, log x2",
+         "purpose": "A maze of reeds where the music grows louder near a hiding tadpole.",
+         "pip": "Follows the music to the hiding tadpoles.",
+         "artPrompt": "Mid shot: a maze of tall reeds and narrow water channels, lily pads and floating leaves, sunlight in small clearings between the stems.",
+         "notes": "Like h1_sq_tadpole_reeds_day_01 to 03.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 248
+         }
+        },
+        {
+         "key": "c3",
+         "name": "Tadpole Pool",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "pond x2, bush x5, rock x3",
+         "purpose": "A round, still pool where the last tadpole hides.",
+         "pip": "Finds the third tadpole and gets splashed for it.",
+         "artPrompt": "Wide shot: a round still pool ringed by reeds and stones, lily pads on the water, the thatched rooftops of the row just visible over the reeds.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 249
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "Washing Lines",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Washing Lane",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "hut x2, fence x2, lamp x2, block 0.2x0.2x3 @-3:0, block 0.2x0.2x3 @3:0",
+         "purpose": "A narrow lane under rows of washing, sheets flapping overhead.",
+         "pip": "Finds the Reed Row bunting pegged up with the laundry; the barrow race ducks under the sheets.",
+         "artPrompt": "Mid shot: a narrow lane between thatched homes under rows of washing lines, sheets and tiny frog clothes flapping overhead.",
+         "notes": "Bunting piece 3 of 6. On the barrow race loop. Like h1_lane_washing_day_01.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 215
+         }
+        }
+       ]
+      },
+      {
+       "type": "shop",
+       "name": "Corner store",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Corner Store",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "shopfront x1, block 5x2.2x1.8 @0:-1.8, barrel x2, crate x2",
+         "purpose": "A tiny corner store selling flies, string and gossip.",
+         "pip": "Buys supplies and hears who is fighting with whom.",
+         "artPrompt": "Close shot: a tiny corner store's front fills the frame, a counter under a curtained window, jars and string bundles stacked outside, a barrel seat by the door.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 153
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Canal end",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Humpback Bridge",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bridge x1, hut x2, lamp x2, bush x3",
+         "purpose": "The high bridge at the end of the row, looking out over the marsh.",
+         "pip": "Sits on the bridge and watches the lanterns breathe.",
+         "artPrompt": "Wide shot: a high humpback bridge at the end of a canal looks out over open marsh, the row's thatched roofs behind, lanterns along the rail.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 106
+         }
+        },
+        {
+         "key": "f2",
+         "name": "Far Boardwalk",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stilt x6, fence x2, lamp x2, bush x4",
+         "purpose": "The boardwalk out of town at dawn, where the last lantern marks the edge of the Organ's protection.",
+         "pip": "Comes and goes by this road once the festival is saved.",
+         "artPrompt": "Mid shot: a narrow plank boardwalk leads away from the last lantern post over misty reeds, the town's roofs behind and open marsh ahead.",
+         "notes": "Second road to the 3D overworld, in and out once the festival is saved. Like the in-game exit boardwalk and back jetty (h1_exit_boardwalk_dawn_01, h1_back_jetty_dusk_01).",
+         "overworld": "second",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 96
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To the Steam Baths",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Steamy Canal",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "hut x2, fence x2, lamp x2, rock x2",
+         "purpose": "A canal where warm water from the baths steams into the row.",
+         "pip": "Follows the warm water towards the bathhouse.",
+         "artPrompt": "Mid shot: a canal of warm water steams gently between thatched homes, towels drying on the rails, a red bridge in the distance.",
+         "notes": "Leads to the Steam Baths.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 44
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "b2",
+       "a1"
+      ],
+      [
+       "c3",
+       "f1"
+      ],
+      [
+       "e1",
+       "d1"
+      ]
+     ]
+    },
+    {
+     "name": "Bandstand Green",
+     "purpose": "The festival and arts district: open lawns, the bandstand, game stalls and the barrow race course.",
+     "notes": "Canon here: Fennick Glissade and tune the band (fetch a reed from Reed Row, a string from the squirrel nest by Committee Hall, and a drum skin from the drying frames, then the tuning game). The barrow race starts and finishes here and loops through the districts: Barrow Start, Market Back Lane, Market Steps, Pond Rim, Duckboard Lane, Washing Lane, Race Bend, back to the finish.",
+     "style": [
+      "open festival lawns",
+      "a lacquered bandstand",
+      "bunting and game stalls",
+      "a big old willow"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Bandstand Green",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 5x5x0.8 @0:-4, cyl 0.3x3 @0:-4 grid 2x2 step 4, stall x4, lamp x4, tree x2",
+      "purpose": "The open green round the bandstand, where the festival gathers and the barrow race ends.",
+      "pip": "Meets Fennick and the band, all out of tune.",
+      "artPrompt": "Wide shot: an open green lawn round a raised round bandstand with a curved lacquered roof, festival stalls and bunting at the edges, lanterns on tall posts.",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 85
+      }
+     },
+     "tails": [
+      {
+       "type": "quest",
+       "name": "Tune the band",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Bandstand",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 9x9x1.4 @0:-1.8, cyl 0.5x5.4 @0:-1.8 grid 2x2 step 4, roof 10.8x10.8x2.9 @0:-1.8 ^6.5",
+         "purpose": "The bandstand itself, where each instrument is tuned.",
+         "pip": "Plays the tuning game: turns a peg until the lights steady and a chime plays.",
+         "artPrompt": "Close shot: a round bandstand with a curved lacquered roof fills the frame, music stands and instruments on its boards, lanterns hanging from the eaves.",
+         "notes": "Like h1_bandstand_day_01. Fennick's quest.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Backstage Tent",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 5.4x2.2x2.9 @0:-1.8, crate x3, barrel x1, lamp x2",
+         "purpose": "A canvas tent crammed with instrument cases and spare parts.",
+         "pip": "Hands over the reed, the string and the drum skin.",
+         "artPrompt": "Close shot: a rack of instruments and open cases fills the frame inside a canvas tent, spare strings and reeds pinned to the canvas.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        }
+       ]
+      },
+      {
+       "type": "minigame",
+       "name": "Barrow race",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Barrow Start",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x1, fence x4, crate x2, lamp x2",
+         "purpose": "The start and finish line of the barrow race, under a bunting arch.",
+         "pip": "Lines up his barrow; finishes here, win or lose.",
+         "artPrompt": "Mid shot: a start line painted across a dirt track under a bunting arch, wheelbarrows lined up, a cheering bank of lawn to one side.",
+         "notes": "Start and finish. Like h1_barrow_start, h1_barrow_finish_win and _loss.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 319
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Barrow Shed",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "barn x1, block 4.3x2.2x1.4 @0:-1.8, crate x2",
+         "purpose": "The shed where the racing barrows are kept and painted.",
+         "pip": "Picks a barrow, the wonky one.",
+         "artPrompt": "Close shot: a row of painted wooden wheelbarrows fills the frame in front of an open shed, numbers on their sides, paint pots beside them.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 310
+         }
+        }
+       ]
+      },
+      {
+       "type": "minigame",
+       "name": "Game stalls",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Festival Games",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "stall x4, lamp x3, barrel x2",
+         "purpose": "A ring of game stalls, half built for the festival.",
+         "pip": "Wins prizes at hook-a-duck and the lantern toss.",
+         "artPrompt": "Mid shot: a ring of festival game stalls with bright curtains and prize shelves round a trampled patch of lawn, lanterns overhead.",
+         "notes": "Like h1_festival_games_dusk_01.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 265
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Ring Toss Stall",
+         "shot": "close",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stall x1, block 4.7x2.2x1.8 @0:-1.8, crate x2",
+         "purpose": "A ring toss stall run by a newt who cheats.",
+         "pip": "Plays ring toss, and catches the newt cheating.",
+         "artPrompt": "Close shot: a ring toss stall fills the frame, rows of bottles and prizes on stepped shelves, wooden rings hanging from a peg.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 259
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Drying frames",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Drying Frames",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "fence x4, block 3x0.2x2 @0:-3, block 3x0.2x2 @3:-2, crate x2",
+         "purpose": "A yard of timber frames where drum skins and banners dry.",
+         "pip": "Fetches a new drum skin for the band.",
+         "artPrompt": "Mid shot: a yard of tall timber drying frames hung with stretched drum skins and festival banners, buckets and pegs on the grass.",
+         "notes": "Like h1_sq_drying_frames_day_01. Tune-the-band fetch: the drum skin.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 212
+         }
+        }
+       ]
+      },
+      {
+       "type": "landmark",
+       "name": "Old Willow",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Old Willow",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "oak x1, bench x2, bush x4, rock x2",
+         "purpose": "A huge old willow at the edge of the green, lanterns in its branches.",
+         "pip": "Finds the Bandstand Green bunting wound round a branch.",
+         "artPrompt": "Wide shot: a huge old weeping willow with lanterns hanging in its trailing branches stands at the edge of a lawn, benches in its shade.",
+         "notes": "Bunting piece 4 of 6.",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "mid",
+          "a": 168
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Lantern launch",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Picnic Bank",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "tree x3, bench x2, bush x3",
+         "purpose": "A sloping lawn where families picnic and watch the band.",
+         "pip": "Sits for a picnic and a save.",
+         "artPrompt": "Wide shot: a sloping lawn with picnic blankets down to the water's edge, the bandstand roof behind, trees along the top.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 103
+         }
+        },
+        {
+         "key": "f2",
+         "name": "Lantern Launch",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stilt x4, fence x2, lamp x4",
+         "purpose": "A little jetty where the festival lanterns are floated off at dusk.",
+         "pip": "Floats a lantern at the festival.",
+         "artPrompt": "Mid shot: a small jetty runs out over still water, paper lanterns floating away from its end, reeds either side.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 109
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "Race Bend",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Race Bend",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x4, crate x2, bush x3",
+         "purpose": "A tight bend in the track where barrows spill.",
+         "pip": "Takes the bend too fast, or just right.",
+         "artPrompt": "Mid shot: a dirt track bends sharply round a hay-bale wall, wheel ruts in the mud, bunting on the fence.",
+         "notes": "Leads to Reed Row. On the barrow race loop.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 43
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "b1",
+       "g1"
+      ],
+      [
+       "e1",
+       "f1"
+      ],
+      [
+       "c2",
+       "a2"
+      ]
+     ]
+    },
+    {
+     "name": "Committee Hall",
+     "purpose": "The governmental district: the stacked-roof hall where three squirrels run the festival and never agree.",
+     "notes": "Canon here: the festival committee (Chairsquirrel Bramwell Nutley, Treasurer Hazel Pellicott, Secretary Ondine Twitch) and the Treaty of Wetfoot, about which each holds a different wrong belief. Pellicott gives the tiptoe quest from the festival kitchen. The squirrel nest with the pinched string is up the Nutkeep, and bunting piece 5 is at its top (needs Firefly) and the last is in the Steam Baths' foot bath garden.",
+     "style": [
+      "a tall stacked-roof timber hall",
+      "paperwork, stamps and ribbons",
+      "a giant tree grown through the buildings",
+      "orderly lanterns in straight rows"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Hall Square",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 10x6x5 @0:-8, roof 11x7x2.5 @0:-8 ^5, lamp x4, bench x2, pillar x2",
+      "purpose": "The formal square before the Committee Hall, lanterns in tidy rows.",
+      "pip": "Arrives at the hall in the middle of an argument.",
+      "artPrompt": "Wide shot: a formal square before a tall timber hall with stacked curved roofs, lanterns in tidy rows, a giant tree rising behind the hall.",
+      "look": "grand",
+      "camera": {
+       "h": "low",
+       "d": "wide",
+       "a": 345
+      }
+     },
+     "tails": [
+      {
+       "type": "quest",
+       "name": "The committee",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Hall Steps",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "block 6x3x1.2 @0:-3, pillar x2, lamp x2",
+         "purpose": "The hall's broad front steps, where notices are nailed and squabbles spill out.",
+         "pip": "Gets roped into a committee vote.",
+         "artPrompt": "Mid shot: broad timber steps up to the hall's open doors, notices nailed to the pillars, lanterns either side.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Committee Chamber",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "cyl 5.4x1.6 @0:-1.8, block 1.4x1.4x2.5 @-3.2:-1.8, block 1.4x1.4x2.5 @3.2:-1.8, block 1.4x1.4x2.5 @0:-5.4",
+         "purpose": "A round table with three tall chairs and a lot of paper.",
+         "pip": "Tries to settle a festival dispute; ends with a compromise nobody wanted.",
+         "artPrompt": "Close shot: a round table piled with papers and three tall high-backed chairs fills the frame in a lantern-lit timber chamber.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 0
+         }
+        },
+        {
+         "key": "a3",
+         "name": "Minutes Room",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4.7x2.2x1.8 @0:-1.8, crate x4, lamp x1",
+         "purpose": "Secretary Twitch's room of minutes, filed to the ceiling.",
+         "pip": "Has his visit minuted.",
+         "artPrompt": "Close shot: a writing desk buried in minutes and inkpots fills the frame, shelves of bound papers rising behind it to the ceiling.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 8
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Treaty Garden",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Treaty Garden",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "lowwall x2, bush x4, bench x2, lamp x2",
+         "purpose": "A walled garden kept for the Treaty of Wetfoot, one half wet, one half dry.",
+         "pip": "Hears three versions of who won.",
+         "artPrompt": "Mid shot: a walled garden split down the middle, one half a shallow pool, the other half raked dry gravel, a path along the join.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 281
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Treaty Stone",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 2.9x1.8x4.3 @0:-1.8, rock x2, lamp x1",
+         "purpose": "The treaty stone, with a wet footprint on one side and a dry one on the other.",
+         "pip": "Reads the treaty, which settles nothing.",
+         "artPrompt": "Close shot: a tall carved stone fills the frame, a footprint carved on each face, one side mossy and damp, the other dry.",
+         "notes": "Lore: the Treaty of Wetfoot.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 287
+         }
+        }
+       ]
+      },
+      {
+       "type": "landmark",
+       "name": "The Nutkeep",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Nutkeep Tree",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "oak x1, cyl 2.4x10 @0:-4, bush x3, fence x2",
+         "purpose": "The squirrels' giant tree, grown right through the back of the hall.",
+         "pip": "Looks up, and up.",
+         "artPrompt": "Wide shot: a giant old tree with doors and ladders in its trunk rises behind the hall, lanterns in its branches, roots across the path.",
+         "notes": "Like h1_squirrel_tree_day_01.",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "mid",
+          "a": 201
+         }
+        },
+        {
+         "key": "d2",
+         "name": "Squirrel Nest",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x5.4x2.2 @0:-1.8, cyl 2.2x1.8 @0:-1.8 ^2.2, crate x1",
+         "purpose": "A messy squirrel nest built round a pinched string.",
+         "pip": "Fetches the string for the band.",
+         "artPrompt": "Close shot: a big messy squirrel nest of twigs, ribbons and a coiled string fills the frame, wedged in the fork of a huge branch.",
+         "notes": "Like h1_sq_squirrel_nest_day_01. Tune-the-band fetch: the string.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 215
+         }
+        },
+        {
+         "key": "d3",
+         "name": "Nutkeep Top",
+         "shot": "mid",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "bush x5, block 4x1x0.5 @0:-2",
+         "purpose": "The very top of the tree, above every roof in town.",
+         "pip": "With Firefly's light, reaches the last bunting piece.",
+         "artPrompt": "Mid shot: the very top of a giant tree, a small platform of planks among the leaves, the whole lantern town and the sleeping Organ far below.",
+         "notes": "Bunting piece 5 of 6, the last up the tree. Needs Firefly.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 218
+         }
+        }
+       ]
+      },
+      {
+       "type": "shop",
+       "name": "Counting House",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Counting House",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 5x2.2x2 @0:-1.8, crate x3, lamp x1",
+         "purpose": "Treasurer Pellicott's counting house, ledgers and an abacus.",
+         "pip": "Gets the festival accounts explained, twice.",
+         "artPrompt": "Close shot: a counting desk with a big abacus and open ledgers fills the frame, coin jars on shelves behind it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 144
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "Kitchen Yard",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Festival Kitchen",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.9x2.2 @0:-1.8, barrel x3, crate x3, lamp x2",
+         "purpose": "The festival kitchen, its pots too noisy to carry past the Organ.",
+         "pip": "Picks up Pellicott's clanking pots for the tiptoe quest.",
+         "artPrompt": "Close shot: a big outdoor stove stacked with copper pots and pans fills the frame, steam and lantern light in a kitchen yard.",
+         "notes": "Tiptoe quest giver spot. Leads down Lantern Avenue to the Organ Courtyard.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 71
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a3",
+       "e1"
+      ],
+      [
+       "b2",
+       "d1"
+      ]
+     ]
+    },
+    {
+     "name": "Steam Baths",
+     "purpose": "The inn and bathhouse for outside visitors, and the quiet reprieve district, where the murk first shows inside the town.",
+     "notes": "Canon here: the inn and bathhouse for outside visitors; the 'wake the swirl-eyed visitors' quest (Mistle gives it at the festival); the murk first shows inside the town here. Visitors arrive by boat at the landing. Also the reprieve: a foot bath garden to sit and save.",
+     "style": [
+      "a tall many-storey bathhouse",
+      "red lacquered bridges and balconies",
+      "steam and warm light from every window",
+      "towels and noren curtains"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Bathhouse Forecourt",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 10x6x8 @0:-8, roof 11x7x2 @0:-8 ^8, bridge x1, lamp x4, bench x2",
+      "purpose": "The forecourt before the great bathhouse, steam pouring from its roofs.",
+      "pip": "Meets visitors from outside the town, some with odd swirling eyes.",
+      "artPrompt": "Wide shot: a tall many-storey bathhouse with red balconies and steaming roofs towers over a forecourt, a red bridge over a warm canal leading to its doors.",
+      "look": "grand",
+      "camera": {
+       "h": "low",
+       "d": "wide",
+       "a": 135
+      }
+     },
+     "tails": [
+      {
+       "type": "landmark",
+       "name": "The bathhouse",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Front Hall",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4x1.2x1.2 @0:-3, bench x2, lamp x3",
+         "purpose": "The bathhouse's front hall, with its long reception counter.",
+         "pip": "Signs in as a guest and gets handed a very small towel.",
+         "artPrompt": "Mid shot: a long timber reception counter in a busy front hall, curtained doorways behind it, lanterns and steam.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        },
+        {
+         "key": "a2",
+         "name": "Great Bath",
+         "shot": "wide",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 8x6x0.6 @0:-2, pillar x4, lamp x4",
+         "purpose": "The great bath hall, a vast steaming pool under timber beams.",
+         "pip": "Paddles, and spots a guest with swirling eyes.",
+         "artPrompt": "Wide shot: a vast steaming pool under dark timber beams, painted screens along the walls, bathers half lost in the steam.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        },
+        {
+         "key": "a3",
+         "name": "Boiler Room",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "cyl 5.4x5.4 @0:-1.8, block 1.8x1.8x5.4 @4.5:-1.8, crate x2",
+         "purpose": "The roaring boiler room, where purple smoke first seeps in.",
+         "pip": "Sees the murk inside the town for the first time.",
+         "artPrompt": "Close shot: a huge iron boiler with glowing grates fills the frame, pipes and coal sacks round it, a thread of purple smoke curling from a crack.",
+         "notes": "The murk first shows inside the town here.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 358
+         }
+        }
+       ]
+      },
+      {
+       "type": "home",
+       "name": "Guest rooms",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Guest Corridor",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "int",
+         "props": "block 1x6x2.5 @-3:0, block 1x6x2.5 @3:0, lamp x3",
+         "purpose": "A long corridor of sliding doors on the upper floor.",
+         "pip": "Tiptoes past rooms; one guest is humming the wrong tune.",
+         "artPrompt": "Mid shot: a long upper corridor of paper sliding doors, lanterns at intervals, slippers left outside some of them.",
+         "camera": {
+          "h": "mid",
+          "d": "mid",
+          "a": 0
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Visitor's Room",
+         "shot": "close",
+         "kind": "yard",
+         "env": "int",
+         "props": "block 4.3x2.9x0.7 @0:-1.8, block 1.8x1.8x1.1 @2.9:-1.8, lamp x1",
+         "purpose": "A small guest room where a swirl-eyed visitor sits very still.",
+         "pip": "Wakes the visitor with a fart; purple smoke drifts off.",
+         "artPrompt": "Close shot: a low bed mat with a folded quilt fills the frame in a small paper-walled room, a lantern on a low table beside it.",
+         "notes": "Wake-the-visitors quest.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 300
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Swirl-eyed visitors",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Visitors' Landing",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "stilt x6, fence x2, lamp x4, crate x2",
+         "purpose": "The boat landing where visitors from outside arrive, some already affected.",
+         "pip": "Watches boats come in with dazed visitors.",
+         "artPrompt": "Wide shot: a long boat landing of timber platforms over marsh water, small boats tied up, lanterns along the edge, the bathhouse behind.",
+         "notes": "Visitors arrive here by boat; not a road for Pip.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 249
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Waiting Benches",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "bench x4, lamp x3, crate x2",
+         "purpose": "A covered row of benches where new arrivals wait, staring.",
+         "pip": "Practises waking dazed visitors.",
+         "artPrompt": "Mid shot: a covered waiting area with rows of benches under a curved roof, luggage stacked, a few figures sitting very still.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 236
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Balcony",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Bathhouse Balcony",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "fence x3, lamp x4",
+         "purpose": "A high red balcony with the whole town and the Organ below.",
+         "pip": "Looks out at the lanterns breathing with the snores.",
+         "artPrompt": "Wide shot: from a high red balcony, the whole lantern town spreads below, the sleeping Organ in its pond at the centre, steam drifting past.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 180
+         }
+        }
+       ]
+      },
+      {
+       "type": "secret",
+       "name": "Foot bath garden",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "Foot Bath Garden",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "pond x1, bench x3, rock x3, bush x3",
+         "purpose": "A quiet garden with a warm foot bath, the town's reprieve.",
+         "pip": "Soaks his feet, saves, and finds the Steam Baths' bunting on a bush.",
+         "artPrompt": "Mid shot: a quiet walled garden round a steaming stone foot bath, benches and mossy rocks, lanterns on low posts.",
+         "notes": "Reprieve and save point. Bunting piece 6 of 6.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 111
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "To Reed Row",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Laundry Bridge",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bridge x1, fence x2, lamp x2",
+         "purpose": "A red bridge hung with drying towels over the warm canal.",
+         "pip": "Crosses to Reed Row.",
+         "artPrompt": "Mid shot: a red lacquered bridge over a steaming canal, towels drying along its rails, thatched roofs on the far bank.",
+         "notes": "Leads to Reed Row.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 53
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "a3",
+       "b1"
+      ],
+      [
+       "c2",
+       "c"
+      ],
+      [
+       "d1",
+       "b1"
+      ]
+     ]
+    }
+   ],
+   "districtLinks": [
+    [
+     "Organ Courtyard",
+     "Lantern Market"
+    ],
+    [
+     "Organ Courtyard",
+     "Reed Row"
+    ],
+    [
+     "Organ Courtyard",
+     "Bandstand Green"
+    ],
+    [
+     "Organ Courtyard",
+     "Committee Hall"
+    ],
+    [
+     "Organ Courtyard",
+     "Steam Baths"
+    ],
+    [
+     "Lantern Market",
+     "Committee Hall"
+    ],
+    [
+     "Lantern Market",
+     "Bandstand Green"
+    ],
+    [
+     "Reed Row",
+     "Bandstand Green"
+    ],
+    [
+     "Reed Row",
+     "Steam Baths"
+    ]
+   ],
+   "gates": [
+    [
+     "Organ Courtyard:e1",
+     "Lantern Market:c"
+    ],
+    [
+     "Organ Courtyard:f1",
+     "Reed Row:c"
+    ],
+    [
+     "Organ Courtyard:g1",
+     "Steam Baths:c"
+    ],
+    [
+     "Organ Courtyard:h1",
+     "Committee Hall:f1"
+    ],
+    [
+     "Organ Courtyard:i1",
+     "Bandstand Green:c"
+    ],
+    [
+     "Lantern Market:g1",
+     "Committee Hall:c"
+    ],
+    [
+     "Lantern Market:h1",
+     "Bandstand Green:b1"
+    ],
+    [
+     "Reed Row:d1",
+     "Bandstand Green:g1"
+    ],
+    [
+     "Reed Row:g1",
+     "Steam Baths:f1"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+  "_note": "Proposal for the user to correct. gates_default open. The tide is a region-wide state: tide:low|mid|high.",
+  "gates_default": "open",
+  "cast": [
+    {"id": "archduke_croaksworth", "name": "Archduke Croaksworth", "kind": "npc", "at": ["Croaksworth's Reach:b1", "Croaksworth's Reach:b2", "Croaksworth's Reach:b3", "Croaksworth's Reach:e1", "The Divide:b1"]},
+    {"id": "grand_duchess_spawnbury", "name": "Grand Duchess Spawnbury", "kind": "npc", "at": ["Spawnbury's Strand:b2", "Spawnbury's Strand:b3", "Spawnbury's Strand:e1", "The Divide:c1"]},
+    {"id": "bartholomew_lodgemoor", "name": "Bartholomew Lodgemoor", "kind": "hypnotised", "at": ["Sluice Works:a1", "Sluice Works:a2"]},
+    {"id": "the_clog", "name": "The Clog", "kind": "boss", "at": ["Sluice Works:d1"]},
+    {"id": "stilt_lickers", "name": "Stilt-lickers", "kind": "monster", "at": ["Bell Tower Quay:b1", "Bell Tower Quay:b2"]},
+    {"id": "bell_ringer", "name": "The bell ringer (new)", "kind": "npc", "at": ["Bell Tower Quay:a2", "Bell Tower Quay:d1"]},
+    {"id": "tollkeeper", "name": "Tollkeeper (new)", "kind": "npc", "at": ["The Divide:a2"]},
+    {"id": "ferryman", "name": "Ferryman (new)", "kind": "npc", "at": ["The Divide:i1", "The Divide:i2"]},
+    {"id": "market_boatfolk", "name": "Boatfolk: otters, water voles, old herons (generic)", "kind": "ambient", "at": ["Floating Market:c", "Floating Market:a1", "Floating Market:b1", "Floating Market:c1", "Floating Market:c2"]},
+    {"id": "title_clerk", "name": "Title clerk (new)", "kind": "npc", "at": ["Croaksworth's Reach:c1"]},
+    {"id": "milliner", "name": "Milliner (new)", "kind": "npc", "at": ["Spawnbury's Strand:c1"]},
+    {"id": "old_frog", "name": "The old frog on the porch (new)", "kind": "npc", "at": ["Cypress Banks:d1"]},
+    {"id": "banks_folk", "name": "Cypress Banks residents", "kind": "ambient", "at": ["Cypress Banks:a2", "Cypress Banks:c1", "Cypress Banks:e1"]},
+    {"id": "frog_neighbours", "name": "Frog neighbours", "kind": "ambient", "at": ["Spawnbury's Strand:h1"]},
+    {"id": "firefly", "name": "Firefly", "kind": "companion", "at": ["The Divide:a1"]}
+  ],
+  "quests": [
+    {"id": "jammed_gate", "title": "The jammed gate", "giver": "bartholomew_lodgemoor", "steps": [
+      {"id": "free", "at": ["The Divide:g1", "The Divide:g2"], "check": "flag:gate_freed"}]},
+    {"id": "halfway_path", "title": "The halfway path", "giver": "archduke_croaksworth", "steps": [
+      {"id": "hold", "at": ["The Divide:h1", "The Divide:h2"], "check": "flag:halfway_done", "sets": ["halfway_done"]}]},
+    {"id": "drowned_huts", "title": "The drowned huts", "giver": "grand_duchess_spawnbury", "steps": [
+      {"id": "drain", "at": ["Croaksworth's Reach:a1", "Croaksworth's Reach:a2"], "check": "flag:huts_saved", "sets": ["huts_saved"]}]},
+    {"id": "beached_barge", "title": "The beached barge", "giver": "archduke_croaksworth", "steps": [
+      {"id": "float", "at": ["Spawnbury's Strand:a1", "Spawnbury's Strand:a2"], "check": "flag:barge_floated", "sets": ["barge_floated"]}]},
+    {"id": "wake_lodgemoor", "title": "Wake Lodgemoor", "steps": [
+      {"id": "wake", "at": ["Sluice Works:a1", "Sluice Works:a2"], "check": "woken:bartholomew_lodgemoor", "sets": ["lodgemoor_woken", "sluice_key"]}]},
+    {"id": "stilt_lickers", "title": "The stilt-lickers", "steps": [
+      {"id": "knock_off", "at": ["Bell Tower Quay:b1", "Bell Tower Quay:b2"], "check": "flag:lickers_cleared", "sets": ["lickers_cleared"]}]},
+    {"id": "court_gala", "title": "The Court Gala", "steps": [
+      {"id": "croak", "at": ["Croaksworth's Reach:e1", "Croaksworth's Reach:e2"], "check": "flag:gala_croak_party"},
+      {"id": "spawn", "at": ["Spawnbury's Strand:e1", "Spawnbury's Strand:e2"], "check": "flag:gala_spawn_party"},
+      {"id": "biplane", "at": "Spawnbury's Strand:e2", "check": "flag:biplane_heard", "sets": ["biplane_heard"]}]},
+    {"id": "the_clog", "title": "The Clog", "steps": [
+      {"id": "fight", "at": ["Sluice Works:d1", "Sluice Works:d2"], "check": "flag:tidesend_done", "sets": ["tidesend_done"]}]},
+    {"id": "floating_market_barter", "title": "Barter at the Floating Market", "steps": [
+      {"id": "trade", "at": ["Floating Market:c1", "Floating Market:c2", "Floating Market:d1"], "check": "flag:barter_done"}]},
+    {"id": "lost_washing", "title": "Lost washing", "steps": [
+      {"id": "gather", "at": "Cypress Banks:e1", "check": "flag:washing_found"}]}
+  ],
+  "pickups": [
+    {"id": "sluice_key", "kind": "key", "at": "Sluice Works:a2", "sets": ["sluice_key"]},
+    {"id": "lore_books", "kind": "lore", "at": ["Sunken Quarter:a1", "Sunken Quarter:a2"]},
+    {"id": "relic_vault_relics", "kind": "relic", "at": "Sunken Quarter:c1"},
+    {"id": "spool_shard", "kind": "relic", "at": "Sunken Quarter:c1", "note": "Possible fallen Spool piece; a guess, not settled."},
+    {"id": "gate_museum_exhibits", "kind": "lore", "at": "Sluice Works:g1"},
+    {"id": "tide_notices", "kind": "lore", "at": "Spawnbury's Strand:d1"},
+    {"id": "portraits", "kind": "lore", "at": "Croaksworth's Reach:d1"}
+  ],
+  "encounters": [
+    {"at": ["Bell Tower Quay:b1", "Bell Tower Quay:b2"], "kind": "monster_tail", "foes": ["stilt_licker"], "backdrop": "battle_hub2_a", "when": "once", "item": {"id": "bell_clapper_rope (new)", "at": "Bell Tower Quay:b2"}, "sets": ["lickers_cleared"]},
+    {"at": ["Sunken Quarter:b1", "Sunken Quarter:c1"], "kind": "monster_tail", "foes": ["murk_blob"], "backdrop": "battle_hub2_a", "when": "once", "item": {"id": "relic_vault_relics", "at": "Sunken Quarter:c1"}},
+    {"at": ["Sluice Works:d1"], "kind": "set_piece", "foes": ["the_clog"], "backdrop": "battle_hub2_c", "when": "once", "sets": ["tidesend_done"]}
+  ],
+  "gates": [
+    {"a": "Spawnbury's Strand:f1", "b": "Sunken Quarter:f1", "needs": "tide:low", "why": "The Sunken Quarter is open only at low tide."},
+    {"a": "Sluice Works:h1", "b": "Sunken Quarter:g1", "needs": "tide:low", "why": "Drain culvert, dry only at low tide."},
+    {"a": "The Divide:c", "b": "The Divide:h1", "needs": "tide:mid", "why": "Halfway path is walkable only at mid-tide."},
+    {"a": "The Divide:c", "b": "The Divide:g1", "needs": "flag:lodgemoor_woken", "why": "Lodgemoor re-jams the gate until he is woken (quest: free it for good)."},
+    {"a": "overworld:main", "b": "The Divide:a1", "needs": "flag:wickwater_done", "why": "Region 2 follows region 1."},
+    {"a": "overworld:second", "b": "Sluice Works:e1", "needs": "flag:tidesend_done", "why": "Opens both ways once The Clog is beaten."}
+  ],
+  "flags": {"gate_freed": "freeing the gate", "wickwater_done": "region 1 finale", "gala_croak_party": "Croaksworth's gala errands", "gala_spawn_party": "Spawnbury's gala errands", "barter_done": "finishing the barter", "washing_found": "finding the washing"},
+  "lights": ["Sunken Quarter:a1", "Sunken Quarter:a2", "Sunken Quarter:c1", "Sunken Quarter:g1", "Sluice Works:b1", "Sluice Works:c1", "Cypress Banks:b1", "Floating Market:h1", "Bell Tower Quay:a3"],
+  "audio": {
+    "The Divide": {"track": "tidesend_divide", "mood": "explore", "amb": "water lapping, ferry ropes"},
+    "Croaksworth's Reach": {"track": "tidesend_reach", "mood": "explore", "amb": "pompous brass, gulls"},
+    "Spawnbury's Strand": {"track": "tidesend_strand", "mood": "explore", "amb": "waves, a harpsichord"},
+    "Sluice Works": {"track": "tidesend_sluice", "mood": "tension", "amb": "chains, rushing water"},
+    "Bell Tower Quay": {"track": "tidesend_bell", "mood": "explore", "amb": "tide bell at every turn of the tide"},
+    "Floating Market": {"track": "tidesend_market", "mood": "explore", "amb": "bartering, creaking decks"},
+    "Sunken Quarter": {"track": "tidesend_sunken", "mood": "tension", "amb": "hush, dripping"},
+    "Cypress Banks": {"track": "tidesend_banks", "mood": "explore", "amb": "wind in roots, wind chimes"}
+  },
+  "variants": [
+    {"at": "The Divide:c", "kind": "tide", "values": ["low", "mid", "high"]},
+    {"at": "Floating Market:c", "kind": "tide", "values": ["low", "high"]},
+    {"at": "Croaksworth's Reach:e1", "kind": "time", "values": ["day", "gala_dusk"]},
+    {"at": "Spawnbury's Strand:e1", "kind": "time", "values": ["day", "gala_dusk"]}
+  ]
+}

@@ -1,5 +1,7 @@
 # Shot list: Pip 2
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 From Mike's Story Room, 8 Dec 2026. 264 to make, 0 already picked (left out). Held back below: 0 stale, 0 with Pip in shot, 44 states.
 
 For the flow-assets skill: each numbered item is a name (use it as the image title), its kind (screen, character, item or cinematic) and what the image must hold. No style, medium or art direction here: the recipe's style block supplies all of that. Shot purpose is for the planning room to turn into a camera angle. Screens name the path's route (the edges it enters and leaves by) and where characters stand, so exits line up between screens. Pip may be in any cinematic (a cinematic allows him unless it’s unticked), never on a gameplay screen. Each item with Pip says so.

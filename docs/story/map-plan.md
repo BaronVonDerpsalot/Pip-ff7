@@ -1,5 +1,7 @@
 # Map plan (board export, 2026-12-14)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 > **Proposal, not canon.** This is a verbatim export of the user's map planning board, dated 2026-12-14, filed here so it lives in the repo. The export itself says nothing in it is canon until the user says yes, and that still holds. It adds no scenes and changes no scope (`docs/BRIEF.md`). Status for the work it implies lives on the Linear board, not here.
 >
 > Open gaps the export itself shows: scenes flagged as dead ends (one exit only), scenes with no exits, the Market square district being placeholders (centre plus spokes 2 to 6 unnamed), and the unsettled "Reed-Basket Dump" and "Stilt Boardwalk Play Deck" ideas.

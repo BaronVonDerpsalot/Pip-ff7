@@ -1,5 +1,7 @@
 # Story Room build notes
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 The Story Room is the series story bible: a claude.ai artifact (link in `docs/recipes/board-and-tools.md`, "Artifacts") with its own database, used from Mike's phone. It is a separate tool from the game. These notes are how it was built and how its code is laid out, so either account's Claude can pick up work on it. They are history and reference: the dates and "built" or "not built yet" lines describe the app as each note was written, not the game's status, which lives on the board.
 
 Read in this order:

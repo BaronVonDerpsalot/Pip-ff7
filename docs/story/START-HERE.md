@@ -1,5 +1,7 @@
 # START HERE: Pip Story Room handover
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Handover `ho-20261208-0136-010b11`, made 8 Dec 2026, 01:36 from Mike's Story Room. Snapshot fingerprint `010b11a4`. It covers every game.
 
 > **Public copy.** This pack sits in a public repo, so it was trimmed before committing: real place names are replaced with "(real place)", eight real-place in-joke records are left out, and the full story and app copy aren't included. Counts below are the Story Room's. Ask Mike for the original pack if you need it.

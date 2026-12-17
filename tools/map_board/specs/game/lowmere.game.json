@@ -1,0 +1,35 @@
+{
+  "_note": "Prototype of the game-data sidecar (docs/map-board-game-fields.md). A proposal for the user to correct, like the spec itself. Ids follow the Story Room's snake_case.",
+  "cast": [
+    {"id": "the_general", "name": "The general", "kind": "boss", "at": ["The Arena:e1", "The Arena:c"]},
+    {"id": "frog_wisps", "name": "Wickwater's wisps", "kind": "ambient", "at": ["Smoke Basin:b1", "Smoke Basin:b2"]},
+    {"id": "bayou_wisps", "name": "Tidesend's wisps", "kind": "ambient", "at": ["Smoke Basin:c1"]},
+    {"id": "garden_wisps", "name": "Tendwell's wisps", "kind": "ambient", "at": ["Smoke Basin:c2"]},
+    {"id": "firefly", "name": "Firefly", "kind": "companion", "at": ["The Arena:b1", "The Arena:d2"]}
+  ],
+  "quests": [
+    {"id": "arena_fight", "title": "The general", "giver": "the_general", "steps": [
+      {"id": "stage", "at": "The Arena:b1", "check": "flag:phase1_done", "sets": ["phase1_done"]},
+      {"id": "sluice", "at": "The Arena:c1", "check": "flag:phase2_done", "sets": ["phase2_done"]},
+      {"id": "vines", "at": "The Arena:d2", "check": "flag:phase3_done", "sets": ["phase3_done"]},
+      {"id": "escape", "at": "The Arena:e1", "check": "flag:general_escaped", "sets": ["general_escaped"]}
+    ]}
+  ],
+  "pickups": [],
+  "encounters": [
+    {"at": "The Arena:c", "foes": ["the_general"], "backdrop": "battle_hub4_a", "when": "once", "phases": 3, "sets": ["phase1_done"]}
+  ],
+  "gates": [
+    {"a": "Smoke Basin:d3", "b": "The Arena:a1", "needs": "flag:wisps_seen", "why": "The wisps point the way down; the gate opens once Pip has passed all three wisp yards."},
+    {"a": "overworld:main", "b": "Smoke Basin:a1", "needs": "flag:tendwell_done", "why": "Lowmere is the last region."},
+    {"a": "overworld:second", "b": "The Arena:f1", "needs": "flag:general_escaped", "why": "Opens both ways once the general has escaped (DECISIONS 2026-12-16)."}
+  ],
+  "flags": {"wisps_seen": "set by walking Smoke Basin b1, c1, c2", "tendwell_done": "set by region 3's finale"},
+  "audio": {
+    "Smoke Basin": {"track": "lowmere_basin", "mood": "tension", "amb": "smoke hush, dripping"},
+    "The Arena": {"track": "lowmere_arena", "mood": "battle", "amb": "wind, low drone"}
+  },
+  "variants": [
+    {"at": "The Arena:c", "kind": "phase", "values": ["stage", "flooded", "vined"]}
+  ]
+}

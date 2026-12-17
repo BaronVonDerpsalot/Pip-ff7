@@ -1,5 +1,7 @@
 # Draft dialogue: the slice and the opening marsh
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 **Status: brainstorm, a proposal for Mike.** Part 1 is in `lines/slice.txt` since 10 Dec 2026, with the tags stripped, after Mike answered the questions at the end. Nothing here is canon. Only Mike makes canon (`START-HERE.md`, house rule 1). Lines copied word for word from a canon Story Room record are marked **[canon]**, and everything else is new. Pick, cut or rewrite freely. Once you've chosen, the slice lines go into `lines/slice.txt`, and the opening-marsh scenes go back to the Story Room as a return file (`RETURN.md`).
 
 Drafted 9 Dec 2026 from `story-all.md` (handover `ho-20261208-0136-010b11`), `shots-pip-ff7.md` and the current `lines/slice.txt`.

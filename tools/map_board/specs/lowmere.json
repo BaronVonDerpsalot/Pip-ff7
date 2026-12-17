@@ -1,0 +1,489 @@
+{
+ "regions": [
+  {
+   "name": "Lowmere",
+   "flavour": "drowned",
+   "purpose": "Region 4, the finale: a drowned old town at the bottom of a basin where the purple smoke pools, and where Pip faces the general.",
+   "notes": "Proposal for the user to correct, from DECISIONS 2026-12-16. Small on purpose: two districts, a Smoke Basin descent into the Arena, about 20 scenes (the recipe's 60 to 80 is for full regions). Nobody lives here: only wisps, in the shapes of villagers Pip woke in Wickwater, Tidesend and Tendwell. Fight: music and lights, then flooding the basin, then growing vines, one mechanic per phase. Roads to the 3D overworld: main at Rim Road (Smoke Basin, first arrival), second at the Far Gate (the Arena's far side), opening both ways once the general has escaped.",
+   "style": [
+    "modern Ghibli hand-painted game screen",
+    "night",
+    "fixed camera raised about 45 degrees",
+    "a drowned old town in a basin of slate and grey broken roofless walls and pebbled dirt",
+    "purple smoke pooling like water",
+    "dread, hush",
+    "no people, no real-world signage"
+   ],
+   "districts": [
+    {
+     "name": "Smoke Basin",
+     "purpose": "A short descent into the drowned old town, where purple smoke pools like water and wisps take the shapes of the villagers Pip woke.",
+     "notes": "Everything drains down here, and so does all the swirl-smoke that drifted off when a villager woke (story-all: Hub 4). The wisps are the three regions' villagers, one tail each; they only watch and point the way down. Nobody lives here. Pip arrives at the rim, walks down, and ends at the Arena gate. Hint only, never a confirmation, that the murk is behind the general (story-all: the murk as infection).",
+     "style": [
+      "a drowned old town at the bottom of a basin",
+      "purple smoke pooling in the streets like water",
+      "slate and grey broken walls",
+      "pale wisps in the shapes of small creatures",
+      "dread, hush, night"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Rim Square",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 8x4x1.5 @0:-5, pillar x4, lowwall x4, lamp x2, rock x3",
+      "purpose": "The old town square at the rim of the basin, where the road ends and the smoke begins.",
+      "pip": "Stops at the edge and looks down into the purple haze.",
+      "artPrompt": "Wide shot: a ruined cobbled square at the rim of a vast basin, broken roofless walls stepping down into a lake of slow purple smoke, a few pale wisps drifting over it.",
+      "look": "square",
+      "camera": {
+       "h": "high",
+       "d": "wide",
+       "a": 200
+      }
+     },
+     "tails": [
+      {
+       "type": "landmark",
+       "name": "Way in",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Rim Road",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "lowwall x4, lamp x2, rock x3, sign x1",
+         "purpose": "The last stretch of road before the town, pebbled and cracked.",
+         "pip": "Arrives from the overworld; the region's way in.",
+         "artPrompt": "Wide shot: a pebbled dirt road runs between low grey walls towards a basin full of purple smoke, a broken signpost at the verge.",
+         "notes": "Main road to the 3D overworld: Pip first arrives here.",
+         "overworld": "main",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 352
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "The descent",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Broken Stair",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "lowwall x4, pillar x2, heap x2, rock x3",
+         "purpose": "A wide stair of slate steps, half fallen, going down into the haze.",
+         "pip": "Picks his way down the cracked steps.",
+         "artPrompt": "Mid shot: a broad broken staircase of grey slate descends between roofless walls into drifting purple smoke.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 284
+         }
+        },
+        {
+         "key": "d2",
+         "name": "Drowned Lane",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "lowwall x4, bush x2, log x1, pond x1",
+         "purpose": "A lane where smoke lies knee-deep like still water.",
+         "pip": "Wades through smoke that is not quite water.",
+         "artPrompt": "Mid shot: a narrow pebbled lane between broken walls, purple smoke lying across it like a shallow pool, moss on the stones.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 295
+         }
+        },
+        {
+         "key": "d3",
+         "name": "Bridge of Wisps",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "bridge x1, lowwall x2, pillar x2, lamp x2",
+         "purpose": "A low stone bridge over the deepest smoke, last stop before the Arena.",
+         "pip": "Crosses the bridge, wisps lining its rails.",
+         "artPrompt": "Mid shot: an arched slate bridge crosses a river of purple smoke, pale wisps perched along its rails, a great dark gate at the far end.",
+         "notes": "Leads to the Arena.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 287
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Wickwater's wisps",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Frog Wisps",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "lowwall x3, pillar x2, rock x2, bush x2",
+         "purpose": "A yard where pale wisps in the shapes of frogs and herons sit in rows, facing the haze.",
+         "pip": "Recognises the villagers he woke at the festival.",
+         "artPrompt": "Mid shot: a ruined yard where pale glowing wisps shaped like frogs and herons sit in neat rows on broken steps, purple smoke at their feet.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 208
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Lantern Wisp",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x2.2 @0:-1.8, rock x2, lamp x1",
+         "purpose": "A single wisp holding a ghostly paper lantern on a broken plinth.",
+         "pip": "Offers it a nod; it points down the stair.",
+         "artPrompt": "Close shot: a small pale wisp shaped like a frog holds up a faint glowing paper lantern on a cracked stone plinth, smoke curling round it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 215
+         }
+        }
+       ]
+      },
+      {
+       "type": "lore",
+       "name": "Tidesend and Tendwell wisps",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Bayou Wisps",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "lowwall x3, log x2, pond x1, stump x2",
+         "purpose": "A sunken yard where wisps shaped like otters and newts drift over a smoke-filled pool.",
+         "pip": "Recognises the villagers from the bayou and the garden.",
+         "artPrompt": "Mid shot: a sunken ruined yard with a pool of purple smoke, pale wisps shaped like otters and newts floating over it, a rosette-shaped wisp among them.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 136
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Rosette Wisp",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 5.4x2.5x2.2 @0:-1.8, bush x2, stump x1",
+         "purpose": "A wisp wearing a ghostly prize rosette on a mossy stump.",
+         "pip": "Smiles at it; it fades a little, pleased.",
+         "artPrompt": "Close shot: a small pale wisp shaped like a rabbit proudly wears a faint rosette on a mossy stump, purple smoke drifting behind it.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 145
+         }
+        }
+       ]
+      },
+      {
+       "type": "vista",
+       "name": "Rim ledge",
+       "scenes": [
+        {
+         "key": "g1",
+         "name": "Rim Ledge",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "lowwall x3, rock x4, bush x3, tree x1",
+         "purpose": "A broken ledge high on the rim with the whole drowned town below.",
+         "pip": "Sees the Arena at the bottom and takes a breath.",
+         "artPrompt": "Wide shot: from a high broken ledge the whole drowned town lies below, rooftops missing, smoke pooling to a great round arena at the bottom.",
+         "look": "overlook",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 68
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "d1",
+       "g1"
+      ],
+      [
+       "b1",
+       "c1"
+      ],
+      [
+       "d2",
+       "b2"
+      ]
+     ]
+    },
+    {
+     "name": "The Arena",
+     "purpose": "The old town's great round arena at the bottom of the basin, where the general waits and the three-phase fight is fought.",
+     "notes": "Nobody lives here. The fight has one mechanic per phase: 1 music and lights (the Stage), 2 flooding the basin (the Sluice), 3 growing vines to bind him (the Vine Wall). The general twitches, as if listening, and escapes at the end (story-all: Hub 4: the general). The second road to the overworld opens both ways once the general has escaped.",
+     "style": [
+      "a round drowned arena of slate and grey stone",
+      "purple smoke pooling on the floor",
+      "broken tiers, a toppled stage, a rusted sluice, bare vine-choked walls",
+      "night, dread"
+     ],
+     "centre": {
+      "key": "c",
+      "name": "Arena Floor",
+      "shot": "wide",
+      "kind": "plaza",
+      "env": "ext",
+      "props": "block 10x5x1 @0:-5, pillar x6, lowwall x4, heap x2, lamp x2",
+      "purpose": "The great round floor of the arena, smoke pooling in its middle.",
+      "pip": "Faces the general across the floor.",
+      "artPrompt": "Wide shot: a huge round arena floor of cracked slate ringed by broken tiers, purple smoke pooling in the middle, a toppled stage on one side and a rusted sluice on the other.",
+      "look": "grand",
+      "camera": {
+       "h": "low",
+       "d": "wide",
+       "a": 195
+      }
+     },
+     "tails": [
+      {
+       "type": "street",
+       "name": "Gate in",
+       "scenes": [
+        {
+         "key": "a1",
+         "name": "Arena Gate",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x1, pillar x4, lowwall x2, lamp x2",
+         "purpose": "The great dark gate that opens from the bridge onto the arena floor.",
+         "pip": "Steps through; the gate shuts behind.",
+         "artPrompt": "Wide shot: a huge slate gateway opens onto a round arena floor full of purple smoke, the bridge behind and a vast shape waiting in the middle.",
+         "notes": "Gated from Smoke Basin's Bridge of Wisps.",
+         "look": "grand",
+         "camera": {
+          "h": "low",
+          "d": "wide",
+          "a": 345
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Phase 1: music and lights",
+       "scenes": [
+        {
+         "key": "b1",
+         "name": "Toppled Stage",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 6x3x1 @0:-5, pillar x2, lamp x4, bench x2",
+         "purpose": "A toppled stage ringed with dead lamps, where the music and the lights must be kept going.",
+         "pip": "Keeps the music and lights going while the general swings.",
+         "artPrompt": "Mid shot: a toppled slate stage with rows of dark lamps and a heap of broken instruments, purple smoke creeping across it.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 293
+         }
+        },
+        {
+         "key": "b2",
+         "name": "Lamp Wall",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 7.2x2.2x4.3 @0:-3.6, lamp x4, rock x2",
+         "purpose": "A wall of dead lamps that flare back to life with the music.",
+         "pip": "Relights them one by one.",
+         "artPrompt": "Close shot: a wall of dark paper lanterns on a broken slate frame, one flaring back to life, purple smoke below.",
+         "notes": "Phase 1 beat.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 303
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Phase 2: the flood",
+       "scenes": [
+        {
+         "key": "c1",
+         "name": "Sluice Gate",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 7.2x2.9x4.7 @0:-3.6, pillar x2, rock x2",
+         "purpose": "A rusted sluice at the bottom of the basin that floods the arena when opened.",
+         "pip": "Heaves the wheel and lets the basin drown the general's footing.",
+         "artPrompt": "Close shot: a huge rusted iron sluice gate set in a slate wall, a great wheel beside it, smoke and water seeping through the cracks.",
+         "notes": "Phase 2 beat: flooding the basin.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 239
+         }
+        },
+        {
+         "key": "c2",
+         "name": "Flood Steps",
+         "shot": "mid",
+         "kind": "lane",
+         "env": "ext",
+         "props": "lowwall x4, pond x1, rock x3, pillar x2",
+         "purpose": "Broken steps at the arena's edge that the rising water covers.",
+         "pip": "Climbs as the water rises round the general.",
+         "artPrompt": "Mid shot: broken slate steps at the arena's edge with dark water rising across them, purple smoke floating on top.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 248
+         }
+        }
+       ]
+      },
+      {
+       "type": "quest",
+       "name": "Phase 3: the vines",
+       "scenes": [
+        {
+         "key": "d1",
+         "name": "Vine Pillars",
+         "shot": "mid",
+         "kind": "yard",
+         "env": "ext",
+         "props": "pillar x6, bush x4, stump x2, lowwall x2",
+         "purpose": "Bare pillars round the rim where growing vines can bind the general.",
+         "pip": "Grows the vines up the pillars and across the floor.",
+         "artPrompt": "Mid shot: a ring of broken slate pillars bare of leaves, a few green tendrils just starting to climb them, purple smoke below.",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 188
+         }
+        },
+        {
+         "key": "d2",
+         "name": "Old Trellis",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 7.2x1.8x4.3 @0:-3.6, bush x3, heap x1",
+         "purpose": "A rotted trellis where the first vine shoot takes hold.",
+         "pip": "Waters the shoot and watches it climb.",
+         "artPrompt": "Close shot: a rotted slate and iron trellis with one bright green shoot climbing it, purple smoke curling round its base.",
+         "notes": "Phase 3 beat: growing vines.",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 180
+         }
+        }
+       ]
+      },
+      {
+       "type": "landmark",
+       "name": "The general's seat",
+       "scenes": [
+        {
+         "key": "e1",
+         "name": "General's Seat",
+         "shot": "close",
+         "kind": "yard",
+         "env": "ext",
+         "props": "block 8.1x4.5x5.4 @0:-3.6, pillar x2, lamp x1",
+         "purpose": "A huge broken throne of slate where the general waits between phases.",
+         "pip": "Watches the general pause, as if listening to something.",
+         "artPrompt": "Close shot: a huge cracked slate throne with a rusty mace leaning against it, purple smoke gathering at its foot.",
+         "notes": "The general twitches here, mid-sentence, as if listening (clue, not confirmation).",
+         "camera": {
+          "h": "mid",
+          "d": "close",
+          "a": 119
+         }
+        }
+       ]
+      },
+      {
+       "type": "street",
+       "name": "Far gate",
+       "scenes": [
+        {
+         "key": "f1",
+         "name": "Far Gate",
+         "shot": "wide",
+         "kind": "lane",
+         "env": "ext",
+         "props": "arch x1, lowwall x4, rock x3, lamp x2",
+         "purpose": "The far gate on the arena's other side, a road climbing out of the basin.",
+         "pip": "Leaves by the road once the general has escaped.",
+         "artPrompt": "Wide shot: a broken gateway on the far side of the arena opens onto a pebbled road climbing out of the smoke towards a distant horizon.",
+         "notes": "Second road to the 3D overworld, far side of the region. Opens both ways once the general has escaped.",
+         "overworld": "second",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 53
+         }
+        }
+       ]
+      }
+     ],
+     "joins": [
+      [
+       "b2",
+       "c1"
+      ],
+      [
+       "c2",
+       "d1"
+      ],
+      [
+       "a1",
+       "e1"
+      ]
+     ]
+    }
+   ],
+   "districtLinks": [
+    [
+     "Smoke Basin",
+     "The Arena"
+    ]
+   ],
+   "gates": [
+    [
+     "Smoke Basin:d3",
+     "The Arena:a1"
+    ]
+   ]
+  }
+ ]
+}
