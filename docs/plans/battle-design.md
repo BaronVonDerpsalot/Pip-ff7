@@ -17,8 +17,8 @@ Design thread of 2026-12-17, a proposal for the user to correct. Nothing here is
 ## 1. Party (**Picked 2026-12-17: Pip plus Firefly**)
 Firefly fights beside Pip from Wickwater on; before that (the marsh) Pip fights alone. **Picked 2026-12-17: her own gauge, running on Light**, as below:
 - **Her own time gauge and command window**, smaller than Pip's. Commands: **Glow** (murk hates light: steady damage to murk foes, little to others), **Flash** (dazzles: knocks the foe's gauge back, wakes a hypnotised Pip), **Soothe** (heals Pip a little) and, later, one move per region.
-- **Light instead of HP and GP.** Every move costs Light. She can't be knocked out: hits on her drain Light, and at zero she dims and sits out until fed. So a lost fight is always Pip's, and she never needs reviving.
-- **Feed** is a Pip command (the canon fart plus R1): Pip spends gas to refill her Light instead of farting at the foe. That is the battle's main choice: fart to hurt, or feed her to keep the light up.
+- **Light instead of HP and FP.** Every move costs Light. Hits on her drain Light, and at zero she **dims**: that is her knocked-out state. Pip relights her by feeding her (Feed) or with a relight item (section 3, "Treats"); either brings her back, so no separate revive is needed for her.
+- **Feed** is a Pip command (the canon fart plus R1): Pip spends FP to refill her Light instead of farting at the foe. That is the battle's main choice: fart to hurt, or feed her to keep the light up.
 - Pip's Limit Break can grow a two-hander with her once she's in ("Firefly sparkler": she lights his fart). Optional.
 
 Alternative: Firefly as an assist with no gauge (she acts when fed). Cheaper, but less FF7.
@@ -27,11 +27,11 @@ Alternative: Firefly as an assist with no gauge (she acts when fed). Cheaper, bu
 Keep what the spike has: time gauges with Wait mode, one command window per fighter, FF7 windows, Limit Break. Changes:
 - **Up to three foes per fight** (FF7 groups), picked with left and right. Tails and the overworld need groups; one foe is just a group of one.
 - **Run** in normal fights (a chance, better when Pip is faster); never in set pieces.
-- **Losing** (**Picked 2026-12-17: classic game over**): when Pip falls, it's game over and the player goes back to the last save, as in FF7. (The softer "try again or back off" was offered and turned down.) So save points need to sit before each tail and set piece.
+- **Losing** (**Picked 2026-12-17: classic game over**): game over is the whole party out, as in FF7, and the player goes back to the last save. If Pip falls, Firefly fights on alone and can bring him back with Pong salts; it's game over when Pip is down and she is dim (2026-12-17, the user wanting revives both ways). (The softer "try again or back off" was offered and turned down.) So save points need to sit before each tail and set piece.
 - An Options setting for Active (time runs while choosing) versus Wait (default).
 
 ## 3. Growing stronger (**Picked 2026-12-17: light levels plus new farts**)
-- **Levels**: EXP from fights, a cap of about 30 (par reaches about 14 at the general; the rest is for grinders, section 8). A level adds health and gas, nothing else to manage. A player who never strays off the road is still strong enough for every set piece, so nobody grinds; overworld fights and tails make the bosses easier, not possible.
+- **Levels**: EXP from fights, a cap of about 30 (par reaches about 14 at the general; the rest is for grinders, section 8). A level adds health and FP, nothing else to manage. A player who never strays off the road is still strong enough for every set piece, so nobody grinds; overworld fights and tails make the bosses easier, not possible.
 - **Farts come from the story**, one or two per region, tied to its mechanic, plus Firefly's new move:
   | Where | Pip learns | Firefly learns |
   |---|---|---|
@@ -41,8 +41,29 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
   | Tendwell (growth) | Snoozer, a "compost" fart (Stinky that spreads to every foe) | Sunbeam (heals over time) |
   | Lowmere | the Limit Break's last level | the two-hander |
   Exact names are placeholders until the user names them.
-- **Items** from tails, side spots and the trader: heal, gas, cure, Light. **Keepsakes** (the lab's drops) stay as collectables, with no stats.
-- No gear, no materia, no stat screens beyond health, gas, Light and level.
+- **Treats** (the user, 2026-12-17): the potions are frozen treats, plus two fixes. **FP** (fart points) is the name for Pip's fart meter everywhere, in battle and in the pause menu (it was "gas" in the spike and "wind" in `lines/menu.cfg`; the quick field gas meter keeps its own name). Names are placeholders until the user names them:
+  | Treat | Does | Hi version |
+  |---|---|---|
+  | Ice lolly | restores some HP | Twin lolly: a lot of HP |
+  | Ice cream (one scoop) | restores some FP | Triple scoop: a lot of FP |
+  | Pong salts | brings a fallen Pip back with a quarter of his HP (Firefly wafts them under his nose) | none |
+  | Sherbet spark | relights a dim Firefly to half Light (Feed also works, but costs Pip FP) | Sherbet fountain: full Light |
+  | Knickerbocker glory (rare, late) | everything back for both | none |
+  Buffs and tricks, the classic set as treats (proposal; names placeholders):
+  | Treat | Does (FF equivalent) |
+  |---|---|
+  | Fizzy pop | Pip's time gauge fills faster for a while (Haste) |
+  | Wafer shield | halves damage taken for a while (Protect) |
+  | Hundreds and thousands | heals a little every few seconds (Regen) |
+  | Hot sauce drop | his next fart hits twice as hard, and the cloud goes red (power up) |
+  | Brain freeze (thrown) | the foe's gauge slows right down (Slow) |
+  | Toffee (thrown) | the foe is stuck and loses its next turn (Stop) |
+  | Pond mint | cures Stinky, Sleepy, Hypnotised and Murky (Remedy) |
+  | Sniff (a command, not a treat) | Pip sniffs the foe: shows its health and what it hates (Scan) |
+  Most buffs also exist as fart or Firefly moves later (Bubble guff is already Protect), so treats are the early or emergency way to get them.
+  The marsh berry and bog mint already in the menu stay as cheap early finds. Items from tails, side spots and the trader; cures (Pond mint) stay as in the lab.
+- **Keepsakes** (the lab's drops) stay as collectables, with no stats.
+- No gear, no materia, no stat screens beyond health, FP, Light and level.
 
 ## 4. Foes
 From the creature kit and the sidecars, about three normal foes per area plus each set piece:
