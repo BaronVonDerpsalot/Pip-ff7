@@ -122,6 +122,16 @@ Mask = blockout road polygons that SAM found under 0.5 covered, grown 9 px; prom
 - Toads' Gate: the mask was 23 % because SAM missed a path that was already painted, so the inpaint redrew the path wider, swapped the gate posts for a wall and replaced a fence-side bush. Worse than the original.
 So repair only works when the "road missing" verdict is right, and the verdict is the weak link. Use it behind a by-eye check in the review queue, not automatically.
 
+## Road test, round 2: intermediate heights and house words (same day, second pod)
+Same three scenes, seed 101, depth 0.7, guide ending at 0.6 (recipe E). Variants: F = roads 15 cm, kerbs 4 cm; G = roads 25 cm, kerbs 5 cm (raised was 50 cm and 10 cm); H = raised, Toads' Gate prompt names "two tall timber cottages with red tiled roofs" instead of "a tall hedge". Pictures: `segmentation-bench/road-test/sheet2_all.png`. SAM road check (same crude counter): Market Square F 10/10, G 9/10; Old Willow F 1/3, G 3/3; Toads' Gate F 1/3, G 0/2, H 0/3 (the counter is unreliable there, see round 1).
+
+By eye:
+- **G (25 cm) held everything**: all 10 Market Square spokes, the Old Willow path and lawn, the Toads' Gate path. Roads and kerbs can drop to about half height.
+- **F (15 cm) is borderline**: fine in Market Square and Toads' Gate, but Old Willow lost its layout (a ground-level view of the tree and a different camera). One seed, so a warning, not a verdict.
+- **H works**: naming the building kind turned the hedge blocks into houses, and the gate into a torii-like frame (it was a sign board in E). The earlier buildings-to-trees result was the prompt's fault, not the model's. Prompts should carry each blockout object's kind.
+- Round 1 also left faint box outlines at the building edges in A and B but not in E (user's catch), so the guide end 0.6 stays.
+Not tested: several seeds, other scenes, or a taller road only where it is a main spoke.
+
 ## Floor versus everything else (CPU, free)
 Question: can SAM 3 separate walkable floor from all objects, so Pip is not limited to drawn walk paths? Test: SAM 3 text prompts "ground", "grass", "path", "paving" (union, confidence 0.3) on the 6 raised-road paintings (A and E, three scenes), scored against the blockout's ground, outer ground and path surfaces (`tools/segment/bench/floor_test.py`, `floor_score.py`; picture `segmentation-bench/road-test/sheet_floor.png`: green = agree, red = blockout floor SAM did not call floor, blue = SAM floor where the blockout has an object).
 
@@ -136,4 +146,4 @@ Precision 0.93 to 0.99 in every picture: what SAM calls floor is floor, and hous
 What it does not give: ground hidden behind an object (visible floor only, same limit that broke the Pip-height rule above), water or ledges that are floor but not walkable, and objects with grass on top. So "open everywhere" would be: floor mask, plus a footprint under each kept object mask (bottom edge, as in the occlusion recipe), minus a short list of no-go kinds. One scene with real hand-marked floor would turn this from a good-looking result into a number.
 
 ## Money
-Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29). Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
+Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29); the round-2 pod about 15 minutes, balance 3.30 to 3.20 (about $0.10). Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
