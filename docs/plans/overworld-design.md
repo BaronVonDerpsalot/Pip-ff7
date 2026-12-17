@@ -56,7 +56,7 @@ Places off the main road, never needed for the story. Kinds:
 - **Challenge**: a lair with one optional tougher fight.
 - **Vista**: a hilltop with a short camera move and a postcard.
 
-Reward rules, recommended: about four per stretch plus one or two near each region (about 15 in all); each spot gives one main kind of reward; nothing the story needs is ever only there; rewards grow by stretch; every spot also gives a stamp in a "Wallow stamps" card, with a prize for a full card; in-jokes (the In-jokes milestone) live mostly here. A spot shows on the minimap as "?" once seen.
+Reward rules, recommended: about four per stretch plus one or two near each region (about 15 in all); each spot gives one main kind of reward; nothing the story needs is ever only there; rewards grow by stretch; every spot also gives a stamp in a "Wallow stamps" card, with a prize for a full card; in-jokes (the In-jokes milestone) live mostly here. A spot shows on the minimap as "?" once seen. The full list of fifteen, the stamp card and the open questions are in `docs/plans/overworld-side-spots.md` (a proposal for the user to correct).
 
 ## Splitting the build (after the picks)
 Three threads, Sonnet, each with a Backlog issue:

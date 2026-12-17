@@ -1,0 +1,3037 @@
+{
+  "format": "story_room_return_v1",
+  "based_on": "ho-20261208-1352-d3bcf0",
+  "fingerprint": "d3bcf062",
+  "by": "Claude (Pip FF7 project, overworld side spots thread, THE-147)",
+  "summary": "Overworld side spots, brainstorm: fifteen places off the road (about four per stretch plus one near each region), each with a place record, arrival text, a stamp post, a reward pickup and where it fits, plus five hosts with seed bark sets, a short lore book at the Dry Tower and the Cairns, the Wallow stamps card (and its issuer, the Squirrel Committee for Pleasant Walking), and eleven open questions. Uses only existing in-jokes. Nothing canon is changed. Builds on the overworld-route return (the chokepoints and road places) and the lore foundation (the Dry Tower).",
+  "changes": [
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "squirrel_committee_walking",
+      "data": {
+        "name": "The Squirrel Committee for Pleasant Walking",
+        "kind": "faction",
+        "body": "A sub-committee of the squirrels who run the marsh's festivals and footpaths, and the author of every sign, notice and rubber stamp on the overworld's side paths. It believes a visit should be pleasant, appropriate and recorded, in that order. It writes to hazards before it removes them. See [[wallow_stamps]], [[marsh_folk_of_monarchs_wallow]]. Squirrels are never dangerous; the Committee's only weapon is a very firm notice.",
+        "claims": [
+          {
+            "k": "sp_cl1",
+            "text": "The Committee has never met in person. All its business is done by notice.",
+            "by": [
+              "marsh_folk_of_monarchs_wallow"
+            ]
+          },
+          {
+            "k": "sp_cl2",
+            "text": "The Committee meets every Tuesday in a hollow log and has never once reached a decision.",
+            "by": [
+              "marsh_folk_of_monarchs_wallow"
+            ]
+          }
+        ],
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "The issuer of the Wallow stamps card and its signs. Generic squirrels, so no canon squirrel is named or changed."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "wallow_stamps",
+      "data": {
+        "name": "The Wallow stamps",
+        "kind": "item",
+        "body": "A card of fifteen small boxes, issued by the [[squirrel_committee_walking]] and stamped at fifteen places off the road in Monarch's Wallow. Each stamp is a small inked picture with a name. A full card earns a prize (not settled). The first stack of blank cards hangs on a hook at the Skimming Pool. Stamp flags, each turning on once and staying on: stamp_skimming_pool, stamp_dry_tower_step, stamp_lily_choir, stamp_wreck_and_nest, stamp_ferry_hut_bell, stamp_reed_pipes, stamp_fairy_ring, stamp_press_house, stamp_marrow_hermit, stamp_cart_aloft, stamp_terrace_top, stamp_slate_cairns, stamp_postsnail, stamp_beached_skiff, stamp_smoke_overlook. stamps_full turns on when all fifteen are on. Not story: nothing the story needs is only on a stamp spot.",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "Defines the new world-event flags for the side spots (each stamp, and stamps_full)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_card_first",
+      "data": {
+        "title": "The stack of blank stamp cards",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Where Pip gets the Wallow stamps card: a hook beside the first stamp post. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "wallow_stamps",
+        "spot": "a hook on the post beside the pool",
+        "place": "spot_skimming_pool",
+        "lines": [
+          {
+            "k": "sp001",
+            "speaker": "",
+            "text": "A stack of blank cards hangs on a hook, held up by a clothes peg. \"THE WALLOW STAMPS. Take one. Take only one. We have counted.\""
+          },
+          {
+            "k": "sp002",
+            "speaker": "",
+            "text": "In smaller print underneath: \"Stamps are free. Pleasure is not guaranteed. By order of the Squirrel Committee for Pleasant Walking.\""
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_card_captions",
+      "data": {
+        "title": "Stamp card: the fifteen boxes",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Text for the card screen. A box shows a question mark until its spot is stamped, then the stamp's picture and name. One line per box in route order. UI text, not spoken.",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "ui",
+        "repeat": "always",
+        "at": "wallow_stamps",
+        "spot": "the card screen",
+        "place": "wallow_stamps",
+        "lines": [
+          {
+            "k": "sp003",
+            "speaker": "",
+            "text": "THE WALLOW STAMPS. Fifteen places. Fifteen stamps. A pleasant walk, recorded."
+          },
+          {
+            "k": "sp004",
+            "speaker": "",
+            "text": "1. Plop: a stone with three rings spreading"
+          },
+          {
+            "k": "sp005",
+            "speaker": "",
+            "text": "2. Wiped: a boot sole with a tick on it"
+          },
+          {
+            "k": "sp006",
+            "speaker": "",
+            "text": "3. Ribbit: a frog on a lily pad, one musical note"
+          },
+          {
+            "k": "sp007",
+            "speaker": "",
+            "text": "4. Miles from the Sea: a ship lying on its side in reeds"
+          },
+          {
+            "k": "sp008",
+            "speaker": "",
+            "text": "5. Ring Once: a small brass bell"
+          },
+          {
+            "k": "sp009",
+            "speaker": "",
+            "text": "6. Parp: a reed and a small round cloud"
+          },
+          {
+            "k": "sp010",
+            "speaker": "",
+            "text": "7. Ring of Red: a ring of red toadstools seen from above"
+          },
+          {
+            "k": "sp011",
+            "speaker": "",
+            "text": "8. Fruit Stack: fruit stacked on a skewer"
+          },
+          {
+            "k": "sp012",
+            "speaker": "",
+            "text": "9. Nine of Everything: a small grid of nine boxes"
+          },
+          {
+            "k": "sp013",
+            "speaker": "",
+            "text": "10. Cart Aloft: a cart held up in the air by three stalks"
+          },
+          {
+            "k": "sp014",
+            "speaker": "",
+            "text": "11. Top Step: a flight of steps with a wall beyond"
+          },
+          {
+            "k": "sp015",
+            "speaker": "",
+            "text": "12. One More Stone: three flat stones in a stack"
+          },
+          {
+            "k": "sp016",
+            "speaker": "",
+            "text": "13. Delivered, Eventually: a snail with a small letter on its back"
+          },
+          {
+            "k": "sp017",
+            "speaker": "",
+            "text": "14. High and Dry: a rowing boat on cracked ground"
+          },
+          {
+            "k": "sp018",
+            "speaker": "",
+            "text": "15. A Good Long Look: a bowl with a swirl in it"
+          },
+          {
+            "k": "sp019",
+            "speaker": "",
+            "text": "Full card: (prize not settled). Come back to the Committee for your reward.",
+            "cond": "stamps_full"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_map_labels",
+      "data": {
+        "title": "Minimap labels for the side spots",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "What the full map shows for each spot: a question mark once seen, the spot's name once stamped. UI text, not spoken. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "ui",
+        "repeat": "always",
+        "at": "the full map",
+        "spot": "the full map screen",
+        "place": "wallow_stamps",
+        "lines": [
+          {
+            "k": "sp020",
+            "speaker": "",
+            "text": "?  (a place the Committee has marked, not yet visited)"
+          },
+          {
+            "k": "sp021",
+            "speaker": "",
+            "text": "The Skimming Pool",
+            "cond": "stamp_skimming_pool"
+          },
+          {
+            "k": "sp022",
+            "speaker": "",
+            "text": "The Dry Tower",
+            "cond": "stamp_dry_tower_step"
+          },
+          {
+            "k": "sp023",
+            "speaker": "",
+            "text": "The Lily Choir",
+            "cond": "stamp_lily_choir"
+          },
+          {
+            "k": "sp024",
+            "speaker": "",
+            "text": "The Wreck and the Nest",
+            "cond": "stamp_wreck_and_nest"
+          },
+          {
+            "k": "sp025",
+            "speaker": "",
+            "text": "The Ferry Hut",
+            "cond": "stamp_ferry_hut_bell"
+          },
+          {
+            "k": "sp026",
+            "speaker": "",
+            "text": "The Reed Pipes",
+            "cond": "stamp_reed_pipes"
+          },
+          {
+            "k": "sp027",
+            "speaker": "",
+            "text": "The Fairy Ring",
+            "cond": "stamp_fairy_ring"
+          },
+          {
+            "k": "sp028",
+            "speaker": "",
+            "text": "The Press House",
+            "cond": "stamp_press_house"
+          },
+          {
+            "k": "sp029",
+            "speaker": "",
+            "text": "The Marrow House",
+            "cond": "stamp_marrow_hermit"
+          },
+          {
+            "k": "sp030",
+            "speaker": "",
+            "text": "The Cart Aloft",
+            "cond": "stamp_cart_aloft"
+          },
+          {
+            "k": "sp031",
+            "speaker": "",
+            "text": "The Top Step",
+            "cond": "stamp_terrace_top"
+          },
+          {
+            "k": "sp032",
+            "speaker": "",
+            "text": "The Slate Cairns",
+            "cond": "stamp_slate_cairns"
+          },
+          {
+            "k": "sp033",
+            "speaker": "",
+            "text": "The Postsnail",
+            "cond": "stamp_postsnail"
+          },
+          {
+            "k": "sp034",
+            "speaker": "",
+            "text": "The Beached Skiff",
+            "cond": "stamp_beached_skiff"
+          },
+          {
+            "k": "sp035",
+            "speaker": "",
+            "text": "The Smoke Overlook",
+            "cond": "stamp_smoke_overlook"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_card_full",
+      "data": {
+        "title": "A full card",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Placeholder for the full-card prize scene; the prize is not settled (see the open question). Not final wording.",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "cinematic",
+        "copy": "dialogue",
+        "repeat": "once",
+        "at": "wallow_stamps",
+        "spot": "wherever the prize is handed over",
+        "place": "wallow_stamps",
+        "lines": [
+          {
+            "k": "sp036",
+            "speaker": "",
+            "text": "The last box fills with ink. The card gives a small, satisfied sigh, the sound of fifteen places agreeing that Pip has been to them.",
+            "cond": "stamps_full"
+          },
+          {
+            "k": "sp037",
+            "speaker": "",
+            "text": "PLACEHOLDER. The prize scene is not written until the user picks the prize.",
+            "cond": "stamps_full"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "throatley",
+      "data": {
+        "name": "Mr Throatley",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h1_h2",
+        "hook": {
+          "type": "grudge",
+          "text": "A bullfrog who leads the Lily Choir and has never once been satisfied by a fourth pad being empty."
+        },
+        "body": "A bullfrog of unshakeable seriousness, who leads the Lily Choir from the middle lily pad and treats every duet as a matter of state. Never rude, never pleased. Host of [[spot_lily_choir]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "Host of a side spot (THE-147); a minor character with a hook."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "dabbit_reedley",
+      "data": {
+        "name": "Dabbit Reedley",
+        "kind": "character",
+        "minor": true,
+        "place": "stilt_village",
+        "hook": {
+          "type": "obsession",
+          "text": "A water vole who keeps a ledger of every flight made at the Reed Pipes, and is sure the flats are greener because of them."
+        },
+        "body": "The Flight Marshal of the Reed Pipes: a small, formal water vole with a ledger, a pencil and a whistle he is not allowed to blow. Approves of Pip's farts, officially. Host of [[spot_reed_pipes]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "Host of a side spot (THE-147); a minor character with a hook."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "cobnut_applewick",
+      "data": {
+        "name": "Cobnut Applewick",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h2_h3",
+        "hook": {
+          "type": "hobby",
+          "text": "A hedgehog cider-presser who invents a new thing every season and is proud of all of them, especially the bad ones."
+        },
+        "body": "The keeper of the old press house: a stout, cheerful hedgehog with apple-stained paws and a talent for being proud. His new creation is, to him, the finest thing in the orchard. He is the only one who thinks so. Host of [[spot_press_house]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "Host of a side spot (THE-147); a minor character with a hook."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "gammer_squashley",
+      "data": {
+        "name": "Gammer Squashley",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h2_h3",
+        "hook": {
+          "type": "hobby",
+          "text": "A very old stoat who lives in a marrow and plays one puzzle with everyone who comes by, and has never once lost her place."
+        },
+        "body": "A hermit in a hollowed marrow, who is perfectly happy alone and perfectly happy to be interrupted, so long as there is a puzzle. Calls everyone by the wrong name on purpose, to see who corrects her. Host of [[spot_marrow_hermit]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "Host of a side spot (THE-147); a minor character with a hook."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "dilatory_grume",
+      "data": {
+        "name": "Dilatory Grume",
+        "kind": "character",
+        "minor": true,
+        "place": "road_h3_h4",
+        "hook": {
+          "type": "obsession",
+          "text": "A postsnail who has one parcel left to deliver, and is sure he will make it."
+        },
+        "body": "A snail courier with a very large satchel, travelling slowly downhill to deliver one parcel. He is not hypnotised, only unhurried. The parcel's address is whatever he says it is on the day. Host of [[spot_postsnail]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "Host of a side spot (THE-147); a minor character with a hook."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_skimming_pool",
+      "data": {
+        "name": "The Skimming Pool",
+        "kind": "place",
+        "within": "monarchs_wallow_village",
+        "body": "The Skimming Pool. A reed path off the road just outside Wickwater, before the first lamp post (A1). Kind: Fun (stone skimming). Reward: The Lucky Flat Stone (Relic). Stamp: Plop. A gentle first spot: the first stamp post and the stack of blank cards are here. See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_skimming_pool_arrive",
+      "data": {
+        "title": "Arriving at The Skimming Pool",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_skimming_pool]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Skimming Pool",
+        "spot": "where the spot begins",
+        "place": "spot_skimming_pool",
+        "lines": [
+          {
+            "k": "sp038",
+            "speaker": "",
+            "text": "A round pool at the end of a reed path, flat as a plate and the colour of weak tea. The bank is lined with smooth stones, sorted by someone with strong views into three heaps: \"SKIPPERS\", \"SINKERS\" and \"DON'T BE SILLY\"."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_skimming_pool_post",
+      "data": {
+        "title": "Stamp post: Plop",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Skimming Pool. Pressing it turns on stamp_skimming_pool. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_skimming_pool",
+        "lines": [
+          {
+            "k": "sp039",
+            "speaker": "",
+            "text": "POOL RULES. One: skips are counted by honour. Two: stones are returned to the bank, eventually. Three: the pool keeps its own score and will not be argued with. By order of the Squirrel Committee for Pleasant Walking."
+          },
+          {
+            "k": "sp040",
+            "speaker": "",
+            "text": "STAMPED: Plop. (a stone with three rings spreading)"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_skimming_pool_reward",
+      "data": {
+        "title": "Reward: The Lucky Flat Stone",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Skimming Pool. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Lucky Flat Stone",
+        "spot": "where the reward is",
+        "place": "spot_skimming_pool",
+        "lines": [
+          {
+            "k": "sp041",
+            "speaker": "",
+            "text": "The stone that gave ten skips and a very small round of applause from a passing newt. It sits in the paw as though it had always meant to."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_dry_tower_step",
+      "data": {
+        "name": "The Dry Tower",
+        "kind": "place",
+        "within": "road_h1_h2",
+        "body": "The Dry Tower. The ruined round tower beside the causeway, between the turning signpost (A2) and the wrong lights (A3). Kind: Lore. Reward: A Wiper's Pocket Guide (Lore page). Stamp: Wiped. The doorstep mat the lore foundation already mentions. Adds to, and does not replace, the placed candle-niche text. See [[wallow_stamps]], [[the_dry_tower]], [[the_treaty_of_wetfoot]], [[reformed_church_of_the_damp]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_dry_tower_step_arrive",
+      "data": {
+        "title": "Arriving at The Dry Tower",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_dry_tower_step]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Dry Tower",
+        "spot": "where the spot begins",
+        "place": "spot_dry_tower_step",
+        "lines": [
+          {
+            "k": "sp042",
+            "speaker": "",
+            "text": "On the doorstep of the tower lies a mat. It is very old and extremely clean. A small brass plate is screwed to it: \"CLAUSE TWO. WIPE.\""
+          }
+        ],
+        "screen": "r12_a_tower_stump_dusk_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_dry_tower_step_post",
+      "data": {
+        "title": "Stamp post: Wiped",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Dry Tower. Pressing it turns on stamp_dry_tower_step. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_dry_tower_step",
+        "lines": [
+          {
+            "k": "sp043",
+            "speaker": "",
+            "text": "Pip wipes his feet. Twice, to be safe. The tower, which has been waiting two hundred years for exactly this, says nothing, but feels a little better about the world."
+          },
+          {
+            "k": "sp044",
+            "speaker": "",
+            "text": "STAMPED: Wiped. (a boot sole with a tick on it)"
+          }
+        ],
+        "screen": "r12_a_tower_stump_dusk_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_dry_tower_step_reward",
+      "data": {
+        "title": "Reward: A Wiper's Pocket Guide",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Dry Tower. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "A Wiper's Pocket Guide",
+        "spot": "where the reward is",
+        "place": "spot_dry_tower_step",
+        "lines": [
+          {
+            "k": "sp045",
+            "speaker": "",
+            "text": "Tucked behind the candle niche, a pocket-sized booklet no thicker than a biscuit. Someone has been reading it very, very often."
+          }
+        ],
+        "screen": "r12_a_tower_stump_dusk_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_book_wipers_guide",
+      "data": {
+        "title": "Book: A Wiper's Pocket Guide",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Extra text at The Dry Tower. See [[spot_dry_tower_step]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "read",
+        "copy": "book",
+        "repeat": "always",
+        "at": "a pocket booklet behind the candle niche",
+        "spot": "in the niche beside the tower door",
+        "place": "spot_dry_tower_step",
+        "lines": [
+          {
+            "k": "sp046",
+            "speaker": "",
+            "text": "A WIPER'S POCKET GUIDE. Feet first. Then the rest."
+          },
+          {
+            "k": "sp047",
+            "speaker": "",
+            "text": "If the dry-land inspector asks whether you have wiped, say yes. If you have not wiped, wipe, and then say yes. This is called the Honest Order, and nobody has ever been able to fault it."
+          },
+          {
+            "k": "sp048",
+            "speaker": "",
+            "text": "The inspector stationed here went home two hundred years ago. The tower has not been told. Please do not tell it. It is happy."
+          }
+        ],
+        "screen": "r12_a_tower_stump_dusk_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_lily_choir",
+      "data": {
+        "name": "The Lily Choir",
+        "kind": "place",
+        "within": "road_h1_h2",
+        "body": "The Lily Choir. The lily flats on the pond side of the fork, reached from the signpost island (A2). Kind: Fun (frog duet). Reward: Three reed-cakes (Snack). Stamp: Ribbit. Mr Throatley hosts the duet stand. Home of the \"I WROTE that!\" gag (THE-132). See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_lily_choir_arrive",
+      "data": {
+        "title": "Arriving at The Lily Choir",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_lily_choir]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Lily Choir",
+        "spot": "where the spot begins",
+        "place": "spot_lily_choir",
+        "lines": [
+          {
+            "k": "sp049",
+            "speaker": "",
+            "text": "Three frogs sit on three lily pads in a very serious triangle. A fourth pad lies empty in the middle, and looks faintly hopeful."
+          }
+        ],
+        "screen": "r12_c_lily_flats_morning_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_lily_choir_post",
+      "data": {
+        "title": "Stamp post: Ribbit",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Lily Choir. Pressing it turns on stamp_lily_choir. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_lily_choir",
+        "lines": [
+          {
+            "k": "sp050",
+            "speaker": "",
+            "text": "Pip presses the choir's stamp. The frogs pretend not to notice, which is the highest compliment the Lily Choir can pay."
+          },
+          {
+            "k": "sp051",
+            "speaker": "",
+            "text": "STAMPED: Ribbit. (a frog on a lily pad, one musical note)"
+          }
+        ],
+        "screen": "r12_c_lily_flats_morning_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_lily_choir_reward",
+      "data": {
+        "title": "Reward: Three reed-cakes",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Lily Choir. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "Three reed-cakes",
+        "spot": "where the reward is",
+        "place": "spot_lily_choir",
+        "lines": [
+          {
+            "k": "sp052",
+            "speaker": "",
+            "text": "Reed-cakes, wrapped in a lily leaf and tied with a string of pondweed. \"Payment in kind,\" says a frog, \"the kind being cakes.\""
+          }
+        ],
+        "screen": "r12_c_lily_flats_morning_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_wreck_and_nest",
+      "data": {
+        "name": "The Wreck and the Nest",
+        "kind": "place",
+        "within": "road_h1_h2",
+        "body": "The Wreck and the Nest. A ship lying in the reeds off the tide-flat side of the road (A3 to A4), with the nest tree a short way along. Kind: Loot. Reward: The Nest Spoon (Relic). Stamp: Miles from the Sea. Spoons among the relics (THE-135). The hold inside the wreck stays a hint-only sight with no stamp and no reward. See [[wallow_stamps]], [[junk_relics]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_wreck_and_nest_arrive",
+      "data": {
+        "title": "Arriving at The Wreck and the Nest",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_wreck_and_nest]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Wreck and the Nest",
+        "spot": "where the spot begins",
+        "place": "spot_wreck_and_nest",
+        "lines": [
+          {
+            "k": "sp053",
+            "speaker": "",
+            "text": "A ship, lying down in a field of reeds as though it had meant to. On the bow, flaking: \"THE UNLIKELY\". Everybody has a theory for how it came to be here, and none of the theories are the same."
+          }
+        ],
+        "screen": "r12_d_shipwreck_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_wreck_and_nest_nest",
+      "data": {
+        "title": "The nest",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text for the nest tree. See [[spot_wreck_and_nest]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "the nest",
+        "spot": "the dead tree a short walk along",
+        "place": "spot_wreck_and_nest",
+        "lines": [
+          {
+            "k": "sp054",
+            "speaker": "",
+            "text": "A nest the size of a cottage, woven from empty ice cream tubs and their lids. Nobody is home. A rope ladder hangs from the trunk, tidy as a made bed."
+          }
+        ],
+        "screen": "r12_d_tub_nest_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_wreck_and_nest_post",
+      "data": {
+        "title": "Stamp post: Miles from the Sea",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Wreck and the Nest. Pressing it turns on stamp_wreck_and_nest. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_wreck_and_nest",
+        "lines": [
+          {
+            "k": "sp055",
+            "speaker": "",
+            "text": "Pip presses the stamp at the foot of the plank. A seagull, miles from any sea, watches with the air of a bird that has also had questions."
+          },
+          {
+            "k": "sp056",
+            "speaker": "",
+            "text": "STAMPED: Miles from the Sea. (a ship lying on its side in reeds)"
+          }
+        ],
+        "screen": "r12_d_shipwreck_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_wreck_and_nest_reward",
+      "data": {
+        "title": "Reward: The Nest Spoon",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Wreck and the Nest. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Nest Spoon",
+        "spot": "where the reward is",
+        "place": "spot_wreck_and_nest",
+        "lines": [
+          {
+            "k": "sp057",
+            "speaker": "",
+            "text": "At the top of the ladder, a drift of spoons: silver ones, wooden ones, one very small one with a ladybird on. Pip takes one and leaves the rest. It feels like the rule."
+          }
+        ],
+        "screen": "r12_d_shipwreck_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_ferry_hut_bell",
+      "data": {
+        "name": "The Ferry Hut",
+        "kind": "place",
+        "within": "road_h1_h2",
+        "body": "The Ferry Hut. The rope ferry on the deep channel, between the wrong lights (A3) and the first sight of the stilts (A4). Kind: Lore (oddity, hint only). Reward: No item. The stamp, and a hint (Stamp only). Stamp: Ring Once. Both screens are mystery specs: examine text describes and hints, never explains, and no NPC stands here. Home of the \"Hoiiiiiii!\" gag (THE-127). See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_ferry_hut_bell_arrive",
+      "data": {
+        "title": "Arriving at The Ferry Hut",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_ferry_hut_bell]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Ferry Hut",
+        "spot": "where the spot begins",
+        "place": "spot_ferry_hut_bell",
+        "lines": [
+          {
+            "k": "sp058",
+            "speaker": "",
+            "text": "A rope across a wide deep channel, a flat raft tied to it, a pulley on each bank. A painted board by the hut: \"RING FOR FERRY\". The bell on its post is faintly warm, as though somebody has only just let go."
+          }
+        ],
+        "screen": "r12_d_ferry_crossing_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_ferry_hut_bell_post",
+      "data": {
+        "title": "Stamp post: Ring Once",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Ferry Hut. Pressing it turns on stamp_ferry_hut_bell. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_ferry_hut_bell",
+        "lines": [
+          {
+            "k": "sp059",
+            "speaker": "",
+            "text": "Pip rings the bell once. Across the water a rope creaks, and the raft stays exactly where it is, very still, in a way that feels polite. A stamp hangs from the post on a string. Pip presses it."
+          },
+          {
+            "k": "sp060",
+            "speaker": "",
+            "text": "STAMPED: Ring Once. (a small brass bell)"
+          }
+        ],
+        "screen": "r12_d_ferry_crossing_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_ferry_hut_bell_hut",
+      "data": {
+        "title": "The hut interior",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text inside the ferry hut. Mystery: describes and hints only. See [[spot_ferry_hut_bell]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "the empty hut",
+        "spot": "inside the hut",
+        "place": "spot_ferry_hut_bell",
+        "lines": [
+          {
+            "k": "sp061",
+            "speaker": "",
+            "text": "Inside the hut, the calendar on the wall has every day crossed off but one. It is not today. A spoon stands upright in a bowl on the table. Pip does not touch it."
+          }
+        ],
+        "screen": "r12_d_ferry_hut_interior_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_ferry_hoi",
+      "data": {
+        "title": "Pip hollers across the channel",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Extra text at The Ferry Hut. See [[spot_ferry_hut_bell]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "once",
+        "at": "the far bank of the channel",
+        "spot": "the bank opposite the hut",
+        "place": "spot_ferry_hut_bell",
+        "lines": [
+          {
+            "k": "sp062",
+            "speaker": "pip",
+            "text": "Hoiiiiiii!"
+          },
+          {
+            "k": "sp063",
+            "speaker": "pip",
+            "text": "HELLO!?!"
+          },
+          {
+            "k": "sp064",
+            "speaker": "",
+            "text": "Nobody answers. The raft looks a little embarrassed on his behalf."
+          }
+        ],
+        "screen": "r12_d_ferry_crossing_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_reed_pipes",
+      "data": {
+        "name": "The Reed Pipes",
+        "kind": "place",
+        "within": "stilt_village",
+        "body": "The Reed Pipes. A line of tall reed posts on the tide flats just before Tidesend (past A4). Kind: Fun (fart flight). Reward: The Flight Marshal's Pennant (Charm). Stamp: Parp. Farts are a purely good thing (DECISIONS, 2026-12-16): the marshal approves of them, officially. See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_reed_pipes_arrive",
+      "data": {
+        "title": "Arriving at The Reed Pipes",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_reed_pipes]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Reed Pipes",
+        "spot": "where the spot begins",
+        "place": "spot_reed_pipes",
+        "lines": [
+          {
+            "k": "sp065",
+            "speaker": "",
+            "text": "A line of tall hollow reeds hangs from a crooked frame over the flats, each one with a gap just wide enough for a small, sincere person to rise through. A flag on a stick reads: \"FLIGHTS\"."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_reed_pipes_post",
+      "data": {
+        "title": "Stamp post: Parp",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Reed Pipes. Pressing it turns on stamp_reed_pipes. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_reed_pipes",
+        "lines": [
+          {
+            "k": "sp066",
+            "speaker": "",
+            "text": "Pip presses the stamp at the Marshal's table. It leaves the picture of a reed and a small round cloud, and a faint smell of rain."
+          },
+          {
+            "k": "sp067",
+            "speaker": "",
+            "text": "STAMPED: Parp. (a reed and a small round cloud)"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_reed_pipes_reward",
+      "data": {
+        "title": "Reward: The Flight Marshal's Pennant",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Reed Pipes. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Flight Marshal's Pennant",
+        "spot": "where the reward is",
+        "place": "spot_reed_pipes",
+        "lines": [
+          {
+            "k": "sp068",
+            "speaker": "",
+            "text": "A little striped pennant on a stick. \"Awarded,\" says the Marshal, \"for sincerity of ascent.\""
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_fairy_ring",
+      "data": {
+        "name": "The Fairy Ring",
+        "kind": "place",
+        "within": "road_h2_h3",
+        "body": "The Fairy Ring. A ring of red mushrooms in the grass at the edge of the orchard, just past mud to grass (B2). Kind: Fun (mushroom snake). Reward: The Ring-Cap Brooch (Charm). Stamp: Ring of Red. No NPC and no explanation: the shrooms never explain themselves. The mock-up collects ice creams, which clashes with the Pip 2 ice cream rule; see the open question. See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_fairy_ring_arrive",
+      "data": {
+        "title": "Arriving at The Fairy Ring",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_fairy_ring]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Fairy Ring",
+        "spot": "where the spot begins",
+        "place": "spot_fairy_ring",
+        "lines": [
+          {
+            "k": "sp069",
+            "speaker": "",
+            "text": "A perfect circle of red-capped mushrooms stands in the grass, each one the height of Pip's knee, each cap spotted exactly the same. They are watching the grass very hard. Inside the ring the ground is soft, bright, and slightly the wrong colour."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_fairy_ring_post",
+      "data": {
+        "title": "Stamp post: Ring of Red",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Fairy Ring. Pressing it turns on stamp_fairy_ring. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_fairy_ring",
+        "lines": [
+          {
+            "k": "sp070",
+            "speaker": "",
+            "text": "A sign on a stake: \"PLEASE DO NOT EAT THE RING.\" By order of the Squirrel Committee for Pleasant Walking. Pip presses the stamp, a little guiltily, for no reason he can name."
+          },
+          {
+            "k": "sp071",
+            "speaker": "",
+            "text": "STAMPED: Ring of Red. (a ring of red toadstools seen from above)"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_fairy_ring_reward",
+      "data": {
+        "title": "Reward: The Ring-Cap Brooch",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Fairy Ring. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Ring-Cap Brooch",
+        "spot": "where the reward is",
+        "place": "spot_fairy_ring",
+        "lines": [
+          {
+            "k": "sp072",
+            "speaker": "",
+            "text": "Pip steps out of the ring with a small red brooch in his paw. He doesn't remember anything handing it to him."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_press_house",
+      "data": {
+        "name": "The Press House",
+        "kind": "place",
+        "within": "road_h2_h3",
+        "body": "The Press House. The old cider press in the orchard, a short way off the road after the sliding terraces' foot (B2 to B3). Kind: Folk. Reward: A flask of press juice (Snack). Stamp: Fruit Stack. Home of the fruit stack (THE-125) and the \"PLEASE DO NOT BITE THE DEER\" sign (THE-132), both proposals. See the open question about Lantern Market. See [[wallow_stamps]], [[the_outer_gardens]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_press_house_arrive",
+      "data": {
+        "title": "Arriving at The Press House",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_press_house]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Press House",
+        "spot": "where the spot begins",
+        "place": "spot_press_house",
+        "lines": [
+          {
+            "k": "sp073",
+            "speaker": "",
+            "text": "A stone press house in the middle of a wild orchard, roof half fallen in, a tree growing up through the gap. Inside, a wooden fruit press with a screw handle as thick as Pip. Fallen apples lie everywhere, being quietly delicious."
+          }
+        ],
+        "screen": "r23_a_press_house_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_press_house_post",
+      "data": {
+        "title": "Stamp post: Fruit Stack",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Press House. Pressing it turns on stamp_press_house. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_press_house",
+        "lines": [
+          {
+            "k": "sp074",
+            "speaker": "",
+            "text": "Pip presses the stamp on the post by the door. Beside it, nailed to a tree: \"PLEASE DO NOT BITE THE DEER.\" Pip looks very slightly shifty."
+          },
+          {
+            "k": "sp075",
+            "speaker": "",
+            "text": "STAMPED: Fruit Stack. (fruit stacked on a skewer)"
+          }
+        ],
+        "screen": "r23_a_press_house_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_press_house_reward",
+      "data": {
+        "title": "Reward: A flask of press juice",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Press House. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "A flask of press juice",
+        "spot": "where the reward is",
+        "place": "spot_press_house",
+        "lines": [
+          {
+            "k": "sp076",
+            "speaker": "",
+            "text": "A small flask of press juice, still cold from the cellar. It tastes of every apple that ever got away."
+          }
+        ],
+        "screen": "r23_a_press_house_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_marrow_hermit",
+      "data": {
+        "name": "The Marrow House",
+        "kind": "place",
+        "within": "road_h2_h3",
+        "body": "The Marrow House. A vegetable patch off the road before the grey tunnel (B3 to B4). Kind: Fun (symbol sudoku) and folk. Reward: The Nine-Seed Charm (Charm). Stamp: Nine of Everything. The riddling hermit. The puzzle is the symbol sudoku mock-up. She may call Pip \"Pippin\", an existing but unused nickname (THE-134). See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_marrow_hermit_arrive",
+      "data": {
+        "title": "Arriving at The Marrow House",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_marrow_hermit]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Marrow House",
+        "spot": "where the spot begins",
+        "place": "spot_marrow_hermit",
+        "lines": [
+          {
+            "k": "sp077",
+            "speaker": "",
+            "text": "An enormous marrow lies on its side in a vegetable patch, hollowed out and lived in. A round wooden door in one end, curtains at the portholes, a tin chimney with a thread of smoke. The doormat reads \"GO AWAY\" on one side and \"COME IN\" on the other, and has been trodden flat on both."
+          }
+        ],
+        "screen": "r23_d_marrow_tunnel_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_marrow_hermit_post",
+      "data": {
+        "title": "Stamp post: Nine of Everything",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Marrow House. Pressing it turns on stamp_marrow_hermit. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_marrow_hermit",
+        "lines": [
+          {
+            "k": "sp078",
+            "speaker": "",
+            "text": "Pip presses the stamp on a gatepost made of a runner bean. A tiny hand-lettered card: \"Nine of everything. No more. No fewer. It is not negotiable and I have checked.\""
+          },
+          {
+            "k": "sp079",
+            "speaker": "",
+            "text": "STAMPED: Nine of Everything. (a small grid of nine boxes)"
+          }
+        ],
+        "screen": "r23_d_marrow_tunnel_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_marrow_hermit_reward",
+      "data": {
+        "title": "Reward: The Nine-Seed Charm",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Marrow House. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Nine-Seed Charm",
+        "spot": "where the reward is",
+        "place": "spot_marrow_hermit",
+        "lines": [
+          {
+            "k": "sp080",
+            "speaker": "",
+            "text": "Nine seeds in a twist of paper, one of each kind. \"Plant them in the right order,\" says Gammer Squashley, \"or don't. I'm not your mother.\""
+          }
+        ],
+        "screen": "r23_d_marrow_tunnel_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_cart_aloft",
+      "data": {
+        "name": "The Cart Aloft",
+        "kind": "place",
+        "within": "road_h2_h3",
+        "body": "The Cart Aloft. A clearing of overgrown stalks well off the road, after the sliding terraces (B3). Kind: Challenge (the one lair). Reward: The Stalk-Lifted Linchpin (Charm (the stretch's best)). Stamp: Cart Aloft. The murk overgrowth arena. The only optional fight. How it plays is a combat question, still open. Says nothing about who is behind the murk. See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_cart_aloft_arrive",
+      "data": {
+        "title": "Arriving at The Cart Aloft",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_cart_aloft]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Cart Aloft",
+        "spot": "where the spot begins",
+        "place": "spot_cart_aloft",
+        "lines": [
+          {
+            "k": "sp081",
+            "speaker": "",
+            "text": "An old cart, held in the air by stalks as thick as trees. Purple veins run up them. Between the stalks the sludge sits very quiet, in puddles, as if listening."
+          }
+        ],
+        "screen": "r23_d_overgrown_cart_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_cart_aloft_post",
+      "data": {
+        "title": "Stamp post: Cart Aloft",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Cart Aloft. Pressing it turns on stamp_cart_aloft. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_cart_aloft",
+        "lines": [
+          {
+            "k": "sp082",
+            "speaker": "",
+            "text": "A sign leans on a stalk: \"NOT ON THE FOOTPATH.\" By order of the Squirrel Committee for Pleasant Walking. Underneath, in pencil: \"(we did write to it)\". Once the stalks are quiet, Pip presses the stamp."
+          },
+          {
+            "k": "sp083",
+            "speaker": "",
+            "text": "STAMPED: Cart Aloft. (a cart held up in the air by three stalks)"
+          }
+        ],
+        "screen": "r23_d_overgrown_cart_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_cart_aloft_reward",
+      "data": {
+        "title": "Reward: The Stalk-Lifted Linchpin",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Cart Aloft. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Stalk-Lifted Linchpin",
+        "spot": "where the reward is",
+        "place": "spot_cart_aloft",
+        "lines": [
+          {
+            "k": "sp084",
+            "speaker": "",
+            "text": "The stalks sigh, droop, and set the cart down as though it had never been anything but a cart. In the axle, a wooden linchpin as long as an arm, warm from the sun. It held up a cart for longer than anyone has held up anything."
+          }
+        ],
+        "screen": "r23_d_overgrown_cart_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_terrace_top",
+      "data": {
+        "name": "The Top Step",
+        "kind": "place",
+        "within": "garden_village",
+        "body": "The Top Step. The top of the terraces, just past the sliding terraces (B3), a short way off the path to the left. Kind: Vista. Reward: The Wall from the Top (Postcard). Stamp: Top Step. A short camera move at the top, then a postcard. First sight of the garden wall; the village itself is not shown. See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_terrace_top_arrive",
+      "data": {
+        "title": "Arriving at The Top Step",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_terrace_top]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Top Step",
+        "spot": "where the spot begins",
+        "place": "spot_terrace_top",
+        "lines": [
+          {
+            "k": "sp085",
+            "speaker": "",
+            "text": "At the top of the broken steps the whole slope falls away behind you. Ahead, long and high and green, runs the garden wall, with the last of the light on its vines."
+          }
+        ],
+        "screen": "r23_c_terraces_top_dusk_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_terrace_top_post",
+      "data": {
+        "title": "Stamp post: Top Step",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Top Step. Pressing it turns on stamp_terrace_top. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_terrace_top",
+        "lines": [
+          {
+            "k": "sp086",
+            "speaker": "",
+            "text": "Pip presses the stamp on the topmost step, which someone has thoughtfully worn smooth for it."
+          },
+          {
+            "k": "sp087",
+            "speaker": "",
+            "text": "STAMPED: Top Step. (a flight of steps with a wall beyond)"
+          }
+        ],
+        "screen": "r23_c_terraces_top_dusk_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_terrace_top_reward",
+      "data": {
+        "title": "Reward: The Wall from the Top",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Top Step. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Wall from the Top",
+        "spot": "where the reward is",
+        "place": "spot_terrace_top",
+        "lines": [
+          {
+            "k": "sp088",
+            "speaker": "",
+            "text": "A postcard, appearing as postcards do. On the back: \"Tendwell, from the terraces. Wish you were here.\" A second line, smaller: \"(You are.)\""
+          }
+        ],
+        "screen": "r23_c_terraces_top_dusk_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_slate_cairns",
+      "data": {
+        "name": "The Slate Cairns",
+        "kind": "place",
+        "within": "road_h3_h4",
+        "body": "The Slate Cairns. A slate outcrop beside the road down (C1), with the cairns on the left. Kind: Lore. Reward: The Cairn Stone (Charm). Stamp: One More Stone. Hearsay only: nobody here says what is at the bottom, and nothing about the murk is confirmed. See [[wallow_stamps]], [[lowmere]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_slate_cairns_arrive",
+      "data": {
+        "title": "Arriving at The Slate Cairns",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_slate_cairns]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Slate Cairns",
+        "spot": "where the spot begins",
+        "place": "spot_slate_cairns",
+        "lines": [
+          {
+            "k": "sp089",
+            "speaker": "",
+            "text": "Heaps of grey slate, each a little taller than its neighbour, built by travellers going down. Some stones have names scratched on them. Some just say \"sorry\"."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_slate_cairns_post",
+      "data": {
+        "title": "Stamp post: One More Stone",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Slate Cairns. Pressing it turns on stamp_slate_cairns. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_slate_cairns",
+        "lines": [
+          {
+            "k": "sp090",
+            "speaker": "",
+            "text": "Pip puts a stone on the nearest pile, because that is what the pile seems to want. Then he presses the stamp. The pile looks, for a moment, almost grateful."
+          },
+          {
+            "k": "sp091",
+            "speaker": "",
+            "text": "STAMPED: One More Stone. (three flat stones in a stack)"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_slate_cairns_reward",
+      "data": {
+        "title": "Reward: The Cairn Stone",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Slate Cairns. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Cairn Stone",
+        "spot": "where the reward is",
+        "place": "spot_slate_cairns",
+        "lines": [
+          {
+            "k": "sp092",
+            "speaker": "",
+            "text": "Pip takes a small flat stone off the nearest pile, as the notice allows. It is cold, and it is lighter than it looks."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_book_cairn_tally",
+      "data": {
+        "title": "Book: The Cairn-Builders' Tally",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Extra text at The Slate Cairns. See [[spot_slate_cairns]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "read",
+        "copy": "book",
+        "repeat": "always",
+        "at": "a slate pinned under the biggest cairn",
+        "spot": "under the largest cairn",
+        "place": "spot_slate_cairns",
+        "lines": [
+          {
+            "k": "sp093",
+            "speaker": "",
+            "text": "THE CAIRN-BUILDERS' CUSTOM. Carry one stone down from the wall. Leave it here. If you come back, take one back with you."
+          },
+          {
+            "k": "sp094",
+            "speaker": "",
+            "text": "Some say the stones are for luck. Some say they are for counting. Some say it is simply something to do with your hands while you decide."
+          },
+          {
+            "k": "sp095",
+            "speaker": "",
+            "text": "The pile has been getting smaller in the middle for years. The builders consider this either good news, or very good news. They have agreed not to ask which."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_postsnail",
+      "data": {
+        "name": "The Postsnail",
+        "kind": "place",
+        "within": "road_h3_h4",
+        "body": "The Postsnail. On the downhill road between the swirl meadow (C2) and the rim, off to the right. Kind: Folk. Reward: A stopped pocket-watch (Relic). Stamp: Delivered, Eventually. Snails are quicker downhill. The parcel's address is a claim, not a fact. See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_postsnail_arrive",
+      "data": {
+        "title": "Arriving at The Postsnail",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_postsnail]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Postsnail",
+        "spot": "where the spot begins",
+        "place": "spot_postsnail",
+        "lines": [
+          {
+            "k": "sp096",
+            "speaker": "",
+            "text": "A snail with a very large satchel is resting on a stone, in the manner of someone who has been resting for some time and has begun to enjoy it."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_postsnail_post",
+      "data": {
+        "title": "Stamp post: Delivered, Eventually",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Postsnail. Pressing it turns on stamp_postsnail. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_postsnail",
+        "lines": [
+          {
+            "k": "sp097",
+            "speaker": "",
+            "text": "Pip presses the stamp, and then, because it seems right, gives the snail a gentle push downhill. Snails are quicker downhill. The snail is gone before the thank-you reaches him."
+          },
+          {
+            "k": "sp098",
+            "speaker": "",
+            "text": "STAMPED: Delivered, Eventually. (a snail with a small letter on its back)"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_postsnail_reward",
+      "data": {
+        "title": "Reward: A stopped pocket-watch",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Postsnail. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "A stopped pocket-watch",
+        "spot": "where the reward is",
+        "place": "spot_postsnail",
+        "lines": [
+          {
+            "k": "sp099",
+            "speaker": "",
+            "text": "In the grass where the snail was, a small pocket-watch, wound, stopped at a time that looks like \"later\". It was in his satchel, with a note: \"For the push. Never worked. Very kind of it.\""
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_beached_skiff",
+      "data": {
+        "name": "The Beached Skiff",
+        "kind": "place",
+        "within": "road_h3_h4",
+        "body": "The Beached Skiff. A dead reed bed in a dry hollow, to the left of the swirl meadow path (C2). Kind: Loot. Reward: The Oar-Pin (Charm (rare)). Stamp: High and Dry. Everything drains here, so the boat is stranded. The cache under the stern is the hidden cache. See [[wallow_stamps]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_beached_skiff_arrive",
+      "data": {
+        "title": "Arriving at The Beached Skiff",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_beached_skiff]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Beached Skiff",
+        "spot": "where the spot begins",
+        "place": "spot_beached_skiff",
+        "lines": [
+          {
+            "k": "sp100",
+            "speaker": "",
+            "text": "A small rowing boat lies on dry, cracked ground among dead reeds, the water long gone from under it. Painted on the bow: \"LATER\"."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_beached_skiff_post",
+      "data": {
+        "title": "Stamp post: High and Dry",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Beached Skiff. Pressing it turns on stamp_beached_skiff. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_beached_skiff",
+        "lines": [
+          {
+            "k": "sp101",
+            "speaker": "",
+            "text": "A notice nailed to the thwart: \"BOAT IS NOT FOR HIRE. BOAT IS NOT FOR ANYTHING. BOAT IS RESTING.\" Pip presses the stamp on the gunwale, which holds it with dignity."
+          },
+          {
+            "k": "sp102",
+            "speaker": "",
+            "text": "STAMPED: High and Dry. (a rowing boat on cracked ground)"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_beached_skiff_reward",
+      "data": {
+        "title": "Reward: The Oar-Pin",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Beached Skiff. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Oar-Pin",
+        "spot": "where the reward is",
+        "place": "spot_beached_skiff",
+        "lines": [
+          {
+            "k": "sp103",
+            "speaker": "",
+            "text": "Under the stern seat, a tin. Inside it, a wooden oar-pin on a loop of cord, and a note: \"For whoever needs this more than I do. Mind the mud. (There isn't any.)\""
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "entries",
+      "id": "spot_smoke_overlook",
+      "data": {
+        "name": "The Smoke Overlook",
+        "kind": "place",
+        "within": "road_h3_h4",
+        "body": "The Smoke Overlook. A lip of ground at the side of the road down, just before the rim and the waiting (C3). Kind: Vista. Reward: The Basin from a Safe Distance (Postcard). Stamp: A Good Long Look. Shows the basin from a distance, with the smoke pooled in it as the canon says. Nothing is added about what lives there. See [[wallow_stamps]], [[lowmere]].",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ]
+      },
+      "why": "A side spot, as a place record (THE-147). Spots are never needed for the story."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_smoke_overlook_arrive",
+      "data": {
+        "title": "Arriving at The Smoke Overlook",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Examine text on arrival at a side spot. See [[spot_smoke_overlook]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "narration",
+        "repeat": "always",
+        "at": "The Smoke Overlook",
+        "spot": "where the spot begins",
+        "place": "spot_smoke_overlook",
+        "lines": [
+          {
+            "k": "sp104",
+            "speaker": "",
+            "text": "From the lip of the hollow the whole basin lies below, grey and purple and perfectly still, like a bowl somebody forgot to put anything in. The smoke gathers in it the way water would."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_smoke_overlook_post",
+      "data": {
+        "title": "Stamp post: A Good Long Look",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "The stamp post at The Smoke Overlook. Pressing it turns on stamp_smoke_overlook. See [[wallow_stamps]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "examine",
+        "copy": "sign",
+        "repeat": "once",
+        "at": "the stamp post",
+        "spot": "the post with the stamp on a string",
+        "place": "spot_smoke_overlook",
+        "lines": [
+          {
+            "k": "sp105",
+            "speaker": "",
+            "text": "Firefly dims a little, and says nothing for a while. Pip presses the stamp. It is the quietest stamp of the card."
+          },
+          {
+            "k": "sp106",
+            "speaker": "",
+            "text": "STAMPED: A Good Long Look. (a bowl with a swirl in it)"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_smoke_overlook_reward",
+      "data": {
+        "title": "Reward: The Basin from a Safe Distance",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Pickup text for the reward at The Smoke Overlook. What the item does is not settled (open question).",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "pickup",
+        "copy": "item",
+        "repeat": "once",
+        "at": "The Basin from a Safe Distance",
+        "spot": "where the reward is",
+        "place": "spot_smoke_overlook",
+        "lines": [
+          {
+            "k": "sp107",
+            "speaker": "",
+            "text": "A postcard, left standing on a rock, for no reason. On the back: \"Lowmere, from a safe distance. Not recommended. Highly recommended.\""
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_ss_throatley",
+      "data": {
+        "title": "Barks: Mr Throatley",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A seed bark set for the host of [[spot_lily_choir]]. About a third timeless, the rest keyed to world-event flags. Seed pool of 10 lines; deepen to the 30 to 50 target if the user wants.",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "at": "throatley",
+        "spot": "on the middle lily pad",
+        "place": "spot_lily_choir",
+        "lines": [
+          {
+            "k": "sp108",
+            "speaker": "throatley",
+            "text": "Ah. A fourth. We had begun to think the fourth pad was decorative."
+          },
+          {
+            "k": "sp109",
+            "speaker": "throatley",
+            "text": "A duet, you understand, needs two. A trio needs three. A choir needs a committee, and we are not in a position to form one."
+          },
+          {
+            "k": "sp110",
+            "speaker": "throatley",
+            "text": "Follow the note I give you. Do not improve it."
+          },
+          {
+            "k": "sp111",
+            "speaker": "throatley",
+            "text": "One breathes in through the nose and out through the opinion."
+          },
+          {
+            "k": "sp112",
+            "speaker": "throatley",
+            "text": "The best note is the one that makes the pad shiver. Nobody knows why. We have stopped asking. It embarrasses the pads."
+          },
+          {
+            "k": "sp113",
+            "speaker": "throatley",
+            "text": "When the Organ is awake we sing to it. When it is asleep we sing to each other, which is harder, and we are cross about it."
+          },
+          {
+            "k": "sp114",
+            "speaker": "throatley",
+            "text": "I hear the Organ is back in time. We felt it in the pads before anyone said. Lovely. Do not tell the others I was moved.",
+            "cond": "organ_back_in_time"
+          },
+          {
+            "k": "sp115",
+            "speaker": "throatley",
+            "text": "Word from the stilts is that the tide is turning properly again. The pads have been bobbing at all hours. I put it down to the music.",
+            "cond": "lodgemoor_woken"
+          },
+          {
+            "k": "sp116",
+            "speaker": "throatley",
+            "text": "The sluice-keeper is awake, they say. That is good news for a lily. It is also, I am told, good news for a frog.",
+            "cond": "lodgemoor_woken"
+          },
+          {
+            "k": "sp117",
+            "speaker": "throatley",
+            "text": "I have heard it said that someone ate a whole garden show in one sitting. I do not name names. A slug is a slug.",
+            "cond": "reached_garden_village"
+          }
+        ],
+        "screen": "r12_c_lily_flats_morning_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_ss_dabbit_reedley",
+      "data": {
+        "title": "Barks: Dabbit Reedley",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A seed bark set for the host of [[spot_reed_pipes]]. About a third timeless, the rest keyed to world-event flags. Seed pool of 10 lines; deepen to the 30 to 50 target if the user wants.",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "at": "dabbit_reedley",
+        "spot": "behind the Marshal's table",
+        "place": "spot_reed_pipes",
+        "lines": [
+          {
+            "k": "sp118",
+            "speaker": "dabbit_reedley",
+            "text": "Regulations, young sir. One parp per ascent, and the parp must be sincere."
+          },
+          {
+            "k": "sp119",
+            "speaker": "dabbit_reedley",
+            "text": "I have logged four hundred and twelve flights. Three were successful. One of those was a frog."
+          },
+          {
+            "k": "sp120",
+            "speaker": "dabbit_reedley",
+            "text": "Mind the reeds. The reeds mind you."
+          },
+          {
+            "k": "sp121",
+            "speaker": "dabbit_reedley",
+            "text": "Whatever it is you do, it has done wonders for the flats. The reeds on the north side have gone a startling shade of green. I have logged that, too."
+          },
+          {
+            "k": "sp122",
+            "speaker": "dabbit_reedley",
+            "text": "It is not wind, it is not weather, it is not for me to say. It is a Flight, and I log it as a Flight."
+          },
+          {
+            "k": "sp123",
+            "speaker": "dabbit_reedley",
+            "text": "A good ascent is a sincere one. Do not think about the reeds. Think about the sky."
+          },
+          {
+            "k": "sp124",
+            "speaker": "dabbit_reedley",
+            "text": "The tide is breathing in and out like it ought to, since the sluice woke. Flights are up by a third. Coincidence, I say, and I log it as coincidence.",
+            "cond": "lodgemoor_woken"
+          },
+          {
+            "k": "sp125",
+            "speaker": "dabbit_reedley",
+            "text": "They say the stilt-lickers have gone. I never liked them near the posts. A lick is not a flight.",
+            "cond": "stilt_lickers_gone"
+          },
+          {
+            "k": "sp126",
+            "speaker": "dabbit_reedley",
+            "text": "Heard the big drain went off with a bang. The flats have never looked better. I am not saying a bang is a good thing, I am saying I have logged it.",
+            "cond": "clog_burst"
+          },
+          {
+            "k": "sp127",
+            "speaker": "dabbit_reedley",
+            "text": "I shall want your name for the ledger. \"Pip.\" Very good. \"Occupation\"? Ah. Put \"sincere\"."
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_ss_cobnut_applewick",
+      "data": {
+        "title": "Barks: Cobnut Applewick",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A seed bark set for the host of [[spot_press_house]]. About a third timeless, the rest keyed to world-event flags. Seed pool of 10 lines; deepen to the 30 to 50 target if the user wants.",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "at": "cobnut_applewick",
+        "spot": "by the press screw",
+        "place": "spot_press_house",
+        "lines": [
+          {
+            "k": "sp128",
+            "speaker": "cobnut_applewick",
+            "text": "Mind the apples. They go off if you look at them. They go off even if you don't."
+          },
+          {
+            "k": "sp129",
+            "speaker": "cobnut_applewick",
+            "text": "Every season I make something new. Nobody has asked me to. That is the freedom of it."
+          },
+          {
+            "k": "sp130",
+            "speaker": "cobnut_applewick",
+            "text": "The press is older than the orchard. Nobody knows who put it here. I say: whoever it was had very good taste in presses."
+          },
+          {
+            "k": "sp131",
+            "speaker": "cobnut_applewick",
+            "text": "Try the juice. It is the apples that got away, squeezed back into line."
+          },
+          {
+            "k": "sp132",
+            "speaker": "cobnut_applewick",
+            "text": "The deer? Oh, there are no deer. The sign is there as a matter of principle."
+          },
+          {
+            "k": "sp133",
+            "speaker": "cobnut_applewick",
+            "text": "Ah, a traveller. You look like a person with opinions about fruit. I shall find out which."
+          },
+          {
+            "k": "sp134",
+            "speaker": "cobnut_applewick",
+            "text": "A sliding terrace is a bad neighbour for an orchard. All those apples, tumbling down to the mud. I keep one eye on the hill."
+          },
+          {
+            "k": "sp135",
+            "speaker": "cobnut_applewick",
+            "text": "Heard there is a show in the village. I am not entering. I am entering, but not in the way they will notice.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "sp136",
+            "speaker": "cobnut_applewick",
+            "text": "The orchard looks a bit grey on the west side, doesn't it. I have decided not to look. It is a very good method.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "sp137",
+            "speaker": "cobnut_applewick",
+            "text": "Your fruit stack opinion has been noted. I am working on a fruit stack with ice. Do not tell anyone. It will be cold. It will be nicer.",
+            "cond": "stamp_press_house"
+          }
+        ],
+        "screen": "r23_a_press_house_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_ss_gammer_squashley",
+      "data": {
+        "title": "Barks: Gammer Squashley",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A seed bark set for the host of [[spot_marrow_hermit]]. About a third timeless, the rest keyed to world-event flags. Seed pool of 10 lines; deepen to the 30 to 50 target if the user wants.",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "at": "gammer_squashley",
+        "spot": "at the round door",
+        "place": "spot_marrow_hermit",
+        "lines": [
+          {
+            "k": "sp138",
+            "speaker": "gammer_squashley",
+            "text": "Come in, Pippin. Or do not. The door is a suggestion."
+          },
+          {
+            "k": "sp139",
+            "speaker": "gammer_squashley",
+            "text": "Nine of everything. No more, no fewer. It is not negotiable and I have checked."
+          },
+          {
+            "k": "sp140",
+            "speaker": "gammer_squashley",
+            "text": "Every symbol once in every row, every column, every box. That is the whole of the law, and it has never once been bent."
+          },
+          {
+            "k": "sp141",
+            "speaker": "gammer_squashley",
+            "text": "People come by wanting a map, or a chat, or the time. I give them a puzzle. It is more use than any of them."
+          },
+          {
+            "k": "sp142",
+            "speaker": "gammer_squashley",
+            "text": "Did you wipe your feet? Not for me. For the marrow. She has feelings about carpets."
+          },
+          {
+            "k": "sp143",
+            "speaker": "gammer_squashley",
+            "text": "A marrow is a long time in the making. A house, much longer. A hermit, the longest of all."
+          },
+          {
+            "k": "sp144",
+            "speaker": "gammer_squashley",
+            "text": "I hear the village is having a show. A prize marrow! Do they know? I have the biggest marrow in the county and nobody has asked.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "sp145",
+            "speaker": "gammer_squashley",
+            "text": "Somebody has won the marrow, I hear. I am delighted. I am furious. I have decided to be both until teatime.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "sp146",
+            "speaker": "gammer_squashley",
+            "text": "The wilt has been in the western field since spring. I say nothing. I put a sign up. The sign said \"WILT\". It was not well received.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "sp147",
+            "speaker": "gammer_squashley",
+            "text": "You beat the fungus? I knew a fungus once. Not a close friend. A neighbour. Anyway. Well done.",
+            "cond": "fungus_beaten"
+          }
+        ],
+        "screen": "r23_d_marrow_tunnel_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "bark_ss_dilatory_grume",
+      "data": {
+        "title": "Barks: Dilatory Grume",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "A seed bark set for the host of [[spot_postsnail]]. About a third timeless, the rest keyed to world-event flags. Seed pool of 10 lines; deepen to the 30 to 50 target if the user wants.",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "bark",
+        "repeat": "cycle",
+        "at": "dilatory_grume",
+        "spot": "on a stone by the path",
+        "place": "spot_postsnail",
+        "lines": [
+          {
+            "k": "sp148",
+            "speaker": "dilatory_grume",
+            "text": "I have one parcel left to deliver. It is addressed to \"Whoever Is In\". I have knocked on every door. Most doors have been very patient."
+          },
+          {
+            "k": "sp149",
+            "speaker": "dilatory_grume",
+            "text": "I would run, but I am a snail. I would roll, but I have a satchel. I will arrive. That is the whole of my method."
+          },
+          {
+            "k": "sp150",
+            "speaker": "dilatory_grume",
+            "text": "I am not late. The parcel is early. We are simply on different schedules."
+          },
+          {
+            "k": "sp151",
+            "speaker": "dilatory_grume",
+            "text": "Hills are good for a snail, going down. Do not tell the others. It is the only secret I have."
+          },
+          {
+            "k": "sp152",
+            "speaker": "dilatory_grume",
+            "text": "Everything goes downhill eventually. I have found this to be a great comfort, on the whole."
+          },
+          {
+            "k": "sp153",
+            "speaker": "dilatory_grume",
+            "text": "Some say there is nobody home at the bottom. I say that is no excuse for not knocking."
+          },
+          {
+            "k": "sp154",
+            "speaker": "dilatory_grume",
+            "text": "You came from the garden village? Gracious. I came from there. Ten springs ago. Give or take.",
+            "cond": "reached_garden_village"
+          },
+          {
+            "k": "sp155",
+            "speaker": "dilatory_grume",
+            "text": "They say there was a great show. I was meant to deliver a medal. I shall present it as soon as I find the winner. It will be a very good medal.",
+            "cond": "marrow_won"
+          },
+          {
+            "k": "sp156",
+            "speaker": "dilatory_grume",
+            "text": "The basin is very quiet. I find it restful, in a worrying sort of way."
+          },
+          {
+            "k": "sp157",
+            "speaker": "dilatory_grume",
+            "text": "You pushed me, I think. I do not mind. I think I enjoyed it. Please push me again, at your leisure, if you are passing.",
+            "cond": "stamp_postsnail"
+          }
+        ]
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_press_fruit_stack",
+      "data": {
+        "title": "The fruit stack",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "THE-125 in-joke, as the user gave it: an NPC hands Pip a stack of fruit on a skewer, proud of his new creation. Pip finds it should be colder, nicer and not so rubbish. Proposed home; the user may prefer a Lantern Market stall (open question). See [[joke_fruit_stacks]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "dialogue",
+        "repeat": "once",
+        "at": "cobnut_applewick",
+        "spot": "at the press, when Pip comes up the path",
+        "place": "spot_press_house",
+        "lines": [
+          {
+            "k": "sp158",
+            "speaker": "cobnut_applewick",
+            "text": "Ah! Just the traveller. Try my new creation! I call it... the fruit stack!"
+          },
+          {
+            "k": "sp159",
+            "speaker": "",
+            "text": "It is an apple, a pear, a plum and one hopeful grape, in that order, on a skewer. It is room temperature and faintly warm from his paw."
+          },
+          {
+            "k": "sp160",
+            "speaker": "",
+            "text": "Pip chews. It should be colder. And nicer. And not so rubbish. He nods, kindly, the way you nod at a stranger's baby."
+          },
+          {
+            "k": "sp161",
+            "speaker": "cobnut_applewick",
+            "text": "I knew you'd see it. Genius is a lonely thing."
+          }
+        ],
+        "screen": "r23_a_press_house_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_marrow_puzzle_open",
+      "data": {
+        "title": "The puzzle at the marrow",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "Gammer Squashley opens the symbol sudoku stand (mock-up: docs/minigames/symbol_sudoku.jpg). See [[spot_marrow_hermit]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "dialogue",
+        "repeat": "once",
+        "at": "gammer_squashley",
+        "spot": "at the round door",
+        "place": "spot_marrow_hermit",
+        "lines": [
+          {
+            "k": "sp162",
+            "speaker": "gammer_squashley",
+            "text": "Come in, Pippin. Sit. Here are nine kinds of thing and a board with gaps in it. Put them back."
+          },
+          {
+            "k": "sp163",
+            "speaker": "gammer_squashley",
+            "text": "Every kind once in every row, every column and every box. That is the whole of the law."
+          },
+          {
+            "k": "sp164",
+            "speaker": "",
+            "text": "A grid of small boxes lies on the table, with a few symbols already placed: a snail, a mushroom, a lily pad, a frog."
+          }
+        ],
+        "screen": "r23_d_marrow_tunnel_afternoon_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_lily_i_wrote_that",
+      "data": {
+        "title": "After the duet",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "THE-132 in-joke (\"I WROTE that!\"), at the end of the frog duet. Pip wrote the songs; every bard's song, Pip wrote first. See [[spot_lily_choir]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "talk",
+        "copy": "dialogue",
+        "repeat": "once",
+        "at": "throatley",
+        "spot": "after the last note",
+        "place": "spot_lily_choir",
+        "lines": [
+          {
+            "k": "sp165",
+            "speaker": "throatley",
+            "text": "A modest air, an old tune. Nobody knows who wrote it. It has been in the marsh for generations."
+          },
+          {
+            "k": "sp166",
+            "speaker": "pip",
+            "text": "I WROTE that!"
+          },
+          {
+            "k": "sp167",
+            "speaker": "throatley",
+            "text": "You did not."
+          },
+          {
+            "k": "sp168",
+            "speaker": "pip",
+            "text": "...I did, though."
+          }
+        ],
+        "screen": "r12_c_lily_flats_morning_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "scenes",
+      "id": "ss_cart_aloft_fight_end",
+      "data": {
+        "title": "After the cart",
+        "game": "pip_2",
+        "status": "brainstorm",
+        "body": "What the stalks do when the fight is won. How the fight plays is not settled (combat design is open); only the aftermath is here. See [[spot_cart_aloft]].",
+        "tags": [
+          "world-filler",
+          "side-spot"
+        ],
+        "trigger": "cinematic",
+        "copy": "narration",
+        "repeat": "once",
+        "at": "the stalks",
+        "spot": "the whole clearing",
+        "place": "spot_cart_aloft",
+        "lines": [
+          {
+            "k": "sp169",
+            "speaker": "",
+            "text": "The stalks go quiet. The sludge between them goes quiet. The cart, which was only ever a cart, is set down in the grass as if nothing had happened."
+          }
+        ],
+        "screen": "r23_d_overgrown_cart_day_01"
+      },
+      "why": "Overworld side spot filler (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_interiors",
+      "data": {
+        "title": "Do side spots play as painted screens, or as 3D set pieces on the overworld?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "Eight spots have an existing route screen (the tower, the lily flats, the wreck and nest, the ferry, the press house, the marrow, the cart, the top of the terraces). Proposal: they play as those painted screens, entered from the overworld like a region road, and the other seven (skimming pool, reed pipes, fairy ring, cairns, postsnail, skiff, overlook) are 3D set pieces. If every spot is 3D, all fifteen need dressing.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_rewards",
+      "data": {
+        "title": "What do the rewards do?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "The list names reward kinds (snack, relic, charm, lore page, postcard, stamp) and tiers, not effects. Which of these exist in Pip 2, whether anything heals, and what a charm does is a game-systems question nothing has settled.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_full_card",
+      "data": {
+        "title": "What does a full stamp card give?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "Options: a charm and a small Committee ceremony scene, a look-only item for Pip, or a secret sixteenth spot that only a full card opens. Recommended: the charm and ceremony.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_fruit_stack",
+      "data": {
+        "title": "Does the fruit stack live at the Press House or in the Lantern Market?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "THE-125 suggests a Lantern Market stall. The Press House here is an alternative home for the same beat, proposed because it needs a fruit seller on the road. Use one.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_snake_icecream",
+      "data": {
+        "title": "What does the mushroom snake collect?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "The mock-up collects ice creams, which clashes with the Pip 2 rule that nobody counts the tubs. Proposal: orchard apples or dew-berries in the stand, with the ice cream icon kept for the sudoku set only.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_wreck_split",
+      "data": {
+        "title": "Are the wreck and the nest one spot or two?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "The route return lists them as two dotted sights. They are one spot here (to keep to about fifteen). Splitting the nest into its own spot makes sixteen.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_mystery_hint",
+      "data": {
+        "title": "Do hint-only mystery sights get a stamp?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "The ferry hut is a mystery spec yet has a stamp here (ringing the bell, no item). The other hint-only sights (the sock trees, the boulder door, the well, the scarecrows, the fungus lantern, the seed shed, the greenhouse, the wreck's hold) get no stamp, no reward and no question mark.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_lair",
+      "data": {
+        "title": "What lives in the lair and how is it fought?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "The Cart Aloft is the one optional tougher fight (a murk overgrowth arena). The enemy, its moves and its reward scale depend on combat design, which is still open.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_point_of_no_return",
+      "data": {
+        "title": "Can Pip still collect stamps after the rim at Lowmere?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "A full card needs all fifteen before the last chokepoint if the way back is closed after it. Proposal: a short warning popup at the rim while the card is not full.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_card_source",
+      "data": {
+        "title": "Where does Pip get the Wallow stamps card?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "Proposal: the first spot, the Skimming Pool just outside Wickwater, has a hook of blank cards. Alternative: handed over by a squirrel at the Committee Hall in Wickwater.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "ss_q_inline_jokes",
+      "data": {
+        "title": "Which of the in-jokes stay?",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "Used here, all existing and none invented: the fruit stack (THE-125, Press House), the Hoiiii at the ferry (THE-127), the Witcher spoons among the relics (THE-135, the Nest Spoon), the deer sign and \"I WROTE that!\" (THE-132, Press House and Lily Choir), and \"Pippin\" as an unused nickname (THE-134, Gammer Squashley). Cut any the user does not want.",
+        "links": [
+          "wallow_stamps"
+        ],
+        "open": true
+      },
+      "why": "Open question from the side spots brainstorm (THE-147)."
+    },
+    {
+      "op": "note",
+      "about": "road_h1_h2",
+      "text": "The overworld side spots (THE-147) add places within this stretch: spot_dry_tower_step, spot_lily_choir, spot_wreck_and_nest, spot_ferry_hut_bell. Brainstorm only; the dotted side quests already named here (the shipwreck and the tub nest, the ferry hut, the tower stump) are all used."
+    },
+    {
+      "op": "note",
+      "about": "road_h2_h3",
+      "text": "The overworld side spots (THE-147) use the dotted sights named here (the orchard and the press house, the overgrown cart) and add spot_fairy_ring and spot_marrow_hermit. The well, the scarecrows and the fungus lantern stay hint-only mystery sights with no stamp. Brainstorm only."
+    },
+    {
+      "op": "note",
+      "about": "joke_fruit_stacks",
+      "text": "Proposed home for the fruit stack: the Press House side spot on the overworld (spot_press_house, scene ss_press_fruit_stack). The Lantern Market stall named in THE-125 remains an alternative. Mike decides."
+    }
+  ]
+}
