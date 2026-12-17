@@ -82,6 +82,6 @@ Costs are rough pod costs from past tests (about 0.03 USD a painting with startu
 Suggested first test (needs the user's yes, pod cap 0.50 USD): 1 and 2 together on three scenes per region (12 paintings), each painted twice, plain and with idea 5's second pass, as one side-by-side sheet. About 0.30 USD.
 
 ## Open questions for the user
-1. Light per region (a journey from golden Wickwater to grey Lowmere), or bright midday everywhere with dusk only from the time-of-day sliders?
+1. **Picked (2026-12-17):** a light journey per region: Wickwater golden late afternoon, Tidesend hazy morning, Tendwell bright high-summer noon, Lowmere overcast.
 2. Wickwater roofs: jade green with vermilion trim (Spirited Away), or the board's red roofs?
 3. Run the first test above?
