@@ -99,6 +99,10 @@ func _rebuild() -> void:
 	for k in [_main, _variant]:
 		if is_instance_valid(k):
 			k.queue_free()
+	# Set the live preview first: assigning props after add_child would queue a second build in the same frame as
+	# the one _ready just did, freeing materials that haven't been drawn yet (Compatibility renderer: "Parameter
+	# 'material' is null", seen as a test_scenes failure).
+	KitFit.preview = {"creature": creature, "prop": prop, "fit": _fit()}
 	_main = KitCreature.new()
 	_main.creature = creature
 	_main.height = 1.5
@@ -114,7 +118,6 @@ func _rebuild() -> void:
 	_variant.props = _props()
 	_variant.position = Vector3(1.2, 0, 0)
 	_add(_variant)
-	_preview()
 
 
 func _props() -> Array[KitProp]:
