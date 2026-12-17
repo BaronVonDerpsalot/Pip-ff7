@@ -22,13 +22,17 @@ var close := false
 
 
 func _ready() -> void:
+	var armed := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			out_dir = a.substr(4)
+			armed = true
 		if a == "close":
 			close = true
 		if a.begins_with("only="):
 			only = a.substr(5)
+	if not armed:
+		return  # only render (and quit) when launched with out=<dir>, so tests/test_scenes.gd can load the scene without the run ending
 	if DisplayServer.get_name() == "headless":
 		return  # needs a real renderer to read pixels back; the smoke test only opens the scene
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED

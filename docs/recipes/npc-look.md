@@ -1,6 +1,6 @@
 # Recipe: making a Meshy NPC look less CGI next to Pip (stage 1, 2026-12-15)
 
-Test only; nothing in the game uses it yet. `scenes/npc_look_test.tscn` renders foreman, Fitchwell and Pip on the market painting once per look variant and saves a contact sheet. Run under `xvfb-run` with `--rendering-method gl_compatibility --resolution 640x400 scenes/npc_look_test.tscn -- out=<dir> only="0 15 16" [close]` (variant numbers are in `_define()`; `close` frames foreman and Pip only). The NPCs already go through Pip's toon fill and hull lines in the game (`KitCreature`); the switches are in `scripts/npc_look.gdshader`.
+Test only; nothing in the game uses it yet. It renders and quits only when launched with `out=<dir>`; without that it just loads, so `tests/test_scenes.gd` can open it. `scenes/npc_look_test.tscn` renders foreman, Fitchwell and Pip on the market painting once per look variant and saves a contact sheet. Run under `xvfb-run` with `--rendering-method gl_compatibility --resolution 640x400 scenes/npc_look_test.tscn -- out=<dir> only="0 15 16" [close]` (variant numbers are in `_define()`; `close` frames foreman and Pip only). The NPCs already go through Pip's toon fill and hull lines in the game (`KitCreature`); the switches are in `scripts/npc_look.gdshader`.
 
 ## Texture pass (free, runs on the cloud CPU, no pod)
 1. `godot -s tools/npc_look/uvmask.gd -- res://assets/creatures/<n>/<n>_live.glb <mask.png>` writes the exact UV island mask.
