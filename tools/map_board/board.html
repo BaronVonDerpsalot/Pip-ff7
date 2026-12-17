@@ -224,6 +224,7 @@ html,body,#app,#main,#stage{overflow:clip}
     <nav id="crumbs" aria-label="Where you are"></nav>
     <span id="sync" role="status"></span>
     <button class="tb" id="bPanel" aria-label="Show or hide details panel" title="Details panel (I)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM15 4v16"/></svg><span class="lbl">Details</span></button>
+    <button class="tb" id="bOver" aria-label="Overworld layout" title="Overworld layout: regions, roads, landmarks"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span class="lbl">Overworld</span></button>
     <button class="tb" id="bQueue" aria-label="Review queue" title="Paintings waiting for review"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">Review</span><b id="qCount" style="font-size:12px"></b></button>
     <button class="tb pri" id="bExport" aria-label="Export plan"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Export</span></button>
     <button class="tb" id="bHelp" aria-label="Help and shortcuts" title="Help (?)">?</button>
@@ -4129,5 +4130,660 @@ window.MSK={wkAct,walkRecord:wkRecord,hideStats,hideInfo,pipZone,objectCut,growE
 })();
 })();
 </script>
+<!-- OVERWORLD-BEGIN -->
+<script>
+/* Overworld layout: the data model, default layout, road baking, landmark rolling and checks for the 3D overworld.
+   Source of truth for `tools/map_board/specs/overworld.json` (format: docs/recipes/overworld-json.md). No dependencies, runs in
+   the browser (board.html embeds a copy between the OVERWORLD-LIB markers) and in Node:
+     node tools/map_board/overworld.js gen   [out.json]   write the default layout (default specs/overworld.json)
+     node tools/map_board/overworld.js check [file.json]  check a file (default specs/overworld.json); exit 1 on problems
+     node tools/map_board/overworld.js roll  <stretch> [file.json]   reroll a stretch's unpinned landmarks in place
+     node tools/map_board/overworld.js embed             copy this file and overworld_view.html into board.html (embed-check compares) */
+(function (root) {
+  "use strict";
+  const FORMAT = "pip-overworld-v1";
+  const r1 = n => Math.round(n * 10) / 10;
+  const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  /* compass degrees (0 north = -z, 90 east = +x) to a unit vector [x, z] */
+  const dirOf = a => [Math.sin(a * Math.PI / 180), -Math.cos(a * Math.PI / 180)];
+
+  function inPoly(p, poly) {
+    let ins = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins;
+    }
+    return ins;
+  }
+  /* distance from a point to the nearest edge of a closed polygon */
+  function edgeDist(p, poly) {
+    let best = 1e9;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[j], b = poly[i], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1;
+      const t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2, 0, 1);
+      best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz));
+    }
+    return best;
+  }
+  const onLand = (doc, p) => inPoly(p, doc.land.outline) && !(doc.land.water || []).some(w => inPoly(p, w.poly));
+
+  /* ---------- things by id ---------- */
+  const regionOf = (doc, id) => doc.regions.find(r => r.id === id);
+  const regionByChain = (doc, c) => doc.regions.find(r => r.chain === c);
+  const chokeOf = (doc, id) => doc.chokepoints.find(c => c.id === id);
+  const stretchOf = (doc, id) => doc.stretches.find(s => s.id === id);
+  /* where a region's gate stands: on its ring, at the compass angle */
+  function gatePos(reg, gate) { const d = dirOf(reg.gates[gate]); return [r1(reg.p[0] + d[0] * reg.radius), r1(reg.p[1] + d[1] * reg.radius)]; }
+
+  /* ---------- roads: centripetal Catmull-Rom through the control points, resampled every `step` metres ---------- */
+  function crSegment(P0, P1, P2, P3, n) {
+    const tj = (ti, a, b) => ti + Math.pow(Math.max(dist(a, b), 1e-6), 0.5);
+    const t0 = 0, t1 = tj(t0, P0, P1), t2 = tj(t1, P1, P2), t3 = tj(t2, P2, P3), out = [];
+    const mix = (A, B, ta, tb, t) => { const w = (t - ta) / (tb - ta); return [A[0] * (1 - w) + B[0] * w, A[1] * (1 - w) + B[1] * w]; };
+    for (let i = 0; i < n; i++) {
+      const t = t1 + (t2 - t1) * i / n;
+      const A1 = mix(P0, P1, t0, t1, t), A2 = mix(P1, P2, t1, t2, t), A3 = mix(P2, P3, t2, t3, t);
+      const B1 = mix(A1, A2, t0, t2, t), B2 = mix(A2, A3, t1, t3, t);
+      out.push(mix(B1, B2, t1, t2, t));
+    }
+    return out;
+  }
+  function curve(ctrl, outA, outB, step) {
+    // phantom end points continue the way the road leaves and arrives
+    const first = [ctrl[0][0] - outA[0] * 30, ctrl[0][1] - outA[1] * 30], last = [ctrl[ctrl.length - 1][0] - outB[0] * 30, ctrl[ctrl.length - 1][1] - outB[1] * 30];
+    const P = [first, ...ctrl, last], dense = [];
+    for (let i = 1; i < P.length - 2; i++) dense.push(...crSegment(P[i - 1], P[i], P[i + 1], P[i + 2], Math.max(4, Math.ceil(dist(P[i], P[i + 1]) / 2))));
+    dense.push(ctrl[ctrl.length - 1]);
+    // resample by arc length
+    const out = [dense[0]]; let carry = 0, prev = dense[0];
+    for (let i = 1; i < dense.length; i++) {
+      let a = prev; const b = dense[i]; let seg = dist(a, b);
+      while (carry + seg >= step) {
+        const t = (step - carry) / seg, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        out.push(q); a = q; seg = dist(a, b); carry = 0;
+      }
+      carry += seg; prev = b;
+    }
+    const end = dense[dense.length - 1];
+    if (dist(out[out.length - 1], end) > 0.5) out.push(end); else out[out.length - 1] = end;
+    return out;
+  }
+  /* the stretch's control points: gate out, its nodes, gate in */
+  function stretchCtrl(doc, st) {
+    const a = regionOf(doc, st.from.region), b = regionOf(doc, st.to.region);
+    const nodes = (st.path || []).map(n => n.ref ? chokeOf(doc, n.ref).p : n.p);
+    return { ctrl: [gatePos(a, st.from.gate), ...nodes, gatePos(b, st.to.gate)], outA: dirOf(a.gates[st.from.gate]), outB: dirOf(b.gates[st.to.gate]) };
+  }
+  const STEP = 8, FALL = 70;
+  /* rebuild everything derived: gate positions, chain, baked roads (with the walkable half width at each point) */
+  function bake(doc) {
+    doc.regions.forEach(r => { r.gatePos = { main: gatePos(r, "main"), second: gatePos(r, "second") }; });
+    doc.chain = [];
+    const roads = [], used = new Set();
+    doc.stretches.forEach(st => {
+      const { ctrl, outA, outB } = stretchCtrl(doc, st);
+      const pts = curve(ctrl, outA, outB, STEP);
+      const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+      const dips = (st.path || []).filter(n => n.ref).map(n => {
+        const c = chokeOf(doc, n.ref); let bi = 0, bd = 1e9;
+        pts.forEach((q, i) => { const d = dist(q, c.p); if (d < bd) { bd = d; bi = i; } });
+        return { s: cum[bi], half: c.half };
+      });
+      const half = pts.map((q, i) => {
+        let w = st.band;
+        dips.forEach(d => { w = Math.min(w, d.half + (st.band - d.half) * smooth(0, FALL, Math.abs(cum[i] - d.s))); });
+        return r1(w);
+      });
+      used.add(st.from.region + "." + st.from.gate); used.add(st.to.region + "." + st.to.gate);
+      roads.push({ id: "road_" + st.id, kind: "route", stretch: st.id, from: st.from.region + "." + st.from.gate, to: st.to.region + "." + st.to.gate, len: r1(cum[cum.length - 1]), pts: pts.map(q => [r1(q[0]), r1(q[1])]), half });
+    });
+    // a region's gate that no stretch uses gets a short road to nowhere
+    doc.regions.forEach(r => ["main", "second"].forEach(g => {
+      if (used.has(r.id + "." + g)) return;
+      const d = dirOf(r.gates[g]), a = gatePos(r, g), n = Math.max(2, Math.round((r.spurLength || 60) / STEP)), pts = [];
+      for (let i = 0; i <= n; i++) pts.push([r1(a[0] + d[0] * STEP * i), r1(a[1] + d[1] * STEP * i)]);
+      roads.push({ id: "spur_" + r.id + "_" + g, kind: "spur", region: r.id, gate: g, len: r1(n * STEP), pts });
+    }));
+    doc.roads = roads;
+    // the story order Playthrough uses: region, then its stretch's chokepoints, then the next region
+    doc.stretches.forEach((st, i) => {
+      if (!i) doc.chain.push(regionOf(doc, st.from.region).chain);
+      (st.path || []).forEach(n => { if (n.ref) doc.chain.push(n.ref); });
+      doc.chain.push(regionOf(doc, st.to.region).chain);
+    });
+    return doc;
+  }
+
+  /* ---------- biomes: weight = (1 - d/r)^2 within r, normalised; nothing in range, nearest by d/r wins ---------- */
+  function biomeWeights(doc, p) {
+    const w = doc.biomes.map(b => { const d = dist(p, b.p) / b.r; return { id: b.id, w: d < 1 ? (1 - d) * (1 - d) : 0, d }; });
+    const sum = w.reduce((a, b) => a + b.w, 0);
+    if (sum <= 0) { const n = w.reduce((a, b) => (b.d < a.d ? b : a)); return { [n.id]: 1 }; }
+    const out = {}; w.forEach(b => { if (b.w > 0) out[b.id] = b.w / sum; }); return out;
+  }
+  function biomeAt(doc, p) { const w = biomeWeights(doc, p); return Object.keys(w).reduce((a, b) => (w[b] > w[a] ? b : a)); }
+
+  /* nearest point on a baked road: { i, t, p, d, s, half } */
+  function onRoad(road, p) {
+    let best = { d: 1e9 }, s = 0;
+    for (let i = 0; i < road.pts.length - 1; i++) {
+      const a = road.pts[i], b = road.pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (l * l), 0, 1);
+      const q = [a[0] + dx * t, a[1] + dz * t], d = dist(p, q);
+      if (d < best.d) best = { i, t, p: q, d, s: s + l * t, half: road.half ? road.half[i] * (1 - t) + road.half[i + 1] * t : 0 };
+      s += l;
+    }
+    return best;
+  }
+  function roadAt(road, s) {
+    let acc = 0;
+    for (let i = 0; i < road.pts.length - 1; i++) {
+      const a = road.pts[i], b = road.pts[i + 1], l = dist(a, b);
+      if (acc + l >= s || i === road.pts.length - 2) {
+        const t = clamp((s - acc) / (l || 1), 0, 1), dx = (b[0] - a[0]) / (l || 1), dz = (b[1] - a[1]) / (l || 1);
+        return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], n: [-dz, dx], half: road.half[i] * (1 - t) + road.half[i + 1] * t };
+      }
+      acc += l;
+    }
+  }
+
+  /* ---------- landmarks: rolled from rules and a seed, pinned ones stay ---------- */
+  const DEFAULT_RULES = [
+    { kind: "windmill",  biomes: ["wickwater_meadow", "tendwell_fields"],                       perStretch: { A: 1, B: 1, C: 0 }, roadMin: 40, roadMax: 140, spacing: 110, scale: [1, 1.2] },
+    { kind: "rock_arch", biomes: ["terraces", "swirl_meadow", "lowmere_slate", "marsh_flats"],  perStretch: { A: 0, B: 1, C: 1 }, roadMin: 30, roadMax: 160, spacing: 100, scale: [1, 1.5] },
+    { kind: "ruin",      biomes: ["tidesend_bayou", "marsh_flats", "swirl_meadow", "lowmere_slate"], perStretch: { A: 1, B: 1, C: 2 }, roadMin: 25, roadMax: 130, spacing: 90, scale: [0.9, 1.3] },
+    { kind: "lone_tree", biomes: [],                                                            perStretch: { A: 3, B: 3, C: 3 }, roadMin: 15, roadMax: 120, spacing: 45, scale: [1.2, 2] },
+    { kind: "shrine",    biomes: ["wickwater_meadow", "terraces", "tendwell_fields"],           perStretch: { A: 1, B: 1, C: 0 }, roadMin: 20, roadMax: 90, spacing: 70, scale: [0.9, 1.1] },
+    { kind: "signpost",  biomes: [],                                                            perStretch: { A: 2, B: 2, C: 2 }, roadMin: 4,  roadMax: 10, spacing: 60, scale: [1, 1] },
+  ];
+  /* Rolls stretch `sid`: drops its unpinned landmarks and places new ones from hash(seed, stretch, roll). `bump` moves to the
+     next roll first (a reroll); without it the same roll gives the same layout again. Returns { placed, short: [kinds that
+     found fewer spots than asked] }. */
+  function roll(doc, sid, bump) {
+    const st = stretchOf(doc, sid), road = doc.roads.find(r => r.id === "road_" + sid);
+    if (bump) st.roll = (st.roll || 0) + 1;
+    doc.landmarks = (doc.landmarks || []).filter(l => l.stretch !== sid || l.pinned);
+    const R = rng(hash(doc.seed + "|" + sid + "|" + (st.roll || 0)));
+    const taken = new Set(doc.landmarks.map(l => l.id)), short = []; let placed = 0;
+    const len = road.len;
+    doc.rules.forEach(rule => {
+      const want = (rule.perStretch[sid] || 0) - doc.landmarks.filter(l => l.stretch === sid && l.kind === rule.kind && l.pinned).length;
+      let got = 0;
+      for (let tries = 0; got < want && tries < 80 * Math.max(1, want); tries++) {
+        const rd = roadAt(road, R() * len), side = R() < .5 ? -1 : 1, hi = Math.min(rule.roadMax, rd.half - 4);
+        if (hi < rule.roadMin) continue;
+        const d = rule.roadMin + R() * (hi - rule.roadMin), p = [rd.p[0] + rd.n[0] * side * d, rd.p[1] + rd.n[1] * side * d];
+        const yaw = Math.round(R() * 360), sc = rule.scale[0] + R() * (rule.scale[1] - rule.scale[0]);
+        if (!okSpot(doc, p, rule)) continue;
+        let k = 1; while (taken.has(rule.kind + "_" + sid + (st.roll || 0) + "_" + k)) k++;
+        const id = rule.kind + "_" + sid + (st.roll || 0) + "_" + k; taken.add(id);
+        doc.landmarks.push({ id, kind: rule.kind, p: [r1(p[0]), r1(p[1])], yaw, scale: Math.round(sc * 100) / 100, stretch: sid, pinned: false });
+        got++; placed++;
+      }
+      if (got < want) short.push(rule.kind);
+    });
+    return { placed, short };
+  }
+  function okSpot(doc, p, rule) {
+    if (!onLand(doc, p) || edgeDist(p, doc.land.outline) < 12) return false;
+    if ((doc.land.water || []).some(w => edgeDist(p, w.poly) < 8)) return false;
+    if (rule.biomes.length && !rule.biomes.includes(biomeAt(doc, p))) return false;
+    if (doc.regions.some(r => dist(p, r.p) < r.radius + 35)) return false;
+    if (doc.chokepoints.some(c => dist(p, c.p) < 25)) return false;
+    if ((doc.sideSpots || []).some(s => dist(p, s.p) < 25)) return false;
+    return !doc.landmarks.some(l => dist(p, l.p) < (l.kind === rule.kind ? rule.spacing : 30));
+  }
+  function rollAll(doc, bump) { const out = {}; doc.stretches.forEach(s => { out[s.id] = roll(doc, s.id, bump); }); return out; }
+
+  /* ---------- the default layout ---------- */
+  function defaults() {
+    const doc = {
+      format: FORMAT, seed: 11, units: "metres; x east, z south (Godot's z), origin at the land's centre, 0 degrees = north (-z), clockwise",
+      land: {
+        size: [1200, 800],
+        outline: [[-580, -330], [-420, -385], [-200, -370], [0, -395], [220, -380], [420, -395], [590, -365], [595, -150], [570, 40], [590, 180], [520, 290], [480, 380], [300, 365], [100, 390], [-150, 380], [-350, 395], [-540, 350], [-595, 200], [-570, 60], [-595, -130]],
+        water: [
+          { id: "fork_pond_n", name: "Fork island, north water", poly: [[-305, 92], [-250, 88], [-232, 112], [-262, 138], [-305, 130]] },
+          { id: "fork_pond_s", name: "Fork island, south water", poly: [[-325, 190], [-287, 192], [-272, 222], [-292, 255], [-337, 238]] },
+          { id: "tidesend_flats", name: "Tidesend tide flats", poly: [[-20, 330], [60, 322], [150, 334], [235, 308], [270, 345], [200, 372], [90, 385], [-20, 372]] },
+        ],
+      },
+      biomes: [
+        { id: "wickwater_meadow", name: "Wickwater meadow", region: "wickwater", p: [-500, 200], r: 270, scatter: { trees: 6, grass: 90, rocks: 1, reeds: 0 } },
+        { id: "marsh_flats", name: "Marsh and tide flats", region: "", p: [-280, 200], r: 210, scatter: { trees: 2, grass: 70, rocks: 1, reeds: 25 } },
+        { id: "tidesend_bayou", name: "Tidesend bayou", region: "tidesend", p: [-70, 290], r: 260, scatter: { trees: 10, grass: 60, rocks: 1, reeds: 40 } },
+        { id: "terraces", name: "Mud, then terraces", region: "", p: [80, 150], r: 230, scatter: { trees: 5, grass: 80, rocks: 4, reeds: 0 } },
+        { id: "tendwell_fields", name: "Tendwell fields", region: "tendwell", p: [200, -60], r: 260, scatter: { trees: 7, grass: 100, rocks: 1, reeds: 0 } },
+        { id: "swirl_meadow", name: "Swirl meadow", region: "", p: [360, -190], r: 210, scatter: { trees: 3, grass: 90, rocks: 2, reeds: 0 } },
+        { id: "lowmere_slate", name: "Lowmere slate and smoke", region: "lowmere", p: [500, -280], r: 240, scatter: { trees: 2, grass: 30, rocks: 6, reeds: 8 } },
+      ],
+      regions: [
+        { id: "wickwater", chain: "H1", name: "Wickwater", p: [-500, 230], radius: 28, gates: { main: 90, second: 300 }, spurLength: 50 },
+        { id: "tidesend", chain: "H2", name: "Tidesend", p: [-70, 290], radius: 28, gates: { main: 270, second: 90 }, spurLength: 60 },
+        { id: "tendwell", chain: "H3", name: "Tendwell", p: [200, -60], radius: 28, gates: { main: 225, second: 45 }, spurLength: 60 },
+        { id: "lowmere", chain: "Lowmere", name: "Lowmere", p: [500, -280], radius: 22, gates: { main: 225, second: 45 }, spurLength: 60 },
+      ],
+      stretches: [
+        { id: "A", name: "Wickwater to Tidesend", from: { region: "wickwater", gate: "main" }, to: { region: "tidesend", gate: "main" }, band: 120, scatterSeed: 1101, roll: 0,
+          path: [{ ref: "A1" }, { p: [-335, 165] }, { ref: "A2" }, { p: [-228, 232] }, { ref: "A3" }, { ref: "A4" }] },
+        { id: "B", name: "Tidesend to Tendwell", from: { region: "tidesend", gate: "second" }, to: { region: "tendwell", gate: "main" }, band: 120, scatterSeed: 1102, roll: 0,
+          path: [{ ref: "B1" }, { p: [65, 235] }, { ref: "B2" }, { p: [72, 122] }, { ref: "B3" }, { p: [150, 40] }, { ref: "B4" }] },
+        { id: "C", name: "Tendwell to Lowmere", from: { region: "tendwell", gate: "second" }, to: { region: "lowmere", gate: "main" }, band: 120, scatterSeed: 1103, roll: 0,
+          path: [{ ref: "C1" }, { p: [292, -192] }, { ref: "C2" }, { p: [398, -196] }, { ref: "C3" }] },
+      ],
+      chokepoints: [
+        { id: "A1", stretch: "A", name: "The map reveal", p: [-385, 215], half: 60 },
+        { id: "A2", stretch: "A", name: "The turning signpost", p: [-275, 160], half: 14 },
+        { id: "A3", stretch: "A", name: "The wrong lights", p: [-190, 258], half: 40 },
+        { id: "A4", stretch: "A", name: "First sight of the stilts", p: [-130, 300], half: 50 },
+        { id: "B1", stretch: "B", name: "The far sluice", p: [15, 265], half: 18 },
+        { id: "B2", stretch: "B", name: "Mud to grass", p: [95, 175], half: 60 },
+        { id: "B3", stretch: "B", name: "The sliding terraces", p: [110, 75], half: 20 },
+        { id: "B4", stretch: "B", name: "The grey tunnel", p: [160, 3], half: 8 },
+        { id: "C1", stretch: "C", name: "The road down", p: [250, -118], half: 24 },
+        { id: "C2", stretch: "C", name: "The swirl meadow", p: [345, -222], half: 90 },
+        { id: "C3", stretch: "C", name: "He's waiting", p: [448, -232], half: 30 },
+      ],
+      sideSpots: [],
+      rules: clone(DEFAULT_RULES),
+      landmarks: [],
+    };
+    bake(doc); rollAll(doc, false);
+    return doc;
+  }
+
+  /* ---------- checks: what Godot may rely on ---------- */
+  function validate(doc) {
+    const bad = [], seen = {};
+    const uniq = (what, list) => { const s = new Set(); list.forEach(x => { if (!x.id) bad.push(what + " without an id"); else if (s.has(x.id)) bad.push("duplicate " + what + " id " + x.id); s.add(x.id); }); };
+    if (doc.format !== FORMAT) bad.push("format is " + doc.format + ", expected " + FORMAT);
+    ["regions", "stretches", "chokepoints", "biomes", "rules"].forEach(k => { if (!Array.isArray(doc[k]) || !doc[k].length) bad.push("missing " + k); });
+    if (bad.length) return bad;
+    uniq("region", doc.regions); uniq("stretch", doc.stretches); uniq("chokepoint", doc.chokepoints); uniq("biome", doc.biomes); uniq("side spot", doc.sideSpots || []); uniq("landmark", doc.landmarks || []);
+    const ptOk = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+    const at = (what, id, p) => { if (!ptOk(p)) { bad.push(what + " " + id + " has no position"); return; } if (!onLand(doc, p)) bad.push(what + " " + id + " is not on land"); };
+    if (!doc.land || !(doc.land.outline || []).length) return bad.concat("land has no outline");
+    doc.land.outline.forEach((p, i) => { if (!ptOk(p)) bad.push("land outline point " + i + " is not [x, z]"); });
+    (doc.land.water || []).forEach(w => w.poly.forEach((p, i) => { if (!inPoly(p, doc.land.outline)) bad.push("water " + w.id + " point " + i + " is outside the land"); }));
+    doc.regions.forEach(r => { at("region", r.id, r.p); ["main", "second"].forEach(g => { if (!Number.isFinite(r.gates && r.gates[g])) bad.push("region " + r.id + " has no " + g + " gate angle"); }); });
+    doc.chokepoints.forEach(c => { at("chokepoint", c.id, c.p); if (!stretchOf(doc, c.stretch)) bad.push("chokepoint " + c.id + " is in unknown stretch " + c.stretch); });
+    (doc.sideSpots || []).forEach(s => at("side spot", s.id, s.p));
+    doc.biomes.forEach(b => { if (!(b.r > 0)) bad.push("biome " + b.id + " has no radius"); });
+    doc.stretches.forEach(st => {
+      if (!regionOf(doc, st.from.region) || !regionOf(doc, st.to.region)) bad.push("stretch " + st.id + " has an unknown region");
+      (st.path || []).forEach(n => { if (n.ref && !chokeOf(doc, n.ref)) bad.push("stretch " + st.id + " path names unknown chokepoint " + n.ref); else if (n.ref) seen[n.ref] = (seen[n.ref] || 0) + 1; });
+    });
+    doc.chokepoints.forEach(c => { if ((seen[c.id] || 0) !== 1) bad.push("chokepoint " + c.id + " must appear in exactly one stretch path (found " + (seen[c.id] || 0) + ")"); });
+    (doc.landmarks || []).forEach(l => { at("landmark", l.id, l.p); if (!stretchOf(doc, l.stretch)) bad.push("landmark " + l.id + " is in unknown stretch " + l.stretch); if (!doc.rules.some(r => r.kind === l.kind)) bad.push("landmark " + l.id + " has kind " + l.kind + " with no rule"); });
+    if (bad.length) return bad;
+    // the baked roads must match what the control points give now
+    const fresh = bake(clone(doc));
+    if (JSON.stringify(fresh.roads) !== JSON.stringify(doc.roads)) bad.push("roads are stale: rebuild them (node tools/map_board/overworld.js gen, or export again from the board)");
+    if (JSON.stringify(fresh.chain) !== JSON.stringify(doc.chain)) bad.push("chain is stale");
+    fresh.roads.forEach(r => r.pts.forEach((q, i) => { if (!onLand(doc, q) && !bad.some(b => b.startsWith("road " + r.id))) bad.push("road " + r.id + " leaves the land or crosses water near " + q.join(", ") + " (point " + i + ")"); }));
+    return bad;
+  }
+
+  const api = { FORMAT, defaults, bake, roll, rollAll, validate, biomeWeights, biomeAt, onRoad, roadAt, gatePos, dirOf, inPoly, edgeDist, onLand, dist, hash, rng, clone, DEFAULT_RULES, regionOf, chokeOf, stretchOf, STEP, FALL };
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+    if (require.main === module) {
+      const fs = require("fs"), path = require("path"), def = path.join(__dirname, "specs", "overworld.json");
+      const [cmd, a, b] = process.argv.slice(2);
+      if (cmd === "gen") { const out = a || def; fs.writeFileSync(out, JSON.stringify(defaults(), null, 1) + "\n"); console.log("wrote " + out); }
+      else if (cmd === "check") { const f = a || def, doc = JSON.parse(fs.readFileSync(f, "utf8")), bad = validate(doc); bad.forEach(x => console.log("PROBLEM: " + x)); console.log(bad.length ? bad.length + " problem(s)" : "OK: " + doc.regions.length + " regions, " + doc.chokepoints.length + " chokepoints, " + (doc.sideSpots || []).length + " side spots, " + (doc.landmarks || []).length + " landmarks, " + doc.roads.length + " roads"); process.exit(bad.length ? 1 : 0); }
+      else if (cmd === "roll") { const f = b || def, doc = JSON.parse(fs.readFileSync(f, "utf8")); const r = roll(doc, a, true); fs.writeFileSync(f, JSON.stringify(doc, null, 1) + "\n"); console.log("rolled " + a + ": " + r.placed + " placed" + (r.short.length ? ", short on " + r.short.join(", ") : "")); }
+      else if (cmd === "embed" || cmd === "embed-check") {
+        // board.html carries a copy of this file and overworld_view.html between the OVERWORLD markers
+        const bf = path.join(__dirname, "board.html"), html = fs.readFileSync(bf, "utf8");
+        const B = "<!-- OVERWORLD" + "-BEGIN -->", E = "<!-- OVERWORLD" + "-END -->", i = html.indexOf(B), j = html.indexOf(E);
+        if (i < 0 || j < i) { console.log("board.html has no OVERWORLD markers"); process.exit(1); }
+        const lib = fs.readFileSync(__filename, "utf8"), view = fs.readFileSync(path.join(__dirname, "overworld_view.html"), "utf8").replace(/^<!--[\s\S]*?-->\n/, "");
+        const block = B + "\n<script>\n" + lib + "<" + "/script>\n" + view + E;
+        if (cmd === "embed-check") { const same = html.slice(i, j + E.length) === block; console.log(same ? "OK: board.html matches overworld.js and overworld_view.html" : "STALE: run node tools/map_board/overworld.js embed"); process.exit(same ? 0 : 1); }
+        fs.writeFileSync(bf, html.slice(0, i) + block + html.slice(j + E.length)); console.log("embedded into board.html");
+      }
+      else console.log("usage: overworld.js gen [out] | check [file] | roll <stretch> [file] | embed | embed-check");
+    }
+  } else root.OW = api;
+})(typeof window !== "undefined" ? window : this);
+</script>
+<style>
+#ow{position:fixed;inset:0;z-index:75;display:none;flex-direction:column;background:var(--bg);color:var(--ink);font-size:14px}
+#ow.on{display:flex}
+#ow .owbar{flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+#ow .owbar h2{margin:0 8px 0 0;font:700 17px var(--font-d)}
+#ow .owbar .vr{width:1px;height:22px;background:var(--line);margin:0 4px}
+#ow .ob{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+#ow .ob:hover{border-color:var(--accent)}
+#ow .ob.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#ow .ob:disabled{opacity:.4;cursor:default}
+#ow select.ob{padding:0 6px}
+#ow .owmain{flex:1;min-height:0;display:flex}
+#owsvg{flex:1;min-width:0;display:block;background:#a9c8d8;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#owsvg.pan{cursor:grabbing}
+#owside{width:320px;flex:none;overflow:auto;padding:12px;border-left:1px solid var(--line);background:var(--panel)}
+#owside h3{margin:0 0 6px;font:700 15px var(--font-d)}
+#owside .hint{color:var(--muted);font-size:12.5px;margin:4px 0 8px}
+#owside label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;font-size:13px}
+#owside input[type=number],#owside input[type=text],#owside select{width:130px;height:28px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+#owside .row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#owside .bad{color:#b3261e;font-size:12.5px;margin:2px 0}
+#owside .good{color:var(--accent);font-weight:600}
+#owside hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+#owstat{font-size:12.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
+#owsvg text{font-family:var(--font-b);pointer-events:none}
+@media (max-width:760px){#ow .owmain{flex-direction:column}#owside{width:auto;max-height:42%;border-left:0;border-top:1px solid var(--line)}}
+</style>
+<div id="ow" role="dialog" aria-modal="true" aria-label="Overworld layout">
+  <div class="owbar">
+    <h2>Overworld</h2>
+    <button class="ob" id="owA" title="Roll Wickwater to Tidesend again (unpinned landmarks only)">Reroll A</button>
+    <button class="ob" id="owB" title="Roll Tidesend to Tendwell again">Reroll B</button>
+    <button class="ob" id="owC" title="Roll Tendwell to Lowmere again">Reroll C</button>
+    <button class="ob" id="owAll" title="Reroll every stretch (pinned landmarks stay)">Reroll all</button>
+    <span class="vr"></span>
+    <select class="ob" id="owKind" aria-label="Landmark kind"></select>
+    <button class="ob" id="owAddLm" title="Add a pinned landmark at the view centre">+ Landmark</button>
+    <select class="ob" id="owSpotKind" aria-label="Side spot kind"><option>lore</option><option>loot</option><option>fun</option><option>folk</option><option>challenge</option><option>vista</option></select>
+    <button class="ob" id="owAddSpot" title="Add a side spot at the view centre">+ Side spot</button>
+    <button class="ob" id="owAddPond" title="Add a pond at the view centre">+ Pond</button>
+    <span class="vr"></span>
+    <button class="ob on" id="owLBiomes" title="Biome circles">Biomes</button>
+    <button class="ob on" id="owLBand" title="Walkable band along the road">Band</button>
+    <button class="ob on" id="owLLm" title="Landmarks">Landmarks</button>
+    <button class="ob" id="owFit" title="Fit the land (0)">Fit</button>
+    <span class="vr"></span>
+    <button class="ob" id="owUndo" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="ob" id="owRedo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <span id="owstat" role="status"></span>
+    <button class="ob" id="owClose" title="Close (Esc)">Close</button>
+  </div>
+  <div class="owmain">
+    <svg id="owsvg" xmlns="http://www.w3.org/2000/svg" aria-label="Top-down overworld, north up"><g id="owW"></g></svg>
+    <aside id="owside" aria-label="Overworld details"></aside>
+  </div>
+  <input type="file" id="owFile" accept=".json,application/json" hidden>
+</div>
+<script>
+(function(){
+"use strict";
+const OW=window.OW,$=s=>document.querySelector(s),svg=$("#owsvg"),W=$("#owW"),side=$("#owside");
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="pipOverworld";
+const KIND_COL={windmill:"#c97a2b",rock_arch:"#7b6f66",ruin:"#8a5a6e",lone_tree:"#2f8f4e",shrine:"#c0392b",signpost:"#6b4f2a"};
+const SPOT_COL={lore:"#6d4fc4",loot:"#c99a10",fun:"#e0559a",folk:"#2a8ab0",challenge:"#b3261e",vista:"#1f8a50"};
+const ST_COL={A:"#b4683a",B:"#a05a8a",C:"#3d7c96"};
+const V={doc:null,sel:null,cam:{x:0,y:0,k:1},hist:[],fut:[],layers:{biomes:true,band:true,lm:true},drag:null,col:null,updated:0,saved:0,timer:0,problems:[]};
+const clone=OW.clone;
+OW.DEFAULT_RULES.forEach(r=>{const o=document.createElement("option");o.textContent=r.kind;$("#owKind").appendChild(o)});
+
+/* ---------- state, history, saving ---------- */
+function snapshot(){return JSON.stringify(V.doc)}
+function push(){V.hist.push(snapshot());if(V.hist.length>120)V.hist.shift();V.fut=[]}
+function setDoc(d){V.doc=d;OW.bake(V.doc)}
+function undo(){if(!V.hist.length)return;V.fut.push(snapshot());setDoc(JSON.parse(V.hist.pop()));fixSel();changed(false)}
+function redo(){if(!V.fut.length)return;V.hist.push(snapshot());setDoc(JSON.parse(V.fut.pop()));fixSel();changed(false)}
+function fixSel(){const s=V.sel;if(s&&!find(s))V.sel=null}
+function changed(rebake){if(rebake!==false)OW.bake(V.doc);V.updated=Date.now();V.problems=OW.validate(V.doc);draw();panel();sched()}
+function sched(){clearTimeout(V.timer);V.timer=setTimeout(persist,600);stat("Saving…")}
+function stat(t){$("#owstat").textContent=t||""}
+async function persist(){
+  const json=JSON.stringify(V.doc);
+  try{localStorage.setItem(KEY,JSON.stringify({json,updated:V.updated}))}catch(e){}
+  if(V.col){try{await V.col.doc("main").set({json,updated:V.updated,format:OW.FORMAT});V.saved=V.updated;stat("Saved");return}catch(e){stat("Saved on this device");return}}
+  stat("Saved on this device");
+}
+function load(){
+  let d=null;try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.json){d=JSON.parse(o.json);V.updated=o.updated||0}}catch(e){}
+  setDoc(d&&d.format===OW.FORMAT?d:OW.defaults());V.problems=OW.validate(V.doc);
+  (async()=>{try{
+    if(typeof claude==="undefined")return;const db=await claude.use("db");if(!db)return;const col=db.collection("overworld");
+    col.onSnapshot(snap=>{
+      if(snap.metadata&&snap.metadata.fromCache&&!V.col)return;
+      V.col=col;const m=snap.docs.find(x=>x.id==="main");
+      if(!m){ if(!V.saved)persist(); return }
+      const x=m.data();if(!x||!x.json)return;
+      if((x.updated||0)>V.updated&&!V.drag){try{const d=JSON.parse(x.json);if(d.format===OW.FORMAT){setDoc(d);V.updated=x.updated;V.saved=x.updated;fixSel();V.problems=OW.validate(V.doc);draw();panel();stat("Updated from the board")}}catch(e){}}
+    },()=>{});
+  }catch(e){}})();
+}
+
+/* ---------- finding things ---------- */
+function find(s){const D=V.doc;
+  switch(s.t){
+    case"region":return D.regions.find(x=>x.id===s.id);
+    case"choke":return D.chokepoints.find(x=>x.id===s.id);
+    case"lm":return D.landmarks.find(x=>x.id===s.id);
+    case"spot":return D.sideSpots.find(x=>x.id===s.id);
+    case"biome":return D.biomes.find(x=>x.id===s.id);
+    case"stretch":return D.stretches.find(x=>x.id===s.id);
+    case"node":{const st=D.stretches.find(x=>x.id===s.id);return st&&st.path[s.i]&&st.path[s.i].p?st.path[s.i]:null}
+    case"land":return D.land;
+    case"water":return D.land.water.find(x=>x.id===s.id);
+    case"vtx":{const poly=s.id==="land"?D.land.outline:(D.land.water.find(x=>x.id===s.id)||{}).poly;return poly&&poly[s.i]}
+  }
+  return null;
+}
+const polyOf=id=>id==="land"?V.doc.land.outline:(V.doc.land.water.find(x=>x.id===id)||{}).poly;
+
+/* ---------- camera ---------- */
+function size(){const r=svg.getBoundingClientRect();return{w:r.width||800,h:r.height||600}}
+function applyCam(){W.setAttribute("transform","translate("+V.cam.x+" "+V.cam.y+") scale("+V.cam.k+")")}
+function fit(){const{w,h}=size(),[lw,ld]=V.doc.land.size;const k=Math.min(w/(lw+80),h/(ld+80));V.cam={k,x:w/2,y:h/2};applyCam();draw()}
+function toWorld(cx,cy){const r=svg.getBoundingClientRect();return[(cx-r.left-V.cam.x)/V.cam.k,(cy-r.top-V.cam.y)/V.cam.k]}
+function centre(){const{w,h}=size();return toWorld(svg.getBoundingClientRect().left+w/2,svg.getBoundingClientRect().top+h/2).map(v=>Math.round(v))}
+
+/* ---------- drawing ---------- */
+const pts=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+function glyph(kind,col){
+  switch(kind){
+    case"windmill":return`<path d="M0 -9L2 0L9 0L0 2L-2 9L-2 0L-9 -2Z" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
+    case"rock_arch":return`<path d="M-8 6V-1A8 8 0 0 1 8 -1V6H4V-1A4 4 0 0 0 -4 -1V6Z" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
+    case"ruin":return`<path d="M-8 6V-6H-3V0H0V-4H3V2H8V6Z" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
+    case"lone_tree":return`<circle cx="0" cy="-3" r="6" fill="${col}" stroke="#fff" stroke-width="1.2"/><rect x="-1.2" y="2" width="2.4" height="6" fill="#5b3a1e"/>`;
+    case"shrine":return`<path d="M-8 -6H8V-3H-8ZM-5 -3H-3V7H-5ZM3 -3H5V7H3Z" fill="${col}" stroke="#fff" stroke-width="1"/>`;
+    default:return`<rect x="-1.2" y="-8" width="2.4" height="16" fill="${col}"/><path d="M-1 -8H8L10 -5L8 -2H-1Z" fill="${col}" stroke="#fff" stroke-width="1"/>`;
+  }
+}
+function draw(){
+  const D=V.doc,k=V.cam.k,u=1/k,sel=V.sel;let s="";
+  const isSel=(t,id,i)=>sel&&sel.t===t&&sel.id===id&&(i===undefined||sel.i===i);
+  // land and water
+  s+=`<polygon data-t="land" points="${pts(D.land.outline)}" fill="#dbe8bd" stroke="${isSel("land")?"#e5822a":"#7a9a5a"}" stroke-width="${isSel("land")?3:2}" vector-effect="non-scaling-stroke"/>`;
+  if(V.layers.biomes)D.biomes.forEach(b=>{const on=isSel("biome",b.id);
+    s+=`<circle data-t="biome" data-id="${b.id}" cx="${b.p[0]}" cy="${b.p[1]}" r="${b.r}" fill="${on?"#e5822a":"#a87b3a"}" fill-opacity="${on?.1:.05}" stroke="${on?"#e5822a":"#a87b3a"}" stroke-dasharray="6 5" stroke-width="${on?2:1.2}" vector-effect="non-scaling-stroke" ${on?"":'pointer-events="stroke"'}/>`;
+    s+=`<text x="${b.p[0]}" y="${b.p[1]+b.r*.5}" font-size="${11*u}" text-anchor="middle" fill="#8a6a2a" opacity=".8">${esc(b.name)}</text>`});
+  D.land.water.forEach(w=>{s+=`<polygon data-t="water" data-id="${w.id}" points="${pts(w.poly)}" fill="#7ab0c8" stroke="${isSel("water",w.id)?"#e5822a":"#4f8aa6"}" stroke-width="${isSel("water",w.id)?3:1.5}" vector-effect="non-scaling-stroke"/>`;
+    s+=`<text x="${w.poly[0][0]}" y="${w.poly[0][1]-4*u}" font-size="${10*u}" fill="#2d607a">${esc(w.name)}</text>`});
+  // roads: band, line
+  D.roads.forEach(r=>{
+    if(r.half&&V.layers.band){const L=[],R=[];r.pts.forEach((p,i)=>{const a=r.pts[Math.max(i-1,0)],b=r.pts[Math.min(i+1,r.pts.length-1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;L.push([p[0]-dz/l*r.half[i],p[1]+dx/l*r.half[i]]);R.push([p[0]+dz/l*r.half[i],p[1]-dx/l*r.half[i]])});
+      s+=`<polygon points="${pts(L.concat(R.reverse()))}" fill="#ffffff" fill-opacity=".28" stroke="${ST_COL[r.stretch]}" stroke-opacity=".35" stroke-dasharray="3 4" stroke-width="1" vector-effect="non-scaling-stroke" pointer-events="none"/>`}
+    const col=r.kind==="spur"?"#a58a70":ST_COL[r.stretch]||"#b4683a",on=r.kind==="route"&&(isSel("stretch",r.stretch));
+    s+=`<polyline ${r.kind==="route"?`data-t="road" data-id="${r.stretch}"`:""} points="${pts(r.pts)}" fill="none" stroke="${on?"#e5822a":col}" stroke-width="${r.kind==="spur"?3:4}" stroke-dasharray="${r.kind==="spur"?"6 5":""}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if(r.kind==="route")s+=`<polyline data-t="road" data-id="${r.stretch}" points="${pts(r.pts)}" fill="none" stroke="transparent" stroke-width="16" vector-effect="non-scaling-stroke"/>`;
+  });
+  // stretch labels
+  D.stretches.forEach(st=>{const r=D.roads.find(x=>x.id==="road_"+st.id),m=r.pts[Math.floor(r.pts.length/2)];
+    s+=`<text x="${m[0]}" y="${m[1]-14*u}" font-size="${12*u}" font-weight="700" text-anchor="middle" fill="${ST_COL[st.id]}" stroke="#fff" stroke-width="${3*u}" paint-order="stroke">${esc(st.id)} · roll ${st.roll||0}</text>`});
+  // free bends
+  D.stretches.forEach(st=>st.path.forEach((n,i)=>{if(!n.p)return;const on=isSel("node",st.id,i);
+    s+=`<g transform="translate(${n.p[0]} ${n.p[1]}) scale(${u})" data-t="node" data-id="${st.id}" data-i="${i}"><circle r="10" fill="transparent"/><rect x="-4" y="-4" width="8" height="8" transform="rotate(45)" fill="#fff" stroke="${on?"#e5822a":ST_COL[st.id]}" stroke-width="2"/></g>`}));
+  // chokepoints
+  D.chokepoints.forEach(c=>{const on=isSel("choke",c.id);
+    s+=`<g transform="translate(${c.p[0]} ${c.p[1]}) scale(${u})" data-t="choke" data-id="${c.id}"><circle r="12" fill="transparent"/><circle r="7" fill="#ffd23f" stroke="${on?"#e5822a":"#222"}" stroke-width="${on?3:1.5}"/><text x="10" y="-8" font-size="12" font-weight="700" fill="#222" stroke="#fff" stroke-width="3" paint-order="stroke">${c.id}</text></g>`});
+  // regions and gates
+  D.regions.forEach(r=>{const on=isSel("region",r.id);
+    s+=`<circle cx="${r.p[0]}" cy="${r.p[1]}" r="${r.radius}" fill="none" stroke="#c0392b" stroke-opacity=".5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+    s+=`<g transform="translate(${r.p[0]} ${r.p[1]}) scale(${u})" data-t="region" data-id="${r.id}"><circle r="14" fill="#d9534f" stroke="${on?"#e5822a":"#7a1f1a"}" stroke-width="${on?3.5:2}"/><path d="M-6 3L0 -6L6 3Z" fill="#fff"/><text y="-20" font-size="14" font-weight="700" text-anchor="middle" fill="#3a1410" stroke="#fff" stroke-width="3.5" paint-order="stroke">${esc(r.name)}</text></g>`;
+    ["main","second"].forEach(g=>{const p=r.gatePos[g];
+      s+=`<g transform="translate(${p[0]} ${p[1]}) scale(${u})" data-t="gate" data-id="${r.id}" data-g="${g}"><circle r="10" fill="transparent"/><circle r="5" fill="${g==="main"?"#7a1f1a":"#fff"}" stroke="#7a1f1a" stroke-width="2"/></g>`})});
+  // side spots
+  D.sideSpots.forEach(sp=>{const on=isSel("spot",sp.id);
+    s+=`<g transform="translate(${sp.p[0]} ${sp.p[1]}) scale(${u})" data-t="spot" data-id="${sp.id}"><circle r="12" fill="transparent"/><path d="M0 -10L3 -3L10 -3L4.5 2L6.5 9L0 5L-6.5 9L-4.5 2L-10 -3L-3 -3Z" fill="${SPOT_COL[sp.kind]||"#777"}" stroke="${on?"#e5822a":"#fff"}" stroke-width="${on?3:1.5}"/><text x="11" y="4" font-size="11" fill="#222" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(sp.name||sp.kind)}</text></g>`});
+  // landmarks
+  if(V.layers.lm)D.landmarks.forEach(l=>{const on=isSel("lm",l.id),col=KIND_COL[l.kind]||"#555";
+    s+=`<g transform="translate(${l.p[0]} ${l.p[1]}) scale(${u})" data-t="lm" data-id="${l.id}" opacity="${l.pinned?1:.78}"><circle r="12" fill="${on?"#fff":"transparent"}" fill-opacity=".7" stroke="${on?"#e5822a":"none"}" stroke-width="2"/>${glyph(l.kind,col)}${l.pinned?`<circle cx="9" cy="-9" r="4.5" fill="#e5822a" stroke="#fff" stroke-width="1.2"/>`:""}</g>`});
+  // handles of the selected thing
+  if(sel){
+    if(sel.t==="biome"){const b=find(sel);if(b)s+=`<g transform="translate(${b.p[0]+b.r} ${b.p[1]}) scale(${u})" data-t="biomer" data-id="${b.id}"><rect x="-6" y="-6" width="12" height="12" fill="#e5822a" stroke="#fff" stroke-width="2"/></g>`}
+    if(sel.t==="land"||sel.t==="water"||sel.t==="vtx"){const id=sel.t==="vtx"?sel.id:sel.t==="land"?"land":sel.id,poly=polyOf(id);if(poly)poly.forEach((p,i)=>{
+      s+=`<g transform="translate(${p[0]} ${p[1]}) scale(${u})" data-t="vtx" data-id="${id}" data-i="${i}"><circle r="10" fill="transparent"/><circle r="5" fill="${sel.t==="vtx"&&sel.i===i?"#e5822a":"#fff"}" stroke="#333" stroke-width="1.5"/></g>`})}
+    if(sel.t==="region"){const r=find(sel);if(r)s+=`<circle cx="${r.p[0]}" cy="${r.p[1]}" r="${r.radius}" fill="#d9534f" fill-opacity=".12" stroke="#e5822a" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>`}
+  }
+  W.innerHTML=s;
+  $("#owUndo").disabled=!V.hist.length;$("#owRedo").disabled=!V.fut.length;
+}
+
+/* ---------- side panel ---------- */
+const num=(id,label,val,step,min)=>`<label>${label}<input type="number" id="${id}" value="${val}" step="${step||1}" ${min!=null?`min="${min}"`:""}></label>`;
+function panel(){
+  const D=V.doc,s=V.sel,o=s&&find(s);let h="";
+  const bind=[];
+  const add=(id,fn)=>bind.push([id,fn]);
+  if(!s||!o){
+    const pinned=D.landmarks.filter(l=>l.pinned).length;
+    h+=`<h3>Overworld layout</h3><p class="hint">Top-down, north up, metres. Drag regions, their gates (the dots on the ring: filled is the main road), the eleven chokepoints and side spots. Double-click a road to add a bend. Landmarks are rolled from a seed per stretch: Reroll replaces the loose ones; drag one, or press P, to pin it so a reroll keeps it. Godot reads the same layout and rolls the grass and trees itself.</p>`;
+    h+=`<p>${D.regions.length} regions · ${D.chokepoints.length} chokepoints · ${D.sideSpots.length} side spots · ${D.landmarks.length} landmarks (${pinned} pinned)</p>`;
+    h+=V.problems.length?`<p class="bad"><b>${V.problems.length} problem${V.problems.length>1?"s":""}</b></p>`+V.problems.map(p=>`<div class="bad">${esc(p)}</div>`).join(""):`<p class="good">Layout checks out.</p>`;
+    h+=`<hr><div class="row"><button class="ob" id="owDl">Download overworld.json</button><button class="ob" id="owCopy">Copy JSON</button><button class="ob" id="owImp">Import…</button><button class="ob" id="owReset">Reset to default</button></div><p class="hint" id="owMsg">Save the file as tools/map_board/specs/overworld.json, or tell a thread to read it from the board database (collection overworld, document main).</p>`;
+  }else{
+    const back=`<div class="row"><button class="ob" id="owNone">Back</button></div>`;
+    if(s.t==="region"){h+=`<h3>${esc(o.name)} <small>(${o.chain})</small></h3>`+num("fRad","Footprint radius (m)",o.radius,1,8)+num("fG1","Main gate angle",o.gates.main,5)+num("fG2","Second gate angle",o.gates.second,5)+num("fSp","Unused-gate road (m)",o.spurLength||60,5,10)+`<p class="hint">Gate angles are compass degrees: 0 north, 90 east. Pip first arrives by the main road.</p>`;
+      add("fRad",v=>o.radius=Math.max(8,v));add("fG1",v=>o.gates.main=((v%360)+360)%360);add("fG2",v=>o.gates.second=((v%360)+360)%360);add("fSp",v=>o.spurLength=Math.max(10,v))}
+    else if(s.t==="choke"){h+=`<h3>${o.id} · ${esc(o.name)}</h3>`+num("fHalf","Walkable half width (m)",o.half,2,4)+num("fX","x",o.p[0],1)+num("fZ","z",o.p[1],1)+`<p class="hint">The road narrows to this width here and opens up again over 70 m.</p>`;
+      add("fHalf",v=>o.half=Math.max(4,v));add("fX",v=>o.p[0]=v);add("fZ",v=>o.p[1]=v)}
+    else if(s.t==="node"){h+=`<h3>Road bend (stretch ${s.id})</h3>`+num("fX","x",o.p[0],1)+num("fZ","z",o.p[1],1)+`<div class="row"><button class="ob" id="owDel">Delete bend</button></div>`;add("fX",v=>o.p[0]=v);add("fZ",v=>o.p[1]=v)}
+    else if(s.t==="lm"){h+=`<h3>${esc(o.kind)} <small>${o.id}</small></h3><label>Kind<select id="fKind">${OW.DEFAULT_RULES.map(r=>`<option ${r.kind===o.kind?"selected":""}>${r.kind}</option>`).join("")}</select></label>`+num("fYaw","Yaw (deg)",o.yaw,5)+num("fSc","Scale",o.scale,.1,.2)+num("fX","x",o.p[0],1)+num("fZ","z",o.p[1],1)+`<label>Pinned<input type="checkbox" id="fPin" ${o.pinned?"checked":""}></label><p class="hint">A pinned landmark stays put through every reroll. Dragging one pins it. Stretch ${o.stretch}.</p><div class="row"><button class="ob" id="owDel">Delete</button></div>`;
+      add("fKind",v=>o.kind=v,true);add("fYaw",v=>o.yaw=((Math.round(v)%360)+360)%360);add("fSc",v=>o.scale=Math.max(.2,v));add("fX",v=>{o.p[0]=v;o.pinned=true});add("fZ",v=>{o.p[1]=v;o.pinned=true});add("fPin",v=>o.pinned=!!v,true)}
+    else if(s.t==="spot"){h+=`<h3>Side spot <small>${o.id}</small></h3><label>Name<input type="text" id="fName" value="${esc(o.name)}"></label><label>Kind<select id="fKind">${["lore","loot","fun","folk","challenge","vista"].map(k=>`<option ${k===o.kind?"selected":""}>${k}</option>`).join("")}</select></label><label>Stretch<select id="fStr">${D.stretches.map(x=>`<option ${x.id===o.stretch?"selected":""}>${x.id}</option>`).join("")}</select></label>`+num("fX","x",o.p[0],1)+num("fZ","z",o.p[1],1)+`<div class="row"><button class="ob" id="owDel">Delete</button></div>`;
+      add("fName",v=>o.name=v,true);add("fKind",v=>o.kind=v,true);add("fStr",v=>o.stretch=v,true);add("fX",v=>o.p[0]=v);add("fZ",v=>o.p[1]=v)}
+    else if(s.t==="biome"){h+=`<h3>${esc(o.name)}</h3>`+num("fR","Radius (m)",o.r,10,30)+["trees","grass","rocks","reeds"].map(k=>num("fS"+k,"Scatter: "+k+" per 1000 m²",o.scatter[k],1,0)).join("")+`<p class="hint">${o.region?"Wears "+esc(o.region)+"'s look. ":"A travelling biome between regions. "}Weights blend by distance; drag the square to resize. Scatter numbers are a starting density for Godot.</p>`;
+      add("fR",v=>o.r=Math.max(30,v));["trees","grass","rocks","reeds"].forEach(k=>add("fS"+k,v=>o.scatter[k]=Math.max(0,v)))}
+    else if(s.t==="stretch"){const lmN=D.landmarks.filter(l=>l.stretch===o.id),road=D.roads.find(r=>r.id==="road_"+o.id);
+      h+=`<h3>Stretch ${o.id}: ${esc(o.name)}</h3><p>Road ${road.len} m · ${Math.round(road.len/5.5)} s at a walk · ${lmN.length} landmarks (${lmN.filter(l=>l.pinned).length} pinned)</p>`+num("fBand","Open walkable half width (m)",o.band,5,20)+num("fSeed","Scatter seed (Godot)",o.scatterSeed,1)+`<div class="row"><button class="ob" id="owRoll">Reroll landmarks (roll ${o.roll||0} → ${(o.roll||0)+1})</button><button class="ob" id="owSeed">New scatter seed</button></div><p class="hint">Double-click the road to add a bend; drag chokepoints and bends to reshape it.</p>`;
+      add("fBand",v=>o.band=Math.max(20,v));add("fSeed",v=>o.scatterSeed=Math.round(v))}
+    else if(s.t==="land"){h+=`<h3>Land outline</h3><p class="hint">Drag the dots to reshape the coast. Double-click an edge to add a point. Select a point and press Delete to remove it. Nothing is placed outside it or in a pond.</p>`}
+    else if(s.t==="water"){h+=`<h3>${esc(o.name)}</h3><label>Name<input type="text" id="fName" value="${esc(o.name)}"></label><p class="hint">Drag the dots to reshape the pond. Double-click an edge to add a point.</p><div class="row"><button class="ob" id="owDel">Delete pond</button></div>`;add("fName",v=>o.name=v,true)}
+    else if(s.t==="vtx"){h+=`<h3>Outline point ${s.i+1}</h3><div class="row"><button class="ob" id="owDel">Delete point</button></div>`}
+    h+=back;
+  }
+  side.innerHTML=h;
+  bind.forEach(([id,fn,raw])=>{const e=$("#"+id);if(!e)return;e.onchange=()=>{push();fn(e.type==="checkbox"?e.checked:raw?e.value:parseFloat(e.value)||0);changed(true)}});
+  const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
+  on("owNone",()=>{V.sel=null;draw();panel()});on("owDel",delSel);
+  on("owRoll",()=>reroll(s.id));on("owSeed",()=>{push();find(s).scatterSeed=Math.floor(1000+Math.random()*9000);changed(false)});
+  on("owDl",download);on("owCopy",copyJson);on("owImp",()=>$("#owFile").click());on("owReset",()=>{push();setDoc(OW.defaults());V.sel=null;changed(false);fit();msg("Reset to the default layout. Undo brings yours back.")});
+}
+function msg(t){const e=$("#owMsg");if(e)e.textContent=t;else stat(t)}
+
+/* ---------- actions ---------- */
+function reroll(id){push();const r=OW.roll(V.doc,id,true);changed(false);stat("Stretch "+id+" rolled: "+r.placed+" new landmarks"+(r.short.length?", short on "+r.short.join(", "):""))}
+function rerollAll(){push();let n=0,short=[];V.doc.stretches.forEach(st=>{const r=OW.roll(V.doc,st.id,true);n+=r.placed;short=short.concat(r.short)});changed(false);stat("Rolled every stretch: "+n+" new landmarks"+(short.length?", short on "+short.join(", "):""))}
+function nid(prefix,list){let i=1;while(list.some(x=>x.id===prefix+"_"+i))i++;return prefix+"_"+i}
+function nearestStretch(p){let best=null;V.doc.roads.forEach(r=>{if(r.kind!=="route")return;const q=OW.onRoad(r,p);if(!best||q.d<best.d)best={d:q.d,id:r.stretch}});return best?best.id:"A"}
+function addLm(){push();const p=centre(),k=$("#owKind").value,st=nearestStretch(p);const l={id:nid(k+"_hand",V.doc.landmarks),kind:k,p,yaw:0,scale:1,stretch:st,pinned:true};V.doc.landmarks.push(l);V.sel={t:"lm",id:l.id};changed(false)}
+function addSpot(){push();const p=centre(),k=$("#owSpotKind").value;const sp={id:nid("spot",V.doc.sideSpots),name:"New "+k+" spot",kind:k,p,stretch:nearestStretch(p)};V.doc.sideSpots.push(sp);V.sel={t:"spot",id:sp.id};changed(false)}
+function addPond(){push();const c=centre(),r=25;const w={id:nid("pond",V.doc.land.water),name:"Pond",poly:[0,1,2,3,4,5].map(i=>[c[0]+Math.round(r*Math.cos(i*Math.PI/3)),c[1]+Math.round(r*Math.sin(i*Math.PI/3))])};V.doc.land.water.push(w);V.sel={t:"water",id:w.id};changed(false)}
+function delSel(){const s=V.sel,D=V.doc;if(!s)return;
+  if(s.t==="lm"){push();D.landmarks=D.landmarks.filter(l=>l.id!==s.id)}
+  else if(s.t==="spot"){push();D.sideSpots=D.sideSpots.filter(l=>l.id!==s.id)}
+  else if(s.t==="water"){push();D.land.water=D.land.water.filter(l=>l.id!==s.id)}
+  else if(s.t==="node"){push();D.stretches.find(x=>x.id===s.id).path.splice(s.i,1)}
+  else if(s.t==="vtx"){const poly=polyOf(s.id);if(!poly||poly.length<=3){stat("A shape needs at least three points");return}push();poly.splice(s.i,1)}
+  else return;
+  V.sel=null;changed(true)}
+function togglePin(){const s=V.sel;if(!s||s.t!=="lm")return;push();const l=find(s);l.pinned=!l.pinned;changed(false)}
+function exportDoc(){const d=clone(V.doc);OW.bake(d);return JSON.stringify(d,null,1)+"\n"}
+async function download(){const txt=exportDoc(),name="overworld.json";
+  try{if(typeof claude!=="undefined"){const dl=await claude.use("downloads");if(dl){await dl.save({filename:name,data:txt});msg("Saved "+name+".");return}}}catch(e){if(e&&e.code==="declined"){msg("Save cancelled.");return}}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg("Saved as "+name+" (check your downloads).")}catch(e){msg("The download did not start. Use Copy JSON.")}}
+async function copyJson(){const txt=exportDoc();try{await navigator.clipboard.writeText(txt);msg("Copied "+Math.round(txt.length/1024)+" KB of JSON.")}catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");msg("Copied.")}catch(x){msg("Copy was blocked. Use Download.")}t.remove()}}
+$("#owFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!==OW.FORMAT)throw 0;push();setDoc(d);V.sel=null;changed(false);fit();msg("Imported "+f.name+".")}catch(x){msg("That is not an overworld.json file.")}e.target.value=""};
+
+/* ---------- pointer ---------- */
+const hit=e=>{const el=e.type==="dblclick"?document.elementFromPoint(e.clientX,e.clientY):e.target,t=el&&el.closest&&el.closest("[data-t]");return t?{t:t.dataset.t,id:t.dataset.id,i:t.dataset.i!==undefined?+t.dataset.i:undefined,g:t.dataset.g}:null};
+const rnd=v=>Math.round(v*10)/10;
+svg.addEventListener("pointerdown",e=>{
+  if(e.button!==0&&e.button!==1)return;
+  const h=hit(e),w=toWorld(e.clientX,e.clientY);svg.setPointerCapture(e.pointerId);
+  // the board redraws on every press, so the browser never sees a double-click: spot it here
+  const now=performance.now(),ld=V.lastDown;V.lastDown={t:now,x:e.clientX,y:e.clientY,k:h&&h.t+(h.id||"")+(h.i===undefined?"":h.i)};
+  if(ld&&now-ld.t<420&&Math.hypot(e.clientX-ld.x,e.clientY-ld.y)<6&&ld.k===V.lastDown.k){V.lastDown=null;V.drag=null;dbl(h,w);return}
+  if(!h||h.t==="land"){
+    V.drag={kind:"pan",x:e.clientX,y:e.clientY,cam:{...V.cam},moved:false,hit:h};svg.classList.add("pan");return}
+  let sel=null;
+  if(h.t==="gate")sel={t:"region",id:h.id};else if(h.t==="biomer")sel={t:"biome",id:h.id};else if(h.t==="road")sel={t:"stretch",id:h.id};else sel={t:h.t,id:h.id,i:h.i};
+  if(h.t==="vtx")sel={t:"vtx",id:h.id,i:h.i};
+  V.sel=sel;V.drag={kind:h.t,h,start:w,pushed:false,moved:false,x:e.clientX,y:e.clientY};draw();panel()});
+function begin(){if(V.drag&&!V.drag.pushed){push();V.drag.pushed=true}}
+window.addEventListener("pointermove",e=>{const d=V.drag;if(!d)return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>3)d.moved=true;
+  if(d.kind==="pan"){V.cam.x=d.cam.x+(e.clientX-d.x);V.cam.y=d.cam.y+(e.clientY-d.y);applyCam();return}
+  if(!d.moved)return;
+  const w=toWorld(e.clientX,e.clientY),D=V.doc,h=d.h,o=find(V.sel||{t:""});
+  begin();
+  switch(d.kind){
+    case"region":{const r=find({t:"region",id:h.id});r.p=[rnd(w[0]),rnd(w[1])];break}
+    case"gate":{const r=find({t:"region",id:h.id});r.gates[h.g]=Math.round((Math.atan2(w[0]-r.p[0],-(w[1]-r.p[1]))*180/Math.PI+360)%360/5)*5%360;break}
+    case"choke":{find({t:"choke",id:h.id}).p=[rnd(w[0]),rnd(w[1])];break}
+    case"node":{find({t:"node",id:h.id,i:h.i}).p=[rnd(w[0]),rnd(w[1])];break}
+    case"lm":{const l=find({t:"lm",id:h.id});l.p=[rnd(w[0]),rnd(w[1])];l.pinned=true;l.stretch=nearestStretch(l.p);break}
+    case"spot":{const sp=find({t:"spot",id:h.id});sp.p=[rnd(w[0]),rnd(w[1])];break}
+    case"biome":{find({t:"biome",id:h.id}).p=[Math.round(w[0]),Math.round(w[1])];break}
+    case"biomer":{const b=find({t:"biome",id:h.id});b.r=Math.max(30,Math.round(OW.dist(w,b.p)/10)*10);break}
+    case"vtx":{const poly=polyOf(h.id);poly[h.i]=[Math.round(w[0]),Math.round(w[1])];break}
+  }
+  OW.bake(D);draw();
+  if(d.kind==="biomer"||d.kind==="gate")panel()});
+window.addEventListener("pointerup",e=>{const d=V.drag;if(!d)return;V.drag=null;svg.classList.remove("pan");
+  if(d.kind==="pan"){if(!d.moved){V.sel=d.hit&&d.hit.t==="land"?{t:"land"}:null;draw();panel()}return}
+  if(d.moved)changed(false);else panel()});
+function dbl(h,w){
+  if(!h)return;
+  if(h.t==="road"){ // add a bend where the click fell, in path order
+    const st=V.doc.stretches.find(x=>x.id===h.id),road=V.doc.roads.find(r=>r.id==="road_"+h.id),q=OW.onRoad(road,w);
+    let at=0;st.path.forEach((n,i)=>{const p=n.ref?OW.chokeOf(V.doc,n.ref).p:n.p;if(OW.onRoad(road,p).s<=q.s+.5)at=i+1});
+    push();st.path.splice(at,0,{p:[rnd(q.p[0]),rnd(q.p[1])]});V.sel={t:"node",id:h.id,i:at};changed(true);return}
+  if(h.t==="node"){V.sel={t:"node",id:h.id,i:h.i};delSel();return}
+  if(h.t==="land"||h.t==="water"||h.t==="vtx"){
+    const id=h.t==="land"?"land":h.id,poly=polyOf(id),s=V.sel;if(!poly||!s||!(s.t==="vtx"?s.id===id:(s.t==="land"?"land":s.id)===id))return;
+    let best=0,bd=1e9;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((w[0]-a[0])*dx+(w[1]-a[1])*dz)/l2)),d=Math.hypot(w[0]-a[0]-t*dx,w[1]-a[1]-t*dz);if(d<bd){bd=d;best=i}}
+    if(bd>14/V.cam.k)return;
+    push();poly.splice(best+1,0,[Math.round(w[0]),Math.round(w[1])]);V.sel={t:"vtx",id,i:best+1};changed(false)}}
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=Math.exp(-e.deltaY*.0015),k=Math.max(.2,Math.min(8,V.cam.k*f));
+  V.cam.x=mx-(mx-V.cam.x)*(k/V.cam.k);V.cam.y=my-(my-V.cam.y)*(k/V.cam.k);V.cam.k=k;applyCam();draw()},{passive:false});
+
+/* ---------- buttons and keys ---------- */
+const layerBtn=(id,key)=>{$(id).onclick=()=>{V.layers[key]=!V.layers[key];$(id).classList.toggle("on",V.layers[key]);draw()}};
+layerBtn("#owLBiomes","biomes");layerBtn("#owLBand","band");layerBtn("#owLLm","lm");
+$("#owA").onclick=()=>reroll("A");$("#owB").onclick=()=>reroll("B");$("#owC").onclick=()=>reroll("C");$("#owAll").onclick=rerollAll;
+$("#owAddLm").onclick=addLm;$("#owAddSpot").onclick=addSpot;$("#owAddPond").onclick=addPond;$("#owFit").onclick=fit;
+$("#owUndo").onclick=undo;$("#owRedo").onclick=redo;$("#owClose").onclick=close;
+function open(){$("#ow").classList.add("on");if(!V.doc)load();requestAnimationFrame(()=>{fit();panel();stat(V.updated?"":"Default layout")})}
+function close(){$("#ow").classList.remove("on")}
+document.addEventListener("keydown",e=>{
+  if(!$("#ow").classList.contains("on"))return;
+  e.stopPropagation();
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName);
+  if(e.key==="Escape"&&!typing){if(V.sel){V.sel=null;draw();panel()}else close();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return}
+  if(typing)return;
+  if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();delSel()}
+  else if(e.key==="p"||e.key==="P")togglePin();
+  else if(e.key==="0")fit();
+},true);
+$("#bOver").onclick=open;
+window.OWV={open,close,state:V,fit,reroll,rerollAll,addLm,addSpot,undo,redo,exportDoc,toWorld,draw,panel,delSel,togglePin};
+})();
+</script>
+<!-- OVERWORLD-END -->
 </body>
 </html>
