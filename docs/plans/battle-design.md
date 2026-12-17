@@ -31,7 +31,7 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
 - An Options setting for Active (time runs while choosing) versus Wait (default).
 
 ## 3. Growing stronger (**Picked 2026-12-17: light levels plus new farts**)
-- **Levels**: EXP from fights, a cap of about 15 across the game. A level adds health and gas, nothing else to manage. A player who never strays off the road is still strong enough for every set piece, so nobody grinds; overworld fights and tails make the bosses easier, not possible.
+- **Levels**: EXP from fights, a cap of about 30 (par reaches about 14 at the general; the rest is for grinders, section 8). A level adds health and gas, nothing else to manage. A player who never strays off the road is still strong enough for every set piece, so nobody grinds; overworld fights and tails make the bosses easier, not possible.
 - **Farts come from the story**, one or two per region, tied to its mechanic, plus Firefly's new move:
   | Where | Pip learns | Firefly learns |
   |---|---|---|
@@ -77,8 +77,13 @@ Every fart is a little performance, and the cloud depends on how well the player
 The usual JRPG recipe, for the user to correct:
 - **Par level per area**: the level a player who only follows the story reaches by each region and set piece (about 3 in Wickwater rising to about 14 at the general). Every foe's health, damage and speed come from one formula keyed to its area's par level, not tuned by hand.
 - **Target fight lengths at par**: a normal fight ends in 2 or 3 of Pip's turns; Pip survives 6 to 8 normal hits; a set piece lasts 3 to 5 minutes and can be lost by playing badly. Tune these counts, not raw numbers.
-- **EXP that fades when ahead**: a foe's EXP shrinks the further Pip's level is above its own, so optional fights help a little and grinding stops paying, and the game never turns trivial.
+- **EXP that fades when ahead, gently**: a foe's EXP shrinks the further Pip is above it, but never to nothing, so grinding always moves the bar.
 - **A simulator**: a headless script plays each fight thousands of times at par level with a plain strategy (Good taps, sensible feeding) and reports win rate and length. Targets: normal fights about 99% wins, set pieces about 70 to 85%. Perfect taps are the skill edge on top.
+- **Grinding beyond par** (**Picked 2026-12-17: steamroll normals, bosses scale half**). Christine likes to grind one area far past what's needed, to feel powerful, so grinding must show:
+  - Normal foes never scale. Well below Pip they cower or run on sight, and a fight against foes far below him can end at once with a "Pip's too mighty" win (EarthBound style).
+  - Set pieces and bosses rise by half the gap between Pip's level and their par: ten levels over par meets a boss five levels up. Over-levelling always helps, but never makes a boss a walkover.
+  - Rewards only grinders reach: new fart-cloud colours at level milestones, a secret over-the-top fart at a high level, and the optional lair foes (overworld side spots) tuned for an over-levelled Pip.
+  - The simulator also checks a "grinder" player at par +10 and par +20.
 - **Difficulty setting**: Story / Normal / Hard in Options, scaling foes' damage and health, changeable any time. It matters more because losing is a classic game over.
 
 ## Splitting the build (after the picks)
