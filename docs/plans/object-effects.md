@@ -17,6 +17,8 @@ The idea: SAM 3 already cuts a painted scene into typed masks (tree, lantern, wa
 
 The older `motion-survey.md` reaches the same ranking (lanterns first) and already covers Flow clips for big water; this plan is the cheap per-mask layer under that.
 
+How to use it in a screen: `docs/recipes/object-effects.md` (`scripts/object_fx_layer.gd`, one node per kind).
+
 ## What was built
 - `scripts/object_fx.gdshader`: one shader, five effects picked by `effect` (0 water, 1 foliage, 2 lantern, 3 cloth, 4 grass), each with `amp`, `speed`, `scale`, `glint`, `strength`; lantern also takes `pulse` (0 to 1 from a clock) and a `halo` texture.
 - Use: put a Sprite2D with the painting's own texture over the painting, give it a material with `effect` and that kind's `mask`. Where the mask is 0 it is transparent, so the painting underneath stays untouched.
