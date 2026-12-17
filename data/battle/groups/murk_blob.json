@@ -1,0 +1,7 @@
+{
+ "name": "Murk blob",
+ "foes": [
+  "murk_blob"
+ ],
+ "can_run": true
+}

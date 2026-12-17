@@ -1,0 +1,10 @@
+{
+ "name": "Wraith and two blobs",
+ "foes": [
+  "murk_blob",
+  "murk_wraith",
+  "murk_blob"
+ ],
+ "can_run": false,
+ "intro": "Murk closes in from all sides. There's no slipping away from this lot!"
+}

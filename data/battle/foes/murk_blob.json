@@ -1,0 +1,87 @@
+{
+ "name": "Murk blob",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+ },
+ "size": {
+  "height": 1.0,
+  "scale": 1.45,
+  "frame": 400
+ },
+ "hp": 180,
+ "atb": 4.6,
+ "atb_angry": 3.4,
+ "angry_at": 0.45,
+ "sleep_resist": 0.2,
+ "moves": [
+  {
+   "name": "Sludge slam",
+   "dmg": [
+    10,
+    14
+   ],
+   "hit": 0.9,
+   "weight": 0.52,
+   "angry_weight": 0.36,
+   "kind": "lunge",
+   "reach": 160
+  },
+  {
+   "name": "Murk spit",
+   "dmg": [
+    6,
+    9
+   ],
+   "hit": 0.9,
+   "weight": 0.32,
+   "angry_weight": 0.32,
+   "kind": "spit",
+   "reach": 60,
+   "effect": "murky",
+   "chance": 1.0
+  },
+  {
+   "name": "Swell",
+   "dmg": [
+    0,
+    0
+   ],
+   "hit": 1.0,
+   "weight": 0.16,
+   "angry_weight": 0.32,
+   "kind": "swell",
+   "next": "Murk burst"
+  },
+  {
+   "name": "Murk burst",
+   "dmg": [
+    24,
+    30
+   ],
+   "hit": 1.0,
+   "weight": 0,
+   "kind": "lunge",
+   "reach": 220,
+   "big": true
+  }
+ ],
+ "rewards": {
+  "exp": 36,
+  "pebbles": 14,
+  "drops": [
+   [
+    "berry",
+    0.5
+   ],
+   [
+    "Murk bead",
+    1.0
+   ]
+  ]
+ },
+ "intro": "A murk blob oozes up out of the marsh!",
+ "blurb": "The spike's blob. Slams, spits, swells."
+}

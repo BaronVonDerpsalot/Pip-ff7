@@ -1,0 +1,67 @@
+{
+ "name": "Stilt-licker",
+ "tags": [],
+ "look": {
+  "model": "res://assets/creatures/stilt_licker/stilt_licker_live.glb"
+ },
+ "size": {
+  "height": 0.65,
+  "scale": 1.5,
+  "frame": 400
+ },
+ "hp": 80,
+ "atb": 2.3,
+ "atb_angry": 1.8,
+ "angry_at": 0.4,
+ "sleep_resist": 0.1,
+ "moves": [
+  {
+   "name": "Nibble",
+   "dmg": [
+    5,
+    8
+   ],
+   "hit": 0.92,
+   "weight": 5,
+   "kind": "lunge"
+  },
+  {
+   "name": "Long lick",
+   "dmg": [
+    3,
+    5
+   ],
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "lunge",
+   "effect": "gas",
+   "chance": 1.0
+  },
+  {
+   "name": "Sucker hop",
+   "dmg": [
+    8,
+    11
+   ],
+   "hit": 0.7,
+   "weight": 2,
+   "kind": "lunge"
+  }
+ ],
+ "rewards": {
+  "exp": 20,
+  "pebbles": 9,
+  "drops": [
+   [
+    "fizz",
+    0.4
+   ],
+   [
+    "Gnawed splinter",
+    0.8
+   ]
+  ]
+ },
+ "intro": "A stilt-licker skitters out, tongue first!",
+ "blurb": "Small and quick. Licks the gas right off Pip."
+}

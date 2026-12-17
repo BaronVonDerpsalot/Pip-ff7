@@ -1,0 +1,73 @@
+{
+ "name": "Murk brute",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "kit": "murk_brute"
+ },
+ "size": {
+  "height": 1.7,
+  "scale": 1.3,
+  "frame": 640
+ },
+ "hp": 240,
+ "atb": 6.2,
+ "atb_angry": 4.6,
+ "angry_at": 0.4,
+ "sleep_resist": 0.0,
+ "moves": [
+  {
+   "name": "Rock fist",
+   "dmg": [
+    16,
+    21
+   ],
+   "hit": 0.85,
+   "weight": 4,
+   "kind": "lunge",
+   "clip": "punch"
+  },
+  {
+   "name": "Boat bash",
+   "dmg": [
+    24,
+    30
+   ],
+   "hit": 0.6,
+   "weight": 2,
+   "angry_weight": 3,
+   "kind": "lunge",
+   "clip": "slash"
+  },
+  {
+   "name": "Bog belch",
+   "dmg": [
+    5,
+    8
+   ],
+   "hit": 1.0,
+   "weight": 3,
+   "kind": "cast",
+   "clip": "stomp",
+   "effect": "stinky",
+   "chance": 1.0
+  }
+ ],
+ "rewards": {
+  "exp": 110,
+  "pebbles": 40,
+  "drops": [
+   [
+    "berry",
+    0.8
+   ],
+   [
+    "Broken oar",
+    0.6
+   ]
+  ]
+ },
+ "intro": "A murk brute heaves itself up, rowing boat and all!",
+ "blurb": "Slow and huge. Hits like a falling tree. Sleeps like one too."
+}

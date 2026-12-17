@@ -1,0 +1,10 @@
+{
+ "name": "Blob and lickers",
+ "foes": [
+  "stilt_licker",
+  "murk_blob",
+  "stilt_licker"
+ ],
+ "can_run": true,
+ "intro": "A murk blob oozes up, and two stilt-lickers skitter out beside it!"
+}

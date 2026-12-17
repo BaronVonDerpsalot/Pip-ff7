@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "id": "berry",
+   "name": "Marsh berry",
+   "count": 3,
+   "heal": 30,
+   "help": "Restores 30 HP."
+  },
+  {
+   "id": "fizz",
+   "name": "Fizzy water",
+   "count": 2,
+   "gas": 15,
+   "help": "Restores 15 GP. Bubbly."
+  },
+  {
+   "id": "mint",
+   "name": "Pond mint",
+   "count": 1,
+   "cure": true,
+   "help": "Clears Stinky and Murky. Fresh!"
+  }
+ ]
+}

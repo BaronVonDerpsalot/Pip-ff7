@@ -1,0 +1,69 @@
+{
+ "farts": [
+  {
+   "id": "toot",
+   "name": "Toot",
+   "cost": 3,
+   "target": "one",
+   "effect": "damage",
+   "dmg": [
+    20,
+    26
+   ],
+   "learned": "start",
+   "help": "A sharp little blast. Murk hates fresh air."
+  },
+  {
+   "id": "stink",
+   "name": "Stink cloud",
+   "cost": 7,
+   "target": "one",
+   "effect": "stink",
+   "dmg": [
+    6,
+    9
+   ],
+   "learned": "start",
+   "help": "Leaves it Stinky: it loses health as time passes. Strong enough to break a spell."
+  },
+  {
+   "id": "squeak",
+   "name": "Squeaker",
+   "cost": 5,
+   "target": "one",
+   "effect": "squeak",
+   "dmg": [
+    4,
+    6
+   ],
+   "learned": "start",
+   "help": "A startling squeak. Knocks its time gauge back, and pops a swell."
+  },
+  {
+   "id": "bubble",
+   "name": "Bubble guff",
+   "cost": 6,
+   "target": "self",
+   "effect": "bubble",
+   "dmg": [
+    0,
+    0
+   ],
+   "learned": "start",
+   "help": "A bubble of gas around Pip. Halves the damage he takes for a while."
+  },
+  {
+   "id": "snooze",
+   "name": "Snoozer",
+   "cost": 6,
+   "target": "one",
+   "effect": "snooze",
+   "dmg": [
+    0,
+    0
+   ],
+   "learned": "start",
+   "help": "A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump."
+  }
+ ]
+}
