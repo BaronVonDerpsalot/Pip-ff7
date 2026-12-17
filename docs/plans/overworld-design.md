@@ -38,7 +38,7 @@ Where it lives, recommended: the map board gets an Overworld view (top-down, the
 
 Alternative: all in Godot, as an editor tool with Reroll and Pin buttons in the inspector, on the PC only.
 
-## 4. A look per region on the overworld
+## 4. A look per region on the overworld (**Picked 2026-12-17: biome and light follow the region**)
 The land around each region wears that region's look, and the stretches blend from one to the next across a border band, so walking the route is the same light journey as the regions:
 - **Around Wickwater**: meadows and reed marsh, festival leftovers on the road (lantern posts, bunting on fences), golden late afternoon.
 - **Stretch A to Tidesend**: marsh turning to tide flats; then cypress, still water, Spanish moss, low mist, hazy morning.
