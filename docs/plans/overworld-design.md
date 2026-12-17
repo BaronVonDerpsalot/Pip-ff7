@@ -10,7 +10,7 @@ Brainstorm of 2026-12-17, a proposal for the user to correct. Nothing here is de
 - Each region has its own default light: Wickwater golden late afternoon, Tidesend hazy morning, Tendwell high-summer noon, Lowmere overcast (2026-12-17).
 - What exists: `scenes/overworld_fancy.tscn` (the Rough run's default: a 360 m road through the four regions in a 96 m wide band, props scattered from a seed by rules per area in MultiMesh chunks, chase camera), `overworld_3d.tscn` and `world_map_test.tscn` (real Lake District heights on chunked meshes, curved horizon). Minigame mock-ups in `docs/minigames/` (stone skimming, frog duet, fart flight, mushroom snake, symbol sudoku).
 
-## 1. Size, camera and movement (the first unknown)
+## 1. Size, camera and movement (**Picked 2026-12-17: A, compact map, high camera**)
 | Option | What it is | Time between regions | Cost |
 |---|---|---|---|
 | **A. Compact map (recommended)** | FF7 scale: regions stand as small models Pip walks up to; the land is about 1.2 by 0.8 km; routes wind through three stretches with open pockets beside them | 1 to 3 minutes on foot, longer with side spots | Low to medium: the fancy overworld already does most of it |
