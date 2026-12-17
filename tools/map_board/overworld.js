@@ -3,7 +3,8 @@
    the browser (board.html embeds a copy between the OVERWORLD-LIB markers) and in Node:
      node tools/map_board/overworld.js gen   [out.json]   write the default layout (default specs/overworld.json)
      node tools/map_board/overworld.js check [file.json]  check a file (default specs/overworld.json); exit 1 on problems
-     node tools/map_board/overworld.js roll  <stretch> [file.json]   reroll a stretch's unpinned landmarks in place */
+     node tools/map_board/overworld.js roll  <stretch> [file.json]   reroll a stretch's unpinned landmarks in place
+     node tools/map_board/overworld.js embed             copy this file and overworld_view.html into board.html (embed-check compares) */
 (function (root) {
   "use strict";
   const FORMAT = "pip-overworld-v1";
@@ -303,7 +304,17 @@
       if (cmd === "gen") { const out = a || def; fs.writeFileSync(out, JSON.stringify(defaults(), null, 1) + "\n"); console.log("wrote " + out); }
       else if (cmd === "check") { const f = a || def, doc = JSON.parse(fs.readFileSync(f, "utf8")), bad = validate(doc); bad.forEach(x => console.log("PROBLEM: " + x)); console.log(bad.length ? bad.length + " problem(s)" : "OK: " + doc.regions.length + " regions, " + doc.chokepoints.length + " chokepoints, " + (doc.sideSpots || []).length + " side spots, " + (doc.landmarks || []).length + " landmarks, " + doc.roads.length + " roads"); process.exit(bad.length ? 1 : 0); }
       else if (cmd === "roll") { const f = b || def, doc = JSON.parse(fs.readFileSync(f, "utf8")); const r = roll(doc, a, true); fs.writeFileSync(f, JSON.stringify(doc, null, 1) + "\n"); console.log("rolled " + a + ": " + r.placed + " placed" + (r.short.length ? ", short on " + r.short.join(", ") : "")); }
-      else console.log("usage: overworld.js gen [out] | check [file] | roll <stretch> [file]");
+      else if (cmd === "embed" || cmd === "embed-check") {
+        // board.html carries a copy of this file and overworld_view.html between the OVERWORLD markers
+        const bf = path.join(__dirname, "board.html"), html = fs.readFileSync(bf, "utf8");
+        const B = "<!-- OVERWORLD" + "-BEGIN -->", E = "<!-- OVERWORLD" + "-END -->", i = html.indexOf(B), j = html.indexOf(E);
+        if (i < 0 || j < i) { console.log("board.html has no OVERWORLD markers"); process.exit(1); }
+        const lib = fs.readFileSync(__filename, "utf8"), view = fs.readFileSync(path.join(__dirname, "overworld_view.html"), "utf8").replace(/^<!--[\s\S]*?-->\n/, "");
+        const block = B + "\n<script>\n" + lib + "<" + "/script>\n" + view + E;
+        if (cmd === "embed-check") { const same = html.slice(i, j + E.length) === block; console.log(same ? "OK: board.html matches overworld.js and overworld_view.html" : "STALE: run node tools/map_board/overworld.js embed"); process.exit(same ? 0 : 1); }
+        fs.writeFileSync(bf, html.slice(0, i) + block + html.slice(j + E.length)); console.log("embedded into board.html");
+      }
+      else console.log("usage: overworld.js gen [out] | check [file] | roll <stretch> [file] | embed | embed-check");
     }
   } else root.OW = api;
 })(typeof window !== "undefined" ? window : this);
