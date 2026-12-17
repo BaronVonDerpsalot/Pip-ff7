@@ -83,5 +83,5 @@ Suggested first test (needs the user's yes, pod cap 0.50 USD): 1 and 2 together 
 
 ## Open questions for the user
 1. **Picked (2026-12-17):** a light journey per region: Wickwater golden late afternoon, Tidesend hazy morning, Tendwell bright high-summer noon, Lowmere overcast.
-2. Wickwater roofs: jade green with vermilion trim (Spirited Away), or the board's red roofs?
+2. **Picked (2026-12-17):** Wickwater roofs are jade green with vermilion-red trim; the board's lantern palette roof colour changed to match.
 3. Run the first test above?
