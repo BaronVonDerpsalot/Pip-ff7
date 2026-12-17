@@ -15,11 +15,11 @@ The engine is Godot 4.7, scripted in GDScript. It is newer than most examples on
 ## Who works here
 Agents that aren't Claude (Antigravity) follow `AGENTS.md`, which points back here, and only open draft PRs (`docs/plans/antigravity-offload.md`).
 
-The user works on this from two Claude accounts (DECISIONS, 2026-11-20). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from either account is the user's yes. The two accounts are identical: no split of tasks, access or knowledge between them (DECISIONS, 2026-12-13). Older comments and log lines that name the owner (the user or the user) mean the user. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
+The user works on this from three Claude accounts (DECISIONS, 2026-11-20 and 2026-12-16). Each account has its own Claude Project and agents, and their chats and memories are not shared. A yes from any account is the user's yes. The accounts are identical: no split of tasks, access or knowledge between them (DECISIONS, 2026-12-13). Older comments and log lines that name the owner (the user or the user) mean the user. The repo and the board are the only things both accounts see, so a decision counts only once it is in `docs/DECISIONS.md`, and work counts only once it is on the board. Anything that matters goes there, never only into a chat or a memory.
 
-Never write the owner's personal names in the repo, the board or commits: say "the user". (The Linear Owner label is `User`.)
+The owner's personal names are fine in content: the board, docs, in-jokes and in-game text. Never put them in anything GitHub acts on (commits and their author or sign-off lines, comment sign-offs, PR titles and bodies, branch names): say "the user" there, because the names caused GitHub permission refusals (DECISIONS, 2026-12-16). The Linear Owner label stays `User`.
 
-Whoever plans or coordinates (each account's claude.ai Project, coordinator or Cowork) also follows `docs/planning.md`, which holds the rules for models, where work runs, grouping, reporting and `/reflect`, and the exact instructions both accounts carry.
+Whoever plans or coordinates (each account's claude.ai Project, coordinator or Cowork) also follows `docs/planning.md`, which holds the rules for models, where work runs, grouping, reporting and `/reflect`, and the exact instructions every account carries.
 
 ## Read first
 1. `docs/BRIEF.md`: what the game is and what the slice is.
@@ -39,7 +39,7 @@ If you are about to write a fact that already lives somewhere, link to it instea
 - One board: every open issue lives in the Linear project "Pip FF7", whose board is grouped by milestone (DECISIONS, 2026-12-11). Milestones M8 to M15 and the side track are that project's milestones, in order. A milestone's description holds its "Done when", which the user can check by looking or playing, and the milestones it needs. Its last issue is a ◆ sign-off owned by User. The Later sections and the Parking lot are Area labels on issues with no milestone.
 - One milestone is active at a time: the first unfinished one. Only its issues and the side track's are Todo; work only on those. Future milestones hold Backlog issues as a plan, not to be developed; when a milestone becomes active, its issues are split and set Todo.
 - An issue is one outcome. Its owner is its Owner label: User, Planning, Code, Cowork or Antigravity. Say what it's blocked by in its description.
-- Before starting an issue, check nobody has claimed it, then set it In Progress and comment `Claimed — <agent>`. Never start without the claim: the other account's agents can't see your chat. When done, comment what you did and what you saw, then set it Done.
+- Before starting an issue, check nobody has claimed it, then set it In Progress and comment `Claimed — <agent>`. Never start without the claim: the other accounts' agents can't see your chat. When done, comment what you did and what you saw, then set it Done.
 - Name the issue in the work: put its id (e.g. `THE-12`) in the branch name or PR title, and `Fixes THE-12` in the PR body when merging should close it. Linear's GitHub link then shows the PR on the issue.
 - Blocked on a person: comment the question and swap the Owner label to User.
 - Work outside the active milestone: one Backlog issue in the Pip FF7 project, on the future milestone it belongs to, or with no milestone and the nearest Area label if it fits none. Don't develop it. Unsorted ideas and small things the active milestone might want: Area label Parking lot. Then carry on.

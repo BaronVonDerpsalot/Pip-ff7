@@ -1,0 +1,10 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip FF7 project, world brainstorm thread)",
+ "summary": "A new in-joke from the user, 2026-12-16: fruit stacks.",
+ "changes": [
+  {"op": "create", "type": "entries", "id": "joke_fruit_stacks", "data": {"title": "Fruit stacks", "kind": "joke", "game": "pip_2", "body": "An NPC hands Pip a stack of fruit on a skewer: \"Try my new creation! I call it... the fruit stack!\" Pip tries it and isn't impressed. It should be colder. And nicer. And not so rubbish. Which NPC and where: not settled (Linear THE-125).", "links": ["running_gags"]}, "why": "The user's new in-joke (2026-12-16)."}
+ ]
+}

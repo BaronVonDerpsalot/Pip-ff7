@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "sheet": "fountain_sheet.png",
+ "still_size": [
+  1344,
+  768
+ ],
+ "offset": [
+  518,
+  127
+ ],
+ "region_size": [
+  432,
+  248
+ ],
+ "frame_size": [
+  259,
+  149
+ ],
+ "pixel_scale": 0.6,
+ "frames": 26,
+ "cols": 4,
+ "rows": 7,
+ "fps": 8.0,
+ "loop": "crossfade",
+ "crossfade_frames": 6,
+ "per_frame_alpha": true,
+ "source": {
+  "clip": "synth.mp4",
+  "threshold": 1.5,
+  "measure": "variance",
+  "align": {
+   "mode": "affine",
+   "shift_px": [
+    -2.49,
+    -6.99
+   ],
+   "scale": [
+    1.01,
+    1.01
+   ],
+   "rotation_deg": 0.001,
+   "worst_frame_shift_px": 1.06
+  }
+ }
+}

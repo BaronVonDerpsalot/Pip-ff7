@@ -1,0 +1,62 @@
+{
+  "_note": "Proposal for the user to correct. gates_default open.",
+  "gates_default": "open",
+  "cast": [
+    {"id": "judge_ermine_fitchwell", "name": "Judge Ermine Fitchwell", "kind": "npc", "at": ["Show Green:b1", "Show Green:d1", "Show Green:e1", "Show Green:c"]},
+    {"id": "gastropod_hargreaves", "name": "Gastropod Hargreaves", "kind": "npc", "at": ["Allotments:a2", "Allotments:a3", "Allotments:e1"]},
+    {"id": "venerable_shellingham", "name": "The Venerable Shellingham", "kind": "npc", "at": ["Shellingham's Shade:a2", "Shellingham's Shade:c1"]},
+    {"id": "allotment_folk", "name": "Hedgehogs, moles, slugs (generic)", "kind": "ambient", "at": ["Allotments:f1", "Sunflower Square:e1", "Glasshouse Row:f1", "Glasshouse Row:b1"]},
+    {"id": "relay_runners", "name": "Sunflower relay runners (new)", "kind": "npc", "at": ["Sunflower Square:a1", "Sunflower Square:a3"]},
+    {"id": "fungus", "name": "The fungus", "kind": "boss", "at": ["The Wilt:a4"]},
+    {"id": "firefly", "name": "Firefly", "kind": "companion", "at": ["Shellingham's Shade:a1", "Shellingham's Shade:a3", "Sunflower Square:a3"]}
+  ],
+  "quests": [
+    {"id": "vine_bridge", "title": "The vine bridge", "giver": "judge_ermine_fitchwell", "steps": [
+      {"id": "take", "at": "Show Green:b1", "check": "flag:vine_bridge_given"},
+      {"id": "tend", "at": ["Shellingham's Shade:v1", "Shellingham's Shade:v2"], "check": "flag:vine_grown"},
+      {"id": "cross", "at": "Shellingham's Shade:v3", "check": "flag:vine_bridge_done", "sets": ["vine_bridge_done"]}]},
+    {"id": "greenhouse", "title": "The overgrown greenhouse", "giver": "judge_ermine_fitchwell", "steps": [
+      {"id": "prune", "at": ["Glasshouse Row:a1", "Glasshouse Row:a2"], "check": "flag:greenhouse_pruned"},
+      {"id": "lolly", "at": "Glasshouse Row:a3", "check": "item:lolly_cap:1", "sets": ["greenhouse_done"]}]},
+    {"id": "prize_marrow", "title": "The prize marrow", "giver": "gastropod_hargreaves", "steps": [
+      {"id": "tend", "at": ["Allotments:a1", "Allotments:a2"], "check": "flag:marrow_tended"},
+      {"id": "trophy", "at": "Allotments:a3", "check": "flag:marrow_done", "sets": ["marrow_done"]}]},
+    {"id": "shade_garden", "title": "The shade garden", "giver": "venerable_shellingham", "steps": [
+      {"id": "shine", "at": ["Shellingham's Shade:a1", "Shellingham's Shade:a2", "Shellingham's Shade:a3"], "check": "flag:shade_done", "sets": ["shade_done"]}]},
+    {"id": "sunflower_relay", "title": "The sunflower relay", "giver": "relay_runners", "steps": [
+      {"id": "race", "at": ["Sunflower Square:a1", "Sunflower Square:a2", "Sunflower Square:a3"], "check": "flag:relay_done", "sets": ["relay_done"]}]},
+    {"id": "rosette", "title": "The rosette ceremony", "steps": [
+      {"id": "ceremony", "at": "Show Green:b2", "check": "flag:rosette_held", "sets": ["rosette_held"]}]},
+    {"id": "fungus_finale", "title": "The fungus heart", "steps": [
+      {"id": "heart", "at": "The Wilt:a4", "check": "flag:tendwell_done", "sets": ["tendwell_done"]}]}
+  ],
+  "pickups": [
+    {"id": "lolly_cap", "kind": "reward", "at": "Glasshouse Row:a3"},
+    {"id": "participant_rosette", "kind": "reward", "at": "Shellingham's Shade:v3", "note": "Participant rosette, Otter Category."},
+    {"id": "rules_412_413", "kind": "lore", "at": "Show Green:d1"}
+  ],
+  "encounters": [
+    {"at": ["The Wilt:a1", "The Wilt:a2", "The Wilt:a3"], "kind": "monster_tail", "foes": ["fungus_thing", "spore_puff"], "backdrop": "battle_hub3_c", "when": "once", "sets": ["wilt_path_cleared"]},
+    {"at": "The Wilt:a4", "kind": "set_piece", "foes": ["fungus"], "backdrop": "battle_hub3_c", "when": "once", "sets": ["tendwell_done"]},
+    {"at": ["Glasshouse Row:a1", "Glasshouse Row:a2", "Glasshouse Row:a3"], "kind": "monster_tail", "foes": ["overgrown_vine_thing (new)"], "backdrop": "battle_hub3_b", "when": "once", "item": {"id": "lolly_cap", "at": "Glasshouse Row:a3"}}
+  ],
+  "gates": [
+    {"a": "Shellingham's Shade:v3", "b": "The Wilt:c", "needs": "flag:vine_bridge_done", "why": "The vine bridge is the only way into The Wilt."},
+    {"a": "overworld:main", "b": "Show Green:a2", "needs": "flag:wickwater_done", "why": "Region 3 follows region 2 (proposed: tidesend_done)."},
+    {"a": "overworld:second", "b": "Sunflower Square:z2", "needs": "flag:tendwell_done", "why": "Opens both ways once the fungus is beaten."}
+  ],
+  "flags": {"vine_bridge_given": "talking to Fitchwell", "vine_grown": "tending the vine", "greenhouse_pruned": "pruning in", "marrow_tended": "tending the marrow", "wickwater_done": "region 1 finale (see tidesend)"},
+  "lights": ["Shellingham's Shade:a1", "Shellingham's Shade:a2", "Shellingham's Shade:a3", "The Wilt:a2", "The Wilt:a3", "The Wilt:a4", "Glasshouse Row:a2"],
+  "audio": {
+    "Show Green": {"track": "tendwell_show", "mood": "explore", "amb": "bees, brass band, marquee flaps"},
+    "Glasshouse Row": {"track": "tendwell_glass", "mood": "explore", "amb": "dripping, creaking glass"},
+    "Allotments": {"track": "tendwell_plots", "mood": "explore", "amb": "birds, hoes"},
+    "Sunflower Square": {"track": "tendwell_sun", "mood": "explore", "amb": "wind in tall stems"},
+    "Shellingham's Shade": {"track": "tendwell_shade", "mood": "tension", "amb": "hush, creeping fungus"},
+    "The Wilt": {"track": "tendwell_wilt", "mood": "battle", "amb": "dry rattle, spores"}
+  },
+  "variants": [
+    {"at": "Show Green:c", "kind": "wilt", "values": ["0", "1", "2", "3", "4"]},
+    {"at": "Show Green:c", "kind": "time", "values": ["day", "rosette_dusk"]}
+  ]
+}

@@ -1,5 +1,7 @@
 # Screen prompts: Pip 2
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 A generation-ready, style-free prompt for every Story Room screen, in the order they should be made: the vertical slice's three screens first, then the rest parked in game order. Nothing past the slice should be generated until the slice ships (CLAUDE.md, BRIEF). This is a queue, not a run.
 
 Source: the Story Room export in `data.json` (handover `ho-20261208-0136-010b11`), its 204 screen specs. The scene text is the spec's own `contents`, unchanged. Everything else (camera, ground, light, mood, what hides Pip) is added here. This is a derived file. If the story changes, the Story Room is the original; refresh this from a fresh export.

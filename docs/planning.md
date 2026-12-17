@@ -16,7 +16,7 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 - Decisions: `docs/DECISIONS.md`. How-tos and gotchas: `docs/recipes/`. Read the relevant recipe before driving any external tool, the board included (`recipes/board-and-tools.md`).
 - Status: the board (link in the README).
 - Story canon: the Story Room (link and which account can edit it: `recipes/board-and-tools.md`, "Artifacts"). Anything not marked canon there is brainstorm. The game's lines live in this repo; when canon changes, flag that they may need to follow.
-- Memory: a Project's or coordinator's memory holds only pointers and notes about that account's own tools. Anything the other account would need (a rule, a decision, a gotcha, how something works) goes in the repo, the same day.
+- Memory: a Project's or coordinator's memory holds only pointers and notes about that account's own tools. Anything another account would need (a rule, a decision, a gotcha, how something works) goes in the repo, the same day.
 
 ## Rules for running the work
 ### Models and effort
@@ -28,6 +28,7 @@ Quota is tight (budget mode since 2026-12-10, the settled setup), so use the che
 - Haiku: quick read-only lookups and file copies.
 - In doubt between Sonnet and Opus: is there a recipe? If so, Sonnet.
 - The model you run on yourself: Sonnet by default. Suggest moving up to Opus, in one line, when the user starts brainstorming, planning, weighing a design or direction call, or reorganising the board or milestones, and suggest dropping back once that's over. Switch only when he says so.
+- Two modes (DECISIONS, 2026-12-16). **Save mode** is the default: everything above. **Spend mode** starts when the user says he can spend (e.g. "spend mode", "I can spend hard today") and lasts until he says otherwise or the session ends: Opus, normal effort, is fine straight away for a first time through a new tool, tricky debugging and design calls, with Sonnet still the default for anything with a recipe. Say in one line which mode you're in when you name your pick.
 - His own words win: a model he names for a job, or a budget instruction he gives.
 
 ### Images
@@ -67,21 +68,21 @@ Images cost quota: keep images you read small. Downscale or crop them (a long si
 - To see art: if his Pip FF7 folder is linked, look there first. Otherwise ask him to attach it; Drive images can't be seen.
 
 ## The instructions
-Both accounts carry exactly the block below, plus one local line (below it), and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
+Every account carries exactly the block below, plus one local line (below it), and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
 
-To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into both accounts. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
+To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into every account. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-14. Both of the user's accounts carry exactly this text, plus one local line about names.
+Pip FF7 rules v2026-12-16b. Every one of the user's accounts carries exactly this text, plus one local line about names.
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
 Even before you read the repo:
-- Never write the owner's names (see the local line) into anything that reaches GitHub, Linear or the repo; say "the user".
-- Quota is tight, so steer clear of Opus for the most part until the methods are solid. Name your model pick every time. The cycle: Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe. Sonnet is the default for ordinary work. Opus max only for high-stakes work; Haiku (where available) for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
+- The owner's names (see the local line) are fine in content, such as the board, docs, in-jokes and in-game text, but never in anything GitHub acts on: commits and their sign-offs, comment sign-offs, PR titles and bodies, branch names. Say "the user" there.
+- Quota is tight, so steer clear of Opus for the most part until the methods are solid. Name your model pick every time. The cycle: Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe. Sonnet is the default for ordinary work. That is save mode, the default. When the user says he can spend (e.g. "spend mode"), until he says otherwise: Opus is fine straight away for a first time through a new tool, tricky debugging and design calls. Opus max only for high-stakes work; Haiku (where available) for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
 - Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
-- Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into both accounts" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
+- Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into every account" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
 
-The local line names the owner's names, so it lives only in the two accounts' instructions, never in the repo. It says what the names are, that they are kept out of anything that reaches GitHub, Linear or the repo because they caused GitHub permission refusals, and that in-game text where the creator character carries one of them is fine.
+The local line names the owner's names, so it lives only in each account's instructions, never in the repo. It says what the names are, that they are fine in content but kept out of anything GitHub acts on (commits, sign-offs, PRs, branch names) because they caused GitHub permission refusals.

@@ -43,5 +43,5 @@ In the game: Debug menu (F1) > Rough run > Show the way puts a gold arrow on the
 
 ## The overworld (3D, fancy-world style)
 
-Walk east along the road (hold run). Step on each hub square (H1, H2, H3) to enter it; the rings along the way play their scene.
-After the hub's last scene Pip lands back on the map: keep walking east to the next square, and on Lowmere the last cards play and the credits roll.
+Walk east along the road (hold run). Step on each region square (H1, H2, H3; the labels predate the rename to regions) to enter it; the rings along the way play their scene.
+After the region's last scene Pip lands back on the map: keep walking east to the next square, and on Lowmere the last cards play and the credits roll.

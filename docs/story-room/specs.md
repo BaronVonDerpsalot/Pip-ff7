@@ -1,5 +1,7 @@
 # Visual specs, states, tally and asset manifest (built 21 Nov)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Sections 1 and 4 of visual-specs-plan.md. Live version `1795266149-5394` (now superseded: see hooks-shots.md, `1795267757-4ed5`).
 
 ## For the planning room

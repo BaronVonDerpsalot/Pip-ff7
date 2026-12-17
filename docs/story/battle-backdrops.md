@@ -1,5 +1,7 @@
 # Battle backdrops: prompts per area (2026-12-09)
 
+> **Note (2026-12-16): hubs are now regions.** The ladder is land > region > district > scene > shot (`docs/DECISIONS.md`, 2026-12-16). Where this file says "hub N" read "region N", and the roads between hubs are now 3D overworld. Ids and file names (`h1_`, `hub_2_…`, `…-hub-split.json`) keep the old word on purpose. Nothing else in this file was changed.
+
 Turn-based fights fade from the screen into a backdrop of the same area, FF7-style: similar to the surroundings but not the same place, with open ground for the fight. Mike asked for about three remixes per area (different props and layout, same palette) so fights don't repeat. Painted with `tools/screens/bulk_paint.py --md docs/story/battle-backdrops.md` (style suffix and depth ramp as for playable screens).
 
 Framing comes from `scripts/combat/turn_fight.gd`: 1920×1080, Pip stands lower left (500, 770), the foe middle right (1390, 470), and the text panel covers the bottom 300 px. So the open ground runs from the lower left to the middle right, the edges carry the area's character, and nothing important sits in the bottom strip.
