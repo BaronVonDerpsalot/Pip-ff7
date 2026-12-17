@@ -167,6 +167,13 @@ Fix that worked, round 3 (ground 3 times, roads to 120 m): Q1 raised, plain prom
 So for roads in the far part of the frame, use a low edge guide (0.3) rather than height. Edge guide at 0.3 on the other scenes is not tested with the extended blockouts.
 Pod about 8 minutes, balance 3.09 to 3.00.
 
+### Angle words in the prompt (`sheet6_angle.png`)
+The prompts only said "Wide shot" or "Close shot". Tried "High-angle wide shot looking down from above, three-quarter overhead view" (38 degree scenes) and "Close shot at slightly raised eye level" (Toads' Gate), each against the same prompt without, on extended blockouts with edge guide 0.3, end 0.6, seed 101.
+- Almost no difference: Market Square the same picture, Old Willow the same view (the willow turned into a stone tower, a side effect), Toads' Gate a glyph on the sign. With the edge guide at 0.3 the camera is already locked, so this test could not show an effect.
+- The same picture shows the cost of the 0.3 edge guide: roads and layout follow the blockout, but the colour goes dull and blockout-like (Market Square grey-green, Toads' Gate brown-roofed hedges). Depth-only (X and Y above) kept the style.
+- The fair test of angle words is depth-only, where the camera flips (Old Willow ground x3, Q1/Q2). Folded into the LoRA bench.
+Pod about 10 minutes, balance 3.00 to 2.94. Card facts for the Ghibli-Art LoRA: trigger "Ghibli Art", 20 training images, natural-language captions, advised 30 to 35 steps (we use 28), best size 1280 x 832.
+
 ## Free walking, first cut (CPU, free)
 `tools/segment/bench/walkable.py`: walkable = SAM floor (ground, grass, path, paving at 0.3) plus ground behind objects, minus object footprints. Objects are the filter's kept masks. A footprint is the bottom 14 px of an object mask. "Behind" is the rest of the mask, up to 2 Pip heights above its base, and only for objects whose base rests on floor (about 70 to 85 % of them; the rest, such as things on walls, count as solid). On the three noon paintings (picture `sheet_walkable.png`, masks in `walkable_masks/`; green floor, yellow behind-object, red footprint):
 
