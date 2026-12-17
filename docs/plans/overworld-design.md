@@ -1,6 +1,6 @@
 # The 3D overworld: size, minimap, placement, biomes and side spots
 
-Brainstorm of 2026-12-17, a proposal for the user to correct. Nothing here is decided until it has a line in `docs/DECISIONS.md`; picks are marked **Picked** once made. It covers the 3D map between the regions, not the painted region screens. Building it is outside the active milestone (M8), so the build waits for the user's call on where it sits on the board (see "Splitting the build").
+Brainstorm of 2026-12-17, a proposal for the user to correct. Nothing here is decided until it has a line in `docs/DECISIONS.md`; picks are marked **Picked** once made. It covers the 3D map between the regions, not the painted region screens. The user pulled the build into M8 (see "Splitting the build").
 
 ## Settled ground
 - Painted regions joined by a 3D overworld, FF7-style; side quests dotted around it; story points at chokepoints or near a region (DECISIONS 2026-12-11).
@@ -64,4 +64,4 @@ Three threads, Sonnet, each with a Backlog issue:
 2. **Placement on the map board**: the Overworld view, `overworld.json`, rules, reroll, pin and drag, and the Godot reader. Independent of 1 until they meet at the file format, which this doc fixes first.
 3. **Side spots on paper**: the list of about 15 spots with kind, stretch, reward and lore, as a Story Room return and sidecar entries. No code; runs in parallel.
 
-Where it sits on the board is the user's call: a side track ("Side track: overworld", never gating M8) or Backlog issues on the milestone that builds the full map (THE-28).
+**Picked 2026-12-17:** built inside M8 now, as THE-145 (1), THE-146 (2) and THE-147 (3).
