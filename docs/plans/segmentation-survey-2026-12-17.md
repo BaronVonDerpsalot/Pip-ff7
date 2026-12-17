@@ -152,6 +152,12 @@ Cause, from the specs: each road is a 30 m box that starts at the centre, so it 
 - **Old Willow: side effect.** With no rim the painter lost the high camera and painted a low, horizon-level view of the tree (both X and Y). The rim was how the guide said "looking down". Next try: grow the ground only moderately (3 to 4 times), keep the outer plane flat and the same top, and run roads out past the frame; or keep a faint rim beyond the frame. Not run.
 Prompt side: "paved roads that run out of the picture" is not in the prompts yet; worth adding.
 
+### Old Willow fix, tried (`mk_ext2.py`, picture `sheet4_willow.png`)
+Ground 3 times (Z3, flush), 3 times with a 4 cm step (Z4) and 5 times (Z5), roads 25 cm running to 120 m, prompt adds "the path runs out of the picture, open meadow all around".
+- All three keep the high camera and have no lawn rim or cut-off roads. The multiplier hardly matters: Z3, Z4 and Z5 look the same, so use 3 times, flush.
+- Costs: the willow's hanging fronds turned into an ordinary oak, and the second leg of the path (top left) became a thin fence line. Both are prompt and guide questions, not edge problems: say "weeping willow with long hanging fronds" and widen that road's depth step.
+- Pod about 8 minutes, balance 3.13 to 3.09.
+
 ## Free walking, first cut (CPU, free)
 `tools/segment/bench/walkable.py`: walkable = SAM floor (ground, grass, path, paving at 0.3) plus ground behind objects, minus object footprints. Objects are the filter's kept masks. A footprint is the bottom 14 px of an object mask. "Behind" is the rest of the mask, up to 2 Pip heights above its base, and only for objects whose base rests on floor (about 70 to 85 % of them; the rest, such as things on walls, count as solid). On the three noon paintings (picture `sheet_walkable.png`, masks in `walkable_masks/`; green floor, yellow behind-object, red footprint):
 
@@ -163,5 +169,7 @@ Prompt side: "paved roads that run out of the picture" is not in the prompts yet
 
 It looks sensible by eye: lawns and roads walkable, stalls, houses, barrels and benches blocked at their bases, with space to walk behind them. Not checked: any number against a hand-marked answer, and Old Willow's low floor share (the painted lawn behind the tree is far away, small and partly called "grass" under 0.3). Known gaps: water and ledges look like floor, big objects such as houses get a "behind" band that may not be ground, and distance is not used (the reach is a fixed 2 Pip heights). The depth map or blockout ground could cap that.
 
+In the review queue (2026-12-17): the three noon entries carry this as `walk` (holes = footprints, to be cut or filled by hand in the Walk area tool), `walkGuess.source` `sam-floor`, and the earlier road-only area as `walkRoad`. See `tools/map_board/walk_from_sam/README.md`.
+
 ## Money
-Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29); the round-2 pod about 15 minutes, balance 3.30 to 3.20 (about $0.10); the edge test pod about $0.07, balance 3.20 to 3.13. Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
+Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29); the round-2 pod about 15 minutes, balance 3.30 to 3.20 (about $0.10); the edge test pod about $0.07, balance 3.20 to 3.13; the willow pod about $0.04, balance 3.09. Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
