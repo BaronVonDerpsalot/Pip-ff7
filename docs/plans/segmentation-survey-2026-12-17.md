@@ -122,5 +122,18 @@ Mask = blockout road polygons that SAM found under 0.5 covered, grown 9 px; prom
 - Toads' Gate: the mask was 23 % because SAM missed a path that was already painted, so the inpaint redrew the path wider, swapped the gate posts for a wall and replaced a fence-side bush. Worse than the original.
 So repair only works when the "road missing" verdict is right, and the verdict is the weak link. Use it behind a by-eye check in the review queue, not automatically.
 
+## Floor versus everything else (CPU, free)
+Question: can SAM 3 separate walkable floor from all objects, so Pip is not limited to drawn walk paths? Test: SAM 3 text prompts "ground", "grass", "path", "paving" (union, confidence 0.3) on the 6 raised-road paintings (A and E, three scenes), scored against the blockout's ground, outer ground and path surfaces (`tools/segment/bench/floor_test.py`, `floor_score.py`; picture `segmentation-bench/road-test/sheet_floor.png`: green = agree, red = blockout floor SAM did not call floor, blue = SAM floor where the blockout has an object).
+
+| Prompts | IoU | Recall | Precision |
+|---|---|---|---|
+| "ground" alone | 0.51 | 0.52 | 0.99 |
+| grass + path + paving | 0.58 | 0.59 | 0.97 |
+| all four | 0.59 | 0.60 | 0.97 |
+
+Precision 0.93 to 0.99 in every picture: what SAM calls floor is floor, and houses, trees, stalls, barrels, hedges and the fountain are left out. Recall 0.41 to 0.72 understates it. The red is mostly (a) painted bushes, trees and hedges standing where the blockout has bare ground (blockout drift, r 0.84), and (b) the blockout's outer ring behind the scene. Toads' Gate scores lowest (0.42) because the painted hedge covers blockout floor; by eye SAM is right there. There is no true ground truth for these paintings, so read the picture.
+
+What it does not give: ground hidden behind an object (visible floor only, same limit that broke the Pip-height rule above), water or ledges that are floor but not walkable, and objects with grass on top. So "open everywhere" would be: floor mask, plus a footprint under each kept object mask (bottom edge, as in the occlusion recipe), minus a short list of no-go kinds. One scene with real hand-marked floor would turn this from a good-looking result into a number.
+
 ## Money
 Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29). Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
