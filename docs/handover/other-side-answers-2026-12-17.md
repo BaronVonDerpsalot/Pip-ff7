@@ -90,6 +90,28 @@ The other account's second set of answers, from its chat notes ("unknown" where 
 8. **Linear:** probably done or stale are THE-34 and THE-37 (the other side's predecessor suggested closing them) and THE-110 (to close). THE-13 and THE-89 are tagged autonomous-ok. THE-148 to THE-151 are filed, with THE-148 and THE-150 started. Wrong status: UNVERIFIED, since the other side hasn't read the board.
    **Not changed here.** No Linear status was touched. **Close candidates for the user:** THE-34, THE-37 and THE-110. DECISIONS (2026-12-17) confirms THE-148 and THE-150 were set Todo for the battle build; whether they are now In Progress is a board question.
 
+## Last gaps, 2026-12-17 (22:04 UTC)
+
+The other account's third set of answers ("unknown" where it has no record). No pod was started and nothing was spent for this section.
+
+1. **Repo id, file names and hashes for Ghibli-Art, Ghibsky and Union Pro depth:** unknown to the other side; it can't read the pod. A thread with the pod running could read them, at about $0.10.
+   **Checked:** file names and the Hugging Face repos for Ghibsky, InstantX and gh1bli are already recorded (sections 6, and follow-up 6). The Ghibli-Art repo id and all hashes are not in the repo, so reading them off the pod stays the only route (cost as estimated above, not run).
+2. **Asset store bulk export:** never tried. The queue dump holds hashes only. Routes to try: the artifact's own download tool (zip), or `read_asset` per asset id. Not tested. Stays open; it needs the board artifact, not the repo.
+3. **Seeds and verdicts:** the user never picked seeds on the Wickwater scenes; all 43 queue entries were pending. His words were "paint three seeds per scene" and "choose the stack".
+   **Checked:** the two DECISIONS lines appended in this PR cover exactly that (the stack, and three seeds then pick). No seed has been picked, and none is logged as picked.
+4. **Working defaults, not user decisions:** strength 0.6 is the other account's working default (0.45 to 0.8 made no difference); it was not said by the user. Ghibli-Art 0.6 plus Ghibsky 0.6 *was* the user's choice, and he said "depth-only it is". Roads 25 cm and kerbs 5 cm come from the other account's road tests (15 cm lost Old Willow); he did not say them.
+   **Kept out of DECISIONS on purpose.** They stay recipe settings in `painting-from-blockout.md`. "Depth-only" is already logged (DECISIONS, 2026-12-16, quoting the user).
+5. **Pod volume:** unknown. Nothing known on it that the user hasn't seen, since the sheets went to project files. The other side can't say it is safe to delete the older slice bulk run and roadtest folders. The road-test sheets are in project files (segmentation-bench/road-test/). Check there before deleting anything. Deleting needs the user's yes (CLAUDE.md, Commits).
+6. **Standing preferences "likely not written down"** (the other side gave no quotes, only paraphrase). Checked against DECISIONS, `planning.md` and CLAUDE.md:
+   - Free walking, not limited to walk paths, with no-go kinds still open: **not logged.** Open; needs the user's words.
+   - Blockout edges gone from the paintings (roads ending in mid air): **not logged**; the fix itself is in the recipe (follow-up 5). Open.
+   - Only Pip occlusion and road count matching the blockout matter, funky looks accepted: **not logged**, except that the 2026-12-16 depth-only line already accepts that road patterns can't carry through. Open.
+   - Few big threads: **already a rule** (DECISIONS, 2026-12-14; `planning.md`, "Grouping work").
+   - Name a model pick: **already a rule** (`planning.md`, "Models and effort").
+   - Live PR review in chat with decision cards rather than the review-pack artifact: **not logged**. `review-pack.md` is still the written process. Open.
+   - Quick answers preferred: **not logged** and too loose to log as a rule. Open.
+   None of the open items was appended to DECISIONS: they are not clearly stated by the user in anything on record here, and DECISIONS is append-only. Each can be logged with one dated line once the user confirms it in his own words.
+
 ## Open questions (still unverified)
 1. Whether a bulk export of the 43 queue entries' images and 114 masks from the artifact asset store is possible (section 2).
 2. Whether the board or queue changed since the backup, and a fresh `db_list` plus `boardstore.py` join export (sections 3 and 4).
@@ -103,3 +125,5 @@ The other account's second set of answers, from its chat notes ("unknown" where 
 10. The walk-area method (SAM floor plus behind-object band vs hand-marked), the PR 212 stamp-card questions, THE-144's look test and THE-31 (follow-up 3).
 11. Close candidates for the user, board untouched: THE-34, THE-37 and THE-110. Current status of THE-13, THE-89 and THE-148 to THE-151 is unverified.
 12. **Never delete** the map board artifact or its asset store (slug 5b381761-6f65-4bee-a078-e9106d7736a2): the 43 queue paintings, thumbs and 114 masks live only there.
+13. Whether the user wants the section 6 preferences above (free walking, edge-free blockouts, occlusion and road count only, PR review by decision cards, quick answers) logged, and in what words.
+14. Whether older pod folders (slice bulk run, roadtest) can be deleted: needs the volume read and the user's yes.
