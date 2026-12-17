@@ -158,6 +158,15 @@ Ground 3 times (Z3, flush), 3 times with a 4 cm step (Z4) and 5 times (Z5), road
 - Costs: the willow's hanging fronds turned into an ordinary oak, and the second leg of the path (top left) became a thin fence line. Both are prompt and guide questions, not edge problems: say "weeping willow with long hanging fronds" and widen that road's depth step.
 - Pod about 8 minutes, balance 3.13 to 3.09.
 
+### Why the Old Willow diagonal road vanished, and how to get it back (`roadstep.py`, `sheet5_willow.png`)
+User asked whether road height could be raised programmatically by how clear the road is in the depth map. `roadstep.py` measures it: the median grey-level step across each road's edge in the depth render (road pixel against ground pixel 3 px away, 0 to 255). Findings:
+- Most roads are barely visible in depth even at 50 cm: median steps of 0 to 2 grey levels (Market Square spokes 0 to 2, Old Willow legs 1 and 7, Toads' Gate 17 on the near road and 0 on the two far ones). 25 cm halves it.
+- The Old Willow diagonal road reads **0 at every height, even 2 m**, because it lies in the far part of the frame, where depth is clipped at the far plane (the black band at the top of the depth image). Height cannot fix that, and a height large enough to show (above 1 m) is a wall.
+- So the rule "raise a road until its step reaches N" works for near roads (step grows about linearly with height: 7, 14, 28 at 0.5, 1 and 2 m) but not for clipped ones, and I would not use it above about 50 cm.
+Fix that worked, round 3 (ground 3 times, roads to 120 m): Q1 raised, plain prompt: willow back, but the diagonal road became a pole and the view dropped low. Q2 25 cm: low oak, no road. **Q3 raised plus the edge guide at 0.3 (end 0.6): high camera, the diagonal road is back and runs off the frame, no rim, no cut-offs.** Cost: the big willow is gone, because the blockout only holds a small tree; the willow in earlier paintings came from the prompt alone. Next: add the big tree to the blockout (canopy box on the trunk) or strengthen the prompt.
+So for roads in the far part of the frame, use a low edge guide (0.3) rather than height. Edge guide at 0.3 on the other scenes is not tested with the extended blockouts.
+Pod about 8 minutes, balance 3.09 to 3.00.
+
 ## Free walking, first cut (CPU, free)
 `tools/segment/bench/walkable.py`: walkable = SAM floor (ground, grass, path, paving at 0.3) plus ground behind objects, minus object footprints. Objects are the filter's kept masks. A footprint is the bottom 14 px of an object mask. "Behind" is the rest of the mask, up to 2 Pip heights above its base, and only for objects whose base rests on floor (about 70 to 85 % of them; the rest, such as things on walls, count as solid). On the three noon paintings (picture `sheet_walkable.png`, masks in `walkable_masks/`; green floor, yellow behind-object, red footprint):
 
@@ -172,4 +181,4 @@ It looks sensible by eye: lawns and roads walkable, stalls, houses, barrels and 
 In the review queue (2026-12-17): the three noon entries carry this as `walk` (holes = footprints, to be cut or filled by hand in the Walk area tool), `walkGuess.source` `sam-floor`, and the earlier road-only area as `walkRoad`. See `tools/map_board/walk_from_sam/README.md`.
 
 ## Money
-Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29); the round-2 pod about 15 minutes, balance 3.30 to 3.20 (about $0.10); the edge test pod about $0.07, balance 3.20 to 3.13; the willow pod about $0.04, balance 3.09. Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
+Startup retries (a start command the pod did not understand, two quick deletes, one GPU type out of stock) about $0.06, the bench pod about $0.07, balance 3.72 to 3.59. The road test pod ran about 50 minutes, balance 3.59 to 3.30 (about $0.29); the round-2 pod about 15 minutes, balance 3.30 to 3.20 (about $0.10); the edge test pod about $0.07, balance 3.20 to 3.13; the willow pod about $0.04, balance 3.09; the diagonal-road pod about $0.09, balance 3.00. Every pod deleted, none running. Gotchas are in `recipes/comfyui.md`, "Driving RunPod from the cloud", item 15.
