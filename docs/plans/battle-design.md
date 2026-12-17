@@ -49,7 +49,7 @@ Keep what the spike has: time gauges with Wait mode, one command window per figh
   | Pong salts | brings a fallen Pip back with a quarter of his HP (Firefly wafts them under his nose) | none |
   | Sherbet spark | relights a dim Firefly to half Light (Feed also works, but costs Pip FP) | Sherbet fountain: full Light |
   | Knickerbocker glory (rare, late) | everything back for both | none |
-  Buffs and tricks, the classic set as treats (proposal; names placeholders):
+  Buffs and tricks, the classic set as treats (**Picked 2026-12-17**, all but hot sauce, which became the gherkin; names placeholders):
   | Treat | Does (FF equivalent) |
   |---|---|
   | Fizzy pop | Pip's time gauge fills faster for a while (Haste) |
