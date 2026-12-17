@@ -147,31 +147,25 @@ for fid, a in ARCH.items():
     for m in a["moves"]:
         if m["kind"] not in ("lunge", "cast", "spit", "swell"):
             bad(f"archetypes: {fid} move {m['name']} kind {m['kind']}")
-        if m.get("effect") and m["effect"] not in ("sleepy", "hypno", "stinky", "gas", "murky"):
+        if m.get("effect") and m["effect"] not in ("sleepy", "hypno", "stinky", "fp", "murky"):
             bad(f"archetypes: {fid} move {m['name']} effect {m['effect']}")
         if m["kind"] == "swell" and m.get("next") not in names:
             bad(f"archetypes: {fid} swell next {m.get('next')}")
 
-# items.json from scaling.json's treat list: percent values become the numbers the loader reads, at the par the treat arrives
+# items.json from scaling.json's treat list, in the keys the battle core's loader reads (battle_scale.item_numbers)
 items_out = []
 for it in S["items"]:
     wp = it["from"]
-    o = {"id": it["id"], "name": it["name"], "count": it["count"]}
+    o = {"id": it["id"], "name": it["name"], "count": it.get("lab_count", it["count"])}
     o.update(B.item_numbers(S, it, par[wp]))
-    for k in ("heal", "gas", "cure"):
-        if k in it:
-            o[k] = it[k]
     o["help"] = it["help"]
-    for k in ("heal_pct", "fp_pct", "light_pct", "revive_pct", "all_pct", "buff", "debuff", "thrown"):
-        if k in it:
-            o[k] = it[k]
     o["from"] = wp
     if not it.get("find_only") and it.get("price_fights"):
         o["price"] = max(1, int(round(it["price_fights"] * B.normal_fight_pebbles(S, par[wp]))))
     else:
         o["find_only"] = True
     items_out.append(o)
-out_files["items.json"] = {"_note": "Written by tools/battle_roster_build.py from the treat list in scaling.json. Names are placeholders. 'gas' is the loader's key for FP (fart points). Extra keys (_pct, buff, price, from) are for the roster and shop; the loader ignores them until the battle core uses them. Don't edit by hand.", "items": items_out}
+out_files["items.json"] = {"_note": "Written by tools/battle_roster_build.py from the treat list in scaling.json. Names are placeholders. Effect keys are the battle core's loader keys (heal, fp, relight, revive, everything, cure, buff, throw); 'count' is how many the battle lab starts with. 'from' and 'price' are for the roster and shop; the loader ignores them. Don't edit by hand.", "items": items_out}
 
 # zones.json (overworld) from the encounters
 zones = {"_note": "Overworld random encounters by biome (THE-151, THE-145), generated from encounters.json. Biome ids and danger are in scaling.json. Each entry is a group id and a weight.",

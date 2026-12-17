@@ -57,19 +57,19 @@
   "pebbles": 0,
   "drops": [
    [
-    "berry",
+    "ice_lolly",
     1.0
    ],
    [
-    "berry",
+    "ice_lolly",
     0.6
    ]
   ],
   "freed": {
    "exp_scale": 1.5,
    "items": [
-    "berry",
-    "mint"
+    "ice_lolly",
+    "pond_mint"
    ],
    "note": "The frog presses a berry and some pond mint into Pip's hands. \"For the smell. I mean, help.\""
   },

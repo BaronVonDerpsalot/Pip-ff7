@@ -11,9 +11,12 @@ const ROOT := "res://data/battle/"
 const MAX_FOES := 3
 
 const MOVE_KINDS := ["lunge", "cast", "spit", "swell"]
-const FOE_EFFECTS := ["sleepy", "hypno", "stinky", "gas", "murky"]
+const FOE_EFFECTS := ["sleepy", "hypno", "stinky", "fp", "murky"]
 const FART_EFFECTS := ["damage", "stink", "squeak", "bubble", "snooze"]
 const FART_TARGETS := ["one", "all", "self"]
+const ITEM_EFFECTS := ["heal", "fp", "light", "relight", "cure", "revive", "everything", "buff", "throw"]
+const ITEM_BUFFS := ["haste", "protect", "regen", "power"]
+const ITEM_THROWS := ["slow", "stop"]
 const FIREFLY_EFFECTS := ["light", "flash", "heal"]
 const FIREFLY_TARGETS := ["one", "all", "pip"]
 
@@ -147,6 +150,19 @@ static func problems() -> Array[String]:
 		for key in ["id", "name", "count", "help"]:
 			if not it.has(key):
 				out.append("items.json: item %s has no \"%s\"" % [it.get("id", "?"), key])
+		var does := false
+		for key in ITEM_EFFECTS:
+			does = does or it.has(key)
+		if not does:
+			out.append("items.json: %s does nothing (needs one of %s)" % [it.get("id", "?"), ", ".join(ITEM_EFFECTS)])
+		if it.has("throw") and it.get("target") != "foe":
+			out.append("items.json: %s is thrown, so its \"target\" must be \"foe\"" % it.get("id", "?"))
+		for key in it.get("buff", {}):
+			if key not in ITEM_BUFFS:
+				out.append("items.json: %s has unknown buff %s" % [it.get("id", "?"), key])
+		for key in it.get("throw", {}):
+			if key not in ITEM_THROWS:
+				out.append("items.json: %s has unknown throw effect %s" % [it.get("id", "?"), key])
 		if seen.has(it.get("id", "")):
 			out.append("items.json: %s is listed twice" % it.get("id", "?"))
 		seen[it.get("id", "")] = true

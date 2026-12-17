@@ -1,5 +1,5 @@
 {
- "_note": "Written by tools/battle_roster_build.py from the treat list in scaling.json. Names are placeholders. 'gas' is the loader's key for FP (fart points). Extra keys (_pct, buff, price, from) are for the roster and shop; the loader ignores them until the battle core uses them. Don't edit by hand.",
+ "_note": "Written by tools/battle_roster_build.py from the treat list in scaling.json. Names are placeholders. Effect keys are the battle core's loader keys (heal, fp, relight, revive, everything, cure, buff, throw); 'count' is how many the battle lab starts with. 'from' and 'price' are for the roster and shop; the loader ignores them. Don't edit by hand.",
  "items": [
   {
    "id": "berry",
@@ -14,16 +14,21 @@
    "id": "fizz",
    "name": "Fizzy water",
    "count": 2,
-   "gas": 15,
+   "fp": 15,
    "help": "Restores 15 FP. Bubbly. A cheap early find.",
    "from": "marsh",
    "find_only": true
   },
   {
-   "id": "mint",
+   "id": "pond_mint",
    "name": "Pond mint",
    "count": 1,
-   "cure": true,
+   "cure": [
+    "stinky",
+    "sleepy",
+    "hypno",
+    "murky"
+   ],
    "help": "Cures Stinky, Sleepy, Hypnotised and Murky. Fresh!",
    "from": "marsh",
    "price": 14
@@ -31,151 +36,140 @@
   {
    "id": "ice_lolly",
    "name": "Ice lolly",
-   "count": 0,
+   "count": 3,
    "heal": 40,
    "help": "Restores some HP (45 percent of his health).",
-   "heal_pct": 0.45,
    "from": "wickwater_tail",
    "price": 31
   },
   {
    "id": "twin_lolly",
    "name": "Twin lolly",
-   "count": 0,
+   "count": 1,
    "heal": 109,
    "help": "Restores a lot of HP (85 percent of his health).",
-   "heal_pct": 0.85,
    "from": "tidesend_tail",
    "price": 99
   },
   {
    "id": "ice_cream",
    "name": "Ice cream",
-   "count": 0,
-   "gas": 14,
+   "count": 2,
+   "fp": 14,
    "help": "One scoop: restores some FP (40 percent of his fart meter).",
-   "fp_pct": 0.4,
    "from": "wickwater_tail",
    "price": 31
   },
   {
    "id": "triple_scoop",
    "name": "Triple scoop",
-   "count": 0,
-   "gas": 43,
+   "count": 1,
+   "fp": 43,
    "help": "Restores a lot of FP (85 percent of his fart meter).",
-   "fp_pct": 0.85,
    "from": "tidesend_tail",
    "price": 99
   },
   {
    "id": "pong_salts",
    "name": "Pong salts",
-   "count": 0,
+   "count": 1,
+   "revive": 0.25,
    "help": "Brings a fallen Pip back with a quarter of his HP. Firefly wafts them under his nose.",
-   "revive_pct": 0.25,
    "from": "wickwater_tail",
    "price": 94
   },
   {
    "id": "sherbet_spark",
    "name": "Sherbet spark",
-   "count": 0,
-   "light": 21,
+   "count": 1,
+   "relight": 0.5,
    "help": "Relights a dim Firefly to half her Light. Feed also works, but costs Pip FP.",
-   "light_pct": 0.5,
    "from": "wickwater_tail",
    "price": 47
   },
   {
    "id": "sherbet_fountain",
    "name": "Sherbet fountain",
-   "count": 0,
-   "light": 57,
+   "count": 1,
+   "relight": 1.0,
    "help": "Relights Firefly to full Light.",
-   "light_pct": 1.0,
    "from": "tidesend_tail",
    "price": 139
   },
   {
    "id": "knickerbocker_glory",
    "name": "Knickerbocker glory",
-   "count": 0,
+   "count": 1,
+   "everything": true,
    "help": "Everything back for both: health, FP and Light, and a fallen Pip up. Rare and late.",
-   "all_pct": 1.0,
    "from": "tendwell_fungus",
    "find_only": true
   },
   {
    "id": "fizzy_pop",
    "name": "Fizzy pop",
-   "count": 0,
-   "help": "Pip's time gauge fills about 40 percent faster for 20 seconds (Haste).",
+   "count": 1,
    "buff": {
-    "haste": 1.4,
-    "seconds": 20
+    "haste": 20
    },
+   "help": "Pip's time gauge fills about 40 percent faster for 20 seconds (Haste).",
    "from": "wickwater_horde",
    "price": 50
   },
   {
    "id": "wafer_shield",
    "name": "Wafer shield",
-   "count": 0,
-   "help": "Halves damage Pip takes for 20 seconds (Protect).",
+   "count": 1,
    "buff": {
-    "damage_taken": 0.5,
-    "seconds": 20
+    "protect": 20
    },
+   "help": "Halves damage Pip takes for 20 seconds (Protect).",
    "from": "wickwater_horde",
    "price": 50
   },
   {
    "id": "hundreds_and_thousands",
    "name": "Hundreds and thousands",
-   "count": 0,
-   "help": "Heals about 3 percent of his health every 2.5 seconds for 15 seconds (Regen).",
+   "count": 1,
    "buff": {
-    "regen_pct": 0.03,
-    "every": 2.5,
-    "seconds": 15
+    "regen": 15
    },
+   "help": "Heals about 3 percent of his health every 2.5 seconds for 15 seconds (Regen).",
    "from": "tidesend_tail",
    "price": 60
   },
   {
    "id": "hot_sauce_drop",
    "name": "Hot sauce drop",
-   "count": 0,
-   "help": "His next fart hits twice as hard and the cloud goes red.",
+   "count": 1,
    "buff": {
-    "next_fart": 2.0
+    "power": true
    },
+   "help": "His next fart hits twice as hard and the cloud goes red.",
    "from": "tidesend_clog",
    "price": 60
   },
   {
    "id": "brain_freeze",
    "name": "Brain freeze",
-   "count": 0,
-   "help": "Thrown. The foe's time gauge slows to half for 15 seconds (Slow).",
-   "debuff": {
-    "foe_speed": 0.5,
-    "seconds": 15
+   "count": 1,
+   "target": "foe",
+   "throw": {
+    "slow": 15
    },
-   "thrown": true,
+   "help": "Thrown. The foe's time gauge slows to half for 15 seconds (Slow).",
    "from": "tidesend_tail",
    "price": 70
   },
   {
    "id": "toffee",
    "name": "Toffee",
-   "count": 0,
-   "help": "Thrown. The foe is stuck and loses its next turn (Stop). Not on set pieces' main foes.",
-   "debuff": {
-    "stop_turns": 1
+   "count": 1,
+   "target": "foe",
+   "throw": {
+    "stop": 8
    },
-   "thrown": true,
+   "help": "Thrown. The foe is stuck and loses its next turn (Stop). Not on set pieces' main foes.",
    "from": "tendwell_glass",
    "price": 90
   }

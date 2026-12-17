@@ -107,15 +107,49 @@ def flees(S, is_boss, par, level):
 
 
 def item_numbers(S, item, par):
-    """The absolute numbers the loader reads for a treat, from its percent values, at the par level it arrives."""
+    """The keys the battle core's loader reads for a treat (data/battle/items.json), from the roster's percent values, at the par level it arrives.
+    Loader keys: heal, fp, relight, revive, everything, cure, buff {haste|protect|regen: seconds, power: true}, throw {slow|stop: seconds}, target."""
     out = {}
     if "heal_pct" in item:
         out["heal"] = int(round(item["heal_pct"] * pip_hp(S, par)))
     if "fp_pct" in item:
-        out["gas"] = int(round(item["fp_pct"] * pip_fp(S, par)))
+        out["fp"] = int(round(item["fp_pct"] * pip_fp(S, par)))
+    if "heal" in item:
+        out["heal"] = item["heal"]
+    if "fp" in item:
+        out["fp"] = item["fp"]
     if "light_pct" in item:
-        out["light"] = int(round(item["light_pct"] * firefly_light(S, par)))
+        out["relight"] = item["light_pct"]          # the core raises a dim or low Firefly to this fraction of her Light
+    if "revive_pct" in item:
+        out["revive"] = item["revive_pct"]
+    if "all_pct" in item:
+        out["everything"] = True
+    if item.get("cure"):
+        out["cure"] = list(CURES)
+    b = item.get("buff")
+    if b:
+        o = {}
+        if "haste" in b:
+            o["haste"] = b["seconds"]
+        if "damage_taken" in b:
+            o["protect"] = b["seconds"]
+        if "regen_pct" in b:
+            o["regen"] = b["seconds"]
+        if "next_fart" in b:
+            o["power"] = True
+        out["buff"] = o
+    d = item.get("debuff")
+    if d:
+        out["target"] = "foe"
+        if "foe_speed" in d:
+            out["throw"] = {"slow": d["seconds"]}
+        if "stop_turns" in d:
+            out["throw"] = {"stop": STOP_SECONDS}   # the core holds a foe for seconds, not turns
     return out
+
+
+CURES = ["stinky", "sleepy", "hypno", "murky"]
+STOP_SECONDS = 8
 
 
 def normal_fight_pebbles(S, par):

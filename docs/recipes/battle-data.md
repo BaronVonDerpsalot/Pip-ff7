@@ -26,18 +26,18 @@ The file name is the id (`murk_blob`). Fields:
 
 A move: `name`, `dmg` (range; `[0, 0]` for none), `hit` (chance 0 to 1), `weight` (how often it's picked, among the foe's moves; 0 means only ever used as a follow-up), optional `angry_weight` (the weight once it's angry), `kind`, and optionally `effect`, `chance` (of the effect), `clip` (a kit clip: `punch`, `slash`, `stomp`, `knock_down` and so on), `reach` (how far it lunges, pixels) and `big` (a heavy hit: the screen shakes).
 - `kind`: `lunge` runs at its target; `cast` stays put and puffs; `spit` is a short lunge with a puff; `swell` readies its `next` move (named, another move in the list) for its following turn, and a Squeaker pops it.
-- Foe `effect` (on Pip): `sleepy` (his gauge stops), `hypno` (his turns play themselves), `stinky` (loses health over time), `gas` (takes gas), `murky` (his Bonk misses more).
+- Foe `effect` (on Pip): `sleepy` (his gauge stops), `hypno` (his turns play themselves), `stinky` (loses health over time), `fp` (takes FP), `murky` (his Bonk misses more).
 - A foe may pick Firefly as its target (she loses Light, not health); effects only land on Pip.
 
 ## Groups: `data/battle/groups/<id>.json`
 One to three foes fought together (`MAX_FOES`). Fields: `name`, `foes` (foe ids; repeat an id for two of a kind), `can_run` (`false` for set pieces), optional `intro` (replaces the foes' own line), optional `backdrop` (an area folder name from `assets/combat/backdrops/`; otherwise the screen's area). A single foe is a group of one. Overworld zones and screens refer to groups by id.
 
 ## Pip's farts: `data/battle/farts.json`
-A list, shown in order. Fields: `id`, `name`, `cost` (gas, GP), `target` (`one`, `all` foes, or `self`), `effect`, `dmg`, `help` (the line at the top of the screen), `learned`.
+A list, shown in order. Fields: `id`, `name`, `cost` (FP, fart points), `target` (`one`, `all` foes, or `self`), `effect`, `dmg`, `help` (the line at the top of the screen), `learned`.
 - `learned`: `start` is known from the first fight; anything else (a story beat, say `wickwater`) is known once the game flag `fart_<id>` is set (`GameState.set_flag`). The battle lab knows them all.
 
-## Items: `data/battle/items.json`
-`id`, `name`, `count` (how many Pip starts with), `help`, and what it does: `heal` (HP), `gas` (GP), `light` (Firefly's Light), `cure` (clears Stinky and Murky).
+## Items (frozen treats): `data/battle/items.json`
+`id`, `name`, `count` (how many the battle lab starts with), `help`, optional `target` (`foe` for thrown ones), and one or more effects: `heal` (HP), `fp` (FP), `light` (Light), `relight` (raise a dim or low Firefly to this fraction of her Light, which brings her back), `cure` (list of `stinky`, `sleepy`, `hypno`, `murky`), `revive` (Pip comes back with this fraction of his health; Firefly uses it from her list while he is down), `everything` (full HP, FP and Light), `buff` (`haste`, `protect`, `regen` in seconds, `power` true for a harder next fart), `throw` (`slow` or `stop` in seconds, on a foe). `BattleData.problems()` checks the keys.
 
 ## Firefly's moves: `data/battle/firefly_moves.json`
 `id`, `name`, `cost` (Light), `target` (`one` foe, `all` foes or `pip`), `effect`, `help`, `learned` (as for farts, with the flag `glow_<id>`), and `dmg` (range; `dmg_murk` is the range against `murk`-tagged foes) or `heal` (range).

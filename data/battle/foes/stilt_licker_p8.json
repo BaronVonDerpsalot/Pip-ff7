@@ -32,7 +32,7 @@
    "hit": 0.9,
    "weight": 3,
    "kind": "lunge",
-   "effect": "gas",
+   "effect": "fp",
    "chance": 1.0,
    "dmg": [
     5,

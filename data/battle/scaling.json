@@ -20,7 +20,7 @@
   "foe_targets_her": 0.2,
   "feed_fp": 6,
   "revive_pct": 0.25,
-  "note": "FP is Pip's fart meter (the plan's rename of gas and wind; the data's own keys still say 'gas' where the battle core's loader does, in items.json and the foe effect 'gas')."
+  "note": "FP is Pip's fart meter (the plan's rename of gas and wind; the data now uses the battle core loader's key 'fp', in items.json and in the foe effect)."
  },
  "ref_turn_dmg": {
   "pip_alone": 23,
@@ -206,18 +206,19 @@
    "name": "Fizzy water",
    "count": 2,
    "help": "Restores 15 FP. Bubbly. A cheap early find.",
-   "gas": 15,
+   "fp": 15,
    "from": "marsh",
    "find_only": true
   },
   {
-   "id": "mint",
+   "id": "pond_mint",
    "name": "Pond mint",
    "count": 1,
    "help": "Cures Stinky, Sleepy, Hypnotised and Murky. Fresh!",
    "cure": true,
    "from": "marsh",
-   "price_fights": 1.0
+   "price_fights": 1.0,
+   "lab_count": 1
   },
   {
    "id": "ice_lolly",
@@ -226,7 +227,8 @@
    "help": "Restores some HP (45 percent of his health).",
    "heal_pct": 0.45,
    "from": "wickwater_tail",
-   "price_fights": 2.0
+   "price_fights": 2.0,
+   "lab_count": 3
   },
   {
    "id": "twin_lolly",
@@ -235,7 +237,8 @@
    "help": "Restores a lot of HP (85 percent of his health).",
    "heal_pct": 0.85,
    "from": "tidesend_tail",
-   "price_fights": 5.0
+   "price_fights": 5.0,
+   "lab_count": 1
   },
   {
    "id": "ice_cream",
@@ -244,7 +247,8 @@
    "help": "One scoop: restores some FP (40 percent of his fart meter).",
    "fp_pct": 0.4,
    "from": "wickwater_tail",
-   "price_fights": 2.0
+   "price_fights": 2.0,
+   "lab_count": 2
   },
   {
    "id": "triple_scoop",
@@ -253,7 +257,8 @@
    "help": "Restores a lot of FP (85 percent of his fart meter).",
    "fp_pct": 0.85,
    "from": "tidesend_tail",
-   "price_fights": 5.0
+   "price_fights": 5.0,
+   "lab_count": 1
   },
   {
    "id": "pong_salts",
@@ -262,7 +267,8 @@
    "help": "Brings a fallen Pip back with a quarter of his HP. Firefly wafts them under his nose.",
    "revive_pct": 0.25,
    "from": "wickwater_tail",
-   "price_fights": 6.0
+   "price_fights": 6.0,
+   "lab_count": 1
   },
   {
    "id": "sherbet_spark",
@@ -271,7 +277,8 @@
    "help": "Relights a dim Firefly to half her Light. Feed also works, but costs Pip FP.",
    "light_pct": 0.5,
    "from": "wickwater_tail",
-   "price_fights": 3.0
+   "price_fights": 3.0,
+   "lab_count": 1
   },
   {
    "id": "sherbet_fountain",
@@ -280,7 +287,8 @@
    "help": "Relights Firefly to full Light.",
    "light_pct": 1.0,
    "from": "tidesend_tail",
-   "price_fights": 7.0
+   "price_fights": 7.0,
+   "lab_count": 1
   },
   {
    "id": "knickerbocker_glory",
@@ -290,7 +298,8 @@
    "all_pct": 1.0,
    "from": "tendwell_fungus",
    "find_only": true,
-   "price_fights": 0
+   "price_fights": 0,
+   "lab_count": 1
   },
   {
    "id": "fizzy_pop",
@@ -302,7 +311,8 @@
     "seconds": 20
    },
    "from": "wickwater_horde",
-   "price_fights": 3.0
+   "price_fights": 3.0,
+   "lab_count": 1
   },
   {
    "id": "wafer_shield",
@@ -314,7 +324,8 @@
     "seconds": 20
    },
    "from": "wickwater_horde",
-   "price_fights": 3.0
+   "price_fights": 3.0,
+   "lab_count": 1
   },
   {
    "id": "hundreds_and_thousands",
@@ -327,7 +338,8 @@
     "seconds": 15
    },
    "from": "tidesend_tail",
-   "price_fights": 3.0
+   "price_fights": 3.0,
+   "lab_count": 1
   },
   {
    "id": "hot_sauce_drop",
@@ -338,7 +350,8 @@
     "next_fart": 2.0
    },
    "from": "tidesend_clog",
-   "price_fights": 3.0
+   "price_fights": 3.0,
+   "lab_count": 1
   },
   {
    "id": "brain_freeze",
@@ -351,7 +364,8 @@
     "seconds": 15
    },
    "from": "tidesend_tail",
-   "price_fights": 3.5
+   "price_fights": 3.5,
+   "lab_count": 1
   },
   {
    "id": "toffee",
@@ -363,7 +377,8 @@
     "stop_turns": 1
    },
    "from": "tendwell_glass",
-   "price_fights": 4.0
+   "price_fights": 4.0,
+   "lab_count": 1
   }
  ],
  "items_note": "Treats from docs/plans/battle-design.md section 3 (the user's list, 2026-12-17; names are placeholders). tools/battle_roster_build.py writes items.json from this list: percent values become the absolute numbers the loader reads (at the par of the waypoint the treat arrives), price is price_fights times the pebbles of a normal fight at that par. 'find_only' items aren't sold. Sniff is a command, not a treat.",

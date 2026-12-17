@@ -24,7 +24,7 @@
    "hit": 1.0,
    "weight": 4,
    "kind": "cast",
-   "effect": "gas",
+   "effect": "fp",
    "chance": 0.6,
    "dmg": [
     0,

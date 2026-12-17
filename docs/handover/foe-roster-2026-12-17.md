@@ -24,7 +24,7 @@
 Doc's open questions: level damage bonus (6 percent per level recommended), marsh tutorial fights, Smoke Basin wisps, drooping shroom origin, second Wickwater tail fight, names, hard mode steepness, treat prices, flee gap 12 and cap 30, which scene teaches each fart.
 
 ## Data format agreed with the battle core
-One JSON per foe and per group (the THE-148 loader, `scripts/combat/battle_data.gd`). Foes: name, tags, look, size, hp, atb, moves (name, dmg, hit, weight, kind, effect, chance...), rewards, intro, blurb. Groups: name, foes (up to 3), can_run, intro, backdrop. Farts and Firefly moves carry `learned` (non-"start" means flag `fart_<id>` or `glow_<id>`). Items use `heal`, `gas` (the key for FP), `light`, `cure`. Extra fields (`par`, `kind`, `next_group`, `set_piece`, `generated`, `_pct`, `price`) are ignored by the loader. Set pieces are chained groups with `can_run: false`.
+One JSON per foe and per group (the THE-148 loader, `scripts/combat/battle_data.gd`). Foes: name, tags, look, size, hp, atb, moves (name, dmg, hit, weight, kind, effect, chance...), rewards, intro, blurb. Groups: name, foes (up to 3), can_run, intro, backdrop. Farts and Firefly moves carry `learned` (non-"start" means flag `fart_<id>` or `glow_<id>`). Items use the loader keys (`heal`, `fp`, `relight`, `revive`, `everything`, `cure`, `buff`, `throw`), written by the build script. Extra fields (`par`, `kind`, `next_group`, `set_piece`, `generated`, `_pct`, `price`) are ignored by the loader. Set pieces are chained groups with `can_run: false`.
 
 ## How to run
 ```

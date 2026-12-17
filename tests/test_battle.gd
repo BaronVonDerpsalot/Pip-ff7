@@ -1,0 +1,222 @@
+extends SmokeTest
+## The battle (THE-148): its data files check out against docs/recipes/battle-data.md, its plain-number rules hold,
+## the input actions it reads exist, and every group of foes can be fought: the fight scene builds, and one fight
+## played by its autopilot (Combat.autopilot) runs to the end.
+
+
+## Every test starts from a fresh lab run with the autopilot on; the runner has no setup step, so each calls this.
+func _reset() -> void:
+	Combat.lab = true
+	Combat.lab_firefly = true
+	Combat.autopilot = true
+	Combat.return_to = ""
+	Combat.reset_lab()
+
+
+## The runner frees this node after the file: put the battle's switches back.
+func _exit_tree() -> void:
+	Combat.autopilot = false
+	Combat.lab = false
+	Combat.reset_lab()
+	Engine.time_scale = 1.0
+
+
+func test_data_files_are_valid() -> void:
+	_reset()
+	for line in BattleData.problems():
+		fail(line)
+	check(not BattleData.foe_ids().is_empty(), "no foes were read")
+	check(not BattleData.group_ids().is_empty(), "no groups were read")
+	check(not BattleData.farts().is_empty(), "no farts were read")
+	check(not BattleData.firefly_moves().is_empty(), "no Firefly moves were read")
+
+
+## A foe's move that readies another names a move that exists, and every foe has a way to be picked.
+func test_every_foe_can_pick_a_move() -> void:
+	_reset()
+	for id: String in BattleData.foe_ids():
+		var f := BattleFoe.new(id)
+		for i in 20:
+			check(not f.pick_move().is_empty(), "%s picked no move" % id)
+		f.angry = true
+		check(not f.pick_move().is_empty(), "%s picked no move once angry" % id)
+
+
+func test_run_chance() -> void:
+	_reset()
+	var slow := Combat.run_chance(6.0)
+	var fast := Combat.run_chance(2.0)
+	check(slow > fast, "running should be easier from slow foes")
+	check(Combat.run_chance(2.0, 3) > fast, "each failed try should help the next")
+	for c: float in [Combat.run_chance(0.1), Combat.run_chance(99.0), Combat.run_chance(2.0, 50)]:
+		check(c >= Combat.RUN_MIN and c <= Combat.RUN_MAX, "run chance %f is out of bounds" % c)
+
+
+func test_light_and_feeding() -> void:
+	_reset()
+	check(Combat.light_drain(10, 40) == 6, "10 damage should cost 6 Light")
+	check(Combat.light_drain(100, 4) == 4, "a hit can't drain more Light than she has")
+	check(Combat.light_drain(1, 40) == 1, "any hit drains at least 1")
+	check(Combat.feed_gain(0, 40) == Combat.FEED_LIGHT, "a feed should give its full Light")
+	check(Combat.feed_gain(35, 40) == 5, "a feed can't pass the top")
+	check(Combat.feed_gain(40, 40) == 0, "a full Firefly gets nothing")
+
+
+func test_glow_hurts_murk_more() -> void:
+	_reset()
+	var glow := {}
+	for m: Dictionary in BattleData.firefly_moves():
+		if m["id"] == "glow":
+			glow = m
+	var murk := Combat.firefly_damage(glow, ["murk"])
+	var plain := Combat.firefly_damage(glow, [])
+	check(murk.x > plain.y, "Glow should do far more to murk (%s) than to others (%s)" % [murk, plain])
+
+
+func test_timing_grades() -> void:
+	_reset()
+	check(Combat.graded(20, "good") == 20, "a good fart is normal damage")
+	check(Combat.graded(20, "perfect") > 20, "a perfect fart does more")
+	check(Combat.graded(20, "miss") == 10, "a missed one does half")
+	check(Combat.graded(1, "miss") == 1, "a hit never does 0")
+	check(Combat.graded(0, "perfect") == 0, "no damage stays none")
+
+
+func test_levelling_in_the_lab() -> void:
+	_reset()
+	var gained := Combat.add_rewards(Combat.exp_for(1) + 5, 10)
+	check(gained == 1, "EXP for a level should give one")
+	check(Combat.level() == 2 and Combat.pebbles() == 10, "level and pebbles should carry")
+	check(Combat.max_hp() > Combat.PIP_HP and Combat.light_max() > Combat.LIGHT_MAX, "a level adds health and Light")
+	Combat.add_rewards(999999, 0)
+	check(Combat.level() == Combat.LEVEL_CAP, "levels stop at the cap")
+
+
+func test_lab_progress_leaves_the_run_alone() -> void:
+	_reset()
+	var before := GameState.pebbles
+	Combat.add_rewards(10, 50)
+	Combat.add_item("berry")
+	check(GameState.pebbles == before, "a lab win must not touch the run's pebbles")
+	check(not GameState.has_item("berry"), "a lab item must not go in the run's bag")
+
+
+func test_unlearned_farts_stay_hidden() -> void:
+	_reset()
+	Combat.lab = false
+	var known := Combat.farts().size()
+	for f: Dictionary in BattleData.farts():
+		if f["learned"] != "start":
+			check(not Combat.farts().has(f), "%s isn't learned yet" % f["id"])
+	check(known >= 1, "the starting farts should be known")
+
+
+func test_input_actions() -> void:
+	_reset()
+	for action: String in ["battle_feed", "battle_run", "cancel", "talk"]:
+		check(InputMap.has_action(action), "no input action %s" % action)
+		var key := false
+		var pad := false
+		for e in InputMap.action_get_events(action):
+			key = key or e is InputEventKey
+			pad = pad or e is InputEventJoypadButton
+		check(key and pad, "%s needs a key and a pad button" % action)
+
+
+## Every group's fight scene builds and ticks a few frames.
+func test_every_group_builds() -> void:
+	_reset()
+	for id: String in BattleData.group_ids():
+		Combat.group = id
+		var fight := (load(Combat.TURN_SCENE) as PackedScene).instantiate() as TurnFight
+		add_child(fight)
+		await frames(3)
+		check(fight.foes.size() == (BattleData.group(id)["foes"] as Array).size(), "%s: wrong number of foes" % id)
+		fight.queue_free()
+		await frames(2)
+
+
+func _fight(group: String) -> TurnFight:
+	Combat.group = group
+	var fight := (load(Combat.TURN_SCENE) as PackedScene).instantiate() as TurnFight
+	fight.set_process(false)
+	add_child(fight)
+	return fight
+
+
+## Pip going down isn't the end while Firefly is lit: she fights on, and is the only one who can revive him. It's
+## game over when he's down and she's dim, or he's down alone.
+func test_pip_down_and_game_over() -> void:
+	_reset()
+	var fight := _fight("murk_blob")
+	await frames(2)
+	check(fight.firefly and fight.light > 0, "Firefly should be in the fight and lit")
+	fight._hurt_pip(9999)
+	check(fight.pip_down and fight.pip_hp == 0, "Pip should be down")
+	check(not fight._party_out(), "Firefly is lit, so it isn't game over")
+	var rows := fight._firefly_rows()
+	var salts := false
+	for r: Dictionary in rows:
+		salts = salts or r["effect"] == "revive"
+	check(salts, "Firefly's list should offer Pong salts while Pip is down")
+	fight._pip_revives(0.25)
+	check(not fight.pip_down and fight.pip_hp == ceili(fight.pip_max * 0.25), "Pong salts bring back a quarter of his health")
+	fight._hurt_pip(9999)
+	fight.light = 0
+	check(fight._party_out(), "Pip down and Firefly dim is game over")
+	fight.queue_free()
+	await frames(2)
+	Combat.lab_firefly = false
+	var solo := _fight("murk_blob")
+	await frames(2)
+	solo._hurt_pip(9999)
+	check(solo._party_out(), "Pip down with no Firefly is game over")
+	solo.queue_free()
+	await frames(2)
+
+
+## Treat effects come from items.json: buffs, cures and a relight, without a line of code per treat.
+func test_treats() -> void:
+	_reset()
+	var fight := _fight("murk_blob")
+	await frames(2)
+	fight._give_buffs({"haste": 20, "protect": 20, "regen": 20, "power": true})
+	check(fight.haste > 0.0 and fight.protect > 0.0 and fight.regen > 0.0 and fight.power_up, "buffs should all start")
+	fight.pip_stinky = 5.0
+	fight.murky = 5.0
+	fight._cure_pip(["stinky", "murky"])
+	check(fight.pip_stinky == 0.0 and fight.murky == 0.0, "a cure should clear what it names")
+	fight.light = 0
+	fight._give_light(20)
+	check(fight.light == 20, "a relight should light a dim Firefly")
+	var found := {}
+	for it: Dictionary in Combat.items():
+		found[it["id"]] = true
+	for id in ["ice_lolly", "ice_cream", "pong_salts", "sherbet_spark", "pond_mint"]:
+		check(found.has(id), "the treat %s should exist" % id)
+	fight.queue_free()
+	await frames(2)
+
+
+## One whole fight against three foes, with Firefly, played by the autopilot at high speed.
+func test_a_fight_runs_to_the_end() -> void:
+	_reset()
+	Combat.group = "murk_mix"
+	Engine.time_scale = 8.0
+	var fight := (load(Combat.TURN_SCENE) as PackedScene).instantiate() as TurnFight
+	add_child(fight)
+	var result := [""]
+	fight.fight_over.connect(func(r: String) -> void: result[0] = r)
+	# Headless frames are quick and short, so give it real time rather than a number of frames.
+	var started := Time.get_ticks_msec()
+	while result[0] == "" and Time.get_ticks_msec() - started < 120000:
+		await get_tree().process_frame
+		# A hit's pause puts the speed back to 1 when it ends.
+		if Engine.time_scale == 1.0:
+			Engine.time_scale = 8.0
+	check(result[0] in ["won", "lost", "ran", "freed"], "the fight never ended (menu %s, busy %s, queue %d, pip %d, foes %s)" % [
+			fight.menu, fight._busy, fight._queue.size(), fight.pip_hp, fight.foes.map(func(f: BattleFoe) -> int: return f.hp)])
+	if result[0] == "won":
+		check(Combat.exp_total() > 0, "a win should give EXP")
+	fight.queue_free()
+	await frames(2)

@@ -146,13 +146,13 @@ Plan section 3's table, with a story flag for each (an existing sidecar flag whe
 Limit levels and the Firefly two-hander are in `limit.json` (levels at Wickwater start, after the Clog, and on arriving in Lowmere; the sparkler needs 40 Light). Feed is a Pip command: 6 FP gives 12 Light; Firefly has about 45 Light when she joins and gains 3 a level. One new thing the plan didn't list: `foe weaknesses` as damage kinds (physical, fresh, stink, light, sound, wash, growth), with murk weak to fresh air and light, shrooms to stink, the fungus to light, reeds to sound.
 
 ## Treats (items)
-The user's frozen-treat list from section 3 of `docs/plans/battle-design.md` (PR 219), with numbers. `items.json` is **generated** from the `items` list in `scaling.json`: a percent becomes the number the loader reads at the par of the waypoint the treat arrives, and the price is the treat's `price_fights` times the pebbles of a normal fight there (so a lolly costs about two fights). The loader's key for FP is still `gas`. Marsh berry and Fizzy water stay as cheap early finds. Names are placeholders. Sniff is a command, not a treat. **Game over is the whole party out**: Pip down and Firefly dim (Light 0), no Pong salts to use. The simulator plays it that way.
+The user's frozen-treat list from section 3 of `docs/plans/battle-design.md` (PR 219), with numbers. `items.json` is **generated** from the `items` list in `scaling.json`: a percent becomes the number the loader reads at the par of the waypoint the treat arrives, and the price is the treat's `price_fights` times the pebbles of a normal fight there (so a lolly costs about two fights). The data uses the loader's own keys (`fp`, `relight`, `revive`, `everything`, `cure`, `buff`, `throw`); the build script turns the percent values into them, and `lab_count` is how many the battle lab starts with. Marsh berry and Fizzy water stay as cheap early finds. Names are placeholders. Sniff is a command, not a treat. **Game over is the whole party out**: Pip down and Firefly dim (Light 0), no Pong salts to use. The simulator plays it that way.
 
 | Treat (`id`) | Effect (numbers at the par it arrives) | Arrives | Price (pebbles) |
 |---|---|---|---|
 | Marsh berry (`berry`) | HP +30 | marsh | found only |
 | Fizzy water (`fizz`) | FP +15 | marsh | found only |
-| Pond mint (`mint`) | cures Stinky, Sleepy, Hypnotised, Murky | marsh | 14 |
+| Pond mint (`pond_mint`) | cures Stinky, Sleepy, Hypnotised, Murky | marsh | 14 |
 | Ice lolly (`ice_lolly`) | HP +40 (45%) | wickwater_tail | 31 |
 | Twin lolly (`twin_lolly`) | HP +109 (85%) | tidesend_tail | 99 |
 | Ice cream (`ice_cream`) | FP +14 (40%) | wickwater_tail | 31 |

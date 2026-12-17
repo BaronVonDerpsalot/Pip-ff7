@@ -34,7 +34,7 @@
    "hit": 0.9,
    "weight": 3,
    "kind": "lunge",
-   "effect": "gas",
+   "effect": "fp",
    "chance": 1.0
   },
   {
@@ -53,7 +53,7 @@
   "pebbles": 9,
   "drops": [
    [
-    "fizz",
+    "ice_cream",
     0.4
    ],
    [
@@ -63,5 +63,5 @@
   ]
  },
  "intro": "A stilt-licker skitters out, tongue first!",
- "blurb": "Small and quick. Licks the gas right off Pip."
+ "blurb": "Small and quick. Licks the FP right off Pip."
 }

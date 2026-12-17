@@ -46,7 +46,7 @@
    "weight": 2,
    "kind": "cast",
    "clip": "stomp",
-   "effect": "gas",
+   "effect": "fp",
    "chance": 1.0,
    "dmg": [
     14,

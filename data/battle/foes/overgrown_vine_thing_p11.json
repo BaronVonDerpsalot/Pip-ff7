@@ -44,7 +44,7 @@
    "hit": 0.85,
    "weight": 2,
    "kind": "lunge",
-   "effect": "gas",
+   "effect": "fp",
    "chance": 0.6,
    "dmg": [
     10,

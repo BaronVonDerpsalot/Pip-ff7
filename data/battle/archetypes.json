@@ -204,7 +204,7 @@
    ],
    "drops": [
     [
-     "mint",
+     "pond_mint",
      0.3
     ],
     [
@@ -295,7 +295,7 @@
     "exp_scale": 1.5,
     "items": [
      "berry",
-     "mint"
+     "pond_mint"
     ],
     "note": "The frog presses a berry and some pond mint into Pip's hands. \"For the smell. I mean, help.\""
    },
@@ -353,7 +353,7 @@
      "hit": 0.9,
      "weight": 3,
      "kind": "lunge",
-     "effect": "gas",
+     "effect": "fp",
      "chance": 1.0
     },
     {
@@ -442,7 +442,7 @@
    ],
    "drops": [
     [
-     "mint",
+     "pond_mint",
      0.6
     ],
     [
@@ -735,7 +735,7 @@
      "hit": 0.85,
      "weight": 2,
      "kind": "lunge",
-     "effect": "gas",
+     "effect": "fp",
      "chance": 0.6
     }
    ],
@@ -904,7 +904,7 @@
      "weight": 2,
      "kind": "cast",
      "clip": "stomp",
-     "effect": "gas",
+     "effect": "fp",
      "chance": 1.0
     }
    ],
@@ -965,7 +965,7 @@
      "hit": 0.9,
      "weight": 4,
      "kind": "cast",
-     "effect": "gas",
+     "effect": "fp",
      "chance": 0.5
     },
     {
@@ -1021,7 +1021,7 @@
     "teaches": "Break the song: Flash for the dazzle, the rhythm fart for the damage, Bubble guff for the spells.",
     "art": "made (murk_wraith_choir model)",
     "needs_code": [
-     "Chorus also drains some of Firefly's Light (the loader's 'gas' effect only drains Pip's)"
+     "Chorus also drains some of Firefly's Light (the loader's 'fp' effect only drains Pip's)"
     ]
    }
   },
@@ -1053,7 +1053,7 @@
      "hit": 1.0,
      "weight": 4,
      "kind": "cast",
-     "effect": "gas",
+     "effect": "fp",
      "chance": 0.6
     },
     {
@@ -1137,7 +1137,7 @@
      "hit": 1.0,
      "weight": 4,
      "kind": "cast",
-     "effect": "gas",
+     "effect": "fp",
      "chance": 0.6
     },
     {
@@ -1221,7 +1221,7 @@
      "hit": 1.0,
      "weight": 4,
      "kind": "cast",
-     "effect": "gas",
+     "effect": "fp",
      "chance": 0.6
     },
     {

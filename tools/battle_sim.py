@@ -184,7 +184,7 @@ def run_fight(group_ids, par, diff, tap, level):
                             if eff == "sleepy" and random.random() > 0.0: sleepy = 12.0
                             elif eff == "hypno": hypno = 12.0
                             elif eff == "stinky": stinky = 15.0
-                            elif eff == "gas": fp = max(0, fp - 5)
+                            elif eff == "fp": fp = max(0, fp - 5)
                             elif eff == "murky": murky = 12.0
             if pip_hp <= 0 and not rev():
                 return False, turns, hits, t
