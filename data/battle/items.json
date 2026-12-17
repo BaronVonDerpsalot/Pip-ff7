@@ -1,25 +1,128 @@
 {
  "items": [
   {
-   "id": "berry",
-   "name": "Marsh berry",
+   "id": "ice_lolly",
+   "name": "Ice lolly",
    "count": 3,
    "heal": 30,
-   "help": "Restores 30 HP."
+   "help": "Restores 30 HP. Cold and sticky."
   },
   {
-   "id": "fizz",
-   "name": "Fizzy water",
+   "id": "twin_lolly",
+   "name": "Twin lolly",
+   "count": 1,
+   "heal": 80,
+   "help": "Restores a lot of HP. Two sticks, no sharing."
+  },
+  {
+   "id": "ice_cream",
+   "name": "Ice cream",
    "count": 2,
-   "gas": 15,
-   "help": "Restores 15 GP. Bubbly."
+   "fp": 15,
+   "help": "Restores 15 FP. One scoop."
   },
   {
-   "id": "mint",
+   "id": "triple_scoop",
+   "name": "Triple scoop",
+   "count": 1,
+   "fp": 40,
+   "help": "Restores a lot of FP. Three scoops, a wafer on top."
+  },
+  {
+   "id": "pond_mint",
    "name": "Pond mint",
    "count": 1,
-   "cure": true,
-   "help": "Clears Stinky and Murky. Fresh!"
+   "cure": [
+    "stinky",
+    "sleepy",
+    "hypno",
+    "murky"
+   ],
+   "help": "Clears Stinky, Sleepy, Hypnotised and Murky. Fresh!"
+  },
+  {
+   "id": "pong_salts",
+   "name": "Pong salts",
+   "count": 1,
+   "revive": 0.25,
+   "help": "Firefly wafts them under a fallen Pip's nose: he comes back with a quarter of his health."
+  },
+  {
+   "id": "sherbet_spark",
+   "name": "Sherbet spark",
+   "count": 1,
+   "relight": 0.5,
+   "help": "Relights Firefly to half her Light, even if she's dim."
+  },
+  {
+   "id": "sherbet_fountain",
+   "name": "Sherbet fountain",
+   "count": 1,
+   "relight": 1.0,
+   "help": "Relights Firefly to full Light, even if she's dim."
+  },
+  {
+   "id": "knickerbocker_glory",
+   "name": "Knickerbocker glory",
+   "count": 1,
+   "everything": true,
+   "help": "Everything back for both of them. Rare and late."
+  },
+  {
+   "id": "fizzy_pop",
+   "name": "Fizzy pop",
+   "count": 1,
+   "buff": {
+    "haste": 20
+   },
+   "help": "Pip's time gauge fills faster for a while."
+  },
+  {
+   "id": "wafer_shield",
+   "name": "Wafer shield",
+   "count": 1,
+   "buff": {
+    "protect": 20
+   },
+   "help": "Halves the damage Pip takes for a while."
+  },
+  {
+   "id": "sprinkles",
+   "name": "Hundreds and thousands",
+   "count": 1,
+   "buff": {
+    "regen": 24
+   },
+   "help": "Heals Pip a little every few seconds."
+  },
+  {
+   "id": "hot_sauce_drop",
+   "name": "Hot sauce drop",
+   "count": 1,
+   "buff": {
+    "power": true
+   },
+   "help": "Pip's next fart hits twice as hard, and the cloud goes red."
+  },
+  {
+   "id": "brain_freeze",
+   "name": "Brain freeze",
+   "count": 1,
+   "target": "foe",
+   "throw": {
+    "slow": 15
+   },
+   "help": "Thrown. The foe's time gauge slows right down for a while."
+  },
+  {
+   "id": "toffee",
+   "name": "Toffee",
+   "count": 1,
+   "target": "foe",
+   "throw": {
+    "stop": 8
+   },
+   "help": "Thrown. The foe is stuck fast and loses its turns for a while."
   }
  ]
 }

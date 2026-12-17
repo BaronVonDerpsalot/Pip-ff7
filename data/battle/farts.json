@@ -50,7 +50,7 @@
     0
    ],
    "learned": "start",
-   "help": "A bubble of gas around Pip. Halves the damage he takes for a while."
+   "help": "A bubble of FP-powered air around Pip. Halves the damage he takes for a while."
   },
   {
    "id": "snooze",

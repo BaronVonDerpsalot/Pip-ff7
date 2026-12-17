@@ -1,59 +1,36 @@
 class_name Combat
 extends RefCounted
-## The combat spike's switchboard (Later: Combat, throwaway). Exploration hands a fight to the battle scene
-## (scenes/combat/turn_based.tscn, TurnFight): the screen swirls into murk, the battle plays FF7-style with
-## time gauges, and the game fades back to the screen when it's over. Turn-based is the direction (DECISIONS,
-## 2026-12-09), so the spike's action mode is gone.
+## The battle's switchboard (THE-148). Exploration hands a fight to the battle scene (scenes/combat/turn_based.tscn,
+## TurnFight) with `Combat.begin(group_id, return_to)`: the screen swirls into murk, the battle plays FF7-style with
+## time gauges (Pip, and from Wickwater on Firefly), and the game goes back to the screen when it's over, or to the
+## last save if Pip fell. Turn-based is the direction (DECISIONS, 2026-12-09); the plan is `docs/plans/battle-design.md`.
 ##
-## Everything a battle needs to know about Pip, the foe and the moves lives here, so the numbers can be tuned
-## in one place. The spike's extra buttons are made here at run time, so project.godot is untouched: once combat
-## joins the game they're added properly in the editor (CLAUDE.md).
+## The numbers that don't belong to one foe, fart or move live here, so they can be tuned in one place. The foes,
+## groups, farts, items and Firefly's moves are data files (BattleData, `docs/recipes/battle-data.md`).
+##
+## Progress (level, EXP, pebbles, the bag) is the run's: it lives in GameState, so a save keeps it and a game over
+## takes it back to the last save's. The battle lab (BattleLab) keeps its own, so testing there never touches a run.
 
-## The one foe the spike fights.
-const FOE := {
-	"name": "Murk blob",
-	"model": "res://assets/creatures/murk_blob/murk_blob_live.glb",
-	"hp": 180,
-	## The blob's height, in Pip-heights.
-	"height": 1.0,
-	## Seconds for its time gauge to fill (faster once it's angry, below ANGRY_AT of its health).
-	"atb": 4.6,
-	"atb_angry": 3.4,
-	"angry_at": 0.45,
-	"exp": 36,
-	"drop": "Murk bead",
-}
+const TURN_SCENE := "res://scenes/combat/turn_based.tscn"
+const LAB_SCENE := "res://scenes/combat/battle_lab.tscn"
 
-## Pip's health, gas (what fart abilities cost) and the seconds his time gauge takes to fill.
+## The game flag that puts Firefly in the party (set when she joins, at Wickwater).
+const FIREFLY_FLAG := "firefly_joined"
+
+# --- Pip ---
+
+## Pip's health, FP (fart points: what fart abilities cost) and the seconds his time gauge takes to fill.
 const PIP_HP := 72
-const PIP_GP := 30
+const PIP_FP := 30
 const PIP_ATB := 3.0
 
-## Pip's moves. kind: "attack", "fart", "item", "defend" or "limit". cost is gas for farts, count for items.
-## dmg is a damage range (Vector2i), heal what it gives back. Lines are the help text at the top of the screen.
+## His Bonk: damage range, chance to hit, help line.
 const ATTACK := {"name": "Bonk", "dmg": Vector2i(14, 19), "hit": 0.94, "help": "Headbutt. Reliable."}
-const FARTS := [
-	{"id": "toot", "name": "Toot", "cost": 3, "dmg": Vector2i(20, 26),
-		"help": "A sharp little blast. Murk hates fresh air."},
-	{"id": "stink", "name": "Stink cloud", "cost": 7, "dmg": Vector2i(6, 9),
-		"help": "Leaves the blob Stinky: it loses health as time passes."},
-	{"id": "squeak", "name": "Squeaker", "cost": 5, "dmg": Vector2i(4, 6),
-		"help": "A startling squeak. Knocks its time gauge back, and pops a swell."},
-	{"id": "bubble", "name": "Bubble guff", "cost": 6, "dmg": Vector2i(0, 0),
-		"help": "A bubble of gas around Pip. Halves the damage he takes for a while."},
-]
-const ITEMS := [
-	{"id": "berry", "name": "Marsh berry", "count": 3, "heal": 30, "help": "Restores 30 HP."},
-	{"id": "fizz", "name": "Fizzy water", "count": 2, "gas": 15, "help": "Restores 15 GP. Bubbly."},
-]
 const DEFEND_HELP := "Curl up. Halves damage until Pip's next turn."
+const RUN_HELP := "Make a dash for it. Faster foes make it harder."
+const FEED_HELP := "Fart for Firefly: FP becomes Light. Keeps her glowing."
 const LIMIT := {"name": "Trouser thunder", "dmg": Vector2i(60, 72),
 	"help": "Pip's Limit Break. Everything he's been holding in."}
-
-## The blob's moves: [name, damage range, chance to hit]. Swell readies Burst for its next turn.
-const SLAM := ["Sludge slam", Vector2i(10, 14), 0.9]
-const SPIT := ["Murk spit", Vector2i(6, 9), 0.9]
-const BURST := ["Murk burst", Vector2i(24, 30), 1.0]
 
 ## Seconds a status lasts, in battle time (time stops while Pip picks from a list, as FF7's Wait mode).
 const STINKY_TIME := 15.0
@@ -65,159 +42,171 @@ const MURKY_TIME := 12.0
 const MURKY_HIT := 0.5
 ## How much of the Limit bar a hit fills: damage over Pip's health, times this.
 const LIMIT_GAIN := 1.5
-
-const TURN_SCENE := "res://scenes/combat/turn_based.tscn"
-
-# --- Battle depth (a trial, off by default) ---
-# The battle lab (scenes/combat/battle_lab.tscn) turns it on for the fights it starts: more foes, Sleepy, Stinky and
-# Hypnotised on both sides, and an FF7 victory screen whose rewards (EXP and levels, pebbles, items) carry from
-# fight to fight for the run. Off, the spike plays exactly as before.
-
-const LAB_SCENE := "res://scenes/combat/battle_lab.tscn"
-
-## The foes the lab can pick. ai "blob" keeps the murk blob's own turns (slam, spit, swell); the rest pick from
-## their moves by weight (angry_weight once they're angry). A move: name, dmg (Vector2i), hit chance, weight, how
-## it lands (kind: "lunge" runs at Pip, "cast" stays put), an optional kit clip, and an optional effect on Pip:
-## "sleepy", "hypno", "stinky" or "gas" (licks GP off him), with its chance. scale is how big it's drawn in the
-## battle, frame the size of its viewport (tall foes need more). kit names a creature for KitCreature (rigged ones,
-## so the shared clips play); otherwise model is drawn as the blob is. sleep_resist is the chance a Snoozer misses.
-## exp and pebbles are the rewards, drops [item or keepsake, chance].
-const FOES := {
-	"murk_blob": {
-		"name": "Murk blob", "model": "res://assets/creatures/murk_blob/murk_blob_live.glb", "ai": "blob",
-		"hp": 180, "height": 1.0, "scale": 1.45, "atb": 4.6, "atb_angry": 3.4, "angry_at": 0.45,
-		"exp": 36, "pebbles": 14, "drops": [["berry", 0.5], ["Murk bead", 1.0]], "sleep_resist": 0.2,
-		"intro": "A murk blob oozes up out of the marsh!",
-		"blurb": "The spike's blob. Slams, spits, swells.",
-	},
-	"stilt_licker": {
-		"name": "Stilt-licker", "model": "res://assets/creatures/stilt_licker/stilt_licker_live.glb",
-		"hp": 80, "height": 0.65, "scale": 1.5, "atb": 2.3, "atb_angry": 1.8, "angry_at": 0.4,
-		"exp": 20, "pebbles": 9, "drops": [["fizz", 0.4], ["Gnawed splinter", 0.8]], "sleep_resist": 0.1,
-		"intro": "A stilt-licker skitters out, tongue first!",
-		"blurb": "Small and quick. Licks the gas right off Pip.",
-		"moves": [
-			{"name": "Nibble", "dmg": Vector2i(5, 8), "hit": 0.92, "weight": 5, "kind": "lunge"},
-			{"name": "Long lick", "dmg": Vector2i(3, 5), "hit": 0.9, "weight": 3, "kind": "lunge",
-				"effect": "gas", "chance": 1.0},
-			{"name": "Sucker hop", "dmg": Vector2i(8, 11), "hit": 0.7, "weight": 2, "kind": "lunge"},
-		],
-	},
-	"murk_wraith": {
-		"name": "Murk wraith", "model": "res://assets/creatures/murk_wraith/murk_wraith_live.glb",
-		"hp": 160, "height": 1.7, "scale": 1.3, "frame": 640, "atb": 4.0, "atb_angry": 3.2, "angry_at": 0.5,
-		"exp": 64, "pebbles": 24, "drops": [["mint", 0.6], ["Purple lantern", 0.7]], "sleep_resist": 0.5,
-		"intro": "A murk wraith unfolds out of the mist. Its lantern glows purple.",
-		"blurb": "Sends Pip to sleep and swirls his eyes. Bubble guff keeps it out.",
-		"moves": [
-			{"name": "Wisp lash", "dmg": Vector2i(9, 13), "hit": 0.9, "weight": 4, "kind": "lunge"},
-			{"name": "Lantern lullaby", "dmg": Vector2i(0, 0), "hit": 1.0, "weight": 3, "angry_weight": 2,
-				"kind": "cast", "effect": "sleepy", "chance": 0.8},
-			{"name": "Swirl stare", "dmg": Vector2i(0, 0), "hit": 1.0, "weight": 2, "angry_weight": 4,
-				"kind": "cast", "effect": "hypno", "chance": 0.75},
-		],
-	},
-	"murk_brute": {
-		"name": "Murk brute", "kit": "murk_brute",
-		"hp": 240, "height": 1.7, "scale": 1.3, "frame": 640, "atb": 6.2, "atb_angry": 4.6, "angry_at": 0.4,
-		"exp": 110, "pebbles": 40, "drops": [["berry", 0.8], ["Broken oar", 0.6]], "sleep_resist": 0.0,
-		"intro": "A murk brute heaves itself up, rowing boat and all!",
-		"blurb": "Slow and huge. Hits like a falling tree. Sleeps like one too.",
-		"moves": [
-			{"name": "Rock fist", "dmg": Vector2i(16, 21), "hit": 0.85, "weight": 4, "kind": "lunge",
-				"clip": "punch"},
-			{"name": "Boat bash", "dmg": Vector2i(24, 30), "hit": 0.6, "weight": 2, "angry_weight": 3,
-				"kind": "lunge", "clip": "slash"},
-			{"name": "Bog belch", "dmg": Vector2i(5, 8), "hit": 1.0, "weight": 3, "kind": "cast", "clip": "stomp",
-				"effect": "stinky", "chance": 1.0},
-		],
-	},
-	"hypno_frog": {
-		"name": "Hypnotised frog", "kit": "frog", "swirl": true, "hypnotised": true,
-		"hp": 110, "height": 0.85, "scale": 1.45, "atb": 3.3, "atb_angry": 3.3, "angry_at": 0.0,
-		"exp": 40, "pebbles": 0, "drops": [["berry", 1.0], ["berry", 0.6]], "sleep_resist": 0.3,
-		"intro": "A frog lurches out of the reeds. Its eyes are swirling!",
-		"blurb": "A villager under the murk's spell. A big enough smell might snap it out.",
-		"moves": [
-			{"name": "Tongue whip", "dmg": Vector2i(7, 10), "hit": 0.9, "weight": 4, "kind": "lunge",
-				"clip": "slash"},
-			{"name": "Dazed flop", "dmg": Vector2i(10, 13), "hit": 0.65, "weight": 2, "kind": "lunge",
-				"clip": "knock_down"},
-			{"name": "Blank stare", "dmg": Vector2i(0, 0), "hit": 1.0, "weight": 1, "kind": "cast"},
-		],
-	},
-}
-## The lab's order.
-const FOE_ORDER := ["murk_blob", "stilt_licker", "murk_wraith", "murk_brute", "hypno_frog"]
-
-## The extra fart and item battle depth adds.
-const SNOOZER := {"id": "snooze", "name": "Snoozer", "cost": 6, "dmg": Vector2i(0, 0),
-	"help": "A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump."}
-const MINT := {"id": "mint", "name": "Pond mint", "count": 1, "cure": true,
-	"help": "Clears Stinky and Murky. Fresh!"}
-## Stink cloud's help when it can also break a spell.
-const STINK_HELP_DEPTH := "Leaves it Stinky (loses health as time passes). Strong enough to break a spell."
-
-## Statuses, in battle time. Sleepy: its gauge stops until a hit or the time runs out (Stinky's ticks don't
-## wake it). Hypnotised: Pip's turns play themselves, and he may bonk himself; a hit snaps him out.
+## Sleepy: its gauge stops until a hit or the time runs out (Stinky's ticks don't wake it). Hypnotised: Pip's turns
+## play themselves, and he may bonk himself; a hit snaps him out.
 const SLEEPY_TIME := 12.0
 ## A Bonk on a sleeper lands this much harder.
 const RUDE_AWAKENING := 1.5
 const HYPNO_TIME := 12.0
-## A hypnotised Pip's turn: chance he bonks the foe, else himself or he just stares.
+## A hypnotised Pip's turn: chance he bonks a foe, else himself or he just stares.
 const HYPNO_BONK := 0.45
 const HYPNO_SELF := 0.3
-## Stinky on Pip ticks like the foe's, a little softer.
+## Stinky on Pip ticks like a foe's, a little softer.
 const PIP_STINKY_DMG := Vector2i(2, 4)
-## GP a Long lick takes.
-const LICK_GAS := 5
+## FP a Long lick takes.
+const LICK_FP := 5
 ## Chance a fart other than Stink cloud snaps a hypnotised foe out of it.
 const UNSPELL_CHANCE := 0.35
 
-## Levels: what each one adds, and the EXP it takes to reach the next.
-const LEVEL_HP := 8
-const LEVEL_GP := 3
-const LEVEL_BONK := 2
+# --- Firefly (picked 2026-12-17: her own gauge, running on Light) ---
 
-## Battle depth on or off; the lab sets it. And which foe the next fight is against.
-static var depth := false
-static var encounter := "murk_blob"
-## The run's progress, carried from fight to fight while battle depth is on (not saved).
-static var level := 1
-static var exp_total := 0
-static var pebbles := 0
-## Item id to how many Pip carries; filled from ITEMS (and MINT) the first time.
-static var bag := {}
-## Things that aren't items (Murk bead and so on): name to count.
-static var keepsakes := {}
-## How the last depth fight ended, for the lab: "won", "freed", "lost" or "".
+## Her Light (instead of health and gas) and the seconds her time gauge takes to fill.
+const LIGHT_MAX := 40
+## Each level Pip gains adds this much to her Light (the one level counter is Pip's).
+const LEVEL_LIGHT := 3
+const FIREFLY_ATB := 4.2
+## Feed: FP Pip spends, Light she gets.
+const FEED_FP := 8
+const FEED_LIGHT := 20
+## The chance a foe picks her, not Pip, for a move that hurts; her Light drops by the damage times LIGHT_DRAIN.
+const FIREFLY_TARGETED := 0.25
+const LIGHT_DRAIN := 0.6
+## Flash: how far back it knocks a foe's gauge, and the chance it breaks a hypnotised foe's spell.
+const FLASH_KNOCKBACK := 0.7
+const FLASH_FREES := 0.5
+
+# --- Timing a fart (section 7 of the plan; the animations and the tap are THE-152) ---
+
+## How a timed tap on a fart move went: "perfect", "good" or "miss". Until the tap exists every fart is "good".
+const GRADES := ["perfect", "good", "miss"]
+## What each grade does to the damage, to the cloud's size, and to the Limit bar (as a fraction of the bar).
+const GRADE_DAMAGE := {"perfect": 1.4, "good": 1.0, "miss": 0.5}
+const GRADE_CLOUD := {"perfect": 1.4, "good": 1.0, "miss": 0.7}
+const GRADE_LIMIT := {"perfect": 0.08, "good": 0.0, "miss": 0.0}
+
+# --- Treat buffs ---
+
+## Haste: how much faster Pip's time gauge fills. Regen: health back every REGEN_TICK seconds. Slow: how much
+## slower a foe's gauge fills (brain freeze).
+const HASTE := 1.6
+const REGEN_HP := 5
+const REGEN_TICK := 3.0
+const SLOWED := 0.4
+## Hot sauce drop: the next fart's damage is multiplied by this.
+const POWER_UP := 2.0
+## Pong salts bring Pip back with this fraction of his health (the item's own "revive" says; this is the fallback).
+const REVIVE_FRACTION := 0.25
+
+# --- Running ---
+
+## The chance Pip gets away: this, plus RUN_PER_SECOND for each second his gauge is quicker than the foes' average,
+## plus RUN_RETRY for each try that failed, kept between RUN_MIN and RUN_MAX.
+const RUN_BASE := 0.5
+const RUN_PER_SECOND := 0.1
+const RUN_RETRY := 0.15
+const RUN_MIN := 0.2
+const RUN_MAX := 0.95
+
+# --- Levels: what each one adds, and the EXP it takes to reach the next ---
+
+const LEVEL_HP := 8
+const LEVEL_FP := 3
+const LEVEL_BONK := 2
+## The levels stop here (the plan: par reaches about 14 at the general, the rest is for grinders).
+const LEVEL_CAP := 30
+
+# --- Encounter state (set by `begin`, read by TurnFight) ---
+
+## Which group the next fight is against (a key of BattleData's groups).
+static var group := "murk_blob"
+## Where to send Pip back to after a fight: the screen's path and where he stood.
+static var return_to := ""
+static var return_at := Vector2.ZERO
+## How the last fight ended, for the screen to show when he's back: "won", "freed", "ran", "lost" or "".
+static var last_result := ""
+## What the last victory gave (the lab shows it): result, foes, exp, pebbles, items, levels.
 static var last_rewards := {}
 
+## The battle lab's fights keep their own progress and never send Pip to the last save.
+static var lab := false
+## Tests and screenshot probes: the fight picks its own commands and presses A at the prompts.
+static var autopilot := false
+static var lab_firefly := true
+## The lab knows every fart and Firefly move, as the lab's progress isn't the story's.
+static var lab_level := 1
+static var lab_exp := 0
+static var lab_pebbles := 0
+static var lab_bag := {}
+static var lab_keepsakes := {}
 
-## The foe the battle fights: the spike's blob, or the lab's pick.
-static func foe_data() -> Dictionary:
-	return FOES[encounter] if depth else FOE
+
+## Swirls into a battle against `group_id` (a key of BattleData's groups); `back_to` is the screen's path, which the
+## battle returns to (set `return_at` first to put Pip somewhere else). From the lab, set `Combat.lab` first.
+static func begin(group_id: String, back_to := "") -> void:
+	group = group_id
+	return_to = back_to
+	rumble(0.3, 0.6, 0.2)
+	ScreenChanger.go(TURN_SCENE, &"", ScreenChanger.Style.MURK_SWIRL)
 
 
-## Pip's fart abilities and items for this battle.
+## Whether Firefly fights beside Pip in this battle.
+static func firefly_in() -> bool:
+	return lab_firefly if lab else bool(GameState.get_flag(FIREFLY_FLAG))
+
+
+# --- Pip's and Firefly's moves, as the run knows them ---
+
+## Pip's farts he knows: those learned from the start, or whose flag `fart_<id>` is set (the lab knows them all).
 static func farts() -> Array:
-	return FARTS + [SNOOZER] if depth else FARTS
+	var out: Array = []
+	for f: Dictionary in BattleData.farts():
+		if lab or f["learned"] == "start" or GameState.get_flag("fart_" + String(f["id"])):
+			out.append(f)
+	return out
 
 
+## Firefly's moves she knows, the same way (flag `glow_<id>`).
+static func firefly_moves() -> Array:
+	var out: Array = []
+	for m: Dictionary in BattleData.firefly_moves():
+		if lab or m["learned"] == "start" or GameState.get_flag("glow_" + String(m["id"])):
+			out.append(m)
+	return out
+
+
+## The items Pip can use in a fight: every item in items.json (greyed out at none).
 static func items() -> Array:
-	return ITEMS + [MINT] if depth else ITEMS
+	return BattleData.items()
+
+
+# --- Progress: the run's, or the lab's ---
+
+static func level() -> int:
+	return lab_level if lab else clampi(int(GameState.get_flag("battle_level", 1)), 1, LEVEL_CAP)
+
+
+static func exp_total() -> int:
+	return lab_exp if lab else int(GameState.get_flag("battle_exp", 0))
+
+
+static func pebbles() -> int:
+	return lab_pebbles if lab else GameState.pebbles
 
 
 static func max_hp() -> int:
-	return PIP_HP + (level - 1) * LEVEL_HP if depth else PIP_HP
+	return PIP_HP + (level() - 1) * LEVEL_HP
 
 
-static func max_gp() -> int:
-	return PIP_GP + (level - 1) * LEVEL_GP if depth else PIP_GP
+static func max_fp() -> int:
+	return PIP_FP + (level() - 1) * LEVEL_FP
+
+
+static func light_max() -> int:
+	return LIGHT_MAX + (level() - 1) * LEVEL_LIGHT
 
 
 static func bonk_bonus() -> int:
-	return (level - 1) * LEVEL_BONK if depth else 0
+	return (level() - 1) * LEVEL_BONK
 
 
 ## EXP needed to go from level `lv` to the next.
@@ -228,48 +217,130 @@ static func exp_for(lv: int) -> int:
 ## EXP since the current level started.
 static func exp_into_level() -> int:
 	var spent := 0
-	for lv in range(1, level):
+	for lv in range(1, level()):
 		spent += exp_for(lv)
-	return exp_total - spent
+	return exp_total() - spent
 
 
-static func fill_bag() -> void:
-	if not bag.is_empty():
+## Adds EXP and pebbles to the progress, levelling up as far as the EXP goes. Returns how many levels it gained.
+static func add_rewards(exp_gain: int, pebble_gain: int) -> int:
+	var old := level()
+	var total := exp_total() + exp_gain
+	var lv := old
+	var spent := 0
+	for l in range(1, lv):
+		spent += exp_for(l)
+	while lv < LEVEL_CAP and total - spent >= exp_for(lv):
+		spent += exp_for(lv)
+		lv += 1
+	if lab:
+		lab_exp = total
+		lab_level = lv
+		lab_pebbles += pebble_gain
+	else:
+		GameState.set_flag("battle_exp", total)
+		GameState.set_flag("battle_level", lv)
+		GameState.pebbles += pebble_gain
+	return lv - old
+
+
+## How many of an item Pip carries.
+static func item_count(id: String) -> int:
+	return int(lab_bag.get(id, 0)) if lab else GameState.item_count(id)
+
+
+static func add_item(id: String, count := 1) -> void:
+	if lab:
+		lab_bag[id] = int(lab_bag.get(id, 0)) + count
+	else:
+		GameState.add_item(id, count)
+
+
+static func use_item(id: String) -> void:
+	if lab:
+		lab_bag[id] = maxi(int(lab_bag.get(id, 0)) - 1, 0)
+	else:
+		GameState.remove_item(id)
+
+
+## A keepsake (a drop that isn't an item: Murk bead and so on); they're collectables with no stats.
+static func add_keepsake(name: String) -> void:
+	if lab:
+		lab_keepsakes[name] = int(lab_keepsakes.get(name, 0)) + 1
 		return
-	for it: Dictionary in ITEMS + [MINT]:
-		bag[it["id"]] = int(it["count"])
+	var kept: Dictionary = (GameState.get_flag("battle_keepsakes", {}) as Dictionary).duplicate()
+	kept[name] = int(kept.get(name, 0)) + 1
+	GameState.set_flag("battle_keepsakes", kept)
+
+
+static func keepsakes() -> Dictionary:
+	return lab_keepsakes if lab else GameState.get_flag("battle_keepsakes", {})
+
+
+## Starts the lab's run over: level 1, an empty purse, the starting bag.
+static func reset_lab() -> void:
+	lab_level = 1
+	lab_exp = 0
+	lab_pebbles = 0
+	lab_bag.clear()
+	lab_keepsakes.clear()
+	last_rewards = {}
+	for it: Dictionary in BattleData.items():
+		lab_bag[it["id"]] = int(it["count"])
 
 
 static func item_name(id: String) -> String:
-	for it: Dictionary in ITEMS + [MINT]:
-		if it["id"] == id:
-			return it["name"]
-	return id
+	var it := BattleData.item(id)
+	return String(it.get("name", id))
 
 
-## Starts the run over: level 1, an empty purse, the bag as it started.
-static func reset_progress() -> void:
-	level = 1
-	exp_total = 0
-	pebbles = 0
-	bag.clear()
-	keepsakes.clear()
-	last_rewards = {}
-	fill_bag()
+# --- Rules that are plain numbers (so the tests can check them) ---
 
-## Spike-only buttons: [action, pad button, key]. Pad first: A (`talk`) chooses, B backs out of a list.
-const EXTRA_ACTIONS := [
-	["combat_back", JOY_BUTTON_B, KEY_ESCAPE],
-]
+## The chance Pip gets away from foes whose gauges take `foe_atb_avg` seconds on average, after `tries` failed ones.
+static func run_chance(foe_atb_avg: float, tries := 0) -> float:
+	return clampf(RUN_BASE + (foe_atb_avg - PIP_ATB) * RUN_PER_SECOND + tries * RUN_RETRY, RUN_MIN, RUN_MAX)
 
-## Where to send Pip back to after a fight: the screen's path and where he stood.
-static var return_to := ""
+
+## Light Firefly loses when a foe's move of `dmg` lands on her, never more than she has.
+static func light_drain(dmg: int, light: int) -> int:
+	return mini(maxi(roundi(dmg * LIGHT_DRAIN), 1), light)
+
+
+## The damage a Firefly move does to a foe: its `dmg_murk` range against a murk foe, its `dmg` range otherwise.
+static func firefly_damage(move: Dictionary, foe_tags: Array) -> Vector2i:
+	if "murk" in foe_tags and move.has("dmg_murk"):
+		return BattleData.range_of(move["dmg_murk"])
+	return BattleData.range_of(move.get("dmg", [0, 0]))
+
+
+## A fart's damage after its timing grade (never below 1 when it did any).
+static func graded(dmg: int, grade: String) -> int:
+	if dmg <= 0:
+		return 0
+	return maxi(roundi(dmg * float(GRADE_DAMAGE.get(grade, 1.0))), 1)
+
+
+## The Light a Feed gives: its amount, never past her maximum. 0 when she's full.
+static func feed_gain(light: int, light_top := LIGHT_MAX) -> int:
+	return mini(FEED_LIGHT, light_top - light)
+
+
+# --- The fight's result: game over or back to the screen ---
+
+## Where a lost fight goes: the newest save (the title screen's Continue), or the title screen with none.
+static func game_over() -> void:
+	var slot := SaveGame.latest()
+	if slot >= 0 and SaveGame.load_slot(slot):
+		return
+	ScreenChanger.go("res://scenes/title_screen.tscn", &"")
+
+
+# --- Backdrops ---
 
 ## Battle backdrops, one folder per area (assets/combat/backdrops/<area>/*.jpg), painted from above at about
 ## 45 degrees with an open clearing in the middle (the RunPod battle backdrops). A battle picks one of its
 ## area's at random; an area with none falls back to the marsh painting (see AREA_BY_PREFIX).
 const BACKDROPS := "res://assets/combat/backdrops"
-
 
 ## Which battle backdrop folder each screen-id prefix uses. m1 is the opening marsh, h1 the first village, h2 and
 ## h3 their hubs, r12 and r23 the roads between. h4 and r34 have no painting of their own yet, so they borrow the
@@ -289,9 +360,10 @@ static func area_of(screen_path: String) -> String:
 	return AREA_BY_PREFIX.get(id.get_slice("_", 0), "marsh")
 
 
-## A backdrop for a battle started from screen_path: one of its area's at random, else the marsh's, else null.
-static func backdrop_for(screen_path: String) -> Texture2D:
-	for area: String in [area_of(screen_path), "marsh"]:
+## A backdrop for a battle started from screen_path (or the group's own `backdrop` area): one of the area's at
+## random, else the marsh's, else null.
+static func backdrop_for(screen_path: String, area_override := "") -> Texture2D:
+	for area: String in [area_override if area_override != "" else area_of(screen_path), "marsh"]:
 		var dir := BACKDROPS.path_join(area)
 		var found: Array[String] = []
 		for file in ResourceLoader.list_directory(dir):
@@ -300,26 +372,6 @@ static func backdrop_for(screen_path: String) -> Texture2D:
 		if not found.is_empty():
 			return load(found.pick_random()) as Texture2D
 	return null
-
-
-static var return_at := Vector2.ZERO
-## "won", "lost" or "" (no fight yet), for the screen to show when he's back.
-static var last_result := ""
-
-
-## Adds the spike's buttons to the input map for this run, once.
-static func ensure_actions() -> void:
-	for a: Array in EXTRA_ACTIONS:
-		var action: StringName = a[0]
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action, 0.5)
-		var pad := InputEventJoypadButton.new()
-		pad.button_index = a[1]
-		InputMap.action_add_event(action, pad)
-		var key := InputEventKey.new()
-		key.physical_keycode = a[2]
-		InputMap.action_add_event(action, key)
 
 
 ## Ground distance between two feet positions on a screen, in Pip-heights at `at`'s depth (as Villager measures).
