@@ -29,6 +29,13 @@ The short version of the painting tests of 2026-12-13 and 2026-12-14. The full e
 - Pan (four views round one point): the painter paints a high overview and the views don't join. Needs a reference from the same eye level, or no Redux.
 - Other base models: Qwen-Image 20B and Z-Image Turbo are the candidates, not run (`docs/plans/base-model-comparison-2026-12-13.md`).
 
+## Gotchas from the 2026-12-17 painting threads
+- **House words turn hedge blocks into houses.** Name hedges and walls as such and keep "house", "cottage" and "building" out of the prompt for scenes whose blockout has hedge blocks.
+- **Seed luck beats LoRA choice**, so paint three seeds per scene and pick (DECISIONS, 2026-12-17). A bad seed gives asphalt roads, lost gates and plank cottages; Old Willow held on every seed.
+- **Depth only, ending at 0.6.** Flat roads lose the layout, and an edge guide at 0.3 gave a dull bush.
+- **Blockout edge cause:** roads poking past the ground ellipse show up as edges in the guide. One fix test (roads 120 m long, ground scaled x8) lost Old Willow's high camera, so don't take that fix as is.
+- Source: the other account's handover, `docs/handover/other-side-answers-2026-12-17.md`, section 9.
+
 ## Pods
 Every test cost 0.15 to 0.60 USD. Always under the watchdog; check `desiredStatus` is EXITED through GraphQL after (the status line lags). `recipes/runpod-killswitch.md`, `recipes/comfyui.md`.
 

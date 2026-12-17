@@ -49,6 +49,7 @@ Needs a window, so xvfb and not `--headless`. About 3 s for one scene. Godot 4.7
 ## Gotchas
 - Godot writes shader output as is: do not apply gamma to a depth shader's ALBEDO (the first try used `pow(v, 2.2)` and came out too dark).
 - Two flat layers within about 0.03 m z-fight in the render (paving over paths showed as fan shapes in the edge image). Keep stacked flats at least 0.03 m apart.
+- Coplanar tops z-fight too (2026-12-17): where two shapes share a top plane, drop the outer one by 1 cm.
 - `CylinderMesh` is round only; ellipses are a cylinder scaled on z.
 - Lanes running east to west are cramped in the fixed camera; a wide lane needs its own camera distance.
 - A flat plaza reads as one smooth gradient in depth: paths and paving do not show in depth at all. They only show in `edges.png`. So any painting guide wants depth **and** edges.
