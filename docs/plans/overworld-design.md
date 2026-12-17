@@ -47,7 +47,7 @@ The land around each region wears that region's look, and the stretches blend fr
 
 Each biome is a prop kit, ground colours, a sky and sun, fog and a grade, and ambient particles (pollen, mist, smoke), cross-faded by Pip's position. The light follows the region, as a mood rather than a clock: walking from Wickwater's dusk to Tidesend's morning reads as a night passing. The alternative is one sky for the whole overworld and only the ground and props change.
 
-## 5. Side spots
+## 5. Side spots (**Picked 2026-12-17: about 15 spots, stamp card**)
 Places off the main road, never needed for the story. Kinds:
 - **Lore**: a ruin, mural or shrine with a lore book or sign (Story Room filler, `docs/recipes/world-filler.md`).
 - **Loot**: a hidden cache behind a landmark, a burrow, a sunk boat.
