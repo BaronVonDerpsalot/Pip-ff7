@@ -5,17 +5,22 @@
 [ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/bg.jpg" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
 [ext_resource type="Script" path="res://scripts/occluder.gd" id="occ"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_1.png" id="t0"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_2.png" id="t1"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_3.png" id="t2"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_4.png" id="t3"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_stone_1.png" id="t4"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_stone_2.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_block_1.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_1.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_3.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_house_4.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_lamp_1.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_lamp_2.png" id="t6"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_lamp_3.png" id="t7"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_lamp_4.png" id="t8"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_stone_1.png" id="t9"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_stone_2.png" id="t10"]
 
 [node name="hall_square" type="Node2D"]
 script = ExtResource("1_screen")
-far_y = 630.7
-far_height = 50.0
+far_y = 629.3
+far_height = 49.9
 near_y = 1073.7
 near_height = 106.4
 camera_elevation = 8
@@ -29,50 +34,80 @@ centered = false
 y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
-position = Vector2(1142, 598)
+position = Vector2(950, 662)
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
 
+[node name="Occ_block_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(620, 311)
+texture = ExtResource("t0")
+centered = false
+script = ExtResource("occ")
+
 [node name="Occ_house_1" type="Sprite2D" parent="Overhead"]
 position = Vector2(959, 290)
-texture = ExtResource("t0")
+texture = ExtResource("t1")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_2" type="Sprite2D" parent="Overhead"]
 position = Vector2(1563, 390)
-texture = ExtResource("t1")
+texture = ExtResource("t2")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_3" type="Sprite2D" parent="Overhead"]
 position = Vector2(0, 429)
-texture = ExtResource("t2")
+texture = ExtResource("t3")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_4" type="Sprite2D" parent="Overhead"]
 position = Vector2(163, 294)
-texture = ExtResource("t3")
+texture = ExtResource("t4")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_lamp_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1171, 484)
+texture = ExtResource("t5")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_lamp_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(440, 568)
+texture = ExtResource("t6")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_lamp_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1364, 543)
+texture = ExtResource("t7")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_lamp_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(607, 502)
+texture = ExtResource("t8")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_stone_1" type="Sprite2D" parent="Overhead"]
 position = Vector2(1424, 484)
-texture = ExtResource("t4")
+texture = ExtResource("t9")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_stone_2" type="Sprite2D" parent="Overhead"]
 position = Vector2(1473, 480)
-texture = ExtResource("t5")
+texture = ExtResource("t10")
 centered = false
 script = ExtResource("occ")
 
 [node name="WalkArea" type="Polygon2D" parent="."]
 visible = false
-polygon = PackedVector2Array(1919, 832, 1740, 803, 1747, 788, 1749, 771, 1727, 731, 1714, 719, 1687, 702, 1611, 669, 1544, 650, 1611, 637, 1617, 589, 1517, 603, 1514, 622, 1519, 634, 1519, 667, 1534, 674, 1519, 679, 1516, 689, 1486, 700, 1471, 692, 1460, 692, 1453, 700, 1441, 702, 1430, 698, 1424, 689, 1410, 685, 1410, 679, 1423, 676, 1430, 616, 1390, 620, 1387, 709, 1406, 713, 1411, 719, 1386, 726, 1353, 723, 1340, 716, 1346, 710, 1363, 709, 1366, 616, 1191, 599, 1191, 617, 1209, 623, 1201, 627, 1164, 627, 1153, 622, 1170, 617, 1170, 598, 1137, 596, 1136, 641, 1149, 651, 669, 676, 651, 654, 606, 657, 593, 651, 613, 645, 611, 613, 556, 619, 473, 634, 477, 748, 503, 754, 499, 761, 486, 765, 446, 768, 426, 761, 431, 754, 451, 750, 447, 640, 331, 669, 336, 675, 386, 692, 387, 699, 364, 709, 343, 709, 340, 713, 337, 775, 349, 847, 323, 862, 323, 866, 369, 883, 450, 904, 101, 1079, 550, 1079, 749, 944, 937, 952, 1091, 949, 1219, 1079, 1653, 1079, 1417, 921, 1563, 890, 1634, 866, 1919, 920)
+polygon = PackedVector2Array(1919, 832, 1740, 803, 1747, 788, 1749, 771, 1727, 731, 1714, 719, 1687, 702, 1611, 669, 1544, 650, 1611, 637, 1617, 589, 1517, 603, 1514, 622, 1519, 634, 1519, 667, 1534, 674, 1519, 679, 1516, 689, 1486, 700, 1471, 692, 1460, 692, 1453, 700, 1441, 702, 1430, 698, 1424, 689, 1410, 685, 1410, 679, 1423, 676, 1430, 616, 1384, 620, 1381, 709, 1411, 717, 1406, 723, 1386, 726, 1353, 723, 1340, 716, 1346, 710, 1370, 707, 1371, 617, 1186, 599, 1186, 617, 1209, 623, 1201, 627, 1164, 627, 1153, 622, 1176, 617, 1176, 598, 1131, 595, 1131, 610, 1139, 615, 1139, 622, 1131, 623, 1130, 638, 1149, 651, 669, 676, 651, 654, 606, 657, 593, 651, 619, 644, 617, 612, 556, 619, 467, 636, 470, 748, 489, 748, 503, 754, 499, 761, 486, 765, 446, 768, 426, 761, 431, 754, 457, 748, 453, 638, 331, 669, 336, 675, 386, 692, 387, 699, 364, 709, 343, 709, 340, 713, 337, 775, 349, 847, 323, 862, 323, 866, 369, 883, 450, 904, 101, 1079, 550, 1079, 749, 944, 937, 952, 1091, 949, 1219, 1079, 1653, 1079, 1417, 921, 1563, 890, 1634, 866, 1919, 920)
 
 [node name="Exits" type="Node2D" parent="."]
 

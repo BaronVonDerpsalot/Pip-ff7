@@ -5,7 +5,13 @@
 [ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/bg.jpg" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
 [ext_resource type="Script" path="res://scripts/occluder.gd" id="occ"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_stall_1.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_fence_1.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_fence_2.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_fence_3.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_house_1.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_house_2.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_lamp_1.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/dumpling_stand/occ_stall_1.png" id="t6"]
 
 [node name="dumpling_stand" type="Node2D"]
 script = ExtResource("1_screen")
@@ -24,20 +30,56 @@ centered = false
 y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
-position = Vector2(621, 589)
+position = Vector2(1376, 472)
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
 
+[node name="Occ_fence_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1382, 399)
+texture = ExtResource("t0")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_fence_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1531, 505)
+texture = ExtResource("t1")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_fence_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(1677, 629)
+texture = ExtResource("t2")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_house_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 0)
+texture = ExtResource("t3")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_house_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1094, 62)
+texture = ExtResource("t4")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_lamp_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1380, 463)
+texture = ExtResource("t5")
+centered = false
+script = ExtResource("occ")
+
 [node name="Occ_stall_1" type="Sprite2D" parent="Overhead"]
 position = Vector2(573, 456)
-texture = ExtResource("t0")
+texture = ExtResource("t6")
 centered = false
 script = ExtResource("occ")
 
 [node name="WalkArea" type="Polygon2D" parent="."]
 visible = false
-polygon = PackedVector2Array(304, 1079, 331, 1073, 333, 1079, 1919, 1079, 1913, 1062, 1906, 1062, 1629, 696, 1509, 575, 1466, 541, 1454, 544, 1414, 757, 1416, 765, 1443, 779, 1456, 792, 1461, 803, 1461, 816, 1441, 834, 1403, 838, 1366, 830, 1337, 814, 1320, 795, 1321, 772, 1344, 758, 1377, 755, 1416, 543, 1416, 537, 1397, 527, 1399, 489, 1344, 446, 1327, 449, 1279, 425, 1254, 432, 1211, 428, 1200, 418, 1206, 412, 1224, 409, 1226, 399, 1120, 349, 1093, 343, 1046, 233, 929, 233, 911, 343, 893, 347, 714, 443, 701, 443, 687, 457, 691, 460, 741, 454, 800, 456, 806, 463, 806, 539, 1004, 539, 1023, 750, 779, 751, 767, 754, 766, 761, 733, 766, 729, 789, 720, 786, 719, 771, 683, 778, 681, 772, 659, 775, 659, 792, 649, 793, 646, 779, 627, 782, 600, 645, 604, 637, 631, 633, 626, 591, 619, 585, 619, 595, 601, 593, 590, 585, 583, 586, 576, 581, 576, 561, 571, 558, 469, 700, 453, 716, 453, 721, 473, 723)
+polygon = PackedVector2Array(304, 1079, 331, 1073, 333, 1079, 1919, 1079, 1913, 1062, 1906, 1062, 1629, 696, 1509, 575, 1470, 546, 1449, 548, 1410, 757, 1411, 764, 1434, 773, 1456, 792, 1461, 803, 1461, 816, 1441, 834, 1403, 838, 1366, 830, 1337, 814, 1320, 795, 1321, 772, 1344, 758, 1384, 757, 1423, 532, 1403, 522, 1406, 495, 1344, 446, 1327, 449, 1279, 425, 1254, 432, 1211, 428, 1200, 419, 1201, 415, 1216, 409, 1231, 409, 1231, 402, 1120, 349, 1093, 343, 1046, 233, 929, 233, 911, 343, 893, 347, 714, 443, 701, 443, 687, 457, 691, 460, 741, 454, 800, 456, 806, 463, 806, 539, 1004, 539, 1023, 750, 779, 751, 767, 754, 766, 761, 733, 766, 729, 789, 720, 786, 719, 771, 683, 778, 681, 772, 659, 775, 659, 792, 649, 793, 646, 779, 627, 782, 600, 645, 604, 637, 631, 633, 626, 591, 619, 585, 619, 595, 601, 593, 590, 585, 583, 586, 576, 581, 576, 561, 571, 558, 469, 700, 453, 716, 453, 721, 473, 723)
 
 [node name="Exits" type="Node2D" parent="."]
 
