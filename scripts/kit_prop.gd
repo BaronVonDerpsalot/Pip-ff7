@@ -85,7 +85,7 @@ static func fit(prop_name: String) -> KitProp:
 
 ## Where it goes on a skeleton: {"bone", "transform"} in the bone's space, or empty to stand it at the feet.
 ## `k` is bone units per creature height and `frame` the skeleton's turn in the creature's space.
-func place_on(skel: Skeleton3D, mi: MeshInstance3D, k: float, frame: Basis) -> Dictionary:
+func place_on(skel: Skeleton3D, mi: MeshInstance3D, k: float, frame: Basis, creature := "") -> Dictionary:
 	var to_bone := Basis.IDENTITY
 	var at := Vector3.ZERO
 	var basis := Basis.IDENTITY
@@ -110,7 +110,13 @@ func place_on(skel: Skeleton3D, mi: MeshInstance3D, k: float, frame: Basis) -> D
 		if b == "" or skel == null or skel.find_bone(b) < 0:
 			return {}
 		to_bone = (frame.orthonormalized() * skel.get_bone_global_pose(skel.find_bone(b)).basis.orthonormalized()).inverse()
-	# Nudges are in the creature's own axes; the bone's turn takes them into its space.
+	# The creature type's saved fit for this prop (KitFit.creature_fit, made in scenes/prop_fitting.tscn), then
+	# this instance's own nudges. Both are in the creature's own axes; the bone's turn takes them into its space.
+	var cf := KitFit.creature_fit(creature, prop) if fitted else {}
+	if not cf.is_empty():
+		at += to_bone * (cf["offset"] as Vector3 * k)
+		basis = to_bone * _euler(cf["turn"]) * to_bone.inverse() * basis
+		s *= cf["size"]
 	at += to_bone * (nudge_offset * k)
 	basis = to_bone * _euler(nudge_turn) * to_bone.inverse() * basis
 	return {"bone": b, "transform": Transform3D(basis.scaled(Vector3.ONE * s * nudge_size * k), at)}
