@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/market_square_3d.tscn" id="1_square"]
+[ext_resource type="Script" path="res://scripts/look3d_atmosphere.gd" id="2_atmos"]
+
+[node name="MarketSquare3DAtmos" type="Node3D"]
+
+[node name="MarketSquare3D" parent="." instance=ExtResource("1_square")]
+
+[node name="Atmosphere" type="Node" parent="."]
+script = ExtResource("2_atmos")

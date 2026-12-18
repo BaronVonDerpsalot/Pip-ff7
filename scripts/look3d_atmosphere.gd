@@ -1,0 +1,223 @@
+class_name Look3DAtmosphere
+extends Node
+## The 3D look's atmosphere, picked from godotshaders (THE-193, docs/research/godotshaders-shortlist.md): anime sky,
+## toon-like water, distance gradient fog, a paper overlay and (off by default) drifting cloud shade.
+## Add it as a child of any 3D scene that has a WorldEnvironment and a Camera3D (scenes/market_square_3d_atmos.tscn
+## does so for Market Square). It reads the scene's own light presets (sky and fog colours) every frame, so time of
+## day keeps working, and touches nothing else in the scene's scripts. Each part can be switched off here.
+## Cmdline for probes: --clouds turns cloud shade on, --no-sky / --no-water / --no-fog / --no-paper turn parts off.
+
+@export var anime_sky := true
+@export var toon_water := true
+@export var gradient_fog := true
+@export var paper_overlay := true
+@export var cloud_shadows := false
+## 1.0 is the dialled-back look the user picked; 0 turns the grain off, 2 is the first, stronger test.
+@export_range(0.0, 2.0, 0.05) var paper_strength := 1.0
+@export var fog_far := 160.0
+@export var fog_amount := 0.55
+
+var _env: Environment
+var _cam: Camera3D
+var _proc_sky: ProceduralSkyMaterial
+var _sky_mat: ShaderMaterial
+var _grad: Gradient
+var _fog_mat: ShaderMaterial
+var _last_fog := Color.TRANSPARENT
+var _last_top := Color.TRANSPARENT
+var _last_hor := Color.TRANSPARENT
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.has("--clouds"):
+		cloud_shadows = true
+	if args.has("--no-sky"):
+		anime_sky = false
+	if args.has("--no-water"):
+		toon_water = false
+	if args.has("--no-fog"):
+		gradient_fog = false
+	if args.has("--no-paper"):
+		paper_overlay = false
+	# The scene's own _ready runs after ours (children first), so dress it once it has built itself.
+	_dress.call_deferred()
+
+
+func _noise(freq: float, normal := false, size := 256) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.frequency = freq
+	n.fractal_octaves = 4
+	var t := NoiseTexture2D.new()
+	t.noise = n
+	t.seamless = true
+	t.width = size
+	t.height = size
+	t.as_normal_map = normal
+	return t
+
+
+func _dress() -> void:
+	var host := get_parent()
+	var we := host.find_children("*", "WorldEnvironment", true, false)
+	_cam = _first(host.find_children("*", "Camera3D", true, false)) as Camera3D
+	if we.is_empty() or _cam == null:
+		push_warning("Look3DAtmosphere: needs a WorldEnvironment and a Camera3D in the parent scene")
+		return
+	_env = (we[0] as WorldEnvironment).environment
+	if anime_sky:
+		_dress_sky()
+	if toon_water:
+		_dress_water(host)
+	if gradient_fog:
+		_dress_fog()
+	if paper_overlay:
+		_dress_paper()
+	if cloud_shadows:
+		_dress_cloud_shadows()
+	set_process(true)
+
+
+func _first(a: Array) -> Node:
+	return a[0] if not a.is_empty() else null
+
+
+# --- Anime sky --------------------------------------------------------------------------------------------------
+
+func _dress_sky() -> void:
+	if _env.sky != null and _env.sky.sky_material is ProceduralSkyMaterial:
+		_proc_sky = _env.sky.sky_material
+	_sky_mat = ShaderMaterial.new()
+	_sky_mat.shader = load("res://scripts/look3d_sky_anime.gdshader")
+	_sky_mat.set_shader_parameter("cloud_hor_tex", _noise(0.02))
+	_sky_mat.set_shader_parameter("sun_size", 0.012)
+	_sky_mat.set_shader_parameter("sun_glow_size", 0.25)
+	if _env.sky == null:
+		_env.sky = Sky.new()
+	_env.sky.sky_material = _sky_mat
+	_env.background_mode = Environment.BG_SKY
+
+
+func _sync_sky() -> void:
+	if _sky_mat == null or _proc_sky == null:
+		return
+	var top := _proc_sky.sky_top_color
+	var hor := _proc_sky.sky_horizon_color
+	if top == _last_top and hor == _last_hor:
+		return
+	_last_top = top
+	_last_hor = hor
+	_sky_mat.set_shader_parameter("back_color_top", top)
+	_sky_mat.set_shader_parameter("back_color_bottom", hor)
+	_sky_mat.set_shader_parameter("cloud_color_dark", Color.WHITE.lerp(hor, 0.45).lerp(top, 0.1))
+	_sky_mat.set_shader_parameter("cloud_color_bright", Color.WHITE.lerp(hor, 0.12))
+	_sky_mat.set_shader_parameter("sun_color", hor.lightened(0.6))
+	_sky_mat.set_shader_parameter("sun_glow_color", Color(hor.r, hor.g, hor.b, 0.2))
+
+
+# --- Toon water -------------------------------------------------------------------------------------------------
+
+func _dress_water(host: Node) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://scripts/look3d_water_toon.gdshader")
+	mat.set_shader_parameter("norRand1", _noise(0.02, true))
+	mat.set_shader_parameter("norRand2", _noise(0.03, true))
+	mat.set_shader_parameter("edgeNoise", _noise(0.03))
+	mat.set_shader_parameter("baseCol", Color(0.36, 0.74, 0.78, 1.0))
+	mat.set_shader_parameter("deepCol", Color(0.10, 0.34, 0.50, 1.0))
+	mat.set_shader_parameter("fresnelColor", Color(0.85, 0.97, 1.0, 1.0))
+	mat.set_shader_parameter("edgeColor", Color(1.0, 1.0, 1.0, 1.0))
+	mat.set_shader_parameter("edgeThreshold", 0.35)
+	mat.set_shader_parameter("distScaler", 0.6)
+	mat.set_shader_parameter("noiseScaler", 0.08)
+	mat.set_shader_parameter("waveSpeedScaler", 0.15)
+	mat.set_shader_parameter("alpha", 0.8)
+	mat.set_shader_parameter("windRippleDegScaler", 0.1)
+	# Market Square's water is the fountain's two discs (thin cylinders on the axis); other scenes can add
+	# their own water by putting MeshInstance3Ds in the group "toon_water".
+	for n in host.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var cm := mi.mesh as CylinderMesh
+		var wet := mi.is_in_group("toon_water")
+		if cm != null and cm.height < 0.25 and mi.global_position.y > 0.4 and Vector2(mi.global_position.x, mi.global_position.z).length() < 0.05:
+			wet = true
+		if wet:
+			mi.material_override = mat
+
+
+# --- Distance gradient fog --------------------------------------------------------------------------------------
+
+func _dress_fog() -> void:
+	_env.fog_enabled = false  # this replaces the built-in fog; both together would double up
+	_grad = Gradient.new()
+	_grad.colors = PackedColorArray([Color(1, 1, 1, 0), Color(0.78, 0.86, 0.94, 1)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = _grad
+	_fog_mat = ShaderMaterial.new()
+	_fog_mat.shader = load("res://scripts/look3d_fog_gradient.gdshader")
+	_fog_mat.set_shader_parameter("gradient", gt)
+	_fog_mat.set_shader_parameter("fog_amount", fog_amount)
+	_fog_mat.set_shader_parameter("fog_near", 8.0)
+	_fog_mat.set_shader_parameter("fog_far", fog_far)
+	_fog_mat.render_priority = 100  # after the water, so the water is hazed too
+	var q := QuadMesh.new()
+	q.size = Vector2(2, 2)
+	var qi := MeshInstance3D.new()
+	qi.name = "GradientFog"
+	qi.mesh = q
+	qi.material_override = _fog_mat
+	qi.extra_cull_margin = 16384.0
+	qi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	qi.position = Vector3(0, 0, -1)
+	_cam.add_child(qi)
+
+
+func _sync_fog() -> void:
+	if _grad == null or _env == null:
+		return
+	var f := _env.fog_light_color
+	if f == _last_fog:
+		return
+	_last_fog = f
+	_grad.colors = PackedColorArray([Color(f.r, f.g, f.b, 0.0), Color(f.r, f.g, f.b, 1.0)])
+
+
+# --- Paper overlay ----------------------------------------------------------------------------------------------
+
+func _dress_paper() -> void:
+	var cl := CanvasLayer.new()
+	cl.name = "PaperOverlay"
+	cl.layer = 5
+	var cr := ColorRect.new()
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/look3d_paper_overlay.gdshader")
+	m.set_shader_parameter("grain", 0.05 * paper_strength)
+	m.set_shader_parameter("fibre", 0.03 * paper_strength)
+	m.set_shader_parameter("vignette", 0.18 * paper_strength)
+	cr.material = m
+	cl.add_child(cr)
+	add_child(cl)
+
+
+# --- Cloud shade (off by default) -------------------------------------------------------------------------------
+
+func _dress_cloud_shadows() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/look3d_cloud_shadow.gdshader")
+	m.set_shader_parameter("noise", _noise(0.02))
+	var p := PlaneMesh.new()
+	p.size = Vector2(160, 160)
+	var mi := MeshInstance3D.new()
+	mi.name = "CloudShade"
+	mi.mesh = p
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(0, 0.04, 0)
+	add_child(mi)
+
+
+func _process(_delta: float) -> void:
+	_sync_sky()
+	_sync_fog()
