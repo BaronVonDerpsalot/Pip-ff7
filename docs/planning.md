@@ -34,6 +34,15 @@ Quota is tight (budget mode since 2026-12-10, the settled setup), so use the che
 ### Images
 Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 
+### Saving tokens in the 3D era
+Six rules (DECISIONS, 2026-12-18). They sit on top of the model and image rules above.
+1. Check with geometry and headless probes before reading images. A screenshot is for a look judgment the user will make himself, not for checking that things exist, fit or sit in the right place.
+2. Probes print `PASS` or `FAIL` lines with the numbers behind them, so a run is judged from a few lines of text.
+3. Pick the model by difficulty: Sonnet for kit, assembly and wiring; Opus only for a first time through something or a design call; Haiku for lookups.
+4. Keep threads small: one scene or one asset class each, ending with a written recipe in `docs/recipes/` that fresh threads read instead of rediscovering. This replaces the old "few big threads" advice in "Grouping work" for 3D work.
+5. Batch paid and slow work: concept sheets together, one RunPod pod session for the whole batch, 3 seeds per asset, and one Meshy pass per batch.
+6. Keep project memory lean: pointers only, history in topic files, so the index loads in full.
+
 ### Creature mood
 Creature mood: the baddies must genuinely look menacing, properly "Korean horror" menacing, so write that into their concepts and captions and judge the result against it. Every other creature may be neutral, grumpy, happy, laughing or kind, but never scary. (DECISIONS, 2026-12-18)
 
