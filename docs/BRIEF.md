@@ -15,6 +15,9 @@ Land > region > district > scene > shot (DECISIONS, 2026-12-16). Pip 2 is the la
 4. Nothing is built "for later games" until the slice ships.
 5. Christine only ever gets finished products. The user plays everything before that; nothing in progress goes to her.
 
+## Delivery
+By Christmas 2026: the Prologue (the opening marsh, with the slice's villager moment) plus all of Wickwater, region 1, as a web build Christine plays. The later regions are unlocked for her in that build as each is finished. Each part she gets is finished, per principle 5 (DECISIONS, 2026-12-18).
+
 ## The slice
 The slice is done when the user plays this from start to end, on the pad, on final art:
 1. Pip arrives in Monarch's Wallow and walks through about three connected marsh screens.
