@@ -1,0 +1,17 @@
+# Recipe: minigames as map creatures
+
+Every minigame is started by a creature standing in the world (THE-192, DECISIONS 2026-12-18): walk up, press `talk`, play, and leave to find Pip where he stood. Built for the painted screens now; the 3D overworld reads the same list later.
+
+## Where they live
+`data/minigames/spots.json` is the one place. `minigames` lists each game (id, scene, title, how 3D it is). `spots` says where each stands: `screen` (the id under `scenes/screens/`), `at` (the creature's feet, in that screen's painting pixels, inside its WalkArea), `creature` (a kit folder in `assets/creatures/`), an optional `skin` and a `height_factor`. To move a minigame, edit its spot. To add one, add the game to `minigames` and a spot. `tests/test_minigame_spots.gd` fails if a game has no spot, a scene or creature is missing, or a creature stands outside the walk area or in an exit. `scratch/minigame_spots/pick_points.py <screen> <fx> <fy>` suggests a point inside a walk area, clear of the exits.
+
+## How it works
+- `Screen._ready` calls `MinigameSpots.populate`, which drops a `MinigameSpot` (`scenes/minigame_spot.tscn`, a kit creature like `scenes/creature.tscn`) under `World` for each spot on that screen. A screen not in the list is untouched.
+- `MinigameSpot` is a `Villager`: it faces Pip, blocks him, and shows a bobbing "♪ title" when he's within range. `talk` calls `MinigameLink.start`.
+- `MinigameLink` remembers the screen and Pip's spot, fades (`ScreenChanger.go`) to the minigame's own scene, which runs exactly as it does standalone, and keeps a layer on the root with a "Hold Esc / B to leave" hint. Holding `ui_cancel` for 0.7 s, or the rhythm games' tap (`RhythmStage`), calls `MinigameLink.leave`, which fades back; `Screen._arrive` puts Pip back via `MinigameLink.take_return`. Nothing is saved on the way.
+- A played game sets the flag `played_<minigame id>` (GameState).
+
+## Gotchas
+- A minigame that changes scene itself must call `MinigameLink.leave()` when `MinigameLink.active()`, as `RhythmStage` does, or it strands the player in the menu. No other game changes scene.
+- Spots stand on screens that exist but may be gated by `release.json`; the editor ignores the gate, so they can all be probed.
+- Probe: a throwaway scene under `tools/_probe/` that moves Pip beside the spot, presses `talk`, waits, checks the scene is the minigame's, holds `ui_cancel`, and checks Pip is back at the same point (done 2026-12-18 for all 12).

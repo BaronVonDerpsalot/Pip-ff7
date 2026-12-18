@@ -1,0 +1,104 @@
+class_name MinigameLink
+extends CanvasLayer
+## Runs a minigame from the world and brings Pip back (THE-192). `start` remembers the screen and where Pip stood,
+## fades to the minigame's own scene (each one runs exactly as it does on its own), and puts this layer on the
+## root so it outlives the scene change. Hold ui_cancel (Esc, pad B) for a moment, or finish the minigame's own
+## "leave" if it has one (the rhythm games leave on a tap, see RhythmStage), and `leave` fades back to the screen,
+## where Screen._arrive puts Pip back at his feet. Nothing here is saved: leaving a minigame is not a save point.
+
+## Seconds ui_cancel must be held to leave.
+const HOLD := 0.7
+## Seconds the "hold Esc to leave" hint stays up after a minigame opens.
+const HINT_SECONDS := 5.0
+
+## Where Pip goes back to: {screen, position, heading}. Cleared by take_return.
+static var _return := {}
+static var _current: MinigameLink
+static var _leaving := false
+
+var _held := 0.0
+var _age := 0.0
+var _label: Label
+var _bar: ColorRect
+
+
+## Whether a minigame is running (or being left): the world's creatures wait.
+static func busy() -> bool:
+	return _current != null or _leaving or ScreenChanger.busy
+
+
+## Starts a spot's minigame from the screen Pip is on.
+static func start(spot: MinigameSpot) -> void:
+	var game: Dictionary = MinigameSpots.minigames().get(spot.minigame, {})
+	var scene: String = game.get("scene", "")
+	var screen := spot.get_tree().current_scene as Screen
+	if scene == "" or screen == null or busy():
+		return
+	var pip := screen.pip
+	_return = {"screen": screen.scene_file_path, "position": pip.position, "heading": pip.heading}
+	GameState.set_flag("played_" + spot.minigame)
+	var link := MinigameLink.new()
+	_current = link
+	spot.get_tree().root.add_child(link)
+	await ScreenChanger.go(scene, &"")
+
+
+## True while a minigame was opened from the world, and takes the tap that RhythmStage and the like use to leave.
+static func active() -> bool:
+	return _current != null
+
+
+## Back to the world.
+static func leave() -> void:
+	if _current == null or _leaving:
+		return
+	_leaving = true
+	var link := _current
+	var path: String = _return.get("screen", "")
+	await ScreenChanger.go(path, &"")
+	_leaving = false
+	_current = null
+	if is_instance_valid(link):
+		link.queue_free()
+
+
+## Called by Screen._arrive: where Pip stood when he left for a minigame, if this is the screen he left, once.
+static func take_return(screen_path: String) -> Dictionary:
+	if _return.get("screen", "") != screen_path:
+		return {}
+	var out := _return
+	_return = {}
+	return out
+
+
+func _ready() -> void:
+	layer = 99
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_label = Label.new()
+	_label.text = "Hold Esc / B to leave"
+	_label.add_theme_font_size_override("font_size", 30)
+	_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
+	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_label.add_theme_constant_override("outline_size", 8)
+	_label.position = Vector2(30, 1000)
+	add_child(_label)
+	_bar = ColorRect.new()
+	_bar.color = Color(1, 0.95, 0.7, 0.9)
+	_bar.position = Vector2(0, 1070)
+	_bar.size = Vector2(0, 10)
+	add_child(_bar)
+
+
+func _process(delta: float) -> void:
+	if _leaving or ScreenChanger.busy:
+		return
+	_age += delta
+	_label.modulate.a = clampf((HINT_SECONDS - _age) * 1.5, 0.0, 1.0) if _held <= 0.0 else 1.0
+	if Input.is_action_pressed("ui_cancel"):
+		_held += delta
+	else:
+		_held = 0.0
+	_bar.size.x = 1920.0 * clampf(_held / HOLD, 0.0, 1.0)
+	if _held >= HOLD:
+		_held = 0.0
+		MinigameLink.leave()
