@@ -16,3 +16,5 @@ python3 tag.py W/ext/specs.json W/ext/meta.json W/tag <slug,...>    # objects fo
 python3 sheet.py out.jpg 7 300 path:label ...                      # contact sheet
 ```
 Indoor scenes (`env: int`) are skipped by `paint`: their board blockouts are outdoor rings of houses, so they need their own blockouts first.
+
+After painting and the check, strip signatures, sign lettering and people (needs the pod for SAM, then CPU): `tools/strip/` and `docs/recipes/strip-painting.md`. Do it before the occlusion step.
