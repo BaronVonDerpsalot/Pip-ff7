@@ -127,6 +127,18 @@ func play_track_once(path: String, fade := 1.5) -> void:
 	play_track(path, fade)
 
 
+## Fades the music out to silence over `fade` seconds and leaves it so until the next track starts (a screen
+## that wants no music, ScreenMusic "none"). Asking again while it is already silent does nothing.
+func silence(fade := 1.5) -> void:
+	if track_path == "none":
+		return
+	track_path = "none"
+	if not is_node_ready():
+		ready.connect(func() -> void: create_tween().tween_property(self, "_fade_db", SILENT_DB, 0.01), CONNECT_ONE_SHOT)
+		return
+	create_tween().tween_property(self, "_fade_db", SILENT_DB, fade)
+
+
 func _start(next: MusicTrack, fade: float) -> void:
 	for e in next.errors:
 		push_error("Music: " + e)
