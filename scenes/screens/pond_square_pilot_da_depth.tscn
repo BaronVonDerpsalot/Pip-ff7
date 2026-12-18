@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/screens/pond_square_pilot/pond_square_depth_da.png" id="depth_map"]
+[ext_resource type="Texture2D" path="res://assets/screens/pond_square_pilot/pond_square_bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/depth_occluder.gd" id="depth_occ"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+
+[node name="PondSquarePilot" type="Node2D"]
+script = ExtResource("1_screen")
+depth_map = ExtResource("depth_map")
+far_y = 262.3
+far_height = 53.2
+near_y = 1061.0
+near_height = 186.5
+shadow_dir = Vector2(-0.7, 0.2)
+camera_elevation = 16.4
+metadata/proposal = true
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1065, 963)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="DepthOcc" type="Sprite2D" parent="Overhead"]
+script = ExtResource("depth_occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+color = Color(1, 0.2, 0.2, 0.3)
+polygon = PackedVector2Array(1919, 301, 1630, 342, 1556, 332, 1753, 238, 1753, 232, 1584, 221, 1320, 309, 1239, 302, 1246, 207, 1087, 204, 1010, 298, 739, 307, 480, 332, 261, 370, 59, 426, 0, 449, 0, 541, 61, 537, 86, 546, 80, 555, 56, 565, 0, 572, 0, 872, 304, 973, 510, 1012, 527, 799, 464, 796, 443, 786, 436, 776, 439, 765, 453, 752, 486, 740, 520, 734, 547, 717, 330, 645, 329, 641, 363, 631, 367, 624, 426, 608, 426, 602, 286, 619, 234, 543, 240, 539, 281, 534, 284, 530, 327, 526, 327, 520, 240, 518, 306, 454, 453, 451, 517, 420, 597, 398, 596, 391, 566, 387, 546, 375, 703, 352, 760, 360, 760, 346, 920, 336, 947, 340, 964, 354, 1089, 354, 1224, 361, 1361, 377, 1476, 398, 1576, 426, 1636, 451, 1664, 468, 1693, 494, 1707, 523, 1701, 551, 1669, 585, 1606, 617, 1536, 640, 1439, 661, 1326, 676, 1189, 686, 1054, 688, 1047, 707, 1057, 710, 1040, 744, 1023, 745, 1010, 769, 644, 735, 660, 717, 660, 712, 653, 710, 689, 676, 701, 678, 716, 665, 714, 658, 701, 658, 673, 669, 671, 676, 610, 700, 590, 700, 547, 717, 520, 734, 580, 738, 596, 745, 606, 758, 603, 768, 589, 780, 567, 790, 527, 799, 510, 1012, 1050, 1059, 984, 911, 933, 922, 886, 922, 843, 914, 816, 901, 800, 886, 797, 866, 810, 848, 837, 832, 884, 821, 930, 820, 969, 825, 1004, 840, 1023, 856, 1027, 873, 1023, 885, 1009, 899, 984, 911, 1050, 1059, 1264, 1059, 1429, 1050, 1456, 1079, 1919, 1079, 1919, 398, 1867, 385, 1919, 374)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.0

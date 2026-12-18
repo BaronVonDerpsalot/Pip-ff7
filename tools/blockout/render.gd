@@ -207,8 +207,9 @@ func _render_spec(spec: Dictionary, out_dir: String) -> void:
 		m.albedo_color = Color.from_hsv(float(h % 997) / 997.0, 0.6, 0.5 + float((h >> 10) % 5) / 10.0)
 		meshes[k].material_override = m
 	await _grab(sv, out_dir.path_join("id.png"))
-	# index.png: piece k (1-based, spec order) as an unshaded colour, for per-object silhouettes. Colours stay above 128 (dark ones merge in the
-	# compatibility renderer's 8-bit linear buffer); index.json lists each k with its oid, role and exact colour (decode by nearest colour).
+	# index.png: piece k (1-based, in spec order) drawn as an unshaded colour, for per-object silhouettes. Dark colours do not survive the
+	# compatibility renderer's 8-bit linear buffer (pieces 1-12 merged, 2026-12-16), so the colours are kept above 128 and index.json lists
+	# the exact colour of every k with its oid and role; decode by nearest colour (tools/blockout/pilot/groups.py).
 	var index_list: Array = []
 	for k in meshes.size():
 		var m := StandardMaterial3D.new()
