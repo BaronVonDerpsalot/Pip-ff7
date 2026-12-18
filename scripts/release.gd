@@ -82,12 +82,20 @@ static func is_open(region: String) -> bool:
 	_load()
 	if region == "" or not gating():
 		return true
-	return bool((_data.get("regions", {}) as Dictionary).get(region, false))
+	var setting: Variant = (_data.get("regions", {}) as Dictionary).get(region, false)
+	return setting is Array or bool(setting)
 
 
-## True when the screen at `path` is in a region this build keeps shut.
+## True when the screen at `path` is in a region this build keeps shut. A region set to a list of screen ids in
+## release.json is open only for those screens (the Prologue is four of the marsh's screens).
 static func blocked(path: String) -> bool:
-	return not is_open(region_of(path))
+	var region := region_of(path)
+	if not is_open(region):
+		return true
+	if region == "" or not gating():
+		return false
+	var setting: Variant = (_data.get("regions", {}) as Dictionary).get(region, false)
+	return setting is Array and not path.get_file().get_basename() in (setting as Array)
 
 
 ## The name shown on the end card for the region that was shut ("Wickwater").

@@ -12,6 +12,8 @@ echo Using %GODOT%
 if not exist "..\builds\web\site" mkdir "..\builds\web\site"
 if not exist "..\builds\windows" mkdir "..\builds\windows"
 
+echo. & echo === Regions from release.json ===
+python tools\build\set_regions.py || goto failed
 echo. & echo === Importing ===
 "%GODOT%" --headless --path . --import || goto failed
 echo. & echo === Web build ===
