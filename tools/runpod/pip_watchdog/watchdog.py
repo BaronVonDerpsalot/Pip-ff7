@@ -104,8 +104,32 @@ def gpu_pct() -> int:
         return 0
 
 
+def save_manifest() -> None:
+    """Before a stop, list /workspace into /workspace/runpod-slim/volume_manifest.json so
+    `killswitch.py manifest <pod>` can copy it into the repo on the next pod."""
+    try:
+        files = []
+        for dirpath, dirs, names in os.walk("/workspace"):
+            dirs[:] = [d for d in dirs if d not in (".cache", "__pycache__", ".git", "venv", ".venv", "node_modules")]
+            for n in names:
+                fp = os.path.join(dirpath, n)
+                try:
+                    st = os.stat(fp)
+                except OSError:
+                    continue
+                files.append({"path": os.path.relpath(fp, "/workspace"), "size": st.st_size,
+                              "modified": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(st.st_mtime))})
+        out = "/workspace/runpod-slim/volume_manifest.json"
+        with open(out, "w") as f:
+            json.dump({"written": time.time(), "files": files}, f)
+        log(f"volume manifest: {len(files)} files saved to {out}")
+    except Exception as e:
+        log(f"volume manifest failed: {e}")
+
+
 def stop_pod(reason: str) -> bool:
     log(f"STOPPING pod {POD}: {reason}")
+    save_manifest()
     if not POD:
         log("no RUNPOD_POD_ID; can't stop")
         return False
