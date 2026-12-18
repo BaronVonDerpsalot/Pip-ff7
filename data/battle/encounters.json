@@ -1,0 +1,908 @@
+{
+ "_note": "The roster's fights, as authored. Each is a group of up to three archetypes (archetypes.json) at a par level: a story waypoint's (scaling.json waypoints, in story order) or an overworld biome's. tools/battle_roster_build.py writes groups/<id>.json and the foe files they use. Scenes are the game sidecars' (tools/map_board/specs/game). 'optional' fights are off the story-only path.",
+ "encounters": [
+  {
+   "id": "marsh_blob",
+   "name": "A lone blob",
+   "foes": [
+    "murk_blob"
+   ],
+   "waypoint": "marsh",
+   "kind": "tutorial",
+   "can_run": true,
+   "backdrop": "marsh",
+   "scenes": [],
+   "proposed": true,
+   "where": "Marsh before the village: no scene yet, the opening isn't on the board"
+  },
+  {
+   "id": "marsh_blobling_pair",
+   "name": "Three bloblings",
+   "foes": [
+    "murk_blob_small",
+    "murk_blob_small",
+    "murk_blob_small"
+   ],
+   "waypoint": "marsh",
+   "kind": "tutorial",
+   "can_run": true,
+   "backdrop": "marsh",
+   "scenes": [],
+   "proposed": true
+  },
+  {
+   "id": "marsh_frog_drummer",
+   "name": "The swirl-eyed drummer",
+   "foes": [
+    "hypno_frog"
+   ],
+   "waypoint": "marsh",
+   "kind": "tutorial",
+   "can_run": true,
+   "backdrop": "marsh",
+   "scenes": [],
+   "proposed": true,
+   "where": "Canon: Pip wakes the frog drummer with a fart (Mistle's request)"
+  },
+  {
+   "id": "wickwater_steam_a1",
+   "name": "Steam Baths, first cloud",
+   "foes": [
+    "murk_blob"
+   ],
+   "waypoint": "wickwater_tail",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "village",
+   "scenes": [
+    "Steam Baths:a1"
+   ],
+   "tail": "steam_baths"
+  },
+  {
+   "id": "wickwater_steam_a2",
+   "name": "Steam Baths, the damp corridor",
+   "foes": [
+    "drooping_shroom",
+    "murk_blob_small"
+   ],
+   "waypoint": "wickwater_tail",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "village",
+   "scenes": [
+    "Steam Baths:a2"
+   ],
+   "tail": "steam_baths"
+  },
+  {
+   "id": "wickwater_steam_a3",
+   "name": "Steam Baths, the boiler room",
+   "foes": [
+    "drooping_shroom",
+    "murk_blob_small",
+    "murk_blob_small"
+   ],
+   "waypoint": "wickwater_tail",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "village",
+   "scenes": [
+    "Steam Baths:a3"
+   ],
+   "tail": "steam_baths",
+   "item": "boiler_valve",
+   "sets": [
+    "boiler_cleared"
+   ],
+   "backdrop_painted": "battle_village_b"
+  },
+  {
+   "id": "wickwater_horde_w1",
+   "name": "Murk horde, first wave",
+   "foes": [
+    "murk_blob_small",
+    "murk_blob_small",
+    "murk_blob_small"
+   ],
+   "waypoint": "wickwater_horde",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "village",
+   "hp_scale": 2.5,
+   "intro": "The murk pours into the courtyard. The Organ stirs. Keep the music going!",
+   "scenes": [
+    "Organ Courtyard:c"
+   ],
+   "set_piece": "murk_horde",
+   "wave": 1,
+   "next_group": "wickwater_horde_w2",
+   "backdrop_painted": "battle_village_c",
+   "dmg_scale": 0.65
+  },
+  {
+   "id": "wickwater_horde_w2",
+   "name": "Murk horde, second wave",
+   "foes": [
+    "hypno_frog",
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": "wickwater_horde",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "village",
+   "hp_scale": 2.5,
+   "scenes": [
+    "Organ Courtyard:c"
+   ],
+   "set_piece": "murk_horde",
+   "wave": 2,
+   "next_group": "wickwater_horde_w3",
+   "dmg_scale": 0.65
+  },
+  {
+   "id": "wickwater_horde_w3",
+   "name": "Murk horde, last wave",
+   "foes": [
+    "murk_wraith",
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": "wickwater_horde",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "village",
+   "hp_scale": 2.5,
+   "scenes": [
+    "Organ Courtyard:c"
+   ],
+   "set_piece": "murk_horde",
+   "wave": 3,
+   "sets": [
+    "wickwater_done"
+   ],
+   "dmg_scale": 0.65
+  },
+  {
+   "id": "tidesend_quay_b1",
+   "name": "Bell Tower Quay, under the stilts",
+   "foes": [
+    "stilt_licker",
+    "stilt_licker",
+    "stilt_licker"
+   ],
+   "waypoint": "tidesend_tail",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub2",
+   "scenes": [
+    "Bell Tower Quay:b1"
+   ],
+   "tail": "bell_tower_quay",
+   "backdrop_painted": "battle_hub2_a"
+  },
+  {
+   "id": "tidesend_quay_b2",
+   "name": "Bell Tower Quay, the bell rope",
+   "foes": [
+    "stilt_licker",
+    "stilt_licker",
+    "murk_blob_small"
+   ],
+   "waypoint": "tidesend_tail",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub2",
+   "scenes": [
+    "Bell Tower Quay:b2"
+   ],
+   "tail": "bell_tower_quay",
+   "item": "bell_clapper_rope",
+   "sets": [
+    "lickers_cleared"
+   ]
+  },
+  {
+   "id": "tidesend_sunken_b1",
+   "name": "Sunken Quarter, drowned street",
+   "foes": [
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": "tidesend_tail",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub2",
+   "scenes": [
+    "Sunken Quarter:b1"
+   ],
+   "tail": "sunken_quarter",
+   "optional": true
+  },
+  {
+   "id": "tidesend_sunken_c1",
+   "name": "Sunken Quarter, the relic vault",
+   "foes": [
+    "murk_blob",
+    "stilt_licker"
+   ],
+   "waypoint": "tidesend_tail",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub2",
+   "scenes": [
+    "Sunken Quarter:c1"
+   ],
+   "tail": "sunken_quarter",
+   "item": "relic_vault_relics",
+   "optional": true
+  },
+  {
+   "id": "tidesend_clog",
+   "name": "The Clog",
+   "foes": [
+    "the_clog"
+   ],
+   "waypoint": "tidesend_clog",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "hub2",
+   "scenes": [
+    "Sluice Works:d1"
+   ],
+   "set_piece": "the_clog",
+   "sets": [
+    "tidesend_done"
+   ],
+   "backdrop_painted": "battle_hub2_c"
+  },
+  {
+   "id": "tendwell_glass_a1",
+   "name": "Glasshouse Row, the first bay",
+   "foes": [
+    "overgrown_vine_thing"
+   ],
+   "waypoint": "tendwell_glass",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "Glasshouse Row:a1"
+   ],
+   "tail": "glasshouse_row",
+   "backdrop_painted": "battle_hub3_b"
+  },
+  {
+   "id": "tendwell_glass_a2",
+   "name": "Glasshouse Row, the propagators",
+   "foes": [
+    "overgrown_vine_thing",
+    "spore_puff"
+   ],
+   "waypoint": "tendwell_glass",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "Glasshouse Row:a2"
+   ],
+   "tail": "glasshouse_row"
+  },
+  {
+   "id": "tendwell_glass_a3",
+   "name": "Glasshouse Row, the far door",
+   "foes": [
+    "overgrown_vine_thing",
+    "spore_puff",
+    "spore_puff"
+   ],
+   "waypoint": "tendwell_glass",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "Glasshouse Row:a3"
+   ],
+   "tail": "glasshouse_row",
+   "item": "lolly_cap"
+  },
+  {
+   "id": "tendwell_wilt_a1",
+   "name": "The Wilt, the path in",
+   "foes": [
+    "fungus_thing"
+   ],
+   "waypoint": "tendwell_wilt",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "The Wilt:a1"
+   ],
+   "tail": "wilt_path",
+   "backdrop_painted": "battle_hub3_c"
+  },
+  {
+   "id": "tendwell_wilt_a2",
+   "name": "The Wilt, the grey hollow",
+   "foes": [
+    "fungus_thing",
+    "spore_puff"
+   ],
+   "waypoint": "tendwell_wilt",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "The Wilt:a2"
+   ],
+   "tail": "wilt_path"
+  },
+  {
+   "id": "tendwell_wilt_a3",
+   "name": "The Wilt, the last turn",
+   "foes": [
+    "fungus_thing",
+    "spore_puff",
+    "spore_puff"
+   ],
+   "waypoint": "tendwell_wilt",
+   "kind": "monster_tail",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "The Wilt:a3"
+   ],
+   "tail": "wilt_path",
+   "sets": [
+    "wilt_path_cleared"
+   ]
+  },
+  {
+   "id": "tendwell_fungus",
+   "name": "The fungus",
+   "foes": [
+    "the_fungus",
+    "spore_puff",
+    "spore_puff"
+   ],
+   "waypoint": "tendwell_fungus",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "hub3",
+   "scenes": [
+    "The Wilt:a4"
+   ],
+   "set_piece": "the_fungus",
+   "sets": [
+    "tendwell_done"
+   ],
+   "backdrop_painted": "battle_hub3_c"
+  },
+  {
+   "id": "lowmere_wisp_frog",
+   "name": "Wickwater's wisp",
+   "foes": [
+    "villager_wisp_wickwater"
+   ],
+   "waypoint": "lowmere_general",
+   "kind": "optional_wisp",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "Smoke Basin:b1",
+    "Smoke Basin:b2"
+   ],
+   "optional": true,
+   "proposed": true
+  },
+  {
+   "id": "lowmere_wisp_bayou",
+   "name": "Tidesend's wisp",
+   "foes": [
+    "villager_wisp_tidesend"
+   ],
+   "waypoint": "lowmere_general",
+   "kind": "optional_wisp",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "Smoke Basin:c1"
+   ],
+   "optional": true,
+   "proposed": true
+  },
+  {
+   "id": "lowmere_wisp_garden",
+   "name": "Tendwell's wisp",
+   "foes": [
+    "villager_wisp_tendwell"
+   ],
+   "waypoint": "lowmere_general",
+   "kind": "optional_wisp",
+   "can_run": true,
+   "backdrop": "hub3",
+   "scenes": [
+    "Smoke Basin:c2"
+   ],
+   "optional": true,
+   "proposed": true
+  },
+  {
+   "id": "lowmere_general_p1",
+   "name": "The general: music and lights",
+   "foes": [
+    "the_general_stage",
+    "murk_wraith"
+   ],
+   "waypoint": "lowmere_general",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "hub3",
+   "scenes": [
+    "The Arena:c",
+    "The Arena:b1"
+   ],
+   "set_piece": "the_general",
+   "phase": "stage",
+   "next_group": "lowmere_general_p2",
+   "sets": [
+    "phase1_done"
+   ],
+   "backdrop_painted": "battle_hub4_a"
+  },
+  {
+   "id": "lowmere_general_p2",
+   "name": "The general: the flooding basin",
+   "foes": [
+    "the_general_flooded",
+    "murk_blob"
+   ],
+   "waypoint": "lowmere_general",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "hub3",
+   "scenes": [
+    "The Arena:c",
+    "The Arena:c1"
+   ],
+   "set_piece": "the_general",
+   "phase": "flooded",
+   "next_group": "lowmere_general_p3",
+   "sets": [
+    "phase2_done"
+   ]
+  },
+  {
+   "id": "lowmere_general_p3",
+   "name": "The general: the vines",
+   "foes": [
+    "the_general_vined",
+    "murk_brute"
+   ],
+   "waypoint": "lowmere_general",
+   "kind": "set_piece",
+   "can_run": false,
+   "backdrop": "hub3",
+   "scenes": [
+    "The Arena:c",
+    "The Arena:d2"
+   ],
+   "set_piece": "the_general",
+   "phase": "vined",
+   "sets": [
+    "phase3_done",
+    "general_escaped"
+   ]
+  },
+  {
+   "id": "ow_wickwater_meadow_1",
+   "name": "Blobling trio",
+   "foes": [
+    "murk_blob_small",
+    "murk_blob_small",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "wickwater_meadow",
+   "weight": 4
+  },
+  {
+   "id": "ow_wickwater_meadow_2",
+   "name": "Lone blob",
+   "foes": [
+    "murk_blob"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "wickwater_meadow",
+   "weight": 3
+  },
+  {
+   "id": "ow_wickwater_meadow_3",
+   "name": "Frog and two bloblings",
+   "foes": [
+    "hypno_frog",
+    "murk_blob_small",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "wickwater_meadow",
+   "weight": 2
+  },
+  {
+   "id": "ow_reed_marsh_1",
+   "name": "Blob and blobling",
+   "foes": [
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "reed_marsh",
+   "weight": 3
+  },
+  {
+   "id": "ow_reed_marsh_2",
+   "name": "Lone wraith",
+   "foes": [
+    "murk_wraith"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "reed_marsh",
+   "weight": 2
+  },
+  {
+   "id": "ow_reed_marsh_3",
+   "name": "Swirled frog pair",
+   "foes": [
+    "hypno_frog",
+    "hypno_frog"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "reed_marsh",
+   "weight": 2
+  },
+  {
+   "id": "ow_tide_flats_1",
+   "name": "Licker trio",
+   "foes": [
+    "stilt_licker",
+    "stilt_licker",
+    "stilt_licker"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "tide_flats",
+   "weight": 3
+  },
+  {
+   "id": "ow_tide_flats_2",
+   "name": "Blob and licker",
+   "foes": [
+    "murk_blob",
+    "stilt_licker"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "tide_flats",
+   "weight": 3
+  },
+  {
+   "id": "ow_tide_flats_3",
+   "name": "Lone wraith",
+   "foes": [
+    "murk_wraith"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "tide_flats",
+   "weight": 2
+  },
+  {
+   "id": "ow_cypress_water_1",
+   "name": "Blob and blobling",
+   "foes": [
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "cypress_water",
+   "weight": 3
+  },
+  {
+   "id": "ow_cypress_water_2",
+   "name": "Wraith and licker",
+   "foes": [
+    "murk_wraith",
+    "stilt_licker"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "cypress_water",
+   "weight": 2
+  },
+  {
+   "id": "ow_cypress_water_3",
+   "name": "Swirled frog and two lickers",
+   "foes": [
+    "hypno_frog",
+    "stilt_licker",
+    "stilt_licker"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "cypress_water",
+   "weight": 2
+  },
+  {
+   "id": "ow_mud_grass_1",
+   "name": "Blob and blobling",
+   "foes": [
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "mud_grass",
+   "weight": 3
+  },
+  {
+   "id": "ow_mud_grass_2",
+   "name": "Lone brute",
+   "foes": [
+    "murk_brute"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "mud_grass",
+   "weight": 2
+  },
+  {
+   "id": "ow_mud_grass_3",
+   "name": "Shroom and blobling",
+   "foes": [
+    "drooping_shroom",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "mud_grass",
+   "weight": 2
+  },
+  {
+   "id": "ow_terraces_1",
+   "name": "Lone brute",
+   "foes": [
+    "murk_brute"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "terraces",
+   "weight": 3
+  },
+  {
+   "id": "ow_terraces_2",
+   "name": "Mole pair and puff",
+   "foes": [
+    "hypno_mole",
+    "hypno_mole",
+    "spore_puff"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "terraces",
+   "weight": 2
+  },
+  {
+   "id": "ow_terraces_3",
+   "name": "Wraith and blobling",
+   "foes": [
+    "murk_wraith",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "terraces",
+   "weight": 2
+  },
+  {
+   "id": "ow_hedgerow_orchard_1",
+   "name": "Vine and puff",
+   "foes": [
+    "overgrown_vine_thing",
+    "spore_puff"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "hedgerow_orchard",
+   "weight": 3
+  },
+  {
+   "id": "ow_hedgerow_orchard_2",
+   "name": "Fungus thing and puffs",
+   "foes": [
+    "fungus_thing",
+    "spore_puff",
+    "spore_puff"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "hedgerow_orchard",
+   "weight": 3
+  },
+  {
+   "id": "ow_hedgerow_orchard_3",
+   "name": "Lone brute",
+   "foes": [
+    "murk_brute"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "hedgerow_orchard",
+   "weight": 2
+  },
+  {
+   "id": "ow_swirl_meadow_1",
+   "name": "Swirled crowd",
+   "foes": [
+    "hypno_frog",
+    "hypno_mole",
+    "hypno_frog"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "swirl_meadow",
+   "weight": 3
+  },
+  {
+   "id": "ow_swirl_meadow_2",
+   "name": "Choir",
+   "foes": [
+    "murk_wraith_choir"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "swirl_meadow",
+   "weight": 3
+  },
+  {
+   "id": "ow_swirl_meadow_3",
+   "name": "Wraith and blobling",
+   "foes": [
+    "murk_wraith",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "swirl_meadow",
+   "weight": 2
+  },
+  {
+   "id": "ow_dead_reed_slate_1",
+   "name": "Reed brute",
+   "foes": [
+    "reed_brute"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "dead_reed_slate",
+   "weight": 3
+  },
+  {
+   "id": "ow_dead_reed_slate_2",
+   "name": "Wraith and blobling",
+   "foes": [
+    "murk_wraith",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "dead_reed_slate",
+   "weight": 2
+  },
+  {
+   "id": "ow_dead_reed_slate_3",
+   "name": "Lone brute",
+   "foes": [
+    "murk_brute"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "dead_reed_slate",
+   "weight": 2
+  },
+  {
+   "id": "ow_dead_reed_slate_4",
+   "name": "Choir",
+   "foes": [
+    "murk_wraith_choir"
+   ],
+   "waypoint": null,
+   "kind": "overworld",
+   "can_run": true,
+   "biome": "dead_reed_slate",
+   "weight": 2
+  },
+  {
+   "id": "lair_a",
+   "name": "Stretch A lair",
+   "foes": [
+    "murk_brute",
+    "murk_blob",
+    "murk_blob_small"
+   ],
+   "waypoint": null,
+   "kind": "lair",
+   "can_run": true,
+   "biome": "tide_flats",
+   "optional": true,
+   "par_bonus": true,
+   "note": "One optional tougher fight per stretch for a side spot (THE-147 picks the spot). Par is the biome's plus lair_par_bonus."
+  },
+  {
+   "id": "lair_b",
+   "name": "Stretch B lair",
+   "foes": [
+    "murk_brute",
+    "murk_wraith",
+    "spore_puff"
+   ],
+   "waypoint": null,
+   "kind": "lair",
+   "can_run": true,
+   "biome": "terraces",
+   "optional": true,
+   "par_bonus": true,
+   "note": "One optional tougher fight per stretch for a side spot (THE-147 picks the spot). Par is the biome's plus lair_par_bonus."
+  },
+  {
+   "id": "lair_c",
+   "name": "Stretch C lair",
+   "foes": [
+    "reed_brute",
+    "murk_wraith_choir"
+   ],
+   "waypoint": null,
+   "kind": "lair",
+   "can_run": true,
+   "biome": "dead_reed_slate",
+   "optional": true,
+   "par_bonus": true,
+   "note": "One optional tougher fight per stretch for a side spot (THE-147 picks the spot). Par is the biome's plus lair_par_bonus."
+  }
+ ]
+}

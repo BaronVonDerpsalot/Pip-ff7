@@ -1,0 +1,12 @@
+{
+ "name": "Blob and blobling",
+ "foes": [
+  "murk_blob_p8",
+  "murk_blob_small_p8"
+ ],
+ "can_run": true,
+ "par": 8,
+ "kind": "overworld",
+ "biome": "cypress_water",
+ "weight": 3
+}

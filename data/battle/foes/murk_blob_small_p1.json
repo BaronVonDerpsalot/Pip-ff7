@@ -1,0 +1,67 @@
+{
+ "name": "Murk blobling",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+ },
+ "size": {
+  "height": 0.55,
+  "scale": 1.3,
+  "frame": 400
+ },
+ "hp": 15,
+ "atb": 3.33,
+ "atb_angry": 2.5,
+ "angry_at": 0.4,
+ "sleep_resist": 0.2,
+ "moves": [
+  {
+   "name": "Nibble",
+   "hit": 0.92,
+   "weight": 5,
+   "kind": "lunge",
+   "dmg": [
+    4,
+    6
+   ]
+  },
+  {
+   "name": "Splash",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "spit",
+   "reach": 60,
+   "effect": "murky",
+   "chance": 0.5,
+   "dmg": [
+    3,
+    4
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 11,
+  "pebbles": 4,
+  "drops": [
+   [
+    "berry",
+    0.2
+   ],
+   [
+    "Murk bead",
+    0.5
+   ]
+  ]
+ },
+ "intro": "A little murk blob bounces out!",
+ "blurb": "A blob's pup. Quick, weak, and they come in threes.",
+ "generated": {
+  "archetype": "murk_blob_small",
+  "par": 1,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

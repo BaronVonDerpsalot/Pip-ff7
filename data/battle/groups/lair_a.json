@@ -1,0 +1,14 @@
+{
+ "name": "Stretch A lair",
+ "foes": [
+  "murk_brute_p10",
+  "murk_blob_p10",
+  "murk_blob_small_p10"
+ ],
+ "can_run": true,
+ "par": 10,
+ "kind": "lair",
+ "biome": "tide_flats",
+ "optional": true,
+ "note": "One optional tougher fight per stretch for a side spot (THE-147 picks the spot). Par is the biome's plus lair_par_bonus."
+}

@@ -1,0 +1,87 @@
+{
+ "name": "The general (flooded basin)",
+ "tags": [
+  "boss"
+ ],
+ "look": {
+  "model": "res://assets/creatures/general/general_live.glb"
+ },
+ "size": {
+  "height": 2.4,
+  "scale": 1.1,
+  "frame": 640
+ },
+ "hp": 150,
+ "atb": 3.74,
+ "atb_angry": 3.0,
+ "angry_at": 0.3,
+ "sleep_resist": 0.9,
+ "moves": [
+  {
+   "name": "Mace swing",
+   "hit": 0.88,
+   "weight": 4,
+   "kind": "lunge",
+   "reach": 200,
+   "big": true,
+   "dmg": [
+    18,
+    23
+   ]
+  },
+  {
+   "name": "Giant stomp",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "cast",
+   "big": true,
+   "dmg": [
+    11,
+    15
+   ]
+  },
+  {
+   "name": "Back to the line",
+   "hit": 1.0,
+   "weight": 2,
+   "kind": "cast",
+   "effect": "hypno",
+   "chance": 0.6,
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Wade charge",
+   "hit": 0.8,
+   "weight": 2,
+   "kind": "lunge",
+   "reach": 260,
+   "big": true,
+   "dmg": [
+    28,
+    36
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 48,
+  "pebbles": 19,
+  "drops": [
+   [
+    "triple_scoop",
+    1.0
+   ]
+  ]
+ },
+ "intro": "Water pours into the basin. The general wades after him, mace up.",
+ "blurb": "Phase two: the flooding basin.",
+ "generated": {
+  "archetype": "the_general_flooded",
+  "par": 14,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

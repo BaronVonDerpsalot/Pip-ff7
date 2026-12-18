@@ -1,0 +1,12 @@
+{
+ "name": "Wraith and blobling",
+ "foes": [
+  "murk_wraith_p14",
+  "murk_blob_small_p14"
+ ],
+ "can_run": true,
+ "par": 14,
+ "kind": "overworld",
+ "biome": "dead_reed_slate",
+ "weight": 2
+}

@@ -1,0 +1,23 @@
+{
+ "name": "The general: music and lights",
+ "foes": [
+  "the_general_stage_p14",
+  "murk_wraith_p14"
+ ],
+ "can_run": false,
+ "backdrop": "hub3",
+ "par": 14,
+ "kind": "set_piece",
+ "waypoint": "lowmere_general",
+ "scenes": [
+  "The Arena:c",
+  "The Arena:b1"
+ ],
+ "sets": [
+  "phase1_done"
+ ],
+ "next_group": "lowmere_general_p2",
+ "set_piece": "the_general",
+ "phase": "stage",
+ "backdrop_painted": "battle_hub4_a"
+}

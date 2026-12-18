@@ -1,0 +1,12 @@
+{
+ "name": "Swirled frog pair",
+ "foes": [
+  "hypno_frog_p6",
+  "hypno_frog_p6"
+ ],
+ "can_run": true,
+ "par": 6,
+ "kind": "overworld",
+ "biome": "reed_marsh",
+ "weight": 2
+}

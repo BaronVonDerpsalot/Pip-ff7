@@ -1,0 +1,13 @@
+{
+ "name": "A lone blob",
+ "foes": [
+  "murk_blob_p1"
+ ],
+ "can_run": true,
+ "backdrop": "marsh",
+ "par": 1,
+ "kind": "tutorial",
+ "waypoint": "marsh",
+ "proposed": true,
+ "where": "Marsh before the village: no scene yet, the opening isn't on the board"
+}

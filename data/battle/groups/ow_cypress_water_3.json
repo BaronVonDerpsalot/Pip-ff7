@@ -1,0 +1,13 @@
+{
+ "name": "Swirled frog and two lickers",
+ "foes": [
+  "hypno_frog_p8",
+  "stilt_licker_p8",
+  "stilt_licker_p8"
+ ],
+ "can_run": true,
+ "par": 8,
+ "kind": "overworld",
+ "biome": "cypress_water",
+ "weight": 2
+}

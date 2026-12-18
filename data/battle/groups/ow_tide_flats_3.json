@@ -1,0 +1,11 @@
+{
+ "name": "Lone wraith",
+ "foes": [
+  "murk_wraith_p8"
+ ],
+ "can_run": true,
+ "par": 8,
+ "kind": "overworld",
+ "biome": "tide_flats",
+ "weight": 2
+}

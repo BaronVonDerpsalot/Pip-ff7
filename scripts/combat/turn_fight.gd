@@ -32,11 +32,11 @@ const FIREFLY_AT := Vector2(1245, 600)
 ## Where the foes stand, by how many there are, back to front (so they're drawn in that order), and how much
 ## smaller they're drawn in a crowd.
 const FOE_SLOTS := {
-	1: [Vector2(520, 640)],
-	2: [Vector2(640, 590), Vector2(430, 700)],
-	3: [Vector2(700, 565), Vector2(500, 650), Vector2(290, 735)],
+	1: [Vector2(700, 625)],
+	2: [Vector2(840, 585), Vector2(560, 665)],
+	3: [Vector2(940, 550), Vector2(690, 615), Vector2(440, 680)],
 }
-const FOE_CROWD := {1: 1.0, 2: 0.92, 3: 0.8}
+const FOE_CROWD := {1: 1.2, 2: 1.1, 3: 1.0}
 const FOE_FACING := Vector2(0.95, 0.4)
 
 enum Menu { NONE, COMMANDS, FARTS, ITEMS, FIREFLY, TARGET }
@@ -1675,7 +1675,7 @@ func _show_menus() -> void:
 		_list_costs[i].add_theme_color_override("font_color", c)
 	# The list grows upward from the bottom of the screen, and the help line moves up out of its way.
 	var tall := 34.0 + shown * ROW
-	_list_win.position.x = 60.0 if menu == Menu.FIREFLY else 370.0
+	_list_win.position.x = 20.0 if menu == Menu.FIREFLY else 320.0
 	_list_win.position.y = 1025.0 - tall
 	_list_win.size.y = tall
 	_list_win.queue_redraw()
@@ -2160,18 +2160,18 @@ func _build() -> void:
 	_ff_nodes = [rule, _ff_name, _ff_status, light_label, _light_text, _light_bar, time_label, _ff_time_bar]
 
 	# The command window opens over the enemy window, the list beside it, the help line above them.
-	_help = BattleWindow.make(Vector2(40, 650), Vector2(1100, 70))
+	_help = BattleWindow.make(Vector2(20, 650), Vector2(1100, 70))
 	_ui.add_child(_help)
 	_help_text = BattleWindow.text(_help, Vector2(30, 12), "", 32)
-	_cmd_win = BattleWindow.make(Vector2(60, 735), Vector2(290, 290))
+	_cmd_win = BattleWindow.make(Vector2(20, 735), Vector2(290, 290))
 	_ui.add_child(_cmd_win)
 	for i in 6:
 		_cmd_labels.append(BattleWindow.text(_cmd_win, Vector2(70, 18 + i * ROW), "", 42))
-	_list_win = BattleWindow.make(Vector2(370, 735), Vector2(470, 290))
+	_list_win = BattleWindow.make(Vector2(320, 735), Vector2(450, 290))
 	_ui.add_child(_list_win)
 	for i in LIST_ROWS:
 		_list_labels.append(BattleWindow.text(_list_win, Vector2(60, 20 + i * ROW), "", 40))
-		var cost := BattleWindow.text(_list_win, Vector2(270, 22 + i * ROW), "", 36)
+		var cost := BattleWindow.text(_list_win, Vector2(250, 22 + i * ROW), "", 36)
 		cost.size = Vector2(170, 50)
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_list_costs.append(cost)

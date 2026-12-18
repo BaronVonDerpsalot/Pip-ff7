@@ -97,7 +97,7 @@ func _sequence() -> void:
 		await shot("11_feed")
 		await until(func() -> bool: return not fight._busy and fight._queue.is_empty())
 		fight.ff_atb = 0.0
-		fight._hurt_pip(9999)
+		fight._hurt_pip(fight.pip_hp)
 		await wait(1.0)
 		await shot("12_pip_down")
 		fight.ff_atb = 1.0
@@ -108,7 +108,7 @@ func _sequence() -> void:
 		fight.menu = TurnFight.Menu.NONE
 		fight._show_menus()
 	else:
-		fight._hurt_pip(9999)
+		fight._hurt_pip(fight.pip_hp)
 	await until(func() -> bool: return fight.over, 20.0)
 	await wait(4.0)
 	await shot("14_game_over")

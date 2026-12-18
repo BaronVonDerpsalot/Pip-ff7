@@ -1,0 +1,11 @@
+{
+ "name": "Lone brute",
+ "foes": [
+  "murk_brute_p10"
+ ],
+ "can_run": true,
+ "par": 10,
+ "kind": "overworld",
+ "biome": "mud_grass",
+ "weight": 2
+}

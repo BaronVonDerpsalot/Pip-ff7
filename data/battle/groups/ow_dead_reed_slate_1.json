@@ -1,0 +1,11 @@
+{
+ "name": "Reed brute",
+ "foes": [
+  "reed_brute_p14"
+ ],
+ "can_run": true,
+ "par": 14,
+ "kind": "overworld",
+ "biome": "dead_reed_slate",
+ "weight": 3
+}

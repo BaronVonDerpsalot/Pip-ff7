@@ -1,0 +1,408 @@
+{
+ "_note": "Every constant of the roster's scaling, in one place (docs/plans/battle-roster.md, battle-design.md section 8). First-pass: the user hasn't confirmed section 8, so change a number here, run tools/battle_roster_build.py, then tools/battle_sim.py. tools/battle_scale.py is the formula.",
+ "pip": {
+  "hp_base": 72,
+  "hp_per_level": 8,
+  "atb": 3.0,
+  "dmg_per_level_pct": 6,
+  "note": "dmg_per_level_pct is a small damage bonus per level for farts, Bonk and Firefly. The plan said a level adds health and FP only; with that, foe health could not grow with par and fights would stay the same length only if every foe stayed the size of a blobling. Set it to 0 to see the flat alternative (foe health then follows the unlocked farts only).",
+  "fp_base": 30,
+  "fp_per_level": 3
+ },
+ "firefly": {
+  "light_base": 36,
+  "light_per_level": 3,
+  "atb": 4.0,
+  "joins_par": 3,
+  "feed_light": 12,
+  "back_up_at": 10,
+  "foe_hit_on_light_share": 0.5,
+  "foe_targets_her": 0.2,
+  "feed_fp": 6,
+  "revive_pct": 0.25,
+  "note": "FP is Pip's fart meter (the plan's rename of gas and wind; the data now uses the battle core loader's key 'fp', in items.json and in the foe effect)."
+ },
+ "ref_turn_dmg": {
+  "pip_alone": 23,
+  "with_firefly": 30,
+  "note": "Damage the party does in one of Pip's turns at level 1 against a neutral foe: Pip's Toot (20 to 26) alone, plus Firefly's share (about 7) once she's in."
+ },
+ "hits_to_kill_pip": 7,
+ "hp_fudge": 0.8,
+ "turn_seconds_real": 9,
+ "speed": {
+  "per_par_faster_pct": 2,
+  "min_factor": 0.7,
+  "note": "Foes act this much faster for every par level above 3, to a limit."
+ },
+ "exp": {
+  "base_per_turn": 14,
+  "growth_per_par_pct": 6,
+  "pebbles_share": 0.4,
+  "fade_per_level": 0.04,
+  "min_share": 0.05,
+  "note": "A foe's EXP is its health in Pip-turns times base_per_turn grown by par. Above the foe's par it fades by fade_per_level a level, gently, and never below min_share (it never reaches zero)."
+ },
+ "levels": {
+  "cap": 30,
+  "curve_c": 20,
+  "curve_p": 1.8,
+  "note": "Total EXP for level L is curve_c times (L-1) to the power curve_p. The cap is about 30 (the user's pick, 2026-12-17: Christine grinds well past par to feel powerful); the story path only reaches about 15."
+ },
+ "targets": {
+  "normal_pip_turns": [
+   2.0,
+   3.2
+  ],
+  "pip_hits_to_die": [
+   6,
+   8
+  ],
+  "set_piece_minutes": [
+   3,
+   5
+  ],
+  "normal_win_rate": 0.99,
+  "set_piece_win_rate": [
+   0.7,
+   0.85
+  ]
+ },
+ "difficulty": {
+  "story": {
+   "foe_hp": 0.7,
+   "foe_dmg": 0.6
+  },
+  "normal": {
+   "foe_hp": 1.0,
+   "foe_dmg": 1.0
+  },
+  "hard": {
+   "foe_hp": 1.15,
+   "foe_dmg": 1.1
+  },
+  "note": "Applied at fight time on top of the par stats, so the Options setting can change any time."
+ },
+ "waypoints": [
+  "marsh",
+  "wickwater_tail",
+  "wickwater_horde",
+  "tidesend_tail",
+  "tidesend_clog",
+  "tendwell_glass",
+  "tendwell_wilt",
+  "tendwell_fungus",
+  "lowmere_general"
+ ],
+ "biome_par": {
+  "wickwater_meadow": [
+   "wickwater_tail"
+  ],
+  "reed_marsh": [
+   "wickwater_horde",
+   "tidesend_tail"
+  ],
+  "tide_flats": [
+   "tidesend_tail"
+  ],
+  "cypress_water": [
+   "tidesend_tail",
+   "tidesend_clog"
+  ],
+  "mud_grass": [
+   "tidesend_clog",
+   "tendwell_glass"
+  ],
+  "terraces": [
+   "tendwell_glass"
+  ],
+  "hedgerow_orchard": [
+   "tendwell_wilt"
+  ],
+  "swirl_meadow": [
+   "tendwell_fungus",
+   "lowmere_general"
+  ],
+  "dead_reed_slate": [
+   "lowmere_general"
+  ],
+  "note": "An overworld biome's par is the mean of its waypoints' pars, rounded."
+ },
+ "lair_par_bonus": 2,
+ "fart_waypoints": {
+  "toot": "marsh",
+  "squeak": "marsh",
+  "stink": "wickwater_tail",
+  "rhythm": "wickwater_horde",
+  "bubble": "tidesend_tail",
+  "tide_turner": "tidesend_clog",
+  "snooze": "tendwell_wilt",
+  "compost": "tendwell_wilt"
+ },
+ "firefly_waypoints": {
+  "glow": "wickwater_tail",
+  "flash": "wickwater_tail",
+  "soothe": "wickwater_tail",
+  "lantern_buoy": "tidesend_clog",
+  "sunbeam": "tendwell_wilt"
+ },
+ "biomes": {
+  "wickwater_meadow": {
+   "stretch": "around Wickwater",
+   "danger": 1
+  },
+  "reed_marsh": {
+   "stretch": "A, early",
+   "danger": 1
+  },
+  "tide_flats": {
+   "stretch": "A, late",
+   "danger": 2
+  },
+  "cypress_water": {
+   "stretch": "around Tidesend",
+   "danger": 2
+  },
+  "mud_grass": {
+   "stretch": "B, early",
+   "danger": 2
+  },
+  "terraces": {
+   "stretch": "B, late",
+   "danger": 3
+  },
+  "hedgerow_orchard": {
+   "stretch": "around Tendwell",
+   "danger": 3
+  },
+  "swirl_meadow": {
+   "stretch": "C, early",
+   "danger": 3
+  },
+  "dead_reed_slate": {
+   "stretch": "C, late",
+   "danger": 4
+  },
+  "note": "Biome ids are proposed here for THE-145's zones to reuse; 'danger' 1 to 4 scales how often fights happen off the road."
+ },
+ "grinding": {
+  "flee_gap": 12,
+  "boss_gap_share": 0.5,
+  "note": "Normal foes never scale up: they stay at their par stats. When Pip is flee_gap or more levels above a normal foe's par it flees and the fight ends at once (EXP at min_share, no drops). Bosses and set pieces are scaled to par + boss_gap_share x (Pip's level - par) when Pip is above par, so grinding makes them easier but never trivial. Not applied below par: a player who is behind meets the foe as built."
+ },
+ "hp_fudge_note": "Calibrated with tools/battle_sim.py so that normal fights end in 2 to 3 of Pip's turns: the party's real damage is a bit under ref_turn_dmg (Firefly does little to plants and shrooms).",
+ "items": [
+  {
+   "id": "berry",
+   "name": "Marsh berry",
+   "count": 3,
+   "help": "Restores 30 HP. A cheap early find.",
+   "heal": 30,
+   "from": "marsh",
+   "find_only": true
+  },
+  {
+   "id": "fizz",
+   "name": "Fizzy water",
+   "count": 2,
+   "help": "Restores 15 FP. Bubbly. A cheap early find.",
+   "fp": 15,
+   "from": "marsh",
+   "find_only": true
+  },
+  {
+   "id": "pond_mint",
+   "name": "Pond mint",
+   "count": 1,
+   "help": "Cures Stinky, Sleepy, Hypnotised and Murky. Fresh!",
+   "cure": true,
+   "from": "marsh",
+   "price_fights": 1.0,
+   "lab_count": 1
+  },
+  {
+   "id": "ice_lolly",
+   "name": "Ice lolly",
+   "count": 0,
+   "help": "Restores some HP (45 percent of his health).",
+   "heal_pct": 0.45,
+   "from": "wickwater_tail",
+   "price_fights": 2.0,
+   "lab_count": 3
+  },
+  {
+   "id": "twin_lolly",
+   "name": "Twin lolly",
+   "count": 0,
+   "help": "Restores a lot of HP (85 percent of his health).",
+   "heal_pct": 0.85,
+   "from": "tidesend_tail",
+   "price_fights": 5.0,
+   "lab_count": 1
+  },
+  {
+   "id": "ice_cream",
+   "name": "Ice cream",
+   "count": 0,
+   "help": "One scoop: restores some FP (40 percent of his fart meter).",
+   "fp_pct": 0.4,
+   "from": "wickwater_tail",
+   "price_fights": 2.0,
+   "lab_count": 2
+  },
+  {
+   "id": "triple_scoop",
+   "name": "Triple scoop",
+   "count": 0,
+   "help": "Restores a lot of FP (85 percent of his fart meter).",
+   "fp_pct": 0.85,
+   "from": "tidesend_tail",
+   "price_fights": 5.0,
+   "lab_count": 1
+  },
+  {
+   "id": "pong_salts",
+   "name": "Pong salts",
+   "count": 0,
+   "help": "Brings a fallen Pip back with a quarter of his HP. Firefly wafts them under his nose.",
+   "revive_pct": 0.25,
+   "from": "wickwater_tail",
+   "price_fights": 6.0,
+   "lab_count": 1
+  },
+  {
+   "id": "sherbet_spark",
+   "name": "Sherbet spark",
+   "count": 0,
+   "help": "Relights a dim Firefly to half her Light. Feed also works, but costs Pip FP.",
+   "light_pct": 0.5,
+   "from": "wickwater_tail",
+   "price_fights": 3.0,
+   "lab_count": 1
+  },
+  {
+   "id": "sherbet_fountain",
+   "name": "Sherbet fountain",
+   "count": 0,
+   "help": "Relights Firefly to full Light.",
+   "light_pct": 1.0,
+   "from": "tidesend_tail",
+   "price_fights": 7.0,
+   "lab_count": 1
+  },
+  {
+   "id": "knickerbocker_glory",
+   "name": "Knickerbocker glory",
+   "count": 0,
+   "help": "Everything back for both: health, FP and Light, and a fallen Pip up. Rare and late.",
+   "all_pct": 1.0,
+   "from": "tendwell_fungus",
+   "find_only": true,
+   "price_fights": 0,
+   "lab_count": 1
+  },
+  {
+   "id": "fizzy_pop",
+   "name": "Fizzy pop",
+   "count": 0,
+   "help": "Pip's time gauge fills about 40 percent faster for 20 seconds (Haste).",
+   "buff": {
+    "haste": 1.4,
+    "seconds": 20
+   },
+   "from": "wickwater_horde",
+   "price_fights": 3.0,
+   "lab_count": 1
+  },
+  {
+   "id": "wafer_shield",
+   "name": "Wafer shield",
+   "count": 0,
+   "help": "Halves damage Pip takes for 20 seconds (Protect).",
+   "buff": {
+    "damage_taken": 0.5,
+    "seconds": 20
+   },
+   "from": "wickwater_horde",
+   "price_fights": 3.0,
+   "lab_count": 1
+  },
+  {
+   "id": "hundreds_and_thousands",
+   "name": "Hundreds and thousands",
+   "count": 0,
+   "help": "Heals about 3 percent of his health every 2.5 seconds for 15 seconds (Regen).",
+   "buff": {
+    "regen_pct": 0.03,
+    "every": 2.5,
+    "seconds": 15
+   },
+   "from": "tidesend_tail",
+   "price_fights": 3.0,
+   "lab_count": 1
+  },
+  {
+   "id": "hot_sauce_drop",
+   "name": "Hot sauce drop",
+   "count": 0,
+   "help": "His next fart hits twice as hard and the cloud goes red.",
+   "buff": {
+    "next_fart": 2.0
+   },
+   "from": "tidesend_clog",
+   "price_fights": 3.0,
+   "lab_count": 1
+  },
+  {
+   "id": "brain_freeze",
+   "name": "Brain freeze",
+   "count": 0,
+   "help": "Thrown. The foe's time gauge slows to half for 15 seconds (Slow).",
+   "thrown": true,
+   "debuff": {
+    "foe_speed": 0.5,
+    "seconds": 15
+   },
+   "from": "tidesend_tail",
+   "price_fights": 3.5,
+   "lab_count": 1
+  },
+  {
+   "id": "toffee",
+   "name": "Toffee",
+   "count": 0,
+   "help": "Thrown. The foe is stuck and loses its next turn (Stop). Not on set pieces' main foes.",
+   "thrown": true,
+   "debuff": {
+    "stop_turns": 1
+   },
+   "from": "tendwell_glass",
+   "price_fights": 4.0,
+   "lab_count": 1
+  }
+ ],
+ "items_note": "Treats from docs/plans/battle-design.md section 3 (the user's list, 2026-12-17; names are placeholders). tools/battle_roster_build.py writes items.json from this list: percent values become the absolute numbers the loader reads (at the par of the waypoint the treat arrives), price is price_fights times the pebbles of a normal fight at that par. 'find_only' items aren't sold. Sniff is a command, not a treat.",
+ "bag": {
+  "marsh": {
+   "berry": 3,
+   "fizz": 2
+  },
+  "wickwater_tail": {
+   "ice_lolly": 3,
+   "ice_cream": 2,
+   "pong_salts": 1,
+   "sherbet_spark": 1
+  },
+  "tidesend_tail": {
+   "twin_lolly": 2,
+   "triple_scoop": 1,
+   "pong_salts": 2,
+   "sherbet_fountain": 1
+  },
+  "tendwell_glass": {
+   "twin_lolly": 3,
+   "triple_scoop": 2
+  },
+  "note": "What the simulator gives Pip at each waypoint (stock replaces earlier counts): a plain player who bought and found a sensible amount. Buffs and thrown treats aren't used by the plain strategy."
+ }
+}

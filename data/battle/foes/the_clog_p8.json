@@ -1,0 +1,93 @@
+{
+ "name": "The Clog",
+ "tags": [
+  "murk",
+  "boss"
+ ],
+ "look": {
+  "model": "res://assets/creatures/the_clog/the_clog_live.glb"
+ },
+ "size": {
+  "height": 2.0,
+  "scale": 1.1,
+  "frame": 640
+ },
+ "hp": 886,
+ "atb": 4.95,
+ "atb_angry": 3.76,
+ "angry_at": 0.35,
+ "sleep_resist": 0.8,
+ "moves": [
+  {
+   "name": "Gate slam",
+   "hit": 0.9,
+   "weight": 4,
+   "kind": "lunge",
+   "reach": 200,
+   "big": true,
+   "dmg": [
+    41,
+    54
+   ]
+  },
+  {
+   "name": "Sluice spit",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "spit",
+   "reach": 60,
+   "effect": "murky",
+   "chance": 0.8,
+   "dmg": [
+    25,
+    32
+   ]
+  },
+  {
+   "name": "Swell",
+   "hit": 1.0,
+   "weight": 3,
+   "kind": "swell",
+   "next": "Flood burst",
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Flood burst",
+   "hit": 1.0,
+   "weight": 0,
+   "kind": "lunge",
+   "reach": 220,
+   "big": true,
+   "dmg": [
+    91,
+    118
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 465,
+  "pebbles": 186,
+  "drops": [
+   [
+    "triple_scoop",
+    1.0
+   ],
+   [
+    "Sluice bolt",
+    1.0
+   ]
+  ]
+ },
+ "intro": "The sluice gate groans. The Clog heaves itself up out of the water!",
+ "blurb": "A murk blob that swallowed the sluice gate. It swells and shrinks with the tide.",
+ "generated": {
+  "archetype": "the_clog",
+  "par": 8,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}
