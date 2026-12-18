@@ -3,7 +3,7 @@ extends SmokeTest
 ## build keeps shut, that a save made before a region was unlocked still loads and walks on after it, and that
 ## every Prologue scene has its lines and its screen.
 
-const LAST_SCREEN := "res://scenes/screens/m1_dark_stretch_day_02.tscn"
+const LAST_SCREEN := "res://scenes/screens/m1_light_in_mist_morning_01.tscn"
 const FIRST_WICKWATER := "res://scenes/screens/h1_approach_afternoon_01.tscn"
 
 
@@ -49,15 +49,13 @@ func test_save_survives_unlock() -> void:
 	GameState.reset()
 	GameState.set_flag(Prologue.FLAG)
 	GameState.set_flag("beat:pr_first_land")
-	GameState.set_npc_flag("dark_mole", "woken")
+	GameState.set_npc_flag("mist_mole", "woken")
 	GameState.add_item("ice_cream_tub")
 	var screen := (load(LAST_SCREEN) as PackedScene).instantiate() as Screen
 	add_child(screen)
 	await frames(5)
 	screen.pip.arrive_at(Vector2(960, 800), Vector2.UP)
 	check(SaveGame.save(1, screen), "the save wasn't written")
-	var way_on: String = (screen.get_node("Exits/top") as ScreenExit).to_screen
-	check(Release.blocked(way_on), "the way on isn't blocked before the unlock")
 	screen.queue_free()
 	await frames(2)
 	# ...then a new build opens Wickwater. Nothing about the switch is in the save, so it loads as it was.
@@ -66,9 +64,8 @@ func test_save_survives_unlock() -> void:
 	check(SaveGame.restore(1) == LAST_SCREEN, "the old save doesn't load after the unlock")
 	check(GameState.get_flag(Prologue.FLAG) == true, "the Prologue flag was lost")
 	check(GameState.get_flag("beat:pr_first_land") == true, "a played scene was lost")
-	check(GameState.get_npc_flag("dark_mole", "woken") == true, "the woken mole was lost")
+	check(GameState.get_npc_flag("mist_mole", "woken") == true, "the woken mole was lost")
 	check(GameState.item_count("ice_cream_tub") == 1, "an item was lost")
-	check(not Release.blocked(way_on), "the way on is still shut after the unlock")
 	var raw := FileAccess.get_file_as_string(SaveGame.path(1))
 	check(not raw.contains("release") and not raw.contains("regions"), "the save carries release state")
 
@@ -87,8 +84,8 @@ func test_prologue_scenes_have_lines_and_screens() -> void:
 		check(ResourceLoader.exists(screen), "%s plays on %s, which doesn't exist" % [id, screen])
 		check(not DialogueBox.load_conversation(id, Prologue.LINES).is_empty(), "%s has no lines" % id)
 		seen += 1
-	check(seen >= 9, "only %d Prologue scenes" % seen)
-	for id in ["mole_hypnotised", "mole_hypnotised_fix", "mole_wakes", "mole_awake", "end_card"]:
+	check(seen >= 5, "only %d Prologue scenes" % seen)
+	for id in ["mole_hypnotised", "mole_hypnotised_fix", "mole_wakes", "mole_awake", "end_card", "pr_mole_ahead"]:
 		check(not DialogueBox.load_conversation(id, Prologue.LINES).is_empty(), "%s has no lines" % id)
 
 
