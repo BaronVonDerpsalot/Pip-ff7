@@ -6,9 +6,11 @@ render_mode specular_disabled;
 
 // Nearest, no mipmaps: the Kenney kit's texture is a palette with one colour per face, and mipmaps blend it to mush.
 uniform sampler2D tex : source_color, filter_nearest, repeat_enable, hint_default_white;
+// THE-177: a painted tiling texture laid in world space (kind 8), pattern = metres per tile.
+uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
 uniform vec4 colour : source_color = vec4(1.0);
 uniform bool use_tex = false;
-// 0 plain, 1 cobble, 2 grass, 3 dirt, 4 roof tiles, 5 plaster and beams, 6 water, 7 planks
+// 0 plain, 1 cobble, 2 grass, 3 dirt, 4 roof tiles, 5 plaster and beams, 6 water, 7 planks, 8 painted ground texture
 uniform int kind = 0;
 uniform vec4 colour_b : source_color = vec4(0.8, 0.8, 0.8, 1.0);
 uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
@@ -86,6 +88,8 @@ void fragment() {
 	} else if (kind == 6) {
 		float w = vnoise(wpos.xz * 1.3 + TIME * 0.35) * 0.5 + vnoise(wpos.xz * 3.7 - TIME * 0.5) * 0.5;
 		c = mix(colour.rgb, colour_b.rgb, smoothstep(0.45, 0.7, w));
+	} else if (kind == 8) {
+		c = texture(ground_tex, wpos.xz / pattern).rgb * colour.rgb;
 	} else if (kind == 7) {
 		float plank = floor(wpos.x * 3.0 + wpos.z * 3.0);
 		c = colour.rgb * (0.88 + 0.2 * h21(vec2(plank, 1.0)));
