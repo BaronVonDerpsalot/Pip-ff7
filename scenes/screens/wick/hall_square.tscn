@@ -14,6 +14,11 @@
 [ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_lamp_3.png" id="t6"]
 [ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_stone_1.png" id="t7"]
 [ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_stone_2.png" id="t8"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_sam_n_boulder_1.png" id="t9"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_sam_n_pine_tree_2.png" id="t10"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_sam_n_stone_wall_3.png" id="t11"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_sam_n_bench_4.png" id="t12"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/hall_square/occ_sam_n_bench_5.png" id="t13"]
 
 [node name="hall_square" type="Node2D"]
 script = ExtResource("1_screen")
@@ -88,6 +93,36 @@ script = ExtResource("occ")
 [node name="Occ_stone_2" type="Sprite2D" parent="Overhead"]
 position = Vector2(1473, 480)
 texture = ExtResource("t8")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_boulder_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1512, 690)
+texture = ExtResource("t9")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_pine_tree_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1720, 271)
+texture = ExtResource("t10")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_stone_wall_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(492, 570)
+texture = ExtResource("t11")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_bench_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1562, 519)
+texture = ExtResource("t12")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_bench_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(400, 600)
+texture = ExtResource("t13")
 centered = false
 script = ExtResource("occ")
 

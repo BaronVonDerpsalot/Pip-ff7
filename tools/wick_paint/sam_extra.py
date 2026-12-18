@@ -7,7 +7,9 @@ import sys, os, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blockout", "paint_test"))
 from podlib import upload, run
 pd, od = sys.argv[1], sys.argv[2]; os.makedirs(od, exist_ok=True)
-NOUNS = ["bench", "signboard", "statue", "pillar", "planter", "stump", "crate", "wooden box"]
+# nouns come from tools/wick_paint/sam_nouns.json (the safety net, grows as paintings show misses); a noun joins only after its mask has been seen to work
+import json
+NOUNS = [n["noun"] for n in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sam_nouns.json")))["nouns"]]
 for nm in sys.argv[3:]:
     if os.path.exists(f"{od}/{nm}.extra.npz"): continue
     n = upload(os.path.join(pd, nm + ".png"), "ex_" + nm + ".png"); out = {}

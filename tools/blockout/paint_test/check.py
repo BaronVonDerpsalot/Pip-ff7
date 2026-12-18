@@ -19,6 +19,7 @@ for n in ("spec", "render_dir", "painting", "da", "sam", "out"): ap.add_argument
 ap.add_argument("--agree", type=float, default=0.6); ap.add_argument("--keep", type=float, default=0.35)
 ap.add_argument("--sil", action="store_true", help="use the blockout silhouette as the shape of objects SAM/depth could not confirm (THE-161: the user judged those outlines correct)")
 ap.add_argument("--drift", action="store_true", help="accept SAM's own mask for an object the painter drifted off its outline (plausible size, depth agrees)")
+ap.add_argument("--samfirst", action="store_true", help="trust SAM: every SAM component of a blockout kind that stands off the ground by depth and is not on the road becomes an occluder, whatever the blockout says (THE-161)")
 ap.add_argument("--extra", help="sam_extra.py output (generic props SAM 3 found that the blockout may lack): added as occluders where no blockout object stands")
 ap.add_argument("--road", help="analyse output (road, path masks): extras lying on the road are dropped")
 ap.add_argument("--pip-height", type=float, default=1.2); ap.add_argument("--pip-radius", type=float, default=0.35)
@@ -160,8 +161,36 @@ for o in objs:
     cv2.putText(sheet, o["name"], (cx - 10, cy), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2); cv2.putText(sheet, o["name"], (cx - 10, cy), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
     report.append(r)
 
+# ---- SAM first: any SAM component of a blockout kind that stands up by depth and is off the road is an occluder, blockout or not ----
+resolved = set()
+if a.samfirst:
+    RD0 = np.load(a.road) if a.road else None
+    road0 = (RD0["road"] | RD0["path"]) if RD0 is not None else np.zeros((H, W), bool)
+    gap_all = 0.8 + 0.04 * s_g; dep_all = s_da < s_g - gap_all
+    have = np.zeros((H, W), bool)
+    for m_, _ in accepted.values(): have |= m_
+    kinds = {o["kind"] for o in objs}; sf = np.zeros((H, W), bool); n_sf = 0
+    # the blockout's kinds, then the shared noun list (sam_extra.py output, tools/wick_paint/sam_nouns.json): nouns the model paints that the blockout never asked for
+    src = [(key.split("__")[0], SAM[key]) for key in SAM.files if key.split("__")[0] in kinds]
+    if a.extra: EXN = np.load(a.extra); src += [("n_" + k, EXN[k]) for k in EXN.files]
+    for kd, km_ in src:
+        if km_.sum() == 0: continue
+        nn, lab = cv2.connectedComponents(km_.astype(np.uint8))
+        for i in range(1, nn):
+            c = lab == i; ar = int(c.sum())
+            if ar < 400 or ar > 0.25 * H * W: continue
+            if (c & have).sum() / ar > 0.4 or (c & road0).sum() / ar > 0.35 or dep_all[c].mean() < 0.4: continue
+            n_sf += 1; nm = "sam_%s_%d" % (kd, n_sf); c = cv2.morphologyEx(c.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
+            report.append(dict(object=nm, kind=kd, silhouette_px=ar, sam_px=ar, depth_px=int(dep_all[c].sum()), iou_sam_depth=round(float(dep_all[c].mean()), 2), iou_sam_sil=1.0, area_ratio=1.0, status="accepted", shape="sam-first"))
+            accepted[nm] = (c, c); have |= c; sf |= c
+            Image.fromarray((cv2.GaussianBlur(c.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, nm))
+            sheet[c] = (sheet[c] * 0.45 + np.array((255, 200, 0)[::-1]) * 0.55).astype(np.uint8)
+    # a flagged blockout object that SAM-first masks cover (over 25% of its silhouette) is resolved: no walk cut for it
+    for o in objs:
+        if o["name"] not in accepted and (sf & cv2.dilate(o["S"].astype(np.uint8), np.ones((41, 41), np.uint8)).astype(bool)).sum() >= 0.25 * o["S"].sum(): resolved.add(o["name"])
+
 # ---- generic props SAM found that no blockout object explains (bench, signboard, statue, ...): extra occluders (THE-161, from the segmentation survey) ----
-if a.extra:
+if a.extra and not a.samfirst:
     EX = np.load(a.extra); RD = np.load(a.road) if a.road else None
     road = (RD["road"] | RD["path"]) if RD is not None else np.zeros((H, W), bool)
     allS = np.zeros((H, W), bool)
@@ -202,7 +231,7 @@ walk0 = walk.copy()
 # A walkable pixel drawn behind an object we have no accepted shape for would show Pip in front of it: cut those out (THE-161).
 # Floor pixels the object's silhouette covers in screen space are exactly "behind it", so its silhouette, grown a little for painting drift, goes.
 for o in objs:
-    if o["name"] not in accepted: walk &= ~(cv2.dilate(o["S"].astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+    if o["name"] not in accepted and o["name"] not in resolved: walk &= ~(cv2.dilate(o["S"].astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
 walk = walk.astype(bool); n_, lab, st, _ = cv2.connectedComponentsWithStats(walk.astype(np.uint8))
 if n_ > 1: walk = lab == (1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))
 walk_safe = walk.copy()

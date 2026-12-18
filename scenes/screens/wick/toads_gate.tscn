@@ -12,11 +12,20 @@
 [ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_1.png" id="t4"]
 [ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_2.png" id="t5"]
 [ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_3.png" id="t6"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_bush_1.png" id="t7"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_bush_2.png" id="t8"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_bush_3.png" id="t9"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_bush_4.png" id="t10"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_bush_5.png" id="t11"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_bush_6.png" id="t12"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_n_signpost_7.png" id="t13"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_n_signpost_8.png" id="t14"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_sam_n_stone_wall_9.png" id="t15"]
 
 [node name="toads_gate" type="Node2D"]
 script = ExtResource("1_screen")
-far_y = 325.5
-far_height = 48.2
+far_y = 343.8
+far_height = 50.8
 near_y = 1075.1
 near_height = 128.8
 camera_elevation = 24
@@ -77,9 +86,63 @@ texture = ExtResource("t6")
 centered = false
 script = ExtResource("occ")
 
+[node name="Occ_sam_bush_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1038, 243)
+texture = ExtResource("t7")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_bush_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(847, 247)
+texture = ExtResource("t8")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_bush_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(988, 253)
+texture = ExtResource("t9")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_bush_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 295)
+texture = ExtResource("t10")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_bush_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(623, 399)
+texture = ExtResource("t11")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_bush_6" type="Sprite2D" parent="Overhead"]
+position = Vector2(9, 963)
+texture = ExtResource("t12")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_signpost_7" type="Sprite2D" parent="Overhead"]
+position = Vector2(1577, 186)
+texture = ExtResource("t13")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_signpost_8" type="Sprite2D" parent="Overhead"]
+position = Vector2(1029, 224)
+texture = ExtResource("t14")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_sam_n_stone_wall_9" type="Sprite2D" parent="Overhead"]
+position = Vector2(1531, 515)
+texture = ExtResource("t15")
+centered = false
+script = ExtResource("occ")
+
 [node name="WalkArea" type="Polygon2D" parent="."]
 visible = false
-polygon = PackedVector2Array(290, 1079, 393, 1079, 320, 1031, 419, 956, 494, 997, 400, 1079, 1543, 1079, 1544, 1018, 1604, 1035, 1609, 1032, 1601, 937, 1544, 922, 1540, 901, 1540, 859, 1593, 869, 1594, 847, 1590, 802, 1539, 789, 1539, 745, 1581, 751, 1597, 690, 1603, 686, 1526, 612, 1509, 612, 1454, 588, 1479, 578, 1479, 574, 1413, 548, 1379, 558, 1333, 539, 1354, 530, 1356, 526, 1304, 506, 1270, 513, 1233, 498, 1234, 494, 1257, 488, 1263, 435, 1091, 354, 1061, 349, 1009, 236, 890, 236, 879, 349, 864, 353, 819, 381, 971, 333, 1019, 340, 1016, 555, 1051, 567, 837, 695, 827, 696, 804, 724, 786, 735, 751, 748, 713, 755, 673, 755, 643, 750, 601, 821, 673, 849, 603, 908, 530, 875, 601, 821, 643, 750, 623, 741, 604, 726, 599, 714, 600, 696, 607, 683, 633, 662, 631, 634, 644, 622, 609, 622, 583, 616, 569, 609, 557, 596, 561, 572, 539, 571, 427, 737, 410, 755, 410, 762, 431, 764)
+polygon = PackedVector2Array(290, 1079, 393, 1079, 320, 1031, 419, 956, 494, 997, 400, 1079, 1543, 1079, 1544, 1018, 1604, 1035, 1609, 1032, 1601, 937, 1544, 922, 1540, 901, 1541, 858, 1593, 869, 1590, 802, 1539, 789, 1539, 745, 1581, 751, 1599, 686, 1569, 667, 1530, 630, 1530, 616, 1526, 612, 1509, 612, 1454, 588, 1479, 578, 1479, 574, 1413, 548, 1379, 558, 1333, 539, 1354, 530, 1356, 526, 1304, 506, 1270, 513, 1233, 498, 1234, 494, 1257, 488, 1263, 435, 1091, 354, 1061, 349, 1046, 316, 1037, 315, 1034, 322, 1029, 322, 1027, 309, 1009, 309, 987, 297, 986, 285, 1001, 266, 1017, 256, 1009, 236, 890, 236, 889, 256, 904, 274, 904, 281, 900, 285, 896, 283, 900, 292, 899, 309, 889, 323, 881, 325, 877, 350, 864, 353, 819, 381, 971, 333, 1019, 340, 1016, 555, 1051, 567, 837, 695, 827, 696, 804, 724, 786, 735, 751, 748, 713, 755, 673, 755, 643, 750, 601, 821, 673, 849, 603, 908, 530, 875, 601, 821, 643, 750, 623, 741, 604, 726, 599, 714, 600, 696, 607, 683, 633, 662, 631, 634, 644, 622, 609, 622, 583, 616, 569, 609, 557, 596, 561, 572, 539, 571, 427, 737, 410, 755, 410, 762, 431, 764)
 
 [node name="Exits" type="Node2D" parent="."]
 
