@@ -58,6 +58,7 @@ Quota can end a session mid-step, so a handover is written as you go, not only a
 
 ## Asking another account
 Accounts don't share chats, so they talk through Linear, never pasted prompts.
+- The letters and the user's nicknames for them: **A is m35, B is wgv, C is hsm**. Sign-offs and batons carry both, e.g. `— Code, B (wgv)`, so the user knows which app to open.
 - Open (or comment on) an issue with the label `For <letter>` from the Handoff group, Owner Planning, saying exactly what's wanted and where the answer should go. Long answers become a merged doc; the issue links it.
 - The receiving account finds it in `/pickup`, does it, comments the result and swaps the label to the asker's letter if a reply is needed, or closes it.
 - First check whether the repo already answers the question: most of 17 Dec's questions would have been answered by batons and merged handover notes.
