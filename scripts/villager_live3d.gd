@@ -78,6 +78,12 @@ var _model: Node3D
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
 var _breath_idx := -1
+## An unrigged model (no skeleton, no clips) breathes by this share of its height, in 8 steps like the idle. 0: still.
+var static_breath := 0.0
+## Added to the way he faces, in radians (a dozing creature, which never turns).
+var initial_yaw := 0.0
+## Fit the model's longest side to fit_height instead of its height (a lying creature, wider than tall).
+var fit_longest := false
 var _yaw := 0.0
 var _clip := ""
 var _time := 0.0
@@ -101,8 +107,8 @@ func _ready() -> void:
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = PipLive3D.ORTHO_SIZE * grow
-	camera.near = 0.5
-	camera.far = 80.0
+	camera.near = 0.5 * maxf(grow, 1.0)
+	camera.far = 80.0 * maxf(grow, 1.0)
 	viewport.add_child(camera)
 	PipLive3D.pose_camera(camera, elevation, grow)
 	_camera = camera
@@ -112,7 +118,7 @@ func _ready() -> void:
 	viewport.add_child(_model)
 	if fit_height > 0.0:
 		var box := _bounds(_model)
-		model_scale = fit_height / maxf(box.size.y, 0.001)
+		model_scale = fit_height / maxf(maxf(box.size.x, box.size.z) if fit_longest else box.size.y, 0.001)
 		_model.position.y = -box.position.y * model_scale
 	_model.scale = Vector3.ONE * model_scale
 	_anim = _find(_model, "AnimationPlayer") as AnimationPlayer
@@ -183,10 +189,13 @@ func make_frames(like: SpriteFrames) -> SpriteFrames:
 func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	if heading.length() > 0.01:
 		_yaw = rotate_toward(_yaw, atan2(heading.x, heading.y), turn_speed * delta)
-	_model.rotation.y = _yaw
+	_model.rotation.y = _yaw + initial_yaw
 	if _anim == null:
 		_boil(floorf(_time))
 		_time += delta * idle_fps
+		if static_breath > 0.0:
+			var wave := sin(floorf(fmod(_time, 8.0)) / 8.0 * TAU)
+			_model.scale = Vector3(1.0, 1.0 + static_breath * wave, 1.0) * model_scale
 		return
 
 	var clip := walk_clip if gait == "walk" else idle_clip
