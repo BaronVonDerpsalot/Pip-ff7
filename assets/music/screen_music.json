@@ -1,15 +1,15 @@
 {
-	"_note": "Which track each screen plays. `screens` maps a scene's file name (no folder, no .tscn) to a track id; `tracks` maps a track id to its track.json. A screen with no entry, or whose track.json isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/ (docs/recipes/music.md, 'District music'). The marsh screens are left out on purpose: the mole's music (MoleMusic) steers Olympus there.",
+	"_note": "Which track each screen plays. `screens` maps a scene's file name (no folder, no .tscn) to a track id; `tracks` maps a track id to its track.json. A screen mapped to \"none\" fades the music out. A screen with no entry, or whose track.json isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/ (docs/recipes/music.md, 'District music'). The marsh screens are left out on purpose: the mole's music (MoleMusic) steers Olympus there.",
 	"fade_seconds": 2.0,
 	"tracks": {
 		"organ": "res://local_music/tracks/organ/track.json",
 		"market": "res://local_music/tracks/market/track.json",
 		"reeds": "res://local_music/tracks/reeds/track.json",
-		"band": "res://local_music/tracks/band/track.json",
 		"hall": "res://local_music/tracks/hall/track.json",
 		"baths": "res://local_music/tracks/baths/track.json",
 		"exit": "res://local_music/tracks/exit/track.json",
-		"credits": "res://local_music/tracks/credits/track.json"
+		"credits": "res://local_music/tracks/credits/track.json",
+		"band": "res://local_music/tracks/band/track.json"
 	},
 	"screens": {
 		"organ_courtyard": "organ",
