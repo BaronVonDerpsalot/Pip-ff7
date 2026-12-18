@@ -20,7 +20,7 @@ info = get("/object_info")
 wf = json.load(open(tpl))
 nodes = {n["id"]: n for n in wf["nodes"]}
 links = {l[0]: l for l in wf["links"]}  # id, from_node, from_slot, to_node, to_slot, type
-SKIP = {"Note", "MarkdownNote", "PreviewImage", "MaskPreview", "Preview3DAdvanced", "Preview3D", "PrimitiveNode", "Reroute"}
+SKIP = {"Note", "MarkdownNote", "PrimitiveNode", "Reroute"}
 WIDGET_TYPES = {"INT", "FLOAT", "STRING", "BOOLEAN"}
 
 def widget_names(ntype):
@@ -37,22 +37,35 @@ for nid, n in nodes.items():
     t = n["type"]
     if t in SKIP or t not in info or n.get("mode") in (2, 4):
         continue
+    named = n.get("widgets_values_named")
     ins = {}
-    linked = {i["name"]: i["link"] for i in n.get("inputs", []) if i.get("link") is not None}
-    vals = list(n.get("widgets_values") or [])
-    vi = 0
-    for name, spec in widget_names(t):
-        if vi >= len(vals):
-            break
-        ins[name] = vals[vi]; vi += 1
-        if name in ("seed", "noise_seed") and vi < len(vals) and vals[vi] in ("fixed", "randomize", "increment", "decrement"):
-            vi += 1
-    for name, lid in linked.items():
-        _, src, slot = links[lid][0], links[lid][1], links[lid][2]
-        ins[name] = [str(src), slot]
+    if named:
+        ins = {k: v for k, v in named.items() if k != "control_after_generate"}
+    else:
+        vals = list(n.get("widgets_values") or []); vi = 0
+        for name, spec in widget_names(t):
+            if vi >= len(vals):
+                break
+            ins[name] = vals[vi]; vi += 1
+            if name in ("seed", "noise_seed") and vi < len(vals) and vals[vi] in ("fixed", "randomize", "increment", "decrement"):
+                vi += 1
+    for i in n.get("inputs", []):
+        if i.get("link") is not None:
+            l = links[i["link"]]
+            ins[i["name"]] = [str(l[1]), l[2]]
     prompt[str(nid)] = {"class_type": t, "inputs": ins}
 
-# drop links to skipped/missing nodes
+# keep only what the Save3DAdvanced output needs
+keep, todo = set(), [k for k, v in prompt.items() if v["class_type"] == "Save3DAdvanced"]
+while todo:
+    k = todo.pop()
+    if k in keep or k not in prompt:
+        continue
+    keep.add(k)
+    for v in prompt[k]["inputs"].values():
+        if isinstance(v, list) and len(v) == 2 and isinstance(v[0], str):
+            todo.append(v[0])
+prompt = {k: v for k, v in prompt.items() if k in keep}
 for nid, node in prompt.items():
     for k, v in list(node["inputs"].items()):
         if isinstance(v, list) and len(v) == 2 and isinstance(v[0], str) and v[0] not in prompt:
