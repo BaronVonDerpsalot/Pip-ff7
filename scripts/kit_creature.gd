@@ -21,6 +21,8 @@ const LOOPED := ["walk", "idle", "idle_2", "chat", "talk", "sleep"]
 const PIP_HEIGHT := 1.0
 ## Pip's line thickness at that height.
 const PIP_LINE := 0.022
+## A creature's own line, as a share of Pip's (the dark foreman's is thin, so he reads as sinister, not cartoon).
+const LINE_SCALE := {"foreman_dark": 0.4}
 
 ## What each model needs for the states, found from its texture (recipes/pip-blender.md, "find a spot on a
 ## Meshy model from its texture") and checked on a close render. All in the model's own units (bind pose):
@@ -269,7 +271,7 @@ func _build() -> void:
 	var data: Dictionary = KIT.get(creature, {}) if model_override == null else {}
 	# Swelling in the model's own units: a few percent of its height.
 	var inflate := maxf(bloat, 0.0) * 0.035 * _model_height
-	_dress(_body, skin_tex, colour, PIP_LINE / s, inflate, true, data)
+	_dress(_body, skin_tex, colour, PIP_LINE * float(LINE_SCALE.get(creature, 1.0)) / s, inflate, true, data)
 
 	for p in props:
 		if p:
