@@ -15,6 +15,6 @@ Settings used for the tuned shots:
 - fog_distance_gradient: `--p_gradient="grad:#ffffff00|#f0d9b8" --p_fog_amount=0.6 --p_fog_far=160.0 --p_fog_near=8.0`
 - wind_tree_sway_v05: `--p_wind_strenth=12.0 --p_bendieness_multiplier=1.0`
 - cloudshadow_analytic: `--p_albedo="Color(0.36,0.56,0.2,1)" --p_uv_scale="Vector2(0.08,0.08)"`
-- paper_overlay_own: `--p_grain=0.14 --p_fibre=0.1`
+- paper_overlay_own: `--p_grain=0.14 --p_fibre=0.1 (the picture-sheet shot; the user found it a bit strong, so the file defaults are now 0.05, 0.03 and vignette 0.18)`
 
 `test_depth_gl` and `test_screen` are the two Compatibility checks (does `hint_depth_texture` / `hint_screen_texture` read right behind a transparent water plane).

@@ -3,9 +3,9 @@ shader_type canvas_item;
 // multiplies a procedural paper grain and a soft edge vignette into the finished frame. Reads hint_screen_texture only
 // for the pass-through, which Compatibility supports. Pixel-locked to the screen so it doesn't swim when the camera moves.
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
-uniform float grain : hint_range(0.0, 0.3) = 0.07;
-uniform float fibre : hint_range(0.0, 0.3) = 0.05;
-uniform float vignette : hint_range(0.0, 1.0) = 0.25;
+uniform float grain : hint_range(0.0, 0.3) = 0.05;
+uniform float fibre : hint_range(0.0, 0.3) = 0.03;
+uniform float vignette : hint_range(0.0, 1.0) = 0.18;
 uniform vec3 paper_tint : source_color = vec3(1.0, 0.97, 0.90);
 uniform float tint_amount : hint_range(0.0, 1.0) = 0.35;
 
