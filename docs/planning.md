@@ -46,6 +46,9 @@ Six rules (DECISIONS, 2026-12-18). They sit on top of the model and image rules 
 ### Creature mood
 Creature mood: the baddies must genuinely look menacing, properly "Korean horror" menacing, so write that into their concepts and captions and judge the result against it. Every other creature may be neutral, grumpy, happy, laughing or kind, but never scary. (DECISIONS, 2026-12-18)
 
+### Dev-log moments
+Standing rule (DECISIONS, 2026-12-18). Any Claude, when a session hits a notable fail, an absurd moment or a hard-won fix, appends one dated line to `docs/devlog/moments.md` and posts the same line as a short comment on THE-179 (the credits dev-log gag). One line, deadpan, no blame, no owner names (say "the user"). Do it in the same turn it happens; it counts as docs-only, so merge at once. Don't invent moments, and skip routine snags (those go to `/reflect`).
+
 ### Where work runs
 - When the user is at the PC, Pip work runs there, in the `Pip-ff7` folder (setup: `ONBOARDING.md`, "Where threads run"). That needs his approval each time, so if the PC folder isn't reachable, work in the cloud and say so in one line.
 - Christmas is 3D-first (DECISIONS, 2026-12-18): Prologue and Wickwater are 3D squares. Don't start new painting-pipeline work (painting from blockouts, SAM masks, depth occlusion, hide-Pip shapes); those cards sit under the Area label "Pre-rendered (parked)". Painted scenes are for cinematics, interiors and hero shots only.
