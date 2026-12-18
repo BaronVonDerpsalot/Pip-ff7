@@ -95,3 +95,10 @@ Scripts: `tools/wick_paint/` (README there has the run order). All 63 outdoor Wi
 - Camera maths proven: the projected roads match the road pixels in the blockout's own index render at IoU 0.83 to 0.95 on 10 scenes (the misses are kerbs and road edges).
 - Freedom: 1.1 to 2.6 times the road-only area (Market Square 1.2, Treaty Stone and Dumpling Stand 2.6); 4 to 26 % of it lies behind objects.
 - Agreement with the paintings: 61 to 94 % of the visible walk area is floor in the painting (SAM road or path, grass, or pale paving); on the road part 83 to 100 %, on the new off-road part 40 to 88 %. The low ones (Dumpling Stand 0.40, Reed Row 0.47, Stair Alley 0.48) are bare brown dirt, which the floor test doesn't count, so these are lower bounds. Overlays: project files `wickwater-all-2026-12-18/walk/`.
+
+### Occlusion on the first ten scenes (2026-12-18)
+Ten passing scenes (Bandstand Green, Dumpling Stand, Festival Way, Hall Square, Lantern Avenue, Market Square, Organ Courtyard, Stair Alley, Toad's Gate, Treaty Stone) went through `tag.py`, a tagged re-render (same depth, so the paintings stay valid), `paint_test/sam_da.py` on the pod (about 7 minutes for all ten) and `paint_test/check.py`, then `build_probe.py` and the Godot hiding probe.
+- 30 of 118 objects accepted automatically, mostly houses (the occluders that matter); stalls, lamps and fences are mostly flagged. Long rows of joined houses get flagged because SAM 3 sees the row as one mask and the area ratio fails: clipping the SAM mask to each object's grown silhouette before the test is the next thing to try.
+- Hiding probe: 32 behind spots hid a mean 38 % of Pip (21 of 32 at 30 % or more, 6 at none), and 28 front spots hid at most 5 %, so no false hiding.
+- Everything (masks, screen.json, overlays, probe sheets, contact sheet) is in project files `wickwater-all-2026-12-18/occlusion-10/`.
+- After three seeds, Bandstand, Nutkeep Tree and Old Willow still fail on layout and Picnic Bank on a road: those need their blockouts fixed (a real tree like `mk_willow.py`, the bandstand's round shape), not more seeds.
