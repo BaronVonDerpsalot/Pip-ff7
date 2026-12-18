@@ -1,0 +1,38 @@
+[
+ {
+  "name": "g6_s101",
+  "scene": "stress1",
+  "strength": 0.6,
+  "end": 0.8,
+  "edges": 0,
+  "seed": 101,
+  "prompt": "Wide shot of a cosy lantern-town plaza seen from a raised viewpoint, a soft mystical town of timber and paper with hint of old Japan: on the left a stone fountain with a tall round column and a shallow basin on top, beside it a small wooden market stall with a flat white canopy on four posts, a long low stone wall and a low wooden platform step in the middle, an open wooden pergola with a flat roof on four thin posts on the right, a stone archway with two square posts and a lintel, a long low wooden fence with iron lamp posts and paper lanterns behind it, one tall leafy tree on the right, a stack of wooden crates with a barrel in the foreground and a thin iron lamp post, a single barrel in the foreground right, a row of three timber houses with gabled tile roofs in the background, no people. Modern Studio Ghibli hand-painted game background, soft painterly brushwork, warm bright daylight, the sun is high on the right, every object casts a long clear shadow falling to the left across the cobbles"
+ },
+ {
+  "name": "g6_s202",
+  "scene": "stress1",
+  "strength": 0.6,
+  "end": 0.8,
+  "edges": 0,
+  "seed": 202,
+  "prompt": "Wide shot of a cosy lantern-town plaza seen from a raised viewpoint, a soft mystical town of timber and paper with hint of old Japan: on the left a stone fountain with a tall round column and a shallow basin on top, beside it a small wooden market stall with a flat white canopy on four posts, a long low stone wall and a low wooden platform step in the middle, an open wooden pergola with a flat roof on four thin posts on the right, a stone archway with two square posts and a lintel, a long low wooden fence with iron lamp posts and paper lanterns behind it, one tall leafy tree on the right, a stack of wooden crates with a barrel in the foreground and a thin iron lamp post, a single barrel in the foreground right, a row of three timber houses with gabled tile roofs in the background, no people. Modern Studio Ghibli hand-painted game background, soft painterly brushwork, warm bright daylight, the sun is high on the right, every object casts a long clear shadow falling to the left across the cobbles"
+ },
+ {
+  "name": "g6_s303",
+  "scene": "stress1",
+  "strength": 0.6,
+  "end": 0.8,
+  "edges": 0,
+  "seed": 303,
+  "prompt": "Wide shot of a cosy lantern-town plaza seen from a raised viewpoint, a soft mystical town of timber and paper with hint of old Japan: on the left a stone fountain with a tall round column and a shallow basin on top, beside it a small wooden market stall with a flat white canopy on four posts, a long low stone wall and a low wooden platform step in the middle, an open wooden pergola with a flat roof on four thin posts on the right, a stone archway with two square posts and a lintel, a long low wooden fence with iron lamp posts and paper lanterns behind it, one tall leafy tree on the right, a stack of wooden crates with a barrel in the foreground and a thin iron lamp post, a single barrel in the foreground right, a row of three timber houses with gabled tile roofs in the background, no people. Modern Studio Ghibli hand-painted game background, soft painterly brushwork, warm bright daylight, the sun is high on the right, every object casts a long clear shadow falling to the left across the cobbles"
+ },
+ {
+  "name": "g5_s303",
+  "scene": "stress1",
+  "strength": 0.5,
+  "end": 0.8,
+  "edges": 0,
+  "seed": 303,
+  "prompt": "Wide shot of a cosy lantern-town plaza seen from a raised viewpoint, a soft mystical town of timber and paper with hint of old Japan: on the left a stone fountain with a tall round column and a shallow basin on top, beside it a small wooden market stall with a flat white canopy on four posts, a long low stone wall and a low wooden platform step in the middle, an open wooden pergola with a flat roof on four thin posts on the right, a stone archway with two square posts and a lintel, a long low wooden fence with iron lamp posts and paper lanterns behind it, one tall leafy tree on the right, a stack of wooden crates with a barrel in the foreground and a thin iron lamp post, a single barrel in the foreground right, a row of three timber houses with gabled tile roofs in the background, no people. Modern Studio Ghibli hand-painted game background, soft painterly brushwork, warm bright daylight, the sun is high on the right, every object casts a long clear shadow falling to the left across the cobbles"
+ }
+]

@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/lantern_avenue/bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/lantern_avenue/occ_house_1.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/lantern_avenue/occ_house_2.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/lantern_avenue/occ_house_3.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/lantern_avenue/occ_lamp_2.png" id="t3"]
+
+[node name="lantern_avenue" type="Node2D"]
+script = ExtResource("1_screen")
+far_y = 54.1
+far_height = 39.0
+near_y = 1073.7
+near_height = 51.0
+camera_elevation = 38
+metadata/proposal = true
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(1047, 119)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Occ_house_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1023, 34)
+texture = ExtResource("t0")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_house_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(381, 416)
+texture = ExtResource("t1")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_house_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(401, 0)
+texture = ExtResource("t2")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_lamp_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1109, 359)
+texture = ExtResource("t3")
+centered = false
+script = ExtResource("occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+visible = false
+polygon = PackedVector2Array(1060, 0, 921, 0, 877, 202, 839, 201, 870, 232, 893, 245, 893, 259, 846, 292, 844, 335, 839, 350, 864, 375, 769, 406, 769, 439, 781, 443, 790, 451, 790, 458, 774, 472, 743, 474, 807, 532, 874, 579, 874, 600, 787, 648, 787, 679, 814, 707, 786, 721, 783, 731, 770, 728, 741, 741, 736, 750, 730, 747, 660, 779, 660, 795, 656, 799, 646, 788, 620, 797, 620, 810, 613, 818, 621, 859, 493, 1079, 1180, 1079, 1230, 818, 1220, 814, 1206, 797, 1210, 779, 1207, 754, 1166, 754, 1153, 716, 1129, 705, 1119, 692, 1121, 676, 1131, 669, 1121, 640, 1123, 633, 1131, 623, 1143, 619, 1140, 591, 1150, 585, 1141, 574, 1141, 550, 1124, 557, 1103, 557, 1084, 548, 1077, 536, 1089, 522, 1081, 508, 1083, 498, 1103, 487, 1106, 432, 1097, 426, 1097, 391, 1109, 384, 1110, 364, 1031, 269, 1039, 266, 1043, 207, 1021, 179, 1021, 166, 1027, 160, 1047, 156, 1050, 111, 1036, 96, 1033, 86, 1036, 82, 1053, 82)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.15

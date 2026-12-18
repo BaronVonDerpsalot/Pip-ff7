@@ -124,7 +124,7 @@ for o in objs:
 
 # ---- walk area from the blockout (as to_screen.py), then the base lines of accepted objects ----
 walk = np.zeros((H, W), bool)
-for b in spec["boxes"]:
+for b in spec.get("walk_boxes", spec["boxes"]):   # walk_boxes: the board's own ground and roads, when the blockout was extended for painting (wick_paint/mk_all.py)
     if b["role"] in ("ground", "path"): walk |= inside(b, X, Z)
 blocked = np.zeros_like(walk)
 for b in spec["boxes"]:
@@ -135,6 +135,13 @@ walk = cv2.morphologyEx(walk.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), n
 n_, lab, st, _ = cv2.connectedComponentsWithStats(walk)
 walk = (lab == (1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))) if n_ > 1 else walk.astype(bool)
 walk0 = walk.copy()
+# A walkable pixel drawn behind an object we have no accepted shape for would show Pip in front of it: cut those out (THE-161).
+# Floor pixels the object's silhouette covers in screen space are exactly "behind it", so its silhouette, grown a little for painting drift, goes.
+for o in objs:
+    if o["name"] not in accepted: walk &= ~(cv2.dilate(o["S"].astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+walk = walk.astype(bool); n_, lab, st, _ = cv2.connectedComponentsWithStats(walk.astype(np.uint8))
+if n_ > 1: walk = lab == (1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))
+walk_safe = walk.copy()
 # Pip's foot radius in pixels, at a row
 def foot_px(row, col):
     Pf = np.array([X[row, col], 0, Z[row, col]])
@@ -155,7 +162,7 @@ for name, (m, S) in accepted.items():
     base_lines[name] = dict(groundY=ground_y, base_row_range=[int(rows.min()), int(rows.max())], columns=[int(cols.min()), int(cols.max())],
                             depth=round(float(np.median(s_b[S][foot_rows])), 1), area_px=int(m.sum()), polyline=[[c, base[c]] for c in sorted(base)[::6]])
 stood_on = int((walk0 & carve).sum())
-walk = walk0 & ~carve
+walk = walk_safe & ~carve
 walk = cv2.morphologyEx(walk.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
 for r in report:
     if r["status"] == "accepted": r.update(base_lines[r["object"]]); r.pop("polyline", None)

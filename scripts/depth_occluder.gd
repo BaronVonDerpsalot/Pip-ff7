@@ -8,6 +8,9 @@ extends Sprite2D
 @export var depth_map: Texture2D
 ## How much nearer than his feet (0..1 of the screen's depth range) something must be to cover him.
 @export_range(0.0, 0.2, 0.001) var tolerance := 0.01
+## Which walkable point along his feet counts as the ground: 0.5 is the middle one, lower picks a farther one. Lower it where
+## something painted that stands in front of him (a counter, a crate) reaches the walkable area at his feet.
+@export_range(0.0, 0.5, 0.01) var ground_percentile := 0.5
 @export_range(0.0, 0.1, 0.001) var soft := 0.01
 ## Pixels past its edge that whatever covers him also covers (the depth map's edges are soft and run small).
 @export_range(0.0, 8.0, 0.5) var grow := 3.0
@@ -166,7 +169,7 @@ func _row_at(x: float, y: float, s: float) -> float:
 	if values.is_empty():
 		return NAN
 	values.sort()
-	return values[values.size() >> 1]
+	return values[int((values.size() - 1) * ground_percentile)]
 
 
 func _in_gap(p: Vector2) -> bool:

@@ -1,0 +1,147 @@
+{
+ "A": {
+  "name": "Tall tree",
+  "note": "trunk and a broad crown; Pip behind the trunk",
+  "behind": [
+   9,
+   -10.0
+  ],
+  "front": [
+   9,
+   -7.0
+  ],
+  "invalid": "the pergola roof is in front of the tree in this camera, so both spots are covered by the roof"
+ },
+ "B": {
+  "name": "Fountain",
+  "note": "column and basin on a stone ring; Pip behind the column",
+  "behind": [
+   -6,
+   -8.0
+  ],
+  "front": [
+   -6,
+   -3.6
+  ]
+ },
+ "C": {
+  "name": "Stall and awning",
+  "note": "counter and an awning above Pip; Pip behind the counter",
+  "behind": [
+   -10.6,
+   1
+  ],
+  "front": [
+   -7.3,
+   1
+  ]
+ },
+ "D": {
+  "name": "Arch",
+  "note": "two posts and a lintel; Pip behind the left post (front spot: in the gap, in front of the arch line)",
+  "behind": [
+   3.2,
+   -5.2
+  ],
+  "front": [
+   4.6,
+   -2.5
+  ]
+ },
+ "E": {
+  "name": "Thin fence and lamp posts",
+  "note": "1 m fence with lamp posts; Pip behind the fence",
+  "behind": [
+   2.0,
+   -12.0
+  ],
+  "front": [
+   2.0,
+   -9.6
+  ]
+ },
+ "F": {
+  "name": "Pergola",
+  "note": "roof on four posts; Pip stands under it and must stay whole",
+  "behind": [
+   3.5,
+   3.9
+  ],
+  "front": [
+   3.5,
+   7.6
+  ]
+ },
+ "G": {
+  "name": "Low wall",
+  "note": "0.5 m wall, only his legs are behind it",
+  "behind": [
+   -0.5,
+   -2.0
+  ],
+  "front": [
+   -0.5,
+   0.7
+  ]
+ },
+ "H": {
+  "name": "Raised step",
+  "note": "0.45 m platform; Pip on it must stay whole, Pip behind it loses his feet",
+  "behind": [
+   -3.2,
+   0.2
+  ],
+  "front": [
+   -3.2,
+   2.0
+  ]
+ },
+ "I": {
+  "name": "Near crate and barrel cluster",
+  "note": "overlapping props about 14 m from the camera; Pip behind the stack",
+  "behind": [
+   -2.5,
+   7.6
+  ],
+  "front": [
+   -2.5,
+   11.5
+  ]
+ },
+ "J": {
+  "name": "Far houses",
+  "note": "three houses about 40 m away; Pip in front of a door",
+  "behind": [
+   -3,
+   -12.2
+  ],
+  "front": [
+   -3,
+   -10.5
+  ]
+ },
+ "K": {
+  "name": "Near barrel",
+  "note": "the closest object, about 13 m",
+  "behind": [
+   3.2,
+   10.0
+  ],
+  "front": [
+   3.2,
+   12.6
+  ]
+ },
+ "L": {
+  "name": "Lamp post",
+  "note": "thin post with a lantern; Pip behind it",
+  "behind": [
+   -0.5,
+   7.2
+  ],
+  "front": [
+   -0.5,
+   9.4
+  ]
+ }
+}

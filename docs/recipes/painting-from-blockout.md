@@ -102,3 +102,11 @@ Ten passing scenes (Bandstand Green, Dumpling Stand, Festival Way, Hall Square, 
 - Hiding probe: 32 behind spots hid a mean 38 % of Pip (21 of 32 at 30 % or more, 6 at none), and 28 front spots hid at most 5 %, so no false hiding.
 - Everything (masks, screen.json, overlays, probe sheets, contact sheet) is in project files `wickwater-all-2026-12-18/occlusion-10/`.
 - After three seeds, Bandstand, Nutkeep Tree and Old Willow still fail on layout and Picnic Bank on a road: those need their blockouts fixed (a real tree like `mk_willow.py`, the bandstand's round shape), not more seeds.
+
+### Building a checked scene (2026-12-18, THE-161)
+- `tools/wick_paint/build_screen.py <chk_dir> <painting.png> <project_dir> <slug> [--time 0.15]` turns a `check.py` result into `scenes/screens/wick/<slug>.tscn` plus `assets/screens/wick/<slug>/` (bg.jpg and one cut-out per accepted object). No exits yet.
+- The walk area comes from `walk_boxes` in the spec (the board's own ground and roads, not the extended ones). Pixels behind objects with no accepted shape are cut out, so Pip can't walk where he would show through a wall.
+- Probe on the first ten scenes: 30 behind spots hid a mean 29% of Pip (11 at 30% or more, 5 at none); 32 front spots hid at most 13%. Flagged objects are mostly stalls (SAM finds nothing), thin lamps and close-up walls.
+
+### Stripping signatures, sign lettering and people (2026-12-18)
+Run `tools/strip/` on every painting before occlusion: `strip-painting.md`. It found 2 signatures, 22 scenes with people and 22 with fake lettering in the 72 Wickwater paintings. Wording in the prompt is only a nudge (FLUX.1-dev has no real negative; true CFG changed the look and didn't help).

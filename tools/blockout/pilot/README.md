@@ -1,0 +1,2 @@
+Pond Square pilot scripts (2026-12-15). What they did and what they showed: `docs/recipes/blockout-to-screen.md`.
+`to_screen.py` is the reusable part (blockout render + painting -> walk area, Pip scale, depth maps, scene). `pick_spots.py` and `probe.tscn` probe Pip behind objects. `snap.py`, `compare.py`, `occl_eval*.py` and `podlib.py` are one-off analysis scripts: they have hard-coded `/home/user/pilot` paths and need `POD_URL` set; edit before reuse.
