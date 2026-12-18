@@ -211,7 +211,7 @@ func _build_live() -> void:
 		_live.breath_bone = live_breath_bone
 		if live_skin != null:
 			_live.skin = live_skin
-		_live.line_thickness = live_line_thickness
+		_live.line_thickness = live_line_thickness * float(KitCreature.LINE_SCALE.get(creature, 1.0))
 		add_child(_live)
 		sprite.sprite_frames = _live.make_frames(sprite.sprite_frames)
 
