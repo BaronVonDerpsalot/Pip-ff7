@@ -8,7 +8,16 @@ URL = os.environ.get("COMFY_URL", "http://127.0.0.1:18188")  # COMFY_URL: run it
 tpl, img, prefix = sys.argv[1], sys.argv[2], sys.argv[3]
 seed = int(sys.argv[4]) if len(sys.argv) > 4 else None
 
-def get(path, data=None):
+def get(path, data=None, tries=6):
+    for k in range(tries):
+        try:
+            return _get(path, data)
+        except urllib.error.HTTPError as e:
+            if e.code not in (502, 503, 504) or k == tries - 1:
+                raise
+            time.sleep(5 * (k + 1))  # the proxy drops a request now and then (THE-182)
+
+def _get(path, data=None):
     req = urllib.request.Request(URL + path, data=json.dumps(data).encode() if data is not None else None,
                                  headers={"Content-Type": "application/json", "User-Agent": "pip"})
     try:
