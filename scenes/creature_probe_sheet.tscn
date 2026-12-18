@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/creatures/props/factory_lever.glb" id="p7_factory_lever"]
 [ext_resource type="PackedScene" path="res://assets/creatures/props/ice_lolly.glb" id="p8_ice_lolly"]
 [ext_resource type="PackedScene" path="res://assets/creatures/props/cold_store_key.glb" id="p9_cold_store_key"]
+[ext_resource type="PackedScene" path="res://assets/creatures/props/mega_lolly.glb" id="p10_mega_lolly"]
 
 [sub_resource type="Resource" id="KitProp_1"]
 script = ExtResource("2_prop")
@@ -551,6 +552,11 @@ height = 0.3
 script = ExtResource("1_kit")
 model_override = ExtResource("p9_cold_store_key")
 height = 0.4
+
+[node name="Mega lolly" type="Node3D" parent="Pip 1 props"]
+script = ExtResource("1_kit")
+model_override = ExtResource("p10_mega_lolly")
+height = 1.2
 
 
 [node name="Shared clips" type="Node3D" parent="."]
