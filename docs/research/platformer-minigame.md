@@ -62,10 +62,28 @@ What I read ([Levels wiki](https://notabug.org/SuperTux/wiki/src/master/Levels.m
 What this means for us:
 - **Format idea worth copying:** the add-on layout (a zip with a manifest that has title, author, licence, version) is a good model for our community-level packs, and it maps straight onto option 1 or 2 in section 3: JSON level plus a small manifest.
 - **Importing their levels is possible but poor value.** Their levels are 2D tile grids built for Tux (tile ids, badguy classes, SuperTux physics and tile sizes). We would write an s-expression parser, a tile-id to our-block mapping, and an enemy mapping, for levels that are tuned to a different character and look. Plausible as a converter later; it would not give us "free levels" that play well with Pip.
-- **Licence is the real blocker.** SuperTux's code is GPL (my knowledge, unverified here), and each add-on has its own licence, often CC-BY-SA, which requires attribution and share-alike. Fine for a free fan game if we credit authors and keep the converted levels under the same licence; a problem if Pip FF7 is ever sold or the levels get mixed into non-share-alike content. Needs the user's call before any import.
+- **Licence is the one thing to settle (settled for a never-sold present, see the plan below).** SuperTux's code is GPL (my knowledge, unverified here), and each add-on has its own licence, often CC-BY-SA, which requires attribution and share-alike. Fine for a free fan game if we credit authors and keep the converted levels under the same licence; a problem if Pip FF7 is ever sold or the levels get mixed into non-share-alike content. Needs the user's call before any import.
 - **Better use of SuperTux:** a design reference (its editor UX, object set, level pacing) and the add-on packaging idea. Its art is not a fit for the same reason as the CC0 kits above, and its tilesets carry their own licences.
 
 Other NSMB-style open-source engines I'd check the same way before importing anything (not looked at yet): Solar Engine (MIT, Godot, section 1), plus any Godot 4 Mario-likes on itch.io's [level-editor tag](https://itch.io/tools/tag-godot/tag-level-editor).
+
+### SuperTux import plan (the user said yes, 2026-12-18)
+
+The user: "The game will never be sold. I'll stick the credits in somewhere, but not big - it's a present." So share-alike (CC-BY-SA) levels are acceptable with small credits. Check each add-on's `.nfo` licence anyway; skip any that are not CC-BY, CC-BY-SA, CC0 or similar.
+
+Format, now read ([S-Expression wiki](https://www.notabug.org/SuperTux/wiki/src/master/S-Expression.md), [Tileset wiki](https://notabug.org/SuperTux/wiki/src/master/Tileset.md), both verified, though the first page's example was shortened by the reader and its extension `.stl` is not stated there):
+- A level is an s-expression: `(supertux-level (version 2) (name ...) (author ...) (sector (name "main") (gravity 10.0) (tilemap (layer "interactive") (solid #t) (width W) (height H) (tiles n n n ...)) (<object> (x ..) (y ..)) ...))`. Lists, `#t/#f`, strings, `;` comments. A small recursive-descent parser in GDScript is enough (about 80 lines, my estimate).
+- Tiles are numeric ids into a tileset (`.strf`, also s-expression). Each id has attribute flags: solid, unisolid (one-way), brick, goal, slope (angle in a `datas` section), fullbox (bonus block), coin, ice, water, hurts, fire, walljump. Id 0 is empty.
+- So the converter maps by **attribute, not by id**: solid and brick to a block, unisolid to a one-way platform, coin to a coin, goal to the flag, hurts to a hazard; slopes, ice, water and walljump are skipped or flattened in v1. Objects (badguys, items) go through a small name-to-ours table with unknown ones dropped.
+- Sizes: SuperTux tiles are 32 px; one tile = one of our grid cells.
+
+Plan, in order, each step small:
+1. Prototype controller and JSON level loader (section 4). The JSON schema is the target: `tiles` grid by attribute class, `objects` list, `meta` with title, author, licence, source.
+2. `tools/supertux_import.py` (a tool we run by hand, not loaded by the game): `.stl` to our JSON, run on 5 to 10 hand-picked CC-BY/CC-BY-SA levels from the [add-ons repo](https://github.com/SuperTux/addons). Show each as a picture for the user to pick, per CLAUDE.md.
+3. Match Pip's jump height and run speed to the SuperTux feel so the levels are beatable (their gravity is in the file; Tux's jump numbers are in the SuperTux source, not read yet).
+4. A credits screen entry listing author and licence per imported level, small, as the user wants. Keep the `meta` licence field so this is automatic.
+
+Still unverified: how many add-on levels are plain tile-and-badguy levels versus scripted ones (scripted ones will not convert), and exact object names.
 
 ## Risks
 
