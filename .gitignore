@@ -8,3 +8,6 @@ addons/ziva_agent/
 
 # Per-person Claude settings
 .claude/settings.local.json
+
+# Private music (ripped tracks, MIDI transcriptions and stems made from them): never committed, see docs/recipes/music.md
+/local_music/
