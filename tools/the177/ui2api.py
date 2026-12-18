@@ -2,7 +2,7 @@
 """THE-177: turn a ComfyUI UI-format workflow (the TRELLIS.2 template) into an API prompt and run it on the pod.
 Run ON the pod: python3 ui2api.py <template.json> <image_in_comfy_input> <save_prefix> [seed]
 Reads node definitions from the running ComfyUI (/object_info) so widget values map to the right inputs.
-TRELLIS.2 path only: the Trellis switch boolean is forced True."""
+Env: FACES (decimate target, 20000), TEX (texture size, 2048), REMESH (remesh resolution, template 768), PIXAL=1 (Pixal3D instead of TRELLIS.2)."""
 import json, os, sys, time, urllib.request, urllib.error
 URL = "http://127.0.0.1:18188"
 tpl, img, prefix = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -74,7 +74,9 @@ for nid, node in prompt.items():
 # Trellis path: force the switch boolean true, set the image, swap 3D preview for a saved GLB
 for nid, node in prompt.items():
     if node["class_type"] == "PrimitiveBoolean":
-        node["inputs"]["value"] = True
+        node["inputs"]["value"] = os.environ.get("PIXAL") != "1"   # True = TRELLIS.2, False = Pixal3D
+    if node["class_type"] == "RemeshMesh" and os.environ.get("REMESH"):
+        node["inputs"]["resolution"] = int(os.environ["REMESH"])
     if node["class_type"] == "LoadImage":
         node["inputs"]["image"] = img
     if node["class_type"] == "Save3DAdvanced":

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """THE-177: shrink a GLB by re-encoding its embedded PNG textures as JPEG (and optionally downscaling).
-Run on the pod (Pillow is there): python3 shrink_glb.py in.glb out.glb [max_px=1024] [quality=88]"""
+Run on the pod (Pillow is there): python3 shrink_glb.py in.glb out.glb [max_px=1024] [quality=88]
+max_px=0 keeps the textures as they are. Always drops the metallic-roughness map and sets metallic 0 / roughness 0.9,
+because TRELLIS.2 output looks glossy next to Meshy's colour-only textures (occlusion map is kept)."""
 import io, json, struct, sys
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]
@@ -16,7 +18,7 @@ img_bv = {im["bufferView"]: i for i, im in enumerate(js.get("images", [])) if "b
 out = bytearray()
 for i, bv in enumerate(bvs):
     data = bin_[bv.get("byteOffset", 0):bv.get("byteOffset", 0) + bv["byteLength"]]
-    if i in img_bv:
+    if i in img_bv and mx > 0:
         im = Image.open(io.BytesIO(data)).convert("RGB")
         if max(im.size) > mx:
             r = mx / max(im.size); im = im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS)
@@ -25,6 +27,10 @@ for i, bv in enumerate(bvs):
     while len(out) % 4: out.append(0)
     bv["byteOffset"] = len(out); bv["byteLength"] = len(data); out += data
 while len(out) % 4: out.append(0)
+for m in js.get("materials", []):
+    pbr = m.setdefault("pbrMetallicRoughness", {})
+    pbr.pop("metallicRoughnessTexture", None)
+    pbr["metallicFactor"] = 0.0; pbr["roughnessFactor"] = 0.9
 js["buffers"][0]["byteLength"] = len(out)
 j = json.dumps(js, separators=(",", ":")).encode()
 while len(j) % 4: j += b" "
