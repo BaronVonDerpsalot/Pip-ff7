@@ -7,8 +7,8 @@ extends Node3D
 @export var species: PackedStringArray = ["frog", "badger", "rabbit", "goat"]
 @export var per_row := 6
 @export var first_seed := 1
-## Chance of a really strange body on each villager.
-@export_range(0.0, 1.0, 0.05) var strange_share := 0.3
+## Chance of one or two small quirks on each villager.
+@export_range(0.0, 1.0, 0.05) var strange_share := 0.5
 @export var gap := 0.3
 @export var row_gap := 1.0
 @export var background := Color(0.93, 0.91, 0.86)

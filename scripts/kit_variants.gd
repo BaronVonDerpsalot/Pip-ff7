@@ -6,8 +6,8 @@ extends RefCounted
 ## KitCreature:
 ##   look    hue turn and brightness of the skin, so one frog is green, rust, blue or mustard
 ##   build   height, width, head, belly, arms (the kit's own)
-##   shape   a body type, as bone scales: tall, squat, round, lanky, big-head, and the really strange ones
-##           (stilt legs, gorilla arms, pinhead, bobblehead, pear, flipper hands and feet)
+##   shape   a body type (subtle: tall, short, portly, spindly, big-head) and one or two quirks as small bone
+##           scales (long legs, long neck, big hands...). Subtle only: the first, wild version was rejected.
 ##   wardrobe  one prop per slot (head, face, neck, hand) from the shared prop set, fitted by KitFit
 ##   pose    a shared clip, so every villager can do every clip without baking any into a model
 ## The same (species, seed) is always the same villager, so a villager can be saved as just two words.
@@ -16,10 +16,10 @@ extends RefCounted
 
 ## The bodies that can be rolled: the rigged friendly species, each with the look and wardrobe it suits.
 ## `height`: usual height in Pips (min, max). `hue`: how far round the wheel its hue may turn (full 0..1, or a
-## narrower span, for a species whose colour is the point). `skip`: props that don't suit it.
+## narrower span, for a species whose colour is the point). `skip`: props that don't suit it. `sat`: the saturation range when its hue is turned (default 0.95 to 1.3; the squirrel's skin is already vivid).
 const SPECIES := {
 	"frog": {"height": [0.75, 1.0], "hue": [0.0, 1.0], "skip": []},
-	"squirrel": {"height": [0.7, 0.95], "hue": [0.0, 1.0], "skip": []},
+	"squirrel": {"height": [0.7, 0.95], "hue": [0.0, 1.0], "skip": [], "sat": [0.5, 0.75]},
 	"badger": {"height": [0.9, 1.25], "hue": [0.0, 1.0], "skip": []},
 	"rabbit": {"height": [0.8, 1.15], "hue": [0.0, 1.0], "skip": []},
 	"goat": {"height": [0.95, 1.3], "hue": [0.0, 1.0], "skip": ["boater_hat"]},
@@ -38,46 +38,41 @@ const FACE := ["round_glasses"]
 const NECK := ["bead_necklace", "acorn_chain"]
 const HAND := ["apple_basket", "letter_satchel", "ledger_pencil", "quill_paper"]
 
-## Everyday body types: (head, belly, arms, width, height multiplier). Nothing here is unusual enough to need bones.
+## Everyday body types: (head, belly, arms, width, height multiplier). Subtle on purpose (Mike, 2026-12-18: the first
+## roll, with width stretched and limbs run wild, looked like a hall of mirrors). Width stays within a few percent
+## of height's own change so nobody is squashed or stretched sideways; the belly is the only thing that goes round.
 const BODIES := {
 	"average": {"head": 1.0, "belly": 1.0, "arms": 1.0, "width": 1.0, "tall": 1.0},
-	"tall": {"head": 0.95, "belly": 0.9, "arms": 1.1, "width": 0.88, "tall": 1.2},
-	"squat": {"head": 1.1, "belly": 1.15, "arms": 0.9, "width": 1.15, "tall": 0.82},
-	"round": {"head": 1.0, "belly": 1.5, "arms": 0.9, "width": 1.12, "tall": 0.92},
-	"lanky": {"head": 0.9, "belly": 0.8, "arms": 1.3, "width": 0.8, "tall": 1.1},
-	"big_head": {"head": 1.4, "belly": 1.0, "arms": 0.95, "width": 1.0, "tall": 0.95},
+	"tall": {"head": 0.96, "belly": 0.95, "arms": 1.05, "width": 1.0, "tall": 1.12},
+	"short": {"head": 1.06, "belly": 1.05, "arms": 0.97, "width": 1.0, "tall": 0.9},
+	"portly": {"head": 1.0, "belly": 1.25, "arms": 0.97, "width": 1.0, "tall": 0.96},
+	"spindly": {"head": 0.97, "belly": 0.88, "arms": 1.08, "width": 0.97, "tall": 1.06},
+	"big_head": {"head": 1.18, "belly": 1.0, "arms": 0.97, "width": 1.0, "tall": 0.97},
 }
 
-## The really strange bodies, as bone scales on top of the everyday ones (a bone's scale carries down its limb).
-## Each is something a person would laugh at, not run from: that's the rule for everything but baddies.
-const STRANGE := {
-	# Thighs and shins stretched to stilts, the rest as it was.
-	"stilts": {"*UpLeg": Vector3(0.8, 2.0, 0.8), "Spine01": Vector3(0.85, 1.0, 0.85), "Head": Vector3(1.15, 1.15, 1.15)},
-	# Arms down to the knees and past, little legs.
-	"gorilla": {"*Arm": Vector3(1.35, 2.1, 1.35), "*UpLeg": Vector3(1.1, 0.6, 1.1), "Spine02": Vector3(1.3, 1.0, 1.3)},
-	# A tiny head on a big pear.
-	"pinhead": {"Head": Vector3(0.55, 0.55, 0.55), "Spine01": Vector3(1.55, 1.0, 1.4), "Hips": Vector3(1.2, 1.0, 1.2)},
-	# A head as big as the rest of him.
-	"bobblehead": {"Head": Vector3(2.0, 2.0, 2.0), "*UpLeg": Vector3(0.8, 0.8, 0.8), "*Arm": Vector3(0.7, 0.7, 0.7)},
-	# Flippers: huge hands and feet on ordinary limbs.
-	"flippers": {"*Hand": Vector3(2.6, 2.6, 2.6), "*Foot": Vector3(2.3, 1.0, 2.8)},
-	# All neck and no body (the head's own scale cancels the neck's, or the head stretches into a spike).
-	"noodle": {"neck": Vector3(1.0, 2.6, 1.0), "Head": Vector3(1.0, 0.4, 1.0), "Spine01": Vector3(0.7, 1.4, 0.7), "*Arm": Vector3(0.8, 1.5, 0.8)},
-	# Everything fat, nothing long: a dumpling with legs.
-	"dumpling": {"Spine01": Vector3(1.9, 1.0, 1.9), "*UpLeg": Vector3(1.2, 0.55, 1.2), "*Arm": Vector3(1.2, 0.7, 1.2),
-		"Head": Vector3(0.9, 0.9, 0.9)},
-	# One enormous arm: a blacksmith who never swaps hands.
-	"one_big_arm": {"RightArm": Vector3(2.2, 1.6, 2.2), "RightHand": Vector3(1.4, 1.4, 1.4)},
+## Quirks: small bone scales, uniform on each bone so nothing is stretched out of shape, one or two per villager.
+## A bone's scale carries down its limb, so each is a proportion nudge, never a limb on its own: legs and arms
+## change together or not at all, and a neck that grows has its head's size cancelled.
+const QUIRKS := {
+	"long_legs": {"*UpLeg": Vector3(1.12, 1.12, 1.12)},
+	"short_legs": {"*UpLeg": Vector3(0.88, 0.88, 0.88)},
+	"long_arms": {"*Arm": Vector3(1.12, 1.12, 1.12)},
+	"short_arms": {"*Arm": Vector3(0.88, 0.88, 0.88)},
+	"big_hands": {"*Hand": Vector3(1.25, 1.25, 1.25)},
+	"small_head": {"Head": Vector3(0.85, 0.85, 0.85)},
+	"long_neck": {"neck": Vector3(1.0, 1.4, 1.0), "Head": Vector3(1.0, 0.72, 1.0)},
+	"broad_chest": {"Spine02": Vector3(1.12, 1.0, 1.12)},
+	"narrow_shoulders": {"Spine02": Vector3(0.9, 1.0, 0.9)},
 }
 
-## Strange bodies whose arms or hands are the joke: they carry nothing.
-const HAND_JOKES := ["gorilla", "flippers", "one_big_arm", "noodle", "bobblehead"]
+## Quirks that grow what a hand carries.
+const HAND_JOKES := ["big_hands"]
 
 ## Shared clips that suit a villager just standing about, with how often.
 const IDLES := ["idle", "idle", "idle_2", "chat", "talk", "agree", "wave", "victory"]
 
 ## Where the pieces come from, for a whole village at once: `count` distinct villagers of one species.
-static func roll_many(species: String, count: int, first_seed := 1, strange_share := 0.25) -> Array[Dictionary]:
+static func roll_many(species: String, count: int, first_seed := 1, strange_share := 0.5) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in count:
 		out.append(roll(species, first_seed + i, strange_share))
@@ -85,8 +80,8 @@ static func roll_many(species: String, count: int, first_seed := 1, strange_shar
 
 
 ## One villager as a plain Dictionary (so it can be saved as JSON): the same species and seed always give the same
-## one. `strange_share` is the chance of a really strange body.
-static func roll(species: String, seed_value: int, strange_share := 0.25) -> Dictionary:
+## one. `strange_share` is the chance of one or two quirks.
+static func roll(species: String, seed_value: int, strange_share := 0.5) -> Dictionary:
 	assert(SPECIES.has(species), "KitVariants: %s is not a villager species" % species)
 	var spec: Dictionary = SPECIES[species]
 	var rng := RandomNumberGenerator.new()
@@ -99,8 +94,9 @@ static func roll(species: String, seed_value: int, strange_share := 0.25) -> Dic
 		hue = fmod(hue + 0.12, 1.0)
 	# One in five keeps the species' own colours, so the village still has its recognisable frogs.
 	out["hue_turn"] = 0.0 if rng.randf() < 0.2 else hue
-	out["brightness"] = rng.randf_range(0.9, 1.25)
-	out["saturation"] = rng.randf_range(0.95, 1.3) if out["hue_turn"] != 0.0 else rng.randf_range(0.9, 1.2)
+	out["brightness"] = rng.randf_range(0.92, 1.15)
+	var sat: Array = spec.get("sat", [0.95, 1.3])
+	out["saturation"] = rng.randf_range(sat[0], sat[1]) if out["hue_turn"] != 0.0 else rng.randf_range(0.9, 1.1)
 
 	# Build
 	var body_names := BODIES.keys()
@@ -109,19 +105,28 @@ static func roll(species: String, seed_value: int, strange_share := 0.25) -> Dic
 	var h_range: Array = spec["height"]
 	out["body"] = body_name
 	out["height"] = snappedf(rng.randf_range(h_range[0], h_range[1]) * float(body["tall"]), 0.01)
-	out["width"] = snappedf(float(body["width"]) * rng.randf_range(0.94, 1.06), 0.01)
+	out["width"] = snappedf(float(body["width"]) * rng.randf_range(0.98, 1.03), 0.01)
 	out["head"] = snappedf(float(body["head"]) * rng.randf_range(0.94, 1.08), 0.01)
 	out["belly"] = snappedf(float(body["belly"]) * rng.randf_range(0.94, 1.08), 0.01)
 	out["arms"] = snappedf(float(body["arms"]) * rng.randf_range(0.94, 1.08), 0.01)
 
-	# Shape: the really strange bodies
+	# Shape: one or two quirks on a share of the villagers (`strange_share`)
 	out["bone_scales"] = {}
 	out["strange"] = ""
 	if rng.randf() < strange_share:
-		var strange_names := STRANGE.keys()
-		var strange_name: String = strange_names[rng.randi() % strange_names.size()]
-		out["strange"] = strange_name
-		out["bone_scales"] = (STRANGE[strange_name] as Dictionary).duplicate()
+		var names := QUIRKS.keys()
+		var picked: Array[String] = []
+		for n in (1 + rng.randi() % 2):
+			var q: String = names[rng.randi() % names.size()]
+			# A quirk and its opposite would cancel, and two on one bone would pile up: one per bone family.
+			if q in picked or (picked.size() == 1 and _same_bone(picked[0], q)):
+				continue
+			picked.append(q)
+		out["strange"] = "+".join(picked)
+		var scales := {}
+		for q in picked:
+			scales.merge((QUIRKS[q] as Dictionary).duplicate())
+		out["bone_scales"] = scales
 
 	# Wardrobe: each slot is filled about half the time, at most three slots
 	var skip: Array = spec["skip"]
@@ -130,7 +135,7 @@ static func roll(species: String, seed_value: int, strange_share := 0.25) -> Dic
 		if props.size() >= 3 or rng.randf() > 0.5:
 			continue
 		# A prop in a hand grows and hangs with it, so nothing is carried by a body whose hands or arms are the joke.
-		if slot == HAND and out["strange"] in HAND_JOKES:
+		if slot == HAND and HAND_JOKES.any(func(j: String) -> bool: return j in out["strange"]):
 			continue
 		var pool: Array = slot.filter(func(p: String) -> bool: return not (p in skip))
 		if not pool.is_empty():
@@ -164,7 +169,7 @@ static func apply(kc: KitCreature, v: Dictionary) -> void:
 
 
 ## A finished villager, ready to add to the scene.
-static func make(species: String, seed_value: int, strange_share := 0.25) -> KitCreature:
+static func make(species: String, seed_value: int, strange_share := 0.5) -> KitCreature:
 	var kc := KitCreature.new()
 	apply(kc, roll(species, seed_value, strange_share))
 	return kc
@@ -176,3 +181,8 @@ static func caption(v: Dictionary) -> String:
 	for p: String in v["props"]:
 		bits.append(p.replace("_", " "))
 	return "\n".join(bits)
+
+
+## Whether two quirks scale the same bones.
+static func _same_bone(a: String, b: String) -> bool:
+	return (QUIRKS[a] as Dictionary).keys().any(func(k: String) -> bool: return (QUIRKS[b] as Dictionary).has(k))
