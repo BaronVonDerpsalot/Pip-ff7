@@ -1,0 +1,92 @@
+{
+ "name": "Ancient murk blob",
+ "tags": [
+  "murk"
+ ],
+ "look": {
+  "model": "res://assets/creatures/murk_blob/murk_blob_live.glb"
+ },
+ "size": {
+  "height": 1.0,
+  "scale": 1.45,
+  "frame": 400
+ },
+ "hp": 85,
+ "atb": 3.59,
+ "atb_angry": 2.66,
+ "angry_at": 0.45,
+ "sleep_resist": 0.2,
+ "moves": [
+  {
+   "name": "Sludge slam",
+   "hit": 0.9,
+   "weight": 0.52,
+   "kind": "lunge",
+   "reach": 160,
+   "dmg": [
+    20,
+    26
+   ]
+  },
+  {
+   "name": "Murk spit",
+   "hit": 0.9,
+   "weight": 0.32,
+   "kind": "spit",
+   "reach": 60,
+   "effect": "murky",
+   "chance": 1.0,
+   "dmg": [
+    12,
+    15
+   ]
+  },
+  {
+   "name": "Swell",
+   "hit": 1.0,
+   "weight": 0.16,
+   "kind": "swell",
+   "next": "Murk burst",
+   "angry_weight": 0.32,
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Murk burst",
+   "hit": 1.0,
+   "weight": 0,
+   "kind": "lunge",
+   "reach": 220,
+   "big": true,
+   "dmg": [
+    47,
+    61
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 50,
+  "pebbles": 20,
+  "drops": [
+   [
+    "berry",
+    0.5
+   ],
+   [
+    "Murk bead",
+    1.0
+   ]
+  ]
+ },
+ "intro": "A murk blob oozes up out of the marsh!",
+ "blurb": "Slams, spits, swells.",
+ "generated": {
+  "archetype": "murk_blob",
+  "par": 14,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

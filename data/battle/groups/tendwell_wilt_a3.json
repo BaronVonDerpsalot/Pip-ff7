@@ -1,0 +1,20 @@
+{
+ "name": "The Wilt, the last turn",
+ "foes": [
+  "fungus_thing_p11",
+  "spore_puff_p11",
+  "spore_puff_p11"
+ ],
+ "can_run": true,
+ "backdrop": "hub3",
+ "par": 11,
+ "kind": "monster_tail",
+ "waypoint": "tendwell_wilt",
+ "scenes": [
+  "The Wilt:a3"
+ ],
+ "tail": "wilt_path",
+ "sets": [
+  "wilt_path_cleared"
+ ]
+}

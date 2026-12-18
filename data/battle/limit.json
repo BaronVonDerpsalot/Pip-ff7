@@ -1,0 +1,10 @@
+{
+ "_note": "Pip's Limit Break levels and Firefly's two-hander, first-pass, for the battle core (not loaded by BattleData yet). Learned flags are the sidecars' (tools/map_board/specs/game). The plan: Lowmere gives the Limit's last level; the two-hander is optional.",
+ "limit": [
+  {"level": 1, "name": "Trouser thunder", "dmg": [60, 72], "target": "one", "learned": "start"},
+  {"level": 2, "name": "Trouser thunder II (placeholder name)", "dmg": [85, 100], "target": "all", "learned": "tidesend", "flag": "tidesend_done"},
+  {"level": 3, "name": "Full trouser thunder (placeholder name)", "dmg": [115, 135], "target": "all", "learned": "lowmere", "flag": "wisps_seen"}
+ ],
+ "two_hander": {"name": "Firefly sparkler", "light_cost": 40, "dmg": [130, 150], "target": "all", "learned": "lowmere", "flag": "wisps_seen",
+                "note": "Optional, per the plan: she lights his fart. Needs at least 40 Light. Damage figures are at level 1 and take the level bonus like every other damage."}
+}

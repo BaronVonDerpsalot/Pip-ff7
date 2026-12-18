@@ -1,0 +1,76 @@
+{
+ "name": "Drooping shroom",
+ "tags": [
+  "shroom"
+ ],
+ "look": {
+  "model": "res://assets/creatures/grunt_green/grunt_green_live.glb"
+ },
+ "size": {
+  "height": 0.9,
+  "scale": 1.4,
+  "frame": 400
+ },
+ "hp": 32,
+ "atb": 5.0,
+ "atb_angry": 3.75,
+ "angry_at": 0.4,
+ "sleep_resist": 0.4,
+ "moves": [
+  {
+   "name": "Droop slump",
+   "hit": 0.85,
+   "weight": 4,
+   "kind": "lunge",
+   "dmg": [
+    10,
+    13
+   ]
+  },
+  {
+   "name": "Spore sniffle",
+   "hit": 0.9,
+   "weight": 2,
+   "kind": "cast",
+   "effect": "sleepy",
+   "chance": 0.5,
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Sulk",
+   "hit": 1.0,
+   "weight": 2,
+   "kind": "cast",
+   "dmg": [
+    0,
+    0
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 19,
+  "pebbles": 8,
+  "drops": [
+   [
+    "pond_mint",
+    0.3
+   ],
+   [
+    "Limp cap",
+    0.8
+   ]
+  ]
+ },
+ "intro": "A shroom slumps out of the steam, cap drooping.",
+ "blurb": "A shroom with the murk on it. Slow, sulky, and it hates a bad smell.",
+ "generated": {
+  "archetype": "drooping_shroom",
+  "par": 3,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

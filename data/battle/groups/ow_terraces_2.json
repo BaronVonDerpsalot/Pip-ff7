@@ -1,0 +1,13 @@
+{
+ "name": "Mole pair and puff",
+ "foes": [
+  "hypno_mole_p11",
+  "hypno_mole_p11",
+  "spore_puff_p11"
+ ],
+ "can_run": true,
+ "par": 11,
+ "kind": "overworld",
+ "biome": "terraces",
+ "weight": 2
+}

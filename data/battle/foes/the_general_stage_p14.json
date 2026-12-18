@@ -1,0 +1,75 @@
+{
+ "name": "The general (stage)",
+ "tags": [
+  "boss"
+ ],
+ "look": {
+  "model": "res://assets/creatures/general/general_live.glb"
+ },
+ "size": {
+  "height": 2.4,
+  "scale": 1.1,
+  "frame": 640
+ },
+ "hp": 128,
+ "atb": 3.9,
+ "atb_angry": 3.12,
+ "angry_at": 0.3,
+ "sleep_resist": 0.9,
+ "moves": [
+  {
+   "name": "Mace swing",
+   "hit": 0.88,
+   "weight": 4,
+   "kind": "lunge",
+   "reach": 200,
+   "big": true,
+   "dmg": [
+    18,
+    23
+   ]
+  },
+  {
+   "name": "Giant stomp",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "cast",
+   "big": true,
+   "dmg": [
+    11,
+    15
+   ]
+  },
+  {
+   "name": "Back to the line",
+   "hit": 1.0,
+   "weight": 2,
+   "kind": "cast",
+   "effect": "hypno",
+   "chance": 0.6,
+   "dmg": [
+    0,
+    0
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 41,
+  "pebbles": 16,
+  "drops": [
+   [
+    "triple_scoop",
+    1.0
+   ]
+  ]
+ },
+ "intro": "The lamps on the wall go out one by one. The general steps onto the stage.",
+ "blurb": "Phase one: music and lights.",
+ "generated": {
+  "archetype": "the_general_stage",
+  "par": 14,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

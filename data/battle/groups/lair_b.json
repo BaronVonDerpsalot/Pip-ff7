@@ -1,0 +1,14 @@
+{
+ "name": "Stretch B lair",
+ "foes": [
+  "murk_brute_p13",
+  "murk_wraith_p13",
+  "spore_puff_p13"
+ ],
+ "can_run": true,
+ "par": 13,
+ "kind": "lair",
+ "biome": "terraces",
+ "optional": true,
+ "note": "One optional tougher fight per stretch for a side spot (THE-147 picks the spot). Par is the biome's plus lair_par_bonus."
+}

@@ -1,0 +1,12 @@
+{
+ "name": "Blob and blobling",
+ "foes": [
+  "murk_blob_p10",
+  "murk_blob_small_p10"
+ ],
+ "can_run": true,
+ "par": 10,
+ "kind": "overworld",
+ "biome": "mud_grass",
+ "weight": 3
+}

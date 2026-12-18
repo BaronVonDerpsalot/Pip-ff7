@@ -1,0 +1,21 @@
+{
+ "name": "The fungus",
+ "foes": [
+  "the_fungus_p12",
+  "spore_puff_p12",
+  "spore_puff_p12"
+ ],
+ "can_run": false,
+ "backdrop": "hub3",
+ "par": 12,
+ "kind": "set_piece",
+ "waypoint": "tendwell_fungus",
+ "scenes": [
+  "The Wilt:a4"
+ ],
+ "sets": [
+  "tendwell_done"
+ ],
+ "set_piece": "the_fungus",
+ "backdrop_painted": "battle_hub3_c"
+}

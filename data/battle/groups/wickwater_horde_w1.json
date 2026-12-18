@@ -1,0 +1,23 @@
+{
+ "name": "Murk horde, first wave",
+ "foes": [
+  "murk_blob_small_p4x25",
+  "murk_blob_small_p4x25",
+  "murk_blob_small_p4x25"
+ ],
+ "can_run": false,
+ "intro": "The murk pours into the courtyard. The Organ stirs. Keep the music going!",
+ "backdrop": "village",
+ "par": 4,
+ "kind": "set_piece",
+ "waypoint": "wickwater_horde",
+ "scenes": [
+  "Organ Courtyard:c"
+ ],
+ "next_group": "wickwater_horde_w2",
+ "set_piece": "murk_horde",
+ "wave": 1,
+ "backdrop_painted": "battle_village_c",
+ "hp_scale": 2.5,
+ "dmg_scale": 0.65
+}

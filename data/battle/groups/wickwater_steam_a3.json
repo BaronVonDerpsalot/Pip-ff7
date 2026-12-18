@@ -1,0 +1,22 @@
+{
+ "name": "Steam Baths, the boiler room",
+ "foes": [
+  "drooping_shroom_p3",
+  "murk_blob_small_p3",
+  "murk_blob_small_p3"
+ ],
+ "can_run": true,
+ "backdrop": "village",
+ "par": 3,
+ "kind": "monster_tail",
+ "waypoint": "wickwater_tail",
+ "scenes": [
+  "Steam Baths:a3"
+ ],
+ "tail": "steam_baths",
+ "item": "boiler_valve",
+ "sets": [
+  "boiler_cleared"
+ ],
+ "backdrop_painted": "battle_village_b"
+}

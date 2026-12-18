@@ -1,0 +1,95 @@
+{
+ "_note": "The four set pieces' special rules, first-pass, for the battle core (not loaded by BattleData yet). Each set piece is a chain of groups (next_group) so the loader already plays them as plain fights; the rules below are what makes them set pieces and need code, which THE-148 or a later chapter thread adds. Can't Run in any of them. Health and damage come from the scaling formula (archetypes.json, scaling.json), so these rules only say what is special; the simulator plays them as plain chained fights, so its win rates are for the skeleton and the rules should make a good player's fight easier or harder by a little. Canon source for each is in the 'canon' line.",
+ "murk_horde": {
+  "region": "wickwater",
+  "groups": [
+   "wickwater_horde_w1",
+   "wickwater_horde_w2",
+   "wickwater_horde_w3"
+  ],
+  "canon": "Murk push (story B41): keep a number of villagers or instruments playing music or making light while fighting off a horde; each scoop is a choice between hitting a blob, waking a villager, or feeding Firefly. Farts wake hypnotised villagers and never hurt them.",
+  "mechanic": "music and lights",
+  "rules": [
+   "Four instruments (drum, reed, string, horn: the same parts as 'tune the band') each have a Playing meter of 60. Foe hits aimed at an instrument (35% of attacks) take 10 off it. At 0 it falls silent and a lantern near it goes out.",
+   "Pip loses (classic game over) if he falls, or if three of the four instruments are silent.",
+   "Oompah (the rhythm fart) on the beat adds 20 Playing to every instrument; Firefly's Glow relights a lantern and steadies one instrument.",
+   "Wave two brings a swirl-eyed frog. Freeing it (any fart; Stink cloud always) adds a singer: every instrument slowly mends for the rest of the fight.",
+   "Waves go straight on: the party mends 25% of its health between them and nothing else."
+  ],
+  "needs_code": [
+   "instrument meters and their targeting",
+   "beat timing for Oompah",
+   "between-wave mend"
+  ],
+  "reward_note": "EXP across the three waves is about 515 at par (the biggest jump in Wickwater); the finale sets wickwater_done and the Organ falls back into time. Waves use a damage scale of 0.5 because three waves of foes hit for much longer than a normal fight."
+ },
+ "the_clog": {
+  "region": "tidesend",
+  "groups": [
+   "tidesend_clog"
+  ],
+  "canon": "The Clog (Story Room): a murk blob that swallowed the sluice gate and swells and shrinks with the tide. Drain it so it shrinks and sags, flood it so it bloats past what it can hold, then fart it at its weakest. Built entirely from the tides mechanic.",
+  "mechanic": "tides",
+  "rules": [
+   "A Bloat meter from 0 to 100 starts at 50 and drifts towards 50. A new Pip command, Work the sluice, toggles the water between draining and flooding (it takes his turn, no cost); flooding adds about 6 per second of battle time, draining takes off 6.",
+   "Tide-turner (the low-tide fart) drains at once for 12 seconds. The tide bell rings at every swing, so the player can hear it.",
+   "At 0 it is Sagging for 10 seconds: it takes x1.5, its slams are x0.6, its gauge is slower. At 100 it is Overfull for 8 seconds: its gauge stops and it takes x2, then the meter resets to 50 and it Bursts (Flood burst, 36 to 44) unless Pip is in a Bubble guff.",
+   "While it is Bloated (above 75) it takes x0.6 and its Swell and Flood burst hit x1.4. So the right play is to take it to the extremes and strike at the end, not to chip at it in the middle.",
+   "Lantern buoy halves its Sluice spit hit chance; Firefly's Glow does a little extra while it's Sagging (its murk is dried out)."
+  ],
+  "needs_code": [
+   "Work the sluice command",
+   "Bloat meter and its three states",
+   "damage multipliers by state",
+   "Tide-turner's 'wash' effect"
+  ],
+  "reward_note": "EXP about 465 at par. Sets tidesend_done. Limit level 2 comes with it."
+ },
+ "the_fungus": {
+  "region": "tendwell",
+  "groups": [
+   "tendwell_fungus"
+  ],
+  "canon": "The light-hating fungus, the rot's cousin; Tendwell's finale. Growth then light as the weapon against the fungus, so Firefly becomes the key tool here; Firefly's light makes it shrink, darkness makes it grow.",
+  "mechanic": "growth, then light",
+  "rules": [
+   "A Bulk meter from 0 to 100 starts at 50. It grows by 2 a second of battle time whenever Firefly's Light is 0 or she hasn't used a Light move for 12 seconds; Glow and Sunbeam take 15 off each use.",
+   "At 80 and above it is Swollen: it heals about 15 a turn, hits x1.25 and spawns a spore puff (up to two on the field).",
+   "At 20 and below it is Shrunk: it takes x1.5 and its gauge is x1.3 slower. At 0 it is stunned for 6 seconds and takes x2.",
+   "Pip's growth fart (Compost cloud) heals it and adds 10 Bulk: Pip's farts help good things grow, and here that's the wrong thing. Stink cloud is resisted by half. Bonk and Toot work as normal.",
+   "So every scoop is a choice again: fart at it (little), or feed Firefly to keep the light on."
+  ],
+  "needs_code": [
+   "Bulk meter and its states",
+   "Compost cloud healing fungus-tagged foes",
+   "Glow and Sunbeam shrinking fungus",
+   "spawning spore puffs"
+  ],
+  "reward_note": "EXP about 590 at par. Sets tendwell_done. The 'wilt creeps back' effect stops."
+ },
+ "the_general": {
+  "region": "lowmere",
+  "groups": [
+   "lowmere_general_p1",
+   "lowmere_general_p2",
+   "lowmere_general_p3"
+  ],
+  "canon": "The general (Story Room): Pip 2's final boss. The fight needs all three mechanics at once: music and lights, then flooding the basin, then growing vines to bind him. The general escapes at the end; Pip doesn't finish him.",
+  "mechanic": "all three, one per phase",
+  "rules": [
+   "Phase one, the stage (music and lights): the Lamp Wall lamps go out when he roars 'Back to the line'. With the lamps out he takes x0.5 and his hits drain Firefly's Light. Glow relights; Oompah on the beat staggers him (his gauge stops 4 seconds). Two gnarled wraiths sing behind him.",
+   "Phase two, the flooded basin: the water rises in steps every 20 seconds of battle time. At high water he wades and is slower but hits everyone; Tide-turner and Work the sluice drain it, and at low water he is exposed (x1.5) and the Wade charge can't land.",
+   "Phase three, the vines: the pillars grow vines only while Compost cloud or Sunbeam keeps them fed. Each vine adds a Bind step; at three he is bound for 10 seconds (his gauge stops, he takes x2). The Limit finisher breaks the last bind. The gnarled brute keeps charging the vines.",
+   "Between phases the party mends 30% of its health, and Firefly gets 10 Light. The third phase ends with a cutscene: he tears free and escapes, whatever the damage. The game stays alive.",
+   "Run is off. Game over returns to the last save, which the player makes at the Smoke Basin gate."
+  ],
+  "needs_code": [
+   "phase chaining with a mend",
+   "Lamp Wall state",
+   "water level steps",
+   "vine and Bind meter",
+   "scripted escape on phase three's end"
+  ],
+  "reward_note": "EXP about 310 across the three phases. Sets phase1_done, phase2_done, phase3_done and general_escaped. Limit level 3 and the Firefly sparkler are learned on arrival (wisps_seen), so the player has them for the fight."
+ }
+}

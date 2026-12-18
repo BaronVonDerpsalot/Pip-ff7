@@ -1,0 +1,16 @@
+{
+ "name": "The Wilt, the grey hollow",
+ "foes": [
+  "fungus_thing_p11",
+  "spore_puff_p11"
+ ],
+ "can_run": true,
+ "backdrop": "hub3",
+ "par": 11,
+ "kind": "monster_tail",
+ "waypoint": "tendwell_wilt",
+ "scenes": [
+  "The Wilt:a2"
+ ],
+ "tail": "wilt_path"
+}

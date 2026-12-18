@@ -1,0 +1,454 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip FF7 project, battle foe roster thread, THE-150)",
+ "summary": "Working names for the battle foes, Pip's farts, Firefly's moves and the Limit levels (brainstorm entries for the user to keep or rename), notes on the Clog, the general and the fungus fights, and four open questions.",
+ "changes": [
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_drooping_shroom",
+   "data": {
+    "title": "Drooping shroom",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name 'Drooping shroom'. A shroom with the murk on it. Slow, sulky, and it hates a bad smell. Where: wickwater, overworld B. Weak to: stink. It teaches: Shrooms can't abide a bad smell: Stink cloud does most of the work (canon, 'the fart'). Open: Is it a Mouldworks shroom that followed the visitors, or a marsh mushroom the murk sprouted on? The sidecar names it; the Story Room doesn't. Canon: shrooms are irredeemable, and the murk is the marsh's only violent thing. The user names it. Full stats: data/battle/archetypes.json in the game repo.",
+    "links": [
+     "the_shrooms"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_spore_puff",
+   "data": {
+    "title": "Spore puff",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name 'Spore puff'. A floating sac of sleep dust. Pop it before it pops on you. Where: tendwell, overworld B. Weak to: light, wash. It teaches: Sleepy again: Bubble guff, and keep the dust off. The user names it. Full stats: data/battle/archetypes.json in the game repo.",
+    "links": [
+     "the_light_hating_fungus_the_rots_cousin"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_fungus_thing",
+   "data": {
+    "title": "Fungus thing",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name 'Fungus thing'. The light-hating fungus's relative. It grows in the dark and shrinks in Firefly's light. Where: tendwell, overworld B. Weak to: light. It teaches: Light is the weapon: Glow hurts it twice as much, and a dim Firefly lets it regrow. Feed her. The user names it. Full stats: data/battle/archetypes.json in the game repo.",
+    "links": [
+     "the_light_hating_fungus_the_rots_cousin"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_overgrown_vine_thing",
+   "data": {
+    "title": "Overgrown vine",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name 'Overgrown vine'. A garden gone wild. It likes Pip's farts a little too much. Where: tendwell. Weak to: physical, stink. It teaches: Pip's farts help things grow, so this one eats Toots and heals. Bonk it, or Stink it (prune and rot, growth in reverse). Open: The sidecar calls it 'overgrown vine thing (new)'. The murk made it grow wild; is it still garden folk in need, or just a monster? Proposed: a monster, no freed ending. The user names it. Full stats: data/battle/archetypes.json in the game repo.",
+    "links": [
+     "garden_village"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_reed_brute",
+   "data": {
+    "title": "Reed brute",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name 'Reed brute'. Dead reeds knotted round murk. Hollow, loud, and it hums when you hit it. Where: overworld C, lowmere. Weak to: sound. It teaches: Reeds are instruments: the rhythm fart rings it like a bell and does extra. Open: Named in the battle plan and nowhere in the story; proposed for stretch C only. The user names it. Full stats: data/battle/archetypes.json in the game repo.",
+    "links": [
+     "murk_forces"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_murk_wraith_choir",
+   "data": {
+    "title": "Murk wraith choir",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name 'Murk wraith choir'. Three wraiths singing as one. Sleep, swirl, and a note that gets louder. Where: overworld C, lowmere. Weak to: light, sound. It teaches: Break the song: Flash for the dazzle, the rhythm fart for the damage, Bubble guff for the spells. The user names it. Full stats: data/battle/archetypes.json in the game repo.",
+    "links": [
+     "murk_forces"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_murk_blob_small",
+   "data": {
+    "title": "Murk blobling",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name 'Murk blobling'. A blob's pup. Quick, weak, and they come in threes. Where: marsh, wickwater (horde), tidesend, overworld A and B. Weak to: fresh, light. It teaches: Groups: Glow hits all of them at once, which is what Firefly is for. The user names it. Full stats: data/battle/archetypes.json in the game repo.",
+    "links": [
+     "murk_forces"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "foe_villager_wisps",
+   "data": {
+    "title": "Villager wisps",
+    "kind": "character",
+    "game": "pip_2",
+    "body": "Battle foe, working name. The purple smoke that drifts off when a villager wakes, shaped like the villager (Hub 4: the general). In the Smoke Basin Pip can meet one for each region he woke villagers in (Wickwater's, Tidesend's, Tendwell's). A fight with a wisp is never a beating: light lets it go (Firefly's Glow or Flash), and it drifts on toward the Arena. Open: whether Pip fights them at all or just walks past; the Smoke Basin has no fights in the game sidecar yet.",
+    "links": [
+     "the_murk_as_infection_with_three_hints_in_pip_2",
+     "pip_2_hub_4"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "fart_stink",
+   "data": {
+    "title": "Stink cloud",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's fart move, working name 'Stink cloud', costs 7 FP (fart points). Leaves it Stinky: it loses health as time passes. Strong enough to break a spell. Learned in wickwater: Mistle sends Pip to wake the swirl-eyed visitors at the Steam Baths; a strong smell breaks a spell, so Stink cloud comes with the quest. Flag is a proposal. Names are placeholders; the user names the moves and may want the show for each (battle plan section 7).",
+    "links": [
+     "the_fart",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "fart_squeak",
+   "data": {
+    "title": "Squeaker",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's fart move, working name 'Squeaker', costs 5 FP (fart points). A startling squeak. Knocks its time gauge back, and pops a swell. Learned in marsh: After the swirl-eyed frog drummer is woken, Pip's first good deed; the fairy's thanks. Which scene teaches it is open. Names are placeholders; the user names the moves and may want the show for each (battle plan section 7).",
+    "links": [
+     "the_fart",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "fart_bubble",
+   "data": {
+    "title": "Bubble guff",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's fart move, working name 'Bubble guff', costs 6 FP (fart points). A bubble of gas around Pip. Halves the damage he takes for a while. Learned in tidesend: The drowned huts (drain the water, wade in): a bubble of gas to keep the damp and the murk off him. Names are placeholders; the user names the moves and may want the show for each (battle plan section 7).",
+    "links": [
+     "the_fart",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "fart_snooze",
+   "data": {
+    "title": "Snoozer",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's fart move, working name 'Snoozer', costs 6 FP (fart points). A warm, drowsy waft. May send it to sleep. A Bonk wakes it with a bump. Learned in tendwell: The overgrown greenhouse (the first Tendwell fight): put the wild things to sleep and prune. Names are placeholders; the user names the moves and may want the show for each (battle plan section 7).",
+    "links": [
+     "the_fart",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "fart_rhythm",
+   "data": {
+    "title": "Oompah",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's fart move, working name 'Oompah', costs 6 FP (fart points). A rhythm fart. Press the button on the beat for a much bigger blast (x1.7). Rings reeds and wraith choirs like a bell. Learned in wickwater: After the band is tuned: the band's beat teaches him to time it. Name is the roster's placeholder. Names are placeholders; the user names the moves and may want the show for each (battle plan section 7).",
+    "links": [
+     "the_fart",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "fart_tide_turner",
+   "data": {
+    "title": "Tide-turner",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's fart move, working name 'Tide-turner', costs 9 FP (fart points). A low-tide fart. Washes every foe: strips swells, shields and Stinky, and exposes clingers. Hurts washy foes most. Learned in tidesend: After Lodgemoor wakes and gives the sluice key: he teaches the tide's knack. Name is a placeholder. Names are placeholders; the user names the moves and may want the show for each (battle plan section 7).",
+    "links": [
+     "the_fart",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "fart_compost",
+   "data": {
+    "title": "Compost cloud",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's fart move, working name 'Compost cloud', costs 10 FP (fart points). A rich, warm cloud. Leaves every foe Stinky. Plants and fungus love it: it heals the plant ones. Learned in tendwell: The prize marrow (pacing growth): the garden village shows him the compost's worth. Name is a placeholder. Names are placeholders; the user names the moves and may want the show for each (battle plan section 7).",
+    "links": [
+     "the_fart",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "firefly_move_glow",
+   "data": {
+    "title": "Glow",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Firefly's battle move, working name 'Glow', costs 5 Light. Her light on every foe. Murk hates it; the rest barely notice. Learned in wickwater: She fights beside Pip from the festival village on; these three come with her. Firefly runs on Light and can't be knocked out: she dims at zero and sits out until Pip feeds her (his Feed command, a fart plus R1).",
+    "links": [
+     "firefly",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "firefly_move_flash",
+   "data": {
+    "title": "Flash",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Firefly's battle move, working name 'Flash', costs 4 Light. A dazzle. Knocks its time gauge back, breaks a spell, wakes Pip. Learned in wickwater: She fights beside Pip from the festival village on; these three come with her. Firefly runs on Light and can't be knocked out: she dims at zero and sits out until Pip feeds her (his Feed command, a fart plus R1).",
+    "links": [
+     "firefly",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "firefly_move_soothe",
+   "data": {
+    "title": "Soothe",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Firefly's battle move, working name 'Soothe', costs 6 Light. A warm glow that mends Pip a little. Learned in wickwater: She fights beside Pip from the festival village on; these three come with her. Firefly runs on Light and can't be knocked out: she dims at zero and sits out until Pip feeds her (his Feed command, a fart plus R1).",
+    "links": [
+     "firefly",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "firefly_move_lantern_buoy",
+   "data": {
+    "title": "Lantern buoy",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Firefly's battle move, working name 'Lantern buoy', costs 9 Light. She hangs a lantern over the fight. For a while every foe misses more (about 25%). Learned in tidesend: After the stilt-lickers: the Bell Tower Quay's dark corners and her lanterns. Name from the battle plan. Firefly runs on Light and can't be knocked out: she dims at zero and sits out until Pip feeds her (his Feed command, a fart plus R1).",
+    "links": [
+     "firefly",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "firefly_move_sunbeam",
+   "data": {
+    "title": "Sunbeam",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Firefly's battle move, working name 'Sunbeam', costs 11 Light. A slow, warm shine that mends Pip over time (about 8 health every 2.5 seconds for 15 seconds). Hurts the fungus. Learned in tendwell: Shellingham's shade garden is where she learns to shine slowly (canon). Name from the battle plan. Firefly runs on Light and can't be knocked out: she dims at zero and sits out until Pip feeds her (his Feed command, a fart plus R1).",
+    "links": [
+     "firefly",
+     "firefly_feeds_on_pips_farts"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "limit_2",
+   "data": {
+    "title": "Trouser thunder II (placeholder name)",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's Limit Break level 2, learned in tidesend. Working name; the user names it. Level 1 is 'Trouser thunder'.",
+    "links": [
+     "the_fart"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "limit_3",
+   "data": {
+    "title": "Full trouser thunder (placeholder name)",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Pip's Limit Break level 3, learned in lowmere. Working name; the user names it. Level 1 is 'Trouser thunder'.",
+    "links": [
+     "the_fart"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "create",
+   "type": "entries",
+   "id": "firefly_sparkler",
+   "data": {
+    "title": "Firefly sparkler",
+    "kind": "item",
+    "game": "pip_2",
+    "body": "Optional two-hander Limit: Firefly lights Pip's fart. Learned in Lowmere before the general. Working name from the battle plan.",
+    "links": [
+     "firefly",
+     "the_fart"
+    ]
+   },
+   "why": "Battle roster (THE-150): a working name for the user to keep or change."
+  },
+  {
+   "op": "note",
+   "about": "the_clog",
+   "text": "Battle (THE-150, data/battle/set_pieces.json): the Clog's fight uses a Bloat meter: Pip works the sluice to drain it (it sags) or flood it (it bloats), and strikes at its weakest, as canon says. Tide-turner (the low-tide fart) drains at once. No story change."
+  },
+  {
+   "op": "note",
+   "about": "the_general",
+   "text": "Battle (THE-150): three phases, one mechanic each (music and lights, flooding basin, vines), each its own health bar, and the third ends in his escape whatever the damage, as canon says. His first phase adds two murk wraiths, the second a murk blob, the third a murk brute. No story change."
+  },
+  {
+   "op": "note",
+   "about": "the_light_hating_fungus_the_rots_cousin",
+   "text": "Battle (THE-150): the fungus fight uses a Bulk meter. Darkness (Firefly's Light at zero) makes it grow and heal; her Glow and Sunbeam shrink it. Pip's compost fart feeds it, which suits 'farts as a force for good': his farts help things grow, here the wrong thing. Smaller fungus things and spore puffs come first, on the Wilt path. Nothing new about where the fungus comes from."
+  },
+  {
+   "op": "note",
+   "about": "firefly_feeds_on_pips_farts",
+   "text": "Battle (THE-150): Feed is a Pip command. First-pass numbers: 6 FP gives 12 Light. Firefly's Light is about 45 when she joins and grows 3 a level. Moves cost 4 to 11 Light. No story change."
+  },
+  {
+   "op": "create",
+   "type": "loose",
+   "id": "battle_which_scene_teaches",
+   "data": {
+    "title": "Which scene teaches each fart and Firefly move?",
+    "kind": "question",
+    "game": "pip_2",
+    "body": "The battle roster ties every unlock to an existing story flag (drummer_woken, band_tuned, huts_saved, lodgemoor_woken, greenhouse_done, marrow_done, lickers_cleared, shade_done), plus one new flag (visitors_quest_given, Mistle sending Pip to the Steam Baths). It doesn't say which line or scene teaches each: who shows him, and what he says. The Story Room has the answer to settle.",
+    "links": [
+     "the_worried_fairy",
+     "bartholomew_lodgemoor"
+    ],
+    "open": true
+   },
+   "why": "Battle roster (THE-150): an open question from the foe roster."
+  },
+  {
+   "op": "create",
+   "type": "loose",
+   "id": "battle_drooping_shroom_what",
+   "data": {
+    "title": "What is the drooping shroom?",
+    "kind": "question",
+    "game": "pip_2",
+    "body": "The Steam Baths fight sidecar names a 'drooping shroom'. Is it a Mouldworks shroom who followed the swirl-eyed visitors, or something the murk sprouted on in the damp? Canon says shrooms are irredeemable and the murk is the marsh's only violent thing, so a marsh mushroom the murk took over fits better than a visiting Mouldworks shroom.",
+    "links": [
+     "the_shrooms",
+     "rule_shrooms_irredeemable"
+    ],
+    "open": true
+   },
+   "why": "Battle roster (THE-150): an open question from the foe roster."
+  },
+  {
+   "op": "create",
+   "type": "loose",
+   "id": "battle_wisps_fightable",
+   "data": {
+    "title": "Does Pip fight the villager wisps in the Smoke Basin?",
+    "kind": "question",
+    "game": "pip_2",
+    "body": "The battle roster proposes three optional fights in the Smoke Basin, one per region of woken villagers, where Pip can only let each wisp go with light. They aren't in the game sidecar, which has the Smoke Basin as a walk-through. Keep them, make them a walk-past, or none?",
+    "links": [
+     "pip_2_hub_4"
+    ],
+    "open": true
+   },
+   "why": "Battle roster (THE-150): an open question from the foe roster."
+  },
+  {
+   "op": "create",
+   "type": "loose",
+   "id": "battle_hypno_never_hurt",
+   "data": {
+    "title": "Can a hypnotised villager ever be hurt in a fight?",
+    "kind": "question",
+    "game": "pip_2",
+    "body": "The data lets a fight with a swirl-eyed villager end 'freed' (a fart or Flash snaps them out, full reward) or 'beaten' (they wake up sore, half reward and Pip feels rotten). Canon says Pip's farts never hurt a hypnotised villager. Is Bonk allowed to hurt one at all, or does every such fight end freed?",
+    "links": [
+     "the_swirl_eyed_frog_drummer"
+    ],
+    "open": true
+   },
+   "why": "Battle roster (THE-150): an open question from the foe roster."
+  }
+ ]
+}
