@@ -9,7 +9,8 @@ S = json.load(open(sys.argv[1])); pd, od = sys.argv[2], sys.argv[3]; os.makedirs
 PROMPTS = {"house": ["timber house"], "stall": ["market stall"], "tree": ["tree"], "fountain": ["stone fountain"], "lamp": ["lamp post"], "barrel": ["wooden barrel"],
            "crate": ["wooden crate"], "fence": ["wooden fence"], "bush": ["bush"], "rock": ["rock"], "stone": ["stone pillar"], "post": ["wooden post"], "block": ["wooden building"]}
 OVERRIDE = {"organ_courtyard": {"block": ["organ pipes"]}, "treaty_stone": {"block": ["carved stone"], "stone": ["carved stone"]}, "toads_gate": {"block": ["wooden gate"]},
-            "dumpling_stand": {"block": ["wooden counter"]}, "old_willow": {"tree": ["willow tree"]}}
+            "dumpling_stand": {"block": ["wooden counter"]}, "old_willow": {"tree": ["willow tree"]},
+            "hall_square": {"block": ["grand timber hall"]}, "bandstand_green": {"block": ["bandstand"]}}
 names = sys.argv[4:] or sorted(f[:-4] for f in os.listdir(pd) if f.endswith(".png"))
 for nm in names:
     slug = nm.rsplit("_", 1)[0]; path = os.path.join(pd, nm + ".png")

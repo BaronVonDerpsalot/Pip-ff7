@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 const [boardF, region, outF] = process.argv.slice(2);
 (async () => {
   const src = fs.readFileSync(path.join(__dirname, '..', '..', 'map_board', 'board.html'), 'utf8');
-  const i = src.lastIndexOf('})();\n</script>');   // the page's script is one closure: expose what we need
+  const i = src.indexOf('})();\n</script>', src.indexOf('const boSpec='));   // the page's script is one closure: expose what we need
   const html = src.slice(0, i) + 'window.__x={load,S:()=>S,boSpec,regionOf};\n' + src.slice(i);
   const tmp = path.join(__dirname, '.board_x.html'); fs.writeFileSync(tmp, html);
   const br = await chromium.launch(); const pg = await br.newPage();
