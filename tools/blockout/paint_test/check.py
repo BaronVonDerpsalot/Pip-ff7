@@ -82,6 +82,27 @@ for kind in {o["kind"] for o in objs}:
     dist = np.stack([cv2.distanceTransform((~o["S"]).astype(np.uint8), cv2.DIST_L2, 3) for o in group])
     nearest = dist.argmin(0)
     for i, o in enumerate(group): owner[o["name"]] = nearest == i
+# ---- cross-reference: is each blockout object really where the painting drew it? (THE-161, the user's ask) ----
+# Edge strength of the painting (colour and Depth Anything) is sampled along each silhouette contour, shifted over a +-48 px grid. An object the painter
+# drew where the blockout put it has strong edges at shift 0; a drifted one peaks at another shift; one the painter left out has no edge peak anywhere.
+gl = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32), (0, 0), 1.5)
+gcol = np.hypot(sum(cv2.Sobel(gl[..., c], cv2.CV_32F, 1, 0) for c in range(3)), sum(cv2.Sobel(gl[..., c], cv2.CV_32F, 0, 1) for c in range(3)))
+dg = cv2.GaussianBlur(da, (0, 0), 1.5); gdep = np.hypot(cv2.Sobel(dg, cv2.CV_32F, 1, 0), cv2.Sobel(dg, cv2.CV_32F, 0, 1))
+edge = gcol / np.percentile(gcol, 95) + gdep / np.percentile(gdep, 95)
+XR = {}
+SH = np.arange(-48, 49, 4)
+for o in objs:
+    cs = cv2.findContours(o["S"].astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
+    pts = np.concatenate([c[:, 0, :] for c in cs]); pts = pts[::max(1, len(pts) // 600)]
+    G = np.zeros((len(SH), len(SH)))
+    for iy, dy in enumerate(SH):
+        for ix, dx in enumerate(SH):
+            G[iy, ix] = edge[np.clip(pts[:, 1] + dy, 0, H - 1), np.clip(pts[:, 0] + dx, 0, W - 1)].mean()
+    far = np.hypot(*np.meshgrid(SH, SH)) >= 28
+    base = float(np.median(G[far])); s0 = float(G[len(SH) // 2, len(SH) // 2]); iy, ix = np.unravel_index(G.argmax(), G.shape)
+    XR[o["name"]] = dict(kind=o["kind"], s0=round(s0, 2), best=round(float(G.max()), 2), base=round(base, 2), r0=round(s0 / max(base, 1e-3), 2),
+                         rbest=round(float(G.max()) / max(base, 1e-3), 2), shift=[int(SH[ix]), int(SH[iy])], contour_px=len(pts))
+json.dump(XR, open(a.out + "/xref.json", "w"), indent=1)
 report = []; flagged = []; sheet = img.copy(); accepted = {}
 for o in objs:
     S = o["S"]; ring = cv2.dilate(S.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
@@ -107,7 +128,7 @@ for o in objs:
         r["status"] = "accepted"; accepted[o["name"]] = (sam_in, S)
         Image.fromarray((cv2.GaussianBlur(sam_in.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
         sheet[sam_in] = (sheet[sam_in] * 0.45 + np.array((0, 200, 0)[::-1]) * 0.55).astype(np.uint8)
-    elif a.sil and ssz > 150:
+    elif a.sil and ssz > 150 and XR[o["name"]]["r0"] >= 1.5 and XR[o["name"]]["r0"] >= 0.7 * XR[o["name"]]["rbest"]:
         # the painting passed the layout check, so the blockout silhouette is the object; slightly closed and feathered
         sm = cv2.morphologyEx(S.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
         r["status"] = "accepted"; r["shape"] = "silhouette"; accepted[o["name"]] = (sm, S)
@@ -119,6 +140,7 @@ for o in objs:
         elif r["iou_sam_sil"] < a.keep: why.append("SAM mask is not where the blockout put the object")
         if not 0.4 <= r["area_ratio"] <= 2.5 and r["sam_px"]: why.append("SAM mask size is off")
         if r["iou_sam_depth"] < a.agree: why.append("SAM and depth disagree")
+        if a.sil and XR[o["name"]]["r0"] < 1.5 or a.sil and XR[o["name"]]["r0"] < 0.7 * XR[o["name"]]["rbest"]: why.append("painting has no edge along the blockout outline (drifted or left out)")
         r["why"] = "; ".join(why)
         ys_, xs_ = np.where(ring); x0, x1, y0, y1 = xs_.min(), xs_.max() + 1, ys_.min(), ys_.max() + 1
         cut = img[y0:y1, x0:x1].copy(); cv2.drawContours(cut, cv2.findContours(S[y0:y1, x0:x1].astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], -1, (0, 0, 255), 1)
