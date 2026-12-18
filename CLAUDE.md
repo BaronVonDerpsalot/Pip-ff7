@@ -22,6 +22,7 @@ The owner's personal names are fine in content: the board, docs, in-jokes and in
 Whoever plans or coordinates (each account's claude.ai Project, coordinator or Cowork) also follows `docs/planning.md`, which holds the rules for models, where work runs, grouping, reporting and `/reflect`, and the exact instructions every account carries.
 
 ## Read first
+0. Run `/pickup` (`.claude/skills/pickup/SKILL.md`; in a claude.ai Project, follow it by hand): what's in flight, this account's Handoff inbox and whether its instructions are current. Again whenever the user hops accounts.
 1. `docs/BRIEF.md`: what the game is and what the slice is.
 2. The board (link in the README): what is active and who owns what.
 3. The recipe in `docs/recipes/` for whatever you are about to touch.
@@ -39,13 +40,14 @@ If you are about to write a fact that already lives somewhere, link to it instea
 - One board: every open issue lives in the Linear project "Pip FF7", whose board is grouped by milestone (DECISIONS, 2026-12-11). Milestones M8 to M15 and the side track are that project's milestones, in order. A milestone's description holds its "Done when", which the user can check by looking or playing, and the milestones it needs. Its last issue is a ◆ sign-off owned by User. The Later sections and the Parking lot are Area labels on issues with no milestone.
 - One milestone is active at a time: the first unfinished one. Only its issues and the side track's are Todo; work only on those. Future milestones hold Backlog issues as a plan, not to be developed; when a milestone becomes active, its issues are split and set Todo.
 - An issue is one outcome. Its owner is its Owner label: User, Planning, Code, Cowork or Antigravity. Say what it's blocked by in its description.
-- Before starting an issue, check nobody has claimed it, then set it In Progress and comment `Claimed — <agent>`. Never start without the claim: the other accounts' agents can't see your chat. When done, comment what you did and what you saw, then set it Done.
+- Before starting an issue, check nobody has claimed it, then set it In Progress and comment `Claimed — <agent> (account <letter>, thread "<title>")`, so the user knows which app holds the chat. Never start without the claim: the other accounts' agents can't see your chat. While it's in progress, keep one baton comment on it (`docs/handover/TEMPLATE.md`), edited in place as each step finishes. A claim with no baton or comment for 12 hours has lapsed: any account may pick the issue up after reading what's there. When done, comment what you did and what you saw, then set it Done.
 - Name the issue in the work: put its id (e.g. `THE-12`) in the branch name or PR title, and `Fixes THE-12` in the PR body when merging should close it. Linear's GitHub link then shows the PR on the issue.
 - Blocked on a person: comment the question and swap the Owner label to User.
+- Need something from another account: a Handoff issue with the label `For <letter>` (`docs/planning.md`, "Asking another account"). The user pastes at most one line across, never prompts.
 - Work outside the active milestone: one Backlog issue in the Pip FF7 project, on the future milestone it belongs to, or with no milestone and the nearest Area label if it fits none. Don't develop it. Unsorted ideas and small things the active milestone might want: Area label Parking lot. Then carry on.
 - One side track may run beside the active milestone: a named piece of work the user pulls from a Later area, as a milestone named "Side track: …" with a "Done when". It never gates a milestone. Pulling work in needs the user's yes and a `DECISIONS.md` line. When it closes, its open issues go back to no milestone, in Backlog, with their Area label.
 - A milestone is finished only when the user has closed its ◆ sign-off issue, after seeing its "Done when". Before that, run `/housekeeping`. Then the next milestone becomes active and its issues are set Todo.
-- Sign every comment with the agent, e.g. `— Code`, `— Planning`. No account name: commits carry a `Claude-Session:` link, which opens only from the account that made them.
+- Sign every comment with the agent and the account letter, e.g. `— Code, A`. Each account's letter (A, B or C) is in its instructions' local line. No account or owner name: commits carry a `Claude-Session:` link, which opens only from the account that made them.
 
 ## Staying on course
 - Asked for something outside the active milestone and the side track: say so once and ask whether to file it in a Later section, pull it into the side track, or swap the milestone. Then do what the user chooses.
@@ -56,12 +58,15 @@ You ran it, looked at the result, and said on the issue what you saw. For game w
 
 ## Commits
 - Pull before you start. Commit and push when an issue's work is done, before setting it Done.
-- Work goes straight to main, with no waiting for review. A session working on its own branch, as cloud threads do, merges it into main itself (one squashed commit, or squash-merge its PR) once the game imports clean and a probe of what changed runs clean; in the cloud, see "cloud threads can get Godot from GitHub" in `recipes/godot.md`. The user pulls main and plays, and anything he doesn't like is reverted on his say-so. Merging isn't Done: an issue he has to judge by eye or feel still goes to him.
-- If the import or the probe fails and you can't fix it, open a draft PR instead and tell the user in one line that it's there and why. Never leave a draft without telling him.
+- Work goes straight to main, with no waiting for review, from every Claude account alike. A session working on its own branch, as cloud threads do, merges it into main itself (one squashed commit, or squash-merge its PR) once the game imports clean and a probe of what changed runs clean; in the cloud, see "cloud threads can get Godot from GitHub" in `recipes/godot.md`. The user pulls main and plays, and anything he doesn't like is reverted on his say-so. Merging isn't Done: an issue he has to judge by eye or feel is merged first, then still goes to him.
+- Merge at once, with no Godot probe: changes only under `docs/` (plans, recipes, backups, handover notes). Merge when its own test or check passes: changes only to tools the game doesn't load (`tools/`, `.claude/`). Any session may merge another account's PR under these same rules; only Antigravity's drafts wait for the user (`docs/plans/antigravity-offload.md`).
+- Build from main. If a job must build on unmerged work, its PR says "supersedes #n" and closes #n when it merges. Never leave a stack across sessions.
+- If the import or the probe fails and you can't fix it, open a draft PR instead, say why in the issue's baton, and tell the user in one line. Never leave a draft without telling him.
+- Artifacts follow main: after a merge that touches an artifact's source, its home account republishes it (`recipes/board-and-tools.md`, "Artifacts").
 - High-stakes changes wait for the user's explicit yes before they reach main: Pip's Blender rig, LFS assets, rewriting `docs/DECISIONS.md` or the board, and deleting branches or files (beyond files the change itself replaces).
 - One outcome per commit, and the message says the outcome. A DECISIONS line goes in with the doc it changes, never with unrelated work.
 - Stage files by name after checking `git status`. Never `git add -A` or `git add .`.
-- Nothing is left uncommitted at the end of a session: commit it, or say on the issue what's left and why.
+- Nothing is left uncommitted at the end of a session: commit it, or say in the issue's baton what's left and why. Scratch scripts live in the repo (a `scratch/` folder beside the tool), never only in `/home/user` or `/tmp`.
 
 ## Money
 - Cost out any paid job (RunPod time, Meshy credits, anything billed) before spending, and pause and ask if it heads past the agreed cap. RunPod pods always run under the watchdog and kill switch (`recipes/runpod-killswitch.md`). Meshy: only the new account, through the official connector (`ONBOARDING.md`, "Meshy").
