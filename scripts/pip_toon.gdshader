@@ -107,6 +107,9 @@ uniform float body_height = 1.0;
 // a final grade (saturation, lift).
 uniform float band_soft = 0.0;
 uniform float tex_sat = 1.0;
+// Hue turn in turns (0 to 1) and a brightness multiplier on the base texture, for variants of one body (creature kit).
+uniform float hue_turn = 0.0;
+uniform float tex_bright = 1.0;
 uniform float flatten = 0.0;
 uniform vec3 flat_centre = vec3(0.0, 0.5, 0.0);
 uniform float rim = 0.0;
@@ -246,6 +249,16 @@ void fragment() {
 		if (tex_sat != 1.0) {
 			tex = mix(vec3(luma(tex)), tex, tex_sat);
 		}
+		if (hue_turn != 0.0) {
+			// Rotate the colour round the grey axis (keeps brightness roughly, moves the hue).
+			float a = hue_turn * 6.2831853;
+			float c = cos(a);
+			float sn = sin(a);
+			vec3 k = vec3(0.57735);
+			tex = tex * c + cross(k, tex) * sn + k * dot(k, tex) * (1.0 - c);
+			tex = max(tex, vec3(0.0));
+		}
+		tex *= tex_bright;
 		col *= area_mode > 0 && !on_eye() ? tint_areas(tex, UV) : tex;
 	}
 	vec3 shade_n = normalize(NORMAL);

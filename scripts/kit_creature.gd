@@ -71,6 +71,21 @@ const CROWN_SINK := 0.0
 	set(v):
 		skin = v
 		_queue_build()
+## Turns the skin's hue (0 to 1 is once round the colour wheel; 0 keeps it), and a brightness on top, so one body
+## makes a green villager, a rust one and a blue one. Cheaper and kinder than a tint, which only darkens.
+@export_range(0.0, 1.0, 0.005) var hue_turn := 0.0:
+	set(v):
+		hue_turn = v
+		_queue_build()
+@export_range(0.4, 1.6, 0.01) var brightness := 1.0:
+	set(v):
+		brightness = v
+		_queue_build()
+## How strong the skin's colour is (1 as painted, above it richer, below it greyer).
+@export_range(0.2, 2.0, 0.01) var saturation := 1.0:
+	set(v):
+		saturation = v
+		_queue_build()
 ## Multiplied over the skin.
 @export var tint := Color.WHITE:
 	set(v):
@@ -120,6 +135,10 @@ const CROWN_SINK := 0.0
 @export_range(0.6, 1.6, 0.01) var head := 1.0
 @export_range(0.6, 1.6, 0.01) var belly := 1.0
 @export_range(0.6, 1.6, 0.01) var arms := 1.0
+## Any other bone's scale, for the really strange bodies: bone name to Vector3 (x across, y along the bone, z
+## front to back). A "*" in front stands for both sides ("*UpLeg": both thighs). A bone's scale carries down to
+## the bones under it, so a long "*Arm" is a long arm, hand and all. Extreme values are fine: that's the point.
+@export var bone_scales: Dictionary = {}
 ## Raised off the ground, in Pips (hovering fairies and fireflies).
 @export_range(0.0, 3.0, 0.01) var lift := 0.0:
 	set(v):
@@ -435,6 +454,13 @@ func _pose_builds() -> void:
 	_scale_bone("Spine01", Vector3(belly, 1.0, belly))
 	_scale_bone("LeftArm", Vector3(1.0, arms, 1.0))
 	_scale_bone("RightArm", Vector3(1.0, arms, 1.0))
+	for key: String in bone_scales:
+		var v: Vector3 = bone_scales[key]
+		if key.begins_with("*"):
+			_scale_bone("Left" + key.substr(1), v)
+			_scale_bone("Right" + key.substr(1), v)
+		else:
+			_scale_bone(key, v)
 
 
 func _scale_bone(bone: String, s: Vector3) -> void:
@@ -474,6 +500,10 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 					mat.set_shader_parameter("swirl_ink", swirl_colour)
 					mat.set_shader_parameter("swirl_paper", Color.WHITE)
 			mat.set_shader_parameter("inflate", inflate)
+			if body:
+				mat.set_shader_parameter("hue_turn", hue_turn)
+				mat.set_shader_parameter("tex_bright", brightness)
+				mat.set_shader_parameter("tex_sat", saturation)
 			if not body:
 				# Props: blur and flatten their fine texture detail toward the bodies' paint (pip_toon.gdshader).
 				mat.set_shader_parameter("tex_soften", PROP_SOFTEN)
