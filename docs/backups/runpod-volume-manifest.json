@@ -1,9 +1,9 @@
 {
- "pod": "3u8pss1hxkvu85",
- "written": "2026-12-18 07:24 UTC",
+ "pod": "kau1trw1z5oblz",
+ "written": "2026-12-18 23:30 UTC",
  "source": "jupyter listing",
- "files": 1300,
- "total_bytes": 23103438489,
+ "files": 1307,
+ "total_bytes": 38306895589,
  "list": [
   {
    "path": "boardwalk_bg.jpg",
@@ -4716,6 +4716,11 @@
    "modified": "2026-11-30T14:36:56Z"
   },
   {
+   "path": "runpod-slim/ComfyUI/models/background_removal/birefnet.safetensors",
+   "size": 444473596,
+   "modified": "2026-12-18T19:21:56Z"
+  },
+  {
    "path": "runpod-slim/ComfyUI/models/background_removal/put_background_removal_models_here",
    "size": 0,
    "modified": "2026-11-30T14:36:56Z"
@@ -4724,6 +4729,11 @@
    "path": "runpod-slim/ComfyUI/models/clip/put_clip_or_text_encoder_models_here",
    "size": 0,
    "modified": "2026-11-30T14:36:56Z"
+  },
+  {
+   "path": "runpod-slim/ComfyUI/models/clip_vision/dino_v3_L_naf_fp32.safetensors",
+   "size": 1215214176,
+   "modified": "2026-12-18T19:21:52Z"
   },
   {
    "path": "runpod-slim/ComfyUI/models/clip_vision/put_clip_vision_models_here",
@@ -4821,9 +4831,19 @@
    "modified": "2026-12-09T16:17:26Z"
   },
   {
+   "path": "runpod-slim/ComfyUI/models/diffusion_models/pixal3d_int8_convrot.safetensors",
+   "size": 5584555824,
+   "modified": "2026-12-18T19:22:47Z"
+  },
+  {
    "path": "runpod-slim/ComfyUI/models/diffusion_models/put_diffusion_model_files_here",
    "size": 0,
    "modified": "2026-11-30T14:36:56Z"
+  },
+  {
+   "path": "runpod-slim/ComfyUI/models/diffusion_models/trellis_2_int8_convrot.safetensors",
+   "size": 5253048192,
+   "modified": "2026-12-18T19:21:25Z"
   },
   {
    "path": "runpod-slim/ComfyUI/models/embeddings/put_embeddings_or_textual_inversion_concepts_here",
@@ -4834,6 +4854,11 @@
    "path": "runpod-slim/ComfyUI/models/frame_interpolation/put_frame_interpolation_models_here",
    "size": 0,
    "modified": "2026-11-30T14:36:56Z"
+  },
+  {
+   "path": "runpod-slim/ComfyUI/models/geometry_estimation/moge_2_vitl_normal_fp16.safetensors",
+   "size": 661859924,
+   "modified": "2026-12-18T19:22:02Z"
   },
   {
    "path": "runpod-slim/ComfyUI/models/geometry_estimation/put_geometry_estimation_models_here",
@@ -4939,6 +4964,16 @@
    "path": "runpod-slim/ComfyUI/models/vae/put_vae_here",
    "size": 0,
    "modified": "2026-11-30T14:36:56Z"
+  },
+  {
+   "path": "runpod-slim/ComfyUI/models/vae/trellis_2_shape_vae_bf16.safetensors",
+   "size": 1095844024,
+   "modified": "2026-12-18T19:21:34Z"
+  },
+  {
+   "path": "runpod-slim/ComfyUI/models/vae/trellis_2_texture_vae_bf16.safetensors",
+   "size": 948461364,
+   "modified": "2026-12-18T19:21:42Z"
   },
   {
    "path": "runpod-slim/ComfyUI/models/vae_approx/put_taesd_encoder_pth_and_taesd_decoder_pth_here",
