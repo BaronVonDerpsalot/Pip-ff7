@@ -8,7 +8,9 @@
 It prints a summary for a session to read instead of raw API output. It never writes anything
 and never stores status: the board stays the only home for status (CLAUDE.md).
 
-GitHub goes through `gh api` (cloud threads and the PC both have it). Linear is tried at
+GitHub goes through `gh api` (cloud threads and the PC both have it). If that fails (a 403 when the
+account's GitHub isn't linked, or no `gh` at all), it falls back to unauthenticated reads of
+api.github.com: the repo is public, so that works, at 60 calls an hour per address. Linear is tried at
 api.linear.app with LINEAR_API_KEY if set, or with the key the cloud proxy injects; if neither
 works, it says so and the /pickup skill reads Linear through the connector instead.
 """
@@ -34,11 +36,34 @@ TOOL_PREFIXES = ("tools/", ".claude/", ".github/")
 HIGH_STAKES = (".blend", ".ogv")
 
 
+def _public(path: str):
+    """Unauthenticated read of api.github.com (the repo is public; 60 calls an hour)."""
+    req = urllib.request.Request("https://api.github.com/" + path.lstrip("/"),
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "pip-ff7-inflight"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode() or "null")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"public api.github.com {path} failed: HTTP {e.code}"
+                           + (" (rate limit: 60 calls an hour)" if e.code in (403, 429) else "")) from e
+
+
+_USE_PUBLIC = False
+
+
 def gh(path: str):
-    out = subprocess.run(["gh", "api", path], capture_output=True, text=True, timeout=60)
-    if out.returncode != 0:
-        raise RuntimeError(out.stderr.strip() or f"gh api {path} failed")
-    return json.loads(out.stdout or "null")
+    global _USE_PUBLIC
+    if not _USE_PUBLIC:
+        try:
+            out = subprocess.run(["gh", "api", path], capture_output=True, text=True, timeout=60)
+            if out.returncode == 0:
+                return json.loads(out.stdout or "null")
+            err = out.stderr.strip() or f"gh api {path} failed"
+        except FileNotFoundError:
+            err = "gh not installed"
+        _USE_PUBLIC = True
+        print(f"(gh api failed: {err[:120]}. Falling back to unauthenticated api.github.com for the rest of this run.)", file=sys.stderr)
+    return _public(path)
 
 
 def gh_all(path: str, cap: int = 10):
