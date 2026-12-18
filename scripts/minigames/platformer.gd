@@ -9,8 +9,10 @@ extends Node3D
 ## Not part of the game: open scenes/minigames/pip_platformer.tscn and run it (F6), or pick it in the debug
 ## menu's Scenes page.
 ## Controls: move_left/move_right run; talk (pad A, Space, Enter) jumps (hold it for a higher jump, which also
-## restarts after a win); fart (pad X, Q) is one extra jump in the air, with the sound. The phone's Talk and Fart
-## buttons already work. No new input action: a dedicated jump action wants the editor, and is a later step.
+## restarts after a win); fart (pad X, Q) lets out a green cloud behind him that kills walkers it reaches (it costs
+## gas from a GasMeter that refills, so it can't be spammed) and, in the air, is also one extra jump, with the
+## sound. The phone's Talk and Fart buttons already work. No new input action: a dedicated jump action wants the
+## editor, and is a later step.
 
 const KENNEY := "res://assets/minigames/platformer/kenney/"
 const BACKDROP := preload("res://assets/screens/marsh_wide/marsh_wide_bg.jpg")
@@ -45,6 +47,12 @@ const WALKER_SPEED := 1.8
 ## How far a walker strays from where it started, in cells.
 const WALKER_RANGE := 4.0
 const KILL_Y := -4.0
+## Fart attack: gas cost (of 100), how fast gas refills per second, the cloud's size in cells and how long it lasts.
+const FART_COST := 34.0
+const GAS_REFILL := 22.0
+const CLOUD_WIDTH := 3.2
+const CLOUD_HEIGHT := 2.2
+const CLOUD_TIME := 0.55
 
 # Camera: a narrow perspective view straight along -Z, a little above Pip.
 const CAM_DISTANCE := 20.0
@@ -102,6 +110,9 @@ var _flag: Node3D
 var _sounds: Dictionary = {}
 var _fart_player: AudioStreamPlayer
 var _state_time := 0.0
+var _restarting := false
+var gas: GasMeter
+var _clouds: Array[Dictionary] = []  # {node, rect, age}
 
 
 func _ready() -> void:
@@ -120,6 +131,8 @@ func _ready() -> void:
 	_fart_player = AudioStreamPlayer.new()
 	_fart_player.stream = FART_SOUND
 	add_child(_fart_player)
+	gas = GasMeter.new()
+	gas.refill_per_second = GAS_REFILL
 	var start := level.start_cell()
 	pos = Vector2(start.x + 0.5, start.y)
 	_cam_pos = Vector2(pos.x, pos.y)
@@ -337,7 +350,7 @@ func _build_hud() -> void:
 	_big.add_theme_constant_override("outline_size", 16)
 	layer.add_child(_big)
 	var help := Label.new()
-	help.text = "Run: stick or arrows    Jump: A or Space (hold for higher)    Fart: X or Q (one more jump in the air)"
+	help.text = "Run: stick or arrows    Jump: A or Space (hold for higher)    Fart: X or Q (kills walkers behind you, costs gas; one more jump in the air)"
 	help.position = Vector2(40, 1010)
 	help.add_theme_font_size_override("font_size", 30)
 	help.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.15))
@@ -347,7 +360,7 @@ func _build_hud() -> void:
 
 func _refresh_hud() -> void:
 	var title := str(level.meta.get("title", "Level"))
-	_label.text = "%s      Coins %d / %d      %.1f s" % [title, coins, coins_total, time_played]
+	_label.text = "%s      Coins %d / %d      Gas %d      %.1f s" % [title, coins, coins_total, roundi(gas.gas), time_played]
 
 
 # --- play ------------------------------------------------------------------------------------------------
@@ -355,8 +368,11 @@ func _refresh_hud() -> void:
 func _physics_process(delta: float) -> void:
 	if level == null:
 		return
+	if _restarting:
+		return
 	delta = minf(delta, 1.0 / 30.0)
 	_state_time += delta
+	gas.tick(delta)
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
 	match state:
 		State.PLAYING:
@@ -364,11 +380,14 @@ func _physics_process(delta: float) -> void:
 			step(delta, _read_input(delta))
 		State.DEAD:
 			if _state_time > 0.9:
-				get_tree().reload_current_scene()
+				_restart()
+				return
 		State.WON:
 			if _state_time > 1.0 and Input.is_action_just_pressed("talk"):
-				get_tree().reload_current_scene()
+				_restart()
+				return
 	_step_walkers(delta, state == State.PLAYING)
+	_step_clouds(delta)
 	_animate(delta)
 	_place_camera(delta)
 	_refresh_hud()
@@ -385,6 +404,13 @@ func _read_input(delta: float) -> Dictionary:
 		"jump_held": Input.is_action_pressed("talk"),
 		"fart_pressed": Input.is_action_just_pressed("fart"),
 	}
+
+
+## Reloads the scene. The rest of this tick must not run: the old scene leaves the tree at once and its viewport
+## is gone (this was the crash when Pip was hurt or died).
+func _restart() -> void:
+	_restarting = true
+	get_tree().reload_current_scene()
 
 
 ## One tick of Pip. Public so probes can drive it with fixed steps.
@@ -412,11 +438,19 @@ func step(delta: float, input: Dictionary) -> void:
 		grounded = false
 		_rig.scale = Vector3(0.75, 1.3, 1.0)
 		_play("jump")
-	elif input["fart_pressed"] and not grounded and _air_fart:
-		_air_fart = false
-		vel.y = FART_SPEED
-		_rig.scale = Vector3(0.8, 1.25, 1.0)
-		_fart_player.play()
+	elif input["fart_pressed"]:
+		var jumped := false
+		if not grounded and _air_fart:
+			_air_fart = false
+			vel.y = FART_SPEED
+			_rig.scale = Vector3(0.8, 1.25, 1.0)
+			jumped = true
+		# The cloud: out the back, so a jump fart blows it behind and below him.
+		if gas.spend(FART_COST):
+			_release_cloud()
+			jumped = true
+		if jumped:
+			_fart_player.play()
 
 	var gravity := GRAVITY
 	if vel.y < 0.0:
@@ -529,7 +563,60 @@ func _touch_things() -> void:
 				return
 
 
+## A green puff behind Pip that kills any walker inside its box.
+func _release_cloud() -> void:
+	var cx := pos.x - facing * 1.0
+	var rect := Rect2(cx - CLOUD_WIDTH * 0.5, pos.y - 0.4, CLOUD_WIDTH, CLOUD_HEIGHT)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 0.8, 0.25, 0.55)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var root := Node3D.new()
+	for i in 5:
+		var puff := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.55
+		mesh.height = 1.1
+		mesh.material = mat
+		puff.mesh = mesh
+		puff.position = Vector3(-facing * (0.1 + i * 0.28), 0.5 + (i % 2) * 0.35, 0.25 + (i % 3) * 0.1)
+		root.add_child(puff)
+	root.position = Vector3(pos.x, pos.y, 0.0)
+	add_child(root)
+	_clouds.append({"node": root, "rect": rect, "age": 0.0, "mat": mat, "from": pos.x})
+	for walker in _walkers:
+		if walker["alive"] and rect.has_point(Vector2(walker["pos"].x, walker["pos"].y + 0.4)):
+			_kill_walker(walker)
+
+
+func _kill_walker(walker: Dictionary) -> void:
+	walker["alive"] = false
+	var node := walker["node"] as Node3D
+	var tween := node.create_tween()
+	tween.tween_property(node, "scale", Vector3.ZERO, 0.3)
+	tween.tween_callback(node.hide)
+
+
+func _step_clouds(delta: float) -> void:
+	for cloud in _clouds.duplicate():
+		cloud["age"] += delta
+		var node := cloud["node"] as Node3D
+		var t: float = cloud["age"] / CLOUD_TIME
+		if t >= 1.0:
+			node.queue_free()
+			_clouds.erase(cloud)
+			continue
+		node.scale = Vector3.ONE * (1.0 + t * 1.4)
+		(cloud["mat"] as StandardMaterial3D).albedo_color.a = 0.55 * (1.0 - t)
+		# Walkers that wander into the cloud while it hangs there die too.
+		for walker in _walkers:
+			if walker["alive"] and (cloud["rect"] as Rect2).has_point(Vector2(walker["pos"].x, walker["pos"].y + 0.4)):
+				_kill_walker(walker)
+
+
 func _die(why: String) -> void:
+	if state != State.PLAYING:
+		return
 	death_reason = why
 	state = State.DEAD
 	_state_time = 0.0
