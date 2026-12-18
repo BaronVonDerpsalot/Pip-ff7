@@ -3,7 +3,7 @@
 Run ON the pod: python3 ui2api.py <template.json> <image_in_comfy_input> <save_prefix> [seed]
 Reads node definitions from the running ComfyUI (/object_info) so widget values map to the right inputs.
 TRELLIS.2 path only: the Trellis switch boolean is forced True."""
-import json, sys, time, urllib.request
+import json, sys, time, urllib.request, urllib.error
 URL = "http://127.0.0.1:18188"
 tpl, img, prefix = sys.argv[1], sys.argv[2], sys.argv[3]
 seed = int(sys.argv[4]) if len(sys.argv) > 4 else None
@@ -11,7 +11,10 @@ seed = int(sys.argv[4]) if len(sys.argv) > 4 else None
 def get(path, data=None):
     req = urllib.request.Request(URL + path, data=json.dumps(data).encode() if data is not None else None,
                                  headers={"Content-Type": "application/json", "User-Agent": "pip"})
-    return json.load(urllib.request.urlopen(req, timeout=300))
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=300))
+    except urllib.error.HTTPError as e:
+        print("HTTP", e.code, e.read().decode()[:3000], flush=True); raise
 
 info = get("/object_info")
 wf = json.load(open(tpl))
