@@ -16,7 +16,7 @@ Land > region > district > scene > shot (DECISIONS, 2026-12-16). Pip 2 is the la
 5. Christine only ever gets finished products. The user plays everything before that; nothing in progress goes to her.
 
 ## Delivery
-By Christmas 2026: the Prologue (the opening marsh, with the slice's villager moment) plus all of Wickwater, region 1, as a web build Christine plays. The later regions are unlocked for her in that build as each is finished. Each part she gets is finished, per principle 5 (DECISIONS, 2026-12-18).
+By Christmas 2026: the Prologue (the opening marsh, with the slice's villager moment) plus all of Wickwater, region 1, as a web build Christine plays. The later regions are unlocked for her in that build as each is finished. Each part she gets is finished, per principle 5 (DECISIONS, 2026-12-18). Both are built 3D-first: Wickwater is live 3D squares, and painted scenes are kept only for cinematics, interiors and hero shots, with the 10 painted Wickwater scenes already on main as the fallback (DECISIONS, 2026-12-18).
 
 ## The slice
 The slice is done when the user plays this from start to end, on the pad, on final art:

@@ -39,6 +39,7 @@ Creature mood: the baddies must genuinely look menacing, properly "Korean horror
 
 ### Where work runs
 - When the user is at the PC, Pip work runs there, in the `Pip-ff7` folder (setup: `ONBOARDING.md`, "Where threads run"). That needs his approval each time, so if the PC folder isn't reachable, work in the cloud and say so in one line.
+- Christmas is 3D-first (DECISIONS, 2026-12-18): Prologue and Wickwater are 3D squares. Don't start new painting-pipeline work (painting from blockouts, SAM masks, depth occlusion, hide-Pip shapes); those cards sit under the Area label "Pre-rendered (parked)". Painted scenes are for cinematics, interiors and hero shots only.
 - The game is PC first (DECISIONS, 2026-12-18). Renderer and shader tests run on the PC build first; phone and web checks come after and are a bonus.
 - The cloud is for when he's away and for PC-free jobs. Ziva (the Godot tool) is only reachable from Claude Code on the PC, with the Godot editor open.
 
