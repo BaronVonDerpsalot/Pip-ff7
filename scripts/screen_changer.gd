@@ -65,6 +65,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func go(path: String, entry: StringName, just_this := -1) -> void:
 	if busy:
 		return
+	if Release.blocked(path):  # a region this build keeps shut: the end card instead (Release)
+		EndCard.blocked_path = path
+		path = Release.END_CARD
+		entry = &""
 	busy = true
 	_pending_entry = entry
 	var here := get_tree().current_scene

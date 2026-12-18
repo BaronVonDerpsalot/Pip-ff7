@@ -1,0 +1,40 @@
+# The pre-game fakeout's lines (scripts/fakeout.gd; THE-88). Placeholder wording for the user to rewrite; nothing here is canon.
+# Format as lines/slice.txt. A line in (brackets) is narration, shown as a caption with no voice.
+
+== fk_recap
+(LAST TIME ON PIP...)
+(Wobbly footage. Pip goes through the game-show door. The door slams.)
+(GAME 2.)
+
+== fk_title
+Pip: Welcome to PIP 2! Bigger! Better! Leagues ahead of PIP 1!
+Pip: Lighting! Backgrounds! Actual shadows!
+Pip: You are going to be SO impressed.
+
+== fk_room1
+Pip: ...Why does it look like this?
+Pip: That's not a shadow, that's a smudge. Mike! MIKE! Did you do this?!
+Pip: Fine. Two doors. PIP 0.5 and PIP 2. Obviously the PIP 2 one.
+
+== fk_room1_wrong
+Pip: No, wrong door! I pressed RIGHT! Why is every direction LEFT?!
+
+== fk_room2
+Pip: Okay. That's better. That's... that's not better. Why am I square?
+Pip: PIP 0.25 or PIP 2. I'm going right. I am definitely going right.
+
+== fk_room2_wrong
+Pip: LEFT AGAIN?! MIKE!! I can hear you laughing!
+
+== fk_room3
+Pip: h-hello? bzzt. I can't feel my... colours.
+Pip: Mike. Blow. On. The. Cartridge.
+
+== fk_blow_stall
+Pip: It nearly worked! It's... no. It's not working.
+Pip: I'm going to have to help.
+
+== fk_blow_fixed
+(PFFFFFT.)
+Pip: ...That did it. That definitely did it.
+(PIP 2.)
