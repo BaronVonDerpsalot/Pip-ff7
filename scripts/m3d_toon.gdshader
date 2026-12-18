@@ -10,7 +10,7 @@ uniform sampler2D tex : source_color, filter_nearest, repeat_enable, hint_defaul
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
 uniform vec4 colour : source_color = vec4(1.0);
 uniform bool use_tex = false;
-// 0 plain, 1 cobble, 2 grass, 3 dirt, 4 roof tiles, 5 plaster and beams, 6 water, 7 planks, 8 painted ground texture
+// 0 plain, 1 cobble, 2 grass, 3 dirt, 4 roof tiles, 5 plaster and beams, 6 water, 7 planks, 8 painted ground texture, 9 painted ground texture without visible repeats
 uniform int kind = 0;
 uniform vec4 colour_b : source_color = vec4(0.8, 0.8, 0.8, 1.0);
 uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
@@ -90,6 +90,13 @@ void fragment() {
 		c = mix(colour.rgb, colour_b.rgb, smoothstep(0.45, 0.7, w));
 	} else if (kind == 8) {
 		c = texture(ground_tex, wpos.xz / pattern).rgb * colour.rgb;
+	} else if (kind == 9) {
+		// THE-181: the same painted tile twice, the second turned and at another scale, mixed by slow noise, so a big
+		// field of grass or dirt doesn't show the tile repeating.
+		vec2 p = wpos.xz / pattern;
+		vec2 q = mat2(vec2(0.87, 0.5), vec2(-0.5, 0.87)) * p * 0.63 + vec2(0.37, 0.61);
+		float k = smoothstep(0.3, 0.7, vnoise(wpos.xz * 0.11) * 0.65 + vnoise(wpos.xz * 0.37) * 0.35);
+		c = mix(texture(ground_tex, p).rgb, texture(ground_tex, q).rgb, k) * colour.rgb;
 	} else if (kind == 7) {
 		float plank = floor(wpos.x * 3.0 + wpos.z * 3.0);
 		c = colour.rgb * (0.88 + 0.2 * h21(vec2(plank, 1.0)));

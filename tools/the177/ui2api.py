@@ -4,7 +4,7 @@ Run ON the pod: python3 ui2api.py <template.json> <image_in_comfy_input> <save_p
 Reads node definitions from the running ComfyUI (/object_info) so widget values map to the right inputs.
 Env: FACES (decimate target, 20000), TEX (texture size, 2048), REMESH (remesh resolution, template 768), PIXAL=1 (Pixal3D instead of TRELLIS.2)."""
 import json, os, sys, time, urllib.request, urllib.error
-URL = "http://127.0.0.1:18188"
+URL = os.environ.get("COMFY_URL", "http://127.0.0.1:18188")  # COMFY_URL: run it from outside the pod through the proxy (THE-182)
 tpl, img, prefix = sys.argv[1], sys.argv[2], sys.argv[3]
 seed = int(sys.argv[4]) if len(sys.argv) > 4 else None
 
