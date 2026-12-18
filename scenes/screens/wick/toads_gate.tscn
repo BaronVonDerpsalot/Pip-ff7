@@ -5,14 +5,22 @@
 [ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/bg.jpg" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
 [ext_resource type="Script" path="res://scripts/occluder.gd" id="occ"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_bush_3.png" id="t0"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_1.png" id="t1"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_3.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_block_1.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_bush_1.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_bush_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_bush_3.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_fence_1.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_fence_2.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_fence_4.png" id="t6"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_fence_5.png" id="t7"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_1.png" id="t8"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_2.png" id="t9"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/toads_gate/occ_house_3.png" id="t10"]
 
 [node name="toads_gate" type="Node2D"]
 script = ExtResource("1_screen")
-far_y = 318.5
-far_height = 47.1
+far_y = 325.5
+far_height = 48.2
 near_y = 1075.1
 near_height = 128.8
 camera_elevation = 24
@@ -26,32 +34,80 @@ centered = false
 y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
-position = Vector2(627, 665)
+position = Vector2(1023, 402)
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
 
+[node name="Occ_block_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(771, 335)
+texture = ExtResource("t0")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_bush_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(577, 494)
+texture = ExtResource("t1")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_bush_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(623, 419)
+texture = ExtResource("t2")
+centered = false
+script = ExtResource("occ")
+
 [node name="Occ_bush_3" type="Sprite2D" parent="Overhead"]
 position = Vector2(633, 586)
-texture = ExtResource("t0")
+texture = ExtResource("t3")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_fence_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(1526, 522)
+texture = ExtResource("t4")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_fence_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(1688, 661)
+texture = ExtResource("t5")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_fence_4" type="Sprite2D" parent="Overhead"]
+position = Vector2(1580, 690)
+texture = ExtResource("t6")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_fence_5" type="Sprite2D" parent="Overhead"]
+position = Vector2(1264, 441)
+texture = ExtResource("t7")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_1" type="Sprite2D" parent="Overhead"]
 position = Vector2(0, 82)
-texture = ExtResource("t1")
+texture = ExtResource("t8")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_house_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(27, 0)
+texture = ExtResource("t9")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_3" type="Sprite2D" parent="Overhead"]
 position = Vector2(1069, 58)
-texture = ExtResource("t2")
+texture = ExtResource("t10")
 centered = false
 script = ExtResource("occ")
 
 [node name="WalkArea" type="Polygon2D" parent="."]
 visible = false
-polygon = PackedVector2Array(290, 1079, 393, 1079, 320, 1031, 419, 956, 494, 997, 400, 1079, 1543, 1079, 1544, 1018, 1594, 1032, 1601, 1031, 1596, 938, 1593, 934, 1544, 922, 1540, 901, 1541, 858, 1586, 868, 1589, 852, 1584, 800, 1539, 789, 1539, 745, 1576, 750, 1591, 685, 1597, 681, 1526, 612, 1509, 612, 1454, 588, 1479, 578, 1479, 574, 1413, 548, 1379, 558, 1333, 539, 1354, 530, 1356, 526, 1304, 506, 1270, 513, 1233, 498, 1234, 494, 1257, 488, 1263, 435, 1091, 354, 1061, 349, 1009, 236, 890, 236, 880, 345, 877, 350, 864, 353, 851, 363, 966, 328, 987, 328, 1026, 336, 1021, 557, 1051, 567, 837, 695, 827, 696, 804, 724, 786, 735, 751, 748, 713, 755, 673, 755, 643, 750, 601, 821, 673, 849, 603, 908, 530, 875, 601, 821, 643, 750, 623, 741, 604, 726, 599, 714, 600, 696, 607, 683, 633, 662, 631, 634, 644, 622, 609, 622, 583, 616, 569, 609, 557, 596, 561, 572, 539, 571, 427, 737, 410, 755, 410, 762, 431, 764)
+polygon = PackedVector2Array(290, 1079, 393, 1079, 320, 1031, 419, 956, 494, 997, 400, 1079, 1543, 1079, 1544, 1018, 1604, 1035, 1609, 1032, 1601, 937, 1544, 922, 1540, 901, 1540, 859, 1593, 869, 1594, 847, 1590, 802, 1539, 789, 1539, 745, 1581, 751, 1597, 690, 1603, 686, 1526, 612, 1509, 612, 1454, 588, 1474, 579, 1473, 575, 1411, 550, 1379, 558, 1333, 539, 1354, 527, 1300, 506, 1270, 513, 1233, 498, 1234, 494, 1264, 485, 1269, 437, 1091, 354, 1061, 349, 1009, 236, 890, 236, 879, 349, 864, 353, 819, 381, 971, 333, 1019, 340, 1016, 555, 1051, 567, 837, 695, 827, 696, 804, 724, 786, 735, 751, 748, 713, 755, 673, 755, 643, 750, 601, 821, 673, 849, 603, 908, 530, 875, 601, 821, 643, 750, 623, 741, 604, 726, 599, 714, 600, 696, 607, 683, 633, 662, 631, 634, 644, 622, 609, 622, 583, 616, 569, 609, 557, 596, 561, 572, 539, 571, 427, 737, 410, 755, 410, 762, 431, 764)
 
 [node name="Exits" type="Node2D" parent="."]
 

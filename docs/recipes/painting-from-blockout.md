@@ -110,3 +110,6 @@ Ten passing scenes (Bandstand Green, Dumpling Stand, Festival Way, Hall Square, 
 
 ### Stripping signatures, sign lettering and people (2026-12-18)
 Run `tools/strip/` on every painting before occlusion: `strip-painting.md`. It found 2 signatures, 22 scenes with people and 22 with fake lettering in the 72 Wickwater paintings. Wording in the prompt is only a nudge (FLUX.1-dev has no real negative; true CFG changed the look and didn't help).
+
+### Blockout silhouettes as shapes (2026-12-18, THE-161)
+The user looked at the flagged (red) outlines and judged them correct occluders. `paint_test/check.py --sil` now uses the blockout silhouette (closed 5 px, feathered 1 px) as the shape of any object SAM and depth could not confirm; the painting already passed the layout check. On the first ten scenes all 118 objects get a shape, and the probe on the rebuilt scenes shows 87 behind spots hiding a mean 21% of Pip (houses 26%, lamps 23%, stalls 39%, trees 69%; fences about 4% because Pip is taller than a fence) and 103 front spots hiding at most 14%, 0 script errors. Rebuild with `check.py --sil ...` then `build_screen.py`.

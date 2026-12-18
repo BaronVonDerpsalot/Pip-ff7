@@ -17,6 +17,7 @@ from index_decode import load_index
 ap = argparse.ArgumentParser()
 for n in ("spec", "render_dir", "painting", "da", "sam", "out"): ap.add_argument(n)
 ap.add_argument("--agree", type=float, default=0.6); ap.add_argument("--keep", type=float, default=0.35)
+ap.add_argument("--sil", action="store_true", help="use the blockout silhouette as the shape of objects SAM/depth could not confirm (THE-161: the user judged those outlines correct)")
 ap.add_argument("--pip-height", type=float, default=1.2); ap.add_argument("--pip-radius", type=float, default=0.35)
 a = ap.parse_args()
 os.makedirs(a.out + "/masks", exist_ok=True); os.makedirs(a.out + "/flagged", exist_ok=True)
@@ -106,6 +107,12 @@ for o in objs:
         r["status"] = "accepted"; accepted[o["name"]] = (sam_in, S)
         Image.fromarray((cv2.GaussianBlur(sam_in.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
         sheet[sam_in] = (sheet[sam_in] * 0.45 + np.array((0, 200, 0)[::-1]) * 0.55).astype(np.uint8)
+    elif a.sil and ssz > 150:
+        # the painting passed the layout check, so the blockout silhouette is the object; slightly closed and feathered
+        sm = cv2.morphologyEx(S.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
+        r["status"] = "accepted"; r["shape"] = "silhouette"; accepted[o["name"]] = (sm, S)
+        Image.fromarray((cv2.GaussianBlur(sm.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
+        sheet[sm] = (sheet[sm] * 0.45 + np.array((200, 120, 0)[::-1]) * 0.55).astype(np.uint8)
     else:
         r["status"] = "flagged"; why = []
         if r["sam_px"] == 0: why.append("SAM found nothing")
