@@ -227,6 +227,7 @@ func swap_creature(new_creature: String) -> void:
 ## Hands the kit creature's inspector options to its live model.
 func _kit_options(live: VillagerLive3D) -> void:
 	live.fit_height = height_factor * PIP_UNITS
+	live.creature_name = creature
 	if skin != "":
 		live.skin = load(skin) as Texture2D
 	live.tint = tint
