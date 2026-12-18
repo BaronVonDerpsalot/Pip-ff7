@@ -3,7 +3,7 @@
 Run ON the pod: python3 ui2api.py <template.json> <image_in_comfy_input> <save_prefix> [seed]
 Reads node definitions from the running ComfyUI (/object_info) so widget values map to the right inputs.
 TRELLIS.2 path only: the Trellis switch boolean is forced True."""
-import json, sys, time, urllib.request, urllib.error
+import json, os, sys, time, urllib.request, urllib.error
 URL = "http://127.0.0.1:18188"
 tpl, img, prefix = sys.argv[1], sys.argv[2], sys.argv[3]
 seed = int(sys.argv[4]) if len(sys.argv) > 4 else None
@@ -79,6 +79,10 @@ for nid, node in prompt.items():
         node["inputs"]["image"] = img
     if node["class_type"] == "Save3DAdvanced":
         node["inputs"]["filename_prefix"] = "3d/" + prefix
+    if node["class_type"] == "DecimateMesh":
+        node["inputs"]["target_face_count"] = int(os.environ.get("FACES", "20000"))
+    if node["class_type"] == "PrimitiveInt":
+        node["inputs"]["value"] = int(os.environ.get("TEX", "2048"))
     if seed is not None and node["class_type"] == "KSampler":
         node["inputs"]["seed"] = seed
 
