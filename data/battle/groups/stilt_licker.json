@@ -1,0 +1,7 @@
+{
+ "name": "Stilt-licker",
+ "foes": [
+  "stilt_licker"
+ ],
+ "can_run": true
+}

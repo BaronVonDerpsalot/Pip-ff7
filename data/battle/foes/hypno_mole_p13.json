@@ -1,0 +1,92 @@
+{
+ "name": "Hypnotised mole",
+ "tags": [
+  "villager"
+ ],
+ "hypnotised": true,
+ "look": {
+  "kit": "old_mole",
+  "swirl": true
+ },
+ "size": {
+  "height": 0.8,
+  "scale": 1.45,
+  "frame": 400
+ },
+ "hp": 83,
+ "atb": 3.04,
+ "atb_angry": 3.04,
+ "angry_at": 0.0,
+ "sleep_resist": 0.3,
+ "moves": [
+  {
+   "name": "Dig-in",
+   "hit": 0.9,
+   "weight": 4,
+   "kind": "lunge",
+   "clip": "slash",
+   "dmg": [
+    21,
+    27
+   ]
+  },
+  {
+   "name": "Dirt flick",
+   "hit": 0.95,
+   "weight": 3,
+   "kind": "spit",
+   "reach": 60,
+   "effect": "murky",
+   "chance": 0.7,
+   "dmg": [
+    10,
+    14
+   ]
+  },
+  {
+   "name": "Blank stare",
+   "hit": 1.0,
+   "weight": 1,
+   "kind": "cast",
+   "dmg": [
+    0,
+    0
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 53,
+  "pebbles": 21,
+  "drops": [
+   [
+    "berry",
+    1.0
+   ],
+   [
+    "berry",
+    0.6
+   ]
+  ],
+  "freed": {
+   "exp_scale": 1.5,
+   "items": [
+    "ice_lolly"
+   ],
+   "note": "The mole shakes soil out of its ears. \"Terribly sorry about the hole.\""
+  },
+  "beaten": {
+   "exp_scale": 0.5,
+   "note": "The mole wakes up sore and confused. Pip feels a bit rotten about it."
+  }
+ },
+ "intro": "A mole lurches out of a molehill. Its eyes are swirling!",
+ "freed_line": "The mole blinks. \"…Was I digging? I was digging.\"",
+ "blurb": "A gardener under the murk's spell. A big enough smell might snap it out.",
+ "generated": {
+  "archetype": "hypno_mole",
+  "par": 13,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

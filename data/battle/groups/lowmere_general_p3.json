@@ -1,0 +1,22 @@
+{
+ "name": "The general: the vines",
+ "foes": [
+  "the_general_vined_p14",
+  "murk_brute_p14"
+ ],
+ "can_run": false,
+ "backdrop": "hub3",
+ "par": 14,
+ "kind": "set_piece",
+ "waypoint": "lowmere_general",
+ "scenes": [
+  "The Arena:c",
+  "The Arena:d2"
+ ],
+ "sets": [
+  "phase3_done",
+  "general_escaped"
+ ],
+ "set_piece": "the_general",
+ "phase": "vined"
+}

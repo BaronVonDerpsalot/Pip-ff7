@@ -1,0 +1,12 @@
+{
+ "name": "Wraith and licker",
+ "foes": [
+  "murk_wraith_p8",
+  "stilt_licker_p8"
+ ],
+ "can_run": true,
+ "par": 8,
+ "kind": "overworld",
+ "biome": "cypress_water",
+ "weight": 2
+}

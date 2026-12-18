@@ -1,0 +1,22 @@
+{
+ "name": "The general: the flooding basin",
+ "foes": [
+  "the_general_flooded_p14",
+  "murk_blob_p14"
+ ],
+ "can_run": false,
+ "backdrop": "hub3",
+ "par": 14,
+ "kind": "set_piece",
+ "waypoint": "lowmere_general",
+ "scenes": [
+  "The Arena:c",
+  "The Arena:c1"
+ ],
+ "sets": [
+  "phase2_done"
+ ],
+ "next_group": "lowmere_general_p3",
+ "set_piece": "the_general",
+ "phase": "flooded"
+}

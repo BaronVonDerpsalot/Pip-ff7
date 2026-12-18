@@ -1,0 +1,11 @@
+{
+ "name": "Choir",
+ "foes": [
+  "murk_wraith_choir_p14"
+ ],
+ "can_run": true,
+ "par": 14,
+ "kind": "overworld",
+ "biome": "dead_reed_slate",
+ "weight": 2
+}

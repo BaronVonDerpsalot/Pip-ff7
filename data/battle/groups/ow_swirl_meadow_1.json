@@ -1,0 +1,13 @@
+{
+ "name": "Swirled crowd",
+ "foes": [
+  "hypno_frog_p13",
+  "hypno_mole_p13",
+  "hypno_frog_p13"
+ ],
+ "can_run": true,
+ "par": 13,
+ "kind": "overworld",
+ "biome": "swirl_meadow",
+ "weight": 3
+}

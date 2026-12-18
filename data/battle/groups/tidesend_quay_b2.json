@@ -1,0 +1,21 @@
+{
+ "name": "Bell Tower Quay, the bell rope",
+ "foes": [
+  "stilt_licker_p8",
+  "stilt_licker_p8",
+  "murk_blob_small_p8"
+ ],
+ "can_run": true,
+ "backdrop": "hub2",
+ "par": 8,
+ "kind": "monster_tail",
+ "waypoint": "tidesend_tail",
+ "scenes": [
+  "Bell Tower Quay:b2"
+ ],
+ "tail": "bell_tower_quay",
+ "item": "bell_clapper_rope",
+ "sets": [
+  "lickers_cleared"
+ ]
+}

@@ -73,6 +73,14 @@ for ob in sorted({b.get("obj") for b in boxes.values() if b.get("obj")}):
     objs.append(dict(kind=boxes[oid_of[ks[0]]]["case"], S=S, name=ob))
 def iou(m1, m2):
     u = (m1 | m2).sum(); return float((m1 & m2).sum() / u) if u else 0.0
+# Rows of joined houses come back from SAM 3 as one mask. Give every pixel to the nearest object of the same kind (a distance transform
+# per object), so each object only keeps its own share of a merged mask (THE-161, 2026-12-18).
+owner = {}
+for kind in {o["kind"] for o in objs}:
+    group = [o for o in objs if o["kind"] == kind]
+    dist = np.stack([cv2.distanceTransform((~o["S"]).astype(np.uint8), cv2.DIST_L2, 3) for o in group])
+    nearest = dist.argmin(0)
+    for i, o in enumerate(group): owner[o["name"]] = nearest == i
 report = []; flagged = []; sheet = img.copy(); accepted = {}
 for o in objs:
     S = o["S"]; ring = cv2.dilate(S.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
@@ -84,12 +92,14 @@ for o in objs:
         nn, lab = cv2.connectedComponents(km.astype(np.uint8))
         for i in range(1, nn):
             c = lab == i
-            if c.sum() >= 0.15 * H * W: continue                 # a component over 15% of the frame is a failed prompt (it grabbed the floor)
+            # a component over 15% of the frame is a failed prompt (it grabbed the floor), unless it sits on this object's own silhouette
+            # (a big near house can fill 20% of the frame: THE-161)
+            if c.sum() >= 0.15 * H * W and (c & S).sum() / max(1, S.sum()) < 0.6: continue
             if c.sum() > 120 and (c & ring).sum() / min(c.sum(), ring.sum()) > 0.5: sam |= c
     gap = 0.8 + 0.04 * s_g
     dep = (s_da < s_g - gap) & ring
     dep = cv2.morphologyEx(dep.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
-    sam_in = sam & ring
+    sam_in = sam & ring & owner[o["name"]]
     r = dict(object=o["name"], kind=o["kind"], silhouette_px=ssz, sam_px=int(sam_in.sum()), depth_px=int(dep.sum()),
              iou_sam_depth=round(iou(sam_in, dep), 2), iou_sam_sil=round(iou(sam_in, S), 2), area_ratio=round(float(sam_in.sum() / max(ssz, 1)), 2))
     if ((r["iou_sam_depth"] >= a.agree and r["iou_sam_sil"] >= a.keep or r["iou_sam_sil"] >= 0.55 and r["iou_sam_depth"] >= 0.35) and 0.4 <= r["area_ratio"] <= 2.5):

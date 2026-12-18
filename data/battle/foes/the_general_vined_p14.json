@@ -1,0 +1,87 @@
+{
+ "name": "The general (vines)",
+ "tags": [
+  "boss"
+ ],
+ "look": {
+  "model": "res://assets/creatures/general_dark/general_dark_live.glb"
+ },
+ "size": {
+  "height": 2.4,
+  "scale": 1.1,
+  "frame": 640
+ },
+ "hp": 171,
+ "atb": 3.59,
+ "atb_angry": 2.87,
+ "angry_at": 0.3,
+ "sleep_resist": 0.9,
+ "moves": [
+  {
+   "name": "Mace swing",
+   "hit": 0.88,
+   "weight": 4,
+   "kind": "lunge",
+   "reach": 200,
+   "big": true,
+   "dmg": [
+    18,
+    23
+   ]
+  },
+  {
+   "name": "Giant stomp",
+   "hit": 0.9,
+   "weight": 3,
+   "kind": "cast",
+   "big": true,
+   "dmg": [
+    11,
+    15
+   ]
+  },
+  {
+   "name": "Back to the line",
+   "hit": 1.0,
+   "weight": 2,
+   "kind": "cast",
+   "effect": "hypno",
+   "chance": 0.6,
+   "dmg": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Tear free",
+   "hit": 0.8,
+   "weight": 2,
+   "kind": "lunge",
+   "reach": 240,
+   "big": true,
+   "dmg": [
+    31,
+    40
+   ]
+  }
+ ],
+ "rewards": {
+  "exp": 55,
+  "pebbles": 22,
+  "drops": [
+   [
+    "knickerbocker_glory",
+    1.0
+   ]
+  ]
+ },
+ "intro": "The vines are climbing the pillars. The general rips the first one free and roars.",
+ "blurb": "Phase three: the vines. He escapes when this phase ends.",
+ "generated": {
+  "archetype": "the_general_vined",
+  "par": 14,
+  "hp_scale": 1.0,
+  "dmg_scale": 1.0,
+  "note": "Written by tools/battle_roster_build.py. Change scaling.json or archetypes.json, not this file."
+ }
+}

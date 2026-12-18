@@ -1,0 +1,16 @@
+{
+ "name": "Glasshouse Row, the first bay",
+ "foes": [
+  "overgrown_vine_thing_p11"
+ ],
+ "can_run": true,
+ "backdrop": "hub3",
+ "par": 11,
+ "kind": "monster_tail",
+ "waypoint": "tendwell_glass",
+ "scenes": [
+  "Glasshouse Row:a1"
+ ],
+ "tail": "glasshouse_row",
+ "backdrop_painted": "battle_hub3_b"
+}

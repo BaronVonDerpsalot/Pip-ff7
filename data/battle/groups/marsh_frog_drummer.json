@@ -1,0 +1,13 @@
+{
+ "name": "The swirl-eyed drummer",
+ "foes": [
+  "hypno_frog_p1"
+ ],
+ "can_run": true,
+ "backdrop": "marsh",
+ "par": 1,
+ "kind": "tutorial",
+ "waypoint": "marsh",
+ "proposed": true,
+ "where": "Canon: Pip wakes the frog drummer with a fart (Mistle's request)"
+}

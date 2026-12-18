@@ -1,0 +1,23 @@
+{
+ "name": "Murk horde, last wave",
+ "foes": [
+  "murk_wraith_p4x25",
+  "murk_blob_p4x25",
+  "murk_blob_small_p4x25"
+ ],
+ "can_run": false,
+ "backdrop": "village",
+ "par": 4,
+ "kind": "set_piece",
+ "waypoint": "wickwater_horde",
+ "scenes": [
+  "Organ Courtyard:c"
+ ],
+ "sets": [
+  "wickwater_done"
+ ],
+ "set_piece": "murk_horde",
+ "wave": 3,
+ "hp_scale": 2.5,
+ "dmg_scale": 0.65
+}

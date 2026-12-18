@@ -1,0 +1,177 @@
+{
+ "_note": "Written by tools/battle_roster_build.py from the treat list in scaling.json. Names are placeholders. Effect keys are the battle core's loader keys (heal, fp, relight, revive, everything, cure, buff, throw); 'count' is how many the battle lab starts with. 'from' and 'price' are for the roster and shop; the loader ignores them. Don't edit by hand.",
+ "items": [
+  {
+   "id": "berry",
+   "name": "Marsh berry",
+   "count": 3,
+   "heal": 30,
+   "help": "Restores 30 HP. A cheap early find.",
+   "from": "marsh",
+   "find_only": true
+  },
+  {
+   "id": "fizz",
+   "name": "Fizzy water",
+   "count": 2,
+   "fp": 15,
+   "help": "Restores 15 FP. Bubbly. A cheap early find.",
+   "from": "marsh",
+   "find_only": true
+  },
+  {
+   "id": "pond_mint",
+   "name": "Pond mint",
+   "count": 1,
+   "cure": [
+    "stinky",
+    "sleepy",
+    "hypno",
+    "murky"
+   ],
+   "help": "Cures Stinky, Sleepy, Hypnotised and Murky. Fresh!",
+   "from": "marsh",
+   "price": 14
+  },
+  {
+   "id": "ice_lolly",
+   "name": "Ice lolly",
+   "count": 3,
+   "heal": 40,
+   "help": "Restores some HP (45 percent of his health).",
+   "from": "wickwater_tail",
+   "price": 31
+  },
+  {
+   "id": "twin_lolly",
+   "name": "Twin lolly",
+   "count": 1,
+   "heal": 109,
+   "help": "Restores a lot of HP (85 percent of his health).",
+   "from": "tidesend_tail",
+   "price": 99
+  },
+  {
+   "id": "ice_cream",
+   "name": "Ice cream",
+   "count": 2,
+   "fp": 14,
+   "help": "One scoop: restores some FP (40 percent of his fart meter).",
+   "from": "wickwater_tail",
+   "price": 31
+  },
+  {
+   "id": "triple_scoop",
+   "name": "Triple scoop",
+   "count": 1,
+   "fp": 43,
+   "help": "Restores a lot of FP (85 percent of his fart meter).",
+   "from": "tidesend_tail",
+   "price": 99
+  },
+  {
+   "id": "pong_salts",
+   "name": "Pong salts",
+   "count": 1,
+   "revive": 0.25,
+   "help": "Brings a fallen Pip back with a quarter of his HP. Firefly wafts them under his nose.",
+   "from": "wickwater_tail",
+   "price": 94
+  },
+  {
+   "id": "sherbet_spark",
+   "name": "Sherbet spark",
+   "count": 1,
+   "relight": 0.5,
+   "help": "Relights a dim Firefly to half her Light. Feed also works, but costs Pip FP.",
+   "from": "wickwater_tail",
+   "price": 47
+  },
+  {
+   "id": "sherbet_fountain",
+   "name": "Sherbet fountain",
+   "count": 1,
+   "relight": 1.0,
+   "help": "Relights Firefly to full Light.",
+   "from": "tidesend_tail",
+   "price": 139
+  },
+  {
+   "id": "knickerbocker_glory",
+   "name": "Knickerbocker glory",
+   "count": 1,
+   "everything": true,
+   "help": "Everything back for both: health, FP and Light, and a fallen Pip up. Rare and late.",
+   "from": "tendwell_fungus",
+   "find_only": true
+  },
+  {
+   "id": "fizzy_pop",
+   "name": "Fizzy pop",
+   "count": 1,
+   "buff": {
+    "haste": 20
+   },
+   "help": "Pip's time gauge fills about 40 percent faster for 20 seconds (Haste).",
+   "from": "wickwater_horde",
+   "price": 50
+  },
+  {
+   "id": "wafer_shield",
+   "name": "Wafer shield",
+   "count": 1,
+   "buff": {
+    "protect": 20
+   },
+   "help": "Halves damage Pip takes for 20 seconds (Protect).",
+   "from": "wickwater_horde",
+   "price": 50
+  },
+  {
+   "id": "hundreds_and_thousands",
+   "name": "Hundreds and thousands",
+   "count": 1,
+   "buff": {
+    "regen": 15
+   },
+   "help": "Heals about 3 percent of his health every 2.5 seconds for 15 seconds (Regen).",
+   "from": "tidesend_tail",
+   "price": 60
+  },
+  {
+   "id": "hot_sauce_drop",
+   "name": "Hot sauce drop",
+   "count": 1,
+   "buff": {
+    "power": true
+   },
+   "help": "His next fart hits twice as hard and the cloud goes red.",
+   "from": "tidesend_clog",
+   "price": 60
+  },
+  {
+   "id": "brain_freeze",
+   "name": "Brain freeze",
+   "count": 1,
+   "target": "foe",
+   "throw": {
+    "slow": 15
+   },
+   "help": "Thrown. The foe's time gauge slows to half for 15 seconds (Slow).",
+   "from": "tidesend_tail",
+   "price": 70
+  },
+  {
+   "id": "toffee",
+   "name": "Toffee",
+   "count": 1,
+   "target": "foe",
+   "throw": {
+    "stop": 8
+   },
+   "help": "Thrown. The foe is stuck and loses its next turn (Stop). Not on set pieces' main foes.",
+   "from": "tendwell_glass",
+   "price": 90
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "name": "Frog and two bloblings",
+ "foes": [
+  "hypno_frog_p3",
+  "murk_blob_small_p3",
+  "murk_blob_small_p3"
+ ],
+ "can_run": true,
+ "par": 3,
+ "kind": "overworld",
+ "biome": "wickwater_meadow",
+ "weight": 2
+}

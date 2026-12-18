@@ -1,0 +1,17 @@
+{
+ "name": "Sunken Quarter, drowned street",
+ "foes": [
+  "murk_blob_p8",
+  "murk_blob_small_p8"
+ ],
+ "can_run": true,
+ "backdrop": "hub2",
+ "par": 8,
+ "kind": "monster_tail",
+ "waypoint": "tidesend_tail",
+ "optional": true,
+ "scenes": [
+  "Sunken Quarter:b1"
+ ],
+ "tail": "sunken_quarter"
+}

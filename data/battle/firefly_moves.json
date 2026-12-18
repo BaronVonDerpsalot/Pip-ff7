@@ -1,0 +1,110 @@
+{
+ "moves": [
+  {
+   "id": "glow",
+   "name": "Glow",
+   "cost": 5,
+   "target": "all",
+   "effect": "light",
+   "dmg": [
+    2,
+    3
+   ],
+   "dmg_murk": [
+    9,
+    12
+   ],
+   "learned": "start",
+   "help": "Her light on every foe. Murk hates it; the rest barely notice.",
+   "unlock": {
+    "region": "wickwater",
+    "flag": "firefly_with_pip",
+    "how": "She fights beside Pip from the festival village on; these three come with her."
+   }
+  },
+  {
+   "id": "flash",
+   "name": "Flash",
+   "cost": 4,
+   "target": "one",
+   "effect": "flash",
+   "dmg": [
+    1,
+    2
+   ],
+   "dmg_murk": [
+    4,
+    6
+   ],
+   "learned": "start",
+   "help": "A dazzle. Knocks its time gauge back, breaks a spell, wakes Pip.",
+   "unlock": {
+    "region": "wickwater",
+    "flag": "firefly_with_pip",
+    "how": "She fights beside Pip from the festival village on; these three come with her."
+   }
+  },
+  {
+   "id": "soothe",
+   "name": "Soothe",
+   "cost": 6,
+   "target": "pip",
+   "effect": "heal",
+   "heal": [
+    22,
+    28
+   ],
+   "learned": "start",
+   "help": "A warm glow that mends Pip a little.",
+   "unlock": {
+    "region": "wickwater",
+    "flag": "firefly_with_pip",
+    "how": "She fights beside Pip from the festival village on; these three come with her."
+   }
+  },
+  {
+   "id": "lantern_buoy",
+   "name": "Lantern buoy",
+   "cost": 9,
+   "target": "all",
+   "effect": "light",
+   "dmg": [
+    1,
+    2
+   ],
+   "dmg_murk": [
+    4,
+    6
+   ],
+   "learned": "tidesend",
+   "help": "She hangs a lantern over the fight. For a while every foe misses more (about 25%).",
+   "new_effect": "field_light",
+   "wants": "Needs a timed 'foes' hit chance -25%' field (20 s). Until then it plays as a weak Glow.",
+   "unlock": {
+    "region": "tidesend",
+    "flag": "lickers_cleared",
+    "how": "After the stilt-lickers: the Bell Tower Quay's dark corners and her lanterns. Name from the battle plan."
+   }
+  },
+  {
+   "id": "sunbeam",
+   "name": "Sunbeam",
+   "cost": 11,
+   "target": "pip",
+   "effect": "heal",
+   "heal": [
+    30,
+    38
+   ],
+   "learned": "tendwell",
+   "help": "A slow, warm shine that mends Pip over time (about 8 health every 2.5 seconds for 15 seconds). Hurts the fungus.",
+   "new_effect": "regen",
+   "wants": "Needs regen: heal over time, and double damage to fungus-tagged foes. Until then it plays as a one-off heal.",
+   "unlock": {
+    "region": "tendwell",
+    "flag": "shade_done",
+    "how": "Shellingham's shade garden is where she learns to shine slowly (canon). Name from the battle plan."
+   }
+  }
+ ]
+}

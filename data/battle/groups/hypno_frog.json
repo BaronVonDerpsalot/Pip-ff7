@@ -1,0 +1,7 @@
+{
+ "name": "Hypnotised frog",
+ "foes": [
+  "hypno_frog"
+ ],
+ "can_run": true
+}

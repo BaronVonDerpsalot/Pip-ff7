@@ -1,0 +1,17 @@
+{
+ "name": "Wickwater's wisp",
+ "foes": [
+  "villager_wisp_wickwater_p14"
+ ],
+ "can_run": true,
+ "backdrop": "hub3",
+ "par": 14,
+ "kind": "optional_wisp",
+ "waypoint": "lowmere_general",
+ "optional": true,
+ "proposed": true,
+ "scenes": [
+  "Smoke Basin:b1",
+  "Smoke Basin:b2"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "name": "Murk horde, second wave",
+ "foes": [
+  "hypno_frog_p4x25",
+  "murk_blob_p4x25",
+  "murk_blob_small_p4x25"
+ ],
+ "can_run": false,
+ "backdrop": "village",
+ "par": 4,
+ "kind": "set_piece",
+ "waypoint": "wickwater_horde",
+ "scenes": [
+  "Organ Courtyard:c"
+ ],
+ "next_group": "wickwater_horde_w3",
+ "set_piece": "murk_horde",
+ "wave": 2,
+ "hp_scale": 2.5,
+ "dmg_scale": 0.65
+}

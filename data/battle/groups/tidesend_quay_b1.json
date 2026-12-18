@@ -1,0 +1,18 @@
+{
+ "name": "Bell Tower Quay, under the stilts",
+ "foes": [
+  "stilt_licker_p8",
+  "stilt_licker_p8",
+  "stilt_licker_p8"
+ ],
+ "can_run": true,
+ "backdrop": "hub2",
+ "par": 8,
+ "kind": "monster_tail",
+ "waypoint": "tidesend_tail",
+ "scenes": [
+  "Bell Tower Quay:b1"
+ ],
+ "tail": "bell_tower_quay",
+ "backdrop_painted": "battle_hub2_a"
+}

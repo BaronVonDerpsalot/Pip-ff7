@@ -1,0 +1,13 @@
+{
+ "name": "Licker trio",
+ "foes": [
+  "stilt_licker_p8",
+  "stilt_licker_p8",
+  "stilt_licker_p8"
+ ],
+ "can_run": true,
+ "par": 8,
+ "kind": "overworld",
+ "biome": "tide_flats",
+ "weight": 3
+}
