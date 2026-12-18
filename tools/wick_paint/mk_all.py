@@ -11,6 +11,8 @@ def slug(s): return re.sub(r"[^a-z0-9]+", "_", s.lower().replace("'", "")).strip
 for v in D.values():
     if not v.get("spec"): print("no spec", v["name"]); continue
     sp = json.loads(json.dumps(v["spec"])); cam = v.get("cam") or {}
+    # the board's own ground and roads, before the painting extensions: the game walks on these (check.py reads walk_boxes)
+    sp["walk_boxes"] = json.loads(json.dumps([b for b in sp["boxes"] if b["role"] in ("ground", "path")]))   # a copy: the loop below edits the boxes in place
     mult = 3 if cam.get("h") == "low" or v.get("env") == "int" else 8
     for b in sp["boxes"]:
         u = (math.sin(math.radians(b["yaw"])), math.cos(math.radians(b["yaw"])))
