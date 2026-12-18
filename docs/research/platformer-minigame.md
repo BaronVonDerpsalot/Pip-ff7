@@ -50,6 +50,23 @@ Decide the level format first: if it is one JSON schema, options 1 to 4 are upgr
 - **Rendering and web:** project is Compatibility everywhere and the Web preset is single-threaded (`delivery.md`, verified), so keep it light: few lights, no big transparent overdraw. Test on the phone early.
 - **Size (rough, my estimate):** a one-level prototype (controller, camera, blocks from a kit, coins, a goal flag, a few hazards, JSON loader, debug-menu entry) is about one Sonnet session plus one fix-up pass. Jump animation via the rig adds a Blender session. Option 2 (level codes) adds half a session. An in-game editor is three to five sessions. A gallery is a separate project.
 
+## 5. Reusing data from other open-source NSMB-likes (SuperTux)
+
+Asked by the user 2026-12-18. SuperTux is the obvious one: a big open-source side-scroller with a level editor and years of community levels.
+
+What I read ([Levels wiki](https://notabug.org/SuperTux/wiki/src/master/Levels.md), [Add-ons wiki](https://github.com/SuperTux/supertux/wiki/Add-ons), both verified, though the GitHub-hosted Levels page itself was rate-limited so I read the mirror):
+- Community levels ship as **add-on `.zip` files**: `levels/<name>/*.stl` plus an `.nfo` (id, version, type, title, author, **license**) and any custom images/music. The game downloads them from the [SuperTux/addons](https://github.com/SuperTux/addons) repo (zips) with sources in `addons-src` (extracted).
+- Each add-on carries its **own licence** in the `.nfo` (the wiki's example is CC-BY-SA 4.0). So there is no single blanket licence: check each one.
+- I did **not** read the `.stl` format spec. It is, from my own knowledge, an s-expression text format (tilemap layers as number grids plus object lists). Unverified.
+
+What this means for us:
+- **Format idea worth copying:** the add-on layout (a zip with a manifest that has title, author, licence, version) is a good model for our community-level packs, and it maps straight onto option 1 or 2 in section 3: JSON level plus a small manifest.
+- **Importing their levels is possible but poor value.** Their levels are 2D tile grids built for Tux (tile ids, badguy classes, SuperTux physics and tile sizes). We would write an s-expression parser, a tile-id to our-block mapping, and an enemy mapping, for levels that are tuned to a different character and look. Plausible as a converter later; it would not give us "free levels" that play well with Pip.
+- **Licence is the real blocker.** SuperTux's code is GPL (my knowledge, unverified here), and each add-on has its own licence, often CC-BY-SA, which requires attribution and share-alike. Fine for a free fan game if we credit authors and keep the converted levels under the same licence; a problem if Pip FF7 is ever sold or the levels get mixed into non-share-alike content. Needs the user's call before any import.
+- **Better use of SuperTux:** a design reference (its editor UX, object set, level pacing) and the add-on packaging idea. Its art is not a fit for the same reason as the CC0 kits above, and its tilesets carry their own licences.
+
+Other NSMB-style open-source engines I'd check the same way before importing anything (not looked at yet): Solar Engine (MIT, Godot, section 1), plus any Godot 4 Mario-likes on itch.io's [level-editor tag](https://itch.io/tools/tag-godot/tag-level-editor).
+
 ## Risks
 
 - **Style clash:** CC0 low-poly platforms next to painted screens. Mitigate with cel shader and palette; judged by eye, so it goes to the user, not Done.
