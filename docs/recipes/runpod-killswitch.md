@@ -26,6 +26,10 @@ Then `python3 tools/runpod/killswitch.py install <podId> --reboot` (the reboot r
 ## The kill switch (from any cloud thread)
 `python3 tools/runpod/killswitch.py status` shows the balance, spend per hour, every running pod's uptime, cost so far, queue and watchdog. `stop` stops every running pod that's idle and skips busy ones; `stop --force` stops every running pod regardless. That's what to run when the user says "kill RunPod". Before forcing a stop on a pod another thread is using, tell that thread.
 
+## The volume manifest (THE-155)
+Every `killswitch.py stop` first lists the volume through the pod's Jupyter and writes `docs/backups/runpod-volume-manifest.json`: file names, sizes and dates (no hashes: Jupyter doesn't give them and hashing 23 GB isn't worth it; name plus size is enough to re-download). It skips code and output folders (`custom_nodes`, `output`, `input`, `temp`, `out`, `user`, caches), takes about a minute with eight requests at a time, and never blocks the stop if it fails. `killswitch.py manifest <pod>` writes it on demand. Commit it after a stop (docs only, merge at once). First one, 18 Dec 2026: 1,300 files, 23.1 GB.
+The watchdog stops pods on its own without the repo, so from its next install (`install <pod> --reboot`) it also saves the same list to `/workspace/runpod-slim/volume_manifest.json` just before it stops; `manifest <pod>` falls back to that file when Jupyter can't be listed. The pod running today has the older watchdog until it is reinstalled (needs a pod, so not done just for this).
+
 ## Gotchas
 - **A dropped session leaves the pod billing** (2026-12-09): the painting thread's session died at 22:20 and the pod idled until 01:10, about $2.70 for nothing. That's what the watchdog is for. Until it's installed on the volume, a thread that leaves a pod running should say so on its card.
 - **`rest.runpod.io` is blocked from cloud threads**; use `api.runpod.io` (`/graphql` and `/v2/pods`), which carries the network secret. The pod itself can reach either.
