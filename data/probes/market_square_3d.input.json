@@ -1,0 +1,4 @@
+{"id":"sd56f9v","name":"Market Square","kind":"plaza","central":true,"flavour":"lantern",
+ "cam":{"a":180,"d":"wide","h":"high"},
+ "props":"fountain, stall x6, lamp x4, barrel x3, crate x3",
+ "exits":[{"to":"a","angle":0},{"to":"b","angle":58},{"to":"c","angle":100},{"to":"d","angle":152},{"to":"e","angle":212},{"to":"f","angle":258},{"to":"g","angle":305}]}

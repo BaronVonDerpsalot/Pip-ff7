@@ -20,6 +20,8 @@ const FART_SOUND := preload("res://assets/pip/fart.wav")
 
 ## Which level to play.
 @export_file("*.json") var level_path := "res://data/platformer/levels/level_01.json"
+## Show the level picker first (until a level is chosen). Probes and the autopilot skip it.
+@export var show_picker := true
 ## Plays itself (a simple bot), for checking the scene without a pad and for probes.
 @export var autopilot := false
 
@@ -115,7 +117,23 @@ var gas: GasMeter
 var _clouds: Array[Dictionary] = []  # {node, rect, age}
 
 
+## The level picked on the picker, kept across the scene reloads of a run. Empty: show the picker.
+static var chosen_level := ""
+const LEVEL_DIR := "res://data/platformer/levels/"
+
+var _picker: CanvasLayer
+var _picker_levels: Array[Dictionary] = []   # {path, meta, size}
+var _picker_index := 0
+var _picker_labels: Array[Label] = []
+var _picker_info: Label
+
+
 func _ready() -> void:
+	if show_picker and chosen_level == "" and not autopilot and not input_override.is_valid():
+		_open_picker()
+		return
+	if chosen_level != "":
+		level_path = chosen_level
 	level = PlatformerLevel.load_file(level_path)
 	if level == null:
 		return
@@ -366,6 +384,9 @@ func _refresh_hud() -> void:
 # --- play ------------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if _picker != null:
+		_step_picker()
+		return
 	if level == null:
 		return
 	if _restarting:
@@ -374,6 +395,10 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 	gas.tick(delta)
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
+	if Input.is_action_just_pressed("cancel") and show_picker and not autopilot:
+		chosen_level = ""
+		_restart()
+		return
 	match state:
 		State.PLAYING:
 			time_played += delta
@@ -384,6 +409,7 @@ func _physics_process(delta: float) -> void:
 				return
 		State.WON:
 			if _state_time > 1.0 and Input.is_action_just_pressed("talk"):
+				chosen_level = ""   # back to the picker
 				_restart()
 				return
 	_step_walkers(delta, state == State.PLAYING)
@@ -404,6 +430,97 @@ func _read_input(delta: float) -> Dictionary:
 		"jump_held": Input.is_action_pressed("talk"),
 		"fart_pressed": Input.is_action_just_pressed("fart"),
 	}
+
+
+# --- level picker ------------------------------------------------------------------------------------------
+
+func _open_picker() -> void:
+	for file in DirAccess.get_files_at(LEVEL_DIR):
+		if file.ends_with(".json"):
+			var loaded := PlatformerLevel.load_file(LEVEL_DIR + file)
+			if loaded != null:
+				_picker_levels.append({"path": LEVEL_DIR + file, "meta": loaded.meta, "size": Vector2i(loaded.width, loaded.height)})
+	# Our own level first, then the rest by title.
+	_picker_levels.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ao: bool = a["meta"].get("converted_by", "") == ""
+		var bo: bool = b["meta"].get("converted_by", "") == ""
+		if ao != bo:
+			return ao
+		return str(a["meta"].get("title", "")) < str(b["meta"].get("title", "")))
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.62, 0.78, 0.86)
+	var world_env := WorldEnvironment.new()
+	world_env.environment = env
+	add_child(world_env)
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.current = true
+	_picker = CanvasLayer.new()
+	add_child(_picker)
+	var back := TextureRect.new()
+	back.texture = BACKDROP
+	back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_picker.add_child(back)
+	var shade := ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.05, 0.08, 0.1, 0.62)
+	_picker.add_child(shade)
+	var head := _picker_label("Pick a level", 72, Vector2(120, 50))
+	_picker.add_child(head)
+	var shown := mini(_picker_levels.size(), 12)
+	for i in shown:
+		var label := _picker_label("", 44, Vector2(160, 170 + i * 62))
+		_picker.add_child(label)
+		_picker_labels.append(label)
+	_picker_info = _picker_label("", 32, Vector2(120, 960))
+	_picker.add_child(_picker_info)
+	_refresh_picker()
+
+
+func _picker_label(text: String, size: int, at: Vector2) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = at
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1))
+	label.add_theme_constant_override("outline_size", 10)
+	return label
+
+
+func _refresh_picker() -> void:
+	var first := clampi(_picker_index - _picker_labels.size() / 2, 0, maxi(_picker_levels.size() - _picker_labels.size(), 0))
+	for i in _picker_labels.size():
+		var idx := first + i
+		var label := _picker_labels[i]
+		if idx >= _picker_levels.size():
+			label.text = ""
+			continue
+		var meta: Dictionary = _picker_levels[idx]["meta"]
+		label.text = ("> " if idx == _picker_index else "   ") + str(meta.get("title", "?"))
+		label.modulate = Color(1.0, 0.9, 0.45) if idx == _picker_index else Color(0.92, 0.95, 1.0)
+	var chosen: Dictionary = _picker_levels[_picker_index]["meta"] if not _picker_levels.is_empty() else {}
+	var size: Vector2i = _picker_levels[_picker_index]["size"] if not _picker_levels.is_empty() else Vector2i.ZERO
+	_picker_info.text = "by %s   [%s]   %d x %d cells      Up and down choose, Jump (A or Space) plays" % [
+			chosen.get("author", "?"), chosen.get("licence", "?"), size.x, size.y]
+
+
+func _step_picker() -> void:
+	if _restarting or _picker_levels.is_empty():
+		return
+	var move := 0
+	if Input.is_action_just_pressed("move_down"):
+		move = 1
+	elif Input.is_action_just_pressed("move_up"):
+		move = -1
+	if move != 0:
+		_picker_index = posmod(_picker_index + move, _picker_levels.size())
+		_refresh_picker()
+	if Input.is_action_just_pressed("talk"):
+		chosen_level = _picker_levels[_picker_index]["path"]
+		_restart()
 
 
 ## Reloads the scene. The rest of this tick must not run: the old scene leaves the tree at once and its viewport

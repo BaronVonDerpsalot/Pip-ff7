@@ -34,11 +34,34 @@ Quota is tight (budget mode since 2026-12-10, the settled setup), so use the che
 ### Images
 Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 
+### Saving tokens in the 3D era
+Six rules (DECISIONS, 2026-12-18). They sit on top of the model and image rules above.
+1. Check with geometry and headless probes before reading images. A screenshot is for a look judgment the user will make himself, not for checking that things exist, fit or sit in the right place.
+2. Probes print `PASS` or `FAIL` lines with the numbers behind them, so a run is judged from a few lines of text.
+3. Pick the model by difficulty: Sonnet for kit, assembly and wiring; Opus only for a first time through something or a design call; Haiku for lookups.
+4. Keep threads small: one scene or one asset class each, ending with a written recipe in `docs/recipes/` that fresh threads read instead of rediscovering. This replaces the old "few big threads" advice in "Grouping work" for 3D work.
+5. Batch paid and slow work: concept sheets together, one RunPod pod session for the whole batch, 3 seeds per asset, and one Meshy pass per batch.
+6. Keep project memory lean: pointers only, history in topic files, so the index loads in full.
+
 ### Creature mood
 Creature mood: the baddies must genuinely look menacing, properly "Korean horror" menacing, so write that into their concepts and captions and judge the result against it. Every other creature may be neutral, grumpy, happy, laughing or kind, but never scary. (DECISIONS, 2026-12-18)
 
+### Dev-log moments
+Standing rule for every account (A, B and C), DECISIONS 2026-12-18. When a session hits a notable fail, an absurd moment or a hard-won fix, it records it in the same turn. Skip routine snags (those go to `/reflect`) and never invent moments. Records count as docs-only, so merge at once.
+
+**Line format** (one line, appended at the bottom of `docs/devlog/moments.md`, under the newest date heading):
+
+`- YYYY-MM-DD [A] <one deadpan sentence, flat, no blame, no owner names; say "the user"> (<cost or fix, optional>) — <THE-n or PR #n>`
+
+- `[A]` is this account's letter (A, B or C), the same letter as in claims and batons. A mistake made by a Claude is fine to log; deadpan means stating it as if it were weather.
+- The last item is the issue or PR it happened on (`THE-12`, `#271`), or `—` if none.
+- Pull first, append, push; if the push is rejected, pull and append again. Never rewrite another account's lines.
+
+**THE-179 comment:** post the same line as a short Linear comment on THE-179, in the shape `Moment: <the line without the date>` signed `— <agent>, <letter>`. The comment is the cross-account signal; the file is the record. If the comment can't be posted, the file line still goes in.
+
 ### Where work runs
 - When the user is at the PC, Pip work runs there, in the `Pip-ff7` folder (setup: `ONBOARDING.md`, "Where threads run"). That needs his approval each time, so if the PC folder isn't reachable, work in the cloud and say so in one line.
+- Christmas is 3D-first (DECISIONS, 2026-12-18): Prologue and Wickwater are 3D squares. Don't start new painting-pipeline work (painting from blockouts, SAM masks, depth occlusion, hide-Pip shapes); those cards sit under the Area label "Pre-rendered (parked)". Painted scenes are for cinematics, interiors and hero shots only.
 - The game is PC first (DECISIONS, 2026-12-18). Renderer and shader tests run on the PC build first; phone and web checks come after and are a bonus.
 - The cloud is for when he's away and for PC-free jobs. Ziva (the Godot tool) is only reachable from Claude Code on the PC, with the Godot editor open.
 

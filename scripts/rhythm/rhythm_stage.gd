@@ -76,6 +76,9 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		clock.stop()
+		if MinigameLink.active():  # started from a creature in the world: back to it, not to the menu
+			MinigameLink.leave()
+			return
 		get_tree().change_scene_to_file(MENU)
 
 

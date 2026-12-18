@@ -23,3 +23,14 @@ Godot 4.7
 
 ## Platformer minigame
 Blocks and coins by Kenney (CC0)
+Levels from the SuperTux community add-ons:
+Treetop Route to Mexico, by Miksy91 (CC-BY-SA 4.0 International)
+Planet Nolok - Monochrome Valley, by Miksy91 (CC-BY-SA 4.0 International)
+Level 1: The Quest Begins, by Christian Schaefers (CC BY-SA 4.0+)
+Level 3: Across the Sea, by Christian Schaefers (CC BY-SA 4.0+)
+Level 5: Creepy Castle, by Christian Schaefers (CC BY-SA 4.0+)
+Short Visit, by Little Tim (CC-BY-SA 4.0 International)
+02 - Squishy Fields, by LMH (GPL 2 / CC-by-sa 3.0)
+Plank Structures, by Lolkat (GPL 2+ / CC-by-sa 3.0)
+Mount Iceshrub, by treskalle (GPL 2+ / CC-by-sa 3.0)
+Bridge, by Wolfs (GPL 2+ / CC-by-sa 3.0)
