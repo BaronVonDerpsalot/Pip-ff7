@@ -6,14 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
 [ext_resource type="Script" path="res://scripts/occluder.gd" id="occ"]
 [ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_fence_1.png" id="t0"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_fence_2.png" id="t1"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_1.png" id="t2"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_2.png" id="t3"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_3.png" id="t4"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_4.png" id="t5"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_lamp_1.png" id="t6"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_lamp_2.png" id="t7"]
-[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_lamp_3.png" id="t8"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_1.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_3.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/stair_alley/occ_house_4.png" id="t4"]
 
 [node name="stair_alley" type="Node2D"]
 script = ExtResource("1_screen")
@@ -32,7 +28,7 @@ centered = false
 y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
-position = Vector2(592, 629)
+position = Vector2(963, 372)
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
@@ -43,57 +39,33 @@ texture = ExtResource("t0")
 centered = false
 script = ExtResource("occ")
 
-[node name="Occ_fence_2" type="Sprite2D" parent="Overhead"]
-position = Vector2(504, 496)
-texture = ExtResource("t1")
-centered = false
-script = ExtResource("occ")
-
 [node name="Occ_house_1" type="Sprite2D" parent="Overhead"]
 position = Vector2(897, 0)
-texture = ExtResource("t2")
+texture = ExtResource("t1")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_2" type="Sprite2D" parent="Overhead"]
 position = Vector2(1202, 250)
-texture = ExtResource("t3")
+texture = ExtResource("t2")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_3" type="Sprite2D" parent="Overhead"]
 position = Vector2(230, 633)
-texture = ExtResource("t4")
+texture = ExtResource("t3")
 centered = false
 script = ExtResource("occ")
 
 [node name="Occ_house_4" type="Sprite2D" parent="Overhead"]
 position = Vector2(387, 0)
-texture = ExtResource("t5")
-centered = false
-script = ExtResource("occ")
-
-[node name="Occ_lamp_1" type="Sprite2D" parent="Overhead"]
-position = Vector2(1080, 461)
-texture = ExtResource("t6")
-centered = false
-script = ExtResource("occ")
-
-[node name="Occ_lamp_2" type="Sprite2D" parent="Overhead"]
-position = Vector2(670, 398)
-texture = ExtResource("t7")
-centered = false
-script = ExtResource("occ")
-
-[node name="Occ_lamp_3" type="Sprite2D" parent="Overhead"]
-position = Vector2(719, 429)
-texture = ExtResource("t8")
+texture = ExtResource("t4")
 centered = false
 script = ExtResource("occ")
 
 [node name="WalkArea" type="Polygon2D" parent="."]
 visible = false
-polygon = PackedVector2Array(729, 0, 734, 45, 744, 51, 737, 69, 754, 194, 776, 195, 827, 257, 876, 281, 884, 288, 884, 300, 854, 319, 811, 368, 810, 378, 837, 398, 751, 439, 753, 465, 743, 465, 750, 555, 770, 560, 780, 572, 777, 584, 767, 592, 751, 598, 724, 595, 711, 582, 716, 562, 684, 564, 667, 553, 666, 543, 670, 536, 690, 525, 686, 470, 643, 488, 603, 458, 603, 464, 594, 470, 580, 536, 581, 650, 637, 631, 650, 638, 767, 814, 777, 821, 781, 834, 790, 840, 819, 890, 936, 1046, 934, 1063, 911, 1079, 1209, 1079, 1237, 939, 1206, 932, 1200, 925, 1200, 914, 1260, 683, 1244, 606, 1246, 600, 1251, 600, 1251, 592, 1219, 510, 1206, 515, 1203, 540, 1221, 593, 1150, 599, 1126, 610, 1114, 627, 1100, 633, 1069, 629, 1056, 617, 1054, 608, 1034, 609, 1023, 616, 1014, 615, 964, 627, 953, 617, 927, 617, 906, 499, 896, 485, 896, 470, 966, 449, 960, 442, 973, 435, 979, 384, 914, 335, 907, 323, 957, 305, 1006, 266, 947, 217, 923, 208, 869, 0)
+polygon = PackedVector2Array(729, 0, 734, 45, 744, 51, 737, 69, 754, 194, 776, 195, 827, 257, 876, 281, 884, 288, 884, 300, 854, 319, 811, 368, 810, 378, 837, 398, 757, 436, 759, 461, 749, 471, 756, 555, 770, 560, 780, 572, 777, 584, 767, 592, 751, 598, 724, 595, 711, 582, 716, 562, 684, 564, 667, 553, 666, 543, 670, 536, 686, 526, 680, 472, 643, 488, 603, 458, 603, 464, 594, 470, 580, 536, 581, 650, 637, 631, 650, 638, 767, 814, 777, 821, 781, 834, 790, 840, 819, 890, 936, 1046, 934, 1063, 911, 1079, 1209, 1079, 1237, 939, 1206, 932, 1200, 925, 1200, 914, 1260, 683, 1244, 606, 1246, 600, 1251, 600, 1251, 592, 1219, 510, 1206, 515, 1203, 540, 1221, 593, 1150, 599, 1126, 610, 1114, 627, 1100, 633, 1069, 629, 1056, 617, 1054, 608, 1034, 609, 1023, 616, 1014, 615, 964, 627, 953, 617, 927, 617, 906, 499, 896, 485, 896, 470, 966, 449, 960, 442, 973, 435, 979, 384, 914, 335, 907, 323, 957, 305, 1006, 266, 947, 217, 923, 208, 869, 0)
 
 [node name="Exits" type="Node2D" parent="."]
 
