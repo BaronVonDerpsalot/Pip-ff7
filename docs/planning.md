@@ -47,6 +47,20 @@ Images cost quota: keep images you read small. Downscale or crop them (a long si
 ### Reporting
 - When several jobs run, hold their results and send one grouped summary: Needs you, Done, Failed, Still working.
 - While the user is away, hold everything for that summary. Anything that needs him goes out at once.
+- When a batch of jobs from another account finishes (its PRs land), report back to that account through a Handoff issue labelled `For <its letter>`: per job the PR, what was checked, any surprises, and a request for more small repo-only jobs if it has quota. The user pastes at most "Pick up THE-n" across. (This replaces the 17 Dec habit of a paste-ready code block.)
+
+## Handover and wind-down
+Quota can end a session mid-step, so a handover is written as you go, not only at the end.
+- **The baton:** every In Progress issue carries one comment in the shape of `docs/handover/TEMPLATE.md`, edited in place whenever a checklist step finishes. Its split between "the user decided" (quoted), "working defaults" and "unverified" is the part that matters most.
+- **Wind-down:** when the user says "wind down", "I'm out", "swapping" or similar, or a session sees its quota running low, every thread at once: pushes its branch, merges what the merge rules allow (CLAUDE.md, "Commits"), opens a draft for the rest with the reason in the baton, and finalises its baton. Five minutes, no new work.
+- **Roll-up:** the coordinator then asks each working thread for its baton, writes one itself for any thread that has stopped (from the thread's messages), and posts one status update on the Linear project "Pip FF7": what's in play, what each thread achieved, where it stopped and what it was after, every decision card the user hasn't answered (those are visible only in the account that posted them), running pods and money spent. `/pickup` reads the newest roll-up first.
+- Decisions the user makes in chat are logged in the same turn (`DECISIONS.md`); the baton's "the user decided" field catches any that slipped.
+
+## Asking another account
+Accounts don't share chats, so they talk through Linear, never pasted prompts.
+- Open (or comment on) an issue with the label `For <letter>` from the Handoff group, Owner Planning, saying exactly what's wanted and where the answer should go. Long answers become a merged doc; the issue links it.
+- The receiving account finds it in `/pickup`, does it, comments the result and swaps the label to the asker's letter if a reply is needed, or closes it.
+- First check whether the repo already answers the question: most of 17 Dec's questions would have been answered by batons and merged handover notes.
 
 ### Review packs
 - When the user says anything like "let's review", "I want to go through what's changed", "check the recent work with me" or "time to test", run `recipes/review-pack.md`: pack what awaits his eye into one brief for a fresh chat, and process the result block he pastes back. He never has to remember a command.
@@ -68,12 +82,12 @@ Images cost quota: keep images you read small. Downscale or crop them (a long si
 - To see art: if his Pip FF7 folder is linked, look there first. Otherwise ask him to attach it; Drive images can't be seen.
 
 ## The instructions
-Every account carries exactly the block below, plus one local line (below it), and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
+Every account carries exactly the block below, plus one local line (below it) with the owner's names and that account's letter, and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
 
 To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into every account. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-16b. Every one of the user's accounts carries exactly this text, plus one local line about names.
+Pip FF7 rules v2026-12-18. Every one of the user's accounts carries exactly this text, plus one local line about names and this account's letter (A, B or C).
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
@@ -82,7 +96,9 @@ Even before you read the repo:
 - Quota is tight, so steer clear of Opus for the most part until the methods are solid. Name your model pick every time. The cycle: Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe. Sonnet is the default for ordinary work. That is save mode, the default. When the user says he can spend (e.g. "spend mode"), until he says otherwise: Opus is fine straight away for a first time through a new tool, tricky debugging and design calls. Opus max only for high-stakes work; Haiku (where available) for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
 - Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
+- Start every session, and whenever the user hops accounts, with /pickup (.claude/skills/pickup/SKILL.md in the repo; by hand where there's no shell) before answering a status question or starting work.
+- When the user says "wind down", "I'm out" or "swapping", or quota runs low: stop new work and follow docs/planning.md, "Handover and wind-down", at once (push, merge what the rules allow, finalise each issue's baton, one roll-up on Linear).
 - Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into every account" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
 
-The local line names the owner's names, so it lives only in each account's instructions, never in the repo. It says what the names are, that they are fine in content but kept out of anything GitHub acts on (commits, sign-offs, PRs, branch names) because they caused GitHub permission refusals.
+The local line names the owner's names, so it lives only in each account's instructions, never in the repo. It says what the names are, that they are fine in content but kept out of anything GitHub acts on (commits, sign-offs, PRs, branch names) because they caused GitHub permission refusals, and which letter this account is (A, B or C), for claims, batons and Handoff labels.

@@ -29,10 +29,13 @@ Shared by every account already, because they live on the PC rather than the acc
 ## Artifacts
 An artifact belongs to the account that published it. Another account can open it only once the owner shares it, and can't edit it unless both accounts are in the same claude.ai organization (on 2026-11-27, Claude Code could not open the Story Room at all). So nothing in an artifact may exist only there: its source, and anything people add to it, also lives in the repo, and either account can rebuild its own copy from that.
 
-| Artifact | Link | Made from | Source in the repo |
-|---|---|---|---|
-| Story Room (story canon) | https://claude.ai/artifact/7PGPmyvhZp2edGCTemJ76b | a Planning Project | build notes in `docs/story-room/`; exports and handover packs go to `docs/story/`, return files to `docs/story/returns/`. page source in `tools/story_room/`; the canon itself lives in the artifact's database, and moves between accounts by handover pack and return file (`docs/story-room/twin.md`) |
-| Pip Style Browser (retired 2026-12-08: the style is settled) | https://claude.ai/artifact/U1ST3JJsFgWyApv688VFpa | Claude Code | `tools/style_browser/` built the page; no longer updated |
+Each shared artifact has a **home account**: the only one that can republish it. After a merge to main that touches its source, the home account republishes it from main (its `/pickup` catches any it missed); another account that needs it republished files a `For <home letter>` Handoff issue. Republishing replaces the page, never its database. "Unknown" homes get filled in the first time an account finds it owns one (`list_artifacts`).
+
+| Artifact | Link | Home account | Made from | Source in the repo |
+|---|---|---|---|---|
+| Map board (scene plan, blockouts, overworld) | https://claude.ai/artifact/CGKWoM77W5nyRYuy24k5j7 | unknown | Claude Code thread | `tools/map_board/board.html`; data backups in `docs/backups/` |
+| Story Room (story canon) | https://claude.ai/artifact/7PGPmyvhZp2edGCTemJ76b | unknown | a Planning Project | build notes in `docs/story-room/`; exports and handover packs go to `docs/story/`, return files to `docs/story/returns/`. page source in `tools/story_room/`; the canon itself lives in the artifact's database, and moves between accounts by handover pack and return file (`docs/story-room/twin.md`) |
+| Pip Style Browser (retired 2026-12-08: the style is settled) | https://claude.ai/artifact/U1ST3JJsFgWyApv688VFpa | unknown | Claude Code | `tools/style_browser/` built the page; no longer updated |
 
 ## Gotchas
 - **The two browsers sign in separately** (2026-11-13, M0): Claude in Chrome was not connected at first, and the built-in browser pane opened Asana's login page. When one browser fails, try the other, and expect the built-in one to need its own sign-in.

@@ -54,7 +54,7 @@ Keep `CLAUDE.md` as the single rulebook and don't copy it.
 1. An issue gets the Antigravity Owner label on the Linear board (the label exists since the 2026-12-11 move to Linear).
 2. Claude (Planning or Code) is the one who writes the card: recipe link, exact inputs, "Done when", and the model/tier note. Antigravity doesn't read the board in phase 1, so the user pastes the card text into Antigravity as the prompt, or Claude writes a ready-to-paste `docs/plans/jobs/<card>.md`.
 3. Antigravity works on `antigravity/<card>`, runs the probe, and opens a draft PR with what it saw (screenshot or log) and anything odd.
-4. Review: the same path as the other account's drafts. Themed batches on a preview branch, checklist for the user, merge only what he passes. Claude can do a first pass for the cheap checks (diff stays inside the card's files, imports clean, probe clean), then the user plays.
+4. Review: themed batches on a preview branch, checklist for the user, merge only what he passes. Claude can do a first pass for the cheap checks (diff stays inside the card's files, imports clean, probe clean), then the user plays.
 5. Claude sets the issue Done and comments `— Code`, because Antigravity doesn't own the board.
 
 ## Risks

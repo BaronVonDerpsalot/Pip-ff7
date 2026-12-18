@@ -1,0 +1,37 @@
+---
+name: pickup
+description: Start-of-session brief for Pip FF7 on any of the user's Claude accounts. Runs the in-flight script, reads this account's Handoff inbox and the batons on In Progress issues, checks the instructions version and stale artifacts, and says in one short page what is in play and what to do first. Use at the start of every session, when the user hops accounts, says /pickup, "what's in flight", "where are we", "catch me up", or before answering any status question.
+---
+
+# Pickup
+
+Know what's in flight before doing anything, without the user pasting anything across. Generate the brief; never write it into a file (status lives only on the board). Model: Haiku or Sonnet is plenty.
+
+In a claude.ai Project with no shell, follow these steps by hand with the GitHub and Linear tools you have.
+
+## 1. Run the script
+`python3 tools/status/inflight.py` from the repo root (pull first). It prints open PRs with their kind (docs-only, tools-only, game, high-stakes), stacks, age and handover files; recent DECISIONS lines; the instructions version in `planning.md`; RunPod state; and Linear if the script can reach it. Read its output, not raw API calls.
+
+## 2. Instructions version
+Compare the version it prints with the `Pip FF7 rules v…` line in your own instructions. If yours is older, the brief's first line says so: "This account carries vX; the repo has vY. Paste the block from `docs/planning.md`, 'The instructions', into this account."
+
+## 3. Linear (skip what the script already printed)
+Your account letter is in your instructions' local line (A, B or C).
+- **Handoff inbox:** `list_issues` with `team: "THE"`, `label: "For <your letter>"`, open states. Each is a request from another account: do it if it's in scope, or say why not on the issue.
+- **Batons:** `list_issues` with `team: "THE"`, `state: "In Progress"`. For each, `list_comments` and find the comment that starts `Baton`. No baton or claim for 12 hours means the claim has lapsed: say so, and the issue may be picked up after reading what's there.
+- **Owner User:** anything waiting on the user, listed under "Needs you".
+- **Latest roll-up:** `get_status_updates` on the Pip FF7 project; the newest wind-down roll-up is the best summary of where the last session stopped.
+
+## 4. Artifacts this account owns
+For each artifact whose home is this account (`recipes/board-and-tools.md`, "Artifacts"), compare its live version date with the last main commit that touched its source. If main is newer, republish it now (CLAUDE.md, "Commits").
+
+## 5. Sweep what should already be merged
+Docs-only and tools-only PRs from the script's list get merged now under CLAUDE.md "Commits" (squash, oldest first; a stack bottom-up; if two PRs carry the same work, merge the newer and close the older). Game PRs: probe and merge, or leave them for a thread and say so. Never high-stakes ones without the user's yes.
+
+## 6. The brief
+One short message, in this order, nothing else:
+1. **Needs you:** instructions out of date, Owner User issues, open decisions from the roll-up.
+2. **In flight:** each In Progress issue with its baton's "next step", one line each.
+3. **Inbox:** Handoff items for this account and what you'll do with each.
+4. **Merged or republished just now:** from steps 4 and 5.
+5. **Money:** RunPod balance and anything running.
