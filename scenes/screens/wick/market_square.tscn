@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/market_square/bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/pip.tscn" id="4_pip"]
+[ext_resource type="Script" path="res://scripts/occluder.gd" id="occ"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/market_square/occ_house_1.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/market_square/occ_house_2.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/screens/wick/market_square/occ_house_3.png" id="t2"]
+
+[node name="market_square" type="Node2D"]
+script = ExtResource("1_screen")
+far_y = 110.4
+far_height = 40.3
+near_y = 1069.5
+near_height = 51.0
+camera_elevation = 38
+metadata/proposal = true
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pip" parent="World" instance=ExtResource("4_pip")]
+position = Vector2(819, 857)
+
+[node name="Overhead" type="Node2D" parent="."]
+metadata/layered = true
+
+[node name="Occ_house_1" type="Sprite2D" parent="Overhead"]
+position = Vector2(807, 778)
+texture = ExtResource("t0")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_house_2" type="Sprite2D" parent="Overhead"]
+position = Vector2(0, 370)
+texture = ExtResource("t1")
+centered = false
+script = ExtResource("occ")
+
+[node name="Occ_house_3" type="Sprite2D" parent="Overhead"]
+position = Vector2(69, 67)
+texture = ExtResource("t2")
+centered = false
+script = ExtResource("occ")
+
+[node name="WalkArea" type="Polygon2D" parent="."]
+visible = false
+polygon = PackedVector2Array(0, 1079, 251, 1079, 437, 959, 514, 1003, 464, 1079, 826, 1079, 814, 996, 814, 948, 820, 939, 819, 851, 806, 838, 807, 813, 814, 809, 877, 813, 973, 806, 973, 780, 1139, 759, 1160, 761, 1167, 789, 1289, 776, 1303, 782, 1301, 809, 1360, 965, 1376, 1029, 1381, 1079, 1714, 1079, 1537, 920, 1584, 875, 1919, 1015, 1919, 814, 1674, 720, 1684, 665, 1919, 688, 1919, 546, 1663, 523, 1654, 519, 1634, 482, 1919, 432, 1919, 307, 1530, 368, 1467, 323, 1354, 267, 1314, 253, 1313, 269, 1333, 278, 1333, 295, 1317, 305, 1324, 316, 1323, 323, 1309, 330, 1306, 366, 1320, 374, 1310, 380, 1309, 387, 1266, 408, 1166, 356, 1144, 361, 1143, 378, 1151, 387, 1151, 397, 1143, 405, 1127, 411, 1096, 408, 1079, 395, 1023, 426, 1023, 439, 1061, 461, 1084, 510, 1087, 537, 1076, 561, 1060, 577, 1013, 599, 951, 606, 917, 602, 886, 592, 859, 577, 843, 561, 831, 537, 831, 520, 841, 492, 857, 461, 896, 439, 896, 426, 907, 408, 926, 398, 951, 394, 993, 398, 1016, 412, 1023, 426, 1079, 395, 1077, 387, 1089, 374, 1090, 346, 1104, 329, 1109, 294, 1051, 281, 1066, 255, 1069, 217, 1054, 214, 1053, 198, 1047, 197, 1033, 0, 886, 0, 871, 197, 866, 198, 864, 214, 850, 217, 853, 255, 867, 281, 851, 287, 741, 308, 719, 281, 717, 270, 729, 267, 726, 221, 684, 228, 624, 246, 409, 127, 400, 138, 369, 159, 374, 201, 383, 205, 434, 207, 434, 221, 414, 243, 413, 238, 404, 242, 403, 263, 407, 273, 469, 314, 470, 300, 459, 295, 456, 262, 466, 255, 491, 255, 497, 259, 500, 292, 494, 297, 507, 382, 523, 387, 530, 398, 521, 409, 503, 416, 501, 423, 441, 457, 391, 428, 406, 419, 401, 384, 436, 366, 451, 366, 477, 380, 480, 387, 484, 385, 470, 300, 469, 314, 426, 340, 340, 412, 297, 461, 190, 461, 214, 526, 223, 537, 219, 564, 230, 595, 239, 596, 237, 612, 253, 644, 251, 664, 360, 674, 370, 671, 366, 637, 414, 626, 431, 626, 437, 650, 456, 637, 440, 551, 426, 543, 421, 508, 433, 498, 463, 498, 469, 503, 473, 539, 466, 546, 481, 631, 501, 637, 510, 648, 509, 658, 489, 675, 459, 679, 464, 709, 461, 713, 370, 731, 360, 674, 251, 664, 241, 679, 256, 754, 287, 816, 3, 976)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Entries" type="Node2D" parent="."]
+
+[node name="ShaderLab" type="Node2D" parent="."]
+script = ExtResource("fx_script")
+time_of_day = 0.15
