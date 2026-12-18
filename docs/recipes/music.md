@@ -46,3 +46,10 @@ The rhythm prototypes (`scenes/rhythm/`) play generated ChipSynth tunes, and the
 3. Run the tap-along calibration first, then play and listen: the frogs bob and the cues land on the track's beats.
 
 The frog choir's croaks still sing the generated tune's chords (`CHORDS` in `frog_choir.gd`, C Am F G); a real track needs its own chords there or they clash.
+
+## Frog choir: Pip's tune as three parts (private)
+`scenes/minigames/tune_choir.tscn` (F6): three frogs sing Pip's key track, one pitch range each; Pip farts at a frog to keep it in time (side track: Music choir, THE-175). A nodding frog's part sags, then slows (up to 6 percent, so it drifts behind and flat), then goes silent; a woken frog is seeked back to the shared clock.
+- The tune is a MIDI transcription of a ripped CD track, so the MIDI and the stems are **never committed**: `local_music/` is git-ignored. Masters are in the private Drive folder "Pip music" (`midi/` and `choir/`), which every account's Drive connector reaches. Copy `choir/low.ogg`, `mid.ogg`, `high.ogg` into `local_music/choir/`. Without them the scene sings a small made-up tune ("made-up tune" in the corner), so it always runs. Keep it out of web builds and the public repo.
+- Making the MIDI: Basic Pitch (`pip install "basic-pitch[onnx]"` in a **Python 3.11** venv; 3.13 fails building numpy) with `--onset-threshold 0.4 --frame-threshold 0.2 --minimum-note-length 90 --minimum-frequency 80 --maximum-frequency 2200`, then each note rings up to 0.6 s longer without crossing the same pitch's next onset. The user judged this "B balanced" version nearly bang on. Thinning it (merging same-pitch re-hits, dropping weak mid notes) "lost too much": don't.
+- Making the stems: `python tools/music/choir_stems_from_midi.py tune.mid local_music/choir` (low below MIDI 55, mid 55 to 71, high 72 and up: 1,281, 3,296 and 1,064 notes for the first track).
+- Checked in the cloud (2026-12-18): the scene runs under xvfb with the real stems and with autopilot, frogs doze, the choir ends when all are asleep. Sound and the feel of the drift can't be judged there; the user listens on the PC.
