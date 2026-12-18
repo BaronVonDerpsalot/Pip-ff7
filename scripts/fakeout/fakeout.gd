@@ -329,7 +329,7 @@ func _title() -> void:
 	var big := _text(_world, "PIP 2", Vector2(560, 250), 360, Color(1.0, 0.9, 0.3))
 	big.add_theme_color_override("font_outline_color", Color(0.8, 0.2, 0.1))
 	big.add_theme_constant_override("outline_size", 24)
-	_text(_world, "NOW IN MASSIVELY IMPROVED GRAPHICS", Vector2(300, 640), 80, Color.WHITE)
+	_text(_world, "NOW IN MASSIVELY IMPROVED GRAPHICS", Vector2(260, 640), 68, Color.WHITE)
 	await _wait(1.0)
 	await _say("fk_title")
 

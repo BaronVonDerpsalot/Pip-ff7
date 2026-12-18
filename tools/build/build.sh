@@ -9,6 +9,9 @@ OUT="${1:-../builds}"
 mkdir -p "$OUT/web/site" "$OUT/windows"
 OUT="$(cd "$OUT" && pwd)"
 
+# Leave out whatever release.json keeps closed (docs/recipes/release.md).
+python3 tools/build/set_regions.py
+
 # Two imports: the first on a fresh checkout logs "Failed loading resource" for files made during it.
 "$GODOT" --headless --path . --import
 "$GODOT" --headless --path . --import

@@ -1,0 +1,20 @@
+# Recipe: the release switch and unlocking regions
+
+For the Christmas build (DECISIONS, 2026-12-18): the web build Christine plays holds only what is finished, and later regions are unlocked in it as they are. One file decides: `release.json` at the repo root.
+
+- `regions`: `true` (a whole region), a list of screen ids (part of one: the Prologue is four marsh screens), or `false` (shut). Regions and their screen prefixes: prologue `m1_`, wickwater `h1_`, tidesend `r12_` and `h2_`, tendwell `r23_` and `h3_`, lowmere `r34_` and `h4_` (`scripts/release.gd`, `REGION_OF`). Screens with no prefix (the slice's marsh, boardwalk, stream) are always open.
+- `gate`: true turns the gate on in an exported build. The editor ignores it, so every screen can still be run and probed.
+- `intro`: the scene the title's Start opens first (the fakeout, `scripts/fakeout/`); `start`: the first screen after it. Start also sets the story flag `prologue`, which plays the beats in `lines/prologue_map.txt`.
+- When Pip steps into an exit that leads into a shut region or a screen not in its list, `ScreenChanger.go` sends him to `scenes/end_card.tscn` ("to be continued", then the credits). Today the last Prologue screen's top exit points at the end card directly; when the overworld lands, point it there.
+- `tools/build/set_regions.py` (run by `build.sh` and `build.bat`) rewrites both export presets' `exclude_filter` from the same file, so a shut region is also left out of the build. Commit the regenerated `export_presets.cfg`.
+
+## Unlocking a region
+1. Set it `true` in `release.json` (or add screen ids to its list).
+2. Make sure the exit that leads into it is wired (the last screen of the region before it).
+3. `tools/build/build.sh`, publish the web build. Saves are not touched: nothing about the switch is written to a save, and the screens that were in an older build are still in the new one.
+
+## Saves across builds
+`tests/test_release.gd` saves on the last Prologue screen with Wickwater shut, opens it, and checks the save loads with its flags, items and woken villagers. On the web, saves live in the browser's storage for the page's origin (the host), so they survive a new build on the same address. A build must keep every screen an old save can sit on.
+
+## Not decided
+Option B from THE-166: a small config file next to the game on the host that the build reads at start, so an unlock needs no rebuild. Not built; `Release` reads the baked file only.
