@@ -1,0 +1,77 @@
+{
+ "about": "SAM 3 text nouns searched on every painting in addition to the blockout's kinds (THE-161). A noun joins when its mask was seen to work on a real painting; 'status' says whether it has been.",
+ "nouns": [
+  {
+   "noun": "boulder",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "stair_alley, lantern_avenue, toads_gate"
+  },
+  {
+   "noun": "barrel",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "dumpling_stand, market_square"
+  },
+  {
+   "noun": "basket",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "dumpling_stand"
+  },
+  {
+   "noun": "well",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "stair_alley"
+  },
+  {
+   "noun": "signpost",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "hall_square, toads_gate"
+  },
+  {
+   "noun": "pine tree",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "stair_alley, organ_courtyard"
+  },
+  {
+   "noun": "stone wall",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "dumpling_stand"
+  },
+  {
+   "noun": "cart",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "market_square"
+  },
+  {
+   "noun": "bench",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "stair_alley"
+  },
+  {
+   "noun": "haystack",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "festival_way"
+  },
+  {
+   "noun": "market table",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "dumpling_stand"
+  },
+  {
+   "noun": "shrine",
+   "status": "trial",
+   "first_seen": "2026-12-18",
+   "scenes": "stair_alley"
+  }
+ ]
+}

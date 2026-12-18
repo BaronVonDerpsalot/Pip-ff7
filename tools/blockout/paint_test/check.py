@@ -170,10 +170,12 @@ if a.samfirst:
     have = np.zeros((H, W), bool)
     for m_, _ in accepted.values(): have |= m_
     kinds = {o["kind"] for o in objs}; sf = np.zeros((H, W), bool); n_sf = 0
-    for key in SAM.files:
-        kd = key.split("__")[0]
-        if kd not in kinds or SAM[key].sum() == 0: continue
-        nn, lab = cv2.connectedComponents(SAM[key].astype(np.uint8))
+    # the blockout's kinds, then the shared noun list (sam_extra.py output, tools/wick_paint/sam_nouns.json): nouns the model paints that the blockout never asked for
+    src = [(key.split("__")[0], SAM[key]) for key in SAM.files if key.split("__")[0] in kinds]
+    if a.extra: EXN = np.load(a.extra); src += [("n_" + k, EXN[k]) for k in EXN.files]
+    for kd, km_ in src:
+        if km_.sum() == 0: continue
+        nn, lab = cv2.connectedComponents(km_.astype(np.uint8))
         for i in range(1, nn):
             c = lab == i; ar = int(c.sum())
             if ar < 400 or ar > 0.25 * H * W: continue
@@ -188,7 +190,7 @@ if a.samfirst:
         if o["name"] not in accepted and (sf & cv2.dilate(o["S"].astype(np.uint8), np.ones((41, 41), np.uint8)).astype(bool)).sum() >= 0.25 * o["S"].sum(): resolved.add(o["name"])
 
 # ---- generic props SAM found that no blockout object explains (bench, signboard, statue, ...): extra occluders (THE-161, from the segmentation survey) ----
-if a.extra:
+if a.extra and not a.samfirst:
     EX = np.load(a.extra); RD = np.load(a.road) if a.road else None
     road = (RD["road"] | RD["path"]) if RD is not None else np.zeros((H, W), bool)
     allS = np.zeros((H, W), bool)
