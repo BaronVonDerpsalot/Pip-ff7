@@ -18,6 +18,7 @@ ap = argparse.ArgumentParser()
 for n in ("spec", "render_dir", "painting", "da", "sam", "out"): ap.add_argument(n)
 ap.add_argument("--agree", type=float, default=0.6); ap.add_argument("--keep", type=float, default=0.35)
 ap.add_argument("--sil", action="store_true", help="use the blockout silhouette as the shape of objects SAM/depth could not confirm (THE-161: the user judged those outlines correct)")
+ap.add_argument("--drift", action="store_true", help="accept SAM's own mask for an object the painter drifted off its outline (plausible size, depth agrees)")
 ap.add_argument("--extra", help="sam_extra.py output (generic props SAM 3 found that the blockout may lack): added as occluders where no blockout object stands")
 ap.add_argument("--road", help="analyse output (road, path masks): extras lying on the road are dropped")
 ap.add_argument("--pip-height", type=float, default=1.2); ap.add_argument("--pip-radius", type=float, default=0.35)
@@ -131,6 +132,11 @@ for o in objs:
         r["status"] = "accepted"; accepted[o["name"]] = (sam_in, S)
         Image.fromarray((cv2.GaussianBlur(sam_in.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
         sheet[sam_in] = (sheet[sam_in] * 0.45 + np.array((0, 200, 0)[::-1]) * 0.55).astype(np.uint8)
+    elif a.drift and r["sam_px"] > 300 and 0.3 <= r["area_ratio"] <= 3.0 and r["iou_sam_depth"] >= 0.35:
+        # the painter drifted the object off its outline but SAM found it, and depth agrees: SAM's own mask is the shape
+        r["status"] = "accepted"; r["shape"] = "sam-drift"; accepted[o["name"]] = (sam_in, S)
+        Image.fromarray((cv2.GaussianBlur(sam_in.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
+        sheet[sam_in] = (sheet[sam_in] * 0.45 + np.array((255, 0, 200)[::-1]) * 0.55).astype(np.uint8)
     elif a.sil and ssz > 150 and XR[o["name"]]["r0"] >= 1.5 and XR[o["name"]]["r0"] >= 0.7 * XR[o["name"]]["rbest"]:
         # the painting passed the layout check, so the blockout silhouette is the object; slightly closed and feathered
         sm = cv2.morphologyEx(S.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
