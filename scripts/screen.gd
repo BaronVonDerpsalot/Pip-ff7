@@ -59,6 +59,7 @@ func _ready() -> void:
 	# The walk area and exits show in the editor for drawing, but not in the game (F toggles them).
 	_show_guides(false)
 	_add_camera()
+	MinigameSpots.populate(self)  # creatures that host a minigame stand here (data/minigames/spots.json)
 	_find_layers()
 	_arrive()
 	if camera != null:
@@ -179,6 +180,8 @@ func _physics_process(_delta: float) -> void:
 func _arrive() -> void:
 	RoughRoute.attach(self)  # the debug menu's optional arrow toward the credits (Rough run)
 	var resume := SaveGame.take_arrival(scene_file_path)
+	if resume.is_empty():
+		resume = MinigameLink.take_return(scene_file_path)  # back from a minigame: where Pip stood
 	var entry_name := ScreenChanger.take_entry()
 	if not resume.is_empty():
 		pip.arrive_at(resume["position"], resume["heading"])
