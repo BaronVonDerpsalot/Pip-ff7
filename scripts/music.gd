@@ -79,6 +79,8 @@ var _fade_db := 0.0
 ## A mood asked for before the music was ready: it starts in it.
 var _requested_mood := ""
 var _last_beat := -1
+## The track.json now playing (see play_track_once).
+var track_path := ""
 
 static var _instance: Music
 
@@ -114,6 +116,15 @@ func play_track(what: Variant, fade := 1.0) -> void:
 		_requested_fade = fade
 		return
 	_start(next, fade)
+
+
+## Like play_track, but does nothing when that track is already playing: so every screen of a district can ask for
+## the district's track and only the first one starts it. A missing track.json is ignored (the music carries on).
+func play_track_once(path: String, fade := 1.5) -> void:
+	if path == track_path or not FileAccess.file_exists(path):
+		return
+	track_path = path
+	play_track(path, fade)
 
 
 func _start(next: MusicTrack, fade: float) -> void:
@@ -187,7 +198,13 @@ func _start_web() -> void:
 
 
 func _load_stem(i: int) -> AudioStream:
-	var layer := load(track.stem_files[i]) as AudioStream
+	var path := track.stem_files[i]
+	var layer: AudioStream = null
+	if ResourceLoader.exists(path):
+		layer = load(path) as AudioStream
+	elif path.ends_with(".ogg") and FileAccess.file_exists(path):
+		# A private track in local_music/ that the editor hasn't imported (or a build that carries it as a plain file).
+		layer = AudioStreamOggVorbis.load_from_file(path)
 	if layer == null:
 		push_warning("Music: missing %s" % track.stem_files[i])
 		return null

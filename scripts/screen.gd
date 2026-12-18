@@ -50,6 +50,7 @@ var camera: Camera2D
 func _ready() -> void:
 	# The slice's music starts with the first screen and plays on through every change (Music).
 	Music.ensure(self)
+	ScreenMusic.apply(self)  # a district's own track, if this screen has one (assets/music/screen_music.json)
 	var exit_nodes := get_node_or_null("Exits")
 	if exit_nodes:
 		for node in exit_nodes.get_children():
