@@ -28,7 +28,7 @@ Cloud threads can run Godot headless and take real screenshots; the project uses
 ## Board and git, short version
 `CLAUDE.md` has the rules; the bits people forget:
 - Set an issue In Progress and comment `Claimed — <agent>` before starting it. Owner is a label (User, Planning, Code, Cowork, Antigravity), not a title prefix. Put `THE-n` in the branch or PR title, and `Fixes THE-n` in the PR body. Run `/housekeeping` before a milestone's ◆ sign-off; closing that issue waits for the user.
-- M7 (the slice) finished on 2026-12-11 with the user playing it start to end on the pad. There is no M8 yet; the user picks. Check the board before saying what is active.
+- M7 (the slice) finished on 2026-12-11 with the user playing it start to end on the pad. M8 to M15 now exist as milestones on the board. Check the board before saying what is active.
 - Non-high-stakes work goes straight to main after the game imports clean and a probe runs clean. High stakes (Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board, deleting files or branches) wait for his yes. Cloud sessions can't delete remote branches; ask him.
 - Every Claude account's PRs merge under the same rules (CLAUDE.md, "Commits"): docs at once, tools on their own test, game work after import and probe. Only Antigravity's and a human collaborator's drafts wait for the user to pass them, in themed batches on a preview branch with a pass/fail/other checklist artifact.
 - Start with `/pickup`; leave a baton on every issue you touch (`docs/handover/TEMPLATE.md`); ask another account through a `For <letter>` Handoff issue (`docs/planning.md`).
