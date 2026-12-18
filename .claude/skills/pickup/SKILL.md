@@ -25,6 +25,8 @@ Your account letter is in your instructions' local line (A, B or C).
 ## 4. Artifacts this account owns
 For each artifact whose home is this account (`recipes/board-and-tools.md`, "Artifacts"), compare its live version date with the last main commit that touched its source. If main is newer, republish it now (CLAUDE.md, "Commits").
 
+Map board backup (THE-155): if this account is the board's home, `db_list` its `board` collection (and `queue`) with `as_file` true, then run `python3 tools/map_board/export_backup.py <board dump> [<queue dump>]`. It writes a new `docs/backups/map-board-<date>/` only if the data changed; commit and merge it (docs only).
+
 ## 5. Sweep what should already be merged
 Docs-only and tools-only PRs from the script's list get merged now under CLAUDE.md "Commits" (squash, oldest first; a stack bottom-up; if two PRs carry the same work, merge the newer and close the older). Game PRs: probe and merge, or leave them for a thread and say so. Never high-stakes ones without the user's yes.
 

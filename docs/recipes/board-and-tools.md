@@ -33,9 +33,13 @@ Each shared artifact has a **home account**: the only one that can republish it.
 
 | Artifact | Link | Home account | Made from | Source in the repo |
 |---|---|---|---|---|
-| Map board (scene plan, blockouts, overworld) | https://claude.ai/artifact/CGKWoM77W5nyRYuy24k5j7 | unknown | Claude Code thread | `tools/map_board/board.html`; data backups in `docs/backups/` |
-| Story Room (story canon) | https://claude.ai/artifact/7PGPmyvhZp2edGCTemJ76b | unknown | a Planning Project | build notes in `docs/story-room/`; exports and handover packs go to `docs/story/`, return files to `docs/story/returns/`. page source in `tools/story_room/`; the canon itself lives in the artifact's database, and moves between accounts by handover pack and return file (`docs/story-room/twin.md`) |
-| Pip Style Browser (retired 2026-12-08: the style is settled) | https://claude.ai/artifact/U1ST3JJsFgWyApv688VFpa | unknown | Claude Code | `tools/style_browser/` built the page; no longer updated |
+| Map board (scene plan, blockouts, overworld) | https://claude.ai/artifact/1SeQp1ueB2CPNTywDMGuL2 (A's copy, "Map planning board", its data matched the 17 Dec backup on 18 Dec); the older link https://claude.ai/artifact/CGKWoM77W5nyRYuy24k5j7 isn't in A's list, so B or C may hold another copy | **A** for the first link; the older one unknown (B or C: say so here) | Claude Code thread | `tools/map_board/board.html`; data backups in `docs/backups/` |
+| Story Room (story canon) | https://claude.ai/artifact/7PGPmyvhZp2edGCTemJ76b | **A** (in A's `list_artifacts`, 18 Dec) | a Planning Project | build notes in `docs/story-room/`; exports and handover packs go to `docs/story/`, return files to `docs/story/returns/`. page source in `tools/story_room/`; the canon itself lives in the artifact's database, and moves between accounts by handover pack and return file (`docs/story-room/twin.md`) |
+| Pip Style Browser (retired 2026-12-08: the style is settled) | https://claude.ai/artifact/U1ST3JJsFgWyApv688VFpa | not A (absent from A's list; B or C, or gone) | Claude Code | `tools/style_browser/` built the page; no longer updated |
+| Pip FF7 slice (phone build) | https://claude.ai/artifact/2MZvW8WMWWzHPvWK2xssfJ | **A** | Claude Code | `tools/build/web_to_artifact.py`; republish on every rebuild (`docs/recipes/delivery.md`) |
+| Where Pip is at (status page) | https://claude.ai/artifact/6UNW2aDsAUWs6JABqKEDVF | **A** | Claude Code | none: status lives on the board, this page is a 10 Dec snapshot |
+| Pip PR check, Pip preview UI batch, Pip FF7 review (crew, props, band) | https://claude.ai/artifact/MLwCuJsMvL6XEsnez8ijzt, https://claude.ai/artifact/6aNFXeoyGMpt3o4as419T3, https://claude.ai/artifact/XEew34Tz1V8QY4exoNwyAX | **A** | Claude Code | one-off review pages (10 to 11 Dec); not republished |
+| Pip for Christmas: audit | https://claude.ai/artifact/71WfcRkez8vN7H8a29rsXt | **A** | Planning Project | none |
 
 ## Gotchas
 - **The two browsers sign in separately** (2026-11-13, M0): Claude in Chrome was not connected at first, and the built-in browser pane opened Asana's login page. When one browser fails, try the other, and expect the built-in one to need its own sign-in.
