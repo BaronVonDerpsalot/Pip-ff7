@@ -24,6 +24,10 @@ extends Node2D
 ## sized by height_factor and varied in the inspector: skin, tint (whole, or by area), build and props. scenes/creature.tscn is a
 ## ready villager for it, with no sheets and no conversation.
 
+## The screen and spot a villager played on his own stands on (see _stand_on_preview_screen).
+const PREVIEW_SCREEN := "res://scenes/screens/wick/market_square.tscn"
+const PREVIEW_FEET := Vector2(940, 700)
+
 enum State { AWAKE, HYPNOTISED, WAKING }
 
 ## His height in a sprite frame, in pixels. The mole is 1.25x Pip (Pip's FRAME_HEIGHT 245 x 1.25).
@@ -151,6 +155,9 @@ var _met := false
 func _ready() -> void:
 	add_to_group(&"villagers")
 	screen = _find_screen()
+	if screen == null and get_tree().current_scene == self and not Engine.is_editor_hint():
+		# Run on its own (a creature scene opened and played): stand him on a painted screen, centred.
+		_stand_on_preview_screen.call_deferred()
 	_build_live()
 	if hypnotised:
 		if _woken.has(_key()):
@@ -501,6 +508,29 @@ func _turn_to(to: Vector2, force: bool) -> void:
 		_sector = sector
 		facing = SECTORS[sector]
 		sprite.flip_h = _live == null and sector >= 3 and sector <= 5
+
+
+## Run as the main scene, he has no screen to size or light him and would sit at the corner of an empty
+## window. Puts a Wickwater screen under him instead and stands him mid-ground, then re-runs his setup.
+func _stand_on_preview_screen() -> void:
+	var packed := load(PREVIEW_SCREEN) as PackedScene
+	if packed == null:
+		return
+	var scr := packed.instantiate()
+	var root := get_tree().root
+	root.add_child(scr)
+	root.remove_child(self)
+	scr.get_node("World").add_child(self)
+	get_tree().current_scene = scr
+	position = PREVIEW_FEET
+	screen = _find_screen()
+	_pip = screen.get_node_or_null("World/Pip") as Node2D
+	_apply_depth_scale()
+	var light := Pip.light_material(screen, light_strength, light_spread)
+	if light != null:
+		light.set_shader_parameter("feet", global_position)
+		sprite.material = light
+	_face_pip(true)
 
 
 func _find_screen() -> Screen:
