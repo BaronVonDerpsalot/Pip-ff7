@@ -92,6 +92,12 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 ## KitFit) unless set by hand, and its Nudge settings move, turn and size it from there.
 @export var props: Array[KitProp] = []
 
+## A sleeper (the dozing ox): an unrigged kit creature that breathes in place and never turns to face Pip. Its
+## height_factor is its longest side (it lies down), in Pip's heights.
+@export var dozing := false
+## Which way a dozing creature faces, in degrees round the up axis (0: the model's own front).
+@export var dozing_yaw := 0.0
+
 @export_group("Hypnotised")
 ## Starts the screen hypnotised (unless he was already woken this run).
 @export var hypnotised := false
@@ -228,6 +234,11 @@ func swap_creature(new_creature: String) -> void:
 func _kit_options(live: VillagerLive3D) -> void:
 	live.fit_height = height_factor * PIP_UNITS
 	live.creature_name = creature
+	if dozing:
+		live.static_breath = 0.018
+		live.fit_longest = true
+		live.turn_speed = 0.0
+		live.initial_yaw = deg_to_rad(dozing_yaw)
 	if skin != "":
 		live.skin = load(skin) as Texture2D
 	live.tint = tint
