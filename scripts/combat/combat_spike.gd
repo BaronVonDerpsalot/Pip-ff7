@@ -20,7 +20,7 @@ var _result: Label
 
 
 func _ready() -> void:
-	Combat.ensure_actions()
+	Combat.lab = false
 	screen = get_parent() as Screen
 	pip = screen.get_node("World/Pip") as Pip
 	foe = screen.get_node("World/Foe") as CombatFoe
@@ -32,8 +32,6 @@ func _ready() -> void:
 		Combat.return_to = ""
 		_wait = grace
 		_show_result(Combat.last_result)
-		if Combat.last_result == "lost":
-			pip.position = _pip_start
 
 
 func _process(delta: float) -> void:
@@ -50,21 +48,19 @@ func start_fight() -> void:
 	_handing_off = true
 	foe.fighting = true
 	pip.talking = true
-	Combat.return_to = screen.scene_file_path
 	# He comes back a step away from where the blob was, so the fight doesn't start again at once.
 	var away := (pip.position - foe.position)
 	Combat.return_at = pip.position + away.normalized() * screen.height_at(pip.position.y) * 1.0
 	if not screen.is_walkable(Combat.return_at):
 		Combat.return_at = pip.position
 	foe.flash(Color(2.0, 0.55, 0.45), 0.4)
-	Combat.rumble(0.3, 0.6, 0.2)
-	ScreenChanger.go(Combat.TURN_SCENE, &"", ScreenChanger.Style.MURK_SWIRL)
+	Combat.begin("murk_blob", screen.scene_file_path)
 
 
 func _show_result(result: String) -> void:
 	if result == "":
 		return
-	_result.text = "Won! The blob comes back for another go." if result == "won" else "Lost. Pip's back at the start; the blob's waiting."
+	_result.text = "Got away! The blob's still waiting." if result == "ran" else "Won! The blob comes back for another go."
 	_result.visible = true
 	_result.modulate.a = 1.0
 	var t := _result.create_tween()

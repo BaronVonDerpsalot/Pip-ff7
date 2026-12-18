@@ -1,0 +1,51 @@
+{
+ "moves": [
+  {
+   "id": "glow",
+   "name": "Glow",
+   "cost": 5,
+   "target": "all",
+   "effect": "light",
+   "dmg": [
+    2,
+    3
+   ],
+   "dmg_murk": [
+    9,
+    12
+   ],
+   "learned": "start",
+   "help": "Her light on every foe. Murk hates it; the rest barely notice."
+  },
+  {
+   "id": "flash",
+   "name": "Flash",
+   "cost": 4,
+   "target": "one",
+   "effect": "flash",
+   "dmg": [
+    1,
+    2
+   ],
+   "dmg_murk": [
+    4,
+    6
+   ],
+   "learned": "start",
+   "help": "A dazzle. Knocks its time gauge back, breaks a spell, wakes Pip."
+  },
+  {
+   "id": "soothe",
+   "name": "Soothe",
+   "cost": 6,
+   "target": "pip",
+   "effect": "heal",
+   "heal": [
+    22,
+    28
+   ],
+   "learned": "start",
+   "help": "A warm glow that mends Pip a little."
+  }
+ ]
+}

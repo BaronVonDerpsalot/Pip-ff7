@@ -1,0 +1,9 @@
+{
+ "name": "Two stilt-lickers",
+ "foes": [
+  "stilt_licker",
+  "stilt_licker"
+ ],
+ "can_run": true,
+ "intro": "Two stilt-lickers skitter out, tongues first!"
+}

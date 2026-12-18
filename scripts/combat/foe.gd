@@ -18,8 +18,9 @@ var heading := Vector2.DOWN
 var gait := "idle"
 ## True while a fight runs: it stops wandering and the fight moves it.
 var fighting := false
-var max_hp: int = Combat.FOE["hp"]
-var hp: int = Combat.FOE["hp"]
+var data: Dictionary = BattleData.foe("murk_blob")
+var max_hp: int = data["hp"]
+var hp: int = data["hp"]
 var home := Vector2.ZERO
 
 var sprite: AnimatedSprite2D
@@ -37,8 +38,8 @@ func _ready() -> void:
 	_wander_to = position
 	live = CombatFoeLive3D.new()
 	live.name = "Live3D"
-	live.model = load(Combat.FOE["model"])
-	live.height = Combat.FOE["height"]
+	live.model = load(data["look"]["model"])
+	live.height = data["size"]["height"]
 	add_child(live)
 	var frames := SpriteFrames.new()
 	frames.add_frame(&"default", live.viewport.get_texture())
