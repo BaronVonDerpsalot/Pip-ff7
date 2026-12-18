@@ -28,6 +28,7 @@ const STRENGTH_NAMES: Array[String] = ["Off", "Low", "Full"]
 const REMAPPABLE: Array[Array] = [
 	[&"move_up", "Move up"], [&"move_down", "Move down"], [&"move_left", "Move left"], [&"move_right", "Move right"],
 	[&"talk", "Talk / confirm"], [&"fart", "Fart"], [&"run_toggle", "Run"], [&"creep", "Creep"],
+	[&"camera_left", "Overworld camera left"], [&"camera_right", "Overworld camera right"], [&"map", "Overworld map"],
 ]
 
 ## Audio buses the game plays through, made at run time if the project has none by that name.
@@ -40,6 +41,8 @@ static var rumble := 2
 static var hit_stop := true
 static var juicy_moves := true
 static var reduce_flashing := false
+## The overworld's corner minimap (the full map button still works with it hidden).
+static var minimap := true
 static var volume_master := 1.0
 static var volume_music := 1.0
 static var volume_effects := 1.0
@@ -57,6 +60,7 @@ static func value(setting: String) -> Variant:
 		"hit_stop": return hit_stop
 		"juicy_moves": return juicy_moves
 		"reduce_flashing": return reduce_flashing
+		"minimap": return minimap
 		"volume_master": return volume_master
 		"volume_music": return volume_music
 		"volume_effects": return volume_effects
@@ -73,6 +77,7 @@ static func set_value(setting: String, to: Variant) -> void:
 		"hit_stop": hit_stop = to
 		"juicy_moves": juicy_moves = to
 		"reduce_flashing": reduce_flashing = to
+		"minimap": minimap = to
 		"volume_master": volume_master = to
 		"volume_music": volume_music = to
 		"volume_effects": volume_effects = to
@@ -95,6 +100,7 @@ static func ensure() -> void:
 		hit_stop = cfg.get_value("feel", "hit_stop", hit_stop)
 		juicy_moves = cfg.get_value("feel", "juicy_moves", juicy_moves)
 		reduce_flashing = cfg.get_value("access", "reduce_flashing", reduce_flashing)
+		minimap = cfg.get_value("feel", "minimap", minimap)
 		volume_master = clampf(cfg.get_value("audio", "master", volume_master), 0.0, 1.0)
 		volume_music = clampf(cfg.get_value("audio", "music", volume_music), 0.0, 1.0)
 		volume_effects = clampf(cfg.get_value("audio", "effects", volume_effects), 0.0, 1.0)
@@ -112,6 +118,7 @@ static func save() -> void:
 	cfg.set_value("feel", "hit_stop", hit_stop)
 	cfg.set_value("feel", "juicy_moves", juicy_moves)
 	cfg.set_value("access", "reduce_flashing", reduce_flashing)
+	cfg.set_value("feel", "minimap", minimap)
 	cfg.set_value("audio", "master", volume_master)
 	cfg.set_value("audio", "music", volume_music)
 	cfg.set_value("audio", "effects", volume_effects)
@@ -132,6 +139,7 @@ static func reset_all() -> void:
 	hit_stop = true
 	juicy_moves = true
 	reduce_flashing = false
+	minimap = true
 	volume_master = 1.0
 	volume_music = 1.0
 	volume_effects = 1.0

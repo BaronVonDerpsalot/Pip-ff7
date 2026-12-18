@@ -124,6 +124,7 @@ func _main_rows() -> Array[Dictionary]:
 		_toggle("Hit-stop", "hit_stop", "A split-second freeze when a hit or a fart lands, so it reads."),
 		_toggle("Juicy walk and run", "juicy_moves",
 				"Pip squashes as he sets off, bounces in his stride and kicks up dust on a run."),
+		_toggle("Overworld minimap", "minimap", "The little inked map in the corner of the overworld. The map button still opens the whole map."),
 		_toggle("Reduce flashing", "reduce_flashing",
 				"Bright flashes become soft tints, and blinking is held steady."),
 		_volume("Master volume", "volume_master", "Everything."),
