@@ -1,0 +1,135 @@
+# The Prologue's lines (scripts/prologue.gd, lines/prologue_map.txt). Drafts of the final wording, made from the
+# placeholder lines and the slice's mole, for the user to approve or change; nothing here is canon until he says so.
+# Format as lines/slice.txt: "== name" starts a scene, "Speaker [expression, mood]: text", (narration), blank and # ignored.
+
+== pr_last_time_on_pip
+(LAST TIME ON PIP...)
+(Wobbly footage. Pip goes through the game-show door. The door slams.)
+Firefly [worried]: Pip! Wait! Pip!
+(The door is jammed shut. Firefly bumps into it and falls back.)
+(PIP 2.)
+
+== pr_first_land
+(Mist. Reeds. A very wet noise, somewhere. And a tune nobody is playing.)
+Pip [surprised]: ...That's not grass.
+Pip [happy]: Hello?!
+Pip [surprised]: HELLO!?!
+(Something far off hums back, slightly out of tune.)
+Pip [happy]: Right. Marsh. Okay. I can do marsh.
+
+== pr_first_puddle
+(Pip steps in. He stops. He looks down.)
+(He lifts his foot. The footprint stays, glistening.)
+Pip [surprised]: ...look at that. Look at the definition.
+(He steps again, just to check. Still there.)
+Pip [worried]: Okay. Okay. I'm fine. I'm fine.
+
+== pr_first_tub
+(A round lidded tub sits on the hummock, lid knocked askew, frost on its side.)
+Pip [surprised]: Is that... that's mine. Is that mine?
+(Pip takes it. It is cold and full.)
+Pip [worried]: Somebody blew up my whole hoard and left me one. Fair. Fair enough.
+(Ice cream: one scoop.)
+
+== pr_fairy_and_frog
+Fairy [worried]: Please, are you good at helping? My glow runs on the music, and his beat is wrong, and I keep going dim.
+Pip [happy]: I'm very good at helping. Ask anyone. Ask the nearest anyone.
+Fairy [worried]: He's not himself. Look at his eyes. They're all swirly.
+(The frog drummer thumps away, swirl-eyed, half a beat late.)
+Pip [happy]: Stand back. This is a delicate operation.
+(Pip farts. The frog blinks, wakes, and finds the beat. The fairy brightens.)
+Fairy [surprised]: Oh! Oh, that's better. Thank you. I think. What was that?
+
+== pr_firefly_arrives
+Firefly [happy]: There you are. Your farts are very easy to follow.
+Pip [surprised]: Firefly! You came through! The door was jammed!
+Firefly [neutral]: It let me through a day late. I'm not here to take you back.
+Pip [worried]: ...Okay.
+Firefly [neutral]: You don't believe me.
+Pip [neutral]: I believe you about forty per cent.
+Firefly [happy]: Fair. I've got one flicker left. Feed me, and I'll walk with you.
+
+== pr_spread_the_light
+Firefly [worried]: I'm dimming.
+Pip [happy]: On it.
+(Pip farts. Firefly flares up, bright for a few steps, then slowly fades again.)
+Firefly [neutral]: That's the whole deal, isn't it? I light the way, you keep me lit.
+Pip [happy]: Teamwork. It's very smelly, but it's teamwork.
+
+== pr_squirrels_run
+Firefly [surprised]: Squirrels! Run!
+(They run across the reed bridge, and a squirrel chases them with a bag over her shoulder.)
+Pip [surprised]: Why is she so fast?!
+(They outrun her. She gives up, panting, and sits down on a post.)
+Firefly [surprised]: ...Wait. She's got a letter. It says 'a peach on legs'.
+Pip [happy]: That's me! That's my letter!
+(The squirrel is already gone. The letter will have to wait.)
+
+== pr_toad_who_wont
+Toad [grumpy]: No.
+Pip [surprised]: I haven't asked yet!
+Toad [grumpy]: I'm saying it early to save time. The noise from that festival goes on all day. No.
+Pip [happy]: What if I fetch you some peace and quiet?
+Toad [grumpy]: No. And no to singing. And no to all of it.
+Firefly [neutral]: He isn't hypnotised. He's just a neighbour.
+Pip [happy]: A very firm neighbour. We'll come back.
+
+== pr_dark_stretch
+(The reeds thin out. Somewhere ahead, a tapping. Tink. ...Tink.)
+Firefly [worried]: That's the festival's side of the marsh. Something's off about the beat.
+Pip [worried]: Everything is off about the beat. That's what I keep saying.
+
+== mole_hypnotised
+(A mole in brass goggles stands square in the path, tapping a bent pipe with a spanner. Tink. Tink. ...Tink. Always just off the beat.)
+Pip [happy]: Hoiiiiiii!
+(Tink. ...Tink.)
+Pip [surprised]: HELLO!?!
+Mole [neutral, neutral]: Wrong. It's wrong. It goes like this.
+(Tink. ...Tink. It doesn't go like that.)
+(Pip waves a paw in front of the goggles. Behind the glass, something purple turns slowly round and round.)
+Pip [worried]: You've got a swirl in your eyes. Did you know you've got a swirl in your eyes?
+Mole [neutral, neutral]: Nobody past. Not till it's fixed.
+> Say he looks like Old Mole
+> Ask what needs fixing -> mole_hypnotised_fix
+Pip [happy]: You look just like a friend of mine! Old Mole. He chips frost off the pipes and makes lollies out of it.
+Mole [neutral, neutral]: Wrong. Wrong. It goes like this.
+Pip [worried]: ...He was better at listening, though.
+(Whatever has hold of him, talking won't break it.)
+Pip [worried]: Last time something was this stuck, it was a frog. A frog with a drum. Same trick.
+Pip [worried]: This is a nice mole, though. Probably nice. Under the swirl.
+
+== mole_hypnotised_fix
+Pip [happy]: What needs fixing? I'm quite good at fixing. Mostly by accident.
+Mole [neutral, neutral]: The tune. It's wrong. It goes like this.
+(Tink. ...Tink. It still doesn't go like that.)
+Pip [worried]: And what's it meant to sound like?
+Mole [neutral, neutral]: Not like that. Wrong. Wrong.
+(Whatever has hold of him, talking won't break it.)
+Pip [worried]: Last time something was this stuck, it was a frog. A frog with a drum. Same trick.
+Pip [worried]: This is a nice mole, though. Probably nice. Under the swirl.
+
+== mole_hypnotised_again
+(Tink. ...Tink.)
+Mole [neutral, neutral]: Nobody past.
+Pip [worried]: I'm going to have to, aren't I. I'm really sorry in advance.
+
+== mole_wakes
+(The smell arrives. The mole's goggles fog over from the inside.)
+(Something purple leaves him in a little puff, like a sneeze going the wrong way, and drifts off toward the horizon.)
+Mole [surprised, grumpy]: Hrrk. What. Who's boiling cabbages in my— oh.
+Pip [worried]: SORRY! Sorry. I'm so sorry. You were swirly and you wouldn't move and it's the only trick I've got.
+Mole [angry, grumpy]: Oh, that's dreadful. That's genuinely dreadful.
+Mole [worried, scared]: ...The tapping's stopped. Why was I tapping? How long was I standing here?
+Pip [happy]: Ages! You said it was wrong. It wasn't wrong. It was a nice tune.
+Mole [neutral, grumpy]: Never mind. Go on, get past. I'm going to stand somewhere with wind.
+
+== mole_awake
+Mole [neutral, grumpy]: I'm still upwind of you. I'd like to keep it that way.
+Pip [happy]: My friend Old Mole would like you. He's grumpy too, but nicely.
+Mole [happy, sly]: Old Mole? Never heard of him. Sounds like a sensible sort.
+Mole [neutral, grumpy]: Mind how you go, {peach}. And mind the wind.
+
+== end_card
+(To be continued)
+The lanterns of Wickwater are just ahead, and the festival is waiting.
+(Thank you for playing.)

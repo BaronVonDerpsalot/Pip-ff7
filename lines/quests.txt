@@ -20,6 +20,7 @@
 
 == @villagers
 mole | The mole | Marsh | res://scenes/screens/marsh.tscn:Mole
+dark_mole | The tapping mole | Marsh | res://scenes/screens/m1_dark_stretch_day_02.tscn:Mole
 
 == wake_the_mole
 title: The humming mole

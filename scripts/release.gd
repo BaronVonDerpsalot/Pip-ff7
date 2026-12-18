@@ -1,0 +1,88 @@
+class_name Release
+extends RefCounted
+## The release switch (Christmas goal, DECISIONS 2026-12-18): which regions of the game a build lets the player
+## into. Read from `res://release.json`. A screen belongs to a region by the prefix of its id (REGION_OF); when
+## Pip steps into an exit that leads into a region that isn't open, ScreenChanger sends him to the end card
+## ("to be continued") instead. To unlock a region, flip it in release.json and rebuild: saves carry over, since
+## nothing here is ever written to a save. How-to: docs/recipes/release.md.
+##
+## The editor ignores the gate, so every screen can still be run and probed. A build carries only the regions
+## that are open (tools/build/set_regions.py writes the export presets' exclude filters from the same file).
+
+const FILE := "res://release.json"
+const END_CARD := "res://scenes/end_card.tscn"
+## Screen id prefix -> region. The route screens (r12_, r23_) belong to the region they lead into.
+const REGION_OF := {
+	"m1_": "prologue",
+	"h1_": "wickwater",
+	"r12_": "tidesend",
+	"h2_": "tidesend",
+	"r23_": "tendwell",
+	"h3_": "tendwell",
+	"r34_": "lowmere",
+	"h4_": "lowmere",
+}
+## The region the end card says is next, for each region that can be closed.
+const NEXT_UP := {"wickwater": "Wickwater", "tidesend": "Tidesend", "tendwell": "Tendwell", "lowmere": "Lowmere"}
+
+static var _data := {}
+static var _loaded := false
+## Tests and the debug menu can turn the gate off or on whatever the file says (null: follow the file).
+static var gate_override: Variant = null
+
+
+static func _load() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var f := FileAccess.open(FILE, FileAccess.READ)
+	if f == null:
+		return
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary:
+		_data = parsed
+
+
+## Forget what was read (tests that point the switch somewhere else).
+static func use(data: Dictionary = {}) -> void:
+	_loaded = data.is_empty() == false
+	_data = data
+
+
+static func gating() -> bool:
+	_load()
+	if gate_override != null:
+		return bool(gate_override)
+	return bool(_data.get("gate", false)) and not OS.has_feature("editor")
+
+
+## Where "Start" on the title goes in this build, or "" for the title's own default (the slice's marsh).
+static func start_scene() -> String:
+	_load()
+	var path: String = _data.get("start", "")
+	return path if path != "" and ResourceLoader.exists(path) else ""
+
+
+static func region_of(screen_path: String) -> String:
+	var id := screen_path.get_file().get_basename()
+	for prefix: String in REGION_OF:
+		if id.begins_with(prefix):
+			return REGION_OF[prefix]
+	return ""  # the slice's own screens and anything unprefixed are always open
+
+
+static func is_open(region: String) -> bool:
+	_load()
+	if region == "" or not gating():
+		return true
+	return bool((_data.get("regions", {}) as Dictionary).get(region, false))
+
+
+## True when the screen at `path` is in a region this build keeps shut.
+static func blocked(path: String) -> bool:
+	return not is_open(region_of(path))
+
+
+## The name shown on the end card for the region that was shut ("Wickwater").
+static func next_up_name(path: String) -> String:
+	return NEXT_UP.get(region_of(path), "the next part")

@@ -68,10 +68,13 @@ func _ready() -> void:
 	if subtitle != "":
 		var sub := _label(subtitle, 44, Color(0.95, 0.88, 0.7))
 		sub.position = Vector2(0, 780)
+	# A build with a release switch (release.json) starts the Prologue and has no Rough run, which would reach
+	# into regions the build doesn't hold.
+	var rough := not Release.gating()
 	if SaveGame.has_any():
-		_choices.assign(["Continue", "Load", "New game", "Rough run", "Options", "Credits"])
+		_choices.assign(["Continue", "Load", "New game"] + (["Rough run"] if rough else []) + ["Options", "Credits"])
 	else:
-		_choices.assign(["Start", "Rough run", "Options", "Credits"])
+		_choices.assign(["Start"] + (["Rough run"] if rough else []) + ["Options", "Credits"])
 	var few := _choices.size() <= 2
 	for i in _choices.size():
 		var item := _label(_choices[i], 46 if few else 42, Color.WHITE)
@@ -143,7 +146,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_busy = false
 			"Start", "New game":
 				SaveGame.new_game()
-				ScreenChanger.go(start_scene, &"")
+				var release_start := Release.start_scene() if Release.gating() else ""
+				if release_start != "":
+					GameState.set_flag(Prologue.FLAG)  # the Prologue's beats play on this run
+					ScreenChanger.go(release_start, &"")
+				else:
+					ScreenChanger.go(start_scene, &"")
 			"Rough run":
 				# The whole story as placeholder lines, start to end (Playthrough, THE-71).
 				SaveGame.new_game()

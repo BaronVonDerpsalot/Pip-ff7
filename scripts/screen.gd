@@ -196,6 +196,7 @@ func _arrive() -> void:
 		SaveGame.autosave(self)
 	_first_visit_talk()
 	Playthrough.on_screen(self)  # the rough run's placeholder scenes (THE-71), only when it's switched on
+	Prologue.on_screen(self)  # the Prologue's story scenes, only on a run begun from a release build's Start
 
 
 func _first_visit_talk() -> void:
