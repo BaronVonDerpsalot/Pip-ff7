@@ -149,7 +149,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				var release_start := Release.start_scene() if Release.gating() else ""
 				if release_start != "":
 					GameState.set_flag(Prologue.FLAG)  # the Prologue's beats play on this run
-					ScreenChanger.go(release_start, &"")
+					var intro := Release.intro_scene()  # the fakeout opens the game, then hands on to the start
+					ScreenChanger.go(intro if intro != "" else release_start, &"")
 				else:
 					ScreenChanger.go(start_scene, &"")
 			"Rough run":

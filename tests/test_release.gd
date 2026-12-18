@@ -102,3 +102,26 @@ func test_last_screen_gates_the_way_on() -> void:
 	check(mole.get_node(mole.guards) == screen.get_node("Exits/top"), "the mole guards the wrong exit")
 	screen.queue_free()
 	await frames(2)
+
+
+func test_fakeout_plays_through() -> void:
+	# The opening runs start to end on its own (autoplay, short waits) and says it is finished.
+	var scene := (load("res://scenes/fakeout.tscn") as PackedScene).instantiate() as Fakeout
+	scene.autoplay = true
+	scene.fast = true
+	add_child(scene)
+	var done := [false]
+	scene.finished.connect(func() -> void: done[0] = true)
+	var waited := 0
+	while not done[0] and waited < 1800:
+		await frames(1)
+		waited += 1
+	check(done[0], "the fakeout didn't finish in %d frames" % waited)
+	scene.queue_free()
+	await frames(2)
+
+
+func test_fakeout_lines_exist() -> void:
+	for id in ["fk_recap", "fk_title", "fk_room1", "fk_room1_wrong", "fk_room2", "fk_room2_wrong", "fk_room3",
+			"fk_blow_stall", "fk_blow_fixed"]:
+		check(not DialogueBox.load_conversation(id, Fakeout.LINES).is_empty(), "%s has no lines" % id)

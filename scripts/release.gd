@@ -63,6 +63,13 @@ static func start_scene() -> String:
 	return path if path != "" and ResourceLoader.exists(path) else ""
 
 
+## The scene "Start" opens first in this build (the fakeout), or "" for none.
+static func intro_scene() -> String:
+	_load()
+	var path: String = _data.get("intro", "")
+	return path if path != "" and ResourceLoader.exists(path) else ""
+
+
 static func region_of(screen_path: String) -> String:
 	var id := screen_path.get_file().get_basename()
 	for prefix: String in REGION_OF:

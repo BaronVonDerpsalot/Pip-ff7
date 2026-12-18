@@ -1,6 +1,7 @@
 {
 	"_note": "The release switch (docs/recipes/release.md). `regions` says which parts of the game this build lets the player into; a part that is false is also left out of the export (tools/build/set_regions.py). To unlock Wickwater: set it true, run tools/build/build.sh, publish the build. Saves carry over.",
 	"gate": true,
+	"intro": "res://scenes/fakeout.tscn",
 	"start": "res://scenes/screens/m1_arrival_morning_01.tscn",
 	"regions": {
 		"prologue": true,
