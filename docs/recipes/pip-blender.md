@@ -69,6 +69,7 @@ Villagers are Meshy rigged models (DECISIONS 2026-11-20), drawn live in the game
 
 ### The creature kit (side track, DECISIONS 2026-12-09)
 The Pip 2 cast is made as a kit in Meshy, from the cloud with the `meshy-3d-generation` skill. Models are in `assets/creatures/<name>/`, and `scenes/creature_lineup.tscn` stands them all next to Pip with his look (run it with F6).
+Mood rule (DECISIONS 2026-12-18): baddies get "Korean horror" menacing concepts; every other creature may be neutral, grumpy or happy but never scary. See `docs/planning.md`, "Creature mood".
 1. Concept first: `image-to-image` with `nano-banana-pro`, the mole's render as the reference image and the Story Room's "Must show" as the prompt, ending "same art style as the reference… plain white background". Bipeds get "A-pose" in the prompt and `--pose-mode a-pose` on the model. About 9 credits.
 2. `image-to-3d --input-task-id <concept>` textured (30), then `remesh --target-polycount 12000` (5): a standard model is 1–2 million triangles, and rigging refuses anything over 380,000. Then `rigging` the remesh (5) for bipeds; its walking `.glb` is the game's model.
 3. A family is one rigged body: `retexture --input-task-id <the remesh> --enable-original-uv true` (10) gives a skin on the same UVs, so the game swaps the base colour on the one rig (`assets/creatures/frog/skins/`). Build is width and height scaling per instance.

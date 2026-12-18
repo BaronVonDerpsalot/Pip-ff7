@@ -34,6 +34,9 @@ Quota is tight (budget mode since 2026-12-10, the settled setup), so use the che
 ### Images
 Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 
+### Creature mood
+Creature mood: the baddies must genuinely look menacing, properly "Korean horror" menacing, so write that into their concepts and captions and judge the result against it. Every other creature may be neutral, grumpy, happy, laughing or kind, but never scary. (DECISIONS, 2026-12-18)
+
 ### Where work runs
 - When the user is at the PC, Pip work runs there, in the `Pip-ff7` folder (setup: `ONBOARDING.md`, "Where threads run"). That needs his approval each time, so if the PC folder isn't reachable, work in the cloud and say so in one line.
 - The game is PC first (DECISIONS, 2026-12-18). Renderer and shader tests run on the PC build first; phone and web checks come after and are a bonus.
