@@ -18,6 +18,9 @@ ap = argparse.ArgumentParser()
 for n in ("spec", "render_dir", "painting", "da", "sam", "out"): ap.add_argument(n)
 ap.add_argument("--agree", type=float, default=0.6); ap.add_argument("--keep", type=float, default=0.35)
 ap.add_argument("--sil", action="store_true", help="use the blockout silhouette as the shape of objects SAM/depth could not confirm (THE-161: the user judged those outlines correct)")
+ap.add_argument("--drift", action="store_true", help="accept SAM's own mask for an object the painter drifted off its outline (plausible size, depth agrees)")
+ap.add_argument("--extra", help="sam_extra.py output (generic props SAM 3 found that the blockout may lack): added as occluders where no blockout object stands")
+ap.add_argument("--road", help="analyse output (road, path masks): extras lying on the road are dropped")
 ap.add_argument("--pip-height", type=float, default=1.2); ap.add_argument("--pip-radius", type=float, default=0.35)
 a = ap.parse_args()
 os.makedirs(a.out + "/masks", exist_ok=True); os.makedirs(a.out + "/flagged", exist_ok=True)
@@ -101,7 +104,8 @@ for o in objs:
     far = np.hypot(*np.meshgrid(SH, SH)) >= 28
     base = float(np.median(G[far])); s0 = float(G[len(SH) // 2, len(SH) // 2]); iy, ix = np.unravel_index(G.argmax(), G.shape)
     XR[o["name"]] = dict(kind=o["kind"], s0=round(s0, 2), best=round(float(G.max()), 2), base=round(base, 2), r0=round(s0 / max(base, 1e-3), 2),
-                         rbest=round(float(G.max()) / max(base, 1e-3), 2), shift=[int(SH[ix]), int(SH[iy])], contour_px=len(pts))
+                         rbest=round(float(G.max()) / max(base, 1e-3), 2), shift=[int(SH[ix]), int(SH[iy])], contour_px=len(pts),
+                         bbox=[int(o["S"].any(0).argmax()), int(o["S"].any(1).argmax()), int(W - o["S"].any(0)[::-1].argmax()), int(H - o["S"].any(1)[::-1].argmax())])
 json.dump(XR, open(a.out + "/xref.json", "w"), indent=1)
 report = []; flagged = []; sheet = img.copy(); accepted = {}
 for o in objs:
@@ -128,6 +132,11 @@ for o in objs:
         r["status"] = "accepted"; accepted[o["name"]] = (sam_in, S)
         Image.fromarray((cv2.GaussianBlur(sam_in.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
         sheet[sam_in] = (sheet[sam_in] * 0.45 + np.array((0, 200, 0)[::-1]) * 0.55).astype(np.uint8)
+    elif a.drift and r["sam_px"] > 300 and 0.3 <= r["area_ratio"] <= 3.0 and r["iou_sam_depth"] >= 0.35:
+        # the painter drifted the object off its outline but SAM found it, and depth agrees: SAM's own mask is the shape
+        r["status"] = "accepted"; r["shape"] = "sam-drift"; accepted[o["name"]] = (sam_in, S)
+        Image.fromarray((cv2.GaussianBlur(sam_in.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, o["name"]))
+        sheet[sam_in] = (sheet[sam_in] * 0.45 + np.array((255, 0, 200)[::-1]) * 0.55).astype(np.uint8)
     elif a.sil and ssz > 150 and XR[o["name"]]["r0"] >= 1.5 and XR[o["name"]]["r0"] >= 0.7 * XR[o["name"]]["rbest"]:
         # the painting passed the layout check, so the blockout silhouette is the object; slightly closed and feathered
         sm = cv2.morphologyEx(S.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
@@ -150,6 +159,32 @@ for o in objs:
     cx, cy = [int(v.mean()) for v in np.where(S)[::-1]]
     cv2.putText(sheet, o["name"], (cx - 10, cy), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2); cv2.putText(sheet, o["name"], (cx - 10, cy), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
     report.append(r)
+
+# ---- generic props SAM found that no blockout object explains (bench, signboard, statue, ...): extra occluders (THE-161, from the segmentation survey) ----
+if a.extra:
+    EX = np.load(a.extra); RD = np.load(a.road) if a.road else None
+    road = (RD["road"] | RD["path"]) if RD is not None else np.zeros((H, W), bool)
+    allS = np.zeros((H, W), bool)
+    for o in objs: allS |= cv2.dilate(o["S"].astype(np.uint8), np.ones((21, 21), np.uint8)) > 0
+    cand = []
+    for noun in EX.files:
+        nn, lab, st, _ = cv2.connectedComponentsWithStats(EX[noun].astype(np.uint8))
+        for i in range(1, nn):
+            c = lab == i; ar = int(c.sum())
+            if ar < 500 or ar > 0.08 * H * W: continue
+            if (c & allS).sum() / ar > 0.3 or (c & road).sum() / ar > 0.35: continue
+            cand.append((ar, noun, c))
+    cand.sort(key=lambda t: -t[0]); kept = []
+    for ar, noun, c in cand:
+        if any((c & k[2]).sum() / min(ar, k[0]) > 0.4 for k in kept): continue
+        kept.append((ar, noun, c))
+    for i, (ar, noun, c) in enumerate(kept):
+        nm = "extra_%s_%d" % (noun, i + 1); c = cv2.morphologyEx(c.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
+        report.append(dict(object=nm, kind="extra", silhouette_px=ar, sam_px=ar, depth_px=0, iou_sam_depth=1.0, iou_sam_sil=1.0, area_ratio=1.0, status="accepted", shape="extra"))
+        accepted[nm] = (c, c)
+        Image.fromarray((cv2.GaussianBlur(c.astype(np.uint8) * 255, (0, 0), 1.0))).save("%s/masks/%s.png" % (a.out, nm))
+        sheet[c] = (sheet[c] * 0.45 + np.array((255, 0, 200)[::-1]) * 0.55).astype(np.uint8)
+        cv2.putText(sheet, nm, (int(np.where(c)[1].mean()) - 10, int(np.where(c)[0].mean())), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
 
 # ---- walk area from the blockout (as to_screen.py), then the base lines of accepted objects ----
 walk = np.zeros((H, W), bool)
