@@ -46,7 +46,7 @@ for nm in names:
     n, lab, st, _ = cv2.connectedComponentsWithStats(dil(z["signs"], 2).astype(np.uint8), 8)
     for i in range(1, n):
         a = int(st[i, cv2.CC_STAT_AREA])
-        if a < 350: continue
+        if a < 900: continue  # smaller 'signs' were windows, doors and shop goods
         m = lab == i
         if (m & people_d).sum() > 0.25 * a: continue
         if a > 0.03 * h * w: info["flags"].append(f"sign component {a}px too big, left alone"); continue

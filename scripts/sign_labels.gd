@@ -22,7 +22,8 @@ func _ready() -> void:
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	for sign_info in (data as Dictionary).get("signs", []):
-		var text := String(sign_info.get("text", "") if sign_info.get("text") != null else "")
+		var raw: Variant = sign_info.get("text")
+		var text := "" if raw == null else String(raw)
 		if text.is_empty():
 			continue
 		add_child(_label_for(sign_info, text))
@@ -52,7 +53,7 @@ func _label_for(info: Dictionary, text: String) -> Label:
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", size_px)
 	var face: Array = info.get("face_rgb", [200, 200, 200])
-	var lum := (0.299 * face[0] + 0.587 * face[1] + 0.114 * face[2]) / 255.0
+	var lum: float = (0.299 * float(face[0]) + 0.587 * float(face[1]) + 0.114 * float(face[2])) / 255.0
 	label.add_theme_color_override("font_color", Color(0.12, 0.08, 0.05) if lum > 0.45 else Color(0.97, 0.93, 0.82))
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
