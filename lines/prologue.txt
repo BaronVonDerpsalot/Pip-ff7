@@ -2,13 +2,6 @@
 # placeholder lines and the slice's mole, for the user to approve or change; nothing here is canon until he says so.
 # Format as lines/slice.txt: "== name" starts a scene, "Speaker [expression, mood]: text", (narration), blank and # ignored.
 
-== pr_last_time_on_pip
-(LAST TIME ON PIP...)
-(Wobbly footage. Pip goes through the game-show door. The door slams.)
-Firefly [worried]: Pip! Wait! Pip!
-(The door is jammed shut. Firefly bumps into it and falls back.)
-(PIP 2.)
-
 == pr_first_land
 (Mist. Reeds. A very wet noise, somewhere. And a tune nobody is playing.)
 Pip [surprised]: ...That's not grass.
@@ -23,22 +16,6 @@ Pip [happy]: Right. Marsh. Okay. I can do marsh.
 Pip [surprised]: ...look at that. Look at the definition.
 (He steps again, just to check. Still there.)
 Pip [worried]: Okay. Okay. I'm fine. I'm fine.
-
-== pr_first_tub
-(A round lidded tub sits on the hummock, lid knocked askew, frost on its side.)
-Pip [surprised]: Is that... that's mine. Is that mine?
-(Pip takes it. It is cold and full.)
-Pip [worried]: Somebody blew up my whole hoard and left me one. Fair. Fair enough.
-(Ice cream: one scoop.)
-
-== pr_fairy_and_frog
-Fairy [worried]: Please, are you good at helping? My glow runs on the music, and his beat is wrong, and I keep going dim.
-Pip [happy]: I'm very good at helping. Ask anyone. Ask the nearest anyone.
-Fairy [worried]: He's not himself. Look at his eyes. They're all swirly.
-(The frog drummer thumps away, swirl-eyed, half a beat late.)
-Pip [happy]: Stand back. This is a delicate operation.
-(Pip farts. The frog blinks, wakes, and finds the beat. The fairy brightens.)
-Fairy [surprised]: Oh! Oh, that's better. Thank you. I think. What was that?
 
 == pr_firefly_arrives
 Firefly [happy]: There you are. Your farts are very easy to follow.
@@ -56,29 +33,6 @@ Pip [happy]: On it.
 Firefly [neutral]: That's the whole deal, isn't it? I light the way, you keep me lit.
 Pip [happy]: Teamwork. It's very smelly, but it's teamwork.
 
-== pr_squirrels_run
-Firefly [surprised]: Squirrels! Run!
-(They run across the reed bridge, and a squirrel chases them with a bag over her shoulder.)
-Pip [surprised]: Why is she so fast?!
-(They outrun her. She gives up, panting, and sits down on a post.)
-Firefly [surprised]: ...Wait. She's got a letter. It says 'a peach on legs'.
-Pip [happy]: That's me! That's my letter!
-(The squirrel is already gone. The letter will have to wait.)
-
-== pr_toad_who_wont
-Toad [grumpy]: No.
-Pip [surprised]: I haven't asked yet!
-Toad [grumpy]: I'm saying it early to save time. The noise from that festival goes on all day. No.
-Pip [happy]: What if I fetch you some peace and quiet?
-Toad [grumpy]: No. And no to singing. And no to all of it.
-Firefly [neutral]: He isn't hypnotised. He's just a neighbour.
-Pip [happy]: A very firm neighbour. We'll come back.
-
-== pr_dark_stretch
-(The reeds thin out. Somewhere ahead, a tapping. Tink. ...Tink.)
-Firefly [worried]: That's the festival's side of the marsh. Something's off about the beat.
-Pip [worried]: Everything is off about the beat. That's what I keep saying.
-
 == mole_hypnotised
 (A mole in brass goggles stands square in the path, tapping a bent pipe with a spanner. Tink. Tink. ...Tink. Always just off the beat.)
 Pip [happy]: Hoiiiiiii!
@@ -95,8 +49,8 @@ Pip [happy]: You look just like a friend of mine! Old Mole. He chips frost off t
 Mole [neutral, neutral]: Wrong. Wrong. It goes like this.
 Pip [worried]: ...He was better at listening, though.
 (Whatever has hold of him, talking won't break it.)
-Pip [worried]: Last time something was this stuck, it was a frog. A frog with a drum. Same trick.
-Pip [worried]: This is a nice mole, though. Probably nice. Under the swirl.
+Pip [worried]: Last time something was this stuck, I farted on a king.
+Pip [worried]: That was a king, though. This is a nice mole. Probably nice. Under the swirl.
 
 == mole_hypnotised_fix
 Pip [happy]: What needs fixing? I'm quite good at fixing. Mostly by accident.
@@ -105,8 +59,8 @@ Mole [neutral, neutral]: The tune. It's wrong. It goes like this.
 Pip [worried]: And what's it meant to sound like?
 Mole [neutral, neutral]: Not like that. Wrong. Wrong.
 (Whatever has hold of him, talking won't break it.)
-Pip [worried]: Last time something was this stuck, it was a frog. A frog with a drum. Same trick.
-Pip [worried]: This is a nice mole, though. Probably nice. Under the swirl.
+Pip [worried]: Last time something was this stuck, I farted on a king.
+Pip [worried]: That was a king, though. This is a nice mole. Probably nice. Under the swirl.
 
 == mole_hypnotised_again
 (Tink. ...Tink.)
@@ -133,3 +87,8 @@ Mole [neutral, grumpy]: Mind how you go, {peach}. And mind the wind.
 (To be continued)
 The lanterns of Wickwater are just ahead, and the festival is waiting.
 (Thank you for playing.)
+
+== pr_mole_ahead
+(The mist thins. Somewhere ahead, a tapping. Tink. ...Tink.)
+Firefly [worried]: Something's off about that beat.
+Pip [worried]: Everything is off about the beat. That's what I keep saying.

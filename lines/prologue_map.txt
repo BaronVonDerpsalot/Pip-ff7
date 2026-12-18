@@ -1,13 +1,8 @@
 # Where each Prologue scene plays (scripts/prologue.gd). One per line: scene id | screen id. Lines: lines/prologue.txt.
-# A scene plays once, the first time Pip stands on its screen on a run that began from the title's Start in a
-# build with a release switch (release.json), in the order listed here.
-pr_last_time_on_pip | m1_arrival_morning_01
+# A scene plays once, the first time Pip stands on its screen on a run begun from the title's Start in a build
+# with a release switch (release.json), in the order listed here. The Prologue is four screens (the user, 18 Dec).
 pr_first_land | m1_arrival_morning_01
 pr_first_puddle | m1_sign_morning_01
-pr_first_tub | m1_first_tub_day_01
-pr_fairy_and_frog | m1_frog_log_afternoon_01
-pr_firefly_arrives | m1_camp_dawn_01
-pr_spread_the_light | m1_hill_path_dawn_01
-pr_squirrels_run | m1_reed_bridge_day_01
-pr_toad_who_wont | m1_reed_bridge_day_02
-pr_dark_stretch | m1_dark_stretch_day_01
+pr_firefly_arrives | m1_lilypad_pool_morning_01
+pr_spread_the_light | m1_lilypad_pool_morning_01
+pr_mole_ahead | m1_light_in_mist_morning_01

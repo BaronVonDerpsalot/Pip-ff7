@@ -48,10 +48,6 @@
 [ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_02/auto/m1_dark_stretch_day_02_tree_trunk_2.png" id="auto_tree_trunk_2"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_dark_stretch_day_02/auto/m1_dark_stretch_day_02_tree_trunk_3.png" id="auto_tree_trunk_3"]
 
-[ext_resource type="PackedScene" path="res://scenes/mole.tscn" id="mole_scene"]
-[ext_resource type="Script" path="res://scripts/mole_music.gd" id="mole_music"]
-[ext_resource type="Script" path="res://scripts/fart_mirage.gd" id="look_mirage"]
-
 [node name="M1DarkStretchDay02" type="Node2D"]
 script = ExtResource("1_screen")
 depth_map = ExtResource("depth_map")
@@ -59,6 +55,7 @@ far_y = 681.0
 far_height = 55.3
 near_y = 1075.0
 near_height = 170.8
+metadata/bulk = true
 metadata/story_id = "m1_dark_stretch_day_02"
 metadata/proposal = false
 
@@ -71,18 +68,6 @@ y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
 position = Vector2(931, 969)
-
-[node name="Mole" parent="World" instance=ExtResource("mole_scene")]
-position = Vector2(962, 752)
-block_radius = 1.0
-hypnotised = true
-guards = NodePath("../../Exits/top")
-aside_at = Vector2(790, 800)
-lines_file = "res://lines/prologue.txt"
-npc_id = "dark_mole"
-
-[node name="FartMirage" type="Node2D" parent="World"]
-script = ExtResource("look_mirage")
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
@@ -319,13 +304,6 @@ script = ExtResource("occ_script")
 centered = false
 script = ExtResource("depth_occ")
 
-[node name="DepthOcc_Mole" type="Sprite2D" parent="Overhead"]
-centered = false
-script = ExtResource("depth_occ")
-target = NodePath("World/Mole")
-frame_half_width = 200.0
-frame_above_feet = 345.0
-
 [node name="WalkArea" type="Polygon2D" parent="."]
 color = Color(1, 0.2, 0.2, 0.3)
 polygon = PackedVector2Array(698, 991, 700, 998, 708, 1000, 724, 996, 750, 1007, 837, 1017, 870, 1027, 903, 1028, 935, 1036, 994, 1035, 1057, 1022, 1103, 1023, 1176, 1003, 1166, 980, 1149, 969, 1127, 963, 1115, 948, 1059, 941, 1047, 927, 1022, 927, 1007, 920, 1007, 912, 1023, 896, 1037, 901, 1129, 900, 1136, 896, 1137, 884, 1117, 857, 1088, 847, 1054, 828, 1063, 813, 1097, 811, 1103, 795, 1090, 785, 1043, 783, 1035, 777, 1040, 766, 1071, 758, 1084, 745, 1071, 737, 1066, 722, 1050, 713, 1048, 700, 1035, 691, 1032, 681, 1014, 664, 1004, 661, 922, 661, 912, 664, 895, 680, 899, 709, 891, 715, 862, 721, 859, 728, 866, 740, 854, 751, 857, 761, 882, 761, 890, 771, 882, 778, 853, 786, 835, 800, 837, 807, 867, 817, 871, 826, 848, 836, 849, 850, 845, 855, 791, 862, 783, 868, 779, 879, 784, 889, 817, 896, 824, 907, 816, 913, 798, 913, 795, 920, 802, 927, 801, 936, 770, 953, 720, 953, 712, 975)
@@ -362,7 +340,3 @@ facing = Vector2(0, 1)
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
 time_of_day = 0.0
-
-[node name="MoleMusic" type="Node" parent="."]
-script = ExtResource("mole_music")
-villager = NodePath("../World/Mole")
