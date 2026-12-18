@@ -20,3 +20,6 @@ Olympus, from Filmstro
 
 ## Engine
 Godot 4.7
+
+## Platformer minigame
+Blocks and coins by Kenney (CC0)
