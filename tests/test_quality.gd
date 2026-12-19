@@ -1,0 +1,54 @@
+extends SmokeTest
+## Graphics quality presets (Quality, THE-206): the first-run pick from the card's name, Max leaving a scene as it
+## built it, and each lower tier only turning things down.
+
+
+func test_auto_pick_from_adapter_name() -> void:
+	check(Quality.pick_for_adapter("") == Quality.Tier.MAX, "headless (no name) isn't Max")
+	check(Quality.pick_for_adapter("NVIDIA GeForce GTX 1050") == Quality.Tier.MAX, "GTX 1050 isn't Max")
+	check(Quality.pick_for_adapter("AMD Radeon(TM) Graphics") == Quality.Tier.LOW, "integrated Radeon isn't Low")
+	check(Quality.pick_for_adapter("AMD Radeon(TM) Vega 8 Graphics") == Quality.Tier.LOW, "Vega 8 isn't Low")
+	check(Quality.pick_for_adapter("Intel(R) UHD Graphics 620") == Quality.Tier.LOW, "UHD 620 isn't Low")
+	check(Quality.pick_for_adapter("AMD Radeon RX 6600") == Quality.Tier.MAX, "discrete RX 6600 isn't Max")
+	check(Quality.pick_for_adapter("NVIDIA GeForce MX150") == Quality.Tier.MEDIUM, "MX150 isn't Medium")
+
+
+func test_max_leaves_the_scene_alone_and_low_turns_down() -> void:
+	var was := Quality.current()
+	var env := Environment.new()
+	env.glow_enabled = true
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 80.0
+	var cam := Camera3D.new()
+	cam.far = 400.0
+	var vp := SubViewport.new()
+	vp.msaa_3d = Viewport.MSAA_4X
+	Quality.set_tier(Quality.Tier.LOW)
+	Quality.register(vp, env, sun, cam)
+	check(vp.msaa_3d == Viewport.MSAA_DISABLED, "Low left MSAA on")
+	check(sun.shadow_enabled, "Low turned sun shadows off (they stay, smaller, so the colour matches Max)")
+	check(not env.glow_enabled, "Low left glow on")
+	check(is_equal_approx(sun.directional_shadow_max_distance, 40.0), "Low shadow distance %s" % sun.directional_shadow_max_distance)
+	check(cam.far < 400.0, "Low left the far plane")
+	check(is_equal_approx(vp.scaling_3d_scale, 0.67), "Low 3D scale %s" % vp.scaling_3d_scale)
+	Quality.set_tier(Quality.Tier.MAX)
+	check(vp.msaa_3d == Viewport.MSAA_4X, "Max didn't give back 4x MSAA")
+	check(sun.shadow_enabled and env.glow_enabled, "Max didn't give back shadows and glow")
+	check(is_equal_approx(sun.directional_shadow_max_distance, 80.0) and is_equal_approx(cam.far, 400.0), "Max didn't give back distances")
+	check(is_equal_approx(vp.scaling_3d_scale, 1.0), "Max didn't give back full resolution")
+	Quality.set_tier(was)
+	for n in [sun, cam]:
+		n.free()
+	vp.free()
+
+
+func test_each_tier_is_no_more_than_the_next() -> void:
+	for i in range(Quality.TIERS.size() - 1):
+		var a: Dictionary = Quality.TIERS[i]
+		var b: Dictionary = Quality.TIERS[i + 1]
+		check(float(a["stream"]) <= float(b["stream"]), "stream grows with tier at %d" % i)
+		if a["scale"] != null and b["scale"] != null:
+			check(float(a["scale"]) <= float(b["scale"]), "3D scale grows with tier at %d" % i)
+		if a["msaa"] != null and b["msaa"] != null:
+			check(int(a["msaa"]) <= int(b["msaa"]), "MSAA grows with tier at %d" % i)

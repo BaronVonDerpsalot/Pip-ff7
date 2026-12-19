@@ -110,6 +110,8 @@ func _ready() -> void:
 	names = menu._build("main").map(func(r: Dictionary) -> String: return r.name)
 	check(names.has("NPC graphics") == (npc_mats.size() > 0), "NPC graphics page appears only when this scene has NPCs")
 	var npc_rows := menu._build("NPC graphics").map(func(r: Dictionary) -> String: return r.name)
+	check(npc_rows.has("Outline lightness") and npc_rows.has("Cel bands") and npc_rows.has("Include Pip"), "NPC graphics offers outline lightness, cel bands and Include Pip")
+	check(not npc_rows.has("Models"), "NPC graphics hides the cel Models pick where nothing can swap")
 	check(not npc_rows.has("Painting light") and not npc_rows.has("Screen finish: grain"), "NPC graphics hides levers only the market crowd scene has")
 	# Ambient occlusion: cheap when turned on.
 	var ao_row: Dictionary = look.filter(func(r: Dictionary) -> bool: return r.name == "Ambient occlusion")[0] if look_names.has("Ambient occlusion") else {}

@@ -604,6 +604,11 @@ func _district_rows() -> Array[Dictionary]:
 				func() -> float: return rad_to_deg(float(scene.get("_cam_yaw"))),
 				func(v: float) -> void: scene.set("_cam_yaw", deg_to_rad(v)),
 				-180.0, 180.0, 5.0))
+	if scene.get("_routines") != null:
+		rows.append(_toggle("Mark routine villagers", "A cyan diamond and name over each villager who follows a daily routine, so you can find them (THE-207). On for now.",
+				func() -> bool: return bool(scene.get("_routines").show_markers),
+				func(v: bool) -> void: scene.get("_routines").show_markers = v))
+	rows.append_array(_quality_rows())
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
@@ -633,12 +638,25 @@ func _set_ao_quality(env: Environment, level: int) -> void:
 	env.ssao_power = 1.5
 
 
+func _quality_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	rows.append(_header("Graphics quality (THE-206)"))
+	rows.append(_pick("Quality", "Low, Medium, High or Max. Max is the full look; each step down turns things off for slower graphics cards (the laptop target). Kept for next time. Auto-picked on a first run. Detail: docs/recipes/quality-presets.md.",
+			Quality.NAMES,
+			func() -> int: return Quality.current(),
+			func(i: int) -> void:
+				Quality.set_tier(i)
+				_hint.text = Quality.describe(i)))
+	return rows
+
+
 func _look3d_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = []
 	var env := _world_env()
 	if env == null:
 		return rows
+	rows.append_array(_quality_rows())
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
@@ -885,11 +903,19 @@ func _npc_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	NpcGfx.ensure(tree)
 	rows.append(_header("Applies to all NPCs, live"))
-	rows.append(_pick("Models", "Switch every general, Fitchwell and squirrel between the original Meshy model and the new cel-concept one. Cel models start with their outline at 0.3.",
-			["Unchanged", "Originals", "Cel versions"],
-			func() -> int: return NpcGfx.model_choice + 1,
-			func(i: int) -> void:
-				NpcGfx.set_model(tree, i - 1)))
+	# only where something can swap: kit creatures and villagers. A 3D district builds its people from plain model files.
+	var swappable := not tree.get_nodes_in_group(&"villagers").is_empty() or tree.root.find_children("*", "KitCreature", true, false).size() > 0
+	if swappable:
+		rows.append(_pick("Models", "Switch every general, Fitchwell and squirrel between the original Meshy model and the new cel-concept one. Cel models start with their outline at 0.3.",
+				["Unchanged", "Originals", "Cel versions"],
+				func() -> int: return NpcGfx.model_choice + 1,
+				func(i: int) -> void:
+					NpcGfx.set_model(tree, i - 1)))
+	rows.append(_toggle("Include Pip", "Pip takes the same levers as the NPCs, to compare him with them. Off puts his own look back.",
+			func() -> bool: return NpcGfx.include_pip,
+			func(v: bool) -> void:
+				NpcGfx.include_pip = v
+				NpcGfx.refresh(tree)))
 	var scene := tree.current_scene
 	var crowd_scene := scene != null and scene.get_script() != null and (scene.get_script() as Script).resource_path.contains("market_crowd")
 	var has_paint := false

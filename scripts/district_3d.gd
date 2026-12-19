@@ -590,11 +590,11 @@ func _update_stream(force := false) -> void:
 		var d := _def_dist(def, pp)
 		var ch: Dictionary = _chunks.get(id, {})
 		var st: String = ch.get("state", "none")
-		if st == "none" and d < load_dist:
+		if st == "none" and d < load_dist * Quality.stream_mul():
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > unload_dist:
+		elif (st == "ready") and d > unload_dist * Quality.stream_mul():
 			_unload(id)
 	_queue.sort_custom(func(a: String, b: String) -> bool: return _def_dist(_chunks[a]["def"], pp) < _def_dist(_chunks[b]["def"], pp))
 	if not _building and not _queue.is_empty():

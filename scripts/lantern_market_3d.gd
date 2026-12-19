@@ -44,6 +44,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_probe.call_deferred()
 	elif args.has("--fps"):
 		_fps_flythrough.call_deferred()
+	elif args.has("--quality-probe"):
+		_quality_probe.call_deferred()
 	elif _shot_dir != "":
 		_shots.call_deferred()
 
@@ -243,6 +245,51 @@ func _fps_flythrough() -> void:
 	get_tree().quit()
 
 
+## Quality probe (THE-206): stands Pip at four spots, and at each applies every tier (Low to Max) and prints what the
+## renderer reports: draw calls, objects, triangles, texture and total video memory, and the average frame time over
+## `QP_FRAMES` frames. With `--shot=<dir>` it also saves a picture per spot and tier. The frame time is software
+## rendering in the cloud (llvmpipe) so only the ratios between tiers mean anything; the counts are exact.
+const QP_FRAMES := 40
+const QP_SPOTS := {"A square": Vector2(0, 14), "B lane": Vector2(78, -32), "C quarter": Vector2(-76, -2), "S gate": Vector2(0, 82)}
+
+
+func _quality_probe() -> void:
+	print("QPROBE Lantern Market, adapter '%s', %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method()])
+	_auto = true
+	await _wait_ready(["S", "A"], 120.0)
+	var shots := _shot_dir
+	if shots != "":
+		DirAccess.make_dir_recursive_absolute(shots)
+	for spot: String in QP_SPOTS:
+		var p: Vector2 = QP_SPOTS[spot]
+		_pip.position = Vector3(p.x, 0, p.y)
+		Quality.set_tier(Quality.Tier.MAX)
+		_stream_timer = 1.0
+		_update_stream()
+		await get_tree().create_timer(2.0).timeout
+		for t in [Quality.Tier.MAX, Quality.Tier.HIGH, Quality.Tier.MEDIUM, Quality.Tier.LOW]:
+			Quality.set_tier(t)
+			_stream_timer = 1.0
+			for i in 30:
+				await get_tree().process_frame
+				_update_stream()
+			var t0 := Time.get_ticks_usec()
+			for i in QP_FRAMES:
+				await get_tree().process_frame
+			var ms := (Time.get_ticks_usec() - t0) / 1000.0 / QP_FRAMES
+			await RenderingServer.frame_post_draw
+			var ri := RenderingServer
+			print("QPROBE %-9s %-6s draws %4d  objects %4d  tris %7d  texMB %6.1f  vidMB %6.1f  chunks %d  frame %.1f ms" % [spot, Quality.NAMES[t],
+					ri.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), ri.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
+					ri.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), ri.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
+					ri.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, _chunks.size(), ms])
+			if shots != "":
+				get_viewport().get_texture().get_image().save_png(shots.path_join("q_%s_%s.png" % [spot.replace(" ", "_"), Quality.NAMES[t].to_lower()]))
+	print("QPROBE static memory MB %.0f" % (Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0))
+	Quality.set_tier(Quality.Tier.MAX)
+	get_tree().quit()
+
+
 func _shots() -> void:
 	DirAccess.make_dir_recursive_absolute(_shot_dir)
 	await _wait_ready(["S", "A"], 120.0)
@@ -404,7 +451,29 @@ func _routines_probe() -> void:
 		_routines.tick(0.1, pip, false)
 	_check(s1["pos"] != p1, "and carries on once Pip has gone")
 	s1["story"] = false
-	# 4. cost
+	# 4. markers: a cyan marker over each villager who is out, none for those indoors, and the switch hides them
+	_routines.tick(0.1, pip, false)
+	var out_n := 0
+	var shown := 0
+	for s: Dictionary in _routines.states:
+		var m := s.get("marker") as Node3D
+		if not s["inside"]:
+			out_n += 1
+			if m != null and m.visible:
+				shown += 1
+		elif m != null and m.visible:
+			shown += 100
+	_check(shown == out_n and out_n >= 1, "every villager out of doors has a visible marker, none indoors (%d of %d)" % [shown, out_n])
+	_routines.show_markers = false
+	_routines.tick(0.1, pip, false)
+	var still := 0
+	for s: Dictionary in _routines.states:
+		var m2 := s.get("marker") as Node3D
+		if m2 != null and m2.visible:
+			still += 1
+	_check(still == 0, "the debug switch hides the markers")
+	_routines.show_markers = true
+	# 5. cost
 	var costs := {}
 	for tr in [2, 1, 0]:
 		_routines.tier = tr
