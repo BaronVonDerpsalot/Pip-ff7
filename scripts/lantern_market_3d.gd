@@ -15,8 +15,8 @@ extends "res://scripts/market_square_3d.gd"
 const WALK_SPEED := 1.5 * 1.15
 const RUN_SPEED := 3.0 * 1.15
 ## The user asked for a quicker Pip (19 Dec). The districts are sized for scale 1.0, and the probe checks them at 1.0.
-## Pip's speed lives in the base script's `speed_scale`, which the debug menu's walk speed row edits; this scene starts at 1.3.
-const START_SPEED_SCALE := 1.3
+## Pip's speed lives in the base script's `speed_scale`, which the debug menu's walk speed row edits; this scene starts at 2.0, so walking is the old running speed and running is double the old.
+const START_SPEED_SCALE := 2.0
 ## How close Pip must stand to a minigame host to play it.
 const SPOT_RANGE := 3.2
 const LOAD_DIST := 60.0
@@ -161,6 +161,12 @@ func _build_terraces() -> void:
 	var road := _shape(_box_mesh(Vector3(STREET_HALF * 2.0 - 1.0, 0.12, len_)), pave, Vector3(0, mid_y, mid_z) + up * 0.06, 0.0, null, false)
 	road.rotation_degrees.x = rad_to_deg(ang)
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var stone := _mat(1, Color("cfc6b2"), Color("a89e8a"))
+	var n_steps := int(ceil(CLIMB_MAX / STAIR_RISE))
+	for i in n_steps:
+		var top := minf(float(i + 1) * STAIR_RISE, CLIMB_MAX)
+		var tread := _shape(_box_mesh(Vector3(STAIR_HALF_W * 2.0, 0.5, STAIR_RUN)), stone, Vector3(0, top - 0.25, CLIMB_FROM - (float(i) + 0.5) * STAIR_RUN), 0.0, null, false)
+		tread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var top_z := CLIMB_FROM - run_z
 	var plateau := _shape(_box_mesh(Vector3(CLIMB_HALF_W * 2.0, thick, 40.0)), dirt, Vector3(0, CLIMB_MAX - thick * 0.5, top_z - 20.0), 0.0, null, false)
 	plateau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -925,7 +931,6 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 			steps.append(func() -> void: _awning_maze(c, r, rng.randi()))
 			steps.append(func() -> void: _marker("Stall roof: bunting 2 of 6 (pickup)", Vector3(c.x + 5.0, 0, c.y - 4.0), "quest"))
 		"E":
-			steps.append(func() -> void: _stairs(c, r))
 			steps.append(func() -> void: _marker("Stair Alley: the climb to the Committee Hall", Vector3(c.x, 0, c.y - 6.0), "sign"))
 
 
@@ -983,13 +988,6 @@ func _awning_maze(c: Vector2, r: float, seed_: int) -> void:
 		var p2 := c + Vector2(cos(a2), sin(a2)) * rr.randf_range(5.0, r - 4.0)
 		_piece(T + "fence.glb", Vector3(p2.x, 0, p2.y), rr.randf() * 180.0, 4.0, 0.0, Color(0.85, 0.7, 0.55), 0.03)
 		_blockers.append({"c": p2, "r": 1.3})
-		_dressing_count += 1
-
-
-func _stairs(c: Vector2, r: float) -> void:
-	for i in 4:
-		var p := c + Vector2((i - 1.5) * 4.0, -r + 2.0)
-		_piece(T + "stairs-stone.glb", Vector3(p.x, 0, p.y), 0.0, 3.6, 0.0, Color(0.9, 0.88, 0.85), 0.03)
 		_dressing_count += 1
 
 
@@ -1292,10 +1290,16 @@ const CLIMB_FROM := -48.0
 const CLIMB_SLOPE := 0.12
 const CLIMB_MAX := 12.0
 const CLIMB_HALF_W := 26.0
+## A real flight of steps up the middle of the slope: each tread is STAIR_RUN deep and STAIR_RISE high, matching the slope.
+const STAIR_HALF_W := 4.0
+const STAIR_RISE := 0.25
+const STAIR_RUN := STAIR_RISE / CLIMB_SLOPE
 const SLOPED := ["AE", "E", "N"]
 
 
 func _ground_y(x: float, z: float) -> float:
+	if absf(x) < STAIR_HALF_W and z < CLIMB_FROM and z > CLIMB_FROM - CLIMB_MAX / CLIMB_SLOPE:
+		return minf(ceilf((CLIMB_FROM - z) / STAIR_RUN) * STAIR_RISE, CLIMB_MAX)
 	if absf(x) >= CLIMB_HALF_W:
 		return 0.0
 	return clampf((CLIMB_FROM - z) * CLIMB_SLOPE, 0.0, CLIMB_MAX)
