@@ -11,6 +11,10 @@ func check(ok: bool, what: String) -> void:
 		fails += 1
 
 
+func _teleport(_scene: Node, menu: DebugMenu, at: Vector2) -> void:
+	menu._teleport3d(at)
+
+
 func _ready() -> void:
 	var packed := load("res://scenes/lantern_market_3d.tscn") as PackedScene
 	var scene := packed.instantiate()
@@ -66,6 +70,14 @@ func _ready() -> void:
 	for n in scene.get_children():
 		found = found or n is Look3DAtmosphere
 	check(found, "Add the atmosphere adds the node")
+	# Time of day after the streamer has freed chunks (a stale lamp used to error): go far, then change the light.
+	for k in 3:
+		_teleport(scene, menu, Vector2(0, 85) if k % 2 == 0 else Vector2(0, -150))
+		for i in 90:
+			await get_tree().process_frame
+		var lights_row: Dictionary = menu._build("District").filter(func(r: Dictionary) -> bool: return r.name == "Light")[0]
+		(lights_row.set as Callable).call(k)
+		check(scene._lamp_lights.all(func(om: OmniLight3D) -> bool: return is_instance_valid(om)), "lamps all valid after light %d" % k)
 	# Slide out, check the scene unfreezes; Select brings it back.
 	menu.set_shown(false)
 	check(not scene.debug_frozen and not DebugMenu.is_showing(), "sliding out unfreezes")
