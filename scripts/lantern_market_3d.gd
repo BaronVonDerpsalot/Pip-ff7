@@ -963,7 +963,7 @@ func _free(p: Vector2, from := Vector2.INF) -> bool:
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	if moving:
-		var speed := RUN_SPEED if _run else WALK_SPEED
+		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
@@ -980,6 +980,9 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _pip == null:
 		return
+	if debug_frozen:
+		_step_pip(Vector2.ZERO, delta)
+		return
 	var dir := _auto_dir
 	if not _auto:
 		# "up" is away from the camera: turn the stick by the camera's yaw
@@ -990,7 +993,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _pip == null:
 		return
-	if Input.is_action_just_pressed("run_toggle"):
+	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
 	_stream_timer += delta
 	if _stream_timer > 0.2:
@@ -1001,8 +1004,8 @@ func _process(delta: float) -> void:
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
-		# Right stick (or Q/E and the keypad) turns and tilts the camera.
-		var stick := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+		# Right stick (or Q/E and the keypad) turns and tilts the camera. It stands still while the debug menu is in front.
+		var stick := Vector2.ZERO if debug_frozen else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 		_cam_yaw = wrapf(_cam_yaw - stick.x * 2.2 * delta, -PI, PI)
 		_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
 		# a traditional third-person camera: the look-at point trails Pip a little, the right mouse button also orbits

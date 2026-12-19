@@ -145,7 +145,7 @@ func _main_rows() -> Array[Dictionary]:
 				tree.change_scene_to_file("res://scenes/credits.tscn")})
 	if DebugMenu.enabled():
 		rows.append({"name": "Debug", "kind": "button",
-				"hint": "Screens, scenes, weather, shader lab, Pip, battle, music, babble, saves, FPS (also F1).",
+				"hint": "3D places, 3D look, district, weather, Pip, battle, music, babble, saves, FPS (also F1, or Select on the pad).",
 				"press": func() -> void:
 					close()
 					DebugMenu.open(get_tree())})

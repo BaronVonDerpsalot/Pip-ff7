@@ -52,6 +52,18 @@ func _ready() -> void:
 	add_child(QuestKeys.new())  # J quest log, N quest notes (a trial, off until pressed)
 
 
+## Select (View) on the pad opens the debug menu too, or brings it back if it was slid out. It looks at the raw event
+## first because Pip's own handler would otherwise open Options on it (Options is in the debug menu and in Start's menu).
+func _input(event: InputEvent) -> void:
+	var pad := event as InputEventJoypadButton
+	if pad == null or not pad.pressed or event.is_echo() or pad.button_index != DebugMenu.OPEN_BUTTON:
+		return
+	if DebugMenu.enabled() and not busy and not DebugMenu.is_showing() and not OptionsMenu.is_open() \
+			and not PauseMenu.is_open:
+		get_viewport().set_input_as_handled()
+		DebugMenu.open(get_tree())
+
+
 ## F1 opens the debug menu on any scene (DebugMenu.enabled) (DebugMenu). This autoload is always there, so it's here.
 func _unhandled_input(event: InputEvent) -> void:
 	if DebugMenu.enabled() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy:
