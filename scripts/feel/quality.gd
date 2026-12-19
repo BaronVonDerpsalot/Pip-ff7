@@ -128,6 +128,12 @@ static func stream_mul() -> float:
 	return float(TIERS[tier]["stream"])
 
 
+## How many villagers' routines run (NpcRoutines tiers): 0 off, 1 the nearest four at 15 Hz, 2 all in range.
+static func routine_tier() -> int:
+	ensure()
+	return 1 if tier <= Tier.MEDIUM else 2
+
+
 static func ink_outlines() -> bool:
 	ensure()
 	return bool(TIERS[tier]["ink"])

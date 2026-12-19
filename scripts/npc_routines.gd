@@ -16,8 +16,10 @@ const CHAT_LINE_S := 2.4
 const FACE_PIP_R := 5.0         ## a story person nearer than this to Pip stops and faces him
 const BUBBLES := 4
 
-## Quality tiers (the low-spec presets use the same numbers): 2 = all in range, 1 = nearest four at 15 Hz, 0 = off.
+## Tiers: 2 = all in range, 1 = nearest four at 15 Hz, 0 = off. The graphics preset (Quality.routine_tier) caps it.
 var tier := 2
+## A bobbing cyan marker over each villager with a routine, so they can be found while testing (debug menu: "Mark routine villagers").
+var show_markers := true
 
 var host: Node3D
 var spots: Dictionary = {}      # square id -> {name: Vector2}
@@ -103,14 +105,17 @@ func setup(host_: Node3D) -> void:
 
 ## Called every frame by the district. `busy` is true while a conversation or cutscene holds the scene.
 func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
-	if tier == 0 or host == null:
+	if host == null:
+		return
+	var eff := mini(tier, Quality.routine_tier())
+	if eff == 0:
 		return
 	var t0 := Time.get_ticks_usec()
 	_bind_t -= delta
 	if _bind_t <= 0.0:
 		_bind_t = 0.5
 		_bind()
-	if tier == 1:
+	if eff == 1:
 		_acc += delta
 		if _acc < 1.0 / 15.0:
 			return
@@ -121,17 +126,19 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 	for i in range(states.size() - 1, -1, -1):
 		if not is_instance_valid(states[i]["node"]):
 			_drop_bubble_for(states[i])
+			_free_marker(states[i])
 			states.remove_at(i)  # its square was unloaded
 	for s: Dictionary in states:
 		if s["pos"].distance_to(pip_xz) < ACTIVE_R or s["phase"] == "chat":
 			live.append(s)
-	if tier == 1 and live.size() > 4:
+	if eff == 1 and live.size() > 4:
 		live.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].distance_to(pip_xz) < b["pos"].distance_to(pip_xz))
 		live.resize(4)
 	stats["active_max"] = maxi(stats["active_max"], live.size())
 	for s: Dictionary in live:
 		_step(s, delta, pip_xz, busy)
 	_update_bubbles(pip_xz)
+	_update_markers()
 	var us := Time.get_ticks_usec() - t0
 	stats["ticks"] += 1
 	stats["us"] += us
@@ -151,6 +158,7 @@ func _bind() -> void:
 				break
 		if not found:
 			_drop_bubble_for(states[i])
+			_free_marker(states[i])
 			states.remove_at(i)
 	for def: Dictionary in defs:
 		var bound := false
@@ -655,3 +663,62 @@ func _update_bubbles(pip: Vector2) -> void:
 		var tp := target.global_position
 		b.visible = Vector2(tp.x, tp.z).distance_to(pip) < 16.0 and target.visible
 		b.global_position = tp + Vector3(0, float(b.get_meta("height")) + 0.2, 0)
+
+
+# --- Markers ----------------------------------------------------------------------------------------------------------
+
+## A down-pointing cyan diamond and a name tag over each routine villager. Cyan, so it is not mistaken for the gold
+## minigame rings or the violet door beacons. The tag keeps its screen size and shows through walls, so it can be
+## found from across the square.
+func _update_markers() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for s: Dictionary in states:
+		var m := s.get("marker") as Node3D
+		if not show_markers or s["inside"]:
+			if m != null:
+				m.visible = false
+			continue
+		if m == null:
+			m = _make_marker(String(s["def"]["id"]))
+			s["marker"] = m
+		var np: Vector3 = (s["node"] as Node3D).position
+		m.visible = true
+		m.position = Vector3(np.x, np.y + 2.5 + sin(t * 3.0 + np.x) * 0.12, np.z)
+		m.rotation.y = t * 1.5
+
+
+func _make_marker(id: String) -> Node3D:
+	var root := Node3D.new()
+	var mi := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = Vector3(0.55, 0.7, 0.55)
+	mi.mesh = pm
+	mi.rotation_degrees.x = 180.0
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("19e6e6")
+	mat.no_depth_test = true
+	mat.render_priority = 10
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	var l := Label3D.new()
+	l.text = id.replace("_", " ")
+	l.font_size = 40
+	l.pixel_size = 0.0012
+	l.fixed_size = true
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.outline_size = 12
+	l.outline_modulate = Color("06383a")
+	l.modulate = Color("b8ffff")
+	l.position = Vector3(0, 0.75, 0)
+	root.add_child(l)
+	host.add_child(root)
+	return root
+
+
+func _free_marker(s: Dictionary) -> void:
+	var m := s.get("marker") as Node3D
+	if m != null and is_instance_valid(m):
+		m.queue_free()

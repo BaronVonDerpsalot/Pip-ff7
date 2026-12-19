@@ -599,6 +599,10 @@ func _district_rows() -> Array[Dictionary]:
 				func() -> float: return rad_to_deg(float(scene.get("_cam_yaw"))),
 				func(v: float) -> void: scene.set("_cam_yaw", deg_to_rad(v)),
 				-180.0, 180.0, 5.0))
+	if scene.get("_routines") != null:
+		rows.append(_toggle("Mark routine villagers", "A cyan diamond and name over each villager who follows a daily routine, so you can find them (THE-207). On for now.",
+				func() -> bool: return bool(scene.get("_routines").show_markers),
+				func(v: bool) -> void: scene.get("_routines").show_markers = v))
 	rows.append_array(_quality_rows())
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):

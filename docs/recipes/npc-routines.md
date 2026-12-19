@@ -28,3 +28,7 @@ Steps: `leave_house`, `walk_to <spot>`, `chat_with <stall_n | routine id> <chat 
 - (2026-12-19) The probe calls `_routines._bind()` itself: the district's own frame tick has already used up the half-second bind timer.
 - (2026-12-19) Assigning a freed node to a typed variable errors; check `is_instance_valid` on the untyped dictionary value first (unloaded squares free their villagers).
 - (2026-12-19) Not yet judged by eye: the scale fade at doors, the bubble size and how the walkers look walking (the clip is the creatures' one walk cycle).
+
+## Markers and quality (THE-207)
+- Each villager with a routine and out of doors carries a bobbing cyan diamond and a name tag (fixed screen size, shows through walls). Debug menu, "Mark routine villagers" on 3D districts, on by default for now. Cyan so it isn't taken for the gold minigame rings or violet door beacons.
+- The graphics preset caps routines: `Quality.routine_tier()` gives 1 on Low and Medium (nearest four, 15 Hz), 2 on High and Max.
