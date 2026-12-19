@@ -34,6 +34,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_build_only.call_deferred()
 	elif args.has("--spots"):
 		_spots_probe.call_deferred()
+	elif args.has("--routines"):
+		_routines_probe.call_deferred()
 	elif args.has("--story"):
 		_story_probe.call_deferred()
 	elif args.has("--probe"):
@@ -327,3 +329,93 @@ func _story_click() -> void:
 		Input.parse_input_event(ev)
 		await get_tree().process_frame
 	await get_tree().create_timer(0.25).timeout
+
+
+## Villager routines (docs/recipes/npc-routines.md): every routine in Market Square runs for simulated minutes with nobody
+## stuck, chats happen, story people hold still, far villagers freeze, and what a tick costs is printed.
+func _routines_probe() -> void:
+	print("PROBE Villager routines, Market Square")
+	speed_scale = 1.0
+	_cam_follow = false
+	_skip_story_triggers()
+	await _wait_ready(["S", "A"], 90.0)
+	stream_frozen = true
+	_pip.position = Vector3(2, 0, 6)
+	var pip := Vector2(2, 6)
+	_routines._bind()
+	var stall_ids: Array = []
+	for n: Dictionary in _active_npcs:
+		if n.get("sq", "") == "A" and n.has("stall"):
+			stall_ids.append(n["stall"])
+	print("  stalls in square A: ", stall_ids)
+	_check(_routines.errors.is_empty(), "routines file parses clean (%s)" % "; ".join(_routines.errors))
+	_check(_routines.states.size() == _routines.defs.size() and _routines.defs.size() >= 4, "every routine found its villager (%d of %d)" % [_routines.states.size(), _routines.defs.size()])
+	# every named place exists and is open ground
+	var bad := 0
+	for s: Dictionary in _routines.states:
+		for st: Array in s["def"]["steps"]:
+			if st[0] == "walk_to":
+				var sp: Vector2 = _routines._spot(s, st[1])
+				if sp == Vector2.INF or not _routines.free_at(sp):
+					bad += 1
+					print("  bad spot ", st[1], " ", sp, " in ", s["def"]["id"])
+	_check(bad == 0, "all walk_to spots exist and are on open ground (%d bad)" % bad)
+	# 1. a long day: 600 simulated seconds at 10 ticks a second
+	var off_ground := 0
+	var min_sep := INF
+	for i in 6000:
+		_routines.tick(0.1, pip, false)
+		if i % 100 == 0:
+			for s: Dictionary in _routines.states:
+				if not s["inside"] and not _routines.free_at(s["pos"]):
+					off_ground += 1
+					print("  not free: ", s["def"]["id"], " at ", s["pos"], " step ", s["step"], " ", s["phase"])
+	for s: Dictionary in _routines.states:
+		print("  %-16s loops %d step %d phase %s" % [s["def"]["id"], s["loops"], s["step"], s["phase"]])
+	_check(_routines.stats["stuck"] == 0, "no routine got an NPC stuck in 600 s (%d watchdog hits)" % _routines.stats["stuck"])
+	_check(_routines.errors.is_empty(), "no step failed to find its spot, chat or partner (%s)" % "; ".join(_routines.errors.slice(0, 3)))
+	_check(off_ground == 0, "no villager ever stood inside a building or prop (%d samples)" % off_ground)
+	var all_looped := true
+	for s: Dictionary in _routines.states:
+		if s["loops"] < 1:
+			all_looped = false
+	_check(all_looped, "every routine completed at least one full day")
+	_check(_routines.stats["chats"] >= 3, "villagers chatted (%d chats)" % _routines.stats["chats"])
+	# 2. far villagers freeze
+	var s0: Dictionary = _routines.states[0]
+	var p0: Vector2 = s0["pos"]
+	var ph: String = s0["phase"]
+	for i in 100:
+		_routines.tick(0.1, Vector2(900, 900), false)
+	_check(s0["pos"] == p0 and s0["phase"] == ph, "villagers far from Pip stay frozen")
+	# 3. a story person holds still during a talk or cutscene, and when Pip stands close
+	var s1: Dictionary = _routines.states[3]  # the crossing walker never goes indoors
+	s1["story"] = true
+	var p1: Vector2 = s1["pos"]
+	for i in 60:
+		_routines.tick(0.1, pip, true)
+	_check(s1["pos"] == p1, "a story person stands still while a conversation or cutscene is open")
+	for i in 60:
+		_routines.tick(0.1, p1 + Vector2(1.5, 0), false)
+	_check(s1["pos"] == p1, "a story person stops when Pip stands close, ready for Talk")
+	for i in 80:
+		_routines.tick(0.1, pip, false)
+	_check(s1["pos"] != p1, "and carries on once Pip has gone")
+	s1["story"] = false
+	# 4. cost
+	var costs := {}
+	for tr in [2, 1, 0]:
+		_routines.tier = tr
+		_routines.stats["ticks"] = 0
+		_routines.stats["us"] = 0
+		_routines.stats["us_max"] = 0
+		for i in 1200:
+			_routines.tick(1.0 / 60.0, pip, false)
+		var ticks := maxi(_routines.stats["ticks"], 1)
+		costs[tr] = float(_routines.stats["us"]) / ticks
+		print("  COST tier %d: %.1f us a tick average, %d us worst, over %d ticks, up to %d villagers moving" % [tr, costs[tr], _routines.stats["us_max"], ticks, _routines.stats["active_max"]])
+	_routines.tier = 2
+	_check(costs[2] < 400.0, "full tier costs under 0.4 ms a frame (%.0f us, headless container)" % costs[2])
+	_check(costs[0] == 0.0, "tier 0 (off) costs nothing")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit()

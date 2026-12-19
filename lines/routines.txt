@@ -1,0 +1,87 @@
+# Daily routines for villagers in the 3D squares. Format and how to add one: docs/recipes/npc-routines.md
+# Placeholder wording, not canon. Metres: x east, z south, as in lines/story_3d.txt.
+#
+# == spots <square id>    named places in that square (doors, benches, stall fronts come from the builder as stall_<n>)
+# == chat <id>            two people talking: Name: text. The first speaker is whoever walked up.
+# == routine <id>         one villager's day. who: stroller <slot> | npc <story id>. home: a spot they live behind.
+#                         steps: one per line, looped. delay: seconds (or a-b) before the first step.
+
+== spots A
+door_sweet: -17.0, 13.0
+door_storeroom: 17.0, 15.0
+door_ferry: -19.0, -13.0
+bench_west: -9.0, -7.0
+bench_east: 8.0, 9.0
+fountain_west: -5.0, 1.0
+crossing_n: 3.0, -12.0
+crossing_s: -3.0, 12.0
+
+== chat berries
+Shopper: Is that the last of the berries?
+Seller: For you, yes. Mind the squish.
+Shopper: I always do.
+
+== chat rope
+Shopper: Does that rope hold a boat?
+Seller: It held two, once. Briefly.
+
+== chat gossip
+Walker: Did you hear the fountain gurgled?
+Sitter: It does that when it's pleased.
+Walker: Pleased about what?
+Sitter: Nobody tells a fountain.
+
+== routine sweet_tooth
+square: A
+who: stroller 0
+home: door_sweet
+delay: 0-6
+steps:
+leave_house
+walk_to stall_3
+chat_with stall_3 berries
+wait 3-5
+walk_to bench_west
+chat_with bench_sitter gossip
+wait 2-4
+stroll_home
+wait 10-16
+
+== routine bench_sitter
+square: A
+who: stroller 1
+home: door_storeroom
+delay: 0-3
+steps:
+leave_house
+walk_to bench_east
+wait 25-30
+walk_to bench_west
+wait 55-70
+stroll_home
+wait 10-14
+
+== routine ferry_shopper
+square: A
+who: stroller 2
+home: door_ferry
+delay: 4-10
+steps:
+leave_house
+walk_to stall_5
+chat_with stall_5 rope
+wait 4-6
+say "Rope. Always more rope."
+stroll_home
+wait 18-26
+
+== routine crossing_walker
+square: A
+who: stroller 4
+steps:
+walk_to crossing_n
+wait 6-10
+walk_to fountain_west
+wait 4-8
+walk_to crossing_s
+wait 6-10

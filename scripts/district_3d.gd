@@ -98,6 +98,7 @@ var _auto_dir := Vector2.ZERO  # probes drive Pip with this instead of the input
 var _auto := false
 var _cam_follow := true
 var _leaving := false
+var _routines: NpcRoutines  # villagers' daily routines (lines/routines.txt, docs/recipes/npc-routines.md)
 var _story: Story3D  # conversations, cutscenes and quests from the lines files (THE-197, docs/recipes/story-3d.md)
 ## Probes hold the streaming still (nothing loads or unloads by distance) while they build everything at once.
 var stream_frozen := false
@@ -149,6 +150,8 @@ func _ready() -> void:
 	_story = Story3D.new()
 	add_child(_story)
 	_story.setup(self)
+	_routines = NpcRoutines.new()
+	_routines.setup(self)
 	_build_hud()
 	_apply_light(_light_name)
 	_update_stream(true)
@@ -984,7 +987,7 @@ func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float) -> v
 var _dressing_count := 0
 
 
-func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "") -> void:
+func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "", sq_id := "") -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y))
 	var pos := Vector3(p.x, 0, p.y)
@@ -998,9 +1001,9 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	if cc0_props:
 		_cc0_stall(pos, yaw, goods_idx)
 	var behind := pos + rot * Vector3(0, 0, -0.55)
-	_frog(behind, yaw, 1.3, goods_idx)
+	var keeper := _frog(behind, yaw, 1.3, goods_idx)
 	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
-			"stand": pos + rot * Vector3(0, 0, 1.8)})
+			"stand": pos + rot * Vector3(0, 0, 1.8), "node": keeper, "sq": sq_id, "stall": goods_idx})
 	_dressing_count += 3
 	if quest_marker != "":
 		_marker(quest_marker, pos + rot * Vector3(0, 0, 2.4), "quest")
@@ -1011,18 +1014,21 @@ func _frog(pos: Vector3, yaw: float, height: float, skin_idx: int) -> Node3D:
 	return _creature(C + "frog/frog_live.glb", pos, yaw, height, tex, Color.WHITE, 0.024)
 
 
-func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 0) -> void:
+func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 0, slot := -1, sq_id := "") -> void:
 	var pos := Vector3(p.x, 0, p.y)
 	var yaw := rng.randf() * 360.0
+	var body: Node3D
 	match kind:
 		1:
-			_creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
+			body = _creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
 		2:
-			_creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
+			body = _creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
 		_:
-			_frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
-	_blockers.append({"c": p, "r": 0.45})
-	_chunk_npc_list.append({"pos": pos, "bark": bark_id, "who": "villager"})
+			body = _frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
+	var blk := {"c": p, "r": 0.45, "mover": true}
+	_blockers.append(blk)
+	# "node", "blk", "sq" and "slot" let a routine (scripts/npc_routines.gd, docs/recipes/npc-routines.md) find and move this villager
+	_chunk_npc_list.append({"pos": pos, "bark": bark_id, "who": "villager", "node": body, "blk": blk, "sq": sq_id, "slot": slot})
 	_dressing_count += 1
 
 
@@ -1257,6 +1263,7 @@ func _cc0_spot(kind: int, at: Vector2, dir: Vector2, yaw: float) -> void:
 
 func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], rng: RandomNumberGenerator) -> void:
 	var sq: Dictionary = def["sq"]
+	var sq_id := String(sq.get("id", ""))
 	var c: Vector2 = def["c"]
 	var r: float = def["r"]
 	var crowd: Array = sq.get("crowd", STREET_CROWD)
@@ -1279,7 +1286,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		var q: String = quests.get(str(i), "")
 		var story_id: String = stories.get(str(i), "")
 		var gi: int = i
-		steps.append(func() -> void: _stall_at(p, c, bark, gi, q, story_id))
+		steps.append(func() -> void: _stall_at(p, c, bark, gi, q, story_id, sq_id))
 	# barrel and crate clusters
 	for i in int(sq.get("barrels", 5 if r >= 15.0 else 2)):
 		var a := rng.randf() * TAU
@@ -1312,7 +1319,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 			kind = 1
 		elif i % 7 == 6:
 			kind = 2
-		steps.append(func() -> void: _stroller(p3, bark2, _rng, kind))
+		var slot_i: int = i
+		steps.append(func() -> void: _stroller(p3, bark2, _rng, kind, slot_i, sq_id))
 	if cc0_props and String(sq.get("name", "")) == "Market Square":
 		_cc0_square(steps, c, r, dirs, rng)
 	var spots_key := String(layout.get("spots_key", ""))
@@ -1688,6 +1696,7 @@ func _process(delta: float) -> void:
 				break
 	elif _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
 		_leave_interior()
+	_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
@@ -1885,8 +1894,8 @@ func _update_barks() -> void:
 	var bd := 3.8
 	if not _interior_open and not _story.busy:
 		for n: Dictionary in _active_npcs:
-			if n.get("story", "") != "":
-				continue  # a story NPC talks with Talk (Story3D), not with a bark
+			if n.get("story", "") != "" or n.has("inside"):
+				continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing
 			var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
 			if d < bd:
 				bd = d
