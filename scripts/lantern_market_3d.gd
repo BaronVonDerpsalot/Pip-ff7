@@ -1001,16 +1001,10 @@ func _process(delta: float) -> void:
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
-		# Right stick turns and tilts the camera. Raw axes on purpose: there is no camera input action yet
-		# (project.godot is edited in the editor only); add camera_left/right/up/down and swap these two reads.
-		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-		if Input.is_key_pressed(KEY_Q):
-			stick.x -= 1.0
-		if Input.is_key_pressed(KEY_E):
-			stick.x += 1.0
-		if stick.length() > 0.2:
-			_cam_yaw = wrapf(_cam_yaw - stick.x * 2.2 * delta, -PI, PI)
-			_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
+		# Right stick (or Q/E and the keypad) turns and tilts the camera.
+		var stick := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+		_cam_yaw = wrapf(_cam_yaw - stick.x * 2.2 * delta, -PI, PI)
+		_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
 		# a traditional third-person camera: the look-at point trails Pip a little, the right mouse button also orbits
 		_cam_focus = _cam_focus.lerp(_pip.position + Vector3(0, 1.0, 0), minf(1.0, delta * 7.0)) if _cam_focus != Vector3.INF else _pip.position + Vector3(0, 1.0, 0)
 		var target := _cam_focus
