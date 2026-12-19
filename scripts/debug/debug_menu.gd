@@ -599,6 +599,7 @@ func _district_rows() -> Array[Dictionary]:
 				func() -> float: return rad_to_deg(float(scene.get("_cam_yaw"))),
 				func(v: float) -> void: scene.set("_cam_yaw", deg_to_rad(v)),
 				-180.0, 180.0, 5.0))
+	rows.append_array(_quality_rows())
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
@@ -628,12 +629,25 @@ func _set_ao_quality(env: Environment, level: int) -> void:
 	env.ssao_power = 1.5
 
 
+func _quality_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	rows.append(_header("Graphics quality (THE-206)"))
+	rows.append(_pick("Quality", "Low, Medium, High or Max. Max is the full look; each step down turns things off for slower graphics cards (the laptop target). Kept for next time. Auto-picked on a first run. Detail: docs/recipes/quality-presets.md.",
+			Quality.NAMES,
+			func() -> int: return Quality.current(),
+			func(i: int) -> void:
+				Quality.set_tier(i)
+				_hint.text = Quality.describe(i)))
+	return rows
+
+
 func _look3d_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = []
 	var env := _world_env()
 	if env == null:
 		return rows
+	rows.append_array(_quality_rows())
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
