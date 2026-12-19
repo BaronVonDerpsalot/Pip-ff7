@@ -19,7 +19,9 @@ func _setup() -> void:
 
 
 func _run_flags(args: PackedStringArray) -> void:
-	if args.has("--probe"):
+	if args.has("--residency"):
+		_residency_probe.call_deferred()
+	elif args.has("--probe"):
 		_region_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
