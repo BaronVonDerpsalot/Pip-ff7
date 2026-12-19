@@ -38,6 +38,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_routines_probe.call_deferred()
 	elif args.has("--story"):
 		_story_probe.call_deferred()
+	elif args.has("--wander"):
+		_wander_probe.call_deferred()
 	elif args.has("--probe"):
 		_probe.call_deferred()
 	elif args.has("--fps"):
