@@ -1,18 +1,13 @@
 {
 	"_note": "The release switch (docs/recipes/release.md). `regions` says which parts of the game this build lets the player into: true for a whole region, a list of screen ids for part of one, false for none. A part that is closed is also left out of the export (tools/build/set_regions.py, run by build.sh). To unlock Wickwater: set it true, run tools/build/build.sh, publish the build. Saves carry over.",
-	"gate": true,
+	"gate": false,
 	"intro": "res://scenes/fakeout.tscn",
 	"start": "res://scenes/screens/m1_arrival_morning_01.tscn",
 	"regions": {
-		"prologue": [
-			"m1_arrival_morning_01",
-			"m1_sign_morning_01",
-			"m1_lilypad_pool_morning_01",
-			"m1_light_in_mist_morning_01"
-		],
-		"wickwater": false,
-		"tidesend": false,
-		"tendwell": false,
-		"lowmere": false
+		"prologue": true,
+		"wickwater": true,
+		"tidesend": true,
+		"tendwell": true,
+		"lowmere": true
 	}
 }
