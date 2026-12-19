@@ -552,7 +552,7 @@ func _district_rows() -> Array[Dictionary]:
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
-		rows.append(_pick("Light", "The time-of-day light preset: day, golden hour or dusk (also on the pad's L2 or Shift+Tab).", names,
+		rows.append(_pick("Time of day", "The light preset: day, golden hour, dusk or night, with the lamps coming on (also on the pad's L2 or Shift+Tab).", names,
 				func() -> int: return names.find(scene.get("_light_name")),
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
 	return rows
@@ -568,7 +568,7 @@ func _look3d_rows() -> Array[Dictionary]:
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
 		rows.append(_header("Light"))
-		rows.append(_pick("Light preset", "Day, golden hour or dusk: sun, sky, fog and lamps together.", names,
+		rows.append(_pick("Time of day", "Day, golden hour, dusk or night: sun (moon), sky, fog and lamps together. The lamps switch on from golden hour and are brightest at night.", names,
 				func() -> int: return names.find(scene.get("_light_name")),
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
 	if scene.get("_paint_rect") != null and scene.has_method("_set_paint"):
