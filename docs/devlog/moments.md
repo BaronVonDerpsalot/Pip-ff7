@@ -18,3 +18,4 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-18 [A] Fourteen versions of a roof, and the fix was a different seed. — THE-179
 - 2026-12-18 [A] A pod idled overnight, billing quietly and painting nothing. This is why there is a kill switch. — THE-179
 - 2026-12-18 [A] 3D arrived and ended the painting run. The ten painted Wickwater scenes stay on main as the fallback, in case anyone needs reminding what it cost. — THE-179
+- 2026-12-19 [A] The probe walked Pip a full kilometre round the Bog Organ's pond without ever being "stuck", because he never stopped moving. The goal was 276 m away. — THE-179

@@ -1,0 +1,40 @@
+# The shared 3D scene builder (THE-178, THE-70)
+
+How a region's 3D world is made from the map board, and how to change it. The Lantern Market test's own notes (sizes, streaming, gotchas) are in `lantern-market-3d.md`; they all still hold, because the builder is that test's machinery.
+
+## The pieces
+- `tools/map_board/specs/<region>.json`: the board's scene spec (districts, centre and tails, joins, gates, overworld roads; each scene's shot, kind, env and props). Written as in `region-specs.md`.
+- `tools/district3d/<region>_hand.json`: what the board does not say. District origins and heights, tail directions, bends for long gate streets (`gate_via`), hand-laid districts (`hand`, e.g. `lantern_market_hand.json`), which painted interior each indoor scene's door opens, the two roads out, and extra placements per scene (`extra`: creatures, ponds, kit pieces; `drop_shapes` drops board shapes by index).
+- `tools/district3d/layout.py <hand file> [--png plan.png]`: reads both and writes `data/districts/<region>.json`. Prints the counts, board scenes left out, joins left out and props it could not place; FAIL lines (overlapping squares, streets through squares, no room) exit 1. `--png` draws a top-down plan.
+- `scripts/district_3d.gd`: the builder. Reads the data, streams squares and streets as chunks, walks Pip, doors, barks, minigame hosts, exits. `scripts/wickwater_3d.gd` (`scenes/wickwater_3d.tscn`) is the whole region; `scripts/lantern_market_3d.gd` builds one district of the same data (`district_only`) and keeps the THE-196 probes.
+
+## How a board scene becomes 3D
+- The district's centre is a big square at its origin; each tail is a spoke. Gate tails point at the district they lead to; the rest share the gaps, in spec order. A tail scene past a gate's square turns 60 degrees aside, so the gate keeps a straight run.
+- An outdoor scene is a square: radius 15 (wide), 11 (mid) or 8.5 (close), centre 22, or bigger when its board shapes need room to walk round (their reach plus 4.5 m). A 24 m street joins it to the scene before it. Gate tails are laid first, so the way to the next district is never crowded out. Kind sets the dressing: plaza, junction and lane get a ring of houses, paving, lamps and bunting; yard gets houses and fences; clearing gets a ring of trees and grass.
+- An indoor scene (env int) is a violet door on the rim of the square before it, cutting to a painted interior.
+- Props: the board's words become kit pieces round the square (stall gets a frog stallholder and a bark; house-like words and lamps are already in the ring). Its shapes (block, cyl, roof, with @x:z, ^y, row, grid) are drawn as plain toon shapes, turned so the scene's way in (local +z) faces the street Pip arrives by, and they block Pip when they stand on the ground. A ground block 2.5 m tall and 4 m long or more is a building: it becomes a house model (inn from 9 m wide, shop from 6 m, else single) and a roof sitting on it goes with it. If the shapes stand in a street's mouth, the whole set swings round the centre until the mouths are clear (or as clear as they get).
+- Doors go on the rim after the shapes, clear of street mouths, shapes and each other; props are placed after the doors.
+- Joins become streets when the two squares are under 55 m apart and nothing is in the way. Gates become streets between districts; longer than 70 m they are country lanes (hedges, trees, lamps, no houses).
+- Overworld roads become exits: a red arch, a bar across the road and a label; Talk there leaves for `exits.<road>.to` in the hand file (Wickwater: main to `overworld_3d.tscn`, second to the end card). Pip starts 6 m inside the main road.
+
+## Walk area and exits (the design call)
+Pip walks where the squares' discs and the streets' capsules are, minus blockers (houses, stalls, props, people, shapes). There is no drawn walk polygon: the layout is the walk area, so it can't drift from what is built. Exits are streets: every way out of a square is a street mouth, and a street that ends at a point is a gate (an arch into the next district) or a region exit. Heights: a square has `y`, a street runs `ya` to `yb`; raised squares stand on a mesa, raised streets on a causeway (a ramp when the ends differ), and a district may carry a climb (the Lantern Market's stair slope).
+
+## Change something
+- Move a district or a tail: edit the hand file (`origin`, `tail_angles` by the tail's first scene key), run `layout.py`, check its output says OK, commit the hand file and the regenerated data together.
+- Add a scene: add it on the board and to the spec, run `layout.py`.
+- A hand placement: `extra."<District>:<key>".place` with `at` in the scene's own coordinates (camera at +z), turned with the square like the board's shapes.
+- Never edit `data/districts/*.json` by hand.
+
+## Check
+- `python3 tools/district3d/layout.py tools/district3d/wickwater_hand.json`: OK, plus notes.
+- `godot --headless --path . res://scenes/wickwater_3d.tscn -- --probe`: builds every chunk, flood-fills the walk area from the overworld road on a 0.5 m grid, and checks every square, street, door, exit and minigame host is reachable, the 9 gates are streets, the hall stands on the hill, then walks Pip with streaming from the road into the Lantern Market. Prints PASS or FAIL lines.
+- `res://scenes/lantern_market_3d.tscn -- --probe` (15 minutes headless) and `-- --build-only` (quick) still test the Lantern Market alone.
+- `--shot=<dir>` on `wickwater_3d.tscn` takes one picture per main square (needs a display).
+
+## Gotchas
+- Flood-filling cell by cell over every def or every blocker is far too slow in GDScript for a region; rasterize each def's and each blocker's bounding box instead (seconds).
+- A headless autopilot steering straight at a waypoint circles round a big round blocker (the Organ's pond) for minutes without being "stuck": route probes along street mouths, and check the walk ends near its goal, not only that it never stalled.
+- Board shapes are laid out for a painting, not for walking: a stage across a gate street's mouth or a hut over a door passed the board but blocked Pip. The flood fill finds these; `layout.py` now swings shapes and places doors round them.
+- `layout.py` checks streets against squares but not streets against streets; two link lanes may cross, which is harmless (both are walkable).
+- The board's `gates` name scenes; a gate end in a hand-laid district needs a `gate_points` entry, because its scene may be a street there, not a square.

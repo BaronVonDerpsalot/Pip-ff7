@@ -1,0 +1,62 @@
+{
+	"_note": "Lantern Market, laid out by hand in the THE-196 test (the user: 'Looks good to me!'). Copied from the constants that were in scripts/lantern_market_3d.gd, so the district looks as it did. Metres, x east, z south; 'at' is an offset from the square's centre. 'covers' lists the board scenes (tools/map_board/specs/wickwater.json keys) each square or door stands for. layout.py copies this into data/districts/wickwater.json.",
+	"climb": {"x": 0, "from_z": -48, "slope": 0.12, "max": 12, "half_w": 26, "stair_half_w": 4, "stair_rise": 0.25, "road_half": 5},
+	"gate_points": {"c": [0, 88], "g1": [0, -152], "h1": [148, -30]},
+	"squares": [
+		{"id": "A", "name": "Market Square", "c": [0, 0], "r": 24, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.62, "stalls": 9, "stall_inset": 6.5, "strollers": 14, "stroll_min": 5.5, "stroll_edge": 9,
+			"crowd": ["crowd_h1_market_hagglers", "crowd_h1_tub_watchers", "bark_courtyard_gossip_squirrel", "bark_festival_frog", "bark_festival_squirrel"],
+			"quest_stalls": {"0": "Ice cream counter (quest: ice_cream_rain, count the tub)"},
+			"covers": ["c", "b1", "b2"],
+			"place": [
+				{"t": "fountain"},
+				{"t": "creature", "path": "ox/ox_live.glb", "at": [9.4, 12.0], "yaw": 250, "h": 1.5, "block": 1.0},
+				{"t": "piece", "path": "wheelbarrow/wheelbarrow_live.glb", "at": [-8.5, -3.0], "yaw": 60, "w": 1.3, "hull": 0.025},
+				{"t": "door", "text": "Sweet shop door", "at": [-17, 13], "interior": "h1_hut_interior_day_01", "yaw": 30},
+				{"t": "door", "text": "Storeroom door", "at": [17, 15], "interior": "r23_d_shed_interior_day_01", "yaw": -30},
+				{"t": "door", "text": "Ferryman's hut door", "at": [-19, -13], "interior": "r12_d_ferry_hut_interior_day_01", "yaw": 60}
+			]},
+		{"id": "B", "name": "Lantern Row", "c": [78, -20], "r": 18, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 5, "stall_inset": 5, "strollers": 8,
+			"crowd": ["bark_festival_lamplighters", "bark_young_lamplighter", "crowd_h1_festival_helpers", "crowd_h1_light_watchers"],
+			"quest_stalls": {"0": "Lantern Maker's stall"},
+			"covers": ["a1", "a2", "f1", "f2"],
+			"place": [
+				{"t": "door", "text": "Lantern Workshop door", "at": [-3, -12], "interior": "m1_toad_interior_day_01", "yaw": 0},
+				{"t": "door", "text": "Fortune teller's nook, the moth", "at": [6, -11], "interior": "h1_hut_interior_night_01", "yaw": 0},
+				{"t": "marker", "kind": "sign", "text": "Notice board (sign)", "at": [-9, 9]}
+			]},
+		{"id": "C", "name": "Dumpling Quarter", "c": [-76, 14], "r": 18, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 4, "stall_inset": 5, "strollers": 8,
+			"crowd": ["bark_washing_frog", "crowd_h1_froglets", "bark_boat_frog", "crowd_h1_market_hagglers"],
+			"quest_stalls": {"0": "Dumpling stand (pickup: fruit stack)"},
+			"covers": ["c1", "d1"],
+			"place": [
+				{"t": "door", "text": "Beached cabin door", "at": [10, -8], "interior": "h2_beached_interior_day_01", "yaw": -20},
+				{"t": "door", "text": "Drowned cellar door", "at": [-11, 7], "interior": "h2_drowned_interior_day_01", "yaw": 40},
+				{"t": "marker", "kind": "quest", "text": "Mistle's lamp post (npc: Mistle)", "at": [-6, 9]},
+				{"t": "piece", "path": "props/hand_cart.glb", "at": [4, 6], "yaw": 30, "w": 2.0, "hull": 0.03}
+			]},
+		{"id": "D", "name": "Awning Maze", "c": [-50, -72], "r": 20, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 6, "stall_inset": 5, "strollers": 7,
+			"crowd": ["crowd_h1_squirrel_gossips", "bark_arch_squirrel", "bark_after_tidier_squirrel", "bark_tub_prodder"],
+			"covers": ["e1", "e2"],
+			"place": [
+				{"t": "awning_maze"},
+				{"t": "door", "text": "Sluice-keeper's door", "at": [-14, 9], "interior": "h2_sluice_interior_day_01", "yaw": 30},
+				{"t": "marker", "kind": "quest", "text": "Stall roof: bunting 2 of 6 (pickup)", "at": [5, -4]}
+			]},
+		{"id": "E", "name": "Stair Alley", "c": [0, -96], "r": 15, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 0, "stall_inset": 5, "strollers": 5, "sloped": true,
+			"crowd": ["crowd_h1_bench_grumblers", "bark_sign_painter", "bark_lane_dusk_squirrel", "crowd_h1_sweethearts"],
+			"covers": ["g1"],
+			"place": [
+				{"t": "marker", "kind": "sign", "text": "Stair Alley: the climb to the Committee Hall", "at": [0, -6]}
+			]}
+	],
+	"streets": [
+		{"id": "S", "a": "A", "b": [0, 88], "gate_name": "South gate: Organ Courtyard"},
+		{"id": "AE", "a": "A", "b": "E", "sloped": true},
+		{"id": "N", "a": "E", "b": [0, -152], "gate_name": "North gate: Committee Hall", "sloped": true, "yb": 12},
+		{"id": "AB", "a": "A", "b": "B"},
+		{"id": "AC", "a": "A", "b": "C"},
+		{"id": "AD", "a": "A", "b": "D"},
+		{"id": "CD", "a": "C", "b": "D"},
+		{"id": "BG", "a": "B", "b": [148, -30], "gate_name": "East gate: Bandstand Green (Back Lane)", "covers": ["h1"]}
+	]
+}

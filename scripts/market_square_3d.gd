@@ -165,7 +165,7 @@ func _apply_light(name_: String) -> void:
 	_sky_mat.ground_horizon_color = l["sky_hor"]
 	_sky_mat.ground_bottom_color = l["fog"]
 	# A streamed district frees lamps with their chunk, so drop the freed ones before touching the rest.
-	_lamp_lights.assign(_lamp_lights.filter(func(om: OmniLight3D) -> bool: return is_instance_valid(om)))
+	_lamp_lights.assign(_lamp_lights.filter(func(om: Variant) -> bool: return is_instance_valid(om)))
 	for om in _lamp_lights:
 		om.light_energy = l["lamp"]
 		om.visible = l["lamp"] > 0.0
