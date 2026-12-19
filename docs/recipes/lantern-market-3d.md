@@ -20,3 +20,10 @@ How the district test is built and run. Result figures are on the Linear issue, 
 - Chunk children are collected by child-count before and after each step, because the base helpers all `add_child` onto the root.
 - Three or four single steps (the first stalls with a frog) take about 25 ms in the headless container whatever is warmed, and idle they take 1 ms. Cause not found. Judge hitches from `--fps` on the PC.
 - The Meshy houses are 30 to 60 thousand triangles each, and each has an ink-line twin, so a square's ring of houses is the likely cost on a GPU: check draw calls and triangles in the PC run first.
+
+## Round 2 (19 Dec): climb, interiors, barks, camera
+- The climb: from z -48 north the land rises 0.12 m per metre to 12 m (`CLIMB_*`, `_ground_y`). One tilted slab with a paved strip, a flat plateau at the top. Chunk contents are lifted by `_ground_y` after each build step; chunks in `SLOPED` skip their flat ground and bunting. Anything placed with an absolute mesh (bunting) sits at the origin and is skipped by the lift.
+- Doors: a marker with `interior` set cuts to an existing painting (`assets/screens/<id>/<id>_bg.jpg`) on Talk, fade out and in; Talk again to leave. Workshop, sweet shop and the moth's nook borrow the toad interior and the two hut interiors until real ones are painted.
+- Barks: one Label3D over the nearest NPC, first line on arrival, Talk scrubs, no auto-cycling.
+- Camera: tilts up in 5 degree steps (to 65) when a house is in the ray, and only then pulls in.
+- Pip's pace: `walk_speed_scale` (1.3). The probe runs at 1.0, which the sizes were set for.

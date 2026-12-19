@@ -14,6 +14,9 @@ extends "res://scripts/market_square_3d.gd"
 
 const WALK_SPEED := 1.5 * 1.15
 const RUN_SPEED := 3.0 * 1.15
+## The user asked for a quicker Pip (19 Dec). The districts are sized for scale 1.0, and the probe checks them at 1.0.
+## The debug menu thread can expose this.
+var walk_speed_scale := 1.3
 const LOAD_DIST := 60.0
 const UNLOAD_DIST := 85.0
 const SLICE_MS := 3.5
@@ -64,9 +67,15 @@ var _building := false
 var _active_blockers: Array = []
 var _active_npcs: Array = []
 var _active_markers: Array = []
-var _bark_label: Label
 var _hint_label: Label
-var _bark_npc := -1
+var _bark_target: Dictionary = {}
+var _bark3d: Label3D
+var _interior_open := false
+var _int_layer: CanvasLayer
+var _int_fade: ColorRect
+var _int_pic: TextureRect
+var _int_caption: Label
+var _int_busy := false
 var _bark_line := 0
 var _bark_timer := 0.0
 var _stream_timer := 0.0
@@ -79,6 +88,7 @@ var _preloaded := false
 var _cam_yaw := 0.0
 var _cam_pitch := deg_to_rad(30.0)
 var _cam_dist := 17.0
+var _cam_pitch_eff := deg_to_rad(30.0)
 var _cam_focus := Vector3.INF
 var _auto_dir := Vector2.ZERO  # probes drive Pip with this instead of the input actions
 var _auto := false
@@ -120,7 +130,38 @@ func _ready() -> void:
 
 # --- Static world: one big grass plane, sky, far hills --------------------------------------------------------
 
+## The land of the climb (Stair Alley and the streets either side): one tilted slab, a paved strip on it, a flat top.
+func _build_terraces() -> void:
+	var dirt := _mat(3, DIRT_A, DIRT_B)
+	var pave := _mat(1, Color("b3a891"), Color("968b78"))
+	var run_z := CLIMB_MAX / CLIMB_SLOPE            # metres of z the land takes to rise
+	var ang := atan(CLIMB_SLOPE)
+	var thick := 16.0
+	var len_ := run_z / cos(ang)
+	var mid_z := CLIMB_FROM - run_z * 0.5
+	var mid_y := CLIMB_MAX * 0.5
+	var up := Vector3(0, cos(ang), sin(ang))          # the slab's up, tilted toward +z
+	var slab := _shape(_box_mesh(Vector3(CLIMB_HALF_W * 2.0, thick, len_)), dirt, Vector3(0, mid_y, mid_z) - up * (thick * 0.5), 0.0, null, false)
+	slab.rotation_degrees.x = rad_to_deg(ang)
+	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var road := _shape(_box_mesh(Vector3(STREET_HALF * 2.0 - 1.0, 0.12, len_)), pave, Vector3(0, mid_y, mid_z) + up * 0.06, 0.0, null, false)
+	road.rotation_degrees.x = rad_to_deg(ang)
+	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var top_z := CLIMB_FROM - run_z
+	var plateau := _shape(_box_mesh(Vector3(CLIMB_HALF_W * 2.0, thick, 40.0)), dirt, Vector3(0, CLIMB_MAX - thick * 0.5, top_z - 20.0), 0.0, null, false)
+	plateau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var road2 := _shape(_box_mesh(Vector3(STREET_HALF * 2.0 - 1.0, 0.12, 40.0)), pave, Vector3(0, CLIMB_MAX + 0.06, top_z - 20.0), 0.0, null, false)
+	road2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _box_mesh(size: Vector3) -> BoxMesh:
+	var bm := BoxMesh.new()
+	bm.size = size
+	return bm
+
+
 func _build_static_ground() -> void:
+	_build_terraces()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(700, 700)
 	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(20, -0.04, -30), 0.0, null, false)
@@ -201,17 +242,42 @@ func _build_hud() -> void:
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 6)
 	layer.add_child(_label)
-	_bark_label = Label.new()
-	_bark_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_bark_label.position = Vector2(-420, -120)
-	_bark_label.size = Vector2(840, 80)
-	_bark_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_bark_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bark_label.add_theme_font_size_override("font_size", 26)
-	_bark_label.add_theme_color_override("font_color", Color("fff6d8"))
-	_bark_label.add_theme_color_override("font_outline_color", Color("2a1a10"))
-	_bark_label.add_theme_constant_override("outline_size", 8)
-	layer.add_child(_bark_label)
+	_bark3d = Label3D.new()
+	_bark3d.font_size = 30
+	_bark3d.pixel_size = 0.0048
+	_bark3d.width = 560.0
+	_bark3d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bark3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_bark3d.no_depth_test = true
+	_bark3d.outline_size = 12
+	_bark3d.outline_modulate = Color("2a1a10")
+	_bark3d.modulate = Color("fff6d8")
+	_bark3d.visible = false
+	add_child(_bark3d)
+	_int_layer = CanvasLayer.new()
+	_int_layer.layer = 20
+	add_child(_int_layer)
+	_int_pic = TextureRect.new()
+	_int_pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_int_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_int_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_int_pic.visible = false
+	_int_layer.add_child(_int_pic)
+	_int_caption = Label.new()
+	_int_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_int_caption.position = Vector2(-300, -90)
+	_int_caption.size = Vector2(600, 60)
+	_int_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_int_caption.add_theme_font_size_override("font_size", 26)
+	_int_caption.add_theme_color_override("font_outline_color", Color.BLACK)
+	_int_caption.add_theme_constant_override("outline_size", 8)
+	_int_caption.visible = false
+	_int_layer.add_child(_int_caption)
+	_int_fade = ColorRect.new()
+	_int_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_int_fade.color = Color(0, 0, 0, 0)
+	_int_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_int_layer.add_child(_int_fade)
 	_hint_label = Label.new()
 	_hint_label.position = Vector2(20, 44)
 	_hint_label.add_theme_font_size_override("font_size", 18)
@@ -411,6 +477,10 @@ func _build_next() -> void:
 				moved.append(c)
 		for c in moved:
 			c.reparent(node, true)
+			if c is Node3D and not c.has_meta("noshift"):
+				var c3 := c as Node3D
+				if c3.position != Vector3.ZERO:
+					c3.position.y += _ground_y(c3.position.x, c3.position.z)
 		if slow_note != "":
 			var what := ""
 			for c in moved:
@@ -431,6 +501,10 @@ func _build_next() -> void:
 				return
 	_fx_max_slice_ms = maxf(_fx_max_slice_ms, (Time.get_ticks_usec() - slice_start) / 1000.0)
 	ch["blockers"] = _blockers
+	for n_: Dictionary in _chunk_npc_list:
+		n_["pos"].y += _ground_y(n_["pos"].x, n_["pos"].z)
+	for m_: Dictionary in _chunk_marker_list:
+		m_["pos"].y += _ground_y(m_["pos"].x, m_["pos"].z)
 	ch["npcs"] = _chunk_npc_list
 	ch["markers"] = _chunk_marker_list
 	var meshes := node.find_children("*", "MeshInstance3D", true, false).size()
@@ -464,7 +538,8 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 	if def["kind"] == "square":
 		var c: Vector2 = def["c"]
 		var r: float = def["r"]
-		steps.append(func() -> void: _square_ground(c, r, id))
+		if not SLOPED.has(id):
+			steps.append(func() -> void: _square_ground(c, r, id))
 		var dirs := _exit_angles(id)
 		# ring of houses just outside the walkable disc, skipping where streets leave
 		var ring_r := r + 5.5
@@ -499,13 +574,15 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 			var l3 := Vector3(lp.x, 0, lp.y)
 			lamp_pts.append(l3)
 			steps.append(func() -> void: _lamp(l3))
-		steps.append(func() -> void: _bunting_ring(lamp_pts))
+		if not SLOPED.has(id):
+			steps.append(func() -> void: _bunting_ring(lamp_pts))
 		_square_theme(steps, def, dirs, rng)
 		_scatter_outside(steps, def, rng)
 	else:
 		var a: Vector2 = def["a"]
 		var b: Vector2 = def["b"]
-		steps.append(func() -> void: _street_ground(a, b, id))
+		if not SLOPED.has(id):
+			steps.append(func() -> void: _street_ground(a, b, id))
 		var len_ := a.distance_to(b)
 		var dir := (b - a).normalized()
 		var perp := Vector2(-dir.y, dir.x)
@@ -531,7 +608,8 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 			lamp_pts2.append(l32)
 			steps.append(func() -> void: _lamp(l32))
 			lamp_along += 14.0
-		steps.append(func() -> void: _bunting_ring(lamp_pts2, false))
+		if not SLOPED.has(id):
+			steps.append(func() -> void: _bunting_ring(lamp_pts2, false))
 		_street_theme(steps, def, dir, perp, len_, rng)
 		_scatter_outside(steps, def, rng)
 	return steps
@@ -629,7 +707,7 @@ func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
 		_dressing_count += 1
 
 
-func _marker(text: String, pos: Vector3, kind: String) -> void:
+func _marker(text: String, pos: Vector3, kind: String, interior := "") -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
@@ -643,7 +721,7 @@ func _marker(text: String, pos: Vector3, kind: String) -> void:
 	add_child(l)
 	var ring := _cyl(1.6, 0.03, _mat(0, Color("ffd36a") if kind == "quest" else Color("7fd0ff"), Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind})
+	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind, "interior": interior})
 
 
 func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
@@ -768,10 +846,10 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 				_creature(C + "ox/ox_live.glb", Vector3(9.4, 0, 12.0), 250.0, 1.5, null, Color.WHITE, 0.02)
 				_blockers.append({"c": Vector2(9.4, 12.0), "r": 1.0})
 				_piece(C + "wheelbarrow/wheelbarrow_live.glb", Vector3(-8.5, 0, -3.0), 60.0, 1.3, 0.0, Color.WHITE, 0.025))
-			steps.append(func() -> void: _marker("Sweet shop door (painted interior)", Vector3(-17.0, 0, 13.0), "door"))
+			steps.append(func() -> void: _marker("Sweet shop door", Vector3(-17.0, 0, 13.0), "door", "h1_hut_interior_day_01"))
 		"B":
-			steps.append(func() -> void: _marker("Lantern Workshop door (painted interior)", Vector3(c.x - 3.0, 0, c.y - 12.0), "door"))
-			steps.append(func() -> void: _marker("Fortune teller's nook, the moth (painted interior)", Vector3(c.x + 6.0, 0, c.y - 11.0), "door"))
+			steps.append(func() -> void: _marker("Lantern Workshop door", Vector3(c.x - 3.0, 0, c.y - 12.0), "door", "m1_toad_interior_day_01"))
+			steps.append(func() -> void: _marker("Fortune teller's nook, the moth", Vector3(c.x + 6.0, 0, c.y - 11.0), "door", "h1_hut_interior_night_01"))
 			steps.append(func() -> void: _marker("Notice board (sign)", Vector3(c.x - 9.0, 0, c.y + 9.0), "sign"))
 		"C":
 			steps.append(func() -> void: _marker("Mistle's lamp post (npc: Mistle)", Vector3(c.x - 6.0, 0, c.y + 9.0), "quest"))
@@ -898,7 +976,7 @@ func _free(p: Vector2, from := Vector2.INF) -> bool:
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	if moving:
-		var speed := RUN_SPEED if _run else WALK_SPEED
+		var speed := (RUN_SPEED if _run else WALK_SPEED) * walk_speed_scale
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
@@ -906,6 +984,8 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 				_pip.position = np
 		var face := atan2(dir.x, dir.y)
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
+	var gy := _ground_y(_pip.position.x, _pip.position.z)
+	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
 	if moving != _pip_moving:
 		_pip_moving = moving
 		if _pip_anim != null:
@@ -916,7 +996,9 @@ func _physics_process(delta: float) -> void:
 	if _pip == null:
 		return
 	var dir := _auto_dir
-	if not _auto:
+	if _interior_open or _int_busy:
+		dir = Vector2.ZERO
+	elif not _auto:
 		# "up" is away from the camera: turn the stick by the camera's yaw
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(-_cam_yaw)
 	_step_pip(dir, delta)
@@ -932,7 +1014,14 @@ func _process(delta: float) -> void:
 		_stream_timer = 0.0
 		_update_stream()
 		_update_hud()
-	_bark_timer += delta
+	if not _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
+		var ppm := Vector2(_pip.position.x, _pip.position.z)
+		for m: Dictionary in _active_markers:
+			if m["interior"] != "" and ppm.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
+				_cut_interior(m)
+				break
+	elif _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
+		_leave_interior()
 	_update_barks()
 	if _cam_follow:
 		# Right stick turns and tilts the camera. Raw axes on purpose: there is no camera input action yet
@@ -950,20 +1039,40 @@ func _process(delta: float) -> void:
 		var target := _cam_focus
 		var unit := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch))
 		# keep the camera out of houses: pull it in where its ray passes through a house box lower than the eaves
+		# first tilt up over the roofs (to 65 degrees), only then pull in
+		var base_y := _ground_y(target.x, target.z)
+		var pitch_try := _cam_pitch
 		var dist := 17.0
-		var t := 3.0
-		while t <= 17.0:
-			var q := target + unit * t
-			if q.y < 9.0 and _in_house(Vector2(q.x, q.z)):
-				dist = maxf(t - 1.5, 3.0)
-				break
-			t += 1.0
+		var blocked := true
+		while blocked and pitch_try <= deg_to_rad(65.0) + 0.001:
+			var u := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
+			blocked = false
+			var t := 3.0
+			while t <= 17.0:
+				var q := target + u * t
+				if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
+					blocked = true
+					break
+				t += 1.0
+			if blocked:
+				pitch_try += deg_to_rad(5.0)
+		if blocked:
+			pitch_try = deg_to_rad(65.0)
+			var t2 := 3.0
+			while t2 <= 17.0:
+				var q2 := target + Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try)) * t2
+				if q2.y - base_y < 9.5 and _in_house(Vector2(q2.x, q2.z)):
+					dist = maxf(t2 - 1.5, 4.0)
+					break
+				t2 += 1.0
+		_cam_pitch_eff = lerpf(_cam_pitch_eff, pitch_try, minf(1.0, delta * 5.0))
+		unit = Vector3(sin(_cam_yaw) * cos(_cam_pitch_eff), sin(_cam_pitch_eff), cos(_cam_yaw) * cos(_cam_pitch_eff))
 		_cam_dist = lerpf(_cam_dist, dist, minf(1.0, delta * 8.0))
 		var offset := unit * _cam_dist
 		_cam.fov = 46.0
 		var want := target + offset
 		_cam.position = _cam.position.lerp(want, minf(1.0, delta * 6.0)) if _cam.position.length() > 0.01 else want
-		_cam.position.y = maxf(_cam.position.y, 0.6)
+		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
 		_cam.look_at(target, Vector3.UP)
 	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
 
@@ -994,38 +1103,72 @@ func _update_hud() -> void:
 	for m: Dictionary in _active_markers:
 		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 7.0:
 			near = String(m["text"])
+			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
+				near += "  (Talk: go in)"
 	_hint_label.text = near
 	_hint_label.visible = _shot_dir == ""
 
 
 func _update_barks() -> void:
 	var pp := Vector2(_pip.position.x, _pip.position.z)
-	var best := -1
+	var best: Dictionary = {}
 	var bd := 3.8
-	for i in _active_npcs.size():
-		var n: Dictionary = _active_npcs[i]
-		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
-		if d < bd:
-			bd = d
-			best = i
-	if best < 0:
-		_bark_label.text = ""
-		_bark_npc = -1
+	if not _interior_open:
+		for n: Dictionary in _active_npcs:
+			var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+			if d < bd:
+				bd = d
+				best = n
+	if best.is_empty():
+		_bark3d.visible = false
+		_bark_target = {}
 		return
-	if best != _bark_npc or _bark_timer > 4.5:
-		var n2: Dictionary = _active_npcs[best]
-		var lines: Array = _barks[n2["bark"]]["lines"]
-		if best != _bark_npc:
-			_bark_line = 0
-		else:
-			_bark_line += 1
-		_bark_npc = best
-		_bark_timer = 0.0
-		_bark_label.text = String(lines[_bark_line % lines.size()])
+	var lines: Array = _barks[best["bark"]]["lines"]
+	if not is_same(best, _bark_target):
+		_bark_target = best
+		_bark_line = 0
 		barks_heard += 1
+	elif Input.is_action_just_pressed("talk"):
+		_bark_line = (_bark_line + 1) % lines.size()
+	_bark3d.global_position = (best["pos"] as Vector3) + Vector3(0, 1.95, 0)
+	_bark3d.text = String(lines[_bark_line]) + ("   >" if lines.size() > 1 else "")
+	_bark3d.visible = true
 
 
 var barks_heard := 0
+
+
+## A door is a cut: fade to black, show the painting of the room, Talk to come out again.
+func _cut_interior(m: Dictionary) -> void:
+	_int_busy = true
+	var id: String = m["interior"]
+	var tex := load("res://assets/screens/%s/%s_bg.jpg" % [id, id]) as Texture2D
+	var tw := create_tween()
+	tw.tween_property(_int_fade, "color:a", 1.0, 0.28)
+	await tw.finished
+	_int_pic.texture = tex
+	_int_pic.visible = true
+	_int_caption.text = String(m["text"]) + "   (Talk: back outside)"
+	_int_caption.visible = true
+	_interior_open = true
+	var tw2 := create_tween()
+	tw2.tween_property(_int_fade, "color:a", 0.0, 0.28)
+	await tw2.finished
+	_int_busy = false
+
+
+func _leave_interior() -> void:
+	_int_busy = true
+	var tw := create_tween()
+	tw.tween_property(_int_fade, "color:a", 1.0, 0.28)
+	await tw.finished
+	_int_pic.visible = false
+	_int_caption.visible = false
+	_interior_open = false
+	var tw2 := create_tween()
+	tw2.tween_property(_int_fade, "color:a", 0.0, 0.28)
+	await tw2.finished
+	_int_busy = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1041,6 +1184,20 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Probes ---------------------------------------------------------------------------------------------------
 
 var _fails: Array[String] = []
+
+
+## The climb: from z -48 northward the land rises 0.12 m per metre, up to 12 m at the north gate, across the spine (|x| < 26).
+const CLIMB_FROM := -48.0
+const CLIMB_SLOPE := 0.12
+const CLIMB_MAX := 12.0
+const CLIMB_HALF_W := 26.0
+const SLOPED := ["AE", "E", "N"]
+
+
+func _ground_y(x: float, z: float) -> float:
+	if absf(x) >= CLIMB_HALF_W:
+		return 0.0
+	return clampf((CLIMB_FROM - z) * CLIMB_SLOPE, 0.0, CLIMB_MAX)
 
 
 func _check(ok: bool, what: String) -> void:
@@ -1144,6 +1301,7 @@ func _build_only() -> void:
 
 func _probe() -> void:
 	print("PROBE Lantern Market 3D (THE-196), Godot ", Engine.get_version_info()["string"])
+	walk_speed_scale = 1.0  # the districts are sized for the game's own walk speed
 	_cam_follow = false
 	var first: Array[String] = ["S", "A"]
 	var ok := await _wait_ready(first)
@@ -1156,6 +1314,7 @@ func _probe() -> void:
 	await _walk(r1, "S to N", stats)
 	var s1 := float(stats["seconds"])
 	_check(stats.get("stuck", "") == "", "main route S to N: Pip never stuck " + String(stats.get("stuck", "")))
+	_check(absf(_pip.position.y - _ground_y(0.0, -146.0)) < 0.5 and _pip.position.y > 10.0, "elevation: Pip stands %.1f m up at the north gate (land rises to %.0f m)" % [_pip.position.y, CLIMB_MAX])
 	_check(s1 >= 120.0 and s1 <= 180.0, "gate to gate (S to N) takes 2 to 3 min at walk speed: %.0f s, %.0f m" % [s1, float(stats["dist"])])
 	# route 2: back to A, east to B and its gate, then west to C, D and back
 	var r2: Array[Vector2] = [Vector2(0, -100), Vector2(0, -30), Vector2(8, 4), Vector2(40, -9), Vector2(78, -20), Vector2(110, -24), Vector2(144, -30)]
@@ -1186,6 +1345,18 @@ func _probe() -> void:
 		# only chunks currently loaded are in the list; load every chunk once for this check
 		if not found:
 			print("  (marker '%s' not in the loaded chunks; checked below)" % want)
+	for iid in ["h1_hut_interior_day_01", "m1_toad_interior_day_01", "h1_hut_interior_night_01"]:
+		_check(load("res://assets/screens/%s/%s_bg.jpg" % [iid, iid]) is Texture2D, "painted interior loads: " + iid)
+	await _cut_interior({"interior": "h1_hut_interior_day_01", "text": "probe"})
+	_check(_interior_open and _int_pic.visible and _int_pic.texture != null, "interior cut: the painting shows and Pip is held")
+	await _leave_interior()
+	_check(not _interior_open and not _int_pic.visible, "interior cut: Talk brings Pip back outside")
+	var ixs := 0
+	for id2: String in _chunks:
+		for m2: Dictionary in _chunks[id2]["markers"]:
+			if m2["interior"] != "":
+				ixs += 1
+	_check(ixs == 3, "three doors lead to painted interiors (%d found)" % ixs)
 	print("PROBE per-chunk build cost (headless, so draw calls are not measured here):")
 	var total_ms := 0.0
 	var ids := _chunks.keys()
@@ -1246,7 +1417,7 @@ func _fps_flythrough() -> void:
 func _shots() -> void:
 	DirAccess.make_dir_recursive_absolute(_shot_dir)
 	await _wait_ready(["S", "A"], 120.0)
-	var spots := {"gate": Vector2(0, 82), "A": Vector2(0, 14), "B": Vector2(78, -32), "C": Vector2(-76, -2), "D": Vector2(-50, -56), "E": Vector2(0, -90), "street": Vector2(0, 55)}
+	var spots := {"climb": Vector2(0, -78), "top": Vector2(0, -140), "gate": Vector2(0, 82), "A": Vector2(0, 14), "B": Vector2(78, -32), "C": Vector2(-76, -2), "D": Vector2(-50, -56), "E": Vector2(0, -90), "street": Vector2(0, 55)}
 	for k: String in spots:
 		var p: Vector2 = spots[k]
 		_pip.position = Vector3(p.x, 0, p.y)
