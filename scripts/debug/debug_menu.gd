@@ -880,11 +880,19 @@ func _npc_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	NpcGfx.ensure(tree)
 	rows.append(_header("Applies to all NPCs, live"))
-	rows.append(_pick("Models", "Switch every general, Fitchwell and squirrel between the original Meshy model and the new cel-concept one. Cel models start with their outline at 0.3.",
-			["Unchanged", "Originals", "Cel versions"],
-			func() -> int: return NpcGfx.model_choice + 1,
-			func(i: int) -> void:
-				NpcGfx.set_model(tree, i - 1)))
+	# only where something can swap: kit creatures and villagers. A 3D district builds its people from plain model files.
+	var swappable := not tree.get_nodes_in_group(&"villagers").is_empty() or tree.root.find_children("*", "KitCreature", true, false).size() > 0
+	if swappable:
+		rows.append(_pick("Models", "Switch every general, Fitchwell and squirrel between the original Meshy model and the new cel-concept one. Cel models start with their outline at 0.3.",
+				["Unchanged", "Originals", "Cel versions"],
+				func() -> int: return NpcGfx.model_choice + 1,
+				func(i: int) -> void:
+					NpcGfx.set_model(tree, i - 1)))
+	rows.append(_toggle("Include Pip", "Pip takes the same levers as the NPCs, to compare him with them. Off puts his own look back.",
+			func() -> bool: return NpcGfx.include_pip,
+			func(v: bool) -> void:
+				NpcGfx.include_pip = v
+				NpcGfx.refresh(tree)))
 	var scene := tree.current_scene
 	var crowd_scene := scene != null and scene.get_script() != null and (scene.get_script() as Script).resource_path.contains("market_crowd")
 	var has_paint := false
