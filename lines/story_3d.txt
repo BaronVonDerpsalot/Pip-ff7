@@ -1,0 +1,29 @@
+# Story in the 3D squares (scripts/story3d.gd, docs/recipes/story-3d.md): who stands where, and what talking to them or
+# walking somewhere plays. The words themselves stay in the lines files; this only points at them.
+#
+# "== npc <id>" a creature the district places and Pip can talk to with Talk. Keys:
+#   square: A        the district square (chunk) it stands in; the district decides the exact spot
+#   name: Stallholder   shown in the Talk prompt
+#   talk: <conversation> [res://lines/file.txt]   played on Talk (the slice's lines/slice.txt unless a file is named)
+#   again: <conversation> [file]   played instead once `sets` is flagged
+#   sets: <flag>     GameState flag set when the talk ends (a quest step can check it)
+# The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
+#
+# "== trigger <id>" a spot that plays a cutscene from lines/cutscenes.txt once per save when Pip walks into it. Keys:
+#   at: x,z          metres in the district, x east and z south
+#   radius: 8
+#   cutscene: <name>
+#   needs: <npc id>  wait until that npc is placed (its square has been built)
+
+== npc market_stallholders
+square: A
+name: Ice cream counter
+talk: ph_ice_cream_counted res://lines/playthrough.txt
+again: lm_stallholder_again res://lines/lantern_market.txt
+sets: tub_counted
+
+== trigger lm_welcome
+at: 4,8
+radius: 7
+cutscene: lm_welcome
+needs: market_stallholders

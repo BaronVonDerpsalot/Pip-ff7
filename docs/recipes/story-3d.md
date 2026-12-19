@@ -1,0 +1,30 @@
+# Story in a 3D square (THE-197)
+
+How a conversation, a cutscene and a quest step play in the 3D Lantern Market district, from the same text files the painted screens use. Code: `scripts/story3d.gd` (class `Story3D`). Data: `lines/story_3d.txt`. Quests: `quests.md`. Cutscene steps: `cutscenes.md`.
+
+## What is wired (the worked example, Market Square)
+- The ice cream counter's stallholder is a story NPC (`market_stallholders`). Talk beside them plays `ph_ice_cream_counted` (from `lines/playthrough.txt`, the rough run's lines), sets the flag `tub_counted`, and the quest step `count` of `ice_cream_rain` (`lines/quests.txt`) completes. Talking again plays `lm_stallholder_again` (`lines/lantern_market.txt`).
+- Walking into the Market Square plays the cutscene `lm_welcome` (`lines/cutscenes.txt`) once: the camera glides to the stallholder, Pip walks over, a few lines, then the flag `lm_welcomed` starts the quest and the camera is handed back.
+- Check it: `godot --headless --path . scenes/lantern_market_3d.tscn -- --story` prints `PROBE RESULT PASS`. It clicks through the boxes with `talk`, then saves, resets and loads to check the quest and flags survive.
+
+## Adding a conversation to a person
+1. Write the conversation in a lines file (`lines/slice.txt` format, `Speaker [expression]: text`). Reuse a conversation that already exists in `lines/playthrough.txt` or the Story Room export where there is one.
+2. In `lines/story_3d.txt` add `== npc <id>` with `square`, `name`, `talk: <conversation> [res://lines/file.txt]`, and optionally `again:` and `sets: <flag>`.
+3. In the square's theme in `lantern_market_3d.gd` (`_square_theme`) give one existing creature the id: `_stall_at(..., story_id)` does it for a stallholder (the stall at index 0 of square A is the example). Other creature kinds: add the same `"story": id` key to the `_chunk_npc_list` entry. A story NPC has no bark: Talk starts their conversation instead.
+4. The npc flags `met` and `talked` are set by every talk, so quest checks `met:<id>` and `talked:<id>` work with no code.
+
+## Adding a cutscene
+1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in`, `flag <id>`, `quest <id>`. `zoom`, `shake` and `fart` are skipped, so one cutscene can serve a painted screen and a 3D square. Positions are metres, `x,z` (x east, z south).
+2. In `lines/story_3d.txt` add `== trigger <id>` with `at: x,z`, `radius`, `cutscene` and, if it needs an NPC in the square, `needs: <npc id>`. It plays once per save (`cutscene:<name>` flag).
+3. `tests/test_cutscenes.gd` reads every cutscene in the file and checks the `say` lines exist.
+
+## Adding a quest step
+Write the quest in `lines/quests.txt` (`quests.md`). A step's check can be a flag a conversation sets (`sets:`), a flag a cutscene sets (`flag <id>`), `talked:<npc>`, `met:<npc>`. A cutscene starts a quest with `quest <id>`, or the quest starts itself with `starts:`.
+
+## Using it in another 3D square
+`Story3D.new()` as a child of the square's scene, then `setup(host)`. The host needs `_pip`, `_cam`, `_cam_follow`, `_cam_focus`, `_cam_yaw`, `_cam_pitch_eff`, `_cam_dist`, `_ground_y(x, z)` and `npc_position(id)`. In its physics step it takes Pip's stick from `story.drive` while `story.busy`, and it calls `story.talk(id)` on Talk and `story.check_triggers(pip_xz)` every so often. `lantern_market_3d.gd` is the worked copy (`_story_npc_near`, `npc_position`).
+
+## Gotchas
+- (2026-12-19) The conversation box is a CanvasLayer on the current scene, so it needs nothing 3D-specific. It is the host's job to hold Pip still while it is open (`story.busy`).
+- (2026-12-19) A trigger waits for its `needs` NPC to be placed, because squares are built as Pip nears them; a cutscene that aims the camera at a missing NPC would skip its first steps.
+- (2026-12-19) Portraits come from `assets/portraits/`, which is empty in the repo, so boxes show the speaker's initial until they are painted.

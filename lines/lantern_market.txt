@@ -1,0 +1,7 @@
+# Conversations in the Lantern Market district (3D). Same format as lines/slice.txt; pointed at from lines/story_3d.txt.
+# Placeholder wording, not canon.
+
+== lm_stallholder_again
+Stallholder: Forty-one scoops. I counted twice. Don't touch it.
+Pip: I wasn't going to!
+Stallholder: Hm. Count again, then.
