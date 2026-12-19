@@ -31,3 +31,12 @@ about: A mole in goggles stands across the path to the boardwalk, staring at not
 step ask? | talked:mole | Ask the mole what he's staring at.
 step wake | woken:mole | Talking won't break his stare. Something smellier might.
 done: He's awake, he's upwind, and the way to the boardwalk is open.
+
+== ice_cream_rain
+title: Ice cream rain
+from: market_stallholders
+area: Lantern Market
+starts: flag:lm_welcomed
+about: The stallholders have counted every scoop since the Mouldworks blew. Pip has one whole tub.
+step count | flag:tub_counted | Show the ice cream counter your tub.
+done: The tub is counted, twice, and Pip still gets a scoop.

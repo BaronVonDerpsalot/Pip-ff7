@@ -36,3 +36,6 @@ How the district test is built and run. Result figures are on the Linear issue, 
 - `_door()` marks each painted-interior door with a violet lit frame, a violet ring, a violet label and a tall translucent light beam (visible to 160 m). Minigame hosts stay gold.
 - We have 8 painted interiors in `assets/screens/*_interior_*`; every one now has a door (`INTERIORS` list in the script, doors in the hand file). Three in A and B are the tavern-style huts; the five extra ones (shed, ferry hut, beached cabin, drowned cellar, sluice) are borrowed from other regions as placeholders until Lantern Market gets its own.
 - The probe visits each square, checks all 8 doors exist and each stands in the open with a free spot beside it.
+
+## Story (19 Dec, THE-197)
+Conversations, cutscenes and quests play here from the lines files: `story-3d.md`. Probe: `-- --story`.

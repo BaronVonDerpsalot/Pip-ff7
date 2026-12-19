@@ -3,7 +3,8 @@ extends "res://scripts/district_3d.gd"
 ## from data/districts/wickwater.json (tools/district3d/layout.py, from the map board's Wickwater spec plus
 ## tools/district3d/wickwater_hand.json). The Lantern Market is the hand-laid THE-196 district; the other five are laid
 ## out from the board. Districts are joined by the board's gates; the Organ Courtyard's Approach Boardwalk is the road
-## in from the overworld (Pip starts there) and Reed Row's Far Boardwalk is the road out (the end card for now).
+## in from the overworld (Pip starts there; Talk at its gate goes back to the Prologue overworld) and Reed Row's Far
+## Boardwalk is the road out (the end card for now).
 ##
 ## Flags after `--`: --probe (headless: build everything, flood-fill the walk area, check every square, street, door,
 ## exit and minigame host is reachable, then a streamed walk across two seams), --shot=<dir> (screenshots, needs a
@@ -158,6 +159,7 @@ func _region_probe() -> void:
 	print("PROBE Wickwater 3D (THE-178, THE-70), Godot ", Engine.get_version_info()["string"])
 	speed_scale = 1.0
 	_cam_follow = false
+	_skip_story_triggers()
 	_auto = true
 	var n_doors := 0
 	for id: String in squares:

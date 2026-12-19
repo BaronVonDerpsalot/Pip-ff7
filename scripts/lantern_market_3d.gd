@@ -6,7 +6,7 @@ extends "res://scripts/district_3d.gd"
 ## Layout: five squares (A Market Square, B Lantern Row, C Dumpling Quarter, D Awning Maze, E Stair Alley) joined by
 ## streets, three gates (south: Organ Courtyard, north: Committee Hall, east: Bandstand Green).
 ##
-## Flags after `--`: --probe (headless pass/fail walk), --build-only (builds every chunk, prints slow steps), --spots,
+## Flags after `--`: --probe (headless pass/fail walk), --build-only (builds every chunk, prints slow steps), --spots, --story,
 ## --fps (flythrough on the PC), --shot=<dir> (needs a display), --start=x,z, --light=day|golden|dusk, --run.
 
 ## The painted interiors we already have (assets/screens/*_interior_*), one door each.
@@ -32,6 +32,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_build_only.call_deferred()
 	elif args.has("--spots"):
 		_spots_probe.call_deferred()
+	elif args.has("--story"):
+		_story_probe.call_deferred()
 	elif args.has("--probe"):
 		_probe.call_deferred()
 	elif args.has("--fps"):
@@ -54,6 +56,7 @@ func _probe() -> void:
 	print("PROBE Lantern Market 3D (THE-196), Godot ", Engine.get_version_info()["string"])
 	speed_scale = 1.0  # the districts are sized for the game's own walk speed
 	_cam_follow = false
+	_skip_story_triggers()
 	var first: Array[String] = ["S", "A"]
 	var ok := await _wait_ready(first)
 	var boot_ms := (Time.get_ticks_usec() - _boot_t0) / 1000.0
@@ -252,3 +255,73 @@ func _shots() -> void:
 		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("lm_%s.png" % k))
 		print("SHOT ", k, " chunks ", _chunks.size())
 	get_tree().quit()
+
+
+## Story probe (THE-197, headless, quick): a trigger plays a cutscene, Talk plays a conversation, a quest step completes,
+## and it all survives a save and load. Presses `talk` to click through the boxes, as a player would.
+func _story_probe() -> void:
+	print("PROBE Story in the 3D district (THE-197)")
+	speed_scale = 1.0
+	GameState.reset()
+	QuestLog.refresh(true)
+	await _wait_ready(["S", "A"], 90.0)
+	var npc_at := npc_position("market_stallholders")
+	_check(npc_at != Vector3.INF, "the story NPC is placed in square A")
+	_check(QuestLog.is_active("ice_cream_rain") == false, "the quest hasn't started before the cutscene")
+	# 1. the cutscene: walk into the trigger
+	_pip.position = Vector3(4, 0, 8)
+	var done := [false]
+	_story.cutscene_finished.connect(func(_id: String) -> void: done[0] = true)
+	var t := 0.0
+	while not done[0] and t < 60.0:
+		await _story_click()
+		t += 0.25
+	_check(done[0], "cutscene lm_welcome played to its end (%.1f s)" % t)
+	_check(GameState.get_flag("lm_welcomed") == true, "the cutscene set flag lm_welcomed")
+	_check(QuestLog.is_active("ice_cream_rain"), "the cutscene started the quest ice_cream_rain")
+	var near := Vector2(_pip.position.x, _pip.position.z).distance_to(Vector2(npc_at.x, npc_at.z))
+	_check(near < 3.5, "Pip walked up to the stallholder (%.1f m, Pip at %.1f,%.1f, NPC at %.1f,%.1f)" % [near, _pip.position.x, _pip.position.z, npc_at.x, npc_at.z])
+	_check(_cam_follow == true, "the camera was handed back")
+	# 2. the conversation: Talk beside the NPC
+	_check(_story_npc_near() == "market_stallholders", "Pip is in Talk range")
+	_check(not QuestLog.is_step_done("ice_cream_rain", "count"), "the quest step is open before the talk")
+	_story.talk("market_stallholders")
+	await get_tree().process_frame
+	_check(_story.busy and DialogueBox.is_open(get_tree()), "Talk opens the conversation box and holds Pip")
+	t = 0.0
+	while _story.busy and t < 60.0:
+		await _story_click()
+		t += 0.25
+	_check(not _story.busy, "the conversation ended")
+	_check(GameState.get_flag("tub_counted") == true, "the talk set flag tub_counted")
+	_check(QuestLog.is_done("ice_cream_rain"), "the quest step completed, so the quest is done")
+	_check(int(GameState.get_npc_flag("market_stallholders", "talked", 0)) == 1, "npc flag talked counted")
+	# 3. talking again plays the second conversation
+	_story.talk("market_stallholders")
+	await get_tree().process_frame
+	_check(_story.busy, "talking again opens the 'again' conversation")
+	t = 0.0
+	while _story.busy and t < 60.0:
+		await _story_click()
+		t += 0.25
+	_check(int(GameState.get_npc_flag("market_stallholders", "talked", 0)) == 2, "second talk counted")
+	# 4. save and load
+	var saved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(not QuestLog.is_done("ice_cream_rain"), "reset clears the quest")
+	GameState.from_dict(saved)
+	_check(QuestLog.is_done("ice_cream_rain") and GameState.get_flag("tub_counted") == true, "the quest and flags survive save and load")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit()
+
+
+## One click of Talk through whatever box is open, then a quarter second.
+func _story_click() -> void:
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = "talk"
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
+	await get_tree().create_timer(0.25).timeout

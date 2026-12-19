@@ -33,6 +33,12 @@ Pip [happy]: On it.
 Firefly [neutral]: That's the whole deal, isn't it? I light the way, you keep me lit.
 Pip [happy]: Teamwork. It's very smelly, but it's teamwork.
 
+== pr_overworld
+(The mist stops. Mountains close in on every side, and between them there is one gap, with lanterns in it.)
+Firefly [happy]: Lights. Proper ones. Somebody lives that way.
+Pip [happy]: Then that's the way.
+Firefly [neutral]: It is the only way. I checked all the other ways. They are mountains.
+
 == mole_hypnotised
 (A mole in brass goggles stands square in the path, tapping a bent pipe with a spanner. Tink. Tink. ...Tink. Always just off the beat.)
 Pip [happy]: Hoiiiiiii!

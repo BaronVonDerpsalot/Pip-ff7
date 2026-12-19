@@ -12,18 +12,14 @@ const DIRT_TILE := preload("res://assets/look3d/ground/dirt_tile.png")
 const FOLIAGE_SHADER := preload("res://scripts/foliage_card.gdshader")
 const F := "res://assets/look3d/foliage/"
 const BUILDINGS := ["house_a", "house_b", "shop", "inn", "house_a", "house_b"]
+## Which way each model's door faces, in degrees added to "face the square's centre" (THE-184). Read off
+## tools/town3d/facing_sheet.tscn: every Meshy building here has its door on +Z, so the offsets are 0. A future model
+## whose front is on another side gets its offset here instead of a guess in the placing code.
+const FRONT_YAW := {"house_a": 0.0, "house_b": 0.0, "shop": 0.0, "inn": 0.0, "stall": 0.0, "tower": 0.0}
+## The clock tower: a landmark behind the north-east houses, seen above their roofs from the default view.
+const TOWER_POS := Vector3(13.0, 0.0, -23.0)
+const TOWER_HEIGHT := 17.0
 var _use_kenney := false
-
-
-func _ready() -> void:
-	_use_kenney = OS.get_cmdline_user_args().has("--kenney")
-	super._ready()
-	if not _use_kenney:
-		var psky := PanoramaSkyMaterial.new()
-		psky.panorama = SKY_PAINT
-		_env.sky.sky_material = psky
-		_env.fog_enabled = false
-		_apply_light(_light_name)
 
 
 func _apply_light(name_: String) -> void:
@@ -72,6 +68,7 @@ func _build_spec_pieces() -> void:
 	super._build_spec_pieces()
 	if _use_kenney:
 		return
+	_build_tower()
 	# repave the plaza and the roads with the painted cobble (the probe's pieces sit just under these)
 	for b: Dictionary in _spec["boxes"]:
 		if b["role"] == "paving":
@@ -82,9 +79,9 @@ func _build_spec_pieces() -> void:
 			r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _face_centre_yaw(pos: Vector3) -> float:
-	# the model's front is +Z; turn it to look at the square's centre
-	return rad_to_deg(atan2(-pos.x, -pos.z))
+func _face_centre_yaw(pos: Vector3, model := "") -> float:
+	# the model's front is +Z (FRONT_YAW says otherwise); turn it to look at the square's centre
+	return rad_to_deg(atan2(-pos.x, -pos.z)) + float(FRONT_YAW.get(model, 0.0))
 
 
 var _house_n := 0
@@ -99,9 +96,9 @@ func _house(b: Dictionary) -> void:
 	var name_: String = BUILDINGS[_house_n % BUILDINGS.size()]
 	_house_n += 1
 	var width := clampf(w * 1.35, 5.5, 8.5)
-	var holder := _piece(B + name_ + ".glb", pos, _face_centre_yaw(pos), width, 0.0, Color.WHITE, 0.035)
+	var holder := _piece(B + name_ + ".glb", pos, _face_centre_yaw(pos, name_), width, 0.0, Color.WHITE, 0.035)
 	holder.name = "Building_" + name_
-	_blockers.append({"c": Vector2(pos.x, pos.z), "hx": width / 2.0 + 0.4, "hz": width / 2.0 * 0.8 + 0.4, "yaw": _face_centre_yaw(pos)})
+	_blockers.append({"c": Vector2(pos.x, pos.z), "hx": width / 2.0 + 0.4, "hz": width / 2.0 * 0.8 + 0.4, "yaw": _face_centre_yaw(pos, name_)})
 
 
 func _stall(b: Dictionary) -> void:
@@ -109,7 +106,7 @@ func _stall(b: Dictionary) -> void:
 		super._stall(b)
 		return
 	var pos := Vector3(b["x"], 0.0, b["z"])
-	_piece(B + "stall.glb", pos, _face_centre_yaw(pos), 3.1, 0.0, Color.WHITE, 0.03)
+	_piece(B + "stall.glb", pos, _face_centre_yaw(pos, "stall"), 3.1, 0.0, Color.WHITE, 0.03)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 1.6})
 	_people.append({"stall_at": pos, "yaw": _face_centre_yaw(pos)})
 
@@ -211,3 +208,55 @@ func _build_hedges() -> void:
 				if _free(p) and p.length() < 33.0:
 					_card("hedge", Vector3(p.x, 0, p.y), 1.65, rad_to_deg(atan2(-u.y, u.x)) + 180.0, false, Color.WHITE, 1.0)
 			r += 4.2
+
+
+# --- THE-184: the clock tower and the facing check -------------------------------------------------------------------
+
+func _build_tower() -> void:
+	var holder := _piece(B + "tower.glb", TOWER_POS, _face_centre_yaw(TOWER_POS, "tower"), 0.0, TOWER_HEIGHT, Color.WHITE, 0.035)
+	holder.name = "Building_tower"
+	_blockers.append({"c": Vector2(TOWER_POS.x, TOWER_POS.z), "r": 2.6})
+
+
+func _ready() -> void:
+	_use_kenney = OS.get_cmdline_user_args().has("--kenney")
+	super._ready()
+	if not _use_kenney:
+		var psky := PanoramaSkyMaterial.new()
+		psky.panorama = SKY_PAINT
+		_env.sky.sky_material = psky
+		_env.fog_enabled = false
+		_apply_light(_light_name)
+	if OS.get_cmdline_user_args().has("--probe-facing"):
+		_probe_facing.call_deferred()
+
+
+## Headless check: every placed building's front (its local +Z) must point at the square's centre, and the tower must
+## stand clear of the houses. Prints PASS or FAIL lines with the numbers, then quits.
+func _probe_facing() -> void:
+	var fails := 0
+	var n := 0
+	var tower_seen := false
+	for h: Node3D in find_children("Building_*", "Node3D", false, false):
+		var front := h.global_transform.basis.z
+		var to_c := (Vector3.ZERO - h.global_position)
+		to_c.y = 0.0
+		var ang := rad_to_deg(front.angle_to(to_c.normalized()))
+		var ok := ang < 1.0
+		n += 1
+		fails += 0 if ok else 1
+		print("%s %s front %.2f deg off the centre" % ["PASS" if ok else "FAIL", h.name, ang])
+		if h.name == "Building_tower":
+			tower_seen = true
+	for h: Node3D in find_children("Building_*", "Node3D", false, false):
+		if h.name == "Building_tower":
+			continue
+		var d := Vector2(h.global_position.x - TOWER_POS.x, h.global_position.z - TOWER_POS.z).length()
+		var ok2 := d > 8.0
+		fails += 0 if ok2 else 1
+		print("%s tower to %s %.1f m" % ["PASS" if ok2 else "FAIL", h.name, d])
+	if not tower_seen:
+		fails += 1
+		print("FAIL tower not placed")
+	print("FACING_PROBE %d buildings, %d fails" % [n, fails])
+	get_tree().quit(1 if fails > 0 else 0)

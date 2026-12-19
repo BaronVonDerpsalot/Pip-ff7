@@ -76,7 +76,7 @@
 	},
 	"exits": {
 		"main": {
-			"to": "res://scenes/overworld_3d.tscn",
+			"to": "res://scenes/prologue_overworld.tscn",
 			"label": "Road to the overworld (the way Pip came)"
 		},
 		"second": {

@@ -103,6 +103,9 @@
 			"quest_stalls": {
 				"0": "Ice cream counter (quest: ice_cream_rain, count the tub)"
 			},
+			"story_stalls": {
+				"0": "market_stallholders"
+			},
 			"covers": [
 				"Lantern Market:c",
 				"Lantern Market:b1",
@@ -5760,7 +5763,7 @@
 			],
 			"yb": 0.0,
 			"gate_name": "Road to the overworld (the way Pip came)",
-			"exit_to": "res://scenes/overworld_3d.tscn",
+			"exit_to": "res://scenes/prologue_overworld.tscn",
 			"exit": "main",
 			"ya": 0.0
 		},

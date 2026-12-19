@@ -92,6 +92,7 @@ var _auto_dir := Vector2.ZERO  # probes drive Pip with this instead of the input
 var _auto := false
 var _cam_follow := true
 var _leaving := false
+var _story: Story3D  # conversations, cutscenes and quests from the lines files (THE-197, docs/recipes/story-3d.md)
 ## Probes hold the streaming still (nothing loads or unloads by distance) while they build everything at once.
 var stream_frozen := false
 ## Probes: print where Pip is every 30 s of a walk.
@@ -137,6 +138,9 @@ func _ready() -> void:
 	_build_environment()
 	_build_static_ground()
 	_build_pip(start)
+	_story = Story3D.new()
+	add_child(_story)
+	_story.setup(self)
 	_build_hud()
 	_apply_light(_light_name)
 	_update_stream(true)
@@ -909,7 +913,7 @@ func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float) -> v
 var _dressing_count := 0
 
 
-func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "") -> void:
+func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "") -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y))
 	var pos := Vector3(p.x, 0, p.y)
@@ -922,7 +926,8 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	_blockers.append({"c": p, "r": 1.45})
 	var behind := pos + rot * Vector3(0, 0, -0.55)
 	_frog(behind, yaw, 1.3, goods_idx)
-	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder"})
+	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
+			"stand": pos + rot * Vector3(0, 0, 1.8)})
 	_dressing_count += 3
 	if quest_marker != "":
 		_marker(quest_marker, pos + rot * Vector3(0, 0, 2.4), "quest")
@@ -1119,6 +1124,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 	var stall_n := int(sq.get("stalls", 0))
 	var stall_r := r - float(sq.get("stall_inset", 5.0))
 	var quests: Dictionary = sq.get("quest_stalls", {})
+	var stories: Dictionary = sq.get("story_stalls", {})  # stall index -> story NPC id (lines/story_3d.txt)
 	for i in stall_n:
 		var a: float = TAU * (i + 0.3) / stall_n
 		var blocked := false
@@ -1130,8 +1136,9 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		var p := c + Vector2(cos(a), sin(a)) * stall_r
 		var bark: String = STALL_BARKS[i % STALL_BARKS.size()]
 		var q: String = quests.get(str(i), "")
+		var story_id: String = stories.get(str(i), "")
 		var gi: int = i
-		steps.append(func() -> void: _stall_at(p, c, bark, gi, q))
+		steps.append(func() -> void: _stall_at(p, c, bark, gi, q, story_id))
 	# barrel and crate clusters
 	for i in int(sq.get("barrels", 5 if r >= 15.0 else 2)):
 		var a := rng.randf() * TAU
@@ -1484,6 +1491,8 @@ func _physics_process(delta: float) -> void:
 	var dir := _auto_dir
 	if _interior_open or _int_busy:
 		dir = Vector2.ZERO
+	elif _story != null and _story.busy:
+		dir = _story.drive  # a cutscene walks Pip; a conversation holds him still
 	elif not _auto:
 		# "up" is away from the camera: turn the stick by the camera's yaw
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(-_cam_yaw)
@@ -1500,8 +1509,13 @@ func _process(delta: float) -> void:
 		_stream_timer = 0.0
 		_update_stream()
 		_update_hud()
-	if not _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
+		if not _interior_open and not _int_busy:
+			_story.check_triggers(Vector2(_pip.position.x, _pip.position.z))
+	if not _interior_open and not _int_busy and _story.can_talk() and Input.is_action_just_pressed("talk") and not debug_frozen:
 		var ppm := Vector2(_pip.position.x, _pip.position.z)
+		var story_npc := _story_npc_near()
+		if story_npc != "":
+			_story.talk(story_npc)
 		for m: Dictionary in _active_markers:
 			if ppm.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
 				continue
@@ -1630,16 +1644,53 @@ func _update_hud() -> void:
 				near += "  (Talk: go in)"
 			elif String(m.get("exit_to", "")) != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
 				near += "  (press Talk)"
+	var sn := _story_npc_near()
+	if sn != "" and not _story.busy:
+		near = "%s  (Talk)" % _story.npc_def(sn).get("name", sn)
 	_hint_label.text = near
 	_hint_label.visible = _shot_dir == ""
+
+
+## The story NPC within Talk range of Pip, or "".
+func _story_npc_near() -> String:
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var best := ""
+	var bd := Story3D.TALK_RANGE
+	for n: Dictionary in _active_npcs:
+		var sid: String = n.get("story", "")
+		if sid == "":
+			continue
+		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+		if d < bd:
+			bd = d
+			best = sid
+	return best
+
+
+## Where a placed story NPC stands, or Vector3.INF while its square isn't built (Story3D asks).
+func npc_position(id: String) -> Vector3:
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == id:
+			return n["pos"]
+	return Vector3.INF
+
+
+## Where Pip stands to talk to a story NPC (in front of their stall); falls back to beside the NPC. Vector3.INF if not placed.
+func npc_stand(id: String) -> Vector3:
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == id:
+			return n.get("stand", n["pos"])
+	return Vector3.INF
 
 
 func _update_barks() -> void:
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var best: Dictionary = {}
 	var bd := 3.8
-	if not _interior_open:
+	if not _interior_open and not _story.busy:
 		for n: Dictionary in _active_npcs:
+			if n.get("story", "") != "":
+				continue  # a story NPC talks with Talk (Story3D), not with a bark
 			var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
 			if d < bd:
 				bd = d
@@ -1732,6 +1783,15 @@ func _check(ok: bool, what: String) -> void:
 	print(("PASS  " if ok else "FAIL  ") + what)
 	if not ok:
 		_fails.append(what)
+
+
+## Walk probes mark every story trigger's cutscene as played, so a welcome scene doesn't hold Pip mid-route
+## (the --story probe tests the cutscenes themselves).
+func _skip_story_triggers() -> void:
+	for t: Dictionary in _story.read_triggers():
+		var cs: String = t.get("cutscene", "")
+		if cs != "":
+			GameState.set_flag("cutscene:" + cs)
 
 
 func _wait_ready(ids: Array[String], timeout_s := 120.0) -> bool:
