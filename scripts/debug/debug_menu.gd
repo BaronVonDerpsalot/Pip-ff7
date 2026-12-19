@@ -384,6 +384,11 @@ func _main_rows() -> Array[Dictionary]:
 	var walk := _walk_speed_row()
 	if not walk.is_empty():
 		rows.append(walk)
+	var wander: Variant = get_tree().current_scene.get("npc_wander") if get_tree().current_scene else null
+	if wander is NpcWander:
+		rows.append(_toggle("NPCs wander", "Villagers and the crowd in the 3D districts stroll near their spot, pause and turn. Off keeps everyone still (also the cheapest on a weak laptop).",
+				func() -> bool: return (wander as NpcWander).enabled,
+				func(v: bool) -> void: (wander as NpcWander).enabled = v))
 	rows.append(_toggle("FPS and info", "Frame rate, frame time, the scene, Pip's spot and the clock, top left.",
 			func() -> bool: return show_fps,
 			func(v: bool) -> void:

@@ -764,7 +764,7 @@ func _model_extent(node: Node3D) -> Vector2:
 	return Vector2(lo, hi)
 
 
-func _blob(pos: Vector3, radius: float) -> void:
+func _blob(pos: Vector3, radius: float) -> MeshInstance3D:
 	var qm := QuadMesh.new()
 	qm.size = Vector2(radius * 2.0, radius * 2.0)
 	var m := ShaderMaterial.new()
@@ -777,6 +777,7 @@ func _blob(pos: Vector3, radius: float) -> void:
 	mi.position = pos + Vector3(0, 0.12, 0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	return mi
 
 
 ## A rigged creature standing at pos, fitted to a height, facing yaw degrees, idling on a clip.
@@ -812,7 +813,7 @@ func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Text
 			anim.play(pick)
 			anim.seek(_rng.randf() * anim.current_animation_length, true)
 			anim.speed_scale = _rng.randf_range(0.8, 1.1)
-	_blob(pos, height * 0.55)
+	body.set_meta("blob", _blob(pos, height * 0.55))  # a wandering NPC moves its shadow blob with it (npc_wander.gd)
 	return body
 
 

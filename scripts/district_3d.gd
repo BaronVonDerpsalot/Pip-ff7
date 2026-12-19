@@ -734,6 +734,11 @@ func _count_nodes(n: Node) -> int:
 # --- Chunk contents -------------------------------------------------------------------------------------------
 
 var _chunk_npc_list: Array = []
+var _wander_for_story: Dictionary = {}   # the creature _place just made, for _story_spot to register as a wanderer
+## Wandering people (npc_wander.gd): how far a crowd member or a story person strolls from their spot, in metres.
+const STROLL_RADIUS := 2.4
+const STORY_STROLL_RADIUS := 0.9
+var npc_wander := NpcWander.new()   # the debug menu's "NPCs wander" row switches `npc_wander.enabled`
 var _chunk_marker_list: Array = []
 var _chunk_spot_list: Array = []
 
@@ -949,15 +954,19 @@ func _frog(pos: Vector3, yaw: float, height: float, skin_idx: int) -> Node3D:
 func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 0) -> void:
 	var pos := Vector3(p.x, 0, p.y)
 	var yaw := rng.randf() * 360.0
+	var body: Node3D
 	match kind:
 		1:
-			_creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
+			body = _creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
 		2:
-			_creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
+			body = _creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
 		_:
-			_frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
-	_blockers.append({"c": p, "r": 0.45})
-	_chunk_npc_list.append({"pos": pos, "bark": bark_id, "who": "villager"})
+			body = _frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
+	var blk := {"c": p, "r": 0.45}
+	_blockers.append(blk)
+	var entry := {"pos": pos, "bark": bark_id, "who": "villager"}
+	NpcWander.register(entry, body, blk, STROLL_RADIUS, rng.randi())
+	_chunk_npc_list.append(entry)
 	_dressing_count += 1
 
 
@@ -1294,11 +1303,19 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"creature":
 			var tex: Texture2D = load(C + String(it["skin"])) as Texture2D if it.has("skin") else null
 			var h := float(it.get("h", 1.2))
-			_creature(_place_path(it), pos, yaw, h, tex, Color.WHITE, float(it.get("line", 0.02)))
+			var body := _creature(_place_path(it), pos, yaw, h, tex, Color.WHITE, float(it.get("line", 0.02)))
+			var blk := {}
 			if float(it.get("block", 0.6)) > 0.0:
-				_blockers.append({"c": p, "r": float(it.get("block", 0.6))})
+				blk = {"c": p, "r": float(it.get("block", 0.6))}
+				_blockers.append(blk)
+			# "wander": metres from its spot (0 stays put). Default: a person with a bark or a story strolls a little.
+			var wr := float(it.get("wander", (STORY_STROLL_RADIUS if it.has("story") else STROLL_RADIUS) if (it.has("bark") or it.has("story")) else 0.0))
 			if it.has("bark") and not it.has("story"):
-				_chunk_npc_list.append({"pos": pos, "bark": it["bark"], "who": "villager"})
+				var entry := {"pos": pos, "bark": it["bark"], "who": "villager"}
+				NpcWander.register(entry, body, blk, wr, seed_)
+				_chunk_npc_list.append(entry)
+			elif it.has("story"):
+				_wander_for_story = {"node": body, "blocker": blk, "radius": wr, "seed": seed_}
 		"piece":
 			_piece(_place_path(it), pos, yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
 			if float(it.get("block", 0.0)) > 0.0:
@@ -1338,8 +1355,12 @@ func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
 		reach = maxf(float(size[0]), float(size[1])) * 0.5 + 1.0
 	var to_c := (c - p).normalized() if c.distance_to(p) > 0.1 else Vector2(0, 1)
 	var stand := p + to_c * reach
-	_chunk_npc_list.append({"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
-			"stand": Vector3(stand.x, 0, stand.y), "reach": reach})
+	var entry := {"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
+			"stand": Vector3(stand.x, 0, stand.y), "reach": reach}
+	if not _wander_for_story.is_empty():
+		NpcWander.register(entry, _wander_for_story["node"], _wander_for_story["blocker"], float(_wander_for_story["radius"]), int(_wander_for_story["seed"]))
+		_wander_for_story = {}
+	_chunk_npc_list.append(entry)
 
 
 ## A board blockout shape (block, cyl or roof), drawn as a plain toon shape.
@@ -1559,6 +1580,26 @@ func _free(p: Vector2, from := Vector2.INF) -> bool:
 	return true
 
 
+## Can a wandering NPC stand at p? Open ground, clear of every blocker but its own (with a body's width to spare) and of Pip.
+func _npc_free(p: Vector2, own: Dictionary) -> bool:
+	if not _walkable_ground(p):
+		return false
+	if _pip != null and p.distance_to(Vector2(_pip.position.x, _pip.position.z)) < 1.0:
+		return false
+	for b: Dictionary in _active_blockers:
+		if is_same(b, own):
+			continue
+		var c: Vector2 = b["c"]
+		if b.has("r"):
+			if p.distance_to(c) < float(b["r"]) + 0.4:
+				return false
+		else:
+			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
+			if absf(local.x) < float(b["hx"]) + 0.4 and absf(local.y) < float(b["hz"]) + 0.4:
+				return false
+	return true
+
+
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	if moving:
@@ -1623,6 +1664,8 @@ func _process(delta: float) -> void:
 				break
 	elif _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
 		_leave_interior()
+	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
+			_interior_open or _int_busy or _story.busy or debug_frozen)
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
@@ -1862,6 +1905,81 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Probe helpers (the probes themselves are in the subclasses) ---------------------------------------------
 
 var _fails: Array[String] = []
+
+
+## Probe (`-- --wander`): at every square, with Pip standing in the middle, runs two simulated minutes of wandering at 30 steps
+## a second and checks nobody leaves their radius, enters a blocker or the walk area's edge, that story people keep clear of
+## their talking spot, that a held conversation freezes everyone, and prints the cost of one tick.
+func _wander_probe() -> void:
+	print("PROBE NPC wandering")
+	speed_scale = 1.0
+	_cam_follow = false
+	_skip_story_triggers()
+	var total_moving := 0
+	var total_npcs := 0
+	var worst_us := 0.0
+	for id: String in squares:
+		var c: Vector2 = squares[id]["c"]
+		_pip.position = Vector3(c.x, 0, c.y)
+		_update_stream(true)
+		await _wait_ready([id], 120.0)
+		var wanderers: Array = []
+		for n: Dictionary in _active_npcs:
+			if n.has("wander") and Vector2(n["pos"].x, n["pos"].z).distance_to(c) < float(squares[id]["r"]):
+				wanderers.append(n)
+		if wanderers.is_empty():
+			continue
+		# keep Pip out of the crowd: stand him well away, so nobody notices him
+		_pip.position = Vector3(c.x, 0, c.y + 400.0)
+		var pipf := c + Vector2(0, 20.0)   # the position the wander tick is told Pip has: far enough that few notice him
+		var start_pos: Array[Vector2] = []
+		for n: Dictionary in wanderers:
+			start_pos.append(Vector2(n["pos"].x, n["pos"].z))
+		npc_wander.tick(self, wanderers, pipf, 1.0 / 30.0, false)   # first tick registers homes
+		var moved := {}
+		var us_sum := 0.0
+		var ticks := 0
+		for step in 3600:
+			npc_wander.tick(self, wanderers, pipf, 1.0 / 30.0, false)
+			us_sum += npc_wander.update_us
+			ticks += 1
+			if step % 10 != 0:
+				continue
+			for i in wanderers.size():
+				var n: Dictionary = wanderers[i]
+				var w: Dictionary = n["wander"]
+				if not w["ok"]:
+					continue
+				var p := Vector2(n["pos"].x, n["pos"].z)
+				var home: Vector2 = w["home"]
+				_check(p.distance_to(home) <= float(w["radius"]) + 0.3, "%s: %s stays within %.1f m of home (%.2f)" % [id, n.get("who", "?"), w["radius"], p.distance_to(home)])
+				_check(_npc_free(p, w["blocker"]), "%s: %s at (%.1f, %.1f) is on open ground and clear of every blocker" % [id, n.get("who", "?"), p.x, p.y])
+				if n.has("stand"):
+					_check(p.distance_to(Vector2((n["stand"] as Vector3).x, (n["stand"] as Vector3).z)) > 0.9, "%s: story NPC %s keeps their talking spot clear" % [id, n["story"]])
+				if p.distance_to(start_pos[i]) > 0.3:
+					moved[i] = true
+		total_moving += moved.size()
+		total_npcs += wanderers.size()
+		worst_us = maxf(worst_us, us_sum / maxi(ticks, 1))
+		# a conversation (hold) freezes everyone near Pip
+		_pip.position = Vector3(c.x, 0, c.y)
+		var before: Array[Vector3] = []
+		for n: Dictionary in wanderers:
+			before.append(n["pos"])
+		for _k in 90:
+			npc_wander.tick(self, wanderers, c, 1.0 / 30.0, true)
+		var still := true
+		for i in wanderers.size():
+			if (wanderers[i]["pos"] as Vector3) != before[i]:
+				still = false
+		_check(still, "%s: a held conversation freezes the crowd" % id)
+		print("  %s: %d wanderers, %d strolled in 2 min" % [id, wanderers.size(), moved.size()])
+		_pip.position = Vector3(c.x, 0, c.y)
+	_check(total_npcs > 0 and total_moving > 0, "somebody wanders (%d of %d moved)" % [total_moving, total_npcs])
+	_check(npc_wander.registered > 0, "wanderers registered")
+	print("PROBE one tick costs about %.0f us for the busiest square (headless, software); %d steps refused by the walk area" % [worst_us, npc_wander.refused])
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails.slice(0, 8))])
+	get_tree().quit()
 
 
 func _check(ok: bool, what: String) -> void:
