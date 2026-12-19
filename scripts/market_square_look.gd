@@ -26,7 +26,7 @@ func _apply_light(name_: String) -> void:
 	super._apply_light(name_)
 	if not _use_kenney and _env != null:
 		# the painted sky carries its own colours; dim it toward dusk and keep the fog off
-		var k: float = {"day": 1.0, "golden": 0.85, "dusk": 0.45}[name_]
+		var k: float = {"day": 1.0, "golden": 0.85, "dusk": 0.45, "night": 0.15}[name_]
 		if _env.sky.sky_material is PanoramaSkyMaterial:
 			(_env.sky.sky_material as PanoramaSkyMaterial).energy_multiplier = k
 
