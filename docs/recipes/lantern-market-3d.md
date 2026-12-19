@@ -25,7 +25,7 @@ How the district test is built and run. Result figures are on the Linear issue, 
 - The climb: from z -48 north the land rises 0.12 m per metre to 12 m (`climb` in the hand file, `_climb_y`). One tilted slab with a paved strip, a flat plateau at the top. Chunk contents are lifted by `_ground_y` after each build step; chunks marked `sloped` skip their flat ground and bunting. Anything placed with an absolute mesh (bunting) sits at the origin and is skipped by the lift.
 - Doors: a marker with `interior` set cuts to an existing painting (`assets/screens/<id>/<id>_bg.jpg`) on Talk, fade out and in; Talk again to leave. Workshop, sweet shop and the moth's nook borrow the toad interior and the two hut interiors until real ones are painted.
 - Barks: one Label3D over the nearest NPC, first line on arrival, Talk scrubs, no auto-cycling.
-- Camera: tilts up in 5 degree steps (to 65) when a house is in the ray, and only then pulls in.
+- Camera: pulls in close to Pip when a house is in the ray (the earlier tilt-up over roofs was dropped at the user's request, 19 Dec).
 - Pip's pace: `walk_speed_scale` (1.3). The probe runs at 1.0, which the sizes were set for.
 
 ## Round 3 (19 Dec)
