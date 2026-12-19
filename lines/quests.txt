@@ -40,3 +40,15 @@ starts: flag:lm_welcomed
 about: The stallholders have counted every scoop since the Mouldworks blew. Pip has one whole tub.
 step count | flag:tub_counted | Show the ice cream counter your tub.
 done: The tub is counted, twice, and Pip still gets a scoop.
+
+== treaty
+title: The Treaty of Wetfoot
+from: bramwell_nutley
+area: Committee Hall
+starts: flag:treaty_asked
+about: The Chair wants it settled before his opening address: who won the Treaty of Wetfoot? The committee has three answers and one vote each.
+step pellicott | flag:treaty_pellicott | Ask Treasurer Pellicott, in the Festival Kitchen, who won.
+step twitch | flag:treaty_twitch | Ask Secretary Twitch, on the Hall Steps, who won.
+step stone | flag:treaty_seen | Read the Treaty Stone in the Treaty Garden.
+step tell | flag:treaty_told | Tell Chairsquirrel Nutley what the stone says.
+done: Nobody won. Everybody wipes. The Chair's address is now about feet, and Pip is on a committee.

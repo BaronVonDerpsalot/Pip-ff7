@@ -13,6 +13,19 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
 3. In the square's theme in `lantern_market_3d.gd` (`_square_theme`) give one existing creature the id: `_stall_at(..., story_id)` does it for a stallholder (the stall at index 0 of square A is the example). Other creature kinds: add the same `"story": id` key to the `_chunk_npc_list` entry. A story NPC has no bark: Talk starts their conversation instead.
 4. The npc flags `met` and `talked` are set by every talk, so quest checks `met:<id>` and `talked:<id>` work with no code.
 
+## People and things to read in the whole of Wickwater (THE-165)
+- Any placement in a hand file (`tools/district3d/*_hand.json`) can carry `"story": "<npc id>"`: a creature becomes a
+  person to talk to, a `marker` becomes a sign to read. `"story_shapes": {"0": "<id>"}` in a scene's `extra` makes one of
+  the board's shapes readable (the Treaty Stone). Pip talks from the side facing the square's centre; big shapes count
+  from their edge. A person or sign beats a door when both are in range.
+- An npc block may hold `case:` lines, `<checks joined with +> | <conversation> [file] | <flag it sets>`, tried in order
+  before `again` and `talk` (`Story3D.pick_talk`). The quest recipe uses them (`quests.md`, "Clone a quest").
+- Speakers use short names (Nutley, Mistle); `assets/voice/presets.json` `aliases` gives each a babble voice.
+- Each district has its own bark pool: `crowds` in the hand file, and `extra."<District>:<key>".crowd` for a scene with
+  its own voices. Barks come from the Story Room through `tools/lantern_market/extract_barks.py` (add ids to `WANT`).
+- Check: `godot --headless --path . res://scenes/wickwater_3d.tscn -- --story` (every story NPC placed, clear and
+  talking; the treaty end to end; save and load).
+
 ## Adding a cutscene
 1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in`, `flag <id>`, `quest <id>`. `zoom`, `shake` and `fart` are skipped, so one cutscene can serve a painted screen and a 3D square. Positions are metres, `x,z` (x east, z south).
 2. In `lines/story_3d.txt` add `== trigger <id>` with `at: x,z`, `radius`, `cutscene` and, if it needs an NPC in the square, `needs: <npc id>`. It plays once per save (`cutscene:<name>` flag).

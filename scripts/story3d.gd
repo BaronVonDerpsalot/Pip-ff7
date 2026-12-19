@@ -71,7 +71,15 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 			cur = {"kind": parts[0], "id": parts[1]}
 			out.append(cur)
 		elif not cur.is_empty() and line.find(":") > 0:
-			cur[line.get_slice(":", 0).strip_edges()] = line.substr(line.find(":") + 1).strip_edges()
+			var key := line.get_slice(":", 0).strip_edges()
+			var val := line.substr(line.find(":") + 1).strip_edges()
+			if key == "case":
+				# "case: <check> [+ <check>] | <conversation> [file] [| <flag>]", kept in order: the first that passes plays
+				if not cur.has("cases"):
+					cur["cases"] = []
+				(cur["cases"] as Array).append(val)
+			else:
+				cur[key] = val
 	return out
 
 
@@ -107,10 +115,9 @@ func talk(id: String) -> void:
 	if busy or not _npcs.has(id):
 		return
 	var def: Dictionary = _npcs[id]
-	var flag: String = def.get("sets", "")
-	var spec: String = def.get("talk", "")
-	if flag != "" and GameState.get_flag(flag) and def.get("again", "") != "":
-		spec = def["again"]
+	var pick := pick_talk(def)
+	var spec: String = pick[0]
+	var flag: String = pick[1]
 	if spec == "":
 		return
 	# "conversation [res://lines/file.txt]": the slice's file unless one is named
@@ -128,6 +135,27 @@ func talk(id: String) -> void:
 	if flag != "":
 		GameState.set_flag(flag)
 	_end()
+
+
+## Which conversation Talk plays for an npc block, and the flag it sets: [spec, flag]. The first `case` whose checks
+## all pass (QuestLog checks joined with +), else `again` once `sets` is flagged, else `talk` (which sets `sets`).
+static func pick_talk(def: Dictionary) -> PackedStringArray:
+	for c: String in def.get("cases", []):
+		var parts := c.split("|")
+		if parts.size() < 2:
+			push_warning("story npc %s: case needs '<check> | <conversation>': '%s'" % [def.get("id", "?"), c])
+			continue
+		var ok := true
+		for chk in parts[0].split("+", false):
+			if not QuestLog.passes(chk.strip_edges()):
+				ok = false
+				break
+		if ok:
+			return PackedStringArray([parts[1].strip_edges(), parts[2].strip_edges() if parts.size() > 2 else ""])
+	var flag: String = def.get("sets", "")
+	if flag != "" and GameState.get_flag(flag) and def.get("again", "") != "":
+		return PackedStringArray([def["again"], flag])
+	return PackedStringArray([def.get("talk", ""), flag])
 
 
 # --- Triggers and cutscenes -------------------------------------------------------------------------------------

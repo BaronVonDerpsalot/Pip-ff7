@@ -1,0 +1,237 @@
+# Conversations and things to read in Wickwater's 3D districts (THE-165, THE-173). Same format as lines/slice.txt;
+# who says them, and where, is in lines/story_3d.txt. Brainstorm wording, not canon, until the Story Room marks it.
+# Lines marked "Story Room: <id>" are copied word for word from docs/story/data.json; the rest is new, in its voice.
+# Speakers use short names; assets/voice/presets.json "aliases" gives each one a babble voice.
+
+# --- Lantern Market ------------------------------------------------------------------------------------------------
+
+== wk_mistle_hello
+(A fairy no bigger than one of Pip's ears hovers by the lamp post. Her glow goes on, off, on, each time a little late.)
+Mistle [happy, happy]: Pip! You came! Wipe your feet. Three times. Once for the treaty, once for your mother, once for...
+Mistle [worried, scared]: There's no mat. Why is there never a mat?
+Pip [happy]: I'll wipe them on the air. Look. One. Two. Three.
+Mistle [neutral, neutral]: ...That will have to do. Thank you.
+Pip [happy]: Your glow's loads better! Since the drummer!
+Mistle [happy, happy]: It is. Mostly. When the beat's right, I'm right. When the beat's wrong...
+(Her glow stutters. On. Off. Off. On.)
+Mistle [worried, scared]: Sorry. That keeps happening. Some of the visitors coming in for the festival have eyes like his had. Swirly. When one of them walks past, I go like that.
+Mistle [worried, scared]: I'm not raising an alarm. I'm just noticing. Very hard.
+Pip [happy]: If you see a swirly one, you tell me. I've got a cure.
+Firefly: Gently, Pip.
+Mistle [worried, scared]: Is it the smell? It's the smell, isn't it.
+
+== wk_mistle_again
+Mistle [neutral, neutral]: The festival's down past the market, round the pond. Tiptoe. Everyone tiptoes.
+Mistle [worried, scared]: And if you see me flickering, there's a swirly one near. Don't point. Just... notice.
+
+== wk_programme
+# Story Room: book_festival_programme
+(THE MARSH FESTIVAL. Official Programme. Approved by the Committee (two votes to one, one abstention).)
+(Opening Address by the Chair, celebrating the anniversary of the Treaty of Wetfoot, which the marsh won. (Margin, different hand: "it was a draw". Third hand: "it was not".))
+(The Barrow Race. Entrants must bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond.)
+(The Lamplighters' Procession. Lamplighters will glow in time. Lamplighters who glow out of time will not be pointed at.)
+(The Overture, by the band, led by Fennick Glissade. (Margin: "just the overture this year". Second hand: "it is always just the overture".))
+(Please do not wake the Organ. Please do not wake the Organ. Please do not wake the Organ. (Margin: "is three times too many?" Reply: "it is not".))
+(Refreshments: berries, reed tea, and anything that fell from the sky, at your own risk.)
+
+== wk_doorpost_two
+# Story Room: sign_wetfoot_doorpost
+(Painted on the doorpost, very faded: "TWO. NO TRAVELLER FROM THE DRY SHALL BE REFUSED A MAT.")
+(There is a mat. It is soaking wet. Technically, nobody has been refused.)
+
+# --- Organ Courtyard -----------------------------------------------------------------------------------------------
+
+== wk_shhh_sign
+# Story Room: se_shhh_sign_committee
+(SHHH. ORGAN SLEEPING.)
+(Smaller: "By order of the Festival Committee.")
+(Smaller again, in a different hand: "Carried. One for, one against.")
+(And in a third hand, very neat: "I abstained. Minuted. O.T.")
+
+== wk_pond_wall
+# Story Room: se_pond_wall_seat, se_organ_day
+(The low stone wall round the pond is worn smooth on top.)
+(In one place the stone is dished into a seat, where generations of the village have sat to watch the Organ breathe.)
+(It is the size of a house, made of tangled reeds and long pale bones, and it is fast asleep.)
+(Every so often one of the pipes on its back lets out a breath, and the tune goes on.)
+Pip [happy]: (whispering) Hoiiiii, Organ.
+(The Organ breathes in. The whole courtyard holds still. The Organ breathes out, and the tune goes on.)
+Pip [worried]: (whispering) ...Sorry.
+
+# --- Bandstand Green -----------------------------------------------------------------------------------------------
+
+== wk_fennick_hello
+(A kingfisher in a tailcoat stands on the bandstand, conducting nobody. The band sits round him, not playing.)
+Fennick: And... no. No. Stop. We haven't started, and already it's wrong.
+Pip [happy]: Hoiiiiiii! Are you the band?
+Fennick: I am the bandleader. They are the band. It's an important distinction, mostly to me.
+Fennick: Fennick Glissade. You'll have heard of my symphony.
+Pip [happy]: No!
+Fennick: Nobody has. Eleven hours, on the Third Unspooling of King Mothrag. The night the moth flew and every light it passed went out. You can hear the lights going out in the cellos.
+Fennick: We've never got past the overture. Tonight we can't even get through that.
+Fennick: The pipes need a reed. The fiddle needs a string. The drum skin's torn. Without them we're not a band. We're a queue.
+Pip [happy]: I'll find them! I'm brilliant at finding. And at music. I wrote most of the songs you've heard.
+Fennick: Did you.
+Pip [happy]: The one that goes da da DAAA.
+Fennick: ...That's mine. That's the overture.
+Pip [happy]: Small world!
+
+== wk_fennick_again
+Fennick: A reed, a string, a skin. Then the overture. Then, perhaps, for the first time in history, hour two.
+
+== wk_band_rail
+# Story Room: se_band_rail_sign
+(BAND. PLEASE DO NOT FEED.)
+(Underneath, newer: "Or ask for anything loud.")
+
+# --- Committee Hall: the Treaty of Wetfoot (quest "treaty" in lines/quests.txt) -----------------------------------
+
+== wk_nutley_treaty
+(A squirrel in a chain of office far too big for him is rehearsing a speech to an empty flight of steps.)
+Nutley: ...and so, on this, the anniversary of the Treaty of Wetfoot, which the marsh WON...
+Nutley: Ah. An audience. Sit. No, stand. The committee hasn't agreed on chairs.
+Pip [happy]: Hoiiiiiii! I'm Pip! What are you practising?
+Nutley: The Chair's Opening Address. Forty minutes. Thirty-nine of them are the treaty.
+Nutley: The marsh won. I say so as Chair, and therefore officially.
+Nutley: The trouble is, peach, my colleagues hold other views. The Treasurer says the dry lands won. The Secretary says it was a draw.
+Nutley: Both are wrong. Both have a vote.
+Nutley: There was a banner that settled it. It blew off over the marsh with the bunting.
+Pip [happy]: So what you need is someone to go and find out who REALLY won!
+Nutley: What I need is a majority. But I'll take a fact, if it's on my side.
+Nutley: Ask the Treasurer. She's in the Festival Kitchen, counting something. Ask the Secretary. She's on these steps, writing this down.
+Nutley: Then read the Treaty Stone, in the Treaty Garden. A stone doesn't vote.
+Pip [happy]: I'm brilliant at finding things out. I once found out what a spoon was for.
+
+== wk_nutley_waiting
+Nutley: Well? A majority? A fact? Either will do. Both would be greedy.
+Pip [happy]: Still finding out!
+Nutley: The Treasurer, in the Festival Kitchen. The Secretary, right there. The Stone, in the Treaty Garden, being a stone.
+
+== wk_nutley_not_yet
+Pip [happy]: I read the Stone!
+Nutley: Don't tell me. Not yet. Ask the other two first.
+Nutley: When I'm right, I want them standing there being wrong. It's the only joy the Chair has.
+
+== wk_nutley_told
+Pip [happy]: I read the Stone!
+Nutley: And? The marsh?
+Pip [happy]: It says please wipe your feet.
+Nutley: ...And?
+Pip [happy]: And that's it! Somebody chipped out the bit that says who won. Then somebody chipped out the chipping. There's a footprint at the bottom, but you can't tell if it's wet or dry.
+(Nutley sits down on the steps. The chain of office clanks.)
+Nutley: Nobody won.
+Twitch: Draw. Minuted.
+Nutley: Not a draw, Secretary. Nobody won. That's different. A draw is a result. This is... wiping.
+Nutley: The marsh wipes. The dry lands wipe. Everybody wipes, and nobody has to say who was right.
+Nutley: Thirty-nine minutes of my address are about who won.
+Pip [happy]: Now they can be about feet!
+Nutley: ...Feet. Yes. Opening Address, revised. The Treaty of Wetfoot, in which everybody won a mat.
+Nutley: The Treasurer will say it was cheaper. The Secretary will say she said so. And I will say it as Chair, which makes it official.
+Twitch: Carried. One for, none against, two abstentions. Minuted.
+Nutley: Peach, the committee thanks you. The committee can't agree on a reward, so you are made an Honorary Member. You don't get a vote. Nobody gets a vote. We just get meetings.
+Pip [happy]: I'm on a committee! I've ALWAYS wanted to be on a committee!
+Pip [happy]: ...What's a committee?
+
+== wk_nutley_after
+Nutley: Opening Address, draft fourteen. "Friends. Feet."
+Nutley: It's a strong start. I've nowhere to go from there.
+
+== wk_twitch_hello
+(A squirrel sits on the bottom step with a hat full of paper on her lap, writing very small.)
+Twitch: "Pip, of no fixed address. Arrived. Said hello at a volume." Minuted.
+Pip [happy]: You wrote me down!
+Twitch: I write everything down. Somebody has to remember what the committee agreed. It's usually nothing. It takes pages.
+Twitch: The minutes are the only dry thing in the village. I keep them in a hat.
+
+== wk_twitch_treaty
+Pip [happy]: Who won the Treaty of Wetfoot?
+(She glances up the steps at the Chair. She lowers her voice.)
+Twitch: It was a draw.
+Twitch: Nobody lost, nobody won, everybody went home and argued about it. That's been the festival ever since.
+Twitch: The Chair says the marsh. The Treasurer says the dry lands. If either of them could prove it, we'd have stopped holding meetings.
+Twitch: I've said draw at every meeting for nine years. It's minuted. Nobody reads the minutes.
+Pip [happy]: I'll read them!
+Twitch: ...Nobody has ever said that to me before.
+Twitch: Minuted.
+
+== wk_twitch_after
+Twitch: A draw. Minuted. In pencil, in case.
+
+== wk_pellicott_hello
+(A squirrel with an abacus is counting pots. Then counting them again.)
+Pellicott: Forty pots. Forty-one, if that one's a pot. Is it a pot? Don't answer. You'll want paying.
+Pip [happy]: I don't want paying!
+Pellicott: Everybody wants paying. The ones who say they don't want paying later, with interest.
+Pellicott: These pots go across the courtyard tonight. Past HIM. Porters charge double for the Organ.
+Pellicott: Come back when you've thought of a price. Lower than that one.
+
+== wk_pellicott_treaty
+Pip [happy]: Who won the Treaty of Wetfoot?
+Pellicott: The dry lands. Obviously.
+Pellicott: Look at the accounts. Before the treaty, the marsh spent eleven hundred sponges a year on the war. The dry lands spent nothing on sponges at all.
+Pellicott: Whoever spends less, wins. That isn't opinion. That's arithmetic.
+Pip [happy]: The Chair says the marsh won.
+Pellicott: The Chair says a lot of things. I invoice for about a third of them.
+Pellicott: Write that down. No, don't. Paper costs.
+
+== wk_pellicott_after
+Pellicott: The dry lands won. I'll show you the ledger. There's a small charge for showing you the ledger.
+
+== wk_treaty_stone
+(A grey stone, taller than Pip, leans in a bed of moss. Carving runs down its face, softened by a great many years of rain.)
+(HERE WAS AGREED THE TREATY OF WETFOOT, ENDING THE WAR OF THE WET AND THE DRY.)
+(The marsh remembers seven clauses. The stone has room for one.)
+(ONE CLAUSE, AGREED BY ALL: PLEASE WIPE YOUR FEET.)
+(Under it, a line where the stone should say who won. Somebody has chipped it out, very neatly. Then somebody else has chipped out the chipping.)
+(At the bottom, a footprint, pressed into the stone while it was soft. You can't tell if it was wet or dry.)
+Pip [surprised]: ...It doesn't say!
+Pip [happy]: It doesn't say! Nobody won! Everybody just has to wipe their feet!
+Firefly: That's the whole treaty?
+Pip [happy]: That's the BEST treaty. Even I can do it.
+
+== wk_treaty_stone_again
+(PLEASE WIPE YOUR FEET.)
+(The footprint is still there. It is still not saying.)
+
+== wk_teeterlow_hello
+(A heron, the tallest thing in the square by a long way, is standing very still and looking very firmly at the ground.)
+Teeterlow: Oh! Hello. Sorry. I don't look up. It's a policy.
+Pip [happy]: Why not? There's loads up there! Sky! Birds! Bunting!
+Teeterlow: Please don't say bunting.
+Teeterlow: It was my bunting. All of it. The wind took it over the marsh in the night, and the festival's tonight.
+Teeterlow: Some of it's in the reeds. Some of it's on a roof. One bit is up the Nutkeep Tree, and I am not, under any circumstances, going up the Nutkeep Tree.
+Pip [happy]: But you're so tall! You're nearly up it already!
+Teeterlow: That's what makes it worse.
+Teeterlow: I collect things that fall out of trees, you know. Acorns. A spoon. Once, a very surprised owl. I know every branch by what's dropped off it.
+Teeterlow: Never once looked to see where they came from.
+
+== wk_teeterlow_again
+Teeterlow: If you see bunting, I'd be ever so grateful. If you see it up high, don't tell me where. Just fetch it.
+
+# --- Reed Row --------------------------------------------------------------------------------------------------------
+
+== wk_bulratha_hello
+(A large frog in a lace collar stands on her doorstep, glaring at the reeds as if they owe her money.)
+Bulratha: You. Small person. Have you seen three tadpoles? About so big. Royal bearing. They answer to "Your Damp Highness".
+Pip [happy]: No! Have you lost them?
+Bulratha: They are not lost. They are missing, which is a constitutional crisis. The difference is that I'm furious.
+Bulratha: Three heirs. Heirs to absolutely nothing, I grant you. But it's MY nothing, and they're next in line for it.
+Bulratha: They went into the reeds this morning, and the festival's tonight.
+Bulratha: Listen, when you're in there. If the music gets louder, you're close. The little dears hum.
+
+== wk_bulratha_again
+Bulratha: Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
+
+== wk_toad_hello
+# lines/playthrough.txt ph_toad_who_wont, with the speakers' short names
+Toad: No.
+Pip [surprised]: I haven't asked yet!
+Toad: I'm saying it early to save time. The noise from that festival goes on all day. No.
+Pip [happy]: What if I fetch you some peace and quiet?
+Toad: No. And no to singing. And no to all of it.
+Firefly: He isn't hypnotised. He's just a neighbour.
+Pip [happy]: A very firm neighbour. We'll come back.
+
+== wk_toad_again
+Toad: Still no.
+Toad: Ask me again tomorrow. It'll be no then as well, but you'll have had a nice walk.

@@ -1216,7 +1216,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			_creature(_place_path(it), pos, yaw, h, tex, Color.WHITE, float(it.get("line", 0.02)))
 			if float(it.get("block", 0.6)) > 0.0:
 				_blockers.append({"c": p, "r": float(it.get("block", 0.6))})
-			if it.has("bark"):
+			if it.has("bark") and not it.has("story"):
 				_chunk_npc_list.append({"pos": pos, "bark": it["bark"], "who": "villager"})
 		"piece":
 			_piece(_place_path(it), pos, yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
@@ -1243,7 +1243,22 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			_blockers.append({"c": p, "hx": w / 2.0 + 0.4, "hz": w / 2.0 + 0.4, "yaw": yaw})
 		"prop":
 			_prop_word(String(it["word"]), p, c, yaw, seed_)
+	if it.has("story"):
+		_story_spot(String(it["story"]), it, p, c)
 	_dressing_count += 1
+
+
+## Any placement with a "story" key (a villager, a sign, a stone to read) becomes a story NPC: Talk beside it plays its
+## entry in lines/story_3d.txt (Story3D). Pip stands on the side facing the square's centre to talk.
+func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
+	var reach := 1.5
+	if it.has("size"):
+		var size: Array = it["size"]
+		reach = maxf(float(size[0]), float(size[1])) * 0.5 + 1.0
+	var to_c := (c - p).normalized() if c.distance_to(p) > 0.1 else Vector2(0, 1)
+	var stand := p + to_c * reach
+	_chunk_npc_list.append({"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
+			"stand": Vector3(stand.x, 0, stand.y), "reach": reach})
 
 
 ## A board blockout shape (block, cyl or roof), drawn as a plain toon shape.
@@ -1516,7 +1531,7 @@ func _process(delta: float) -> void:
 		var story_npc := _story_npc_near()
 		if story_npc != "":
 			_story.talk(story_npc)
-		for m: Dictionary in _active_markers:
+		for m: Dictionary in ([] if story_npc != "" else _active_markers):  # a person or a sign to read wins over a door
 			if ppm.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
 				continue
 			if m["interior"] != "":
@@ -1599,7 +1614,10 @@ func _update_spots() -> void:
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
 	_spot_label.text = "" if near.is_empty() or _starting else "Press %s to play: %s" % [_talk_keys(), near["title"]]
-	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
+	# Talk belongs to a conversation while one is open, and to a person or sign in range before a minigame host
+	var story_has_talk := _story != null and (not _story.can_talk() or _story_npc_near() != "")
+	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
+			and Input.is_action_just_pressed("talk"):
 		_try_start_minigame(near)
 
 
@@ -1660,7 +1678,8 @@ func _story_npc_near() -> String:
 		var sid: String = n.get("story", "")
 		if sid == "":
 			continue
-		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+		# a big thing to read (a stone, a sign board) counts from its edge, not its middle
+		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z)) - maxf(float(n.get("reach", 1.5)) - 1.5, 0.0)
 		if d < bd:
 			bd = d
 			best = sid

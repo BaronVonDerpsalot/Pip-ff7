@@ -58,3 +58,31 @@ func test_slice_lines_parse_with_tags() -> void:
 	check(with_choices == 1, "mole_hypnotised should offer one choice, has %d" % with_choices)
 	for c: Dictionary in talk[8].choices:
 		check(c.goto == "" or not DialogueBox.load_conversation(c.goto).is_empty(), "choice goes nowhere: %s" % c)
+
+
+## Every conversation lines/story_3d.txt points at (talk, again and each case) is in its lines file, and every
+## story id the 3D hand files place has an entry there (THE-165).
+func test_story_3d_conversations_exist() -> void:
+	var ids := {}
+	for block: Dictionary in Story3D.read_blocks():
+		if block["kind"] != "npc":
+			continue
+		ids[block["id"]] = true
+		var specs: Array[String] = []
+		for k in ["talk", "again"]:
+			if block.has(k):
+				specs.append(String(block[k]))
+		for c: String in block.get("cases", []):
+			var parts := c.split("|")
+			check(parts.size() >= 2, "%s: case without a conversation: %s" % [block["id"], c])
+			if parts.size() >= 2:
+				specs.append(parts[1].strip_edges())
+		check(not specs.is_empty(), "%s: no talk" % block["id"])
+		for spec in specs:
+			var conv := spec.get_slice(" ", 0)
+			var file := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
+			check(not DialogueBox.load_conversation(conv, file).is_empty(), "%s: conversation %s not in %s" % [block["id"], conv, file])
+	var placed := RegEx.create_from_string('"story": "([a-z_0-9]+)"')
+	for hand in ["res://tools/district3d/wickwater_hand.json", "res://tools/district3d/lantern_market_hand.json"]:
+		for m in placed.search_all(FileAccess.get_file_as_string(hand)):
+			check(ids.has(m.get_string(1)), "%s places story id %s, which lines/story_3d.txt doesn't have" % [hand, m.get_string(1)])

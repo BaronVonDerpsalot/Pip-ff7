@@ -10,6 +10,7 @@ const SYLLABLES_PER_LETTER := 0.22  # roughly one unit (1 to 2 syllables) per fo
 const MAX_UNITS := 24
 
 static var _presets: Dictionary = {}
+static var _aliases: Dictionary = {}  # speaker name -> voice (presets.json "aliases")
 static var _banks: Dictionary = {}  # "mole/grumpy" -> {"stream": AudioStream, "units": Array}
 
 var _players: Array[AudioStreamPlayer] = []  # two, so each run fades out under the start of the next
@@ -24,13 +25,24 @@ const OVERLAP := 0.05
 
 ## True if `character` has a voice (a folder of banks and a preset).
 static func has_voice(character: String) -> bool:
-	return _preset(character) != {}
+	return _preset(voice_of(character)) != {}
+
+
+## The voice a speaker uses: their own preset, else the one presets.json's "aliases" names for them (a named villager
+## such as Nutley speaks with the squirrel voice), else their own name.
+static func voice_of(speaker: String) -> String:
+	_preset(speaker)  # loads the presets
+	var key := speaker.to_lower()
+	if _presets.has(key):
+		return key
+	return str(_aliases.get(key, key))
 
 
 ## Speaks `text` as babble. mood "" uses the character's default mood; a mood with no bank falls back to it.
 ## Words in {braces} play unmangled if the character's "keep" bank has them (recorded with tools/voice/recorder.html).
-func say(character: String, text: String, mood := "") -> void:
+func say(speaker: String, text: String, mood := "") -> void:
 	stop()
+	var character := voice_of(speaker)
 	var preset := _preset(character)
 	if preset.is_empty():
 		return
@@ -230,7 +242,9 @@ static func _preset(character: String) -> Dictionary:
 	if _presets.is_empty():
 		var file := FileAccess.open(ROOT + "presets.json", FileAccess.READ)
 		if file:
-			_presets = JSON.parse_string(file.get_as_text()).get("characters", {})
+			var all: Dictionary = JSON.parse_string(file.get_as_text())
+			_presets = all.get("characters", {})
+			_aliases = all.get("aliases", {})
 	return _presets.get(character.to_lower(), {})
 
 

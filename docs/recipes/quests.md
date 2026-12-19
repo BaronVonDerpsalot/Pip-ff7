@@ -23,6 +23,32 @@ progress (a pause menu's Quests page). A trial: nothing shows until J or N is pr
   Notes on screen: `QuestToast.enabled = true` (a settings toggle would set it).
 - **Tests** point `QuestLog.file` at `tests/quests_sample.txt` and call `QuestLog.reread()`.
 
+## Clone a quest in the 3D districts (worked example: the Treaty of Wetfoot, THE-173)
+The Treaty of Wetfoot (Committee Hall) is the template: a giver who starts it, people to ask, a thing to read, and the
+giver again to finish. Everything is data; the only code is the probe.
+1. **Words**: write each conversation in `lines/wickwater.txt` (`wk_<who>_<beat>`): the giver's opener, a waiting line, a
+   line for "done too early" if a step can be done out of order, the finishing talk and an after line; each helper's
+   plain hello and their quest line; the read text. Copy the Story Room's own lines where they exist (say which in a
+   `# Story Room: <id>` comment); new wording follows its voice and stays brainstorm.
+2. **Quest**: add `== <id>` to `lines/quests.txt` with `starts: flag:<id>_asked` and one step per beat, each checking the
+   flag its talk sets (`flag:treaty_pellicott`, `flag:treaty_seen`, ...).
+3. **Who says what**: in `lines/story_3d.txt` give each person a `== npc` block. A plain `talk:` with `sets:` starts the
+   quest; `case:` lines pick the quest version once it runs, first match wins, e.g.
+   `case: flag:treaty_asked | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott`. Put the latest state
+   first (after, finishing, too early, waiting), and join checks with `+` when a beat needs several
+   (`flag:treaty_seen + flag:treaty_pellicott + flag:treaty_twitch`).
+4. **Where they stand**: in `tools/district3d/wickwater_hand.json` `extra."<District>:<key>".place`, a creature with a
+   `"story": "<npc id>"` key (named skins live in `assets/creatures/*/skins/`), or `"story_shapes": {"<shape index>": id}` to make a
+   board shape readable (the Treaty Stone). Lantern Market spots go in `lantern_market_hand.json`. Run
+   `python3 tools/district3d/layout.py tools/district3d/wickwater_hand.json` and commit the hand file with the data.
+5. **Check**: `godot --headless --path . res://scenes/wickwater_3d.tscn -- --story` places and talks to every story NPC,
+   then plays the treaty in a stumbling order and saves and loads. Add the new quest's order to the `steps` list in
+   `_people_probe` (`scripts/wickwater_3d.gd`). `tests/test_lines.gd` checks every conversation the story file names
+   exists and every placed story id has a block.
+
+Quests that need more than talking (pickups, fart-waking, a tiptoe walk, a race) need their mechanic in the 3D world
+first; the cards on the board say which.
+
 ## Gotchas
 - **Never name a static function `reload()` on a script class** (2026-12-10): `QuestLog.reload()` called
   GDScript's own `Script.reload()`, which reset every static var, so the test file it had just set was lost.
