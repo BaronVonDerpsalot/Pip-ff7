@@ -40,6 +40,7 @@ const PAD_BUTTON := JOY_BUTTON_RIGHT_STICK
 const OPEN_BUTTON := JOY_BUTTON_BACK
 ## The 3D places and test scenes, in the order shown: path, then what it is.
 const PLACES: Array = [
+	["res://scenes/wickwater_3d.tscn", "Wickwater: all six districts joined in one walkable 3D world, built from the map board (THE-178, THE-70)."],
 	["res://scenes/lantern_market_3d.tscn", "Lantern Market district: five squares, streets and gates, streaming (THE-196)."],
 	["res://scenes/market_square_3d_atmos.tscn", "Market Square in 3D with the sky, water, fog and paper atmosphere (THE-193)."],
 	["res://scenes/market_square_3d.tscn", "Market Square in 3D, plain (the probe)."],
@@ -260,6 +261,14 @@ func _const(const_name: String) -> Variant:
 	return null
 
 
+## The squares of a 3D district scene: its `squares` (the shared builder, scripts/district_3d.gd) or a SQUARES constant.
+func _district_squares() -> Variant:
+	var scene := get_tree().current_scene
+	if scene != null and scene.get("squares") is Dictionary and not (scene.get("squares") as Dictionary).is_empty():
+		return scene.get("squares")
+	return _const("SQUARES")
+
+
 func _screen() -> Screen:
 	return get_tree().current_scene as Screen
 
@@ -352,7 +361,7 @@ func _main_rows() -> Array[Dictionary]:
 		_header(scene.scene_file_path.get_file() if scene else "(no scene)"),
 		_page("Places", "Jump to a 3D place: the Lantern Market district, Market Square, the overworlds and the other 3D trials."),
 	]
-	if _const("SQUARES") != null:
+	if _district_squares() != null:
 		rows.append(_page("District", "Teleport Pip to a square or gate of this district, set its light and camera, run on or off."))
 	if _world_env() != null:
 		rows.append(_page("3D look", "Every look and effect on this 3D scene: light, fog, colour grade, glow, sky and atmosphere, sun and shadows, anti-aliasing, field of view."))
@@ -509,7 +518,7 @@ func _teleport3d(p: Vector2) -> void:
 func _district_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = []
-	var squares: Variant = _const("SQUARES")
+	var squares: Variant = _district_squares()
 	if scene == null or not squares is Dictionary or _pip3d() == null:
 		return rows
 	rows.append(_header("Teleport to a square"))
@@ -517,7 +526,7 @@ func _district_rows() -> Array[Dictionary]:
 		var def: Dictionary = (squares as Dictionary)[id]
 		rows.append(_button("%s: %s" % [id, def.get("name", id)], "Puts Pip in the middle of this square (the nearest open ground).",
 				func() -> void: _teleport3d(def["c"])))
-	var streets: Variant = _const("STREETS")
+	var streets: Variant = scene.get("streets") if scene.get("streets") is Array else _const("STREETS")
 	if streets is Array:
 		rows.append(_header("Teleport to a gate"))
 		for st: Dictionary in streets:

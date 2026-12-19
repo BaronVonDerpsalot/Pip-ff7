@@ -3,12 +3,12 @@
 How the district test is built and run. Result figures are on the Linear issue, not here.
 
 ## Run it
-- Scene `scenes/lantern_market_3d.tscn`, script `scripts/lantern_market_3d.gd` (extends the Market Square probe script, so it reuses its toon shader, ink lines and helpers).
+- Scene `scenes/lantern_market_3d.tscn`, script `scripts/lantern_market_3d.gd`. Since THE-178 it is built by the shared builder (`scripts/district_3d.gd`, which extends the Market Square probe script for its toon shader, ink lines and helpers) from the Lantern Market part of `data/districts/wickwater.json`; the district's layout is `tools/district3d/lantern_market_hand.json`. How the builder works: `scene-builder-3d.md`. The same district, joined to the rest of Wickwater, is in `scenes/wickwater_3d.tscn`.
 - Flags after `--`: `--probe` (headless walk with pass/fail), `--build-only` (builds every chunk, prints slow steps), `--fps` (flythrough on the PC, prints average, 1% low, hitches), `--shot=<dir>` (needs a display), `--start=x,z`, `--light=day|golden|dusk`, `--run`.
 - Controls: move actions, right stick for the camera (`camera_left/right/up/down`; Q/E and keypad 4/6 turn, keypad 8/2 tilt), run_toggle, Shift+Tab for light.
 
 ## Layout and sizes
-- Squares A to E and eight streets are constants at the top of the script (metres, x east, z south). Gates: south (Organ Courtyard), north (Committee Hall), east (Bandstand Green).
+- Squares A to E and eight streets are in `tools/district3d/lantern_market_hand.json` (metres, x east, z south); run `tools/district3d/layout.py` after changing it. Gates: south (Organ Courtyard), north (Committee Hall), east (Bandstand Green).
 - Speed is the game's 1.5 Pip-heights a second times Pip's 1.15 m in this scene, 1.73 m/s walking (3.45 running). The probe scene's own 2.9 m/s is a shortcut: don't size from it.
 
 ## Gotchas
@@ -22,7 +22,7 @@ How the district test is built and run. Result figures are on the Linear issue, 
 - The Meshy houses are 30 to 60 thousand triangles each, and each has an ink-line twin, so a square's ring of houses is the likely cost on a GPU: check draw calls and triangles in the PC run first.
 
 ## Round 2 (19 Dec): climb, interiors, barks, camera
-- The climb: from z -48 north the land rises 0.12 m per metre to 12 m (`CLIMB_*`, `_ground_y`). One tilted slab with a paved strip, a flat plateau at the top. Chunk contents are lifted by `_ground_y` after each build step; chunks in `SLOPED` skip their flat ground and bunting. Anything placed with an absolute mesh (bunting) sits at the origin and is skipped by the lift.
+- The climb: from z -48 north the land rises 0.12 m per metre to 12 m (`climb` in the hand file, `_climb_y`). One tilted slab with a paved strip, a flat plateau at the top. Chunk contents are lifted by `_ground_y` after each build step; chunks marked `sloped` skip their flat ground and bunting. Anything placed with an absolute mesh (bunting) sits at the origin and is skipped by the lift.
 - Doors: a marker with `interior` set cuts to an existing painting (`assets/screens/<id>/<id>_bg.jpg`) on Talk, fade out and in; Talk again to leave. Workshop, sweet shop and the moth's nook borrow the toad interior and the two hut interiors until real ones are painted.
 - Barks: one Label3D over the nearest NPC, first line on arrival, Talk scrubs, no auto-cycling.
 - Camera: tilts up in 5 degree steps (to 65) when a house is in the ray, and only then pulls in.
@@ -34,7 +34,7 @@ How the district test is built and run. Result figures are on the Linear issue, 
 
 ## Round 4: finding the painted doors (19 Dec)
 - `_door()` marks each painted-interior door with a violet lit frame, a violet ring, a violet label and a tall translucent light beam (visible to 160 m). Minigame hosts stay gold.
-- We have 8 painted interiors in `assets/screens/*_interior_*`; every one now has a door (`INTERIORS` list). Three in A and B are the tavern-style huts; the five extra ones (shed, ferry hut, beached cabin, drowned cellar, sluice) are borrowed from other regions as placeholders until Lantern Market gets its own.
+- We have 8 painted interiors in `assets/screens/*_interior_*`; every one now has a door (`INTERIORS` list in the script, doors in the hand file). Three in A and B are the tavern-style huts; the five extra ones (shed, ferry hut, beached cabin, drowned cellar, sluice) are borrowed from other regions as placeholders until Lantern Market gets its own.
 - The probe visits each square, checks all 8 doors exist and each stands in the open with a free spot beside it.
 
 ## Story (19 Dec, THE-197)

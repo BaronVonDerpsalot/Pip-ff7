@@ -1,0 +1,165 @@
+{
+	"_note": "Hand placements for the Wickwater 3D world (THE-178, THE-70). layout.py reads the board's scene spec (spec below) plus this file and writes data/districts/wickwater.json. Change places here, never in the output. Metres, x east, z south. Angles in degrees: 0 east, 90 south, -90 north.",
+	"spec": "tools/map_board/specs/wickwater.json",
+	"out": "data/districts/wickwater.json",
+	"title": "Wickwater 3D",
+	"spots_key": "lantern_market",
+	"districts": {
+		"Lantern Market": {
+			"short": "LM",
+			"hand": "tools/district3d/lantern_market_hand.json"
+		},
+		"Organ Courtyard": {
+			"short": "OC",
+			"origin": [
+				0,
+				190
+			],
+			"tail_angles": {
+				"h1": 200,
+				"a1": 150
+			}
+		},
+		"Committee Hall": {
+			"short": "CH",
+			"origin": [
+				0,
+				-222
+			],
+			"y": 12,
+			"tail_angles": {
+				"f1": 180
+			}
+		},
+		"Bandstand Green": {
+			"short": "BG",
+			"origin": [
+				262,
+				-10
+			],
+			"tail_angles": {
+				"b1": 180
+			}
+		},
+		"Reed Row": {
+			"short": "RR",
+			"origin": [
+				235,
+				230
+			]
+		},
+		"Steam Baths": {
+			"short": "SB",
+			"origin": [
+				-20,
+				400
+			]
+		}
+	},
+	"gate_via": {
+		"Organ Courtyard:h1|Committee Hall:f1": [
+			[
+				-150,
+				150
+			],
+			[
+				-150,
+				-222
+			]
+		],
+		"Reed Row:g1|Steam Baths:f1": [
+			[
+				110,
+				345
+			]
+		]
+	},
+	"exits": {
+		"main": {
+			"to": "res://scenes/prologue_overworld.tscn",
+			"label": "Road to the overworld (the way Pip came)"
+		},
+		"second": {
+			"to": "res://scenes/end_card.tscn",
+			"label": "Far road out of Wickwater (to be continued)"
+		}
+	},
+	"interiors": {
+		"Reed Row:a2": "h1_hut_interior_day_01",
+		"Bandstand Green:a2": "r23_d_shed_interior_day_01",
+		"Committee Hall:a2": "h2_sluice_interior_day_01",
+		"Committee Hall:a3": "h1_hut_interior_night_01",
+		"Committee Hall:e1": "r12_d_ferry_hut_interior_day_01",
+		"Steam Baths:a1": "h2_drowned_interior_day_01",
+		"Steam Baths:a2": "h2_beached_interior_day_01",
+		"Steam Baths:a3": "m1_toad_interior_day_01",
+		"Steam Baths:b1": "h1_hut_interior_night_01",
+		"Steam Baths:b2": "h1_hut_interior_day_01"
+	},
+	"extra": {
+		"Organ Courtyard:c": {
+			"drop_shapes": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5
+			],
+			"place": [
+				{
+					"t": "pond",
+					"at": [
+						0,
+						-6
+					],
+					"r": 8.0
+				},
+				{
+					"t": "creature",
+					"path": "bog_organ_asleep/bog_organ_asleep_live.glb",
+					"at": [
+						0,
+						-6
+					],
+					"yaw": 180,
+					"h": 6.0,
+					"block": 0
+				}
+			]
+		},
+		"Reed Row:a1": {
+			"place": [
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/bulratha.png",
+					"at": [
+						2.5,
+						0
+					],
+					"yaw": 180,
+					"h": 1.6,
+					"block": 0.6,
+					"bark": "bark_washing_frog"
+				}
+			]
+		},
+		"Committee Hall:d1": {
+			"place": [
+				{
+					"t": "piece",
+					"path": "town/tree-high-round.glb",
+					"at": [
+						0,
+						-4
+					],
+					"yaw": 0,
+					"h": 16,
+					"block": 2.0,
+					"kit": true
+				}
+			]
+		}
+	}
+}
