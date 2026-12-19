@@ -103,6 +103,9 @@ func _dress_sky() -> void:
 		_env.sky = Sky.new()
 	_env.sky.sky_material = _sky_mat
 	_env.background_mode = Environment.BG_SKY
+	# The clouds move, so Godot would redraw the sky's whole reflection map every frame (about 1 ms on a GTX 1050).
+	# Spread that over several frames instead.
+	_env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 
 
 func _sync_sky() -> void:

@@ -24,18 +24,20 @@ const GROUP_INK := &"ink_hull"
 ##  shadows: sun shadows on. shadow_atlas: sun shadow map size. shadow_dist: multiplier on the sun's shadow distance.
 ##  glow, ssao: Environment effects (ssao only draws in Forward+; Compatibility ignores it).
 ##  lamp_fade: [fade starts, fade length] in metres from the camera for the street lamps' lights (0 = never fade).
-##  stream: multiplier on the districts' load and unload distances. ink: draw the ink outline twins.
+##  stream: multiplier on the districts' load and unload distances. It stays 1 on every tier: whole buildings must not
+##  pop in on any machine (the user, 19 Dec). props: metres beyond which small things (crates, pots, villagers) stop
+##  drawing. ink: draw the ink outline twins.
 ##  lod: the mesh level-of-detail threshold in pixels (bigger switches to simpler meshes sooner; Godot's default is 1).
 ##  mip_bias: added to the texture mip level (sharper at 0, blurrier above: cheaper to sample). far: multiplier on the camera's far plane.
 const TIERS: Array[Dictionary] = [
 	{"msaa": 0, "scale": 0.67, "shadows": true, "shadow_atlas": 1024, "shadow_dist": 0.5, "glow": false, "ssao": false,
-		"lamp_fade": [14.0, 4.0], "stream": 0.6, "ink": false, "mip_bias": 1.0, "far": 0.55, "lod": 6.0},
+		"lamp_fade": [14.0, 4.0], "stream": 1.0, "props": 45.0, "ink": false, "mip_bias": 1.0, "far": 0.55, "lod": 6.0},
 	{"msaa": 1, "scale": 0.8, "shadows": true, "shadow_atlas": 2048, "shadow_dist": 0.6, "glow": false, "ssao": false,
-		"lamp_fade": [22.0, 6.0], "stream": 0.8, "ink": true, "mip_bias": 0.5, "far": 0.75, "lod": 3.0},
+		"lamp_fade": [22.0, 6.0], "stream": 1.0, "props": 60.0, "ink": true, "mip_bias": 0.5, "far": 0.75, "lod": 3.0},
 	{"msaa": 2, "scale": 1.0, "shadows": true, "shadow_atlas": 4096, "shadow_dist": 0.85, "glow": null, "ssao": false,
-		"lamp_fade": [34.0, 8.0], "stream": 1.0, "ink": true, "mip_bias": 0.0, "far": 1.0, "lod": 1.5},
+		"lamp_fade": [34.0, 8.0], "stream": 1.0, "props": null, "ink": true, "mip_bias": 0.0, "far": 1.0, "lod": 1.5},
 	{"msaa": null, "scale": null, "shadows": null, "shadow_atlas": null, "shadow_dist": null, "glow": null, "ssao": null,
-		"lamp_fade": null, "stream": 1.0, "ink": true, "mip_bias": null, "far": null, "lod": null},
+		"lamp_fade": null, "stream": 1.0, "props": null, "ink": true, "mip_bias": null, "far": null, "lod": null},
 ]
 
 static var tier := Tier.MAX
@@ -132,6 +134,13 @@ static func stream_mul() -> float:
 static func routine_tier() -> int:
 	ensure()
 	return 1 if tier <= Tier.MEDIUM else 2
+
+
+## Metres beyond which small things stop drawing; 0 means never.
+static func prop_distance() -> float:
+	ensure()
+	var d: Variant = TIERS[tier]["props"]
+	return float(d) if d != null else 0.0
 
 
 static func ink_outlines() -> bool:
