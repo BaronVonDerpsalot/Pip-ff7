@@ -17,6 +17,11 @@ How a region's 3D world is made from the map board, and how to change it. The La
 - Joins become streets when the two squares are under 55 m apart and nothing is in the way. Gates become streets between districts; longer than 70 m they are country lanes (hedges, trees, lamps, no houses).
 - Overworld roads become exits: a red arch, a bar across the road and a label; Talk there leaves for `exits.<road>.to` in the hand file (Wickwater: main back to the Prologue overworld (`prologue_overworld.tscn`), second to the end card). Pip starts 6 m inside the main road.
 
+## Free CC0 props (THE-198)
+- `assets/props_cc0/polyhaven/` holds 14 Poly Haven models (crates, barrels, buckets, baskets, benches, tables, stools, planters, lanterns), 3 MB in all, licences in `assets/props_cc0/LICENSES.md`. Add more with `python3 -I tools/fetch_polyhaven.py <out dir> <id>...` (1k glTF, one 512 px colour texture; the toon shader reads nothing else). CC0 only.
+- They are off by default. `scenes/lantern_market_3d_cc0.tscn` (or any district scene with `-- --cc0`) dresses Market Square only: goods round each stall (`_cc0_stall`), cc0 clusters instead of the plain barrels (`_cc0_cluster`), and a ring of benches, planters, tables and lanterns (`_cc0_square`). The plain scene is untouched, so the two can be compared.
+- The cloud proxy allows `api.polyhaven.com` and `dl.polyhaven.org`; quaternius.com pages load but the packs are Google Drive FBX, poly.pizza is refused.
+
 ## Walk area and exits (the design call)
 Pip walks where the squares' discs and the streets' capsules are, minus blockers (houses, stalls, props, people, shapes). There is no drawn walk polygon: the layout is the walk area, so it can't drift from what is built. Exits are streets: every way out of a square is a street mouth, and a street that ends at a point is a gate (an arch into the next district) or a region exit. Heights: a square has `y`, a street runs `ya` to `yb`; raised squares stand on a mesa, raised streets on a causeway (a ramp when the ends differ), and a district may carry a climb (the Lantern Market's stair slope).
 
