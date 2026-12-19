@@ -17,7 +17,7 @@ extends Control
 @export var title := "Pip"
 @export var subtitle := ""
 ## Where Start goes.
-@export_file("*.tscn") var start_scene := "res://scenes/screens/marsh.tscn"
+@export_file("*.tscn") var start_scene := "res://scenes/prologue_overworld.tscn"
 @export_file("*.tscn") var credits_scene := "res://scenes/credits.tscn"
 
 const VIEW := Vector2(1920, 1080)

@@ -15,6 +15,7 @@ const END_CARD := "res://scenes/end_card.tscn"
 const REGION_OF := {
 	"m1_": "prologue",
 	"h1_": "wickwater",
+	"wickwater_": "wickwater",  # the 3D region (scenes/wickwater_3d.tscn)
 	"r12_": "tidesend",
 	"h2_": "tidesend",
 	"r23_": "tendwell",
