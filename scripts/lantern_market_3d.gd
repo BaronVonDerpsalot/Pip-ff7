@@ -1246,7 +1246,7 @@ func _fps_flythrough() -> void:
 func _shots() -> void:
 	DirAccess.make_dir_recursive_absolute(_shot_dir)
 	await _wait_ready(["S", "A"], 120.0)
-	var spots := {"A": Vector2(0, 14), "B": Vector2(78, -4), "C": Vector2(-76, 30), "D": Vector2(-50, -56), "E": Vector2(0, -90), "street": Vector2(0, 55)}
+	var spots := {"gate": Vector2(0, 82), "A": Vector2(0, 14), "B": Vector2(78, -32), "C": Vector2(-76, -2), "D": Vector2(-50, -56), "E": Vector2(0, -90), "street": Vector2(0, 55)}
 	for k: String in spots:
 		var p: Vector2 = spots[k]
 		_pip.position = Vector3(p.x, 0, p.y)
