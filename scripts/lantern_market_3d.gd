@@ -16,6 +16,9 @@ const WALK_SPEED := 1.5 * 1.15
 const RUN_SPEED := 3.0 * 1.15
 ## The user asked for a quicker Pip (19 Dec). The districts are sized for scale 1.0, and the probe checks them at 1.0.
 ## Pip's speed lives in the base script's `speed_scale`, which the debug menu's walk speed row edits; this scene starts at 2.0, so walking is the old running speed and running is double the old.
+## The painted interiors we already have (assets/screens/*_interior_*), one door each.
+const INTERIORS := ["h1_hut_interior_day_01", "m1_toad_interior_day_01", "h1_hut_interior_night_01", "r23_d_shed_interior_day_01",
+		"r12_d_ferry_hut_interior_day_01", "h2_beached_interior_day_01", "h2_drowned_interior_day_01", "h2_sluice_interior_day_01"]
 const START_SPEED_SCALE := 2.0
 ## How close Pip must stand to a minigame host to play it.
 const SPOT_RANGE := 3.2
@@ -750,13 +753,49 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "") -> void:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.outline_size = 12
-	l.modulate = Color("ffe9a8") if kind == "quest" else Color("bfe9ff")
+	l.modulate = Color("ffe9a8") if kind == "quest" else (Color("e3c9ff") if kind == "door" else Color("bfe9ff"))
 	l.position = pos + Vector3(0, 2.7, 0)
 	l.visibility_range_end = 14.0
 	add_child(l)
-	var ring := _cyl(1.6, 0.03, _mat(0, Color("ffd36a") if kind == "quest" else Color("7fd0ff"), Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
+	var ring := _cyl(1.6, 0.03, _mat(0, Color("ffd36a") if kind == "quest" else (Color("b98cff") if kind == "door" else Color("7fd0ff")), Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind, "interior": interior})
+
+
+## A painted door (THE-196): a lit violet frame on a violet ring, a bobbing label that shows from across the square and
+## a tall light beam seen from afar, so the doors are easy to find. Minigame hosts are gold, doors are violet.
+## Walk up and press talk to step into the painting (see _cut_interior).
+func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
+	_marker(text, pos, "door", interior)
+	var glow := _mat(0, Color("b98cff"), Color.WHITE, 1.0, 1.0)
+	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
+	for sx in [-0.9, 0.9]:
+		var post := _box(Vector3(0.22, 2.5, 0.22), glow, pos + rot * Vector3(sx, 0, 0), yaw, null, false)
+		post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var lintel := _box(Vector3(2.2, 0.24, 0.26), glow, pos + Vector3(0, 2.4, 0), yaw, null, false)
+	lintel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pane := _box(Vector3(1.58, 2.4, 0.06), _mat(0, Color("2a1d44"), Color("e3c9ff"), 1.0, 0.5), pos + Vector3(0, 0.05, 0), yaw, null, false)
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var beam := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.18
+	cm.bottom_radius = 0.5
+	cm.height = 22.0
+	cm.radial_segments = 10
+	cm.rings = 1
+	beam.mesh = cm
+	var bm := StandardMaterial3D.new()
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.albedo_color = Color(0.72, 0.55, 1.0, 0.28)
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	bm.no_depth_test = false
+	beam.material_override = bm
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = pos + Vector3(0, 11.0, 0)
+	beam.visibility_range_end = 160.0
+	add_child(beam)
+	_dressing_count += 5
 
 
 ## A minigame host (THE-192): a creature on a glowing gold ring with a big bobbing note over it that shows from
@@ -919,16 +958,21 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 				_creature(C + "ox/ox_live.glb", Vector3(9.4, 0, 12.0), 250.0, 1.5, null, Color.WHITE, 0.02)
 				_blockers.append({"c": Vector2(9.4, 12.0), "r": 1.0})
 				_piece(C + "wheelbarrow/wheelbarrow_live.glb", Vector3(-8.5, 0, -3.0), 60.0, 1.3, 0.0, Color.WHITE, 0.025))
-			steps.append(func() -> void: _marker("Sweet shop door", Vector3(-17.0, 0, 13.0), "door", "h1_hut_interior_day_01"))
+			steps.append(func() -> void: _door("Sweet shop door", Vector3(-17.0, 0, 13.0), "h1_hut_interior_day_01", 30.0))
+			steps.append(func() -> void: _door("Storeroom door", Vector3(17.0, 0, 15.0), "r23_d_shed_interior_day_01", -30.0))
+			steps.append(func() -> void: _door("Ferryman's hut door", Vector3(-19.0, 0, -13.0), "r12_d_ferry_hut_interior_day_01", 60.0))
 		"B":
-			steps.append(func() -> void: _marker("Lantern Workshop door", Vector3(c.x - 3.0, 0, c.y - 12.0), "door", "m1_toad_interior_day_01"))
-			steps.append(func() -> void: _marker("Fortune teller's nook, the moth", Vector3(c.x + 6.0, 0, c.y - 11.0), "door", "h1_hut_interior_night_01"))
+			steps.append(func() -> void: _door("Lantern Workshop door", Vector3(c.x - 3.0, 0, c.y - 12.0), "m1_toad_interior_day_01"))
+			steps.append(func() -> void: _door("Fortune teller's nook, the moth", Vector3(c.x + 6.0, 0, c.y - 11.0), "h1_hut_interior_night_01"))
 			steps.append(func() -> void: _marker("Notice board (sign)", Vector3(c.x - 9.0, 0, c.y + 9.0), "sign"))
 		"C":
+			steps.append(func() -> void: _door("Beached cabin door", Vector3(c.x + 10.0, 0, c.y - 8.0), "h2_beached_interior_day_01", -20.0))
+			steps.append(func() -> void: _door("Drowned cellar door", Vector3(c.x - 11.0, 0, c.y + 7.0), "h2_drowned_interior_day_01", 40.0))
 			steps.append(func() -> void: _marker("Mistle's lamp post (npc: Mistle)", Vector3(c.x - 6.0, 0, c.y + 9.0), "quest"))
 			steps.append(func() -> void: _piece(C + "props/hand_cart.glb", Vector3(c.x + 4.0, 0, c.y + 6.0), 30.0, 2.0, 0.0, Color.WHITE, 0.03))
 		"D":
 			steps.append(func() -> void: _awning_maze(c, r, rng.randi()))
+			steps.append(func() -> void: _door("Sluice-keeper's door", Vector3(c.x - 14.0, 0, c.y + 9.0), "h2_sluice_interior_day_01", 30.0))
 			steps.append(func() -> void: _marker("Stall roof: bunting 2 of 6 (pickup)", Vector3(c.x + 5.0, 0, c.y - 4.0), "quest"))
 		"E":
 			steps.append(func() -> void: _marker("Stair Alley: the climb to the Committee Hall", Vector3(c.x, 0, c.y - 6.0), "sign"))
@@ -1450,18 +1494,31 @@ func _probe() -> void:
 		# only chunks currently loaded are in the list; load every chunk once for this check
 		if not found:
 			print("  (marker '%s' not in the loaded chunks; checked below)" % want)
-	for iid in ["h1_hut_interior_day_01", "m1_toad_interior_day_01", "h1_hut_interior_night_01"]:
+	for iid in INTERIORS:
 		_check(load("res://assets/screens/%s/%s_bg.jpg" % [iid, iid]) is Texture2D, "painted interior loads: " + iid)
 	await _cut_interior({"interior": "h1_hut_interior_day_01", "text": "probe"})
 	_check(_interior_open and _int_pic.visible and _int_pic.texture != null, "interior cut: the painting shows and Pip is held")
 	await _leave_interior()
 	_check(not _interior_open and not _int_pic.visible, "interior cut: Talk brings Pip back outside")
-	var ixs := 0
-	for id2: String in _chunks:
-		for m2: Dictionary in _chunks[id2]["markers"]:
-			if m2["interior"] != "":
-				ixs += 1
-	_check(ixs == 3, "three doors lead to painted interiors (%d found)" % ixs)
+	var found: Dictionary = {}
+	var door_free := true
+	for cid in ["A", "B", "C", "D", "E"]:
+		_pip.position = Vector3(SQUARES[cid]["c"].x, 0, SQUARES[cid]["c"].y)
+		await _wait_ready([cid], 60.0)
+		for m3: Dictionary in _chunks[cid]["markers"]:
+			if m3["interior"] == "":
+				continue
+			found[m3["interior"]] = true
+			var dp := Vector2(m3["pos"].x, m3["pos"].z)
+			var open_spot := false
+			for a in 8:
+				if _free(dp + Vector2(2.2, 0).rotated(a * TAU / 8.0)):
+					open_spot = true
+			if not open_spot or not _free(dp):
+				door_free = false
+				print("  door not reachable or inside a blocker: ", m3["text"])
+	_check(found.size() == INTERIORS.size(), "every painted interior has a door (%d of %d found)" % [found.size(), INTERIORS.size()])
+	_check(door_free, "every door stands in the open with a free spot beside it")
 	await _check_spots()
 	print("PROBE per-chunk build cost (headless, so draw calls are not measured here):")
 	var total_ms := 0.0
@@ -1578,7 +1635,7 @@ func _fps_flythrough() -> void:
 func _shots() -> void:
 	DirAccess.make_dir_recursive_absolute(_shot_dir)
 	await _wait_ready(["S", "A"], 120.0)
-	var spots := {"climb": Vector2(0, -78), "top": Vector2(0, -140), "gate": Vector2(0, 82), "A": Vector2(0, 14), "B": Vector2(78, -32), "C": Vector2(-76, -2), "D": Vector2(-50, -56), "E": Vector2(0, -90), "street": Vector2(0, 55)}
+	var spots := {"climb": Vector2(0, -78), "top": Vector2(0, -140), "gate": Vector2(0, 82), "A": Vector2(0, 14), "B": Vector2(78, -32), "C": Vector2(-76, -2), "D": Vector2(-50, -56), "E": Vector2(0, -90), "street": Vector2(0, 55), "door": Vector2(-14, 20), "far": Vector2(0, 0)}
 	for k: String in spots:
 		var p: Vector2 = spots[k]
 		_pip.position = Vector3(p.x, 0, p.y)
