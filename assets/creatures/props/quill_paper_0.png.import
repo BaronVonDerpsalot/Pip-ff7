@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "19185f7b7b320134d7d3924f383b0fdd"
+"md5": "9ff6956b48913a6ab0821af371d18030"
 }
 
 [deps]
@@ -18,9 +18,9 @@ dest_files=["res://.godot/imported/quill_paper_0.png-13bd8810a0c6a5ef22d93a854bb
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -18,9 +18,9 @@ dest_files=["res://.godot/imported/ice_cream_tub_0.png-ec2d0aa5025d7c257c09eab57
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
