@@ -1634,33 +1634,18 @@ func _process(delta: float) -> void:
 		_cam_focus = _cam_focus.lerp(_pip.position + Vector3(0, 1.0, 0), minf(1.0, delta * 7.0)) if _cam_focus != Vector3.INF else _pip.position + Vector3(0, 1.0, 0)
 		var target := _cam_focus
 		var unit := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch))
-		# keep the camera out of houses: pull it in where its ray passes through a house box lower than the eaves
-		# first tilt up over the roofs (to 65 degrees), only then pull in
+		# keep the camera out of houses: pull it in close to Pip where its ray passes through a house box lower than the
+		# eaves (the user prefers this to tilting up over the roofs, 19 Dec)
 		var base_y := _ground_y(target.x, target.z)
 		var pitch_try := _cam_pitch
 		var dist := 17.0
-		var blocked := true
-		while blocked and pitch_try <= deg_to_rad(65.0) + 0.001:
-			var u := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
-			blocked = false
-			var t := 3.0
-			while t <= 17.0:
-				var q := target + u * t
-				if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
-					blocked = true
-					break
-				t += 1.0
-			if blocked:
-				pitch_try += deg_to_rad(5.0)
-		if blocked:
-			pitch_try = deg_to_rad(65.0)
-			var t2 := 3.0
-			while t2 <= 17.0:
-				var q2 := target + Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try)) * t2
-				if q2.y - base_y < 9.5 and _in_house(Vector2(q2.x, q2.z)):
-					dist = maxf(t2 - 1.5, 4.0)
-					break
-				t2 += 1.0
+		var t := 3.0
+		while t <= 17.0:
+			var q := target + unit * t
+			if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
+				dist = maxf(t - 1.5, 4.0)
+				break
+			t += 1.0
 		_cam_pitch_eff = lerpf(_cam_pitch_eff, pitch_try, minf(1.0, delta * 5.0))
 		unit = Vector3(sin(_cam_yaw) * cos(_cam_pitch_eff), sin(_cam_pitch_eff), cos(_cam_yaw) * cos(_cam_pitch_eff))
 		_cam_dist = lerpf(_cam_dist, dist, minf(1.0, delta * 8.0))
