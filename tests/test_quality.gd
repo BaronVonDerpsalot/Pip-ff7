@@ -47,7 +47,9 @@ func test_each_tier_is_no_more_than_the_next() -> void:
 	for i in range(Quality.TIERS.size() - 1):
 		var a: Dictionary = Quality.TIERS[i]
 		var b: Dictionary = Quality.TIERS[i + 1]
-		check(float(a["stream"]) <= float(b["stream"]), "stream grows with tier at %d" % i)
+		check(float(a["stream"]) == 1.0, "tier %d shortens the building load distance (buildings would pop in)" % i)
+		if a["props"] != null and b["props"] != null:
+			check(float(a["props"]) <= float(b["props"]), "prop distance grows with tier at %d" % i)
 		if a["scale"] != null and b["scale"] != null:
 			check(float(a["scale"]) <= float(b["scale"]), "3D scale grows with tier at %d" % i)
 		if a["msaa"] != null and b["msaa"] != null:

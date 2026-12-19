@@ -18,7 +18,9 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 | Ambient occlusion | as scene | off | off | off |
 | Ink outlines (the second mesh) | on | on | on | **off** |
 | Street-lamp lights | all | within 42 m | within 28 m | within 18 m |
-| Districts load out to (of 110 m) | 100% | 100% | 80% | 60% |
+| Districts load out to (of 110 m) | 100% | 100% | 100% | 100% |
+| Small props and villagers drawn out to | all | all | 60 m | 45 m |
+| Ink outlines drawn out to (when on) | 45 m | 45 m | 45 m | none |
 | Camera far plane | as scene | 100% | 75% | 55% |
 | Mesh level of detail (switch-over) | 1 | 1.5 | 3 | 6 |
 | Texture sharpness (mip bias) | 0 | 0 | +0.5 | +1 |

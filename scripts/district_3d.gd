@@ -28,6 +28,13 @@ const UNLOAD_DIST := 145.0
 var load_dist := LOAD_DIST
 var unload_dist := UNLOAD_DIST
 const SLICE_MS := 3.5
+## Far tier (the frame rate fix): buildings and landmarks always draw to the streaming radius, so none pops in; only
+## ink lines (FAR_INK_M) stop drawing with distance, and on the Low and Medium graphics tiers small things under
+## SMALL_M do too (Quality.prop_distance). `--no-fartier` keeps all.
+const SMALL_M := 2.2
+var _prop_end := 0.0
+const FAR_INK_M := 45.0
+var far_tier := not OS.get_cmdline_user_args().has("--no-fartier")
 const BARKS_PATH := "res://data/lantern_market/barks.json"
 const H := "res://assets/houses/wickwater/"
 const TT := "res://assets/town3d/"
@@ -601,6 +608,16 @@ func _update_stream(force := false) -> void:
 		_build_next.call_deferred()
 
 
+## The graphics tier can change while playing (debug menu): dress the built chunks for the new prop distance.
+func _sync_far_tier() -> void:
+	if not far_tier or _prop_end == Quality.prop_distance():
+		return
+	_prop_end = Quality.prop_distance()
+	for ch: Dictionary in _chunks.values():
+		if ch["state"] == "ready":
+			_set_far_tier(ch["node"], true)
+
+
 func _unload(id: String) -> void:
 	var ch: Dictionary = _chunks[id]
 	if ch["node"] != null:
@@ -729,11 +746,42 @@ func _build_next() -> void:
 	var meshes := node.find_children("*", "MeshInstance3D", true, false).size()
 	ch["stats"] = {"ms": (Time.get_ticks_usec() - t_start) / 1000.0, "frames": frames, "nodes": _count_nodes(node), "meshes": meshes,
 		"npcs": _chunk_npc_list.size(), "blockers": _blockers.size(), "steps": steps.size()}
+	if far_tier:
+		_prop_end = Quality.prop_distance()
+		_set_far_tier(node, true)
 	ch["state"] = "ready"
 	_refresh_active()
 	_building = false
 	if not _queue.is_empty():
 		_build_next.call_deferred()
+
+
+## Draw distances for one chunk's meshes (on), or unlimited again (off). Whole top-level objects are sized, so a
+## house keeps its small parts; only what is under SMALL_M in every direction counts as a prop.
+func _set_far_tier(chunk: Node3D, on: bool) -> void:
+	for top in chunk.get_children():
+		var meshes: Array[Node] = top.find_children("*", "MeshInstance3D", true, false)
+		if top is MeshInstance3D:
+			meshes.append(top)
+		var box := AABB()
+		var first := true
+		for n in meshes:
+			var mi := n as MeshInstance3D
+			if mi.mesh == null:
+				continue
+			var b := mi.global_transform * mi.get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		var small := not first and box.get_longest_axis_size() < SMALL_M
+		for n in meshes:
+			var mi := n as MeshInstance3D
+			var mat := mi.material_override as ShaderMaterial
+			var end := 0.0
+			if on and small:
+				end = _prop_end
+			if on and mat != null and mat.shader == HULL:
+				end = FAR_INK_M
+			mi.visibility_range_end = end
 
 
 func _count_nodes(n: Node) -> int:
@@ -1716,6 +1764,7 @@ func _process(delta: float) -> void:
 	if _stream_timer > 0.2:
 		_stream_timer = 0.0
 		_update_stream()
+		_sync_far_tier()
 		_update_hud()
 		if not _interior_open and not _int_busy:
 			_story.check_triggers(Vector2(_pip.position.x, _pip.position.z))
