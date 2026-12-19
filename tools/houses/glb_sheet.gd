@@ -7,7 +7,7 @@ func _init() -> void:
 	var cell := Vector2i(520, 620)
 	var sheet := Image.create(cell.x * files.size(), cell.y, false, Image.FORMAT_RGBA8)
 	for i in files.size():
-		var vp := SubViewport.new(); vp.size = cell; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; root.add_child(vp)
+		var vp := SubViewport.new(); vp.size = cell; vp.own_world_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; root.add_child(vp)
 		var env := Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color(0.55, 0.62, 0.7)
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.7, 0.7, 0.7)
 		var we := WorldEnvironment.new(); we.environment = env; vp.add_child(we)
