@@ -18,3 +18,5 @@ How the district test is built and run. Result figures are on the Linear issue, 
 - Chunks are built in 3.5 ms slices, but one step (a house or a creature) can run 25 ms even warmed.
 - Probe, headless: about 15 minutes of wall time for all three routes. Use `--build-only` for a quick check.
 - Chunk children are collected by child-count before and after each step, because the base helpers all `add_child` onto the root.
+- Three or four single steps (the first stalls with a frog) take about 25 ms in the headless container whatever is warmed, and idle they take 1 ms. Cause not found. Judge hitches from `--fps` on the PC.
+- The Meshy houses are 30 to 60 thousand triangles each, and each has an ink-line twin, so a square's ring of houses is the likely cost on a GPU: check draw calls and triangles in the PC run first.
