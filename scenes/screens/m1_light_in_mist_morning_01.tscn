@@ -315,7 +315,7 @@ to_entry = &"top_85"
 color = Color(0.2, 0.5, 1, 0.4)
 polygon = PackedVector2Array(886, 433, 1019, 433, 1019, 489, 886, 489)
 script = ExtResource("8_exit")
-to_screen = "res://scenes/end_card.tscn"
+to_screen = "res://scenes/prologue_overworld.tscn"
 to_entry = &""
 
 [node name="Entries" type="Node2D" parent="."]
