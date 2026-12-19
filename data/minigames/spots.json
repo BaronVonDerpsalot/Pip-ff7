@@ -16,17 +16,17 @@
 		"mushroom_stack": {"scene": "res://scenes/rhythm/mushroom_stack.tscn", "title": "Mushroom stacking", "dimension": "2d"}
 	},
 	"spots": [
-		{"id": "lily_duet", "minigame": "frog_duet", "screen": "m1_lilypad_pool_morning_01", "at": [921, 897], "creature": "frog", "skin": "croaksworth.png", "height_factor": 0.85},
-		{"id": "mist_snake", "minigame": "mushroom_snake", "screen": "m1_light_in_mist_morning_01", "at": [939, 753], "creature": "firefly", "height_factor": 0.6},
-		{"id": "bandstand_band", "minigame": "band_awake", "screen": "h1_bandstand_day_01", "at": [842, 810], "creature": "frog", "skin": "spawnbury.png", "height_factor": 0.85},
-		{"id": "games_choir", "minigame": "tune_choir", "screen": "h1_festival_games_dusk_01", "at": [864, 785], "creature": "frog", "skin": "bulratha.png", "height_factor": 0.85},
-		{"id": "jetty_skimming", "minigame": "stone_skimming", "screen": "h1_back_jetty_dusk_01", "at": [897, 728], "creature": "donkey", "height_factor": 0.9},
-		{"id": "boardwalk_flight", "minigame": "fart_flight", "screen": "h1_marsh_edge_boardwalk_day_01", "at": [898, 823], "creature": "beetle", "height_factor": 0.6},
-		{"id": "signs_sudoku", "minigame": "symbol_sudoku", "screen": "h1_quiet_signs_day_01", "at": [960, 766], "creature": "badger", "height_factor": 0.8},
-		{"id": "courtyard_platformer", "minigame": "pip_platformer", "screen": "h1_courtyard_south_afternoon_01", "at": [918, 879], "creature": "beetle", "height_factor": 0.6},
-		{"id": "festival_dance", "minigame": "dance_off", "screen": "h1_festival_dusk_01", "at": [949, 931], "creature": "frog", "skin": "toad_grump.png", "height_factor": 0.85},
-		{"id": "homes_conductor", "minigame": "frog_choir", "screen": "h1_frog_homes_day_01", "at": [890, 864], "creature": "frog", "skin": "bulratha.png", "height_factor": 0.85},
-		{"id": "pond_lullaby", "minigame": "lullaby", "screen": "h1_hyp_pond_edge_night_01", "at": [949, 860], "creature": "firefly", "height_factor": 0.6},
-		{"id": "market_stack", "minigame": "mushroom_stack", "screen": "h1_market_day_01", "at": [906, 857], "creature": "badger", "height_factor": 0.8}
+		{"id": "lily_duet", "minigame": "frog_duet", "screen": "m1_lilypad_pool_morning_01", "at": [921, 897], "creature": "frog", "skin": "croaksworth.png", "height_factor": 0.85, "lantern_market": [-11, 7]},
+		{"id": "mist_snake", "minigame": "mushroom_snake", "screen": "m1_light_in_mist_morning_01", "at": [939, 753], "creature": "firefly", "height_factor": 0.6, "lantern_market": [-4, 12]},
+		{"id": "bandstand_band", "minigame": "band_awake", "screen": "h1_bandstand_day_01", "at": [842, 810], "creature": "frog", "skin": "spawnbury.png", "height_factor": 0.85, "lantern_market": [7, -12]},
+		{"id": "games_choir", "minigame": "tune_choir", "screen": "h1_festival_games_dusk_01", "at": [864, 785], "creature": "frog", "skin": "bulratha.png", "height_factor": 0.85, "lantern_market": [-6, -92]},
+		{"id": "jetty_skimming", "minigame": "stone_skimming", "screen": "h1_back_jetty_dusk_01", "at": [897, 728], "creature": "donkey", "height_factor": 0.9, "lantern_market": [78, -12]},
+		{"id": "boardwalk_flight", "minigame": "fart_flight", "screen": "h1_marsh_edge_boardwalk_day_01", "at": [898, 823], "creature": "beetle", "height_factor": 0.6, "lantern_market": [-85, 8]},
+		{"id": "signs_sudoku", "minigame": "symbol_sudoku", "screen": "h1_quiet_signs_day_01", "at": [960, 766], "creature": "badger", "height_factor": 0.8, "lantern_market": [-50, -68]},
+		{"id": "courtyard_platformer", "minigame": "pip_platformer", "screen": "h1_courtyard_south_afternoon_01", "at": [918, 879], "creature": "beetle", "height_factor": 0.6, "lantern_market": [-68, 8]},
+		{"id": "festival_dance", "minigame": "dance_off", "screen": "h1_festival_dusk_01", "at": [949, 931], "creature": "frog", "skin": "toad_grump.png", "height_factor": 0.85, "lantern_market": [-66, 16]},
+		{"id": "homes_conductor", "minigame": "frog_choir", "screen": "h1_frog_homes_day_01", "at": [890, 864], "creature": "frog", "skin": "bulratha.png", "height_factor": 0.85, "lantern_market": [7, -92]},
+		{"id": "pond_lullaby", "minigame": "lullaby", "screen": "h1_hyp_pond_edge_night_01", "at": [949, 860], "creature": "firefly", "height_factor": 0.6, "lantern_market": [-44, -76]},
+		{"id": "market_stack", "minigame": "mushroom_stack", "screen": "h1_market_day_01", "at": [906, 857], "creature": "badger", "height_factor": 0.8, "lantern_market": [88, -18]}
 	]
 }

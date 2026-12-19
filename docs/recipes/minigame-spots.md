@@ -11,6 +11,9 @@ Every minigame is started by a creature standing in the world (THE-192, DECISION
 - `MinigameLink` remembers the screen and Pip's spot, fades (`ScreenChanger.go`) to the minigame's own scene, which runs exactly as it does standalone, and keeps a layer on the root with a "Hold Esc / B to leave" hint. Holding `ui_cancel` for 0.7 s, or the rhythm games' tap (`RhythmStage`), calls `MinigameLink.leave`, which fades back; `Screen._arrive` puts Pip back via `MinigameLink.take_return`. Nothing is saved on the way.
 - A played game sets the flag `played_<minigame id>` (GameState).
 
+## In the 3D Lantern Market district
+Each spot in `spots.json` also has `lantern_market: [x, z]` (metres). `scripts/lantern_market_3d.gd` drops the creature on a gold ring under a big bobbing "note title note" label (visible from 40 m), and when Pip is within 3.2 m the HUD says "Press Space or Enter (pad A) to play: <title>". `talk` calls `MinigameLink.start_game`, which returns to the district with Pip where he stood. Probe: `godot --headless --path . res://scenes/lantern_market_3d.tscn -- --spots` (about 2 min; the `material is null` error from the minigame under headless is the dummy renderer).
+
 ## Gotchas
 - A minigame that changes scene itself must call `MinigameLink.leave()` when `MinigameLink.active()`, as `RhythmStage` does, or it strands the player in the menu. No other game changes scene.
 - Spots stand on screens that exist but may be gated by `release.json`; the editor ignores the gate, so they can all be probed.
