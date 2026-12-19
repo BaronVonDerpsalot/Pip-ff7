@@ -605,6 +605,33 @@ func _district_rows() -> Array[Dictionary]:
 		rows.append(_pick("Time of day", "The light preset: day, golden hour, dusk or night, with the lamps coming on (also on the pad's L2 or Shift+Tab).", names,
 				func() -> int: return names.find(scene.get("_light_name")),
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
+	rows.append_array(_fairy_rows(scene))
+	return rows
+
+
+## Christmas fairy lights (scripts/fairy_lights.gd), which show only at night.
+func _fairy_rows(scene: Node) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var fl: Variant = scene.get("_fairy")
+	if not fl is FairyLights:
+		return rows
+	var f := fl as FairyLights
+	rows.append(_header("Christmas lights (night only)"))
+	rows.append(_slider("Colour on Pip", "How strongly the fairy lights and lamps colour Pip as he walks under them. 0 is off.",
+			func() -> float: return f.pip_tint,
+			func(v: float) -> void: f.pip_tint = v, 0.0, 3.0, 0.1))
+	rows.append(_slider("Colour chase", "How much the colours take turns: 0 all steady, 1 one colour at a time.",
+			func() -> float: return f.chase,
+			func(v: float) -> void: f.chase = v, 0.0, 1.0, 0.05))
+	rows.append(_slider("Chase time (s)", "Seconds for the chase to go round all five colours.",
+			func() -> float: return f.chase_period,
+			func(v: float) -> void: f.chase_period = v, 1.0, 20.0, 0.5))
+	rows.append(_toggle("Pools on the ground", "Soft coloured pools under the strings (painted on, not real light, almost free).",
+			func() -> bool: return f.pools,
+			func(v: bool) -> void: f.set_pools(v)))
+	rows.append(_toggle("Real lights (costly)", "One real coloured light per span, lighting walls and ground. The costly option: watch the FPS.",
+			func() -> bool: return f.real_lights,
+			func(v: bool) -> void: f.set_real_lights(v)))
 	return rows
 
 

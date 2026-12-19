@@ -7,7 +7,7 @@ extends "res://scripts/district_3d.gd"
 ## streets, three gates (south: Organ Courtyard, north: Committee Hall, east: Bandstand Green).
 ##
 ## Flags after `--`: --probe (headless pass/fail walk), --build-only (builds every chunk, prints slow steps), --spots, --story,
-## --fps (flythrough on the PC), --shot=<dir> (needs a display), --start=x,z, --light=day|golden|dusk, --run.
+## --fps (flythrough on the PC), --night-probe (fairy lights: checks, frame cost, shots with --shot=<dir>), --shot=<dir> (needs a display), --start=x,z, --light=day|golden|dusk, --run.
 
 ## The painted interiors we already have (assets/screens/*_interior_*), one door each.
 const INTERIORS := ["h1_hut_interior_day_01", "m1_toad_interior_day_01", "h1_hut_interior_night_01", "r23_d_shed_interior_day_01",
@@ -40,6 +40,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_probe.call_deferred()
 	elif args.has("--fps"):
 		_fps_flythrough.call_deferred()
+	elif args.has("--night-probe"):
+		_night_probe.call_deferred()
 	elif _shot_dir != "":
 		_shots.call_deferred()
 
@@ -327,3 +329,149 @@ func _story_click() -> void:
 		Input.parse_input_event(ev)
 		await get_tree().process_frame
 	await get_tree().create_timer(0.25).timeout
+
+
+## Night and fairy lights probe (prototype): the strings build and only show at night, Pip gets their light only at
+## night, and what each part costs. Prints PROBE_NIGHT lines; with --shot=<dir> (needs a display) it saves pictures.
+## Timings in the cloud are software rendering: compare the rows with each other, not with the PC.
+func _night_probe() -> void:
+	var fails: Array[String] = []
+	_cam_follow = true
+	_skip_story_triggers()
+	await _wait_ready(["S", "A"], 180.0)
+	if _fairy == null:
+		print("PROBE_NIGHT FAIL no fairy lights")
+		get_tree().quit()
+		return
+	var st := _fairy.stats()
+	print("PROBE_NIGHT built ", st)
+	if int(st["strings"]) == 0 or int(st["bulbs"]) == 0:
+		fails.append("no strings built")
+	# Pip under the middle of the first string in Market Square
+	var target := Vector3.ZERO
+	var best := INF
+	for s: Dictionary in _fairy._strings:
+		var b: PackedVector3Array = s["bulbs"]
+		if b.size() < 10:
+			continue
+		var q := b[b.size() / 6] + (s["node"] as Node3D).global_position
+		var d := Vector2(q.x, q.z).distance_to(squares["A"]["c"])
+		if d < best:
+			best = d
+			target = q
+	# Pip a step inside the square from the string, the camera further in, looking out at him and the string
+	var ac: Vector2 = squares["A"]["c"]
+	var out := (Vector2(target.x, target.z) - ac).normalized()
+	var at := Vector2(target.x, target.z) - out * 0.4
+	_pip.position = Vector3(at.x, _ground_y(at.x, at.y), at.y)
+	_cam_pitch = deg_to_rad(16.0)
+	_cam_yaw = atan2(-out.x, -out.y)
+	_pip.rotation.y = _cam_yaw  # facing the camera
+	_apply_light("day")
+	await _settle(30)
+	var day_count := _pip_point_count()
+	if day_count != 0:
+		fails.append("Pip lit by fairy lights by day (%d)" % day_count)
+	if (_fairy._strings[0]["node"] as Node3D).visible:
+		fails.append("strings show by day")
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var rows := {}
+	rows["day"] = await _cost(120)
+	_apply_light("night")
+	_fairy.set_pools(false)
+	_fairy.pip_tint = 0.0
+	for s: Dictionary in _fairy._strings:
+		(s["node"] as Node3D).visible = false
+	rows["night, no fairy lights"] = await _cost(120)
+	_fairy.set_night(true)
+	rows["night + bulbs"] = await _cost(120)
+	_fairy.pip_tint = 1.0
+	rows["night + bulbs + Pip tint"] = await _cost(120)
+	_fairy.set_pools(true)
+	rows["night + bulbs + Pip tint + pools"] = await _cost(120)
+	var night_count := _pip_point_count()
+	if night_count == 0:
+		fails.append("Pip gets no fairy light at night")
+	_fairy.set_real_lights(true)
+	rows["all + real lights (%d)" % int(_fairy.stats()["real_lights"])] = await _cost(120)
+	_fairy.set_real_lights(false)
+	for k: String in rows:
+		var r: Dictionary = rows[k]
+		print("PROBE_NIGHT cost %-42s cpu %.2f ms  gpu %.2f ms  frame %.2f ms  draws %d  lights in view %d" % [k, r["cpu"], r["gpu"], r["frame"], r["draws"], r["lights"]])
+	print("PROBE_NIGHT Pip lights at night %d (day %d)" % [night_count, day_count])
+	if _shot_dir != "":
+		DirAccess.make_dir_recursive_absolute(_shot_dir)
+		await _night_shot("day", "day")
+		await _night_shot("night", "night")
+		_cam_follow = false
+		for i in 5:
+			_fairy._t = i * _fairy.chase_period / 5.0
+			await _night_shot("night", "close_chase%d" % i, true)
+		_fairy._t = 0.0
+		_fairy.pip_tint = 0.0
+		await _night_shot("night", "close_no_pip_tint", true)
+		_fairy.pip_tint = 1.0
+		_fairy.set_real_lights(true)
+		await _night_shot("night", "close_real_lights", true)
+		_fairy.set_real_lights(false)
+		await _night_shot("day", "close_day", true)
+		_cam_follow = true
+		_cam_pitch = deg_to_rad(34.0)
+		_cam_dist = 26.0
+		_pip.position = Vector3(float(squares["A"]["c"].x), 0, float(squares["A"]["c"].y) + 6.0)
+		await _night_shot("night", "night_square_wide")
+	print("PROBE_NIGHT RESULT ", "PASS" if fails.is_empty() else "FAIL " + ", ".join(fails))
+	get_tree().quit()
+
+
+func _pip_point_count() -> int:
+	var n := 0
+	for m in _fairy._pip_mats:
+		n = maxi(n, int(m.get_shader_parameter("point_count")))
+	return n
+
+
+func _settle(frames: int) -> void:
+	for i in frames:
+		await get_tree().process_frame
+
+
+func _cost(frames: int) -> Dictionary:
+	await _settle(20)
+	var vp := get_viewport().get_viewport_rid()
+	var cpu := 0.0
+	var gpu := 0.0
+	var t0 := Time.get_ticks_usec()
+	for i in frames:
+		await RenderingServer.frame_post_draw
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp)
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+	var frame := (Time.get_ticks_usec() - t0) / 1000.0 / frames
+	return {"cpu": cpu / frames, "gpu": gpu / frames, "frame": frame,
+		"draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		"lights": _lights_in_view()}
+
+
+func _lights_in_view() -> int:
+	var n := 0
+	for om: OmniLight3D in find_children("*", "OmniLight3D", true, false):
+		if om.is_visible_in_tree() and om.global_position.distance_to(_pip.global_position) < 40.0:
+			n += 1
+	return n
+
+
+func _night_shot(light: String, file: String, close := false) -> void:
+	if _light_name != light:
+		_apply_light(light)
+	var keep := _fairy._t
+	if close:
+		var look := _pip.position + Vector3(0, 0.7, 0)
+		_cam.fov = 40.0
+		_cam.look_at_from_position(look + Vector3(sin(_cam_yaw), 0.22, cos(_cam_yaw)).normalized() * 5.2, look + Vector3(0, 0.35, 0), Vector3.UP)
+	await _settle(40)
+	_fairy._t = keep
+	_fairy._process(0.0)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join(file + ".png"))
+	print("SHOT ", file)
