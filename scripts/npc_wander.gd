@@ -119,6 +119,10 @@ func _pick_target(host: Node, n: Dictionary, w: Dictionary, here: Vector2) -> vo
 	var rng: RandomNumberGenerator = w["rng"]
 	var home: Vector2 = w["home"]
 	var r: float = w["radius"]
+	if not bool(host.call("_npc_free", here, w["blocker"])):
+		# a neighbouring chunk built a blocker over this spot after the NPC was placed: stay put, don't walk deeper in
+		w["ok"] = false
+		return
 	for _try in 6:
 		var a := rng.randf() * TAU
 		var cand := home + Vector2(cos(a), sin(a)) * r * sqrt(rng.randf_range(0.15, 1.0))
