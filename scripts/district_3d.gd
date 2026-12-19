@@ -23,8 +23,10 @@ const RUN_SPEED := 3.0 * 1.15
 const START_SPEED_SCALE := 2.0
 ## How close Pip must stand to a minigame host to play it.
 const SPOT_RANGE := 3.2
-const LOAD_DIST := 60.0
-const UNLOAD_DIST := 85.0
+const LOAD_DIST := 110.0
+const UNLOAD_DIST := 145.0
+var load_dist := LOAD_DIST
+var unload_dist := UNLOAD_DIST
 const SLICE_MS := 3.5
 const BARKS_PATH := "res://data/lantern_market/barks.json"
 const H := "res://assets/houses/wickwater/"
@@ -585,11 +587,11 @@ func _update_stream(force := false) -> void:
 		var d := _def_dist(def, pp)
 		var ch: Dictionary = _chunks.get(id, {})
 		var st: String = ch.get("state", "none")
-		if st == "none" and d < LOAD_DIST:
+		if st == "none" and d < load_dist:
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > UNLOAD_DIST:
+		elif (st == "ready") and d > unload_dist:
 			_unload(id)
 	_queue.sort_custom(func(a: String, b: String) -> bool: return _def_dist(_chunks[a]["def"], pp) < _def_dist(_chunks[b]["def"], pp))
 	if not _building and not _queue.is_empty():
@@ -1697,33 +1699,18 @@ func _process(delta: float) -> void:
 		_cam_focus = _cam_focus.lerp(_pip.position + Vector3(0, 1.0, 0), minf(1.0, delta * 7.0)) if _cam_focus != Vector3.INF else _pip.position + Vector3(0, 1.0, 0)
 		var target := _cam_focus
 		var unit := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch))
-		# keep the camera out of houses: pull it in where its ray passes through a house box lower than the eaves
-		# first tilt up over the roofs (to 65 degrees), only then pull in
+		# keep the camera out of houses: pull it in close to Pip where its ray passes through a house box lower than the
+		# eaves (the user prefers this to tilting up over the roofs, 19 Dec)
 		var base_y := _ground_y(target.x, target.z)
 		var pitch_try := _cam_pitch
 		var dist := 17.0
-		var blocked := true
-		while blocked and pitch_try <= deg_to_rad(65.0) + 0.001:
-			var u := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
-			blocked = false
-			var t := 3.0
-			while t <= 17.0:
-				var q := target + u * t
-				if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
-					blocked = true
-					break
-				t += 1.0
-			if blocked:
-				pitch_try += deg_to_rad(5.0)
-		if blocked:
-			pitch_try = deg_to_rad(65.0)
-			var t2 := 3.0
-			while t2 <= 17.0:
-				var q2 := target + Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try)) * t2
-				if q2.y - base_y < 9.5 and _in_house(Vector2(q2.x, q2.z)):
-					dist = maxf(t2 - 1.5, 4.0)
-					break
-				t2 += 1.0
+		var t := 3.0
+		while t <= 17.0:
+			var q := target + unit * t
+			if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
+				dist = maxf(t - 1.5, 4.0)
+				break
+			t += 1.0
 		_cam_pitch_eff = lerpf(_cam_pitch_eff, pitch_try, minf(1.0, delta * 5.0))
 		unit = Vector3(sin(_cam_yaw) * cos(_cam_pitch_eff), sin(_cam_pitch_eff), cos(_cam_yaw) * cos(_cam_pitch_eff))
 		_cam_dist = lerpf(_cam_dist, dist, minf(1.0, delta * 8.0))
@@ -1734,6 +1721,52 @@ func _process(delta: float) -> void:
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
 		_cam.look_at(target, Vector3.UP)
 	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
+
+
+## --residency (headless): what the streaming radius costs. For each radius, stand Pip where the most chunks are in range,
+## build them all and print chunks, nodes, static memory and build time.
+func _residency_probe() -> void:
+	var results: Array[String] = []
+	for radius: float in [60.0, 100.0, 130.0, 160.0, 200.0]:
+		stream_frozen = false
+		load_dist = 9999.0
+		unload_dist = 99999.0
+		for id: String in _chunks.keys():
+			_unload(id)
+		_queue.clear()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var base_mem := Performance.get_monitor(Performance.MEMORY_STATIC)
+		var base_nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		var best := Vector2.ZERO
+		var best_n := -1
+		for def in _defs():
+			if def["kind"] != "square":
+				continue
+			var n := 0
+			for d2 in _defs():
+				if _def_dist(d2, def["c"]) < radius:
+					n += 1
+			if n > best_n:
+				best_n = n
+				best = def["c"]
+		load_dist = radius
+		unload_dist = radius + 35.0
+		_pip.position = Vector3(best.x, 0, best.y)
+		var t0 := Time.get_ticks_msec()
+		_update_stream()
+		var want: Array[String] = []
+		for def in _defs():
+			if _def_dist(def, best) < radius:
+				want.append(String(def["id"]))
+		var ok := await _wait_ready(want, 300.0)
+		var ms := Time.get_ticks_msec() - t0
+		var line := "RESIDENCY radius %3.0f m at (%.0f, %.0f): %d chunks %s, %d nodes, +%.0f MB static, %d ms to build all (slices of %.1f ms), longest slice %.1f ms" % [
+				radius, best.x, best.y, want.size(), "ready" if ok else "NOT READY", int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - base_nodes,
+				(Performance.get_monitor(Performance.MEMORY_STATIC) - base_mem) / 1048576.0, ms, SLICE_MS, _fx_max_slice_ms]
+		print(line)
+		results.append(line)
+	get_tree().quit()
 
 
 ## The nearest minigame host within reach, or {}.
