@@ -31,6 +31,8 @@ const H := "res://assets/houses/wickwater/"
 const TT := "res://assets/town3d/"
 const FW := "res://assets/fancy_world/"
 const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb"]
+## Free CC0 props (Poly Haven), only placed when `cc0_props` is on (flag `--cc0`, or the scene lantern_market_3d_cc0.tscn). THE-198.
+const PH := "res://assets/props_cc0/polyhaven/"
 const SKINS := ["bulratha", "croaksworth", "spawnbury", "toad_grump"]
 ## The door side of a house model, in degrees added to "face the centre" (checked by screenshot).
 const HOUSE_YAW_OFFSET := 0.0
@@ -44,6 +46,8 @@ const CAUSEWAY_PAD := 10.0
 
 ## The layout file and, to build a single district of a region, its name.
 var layout_path := ""
+## Dress Market Square with the CC0 props (assets/props_cc0, licences in assets/props_cc0/LICENSES.md). Off by default.
+var cc0_props := false
 var district_only := ""
 ## The layout, as the debug menu and probes read it: square id -> {c: Vector2, r, name, ...}; streets with `a`, `b`
 ## (Vector2 ends on the square rims) and, for gates and exits, `gate` (the point) and `gate_name`.
@@ -132,6 +136,8 @@ func _ready() -> void:
 			_shot_dir = a.trim_prefix("--shot=")
 		elif a == "--run":
 			_run = true
+		elif a == "--cc0":
+			cc0_props = true
 	if Engine.has_meta("spots_phase"):
 		_phase2.call_deferred(start)
 	_preload_models()
@@ -924,6 +930,8 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 		var wp := pos + rot * Vector3(-0.55 + 1.1 * k, 1.0, 0.45)
 		_piece(C + "props/%s.glb" % goods[(goods_idx + k) % goods.size()], wp, yaw + _rng.randf_range(-20, 20), 0.0, 0.5, Color.WHITE, 0.02)
 	_blockers.append({"c": p, "r": 1.45})
+	if cc0_props:
+		_cc0_stall(pos, yaw, goods_idx)
 	var behind := pos + rot * Vector3(0, 0, -0.55)
 	_frog(behind, yaw, 1.3, goods_idx)
 	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
@@ -1114,6 +1122,74 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 
 ## Per-square dressing: stalls and quest spots on the rim, barrels, strollers, minigame hosts, then the square's own
 ## placements from the layout (doors, markers, creatures, props, the board's shapes).
+# --- CC0 props (Poly Haven), Market Square only, behind `cc0_props` -------------------------------------------------
+
+## One CC0 prop standing on the ground. Fitted by height (or width when `h` is 0); `blocker` is a radius, 0 for none.
+func _cc0(id: String, p: Vector2, yaw: float, h: float, blocker := 0.0, w := 0.0, tint := Color(1.0, 0.97, 0.92)) -> void:
+	_piece(PH + "%s/%s.gltf" % [id, id], Vector3(p.x, 0, p.y), yaw, w, h, tint, 0.025)
+	if blocker > 0.0:
+		_blockers.append({"c": p, "r": blocker})
+	_dressing_count += 1
+
+
+## Goods round a stall: a crate and a basket at one side, a bucket at the other, a jug on the counter.
+func _cc0_stall(pos: Vector3, yaw: float, idx: int) -> void:
+	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
+	var side := 1.0 if idx % 2 == 0 else -1.0
+	var crate := pos + rot * Vector3(side * 1.75, 0, 0.1)
+	var basket := pos + rot * Vector3(side * 1.75, 0, 0.95)
+	var bucket := pos + rot * Vector3(-side * 1.75, 0, 0.5)
+	_cc0("wooden_crate_01" if idx % 2 == 0 else "wooden_crate_02", Vector2(crate.x, crate.z), yaw + 8.0, 0.55, 0.5)
+	_cc0("wicker_basket_02", Vector2(basket.x, basket.z), yaw, 0.4)
+	_cc0("wooden_bucket_01", Vector2(bucket.x, bucket.z), yaw, 0.42, 0.35)
+	var jug := pos + rot * Vector3(0.0, 1.0, 0.7)
+	_piece(PH + "jug_01/jug_01.gltf", jug, yaw, 0.0, 0.3, Color(1.0, 0.97, 0.92), 0.02)
+
+
+## A barrel, crate, bucket and basket cluster in place of the plain barrels.
+func _cc0_cluster(p: Vector2, rng: RandomNumberGenerator) -> void:
+	var names := ["wine_barrel_01", "wooden_crate_01", "wooden_crate_02", "wooden_bucket_01", "wicker_basket_02", "wine_barrel_01"]
+	var heights := {"wine_barrel_01": 1.0, "wooden_crate_01": 0.6, "wooden_crate_02": 0.55, "wooden_bucket_01": 0.45, "wicker_basket_02": 0.45}
+	for i in rng.randi_range(2, 4):
+		var q := p + Vector2(rng.randf_range(-1.1, 1.1), rng.randf_range(-1.1, 1.1))
+		var nm: String = names[rng.randi() % names.size()]
+		_cc0(nm, q, rng.randf() * 360.0, float(heights[nm]), 0.55)
+
+
+## Benches, stools, planter boxes, clay pots and lanterns round the square, clear of the streets.
+func _cc0_square(steps: Array[Callable], c: Vector2, r: float, dirs: Array[float], rng: RandomNumberGenerator) -> void:
+	var n := 12
+	for i in n:
+		var a := TAU * (i + 0.5) / n
+		var blocked := false
+		for da: float in dirs:
+			if absf(angle_difference(a, da)) < 0.3:
+				blocked = true
+		if blocked:
+			continue
+		var dir := Vector2(cos(a), sin(a))
+		var yaw := rad_to_deg(atan2(-dir.x, -dir.y))  # faces the middle
+		var kind := i % 4
+		var at := c + dir * (r - 0.9)
+		steps.append(func() -> void: _cc0_spot(kind, at, dir, yaw))
+
+
+func _cc0_spot(kind: int, at: Vector2, dir: Vector2, yaw: float) -> void:
+	var side := Vector2(-dir.y, dir.x)
+	if kind == 0:
+		_cc0("painted_wooden_bench", at, yaw, 0.0, 0.9, 1.7)
+	elif kind == 1:
+		_cc0("planter_box_01", at, yaw, 0.0, 0.8, 1.5)
+		_cc0("planter_pot_clay", at - dir * 1.2, yaw, 0.7, 0.4)
+	elif kind == 2:
+		_cc0("painted_wooden_table", at, yaw, 0.75, 0.7)
+		_cc0("painted_wooden_stool", at - dir * 0.9, yaw, 0.5, 0.3)
+		_cc0("painted_wooden_stool", at + side * 0.9, yaw, 0.5, 0.3)
+	else:
+		_cc0("wooden_lantern_01", at, yaw, 0.6, 0.3)
+		_cc0("vintage_oil_lamp", at + side * 0.8, yaw, 0.45, 0.2)
+
+
 func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], rng: RandomNumberGenerator) -> void:
 	var sq: Dictionary = def["sq"]
 	var c: Vector2 = def["c"]
@@ -1153,7 +1229,10 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		steps.append(func() -> void:
 			var rr := RandomNumberGenerator.new()
 			rr.seed = seed_
-			_barrels(p2, rr))
+			if cc0_props and String(sq.get("name", "")) == "Market Square":
+				_cc0_cluster(p2, rr)
+			else:
+				_barrels(p2, rr))
 	# strollers
 	var n_stroll := int(sq.get("strollers", 4))
 	var s_min := float(sq.get("stroll_min", 3.0))
@@ -1169,6 +1248,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		elif i % 7 == 6:
 			kind = 2
 		steps.append(func() -> void: _stroller(p3, bark2, _rng, kind))
+	if cc0_props and String(sq.get("name", "")) == "Market Square":
+		_cc0_square(steps, c, r, dirs, rng)
 	var spots_key := String(layout.get("spots_key", ""))
 	if spots_key != "":
 		for sp: Dictionary in MinigameSpots.spots():
