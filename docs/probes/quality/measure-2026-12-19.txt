@@ -1,0 +1,18 @@
+QPROBE Lantern Market, adapter 'llvmpipe (LLVM 20.1.2, 256 bits)', gl_compatibility
+QPROBE A square  Max    draws  525  objects  525  tris 1765707  texMB  169.6  vidMB  230.6  chunks 12  frame 345.8 ms
+QPROBE A square  High   draws  487  objects  487  tris 1500030  texMB  169.6  vidMB  230.6  chunks 12  frame 314.8 ms
+QPROBE A square  Medium draws  421  objects  421  tris 1158906  texMB  147.9  vidMB  213.0  chunks 12  frame 287.1 ms
+QPROBE A square  Low    draws  328  objects  328  tris  664264  texMB  137.5  vidMB  198.8  chunks 10  frame 153.1 ms
+QPROBE B lane    Max    draws  137  objects  137  tris  472562  texMB  169.9  vidMB  236.6  chunks 13  frame 231.2 ms
+QPROBE B lane    High   draws  135  objects  135  tris  386682  texMB  169.9  vidMB  236.6  chunks 13  frame 211.1 ms
+QPROBE B lane    Medium draws  135  objects  135  tris  306318  texMB  140.2  vidMB  200.0  chunks 11  frame 171.0 ms
+QPROBE B lane    Low    draws  122  objects  122  tris  209612  texMB  129.7  vidMB  179.6  chunks 6  frame 84.4 ms
+QPROBE C quarter Max    draws  397  objects  397  tris 1543358  texMB  169.9  vidMB  233.5  chunks 11  frame 410.2 ms
+QPROBE C quarter High   draws  344  objects  344  tris 1315465  texMB  169.9  vidMB  233.5  chunks 11  frame 373.1 ms
+QPROBE C quarter Medium draws  285  objects  285  tris  976869  texMB  144.2  vidMB  203.4  chunks 10  frame 285.3 ms
+QPROBE C quarter Low    draws  205  objects  205  tris  495740  texMB  133.8  vidMB  189.8  chunks 8  frame 126.7 ms
+QPROBE S gate    Max    draws  292  objects  292  tris 1227477  texMB  169.8  vidMB  231.4  chunks 10  frame 360.2 ms
+QPROBE S gate    High   draws  246  objects  246  tris 1003169  texMB  169.8  vidMB  231.4  chunks 10  frame 335.4 ms
+QPROBE S gate    Medium draws  218  objects  218  tris  813761  texMB  148.1  vidMB  205.9  chunks 9  frame 262.6 ms
+QPROBE S gate    Low    draws  153  objects  153  tris  398774  texMB  129.6  vidMB  177.3  chunks 5  frame 116.6 ms
+QPROBE static memory MB 104
