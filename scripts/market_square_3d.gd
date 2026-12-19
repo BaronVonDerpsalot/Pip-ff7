@@ -164,6 +164,8 @@ func _apply_light(name_: String) -> void:
 	_sky_mat.sky_horizon_color = l["sky_hor"]
 	_sky_mat.ground_horizon_color = l["sky_hor"]
 	_sky_mat.ground_bottom_color = l["fog"]
+	# A streamed district frees lamps with their chunk, so drop the freed ones before touching the rest.
+	_lamp_lights.assign(_lamp_lights.filter(func(om: OmniLight3D) -> bool: return is_instance_valid(om)))
 	for om in _lamp_lights:
 		om.light_energy = l["lamp"]
 		om.visible = l["lamp"] > 0.0
@@ -519,8 +521,9 @@ func _lamp(pos: Vector3) -> void:
 	om.position = pos + Vector3(0, 2.7, 0)
 	om.omni_range = 8.0
 	om.light_color = Color("ffb868")
-	om.light_energy = 0.0
-	om.visible = false
+	var lamp_now: float = LIGHTS[_light_name]["lamp"]  # a lamp built later (streaming) matches the light now
+	om.light_energy = lamp_now
+	om.visible = lamp_now > 0.0
 	add_child(om)
 	_lamp_lights.append(om)
 	_cyl(0.46, 0.5, _mat(0, Color("ffd9a0"), Color.WHITE, 1.0, 0.9), pos + Vector3(0, 2.65, 0), null, false, 8)
