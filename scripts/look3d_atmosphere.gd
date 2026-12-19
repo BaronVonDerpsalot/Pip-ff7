@@ -13,11 +13,18 @@ extends Node
 @export var paper_overlay := true
 @export var cloud_shadows := false
 ## 1.0 is the dialled-back look the user picked; 0 turns the grain off, 2 is the first, stronger test.
-@export_range(0.0, 2.0, 0.05) var paper_strength := 1.0
+@export_range(0.0, 2.0, 0.05) var paper_strength := 1.0:
+	set(v):
+		paper_strength = v
+		if _paper_mat != null:
+			_paper_mat.set_shader_parameter("grain", 0.05 * v)
+			_paper_mat.set_shader_parameter("fibre", 0.03 * v)
+			_paper_mat.set_shader_parameter("vignette", 0.18 * v)
 @export var fog_far := 160.0
 @export var fog_amount := 0.55
 
 var _env: Environment
+var _paper_mat: ShaderMaterial
 var _cam: Camera3D
 var _proc_sky: ProceduralSkyMaterial
 var _sky_mat: ShaderMaterial
@@ -197,6 +204,7 @@ func _dress_paper() -> void:
 	m.set_shader_parameter("fibre", 0.03 * paper_strength)
 	m.set_shader_parameter("vignette", 0.18 * paper_strength)
 	cr.material = m
+	_paper_mat = m
 	cl.add_child(cr)
 	add_child(cl)
 

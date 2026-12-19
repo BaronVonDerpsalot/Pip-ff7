@@ -898,7 +898,7 @@ func _free(p: Vector2, from := Vector2.INF) -> bool:
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	if moving:
-		var speed := RUN_SPEED if _run else WALK_SPEED
+		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
@@ -915,6 +915,9 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _pip == null:
 		return
+	if debug_frozen:
+		_step_pip(Vector2.ZERO, delta)
+		return
 	var dir := _auto_dir
 	if not _auto:
 		# "up" is away from the camera: turn the stick by the camera's yaw
@@ -925,7 +928,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _pip == null:
 		return
-	if Input.is_action_just_pressed("run_toggle"):
+	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
 	_stream_timer += delta
 	if _stream_timer > 0.2:
@@ -937,11 +940,13 @@ func _process(delta: float) -> void:
 	if _cam_follow:
 		# Right stick turns and tilts the camera. Raw axes on purpose: there is no camera input action yet
 		# (project.godot is edited in the editor only); add camera_left/right/up/down and swap these two reads.
-		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-		if Input.is_key_pressed(KEY_Q):
-			stick.x -= 1.0
-		if Input.is_key_pressed(KEY_E):
-			stick.x += 1.0
+		var stick := Vector2.ZERO
+		if not debug_frozen:
+			stick = Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+			if Input.is_key_pressed(KEY_Q):
+				stick.x -= 1.0
+			if Input.is_key_pressed(KEY_E):
+				stick.x += 1.0
 		if stick.length() > 0.2:
 			_cam_yaw = wrapf(_cam_yaw - stick.x * 2.2 * delta, -PI, PI)
 			_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))

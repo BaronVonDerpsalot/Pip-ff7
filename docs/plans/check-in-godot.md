@@ -4,7 +4,7 @@ Read-only list of the recent 3D work nobody has judged yet. Status lives on the 
 
 **Setup.** Pull main first (`git pull`), then open the project in Godot 4.7 and let it import (about a minute the first time, the new models are big). Use the Compatibility renderer, as the project does. `F6` plays the scene that is open in the editor, `F5` plays the whole game from the title screen. To open a scene: double-click it in the FileSystem dock, or Scene > Open Scene (Ctrl+Shift+O) and type the name.
 
-**Reaching any painted screen in the full game.** `F5`, then press `F1` (pad: press the right stick, R3) for the debug menu, pick a screen or scene to jump to. It ignores `release.json`, so Wickwater screens work even though the gate is shut. Esc or B steps back out of the menu.
+**Reaching a scene in the full game.** `F5`, then press `F1` (pad: Select) for the debug menu, pick Places or Scenes to jump to. The painted screens are no longer listed there (the user said he never wants to teleport to them); reach them by walking, or from the Rough run page's hub jumps. It ignores `release.json`, so Wickwater screens work even though the gate is shut. Esc or B steps back out of the menu.
 
 ## 1. Whole 3D look, Market Square: THE-177, THE-181, THE-182, THE-193
 One scene covers all four.
@@ -22,7 +22,7 @@ One scene covers all four.
 ## 2. Minigames as map creatures: THE-192 (marked Done, never eyeballed)
 Twelve creatures, one per minigame. Placement is `data/minigames/spots.json`; recipe `docs/recipes/minigame-spots.md`.
 
-- **Run:** F5 then F1 and jump to the screen below (or reach it by walking). Walk Pip next to the creature, press `talk` (A / E / Space / Enter), play, then **hold Esc or B for about 0.7 s** to leave (a tap in the rhythm games). Pip should be back where he stood.
+- **Run:** F6 on the screen below in the editor (the debug menu no longer lists painted screens), or reach it by walking. Walk Pip next to the creature, press `talk` (A / E / Space / Enter), play, then **hold Esc or B for about 0.7 s** to leave (a tap in the rhythm games). Pip should be back where he stood.
 - **Look at:** is each spot a sensible place, is the creature a good host (they are guesses, creatures are small).
 
 | Minigame | Screen id (`res://scenes/screens/<id>.tscn`) | Host |

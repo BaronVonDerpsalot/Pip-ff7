@@ -79,6 +79,10 @@ var _split_clip: Control
 var _label: Label
 var _shot_dir := ""
 var _rng := RandomNumberGenerator.new()
+## Set by the debug menu while it is in front: Pip and the camera stand still so its arrows only move the menu.
+var debug_frozen := false
+## Pip's walk and run speed times this (debug menu, "Walk speed").
+var speed_scale := 1.0
 
 
 func _ready() -> void:
