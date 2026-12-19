@@ -179,9 +179,12 @@ func apply_all() -> void:
 
 
 func _is_pip_or_foe(node: Node) -> bool:
+	# a 3D district keeps its own Pip in `_pip` (not a PipLive3D): his materials are never touched either
+	var scene := get_tree().current_scene
+	var district_pip: Variant = scene.get("_pip") if scene != null else null
 	var p := node.get_parent()
 	while p != null:
-		if p is PipLive3D or p is CombatFoeLive3D:
+		if p is PipLive3D or p is CombatFoeLive3D or (district_pip != null and p == district_pip):
 			return true
 		p = p.get_parent()
 	return false

@@ -12,7 +12,9 @@ float gl_ndc_z(float d) {
 
 uniform sampler2D SCREEN_TEXTURE : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D DEPTH_TEXTURE : hint_depth_texture, filter_linear;
-uniform sampler2D gradient;
+// repeat_disable: with the default repeat, a lookup at 0 (everything nearer than fog_near) blends in the far, opaque
+// end of the gradient and hazed the whole picture grey-white at close range (Pip's camera pulled in).
+uniform sampler2D gradient : filter_linear, repeat_disable;
 
 uniform float fog_strength : hint_range(0.0, 1.0) = 1.0;
 uniform float fog_amount : hint_range(0.0, 1.0) = 0.15;
