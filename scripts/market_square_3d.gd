@@ -869,6 +869,8 @@ func _physics_process(delta: float) -> void:
 	if _pip == null:
 		return
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# "up" is up the screen, whatever camera Tab has picked: turn the stick by the camera's yaw
+	dir = dir.rotated(-deg_to_rad(float(CAMS[_cam_name]["yaw"])))
 	var moving := dir.length() > 0.1
 	if moving:
 		var step := Vector3(dir.x, 0, dir.y).normalized() * 2.9 * delta

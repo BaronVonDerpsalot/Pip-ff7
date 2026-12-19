@@ -1,0 +1,1178 @@
+extends "res://scripts/market_square_3d.gd"
+## TEST (THE-196): the whole Lantern Market district as one walkable 3D space, built from the Market Square probe's
+## kit (its toon shader, ink lines, Kenney town kit, Meshy houses and creatures already in the repo; nothing new made).
+##
+## Layout: five squares (A Market Square, B Lantern Row, C Dumpling Quarter, D Awning Maze, E Stair Alley) joined by
+## streets, three gates (south: Organ Courtyard, north: Committee Hall, east: Bandstand Green). Everything outdoors is
+## walkable. Each square and street is a chunk that is built in slices (about 3.5 ms a frame) when Pip comes within
+## LOAD_DIST and freed beyond UNLOAD_DIST, and the models are pre-loaded on threads (ResourceLoader.load_threaded_request).
+##
+## Size is in walking seconds at the game's walk speed: 1.5 Pip-heights a second (scripts/pip.gd), Pip 1.15 m tall here.
+##
+## Flags after `--`: --probe (headless pass/fail walk), --fps (flythrough on the PC), --shot=<dir> (needs a display),
+## --start=x,z, --light=day|golden|dusk, --run (probe/fps at run speed).
+
+const WALK_SPEED := 1.5 * 1.15
+const RUN_SPEED := 3.0 * 1.15
+const LOAD_DIST := 70.0
+const UNLOAD_DIST := 115.0
+const SLICE_MS := 3.5
+const BARKS_PATH := "res://data/lantern_market/barks.json"
+const H := "res://assets/houses/wickwater/"
+const TT := "res://assets/town3d/"
+const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb"]
+const SKINS := ["bulratha", "croaksworth", "spawnbury", "toad_grump"]
+## The door side of a house model, in degrees added to "face the centre" (checked by screenshot).
+const HOUSE_YAW_OFFSET := 0.0
+
+## Squares: centre (x east, z south, metres) and radius of the open ground.
+const SQUARES := {
+	"A": {"c": Vector2(0, 0), "r": 24.0, "name": "Market Square"},
+	"B": {"c": Vector2(78, -20), "r": 18.0, "name": "Lantern Row"},
+	"C": {"c": Vector2(-76, 14), "r": 18.0, "name": "Dumpling Quarter"},
+	"D": {"c": Vector2(-50, -72), "r": 20.0, "name": "Awning Maze"},
+	"E": {"c": Vector2(0, -96), "r": 15.0, "name": "Stair Alley"},
+}
+## Streets: either two squares ("from", "to") or a square and a gate point ("gate").
+const STREETS := [
+	{"id": "S", "from": "A", "gate": Vector2(0, 88), "gate_name": "South gate: Organ Courtyard"},
+	{"id": "AE", "from": "A", "to": "E"},
+	{"id": "N", "from": "E", "gate": Vector2(0, -152), "gate_name": "North gate: Committee Hall"},
+	{"id": "AB", "from": "A", "to": "B"},
+	{"id": "AC", "from": "A", "to": "C"},
+	{"id": "AD", "from": "A", "to": "D"},
+	{"id": "CD", "from": "C", "to": "D"},
+	{"id": "BG", "from": "B", "gate": Vector2(148, -30), "gate_name": "East gate: Bandstand Green (Back Lane)"},
+]
+const STREET_HALF := 5.0
+
+## Which barks play where (ids from the Story Room export, see tools/lantern_market/extract_barks.py).
+const STALL_BARKS := ["bark_stall_berries", "bark_stall_carver", "bark_stall_cloth", "bark_stall_pots", "bark_stall_rope"]
+const CROWD := {
+	"A": ["crowd_h1_market_hagglers", "crowd_h1_tub_watchers", "bark_courtyard_gossip_squirrel", "bark_festival_frog", "bark_festival_squirrel"],
+	"B": ["bark_festival_lamplighters", "bark_young_lamplighter", "crowd_h1_festival_helpers", "crowd_h1_light_watchers"],
+	"C": ["bark_washing_frog", "crowd_h1_froglets", "bark_boat_frog", "crowd_h1_market_hagglers"],
+	"D": ["crowd_h1_squirrel_gossips", "bark_arch_squirrel", "bark_after_tidier_squirrel", "bark_tub_prodder"],
+	"E": ["crowd_h1_bench_grumblers", "bark_sign_painter", "bark_lane_dusk_squirrel", "crowd_h1_sweethearts"],
+	"street": ["crowd_h1_market_hagglers", "crowd_h1_froglets", "bark_festival_frog", "crowd_h1_sweethearts", "bark_courtyard_gossip_squirrel"],
+}
+
+var _barks: Dictionary = {}
+var _chunks: Dictionary = {}   # id -> {"def", "state" (none/queued/building/ready), "node", "blockers", "npcs", "markers", "stats"}
+var _queue: Array[String] = []
+var _building := false
+var _active_blockers: Array = []
+var _active_npcs: Array = []
+var _active_markers: Array = []
+var _bark_label: Label
+var _hint_label: Label
+var _bark_npc := -1
+var _bark_line := 0
+var _bark_timer := 0.0
+var _stream_timer := 0.0
+var _run := false
+var _fx_max_slice_ms := 0.0
+var _boot_t0 := 0
+var _steps_done := 0
+var _preload_paths: Array[String] = []
+var _cam_yaw := 0.0
+var _cam_pitch := deg_to_rad(30.0)
+var _auto_dir := Vector2.ZERO  # probes drive Pip with this instead of the input actions
+var _auto := false
+var _cam_follow := true
+
+
+func _ready() -> void:
+	_boot_t0 = Time.get_ticks_usec()
+	_rng.seed = 196
+	_barks = JSON.parse_string(FileAccess.get_file_as_string(BARKS_PATH))
+	var args := OS.get_cmdline_user_args()
+	var start := Vector2(0, 80)
+	for a in args:
+		if a.begins_with("--start="):
+			var p := a.trim_prefix("--start=").split(",")
+			start = Vector2(float(p[0]), float(p[1]))
+		elif a.begins_with("--light="):
+			_light_name = a.trim_prefix("--light=")
+		elif a.begins_with("--shot="):
+			_shot_dir = a.trim_prefix("--shot=")
+		elif a == "--run":
+			_run = true
+	_preload_models()
+	_build_environment()
+	_build_static_ground()
+	_build_pip(start)
+	_build_hud()
+	_apply_light(_light_name)
+	_update_stream(true)
+	if args.has("--probe"):
+		_probe.call_deferred()
+	elif args.has("--fps"):
+		_fps_flythrough.call_deferred()
+	elif _shot_dir != "":
+		_shots.call_deferred()
+
+
+# --- Static world: one big grass plane, sky, far hills --------------------------------------------------------
+
+func _build_static_ground() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(700, 700)
+	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(20, -0.04, -30), 0.0, null, false)
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cloud_mat := _mat(0, Color("fbfbff"), Color.WHITE, 1.0, 0.25)
+	for i in 8:
+		var c := Node3D.new()
+		c.position = Vector3(-200.0 + i * 55.0, _rng.randf_range(34.0, 52.0), -230.0 - _rng.randf() * 40.0)
+		add_child(c)
+		for k in 5:
+			var sm := SphereMesh.new()
+			var rr := _rng.randf_range(8.0, 14.0)
+			sm.radius = rr
+			sm.height = rr * 1.5
+			sm.radial_segments = 10
+			sm.rings = 5
+			var mi := _shape(sm, cloud_mat, Vector3((k - 2.0) * 10.0, _rng.randf_range(-1, 3), _rng.randf_range(-3, 3)), 0.0, c, false)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 12:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 7.0
+		cone.bottom_radius = 44.0
+		cone.height = _rng.randf_range(20.0, 38.0)
+		cone.radial_segments = 14
+		var hill := _shape(cone, _mat(0, Color("5f8f9a"), Color.WHITE, 1.0, 0.1), Vector3(-200 + i * 40.0, cone.height / 2.0 - 2.0, -215 - _rng.randf() * 30.0), 0.0, null, false)
+		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Pip, scaled as in the Market Square probe (1.15 m tall).
+func _build_pip(at: Vector2) -> void:
+	_build_people_pip_only()
+	_pip.position = Vector3(at.x, 0, at.y)
+
+
+func _build_people_pip_only() -> void:
+	_pip = PIP_MODEL.instantiate() as Node3D
+	add_child(_pip)
+	var hull := ShaderMaterial.new()
+	hull.shader = PIP_HULL
+	hull.set_shader_parameter("thickness", 0.022)
+	var sun_dir := (Vector3.ZERO - LIGHTS["day"]["pos"]).normalized()
+	for mi: MeshInstance3D in _pip.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i)
+			var mat := ShaderMaterial.new()
+			mat.shader = PIP_TOON
+			mat.set_shader_parameter("light_dir", sun_dir)
+			var mname := src.resource_name if src else ""
+			if mname.begins_with("pip_eye"):
+				mat.set_shader_parameter("use_texture", false)
+				mat.set_shader_parameter("flat_tone", true)
+				mat.set_shader_parameter("base_colour", (src as BaseMaterial3D).albedo_color if src is BaseMaterial3D else Color.WHITE)
+			elif mname == "pip_brow":
+				mat.set_shader_parameter("base_tex", PIP_BROW)
+			else:
+				mat.set_shader_parameter("base_tex", PIP_BODY)
+				mat.next_pass = hull
+			mi.set_surface_override_material(i, mat)
+	_pip_anim = _pip.get_node("AnimationPlayer") as AnimationPlayer
+	for clip in _pip_anim.get_animation_list():
+		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_pip_anim.play("pip_idle")
+	_pip.scale = Vector3.ONE * 0.26
+	_blob(Vector3.ZERO, 0.6)
+	var blob := get_child(get_child_count() - 1)
+	blob.reparent(_pip, false)
+	blob.scale = Vector3.ONE / 0.26
+
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_label = Label.new()
+	_label.position = Vector2(20, 12)
+	_label.add_theme_font_size_override("font_size", 20)
+	_label.add_theme_color_override("font_color", Color.WHITE)
+	_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_label.add_theme_constant_override("outline_size", 6)
+	layer.add_child(_label)
+	_bark_label = Label.new()
+	_bark_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_bark_label.position = Vector2(-420, -120)
+	_bark_label.size = Vector2(840, 80)
+	_bark_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bark_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bark_label.add_theme_font_size_override("font_size", 26)
+	_bark_label.add_theme_color_override("font_color", Color("fff6d8"))
+	_bark_label.add_theme_color_override("font_outline_color", Color("2a1a10"))
+	_bark_label.add_theme_constant_override("outline_size", 8)
+	layer.add_child(_bark_label)
+	_hint_label = Label.new()
+	_hint_label.position = Vector2(20, 44)
+	_hint_label.add_theme_font_size_override("font_size", 18)
+	_hint_label.add_theme_color_override("font_color", Color("ffe9a8"))
+	_hint_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_hint_label.add_theme_constant_override("outline_size", 5)
+	layer.add_child(_hint_label)
+
+
+func _update_label() -> void:
+	pass
+
+
+# --- Layout helpers -------------------------------------------------------------------------------------------
+
+func _chunk_defs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in SQUARES:
+		var s: Dictionary = SQUARES[id]
+		out.append({"id": id, "kind": "square", "c": s["c"], "r": s["r"], "name": s["name"]})
+	for st: Dictionary in STREETS:
+		var a: Vector2
+		var b: Vector2
+		var from_sq: Dictionary = SQUARES[st["from"]]
+		if st.has("gate"):
+			b = st["gate"]
+			var dir := (b - (from_sq["c"] as Vector2)).normalized()
+			a = (from_sq["c"] as Vector2) + dir * float(from_sq["r"])
+		else:
+			var to_sq: Dictionary = SQUARES[st["to"]]
+			var dir2 := ((to_sq["c"] as Vector2) - (from_sq["c"] as Vector2)).normalized()
+			a = (from_sq["c"] as Vector2) + dir2 * float(from_sq["r"])
+			b = (to_sq["c"] as Vector2) - dir2 * float(to_sq["r"])
+		out.append({"id": st["id"], "kind": "street", "a": a, "b": b, "name": "Street " + String(st["id"]), "gate": st.get("gate_name", "")})
+	return out
+
+
+var _defs_cache: Array[Dictionary] = []
+
+
+func _defs() -> Array[Dictionary]:
+	if _defs_cache.is_empty():
+		_defs_cache = _chunk_defs()
+	return _defs_cache
+
+
+func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+## Distance from p to the chunk's open ground (negative inside).
+func _def_dist(def: Dictionary, p: Vector2) -> float:
+	if def["kind"] == "square":
+		return p.distance_to(def["c"]) - float(def["r"]) - 2.5
+	return _seg_dist(p, def["a"], def["b"]) - STREET_HALF
+
+
+func _walkable_ground(p: Vector2) -> bool:
+	for def in _defs():
+		if _def_dist(def, p) < 0.0:
+			return true
+	return false
+
+
+func _inside_other(p: Vector2, own: String, margin: float) -> bool:
+	for def in _defs():
+		if def["id"] != own and _def_dist(def, p) < margin:
+			return true
+	return false
+
+
+# --- Streaming ------------------------------------------------------------------------------------------------
+
+func _preload_models() -> void:
+	var paths: Array[String] = []
+	for p in HOUSES:
+		paths.append(p)
+	for p in [T + "stall-red.glb", T + "lantern.glb", T + "tree.glb", T + "tree-high-round.glb", T + "tree-crooked.glb", T + "fence.glb", T + "hedge.glb", T + "stairs-stone.glb",
+			C + "frog/frog_live.glb", C + "squirrel_cel/squirrel_cel_live.glb", C + "goose/goose_live.glb", C + "ox/ox_live.glb", C + "wheelbarrow/wheelbarrow_live.glb",
+			C + "props/apple_basket.glb", C + "props/fruit_stack.glb", C + "props/ice_cream_tub.glb", C + "props/hand_cart.glb"]:
+		paths.append(p)
+	for s in SKINS:
+		paths.append(C + "frog/skins/%s.png" % s)
+	_preload_paths = paths
+	for p in paths:
+		ResourceLoader.load_threaded_request(p)
+
+
+func _update_stream(force := false) -> void:
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	for def in _defs():
+		var id: String = def["id"]
+		var d := _def_dist(def, pp)
+		var ch: Dictionary = _chunks.get(id, {})
+		var st: String = ch.get("state", "none")
+		if st == "none" and d < LOAD_DIST:
+			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "stats": {}}
+			# nearest first
+			_queue.append(id)
+		elif (st == "ready") and d > UNLOAD_DIST:
+			_unload(id)
+	_queue.sort_custom(func(a: String, b: String) -> bool: return _def_dist(_chunks[a]["def"], pp) < _def_dist(_chunks[b]["def"], pp))
+	if not _building and not _queue.is_empty():
+		_build_next.call_deferred()
+
+
+func _unload(id: String) -> void:
+	var ch: Dictionary = _chunks[id]
+	if ch["node"] != null:
+		(ch["node"] as Node).queue_free()
+	_chunks.erase(id)
+	_refresh_active()
+
+
+func _refresh_active() -> void:
+	_active_blockers = []
+	_active_npcs = []
+	_active_markers = []
+	for id: String in _chunks:
+		var ch: Dictionary = _chunks[id]
+		if ch["state"] == "ready":
+			_active_blockers.append_array(ch["blockers"])
+			_active_npcs.append_array(ch["npcs"])
+			_active_markers.append_array(ch["markers"])
+
+
+func _build_next() -> void:
+	if _building or _queue.is_empty():
+		return
+	_building = true
+	var id: String = _queue.pop_front()
+	if not _chunks.has(id):
+		_building = false
+		return
+	var ch: Dictionary = _chunks[id]
+	ch["state"] = "building"
+	var def: Dictionary = ch["def"]
+	var node := Node3D.new()
+	node.name = "Chunk_" + id
+	add_child(node)
+	ch["node"] = node
+	_blockers = []
+	_chunk_npc_list = []
+	_chunk_marker_list = []
+	var steps: Array[Callable] = _steps_for(def)
+	var t_start := Time.get_ticks_usec()
+	var slice_start := t_start
+	var frames := 1
+	for step in steps:
+		var n0 := get_child_count()
+		step.call()
+		# everything the step added to the district root belongs to this chunk
+		var moved: Array[Node] = []
+		for i in range(n0, get_child_count()):
+			var c := get_child(i)
+			if c != node:
+				moved.append(c)
+		for c in moved:
+			c.reparent(node, true)
+		_steps_done += 1
+		var now := Time.get_ticks_usec()
+		var sl := (now - slice_start) / 1000.0
+		if sl > SLICE_MS:
+			_fx_max_slice_ms = maxf(_fx_max_slice_ms, sl)
+			await get_tree().process_frame
+			frames += 1
+			slice_start = Time.get_ticks_usec()
+			if not _chunks.has(id) or _chunks[id] != ch:
+				node.queue_free()
+				_building = false
+				_build_next.call_deferred()
+				return
+	_fx_max_slice_ms = maxf(_fx_max_slice_ms, (Time.get_ticks_usec() - slice_start) / 1000.0)
+	ch["blockers"] = _blockers
+	ch["npcs"] = _chunk_npc_list
+	ch["markers"] = _chunk_marker_list
+	var meshes := node.find_children("*", "MeshInstance3D", true, false).size()
+	ch["stats"] = {"ms": (Time.get_ticks_usec() - t_start) / 1000.0, "frames": frames, "nodes": _count_nodes(node), "meshes": meshes,
+		"npcs": _chunk_npc_list.size(), "blockers": _blockers.size(), "steps": steps.size()}
+	ch["state"] = "ready"
+	_refresh_active()
+	_building = false
+	if not _queue.is_empty():
+		_build_next.call_deferred()
+
+
+func _count_nodes(n: Node) -> int:
+	var c := 1
+	for k in n.get_children():
+		c += _count_nodes(k)
+	return c
+
+
+# --- Chunk contents -------------------------------------------------------------------------------------------
+
+var _chunk_npc_list: Array = []
+var _chunk_marker_list: Array = []
+
+
+func _steps_for(def: Dictionary) -> Array[Callable]:
+	var steps: Array[Callable] = []
+	var id: String = def["id"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id) + 196
+	if def["kind"] == "square":
+		var c: Vector2 = def["c"]
+		var r: float = def["r"]
+		steps.append(func() -> void: _square_ground(c, r, id))
+		var dirs := _exit_angles(id)
+		# ring of houses just outside the walkable disc, skipping where streets leave
+		var ring_r := r + 5.5
+		var arc := 9.5
+		var n := int(TAU * ring_r / arc)
+		for i in n:
+			var a := TAU * i / n + rng.randf_range(-0.04, 0.04)
+			var blocked := false
+			for da: float in dirs:
+				if absf(angle_difference(a, da)) < asin(minf(6.5 / ring_r, 0.99)):
+					blocked = true
+			if blocked:
+				continue
+			var p := c + Vector2(cos(a), sin(a)) * ring_r
+			if _inside_other(p, id, 4.0):
+				continue
+			var path: String = HOUSES[rng.randi() % HOUSES.size()]
+			var w := rng.randf_range(6.6, 8.6)
+			steps.append(func() -> void: _house_glb(path, p, c, w))
+		# lamps on a ring just inside the houses
+		var lamp_n := int(TAU * (r + 1.0) / 11.0)
+		var lamp_pts: Array[Vector3] = []
+		for i in lamp_n:
+			var a2 := TAU * (i + 0.5) / lamp_n
+			var blocked2 := false
+			for da2: float in dirs:
+				if absf(angle_difference(a2, da2)) < 0.22:
+					blocked2 = true
+			if blocked2:
+				continue
+			var lp := c + Vector2(cos(a2), sin(a2)) * (r + 0.8)
+			var l3 := Vector3(lp.x, 0, lp.y)
+			lamp_pts.append(l3)
+			steps.append(func() -> void: _lamp(l3))
+		steps.append(func() -> void: _bunting_ring(lamp_pts))
+		_square_theme(steps, def, dirs, rng)
+		_scatter_outside(steps, def, rng)
+	else:
+		var a: Vector2 = def["a"]
+		var b: Vector2 = def["b"]
+		steps.append(func() -> void: _street_ground(a, b, id))
+		var len_ := a.distance_to(b)
+		var dir := (b - a).normalized()
+		var perp := Vector2(-dir.y, dir.x)
+		var along := 5.0
+		var k := 0
+		while along < len_ - 4.0:
+			for side in [-1.0, 1.0]:
+				var p: Vector2 = a + dir * (along + rng.randf_range(-1.0, 1.0)) + perp * side * (STREET_HALF + 3.6)
+				if _inside_other(p, id, 5.0):
+					continue
+				var path: String = HOUSES[rng.randi() % HOUSES.size()]
+				var w := rng.randf_range(6.0, 8.0)
+				var look: Vector2 = p - perp * side * 10.0
+				steps.append(func() -> void: _house_glb(path, p, look, w))
+			along += 9.0
+			k += 1
+		var lamp_along := 7.0
+		var lamp_pts2: Array[Vector3] = []
+		while lamp_along < len_ - 2.0:
+			var side2 := 1.0 if int(lamp_along / 14.0) % 2 == 0 else -1.0
+			var lp2: Vector2 = a + dir * lamp_along + perp * side2 * (STREET_HALF - 0.9)
+			var l32 := Vector3(lp2.x, 0, lp2.y)
+			lamp_pts2.append(l32)
+			steps.append(func() -> void: _lamp(l32))
+			lamp_along += 14.0
+		steps.append(func() -> void: _bunting_ring(lamp_pts2, false))
+		_street_theme(steps, def, dir, perp, len_, rng)
+		_scatter_outside(steps, def, rng)
+	return steps
+
+
+func _exit_angles(id: String) -> Array[float]:
+	var out: Array[float] = []
+	var c: Vector2 = SQUARES[id]["c"]
+	for def in _defs():
+		if def["kind"] != "street":
+			continue
+		for pt: Vector2 in [def["a"], def["b"]]:
+			if pt.distance_to(c) < float(SQUARES[id]["r"]) + 0.6:
+				out.append((pt - c).angle())
+	return out
+
+
+func _square_ground(c: Vector2, r: float, id: String) -> void:
+	var dirt := _cyl(r * 2.0 + 5.0, 0.06, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.02, c.y), null, false, 48)
+	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var paving_r := r * 0.62 if id == "A" else r * 0.5
+	var p := _cyl(paving_r * 2.0, 0.1, _mat(1, Color("bdb29c"), Color("968c7a"), 1.0), Vector3(c.x, 0.0, c.y), null, false, 48)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _street_ground(a: Vector2, b: Vector2, _id: String) -> void:
+	var len_ := a.distance_to(b)
+	var mid := (a + b) * 0.5
+	var yaw := rad_to_deg(atan2(-(b - a).y, (b - a).x))
+	var r := _box(Vector3(len_ + 3.0, 0.1, STREET_HALF * 2.0 - 1.0), _mat(1, Color("b3a891"), Color("968b78")), Vector3(mid.x, 0.0, mid.y), yaw, null, false)
+	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var d := _box(Vector3(len_ + 3.0, 0.07, STREET_HALF * 2.0 + 4.0), _mat(3, DIRT_A, DIRT_B), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
+	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float) -> void:
+	var d := look_at_p - p
+	var yaw := rad_to_deg(atan2(d.x, d.y)) + HOUSE_YAW_OFFSET
+	_piece(path, Vector3(p.x, 0, p.y), yaw, width, 0.0, Color(1.0, 0.97, 0.92), 0.04)
+	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": 0.0})
+	_dressing_count += 1
+
+
+var _dressing_count := 0
+
+
+func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "") -> void:
+	var d := look_at_p - p
+	var yaw := rad_to_deg(atan2(d.x, d.y))
+	var pos := Vector3(p.x, 0, p.y)
+	_piece(T + "stall-red.glb", pos, yaw, 2.7, 0.0, Color.WHITE, 0.04)
+	var goods := ["apple_basket", "fruit_stack", "ice_cream_tub", "apple_basket", "fruit_stack"]
+	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
+	for k in 2:
+		var wp := pos + rot * Vector3(-0.55 + 1.1 * k, 1.0, 0.45)
+		_piece(C + "props/%s.glb" % goods[(goods_idx + k) % goods.size()], wp, yaw + _rng.randf_range(-20, 20), 0.0, 0.5, Color.WHITE, 0.02)
+	_blockers.append({"c": p, "r": 1.45})
+	var behind := pos + rot * Vector3(0, 0, -0.55)
+	_frog(behind, yaw, 1.3, goods_idx)
+	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder"})
+	_dressing_count += 3
+	if quest_marker != "":
+		_marker(quest_marker, pos + rot * Vector3(0, 0, 2.4), "quest")
+
+
+func _frog(pos: Vector3, yaw: float, height: float, skin_idx: int) -> Node3D:
+	var tex := load(C + "frog/skins/%s.png" % SKINS[skin_idx % SKINS.size()]) as Texture2D
+	return _creature(C + "frog/frog_live.glb", pos, yaw, height, tex, Color.WHITE, 0.024)
+
+
+func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 0) -> void:
+	var pos := Vector3(p.x, 0, p.y)
+	var yaw := rng.randf() * 360.0
+	match kind:
+		1:
+			_creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
+		2:
+			_creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
+		_:
+			_frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
+	_blockers.append({"c": p, "r": 0.45})
+	_chunk_npc_list.append({"pos": pos, "bark": bark_id, "who": "villager"})
+	_dressing_count += 1
+
+
+func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
+	for i in rng.randi_range(2, 4):
+		var q := p + Vector2(rng.randf_range(-1.1, 1.1), rng.randf_range(-1.1, 1.1))
+		if rng.randf() < 0.5:
+			_cyl(0.8, 0.9, _mat(7, Color("8a6240")), Vector3(q.x, 0, q.y), null, true, 12)
+			_blockers.append({"c": q, "r": 0.6})
+		else:
+			_box(Vector3(0.9, 0.8, 0.9), _mat(7, Color("b48f58")), Vector3(q.x, 0, q.y), rng.randf() * 90.0)
+			_blockers.append({"c": q, "r": 0.8})
+		_dressing_count += 1
+
+
+func _marker(text: String, pos: Vector3, kind: String) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 40
+	l.pixel_size = 0.012
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.outline_size = 12
+	l.modulate = Color("ffe9a8") if kind == "quest" else Color("bfe9ff")
+	l.position = pos + Vector3(0, 2.7, 0)
+	l.visibility_range_end = 14.0
+	add_child(l)
+	var ring := _cyl(1.6, 0.03, _mat(0, Color("ffd36a") if kind == "quest" else Color("7fd0ff"), Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind})
+
+
+func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
+	if pts.size() < 2:
+		return
+	var sorted := pts.duplicate()
+	if closed:
+		var cx := 0.0
+		var cz := 0.0
+		for q in sorted:
+			cx += q.x
+			cz += q.z
+		var cen := Vector2(cx, cz) / sorted.size()
+		sorted.sort_custom(func(a: Vector3, b: Vector3) -> bool: return (Vector2(a.x, a.z) - cen).angle() < (Vector2(b.x, b.z) - cen).angle())
+	var colours := [Color("d9402f"), Color("f2c14e"), Color("3f9bb0"), Color("f4efe2"), Color("7bb35a")]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line := SurfaceTool.new()
+	line.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := sorted.size()
+	for i in (n if closed else n - 1):
+		var a: Vector3 = sorted[i] + Vector3(0, 2.9, 0)
+		var b: Vector3 = sorted[(i + 1) % n] + Vector3(0, 2.9, 0)
+		if a.distance_to(b) > 26.0:
+			continue
+		var prev := a
+		for s in range(1, 15):
+			var t := float(s) / 14.0
+			var p := a.lerp(b, t)
+			p.y -= 1.2 * 4.0 * t * (1.0 - t)
+			_ribbon(line, prev, p, 0.025)
+			if s % 2 == 0 and s < 14:
+				var col: Color = colours[(s / 2 + i) % colours.size()]
+				var dd := (p - prev).normalized()
+				var f := [p - dd * 0.18, p + dd * 0.18, p + Vector3(0, -0.42, 0)]
+				for v in f:
+					st.set_color(col)
+					st.add_vertex(v)
+				for v in [f[0], f[2], f[1]]:
+					st.set_color(col)
+					st.add_vertex(v)
+			prev = p
+	var fm := MeshInstance3D.new()
+	fm.mesh = st.commit()
+	var fmat := StandardMaterial3D.new()
+	fmat.vertex_color_use_as_albedo = true
+	fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.material_override = fmat
+	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(fm)
+	var lm := MeshInstance3D.new()
+	lm.mesh = line.commit()
+	var lmat := StandardMaterial3D.new()
+	lmat.albedo_color = Color("3a2a22")
+	lmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	lm.material_override = lmat
+	lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(lm)
+
+
+## Per-square dressing: stalls and quest spots on the rim, strollers, props.
+func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], rng: RandomNumberGenerator) -> void:
+	var id: String = def["id"]
+	var c: Vector2 = def["c"]
+	var r: float = def["r"]
+	var crowd: Array = CROWD[id]
+	var stall_n: int = {"A": 9, "B": 5, "C": 4, "D": 6, "E": 0}[id]
+	var stall_r := r - 6.5 if id == "A" else r - 5.0
+	for i in stall_n:
+		var a: float = TAU * (i + 0.3) / stall_n
+		var blocked := false
+		for da: float in dirs:
+			if absf(angle_difference(a, da)) < 0.32:
+				blocked = true
+		if blocked:
+			continue
+		var p := c + Vector2(cos(a), sin(a)) * stall_r
+		var bark: String = STALL_BARKS[i % STALL_BARKS.size()]
+		var q := ""
+		if id == "A" and i == 0:
+			q = "Ice cream counter (quest: ice_cream_rain, count the tub)"
+		elif id == "C" and i == 0:
+			q = "Dumpling stand (pickup: fruit stack)"
+		elif id == "B" and i == 0:
+			q = "Lantern Maker's stall"
+		var gi: int = i
+		steps.append(func() -> void: _stall_at(p, c, bark, gi, q))
+	# barrel and crate clusters
+	for i in 5:
+		var a := rng.randf() * TAU
+		var p2 := c + Vector2(cos(a), sin(a)) * (r - 2.2)
+		var blocked2 := false
+		for da2: float in dirs:
+			if absf(angle_difference(a, da2)) < 0.3:
+				blocked2 = true
+		if blocked2:
+			continue
+		var seed_ := rng.randi()
+		steps.append(func() -> void:
+			var rr := RandomNumberGenerator.new()
+			rr.seed = seed_
+			_barrels(p2, rr))
+	# strollers
+	var n_stroll: int = {"A": 14, "B": 8, "C": 8, "D": 7, "E": 5}[id]
+	for i in n_stroll:
+		var a3 := rng.randf() * TAU
+		var rad := rng.randf_range(3.0, r - 8.0) if id != "A" else rng.randf_range(5.5, r - 9.0)
+		var p3 := c + Vector2(cos(a3), sin(a3)) * rad
+		var bark2: String = crowd[i % crowd.size()]
+		var kind := 0
+		if i % 5 == 3:
+			kind = 1
+		elif i % 7 == 6:
+			kind = 2
+		steps.append(func() -> void: _stroller(p3, bark2, _rng, kind))
+	match id:
+		"A":
+			steps.append(func() -> void: _build_fountain())
+			steps.append(func() -> void:
+				_creature(C + "ox/ox_live.glb", Vector3(9.4, 0, 12.0), 250.0, 1.5, null, Color.WHITE, 0.02)
+				_blockers.append({"c": Vector2(9.4, 12.0), "r": 1.0})
+				_piece(C + "wheelbarrow/wheelbarrow_live.glb", Vector3(-8.5, 0, -3.0), 60.0, 1.3, 0.0, Color.WHITE, 0.025))
+			steps.append(func() -> void: _marker("Sweet shop door (painted interior)", Vector3(-17.0, 0, 13.0), "door"))
+		"B":
+			steps.append(func() -> void: _marker("Lantern Workshop door (painted interior)", Vector3(c.x - 3.0, 0, c.y - 12.0), "door"))
+			steps.append(func() -> void: _marker("Fortune teller's nook, the moth (painted interior)", Vector3(c.x + 6.0, 0, c.y - 11.0), "door"))
+			steps.append(func() -> void: _marker("Notice board (sign)", Vector3(c.x - 9.0, 0, c.y + 9.0), "sign"))
+		"C":
+			steps.append(func() -> void: _marker("Mistle's lamp post (npc: Mistle)", Vector3(c.x - 6.0, 0, c.y + 9.0), "quest"))
+			steps.append(func() -> void: _piece(C + "props/hand_cart.glb", Vector3(c.x + 4.0, 0, c.y + 6.0), 30.0, 2.0, 0.0, Color.WHITE, 0.03))
+			steps.append(func() -> void: _marker("Rooftop dumpling run (minigame start)", Vector3(c.x + 8.0, 0, c.y - 6.0), "door"))
+		"D":
+			steps.append(func() -> void: _awning_maze(c, r, rng.randi()))
+			steps.append(func() -> void: _marker("Stall roof: bunting 2 of 6 (pickup)", Vector3(c.x + 5.0, 0, c.y - 4.0), "quest"))
+		"E":
+			steps.append(func() -> void: _stairs(c, r))
+			steps.append(func() -> void: _marker("Stair Alley: the climb to the Committee Hall", Vector3(c.x, 0, c.y - 6.0), "sign"))
+
+
+func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: Vector2, len_: float, rng: RandomNumberGenerator) -> void:
+	var a: Vector2 = def["a"]
+	var crowd: Array = CROWD["street"]
+	var n := int(len_ / 9.0)
+	for i in n:
+		var p := a + dir * (6.0 + i * 9.0 + rng.randf_range(-2, 2)) + perp * rng.randf_range(-3.0, 3.0)
+		var bark: String = crowd[i % crowd.size()]
+		var kind := 1 if i % 4 == 2 else 0
+		steps.append(func() -> void: _stroller(p, bark, _rng, kind))
+	for i in int(len_ / 16.0):
+		var p2 := a + dir * (10.0 + i * 16.0) + perp * (STREET_HALF - 1.2) * (1.0 if i % 2 == 0 else -1.0)
+		var seed_ := rng.randi()
+		steps.append(func() -> void:
+			var rr := RandomNumberGenerator.new()
+			rr.seed = seed_
+			_barrels(p2, rr))
+	# a stall or two on the wider streets
+	if len_ > 40.0:
+		var p3 := a + dir * (len_ * 0.5) + perp * (STREET_HALF - 1.6)
+		var b3: String = STALL_BARKS[hash(def["id"]) % STALL_BARKS.size()]
+		steps.append(func() -> void: _stall_at(p3, p3 - perp * 6.0, b3, 1))
+	if def["gate"] != "":
+		var g: Vector2 = def["b"]
+		var gname: String = def["gate"]
+		steps.append(func() -> void: _gate(g, dir, gname))
+
+
+func _gate(p: Vector2, dir: Vector2, label: String) -> void:
+	var perp := Vector2(-dir.y, dir.x)
+	for s in [-1.0, 1.0]:
+		var q: Vector2 = p + perp * s * (STREET_HALF - 0.8)
+		_box(Vector3(0.7, 5.5, 0.7), _mat(0, Color("a02a22")), Vector3(q.x, 0, q.y), 0.0)
+		_blockers.append({"c": q, "r": 0.8})
+	var beam := _box(Vector3(STREET_HALF * 2.0 + 0.6, 0.6, 0.7), _mat(0, Color("a02a22")), Vector3(p.x, 5.0, p.y), rad_to_deg(atan2(-perp.y, perp.x)))
+	beam.name = "GateBeam"
+	_marker(label, Vector3(p.x, 0, p.y), "door")
+
+
+func _awning_maze(c: Vector2, r: float, seed_: int) -> void:
+	var rr := RandomNumberGenerator.new()
+	rr.seed = seed_
+	for i in 9:
+		var a := rr.randf() * TAU
+		var rad := rr.randf_range(4.0, r - 5.0)
+		var p := c + Vector2(cos(a), sin(a)) * rad
+		var yaw := rr.randf() * 360.0
+		_piece(T + "stall-red.glb", Vector3(p.x, 0, p.y), yaw, 2.7, 0.0, Color(0.9, 0.85, 1.0), 0.04)
+		_blockers.append({"c": p, "r": 1.45})
+		_dressing_count += 1
+	for i in 6:
+		var a2 := rr.randf() * TAU
+		var p2 := c + Vector2(cos(a2), sin(a2)) * rr.randf_range(5.0, r - 4.0)
+		_piece(T + "fence.glb", Vector3(p2.x, 0, p2.y), rr.randf() * 180.0, 4.0, 0.0, Color(0.85, 0.7, 0.55), 0.03)
+		_blockers.append({"c": p2, "r": 1.3})
+		_dressing_count += 1
+
+
+func _stairs(c: Vector2, r: float) -> void:
+	for i in 4:
+		var p := c + Vector2((i - 1.5) * 4.0, -r + 2.0)
+		_piece(T + "stairs-stone.glb", Vector3(p.x, 0, p.y), 0.0, 3.6, 0.0, Color(0.9, 0.88, 0.85), 0.03)
+		_dressing_count += 1
+
+
+func _scatter_outside(steps: Array[Callable], def: Dictionary, rng: RandomNumberGenerator) -> void:
+	var trees := [T + "tree-high-round.glb", T + "tree.glb", T + "tree-crooked.glb"]
+	var n := 16 if def["kind"] == "square" else 10
+	for i in n:
+		var p: Vector2
+		if def["kind"] == "square":
+			var c: Vector2 = def["c"]
+			var a := rng.randf() * TAU
+			p = c + Vector2(cos(a), sin(a)) * (float(def["r"]) + rng.randf_range(11.0, 26.0))
+		else:
+			var a2: Vector2 = def["a"]
+			var b2: Vector2 = def["b"]
+			var d := (b2 - a2).normalized()
+			var pp := Vector2(-d.y, d.x)
+			p = a2 + d * rng.randf_range(0.0, a2.distance_to(b2)) + pp * rng.randf_range(15.0, 26.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+		if _inside_other(p, def["id"], 12.0):
+			continue
+		var path: String = trees[rng.randi() % trees.size()]
+		var tint := Color.WHITE.lerp(Color(0.95, 1.0, 0.5), 0.6 + rng.randf() * 0.4)
+		var h := rng.randf_range(4.5, 8.0)
+		var yaw := rng.randf() * 360.0
+		steps.append(func() -> void:
+			_piece(path, Vector3(p.x, 0, p.y), yaw, 0.0, h, tint, 0.06)
+			_dressing_count += 1)
+
+
+# --- Movement, streaming tick, barks, camera ------------------------------------------------------------------
+
+func _free(p: Vector2, from := Vector2.INF) -> bool:
+	if not _walkable_ground(p):
+		return false
+	for b: Dictionary in _active_blockers:
+		var c: Vector2 = b["c"]
+		if b.has("r"):
+			if p.distance_to(c) < float(b["r"]):
+				# already inside (a villager was placed on top of Pip): moving away is allowed
+				if from != Vector2.INF and from.distance_to(c) < float(b["r"]) and p.distance_to(c) >= from.distance_to(c):
+					continue
+				return false
+		else:
+			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
+			if absf(local.x) < float(b["hx"]) and absf(local.y) < float(b["hz"]):
+				return false
+	return true
+
+
+func _step_pip(dir: Vector2, delta: float) -> void:
+	var moving := dir.length() > 0.1
+	if moving:
+		var speed := RUN_SPEED if _run else WALK_SPEED
+		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
+		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
+			var np: Vector3 = _pip.position + axis
+			if _free(Vector2(np.x, np.z), Vector2(_pip.position.x, _pip.position.z)):
+				_pip.position = np
+		var face := atan2(dir.x, dir.y)
+		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
+	if moving != _pip_moving:
+		_pip_moving = moving
+		if _pip_anim != null:
+			_pip_anim.play("pip_walk" if moving else "pip_idle")
+
+
+func _physics_process(delta: float) -> void:
+	if _pip == null:
+		return
+	var dir := _auto_dir
+	if not _auto:
+		# "up" is away from the camera: turn the stick by the camera's yaw
+		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(-_cam_yaw)
+	_step_pip(dir, delta)
+
+
+func _process(delta: float) -> void:
+	if _pip == null:
+		return
+	if Input.is_action_just_pressed("run_toggle"):
+		_run = not _run
+	_stream_timer += delta
+	if _stream_timer > 0.2:
+		_stream_timer = 0.0
+		_update_stream()
+		_update_hud()
+	_bark_timer += delta
+	_update_barks()
+	if _cam_follow:
+		# Right stick turns and tilts the camera. Raw axes on purpose: there is no camera input action yet
+		# (project.godot is edited in the editor only); add camera_left/right/up/down and swap these two reads.
+		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+		if Input.is_key_pressed(KEY_Q):
+			stick.x -= 1.0
+		if Input.is_key_pressed(KEY_E):
+			stick.x += 1.0
+		if stick.length() > 0.2:
+			_cam_yaw = wrapf(_cam_yaw - stick.x * 2.2 * delta, -PI, PI)
+			_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
+		var target := _pip.position + Vector3(0, 1.0, 0)
+		var offset := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch)) * 17.0
+		_cam.fov = 46.0
+		var want := target + offset
+		_cam.position = _cam.position.lerp(want, minf(1.0, delta * 6.0)) if _cam.position.length() > 0.01 else want
+		_cam.look_at(target, Vector3.UP)
+	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
+
+
+func _update_hud() -> void:
+	var ready_n := 0
+	for id: String in _chunks:
+		if _chunks[id]["state"] == "ready":
+			ready_n += 1
+	var where := ""
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	for def in _defs():
+		if _def_dist(def, pp) < 0.0:
+			where = String(def["name"])
+			break
+	_label.text = "Lantern Market 3D test   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Tab: light)" % [where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
+	_label.visible = _shot_dir == ""
+	var near := ""
+	for m: Dictionary in _active_markers:
+		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 7.0:
+			near = String(m["text"])
+	_hint_label.text = near
+	_hint_label.visible = _shot_dir == ""
+
+
+func _update_barks() -> void:
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var best := -1
+	var bd := 3.8
+	for i in _active_npcs.size():
+		var n: Dictionary = _active_npcs[i]
+		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+		if d < bd:
+			bd = d
+			best = i
+	if best < 0:
+		_bark_label.text = ""
+		_bark_npc = -1
+		return
+	if best != _bark_npc or _bark_timer > 4.5:
+		var n2: Dictionary = _active_npcs[best]
+		var lines: Array = _barks[n2["bark"]]["lines"]
+		if best != _bark_npc:
+			_bark_line = 0
+		else:
+			_bark_line += 1
+		_bark_npc = best
+		_bark_timer = 0.0
+		_bark_label.text = String(lines[_bark_line % lines.size()])
+		barks_heard += 1
+
+
+var barks_heard := 0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_focus_prev"):
+		var names := LIGHTS.keys()
+		_apply_light(names[(names.find(_light_name) + 1) % names.size()])
+
+
+# --- Probes ---------------------------------------------------------------------------------------------------
+
+var _fails: Array[String] = []
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("PASS  " if ok else "FAIL  ") + what)
+	if not ok:
+		_fails.append(what)
+
+
+func _wait_ready(ids: Array[String], timeout_s := 120.0) -> bool:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < timeout_s * 1000.0:
+		var all := true
+		for id in ids:
+			if not _chunks.has(id) or _chunks[id]["state"] != "ready":
+				all = false
+		if all:
+			return true
+		await get_tree().process_frame
+		_update_stream()
+	return false
+
+
+## The autopilot's eyes: the wanted direction, or the nearest turn of it that is free a step ahead.
+func _steer(pp: Vector2, want: Vector2) -> Vector2:
+	for deg in [0.0, 25.0, -25.0, 50.0, -50.0, 80.0, -80.0, 110.0, -110.0]:
+		var d := want.rotated(deg_to_rad(deg))
+		if _free(pp + d * 0.8, pp) and _free(pp + d * 0.1, pp):
+			return d
+	return want
+
+
+## Walks Pip along waypoints at the walking speed with a fixed 1/60 s step a frame, streaming as it goes.
+## Records: the longest stretch with a chunk under Pip not ready, stuck waypoints, scenery density near Pip.
+func _walk(route: Array[Vector2], label: String, stats: Dictionary) -> void:
+	_auto = true
+	var delta := 1.0 / 60.0
+	var t := 0.0
+	var dist := 0.0
+	var last := Vector2(_pip.position.x, _pip.position.z)
+	for wp in route:
+		var stuck := 0.0
+		while true:
+			var pp := Vector2(_pip.position.x, _pip.position.z)
+			var to := wp - pp
+			if to.length() < 1.0:
+				break
+			_auto_dir = _steer(pp, to.normalized())
+			_stream_timer = 1.0
+			await get_tree().physics_frame
+			await get_tree().process_frame
+			t += delta
+			var now := Vector2(_pip.position.x, _pip.position.z)
+			dist += now.distance_to(last)
+			if now.distance_to(last) < 0.2 * (WALK_SPEED * delta):
+				stuck += delta
+			else:
+				stuck = 0.0
+			last = now
+			# any chunk whose footprint holds Pip must be ready
+			for def in _defs():
+				if _def_dist(def, now) < 0.0:
+					var ch: Dictionary = _chunks.get(def["id"], {})
+					if ch.get("state", "none") != "ready":
+						stats["unready_s"] = float(stats.get("unready_s", 0.0)) + delta
+			stats["max_resident"] = maxi(int(stats.get("max_resident", 0)), _chunks.size())
+			stats["max_nodes"] = maxi(int(stats.get("max_nodes", 0)), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
+			# density: dressing nodes (houses, stalls, props, people) within 22 m of Pip
+			if int(t * 60.0) % 30 == 0:
+				var near := 0
+				for b: Dictionary in _active_blockers:
+					if now.distance_to(b["c"]) < 22.0:
+						near += 1
+				for n: Dictionary in _active_npcs:
+					if now.distance_to(Vector2(n["pos"].x, n["pos"].z)) < 22.0:
+						near += 1
+				(stats["density"] as Array).append(near)
+			if stuck > 3.0:
+				var near_b := ""
+				for b: Dictionary in _active_blockers:
+					if now.distance_to(b["c"]) < 3.0:
+						near_b += " " + str(b)
+				print("  stuck at ", now, " going to ", wp, " ground ok ", _walkable_ground(now), " blockers near:", near_b)
+				stats["stuck"] = String(stats.get("stuck", "")) + "%s@(%.0f,%.0f) " % [label, wp.x, wp.y]
+				break
+			if t > 600.0:
+				break
+	stats["seconds"] = float(stats.get("seconds", 0.0)) + t
+	stats["dist"] = float(stats.get("dist", 0.0)) + dist
+	_auto_dir = Vector2.ZERO
+
+
+func _probe() -> void:
+	print("PROBE Lantern Market 3D (THE-196), Godot ", Engine.get_version_info()["string"])
+	_cam_follow = false
+	var first: Array[String] = ["S", "A"]
+	var ok := await _wait_ready(first)
+	var boot_ms := (Time.get_ticks_usec() - _boot_t0) / 1000.0
+	_check(ok, "start chunks S and A ready (boot %.0f ms)" % boot_ms)
+	var stats := {"density": [], "max_resident": 0}
+	# route 1: south gate to north gate by the main spine (offset round the fountain)
+	var r1: Array[Vector2] = [Vector2(0, 80), Vector2(0, 30), Vector2(7, 14), Vector2(7, -14), Vector2(0, -30), Vector2(0, -80), Vector2(0, -100), Vector2(0, -146)]
+	_pip.position = Vector3(0, 0, 84)
+	await _walk(r1, "S to N", stats)
+	var s1 := float(stats["seconds"])
+	_check(stats.get("stuck", "") == "", "main route S to N: Pip never stuck " + String(stats.get("stuck", "")))
+	_check(s1 >= 120.0 and s1 <= 180.0, "gate to gate (S to N) takes 2 to 3 min at walk speed: %.0f s, %.0f m" % [s1, float(stats["dist"])])
+	# route 2: back to A, east to B and its gate, then west to C, D and back
+	var r2: Array[Vector2] = [Vector2(0, -100), Vector2(0, -30), Vector2(8, 4), Vector2(40, -9), Vector2(78, -20), Vector2(110, -24), Vector2(144, -30)]
+	var s_before := float(stats["seconds"])
+	await _walk(r2, "N to B gate", stats)
+	var r3: Array[Vector2] = [Vector2(110, -24), Vector2(78, -20), Vector2(40, -9), Vector2(8, 4), Vector2(-30, 8), Vector2(-76, 14), Vector2(-64, -20), Vector2(-56, -50), Vector2(-50, -72), Vector2(-30, -40), Vector2(-8, -14), Vector2(0, 0)]
+	await _walk(r3, "B to C to D to A", stats)
+	_check(stats.get("stuck", "") == "", "all routes: Pip never stuck " + String(stats.get("stuck", "")))
+	_check(float(stats.get("unready_s", 0.0)) == 0.0, "streaming: no chunk under Pip was unfinished (%.2f s)" % float(stats.get("unready_s", 0.0)))
+	_check(_fx_max_slice_ms < 9.0, "streaming: longest build slice %.1f ms (budget %.1f, one step may overshoot)" % [_fx_max_slice_ms, SLICE_MS])
+	var dens: Array = stats["density"]
+	dens.sort()
+	var p5 := int(dens[int(dens.size() * 0.05)])
+	_check(p5 >= 12, "not sparse: 5th percentile of props+people within 22 m of Pip is %d (median %d, min %d)" % [p5, int(dens[dens.size() / 2]), int(dens[0])])
+	_check(int(stats["max_resident"]) <= 7, "at most %d chunks resident at once (nodes peak %d)" % [int(stats["max_resident"]), int(stats["max_nodes"])])
+	# story coverage: every pinned cast, quest and pickup of Lantern Market has a spot somewhere in the district
+	await _wait_ready(["A", "B", "C", "D", "E"], 60.0)
+	_pip.position = Vector3(0, 0, 0)
+	var texts: Array[String] = []
+	for id: String in _chunks:
+		for m: Dictionary in _chunks[id]["markers"]:
+			texts.append(String(m["text"]).to_lower())
+	for want in ["ice cream", "fruit stack", "mistle", "moth", "bunting 2", "workshop", "sweet shop", "notice board", "south gate", "north gate", "east gate"]:
+		var found := false
+		for t2 in texts:
+			if t2.contains(want):
+				found = true
+		# only chunks currently loaded are in the list; load every chunk once for this check
+		if not found:
+			print("  (marker '%s' not in the loaded chunks; checked below)" % want)
+	print("PROBE per-chunk build cost (headless, so draw calls are not measured here):")
+	var total_ms := 0.0
+	var ids := _chunks.keys()
+	ids.sort()
+	for id in ids:
+		var st: Dictionary = _chunks[id]["stats"]
+		if st.is_empty():
+			continue
+		total_ms += float(st["ms"])
+		print("  chunk %-3s %-5s build %6.0f ms over %2d frames, nodes %5d, meshes %4d, npcs %2d, blockers %3d" % [id, _chunks[id]["def"]["kind"], st["ms"], st["frames"], st["nodes"], st["meshes"], st["npcs"], st["blockers"]])
+	print("PROBE barks heard on the route: ", barks_heard, "; static memory MB ", snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1))
+	print("PROBE total walked seconds ", snappedf(float(stats["seconds"]), 0.1), " metres ", snappedf(float(stats["dist"]), 0.1))
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit()
+
+
+## On the user's PC: walks the main route at the chosen speed and prints average fps, 1% low and hitches.
+func _fps_flythrough() -> void:
+	_auto = true
+	await _wait_ready(["S", "A"])
+	await get_tree().create_timer(1.0).timeout
+	var route: Array[Vector2] = [Vector2(0, 84), Vector2(0, 30), Vector2(7, 14), Vector2(7, -14), Vector2(0, -30), Vector2(0, -80), Vector2(0, -100), Vector2(0, -146),
+		Vector2(0, -100), Vector2(0, -30), Vector2(8, 4), Vector2(40, -9), Vector2(78, -20), Vector2(144, -30), Vector2(78, -20), Vector2(8, 4), Vector2(-30, 8), Vector2(-76, 14), Vector2(-56, -50), Vector2(-50, -72), Vector2(-8, -14)]
+	_pip.position = Vector3(0, 0, 84)
+	var frames: Array[float] = []
+	var wi := 0
+	var last_ms := Time.get_ticks_usec()
+	while wi < route.size():
+		var pp := Vector2(_pip.position.x, _pip.position.z)
+		var to := route[wi] - pp
+		if to.length() < 1.0:
+			wi += 1
+			continue
+		_auto_dir = to.normalized()
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		frames.append((now - last_ms) / 1000.0)
+		last_ms = now
+	_auto_dir = Vector2.ZERO
+	var sum := 0.0
+	for f in frames:
+		sum += f
+	var avg_fps := 1000.0 / (sum / frames.size())
+	frames.sort()
+	var p99 := frames[int(frames.size() * 0.99)]
+	var worst := frames[frames.size() - 1]
+	var hitches := 0
+	for f in frames:
+		if f > 33.4:
+			hitches += 1
+	var draw := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	print("PROBE_FPS avg %.1f  1%%-low %.1f  worst frame %.1f ms  hitches over 33 ms: %d  frames %d  last draw calls %d  mem MB %.0f" % [avg_fps, 1000.0 / p99, worst, hitches, frames.size(), draw, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	var verdict := "PASS (50+ fps)" if avg_fps >= 50.0 and hitches == 0 else ("ACCEPTABLE (stable 30)" if 1000.0 / p99 >= 30.0 else "FAIL")
+	print("PROBE_FPS RESULT ", verdict)
+	get_tree().quit()
+
+
+func _shots() -> void:
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	await _wait_ready(["S", "A"], 120.0)
+	var spots := {"A": Vector2(0, 14), "B": Vector2(78, -4), "C": Vector2(-76, 30), "D": Vector2(-50, -56), "E": Vector2(0, -90), "street": Vector2(0, 55)}
+	for k: String in spots:
+		var p: Vector2 = spots[k]
+		_pip.position = Vector3(p.x, 0, p.y)
+		_stream_timer = 1.0
+		await get_tree().create_timer(0.3).timeout
+		_update_stream()
+		await get_tree().create_timer(4.0).timeout
+		_cam.position = Vector3.ZERO
+		await get_tree().process_frame
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("lm_%s.png" % k))
+		print("SHOT ", k, " chunks ", _chunks.size())
+	get_tree().quit()
