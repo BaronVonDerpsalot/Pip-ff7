@@ -449,7 +449,29 @@ func _routines_probe() -> void:
 		_routines.tick(0.1, pip, false)
 	_check(s1["pos"] != p1, "and carries on once Pip has gone")
 	s1["story"] = false
-	# 4. cost
+	# 4. markers: a cyan marker over each villager who is out, none for those indoors, and the switch hides them
+	_routines.tick(0.1, pip, false)
+	var out_n := 0
+	var shown := 0
+	for s: Dictionary in _routines.states:
+		var m := s.get("marker") as Node3D
+		if not s["inside"]:
+			out_n += 1
+			if m != null and m.visible:
+				shown += 1
+		elif m != null and m.visible:
+			shown += 100
+	_check(shown == out_n and out_n >= 1, "every villager out of doors has a visible marker, none indoors (%d of %d)" % [shown, out_n])
+	_routines.show_markers = false
+	_routines.tick(0.1, pip, false)
+	var still := 0
+	for s: Dictionary in _routines.states:
+		var m2 := s.get("marker") as Node3D
+		if m2 != null and m2.visible:
+			still += 1
+	_check(still == 0, "the debug switch hides the markers")
+	_routines.show_markers = true
+	# 5. cost
 	var costs := {}
 	for tr in [2, 1, 0]:
 		_routines.tier = tr
