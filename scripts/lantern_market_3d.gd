@@ -101,6 +101,7 @@ var _cam_focus := Vector3.INF
 var _auto_dir := Vector2.ZERO  # probes drive Pip with this instead of the input actions
 var _auto := false
 var _cam_follow := true
+var _story: Story3D  # conversations, cutscenes and quests from the lines files (THE-197, docs/recipes/story-3d.md)
 
 
 func _ready() -> void:
@@ -130,6 +131,9 @@ func _ready() -> void:
 	_build_environment()
 	_build_static_ground()
 	_build_pip(start)
+	_story = Story3D.new()
+	add_child(_story)
+	_story.setup(self)
 	_build_hud()
 	_apply_light(_light_name)
 	_update_stream(true)
@@ -137,6 +141,8 @@ func _ready() -> void:
 		_build_only.call_deferred()
 	elif args.has("--spots"):
 		_spots_probe.call_deferred()
+	elif args.has("--story"):
+		_story_probe.call_deferred()
 	elif args.has("--probe"):
 		_probe.call_deferred()
 	elif args.has("--fps"):
@@ -694,7 +700,7 @@ func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float) -> v
 var _dressing_count := 0
 
 
-func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "") -> void:
+func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "") -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y))
 	var pos := Vector3(p.x, 0, p.y)
@@ -707,7 +713,8 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	_blockers.append({"c": p, "r": 1.45})
 	var behind := pos + rot * Vector3(0, 0, -0.55)
 	_frog(behind, yaw, 1.3, goods_idx)
-	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder"})
+	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
+			"stand": pos + rot * Vector3(0, 0, 1.8)})
 	_dressing_count += 3
 	if quest_marker != "":
 		_marker(quest_marker, pos + rot * Vector3(0, 0, 2.4), "quest")
@@ -910,14 +917,16 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		var p := c + Vector2(cos(a), sin(a)) * stall_r
 		var bark: String = STALL_BARKS[i % STALL_BARKS.size()]
 		var q := ""
+		var story_id := ""
 		if id == "A" and i == 0:
 			q = "Ice cream counter (quest: ice_cream_rain, count the tub)"
+			story_id = "market_stallholders"  # lines/story_3d.txt
 		elif id == "C" and i == 0:
 			q = "Dumpling stand (pickup: fruit stack)"
 		elif id == "B" and i == 0:
 			q = "Lantern Maker's stall"
 		var gi: int = i
-		steps.append(func() -> void: _stall_at(p, c, bark, gi, q))
+		steps.append(func() -> void: _stall_at(p, c, bark, gi, q, story_id))
 	# barrel and crate clusters
 	for i in 5:
 		var a := rng.randf() * TAU
@@ -1109,6 +1118,8 @@ func _physics_process(delta: float) -> void:
 	var dir := _auto_dir
 	if _interior_open or _int_busy:
 		dir = Vector2.ZERO
+	elif _story != null and _story.busy:
+		dir = _story.drive  # a cutscene walks Pip; a conversation holds him still
 	elif not _auto:
 		# "up" is away from the camera: turn the stick by the camera's yaw
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(-_cam_yaw)
@@ -1125,8 +1136,13 @@ func _process(delta: float) -> void:
 		_stream_timer = 0.0
 		_update_stream()
 		_update_hud()
-	if not _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
+		if not _interior_open and not _int_busy:
+			_story.check_triggers(Vector2(_pip.position.x, _pip.position.z))
+	if not _interior_open and not _int_busy and _story.can_talk() and Input.is_action_just_pressed("talk") and not debug_frozen:
 		var ppm := Vector2(_pip.position.x, _pip.position.z)
+		var story_npc := _story_npc_near()
+		if story_npc != "":
+			_story.talk(story_npc)
 		for m: Dictionary in _active_markers:
 			if m["interior"] != "" and ppm.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
 				_cut_interior(m)
@@ -1248,16 +1264,53 @@ func _update_hud() -> void:
 			near = String(m["text"])
 			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
 				near += "  (Talk: go in)"
+	var sn := _story_npc_near()
+	if sn != "" and not _story.busy:
+		near = "%s  (Talk)" % _story.npc_def(sn).get("name", sn)
 	_hint_label.text = near
 	_hint_label.visible = _shot_dir == ""
+
+
+## The story NPC within Talk range of Pip, or "".
+func _story_npc_near() -> String:
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var best := ""
+	var bd := Story3D.TALK_RANGE
+	for n: Dictionary in _active_npcs:
+		var sid: String = n.get("story", "")
+		if sid == "":
+			continue
+		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+		if d < bd:
+			bd = d
+			best = sid
+	return best
+
+
+## Where a placed story NPC stands, or Vector3.INF while its square isn't built (Story3D asks).
+func npc_position(id: String) -> Vector3:
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == id:
+			return n["pos"]
+	return Vector3.INF
+
+
+## Where Pip stands to talk to a story NPC (in front of their stall); falls back to beside the NPC. Vector3.INF if not placed.
+func npc_stand(id: String) -> Vector3:
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == id:
+			return n.get("stand", n["pos"])
+	return Vector3.INF
 
 
 func _update_barks() -> void:
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var best: Dictionary = {}
 	var bd := 3.8
-	if not _interior_open:
+	if not _interior_open and not _story.busy:
 		for n: Dictionary in _active_npcs:
+			if n.get("story", "") != "":
+				continue  # a story NPC talks with Talk (Story3D), not with a bark
 			var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
 			if d < bd:
 				bd = d
@@ -1565,6 +1618,76 @@ func _check_spots() -> void:
 	_pip.position = keep
 	_check(found_games.size() == 12, "all 12 minigame hosts are in the district (%d)" % found_games.size())
 	_check(unreachable.is_empty(), "Pip can stand within reach of every host (unreachable: %s)" % ", ".join(unreachable))
+
+
+## Story probe (THE-197, headless, quick): a trigger plays a cutscene, Talk plays a conversation, a quest step completes,
+## and it all survives a save and load. Presses `talk` to click through the boxes, as a player would.
+func _story_probe() -> void:
+	print("PROBE Story in the 3D district (THE-197)")
+	speed_scale = 1.0
+	GameState.reset()
+	QuestLog.refresh(true)
+	await _wait_ready(["S", "A"], 90.0)
+	var npc_at := npc_position("market_stallholders")
+	_check(npc_at != Vector3.INF, "the story NPC is placed in square A")
+	_check(QuestLog.is_active("ice_cream_rain") == false, "the quest hasn't started before the cutscene")
+	# 1. the cutscene: walk into the trigger
+	_pip.position = Vector3(4, 0, 8)
+	var done := [false]
+	_story.cutscene_finished.connect(func(_id: String) -> void: done[0] = true)
+	var t := 0.0
+	while not done[0] and t < 60.0:
+		await _story_click()
+		t += 0.25
+	_check(done[0], "cutscene lm_welcome played to its end (%.1f s)" % t)
+	_check(GameState.get_flag("lm_welcomed") == true, "the cutscene set flag lm_welcomed")
+	_check(QuestLog.is_active("ice_cream_rain"), "the cutscene started the quest ice_cream_rain")
+	var near := Vector2(_pip.position.x, _pip.position.z).distance_to(Vector2(npc_at.x, npc_at.z))
+	_check(near < 3.5, "Pip walked up to the stallholder (%.1f m, Pip at %.1f,%.1f, NPC at %.1f,%.1f)" % [near, _pip.position.x, _pip.position.z, npc_at.x, npc_at.z])
+	_check(_cam_follow == true, "the camera was handed back")
+	# 2. the conversation: Talk beside the NPC
+	_check(_story_npc_near() == "market_stallholders", "Pip is in Talk range")
+	_check(not QuestLog.is_step_done("ice_cream_rain", "count"), "the quest step is open before the talk")
+	_story.talk("market_stallholders")
+	await get_tree().process_frame
+	_check(_story.busy and DialogueBox.is_open(get_tree()), "Talk opens the conversation box and holds Pip")
+	t = 0.0
+	while _story.busy and t < 60.0:
+		await _story_click()
+		t += 0.25
+	_check(not _story.busy, "the conversation ended")
+	_check(GameState.get_flag("tub_counted") == true, "the talk set flag tub_counted")
+	_check(QuestLog.is_done("ice_cream_rain"), "the quest step completed, so the quest is done")
+	_check(int(GameState.get_npc_flag("market_stallholders", "talked", 0)) == 1, "npc flag talked counted")
+	# 3. talking again plays the second conversation
+	_story.talk("market_stallholders")
+	await get_tree().process_frame
+	_check(_story.busy, "talking again opens the 'again' conversation")
+	t = 0.0
+	while _story.busy and t < 60.0:
+		await _story_click()
+		t += 0.25
+	_check(int(GameState.get_npc_flag("market_stallholders", "talked", 0)) == 2, "second talk counted")
+	# 4. save and load
+	var saved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(not QuestLog.is_done("ice_cream_rain"), "reset clears the quest")
+	GameState.from_dict(saved)
+	_check(QuestLog.is_done("ice_cream_rain") and GameState.get_flag("tub_counted") == true, "the quest and flags survive save and load")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit()
+
+
+## One click of Talk through whatever box is open, then a quarter second.
+func _story_click() -> void:
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = "talk"
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
+	await get_tree().create_timer(0.25).timeout
 
 
 ## Fast probe: hosts present and reachable, then press talk beside one, check the minigame opens and Pip returns.

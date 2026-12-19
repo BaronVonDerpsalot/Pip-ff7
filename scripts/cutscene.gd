@@ -121,7 +121,7 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 	return out
 
 
-const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box"]
+const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest"]
 
 
 ## One step from its line: "verb args... [&]", "Speaker: text" or "(narration)". Empty if it can't be read.
@@ -165,6 +165,12 @@ func _run(step: Dictionary) -> void:
 			await _fade_to(1.0 if args.size() > 0 and args[0] == "out" else 0.0, _num(args, 1, 0.6))
 		"box":
 			_box_at = args[0] if args.size() > 0 else "auto"
+		"flag":
+			if args.size() > 0:
+				GameState.set_flag(args[0])
+		"quest":
+			if args.size() > 0:
+				QuestLog.start(args[0])
 
 
 # --- Camera ---------------------------------------------------------------------------------------------------

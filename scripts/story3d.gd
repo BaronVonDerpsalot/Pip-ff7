@@ -1,0 +1,325 @@
+class_name Story3D
+extends Node
+## Story scripting in a 3D square (THE-197): the same text files the painted screens use, played in the Lantern Market
+## district. It adds no story of its own: conversations come from the lines files (DialogueBox), cutscenes from
+## lines/cutscenes.txt (read with Cutscene.load_script, so the 2D and 3D versions share one format), quests and flags
+## from QuestLog / GameState. Where things stand in the district is lines/story_3d.txt (format at the top of that file).
+## How to add one: docs/recipes/story-3d.md.
+##
+## The host (lantern_market_3d.gd) owns Pip and the camera. It gives this node itself (`setup`), asks it for the NPCs of
+## a square (`npcs_for`), and while `busy` takes Pip's stick from `drive` instead of the pad. Nothing here knows how the
+## district is built, so another 3D square can use it the same way.
+
+signal cutscene_finished(id: String)
+
+const FILE := "res://lines/story_3d.txt"
+const TALK_RANGE := 3.2   ## metres from an NPC at which Talk starts their conversation
+const ARRIVE := 0.5       ## metres: close enough for a `walk` step
+
+## True while a conversation or cutscene has Pip: the host stops reading the pad.
+var busy := false
+## Pip's stick (world x, z) while a cutscene walks him.
+var drive := Vector2.ZERO
+
+var _ended_frame := -1
+
+var _host: Node3D
+var _npcs: Dictionary = {}       # id -> the block's keys: square, name, talk, again, sets
+var _triggers: Array[Dictionary] = []
+var _box_top := false
+var _fade: ColorRect
+
+
+## Reads lines/story_3d.txt. `host` is the 3D scene: it needs `_pip` (Node3D), `_cam` (Camera3D), `_cam_follow`, `_cam_focus`,
+## `_cam_yaw`, `_cam_pitch_eff`, `_cam_dist`, `_ground_y(x, z)`, `npc_position(id)` and `npc_stand(id)` (both Vector3.INF while that
+## NPC isn't loaded).
+func setup(host: Node3D, file := FILE) -> void:
+	_host = host
+	_npcs.clear()
+	_triggers.clear()
+	for block: Dictionary in read_blocks(file):
+		var kind: String = block["kind"]
+		if kind == "npc":
+			_npcs[block["id"]] = block
+		elif kind == "trigger":
+			_triggers.append(block)
+		else:
+			push_warning("%s: unknown block '%s %s'" % [file, kind, block["id"]])
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	add_child(layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_fade)
+
+
+## The blocks of a story file: [{"kind": "npc", "id": "...", "<key>": "<value>", ...}]. Values keep their text.
+static func read_blocks(file := FILE) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cur: Dictionary = {}
+	for raw in FileAccess.get_file_as_string(file).split("\n"):
+		var line := raw.strip_edges()
+		if line.is_empty() or line.begins_with("#"):
+			continue
+		if line.begins_with("=="):
+			var parts := line.trim_prefix("==").strip_edges().split(" ", false)
+			if parts.size() < 2:
+				push_warning("%s: block header needs a kind and an id: '%s'" % [file, line])
+				continue
+			cur = {"kind": parts[0], "id": parts[1]}
+			out.append(cur)
+		elif not cur.is_empty() and line.find(":") > 0:
+			cur[line.get_slice(":", 0).strip_edges()] = line.substr(line.find(":") + 1).strip_edges()
+	return out
+
+
+func npc_def(id: String) -> Dictionary:
+	return _npcs.get(id, {})
+
+
+## The NPCs the district should place in `square` (the host adds a creature for each and lists it as a story NPC).
+func npcs_for(square: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in _npcs:
+		if _npcs[id].get("square", "") == square:
+			out.append(_npcs[id])
+	return out
+
+
+## True when Talk may start something: nothing is playing, and nothing ended this frame. The press that closes the last
+## box would otherwise open the conversation again.
+func can_talk() -> bool:
+	return not busy and Engine.get_process_frames() != _ended_frame
+
+
+func _end() -> void:
+	busy = false
+	_ended_frame = Engine.get_process_frames()
+
+
+# --- Conversations ----------------------------------------------------------------------------------------------
+
+## Pip talks to a story NPC: the conversation from their lines file (their `again` one once `sets` is flagged),
+## then the npc flags (`met`, `talked`) and the story flag the talk sets.
+func talk(id: String) -> void:
+	if busy or not _npcs.has(id):
+		return
+	var def: Dictionary = _npcs[id]
+	var flag: String = def.get("sets", "")
+	var spec: String = def.get("talk", "")
+	if flag != "" and GameState.get_flag(flag) and def.get("again", "") != "":
+		spec = def["again"]
+	if spec == "":
+		return
+	# "conversation [res://lines/file.txt]": the slice's file unless one is named
+	var conv := spec.get_slice(" ", 0)
+	var file := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
+	busy = true
+	GameState.set_npc_flag(id, "met", true)
+	var at := _where(id)
+	if at != Vector3.INF:
+		_look_pip_at(at)
+	var box := DialogueBox.open(get_tree(), conv, _box_top, file)
+	if box != null:
+		await box.finished
+	GameState.set_npc_flag(id, "talked", int(GameState.get_npc_flag(id, "talked", 0)) + 1)
+	if flag != "":
+		GameState.set_flag(flag)
+	_end()
+
+
+# --- Triggers and cutscenes -------------------------------------------------------------------------------------
+
+## Called by the host every so often with Pip's ground position: starts the first trigger Pip stands in whose cutscene
+## hasn't played yet (once per save: the flag `cutscene:<name>`, as on the painted screens).
+func check_triggers(pip: Vector2) -> void:
+	if busy:
+		return
+	for t: Dictionary in read_triggers():
+		var cs: String = t.get("cutscene", "")
+		if cs == "" or GameState.get_flag("cutscene:" + cs):
+			continue
+		var at: PackedStringArray = String(t.get("at", "0,0")).split(",")
+		if pip.distance_to(Vector2(float(at[0]), float(at[1]))) > float(t.get("radius", 6.0)):
+			continue
+		var need: String = t.get("needs", "")
+		if need != "" and _where(need) == Vector3.INF:
+			continue  # that NPC's chunk hasn't been built yet
+		GameState.set_flag("cutscene:" + cs)
+		play(cs)
+		return
+
+
+func read_triggers() -> Array[Dictionary]:
+	return _triggers
+
+
+## Runs cutscene `id` from lines/cutscenes.txt. Steps: camera, walk Pip, face Pip, say, box, wait, fade, flag, quest and
+## spoken lines. The 2D-only steps (zoom, shake, fart) are skipped, so a cutscene can be shared with a painted screen.
+func play(id: String, path := Cutscene.FILE) -> void:
+	var steps := Cutscene.load_script(id, path)
+	if steps.is_empty():
+		push_warning("No cutscene '%s' in %s" % [id, path])
+		return
+	busy = true
+	_host.set("_cam_follow", false)
+	var at := 0
+	while at < steps.size():
+		var step := steps[at]
+		if step.verb == "line":
+			var lines: Array[Dictionary] = []
+			while at < steps.size() and steps[at].verb == "line":
+				lines.append({"speaker": steps[at].speaker, "text": steps[at].text, "choices": []})
+				at += 1
+			var box := Cutscene.make_box(lines, _box_top)
+			get_tree().current_scene.add_child(box)
+			await box.finished
+			continue
+		if step.together:
+			_run(step)
+		else:
+			await _run(step)
+		at += 1
+	await _camera_follow(0.8)
+	if _fade.color.a > 0.0:
+		await _fade_to(0.0, 0.5)
+	drive = Vector2.ZERO
+	_end()
+	cutscene_finished.emit(id)
+
+
+func _run(step: Dictionary) -> void:
+	var args: PackedStringArray = step.args
+	match step.verb:
+		"camera":
+			if args.size() > 0 and args[0] == "follow":
+				await _camera_follow(_num(args, 1, 1.0))
+			elif args.size() > 0:
+				var p := _point(args[0])
+				if p != Vector3.INF:
+					await _camera_to(p, _num(args, 1, 1.5))
+		"walk":
+			await _walk(args)
+		"face":
+			if args.size() >= 2 and args[0].to_lower() == "pip":
+				var to := _point(args[1])
+				if to != Vector3.INF:
+					_look_pip_at(to)
+		"say":
+			if args.size() > 0:
+				var box := DialogueBox.open(get_tree(), args[0], _box_top, args[1] if args.size() > 1 else DialogueBox.LINES_FILE)
+				if box != null:
+					await box.finished
+		"box":
+			_box_top = args.size() > 0 and args[0] == "top"
+		"wait":
+			await get_tree().create_timer(_num(args, 0, 1.0)).timeout
+		"fade":
+			await _fade_to(1.0 if args.size() > 0 and args[0] == "out" else 0.0, _num(args, 1, 0.6))
+		"flag":
+			if args.size() > 0:
+				GameState.set_flag(args[0])
+		"quest":
+			if args.size() > 0:
+				QuestLog.start(args[0])
+		_:
+			pass  # fart, zoom, shake: 2D only
+
+
+## A point in the world: "x,z" metres, "Pip", or the id of a story NPC. Vector3.INF if it can't be found.
+func _point(text: String) -> Vector3:
+	if text.to_lower() == "pip":
+		return (_host.get("_pip") as Node3D).position
+	if text.find(",") > 0:
+		var xy := text.split(",")
+		var x := float(xy[0])
+		var z := float(xy[1])
+		return Vector3(x, float(_host.call("_ground_y", x, z)), z)
+	return _where(text)
+
+
+func _where(id: String) -> Vector3:
+	return _host.call("npc_position", id)
+
+
+func _look_pip_at(to: Vector3) -> void:
+	var pip: Node3D = _host.get("_pip")
+	var d := to - pip.position
+	if Vector2(d.x, d.z).length() > 0.01:
+		pip.rotation.y = atan2(d.x, d.z)
+
+
+## walk Pip <point>: Pip steps there through the host's own movement (so blockers and slopes apply). Towards a character
+## he stops beside them. Gives up after a few seconds, so a villager in the way can't hang a cutscene.
+func _walk(args: PackedStringArray) -> void:
+	if args.size() < 2 or args[0].to_lower() != "pip":
+		return
+	var to := _point(args[1])
+	if to == Vector3.INF:
+		return
+	if args[1].find(",") < 0 and args[1].to_lower() != "pip":
+		var stand: Vector3 = _host.call("npc_stand", args[1])  # a person's talking spot (not behind their stall)
+		if stand != Vector3.INF:
+			to = stand
+	var pip: Node3D = _host.get("_pip")
+	var stop := ARRIVE if args[1].find(",") > 0 else 0.4
+	var waited := 0.0
+	while waited < 8.0:
+		var d := Vector2(to.x - pip.position.x, to.z - pip.position.z)
+		if d.length() <= stop:
+			break
+		drive = d.normalized()
+		await get_tree().physics_frame
+		waited += get_physics_process_delta_time()
+	drive = Vector2.ZERO
+	_look_pip_at(to)
+
+
+# --- Camera and fade --------------------------------------------------------------------------------------------
+
+## Glides the camera to look at `point`, from the side the player's camera is on.
+func _camera_to(point: Vector3, secs: float) -> void:
+	var yaw: float = _host.get("_cam_yaw")
+	var pitch: float = _host.get("_cam_pitch_eff")
+	var focus := point + Vector3(0, 1.0, 0)
+	await _glide(focus, focus + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * 9.0, secs)
+
+
+## Hands the camera back to the host: glides to where it would be behind Pip, then the follow camera goes on.
+func _camera_follow(secs: float) -> void:
+	var pip: Node3D = _host.get("_pip")
+	var yaw: float = _host.get("_cam_yaw")
+	var pitch: float = _host.get("_cam_pitch_eff")
+	var focus := pip.position + Vector3(0, 1.0, 0)
+	await _glide(focus, focus + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(_host.get("_cam_dist")), secs)
+	_host.set("_cam_follow", true)
+
+
+func _glide(focus: Vector3, goal: Vector3, secs: float) -> void:
+	var cam: Camera3D = _host.get("_cam")
+	var from_pos := cam.position
+	var from_look: Vector3 = _host.get("_cam_focus")
+	if from_look == Vector3.INF:
+		from_look = focus
+	if secs > 0.0:
+		var tw := create_tween()
+		tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_method(func(t: float) -> void:
+			cam.position = from_pos.lerp(goal, t)
+			cam.look_at(from_look.lerp(focus, t), Vector3.UP), 0.0, 1.0, secs)
+		await tw.finished
+	cam.position = goal
+	cam.look_at(focus, Vector3.UP)
+	_host.set("_cam_focus", focus)
+
+
+func _fade_to(alpha: float, secs: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", alpha, maxf(secs, 0.01))
+	await tw.finished
+
+
+static func _num(args: PackedStringArray, i: int, fallback: float) -> float:
+	return float(args[i]) if args.size() > i and args[i].is_valid_float() else fallback

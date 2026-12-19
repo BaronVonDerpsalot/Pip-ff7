@@ -21,6 +21,10 @@
 #   fart                   Pip farts
 #   wait 0.5               wait
 #   fade out 1 / fade in 1 to black and back
+#   flag lm_welcomed       set a story flag (GameState)
+#   quest ice_cream_rain   start a quest (QuestLog.start)
+#   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest and spoken lines play;
+#   positions there are metres "x,z" or a story npc's id.
 #
 # When a cutscene ends the view settles back on Pip and any fade lifts, if the script didn't do it itself.
 # Blank lines and lines starting # are ignored; " # note" after a step is a comment.
@@ -45,4 +49,18 @@ walk Pip 2590,1045 run
 face Pip Mole
 shake 10 0.4
 Mole: ...Was that you?
+camera follow 1.2
+
+== lm_welcome
+# Lantern Market (3D), Market Square: the first time Pip walks in. Positions are metres "x,z" in the 3D district; a
+# character's id (the stallholder) works too. 3D version of the steps above: docs/recipes/story-3d.md. Placeholder wording.
+camera market_stallholders 1.6
+Stallholder: Oi! You! Is that a TUB? Is that a whole tub?
+walk Pip 10,6
+walk Pip market_stallholders
+face Pip market_stallholders
+Pip: ...Possibly. Why, is that bad?
+Stallholder: Nobody's had ice cream since the Mouldworks blew. Come here. Come HERE.
+flag lm_welcomed
+quest ice_cream_rain
 camera follow 1.2
