@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Pulls the market-relevant barks out of the Story Room export into data/lantern_market/barks.json
-(first lines only), so the 3D district can speak them. Run by hand: python3 tools/lantern_market/extract_barks.py"""
+"""Pulls Wickwater's barks out of the Story Room export into data/lantern_market/barks.json (first lines only), so the
+3D districts can speak them: the Lantern Market's own, and the other districts' pools (tools/district3d/wickwater_hand.json
+"crowds"). Run by hand: python3 tools/lantern_market/extract_barks.py"""
 import json, pathlib
 root = pathlib.Path(__file__).resolve().parents[2]
 data = json.load(open(root / "docs/story/data.json"))
@@ -11,6 +12,15 @@ WANT = [
     "bark_courtyard_gossip_squirrel", "bark_festival_frog", "bark_festival_squirrel", "bark_festival_lamplighters",
     "bark_young_lamplighter", "bark_arch_squirrel", "bark_after_tidier_squirrel", "bark_washing_frog",
     "bark_sign_painter", "bark_lane_dusk_squirrel", "bark_boat_frog", "bark_tub_prodder",
+    # the other Wickwater districts (THE-165)
+    "crowd_h1_pond_tiptoers", "bark_courtyard_tiptoe_toad", "bark_courtyard_dusk_frog", "bark_gate_greeter",
+    "bark_old_glimmerwick", "bark_lamplighter_frog_log", "crowd_h1_off_duty_lamplighters", "bark_deaconess_mopp",
+    "crowd_h1_band_fans", "bark_band_drum", "bark_band_pipes", "bark_band_strings", "bark_barrow_commentator",
+    "bark_game_lilypads", "bark_game_nutshells", "bark_game_ringtoss", "bark_after_tidier_frog",
+    "bark_tree_committee_squirrel", "bark_signpost_toad", "bark_tansy_quickbough",
+    "bark_frog_neighbour", "bark_dowager_greeb", "bark_net_toad", "bark_lily_rows_fairy", "bark_boardwalk_lamplighter",
+    "bark_old_hob", "bark_fork_toad", "bark_brother_mulch",
+    "crowd_h1_festival_visitors", "bark_festival_gate_watch",
 ]
 out = {}
 for s in data["scenes"]:

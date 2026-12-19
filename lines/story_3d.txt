@@ -27,3 +27,99 @@ at: 4,8
 radius: 7
 cutscene: lm_welcome
 needs: market_stallholders
+
+# --- Wickwater's people and things to read (THE-165, THE-173). Placed by the hand files' "story" keys
+# (tools/district3d/*_hand.json); words in lines/wickwater.txt. A "case" picks a conversation by QuestLog checks
+# (joined with +), first match wins: "case: <checks> | <conversation> [file] | <flag it sets>". Without a match,
+# `again` once `sets` is flagged, else `talk`. The square key below is only a note of where it stands.
+
+== npc mistle
+square: Lantern Market, Dumpling Quarter
+name: Mistle
+talk: wk_mistle_hello res://lines/wickwater.txt
+again: wk_mistle_again res://lines/wickwater.txt
+sets: mistle_met
+
+== npc festival_programme
+square: Lantern Market, Lantern Row (the notice board)
+name: Festival programme (read)
+talk: wk_programme res://lines/wickwater.txt
+
+== npc doorpost_two
+square: Lantern Market, Dumpling Quarter
+name: Painted doorpost (read)
+talk: wk_doorpost_two res://lines/wickwater.txt
+
+== npc shhh_sign
+square: Organ Courtyard
+name: SHHH sign (read)
+talk: wk_shhh_sign res://lines/wickwater.txt
+
+== npc pond_wall
+square: Organ Courtyard
+name: The pond wall (look)
+talk: wk_pond_wall res://lines/wickwater.txt
+
+== npc fennick_glissade
+square: Bandstand Green, Bandstand
+name: Fennick Glissade, bandleader
+talk: wk_fennick_hello res://lines/wickwater.txt
+again: wk_fennick_again res://lines/wickwater.txt
+sets: fennick_met
+
+== npc band_rail
+square: Bandstand Green, Bandstand
+name: Board on the rail (read)
+talk: wk_band_rail res://lines/wickwater.txt
+
+== npc bramwell_nutley
+square: Committee Hall, Hall Steps
+name: Chairsquirrel Nutley
+case: flag:treaty_told | wk_nutley_after res://lines/wickwater.txt
+case: flag:treaty_seen + flag:treaty_pellicott + flag:treaty_twitch | wk_nutley_told res://lines/wickwater.txt | treaty_told
+case: flag:treaty_asked + flag:treaty_seen | wk_nutley_not_yet res://lines/wickwater.txt
+case: flag:treaty_asked | wk_nutley_waiting res://lines/wickwater.txt
+talk: wk_nutley_treaty res://lines/wickwater.txt
+sets: treaty_asked
+
+== npc ondine_twitch
+square: Committee Hall, Hall Steps
+name: Secretary Twitch
+case: flag:treaty_twitch | wk_twitch_after res://lines/wickwater.txt
+case: flag:treaty_asked | wk_twitch_treaty res://lines/wickwater.txt | treaty_twitch
+talk: wk_twitch_hello res://lines/wickwater.txt
+
+== npc hazel_pellicott
+square: Committee Hall, Festival Kitchen
+name: Treasurer Pellicott
+case: flag:treaty_pellicott | wk_pellicott_after res://lines/wickwater.txt
+case: flag:treaty_asked | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott
+talk: wk_pellicott_hello res://lines/wickwater.txt
+
+== npc treaty_stone
+square: Committee Hall, Treaty Stone
+name: The Treaty Stone (read)
+talk: wk_treaty_stone res://lines/wickwater.txt
+again: wk_treaty_stone_again res://lines/wickwater.txt
+sets: treaty_seen
+
+== npc mr_teeterlow
+square: Committee Hall, Hall Square
+name: Mr Teeterlow
+talk: wk_teeterlow_hello res://lines/wickwater.txt
+again: wk_teeterlow_again res://lines/wickwater.txt
+sets: teeterlow_met
+
+== npc her_moistness_bulratha
+square: Reed Row, Bulratha's Lily House
+name: Her Moistness Bulratha
+talk: wk_bulratha_hello res://lines/wickwater.txt
+again: wk_bulratha_again res://lines/wickwater.txt
+sets: tadpoles_asked
+
+== npc toad_who_wont
+square: Reed Row, Toad's Cottage
+name: The toad who won't
+talk: wk_toad_hello res://lines/wickwater.txt
+again: wk_toad_again res://lines/wickwater.txt
+sets: toad_said_no

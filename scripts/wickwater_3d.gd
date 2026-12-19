@@ -7,7 +7,8 @@ extends "res://scripts/district_3d.gd"
 ## Boardwalk is the road out (the end card for now).
 ##
 ## Flags after `--`: --probe (headless: build everything, flood-fill the walk area, check every square, street, door,
-## exit and minigame host is reachable, then a streamed walk across two seams), --shot=<dir> (screenshots, needs a
+## exit and minigame host is reachable, then a streamed walk across two seams), --story (headless: every story NPC and
+## sign is placed, reachable and talks; the Treaty of Wetfoot quest plays end to end and survives save and load), --shot=<dir> (screenshots, needs a
 ## display), --start=x,z, --light=day|golden|dusk, --run.
 
 const SHOT_SPOTS := ["OC.c", "OC.e1", "LM:A", "CH.c", "BG.c", "RR.c", "SB.c", "OC.a2", "RR.c3", "CH.d1"]
@@ -20,6 +21,8 @@ func _setup() -> void:
 func _run_flags(args: PackedStringArray) -> void:
 	if args.has("--probe"):
 		_region_probe.call_deferred()
+	elif args.has("--story"):
+		_people_probe.call_deferred()
 	elif _shot_dir != "":
 		_region_shots.call_deferred()
 
@@ -317,3 +320,122 @@ func _region_shots() -> void:
 		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("ww_%s.png" % id.replace(".", "_")))
 		print("SHOT ", id, " ", squares[id].get("name", ""))
 	get_tree().quit()
+
+
+# --- People and the Treaty of Wetfoot (THE-165, THE-173) ------------------------------------------------------
+
+## The square (chunk id) each story NPC stands in, from the layout's placements.
+func _story_squares() -> Dictionary:
+	var out := {}
+	for def in _defs():
+		if def["kind"] != "square":
+			continue
+		var sq: Dictionary = def["sq"]
+		for it: Dictionary in sq.get("place", []):
+			if it.has("story"):
+				out[String(it["story"])] = String(def["id"])
+		for k: String in sq.get("story_stalls", {}):
+			out[String(sq["story_stalls"][k])] = String(def["id"])
+	return out
+
+
+## Puts Pip on an NPC's talking spot (streaming that square in first). False if the NPC isn't placed.
+func _go_to_npc(id: String, square: String) -> bool:
+	var c: Vector2 = squares[square]["c"]
+	_pip.position = Vector3(c.x, _ground_y(c.x, c.y), c.y)
+	await _wait_ready([square], 120.0)
+	var stand := npc_stand(id)
+	if stand == Vector3.INF:
+		return false
+	_pip.position = Vector3(stand.x, _ground_y(stand.x, stand.z), stand.z)
+	for i in 3:
+		await get_tree().physics_frame
+	return true
+
+
+## Presses Talk beside `id` and clicks through to the end. Returns whether a conversation opened and closed.
+func _talk_through(id: String) -> bool:
+	if _story_npc_near() != id:
+		return false
+	await _story_click()
+	if not _story.busy:
+		return false
+	var t := 0.0
+	while _story.busy and t < 90.0:
+		await _story_click()
+		t += 0.25
+	return not _story.busy
+
+
+func _people_probe() -> void:
+	print("PROBE Wickwater people and the Treaty of Wetfoot (THE-165, THE-173)")
+	speed_scale = 1.0
+	_skip_story_triggers()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_skip_story_triggers()
+	var where := _story_squares()
+	# 1. every story NPC in lines/story_3d.txt is placed somewhere, stands clear, and Talk plays something
+	for block: Dictionary in Story3D.read_blocks():
+		if block["kind"] != "npc":
+			continue
+		var id: String = block["id"]
+		_check(where.has(id), "story npc %s is placed in a square" % id)
+		if not where.has(id):
+			continue
+		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "treaty_stone"]:
+			continue  # the quest below talks to these, in order
+		var ok: bool = await _go_to_npc(id, where[id])
+		_check(ok, "%s is built in %s" % [id, where[id]])
+		if not ok:
+			continue
+		var stand := Vector2(_pip.position.x, _pip.position.z)
+		_check(_free(stand), "%s: the talking spot is walkable ground, clear of blockers" % id)
+		var heard := int(GameState.get_npc_flag(id, "talked", 0))
+		_check(await _talk_through(id), "%s: Talk opens a conversation and it ends" % id)
+		_check(int(GameState.get_npc_flag(id, "talked", 0)) == heard + 1, "%s: npc flag talked counted" % id)
+	# 2. the quest, in the order a player might stumble through it: the stone before the others
+	_check(not QuestLog.is_active("treaty"), "treaty: not started before talking to the Chair")
+	var steps := [
+		["bramwell_nutley", "treaty_asked", "the Chair starts it"],
+		["treaty_stone", "treaty_seen", "the stone is read early"],
+		["bramwell_nutley", "", "the Chair won't hear it until the others are asked"],
+		["hazel_pellicott", "treaty_pellicott", "the Treasurer says the dry lands"],
+		["ondine_twitch", "treaty_twitch", "the Secretary says a draw"],
+		["bramwell_nutley", "treaty_told", "the Chair hears the stone"],
+		["bramwell_nutley", "", "the Chair's line afterwards"],
+	]
+	for st: Array in steps:
+		var id: String = st[0]
+		var ok2: bool = await _go_to_npc(id, where.get(id, ""))
+		_check(ok2 and _free(Vector2(_pip.position.x, _pip.position.z)), "treaty: reached %s's talking spot" % id)
+		var spec := Story3D.pick_talk(_story.npc_def(id))
+		_check(await _talk_through(id), "treaty: %s (%s)" % [st[2], spec[0].get_slice(" ", 0)])
+		if st[1] != "":
+			_check(GameState.get_flag(st[1]) == true, "treaty: flag %s set" % st[1])
+		if st[0] == "bramwell_nutley" and st[1] == "treaty_asked":
+			_check(QuestLog.is_active("treaty"), "treaty: the quest started")
+		if st[2].begins_with("the Chair won't"):
+			_check(spec[0].begins_with("wk_nutley_not_yet") and not GameState.get_flag("treaty_told"), "treaty: stone read early doesn't finish it")
+	_check(QuestLog.is_done("treaty"), "treaty: every step done, the quest is done")
+	# 3. save and load
+	var saved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(not QuestLog.is_done("treaty"), "treaty: reset clears the quest")
+	GameState.from_dict(saved)
+	_check(QuestLog.is_done("treaty") and GameState.get_flag("treaty_told") == true, "treaty: the quest and flags survive save and load")
+	_check(Story3D.pick_talk(_story.npc_def("bramwell_nutley"))[0].begins_with("wk_nutley_after"), "treaty: after loading, the Chair has his after line")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit()
+
+
+## One click of Talk, then a quarter second.
+func _story_click() -> void:
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = "talk"
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
+	await get_tree().create_timer(0.25).timeout

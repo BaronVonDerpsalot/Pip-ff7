@@ -1,4 +1,13 @@
 {
+ "bark_after_tidier_frog": {
+  "at": "a tired frog folding bunting",
+  "lines": [
+   "Morning. Is it morning? He's asleep again, so it must be.",
+   "Never wake a sleeping tune. We'll be saying that a lot louder from now on. Well. Quieter.",
+   "Fold it in threes. Committee's rule. Two of them wanted halves.",
+   "Somebody's put a garland on him. That's nice. That's a nice thing to wake up to. Not that he will."
+  ]
+ },
  "bark_after_tidier_squirrel": {
   "at": "a squirrel stacking chairs",
   "lines": [
@@ -17,6 +26,51 @@
    "The committee voted on the colours. Nobody won, so it's all of them."
   ]
  },
+ "bark_band_drum": {
+  "at": "the second drummer (generic band member)",
+  "lines": [
+   "Skin's torn. You can't drum on a torn skin. Well, you can. It goes fwup.",
+   "Third Courtesy: every tune ends on his next breath. You have to feel it coming. Like a sneeze.",
+   "Our proper drummer plays out at his log in the marsh, most afternoons. Says the beat's clearer out there.",
+   "New skins come off the big lily leaves. Stretched and dried. Best drum skin there is, if you can wait for it."
+  ]
+ },
+ "bark_band_pipes": {
+  "at": "the reed pipe player (generic band member)",
+  "lines": [
+   "Never louder than the snore. First Courtesy. You learn it before you learn your notes.",
+   "This pipe's split. Needs a fresh reed. A good green one, thick in the stem.",
+   "Playing over him, they call it, if you're too loud. Costs you a round of reed tea.",
+   "Mr Glissade's written a symphony. Eleven hours. We've played the overture. That's as far as anyone's got."
+  ]
+ },
+ "bark_band_strings": {
+  "at": "the string player (generic band member)",
+  "lines": [
+   "One string short. You'd be surprised how much music lives on one string.",
+   "Second Courtesy: never stop on a downbeat. He might notice the gap. Nobody's ever tested it. Nobody's going to.",
+   "Squirrels. It'll be squirrels. Something shiny goes missing, look up.",
+   "When we're in tune, the lights steady. When we're not, the fairies give us looks."
+  ]
+ },
+ "bark_barrow_commentator": {
+  "at": "a squirrel in the spectators' stands",
+  "lines": [
+   "And they're off! Well, they're nearly off! One's off. One's in the puddle.",
+   "Mind the bend round the big tree! Everybody minds it. Nobody manages it.",
+   "Puddle section's the best bit. Wet feet, honest heart, muddy everything.",
+   "No prize, just cheering. Committee couldn't agree on a prize, so the prize is us."
+  ]
+ },
+ "bark_boardwalk_lamplighter": {
+  "at": "a lamplighter fairy on a boardwalk post",
+  "lines": [
+   "Follow the beat home, little one. One light, one beat. Easy.",
+   "Paid in tunes, we are. One bar, my choosing, end of every shift.",
+   "Tonight I'm asking for the twiddly bit in the middle of the evening song. Don't tell the band. They hate the twiddly bit.",
+   "If the lights go out, hum. If you can't hum, stand still and look sorry."
+  ]
+ },
  "bark_boat_frog": {
   "at": "a frog scraping the bottom of the upturned rowing boat",
   "lines": [
@@ -24,6 +78,26 @@
    "It's for the festival. Somebody always falls in the pond. This is for fetching them out. Gently.",
    "My grandad fought at Sodden Ford. Stood in it three weeks. Never could sit in a boat after. Said it felt like cheating.",
    "Dry frog, sad frog. I'm doing this from the shady side."
+  ]
+ },
+ "bark_brother_mulch": {
+  "at": "brother_mulch",
+  "lines": [
+   "Don't wipe. Whatever she tells you, don't wipe. Every wipe's a little lie to the ground.",
+   "The towel. It was always the towel. Ask anyone holding a towel what they did with it, and watch them go quiet.",
+   "Saint Ondril? A drain with ideas. I've nothing against drains. I've plenty against ideas.",
+   "A bath's half a commitment. I'm in for the full barrel.",
+   "The war never ended, little one. Look at anybody's feet.",
+   "Mothrag saved nobody. Don't tell the Deaconess I said. Actually, do."
+  ]
+ },
+ "bark_courtyard_dusk_frog": {
+  "at": "a frog sitting by the pond with her eyes shut",
+  "lines": [
+   "Waiting for the low chord. When it comes, I'll go and put the kettle on.",
+   "A kettle's one Breath, near enough. A Tide's a day. A Long Exhale's a week of everything feeling a bit flat.",
+   "I'm forty Exhales and one Breath. Today. Well, this Breath. It'll be over in a moment.",
+   "There it is. Hear that? Low chord. Right. Kettle."
   ]
  },
  "bark_courtyard_gossip_squirrel": {
@@ -35,6 +109,38 @@
    "I don't hold with the Turning Year. Village has always faced this way. Doors are round the side because doors are."
   ]
  },
+ "bark_courtyard_tiptoe_toad": {
+  "at": "a toad tiptoeing round the pond's edge",
+  "lines": [
+   "Shh. SHH. Tiptoes. Like this. No, like this.",
+   "Forty years I've walked round him on my toes. I've got the calves of a much younger toad.",
+   "Mind the Organ, mind the hour. My mum said that, and her mum, and it's still true.",
+   "If he wakes, the tune stops, and the lights go out. So we don't. Wake him. Ever.",
+   "He's never once turned over. Well. Except the once. Depends who you ask."
+  ]
+ },
+ "bark_deaconess_mopp": {
+  "at": "deaconess_pruella_mopp",
+  "lines": [
+   "Wipe once for the treaty, once for your mother. And once for me, if you'd be so kind.",
+   "Yes, the mat is wet. A wet mat is still a mat. Clause Two says nothing about dry.",
+   "Saint Ondril keep us damp. In moderation. Mostly I pray for the moderation.",
+   "The towel? It was only ever folded, dear. Folding is not using. I'll not hear otherwise.",
+   "The Great Unmoistening was a lesson. We wiped too little, and the sky noticed.",
+   "That Brother Mulch sits in a barrel and calls it faith. I call it soup."
+  ]
+ },
+ "bark_dowager_greeb": {
+  "at": "dowager_plimsoll_greeb",
+  "lines": [
+   "Curtsey if you like. Bow if you must. Don't splash.",
+   "The portrait is conclusive. He was a frog, he was eating a fly, and he was magnificent.",
+   "Forty-first in line to the Lily, dear. I keep the list by the stove. One must be ready.",
+   "Gorbold the Undeniably Wet. Eleventh of His Name. There were no others. That's how good he was.",
+   "Mind the doorstep. It floats, and so would you, eventually.",
+   "Frogs are exempt. Clause Five. From what, it doesn't say. We've never needed to ask."
+  ]
+ },
  "bark_festival_frog": {
   "at": "a frog in a paper hat by the rope barrier",
   "lines": [
@@ -42,6 +148,15 @@
    "It's his birthday. Probably. Nobody knows which one, so we do one every year to be safe.",
    "Rope's to keep us out of the pond. Not him in. He's not going anywhere.",
    "If anyone falls in, there's a boat. Nobody uses the boat. Everyone just stands very still until they float out."
+  ]
+ },
+ "bark_festival_gate_watch": {
+  "at": "a toad on gate duty with a little lantern",
+  "lines": [
+   "Visitors! Lovely. Wipe your... no. No, they're not wiping.",
+   "That one's walking off the beat. Look. Step, step, nothing, step. Funny walk.",
+   "Two of the arch lights have gone dim. Fairies don't like the look of something. Neither do I, and I don't know what.",
+   "Tune gets thin out on the boardwalk tonight. You stay this side of the arch."
   ]
  },
  "bark_festival_lamplighters": {
@@ -62,6 +177,69 @@
    "Up's quicker. Except at the festival. At the festival everything's slower and I love it."
   ]
  },
+ "bark_fork_toad": {
+  "at": "a toad leaning on the bare post",
+  "lines": [
+   "There was a sign here. Said THIS WAY. Didn't say which. They took it down for being unhelpful.",
+   "Left's the footbridge. Right's the stones. Either way you get wet. Most ways in the marsh, you get wet.",
+   "I'm waiting for the new sign. Committee's deciding what it says. I've been waiting since the last Long Exhale.",
+   "The village? Follow the tune. Where it's loudest, that's the village. Where it's quiet, that's my house, and you're not invited."
+  ]
+ },
+ "bark_frog_neighbour": {
+  "at": "a frog sweeping the stone path behind the logs",
+  "lines": [
+   "Don't mind the Dowager. She's forty-first in line. I'm forty-second. We don't talk about it.",
+   "My chimney draws better when the Organ's breathing in. Old frog's trick: light the fire on the in-breath.",
+   "Clause Five. Frogs are exempt. My husband says it means exempt from sweeping. He's very wrong.",
+   "A tub came down in our pool. We did the Prod, the Introduction, the Wait. Then we went inside. Still there."
+  ]
+ },
+ "bark_game_lilypads": {
+  "at": "the lily-pad game stallholder (generic)",
+  "lines": [
+   "Hop a pebble onto the lily pads! Land on the seven, win a frog!",
+   "It's a carved frog. Not a real one. Real ones won't sit on the prize shelf. I tried.",
+   "Numbers go one to nine. There's no ten. Ten sinks.",
+   "Wet feet, honest heart, steady hand. Go on."
+  ]
+ },
+ "bark_game_nutshells": {
+  "at": "the nutshell stack stallholder (generic squirrel)",
+  "lines": [
+   "Knock 'em down! Not too loud, mind. They're nutshells, not drums.",
+   "Shells only. I ate the nuts. Somebody had to.",
+   "Treasurer says I'm charging too little. Secretary says too much. Chair says it's the festival so it's fine. So it's fine.",
+   "Clatter quiet, now. Clatter quiet. That's a thing we say. I just made it up. It's a thing we say now."
+  ]
+ },
+ "bark_game_ringtoss": {
+  "at": "the ring-toss stallholder (generic)",
+  "lines": [
+   "Rings over reeds! Three goes a go!",
+   "The reeds bend. Course they bend. They're reeds. Bend with them.",
+   "A dry-land feller came through once. Threw like a dry-lander. Very straight. Missed every one.",
+   "Win a bit of bunting! It's the bit the wind didn't want."
+  ]
+ },
+ "bark_gate_greeter": {
+  "at": "a frog leaning on the inside of the arch",
+  "lines": [
+   "Evening. You're just in time. Or just late. Hard to say without the low chord.",
+   "That's him, down the end. The Organ. Don't point. It's rude to point at a sleeping person.",
+   "Three Breaths after the low chord, they light the courtyard. You'll see.",
+   "Being late here is called missing the note. You've not missed it. Yet."
+  ]
+ },
+ "bark_lamplighter_frog_log": {
+  "at": "a lamplighter fairy on duty",
+  "lines": [
+   "On duty. Can't chat. Well, I can chat. Can't move.",
+   "Evenly spaced, that's us. You count four reeds, then a light. Four reeds, then a light.",
+   "Don't say flickering. It's very rude to say flickering.",
+   "When the drumming's right, we're right. That's the whole job really."
+  ]
+ },
  "bark_lane_dusk_squirrel": {
   "at": "a squirrel sitting on the eaves with her tail over her nose",
   "lines": [
@@ -71,6 +249,46 @@
    "Treaty of Wetfoot? We won. Chairsquirrel Nutley said so, and he's the chair, so it's official."
   ]
  },
+ "bark_lily_rows_fairy": {
+  "at": "a fairy hovering low over the lily pads",
+  "lines": [
+   "Shh. I'm reading. La, la, laaa, la.",
+   "My nan said the lilies grow where the tune tells them. I think they're just tidy.",
+   "This row's the low chord. That one's the snore. I think. I'm not very good yet.",
+   "Never wake a sleeping tune. That's what you say if you see one of these. Never wake a sleeping tune."
+  ]
+ },
+ "bark_net_toad": {
+  "at": "a toad mending fishing nets",
+  "lines": [
+   "Out there's marsh. In here's village. You can tell, because out there nobody tiptoes.",
+   "Nets? For weed, mostly. And hats. You'd be amazed how many hats.",
+   "Don't count a tide till it's in. Stilt folk say that. They'd know.",
+   "The reeds remember, but they don't say. Very annoying of them."
+  ]
+ },
+ "bark_old_glimmerwick": {
+  "at": "old_glimmerwick",
+  "lines": [
+   "On at dusk, off at dawn, glow on the beat. Three rules. Two, if you're the squirrel who wrote the rota.",
+   "They pay us in tunes. One bar, your choosing. I've never asked for the same bar twice. I'm running out of song.",
+   "Don't say flickering. We know. We always know.",
+   "I lit the boardwalk the year the Organ turned over. Everyone says it never happened. Everyone's younger than me.",
+   "Lights on the ground, something's wrong with the music. Lights upside down, a young one's showing off.",
+   "Lanternwort grows where he breathes out. Follow the pods and you'll find his breath."
+  ]
+ },
+ "bark_old_hob": {
+  "at": "old_hob_rushlight",
+  "lines": [
+   "Lanterns stop here. Tune gets thin past here. I don't go past here.",
+   "Up the causeway there's the old Dry Tower. Inspected my great-great-grandad's feet. Said they were adequate. Adequate! We've never recovered.",
+   "That causeway's meant to be straight. Some guild laid it with a ruler. The marsh had other ideas.",
+   "Boat? I don't take her out. I sit in her. It's restful.",
+   "Missing the note, being late. I've missed every note since I was a tadpole and I'm still here.",
+   "Evening. Sit if you like. Not in the boat. The boat's for me sitting in."
+  ]
+ },
  "bark_sign_painter": {
   "at": "a toad with a pot of paint and a very small brush",
   "lines": [
@@ -78,6 +296,15 @@
    "Used to say SILENCE. Too shouty. Then SHH. Not enough. SHHH. That's the one.",
    "The mats are for the pots. Pots on stone, that's a clang. Pots on straw, that's a hush.",
    "I painted one SHHHH once. Four aitches. Committee had it taken down. Said it was showing off."
+  ]
+ },
+ "bark_signpost_toad": {
+  "at": "a toad by the blank signpost",
+  "lines": [
+   "Blank, yes. Committee can't agree what it says. Nutley wants ONWARD. Twitch wants OUT. Pellicott wants to know what paint costs.",
+   "That way's the stilt village. The mud breathes there. Don't ask them what's breathing. They hate that.",
+   "On the way you'll pass the Dry Tower. Wipe your feet going by. It's still watching.",
+   "Off you go. It'll be back, as the stilt folk say. Whatever it is."
   ]
  },
  "bark_stall_berries": {
@@ -125,6 +352,26 @@
    "Knots are a dry-land thing, really. In the marsh we just wrap it round a lot."
   ]
  },
+ "bark_tansy_quickbough": {
+  "at": "tansy_quickbough",
+  "lines": [
+   "Up's quicker!",
+   "Twigs, moss, something shiny. That's a nest. Anything less is a pile.",
+   "That one on the left? Pile. Lovely squirrel. Pile.",
+   "I've caught loads of things that fell out of trees. Never caught anything that fell out of the sky. Too cold. Dropped it.",
+   "The lamplighters' rota? Committee wrote it. I was on the committee. No, I can't read it either.",
+   "Can't stop, going up. Can stop. Stopped. What?"
+  ]
+ },
+ "bark_tree_committee_squirrel": {
+  "at": "an older squirrel sitting on a rope bridge",
+  "lines": [
+   "Three on the festival committee and they've never agreed on anything. Not once. It's very restful, in a way.",
+   "Every decision's a compromise. The bunting's every colour. The festival's for three things. The pies are half one flavour and half another.",
+   "Secretary Twitch writes it all down. Says the treaty was a draw. Says it quietly, near the chair.",
+   "Her minutes are the only dry thing in the village. She keeps them in a hat."
+  ]
+ },
  "bark_tub_prodder": {
   "at": "a frog with a long stick",
   "lines": [
@@ -153,6 +400,17 @@
    "Mistle's ever so nervous lately. Wipes her feet three times. Four, on bad days."
   ]
  },
+ "crowd_h1_band_fans": {
+  "at": "crowd voice: a villager waiting for the band",
+  "lines": [
+   "Quietest band in the lands, ours. You have to lean in. I've been leaning in for years. I've got a lean.",
+   "Never louder than the snore. That's the First Courtesy. The pipes nearly broke it in my granny's day. Nearly. She told it like a ghost story.",
+   "I know every tune they play. There are nine. Seven of them are the same tune slower.",
+   "Fennick's writing a symphony, you know. Has been for years. Nobody's heard it. I'm his biggest fan.",
+   "The drummers can read the Courtesies off the roof. The rest of us have to take their word for it.",
+   "Listen. Listen. That's the bit where the strings come in. Did you hear it? You didn't. Lean in."
+  ]
+ },
  "crowd_h1_bench_grumblers": {
   "at": "crowd voice: an old villager on a bench",
   "lines": [
@@ -173,6 +431,17 @@
    "Committee says the chairs go in rows. Other committee says the chairs go in a ring. Same committee. Different day.",
    "We roll the barrels on straw so they don't rumble. Took us three festivals to learn that.",
    "I'm on poles. Rushwick's on ropes. Nobody's on knots. That's going to be a problem."
+  ]
+ },
+ "crowd_h1_festival_visitors": {
+  "at": "crowd voice: a visitor from beyond the village",
+  "lines": [
+   "Lovely... lovely tune. The other one. Not this one. The other one.",
+   "Hum it backwards. That's how it goes. Doesn't it? Hum it backwards.",
+   "Came for the festival. Think I did. Can't remember the walk. Can't remember the marsh. Lovely lanterns.",
+   "Round and round. Round and round. Have you noticed everything goes round?",
+   "Don't mind me. I'm just standing. I'm very good at standing now.",
+   "The pond. Is the pond. Listening? I think the pond is listening."
   ]
  },
  "crowd_h1_froglets": {
@@ -206,6 +475,28 @@
    "Haggling's half the fun. The other half's going home and finding you paid more.",
    "The berry stall's berries are lovely. The berry stall's prices are a crime. I keep going back. Like a moth.",
    "Don't buy the first thing you see. Buy the third. The third's always better. I don't know why. It's a rule."
+  ]
+ },
+ "crowd_h1_off_duty_lamplighters": {
+  "at": "crowd voice: an off-duty lamplighter fairy",
+  "lines": [
+   "Off shift. Glowing on low. Don't ask me to light anything. I'll do it, but don't ask.",
+   "I asked for the bar with the double croak in for my pay. Everyone asks for that one. It's popular for a reason.",
+   "Rota says I'm on boardwalk three tomorrow. I think. It might say boardwalk eight. It might say Tuesday.",
+   "Glowing on the beat all night does something to your wings. Pins and needles, but in light.",
+   "Don't say flickering. We know. We always know.",
+   "If the lights go out, hum. That's what we tell everyone. We hum too. It helps us find each other."
+  ]
+ },
+ "crowd_h1_pond_tiptoers": {
+  "at": "crowd voice: a villager tiptoeing round the Organ's pond",
+  "lines": [
+   "Shh. Shh. Sorry. Shh.",
+   "Never wake a sleeping tune. Say it with me. Quietly.",
+   "Walk on the outsides of your feet. Like this. Rolling. That's it.",
+   "He breathes in, you step. He breathes out, you stop. You'll get it.",
+   "I've lived by this pond forty years and I've never once said anything above a whisper. My wife's never heard my real voice.",
+   "Don't look at his toes. I don't know why. Everyone says don't look at his toes."
   ]
  },
  "crowd_h1_squirrel_gossips": {

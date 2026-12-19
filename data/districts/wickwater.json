@@ -233,7 +233,8 @@
 					"at": [
 						-9,
 						9
-					]
+					],
+					"story": "festival_programme"
 				}
 			],
 			"district": "Lantern Market",
@@ -300,6 +301,28 @@
 						-6,
 						9
 					]
+				},
+				{
+					"t": "creature",
+					"path": "mistle/mistle_live.glb",
+					"at": [
+						-6,
+						7.6
+					],
+					"yaw": 180,
+					"h": 0.7,
+					"block": 0.4,
+					"story": "mistle"
+				},
+				{
+					"t": "marker",
+					"kind": "sign",
+					"text": "Painted doorpost",
+					"at": [
+						7.5,
+						-6.5
+					],
+					"story": "doorpost_two"
 				},
 				{
 					"t": "piece",
@@ -446,10 +469,11 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 8.0,
 			"crowd": [
-				"bark_sign_painter",
-				"bark_tub_prodder",
+				"crowd_h1_pond_tiptoers",
+				"bark_courtyard_tiptoe_toad",
+				"bark_courtyard_gossip_squirrel",
 				"bark_festival_frog",
-				"crowd_h1_bench_grumblers"
+				"crowd_h1_light_watchers"
 			],
 			"place": [
 				{
@@ -488,6 +512,26 @@
 					"yaw": 120.0,
 					"h": 6.0,
 					"block": 0
+				},
+				{
+					"t": "marker",
+					"kind": "sign",
+					"text": "SHHH sign",
+					"at": [
+						-13.39,
+						0.8
+					],
+					"story": "shhh_sign"
+				},
+				{
+					"t": "marker",
+					"kind": "sign",
+					"text": "Pond wall",
+					"at": [
+						-3.26,
+						5.35
+					],
+					"story": "pond_wall"
 				}
 			]
 		},
@@ -517,10 +561,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.15,
 			"crowd": [
-				"bark_courtyard_gossip_squirrel",
-				"crowd_h1_squirrel_gossips",
-				"crowd_h1_light_watchers",
-				"bark_festival_squirrel"
+				"bark_festival_frog",
+				"bark_old_glimmerwick",
+				"bark_festival_lamplighters",
+				"bark_courtyard_tiptoe_toad"
 			],
 			"place": [
 				{
@@ -585,10 +629,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"crowd_h1_festival_helpers",
-				"crowd_h1_tub_watchers",
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers"
+				"bark_festival_lamplighters",
+				"bark_courtyard_tiptoe_toad",
+				"bark_gate_greeter",
+				"crowd_h1_light_watchers"
 			],
 			"place": [
 				{
@@ -655,10 +699,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"crowd_h1_tub_watchers",
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts"
+				"bark_boat_frog",
+				"bark_deaconess_mopp",
+				"bark_courtyard_gossip_squirrel",
+				"bark_festival_frog"
 			],
 			"place": [
 				{
@@ -752,10 +796,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"crowd_h1_bench_grumblers",
-				"bark_washing_frog",
-				"crowd_h1_festival_helpers",
-				"crowd_h1_tub_watchers"
+				"crowd_h1_pond_tiptoers",
+				"bark_courtyard_dusk_frog",
+				"bark_sign_painter",
+				"bark_boat_frog"
 			],
 			"place": [
 				{
@@ -804,10 +848,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_courtyard_gossip_squirrel",
-				"crowd_h1_squirrel_gossips",
 				"crowd_h1_light_watchers",
-				"bark_festival_squirrel"
+				"crowd_h1_tub_watchers",
+				"crowd_h1_pond_tiptoers",
+				"bark_courtyard_dusk_frog"
 			],
 			"place": [
 				{
@@ -874,10 +918,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_sign_painter",
-				"bark_tub_prodder",
-				"bark_festival_frog",
-				"crowd_h1_bench_grumblers"
+				"bark_boat_frog",
+				"bark_deaconess_mopp",
+				"bark_courtyard_gossip_squirrel",
+				"bark_festival_frog"
 			],
 			"place": [
 				{
@@ -944,10 +988,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"bark_lane_dusk_squirrel",
-				"bark_boat_frog",
-				"bark_arch_squirrel",
-				"bark_after_tidier_squirrel"
+				"bark_gate_greeter",
+				"bark_net_toad",
+				"bark_festival_gate_watch",
+				"bark_boardwalk_lamplighter"
 			],
 			"place": [
 				{
@@ -1095,9 +1139,9 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 5.99,
 			"crowd": [
-				"crowd_h1_squirrel_gossips",
-				"crowd_h1_light_watchers",
-				"bark_festival_squirrel",
+				"crowd_h1_tub_watchers",
+				"crowd_h1_pond_tiptoers",
+				"bark_courtyard_dusk_frog",
 				"bark_sign_painter"
 			],
 			"place": [
@@ -1190,10 +1234,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 5.67,
 			"crowd": [
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel"
+				"bark_festival_lamplighters",
+				"bark_courtyard_tiptoe_toad",
+				"bark_gate_greeter",
+				"crowd_h1_light_watchers"
 			],
 			"place": [
 				{
@@ -1255,10 +1299,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.23,
 			"crowd": [
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel",
-				"bark_boat_frog",
-				"bark_arch_squirrel"
+				"bark_festival_lamplighters",
+				"bark_courtyard_tiptoe_toad",
+				"bark_gate_greeter",
+				"crowd_h1_light_watchers"
 			],
 			"place": [
 				{
@@ -1377,10 +1421,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"crowd_h1_tub_watchers",
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts"
+				"bark_deaconess_mopp",
+				"bark_courtyard_gossip_squirrel",
+				"bark_festival_frog",
+				"bark_old_glimmerwick"
 			],
 			"place": [
 				{
@@ -1563,10 +1607,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 3.83,
 			"crowd": [
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel",
-				"bark_boat_frog"
+				"crowd_h1_light_watchers",
+				"crowd_h1_tub_watchers",
+				"crowd_h1_pond_tiptoers",
+				"bark_courtyard_dusk_frog"
 			],
 			"place": [
 				{
@@ -1638,10 +1682,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.04,
 			"crowd": [
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel"
+				"bark_courtyard_gossip_squirrel",
+				"bark_festival_frog",
+				"bark_old_glimmerwick",
+				"bark_festival_lamplighters"
 			],
 			"place": [
 				{
@@ -1703,10 +1747,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 8.0,
 			"crowd": [
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel"
+				"bark_fork_toad",
+				"bark_brother_mulch",
+				"bark_frog_neighbour",
+				"bark_lily_rows_fairy"
 			],
 			"place": [
 				{
@@ -1764,10 +1808,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_sign_painter",
-				"bark_tub_prodder",
-				"bark_festival_frog",
-				"crowd_h1_bench_grumblers"
+				"bark_washing_frog",
+				"bark_frog_neighbour",
+				"crowd_h1_froglets",
+				"bark_dowager_greeb"
 			],
 			"place": [
 				{
@@ -1848,10 +1892,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters",
+				"crowd_h1_bench_grumblers",
+				"bark_dowager_greeb",
 				"crowd_h1_froglets",
-				"bark_courtyard_gossip_squirrel"
+				"bark_lamplighter_frog_log"
 			],
 			"place": [
 				{
@@ -1918,10 +1962,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 5.51,
 			"crowd": [
-				"crowd_h1_froglets",
-				"bark_courtyard_gossip_squirrel",
-				"crowd_h1_squirrel_gossips",
-				"crowd_h1_light_watchers"
+				"bark_lily_rows_fairy",
+				"bark_boardwalk_lamplighter",
+				"crowd_h1_bench_grumblers",
+				"bark_dowager_greeb"
 			],
 			"place": [
 				{
@@ -1964,13 +2008,14 @@
 					"path": "frog/frog_live.glb",
 					"skin": "frog/skins/bulratha.png",
 					"at": [
-						-1.25,
-						2.17
+						3.45,
+						6.03
 					],
 					"yaw": 60.0,
 					"h": 1.6,
 					"block": 0.6,
-					"bark": "bark_washing_frog"
+					"bark": "bark_washing_frog",
+					"story": "her_moistness_bulratha"
 				}
 			]
 		},
@@ -2000,10 +2045,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 3.83,
 			"crowd": [
-				"bark_festival_frog",
-				"crowd_h1_bench_grumblers",
-				"bark_washing_frog",
-				"crowd_h1_festival_helpers"
+				"bark_fork_toad",
+				"bark_brother_mulch",
+				"bark_frog_neighbour",
+				"bark_lily_rows_fairy"
 			],
 			"place": [
 				{
@@ -2068,10 +2113,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_arch_squirrel",
-				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters",
-				"crowd_h1_froglets"
+				"crowd_h1_froglets",
+				"bark_lamplighter_frog_log",
+				"bark_washing_frog",
+				"bark_net_toad"
 			],
 			"place": [
 				{
@@ -2134,6 +2179,19 @@
 						-1.01
 					],
 					"yaw": 209.92
+				},
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/toad_grump.png",
+					"at": [
+						-0.0,
+						-4.0
+					],
+					"yaw": -180.0,
+					"h": 1.3,
+					"block": 0.6,
+					"story": "toad_who_wont"
 				}
 			]
 		},
@@ -2163,10 +2221,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel",
-				"bark_boat_frog",
-				"bark_arch_squirrel"
+				"bark_frog_neighbour",
+				"bark_lily_rows_fairy",
+				"bark_boardwalk_lamplighter",
+				"crowd_h1_bench_grumblers"
 			],
 			"place": [
 				{
@@ -2278,10 +2336,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_festival_squirrel",
-				"bark_sign_painter",
-				"bark_tub_prodder",
-				"bark_festival_frog"
+				"crowd_h1_froglets",
+				"bark_lamplighter_frog_log",
+				"bark_washing_frog",
+				"bark_net_toad"
 			],
 			"place": [
 				{
@@ -2402,10 +2460,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"crowd_h1_festival_helpers",
-				"crowd_h1_tub_watchers",
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers"
+				"bark_frog_neighbour",
+				"bark_lily_rows_fairy",
+				"bark_boardwalk_lamplighter",
+				"crowd_h1_bench_grumblers"
 			],
 			"place": [
 				{
@@ -2526,10 +2584,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.06,
 			"crowd": [
-				"bark_festival_squirrel",
-				"bark_sign_painter",
-				"bark_tub_prodder",
-				"bark_festival_frog"
+				"bark_brother_mulch",
+				"bark_frog_neighbour",
+				"bark_lily_rows_fairy",
+				"bark_boardwalk_lamplighter"
 			],
 			"place": [
 				{
@@ -2612,10 +2670,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"bark_festival_frog",
-				"crowd_h1_bench_grumblers",
 				"bark_washing_frog",
-				"crowd_h1_festival_helpers"
+				"bark_net_toad",
+				"bark_fork_toad",
+				"bark_brother_mulch"
 			],
 			"place": [
 				{
@@ -2673,10 +2731,9 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_arch_squirrel",
-				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters",
-				"crowd_h1_froglets"
+				"bark_old_hob",
+				"bark_net_toad",
+				"bark_boardwalk_lamplighter"
 			],
 			"place": [
 				{
@@ -2815,10 +2872,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 8.0,
 			"crowd": [
-				"bark_boat_frog",
-				"bark_arch_squirrel",
-				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters"
+				"crowd_h1_band_fans",
+				"bark_band_strings",
+				"bark_game_nutshells",
+				"crowd_h1_froglets"
 			],
 			"place": [
 				{
@@ -2947,10 +3004,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel"
+				"bark_barrow_commentator",
+				"crowd_h1_festival_helpers",
+				"crowd_h1_froglets",
+				"bark_festival_squirrel"
 			],
 			"place": [
 				{
@@ -3008,10 +3065,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 3.92,
 			"crowd": [
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel",
-				"bark_boat_frog",
-				"bark_arch_squirrel"
+				"crowd_h1_festival_helpers",
+				"bark_after_tidier_frog",
+				"crowd_h1_band_fans",
+				"bark_band_strings"
 			],
 			"place": [
 				{
@@ -3076,10 +3133,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel",
-				"bark_boat_frog"
+				"bark_young_lamplighter",
+				"bark_band_pipes",
+				"bark_game_lilypads",
+				"crowd_h1_sweethearts"
 			],
 			"place": [
 				{
@@ -3155,10 +3212,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 5.7,
 			"crowd": [
-				"bark_festival_frog",
-				"crowd_h1_bench_grumblers",
-				"bark_washing_frog",
-				"crowd_h1_festival_helpers"
+				"crowd_h1_band_fans",
+				"bark_band_drum",
+				"bark_band_pipes",
+				"bark_band_strings"
 			],
 			"place": [
 				{
@@ -3269,6 +3326,28 @@
 					"covers": [
 						"Bandstand Green:a2"
 					]
+				},
+				{
+					"t": "creature",
+					"path": "fennick/fennick_live.glb",
+					"at": [
+						-7.74,
+						3.23
+					],
+					"yaw": -50.0,
+					"h": 1.1,
+					"block": 0.5,
+					"story": "fennick_glissade"
+				},
+				{
+					"t": "marker",
+					"kind": "sign",
+					"text": "Board on the rail",
+					"at": [
+						-4.52,
+						7.06
+					],
+					"story": "band_rail"
 				}
 			]
 		},
@@ -3298,10 +3377,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_washing_frog",
-				"crowd_h1_festival_helpers",
-				"crowd_h1_tub_watchers",
-				"bark_young_lamplighter"
+				"bark_game_lilypads",
+				"bark_game_nutshells",
+				"bark_game_ringtoss",
+				"crowd_h1_sweethearts"
 			],
 			"place": [
 				{
@@ -3350,10 +3429,9 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.0,
 			"crowd": [
-				"crowd_h1_light_watchers",
-				"bark_festival_squirrel",
-				"bark_sign_painter",
-				"bark_tub_prodder"
+				"bark_game_ringtoss",
+				"bark_game_nutshells",
+				"crowd_h1_froglets"
 			],
 			"place": [
 				{
@@ -3418,10 +3496,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters",
+				"bark_game_nutshells",
 				"crowd_h1_froglets",
-				"bark_courtyard_gossip_squirrel"
+				"bark_young_lamplighter",
+				"bark_band_pipes"
 			],
 			"place": [
 				{
@@ -3538,10 +3616,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"bark_festival_frog",
-				"crowd_h1_bench_grumblers",
-				"bark_washing_frog",
-				"crowd_h1_festival_helpers"
+				"bark_game_lilypads",
+				"crowd_h1_sweethearts",
+				"bark_festival_squirrel",
+				"bark_band_drum"
 			],
 			"place": [
 				{
@@ -3653,10 +3731,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel"
+				"bark_band_strings",
+				"bark_game_nutshells",
+				"crowd_h1_froglets",
+				"bark_young_lamplighter"
 			],
 			"place": [
 				{
@@ -3759,10 +3837,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel",
-				"bark_boat_frog",
-				"bark_arch_squirrel"
+				"bark_band_drum",
+				"bark_barrow_commentator",
+				"crowd_h1_festival_helpers",
+				"bark_after_tidier_frog"
 			],
 			"place": [
 				{
@@ -3847,10 +3925,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 8.0,
 			"crowd": [
+				"bark_signpost_toad",
 				"bark_festival_squirrel",
-				"bark_sign_painter",
-				"bark_tub_prodder",
-				"bark_festival_frog"
+				"crowd_h1_festival_helpers",
+				"crowd_h1_squirrel_gossips"
 			],
 			"place": [
 				{
@@ -3914,6 +3992,18 @@
 						-5.55
 					],
 					"yaw": 143.8
+				},
+				{
+					"t": "creature",
+					"path": "teeterlow/teeterlow_live.glb",
+					"at": [
+						7.0,
+						9.0
+					],
+					"yaw": 0.0,
+					"h": 2.6,
+					"block": 0.7,
+					"story": "mr_teeterlow"
 				}
 			]
 		},
@@ -3943,9 +4033,9 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.21,
 			"crowd": [
-				"crowd_h1_squirrel_gossips",
-				"crowd_h1_light_watchers",
-				"bark_festival_squirrel",
+				"bark_tree_committee_squirrel",
+				"bark_after_tidier_squirrel",
+				"bark_tansy_quickbough",
 				"bark_sign_painter"
 			],
 			"place": [
@@ -3982,6 +4072,19 @@
 						-7.78
 					],
 					"yaw": 292.01
+				},
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"skin": "squirrel/skins/pellicott.png",
+					"at": [
+						2.5,
+						4.0
+					],
+					"yaw": 90.0,
+					"h": 1.05,
+					"block": 0.5,
+					"story": "hazel_pellicott"
 				}
 			]
 		},
@@ -4011,9 +4114,9 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_courtyard_gossip_squirrel",
-				"crowd_h1_squirrel_gossips",
-				"crowd_h1_light_watchers",
+				"bark_tansy_quickbough",
+				"bark_sign_painter",
+				"bark_signpost_toad",
 				"bark_festival_squirrel"
 			],
 			"place": [
@@ -4076,6 +4179,32 @@
 						-4.0
 					],
 					"yaw": 109.11
+				},
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"skin": "squirrel/skins/nutley.png",
+					"at": [
+						-6.01,
+						1.77
+					],
+					"yaw": -45.0,
+					"h": 1.15,
+					"block": 0.5,
+					"story": "bramwell_nutley"
+				},
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"skin": "squirrel/skins/twitch.png",
+					"at": [
+						-2.83,
+						6.36
+					],
+					"yaw": -45.0,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "ondine_twitch"
 				}
 			]
 		},
@@ -4105,10 +4234,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_tub_prodder",
-				"bark_festival_frog",
+				"bark_arch_squirrel",
+				"bark_lane_dusk_squirrel",
 				"crowd_h1_bench_grumblers",
-				"bark_washing_frog"
+				"bark_tree_committee_squirrel"
 			],
 			"place": [
 				{
@@ -4202,10 +4331,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 3.83,
 			"crowd": [
-				"bark_young_lamplighter",
-				"crowd_h1_market_hagglers",
-				"crowd_h1_sweethearts",
-				"bark_lane_dusk_squirrel"
+				"crowd_h1_bench_grumblers",
+				"bark_tree_committee_squirrel",
+				"bark_after_tidier_squirrel",
+				"bark_tansy_quickbough"
 			],
 			"place": [
 				{
@@ -4222,7 +4351,8 @@
 					],
 					"y": 0.0,
 					"yaw": -200.0,
-					"col": "a97a52"
+					"col": "a97a52",
+					"story": "treaty_stone"
 				},
 				{
 					"t": "prop",
@@ -4270,10 +4400,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"bark_boat_frog",
+				"bark_tree_committee_squirrel",
+				"bark_tansy_quickbough",
 				"bark_arch_squirrel",
-				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters"
+				"crowd_h1_squirrel_gossips"
 			],
 			"place": [
 				{
@@ -4386,10 +4516,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.55,
 			"crowd": [
+				"crowd_h1_bench_grumblers",
+				"bark_tree_committee_squirrel",
 				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters",
-				"crowd_h1_froglets",
-				"bark_courtyard_gossip_squirrel"
+				"bark_tansy_quickbough"
 			],
 			"place": [
 				{
@@ -4461,10 +4591,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_festival_squirrel",
 				"bark_sign_painter",
-				"bark_tub_prodder",
-				"bark_festival_frog"
+				"bark_signpost_toad",
+				"bark_festival_squirrel",
+				"crowd_h1_festival_helpers"
 			],
 			"place": [
 				{
@@ -4556,10 +4686,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 8.0,
 			"crowd": [
-				"bark_arch_squirrel",
-				"bark_after_tidier_squirrel",
-				"bark_festival_lamplighters",
-				"crowd_h1_froglets"
+				"crowd_h1_festival_visitors",
+				"crowd_h1_sweethearts",
+				"bark_lane_dusk_squirrel",
+				"bark_festival_gate_watch"
 			],
 			"place": [
 				{
@@ -4686,10 +4816,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"crowd_h1_froglets",
-				"bark_courtyard_gossip_squirrel",
-				"crowd_h1_squirrel_gossips",
-				"crowd_h1_light_watchers"
+				"bark_festival_gate_watch",
+				"bark_young_lamplighter",
+				"crowd_h1_light_watchers",
+				"crowd_h1_off_duty_lamplighters"
 			],
 			"place": [
 				{
@@ -4738,10 +4868,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 6.75,
 			"crowd": [
-				"bark_courtyard_gossip_squirrel",
-				"crowd_h1_squirrel_gossips",
+				"bark_young_lamplighter",
 				"crowd_h1_light_watchers",
-				"bark_festival_squirrel"
+				"crowd_h1_off_duty_lamplighters",
+				"crowd_h1_bench_grumblers"
 			],
 			"place": [
 				{
@@ -4863,9 +4993,9 @@
 			"stroll_edge": 4.95,
 			"crowd": [
 				"bark_lane_dusk_squirrel",
-				"bark_boat_frog",
-				"bark_arch_squirrel",
-				"bark_after_tidier_squirrel"
+				"bark_festival_gate_watch",
+				"bark_young_lamplighter",
+				"crowd_h1_light_watchers"
 			],
 			"place": [
 				{
@@ -4952,8 +5082,8 @@
 			"crowd": [
 				"crowd_h1_sweethearts",
 				"bark_lane_dusk_squirrel",
-				"bark_boat_frog",
-				"bark_arch_squirrel"
+				"bark_festival_gate_watch",
+				"bark_young_lamplighter"
 			],
 			"place": [
 				{
@@ -5011,10 +5141,10 @@
 			"stroll_min": 2.5,
 			"stroll_edge": 4.95,
 			"crowd": [
-				"bark_festival_frog",
+				"crowd_h1_off_duty_lamplighters",
 				"crowd_h1_bench_grumblers",
-				"bark_washing_frog",
-				"crowd_h1_festival_helpers"
+				"crowd_h1_festival_visitors",
+				"crowd_h1_sweethearts"
 			],
 			"place": [
 				{

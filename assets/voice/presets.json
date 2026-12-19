@@ -7,5 +7,13 @@
     "squirrel": {"pitch": 1.55, "formant": 1.18, "range": 1.2, "rate": 1.45, "mood": "happy"},
     "toad":     {"pitch": 0.68, "formant": 0.84, "range": 0.7, "rate": 0.8,  "mood": "neutral"},
     "villager": {"pitch": 1.15, "formant": 1.06, "range": 1.0, "rate": 1.0,  "mood": "neutral"}
+  },
+  "_aliases_how": "Speaker names in the lines files that borrow a voice above (scripts/babble.gd voice_of). Not built by build_banks.py.",
+  "aliases": {
+    "nutley": "squirrel", "pellicott": "squirrel", "twitch": "squirrel", "squirrel": "squirrel",
+    "mistle": "fairy", "lamplighter": "fairy",
+    "bulratha": "frog", "stallholder": "frog",
+    "toad": "toad", "sign painter": "toad",
+    "fennick": "villager", "teeterlow": "villager"
   }
 }

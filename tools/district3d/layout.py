@@ -220,6 +220,7 @@ def dress_square(world, sq, scene, rng, exits_deg, extra, doors=(), dname=""):
     place = sq.setdefault("place", [])
     taken = []   # (offset, radius)
     drop = set(extra.get("drop_shapes", []))
+    story_shapes = {int(k): v for k, v in extra.get("story_shapes", {}).items()}  # board shape index -> story NPC id
     # the board's shapes keep their layout; the whole set swings round the centre, if it must, to clear the street mouths
     items = []
     for i, s in enumerate(expand_shapes(shapes)):
@@ -230,6 +231,8 @@ def dress_square(world, sq, scene, rng, exits_deg, extra, doors=(), dname=""):
         if v_len(off) > max(lim, 0.0):
             off = v_mul(off, max(lim, 0.0) / max(v_len(off), 1e-6))
         items.append((s, off, math.hypot(s["w"], s["d"]) * 0.5 + 0.3))
+        if i in story_shapes:
+            s["story"] = story_shapes[i]
 
     def turned(off, tt):
         ca, sa = math.cos(math.radians(tt)), math.sin(math.radians(tt))
@@ -265,6 +268,8 @@ def dress_square(world, sq, scene, rng, exits_deg, extra, doors=(), dname=""):
             continue
         place.append({"t": "shape", "shape": s["shape"], "size": [r1(s["w"]), r1(s["d"]), r1(s["h"])], "at": [r1(off[0]), r1(off[1])],
                       "y": r1(s["y"]), "yaw": r1(yaw_of(win) + s["yaw"] - turn), "col": shape_colour(s)})
+        if "story" in s:
+            place[-1]["story"] = s["story"]  # Talk beside it plays its story entry (lines/story_3d.txt), e.g. a stone to read
         taken.append((off, rad + 0.5))
 
     # doors on the rim, clear of street mouths and of the shapes
@@ -344,7 +349,7 @@ def dress_square(world, sq, scene, rng, exits_deg, extra, doors=(), dname=""):
     return stalls, used, skipped
 
 
-def square_defaults(sq, kind, centre, stalls_from_props, seed):
+def square_defaults(sq, kind, centre, stalls_from_props, seed, pool=None):
     r = sq["r"]
     sq["kind"] = kind
     sq["ring"] = "trees" if kind == "clearing" else ("mixed" if kind == "yard" else "houses")
@@ -357,8 +362,11 @@ def square_defaults(sq, kind, centre, stalls_from_props, seed):
     sq["strollers"] = int(max(2, min(12, round(math.pi * r * r / 110.0))))
     sq["stroll_min"] = 2.5
     sq["stroll_edge"] = r1(min(8.0, r * 0.45))
-    k = zlib.crc32(seed.encode()) % len(BARK_POOL)
-    sq["crowd"] = [BARK_POOL[(k + i * 3) % len(BARK_POOL)] for i in range(4)]
+    # the district's own bark pool (hand file "crowds"), else the shared one; 4 voices a square, spread round the pool
+    pool = pool or BARK_POOL
+    k = zlib.crc32(seed.encode()) % len(pool)
+    step = next(n for n in (3, 5, 7, 1) if math.gcd(n, len(pool)) == 1)
+    sq["crowd"] = list(dict.fromkeys(pool[(k + i * step) % len(pool)] for i in range(4)))
 
 
 def tail_angles(dspec, hd, origin, world, region, dname):
@@ -494,7 +502,10 @@ def finish_districts(world):
                         exits.append(ang_of(v_sub(world.end_xy(o), sq["c"])))
             extra = extra_all.get(f"{dname}:{scene['key']}", {})
             rng = Rng(sq["id"])
-            square_defaults(sq, "plaza" if is_c and scene.get("kind") == "plaza" else scene.get("kind", "lane"), is_c, 0, sq["id"])
+            square_defaults(sq, "plaza" if is_c and scene.get("kind") == "plaza" else scene.get("kind", "lane"), is_c, 0, sq["id"],
+                            world.hand.get("crowds", {}).get(dname))
+            if "crowd" in extra:
+                sq["crowd"] = list(extra["crowd"])  # a scene with its own voices (the ring-toss stall, the washing lane)
             stalls, used, skipped = dress_square(world, sq, scene, rng, exits, extra, door_hosts.get(sq["id"], []), dname)
             sq["stalls"] = max(stalls, 4 if is_c and sq["kind"] == "plaza" else 0)
             if skipped:
