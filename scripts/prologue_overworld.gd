@@ -2,7 +2,7 @@ extends Node3D
 class_name PrologueOverworld
 ## The Prologue's overworld (THE-172): one short stretch of 3D land between the marsh and Wickwater. Pip walks in from
 ## the marsh at the south end, mountains close in on every side, and the only way on is a narrow pass to the north
-## where Wickwater's gate stands. Stepping through the gate opens Wickwater's approach screen. No minimap, no
+## where Wickwater's gate stands. Stepping through the gate opens Wickwater in 3D. No minimap, no
 ## encounters, no side spots: those belong to the post-Christmas overworld (docs/plans/overworld-design.md).
 ## Made like overworld_fancy.gd (Kenney kit scattered in MultiMesh batches, toon Pip, chase camera) and wearing
 ## Wickwater's golden late-afternoon light (DECISIONS 2026-12-17). Everything is rebuilt from `seed_value` at load.
@@ -22,8 +22,8 @@ const GROUND := preload("res://scripts/overworld_ground.gdshader")
 const LINES := "res://lines/prologue.txt"
 const BEAT := "pr_overworld"
 
-## Where the gate leads: Wickwater's approach screen (a shut region in a build that hasn't unlocked it: the end card).
-const WICKWATER := "res://scenes/screens/h1_approach_afternoon_01.tscn"
+## Where the gate leads: Wickwater in 3D (a shut region in a build that hasn't unlocked it: the end card).
+const WICKWATER := "res://scenes/wickwater_3d.tscn"
 
 @export var seed_value := 7
 @export var pip_height := 1.2
