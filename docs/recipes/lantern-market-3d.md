@@ -31,3 +31,8 @@ How the district test is built and run. Result figures are on the Linear issue, 
 ## Round 3 (19 Dec)
 - Stair Alley is one flight of 0.25 m steps up the middle of the slope (STAIR_HALF_W 4 m wide); `_ground_y` is stepped there, so Pip, NPCs and props climb with the treads. The old three loose staircase props are gone.
 - Pip's speed is the base script's `speed_scale` (the debug menu's walk speed row edits it). This scene starts at 2.0: walking 3.45 m/s (the old run), running 6.9 m/s. The probe sets it to 1.0, so walk-time numbers are for the game's own speed; at 2.0 gate to gate is about 70 s.
+
+## Round 4: finding the painted doors (19 Dec)
+- `_door()` marks each painted-interior door with a violet lit frame, a violet ring, a violet label and a tall translucent light beam (visible to 160 m). Minigame hosts stay gold.
+- We have 8 painted interiors in `assets/screens/*_interior_*`; every one now has a door (`INTERIORS` list). Three in A and B are the tavern-style huts; the five extra ones (shed, ferry hut, beached cabin, drowned cellar, sluice) are borrowed from other regions as placeholders until Lantern Market gets its own.
+- The probe visits each square, checks all 8 doors exist and each stands in the open with a free spot beside it.
