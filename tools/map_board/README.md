@@ -74,3 +74,12 @@ Learned rule (2026-12-16, from the user's 24 ranges in Committee Hall and Organ 
 | Anything else | 1% × 0.85 | 90% × 1.25 |
 
 Pond Square and locked blockouts were left alone.
+
+## 3D-first rework (2026-12-19)
+Christmas is 3D-first (DECISIONS, 2026-12-18), so the board now tracks 3D squares. Region and district layout, exits, gates, the checklist and review verdicts are unchanged.
+- **Scene status** is now Idea, Walkable, Props placed, Look applied (plus Painted for the painted track). Old stored values still load: `prompted` reads as Idea, `in game` and `painted` read as Painted. Nothing in the database is rewritten until a status is changed.
+- **Godot scene** field on every scene (`godot`, a `res://` path, with a GitHub link and Copy path; Market square falls back to `res://scenes/market_square_3d.tscn`). The attached image is now the square's screenshot. A scene's **Track** (`track: "painted"`) marks interiors, cinematics and hero shots, which stay a separate painted track.
+- **Square map** (top bar): every square of a region drawn top-down as laid out on the board, with exit lines, status colours and screenshots. Click a square for its screenshot, Godot scene and a jump to its card.
+- **Assets** (top bar): the 26 Meshy GLBs of 2026-12-18 (18 houses, 4 baddies, 4 props, plus the failed round glasses) on the contact sheet, each with a stage and a "used in" note. Stored in the artifact database as `assets3d/main` and in `localStorage` key `pipAssets3d`.
+- **Painted track** (top bar toggle, off by default): shows Review queue, Depth view, Art run, the blockout and 3D editor panels and art prompts again. Nothing was deleted.
+- Test: `node tools/map_board/tests/board3d.test.mjs [outdir]` prints PASS or FAIL lines.
