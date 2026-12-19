@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "7b055a031c99394e4796777d7abbed47"
+"md5": "6c1048821964718ad56dcba0476c2b08"
 }
 
 [deps]
@@ -18,9 +18,9 @@ dest_files=["res://.godot/imported/reed_crown_0.png-79341f60d2adf1bb8e72b5821e3a
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

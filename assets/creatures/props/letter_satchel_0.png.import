@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "19185f7b7b320134d7d3924f383b0fdd"
+"md5": "52754ecfd5aa4083f3a29b408e22e794"
 }
 
 [deps]
@@ -18,9 +18,9 @@ dest_files=["res://.godot/imported/letter_satchel_0.png-265caf89bc4279c6714eaa27
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

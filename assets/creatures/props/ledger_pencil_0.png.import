@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "19185f7b7b320134d7d3924f383b0fdd"
+"md5": "35259023612ee2fe529ff51d1b38a98b"
 }
 
 [deps]
@@ -18,9 +18,9 @@ dest_files=["res://.godot/imported/ledger_pencil_0.png-57f67aef31b45b9363d3818a7
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
