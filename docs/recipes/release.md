@@ -5,7 +5,7 @@ For the Christmas build (DECISIONS, 2026-12-18): the web build Christine plays h
 - `regions`: `true` (a whole region), a list of screen ids (part of one: the Prologue is four marsh screens), or `false` (shut). Regions and their screen prefixes: prologue `m1_`, wickwater `h1_`, tidesend `r12_` and `h2_`, tendwell `r23_` and `h3_`, lowmere `r34_` and `h4_` (`scripts/release.gd`, `REGION_OF`). Screens with no prefix (the slice's marsh, boardwalk, stream) are always open.
 - `gate`: true turns the gate on in an exported build. The editor ignores it, so every screen can still be run and probed.
 - `intro`: the scene the title's Start opens first (the fakeout, `scripts/fakeout/`); `start`: the first screen after it. Start also sets the story flag `prologue`, which plays the beats in `lines/prologue_map.txt`.
-- When Pip steps into an exit that leads into a shut region or a screen not in its list, `ScreenChanger.go` sends him to `scenes/end_card.tscn` ("to be continued", then the credits). Today the last Prologue screen's top exit points at the end card directly; when the overworld lands, point it there.
+- When Pip steps into an exit that leads into a shut region or a screen not in its list, `ScreenChanger.go` sends him to `scenes/end_card.tscn` ("to be continued", then the credits). The last Prologue screen's top exit leads to the Prologue overworld (`scenes/prologue_overworld.tscn`, THE-172); its gate leads to Wickwater's approach screen, which is the end card while `wickwater` is shut.
 - `tools/build/set_regions.py` (run by `build.sh` and `build.bat`) rewrites both export presets' `exclude_filter` from the same file, so a shut region is also left out of the build. Commit the regenerated `export_presets.cfg`.
 
 ## Unlocking a region

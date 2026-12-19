@@ -54,6 +54,8 @@ static func done(id: String) -> bool:
 static func on_screen(screen: Screen) -> void:
 	if not active():
 		return
+	if GameState.get_flag(FireflyFollower.FLAG):
+		FireflyFollower.attach(screen)  # she stays with Pip from the lily pad on (THE-157)
 	var ids := scenes_at(screen.scene_file_path.get_file().get_basename())
 	if ids.is_empty():
 		return
@@ -65,6 +67,13 @@ static func on_screen(screen: Screen) -> void:
 	for id in ids:
 		if done(id) or not is_instance_valid(screen):
 			continue
+		if id == "pr_firefly_arrives":
+			# She catches up: flies in from the left edge, and is Pip's company from here on.
+			GameState.set_flag(FireflyFollower.FLAG)
+			FireflyFollower.attach(screen, true)
+			await tree.create_timer(1.4).timeout
+			if not is_instance_valid(screen):
+				return
 		var box := DialogueBox.open(tree, id, screen.pip.global_position.y > Screen.VIEW.y * 0.5, LINES)
 		if box == null:
 			continue
