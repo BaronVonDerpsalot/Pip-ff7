@@ -5,7 +5,7 @@ How the district test is built and run. Result figures are on the Linear issue, 
 ## Run it
 - Scene `scenes/lantern_market_3d.tscn`, script `scripts/lantern_market_3d.gd` (extends the Market Square probe script, so it reuses its toon shader, ink lines and helpers).
 - Flags after `--`: `--probe` (headless walk with pass/fail), `--build-only` (builds every chunk, prints slow steps), `--fps` (flythrough on the PC, prints average, 1% low, hitches), `--shot=<dir>` (needs a display), `--start=x,z`, `--light=day|golden|dusk`, `--run`.
-- Controls: move actions, right stick or Q/E for the camera (raw axes, no camera input action yet), run_toggle, Shift+Tab for light.
+- Controls: move actions, right stick for the camera (`camera_left/right/up/down`; Q/E and keypad 4/6 turn, keypad 8/2 tilt), run_toggle, Shift+Tab for light.
 
 ## Layout and sizes
 - Squares A to E and eight streets are constants at the top of the script (metres, x east, z south). Gates: south (Organ Courtyard), north (Committee Hall), east (Bandstand Green).

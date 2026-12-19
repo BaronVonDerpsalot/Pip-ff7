@@ -15,8 +15,8 @@ extends "res://scripts/market_square_3d.gd"
 const WALK_SPEED := 1.5 * 1.15
 const RUN_SPEED := 3.0 * 1.15
 ## The user asked for a quicker Pip (19 Dec). The districts are sized for scale 1.0, and the probe checks them at 1.0.
-## The debug menu thread can expose this.
-var walk_speed_scale := 1.3
+## Pip's speed lives in the base script's `speed_scale`, which the debug menu's walk speed row edits; this scene starts at 1.3.
+const START_SPEED_SCALE := 1.3
 ## How close Pip must stand to a minigame host to play it.
 const SPOT_RANGE := 3.2
 const LOAD_DIST := 60.0
@@ -102,6 +102,7 @@ var _cam_follow := true
 
 func _ready() -> void:
 	_boot_t0 = Time.get_ticks_usec()
+	speed_scale = START_SPEED_SCALE
 	_rng.seed = 196
 	_barks = JSON.parse_string(FileAccess.get_file_as_string(BARKS_PATH))
 	var args := OS.get_cmdline_user_args()
@@ -1041,7 +1042,7 @@ func _free(p: Vector2, from := Vector2.INF) -> bool:
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	if moving:
-		var speed := (RUN_SPEED if _run else WALK_SPEED) * walk_speed_scale
+		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
@@ -1060,6 +1061,9 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _pip == null:
 		return
+	if debug_frozen:
+		_step_pip(Vector2.ZERO, delta)
+		return
 	var dir := _auto_dir
 	if _interior_open or _int_busy:
 		dir = Vector2.ZERO
@@ -1072,7 +1076,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _pip == null:
 		return
-	if Input.is_action_just_pressed("run_toggle"):
+	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
 	_stream_timer += delta
 	if _stream_timer > 0.2:
@@ -1090,16 +1094,10 @@ func _process(delta: float) -> void:
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
-		# Right stick turns and tilts the camera. Raw axes on purpose: there is no camera input action yet
-		# (project.godot is edited in the editor only); add camera_left/right/up/down and swap these two reads.
-		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-		if Input.is_key_pressed(KEY_Q):
-			stick.x -= 1.0
-		if Input.is_key_pressed(KEY_E):
-			stick.x += 1.0
-		if stick.length() > 0.2:
-			_cam_yaw = wrapf(_cam_yaw - stick.x * 2.2 * delta, -PI, PI)
-			_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
+		# Right stick (or Q/E and the keypad) turns and tilts the camera. It stands still while the debug menu is in front.
+		var stick := Vector2.ZERO if debug_frozen else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+		_cam_yaw = wrapf(_cam_yaw - stick.x * 2.2 * delta, -PI, PI)
+		_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
 		# a traditional third-person camera: the look-at point trails Pip a little, the right mouse button also orbits
 		_cam_focus = _cam_focus.lerp(_pip.position + Vector3(0, 1.0, 0), minf(1.0, delta * 7.0)) if _cam_focus != Vector3.INF else _pip.position + Vector3(0, 1.0, 0)
 		var target := _cam_focus
@@ -1404,7 +1402,7 @@ func _build_only() -> void:
 
 func _probe() -> void:
 	print("PROBE Lantern Market 3D (THE-196), Godot ", Engine.get_version_info()["string"])
-	walk_speed_scale = 1.0  # the districts are sized for the game's own walk speed
+	speed_scale = 1.0  # the districts are sized for the game's own walk speed
 	_cam_follow = false
 	var first: Array[String] = ["S", "A"]
 	var ok := await _wait_ready(first)
