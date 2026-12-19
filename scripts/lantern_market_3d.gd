@@ -28,7 +28,9 @@ func _load_layout() -> void:
 
 
 func _run_flags(args: PackedStringArray) -> void:
-	if args.has("--build-only"):
+	if args.has("--residency"):
+		_residency_probe.call_deferred()
+	elif args.has("--build-only"):
 		_build_only.call_deferred()
 	elif args.has("--spots"):
 		_spots_probe.call_deferred()
