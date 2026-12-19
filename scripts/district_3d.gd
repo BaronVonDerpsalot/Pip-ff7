@@ -1827,10 +1827,14 @@ func _walk(route: Array[Vector2], label: String, stats: Dictionary) -> void:
 	var last := Vector2(_pip.position.x, _pip.position.z)
 	for wp in route:
 		var stuck := 0.0
+		var arrive := 1.0  # a waypoint inside a round blocker (a fountain) counts as reached at its rim
+		for b: Dictionary in _active_blockers:
+			if b.has("r") and wp.distance_to(b["c"]) < float(b["r"]):
+				arrive = maxf(arrive, float(b["r"]) + (b["c"] as Vector2).distance_to(wp) + 1.0)
 		while true:
 			var pp := Vector2(_pip.position.x, _pip.position.z)
 			var to := wp - pp
-			if to.length() < 1.0:
+			if to.length() < arrive:
 				break
 			_auto_dir = _steer(pp, to.normalized())
 			_stream_timer = 1.0
