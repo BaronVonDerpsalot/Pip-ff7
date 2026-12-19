@@ -322,10 +322,17 @@ func _build_static_ground() -> void:
 	var grass := _mat(2, GRASS_A, GRASS_B)
 	var cliff := _mat(3, DIRT_A, DIRT_B)
 	var lane := _mat(3, DIRT_A, DIRT_B)
+	var mesa_entries: Array[Dictionary] = []
+	for k in _raised.size():
+		if _raised[k].has("c"):
+			mesa_entries.append({"key": str(k), "kind": 0, "pts": [_raised[k]["c"]], "rad": float(_raised[k]["r"])})
+	var mesa_levels := _colour_levels(mesa_entries)
+	var rz_i := -1
 	for rz: Dictionary in _raised:
+		rz_i += 1
 		if rz.has("c"):
 			var c: Vector2 = rz["c"]
-			var y := float(rz["y"])
+			var y := float(rz["y"]) + LEVEL_STEP * int(mesa_levels[str(rz_i)])
 			var side := _cyl(float(rz["r"]) * 2.0, y + 1.0, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
 			side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.06, c.y), null, false, 40)
@@ -749,7 +756,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 		var c: Vector2 = def["c"]
 		var r: float = def["r"]
 		if not sloped:
-			steps.append(func() -> void: _square_ground(c, r, sq))
+			steps.append(func() -> void: _square_ground(c, r, sq, _ground_level(id)))
 		var dirs := _exit_angles(id)
 		var ring: String = sq.get("ring", "houses")
 		# ring of houses (or trees, or houses and fences) just outside the walkable disc, skipping where streets leave
@@ -810,7 +817,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 		var b: Vector2 = def["b"]
 		var lane: bool = st.get("lane", false)
 		if not sloped:
-			steps.append(func() -> void: _street_ground(a, b, lane))
+			steps.append(func() -> void: _street_ground(a, b, lane, _ground_level(id)))
 		var len_ := a.distance_to(b)
 		var dir := (b - a).normalized()
 		var perp := Vector2(-dir.y, dir.x)
@@ -880,31 +887,87 @@ func _exit_angles(id: String) -> Array[float]:
 	return out
 
 
-func _square_ground(c: Vector2, r: float, sq: Dictionary) -> void:
+## Flat ground is stacked in bands, and within a band every piece that touches another gets its own level, a few
+## millimetres apart (LEVEL_STEP): two surfaces at one height flicker (z-fighting; the radial stripes where a street
+## met a square's paving). _ground_level(id) is that level for a square or street chunk; the probe is _ground_overlaps.
+const LEVEL_STEP := 0.003
+var _levels := {}
+
+
+func _ground_level(id: String) -> int:
+	if _levels.is_empty():
+		var entries: Array[Dictionary] = []
+		for def in _defs():
+			if def["kind"] == "square":
+				entries.append({"key": String(def["id"]), "kind": 0, "pts": [def["c"]], "rad": float(def["r"]) + 2.5})
+			else:
+				var a: Vector2 = def["a"]
+				var b: Vector2 = def["b"]
+				var pts: Array = []
+				var n := maxi(int(ceil(a.distance_to(b) / 3.0)), 1)
+				for i in n + 1:
+					pts.append(a.lerp(b, float(i) / n))
+				entries.append({"key": String(def["id"]), "kind": 1, "pts": pts, "rad": street_half + 3.5})
+		_levels = _colour_levels(entries)
+	return int(_levels.get(id, 0))
+
+
+## Greedy colouring: each entry (key, kind, pts, rad) gets the lowest level none of the earlier touching entries of
+## its kind has. Two entries touch when any two of their points are closer than their radii together.
+func _colour_levels(entries: Array[Dictionary]) -> Dictionary:
+	var out := {}
+	for i in entries.size():
+		var e := entries[i]
+		var used := {}
+		for j in i:
+			var o := entries[j]
+			if o["kind"] != e["kind"]:
+				continue
+			var reach := float(e["rad"]) + float(o["rad"])
+			var touch := false
+			for p: Vector2 in e["pts"]:
+				for q: Vector2 in o["pts"]:
+					if p.distance_squared_to(q) < reach * reach:
+						touch = true
+						break
+				if touch:
+					break
+			if touch:
+				used[int(out[o["key"]])] = true
+		var level := 0
+		while used.has(level):
+			level += 1
+		out[e["key"]] = level
+	return out
+
+
+func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
+	var lift := LEVEL_STEP * level
 	if sq.get("ground", "dirt") == "grass":
-		var g := _cyl(r * 2.0 + 2.0, 0.05, _mat(2, GRASS_B, GRASS_A), Vector3(c.x, -0.02, c.y), null, false, 40)
+		var g := _cyl(r * 2.0 + 2.0, 0.05 + lift, _mat(2, GRASS_B, GRASS_A), Vector3(c.x, -0.02, c.y), null, false, 40)
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
 		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
-	var dirt := _cyl(r * 2.0 + 5.0, 0.06, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.02, c.y), null, false, 48)
+	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.02, c.y), null, false, 48)
 	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var paving_r := r * float(sq.get("paving", 0.5))
 	if paving_r > 0.5:
-		var p := _cyl(paving_r * 2.0, 0.1, _mat(1, Color("bdb29c"), Color("968c7a"), 1.0), Vector3(c.x, 0.0, c.y), null, false, 48)
+		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat(1, Color("bdb29c"), Color("968c7a"), 1.0), Vector3(c.x, 0.0, c.y), null, false, 48)
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _street_ground(a: Vector2, b: Vector2, lane := false) -> void:
+func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
+	var lift := LEVEL_STEP * level
 	var len_ := a.distance_to(b)
 	var mid := (a + b) * 0.5
 	var yaw := rad_to_deg(atan2(-(b - a).y, (b - a).x))
 	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, Color("b3a891"), Color("968b78"))
-	var r := _box(Vector3(len_ + 3.0, 0.1, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
+	var r := _box(Vector3(len_ + 3.0, 0.104 + lift, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
 	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if lane:
 		return
-	var d := _box(Vector3(len_ + 3.0, 0.07, street_half * 2.0 + 4.0), _mat(3, DIRT_A, DIRT_B), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
+	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat(3, DIRT_A, DIRT_B), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -1872,6 +1935,91 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_focus_prev"):
 		var names := LIGHTS.keys()
 		_apply_light(names[(names.find(_light_name) + 1) % names.size()])
+
+
+# --- Ground probe (the floor flicker) ------------------------------------------------------------------------
+
+## Flat ground pieces (box or cylinder, 0.2 m thick or less, lying level) that sit at the same height over the same
+## patch of ground: two surfaces at one height fight for the pixel and the floor sparkles (z-fighting). Returns one
+## line per pair. Surfaces closer than TOP_GAP in height count as the same height; MIN_SAMPLES is how many 1 m
+## samples of overlap it takes to report (a corner touching is not a flicker).
+const TOP_GAP := 0.0025
+const MIN_SAMPLES := 2
+
+
+func _ground_pieces() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var gt := mi.global_transform
+		if absf(gt.basis.y.normalized().y) < 0.999:
+			continue
+		var piece := {"mi": mi, "gt": gt, "inv": gt.affine_inverse()}
+		if mi.mesh is BoxMesh:
+			var size := (mi.mesh as BoxMesh).size
+			if size.y > 0.2:
+				continue
+			piece["top"] = gt.origin.y + size.y * 0.5
+			piece["half"] = Vector2(size.x, size.z) * 0.5
+			piece["round"] = false
+		elif mi.mesh is CylinderMesh:
+			var cm := mi.mesh as CylinderMesh
+			if cm.height > 0.2 or not is_equal_approx(cm.top_radius, cm.bottom_radius):
+				continue
+			piece["top"] = gt.origin.y + cm.height * 0.5
+			piece["half"] = Vector2(cm.top_radius, cm.top_radius)
+			piece["round"] = true
+		else:
+			continue
+		out.append(piece)
+	return out
+
+
+func _ground_has(piece: Dictionary, p: Vector2) -> bool:
+	var l: Vector3 = (piece["inv"] as Transform3D) * Vector3(p.x, (piece["gt"] as Transform3D).origin.y, p.y)
+	var half: Vector2 = piece["half"]
+	if piece["round"]:
+		return Vector2(l.x, l.z).length() <= half.x
+	return absf(l.x) <= half.x and absf(l.z) <= half.y
+
+
+func _ground_overlaps() -> Array[String]:
+	var pieces := _ground_pieces()
+	var found: Array[String] = []
+	for i in pieces.size():
+		var a := pieces[i]
+		var ga: Transform3D = a["gt"]
+		var ha: Vector2 = a["half"]
+		for j in range(i + 1, pieces.size()):
+			var b := pieces[j]
+			if absf(float(a["top"]) - float(b["top"])) > TOP_GAP:
+				continue
+			var gb: Transform3D = b["gt"]
+			var hb: Vector2 = b["half"]
+			if Vector2(ga.origin.x - gb.origin.x, ga.origin.z - gb.origin.z).length() > ha.length() + hb.length():
+				continue
+			var n := 0
+			var x := -ha.x + 0.5
+			while x < ha.x:
+				var z := -ha.y + 0.5
+				while z < ha.y:
+					var w := ga * Vector3(x, 0.0, z)
+					var p := Vector2(w.x, w.z)
+					if (not a["round"] or Vector2(x, z).length() <= ha.x) and _ground_has(b, p):
+						n += 1
+					z += 1.0
+				x += 1.0
+			if n >= MIN_SAMPLES:
+				found.append("%s and %s overlap about %d m2 at height %.3f and %.3f near (%.1f, %.1f)" % [
+						_ground_name(a), _ground_name(b), n, float(a["top"]), float(b["top"]), ga.origin.x, ga.origin.z])
+	return found
+
+
+func _ground_name(piece: Dictionary) -> String:
+	var mi := piece["mi"] as MeshInstance3D
+	return "%s %s" % ["disc" if piece["round"] else "slab", mi.name]
 
 
 # --- Probe helpers (the probes themselves are in the subclasses) ---------------------------------------------
