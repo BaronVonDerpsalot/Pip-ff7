@@ -29,17 +29,25 @@ static func busy() -> bool:
 
 ## Starts a spot's minigame from the screen Pip is on.
 static func start(spot: MinigameSpot) -> void:
-	var game: Dictionary = MinigameSpots.minigames().get(spot.minigame, {})
-	var scene: String = game.get("scene", "")
 	var screen := spot.get_tree().current_scene as Screen
-	if scene == "" or screen == null or busy():
+	if screen == null:
 		return
 	var pip := screen.pip
-	_return = {"screen": screen.scene_file_path, "position": pip.position, "heading": pip.heading}
-	GameState.set_flag("played_" + spot.minigame)
+	await start_game(spot.get_tree(), spot.minigame, screen.scene_file_path, pip.position, pip.heading)
+
+
+## Starts a minigame from any scene (the 3D Lantern Market district uses this): `back_to` is the scene to return to,
+## `position` and `heading` are where Pip stood, handed back by take_return when that scene loads.
+static func start_game(tree: SceneTree, game_id: String, back_to: String, position: Variant, heading: Variant) -> void:
+	var game: Dictionary = MinigameSpots.minigames().get(game_id, {})
+	var scene: String = game.get("scene", "")
+	if scene == "" or back_to == "" or busy():
+		return
+	_return = {"screen": back_to, "position": position, "heading": heading}
+	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
 	_current = link
-	spot.get_tree().root.add_child(link)
+	tree.root.add_child(link)
 	await ScreenChanger.go(scene, &"")
 
 

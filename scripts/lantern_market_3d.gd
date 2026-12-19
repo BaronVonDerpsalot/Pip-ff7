@@ -14,6 +14,8 @@ extends "res://scripts/market_square_3d.gd"
 
 const WALK_SPEED := 1.5 * 1.15
 const RUN_SPEED := 3.0 * 1.15
+## How close Pip must stand to a minigame host to play it.
+const SPOT_RANGE := 3.2
 const LOAD_DIST := 60.0
 const UNLOAD_DIST := 85.0
 const SLICE_MS := 3.5
@@ -64,6 +66,9 @@ var _building := false
 var _active_blockers: Array = []
 var _active_npcs: Array = []
 var _active_markers: Array = []
+var _active_spots: Array = []
+var _spot_label: Label
+var _starting := false
 var _bark_label: Label
 var _hint_label: Label
 var _bark_npc := -1
@@ -91,6 +96,10 @@ func _ready() -> void:
 	_barks = JSON.parse_string(FileAccess.get_file_as_string(BARKS_PATH))
 	var args := OS.get_cmdline_user_args()
 	var start := Vector2(0, 80)
+	var back := MinigameLink.take_return(scene_file_path)
+	if not back.is_empty():
+		var bp: Vector3 = back["position"]
+		start = Vector2(bp.x, bp.z)
 	for a in args:
 		if a.begins_with("--start="):
 			var p := a.trim_prefix("--start=").split(",")
@@ -101,6 +110,8 @@ func _ready() -> void:
 			_shot_dir = a.trim_prefix("--shot=")
 		elif a == "--run":
 			_run = true
+	if Engine.has_meta("spots_phase"):
+		_phase2.call_deferred(start)
 	_preload_models()
 	_build_environment()
 	_build_static_ground()
@@ -110,6 +121,8 @@ func _ready() -> void:
 	_update_stream(true)
 	if args.has("--build-only"):
 		_build_only.call_deferred()
+	elif args.has("--spots"):
+		_spots_probe.call_deferred()
 	elif args.has("--probe"):
 		_probe.call_deferred()
 	elif args.has("--fps"):
@@ -219,6 +232,16 @@ func _build_hud() -> void:
 	_hint_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hint_label.add_theme_constant_override("outline_size", 5)
 	layer.add_child(_hint_label)
+	_spot_label = Label.new()
+	_spot_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_spot_label.position = Vector2(-420, -200)
+	_spot_label.size = Vector2(840, 60)
+	_spot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_spot_label.add_theme_font_size_override("font_size", 34)
+	_spot_label.add_theme_color_override("font_color", Color("fff1b0"))
+	_spot_label.add_theme_color_override("font_outline_color", Color("2a1a10"))
+	_spot_label.add_theme_constant_override("outline_size", 10)
+	layer.add_child(_spot_label)
 
 
 func _update_label() -> void:
@@ -310,7 +333,7 @@ func _update_stream(force := false) -> void:
 		var ch: Dictionary = _chunks.get(id, {})
 		var st: String = ch.get("state", "none")
 		if st == "none" and d < LOAD_DIST:
-			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "stats": {}}
+			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
 		elif (st == "ready") and d > UNLOAD_DIST:
@@ -332,12 +355,14 @@ func _refresh_active() -> void:
 	_active_blockers = []
 	_active_npcs = []
 	_active_markers = []
+	_active_spots = []
 	for id: String in _chunks:
 		var ch: Dictionary = _chunks[id]
 		if ch["state"] == "ready":
 			_active_blockers.append_array(ch["blockers"])
 			_active_npcs.append_array(ch["npcs"])
 			_active_markers.append_array(ch["markers"])
+			_active_spots.append_array(ch["spots"])
 
 
 func _build_next() -> void:
@@ -367,7 +392,7 @@ func _build_next() -> void:
 				for i in range(get_child_count() - 1, n2 - 1, -1):
 					get_child(i).queue_free()
 				await get_tree().process_frame
-			for cp in ["frog/frog_live.glb", "squirrel_cel/squirrel_cel_live.glb", "goose/goose_live.glb", "ox/ox_live.glb"]:
+			for cp in ["frog/frog_live.glb", "squirrel_cel/squirrel_cel_live.glb", "goose/goose_live.glb", "ox/ox_live.glb", "beetle/beetle_live.glb", "badger/badger_live.glb", "firefly/firefly_live.glb", "donkey/donkey_live.glb"]:
 				var n1 := get_child_count()
 				_creature(C + cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
 				for i in range(get_child_count() - 1, n1 - 1, -1):
@@ -391,6 +416,7 @@ func _build_next() -> void:
 	_blockers = []
 	_chunk_npc_list = []
 	_chunk_marker_list = []
+	_chunk_spot_list = []
 	var steps: Array[Callable] = _steps_for(def)
 	var t_start := Time.get_ticks_usec()
 	var slice_start := t_start
@@ -433,6 +459,7 @@ func _build_next() -> void:
 	ch["blockers"] = _blockers
 	ch["npcs"] = _chunk_npc_list
 	ch["markers"] = _chunk_marker_list
+	ch["spots"] = _chunk_spot_list
 	var meshes := node.find_children("*", "MeshInstance3D", true, false).size()
 	ch["stats"] = {"ms": (Time.get_ticks_usec() - t_start) / 1000.0, "frames": frames, "nodes": _count_nodes(node), "meshes": meshes,
 		"npcs": _chunk_npc_list.size(), "blockers": _blockers.size(), "steps": steps.size()}
@@ -454,6 +481,7 @@ func _count_nodes(n: Node) -> int:
 
 var _chunk_npc_list: Array = []
 var _chunk_marker_list: Array = []
+var _chunk_spot_list: Array = []
 
 
 func _steps_for(def: Dictionary) -> Array[Callable]:
@@ -646,6 +674,39 @@ func _marker(text: String, pos: Vector3, kind: String) -> void:
 	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind})
 
 
+## A minigame host (THE-192): a creature on a glowing gold ring with a big bobbing note over it that shows from
+## across the square. Walk up and press talk (see _try_start_minigame); the HUD names the button when Pip is close.
+func _minigame_spot(sp: Dictionary) -> void:
+	var game: Dictionary = MinigameSpots.minigames().get(sp.get("minigame", ""), {})
+	if game.is_empty():
+		return
+	var at: Array = sp["lantern_market"]
+	var pos := Vector3(float(at[0]), 0, float(at[1]))
+	var kind: String = sp.get("creature", "frog")
+	var h: float = float(sp.get("height_factor", 0.7)) * 1.6
+	var tex: Texture2D = null
+	if sp.get("skin", "") != "":
+		tex = load(C + "%s/skins/%s" % [kind, sp["skin"]]) as Texture2D
+	_creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
+	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.8})
+	var ring := _cyl(3.0, 0.04, _mat(0, Color("ffd36a"), Color.WHITE, 1.0, 1.0), pos + Vector3(0, 0.08, 0), null, false, 28)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var l := Label3D.new()
+	l.text = "♪ %s ♪" % game.get("title", "")
+	l.font_size = 64
+	l.pixel_size = 0.014
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.fixed_size = false
+	l.outline_size = 18
+	l.modulate = Color("fff1b0")
+	l.position = pos + Vector3(0, h + 1.3, 0)
+	l.visibility_range_end = 40.0
+	add_child(l)
+	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "label": l, "ring": ring, "base_y": l.position.y})
+	_dressing_count += 3
+
+
 func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	if pts.size() < 2:
 		return
@@ -761,6 +822,11 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		elif i % 7 == 6:
 			kind = 2
 		steps.append(func() -> void: _stroller(p3, bark2, _rng, kind))
+	for sp: Dictionary in MinigameSpots.spots():
+		var at: Array = sp.get("lantern_market", [])
+		if at.size() == 2 and c.distance_to(Vector2(at[0], at[1])) < r:
+			var spd: Dictionary = sp
+			steps.append(func() -> void: _minigame_spot(spd))
 	match id:
 		"A":
 			steps.append(func() -> void: _build_fountain())
@@ -776,7 +842,6 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		"C":
 			steps.append(func() -> void: _marker("Mistle's lamp post (npc: Mistle)", Vector3(c.x - 6.0, 0, c.y + 9.0), "quest"))
 			steps.append(func() -> void: _piece(C + "props/hand_cart.glb", Vector3(c.x + 4.0, 0, c.y + 6.0), 30.0, 2.0, 0.0, Color.WHITE, 0.03))
-			steps.append(func() -> void: _marker("Rooftop dumpling run (minigame start)", Vector3(c.x + 8.0, 0, c.y - 6.0), "door"))
 		"D":
 			steps.append(func() -> void: _awning_maze(c, r, rng.randi()))
 			steps.append(func() -> void: _marker("Stall roof: bunting 2 of 6 (pickup)", Vector3(c.x + 5.0, 0, c.y - 4.0), "quest"))
@@ -934,6 +999,7 @@ func _process(delta: float) -> void:
 		_update_hud()
 	_bark_timer += delta
 	_update_barks()
+	_update_spots()
 	if _cam_follow:
 		# Right stick turns and tilts the camera. Raw axes on purpose: there is no camera input action yet
 		# (project.godot is edited in the editor only); add camera_left/right/up/down and swap these two reads.
@@ -966,6 +1032,43 @@ func _process(delta: float) -> void:
 		_cam.position.y = maxf(_cam.position.y, 0.6)
 		_cam.look_at(target, Vector3.UP)
 	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
+
+
+## The nearest minigame host within reach, or {}.
+func _spot_near() -> Dictionary:
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var best := {}
+	var bd := SPOT_RANGE
+	for sp: Dictionary in _active_spots:
+		var d := pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z))
+		if d < bd:
+			bd = d
+			best = sp
+	return best
+
+
+## Bobs the notes, pulses the rings and, when Pip is close, names the button that starts the minigame.
+func _update_spots() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for sp: Dictionary in _active_spots:
+		if is_instance_valid(sp["label"]):
+			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
+			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
+	var near := _spot_near()
+	_spot_label.text = "" if near.is_empty() or _starting else "Press %s to play: %s" % [_talk_keys(), near["title"]]
+	if not near.is_empty() and not _starting and not _auto and Input.is_action_just_pressed("talk"):
+		_try_start_minigame(near)
+
+
+func _talk_keys() -> String:
+	return "Space or Enter (pad A)"
+
+
+func _try_start_minigame(sp: Dictionary) -> void:
+	_starting = true
+	var heading := _pip.rotation.y
+	await MinigameLink.start_game(get_tree(), sp["game"], scene_file_path, _pip.position, heading)
+	_starting = false
 
 
 func _in_house(p: Vector2) -> bool:
@@ -1186,6 +1289,7 @@ func _probe() -> void:
 		# only chunks currently loaded are in the list; load every chunk once for this check
 		if not found:
 			print("  (marker '%s' not in the loaded chunks; checked below)" % want)
+	await _check_spots()
 	print("PROBE per-chunk build cost (headless, so draw calls are not measured here):")
 	var total_ms := 0.0
 	var ids := _chunks.keys()
@@ -1200,6 +1304,61 @@ func _probe() -> void:
 	print("PROBE total walked seconds ", snappedf(float(stats["seconds"]), 0.1), " metres ", snappedf(float(stats["dist"]), 0.1))
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit()
+
+
+func _phase2(start: Vector2) -> void:
+	var want: Vector3 = Engine.get_meta("spots_expect")
+	_check(Vector2(want.x, want.z).distance_to(start) < 0.01, "back from the minigame, Pip stands where he was (%s)" % str(start))
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL")
+	get_tree().quit()
+
+
+func _check_spots() -> void:
+	var found_games: Array[String] = []
+	var unreachable: Array[String] = []
+	var keep := _pip.position
+	for sq: String in SQUARES:
+		var c: Vector2 = SQUARES[sq]["c"]
+		_pip.position = Vector3(c.x, 0, c.y)
+		_update_stream(true)
+		await _wait_ready([sq], 60.0)
+		for sp2: Dictionary in _chunks[sq]["spots"]:
+			found_games.append(String(sp2["game"]))
+			var sp_xz := Vector2(sp2["pos"].x, sp2["pos"].z)
+			var ok_reach := false
+			for k in 16:
+				var q := sp_xz + Vector2.from_angle(TAU * k / 16.0) * 1.8
+				if _free(q) and q.distance_to(sp_xz) < SPOT_RANGE:
+					ok_reach = true
+			if not ok_reach:
+				unreachable.append(String(sp2["game"]))
+	_pip.position = keep
+	_check(found_games.size() == 12, "all 12 minigame hosts are in the district (%d)" % found_games.size())
+	_check(unreachable.is_empty(), "Pip can stand within reach of every host (unreachable: %s)" % ", ".join(unreachable))
+
+
+## Fast probe: hosts present and reachable, then press talk beside one, check the minigame opens and Pip returns.
+func _spots_probe() -> void:
+	_cam_follow = false
+	if Engine.has_meta("spots_phase"):
+		return
+	await _check_spots()
+	_update_stream(true)
+	await _wait_ready(["S", "A"], 60.0)
+	var sp: Dictionary = _chunks["A"]["spots"][0]
+	_pip.position = sp["pos"] + Vector3(1.8, 0, 0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not _spot_near().is_empty() and _spot_label.text.contains(String(sp["title"])), "prompt names the host: '%s'" % _spot_label.text)
+	Engine.set_meta("spots_phase", 2)
+	Engine.set_meta("spots_expect", _pip.position)
+	var w := Node.new()
+	var gs := GDScript.new()
+	gs.source_code = "extends Node\nfunc _ready() -> void:\n\tawait get_tree().create_timer(4.0).timeout\n\tprint('PROBE in scene ', get_tree().current_scene.scene_file_path)\n\tMinigameLink.leave()\n"
+	gs.reload()
+	w.set_script(gs)
+	get_tree().root.add_child(w)
+	_try_start_minigame(sp)
 
 
 ## On the user's PC: walks the main route at the chosen speed and prints average fps, 1% low and hitches.
