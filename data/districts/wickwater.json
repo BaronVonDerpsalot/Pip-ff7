@@ -238,7 +238,7 @@
 				}
 			],
 			"district": "Lantern Market",
-			"y": 0.0,
+			"y": 2.4,
 			"ring": "houses",
 			"ground": "dirt",
 			"lamps": true,
@@ -337,7 +337,7 @@
 				}
 			],
 			"district": "Lantern Market",
-			"y": 0.0,
+			"y": 1.2,
 			"ring": "houses",
 			"ground": "dirt",
 			"lamps": true,
@@ -393,7 +393,7 @@
 				}
 			],
 			"district": "Lantern Market",
-			"y": 0.0,
+			"y": 1.6,
 			"ring": "houses",
 			"ground": "dirt",
 			"lamps": true,
@@ -832,7 +832,7 @@
 				155.41
 			],
 			"r": 11.0,
-			"y": 0.0,
+			"y": 1.0,
 			"covers": [
 				"Organ Courtyard:i1"
 			],
@@ -1123,7 +1123,7 @@
 				238.58
 			],
 			"r": 13.302775637731994,
-			"y": 0.0,
+			"y": 1.0,
 			"covers": [
 				"Organ Courtyard:b1"
 			],
@@ -1405,7 +1405,7 @@
 				125.29
 			],
 			"r": 15.0,
-			"y": 0.0,
+			"y": 3.5,
 			"covers": [
 				"Organ Courtyard:c1"
 			],
@@ -1591,7 +1591,7 @@
 				86.38
 			],
 			"r": 8.5,
-			"y": 0.0,
+			"y": 5.0,
 			"covers": [
 				"Organ Courtyard:c2"
 			],
@@ -1666,7 +1666,7 @@
 				112.98
 			],
 			"r": 8.98001865665148,
-			"y": 0.0,
+			"y": 2.5,
 			"covers": [
 				"Organ Courtyard:d1"
 			],
@@ -2654,7 +2654,7 @@
 				301.88
 			],
 			"r": 15.0,
-			"y": 0.0,
+			"y": 1.8,
 			"covers": [
 				"Reed Row:f1"
 			],
@@ -3196,7 +3196,7 @@
 				-47.71
 			],
 			"r": 12.663961030678928,
-			"y": 0.0,
+			"y": 2.0,
 			"covers": [
 				"Bandstand Green:a1"
 			],
@@ -3600,7 +3600,7 @@
 				-80.51
 			],
 			"r": 15.0,
-			"y": 0.0,
+			"y": 3.0,
 			"covers": [
 				"Bandstand Green:e1"
 			],
@@ -3715,7 +3715,7 @@
 				-16.36
 			],
 			"r": 15.0,
-			"y": 0.0,
+			"y": 1.5,
 			"covers": [
 				"Bandstand Green:f1"
 			],
@@ -4800,7 +4800,7 @@
 				368.38
 			],
 			"r": 11.0,
-			"y": 0.0,
+			"y": 2.0,
 			"covers": [
 				"Steam Baths:f1"
 			],
@@ -5064,7 +5064,7 @@
 				420.86
 			],
 			"r": 15.0,
-			"y": 0.0,
+			"y": 3.0,
 			"covers": [
 				"Steam Baths:d1"
 			],
@@ -5125,7 +5125,7 @@
 				404.97
 			],
 			"r": 11.0,
-			"y": 0.0,
+			"y": 1.0,
 			"covers": [
 				"Steam Baths:e1"
 			],
@@ -5285,7 +5285,7 @@
 			"district": "Lantern Market",
 			"covers": [],
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 2.4
 		},
 		{
 			"id": "AC",
@@ -5294,7 +5294,7 @@
 			"district": "Lantern Market",
 			"covers": [],
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 1.2
 		},
 		{
 			"id": "AD",
@@ -5303,7 +5303,7 @@
 			"district": "Lantern Market",
 			"covers": [],
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 1.6
 		},
 		{
 			"id": "CD",
@@ -5311,8 +5311,8 @@
 			"b": "D",
 			"district": "Lantern Market",
 			"covers": [],
-			"ya": 0.0,
-			"yb": 0.0
+			"ya": 1.2,
+			"yb": 1.6
 		},
 		{
 			"id": "BG",
@@ -5326,7 +5326,7 @@
 				"Lantern Market:h1"
 			],
 			"district": "Lantern Market",
-			"ya": 0.0,
+			"ya": 2.4,
 			"yb": 0.0
 		},
 		{
@@ -5367,7 +5367,7 @@
 			"a": "OC.c",
 			"b": "OC.i1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 1.0
 		},
 		{
 			"id": "OC.c-a1",
@@ -5391,14 +5391,14 @@
 			"a": "OC.c",
 			"b": "OC.b1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 1.0
 		},
 		{
 			"id": "OC.b1-b2",
 			"district": "Organ Courtyard",
 			"a": "OC.b1",
 			"b": "OC.b2",
-			"ya": 0.0,
+			"ya": 1.0,
 			"yb": 0.0
 		},
 		{
@@ -5415,15 +5415,15 @@
 			"a": "OC.c",
 			"b": "OC.c1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 3.5
 		},
 		{
 			"id": "OC.c1-c2",
 			"district": "Organ Courtyard",
 			"a": "OC.c1",
 			"b": "OC.c2",
-			"ya": 0.0,
-			"yb": 0.0
+			"ya": 3.5,
+			"yb": 5.0
 		},
 		{
 			"id": "OC.c-d1",
@@ -5431,7 +5431,7 @@
 			"a": "OC.c",
 			"b": "OC.d1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 2.5
 		},
 		{
 			"id": "OC.b1~f1",
@@ -5439,7 +5439,7 @@
 			"a": "OC.b1",
 			"b": "OC.f1",
 			"join": true,
-			"ya": 0.0,
+			"ya": 1.0,
 			"yb": 0.0
 		},
 		{
@@ -5520,14 +5520,14 @@
 			"a": "RR.c",
 			"b": "RR.f1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 1.8
 		},
 		{
 			"id": "RR.f1-f2",
 			"district": "Reed Row",
 			"a": "RR.f1",
 			"b": "RR.f2",
-			"ya": 0.0,
+			"ya": 1.8,
 			"yb": 0.0
 		},
 		{
@@ -5569,7 +5569,7 @@
 			"a": "BG.c",
 			"b": "BG.a1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 2.0
 		},
 		{
 			"id": "BG.c-c1",
@@ -5601,7 +5601,7 @@
 			"a": "BG.c",
 			"b": "BG.e1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 3.0
 		},
 		{
 			"id": "BG.c-f1",
@@ -5609,14 +5609,14 @@
 			"a": "BG.c",
 			"b": "BG.f1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 1.5
 		},
 		{
 			"id": "BG.f1-f2",
 			"district": "Bandstand Green",
 			"a": "BG.f1",
 			"b": "BG.f2",
-			"ya": 0.0,
+			"ya": 1.5,
 			"yb": 0.0
 		},
 		{
@@ -5690,7 +5690,7 @@
 			"a": "SB.c",
 			"b": "SB.f1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 2.0
 		},
 		{
 			"id": "SB.c-c1",
@@ -5714,7 +5714,7 @@
 			"a": "SB.c",
 			"b": "SB.d1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 3.0
 		},
 		{
 			"id": "SB.c-e1",
@@ -5722,7 +5722,7 @@
 			"a": "SB.c",
 			"b": "SB.e1",
 			"ya": 0.0,
-			"yb": 0.0
+			"yb": 1.0
 		},
 		{
 			"id": "Organ Courtyard:e1~Lantern Market:c#0",
@@ -5810,7 +5810,7 @@
 			"district": "",
 			"a": "OC.i1",
 			"b": "BG.c",
-			"ya": 0.0,
+			"ya": 1.0,
 			"yb": 0.0,
 			"link": true,
 			"lane": true,
@@ -5864,7 +5864,7 @@
 				345
 			],
 			"ya": 0.0,
-			"yb": 0.0,
+			"yb": 1.15,
 			"link": true,
 			"lane": true,
 			"gate_of": "Reed Row:g1~Steam Baths:f1"
@@ -5877,8 +5877,8 @@
 				345
 			],
 			"b": "SB.f1",
-			"ya": 0.0,
-			"yb": 0.0,
+			"ya": 1.15,
+			"yb": 2.0,
 			"link": true,
 			"lane": true,
 			"gate_of": "Reed Row:g1~Steam Baths:f1"

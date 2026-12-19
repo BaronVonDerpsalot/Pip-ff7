@@ -655,6 +655,12 @@ def main():
             load_hand_district(world, dname, hd)
         else:
             gen_district(world, region, next(d for d in region["districts"] if d["name"] == dname), dname, hd)
+    # per-square elevation profile from the hand file ("elev": {square id: metres}); streets and gates ramp between ends
+    for k, y in hand.get("elev", {}).items():
+        if k not in world.sq:
+            world.problems.append(f"elev names unknown square {k}")
+        else:
+            world.sq[k]["y"] = float(y)
     link_gates(world, region)
     add_exits(world, region)
     finish_districts(world)

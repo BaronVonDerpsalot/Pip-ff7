@@ -1,0 +1,331 @@
+extends RefCounted
+## Ground height for the 3D district builder (scripts/district_3d.gd): the low land (raised squares and streets up to
+## SKIRT_MAX m, which stand at their height and fall away smoothly to their neighbours, instead of a cliff-sided mesa;
+## inverse-distance weighting from every walkable rim, so the paving is exact and the land between is smooth),
+## rolling hills in the open meadow between squares, pond bowls, and the mountain rim at the region's boundary circle.
+## One function, `height(p)`, answers for Pip, the camera, props and the ground mesh alike, so they always agree.
+## Also builds the ground mesh in tiles (flat tiles are a single quad) and the street ramp/stair ribbons.
+##
+## Cheap by design: features and streets are bucketed on a 64 m grid, so a height query looks at a handful of
+## neighbours, never the whole region (the Wickwater has about 130 squares and streets).
+
+const SKIRT_MAX := 6.0          # raised features above this stay on the old mesa and causeway
+const REACH := 45.0             # how far a square's or street's height pulls on the land around it
+const W_GROUND := 0.0011        # the pull of sea level (about 30 m): far from every square the land is flat
+const CELL := 64.0
+const BASE := -0.04
+const TILE := 48.0
+const TILE_N := 8
+const HILL_MAX := 7.3
+const RIM_H := 46.0
+const STAIR_SLOPE := 0.3        # a stair flight climbs this many metres a metre
+const STAIR_MIN_RISE := 1.2     # a street rising less than this is a plain ramp
+
+var street_half := 5.0
+var open_world := false
+var bc := Vector2.ZERO          # boundary circle
+var br := 0.0
+var ponds: Array[Dictionary] = []   # {c, r}
+var _low_land := false
+var _defs: Array[Dictionary] = []   # walkable squares and streets
+var _dy: Array[Dictionary] = []     # per def: {y} for a square, {ya, yb, len} for a street (heights on the low land, else 0)
+var _dgrid := {}
+var _noise := FastNoiseLite.new()
+var _noise2 := FastNoiseLite.new()
+
+
+static func street_y(ya: float, yb: float, length: float, t: float) -> float:
+	var rise := absf(yb - ya)
+	if rise < STAIR_MIN_RISE:
+		return lerpf(ya, yb, clampf(t, 0.0, 1.0))
+	var flight := rise / STAIR_SLOPE
+	var s := t * length
+	var s0 := (length - flight) * 0.5
+	return lerpf(ya, yb, clampf((s - s0) / maxf(flight, 0.01), 0.0, 1.0))
+
+
+func rim_start() -> float:
+	return br - 34.0
+
+
+## The edge of what Pip may walk: a little into the rising rim.
+func walk_radius() -> float:
+	return br - 32.0
+
+
+func setup(defs: Array[Dictionary], squares: Dictionary, p_street_half: float, p_open: bool, centre: Vector2, radius: float) -> void:
+	street_half = p_street_half
+	open_world = p_open
+	bc = centre
+	br = radius
+	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_noise.frequency = 0.011
+	_noise.seed = 1219
+	_noise2.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_noise2.frequency = 0.045
+	_noise2.seed = 77
+	for d in defs:
+		if d["kind"] == "meadow":
+			continue
+		_defs.append(d)
+		if d["kind"] == "square":
+			var sy := float(squares[d["id"]]["y"])
+			_dy.append({"y": sy if sy <= SKIRT_MAX else 0.0})
+		else:
+			var sst: Dictionary = d["st"]
+			var big := maxf(float(sst["ya"]), float(sst["yb"])) > SKIRT_MAX
+			_dy.append({"ya": 0.0 if big else float(sst["ya"]), "yb": 0.0 if big else float(sst["yb"]), "len": (d["a"] as Vector2).distance_to(d["b"])})
+		var lo: Vector2
+		var hi: Vector2
+		if d["kind"] == "square":
+			var r := float(d["r"]) + REACH
+			lo = (d["c"] as Vector2) - Vector2(r, r)
+			hi = (d["c"] as Vector2) + Vector2(r, r)
+		else:
+			var a: Vector2 = d["a"]
+			var b: Vector2 = d["b"]
+			var pad := street_half + REACH
+			lo = Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2(pad, pad)
+			hi = Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2(pad, pad)
+		_bucket(_dgrid, _defs.size() - 1, lo, hi)
+		if (d["kind"] == "square" and float(_dy[_dy.size() - 1]["y"]) > 0.01) or (d["kind"] == "street" and maxf(float(_dy[_dy.size() - 1]["ya"]), float(_dy[_dy.size() - 1]["yb"])) > 0.01):
+			_low_land = true
+	if open_world:
+		_place_ponds()
+
+
+func has_low_land() -> bool:
+	return _low_land
+
+
+func _bucket(grid: Dictionary, idx: int, lo: Vector2, hi: Vector2) -> void:
+	for gx in range(int(floor(lo.x / CELL)), int(floor(hi.x / CELL)) + 1):
+		for gy in range(int(floor(lo.y / CELL)), int(floor(hi.y / CELL)) + 1):
+			var k := Vector2i(gx, gy)
+			var arr: PackedInt32Array = grid.get(k, PackedInt32Array())
+			arr.append(idx)
+			grid[k] = arr
+
+
+func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+func def_dist(d: Dictionary, p: Vector2) -> float:
+	if d["kind"] == "square":
+		return p.distance_to(d["c"]) - float(d["r"]) - 2.5
+	return _seg_dist(p, d["a"], d["b"]) - street_half
+
+
+## Distance from p to the nearest walkable square or street rim (negative inside); INF when none is near.
+func dmin(p: Vector2) -> float:
+	var best := INF
+	var list: PackedInt32Array = _dgrid.get(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL))), PackedInt32Array())
+	for i in list:
+		best = minf(best, def_dist(_defs[i], p))
+	return best
+
+
+func _place_ponds() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var step := 84.0
+	var x := bc.x - br
+	while x < bc.x + br:
+		var z := bc.y - br
+		while z < bc.y + br:
+			var p := Vector2(x + rng.randf_range(-22.0, 22.0), z + rng.randf_range(-22.0, 22.0))
+			var r := rng.randf_range(6.5, 10.5)
+			if p.distance_to(bc) < rim_start() - 40.0 and dmin(p) > 34.0 and rng.randf() < 0.45:
+				ponds.append({"c": p, "r": r})
+			z += step
+		x += step
+
+
+func _hill(p: Vector2) -> float:
+	var n := clampf(_noise.get_noise_2d(p.x, p.y) * 0.5 + 0.5, 0.0, 1.0)
+	return n * HILL_MAX - 0.8 + _noise2.get_noise_2d(p.x, p.y) * 0.35
+
+
+## The height of the land at p (m above the paving plane), without mesas, causeways or the stair-alley climb.
+func height(p: Vector2) -> float:
+	var wsum := W_GROUND
+	var ysum := 0.0
+	var best := INF
+	var list: PackedInt32Array = _dgrid.get(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL))), PackedInt32Array())
+	for i in list:
+		var d := def_dist(_defs[i], p)
+		best = minf(best, d)
+		d = maxf(d, 0.0)
+		if d >= REACH:
+			continue
+		var e := _dy[i]
+		var cy: float
+		if e.has("y"):
+			cy = float(e["y"])
+		else:
+			var a: Vector2 = _defs[i]["a"]
+			var b: Vector2 = _defs[i]["b"]
+			var ab := b - a
+			var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+			cy = street_y(float(e["ya"]), float(e["yb"]), float(e["len"]), t)
+		var f := 1.0 - d / REACH
+		var w := f * f / ((d + 0.01) * (d + 0.01))
+		wsum += w
+		ysum += w * cy
+	var y := ysum / wsum
+	if not open_world:
+		return y
+	var dc := p.distance_to(bc)
+	var w2 := smoothstep(2.0, 17.0, best) * (1.0 - smoothstep(rim_start() - 12.0, rim_start() + 6.0, dc))
+	var h := _hill(p) * w2
+	for pd in ponds:
+		var q := p.distance_to(pd["c"])
+		var rr := float(pd["r"])
+		if q < rr + 12.0:
+			var s := smoothstep(rr * 0.5, rr + 12.0, q)
+			h = lerpf(-1.5, h, s)
+			y = lerpf(0.0, y, s)
+	y += h
+	if dc > rim_start():
+		y += RIM_H * smoothstep(rim_start(), br, dc) * (0.75 + 0.5 * (_noise2.get_noise_2d(p.x * 0.6, p.y * 0.6) * 0.5 + 0.5))
+	return y
+
+
+# --- Ground mesh ----------------------------------------------------------------------------------------------
+
+## Tile origins (x, z of the corner) covering the boundary circle.
+func tile_origins() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var x0 := floorf((bc.x - br) / TILE) * TILE
+	var z0 := floorf((bc.y - br) / TILE) * TILE
+	var x := x0
+	while x < bc.x + br:
+		var z := z0
+		while z < bc.y + br:
+			var centre := Vector2(x, z) + Vector2(TILE, TILE) * 0.5
+			if centre.distance_to(bc) < br + TILE * 0.8:
+				out.append(Vector2(x, z))
+			z += TILE
+		x += TILE
+	return out
+
+
+## One ground tile as a mesh: flat tiles are two triangles. Triangles wind clockwise seen from above.
+func tile_mesh(o: Vector2) -> ArrayMesh:
+	var n := TILE_N
+	var cs := TILE / float(n)
+	var hs := PackedFloat32Array()
+	var m := n + 3
+	hs.resize(m * m)
+	var flat := true
+	for j in m:
+		for i in m:
+			var h := height(o + Vector2(i - 1, j - 1) * cs)
+			hs[j * m + i] = h
+			if absf(h) > 0.004:
+				flat = false
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var idx := PackedInt32Array()
+	if flat:
+		for c in [Vector2(0, 0), Vector2(TILE, 0), Vector2(0, TILE), Vector2(TILE, TILE)]:
+			verts.append(Vector3(o.x + c.x, BASE, o.y + c.y))
+			norms.append(Vector3.UP)
+		idx.append_array(PackedInt32Array([0, 1, 2, 1, 3, 2]))
+	else:
+		for j in n + 1:
+			for i in n + 1:
+				var k := (j + 1) * m + (i + 1)
+				verts.append(Vector3(o.x + i * cs, hs[k] + BASE, o.y + j * cs))
+				var dx := hs[k + 1] - hs[k - 1]
+				var dz := hs[k + m] - hs[k - m]
+				norms.append(Vector3(-dx, 2.0 * cs, -dz).normalized())
+		for j in n:
+			for i in n:
+				var a := j * (n + 1) + i
+				var b := a + 1
+				var c2 := a + n + 1
+				var d2 := c2 + 1
+				idx.append_array(PackedInt32Array([a, b, c2, b, d2, c2]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## A paved ribbon along a street that rises or falls: a smooth ramp, or, where the rise is large, a flight of
+## stairs (treads of 0.3 m). Each piece is its own quad, so there is no shared-vertex bookkeeping.
+func ribbon_mesh(a: Vector2, b: Vector2, ya: float, yb: float, half: float) -> ArrayMesh:
+	var len_ := a.distance_to(b)
+	var dir := (b - a).normalized()
+	var side := Vector2(-dir.y, dir.x) * half
+	var stairs := absf(yb - ya) >= STAIR_MIN_RISE
+	var steps := maxi(int(ceil(len_ / (0.5 if stairs else 2.0))), 2)
+	var tread := 0.3
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var prev_top := -1000.0
+	for s in steps:
+		var t0 := float(s) / float(steps)
+		var t1 := float(s + 1) / float(steps)
+		var p0 := a.lerp(b, t0)
+		var p1 := a.lerp(b, t1)
+		var y0 := street_y(ya, yb, len_, t0)
+		var y1 := street_y(ya, yb, len_, t1)
+		if stairs:
+			y0 = roundf(street_y(ya, yb, len_, (t0 + t1) * 0.5) / tread) * tread
+			y1 = y0
+		y0 += 0.05
+		y1 += 0.05
+		var base := verts.size()
+		verts.append(Vector3(p0.x - side.x, y0, p0.y - side.y))
+		verts.append(Vector3(p0.x + side.x, y0, p0.y + side.y))
+		verts.append(Vector3(p1.x - side.x, y1, p1.y - side.y))
+		verts.append(Vector3(p1.x + side.x, y1, p1.y + side.y))
+		var up_n := Vector3(-dir.x * (y0 - y1), len_ / float(steps), -dir.y * (y0 - y1)).normalized() if not stairs else Vector3.UP
+		for k in 4:
+			norms.append(up_n)
+		# clockwise from above: x right, z toward the viewer: (0,0) -> (1,0) -> (0,1) where u runs across (+side) and v along
+		var l0 := verts[base]
+		var r0 := verts[base + 1]
+		var cross_z := (r0.x - l0.x) * (verts[base + 2].z - l0.z) - (r0.z - l0.z) * (verts[base + 2].x - l0.x)
+		if cross_z > 0.0:
+			idx.append_array(PackedInt32Array([base, base + 1, base + 2, base + 1, base + 3, base + 2]))
+		else:
+			idx.append_array(PackedInt32Array([base, base + 2, base + 1, base + 1, base + 2, base + 3]))
+		if stairs and prev_top > -999.0 and absf(y0 - prev_top) > 0.01:
+			var rb := verts.size()
+			var lo_y := minf(y0, prev_top)
+			var hi_y := maxf(y0, prev_top)
+			verts.append(Vector3(p0.x - side.x, lo_y, p0.y - side.y))
+			verts.append(Vector3(p0.x + side.x, lo_y, p0.y + side.y))
+			verts.append(Vector3(p0.x - side.x, hi_y, p0.y - side.y))
+			verts.append(Vector3(p0.x + side.x, hi_y, p0.y + side.y))
+			var face := Vector3(-dir.x, 0, -dir.y) if y0 > prev_top else Vector3(dir.x, 0, dir.y)
+			for k in 4:
+				norms.append(face)
+			# the riser faces back down the flight when rising: pick the winding that faces `face`
+			var e1 := verts[rb + 1] - verts[rb]
+			var e2 := verts[rb + 2] - verts[rb]
+			var n := e2.cross(e1)   # clockwise-front: normal is e2 x e1 for (0,1,2)
+			if n.dot(face) > 0.0:
+				idx.append_array(PackedInt32Array([rb, rb + 1, rb + 2, rb + 1, rb + 3, rb + 2]))
+			else:
+				idx.append_array(PackedInt32Array([rb, rb + 2, rb + 1, rb + 1, rb + 2, rb + 3]))
+		prev_top = y0
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh

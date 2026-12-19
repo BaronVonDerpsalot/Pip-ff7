@@ -16,13 +16,18 @@ const SHOT_SPOTS := ["OC.c", "OC.e1", "LM:A", "CH.c", "BG.c", "RR.c", "SB.c", "O
 
 func _setup() -> void:
 	layout_path = "res://data/districts/wickwater.json"
+	open_walk = true
 
 
 func _run_flags(args: PackedStringArray) -> void:
-	if args.has("--probe"):
+	if args.has("--terrain"):
+		_terrain_probe.call_deferred(args.has("--meadow"))
+	elif args.has("--probe"):
 		_region_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
+	elif _shot_dir != "" and args.has("--terrain-shots"):
+		_terrain_shots.call_deferred()
 	elif _shot_dir != "":
 		_region_shots.call_deferred()
 
@@ -30,9 +35,11 @@ func _run_flags(args: PackedStringArray) -> void:
 # --- Probe ----------------------------------------------------------------------------------------------------
 
 ## Builds every chunk at once (streaming held still) and waits for them.
-func _build_all(timeout_s := 900.0) -> bool:
+func _build_all(timeout_s := 900.0, with_meadow := false) -> bool:
 	stream_frozen = true
 	for def in _defs():
+		if def["kind"] == "meadow" and not with_meadow:
+			continue
 		var id: String = def["id"]
 		if not _chunks.has(id):
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
@@ -41,6 +48,8 @@ func _build_all(timeout_s := 900.0) -> bool:
 		_build_next.call_deferred()
 	var ids: Array[String] = []
 	for def in _defs():
+		if def["kind"] == "meadow" and not with_meadow:
+			continue
 		ids.append(String(def["id"]))
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < timeout_s * 1000.0:
@@ -65,14 +74,25 @@ func _unload_all() -> void:
 ## The walk area as a grid (0.5 m): open ground minus blockers, flood-filled from `from`.
 ## Returns {"origin", "res", "w", "h", "walk" (PackedByteArray: 1 open, 2 reached)}.
 func _flood(from: Vector2) -> Dictionary:
-	var res := 0.5
+	var res := 1.0 if open_walk else 0.5
 	var bb := _bounds().grow(12.0)
+	if open_walk:
+		bb = Rect2(boundary_c - Vector2(boundary_r, boundary_r), Vector2(boundary_r, boundary_r) * 2.0)
 	var w := int(ceil(bb.size.x / res))
 	var h := int(ceil(bb.size.y / res))
 	var walk := PackedByteArray()
 	walk.resize(w * h)
 	var o := bb.position
+	if open_walk:
+		# open ground is everywhere inside the boundary circle (cliff-sided mesas only through their own squares and streets)
+		for gy in h:
+			for gx in w:
+				var pc := o + Vector2(gx + 0.5, gy + 0.5) * res
+				if _walkable_ground(pc):
+					walk[gy * w + gx] = 1
 	for def in _defs():
+		if open_walk:
+			break
 		var lo: Vector2
 		var hi: Vector2
 		var pad := 3.0
@@ -271,6 +291,242 @@ func _region_probe() -> void:
 	get_tree().quit()
 
 
+## Elevation and open walking (THE-208): heights agree with the layout, no cliffs on the walk area, Pip climbs every
+## stair flight and ramp and crosses the meadow between squares, the meadow cells stream cleanly, and what they cost.
+## `--terrain` runs the checks that need only the core chunks; `--terrain --meadow` builds every meadow cell as well and
+## flood-fills the whole circle.
+func _terrain_probe(with_meadow: bool) -> void:
+	print("PROBE terrain and open walking, Godot ", Engine.get_version_info()["string"])
+	speed_scale = 1.0
+	_cam_follow = false
+	_skip_story_triggers()
+	_auto = true
+	var cells := 0
+	for def in _defs():
+		if def["kind"] == "meadow":
+			cells += 1
+	print("PROBE boundary circle: centre (%.0f, %.0f), radius %.0f m, walkable to %.0f m; %d meadow cells, %d ponds" % [boundary_c.x, boundary_c.y,
+			boundary_r, _terrain.walk_radius(), cells, _terrain.ponds.size()])
+	# 1. heights: every flat street and square centre sits at its layout height; ramps follow the layout's profile
+	var bad_h: Array[String] = []
+	for id: String in squares:
+		var sq: Dictionary = squares[id]
+		var gy := _ground_y((sq["c"] as Vector2).x, (sq["c"] as Vector2).y)
+		if absf(gy - maxf(float(sq["y"]), _climb_at(sq["c"]))) > 0.05:
+			bad_h.append("%s %.2f vs %.2f" % [id, gy, sq["y"]])
+	_check(bad_h.is_empty(), "every square's ground is at its height (%d squares) %s" % [squares.size(), ", ".join(bad_h)])
+	var high := 0.0
+	var n_stairs := 0
+	var n_ramps := 0
+	var steepest := 0.0
+	var steepest_id := ""
+	var bad_line: Array[String] = []
+	for st: Dictionary in streets:
+		var a: Vector2 = st["a"]
+		var b: Vector2 = st["b"]
+		var len_ := a.distance_to(b)
+		var low_ok := maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX
+		var rise := absf(float(st["yb"]) - float(st["ya"]))
+		if rise > 0.01 and low_ok:
+			if rise >= Terrain.STAIR_MIN_RISE:
+				n_stairs += 1
+			else:
+				n_ramps += 1
+		var prev := _ground_y(a.x, a.y)
+		var steps := maxi(int(len_ / 0.25), 1)
+		var worst := 0.0
+		for i in range(1, steps + 1):
+			var q := a.lerp(b, float(i) / float(steps))
+			var y := _ground_y(q.x, q.y)
+			worst = maxf(worst, absf(y - prev) / (len_ / float(steps)))
+			high = maxf(high, y)
+			prev = y
+			if low_ok and _climb_at(q) < 0.01:
+				var want := Terrain.street_y(float(st["ya"]), float(st["yb"]), len_, float(i) / float(steps))
+				if absf(y - want) > 0.25 and i % 8 == 0:
+					bad_line.append("%s@%.0f%%" % [st["id"], 100.0 * i / steps])
+					break
+		if low_ok and worst > steepest and _climb_at(a) < 0.01 and _climb_at(b) < 0.01:
+			steepest = worst
+			steepest_id = String(st["id"])
+		if worst > 0.9 and low_ok and _climb_at(a) < 0.01 and _climb_at(b) < 0.01:
+			bad_line.append("%s slope %.2f" % [st["id"], worst])
+	_check(bad_line.is_empty(), "every street's centreline follows its height profile and has no cliff (steepest slope %.2f on %s) %s" % [steepest, steepest_id, ", ".join(bad_line)])
+	print("PROBE elevation: %d ramps and %d stair flights on the low land, highest walkable street point %.1f m" % [n_ramps, n_stairs, high])
+	# the meadow: gentle enough to walk anywhere (sampled on a 4 m grid out to the walkable radius)
+	var worst_meadow := 0.0
+	var worst_at := Vector2.ZERO
+	var worst_note := ""
+	var pts := 0
+	var x := boundary_c.x - boundary_r
+	while x < boundary_c.x + boundary_r:
+		var z := boundary_c.y - boundary_r
+		while z < boundary_c.y + boundary_r:
+			var p := Vector2(x, z)
+			if _walkable_ground(p):
+				var g0 := _ground_y(p.x, p.y)
+				for q in [p + Vector2(1.0, 0), p + Vector2(0, 1.0)]:
+					if _walkable_ground(q):
+						var dy := absf(_ground_y(q.x, q.y) - g0)
+						if dy > worst_meadow:
+							worst_meadow = dy
+							worst_at = p
+							worst_note = "p %.2f q %.2f dmin %.1f on_raised %s terrain %.2f" % [g0, _ground_y(q.x, q.y), _terrain.dmin(p), _on_raised(p), _terrain.height(p)]
+				pts += 1
+			z += 4.0
+		x += 4.0
+	_check(worst_meadow < 0.9, "the open ground has no cliff: the steepest metre of walkable land climbs %.2f m, at (%.0f, %.0f) (%d samples) %s" % [worst_meadow, worst_at.x, worst_at.y, pts, worst_note])
+	# 2. build the core, then (optionally) every meadow cell
+	var t0 := Time.get_ticks_msec()
+	var built := await _build_all(1500.0, with_meadow)
+	_refresh_active()
+	_check(built, "every chunk builds (%d chunks in %.0f s headless)" % [_chunks.size(), (Time.get_ticks_msec() - t0) / 1000.0])
+	var mstats := {"n": 0, "ms": 0.0, "meshes": 0, "max_meshes": 0, "max_ms": 0.0, "trees": 0}
+	for id: String in _chunks:
+		if String(id).begins_with("M_") and _chunks[id]["state"] == "ready":
+			var stt: Dictionary = _chunks[id]["stats"]
+			mstats["n"] += 1
+			mstats["ms"] += float(stt["ms"])
+			mstats["max_ms"] = maxf(float(mstats["max_ms"]), float(stt["ms"]))
+			mstats["meshes"] += int(stt["meshes"])
+			mstats["max_meshes"] = maxi(int(mstats["max_meshes"]), int(stt["meshes"]))
+	if int(mstats["n"]) > 0:
+		print("PROBE meadow cells built: %d, %.0f ms each on average (worst %.0f ms), %.0f meshes each on average (most %d)" % [int(mstats["n"]),
+				float(mstats["ms"]) / float(mstats["n"]), float(mstats["max_ms"]), float(mstats["meshes"]) / float(mstats["n"]), int(mstats["max_meshes"])])
+	var g := _flood(start_spot)
+	var o: Vector2 = g["origin"]
+	var walk: PackedByteArray = g["walk"]
+	var open_n := 0
+	var reached := 0
+	for v in walk:
+		if v >= 1:
+			open_n += 1
+		if v == 2:
+			reached += 1
+	if with_meadow:
+		_check(float(reached) / float(maxi(open_n, 1)) > 0.97, "the whole circle is connected: %d of %d open metres reached from the road in (%.1f%%)" % [reached, open_n, 100.0 * reached / maxi(open_n, 1)])
+	var bad_sq: Array[String] = []
+	for id: String in squares:
+		var sq: Dictionary = squares[id]
+		var rc := _reach(g, sq["c"], float(sq["r"]))
+		if rc.y == 0 or float(rc.x) / float(rc.y) < 0.85:
+			bad_sq.append("%s (%d of %d)" % [id, rc.x, rc.y])
+	_check(bad_sq.is_empty(), "every square is still reachable %s" % ", ".join(bad_sq))
+	var bad_m: Array[String] = []
+	for m: Dictionary in _active_markers:
+		if m["interior"] != "" or String(m.get("exit_to", "")) != "":
+			if _reach(g, Vector2(m["pos"].x, m["pos"].z), 2.2).x == 0:
+				bad_m.append(String(m["text"]))
+	_check(bad_m.is_empty(), "every door and way out is reachable " + ", ".join(bad_m))
+	var bad_sp: Array[String] = []
+	for sp: Dictionary in _active_spots:
+		if _reach(g, Vector2(sp["pos"].x, sp["pos"].z), SPOT_RANGE - 0.4).x == 0:
+			bad_sp.append(String(sp["game"]))
+	_check(bad_sp.is_empty(), "every minigame host is reachable " + ", ".join(bad_sp))
+	# the soft edge: no way past the boundary
+	var out_p := boundary_c + Vector2(boundary_r - 5.0, 0)
+	_check(not _walkable_ground(out_p) and not _walkable_ground(boundary_c + Vector2(0, boundary_r * 0.99)), "the boundary holds: nothing near the rim is walkable")
+	# 3. walks, streamed. The grass route is found on the flood grid while everything is built, then walked with only
+	# what streaming has loaded.
+	var start_c: Vector2 = squares["OC.c"]["c"]
+	var goal_c: Vector2 = squares["OC.c1"]["c"]
+	var side := (goal_c - start_c).orthogonal().normalized() * 36.0
+	var via := (start_c + goal_c) * 0.5 + side
+	var path1 := _grid_path(g, start_c + side * 0.5, via)
+	path1.append_array(_grid_path(g, via, goal_c + side * 0.4))
+	print("PROBE grass route: %d waypoints, about %.0f m of walking, up to 36 m off the streets" % [path1.size(), path1.size() * 2.0])
+	_check(not path1.is_empty(), "there is a grass route between the Organ Courtyard and Pipe Hill")
+	_unload_all()
+	stream_frozen = false
+	await get_tree().process_frame
+	var stats := {"density": [], "max_resident": 0}
+	var stair_st: Dictionary = {}
+	for st: Dictionary in streets:
+		if str(st["id"]) == steepest_id:
+			stair_st = st
+	var top := 0.0
+	for st: Dictionary in streets:
+		if maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX and absf(float(st["yb"]) - float(st["ya"])) >= Terrain.STAIR_MIN_RISE and absf(float(st["yb"]) - float(st["ya"])) > top:
+			top = absf(float(st["yb"]) - float(st["ya"]))
+			stair_st = st
+	if not stair_st.is_empty():
+		var sa: Vector2 = stair_st["a"]
+		var sb: Vector2 = stair_st["b"]
+		print("PROBE stair walk on %s: %.1f m rise over %.0f m" % [stair_st["id"], top, sa.distance_to(sb)])
+		_pip.position = Vector3(sa.x, _ground_y(sa.x, sa.y), sa.y)
+		_pip.position.y = _ground_y(sa.x, sa.y)
+		_update_stream(true)
+		await _wait_ready(_ids_near(sa), 120.0)
+		var sroute: Array[Vector2] = [sa.lerp(sb, 0.25), sa.lerp(sb, 0.5), sa.lerp(sb, 0.75), sb]
+		await _walk(sroute, "stairs", stats)
+		var e := Vector2(_pip.position.x, _pip.position.z)
+		_check(e.distance_to(sb) < 3.0 and String(stats.get("stuck", "")) == "", "Pip climbs the %.1f m flight on %s without sticking (ends %.1f m from the top) %s" % [top, stair_st["id"], e.distance_to(sb), String(stats.get("stuck", ""))])
+		_check(absf(_pip.position.y - _ground_y(e.x, e.y)) < 0.3, "Pip stands on the ground at the top (%.2f m, ground %.2f m)" % [_pip.position.y, _ground_y(e.x, e.y)])
+	_pip.position = Vector3(start_c.x, _ground_y(start_c.x, start_c.y), start_c.y)
+	_update_stream(true)
+	await _wait_ready(_ids_near(start_c), 120.0)
+	var groute: Array[Vector2] = [start_c + side * 0.5]
+	groute.append_array(path1)
+	var stats2 := {"density": [], "max_resident": 0}
+	walk_trace = true
+	await _walk(groute, "grass", stats2)
+	var e2 := Vector2(_pip.position.x, _pip.position.z)
+	var goal_end: Vector2 = groute[groute.size() - 1]
+	_check(e2.distance_to(goal_end) < 3.0 and e2.distance_to(goal_c) < float(squares["OC.c1"]["r"]) + 3.0 and String(stats2.get("stuck", "")) == "", "Pip crosses the grass from the Organ Courtyard to Pipe Hill (%.0f m of walking, ends %.1f m from the goal, %.0f m from the hill's centre) %s" % [float(stats2.get("dist", 0.0)), e2.distance_to(goal_end), e2.distance_to(goal_c), String(stats2.get("stuck", ""))])
+	_check(float(stats2.get("unready_s", 0.0)) == 0.0, "streaming: the meadow cell under Pip was always built (%.2f s unready)" % float(stats2.get("unready_s", 0.0)))
+	print("PROBE grass walk: peak %d nodes, %d chunks resident (core and meadow)" % [int(stats2.get("max_nodes", 0)), int(stats2.get("max_resident", 0))])
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit()
+
+
+## A route over the flood grid's open cells from `from` to `to` (breadth first), as waypoints about 2 m apart.
+func _grid_path(g: Dictionary, from: Vector2, to: Vector2) -> Array[Vector2]:
+	var o: Vector2 = g["origin"]
+	var res: float = g["res"]
+	var w: int = g["w"]
+	var h: int = g["h"]
+	var walk: PackedByteArray = g["walk"]
+	var si := int((from.y - o.y) / res) * w + int((from.x - o.x) / res)
+	var gi := int((to.y - o.y) / res) * w + int((to.x - o.x) / res)
+	var prev := PackedInt32Array()
+	prev.resize(w * h)
+	prev.fill(-1)
+	var queue := PackedInt32Array([si])
+	prev[si] = si
+	var head := 0
+	while head < queue.size() and prev[gi] < 0:
+		var i := queue[head]
+		head += 1
+		var x := i % w
+		for n in [i - 1, i + 1, i - w, i + w]:
+			if n < 0 or n >= w * h or walk[n] == 0 or prev[n] >= 0:
+				continue
+			if (n == i - 1 and x == 0) or (n == i + 1 and x == w - 1):
+				continue
+			prev[n] = i
+			queue.append(n)
+	var out: Array[Vector2] = []
+	if prev[gi] < 0:
+		return out
+	var k := gi
+	var cells: Array[int] = []
+	while k != si:
+		cells.append(k)
+		k = prev[k]
+	cells.reverse()
+	for j in range(0, cells.size(), int(2.0 / res)):
+		out.append(o + Vector2(cells[j] % w + 0.5, cells[j] / w + 0.5) * res)
+	return out
+
+
+## The Lantern Market's stair-alley climb at p (0 off it): the probes leave those squares and streets to its own checks.
+func _climb_at(p: Vector2) -> float:
+	var y := 0.0
+	for cl: Dictionary in climbs:
+		y = maxf(y, _climb_y(cl, p.x, p.y))
+	return y
+
+
 ## Where the street between squares `id` and `other` meets `id`'s rim, a step inside.
 func _mouth(id: String, other: String) -> Vector2:
 	for st: Dictionary in streets:
@@ -319,6 +575,47 @@ func _region_shots() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("ww_%s.png" % id.replace(".", "_")))
 		print("SHOT ", id, " ", squares[id].get("name", ""))
+	get_tree().quit()
+
+
+## Screenshots of the new land: a stair flight, a hill square, grass between squares, a pond and the boundary rim.
+func _terrain_shots() -> void:
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	var spots: Array[Dictionary] = []
+	for st: Dictionary in streets:
+		if str(st["id"]) == "OC.c-c1":
+			var a: Vector2 = st["a"]
+			var b: Vector2 = st["b"]
+			spots.append({"name": "stairs_up", "p": a.lerp(b, 0.42), "dir": (b - a).normalized(), "pitch": 26.0})
+			spots.append({"name": "stairs_top", "p": a.lerp(b, 0.7), "dir": (b - a).normalized(), "pitch": 18.0})
+	var hill: Vector2 = squares["OC.c1"]["c"]
+	spots.append({"name": "hill_square", "p": hill + Vector2(0, 8), "dir": Vector2(0, -1), "pitch": 24.0})
+	var oc: Vector2 = squares["OC.c"]["c"]
+	spots.append({"name": "grass_between", "p": (oc + hill) * 0.5 + Vector2(-34, 4), "dir": (hill - oc).normalized(), "pitch": 22.0})
+	if not _terrain.ponds.is_empty():
+		var pd: Dictionary = _terrain.ponds[0]
+		spots.append({"name": "pond", "p": (pd["c"] as Vector2) + Vector2(0, float(pd["r"]) + 6.0), "dir": Vector2(0, -1), "pitch": 24.0})
+	var edge := boundary_c + Vector2.from_angle(-1.2) * (_terrain.walk_radius() - 4.0)
+	spots.append({"name": "boundary_rim", "p": edge, "dir": (edge - boundary_c).normalized(), "pitch": 14.0})
+	var bgp: Vector2 = squares["BG.e1"]["c"]
+	spots.append({"name": "old_willow_hill", "p": bgp + Vector2(0, 6), "dir": Vector2(0, -1), "pitch": 24.0})
+	for sp: Dictionary in spots:
+		var p: Vector2 = sp["p"]
+		var dir: Vector2 = sp["dir"]
+		_pip.position = Vector3(p.x, _ground_y(p.x, p.y), p.y)
+		_cam_yaw = atan2(-dir.x, -dir.y)
+		_cam_pitch = deg_to_rad(float(sp["pitch"]))
+		_pip.rotation.y = atan2(dir.x, dir.y)
+		_update_stream(true)
+		await _wait_ready(_ids_near(p), 240.0)
+		await get_tree().create_timer(1.0).timeout
+		_cam.position = Vector3.ZERO
+		_cam_focus = Vector3.INF
+		for i in 10:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("terrain_%s.png" % sp["name"]))
+		print("SHOT ", sp["name"], " Pip y %.2f" % _pip.position.y)
 	get_tree().quit()
 
 

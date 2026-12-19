@@ -74,6 +74,13 @@
 			]
 		]
 	},
+	"elev": {
+		"B": 2.4, "C": 1.2, "D": 1.6,
+		"OC.c1": 3.5, "OC.c2": 5.0, "OC.d1": 2.5, "OC.b1": 1.0, "OC.i1": 1.0,
+		"RR.f1": 1.8, "RR.c3": 0.0,
+		"BG.a1": 2.0, "BG.e1": 3.0, "BG.f1": 1.5,
+		"SB.d1": 3.0, "SB.e1": 1.0, "SB.f1": 2.0
+	},
 	"exits": {
 		"main": {
 			"to": "res://scenes/prologue_overworld.tscn",
