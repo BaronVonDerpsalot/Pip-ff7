@@ -146,7 +146,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_busy = false
 			"Start", "New game":
 				SaveGame.new_game()
-				var release_start := Release.start_scene() if Release.gating() else ""
+				var release_start := Release.start_scene()  # Start opens the fakeout then the Prologue marsh, gate on or off (THE-88)
 				if release_start != "":
 					GameState.set_flag(Prologue.FLAG)  # the Prologue's beats play on this run
 					var intro := Release.intro_scene()  # the fakeout opens the game, then hands on to the start
