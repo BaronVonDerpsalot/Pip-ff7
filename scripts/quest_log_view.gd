@@ -19,6 +19,7 @@ var _list: VBoxContainer
 var _detail: VBoxContainer
 var _tracker: VBoxContainer
 var _woken_label: Label
+var _now_label: Label
 
 
 ## A small drawn mark: an empty ring (to do), a ticked ring (done) or a dot (a villager awake or not).
@@ -62,6 +63,9 @@ func _ready() -> void:
 	_woken_label = _label("", 30, GOLD)
 	_woken_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	head.add_child(_woken_label)
+	_now_label = _label("", 30, GOLD)  # the "what now" nudge (QuestNudge)
+	_now_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(_now_label)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 34)
@@ -121,6 +125,8 @@ func refresh() -> void:
 	_fill_list()
 	_fill_detail()
 	_fill_tracker()
+	var nudge := QuestNudge.log_line()
+	_now_label.text = "What now? " + nudge if nudge != "" else ""
 
 
 ## Quests under way, the main story ones first (lines/story.txt), each group newest first.

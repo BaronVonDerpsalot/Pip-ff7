@@ -7,12 +7,14 @@ extends Node
 
 const OPEN_LOG := &"debug_quest_log"
 const TOASTS := &"debug_quest_toasts"
+const WHAT_NOW := &"debug_what_now"
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	LookTrial.add_key(OPEN_LOG, KEY_J)
 	LookTrial.add_key(TOASTS, KEY_N)
+	LookTrial.add_key(WHAT_NOW, KEY_Y)  # "what now?": Firefly says what to do next (QuestNudge)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -25,3 +27,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		QuestToast.enabled = not QuestToast.enabled
 		LookTrial.announce(self, "Quest notes: %s" % ("on" if QuestToast.enabled else "off"))
+	elif event.is_action_pressed(WHAT_NOW):
+		get_viewport().set_input_as_handled()
+		QuestNudge.say_firefly(get_tree())
