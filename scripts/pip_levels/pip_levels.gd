@@ -158,7 +158,8 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 		var v1 := verts[i1]
 		var v2 := verts[i2]
 		var area := (v1 - v0).cross(v2 - v0).length() * 0.5
-		var steps := clampi(int(ceil(sqrt(area) / (cell * 0.4))) + 1, 1, 24)
+		var nrm := (v1 - v0).cross(v2 - v0).normalized()
+		var steps := clampi(int(ceil(sqrt(area) / (cell * 0.3))) + 1, 1, 24)
 		for ui in steps + 1:
 			for vi in steps + 1 - ui:
 				var bu := float(ui) / steps
@@ -166,13 +167,16 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 				var bw := 1.0 - bu - bv
 				var pt := v0 * bw + v1 * bu + v2 * bv
 				var key := Vector3i(floori(pt.x / cell), floori(pt.y / cell), floori(pt.z / cell))
-				if cells.has(key):
+				var list: Array = cells.get(key, [])
+				if list.size() >= 8:
 					continue
 				var near := i0 if bw >= bu and bw >= bv else (i1 if bu >= bv else i2)
 				var uv := Vector2.ZERO
 				if not uvs.is_empty():
 					uv = uvs[i0] * bw + uvs[i1] * bu + uvs[i2] * bv
-				cells[key] = [uv, near]
+				list.append([uv, near, nrm])
+				cells[key] = list
+	_fill_solid(cells)
 	var nv := PackedVector3Array()
 	var nn := PackedVector3Array()
 	var nu := PackedVector2Array()
@@ -180,11 +184,19 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 	var nw := PackedFloat32Array()
 	var ni := PackedInt32Array()
 	for key: Vector3i in cells:
-		var info: Array = cells[key]
+		var cands: Array = cells[key]
 		for f in _FACES:
 			var dir: Vector3i = f[0]
 			if cells.has(key + dir):
 				continue
+			# Colour this face from the surface sample that faces the same way, not from an inner wall.
+			var info: Array = cands[0]
+			var best := -2.0
+			for c: Array in cands:
+				var d := (c[2] as Vector3).dot(Vector3(dir))
+				if d > best:
+					best = d
+					info = c
 			var base := nv.size()
 			for corner: Vector3 in f[1]:
 				nv.append((Vector3(key) + corner) * cell)
@@ -204,3 +216,49 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 		out[ArrayMesh.ARRAY_WEIGHTS] = nw
 	out[ArrayMesh.ARRAY_INDEX] = ni
 	return out
+
+
+const _DIRS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+
+
+## Makes the voxel shell solid: every cell the outside can't reach joins `cells`, taking the colour and bone
+## weights of the nearest shell cell. Gaps the surface sampling left then close up, so no one looks through
+## Pip into his empty insides.
+static func _fill_solid(cells: Dictionary) -> void:
+	var lo := Vector3i(1 << 30, 1 << 30, 1 << 30)
+	var hi := Vector3i(-(1 << 30), -(1 << 30), -(1 << 30))
+	for k: Vector3i in cells:
+		lo = Vector3i(mini(lo.x, k.x), mini(lo.y, k.y), mini(lo.z, k.z))
+		hi = Vector3i(maxi(hi.x, k.x), maxi(hi.y, k.y), maxi(hi.z, k.z))
+	lo -= Vector3i.ONE
+	hi += Vector3i.ONE
+	var outside := {lo: true}
+	var queue: Array[Vector3i] = [lo]
+	var qi := 0
+	while qi < queue.size():
+		var c := queue[qi]
+		qi += 1
+		for d in _DIRS:
+			var n := c + d
+			if n.x < lo.x or n.y < lo.y or n.z < lo.z or n.x > hi.x or n.y > hi.y or n.z > hi.z:
+				continue
+			if outside.has(n) or cells.has(n):
+				continue
+			outside[n] = true
+			queue.append(n)
+	# Everything else that is empty is inside: take it from the nearest shell cell, layer by layer.
+	var frontier: Array[Vector3i] = []
+	for k: Vector3i in cells:
+		frontier.append(k)
+	while not frontier.is_empty():
+		var next: Array[Vector3i] = []
+		for c in frontier:
+			for d in _DIRS:
+				var n := c + d
+				if n.x < lo.x or n.y < lo.y or n.z < lo.z or n.x > hi.x or n.y > hi.y or n.z > hi.z:
+					continue
+				if outside.has(n) or cells.has(n):
+					continue
+				cells[n] = cells[c]
+				next.append(n)
+		frontier = next
