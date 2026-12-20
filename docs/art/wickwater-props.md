@@ -80,7 +80,7 @@ Every finished prop is linked to its region, because small history details drift
 | ww_all_noren_curtain | C | 1 | marsh folk | a short split doorway curtain of vermilion cloth in three panels hanging from a dark wooden rod, a gold beat-dot pattern near the hem |
 | ww_all_banner | C | 2 | marsh folk | a long narrow vertical cloth banner on a dark pole with a crossbar, vermilion cloth with a gold row of one large and three small dots, the bottom edge cut in a wave |
 | ww_all_bunting | H | 1 | festival | `assets/creatures/props/bunting_strip.glb` (quest strip); long runs are built in-engine from it |
-| ww_all_wiping_mat | C | 1 | treaty | a plain woven reed doormat, rectangular, seen from above at an angle |
+| ww_all_wiping_mat | C | 1 | treaty | one plain woven reed doormat lying flat on the ground, rectangular, seen from above at an angle, just the mat alone with no door, no wall and no plants |
 | ww_all_ridge_pipes | M | 2 | marsh folk | a roof-ridge ornament of five short upright clay organ pipes of different heights on a curved jade tile base |
 | ww_all_eave_bell | M | 3 | marsh folk | a small brass bell hanging from a short carved timber bracket by a red cord |
 | ww_all_wind_chime | M | 3 | marsh folk | a wind chime of short hollow reed tubes and one small brass bell hanging from a round wooden disc |
