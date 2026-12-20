@@ -84,6 +84,8 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 
 
 func npc_def(id: String) -> Dictionary:
+	if BinSearch.is_bin(id):
+		return {"name": BinSearch.prompt(id)}
 	return _npcs.get(id, {})
 
 
@@ -112,7 +114,12 @@ func _end() -> void:
 ## Pip talks to a story NPC: the conversation from their lines file (their `again` one once `sets` is flagged),
 ## then the npc flags (`met`, `talked`) and the story flag the talk sets.
 func talk(id: String) -> void:
-	if busy or not _npcs.has(id):
+	if busy:
+		return
+	if BinSearch.is_bin(id):
+		await _search_bin(id)
+		return
+	if not _npcs.has(id):
 		return
 	var def: Dictionary = _npcs[id]
 	var pick := pick_talk(def)
@@ -134,6 +141,19 @@ func talk(id: String) -> void:
 	GameState.set_npc_flag(id, "talked", int(GameState.get_npc_flag(id, "talked", 0)) + 1)
 	if flag != "":
 		GameState.set_flag(flag)
+	_end()
+
+
+## Pip searches a rubbish bin (BinSearch): his grumble when one is due, then what he found. Words: lines/bins.txt.
+func _search_bin(id: String) -> void:
+	busy = true
+	var at := _where(id)
+	if at != Vector3.INF:
+		_look_pip_at(at)
+	for conv: String in BinSearch.search(id)["convs"]:
+		var box := DialogueBox.open(get_tree(), conv, _box_top, BinSearch.FILE)
+		if box != null:
+			await box.finished
 	_end()
 
 

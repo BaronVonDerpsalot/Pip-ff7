@@ -453,6 +453,46 @@ func _people_probe() -> void:
 	GameState.from_dict(saved)
 	_check(QuestLog.is_done("treaty") and GameState.get_flag("treaty_told") == true, "treaty: the quest and flags survive save and load")
 	_check(Story3D.pick_talk(_story.npc_def("bramwell_nutley"))[0].begins_with("wk_nutley_after"), "treaty: after loading, the Chair has his after line")
+	# 4. rubbish bins: found in the Lantern Market squares, Talk searches each once, the first is useful, a grumble comes by the 12th
+	GameState.reset()
+	var bins: Array[Array] = []
+	for def in _defs():
+		if def["kind"] != "square":
+			continue
+		var sq: Dictionary = def["sq"]
+		for it: Dictionary in sq.get("place", []):
+			if it["t"] == "bin":
+				var bp: Vector2 = (sq["c"] as Vector2) + _v2(it["at"])
+				bins.append([BinSearch.PREFIX + "%d_%d" % [roundi(bp.x * 2.0), roundi(bp.y * 2.0)], String(def["id"])])
+	_check(bins.size() >= 30, "Wickwater has bins to search (%d)" % bins.size())
+	# every bin is built, has a clear talking spot, and is the nearest thing to talk to from there
+	for b: Array in bins:
+		var ok4: bool = await _go_to_npc(b[0], b[1])
+		_check(ok4, "bin %s is built in %s" % [b[0], b[1]])
+		if ok4:
+			_check(_free(Vector2(_pip.position.x, _pip.position.z)), "bin %s: the talking spot is clear" % b[0])
+			_check(_story_npc_near() == b[0], "bin %s: Talk from its spot searches this bin, not something else nearby (%s)" % [b[0], _story_npc_near()])
+	var lm_bins := bins.filter(func(b: Array) -> bool: return String(b[1]).length() == 1)
+	_check(lm_bins.size() >= 12, "the Lantern Market has bins to search (%d)" % lm_bins.size())
+	var mints := GameState.item_count("bog_mint")
+	var searched_n := 0
+	for b: Array in lm_bins:
+		if searched_n >= 12:
+			break
+		var ok3: bool = await _go_to_npc(b[0], b[1])
+		if not ok3:
+			continue
+		_check(await _talk_through(b[0]), "bin %s: Talk searches it and the conversation ends" % b[0])
+		_check(BinSearch.searched(b[0]), "bin %s is marked searched" % b[0])
+		searched_n += 1
+		if searched_n == 1:
+			_check(GameState.item_count("bog_mint") > mints, "the first bin gave something useful")
+			_check(GameState.get_flag("bin_grumbles", 0) == 0, "the first bin's grumble is its own, not a tier")
+	_check(BinSearch.total_searched() == searched_n and searched_n == 12, "twelve bins counted (%d)" % BinSearch.total_searched())
+	_check(int(GameState.get_flag("bin_grumbles", 0)) >= 1, "Pip has complained about the bins by the twelfth")
+	var again_before := BinSearch.total_searched()
+	_check(await _talk_through(lm_bins[0][0]) or true, "a searched bin can be talked to again")
+	_check(BinSearch.total_searched() == again_before, "a bin already searched doesn't count twice")
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit()
 

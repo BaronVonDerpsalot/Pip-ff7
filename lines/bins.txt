@@ -1,0 +1,84 @@
+# Searchable rubbish bins in the 3D districts (scripts/bin_search.gd, docs/recipes/bins.md). Same format as lines/slice.txt.
+# Placeholder wording, not canon. The first bin searched gets bin_first (a grumble and a useful find); after that
+# every bin gives one bin_find_<item> from the junk list, and every 5 to 10 bins searched Pip complains again:
+# bin_grumble_1 .. bin_grumble_5, each more exasperated than the last (the last one repeats).
+
+== bin_first
+(Pip lifts the lid and holds his nose.)
+Pip [sad]: Ugh. Why am I always the one with my arm in a bin?
+Pip [sad]: Nobody's looking. Quick, in and out.
+(Rummage, rummage, squelch.)
+Pip [happy]: Oh! Two sprigs of bog mint and a pocketful of pebbles! Somebody threw away good stuff!
+(Pip pockets 2 bog mint and 25 pebbles.)
+Pip [happy]: Fine. That one was worth it. Don't tell anyone.
+
+== bin_again
+(Pip has already been through this one. It looks personally offended.)
+
+== bin_grumble_1
+Pip [sad]: Another bin. Is this what I do now? Bin dipping?
+
+== bin_grumble_2
+Pip [sad]: This is the second time I've had to wash my arm. Dustbin raiding is not a hobby. It's a problem.
+
+== bin_grumble_3
+Pip [angry]: Why do we keep doing this?! I am a hero! Heroes do not dive into rubbish!
+Pip [angry]: Bin diving. Skip surfing. Whatever it's called. I'm done being good at it.
+
+== bin_grumble_4
+Pip [angry]: My arm smells of old fish. My hat smells of old fish. I smell of old fish.
+Pip [angry]: Every bin in Wickwater, one by one. Who even does this? Who does this?!
+
+== bin_grumble_5
+Pip [angry]: I'm a professional bin raider now! It's on my business card! There's no business! There's no card! Just bins!
+Pip [angry]: It's a rubbish bin. It's meant to hold rubbish. And what do we do? We give it a good rummage. That's it. I'm telling the creator.
+
+== bin_find_old_boot
+(Rummage, rummage...)
+Pip: A boot. Just the one. Brilliant.
+(Pip pockets an old boot.)
+
+== bin_find_fish_bones
+(Rummage, rummage...)
+Pip: Somebody enjoyed their tea.
+(Pip pockets a set of fish bones. They rattle.)
+
+== bin_find_soggy_ticket
+(Rummage, rummage...)
+Pip: Admit one. To where, though?
+(Pip pockets a soggy ticket.)
+
+== bin_find_bent_spoon
+(Rummage, rummage...)
+Pip: It's still a spoon. Sort of.
+(Pip pockets a bent spoon.)
+
+== bin_find_odd_glove
+(Rummage, rummage...)
+Pip: Nobody has that many fingers.
+(Pip pockets an odd glove.)
+
+== bin_find_mouldy_crust
+(Rummage, rummage...)
+Pip: It's waving at me. Don't wave.
+(Pip pockets a mouldy crust, at arm's length.)
+
+== bin_find_cracked_teacup
+(Rummage, rummage...)
+Pip: Half a cup of nothing.
+(Pip pockets a cracked teacup.)
+
+== bin_find_tangled_string
+(Rummage, rummage...)
+Pip: Could be useful. Could be a knot. It's a knot.
+(Pip pockets a tangle of string.)
+
+== bin_find_bottle_cap
+(Rummage, rummage...)
+Pip: Collect twelve and win absolutely nothing.
+(Pip pockets a bottle cap.)
+
+== bin_find_chewed_pencil
+(Rummage, rummage...)
+Pip: Even the rubber's gone.
+(Pip pockets a chewed pencil.)
