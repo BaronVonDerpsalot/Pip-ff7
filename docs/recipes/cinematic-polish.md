@@ -13,7 +13,9 @@ Piloted 2026-12-20 on `festival_lights` (Wickwater). MVP stage = the cutscene in
 - Not held / gaps: cyan talk markers and debug quads were painted into the picture (hide them in capture); a frog turned into a vague figure; the band is not in the shots at all (reed, string and drum parts are quest pickups, not named models); Pip faces away in the reaction mark, so the painter invented his front.
 - Pictures: project files `cinematic-polish/festival_lights_sheet.jpg` (placeholder, other light, painted, unlit twin) and `festival_lights_routeB.mp4` (the crossfade in the engine, debug labels still on).
 
+## Decided: characters stay 3D, only the location is painted (the user, 2026-12-20)
+Paint the place, never the people: fewer bad renders and artifacts, and 3D NPCs in the background would freeze if they were part of a painted still. So the capture must hide **all** characters (Pip, named characters and crowd NPCs) and the debug markers, and the painter gets the empty location (depth and screenshot without people). Characters then render live in front of the plate, which needs a depth or occlusion mask so they sit behind painted objects. The pilot painted characters into the stills; that part is superseded.
+
 ## Open (decide in the polish thread)
-- Live 3D characters over a painted background-only plate (identity and animation stay exact; needs a depth mask so they sit behind painted objects) against characters painted into the still (what the pilot did). Try both on one mark.
 - Lit and unlit crossfade on the beat using the `_unlit` twin; music change and levels; letterbox bars; model easing; widescreen. All polish, none built.
 - Fully 3D cinematics (no painted stills, exact animation) need their own polish list: camera easing, framing marks, audio, bars. Same marks and capture runner serve them.
