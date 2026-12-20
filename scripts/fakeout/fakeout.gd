@@ -14,6 +14,8 @@ const VIEW := Vector2(1920, 1080)
 const LINES := "res://lines/fakeout.txt"
 const FRAMES := preload("res://assets/pip/pip_frames.tres")
 const ROOM := preload("res://assets/prologue/fakeout_room.jpg")
+## What the reboot opens onto: the first marsh screen's own painting, so the hand-off has no visible cut.
+const FIRST_LAND := preload("res://assets/screens/m1_arrival_morning_01/m1_arrival_morning_01_bg.jpg")
 const FART := preload("res://assets/pip/fart.wav")
 const SHADER := preload("res://scripts/fakeout/retro.gdshader")
 const FLOOR_Y := 800.0
@@ -53,7 +55,7 @@ var _wrong_door_x := 0.0
 
 
 func _ready() -> void:
-	if Release.gating() and Release.start_scene() != "":
+	if Release.start_scene() != "":
 		next_scene = Release.start_scene()  # the build's own first screen
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build()
@@ -432,7 +434,7 @@ func _reboot() -> void:
 	_vp.size = Vector2i(1920, 1080)
 	_clear_world()
 	var bg := TextureRect.new()
-	bg.texture = ROOM
+	bg.texture = FIRST_LAND
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	bg.size = VIEW
 	_world.add_child(bg)
