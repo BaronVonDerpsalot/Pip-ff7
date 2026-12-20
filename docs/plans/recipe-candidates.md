@@ -79,9 +79,25 @@ The user's hunch is right. Four gaps hold back "slick" workflows, in order of ho
 Model: Sonnet for all of it. Opus once, at most, for the course engine's data format, since the other set pieces
 copy whatever it decides.
 
-## 5. Open questions for the user
+## 5. The user's answers (2026-12-20) and the approach they lead to
 
-- Does the barrow race need a real "pushing" animation for Christmas, or is a walk with the barrow attached
-  enough? (Real clip: Blender rig change, needs the user's yes.)
-- Rivals: are they visible racers in the first version, or ghosts/times only? Racers about doubles the cost.
-- Is a shop in scope for this game at all, or are pebbles just a score?
+- **MVP or the whole thing in one thread?** The user asked for guidance. Recommendation: **engine first with placeholder
+  clips, then an asset pass.** Thread 1 builds the generic part (route, rules, HUD, rival follower, bark events, probe)
+  with the barrow parented to Pip's hands and rivals walking with the same prop, and proves it plays. Thread 2, a
+  separate asset pass, makes the real push clips (Pip's rig change needs the user's yes) and rival variants, dropped
+  in without touching the engine. Reason: the engine is the part other set pieces reuse, and a modelled and animated
+  barrow is wasted if the pacing turns out wrong. This is the same cycle as the model policy: prove the idea, then make
+  it solid.
+- **Rivals:** visible racers, for a finished look. Fall back to times only if it truly hurts the game; dropping to
+  30 fps is acceptable if needed. Add a rival count and the frame-time cost to the course probe, so the choice is
+  measured (the routines probe already prints per-tick cost).
+- **Shops:** will be part of the game, timing undecided (now or later). Added to the order below as a candidate; it
+  is not scheduled until the user decides. It needs a design call first: what pebbles buy, where stalls sell, and a
+  buy UI (row 6 above).
+
+## 6. Order with shops placed
+
+1 quest checklist and item carry; 2 course engine on the barrow race (placeholder clips); 3 tiptoe on the same
+engine; 4 barks from the Story Room; 5 cinematic camera marks; 6 **shop design call, then a shop recipe (1 session)**:
+slot it after item carry, because a shop is "carry an item, hand over pebbles", and before any region that needs
+selling; 7 the barrow asset pass (clips, rival variants) once the engine feels right.
