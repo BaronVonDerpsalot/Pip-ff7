@@ -229,3 +229,44 @@ walk_to rim
 say "Back in a bit.|Mustn't dawdle.|Forgot the other thing."
 stroll_home
 wait 30-60
+
+# Organ Courtyard: named villagers walk out of a house at the rim and back in (THE-218, brainstorm)
+== routine dorrit_polishing
+square: OC.c
+who: npc dorrit_sump
+home: rim
+delay: 0-4
+steps:
+leave_house
+walk_to near
+wait 18-26
+walk_to roam
+wait 14-22
+stroll_home
+wait 20-30
+
+== routine wendle_listening
+square: OC.c
+who: npc wendle_brack
+home: rim
+delay: 2-8
+steps:
+leave_house
+walk_to near
+wait 40-55
+walk_to roam
+wait 12-20
+stroll_home
+wait 15-25
+
+== routine tamsin_knitting
+square: OC.c
+who: npc tamsin_plume
+home: rim
+delay: 4-10
+steps:
+leave_house
+walk_to near
+wait 50-70
+stroll_home
+wait 20-30

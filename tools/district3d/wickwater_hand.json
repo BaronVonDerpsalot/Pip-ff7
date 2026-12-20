@@ -115,6 +115,42 @@
 			],
 			"place": [
 				{
+					"t": "creature",
+					"path": "goose/goose_live.glb",
+					"at": [
+						6.5,
+						-13.5
+					],
+					"yaw": 200,
+					"h": 1.25,
+					"block": 0.5,
+					"story": "dorrit_sump"
+				},
+				{
+					"t": "creature",
+					"path": "goat/goat_live.glb",
+					"at": [
+						-10.5,
+						-5.0
+					],
+					"yaw": 90,
+					"h": 1.25,
+					"block": 0.5,
+					"story": "wendle_brack"
+				},
+				{
+					"t": "creature",
+					"path": "badger/badger_live.glb",
+					"at": [
+						11.0,
+						6.5
+					],
+					"yaw": -90,
+					"h": 1.15,
+					"block": 0.5,
+					"story": "tamsin_plume"
+				},
+				{
 					"t": "pond",
 					"at": [
 						0,
