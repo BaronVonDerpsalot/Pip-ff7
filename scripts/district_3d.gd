@@ -61,9 +61,10 @@ var layout_path := ""
 ## Dress Market Square with the CC0 props (assets/props_cc0, licences in assets/props_cc0/LICENSES.md). Off by default.
 var cc0_props := false
 ## Reed Row's filler houses built from the free Quaternius kit instead of the Meshy houses (flag `--freehouses`, or the
-## scene wickwater_3d_free_houses.tscn). Only squares and streets whose id starts with `free_house_prefix`. THE-218.
+## scene wickwater_3d_free_houses.tscn). Only squares and streets whose id starts with one of `free_house_prefixes`. THE-218.
 var free_houses := false
-var free_house_prefix := "RR."
+## Districts rolled out so far, one chunk each (THE-218): Reed Row, then Steam Baths. `--freehouses=RR.,SB.` picks others.
+var free_house_prefixes: Array[String] = ["RR.", "SB."]
 const KitHouseScript := preload("res://scripts/kit_house.gd")
 ## Christmas fairy lights strung between the lamps, shown only at night (scripts/fairy_lights.gd). `--no-fairy` turns
 ## them off for a run; the debug menu has the rest.
@@ -78,6 +79,8 @@ var climbs: Array = []
 var layout: Dictionary = {}
 var street_half := 5.0
 var start_spot := Vector2.ZERO
+## A square id to spawn in instead of the layout's start (the free-houses scene sets it, `--spawn=SB.c` overrides). THE-218.
+var spawn_square := ""
 ## Open walking (Wickwater): Pip may walk anywhere inside the region's boundary circle, not only on squares and streets.
 ## The land between is meadow, built in cells as Pip nears them (trees, rocks, ponds as obstacles), with rolling hills,
 ## and a mountain rim and thick trees at the circle's edge. Subclasses switch it on in `_setup`.
@@ -170,6 +173,11 @@ func _ready() -> void:
 			cc0_props = true
 		elif a == "--freehouses":
 			free_houses = true
+		elif a.begins_with("--freehouses="):
+			free_houses = true
+			free_house_prefixes.clear()
+			for pre in a.trim_prefix("--freehouses=").split(","):
+				free_house_prefixes.append(pre)
 		elif a == "--no-fairy":
 			fairy_lights = false
 	if Engine.has_meta("spots_phase"):
@@ -228,6 +236,12 @@ func _load_layout() -> void:
 		sq["r"] = float(raw["r"])
 		sq["y"] = float(raw.get("y", 0.0))
 		squares[String(raw["id"])] = sq
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--spawn="):
+			spawn_square = a.trim_prefix("--spawn=")
+	if spawn_square != "" and squares.has(spawn_square):
+		var ssq: Dictionary = squares[spawn_square]
+		start_spot = (ssq["c"] as Vector2) + Vector2(0, float(ssq["r"]) * 0.55)
 	for raw: Dictionary in layout["streets"]:
 		if district_only != "" and raw.get("district", "") != district_only:
 			continue
@@ -985,7 +999,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 				continue
 			var path: String = HOUSES[rng.randi() % HOUSES.size()]
 			var w := rng.randf_range(6.6, 8.6)
-			var kit := free_houses and id.begins_with(free_house_prefix)
+			var kit := free_houses and _is_free_id(id)
 			steps.append(func() -> void: _house_glb(path, p, c, w, kit))
 		# lamps on a ring just inside the houses
 		if sq.get("lamps", true):
@@ -1052,7 +1066,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 					var path: String = HOUSES[rng.randi() % HOUSES.size()]
 					var w := rng.randf_range(6.0, 8.0)
 					var look: Vector2 = p - perp * side * 10.0
-					var kit := free_houses and id.begins_with(free_house_prefix)
+					var kit := free_houses and _is_free_id(id)
 					steps.append(func() -> void: _house_glb(path, p, look, w, kit))
 				along += 9.0
 		var lamp_step := 14.0 if not lane else 22.0
@@ -1291,15 +1305,23 @@ const KIT_PALETTES := [
 var _kit_templates: Dictionary = {}
 
 
+## Does this square or street id belong to a district dressed with the free kit?
+func _is_free_id(id: String) -> bool:
+	for pre in free_house_prefixes:
+		if id.begins_with(pre):
+			return true
+	return false
+
+
 ## Is this point in a square or on a street of the district the free kit dresses (by id prefix)?
 func _in_free_district(p: Vector2) -> bool:
 	if not free_houses:
 		return false
 	for id: String in squares:
-		if id.begins_with(free_house_prefix) and (squares[id]["c"] as Vector2).distance_to(p) < float(squares[id]["r"]) + 16.0:
+		if _is_free_id(id) and (squares[id]["c"] as Vector2).distance_to(p) < float(squares[id]["r"]) + 16.0:
 			return true
 	for st: Dictionary in streets:
-		if str(st["id"]).begins_with(free_house_prefix):
+		if _is_free_id(str(st["id"])):
 			var a: Vector2 = st["a"]
 			var b: Vector2 = st["b"]
 			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < 14.0:
