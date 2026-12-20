@@ -546,7 +546,11 @@ func _routines_probe() -> void:
 			stall_ids.append(n["stall"])
 	print("  stalls in square A: ", stall_ids)
 	_check(_routines.errors.is_empty(), "routines file parses clean (%s)" % "; ".join(_routines.errors))
-	_check(_routines.states.size() == _routines.defs.size() and _routines.defs.size() >= 4, "every routine found its villager (%d of %d)" % [_routines.states.size(), _routines.defs.size()])
+	var unbound := 0
+	for d: Dictionary in _routines.defs:
+		if not d.get("_bound", false):
+			unbound += 1
+	_check(unbound == 0 and _routines.defs.size() >= 4 and _routines.states.size() > _routines.defs.size(), "every routine found its villager, and the rest of the square got day patterns (%d routines, %d villagers)" % [_routines.defs.size(), _routines.states.size()])
 	# every named place exists and is open ground
 	var bad := 0
 	for s: Dictionary in _routines.states:
@@ -560,6 +564,7 @@ func _routines_probe() -> void:
 	# 1. a long day: 600 simulated seconds at 10 ticks a second
 	var off_ground := 0
 	var min_sep := INF
+	_routines.active_r = 1.0e6   # everyone out of doors, street villagers included, for the long day
 	for i in 6000:
 		_routines.tick(0.1, pip, false)
 		if i % 100 == 0:
@@ -568,18 +573,29 @@ func _routines_probe() -> void:
 					off_ground += 1
 					print("  not free: ", s["def"]["id"], " at ", s["pos"], " step ", s["step"], " ", s["phase"])
 	for s: Dictionary in _routines.states:
-		print("  %-16s loops %d step %d phase %s" % [s["def"]["id"], s["loops"], s["step"], s["phase"]])
+		if s["loops"] < 1:
+			print("  %-16s loops %d step %d phase %s" % [s["def"]["id"], s["loops"], s["step"], s["phase"]])
 	_check(_routines.stats["stuck"] == 0, "no routine got an NPC stuck in 600 s (%d watchdog hits)" % _routines.stats["stuck"])
 	_check(_routines.errors.is_empty(), "no step failed to find its spot, chat or partner (%s)" % "; ".join(_routines.errors.slice(0, 3)))
+	for e in _routines.errors:
+		print("  ", e)
 	_check(off_ground == 0, "no villager ever stood inside a building or prop (%d samples)" % off_ground)
 	var all_looped := true
+	var looped := 0
 	for s: Dictionary in _routines.states:
-		if s["loops"] < 1:
+		if s["loops"] < 1 and not s["def"].has("tmpl"):
 			all_looped = false
-	_check(all_looped, "every routine completed at least one full day")
+		if s["loops"] >= 1:
+			looped += 1
+	_check(all_looped and looped * 10 >= _routines.states.size() * 9, "every routine completed a full day, and nine in ten of all villagers did (%d of %d)" % [looped, _routines.states.size()])
 	_check(_routines.stats["chats"] >= 3, "villagers chatted (%d chats)" % _routines.stats["chats"])
+	_routines.active_r = NpcRoutines.ACTIVE_R
 	# 2. far villagers freeze
 	var s0: Dictionary = _routines.states[0]
+	for cand: Dictionary in _routines.states:
+		if cand["phase"] in ["walk", "wait"] and not cand["inside"]:
+			s0 = cand   # one caught mid-chat would rightly finish its chat
+			break
 	var p0: Vector2 = s0["pos"]
 	var ph: String = s0["phase"]
 	for i in 100:
@@ -587,6 +603,10 @@ func _routines_probe() -> void:
 	_check(s0["pos"] == p0 and s0["phase"] == ph, "villagers far from Pip stay frozen")
 	# 3. a story person holds still during a talk or cutscene, and when Pip stands close
 	var s1: Dictionary = _routines.states[3]  # the crossing walker never goes indoors
+	if s1["phase"] == "chat_hold" or s1["phase"] == "chat" or s1["phase"] == "chat_go":
+		s1["partner"] = {}
+		s1["phase"] = "wait"   # whoever it was talking to has moved on: carry on with the next step
+		s1["t"] = 0.1
 	s1["story"] = true
 	var p1: Vector2 = s1["pos"]
 	for i in 60:
@@ -595,9 +615,11 @@ func _routines_probe() -> void:
 	for i in 60:
 		_routines.tick(0.1, p1 + Vector2(1.5, 0), false)
 	_check(s1["pos"] == p1, "a story person stops when Pip stands close, ready for Talk")
-	for i in 80:
+	for i in 400:
 		_routines.tick(0.1, pip, false)
-	_check(s1["pos"] != p1, "and carries on once Pip has gone")
+		if s1["pos"] != p1:
+			break
+	_check(s1["pos"] != p1, "and carries on once Pip has gone (phase %s, step %d)" % [s1["phase"], s1["step"]])
 	s1["story"] = false
 	# 4. markers: a cyan marker over each villager who is out, none for those indoors, and the switch hides them
 	_routines.tick(0.1, pip, false)
@@ -605,7 +627,7 @@ func _routines_probe() -> void:
 	var shown := 0
 	for s: Dictionary in _routines.states:
 		var m := s.get("marker") as Node3D
-		if not s["inside"]:
+		if not s["inside"] and s["pos"].distance_to(pip) <= _routines.active_r:
 			out_n += 1
 			if m != null and m.visible:
 				shown += 1

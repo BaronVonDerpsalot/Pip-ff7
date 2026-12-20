@@ -32,6 +32,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_terrain_shots.call_deferred()
 	elif args.has("--wander"):
 		_wander_probe.call_deferred()
+	elif args.has("--routines"):
+		_routines_all_probe.call_deferred()
 	elif args.has("--ground"):
 		_ground_probe.call_deferred()
 	elif _shot_dir != "":
@@ -39,6 +41,77 @@ func _run_flags(args: PackedStringArray) -> void:
 
 
 # --- Probe ----------------------------------------------------------------------------------------------------
+
+## Probe (`-- --routines`): every villager in every square and street of the region has a routine (explicit or a day
+## pattern from lines/routines.txt) and all of them run 600 simulated seconds at once with nobody stuck, standing inside a
+## building or prop, or off the walk ground; the patterns differ; and what a frame costs with Pip in the busiest squares.
+func _routines_all_probe() -> void:
+	print("PROBE Villager routines, whole region")
+	speed_scale = 1.0
+	_cam_follow = false
+	_skip_story_triggers()
+	_check(await _build_all(900.0), "every chunk built")
+	stream_frozen = true
+	_routines.active_r = 1.0e6
+	_routines._bind()
+	var walkers := 0
+	var unbound: Array[String] = []
+	for n: Dictionary in _active_npcs:
+		if n.get("sq", "") != "" and int(n.get("slot", -1)) >= 0 and not n.has("story") and not n.has("stall"):
+			walkers += 1
+			if not n.has("routine"):
+				unbound.append(String(n.get("sq", "")))
+	print("  %d villagers in squares and streets, %d routines (%d explicit, %d patterns)" % [walkers, _routines.states.size(), _routines.defs.size(), _routines.templates.size()])
+	_check(walkers >= 100 and unbound.is_empty(), "every villager has a routine (%d without: %s)" % [unbound.size(), ", ".join(unbound.slice(0, 5))])
+	_check(_routines.errors.is_empty(), "routines file parses clean (%s)" % "; ".join(_routines.errors.slice(0, 3)))
+	_routines.tick(0.2, Vector2(0, -1000), false)   # everyone comes into range and is set on open ground
+	var bad_start := 0
+	for s: Dictionary in _routines.states:
+		if not s["inside"] and not _routines.free_at(s["pos"]):
+			bad_start += 1
+			if bad_start < 6:
+				print("  starts blocked: ", s["def"]["id"], " ", s["pos"])
+	_check(bad_start == 0, "everyone starts on open ground (%d do not)" % bad_start)
+	var kinds := {}
+	for s: Dictionary in _routines.states:
+		kinds[String(s["def"]["id"]).split("_")[0]] = true
+	_check(kinds.size() >= 8, "the day patterns vary (%d kinds in use)" % kinds.size())
+	var off_ground := 0
+	for i in 3000:
+		_routines.tick(0.2, Vector2(0, -1000), false)
+		if i % 100 == 0:
+			for s: Dictionary in _routines.states:
+				if not s["inside"] and not _routines.free_at(s["pos"]):
+					off_ground += 1
+					if off_ground < 6:
+						print("  not free: ", s["def"]["id"], " at ", s["pos"], " ", s["phase"])
+	_check(_routines.stats["stuck"] == 0, "nobody stuck in 600 s (%d watchdog hits: %s)" % [_routines.stats["stuck"], "; ".join(_routines.errors.slice(0, 3))])
+	_check(off_ground == 0, "nobody ever stood inside a building or prop (%d samples)" % off_ground)
+	var loops := 0
+	var chatty := 0
+	for s: Dictionary in _routines.states:
+		if s["loops"] >= 1:
+			loops += 1
+	chatty = _routines.stats["chats"]
+	_check(loops >= _routines.states.size() * 6 / 10, "most villagers finished a full day (%d of %d)" % [loops, _routines.states.size()])
+	_check(chatty >= 20, "villagers chatted (%d chats)" % chatty)
+	# cost with the real radius, Pip standing in the busiest squares
+	_routines.active_r = NpcRoutines.ACTIVE_R
+	var worst := 0.0
+	for id in ["A", "OC.c", "BG.c", "CH.c"]:
+		var c: Vector2 = squares[id]["c"]
+		_routines.stats["ticks"] = 0
+		_routines.stats["us"] = 0
+		_routines.stats["active_max"] = 0
+		for i in 600:
+			_routines.tick(1.0 / 60.0, c, false)
+		var avg := float(_routines.stats["us"]) / maxi(_routines.stats["ticks"], 1)
+		worst = maxf(worst, avg)
+		print("  COST at %s: %.0f us a tick, up to %d villagers moving" % [id, avg, _routines.stats["active_max"]])
+	_check(worst < 1500.0, "a frame costs under 1.5 ms with Pip in the busiest squares (%.0f us, headless software; Low and Medium move only four villagers)" % worst)
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails.slice(0, 8))])
+	get_tree().quit()
+
 
 ## Builds every chunk at once (streaming held still) and waits for them.
 func _build_all(timeout_s := 900.0, with_meadow := false) -> bool:

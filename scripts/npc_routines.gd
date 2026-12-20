@@ -15,9 +15,14 @@ const STUCK_S := 5.0            ## seconds without getting closer before the wat
 const CHAT_LINE_S := 2.4
 const FACE_PIP_R := 5.0         ## a story person nearer than this to Pip stops and faces him
 const BUBBLES := 4
+const FAR_R := 20.0             ## beyond this from Pip a villager is stepped every third tick
+## Spot names that are worked out when the step starts (a fresh free point each day), so no spots table is needed.
+const DYNAMIC_SPOTS := ["roam", "roam_far", "near", "center", "rim", "stall_any"]
 
 ## Tiers: 2 = all in range, 1 = nearest four at 15 Hz, 0 = off. The graphics preset (Quality.routine_tier) caps it.
 var tier := 2
+## Metres from Pip inside which villagers move. The probes widen it to run everyone at once.
+var active_r := ACTIVE_R
 ## A bobbing cyan marker over each villager with a routine, so they can be found while testing (debug menu: "Mark routine villagers").
 var show_markers := true
 
@@ -25,19 +30,26 @@ var host: Node3D
 var spots: Dictionary = {}      # square id -> {name: Vector2}
 var chats: Dictionary = {}      # chat id -> Array of [speaker, text]
 var defs: Array[Dictionary] = []
+var templates: Array[Dictionary] = []   # day patterns handed out to every villager without a routine of their own
 var states: Array[Dictionary] = []
 var errors: Array[String] = []
 ## Numbers the probe prints.
 var stats := {"ticks": 0, "us": 0, "us_max": 0, "stuck": 0, "chats": 0, "loops": 0, "active_max": 0}
 
 var _bind_t := 0.0
+var _near: Array[Dictionary] = []   # states within reach of Pip, rebuilt with every bind
+var _near_r := -1.0
+var _ground_cache := {}
+var _pip_seen := Vector2(1.0e7, 1.0e7)
+var _circles := PackedFloat32Array()   # fixed round blockers: x, z, r squared
+var _boxes: Array = []                  # fixed boxes: x, z, half width, half depth, yaw, reach squared
 var _acc := 0.0
 var _bubbles: Array[Label3D] = []
 var _rng := RandomNumberGenerator.new()
 
 
 static func parse(text: String) -> Dictionary:
-	var out := {"spots": {}, "chats": {}, "routines": [], "errors": []}
+	var out := {"spots": {}, "chats": {}, "routines": [], "templates": [], "errors": []}
 	var kind := ""
 	var key := ""
 	var cur: Dictionary = {}
@@ -58,9 +70,9 @@ static func parse(text: String) -> Dictionary:
 				"chat":
 					out["chats"][key] = []
 					cur = {"lines": out["chats"][key]}
-				"routine":
+				"routine", "template":
 					cur = {"id": key, "steps": [], "square": "", "who": "", "home": "", "loop": true, "delay": "0", "leash": 0.0}
-					out["routines"].append(cur)
+					out["routines" if kind == "routine" else "templates"].append(cur)
 				_:
 					out["errors"].append("unknown block: " + line)
 			continue
@@ -76,7 +88,7 @@ static func parse(text: String) -> Dictionary:
 				var kv2 := line.split(":", true, 1)
 				if kv2.size() == 2:
 					(cur["lines"] as Array).append([kv2[0].strip_edges(), kv2[1].strip_edges()])
-			"routine":
+			"routine", "template":
 				if in_steps:
 					cur["steps"].append(Array(line.split(" ", false)))
 				elif line == "steps:":
@@ -101,6 +113,8 @@ func setup(host_: Node3D) -> void:
 	errors.append_array(d["errors"])
 	for r: Dictionary in d["routines"]:
 		defs.append(r)
+	for tm: Dictionary in d["templates"]:
+		templates.append(tm)
 
 
 ## Called every frame by the district. `busy` is true while a conversation or cutscene holds the scene.
@@ -111,6 +125,9 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 	if eff == 0:
 		return
 	var t0 := Time.get_ticks_usec()
+	if pip_xz.distance_to(_pip_seen) > 8.0:
+		_pip_seen = pip_xz
+		_bind_t = 0.0   # Pip came to a new part of the world: refresh the blockers around him now
 	_bind_t -= delta
 	if _bind_t <= 0.0:
 		_bind_t = 0.5
@@ -122,23 +139,32 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 		delta = _acc
 		_acc = 0.0
 	delta = minf(delta, 0.25)
+	if active_r != _near_r:
+		_near_r = active_r
+		_rebuild_near()
 	var live: Array[Dictionary] = []
-	for i in range(states.size() - 1, -1, -1):
-		if not is_instance_valid(states[i]["node"]):
-			_drop_bubble_for(states[i])
-			_free_marker(states[i])
-			states.remove_at(i)  # its square was unloaded
-	for s: Dictionary in states:
-		if s["pos"].distance_to(pip_xz) < ACTIVE_R or s["phase"] == "chat":
+	for s: Dictionary in _near:   # only those near Pip: the rest are looked at twice a second, in _bind
+		if is_instance_valid(s["node"]) and (s["pos"].distance_to(pip_xz) < active_r or s["phase"] == "chat"):
 			live.append(s)
 	if eff == 1 and live.size() > 4:
 		live.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].distance_to(pip_xz) < b["pos"].distance_to(pip_xz))
 		live.resize(4)
 	stats["active_max"] = maxi(stats["active_max"], live.size())
 	for s: Dictionary in live:
-		_step(s, delta, pip_xz, busy)
+		if not s.get("snapped", false):
+			_snap_start(s)
+		if s["pos"].distance_to(pip_xz) > FAR_R and s["phase"] != "chat":
+			# far from Pip: a third of the steps, three times as long, so the walkers in view stay smooth and the rest are cheap
+			s["acc"] = s.get("acc", 0.0) + delta
+			s["skip"] = (s.get("skip", 0) + 1) % 3
+			if s["skip"] != 0:
+				continue
+			_step(s, s["acc"], pip_xz, busy)
+			s["acc"] = 0.0
+		else:
+			_step(s, delta, pip_xz, busy)
 	_update_bubbles(pip_xz)
-	_update_markers()
+	_update_markers(pip_xz)
 	var us := Time.get_ticks_usec() - t0
 	stats["ticks"] += 1
 	stats["us"] += us
@@ -148,28 +174,63 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 # --- Binding -----------------------------------------------------------------------------------------------------
 
 func _bind() -> void:
+	_refresh_blockers()
 	var live_npcs: Array = host.get("_active_npcs")
-	# drop states whose villager is gone (square unloaded)
+	# drop states whose villager is gone (square unloaded): one pass to list who is alive, one over the states
+	var alive := {}
+	for n: Dictionary in live_npcs:
+		var nd: Variant = n.get("node")
+		if nd != null and is_instance_valid(nd):
+			alive[(nd as Node).get_instance_id()] = true
 	for i in range(states.size() - 1, -1, -1):
-		var found := false
-		for n: Dictionary in live_npcs:
-			if is_same(n, states[i]["n"]):
-				found = true
-				break
-		if not found:
+		var sn: Variant = states[i]["node"]
+		if not is_instance_valid(sn) or not alive.has((sn as Node).get_instance_id()):
 			_drop_bubble_for(states[i])
 			_free_marker(states[i])
+			states[i]["def"]["_bound"] = false
 			states.remove_at(i)
 	for def: Dictionary in defs:
-		var bound := false
-		for s: Dictionary in states:
-			if s["def"] == def:
-				bound = true
-		if bound:
+		if def.get("_bound", false):
 			continue
 		var n := _find_npc(def, live_npcs)
 		if n.is_empty():
 			continue
+		def["_bound"] = true
+		_make_state(def, n)
+	_bind_templates(live_npcs)
+	_rebuild_near()
+
+
+## The states within reach of Pip (with a margin for the half second until the next look); everyone else stands frozen.
+func _rebuild_near() -> void:
+	var pip := _pip_seen
+	var keep: Array[Dictionary] = []
+	for s: Dictionary in states:
+		if s["pos"].distance_to(pip) < active_r + 5.0 or s["phase"] == "chat" or pip.x > 1.0e6:
+			keep.append(s)
+		else:
+			var m := s.get("marker") as Node3D
+			if m != null:
+				m.visible = false
+	_near = keep
+
+
+func _bind_templates(live_npcs: Array) -> void:
+	if templates.is_empty():
+		return
+	# everyone else in a square or on a street gets a day pattern, picked by square and slot so it is the same every run
+	for n: Dictionary in live_npcs:
+		if n.has("routine") or n.has("story") or n.has("stall") or n.get("node") == null:
+			continue
+		var sq := String(n.get("sq", ""))
+		var slot := int(n.get("slot", -1))
+		if sq == "" or slot < 0:
+			continue
+		var tm: Dictionary = templates[(slot + sq.hash()) % templates.size()]
+		var def: Dictionary = tm.duplicate()
+		def["id"] = "%s_%s_%d" % [tm["id"], sq.replace(":", "").replace(".", ""), slot]
+		def["square"] = sq
+		def["tmpl"] = true
 		_make_state(def, n)
 
 
@@ -196,11 +257,14 @@ func _make_state(def: Dictionary, n: Dictionary) -> void:
 			"goal": Vector2.INF, "speed": WALK, "side": 1.0, "best": INF, "prog": 0.0, "dy": node.position.y - pos3.y,
 			"scale": node.scale, "blob": node.get_meta("blob", null), "blk": n.get("blk", {}), "anim": _anim(node),
 			"story": String(n.get("story", "")) != "", "origin": Vector2(pos3.x, pos3.z), "home": Vector2.INF,
+			"pace": 0.85 + 0.3 * float(absi(String(n.get("sq", "")).hash() + int(n.get("slot", 0)) * 7919) % 100) / 100.0, "stall_pick": -1, "repicks": 0,
 			"partner": {}, "chat_i": 0, "chat_t": 0.0, "bubble": -1, "loops": 0, "inside": false, "yaw": node.rotation.y}
+	if _pip_seen.x > 1.0e6 or s["pos"].distance_to(_pip_seen) < active_r:
+		_snap_start(s)   # near enough that the blockers around are known; farther ones snap when they come into range
 	n["routine"] = def["id"]
 	var home_name := String(def["home"])
 	if home_name != "":
-		s["home"] = _spot(s, home_name)
+		s["home"] = _dynamic_spot(s, "rim") if home_name == "rim" else _spot(s, home_name)
 		if s["home"] == Vector2.INF:
 			errors.append("routine %s: unknown home %s" % [def["id"], home_name])
 		else:
@@ -213,6 +277,32 @@ func _make_state(def: Dictionary, n: Dictionary) -> void:
 	states.append(s)
 
 
+## The builder scatters villagers at random, some into a pond or a prop: a villager starts from the nearest open ground.
+## Done when they first come within range, when the blockers around them are known.
+func _snap_start(s: Dictionary) -> void:
+	s["snapped"] = true
+	if s["inside"] or free_at(s["pos"]):
+		return
+	for k in 160:
+		var q: Vector2 = s["pos"] + Vector2.from_angle(float(k) * 2.4) * (0.5 + 0.2 * k)
+		if free_at(q) and _roomy(q):
+			s["pos"] = q
+			s["origin"] = q
+			_apply(s)
+			if s["phase"] in ["walk", "wait", "chat_go"]:
+				_begin(s)   # the goal was picked from the old spot
+			return
+
+
+## Open ground all round (not a pocket between props, where a walker could not get out).
+func _roomy(q: Vector2) -> bool:
+	var open := 0
+	for k in 8:
+		if free_at(q + Vector2.from_angle(k * PI / 4.0) * 0.8):
+			open += 1
+	return open >= 7
+
+
 func _anim(node: Node) -> AnimationPlayer:
 	for c in node.find_children("*", "AnimationPlayer", true, false):
 		return c as AnimationPlayer
@@ -223,6 +313,8 @@ func _anim(node: Node) -> AnimationPlayer:
 
 func _spot(s: Dictionary, name: String) -> Vector2:
 	var sq := String(s["def"]["square"])
+	if name in DYNAMIC_SPOTS:
+		return _dynamic_spot(s, name)
 	if name == "home":
 		return s["home"]
 	if name == "origin":
@@ -238,22 +330,120 @@ func _spot(s: Dictionary, name: String) -> Vector2:
 	return table.get(name, Vector2.INF)
 
 
+## A place worked out now: a free point somewhere in the villager's square (around where they started, on a street or in
+## the open). Nothing is cached, so each day goes somewhere new. When nothing free is found the villager stays put.
+func _dynamic_spot(s: Dictionary, name: String) -> Vector2:
+	var sq := String(s["def"]["square"])
+	var sqd: Dictionary = (host.get("squares") as Dictionary).get(sq, {})
+	var c: Vector2 = s["origin"]
+	var r := 14.0
+	if not sqd.is_empty():
+		c = sqd["c"]
+		r = float(sqd["r"])
+	match name:
+		"center":
+			return _pick(s, c, 0.0, minf(r * 0.2, 3.0))
+		"roam":
+			return _pick(s, c, r * 0.15, r * 0.7)
+		"roam_far":
+			return _pick(s, c, r * 0.6, r * 0.88)
+		"rim_here":
+			return _pick(s, c, r * 0.72, r * 0.9)
+		"rim":
+			# a gap in the ring of stalls: open ground from the middle out to the edge
+			return _pick(s, c, r * 0.72, r * 0.9, c)
+		"near":
+			return _pick(s, s["pos"], 3.0, 7.0)
+		"stall_any":
+			var keepers: Array[Vector2] = []
+			var idxs: Array[int] = []
+			for n: Dictionary in host.get("_active_npcs"):
+				if n.get("sq", "") == sq and n.has("stall") and n.has("stand") and String(n.get("story", "")) == "":
+					var st: Vector3 = n["stand"]
+					if free_at(Vector2(st.x, st.z)) and _clear_line(s["pos"], Vector2(st.x, st.z)):
+						keepers.append(Vector2(st.x, st.z))
+						idxs.append(int(n["stall"]))
+			if keepers.is_empty():
+				return _pick(s, c, 0.0, minf(r * 0.3, 4.0))
+			if s["stall_pick"] < 0 or not idxs.has(s["stall_pick"]):
+				s["stall_pick"] = idxs[_rng.randi() % idxs.size()]
+			return keepers[idxs.find(s["stall_pick"])]
+	return Vector2.INF
+
+
+## A free point in the ring rmin..rmax around c that the villager can see across open ground from `from` (so it is not
+## walled in behind stalls). Stays put when there is none.
+func _dynamic_step(s: Dictionary) -> bool:
+	var st: Array = s["def"]["steps"][s["step"]]
+	return st[0] == "walk_to" and st.size() > 1 and st[1] in DYNAMIC_SPOTS
+
+
+func _pick(s: Dictionary, c: Vector2, rmin: float, rmax: float, from := Vector2.INF) -> Vector2:
+	var src: Vector2 = s["pos"] if from == Vector2.INF else from
+	for i in 14:
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(rmin, maxf(rmax, rmin + 0.1))
+		if free_at(p) and (p - s["pos"]).length() > 1.0 and _clear_line(src, p):
+			return p
+	return s["pos"]
+
+
+func _clear_line(a: Vector2, b: Vector2) -> bool:
+	var d := b - a
+	var n := int(d.length() / 0.4)
+	for k in range(1, n + 1):
+		if not free_at(a + d * (float(k) / float(n + 1))):
+			return false
+	return true
+
+
 ## Free for a walking villager: on ground and clear of every fixed blocker (other walkers are ignored; they slip past).
 func free_at(p: Vector2) -> bool:
-	if not host.call("_walkable_ground", p):
+	var key := Vector2i(floori(p.x * 4.0), floori(p.y * 4.0))   # the ground never changes: ask the district once per quarter metre
+	var g: Variant = _ground_cache.get(key)
+	if g == null:
+		g = host.call("_walkable_ground", Vector2((key.x + 0.5) * 0.25, (key.y + 0.5) * 0.25))
+		if _ground_cache.size() > 60000:
+			_ground_cache.clear()
+		_ground_cache[key] = g
+	if not g:
 		return false
+	var cc := _circles
+	for i in range(0, cc.size(), 3):
+		var dx := p.x - cc[i]
+		var dy := p.y - cc[i + 1]
+		if dx * dx + dy * dy < cc[i + 2]:
+			return false
+	for bx: Array in _boxes:
+		var dx2: float = p.x - bx[0]
+		var dy2: float = p.y - bx[1]
+		if dx2 * dx2 + dy2 * dy2 > bx[5]:
+			continue
+		var local := Vector2(dx2, dy2).rotated(bx[4])
+		if absf(local.x) < bx[2] and absf(local.y) < bx[3]:
+			return false
+	return true
+
+
+## The fixed blockers (buildings, props) in a flat form, refreshed with every bind; walkers are ignored, so only these count.
+func _refresh_blockers() -> void:
+	var cc := PackedFloat32Array()
+	var bb: Array = []
+	var near := active_r + 20.0
 	for b: Dictionary in host.get("_active_blockers"):
 		if b.has("mover"):
 			continue
 		var c: Vector2 = b["c"]
+		if _pip_seen.x < 1.0e6 and near < 1.0e5 and c.distance_squared_to(_pip_seen) > near * near:
+			continue   # nobody near enough to walk there is moving
 		if b.has("r"):
-			if p.distance_to(c) < float(b["r"]):
-				return false
+			var r: float = b["r"]
+			cc.append_array([c.x, c.y, r * r])
 		else:
-			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
-			if absf(local.x) < float(b["hx"]) and absf(local.y) < float(b["hz"]):
-				return false
-	return true
+			var hx: float = b["hx"]
+			var hz: float = b["hz"]
+			bb.append([c.x, c.y, hx, hz, deg_to_rad(float(b["yaw"])), (hx + hz) * (hx + hz)])
+	_circles = cc
+	_boxes = bb
 
 
 # --- Steps ---------------------------------------------------------------------------------------------------------
@@ -325,6 +515,8 @@ func _next(s: Dictionary) -> void:
 			_idle(s, false)
 			return
 		s["step"] = 0
+		s["stall_pick"] = -1
+	s["repicks"] = 0
 	_begin(s)
 
 
@@ -339,6 +531,8 @@ func _begin(s: Dictionary) -> void:
 	s["prog"] = 0.0
 	match verb:
 		"leave_house":
+			if String(s["def"]["home"]) == "rim" and s["inside"]:
+				s["home"] = _dynamic_spot(s, "rim")
 			if s["home"] == Vector2.INF:
 				_next(s)
 				return
@@ -354,12 +548,16 @@ func _begin(s: Dictionary) -> void:
 		"walk_to", "stroll_home":
 			var target := Vector2.INF
 			if verb == "stroll_home":
+				if String(s["def"]["home"]) == "rim":
+					s["home"] = _dynamic_spot(s, "rim_here")
+					if s["home"] == s["pos"]:
+						s["home"] = _dynamic_spot(s, "rim")
 				target = s["home"]
 				s["home_after"] = true
-				s["speed"] = SLOW
+				s["speed"] = SLOW * s["pace"]
 			else:
 				target = _spot(s, st[1] if st.size() > 1 else "")
-				s["speed"] = WALK
+				s["speed"] = WALK * s["pace"]
 			if target == Vector2.INF:
 				errors.append("routine %s: step %d has no spot (%s)" % [s["def"]["id"], s["step"], " ".join(st)])
 				_next(s)
@@ -375,7 +573,8 @@ func _begin(s: Dictionary) -> void:
 		"say":
 			s["t"] = 2.6
 			s["phase"] = "say"
-			_grab_bubble(s, " ".join(st.slice(1)).trim_prefix("\"").trim_suffix("\""))
+			var alts := " ".join(st.slice(1)).trim_prefix("\"").trim_suffix("\"").split("|")
+			_grab_bubble(s, alts[_rng.randi() % alts.size()])
 		"chat_with":
 			s["phase"] = "chat_go"
 			s["t"] = 16.0
@@ -395,7 +594,7 @@ func _walk(s: Dictionary, goal: Vector2, speed: float, dt: float) -> bool:
 	var pos: Vector2 = s["pos"]
 	var to := goal - pos
 	var d := to.length()
-	if d < 0.2:
+	if d < 0.2 or (s["prog"] > 1.5 and d < 1.5):   # close enough once the last metre is squeezed between props
 		_idle(s, false)
 		return true
 	var dir := to / d
@@ -406,7 +605,7 @@ func _walk(s: Dictionary, goal: Vector2, speed: float, dt: float) -> bool:
 	for ang in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6]:
 		var a: float = float(ang) * sd
 		var cand := dir.rotated(a)
-		if free_at(pos + cand * look):
+		if free_at(pos + cand * look) and free_at(pos + cand * step_len):
 			s["pos"] = pos + cand * step_len
 			if absf(a) > 0.01:
 				s["side"] = signf(a)
@@ -419,10 +618,19 @@ func _walk(s: Dictionary, goal: Vector2, speed: float, dt: float) -> bool:
 		s["prog"] = 0.0
 	else:
 		s["prog"] += dt
+		if s["prog"] > 2.0 and s["repicks"] < 3 and s["phase"] == "walk" and not s.get("home_after", false) and (not free_at(goal) or _dynamic_step(s)):
+			# the spot was picked before a prop there was built, or is walled off: pick another
+			s["repicks"] += 1
+			_begin(s)
+			return false
+		if s["prog"] > 3.0 and s.get("home_after", false) and String(s["def"]["home"]) == "rim":
+			s["home"] = pos   # the street way out is blocked: slip away where they stand
+			s["goal"] = pos
+			return false
 		if s["prog"] > STUCK_S:
 			# the watchdog: count it (the probe fails on any) and put the villager on the spot so the day carries on
 			stats["stuck"] += 1
-			errors.append("STUCK %s at (%.1f, %.1f) going to (%.1f, %.1f)" % [s["def"]["id"], pos.x, pos.y, goal.x, goal.y])
+			errors.append("STUCK %s %s step %d at (%.1f, %.1f) going to (%.1f, %.1f)" % [s["def"]["id"], s["phase"], s["step"], pos.x, pos.y, goal.x, goal.y])
 			s["pos"] = goal if free_at(goal) else (s["home"] if s["home"] != Vector2.INF else s["origin"])
 			return true
 	return false
@@ -497,6 +705,21 @@ func _apply(s: Dictionary) -> void:
 
 func _partner_of(s: Dictionary, who: String) -> Dictionary:
 	var sq := String(s["def"]["square"])
+	if who == "stall_any":
+		if s["stall_pick"] < 0:
+			return {}
+		who = "stall_%d" % s["stall_pick"]
+	if who == "near":
+		var best := {}
+		var best_d := 8.0
+		for o: Dictionary in states:
+			if o != s and not o["inside"] and String(o["def"]["square"]) == sq and not o["story"] \
+					and o["phase"] != "chat" and o["phase"] != "chat_go" and o["phase"] != "chat_hold":
+				var d: float = o["pos"].distance_to(s["pos"])
+				if d < best_d:
+					best_d = d
+					best = {"s": o, "n": o["n"], "pos_of": "walker"}
+		return best
 	if who.begins_with("stall_"):
 		var idx := int(who.substr(6))
 		for n: Dictionary in host.get("_active_npcs"):
@@ -507,6 +730,20 @@ func _partner_of(s: Dictionary, who: String) -> Dictionary:
 		if o["def"]["id"] == who and o != s and not o["inside"] and o["phase"] != "chat" and o["phase"] != "chat_go" and o["phase"] != "chat_hold":
 			return {"s": o, "n": o["n"], "pos_of": "walker"}
 	return {}
+
+
+## A chat id ending in * stands for any chat whose id starts with the rest (gossip* picks one of gossip_1, gossip_2 ...).
+func _chat_lines(id: String) -> Array:
+	if not id.ends_with("*"):
+		return chats.get(id, [])
+	var pre := id.trim_suffix("*")
+	var keys: Array = []
+	for k: String in chats:
+		if k.begins_with(pre):
+			keys.append(k)
+	if keys.is_empty():
+		return []
+	return chats[keys[_rng.randi() % keys.size()]]
 
 
 func _partner_xz(p: Dictionary) -> Vector2:
@@ -532,7 +769,7 @@ func _chat_go(s: Dictionary, dt: float) -> void:
 		_next(s)
 		return
 	if s["pos"].distance_to(pp) <= near_r:
-		var lines: Array = chats.get(st[2] if st.size() > 2 else "", [])
+		var lines: Array = _chat_lines(st[2] if st.size() > 2 else "")
 		if lines.is_empty():
 			errors.append("routine %s: unknown chat %s" % [s["def"]["id"], " ".join(st)])
 			_next(s)
@@ -549,9 +786,14 @@ func _chat_go(s: Dictionary, dt: float) -> void:
 		stats["chats"] += 1
 		_idle(s, true)
 		return
+	if s["prog"] > 2.5:
+		# no way through to them (a prop in between): give up on this chat, it is not a stuck villager
+		s["partner"] = {}
+		_next(s)
+		return
 	var goal := pp
 	if p["pos_of"] == "stall":
-		goal = _spot(s, st[1])
+		goal = _spot(s, "stall_%d" % int(p["n"].get("stall", 0)))
 		if goal == Vector2.INF:
 			_next(s)
 			return
@@ -670,11 +912,11 @@ func _update_bubbles(pip: Vector2) -> void:
 ## A down-pointing cyan diamond and a name tag over each routine villager. Cyan, so it is not mistaken for the gold
 ## minigame rings or the violet door beacons. The tag keeps its screen size and shows through walls, so it can be
 ## found from across the square.
-func _update_markers() -> void:
+func _update_markers(pip: Vector2) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
-	for s: Dictionary in states:
+	for s: Dictionary in _near:
 		var m := s.get("marker") as Node3D
-		if not show_markers or s["inside"]:
+		if not show_markers or s["inside"] or s["pos"].distance_to(pip) > active_r:
 			if m != null:
 				m.visible = false
 			continue

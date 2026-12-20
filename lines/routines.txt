@@ -85,3 +85,146 @@ walk_to fountain_west
 wait 4-8
 walk_to crossing_s
 wait 6-10
+
+
+# ---- Day patterns for everyone else ----------------------------------------------------------------------------------
+# A template is a routine nobody owns: every villager in a square or on a street who has no routine above gets one,
+# picked by square and slot (so it is the same each run). `who: any`, `square` is filled in. Spots that work anywhere:
+#   roam (open ground in the square), roam_far (towards the rim), near (a few metres from here), center,
+#   rim (the square's edge: `home: rim` arrives from, and leaves for, the street), stall_any (a stall front, or the middle
+#   when there is none). A chat id ending in * picks any chat starting with it; `say "a|b|c"` picks one.
+# Placeholder wording, not canon.
+
+== chat gossip_1
+Walker: Did you hear the lamps were lit early?
+Neighbour: Nobody lit them. They did it themselves.
+== chat gossip_2
+Walker: Is it me, or is the sky listening?
+Neighbour: It does that on market days.
+== chat gossip_3
+Walker: My cousin says the pond has moved.
+Neighbour: Ponds don't move. They just rearrange.
+== chat gossip_4
+Walker: Mind the cobbles, they are in a mood.
+Neighbour: They have been since Tuesday.
+== chat smalltalk_1
+Walker: Lovely day for standing about.
+Neighbour: I thought so. I have been practising.
+== chat smalltalk_2
+Walker: Have you eaten?
+Neighbour: Twice. Don't tell my knees.
+== chat smalltalk_3
+Walker: Is that your hat?
+Neighbour: It was. Now it is the wind's.
+== chat smalltalk_4
+Walker: Off anywhere nice?
+Neighbour: Anywhere that isn't here, then back.
+== chat shop_1
+Shopper: Anything fresh?
+Seller: Everything is fresh. Some of it is also old.
+== chat shop_2
+Shopper: How much for the shiny one?
+Seller: For you, three. For everyone else, four.
+== chat shop_3
+Shopper: Last one?
+Seller: There is always one more. Don't ask where from.
+
+== template idler
+who: any
+steps:
+walk_to roam
+wait 6-14
+walk_to near
+chat_with near smalltalk*
+wait 3-6
+walk_to roam
+wait 10-20
+
+== template shopper
+who: any
+steps:
+walk_to stall_any
+chat_with stall_any shop*
+wait 3-5
+walk_to roam
+wait 4-8
+walk_to stall_any
+wait 4-9
+say "Hm.|Just looking.|Maybe later."
+walk_to roam_far
+wait 6-12
+
+== template commuter
+who: any
+home: rim
+delay: 2-30
+steps:
+leave_house
+walk_to roam
+wait 2-5
+walk_to center
+chat_with near gossip*
+wait 2-4
+walk_to rim
+wait 1-2
+stroll_home
+wait 25-50
+
+== template gossip
+who: any
+steps:
+walk_to near
+chat_with near gossip*
+wait 3-7
+walk_to roam
+walk_to near
+chat_with near smalltalk*
+wait 8-16
+
+== template pacer
+who: any
+steps:
+walk_to near
+wait 2-5
+walk_to near
+wait 2-5
+walk_to near
+say "Hm.|Where did I put it?|Nearly time."
+wait 3-6
+walk_to roam
+wait 4-8
+
+== template sitter
+who: any
+steps:
+walk_to roam_far
+wait 35-70
+walk_to roam_far
+wait 20-40
+walk_to near
+say "Ah, that's better.|Lovely.|Mind your feet."
+wait 10-20
+
+== template window_shopper
+who: any
+steps:
+walk_to stall_any
+wait 6-10
+say "How much?|Hm. Hm.|Ooh."
+walk_to stall_any
+wait 4-8
+walk_to roam
+wait 8-14
+
+== template errand
+who: any
+home: rim
+delay: 0-20
+steps:
+leave_house
+walk_to stall_any
+chat_with stall_any shop*
+walk_to rim
+say "Back in a bit.|Mustn't dawdle.|Forgot the other thing."
+stroll_home
+wait 30-60
