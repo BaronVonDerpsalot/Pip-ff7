@@ -97,6 +97,16 @@ Quests that need more than talking now have their mechanic here: pickups, fart-w
 cinematics at the turns (festival lights, visitors arriving, murk arriving and the murk push) are `== trigger` +
 `lines/cutscenes.txt` blocks; add another the same way (`story-3d.md`, "Adding a cutscene").
 
+## "What now?" nudge (`scripts/quest_nudge.gd`, `lines/nudges.txt`)
+One line for the top of the quest log ("What now? ...") and one Firefly says when asked (key Y, a trial key like J and N;
+only after she has joined Pip). It follows the current chapter (`lines/story.txt`): the first live main quest and its
+current step, or "find <giver> in <area>" before the quest has started. Nothing is needed for a new quest: the line is
+made from its `from`, `area` and step text in `lines/quests.txt`. To give a quest its own voice, add `== <quest id>` to
+`lines/nudges.txt` with `log:` / `firefly:` (and `log.<step id>:`, `firefly.<step id>:`, `.start` forms); `== ch:<chapter>`
+covers a chapter with no quest yet, `== default` the rest. `tests/test_quest_nudge.gd` checks every quest it names exists.
+Not done: a player-facing button (the debug key goes away in a release export; a pause-menu entry needs an input action
+added in the editor).
+
 ## Gotchas
 - **Never name a static function `reload()` on a script class** (2026-12-10): `QuestLog.reload()` called
   GDScript's own `Script.reload()`, which reset every static var, so the test file it had just set was lost.

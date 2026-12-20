@@ -1,0 +1,12 @@
+== default
+log: Wander.
+firefly: Have a wander.
+
+== ch:three
+log: Chapter three is empty.
+
+== pair_a
+giver: Alder
+where: the Green
+log.start: Find {giver} on {where}.
+log.go: Go and do it, said the file.

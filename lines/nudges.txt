@@ -1,0 +1,30 @@
+# "What now" nudges (scripts/quest_nudge.gd; how-to in docs/recipes/quests.md, "What now"). Player-facing text, so it lives
+# here and never in code. Brainstorm, not canon. Nothing here is needed: a quest with no entry gets a nudge made from
+# its own giver, area and step text in lines/quests.txt. Add an entry only to give a quest or a chapter its own voice.
+#
+# "== <quest id>" is a main quest; "== ch:<chapter id>" is a chapter with nothing to do yet (or nothing built);
+# "== default" is the last fallback. Fields, one a line:
+#   giver: who to point at (the name shown)     where: where they are (a district or place)
+#   log: the quest-log line      firefly: what Firefly says
+#   log.start: / firefly.start:  used before the quest has started (Pip hasn't met the giver)
+#   log.<step id>: / firefly.<step id>:  used while that step is the current one
+# {giver} and {where} in any line are filled in from the fields above (or the quest's own `from` and `area`).
+# The log line shows at the top of the quest log; Firefly's line is said when Pip asks "what now?" (key Y).
+
+== default
+log: Nothing is pressing. Wander about, and folk with trouble will find Pip soon enough.
+firefly: Nothing's on fire, Pip. Have a wander. Somebody will want you soon.
+
+== ch:wk_arrive
+log: Get to know Wickwater. The Lantern Market is a good start.
+firefly: We've only just got here. Let's see what the market is up to.
+
+== lost_tadpoles
+giver: Bulratha
+where: Reed Row
+log.start: Find Bulratha in Reed Row. She sounds cross about something.
+firefly.start: There's a very loud frog in Reed Row, Pip. I think she has a problem. A damp one.
+log.find: Find the three tadpoles in the reeds. Listen for the humming.
+firefly.find: Can you hear the humming? It's the tadpoles. Follow it into the reeds.
+log.return: Take the tadpoles back to Bulratha, on her doorstep in Reed Row.
+firefly.return: That's all three! Bulratha will be dying to know. Back to her doorstep.
