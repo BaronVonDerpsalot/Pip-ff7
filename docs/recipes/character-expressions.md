@@ -24,3 +24,6 @@ Characters must not be human or close to it (no elves). The first test's fairy g
 
 ## Decision (the user, 2026-12-20)
 Use Kontext for the expression set (see `docs/DECISIONS.md`). Next step is a Meshy 3D model from the neutral portrait, which needs his yes before credits are spent.
+
+## Full set (2026-12-20)
+`scratch/expr/run_set.py <pod> <out> <neutral.png>` runs 16 more Kontext expressions (laughing, excited, soft_smile, smug, wink, determined, worried, scared, crying, pained, shouting, embarrassed, confused, disgusted, sleepy, deadpan) from the neutral seed 101 Firefly; `sheet_set.py` makes the sheet. About 14 minutes, about $0.22. Files in project files `expression-test-2026-12-20/firefly-set/`.
