@@ -65,7 +65,7 @@ remembering.
 2. **`polish-due` stays on until polish is Done.** Removing it is the last act of stage 3.
 3. **Polish debt is counted:** `/pickup` lists every open `polish-due` issue with its age under "Needs you", and
    wind-down reports the count. A polish-due issue older than 7 days is named first.
-4. **A cap stops the pile growing.** Proposed (the user may change it): no new MVP of a kind while 2 polish-due
+4. **A cap stops the pile growing.** Agreed by the user, 2026-12-20 (DECISIONS): no new MVP of a kind while 2 polish-due
    issues of that kind are open, and no new MVP of any kind while 5 polish-due issues are open. At the cap, the
    thread says so and offers to start a polish thread instead. The user can waive the cap in words for one piece of
    work, and that is a DECISIONS line.

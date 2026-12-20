@@ -117,7 +117,7 @@ Every account carries exactly the block below, plus one local line (below it) wi
 To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into every account. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-18. Every one of the user's accounts carries exactly this text, plus one local line about names and this account's letter (A, B or C).
+Pip FF7 rules v2026-12-20. Every one of the user's accounts carries exactly this text, plus one local line about names and this account's letter (A, B or C).
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
@@ -128,6 +128,7 @@ Even before you read the repo:
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
 - Start every session, and whenever the user hops accounts, with /pickup (.claude/skills/pickup/SKILL.md in the repo; by hand where there's no shell) before answering a status question or starting work.
 - When the user says "wind down", "I'm out" or "swapping", or quota runs low: stop new work and follow docs/planning.md, "Handover and wind-down", at once (push, merge what the rules allow, finalise each issue's baton, one roll-up on Linear).
+- Staged builds: before building anything over one session, read docs/recipes/INDEX.md and docs/recipes/staged-build.md. The MVP thread must create a polish issue labelled polish-due before it ends. /pickup counts open polish-due issues. Cap: no new MVP of a kind while 2 polish-due issues of that kind are open, and none of any kind while 5 are open, unless the user waives it in words.
 - Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into every account" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
 
