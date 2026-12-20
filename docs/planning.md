@@ -22,7 +22,7 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 ### Models and effort
 Quota is tight (budget mode since 2026-12-10, the settled setup), so use the cheapest tier that does the job well. Name your pick when you start a piece of work or a helper (a thread, a session, a subagent), so the user can overrule it.
 - The cycle (steer clear of Opus for the most part until the methods are solid): Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe.
-- Opus, max effort: high-stakes work only: Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board.
+- Opus, max effort: high-stakes work only: editing Pip's master rig in place (work on a copy instead: `CLAUDE.md`, "Commits"), LFS assets, rewriting `DECISIONS.md` or the board.
 - Opus, normal effort: only to make a proven idea solid and write its recipe, or for genuinely tricky debugging or design calls once Sonnet has had a go. Never for a first try at something new: that's Sonnet's job.
 - Sonnet: the default, and the first try at any new tool, service or pipeline (no recipe yet). Anything with a written recipe, ordinary Godot features, docs, board passes, tidy-ups, and deleting files or branches (still high-stakes: the user's yes first). Plumbing in and rough drafts of look-and-feel work (shaders, textures, visual prototypes) are Sonnet too: Opus settles a direction, it doesn't draft it.
 - Haiku: quick read-only lookups and file copies.

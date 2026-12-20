@@ -2,6 +2,8 @@
 
 Reference for anyone working with the Pip 3D model. Carried over from the old project's `PIP_RIG.md` (not in this repo).
 
+**Always work on a copy** (the user, 2026-12-20): save the master as a new `.blend` and add clips or changes there. The master is never edited in place.
+
 ## Files
 
 | File | What |
