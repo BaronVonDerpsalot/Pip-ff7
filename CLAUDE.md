@@ -63,7 +63,8 @@ You ran it, looked at the result, and said on the issue what you saw. For game w
 - Build from main. If a job must build on unmerged work, its PR says "supersedes #n" and closes #n when it merges. Never leave a stack across sessions.
 - If the import or the probe fails and you can't fix it, open a draft PR instead, say why in the issue's baton, and tell the user in one line. Never leave a draft without telling him.
 - Artifacts follow main: after a merge that touches an artifact's source, its home account republishes it (`recipes/board-and-tools.md`, "Artifacts").
-- High-stakes changes wait for the user's explicit yes before they reach main: Pip's Blender rig, LFS assets, rewriting `docs/DECISIONS.md` or the board, and deleting branches or files (beyond files the change itself replaces).
+- Pip's Blender rig is never edited in place: work on a copy (save as a new .blend, or duplicate the armature), add clips and changes there, and leave the master untouched. On a copy it is no longer high-stakes (the user, 2026-12-20); bringing a result into `assets/` still follows the LFS rule below.
+- High-stakes changes wait for the user's explicit yes before they reach main: editing Pip's master rig in place, LFS assets, rewriting `docs/DECISIONS.md` or the board, and deleting branches or files (beyond files the change itself replaces).
 - One outcome per commit, and the message says the outcome. A DECISIONS line goes in with the doc it changes, never with unrelated work.
 - Stage files by name after checking `git status`. Never `git add -A` or `git add .`.
 - Nothing is left uncommitted at the end of a session: commit it, or say in the issue's baton what's left and why. Scratch scripts live in the repo (a `scratch/` folder beside the tool), never only in `/home/user` or `/tmp`.
