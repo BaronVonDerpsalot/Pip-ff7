@@ -75,6 +75,10 @@ def kontext(seed, instr, image):
             "12": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": "pip/expr/k"}}}
 
 EXPR = {
+ "happy": "a big joyful laughing smile with eyes crinkled shut",
+ "sad": "a sad tearful look, downturned mouth, eyebrows raised in the middle",
+ "angry": "an angry glare, furrowed brows, frowning mouth",
+ "surprised": "a shocked surprised look, wide eyes, mouth open",
  "laughing": "laughing out loud, mouth wide open, eyes squeezed shut with joy",
  "excited": "thrilled and excited, sparkling wide eyes, big open grin",
  "soft_smile": "a gentle warm loving smile, relaxed eyes",
