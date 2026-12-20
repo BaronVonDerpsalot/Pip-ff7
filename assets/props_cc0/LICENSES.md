@@ -24,3 +24,12 @@ Source: Poly Haven (https://polyhaven.com), whose licence page says all its 3D m
 Rules for adding more: CC0 only. No CC-BY unless credit handling is in place, no paid packs. Record each model here with its licence source.
 
 Other CC0 sources checked on 2026-12-19: Quaternius (CC0, but its packs are Google Drive FBX/OBJ/Blend downloads, so they need the PC browser route in `docs/recipes/godot.md`), Kenney (already used, refused from the cloud), Poly Pizza (refused from the cloud, and mixes CC0 with CC-BY per model).
+
+
+## Quaternius Medieval Village MegaKit (THE-216, Reed Row house trial)
+
+`quaternius_village/` holds 29 pieces of the **Standard (free) pack** of Medieval Village MegaKit by Quaternius, licence **CC0 1.0** (public domain, credit optional but given). Checked 2026-12-20 in three places: the pack's itch.io page ("Asset license: Creative Commons Zero v1.0 Universal", https://quaternius.itch.io/medieval-village-megakit), the pack page on https://quaternius.com/packs/medievalvillagemegakit.html ("License CC0"), and `License_Standard.txt` inside the zip ("CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"). Downloaded from the itch page's free download (the cloud proxy lets itch.io through; the zip is 153 MB and stays outside the repo).
+
+Only the glTF pieces used by `scripts/kit_house.gd` are kept, packed into `.glb` with their textures dropped (`tools/free_kit/pack_glb.py`): the toon fill paints plaster, tiles and timber itself. Walls (plaster, windows, round door), corner posts, six gable roofs, chimney, shutters, balcony, crate, wagon, overhang and three gable fronts; only walls, corners, roofs and the chimney are used so far.
+
+Kenney's Fantasy Town Kit (CC0, already in `assets/fancy_world/town/`, see `assets/fancy_world/CREDITS.md`) supplies the stalls, fences and hedges Reed Row already uses; nothing new was taken from it.

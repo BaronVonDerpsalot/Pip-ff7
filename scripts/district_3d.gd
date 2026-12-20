@@ -60,6 +60,11 @@ const FAIRY_HEIGHT := 3.15
 var layout_path := ""
 ## Dress Market Square with the CC0 props (assets/props_cc0, licences in assets/props_cc0/LICENSES.md). Off by default.
 var cc0_props := false
+## Reed Row's filler houses built from the free Quaternius kit instead of the Meshy houses (flag `--freehouses`, or the
+## scene wickwater_3d_free_houses.tscn). Only squares and streets whose id starts with `free_house_prefix`. THE-216.
+var free_houses := false
+var free_house_prefix := "RR."
+const KitHouseScript := preload("res://scripts/kit_house.gd")
 ## Christmas fairy lights strung between the lamps, shown only at night (scripts/fairy_lights.gd). `--no-fairy` turns
 ## them off for a run; the debug menu has the rest.
 var fairy_lights := true
@@ -163,6 +168,8 @@ func _ready() -> void:
 			_run = true
 		elif a == "--cc0":
 			cc0_props = true
+		elif a == "--freehouses":
+			free_houses = true
 		elif a == "--no-fairy":
 			fairy_lights = false
 	if Engine.has_meta("spots_phase"):
@@ -978,7 +985,8 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 				continue
 			var path: String = HOUSES[rng.randi() % HOUSES.size()]
 			var w := rng.randf_range(6.6, 8.6)
-			steps.append(func() -> void: _house_glb(path, p, c, w))
+			var kit := free_houses and id.begins_with(free_house_prefix)
+			steps.append(func() -> void: _house_glb(path, p, c, w, kit))
 		# lamps on a ring just inside the houses
 		if sq.get("lamps", true):
 			var lamp_n := maxi(int(TAU * (r + 1.0) / 11.0), 3)
@@ -1044,7 +1052,8 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 					var path: String = HOUSES[rng.randi() % HOUSES.size()]
 					var w := rng.randf_range(6.0, 8.0)
 					var look: Vector2 = p - perp * side * 10.0
-					steps.append(func() -> void: _house_glb(path, p, look, w))
+					var kit := free_houses and id.begins_with(free_house_prefix)
+					steps.append(func() -> void: _house_glb(path, p, look, w, kit))
 				along += 9.0
 		var lamp_step := 14.0 if not lane else 22.0
 		var lamp_along := 7.0
@@ -1261,12 +1270,68 @@ func _pond(c: Vector2, r: float) -> void:
 	_blockers.append({"c": c, "r": r * 0.9})
 
 
-func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float) -> void:
+func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit := false) -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y)) + HOUSE_YAW_OFFSET
-	_piece(path, Vector3(p.x, 0, p.y), yaw, width, 0.0, Color(1.0, 0.97, 0.92), 0.04)
+	if kit:
+		_kit_house(p, yaw, width)
+	else:
+		_piece(path, Vector3(p.x, 0, p.y), yaw, width, 0.0, Color(1.0, 0.97, 0.92), 0.04)
 	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": 0.0})
 	_dressing_count += 1
+
+
+## Wall and roof colours toward the Meshy houses' palette: teal and cream plaster under orange, green or red tiles.
+const KIT_PALETTES := [
+	[Color("3f8f78"), Color("c9743e"), Color("9a5530")],
+	[Color("4a9a6a"), Color("6a9a50"), Color("456f3c")],
+	[Color("d9cfa8"), Color("c9743e"), Color("9a5530")],
+	[Color("3f8f78"), Color("b84a32"), Color("8a3426")],
+]
+var _kit_templates: Dictionary = {}
+
+
+## Is this point in a square or on a street of the district the free kit dresses (by id prefix)?
+func _in_free_district(p: Vector2) -> bool:
+	if not free_houses:
+		return false
+	for id: String in squares:
+		if id.begins_with(free_house_prefix) and (squares[id]["c"] as Vector2).distance_to(p) < float(squares[id]["r"]) + 16.0:
+			return true
+	for st: Dictionary in streets:
+		if str(st["id"]).begins_with(free_house_prefix):
+			var a: Vector2 = st["a"]
+			var b: Vector2 = st["b"]
+			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < 14.0:
+				return true
+	return false
+
+
+## A filler house of the free kit (kit_house.gd) in the toon fill, with one ink line. Same footprint as the Meshy house
+## it replaces (`width`), the door side toward `yaw`'s front. The shape and palette come from where it stands, so
+## the street varies but the same spot always gets the same house.
+func _kit_house(p: Vector2, yaw: float, width: float) -> void:
+	var sd := int(absf(p.x * 13.0 + p.y * 7.0))
+	var cx := clampi(roundi((width - 1.4) / 2.0), 2, 4)
+	var cz := 3 if sd % 3 != 0 else 2
+	var storeys := 2 if sd % 4 == 1 else 1
+	var pal: Array = KIT_PALETTES[sd % KIT_PALETTES.size()]
+	var key := "%d|%d|%d|%d|%d" % [cx, cz, storeys, sd % 6, sd % KIT_PALETTES.size()]
+	if not _kit_templates.has(key):
+		var mi := MeshInstance3D.new()
+		mi.mesh = KitHouseScript.build(cx, cz, storeys, sd % 6)
+		mi.set_surface_override_material(0, _mat(0, pal[0]))
+		mi.set_surface_override_material(1, _mat(4, pal[1], pal[2]))
+		mi.set_surface_override_material(2, _mat(0, Color("5a3a28")))
+		mi.set_surface_override_material(3, _mat(0, Color("8d8576")))
+		mi.set_surface_override_material(4, _mat(0, Color("2a2630")))
+		_add_hull(mi, 0.04)
+		_kit_templates[key] = mi
+	var holder := Node3D.new()
+	holder.position = Vector3(p.x, 0, p.y)
+	holder.rotation_degrees.y = yaw
+	add_child(holder)
+	holder.add_child((_kit_templates[key] as MeshInstance3D).duplicate())
 
 
 var _dressing_count := 0
@@ -1817,7 +1882,7 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 				_blockers.append({"c": Vector2(q.x, q.z), "r": 0.5})
 			_box(Vector3(4.2, 0.4, 0.5), _mat(0, Color("a02a22")), pos + Vector3(0, 3.2, 0), yaw)
 		"house", "hut", "barn", "shopfront":
-			_house_glb(HOUSES[seed_ % HOUSES.size()], p, c, 6.5)
+			_house_glb(HOUSES[seed_ % HOUSES.size()], p, c, 6.5, _in_free_district(p))
 		"lamp":
 			_lamp(pos)
 

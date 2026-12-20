@@ -30,6 +30,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_spine_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
+	elif _shot_dir != "" and args.has("--house-shots"):
+		_house_shots.call_deferred()
 	elif _shot_dir != "" and args.has("--terrain-shots"):
 		_terrain_shots.call_deferred()
 	elif args.has("--wander"):
@@ -640,7 +642,11 @@ func _ids_near(p: Vector2) -> Array[String]:
 
 func _region_shots() -> void:
 	DirAccess.make_dir_recursive_absolute(_shot_dir)
-	for key: String in SHOT_SPOTS:
+	var spots: Array = SHOT_SPOTS
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--spots="):  # e.g. --spots=RR.c,RR.c3 shoots only those squares
+			spots = a.trim_prefix("--spots=").split(",")
+	for key: String in spots:
 		var id := key.trim_prefix("LM:")
 		if not squares.has(id):
 			continue
@@ -666,6 +672,49 @@ func _region_shots() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("ww_%s.png" % id.replace(".", "_")))
 		print("SHOT ", id, " ", squares[id].get("name", ""))
+		# what the frame costs here: primitives and draw calls drawn, and the average frame time over 90 frames
+		var t0 := Time.get_ticks_usec()
+		for i in 90:
+			await get_tree().process_frame
+		var ms := float(Time.get_ticks_usec() - t0) / 1000.0 / 90.0
+		print("PERF %s prims %d draws %d frame_ms %.1f" % [id, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), ms])
+	get_tree().quit()
+
+
+## Screenshots of Reed Row's houses from inside its squares, looking out at the ring (`-- --shot=<dir> --house-shots`, add
+## `--freehouses` for the free kit), with primitives and draw calls for each view. THE-216.
+func _house_shots() -> void:
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	var views: Array[Dictionary] = []
+	for id in ["RR.c", "RR.d1", "RR.g1", "RR.e1", "RR.f1"]:
+		var c: Vector2 = squares[id]["c"]
+		var r := float(squares[id]["r"])
+		for ang in [0.7, 2.3, 3.9, 5.5]:
+			var dir := Vector2.from_angle(ang)
+			views.append({"name": "%s_%d" % [id.replace(".", "_"), int(ang * 10)], "p": c + dir * r * 0.15, "dir": dir})
+	for v: Dictionary in views:
+		var p: Vector2 = v["p"]
+		var dir: Vector2 = v["dir"]
+		_pip.position = Vector3(p.x, _ground_y(p.x, p.y), p.y)
+		_cam_yaw = atan2(-dir.x, -dir.y)
+		_cam_pitch = deg_to_rad(13.0)
+		_pip.rotation.y = atan2(dir.x, dir.y)
+		_update_stream(true)
+		await _wait_ready(_ids_near(p), 240.0)
+		await get_tree().create_timer(1.0).timeout
+		_cam.position = Vector3.ZERO
+		_cam_focus = Vector3.INF
+		for i in 10:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("house_%s.png" % v["name"]))
+		var t0 := Time.get_ticks_usec()
+		for i in 60:
+			await get_tree().process_frame
+		var ms := float(Time.get_ticks_usec() - t0) / 1000.0 / 60.0
+		print("PERF %s prims %d draws %d frame_ms %.1f" % [v["name"], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), ms])
 	get_tree().quit()
 
 
