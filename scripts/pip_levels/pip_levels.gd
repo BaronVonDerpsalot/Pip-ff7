@@ -129,6 +129,62 @@ const _FACES := [
 ]
 
 
+## Cells and faces of the last voxel build, for the probe.
+static func voxel_report(src: Mesh, level: String, height: float) -> Dictionary:
+	var rep := {"cells": 0, "open_cells": 0, "non_cube_faces": 0, "bad_quads": 0}
+	var cell := height / float(VOXEL[level])
+	for sidx in src.get_surface_count():
+		var made := _voxel(src.surface_get_arrays(sidx), cell)
+		if made.is_empty():
+			continue
+		var v: PackedVector3Array = made[ArrayMesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = made[ArrayMesh.ARRAY_NORMAL]
+		var b: PackedInt32Array = made[ArrayMesh.ARRAY_BONES] if made[ArrayMesh.ARRAY_BONES] != null else PackedInt32Array()
+		var stride := 0 if v.is_empty() else b.size() / v.size()
+		# The mesh knows its own cell size (small parts use finer cells): recover it from the first quad's edge.
+		var edge := v[0].distance_to(v[1]) if v.size() > 1 else cell
+		var faces := {}  # cell Vector3i -> {dir Vector3i: signature}
+		for q in range(0, v.size() - 3, 4):
+			var d := Vector3i(n[q].round())
+			var centre := (v[q] + v[q + 1] + v[q + 2] + v[q + 3]) * 0.25
+			var e1 := v[q].distance_to(v[q + 1])
+			var e2 := v[q + 1].distance_to(v[q + 2])
+			var same_normal := n[q] == n[q + 1] and n[q] == n[q + 2] and n[q] == n[q + 3]
+			if not same_normal or absf(e1 - edge) > edge * 0.01 or absf(e2 - edge) > edge * 0.01 or absf(n[q].length() - 1.0) > 0.01:
+				rep["bad_quads"] += 1
+			var ck := Vector3i(((centre - Vector3(d) * edge * 0.5) / edge).floor())
+			var sg := ""
+			var w: PackedFloat32Array = made[ArrayMesh.ARRAY_WEIGHTS] if stride > 0 else PackedFloat32Array()
+			for j in stride:
+				sg += "%d:%.3f," % [b[q * stride + j], w[q * stride + j]]
+			if not faces.has(ck):
+				faces[ck] = {}
+			faces[ck][d] = sg
+		rep["cells"] += faces.size()
+		for ck: Vector3i in faces:
+			var fd: Dictionary = faces[ck]
+			var sg0: String = fd.values()[0]
+			for f in _FACES:
+				var d: Vector3i = f[0]
+				if fd.has(d):
+					continue
+				# A missing face must be hidden by a neighbour cube that moves with this one.
+				# (A neighbour with no quads at all is buried inside Pip and moves with it by construction.)
+				var ok := true
+				if faces.has(ck + d):
+					var other: Dictionary = faces[ck + d]
+					ok = other.values()[0] == sg0
+				# All six faces of one cube must carry the same bones, or the cube would tear apart in motion.
+				for sgv: String in fd.values():
+					if sgv != sg0:
+						ok = false
+				if not ok:
+					rep["non_cube_faces"] += 1
+					rep["open_cells"] += 1
+					break
+	return rep
+
+
 static func _voxel(a: Array, cell_in: float) -> Array:
 	var verts: PackedVector3Array = a[ArrayMesh.ARRAY_VERTEX]
 	if verts.is_empty():
@@ -183,11 +239,20 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 	var nb := PackedInt32Array()
 	var nw := PackedFloat32Array()
 	var ni := PackedInt32Array()
+	# A face is hidden only when the cube behind it moves exactly with this one (same bones and weights).
+	# Where they differ, both cubes keep that face, so animating Pip never opens a gap or leaves a lone panel.
+	var sig := {}
+	for key: Vector3i in cells:
+		var near: int = (cells[key] as Array)[0][1]
+		var sg := PackedStringArray()
+		for j in stride:
+			sg.append("%d:%.3f" % [bones[near * stride + j], weights[near * stride + j]])
+		sig[key] = ",".join(sg)
 	for key: Vector3i in cells:
 		var cands: Array = cells[key]
 		for f in _FACES:
 			var dir: Vector3i = f[0]
-			if cells.has(key + dir):
+			if cells.has(key + dir) and sig[key + dir] == sig[key]:
 				continue
 			# Colour this face from the surface sample that faces the same way, not from an inner wall.
 			var info: Array = cands[0]
@@ -202,9 +267,12 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 				nv.append((Vector3(key) + corner) * cell)
 				nn.append(Vector3(dir))
 				nu.append(info[0])
+				# Colour from the outward-facing sample, but bones from the cell's own first sample, so all six faces
+				# move as one rigid cube.
+				var rigid: int = (cands[0] as Array)[1]
 				for j in stride:
-					nb.append(bones[int(info[1]) * stride + j])
-					nw.append(weights[int(info[1]) * stride + j])
+					nb.append(bones[rigid * stride + j])
+					nw.append(weights[rigid * stride + j])
 			ni.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
 	var out := []
 	out.resize(ArrayMesh.ARRAY_MAX)

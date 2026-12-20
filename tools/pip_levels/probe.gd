@@ -30,6 +30,17 @@ func _init() -> void:
 		print("%s %s: surfaces_match=%s verts=%d skin_ok=%s" % ["PASS" if pass_ else "FAIL", id, ok, total, skinned_ok])
 		if not pass_:
 			fails += 1
+	# Voxel solidity: every voxel is a full cube, or its missing faces are hidden by a cube that moves with it.
+	for id in L.VOXEL:
+		var bad := 0
+		var cells := 0
+		for mi in meshes:
+			var r := L.voxel_report(mi.mesh, id, 4.8)
+			bad += int(r["non_cube_faces"]) + int(r["bad_quads"])
+			cells += int(r["cells"])
+		print("%s %s: voxels=%d non_cube_faces_or_bad_quads=%d" % ["PASS" if bad == 0 and cells > 0 else "FAIL", id, cells, bad])
+		if bad > 0 or cells == 0:
+			fails += 1
 	# The picker scene itself must start and cycle through every level.
 	var picker: Node3D = load("res://scenes/pip_level_picker.tscn").instantiate()
 	root.add_child(picker)
