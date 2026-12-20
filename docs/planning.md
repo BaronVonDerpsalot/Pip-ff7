@@ -13,7 +13,7 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 
 ## Where things live
 - Scope, the slice and open decisions: `docs/BRIEF.md`. Read it before answering anything about scope, tools, art or the slice.
-- Decisions: `docs/DECISIONS.md`. How-tos and gotchas: `docs/recipes/`. Read the relevant recipe before driving any external tool, the board included (`recipes/board-and-tools.md`).
+- Decisions: `docs/DECISIONS.md`. How-tos and gotchas: `docs/recipes/`. Read the relevant recipe before driving any external tool, the board included (`recipes/board-and-tools.md`). Find it in `recipes/INDEX.md`. Features over one session are built as MVP, user test, polish (`recipes/staged-build.md`); open `polish-due` issues are polish debt, counted in `/pickup` and wind-down, and capped.
 - Status: the board (link in the README).
 - Story canon: the Story Room (link and which account can edit it: `recipes/board-and-tools.md`, "Artifacts"). Anything not marked canon there is brainstorm. The game's lines live in this repo; when canon changes, flag that they may need to follow.
 - Memory: a Project's or coordinator's memory holds only pointers and notes about that account's own tools. Anything another account would need (a rule, a decision, a gotcha, how something works) goes in the repo, the same day.

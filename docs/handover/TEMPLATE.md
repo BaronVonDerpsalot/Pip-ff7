@@ -13,6 +13,9 @@ Baton — <agent>, account <letter>, thread "<thread title>", <date time UTC>
 Done
 - <what, with proof: PR link or commit, what you ran and saw>
 
+Recipes: docs/recipes/INDEX.md (find the one for this work); staged work: docs/recipes/staged-build.md
+Stage: <MVP | test | polish | n/a>  Polish issue: <THE-n, label polish-due | n/a>
+
 Left (in order)
 1. <step> — next action: <exact command, file or tool call>
 2. ...

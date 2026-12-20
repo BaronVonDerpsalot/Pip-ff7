@@ -25,7 +25,7 @@ Whoever plans or coordinates (each account's claude.ai Project, coordinator or C
 0. Run `/pickup` (`.claude/skills/pickup/SKILL.md`; in a claude.ai Project, follow it by hand): what's in flight, this account's Handoff inbox and whether its instructions are current. Again whenever the user hops accounts.
 1. `docs/BRIEF.md`: what the game is and what the slice is.
 2. The board (link in the README): what is active and who owns what.
-3. The recipe in `docs/recipes/` for whatever you are about to touch.
+3. The recipe for whatever you are about to touch: find it in `docs/recipes/INDEX.md` ("when you are about to..."). Work over one session follows `docs/recipes/staged-build.md`: MVP, the user tests, then a polish issue labelled `polish-due`, which the MVP thread must create.
 4. `docs/ONBOARDING.md`: PC and cloud setup, money rules, model policy, access to set up. Skim it if you are new here.
 
 ## One home per fact

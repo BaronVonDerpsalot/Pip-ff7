@@ -1,11 +1,22 @@
 # Recipe: build a feature in three stages (MVP, test, polish)
 
-The standard way to build anything bigger than one session: a set piece, a new quest kind, a cinematic, a shop. It
-is a container recipe: it says how the work is cut and handed over, and points to the recipes that do each part.
+The standard way to build anything bigger than one session: a set piece, a minigame, a quest, a cinematic, an NPC or
+cast, a shop, a tool. It is a container recipe: it says how the work is cut and handed over, and points to the recipes that do each part.
 Agreed with the user, 2026-12-20 (see `docs/plans/recipe-candidates.md`, section 5).
 
 **MVP thread, then the user tests and gives feedback, then a polish thread.** Each stage is its own thread and its
 own Linear issue, so a stage can be picked up by any account from the issue alone.
+
+## Different tools, same three stages
+The recipe never changes; only the tools do (the user, 2026-12-20: "MVP, test, polish").
+
+| Kind | MVP uses | Polish adds | Recipe it calls |
+|---|---|---|---|
+| Minigame / set piece | engine, placeholder prop and clips | Meshy models, real animation, sound, feel | `minigame-spots.md`, course engine |
+| Cinematic | script with placeholder characters and camera marks; screenshots of the characters in place | those screenshots as reference images for FLUX, timing, sound, a tracked shot if it earns one | `cutscenes.md`, `cinematics-tracked.md` |
+| Quest | words, flags, pickups, probe | music swell, toasts, per-pickup lines | `quests.md` |
+| NPC or cast | skin, routine, story id | voice-sheet pass, barks, repaint | `npc-routines.md`, `world-filler.md` |
+| Shop / system | data format and one working example | UI, tuning, saves | its own new recipe |
 
 ## Stage 1: MVP thread (Sonnet)
 Goal: the whole loop works end to end, ugly. Placeholder clips, props and sounds are fine; a missing piece is not.
@@ -18,6 +29,8 @@ Goal: the whole loop works end to end, ugly. Placeholder clips, props and sounds
   3. what the user should try, as steps ("start the race at Barrow Start, finish it, lose it");
   4. cost or frame-time measured, if it matters.
 - Do not set the issue Done. The issue's Owner label goes to User for stage 2.
+- **Before you end the thread, create the polish issue** (see "Enforcement" below). An MVP with no polish issue is
+  not finished.
 
 ## Stage 2: the user tests, confirms and gives feedback
 Short and by feel. Nobody builds here.
@@ -42,6 +55,22 @@ Goal: the user's list, in order, then a finished look.
 - The baton comment on each issue (edited in place) holds: state, probe command, gaps list, what is next. Stage 3
   starts by reading stage 1's baton and the stage 2 comments, nothing else.
 - Claim, sign and merge as in CLAUDE.md. The claim comment names the stage.
+
+## Enforcement: polish cannot be forgotten
+The user forgets to start polish threads and ends up with many unpolished things (2026-12-20). So the board does the
+remembering.
+1. **The MVP thread creates the polish issue itself, before it ends**, in Backlog, titled `<feature>: polish`, with
+   the label `polish-due`, linked to the MVP issue, whose baton's known-gaps list is copied into it. Its description
+   says the kind and the tools (the table above). The MVP issue is not Done until this exists.
+2. **`polish-due` stays on until polish is Done.** Removing it is the last act of stage 3.
+3. **Polish debt is counted:** `/pickup` lists every open `polish-due` issue with its age under "Needs you", and
+   wind-down reports the count. A polish-due issue older than 7 days is named first.
+4. **A cap stops the pile growing.** Proposed (the user may change it): no new MVP of a kind while 2 polish-due
+   issues of that kind are open, and no new MVP of any kind while 5 polish-due issues are open. At the cap, the
+   thread says so and offers to start a polish thread instead. The user can waive the cap in words for one piece of
+   work, and that is a DECISIONS line.
+5. Small polish may be taken with the next MVP of the same kind, by the user's say-so; the issue is then closed with
+   a pointer to where it went.
 
 ## How it nests the other recipes
 Stage 1 and 3 call the recipe for the thing being built; this recipe only schedules them.

@@ -22,6 +22,11 @@ Your account letter is in your instructions' local line (A, B or C).
 - **Owner User:** anything waiting on the user, listed under "Needs you".
 - **Latest roll-up:** `get_status_updates` on the Pip FF7 project; the newest wind-down roll-up is the best summary of where the last session stopped.
 
+## 3b. Polish debt
+`list_issues` with `team: "THE"`, `label: "polish-due"`, open states. List each with its age and its kind; name any
+older than 7 days first, and say if the cap in `docs/recipes/staged-build.md` ("Enforcement") is reached. Also
+remind yourself: before building anything over one session, read `docs/recipes/INDEX.md` and `staged-build.md`.
+
 ## 4. Artifacts this account owns
 For each artifact whose home is this account (`recipes/board-and-tools.md`, "Artifacts"), compare its live version date with the last main commit that touched its source. If main is newer, republish it now (CLAUDE.md, "Commits").
 
@@ -32,7 +37,7 @@ Docs-only and tools-only PRs from the script's list get merged now under CLAUDE.
 
 ## 6. The brief
 One short message, in this order, nothing else:
-1. **Needs you:** instructions out of date, Owner User issues, open decisions from the roll-up.
+1. **Needs you:** instructions out of date, Owner User issues, open decisions from the roll-up, **polish debt** (count, oldest, cap reached or not).
 2. **In flight:** each In Progress issue with its baton's "next step", one line each.
 3. **Inbox:** Handoff items for this account and what you'll do with each.
 4. **Merged or republished just now:** from steps 4 and 5.

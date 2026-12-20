@@ -1,0 +1,29 @@
+# Recipe index: when you are about to...
+
+Find the recipe at the moment you need it. Read the page before starting; if a recipe is missing for what you are
+about to do, say so and write one when you finish (`/reflect`). Anything over one session: also `staged-build.md`.
+
+| When you are about to... | Read |
+|---|---|
+| build any feature over one session (minigame, quest, cinematic, NPC, shop) | `staged-build.md` (MVP, user test, polish) |
+| add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
+| write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
+| write barks, signs, lore books, filler text | `world-filler.md` |
+| add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md` |
+| make villagers walk, chat or follow a day | `npc-routines.md`, `npc-wander.md` |
+| change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
+| add a foe, group, fart, item or move in battle | `battle-data.md` |
+| add an item or reward | `quests.md` ("Pickups, counters and rewards"), `lines/menu.cfg` |
+| build or dress a 3D district, houses, props | `scene-builder-3d.md`, `lantern-market-3d.md`, `house-models.md`, `blockout.md` |
+| paint a screen, make Pip hide behind things | `painting-from-blockout.md`, `blockout-to-screen.md`, `screens-layering.md`, `/occlusion` |
+| add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
+| use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
+| build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
+| run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
+| save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
+| use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
+| sound, stems, music | `music.md`, `stems.md` |
+| a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
+| a shop | planned, design call first: `docs/plans/recipe-candidates.md` |
+
+Add a row when you add a recipe. `/pickup` and `docs/handover/TEMPLATE.md` point here.
