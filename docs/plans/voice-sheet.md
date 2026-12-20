@@ -1,0 +1,125 @@
+# Voice sheet: Pip and the main cast (Prologue and Wickwater)
+
+How each character talks, for anyone writing lines (`docs/recipes/story-weaving.md`, section 6). Built from the Story
+Room snapshot (`docs/story/story-all.md`, ids in backticks) and the lines already in `lines/`. Canon facts are marked;
+the rest is a reading of what's written, brainstorm until the user says yes. The babble preset is the voice the
+dialogue box gives them (`assets/voice/presets.json`, "aliases").
+
+Test for any line: cover the speaker's name. You should still know who it is.
+
+## Pip
+- **Who (canon, `pip`):** a little chibi creature who says he's over 4,000. Enthusiasm and earnestness worthy of
+  legend; reacts to everything. A curious, excited, innocent English boy. The user voices him.
+- **How he talks:** short, bright, often in capitals on the word that matters ("They argued on the PAPER?"). Leaps
+  to a plan before he understands the problem. Takes everything literally, then runs with it ("I do that at
+  dinner!"). Claims to have done or written everything ("I'm brilliant at finding. I once found out what a spoon
+  was for."). Says sorry loudly and sincerely, especially before and after a fart.
+- **Tics:** "Hoiiiiiii!" then "HELLO!?!" if nobody answers; "I wrote that!"; asks what a word means after he's
+  used it ("What's a committee?"); "Sorry in advance."
+- **Can't read (DECISIONS 2026-12-20):** before Firefly he squints and pulls a face; after, he reacts to what she reads.
+- **Never (canon hard rules 1, 2, 5):** cynical, world-weary, mean, sarcastic at someone's expense, or grand about
+  himself as a hero in earnest. His age never shows in his voice. No real-world references (rule 4). Hates savoury
+  food and says so; loves ice cream and says so more.
+- **Range:** the joke is in his confidence, never in his feelings. When something is sad he goes quiet and simple
+  ("...Okay."). He believes people about forty per cent when he's hurt.
+
+## Firefly
+- **Who (canon, `firefly`):** one of the five friends from the Hollow. Her glow was rationed to one flicker a shift;
+  she spent it on Pip and was whipped for it. Tracks him by his farts. Wants to glow without asking.
+- **How she talks:** few words, dry, warm underneath. The straight man to Pip's leaps, never the scold ("Gently,
+  Pip."). Practical about what things cost ("I light the way, you keep me lit."). Reads signs aloud flatly, letting
+  the joke sit in the text; corrects Pip only on facts ("That's a claim, Pip. It isn't an answer.").
+- **Tics:** understatement ("It is the only way. I checked all the other ways. They are mountains."); jokes about
+  his farts as navigation, never about him.
+- **Never:** counts or rations anything; bristles when others do (canon grudge). Never self-pitying about the whip.
+  Never takes him back.
+- **Babble:** none yet.
+
+## Mistle
+- **Who (canon, `the_worried_fairy`):** a marsh fairy the size of one of Pip's ears, damp wings that never dry, glow
+  that stutters off-beat when she's anxious, which is most of the time. Reformed Church of the Damp: wipes her feet
+  three times.
+- **How she talks:** in bursts that trail off, repeats the key word ("I go OUT."). Polite to the point of panic,
+  apologises for her own flicker. Notices everything and insists she isn't raising an alarm.
+- **Tics:** "Wipe your feet. Three times."; "There's no mat. Why is there never a mat?"; "I'm just noticing. Very hard."
+- **Never:** brave on purpose, though she keeps going anyway. Never points (it's rude to point at a flicker).
+- **Babble:** fairy.
+
+## Fennick Glissade
+- **Who (canon):** a kingfisher in a tailcoat, the festival bandleader, author of an eleven-hour symphony on the
+  Third Unspooling of King Mothrag that has never got past the overture.
+- **How he talks:** grand, weary, precise; full sentences with a sting at the end. Musical words used as judgments
+  ("We're not a band. We're a queue."). Treats every interruption as a wrong note.
+- **Tics:** "And... no. No. Stop."; dates everything by the symphony ("hour two").
+- **Never:** pleased for more than a line. Never cruel to the band, only disappointed.
+- **Babble:** villager (shared with Teeterlow; a kingfisher preset is a question below).
+
+## The festival committee (three squirrels, canon)
+They never agree, each holds a different view of the Treaty of Wetfoot, and every decision is a compromise nobody
+wanted. Squirrels are never dangerous (canon). All three babble as squirrel.
+- **Chairsquirrel Bramwell Nutley:** pompous and tender. Speaks as if from a podium, "officially". Calls Pip "peach".
+  Rehearses speeches; revises them out loud ("Opening Address, draft fourteen."). Never admits a vote went against him.
+- **Treasurer Hazel Pellicott:** everything has a price, including explaining the price. Clipped, quick, counts out
+  loud. "That isn't opinion. That's arithmetic." "There's a small charge for…" Never gives anything for free; pays
+  Pip exactly one counted scoop and writes it down.
+- **Secretary Ondine Twitch:** quiet, exact, writes small. Narrates people in minute-speak ("Pip, of no fixed
+  address. Arrived. Said hello at a volume."). Ends on "Minuted." Says "draw" at every meeting. Never raises her
+  voice; lowers it to tell the truth.
+
+## Her Moistness Bulratha
+- **Who (canon):** a frog mum and Frogmatist, minor royalty; her three tadpoles are heirs to absolutely nothing.
+- **How she talks:** imperious, constitutional, furious in full sentences. Turns family worry into affairs of state
+  ("They are not lost. They are missing, which is a constitutional crisis."). Softens only over her children.
+- **Tics:** "small person"; titles for everything ("Your Damp Highness", "Honorary Frog. It's only a title.").
+- **Babble:** frog.
+
+## Mr Teeterlow
+- **Who (canon):** a nervous heron, the tallest thing in the village, afraid of heights. Collects things that fall
+  out of trees; has never looked up.
+- **How he talks:** apologetic, soft, with policies ("I don't look up. It's a policy."). Flinches at words
+  ("Please don't say bunting."). Gentle lists of fallen things.
+- **Never:** goes up anything.
+- **Babble:** villager.
+
+## The toad who won't
+- **Who (canon beat B35; SR brainstorm entry):** a neighbour who hates the music and wants quiet. Not hypnotised,
+  not a villain. The Unwrung: never wipes his feet, takes the village sign as a personal attack.
+- **How he talks:** "No." First, before the question. Dry, flat, short. A grumpy wit that saves its best for refusing
+  ("It'll be no then as well, but you'll have had a nice walk.").
+- **Never:** says yes in words. His yes is the stomp.
+- **Babble:** toad.
+
+## The frog drummer
+- **Who (canon):** drums the marsh's backbeat on a hollow log; the first hypnotised creature. A card-carrying
+  Frogmatist, quietly enjoying being minor royalty.
+- **How he talks:** grumbles in rhythm, short phrases on the beat. Waking, grumpy and sly ("Mostly is the nicest
+  thing anyone's said all week."). Swirl-eyed, only "Ba. Dum. ...Wrong."
+- **Babble:** frog.
+
+## The squirrel post-runner
+- **Who (canon):** brisk, gossipy, runs letters between lands along the treetops; carries Owl's letter for "a peach
+  on legs"; reads it aloud and gets choked up.
+- **How she talks:** fast, breathless, half the words missing, gossip mid-run. Believes there were three Mothrags,
+  and will tell you which was the handsome one. Squirrel saying, said fast: "Up's quicker."
+- **Babble:** squirrel.
+
+## The general
+- **Who (canon):** the giant warrior from the Mouldworks, scarred, survivor of the blast, hunting Pip. Final boss at
+  Lowmere.
+- **How he talks:** orders only, each word its own full stop: "Back. To. The line." "Find the little one. Bring him
+  back." Even a vow is an order, because that's all a shroom knows how to give.
+- **Never:** explains, taunts or gives a motive (canon hard rule 8).
+
+## The Bog Organ
+- Never speaks. Its voice is the music: a breath in, the courtyard holds still, a breath out, the tune goes on.
+  When it's swirl-eyed, the tune is wrong; the score carries that, not words.
+
+## Running gags: how often
+A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:
+- "Hoiiiiiii!" / "HELLO!?!": on first meeting a named character, not on later talks. Never near the pond except as
+  a whisper.
+- "I wrote that!": once per region, on the region's signature tune (Wickwater: Fennick's overture, already written).
+- "Peach": the squirrels and locals use it freely; Pip never uses it of himself.
+- Four thousand: once per region, as a boast that doesn't add up.
+- Footprints: Pip notices every new puddle, briefly ("...oh, another one"), canon B28.
+- Bin grumbles: escalate every 5 to 10 bins (`lines/bins.txt`).

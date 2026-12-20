@@ -2,6 +2,7 @@
 
 `lines/story.txt` is the only place that says what comes before what in the story. Code: `scripts/story_spine.gd`
 (`StorySpine`). Decision: DECISIONS 2026-12-20 (THE-213). The format is explained at the top of the file.
+What goes in each chapter, and how quests, cinematics and barks share the story's weight: `story-weaving.md`.
 
 ## How it works
 - A **chapter** is a block in `lines/story.txt`. Chapters open in file order: one opens when the one before it is done
