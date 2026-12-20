@@ -43,3 +43,9 @@ Conversations, cutscenes and quests play here from the lines files: `story-3d.md
 ## Round 5: pop-in (19 Dec)
 - Whole models popped in because chunks loaded only within 60 m of a square's edge while the camera sees 400 m. Now LOAD_DIST 110 m, UNLOAD_DIST 145 m (district_3d.gd; `load_dist`/`unload_dist` vars).
 - `--residency` (headless, Lantern Market or Wickwater) builds everything in range at 60, 100, 130, 160 and 200 m from the busiest spot and prints chunks, nodes, static memory and build time. Lantern Market is 13 chunks, about 2.8k nodes in all; Wickwater at the busiest spot is 18 chunks at 60 m, 31 at 100, 36 at 130, 42 at 160 (1.7k, 3.7k, 4.3k and 6.2k nodes). Headless can't measure triangles or draw calls: judge those with `--fps` on the PC.
+
+## Frame rate (19 Dec)
+- Compare settings inside one run: `res://scratch/fps/fps_parts.tscn -- --map=wickwater --only=none,all --shots=<dir>` (fixed viewpoints, vsync off). Separate walking runs of the same setting differed by up to 2x on the PC, so don't trust a single one.
+- Ink lines stop at 45 m (`FAR_INK_M`), and on Low and Medium so do small things at `Quality.prop_distance`. Buildings always draw to the full load distance.
+- The atmosphere's animated sky redrew the reflection map every frame (about 1 ms); it is now incremental.
+- The atmosphere's gradient-fog quad paints the pre-transparent screen copy, so it hides `Label3D` text and door beams. Not fixed yet.
