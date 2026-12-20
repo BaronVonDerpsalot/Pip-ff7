@@ -261,5 +261,5 @@ The five from outside Wickwater, linked to their own regions:
 ## Questions for the user
 1. **LoRA:** the trial paints the stack (Ghibli-Art 0.6 + Ghibsky 0.6) against Ghibli-Art 1.0 alone, because Ghibsky may add ground and sky to lone objects. Run both, or only the stack?
 2. **Painterly versus Meshy:** painterly brushwork but even light (this file's shell), with the flat cel wording as fallback if it bakes badly. Happy with that order?
-3. **Run the trial** (about 0.55 USD of pod time and 45 to 90 Meshy credits)?
+3. **Picked (2026-12-20):** run the trial.
 4. **Tier 1 first after the trial:** the 48 tier-1 props, batched in one pod session and one Meshy batch?
