@@ -73,7 +73,12 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 		elif not cur.is_empty() and line.find(":") > 0:
 			var key := line.get_slice(":", 0).strip_edges()
 			var val := line.substr(line.find(":") + 1).strip_edges()
-			if key == "case":
+			if key == "on_set":
+				# "on_set: <flag> | count:<counter> | item:<id>[:n] | pebbles:<n>": effects the first time a talk sets <flag>
+				if not cur.has("on_sets"):
+					cur["on_sets"] = []
+				(cur["on_sets"] as Array).append(val)
+			elif key == "case":
 				# "case: <check> [+ <check>] | <conversation> [file] [| <flag>]", kept in order: the first that passes plays
 				if not cur.has("cases"):
 					cur["cases"] = []
@@ -140,8 +145,32 @@ func talk(id: String) -> void:
 		await box.finished
 	GameState.set_npc_flag(id, "talked", int(GameState.get_npc_flag(id, "talked", 0)) + 1)
 	if flag != "":
+		var first: bool = not GameState.get_flag(flag)
 		GameState.set_flag(flag)
+		if first:
+			apply_on_set(def, flag)
 	_end()
+
+
+## The `on_set` effects of an npc block for `flag`, run the first time a talk sets it: `count:<counter>` adds 1 to an
+## int flag (a quest step checks `flag:<counter>:3`), `item:<id>[:n]` and `pebbles:<n>` are rewards.
+static func apply_on_set(def: Dictionary, flag: String) -> void:
+	for line: String in def.get("on_sets", []):
+		var parts := line.split("|")
+		if parts[0].strip_edges() != flag:
+			continue
+		for i in range(1, parts.size()):
+			var eff := parts[i].strip_edges().split(":")
+			match eff[0]:
+				"count":
+					GameState.set_flag(eff[1], int(GameState.get_flag(eff[1], 0)) + 1)
+				"item":
+					Inventory.ensure_started()
+					GameState.add_item(eff[1], int(eff[2]) if eff.size() > 2 else 1)
+				"pebbles":
+					GameState.pebbles += int(eff[1])
+				_:
+					push_warning("story npc %s: unknown on_set effect '%s'" % [def.get("id", "?"), parts[i]])
 
 
 ## Pip searches a rubbish bin (BinSearch): his grumble when one is due, then what he found. Words: lines/bins.txt.

@@ -2483,6 +2483,19 @@
 						-8.72
 					],
 					"yaw": 152.14
+				},
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/spawnbury.png",
+					"at": [
+						1.27,
+						2.72
+					],
+					"yaw": 135.0,
+					"h": 0.5,
+					"block": 0.3,
+					"story": "tadpole_1"
 				}
 			]
 		},
@@ -2607,6 +2620,19 @@
 						7.86
 					],
 					"yaw": 262.17
+				},
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/spawnbury.png",
+					"at": [
+						-1.75,
+						-1.39
+					],
+					"yaw": 25.0,
+					"h": 0.5,
+					"block": 0.3,
+					"story": "tadpole_2"
 				}
 			]
 		},
@@ -2731,6 +2757,19 @@
 						-3.92
 					],
 					"yaw": 75.31
+				},
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/spawnbury.png",
+					"at": [
+						-1.99,
+						-0.73
+					],
+					"yaw": -110.0,
+					"h": 0.5,
+					"block": 0.3,
+					"story": "tadpole_3"
 				}
 			]
 		},

@@ -52,3 +52,13 @@ step twitch | flag:treaty_twitch | Ask Secretary Twitch, on the Hall Steps, who 
 step stone | flag:treaty_seen | Read the Treaty Stone in the Treaty Garden.
 step tell | flag:treaty_told | Tell Chairsquirrel Nutley what the stone says.
 done: Nobody won. Everybody wipes. The Chair's address is now about feet, and Pip is on a committee.
+
+== lost_tadpoles
+title: Bulratha's lost tadpoles
+from: her_moistness_bulratha
+area: Reed Row
+starts: flag:tadpoles_asked
+about: Three tadpoles went into the reeds this morning, and Bulratha is furious about it. They hum.
+step find | flag:tadpoles_found:3 | Find the three tadpoles in the reeds. Listen for the humming.
+step return | flag:tadpoles_returned | Tell Bulratha, on her doorstep, that they are safe.
+done: Pip is an Honorary Frog. It is only a title.

@@ -170,6 +170,57 @@
 				"crowd_h1_light_watchers"
 			]
 		},
+		"Reed Row:c1": {
+			"place": [
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/spawnbury.png",
+					"at": [
+						3.0,
+						0.0
+					],
+					"yaw": 200,
+					"h": 0.5,
+					"block": 0.3,
+					"story": "tadpole_1"
+				}
+			]
+		},
+		"Reed Row:c2": {
+			"place": [
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/spawnbury.png",
+					"at": [
+						-2.0,
+						1.0
+					],
+					"yaw": 90,
+					"h": 0.5,
+					"block": 0.3,
+					"story": "tadpole_2"
+				}
+			]
+		},
+		"Reed Row:c3": {
+			"place": [
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/spawnbury.png",
+					"at": [
+						-1.5,
+						1.5
+					],
+					"yaw": -45,
+					"h": 0.5,
+					"block": 0.3,
+					"story": "tadpole_3"
+				}
+			]
+		},
 		"Reed Row:a1": {
 			"place": [
 				{
