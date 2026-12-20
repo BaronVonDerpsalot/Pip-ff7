@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/screen_exit.gd" id="8_exit"]
 [ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
 [ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
+[ext_resource type="PackedScene" path="res://scenes/creature.tscn" id="creature_scene"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_1.png" id="auto_grassy_bank_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_2.png" id="auto_grassy_bank_2"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_3.png" id="auto_grassy_bank_3"]
@@ -46,6 +47,30 @@ y_sort_enabled = true
 
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
 position = Vector2(612, 941)
+
+[node name="FrogDrummer" parent="World" instance=ExtResource("creature_scene")]
+position = Vector2(1262, 832)
+height_factor = 0.95
+conversation = "frog_hypnotised"
+conversation_waking = "frog_wakes"
+conversation_awake = "frog_awake"
+lines_file = "res://lines/prologue.txt"
+npc_id = "frog_drummer"
+hypnotised = true
+guards = NodePath("../../Exits/top_85")
+aside_at = Vector2(1420, 790)
+block_radius = 0.9
+creature = "frog"
+skin = "res://assets/creatures/frog/skins/croaksworth.png"
+
+[node name="Mistle" parent="World" instance=ExtResource("creature_scene")]
+position = Vector2(1130, 790)
+height_factor = 0.6
+conversation = ""
+conversation_awake = ""
+npc_id = "mistle"
+block_radius = 0.0
+creature = "mistle"
 
 [node name="Overhead" type="Node2D" parent="."]
 metadata/layered = true
@@ -185,3 +210,10 @@ facing = Vector2(0, 1)
 [node name="ShaderLab" type="Node2D" parent="."]
 script = ExtResource("fx_script")
 time_of_day = 0.0
+
+[node name="DepthOcc_FrogDrummer" type="Sprite2D" parent="Overhead"]
+centered = false
+script = ExtResource("depth_occ")
+target = NodePath("World/FrogDrummer")
+frame_half_width = 200.0
+frame_above_feet = 300.0

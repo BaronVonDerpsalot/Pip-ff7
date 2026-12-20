@@ -3,7 +3,7 @@
   "gates_default": "open",
   "cast": [
     {"id": "mistle", "name": "Mistle", "kind": "npc", "at": ["Lantern Market:d1", "Steam Baths:c1"]},
-    {"id": "swirl_eyed_frog_drummer", "name": "Swirl-eyed frog drummer", "kind": "hypnotised", "at": ["Bandstand Green:a2"]},
+    {"id": "frog_drummer", "name": "Frog drummer (woken in the Prologue, joins the band)", "kind": "npc", "at": ["Bandstand Green:a2"]},
     {"id": "her_moistness_bulratha", "name": "Her Moistness Bulratha", "kind": "npc", "at": ["Reed Row:a1", "Reed Row:a2"]},
     {"id": "toad_who_wont", "name": "The grumpy toad", "kind": "npc", "at": ["Reed Row:b1", "Reed Row:b2"]},
     {"id": "fennick_glissade", "name": "Fennick Glissade", "kind": "npc", "at": ["Bandstand Green:a1", "Bandstand Green:c"]},
@@ -32,8 +32,6 @@
       {"id": "say_no", "at": "Reed Row:b2", "check": "talked:toad_who_wont"}]},
     {"id": "wake_visitors", "title": "Wake the swirl-eyed visitors", "giver": "mistle", "steps": [
       {"id": "wake", "at": ["Steam Baths:b2", "Steam Baths:c2", "Steam Baths:c1"], "check": "wake_all:Visitors", "sets": ["visitors_woken"]}]},
-    {"id": "fairy_and_frog", "title": "The fairy and the frog", "giver": "mistle", "steps": [
-      {"id": "wake_drummer", "at": "Bandstand Green:a2", "check": "woken:swirl_eyed_frog_drummer", "sets": ["drummer_woken"]}]},
     {"id": "ice_cream_rain", "title": "Ice cream rain", "giver": "market_stallholders", "steps": [
       {"id": "count", "at": "Lantern Market:b1", "check": "flag:tub_counted"}]},
     {"id": "barrow_race", "title": "Festival barrow race", "steps": [
