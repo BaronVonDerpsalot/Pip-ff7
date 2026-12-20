@@ -63,8 +63,8 @@ var cc0_props := false
 ## Reed Row's filler houses built from the free Quaternius kit instead of the Meshy houses (flag `--freehouses`, or the
 ## scene wickwater_3d_free_houses.tscn). Only squares and streets whose id starts with one of `free_house_prefixes`. THE-218.
 var free_houses := false
-## Districts rolled out so far, one chunk each (THE-218): Reed Row, then Steam Baths, Bandstand Green. `--freehouses=RR.,SB.` picks others.
-var free_house_prefixes: Array[String] = ["RR.", "SB.", "BG."]
+## Districts rolled out so far, one chunk each (THE-218): Reed Row, then Steam Baths, Bandstand Green, Committee Hall. `--freehouses=RR.,SB.` picks others.
+var free_house_prefixes: Array[String] = ["RR.", "SB.", "BG.", "CH."]
 const KitHouseScript := preload("res://scripts/kit_house.gd")
 ## Christmas fairy lights strung between the lamps, shown only at night (scripts/fairy_lights.gd). `--no-fairy` turns
 ## them off for a run; the debug menu has the rest.
