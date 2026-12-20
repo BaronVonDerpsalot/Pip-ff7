@@ -23,8 +23,10 @@ const RUN_SPEED := 3.0 * 1.15
 const START_SPEED_SCALE := 2.0
 ## How close Pip must stand to a minigame host to play it.
 const SPOT_RANGE := 3.2
-const LOAD_DIST := 60.0
-const UNLOAD_DIST := 85.0
+const LOAD_DIST := 110.0
+const UNLOAD_DIST := 145.0
+var load_dist := LOAD_DIST
+var unload_dist := UNLOAD_DIST
 const SLICE_MS := 3.5
 const BARKS_PATH := "res://data/lantern_market/barks.json"
 const H := "res://assets/houses/wickwater/"
@@ -105,6 +107,7 @@ var _auto_dir := Vector2.ZERO  # probes drive Pip with this instead of the input
 var _auto := false
 var _cam_follow := true
 var _leaving := false
+var _routines: NpcRoutines  # villagers' daily routines (lines/routines.txt, docs/recipes/npc-routines.md)
 var _story: Story3D  # conversations, cutscenes and quests from the lines files (THE-197, docs/recipes/story-3d.md)
 ## Probes hold the streaming still (nothing loads or unloads by distance) while they build everything at once.
 var stream_frozen := false
@@ -156,6 +159,8 @@ func _ready() -> void:
 	_story = Story3D.new()
 	add_child(_story)
 	_story.setup(self)
+	_routines = NpcRoutines.new()
+	_routines.setup(self)
 	_build_hud()
 	_apply_light(_light_name)
 	_update_stream(true)
@@ -401,10 +406,17 @@ func _build_static_ground() -> void:
 		_build_terrain_tiles(grass)
 	var cliff := _mat(3, DIRT_A, DIRT_B)
 	var lane := _mat(3, DIRT_A, DIRT_B)
+	var mesa_entries: Array[Dictionary] = []
+	for k in _raised.size():
+		if _raised[k].has("c"):
+			mesa_entries.append({"key": str(k), "kind": 0, "pts": [_raised[k]["c"]], "rad": float(_raised[k]["r"])})
+	var mesa_levels := _colour_levels(mesa_entries)
+	var rz_i := -1
 	for rz: Dictionary in _raised:
+		rz_i += 1
 		if rz.has("c"):
 			var c: Vector2 = rz["c"]
-			var y := float(rz["y"])
+			var y := float(rz["y"]) + LEVEL_STEP * int(mesa_levels[str(rz_i)])
 			var side := _cyl(float(rz["r"]) * 2.0, y + 1.0, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
 			side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.06, c.y), null, false, 40)
@@ -683,11 +695,13 @@ func _update_stream(force := false) -> void:
 		var d := _def_dist(def, pp)
 		var ch: Dictionary = _chunks.get(id, {})
 		var st: String = ch.get("state", "none")
-		if st == "none" and d < LOAD_DIST:
+		# meadow cells (trees, rocks) are cheap and only matter near Pip: they load closer than houses do
+		var kmul := 0.5 if def["kind"] == "meadow" else 1.0
+		if st == "none" and d < load_dist * Quality.stream_mul() * kmul:
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > UNLOAD_DIST:
+		elif (st == "ready") and d > unload_dist * Quality.stream_mul() * kmul:
 			_unload(id)
 	_queue.sort_custom(func(a: String, b: String) -> bool: return _def_dist(_chunks[a]["def"], pp) < _def_dist(_chunks[b]["def"], pp))
 	if not _building and not _queue.is_empty():
@@ -839,6 +853,11 @@ func _count_nodes(n: Node) -> int:
 # --- Chunk contents -------------------------------------------------------------------------------------------
 
 var _chunk_npc_list: Array = []
+var _wander_for_story: Dictionary = {}   # the creature _place just made, for _story_spot to register as a wanderer
+## Wandering people (npc_wander.gd): how far a crowd member or a story person strolls from their spot, in metres.
+const STROLL_RADIUS := 2.4
+const STORY_STROLL_RADIUS := 0.9
+var npc_wander := NpcWander.new()   # the debug menu's "NPCs wander" row switches `npc_wander.enabled`
 var _chunk_marker_list: Array = []
 var _chunk_spot_list: Array = []
 
@@ -857,7 +876,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 		var c: Vector2 = def["c"]
 		var r: float = def["r"]
 		if not sloped:
-			steps.append(func() -> void: _square_ground(c, r, sq))
+			steps.append(func() -> void: _square_ground(c, r, sq, _ground_level(id)))
 		var dirs := _exit_angles(id)
 		var ring: String = sq.get("ring", "houses")
 		# ring of houses (or trees, or houses and fences) just outside the walkable disc, skipping where streets leave
@@ -918,7 +937,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 		var b: Vector2 = def["b"]
 		var lane: bool = st.get("lane", false)
 		if not sloped:
-			steps.append(func() -> void: _street_ground(a, b, lane))
+			steps.append(func() -> void: _street_ground(a, b, lane, _ground_level(id)))
 		elif maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX:
 			var sya := float(st["ya"])
 			var syb := float(st["yb"])
@@ -992,31 +1011,89 @@ func _exit_angles(id: String) -> Array[float]:
 	return out
 
 
-func _square_ground(c: Vector2, r: float, sq: Dictionary) -> void:
+## Flat ground is stacked in bands, and within a band every piece that touches another gets its own level, a few
+## millimetres apart (LEVEL_STEP): two surfaces at one height flicker (z-fighting; the radial stripes where a street
+## met a square's paving). _ground_level(id) is that level for a square or street chunk; the probe is _ground_overlaps.
+const LEVEL_STEP := 0.003
+var _levels := {}
+
+
+func _ground_level(id: String) -> int:
+	if _levels.is_empty():
+		var entries: Array[Dictionary] = []
+		for def in _defs():
+			if def["kind"] == "meadow":
+				continue
+			if def["kind"] == "square":
+				entries.append({"key": String(def["id"]), "kind": 0, "pts": [def["c"]], "rad": float(def["r"]) + 2.5})
+			else:
+				var a: Vector2 = def["a"]
+				var b: Vector2 = def["b"]
+				var pts: Array = []
+				var n := maxi(int(ceil(a.distance_to(b) / 3.0)), 1)
+				for i in n + 1:
+					pts.append(a.lerp(b, float(i) / n))
+				entries.append({"key": String(def["id"]), "kind": 1, "pts": pts, "rad": street_half + 3.5})
+		_levels = _colour_levels(entries)
+	return int(_levels.get(id, 0))
+
+
+## Greedy colouring: each entry (key, kind, pts, rad) gets the lowest level none of the earlier touching entries of
+## its kind has. Two entries touch when any two of their points are closer than their radii together.
+func _colour_levels(entries: Array[Dictionary]) -> Dictionary:
+	var out := {}
+	for i in entries.size():
+		var e := entries[i]
+		var used := {}
+		for j in i:
+			var o := entries[j]
+			if o["kind"] != e["kind"]:
+				continue
+			var reach := float(e["rad"]) + float(o["rad"])
+			var touch := false
+			for p: Vector2 in e["pts"]:
+				for q: Vector2 in o["pts"]:
+					if p.distance_squared_to(q) < reach * reach:
+						touch = true
+						break
+				if touch:
+					break
+			if touch:
+				used[int(out[o["key"]])] = true
+		var level := 0
+		while used.has(level):
+			level += 1
+		out[e["key"]] = level
+	return out
+
+
+func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
+	var lift := LEVEL_STEP * level
 	if sq.get("ground", "dirt") == "grass":
-		var g := _cyl(r * 2.0 + 2.0, 0.05, _mat(2, GRASS_B, GRASS_A), Vector3(c.x, -0.02, c.y), null, false, 40)
+		var g := _cyl(r * 2.0 + 2.0, 0.05 + lift, _mat(2, GRASS_B, GRASS_A), Vector3(c.x, -0.02, c.y), null, false, 40)
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
 		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
-	var dirt := _cyl(r * 2.0 + 5.0, 0.06, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.02, c.y), null, false, 48)
+	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.02, c.y), null, false, 48)
 	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var paving_r := r * float(sq.get("paving", 0.5))
 	if paving_r > 0.5:
-		var p := _cyl(paving_r * 2.0, 0.1, _mat(1, Color("bdb29c"), Color("968c7a"), 1.0), Vector3(c.x, 0.0, c.y), null, false, 48)
+		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat(1, Color("bdb29c"), Color("968c7a"), 1.0), Vector3(c.x, 0.0, c.y), null, false, 48)
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _street_ground(a: Vector2, b: Vector2, lane := false) -> void:
+func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
+	var lift := LEVEL_STEP * level
 	var len_ := a.distance_to(b)
 	var mid := (a + b) * 0.5
 	var yaw := rad_to_deg(atan2(-(b - a).y, (b - a).x))
 	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, Color("b3a891"), Color("968b78"))
-	var r := _box(Vector3(len_ + 3.0, 0.1, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
+	var r := _box(Vector3(len_ + 3.0, 0.104 + lift, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
 	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if lane:
 		return
-	var d := _box(Vector3(len_ + 3.0, 0.07, street_half * 2.0 + 4.0), _mat(3, DIRT_A, DIRT_B), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
+	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat(3, DIRT_A, DIRT_B), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -1122,7 +1199,7 @@ func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float) -> v
 var _dressing_count := 0
 
 
-func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "") -> void:
+func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "", sq_id := "") -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y))
 	var pos := Vector3(p.x, 0, p.y)
@@ -1136,9 +1213,9 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	if cc0_props:
 		_cc0_stall(pos, yaw, goods_idx)
 	var behind := pos + rot * Vector3(0, 0, -0.55)
-	_frog(behind, yaw, 1.3, goods_idx)
+	var keeper := _frog(behind, yaw, 1.3, goods_idx)
 	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
-			"stand": pos + rot * Vector3(0, 0, 1.8)})
+			"stand": pos + rot * Vector3(0, 0, 1.8), "node": keeper, "sq": sq_id, "stall": goods_idx})
 	_dressing_count += 3
 	if quest_marker != "":
 		_marker(quest_marker, pos + rot * Vector3(0, 0, 2.4), "quest")
@@ -1149,18 +1226,23 @@ func _frog(pos: Vector3, yaw: float, height: float, skin_idx: int) -> Node3D:
 	return _creature(C + "frog/frog_live.glb", pos, yaw, height, tex, Color.WHITE, 0.024)
 
 
-func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 0) -> void:
+func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 0, slot := -1, sq_id := "") -> void:
 	var pos := Vector3(p.x, 0, p.y)
 	var yaw := rng.randf() * 360.0
+	var body: Node3D
 	match kind:
 		1:
-			_creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
+			body = _creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
 		2:
-			_creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
+			body = _creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
 		_:
-			_frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
-	_blockers.append({"c": p, "r": 0.45})
-	_chunk_npc_list.append({"pos": pos, "bark": bark_id, "who": "villager"})
+			body = _frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
+	var blk := {"c": p, "r": 0.45, "mover": true}
+	_blockers.append(blk)
+	# "node", "blk", "sq" and "slot" let a routine (scripts/npc_routines.gd, docs/recipes/npc-routines.md) find and move this villager
+	var entry := {"pos": pos, "bark": bark_id, "who": "villager", "node": body, "blk": blk, "sq": sq_id, "slot": slot}
+	NpcWander.register(entry, body, blk, STROLL_RADIUS, rng.randi())
+	_chunk_npc_list.append(entry)
 	_dressing_count += 1
 
 
@@ -1395,6 +1477,7 @@ func _cc0_spot(kind: int, at: Vector2, dir: Vector2, yaw: float) -> void:
 
 func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], rng: RandomNumberGenerator) -> void:
 	var sq: Dictionary = def["sq"]
+	var sq_id := String(sq.get("id", ""))
 	var c: Vector2 = def["c"]
 	var r: float = def["r"]
 	var crowd: Array = sq.get("crowd", STREET_CROWD)
@@ -1417,7 +1500,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		var q: String = quests.get(str(i), "")
 		var story_id: String = stories.get(str(i), "")
 		var gi: int = i
-		steps.append(func() -> void: _stall_at(p, c, bark, gi, q, story_id))
+		steps.append(func() -> void: _stall_at(p, c, bark, gi, q, story_id, sq_id))
 	# barrel and crate clusters
 	for i in int(sq.get("barrels", 5 if r >= 15.0 else 2)):
 		var a := rng.randf() * TAU
@@ -1450,7 +1533,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 			kind = 1
 		elif i % 7 == 6:
 			kind = 2
-		steps.append(func() -> void: _stroller(p3, bark2, _rng, kind))
+		var slot_i: int = i
+		steps.append(func() -> void: _stroller(p3, bark2, _rng, kind, slot_i, sq_id))
 	if cc0_props and String(sq.get("name", "")) == "Market Square":
 		_cc0_square(steps, c, r, dirs, rng)
 	var spots_key := String(layout.get("spots_key", ""))
@@ -1497,11 +1581,19 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"creature":
 			var tex: Texture2D = load(C + String(it["skin"])) as Texture2D if it.has("skin") else null
 			var h := float(it.get("h", 1.2))
-			_creature(_place_path(it), pos, yaw, h, tex, Color.WHITE, float(it.get("line", 0.02)))
+			var body := _creature(_place_path(it), pos, yaw, h, tex, Color.WHITE, float(it.get("line", 0.02)))
+			var blk := {}
 			if float(it.get("block", 0.6)) > 0.0:
-				_blockers.append({"c": p, "r": float(it.get("block", 0.6))})
+				blk = {"c": p, "r": float(it.get("block", 0.6))}
+				_blockers.append(blk)
+			# "wander": metres from its spot (0 stays put). Default: a person with a bark or a story strolls a little.
+			var wr := float(it.get("wander", (STORY_STROLL_RADIUS if it.has("story") else STROLL_RADIUS) if (it.has("bark") or it.has("story")) else 0.0))
 			if it.has("bark") and not it.has("story"):
-				_chunk_npc_list.append({"pos": pos, "bark": it["bark"], "who": "villager"})
+				var entry := {"pos": pos, "bark": it["bark"], "who": "villager"}
+				NpcWander.register(entry, body, blk, wr, seed_)
+				_chunk_npc_list.append(entry)
+			elif it.has("story"):
+				_wander_for_story = {"node": body, "blocker": blk, "radius": wr, "seed": seed_}
 		"piece":
 			_piece(_place_path(it), pos, yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
 			if float(it.get("block", 0.0)) > 0.0:
@@ -1541,8 +1633,12 @@ func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
 		reach = maxf(float(size[0]), float(size[1])) * 0.5 + 1.0
 	var to_c := (c - p).normalized() if c.distance_to(p) > 0.1 else Vector2(0, 1)
 	var stand := p + to_c * reach
-	_chunk_npc_list.append({"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
-			"stand": Vector3(stand.x, 0, stand.y), "reach": reach})
+	var entry := {"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
+			"stand": Vector3(stand.x, 0, stand.y), "reach": reach}
+	if not _wander_for_story.is_empty():
+		NpcWander.register(entry, _wander_for_story["node"], _wander_for_story["blocker"], float(_wander_for_story["radius"]), int(_wander_for_story["seed"]))
+		_wander_for_story = {}
+	_chunk_npc_list.append(entry)
 
 
 ## A board blockout shape (block, cyl or roof), drawn as a plain toon shape.
@@ -1762,6 +1858,26 @@ func _free(p: Vector2, from := Vector2.INF) -> bool:
 	return true
 
 
+## Can a wandering NPC stand at p? Open ground, clear of every blocker but its own (with a body's width to spare) and of Pip.
+func _npc_free(p: Vector2, own: Dictionary) -> bool:
+	if not _walkable_ground(p):
+		return false
+	if _pip != null and p.distance_to(Vector2(_pip.position.x, _pip.position.z)) < 1.0:
+		return false
+	for b: Dictionary in _active_blockers:
+		if is_same(b, own):
+			continue
+		var c: Vector2 = b["c"]
+		if b.has("r"):
+			if p.distance_to(c) < float(b["r"]) + 0.4:
+				return false
+		else:
+			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
+			if absf(local.x) < float(b["hx"]) + 0.4 and absf(local.y) < float(b["hz"]) + 0.4:
+				return false
+	return true
+
+
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	if moving:
@@ -1826,6 +1942,9 @@ func _process(delta: float) -> void:
 				break
 	elif _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
 		_leave_interior()
+	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
+			_interior_open or _int_busy or _story.busy or debug_frozen)
+	_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
@@ -1859,6 +1978,52 @@ func _process(delta: float) -> void:
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
 		_cam.look_at(target, Vector3.UP)
 	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
+
+
+## --residency (headless): what the streaming radius costs. For each radius, stand Pip where the most chunks are in range,
+## build them all and print chunks, nodes, static memory and build time.
+func _residency_probe() -> void:
+	var results: Array[String] = []
+	for radius: float in [60.0, 100.0, 130.0, 160.0, 200.0]:
+		stream_frozen = false
+		load_dist = 9999.0
+		unload_dist = 99999.0
+		for id: String in _chunks.keys():
+			_unload(id)
+		_queue.clear()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var base_mem := Performance.get_monitor(Performance.MEMORY_STATIC)
+		var base_nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		var best := Vector2.ZERO
+		var best_n := -1
+		for def in _defs():
+			if def["kind"] != "square":
+				continue
+			var n := 0
+			for d2 in _defs():
+				if _def_dist(d2, def["c"]) < radius:
+					n += 1
+			if n > best_n:
+				best_n = n
+				best = def["c"]
+		load_dist = radius
+		unload_dist = radius + 35.0
+		_pip.position = Vector3(best.x, 0, best.y)
+		var t0 := Time.get_ticks_msec()
+		_update_stream()
+		var want: Array[String] = []
+		for def in _defs():
+			if _def_dist(def, best) < radius:
+				want.append(String(def["id"]))
+		var ok := await _wait_ready(want, 300.0)
+		var ms := Time.get_ticks_msec() - t0
+		var line := "RESIDENCY radius %3.0f m at (%.0f, %.0f): %d chunks %s, %d nodes, +%.0f MB static, %d ms to build all (slices of %.1f ms), longest slice %.1f ms" % [
+				radius, best.x, best.y, want.size(), "ready" if ok else "NOT READY", int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - base_nodes,
+				(Performance.get_monitor(Performance.MEMORY_STATIC) - base_mem) / 1048576.0, ms, SLICE_MS, _fx_max_slice_ms]
+		print(line)
+		results.append(line)
+	get_tree().quit()
 
 
 ## The nearest minigame host within reach, or {}.
@@ -1977,8 +2142,8 @@ func _update_barks() -> void:
 	var bd := 3.8
 	if not _interior_open and not _story.busy:
 		for n: Dictionary in _active_npcs:
-			if n.get("story", "") != "":
-				continue  # a story NPC talks with Talk (Story3D), not with a bark
+			if n.get("story", "") != "" or n.has("inside"):
+				continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing
 			var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
 			if d < bd:
 				bd = d
@@ -2062,9 +2227,169 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_light(names[(names.find(_light_name) + 1) % names.size()])
 
 
+# --- Ground probe (the floor flicker) ------------------------------------------------------------------------
+
+## Flat ground pieces (box or cylinder, 0.2 m thick or less, lying level) that sit at the same height over the same
+## patch of ground: two surfaces at one height fight for the pixel and the floor sparkles (z-fighting). Returns one
+## line per pair. Surfaces closer than TOP_GAP in height count as the same height; MIN_SAMPLES is how many 1 m
+## samples of overlap it takes to report (a corner touching is not a flicker).
+const TOP_GAP := 0.0025
+const MIN_SAMPLES := 2
+
+
+func _ground_pieces() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var gt := mi.global_transform
+		if absf(gt.basis.y.normalized().y) < 0.999:
+			continue
+		var piece := {"mi": mi, "gt": gt, "inv": gt.affine_inverse()}
+		if mi.mesh is BoxMesh:
+			var size := (mi.mesh as BoxMesh).size
+			if size.y > 0.2:
+				continue
+			piece["top"] = gt.origin.y + size.y * 0.5
+			piece["half"] = Vector2(size.x, size.z) * 0.5
+			piece["round"] = false
+		elif mi.mesh is CylinderMesh:
+			var cm := mi.mesh as CylinderMesh
+			if cm.height > 0.2 or not is_equal_approx(cm.top_radius, cm.bottom_radius):
+				continue
+			piece["top"] = gt.origin.y + cm.height * 0.5
+			piece["half"] = Vector2(cm.top_radius, cm.top_radius)
+			piece["round"] = true
+		else:
+			continue
+		out.append(piece)
+	return out
+
+
+func _ground_has(piece: Dictionary, p: Vector2) -> bool:
+	var l: Vector3 = (piece["inv"] as Transform3D) * Vector3(p.x, (piece["gt"] as Transform3D).origin.y, p.y)
+	var half: Vector2 = piece["half"]
+	if piece["round"]:
+		return Vector2(l.x, l.z).length() <= half.x
+	return absf(l.x) <= half.x and absf(l.z) <= half.y
+
+
+func _ground_overlaps() -> Array[String]:
+	var pieces := _ground_pieces()
+	var found: Array[String] = []
+	for i in pieces.size():
+		var a := pieces[i]
+		var ga: Transform3D = a["gt"]
+		var ha: Vector2 = a["half"]
+		for j in range(i + 1, pieces.size()):
+			var b := pieces[j]
+			if absf(float(a["top"]) - float(b["top"])) > TOP_GAP:
+				continue
+			var gb: Transform3D = b["gt"]
+			var hb: Vector2 = b["half"]
+			if Vector2(ga.origin.x - gb.origin.x, ga.origin.z - gb.origin.z).length() > ha.length() + hb.length():
+				continue
+			var n := 0
+			var x := -ha.x + 0.5
+			while x < ha.x:
+				var z := -ha.y + 0.5
+				while z < ha.y:
+					var w := ga * Vector3(x, 0.0, z)
+					var p := Vector2(w.x, w.z)
+					if (not a["round"] or Vector2(x, z).length() <= ha.x) and _ground_has(b, p):
+						n += 1
+					z += 1.0
+				x += 1.0
+			if n >= MIN_SAMPLES:
+				found.append("%s and %s overlap about %d m2 at height %.3f and %.3f near (%.1f, %.1f)" % [
+						_ground_name(a), _ground_name(b), n, float(a["top"]), float(b["top"]), ga.origin.x, ga.origin.z])
+	return found
+
+
+func _ground_name(piece: Dictionary) -> String:
+	var mi := piece["mi"] as MeshInstance3D
+	return "%s %s" % ["disc" if piece["round"] else "slab", mi.name]
+
+
 # --- Probe helpers (the probes themselves are in the subclasses) ---------------------------------------------
 
 var _fails: Array[String] = []
+
+
+## Probe (`-- --wander`): at every square, with Pip standing in the middle, runs two simulated minutes of wandering at 30 steps
+## a second and checks nobody leaves their radius, enters a blocker or the walk area's edge, that story people keep clear of
+## their talking spot, that a held conversation freezes everyone, and prints the cost of one tick.
+func _wander_probe() -> void:
+	print("PROBE NPC wandering")
+	speed_scale = 1.0
+	_cam_follow = false
+	_skip_story_triggers()
+	var total_moving := 0
+	var total_npcs := 0
+	var worst_us := 0.0
+	for id: String in squares:
+		var c: Vector2 = squares[id]["c"]
+		_pip.position = Vector3(c.x, 0, c.y)
+		_update_stream(true)
+		await _wait_ready([id], 120.0)
+		var wanderers: Array = []
+		for n: Dictionary in _active_npcs:
+			if n.has("wander") and Vector2(n["pos"].x, n["pos"].z).distance_to(c) < float(squares[id]["r"]):
+				wanderers.append(n)
+		if wanderers.is_empty():
+			continue
+		# keep Pip out of the crowd: stand him well away, so nobody notices him
+		_pip.position = Vector3(c.x, 0, c.y + 400.0)
+		var pipf := c + Vector2(0, 20.0)   # the position the wander tick is told Pip has: far enough that few notice him
+		var start_pos: Array[Vector2] = []
+		for n: Dictionary in wanderers:
+			start_pos.append(Vector2(n["pos"].x, n["pos"].z))
+		npc_wander.tick(self, wanderers, pipf, 1.0 / 30.0, false)   # first tick registers homes
+		var moved := {}
+		var us_sum := 0.0
+		var ticks := 0
+		for step in 3600:
+			npc_wander.tick(self, wanderers, pipf, 1.0 / 30.0, false)
+			us_sum += npc_wander.update_us
+			ticks += 1
+			if step % 10 != 0:
+				continue
+			for i in wanderers.size():
+				var n: Dictionary = wanderers[i]
+				var w: Dictionary = n["wander"]
+				if not w["ok"]:
+					continue
+				var p := Vector2(n["pos"].x, n["pos"].z)
+				var home: Vector2 = w["home"]
+				_check(p.distance_to(home) <= float(w["radius"]) + 0.3, "%s: %s stays within %.1f m of home (%.2f)" % [id, n.get("who", "?"), w["radius"], p.distance_to(home)])
+				_check(_npc_free(p, w["blocker"]) or p.distance_to(home) < 0.01, "%s: %s at (%.1f, %.1f) is on open ground and clear of every blocker" % [id, n.get("who", "?"), p.x, p.y])
+				if n.has("stand"):
+					_check(p.distance_to(Vector2((n["stand"] as Vector3).x, (n["stand"] as Vector3).z)) > 0.9, "%s: story NPC %s keeps their talking spot clear" % [id, n["story"]])
+				if p.distance_to(start_pos[i]) > 0.3:
+					moved[i] = true
+		total_moving += moved.size()
+		total_npcs += wanderers.size()
+		worst_us = maxf(worst_us, us_sum / maxi(ticks, 1))
+		# a conversation (hold) freezes everyone near Pip
+		_pip.position = Vector3(c.x, 0, c.y)
+		var before: Array[Vector3] = []
+		for n: Dictionary in wanderers:
+			before.append(n["pos"])
+		for _k in 90:
+			npc_wander.tick(self, wanderers, c, 1.0 / 30.0, true)
+		var still := true
+		for i in wanderers.size():
+			if (wanderers[i]["pos"] as Vector3) != before[i]:
+				still = false
+		_check(still, "%s: a held conversation freezes the crowd" % id)
+		print("  %s: %d wanderers, %d strolled in 2 min" % [id, wanderers.size(), moved.size()])
+		_pip.position = Vector3(c.x, 0, c.y)
+	_check(total_npcs > 0 and total_moving > 0, "somebody wanders (%d of %d moved)" % [total_moving, total_npcs])
+	_check(npc_wander.registered > 0, "wanderers registered")
+	print("PROBE one tick costs about %.0f us for the busiest square (headless, software); %d steps refused by the walk area" % [worst_us, npc_wander.refused])
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails.slice(0, 8))])
+	get_tree().quit()
 
 
 func _check(ok: bool, what: String) -> void:

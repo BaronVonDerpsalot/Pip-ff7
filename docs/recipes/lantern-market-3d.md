@@ -39,3 +39,7 @@ How the district test is built and run. Result figures are on the Linear issue, 
 
 ## Story (19 Dec, THE-197)
 Conversations, cutscenes and quests play here from the lines files: `story-3d.md`. Probe: `-- --story`.
+
+## Round 5: pop-in (19 Dec)
+- Whole models popped in because chunks loaded only within 60 m of a square's edge while the camera sees 400 m. Now LOAD_DIST 110 m, UNLOAD_DIST 145 m (district_3d.gd; `load_dist`/`unload_dist` vars).
+- `--residency` (headless, Lantern Market or Wickwater) builds everything in range at 60, 100, 130, 160 and 200 m from the busiest spot and prints chunks, nodes, static memory and build time. Lantern Market is 13 chunks, about 2.8k nodes in all; Wickwater at the busiest spot is 18 chunks at 60 m, 31 at 100, 36 at 130, 42 at 160 (1.7k, 3.7k, 4.3k and 6.2k nodes). Headless can't measure triangles or draw calls: judge those with `--fps` on the PC.

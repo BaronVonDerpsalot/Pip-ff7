@@ -35,6 +35,7 @@ Pip walks where the squares' discs and the streets' capsules are, minus blockers
 - `python3 tools/district3d/layout.py tools/district3d/wickwater_hand.json`: OK, plus notes.
 - `godot --headless --path . res://scenes/wickwater_3d.tscn -- --probe`: builds every chunk, flood-fills the walk area from the overworld road on a 0.5 m grid, and checks every square, street, door, exit and minigame host is reachable, the 9 gates are streets, the hall stands on the hill, then walks Pip with streaming from the road into the Lantern Market. Prints PASS or FAIL lines.
 - `res://scenes/lantern_market_3d.tscn -- --probe` (15 minutes headless) and `-- --build-only` (quick) still test the Lantern Market alone.
+- `res://scenes/wickwater_3d.tscn -- --ground` (headless, seconds): builds every chunk and fails if two flat ground pieces (boxes or discs 0.2 m thick or less) sit within 2.5 mm of one height over the same ground, then checks the lamps are all on at the `night` light and off by day.
 - `--shot=<dir>` on `wickwater_3d.tscn` takes one picture per main square (needs a display).
 
 ## Elevation and open walking (THE-208)
@@ -51,3 +52,4 @@ Pip walks where the squares' discs and the streets' capsules are, minus blockers
 - Board shapes are laid out for a painting, not for walking: a stage across a gate street's mouth or a hut over a door passed the board but blocked Pip. The flood fill finds these; `layout.py` now swings shapes and places doors round them.
 - `layout.py` checks streets against squares but not streets against streets; two link lanes may cross, which is harmless (both are walkable).
 - The board's `gates` name scenes; a gate end in a hand-laid district needs a `gate_points` entry, because its scene may be a street there, not a square.
+- **Flat ground needs its own height per piece** (2026-12-19): a street's paving and a square's paving both topped out at 0.100, so where a street met a square the floor sparkled in radial stripes (z-fighting). `_ground_level(id)` colours touching squares and streets, each level 3 mm higher, inside fixed bands (square dirt, street dirt, square paving, street road). Any new flat ground piece must go through a level or the `--ground` probe fails it.

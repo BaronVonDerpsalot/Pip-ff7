@@ -366,12 +366,17 @@ func _main_rows() -> Array[Dictionary]:
 	if _world_env() != null:
 		rows.append(_page("3D look", "Every look and effect on this 3D scene: light, fog, colour grade, glow, sky and atmosphere, sun and shadows, anti-aliasing, field of view."))
 	rows.append(_page("Scenes", "Every other scene: minigames, rhythm games, battles, labs and the creature probe sheet."))
-	if _autoload("Weather"):
-		rows.append(_page("Time and weather", "The hour, the clock, and rain, fog, cloud and wind."))
+	# Pages that only touch the painted screens (the ShaderLab, the F-key look trials, the weather clock) are left out on
+	# a 3D scene, where they do nothing. On a 3D scene the light picker is the time of day.
+	var painted := scene is Screen
+	if _autoload("Weather") and painted:
+		rows.append(_page("Time and weather", "The hour, the clock, and rain, fog, cloud and wind on a painted screen. (In a 3D place the time of day is the light picker on 3D look.)"))
 	if _find("ScreenFX"):
 		rows.append(_page("Shader lab", "This scene's shader toggles and settings (its ShaderLab)."))
-	rows.append(_page("Look trials", "The look-and-polish trials on this scene (the F-key toggles)."))
-	rows.append(_page("NPC graphics", "Live levers for how the NPCs look: outline, toon ramp, flattening, rim, light tint, texture, screen finish, and original or cel models."))
+	if painted:
+		rows.append(_page("Look trials", "The look-and-polish trials on this screen (the F-key toggles)."))
+	if _has_npcs():
+		rows.append(_page("NPC graphics", "Live levers for how the NPCs on this scene look: outline, toon ramp, flattening, rim, light tint, texture, and original or cel models."))
 	if _pip():
 		rows.append(_page("Pip", "Walk through walls, teleport, speeds, live 3D and the walk area (a screen with the 2D Pip on it)."))
 		if _pip().get("fart_power") != null:
@@ -384,6 +389,11 @@ func _main_rows() -> Array[Dictionary]:
 	var walk := _walk_speed_row()
 	if not walk.is_empty():
 		rows.append(walk)
+	var wander: Variant = get_tree().current_scene.get("npc_wander") if get_tree().current_scene else null
+	if wander is NpcWander:
+		rows.append(_toggle("NPCs wander", "Villagers and the crowd in the 3D districts stroll near their spot, pause and turn. Off keeps everyone still (also the cheapest on a weak laptop).",
+				func() -> bool: return (wander as NpcWander).enabled,
+				func(v: bool) -> void: (wander as NpcWander).enabled = v))
 	rows.append(_toggle("FPS and info", "Frame rate, frame time, the scene, Pip's spot and the clock, top left.",
 			func() -> bool: return show_fps,
 			func(v: bool) -> void:
@@ -413,6 +423,45 @@ func _main_rows() -> Array[Dictionary]:
 		get_tree().reload_current_scene()))
 	rows.append(_button("Close", "Back to the game.", close))
 	return rows
+
+
+## True when node is `ancestor` or sits under it.
+func _under(node: Node, ancestor: Node) -> bool:
+	var p := node
+	while p != null:
+		if p == ancestor:
+			return true
+		p = p.get_parent()
+	return false
+
+
+## Whether this scene has any NPC the NPC graphics levers reach: a toon-shaded model that is not Pip's.
+func _has_npcs() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var pip3d := _pip3d()
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or (pip3d != null and _under(mi, pip3d)):
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_surface_override_material(i) as ShaderMaterial
+			if mat != null and mat.shader == NpcGfx.TOON and not _is_pip_model(mi):
+				return true
+	for item: CanvasItem in scene.find_children("*", "CanvasItem", true, false):
+		var m := item.material as ShaderMaterial
+		if m != null and m.shader == NpcGfx.PAINT:
+			return true
+	return false
+
+
+func _is_pip_model(node: Node) -> bool:
+	var p := node.get_parent()
+	while p != null:
+		if p is PipLive3D or p is CombatFoeLive3D:
+			return true
+		p = p.get_parent()
+	return false
 
 
 ## Walk speed: the 3D district's multiplier, or a painted screen's Pip speed. Empty when neither is here.
@@ -463,6 +512,12 @@ func _place_rows() -> Array[Dictionary]:
 			rows.append(_button(path.get_file().get_basename(), entry[1], func() -> void:
 				close()
 				get_tree().change_scene_to_file(path)))
+	if ResourceLoader.exists(ENDING_TRIAL) and RendererRelaunch.can_relaunch():
+		rows.append(_header("Forward+ (ambient occlusion, volumetric fog)"))
+		rows.append(_button("Ending trial in Forward+", "Closes the game and opens it again in Forward+ straight into the ending trial.",
+				func() -> void:
+					close()
+					RendererRelaunch.open_in_forward_plus(get_tree(), ENDING_TRIAL)))
 	return rows
 
 
@@ -549,6 +604,11 @@ func _district_rows() -> Array[Dictionary]:
 				func() -> float: return rad_to_deg(float(scene.get("_cam_yaw"))),
 				func(v: float) -> void: scene.set("_cam_yaw", deg_to_rad(v)),
 				-180.0, 180.0, 5.0))
+	if scene.get("_routines") != null:
+		rows.append(_toggle("Mark routine villagers", "A cyan diamond and name over each villager who follows a daily routine, so you can find them (THE-207). On for now.",
+				func() -> bool: return bool(scene.get("_routines").show_markers),
+				func(v: bool) -> void: scene.get("_routines").show_markers = v))
+	rows.append_array(_quality_rows())
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
@@ -558,12 +618,45 @@ func _district_rows() -> Array[Dictionary]:
 	return rows
 
 
+## 0 cheap, 1 normal, 2 best. Cheap is what turning ambient occlusion on gives.
+var _ao_quality := 0
+
+
+## Sets how much ambient occlusion costs: its sample count and size (renderer-wide) and its reach and strength.
+func _set_ao_quality(env: Environment, level: int) -> void:
+	match level:
+		0:
+			RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true, 0.5, 1, 0.01, 1.0)
+			env.ssao_radius = 1.0
+		1:
+			RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 0.01, 1.0)
+			env.ssao_radius = 1.5
+		_:
+			RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, false, 0.5, 2, 0.01, 1.0)
+			env.ssao_radius = 1.5
+	env.ssao_intensity = 1.5
+	env.ssao_power = 1.5
+
+
+func _quality_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	rows.append(_header("Graphics quality (THE-206)"))
+	rows.append(_pick("Quality", "Low, Medium, High or Max. Max is the full look; each step down turns things off for slower graphics cards (the laptop target). Kept for next time. Auto-picked on a first run. Detail: docs/recipes/quality-presets.md.",
+			Quality.NAMES,
+			func() -> int: return Quality.current(),
+			func(i: int) -> void:
+				Quality.set_tier(i)
+				_hint.text = Quality.describe(i)))
+	return rows
+
+
 func _look3d_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = []
 	var env := _world_env()
 	if env == null:
 		return rows
+	rows.append_array(_quality_rows())
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
@@ -612,9 +705,21 @@ func _look3d_rows() -> Array[Dictionary]:
 	rows.append(_slider("Glow strength", "How strong the glow is.",
 			func() -> float: return env.glow_intensity,
 			func(v: float) -> void: env.glow_intensity = v, 0.0, 4.0, 0.1))
-	rows.append(_toggle("Ambient occlusion", "Darkens creases and contact points. Forward+ only; nothing shows in Compatibility.",
-			func() -> bool: return env.ssao_enabled,
-			func(v: bool) -> void: env.ssao_enabled = v))
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
+		rows.append(_header("Ambient occlusion: Forward+ only (this run is Compatibility)"))
+	else:
+		rows.append(_toggle("Ambient occlusion", "Darkens creases and contact points. Off by default: at full quality it halved the frame rate on a GTX 1050 4 GB, so turning it on uses the Cheap setting below.",
+				func() -> bool: return env.ssao_enabled,
+				func(v: bool) -> void:
+					if v:
+						_set_ao_quality(env, _ao_quality)
+					env.ssao_enabled = v))
+		rows.append(_pick("AO quality", "Cheap: half-size, fewest samples, short reach. Normal: half-size, a few more. Best: full size, medium samples (slow on small cards).",
+				["Cheap", "Normal", "Best"],
+				func() -> int: return _ao_quality,
+				func(i: int) -> void:
+					_ao_quality = i
+					_set_ao_quality(env, i)))
 	rows.append(_header("Ambient light"))
 	rows.append(_slider("Ambient strength", "How strong the sky and ambient fill light is.",
 			func() -> float: return env.ambient_light_energy,
@@ -798,12 +903,31 @@ func _npc_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	NpcGfx.ensure(tree)
 	rows.append(_header("Applies to all NPCs, live"))
-	rows.append(_pick("Models", "Switch every general, Fitchwell and squirrel between the original Meshy model and the new cel-concept one. Cel models start with their outline at 0.3.",
-			["Unchanged", "Originals", "Cel versions"],
-			func() -> int: return NpcGfx.model_choice + 1,
-			func(i: int) -> void:
-				NpcGfx.set_model(tree, i - 1)))
+	# only where something can swap: kit creatures and villagers. A 3D district builds its people from plain model files.
+	var swappable := not tree.get_nodes_in_group(&"villagers").is_empty() or tree.root.find_children("*", "KitCreature", true, false).size() > 0
+	if swappable:
+		rows.append(_pick("Models", "Switch every general, Fitchwell and squirrel between the original Meshy model and the new cel-concept one. Cel models start with their outline at 0.3.",
+				["Unchanged", "Originals", "Cel versions"],
+				func() -> int: return NpcGfx.model_choice + 1,
+				func(i: int) -> void:
+					NpcGfx.set_model(tree, i - 1)))
+	rows.append(_toggle("Include Pip", "Pip takes the same levers as the NPCs, to compare him with them. Off puts his own look back.",
+			func() -> bool: return NpcGfx.include_pip,
+			func(v: bool) -> void:
+				NpcGfx.include_pip = v
+				NpcGfx.refresh(tree)))
+	var scene := tree.current_scene
+	var crowd_scene := scene != null and scene.get_script() != null and (scene.get_script() as Script).resource_path.contains("market_crowd")
+	var has_paint := false
+	for item: CanvasItem in tree.root.find_children("*", "CanvasItem", true, false):
+		var pm := item.material as ShaderMaterial
+		if pm != null and pm.shader == NpcGfx.PAINT:
+			has_paint = true
+			break
 	for l in NpcGfx.LEVERS:
+		# the screen-finish levers need the crowd's shared paint layer, the painting-light ones its light map
+		if (l.to == "paint" and not has_paint) or (l.key in ["light_strength", "bounce"] and not crowd_scene):
+			continue
 		var key: String = l.key
 		rows.append(_slider(l.label, l.hint,
 				func() -> float: return NpcGfx.value(key),

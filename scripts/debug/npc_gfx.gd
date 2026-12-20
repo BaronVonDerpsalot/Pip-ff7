@@ -29,6 +29,10 @@ const LEVERS: Array[Dictionary] = [
 		"hint": "The ink outline, as a multiple of what the model gets now (cel models start at 0.3 of Pip's, the originals at Pip's full). 0 = no outline."},
 	{"key": "wobble", "label": "Outline wobble", "to": "hull", "param": "wobble", "def": 0.6, "min": 0.0, "max": 2.0, "step": 0.05,
 		"hint": "How much the outline's thickness varies and boils. 0 = steady line."},
+	{"key": "ink_light", "label": "Outline lightness", "to": "ink", "param": "ink", "def": 0.0, "min": 0.0, "max": 1.0, "step": 0.05,
+		"hint": "The outline's colour: 0 is the game's dark ink, 1 is white, in between a softer, lighter line."},
+	{"key": "bands", "label": "Cel bands", "to": "bands", "param": "edge_lit", "def": 3.0, "min": 2.0, "max": 3.0, "step": 1.0, "whole": true,
+		"hint": "How many flat tones the shading has: 3 is the game's (dark, middle, lit), 2 drops the lit band so only dark and middle show."},
 	{"key": "edge_mid", "label": "Shadow edge", "to": "toon", "param": "edge_mid", "def": 0.0, "min": -0.6, "max": 0.9, "step": 0.02,
 		"hint": "Where the dark band ends (the toon ramp's first step). Higher = more of the body in shadow."},
 	{"key": "edge_lit", "label": "Light edge", "to": "toon", "param": "edge_lit", "def": 0.3, "min": 0.0, "max": 1.2, "step": 0.02,
@@ -77,6 +81,8 @@ const LEVERS: Array[Dictionary] = [
 
 ## Levers the user has moved: key -> value. Empty = everything as the game has it.
 static var overrides := {}
+## Whether Pip himself takes the levers too (off: his look is never touched).
+static var include_pip := false
 ## -1 = leave each NPC's model alone, 0 = originals, 1 = the cel versions.
 static var model_choice := -1
 static var status := ""
@@ -123,6 +129,11 @@ static func reset(tree: SceneTree) -> void:
 	_changed(tree)
 
 
+## Applies the levers again now (after a switch such as including Pip).
+static func refresh(tree: SceneTree) -> void:
+	_changed(tree)
+
+
 static func _changed(tree: SceneTree) -> void:
 	_gen += 1
 	ensure(tree)
@@ -165,23 +176,45 @@ func apply_all() -> void:
 	var root := get_tree().root
 	if model_choice >= 0:
 		_apply_models(root)
+	var saved := overrides
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or _is_pip_or_foe(mi):
+		if mi.mesh == null:
 			continue
+		var skip := _is_pip_or_foe(mi)
+		if skip and include_pip and not _is_foe(mi):
+			skip = false
+		# Pip left out: a material of his that was touched while he was included goes back to the game's own look
+		overrides = saved if not (skip and not include_pip) else {}
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.get_surface_override_material(i) as ShaderMaterial
-			if mat != null and mat.shader == TOON:
-				_apply_toon(mi, mat)
+			if mat == null or mat.shader != TOON:
+				continue
+			if skip and not mat.has_meta(&"npcgfx_orig"):
+				continue
+			_apply_toon(mi, mat)
+	overrides = saved
 	for item: CanvasItem in root.find_children("*", "CanvasItem", true, false):
 		var m := item.material as ShaderMaterial
 		if m != null and m.shader == PAINT:
 			_apply_paint(m)
 
 
-func _is_pip_or_foe(node: Node) -> bool:
+func _is_foe(node: Node) -> bool:
 	var p := node.get_parent()
 	while p != null:
-		if p is PipLive3D or p is CombatFoeLive3D:
+		if p is CombatFoeLive3D:
+			return true
+		p = p.get_parent()
+	return false
+
+
+func _is_pip_or_foe(node: Node) -> bool:
+	# a 3D district keeps its own Pip in `_pip` (not a PipLive3D): his materials are never touched either
+	var scene := get_tree().current_scene
+	var district_pip: Variant = scene.get("_pip") if scene != null else null
+	var p := node.get_parent()
+	while p != null:
+		if p is PipLive3D or p is CombatFoeLive3D or (district_pip != null and p == district_pip):
 			return true
 		p = p.get_parent()
 	return false
@@ -260,6 +293,8 @@ func _apply_toon(mi: MeshInstance3D, mat: ShaderMaterial) -> void:
 		mat.set_shader_parameter("ambient_tint", t)
 	else:
 		mat.set_shader_parameter("ambient_tint", _vec3(orig_vals["ambient_tint"]))
+	if int(value("bands")) == 2:
+		mat.set_shader_parameter("edge_lit", 1.2)  # past 1 the lit band never starts: dark and middle only
 	# Normal flattening works round the mesh's own centre.
 	mat.set_shader_parameter("flat_centre", mi.get_aabb().get_center())
 	if mat.next_pass is ShaderMaterial and (mat.next_pass as ShaderMaterial).shader == HULL:
@@ -279,6 +314,13 @@ func _apply_hull(hull: ShaderMaterial, creature: String) -> void:
 	# The base was read once, from the model it first dressed: a swap builds a fresh hull, so it is always that model's own.
 	var k := CEL_LINE if (_is_cel(creature) and model_choice >= 0) else 1.0
 	hull.set_shader_parameter("thickness", base * k * value("outline"))
+	if not hull.has_meta(&"npcgfx_ink"):
+		var ink: Variant = hull.get_shader_parameter("ink")
+		if ink == null:
+			ink = _default_of(hull.shader, "ink")
+		hull.set_meta(&"npcgfx_ink", ink if ink is Color else Color(0.16, 0.10, 0.09, 1.0))
+	var ink0: Color = hull.get_meta(&"npcgfx_ink")
+	hull.set_shader_parameter("ink", ink0.lerp(Color(1, 1, 1, ink0.a), value("ink_light")))
 	var wobble_now: float = float(overrides.get("wobble", hull.get_meta(&"npcgfx_wobble")))
 	hull.set_shader_parameter("wobble", wobble_now)
 

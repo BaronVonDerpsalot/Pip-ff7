@@ -22,12 +22,18 @@ func _setup() -> void:
 func _run_flags(args: PackedStringArray) -> void:
 	if args.has("--terrain"):
 		_terrain_probe.call_deferred(args.has("--meadow"))
+	elif args.has("--residency"):
+		_residency_probe.call_deferred()
 	elif args.has("--probe"):
 		_region_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
 	elif _shot_dir != "" and args.has("--terrain-shots"):
 		_terrain_shots.call_deferred()
+	elif args.has("--wander"):
+		_wander_probe.call_deferred()
+	elif args.has("--ground"):
+		_ground_probe.call_deferred()
 	elif _shot_dir != "":
 		_region_shots.call_deferred()
 
@@ -662,6 +668,27 @@ func _talk_through(id: String) -> bool:
 		await _story_click()
 		t += 0.25
 	return not _story.busy
+
+
+func _ground_probe() -> void:
+	print("PROBE ground and night, Wickwater 3D")
+	_skip_story_triggers()
+	var ok := await _build_all(900.0)
+	_check(ok, "every chunk built")
+	var overlaps := _ground_overlaps()
+	for line in overlaps:
+		print("PROBE   ", line)
+	_check(overlaps.is_empty(), "no two flat ground pieces share a height over the same ground (%d found)" % overlaps.size())
+	_apply_light("night")
+	_lamp_lights.assign(_lamp_lights.filter(func(om: Variant) -> bool: return is_instance_valid(om)))
+	_check(not _lamp_lights.is_empty(), "the district has lamp lights (%d)" % _lamp_lights.size())
+	var lit := _lamp_lights.filter(func(om: OmniLight3D) -> bool: return om.visible and om.light_energy >= 2.0)
+	_check(lit.size() == _lamp_lights.size(), "every lamp is on at night (%d of %d)" % [lit.size(), _lamp_lights.size()])
+	_apply_light("day")
+	var dark := _lamp_lights.filter(func(om: OmniLight3D) -> bool: return not om.visible)
+	_check(dark.size() == _lamp_lights.size(), "every lamp is off by day")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit(0 if _fails.is_empty() else 1)
 
 
 func _people_probe() -> void:
