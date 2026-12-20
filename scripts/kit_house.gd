@@ -4,7 +4,7 @@ extends RefCounted
 ## credits in assets/props_cc0/LICENSES.md): 2 m wall pieces, corner posts, a gable roof and a chimney, merged into one
 ## mesh with four surfaces so the district builder can paint them with its toon fill and give the whole house one ink line.
 ## Surfaces: 0 plaster walls, 1 roof tiles, 2 timber, 3 stone (the chimney and door steps), 4 the dark
-## inside seen through windows and the doorway. THE-216 (Reed Row trial).
+## inside seen through windows and the doorway. THE-218 (Reed Row trial).
 ## The house's front (door side) is local +z and its middle stands on y 0; width is `2 * cells_x` m and depth `2 * cells_z` m.
 
 const DIR := "res://assets/props_cc0/quaternius_village/"

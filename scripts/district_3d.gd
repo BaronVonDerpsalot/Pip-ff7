@@ -61,7 +61,7 @@ var layout_path := ""
 ## Dress Market Square with the CC0 props (assets/props_cc0, licences in assets/props_cc0/LICENSES.md). Off by default.
 var cc0_props := false
 ## Reed Row's filler houses built from the free Quaternius kit instead of the Meshy houses (flag `--freehouses`, or the
-## scene wickwater_3d_free_houses.tscn). Only squares and streets whose id starts with `free_house_prefix`. THE-216.
+## scene wickwater_3d_free_houses.tscn). Only squares and streets whose id starts with `free_house_prefix`. THE-218.
 var free_houses := false
 var free_house_prefix := "RR."
 const KitHouseScript := preload("res://scripts/kit_house.gd")

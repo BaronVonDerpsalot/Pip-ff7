@@ -1,6 +1,6 @@
 extends SceneTree
 ## Triangle counts of the filler houses before (Meshy and Kenney models in HOUSES) and after (free kit houses, ink line
-## included). Run: godot --headless --path . -s tools/free_kit/house_tris.gd   THE-216.
+## included). Run: godot --headless --path . -s tools/free_kit/house_tris.gd   THE-218.
 const KH := preload("res://scripts/kit_house.gd")
 const H := "res://assets/houses/wickwater/"
 const TT := "res://assets/town3d/"

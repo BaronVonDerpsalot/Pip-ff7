@@ -26,7 +26,7 @@ Rules for adding more: CC0 only. No CC-BY unless credit handling is in place, no
 Other CC0 sources checked on 2026-12-19: Quaternius (CC0, but its packs are Google Drive FBX/OBJ/Blend downloads, so they need the PC browser route in `docs/recipes/godot.md`), Kenney (already used, refused from the cloud), Poly Pizza (refused from the cloud, and mixes CC0 with CC-BY per model).
 
 
-## Quaternius Medieval Village MegaKit (THE-216, Reed Row house trial)
+## Quaternius Medieval Village MegaKit (THE-218, Reed Row house trial)
 
 `quaternius_village/` holds 29 pieces of the **Standard (free) pack** of Medieval Village MegaKit by Quaternius, licence **CC0 1.0** (public domain, credit optional but given). Checked 2026-12-20 in three places: the pack's itch.io page ("Asset license: Creative Commons Zero v1.0 Universal", https://quaternius.itch.io/medieval-village-megakit), the pack page on https://quaternius.com/packs/medievalvillagemegakit.html ("License CC0"), and `License_Standard.txt` inside the zip ("CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"). Downloaded from the itch page's free download (the cloud proxy lets itch.io through; the zip is 153 MB and stays outside the repo).
 

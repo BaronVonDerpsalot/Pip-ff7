@@ -683,7 +683,7 @@ func _region_shots() -> void:
 
 
 ## Screenshots of Reed Row's houses from inside its squares, looking out at the ring (`-- --shot=<dir> --house-shots`, add
-## `--freehouses` for the free kit), with primitives and draw calls for each view. THE-216.
+## `--freehouses` for the free kit), with primitives and draw calls for each view. THE-218.
 func _house_shots() -> void:
 	DirAccess.make_dir_recursive_absolute(_shot_dir)
 	var views: Array[Dictionary] = []

@@ -5,7 +5,7 @@ Usage: pack_glb.py <MegaKit glTF folder> <out folder> Piece1 Piece2 ...
 
 Each piece's .gltf and .bin become one .glb. Textures are dropped (the toon shader paints walls, roofs and timber
 itself, picked by the material names MI_Plaster, MI_RoundTiles, MI_WoodTrim ...), so the files stay small.
-Only the Python standard library is used. THE-216.
+Only the Python standard library is used. THE-218.
 """
 import json, struct, sys, os
 
