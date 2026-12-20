@@ -271,7 +271,7 @@ Not a faction, but every Wickwater ornament points at it.
 - **Prompt words:** "a heavy gilt frame tarnished green with damp, a clear glass globe with a rolled scroll sealed inside".
 
 ### 4.6 The Sovereign House of Fennimore-Slough (`house_of_fennimore_slough`) and the Heron Kings (`the_heron_kings`)
-The lore flags these as near-duplicates. Visual proposal that keeps both: **Fennimore-Slough are the toads and frogs who stand in a puddle; the Heron Kings are the herons who stand on one leg.** Different body, same idea.
+The lore flags these as near-duplicates. Both are kept (DECISIONS 2026-12-20): **Fennimore-Slough are the toads and frogs who stand in a puddle; the Heron Kings are the herons who stand on one leg.** Different body, same idea.
 - **Fennimore-Slough:** mire-brown and royal crimson `#8E2A35`; mark = a single foot in a puddle (a circle with a footprint inside); regalia = the sacred puddle's stone rim, a crown with a drip-shaped jewel, wading boots worn as ceremonial dress.
 - **Heron Kings:** slate grey and pale gold; mark = one heron leg, the other tucked (a vertical line with a small hook); regalia = the Vigil Throne (a stone stand in a shallow pool with a single foot-rest), ankle rings, a crown shaped like a heron's crest.
 - Surveyor-Sergeant Plumb (a heron) stands on both legs and wears the Straight Line mark, not the Heron King one.
@@ -334,7 +334,7 @@ Small history details drift: the same faction looks a little different in each r
 
 ## 8. Open questions for the user
 1. **Three roots of ornament:** happy for every ornament in the lands to trace back to Clay, Flesh or Brass (section 1.1)?
-2. **Fennimore-Slough and the Heron Kings:** keep both, split as toads-in-a-puddle and herons-on-one-leg (section 4.6), or merge?
-3. **Murk purple is reserved for the murk** (and the shrooms): no friendly faction uses purple anywhere. Yes?
-4. **Wickwater's stone guardians** (round frogs with eyes shut and hands over their ears, "don't wake him"): right for the town's mascot ornament?
+2. **Picked (2026-12-20):** keep both dynasties, Fennimore-Slough as toads in a puddle and the Heron Kings as herons on one leg (section 4.6).
+3. **Picked (2026-12-20):** murk purple is reserved for the murk (and the shrooms); no friendly faction uses purple.
+4. **Picked (2026-12-20):** Wickwater's mascot ornament is the stone frog guardian, eyes shut, hands over its ears.
 5. **Body marks instead of tattoos** (painted dots, dyed soles, tail notches, wrist bands): the right level, or more striking?

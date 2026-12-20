@@ -68,7 +68,7 @@ Every finished prop is linked to its region, because small history details drift
 | ww_all_lantern_post | M | 1 | marsh folk | a tall dark timber lantern post with a short vermilion crossarm and an iron hook, one seed-pod lantern hanging from the hook, a small jade clay cap on top, a squared stone foot |
 | ww_all_lantern_post_low | M | 1 | marsh folk | a knee-high timber boardwalk lantern post with a tiny jade clay roof, one small seed-pod lantern hanging under it |
 | ww_all_stone_lantern | M | 1 | marsh folk | a squat mossy grey stone garden lantern with a wide round cap, a niche in the middle holding a seed-pod lantern, a stubby round base |
-| ww_all_stone_guardian | M | 1 | marsh folk | a small round-bellied stone frog guardian statue sitting on a low plinth, eyes closed, both hands pressed over its ears, moss on its head, a little vermilion cloth bib tied round its neck |
+| ww_all_stone_guardian | M | 1 | marsh folk | a small round-bellied frog statue carved from grey stone, the whole statue plain weathered grey stone with no paint, sitting on a low stone plinth, eyes shut tight as two closed curved lines, both hands pressed over its ears, a patch of moss on its head, a little vermilion cloth bib tied round its neck |
 | ww_all_barrel | M | 1 | none | a dark timber barrel with two brass hoops and one painted vermilion band, a round wooden lid |
 | ww_all_crate | T | 1 | none | a plain timber crate with rope handles on the sides and a slatted lid |
 | ww_all_bench | M | 1 | none | a slatted dark timber bench with curved vermilion-lacquered arms and short sturdy legs |
@@ -156,7 +156,7 @@ Lower and older than the rest of town: reed thatch, round shapes, fewer lacquere
 
 | id | route | tier | faction | subject |
 |---|---|---|---|---|
-| ww_bg_music_stand | M | 1 | band | a black and vermilion lacquered music stand with a blank sheet of music on it, a pair of cloth-padded drumsticks hanging from its side |
+| ww_bg_music_stand | M | 1 | band | a black and vermilion lacquered music stand holding one loose sheet of paper, a pair of cloth-padded drumsticks hanging from its side |
 | ww_bg_muted_horn | M | 2 | band | a small curled brass horn with a soft felt mute pushed into its bell |
 | ww_bg_race_arch | M | 1 | festival | a simple timber arch of two tall poles and a crossbar wound with vermilion, gold and cream cloth bunting |
 | ww_bg_hay_bale | T | 1 | none | a rectangular golden hay bale tied with two strings |
@@ -173,8 +173,8 @@ Lower and older than the rest of town: reed thatch, round shapes, fewer lacquere
 
 | id | route | tier | faction | subject |
 |---|---|---|---|---|
-| ww_ch_treaty_stone | M | 1 | treaty | a tall carved standing stone with a webbed footprint carved on each face, the left half dark and mossy and damp, the right half pale dry and clean |
-| ww_ch_registration_desk | M | 1 | committee | a small timber trestle desk with three rubber stamps on a little stand, three inkpots in a row, a tin cash box and a pile of paper forms tied with ribbon |
+| ww_ch_treaty_stone | M | 1 | treaty | a tall unpainted grey standing stone with a webbed footprint carved into each face, the left half darker grey stone wet and covered in moss, the right half pale dry grey stone, plain natural stone colours only |
+| ww_ch_registration_desk | M | 1 | committee | a small timber trestle desk with no banner, three rubber stamps on a little stand, three inkpots in a row, a tin cash box and a pile of paper forms tied with ribbon |
 | ww_ch_ballot_box | M | 2 | committee | a wooden box with three slots in its lid, each slot edged in a different colour, brown, gold and blue, a tiny padlock on the front |
 | ww_ch_pillar_notices | M | 2 | committee | a round vermilion timber pillar with three blank paper notices nailed to it, each with three ribbons, on a stone base |
 | ww_ch_nutkeep_trunk | M | 1 | squirrels | a section of a giant old tree trunk with a small round wooden door at the bottom, a tiny window higher up and a rope ladder hanging down its side, thick roots spreading at the base |
@@ -251,15 +251,23 @@ The five from outside Wickwater, linked to their own regions:
 | ov_true_shape_easel | M | 2 | true shape | a wooden painter's easel holding a map drawn as a thin nervous wobbly path in blue-grey watercolour wash, a floppy hat hung on one leg and a stick of charcoal on the ledge |
 | ts_bubble_reading_bowl | M | 2 | bubble readers | a shallow pewter reading bowl of water on a short wooden stand, a tall deep-blue cylindrical hat with a clear glass bead on top resting beside it, a hand lens on a chain |
 | ts_sluice_wheel | M | 2 | sluice keepers | a heavy spoked iron sluice wheel on an iron-banded oak post, a big iron key with wave-shaped wards hanging from it on a brass chain, a thick leather ledger on a little shelf |
-| tw_judging_table | M | 2 | garden show | a show judging trestle table with a red and cream striped cloth, a red two-tailed rosette, a beige rosette, a magnifying glass and a very thick rulebook on a strap |
+| tw_judging_table | M | 2 | garden show | a flower and vegetable show judging trestle table with a red and cream striped cloth, a red two-tailed rosette, a beige rosette, a magnifying glass and a very thick rulebook on a strap |
 
 ### How the trial runs (needs the user's yes)
 - **Concepts:** 15 prompts x 2 LoRA settings (stack, Ghibli-Art alone) x 2 seeds = 60 images at about 30 s each on a 4090, about 35 minutes with model loading: roughly **0.50 to 0.60 USD** of pod time, under the watchdog (`recipes/runpod-killswitch.md`). Command: `python3 tools/art/prop_concepts.py --set trial --loras stack,art --seeds 101,202 --pod <podId> --out <dir>`.
 - **Sheet:** one contact sheet per prompt, stack against Ghibli-Art, for the user to judge by eye.
 - **Meshy check:** three picks (the guardian, the wiping tray and the listening horn) through Meshy image-to-3D to see whether the painterly brushwork bakes well: about 15 to 30 credits each, **45 to 90 credits**. The coordinator runs Meshy (`recipes/house-models.md`, section 3).
 
+## What the trial showed (2026-12-20, THE-219)
+Sheets: project files `art-concepts/trial-2026-12-20/trial-sheet-1.jpg` to `-3.jpg`, full images in `full/`. 60 images, one 4090 pod, about 35 minutes.
+- **The stack (Ghibli-Art 0.6 + Ghibsky 0.6) wins narrowly**: the same look as Ghibli-Art alone, but with less baked grass and ground under objects and fewer extras. Ghibsky did not add sky. Use the stack, three seeds.
+- Every image keeps a small dirt or grass patch under the object and a faint "Ghibli Art" signature in a corner: crop both before Meshy.
+- **The region palette pulls stone towards vermilion**: the treaty stone came out red and cream and the guardian a living green frog. Stone props now say "unpainted grey stone" in their subject (reworded above).
+- Fake lettering appeared once, on a banner over the registration desk; "show" alone painted a dog show. Both reworded above.
+- Seed luck still matters: one wiping-tray seed painted a door instead.
+
 ## Questions for the user
 1. **LoRA:** the trial paints the stack (Ghibli-Art 0.6 + Ghibsky 0.6) against Ghibli-Art 1.0 alone, because Ghibsky may add ground and sky to lone objects. Run both, or only the stack?
 2. **Painterly versus Meshy:** painterly brushwork but even light (this file's shell), with the flat cel wording as fallback if it bakes badly. Happy with that order?
-3. **Run the trial** (about 0.55 USD of pod time and 45 to 90 Meshy credits)?
+3. **Picked (2026-12-20):** run the trial.
 4. **Tier 1 first after the trial:** the 48 tier-1 props, batched in one pod session and one Meshy batch?
