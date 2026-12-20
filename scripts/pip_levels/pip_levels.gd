@@ -129,6 +129,62 @@ const _FACES := [
 ]
 
 
+## Cells and faces of the last voxel build, for the probe.
+static func voxel_report(src: Mesh, level: String, height: float) -> Dictionary:
+	var rep := {"cells": 0, "open_cells": 0, "non_cube_faces": 0, "bad_quads": 0}
+	var cell := height / float(VOXEL[level])
+	for sidx in src.get_surface_count():
+		var made := _voxel(src.surface_get_arrays(sidx), cell)
+		if made.is_empty():
+			continue
+		var v: PackedVector3Array = made[ArrayMesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = made[ArrayMesh.ARRAY_NORMAL]
+		var b: PackedInt32Array = made[ArrayMesh.ARRAY_BONES] if made[ArrayMesh.ARRAY_BONES] != null else PackedInt32Array()
+		var stride := 0 if v.is_empty() else b.size() / v.size()
+		# The mesh knows its own cell size (small parts use finer cells): recover it from the first quad's edge.
+		var edge := v[0].distance_to(v[1]) if v.size() > 1 else cell
+		var faces := {}  # cell Vector3i -> {dir Vector3i: signature}
+		for q in range(0, v.size() - 3, 4):
+			var d := Vector3i(n[q].round())
+			var centre := (v[q] + v[q + 1] + v[q + 2] + v[q + 3]) * 0.25
+			var e1 := v[q].distance_to(v[q + 1])
+			var e2 := v[q + 1].distance_to(v[q + 2])
+			var same_normal := n[q] == n[q + 1] and n[q] == n[q + 2] and n[q] == n[q + 3]
+			if not same_normal or absf(e1 - edge) > edge * 0.01 or absf(e2 - edge) > edge * 0.01 or absf(n[q].length() - 1.0) > 0.01:
+				rep["bad_quads"] += 1
+			var ck := Vector3i(((centre - Vector3(d) * edge * 0.5) / edge).floor())
+			var sg := ""
+			var w: PackedFloat32Array = made[ArrayMesh.ARRAY_WEIGHTS] if stride > 0 else PackedFloat32Array()
+			for j in stride:
+				sg += "%d:%.3f," % [b[q * stride + j], w[q * stride + j]]
+			if not faces.has(ck):
+				faces[ck] = {}
+			faces[ck][d] = sg
+		rep["cells"] += faces.size()
+		for ck: Vector3i in faces:
+			var fd: Dictionary = faces[ck]
+			var sg0: String = fd.values()[0]
+			for f in _FACES:
+				var d: Vector3i = f[0]
+				if fd.has(d):
+					continue
+				# A missing face must be hidden by a neighbour cube that moves with this one.
+				# (A neighbour with no quads at all is buried inside Pip and moves with it by construction.)
+				var ok := true
+				if faces.has(ck + d):
+					var other: Dictionary = faces[ck + d]
+					ok = other.values()[0] == sg0
+				# All six faces of one cube must carry the same bones, or the cube would tear apart in motion.
+				for sgv: String in fd.values():
+					if sgv != sg0:
+						ok = false
+				if not ok:
+					rep["non_cube_faces"] += 1
+					rep["open_cells"] += 1
+					break
+	return rep
+
+
 static func _voxel(a: Array, cell_in: float) -> Array:
 	var verts: PackedVector3Array = a[ArrayMesh.ARRAY_VERTEX]
 	if verts.is_empty():
@@ -158,7 +214,8 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 		var v1 := verts[i1]
 		var v2 := verts[i2]
 		var area := (v1 - v0).cross(v2 - v0).length() * 0.5
-		var steps := clampi(int(ceil(sqrt(area) / (cell * 0.4))) + 1, 1, 24)
+		var nrm := (v1 - v0).cross(v2 - v0).normalized()
+		var steps := clampi(int(ceil(sqrt(area) / (cell * 0.3))) + 1, 1, 24)
 		for ui in steps + 1:
 			for vi in steps + 1 - ui:
 				var bu := float(ui) / steps
@@ -166,33 +223,56 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 				var bw := 1.0 - bu - bv
 				var pt := v0 * bw + v1 * bu + v2 * bv
 				var key := Vector3i(floori(pt.x / cell), floori(pt.y / cell), floori(pt.z / cell))
-				if cells.has(key):
+				var list: Array = cells.get(key, [])
+				if list.size() >= 8:
 					continue
 				var near := i0 if bw >= bu and bw >= bv else (i1 if bu >= bv else i2)
 				var uv := Vector2.ZERO
 				if not uvs.is_empty():
 					uv = uvs[i0] * bw + uvs[i1] * bu + uvs[i2] * bv
-				cells[key] = [uv, near]
+				list.append([uv, near, nrm])
+				cells[key] = list
+	_fill_solid(cells)
 	var nv := PackedVector3Array()
 	var nn := PackedVector3Array()
 	var nu := PackedVector2Array()
 	var nb := PackedInt32Array()
 	var nw := PackedFloat32Array()
 	var ni := PackedInt32Array()
+	# A face is hidden only when the cube behind it moves exactly with this one (same bones and weights).
+	# Where they differ, both cubes keep that face, so animating Pip never opens a gap or leaves a lone panel.
+	var sig := {}
 	for key: Vector3i in cells:
-		var info: Array = cells[key]
+		var near: int = (cells[key] as Array)[0][1]
+		var sg := PackedStringArray()
+		for j in stride:
+			sg.append("%d:%.3f" % [bones[near * stride + j], weights[near * stride + j]])
+		sig[key] = ",".join(sg)
+	for key: Vector3i in cells:
+		var cands: Array = cells[key]
 		for f in _FACES:
 			var dir: Vector3i = f[0]
-			if cells.has(key + dir):
+			if cells.has(key + dir) and sig[key + dir] == sig[key]:
 				continue
+			# Colour this face from the surface sample that faces the same way, not from an inner wall.
+			var info: Array = cands[0]
+			var best := -2.0
+			for c: Array in cands:
+				var d := (c[2] as Vector3).dot(Vector3(dir))
+				if d > best:
+					best = d
+					info = c
 			var base := nv.size()
 			for corner: Vector3 in f[1]:
 				nv.append((Vector3(key) + corner) * cell)
 				nn.append(Vector3(dir))
 				nu.append(info[0])
+				# Colour from the outward-facing sample, but bones from the cell's own first sample, so all six faces
+				# move as one rigid cube.
+				var rigid: int = (cands[0] as Array)[1]
 				for j in stride:
-					nb.append(bones[int(info[1]) * stride + j])
-					nw.append(weights[int(info[1]) * stride + j])
+					nb.append(bones[rigid * stride + j])
+					nw.append(weights[rigid * stride + j])
 			ni.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
 	var out := []
 	out.resize(ArrayMesh.ARRAY_MAX)
@@ -204,3 +284,49 @@ static func _voxel(a: Array, cell_in: float) -> Array:
 		out[ArrayMesh.ARRAY_WEIGHTS] = nw
 	out[ArrayMesh.ARRAY_INDEX] = ni
 	return out
+
+
+const _DIRS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+
+
+## Makes the voxel shell solid: every cell the outside can't reach joins `cells`, taking the colour and bone
+## weights of the nearest shell cell. Gaps the surface sampling left then close up, so no one looks through
+## Pip into his empty insides.
+static func _fill_solid(cells: Dictionary) -> void:
+	var lo := Vector3i(1 << 30, 1 << 30, 1 << 30)
+	var hi := Vector3i(-(1 << 30), -(1 << 30), -(1 << 30))
+	for k: Vector3i in cells:
+		lo = Vector3i(mini(lo.x, k.x), mini(lo.y, k.y), mini(lo.z, k.z))
+		hi = Vector3i(maxi(hi.x, k.x), maxi(hi.y, k.y), maxi(hi.z, k.z))
+	lo -= Vector3i.ONE
+	hi += Vector3i.ONE
+	var outside := {lo: true}
+	var queue: Array[Vector3i] = [lo]
+	var qi := 0
+	while qi < queue.size():
+		var c := queue[qi]
+		qi += 1
+		for d in _DIRS:
+			var n := c + d
+			if n.x < lo.x or n.y < lo.y or n.z < lo.z or n.x > hi.x or n.y > hi.y or n.z > hi.z:
+				continue
+			if outside.has(n) or cells.has(n):
+				continue
+			outside[n] = true
+			queue.append(n)
+	# Everything else that is empty is inside: take it from the nearest shell cell, layer by layer.
+	var frontier: Array[Vector3i] = []
+	for k: Vector3i in cells:
+		frontier.append(k)
+	while not frontier.is_empty():
+		var next: Array[Vector3i] = []
+		for c in frontier:
+			for d in _DIRS:
+				var n := c + d
+				if n.x < lo.x or n.y < lo.y or n.z < lo.z or n.x > hi.x or n.y > hi.y or n.z > hi.z:
+					continue
+				if outside.has(n) or cells.has(n):
+					continue
+				cells[n] = cells[c]
+				next.append(n)
+		frontier = next
