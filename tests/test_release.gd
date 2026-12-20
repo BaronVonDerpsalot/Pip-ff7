@@ -49,7 +49,7 @@ func test_save_survives_unlock() -> void:
 	GameState.reset()
 	GameState.set_flag(Prologue.FLAG)
 	GameState.set_flag("beat:pr_first_land")
-	GameState.set_npc_flag("mist_mole", "woken")
+	GameState.set_npc_flag("frog_drummer", "woken")
 	GameState.add_item("ice_cream_tub")
 	var screen := (load(LAST_SCREEN) as PackedScene).instantiate() as Screen
 	add_child(screen)
@@ -64,7 +64,7 @@ func test_save_survives_unlock() -> void:
 	check(SaveGame.restore(1) == LAST_SCREEN, "the old save doesn't load after the unlock")
 	check(GameState.get_flag(Prologue.FLAG) == true, "the Prologue flag was lost")
 	check(GameState.get_flag("beat:pr_first_land") == true, "a played scene was lost")
-	check(GameState.get_npc_flag("mist_mole", "woken") == true, "the woken mole was lost")
+	check(GameState.get_npc_flag("frog_drummer", "woken") == true, "the woken drummer was lost")
 	check(GameState.item_count("ice_cream_tub") == 1, "an item was lost")
 	var raw := FileAccess.get_file_as_string(SaveGame.path(1))
 	check(not raw.contains("release") and not raw.contains("regions"), "the save carries release state")
@@ -85,19 +85,44 @@ func test_prologue_scenes_have_lines_and_screens() -> void:
 		check(not DialogueBox.load_conversation(id, Prologue.LINES).is_empty(), "%s has no lines" % id)
 		seen += 1
 	check(seen >= 5, "only %d Prologue scenes" % seen)
-	for id in ["mole_hypnotised", "mole_hypnotised_fix", "mole_wakes", "mole_awake", "end_card", "pr_mole_ahead"]:
+	for id in ["frog_hypnotised", "frog_hypnotised_again", "frog_wakes", "frog_awake", "end_card"]:
 		check(not DialogueBox.load_conversation(id, Prologue.LINES).is_empty(), "%s has no lines" % id)
 
 
-func test_last_screen_gates_the_way_on() -> void:
-	var screen := (load(LAST_SCREEN) as PackedScene).instantiate() as Screen
-	add_child(screen)
+func test_marsh_story_order_and_drummer() -> void:
+	# THE-214: the marsh plays in the tight order, the drummer (not the mole) holds the pool's exit, and the squirrel
+	# flight leaves the last screen's exit open.
+	var order: Array[String] = []
+	var f := FileAccess.open(Prologue.MAP, FileAccess.READ)
+	while f != null and not f.eof_reached():
+		var line := f.get_line().strip_edges()
+		if line != "" and not line.begins_with("#"):
+			order.append(line.split("|")[0].strip_edges())
+	var want := ["pr_first_land", "pr_first_puddle", "pr_first_tub", "pr_fairy_and_frog", "pr_firefly_arrives",
+		"pr_spread_the_light", "pr_squirrels_run"]
+	check(order == want, "the marsh plays in the wrong order: %s" % [order])
+	check(Prologue.extra("pr_first_tub", "give:") == "ice_cream_tub", "the first tub gives no tub")
+	check(Prologue.extra("pr_firefly_arrives", "after:woken:") == "frog_drummer", "Firefly doesn't wait for the drummer")
+	check(not Cutscene.load_script(Prologue.extra("pr_squirrels_run", "flight:")).is_empty(), "no squirrel flight steps")
+	check("Who's her?" in FileAccess.get_file_as_string(Prologue.LINES), "spread the light doesn't end on \"Who's her?\"")
+	var pool := (load("res://scenes/screens/m1_lilypad_pool_morning_01.tscn") as PackedScene).instantiate() as Screen
+	add_child(pool)
 	await frames(3)
-	var mole := screen.get_node("World/Mole") as Villager
-	check(mole.hypnotised, "the mole isn't hypnotised")
-	check(mole.lines_file == Prologue.LINES, "the mole reads the wrong lines")
-	check(mole.get_node(mole.guards) == screen.get_node("Exits/top"), "the mole guards the wrong exit")
-	screen.queue_free()
+	var drummer := pool.get_node("World/FrogDrummer") as Villager
+	check(drummer.hypnotised, "the drummer isn't hypnotised")
+	check(drummer.lines_file == Prologue.LINES, "the drummer reads the wrong lines")
+	check(drummer.get_node(drummer.guards) == pool.get_node("Exits/top_85"), "the drummer guards the wrong exit")
+	check(not (pool.get_node("Exits/top_85") as ScreenExit).open, "the pool's exit is open while the drummer drums")
+	check(pool.get_node_or_null("World/Mistle") != null, "no Mistle at the pool")
+	check(pool.is_walkable(drummer.aside_at), "the drummer's aside spot %s isn't walkable" % [drummer.aside_at])
+	pool.queue_free()
+	await frames(2)
+	var mist := (load(LAST_SCREEN) as PackedScene).instantiate() as Screen
+	add_child(mist)
+	await frames(3)
+	check(mist.get_node_or_null("World/Mole") == null, "the mole is still on the last screen")
+	check((mist.get_node("Exits/top") as ScreenExit).open, "the last screen's exit is shut")
+	mist.queue_free()
 	await frames(2)
 
 

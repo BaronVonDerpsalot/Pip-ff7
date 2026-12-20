@@ -1,8 +1,15 @@
-# Where each Prologue scene plays (scripts/prologue.gd). One per line: scene id | screen id. Lines: lines/prologue.txt.
+# Where each Prologue scene plays (scripts/prologue.gd). One per line: scene id | screen id [| extras]. Lines: lines/prologue.txt.
 # A scene plays once, the first time Pip stands on its screen on a run begun from the title's Start in a build
 # with a release switch (release.json), in the order listed here. The Prologue is four screens (the user, 18 Dec).
+# Story order (the user, 20 Dec, DECISIONS): first land, first puddle, first tub, the fairy and the frog drummer,
+# Firefly arrives, spread the light (ends on "Who's her?"), "Squirrels! Run!", then the overworld.
+# Extras, space-separated: give:<item> adds the item to the bag when the scene ends; after:woken:<npc> holds the
+# scene until that villager is awake; flight:<cutscene> plays that cutscene (lines/cutscenes.txt) after the lines,
+# with a post-runner squirrel standing by under World/Squirrel.
 pr_first_land | m1_arrival_morning_01
 pr_first_puddle | m1_sign_morning_01
-pr_firefly_arrives | m1_lilypad_pool_morning_01
+pr_first_tub | m1_sign_morning_01 | give:ice_cream_tub
+pr_fairy_and_frog | m1_lilypad_pool_morning_01
+pr_firefly_arrives | m1_lilypad_pool_morning_01 | after:woken:frog_drummer
 pr_spread_the_light | m1_lilypad_pool_morning_01
-pr_mole_ahead | m1_light_in_mist_morning_01
+pr_squirrels_run | m1_light_in_mist_morning_01 | flight:pr_squirrel_flight

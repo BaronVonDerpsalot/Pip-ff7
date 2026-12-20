@@ -64,3 +64,17 @@ Stallholder: Nobody's had ice cream since the Mouldworks blew. Come here. Come H
 flag lm_welcomed
 quest ice_cream_rain
 camera follow 1.2
+
+== pr_squirrel_flight
+# The Prologue's last marsh screen (THE-214, scripts/prologue.gd): the post-runner squirrel charges on from below, Pip
+# runs for the gap in the reeds, and she gives up the chase. Placeholder wording, brainstorm.
+walk Squirrel 965,960 run &
+walk Pip 952,640 run
+face Pip Squirrel
+walk Squirrel 955,800 run
+Squirrel: Name! Purpose of visit! Which... Form... Seven...
+(She wheezes, bent double, one paw still held out for the form.)
+Squirrel: Not. My. District.
+Squirrel: Someone further up can have you.
+walk Squirrel 965,1130
+wait 0.5

@@ -23,7 +23,7 @@
 
 == @villagers
 mole | The mole | Marsh | res://scenes/screens/marsh.tscn:Mole
-mist_mole | The tapping mole | Marsh | res://scenes/screens/m1_light_in_mist_morning_01.tscn:Mole
+frog_drummer | The frog drummer | Marsh | res://scenes/screens/m1_lilypad_pool_morning_01.tscn:FrogDrummer
 
 == wake_the_mole
 title: The humming mole
