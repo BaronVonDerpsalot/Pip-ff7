@@ -49,9 +49,9 @@ starts: flag:treaty_asked
 about: The Chair wants it settled before his opening address: who won the Treaty of Wetfoot? The committee has three answers and one vote each.
 step pellicott | flag:treaty_pellicott | Ask Treasurer Pellicott, in the Festival Kitchen, who won.
 step twitch | flag:treaty_twitch | Ask Secretary Twitch, on the Hall Steps, who won.
-step stone | flag:treaty_seen | Read the Treaty Stone in the Treaty Garden.
+step stone | flag:treaty_seen | Have Firefly read the Treaty Stone in the Treaty Garden.
 step tell | flag:treaty_told | Tell Chairsquirrel Nutley what the stone says.
-done: Nobody won. Everybody wipes. The Chair's address is now about feet, and Pip is on a committee.
+done: The Stone says whoever wiped first, and nobody can say who that was, so the squirrels carry on arguing. Pip is on the committee.
 
 == lost_tadpoles
 title: Bulratha's lost tadpoles
