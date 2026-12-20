@@ -37,7 +37,8 @@ def upload(fn, name):
     req("/upload/image", body, f"multipart/form-data; boundary={b}")
     return name
 
-CHAR = ("a small fairy girl, translucent amber dragonfly wings, short messy honey-blonde hair, a soft amber glow at her chest, simple green leaf tunic, "
+import os as _o
+CHAR = _o.environ.get("EXPR_CHAR") or ("a small fairy girl, translucent amber dragonfly wings, short messy honey-blonde hair, a soft amber glow at her chest, simple green leaf tunic, "
         "head and shoulders portrait, facing the camera, plain pure white background")
 STYLE = "Ghibli Art, GHIBSKY style painting, modern Studio Ghibli animated-film character portrait, clean outlines, vibrant colours"
 NEG_ZERO = None
@@ -87,5 +88,5 @@ nm = upload(neutral[SEED], "expr_neutral_s101.png")
 for k, (ex, ki) in EXPR.items():
     for d in (0.5, 0.6):
         run(base(7, f"{STYLE}, {CHAR}, {ex}", denoise=d, image=nm), f"i2i{int(d*10)}_{k}")
-    run(kontext(7, f"Change her facial expression to {ki}. Keep the same character, hair, wings, clothes, pose, art style and plain white background exactly the same.", nm), f"kontext_{k}")
+    run(kontext(7, f"Change the facial expression to {ki}. Keep the same character, colours, shape, pose, art style and plain white background exactly the same.", nm), f"kontext_{k}")
 print("done")

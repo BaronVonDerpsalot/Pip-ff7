@@ -18,3 +18,6 @@ Cost: pod about 17 minutes, balance $4.21 to $4.04 (about $0.17).
 ## Gotchas
 - **Pod create body** (2026-12-20): the v2 API wants `image`, `gpu {id,count}`, `disk` and `mounts {network:[...]}`; the `imageName`/`gpuTypeIds`/`networkVolumeId` names return 422.
 - **`killswitch.py stop --force` rewrites `docs/backups/runpod-volume-manifest.json`**: commit it after (docs only).
+
+## Rule: no humans or near-humans (the user, 2026-12-20)
+Characters must not be human or close to it (no elves). The first test's fairy girl stands in for Mistle only. Firefly is an actual firefly: cute, has a face, Ghibli/Disney in feel. Run it with `EXPR_CHAR="<character words>" python3 scratch/expr/run.py <pod> <out>`. Second run (insect Firefly) cost about the same, about $0.17; sheets in project files `expression-test-2026-12-20/firefly/`.
