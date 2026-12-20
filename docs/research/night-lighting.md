@@ -56,6 +56,9 @@ noise of each other (about ±10%). Software rendering can't stand in for the 105
 
 ## Look notes for the user
 
-- The night preset's lamps (energy 3.0, range 8) throw hard-edged bright orange pools that wash walls to day colours.
-  Softer or dimmer lamps would let the fairy lights read more. That belongs to the night preset, not this prototype.
+- Lamps (and any point light) now light the world as a soft pool that fades with distance, not in the sun's hard
+  toon bands, which had made each lamp a flat, over-bright orange disc; night lamps are at energy 2.2 (was 3.0).
+  `lamp_gain` in `m3d_toon.gdshader` scales every pool. Before and after: `docs/probes/night-lights/soft-lamps-before-after.jpg`.
+- Gotcha: no `return` inside a spatial shader's `light()` in Compatibility. It is inlined into the light loop, and
+  the early return dropped the sun's light everywhere (the scene went flat). Use if/else.
 - Pip's colour shift is clear but pastel; "Colour on Pip" in the debug menu turns it up or down live.
