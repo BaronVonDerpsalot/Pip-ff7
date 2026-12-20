@@ -128,6 +128,22 @@ func dmin(p: Vector2) -> float:
 	return best
 
 
+## Distance from p to the nearest paved ground: a square's paving disc (`paving` maps a square id to its paving radius,
+## 0 for none) or a street strip. Dirt and grass don't count, so grass tufts may stand on them.
+func dmin_paved(p: Vector2, paving: Dictionary) -> float:
+	var best := INF
+	var list: PackedInt32Array = _dgrid.get(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL))), PackedInt32Array())
+	for i in list:
+		var d: Dictionary = _defs[i]
+		if d["kind"] == "square":
+			var pr := float(paving.get(d["id"], 0.0))
+			if pr > 0.0:
+				best = minf(best, p.distance_to(d["c"]) - pr)
+		else:
+			best = minf(best, _seg_dist(p, d["a"], d["b"]) - street_half)
+	return best
+
+
 func _place_ponds() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242

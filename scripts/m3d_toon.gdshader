@@ -22,6 +22,11 @@ uniform float lamp_gain = 1.0;
 uniform float emit = 0.0;
 // A scale for the pattern in metres (cobble size and so on), so patterns hold their size whatever the mesh's scale.
 uniform float pattern = 1.0;
+// THE-ground polish: a ground piece's outline for the edge blend. x is the shape (0 none, 1 disc, 2 strip), y the disc
+// radius or the strip's half width, w how wide the blend is in metres. The ground kinds then fray into the ground
+// next to them (cobbles into dirt, dirt into grass) instead of ending on a hard line. Set by `_mat_shaped`.
+uniform vec4 shape = vec4(0.0);
+uniform float ground_detail = 1.0;   // 0 turns the pebbles, tufts, grime and tint patches off (before/after shots)
 
 varying vec3 wpos;
 varying vec3 lpos;
@@ -44,6 +49,68 @@ void vertex() {
 	lscale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 }
 
+
+// The grass and dirt the ground kinds fade into (the same palette as DIRT_A/B and GRASS_A/B in market_square_3d.gd).
+vec3 grass_at(vec2 p) {
+	float n = vnoise(p * 0.35) * 0.6 + vnoise(p * 1.9) * 0.4;
+	return mix(vec3(0.353, 0.541, 0.204), vec3(0.490, 0.612, 0.243), smoothstep(0.35, 0.75, n));
+}
+
+vec3 dirt_at(vec2 p) {
+	float n = vnoise(p * 0.5) * 0.7 + vnoise(p * 3.1) * 0.3;
+	return mix(vec3(0.780, 0.647, 0.447), vec3(0.663, 0.525, 0.333), smoothstep(0.3, 0.8, n));
+}
+
+// Slow, wide patches that tint grass and dirt so a big field never reads as one flat colour: warmer and drier in
+// some places, cooler and lusher in others, a little darker where the ground is "damp".
+vec3 patchy(vec2 p, vec3 c, float amount) {
+	float a = vnoise(p * 0.021 + 11.0) * 0.65 + vnoise(p * 0.057 + 3.0) * 0.35;
+	float b = vnoise(p * 0.033 + 41.0);
+	c = mix(c, c * vec3(1.12, 1.0, 0.74), smoothstep(0.35, 0.8, a) * amount);       // sun-dried
+	c = mix(c, c * vec3(0.78, 0.92, 0.84), smoothstep(0.4, 0.8, b) * amount);       // damp and lush
+	return c;
+}
+
+// Pebbles on dirt: a jittered grid of small flat stones, light on top with a darker underside, plus a few specks.
+vec3 pebbles(vec2 p, vec3 c) {
+	vec2 q = p * 1.5;
+	vec2 id = floor(q);
+	vec2 f = fract(q);
+	float r = h21(id + 17.0);
+	vec2 centre = vec2(0.25 + 0.5 * h21(id + 5.0), 0.25 + 0.5 * h21(id + 9.0));
+	float rad = 0.12 + 0.12 * h21(id + 23.0);
+	vec2 d = (f - centre) * vec2(1.0, 1.25);
+	float inside = 1.0 - smoothstep(rad - 0.03, rad, length(d));
+	float rim = (1.0 - smoothstep(rad - 0.03, rad + 0.05, length(d - vec2(0.03, -0.045)))) - inside;
+	float has = step(0.45, r);
+	vec3 stone = mix(vec3(0.82, 0.78, 0.70), vec3(0.45, 0.42, 0.38), h21(id + 31.0));
+	c = mix(c, c * 0.72, clamp(rim, 0.0, 1.0) * has * 0.7);
+	c = mix(c, stone, inside * has);
+	return c;
+}
+
+// How far inside this piece's outline the point is, in metres (large when no outline is set).
+float edge_depth() {
+	if (shape.x < 0.5) {
+		return 99.0;
+	}
+	if (shape.x < 1.5) {
+		return shape.y - length(lpos.xz);
+	}
+	return shape.y - abs(lpos.z);
+}
+
+// 0 in the middle of a piece, up to 1 at its rim, broken up by noise so the rim is ragged rather than a clean line.
+float edge_wear(vec2 p) {
+	float d = edge_depth();
+	if (d > 50.0) {
+		return 0.0;
+	}
+	float n = vnoise(p * 2.3) * 0.6 + vnoise(p * 6.5) * 0.4;
+	float e = clamp(d / shape.w, 0.0, 1.0);
+	return 1.0 - smoothstep(n * 0.7, n * 0.7 + 0.3, e);
+}
+
 vec3 cobble(vec2 p, vec3 base, vec3 alt) {
 	vec2 q = p / (0.62 * pattern);
 	float row = floor(q.y);
@@ -55,8 +122,13 @@ vec3 cobble(vec2 p, vec3 base, vec3 alt) {
 	c *= 0.9 + 0.2 * h21(id + 3.7);
 	float e = min(min(f.x, 1.0 - f.x) * 0.62, min(f.y, 1.0 - f.y) * 0.62);
 	float fade = clamp((0.62 / max(fwidth(p.y), 1e-4) - 2.0) / 5.0, 0.0, 1.0);
-	float seam = 1.0 - smoothstep(0.012, 0.03, e);
-	return mix(c, c * 0.62, seam * fade);
+	float gd = ground_detail;
+	// grime: seams fatten and darken in patches, a green moss tint in the damp ones, and worn, sandy stones here and there
+	float grime = vnoise(p * 1.7 + 5.0) * 0.6 + vnoise(p * 5.3) * 0.4;
+	float seam = 1.0 - smoothstep(0.012, 0.03 + 0.05 * gd * grime, e);
+	vec3 seam_col = mix(c * 0.62, mix(vec3(0.16, 0.14, 0.10), vec3(0.20, 0.27, 0.10), smoothstep(0.5, 0.8, grime)), gd * (0.35 + 0.5 * grime));
+	vec3 worn = mix(c, c * vec3(1.06, 1.0, 0.88), gd * smoothstep(0.55, 0.85, vnoise(p * 0.8 + 2.0)));
+	return mix(worn, seam_col, seam * fade);
 }
 
 void fragment() {
@@ -66,14 +138,42 @@ void fragment() {
 	}
 	if (kind == 1) {
 		c = cobble(wpos.xz, colour.rgb, colour_b.rgb);
+		float w = edge_wear(wpos.xz) * ground_detail;
+		// dirt blown over the paving at its rim, a dark crack of grime where the stones end
+		float d = edge_depth();
+		c = mix(c, dirt_at(wpos.xz) * 0.97, smoothstep(0.35, 0.8, w));
+		c *= 1.0 - 0.18 * w * (1.0 - smoothstep(0.0, 0.5, w));
+		c *= mix(1.0, 0.86, ground_detail * (1.0 - smoothstep(0.0, 0.35, d)) * step(d, 50.0));
 	} else if (kind == 2) {
 		float n = vnoise(wpos.xz * 0.35) * 0.6 + vnoise(wpos.xz * 1.9) * 0.4;
 		c = mix(colour.rgb, colour_b.rgb, smoothstep(0.35, 0.75, n));
-		float tuft = step(0.78, h21(floor(wpos.xz * 2.2)));
-		c *= 1.0 - 0.12 * tuft;
+		c *= 0.94 + 0.12 * vnoise(wpos.xz * 4.3);
+		c = patchy(wpos.xz, c, 0.8 * ground_detail);
+		// blades: short dark strokes and a few light seed-heads, so grass has grain close up
+		vec2 gq = wpos.xz * 5.0;
+		float gb = h21(floor(gq));
+		float blade = step(0.86, gb) * (1.0 - smoothstep(0.1, 0.3, length(fract(gq) - 0.5)));
+		c = mix(c, c * 0.78, blade * 0.6 * ground_detail);
+		float seed = step(0.985, h21(floor(wpos.xz * 3.1 + 7.0))) * (1.0 - smoothstep(0.08, 0.2, length(fract(wpos.xz * 3.1 + 7.0) - 0.5)));
+		c = mix(c, vec3(0.86, 0.84, 0.55), seed * 0.7 * ground_detail);
 	} else if (kind == 3) {
 		float n = vnoise(wpos.xz * 0.5) * 0.7 + vnoise(wpos.xz * 3.1) * 0.3;
 		c = mix(colour.rgb, colour_b.rgb, smoothstep(0.3, 0.8, n));
+		if (ground_detail > 0.0) {
+			c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.0, 0.93, 0.8), 0.18);   // a little less sunny yellow
+			c = patchy(wpos.xz, c, 1.0);
+			// worn bare patches let the grass come through
+			float creep = smoothstep(0.58, 0.8, vnoise(wpos.xz * 0.16 + 70.0) * 0.7 + vnoise(wpos.xz * 0.7) * 0.3);
+			c = mix(c, grass_at(wpos.xz), creep * 0.75);
+			// darker, packed ruts and a scatter of pebbles
+			float rut = smoothstep(0.62, 0.9, vnoise(wpos.xz * vec2(0.9, 0.35) + 20.0));
+			c = mix(c, c * 0.88, rut * 0.5);
+			c = pebbles(wpos.xz, c);
+			// dirt edges tuft into the grass around it
+			float w = edge_wear(wpos.xz);
+			c = mix(c, grass_at(wpos.xz), smoothstep(0.3, 0.75, w));
+			c *= 1.0 - 0.12 * w * (1.0 - smoothstep(0.0, 0.6, w));
+		}
 	} else if (kind == 4) {
 		// UV.x along the eave (metres), UV.y up the slope (metres)
 		vec2 q = UV / (vec2(0.34, 0.3) * pattern);

@@ -433,9 +433,115 @@ func _build_terrain_tiles(grass: Material) -> void:
 		mi.material_override = grass
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(mi)
+		_tuft_pending.append(o)
 		n += 1
 	holder.set_meta("noshift", true)
+	_tuft_holder = holder
 	print("TERRAIN %d tiles, %d triangles, built in %.0f ms" % [n, tris, (Time.get_ticks_usec() - t0) / 1000.0])
+
+
+## Raised low-poly grass: a few hundred flat-shaded tufts per terrain tile in one MultiMesh, only drawn within
+## TUFT_RANGE metres, so a view costs a handful of draw calls. They keep clear of paving and dirt (walkable
+## squares and streets) and of ponds, and sit on the terrain height.
+const TUFT_RANGE := 45.0
+const TUFT_PER_TILE := 1300   # about 0.4 a metre; the tufts are drawn only within TUFT_RANGE
+var _tuft_mesh: ArrayMesh
+var _tuft_mat: ShaderMaterial
+
+
+func _tuft_resources() -> void:
+	if _tuft_mesh != null:
+		return
+	# three crossed blades, each a tapered triangle leaning outwards: 6 triangles a tuft with both sides
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 5:
+		var a := TAU * k / 5.0 + 0.4 * (k % 2)
+		var out := Vector3(cos(a), 0.0, sin(a))
+		var side := Vector3(-out.z, 0.0, out.x) * 0.07
+		var lean := 0.12 + 0.1 * float(k % 3)
+		var hgt := 0.34 + 0.12 * float((k * 7) % 3)
+		var base := out * 0.06
+		var tip := base + out * lean + Vector3(0, hgt, 0)
+		var shade := 0.55 + 0.45 * float(k % 3) / 2.0
+		for v: Vector3 in [base - side, base + side, tip]:
+			st.set_color(Color(shade, shade, shade) if v == tip else Color(0.6, 0.6, 0.6))
+			st.add_vertex(v)
+	st.generate_normals()
+	_tuft_mesh = st.commit()
+	_tuft_mat = ShaderMaterial.new()
+	_tuft_mat.shader = preload("res://scripts/grass_tuft.gdshader")
+
+
+var _tuft_pending: Array[Vector2] = []   # terrain tiles that haven't got their tufts yet
+var _tuft_holder: Node3D = null
+var _paving_cache := {}
+
+
+## Tufts are scattered per terrain tile as Pip comes within reach of it, a couple a frame, so the district starts fast.
+func _tuft_stream() -> void:
+	if _tuft_pending.is_empty() or _tuft_holder == null or _pip == null:
+		return
+	var here := Vector2(_pip.position.x, _pip.position.z)
+	var built := 0
+	var i := _tuft_pending.size() - 1
+	while i >= 0 and built < 2:
+		var o := _tuft_pending[i]
+		if (o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5).distance_to(here) < TUFT_RANGE + Terrain.TILE:
+			_tuft_pending.remove_at(i)
+			_scatter_tufts(_tuft_holder, o)
+			built += 1
+		i -= 1
+
+
+## Square id to its paving radius (0 for a grass square), cached: where tufts must not stand.
+func _paving_radii() -> Dictionary:
+	if _paving_cache.is_empty():
+		for id: String in squares:
+			var sq: Dictionary = squares[id]
+			_paving_cache[id] = 0.0 if sq.get("ground", "dirt") == "grass" else float(sq["r"]) * float(sq.get("paving", 0.5))
+	return _paving_cache
+
+
+func _scatter_tufts(holder: Node3D, o: Vector2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2i(o))
+	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
+	var pts: Array[Vector3] = []
+	for i in TUFT_PER_TILE:
+		var p := o + Vector2(rng.randf(), rng.randf()) * Terrain.TILE
+		if p.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
+			continue
+		if _terrain.dmin_paved(p, _paving_radii()) < 1.5 or _terrain_pond_at(p, 2.0):
+			continue
+		pts.append(Vector3(p.x, _terrain.height(p) - 0.02, p.y))
+	_add_tufts(holder, centre, pts, rng)
+
+
+## One MultiMesh of tufts at the given points, hung off `centre` so the visibility range measures from there. With
+## `absolute` the points are world heights; without, y is relative to the ground under `centre` (squares may stand raised).
+func _add_tufts(parent: Node3D, centre: Vector2, pts: Array[Vector3], rng: RandomNumberGenerator, absolute := true) -> void:
+	if pts.is_empty():
+		return
+	_tuft_resources()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _tuft_mesh
+	mm.instance_count = pts.size()
+	for i in pts.size():
+		var sc := rng.randf_range(0.9, 1.5)
+		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.8, 1.4), sc))
+		mm.set_instance_transform(i, Transform3D(b, pts[i] - Vector3(centre.x, 0.0, centre.y)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = _tuft_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = TUFT_RANGE
+	mmi.position = Vector3(centre.x, 0.0, centre.y)
+	mmi.custom_aabb = AABB(Vector3(-80.0, -5.0, -80.0), Vector3(160.0, 60.0, 160.0))
+	if absolute:
+		mmi.set_meta("noshift", true)   # terrain heights are already world heights; a square's chunk lifts its pieces by the ground under them
+	parent.add_child(mmi)
 
 
 func _build_static_ground() -> void:
@@ -470,6 +576,16 @@ func _build_static_ground() -> void:
 			side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.06, c.y), null, false, 40)
 			top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# tufts on the mesa's grass, clear of the paving and dirt of the squares standing on it
+			var mrng := RandomNumberGenerator.new()
+			mrng.seed = hash(Vector2i(c))
+			var mr := float(rz["r"]) - 1.0
+			var mp: Array[Vector3] = []
+			for i in int(clampf(PI * mr * mr * 0.4, 20.0, 3000.0)):
+				var q := c + Vector2.from_angle(mrng.randf() * TAU) * mr * sqrt(mrng.randf())
+				if _terrain.dmin_paved(q, _paving_radii()) >= 1.5:
+					mp.append(Vector3(q.x, y - 0.01, q.y))
+			_add_tufts(self, c, mp, mrng)
 		else:
 			var a: Vector2 = rz["a"]
 			var b: Vector2 = rz["b"]
@@ -1180,12 +1296,20 @@ func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
 		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var trng := RandomNumberGenerator.new()
+		trng.seed = hash(Vector2i(c))
+		var tp: Array[Vector3] = []
+		for i in int(clampf(PI * r * r * 0.4, 30.0, 1500.0)):
+			var q := Vector2.from_angle(trng.randf() * TAU) * (r + 1.0) * sqrt(trng.randf())
+			if q.length() > r * 0.45:
+				tp.append(Vector3(c.x + q.x, 0.04 + lift, c.y + q.y))
+		_add_tufts(self, c, tp, trng, false)
 		return
-	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.02, c.y), null, false, 48)
+	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat_shaped(3, DIRT_A, DIRT_B, 1, r + 2.5, 2.2), Vector3(c.x, -0.02, c.y), null, false, 48)
 	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var paving_r := r * float(sq.get("paving", 0.5))
 	if paving_r > 0.5:
-		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat(1, Color("bdb29c"), Color("968c7a"), 1.0), Vector3(c.x, 0.0, c.y), null, false, 48)
+		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat_shaped(1, Color("bdb29c"), Color("968c7a"), 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -1194,12 +1318,13 @@ func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
 	var len_ := a.distance_to(b)
 	var mid := (a + b) * 0.5
 	var yaw := rad_to_deg(atan2(-(b - a).y, (b - a).x))
-	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, Color("b3a891"), Color("968b78"))
+	var sw := street_half - 0.5
+	var top := _mat_shaped(3, Color("c9ab7a"), DIRT_B, 2, sw, 1.4) if lane else _mat_shaped(1, Color("b3a891"), Color("968b78"), 2, sw, 0.9)
 	var r := _box(Vector3(len_ + 3.0, 0.104 + lift, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
 	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if lane:
 		return
-	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat(3, DIRT_A, DIRT_B), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
+	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat_shaped(3, DIRT_A, DIRT_B, 2, street_half + 2.0, 2.2), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -2405,6 +2530,7 @@ func swirled_near(at: Vector2, r: float) -> int:
 
 
 func _process(delta: float) -> void:
+	_tuft_stream()
 	if _pip == null:
 		return
 	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
