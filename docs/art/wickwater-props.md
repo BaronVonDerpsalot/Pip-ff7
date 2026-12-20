@@ -7,7 +7,7 @@ Nothing here has been generated. Running anything costs money and waits for the 
 ## How a prop gets made
 1. **Concept image on RunPod.** `python3 tools/art/prop_concepts.py --set trial --dry-run` prints the full prompts from this file; without `--dry-run` and with `--pod <podId>` it paints them (FLUX.1 dev fp8, 1024x1024, euler/simple, 28 steps, FluxGuidance 3.5, no negative prompt). Pod how-to: `docs/recipes/comfyui.md`. Seeds 101, 202, 303; seed luck beats LoRA choice (`recipes/painting-from-blockout.md`).
 2. **LoRA stack:** Ghibli-Art 0.6 plus Ghibsky 0.6 with "Ghibli Art, GHIBSKY style painting," at the start (`recipes/runpod-models.md`). Ghibsky was trained on landscapes and skies, so on a lone object it may add ground or sky; the trial paints each prompt with the stack and with Ghibli-Art 1.0 alone (the house concepts' setting) to find out.
-3. **Pick** the cleanest silhouette by eye on a contact sheet.
+3. **Pick** the cleanest silhouette by eye on a contact sheet. Then strip the ground patch, signature and background: `python3 -I tools/art/clean_concept.py <in.png> <out.png>` (rembg; needs `pip install "rembg[cpu]"`).
 4. **Meshy image-to-3D** from the picked image (the user's rule: every Meshy job starts from a RunPod image, `recipes/house-models.md`): small props t2.5 geometry with n1 texture (about 15 credits); hero props 7.5 with n1 (about 30 credits, as for the quest props, DECISIONS 2026-12-18). Cut any baked ground slab in code.
 5. **Shrink and place:** `tools/the177/shrink_glb.py`, `tools/town3d/decimate_glb.py` (`recipes/house-models.md`, section 5).
 
