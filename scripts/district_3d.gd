@@ -1667,6 +1667,11 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			_blockers.append({"c": p, "hx": w / 2.0 + 0.4, "hz": w / 2.0 + 0.4, "yaw": yaw})
 		"prop":
 			_prop_word(String(it["word"]), p, c, yaw, seed_)
+		"bin":
+			# a rubbish bin Pip can search once with Talk (BinSearch; the id comes from where it stands)
+			_piece(FW + "furniture/trashcan.glb", pos, yaw, 0.0, 1.0, Color.WHITE, 0.03)
+			_blockers.append({"c": p, "r": 0.6})
+			_story_spot(BinSearch.PREFIX + "%d_%d" % [roundi(p.x * 2.0), roundi(p.y * 2.0)], it, p, c)
 	if it.has("story"):
 		_story_spot(String(it["story"]), it, p, c)
 	_dressing_count += 1
