@@ -444,7 +444,7 @@ func _build_terrain_tiles(grass: Material) -> void:
 ## TUFT_RANGE metres, so a view costs a handful of draw calls. They keep clear of paving and dirt (walkable
 ## squares and streets) and of ponds, and sit on the terrain height.
 const TUFT_RANGE := 45.0
-const TUFT_PER_TILE := 1300   # about 0.4 a metre; the tufts are drawn only within TUFT_RANGE
+const TUFT_PER_TILE := 1700   # about 0.4 a metre; the tufts are drawn only within TUFT_RANGE
 var _tuft_mesh: ArrayMesh
 var _tuft_mat: ShaderMaterial
 
@@ -503,19 +503,204 @@ func _paving_radii() -> Dictionary:
 	return _paving_cache
 
 
+# --- Meadow lumps ---------------------------------------------------------------------------------------------------
+## Knee-high, bumpy, two-green low-poly lumps painted across the open ground (the user, 20 Dec). Where they stand is a pure
+## function of a 16 m cell, so the drawing (per terrain tile, as Pip nears) and the slowdown agree without sharing a list.
+const BLOB_CELL := 16.0
+const BLOB_SLOW := 0.72           # Pip's pace at the very middle of a lump
+var _blob_cells := {}
+var _blob_mesh: ArrayMesh
+var _blob_mat: ShaderMaterial
+
+
+## The lumps in one cell: [{"c": Vector2, "r": radius, "h": height scale, "yaw": rad}]. Kept off paving, streets, squares,
+## ponds and the rim, so they are meadow and never in the way of a doorway.
+func _blobs_in_cell(cell: Vector2i) -> Array:
+	if _blob_cells.has(cell):
+		return _blob_cells[cell]
+	var out: Array = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(cell) ^ 0x5eed
+	var n := rng.randi_range(0, 2)
+	for i in n:
+		var c := (Vector2(cell) + Vector2(rng.randf_range(0.15, 0.85), rng.randf_range(0.15, 0.85))) * BLOB_CELL
+		var r := rng.randf_range(2.2, 4.4)
+		var h := rng.randf_range(0.8, 1.25)
+		var yaw := rng.randf() * TAU
+		if _terrain == null or c.distance_to(boundary_c) > _terrain.walk_radius() - 8.0:
+			continue
+		if _terrain.dmin(c) < r + 1.0 or _terrain_pond_at(c, r + 1.0):
+			continue
+		out.append({"c": c, "r": r, "h": h, "yaw": yaw})
+	_blob_cells[cell] = out
+	return out
+
+
+## 1 in the open, down to BLOB_SLOW at the middle of a lump.
+func _blob_slow(p: Vector2) -> float:
+	var cell := Vector2i(floori(p.x / BLOB_CELL), floori(p.y / BLOB_CELL))
+	var k := 1.0
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for b: Dictionary in _blobs_in_cell(cell + Vector2i(dx, dz)):
+				var d := p.distance_to(b["c"]) / float(b["r"])
+				if d < 1.0:
+					k = minf(k, lerpf(BLOB_SLOW, 1.0, smoothstep(0.0, 1.0, d)))
+	return k
+
+
+func _blob_resources() -> void:
+	if _blob_mesh != null:
+		return
+	# a squashed dome of 3 rings of 9 points, every point nudged, the middle ring alternately pushed up so the crown is tufty;
+	# flat-shaded (no shared vertices), dark at the foot and mid green on top
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var segs := 9
+	var ring_r := [1.0, 0.82, 0.5]
+	var ring_h := [0.0, 0.26, 0.4]
+	var pts: Array = []
+	for ri in 3:
+		var row: Array[Vector3] = []
+		for si in segs:
+			var a := TAU * si / segs + rng.randf_range(-0.12, 0.12)
+			var rr: float = float(ring_r[ri]) * rng.randf_range(0.85, 1.12)
+			var hh: float = float(ring_h[ri]) * rng.randf_range(0.8, 1.2)
+			if ri == 1 and si % 2 == 0:
+				hh += 0.1
+			row.append(Vector3(cos(a) * rr, hh, sin(a) * rr))
+		pts.append(row)
+	var top := Vector3(rng.randf_range(-0.1, 0.1), 0.5, rng.randf_range(-0.1, 0.1))
+	var dark := Color(0.13, 0.28, 0.10)
+	var mid := Color(0.30, 0.52, 0.17)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tri := func(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) -> void:
+		for pair: Array in [[a, ca], [b, cb], [c, cc]]:
+			st.set_color(pair[1])
+			st.add_vertex(pair[0])
+	for ri in 2:
+		for si in segs:
+			var sj := (si + 1) % segs
+			var a: Vector3 = pts[ri][si]
+			var b: Vector3 = pts[ri][sj]
+			var c: Vector3 = pts[ri + 1][sj]
+			var d: Vector3 = pts[ri + 1][si]
+			var ca := dark.lerp(mid, float(ri) / 2.0 + rng.randf_range(-0.08, 0.08))
+			var cb := dark.lerp(mid, float(ri + 1) / 2.0 + rng.randf_range(-0.08, 0.08))
+			tri.call(a, d, b, ca, cb, ca)
+			tri.call(b, d, c, ca, cb, cb)
+	for si in segs:
+		var sj := (si + 1) % segs
+		tri.call(pts[2][si], top, pts[2][sj], mid, mid.lightened(0.1), mid)
+	st.generate_normals()
+	_blob_mesh = st.commit()
+	_blob_mat = ShaderMaterial.new()
+	_blob_mat.shader = preload("res://scripts/meadow_blob.gdshader")
+
+
+## The lumps whose cells start inside terrain tile `o`, as one MultiMesh at world heights.
+func _add_blobs(holder: Node3D, o: Vector2) -> void:
+	_blob_resources()
+	var cx0 := floori(o.x / BLOB_CELL)
+	var cz0 := floori(o.y / BLOB_CELL)
+	var n_cells := int(Terrain.TILE / BLOB_CELL)
+	var list: Array = []
+	for dx in n_cells:
+		for dz in n_cells:
+			list.append_array(_blobs_in_cell(Vector2i(cx0 + dx, cz0 + dz)))
+	if list.is_empty():
+		return
+	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _blob_mesh
+	mm.instance_count = list.size()
+	for i in list.size():
+		var b: Dictionary = list[i]
+		var bc: Vector2 = b["c"]
+		var r := float(b["r"])
+		var basis := Basis(Vector3.UP, float(b["yaw"])).scaled(Vector3(r, float(b["h"]), r))
+		mm.set_instance_transform(i, Transform3D(basis, Vector3(bc.x - centre.x, _ground_y(bc.x, bc.y) - 0.03, bc.y - centre.y)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = _blob_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = 120.0
+	mmi.position = Vector3(centre.x, 0.0, centre.y)
+	mmi.custom_aabb = AABB(Vector3(-60.0, -5.0, -60.0), Vector3(120.0, 60.0, 120.0))
+	mmi.set_meta("noshift", true)
+	holder.add_child(mmi)
+
+
+var _grass_noise: FastNoiseLite = null
+
+
+## How thick the grass grows at p, 0 (bare) to about 1.4 (a second layer on top): slow patches, with thin and bare spots.
+func _grass_density(p: Vector2) -> float:
+	if _grass_noise == null:
+		_grass_noise = FastNoiseLite.new()
+		_grass_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		_grass_noise.frequency = 0.045
+		_grass_noise.seed = 3131
+	var n := _grass_noise.get_noise_2dv(p) * 0.5 + 0.5          # 0..1
+	var m := _grass_noise.get_noise_2dv(p * 3.7 + Vector2(90, 40)) * 0.5 + 0.5
+	return clampf(smoothstep(0.22, 0.62, n) * (0.55 + 0.9 * m), 0.0, 1.4)
+
+
 func _scatter_tufts(holder: Node3D, o: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(o))
 	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
 	var pts: Array[Vector3] = []
+	var bushes: Array[Vector3] = []
 	for i in TUFT_PER_TILE:
 		var p := o + Vector2(rng.randf(), rng.randf()) * Terrain.TILE
 		if p.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
 			continue
-		if _terrain.dmin_paved(p, _paving_radii()) < 1.5 or _terrain_pond_at(p, 2.0):
+		var dp: float = _terrain.dmin_paved(p, _paving_radii())
+		if dp < 1.5 or _terrain_pond_at(p, 2.0):
 			continue
-		pts.append(Vector3(p.x, _terrain.height(p) - 0.02, p.y))
+		var dens := _grass_density(p)
+		# a lawn edge stutters out instead of stopping: the nearer the paving, the likelier a tuft is dropped
+		if dp < 7.0:
+			dens *= smoothstep(1.5, 7.0, dp + rng.randf_range(-2.5, 2.5))
+		if rng.randf() > dens:
+			continue
+		var pt := Vector3(p.x, _ground_y(p.x, p.y) - 0.02, p.y)
+		pts.append(pt)
+		# where the grass is thickest a second tuft stands over the first: a second layer
+		if dens > 0.95 and rng.randf() < 0.6:
+			pts.append(pt + Vector3(rng.randf_range(-0.35, 0.35), 0.0, rng.randf_range(-0.35, 0.35)))
+		if dens > 1.0 and rng.randf() < 0.025:
+			bushes.append(pt)
 	_add_tufts(holder, centre, pts, rng)
+	_add_bushes(holder, centre, bushes, rng)
+	_add_blobs(holder, o)
+
+
+## A few round low-poly bushes (the lump mesh, taller and narrower) where the grass is thickest.
+func _add_bushes(holder: Node3D, centre: Vector2, pts: Array[Vector3], rng: RandomNumberGenerator) -> void:
+	if pts.is_empty():
+		return
+	_blob_resources()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _blob_mesh
+	mm.instance_count = pts.size()
+	for i in pts.size():
+		var r := rng.randf_range(0.7, 1.3)
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * rng.randf_range(2.0, 2.8), r))
+		mm.set_instance_transform(i, Transform3D(basis, pts[i] - Vector3(centre.x, 0.0, centre.y)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = _blob_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = 90.0
+	mmi.position = Vector3(centre.x, 0.0, centre.y)
+	mmi.custom_aabb = AABB(Vector3(-60.0, -5.0, -60.0), Vector3(120.0, 60.0, 120.0))
+	mmi.set_meta("noshift", true)
+	holder.add_child(mmi)
 
 
 ## One MultiMesh of tufts at the given points, hung off `centre` so the visibility range measures from there. With
@@ -576,16 +761,6 @@ func _build_static_ground() -> void:
 			side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.06, c.y), null, false, 40)
 			top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			# tufts on the mesa's grass, clear of the paving and dirt of the squares standing on it
-			var mrng := RandomNumberGenerator.new()
-			mrng.seed = hash(Vector2i(c))
-			var mr := float(rz["r"]) - 1.0
-			var mp: Array[Vector3] = []
-			for i in int(clampf(PI * mr * mr * 0.4, 20.0, 3000.0)):
-				var q := c + Vector2.from_angle(mrng.randf() * TAU) * mr * sqrt(mrng.randf())
-				if _terrain.dmin_paved(q, _paving_radii()) >= 1.5:
-					mp.append(Vector3(q.x, y - 0.01, q.y))
-			_add_tufts(self, c, mp, mrng)
 		else:
 			var a: Vector2 = rz["a"]
 			var b: Vector2 = rz["b"]
@@ -1296,14 +1471,6 @@ func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
 		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var trng := RandomNumberGenerator.new()
-		trng.seed = hash(Vector2i(c))
-		var tp: Array[Vector3] = []
-		for i in int(clampf(PI * r * r * 0.4, 30.0, 1500.0)):
-			var q := Vector2.from_angle(trng.randf() * TAU) * (r + 1.0) * sqrt(trng.randf())
-			if q.length() > r * 0.45:
-				tp.append(Vector3(c.x + q.x, 0.04 + lift, c.y + q.y))
-		_add_tufts(self, c, tp, trng, false)
 		return
 	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat_shaped(3, DIRT_A, DIRT_B, 1, r + 2.5, 2.2), Vector3(c.x, -0.02, c.y), null, false, 48)
 	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1319,8 +1486,9 @@ func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
 	var mid := (a + b) * 0.5
 	var yaw := rad_to_deg(atan2(-(b - a).y, (b - a).x))
 	var sw := street_half - 0.5
-	var top := _mat_shaped(3, Color("c9ab7a"), DIRT_B, 2, sw, 1.4) if lane else _mat_shaped(1, Color("b3a891"), Color("968b78"), 2, sw, 0.9)
-	var r := _box(Vector3(len_ + 3.0, 0.104 + lift, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
+	# the same stones as a square's paving, and a hair lower than it, so a street runs in under the paving and no end cap or kerb shows
+	var top := _mat_shaped(3, Color("c9ab7a"), DIRT_B, 2, sw, 1.4) if lane else _mat_shaped(1, Color("bdb29c"), Color("968c7a"), 2, sw, 0.9)
+	var r := _box(Vector3(len_ + 3.0, 0.0825 + lift, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
 	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if lane:
 		return
@@ -2213,7 +2381,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
 	if moving:
-		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale * _carry_speed
+		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis

@@ -141,6 +141,11 @@ void fragment() {
 		float w = edge_wear(wpos.xz) * ground_detail;
 		// dirt blown over the paving at its rim, a dark crack of grime where the stones end
 		float d = edge_depth();
+		// a paving disc's frayed rim is cut away (not painted over) so the street or dirt under it shows through, and a
+		// street that arrives at the circle runs on into it
+		if (shape.x > 0.5 && shape.x < 1.5 && smoothstep(0.35, 0.8, w) > 0.55) {
+			discard;
+		}
 		c = mix(c, dirt_at(wpos.xz) * 0.97, smoothstep(0.35, 0.8, w));
 		c *= 1.0 - 0.18 * w * (1.0 - smoothstep(0.0, 0.5, w));
 		c *= mix(1.0, 0.86, ground_detail * (1.0 - smoothstep(0.0, 0.35, d)) * step(d, 50.0));
