@@ -46,16 +46,19 @@ sets: mistle_met
 == npc festival_programme
 square: Lantern Market, Lantern Row (the notice board)
 name: Festival programme (read)
+case: flag:firefly_joined | wk_programme_fire res://lines/wickwater.txt
 talk: wk_programme res://lines/wickwater.txt
 
 == npc doorpost_two
 square: Lantern Market, Dumpling Quarter
 name: Painted doorpost (read)
+case: flag:firefly_joined | wk_doorpost_two_fire res://lines/wickwater.txt
 talk: wk_doorpost_two res://lines/wickwater.txt
 
 == npc shhh_sign
 square: Organ Courtyard
 name: SHHH sign (read)
+case: flag:firefly_joined | wk_shhh_sign_fire res://lines/wickwater.txt
 talk: wk_shhh_sign res://lines/wickwater.txt
 
 == npc pond_wall
@@ -73,6 +76,7 @@ sets: fennick_met
 == npc band_rail
 square: Bandstand Green, Bandstand
 name: Board on the rail (read)
+case: flag:firefly_joined | wk_band_rail_fire res://lines/wickwater.txt
 talk: wk_band_rail res://lines/wickwater.txt
 
 == npc bramwell_nutley
@@ -102,9 +106,9 @@ talk: wk_pellicott_hello res://lines/wickwater.txt
 == npc treaty_stone
 square: Committee Hall, Treaty Stone
 name: The Treaty Stone (read)
+case: flag:treaty_seen | wk_treaty_stone_again res://lines/wickwater.txt
+case: flag:firefly_joined | wk_treaty_stone_fire res://lines/wickwater.txt | treaty_seen
 talk: wk_treaty_stone res://lines/wickwater.txt
-again: wk_treaty_stone_again res://lines/wickwater.txt
-sets: treaty_seen
 
 == npc mr_teeterlow
 square: Committee Hall, Hall Square

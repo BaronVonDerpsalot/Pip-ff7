@@ -794,6 +794,12 @@ func _people_probe() -> void:
 		_check(int(GameState.get_npc_flag(id, "talked", 0)) == heard + 1, "%s: npc flag talked counted" % id)
 	# 2. the quest, in the order a player might stumble through it: the stone before the others
 	_check(not QuestLog.is_active("treaty"), "treaty: not started before talking to the Chair")
+	# Pip can't read (THE-215): before Firefly joins the Stone is only looked at, and it doesn't count as read
+	var stone_def := _story.npc_def("treaty_stone")
+	_check(Story3D.pick_talk(stone_def)[0].begins_with("wk_treaty_stone") and not String(Story3D.pick_talk(stone_def)[0]).contains("_fire"), "treaty: before Firefly joins, Pip only looks at the Stone")
+	_check(String(Story3D.pick_talk(stone_def)[1]) == "", "treaty: looking at the Stone before Firefly joins sets no flag")
+	GameState.set_flag(FireflyFollower.FLAG)
+	_check(String(Story3D.pick_talk(stone_def)[0]).contains("wk_treaty_stone_fire") and String(Story3D.pick_talk(stone_def)[1]) == "treaty_seen", "treaty: once Firefly has joined, she reads the Stone aloud")
 	var steps := [
 		["bramwell_nutley", "treaty_asked", "the Chair starts it"],
 		["treaty_stone", "treaty_seen", "the stone is read early"],

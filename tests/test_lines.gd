@@ -86,3 +86,12 @@ func test_story_3d_conversations_exist() -> void:
 	for hand in ["res://tools/district3d/wickwater_hand.json", "res://tools/district3d/lantern_market_hand.json"]:
 		for m in placed.search_all(FileAccess.get_file_as_string(hand)):
 			check(ids.has(m.get_string(1)), "%s places story id %s, which lines/story_3d.txt doesn't have" % [hand, m.get_string(1)])
+
+
+## Pip can't read (THE-215): no line has Pip saying he read something. Firefly reads, and Pip reacts.
+func test_pip_never_reads() -> void:
+	var re := RegEx.create_from_string("(?i)\\b(i|i'll|i've|i can|i could) (read|reads|have read)\\b")
+	for path in ["res://lines/wickwater.txt", "res://lines/lantern_market.txt", "res://lines/story_3d.txt", "res://lines/quests.txt"]:
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if line.begins_with("Pip") and re.search(line.get_slice(":", 1)) != null:
+				check(false, "Pip says he reads in %s: %s" % [path, line])

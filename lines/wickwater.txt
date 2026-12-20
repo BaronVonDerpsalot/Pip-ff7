@@ -25,28 +25,60 @@ Mistle [neutral, neutral]: The festival's down past the market, round the pond. 
 Mistle [worried, scared]: And if you see me flickering, there's a swirly one near. Don't point. Just... notice.
 
 == wk_programme
-# Story Room: book_festival_programme
-(THE MARSH FESTIVAL. Official Programme. Approved by the Committee (two votes to one, one abstention).)
-(Opening Address by the Chair, celebrating the anniversary of the Treaty of Wetfoot, which the marsh won. (Margin, different hand: "it was a draw". Third hand: "it was not".))
-(The Barrow Race. Entrants must bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond.)
-(The Lamplighters' Procession. Lamplighters will glow in time. Lamplighters who glow out of time will not be pointed at.)
-(The Overture, by the band, led by Fennick Glissade. (Margin: "just the overture this year". Second hand: "it is always just the overture".))
-(Please do not wake the Organ. Please do not wake the Organ. Please do not wake the Organ. (Margin: "is three times too many?" Reply: "it is not".))
-(Refreshments: berries, reed tea, and anything that fell from the sky, at your own risk.)
+# Story Room: book_festival_programme. Before Firefly joins: Pip can't read, so he looks and pulls a face.
+(A big paper notice, crowded with tiny writing and margin notes in at least three different hands.)
+(Pip squints at it. He tilts his head one way, then the other. The squiggles don't improve.)
+Pip [worried]: ...It's very busy.
+(He pulls a face like he's smelled it, and backs away.)
+
+== wk_programme_fire
+# Story Room: book_festival_programme. Firefly reads it aloud (Pip can't read).
+Firefly: "The Marsh Festival. Official Programme. Approved by the Committee. Two votes to one, one abstention."
+Pip [happy]: What's an abstention?
+Firefly: Somebody who came to the vote and didn't vote.
+Pip [happy]: I do that at dinner!
+Firefly: "Opening Address by the Chair, celebrating the anniversary of the Treaty of Wetfoot, which the marsh won." And in the margin, "It was a draw." And in a third hand, "It was not."
+Pip [surprised]: They argued on the PAPER?
+Firefly: "The Barrow Race. Entrants bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond."
+Pip [happy]: I have a sense of balance! Mostly!
+Firefly: "The Lamplighters' Procession. Lamplighters will glow in time. Lamplighters who glow out of time will not be pointed at."
+Pip [worried]: Poor Mistle.
+Firefly: "The Overture, by the band, led by Fennick Glissade." Margin: "just the overture this year." Reply: "it is always just the overture."
+Firefly: "Please do not wake the Organ. Please do not wake the Organ. Please do not wake the Organ." Margin: "is three times too many?" Reply: "it is not."
+Pip [worried]: (whispering) That's three Organs.
+Firefly: "Refreshments: berries, reed tea, and anything that fell from the sky, at your own risk."
+Pip [happy]: I'm taking the risk. I'm taking ALL of the risk.
 
 == wk_doorpost_two
-# Story Room: sign_wetfoot_doorpost
-(Painted on the doorpost, very faded: "TWO. NO TRAVELLER FROM THE DRY SHALL BE REFUSED A MAT.")
+# Story Room: sign_wetfoot_doorpost. Before Firefly joins.
+(There are faded painted marks all down the doorpost. Pip peers at them with his whole face.)
+Pip [worried]: ...They look like worms. Worms that gave up.
+
+== wk_doorpost_two_fire
+# Story Room: sign_wetfoot_doorpost. Firefly reads it aloud.
+(Painted on the doorpost, very faded.)
+Firefly: "Two. No traveller from the dry shall be refused a mat."
+Pip [happy]: Is that a good rule?
 (There is a mat. It is soaking wet. Technically, nobody has been refused.)
+Pip [surprised]: There IS a mat! Somebody read the rule!
+Firefly: Somebody did. It's the rest of them nobody remembers.
 
 # --- Organ Courtyard -----------------------------------------------------------------------------------------------
 
 == wk_shhh_sign
-# Story Room: se_shhh_sign_committee
-(SHHH. ORGAN SLEEPING.)
-(Smaller: "By order of the Festival Committee.")
-(Smaller again, in a different hand: "Carried. One for, one against.")
-(And in a third hand, very neat: "I abstained. Minuted. O.T.")
+# Story Room: se_shhh_sign_committee. Before Firefly joins.
+(A tall board with big letters on it. The big letters are bossy. The small ones are bossier.)
+Pip [worried]: ...It looks cross.
+(He pulls his bossiest face back at it. The sign wins.)
+
+== wk_shhh_sign_fire
+# Story Room: se_shhh_sign_committee. Firefly reads it aloud.
+Firefly: "SHHH. Organ sleeping."
+Pip [worried]: (whispering) Is that what it says? It looks louder.
+Firefly: Smaller: "By order of the Festival Committee." Smaller again, in a different hand: "Carried. One for, one against."
+Pip [surprised]: (whispering) That's not carried! That's a tie!
+Firefly: And in a third hand, very neat: "I abstained. Minuted. O.T."
+Pip [happy]: (whispering) ...Twitch!
 
 == wk_pond_wall
 # Story Room: se_pond_wall_seat, se_organ_day
@@ -80,9 +112,17 @@ Pip [happy]: Small world!
 Fennick: A reed, a string, a skin. Then the overture. Then, perhaps, for the first time in history, hour two.
 
 == wk_band_rail
-# Story Room: se_band_rail_sign
-(BAND. PLEASE DO NOT FEED.)
-(Underneath, newer: "Or ask for anything loud.")
+# Story Room: se_band_rail_sign. Before Firefly joins.
+(A board hangs on the rail, scratched with marks. Pip holds it upside down, then the right way up. It makes no difference.)
+Pip [worried]: (pulls a face) It's got a lot to say, and it's saying it quietly.
+
+== wk_band_rail_fire
+# Story Room: se_band_rail_sign. Firefly reads it aloud.
+Firefly: "BAND. Please do not feed."
+Pip [surprised]: I wasn't going to!
+Pip [worried]: ...What do they eat?
+Firefly: Underneath, newer: "Or ask for anything loud."
+Pip [happy]: I can do loud!
 
 # --- Committee Hall: the Treaty of Wetfoot (quest "treaty" in lines/quests.txt) -----------------------------------
 
@@ -108,26 +148,26 @@ Pip [happy]: Still finding out!
 Nutley: The Treasurer, in the Festival Kitchen. The Secretary, right there. The Stone, in the Treaty Garden, being a stone.
 
 == wk_nutley_not_yet
-Pip [happy]: I read the Stone!
+Pip [happy]: Firefly read me the Stone!
 Nutley: Don't tell me. Not yet. Ask the other two first.
 Nutley: When I'm right, I want them standing there being wrong. It's the only joy the Chair has.
 
 == wk_nutley_told
-Pip [happy]: I read the Stone!
+Pip [happy]: Firefly read me the Stone!
 Nutley: And? The marsh?
-Pip [happy]: It says please wipe your feet.
-Nutley: ...And?
-Pip [happy]: And that's it! Somebody chipped out the bit that says who won. Then somebody chipped out the chipping. There's a footprint at the bottom, but you can't tell if it's wet or dry.
-(Nutley sits down on the steps. The chain of office clanks.)
-Nutley: Nobody won.
+Pip [happy]: It says please wipe your feet. And then it says "Won by whoever wiped first."
+Nutley: ...Wiped first.
 Twitch: Draw. Minuted.
-Nutley: Not a draw, Secretary. Nobody won. That's different. A draw is a result. This is... wiping.
-Nutley: The marsh wipes. The dry lands wipe. Everybody wipes, and nobody has to say who was right.
-Nutley: Thirty-nine minutes of my address are about who won.
-Pip [happy]: Now they can be about feet!
-Nutley: ...Feet. Yes. Opening Address, revised. The Treaty of Wetfoot, in which everybody won a mat.
-Nutley: The Treasurer will say it was cheaper. The Secretary will say she said so. And I will say it as Chair, which makes it official.
-Twitch: Carried. One for, none against, two abstentions. Minuted.
+Nutley: It's not a draw, Secretary. It says wiped FIRST. That's a winner. It's just a winner nobody can name.
+Pip [happy]: There's a footprint at the bottom! But you can't tell if it's wet or dry.
+(Nutley sits down on the steps. The chain of office clanks.)
+Nutley: The marsh wiped first. I'll say so as Chair, and therefore officially.
+(From the Kitchen window, a faint, exact voice: "The dry lands wiped first. I have the ledger.")
+Twitch: I'll minute that as "disputed". Again.
+Nutley: Wonderful. One more claim. Thirty-nine minutes of my address, and now there's a stone in it.
+Pip [happy]: Now they can be about feet AND the stone!
+Nutley: ...Yes. Opening Address, revised. "Friends. Feet. And a stone that agrees with all of us, depending on which of us is holding it."
+Twitch: Carried. One for, one against, two abstentions. Minuted.
 Nutley: Peach, the committee thanks you. The committee can't agree on a reward, so you are made an Honorary Member. You don't get a vote. Nobody gets a vote. We just get meetings.
 Pip [happy]: I'm on a committee! I've ALWAYS wanted to be on a committee!
 Pip [happy]: ...What's a committee?
@@ -150,12 +190,13 @@ Twitch: It was a draw.
 Twitch: Nobody lost, nobody won, everybody went home and argued about it. That's been the festival ever since.
 Twitch: The Chair says the marsh. The Treasurer says the dry lands. If either of them could prove it, we'd have stopped holding meetings.
 Twitch: I've said draw at every meeting for nine years. It's minuted. Nobody reads the minutes.
-Pip [happy]: I'll read them!
+Pip [happy]: Firefly will read them! She reads everything out!
+Firefly: ...Not everything. But I'll try the minutes.
 Twitch: ...Nobody has ever said that to me before.
 Twitch: Minuted.
 
 == wk_twitch_after
-Twitch: A draw. Minuted. In pencil, in case.
+Twitch: A draw. Minuted. In pencil, in case. The Stone says "whoever wiped first", which I've also minuted. In pencil.
 
 == wk_pellicott_hello
 (A squirrel with an abacus is counting pots. Then counting them again.)
@@ -176,18 +217,28 @@ Pellicott: Write that down. No, don't. Paper costs.
 
 == wk_pellicott_after
 Pellicott: The dry lands won. I'll show you the ledger. There's a small charge for showing you the ledger.
+Pellicott: And if the Stone says whoever wiped first, the dry lands wiped first. Cheaper. There's a charge for explaining.
 
 == wk_treaty_stone
+# Before Firefly joins: Pip can't read it, so the quest step is not done by looking.
 (A grey stone, taller than Pip, leans in a bed of moss. Carving runs down its face, softened by a great many years of rain.)
-(HERE WAS AGREED THE TREATY OF WETFOOT, ENDING THE WAR OF THE WET AND THE DRY.)
-(The marsh remembers seven clauses. The stone has room for one.)
-(ONE CLAUSE, AGREED BY ALL: PLEASE WIPE YOUR FEET.)
-(Under it, a line where the stone should say who won. Somebody has chipped it out, very neatly. Then somebody else has chipped out the chipping.)
-(At the bottom, a footprint, pressed into the stone while it was soft. You can't tell if it was wet or dry.)
-Pip [surprised]: ...It doesn't say!
-Pip [happy]: It doesn't say! Nobody won! Everybody just has to wipe their feet!
-Firefly: That's the whole treaty?
-Pip [happy]: That's the BEST treaty. Even I can do it.
+(Pip walks round it. He squints at the carving. He pulls a face like a boiled sweet.)
+Pip [worried]: ...It's a lot of lines. They go all the way down.
+(At the bottom, a footprint, pressed in while the stone was soft. Pip puts his foot in it. It doesn't fit, but it's close.)
+
+== wk_treaty_stone_fire
+# Firefly reads it aloud. The Stone is one more claim on who won, not the answer: the squirrels keep arguing.
+(A grey stone, taller than Pip, leans in a bed of moss. Carving runs down its face, softened by a great many years of rain.)
+Firefly: "Here was agreed the Treaty of Wetfoot, ending the War of the Wet and the Dry."
+Pip [happy]: That's us! Wet! We're the wet!
+Firefly: "One clause, agreed by all: please wipe your feet."
+Pip [happy]: I can do that one!
+Firefly: Lower down: "Won by whoever wiped first."
+Pip [surprised]: ...Who wiped first?
+Firefly: It doesn't say. At the bottom there's a footprint, pressed in while the stone was soft. You can't tell if it was wet or dry.
+Pip [happy]: So the stone's got a side, and it's not telling which!
+Firefly: That's a claim, Pip. It isn't an answer.
+Pip [happy]: Then I'll tell the squirrels there's another claim!
 
 == wk_treaty_stone_again
 (PLEASE WIPE YOUR FEET.)
