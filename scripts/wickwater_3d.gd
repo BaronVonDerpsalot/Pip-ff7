@@ -687,7 +687,13 @@ func _region_shots() -> void:
 func _house_shots() -> void:
 	DirAccess.make_dir_recursive_absolute(_shot_dir)
 	var views: Array[Dictionary] = []
-	for id in ["RR.c", "RR.d1", "RR.g1", "RR.e1", "RR.f1"]:
+	var ids: Array = ["RR.c", "RR.d1", "RR.g1", "RR.e1", "RR.f1"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--spots="):  # e.g. --spots=SB.c,SB.c1 shoots those squares instead
+			ids = a.trim_prefix("--spots=").split(",")
+	for id: String in ids:
+		if not squares.has(id):
+			continue
 		var c: Vector2 = squares[id]["c"]
 		var r := float(squares[id]["r"])
 		for ang in [0.7, 2.3, 3.9, 5.5]:
