@@ -1808,7 +1808,9 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		var p := a + dir * (6.0 + i * gap + rng.randf_range(-2, 2)) + perp * rng.randf_range(-3.0, 3.0)
 		var bark: String = crowd[i % crowd.size()]
 		var kind := 1 if i % 4 == 2 else 0
-		steps.append(func() -> void: _stroller(p, bark, _rng, kind))
+		var slot_i: int = i
+		var st_id := "st:" + String(st.get("id", ""))   # streets have no square: a routine works around where the villager stands
+		steps.append(func() -> void: _stroller(p, bark, _rng, kind, slot_i, st_id))
 	if not lane:
 		for i in int(len_ / 16.0):
 			var p2 := a + dir * (10.0 + i * 16.0) + perp * (street_half - 1.2) * (1.0 if i % 2 == 0 else -1.0)

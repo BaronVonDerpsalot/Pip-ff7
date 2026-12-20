@@ -1,9 +1,9 @@
-# Villager routines in a 3D square (THE-207)
+# Villager routines in a 3D square (THE-207, THE-210)
 
-A villager comes out of a house, walks to a stall, chats with the keeper, ambles back and goes in. Code: `scripts/npc_routines.gd` (`NpcRoutines`), driven from `scripts/district_3d.gd`. Data: `lines/routines.txt`. Showcase: Market Square in Lantern Market (four routines).
+A villager comes out of a house, walks to a stall, chats with the keeper, ambles back and goes in. Code: `scripts/npc_routines.gd` (`NpcRoutines`), driven from `scripts/district_3d.gd`. Data: `lines/routines.txt`. Four hand-written routines in Market Square, plus day patterns (templates) that every other villager in every square and street gets (THE-210).
 
 ## Check it
-`godot --headless --path . scenes/lantern_market_3d.tscn -- --routines` prints `PROBE RESULT PASS`: every routine runs 600 simulated seconds, no villager stuck or standing inside a building or prop, chats happen, far villagers freeze, story people hold still, and the per-tick cost is printed. Also run `-- --story` (quests unchanged).
+`godot --headless --path . scenes/lantern_market_3d.tscn -- --routines` prints `PROBE RESULT PASS`: every routine runs 600 simulated seconds, no villager stuck or standing inside a building or prop, chats happen, far villagers freeze, story people hold still, and the per-tick cost is printed. Also run `-- --story` (quests unchanged). The whole region (every square and street, about 480 villagers, 600 simulated seconds, nobody stuck, a frame's cost with Pip in the busiest squares) is `godot --headless --path . scenes/wickwater_3d.tscn -- --routines`; it takes about 8 minutes.
 
 ## The file
 - `== spots <square id>`: `name: x, z` in metres (x east, z south). Doors, benches, crossings. `stall_<n>` needs no entry: it is the spot in front of stall n (the builder knows it; stall numbers present in a square are printed by the probe, e.g. square A has 0, 1, 3, 5, 7).
@@ -11,6 +11,14 @@ A villager comes out of a house, walks to a stall, chats with the keeper, ambles
 - `== routine <id>`: `square:`, `who:` (`stroller <slot>`, the slot is the villager's number in the square, or `npc <story id>`), optional `home:` (a spot; the villager starts indoors and fades in there), `delay: a-b` seconds before the first step, `loop: no`. Then `steps:` and one step per line.
 
 Steps: `leave_house`, `walk_to <spot>`, `chat_with <stall_n | routine id> <chat id>`, `wait <s | a-b>`, `say "text"`, `stroll_home` (slow walk to home, then fades in at the door and out of the world), `enter_house`. The list loops. A chat with a routine id skips itself if that person is indoors or busy; one with a stall keeper walks up to the stall front. Stall keepers who carry a story id are never chat partners and never walk.
+
+## Day patterns for everyone else (THE-210)
+A `== template <id>` block is a routine nobody owns (`who: any`). Every villager in a square or on a street without a routine of their own gets one, picked by square and slot, so a run is repeatable. Eight patterns exist: idler, shopper, commuter, gossip, pacer, sitter, window_shopper, errand. Street villagers have the square id `st:<street id>` and work around where they stand.
+- Spots that need no table, worked out fresh each time a step starts (a free point with a clear line from the walker, so nobody is sent into a pocket): `roam` (inside the square), `roam_far` (towards the edge), `near` (3 to 7 m away), `center`, `rim` (a gap in the ring of stalls), `stall_any` (a reachable stall front, else the middle).
+- `home: rim` makes a villager arrive from, and slip away to, the street end of the square; `delay: a-b` spreads the arrivals.
+- `chat_with near <chat>` talks to the nearest free villager within 8 m; `chat_with stall_any <chat>` to that stall's keeper. A chat id ending in `*` picks any chat starting with the rest (`gossip*`). `say "a|b|c"` picks one of the lines. Each villager walks at their own pace (0.85 to 1.15 times).
+- Add a pattern by adding a block; add lines by adding `== chat gossip_5`.
+- Story people, stall keepers and the placed story creatures are not given patterns; they keep the plain wander.
 
 ## Rules
 - Pathing: straight at the spot, sidestepping blockers (fixed buildings and props) by 35 to 110 degrees, on the district's walk ground. Other villagers are ignored, so nobody blocks anybody. A watchdog puts a villager on the spot after 5 s without progress and counts it; the probe fails on any, so fix the spot, not the watchdog.
@@ -24,6 +32,8 @@ Steps: `leave_house`, `walk_to <spot>`, `chat_with <stall_n | routine id> <chat 
 3. Add routines and chats. Run `--routines` (add the square's spots to the probe if it is not Market Square).
 
 ## Gotchas
+- (2026-12-20) The district binds villagers before the far squares' props exist. Spots are therefore picked when a step starts, a villager is moved to open ground when first in range (`_snap_start`), and a walker whose spot turns out blocked picks another (three tries, then the watchdog). Fixed blockers are flattened into arrays at each bind, only around Pip, and the district's walk ground is cached per quarter metre: that took the whole-region cost from about 5 ms to the Market Square's 0.3 ms a tick.
+- (2026-12-20) A probe that reads the "bad start" or "stuck" counts must tick once first: snapping happens when a villager first comes into range.
 - (2026-12-19) A new `class_name` needs one `--import` before a scene run sees it.
 - (2026-12-19) The probe calls `_routines._bind()` itself: the district's own frame tick has already used up the half-second bind timer.
 - (2026-12-19) Assigning a freed node to a typed variable errors; check `is_instance_valid` on the untyped dictionary value first (unloaded squares free their villagers).
