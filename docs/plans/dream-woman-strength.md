@@ -61,13 +61,25 @@ as a label. Show her struggle only as Pip's mirrored version of it, never as her
 Pre-Christmas minimum (the user said "possibly some aspects"): one vision (S1 or S3) as a silent picture plus narration,
 and the first keepsake (the spoon, hub 1). That is all; the rest waits.
 
+## Gag beat: the finger (proposal, the user's idea of 2026-12-20)
+
+At some point the woman teaches Pip to fart without ice cream: the old "pull my finger" routine, played by the one
+character who is all soft glow and ethereal, which is the joke. In fiction only:
+- It is silent on her side (she makes no sound): she holds out one finger, Pip looks at it, narration does the rest. Pip's
+  own fart is the only noise, as always.
+- It pays off the gas economy: today Pip's gas comes from ice cream (`docs/plans/battle-design.md`, Feed command). The lesson
+  would be a free, weaker or slower source. Whether it changes the economy is a design call for the user, not decided.
+- Placement is open. Best as a late, warm beat after a heavy strength moment, so the gag releases it. Not before Christmas
+  unless the user asks.
+
 ## Open questions for the user (ask in chat)
 
 1. Her traits and the matching struggles, for the slots above. Answer in chat only; they will not be committed.
 2. **Silence.** The canon rule is that she never makes a sound. This note keeps it: her help is shown, not said. Fine, or
    does the user want a single exception?
 3. Pre-Christmas: one vision (S1 or S3), or none until after Christmas?
-4. Should Pip ever *act* on a vision with a game effect (a retry, a buff), or is it feeling only?
+4. The finger gag: where, and does it change the gas economy or stay a pure joke?
+5. Should Pip ever *act* on a vision with a game effect (a retry, a buff), or is it feeling only?
 
 ## Privacy
 
