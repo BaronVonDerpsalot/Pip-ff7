@@ -67,3 +67,14 @@ about: Three tadpoles went into the reeds this morning, and Bulratha is furious 
 step find | flag:tadpoles_found:3 | Find the three tadpoles in the reeds. Listen for the humming.
 step return | flag:tadpoles_returned | Tell Bulratha, on her doorstep, that they are safe.
 done: Pip is an Honorary Frog. It is only a title.
+
+== owls_letter
+title: A letter for a peach on legs
+from: post_runner_1
+area: Wickwater
+starts: flag:runner_1_tagged
+about: The post-runner who chased Pip across the marsh has a letter for him, and she is quite sure she'll never stop for it. She always stops by a stone, she says.
+step bandstand | flag:runner_1_tagged | Catch the post-runner on the Bandstand Green.
+step reeds | flag:runner_2_tagged | Follow her to Washing Lane, in Reed Row.
+step garden | flag:runner_caught | Corner her in the Treaty Garden, by the Stone.
+done: The letter is Owl's. Firefly read it aloud, and nobody mentions the damp.

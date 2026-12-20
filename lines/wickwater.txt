@@ -317,3 +317,54 @@ Pip [happy]: A very firm neighbour. We'll come back.
 == wk_toad_again
 Toad: Still no.
 Toad: Ask me again tomorrow. It'll be no then as well, but you'll have had a nice walk.
+
+# --- Owl's letter: the post-runner chase (brainstorm wording; canon B33, B34, DECISIONS 2026-12-20) ---------------------
+# Three places on a run: Bandstand Green, Reed Row, the Treaty Garden. She ran from Pip in the Prologue's other direction:
+# now he chases her. Letter wording is brainstorm; the Story Room's Q13 (how a letter reaches him) is still open.
+
+== wk_runner_not_yet
+Squirrel: Post! Can't stop! Up's quicker!
+(She is already looking at something far away. Whatever she's after, it isn't you yet.)
+
+== wk_runner_dash1
+(A squirrel with a heavy satchel, hopping from foot to foot. She knows that face. It's the peach.)
+Pip [happy]: Hoiiiiiii! You're the letter lady! You chased me!
+Squirrel: Not chased. Pursued. Politely. Then you ran.
+Pip [surprised]: Firefly SHOUTED!
+Squirrel: Peach, I've a satchel, six lands and a bad hip. Can't stop. Catch me up the reeds!
+(She's gone before the last word. A tail, a flash, a very small cloud of dust.)
+Firefly: Now she runs. Funny, that.
+
+== wk_runner_again1
+Squirrel: Still can't stop! Reeds! Up's quicker!
+
+== wk_runner_dash2
+(She's on a reed bridge, bent double, wheezing. Her satchel has a flap. The flap has an envelope. The envelope has a corner showing.)
+Pip [happy]: Is that mine?!
+Squirrel: Might be! Might be a peach! Might be a plum!
+Squirrel: Catch me... by the hall... the garden... I always... stop... by the stone...
+(She is off again. She runs like someone who wants very much to be caught.)
+Pip [worried]: ...She said where she'd be.
+Firefly: She's a post-runner. She wants it delivered.
+
+== wk_runner_again2
+Squirrel: Garden! Stone! Quickly, before I'm sensible!
+
+== wk_runner_caught
+(The squirrel sits on the Treaty Garden wall, out of breath, holding out a small, much-travelled envelope. It says, in careful letters, "A PEACH ON LEGS".)
+Squirrel: Caught. Properly. Nobody ever properly... Sign here. Anywhere. Draw a peach.
+(Pip draws a peach. It's a good peach. It's also on the squirrel.)
+Pip [happy]: Can you read it? I can't, yet.
+Firefly: Give it here. ...It's from Owl.
+Pip [surprised]: OWL?!
+Firefly: "Little one. Someone said you'd got out, and I said, of course he did. Wipe your feet wherever you land. Eat something that isn't ice cream. And hum. We do. Always, O."
+(Firefly stops. She folds the letter once, very small, and holds it a moment longer than she has to.)
+Firefly: ...It's the damp.
+(Pip doesn't say anything. He takes it in both hands, as if it might spill.)
+Pip [worried]: ...Okay.
+Squirrel: Well. I'm... I'll be... Right. Whenever the marsh needs a word sent, along the treetops, you say. Up's quicker.
+Pip [happy]: Thank you. Thank you, letter lady.
+Squirrel: Pellicott's charging me for the sitting. Go on.
+
+== wk_runner_after
+Squirrel: Letter's yours. Satchel's mine. If it's urgent, tell the treetops.

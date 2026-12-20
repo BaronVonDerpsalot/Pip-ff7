@@ -317,6 +317,20 @@
 			]
 		},
 		"Bandstand Green:c1": {
+			"place": [
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"at": [
+						-2.0,
+						-3.0
+					],
+					"yaw": 200,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "post_runner_1"
+				}
+			],
 			"crowd": [
 				"bark_game_lilypads",
 				"bark_game_nutshells",
@@ -325,6 +339,20 @@
 			]
 		},
 		"Reed Row:d1": {
+			"place": [
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"at": [
+						-3.0,
+						2.0
+					],
+					"yaw": 90,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "post_runner_2"
+				}
+			],
 			"crowd": [
 				"bark_washing_frog",
 				"bark_frog_neighbour",
@@ -423,6 +451,22 @@
 						-19.0
 					],
 					"yaw": -1
+				}
+			]
+		},
+		"Committee Hall:b1": {
+			"place": [
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"at": [
+						-3.0,
+						0.0
+					],
+					"yaw": -90,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "post_runner_3"
 				}
 			]
 		},

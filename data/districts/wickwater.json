@@ -2039,6 +2039,18 @@
 						5.58
 					],
 					"yaw": 25.12
+				},
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"at": [
+						-3.2,
+						1.65
+					],
+					"yaw": 83.58,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "post_runner_2"
 				}
 			]
 		},
@@ -3639,6 +3651,18 @@
 						6.36
 					],
 					"yaw": 316.09
+				},
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"at": [
+						-2.91,
+						-2.14
+					],
+					"yaw": 220.0,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "post_runner_1"
 				}
 			]
 		},
@@ -4565,6 +4589,18 @@
 						8.98
 					],
 					"yaw": 179.87
+				},
+				{
+					"t": "creature",
+					"path": "squirrel/squirrel_live.glb",
+					"at": [
+						1.03,
+						-2.82
+					],
+					"yaw": -200.0,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "post_runner_3"
 				}
 			]
 		},

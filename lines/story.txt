@@ -21,7 +21,7 @@
 == wk_arrive
 title: Arrive in Wickwater
 opens: flag:lm_welcomed
-side: treaty, ice_cream_rain
+side: treaty, ice_cream_rain, owls_letter
 planned: the_treaty_ending, ice_cream_rain_payoff, steam_baths_tail, barrow_race
 note: Side from arrival: the treaty, ice cream rain, the Steam Baths tail, minigames, bins. The barrow race opens with festival prep.
 
