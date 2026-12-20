@@ -793,6 +793,16 @@ func _go_to_npc(id: String, square: String) -> bool:
 	_pip.position = Vector3(stand.x, _ground_y(stand.x, stand.z), stand.z)
 	for i in 3:
 		await get_tree().physics_frame
+	# a villager with a routine may be indoors or out walking: go to wherever they are now, until they stand next to Pip
+	var tries := 0
+	while _story_npc_near() != id and tries < 90:
+		tries += 1
+		await get_tree().create_timer(1.0).timeout
+		var cur := npc_position(id)
+		if cur != Vector3.INF:
+			var to_c := (c - Vector2(cur.x, cur.z)).normalized()
+			var q := Vector2(cur.x, cur.z) + to_c * 1.2
+			_pip.position = Vector3(q.x, _ground_y(q.x, q.y), q.y)
 	return true
 
 
