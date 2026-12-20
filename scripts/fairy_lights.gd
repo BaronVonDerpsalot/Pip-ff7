@@ -16,6 +16,8 @@ extends Node
 const COLOURS: Array[Color] = [Color("ff3b30"), Color("ffc531"), Color("3dde6a"), Color("3f8cff"), Color("ff5ccf")]
 const BULB_GAP := 0.42
 const SAG := 0.7
+## Bulbs start this far along the wire from each lamp post.
+const LAMP_CLEAR := 0.9
 
 ## Night is on: strings, pools and Pip's tint show.
 var night := false
@@ -99,7 +101,9 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 			var p := a.lerp(b, t)
 			p.y -= SAG * (span / 10.0) * 4.0 * t * (1.0 - t)
 			_wire(wire, prev, p)
-			if s < steps:
+			# no bulbs in the last LAMP_CLEAR metres at each end, so the strings don't crowd the lamp heads
+			var along := t * span
+			if s < steps and along > LAMP_CLEAR and along < span - LAMP_CLEAR:
 				bulbs.append(p + Vector3(0, -0.07, 0))
 				ci.append((bulbs.size() + i) % COLOURS.size())
 			prev = p

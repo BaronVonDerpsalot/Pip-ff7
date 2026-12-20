@@ -49,7 +49,7 @@ const LIGHTS := {
 	# Night (THE debug-menu time of day): moonlight for the sun, a deep blue sky, the lamps at full. Other lights
 	# (fairy lights, windows) key off the name "night".
 	"night": {"sun": Color("8fa4e8"), "energy": 0.35, "pos": Vector3(-9, 11, 6), "ambient": Color("3d4780"), "amb_e": 0.45,
-		"sky_top": Color("070b24"), "sky_hor": Color("1b2550"), "fog": Color("141b3d"), "lamp": 3.0},
+		"sky_top": Color("070b24"), "sky_hor": Color("1b2550"), "fog": Color("141b3d"), "lamp": 2.2},
 }
 const CAMS := {
 	"painted": {"target": Vector3(0, 0.8, 1.0), "dist": 31.0, "pitch": 21.0, "yaw": 0.0, "fov": 55.0},
