@@ -23,6 +23,7 @@
 #   fade out 1 / fade in 1 to black and back
 #   flag lm_welcomed       set a story flag (GameState)
 #   quest ice_cream_rain   start a quest (QuestLog.start)
+#   mark band_close        3D only: a named camera mark. Nothing happens in play; `--cutscene=<id> --shot=<dir>` saves the view there
 #   light dusk             3D only: change the sky and lamps (day, golden, dusk, night, murk)
 #   wake visitor_1         3D only: a swirl-eyed villager wakes, with their line
 #   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
@@ -95,11 +96,15 @@ light dusk
 camera fennick_glissade 0
 fade in 1.2
 camera fennick_glissade 1.5
+mark band_close fennick_glissade 6 200 12
 Fennick: Ladies. Gentlemen. Frogs. Squirrels. Whatever the gentleman on the end is.
 Fennick: From the top. And for the first time in history... in time.
 (The reed breathes. The string sings. The drum, tight at last, goes dum.)
 camera 262,-30 2.5
+mark village_pan 262,-30 14 160 18
 (One by one down the village, the lanterns catch. Each one lights on the beat.)
+camera Pip 1
+mark pip_reaction Pip 4 200 8
 Firefly: Pip. Look. They're all in step.
 Pip: Hoiiiii! It's the best thing I've ever heard. Is that the overture?
 Fennick: That is the overture. We have never got this far. I have no idea what happens next.

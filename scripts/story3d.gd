@@ -30,6 +30,8 @@ var _carries: Array[Dictionary] = []
 var _races: Array[Dictionary] = []
 var _box_top := false
 var _fade: ColorRect
+var _painted: TextureRect   # the painted still crossfaded in at a `mark` (route B, docs/recipes/cinematic-polish.md)
+var _cs_id := ""
 
 
 ## Reads lines/story_3d.txt. `host` is the 3D scene: it needs `_pip` (Node3D), `_cam` (Camera3D), `_cam_follow`, `_cam_focus`,
@@ -317,6 +319,7 @@ func play(id: String, path := Cutscene.FILE) -> void:
 		push_warning("No cutscene '%s' in %s" % [id, path])
 		return
 	busy = true
+	_cs_id = id
 	_host.set("_cam_follow", false)
 	var at := 0
 	while at < steps.size():
@@ -335,6 +338,7 @@ func play(id: String, path := Cutscene.FILE) -> void:
 		else:
 			await _run(step)
 		at += 1
+	await _clear_painted(0.6)
 	await _camera_follow(0.8)
 	if _fade.color.a > 0.0:
 		await _fade_to(0.0, 0.5)
@@ -347,6 +351,7 @@ func _run(step: Dictionary) -> void:
 	var args: PackedStringArray = step.args
 	match step.verb:
 		"camera":
+			await _clear_painted(0.6)
 			if args.size() > 0 and args[0] == "follow":
 				await _camera_follow(_num(args, 1, 1.0))
 			elif args.size() > 0:
@@ -384,6 +389,20 @@ func _run(step: Dictionary) -> void:
 		"light":
 			if args.size() > 0 and _host.has_method("_apply_light"):
 				_host.call("_apply_light", args[0])
+		"mark":
+			# A named camera mark (docs/recipes/cinematic-polish.md). Does nothing in play; the capture runner saves the view.
+			# `mark <name> <point> <dist> <yaw> <pitch>` first glides the camera to that exact view (degrees), the view a painter is given.
+			if args.size() >= 5:
+				var mp := _point(args[1])
+				if mp != Vector3.INF:
+					var yaw := deg_to_rad(float(args[3]))
+					var pitch := deg_to_rad(float(args[4]))
+					var focus := mp + Vector3(0, 1.0, 0)
+					await _glide(focus, focus + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(args[2]), 1.0)
+			if args.size() > 0 and _host.has_method("cutscene_mark"):
+				await _host.call("cutscene_mark", args[0])
+			if args.size() > 0:
+				await _show_painted(args[0], 1.2)
 		"wake":
 			for who in args:
 				await wake(who)
@@ -476,6 +495,40 @@ func _glide(focus: Vector3, goal: Vector3, secs: float) -> void:
 	cam.position = goal
 	cam.look_at(focus, Vector3.UP)
 	_host.set("_cam_focus", focus)
+
+
+## Route B: if a painted still exists for this mark (assets/cinematics/<cutscene>/<mark>.jpg, painted from the screenshot taken
+## at exactly this camera pose), it crossfades over the low-poly view. Without one, a mark does nothing.
+func _show_painted(mark_name: String, secs: float) -> void:
+	var path := "res://assets/cinematics/%s/%s.jpg" % [_cs_id, mark_name]
+	if _host.get("_capture") == true:
+		return  # re-shooting the reference views must never see the painted ones
+	if not ResourceLoader.exists(path):
+		return
+	await _clear_painted(0.0)
+	_painted = TextureRect.new()
+	_painted.texture = load(path)
+	_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_painted.stretch_mode = TextureRect.STRETCH_SCALE
+	_painted.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_painted.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_painted.modulate.a = 0.0
+	_fade.get_parent().add_child(_painted)
+	_fade.get_parent().move_child(_painted, _fade.get_index())  # under the black fade
+	var tw := create_tween()
+	tw.tween_property(_painted, "modulate:a", 1.0, secs)
+	await tw.finished
+
+
+func _clear_painted(secs: float) -> void:
+	if _painted == null or not is_instance_valid(_painted):
+		return
+	if secs > 0.0:
+		var tw := create_tween()
+		tw.tween_property(_painted, "modulate:a", 0.0, secs)
+		await tw.finished
+	_painted.queue_free()
+	_painted = null
 
 
 func _fade_to(alpha: float, secs: float) -> void:
