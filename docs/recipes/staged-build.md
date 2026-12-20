@@ -13,7 +13,9 @@ The recipe never changes; only the tools do (the user, 2026-12-20: "MVP, test, p
 | Kind | MVP uses | Polish adds | Recipe it calls |
 |---|---|---|---|
 | Minigame / set piece | engine, placeholder prop and clips | Meshy models, real animation, sound, feel | `minigame-spots.md`, course engine |
-| Cinematic | script with placeholder characters and camera marks; screenshots of the characters in place | those screenshots as reference images for FLUX, timing, sound, a tracked shot if it earns one | `cutscenes.md`, `cinematics-tracked.md` |
+| Cinematic, painted moments | script with placeholder characters and `mark` camera marks; `--cutscene` capture of the characters in place | the screenshots painted by FLUX (two LoRAs) and Kontext, crossfaded in at the exact camera pose (route B), then music, bars, easing | `cutscenes.md`, `cinematic-polish.md` |
+| Cinematic, fully 3D | script with marks, placeholder clips | model easing, camera, music, bars, exact animation clips | `cutscenes.md`, `cinematic-polish.md` |
+| Cinematic, showstopper | as above | tracked Flow shot with the rig | `cinematics-tracked.md` |
 | Quest | words, flags, pickups, probe | music swell, toasts, per-pickup lines | `quests.md` |
 | NPC or cast | skin, routine, story id | voice-sheet pass, barks, repaint | `npc-routines.md`, `world-filler.md` |
 | Shop / system | data format and one working example | UI, tuning, saves | its own new recipe |

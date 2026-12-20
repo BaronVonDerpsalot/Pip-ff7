@@ -26,6 +26,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_residency_probe.call_deferred()
 	elif args.has("--probe"):
 		_region_probe.call_deferred()
+	elif _shot_dir != "" and _arg_value("--cutscene=") != "":
+		_cutscene_shots.call_deferred(_arg_value("--cutscene="))
 	elif args.has("--spine"):
 		_spine_probe.call_deferred()
 	elif args.has("--story"):
@@ -42,6 +44,71 @@ func _run_flags(args: PackedStringArray) -> void:
 		_ground_probe.call_deferred()
 	elif _shot_dir != "":
 		_region_shots.call_deferred()
+
+
+# --- Cutscene capture (docs/recipes/cinematic-polish.md) ---------------------------------------------------------
+
+var _capture := false
+
+
+func _arg_value(prefix: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(prefix):
+			return a.trim_prefix(prefix)
+	return ""
+
+
+## `-- --shot=<dir> --cutscene=<id>`: plays a cutscene from the spine, and at every `mark` saves the view as <id>_<mark>.png
+## (as played) and <id>_<mark>_alt.png (the other of day or dusk light), plus <id>_<mark>.json with the camera, so a painter can
+## match it exactly. `--at=x,z` is where Pip stands to start it (default: the trigger spot in lines/story.txt is not read).
+func _cutscene_shots(id: String) -> void:
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump(_arg_value("--chapter=") if _arg_value("--chapter=") != "" else "wk_festival")
+	var at := _arg_value("--npc=")
+	var where := _story_squares()
+	if at != "" and where.has(at):
+		await _go_to_npc(at, where[at])
+	_capture = not OS.get_cmdline_user_args().has("--play")   # --play runs it as the game would (painted stills on), for a movie
+	var xy := _arg_value("--at=").split(",")
+	var p := Vector2(float(xy[0]), float(xy[1])) if xy.size() == 2 else Vector2(_pip.position.x, _pip.position.z)
+	await _play_trigger(p)
+	_capture = false
+	print("CUTSCENE done ", id)
+	get_tree().quit()
+
+
+## Called by the `mark` cutscene step.
+func cutscene_mark(mark_name: String) -> void:
+	if not _capture:
+		return
+	var id := _arg_value("--cutscene=")
+	var hidden: Array[Node3D] = []
+	for n in find_children("*", "Label3D", true, false):  # debug names and markers stay out of reference shots
+		if (n as Label3D).visible:
+			(n as Label3D).visible = false
+			hidden.append(n)
+	for i in 6:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("%s_%s.png" % [id, mark_name]))
+	var t := _cam.global_transform
+	var f := FileAccess.open(_shot_dir.path_join("%s_%s.json" % [id, mark_name]), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"mark": mark_name, "light": _light_name, "fov": _cam.fov, "position": [t.origin.x, t.origin.y, t.origin.z],
+			"basis": [t.basis.x.x, t.basis.x.y, t.basis.x.z, t.basis.y.x, t.basis.y.y, t.basis.y.z, t.basis.z.x, t.basis.z.y, t.basis.z.z],
+			"size": [get_viewport().size.x, get_viewport().size.y]}, "\t"))
+	var was := _light_name
+	_apply_light("day" if was != "day" else "dusk")
+	for i in 6:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("%s_%s_alt.png" % [id, mark_name]))
+	_apply_light(was)
+	for n in hidden:
+		if is_instance_valid(n):
+			n.visible = true
+	print("MARK ", mark_name, " ", was)
 
 
 # --- Probe ----------------------------------------------------------------------------------------------------
