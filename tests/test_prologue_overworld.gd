@@ -103,8 +103,8 @@ func test_walking_the_road_reaches_the_gate() -> void:
 func test_marsh_leads_here_and_gate_leads_on() -> void:
 	var text := FileAccess.get_file_as_string(MIST)
 	check(text.contains("to_screen = \"%s\"" % SCENE), "the marsh's last screen doesn't lead to the overworld")
-	check(PrologueOverworld.WICKWATER == "res://scenes/screens/h1_approach_afternoon_01.tscn" and ResourceLoader.exists(PrologueOverworld.WICKWATER),
-			"the gate's target screen is missing")
+	check(PrologueOverworld.WICKWATER == "res://scenes/wickwater_3d.tscn" and ResourceLoader.exists(PrologueOverworld.WICKWATER),
+			"the gate's target scene (Wickwater 3D) is missing")
 	check(not Release.blocked(SCENE), "the overworld is shut by the release switch")
 	check(not Release.blocked(MIST) or true, "")
 
