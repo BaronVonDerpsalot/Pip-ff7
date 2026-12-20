@@ -396,3 +396,22 @@ Pip [happy]: I'll look out for a neck!
 
 == wk_tamsin_again
 Tamsin: Purl, purl, purl. It's the same stitch as last time, only longer. Don't tell it that.
+
+# Reed Row: two named villagers (brainstorm wording; THE-218 rollout)
+== wk_hobb_hello
+Hobb: Reeds. Cut at dawn, bundled by noon, argued over by tea.
+Pip [happy]: Who argues?
+Hobb: The reeds. They want to be cut at a different dawn. Every one of them.
+
+== wk_hobb_again
+Hobb: Fourteen bundles and not one of them will lie flat. I take it personally. They don't.
+
+== wk_pim_hello
+Pim: Oh! Don't step there. Or there. Or... actually that's fine. I'm hiding.
+Pip [happy]: Hoiiiiiii! I love hiding! Where are you?
+Pim: Here. By the reeds. I've been here since breakfast. Nobody's found me.
+Pip [surprised]: I just did!
+Pim: ...Well. That's the first time anyone's been so quick.
+
+== wk_pim_again
+Pim: Shh, I'm hiding again. You can stand next to me. That counts as helping.

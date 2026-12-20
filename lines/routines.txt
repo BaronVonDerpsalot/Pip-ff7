@@ -270,3 +270,32 @@ walk_to near
 wait 50-70
 stroll_home
 wait 20-30
+
+# Reed Row: named villagers (THE-218, brainstorm)
+== routine hobb_cutting
+square: RR.c
+who: npc hobb_sedgeley
+home: rim
+delay: 0-6
+steps:
+leave_house
+walk_to roam
+wait 25-35
+walk_to near
+wait 10-16
+stroll_home
+wait 20-30
+
+== routine pim_hiding
+square: RR.c
+who: npc pim_dabble
+home: rim
+delay: 3-9
+steps:
+leave_house
+walk_to roam_far
+wait 45-60
+walk_to near
+wait 8-14
+stroll_home
+wait 15-25

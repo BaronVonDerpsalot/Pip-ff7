@@ -531,6 +531,30 @@
 		"Reed Row:c": {
 			"place": [
 				{
+					"t": "creature",
+					"path": "ox/ox_live.glb",
+					"at": [
+						-9.0,
+						-7.0
+					],
+					"yaw": 90,
+					"h": 1.5,
+					"block": 0.7,
+					"story": "hobb_sedgeley"
+				},
+				{
+					"t": "creature",
+					"path": "rabbit/rabbit_live.glb",
+					"at": [
+						9.5,
+						6.0
+					],
+					"yaw": -90,
+					"h": 1.0,
+					"block": 0.5,
+					"story": "pim_dabble"
+				},
+				{
 					"t": "bin",
 					"at": [
 						8.8,

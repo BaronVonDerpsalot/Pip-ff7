@@ -207,3 +207,17 @@ name: Tamsin Plume
 talk: wk_tamsin_hello res://lines/wickwater.txt
 again: wk_tamsin_again res://lines/wickwater.txt
 sets: tamsin_met
+
+== npc hobb_sedgeley
+square: Reed Row, Reed Row Crossing
+name: Hobb Sedgeley
+talk: wk_hobb_hello res://lines/wickwater.txt
+again: wk_hobb_again res://lines/wickwater.txt
+sets: hobb_met
+
+== npc pim_dabble
+square: Reed Row, Reed Row Crossing
+name: Pim Dabble
+talk: wk_pim_hello res://lines/wickwater.txt
+again: wk_pim_again res://lines/wickwater.txt
+sets: pim_met
