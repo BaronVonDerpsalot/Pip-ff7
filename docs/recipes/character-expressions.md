@@ -21,3 +21,6 @@ Cost: pod about 17 minutes, balance $4.21 to $4.04 (about $0.17).
 
 ## Rule: no humans or near-humans (the user, 2026-12-20)
 Characters must not be human or close to it (no elves). The first test's fairy girl stands in for Mistle only. Firefly is an actual firefly: cute, has a face, Ghibli/Disney in feel. Run it with `EXPR_CHAR="<character words>" python3 scratch/expr/run.py <pod> <out>`. Second run (insect Firefly) cost about the same, about $0.17; sheets in project files `expression-test-2026-12-20/firefly/`.
+
+## Decision (the user, 2026-12-20)
+Use Kontext for the expression set (see `docs/DECISIONS.md`). Next step is a Meshy 3D model from the neutral portrait, which needs his yes before credits are spent.
