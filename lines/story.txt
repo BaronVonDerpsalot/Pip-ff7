@@ -1,0 +1,55 @@
+# The story spine (scripts/story_spine.gd; how to add a chapter: docs/recipes/story-spine.md). THE ONE FILE that sets the
+# order of quests, cutscenes and routines. Nothing else holds order: quests, talks, routines and cutscene triggers only
+# read the flags a chapter sets. Brainstorm order from the story brief, not the user's call, until he says so.
+#
+# "== id" is a chapter. Chapters open in file order: one opens when the one before it is done AND its own `opens:`
+# checks pass. Opening sets the flag ch:<id>; finishing sets ch:<id>_done. Check them anywhere with `ch:<id>` or
+# `ch:<id>_done` (and `!ch:<id>` for "not yet").
+#   title: what the debug menu calls it
+#   opens: <check> + <check>   extra checks the chapter needs before it opens (QuestLog checks, joined with +)
+#   main: quest, quest         the main quests that run in this chapter (at most two; each needs `kind: main` and
+#                              `chapter: <id>` in lines/quests.txt)
+#   finish: all | any          done when all of its main quests are done (default) or when any one is
+#   done: <check> + <check>    more checks that must pass before it is done (a flag the finale sets, say)
+#   planned: quest, quest      quests meant for this chapter that aren't built yet; move each to main when built
+#   side: quest, quest         side quests that are free from this chapter on (listed so the probe checks they exist)
+#   cutscene: name             the cutscene slot (lines/cutscenes.txt); empty slots do nothing
+#   time: dusk                 hold the day clock here (read with StorySpine.held_time())
+#   note: one line for people
+# A chapter with no main quest and no `done:` is an empty slot: it is done the moment it opens.
+
+== wk_arrive
+title: Arrive in Wickwater
+opens: flag:lm_welcomed
+side: treaty, ice_cream_rain
+planned: the_treaty_ending, ice_cream_rain_payoff, steam_baths_tail, barrow_race
+note: Side from arrival: the treaty, ice cream rain, the Steam Baths tail, minigames, bins. The barrow race opens with festival prep.
+
+== wk_tutorial
+title: Tutorial pair: tadpoles and bunting
+main: lost_tadpoles
+planned: teeterlow_bunting
+finish: any
+note: Finishing either opens the next pair. The other one stays in the log as a side quest.
+
+== wk_festival_prep
+title: Festival prep pair: tune the band and tiptoe
+planned: tune_the_band, tiptoe
+finish: all
+note: Both must be done before the festival. Empty until THE-201 and the tiptoe quest are built.
+
+== wk_festival
+title: The festival at dusk
+done: flag:festival_over
+time: dusk
+note: Add `cutscene: <name>` here once the festival cutscene exists in lines/cutscenes.txt.
+
+== wk_visitors
+title: Wake the visitors
+done: flag:visitors_woken
+note: Empty until the wake-the-visitors quest is built.
+
+== wk_murk
+title: The murk push (needs the toad's yes)
+done: flag:murk_pushed
+note: The finale, THE-205.

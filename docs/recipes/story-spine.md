@@ -1,0 +1,46 @@
+# The story spine: one file that sets the order
+
+`lines/story.txt` is the only place that says what comes before what in the story. Code: `scripts/story_spine.gd`
+(`StorySpine`). Decision: DECISIONS 2026-12-20 (THE-213). The format is explained at the top of the file.
+
+## How it works
+- A **chapter** is a block in `lines/story.txt`. Chapters open in file order: one opens when the one before it is done
+  and its own `opens:` checks pass. Opening sets the flag `ch:<id>`; finishing sets `ch:<id>_done`. They are ordinary story
+  flags, so they save and load with the run.
+- A chapter is **done** when its `main:` quests are done (`finish: all`, or `finish: any` for the tutorial pair) and its
+  `done:` checks pass. A chapter with neither is an **empty slot**: done the moment it opens, so the story keeps moving
+  until its content is built.
+- **Main quests come in pairs, at most two live.** A quest says `kind: main` and `chapter: <id>` in `lines/quests.txt`;
+  it can't start before that chapter is open. When a chapter finishes, any main quest of it still open drops to side
+  (the log shows Main above Side). Side quests (no `kind`) are free.
+- **Everything else only reads the flags.** A check `ch:<id>` or `ch:<id>_done` works anywhere a QuestLog check does, and a
+  leading `!` negates it (`!ch:wk_tutorial` is true until the chapter opens):
+  - a talk: `case: !ch:wk_tutorial | wk_bulratha_not_now res://lines/wickwater.txt` as the first `case:` of the giver
+    in `lines/story_3d.txt` (the "not now" line, which sets no flag, so the quest can't start early);
+  - a cutscene trigger: `when: ch:wk_festival` in its `== trigger` block;
+  - a routine or template: `when: ch:wk_visitors` in `lines/routines.txt` (read each time the squares are bound);
+  - a quest's own `starts:` or step checks.
+- `time: dusk` on a chapter is read with `StorySpine.held_time()`; nothing holds the day clock yet.
+- Barks don't read chapters yet (the Lantern Market barks are chosen in `district_3d.gd`).
+
+## Add a chapter, or a quest to a chapter
+1. Quest built and in `lines/quests.txt`? Give it `kind: main` and `chapter: <id>` (main) or nothing (side).
+2. In `lines/story.txt` move its id from `planned:` to `main:` (or list it under `side:`). At most two main quests a
+   chapter. A brand-new chapter goes where it belongs in file order; its `opens:` only needs extra checks beyond "the
+   one before is done".
+3. Give its giver a "not now" `case:` line (see above) so Pip can't start it early.
+4. Run the probe. It also fails if a named quest or cutscene doesn't exist, so a typo shows up at once.
+
+## Check
+- `godot --headless --path . res://scenes/wickwater_3d.tscn -- --spine` prints `PASS spine: <n> chapters` or `FAIL spine:`
+  lines. It plays every chapter in order on a scratch run: nothing opens early, nothing stalls, never more than two
+  main quests live, and chapters survive a save and load.
+- `tests/test_story_spine.gd` runs the same probe plus a small sample (`tests/story_sample*.txt`) for the pair rules.
+- The debug menu has **Story chapters**: "Jump to chapter" opens one, marks the earlier ones done and closes the later
+  ones. Quests aren't touched. Jumping to an empty slot runs on to the next chapter that waits on something.
+
+## Gotchas
+- A `flag:` check can't hold a name with a colon (`flag:cutscene:x` reads the last part as a count). Use `ch:` or a plain
+  flag.
+- A chapter that waits on a flag no code sets yet (`done: flag:festival_over`) blocks everything after it. That's
+  intended; whoever builds the festival sets the flag.

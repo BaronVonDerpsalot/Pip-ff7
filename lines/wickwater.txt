@@ -270,6 +270,10 @@ Bulratha: Three heirs. Heirs to absolutely nothing, I grant you. But it's MY not
 Bulratha: They went into the reeds this morning, and the festival's tonight.
 Bulratha: Listen, when you're in there. If the music gets louder, you're close. The little dears hum.
 
+== wk_bulratha_not_now
+# THE-213: before the story reaches her (chapter wk_tutorial), she has nothing for Pip yet (brainstorm wording)
+Bulratha: Not now, small person. I am composing myself, and it is taking all my composure.
+
 == wk_bulratha_again
 Bulratha: Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
 

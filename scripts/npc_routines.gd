@@ -227,6 +227,8 @@ func _bind_templates(live_npcs: Array) -> void:
 		if sq == "" or slot < 0:
 			continue
 		var tm: Dictionary = templates[(slot + sq.hash()) % templates.size()]
+		if not _when_ok(tm):
+			continue
 		var def: Dictionary = tm.duplicate()
 		def["id"] = "%s_%s_%d" % [tm["id"], sq.replace(":", "").replace(".", ""), slot]
 		def["square"] = sq
@@ -234,7 +236,20 @@ func _bind_templates(live_npcs: Array) -> void:
 		_make_state(def, n)
 
 
+## `when: <check> + <check>` on a routine or template (QuestLog checks, `ch:<id>` for a story chapter, `!` to negate): it
+## binds to its villager only once they pass. Read each time the squares are bound, so a chapter that opens later
+## starts the routine the next time a square is built.
+static func _when_ok(def: Dictionary) -> bool:
+	var w := String(def.get("when", ""))
+	for chk in w.split("+", false):
+		if not QuestLog.passes(chk.strip_edges()):
+			return false
+	return true
+
+
 func _find_npc(def: Dictionary, live_npcs: Array) -> Dictionary:
+	if not _when_ok(def):
+		return {}
 	var who: PackedStringArray = String(def["who"]).split(" ", false)
 	if who.size() < 2:
 		return {}
