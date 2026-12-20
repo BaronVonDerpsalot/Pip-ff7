@@ -27,3 +27,6 @@ Use Kontext for the expression set (see `docs/DECISIONS.md`). Next step is a Mes
 
 ## Full set (2026-12-20)
 `scratch/expr/run_set.py <pod> <out> <neutral.png>` runs 16 more Kontext expressions (laughing, excited, soft_smile, smug, wink, determined, worried, scared, crying, pained, shouting, embarrassed, confused, disgusted, sleepy, deadpan) from the neutral seed 101 Firefly; `sheet_set.py` makes the sheet. About 14 minutes, about $0.22. Files in project files `expression-test-2026-12-20/firefly-set/`.
+
+## Real Firefly (the user's design, 2026-12-20)
+The user's own design is a 145x197 reference image. `neutral_from_ref.py` made three clean redraws with Kontext; the user chose number 2, then `run_set.py <pod> <out> neutral_22.png` made the 20 expressions (about 17 minutes, about $0.27). Files: project files `expression-test-2026-12-20/firefly-real/` (the earlier insect sets there and in `firefly/`, `firefly-set/` are a wrong design, kept for the record).
