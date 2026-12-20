@@ -1,0 +1,59 @@
+{
+ "format": "story_room_return_v1",
+ "based_on": "ho-20261208-1352-d3bcf0",
+ "fingerprint": "d3bcf062",
+ "by": "Claude (Pip FF7 project, story weaving thread, THE-217)",
+ "summary": "Voice and story calls of 2026-12-20, settled by the user: Pip 2's theme, how Pip and Firefly carry it, who shouts Squirrels! Run!, the Hoiii cadence and a near-wake at the Organ, and four brainstorm payoffs. Notes only; the user sets canon. Full wording: docs/DECISIONS.md, 2026-12-20, and docs/plans/voice-sheet.md.",
+ "changes": [
+  {
+   "op": "note",
+   "about": "le_pip_2_premise",
+   "text": "Theme agreed: shared, not counted. Joy kept in time together (music, light, ice cream handed out) against joy counted and held back (the first counted tub, the swirl). Premise wording still a proposal: Pip walks into a marsh where the music and the lights are one thing, and keeps stopping to wake its folk back into time, while something from the Hollow follows him."
+  },
+  {
+   "op": "note",
+   "about": "pip",
+   "text": "Pip never aims at altruism or preaches. He shares as if it were a universal given, is a little slow to notice hoarding, and leads by example; his kindness is never remarked on by him."
+  },
+  {
+   "op": "note",
+   "about": "firefly",
+   "text": "Few words, dry, warm underneath, the straight man to Pip. Fiercely protective: if anything threatens Pip, physically or spiritually, she's ready to throw down."
+  },
+  {
+   "op": "note",
+   "about": "squirrels_run",
+   "text": "As canon: Firefly shouts it, and the chaser is [[the_squirrel_post_runner_with_a_letter_from_home]] with Owl's letter. In the game she gives up at the end of the Prologue and Pip catches her in Wickwater ([[catch_the_squirrel]])."
+  },
+  {
+   "op": "note",
+   "about": "running_gags",
+   "text": "Hoiiiiiii! / HELLO!?! comes on first meeting each named character, not on every talk."
+  },
+  {
+   "op": "note",
+   "about": "the_bog_organ_whose_snoring_is_the_music",
+   "text": "The first time Pip reaches the pond he doesn't know, greets the Organ at full volume and almost wakes it: the lanterns dim, one eye very nearly opens, then it breathes out and the tune goes on. After that he only ever whispers there."
+  },
+  {
+   "op": "note",
+   "about": "fennick_glissade",
+   "text": "Brainstorm payoff, agreed: after the murk push the band finally gets about four bars into hour two of the symphony."
+  },
+  {
+   "op": "note",
+   "about": "mr_teeterlow",
+   "text": "Brainstorm payoff, agreed: at the festival lights he looks up for the first time."
+  },
+  {
+   "op": "note",
+   "about": "ondine_twitch",
+   "text": "Brainstorm payoff, agreed: after the finale she minutes the committee's first unanimous vote, for Pip."
+  },
+  {
+   "op": "note",
+   "about": "the_first_puddle",
+   "text": "Brainstorm payoff, agreed: Pip compares the Treaty Stone's footprint (wet or dry, nobody can tell) with his own persistent one from the first puddle."
+  }
+ ]
+}
