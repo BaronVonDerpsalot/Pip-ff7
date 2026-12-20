@@ -25,6 +25,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_region_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
+	elif args.has("--wander"):
+		_wander_probe.call_deferred()
 	elif args.has("--ground"):
 		_ground_probe.call_deferred()
 	elif _shot_dir != "":

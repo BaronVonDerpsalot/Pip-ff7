@@ -23,7 +23,7 @@ What lights cost in our 3D districts, what the fairy-light prototype does, and a
 | Part | How | Cost on the 1050 (expected) |
 |---|---|---|
 | Bulbs, about 200 per square | one MultiMesh per string, unshaded, brighter than white | 1 draw call per string |
-| Bulbs bloom | glow switched on at night (bright parts only), put back by day | glow, which the user already runs at max with no loss |
+| Bulbs bloom | glow switched on at night (bright parts only), put back by day; Low and Medium graphics tiers keep glow off | glow, which the user already runs at max with no loss |
 | Colour chase | red, gold, green, blue, pink each take a turn | free (a number per frame) |
 | Pip takes the colours | 8 point lights in his own shader | free |
 | Pools on the ground | additive painted discs, two per span | a few hundred pixels each |

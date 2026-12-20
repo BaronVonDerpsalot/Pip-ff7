@@ -35,7 +35,8 @@ var pools := true
 var real_lights := false
 ## Pip's night darkening: his colour is multiplied by this at night (he is unshaded, so the sky can't do it).
 var pip_night_tint := Color(0.46, 0.5, 0.78)
-## The scene's Environment: at night glow is switched on (bright parts only) so the bulbs bloom, and put back by day.
+## The scene's Environment: at night glow is switched on (bright parts only) so the bulbs bloom, and put back by day,
+## unless the graphics tier keeps glow off.
 var env: Environment
 var _glow_was := {}
 ## The lamps (OmniLight3Ds) whose warm light also reaches Pip at night.
@@ -164,18 +165,21 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 
 
 func set_night(on: bool) -> void:
+	# the Low and Medium graphics tiers keep glow off (scripts/feel/quality.gd); the bulbs then just shine without bloom
+	var glow_ok: bool = Quality.TIERS[Quality.tier]["glow"] != false
 	if env != null and on != night:
-		if on:
+		if on and glow_ok:
 			_glow_was = {"on": env.glow_enabled, "th": env.glow_hdr_threshold, "i": env.glow_intensity, "b": env.glow_bloom}
 			env.glow_enabled = true
 			env.glow_hdr_threshold = 1.0
 			env.glow_intensity = 1.0
 			env.glow_bloom = 0.0
-		elif not _glow_was.is_empty():
+		elif not on and not _glow_was.is_empty():
 			env.glow_enabled = _glow_was["on"]
 			env.glow_hdr_threshold = _glow_was["th"]
 			env.glow_intensity = _glow_was["i"]
 			env.glow_bloom = _glow_was["b"]
+			_glow_was = {}
 	night = on
 	for s in _live():
 		_show(s)
