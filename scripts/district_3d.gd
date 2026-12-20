@@ -50,6 +50,7 @@ const STALL_BARKS := ["bark_stall_berries", "bark_stall_carver", "bark_stall_clo
 const STREET_CROWD := ["crowd_h1_market_hagglers", "crowd_h1_froglets", "bark_festival_frog", "crowd_h1_sweethearts", "bark_courtyard_gossip_squirrel"]
 ## A raised square stands on a mesa this much wider than its walkable disc; a raised street on a causeway this much
 ## wider each side than the street.
+const Terrain := preload("res://scripts/district_terrain.gd")
 const MESA_PAD := 26.0
 const CAUSEWAY_PAD := 10.0
 
@@ -66,6 +67,14 @@ var climbs: Array = []
 var layout: Dictionary = {}
 var street_half := 5.0
 var start_spot := Vector2.ZERO
+## Open walking (Wickwater): Pip may walk anywhere inside the region's boundary circle, not only on squares and streets.
+## The land between is meadow, built in cells as Pip nears them (trees, rocks, ponds as obstacles), with rolling hills,
+## and a mountain rim and thick trees at the circle's edge. Subclasses switch it on in `_setup`.
+var open_walk := false
+var boundary_c := Vector2.ZERO
+var boundary_r := 0.0
+var _terrain: Terrain = null
+const MEADOW_CELL := 40.0
 var _raised: Array[Dictionary] = []   # mesas {c, r, y} and causeways {a, b, ya, yb, half}
 
 var _barks: Dictionary = {}
@@ -216,13 +225,55 @@ func _load_layout() -> void:
 			st["gate"] = b
 		streets.append(st)
 	# raised land: mesas under raised squares, causeways (ramps when the ends differ) under raised streets
+	# (raised features up to Terrain.SKIRT_MAX stand on a smooth apron and skirt in the terrain, not on a mesa)
 	for id: String in squares:
 		var sq: Dictionary = squares[id]
-		if float(sq["y"]) > 0.01:
+		if float(sq["y"]) > Terrain.SKIRT_MAX:
 			_raised.append({"c": sq["c"], "r": float(sq["r"]) + MESA_PAD, "y": float(sq["y"])})
 	for st: Dictionary in streets:
-		if maxf(st["ya"], st["yb"]) > 0.01 and not st.get("sloped", false):
+		if maxf(st["ya"], st["yb"]) > Terrain.SKIRT_MAX and not st.get("sloped", false):
 			_raised.append({"a": st["a"], "b": st["b"], "ya": st["ya"], "yb": st["yb"], "half": street_half + CAUSEWAY_PAD})
+	_setup_terrain()
+
+
+## The boundary circle, the terrain and (when walking is open) the meadow cells.
+func _setup_terrain() -> void:
+	var core := _chunk_defs()
+	if open_walk:
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for id: String in squares:
+			var c: Vector2 = squares[id]["c"]
+			var rr := float(squares[id]["r"]) + 2.5
+			lo = Vector2(minf(lo.x, c.x - rr), minf(lo.y, c.y - rr))
+			hi = Vector2(maxf(hi.x, c.x + rr), maxf(hi.y, c.y + rr))
+		for st: Dictionary in streets:
+			for e: Vector2 in [st["a"], st["b"]]:
+				lo = Vector2(minf(lo.x, e.x), minf(lo.y, e.y))
+				hi = Vector2(maxf(hi.x, e.x), maxf(hi.y, e.y))
+		boundary_c = (lo + hi) * 0.5
+		var reach := 0.0
+		for id: String in squares:
+			reach = maxf(reach, (squares[id]["c"] as Vector2).distance_to(boundary_c) + float(squares[id]["r"]) + 2.5)
+		for st: Dictionary in streets:
+			for e: Vector2 in [st["a"], st["b"]]:
+				reach = maxf(reach, e.distance_to(boundary_c))
+		# room outside the farthest rim for a belt of trees, then the rising rim
+		boundary_r = reach + 28.0 + 30.0
+	_terrain = Terrain.new()
+	_terrain.setup(core, squares, street_half, open_walk, boundary_c, boundary_r)
+	_defs_cache = core
+	if open_walk:
+		var half := MEADOW_CELL * 0.5
+		var x := floorf((boundary_c.x - boundary_r) / MEADOW_CELL) * MEADOW_CELL
+		while x < boundary_c.x + boundary_r:
+			var z := floorf((boundary_c.y - boundary_r) / MEADOW_CELL) * MEADOW_CELL
+			while z < boundary_c.y + boundary_r:
+				var cc := Vector2(x + half, z + half)
+				if cc.distance_to(boundary_c) < boundary_r - 6.0:
+					_defs_cache.append({"id": "M_%d_%d" % [int(x / MEADOW_CELL), int(z / MEADOW_CELL)], "kind": "meadow", "c": cc, "half": half, "sloped": false, "name": "Open country"})
+				z += MEADOW_CELL
+			x += MEADOW_CELL
 
 
 # --- Static world: grass, raised land, sky, far hills --------------------------------------------------------
@@ -285,9 +336,11 @@ func _ground_y(x: float, z: float) -> float:
 	var y := 0.0
 	for cl: Dictionary in climbs:
 		y = maxf(y, _climb_y(cl, x, z))
+	var p := Vector2(x, z)
+	if _terrain != null:
+		y = maxf(y, _terrain.height(p))
 	if _raised.is_empty():
 		return y
-	var p := Vector2(x, z)
 	for rz: Dictionary in _raised:
 		if rz.has("c"):
 			if p.distance_to(rz["c"]) < float(rz["r"]):
@@ -323,15 +376,41 @@ func _bounds() -> Rect2:
 	return r
 
 
+## The ground mesh in tiles that follow the terrain height; flat tiles are a single quad.
+func _build_terrain_tiles(grass: Material) -> void:
+	var t0 := Time.get_ticks_usec()
+	var holder := Node3D.new()
+	holder.name = "TerrainTiles"
+	add_child(holder)
+	var n := 0
+	var tris := 0
+	for o: Vector2 in _terrain.tile_origins():
+		var mi := MeshInstance3D.new()
+		mi.mesh = _terrain.tile_mesh(o)
+		tris += (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		mi.material_override = grass
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(mi)
+		n += 1
+	holder.set_meta("noshift", true)
+	print("TERRAIN %d tiles, %d triangles, built in %.0f ms" % [n, tris, (Time.get_ticks_usec() - t0) / 1000.0])
+
+
 func _build_static_ground() -> void:
 	for cl: Dictionary in climbs:
 		_build_terraces(cl)
 	var bb := _bounds().grow(220.0)
+	if open_walk:
+		bb = Rect2(boundary_c - Vector2(boundary_r, boundary_r) * 1.4, Vector2(boundary_r, boundary_r) * 2.8)
 	var plane := PlaneMesh.new()
 	plane.size = bb.size
-	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -0.04, bb.get_center().y), 0.0, null, false)
+	var terrain_on: bool = open_walk or _terrain.has_low_land()
+	# with a terrain mesh the flat plane sinks below it, so the two never share a surface
+	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -0.6 if terrain_on else -0.04, bb.get_center().y), 0.0, null, false)
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var grass := _mat(2, GRASS_A, GRASS_B)
+	if terrain_on:
+		_build_terrain_tiles(grass)
 	var cliff := _mat(3, DIRT_A, DIRT_B)
 	var lane := _mat(3, DIRT_A, DIRT_B)
 	var mesa_entries: Array[Dictionary] = []
@@ -524,6 +603,8 @@ func _update_label() -> void:
 # --- Layout helpers -------------------------------------------------------------------------------------------
 
 func _chunk_defs() -> Array[Dictionary]:
+	if not _defs_cache.is_empty():
+		return _defs_cache
 	var out: Array[Dictionary] = []
 	for id: String in squares:
 		var s: Dictionary = squares[id]
@@ -552,21 +633,45 @@ func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 
 ## Distance from p to the chunk's open ground (negative inside).
 func _def_dist(def: Dictionary, p: Vector2) -> float:
+	if def["kind"] == "meadow":
+		var q := (p - (def["c"] as Vector2)).abs() - Vector2(float(def["half"]), float(def["half"]))
+		return maxf(q.x, q.y)
 	if def["kind"] == "square":
 		return p.distance_to(def["c"]) - float(def["r"]) - 2.5
 	return _seg_dist(p, def["a"], def["b"]) - street_half
 
 
 func _walkable_ground(p: Vector2) -> bool:
+	if open_walk:
+		if p.distance_to(boundary_c) >= _terrain.walk_radius():
+			return false
+		# a mesa or causeway is a cliff: it can only be entered through its own square or street
+		if not _raised.is_empty() and _terrain.dmin(p) >= 0.0 and _on_raised(p):
+			return false
+		return true
 	for def in _defs():
 		if _def_dist(def, p) < 0.0:
 			return true
 	return false
 
 
+## True where p stands over a mesa or causeway (the cliff-sided raised land).
+func _on_raised(p: Vector2) -> bool:
+	for rz: Dictionary in _raised:
+		if rz.has("c"):
+			if p.distance_to(rz["c"]) < float(rz["r"]):
+				return true
+		else:
+			var a: Vector2 = rz["a"]
+			var b: Vector2 = rz["b"]
+			if _seg_dist(p, a, b) < float(rz["half"]):
+				return true
+	return false
+
+
 func _inside_other(p: Vector2, own: String, margin: float) -> bool:
 	for def in _defs():
-		if def["id"] != own and _def_dist(def, p) < margin:
+		if def["kind"] != "meadow" and def["id"] != own and _def_dist(def, p) < margin:
 			return true
 	return false
 
@@ -597,11 +702,13 @@ func _update_stream(force := false) -> void:
 		var d := _def_dist(def, pp)
 		var ch: Dictionary = _chunks.get(id, {})
 		var st: String = ch.get("state", "none")
-		if st == "none" and d < load_dist * Quality.stream_mul():
+		# meadow cells (trees, rocks) are cheap and only matter near Pip: they load closer than houses do
+		var kmul := 0.5 if def["kind"] == "meadow" else 1.0
+		if st == "none" and d < load_dist * Quality.stream_mul() * kmul:
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > unload_dist * Quality.stream_mul():
+		elif (st == "ready") and d > unload_dist * Quality.stream_mul() * kmul:
 			_unload(id)
 	_queue.sort_custom(func(a: String, b: String) -> bool: return _def_dist(_chunks[a]["def"], pp) < _def_dist(_chunks[b]["def"], pp))
 	if not _building and not _queue.is_empty():
@@ -809,6 +916,9 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(id) + 196
 	var sloped: bool = def["sloped"]
+	if def["kind"] == "meadow":
+		_meadow_steps(steps, def, rng)
+		return steps
 	if def["kind"] == "square":
 		var sq: Dictionary = def["sq"]
 		var c: Vector2 = def["c"]
@@ -876,6 +986,10 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 		var lane: bool = st.get("lane", false)
 		if not sloped:
 			steps.append(func() -> void: _street_ground(a, b, lane, _ground_level(id)))
+		elif maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX:
+			var sya := float(st["ya"])
+			var syb := float(st["yb"])
+			steps.append(func() -> void: _street_ramp(a, b, sya, syb, lane))
 		var len_ := a.distance_to(b)
 		var dir := (b - a).normalized()
 		var perp := Vector2(-dir.y, dir.x)
@@ -956,6 +1070,8 @@ func _ground_level(id: String) -> int:
 	if _levels.is_empty():
 		var entries: Array[Dictionary] = []
 		for def in _defs():
+			if def["kind"] == "meadow":
+				continue
 			if def["kind"] == "square":
 				entries.append({"key": String(def["id"]), "kind": 0, "pts": [def["c"]], "rad": float(def["r"]) + 2.5})
 			else:
@@ -1027,6 +1143,97 @@ func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
 		return
 	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat(3, DIRT_A, DIRT_B), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A street that rises or falls over the low land: a paved ribbon that follows the heights, stairs where it is steep.
+func _street_ramp(a: Vector2, b: Vector2, ya: float, yb: float, lane: bool) -> void:
+	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, Color("b3a891"), Color("968b78"))
+	var mi := MeshInstance3D.new()
+	mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
+	mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a")) if absf(yb - ya) >= Terrain.STAIR_MIN_RISE else top
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("noshift", true)
+	add_child(mi)
+
+
+## The meadow between squares and streets: scattered trees (thick near the boundary), rocks, and the odd pond.
+func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGenerator) -> void:
+	var c: Vector2 = def["c"]
+	var half := float(def["half"])
+	var wr: float = _terrain.walk_radius()
+	var rim: float = _terrain.rim_start()
+	var trees := [T + "tree-high-round.glb", T + "tree.glb", T + "tree-crooked.glb"]
+	var batch: Array[Callable] = []
+	var tree_n := 6
+	var dc := c.distance_to(boundary_c)
+	if dc > wr - 30.0:
+		tree_n = 18
+	for i in tree_n:
+		var p := c + Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
+		var dp := p.distance_to(boundary_c)
+		var kind := rng.randi() % 3
+		var h := rng.randf_range(4.5, 8.0) * (1.0 + 0.5 * smoothstep(wr - 30.0, wr + 10.0, dp))
+		var near_edge := dp > wr - 30.0
+		# the belt of trees leaves gaps where streets run out (exits) and the usual clearance around squares
+		var d_core: float = _terrain.dmin(p)
+		if dp > boundary_r - 6.0 or d_core < (14.0 if not near_edge else 10.0):
+			continue
+		if near_edge and rng.randf() < 0.2:
+			continue
+		if _terrain_pond_at(p, 3.0):
+			continue
+		var pp := p
+		batch.append(func() -> void: _tree(pp, kind, h))
+		if batch.size() >= 5:
+			var b2 := batch.duplicate()
+			steps.append(func() -> void:
+				for f: Callable in b2:
+					f.call())
+			batch.clear()
+	if not batch.is_empty():
+		var b3 := batch.duplicate()
+		steps.append(func() -> void:
+			for f: Callable in b3:
+				f.call())
+	# rocks
+	for i in 2:
+		var rp := c + Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
+		var rr := rng.randf_range(0.7, 1.6)
+		if _terrain.dmin(rp) < 12.0 or rp.distance_to(boundary_c) > wr or _terrain_pond_at(rp, 3.0):
+			continue
+		var ry := rng.randf() * 360.0
+		steps.append(func() -> void: _rock(rp, rr, ry))
+	# ponds whose centre is in this cell
+	for pd: Dictionary in _terrain.ponds:
+		var pc: Vector2 = pd["c"]
+		if absf(pc.x - c.x) <= half and absf(pc.y - c.y) <= half:
+			var pr := float(pd["r"])
+			steps.append(func() -> void: _pond(pc, pr))
+
+
+func _terrain_pond_at(p: Vector2, pad: float) -> bool:
+	for pd: Dictionary in _terrain.ponds:
+		if p.distance_to(pd["c"]) < float(pd["r"]) + pad:
+			return true
+	return false
+
+
+func _rock(p: Vector2, r: float, yaw: float) -> void:
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 1.3
+	sm.radial_segments = 8
+	sm.rings = 4
+	var mi := _shape(sm, _mat(0, Color("8d8a82"), Color("6f6c66")), Vector3(p.x, r * 0.25, p.y), yaw, null, true, 0.03)
+	mi.scale = Vector3(1.0, 0.8, 1.25)
+	_blockers.append({"c": p, "r": r * 1.05})
+
+
+func _pond(c: Vector2, r: float) -> void:
+	var w := _cyl(r * 1.9, 0.05, _mat(6, Color("5aa4b4"), Color("8fd0d8")), Vector3(c.x, -0.55, c.y), null, false, 28)
+	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.set_meta("noshift", true)
+	_blockers.append({"c": c, "r": r * 0.9})
 
 
 func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float) -> void:

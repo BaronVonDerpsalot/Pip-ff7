@@ -38,6 +38,14 @@ Pip walks where the squares' discs and the streets' capsules are, minus blockers
 - `res://scenes/wickwater_3d.tscn -- --ground` (headless, seconds): builds every chunk and fails if two flat ground pieces (boxes or discs 0.2 m thick or less) sit within 2.5 mm of one height over the same ground, then checks the lamps are all on at the `night` light and off by day.
 - `--shot=<dir>` on `wickwater_3d.tscn` takes one picture per main square (needs a display).
 
+## Elevation and open walking (THE-208)
+- Heights: `tools/district3d/wickwater_hand.json` has `"elev": {square id: metres}`; `layout.py` sets each square's `y` and every street between squares ramps from one end's height to the other's. A rise of 1.2 m or more on a street becomes a stair flight (0.3 m a metre, centred on the street), smaller rises a gentle ramp. Up to 6 m stands on the smooth terrain; above that it is the old mesa and causeway (Committee Hall).
+- `scripts/district_terrain.gd` answers `height(p)` for Pip, the camera, props and the ground mesh: inverse-distance weighting from every square and street rim (paving exact, land between smooth), rolling hills in the meadow, pond bowls and the mountain rim. The ground is drawn in 48 m tiles from the same function; the old flat plane sits 0.6 m below it.
+- Open walking: a subclass sets `open_walk = true` in `_setup` (Wickwater does). Pip walks anywhere inside the boundary circle (enclosing every square and street, plus a belt of trees and a rising rim). The land between is "meadow" chunks of 40 m, streamed like squares, with trees, rocks and ponds as blockers; they keep clear of squares and streets. Mesas and causeways stay cliffs: only their own square or street opens onto them.
+- Probes: `wickwater_3d.tscn -- --terrain` (heights match, no cliffs, stair flight walked, reachability, boundary) and `-- --terrain --meadow` (also builds all meadow cells and flood-fills the whole circle, then walks a grass route with streaming). Pictures: `-- --shot=<dir> --terrain-shots` (needs a display; `xvfb-run` and Mesa work in the cloud).
+- Gotcha: a packed array pulled out of a Dictionary with `as` is a copy; `(d[k] as PackedInt32Array).append(x)` does nothing. Read it, append, assign back.
+- Gotcha: a greedy "steer at the waypoint" autopilot wanders round tree clusters for minutes; the terrain probe routes over the flood grid (breadth first, a waypoint every 2 m) instead.
+
 ## Gotchas
 - Flood-filling cell by cell over every def or every blocker is far too slow in GDScript for a region; rasterize each def's and each blocker's bounding box instead (seconds).
 - A headless autopilot steering straight at a waypoint circles round a big round blocker (the Organ's pond) for minutes without being "stuck": route probes along street mouths, and check the walk ends near its goal, not only that it never stalled.
