@@ -86,9 +86,13 @@ Pip [happy]: (whispering) ...Twitch!
 (In one place the stone is dished into a seat, where generations of the village have sat to watch the Organ breathe.)
 (It is the size of a house, made of tangled reeds and long pale bones, and it is fast asleep.)
 (Every so often one of the pipes on its back lets out a breath, and the tune goes on.)
-Pip [happy]: (whispering) Hoiiiii, Organ.
-(The Organ breathes in. The whole courtyard holds still. The Organ breathes out, and the tune goes on.)
-Pip [worried]: (whispering) ...Sorry.
+# The user, 20 Dec: the first time, Pip doesn't know, and almost wakes it. After this he only ever whispers here.
+Pip [happy]: Hoiiiiiii, Organ!
+Pip [happy]: HELLO!?!
+(The Organ stops breathing. Every lantern round the pond dims. Somewhere a squirrel drops a tray.)
+(One huge eye, under a lid of reeds, very nearly opens.)
+(Then the Organ breathes out, long and slow, and the tune goes on. The lanterns come back up.)
+Pip [worried]: (whispering) ...Sorry. Sorry. I'll whisper. I'm whispering.
 
 # --- Bandstand Green -----------------------------------------------------------------------------------------------
 

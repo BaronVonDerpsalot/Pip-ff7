@@ -84,5 +84,9 @@ The lanterns of Wickwater are just ahead, and the festival is waiting.
 
 == pr_squirrels_run
 (The path narrows. Behind the reeds, something small is running very fast, and shouting.)
-Squirrel [angry, neutral]: HALT! Unregistered visitor! You have not been through the Gate Office!
-Pip [surprised]: Squirrels! Run!
+# Canon B33: Firefly shouts it, and the chaser is the post-runner with Owl's letter (the user, 20 Dec). She gives up
+# here; Pip catches her for the letter later, in Wickwater.
+Squirrel [angry, neutral]: OI! You! Small! Peachy! STOP RIGHT THERE!
+Firefly [worried]: Squirrels! Run!
+Pip [surprised]: Why are we running?!
+Firefly [worried]: You don't stop to ask! You just run!

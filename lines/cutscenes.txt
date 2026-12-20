@@ -72,9 +72,9 @@ walk Squirrel 965,960 run &
 walk Pip 952,640 run
 face Pip Squirrel
 walk Squirrel 955,800 run
-Squirrel: Name! Purpose of visit! Which... Form... Seven...
-(She wheezes, bent double, one paw still held out for the form.)
-Squirrel: Not. My. District.
-Squirrel: Someone further up can have you.
+Squirrel: Letter! For a... peach... on legs! Sign... for it...
+(She wheezes, bent double, one paw still holding out an envelope.)
+Squirrel: Not. Running. Any more. Today.
+Squirrel: I'll catch you... further up. I always do.
 walk Squirrel 965,1130
 wait 0.5

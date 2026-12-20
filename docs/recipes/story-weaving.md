@@ -11,12 +11,15 @@ Write them before any quest. Every scene is checked against them.
 - **Premise:** who wants what, and what's in the way, in one sentence.
 - **Theme:** the one idea the game keeps testing, as a pair of opposites.
 
-Pip 2, proposed (the Story Room still lists premise, tone and length as open, Q25 `le_pip_2_premise`):
+Pip 2 (theme agreed by the user, DECISIONS 2026-12-20; the premise wording is still a proposal, Q25 `le_pip_2_premise`):
 - Premise: Pip walks into a marsh where the music and the lights are one thing, and keeps stopping to wake its
   folk back into time, while something from the Hollow follows him.
 - Theme: **shared, not counted.** Joy kept in time together (music, light, ice cream handed out) against joy counted
   and held back (the first counted tub, the swirl that makes folk drum alone). It is the shipped game's own thread
   (`story_threads`: hoarding vs sharing, music as defiance, light as love, counting as captivity) carried one step on.
+- **Pip never carries the theme in words.** He doesn't preach or aim at being good: he shares as if everyone already
+  does, is slow to notice hoarding, and leads by example (the user, 2026-12-20). Others can say the theme out loud;
+  Pip only acts it.
 
 Each region turns the theme a little darker, as the tone does: Wickwater, a village that has to play together;
 Tidesend, cousins who won't share the water; Tendwell, a show where everything is judged and ranked; Lowmere, all
