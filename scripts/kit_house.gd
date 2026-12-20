@@ -4,7 +4,7 @@ extends RefCounted
 ## credits in assets/props_cc0/LICENSES.md): 2 m wall pieces, corner posts, a gable roof and a chimney, merged into one
 ## mesh with four surfaces so the district builder can paint them with its toon fill and give the whole house one ink line.
 ## Surfaces: 0 plaster walls, 1 roof tiles, 2 timber, 3 stone (the chimney and door steps), 4 the dark
-## inside seen through windows and the doorway. THE-218 (Reed Row trial).
+## inside seen through windows and the doorway, 5 the plaster gable ends that close the roof's open triangles. THE-218 (Reed Row trial).
 ## The house's front (door side) is local +z and its middle stands on y 0; width is `2 * cells_x` m and depth `2 * cells_z` m.
 
 const DIR := "res://assets/props_cc0/quaternius_village/"
@@ -25,7 +25,7 @@ static func build(cells_x: int, cells_z: int, storeys: int, seed_: int) -> Array
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_ * 7919 + cells_x * 31 + cells_z
 	var sts: Array[SurfaceTool] = []
-	for i in 5:
+	for i in 6:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		sts.append(st)
@@ -77,6 +77,18 @@ static func build(cells_x: int, cells_z: int, storeys: int, seed_: int) -> Array
 	var rbasis := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis.from_scale(sc)
 	var roof_y := wall_h + 0.78 * sc.y * 0.5
 	_add(sts, best, Transform3D(rbasis, Vector3(0, roof_y, 0)))
+	# gable ends: the kit's roof is open at both ends, so close each triangle with plaster (its own surface, since a
+	# SurfaceTool mixing the kit's vertices with hand-made ones drops the hand-made ones)
+	var apex := roof_y + (rb.position.y + rb.size.y) * sc.y
+	var gable_h := (apex - wall_h) * 0.8
+	var gable_half := (w if not ridge_x else d) * 0.5 + 0.1
+	var gable_at := (d if not ridge_x else w) * 0.5 + 0.1
+	for end in [-1.0, 1.0]:
+		var off: float = gable_at * end
+		if ridge_x:
+			_tri(sts[5], Vector3(off, wall_h - 0.1, -gable_half), Vector3(off, wall_h - 0.1, gable_half), Vector3(off, wall_h + gable_h, 0))
+		else:
+			_tri(sts[5], Vector3(-gable_half, wall_h - 0.1, off), Vector3(gable_half, wall_h - 0.1, off), Vector3(0, wall_h + gable_h, off))
 	# the dark inside: a box just behind the plaster, normals out so windows and the doorway read as dark openings
 	var iw := w - 0.5
 	var idp := d - 0.5
@@ -141,3 +153,15 @@ static func _box_faces(st: SurfaceTool, size: Vector3) -> void:
 		for v: Vector3 in [p0, p1, p1 + up, p0, p1 + up, p0 + up]:
 			st.set_normal(nrm)
 			st.add_vertex(v)
+
+
+## A triangle seen from both sides (the roof hides its back, but the walls inside don't).
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	_filled[st] = true
+	var nrm := (b - a).cross(c - a).normalized()
+	for v: Vector3 in [a, b, c]:
+		st.set_normal(nrm)
+		st.add_vertex(v)
+	for v: Vector3 in [a, c, b]:
+		st.set_normal(-nrm)
+		st.add_vertex(v)

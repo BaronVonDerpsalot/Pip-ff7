@@ -22,8 +22,8 @@ func _init() -> void:
 		var mesh := KH.build(s[0], s[1], s[2], s[3])
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
-		var mats := [Color("3f8f78"), Color("b5683a"), Color("5a3a28"), Color("8d8576"), Color("2a2a30")]
-		for i in 5:
+		var mats := [Color("3f8f78"), Color("b5683a"), Color("5a3a28"), Color("8d8576"), Color("2a2a30"), Color("3f8f78")]
+		for i in 6:
 			var m := StandardMaterial3D.new()
 			m.albedo_color = mats[i]
 			if i == 0:

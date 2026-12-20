@@ -1325,6 +1325,7 @@ func _kit_house(p: Vector2, yaw: float, width: float) -> void:
 		mi.set_surface_override_material(2, _mat(0, Color("5a3a28")))
 		mi.set_surface_override_material(3, _mat(0, Color("8d8576")))
 		mi.set_surface_override_material(4, _mat(0, Color("2a2630")))
+		mi.set_surface_override_material(5, _mat(0, pal[0]))
 		_add_hull(mi, 0.04)
 		_kit_templates[key] = mi
 	var holder := Node3D.new()
