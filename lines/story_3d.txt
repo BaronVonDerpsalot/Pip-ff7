@@ -7,6 +7,9 @@
 #   talk: <conversation> [res://lines/file.txt]   played on Talk (the slice's lines/slice.txt unless a file is named)
 #   again: <conversation> [file]   played instead once `sets` is flagged
 #   sets: <flag>     GameState flag set when the talk ends (a quest step can check it)
+#   case: <check> [+ <check>] | <conversation> [file] [| <flag>]   quest versions of the talk, first match wins (quests.md)
+#   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
+#                    item:<id>[:n] gives an item, pebbles:<n> gives pebbles (the pickup and reward mechanic, quests.md)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
 #
 # "== trigger <id>" a spot that plays a cutscene from lines/cutscenes.txt once per save when Pip walks into it. Keys:
@@ -113,9 +116,13 @@ sets: teeterlow_met
 == npc her_moistness_bulratha
 square: Reed Row, Bulratha's Lily House
 name: Her Moistness Bulratha
+case: flag:tadpoles_returned | wk_bulratha_after res://lines/wickwater.txt
+case: flag:tadpoles_asked + flag:tadpoles_found:3 | wk_bulratha_reward res://lines/wickwater.txt | tadpoles_returned
+case: flag:tadpoles_asked | wk_bulratha_waiting res://lines/wickwater.txt
 talk: wk_bulratha_hello res://lines/wickwater.txt
 again: wk_bulratha_again res://lines/wickwater.txt
 sets: tadpoles_asked
+on_set: tadpoles_returned | item:honorary_frog_badge | pebbles:50
 
 == npc toad_who_wont
 square: Reed Row, Toad's Cottage
@@ -123,3 +130,27 @@ name: The toad who won't
 talk: wk_toad_hello res://lines/wickwater.txt
 again: wk_toad_again res://lines/wickwater.txt
 sets: toad_said_no
+
+== npc tadpole_1
+square: Reed Row, Reed Shallows
+name: A humming tadpole
+talk: wk_tadpole_found res://lines/wickwater.txt
+again: wk_tadpole_again res://lines/wickwater.txt
+sets: tadpole_1_found
+on_set: tadpole_1_found | count:tadpoles_found
+
+== npc tadpole_2
+square: Reed Row, Hide-and-Seek Reeds
+name: A humming tadpole
+talk: wk_tadpole_found res://lines/wickwater.txt
+again: wk_tadpole_again res://lines/wickwater.txt
+sets: tadpole_2_found
+on_set: tadpole_2_found | count:tadpoles_found
+
+== npc tadpole_3
+square: Reed Row, Tadpole Pool
+name: A humming tadpole
+talk: wk_tadpole_found res://lines/wickwater.txt
+again: wk_tadpole_again res://lines/wickwater.txt
+sets: tadpole_3_found
+on_set: tadpole_3_found | count:tadpoles_found

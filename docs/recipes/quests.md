@@ -46,6 +46,24 @@ giver again to finish. Everything is data; the only code is the probe.
    `_people_probe` (`scripts/wickwater_3d.gd`). `tests/test_lines.gd` checks every conversation the story file names
    exists and every placed story id has a block.
 
+## Pickups, counters and rewards (worked example: Bulratha's lost tadpoles, THE-199)
+The proof quest for everything beyond talking: three things to find (each counts), a finishing talk that pays out. It is
+the template for the bunting (THE-200), the band parts (THE-201) and any "find N things, tell the giver" quest.
+1. **A pickup is a story NPC.** Place a creature (or a `marker` sign) in the hand file with `"story": "tadpole_1"` and a
+   block in `lines/story_3d.txt` with `sets: tadpole_1_found` and `on_set: tadpole_1_found | count:tadpoles_found`.
+   Talk plays its found line the first time and its `again` line after, and `count:` adds 1 to the int flag only the
+   first time, so a second talk can't count twice.
+2. **`on_set:` effects** run the first time a talk sets that flag (`Story3D.apply_on_set`): `count:<counter>`,
+   `item:<id>[:n]` (the item needs an entry in `lines/menu.cfg`), `pebbles:<n>`. Join several with `|`.
+3. **The quest step** checks the counter: `step find | flag:tadpoles_found:3 | ...` (the log shows 1 of 3).
+4. **The giver** has `case:` lines, latest state first: after (`flag:<returned>`), reward (`asked + counter:3`, sets the
+   `returned` flag), waiting (`asked`), then `talk`. The reward is an `on_set:` on the giver for the `returned` flag, so it
+   pays out once and survives a save.
+5. **Check**: the `--story` probe has a "3b" section that walks the quest in a stumbling order (a pickup before being
+   asked, one pickup twice, the giver too early) and checks counts, reward once, save and load.
+Not in the proof, add per quest: the music swelling near a pickup, hiding a found pickup, a quest-toast on each find, and
+quest-specific lines per pickup (the three tadpoles share one found line).
+
 Quests that need more than talking (pickups, fart-waking, a tiptoe walk, a race) need their mechanic in the 3D world
 first; the cards on the board say which.
 

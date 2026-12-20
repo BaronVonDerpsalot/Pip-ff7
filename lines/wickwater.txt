@@ -222,6 +222,29 @@ Bulratha: Listen, when you're in there. If the music gets louder, you're close. 
 == wk_bulratha_again
 Bulratha: Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
 
+== wk_bulratha_waiting
+# THE-199 proof quest: Bulratha between the first talk and the last tadpole (brainstorm wording)
+Bulratha: Still not three? Louder means closer. Quieter means you've gone the wrong way, or one of them has stopped humming, and we shan't think about that.
+
+== wk_bulratha_reward
+# Story Room: ph_h1q1_tadpoles (the finishing talk)
+Bulratha: Oh, my darlings. You've found all three, and not one of them is damp in the wrong places.
+Bulratha: You're made Honorary Frog. It's only a title. Don't let it go to your head.
+Pip [happy]: Does it come with anything?
+Bulratha: A badge, and fifty pebbles from the royal nothing. Spend them wisely. Or on ice cream.
+
+== wk_bulratha_after
+Bulratha: The heirs are in the bath, plotting. You are Honorary Frog. Do try to look the part.
+
+== wk_tadpole_found
+(A tadpole the size of a thumb, humming, wedged in the reeds.)
+Tadpole: Hmmm-hm-hmmm. Oh. Are you the rescue?
+Pip [happy]: I'm the rescue. Your Damp Highness, your mum's cross.
+Tadpole: Tell her I'm coming. Slowly. With dignity.
+
+== wk_tadpole_again
+Tadpole: Hmmm-hm. I said I'm coming. Dignity takes time.
+
 == wk_toad_hello
 # lines/playthrough.txt ph_toad_who_wont, with the speakers' short names
 Toad: No.

@@ -707,8 +707,9 @@ func _people_probe() -> void:
 		_check(where.has(id), "story npc %s is placed in a square" % id)
 		if not where.has(id):
 			continue
-		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "treaty_stone"]:
-			continue  # the quest below talks to these, in order
+		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "treaty_stone",
+				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3"]:
+			continue  # the quests below talk to these, in order
 		var ok: bool = await _go_to_npc(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
 		if not ok:
@@ -750,6 +751,51 @@ func _people_probe() -> void:
 	GameState.from_dict(saved)
 	_check(QuestLog.is_done("treaty") and GameState.get_flag("treaty_told") == true, "treaty: the quest and flags survive save and load")
 	_check(Story3D.pick_talk(_story.npc_def("bramwell_nutley"))[0].begins_with("wk_nutley_after"), "treaty: after loading, the Chair has his after line")
+	# 3b. the proof quest (THE-199): talk, find three things that count, come back for the reward; save and load
+	GameState.reset()
+	QuestLog.refresh(true)
+	Inventory.ensure_started()  # the start pack sets pebbles too, so measure after it
+	var pebbles0 := GameState.pebbles
+	var tsteps := [
+		["tadpole_1", "found one before being asked: it still counts"],
+		["her_moistness_bulratha", "Bulratha asks (starts the quest)"],
+		["her_moistness_bulratha", "Bulratha, one found: waiting line"],
+		["tadpole_1", "the same tadpole again: not counted twice"],
+		["tadpole_2", "second tadpole"],
+		["her_moistness_bulratha", "Bulratha, two found: waiting line"],
+		["tadpole_3", "third tadpole"],
+		["her_moistness_bulratha", "Bulratha, all three: the reward"],
+		["her_moistness_bulratha", "Bulratha afterwards"],
+	]
+	var found_want := [1, 1, 1, 1, 2, 2, 3, 3, 3]
+	for i in tsteps.size():
+		var tid: String = tsteps[i][0]
+		var okt: bool = await _go_to_npc(tid, where.get(tid, ""))
+		_check(okt and _free(Vector2(_pip.position.x, _pip.position.z)), "tadpoles: reached %s's talking spot" % tid)
+		var tspec := Story3D.pick_talk(_story.npc_def(tid))
+		_check(await _talk_through(tid), "tadpoles: %s (%s)" % [tsteps[i][1], tspec[0].get_slice(" ", 0)])
+		_check(int(GameState.get_flag("tadpoles_found", 0)) == found_want[i], "tadpoles: found counter is %d (is %d)" % [found_want[i], int(GameState.get_flag("tadpoles_found", 0))])
+		if i == 1:
+			_check(QuestLog.is_active("lost_tadpoles"), "tadpoles: the quest started")
+			_check(QuestLog.is_step_done("lost_tadpoles", "find") == false, "tadpoles: the find step waits for three")
+		if i == 2 or i == 5:
+			_check(tspec[0].begins_with("wk_bulratha_waiting") and not GameState.get_flag("tadpoles_returned"), "tadpoles: too early gets the waiting line, no reward")
+		if i == 6:
+			_check(QuestLog.is_step_done("lost_tadpoles", "find"), "tadpoles: three found, the find step is done")
+			_check(not QuestLog.is_done("lost_tadpoles"), "tadpoles: not done until Bulratha is told")
+		if i == 7:
+			_check(tspec[0].begins_with("wk_bulratha_reward"), "tadpoles: all three found plays the reward talk")
+	_check(QuestLog.is_done("lost_tadpoles"), "tadpoles: every step done, the quest is done")
+	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the reward item arrived once")
+	_check(GameState.pebbles == pebbles0 + 50, "tadpoles: the reward pebbles arrived once")
+	var tsaved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(not QuestLog.is_done("lost_tadpoles") and GameState.item_count("honorary_frog_badge") == 0, "tadpoles: reset clears the quest and the badge")
+	GameState.from_dict(tsaved)
+	_check(QuestLog.is_done("lost_tadpoles") and int(GameState.get_flag("tadpoles_found", 0)) == 3, "tadpoles: the quest and the count survive save and load")
+	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the badge survives save and load")
+	_check(Story3D.pick_talk(_story.npc_def("her_moistness_bulratha"))[0].begins_with("wk_bulratha_after"), "tadpoles: after loading, Bulratha has her after line")
 	# 4. rubbish bins: found in the Lantern Market squares, Talk searches each once, the first is useful, a grumble comes by the 12th
 	GameState.reset()
 	var bins: Array[Array] = []
