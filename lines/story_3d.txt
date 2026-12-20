@@ -186,3 +186,24 @@ case: flag:runner_caught | wk_runner_after res://lines/wickwater.txt
 talk: wk_runner_caught res://lines/wickwater.txt
 sets: runner_caught
 on_set: runner_caught | item:owls_letter | pebbles:20
+
+== npc dorrit_sump
+square: Organ Courtyard
+name: Dorrit Sump
+talk: wk_dorrit_hello res://lines/wickwater.txt
+again: wk_dorrit_again res://lines/wickwater.txt
+sets: dorrit_met
+
+== npc wendle_brack
+square: Organ Courtyard
+name: Wendle Brack
+talk: wk_wendle_hello res://lines/wickwater.txt
+again: wk_wendle_again res://lines/wickwater.txt
+sets: wendle_met
+
+== npc tamsin_plume
+square: Organ Courtyard
+name: Tamsin Plume
+talk: wk_tamsin_hello res://lines/wickwater.txt
+again: wk_tamsin_again res://lines/wickwater.txt
+sets: tamsin_met

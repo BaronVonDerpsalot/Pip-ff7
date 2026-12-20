@@ -368,3 +368,31 @@ Squirrel: Pellicott's charging me for the sitting. Go on.
 
 == wk_runner_after
 Squirrel: Letter's yours. Satchel's mine. If it's urgent, tell the treetops.
+
+# Organ Courtyard: three named villagers (brainstorm wording, voices per docs/plans/voice-sheet.md; THE-218 rollout)
+== wk_dorrit_hello
+Dorrit: Mind the pipes. I polish them every morning, and they have never once said thank you.
+Pip [happy]: I'll say it! THANK YOU, PIPES!
+Dorrit: ...Quieter. They're sleeping. Everyone in this courtyard is very sleepy and very proud of it.
+
+== wk_dorrit_again
+Dorrit: Seven hundred and four pipes. I've counted twice. The second time I got a different number, so I don't tell people.
+
+== wk_wendle_hello
+Wendle: Shh. I'm fishing.
+Pip [surprised]: Where's your rod?
+Wendle: Don't need one. I'm only listening. The fish here talk very low, on account of the organ.
+Pip [happy]: What do they say?
+Wendle: Mostly "shh".
+
+== wk_wendle_again
+Wendle: One nibbled. Politely. I let it go. It was the right thing and I'm still annoyed.
+
+== wk_tamsin_hello
+Tamsin: Sit down, dear, the bench is free. The scarf is not. It's for somebody.
+Pip [happy]: Who?
+Tamsin: I don't know yet. It's a very long scarf. Somebody will turn up with a very long neck.
+Pip [happy]: I'll look out for a neck!
+
+== wk_tamsin_again
+Tamsin: Purl, purl, purl. It's the same stitch as last time, only longer. Don't tell it that.
