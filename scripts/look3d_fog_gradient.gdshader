@@ -1,6 +1,8 @@
 // SOURCE: https://godotshaders.com/shader/distance-gradient-fog-4-3/ (used by scripts/look3d_atmosphere.gd; see docs/research/godotshaders-shortlist.md)
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_always;
+// depth_draw_never: the quad sits at the far plane; writing that depth would make later (transparent) draws, such as
+// labels and door beams, fail against it or show through walls.
+render_mode unshaded, cull_disabled, depth_draw_never;
 // PORT (Compatibility): GL depth is 0..1 and NDC z is depth*2-1, where Forward+ uses depth as NDC z directly.
 float gl_ndc_z(float d) {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
