@@ -16,6 +16,7 @@
 #   at: x,z          metres in the district, x east and z south
 #   radius: 8
 #   cutscene: <name>
+#   when: ch:<id>    only once these checks pass (a story chapter is open, lines/story.txt; join with +, ! negates)
 #   needs: <npc id>  wait until that npc is placed (its square has been built)
 
 == npc market_stallholders
@@ -116,6 +117,7 @@ sets: teeterlow_met
 == npc her_moistness_bulratha
 square: Reed Row, Bulratha's Lily House
 name: Her Moistness Bulratha
+case: !ch:wk_tutorial | wk_bulratha_not_now res://lines/wickwater.txt
 case: flag:tadpoles_returned | wk_bulratha_after res://lines/wickwater.txt
 case: flag:tadpoles_asked + flag:tadpoles_found:3 | wk_bulratha_reward res://lines/wickwater.txt | tadpoles_returned
 case: flag:tadpoles_asked | wk_bulratha_waiting res://lines/wickwater.txt

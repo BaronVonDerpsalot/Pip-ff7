@@ -26,6 +26,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_residency_probe.call_deferred()
 	elif args.has("--probe"):
 		_region_probe.call_deferred()
+	elif args.has("--spine"):
+		_spine_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
 	elif _shot_dir != "" and args.has("--terrain-shots"):
@@ -41,6 +43,16 @@ func _run_flags(args: PackedStringArray) -> void:
 
 
 # --- Probe ----------------------------------------------------------------------------------------------------
+
+## Probe (`-- --spine`): lines/story.txt agrees with the quests and cutscenes, every chapter opens in order on a scratch
+## run, never more than two main quests are live, and chapters survive a save and load. Prints PASS or FAIL lines.
+func _spine_probe() -> void:
+	var bad := StorySpine.probe()
+	for b in bad:
+		print("FAIL spine: ", b)
+	print("PASS spine: %d chapters" % StorySpine.chapters().size() if bad.is_empty() else "FAIL spine: %d problems" % bad.size())
+	get_tree().quit(0 if bad.is_empty() else 1)
+
 
 ## Probe (`-- --routines`): every villager in every square and street of the region has a routine (explicit or a day
 ## pattern from lines/routines.txt) and all of them run 600 simulated seconds at once with nobody stuck, standing inside a

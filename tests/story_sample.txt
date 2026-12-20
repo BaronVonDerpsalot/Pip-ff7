@@ -1,0 +1,8 @@
+== one
+main: pair_a, pair_b
+finish: any
+== two
+main: prep_a, prep_b
+finish: all
+== three
+done: flag:the_end

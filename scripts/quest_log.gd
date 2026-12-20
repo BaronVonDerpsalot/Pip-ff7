@@ -86,7 +86,8 @@ static func _load() -> void:
 			in_villagers = id == "@villagers"
 			current = {}
 			if not in_villagers:
-				current = {"id": id, "title": id, "from": "", "area": "", "about": "", "starts": "", "done": "",
+				current = {"id": id, "title": id, "from": "", "area": "", "about": "", "starts": "", "done": "", "kind": "side",
+						"chapter": "",
 						"steps": [] as Array[Dictionary]}
 				_defs.append(current)
 				_by_id[id] = current
@@ -176,6 +177,8 @@ static func start(id: String) -> bool:
 		return false
 	if status(id) != Status.NOT_STARTED:
 		return true
+	if not StorySpine.allows(quest(id)):
+		return false  # its chapter hasn't opened (lines/story.txt)
 	_state[id] = {"status": Status.ACTIVE, "steps": {}, "order": _next_order}
 	_next_order += 1
 	events.started.emit(id)
@@ -220,7 +223,7 @@ static func refresh(quiet := false) -> void:
 			var id: String = q["id"]
 			var st: Dictionary = _state.get(id, {})
 			if st.is_empty():
-				if q["starts"] != "" and passes(q["starts"]):
+				if q["starts"] != "" and passes(q["starts"]) and StorySpine.allows(q):
 					_state[id] = {"status": Status.ACTIVE, "steps": {}, "order": _next_order}
 					_next_order += 1
 					if not quiet:
@@ -238,6 +241,8 @@ static func refresh(quiet := false) -> void:
 			if _all_needed_done(q, steps):
 				_finish(id, quiet)
 				again = true
+		if StorySpine.refresh():  # chapters open and finish as quests do; a new chapter can start a quest
+			again = true
 	_refreshing = false
 	quiet_change = quiet
 	events.changed.emit()
@@ -246,6 +251,8 @@ static func refresh(quiet := false) -> void:
 
 ## Whether a check from lines/quests.txt passes now.
 static func passes(check: String) -> bool:
+	if check.begins_with("!"):  # "!ch:wk_tutorial" is true until that chapter has opened
+		return not passes(check.substr(1))
 	var p := check_progress(check)
 	return p.x >= p.y
 
@@ -272,6 +279,8 @@ static func check_progress(check: String) -> Vector2i:
 			return Vector2i(1 if GameState.has_visited(check.substr(8)) else 0, 1)
 		"quest":
 			return Vector2i(1 if is_done(arg) else 0, 1)
+		"ch":  # a story chapter from lines/story.txt: ch:<id> is open, ch:<id>_done is finished
+			return Vector2i(1 if GameState.get_flag("ch:" + arg) == true else 0, 1)
 		"wake_all":
 			var area := "" if arg == "*" else arg
 			return Vector2i(VillagerTracker.woken_count(area), maxi(VillagerTracker.total(area), 1))

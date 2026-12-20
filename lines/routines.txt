@@ -4,6 +4,7 @@
 # == spots <square id>    named places in that square (doors, benches, stall fronts come from the builder as stall_<n>)
 # == chat <id>            two people talking: Name: text. The first speaker is whoever walked up.
 # == routine <id>         one villager's day. who: stroller <slot> | npc <story id>. home: a spot they live behind.
+#                         when: ch:<id> (any checks joined by +) holds the routine until that story chapter is open.
 #                         steps: one per line, looped. delay: seconds (or a-b) before the first step.
 
 == spots A

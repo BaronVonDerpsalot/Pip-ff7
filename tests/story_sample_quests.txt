@@ -1,0 +1,23 @@
+== pair_a
+title: Pair A
+kind: main
+chapter: one
+step go | flag:a_go | go
+== pair_b
+title: Pair B
+kind: main
+chapter: one
+step go | flag:b_go | go
+== prep_a
+title: Prep A
+kind: main
+chapter: two
+step go | flag:pa_go | go
+== prep_b
+title: Prep B
+kind: main
+chapter: two
+step go | flag:pb_go | go
+== free_one
+title: Free
+step go | flag:free_go | go

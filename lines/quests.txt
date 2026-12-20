@@ -10,7 +10,10 @@
 #                     check means code finishes it (QuestLog.complete_step("quest", "step")). An id ending in
 #                     ? (step ask? | ...) is optional: shown and ticked, but not needed to finish the quest.
 #   done: the line the log shows once every step is done.
-# Checks: flag:<id> (a story flag is set) or flag:<id>:<n> (a flag counts to n), item:<id>:<n>,
+#   kind: main | side   main quests come in pairs, at most two live (lines/story.txt); the log lists Main above Side.
+#                       Default side. A main quest of a finished chapter drops to side.
+#   chapter: <id>       the story chapter (lines/story.txt) that must be open before the quest can start.
+# Checks (any of them with a leading ! means not): ch:<id> / ch:<id>_done (a story chapter is open / finished), flag:<id> (a story flag is set) or flag:<id>:<n> (a flag counts to n), item:<id>:<n>,
 # met:<npc> talked:<npc> woken:<npc> (villager npc flags), npc:<npc>:<flag>, visited:<scene path>,
 # quest:<id> (that quest is done), wake_all:<area> (every swirl-eyed villager in that area is awake; * for all).
 #
@@ -55,6 +58,8 @@ done: Nobody won. Everybody wipes. The Chair's address is now about feet, and Pi
 
 == lost_tadpoles
 title: Bulratha's lost tadpoles
+kind: main
+chapter: wk_tutorial
 from: her_moistness_bulratha
 area: Reed Row
 starts: flag:tadpoles_asked

@@ -326,6 +326,8 @@ func _build(page: String) -> Array[Dictionary]:
 			rows = _district_rows()
 		"Rough run":
 			rows = _rough_rows()
+		"Story chapters":
+			rows = _chapter_rows()
 		"Time and weather":
 			rows = _weather_rows()
 		"Shader lab":
@@ -385,6 +387,7 @@ func _main_rows() -> Array[Dictionary]:
 	rows.append(_page("Music", "Tracks, moods, stingers and volume."))
 	rows.append(_page("Babble", "Hear each character's voice in each mood."))
 	rows.append(_page("Saves", "Save and load slots."))
+	rows.append(_page("Story chapters", "Jump to a chapter of the story spine (lines/story.txt): earlier chapters are marked done, later ones closed. Quests aren't touched, so use it on a fresh run."))
 	rows.append(_page("Rough run", "The credits route: a gold arrow on the way, and jumps to the overworld at each hub."))
 	var walk := _walk_speed_row()
 	if not walk.is_empty():
@@ -479,6 +482,19 @@ func _walk_speed_row() -> Dictionary:
 				func(v: float) -> void: pip.set("speed", v),
 				0.3, 8.0, 0.1)
 	return {}
+
+
+func _chapter_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var now := String(StorySpine.current().get("id", ""))
+	rows.append(_header("Now: %s" % (now if now != "" else "no chapter open")))
+	for c in StorySpine.chapters():
+		var id: String = c["id"]
+		rows.append(_button("Jump to chapter: %s" % c["title"], "Open %s: every chapter before it done, every later one closed. %s" % [id, c["note"]],
+				func() -> void:
+					StorySpine.jump(id)
+					close()))
+	return rows
 
 
 func _rough_rows() -> Array[Dictionary]:

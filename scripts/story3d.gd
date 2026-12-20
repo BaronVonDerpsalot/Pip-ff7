@@ -221,6 +221,13 @@ func check_triggers(pip: Vector2) -> void:
 		var at: PackedStringArray = String(t.get("at", "0,0")).split(",")
 		if pip.distance_to(Vector2(float(at[0]), float(at[1]))) > float(t.get("radius", 6.0)):
 			continue
+		var when: String = t.get("when", "")
+		var gated := false
+		for chk in when.split("+", false):
+			if not QuestLog.passes(chk.strip_edges()):
+				gated = true
+		if gated:
+			continue  # its story chapter hasn't opened (lines/story.txt)
 		var need: String = t.get("needs", "")
 		if need != "" and _where(need) == Vector3.INF:
 			continue  # that NPC's chunk hasn't been built yet

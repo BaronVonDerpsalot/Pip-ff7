@@ -114,7 +114,7 @@ func refresh() -> void:
 	if _list == null:
 		return
 	var was: String = shown[chosen] if chosen < shown.size() else ""
-	shown = QuestLog.active_quests() + QuestLog.done_quests()
+	shown = _active_main_first() + QuestLog.done_quests()
 	if was != "" and shown.has(was):
 		chosen = shown.find(was)
 	chosen = clampi(chosen, 0, maxi(shown.size() - 1, 0))
@@ -123,14 +123,29 @@ func refresh() -> void:
 	_fill_tracker()
 
 
+## Quests under way, the main story ones first (lines/story.txt), each group newest first.
+func _active_main_first() -> Array[String]:
+	var out: Array[String] = []
+	for want in ["main", "side"]:
+		for id in QuestLog.active_quests():
+			if StorySpine.kind_of(QuestLog.quest(id)) == want:
+				out.append(id)
+	return out
+
+
 func _fill_list() -> void:
 	_clear(_list)
-	var active := QuestLog.active_quests()
+	var active := _active_main_first()
 	var done := QuestLog.done_quests()
 	_list.add_child(_label("Under way", 28, DIM))
 	if active.is_empty():
 		_list.add_child(_label("   Nothing yet", 30, DIM))
+	var heading := ""
 	for id in active:
+		var kind := StorySpine.kind_of(QuestLog.quest(id))
+		if kind != heading:
+			heading = kind
+			_list.add_child(_label("   Main" if kind == "main" else "   Side", 24, DIM))
 		_list.add_child(_list_row(id))
 	if not done.is_empty():
 		var gap := Control.new()
