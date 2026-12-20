@@ -116,6 +116,13 @@ uniform float rim = 0.0;
 uniform float rim_power = 2.5;
 uniform vec3 rim_colour : source_color = vec3(1.0, 0.92, 0.8);
 uniform vec3 ambient_tint : source_color = vec3(1.0);
+// Nearby coloured lights (fairy lights, lamps; scripts/fairy_lights.gd): Pip is unshaded, so the scene's real lights
+// don't reach him. Up to 8 lights are passed in instead: xyz world position, w range in metres; colour rgb times energy.
+// Each adds its colour over his painted colour where his surface faces it, with a soft toon edge (point_soft).
+uniform int point_count = 0;
+uniform vec4 point_pos[8];
+uniform vec4 point_col[8];
+uniform float point_soft = 0.18;
 uniform float ambient_mix = 0.0;
 uniform float grade_sat = 1.0;
 uniform float grade_lift = 0.0;
@@ -261,6 +268,7 @@ void fragment() {
 		tex *= tex_bright;
 		col *= area_mode > 0 && !on_eye() ? tint_areas(tex, UV) : tex;
 	}
+	vec3 albedo_in = col;
 	vec3 shade_n = normalize(NORMAL);
 	if (flatten > 0.0) {
 		vec3 round_n = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * normalize(local_pos - flat_centre));
@@ -312,6 +320,19 @@ void fragment() {
 	}
 	if (ambient_mix > 0.0) {
 		col *= mix(vec3(1.0), ambient_tint, ambient_mix);
+	}
+	if (point_count > 0) {
+		vec3 wn = normalize((INV_VIEW_MATRIX * vec4(shade_n, 0.0)).xyz);
+		vec3 add = vec3(0.0);
+		for (int i = 0; i < point_count; i++) {
+			vec3 d = point_pos[i].xyz - world_pos;
+			float dist = length(d);
+			float fall = clamp(1.0 - dist / max(point_pos[i].w, 0.01), 0.0, 1.0);
+			float face = smoothstep(-point_soft, point_soft, dot(wn, d / max(dist, 0.001)));
+			add += point_col[i].rgb * fall * fall * face;
+		}
+		// half his own colour, half a pale grey, so a blue light still reads blue on his warm fur
+		col += mix(albedo_in, vec3(0.62), 0.5) * add;
 	}
 	if (grade_sat != 1.0 || grade_lift != 0.0) {
 		col = mix(vec3(luma(col)), col, grade_sat) + grade_lift;

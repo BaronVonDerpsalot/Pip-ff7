@@ -17,6 +17,8 @@ uniform vec4 colour_b : source_color = vec4(0.8, 0.8, 0.8, 1.0);
 uniform vec3 tint_shade : source_color = vec3(0.62, 0.58, 0.78);
 uniform float band_mid = 0.08;
 uniform float band_lit = 0.55;
+// How bright a lamp's (point light's) pool is at its middle, before the light's own energy.
+uniform float lamp_gain = 1.0;
 uniform float emit = 0.0;
 // A scale for the pattern in metres (cobble size and so on), so patterns hold their size whatever the mesh's scale.
 uniform float pattern = 1.0;
@@ -109,10 +111,18 @@ void fragment() {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float s = ATTENUATION;
-	float lit = smoothstep(band_lit - 0.02, band_lit + 0.02, ndl * s);
-	float mid = smoothstep(band_mid - 0.02, band_mid + 0.02, ndl * s);
-	// the shade band takes a cool tint through the ambient; the mid band is half lit, the lit band full
-	float k = mid * 0.55 + lit * 0.45;
-	// Godot's light colour carries the energy times PI, so divide it back out: a lit band shows the albedo as painted.
-	DIFFUSE_LIGHT += LIGHT_COLOR * k * 0.318;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		// Lamps and other point lights: a soft pool that fades out with distance, not the sun's hard bands, which
+		// turned every lamp into a flat, over-bright disc (THE-209). lamp_gain sets how bright the pool's middle is.
+		// (No early return: Compatibility inlines light() into its light loop, so a return drops the other lights.)
+		float face = smoothstep(-0.15, 0.45, ndl);
+		DIFFUSE_LIGHT += LIGHT_COLOR * s * s * face * 0.318 * lamp_gain;
+	} else {
+		float lit = smoothstep(band_lit - 0.02, band_lit + 0.02, ndl * s);
+		float mid = smoothstep(band_mid - 0.02, band_mid + 0.02, ndl * s);
+		// the shade band takes a cool tint through the ambient; the mid band is half lit, the lit band full
+		float k = mid * 0.55 + lit * 0.45;
+		// Godot's light colour carries the energy times PI, so divide it back out: a lit band shows the albedo as painted.
+		DIFFUSE_LIGHT += LIGHT_COLOR * k * 0.318;
+	}
 }

@@ -53,11 +53,17 @@ const STREET_CROWD := ["crowd_h1_market_hagglers", "crowd_h1_froglets", "bark_fe
 const Terrain := preload("res://scripts/district_terrain.gd")
 const MESA_PAD := 26.0
 const CAUSEWAY_PAD := 10.0
+## Fairy light strings hang from this high on the lamp posts, above the bunting.
+const FAIRY_HEIGHT := 3.15
 
 ## The layout file and, to build a single district of a region, its name.
 var layout_path := ""
 ## Dress Market Square with the CC0 props (assets/props_cc0, licences in assets/props_cc0/LICENSES.md). Off by default.
 var cc0_props := false
+## Christmas fairy lights strung between the lamps, shown only at night (scripts/fairy_lights.gd). `--no-fairy` turns
+## them off for a run; the debug menu has the rest.
+var fairy_lights := true
+var _fairy: FairyLights
 var district_only := ""
 ## The layout, as the debug menu and probes read it: square id -> {c: Vector2, r, name, ...}; streets with `a`, `b`
 ## (Vector2 ends on the square rims) and, for gates and exits, `gate` (the point) and `gate_name`.
@@ -157,12 +163,20 @@ func _ready() -> void:
 			_run = true
 		elif a == "--cc0":
 			cc0_props = true
+		elif a == "--no-fairy":
+			fairy_lights = false
 	if Engine.has_meta("spots_phase"):
 		_phase2.call_deferred(start)
 	_preload_models()
 	_build_environment()
 	_build_static_ground()
 	_build_pip(start)
+	if fairy_lights:
+		_fairy = FairyLights.new()
+		add_child(_fairy)
+		_fairy.set_pip(_pip)
+		_fairy.lamp_lights = _lamp_lights
+		_fairy.env = _env
 	_story = Story3D.new()
 	add_child(_story)
 	_story.setup(self)
@@ -172,6 +186,13 @@ func _ready() -> void:
 	_apply_light(_light_name)
 	_update_stream(true)
 	_run_flags(args)
+
+
+## The time-of-day light; the fairy lights come on with "night".
+func _apply_light(name_: String) -> void:
+	super._apply_light(name_)
+	if _fairy != null:
+		_fairy.set_night(name_ == "night")
 
 
 ## Back from a minigame (subclasses that test the round trip override this).
@@ -977,6 +998,8 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 				steps.append(func() -> void: _lamp(l3))
 			if not sloped and sq.get("bunting", true):
 				steps.append(func() -> void: _bunting_ring(lamp_pts))
+			if not sloped and _fairy != null:
+				steps.append(func() -> void: _fairy.add_string(self, lamp_pts, FAIRY_HEIGHT, true, _ground_y))
 		_square_theme(steps, def, dirs, rng)
 		_scatter_outside(steps, def, rng)
 	else:
@@ -1035,6 +1058,8 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 			lamp_along += lamp_step
 		if not sloped and not lane:
 			steps.append(func() -> void: _bunting_ring(lamp_pts2, false))
+		if not sloped and _fairy != null:
+			steps.append(func() -> void: _fairy.add_string(self, lamp_pts2, FAIRY_HEIGHT, false, _ground_y))
 		_street_theme(steps, def, dir, perp, len_, rng)
 		_scatter_outside(steps, def, rng)
 	return steps
