@@ -7,6 +7,11 @@ extends Node
 ## day keeps working, and touches nothing else in the scene's scripts. Each part can be switched off here.
 ## Cmdline for probes: --clouds turns cloud shade on, --no-sky / --no-water / --no-fog / --no-paper turn parts off.
 
+## The fog quad draws at render priority 100 (it reads the screen copy and paints it over everything drawn before it).
+## Anything that must stay visible through the haze, like Label3D text and door beams, draws after it at this priority.
+const FOG_PRIORITY := 100
+const OVERLAY_PRIORITY := 110
+
 @export var anime_sky := true
 @export var toon_water := true
 @export var gradient_fog := true
@@ -82,7 +87,28 @@ func _dress() -> void:
 		_dress_paper()
 	if cloud_shadows:
 		_dress_cloud_shadows()
+	_lift_labels(host)
+	get_tree().node_added.connect(_on_node_added)
 	set_process(true)
+
+
+## Label3D text (names, barks, door labels, signs) is transparent and drawn before the fog quad, which then painted over it.
+## Give every Label3D, present and future, a render priority after the fog.
+func _lift_labels(host: Node) -> void:
+	for n in host.find_children("*", "Label3D", true, false):
+		_lift(n as Label3D)
+
+
+func _on_node_added(n: Node) -> void:
+	if n is Label3D:
+		_lift(n as Label3D)
+
+
+func _lift(l: Label3D) -> void:
+	if not gradient_fog:
+		return
+	l.render_priority = OVERLAY_PRIORITY
+	l.outline_render_priority = OVERLAY_PRIORITY - 1
 
 
 func _first(a: Array) -> Node:
@@ -169,7 +195,7 @@ func _dress_fog() -> void:
 	_fog_mat.set_shader_parameter("fog_amount", fog_amount)
 	_fog_mat.set_shader_parameter("fog_near", 8.0)
 	_fog_mat.set_shader_parameter("fog_far", fog_far)
-	_fog_mat.render_priority = 100  # after the water, so the water is hazed too
+	_fog_mat.render_priority = FOG_PRIORITY  # after the water, so the water is hazed too
 	var q := QuadMesh.new()
 	q.size = Vector2(2, 2)
 	var qi := MeshInstance3D.new()

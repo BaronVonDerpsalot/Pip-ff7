@@ -1442,6 +1442,7 @@ func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	bm.albedo_color = Color(0.72, 0.55, 1.0, 0.28)
 	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	bm.no_depth_test = false
+	bm.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY  # after the fog quad, or it paints over the beam
 	beam.material_override = bm
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beam.position = pos + Vector3(0, 11.0, 0)
