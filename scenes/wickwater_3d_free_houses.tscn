@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wickwater_3d_free_houses.gd" id="1_wwf"]
+
+[node name="Wickwater3DFreeHouses" type="Node3D"]
+script = ExtResource("1_wwf")
