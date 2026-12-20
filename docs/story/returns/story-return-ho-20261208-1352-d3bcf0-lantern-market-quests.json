@@ -1,0 +1,101 @@
+{
+  "format": "story_room_return_v1",
+  "based_on": "ho-20261208-1352-d3bcf0",
+  "fingerprint": "d3bcf062",
+  "by": "Claude (Pip FF7 project, story chunks thread)",
+  "summary": "Brainstorm from the story chunks run of 20 Dec: five Lantern Market side-quest plants, the forty-one gag, Owl's letter wording, and two notes on the squirrel chase and the Organ in the arrival cinematic. Nothing canon touched.",
+  "changes": [
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "le_lm_flannel_for_mistle",
+      "data": {
+        "title": "Lantern Market: a flannel for Mistle's wings",
+        "kind": "setup",
+        "game": "pip_2",
+        "body": "A cloth stall that won't sell towels (the Church split over one) sells Pip \"a small flannel\" for [[the_worried_fairy]], whose wings never dry. Pays off in her after-talk: her wings are dry for one breath. Full lines: docs/plans/lantern-market-lines.md, quest 2.",
+        "links": [
+          "the_worried_fairy"
+        ],
+        "open": true
+      },
+      "why": "A brainstorm plant from the story chunks run of 20 Dec; wording in docs/plans/lantern-market-lines.md."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "le_lm_mothrag_carving",
+      "data": {
+        "title": "Lantern Market: what Mothrag looks like",
+        "kind": "setup",
+        "game": "pip_2",
+        "body": "The carver has never carved [[king_mothrag]] because nobody knows what he looks like. Pip describes what Mothrag does, and the carver carves a frog with wings. Pays off when [[fennick_glissade]] sets it on the music stand for hour two of [[third_unspooling_of_king_mothrag]]. Lines: quest 4.",
+        "links": [
+          "king_mothrag",
+          "fennick_glissade",
+          "third_unspooling_of_king_mothrag"
+        ],
+        "open": true
+      },
+      "why": "A brainstorm plant from the story chunks run of 20 Dec; wording in docs/plans/lantern-market-lines.md."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "le_lm_pot_that_rings",
+      "data": {
+        "title": "Lantern Market: the one pot that rings",
+        "kind": "setup",
+        "game": "pip_2",
+        "body": "The pot seller smashes any pot that rings, except one he can't bring himself to. Pip carries it to [[fennick_glissade]], and it is the first note of hour two after the finale. Counts toward the finale's three earned plants. Lines: quest 5.",
+        "links": [
+          "fennick_glissade"
+        ],
+        "open": true
+      },
+      "why": "A brainstorm plant from the story chunks run of 20 Dec; wording in docs/plans/lantern-market-lines.md."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "le_lm_forty_one",
+      "data": {
+        "title": "Lantern Market: forty-one, counted twice",
+        "kind": "setup",
+        "game": "pip_2",
+        "body": "The ice cream counter counts forty-one scoops, twice. The rope seller's measured causeway also comes to forty-one Pips. A running gag that counting never adds up; nobody counts in the finale. Lines: quests 3 and the arrival cinematic, docs/plans/lantern-market-cinematic.md.",
+        "links": [],
+        "open": true
+      },
+      "why": "A brainstorm plant from the story chunks run of 20 Dec; wording in docs/plans/lantern-market-lines.md."
+    },
+    {
+      "op": "create",
+      "type": "loose",
+      "id": "le_owls_letter_wording",
+      "data": {
+        "title": "Owl's letter: first wording, for the user to correct",
+        "kind": "question",
+        "game": "pip_2",
+        "body": "Brainstorm text read by Firefly in the Treaty Garden: \"Little one. Someone said you'd got out, and I said, of course he did. Wipe your feet wherever you land. Eat something that isn't ice cream. And hum. We do. Always, O.\" Built as the side quest owls_letter (three tags on the post-runner, then she reads it). The letter is the first answer to [[le_how_does_a_letter_from_the_hollow_reach]], but doesn't settle how it travelled. Does Owl know about the gate shutting? [[owl]] [[the_squirrel_post_runner_with_a_letter_from_home]]",
+        "links": [
+          "owl",
+          "the_squirrel_post_runner_with_a_letter_from_home",
+          "le_how_does_a_letter_from_the_hollow_reach"
+        ],
+        "open": true
+      },
+      "why": "A brainstorm plant from the story chunks run of 20 Dec; wording in docs/plans/lantern-market-lines.md."
+    },
+    {
+      "op": "note",
+      "about": "catch_the_squirrel",
+      "text": "Built as a side quest in Wickwater (three tags: Bandstand Green, Reed Row, Treaty Garden), after which she reads the letter aloud and offers the treetop post. If the user wants it a single chase screen, as the beat is written, this is the thing to change."
+    },
+    {
+      "op": "note",
+      "about": "the_bog_organ_whose_snoring_is_the_music",
+      "text": "The Lantern Market arrival cinematic (docs/plans/lantern-market-cinematic.md, shot 6) shows the sleeping Organ through an arch with folk tiptoeing round it. Nothing contradicts canon; the user decides whether the arrival may show it at full size before the pond scene."
+    }
+  ]
+}
