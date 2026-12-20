@@ -39,7 +39,7 @@ payoffs go to the Story Room by return file once the user says yes. Whether a ro
 | --- | --- | --- | --- | --- |
 | Firefly's torn wing, still showing | `pr_firefly_arrives` (visual) | Unset; she is bruised through Pip 2 | later | canon (`le_firefly_is_healed…`) |
 | "I'm not here to take you back" | `pr_firefly_arrives` | The promise to go back for his friends is kept mid-series | a later game | canon (Q27) |
-| Owl's letter via the squirrel post-runner | Prologue, `pr_squirrels_run` and `pr_squirrel_flight`: she chases them with a letter "for a peach on legs" and gives up | Pip catches her in Wickwater (B34, catch the squirrel) and she reads it aloud; later she carries the marsh's call along the treetops | Wickwater side quest; Lowmere, help comes back | canon (Q13 open) |
+| Owl's letter via the squirrel post-runner | Prologue, `pr_squirrels_run` and `pr_squirrel_flight`: she chases them with a letter "for a peach on legs" and gives up | Pip catches her in Wickwater (B34, catch the squirrel) and she reads it aloud; later she carries the marsh's call along the treetops | Wickwater side quest `owls_letter` (built, chunk 2 of the story run: three tags on her at Bandstand Green, Reed Row and the Treaty Garden; Firefly reads it; she offers the treetop post); Lowmere, help comes back | canon (Q13 open); letter wording brainstorm |
 | Every helped folk | each quest | Help comes back at Lowmere: the band, the frog drummer | B50 | SR brainstorm |
 | One frog cousin's crazy cousin in the South with a biplane | Tidesend, Court Gala | Sky pilot | a later game | DECISIONS 2026-12-16 |
 | Junk in bins, spoons | `lines/bins.txt` | The relic list and Owl's logs | open (Q18) | canon gag |

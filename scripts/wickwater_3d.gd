@@ -842,7 +842,8 @@ func _people_probe() -> void:
 		if not where.has(id):
 			continue
 		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "treaty_stone",
-				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3"]:
+				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3",
+				"post_runner_1", "post_runner_2", "post_runner_3"]:
 			continue  # the quests below talk to these, in order
 		var ok: bool = await _go_to_npc(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
@@ -894,6 +895,7 @@ func _people_probe() -> void:
 	# 3b. the proof quest (THE-199): talk, find three things that count, come back for the reward; save and load
 	GameState.reset()
 	QuestLog.refresh(true)
+	StorySpine.jump("wk_tutorial")  # Bulratha's "not now" line holds until the tutorial chapter is open (lines/story.txt)
 	Inventory.ensure_started()  # the start pack sets pebbles too, so measure after it
 	var pebbles0 := GameState.pebbles
 	var tsteps := [
@@ -936,6 +938,43 @@ func _people_probe() -> void:
 	_check(QuestLog.is_done("lost_tadpoles") and int(GameState.get_flag("tadpoles_found", 0)) == 3, "tadpoles: the quest and the count survive save and load")
 	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the badge survives save and load")
 	_check(Story3D.pick_talk(_story.npc_def("her_moistness_bulratha"))[0].begins_with("wk_bulratha_after"), "tadpoles: after loading, Bulratha has her after line")
+	# 3c. Owl's letter: chase the post-runner through three squares; each later tag waits for the one before (chunk 2 of the story run)
+	GameState.reset()
+	QuestLog.refresh(true)
+	Inventory.ensure_started()
+	var ppebbles0 := GameState.pebbles
+	var csteps := [
+		["post_runner_3", "the last tag before the first: she has no time", "wk_runner_not_yet", ""],
+		["post_runner_2", "the second before the first: no time either", "wk_runner_not_yet", ""],
+		["post_runner_1", "first tag, on the Bandstand Green (starts the quest)", "wk_runner_dash1", "runner_1_tagged"],
+		["post_runner_1", "the first again: she's still too busy", "wk_runner_again1", ""],
+		["post_runner_3", "the last before the second: still no time", "wk_runner_not_yet", ""],
+		["post_runner_2", "second tag, in Reed Row", "wk_runner_dash2", "runner_2_tagged"],
+		["post_runner_3", "cornered by the stone: the letter is read", "wk_runner_caught", "runner_caught"],
+		["post_runner_3", "the letter's done: her after line", "wk_runner_after", ""],
+	]
+	for i in csteps.size():
+		var cid: String = csteps[i][0]
+		var okc: bool = await _go_to_npc(cid, where.get(cid, ""))
+		_check(okc and _free(Vector2(_pip.position.x, _pip.position.z)), "letter: reached %s's talking spot" % cid)
+		var cspec := Story3D.pick_talk(_story.npc_def(cid))
+		_check(String(cspec[0]).begins_with(csteps[i][2]), "letter: %s plays %s (plays %s)" % [csteps[i][1], csteps[i][2], String(cspec[0]).get_slice(" ", 0)])
+		_check(await _talk_through(cid), "letter: %s" % csteps[i][1])
+		if csteps[i][3] != "":
+			_check(GameState.get_flag(csteps[i][3]) == true, "letter: flag %s set" % csteps[i][3])
+		if i == 2:
+			_check(QuestLog.is_active("owls_letter"), "letter: the quest started on the first tag")
+			_check(not GameState.get_flag("runner_2_tagged") and not GameState.get_flag("runner_caught"), "letter: early tags set nothing")
+		if i == 5:
+			_check(QuestLog.is_step_done("owls_letter", "reeds") and not QuestLog.is_done("owls_letter"), "letter: two tags in, not done")
+	_check(QuestLog.is_done("owls_letter"), "letter: every step done, the quest is done")
+	_check(GameState.item_count("owls_letter") == 1 and GameState.pebbles == ppebbles0 + 20, "letter: the keepsake and pebbles arrived once")
+	var lsaved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(not QuestLog.is_done("owls_letter") and GameState.item_count("owls_letter") == 0, "letter: reset clears the quest and the letter")
+	GameState.from_dict(lsaved)
+	_check(QuestLog.is_done("owls_letter") and GameState.item_count("owls_letter") == 1, "letter: the quest and the letter survive save and load")
 	# 4. rubbish bins: found in the Lantern Market squares, Talk searches each once, the first is useful, a grumble comes by the 12th
 	GameState.reset()
 	var bins: Array[Array] = []
