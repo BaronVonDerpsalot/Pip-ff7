@@ -19,17 +19,17 @@ payoffs go to the Story Room by return file once the user says yes. Whether a ro
 | The first tub, "finders keepers" | Prologue, `pr_first_tub` | The stallholders count it, twice; Pip still gets a scoop | `ice_cream_rain` | canon (B29, B38) |
 | Pellicott pays one counted scoop and writes it down | Tiptoe quest reward | Firefly bristles at anything counted (her grudge): one line from her at the payout | tiptoe reward talk | canon reward; Firefly's line proposed |
 | "Please do not wake the Organ" (three times) and the "SHHH" sign | `wk_programme_fire`, `wk_shhh_sign_fire`, `wk_pond_wall` | Tiptoe shows waking it ends the lights; the murk hypnotises it in the finale | tiptoe; `wk_murk_push` | canon (`the_bog_organ_…`) |
-| Pip's "HELLO!?!" is the most dangerous thing near the pond | `wk_pond_wall` (Pip whispers "Hoiiiii") | Tiptoe: one loud greeting near the pond fails the step | tiptoe | canon idea; the fail rule proposed |
+| Pip's "HELLO!?!" is the most dangerous thing near the pond | `wk_pond_wall`: the first time, he shouts it and almost wakes the Organ | Tiptoe: one loud greeting near the pond fails the step | tiptoe | canon idea; the near-wake is the user's call (2026-12-20); the fail rule proposed |
 | The toad says no to everything | `wk_toad_hello` | When the wrong tune ends all quiet anyway, he stomps the rhythm he always hated | `wk_murk_push` (needs his yes) | canon (B35) |
-| The band can't get through the overture | `wk_fennick_hello`, programme margin "it is always just the overture" | After the finale the band plays on into hour two, for about four bars, and Fennick weeps | finale's after-talk | proposed |
-| Teeterlow never looks up | `wk_teeterlow_hello` | At the festival lights he looks up for the first time | festival cutscene | proposed |
+| The band can't get through the overture | `wk_fennick_hello`, programme margin "it is always just the overture" | After the finale the band plays on into hour two, for about four bars, and Fennick weeps | finale's after-talk | agreed as brainstorm (2026-12-20) |
+| Teeterlow never looks up | `wk_teeterlow_hello` | At the festival lights he looks up for the first time | festival cutscene | agreed as brainstorm (2026-12-20) |
 | Teeterlow's reward is a thing he can't name | bunting reward (raises the lolly cap) | none needed: it's a joke that lands on giving | THE-200 | canon |
 | The tadpoles hum; louder means closer | `wk_bulratha_hello` | Teaches following the music, which the finale's lights rely on | `wk_tutorial` | canon (B40) |
 | Purple smoke leaves each woken creature "toward the horizon" | `frog_wakes` and every wake | It collects at Lowmere | region 4 (B47) | canon (murk hint 2) |
 | The frog drummer: "I want a word with whoever did this" | `frog_wakes` | He drums in the murk push and comes back at Lowmere | `wk_murk_push`; B50 | canon |
 | Visitors arrive already swirly | Mistle's "I'm just noticing. Very hard." | The festival turn: the Organ's protection is slipping | `wk_festival` | canon (B39) |
-| Twitch minutes everything; nobody reads the minutes | `wk_twitch_hello`, `wk_twitch_treaty` | Firefly offers to read them. After the finale Twitch minutes Pip properly: "Pip. Of the marsh. Carried, unanimously." The first unanimous vote | finale's after-talk | proposed (Firefly's offer is lines) |
-| The Treaty Stone's footprint: wet or dry, nobody can tell | `wk_treaty_stone_fire` | Pip's own footprint at the first puddle is still there (footprints persist). Pip compares them and decides "it's a Pip-shaped one, then" | treaty after-talk, or the Prologue puddle revisit | proposed (built on B28) |
+| Twitch minutes everything; nobody reads the minutes | `wk_twitch_hello`, `wk_twitch_treaty` | Firefly offers to read them. After the finale Twitch minutes Pip properly: "Pip. Of the marsh. Carried, unanimously." The first unanimous vote | finale's after-talk | agreed as brainstorm (2026-12-20); Firefly's offer is lines |
+| The Treaty Stone's footprint: wet or dry, nobody can tell | `wk_treaty_stone_fire` | Pip's own footprint at the first puddle is still there (footprints persist). Pip compares them and decides "it's a Pip-shaped one, then" | treaty after-talk, or the Prologue puddle revisit | agreed as brainstorm (2026-12-20), built on B28 |
 | Treaty clause Four: "the marsh keeps the tune, the dry lands keep the time" | `clauses_of_wetfoot` | Read aloud at the festival; in the finale Pip (from the dry) and the marsh play together | festival cutscene | SR brainstorm; use proposed |
 | Bandstand Courtesy Two: never stop on a downbeat | `bandstand_courtesies` | The finale's stakes line from Fennick | `wk_murk_push` | SR brainstorm; use proposed |
 
@@ -39,7 +39,7 @@ payoffs go to the Story Room by return file once the user says yes. Whether a ro
 | --- | --- | --- | --- | --- |
 | Firefly's torn wing, still showing | `pr_firefly_arrives` (visual) | Unset; she is bruised through Pip 2 | later | canon (`le_firefly_is_healed…`) |
 | "I'm not here to take you back" | `pr_firefly_arrives` | The promise to go back for his friends is kept mid-series | a later game | canon (Q27) |
-| Owl's letter via the squirrel post-runner | B33 and B34 (not yet in `lines/`) | Keeps the Hollow promise warm; the post-runner carries the marsh's call along the treetops | Lowmere, help comes back | canon (Q13 open) |
+| Owl's letter via the squirrel post-runner | Prologue, `pr_squirrels_run` and `pr_squirrel_flight`: she chases them with a letter "for a peach on legs" and gives up | Pip catches her in Wickwater (B34, catch the squirrel) and she reads it aloud; later she carries the marsh's call along the treetops | Wickwater side quest; Lowmere, help comes back | canon (Q13 open) |
 | Every helped folk | each quest | Help comes back at Lowmere: the band, the frog drummer | B50 | SR brainstorm |
 | One frog cousin's crazy cousin in the South with a biplane | Tidesend, Court Gala | Sky pilot | a later game | DECISIONS 2026-12-16 |
 | Junk in bins, spoons | `lines/bins.txt` | The relic list and Owl's logs | open (Q18) | canon gag |
@@ -48,7 +48,6 @@ payoffs go to the Story Room by return file once the user says yes. Whether a ro
 
 | Plant | Where | Note |
 | --- | --- | --- |
-| "Squirrels! Run!" | `pr_squirrels_run` | Canon (B33) has Firefly shout it and the post-runner with Owl's letter chasing; the Prologue line has Pip shout it at a Gate Office squirrel. The letter payoff isn't written. |
 | Ice cream rain: "just for a while" | `ice_cream_rain` | The rationing fuse pays off in a later game, by canon; Pip 2 only plants it. |
 | The ice cream and the festival | Q5 | Open in the Story Room. |
 | Wendle Squelchmoor, admiring his footprint by the first puddle | `wendle_squelchmoor` | Pip doesn't notice the parallel (B28). Not placed yet. |

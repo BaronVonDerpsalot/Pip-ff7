@@ -7,6 +7,9 @@ dialogue box gives them (`assets/voice/presets.json`, "aliases").
 
 Test for any line: cover the speaker's name. You should still know who it is.
 
+The user's calls on 2026-12-20 (DECISIONS) are marked where they apply; the rest is still a reading of what's
+written.
+
 ## Pip
 - **Who (canon, `pip`):** a little chibi creature who says he's over 4,000. Enthusiasm and earnestness worthy of
   legend; reacts to everything. A curious, excited, innocent English boy. The user voices him.
@@ -20,6 +23,10 @@ Test for any line: cover the speaker's name. You should still know who it is.
 - **Never (canon hard rules 1, 2, 5):** cynical, world-weary, mean, sarcastic at someone's expense, or grand about
   himself as a hero in earnest. His age never shows in his voice. No real-world references (rule 4). Hates savoury
   food and says so; loves ice cream and says so more.
+- **Shares without meaning to (DECISIONS 2026-12-20):** Pip never aims at altruism and never preaches. He doesn't
+  say "we should share"; he just shares, as if it were a universal given that everyone already does. So he's a little
+  slow to notice when someone is hoarding or counting, and is puzzled rather than outraged when he does. He leads by
+  example, and his kindness is never remarked on by him.
 - **Range:** the joke is in his confidence, never in his feelings. When something is sad he goes quiet and simple
   ("...Okay."). He believes people about forty per cent when he's hurt.
 
@@ -31,6 +38,8 @@ Test for any line: cover the speaker's name. You should still know who it is.
   the joke sit in the text; corrects Pip only on facts ("That's a claim, Pip. It isn't an answer.").
 - **Tics:** understatement ("It is the only way. I checked all the other ways. They are mountains."); jokes about
   his farts as navigation, never about him.
+- **Fiercely protective (DECISIONS 2026-12-20):** if anything threatens Pip, in body or in spirit (a swirl, a
+  bully, someone making him small), the dryness goes and she's ready to throw down. Short, hot, and over quickly.
 - **Never:** counts or rations anything; bristles when others do (canon grudge). Never self-pitying about the whip.
   Never takes him back.
 - **Babble:** none yet.
@@ -52,7 +61,8 @@ Test for any line: cover the speaker's name. You should still know who it is.
   ("We're not a band. We're a queue."). Treats every interruption as a wrong note.
 - **Tics:** "And... no. No. Stop."; dates everything by the symphony ("hour two").
 - **Never:** pleased for more than a line. Never cruel to the band, only disappointed.
-- **Babble:** villager (shared with Teeterlow; a kingfisher preset is a question below).
+- **Babble:** his own kingfisher voice (DECISIONS 2026-12-20). Until the user records new babble he borrows the
+  mole's low, weary voice, so he no longer sounds like Teeterlow.
 
 ## The festival committee (three squirrels, canon)
 They never agree, each holds a different view of the Treaty of Wetfoot, and every decision is a compromise nobody
@@ -101,6 +111,8 @@ wanted. Squirrels are never dangerous (canon). All three babble as squirrel.
   on legs"; reads it aloud and gets choked up.
 - **How she talks:** fast, breathless, half the words missing, gossip mid-run. Believes there were three Mothrags,
   and will tell you which was the handsome one. Squirrel saying, said fast: "Up's quicker."
+- **"Squirrels! Run!" (canon B33, DECISIONS 2026-12-20):** Firefly shouts it, and this squirrel is the one chasing
+  them, for the letter. She gives up in the Prologue; Pip catches her in Wickwater.
 - **Babble:** squirrel.
 
 ## The general
@@ -116,8 +128,9 @@ wanted. Squirrels are never dangerous (canon). All three babble as squirrel.
 
 ## Running gags: how often
 A gag lands when the player half expects it, and wears out when it's every talk. Proposed cadence:
-- "Hoiiiiiii!" / "HELLO!?!": on first meeting a named character, not on later talks. Never near the pond except as
-  a whisper.
+- "Hoiiiiiii!" / "HELLO!?!": on first meeting a named character, not on later talks (DECISIONS 2026-12-20). The
+  first time Pip reaches the pond he doesn't know, greets the Organ at full volume and almost wakes it
+  (`wk_pond_wall`); after that, only ever a whisper there.
 - "I wrote that!": once per region, on the region's signature tune (Wickwater: Fennick's overture, already written).
 - "Peach": the squirrels and locals use it freely; Pip never uses it of himself.
 - Four thousand: once per region, as a boast that doesn't add up.
