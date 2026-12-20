@@ -859,7 +859,9 @@ func _people_probe() -> void:
 			continue
 		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "treaty_stone",
 				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3",
-				"post_runner_1", "post_runner_2", "post_runner_3"]:
+				"post_runner_1", "post_runner_2", "post_runner_3",
+				"mr_teeterlow", "bunting_1", "bunting_2", "bunting_3", "bunting_4", "bunting_5", "bunting_6",
+				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter"]:
 			continue  # the quests below talk to these, in order
 		var ok: bool = await _go_to_npc(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
@@ -991,6 +993,293 @@ func _people_probe() -> void:
 	_check(not QuestLog.is_done("owls_letter") and GameState.item_count("owls_letter") == 0, "letter: reset clears the quest and the letter")
 	GameState.from_dict(lsaved)
 	_check(QuestLog.is_done("owls_letter") and GameState.item_count("owls_letter") == 1, "letter: the quest and the letter survive save and load")
+	# 3d. Teeterlow's bunting (THE-200): six pieces count, the one up the tree waits for Firefly, the reward comes once
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_tutorial")
+	Inventory.ensure_started()
+	var bpebbles0 := GameState.pebbles
+	var bsteps := [
+		["bunting_1", "a piece found before being asked: it still counts", 1, ""],
+		["mr_teeterlow", "Teeterlow asks (starts the quest)", 1, ""],
+		["mr_teeterlow", "Teeterlow, one found: the waiting line", 1, ""],
+		["bunting_1", "the same piece again: not counted twice", 1, ""],
+		["bunting_2", "the stall-roof piece", 2, ""],
+		["bunting_3", "the washing-line piece", 3, ""],
+		["bunting_4", "the willow piece", 4, ""],
+		["bunting_5", "the tree piece before Firefly joins: out of reach, no count", 4, ""],
+		["mr_teeterlow", "Teeterlow, four found: still waiting", 4, ""],
+		["bunting_5", "the tree piece once Firefly has joined: she fetches it", 5, "firefly"],
+		["bunting_6", "the foot-bath piece", 6, ""],
+		["mr_teeterlow", "Teeterlow, all six: the reward", 6, ""],
+		["mr_teeterlow", "Teeterlow afterwards", 6, ""],
+	]
+	for i in bsteps.size():
+		var bid: String = bsteps[i][0]
+		if bsteps[i][3] == "firefly":
+			GameState.set_flag(FireflyFollower.FLAG)
+		var okb: bool = await _go_to_npc(bid, where.get(bid, ""))
+		_check(okb and _free(Vector2(_pip.position.x, _pip.position.z)), "bunting: reached %s's talking spot" % bid)
+		var bspec := Story3D.pick_talk(_story.npc_def(bid))
+		_check(await _talk_through(bid), "bunting: %s (%s)" % [bsteps[i][1], bspec[0].get_slice(" ", 0)])
+		_check(int(GameState.get_flag("bunting_found", 0)) == int(bsteps[i][2]), "bunting: counter is %d (is %d)" % [int(bsteps[i][2]), int(GameState.get_flag("bunting_found", 0))])
+		if i == 1:
+			_check(QuestLog.is_active("teeterlow_bunting"), "bunting: the quest started")
+		if i == 2 or i == 8:
+			_check(bspec[0].begins_with("wk_teeterlow_waiting") and not GameState.get_flag("bunting_returned"), "bunting: too early gets the waiting line, no reward")
+		if i == 7:
+			_check(bspec[0].begins_with("wk_bunting_5_stuck") and not GameState.get_flag("bunting_5_found"), "bunting: the tree piece is out of Pip's reach on his own")
+		if i == 9:
+			_check(bspec[0].begins_with("wk_bunting_5_fetch"), "bunting: Firefly fetches the tree piece")
+		if i == 10:
+			_check(QuestLog.is_step_done("teeterlow_bunting", "find") and not QuestLog.is_done("teeterlow_bunting"), "bunting: six found, not done until Teeterlow is told")
+		if i == 11:
+			_check(bspec[0].begins_with("wk_teeterlow_reward"), "bunting: all six plays the reward talk")
+	_check(QuestLog.is_done("teeterlow_bunting"), "bunting: every step done, the quest is done")
+	_check(GameState.item_count("teeterlows_spoon") == 1 and GameState.pebbles == bpebbles0 + 30, "bunting: the reward arrived once")
+	var bsaved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(not QuestLog.is_done("teeterlow_bunting"), "bunting: reset clears the quest")
+	GameState.from_dict(bsaved)
+	_check(QuestLog.is_done("teeterlow_bunting") and int(GameState.get_flag("bunting_found", 0)) == 6 and GameState.item_count("teeterlows_spoon") == 1, "bunting: the quest, the count and the spoon survive save and load")
+	# 3e. Tune the band (THE-201): three parts count, the tuning plays once, the band's barks swap to the festival tune
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_festival_prep")
+	Inventory.ensure_started()
+	_check(Story3D.bark_for("bark_band_drum") == "bark_band_drum", "band: before tuning the drummer keeps his own bark")
+	var band_peb0 := GameState.pebbles
+	var dsteps := [
+		["band_reed", "the reed, found before being asked: it still counts", 1],
+		["fennick_glissade", "Fennick asks (starts the quest)", 1],
+		["fennick_glissade", "Fennick, one found: the waiting line", 1],
+		["band_reed", "the same reed again: not counted twice", 1],
+		["band_string", "the string in the nest", 2],
+		["fennick_glissade", "Fennick, two found: still waiting", 2],
+		["band_skin", "the skin on the drying frame", 3],
+		["fennick_glissade", "Fennick, all three: the tuning", 3],
+		["fennick_glissade", "Fennick afterwards", 3],
+	]
+	for i in dsteps.size():
+		var did: String = dsteps[i][0]
+		var okd: bool = await _go_to_npc(did, where.get(did, ""))
+		_check(okd and _free(Vector2(_pip.position.x, _pip.position.z)), "band: reached %s's talking spot" % did)
+		var dspec := Story3D.pick_talk(_story.npc_def(did))
+		_check(await _talk_through(did), "band: %s (%s)" % [dsteps[i][1], dspec[0].get_slice(" ", 0)])
+		_check(int(GameState.get_flag("band_parts", 0)) == int(dsteps[i][2]), "band: parts counter is %d (is %d)" % [int(dsteps[i][2]), int(GameState.get_flag("band_parts", 0))])
+		if i == 1:
+			_check(QuestLog.is_active("tune_the_band"), "band: the quest started")
+		if i == 2 or i == 5:
+			_check(dspec[0].begins_with("wk_fennick_waiting") and not GameState.get_flag("band_tuned"), "band: too early gets the waiting line, no tuning")
+		if i == 6:
+			_check(QuestLog.is_step_done("tune_the_band", "find") and not QuestLog.is_done("tune_the_band"), "band: three parts found, not done until the tuning")
+		if i == 7:
+			_check(dspec[0].begins_with("wk_fennick_tune") and GameState.get_flag("band_tuned") == true, "band: all three plays the tuning and sets band_tuned")
+	_check(QuestLog.is_done("tune_the_band"), "band: every step done, the quest is done")
+	_check(GameState.pebbles == band_peb0 + 40, "band: the thank-you pebbles arrived once")
+	_check(Story3D.bark_for("bark_band_drum") == "bark_band_festival" and Story3D.bark_for("bark_band_pipes") == "bark_band_festival", "band: once tuned the band's barks swap to the festival tune")
+	_check(Story3D.bark_for("bark_festival_frog") == "bark_festival_frog", "band: other barks are left alone")
+	var dsaved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(not QuestLog.is_done("tune_the_band"), "band: reset clears the quest")
+	GameState.from_dict(dsaved)
+	_check(QuestLog.is_done("tune_the_band") and Story3D.bark_for("bark_band_drum") == "bark_band_festival", "band: the quest and the swapped barks survive save and load")
+	# 3f. Wake the visitors (THE-203): Mistle starts it, Pip's fart wakes the swirl-eyed villagers in range, the tracker counts
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_visitors")
+	var mspec := Story3D.pick_talk(_story.npc_def("mistle"))
+	_check(String(mspec[0]).begins_with("wk_mistle_visitors"), "visitors: once the chapter is open Mistle asks Pip (%s)" % String(mspec[0]).get_slice(" ", 0))
+	_check(await _go_to_npc("mistle", where.get("mistle", "")), "visitors: reached Mistle")
+	_check(await _talk_through("mistle"), "visitors: Mistle's ask plays")
+	_check(QuestLog.is_active("wake_visitors"), "visitors: the quest started")
+	_check(VillagerTracker.total("Visitors") == 3 and VillagerTracker.woken_count("Visitors") == 0, "visitors: three swirl-eyed visitors on the tracker, none awake")
+	_check(Story3D.pick_talk(_story.npc_def("mistle"))[0].begins_with("wk_mistle_waiting"), "visitors: Mistle waits on them")
+	for vid: String in ["visitor_1", "visitor_2", "visitor_3", "second_drummer"]:
+		var okv: bool = await _go_to_npc(vid, where.get(vid, ""))
+		_check(okv, "visitors: %s is built in %s" % [vid, where.get(vid, "")])
+		if not okv:
+			continue
+		var vnode: Variant = null
+		for n: Dictionary in _active_npcs:
+			if n.get("story", "") == vid:
+				vnode = n.get("swirl_node")
+		_check(vnode != null and (vnode as KitCreature).swirl_eyes, "visitors: %s starts with swirl eyes" % vid)
+		_check(Story3D.pick_talk(_story.npc_def(vid))[0].begins_with("wk_visitor_stare"), "visitors: %s only stares before waking" % vid)
+		# a fart from a long way off wakes nobody
+		var near := _pip.position
+		_pip.position = near + Vector3(FART_RANGE + 6.0, 0, 0)
+		await _fart_through()
+		_check(GameState.get_npc_flag(vid, "woken") != true, "visitors: a fart %.0f m away leaves %s asleep" % [FART_RANGE + 6.0, vid])
+		_pip.position = near
+		await get_tree().physics_frame
+		await _fart_through()
+		_check(GameState.get_npc_flag(vid, "woken") == true, "visitors: a fart beside %s wakes them" % vid)
+		_check(vnode != null and not (vnode as KitCreature).swirl_eyes, "visitors: %s's swirl eyes are gone" % vid)
+		_check(Story3D.pick_talk(_story.npc_def(vid))[0].begins_with("wk_visitor_woken"), "visitors: %s talks as an awake villager now" % vid)
+		if vid == "visitor_3":
+			_check(VillagerTracker.woken_count("Visitors") == 3 and QuestLog.is_step_done("wake_visitors", "wake"), "visitors: all three awake, the wake step is done")
+			_check(Story3D.pick_talk(_story.npc_def("mistle"))[0].begins_with("wk_mistle_waiting"), "visitors: Mistle still waits for the drummer")
+	_check(QuestLog.is_step_done("wake_visitors", "drummer") and not QuestLog.is_done("wake_visitors"), "visitors: the drummer is awake, not done until Mistle is told")
+	_check(await _go_to_npc("mistle", where.get("mistle", "")), "visitors: back to Mistle")
+	_check(Story3D.pick_talk(_story.npc_def("mistle"))[0].begins_with("wk_mistle_thanks"), "visitors: Mistle thanks Pip")
+	_check(await _talk_through("mistle"), "visitors: Mistle's thanks plays")
+	_check(QuestLog.is_done("wake_visitors") and GameState.get_flag("visitors_woken") == true, "visitors: the quest is done")
+	_check(StorySpine.is_done("wk_visitors"), "visitors: the chapter is done")
+	var vsaved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(VillagerTracker.woken_count("Visitors") == 0, "visitors: reset puts them back to sleep")
+	GameState.from_dict(vsaved)
+	_check(VillagerTracker.woken_count("Visitors") == 3 and QuestLog.is_done("wake_visitors"), "visitors: the woken villagers and the quest survive save and load")
+	# 3g. Tiptoe past the Organ (THE-202): Pellicott hands over the pots, running and bumping in the courtyard fail the walk,
+	# the goal sets tiptoe_done, and she pays once
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_festival_prep")
+	Inventory.ensure_started()
+	var tip_peb0 := GameState.pebbles
+	_check(await _go_to_npc("hazel_pellicott", where.get("hazel_pellicott", "")), "tiptoe: reached Pellicott")
+	_check(Story3D.pick_talk(_story.npc_def("hazel_pellicott"))[0].begins_with("wk_pellicott_tiptoe"), "tiptoe: Pellicott asks Pip to carry the pots")
+	_check(_active_carry().is_empty(), "tiptoe: nothing is carried before she asks")
+	_check(await _talk_through("hazel_pellicott"), "tiptoe: the ask plays")
+	_check(GameState.get_flag("tiptoe_given") == true and QuestLog.is_active("tiptoe"), "tiptoe: the pots are given and the quest started")
+	_check(Story3D.pick_talk(_story.npc_def("hazel_pellicott"))[0].begins_with("wk_pellicott_tiptoe_waiting"), "tiptoe: she waits for them")
+	var zone_at := Vector2(34, 238)
+	_pip.position = Vector3(zone_at.x, _ground_y(zone_at.x, zone_at.y), zone_at.y)
+	carry_tick(0.1, false, false, false)
+	_check(_crate != null and is_equal_approx(_carry_speed, 0.6), "tiptoe: Pip carries a crate and moves at 0.6 of his pace")
+	for i in 40:
+		carry_tick(0.25, true, false, false)
+	_check(noise < 0.05, "tiptoe: walking quietly through the courtyard makes no noise (%.2f)" % noise)
+	var n_before := noise
+	carry_tick(0.3, true, false, true)
+	_check(noise > n_before, "tiptoe: a bump near the pond makes noise (%.2f)" % noise)
+	for i in 3:
+		carry_tick(0.5, true, false, false)
+	_pip.position = Vector3(0, 0, 190)
+	for i in 12:
+		carry_tick(0.5, true, true, false)
+	_check(carry_fails == 0 and noise < 0.05, "tiptoe: running outside the noisy zones is safe (%.2f)" % noise)
+	_pip.position = Vector3(zone_at.x, _ground_y(zone_at.x, zone_at.y), zone_at.y)
+	for i in 14:
+		carry_tick(0.5, true, true, false)
+		if carry_fails > 0:
+			break
+	_check(carry_fails == 1, "tiptoe: running by the pond fails the walk (fails %d)" % carry_fails)
+	_check(noise == 0.0 and Vector2(_pip.position.x, _pip.position.z).distance_to(Vector2(28, 222)) < 0.5, "tiptoe: the fail puts Pip back at the start of the walk")
+	_check(_free(Vector2(_pip.position.x, _pip.position.z)), "tiptoe: the start of the walk is clear ground")
+	var tt := 0.0
+	while _story.busy and tt < 60.0:
+		await _story_click()
+		tt += 0.25
+	_check(not GameState.get_flag("tiptoe_done"), "tiptoe: a failed walk doesn't finish the quest")
+	_check(not _active_carry().is_empty(), "tiptoe: he still carries the pots after a fail")
+	_pip.position = Vector3(92, _ground_y(92, 321), 321)
+	carry_tick(0.1, false, false, false)
+	_check(GameState.get_flag("tiptoe_done") == true, "tiptoe: reaching the Belly Shallows sets tiptoe_done")
+	carry_tick(0.1, false, false, false)
+	_check(_crate == null and _active_carry().is_empty() and is_equal_approx(_carry_speed, 1.0), "tiptoe: the crate is put down and his pace comes back")
+	_check(QuestLog.is_step_done("tiptoe", "walk") and not QuestLog.is_done("tiptoe"), "tiptoe: the walk step is done, not the quest")
+	_check(await _go_to_npc("hazel_pellicott", where.get("hazel_pellicott", "")), "tiptoe: back to Pellicott")
+	_check(Story3D.pick_talk(_story.npc_def("hazel_pellicott"))[0].begins_with("wk_pellicott_tiptoe_reward"), "tiptoe: she pays")
+	_check(await _talk_through("hazel_pellicott"), "tiptoe: the payment plays")
+	_check(QuestLog.is_done("tiptoe") and GameState.item_count("counted_scoop") == 1 and GameState.pebbles == tip_peb0 + 25, "tiptoe: the quest is done, scoop and pebbles arrived once")
+	_check(await _talk_through("hazel_pellicott") and GameState.item_count("counted_scoop") == 1, "tiptoe: a second talk pays nothing more")
+	var tsv := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	GameState.from_dict(tsv)
+	_check(QuestLog.is_done("tiptoe") and _active_carry().is_empty(), "tiptoe: the quest survives save and load and nothing is carried")
+	# 3i. The barrow race (THE-204): the marshal starts the clock, checkpoints in order, a late finish loses, an in-time one wins
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_festival_prep")
+	Inventory.ensure_started()
+	var race_peb0 := GameState.pebbles
+	_check(await _go_to_npc("barrow_starter", where.get("barrow_starter", "")), "race: reached the marshal")
+	_check(Story3D.pick_talk(_story.npc_def("barrow_starter"))[0].begins_with("wk_barrow_start"), "race: the marshal offers the race")
+	_check(await _talk_through("barrow_starter") and GameState.get_flag("barrow_race_on") == true, "race: the whistle goes and the race is on")
+	_check(QuestLog.is_active("barrow_race"), "race: the quest started")
+	race_tick(0.1, Vector2(205, -10))
+	_check(race_left > 139.0 and race_next == 0, "race: the clock runs from the whistle (%.1f s)" % race_left)
+	race_tick(0.1, Vector2(205, -10))
+	_check(GameState.get_flag("barrow_raced") != true, "race: back at the line without the bends doesn't finish")
+	race_tick(0.1, Vector2(256, 47))
+	_check(race_next == 0, "race: the second bend before the first doesn't count")
+	race_tick(0.1, Vector2(183, -48))
+	race_tick(0.1, Vector2(256, 47))
+	_check(race_next == 2, "race: both bends taken in order (%d)" % race_next)
+	race_tick(200.0, Vector2(230, 20))
+	_check(GameState.get_flag("barrow_race_on") != true and race_fails == 1 and GameState.get_flag("barrow_raced") != true, "race: running out of time loses it and clears the race")
+	var rt := 0.0
+	while _story.busy and rt < 30.0:
+		await _story_click()
+		rt += 0.25
+	_check(await _talk_through("barrow_starter") and GameState.get_flag("barrow_race_on") == true, "race: the marshal starts it again")
+	race_tick(0.1, Vector2(205, -10))
+	_check(race_left > 139.0 and race_next == 0, "race: a second go starts a fresh clock (%.1f s)" % race_left)
+	race_tick(10.0, Vector2(183, -48))
+	race_tick(10.0, Vector2(256, 47))
+	race_tick(10.0, Vector2(205, -10))
+	_check(GameState.get_flag("barrow_raced") == true, "race: home in time sets barrow_raced")
+	rt = 0.0
+	while _story.busy and rt < 30.0:
+		await _story_click()
+		rt += 0.25
+	_check(GameState.pebbles == race_peb0 + 40 and QuestLog.is_done("barrow_race"), "race: forty pebbles, quest done")
+	race_tick(1.0, Vector2(205, -10))
+	_check(GameState.pebbles == race_peb0 + 40, "race: finishing counts once")
+	_check(Story3D.pick_talk(_story.npc_def("barrow_starter"))[0].begins_with("wk_barrow_after"), "race: the marshal's after line")
+	# 3h. The three cinematics: festival lights, the visitors arriving, the murk push. Each plays once, sets what it should
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_festival")
+	_check(await _go_to_npc("fennick_glissade", where.get("fennick_glissade", "")), "cinematics: reached Fennick")
+	await _play_trigger(Vector2(262, -10))
+	_check(GameState.get_flag("cutscene:festival_lights") == true and GameState.get_flag("festival_over") == true, "cinematics: the festival lights played and the festival is over")
+	_check(_light_name == "dusk", "cinematics: the village is lit at dusk (%s)" % _light_name)
+	_check(StorySpine.is_done("wk_festival") and StorySpine.is_open("wk_visitors"), "cinematics: the spine moved on to the visitors")
+	_sync_story_light()
+	_check(_light_name == "dusk", "cinematics: the story holds dusk for the visitors chapter")
+	_check(await _go_to_npc("mistle", where.get("mistle", "")), "cinematics: reached Mistle")
+	await _play_trigger(Vector2(-76, 14))
+	_check(GameState.get_flag("cutscene:visitors_arrive") == true and GameState.get_flag("visitors_asked") == true and QuestLog.is_active("wake_visitors"), "cinematics: the visitors arrive and Mistle's quest starts")
+	await _play_trigger(Vector2(-76, 14))
+	_check(GameState.get_flag("cutscene:visitors_arrive") == true, "cinematics: the arrival plays once")
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_murk")
+	_check(_sync_and_light() == "murk", "cinematics: the murk chapter holds the murk light (%s)" % _light_name)
+	_check(await _go_to_npc("organ_1", where.get("organ_1", "")), "cinematics: reached the Organ's villagers")
+	_check(where.has("toad_stomper") and await _go_to_npc("toad_stomper", where.get("toad_stomper", "")), "cinematics: the toad is in the courtyard once the murk comes")
+	await _play_trigger(Vector2(0, 190))
+	_check(GameState.get_flag("murk_arrived") == true and QuestLog.is_active("murk_push"), "cinematics: the murk arrives and the quest starts")
+	_check(not GameState.get_flag("cutscene:murk_push") and not GameState.get_flag("wickwater_done"), "cinematics: the push waits for the villagers to wake")
+	for oid: String in ["organ_1", "organ_2", "organ_3"]:
+		_check(await _go_to_npc(oid, where.get(oid, "")), "cinematics: reached %s" % oid)
+		await _fart_through()
+		_check(GameState.get_npc_flag(oid, "woken") == true, "cinematics: %s wakes" % oid)
+	_check(QuestLog.is_step_done("murk_push", "wake"), "cinematics: all three are awake, the wake step is done")
+	# Pip is standing in the courtyard, so the finale starts by itself once the last villager wakes
+	var wt := 0.0
+	while not _story.busy and wt < 8.0 and not GameState.get_flag("cutscene:murk_push"):
+		await get_tree().create_timer(0.25).timeout
+		wt += 0.25
+	var ct := 0.0
+	while _story.busy and ct < 150.0:
+		await _story_click()
+		ct += 0.25
+	_check(GameState.get_flag("cutscene:murk_push") == true and GameState.get_flag("wickwater_done") == true, "cinematics: the murk push played and wickwater_done is set")
+	_check(QuestLog.is_done("murk_push") and StorySpine.is_done("wk_murk"), "cinematics: the finale quest and its chapter are done")
+	_check(Story3D.pick_talk(_story.npc_def("toad_stomper"))[0].begins_with("wk_toad_after"), "cinematics: the toad has his after line")
+	var csaved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	GameState.from_dict(csaved)
+	_check(GameState.get_flag("wickwater_done") == true and QuestLog.is_done("murk_push"), "cinematics: the finale survives save and load")
 	# 4. rubbish bins: found in the Lantern Market squares, Talk searches each once, the first is useful, a grumble comes by the 12th
 	GameState.reset()
 	var bins: Array[Array] = []
@@ -1033,6 +1322,35 @@ func _people_probe() -> void:
 	_check(BinSearch.total_searched() == again_before, "a bin already searched doesn't count twice")
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit()
+
+
+## Walks Pip onto a trigger spot and clicks through whatever plays.
+func _play_trigger(at: Vector2) -> void:
+	_pip.position = Vector3(at.x, _ground_y(at.x, at.y), at.y)
+	_story.check_triggers(at)
+	var t := 0.0
+	while _story.busy and t < 150.0:
+		await _story_click()
+		t += 0.25
+
+
+func _sync_and_light() -> String:
+	_sync_story_light()
+	return _light_name
+
+
+## Pip lets one off and the probe clicks through any wake lines until he is free and nothing is playing.
+func _fart_through() -> void:
+	let_fart()
+	var t := 0.0
+	while t < 25.0:
+		await get_tree().create_timer(0.25).timeout
+		t += 0.25
+		if _story.busy:
+			await _story_click()
+			t += 0.25
+		elif _fart_t <= 0.0 and t > 1.75:
+			break
 
 
 ## One click of Talk, then a quarter second.

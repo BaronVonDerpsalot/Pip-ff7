@@ -24,6 +24,139 @@ Mistle [worried, scared]: Is it the smell? It's the smell, isn't it.
 Mistle [neutral, neutral]: The festival's down past the market, round the pond. Tiptoe. Everyone tiptoes.
 Mistle [worried, scared]: And if you see me flickering, there's a swirly one near. Don't point. Just... notice.
 
+== wk_mistle_visitors
+# THE-203: once the festival is on (chapter wk_visitors). Story Room: ph_h1q5_visitors, Mistle's version; brainstorm wording
+Mistle [worried, scared]: Pip. It's happening. I'm doing the thing again. On. Off. On.
+Mistle [worried, scared]: The visitors at the Steam Baths. Their eyes. They keep wandering into the dancing, and the music slips every time one does.
+Pip [happy]: I know a cure!
+Firefly: Gently, Pip.
+Mistle [happy, happy]: And there's a drummer on the Bandstand with the same eyes. The band needs him awake as much as it needs a skin.
+Mistle [neutral, neutral]: Stand near, then. Let one off. I'll flicker when you're close enough to matter.
+
+== wk_mistle_waiting
+Mistle [worried, scared]: Still some swirly ones about. I can feel it in my glow. On. Off. Don't point. Just fart.
+
+== wk_mistle_thanks
+# THE-203: all of them awake
+Mistle [happy, happy]: Steady! Look at it! Steady as a lamp! They all woke up, and one of them said sorry to a hedge.
+Mistle [neutral, neutral]: But there are more coming. I can feel them over the village wall. I can feel them in my wings.
+Pip [worried]: Ooh. That doesn't sound good.
+
+== wk_mistle_after_visitors
+Mistle [worried, scared]: The wall. Something's coming over the wall. Do you feel that? On. Off. On.
+
+== wk_visitor_stare
+(A visitor in a good coat stands very still, swaying to a beat that isn't playing. Their eyes are two violet spirals.)
+Pip [worried]: Hello? Excuse me? ...They're really in there.
+
+== wk_visitor_1_wake
+(The visitor's eyes unspiral. Blink. Blink. A small cough.)
+Visitor: Oh! Oh dear. Was that me? Did I walk into the dancing? Again?
+Visitor: I came for the lights and the ice cream. I seem to have been staring at a wall for... was it a wall? I'm so sorry.
+
+== wk_visitor_2_wake
+(The squirrel visitor shakes themself like a wet dog. The spirals are gone.)
+Visitor: Ahem. Hrm. I was dancing, wasn't I. Not very well. Someone was holding my tail.
+Visitor: Thank you. Whatever you did, it smelled of cabbage and relief.
+
+== wk_visitor_3_wake
+(The toad visitor blinks, slowly, one eye at a time.)
+Visitor: I had the strangest dream. A lot of drums. Then a wall. Then you.
+Pip [happy]: That was me! I'm the cure!
+Visitor: ...Not a dream, then. Pity.
+
+== wk_drummer_wake
+(The drummer's sticks stop. The beat that wasn't playing stops with them.)
+Drummer: ...Oh. Oh no. Did the beat go off? It's been in my head since the marsh road. Somebody was humming it.
+Drummer: Right. Skin's on. Sticks are here. Tell Fennick I'm back, and that I wasn't late. I was elsewhere.
+
+== wk_visitor_woken
+(The visitor is awake now, dazed, and looking about for somebody to apologise to.)
+Visitor: Hello. I'm awake. I'm told it was you. Thank you. I'm going to stand over here and be awake very carefully.
+
+== wk_organ_stare
+(A villager stands at the water's edge with their back to the Organ, swaying, with spirals for eyes. Their toes are tapping the wrong beat.)
+Pip [worried]: Hello? You're standing very close to something that snores.
+
+== wk_organ_1_wake
+(The frog's spirals drain out of their eyes. They look at the Organ. They look at Pip. They look at the Organ.)
+Villager: Oh, fiddlesticks. I was on the wall. I think I was on the wall.
+
+== wk_organ_2_wake
+(The squirrel shakes out their tail and finds a great deal of mud in it.)
+Villager: Was I singing? I felt like I was singing. I'd rather not have been.
+
+== wk_organ_3_wake
+(The frog blinks, twice, the second time rather late.)
+Villager: Thank goodness. I've had the tune in my head for an hour and I don't like it.
+
+== wk_organ_woken
+(An awake villager, dusty and wary, keeping a polite distance from the water.)
+Villager: I'm awake! Entirely! Please go and do whatever stops the rest of it.
+
+== wk_toad_stomper
+(The toad stands at the edge of the courtyard with his arms folded, looking at the Organ as if it owed him sleep.)
+Toad: I'm not here for you. I'm here for the noise. I'll tell you when I'm ready.
+
+== wk_toad_after
+Toad: Don't tell anyone I did that. I mean it. I'll say no, and then you'll tell them anyway, and I'll say no again.
+
+== wk_pellicott_tiptoe
+# Story Room: ph_h1q3_tiptoe (the ask); brainstorm wording where adapted
+(A crate of pots stands by the Kitchen door. Every one of them is at a different pitch.)
+Pellicott: These pots go across the courtyard. A porter wants coin. You, I'm told, are cheaper.
+Pip [happy]: I'm free!
+Pellicott: Then you're hired. Don't wake the Organ.
+Pip [worried]: (whispering) Nobody say hello.
+Pellicott: Walk. Do not run. Do not bump. The courtyard is down the hill, past the pond, and all the way to the Belly Shallows. Come back and I'll pay.
+
+== wk_pellicott_tiptoe_waiting
+Pellicott: Still got the pots? Good. Down past the pond, all the way to the Belly Shallows. Walk. If one clinks, don't look at the Organ. It knows.
+
+== wk_pellicott_tiptoe_reward
+(Pip puts the empty crate down. The Kitchen is very quiet, and a little suspicious about it.)
+Pellicott: Not a clank. I heard nothing at all, and I was listening hard. That's the most beautiful thing I've ever heard.
+Pellicott: One scoop, counted, as promised. And a few pebbles. Don't say I'm generous.
+Pip [happy]: You're generous!
+Pellicott: I'll deny it.
+
+== wk_pellicott_tiptoe_after
+Pellicott: The pots arrived. The Organ didn't wake. Do you know, I think that's the first thing this year that has gone to plan.
+
+== wk_tiptoe_fail
+(CLANG. A pot rolls, the crate slips, and somewhere in the pond, something enormous stops snoring for a long, long second.)
+Pip [worried]: (whispering) Sorry! Sorry! I'm going back! Nobody tell it!
+(The snoring starts again. Pip, who is very pale, goes round to the start of the walk.)
+
+== wk_barrow_not_yet
+# THE-204: the race opens with festival prep (chapter wk_festival_prep); brainstorm wording
+(A goose in a sash is polishing a whistle. They glance at Pip, and at the sky, and then at their whistle.)
+Marshal: Entries open when the festival's nearly here. I'll know. I always know.
+
+== wk_barrow_start
+(A goose in a sash stands by a barrow, a flag and a very long white line chalked on the grass.)
+Marshal: The Festival Barrow Race! Out to the first bend, round the second, and home to the line.
+Marshal: Entrants bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond.
+Pip [happy]: I haven't got a barrow!
+Marshal: Neither has anyone. It's a metaphor. Run. You have a hundred and forty seconds, and I have a whistle.
+(The whistle goes.)
+
+== wk_barrow_go
+Marshal: The whistle's gone, small round person! Out to the first bend, round the second, and home to the line. RUN!
+
+== wk_barrow_win
+(Pip skids over the chalk line in a spray of grass. The goose clicks a very old stopwatch.)
+Marshal: With seconds to spare! A new record, in that it's the first. The Committee accepts no responsibility for the grass.
+Pip [happy]: Is there a prize?
+Marshal: Forty pebbles, and the applause of a goose.
+
+== wk_barrow_lose
+(The whistle goes again. Somewhere in the village, a squirrel with a stopwatch is shaking their head.)
+Marshal: Time! The stopwatch is quite firm about it. Come back whenever you like, and ask again.
+
+== wk_barrow_after
+Marshal: The record stands. I mean, you hold it. We may make you a small sash.
+
 == wk_programme
 # Story Room: book_festival_programme. Before Firefly joins: Pip can't read, so he looks and pulls a face.
 (A big paper notice, crowded with tiny writing and margin notes in at least three different hands.)
@@ -114,6 +247,45 @@ Pip [happy]: Small world!
 
 == wk_fennick_again
 Fennick: A reed, a string, a skin. Then the overture. Then, perhaps, for the first time in history, hour two.
+
+== wk_fennick_not_now
+# THE-201: before the story reaches festival prep (chapter wk_festival_prep); brainstorm wording
+Fennick: Not now. I'm composing. In my head. It's coming along splendidly and I won't be interrupted by a small round person.
+
+== wk_fennick_waiting
+# THE-201: asked, but a part is still missing
+Fennick: Still missing something? Of course we are. A reed, a string, a skin. Count them on your fingers, if you've got any.
+
+== wk_fennick_tune
+# Story Room: ph_h1q4_tune_band (the tuning beat), lightly adapted
+(Pip puts down a green reed, a bright string and a tight new skin on the bandstand, one at a time.)
+Fennick: Oh. Oh my. Is that a reed with a stem on it?
+(Pip turns the pipes' reed. Clack. Then the fiddle's peg. Creeeak. Then the drum. Dum. Each one slides a little closer to sounding right.)
+Pip [happy]: Is it tuned? It sounds tuned!
+(The three notes meet in the middle and hold. A chime goes through the lanterns, and every one of them steadies.)
+Fennick: Listen to that! In time at last!
+Fennick: For the first time in history, we might reach hour two. Tonight. If the Organ lets us.
+Pip [happy]: Hoiiiii! I'll hold the Organ off.
+Fennick: You will not. But thank you.
+
+== wk_fennick_after
+Fennick: In time, in tune, in tails. The overture awaits. I owe you a seat in the front row, or the back, depending on the Organ.
+
+== wk_band_found_again
+(Already got this part, wrapped up with the others.)
+Pip: One reed, one string, one skin. In the sack!
+
+== wk_band_reed
+(A green reed, tall and thick in the stem, standing out from the rest of the bed. It is the one that has been humming.)
+Pip [happy]: This is the one. Fresh, green, fat in the stem. A reed for Fennick's pipes!
+
+== wk_band_string
+(A bright string, strung between two twigs in a squirrel's nest. The nest is empty, but only for the moment.)
+Pip: A string! It was in the nest. It's shiny and it's nobody's, I think. Sorry, squirrel.
+
+== wk_band_skin
+(A drum skin on a drying frame, stretched tight and nearly dry. A frog drummer's initials are on it.)
+Pip [happy]: A skin! It's dry enough! Mostly! It says "property of the second drummer". He'll be fine.
 
 == wk_band_rail
 # Story Room: se_band_rail_sign. Before Firefly joins.
@@ -262,6 +434,61 @@ Teeterlow: Never once looked to see where they came from.
 
 == wk_teeterlow_again
 Teeterlow: If you see bunting, I'd be ever so grateful. If you see it up high, don't tell me where. Just fetch it.
+
+== wk_teeterlow_not_now
+# THE-200: before the story reaches him (chapter wk_tutorial); brainstorm wording
+Teeterlow: Not yet, I think. I'm still looking at the ground. It is going very well.
+
+== wk_teeterlow_waiting
+# THE-200: asked, but not all six pieces found
+Teeterlow: Any bunting? No. Don't tell me where it is, just tell me it's coming. The festival's tonight. Everything is tonight.
+
+== wk_teeterlow_reward
+# Story Room: ph_h1q2_bunting (the finishing talk); the prize is new wording
+(Pip holds out six scraps of bunting, and one very high-up piece that is slightly on fire from Firefly's enthusiasm.)
+Teeterlow: All of it. Even the bit up the tree. I can't look at it, but I can feel that it's all there.
+Teeterlow: Thank you. Here's something from my fallen-from-trees collection, and a few pebbles for the trouble.
+Pip [happy]: A spoon!
+Teeterlow: Third spoon I've had off that tree. I think it's the same one. It keeps coming back.
+
+== wk_teeterlow_after
+Teeterlow: The bunting's up. I haven't looked at it. I'm told it's lovely. Do give my regards to the Nutkeep Tree. From down here.
+
+== wk_bunting_again
+(The bunting is already in Pip's bundle, neatly wound.)
+Pip: Got it! Already got it!
+
+== wk_bunting_1
+(A rope of bunting, tangled in the pipes of the Organ, where the wind dropped it. The Organ snores gently around it.)
+Pip [happy]: One bit of bunting. A bit wet. Mostly there.
+
+== wk_bunting_2
+(Bunting, draped across a stall roof like a very festive cat.)
+Pip [happy]: Climbed it, grabbed it, didn't fall off. Two!
+
+== wk_bunting_3
+(Bunting on a washing line, between a vest and a very surprised sock.)
+Pip: Nobody is going to miss a bit of bunting out of the washing. I think.
+
+== wk_bunting_4
+(Bunting round the trunk of the old willow, wound as tight as a scarf.)
+Pip [happy]: The willow's been wearing it. It suits her, but it's not hers.
+
+== wk_bunting_5_stuck
+(High up the Nutkeep Tree, a long scrap of bunting flaps, miles out of reach. Pip stands on the tips of his toes.)
+Pip [surprised]: That's... a lot of tree. I can't reach that. I can barely see it.
+
+== wk_bunting_5_fetch
+(High up the Nutkeep Tree, a long scrap of bunting flaps, miles out of reach.)
+Firefly: Let me. But I'll need feeding.
+Pip [happy]: Hoiiiiii! Here you go. Don't tell anyone where it came from.
+Firefly: ...Thank you. That was awful. Hold still.
+(Firefly flares, spirals up through the branches, and brings the bunting down in her little arms, glowing slightly.)
+Pip [happy]: Five and a bit! Well, six. Six!
+
+== wk_bunting_6
+(Bunting floating in the foot bath, as if the festival had decided to bathe.)
+Pip: Soggy. Teeterlow won't mind. He's not going to look.
 
 # --- Reed Row --------------------------------------------------------------------------------------------------------
 

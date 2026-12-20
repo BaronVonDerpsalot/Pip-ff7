@@ -15,7 +15,7 @@ WANT = [
     # the other Wickwater districts (THE-165)
     "crowd_h1_pond_tiptoers", "bark_courtyard_tiptoe_toad", "bark_courtyard_dusk_frog", "bark_gate_greeter",
     "bark_old_glimmerwick", "bark_lamplighter_frog_log", "crowd_h1_off_duty_lamplighters", "bark_deaconess_mopp",
-    "crowd_h1_band_fans", "bark_band_drum", "bark_band_pipes", "bark_band_strings", "bark_barrow_commentator",
+    "crowd_h1_band_fans", "bark_band_drum", "bark_band_pipes", "bark_band_strings", "bark_band_festival", "bark_barrow_commentator",
     "bark_game_lilypads", "bark_game_nutshells", "bark_game_ringtoss", "bark_after_tidier_frog",
     "bark_tree_committee_squirrel", "bark_signpost_toad", "bark_tansy_quickbough",
     "bark_frog_neighbour", "bark_dowager_greeb", "bark_net_toad", "bark_lily_rows_fairy", "bark_boardwalk_lamplighter",

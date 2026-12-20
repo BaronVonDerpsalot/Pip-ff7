@@ -207,7 +207,7 @@ func _ready() -> void:
 func _apply_light(name_: String) -> void:
 	super._apply_light(name_)
 	if _fairy != null:
-		_fairy.set_night(name_ == "night")
+		_fairy.set_night(name_ in ["night", "dusk", "murk"])
 
 
 ## Back from a minigame (subclasses that test the round trip override this).
@@ -947,6 +947,16 @@ var _wander_for_story: Dictionary = {}   # the creature _place just made, for _s
 ## Wandering people (npc_wander.gd): how far a crowd member or a story person strolls from their spot, in metres.
 const STROLL_RADIUS := 2.4
 const STORY_STROLL_RADIUS := 0.9
+## A KitCreature is 1 Pip tall at scale 1; here Pip stands 1.15 m (see _build_pip).
+const KIT_WORLD_SCALE := 1.15
+## How far Pip's fart wakes swirl-eyed villagers (metres), and how long it holds him still (seconds).
+const FART_RANGE := 5.0
+const FART_HOLD := 1.1
+## When the puff comes out of the fart clip (seconds in; its frame 8 at 24 fps).
+const FART_RELEASE := 8.0 / 24.0
+var _kit_node: KitCreature
+var _fart_t := 0.0
+var farts_let := 0
 var npc_wander := NpcWander.new()   # the debug menu's "NPCs wander" row switches `npc_wander.enabled`
 var _chunk_marker_list: Array = []
 var _chunk_spot_list: Array = []
@@ -1725,6 +1735,10 @@ func _place_path(it: Dictionary) -> String:
 
 ## One placement from the layout, at its offset `at` from the square's centre `c`.
 func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
+	# "when": "<checks>" (QuestLog checks joined with +): a placement only the story brings in, such as the toad in the courtyard
+	for chk in String(it.get("when", "")).split("+", false):
+		if not QuestLog.passes(chk.strip_edges()):
+			return
 	var off := _v2(it["at"]) if it.has("at") else Vector2.ZERO
 	var p := c + off
 	var pos := Vector3(p.x, 0, p.y)
@@ -1756,6 +1770,26 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 				_chunk_npc_list.append(entry)
 			elif it.has("story"):
 				_wander_for_story = {"node": body, "blocker": blk, "radius": wr, "seed": seed_}
+		"kit":
+			# A creature from the kit (KitCreature) rather than a baked one, so it can have swirl eyes: a hypnotised villager
+			# (THE-203). "swirl": true shows the swirls until Pip's fart wakes it (Story3D.wake); a woken one stays woken.
+			var kc := KitCreature.new()
+			kc.creature = String(it.get("creature", "frog"))
+			kc.skin = String(it.get("skin", ""))
+			kc.height = float(it.get("h", 1.0))
+			kc.hue_turn = float(it.get("hue", 0.0))
+			kc.action = String(it.get("action", "idle"))
+			kc.walking = true
+			var sid := String(it.get("story", ""))
+			kc.swirl_eyes = bool(it.get("swirl", false)) and not (sid != "" and GameState.get_npc_flag(sid, "woken") == true)
+			kc.position = pos
+			kc.rotation_degrees.y = yaw
+			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
+			add_child(kc)
+			if float(it.get("block", 0.6)) > 0.0:
+				_blockers.append({"c": p, "r": float(it.get("block", 0.6))})
+			if bool(it.get("swirl", false)):
+				_kit_node = kc
 		"piece":
 			_piece(_place_path(it), pos, yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
 			if float(it.get("block", 0.0)) > 0.0:
@@ -1802,6 +1836,9 @@ func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
 	var stand := p + to_c * reach
 	var entry := {"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
 			"stand": Vector3(stand.x, 0, stand.y), "reach": reach}
+	if _kit_node != null:
+		entry["swirl_node"] = _kit_node  # a hypnotised villager: the farts wake it (let_fart)
+		_kit_node = null
 	if not _wander_for_story.is_empty():
 		NpcWander.register(entry, _wander_for_story["node"], _wander_for_story["blocker"], float(_wander_for_story["radius"]), int(_wander_for_story["seed"]))
 		_wander_for_story = {}
@@ -2049,17 +2086,22 @@ func _npc_free(p: Vector2, own: Dictionary) -> bool:
 
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
+	var bumped := false
 	if moving:
-		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale
+		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale * _carry_speed
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
 			if _free(Vector2(np.x, np.z), Vector2(_pip.position.x, _pip.position.z)):
 				_pip.position = np
+			elif axis.length() > 0.0001:
+				bumped = true
 		var face := atan2(dir.x, dir.y)
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
 	var gy := _ground_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
+	carry_tick(delta, moving, _run, bumped)
+	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
 	if moving != _pip_moving:
 		_pip_moving = moving
 		if _pip_anim != null:
@@ -2077,10 +2119,289 @@ func _physics_process(delta: float) -> void:
 		dir = Vector2.ZERO
 	elif _story != null and _story.busy:
 		dir = _story.drive  # a cutscene walks Pip; a conversation holds him still
+	elif _fart_t > 0.0:
+		dir = Vector2.ZERO  # a fart holds him still
 	elif not _auto:
 		# "up" is away from the camera: turn the stick by the camera's yaw
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(-_cam_yaw)
 	_step_pip(dir, delta)
+
+
+# --- Carrying something that must not be dropped or heard (THE-202, tiptoe past the Organ) -------------------------
+# Data: `== carry <id>` blocks in lines/story_3d.txt. While the block's `when:` checks pass Pip carries a crate: he moves at
+# `speed` times his pace, and inside any `zone:` (x,z,radius) a run or a bump fills a noise meter. A full meter fails the
+# walk (he is put back at `back:`, the story box `fail:` plays); reaching `goal:` sets the flag `sets:`.
+
+const NOISE_RUN := 0.5      ## per second, running inside a zone
+const NOISE_BUMP := 0.15    ## per bump (a step blocked by something), at most one a quarter second
+const NOISE_DECAY := 0.25   ## per second, always
+var _carry_speed := 1.0
+var _carry: Dictionary = {}
+var noise := 0.0
+var carry_fails := 0
+var _bump_cool := 0.0
+var _crate: MeshInstance3D
+var _noise_bar: ProgressBar
+
+
+## The `carry` block that applies now (its checks pass and its goal flag isn't set), or {}.
+func _active_carry() -> Dictionary:
+	if _story == null:
+		return {}
+	for blk: Dictionary in _story.carries():
+		var ok := true
+		for chk in String(blk.get("when", "")).split("+", false):
+			if not QuestLog.passes(chk.strip_edges()):
+				ok = false
+		if ok:
+			return blk
+	return {}
+
+
+func _in_zone(blk: Dictionary, at: Vector2) -> bool:
+	for z in String(blk.get("zone", "")).split("|", false):
+		var f := z.split(",")
+		if f.size() >= 3 and at.distance_to(Vector2(float(f[0]), float(f[1]))) <= float(f[2]):
+			return true
+	return false
+
+
+## Called every physics step with what Pip did. Probes call it directly with made-up steps.
+func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void:
+	var blk := _active_carry()
+	if blk.is_empty():
+		if not _carry.is_empty():
+			_carry = {}
+			_carry_speed = 1.0
+			noise = 0.0
+			_show_crate(false)
+		return
+	_carry = blk
+	_carry_speed = float(blk.get("speed", 0.6))
+	_show_crate(true)
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	_bump_cool = maxf(_bump_cool - delta, 0.0)
+	if _in_zone(blk, at):
+		if moving and running:
+			noise += NOISE_RUN * delta
+		if bumped and _bump_cool <= 0.0:
+			noise += NOISE_BUMP
+			_bump_cool = 0.25
+	noise = clampf(noise - NOISE_DECAY * delta, 0.0, 1.2)
+	_update_noise_bar(_in_zone(blk, at))
+	var goal := String(blk.get("goal", "")).split(",")
+	if goal.size() >= 3 and at.distance_to(Vector2(float(goal[0]), float(goal[1]))) <= float(goal[2]):
+		GameState.set_flag(String(blk.get("sets", "")))
+		noise = 0.0
+		return
+	if noise >= 1.0:
+		_carry_fail(blk)
+
+
+func _carry_fail(blk: Dictionary) -> void:
+	carry_fails += 1
+	noise = 0.0
+	var back := String(blk.get("back", "")).split(",")
+	if back.size() >= 2:
+		_pip.position = Vector3(float(back[0]), _ground_y(float(back[0]), float(back[1])), float(back[1]))
+	if String(blk.get("fail", "")) != "" and not _story.busy:
+		_story.say(String(blk["fail"]))
+
+
+func _show_crate(on: bool) -> void:
+	if on and _crate == null:
+		_crate = MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.9, 1.3, 1.5)  # Pip's own units: he is scaled 0.26 and stands about 4.4 high
+		_crate.mesh = bm
+		_crate.material_override = _mat(0, Color("a9794a"))
+		_crate.position = Vector3(0, 4.9, 0)
+		_pip.add_child(_crate)
+	elif not on and _crate != null:
+		_crate.queue_free()
+		_crate = null
+		_update_noise_bar(false)
+
+
+func _update_noise_bar(show: bool) -> void:
+	if _noise_bar == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 11
+		add_child(layer)
+		_noise_bar = ProgressBar.new()
+		_noise_bar.min_value = 0.0
+		_noise_bar.max_value = 1.0
+		_noise_bar.custom_minimum_size = Vector2(320, 22)
+		_noise_bar.position = Vector2(20, 48)
+		_noise_bar.show_percentage = false
+		layer.add_child(_noise_bar)
+		var lbl := Label.new()
+		lbl.text = "Shhh: noise"
+		lbl.position = Vector2(26, 46)
+		lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+		lbl.add_theme_constant_override("outline_size", 6)
+		_noise_bar.add_child(lbl)
+	_noise_bar.visible = show
+	_noise_bar.value = clampf(noise, 0.0, 1.0)
+
+
+# --- A timed race round checkpoints (THE-204, the festival barrow race) ------------------------------------------------
+# Data: `== race <id>` blocks in lines/story_3d.txt: `begin:` the flag the starter's talk sets, `sets:` the flag finishing
+# sets, `time:` seconds, `check:` x,z,r | x,z,r ... (in order) and `finish:` x,z,r. The clock runs only while no box is open.
+
+var _race: Dictionary = {}
+var race_left := 0.0
+var race_next := 0
+var race_fails := 0
+var _race_label: Label
+
+
+## Called every physics step. Probes call it directly with made-up steps.
+func race_tick(delta: float, at: Vector2) -> void:
+	var blk: Dictionary = {}
+	for b: Dictionary in _story.races():
+		if GameState.get_flag(String(b.get("begin", ""))) == true and GameState.get_flag(String(b.get("sets", ""))) != true:
+			blk = b
+	if blk.is_empty():
+		if not _race.is_empty():
+			_race = {}
+			race_left = 0.0
+		if _race_label != null:
+			_race_label.visible = false
+		return
+	if _race.is_empty() or _race != blk:
+		_race = blk
+		race_left = float(blk.get("time", 60.0))
+		race_next = 0
+	if _story.busy:
+		return
+	race_left -= delta
+	var checks := String(blk.get("check", "")).split("|", false)
+	if race_next < checks.size():
+		var f := checks[race_next].split(",")
+		if at.distance_to(Vector2(float(f[0]), float(f[1]))) <= float(f[2]):
+			race_next += 1
+	else:
+		var g := String(blk.get("finish", "")).split(",")
+		if at.distance_to(Vector2(float(g[0]), float(g[1]))) <= float(g[2]):
+			GameState.set_flag(String(blk["sets"]))
+			Story3D.apply_on_set(blk, String(blk["sets"]))
+			_update_race_label(false)
+			_race = {}
+			_story.say(String(blk.get("win", "")))
+			return
+	if race_left <= 0.0:
+		race_fails += 1
+		GameState.set_flag(String(blk["begin"]), false)
+		_race = {}
+		_update_race_label(false)
+		_story.say(String(blk.get("lose", "")))
+		return
+	_update_race_label(true, checks.size())
+
+
+func _update_race_label(show: bool, n_checks := 0) -> void:
+	if _race_label == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 11
+		add_child(layer)
+		_race_label = Label.new()
+		_race_label.position = Vector2(20, 80)
+		_race_label.add_theme_font_size_override("font_size", 22)
+		_race_label.add_theme_color_override("font_color", Color("ffe9a8"))
+		_race_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_race_label.add_theme_constant_override("outline_size", 6)
+		layer.add_child(_race_label)
+	_race_label.visible = show
+	if show:
+		_race_label.text = "Barrow race: %d s   checkpoint %d of %d" % [ceili(race_left), mini(race_next + 1, n_checks + 1), n_checks + 1]
+
+
+## The story can hold the day clock (`time:` on the current chapter, lines/story.txt): dusk for the festival, night for the
+## murk. When the held time changes, the light follows; when the hold ends, back to day. A debug light change is left alone.
+func _sync_story_light() -> void:
+	var held := StorySpine.held_time()
+	if held == _held_light:
+		return
+	var before := _held_light
+	_held_light = held
+	if held != "" and LIGHTS.has(held):
+		_apply_light(held)
+	elif held == "" and before != "":
+		_apply_light("day")
+
+
+var _held_light := ""
+
+
+## Pip lets one off (the `fart` action, or a cutscene's `fart` step): the clip plays, a green puff rolls out behind him,
+## and any swirl-eyed villager within FART_RANGE wakes (Story3D.wake). Hypnotised villagers are the ones whose placement
+## carries "swirl": true. Returns when he is free again. THE-203.
+func let_fart() -> void:
+	if _fart_t > 0.0 or _pip == null:
+		return
+	_fart_t = FART_HOLD
+	farts_let += 1
+	if _pip_anim != null and _pip_anim.has_animation("pip_fart"):
+		_pip_anim.get_animation("pip_fart").loop_mode = Animation.LOOP_NONE
+		_pip_anim.play("pip_fart")
+	await get_tree().create_timer(FART_RELEASE).timeout
+	if _pip == null:
+		return
+	_fart_puff()
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var woken: Array[String] = []
+	for n: Dictionary in _active_npcs:
+		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not woken.has(n["story"]) \
+				and pp.distance_to(Vector2(n["pos"].x, n["pos"].z)) <= FART_RANGE \
+				and GameState.get_npc_flag(n["story"], "woken") != true:
+			woken.append(n["story"])
+	await get_tree().create_timer(maxf(FART_HOLD - FART_RELEASE, 0.1)).timeout
+	_fart_t = 0.0
+	if _pip_anim != null:
+		_pip_anim.play("pip_idle")
+		_pip_moving = false
+	for id in woken:
+		await _story.wake(id)
+
+
+## A green puff that swells and fades behind Pip.
+func _fart_puff() -> void:
+	var fwd := Vector3(sin(_pip.rotation.y), 0.0, cos(_pip.rotation.y))
+	var puff := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.35
+	sm.height = 0.7
+	puff.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 0.85, 0.3, 0.55)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff.material_override = mat
+	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	puff.position = _pip.position - fwd * 0.45 + Vector3(0, 0.45, 0)
+	add_child(puff)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(puff, "scale", Vector3.ONE * 5.0, 1.2).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 1.2)
+	tw.chain().tween_callback(puff.queue_free)
+
+
+## A swirl-eyed villager has woken: their swirls go (Story3D.wake calls this).
+func wake_visual(id: String) -> void:
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == id and n.has("swirl_node") and is_instance_valid(n["swirl_node"]):
+			(n["swirl_node"] as KitCreature).swirl_eyes = false
+
+
+## How many swirl-eyed villagers stand within `r` metres of `at` and are still asleep (Mistle flickers for these).
+func swirled_near(at: Vector2, r: float) -> int:
+	var k := 0
+	for n: Dictionary in _active_npcs:
+		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and GameState.get_npc_flag(n["story"], "woken") != true \
+				and at.distance_to(Vector2(n["pos"].x, n["pos"].z)) <= r:
+			k += 1
+	return k
 
 
 func _process(delta: float) -> void:
@@ -2088,9 +2409,13 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
+	if Input.is_action_just_pressed("fart") and not debug_frozen and not _interior_open and not _int_busy \
+			and not _story.busy and _fart_t <= 0.0:
+		let_fart()
 	_stream_timer += delta
 	if _stream_timer > 0.2:
 		_stream_timer = 0.0
+		_sync_story_light()
 		_update_stream()
 		_sync_far_tier()
 		_update_hud()
@@ -2322,7 +2647,8 @@ func _update_barks() -> void:
 		_bark3d.visible = false
 		_bark_target = {}
 		return
-	var lines: Array = _barks[best["bark"]]["lines"]
+	var bark_id := Story3D.bark_for(String(best["bark"]))  # the story may swap a bark (lines/story_3d.txt, bark_swap)
+	var lines: Array = _barks[bark_id if _barks.has(bark_id) else best["bark"]]["lines"]
 	if not is_same(best, _bark_target):
 		_bark_target = best
 		_bark_line = 0

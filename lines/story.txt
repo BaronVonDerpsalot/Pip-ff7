@@ -21,22 +21,21 @@
 == wk_arrive
 title: Arrive in Wickwater
 opens: flag:lm_welcomed
-side: treaty, ice_cream_rain, owls_letter
-planned: the_treaty_ending, ice_cream_rain_payoff, steam_baths_tail, barrow_race
+side: treaty, ice_cream_rain, owls_letter, barrow_race
+planned: the_treaty_ending, ice_cream_rain_payoff, steam_baths_tail
 note: Side from arrival: the treaty, ice cream rain, the Steam Baths tail, minigames, bins. The barrow race opens with festival prep.
 
 == wk_tutorial
 title: Tutorial pair: tadpoles and bunting
-main: lost_tadpoles
-planned: teeterlow_bunting
+main: lost_tadpoles, teeterlow_bunting
 finish: any
 note: Finishing either opens the next pair. The other one stays in the log as a side quest.
 
 == wk_festival_prep
 title: Festival prep pair: tune the band and tiptoe
-planned: tune_the_band, tiptoe
+main: tune_the_band, tiptoe
 finish: all
-note: Both must be done before the festival. Empty until THE-201 and the tiptoe quest are built.
+note: Both must be done before the festival (THE-201, THE-202).
 
 == wk_festival
 title: The festival at dusk
@@ -46,10 +45,13 @@ note: Add `cutscene: <name>` here once the festival cutscene exists in lines/cut
 
 == wk_visitors
 title: Wake the visitors
-done: flag:visitors_woken
-note: Empty until the wake-the-visitors quest is built.
+main: wake_visitors
+time: dusk
+note: Mistle starts it; Pip's fart wakes the swirl-eyed visitors and the drummer (THE-203).
 
 == wk_murk
 title: The murk push (needs the toad's yes)
-done: flag:murk_pushed
-note: The finale, THE-205.
+main: murk_push
+done: flag:wickwater_done
+time: murk
+note: The finale (THE-205). Three cutscenes carry it: murk_arrives, then murk_push once the swirl-eyed villagers by the Organ are awake; wickwater_done opens the road to Tidesend.
