@@ -2,7 +2,7 @@ extends Node3D
 ## Level picker for the pre-game fakeout's glitched and voxel Pip (THE-108, THE-88).
 ## Shows Pip at each level (ORIG, G1 to G4, X1 to X4) in the toon light the live 3D Pip uses.
 ## move_left / move_right: previous / next level. move_up / move_down: next / previous animation.
-## ui_accept: spin or hold still. Drag with the mouse to walk round him, wheel to zoom.
+## ui_accept: spin or hold still. (Voxel levels are filled solid inside, THE-108.) Drag with the mouse to walk round him, wheel to zoom.
 ## Run: open scenes/pip_level_picker.tscn in Godot and press F6.
 
 const LevelsScript := preload("res://scripts/pip_levels/pip_levels.gd")
