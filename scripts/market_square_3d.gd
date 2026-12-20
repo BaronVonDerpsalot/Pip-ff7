@@ -50,6 +50,9 @@ const LIGHTS := {
 	# (fairy lights, windows) key off the name "night".
 	"night": {"sun": Color("8fa4e8"), "energy": 0.35, "pos": Vector3(-9, 11, 6), "ambient": Color("3d4780"), "amb_e": 0.45,
 		"sky_top": Color("070b24"), "sky_hor": Color("1b2550"), "fog": Color("141b3d"), "lamp": 2.2},
+	# The murk (THE-205): a sickly green dark. The finale's chapter holds this; the lamps stay lit against it.
+	"murk": {"sun": Color("8a9a5a"), "energy": 0.3, "pos": Vector3(-9, 7, 6), "ambient": Color("3f5240"), "amb_e": 0.45,
+		"sky_top": Color("141d14"), "sky_hor": Color("43502e"), "fog": Color("2c3823"), "lamp": 2.0},
 }
 const CAMS := {
 	"painted": {"target": Vector3(0, 0.8, 1.0), "dist": 31.0, "pitch": 21.0, "yaw": 0.0, "fov": 55.0},

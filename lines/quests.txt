@@ -24,6 +24,13 @@
 == @villagers
 mole | The mole | Marsh | res://scenes/screens/marsh.tscn:Mole
 frog_drummer | The frog drummer | Marsh | res://scenes/screens/m1_lilypad_pool_morning_01.tscn:FrogDrummer
+visitor_1 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_1
+visitor_2 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_2
+visitor_3 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_3
+second_drummer | The second drummer | Bandstand | res://scenes/wickwater_3d.tscn:second_drummer
+organ_1 | A villager | Organ | res://scenes/wickwater_3d.tscn:organ_1
+organ_2 | A villager | Organ | res://scenes/wickwater_3d.tscn:organ_2
+organ_3 | A villager | Organ | res://scenes/wickwater_3d.tscn:organ_3
 
 == wake_the_mole
 title: The humming mole
@@ -67,6 +74,75 @@ about: Three tadpoles went into the reeds this morning, and Bulratha is furious 
 step find | flag:tadpoles_found:3 | Find the three tadpoles in the reeds. Listen for the humming.
 step return | flag:tadpoles_returned | Tell Bulratha, on her doorstep, that they are safe.
 done: Pip is an Honorary Frog. It is only a title.
+
+== teeterlow_bunting
+title: Teeterlow's bunting
+kind: main
+chapter: wk_tutorial
+from: mr_teeterlow
+area: Committee Hall
+starts: flag:bunting_asked
+about: The wind took Mr Teeterlow's festival bunting in the night. It's across the village in six pieces, and one is up the Nutkeep Tree, which he won't climb.
+step find | flag:bunting_found:6 | Find the six pieces of bunting. Pip can't reach the one up the Nutkeep Tree alone.
+step return | flag:bunting_returned | Take it all back to Mr Teeterlow, in the Hall Square.
+done: The bunting's back, and Mr Teeterlow has not looked up once. He is very proud.
+
+== tune_the_band
+title: Tune the band
+kind: main
+chapter: wk_festival_prep
+from: fennick_glissade
+area: Bandstand Green
+starts: flag:band_asked
+about: Fennick Glissade's band can't play tonight: the pipes need a reed, the fiddle a string and the drum a skin. Without them it's not a band, it's a queue.
+step find | flag:band_parts:3 | Find a reed in the Reed Shallows, a string in the squirrel nest and a skin on the drying frames.
+step tune | flag:band_tuned | Take them to Fennick at the Bandstand, and tune up.
+done: The band is in tune for the first time in history. Hour two is possible.
+
+== wake_visitors
+title: Wake the swirl-eyed visitors
+kind: main
+chapter: wk_visitors
+from: mistle
+area: Steam Baths
+starts: flag:visitors_asked
+about: Some of the festival's visitors have swirled eyes, and the music slips each time one wanders into the dancing. There is a swirl-eyed drummer on the Bandstand too. Mistle flickers when one is near.
+step wake | wake_all:Visitors | Wake the swirl-eyed visitors at the Steam Baths. Stand near and let one off.
+step drummer | woken:second_drummer | Wake the swirl-eyed drummer on the Bandstand.
+step tell | flag:visitors_woken | Tell Mistle, in the Dumpling Quarter, that they are all awake.
+done: Every visitor is awake and the beat is back, and Mistle's glow has stopped stuttering. For now.
+
+== murk_push
+title: The murk push
+kind: main
+chapter: wk_murk
+from: firefly
+area: Organ Courtyard
+about: Murk is pouring over the village wall, and swirl-eyed villagers are standing by the Organ's pond. The music has to keep going, and somebody has to keep the beat.
+step wake | wake_all:Organ | Wake the swirl-eyed villagers by the Organ's pond. Stand near and let one off.
+step push | flag:wickwater_done | Keep the music going. The toad has a turn to take.
+done: The Organ is back in time, the village is playing, and the road to Tidesend is open.
+
+== tiptoe
+title: Tiptoe past the Organ
+kind: main
+chapter: wk_festival_prep
+from: hazel_pellicott
+area: Festival Kitchen
+starts: flag:tiptoe_given
+about: Treasurer Pellicott needs a crate of pots taken across the courtyard, past the sleeping Bog Organ. Walk, don't run, and don't bump anything near the pond.
+step walk | flag:tiptoe_done | Carry the pots down past the pond to the Belly Shallows. Walk; the Organ hears running and bumping.
+step pay | flag:tiptoe_paid | Take the empty crate back to Pellicott in the Festival Kitchen.
+done: Not a clank. The Organ didn't stir, and Pip got a counted scoop.
+
+== barrow_race
+title: The festival barrow race
+from: barrow_starter
+area: Bandstand Green
+starts: flag:barrow_race_on
+about: The marshal at Barrow Start has a whistle, a chalk line and 140 seconds. Out to the first bend, round the second, and home. Running helps.
+step race | flag:barrow_raced | Run out to the first bend, round the second, and home to the line before the time runs out.
+done: A new record, in that it's the first. Pip has the applause of a goose.
 
 == owls_letter
 title: A letter for a peach on legs

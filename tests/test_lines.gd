@@ -82,6 +82,17 @@ func test_story_3d_conversations_exist() -> void:
 			var conv := spec.get_slice(" ", 0)
 			var file := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
 			check(not DialogueBox.load_conversation(conv, file).is_empty(), "%s: conversation %s not in %s" % [block["id"], conv, file])
+	# the other blocks name conversations too: a villager's wake line, a carry's fail, a race's win and lose
+	for block: Dictionary in Story3D.read_blocks():
+		for k in ["wake", "win", "lose", "fail"]:
+			if block.has(k):
+				var spec := String(block[k])
+				var file2 := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
+				check(not DialogueBox.load_conversation(spec.get_slice(" ", 0), file2).is_empty(),
+						"%s %s: %s %s isn't in %s" % [block["kind"], block["id"], k, spec.get_slice(" ", 0), file2])
+		if block["kind"] == "bark_swap":
+			var barks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lantern_market/barks.json"))
+			check(barks.has(String(block.get("to", ""))), "bark_swap %s: no bark %s in data/lantern_market/barks.json" % [block["id"], block.get("to", "")])
 	var placed := RegEx.create_from_string('"story": "([a-z_0-9]+)"')
 	for hand in ["res://tools/district3d/wickwater_hand.json", "res://tools/district3d/lantern_market_hand.json"]:
 		for m in placed.search_all(FileAccess.get_file_as_string(hand)):

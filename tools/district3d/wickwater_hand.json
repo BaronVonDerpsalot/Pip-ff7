@@ -114,6 +114,10 @@
 				5
 			],
 			"place": [
+				{"t": "kit", "creature": "frog", "skin": "bulratha", "hue": 0.0, "h": 1.0, "at": [-11.1, 5.2], "yaw": 40, "block": 0.5, "swirl": true, "wander": 0, "story": "organ_1"},
+				{"t": "kit", "creature": "squirrel", "skin": "nutley", "hue": 0.3, "h": 1.0, "at": [1.8, 10.9], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "organ_2"},
+				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.2, "h": 1.0, "at": [-13.9, 8.1], "yaw": 120, "block": 0.5, "swirl": true, "wander": 0, "story": "organ_3"},
+				{"t": "creature", "path": "frog/frog_live.glb", "skin": "frog/skins/toad_grump.png", "at": [12.9, -6.4], "yaw": 250, "h": 1.3, "block": 0.6, "wander": 0, "story": "toad_stomper", "when": "ch:wk_murk"},
 				{
 					"t": "creature",
 					"path": "goose/goose_live.glb",
@@ -206,6 +210,14 @@
 				"crowd_h1_light_watchers"
 			]
 		},
+		"Organ Courtyard:c1": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting caught on the pipes", "at": [4.0, -3.0], "story": "bunting_1"}]},
+		"Bandstand Green:e1": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting round the old willow", "at": [-3.5, 3.0], "story": "bunting_4"}]},
+		"Committee Hall:d3": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting at the top of the Nutkeep Tree", "at": [-2.2, 2.3], "story": "bunting_5"}]},
+		"Steam Baths:e1": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting in the foot bath", "at": [-3.0, -3.0], "story": "bunting_6"}]},
+		"Committee Hall:d2": {"place": [{"t": "marker", "kind": "quest", "text": "String in the squirrel nest", "at": [-4.2, 0.8], "story": "band_string"}]},
+		"Bandstand Green:d1": {"place": [{"t": "marker", "kind": "quest", "text": "Drum skin on the drying frame", "at": [-3.0, 2.5], "story": "band_skin"}]},
+		"Steam Baths:c1": {"place": [{"t": "kit", "creature": "frog", "skin": "croaksworth", "hue": 0.0, "h": 1.0, "at": [3.0, -2.0], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_1"}]},
+		"Steam Baths:c2": {"place": [{"t": "kit", "creature": "squirrel", "skin": "twitch", "hue": 0.18, "h": 1.0, "at": [-2.5, 2.0], "yaw": 90, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_2"}]},
 		"Reed Row:c1": {
 			"place": [
 				{
@@ -220,7 +232,8 @@
 					"h": 0.5,
 					"block": 0.3,
 					"story": "tadpole_1"
-				}
+				},
+				{"t": "marker", "kind": "quest", "text": "Fat green reed", "at": [-3.5, -3.0], "story": "band_reed"}
 			]
 		},
 		"Reed Row:c2": {
@@ -313,6 +326,7 @@
 				"bark_band_strings"
 			],
 			"place": [
+				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.12, "h": 1.0, "at": [5.0, 6.0], "yaw": 230, "block": 0.5, "swirl": true, "wander": 0, "story": "second_drummer"},
 				{
 					"t": "creature",
 					"path": "fennick/fennick_live.glb",
@@ -338,6 +352,7 @@
 			]
 		},
 		"Bandstand Green:b1": {
+			"place": [{"t": "creature", "path": "goose/goose_live.glb", "at": [3.0, 3.5], "yaw": 200, "h": 1.2, "block": 0.6, "story": "barrow_starter"}],
 			"crowd": [
 				"bark_barrow_commentator",
 				"crowd_h1_festival_helpers",
@@ -387,7 +402,8 @@
 					"h": 1.0,
 					"block": 0.5,
 					"story": "post_runner_2"
-				}
+				},
+				{"t": "marker", "kind": "quest", "text": "Bunting on the washing line", "at": [-2.0, 4.0], "story": "bunting_3"}
 			],
 			"crowd": [
 				"bark_washing_frog",
@@ -602,6 +618,7 @@
 		},
 		"Steam Baths:c": {
 			"place": [
+				{"t": "kit", "creature": "frog", "skin": "toad_grump", "hue": 0.08, "h": 1.0, "at": [-3.0, -3.0], "yaw": 20, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_3"},
 				{
 					"t": "bin",
 					"at": [

@@ -64,8 +64,38 @@ the template for the bunting (THE-200), the band parts (THE-201) and any "find N
 Not in the proof, add per quest: the music swelling near a pickup, hiding a found pickup, a quest-toast on each find, and
 quest-specific lines per pickup (the three tadpoles share one found line).
 
-Quests that need more than talking (pickups, fart-waking, a tiptoe walk, a race) need their mechanic in the 3D world
-first; the cards on the board say which.
+Worked copies: Teeterlow's bunting (THE-200: six pieces, one up the Nutkeep Tree that only Firefly reaches, so that piece's
+block has no `sets:` and picks its fetch line with a `case: flag:firefly_joined | ... | bunting_5_found`), and tune the
+band (THE-201: three parts, a tuning talk that sets `band_tuned`).
+
+## Swirl-eyed villagers and Pip's fart in the 3D districts (THE-203)
+1. **Place them** in a hand file as `{"t": "kit", "creature": "frog"|"squirrel", "skin": "<skin name>", "hue": 0.2, "h": 1.0,
+   "at": [x, z], "yaw": 90, "block": 0.5, "swirl": true, "wander": 0, "story": "<npc id>"}`. It is a `KitCreature` (swirl eyes
+   exist for the frog and the squirrel; see `KIT` in `scripts/kit_creature.gd`). A woken one is built without swirls.
+2. **Block in `lines/story_3d.txt`**: `case: woken:<id> | <awake talk>`, `talk: <stare>` and `wake: <conversation> [file]`
+   (played once, right after the fart). Add the villager to `== @villagers` in `lines/quests.txt` with the scene
+   `res://scenes/wickwater_3d.tscn:<id>` and an area name; `wake_all:<area>` and `woken:<id>` are the quest checks.
+3. **The fart**: `fart` (pad X, key Q) calls `let_fart()` in `scripts/district_3d.gd`: the `pip_fart` clip, a green puff, and
+   every swirl-eyed villager within `FART_RANGE` (5 m) wakes (`Story3D.wake`: npc flag `woken`, swirls off, their `wake:`
+   line). A cutscene's `fart` step does the same. Probe: `--story`, section 3f (wakes only in range, tracker counts).
+
+## Carrying, racing, the clock and the barks (THE-202, THE-204)
+- **Carry** (`== carry <id>` in `lines/story_3d.txt`): `when:` checks, `speed:`, `zone: x,z,r | ...`, `goal: x,z,r`, `sets:`,
+  `back: x,z`, `fail: <conversation>`. While it applies Pip carries a crate, slower, and running or bumping inside a zone
+  fills a noise bar; full sends him `back`, the goal sets the flag. Used by Pellicott's pots (`tiptoe`).
+- **Race** (`== race <id>`): `begin:` (the flag a starter's talk sets), `sets:`, `time:`, `check: x,z,r | ...` in order,
+  `finish:`, `win:`/`lose:` conversations and `on_set:` rewards. A late finish clears `begin`, so the starter can restart it.
+- **Day clock**: `time:` on the current chapter in `lines/story.txt` (`dusk`, `night`, `murk`) holds the light
+  (`_sync_story_light`); a cutscene's `light <name>` step changes it by hand.
+- **Barks that change**: `== bark_swap <bark id>` with `when:` checks and `to: <bark id>` (the band sings the festival tune once
+  `band_tuned`). New bark ids come from the Story Room with `tools/lantern_market/extract_barks.py` (`WANT`).
+- **A placement only the story brings in**: any hand-file placement can carry `"when": "<checks>"` (the toad in the courtyard).
+- **Triggers that wait for the player**: a `== trigger` with `when: ch:... + flag:... + wake_all:...` plays the moment Pip
+  stands in it and every check passes, so a finale starts by itself when the last villager wakes.
+
+Quests that need more than talking now have their mechanic here: pickups, fart-waking, a tiptoe walk, a race. The
+cinematics at the turns (festival lights, visitors arriving, murk arriving and the murk push) are `== trigger` +
+`lines/cutscenes.txt` blocks; add another the same way (`story-3d.md`, "Adding a cutscene").
 
 ## "What now?" nudge (`scripts/quest_nudge.gd`, `lines/nudges.txt`)
 One line for the top of the quest log ("What now? ...") and one Firefly says when asked (key Y, a trial key like J and N;

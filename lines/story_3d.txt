@@ -37,9 +37,16 @@ needs: market_stallholders
 # (joined with +), first match wins: "case: <checks> | <conversation> [file] | <flag it sets>". Without a match,
 # `again` once `sets` is flagged, else `talk`. The square key below is only a note of where it stands.
 
+# Wake the visitors (THE-203): Mistle starts it once the festival is on (chapter wk_visitors). The swirl-eyed villagers are
+# "kit" placements with "swirl": true in the hand files; Pip's fart (let_fart, district_3d.gd) wakes the ones within range,
+# which sets their npc flag woken and plays their `wake:` line once. `hypnotised: true` is only a note for people.
 == npc mistle
 square: Lantern Market, Dumpling Quarter
 name: Mistle
+case: flag:visitors_woken | wk_mistle_after_visitors res://lines/wickwater.txt
+case: flag:visitors_asked + wake_all:Visitors + woken:second_drummer | wk_mistle_thanks res://lines/wickwater.txt | visitors_woken
+case: flag:visitors_asked | wk_mistle_waiting res://lines/wickwater.txt
+case: ch:wk_visitors | wk_mistle_visitors res://lines/wickwater.txt | visitors_asked
 talk: wk_mistle_hello res://lines/wickwater.txt
 again: wk_mistle_again res://lines/wickwater.txt
 sets: mistle_met
@@ -67,12 +74,18 @@ square: Organ Courtyard
 name: The pond wall (look)
 talk: wk_pond_wall res://lines/wickwater.txt
 
+# Tune the band (THE-201): a reed, a string and a skin (the counter band_parts), then the tuning at the Bandstand. The band's
+# barks swap to the festival ones once band_tuned is set (bark_swap blocks, end of this file).
 == npc fennick_glissade
 square: Bandstand Green, Bandstand
 name: Fennick Glissade, bandleader
+case: !ch:wk_festival_prep | wk_fennick_not_now res://lines/wickwater.txt
+case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
+case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwater.txt | band_tuned
+case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
 talk: wk_fennick_hello res://lines/wickwater.txt
-again: wk_fennick_again res://lines/wickwater.txt
-sets: fennick_met
+sets: band_asked
+on_set: band_tuned | pebbles:40
 
 == npc band_rail
 square: Bandstand Green, Bandstand
@@ -97,12 +110,19 @@ case: flag:treaty_twitch | wk_twitch_after res://lines/wickwater.txt
 case: flag:treaty_asked | wk_twitch_treaty res://lines/wickwater.txt | treaty_twitch
 talk: wk_twitch_hello res://lines/wickwater.txt
 
+# Tiptoe past the Organ (THE-202): she hands Pip a crate of pots (flag tiptoe_given), he carries it across the courtyard
+# (== carry pots, end of this file: slower, noisy if he runs or bumps), then she pays (tiptoe_paid).
 == npc hazel_pellicott
 square: Committee Hall, Festival Kitchen
 name: Treasurer Pellicott
+case: flag:tiptoe_paid | wk_pellicott_tiptoe_after res://lines/wickwater.txt
+case: flag:tiptoe_given + flag:tiptoe_done | wk_pellicott_tiptoe_reward res://lines/wickwater.txt | tiptoe_paid
+case: flag:tiptoe_given | wk_pellicott_tiptoe_waiting res://lines/wickwater.txt
+case: flag:treaty_asked + !flag:treaty_pellicott | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott
+case: ch:wk_festival_prep + !flag:tiptoe_given | wk_pellicott_tiptoe res://lines/wickwater.txt | tiptoe_given
 case: flag:treaty_pellicott | wk_pellicott_after res://lines/wickwater.txt
-case: flag:treaty_asked | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott
 talk: wk_pellicott_hello res://lines/wickwater.txt
+on_set: tiptoe_paid | item:counted_scoop | pebbles:25
 
 == npc treaty_stone
 square: Committee Hall, Treaty Garden
@@ -111,12 +131,18 @@ case: flag:treaty_seen | wk_treaty_stone_again res://lines/wickwater.txt
 case: flag:firefly_joined | wk_treaty_stone_fire res://lines/wickwater.txt | treaty_seen
 talk: wk_treaty_stone res://lines/wickwater.txt
 
+# Teeterlow's bunting (THE-200): six pieces (bunting_1 to bunting_6, placed in the hand files), one counter, a reward talk.
+# bunting_5 is up the Nutkeep Tree: Pip can't reach it, Firefly (flag firefly_joined) fetches it.
 == npc mr_teeterlow
 square: Committee Hall, Hall Square
 name: Mr Teeterlow
+case: !ch:wk_tutorial | wk_teeterlow_not_now res://lines/wickwater.txt
+case: flag:bunting_returned | wk_teeterlow_after res://lines/wickwater.txt
+case: flag:bunting_asked + flag:bunting_found:6 | wk_teeterlow_reward res://lines/wickwater.txt | bunting_returned
+case: flag:bunting_asked | wk_teeterlow_waiting res://lines/wickwater.txt
 talk: wk_teeterlow_hello res://lines/wickwater.txt
-again: wk_teeterlow_again res://lines/wickwater.txt
-sets: teeterlow_met
+sets: bunting_asked
+on_set: bunting_returned | item:teeterlows_spoon | pebbles:30
 
 == npc her_moistness_bulratha
 square: Reed Row, Bulratha's Lily House
@@ -160,6 +186,54 @@ talk: wk_tadpole_found res://lines/wickwater.txt
 again: wk_tadpole_again res://lines/wickwater.txt
 sets: tadpole_3_found
 on_set: tadpole_3_found | count:tadpoles_found
+
+== npc bunting_1
+square: Organ Courtyard, Pipe Hill
+name: Bunting
+talk: wk_bunting_1 res://lines/wickwater.txt
+again: wk_bunting_again res://lines/wickwater.txt
+sets: bunting_1_found
+on_set: bunting_1_found | count:bunting_found
+
+== npc bunting_2
+square: Lantern Market, Awning Maze (the stall roof)
+name: Bunting
+talk: wk_bunting_2 res://lines/wickwater.txt
+again: wk_bunting_again res://lines/wickwater.txt
+sets: bunting_2_found
+on_set: bunting_2_found | count:bunting_found
+
+== npc bunting_3
+square: Reed Row, Washing Lane
+name: Bunting
+talk: wk_bunting_3 res://lines/wickwater.txt
+again: wk_bunting_again res://lines/wickwater.txt
+sets: bunting_3_found
+on_set: bunting_3_found | count:bunting_found
+
+== npc bunting_4
+square: Bandstand Green, Old Willow
+name: Bunting
+talk: wk_bunting_4 res://lines/wickwater.txt
+again: wk_bunting_again res://lines/wickwater.txt
+sets: bunting_4_found
+on_set: bunting_4_found | count:bunting_found
+
+== npc bunting_5
+square: Committee Hall, Nutkeep Top (the tree)
+name: Bunting up the tree
+case: flag:bunting_5_found | wk_bunting_again res://lines/wickwater.txt
+case: flag:firefly_joined | wk_bunting_5_fetch res://lines/wickwater.txt | bunting_5_found
+talk: wk_bunting_5_stuck res://lines/wickwater.txt
+on_set: bunting_5_found | count:bunting_found
+
+== npc bunting_6
+square: Steam Baths, Foot Bath Garden
+name: Bunting
+talk: wk_bunting_6 res://lines/wickwater.txt
+again: wk_bunting_again res://lines/wickwater.txt
+sets: bunting_6_found
+on_set: bunting_6_found | count:bunting_found
 
 # Owl's letter (chunk 2 of the story run): three tags on the post-runner, each later one needs the one before, the last
 # one reads the letter. A side quest from the Bandstand Green onwards (quests.md, "Pickups, counters and rewards").
@@ -221,3 +295,168 @@ name: Pim Dabble
 talk: wk_pim_hello res://lines/wickwater.txt
 again: wk_pim_again res://lines/wickwater.txt
 sets: pim_met
+
+# --- Tune the band: the three parts (THE-201). Each counts once toward band_parts. ---
+== npc band_reed
+square: Reed Row, Reed Shallows
+name: A fat green reed
+talk: wk_band_reed res://lines/wickwater.txt
+again: wk_band_found_again res://lines/wickwater.txt
+sets: band_reed_found
+on_set: band_reed_found | count:band_parts
+
+== npc band_string
+square: Committee Hall, Squirrel Nest
+name: A bright string in the nest
+talk: wk_band_string res://lines/wickwater.txt
+again: wk_band_found_again res://lines/wickwater.txt
+sets: band_string_found
+on_set: band_string_found | count:band_parts
+
+== npc band_skin
+square: Bandstand Green, Drying Frames
+name: A drum skin on the frame
+talk: wk_band_skin res://lines/wickwater.txt
+again: wk_band_found_again res://lines/wickwater.txt
+sets: band_skin_found
+on_set: band_skin_found | count:band_parts
+
+# --- Bark swaps: once the band is tuned its players sing the festival tune (Story3D.bark_for) ---
+== bark_swap bark_band_drum
+when: flag:band_tuned
+to: bark_band_festival
+
+== bark_swap bark_band_pipes
+when: flag:band_tuned
+to: bark_band_festival
+
+== bark_swap bark_band_strings
+when: flag:band_tuned
+to: bark_band_festival
+
+# --- The swirl-eyed villagers (THE-203). Roster for the tracker: == @villagers in lines/quests.txt. ---
+== npc visitor_1
+square: Steam Baths, Pool Yard
+name: A swirl-eyed visitor
+hypnotised: true
+case: woken:visitor_1 | wk_visitor_woken res://lines/wickwater.txt
+talk: wk_visitor_stare res://lines/wickwater.txt
+wake: wk_visitor_1_wake res://lines/wickwater.txt
+
+== npc visitor_2
+square: Steam Baths, Steam Yard
+name: A swirl-eyed visitor
+hypnotised: true
+case: woken:visitor_2 | wk_visitor_woken res://lines/wickwater.txt
+talk: wk_visitor_stare res://lines/wickwater.txt
+wake: wk_visitor_2_wake res://lines/wickwater.txt
+
+== npc visitor_3
+square: Steam Baths, the bath house
+name: A swirl-eyed visitor
+hypnotised: true
+case: woken:visitor_3 | wk_visitor_woken res://lines/wickwater.txt
+talk: wk_visitor_stare res://lines/wickwater.txt
+wake: wk_visitor_3_wake res://lines/wickwater.txt
+
+== npc second_drummer
+square: Bandstand Green, Bandstand
+name: A swirl-eyed drummer
+hypnotised: true
+case: woken:second_drummer | wk_visitor_woken res://lines/wickwater.txt
+talk: wk_visitor_stare res://lines/wickwater.txt
+wake: wk_drummer_wake res://lines/wickwater.txt
+
+# --- The murk push (THE-205): three swirl-eyed villagers by the Organ's pond wake with Pip's fart, then the finale plays. ---
+== npc organ_1
+square: Organ Courtyard
+name: A swirl-eyed villager
+hypnotised: true
+case: woken:organ_1 | wk_organ_woken res://lines/wickwater.txt
+talk: wk_organ_stare res://lines/wickwater.txt
+wake: wk_organ_1_wake res://lines/wickwater.txt
+
+== npc organ_2
+square: Organ Courtyard
+name: A swirl-eyed villager
+hypnotised: true
+case: woken:organ_2 | wk_organ_woken res://lines/wickwater.txt
+talk: wk_organ_stare res://lines/wickwater.txt
+wake: wk_organ_2_wake res://lines/wickwater.txt
+
+== npc organ_3
+square: Organ Courtyard
+name: A swirl-eyed villager
+hypnotised: true
+case: woken:organ_3 | wk_organ_woken res://lines/wickwater.txt
+talk: wk_organ_stare res://lines/wickwater.txt
+wake: wk_organ_3_wake res://lines/wickwater.txt
+
+# The toad who won't, brought to the courtyard once the murk comes (placement "when": "ch:wk_murk"); the finale cutscene is his turn.
+== npc toad_stomper
+square: Organ Courtyard
+name: The toad who won't
+case: flag:wickwater_done | wk_toad_after res://lines/wickwater.txt
+talk: wk_toad_stomper res://lines/wickwater.txt
+
+# --- The three turns of the story that are cinematics (lines/cutscenes.txt). Each plays once per save. ---
+# 1. The festival at dusk: the lights come on, the band plays in tune (chapter wk_festival).
+== trigger festival_lights
+at: 262,-10
+radius: 16
+cutscene: festival_lights
+when: ch:wk_festival
+needs: fennick_glissade
+
+# 2. The visitors arrive, swirl-eyed, and Mistle starts flickering (chapter wk_visitors).
+== trigger visitors_arrive
+at: -76,14
+radius: 14
+cutscene: visitors_arrive
+when: ch:wk_visitors
+needs: mistle
+
+# 3. The murk pours over the wall (chapter wk_murk), and when every villager there is awake, the push.
+== trigger murk_arrives
+at: 0,190
+radius: 18
+cutscene: murk_arrives
+when: ch:wk_murk
+needs: organ_1
+
+== trigger murk_push
+at: 0,190
+radius: 16
+cutscene: murk_push
+when: ch:wk_murk + flag:murk_arrived + wake_all:Organ
+needs: toad_stomper
+
+# --- Tiptoe: the carry (THE-202). Zones are the Organ Courtyard's tail squares: Pond Rim Walk, Under the Snout, Belly Shallows. ---
+== carry pots
+when: flag:tiptoe_given + !flag:tiptoe_done
+speed: 0.6
+zone: 34,238,15 | 63,279,14 | 92,321,15
+goal: 92,321,5
+sets: tiptoe_done
+back: 28,222
+fail: wk_tiptoe_fail res://lines/wickwater.txt
+
+# --- The festival barrow race (THE-204): a timed run from Barrow Start round two bends and back (== race, scripts/district_3d.gd) ---
+== npc barrow_starter
+square: Bandstand Green, Barrow Start
+name: The barrow marshal
+case: !ch:wk_festival_prep | wk_barrow_not_yet res://lines/wickwater.txt
+case: flag:barrow_raced | wk_barrow_after res://lines/wickwater.txt
+case: flag:barrow_race_on | wk_barrow_go res://lines/wickwater.txt
+talk: wk_barrow_start res://lines/wickwater.txt
+sets: barrow_race_on
+
+== race barrow
+begin: barrow_race_on
+sets: barrow_raced
+time: 140
+check: 183,-48,9 | 256,47,11
+finish: 205,-10,6
+win: wk_barrow_win res://lines/wickwater.txt
+lose: wk_barrow_lose res://lines/wickwater.txt
+on_set: barrow_raced | pebbles:40

@@ -35,6 +35,14 @@
    "New skins come off the big lily leaves. Stretched and dried. Best drum skin there is, if you can wait for it."
   ]
  },
+ "bark_band_festival": {
+  "at": "a band member between songs (generic)",
+  "lines": [
+   "In tune! All of us! I could cry. I won't. It'd put me off the beat.",
+   "Ssh, we're waiting for his breath. There. Off we go.",
+   "One day we'll play Mr Glissade's whole symphony. Eleven hours. We'll need a lot of reed tea."
+  ]
+ },
  "bark_band_pipes": {
   "at": "the reed pipe player (generic band member)",
   "lines": [

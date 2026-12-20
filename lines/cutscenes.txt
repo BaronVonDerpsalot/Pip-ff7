@@ -23,8 +23,10 @@
 #   fade out 1 / fade in 1 to black and back
 #   flag lm_welcomed       set a story flag (GameState)
 #   quest ice_cream_rain   start a quest (QuestLog.start)
-#   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest and spoken lines play;
-#   positions there are metres "x,z" or a story npc's id.
+#   light dusk             3D only: change the sky and lamps (day, golden, dusk, night, murk)
+#   wake visitor_1         3D only: a swirl-eyed villager wakes, with their line
+#   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
+#   spoken lines play; positions there are metres "x,z" or a story npc's id.
 #
 # When a cutscene ends the view settles back on Pip and any fade lifts, if the script didn't do it itself.
 # Blank lines and lines starting # are ignored; " # note" after a step is a comment.
@@ -78,3 +80,74 @@ Squirrel: Not. Running. Any more. Today.
 Squirrel: I'll catch you... further up. I always do.
 walk Squirrel 965,1130
 wait 0.5
+
+# --- Wickwater's three turns (THE-204 festival lights, the visitors arriving, THE-205 the murk push). Positions are
+# metres "x,z" in the Wickwater district, or a story npc's id. 3D-only steps: `light <name>` (day, golden, dusk, night,
+# murk), `wake <npc id>` (a swirl-eyed villager wakes, with their line) and `fart` (Pip lets one off, which wakes the
+# swirl-eyed villagers in range). Placeholder wording, brainstorm, until the Story Room marks it canon.
+
+== festival_lights
+# The festival at dusk (chapter wk_festival): the first time Pip reaches the Bandstand once the band is tuned and the Organ
+# has been tiptoed past. The sky goes gold and the lanterns come on in time with the band.
+box bottom
+fade out 0.8
+light dusk
+camera fennick_glissade 0
+fade in 1.2
+camera fennick_glissade 1.5
+Fennick: Ladies. Gentlemen. Frogs. Squirrels. Whatever the gentleman on the end is.
+Fennick: From the top. And for the first time in history... in time.
+(The reed breathes. The string sings. The drum, tight at last, goes dum.)
+camera 262,-30 2.5
+(One by one down the village, the lanterns catch. Each one lights on the beat.)
+Firefly: Pip. Look. They're all in step.
+Pip: Hoiiiii! It's the best thing I've ever heard. Is that the overture?
+Fennick: That is the overture. We have never got this far. I have no idea what happens next.
+camera follow 1.5
+flag festival_over
+
+== visitors_arrive
+# The festival's visitors arrive, swirl-eyed (chapter wk_visitors). Mistle starts flickering; she asks for Pip's help.
+box bottom
+camera mistle 1.2
+(Down the lane past the Dumpling Quarter, a line of visitors comes in off the marsh road, in their best coats. They walk very straight. Their eyes are spirals.)
+(Mistle's glow goes on. Off. On. Off.)
+Mistle: That's them. That's the swirly ones. I can feel every single one, in my wings.
+say wk_mistle_visitors res://lines/wickwater.txt
+flag visitors_asked
+camera follow 1.2
+
+== murk_arrives
+# The murk comes over the village wall (chapter wk_murk): Pip is in the courtyard when the sky turns. The quest starts here.
+box bottom
+fade out 0.6
+light murk
+camera 0,190 0
+fade in 1.0
+(The music stutters. Murk pours over the village wall like cold porridge, and the lanterns lean away from it.)
+Firefly: Pip. It's here. The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
+Pip: Keep the music going! Keep everyone playing!
+Firefly: Wake them. Gently. Then we'll see about the beat.
+flag murk_arrived
+quest murk_push
+camera follow 1.2
+
+== murk_push
+# The finale (chapter wk_murk): every swirl-eyed villager by the Organ is awake, and the toad's turn comes. Sets
+# wickwater_done, which opens the road to Tidesend and ends the chapter.
+box bottom
+camera toad_stomper 1.5
+(The music wobbles. Murk is pooling round the pond, and the Organ shifts in its sleep, turning over towards the village.)
+Firefly: Pip. It's not enough. They're awake, but nobody's keeping the beat.
+Pip: Then... somebody has to stamp it.
+camera toad_stomper 0.8
+(The toad stomps in, grumbling. He stomps the beat he has always hated.)
+Toad: Fine. Yes. This once. Don't tell anyone.
+fart
+camera 0,190 2
+(The village plays in time. Firefly drinks the last of the murk, and the Organ falls back into time with them.)
+light dusk
+Firefly: ...That was awful. Thank you.
+Pip: Hoiiiiiii! We did it!
+flag wickwater_done
+camera follow 1.5

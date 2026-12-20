@@ -26,6 +26,8 @@ var _ended_frame := -1
 var _host: Node3D
 var _npcs: Dictionary = {}       # id -> the block's keys: square, name, talk, again, sets
 var _triggers: Array[Dictionary] = []
+var _carries: Array[Dictionary] = []
+var _races: Array[Dictionary] = []
 var _box_top := false
 var _fade: ColorRect
 
@@ -37,12 +39,20 @@ func setup(host: Node3D, file := FILE) -> void:
 	_host = host
 	_npcs.clear()
 	_triggers.clear()
+	_carries.clear()
+	_races.clear()
 	for block: Dictionary in read_blocks(file):
 		var kind: String = block["kind"]
 		if kind == "npc":
 			_npcs[block["id"]] = block
 		elif kind == "trigger":
 			_triggers.append(block)
+		elif kind == "carry":
+			_carries.append(block)
+		elif kind == "race":
+			_races.append(block)
+		elif kind == "bark_swap":
+			pass  # read on demand by bark_for()
 		else:
 			push_warning("%s: unknown block '%s %s'" % [file, kind, block["id"]])
 	var layer := CanvasLayer.new()
@@ -86,6 +96,43 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 			else:
 				cur[key] = val
 	return out
+
+
+## A bark id after the story's swaps (`== bark_swap <id>` blocks in lines/story_3d.txt: `when: <checks>`, `to: <bark id>`),
+## so the band can sing a new tune once it is tuned. The first swap whose checks pass wins; else the id itself.
+static func bark_for(id: String, file := FILE) -> String:
+	for block: Dictionary in read_blocks(file):
+		if block["kind"] != "bark_swap" or block["id"] != id:
+			continue
+		var ok := true
+		for chk in String(block.get("when", "")).split("+", false):
+			if not QuestLog.passes(chk.strip_edges()):
+				ok = false
+		if ok and String(block.get("to", "")) != "":
+			return String(block["to"])
+	return id
+
+
+## The `== carry` blocks (THE-202): things Pip carries for a quest, with their noise zones and goals.
+func carries() -> Array[Dictionary]:
+	return _carries
+
+
+## The `== race` blocks (THE-204): timed runs round checkpoints.
+func races() -> Array[Dictionary]:
+	return _races
+
+
+## Plays one conversation ("name [res://lines/file.txt]") with Pip held still. Does nothing while something else plays.
+func say(spec: String) -> void:
+	if busy or spec == "":
+		return
+	busy = true
+	var box := DialogueBox.open(get_tree(), spec.get_slice(" ", 0), _box_top,
+			spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE)
+	if box != null:
+		await box.finished
+	_end()
 
 
 func npc_def(id: String) -> Dictionary:
@@ -150,6 +197,28 @@ func talk(id: String) -> void:
 		if first:
 			apply_on_set(def, flag)
 	_end()
+
+
+## A swirl-eyed villager wakes (Pip's fart reached them): the npc flag `woken` (the tracker and quest checks read it), their
+## swirls go, and their `wake:` conversation plays once. False if they were awake already. THE-203.
+func wake(id: String) -> bool:
+	if GameState.get_npc_flag(id, "woken") == true:
+		return false
+	GameState.set_npc_flag(id, "woken", true)
+	if _host.has_method("wake_visual"):
+		_host.call("wake_visual", id)
+	var spec: String = _npcs.get(id, {}).get("wake", "")
+	if spec != "" and not busy:
+		busy = true
+		var at := _where(id)
+		if at != Vector3.INF:
+			_look_pip_at(at)
+		var box := DialogueBox.open(get_tree(), spec.get_slice(" ", 0), _box_top,
+				spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE)
+		if box != null:
+			await box.finished
+		_end()
+	return true
 
 
 ## The `on_set` effects of an npc block for `flag`, run the first time a talk sets it: `count:<counter>` adds 1 to an
@@ -308,8 +377,18 @@ func _run(step: Dictionary) -> void:
 		"quest":
 			if args.size() > 0:
 				QuestLog.start(args[0])
+		"fart":
+			if _host.has_method("let_fart"):
+				_host.call("let_fart")
+				await get_tree().create_timer(1.2).timeout
+		"light":
+			if args.size() > 0 and _host.has_method("_apply_light"):
+				_host.call("_apply_light", args[0])
+		"wake":
+			for who in args:
+				await wake(who)
 		_:
-			pass  # fart, zoom, shake: 2D only
+			pass  # zoom, shake: 2D only
 
 
 ## A point in the world: "x,z" metres, "Pip", or the id of a story NPC. Vector3.INF if it can't be found.
