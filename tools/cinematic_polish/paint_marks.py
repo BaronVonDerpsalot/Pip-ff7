@@ -7,7 +7,7 @@ For each <cutscene>_<mark>.png from `wickwater_3d.tscn -- --shot=<dir> --cutscen
   1. Depth Anything V2 on the screenshot, FLUX.1 dev fp8 + Ghibli-Art 0.6 + Ghibsky 0.6, Union Pro 2.0 depth (0.7, end 0.8),
      started from the screenshot at denoise 0.9 so the real character shapes and colours hold  -> <mark>_paint_s<seed>.png
   2. FLUX Kontext edits the painting ("lanterns off, daylight")  -> <mark>_paint_s<seed>_unlit.png
-Prompts live in PROMPTS below (scene words only: no real-world names, no lettering).
+Prompts live in PROMPTS below (the empty location only: characters stay 3D; no real-world names, no lettering).
 """
 import json, os, sys
 from PIL import Image
@@ -15,9 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import podlib as P
 
 PROMPTS = {
- "band_close": "a kingfisher bird conductor standing on a tree stump at the edge of a village green, a small bandstand and red lacquered timber houses with jade roofs behind, strings of round lanterns and triangular bunting, dusk, warm glow",
- "village_pan": "a wide village square with a round wooden bandstand in the distance, small animal villagers on the cobbles, half-timbered houses with red trim and jade roofs, strings of round lanterns and bunting between the rooftops, dusk, warm glow",
- "pip_reaction": "a small round-eared mouse hero standing on a brick-paved village square, frogs and small animals behind him, a wooden bandstand platform in front, strings of round lanterns and bunting, dusk, warm glow",
+ "band_close": "a village green with a tree stump and a small raised stage, red lacquered timber houses with jade roofs, strings of round lanterns and bunting, no people, no animals, empty, dusk, warm glow",
+ "village_pan": "a wide village square with a round wooden bandstand in the distance, half-timbered houses with red trim and jade roofs, strings of round lanterns and bunting between the rooftops, no people, no animals, empty, dusk, warm glow",
+ "pip_reaction": "a brick-paved village square seen past a wooden bandstand post, houses with red trim, strings of round lanterns and bunting, no people, no animals, empty, dusk, warm glow",
 }
 PREFIX = "Ghibli Art, GHIBSKY style painting, "
 SUFFIX = ", Studio Ghibli animated-film background painting, crisp and high definition, no grain, clean outlines, vibrant rich colours"
