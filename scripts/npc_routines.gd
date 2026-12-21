@@ -15,7 +15,7 @@ const STUCK_S := 5.0            ## seconds without getting closer before the wat
 const CHAT_LINE_S := 2.4
 const FACE_PIP_R := 5.0         ## a story person nearer than this to Pip stops and faces him
 const BUBBLES := 4
-const FAR_R := 20.0             ## beyond this from Pip a villager is stepped every third tick
+const FAR_R := 20.0             ## beyond this from both Pip and the camera a villager is stepped every third tick
 ## Spot names that are worked out when the step starts (a fresh free point each day), so no spots table is needed.
 const DYNAMIC_SPOTS := ["roam", "roam_far", "near", "center", "rim", "stall_any"]
 
@@ -150,10 +150,14 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 		live.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].distance_to(pip_xz) < b["pos"].distance_to(pip_xz))
 		live.resize(4)
 	stats["active_max"] = maxi(stats["active_max"], live.size())
+	# The camera sits about 17 m behind Pip, so a villager at the bottom of the screen is near the camera but far from
+	# Pip: "far" has to mean far from both, or those villagers step at a third rate and look choppy.
+	var cam := host.get("_cam") as Camera3D
+	var cam_xz := Vector2(cam.global_position.x, cam.global_position.z) if cam != null else Vector2(INF, INF)
 	for s: Dictionary in live:
 		if not s.get("snapped", false):
 			_snap_start(s)
-		if s["pos"].distance_to(pip_xz) > FAR_R and s["phase"] != "chat":
+		if s["pos"].distance_to(pip_xz) > FAR_R and s["pos"].distance_to(cam_xz) > FAR_R and s["phase"] != "chat":
 			# far from Pip: a third of the steps, three times as long, so the walkers in view stay smooth and the rest are cheap
 			s["acc"] = s.get("acc", 0.0) + delta
 			s["skip"] = (s.get("skip", 0) + 1) % 3
@@ -912,11 +916,12 @@ func _update_bubbles(pip: Vector2) -> void:
 	for b in _bubbles:
 		if not b.has_meta("owner"):
 			continue
-		var target := b.get_meta("target") as Node3D
-		if target == null or not is_instance_valid(target):
+		var target_v: Variant = b.get_meta("target")   # a freed villager can't be cast, so test it before `as`
+		if target_v == null or not is_instance_valid(target_v as Object):
 			b.remove_meta("owner")
 			b.visible = false
 			continue
+		var target := target_v as Node3D
 		var tp := target.global_position
 		b.visible = Vector2(tp.x, tp.z).distance_to(pip) < 16.0 and target.visible
 		b.global_position = tp + Vector3(0, float(b.get_meta("height")) + 0.2, 0)

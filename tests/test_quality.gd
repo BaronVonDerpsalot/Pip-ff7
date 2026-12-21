@@ -35,7 +35,8 @@ func test_max_leaves_the_scene_alone_and_low_turns_down() -> void:
 	Quality.set_tier(Quality.Tier.MAX)
 	check(vp.msaa_3d == Viewport.MSAA_4X, "Max didn't give back 4x MSAA")
 	check(sun.shadow_enabled and env.glow_enabled, "Max didn't give back shadows and glow")
-	check(is_equal_approx(sun.directional_shadow_max_distance, 80.0) and is_equal_approx(cam.far, 400.0), "Max didn't give back distances")
+	# Max now trims the sun shadows to 70% of their reach (THE-227: about 1 ms for no visible change); the far plane is left alone
+	check(is_equal_approx(sun.directional_shadow_max_distance, 56.0) and is_equal_approx(cam.far, 400.0), "Max shadow distance %s or far plane %s" % [sun.directional_shadow_max_distance, cam.far])
 	check(is_equal_approx(vp.scaling_3d_scale, 1.0), "Max didn't give back full resolution")
 	Quality.set_tier(was)
 	for n in [sun, cam]:

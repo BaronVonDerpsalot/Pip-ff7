@@ -443,13 +443,15 @@ func _build_terrain_tiles(grass: Material) -> void:
 ## The ground cover: Quaternius' Stylized Nature MegaKit (CC0, assets/nature_kit/) scattered as MultiMeshes, one per piece per
 ## terrain tile, only drawn within TUFT_RANGE metres, so a view costs a handful of draw calls. Clear of paving and ponds,
 ## thinning and stuttering out with slow noise (`_grass_density`).
-const TUFT_RANGE := 34.0
-const TUFT_PER_TILE := 4500
+const TUFT_RANGE := 34.0              # the plants are gone by here; tiles within this plus a tile are built
+const TUFT_FADE_START := 18.0        # where it begins
+const TUFT_FADE_END := 34.0
+const TUFT_PER_TILE := 3600
 const NATURE := "res://assets/nature_kit/"
 const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
 		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
 		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
-const TUFT_BUDGET_US := 4000       # most a frame may spend on ground cover, so loading chunks never hitches
+const TUFT_BUDGET_US := 1500       # most a frame may spend on ground cover, so loading chunks never hitches
 var _nature_meshes := {}
 var _nature_requested := false
 var tuft_slice_max_us := 0         # the longest frame slice spent on ground cover so far (read by probes)
@@ -482,6 +484,16 @@ func _nature_warm() -> bool:
 					mesh = (n as MeshInstance3D).mesh
 					break
 				inst.free()
+				if mesh != null:
+					for k in mesh.get_surface_count():
+						var m := mesh.surface_get_material(k) as BaseMaterial3D
+						if m != null and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED:
+							var md := m.duplicate() as BaseMaterial3D
+							md.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+							# max below min reverses the fade: opaque up to START, gone by END
+							md.distance_fade_min_distance = TUFT_FADE_END
+							md.distance_fade_max_distance = TUFT_FADE_START
+							mesh.surface_set_material(k, md)
 			_nature_meshes[piece] = mesh
 			break   # one a frame
 	return false
@@ -493,6 +505,8 @@ var _paving_cache := {}
 
 
 var _tuft_job: Dictionary = {}
+var _tuft_scan_t := 0.0
+var _tuft_scan_acc := 0.0
 
 
 ## True once the ground cover around p (the tiles within the draw range) is built; shot and probe code waits on it.
@@ -516,14 +530,20 @@ func _tuft_stream() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	if _tuft_job.is_empty():
+		# scanning every queued tile for one in range cost about 1.4 ms a frame when none was (21 Dec): look again 3 times a second
+		_tuft_scan_t -= get_process_delta_time()
+		_tuft_scan_acc += get_process_delta_time()
+		if _tuft_scan_t > 0.0:
+			return
 		var here := Vector2(_pip.position.x, _pip.position.z)
 		# tiles are chosen by where Pip will be in a few seconds, so the cover is already there when he arrives
-		var vel := (here - _tuft_last_pos) / maxf(get_process_delta_time(), 0.001)
+		var vel := (here - _tuft_last_pos) / maxf(_tuft_scan_acc, 0.001)
 		_tuft_last_pos = here
-		_tuft_vel = _tuft_vel.lerp(vel, 0.05)
+		_tuft_vel = _tuft_vel.lerp(vel, minf(1.0, 0.05 * _tuft_scan_acc / 0.016))
+		_tuft_scan_acc = 0.0
 		var ahead := here + _tuft_vel.limit_length(24.0) * 3.0
 		var best := -1
-		var best_d := TUFT_RANGE + Terrain.TILE * 2.5
+		var best_d := TUFT_RANGE + Terrain.TILE * 1.2   # only tiles that can come into range soon
 		for i in _tuft_pending.size():
 			var tc := _tuft_pending[i] + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
 			var d := minf(tc.distance_to(here), tc.distance_to(ahead))
@@ -531,6 +551,7 @@ func _tuft_stream() -> void:
 				best_d = d
 				best = i
 		if best < 0:
+			_tuft_scan_t = 0.3
 			return
 		var nx := _tuft_pending[best]
 		_tuft_pending.remove_at(best)
@@ -553,7 +574,7 @@ func _tuft_stream() -> void:
 	elif job["phase"] == 1:
 		while not (job["pieces"] as Array).is_empty() and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
 			var piece: String = (job["pieces"] as Array).pop_back()
-			_add_mm(_tuft_holder, centre, _nature_mesh(piece), job["groups"][piece], job["rng"])
+			_add_mm_cells(_tuft_holder, o, _nature_mesh(piece), job["groups"][piece], job["rng"])
 		if (job["pieces"] as Array).is_empty():
 			job["phase"] = 2
 	else:
@@ -762,11 +783,44 @@ func _put(groups: Dictionary, piece: String, pt: Vector3, sc: float) -> void:
 	(groups[piece] as Array).append([pt, sc])
 
 
+## Ground cover is vertex-bound (instances x triangles), so it is cut into TUFT_CELLS x TUFT_CELLS cells per tile, each its
+## own MultiMesh with a tight box: the camera's view and the distance range then skip whole cells instead of a whole tile.
+const TUFT_CELLS := 3
+
+
+func _add_mm_cells(parent: Node3D, o: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator) -> void:
+	var cell := Terrain.TILE / float(TUFT_CELLS)
+	var buckets := {}
+	for e: Array in entries:
+		var p: Vector3 = e[0]
+		var ci := Vector2i(clampi(int((p.x - o.x) / cell), 0, TUFT_CELLS - 1), clampi(int((p.z - o.y) / cell), 0, TUFT_CELLS - 1))
+		if not buckets.has(ci):
+			buckets[ci] = []
+		(buckets[ci] as Array).append(e)
+	for ci: Vector2i in buckets:
+		var c := o + (Vector2(ci) + Vector2(0.5, 0.5)) * cell
+		_add_mm(parent, c, mesh, buckets[ci], rng, cell * 0.5)
+
+
 ## One MultiMesh of one kit piece at the given [position, scale] entries, hung off `centre` so the visibility range
 ## measures from there. Positions are world heights.
-func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator) -> void:
+## How much of the ground cover is drawn, 0 to 1 (the debug menu's "Ground cover amount"). The plants of each cell are
+## shuffled when it is built, so showing the first share of them is an even thinning, not bands.
+var cover_density := 1.0:
+	set(v):
+		cover_density = clampf(v, 0.0, 1.0)
+		if _tuft_holder != null:
+			for n in _tuft_holder.get_children():
+				var m := n as MultiMeshInstance3D
+				if m != null and m.multimesh != null:
+					m.multimesh.visible_instance_count = int(m.multimesh.instance_count * cover_density)
+
+
+func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator, half := 24.0) -> void:
 	if mesh == null or entries.is_empty():
 		return
+	entries = entries.duplicate()
+	entries.shuffle()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -776,15 +830,16 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 		var sc: float = e[1]
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.25), sc))
 		mm.set_instance_transform(i, Transform3D(b, (e[0] as Vector3) - Vector3(centre.x, 0.0, centre.y)))
+	if cover_density < 1.0:
+		mm.visible_instance_count = int(mm.instance_count * cover_density)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# the tile fades out (dithered) over its last 10 m instead of popping; the range is measured from the tile's centre
-	mmi.visibility_range_end = TUFT_RANGE + 12.0
-	mmi.visibility_range_end_margin = 10.0
-	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	# nothing pops: each plant fades by its own distance from the camera (the kit materials, see `_nature_warm`), and a tile is
+	# only hidden outright once even its nearest plant is past the fade (TUFT_FADE_END), measured from the tile's centre
+	mmi.visibility_range_end = TUFT_FADE_END + half * 1.5
 	mmi.position = Vector3(centre.x, 0.0, centre.y)
-	mmi.custom_aabb = AABB(Vector3(-80.0, -5.0, -80.0), Vector3(160.0, 60.0, 160.0))
+	mmi.custom_aabb = AABB(Vector3(-half - 2.0, -8.0, -half - 2.0), Vector3(half * 2.0 + 4.0, 60.0, half * 2.0 + 4.0))
 	mmi.set_meta("noshift", true)
 	parent.add_child(mmi)
 
@@ -1086,10 +1141,18 @@ func _preload_models() -> void:
 		ResourceLoader.load_threaded_request(p)
 
 
+var _stream_last := Vector2(INF, INF)
+
+
 func _update_stream(force := false) -> void:
 	if stream_frozen:
 		return
 	var pp := Vector2(_pip.position.x, _pip.position.z)
+	# Load and unload only change when Pip has moved: standing still, or between steps, this did 2 ms of work for nothing (21 Dec)
+	if not force and _queue.is_empty() and pp.distance_to(_stream_last) < 2.0:
+		return
+	_stream_last = pp
+	var sm := Quality.stream_mul()
 	for def in _defs():
 		var id: String = def["id"]
 		var d := _def_dist(def, pp)
@@ -1097,13 +1160,17 @@ func _update_stream(force := false) -> void:
 		var st: String = ch.get("state", "none")
 		# meadow cells (trees, rocks) are cheap and only matter near Pip: they load closer than houses do
 		var kmul := 0.5 if def["kind"] == "meadow" else 1.0
-		if st == "none" and d < load_dist * Quality.stream_mul() * kmul:
+		if st == "none" and d < load_dist * sm * kmul:
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > unload_dist * Quality.stream_mul() * kmul:
+		elif (st == "ready") and d > unload_dist * sm * kmul:
 			_unload(id)
-	_queue.sort_custom(func(a: String, b: String) -> bool: return _def_dist(_chunks[a]["def"], pp) < _def_dist(_chunks[b]["def"], pp))
+	if _queue.size() > 1:
+		var dist := {}
+		for qid: String in _queue:
+			dist[qid] = _def_dist(_chunks[qid]["def"], pp)
+		_queue.sort_custom(func(a: String, b: String) -> bool: return dist[a] < dist[b])
 	if not _building and not _queue.is_empty():
 		_build_next.call_deferred()
 
@@ -2813,7 +2880,7 @@ func _process(delta: float) -> void:
 		var t := 3.0
 		while t <= 17.0:
 			var q := target + unit * t
-			if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
+			if q.y - base_y < 9.5 and _in_near_house(Vector2(q.x, q.z)):
 				dist = maxf(t - 1.5, 4.0)
 				break
 			t += 1.0
@@ -2915,6 +2982,32 @@ func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = false
 
 
+## The camera's pull-in test runs 15 steps a frame; checking every house in every loaded chunk each time cost over 3 ms on the
+## PC (21 Dec). It checks only the houses within 40 m of Pip, listed again every 0.25 s.
+var _near_houses: Array = []
+var _near_houses_t := 0.0
+var _near_houses_at := Vector2(INF, INF)
+
+
+func _in_near_house(p: Vector2) -> bool:
+	_near_houses_t -= get_process_delta_time()
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	if _near_houses_t <= 0.0 and (pp.distance_to(_near_houses_at) > 3.0 or _near_houses_t < -1.0):
+		_near_houses_t = 0.0
+		_near_houses_at = pp
+		_near_houses = []
+		for b: Dictionary in _active_blockers:
+			if b.has("hx"):
+				var c: Vector2 = b["c"]
+				if absf(pp.x - c.x) < 30.0 + float(b["hx"]) and absf(pp.y - c.y) < 30.0 + float(b["hz"]):
+					_near_houses.append(b)
+	for b: Dictionary in _near_houses:
+		var c: Vector2 = b["c"]
+		if absf(p.x - c.x) < float(b["hx"]) and absf(p.y - c.y) < float(b["hz"]):
+			return true
+	return false
+
+
 func _in_house(p: Vector2) -> bool:
 	for b: Dictionary in _active_blockers:
 		if b.has("hx"):
@@ -2985,18 +3078,28 @@ func npc_stand(id: String) -> Vector3:
 	return Vector3.INF
 
 
+var _bark_scan_t := 0.0
+var _bark_best: Dictionary = {}
+
+
 func _update_barks() -> void:
-	var pp := Vector2(_pip.position.x, _pip.position.z)
-	var best: Dictionary = {}
-	var bd := 3.8
-	if not _interior_open and not _story.busy:
-		for n: Dictionary in _active_npcs:
-			if n.get("story", "") != "" or n.has("inside"):
-				continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing
-			var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
-			if d < bd:
-				bd = d
-				best = n
+	# who is near enough to bark is looked up ten times a second, not every frame (the loop over every villager cost
+	# about 1 ms a frame on the PC, 21 Dec)
+	_bark_scan_t -= get_process_delta_time()
+	if _bark_scan_t <= 0.0 or _interior_open or _story.busy:
+		_bark_scan_t = 0.1
+		var pp := Vector2(_pip.position.x, _pip.position.z)
+		_bark_best = {}
+		var bd := 3.8
+		if not _interior_open and not _story.busy:
+			for n: Dictionary in _active_npcs:
+				if n.get("story", "") != "" or n.has("inside"):
+					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing
+				var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+				if d < bd:
+					bd = d
+					_bark_best = n
+	var best: Dictionary = _bark_best
 	if best.is_empty():
 		_bark3d.visible = false
 		_bark_target = {}
