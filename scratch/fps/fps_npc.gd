@@ -52,7 +52,7 @@ func _run() -> void:
 				_census()
 			for c: String in configs:
 				_apply(c)
-				await _measure(res, c)
+				await _measure(res, "%s@%d" % [c, si])
 				if _args.has("shots") and pass_i == 0:
 					await RenderingServer.frame_post_draw
 					get_viewport().get_texture().get_image().save_png(String(_args["shots"]).path_join("%s_%d_%s.png" % [_args.get("map", "wickwater"), si, c]))
@@ -62,7 +62,7 @@ func _run() -> void:
 			for si in spots.size():
 				await _stand(spots[si], r)
 				await _measure(res, "radius%d" % int(r))
-	var base: float = res["none"]["ms"] / res["none"]["n"] if res.has("none") else 0.0
+	var base := 0.0
 	for k: String in res:
 		var e: Dictionary = res[k]
 		var n: float = e["n"]
