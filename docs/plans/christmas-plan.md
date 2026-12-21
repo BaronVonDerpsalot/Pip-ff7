@@ -1,56 +1,74 @@
 # Christmas plan: Prologue plus all of Wickwater
 
-Order and dependencies only. No day-by-day estimates and no time guesses, by the user's choice (19 Dec). The board is the status; this file is the shape of the work. Goal and scope: `docs/BRIEF.md` "Delivery", DECISIONS 2026-12-18 (Christmas goal, 3D-first, Prologue shape). Milestone: "Christmas: Prologue + Wickwater (25 Dec)" on the Linear project "Pip FF7".
+The run from the evening of 21 Dec to 25 Dec 2026. Order, threads and stop points only: status is on the board. The earlier version of this file (18 to 21 Dec: toolkit, districts, joining) is done and in git history.
 
-Done when: the user has played the Prologue and all of Wickwater (6 districts, 69 scenes in the board plan) start to end on the pad, in the web build, and said yes; then Christine gets the link.
+**Done when:** the user has played the Prologue and all of Wickwater start to end on the pad, in the Windows build, and said yes; then Christine gets it on 25 Dec (DECISIONS 2026-12-18 and 2026-12-21).
 
-## Checkpoints, in order
+## Where the game stands (checked on main, 21 Dec)
+- Wickwater's six districts are joined and walkable, and its main quests run from arrival to the murk push. The story probe passes in full (554 checks) and all six story chapters are in order. PR 380 adds the letter and the reasons that link the quests.
+- **The Windows build has no villagers in it.** Both export presets leave out `assets/creatures/*`, a rule from when no screen used them. In the exported game 27 creature and prop files are missing, among them Mistle, Fennick, Firefly, the frogs and the sleeping Organ, and one story run logs 6,400 script errors. The story probe still says PASS there, so nothing has flagged it.
+- **The game the user plays is not the game that gets built.** His local copy runs on Forward+; main still says Compatibility. Colours, shaders and the frame rates measured on 21 Dec are all from Forward+.
+- The release settings are still the building ones: every region open, debug keys on. The packed game is 737 MB, and `assets/screens/`, mostly old painted screens, is 409 MB of the source.
+- Nobody has played the story through by hand since the quests went in. Seven Christmas issues wait on that: THE-162, 202 to 205, 214 and 206.
 
-Each checkpoint unlocks the next. Issue ids are where the work lives; they are not a schedule.
+## Threads
+Opus and Sonnet mean 5.6. "Owns" is what no other thread edits while this one runs. Every thread merges small and often, and pulls main before each merge.
 
-1. **The 3D toolkit is settled.** Look decided (THE-177, THE-193 shader picks), ground tiles, foliage, house kit and polycount (THE-181, 182, 185, 190, 180), one shared scene builder that reads board specs (THE-178). Unlocks: every square after the first, and anything that places buildings or props.
-2. **One district proven.** Lantern Market (THE-196) is the test: five squares, streets, gates, painted-interior doors. It must hold frame rate and memory on the user's PC and show streaming at the seams. Unlocks: the size targets becoming firm (DECISIONS 2026-12-19), and a recipe other district threads copy.
-3. **Story works in a square.** One conversation, one cutscene, one quest step in Lantern Market (THE-197), then the quest structure and a clone recipe (THE-173). Unlocks: quest and villager content for the other five districts (THE-165).
-4. **The user's 3D checkpoint (THE-160).** The user judges at least three Wickwater squares walkable in 3D. This is the gate for committing to full 3D: pass means build the remaining districts in 3D; fail means the Prologue plus the ready 3D squares ship, with the 10 painted Wickwater scenes on main filling the gaps (plan B).
-5. **Remaining districts, one thread each.** Organ Courtyard, Reed Row, Bandstand Green, Committee Hall and the Steam Baths, each following the Lantern Market recipe. Needs 1, 2 and 3. Districts do not depend on each other except through gates, so they can run in parallel.
-6. **Joined world.** Every square joined to its neighbours and the region exits (THE-70), the way on to Tidesend ending in a finished "to be continued" card. Needs enough of 5 to join.
-7. **Prologue complete in parallel with 5.** The fakeout (THE-88, needs the user's Pip level picks, THE-108), the trimmed marsh (THE-157), the short boxed-in overworld (THE-172). The Prologue hands Pip to Wickwater's chokepoint, so it only needs 6 for the final hand-off.
-8. **Content pass.** Villagers, minimum lines, music per district, the gate (THE-165, THE-176) and minigame spots (THE-192) in every district. Needs the districts to exist.
-9. **Web build with Wickwater and the unlock switch (THE-166), then hosting for Christine (THE-167).** Needs 6 and 7. Build size is the risk here (below), so a size check starts as soon as the first district is in, not at the end.
-10. **The user's play-through (THE-162, THE-168), the fix list (THE-169), then the test on Christine's device (THE-170).** Each only starts once the one before has finished; nothing new goes in during the fix step.
-11. **Sign-off (THE-171).** The user's yes, then Christine gets the link.
+### Wave 1: start now (fits beside each other)
 
-## What unlocks what
+| | Thread | Delivers | Model, effort | Owns | Depends on, could clash with |
+|---|---|---|---|---|---|
+| 1 | **Fix the Windows build for Christine** | A build with every villager in it, that boots at the title, ends Wickwater on the "to be continued" card and has debug keys off for the gift copy. A check that runs the story from the packed game and fails on any missing file or script error. Old painted screens the game never opens are left out. Later regions stay shut. | Opus, medium | `export_presets.cfg`, `release.json`, `tools/build/`, `scripts/release.gd` | Nothing. Run first: every later play session uses its build |
+| 2 | **Make Forward+ match your chosen look** | Forward+ set in main, every custom shader checked in both renderers with side-by-side pictures, colours brought back to the look the user picked, and a safe fallback for weak graphics cards | Opus, medium | `project.godot` rendering settings (changed through Godot), shaders, `scripts/feel/` | Merge before thread 1 cuts a gift build. Needs the user's eye on one sheet |
+| 3 | **Hunt bugs with automatic playthroughs** | A player bot that walks the real route from the title to the end card, with no jumping between spots, saves and loads at each chapter, and reports stuck spots, script errors and dead ends. Fixes what it finds, starting with the steep slope at (17, 136) by Organ Courtyard | Opus, medium | `tests/`, probe scripts, walk and collision fixes in `scripts/district_3d.gd` | PR 380 merged first. Thread 5 also touches the district builder: this thread has priority |
+| 4 | **Bring Lantern Lake to life** | Stone skimming played on the lake itself, its polish list, and real crowd and water sounds in place of the made-up ones (CC0 only). Clears two polish-due issues (THE-232, THE-234) | Opus, medium | `scripts/minigames/`, `data/minigames/`, crowd audio | None |
 
-- Look and kit (1) block all squares. If the look slips, everything slips, so it is the thing to settle first and not keep reopening.
-- Lantern Market (2) is the proof for sizes, streaming and the district recipe. Until it passes, the other districts shouldn't start building.
-- Story scripting (3) blocks content for all districts, but not the geometry, so geometry and story can run side by side once each exists once.
-- The user's checkpoint (4) is the one decision that changes the plan's shape.
-- Build size and hosting (9) block everything after them, including the play-throughs. They need an early dry run, not a late one.
-- Everything after 9 is the user's time, which is the scarcest input and cannot be parallelised.
+### Wave 2: start as wave 1 threads finish
 
-## What to cut first if things run short
+| | Thread | Delivers | Model, effort | Owns | Depends on, could clash with |
+|---|---|---|---|---|---|
+| 5 | **Make the festival and finale a showpiece** | The three big moments (festival lights, visitors arriving, murk push) with proper camera moves, light, music and timing, the road lamps lighting up at the end, and the barrow race with a push animation, rivals and markers | Opus, medium; high if the first pass falls flat | `lines/cutscenes.txt`, cinematic scripts, barrow race | PR 380 and thread 2. The barrow clip is on the user's PC. Painted shots need RunPod credit |
+| 6 | **Fix the play session list** | Everything from the user's notes and the crash logs, must-fix first. One thread, reopened after each session (THE-169) | Opus, medium | Whatever the list names; it asks the owning thread first | The user has played |
+| 7 | **Build Tidesend in 3D** | Region 2 walkable end to end from its board plan, with its own look, villagers and gates, then a recipe for the next region | Opus, medium | `tidesend` data, hand and scene files | Thread 1's gate, so it stays out of the gift. Changes to the shared district builder go in as small separate merges |
+| 8 | **Start the general's boss fight** | The battle system finished off its handover list, then the general's three phases playable in the battle lab, with the helpers arriving in phase 2 | Opus, medium | `scripts/combat/`, `data/battle/`, `scenes/combat/` | None in the game itself. The user tries the current fight first if he can: nobody has judged it |
 
-In this order, stopping as soon as the list fits:
+### Wave 3: long jobs that carry on past Christmas
 
-1. The physical NES cartridge (the hidden controller button is the blow).
-2. Painted-interior doors beyond the ones the quests need; the remaining interiors can stay closed.
-3. Minigame spots beyond a few per district (THE-192 has twelve).
-4. Side quests and the barrow race; keep the main quest in each district.
-5. Music per district: fall back to fewer tracks shared across districts.
-6. Fewer 3D squares per district: the painted scenes on main fill the gaps (plan B, already agreed).
-7. Never cut: the fakeout, the trimmed Prologue, a finished "to be continued" card, the user's play-through, the test on Christine's device.
+| | Thread | Delivers | Model, effort | Owns | Depends on |
+|---|---|---|---|---|---|
+| 9 | **Build Tendwell in 3D** | Region 3, from thread 7's recipe | Opus, medium | `tendwell` files | Thread 7 |
+| 10 | **Move the bandstand games into the world** | Keep the band awake and the frog choir played at the real bandstand (`minigames-3d.md`) | Opus, medium | `scripts/minigames/` | Thread 4 |
+| 11 | **Build Lowmere and place the general** | Region 4 and the fight in its real place | Opus, medium | `lowmere` files | Threads 8 and 9 |
+| 12 | **Tidy the board** | Finished and dead issues closed or moved out of the Christmas milestone, PR 366 closed (its work went in with PR 367) | Sonnet, medium | Linear | Any time. Closing issues needs the user's yes on the list |
 
-## Biggest risks
+Run three or four at once. If something has to give, threads 1, 2, 3, 5 and 6 are Christmas; the rest can stop at any point.
 
-1. **District count.** Six districts and 69 scenes is far more than the one district proven so far. Mitigation: one recipe, small single-district threads, the shared scene builder, and plan B at the checkpoint. Watch for each district taking longer than Lantern Market did; that is the early signal to cut squares.
-2. **Story working in 3D squares.** Everything so far was written for painted screens with fixed cameras. Talk triggers, cutscenes, blockers and chokepoints may behave differently with a free camera. Mitigation: THE-197 is deliberately early and narrow; do not mass-produce quests until it passes.
-3. **Web build size, about 320 MB.** The slice build was 84 MB (`docs/recipes/delivery.md`); Wickwater's 3D models and 10 painted scenes plus interiors push it to roughly 320 MB. Risks: slow first load on Christine's connection, browser memory limits, and hosting caps (the artifact route splits files at 32 MiB). Mitigation: measure early; shrink textures and polycount (THE-185 is already on it); load districts on demand rather than all at once; strip anything `release.json` doesn't open. Decide the host before the build is large.
-4. **Prologue's 3D stretch.** The short boxed-in overworld (THE-172) is a new kind of scene, and the full overworld is post-Christmas. Mitigation: keep it deliberately tiny, one path to the chokepoint; if it is late, a painted or card transition replaces it.
-5. **Web performance of live 3D.** PC is the target and web is a bonus (DECISIONS 2026-12-18), but Christine plays in a browser. A frame-rate and memory check in the web build, not only the PC build, is needed before the play-through.
-6. **The user's judging time.** Checkpoint, play-throughs and fix list all need the user. Batch what needs his eyes into review packs (`docs/recipes/review-pack.md`) instead of one-off asks.
-7. **RunPod volume.** It is deleted if the balance lapses (THE-14); the interiors and any repaint depend on it.
+## Day by day
+- **Mon 21, night:** wave 1 runs. The user answers PR 380.
+- **Tue 22:** first play session, in thread 1's Windows build: the Prologue (THE-162), then as far into Wickwater as is fun. Threads 5 and 6 start; 7 and 8 as slots open.
+- **Wed 23:** full play from title to end card (THE-168). By the evening, new Christmas features stop, and thread 1 cuts a `christmas` branch. From then on only fixes go into it, while the long jobs keep merging to main.
+- **Thu 24:** fixes in the morning, nothing new after noon. Then the final build is played on Christine's machine (THE-170).
+- **Fri 25:** the user's yes, and she gets it (THE-171).
 
-## Not part of this plan
+## Hopping accounts
+One account at a time. The free reset on each must be used by 24 Dec, 23:59 Pacific, which is 07:59 on the 25th in London; double usage runs to 3 Jan, 4 pm Pacific. A reset is worth most when the account is nearly empty, so use it then. Launch-page terms, read 21 Dec.
+- Good places to hop: after wave 1 has merged, after the Tuesday fix list, and after the `christmas` branch is cut. Not in the middle of Thursday's final test.
+- Before a hop, say "swapping". Each thread pushes, merges what it can and finishes its baton (`docs/planning.md`, "Handover and wind-down").
+- On the next account, start with `/pickup`, then carry on from the first unfinished thread above. All three accounts need rules block v2026-12-21 pasted in.
 
-Battles, the full 3D overworld, minimap, side spots and later regions' content: "Post-Christmas: Battles + 3D overworld". Nothing there starts before Christmas work is done (DECISIONS 2026-12-18).
+## Only the user can do
+1. Answer PR 380, so threads 3 and 5 build on the real story.
+2. Play: once on Tuesday, all the way through on Wednesday, one list of notes each time.
+3. Look at the Forward+ picture sheet.
+4. Top up RunPod (THE-14) if the painted models should survive: $2.61 left at $0.01 an hour lasts until about 30 Dec, and painting anything shortens that.
+5. Try the build on Christine's machine early, ideally Tuesday. The board's target laptop, assumed here to be hers, probably has integrated graphics (THE-206), and every real frame rate so far is from the user's PC.
+
+## What to cut first
+1. Threads 7 to 12: none of them is in the gift.
+2. The barrow race's rivals and polish; the plain timed race works.
+3. Painted shots in the cinematics; the live 3D versions stay.
+4. Minigames that misbehave: take the creature out of `data/minigames/spots.json`.
+5. Never cut: the opening fakeout, the main quest to the murk push, the "to be continued" card, the user's own play-through, the test on Christine's machine.
+
+## Polish cap
+Four `polish-due` issues are open (THE-227, 232, 234, 236) and the cap is five. Thread 4 clears two and the user's look at the ground cover clears THE-227, so threads 7 and 8 fit without a waiver if those go first.
