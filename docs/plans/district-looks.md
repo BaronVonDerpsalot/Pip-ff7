@@ -1,4 +1,4 @@
-# District looks (THE-229)
+# District looks
 
 A proposal for the user to correct. The table lives in `scripts/district_look.gd`; the builder (`scripts/district_3d.gd`) reads it per chunk. Nothing new is loaded: every row is a colour, a pick from models already in the town, or one shared material, so draw calls stay where they were (a banner is two shared-material boxes, two per square).
 

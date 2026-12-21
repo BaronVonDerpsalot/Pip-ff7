@@ -1,6 +1,6 @@
 class_name DistrictLook
 extends RefCounted
-## The look of each Wickwater district (THE-229): a small table of colours and picks the 3D builder (district_3d.gd) reads
+## The look of each Wickwater district: a small table of colours and picks the 3D builder (district_3d.gd) reads
 ## while it builds a chunk, so the districts differ without any new meshes or extra draw calls. Everything here is a colour,
 ## a pick from models we already load, or one shared material. Lantern Market is the reference look (nothing changed).
 ## The words behind each row are in docs/plans/district-looks.md.
