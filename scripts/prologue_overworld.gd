@@ -78,12 +78,34 @@ func _ready() -> void:
 	add_child(_camera)
 	_pip.position = _on_ground(road_x(START_Z), START_Z)
 	_yaw = PI  # facing north, up the valley
+	var back := SaveGame.take_arrival(scene_file_path)
+	if not back.is_empty() and back["position"] is Vector3:  # a loaded save: where Pip stood
+		_pip.position = back["position"]
+		_yaw = float(back["heading"])
 	_pip.rotation.y = _yaw
 	_camera.position = _camera_target()
 	_aim_camera()
 	_firefly.position = _pip.position + Vector3(-0.8, 1.9, 0.4)
 	_play("pip_idle", 1.0)
 	_intro_beat.call_deferred()
+	if back.is_empty():
+		_autosave_arrival.call_deferred()
+
+
+## Where Pip stands, for SaveGame and the pause menu: {} while something else has him.
+func save_spot() -> Dictionary:
+	if _pip == null or _busy:
+		return {}
+	return {"position": _pip.position, "heading": _yaw}
+
+
+## Coming in from another scene autosaves, as on the painted screens.
+func _autosave_arrival() -> void:
+	if not ScreenChanger.busy or get_tree().current_scene != self:
+		return
+	await ScreenChanger.arrived
+	if is_inside_tree():
+		SaveGame.autosave(self)
 
 
 # --- the land --------------------------------------------------------------------------------------------------

@@ -162,8 +162,11 @@ func _ready() -> void:
 	_load_layout()
 	var args := OS.get_cmdline_user_args()
 	var start := start_spot
-	var back := MinigameLink.take_return(scene_file_path)
-	if not back.is_empty():
+	var back := SaveGame.take_arrival(scene_file_path)  # a loaded save
+	if back.is_empty():
+		back = MinigameLink.take_return(scene_file_path)
+		_autosave_due = true  # walked in (or back from a minigame): keep that; a load needn't save itself again
+	if not back.is_empty() and back["position"] is Vector3:
 		var bp: Vector3 = back["position"]
 		start = Vector2(bp.x, bp.z)
 	for a in args:
@@ -193,6 +196,9 @@ func _ready() -> void:
 	_build_environment()
 	_build_static_ground()
 	_build_pip(start)
+	if not back.is_empty() and back["position"] is Vector3:
+		_pip.position.y = _ground_y(start.x, start.y)
+		_pip.rotation.y = float(back.get("heading", 0.0))
 	if fairy_lights:
 		_fairy = FairyLights.new()
 		add_child(_fairy)
@@ -218,6 +224,45 @@ func _apply_light(name_: String) -> void:
 	super._apply_light(name_)
 	if _fairy != null:
 		_fairy.set_night(name_ in ["night", "dusk", "murk"])
+
+
+## Where Pip stands, for SaveGame (docs/recipes/saves.md): {} while a talk, a cutscene, a room or a way out has him, and for
+## the probes, so they never write over the player's saves.
+func save_spot() -> Dictionary:
+	if _pip == null or _story == null or _story.busy or _interior_open or _int_busy or _leaving or _starting or _auto:
+		return {}
+	return {"position": _pip.position, "heading": _pip.rotation.y}
+
+
+const AUTOSAVE_FREE := 1.0    ## seconds Pip must be free first, so a save never lands between two boxes
+const AUTOSAVE_GAP := 10.0    ## seconds between autosaves at the least
+var _autosave_due := false
+var _autosave_seen := -1
+var _autosave_free := 0.0
+var _autosave_wait := 0.0
+
+
+## Autosaves when Pip arrives and whenever the story has moved (a flag, a quest, a villager woken, an item), as soon as he is
+## free. Called with the time since the last call.
+func _autosave_tick(delta: float) -> void:
+	_autosave_wait -= delta
+	var now := hash([GameState.flags, GameState.npcs, GameState.inventory, GameState.pebbles])
+	if _autosave_seen != -1 and now != _autosave_seen:
+		_autosave_due = true
+	_autosave_seen = now
+	_autosave_free = 0.0 if save_spot().is_empty() or ScreenChanger.busy else _autosave_free + delta
+	if _autosave_due and _autosave_free >= AUTOSAVE_FREE and _autosave_wait <= 0.0 and get_tree().current_scene == self \
+			and _may_autosave():
+		_autosave_due = false
+		_autosave_wait = AUTOSAVE_GAP
+		SaveGame.autosave(self)
+
+
+## A run with flags is a probe or a screenshot run: it must not write over the player's autosave. The playthrough bot
+## (tools/playthrough_bot) keeps its own save folder.
+func _may_autosave() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return args.is_empty() or args.has("--bot")
 
 
 ## Back from a minigame (subclasses that test the round trip override this).
@@ -3102,6 +3147,7 @@ func _process(delta: float) -> void:
 		let_fart()
 	_stream_timer += delta
 	if _stream_timer > 0.2:
+		_autosave_tick(_stream_timer)
 		_stream_timer = 0.0
 		_sync_story_light()
 		_update_stream()
@@ -3110,7 +3156,8 @@ func _process(delta: float) -> void:
 		if not _interior_open and not _int_busy:
 			if debug_frozen or not _story.check_link():
 				_story.check_triggers(Vector2(_pip.position.x, _pip.position.z))
-	if not _interior_open and not _int_busy and _story.can_talk() and Input.is_action_just_pressed("talk") and not debug_frozen:
+	if not _interior_open and not _int_busy and _story.can_talk() and Input.is_action_just_pressed("talk") and not debug_frozen \
+			and PauseMenu.closed_frame != Engine.get_process_frames():
 		var ppm := Vector2(_pip.position.x, _pip.position.z)
 		var story_npc := _story_npc_near()
 		if story_npc != "":
