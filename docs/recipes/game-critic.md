@@ -1,0 +1,35 @@
+# Recipe: the game critic
+
+A standing reviewer that builds nothing. After each batch of fixes lands on main it goes through the fakeout, the Prologue and Wickwater, and ranks what falls flattest, with a fix for each. Any account can run it. The board issue "Standing game critic" holds the reviews, newest comment last, and the baton.
+
+## The run
+`tools/critic/critic.gd` plays the game through the real buttons in a throwaway copy, reads dialogue at a human pace, saves 960x540 stills and writes `log.tsv`. It changes nothing in the repo.
+
+1. Get Godot 4.7.2 and, for Forward+ in the cloud, `mesa-vulkan-drivers` (`godot.md`, "cloud threads can get Godot from GitHub" and "the cloud can run Forward+ in software"). Set `GODOT=<binary>` if it isn't at `/tmp/gd/`.
+2. `tools/critic/run.sh prep` copies the repo to `/tmp/critic/game` and imports it (about 4 minutes from clean).
+3. `tools/critic/run.sh fast <leg>` gives timings only. `RENDERER=forward_plus tools/critic/run.sh leg <leg>` adds pictures. Output: `/tmp/critic/out/<leg>[-fast]/`. `--max=<seconds>` caps the game time.
+
+| Leg | What it covers | State, 21 Dec |
+|---|---|---|
+| `opening` | Title, fakeout, 3D marsh bowl | Runs to the end, timings only so far |
+| `marsh` | The four painted marsh screens, the squirrel chase | Runs to the end with one skip (below). Pictures work |
+| `overworld` | The Prologue's 3D land to Wickwater's gate | Runs to the end, timings only so far |
+| `wickwater` | The main quest on foot, chapter by chapter | **Not proven.** Reached the first chapter and was walking when stopped; it is slow, so run it in the background. `--from=<chapter> --states=<out dir of a fast run> --to=<chapter>` does part of it |
+| `sights` | 13 main places, two stills each, 1.5 s apart | **Never run** |
+| `presses` | Each button: before, just after, a second after, and sounds started | **Never run** |
+
+`log.tsv` columns: game seconds, kind, detail. `DEAD` is 8 seconds or more with no new talk, bark, prompt or place. `SOUND` and `SILENCE` say what is playing, `STUCK` is where the player bot gave up, `NO_ANSWER` is Talk doing nothing.
+
+## The review
+1. Read the logs: dead stretches, silences, stuck spots, unanswered presses.
+2. Tile the stills into contact sheets (about 1,000 px wide). A Sonnet helper may flag plain faults across the bulk; the critic, on Opus, judges the sheets and the shortlisted moments, and does the ranking.
+3. Judge in the order of "What polish means here" in `docs/plans/christmas-plan.md`, by whether Christine would notice.
+4. Check each finding against the open board issues and that plan. If it is planned already, name the issue instead of raising it again.
+5. Post one comment on the critic issue, then the short version to the user: the top five in plain words with a fix each, what got better or worse since last time, then the full list.
+6. Say which findings were seen and which are guesses. Timing feel, music, jokes and pad feel are the user's to judge. Be blunt: the user knows AI is too kind to its own work.
+
+## Gotchas
+- 2026-12-21: `--fixed-fps 30` still runs physics at 60 a second, so a clock adding 1/30 per physics step runs double. The critic adds the step's own delta.
+- 2026-12-21: drawing is off between stills (`RenderingServer.render_loop_enabled`), which makes the software renderer bearable. Loading and pop-in seen here say nothing about the user's PC.
+- 2026-12-21: to check it on a new leg, run it alone: four at once starve Wickwater's loading.
+- 2026-12-21: the bot walks well-chosen routes without hesitating, so its dead stretches are the least a real player would have.

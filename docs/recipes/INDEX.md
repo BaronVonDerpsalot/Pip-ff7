@@ -24,6 +24,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
+| review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
