@@ -130,42 +130,50 @@ Seller: For you, three. For everyone else, four.
 Shopper: Last one?
 Seller: There is always one more. Don't ask where from.
 
-== template idler
+# Day patterns (THE-229): most villagers now stand in a knot, wait in a line at a stall or shop, or gather round the middle
+# of the square, and only a few mill about. `weight: n` makes a pattern n times as common. Verbs: queue (line at a stall
+# or shop window), huddle <a-b> (stand in a small group, seconds), gather <a-b> (a looser crowd round the middle).
+== template huddler
 who: any
+weight: 4
 steps:
+huddle 30-70
 walk_to roam
-wait 6-14
-walk_to near
-chat_with near smalltalk*
-wait 3-6
-walk_to roam
-wait 10-20
+huddle 25-60
 
 == template shopper
 who: any
+weight: 5
 steps:
-walk_to stall_any
-chat_with stall_any shop*
-wait 3-5
+queue
 walk_to roam
-wait 4-8
-walk_to stall_any
-wait 4-9
-say "Hm.|Just looking.|Maybe later."
+wait 3-6
+huddle 15-35
 walk_to roam_far
-wait 6-12
+wait 5-12
+queue
+
+== template gatherer
+who: any
+weight: 3
+steps:
+gather 25-55
+walk_to roam
+wait 3-8
+gather 20-45
+walk_to roam_far
+wait 4-10
 
 == template commuter
 who: any
+weight: 2
 home: rim
 delay: 2-30
 steps:
 leave_house
 walk_to roam
-wait 2-5
-walk_to center
-chat_with near gossip*
 wait 2-4
+queue
 walk_to rim
 wait 1-2
 stroll_home
@@ -173,30 +181,18 @@ wait 25-50
 
 == template gossip
 who: any
+weight: 2
 steps:
 walk_to near
 chat_with near gossip*
 wait 3-7
-walk_to roam
-walk_to near
-chat_with near smalltalk*
-wait 8-16
-
-== template pacer
-who: any
-steps:
-walk_to near
-wait 2-5
-walk_to near
-wait 2-5
-walk_to near
-say "Hm.|Where did I put it?|Nearly time."
-wait 3-6
+huddle 20-40
 walk_to roam
 wait 4-8
 
 == template sitter
 who: any
+weight: 2
 steps:
 walk_to roam_far
 wait 35-70
@@ -206,29 +202,30 @@ walk_to near
 say "Ah, that's better.|Lovely.|Mind your feet."
 wait 10-20
 
-== template window_shopper
-who: any
-steps:
-walk_to stall_any
-wait 6-10
-say "How much?|Hm. Hm.|Ooh."
-walk_to stall_any
-wait 4-8
-walk_to roam
-wait 8-14
-
 == template errand
 who: any
+weight: 2
 home: rim
 delay: 0-20
 steps:
 leave_house
-walk_to stall_any
-chat_with stall_any shop*
+queue
 walk_to rim
 say "Back in a bit.|Mustn't dawdle.|Forgot the other thing."
 stroll_home
 wait 30-60
+
+== template idler
+who: any
+weight: 1
+steps:
+walk_to roam
+wait 6-14
+walk_to near
+chat_with near smalltalk*
+wait 3-6
+walk_to roam
+wait 10-20
 
 # Organ Courtyard: named villagers walk out of a house at the rim and back in (THE-218, brainstorm)
 == routine dorrit_polishing

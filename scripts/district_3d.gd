@@ -128,6 +128,7 @@ var _auto_dir := Vector2.ZERO  # probes drive Pip with this instead of the input
 var _auto := false
 var _cam_follow := true
 var _leaving := false
+var _ambience: CrowdAmbience  # crowd murmur and market bustle that swell with the villagers near Pip (scripts/crowd_ambience.gd)
 var _routines: NpcRoutines  # villagers' daily routines (lines/routines.txt, docs/recipes/npc-routines.md)
 var _story: Story3D  # conversations, cutscenes and quests from the lines files (THE-197, docs/recipes/story-3d.md)
 ## Probes hold the streaming still (nothing loads or unloads by distance) while they build everything at once.
@@ -197,6 +198,9 @@ func _ready() -> void:
 	_story.setup(self)
 	_routines = NpcRoutines.new()
 	_routines.setup(self)
+	_ambience = CrowdAmbience.new()
+	add_child(_ambience)
+	_ambience.setup(self)
 	_build_hud()
 	_apply_light(_light_name)
 	_update_stream(true)
@@ -882,7 +886,12 @@ func _build_static_ground() -> void:
 		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## Pip, scaled as in the Market Square probe (1.15 m tall).
+## Pip's scale in the 3D districts: 0.26 made him 1.15 m, as tall as the villagers (1.15 to 1.3 m); 0.235 is 1.04 m, so
+## the villagers read a little bigger without touching their many sizes (THE-229).
+const PIP_SCALE := 0.235
+
+
+## Pip, scaled as in the Market Square probe (1.04 m tall).
 func _build_pip(at: Vector2) -> void:
 	_build_people_pip_only()
 	_pip.position = Vector3(at.x, 0, at.y)
@@ -916,11 +925,11 @@ func _build_people_pip_only() -> void:
 	for clip in _pip_anim.get_animation_list():
 		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_pip_anim.play("pip_idle")
-	_pip.scale = Vector3.ONE * 0.26
+	_pip.scale = Vector3.ONE * PIP_SCALE
 	_blob(Vector3.ZERO, 0.6)
 	var blob := get_child(get_child_count() - 1)
 	blob.reparent(_pip, false)
-	blob.scale = Vector3.ONE / 0.26
+	blob.scale = Vector3.ONE / PIP_SCALE
 
 
 func _build_hud() -> void:
@@ -1361,7 +1370,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 			var path: String = HOUSES[rng.randi() % HOUSES.size()]
 			var w := rng.randf_range(6.6, 8.6)
 			var kit := free_houses and _is_free_id(id)
-			steps.append(func() -> void: _house_glb(path, p, c, w, kit))
+			steps.append(func() -> void: _house_glb(path, p, c, w, kit, id))
 		# lamps on a ring just inside the houses
 		if sq.get("lamps", true):
 			var lamp_n := maxi(int(TAU * (r + 1.0) / 11.0), 3)
@@ -1428,7 +1437,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 					var w := rng.randf_range(6.0, 8.0)
 					var look: Vector2 = p - perp * side * 10.0
 					var kit := free_houses and _is_free_id(id)
-					steps.append(func() -> void: _house_glb(path, p, look, w, kit))
+					steps.append(func() -> void: _house_glb(path, p, look, w, kit, "st:" + id))
 				along += 9.0
 		var lamp_step := 14.0 if not lane else 22.0
 		var lamp_along := 7.0
@@ -1647,14 +1656,43 @@ func _pond(c: Vector2, r: float) -> void:
 	_blockers.append({"c": c, "r": r * 0.9})
 
 
-func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit := false) -> void:
+func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit := false, sq_id := "") -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y)) + HOUSE_YAW_OFFSET
 	if kit:
 		_kit_house(p, yaw, width)
 	else:
 		_piece(path, Vector3(p.x, 0, p.y), yaw, width, 0.0, Color(1.0, 0.97, 0.92), 0.04)
+		if SHOP_WINDOWS.has(path) and sq_id != "":
+			_shopkeeper(path, p, yaw, width, d.normalized(), sq_id)
 	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": 0.0})
+	_dressing_count += 1
+
+
+## Shop models with a wide window and a painted room behind it: where the keeper stands in the window, in the model's own
+## frame at 6.5 m wide (x along the front, y feet height, z from the middle toward the street, then the keeper's height).
+## Found by eye in scratch/villagers/shop_view.gd; the offsets scale with the house's width.
+const SHOP_WINDOWS := {
+	"res://assets/houses/wickwater/shop.glb": [0.42, 0.75, 2.4, 1.2],
+	"res://assets/town3d/shop.glb": [0.7, 1.0, 1.6, 1.2],
+}
+var _shop_n := 0
+
+
+## A keeper behind the shop window. Registered like a stallholder (a "stall" index of 100 and up, a spot in front), so
+## the villagers' lines (NpcRoutines `queue`) form at shops as they do at stalls.
+func _shopkeeper(path: String, p: Vector2, yaw: float, width: float, out: Vector2, sq_id: String) -> void:
+	var k: Array = SHOP_WINDOWS[path]
+	var sc := width / 6.5
+	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
+	var pos := Vector3(p.x, 0, p.y) + rot * Vector3(k[0] * sc, k[1] * sc, k[2] * sc)
+	var keeper := _frog(pos, yaw, k[3] * sc, 1 + _shop_n)
+	# the front: just outside the house's blocker box (an axis-aligned square), so a queue stands on open ground
+	var t := (width / 2.0 + 0.7) / maxf(absf(out.x), absf(out.y)) + 0.9
+	var front := p + out * t
+	_chunk_npc_list.append({"pos": pos, "bark": STALL_BARKS[_shop_n % STALL_BARKS.size()], "who": "shopkeeper", "story": "",
+			"stand": Vector3(front.x, 0, front.y), "node": keeper, "sq": sq_id, "stall": 100 + _shop_n})
+	_shop_n += 1
 	_dressing_count += 1
 
 
@@ -2794,6 +2832,7 @@ func _process(delta: float) -> void:
 	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
 			_interior_open or _int_busy or _story.busy or debug_frozen)
 	_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
+	_ambience.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
 	_update_barks()
 	_update_spots()
 	if _cam_follow:

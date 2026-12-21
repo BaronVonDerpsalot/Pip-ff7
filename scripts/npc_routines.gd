@@ -15,6 +15,9 @@ const STUCK_S := 5.0            ## seconds without getting closer before the wat
 const CHAT_LINE_S := 2.4
 const FACE_PIP_R := 5.0         ## a story person nearer than this to Pip stops and faces him
 const BUBBLES := 4
+const QUEUE_MAX := 5            ## villagers in one line (the one being served counts); a sixth walks on
+const QUEUE_GAP := 0.95         ## metres between people in a line
+const QUEUE_PATIENCE := 45.0    ## seconds in a line before giving up (not counting the turn at the front)
 const FAR_R := 20.0             ## beyond this from Pip a villager is stepped every third tick
 ## Spot names that are worked out when the step starts (a fresh free point each day), so no spots table is needed.
 const DYNAMIC_SPOTS := ["roam", "roam_far", "near", "center", "rim", "stall_any"]
@@ -44,6 +47,8 @@ var _pip_seen := Vector2(1.0e7, 1.0e7)
 var _circles := PackedFloat32Array()   # fixed round blockers: x, z, r squared
 var _boxes: Array = []                  # fixed boxes: x, z, half width, half depth, yaw, reach squared
 var _acc := 0.0
+var _queues: Dictionary = {}       # "square|stall" -> {"keeper", "front", "dir", "line": Array of states, first is being served}
+var _groups: Array[Dictionary] = []   # standing groups: {"sq", "pos", "cap", "r", "members": Array of states}
 var _bubbles: Array[Label3D] = []
 var _rng := RandomNumberGenerator.new()
 
@@ -114,7 +119,8 @@ func setup(host_: Node3D) -> void:
 	for r: Dictionary in d["routines"]:
 		defs.append(r)
 	for tm: Dictionary in d["templates"]:
-		templates.append(tm)
+		for k in maxi(1, int(tm.get("weight", "1"))):   # `weight: n` hands the pattern to n times as many villagers
+			templates.append(tm)
 
 
 ## Called every frame by the district. `busy` is true while a conversation or cutscene holds the scene.
@@ -186,6 +192,7 @@ func _bind() -> void:
 		var sn: Variant = states[i]["node"]
 		if not is_instance_valid(sn) or not alive.has((sn as Node).get_instance_id()):
 			_drop_bubble_for(states[i])
+			_leave_attraction(states[i])
 			_free_marker(states[i])
 			states[i]["def"]["_bound"] = false
 			states.remove_at(i)
@@ -209,6 +216,7 @@ func _rebuild_near() -> void:
 		if s["pos"].distance_to(pip) < active_r + 5.0 or s["phase"] == "chat" or pip.x > 1.0e6:
 			keep.append(s)
 		else:
+			_leave_attraction(s)   # frozen far away: do not hold up a line or a group
 			var m := s.get("marker") as Node3D
 			if m != null:
 				m.visible = false
@@ -507,6 +515,10 @@ func _step(s: Dictionary, dt: float, pip: Vector2, busy: bool) -> void:
 					_idle(s, false)
 				else:
 					_next(s)
+		"queue":
+			_queue_step(s, dt)
+		"group":
+			_group_step(s, dt)
 		"chat_go":
 			_chat_go(s, dt)
 		"chat":
@@ -590,6 +602,10 @@ func _begin(s: Dictionary) -> void:
 			s["phase"] = "say"
 			var alts := " ".join(st.slice(1)).trim_prefix("\"").trim_suffix("\"").split("|")
 			_grab_bubble(s, alts[_rng.randi() % alts.size()])
+		"queue":
+			_begin_queue(s)
+		"huddle", "gather":
+			_begin_group(s, verb, st)
 		"chat_with":
 			s["phase"] = "chat_go"
 			s["t"] = 16.0
@@ -600,6 +616,206 @@ func _begin(s: Dictionary) -> void:
 			errors.append("routine %s: unknown step %s" % [s["def"]["id"], verb])
 			_next(s)
 			return
+
+
+# --- Lines at stalls and shops, and standing groups (THE-229) --------------------------------------------------------
+# A villager who `queue`s walks to a stall or shop front, joins the back of its line (up to QUEUE_MAX), shuffles forward as
+# the line moves, is served for a few seconds and goes. `huddle` stands with two to four others in a small knot and
+# `gather` joins a looser crowd round the middle of the square; each stays a while and leaves. Group and line slots
+# are checked for open ground, so nobody is sent into a wall.
+
+## Everything with a keeper in this square: stalls and shop windows. {"key", "keeper", "front", "idx"}.
+func _attractions(sq: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for n: Dictionary in host.get("_active_npcs"):
+		if n.get("sq", "") == sq and n.has("stall") and n.has("stand") and String(n.get("story", "")) == "":
+			var st: Vector3 = n["stand"]
+			var kp: Vector3 = n["pos"]
+			out.append({"key": "%s|%d" % [sq, int(n["stall"])], "keeper": Vector2(kp.x, kp.z), "front": Vector2(st.x, st.z), "idx": int(n["stall"])})
+	return out
+
+
+func _begin_queue(s: Dictionary) -> void:
+	var sq := String(s["def"]["square"])
+	var best: Dictionary = {}
+	var best_w := -1.0
+	for a: Dictionary in _attractions(sq):
+		var q: Dictionary = _queues.get(a["key"], {})
+		var line: Array = q.get("line", [])
+		if line.size() >= QUEUE_MAX or not free_at(a["front"]) or not _clear_line(s["pos"], a["front"]):
+			continue
+		var w := (1.0 + 1.5 * line.size()) * _rng.randf_range(0.6, 1.4)   # a crowd draws a crowd
+		if w > best_w:
+			best_w = w
+			best = a
+	if best.is_empty():
+		_next(s)   # every line is long or out of reach: carry on with the day
+		return
+	var q2: Dictionary = _queues.get(best["key"], {})
+	if q2.is_empty():
+		q2 = {"keeper": best["keeper"], "front": best["front"], "dir": (best["front"] - best["keeper"]).normalized(), "line": []}
+		_queues[best["key"]] = q2
+	(q2["line"] as Array).append(s)
+	s["q"] = q2
+	s["qi"] = -1
+	s["t"] = QUEUE_PATIENCE
+	s["serve"] = -1.0
+	s["phase"] = "queue"
+
+
+func _queue_slot(q: Dictionary, i: int) -> Vector2:
+	var dir: Vector2 = q["dir"]
+	var perp := Vector2(-dir.y, dir.x)
+	var p: Vector2 = q["front"] + dir * QUEUE_GAP * float(i) + perp * 0.22 * sin(float(i) * 2.3)
+	if not free_at(p):
+		for off in [0.7, -0.7, 1.4, -1.4]:
+			var alt: Vector2 = p + perp * float(off)
+			if free_at(alt):
+				return alt
+	return p
+
+
+func _queue_step(s: Dictionary, dt: float) -> void:
+	var q: Dictionary = s.get("q", {})
+	var line: Array = q.get("line", [])
+	var i := line.find(s)
+	if i < 0:
+		_end_queue(s)
+		return
+	var slot := _queue_slot(q, i)
+	if s["qi"] != i:
+		s["qi"] = i
+		s["best"] = INF
+		s["prog"] = 0.0
+	if s["pos"].distance_to(slot) > 0.3 and s["serve"] < 0.0:
+		_walk(s, slot, WALK * s["pace"], dt)
+		if s["prog"] > 2.5:
+			_end_queue(s)   # a prop in the way: not stuck, just give up on this line
+		return
+	_idle(s, true)
+	_face(s, q["keeper"], dt)
+	if i > 0:
+		s["t"] -= dt
+		if s["t"] <= 0.0:
+			_end_queue(s)
+		return
+	if s["serve"] < 0.0:
+		s["serve"] = _rng.randf_range(4.0, 8.0)
+		stats["served"] = stats.get("served", 0) + 1
+		_grab_bubble(s, ["Two of those, please.", "How much for these?", "The usual, please.", "Is it fresh?", "One of each!"][_rng.randi() % 5])
+	s["serve"] -= dt
+	if s["serve"] < 2.5:
+		_release_bubble(s)
+	if s["serve"] <= 0.0:
+		_end_queue(s)
+
+
+func _end_queue(s: Dictionary) -> void:
+	_leave_attraction(s)
+	_release_bubble(s)
+	s["serve"] = -1.0
+	_next(s)
+
+
+func _begin_group(s: Dictionary, verb: String, st: Array) -> void:
+	var sq := String(s["def"]["square"])
+	var cap := 4 if verb == "huddle" else 8
+	var g: Dictionary = {}
+	var best := 14.0
+	for o: Dictionary in _groups:
+		if o["sq"] == sq and o["kind"] == verb and (o["members"] as Array).size() < o["cap"]:
+			var d: float = (o["pos"] as Vector2).distance_to(s["pos"])
+			if d < best:
+				best = d
+				g = o
+	if g.is_empty() or (verb == "huddle" and _rng.randf() < 0.15):
+		var at := Vector2.INF
+		if verb == "gather":
+			var sqd: Dictionary = (host.get("squares") as Dictionary).get(sq, {})
+			at = sqd["c"] if not sqd.is_empty() else _dynamic_spot(s, "roam")
+		else:
+			at = _dynamic_spot(s, "roam" if _rng.randf() < 0.7 else "near")
+		if at == Vector2.INF:
+			_next(s)
+			return
+		g = {"sq": sq, "kind": verb, "pos": at, "cap": cap, "members": []}
+		_groups.append(g)
+	var slot := _group_slot(s, g)
+	if slot == Vector2.INF:
+		_next(s)   # no room round them: skip
+		return
+	(g["members"] as Array).append(s)
+	stats["group_max"] = maxi(stats.get("group_max", 0), (g["members"] as Array).size())
+	var dw := String(st[1]) if st.size() > 1 else "20-40"
+	var parts := dw.split("-")
+	s["g"] = g
+	s["goal"] = slot
+	s["dwell"] = _rng.randf_range(float(parts[0]), float(parts[parts.size() - 1]))
+	s["t"] = 0.0
+	s["gsay"] = _rng.randf_range(4.0, 12.0)
+	s["best"] = INF
+	s["prog"] = 0.0
+	s["phase"] = "group"
+
+
+## An open spot round the group's middle for the next member (their place is the order they came, spread round the ring).
+func _group_slot(s: Dictionary, g: Dictionary) -> Vector2:
+	var members: Array = g["members"]
+	var k := members.size()
+	var at: Vector2 = g["pos"]
+	var base_r := 1.0 if g["kind"] == "huddle" else 2.4
+	for tries in 10:
+		var ang := (float(k) + 0.37 * float(tries)) * 2.4 + float(absi(hash(g["pos"])) % 7)
+		var rr := base_r + 0.35 * float(k / 4) + 0.25 * float(tries / 3)
+		var p := at + Vector2.from_angle(ang) * rr
+		if free_at(p) and _clear_line(s["pos"], p):
+			return p
+	return Vector2.INF
+
+
+func _group_step(s: Dictionary, dt: float) -> void:
+	var g: Dictionary = s.get("g", {})
+	if g.is_empty() or not (g["members"] as Array).has(s):
+		_end_group(s)
+		return
+	var slot: Vector2 = s["goal"]
+	if s["pos"].distance_to(slot) > 0.3 and s["t"] <= 0.0:
+		_walk(s, slot, WALK * s["pace"], dt)
+		if s["prog"] > 2.5:
+			_end_group(s)
+		return
+	_idle(s, true)
+	_face(s, g["pos"], dt)
+	s["t"] += dt
+	if g["kind"] == "huddle" and (g["members"] as Array).size() > 1:
+		s["gsay"] -= dt
+		if s["gsay"] <= 0.0:
+			s["gsay"] = _rng.randf_range(9.0, 18.0)
+			_grab_bubble(s, ["Mm-hm.", "Is that so?", "Did you hear?", "Ha!", "Never!", "Well, I never."][_rng.randi() % 6])
+		elif s["gsay"] < 6.9 and s["bubble"] >= 0 and s["gsay"] > 5.0:
+			_release_bubble(s)
+	if s["t"] >= s["dwell"]:
+		_end_group(s)
+
+
+func _end_group(s: Dictionary) -> void:
+	_leave_attraction(s)
+	_release_bubble(s)
+	_next(s)
+
+
+## Takes the villager out of any line or group (done, gave up, or frozen far from Pip).
+func _leave_attraction(s: Dictionary) -> void:
+	var q: Dictionary = s.get("q", {})
+	if not q.is_empty():
+		(q["line"] as Array).erase(s)
+		s.erase("q")
+	var g: Dictionary = s.get("g", {})
+	if not g.is_empty():
+		(g["members"] as Array).erase(s)
+		if (g["members"] as Array).is_empty():
+			_groups.erase(g)
+		s.erase("g")
 
 
 # --- Walking ---------------------------------------------------------------------------------------------------------
