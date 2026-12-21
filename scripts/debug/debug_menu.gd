@@ -704,6 +704,18 @@ func _look3d_rows() -> Array[Dictionary]:
 	if env == null:
 		return rows
 	rows.append_array(_quality_rows())
+	rows.append(_header("Your saved look"))
+	rows.append(_button("Save these values as my default look", "Keeps the fog, colour, tone mapping, glow, ambient, sun, shadow distance, field of view, FXAA and atmosphere settings below, and applies them every time a 3D town loads (user://look3d.cfg).", func() -> void:
+		var atmo_node: Node = null
+		for n in scene.get_children():
+			if n is Look3DAtmosphere:
+				atmo_node = n
+				break
+		LookSaved.save(env, _first_of("DirectionalLight3D") as DirectionalLight3D, _first_of("Camera3D") as Camera3D, get_viewport(), atmo_node)
+		_hint.text = "Saved. These values load by themselves from now on."))
+	rows.append(_button("Forget my saved look", "Deletes the saved look, so the game's own values load again next time.", func() -> void:
+		LookSaved.forget()
+		_hint.text = "Saved look deleted."))
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()

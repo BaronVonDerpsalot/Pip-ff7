@@ -115,6 +115,7 @@ static func register(viewport: Viewport, env: Environment, sun: DirectionalLight
 	_cam = cam
 	_base = {}
 	apply()
+	LookSaved.apply(env, sun, cam, viewport)   # the look saved from the debug menu's 3D look page wins over the tier
 
 
 ## Changes the tier now (the debug menu), keeps it for next time and applies it to the registered scene.
