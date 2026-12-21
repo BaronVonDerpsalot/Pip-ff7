@@ -3,6 +3,8 @@ extends "res://scripts/wickwater_3d.gd"
 ## by side (THE-240, docs/recipes/renderer.md). Run it once per renderer:
 ##   godot --rendering-method forward_plus --resolution 960x540 res://tools/look_probe/probe.tscn -- --nocap --out=<dir> [--views=a,b]
 ## `--set=name=value` sets an Environment property (e.g. adjustment_saturation) after the scene is built, to try a grade.
+## `--no-msaa` turns edge smoothing off: the cloud's software Vulkan reads an empty depth texture with it on, which paints the
+## whole picture with haze. A real card doesn't (checked on the user's PC with tools/depth_msaa_check).
 ## `--plain` leaves the sky and other atmosphere parts to the scene's flags. It uses this machine's saved look, if any.
 
 ## name: [x, z, yaw the camera looks along (degrees, 0 = north / -z), pitch, light]
@@ -12,6 +14,7 @@ const VIEWS := {
 	"join": [0.0, 170.0, 180.0, 30.0, "day"],
 	"join2": [235.0, 252.0, 180.0, 30.0, "day"],
 	"lake": [397.98, -21.9, 85.0, 14.0, "day"],
+	"lake_dusk": [397.98, -21.9, 85.0, 14.0, "dusk"],
 	"golden": [0.0, 14.0, 0.0, 16.0, "golden"],
 	"dusk": [0.0, 14.0, 0.0, 16.0, "dusk"],
 	"night": [0.0, 14.0, 0.0, 16.0, "night"],
@@ -51,6 +54,8 @@ func _look_shots() -> void:
 		get_viewport().disable_3d = false
 		_cam.position = Vector3.ZERO
 		_cam_focus = Vector3.INF
+		if OS.get_cmdline_user_args().has("--no-msaa"):
+			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--set="):
 				var kv := a.trim_prefix("--set=").split("=")

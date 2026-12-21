@@ -1,7 +1,7 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, specular_schlick_ggx, cull_back;
+render_mode specular_schlick_ggx, cull_back;
 // The big lake (THE-234): one flat plane, two-tone water with slow ripples, sun glints and a sky-ish
-// sheen at a low angle. No depth texture, so it stays cheap on the weak card; the shore is the ground meeting it.
+// sheen at a low angle. Opaque, so the distance haze reaches it (see FOG_PRIORITY in look3d_atmosphere.gd). No depth texture, so it stays cheap on the weak card; the shore is the ground meeting it.
 
 uniform vec3 deep : source_color = vec3(0.10, 0.34, 0.45);
 uniform vec3 shallow : source_color = vec3(0.32, 0.64, 0.64);
@@ -37,5 +37,4 @@ void fragment() {
 	EMISSION = vec3(glint) * 0.6;
 	ROUGHNESS = 0.1;
 	SPECULAR = 0.8;
-	ALPHA = 0.93;
 }
