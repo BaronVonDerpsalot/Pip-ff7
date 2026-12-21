@@ -49,13 +49,13 @@ Standing rule for every account (A, B and C), DECISIONS 2026-12-18. When a sessi
 
 **Line format** (one line, appended at the bottom of `docs/devlog/moments.md`, under the newest date heading):
 
-`- YYYY-MM-DD [A] <one deadpan sentence, flat, no blame, no owner names; say "the user"> (<cost or fix, optional>) — <THE-n or PR #n>`
+`- YYYY-MM-DD [hsm] <one deadpan sentence, flat, no blame, no owner names; say "the user"> (<cost or fix, optional>) — <THE-n or PR #n>`
 
-- `[A]` is this account's letter (A, B or C), the same letter as in claims and batons. A mistake made by a Claude is fine to log; deadpan means stating it as if it were weather.
+- `[hsm]` is this account's nickname, the same as in claims and batons; older lines carry its letter. A mistake made by a Claude is fine to log; deadpan means stating it as if it were weather.
 - The last item is the issue or PR it happened on (`THE-12`, `#271`), or `—` if none.
 - Pull first, append, push; if the push is rejected, pull and append again. Never rewrite another account's lines.
 
-**THE-179 comment:** post the same line as a short Linear comment on THE-179, in the shape `Moment: <the line without the date>` signed `— <agent>, <letter>`. The comment is the cross-account signal; the file is the record. If the comment can't be posted, the file line still goes in.
+**THE-179 comment:** post the same line as a short Linear comment on THE-179, in the shape `Moment: <the line without the date>` signed `— <agent>, <nickname>`. The comment is the cross-account signal; the file is the record. If the comment can't be posted, the file line still goes in.
 
 ### Where work runs
 - When the user is at the PC, Pip work runs there, in the `Pip-ff7` folder (setup: `ONBOARDING.md`, "Where threads run"). That needs his approval each time, so if the PC folder isn't reachable, work in the cloud and say so in one line.
@@ -72,7 +72,7 @@ Standing rule for every account (A, B and C), DECISIONS 2026-12-18. When a sessi
 ### Reporting
 - When several jobs run, hold their results and send one grouped summary: Needs you, Done, Failed, Still working.
 - While the user is away, hold everything for that summary. Anything that needs him goes out at once.
-- When a batch of jobs from another account finishes (its PRs land), report back to that account through a Handoff issue labelled `For <its letter>`: per job the PR, what was checked, any surprises, and a request for more small repo-only jobs if it has quota. The user pastes at most "Pick up THE-n" across. (This replaces the 17 Dec habit of a paste-ready code block.)
+- When a batch of jobs from another account finishes (its PRs land), report back to that account through a Handoff issue with its `For …` label: per job the PR, what was checked, any surprises, and a request for more small repo-only jobs if it has quota. The user pastes at most "Pick up THE-n" across. (This replaces the 17 Dec habit of a paste-ready code block.)
 
 ## Handover and wind-down
 Quota can end a session mid-step, so a handover is written as you go, not only at the end.
@@ -83,11 +83,16 @@ Quota can end a session mid-step, so a handover is written as you go, not only a
 - **Roll-up:** the coordinator then asks each working thread for its baton, writes one itself for any thread that has stopped (from the thread's messages), and posts one status update on the Linear project "Pip FF7": what's in play, what each thread achieved, where it stopped and what it was after, every decision card the user hasn't answered (those are visible only in the account that posted them), running pods and money spent. `/pickup` reads the newest roll-up first.
 - Decisions the user makes in chat are logged in the same turn (`DECISIONS.md`); the baton's "the user decided" field catches any that slipped.
 
+## Which account am I
+The three accounts are **m35**, **wgv** and **hsm**. Claims, batons and sign-offs carry the nickname, e.g. `— Code, wgv`, so the user knows which app to open.
+- **Find yours:** look at the display name shown on the user's messages, or on the account. Leave out the owner's names; what's left, in lower case, is the nickname.
+- **If the name doesn't show one of the three:** check this account's memory, then ask the user once and save the answer to memory. Never guess, because a wrong nickname sends him to the wrong app.
+- **Letters:** until 2026-12-21 the accounts signed with letters. A is m35, B is wgv, C is hsm. Older notes keep them, and so do the Linear Handoff labels.
+
 ## Asking another account
 Accounts don't share chats, so they talk through Linear, never pasted prompts.
-- The letters and the user's nicknames for them: **A is m35, B is wgv, C is hsm**. Sign-offs and batons carry both, e.g. `— Code, B (wgv)`, so the user knows which app to open.
-- Open (or comment on) an issue with the label `For <letter>` from the Handoff group, Owner Planning, saying exactly what's wanted and where the answer should go. Long answers become a merged doc; the issue links it.
-- The receiving account finds it in `/pickup`, does it, comments the result and swaps the label to the asker's letter if a reply is needed, or closes it.
+- Open (or comment on) an issue with the other account's label from the Handoff group (`For A` is m35, `For B` is wgv, `For C` is hsm), Owner Planning, saying exactly what's wanted and where the answer should go. Long answers become a merged doc; the issue links it.
+- The receiving account finds it in `/pickup`, does it, comments the result and swaps the label to the asker's if a reply is needed, or closes it.
 - First check whether the repo already answers the question: most of 17 Dec's questions would have been answered by batons and merged handover notes.
 
 ### Review packs
@@ -110,17 +115,18 @@ Accounts don't share chats, so they talk through Linear, never pasted prompts.
 - To see art: if his Pip FF7 folder is linked, look there first. Otherwise ask him to attach it; Drive images can't be seen.
 
 ## The instructions
-Every account carries exactly the block below, plus one local line (below it) with the owner's names and that account's letter, and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
+Every account carries exactly the block below plus one names line (described under it), the same text on all of them, and no project files (the GitHub sync goes stale; the clone replaces it). Anything else in an account's instructions is in the wrong place: say so.
 
-To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into every account. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
+To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and give him the whole block, names line included, in chat to paste into every account. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-21. Every one of the user's accounts carries exactly this text, plus one local line about names and this account's letter (A, B or C).
+Pip FF7 rules v2026-12-21b. Every one of the user's accounts carries exactly this text, names line at the end included.
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
 Even before you read the repo:
-- The owner's names (see the local line) are fine in content, such as the board, docs, in-jokes and in-game text, but never in anything GitHub acts on: commits and their sign-offs, comment sign-offs, PR titles and bodies, branch names. Say "the user" there.
+- The owner's names (see the last line) are fine in content, such as the board, docs, in-jokes and in-game text, but never in anything GitHub acts on: commits and their sign-offs, comment sign-offs, PR titles and bodies, branch names. Say "the user" there.
+- Which account this is: the display name on the user's messages, without the owner's names, gives its nickname (m35, wgv or hsm). Sign claims, batons and comments with it. If it doesn't show, check memory, then ask the user once and remember it; never guess.
 - Models: Opus-first, until the user says otherwise. Name your model and effort pick every time. Opus 5.6 at medium effort for anything that warrants it and a good share of what is debatable (3D layout and look, design, story, first builds, tricky debugging, long unattended jobs); Sonnet 5.6 at medium for plainly routine work with a recipe; Haiku for quick read-only lookups. High effort only where medium has fallen short; Opus max only for high-stakes work. Save mode (Sonnet by default) only when the user asks for it. The user's own words win.
 - Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
@@ -130,4 +136,4 @@ Even before you read the repo:
 - Keeping this current: when a standing rule clearly comes from something the user said, add it to docs/planning.md (and to this block if it must apply before the repo is read, bumping the version), with a DECISIONS line quoting him, and tell him in one line, including "paste into every account" if this block changed. Only tighten or clarify; never loosen a limit or drop a rule without his yes. If planning.md's version is newer than this, say so.
 ```
 
-The local line names the owner's names, so it lives only in each account's instructions, never in the repo. It says what the names are, that they are fine in content but kept out of anything GitHub acts on (commits, sign-offs, PRs, branch names) because they caused GitHub permission refusals, and which letter this account is (A, B or C), for claims, batons and Handoff labels.
+The names line is the block's last line, added when pasting. It says what the owner's names are, so it lives only in the accounts' instructions, never in the repo, which is public. It also says they are fine in content but kept out of anything GitHub acts on (commits, sign-offs, PRs, branch names), because they caused GitHub permission refusals. It is the same on every account.
