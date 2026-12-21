@@ -42,7 +42,7 @@ written.
   bully, someone making him small), the dryness goes and she's ready to throw down. Short, hot, and over quickly.
 - **Never:** counts or rations anything; bristles when others do (canon grudge). Never self-pitying about the whip.
   Never takes him back.
-- **Babble:** none yet.
+- **Babble:** firefly. Pip stays silent (DECISIONS 2026-12-21).
 
 ## Mistle
 - **Who (canon, `the_worried_fairy`):** a marsh fairy the size of one of Pip's ears, damp wings that never dry, glow
