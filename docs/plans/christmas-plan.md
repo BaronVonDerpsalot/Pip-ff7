@@ -4,8 +4,16 @@ The run from the evening of 21 Dec to 25 Dec 2026. Order, threads and stop point
 
 **Done when:** the user has played the Prologue and all of Wickwater start to end on the pad, in the Windows build, and said yes; then Christine gets it on 25 Dec (DECISIONS 2026-12-18 and 2026-12-21).
 
+**The goal, in the user's words (21 Dec):** "I really want to get this thing published as fakeout, prologue and ch1. If we have time after that, then we'll keep going. Big thing is, I'm looking for polish." Chapter 1 is Wickwater. So polish on those three comes before any new content, and the later regions wait.
+
+**What polish means here.** Judge every change by whether Christine would notice it in play, in this order:
+1. Nothing breaks the spell: no stuck spots, missing models, debug labels, placeholder words or sudden silence.
+2. The big moments land: the fakeout, first sight of Wickwater, the festival, the murk push, the end card.
+3. The world feels alive between them: light, movement, sound, villagers with something to say.
+4. Every press feels good: walking, talking, farting, menus, minigames.
+
 ## Where the game stands (checked on main, 21 Dec)
-- Wickwater's six districts are joined and walkable, and its main quests run from arrival to the murk push. The story probe passes in full (554 checks) and all six story chapters are in order. PR 380 adds the letter and the reasons that link the quests.
+- Wickwater's six districts are joined and walkable, and its main quests run from arrival to the murk push. The story probe passes in full (554 checks) and all six story chapters are in order. PR 380 (merged) adds the letter and the reasons that link the quests.
 - **The Windows build has no villagers in it.** Both export presets leave out `assets/creatures/*`, a rule from when no screen used them. In the exported game 27 creature and prop files are missing, among them Mistle, Fennick, Firefly, the frogs and the sleeping Organ, and one story run logs 6,400 script errors. The story probe still says PASS there, so nothing has flagged it.
 - **The game the user plays is not the game that gets built.** His local copy runs on Forward+; main still says Compatibility. Colours, shaders and the frame rates measured on 21 Dec are all from Forward+.
 - The release settings are still the building ones: every region open, debug keys on. The packed game is 737 MB, and `assets/screens/`, mostly old painted screens, is 409 MB of the source.
@@ -23,30 +31,36 @@ Opus and Sonnet mean 5.6. "Owns" is what no other thread edits while this one ru
 | 3 | **Hunt bugs with automatic playthroughs** | A player bot that walks the real route from the title to the end card, with no jumping between spots, saves and loads at each chapter, and reports stuck spots, script errors and dead ends. Fixes what it finds | Opus, medium | `tests/`, probe scripts, walk and collision fixes in `scripts/district_3d.gd` | PR 380 merged first. The steep slope at (17, 136) by Organ Courtyard already has its own thread, so leave that one alone. Thread 5 also touches the district builder: this thread has priority |
 | 4 | **Bring Lantern Lake to life** (skimming on the shore already started) | Stone skimming played on the lake itself, its polish list, and real crowd and water sounds in place of the made-up ones (CC0 only). Clears two polish-due issues (THE-232, THE-234) | Opus, medium | `scripts/minigames/`, `data/minigames/`, crowd audio | None |
 
-### Wave 2: start as wave 1 threads finish
+### Also running since the evening of 21 Dec
 
 | | Thread | Delivers | Model, effort | Owns | Depends on, could clash with |
 |---|---|---|---|---|---|
-| 5 | **Make the festival and finale a showpiece** | The three big moments (festival lights, visitors arriving, murk push) with proper camera moves, light, music and timing, the road lamps lighting up at the end, and the barrow race's rivals and markers | Opus, medium; high if the first pass falls flat | `lines/cutscenes.txt`, cinematic scripts, barrow race | PR 380 and thread 2. The barrow push animation already has its own thread; build on it once it is in main. Painted shots need RunPod credit |
-| 6 | **Fix the play session list** | Everything from the user's notes and the crash logs, must-fix first. One thread, reopened after each session (THE-169) | Opus, medium | Whatever the list names; it asks the owning thread first | The user has played |
-| 7 | **Build Tidesend in 3D** | Region 2 walkable end to end from its board plan, with its own look, villagers and gates, then a recipe for the next region | Opus, medium | `tidesend` data, hand and scene files | Thread 1's gate, so it stays out of the gift. Changes to the shared district builder go in as small separate merges |
-| 8 | **Start the general's boss fight** | The battle system finished off its handover list, then the general's three phases playable in the battle lab, with the helpers arriving in phase 2 | Opus, medium | `scripts/combat/`, `data/battle/`, `scenes/combat/` | None in the game itself. The user tries the current fight first if he can: nobody has judged it |
+| 5 | **Polish the fakeout and prologue** | The first minutes, from the fake old game to Wickwater's gate, at gift quality | Opus, medium | `scripts/fakeout/`, the marsh and Prologue overworld scenes, `lines/prologue_map.txt` | Thread 2 sets the look; use its result, don't retune shared shaders here |
 
-### Wave 3: long jobs that carry on past Christmas
+### Wave 2: Wickwater polish, as wave 1 threads finish
 
-| | Thread | Delivers | Model, effort | Owns | Depends on |
+| | Thread | Delivers | Model, effort | Owns | Depends on, could clash with |
 |---|---|---|---|---|---|
-| 9 | **Build Tendwell in 3D** | Region 3, from thread 7's recipe | Opus, medium | `tendwell` files | Thread 7 |
-| 10 | **Move the bandstand games into the world** | Keep the band awake and the frog choir played at the real bandstand (`minigames-3d.md`) | Opus, medium | `scripts/minigames/` | Thread 4 |
-| 11 | **Build Lowmere and place the general** | Region 4 and the fight in its real place | Opus, medium | `lowmere` files | Threads 8 and 9 |
-| 12 | **Tidy the board** | Finished and dead issues closed or moved out of the Christmas milestone | Sonnet, medium | Linear | Any time. Closing issues needs the user's yes on the list |
+| 6 | **Make the festival and finale a showpiece** | The three big moments (festival lights, visitors arriving, murk push) with proper camera moves, light, music and timing, the road lamps lighting up at the end, and the barrow race's rivals and markers | Opus, medium; high if the first pass falls flat | `lines/cutscenes.txt`, cinematic scripts, barrow race | Thread 2. The barrow push animation has its own thread; build on it once it is in main. Painted shots need RunPod credit |
+| 7 | **Make Wickwater amaze at first sight** | A staged reveal as Pip comes through the gate, one memorable sight in each of the six districts, and small life in between (lanterns, steam, water, creatures busy with something) | Opus, medium | `tools/district3d/wickwater_hand.json`, `data/districts/`, district dressing | Threads 2 and 3. Keeps within the frame rates in `quality-presets.md`. Start with one district, show the user, then do the rest |
+| 8 | **Make every press feel good** | One pass over what Christine touches: talking, menus, quest messages, map, saving, fart and footstep sounds, music fades, pad and keyboard prompts. Placeholder text and floating debug name tags gone | Opus, medium | UI scenes and scripts, `scripts/feel/` once thread 2 is done with it, sound effects | Thread 2. Thread 4 owns crowd and water sounds |
+| 9 | **Fix the play session list** | Everything from the user's notes and the crash logs, must-fix first. One thread, reopened after each session (THE-169) | Opus, medium | Whatever the list names; it asks the owning thread first | The user has played |
 
-Run three or four at once. If something has to give, threads 1, 2, 3, 5 and 6 are Christmas; the rest can stop at any point.
+### Later: only once the gift is ready
+
+| | Thread | Model, effort | Depends on |
+|---|---|---|---|
+| 10 | **Tidy the board**: finished and dead issues closed or moved out of the Christmas milestone | Sonnet, medium | Any time. Closing issues needs the user's yes on the list |
+| 11 | **Move the bandstand games into the world** (`minigames-3d.md`) | Opus, medium | Thread 4 |
+| 12 | **Build Tidesend in 3D**, then Tendwell from its recipe, then Lowmere with the general. On hold at the user's word, 21 Dec | Opus, medium | The gift is delivered, or the user says there is time |
+| 13 | **Start the general's boss fight**: the battle system, then the general in the battle lab. Paused at the user's word, 21 Dec; pick up from its baton | Opus, medium | The fakeout, Prologue and chapter 1 are done |
+
+Run three or four at once. As a wave 1 thread finishes, its slot goes to 6, then 7, then 8.
 
 ## Day by day
-- **Mon 21, night:** wave 1 runs. The user answers PR 380.
-- **Tue 22:** first play session, in thread 1's Windows build: the Prologue (THE-162), then as far into Wickwater as is fun. Threads 5 and 6 start; 7 and 8 as slots open.
-- **Wed 23:** full play from title to end card (THE-168). By the evening, new Christmas features stop, and thread 1 cuts a `christmas` branch. From then on only fixes go into it, while the long jobs keep merging to main.
+- **Mon 21, night:** wave 1 and the fakeout and prologue polish run.
+- **Tue 22:** first play session, in thread 1's Windows build: the Prologue (THE-162), then as far into Wickwater as is fun, noting anything that feels flat as well as anything broken. Threads 6 to 9 start as slots open.
+- **Wed 23:** full play from title to end card (THE-168). By the evening, new polish stops, and thread 1 cuts a `christmas` branch. From then on only fixes go into it.
 - **Thu 24:** fixes in the morning, nothing new after noon. Then the final build is played on Christine's machine (THE-170).
 - **Fri 25:** the user's yes, and she gets it (THE-171).
 
@@ -57,18 +71,18 @@ One account at a time. The free reset on each must be used by 24 Dec, 23:59 Paci
 - On the next account, start with `/pickup`, then carry on from the first unfinished thread above. All three accounts need rules block v2026-12-21 pasted in.
 
 ## Only the user can do
-1. Answer PR 380, so threads 3 and 5 build on the real story.
+1. Say what "amaze" looks like when a first result is shown: thread 7's first district and thread 6's first cinematic set the bar for the rest.
 2. Play: once on Tuesday, all the way through on Wednesday, one list of notes each time.
 3. Look at the Forward+ picture sheet.
 4. Top up RunPod (THE-14) if the painted models should survive: $2.61 left at $0.01 an hour lasts until about 30 Dec, and painting anything shortens that.
 5. Try the build on Christine's machine early, ideally Tuesday. The board's target laptop, assumed here to be hers, probably has integrated graphics (THE-206), and every real frame rate so far is from the user's PC.
 
 ## What to cut first
-1. Threads 7 to 12: none of them is in the gift.
+1. Threads 10 to 13: none of them is in the gift.
 2. The barrow race's rivals and polish; the plain timed race works.
 3. Painted shots in the cinematics; the live 3D versions stay.
 4. Minigames that misbehave: take the creature out of `data/minigames/spots.json`.
 5. Never cut: the opening fakeout, the main quest to the murk push, the "to be continued" card, the user's own play-through, the test on Christine's machine.
 
 ## Polish cap
-Four `polish-due` issues are open (THE-227, 232, 234, 236) and the cap is five. Thread 4 clears two and the user's look at the ground cover clears THE-227, so threads 7 and 8 fit without a waiver if those go first.
+Four `polish-due` issues were open on 21 Dec (THE-227, 232, 234, 236) and the cap is five. This plan is mostly polish, so the count should fall: thread 4 clears two, and the user's look at the ground cover clears THE-227.
