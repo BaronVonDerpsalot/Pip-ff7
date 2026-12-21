@@ -440,37 +440,29 @@ func _build_terrain_tiles(grass: Material) -> void:
 	print("TERRAIN %d tiles, %d triangles, built in %.0f ms" % [n, tris, (Time.get_ticks_usec() - t0) / 1000.0])
 
 
-## Raised low-poly grass: a few hundred flat-shaded tufts per terrain tile in one MultiMesh, only drawn within
-## TUFT_RANGE metres, so a view costs a handful of draw calls. They keep clear of paving and dirt (walkable
-## squares and streets) and of ponds, and sit on the terrain height.
-const TUFT_RANGE := 45.0
-const TUFT_PER_TILE := 1700   # about 0.4 a metre; the tufts are drawn only within TUFT_RANGE
-var _tuft_mesh: ArrayMesh
-var _tuft_mat: ShaderMaterial
+## The ground cover: Quaternius' Stylized Nature MegaKit (CC0, assets/nature_kit/) scattered as MultiMeshes, one per piece per
+## terrain tile, only drawn within TUFT_RANGE metres, so a view costs a handful of draw calls. Clear of paving and ponds,
+## thinning and stuttering out with slow noise (`_grass_density`).
+const TUFT_RANGE := 34.0
+const TUFT_PER_TILE := 6000
+const NATURE := "res://assets/nature_kit/"
+var _nature_meshes := {}
 
 
-func _tuft_resources() -> void:
-	if _tuft_mesh != null:
-		return
-	# three crossed blades, each a tapered triangle leaning outwards: 6 triangles a tuft with both sides
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in 5:
-		var a := TAU * k / 5.0 + 0.4 * (k % 2)
-		var out := Vector3(cos(a), 0.0, sin(a))
-		var side := Vector3(-out.z, 0.0, out.x) * 0.07
-		var lean := 0.12 + 0.1 * float(k % 3)
-		var hgt := 0.34 + 0.12 * float((k * 7) % 3)
-		var base := out * 0.06
-		var tip := base + out * lean + Vector3(0, hgt, 0)
-		var shade := 0.55 + 0.45 * float(k % 3) / 2.0
-		for v: Vector3 in [base - side, base + side, tip]:
-			st.set_color(Color(shade, shade, shade) if v == tip else Color(0.6, 0.6, 0.6))
-			st.add_vertex(v)
-	st.generate_normals()
-	_tuft_mesh = st.commit()
-	_tuft_mat = ShaderMaterial.new()
-	_tuft_mat.shader = preload("res://scripts/grass_tuft.gdshader")
+## The first mesh of a kit piece (cached); its own materials carry the kit's textures.
+func _nature_mesh(piece: String) -> Mesh:
+	if _nature_meshes.has(piece):
+		return _nature_meshes[piece]
+	var mesh: Mesh = null
+	var scene := load(NATURE + piece + ".gltf") as PackedScene
+	if scene != null:
+		var inst := scene.instantiate()
+		for n in inst.find_children("*", "MeshInstance3D", true, false):
+			mesh = (n as MeshInstance3D).mesh
+			break
+		inst.free()
+	_nature_meshes[piece] = mesh
+	return mesh
 
 
 var _tuft_pending: Array[Vector2] = []   # terrain tiles that haven't got their tufts yet
@@ -645,15 +637,14 @@ func _grass_density(p: Vector2) -> float:
 		_grass_noise.seed = 3131
 	var n := _grass_noise.get_noise_2dv(p) * 0.5 + 0.5          # 0..1
 	var m := _grass_noise.get_noise_2dv(p * 3.7 + Vector2(90, 40)) * 0.5 + 0.5
-	return clampf(smoothstep(0.22, 0.62, n) * (0.55 + 0.9 * m), 0.0, 1.4)
+	return clampf(smoothstep(0.12, 0.5, n) * (0.6 + 0.9 * m), 0.0, 1.4)
 
 
 func _scatter_tufts(holder: Node3D, o: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(o))
 	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
-	var pts: Array[Vector3] = []
-	var bushes: Array[Vector3] = []
+	var groups := {}   # piece -> Array of [Vector3 position, float scale]
 	for i in TUFT_PER_TILE:
 		var p := o + Vector2(rng.randf(), rng.randf()) * Terrain.TILE
 		if p.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
@@ -668,64 +659,59 @@ func _scatter_tufts(holder: Node3D, o: Vector2) -> void:
 		if rng.randf() > dens:
 			continue
 		var pt := Vector3(p.x, _ground_y(p.x, p.y) - 0.02, p.y)
-		pts.append(pt)
-		# where the grass is thickest a second tuft stands over the first: a second layer
+		var roll := rng.randf()
+		var piece := "Grass_Common_Short"
+		if roll < 0.15:
+			piece = "Grass_Common_Tall"
+		elif roll < 0.3:
+			piece = "Grass_Wispy_Short"
+		elif roll < 0.34:
+			piece = "Grass_Wispy_Tall"
+		_put(groups, piece, pt, rng.randf_range(0.7, 1.25))
+		# where the grass is thickest a second clump stands over the first: a second layer
 		if dens > 0.95 and rng.randf() < 0.6:
-			pts.append(pt + Vector3(rng.randf_range(-0.35, 0.35), 0.0, rng.randf_range(-0.35, 0.35)))
-		if dens > 1.0 and rng.randf() < 0.025:
-			bushes.append(pt)
-	_add_tufts(holder, centre, pts, rng)
-	_add_bushes(holder, centre, bushes, rng)
+			_put(groups, "Grass_Common_Short", pt + Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)), rng.randf_range(0.8, 1.4))
+		var extra := rng.randf()
+		if dens > 0.5 and extra < 0.09:
+			_put(groups, ["Flower_3_Group", "Flower_4_Group", "Flower_3_Single"][rng.randi() % 3], pt, rng.randf_range(0.9, 1.5))
+		elif extra < 0.15:
+			_put(groups, ["Clover_1", "Clover_2", "Plant_7", "Plant_1"][rng.randi() % 4], pt, rng.randf_range(0.8, 1.4))
+		elif dens > 0.9 and extra < 0.17:
+			_put(groups, ["Bush_Common", "Bush_Common_Flowers", "Fern_1"][rng.randi() % 3], pt, rng.randf_range(0.7, 1.2))
+		elif extra > 0.985:
+			_put(groups, ["Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"][rng.randi() % 8], pt, rng.randf_range(0.6, 1.4))
+	for piece: String in groups:
+		_add_mm(holder, centre, _nature_mesh(piece), groups[piece], rng)
 	_add_blobs(holder, o)
 
 
-## A few round low-poly bushes (the lump mesh, taller and narrower) where the grass is thickest.
-func _add_bushes(holder: Node3D, centre: Vector2, pts: Array[Vector3], rng: RandomNumberGenerator) -> void:
-	if pts.is_empty():
-		return
-	_blob_resources()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _blob_mesh
-	mm.instance_count = pts.size()
-	for i in pts.size():
-		var r := rng.randf_range(0.7, 1.3)
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * rng.randf_range(2.0, 2.8), r))
-		mm.set_instance_transform(i, Transform3D(basis, pts[i] - Vector3(centre.x, 0.0, centre.y)))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = _blob_mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visibility_range_end = 90.0
-	mmi.position = Vector3(centre.x, 0.0, centre.y)
-	mmi.custom_aabb = AABB(Vector3(-60.0, -5.0, -60.0), Vector3(120.0, 60.0, 120.0))
-	mmi.set_meta("noshift", true)
-	holder.add_child(mmi)
+func _put(groups: Dictionary, piece: String, pt: Vector3, sc: float) -> void:
+	if not groups.has(piece):
+		groups[piece] = []
+	(groups[piece] as Array).append([pt, sc])
 
 
-## One MultiMesh of tufts at the given points, hung off `centre` so the visibility range measures from there. With
-## `absolute` the points are world heights; without, y is relative to the ground under `centre` (squares may stand raised).
-func _add_tufts(parent: Node3D, centre: Vector2, pts: Array[Vector3], rng: RandomNumberGenerator, absolute := true) -> void:
-	if pts.is_empty():
+## One MultiMesh of one kit piece at the given [position, scale] entries, hung off `centre` so the visibility range
+## measures from there. Positions are world heights.
+func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator) -> void:
+	if mesh == null or entries.is_empty():
 		return
-	_tuft_resources()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _tuft_mesh
-	mm.instance_count = pts.size()
-	for i in pts.size():
-		var sc := rng.randf_range(0.9, 1.5)
-		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.8, 1.4), sc))
-		mm.set_instance_transform(i, Transform3D(b, pts[i] - Vector3(centre.x, 0.0, centre.y)))
+	mm.mesh = mesh
+	mm.instance_count = entries.size()
+	for i in entries.size():
+		var e: Array = entries[i]
+		var sc: float = e[1]
+		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.25), sc))
+		mm.set_instance_transform(i, Transform3D(b, (e[0] as Vector3) - Vector3(centre.x, 0.0, centre.y)))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = _tuft_mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.visibility_range_end = TUFT_RANGE
 	mmi.position = Vector3(centre.x, 0.0, centre.y)
 	mmi.custom_aabb = AABB(Vector3(-80.0, -5.0, -80.0), Vector3(160.0, 60.0, 160.0))
-	if absolute:
-		mmi.set_meta("noshift", true)   # terrain heights are already world heights; a square's chunk lifts its pieces by the ground under them
+	mmi.set_meta("noshift", true)
 	parent.add_child(mmi)
 
 
