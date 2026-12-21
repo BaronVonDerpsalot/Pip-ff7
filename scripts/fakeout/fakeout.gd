@@ -291,15 +291,15 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- the show --------------------------------------------------------------------------------------------------
 
 func _run() -> void:
-	# The nine Pips and the sounds take a second or two to make, so they are made on a thread behind the black.
-	var out := {}
-	var job := WorkerThreadPool.add_task(func() -> void:
-		_set.build_levels()
-		out.merge(FakeoutSound.build_all()))
-	while not WorkerThreadPool.is_task_completed(job):
+	# The nine Pips and the sounds take a second or two to make, so they are made one a frame, behind the black. Not on a
+	# thread: closing the scene or the game while it ran crashed or hung.
+	for level: String in FakeoutSet.LEVELS.LEVELS:
+		_set.build_level(level)
 		await get_tree().process_frame
-	WorkerThreadPool.wait_for_task_completion(job)
-	_sounds = out
+	var makers := FakeoutSound.makers()
+	for sound: String in makers:
+		_sounds[sound] = (makers[sound] as Callable).call()
+		await get_tree().process_frame
 	for part: Callable in [_recap, _title, _room1, _room2, _room3, _room4, _room5, _room6, _blow]:
 		if not _skipping:
 			await part.call()
