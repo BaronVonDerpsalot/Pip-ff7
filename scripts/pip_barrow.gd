@@ -61,7 +61,8 @@ func tick(delta: float, speed: float, running: bool, rise: float) -> void:
 	kind = "idle" if speed <= 0.05 else ("run" if running else "walk")
 	var clip := "%s/pip_barrow_%s" % [LIBRARY, kind]
 	if _anim.current_animation != clip:
-		_anim.play(clip, 0.12)
+		# no blend from his own loops: his hands must be on the handles from the first frame
+		_anim.play(clip, 0.12 if _anim.current_animation.begins_with(LIBRARY) else 0.0)
 	_anim.speed_scale = IDLE_PACE if kind == "idle" else clampf(speed / float(FOOT_SPEED[kind]), 0.5, float(MAX_PACE[kind]))
 	var ahead := axle_ahead() - GRIP_Z
 	var want := -atan2(rise / _pip.scale.y, ahead)
