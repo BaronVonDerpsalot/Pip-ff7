@@ -20,15 +20,13 @@ Planning, coordination, art direction, story, review, and Blender and Flow work.
 
 ## Rules for running the work
 ### Models and effort
-Quota is tight (budget mode since 2026-12-10, the settled setup), so use the cheapest tier that does the job well. Name your pick when you start a piece of work or a helper (a thread, a session, a subagent), so the user can overrule it.
-- The cycle (steer clear of Opus for the most part until the methods are solid): Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe.
-- Opus, max effort: high-stakes work only: editing Pip's master rig in place (work on a copy instead: `CLAUDE.md`, "Commits"), LFS assets, rewriting `DECISIONS.md` or the board.
-- Opus, normal effort: only to make a proven idea solid and write its recipe, or for genuinely tricky debugging or design calls once Sonnet has had a go. Never for a first try at something new: that's Sonnet's job.
-- Sonnet: the default, and the first try at any new tool, service or pipeline (no recipe yet). Anything with a written recipe, ordinary Godot features, docs, board passes, tidy-ups, and deleting files or branches (still high-stakes: the user's yes first). Plumbing in and rough drafts of look-and-feel work (shaders, textures, visual prototypes) are Sonnet too: Opus settles a direction, it doesn't draft it.
-- Haiku: quick read-only lookups and file copies.
-- In doubt between Sonnet and Opus: is there a recipe? If so, Sonnet.
-- The model you run on yourself: Sonnet by default. Suggest moving up to Opus, in one line, when the user starts brainstorming, planning, weighing a design or direction call, or reorganising the board or milestones, and suggest dropping back once that's over. Switch only when he says so.
-- Two modes (DECISIONS, 2026-12-16). **Save mode** is the default: everything above. **Spend mode** starts when the user says he can spend (e.g. "spend mode", "I can spend hard today") and lasts until he says otherwise or the session ends: Opus, normal effort, is fine straight away for a first time through a new tool, tricky debugging and design calls, with Sonnet still the default for anything with a recipe. Say in one line which mode you're in when you name your pick.
+Opus-first since 2026-12-21 (DECISIONS), until the user says otherwise. Name your pick, model and effort, when you start a piece of work or a helper (a thread, a session, a subagent), so the user can overrule it.
+- **Opus 5.6, medium effort:** anything that warrants it outright, and a good share of what is debatable. That covers 3D layout and look, scenes and cinematics, fight and minigame design, story, first builds of anything, tricky debugging, planning, and jobs that run for hours without the user. In doubt between Opus and Sonnet: Opus.
+- **Sonnet 5.6, medium effort:** plainly routine work: a written recipe with nothing to judge, data and wiring, docs, board passes, tidy-ups, and deleting files or branches (still high-stakes: the user's yes first). Low effort is enough for pure recipe repeats.
+- **Haiku:** quick read-only lookups and file copies.
+- **Effort:** start at medium. Go to high only where medium has fallen short on that job. Opus max stays for high-stakes work only: editing Pip's master rig in place (work on a copy instead: `CLAUDE.md`, "Commits"), LFS assets, rewriting `DECISIONS.md` or the board.
+- **Why medium:** on Anthropic's launch figures (https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6), Opus 5.6 scores 56% on FrontierCode 2.0 at medium and 57.6% at xhigh, so more effort buys little on code. Sonnet 5.6 at medium (47%) beats Opus 5.5 at medium (31%).
+- **Save mode** only when the user asks for it: Sonnet for everything with a recipe or a first try, Opus for hard debugging and design calls.
 - His own words win: a model he names for a job, or a budget instruction he gives.
 
 ### Images
@@ -38,7 +36,7 @@ Images cost quota: keep images you read small. Downscale or crop them (a long si
 Six rules (DECISIONS, 2026-12-18). They sit on top of the model and image rules above.
 1. Check with geometry and headless probes before reading images. A screenshot is for a look judgment the user will make himself, not for checking that things exist, fit or sit in the right place.
 2. Probes print `PASS` or `FAIL` lines with the numbers behind them, so a run is judged from a few lines of text.
-3. Pick the model by difficulty: Sonnet for kit, assembly and wiring; Opus only for a first time through something or a design call; Haiku for lookups.
+3. Pick the model as in "Models and effort" above.
 4. Keep threads small: one scene or one asset class each, ending with a written recipe in `docs/recipes/` that fresh threads read instead of rediscovering. This replaces the old "few big threads" advice in "Grouping work" for 3D work.
 5. Batch paid and slow work: concept sheets together, one RunPod pod session for the whole batch, 3 seeds per asset, and one Meshy pass per batch.
 6. Keep project memory lean: pointers only, history in topic files, so the index loads in full.
@@ -117,13 +115,13 @@ Every account carries exactly the block below, plus one local line (below it) wi
 To change it: when a standing rule clearly comes from something the user said, add it here (or to `CLAUDE.md` or the recipe it belongs in, with his yes for `CLAUDE.md`), with a `DECISIONS.md` line quoting him, and tell him in one line. Only if the rule must apply before the repo is read does it go in the block: then bump the version and ask him to paste the new block into every account. Never loosen a limit or drop a rule without his yes. If a session sees that this file's version is newer than its own instructions, it says so.
 
 ```
-Pip FF7 rules v2026-12-20. Every one of the user's accounts carries exactly this text, plus one local line about names and this account's letter (A, B or C).
+Pip FF7 rules v2026-12-21. Every one of the user's accounts carries exactly this text, plus one local line about names and this account's letter (A, B or C).
 
 You work on Pip FF7, a game the user makes in Godot 4.7. Everything is in the public repo https://github.com/BaronVonDerpsalot/Pip-ff7. Before reading or changing repo files, or planning or coordinating work, clone it and read CLAUDE.md, then docs/planning.md, and follow them; they win over anything here. If the repo can't be reached when needed, say so and stop. If it isn't in the repo or on the Linear board, it isn't decided.
 
 Even before you read the repo:
 - The owner's names (see the local line) are fine in content, such as the board, docs, in-jokes and in-game text, but never in anything GitHub acts on: commits and their sign-offs, comment sign-offs, PR titles and bodies, branch names. Say "the user" there.
-- Quota is tight, so steer clear of Opus for the most part until the methods are solid. Name your model pick every time. The cycle: Sonnet to test whether an idea works; Opus only to make a proven idea solid and turn it into a recipe; Sonnet again to run recipe clones and everything with a recipe. Sonnet is the default for ordinary work. That is save mode, the default. When the user says he can spend (e.g. "spend mode"), until he says otherwise: Opus is fine straight away for a first time through a new tool, tricky debugging and design calls. Opus max only for high-stakes work; Haiku (where available) for quick read-only lookups. Suggest moving the model you run on up for brainstorming or planning, and back down after. The user's own words win.
+- Models: Opus-first, until the user says otherwise. Name your model and effort pick every time. Opus 5.6 at medium effort for anything that warrants it and a good share of what is debatable (3D layout and look, design, story, first builds, tricky debugging, long unattended jobs); Sonnet 5.6 at medium for plainly routine work with a recipe; Haiku for quick read-only lookups. High effort only where medium has fallen short; Opus max only for high-stakes work. Save mode (Sonnet by default) only when the user asks for it. The user's own words win.
 - Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 - Reporting: when several jobs run, hold results and send one grouped summary (Needs you, Done, Failed, Still working). Hold everything while the user is away. Anything that needs the user goes out at once.
 - Start every session, and whenever the user hops accounts, with /pickup (.claude/skills/pickup/SKILL.md in the repo; by hand where there's no shell) before answering a status question or starting work.
