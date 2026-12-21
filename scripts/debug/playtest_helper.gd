@@ -84,7 +84,7 @@ func _ready() -> void:
 	if _logger == null:
 		_logger = _ErrorLog.new()
 		OS.add_logger(_logger)
-	_branch = _git_info()
+	_branch = git_info()
 	_notes_ok = _notes.load(NOTES_FILE) == OK
 	_build_ui()
 	set_process_input(true)
@@ -492,7 +492,7 @@ func report_path() -> String:
 
 
 ## "main 5d52a30" from the project's .git folder, when there is one (the editor and a clone; not an export).
-func _git_info() -> String:
+static func git_info() -> String:
 	var root := ProjectSettings.globalize_path("res://")
 	var head := FileAccess.get_file_as_string(root.path_join(".git/HEAD")).strip_edges()
 	if head == "":

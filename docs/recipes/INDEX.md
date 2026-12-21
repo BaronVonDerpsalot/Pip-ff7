@@ -23,6 +23,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the grass layer, camera distance or house outline strength | `grass-jam.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
+| find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
