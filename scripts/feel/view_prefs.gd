@@ -7,14 +7,14 @@ extends RefCounted
 const PATH := "user://view.cfg"
 const DIST_NAMES: Array[String] = ["Close", "Normal", "Far", "Very far"]
 const DIST_METRES: Array[float] = [12.0, 17.0, 23.0, 30.0]
-const DEFAULT_DIST := 1
+const DEFAULT_DIST := 0   # Close; this and the defaults below are the ones the user plays with (THE-240)
 
 static var _loaded := false
 static var _dist := DEFAULT_DIST
 static var _jam := true
-static var _names := true          # the name and title labels over villagers, doors, quest spots, signs and minigame hosts
+static var _names := false         # the name and title labels over villagers, doors, quest spots, signs and minigame hosts
 const GROUP_LABELS := &"name_labels"
-static var _line_width := 0.6      # outline thickness of houses and props, a multiple of the built width
+static var _line_width := 0.3      # outline thickness of houses and props, a multiple of the built width
 static var _line_strength := 0.85  # 1 = full dark ink, 0 = soft grey
 
 
@@ -26,7 +26,7 @@ static func _ensure() -> void:
 	if cfg.load(PATH) == OK:
 		_dist = clampi(int(cfg.get_value("view", "camera_distance", DEFAULT_DIST)), 0, DIST_NAMES.size() - 1)
 		_jam = bool(cfg.get_value("view", "grass_jam", true))
-		_names = bool(cfg.get_value("view", "name_labels", true))
+		_names = bool(cfg.get_value("view", "name_labels", _names))
 		_line_width = float(cfg.get_value("view", "outline_width", _line_width))
 		_line_strength = float(cfg.get_value("view", "outline_strength", _line_strength))
 

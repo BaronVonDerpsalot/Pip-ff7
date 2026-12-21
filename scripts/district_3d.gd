@@ -1545,6 +1545,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var r: float = def["r"]
 		if not sloped:
 			steps.append(func() -> void: _square_ground(c, r, sq, _ground_level(id)))
+			for arm: Dictionary in _paving_arms(id):
+				steps.append(func() -> void: _paving_arm(c, r, arm, _ground_level(id)))
 		var dirs := _exit_angles(id)
 		var ring: String = sq.get("ring", "houses")
 		# ring of houses (or trees, or houses and fences) just outside the walkable disc, skipping where streets leave
@@ -1652,8 +1654,11 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 					var kit := free_houses and _is_free_id(id)
 					steps.append(func() -> void: _house_glb(path, p, look, w, kit, "st:" + id))
 				along += 9.0
+		var story_lamps := String(st.get("lamps_need", ""))
+		if story_lamps != "":
+			steps.append(func() -> void: _far_road(a, b, dir, story_lamps))
 		var lamp_step := 14.0 if not lane else 22.0
-		var lamp_along := 7.0
+		var lamp_along := 7.0 if story_lamps == "" else INF   # a road the story lights has its own lamps
 		var lamp_pts2: Array[Vector3] = []
 		while lamp_along < len_ - 2.0:
 			var side2 := 1.0 if int(lamp_along / lamp_step) % 2 == 0 else -1.0
@@ -1775,8 +1780,131 @@ func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
 	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var paving_r := r * float(sq.get("paving", 0.5))
 	if paving_r > 0.5:
-		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat_shaped(1, pcol[0], pcol[1], 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
+		var p := _cyl(paving_r * 2.0, 0.084 + ARM_ROOM + lift, _mat_shaped(1, pcol[0], pcol[1], 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The paved streets that arrive at a square whose paving is a circle smaller than the square: each needs a strip of the
+## same stones from the square's rim in to the circle, or the road stops short and leaves a band of dirt (THE-227).
+## {"dir": from the centre toward the street, "lift": its own height among the arms that overlap it}. Country lanes are dirt
+## and squares without a paved circle have nothing to join, so they get none.
+func _paving_arms(id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var sq: Dictionary = squares[id]
+	var r := float(sq["r"])
+	if sq.get("ground", "dirt") == "grass" or r * float(sq.get("paving", 0.5)) <= 0.5:
+		return out
+	var c: Vector2 = sq["c"]
+	var entries: Array[Dictionary] = []
+	for def in _defs():
+		if def["kind"] != "street" or (def["st"] as Dictionary).get("lane", false):
+			continue
+		for pt: Vector2 in [def["a"], def["b"]]:
+			if pt.distance_to(c) > r + 0.6 or pt.distance_to(c) < r * 0.5:
+				continue
+			var dir := (pt - c).normalized()
+			var pts: Array = []
+			for k in 8:
+				pts.append(c + dir * lerpf(r * float(sq.get("paving", 0.5)) - ARM_UNDER, r + ARM_OVER, k / 7.0))
+			entries.append({"key": str(entries.size()), "kind": 1, "pts": pts, "rad": street_half - 0.5, "dir": dir,
+				"street": _ground_level(String(def["id"])) - _ground_level(id)})
+	# the lowest step that neither an arm it overlaps nor the street under it has
+	var steps: Array[int] = []
+	for i in entries.size():
+		var e := entries[i]
+		var used := {int(e["street"]): true}
+		for j in i:
+			var pair := _colour_levels([entries[j], e] as Array[Dictionary])
+			if pair[e["key"]] != pair[entries[j]["key"]]:
+				used[steps[j]] = true
+		var step := 1
+		while used.has(step):
+			step += 1
+		steps.append(step)
+		out.append({"dir": e["dir"], "paving": float(sq.get("paving", 0.5)), "lift": ARM_STEP * step})
+	return out
+
+
+const ARM_UNDER := 1.6    # metres an arm runs in under the circle, past its frayed rim
+const ARM_OVER := 1.4     # and out over the end of the street
+const ARM_STEP := 0.003   # between arms that overlap, and between an arm and the street under it
+const ARM_ROOM := 0.0135  # how far the circle is raised so it always covers the arms' ends (and stays under a 0.1 m stage disc)
+
+
+func _paving_arm(c: Vector2, r: float, arm: Dictionary, level: int) -> void:
+	var pcol: Array = _look["paving"]
+	var dir: Vector2 = arm["dir"]
+	var from := r * float(arm["paving"]) - ARM_UNDER
+	var to := r + ARM_OVER
+	var mid := c + dir * (from + to) * 0.5
+	var yaw := rad_to_deg(atan2(-dir.y, dir.x))
+	var top := _mat_shaped(1, pcol[0], pcol[1], 2, street_half - 0.5, 0.9)
+	var mi := _box(Vector3(to - from, 0.0825 + LEVEL_STEP * level + float(arm["lift"]), street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A road out of the region whose lamps the story lights (the street's `lamps_need`, scripts/road_lamps.gd): the lamps run
+## along the street and on past the gate, with the road itself, so from the gate Pip sees them going away into the distance.
+const FAR_ROAD_ON := 46.0     # metres of road past the gate
+const FAR_LAMP_STEP := 8.5
+
+
+func _far_road(a: Vector2, b: Vector2, dir: Vector2, need: String) -> void:
+	var perp := Vector2(-dir.y, dir.x)
+	var end := b + dir * FAR_ROAD_ON
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half := street_half - 0.5
+	var n := int(FAR_ROAD_ON / 2.0)
+	var rows: Array[PackedVector3Array] = []
+	for i in n + 1:
+		var row := PackedVector3Array()
+		for k in 5:
+			var q := b + dir * FAR_ROAD_ON * float(i) / n + perp * lerpf(-half, half, k / 4.0)
+			row.append(Vector3(q.x, _ground_y(q.x, q.y) + 0.08, q.y))
+		rows.append(row)
+	for i in n:
+		for k in 4:
+			for v: Vector3 in [rows[i][k], rows[i + 1][k], rows[i][k + 1], rows[i][k + 1], rows[i + 1][k], rows[i + 1][k + 1]]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	var road := MeshInstance3D.new()
+	road.mesh = st.commit()
+	var mat := _mat(3, _look["lane"], (_look["dirt"] as Array)[1]).duplicate() as ShaderMaterial
+	road.material_override = mat
+	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	road.set_meta("noshift", true)
+	add_child(road)
+	var lamps := RoadLamps.new()
+	lamps.set_meta("noshift", true)
+	add_child(lamps)
+	var along := 5.0
+	var side := 1.0
+	while along < a.distance_to(end):
+		if absf(along - a.distance_to(b)) > 2.5:   # clear of the gate's own posts
+			var p := a + dir * along + perp * side * (street_half - 0.9)
+			var y := _ground_y(p.x, p.y)
+			var post := _piece(T + "lantern.glb", Vector3(p.x, y, p.y), 0.0, 0.0, 3.1, Color(1.0, 0.95, 0.85), 0.03, 0.0)
+			post.set_meta("noshift", true)
+			var bulb := _mat(0, RoadLamps.DARK_BULB).duplicate() as ShaderMaterial
+			var glass := _cyl(0.46, 0.5, bulb, Vector3(p.x, y + 2.65, p.y), null, false, 8)
+			glass.set_meta("noshift", true)
+			lamps.add_lamp(Vector3(p.x, y + 2.9, p.y), y, bulb)
+			_blockers.append({"c": p, "r": 0.5})
+		along += FAR_LAMP_STEP
+		side = -side
+	lamps.begin(need)
+
+
+## Is p on the stretch of a story-lit road past its gate? (The meadow's trees and rocks keep off it.)
+func _on_far_road(p: Vector2) -> bool:
+	for st: Dictionary in streets:
+		if String(st.get("lamps_need", "")) != "":
+			var b: Vector2 = st["b"]
+			var dir := (b - (st["a"] as Vector2)).normalized()
+			if Geometry2D.get_closest_point_to_segment(p, b, b + dir * FAR_ROAD_ON).distance_to(p) < street_half + 2.0:
+				return true
+	return false
 
 
 func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
@@ -1799,7 +1927,8 @@ func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
 
 ## A street that rises or falls over the low land: a paved ribbon that follows the heights, stairs where it is steep.
 func _street_ramp(a: Vector2, b: Vector2, ya: float, yb: float, lane: bool) -> void:
-	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, Color("b3a891"), Color("968b78"))
+	var pcol: Array = _look["paving"]
+	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, pcol[0], pcol[1])   # the square's own stones, so the join doesn't show
 	var mi := MeshInstance3D.new()
 	mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
 	mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a")) if absf(yb - ya) >= Terrain.STAIR_MIN_RISE else top
@@ -1832,7 +1961,7 @@ func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGen
 			continue
 		if near_edge and rng.randf() < 0.2:
 			continue
-		if _terrain_pond_at(p, 3.0):
+		if _terrain_pond_at(p, 3.0) or _on_far_road(p):
 			continue
 		var pp := p
 		batch.append(func() -> void: _tree(pp, kind, h))
@@ -1851,7 +1980,7 @@ func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGen
 	for i in 2:
 		var rp := c + Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
 		var rr := rng.randf_range(0.7, 1.6)
-		if _terrain.dmin(rp) < 12.0 or rp.distance_to(boundary_c) > wr or _terrain_pond_at(rp, 3.0):
+		if _terrain.dmin(rp) < 12.0 or rp.distance_to(boundary_c) > wr or _terrain_pond_at(rp, 3.0) or _on_far_road(rp):
 			continue
 		var ry := rng.randf() * 360.0
 		steps.append(func() -> void: _rock(rp, rr, ry))

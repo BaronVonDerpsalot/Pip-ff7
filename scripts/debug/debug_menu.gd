@@ -627,7 +627,7 @@ func _district_rows() -> Array[Dictionary]:
 				func(v: float) -> void: scene.set("_cam_yaw", deg_to_rad(v)),
 				-180.0, 180.0, 5.0))
 	if scene.get("_routines") != null:
-		rows.append(_toggle("Mark routine villagers", "A cyan diamond and name over each villager who follows a daily routine, so you can find them (THE-207). On for now.",
+		rows.append(_toggle("Mark routine villagers", "A cyan diamond and name over each villager who follows a daily routine, so you can find them (THE-207)..",
 				func() -> bool: return bool(scene.get("_routines").show_markers),
 				func(v: bool) -> void: scene.get("_routines").show_markers = v))
 	rows.append_array(_quality_rows())
@@ -719,7 +719,7 @@ func _look3d_rows() -> Array[Dictionary]:
 				break
 		LookSaved.save(env, _first_of("DirectionalLight3D") as DirectionalLight3D, _first_of("Camera3D") as Camera3D, get_viewport(), atmo_node)
 		_hint.text = "Saved. These values load by themselves from now on."))
-	rows.append(_button("Forget my saved look", "Deletes the saved look, so the game's own values load again next time.", func() -> void:
+	rows.append(_button("Forget my saved look", "Deletes the saved look, so the look everyone's copy starts with loads again next time.", func() -> void:
 		LookSaved.forget()
 		_hint.text = "Saved look deleted."))
 	var lights: Variant = _const("LIGHTS")

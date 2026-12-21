@@ -27,7 +27,7 @@ Then zip each one. For the web build, zip the *contents* of `site/` so `index.ht
 - **The web build** (parked) still holds everything `release.json`'s `regions` opens.
 - **Debug keys: on in every build until launch** (DECISIONS, 2026-12-12), except "Windows Gift", whose export feature `gift` turns them off (`DebugMenu.enabled`). With them off, a release export keeps the look-trial actions (F2 to F12) and the project's `debug_walk_area` (F) and `debug_live3d` (F3, the pad's Back) but with no keys (`LookTrial.keys_on`). The editor and `--export-debug` builds keep them. To get them in a release export, add `dev` to the preset's custom features.
 - **Phone controls** (`scripts/touch_controls.gd`, added by ScreenChanger): a stick on the left half (a light push creeps), and Talk, Fart and Run buttons on the right, driving the same input actions as the pad. They show from the start in a phone's browser (`web_android`, `web_ios`), and anywhere else once the screen is touched. Run toggles only while Pip moves, as on the pad: hold the stick, then tap Run.
-- **Renderer:** the project already uses Compatibility (OpenGL / WebGL 2) on every platform, so the Web, Windows and editor builds draw the same way. The old note that cloud screenshots differ in colour came from Forward+, which the project no longer uses.
+- **Renderer:** Windows builds run Forward+, web and phone builds Compatibility, so their colours differ a little (`renderer.md`).
 
 ## The build check
 `python3 tools/build/check_build.py "../builds/windows/Pip FF7.exe"` (run by `build.sh` and by CI; about 3 minutes). It exists because the project folder has every file, so a probe run there can't see what a build is missing, and the story probe says PASS with no villagers in it.
