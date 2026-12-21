@@ -453,6 +453,7 @@ sets: barrow_race_on
 
 == race barrow
 begin: barrow_race_on
+push: barrow
 sets: barrow_raced
 time: 140
 check: 183,-48,9 | 256,47,11

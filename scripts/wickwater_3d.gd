@@ -1322,6 +1322,9 @@ func _people_probe() -> void:
 	_check(QuestLog.is_active("barrow_race"), "race: the quest started")
 	race_tick(0.1, Vector2(205, -10))
 	_check(race_left > 139.0 and race_next == 0, "race: the clock runs from the whistle (%.1f s)" % race_left)
+	for i in 3:
+		await get_tree().physics_frame
+	_check(_barrow != null and _pip_anim.current_animation.begins_with("barrow/"), "race: Pip has the wheelbarrow, on a barrow loop (%s)" % _pip_anim.current_animation)
 	race_tick(0.1, Vector2(205, -10))
 	_check(GameState.get_flag("barrow_raced") != true, "race: back at the line without the bends doesn't finish")
 	race_tick(0.1, Vector2(256, 47))
@@ -1346,6 +1349,8 @@ func _people_probe() -> void:
 	while _story.busy and rt < 30.0:
 		await _story_click()
 		rt += 0.25
+	_check(_barrow == null and _pip.get_node_or_null("Barrow") == null and _pip_anim.current_animation == "pip_idle" and is_equal_approx(_pip_anim.speed_scale, 1.0),
+			"race: the barrow is gone after it, and his own idle is back (%s)" % _pip_anim.current_animation)
 	_check(GameState.pebbles == race_peb0 + 40 and QuestLog.is_done("barrow_race"), "race: forty pebbles, quest done")
 	race_tick(1.0, Vector2(205, -10))
 	_check(GameState.pebbles == race_peb0 + 40, "race: finishing counts once")

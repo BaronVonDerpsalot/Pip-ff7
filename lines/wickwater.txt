@@ -138,7 +138,7 @@ Marshal: Entries open when the festival's nearly here. I'll know. I always know.
 Marshal: The Festival Barrow Race! Out to the first bend, round the second, and home to the line.
 Marshal: Entrants bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond.
 Pip [happy]: I haven't got a barrow!
-Marshal: Neither has anyone. It's a metaphor. Run. You have a hundred and forty seconds, and I have a whistle.
+Marshal: You do now. Mind the apples. You have a hundred and forty seconds, and I have a whistle.
 (The whistle goes.)
 
 == wk_barrow_go

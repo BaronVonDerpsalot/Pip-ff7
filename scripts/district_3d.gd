@@ -2787,6 +2787,8 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
 	carry_tick(delta, moving, _run, bumped)
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
+	if _barrow_tick(delta, moving):
+		return
 	if moving != _pip_moving:
 		_pip_moving = moving
 		if _pip_anim != null:
@@ -2933,6 +2935,7 @@ func _update_noise_bar(show: bool) -> void:
 # --- A timed race round checkpoints (THE-204, the festival barrow race) ------------------------------------------------
 # Data: `== race <id>` blocks in lines/story_3d.txt: `begin:` the flag the starter's talk sets, `sets:` the flag finishing
 # sets, `time:` seconds, `check:` x,z,r | x,z,r ... (in order) and `finish:` x,z,r. The clock runs only while no box is open.
+# `push: barrow` has Pip push the wheelbarrow for as long as the race is on (PipBarrow).
 
 var _race: Dictionary = {}
 var race_left := 0.0
@@ -3000,6 +3003,30 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 	_race_label.visible = show
 	if show:
 		_race_label.text = "Barrow race: %d s   checkpoint %d of %d" % [ceili(race_left), mini(race_next + 1, n_checks + 1), n_checks + 1]
+
+
+var _barrow: PipBarrow
+
+
+## A race block with `push: barrow` puts the wheelbarrow in Pip's hands while its clock is set, and his loops become the
+## barrow's (PipBarrow). True while he has it. A fart takes his hands off it for as long as it lasts.
+func _barrow_tick(delta: float, moving: bool) -> bool:
+	var want := String(_race.get("push", "")) == "barrow" and not _interior_open
+	if want and _barrow == null and _pip_anim != null:
+		_barrow = PipBarrow.give(_pip, _pip_anim)
+		_creature_tint(_barrow, null, 0.012)
+	elif not want and _barrow != null:
+		_barrow.put_down()
+		_barrow = null
+		_pip_moving = false
+	if _barrow == null:
+		return false
+	if _fart_t > 0.0:
+		return true
+	var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale * _carry_speed if moving else 0.0
+	var wheel := _pip.position + _pip.basis.z.normalized() * PipBarrow.axle_ahead() * _pip.scale.x
+	_barrow.tick(delta, speed, _run, _ground_y(wheel.x, wheel.z) - _pip.position.y)
+	return true
 
 
 ## The story can hold the day clock (`time:` on the current chapter, lines/story.txt): dusk for the festival, night for the
