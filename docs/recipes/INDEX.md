@@ -11,7 +11,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
-| make villagers walk, chat or follow a day | `npc-routines.md`, `npc-wander.md` |
+| make villagers walk, chat, queue, gather or follow a day | `npc-routines.md`, `npc-wander.md` |
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
 | add a foe, group, fart, item or move in battle | `battle-data.md` |
 | add an item or reward | `quests.md` ("Pickups, counters and rewards"), `lines/menu.cfg` |
@@ -27,6 +27,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
 | sound, stems, music | `music.md`, `stems.md` |
+| crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
 | a shop | planned, design call first: `docs/plans/recipe-candidates.md` |
 

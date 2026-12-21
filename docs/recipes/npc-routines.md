@@ -20,6 +20,16 @@ A `== template <id>` block is a routine nobody owns (`who: any`). Every villager
 - Add a pattern by adding a block; add lines by adding `== chat gossip_5`.
 - Story people, stall keepers and the placed story creatures are not given patterns; they keep the plain wander.
 
+## Lines, groups and shops (THE-229)
+Most villagers now wait in a line at a stall or shop, stand in a small knot, or gather round the middle of the square; only a few mill about (`lines/routines.txt`, patterns huddler, shopper, gatherer, commuter, gossip, sitter, errand, idler; `weight: n` makes a pattern n times as common).
+- `queue`: walk to a stall or shop front (the busier line draws more people), join the back (QUEUE_MAX 5; a full line is skipped), shuffle forward as it moves, get served for 4 to 8 s with a bubble, leave. 45 s of waiting and they give up.
+- `huddle <a-b>`: stand 1 m round a point with up to three others (the nearest group within 14 m, else a new one) for a-b seconds, facing the middle, with the odd murmur bubble. `gather <a-b>`: same, up to eight, in a loose ring round the square's middle.
+- Lines and groups are in `NpcRoutines._queues` and `_groups`. A villager frozen far from Pip is taken out of both, so nobody holds up a line. Slots are only used where `free_at`; a line that cannot reach its slot gives up instead of tripping the watchdog.
+- Shops: houses that use `assets/houses/wickwater/shop.glb` or `assets/town3d/shop.glb` get a frog keeper in the window (`SHOP_WINDOWS` in `district_3d.gd`: x, feet height, z, keeper height, in the model's frame at 6.5 m wide; found by eye with `scratch/villagers/shop_view.gd`). It is registered like a stallholder (`stall` 100 and up), so `queue` and `stall_any` treat a shop as a stall. The front spot is placed outside the house's blocker box. Add another window shop by adding its path and offsets. Houses in the kit (free houses) have no windows and no keeper.
+- `scratch/villagers/shots.gd` runs the square's day and photographs a line, a group and shop windows (`--scaleshot --pipscale=` for the Pip size test).
+- Probe additions (`--routines`): villagers were served, a group of three or more formed, crowd sound rises near villagers and is silent far away.
+- (2026-12-21) The old probe step "carries on once Pip has gone" used Pip's own spot, which can be within 5 m of the crossing walker once the random day changes; it now moves Pip 12 m away.
+
 ## Rules
 - Pathing: straight at the spot, sidestepping blockers (fixed buildings and props) by 35 to 110 degrees, on the district's walk ground. Other villagers are ignored, so nobody blocks anybody. A watchdog puts a villager on the spot after 5 s without progress and counts it; the probe fails on any, so fix the spot, not the watchdog.
 - Cost: only villagers within 34 m of Pip move; the rest stand frozen. Animations pause while standing (the walk clip is the only one the creatures have). `NpcRoutines.tier`: 2 all in range, 1 nearest four at 15 Hz, 0 off. The low-spec presets should set it; nothing sets it yet. Measured about 0.1 to 0.2 ms a tick headless with four moving (the probe's `COST` lines); judge real frame time with `--fps` on the PC.

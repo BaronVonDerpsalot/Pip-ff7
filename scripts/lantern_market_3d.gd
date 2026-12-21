@@ -589,7 +589,19 @@ func _routines_probe() -> void:
 			looped += 1
 	_check(all_looped and looped * 10 >= _routines.states.size() * 9, "every routine completed a full day, and nine in ten of all villagers did (%d of %d)" % [looped, _routines.states.size()])
 	_check(_routines.stats["chats"] >= 3, "villagers chatted (%d chats)" % _routines.stats["chats"])
+	_check(_routines.stats.get("served", 0) >= 3, "villagers queued at stalls and were served (%d served)" % _routines.stats.get("served", 0))
+	_check(_routines.stats.get("group_max", 0) >= 3, "villagers stood together in groups (largest %d)" % _routines.stats.get("group_max", 0))
 	_routines.active_r = NpcRoutines.ACTIVE_R
+	# crowd sound follows how many villagers are near Pip: loud among them, silent far away
+	var busiest := 0.0
+	var best_at := Vector2.ZERO
+	for s: Dictionary in _routines.states:
+		_ambience._measure(s["pos"])
+		if _ambience.murmur_level > busiest:
+			busiest = _ambience.murmur_level
+			best_at = s["pos"]
+	_ambience._measure(Vector2(900, 900))
+	_check(busiest > 0.15 and _ambience.murmur_level == 0.0 and _ambience.bustle_level == 0.0, "crowd sound rises near villagers (%.2f at the busiest spot) and is silent far from any" % busiest)
 	# 2. far villagers freeze
 	var s0: Dictionary = _routines.states[0]
 	for cand: Dictionary in _routines.states:
@@ -616,7 +628,7 @@ func _routines_probe() -> void:
 		_routines.tick(0.1, p1 + Vector2(1.5, 0), false)
 	_check(s1["pos"] == p1, "a story person stops when Pip stands close, ready for Talk")
 	for i in 400:
-		_routines.tick(0.1, pip, false)
+		_routines.tick(0.1, p1 + Vector2(12.0, 0.0), false)   # Pip well away (not `pip`, which may be within 5 m of where this walker stands)
 		if s1["pos"] != p1:
 			break
 	_check(s1["pos"] != p1, "and carries on once Pip has gone (phase %s, step %d)" % [s1["phase"], s1["step"]])
