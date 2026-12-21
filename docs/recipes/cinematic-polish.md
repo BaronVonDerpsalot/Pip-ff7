@@ -2,6 +2,8 @@
 
 Piloted 2026-12-20 on `festival_lights` (Wickwater). MVP stage = the cutscene in `lines/cutscenes.txt` with placeholder look; this recipe is the polish stage for the "painted moment" kind of cinematic. Container recipe: `staged-build.md`. Script format: `cutscenes.md`.
 
+Since 2026-12-21 (THE-243) the festival plays live in 3D and no longer uses its painted stills; they stay in `assets/cinematics/festival_lights/`. For a live 3D moment use `cinematics-3d.md`.
+
 ## The chain
 1. **Camera marks.** In the cutscene add `mark <name>` after a camera step, or `mark <name> <point> <dist> <yaw> <pitch>` to glide to an exact view (degrees; point = `x,z`, `Pip` or a story npc id). A mark does nothing in play unless a painted still exists (step 4).
 2. **Capture the reference.** `godot --path . res://scenes/wickwater_3d.tscn -- --shot=<dir> --cutscene=<id> --npc=<story npc to stand beside> --at=<x,z trigger spot> --light=golden` (cloud: Godot from GitHub + `xvfb-run -a`, `--rendering-driver opengl3`, `--resolution 1280x720`; about 2 minutes). It plays the cutscene, clicks through dialogue and saves per mark `<id>_<mark>.png`, `_alt.png` (the other of day or dusk light) and `.json` (camera position, basis, fov). The capture hides debug labels, the cyan talk markers and **every character** (Pip, named, crowd; keep them with `--people`), so the painter gets the empty location. Characters stay 3D (below), but each named character still needs a finished model, because it is what appears live in the shot; if one is only a stand-in, make the model first (the user, 2026-12-20).

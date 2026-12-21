@@ -1,0 +1,32 @@
+# Recipe: a big moment in 3D (planned shots, light, music, a crowd)
+
+For a cutscene in a 3D district that has to land: the festival lights, the visitors, the murk push, the road lamps (THE-243). The step kit is `scripts/cinema3d.gd` (class `Cinema3D`), used by `Story3D` for every step it doesn't know itself. Steps are written in `lines/cutscenes.txt`; the header there lists them, and the comment over each function in `cinema3d.gd` has every option. A plain talk with one camera move doesn't need this: `story-3d.md`.
+
+## How to stage one
+1. **Write the beats first**, one line each: what changes, and what the player should feel. One big change per scene (lanterns catch, murk pours in), and hold it back until something sets it up.
+2. **Dress it**: `bars on 0`, `light`, `place Pip`, `cast` whoever is needed. Do this under a `fade out`, or the player sees people appear.
+3. **Shoot it**: a cut is `shot` with no seconds; a move is a second `shot` with seconds and `&`, so it runs on under the lines. Wide to say where we are, close for each person who matters, then wide again for the change. Yaw 0 looks from the south, 90 from the east; Pip is about 1.15 m tall, so a close shot is 3 to 4 m away with `up=1`.
+4. **Cut on the music**: `music <mood>` brings the band in by stems, `beat 4` waits for the beat. `lamps catch 16`, `stomp` and `dance` keep the same clock.
+5. **Hand it back**: set the flags, `bars off 0.8 &`, `camera follow 1.8`. `Cinema3D.end()` clears the cast, the lamps, the spot and the parade whatever happens; `keep <ids>` leaves people standing until Pip is 45 m away from them.
+6. **Look at it** (below), then run `--story` and `--chain`.
+
+## Looking at it without a graphics card
+Stills, about a minute and a half with loading, two scenes at once on four cores:
+```
+xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 10 \
+  res://scenes/wickwater_3d.tscn -- --shot=/tmp/s --cutscene=murk_push --npc=toad_stomper --at=8,200 --light=murk --chapter=wk_murk \
+  --play --every=1.5 --flags=murk_arrived,cutscene:murk_arrives,linked:wk_murk --wake=organ_1,organ_2,organ_3
+ffmpeg -framerate 1 -pattern_type glob -i '/tmp/s/*.jpg' -vf scale=384:-1,tile=5x7 -frames:v 1 sheet.jpg
+```
+`--every` draws only the frames it saves. `--flags` and `--wake` set the story up, `--square=RR.f2` loads a place with no story npc. For a film with sound, drop `--every` and the Dummy audio, and add `--write-movie x.avi --fixed-fps 15` before the scene and `--pace=2.2` after `--play`, so the lines stay up long enough to read. The barrow race: `--shot=<dir> --race-shots`.
+
+## The barrow race
+`scripts/barrow_race.gd` draws it (rivals, gates, chevrons); `race_tick` in `district_3d.gd` still keeps the clock and decides. The way round is `route:` in the `== race` block, with a `|` at each checkpoint. Rivals' paces are at the top of the script: they speed up when Pip is ahead and ease off when he is behind, so it stays a race.
+
+## Gotchas
+- (2026-12-21) Lanterns catching at `dusk` don't read, the sky is too bright. `bluehour` is the light for lanterns, fireworks and glows.
+- (2026-12-21) A crane that pulls back in a village ends inside a roof. Keep it under about 25 m and look at the last frame.
+- (2026-12-21) A parade can't be timed against lines, because people read at their own pace. Put it where the shot needs it with `march to <metres>` under the cut.
+- (2026-12-21) Headless and still runs go faster than the music plays, so the beat clock ignores the music there (`free_beat`). A film with `--write-movie` keeps both together.
+- (2026-12-21) A named flier that hangs near Pip gets flown through by the camera on its way home. `uncast` it before `camera follow`.
+- (2026-12-21) `tests/test_prologue_marsh.gd` runs in real time: it fails with "two dialogue boxes are open at once" when probes run beside it. Run it on its own before believing it.
