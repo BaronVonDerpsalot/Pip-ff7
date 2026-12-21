@@ -89,6 +89,34 @@ func cutscene_mark(mark_name: String) -> void:
 		if (n as Label3D).visible:
 			(n as Label3D).visible = false
 			hidden.append(n)
+	for n in find_children("*", "GeometryInstance3D", true, false):  # cyan talk markers over villagers
+		var g := n as GeometryInstance3D
+		var m := g.material_override
+		if m == null and g is MeshInstance3D and (g as MeshInstance3D).mesh != null and (g as MeshInstance3D).mesh.get_surface_count() > 0:
+			m = (g as MeshInstance3D).get_active_material(0)
+		var c := Color.BLACK
+		if m is BaseMaterial3D:
+			c = (m as BaseMaterial3D).albedo_color if (m as BaseMaterial3D).emission_enabled == false else (m as BaseMaterial3D).emission
+		elif m is ShaderMaterial:
+			var v: Variant = (m as ShaderMaterial).get_shader_parameter("albedo")
+			c = v if v is Color else Color.BLACK
+		if g.visible and c.r < 0.45 and c.g > 0.75 and c.b > 0.75:
+			print("HIDE cyan ", g.get_path(), " ", g.get_class())
+			g.visible = false
+			hidden.append(g)
+	if not OS.get_cmdline_user_args().has("--people"):  # the painter gets the empty location: characters stay 3D (DECISIONS 2026-12-20)
+		var who: Array[Node3D] = [_pip]
+		for npc: Dictionary in _active_npcs:
+			for key in ["node", "swirl_node"]:
+				if npc.has(key) and is_instance_valid(npc[key]) and npc[key] is Node3D:
+					who.append(npc[key])
+		for n in get_children():
+			if n.get_script() != null and String(n.get_script().resource_path).contains("follower"):
+				who.append(n)
+		for n in who:
+			if n.visible:
+				n.visible = false
+				hidden.append(n)
 	for i in 6:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

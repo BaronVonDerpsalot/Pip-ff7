@@ -32,6 +32,9 @@ var _box_top := false
 var _fade: ColorRect
 var _painted: TextureRect   # the painted still crossfaded in at a `mark` (route B, docs/recipes/cinematic-polish.md)
 var _cs_id := ""
+var _people: SubViewportContainer   # live characters drawn over the painted still (characters stay 3D, DECISIONS 2026-12-20)
+var _people_cam: Camera3D
+const PEOPLE_LAYER := 2
 
 
 ## Reads lines/story_3d.txt. `host` is the 3D scene: it needs `_pip` (Node3D), `_cam` (Camera3D), `_cam_follow`, `_cam_focus`,
@@ -515,9 +518,66 @@ func _show_painted(mark_name: String, secs: float) -> void:
 	_painted.modulate.a = 0.0
 	_fade.get_parent().add_child(_painted)
 	_fade.get_parent().move_child(_painted, _fade.get_index())  # under the black fade
+	_show_people()
 	var tw := create_tween()
 	tw.tween_property(_painted, "modulate:a", 1.0, secs)
 	await tw.finished
+
+
+## A second camera in a transparent SubViewport sees only the characters (render layer 2) and is drawn over the painted still,
+## so Pip and the villagers keep moving in front of it. No depth mask yet: they are never hidden behind painted objects.
+func _show_people() -> void:
+	_set_people_layer(true)
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sv := SubViewport.new()
+	sv.transparent_bg = true
+	sv.handle_input_locally = false
+	svc.add_child(sv)
+	_people_cam = Camera3D.new()
+	_people_cam.cull_mask = 1 << (PEOPLE_LAYER - 1)
+	sv.add_child(_people_cam)
+	_fade.get_parent().add_child(svc)
+	_fade.get_parent().move_child(svc, _fade.get_index())
+	_people = svc
+	_sync_people_cam()
+
+
+func _sync_people_cam() -> void:
+	var cam: Camera3D = _host.get("_cam")
+	if _people_cam != null and is_instance_valid(_people_cam) and cam != null:
+		_people_cam.global_transform = cam.global_transform
+		_people_cam.fov = cam.fov
+		_people_cam.near = cam.near
+		_people_cam.far = cam.far
+		_people_cam.current = true
+
+
+func _process(_delta: float) -> void:
+	if _people != null:
+		_sync_people_cam()
+
+
+func _set_people_layer(on: bool) -> void:
+	var roots: Array[Node] = [_host.get("_pip")]
+	for n: Dictionary in _host.get("_active_npcs"):
+		for key in ["node", "swirl_node"]:
+			if n.has(key) and is_instance_valid(n[key]):
+				roots.append(n[key])
+	for r in roots:
+		if r == null:
+			continue
+		var all: Array[Node] = r.find_children("*", "VisualInstance3D", true, false)
+		if r is VisualInstance3D:
+			all.append(r)
+		for v in all:
+			var vi := v as VisualInstance3D
+			if on:
+				vi.layers |= 1 << (PEOPLE_LAYER - 1)
+			else:
+				vi.layers &= ~(1 << (PEOPLE_LAYER - 1))
 
 
 func _clear_painted(secs: float) -> void:
@@ -529,6 +589,11 @@ func _clear_painted(secs: float) -> void:
 		await tw.finished
 	_painted.queue_free()
 	_painted = null
+	if _people != null:
+		_people.queue_free()
+		_people = null
+		_people_cam = null
+		_set_people_layer(false)
 
 
 func _fade_to(alpha: float, secs: float) -> void:
