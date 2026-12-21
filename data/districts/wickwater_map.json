@@ -1,0 +1,43 @@
+{
+	"_note": "Where the map points for each quest step (scripts/world_map_data.gd). Per quest, per step id (lines/quests.txt): a list of targets. A target is a story npc id placed in the layout (a person, a pickup, a sign) or a square id from data/districts/wickwater.json. Prefix 'item:' marks a thing to find (drawn as a sparkle, and dropped once its <id>_found flag is set or the villager woken); a plain id is a person or place to go to. A quest with no entry points at its giver while it is under way. How-to: docs/recipes/map.md.",
+	"quests": {
+		"ice_cream_rain": {"count": ["A"]},
+		"treaty": {
+			"pellicott": ["hazel_pellicott"],
+			"twitch": ["ondine_twitch"],
+			"stone": ["treaty_stone"],
+			"tell": ["bramwell_nutley"]
+		},
+		"lost_tadpoles": {
+			"find": ["item:tadpole_1", "item:tadpole_2", "item:tadpole_3"],
+			"return": ["her_moistness_bulratha"]
+		},
+		"teeterlow_bunting": {
+			"find": ["item:bunting_1", "item:bunting_2", "item:bunting_3", "item:bunting_4", "item:bunting_5", "item:bunting_6"],
+			"return": ["mr_teeterlow"]
+		},
+		"tune_the_band": {
+			"find": ["item:band_reed", "item:band_string", "item:band_skin"],
+			"tune": ["fennick_glissade"]
+		},
+		"wake_visitors": {
+			"wake": ["item:visitor_1", "item:visitor_2", "item:visitor_3"],
+			"drummer": ["item:second_drummer"],
+			"tell": ["mistle"]
+		},
+		"murk_push": {
+			"wake": ["item:organ_1", "item:organ_2", "item:organ_3"],
+			"push": ["OC.c"]
+		},
+		"tiptoe": {
+			"walk": ["OC.b3"],
+			"pay": ["hazel_pellicott"]
+		},
+		"barrow_race": {"race": ["barrow_starter"]},
+		"owls_letter": {
+			"bandstand": ["post_runner_1"],
+			"reeds": ["post_runner_2"],
+			"garden": ["post_runner_3"]
+		}
+	}
+}

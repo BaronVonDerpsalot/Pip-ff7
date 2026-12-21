@@ -36,7 +36,7 @@ const TIERS: Array[Dictionary] = [
 		"lamp_fade": [22.0, 6.0], "stream": 1.0, "props": 60.0, "ink": true, "mip_bias": 0.5, "far": 0.75, "lod": 3.0},
 	{"msaa": 2, "scale": 1.0, "shadows": true, "shadow_atlas": 4096, "shadow_dist": 0.85, "glow": null, "ssao": false,
 		"lamp_fade": [34.0, 8.0], "stream": 1.0, "props": null, "ink": true, "mip_bias": 0.0, "far": 1.0, "lod": 1.5},
-	{"msaa": null, "scale": null, "shadows": null, "shadow_atlas": null, "shadow_dist": null, "glow": null, "ssao": null,
+	{"msaa": null, "scale": null, "shadows": null, "shadow_atlas": 2048, "shadow_dist": 0.7, "glow": null, "ssao": null,
 		"lamp_fade": null, "stream": 1.0, "props": null, "ink": true, "mip_bias": null, "far": null, "lod": null},
 ]
 
@@ -59,6 +59,14 @@ static func ensure() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	var cap_cfg := ConfigFile.new()
+	if cap_cfg.load(PATH) == OK and cap_cfg.has_section_key("graphics", "fps_cap"):
+		fps_cap = int(cap_cfg.get_value("graphics", "fps_cap"))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cap="):   # probes: a cap for this run only
+			fps_cap = int(a.trim_prefix("--cap="))
+	if not OS.get_cmdline_user_args().has("--nocap"):   # a probe passes --nocap (after the --) to measure uncapped
+		Engine.max_fps = fps_cap
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--quality="):
 			var i := NAMES.map(func(n: String) -> String: return n.to_lower()).find(a.trim_prefix("--quality=").to_lower())
@@ -73,9 +81,21 @@ static func ensure() -> void:
 	save()
 
 
+## Frame cap: 0 is off. 60 by default: with the vsync off, an uncapped game runs the graphics card flat out and heats the laptop.
+const CAPS: Array[int] = [0, 30, 60, 90, 120]
+static var fps_cap := 60
+
+
+static func set_cap(v: int) -> void:
+	fps_cap = v
+	Engine.max_fps = v
+	save()
+
+
 static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("graphics", "tier", int(tier))
+	cfg.set_value("graphics", "fps_cap", fps_cap)
 	if cfg.save(PATH) != OK:
 		push_warning("Quality: couldn't save %s" % PATH)
 
@@ -115,6 +135,7 @@ static func register(viewport: Viewport, env: Environment, sun: DirectionalLight
 	_cam = cam
 	_base = {}
 	apply()
+	LookSaved.apply(env, sun, cam, viewport)   # the look saved from the debug menu's 3D look page wins over the tier
 
 
 ## Changes the tier now (the debug menu), keeps it for next time and applies it to the registered scene.
@@ -179,7 +200,12 @@ static func apply() -> void:
 			_base["mip_bias"] = _viewport.texture_mipmap_bias
 			_base["lod"] = _viewport.mesh_lod_threshold
 		_viewport.msaa_3d = (_pick(t["msaa"], _base["msaa"]) as int) as Viewport.MSAA
-		_viewport.scaling_3d_scale = _pick(t["scale"], _base["scale"])
+		var sc: float = _pick(t["scale"], _base["scale"])
+		# the 3D picture is never drawn above 1080 lines: on a 1440p screen that is 75%, and cost the GTX 1050 Ti about 3 ms (21 Dec)
+		var win_h := float(_viewport.get_window().size.y) if _viewport.is_inside_tree() and _viewport.get_window() != null else 0.0
+		if win_h > 1080.0:
+			sc = minf(sc, 1080.0 / win_h)
+		_viewport.scaling_3d_scale = sc
 		_viewport.texture_mipmap_bias = _pick(t["mip_bias"], _base["mip_bias"])
 		_viewport.mesh_lod_threshold = _pick(t["lod"], _base["lod"])
 	if not _base.has("atlas"):

@@ -71,7 +71,12 @@ func setup(host: Node3D, file := FILE) -> void:
 
 
 ## The blocks of a story file: [{"kind": "npc", "id": "...", "<key>": "<value>", ...}]. Values keep their text.
+static var _blocks_cache := {}   # file -> parsed blocks: bark_for ran this every frame near a villager, 1.4 ms on the PC (21 Dec)
+
+
 static func read_blocks(file := FILE) -> Array[Dictionary]:
+	if _blocks_cache.has(file):
+		return _blocks_cache[file]
 	var out: Array[Dictionary] = []
 	var cur: Dictionary = {}
 	for raw in FileAccess.get_file_as_string(file).split("\n"):
@@ -100,6 +105,7 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 				(cur["cases"] as Array).append(val)
 			else:
 				cur[key] = val
+	_blocks_cache[file] = out
 	return out
 
 

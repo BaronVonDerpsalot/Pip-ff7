@@ -694,6 +694,10 @@ func _quality_rows() -> Array[Dictionary]:
 			func(i: int) -> void:
 				Quality.set_tier(i)
 				_hint.text = Quality.describe(i)))
+	rows.append(_pick("Frame cap", "The most frames a second the game draws. 60 stops the graphics card running flat out (cooler and quieter); Off lets it go as fast as it can. Kept for next time.",
+			["Off", "30", "60", "90", "120"],
+			func() -> int: return maxi(Quality.CAPS.find(Quality.fps_cap), 0),
+			func(i: int) -> void: Quality.set_cap(Quality.CAPS[i])))
 	return rows
 
 
@@ -704,6 +708,18 @@ func _look3d_rows() -> Array[Dictionary]:
 	if env == null:
 		return rows
 	rows.append_array(_quality_rows())
+	rows.append(_header("Your saved look"))
+	rows.append(_button("Save these values as my default look", "Keeps the fog, colour, tone mapping, glow, ambient, sun, shadow distance, field of view, FXAA and atmosphere settings below, and applies them every time a 3D town loads (user://look3d.cfg).", func() -> void:
+		var atmo_node: Node = null
+		for n in scene.get_children():
+			if n is Look3DAtmosphere:
+				atmo_node = n
+				break
+		LookSaved.save(env, _first_of("DirectionalLight3D") as DirectionalLight3D, _first_of("Camera3D") as Camera3D, get_viewport(), atmo_node)
+		_hint.text = "Saved. These values load by themselves from now on."))
+	rows.append(_button("Forget my saved look", "Deletes the saved look, so the game's own values load again next time.", func() -> void:
+		LookSaved.forget()
+		_hint.text = "Saved look deleted."))
 	var lights: Variant = _const("LIGHTS")
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
@@ -803,6 +819,13 @@ func _look3d_rows() -> Array[Dictionary]:
 				func() -> float: return sun.directional_shadow_max_distance,
 				func(v: float) -> void: sun.directional_shadow_max_distance = v, 10.0, 400.0, 5.0))
 	rows.append(_header("Picture"))
+	if scene.get("_tuft_holder") != null:
+		rows.append(_toggle("Ground cover", "The grass clumps, flowers, bushes and mushrooms scattered over the ground. It costs about 1.5 to 3.5 ms a frame on the PC; off is a bare, smooth ground. Save it with 'Save these values as my default look'.",
+				func() -> bool: return (scene.get("_tuft_holder") as Node3D).visible,
+				func(v: bool) -> void: (scene.get("_tuft_holder") as Node3D).visible = v))
+		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1. Most of the GPU time goes to the cover; 0.5 is half the plants. Save it with 'Save these values as my default look'.",
+				func() -> float: return float(scene.get("cover_density")),
+				func(v: float) -> void: scene.set("cover_density", v), 0.0, 1.0, 0.05))
 	var cam := _first_of("Camera3D") as Camera3D
 	if cam:
 		rows.append(_slider("Field of view", "The camera's field of view in degrees. The district uses 46.",
@@ -818,7 +841,7 @@ func _look3d_rows() -> Array[Dictionary]:
 	rows.append(_slider("3D resolution", "Draws the 3D at this fraction of the window size and scales it up: lower is faster and blurrier.",
 			func() -> float: return vp.scaling_3d_scale,
 			func(v: float) -> void: vp.scaling_3d_scale = v, 0.3, 1.0, 0.05))
-	rows.append(_header("Atmosphere (sky, water, fog gradient, paper)"))
+	rows.append(_header("Atmosphere: sky, water, gradient fog (turns the built-in fog off), paper overlay, cloud shade"))
 	var atmo: Node = null
 	for n in scene.get_children():
 		if n is Look3DAtmosphere:
@@ -826,7 +849,11 @@ func _look3d_rows() -> Array[Dictionary]:
 			break
 	if atmo is Look3DAtmosphere:
 		rows.append_array(_prop_rows(atmo))
-		rows.append(_header("(its parts are set when it is added)"))
+		rows.append(_button("Remove the atmosphere", "Switches every part off and puts the scene's own sky, fog and water back. The switches above turn single parts on and off live. Note: its gradient fog replaces the built-in fog while it is on.", func() -> void:
+			atmo.get_parent().remove_child(atmo)   # out of the tree at once, so the menu rebuilds without it
+			atmo.queue_free()
+			_hint.text = "Atmosphere removed."
+			_go("3D look", false, _choice)))
 	else:
 		rows.append(_button("Add the atmosphere", "Adds the anime sky, toon water, gradient fog and paper overlay (THE-193) to this scene, as Market Square's atmosphere scene has. It stays until the scene is reloaded.", func() -> void:
 			var node := Look3DAtmosphere.new()
@@ -1172,8 +1199,10 @@ func _prop_rows(obj: Object) -> Array[Dictionary]:
 			continue
 		var prop: String = p.name
 		var label := prop.capitalize()
-		var getter := func() -> Variant: return obj.get(prop)
-		var setter := func(v: Variant) -> void: obj.set(prop, v)
+		var getter := func() -> Variant: return obj.get(prop) if is_instance_valid(obj) else null
+		var setter := func(v: Variant) -> void:
+			if is_instance_valid(obj):
+				obj.set(prop, v)
 		var hint_string: String = p.hint_string
 		match int(p.type):
 			TYPE_BOOL:

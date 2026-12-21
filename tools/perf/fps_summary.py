@@ -114,6 +114,12 @@ def main():
     draws = [(float(r["draw_calls"]), r["frame_ms"]) for r in rows if r.get("draw_calls")]
     fast = [d for d, m in draws if m < 20]
     slowf = [d for d, m in draws if m >= 28]
+    cpu_g = sorted(float(r["render_cpu_ms"]) for r in rows if r.get("render_cpu_ms") not in (None, ""))
+    gpu_g = sorted(float(r["render_gpu_ms"]) for r in rows if r.get("render_gpu_ms") not in (None, ""))
+    if cpu_g and gpu_g:
+        print("\nRender time (sampled every 0.5 s): CPU median %.1f ms, GPU median %.1f ms, against a median frame of %.1f ms" % (
+            pct(cpu_g, 50), pct(gpu_g, 50), pct(ms, 50)))
+        print("  (if CPU + GPU is well under the frame, the rest is scripts, physics or waiting)")
     print("\nIn plain words:")
     if 1000 / avg_ms >= 55 and len(hitches) / max(dur / 60, 0.01) < 2:
         print("  Smooth: it holds about 60 fps with only occasional hitches.")

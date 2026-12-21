@@ -10,7 +10,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
-| add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md` |
+| add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | make villagers walk, chat or follow a day | `npc-routines.md`, `npc-wander.md` |
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
 | add a foe, group, fart, item or move in battle | `battle-data.md` |
@@ -21,6 +21,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the grass layer, camera distance or house outline strength | `grass-jam.md` |
+| change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |

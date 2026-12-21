@@ -1,0 +1,36 @@
+# The map, the minimap and the gate signs (THE-233)
+
+What the player gets in the 3D districts (Wickwater and any region built by `district_3d.gd`):
+- **Minimap**, top right: follows Pip, north up, with the district's name above. `,` (comma) cycles near, far, off.
+- **Full map**: `O`, or Start on the pad. Pauses the game. Up and down pick a district, left and right zoom between the
+  whole region and that district, Back closes. The right-hand page gives each district's blurb, where its gates lead,
+  the quests pointing into it, and its doors and games.
+- **Fog**: a district draws in colour and shows its name once Pip has stood in it; the rest is faint ink. Saved in the
+  run's flags as `map_seen_<short>` (`GameState.flags`). A banner says "Map: <district>" when one opens.
+- **Signposts**: every street that crosses into another district has a board at each end naming the district ahead,
+  readable from both sides (`_gate_sign` in `district_3d.gd`). The red arches at the three Lantern Market gates and the
+  two ways out of the region are still the old `_gate`.
+
+## Where things come from
+- `scripts/world_map_data.gd` reads the same `data/districts/<region>.json` the builder walks, so districts, squares,
+  streets, doors, signs, minigame hosts and gates can't drift from the world. Cross-district streets are found from the
+  street's id (`Organ Courtyard:f1~Reed Row:c#0`) or its `gate_name`.
+- Words: `lines/map.txt` (one blurb per district short name, plus `@unknown`).
+- Quest markers: `data/districts/<region>_map.json`, per quest and step id, a list of targets. A target is a story npc id
+  placed in the layout, or a square id. `item:<id>` is a thing to find (sparkle; gone once `<id>_found` is set or the
+  villager woken). A quest with no entry points at its giver. A not-yet-started quest shows a gold "!" at its giver once the
+  story allows it (`StorySpine.allows`) and the quest has a `starts:` check.
+- Drawing: `scripts/world_map_view.gd`. HUD and keys: `scripts/world_map_hud.gd` (added by `_build_hud`; `--nomap` turns it
+  off for a run). Full map: `scripts/world_map_panel.gd`.
+
+## Adding to it
+- New region: it needs `districts[].short` in its layout JSON, a blurb per short name in `lines/map.txt`, and a tint per
+  short name in `WorldMapView.TINTS`.
+- New quest: add its steps to `<region>_map.json`. `tests/test_world_map.gd` fails if a target isn't placed in the layout.
+- Keys are keyboard-only debug actions registered at run time (`LookTrial.add_key`), like J for the quest log; the pad has Start.
+  Move them into the project's Input Map in the editor if the user wants them rebindable.
+
+## Gotchas
+- The pause menu (`GameMenu`) only opens on a 2D `Screen`, so in the 3D districts it never opened; the map has its own key.
+- Tab is both the pause menu's `menu` action and the light toggle in the 3D districts, so only the pad's Start (a joypad
+  `menu` event) opens the map by action; keyboard uses O.
