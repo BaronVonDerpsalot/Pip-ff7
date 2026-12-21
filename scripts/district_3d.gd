@@ -505,6 +505,8 @@ var _paving_cache := {}
 
 
 var _tuft_job: Dictionary = {}
+var _tuft_scan_t := 0.0
+var _tuft_scan_acc := 0.0
 
 
 ## True once the ground cover around p (the tiles within the draw range) is built; shot and probe code waits on it.
@@ -528,11 +530,17 @@ func _tuft_stream() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	if _tuft_job.is_empty():
+		# scanning every queued tile for one in range cost about 1.4 ms a frame when none was (21 Dec): look again 3 times a second
+		_tuft_scan_t -= get_process_delta_time()
+		_tuft_scan_acc += get_process_delta_time()
+		if _tuft_scan_t > 0.0:
+			return
 		var here := Vector2(_pip.position.x, _pip.position.z)
 		# tiles are chosen by where Pip will be in a few seconds, so the cover is already there when he arrives
-		var vel := (here - _tuft_last_pos) / maxf(get_process_delta_time(), 0.001)
+		var vel := (here - _tuft_last_pos) / maxf(_tuft_scan_acc, 0.001)
 		_tuft_last_pos = here
-		_tuft_vel = _tuft_vel.lerp(vel, 0.05)
+		_tuft_vel = _tuft_vel.lerp(vel, minf(1.0, 0.05 * _tuft_scan_acc / 0.016))
+		_tuft_scan_acc = 0.0
 		var ahead := here + _tuft_vel.limit_length(24.0) * 3.0
 		var best := -1
 		var best_d := TUFT_RANGE + Terrain.TILE * 1.2   # only tiles that can come into range soon
@@ -543,6 +551,7 @@ func _tuft_stream() -> void:
 				best_d = d
 				best = i
 		if best < 0:
+			_tuft_scan_t = 0.3
 			return
 		var nx := _tuft_pending[best]
 		_tuft_pending.remove_at(best)

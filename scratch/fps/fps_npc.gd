@@ -32,7 +32,7 @@ func _run() -> void:
 	_sun = _w.get("_sun")
 	_pip = _w.get("_pip")
 	_sky0 = _env.sky.sky_material
-	_w.set("debug_frozen", true)
+	_w.set("debug_frozen", not _args.has("live"))
 	if _w.has_method("_skip_story_triggers"):
 		_w.call("_skip_story_triggers")
 	var spots: Array[Vector2] = []
@@ -53,7 +53,7 @@ func _run() -> void:
 				_census()
 				if si == 2:
 					_proc_census()
-					_time_calls()
+					await _time_calls()
 			for c: String in configs:
 				_apply(c)
 				await _measure(res, "%s@%d" % [c, si])
@@ -90,6 +90,9 @@ func _stand(p: Vector2, radius: float) -> void:
 
 
 func _measure(res: Dictionary, key: String) -> void:
+	if _args.has("live"):
+		Input.action_press("move_up")
+		Input.action_press("camera_right")
 	for i in WARM:
 		await get_tree().process_frame
 	if not res.has(key):
@@ -106,6 +109,8 @@ func _measure(res: Dictionary, key: String) -> void:
 		res[key]["proc"] = float(res[key].get("proc", 0.0)) + Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		res[key]["draws"] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		res[key]["tris"] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	Input.action_release("move_up")
+	Input.action_release("camera_right")
 
 
 func _apply(c: String) -> void:
@@ -200,6 +205,17 @@ func _time_calls() -> void:
 		"routines.tick": func(): (_w.get("_routines") as Object).call("tick", d, pos, false),
 		"npc_wander.tick": func(): _w.get("npc_wander").call("tick", _w, _w.get("_active_npcs"), pos, d, false),
 	}
+	_w.set_process(false)
+	await get_tree().process_frame
+	var t1 := Time.get_ticks_usec()
+	for i in 200:
+		_w.call("_process", 0.016)
+	print("CALL whole _process %.0f us each" % [(Time.get_ticks_usec() - t1) / 200.0])
+	var t2 := Time.get_ticks_usec()
+	for i in 200:
+		_w.call("_physics_process", 0.016)
+	print("CALL whole _physics_process %.0f us each" % [(Time.get_ticks_usec() - t2) / 200.0])
+	_w.set_process(true)
 	for k: String in tests:
 		var f: Callable = tests[k]
 		var t0 := Time.get_ticks_usec()
@@ -226,6 +242,8 @@ func _proc_census() -> void:
 
 
 func _census() -> void:
+	Input.action_release("move_up")
+	Input.action_release("camera_right")
 	var vps := _w.find_children("*", "SubViewport", true, false)
 	var tris := 0
 	var skins := 0
