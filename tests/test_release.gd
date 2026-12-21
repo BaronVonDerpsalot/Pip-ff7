@@ -42,6 +42,18 @@ func test_gate_closes_and_opens() -> void:
 	check(not Release.blocked("res://scenes/screens/h2_gate_crossing_day_01.tscn"), "the gate off still blocks")
 
 
+## The Windows builds' own switch (the `christmas` block in release.json).
+func test_christmas_builds() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Release.FILE))
+	Release.gate_override = true
+	Release.use(Release.for_christmas(data))
+	check(not Release.blocked("res://scenes/wickwater_3d.tscn"), "Christmas: Wickwater is shut")
+	check(not Release.blocked(LAST_SCREEN), "Christmas: the last Prologue screen is shut")
+	check(Release.blocked("res://scenes/screens/m1_camp_dawn_01.tscn"), "Christmas: the long marsh route is open")
+	for id: String in ["r12_leave_morning_01", "h2_gate_crossing_day_01", "h3_garden_square_day_01"]:
+		check(Release.blocked("res://scenes/screens/%s.tscn" % id), "Christmas: %s is open" % id)
+
+
 func test_save_survives_unlock() -> void:
 	# A player saves on the last Prologue screen in a build that keeps Wickwater shut...
 	Release.gate_override = true
