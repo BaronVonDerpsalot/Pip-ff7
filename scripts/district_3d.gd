@@ -1125,10 +1125,18 @@ func _preload_models() -> void:
 		ResourceLoader.load_threaded_request(p)
 
 
+var _stream_last := Vector2(INF, INF)
+
+
 func _update_stream(force := false) -> void:
 	if stream_frozen:
 		return
 	var pp := Vector2(_pip.position.x, _pip.position.z)
+	# Load and unload only change when Pip has moved: standing still, or between steps, this did 2 ms of work for nothing (21 Dec)
+	if not force and _queue.is_empty() and pp.distance_to(_stream_last) < 2.0:
+		return
+	_stream_last = pp
+	var sm := Quality.stream_mul()
 	for def in _defs():
 		var id: String = def["id"]
 		var d := _def_dist(def, pp)
@@ -1136,13 +1144,17 @@ func _update_stream(force := false) -> void:
 		var st: String = ch.get("state", "none")
 		# meadow cells (trees, rocks) are cheap and only matter near Pip: they load closer than houses do
 		var kmul := 0.5 if def["kind"] == "meadow" else 1.0
-		if st == "none" and d < load_dist * Quality.stream_mul() * kmul:
+		if st == "none" and d < load_dist * sm * kmul:
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > unload_dist * Quality.stream_mul() * kmul:
+		elif (st == "ready") and d > unload_dist * sm * kmul:
 			_unload(id)
-	_queue.sort_custom(func(a: String, b: String) -> bool: return _def_dist(_chunks[a]["def"], pp) < _def_dist(_chunks[b]["def"], pp))
+	if _queue.size() > 1:
+		var dist := {}
+		for qid: String in _queue:
+			dist[qid] = _def_dist(_chunks[qid]["def"], pp)
+		_queue.sort_custom(func(a: String, b: String) -> bool: return dist[a] < dist[b])
 	if not _building and not _queue.is_empty():
 		_build_next.call_deferred()
 
@@ -2958,18 +2970,20 @@ func _try_start_minigame(sp: Dictionary) -> void:
 ## PC (21 Dec). It checks only the houses within 40 m of Pip, listed again every 0.25 s.
 var _near_houses: Array = []
 var _near_houses_t := 0.0
+var _near_houses_at := Vector2(INF, INF)
 
 
 func _in_near_house(p: Vector2) -> bool:
 	_near_houses_t -= get_process_delta_time()
-	if _near_houses_t <= 0.0:
-		_near_houses_t = 0.25
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	if _near_houses_t <= 0.0 and (pp.distance_to(_near_houses_at) > 3.0 or _near_houses_t < -1.0):
+		_near_houses_t = 0.0
+		_near_houses_at = pp
 		_near_houses = []
-		var pp := Vector2(_pip.position.x, _pip.position.z)
 		for b: Dictionary in _active_blockers:
 			if b.has("hx"):
 				var c: Vector2 = b["c"]
-				if absf(pp.x - c.x) < 40.0 + float(b["hx"]) and absf(pp.y - c.y) < 40.0 + float(b["hz"]):
+				if absf(pp.x - c.x) < 30.0 + float(b["hx"]) and absf(pp.y - c.y) < 30.0 + float(b["hz"]):
 					_near_houses.append(b)
 	for b: Dictionary in _near_houses:
 		var c: Vector2 = b["c"]
