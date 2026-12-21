@@ -36,7 +36,7 @@ const TIERS: Array[Dictionary] = [
 		"lamp_fade": [22.0, 6.0], "stream": 1.0, "props": 60.0, "ink": true, "mip_bias": 0.5, "far": 0.75, "lod": 3.0},
 	{"msaa": 2, "scale": 1.0, "shadows": true, "shadow_atlas": 4096, "shadow_dist": 0.85, "glow": null, "ssao": false,
 		"lamp_fade": [34.0, 8.0], "stream": 1.0, "props": null, "ink": true, "mip_bias": 0.0, "far": 1.0, "lod": 1.5},
-	{"msaa": null, "scale": null, "shadows": null, "shadow_atlas": null, "shadow_dist": null, "glow": null, "ssao": null,
+	{"msaa": null, "scale": null, "shadows": null, "shadow_atlas": 2048, "shadow_dist": 0.7, "glow": null, "ssao": null,
 		"lamp_fade": null, "stream": 1.0, "props": null, "ink": true, "mip_bias": null, "far": null, "lod": null},
 ]
 

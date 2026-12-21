@@ -443,10 +443,10 @@ func _build_terrain_tiles(grass: Material) -> void:
 ## The ground cover: Quaternius' Stylized Nature MegaKit (CC0, assets/nature_kit/) scattered as MultiMeshes, one per piece per
 ## terrain tile, only drawn within TUFT_RANGE metres, so a view costs a handful of draw calls. Clear of paving and ponds,
 ## thinning and stuttering out with slow noise (`_grass_density`).
-const TUFT_RANGE := 42.0              # the plants are gone by here; tiles within this plus a tile are built
-const TUFT_FADE_START := 22.0        # where it begins
-const TUFT_FADE_END := 42.0
-const TUFT_PER_TILE := 4500
+const TUFT_RANGE := 34.0              # the plants are gone by here; tiles within this plus a tile are built
+const TUFT_FADE_START := 18.0        # where it begins
+const TUFT_FADE_END := 34.0
+const TUFT_PER_TILE := 3600
 const NATURE := "res://assets/nature_kit/"
 const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
 		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
