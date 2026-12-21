@@ -77,6 +77,9 @@ var squares: Dictionary = {}
 var streets: Array[Dictionary] = []
 var climbs: Array = []
 var layout: Dictionary = {}
+## What the map knows (scripts/world_map_data.gd): districts, gates, places, quest markers. Built from `layout`.
+var world_map: WorldMapData
+var _map_hud: WorldMapHud
 var street_half := 5.0
 var start_spot := Vector2.ZERO
 ## A square id to spawn in instead of the layout's start (the free-houses scene sets it, `--spawn=SB.c` overrides). THE-218.
@@ -224,6 +227,7 @@ func _v2(a: Variant) -> Vector2:
 
 func _load_layout() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
+	world_map = WorldMapData.from_layout(layout)
 	street_half = float(layout.get("street_half", 5.0))
 	start_spot = _v2(layout.get("start", [0, 0]))
 	for cl: Dictionary in layout.get("climbs", []):
@@ -927,6 +931,10 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
+	if not OS.get_cmdline_user_args().has("--nomap"):
+		_map_hud = WorldMapHud.new()
+		add_child(_map_hud)
+		_map_hud.setup(_pip, layout)   # the minimap, and O or Start for the full map (THE-233)
 	_label = Label.new()
 	_label.position = Vector2(20, 12)
 	_label.add_theme_font_size_override("font_size", 20)
@@ -2333,6 +2341,15 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		var gname: String = def["gate"]
 		var to: String = st.get("exit_to", "")
 		steps.append(func() -> void: _gate(g, dir, gname, to))
+	# A signpost at each end of a street that crosses into another district, naming where it leads (THE-233).
+	var link: Dictionary = world_map.link_for_street(String(st.get("id", ""))) if world_map != null else {}
+	if not link.is_empty() and len_ > SIGN_OFFSET * 3.0:
+		var at_a := a + dir * SIGN_OFFSET
+		var at_b := a + dir * (len_ - SIGN_OFFSET)
+		var name_a := String(link["at_a"])
+		var name_b := String(link["at_b"])
+		steps.append(func() -> void: _gate_sign(at_a, dir, name_a))
+		steps.append(func() -> void: _gate_sign(at_b, dir, name_b))
 
 
 func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "") -> void:
@@ -2350,6 +2367,38 @@ func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "") -> void:
 		_marker(label + "  (Talk: leave)", Vector3(p.x, 0, p.y), "exit", "", exit_to)
 	else:
 		_marker(label, Vector3(p.x, 0, p.y), "door")
+
+
+## A signpost on the edge of a street, a board that names the district ahead, readable from both ways along the road.
+## It stands clear of the walking line (a small blocker), so it never narrows the way. THE-233.
+const SIGN_OFFSET := 5.5
+
+
+func _gate_sign(p: Vector2, dir: Vector2, text: String) -> void:
+	var perp := Vector2(-dir.y, dir.x)
+	var q := p + perp * (street_half - 2.6)   # clear of the lamps, which stand near the kerb
+	var yaw := rad_to_deg(atan2(-perp.y, perp.x))
+	for e: float in [-1.0, 1.0]:   # a post at each end of the board, so none stands in front of the words
+		var post := q + perp * e * 1.9
+		_box(Vector3(0.24, 2.9, 0.24), _mat(7, Color("6b4a2c")), Vector3(post.x, 0, post.y), yaw)
+		_blockers.append({"c": post, "r": 0.4})
+	var board := _box(Vector3(4.2, 1.15, 0.16), _mat(0, Color("ead3a0")), Vector3(q.x, 1.9, q.y), yaw)
+	board.name = "GateSign"
+	for side: float in [1.0, -1.0]:
+		var l := Label3D.new()
+		l.text = text
+		l.font_size = 64
+		l.pixel_size = 0.0050
+		l.width = 760.0
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.modulate = Color("3a2412")
+		l.outline_size = 0
+		l.shaded = false
+		l.double_sided = false
+		l.position = Vector3(0, 0, 0.11 * side)
+		l.rotation_degrees.y = 0.0 if side > 0.0 else 180.0
+		l.visibility_range_end = 70.0
+		board.add_child(l)
 
 
 func _awning_maze(c: Vector2, r: float, seed_: int) -> void:

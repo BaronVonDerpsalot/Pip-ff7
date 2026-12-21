@@ -1,0 +1,116 @@
+class_name WorldMapHud
+extends CanvasLayer
+## The corner minimap and the way into the full map (THE-233). Added by the 3D district builder (district_3d.gd) once
+## it has Pip and the layout. The minimap follows Pip, north up, and fills in as districts are found; a banner says
+## when one is. O opens the full map (WorldMapPanel), the pad's Start does too; comma cycles the minimap: near, far,
+## off. Keys are keyboard-only debug actions like the quest log's (LookTrial.add_key), the pad has the Start button.
+
+const MAP_KEY := &"debug_map"
+const MINI_KEY := &"debug_minimap"
+## Minimap zoom steps in pixels a metre: near, far, off (0).
+const ZOOMS: Array[float] = [2.6, 1.3, 0.0]
+const MINI := Vector2(300, 300)
+
+var data: WorldMapData
+var view: WorldMapView
+var banner: Label
+var _pip: Node3D
+var _zoom_i := 0
+var _prev := Vector2.INF
+var _dir := Vector2(0, 1)
+var _tick := 0.0
+var _banner_t := 0.0
+var _first := true
+
+
+func setup(pip: Node3D, layout: Dictionary) -> void:
+	_pip = pip
+	data = WorldMapData.from_layout(layout)
+	layer = 11
+	LookTrial.add_key(MAP_KEY, KEY_O)
+	LookTrial.add_key(MINI_KEY, KEY_COMMA)
+	view = WorldMapView.new()
+	view.data = data
+	view.size = MINI
+	view.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	view.position = Vector2(-MINI.x - 18.0, 18.0)
+	add_child(view)
+	view.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	view.offset_left = -MINI.x - 18.0
+	view.offset_top = 18.0
+	view.offset_right = -18.0
+	view.offset_bottom = 18.0 + MINI.y
+	banner = Label.new()
+	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	banner.add_theme_font_size_override("font_size", 40)
+	banner.add_theme_color_override("font_color", Color("fff3c8"))
+	banner.add_theme_color_override("font_outline_color", Color("3a2412"))
+	banner.add_theme_constant_override("outline_size", 12)
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.position = Vector2(-500, 90)
+	banner.size = Vector2(1000, 60)
+	banner.modulate.a = 0.0
+	add_child(banner)
+	_apply_zoom()
+	_follow(true)
+
+
+func _process(delta: float) -> void:
+	if data == null or _pip == null:
+		return
+	_follow(false)
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = 0.35
+		var found := data.discover_at(_here())
+		if found != "":
+			_announce("Map: %s" % String(data.district(found).get("name", "")), not _first)
+		_first = false
+		view.markers = data.quest_markers()
+	if _banner_t > 0.0:
+		_banner_t -= delta
+		banner.modulate.a = clampf(_banner_t / 0.6, 0.0, 1.0) if _banner_t < 0.6 else 1.0
+
+
+func _here() -> Vector2:
+	return Vector2(_pip.position.x, _pip.position.z)
+
+
+func _follow(force: bool) -> void:
+	var p := _here()
+	if _prev != Vector2.INF and p.distance_to(_prev) > 0.02:
+		_dir = _dir.lerp((p - _prev).normalized(), 0.35)
+	if force or _prev == Vector2.INF or p.distance_to(_prev) > 0.05:
+		_prev = p
+		view.pip = p
+		view.centre = p
+		view.pip_dir = _dir
+		view.queue_redraw()
+
+
+func _apply_zoom() -> void:
+	var z := ZOOMS[_zoom_i]
+	view.visible = z > 0.0
+	view.px_per_m = maxf(z, 0.1)
+
+
+func _announce(text: String, show := true) -> void:
+	if not show:
+		return
+	banner.text = text
+	_banner_t = 3.2
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo() or data == null:
+		return
+	var pad_start := event is InputEventJoypadButton and event.is_action_pressed("menu")
+	if event.is_action_pressed(MAP_KEY) or pad_start:
+		if WorldMapPanel.current == null and not get_tree().paused and not DialogueBox.is_open(get_tree()):
+			get_viewport().set_input_as_handled()
+			WorldMapPanel.open(get_tree(), data, _here(), _dir)
+	elif event.is_action_pressed(MINI_KEY):
+		get_viewport().set_input_as_handled()
+		_zoom_i = (_zoom_i + 1) % ZOOMS.size()
+		_apply_zoom()
+		view.queue_redraw()
