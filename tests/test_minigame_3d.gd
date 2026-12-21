@@ -27,3 +27,16 @@ func test_arena_host() -> void:
 		check(mark.has(key), "camera_mark has %s" % key)
 	check(arena.game.exit().has("best"), "exit returns a result")
 	arena.queue_free()
+
+
+func test_place_spots() -> void:
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts/wickwater.json"))
+	var lake_ids: Array = (layout["lakes"] as Array).map(func(lk: Dictionary) -> String: return lk["id"])
+	var square_ids: Array = (layout["squares"] as Array).map(func(sq: Dictionary) -> String: return sq["id"])
+	for spot: Dictionary in MinigameSpots.spots():
+		if spot.get("host", "") != "place":
+			continue
+		var script: String = MinigameSpots.minigames()[spot["minigame"]].get("script", "")
+		check(ResourceLoader.exists(script), "spot %s plays in the place but its game has no script" % spot["id"])
+		check(spot.get("lake", "") in lake_ids, "spot %s names an unknown lake" % spot["id"])
+		check(spot.get("square", "") in square_ids, "spot %s names an unknown square" % spot["id"])

@@ -16,6 +16,9 @@ static var _return := {}
 static var _current: MinigameLink
 static var _leaving := false
 
+## For a game played in the place (MinigamePlace): called instead of a scene change on leaving.
+var _on_leave := Callable()
+
 var _held := 0.0
 var _age := 0.0
 var _label: Label
@@ -51,17 +54,40 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 	await ScreenChanger.go(scene, &"")
 
 
+## Starts a minigame that runs where Pip stands, with no scene change (MinigamePlace). `on_leave` ends it.
+static func start_here(tree: SceneTree, game_id: String, on_leave: Callable) -> void:
+	if busy():
+		return
+	GameState.set_flag("played_" + game_id)
+	var link := MinigameLink.new()
+	link._on_leave = on_leave
+	_current = link
+	tree.root.add_child(link)
+
+
 ## True while a minigame was opened from the world, and takes the tap that RhythmStage and the like use to leave.
 static func active() -> bool:
 	return _current != null
+
+
+## Forgets an in-place game whose world has gone, without calling back into it.
+static func drop() -> void:
+	if _current != null:
+		_current.queue_free()
+	_current = null
 
 
 ## Back to the world.
 static func leave() -> void:
 	if _current == null or _leaving:
 		return
-	_leaving = true
 	var link := _current
+	if link._on_leave.is_valid():
+		_current = null
+		link.queue_free()
+		link._on_leave.call()
+		return
+	_leaving = true
 	var path: String = _return.get("screen", "")
 	await ScreenChanger.go(path, &"")
 	_leaving = false

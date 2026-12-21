@@ -1,7 +1,7 @@
 class_name Minigame3D
 extends Node3D
 ## The contract every fully 3D minigame is written against (docs/plans/minigames-3d.md, section 2). A game does not
-## know where it runs: a host (today the sealed arena, MinigameArena; later the live district) builds the world
+## know where it runs: a host (the sealed arena, MinigameArena, or the live district, MinigamePlace) builds the world
 ## around it, calls `enter`, glides its camera to `camera_mark`, and calls `exit` when the player leaves.
 ## Input is only the input actions. Meters, prompts and score are a flat HUD on a CanvasLayer the game makes itself.
 
@@ -12,9 +12,13 @@ signal finished(result: Dictionary)
 var host: Node
 ## Where Pip stands, as the host gave it (the arena: the origin). Games that need Pip build him with `make_pip`.
 var anchor := Transform3D.IDENTITY
+## Set before `enter` by the place host (MinigamePlace) only: the world's own Pip and the lake's water material. Null in
+## the arena, where a game builds its own set and Pip.
+var place_pip: Node3D
+var place_water: ShaderMaterial
 
 
-## Where the host should hold the camera: position, look_at (world points), fov (degrees) and glide (seconds).
+## Where the host should hold the camera: position, look_at (points in the game's own space), fov (degrees) and glide (seconds).
 func camera_mark() -> Dictionary:
 	return {"position": Vector3(0, 3, 8), "look_at": Vector3.ZERO, "fov": 45.0, "glide": 1.0}
 
