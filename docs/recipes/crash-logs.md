@@ -11,6 +11,7 @@ Files go to `../game-logs/`, beside the repo and outside git. On the user's PC t
 - `ended-without-closing.txt`: one line for each session that never closed. The editor's Stop button does that too, so a line here only matters if the user says the game vanished.
 
 ## Collecting them
+`/pickup` does this at the start of every session (DECISIONS, 2026-12-21).
 1. On the user's PC, list `game-logs/` with the folder tools (or a Remote Control session) and read the session files not yet in `game-logs/done/`.
 2. Group the same error across files, drop those already fixed on main (compare the `build:` line), and check the board before filing anything new.
 3. Move the files you've dealt with to `game-logs/done/`. Never delete them.
