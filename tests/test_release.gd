@@ -156,6 +156,7 @@ func test_fakeout_plays_through() -> void:
 
 
 func test_fakeout_lines_exist() -> void:
-	for id in ["fk_recap", "fk_title", "fk_room1", "fk_room1_wrong", "fk_room2", "fk_room2_wrong", "fk_room3",
-			"fk_blow_stall", "fk_blow_fixed"]:
+	for id in ["fk_title", "fk_room1", "fk_room1_wrong", "fk_room2", "fk_room2_wrong", "fk_room3",
+			"fk_room3_wrong", "fk_room4", "fk_room4_wrong", "fk_room5", "fk_room5_wrong", "fk_room6", "fk_blow_stall",
+			"fk_blow_fixed"]:
 		check(not DialogueBox.load_conversation(id, Fakeout.LINES).is_empty(), "%s has no lines" % id)
