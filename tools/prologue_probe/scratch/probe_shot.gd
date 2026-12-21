@@ -54,6 +54,8 @@ func _process(d: float) -> void:
 	for k in taps:
 		if k[2] == 0 and t >= k[1]: _act(k[0], true); k[2] = 1
 		elif k[2] == 1: _act(k[0], false); k[2] = 2
+	if cs is Screen and int(t * 4.0) != int((t - d) * 4.0) and OS.get_cmdline_user_args().has("trace"):
+		print("TRACE %.2f pip %s talking=%s gait=%s cut=%s" % [t, cs.pip.position, cs.pip.talking, cs.pip.gait, Cutscene.running])
 	if autotalk > 0.0 and t - last_talk > autotalk:
 		last_talk = t; _act("talk", true)
 	elif autotalk > 0.0 and t - last_talk > 0.1 and Input.is_action_pressed("talk"):

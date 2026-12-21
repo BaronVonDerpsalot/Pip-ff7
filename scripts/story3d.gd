@@ -364,7 +364,9 @@ func play(id: String, path := Cutscene.FILE) -> void:
 		if step.verb == "line":
 			var lines: Array[Dictionary] = []
 			while at < steps.size() and steps[at].verb == "line":
-				lines.append({"speaker": steps[at].speaker, "text": steps[at].text, "choices": []})
+				var said := steps[at]
+				lines.append({"speaker": said.speaker, "expression": said.expression, "mood": said.mood, "text": said.text,
+					"choices": []})
 				at += 1
 			var box := Cutscene.make_box(lines, _box_top)
 			get_tree().current_scene.add_child(box)
