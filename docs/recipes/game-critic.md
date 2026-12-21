@@ -9,14 +9,15 @@ A standing reviewer that builds nothing. After each batch of fixes lands on main
 2. `tools/critic/run.sh prep` copies the repo to `/tmp/critic/game` and imports it (about 4 minutes from clean).
 3. `tools/critic/run.sh fast <leg>` gives timings only. `RENDERER=forward_plus tools/critic/run.sh leg <leg>` adds pictures. Output: `/tmp/critic/out/<leg>[-fast]/`. `--max=<seconds>` caps the game time.
 
-| Leg | What it covers | State, 21 Dec |
+| Leg | What it covers | Proven 21 Dec |
 |---|---|---|
-| `opening` | Title, fakeout, 3D marsh bowl | Runs to the end, timings only so far |
-| `marsh` | The four painted marsh screens, the squirrel chase | Runs to the end with one skip (below). Pictures work |
-| `overworld` | The Prologue's 3D land to Wickwater's gate | Runs to the end, timings only so far |
-| `wickwater` | The main quest on foot, chapter by chapter | **Not proven.** Reached the first chapter and was walking when stopped; it is slow, so run it in the background. `--from=<chapter> --states=<out dir of a fast run> --to=<chapter>` does part of it |
-| `sights` | 13 main places, two stills each, 1.5 s apart | **Never run** |
-| `presses` | Each button: before, just after, a second after, and sounds started | **Never run** |
+| `opening` | Title, fakeout, 3D marsh bowl | Yes, with pictures |
+| `marsh` | The four painted marsh screens, the squirrel chase | Yes, with pictures |
+| `overworld` | The Prologue's 3D land to Wickwater's gate | Yes, with pictures |
+| `wickwater` | The main quest on foot, chapter by chapter | Yes, as `fast`: about 41 game minutes, 25 minutes to run beside other legs. `--from=<chapter> --states=<out dir of an earlier run> --to=<chapter>` does part of it |
+| `sights` | 13 main places, two stills each, 1.5 s apart | Yes. About 1.5 minutes a place in the cloud |
+| `presses` | Each button: before, just after, a second after, and sounds started | Yes. The Lantern Market's welcome scene cuts in at `move_up`, so read `camera_left` and `menu` with care |
+| `reach` | Can Pip get within Talk of every story villager and item? Run it as `fast` | Yes, all but `toad_stomper`, who only stands there in the finale |
 
 `log.tsv` columns: game seconds, kind, detail. `DEAD` is 8 seconds or more with no new talk, bark, prompt or place. `SOUND` and `SILENCE` say what is playing, `STUCK` is where the player bot gave up, `NO_ANSWER` is Talk doing nothing.
 
@@ -33,3 +34,7 @@ A standing reviewer that builds nothing. After each batch of fixes lands on main
 - 2026-12-21: drawing is off between stills (`RenderingServer.render_loop_enabled`), which makes the software renderer bearable. Loading and pop-in seen here say nothing about the user's PC.
 - 2026-12-21: to check it on a new leg, run it alone: four at once starve Wickwater's loading.
 - 2026-12-21: the bot walks well-chosen routes without hesitating, so its dead stretches are the least a real player would have.
+- 2026-12-21: the bot can circle a villager for ever, because he keeps moving and so never counts as stuck. Each stretch now has a time limit, and `up_to` stops him where Talk would work. `STUCK` near a festival trigger or the bandstand is the bot aiming at a solid middle, not a fault in the game.
+- 2026-12-21: await a press before taking a still. The still pauses the game, so a fart let go during it counted as a long charge and never woke the frog.
+- 2026-12-21: main moves during a review. Before writing it up, pull, `prep` a second copy with `WORK=/tmp/critic2`, and replay whatever changed: the Prologue was rewritten and repainted while the first review ran.
+- 2026-12-21: a leg that starts in the town has no music, because the marsh's music is what carries on into it. Say which you mean.

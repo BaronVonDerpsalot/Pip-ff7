@@ -368,7 +368,8 @@ func _marsh() -> void:
 				if guard != Vector2.INF and s.pip.position.distance_to(guard) < 170.0:
 					_stick(Vector2.ZERO)
 					_note("FART", "at the guard")
-					press("fart")
+					await press("fart")   # let go before a still holds the game, or it counts as a long charge
+					await wait(0.2)
 					await strip("fart", 5, 0.5)
 					await wait(2.0)
 					path.clear()
