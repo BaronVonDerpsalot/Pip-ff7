@@ -912,11 +912,12 @@ func _update_bubbles(pip: Vector2) -> void:
 	for b in _bubbles:
 		if not b.has_meta("owner"):
 			continue
-		var target := b.get_meta("target") as Node3D
-		if target == null or not is_instance_valid(target):
+		var target_v: Variant = b.get_meta("target")   # a freed villager can't be cast, so test it before `as`
+		if target_v == null or not is_instance_valid(target_v as Object):
 			b.remove_meta("owner")
 			b.visible = false
 			continue
+		var target := target_v as Node3D
 		var tp := target.global_position
 		b.visible = Vector2(tp.x, tp.z).distance_to(pip) < 16.0 and target.visible
 		b.global_position = tp + Vector3(0, float(b.get_meta("height")) + 0.2, 0)
