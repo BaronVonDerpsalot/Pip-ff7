@@ -10,12 +10,23 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
 - **Slots**: 0 is the autosave, 1 to `SaveGame.SLOTS` (3) are the player's, in `user://saves/` as `.cfg` plus
   a 320x180 `.png` picture. The first toad test's `user://save.cfg` becomes slot 1 on first read.
 - **Autosave** happens when Pip comes onto a screen through an exit (`Screen._arrive`), not when a scene is
-  run straight from the editor or loaded. After a story moment, call `SaveGame.autosave_now(get_tree())`.
+  run straight from the editor or loaded. The 3D world does it when Pip arrives and whenever the story moves (a flag,
+  a quest, a villager woken, an item), once he has been free for a second and at most every ten
+  (`District3D._autosave_tick`). A Wickwater run with flags after `--` never autosaves, so probes leave the player's saves
+  alone (`--bot` turns it back on, with the tool's own `SaveGame.folder`). After a story moment, call `SaveGame.autosave_now(get_tree())`.
 - **A menu that saves or loads** opens `SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE or LOAD)` and awaits
   `closed(slot)` (-1: backed out; `menu.failed` says the file couldn't be written). It pauses the tree while
   open and puts the pause back as it found it, so a pause menu can open it on top of itself. Saving needs the
-  current scene to be a `Screen`.
+  current scene to be a `Screen` or a 3D scene with a `save_spot()` (below).
 - **Loading** (`SaveGame.load_slot`) puts the run back, unpauses, and goes to the saved screen through
   `ScreenChanger`; the screen takes Pip's spot from `SaveGame.take_arrival` instead of an entry point.
 - **Tests** set `SaveGame.folder` to their own folder so they never touch the player's saves
   (`tests/test_save_game.gd`). Don't call `load_slot` inside the test runner: it changes scene and ends the run.
+- **A 3D scene that can be saved on** (THE-239) has `save_spot()`, giving `{"position": Vector3, "heading": yaw}`, or `{}`
+  while a talk, a cutscene or a room has Pip; in `_ready` it takes them back with `SaveGame.take_arrival(scene_file_path)`.
+  Without it the scene can't be saved and the pause menu won't open there. `district_3d.gd` and `prologue_overworld.gd`
+  have it (the 3D marsh inherits it). Give the scene a name for the slot list under `[places]` in `lines/menu.cfg`.
+- **Proof**: `tools/save_probe/probe.tscn` arrives, walks, saves and loads in each 3D scene, and leaves Wickwater while it
+  is building. Run after any change here: the command is at the top of `probe.gd`, `--only=<leg>` does one, and the legs run
+  side by side with a different `XDG_DATA_HOME` each.
+- **Gotcha** (2026-12-21): headless Godot never sends `RenderingServer.frame_post_draw`, so anything awaiting it hangs there.

@@ -20,7 +20,7 @@ const DIM := Color(1.0, 0.97, 0.9, 0.55)
 var mode := Mode.SAVE
 ## True when a save was chosen but the file couldn't be written (`closed` then gives -1).
 var failed := false
-var _screen: Screen
+var _screen: Node
 var _thumb: Image
 var _slots: Array[Dictionary] = []
 var _rows: Array[PanelContainer] = []

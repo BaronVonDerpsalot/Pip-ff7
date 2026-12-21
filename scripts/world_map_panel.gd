@@ -3,7 +3,8 @@ extends CanvasLayer
 ## The full map over the game (THE-233): the whole region on inked paper, with the districts found so far named, and a
 ## page beside it for the one picked (what it is, where its gates lead, what quests point there). Opens like the quest
 ## log: `WorldMapPanel.open(tree, data, pip_pos, pip_dir)`. Pauses the game while it's open. Up and down pick a district,
-## left and right zoom between the whole region and that district, talk, cancel, O or Start close it.
+## left and right zoom between the whole region and that district, talk, cancel or O close it, Start goes on to
+## the pause menu.
 
 signal closed
 
@@ -90,7 +91,7 @@ func _ready() -> void:
 	_detail.add_theme_color_override("default_color", Color("e9dfc8"))
 	side.add_child(_detail)
 	var hint := Label.new()
-	hint.text = "Up / down: district   ·   Left / right: zoom   ·   Back: close"
+	hint.text = "Up / down: district   ·   Left / right: zoom   ·   Back: close   ·   Start: menu"
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color("9c917a"))
 	side.add_child(hint)
@@ -165,9 +166,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("move_right", true):
 		_zoomed = true
 		_refresh()
+	elif not event.is_echo() and event is InputEventJoypadButton and event.is_action_pressed("menu"):
+		close()
+		PauseMenu.open()  # Start opened the map; Start again goes on to the pause menu (items, save, options)
 	elif not event.is_echo() and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("talk")
-			or event.is_action_pressed("cancel") or event.is_action_pressed(WorldMapHud.MAP_KEY)
-			or (event is InputEventJoypadButton and event.is_action_pressed("menu"))):
+			or event.is_action_pressed("cancel") or event.is_action_pressed(WorldMapHud.MAP_KEY)):
 		close()
 	else:
 		handled = false

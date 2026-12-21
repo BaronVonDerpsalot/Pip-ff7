@@ -233,9 +233,9 @@ func height_at(y: float) -> float:
 ## The depth occluders ask this about a thousand times a frame, so the walk area is looked up in a grid of
 ## pixels made once from its polygon (a walk area traced from masks has hundreds of points).
 func is_walkable(point: Vector2) -> bool:
-	var global := to_global(point)
-	if not _in_walk_area(walk_area.to_local(global)):
+	if not in_walk_area(point):
 		return false
+	var global := to_global(point)
 	var frame := Engine.get_process_frames()
 	if frame != _villagers_frame:
 		_villagers_frame = frame
@@ -244,6 +244,11 @@ func is_walkable(point: Vector2) -> bool:
 		if villager.blocks(global):
 			return false
 	return true
+
+
+## Inside the walk area, whoever stands there.
+func in_walk_area(point: Vector2) -> bool:
+	return _in_walk_area(walk_area.to_local(to_global(point)))
 
 
 var _walk_grid: BitMap

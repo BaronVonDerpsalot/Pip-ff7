@@ -23,7 +23,9 @@ through the save slots (`recipes/saves.md`).
   screen change is going on; `cancel` (B, Escape, Backspace) backs out. Its words and numbers are data in
   `lines/menu.cfg` (items, fart abilities, the party sheet, place names); Quests opens the quest log
   (`QuestLogPanel`). What a run carries is in
-  `GameState`, so it saves. Save works only beside a node in the group `save_point` (the save toad).
+  `GameState`, so it saves. On a painted screen Save works only beside a node in the group `save_point` (the save toad).
+  In the 3D world (a scene with `save_spot()`, `recipes/saves.md`) Save works anywhere, Esc and the pad's View open the menu
+  as Tab does, and Start opens the map first, then the menu on a second press.
 - **Wind and gas**: every fart on a screen takes Wind as well as gas (`[wind]` in `lines/menu.cfg`,
   `Inventory.wind_allows` and `spend_wind_on`). At 0 Wind only a toot comes out, for free. Talking to the save
   toad refills it.

@@ -175,6 +175,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_skip = true
 
 
+## No saving and no pause menu during the opening shot.
+func save_spot() -> Dictionary:
+	return {} if _shot >= 0.0 else super()
+
+
 func _physics_process(delta: float) -> void:
 	if _shot < 0.0:
 		super(delta)
@@ -196,7 +201,11 @@ func _intro_beat() -> void:
 		return
 	while _shot >= 0.0 or ScreenChanger.busy or DialogueBox.is_open(get_tree()):
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # left while waiting (the title, a load)
 	await get_tree().create_timer(0.5).timeout
+	if not is_inside_tree():
+		return
 	var box := DialogueBox.open(get_tree(), FIRST_LAND, true, LINES)
 	if box == null:
 		return
