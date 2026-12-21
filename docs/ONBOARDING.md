@@ -15,10 +15,10 @@ Written 2026-12-11 so a second Claude, a collaborator or any new agent starts le
 - Cloud environment settings (network hosts, secrets) can't be edited from the mobile app. Do that with him on the laptop.
 
 ## Seeing the game from the cloud
-Cloud threads can run Godot headless and take real screenshots; the project uses the Compatibility renderer everywhere, so they match the PC. Method is in `recipes/godot.md` ("cloud threads can get Godot from GitHub"). In short:
+Cloud threads can run Godot headless and take real screenshots; the game runs Forward+, which the cloud can do in software (`recipes/renderer.md`). Method is in `recipes/godot.md` ("cloud threads can get Godot from GitHub"). In short:
 1. Download `Godot_v4.7.2-stable_linux.x86_64.zip` from the `godotengine/godot-builds` GitHub release (downloads.godotengine.org is blocked).
 2. Copy the repo to `/tmp` without `.git`, run `--import`, then run a throwaway probe scene.
-3. Screenshots: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-method gl_compatibility --rendering-driver opengl3 -s probe.gd`, then save `root.get_texture().get_image()` as a PNG. The dummy renderer prints harmless `pip_shadow` shader errors.
+3. Screenshots: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-method forward_plus --rendering-driver vulkan -s probe.gd` (lavapipe: `recipes/godot.md`; MSAA off), then save `root.get_texture().get_image()` as a PNG. The dummy renderer prints harmless `pip_shadow` shader errors.
 - Hugging Face is blocked from the cloud. LaMa works: `pip install torch` from PyPI plus `big-lama` from GitHub (~6 GB).
 
 ## CI, builds and delivery

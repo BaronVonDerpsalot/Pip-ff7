@@ -1794,17 +1794,29 @@ func _paving_arms(id: String) -> Array[Dictionary]:
 			var pts: Array = []
 			for k in 8:
 				pts.append(c + dir * lerpf(r * float(sq.get("paving", 0.5)) - ARM_UNDER, r + ARM_OVER, k / 7.0))
-			entries.append({"key": str(entries.size()), "kind": 1, "pts": pts, "rad": street_half - 0.5, "dir": dir})
-	var levels := _colour_levels(entries)
-	for e in entries:
-		out.append({"dir": e["dir"], "paving": float(sq.get("paving", 0.5)), "lift": ARM_STEP * (1 + int(levels[e["key"]]))})
+			entries.append({"key": str(entries.size()), "kind": 1, "pts": pts, "rad": street_half - 0.5, "dir": dir,
+				"street": _ground_level(String(def["id"])) - _ground_level(id)})
+	# the lowest step that neither an arm it overlaps nor the street under it has
+	var steps: Array[int] = []
+	for i in entries.size():
+		var e := entries[i]
+		var used := {int(e["street"]): true}
+		for j in i:
+			var pair := _colour_levels([entries[j], e] as Array[Dictionary])
+			if pair[e["key"]] != pair[entries[j]["key"]]:
+				used[steps[j]] = true
+		var step := 1
+		while used.has(step):
+			step += 1
+		steps.append(step)
+		out.append({"dir": e["dir"], "paving": float(sq.get("paving", 0.5)), "lift": ARM_STEP * step})
 	return out
 
 
 const ARM_UNDER := 1.6    # metres an arm runs in under the circle, past its frayed rim
 const ARM_OVER := 1.4     # and out over the end of the street
-const ARM_STEP := 0.003  # between arms that overlap, and between an arm and the street under it
-const ARM_ROOM := 0.016    # how far the circle is raised so it always covers the arms' ends
+const ARM_STEP := 0.003   # between arms that overlap, and between an arm and the street under it
+const ARM_ROOM := 0.0135  # how far the circle is raised so it always covers the arms' ends (and stays under a 0.1 m stage disc)
 
 
 func _paving_arm(c: Vector2, r: float, arm: Dictionary, level: int) -> void:

@@ -33,8 +33,13 @@ void fragment() {
 	vec3 col = mix(deep, shallow, smoothstep(0.25, 0.8, ripple));
 	col = mix(col, sheen, fres * 0.22);
 	float glint = step(0.94, vnoise(p * 4.0 + TIME * 0.5)) * step(0.5, r2);
+	// break the sun's reflection into a glitter path: on a flat plane a low sun shows as one white-hot flame
+	vec2 q = p * vec2(0.9, 2.2) + vec2(TIME * 0.25, -TIME * 0.18);
+	float h = vnoise(q);
+	vec2 slope = vec2(vnoise(q + vec2(0.35, 0.0)) - h, vnoise(q + vec2(0.0, 0.35)) - h);
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-slope.x * 0.9, 1.0, -slope.y * 0.9)), 0.0)).xyz);
 	ALBEDO = col;
 	EMISSION = vec3(glint) * 0.6;
-	ROUGHNESS = 0.1;
-	SPECULAR = 0.8;
+	ROUGHNESS = 0.25;
+	SPECULAR = 0.35;
 }
