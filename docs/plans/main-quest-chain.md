@@ -49,4 +49,4 @@ Mains are the spine and gate the roads. Side quests stay free and order-free, an
 - Not changed: gates, flags, Pip's visions, the general's escape, the murk twist (still only hints).
 
 ## Open questions
-Three choices are on cards in the thread (where the letter points, whether Pip can try the boss early, whether side quests matter). Not asked, my calls, easy to flip: the letter is the first main quest rather than after the tutorial; Tidesend's main pair is barge plus Lodgemoor (the two things the boss needs) with the huts, halfway path and stilt-lickers as side quests; Tendwell's pair is vine bridge plus relay.
+Picked by the user on 2026-12-21 (cards): the letter points at Lowmere as the only way out; the road to Lowmere stays shut until Tendwell is done (no early try); side quests add cameo helpers in phase 2. Not asked, my calls, easy to flip: the letter is the first main quest rather than after the tutorial; Tidesend's main pair is barge plus Lodgemoor (the two things the boss needs) with the huts, halfway path and stilt-lickers as side quests; Tendwell's pair is vine bridge plus relay.
