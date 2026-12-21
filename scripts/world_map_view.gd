@@ -1,0 +1,225 @@
+class_name WorldMapView
+extends Control
+## Draws a WorldMapData (THE-233): inked paper, districts tinted, roads and squares, gate signposts, doors and games,
+## quest markers and Pip. One class for the corner minimap (follows Pip, north up) and the full map (whole region or one
+## district). World x runs east and z south, so a world point maps straight to the screen with y down.
+
+const PAPER := Color("e8d9b4")
+const PAPER_DARK := Color("cdb98c")
+const INK := Color("4a3520")
+const GOLD := Color("f2b31c")
+const TINTS := {
+	"LM": Color("e0a93c"), "OC": Color("4fa59a"), "RR": Color("7cae4e"),
+	"BG": Color("e0814a"), "CH": Color("8f6fc4"), "SB": Color("d8869e"),
+}
+
+var data: WorldMapData
+## The world point at the middle of the view, and how many pixels a metre is.
+var centre := Vector2.ZERO
+var px_per_m := 1.0
+var pip := Vector2.ZERO
+var pip_dir := Vector2(0, 1)
+## Full map: names every district and square, draws the legend. The minimap shows only the district Pip is in.
+var full := false
+var highlight := ""
+var show_all := false
+var markers: Array[Dictionary] = []
+var _t := 0.0
+
+
+func _init() -> void:
+	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if visible and (full or not markers.is_empty()):
+		queue_redraw()   # the quest rings pulse
+
+
+func to_screen(w: Vector2) -> Vector2:
+	return size * 0.5 + (w - centre) * px_per_m
+
+
+## Fits the whole region (or one district's rect) in the view.
+func fit(rect: Rect2, pad := 1.12) -> void:
+	centre = rect.get_center()
+	px_per_m = minf(size.x / (rect.size.x * pad), size.y / (rect.size.y * pad))
+
+
+func _seen(short: String) -> bool:
+	return show_all or data.is_seen(short)
+
+
+func _draw() -> void:
+	if data == null or data.is_empty():
+		return
+	var font := get_theme_default_font()
+	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
+	_paper_grain()
+	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 16.0)
+	# Roads, then squares: the unseen ones first, as faint ink.
+	for pass_seen in [false, true]:
+		for st: Dictionary in data.streets:
+			if _seen(String(st["district"])) != pass_seen:
+				continue
+			var a := to_screen(st["a"])
+			var b := to_screen(st["b"])
+			if not _near(a, b):
+				continue
+			var tint := _tint(String(st["district"]), pass_seen)
+			draw_line(a, b, INK if pass_seen else Color(INK, 0.18), road_w + 3.0)
+			draw_line(a, b, Color("f3e8c8") if pass_seen else Color(tint, 0.0), road_w)
+		for sq: Dictionary in data.squares:
+			if _seen(String(sq["district"])) != pass_seen:
+				continue
+			var c := to_screen(sq["c"])
+			var r := float(sq["r"]) * px_per_m
+			if c.x + r < 0.0 or c.y + r < 0.0 or c.x - r > size.x or c.y - r > size.y:
+				continue
+			var tint := _tint(String(sq["district"]), pass_seen)
+			if pass_seen:
+				draw_circle(c, r, Color(tint, 0.55))
+				draw_arc(c, r, 0.0, TAU, 40, INK, 2.5, true)
+				if String(sq["district"]) == highlight:
+					draw_arc(c, r + 4.0, 0.0, TAU, 40, GOLD, 4.0, true)
+			else:
+				draw_circle(c, r, Color(INK, 0.06))
+				draw_arc(c, r, 0.0, TAU, 40, Color(INK, 0.22), 1.5, true)
+	# Names.
+	if full:
+		for d: Dictionary in data.districts:
+			var seen := _seen(String(d["short"]))
+			# the name sits north of a northern district and south of a southern one, so neighbours' names don't collide
+			var rect: Rect2 = d["rect"]
+			var north: bool = rect.get_center().y < data.bounds.get_center().y
+			var at := to_screen(Vector2(rect.get_center().x, rect.position.y if north else rect.end.y)) + Vector2(0, -22.0 if north else 22.0)
+			var text := String(d["name"]) if seen else "?"
+			_text_centred(font, text, at, 30 if seen else 26, INK if seen else Color(INK, 0.4))
+		if px_per_m >= 1.5:
+			for sq: Dictionary in data.squares:
+				if _seen(String(sq["district"])):
+					_text_centred(font, String(sq["name"]), to_screen(sq["c"]), 17, Color(INK, 0.85))
+	else:
+		var here := data.district_at(pip)
+		if here != "":
+			_text_centred(font, String(data.district(here).get("name", "")), Vector2(size.x * 0.5, 22.0), 22, INK)
+	# Gates, places, quests, Pip.
+	for g: Dictionary in data.gates:
+		if _seen(String(g["district"])):
+			_gate_icon(to_screen(g["pos"]), bool(g["exit"]))
+	for p: Dictionary in data.places:
+		if _seen(String(p["district"])) or show_all:
+			_place_icon(to_screen(p["pos"]), String(p["kind"]))
+	for m: Dictionary in markers:
+		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
+	_pip_icon(to_screen(pip))
+	draw_rect(Rect2(Vector2.ZERO, size), PAPER_DARK, false, 6.0)
+	draw_rect(Rect2(Vector2.ZERO, size), INK, false, 2.0)
+	if full:
+		_legend(font)
+
+
+func _near(a: Vector2, b: Vector2) -> bool:
+	var box := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (a - b).abs()).grow(24.0)
+	return box.intersects(Rect2(Vector2.ZERO, size))
+
+
+func _tint(short: String, seen: bool) -> Color:
+	return TINTS.get(short, Color("a0a0a0")) if seen else Color(INK, 0.1)
+
+
+func _paper_grain() -> void:
+	# a few soft bands, the same each frame, so the paper isn't a flat fill
+	for i in 6:
+		var y := size.y * (float(i) + 0.5) / 6.0
+		draw_line(Vector2(0, y), Vector2(size.x, y), Color(PAPER_DARK, 0.18), size.y / 8.0)
+
+
+func _text_centred(font: Font, text: String, at: Vector2, font_size: int, col: Color) -> void:
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var pos := at + Vector2(-w * 0.5, font_size * 0.35)
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(PAPER, 0.9))
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
+
+
+func _gate_icon(p: Vector2, is_exit: bool) -> void:
+	var s := 7.0 if full else 6.0
+	var pts := PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)])
+	draw_colored_polygon(pts, Color("b8322a") if not is_exit else Color("7a2a8a"))
+	pts.append(pts[0])
+	draw_polyline(pts, INK, 1.5)
+
+
+func _place_icon(p: Vector2, kind: String) -> void:
+	match kind:
+		"door":
+			draw_circle(p, 4.5 if full else 3.5, Color("7a4fc0"))
+			draw_arc(p, 4.5 if full else 3.5, 0.0, TAU, 12, INK, 1.2)
+		"game":
+			var s := 6.0 if full else 5.0
+			draw_colored_polygon(_star(p, s, s * 0.45, 5), Color("f08a1c"))
+			draw_polyline(_closed(_star(p, s, s * 0.45, 5)), INK, 1.2)
+		_:
+			draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color("8a6a44"))
+
+
+func _quest_icon(font: Font, p: Vector2, kind: String) -> void:
+	var pulse := 1.0 + 0.18 * sin(_t * 4.0)
+	match kind:
+		"give":
+			var r := (15.0 if full else 11.0) * pulse
+			draw_circle(p, r, GOLD)
+			draw_arc(p, r, 0.0, TAU, 24, INK, 2.0, true)
+			_text_centred(font, "!", p, int(r * 1.5), INK)
+		"item":
+			var s := (11.0 if full else 8.5) * pulse
+			draw_colored_polygon(_star(p, s, s * 0.4, 4), Color("fff0a0"))
+			draw_polyline(_closed(_star(p, s, s * 0.4, 4)), Color("b8860b"), 2.0)
+		_:
+			var r2 := (13.0 if full else 10.0) * pulse
+			draw_arc(p, r2, 0.0, TAU, 28, GOLD, 4.0, true)
+			draw_circle(p, 4.0, GOLD)
+
+
+func _pip_icon(p: Vector2) -> void:
+	var d := pip_dir.normalized() if pip_dir.length() > 0.01 else Vector2(0, 1)
+	var n := Vector2(-d.y, d.x)
+	var s := 11.0 if full else 9.0
+	var pts := PackedVector2Array([p + d * s * 1.2, p - d * s * 0.8 + n * s * 0.8, p - d * s * 0.3, p - d * s * 0.8 - n * s * 0.8])
+	draw_colored_polygon(pts, Color("4fb04a"))
+	draw_polyline(_closed(pts), INK, 2.0)
+
+
+func _star(p: Vector2, outer: float, inner: float, points: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in points * 2:
+		var a := -PI * 0.5 + PI * float(i) / float(points)
+		var r := outer if i % 2 == 0 else inner
+		out.append(p + Vector2(cos(a), sin(a)) * r)
+	return out
+
+
+func _closed(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := pts.duplicate()
+	out.append(pts[0])
+	return out
+
+
+func _legend(font: Font) -> void:
+	var x := 22.0
+	var y := size.y - 24.0
+	var items := [["gate", "Gate sign"], ["door", "Door"], ["game", "Game"], ["give", "New quest"], ["step", "Go here"], ["item", "Find it"]]
+	for it: Array in items:
+		var p := Vector2(x, y)
+		match String(it[0]):
+			"gate":
+				_gate_icon(p, false)
+			"door", "game":
+				_place_icon(p, String(it[0]))
+			_:
+				_quest_icon(font, p, String(it[0]))
+		var w := font.get_string_size(String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		draw_string(font, p + Vector2(18, 7), String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
+		x += 40.0 + w

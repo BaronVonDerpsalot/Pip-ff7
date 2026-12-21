@@ -1,0 +1,27 @@
+# The map's words (scripts/world_map_data.gd). Player-facing text, so it lives here and never in code.
+# Brainstorm, not canon, until the Story Room says so.
+#
+# "== <district short>" starts a district entry (the short name is in data/districts/<region>.json: LM, OC, RR, BG, CH, SB).
+#   blurb: what the map says about it once Pip has been there. Keep it to two short sentences.
+# "== @unknown" holds the blurb shown for a district Pip hasn't found yet.
+
+== @unknown
+blurb: Somewhere on the map, not yet walked. Follow the signposts at the gates.
+
+== LM
+blurb: The Lantern Market. Stalls, the fountain, the dumpling quarter and the stairs up to the Hall. Everything starts here.
+
+== OC
+blurb: The Organ Courtyard. The pond and the great organ that hears running and bumping. The boardwalk in from the marsh is at its edge.
+
+== RR
+blurb: Reed Row. Washing lines, reed beds and Bulratha's lily house. Tadpoles hide here, and the far road out.
+
+== BG
+blurb: Bandstand Green. The bandstand, the barrow race, the old willow and the lantern launch.
+
+== CH
+blurb: Committee Hall. Treaty Garden, the Festival Kitchen and, high up, the Nutkeep Tree.
+
+== SB
+blurb: The Steam Baths. Forecourt, benches and balcony, where swirl-eyed visitors wait and wait.
