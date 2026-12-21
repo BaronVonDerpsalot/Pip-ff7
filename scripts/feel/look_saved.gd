@@ -39,6 +39,10 @@ static func save(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: V
 		cfg.set_value("sun", "directional_shadow_max_distance", sun.directional_shadow_max_distance)
 	if cam != null:
 		cfg.set_value("cam", "fov", cam.fov)
+	if cam != null and cam.get_tree() != null and cam.get_tree().current_scene != null:
+		var holder := cam.get_tree().current_scene.get("_tuft_holder") as Node3D
+		if holder != null:
+			cfg.set_value("vp", "cover", holder.visible)
 	if vp != null:
 		cfg.set_value("vp", "fxaa", vp.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA)
 	if atmo != null:
@@ -68,6 +72,13 @@ static func apply(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: 
 		cam.fov = float(cfg.get_value("cam", "fov"))
 	if vp != null and cfg.has_section_key("vp", "fxaa"):
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(cfg.get_value("vp", "fxaa")) else Viewport.SCREEN_SPACE_AA_DISABLED
+	if cam != null and cfg.has_section_key("vp", "cover") and not bool(cfg.get_value("vp", "cover")):
+		var tr := cam.get_tree()
+		if tr != null:
+			tr.create_timer(0.5).timeout.connect(func() -> void:
+				var h: Variant = tr.current_scene.get("_tuft_holder") if tr.current_scene != null else null
+				if h is Node3D:
+					(h as Node3D).visible = false)
 	if cfg.has_section("atmosphere") and cam != null:
 		var tree := cam.get_tree()
 		if tree != null:

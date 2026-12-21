@@ -694,6 +694,10 @@ func _quality_rows() -> Array[Dictionary]:
 			func(i: int) -> void:
 				Quality.set_tier(i)
 				_hint.text = Quality.describe(i)))
+	rows.append(_pick("Frame cap", "The most frames a second the game draws. 60 stops the graphics card running flat out (cooler and quieter); Off lets it go as fast as it can. Kept for next time.",
+			["Off", "30", "60", "90", "120"],
+			func() -> int: return maxi(Quality.CAPS.find(Quality.fps_cap), 0),
+			func(i: int) -> void: Quality.set_cap(Quality.CAPS[i])))
 	return rows
 
 
@@ -796,6 +800,10 @@ func _look3d_rows() -> Array[Dictionary]:
 				func() -> float: return sun.directional_shadow_max_distance,
 				func(v: float) -> void: sun.directional_shadow_max_distance = v, 10.0, 400.0, 5.0))
 	rows.append(_header("Picture"))
+	if scene.get("_tuft_holder") != null:
+		rows.append(_toggle("Ground cover", "The grass clumps, flowers, bushes and mushrooms scattered over the ground. It costs about 1.5 to 3.5 ms a frame on the PC; off is a bare, smooth ground. Save it with 'Save these values as my default look'.",
+				func() -> bool: return (scene.get("_tuft_holder") as Node3D).visible,
+				func(v: bool) -> void: (scene.get("_tuft_holder") as Node3D).visible = v))
 	var cam := _first_of("Camera3D") as Camera3D
 	if cam:
 		rows.append(_slider("Field of view", "The camera's field of view in degrees. The district uses 46.",

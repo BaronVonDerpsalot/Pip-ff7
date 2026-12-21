@@ -52,6 +52,10 @@ func tick(host: Node, npcs: Array, pip: Vector2, delta: float, hold: bool) -> vo
 		return
 	var t0 := Time.get_ticks_usec()
 	moved_now = 0
+	# The camera trails Pip by about 17 m, so someone at the bottom of the screen can be out of range of Pip yet right
+	# in front of the camera: range counts from whichever is nearer.
+	var cam := host.get("_cam") as Camera3D
+	var cam_xz := Vector2(cam.global_position.x, cam.global_position.z) if cam != null else Vector2(INF, INF)
 	for n: Dictionary in npcs:
 		var w: Dictionary = n.get("wander", {})
 		if w.is_empty() or n.has("routine"):
@@ -64,7 +68,7 @@ func tick(host: Node, npcs: Array, pip: Vector2, delta: float, hold: bool) -> vo
 		if w["home"] == Vector2.INF:
 			_first_time(host, n, w, node, here)
 		var d := here.distance_to(pip)
-		if d > UPDATE_RANGE or not w["ok"]:
+		if (d > UPDATE_RANGE and here.distance_to(cam_xz) > UPDATE_RANGE * 0.7) or not w["ok"]:
 			_set_anim(w, false)
 			continue
 		var notice := STORY_NOTICE_RANGE if n.get("story", "") != "" else NOTICE_RANGE

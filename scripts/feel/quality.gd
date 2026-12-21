@@ -59,6 +59,10 @@ static func ensure() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	var cap_cfg := ConfigFile.new()
+	if cap_cfg.load(PATH) == OK and cap_cfg.has_section_key("graphics", "fps_cap"):
+		fps_cap = int(cap_cfg.get_value("graphics", "fps_cap"))
+	Engine.max_fps = fps_cap
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--quality="):
 			var i := NAMES.map(func(n: String) -> String: return n.to_lower()).find(a.trim_prefix("--quality=").to_lower())
@@ -73,9 +77,21 @@ static func ensure() -> void:
 	save()
 
 
+## Frame cap: 0 is off. 60 by default: with the vsync off, an uncapped game runs the graphics card flat out and heats the laptop.
+const CAPS: Array[int] = [0, 30, 60, 90, 120]
+static var fps_cap := 60
+
+
+static func set_cap(v: int) -> void:
+	fps_cap = v
+	Engine.max_fps = v
+	save()
+
+
 static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("graphics", "tier", int(tier))
+	cfg.set_value("graphics", "fps_cap", fps_cap)
 	if cfg.save(PATH) != OK:
 		push_warning("Quality: couldn't save %s" % PATH)
 

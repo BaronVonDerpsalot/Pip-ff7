@@ -130,6 +130,14 @@ func _apply(c: String) -> void:
 				m.visibility_range_end = 30.0 + 36.0
 			else:
 				m.multimesh.visible_instance_count = int(m.multimesh.instance_count * (0.5 if c == "half" else 0.25))
+	elif c == "nofade":   # the per-plant dither fade off: ground cover opaque, hard cut at its range
+		for mesh: Mesh in (_w.get("_nature_meshes") as Dictionary).values():
+			if mesh == null:
+				continue
+			for k in mesh.get_surface_count():
+				var bm := mesh.surface_get_material(k) as BaseMaterial3D
+				if bm != null:
+					bm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED
 	elif c == "notuft":
 		var empty: Array[Vector2] = []
 		_w.set("_tuft_pending", empty)
