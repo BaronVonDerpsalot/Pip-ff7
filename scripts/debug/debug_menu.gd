@@ -1139,7 +1139,7 @@ func _babble_presets() -> Array:
 
 func _save_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
-	var screen := _screen()
+	var screen := SaveGame.current_screen(get_tree())
 	if screen:
 		for slot in [1, 2, 3]:
 			rows.append(_button("Save to slot %d" % slot, "Saves here, now, without the toad.", func() -> void:

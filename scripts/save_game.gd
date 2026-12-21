@@ -44,8 +44,10 @@ static func thumb_path(slot: int) -> String:
 
 ## Saves the run into `slot` with Pip where he stands on `screen`. `thumb` is the picture for the slot list
 ## (taken now when null: take it before a menu covers the screen). Returns whether the file was written.
-static func save(slot: int, screen: Screen, thumb: Image = null) -> bool:
-	if screen == null or screen.pip == null or slot < AUTOSAVE or slot > SLOTS:
+## `screen` is a painted Screen or a 3D scene that can be saved on (see `spot_of`).
+static func save(slot: int, screen: Node, thumb: Image = null) -> bool:
+	var spot := spot_of(screen)
+	if spot.is_empty() or slot < AUTOSAVE or slot > SLOTS:
 		return false
 	DirAccess.make_dir_recursive_absolute(folder)
 	var before := info(slot)
@@ -56,8 +58,8 @@ static func save(slot: int, screen: Screen, thumb: Image = null) -> bool:
 	cfg.set_value("save", "saved_at", Time.get_datetime_string_from_system(false, true))
 	cfg.set_value("save", "unix", Time.get_unix_time_from_system())
 	cfg.set_value("save", "saves", int(before.get("saves", 0)) + 1)
-	cfg.set_value("pip", "position", screen.pip.position)
-	cfg.set_value("pip", "heading", screen.pip.heading)
+	cfg.set_value("pip", "position", spot["position"])
+	cfg.set_value("pip", "heading", spot["heading"])
 	var run := GameState.to_dict()
 	for key: String in run:
 		cfg.set_value("run", key, run[key])
@@ -73,11 +75,14 @@ static func save(slot: int, screen: Screen, thumb: Image = null) -> bool:
 
 
 ## The autosave, after Pip has come onto `screen`. Waits for the screen to be drawn so the picture is of it.
-static func autosave(screen: Screen) -> bool:
+static func autosave(screen: Node) -> bool:
 	if not autosave_enabled or screen == null:
 		return false
-	await RenderingServer.frame_post_draw
-	if not is_instance_valid(screen):
+	if DisplayServer.get_name() == "headless":
+		await screen.get_tree().process_frame  # nothing is ever drawn there
+	else:
+		await RenderingServer.frame_post_draw
+	if not is_instance_valid(screen) or not screen.is_inside_tree():
 		return false
 	return save(AUTOSAVE, screen)
 
@@ -218,9 +223,22 @@ static func clear_all() -> void:
 		delete(slot)
 
 
-## The Screen being played, or null (the title screen, a minigame).
-static func current_screen(tree: SceneTree) -> Screen:
-	return tree.current_scene as Screen if tree != null else null
+## The scene being played if a run can be saved on it, or null (the title screen, a minigame).
+static func current_screen(tree: SceneTree) -> Node:
+	if tree == null or tree.current_scene == null:
+		return null
+	return tree.current_scene if tree.current_scene is Screen or tree.current_scene.has_method("save_spot") else null
+
+
+## Where Pip stands on `scene`, to save: {"position", "heading"}, or {} when it can't be saved on. A painted Screen gives
+## Vector2s; a 3D scene has a `save_spot()` that gives a Vector3 and a yaw, and takes them back with `take_arrival`.
+static func spot_of(scene: Node) -> Dictionary:
+	if scene is Screen:
+		var pip := (scene as Screen).pip
+		return {} if pip == null else {"position": pip.position, "heading": pip.heading}
+	if scene != null and scene.has_method("save_spot"):
+		return scene.call("save_spot")
+	return {}
 
 
 ## A small picture of what the viewport shows now, for a slot.

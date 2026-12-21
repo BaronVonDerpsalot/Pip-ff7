@@ -17,6 +17,7 @@ func _ready() -> void:
 	conversation = ""
 	conversation_awake = ""
 	talk_range = 1.5  # generous: it is an invitation, and the creature stands in the walk path
+	block_radius = 0.3  # only its feet: a villager's full berth sealed the path at the lily pad pool (THE-239)
 	super._ready()
 	add_to_group(&"minigame_spots")
 	_ready_at = Time.get_ticks_msec() / 1000.0
