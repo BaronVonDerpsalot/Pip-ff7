@@ -613,7 +613,8 @@ def add_exits(world, region):
                     if world.street_clear(v_add(sq["c"], v_mul(d, sq["r"])), p, ends=(sq["id"],)) and world.square_clear(p, 4.0, ignore=(sq["id"],)):
                         world.streets.append({"id": f"{sq['id']}>exit", "district": dname, "a": sq["id"], "b": [r1(p[0]), r1(p[1])], "yb": sq["y"],
                                               "gate_name": ex.get("label", "Road to the overworld"), "exit_to": ex.get("to", ""), "exit": road,
-                                              **({"exit_needs": ex["needs"], "exit_shut": ex.get("shut", "")} if ex.get("needs") else {})})
+                                              **({"exit_needs": ex["needs"], "exit_shut": ex.get("shut", "")} if ex.get("needs") else {}),
+                                              **({"lamps_need": ex["lamps_need"]} if ex.get("lamps_need") else {})})
                         done = True
                         break
                 if not done:

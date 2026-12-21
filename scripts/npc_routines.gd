@@ -27,7 +27,7 @@ var tier := 2
 ## Metres from Pip inside which villagers move. The probes widen it to run everyone at once.
 var active_r := ACTIVE_R
 ## A bobbing cyan marker over each villager with a routine, so they can be found while testing (debug menu: "Mark routine villagers").
-var show_markers := true
+var show_markers := false
 
 var host: Node3D
 var spots: Dictionary = {}      # square id -> {name: Vector2}

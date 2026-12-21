@@ -2,8 +2,8 @@
 
 Target: the main machine is a laptop with 16 GB RAM, about 1 to 2 GB of VRAM (shared, so really system RAM) and probably an integrated Radeon. The dev PC (GTX 1050, 4 GB) holds 60 fps at Max except with ambient occlusion on. Code: `scripts/feel/quality.gd` (class `Quality`). Measurements: `docs/probes/quality/`.
 
-## Renderer: stay on Compatibility
-The project is `gl_compatibility` (OpenGL 3.3 class). That is the right choice for an integrated Radeon: it needs no Vulkan 1.2, uses little memory, and runs on old drivers. Forward+ is what made ambient occlusion halve the frame rate on the PC, and it would be worse on integrated graphics. Compatibility ignores ambient occlusion, so the game already has none on this laptop. Do not switch the project renderer. The ending trial's "relaunch in Forward+" (debug menu) should not be offered on Low.
+## Renderer
+Forward+, with Compatibility as the fallback for weak cards: `renderer.md`. Ambient occlusion halved the frame rate on the PC, so only Max leaves it as the scene set it. Not yet measured on an integrated Radeon: if Low is still slow there, turn on Options > Simple graphics.
 
 ## The tiers
 Max is the look the game was built with and changes nothing. Each tier below only turns things down from what the scene built.
@@ -55,4 +55,4 @@ Memory: renderer-reported textures 170 MB at Max, 130 MB at Low; video memory 23
 - Medium: nearly the same; edges slightly rougher, shadows a little softer, far buildings simpler.
 - Low: no ink outlines (the biggest change: things look flatter and less drawn), softer picture from the 67% scale, far lamp pools missing, and houses switch to simpler meshes sooner (it can show as slightly blockier roofs far off). Colours match Max.
 - Gotcha found: turning the sun's shadows fully off made the whole scene darker and more orange, not just shadow-free, so no tier does that; Low keeps a small, short shadow map.
-- Gotcha: ambient occlusion and the Forward+ relaunch do nothing in Compatibility; the preset sets them off anyway so Forward+ trials start cheap.
+- Gotcha: ambient occlusion does nothing in Compatibility (Simple graphics).

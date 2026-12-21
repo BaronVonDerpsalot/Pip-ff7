@@ -2,10 +2,23 @@ class_name LookSaved
 extends RefCounted
 ## The 3D look page's values (fog, colour, tone mapping, glow, ambient, sun, shadow distance, field of view, FXAA and the
 ## atmosphere's parts) kept between runs in user://look3d.cfg. The debug menu's "Save as my default look" writes it,
-## "Forget saved look" deletes it, and `Quality.register` applies it after the graphics tier, so what you saved wins.
+## "Forget saved look" deletes it (back to DEFAULT below), and `Quality.register` applies it after the graphics tier, so what you saved wins.
 ## The tier's own levers (edge smoothing, 3D resolution, shadow map size) stay with Quality.
 
 const PATH := "user://look3d.cfg"
+
+## The look every copy starts with: the one the user saved on his own PC on 21 Dec 2026 (THE-240). A machine with its own
+## saved look uses that instead. The sun's and the ambient light's strength aren't here, because the time of day sets them.
+const DEFAULT := {
+	"env": {"fog_enabled": false, "fog_density": 0.0022, "fog_sky_affect": 0.0, "adjustment_enabled": true,
+		"adjustment_brightness": 1.0, "adjustment_contrast": 1.04, "adjustment_saturation": 1.12, "tonemap_mode": 1,
+		"tonemap_exposure": 1.0, "glow_enabled": false, "glow_intensity": 0.3},
+	"sun": {"directional_shadow_max_distance": 35.0},
+	"cam": {"fov": 46.0},
+	"vp": {"cover": true, "cover_density": 0.2, "fxaa": true},
+	"atmosphere": {"anime_sky": true, "toon_water": true, "gradient_fog": true, "paper_overlay": true,
+		"cloud_shadows": false, "paper_strength": 0.5, "fog_far": 125.0, "fog_amount": 0.55},
+}
 
 
 static func exists() -> bool:
@@ -55,13 +68,23 @@ static func save(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: V
 	cfg.save(PATH)
 
 
-## Applies the saved values, if there are any. Called by Quality.register after the tier.
+## This machine's saved look, or the shared default.
+static func _values() -> ConfigFile:
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) == OK:
+		return cfg
+	cfg = ConfigFile.new()
+	for section: String in DEFAULT:
+		for k: String in DEFAULT[section]:
+			cfg.set_value(section, k, DEFAULT[section][k])
+	return cfg
+
+
+## Applies the saved values, or the default look. Called by Quality.register after the tier.
 static func apply(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: Viewport) -> void:
 	if DisplayServer.get_name() == "headless":
 		return   # tests and probes see the game's own values, not this machine's saved look
-	var cfg := ConfigFile.new()
-	if cfg.load(PATH) != OK:
-		return
+	var cfg := _values()
 	if env != null and cfg.has_section("env"):
 		for k: String in cfg.get_section_keys("env"):
 			if k == "tonemap_mode":
@@ -73,7 +96,7 @@ static func apply(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: 
 			sun.set(k, cfg.get_value("sun", k))
 	if cam != null and cfg.has_section_key("cam", "fov"):
 		cam.fov = float(cfg.get_value("cam", "fov"))
-	if vp != null and cfg.has_section_key("vp", "fxaa"):
+	if vp != null and cfg.has_section_key("vp", "fxaa") and RenderingServer.get_current_rendering_method() != "gl_compatibility":   # not drawn there
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(cfg.get_value("vp", "fxaa")) else Viewport.SCREEN_SPACE_AA_DISABLED
 	if cam != null and cfg.has_section_key("vp", "cover_density") and cam.get_tree() != null and cam.get_tree().current_scene != null:
 		cam.get_tree().current_scene.set("cover_density", float(cfg.get_value("vp", "cover_density")))   # before the cover is built

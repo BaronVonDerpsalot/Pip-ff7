@@ -6533,6 +6533,7 @@
 			"exit": "second",
 			"exit_needs": "flag:wickwater_done",
 			"exit_shut": "wk_far_road_dark res://lines/wickwater.txt",
+			"lamps_need": "flag:wickwater_done",
 			"ya": 0.0
 		}
 	],
