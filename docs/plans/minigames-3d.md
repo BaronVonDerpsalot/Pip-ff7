@@ -1,6 +1,6 @@
 # Fully 3D minigames: inventory, how each plays, build order
 
-Planning only, 2026-12-21. A proposal for the user to correct: nothing here is decided until it has a line in `docs/DECISIONS.md`, and nothing is built. Two choices are open (section 2 and section 6); both are on decision cards. Not scheduled: Christmas stays the active milestone (DECISIONS 2026-12-18), so this is ready-to-start work for after it, or for a side track if the user pulls it in.
+Planning only, 2026-12-21. A proposal for the user to correct: nothing here is decided until it has a line in `docs/DECISIONS.md`, and nothing is built. Section 2 is picked (DECISIONS 2026-12-21); the pilot in section 6 is still open on a decision card. Not scheduled: Christmas stays the active milestone (DECISIONS 2026-12-18), so this is ready-to-start work for after it, or for a side track if the user pulls it in.
 
 ## 1. Where the twelve stand today
 
