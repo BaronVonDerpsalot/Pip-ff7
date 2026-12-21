@@ -99,6 +99,7 @@ static func enabled() -> bool:
 static func add_key() -> void:
 	LookTrial.add_key(ACTION, KEY_F1)
 	PlaytestHelper.add_keys()
+	FpsLogger.add_key()
 	# The pad's way to slide the menu in and out: R3. (A, B, X, Y, LB, L3, View and Menu are all used.)
 	for e in InputMap.action_get_events(ACTION):
 		if e is InputEventJoypadButton:
@@ -402,6 +403,9 @@ func _main_rows() -> Array[Dictionary]:
 			func(v: bool) -> void:
 				show_fps = v
 				_ensure_overlay()))
+	rows.append(_toggle("Record FPS log (F7)", "Writes every frame's time to a CSV while you play, to catch stutters. Stop with F7; the file's path shows on screen and is copied. Recipe: docs/recipes/fps-logging.md.",
+			func() -> bool: return FpsLogger.is_on(),
+			func(v: bool) -> void: FpsLogger.set_on(get_tree(), v)))
 	rows.append(_toggle("Playtest helper", "On-screen playtest readout, marks (K or RB), a what-to-look-for note per screen, and a session report (P, or Write report below) to paste into the chat.",
 			func() -> bool: return PlaytestHelper.on,
 			func(v: bool) -> void: PlaytestHelper.set_on(get_tree(), v)))
