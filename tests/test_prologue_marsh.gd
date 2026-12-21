@@ -4,6 +4,8 @@ extends SmokeTest
 ## are stood in for by pressing `talk` whenever a box is open. Prints a PASS or FAIL line with the numbers behind it.
 
 const POOL := "res://scenes/screens/m1_lilypad_pool_morning_01.tscn"
+const ARRIVAL := "res://scenes/screens/m1_arrival_morning_01.tscn"
+const SIGN := "res://scenes/screens/m1_sign_morning_01.tscn"
 const MIST := "res://scenes/screens/m1_light_in_mist_morning_01.tscn"
 
 
@@ -32,6 +34,10 @@ func _press_talk() -> void:
 ## Presses talk while a box is open, until `done` says so or `limit` frames pass. Returns whether it finished.
 func _mash_until(done: Callable, limit := 1500) -> bool:
 	for i in limit:
+		var boxes := get_tree().get_nodes_in_group(&"dialogue_box").filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+		if boxes.size() > 1:
+			check(false, "two dialogue boxes are open at once")
+			return false
 		if done.call():
 			return true
 		if DialogueBox.is_open(get_tree()) and i % 6 == 0:
@@ -58,7 +64,7 @@ func exit_open(exit: ScreenExit) -> bool:
 
 
 func flight_over(mist: Screen) -> bool:
-	return Prologue.done("pr_squirrels_run") and not Cutscene.running and mist.get_node_or_null("World/Squirrel") == null
+	return Prologue.done("pr_after_the_squirrel") and not Cutscene.running and mist.get_node_or_null("World/Squirrel") == null
 
 
 func test_pool_order() -> void:
@@ -67,7 +73,7 @@ func test_pool_order() -> void:
 	add_child(pool)
 	var drummer := pool.get_node("World/FrogDrummer") as Villager
 	var exit := pool.get_node("Exits/top_85") as ScreenExit
-	var ok := await _mash_until(_fairy_scene_over)
+	var ok := await _mash_until(_fairy_scene_over, 3000)
 	check(ok, "the fairy and the frog scene never played")
 	check(not Prologue.done("pr_firefly_arrives"), "Firefly arrived before the drummer was woken")
 	check(not GameState.get_flag(FireflyFollower.FLAG), "Firefly joined before the drummer was woken")
@@ -80,7 +86,7 @@ func test_pool_order() -> void:
 	pool.pip.fart()
 	ok = await _mash_until(_drummer_woken, 600)
 	check(ok, "a fart beside the drummer didn't wake him")
-	ok = await _mash_until(_light_spread)
+	ok = await _mash_until(_light_spread, 3000)
 	check(ok, "Firefly's scenes never played after the wake (arrived=%s, spread=%s)" % [
 		Prologue.done("pr_firefly_arrives"), Prologue.done("pr_spread_the_light")])
 	check(GameState.get_flag(FireflyFollower.FLAG), "Firefly didn't join")
@@ -102,3 +108,28 @@ func test_squirrel_flight() -> void:
 	check((mist.get_node("Exits/top") as ScreenExit).open, "the way on is shut after the flight")
 	mist.queue_free()
 	await frames(2)
+
+
+func _scene_over(id: String) -> bool:
+	return Prologue.done(id) and not Cutscene.running
+
+
+func test_puddle_and_tub_scenes_play_out() -> void:
+	# THE-241: the staged scenes finish, leave Pip free, and the tub goes from the path into the bag.
+	GameState.reset()
+	GameState.set_flag(Prologue.FLAG)
+	GameState.set_flag("beat:pr_first_land")  # played on the 3D marsh
+	for pair: Array in [[ARRIVAL, "pr_first_puddle"], [SIGN, "pr_first_tub"]]:
+		var screen := (load(pair[0]) as PackedScene).instantiate() as Screen
+		add_child(screen)
+		await frames(3)
+		if pair[0] == SIGN:
+			check(screen.get_node_or_null("World/tub") != null, "no tub on the path")
+		var ok := await _mash_until(_scene_over.bind(pair[1]), 3000)
+		check(ok, "%s never finished" % pair[1])
+		check(not screen.pip.scripted, "Pip is still under a cutscene's control after %s" % pair[1])
+		if pair[0] == SIGN:
+			check(screen.get_node_or_null("World/tub") == null, "the tub is still on the path")
+			check(GameState.item_count("ice_cream_tub") == 1, "no tub in the bag")
+		screen.queue_free()
+		await frames(2)

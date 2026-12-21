@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/screen_entry.gd" id="9_entry"]
 [ext_resource type="Script" path="res://scripts/screen_fx.gd" id="fx_script"]
 [ext_resource type="PackedScene" path="res://scenes/creature.tscn" id="creature_scene"]
+[ext_resource type="Script" path="res://scripts/kit_prop.gd" id="kit_prop"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_1.png" id="auto_grassy_bank_1"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_2.png" id="auto_grassy_bank_2"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_grassy_bank_3.png" id="auto_grassy_bank_3"]
@@ -26,6 +27,10 @@
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_4.png" id="auto_reeds_4"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_5.png" id="auto_reeds_5"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_6.png" id="auto_reeds_6"]
+
+[sub_resource type="Resource" id="drum"]
+script = ExtResource("kit_prop")
+prop = "log_drum"
 
 [node name="M1LilypadPoolMorning01" type="Node2D"]
 script = ExtResource("1_screen")
@@ -62,10 +67,11 @@ aside_at = Vector2(1462, 800)
 block_radius = 0.9
 creature = "frog"
 skin = "res://assets/creatures/frog/skins/croaksworth.png"
+props = Array[ExtResource("kit_prop")]([SubResource("drum")])
 
 [node name="Mistle" parent="World" instance=ExtResource("creature_scene")]
-position = Vector2(1130, 790)
-height_factor = 0.6
+position = Vector2(1140, 795)
+height_factor = 0.8
 conversation = ""
 conversation_awake = ""
 npc_id = "mistle"

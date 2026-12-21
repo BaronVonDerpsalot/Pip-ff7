@@ -60,6 +60,8 @@ static func populate(screen: Node) -> void:
 	var spot_scene := load(SPOT_SCENE) as PackedScene
 	if world == null or spot_scene == null:
 		return
+	if screen is Screen and Prologue.story_waits(screen as Screen):
+		return  # one thing at a time: on a story run the minigame is here once this screen's scenes are over
 	for spot: Dictionary in spots_on(screen.scene_file_path):
 		var game: Dictionary = minigames().get(spot.get("minigame", ""), {})
 		if game.is_empty():
