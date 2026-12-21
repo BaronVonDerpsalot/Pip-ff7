@@ -552,6 +552,9 @@ func _move(step: Vector2) -> void:
 		if screen.is_walkable(candidate):
 			position = candidate
 			return
+	# A villager has walked onto him (or a save put him there): let him walk out rather than stand stuck for good.
+	if screen.in_walk_area(position) and not screen.is_walkable(position) and screen.in_walk_area(position + step):
+		position += step
 
 
 func _apply_depth_scale() -> void:

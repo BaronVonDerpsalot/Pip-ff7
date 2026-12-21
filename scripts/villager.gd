@@ -121,6 +121,9 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 ## His walking speed, in Pip-heights per second.
 @export var walk_speed := 0.8
 
+## The most room a woken guard takes up, in Pip-heights (THE-239: the drummer still sealed the pool's path from aside).
+const ASIDE_RADIUS := 0.3
+
 ## Villagers woken this run, by screen and name, so a screen loaded again remembers.
 static var _woken := {}
 
@@ -293,7 +296,10 @@ func blocks(point: Vector2) -> bool:
 	var to := point - global_position
 	var vf: Variant = _pip.get("vertical_factor") if _pip != null else null
 	to.y /= vf if vf != null else 1.0
-	return to.length() < block_radius * screen.height_at(global_position.y)
+	var berth := block_radius
+	if not guards.is_empty() and state != State.HYPNOTISED:
+		berth = minf(berth, ASIDE_RADIUS)  # he has stopped guarding the way, so he mustn't fill it from where he stands aside
+	return to.length() < berth * screen.height_at(global_position.y)
 
 
 ## Whether Pip is close enough to talk: ground distance between their feet, in Pip-heights.

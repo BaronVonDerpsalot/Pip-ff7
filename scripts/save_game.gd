@@ -78,8 +78,11 @@ static func save(slot: int, screen: Node, thumb: Image = null) -> bool:
 static func autosave(screen: Node) -> bool:
 	if not autosave_enabled or screen == null:
 		return false
-	await RenderingServer.frame_post_draw
-	if not is_instance_valid(screen):
+	if DisplayServer.get_name() == "headless":
+		await screen.get_tree().process_frame  # nothing is ever drawn there
+	else:
+		await RenderingServer.frame_post_draw
+	if not is_instance_valid(screen) or not screen.is_inside_tree():
 		return false
 	return save(AUTOSAVE, screen)
 

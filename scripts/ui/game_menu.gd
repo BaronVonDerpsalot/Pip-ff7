@@ -97,6 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 	if not is_open:
+		GameSettings.ensure()  # makes the options action; Continue can land in the 3D world with no painted screen first
 		# a painted screen's Pip opens Options on Esc and View; the 3D scenes have no such handler, so they open this
 		var asked := event.is_action_pressed("menu") or (_in_3d() and event.is_action_pressed(GameSettings.OPTIONS_ACTION))
 		if asked and can_open():

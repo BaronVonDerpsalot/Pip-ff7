@@ -16,7 +16,7 @@
 		"mushroom_stack": {"scene": "res://scenes/rhythm/mushroom_stack.tscn", "title": "Mushroom stacking", "dimension": "2d"}
 	},
 	"spots": [
-		{"id": "lily_duet", "minigame": "frog_duet", "screen": "m1_lilypad_pool_morning_01", "at": [921, 897], "creature": "frog", "skin": "croaksworth.png", "height_factor": 0.85, "lantern_market": [-11, 7]},
+		{"id": "lily_duet", "minigame": "frog_duet", "screen": "m1_lilypad_pool_morning_01", "at": [921, 866], "creature": "frog", "skin": "croaksworth.png", "height_factor": 0.85, "lantern_market": [-11, 7]},
 		{"id": "mist_snake", "minigame": "mushroom_snake", "screen": "m1_light_in_mist_morning_01", "at": [939, 753], "creature": "firefly", "height_factor": 0.6, "lantern_market": [-4, 12]},
 		{"id": "bandstand_band", "minigame": "band_awake", "screen": "h1_bandstand_day_01", "at": [842, 810], "creature": "frog", "skin": "spawnbury.png", "height_factor": 0.85, "lantern_market": [7, -12]},
 		{"id": "games_choir", "minigame": "tune_choir", "screen": "h1_festival_games_dusk_01", "at": [864, 785], "creature": "frog", "skin": "bulratha.png", "height_factor": 0.85, "lantern_market": [-6, -92]},

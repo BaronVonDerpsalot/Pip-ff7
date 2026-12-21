@@ -1383,7 +1383,7 @@ func _refresh_active() -> void:
 
 
 func _build_next() -> void:
-	if _building or _queue.is_empty():
+	if _building or _queue.is_empty() or not is_inside_tree():
 		return
 	_building = true
 	# the models load on threads from the first frame; the first chunk waits for them (this is the boot, not a seam)
@@ -1403,22 +1403,30 @@ func _build_next() -> void:
 					for i in range(get_child_count() - 1, n0 - 1, -1):
 						get_child(i).queue_free()
 					await get_tree().process_frame
+					if not is_inside_tree():
+						return  # the scene was left meanwhile
 			for si in SKINS.size():
 				var n2 := get_child_count()
 				_frog(Vector3(0, -50, 0), 0.0, 1.0, si)
 				for i in range(get_child_count() - 1, n2 - 1, -1):
 					get_child(i).queue_free()
 				await get_tree().process_frame
+				if not is_inside_tree():
+					return  # the scene was left meanwhile
 			for cp in ["frog/frog_live.glb", "squirrel_cel/squirrel_cel_live.glb", "goose/goose_live.glb", "ox/ox_live.glb", "beetle/beetle_live.glb", "badger/badger_live.glb", "firefly/firefly_live.glb", "donkey/donkey_live.glb"]:
 				var n1 := get_child_count()
 				_creature(C + cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
 				for i in range(get_child_count() - 1, n1 - 1, -1):
 					get_child(i).queue_free()
 				await get_tree().process_frame
+				if not is_inside_tree():
+					return  # the scene was left meanwhile
 			_preloaded = true
 			print("PRELOAD done after %.0f ms" % ((Time.get_ticks_usec() - _boot_t0) / 1000.0))
 		else:
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 	var id: String = _queue.pop_front()
 	if not _chunks.has(id):
 		_building = false
@@ -1469,6 +1477,8 @@ func _build_next() -> void:
 		if sl > SLICE_MS:
 			_fx_max_slice_ms = maxf(_fx_max_slice_ms, sl)
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 			frames += 1
 			slice_start = Time.get_ticks_usec()
 			if not _chunks.has(id) or _chunks[id] != ch:
@@ -3598,7 +3608,7 @@ func _update_hud() -> void:
 		if _def_dist(def, pp) < 0.0:
 			where = String(def["name"])
 			break
-	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
+	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Ctrl+Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
 	_label.visible = _shot_dir == ""
 	var near := ""
 	for m: Dictionary in _active_markers:
@@ -3753,7 +3763,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		_cam_yaw = wrapf(_cam_yaw - mm.relative.x * 0.006, -PI, PI)
 		_cam_pitch = clampf(_cam_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
-	if event.is_action_pressed("ui_focus_prev"):
+	# Ctrl, not Shift (ui_focus_prev): Shift is run and Tab the pause menu, so running into the menu changed the hour
+	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_TAB and event.ctrl_pressed:
+		get_viewport().set_input_as_handled()
 		var names := LIGHTS.keys()
 		_apply_light(names[(names.find(_light_name) + 1) % names.size()])
 
