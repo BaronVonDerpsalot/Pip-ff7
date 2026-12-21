@@ -179,7 +179,12 @@ static func apply() -> void:
 			_base["mip_bias"] = _viewport.texture_mipmap_bias
 			_base["lod"] = _viewport.mesh_lod_threshold
 		_viewport.msaa_3d = (_pick(t["msaa"], _base["msaa"]) as int) as Viewport.MSAA
-		_viewport.scaling_3d_scale = _pick(t["scale"], _base["scale"])
+		var sc: float = _pick(t["scale"], _base["scale"])
+		# the 3D picture is never drawn above 1080 lines: on a 1440p screen that is 75%, and cost the GTX 1050 Ti about 3 ms (21 Dec)
+		var win_h := float(_viewport.get_window().size.y) if _viewport.get_window() != null else 0.0
+		if win_h > 1080.0:
+			sc = minf(sc, 1080.0 / win_h)
+		_viewport.scaling_3d_scale = sc
 		_viewport.texture_mipmap_bias = _pick(t["mip_bias"], _base["mip_bias"])
 		_viewport.mesh_lod_threshold = _pick(t["lod"], _base["lod"])
 	if not _base.has("atlas"):
