@@ -811,7 +811,7 @@ func _look3d_rows() -> Array[Dictionary]:
 	rows.append(_slider("3D resolution", "Draws the 3D at this fraction of the window size and scales it up: lower is faster and blurrier.",
 			func() -> float: return vp.scaling_3d_scale,
 			func(v: float) -> void: vp.scaling_3d_scale = v, 0.3, 1.0, 0.05))
-	rows.append(_header("Atmosphere (sky, water, fog gradient, paper)"))
+	rows.append(_header("Atmosphere: sky, water, gradient fog (turns the built-in fog off), paper overlay, cloud shade"))
 	var atmo: Node = null
 	for n in scene.get_children():
 		if n is Look3DAtmosphere:
@@ -819,7 +819,10 @@ func _look3d_rows() -> Array[Dictionary]:
 			break
 	if atmo is Look3DAtmosphere:
 		rows.append_array(_prop_rows(atmo))
-		rows.append(_header("(its parts are set when it is added)"))
+		rows.append(_button("Remove the atmosphere", "Switches every part off and puts the scene's own sky, fog and water back. The switches above turn single parts on and off live. Note: its gradient fog replaces the built-in fog while it is on.", func() -> void:
+			atmo.queue_free()
+			_hint.text = "Atmosphere removed."
+			_go("3D look", false, _choice)))
 	else:
 		rows.append(_button("Add the atmosphere", "Adds the anime sky, toon water, gradient fog and paper overlay (THE-193) to this scene, as Market Square's atmosphere scene has. It stays until the scene is reloaded.", func() -> void:
 			var node := Look3DAtmosphere.new()

@@ -45,6 +45,12 @@ func _run() -> void:
 	if _args.has("only"):
 		configs = Array(String(_args["only"]).split(","))
 	var res := {}
+	if _args.has("warm"):   # a short run leaves the GPU at idle clocks (683 of 1911 MHz on the 1050 Ti): load it for 20 s first
+		await _stand(spots[1], 110.0)
+		var t_end := Time.get_ticks_msec() + 20000
+		while Time.get_ticks_msec() < t_end:
+			await get_tree().process_frame
+		print("WARM done")
 	for pass_i in 2:
 		for si in spots.size():
 			await _stand(spots[si], 110.0)

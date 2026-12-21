@@ -12,11 +12,26 @@ extends Node
 const FOG_PRIORITY := 100
 const OVERLAY_PRIORITY := 110
 
-@export var anime_sky := true
-@export var toon_water := true
-@export var gradient_fog := true
-@export var paper_overlay := true
-@export var cloud_shadows := false
+@export var anime_sky := true:
+	set(v):
+		anime_sky = v
+		_apply_part("sky")
+@export var toon_water := true:
+	set(v):
+		toon_water = v
+		_apply_part("water")
+@export var gradient_fog := true:
+	set(v):
+		gradient_fog = v
+		_apply_part("fog")
+@export var paper_overlay := true:
+	set(v):
+		paper_overlay = v
+		_apply_part("paper")
+@export var cloud_shadows := false:
+	set(v):
+		cloud_shadows = v
+		_apply_part("cloud")
 ## 1.0 is the dialled-back look the user picked; 0 turns the grain off, 2 is the first, stronger test.
 @export_range(0.0, 2.0, 0.05) var paper_strength := 1.0:
 	set(v):
@@ -29,6 +44,14 @@ const OVERLAY_PRIORITY := 110
 @export var fog_amount := 0.55
 
 var _env: Environment
+var _on := {}   # which parts are dressed right now
+var _orig_sky: Sky
+var _orig_bg := Environment.BG_SKY
+var _orig_fog := true
+var _water_meshes: Array[MeshInstance3D] = []
+var _fog_quad: MeshInstance3D
+var _paper_layer: CanvasLayer
+var _cloud_node: MeshInstance3D
 var _paper_mat: ShaderMaterial
 var _cam: Camera3D
 var _proc_sky: ProceduralSkyMaterial
@@ -56,6 +79,49 @@ func _ready() -> void:
 	_dress.call_deferred()
 
 
+## Dresses or undresses one part so the debug menu's switches work live, and so removing the node puts the scene back as it was.
+func _apply_part(part: String) -> void:
+	if _env == null:
+		return
+	var want: bool = {"sky": anime_sky, "water": toon_water, "fog": gradient_fog, "paper": paper_overlay, "cloud": cloud_shadows}[part]
+	var have: bool = _on.get(part, false)
+	if want == have:
+		return
+	_on[part] = want
+	match part:
+		"sky":
+			_dress_sky() if want else _undress_sky()
+		"water":
+			_dress_water(get_parent()) if want else _undress_water()
+		"fog":
+			_dress_fog() if want else _undress_fog()
+		"paper":
+			_dress_paper() if want else _undress_paper()
+		"cloud":
+			_dress_cloud_shadows() if want else _undress_cloud()
+
+
+func _exit_tree() -> void:
+	if _env == null:
+		return
+	for part: String in ["sky", "water", "fog", "paper", "cloud"]:
+		if _on.get(part, false):
+			_on[part] = false
+			match part:
+				"sky":
+					_undress_sky()
+				"water":
+					_undress_water()
+				"fog":
+					_undress_fog()
+				"paper":
+					_undress_paper()
+				"cloud":
+					_undress_cloud()
+	if get_tree() != null and get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
+
+
 func _noise(freq: float, normal := false, size := 256) -> NoiseTexture2D:
 	var n := FastNoiseLite.new()
 	n.frequency = freq
@@ -77,16 +143,11 @@ func _dress() -> void:
 		push_warning("Look3DAtmosphere: needs a WorldEnvironment and a Camera3D in the parent scene")
 		return
 	_env = (we[0] as WorldEnvironment).environment
-	if anime_sky:
-		_dress_sky()
-	if toon_water:
-		_dress_water(host)
-	if gradient_fog:
-		_dress_fog()
-	if paper_overlay:
-		_dress_paper()
-	if cloud_shadows:
-		_dress_cloud_shadows()
+	_orig_sky = _env.sky
+	_orig_bg = _env.background_mode
+	_orig_fog = _env.fog_enabled
+	for part: String in ["sky", "water", "fog", "paper", "cloud"]:
+		_apply_part(part)
 	_lift_labels(host)
 	get_tree().node_added.connect(_on_node_added)
 	set_process(true)
@@ -134,6 +195,14 @@ func _dress_sky() -> void:
 	_env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 
 
+func _undress_sky() -> void:
+	if _env == null:
+		return
+	_env.sky = _orig_sky
+	_env.background_mode = _orig_bg
+	_sky_mat = null
+
+
 func _sync_sky() -> void:
 	if _sky_mat == null or _proc_sky == null:
 		return
@@ -179,6 +248,14 @@ func _dress_water(host: Node) -> void:
 			wet = true
 		if wet:
 			mi.material_override = mat
+			_water_meshes.append(mi)
+
+
+func _undress_water() -> void:
+	for mi in _water_meshes:
+		if is_instance_valid(mi):
+			mi.material_override = null
+	_water_meshes.clear()
 
 
 # --- Distance gradient fog --------------------------------------------------------------------------------------
@@ -206,6 +283,17 @@ func _dress_fog() -> void:
 	qi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	qi.position = Vector3(0, 0, -1)
 	_cam.add_child(qi)
+	_fog_quad = qi
+
+
+func _undress_fog() -> void:
+	if is_instance_valid(_fog_quad):
+		_fog_quad.queue_free()
+	_fog_quad = null
+	_grad = null
+	_fog_mat = null
+	if _env != null:
+		_env.fog_enabled = _orig_fog
 
 
 func _sync_fog() -> void:
@@ -236,6 +324,14 @@ func _dress_paper() -> void:
 	_paper_mat = m
 	cl.add_child(cr)
 	add_child(cl)
+	_paper_layer = cl
+
+
+func _undress_paper() -> void:
+	if is_instance_valid(_paper_layer):
+		_paper_layer.queue_free()
+	_paper_layer = null
+	_paper_mat = null
 
 
 # --- Cloud shade (off by default) -------------------------------------------------------------------------------
@@ -253,6 +349,13 @@ func _dress_cloud_shadows() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = Vector3(0, 0.04, 0)
 	add_child(mi)
+	_cloud_node = mi
+
+
+func _undress_cloud() -> void:
+	if is_instance_valid(_cloud_node):
+		_cloud_node.queue_free()
+	_cloud_node = null
 
 
 func _process(_delta: float) -> void:
