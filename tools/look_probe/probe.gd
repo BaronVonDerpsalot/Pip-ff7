@@ -18,12 +18,38 @@ const VIEWS := {
 	"golden": [0.0, 14.0, 0.0, 16.0, "golden"],
 	"dusk": [0.0, 14.0, 0.0, 16.0, "dusk"],
 	"night": [0.0, 14.0, 0.0, 16.0, "night"],
+	"stair_north": [-22.7, -365.1, 0.0, 14.0, "day"],   # where props stood on an invisible 12 m shelf (THE-239)
+	"corner": [-140.0, -200.0, -45.0, 24.0, "day"],
 	"far_road": [304.0, 349.0, 150.0, 18.0, "dusk"],
 }
 
 
 func _run_flags(_args: PackedStringArray) -> void:
 	_look_shots.call_deferred()
+
+
+## "hill", "hill2"...: open country, looking at the highest ground more than 25 m from any street (each 60 m from the last).
+func _hill_view(v: String) -> Array:
+	var tops: Array[Vector2] = []
+	for n in maxi(int(v.trim_prefix("hill")), 1):
+		var top := Vector2.ZERO
+		var top_y := -INF
+		var r: float = _terrain.rim_start() - 30.0
+		for x in range(int(-r), int(r), 6):
+			for z in range(int(-r), int(r), 6):
+				var p := boundary_c + Vector2(x, z)
+				if p.distance_to(boundary_c) > r or _terrain.dmin(p) < 25.0:
+					continue
+				if tops.any(func(t: Vector2) -> bool: return t.distance_to(p) < 60.0):
+					continue
+				var y := _ground_y(p.x, p.y)
+				if y > top_y:
+					top_y = y
+					top = p
+		tops.append(top)
+	var at: Vector2 = tops[-1]
+	print("HILL %s top %s at %.1f m, Pip stands 26 m south at %.1f m" % [v, at, _ground_y(at.x, at.y), _ground_y(at.x, at.y + 26.0)])
+	return [at.x, at.y + 26.0, 0.0, 14.0, "day"]
 
 
 func _look_shots() -> void:
@@ -37,7 +63,7 @@ func _look_shots() -> void:
 	if OS.get_cmdline_user_args().has("--road-lit"):
 		GameState.set_flag("wickwater_done")
 	for v: String in names:
-		var d: Array = VIEWS[v]
+		var d: Array = VIEWS[v] if VIEWS.has(v) else _hill_view(v)
 		var p := Vector2(d[0], d[1])
 		var yaw := deg_to_rad(float(d[2]))
 		_pip.position = Vector3(p.x, _ground_y(p.x, p.y), p.y)

@@ -426,10 +426,15 @@ func _build_terraces(cl: Dictionary) -> void:
 		var tread := _shape(_box_mesh(Vector3(stair_half * 2.0, 0.5, run)), stone, Vector3(cx, top - 0.25, from_z - (float(i) + 0.5) * run), 0.0, null, false)
 		tread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var top_z := from_z - run_z
-	var plateau := _shape(_box_mesh(Vector3(half_w * 2.0, thick, 40.0)), dirt, Vector3(cx, top_y - thick * 0.5, top_z - 20.0), 0.0, null, false)
+	var plateau := _shape(_box_mesh(Vector3(half_w * 2.0, thick, CLIMB_PLATEAU)), dirt, Vector3(cx, top_y - thick * 0.5, top_z - CLIMB_PLATEAU * 0.5), 0.0, null, false)
 	plateau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var road2 := _shape(_box_mesh(Vector3(road_half * 2.0 - 1.0, 0.12, 40.0)), pave, Vector3(cx, top_y + 0.06, top_z - 20.0), 0.0, null, false)
+	var road2 := _shape(_box_mesh(Vector3(road_half * 2.0 - 1.0, 0.12, CLIMB_PLATEAU)), pave, Vector3(cx, top_y + 0.06, top_z - CLIMB_PLATEAU * 0.5), 0.0, null, false)
 	road2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The flat top of a climb ends where its slab does: past it the land is the terrain's again. (It used to count as high all
+## the way to the region's edge, so trees, plants and Pip stood 12 m up on nothing: THE-239.)
+const CLIMB_PLATEAU := 40.0
 
 
 func _climb_y(cl: Dictionary, x: float, z: float) -> float:
@@ -440,7 +445,7 @@ func _climb_y(cl: Dictionary, x: float, z: float) -> float:
 	var run := float(cl["stair_rise"]) / slope
 	if dx < float(cl["stair_half_w"]) and z < from_z and z > from_z - top_y / slope:
 		return minf(ceilf((from_z - z) / run) * float(cl["stair_rise"]), top_y)
-	if dx >= float(cl["half_w"]):
+	if dx >= float(cl["half_w"]) or z < from_z - top_y / slope - CLIMB_PLATEAU:
 		return 0.0
 	return clampf((from_z - z) * slope, 0.0, top_y)
 
@@ -465,7 +470,7 @@ func _ground_y(x: float, z: float) -> float:
 			var b: Vector2 = rz["b"]
 			var ab := b - a
 			var t := (p - a).dot(ab) / maxf(ab.length_squared(), 0.001)
-			if t >= -0.05 and t <= 1.05 and _seg_dist(p, a, b) < float(rz["half"]):
+			if _seg_dist(p, a, b) < float(rz["half"]):
 				y = maxf(y, lerpf(float(rz["ya"]), float(rz["yb"]), clampf(t, 0.0, 1.0)))
 	return y
 
@@ -843,6 +848,8 @@ func _add_grass_jam(holder: Node3D, o: Vector2) -> void:
 				foot.append(Vector3(pf.x - centre.x, _ground_y(pf.x, pf.y) - 0.06, pf.y - centre.y))
 				crown.append(Vector3(pc.x - centre.x, _ground_y(pc.x, pc.y) + h0 * rng.randf_range(0.8, 1.15), pc.y - centre.y))
 			var top := Vector3(c.x - centre.x, _ground_y(c.x, c.y) + h0 * 1.2, c.y - centre.y)
+			if foot.any(func(f: Vector3) -> bool: return absf(f.y - top.y) > 2.2):
+				continue  # it would hang down a cliff's side like a green sheet
 			for k in JAM_SIDES:
 				var k2 := (k + 1) % JAM_SIDES
 				_jam_tri(st, foot[k], foot[k2], crown[k], dark, dark, mid)
@@ -1009,8 +1016,8 @@ func _build_static_ground() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = bb.size
 	var terrain_on: bool = open_walk or _terrain.has_low_land()
-	# with a terrain mesh the flat plane sinks below it, so the two never share a surface
-	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -0.6 if terrain_on else -0.04, bb.get_center().y), 0.0, null, false)
+	# with a terrain mesh the flat plane sinks below its deepest hollow and pond bed, so it never covers them
+	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -3.0 if terrain_on else -0.04, bb.get_center().y), 0.0, null, false)
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var grass := _mat(2, GRASS_A, GRASS_B)
 	if terrain_on:
@@ -1028,7 +1035,7 @@ func _build_static_ground() -> void:
 		if rz.has("c"):
 			var c: Vector2 = rz["c"]
 			var y := float(rz["y"]) + LEVEL_STEP * int(mesa_levels[str(rz_i)])
-			var side := _cyl(float(rz["r"]) * 2.0, y + 1.0, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
+			var side := _cyl(float(rz["r"]) * 2.0 + 0.1, y + 1.0, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
 			side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.06, c.y), null, false, 40)
 			top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1062,6 +1069,13 @@ func _build_static_ground() -> void:
 			if minf(ya, yb) > 0.5:
 				var legs := _box(Vector3(float(rz["half"]) * 2.0 - 2.0, minf(ya, yb), flat), cliff, Vector3(mid.x, 0.0, mid.y), rad_to_deg(yaw), null, false)
 				legs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# a round end where no mesa takes over (a causeway that turns a corner), as `_ground_y` has it
+			for tip: Array in [[a, ya], [b, yb]]:
+				if float(tip[1]) > 0.5 and not _on_mesa(tip[0], float(rz["half"])):
+					var cap := _cyl(float(rz["half"]) * 2.0 + 0.2, float(tip[1]) + 0.92, cliff, Vector3((tip[0] as Vector2).x, -1.0, (tip[0] as Vector2).y), null, false, 40)
+					cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					var turf := _cyl(float(rz["half"]) * 2.0 - 0.6, 0.1, grass, Vector3((tip[0] as Vector2).x, float(tip[1]) - 0.14, (tip[0] as Vector2).y), null, false, 40)
+					turf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var centre := _bounds().get_center()
 	var far := maxf(_bounds().size.x, _bounds().size.y) * 0.5 + 150.0
 	var cloud_mat := _mat(0, Color("fbfbff"), Color.WHITE, 1.0, 0.25)
@@ -1080,6 +1094,9 @@ func _build_static_ground() -> void:
 			sm.rings = 5
 			var mi := _shape(sm, cloud_mat, Vector3((k - 2.0) * 10.0, _rng.randf_range(-1, 3), _rng.randf_range(-3, 3)), 0.0, c, false)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the hills on the skyline stand outside the circle Pip can walk in (they used to poke up to 40 m into its east side)
+	var ring_c := boundary_c if open_walk else centre
+	var ring_r := boundary_r + 44.0 if open_walk else far
 	var n_hills := int(clampf(far / 14.0, 12.0, 60.0))
 	for i in n_hills:
 		var a2 := TAU * i / n_hills
@@ -1088,7 +1105,7 @@ func _build_static_ground() -> void:
 		cone.bottom_radius = 44.0
 		cone.height = _rng.randf_range(20.0, 38.0)
 		cone.radial_segments = 14
-		var hp := centre + Vector2(cos(a2), sin(a2)) * (far + _rng.randf() * 30.0)
+		var hp := ring_c + Vector2(cos(a2), sin(a2)) * (ring_r + _rng.randf() * 30.0)
 		var hill := _shape(cone, _mat(0, Color("5f8f9a"), Color.WHITE, 1.0, 0.1), Vector3(hp.x, cone.height / 2.0 - 2.0, hp.y), 0.0, null, false)
 		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -1287,6 +1304,14 @@ func _on_raised(p: Vector2) -> bool:
 			var b: Vector2 = rz["b"]
 			if _seg_dist(p, a, b) < float(rz["half"]):
 				return true
+	return false
+
+
+## True where a disc of radius `room` at p lies wholly on a mesa.
+func _on_mesa(p: Vector2, room: float) -> bool:
+	for rz: Dictionary in _raised:
+		if rz.has("c") and p.distance_to(rz["c"]) + room <= float(rz["r"]):
+			return true
 	return false
 
 
