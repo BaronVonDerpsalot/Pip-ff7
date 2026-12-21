@@ -451,7 +451,7 @@ const NATURE := "res://assets/nature_kit/"
 const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
 		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
 		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
-const TUFT_BUDGET_US := 1200       # most a frame may spend on ground cover, so loading chunks never hitches
+const TUFT_BUDGET_US := 2000       # most a frame may spend on ground cover, so loading chunks never hitches
 var _nature_meshes := {}
 var _nature_requested := false
 var tuft_slice_max_us := 0         # the longest frame slice spent on ground cover so far (read by probes)
@@ -535,7 +535,7 @@ func _tuft_stream() -> void:
 		_tuft_vel = _tuft_vel.lerp(vel, 0.05)
 		var ahead := here + _tuft_vel.limit_length(24.0) * 3.0
 		var best := -1
-		var best_d := TUFT_RANGE + Terrain.TILE * 2.5
+		var best_d := TUFT_RANGE + Terrain.TILE * 1.2   # only tiles that can come into range soon
 		for i in _tuft_pending.size():
 			var tc := _tuft_pending[i] + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
 			var d := minf(tc.distance_to(here), tc.distance_to(ahead))
@@ -2843,7 +2843,7 @@ func _process(delta: float) -> void:
 		var t := 3.0
 		while t <= 17.0:
 			var q := target + unit * t
-			if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
+			if q.y - base_y < 9.5 and _in_near_house(Vector2(q.x, q.z)):
 				dist = maxf(t - 1.5, 4.0)
 				break
 			t += 1.0
@@ -2945,6 +2945,30 @@ func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = false
 
 
+## The camera's pull-in test runs 15 steps a frame; checking every house in every loaded chunk each time cost over 3 ms on the
+## PC (21 Dec). It checks only the houses within 40 m of Pip, listed again every 0.25 s.
+var _near_houses: Array = []
+var _near_houses_t := 0.0
+
+
+func _in_near_house(p: Vector2) -> bool:
+	_near_houses_t -= get_process_delta_time()
+	if _near_houses_t <= 0.0:
+		_near_houses_t = 0.25
+		_near_houses = []
+		var pp := Vector2(_pip.position.x, _pip.position.z)
+		for b: Dictionary in _active_blockers:
+			if b.has("hx"):
+				var c: Vector2 = b["c"]
+				if absf(pp.x - c.x) < 40.0 + float(b["hx"]) and absf(pp.y - c.y) < 40.0 + float(b["hz"]):
+					_near_houses.append(b)
+	for b: Dictionary in _near_houses:
+		var c: Vector2 = b["c"]
+		if absf(p.x - c.x) < float(b["hx"]) and absf(p.y - c.y) < float(b["hz"]):
+			return true
+	return false
+
+
 func _in_house(p: Vector2) -> bool:
 	for b: Dictionary in _active_blockers:
 		if b.has("hx"):
@@ -3015,18 +3039,28 @@ func npc_stand(id: String) -> Vector3:
 	return Vector3.INF
 
 
+var _bark_scan_t := 0.0
+var _bark_best: Dictionary = {}
+
+
 func _update_barks() -> void:
-	var pp := Vector2(_pip.position.x, _pip.position.z)
-	var best: Dictionary = {}
-	var bd := 3.8
-	if not _interior_open and not _story.busy:
-		for n: Dictionary in _active_npcs:
-			if n.get("story", "") != "" or n.has("inside"):
-				continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing
-			var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
-			if d < bd:
-				bd = d
-				best = n
+	# who is near enough to bark is looked up ten times a second, not every frame (the loop over every villager cost
+	# about 1 ms a frame on the PC, 21 Dec)
+	_bark_scan_t -= get_process_delta_time()
+	if _bark_scan_t <= 0.0 or _interior_open or _story.busy:
+		_bark_scan_t = 0.1
+		var pp := Vector2(_pip.position.x, _pip.position.z)
+		_bark_best = {}
+		var bd := 3.8
+		if not _interior_open and not _story.busy:
+			for n: Dictionary in _active_npcs:
+				if n.get("story", "") != "" or n.has("inside"):
+					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing
+				var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+				if d < bd:
+					bd = d
+					_bark_best = n
+	var best: Dictionary = _bark_best
 	if best.is_empty():
 		_bark3d.visible = false
 		_bark_target = {}

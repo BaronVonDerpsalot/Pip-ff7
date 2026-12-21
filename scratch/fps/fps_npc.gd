@@ -21,6 +21,7 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
 	Engine.max_fps = 0
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_w = (load("res://scenes/%s_3d.tscn" % _args.get("map", "wickwater")) as PackedScene).instantiate()
 	add_child(_w)
 	_run.call_deferred()
@@ -50,6 +51,9 @@ func _run() -> void:
 			print("AT pass %d spot %d t %.0f s" % [pass_i, si, Time.get_ticks_msec() / 1000.0])
 			if pass_i == 0:
 				_census()
+				if si == 2:
+					_proc_census()
+					_time_calls()
 			for c: String in configs:
 				_apply(c)
 				await _measure(res, "%s@%d" % [c, si])
@@ -67,6 +71,7 @@ func _run() -> void:
 		var e: Dictionary = res[k]
 		var n: float = e["n"]
 		print("PART %s %-9s %.2f ms  %.0f fps  %+.2f ms  draws %.0f  ktris %.0f" % [_args.get("map", "wickwater"), k, e["ms"] / n, 1000.0 * n / e["ms"], e["ms"] / n - base, e["draws"] / n, e["tris"] / n / 1000.0])
+		print("PARTCG %s render cpu %.2f ms gpu %.2f ms script-process %.2f ms" % [k, float(e.get("cpu", 0.0)) / n, float(e.get("gpu", 0.0)) / n, float(e.get("proc", 0.0)) / n])
 	print("PART water meshes dressed: ", _water0.size())
 	get_tree().quit()
 
@@ -96,6 +101,9 @@ func _measure(res: Dictionary, key: String) -> void:
 		res[key]["ms"] += (now - last) / 1000.0
 		last = now
 		res[key]["n"] += 1.0
+		res[key]["cpu"] = float(res[key].get("cpu", 0.0)) + RenderingServer.viewport_get_measured_render_time_cpu(get_viewport().get_viewport_rid())
+		res[key]["gpu"] = float(res[key].get("gpu", 0.0)) + RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+		res[key]["proc"] = float(res[key].get("proc", 0.0)) + Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		res[key]["draws"] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		res[key]["tris"] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 
@@ -111,6 +119,19 @@ func _apply(c: String) -> void:
 				m.visibility_range_end = 30.0 + 36.0
 			else:
 				m.multimesh.visible_instance_count = int(m.multimesh.instance_count * (0.5 if c == "half" else 0.25))
+	elif c == "notuft":
+		var empty: Array[Vector2] = []
+		_w.set("_tuft_pending", empty)
+		_w.set("_tuft_job", {})
+	elif c == "noself":
+		_w.set_process(false)
+	elif c == "nophys":
+		_w.set_physics_process(false)
+	elif c == "nokids":
+		for ch in _w.get_children():
+			ch.process_mode = Node.PROCESS_MODE_DISABLED
+	elif c == "noproc":
+		_w.process_mode = Node.PROCESS_MODE_DISABLED
 	elif c == "res50":
 		get_viewport().scaling_3d_scale = 0.5
 	elif c == "msaa0":
@@ -165,6 +186,45 @@ func _tier(on: bool) -> void:
 			_w.call("_set_far_tier", ch["node"], on)
 
 
+func _time_calls() -> void:
+	var pos := Vector2(_pip.position.x, _pip.position.z)
+	var d := 0.016
+	var tests := {
+		"_tuft_stream": func(): _w.call("_tuft_stream"),
+		"_update_barks": func(): _w.call("_update_barks"),
+		"_update_spots": func(): _w.call("_update_spots"),
+		"_update_hud": func(): _w.call("_update_hud"),
+		"_update_stream": func(): _w.call("_update_stream"),
+		"_sync_far_tier": func(): _w.call("_sync_far_tier"),
+		"_sync_story_light": func(): _w.call("_sync_story_light"),
+		"routines.tick": func(): (_w.get("_routines") as Object).call("tick", d, pos, false),
+		"npc_wander.tick": func(): _w.get("npc_wander").call("tick", _w, _w.get("_active_npcs"), pos, d, false),
+	}
+	for k: String in tests:
+		var f: Callable = tests[k]
+		var t0 := Time.get_ticks_usec()
+		for i in 100:
+			f.call()
+		print("CALL %s %.0f us each" % [k, (Time.get_ticks_usec() - t0) / 100.0])
+
+
+func _proc_census() -> void:
+	var by := {}
+	var stack: Array[Node] = [_w]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for ch in n.get_children():
+			stack.append(ch)
+		if n.is_processing() or n.is_physics_processing():
+			var sc: Script = n.get_script()
+			var k: String = sc.resource_path.get_file() if sc else n.get_class()
+			by[k] = int(by.get(k, 0)) + 1
+	var keys := by.keys()
+	keys.sort_custom(func(a, b): return by[a] > by[b])
+	for k in keys.slice(0, 25):
+		print("PROC %s x%d" % [k, by[k]])
+
+
 func _census() -> void:
 	var vps := _w.find_children("*", "SubViewport", true, false)
 	var tris := 0
@@ -191,6 +251,15 @@ func _census() -> void:
 
 
 func _clear(c: String) -> void:
+	if c == "noself":
+		_w.set_process(true)
+	if c == "nophys":
+		_w.set_physics_process(true)
+	if c == "nokids":
+		for ch in _w.get_children():
+			ch.process_mode = Node.PROCESS_MODE_INHERIT
+	if c == "noproc":
+		_w.process_mode = Node.PROCESS_MODE_INHERIT
 	if c == "half" or c == "quarter" or c == "range30":
 		for m: MultiMeshInstance3D in _w.find_children("*", "MultiMeshInstance3D", true, false):
 			m.multimesh.visible_instance_count = -1
