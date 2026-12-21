@@ -256,6 +256,7 @@ func _proc_census() -> void:
 
 
 func _census() -> void:
+	print("CAP max_fps %d args %s" % [Engine.max_fps, OS.get_cmdline_args()])
 	print("SCALE vp %s scale %.3f window %s" % [get_viewport().get_visible_rect().size, get_viewport().scaling_3d_scale, get_window().size])
 	Input.action_release("move_up")
 	Input.action_release("camera_right")

@@ -804,6 +804,9 @@ func _look3d_rows() -> Array[Dictionary]:
 		rows.append(_toggle("Ground cover", "The grass clumps, flowers, bushes and mushrooms scattered over the ground. It costs about 1.5 to 3.5 ms a frame on the PC; off is a bare, smooth ground. Save it with 'Save these values as my default look'.",
 				func() -> bool: return (scene.get("_tuft_holder") as Node3D).visible,
 				func(v: bool) -> void: (scene.get("_tuft_holder") as Node3D).visible = v))
+		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1. Most of the GPU time goes to the cover; 0.5 is half the plants. Save it with 'Save these values as my default look'.",
+				func() -> float: return float(scene.get("cover_density")),
+				func(v: float) -> void: scene.set("cover_density", v), 0.0, 1.0, 0.05))
 	var cam := _first_of("Camera3D") as Camera3D
 	if cam:
 		rows.append(_slider("Field of view", "The camera's field of view in degrees. The district uses 46.",

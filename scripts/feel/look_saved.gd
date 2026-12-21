@@ -43,6 +43,7 @@ static func save(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: V
 		var holder := cam.get_tree().current_scene.get("_tuft_holder") as Node3D
 		if holder != null:
 			cfg.set_value("vp", "cover", holder.visible)
+			cfg.set_value("vp", "cover_density", float(cam.get_tree().current_scene.get("cover_density")))
 	if vp != null:
 		cfg.set_value("vp", "fxaa", vp.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA)
 	if atmo != null:
@@ -72,6 +73,8 @@ static func apply(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: 
 		cam.fov = float(cfg.get_value("cam", "fov"))
 	if vp != null and cfg.has_section_key("vp", "fxaa"):
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(cfg.get_value("vp", "fxaa")) else Viewport.SCREEN_SPACE_AA_DISABLED
+	if cam != null and cfg.has_section_key("vp", "cover_density") and cam.get_tree() != null and cam.get_tree().current_scene != null:
+		cam.get_tree().current_scene.set("cover_density", float(cfg.get_value("vp", "cover_density")))   # before the cover is built
 	if cam != null and cfg.has_section_key("vp", "cover") and not bool(cfg.get_value("vp", "cover")):
 		var tr := cam.get_tree()
 		if tr != null:

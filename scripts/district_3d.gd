@@ -804,9 +804,23 @@ func _add_mm_cells(parent: Node3D, o: Vector2, mesh: Mesh, entries: Array, rng: 
 
 ## One MultiMesh of one kit piece at the given [position, scale] entries, hung off `centre` so the visibility range
 ## measures from there. Positions are world heights.
+## How much of the ground cover is drawn, 0 to 1 (the debug menu's "Ground cover amount"). The plants of each cell are
+## shuffled when it is built, so showing the first share of them is an even thinning, not bands.
+var cover_density := 1.0:
+	set(v):
+		cover_density = clampf(v, 0.0, 1.0)
+		if _tuft_holder != null:
+			for n in _tuft_holder.get_children():
+				var m := n as MultiMeshInstance3D
+				if m != null and m.multimesh != null:
+					m.multimesh.visible_instance_count = int(m.multimesh.instance_count * cover_density)
+
+
 func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator, half := 24.0) -> void:
 	if mesh == null or entries.is_empty():
 		return
+	entries = entries.duplicate()
+	entries.shuffle()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -816,6 +830,8 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 		var sc: float = e[1]
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.25), sc))
 		mm.set_instance_transform(i, Transform3D(b, (e[0] as Vector3) - Vector3(centre.x, 0.0, centre.y)))
+	if cover_density < 1.0:
+		mm.visible_instance_count = int(mm.instance_count * cover_density)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
