@@ -102,7 +102,7 @@ func _announce(text: String, show := true) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo() or data == null:
+	if event.is_echo() or data == null or MinigameLink.active():
 		return
 	var pad_start := event is InputEventJoypadButton and event.is_action_pressed("menu")
 	if event.is_action_pressed(MAP_KEY) or pad_start:

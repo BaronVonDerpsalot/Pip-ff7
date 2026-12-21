@@ -178,7 +178,7 @@ func _check_spots() -> void:
 			if not ok_reach:
 				unreachable.append(String(sp2["game"]))
 	_pip.position = keep
-	_check(found_games.size() == 12, "all 12 minigame hosts are in the district (%d)" % found_games.size())
+	_check(found_games.size() == 11, "all 11 minigame hosts are in the district; stone skimming is at Lantern Lake (%d)" % found_games.size())
 	_check(unreachable.is_empty(), "Pip can stand within reach of every host (unreachable: %s)" % ", ".join(unreachable))
 
 

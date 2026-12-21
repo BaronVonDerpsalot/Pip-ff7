@@ -16,6 +16,7 @@ const CELL := 64.0
 const BASE := -0.04
 const TILE := 48.0
 const TILE_N := 8
+const TILE_N_WATER := 24         # tiles with a shoreline: 2 m cells, so the drawn bank matches height(p)
 const HILL_MAX := 7.3
 const RIM_H := 46.0
 const STAIR_SLOPE := 0.3        # a stair flight climbs this many metres a metre
@@ -208,7 +209,7 @@ func height(p: Vector2) -> float:
 		var rr := float(pd["r"])
 		if q < rr + 12.0:
 			var s := smoothstep(rr * (0.85 if pd.get("lake", false) else 0.5), rr + 12.0, q)
-			h = lerpf(-1.5, h, s)
+			h = lerpf(h, lerpf(-1.5, h, s), smoothstep(0.0, 5.0, best))   # a square or street by the shore keeps its level
 			y = lerpf(0.0, y, s)
 	y += h
 	if dc > rim_start():
@@ -238,6 +239,9 @@ func tile_origins() -> Array[Vector2]:
 ## One ground tile as a mesh: flat tiles are two triangles. Triangles wind clockwise seen from above.
 func tile_mesh(o: Vector2) -> ArrayMesh:
 	var n := TILE_N
+	for pd in ponds:
+		if (o + Vector2(TILE, TILE) * 0.5).distance_to(pd["c"]) < float(pd["r"]) + 12.0 + TILE * 0.71:
+			n = TILE_N_WATER
 	var cs := TILE / float(n)
 	var hs := PackedFloat32Array()
 	var m := n + 3

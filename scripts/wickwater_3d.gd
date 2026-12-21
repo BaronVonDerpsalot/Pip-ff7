@@ -30,6 +30,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_cutscene_shots.call_deferred(_arg_value("--cutscene="))
 	elif args.has("--spine"):
 		_spine_probe.call_deferred()
+	elif args.has("--lake-game"):
+		_lake_game_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
 	elif args.has("--chain"):
@@ -882,6 +884,99 @@ func _terrain_shots() -> void:
 		get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("terrain_%s.png" % sp["name"]))
 		print("SHOT ", sp["name"], " Pip y %.2f" % _pip.position.y)
 	get_tree().quit()
+
+
+## Probe (`-- --lake-game`, add `--shot=<dir>` with a display for pictures): Talk beside the host at Lantern Lake starts stone
+## skimming in the place, a good throw skips over the lake's water, and holding ui_cancel gives Pip and the camera back.
+func _lake_game_probe() -> void:
+	print("PROBE Stone skimming at Lantern Lake (THE-234)")
+	var lk: Dictionary = lakes[0]
+	var shore: Vector2 = lk["shore"]
+	_pip.position = Vector3(shore.x - 3.0, 0, shore.y)
+	_update_stream(true)
+	await _wait_ready(["BG.f2"], 240.0)
+	var sp := {}
+	for s: Dictionary in _active_spots:
+		if s["game"] == "stone_skimming":
+			sp = s
+	_check(not sp.is_empty(), "the skimming host stands at the lake")
+	if sp.is_empty():
+		get_tree().quit(1)
+		return
+	var host_at := Vector2(sp["pos"].x, sp["pos"].z)
+	for k in 16:
+		var q := host_at + Vector2.from_angle(TAU * k / 16.0) * 1.8
+		if _free(q):
+			_pip.position = Vector3(q.x, _ground_y(q.x, q.y), q.y)
+			break
+	var beside := _pip.position
+	var at := lake_anchor(lk)
+	var ground := _ground_y(at.origin.x, at.origin.z)
+	_check(ground > LAKE_LEVEL and ground < LAKE_LEVEL + 0.7 and _free(Vector2(at.origin.x, at.origin.z)), "Pip's spot is dry, free and near the water (%.2f m above it)" % (ground - LAKE_LEVEL))
+	var under := 0
+	for z in range(2, 60):
+		var w := at * Vector3(0, 0, -z)
+		if _ground_y(w.x, w.z) < LAKE_LEVEL and Vector2(w.x, w.z).distance_to(lk["c"]) < float(lk["r"]):
+			under += 1
+	_check(under == 58, "open water from 2 m to 60 m out (%d of 58 m)" % under)
+	for i in 30:
+		await get_tree().process_frame
+	await _lake_shot("lake_game_host")
+	await _tap("talk")
+	_check(place_game != null and MinigameLink.active(), "Talk starts the game in the place, with no scene change")
+	if place_game == null:
+		get_tree().quit(1)
+		return
+	while not place_game.glided():
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+	_check(Vector2(_pip.position.x, _pip.position.z).distance_to(Vector2(at.origin.x, at.origin.z)) < 0.2, "Pip stands at the water's edge")
+	await _lake_shot("lake_game_meter")
+	var game := place_game.game as StoneSkimming3D
+	game.set("_power", 0.9)
+	game.set("_angle", 20.0)
+	game.call("_throw")
+	await get_tree().create_timer(1.6).timeout
+	await _lake_shot("lake_game_flight")
+	var t := 0.0
+	while String(game.get("_state")) != "done" and t < 20.0:
+		await get_tree().create_timer(0.1).timeout
+		t += 0.1
+	_check((game.get("_stone") as StoneSkimming3D.Stone).skips >= 5, "a good throw skips (%d)" % (game.get("_stone") as StoneSkimming3D.Stone).skips)
+	var held := _pip.position
+	Input.action_press("ui_cancel")
+	await get_tree().create_timer(1.2).timeout
+	Input.action_release("ui_cancel")
+	_check(place_game == null and not MinigameLink.active() and not _int_busy and _cam_follow, "holding Esc or B leaves: Pip and the camera are free")
+	await get_tree().create_timer(1.0).timeout
+	await _lake_shot("lake_game_after")
+	Input.action_press("move_down")
+	await get_tree().create_timer(0.8).timeout
+	Input.action_release("move_down")
+	_check(_pip.position.distance_to(held) > 0.5, "Pip walks away from the shore")
+	_pip.position = beside
+	await get_tree().process_frame
+	await _tap("talk")
+	_check(place_game != null, "Talk starts it again")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+func _tap(action: String) -> void:
+	await get_tree().process_frame
+	Input.action_press(action)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release(action)
+	await get_tree().process_frame
+
+
+func _lake_shot(shot_name: String) -> void:
+	if _shot_dir == "":
+		return
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join(shot_name + ".png"))
 
 
 # --- People and the Treaty of Wetfoot (THE-165, THE-173) ------------------------------------------------------
