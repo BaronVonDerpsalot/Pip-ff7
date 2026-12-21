@@ -1,4 +1,4 @@
-# Recipe: a fully 3D minigame (the contract and the arena host)
+# Recipe: a fully 3D minigame (the contract and its two hosts)
 
 Plan: `docs/plans/minigames-3d.md`. First game on it: stone skimming (THE-231). Built 2026-12-21.
 
@@ -8,8 +8,10 @@ Plan: `docs/plans/minigames-3d.md`. First game on it: stone skimming (THE-231). 
 ## The arena host
 `scripts/minigames/minigame_arena.gd` (`MinigameArena`): sky, sun and a camera. It builds `game_script`, calls `enter`, glides the camera from a pull-back to the mark. A scene in `scenes/minigames/` is just this node with `game_script` set, so it runs standalone (F6), from `MinigameLink` and from the debug menu like every other game. `spots.json` says `"dimension": "3d", "host": "arena"`.
 
-## Not built yet
-The in-place host (the live district, a held camera, the world bubble). It needs real open water: the Lantern Row jetty spot is a paved plaza, so skimming starts in the arena.
+## The place host
+`scripts/minigames/minigame_place.gd` (`MinigamePlace`): the game runs in the live district, no load (first use: skimming at Lantern Lake, THE-234). A spot in `spots.json` says `"host": "place"`, `"square"` (the square it is built with, needed when it stands outside the rim) and `"lake"`; its game needs `"script"`. The district (`_play_in_place`) works out the anchor from the lake (`lake_anchor`: dry land by the waterline, -z over the water), Pip walks there, the camera glides to `camera_mark` (the game's own space) and stays, and holding Esc/B leaves (`MinigameLink.start_here`). Before `enter` the host sets `place_pip` and `place_water`; in the arena both are null and the game builds its own set. Probe: `wickwater_3d.tscn -- --lake-game` (12 s headless, add `--shot=<dir>` with a display).
+- The arena scene is still what the debug menu and the old painted jetty screen open.
+- Not built: the world bubble (nothing outside the view is frozen while playing), and the frame rate is unmeasured on the PC.
 
 ## Gotchas
 - The 2D prototype's own green sweet spot (20 degrees) plopped below full power because a stone hitting steeper than 28 degrees sank. `MAX_IMPACT` is now 34, so 20 degrees at 0.9 power gives about 9 skips (maths checked in `tests/test_minigame_3d.gd`).

@@ -1,5 +1,5 @@
 {
-	"_note": "The release switch (docs/recipes/release.md). `regions` says which parts of the game this build lets the player into: true for a whole region, a list of screen ids for part of one, false for none. A part that is closed is also left out of the export (tools/build/set_regions.py, run by build.sh). To unlock Wickwater: set it true, run tools/build/build.sh, publish the build. Saves carry over.",
+	"_note": "The release switch (docs/recipes/release.md). `regions` says which parts of the game this build lets the player into: true for a whole region, a list of screen ids for part of one, false for none. A part that is closed is also left out of the export (tools/build/set_regions.py, run by build.sh). To unlock Wickwater: set it true, run tools/build/build.sh, publish the build. Saves carry over. `christmas` is the same switch for the two Windows builds (export feature `christmas`): it stands in for `regions` there, with the gate on.",
 	"gate": false,
 	"intro": "res://scenes/fakeout.tscn",
 	"start": "res://scenes/marsh_arrival_3d.tscn",
@@ -9,5 +9,19 @@
 		"tidesend": true,
 		"tendwell": true,
 		"lowmere": true
+	},
+	"christmas": {
+		"regions": {
+			"prologue": [
+				"m1_arrival_morning_01",
+				"m1_sign_morning_01",
+				"m1_lilypad_pool_morning_01",
+				"m1_light_in_mist_morning_01"
+			],
+			"wickwater": true,
+			"tidesend": false,
+			"tendwell": false,
+			"lowmere": false
+		}
 	}
 }

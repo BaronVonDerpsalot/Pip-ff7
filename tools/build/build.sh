@@ -2,11 +2,12 @@
 # Exports the Web and Windows builds and zips them, the same way as tools/build/build.bat on the PC.
 # Used by the GitHub Actions workflow and by cloud threads. How-to: docs/recipes/delivery.md, "One-click builds".
 #   GODOT=/path/to/godot tools/build/build.sh [out_dir]      (out_dir defaults to ../builds, next to the repo)
+# Ends by playing the Windows build (tools/build/check_build.py, about 3 minutes); CHECK=0 skips that.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
 OUT="${1:-../builds}"
-mkdir -p "$OUT/web/site" "$OUT/windows"
+mkdir -p "$OUT/web/site" "$OUT/windows" "$OUT/windows-gift"
 OUT="$(cd "$OUT" && pwd)"
 
 # Leave out whatever release.json keeps closed (docs/recipes/release.md).
@@ -18,9 +19,14 @@ python3 tools/build/set_regions.py
 
 "$GODOT" --headless --path . --export-release "Web" "$OUT/web/site/index.html"
 "$GODOT" --headless --path . --export-release "Windows Desktop" "$OUT/windows/Pip FF7.exe"
-test -s "$OUT/web/site/index.pck" && test -s "$OUT/windows/Pip FF7.exe"
+"$GODOT" --headless --path . --export-release "Windows Gift" "$OUT/windows-gift/Pip FF7.exe"
+test -s "$OUT/web/site/index.pck" && test -s "$OUT/windows/Pip FF7.exe" && test -s "$OUT/windows-gift/Pip FF7.exe"
 
 rm -f "$OUT/web/pip-ff7-web.zip" "$OUT/windows/pip-ff7-windows.zip"
 (cd "$OUT/web/site" && zip -qr ../pip-ff7-web.zip .)
 (cd "$OUT/windows" && zip -q pip-ff7-windows.zip "Pip FF7.exe")
 ls -la "$OUT/web/pip-ff7-web.zip" "$OUT/windows/pip-ff7-windows.zip"
+
+if [ "${CHECK:-1}" != 0 ]; then
+	python3 tools/build/check_build.py "$OUT/windows/Pip FF7.exe"
+fi

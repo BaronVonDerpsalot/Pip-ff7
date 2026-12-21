@@ -107,6 +107,7 @@ var _active_markers: Array = []
 var _active_spots: Array = []
 var _spot_label: Label
 var _starting := false
+var place_game: MinigamePlace   # the game being played in the world, if any
 var _hint_label: Label
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
@@ -401,12 +402,13 @@ func _climb_y(cl: Dictionary, x: float, z: float) -> float:
 
 ## The height of the land at (x, z): climbs, mesas and causeways; 0 elsewhere.
 func _ground_y(x: float, z: float) -> float:
-	var y := 0.0
-	for cl: Dictionary in climbs:
-		y = maxf(y, _climb_y(cl, x, z))
 	var p := Vector2(x, z)
-	if _terrain != null:
-		y = maxf(y, _terrain.height(p))
+	# the land may dip below 0 (meadow hollows, pond and lake shores): Pip and props stand on it, not on a floor at 0
+	var y := _terrain.height(p) if _terrain != null else 0.0
+	for cl: Dictionary in climbs:
+		var cy := _climb_y(cl, x, z)
+		if cy > 0.0:
+			y = maxf(y, cy)
 	if _raised.is_empty():
 		return y
 	for rz: Dictionary in _raised:
@@ -1207,9 +1209,17 @@ func _def_dist(def: Dictionary, p: Vector2) -> float:
 	return _seg_dist(p, def["a"], def["b"]) - street_half
 
 
+## Pip may wet his feet at the edge of a pond or lake, no more.
+func _in_deep_water(p: Vector2) -> bool:
+	for pd: Dictionary in _terrain.ponds:
+		if p.distance_to(pd["c"]) < float(pd["r"]) + 12.0:
+			return _terrain.height(p) < LAKE_LEVEL - 0.12
+	return false
+
+
 func _walkable_ground(p: Vector2) -> bool:
 	if open_walk:
-		if p.distance_to(boundary_c) >= _terrain.walk_radius():
+		if p.distance_to(boundary_c) >= _terrain.walk_radius() or _in_deep_water(p):
 			return false
 		# a mesa or causeway is a cliff: it can only be entered through its own square or street
 		if not _raised.is_empty() and _terrain.dmin(p) >= 0.0 and _on_raised(p):
@@ -1675,6 +1685,8 @@ func _banner(p: Vector2, yaw: float) -> void:
 
 
 func _tree(p: Vector2, kind: int, h: float) -> void:
+	if _terrain != null and _terrain_pond_at(p, 0.0):
+		return
 	var trees := [T + "tree-high-round.glb", T + "tree.glb", T + "tree-crooked.glb"]
 	_piece(trees[kind % 3], Vector3(p.x, 0, p.y), float(kind) * 47.0, 0.0, h, Color.WHITE.lerp(_look["tree_tint"], 0.7), 0.06)
 	_blockers.append({"c": p, "r": 0.9})
@@ -1855,7 +1867,8 @@ func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGen
 
 func _terrain_pond_at(p: Vector2, pad: float) -> bool:
 	for pd: Dictionary in _terrain.ponds:
-		if p.distance_to(pd["c"]) < float(pd["r"]) + pad:
+		var d := p.distance_to(pd["c"])
+		if d < float(pd["r"]) + pad or (d < float(pd["r"]) + 12.0 and _terrain.height(p) < LAKE_LEVEL + 0.1):
 			return true
 	return false
 
@@ -1875,7 +1888,7 @@ func _rock(p: Vector2, r: float, yaw: float) -> void:
 func _build_lakes() -> void:
 	for lk: Dictionary in lakes:
 		var cm := CylinderMesh.new()
-		var r := float(lk["r"]) * 0.97
+		var r := float(lk["r"]) * 1.1   # past the waterline all round: the land rising out of the water is the shore
 		cm.top_radius = r
 		cm.bottom_radius = r
 		cm.height = 0.04
@@ -1887,13 +1900,14 @@ func _build_lakes() -> void:
 		mi.mesh = cm
 		mi.material_override = mat
 		mi.name = "Lake_" + String(lk["id"])
+		lk["water"] = mat
 		mi.position = Vector3((lk["c"] as Vector2).x, LAKE_LEVEL, (lk["c"] as Vector2).y)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 
 
 func _pond(c: Vector2, r: float) -> void:
-	var w := _cyl(r * 1.9, 0.05, _mat(6, Color("5aa4b4"), Color("8fd0d8")), Vector3(c.x, -0.55, c.y), null, false, 28)
+	var w := _cyl(r * 2.0 + 14.0, 0.05, _mat(6, Color("5aa4b4"), Color("8fd0d8")), Vector3(c.x, -0.55, c.y), null, false, 28)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.set_meta("noshift", true)
 	_blockers.append({"c": c, "r": r * 0.9})
@@ -2157,7 +2171,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	l.visibility_range_end = 40.0
 	ViewPrefs.tag_label(l)
 	add_child(l)
-	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "label": l, "ring": ring, "base_y": l.position.y})
+	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "spot": sp, "label": l, "ring": ring, "base_y": l.position.y})
 	_dressing_count += 3
 
 
@@ -2357,7 +2371,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 	if spots_key != "":
 		for sp: Dictionary in MinigameSpots.spots():
 			var at: Array = sp.get(spots_key, [])
-			if at.size() == 2 and c.distance_to(Vector2(at[0], at[1])) < r:
+			var home := String(sp.get("square", ""))  # a host standing outside its square's rim names the square
+			if at.size() == 2 and (home == sq_id if home != "" else c.distance_to(Vector2(at[0], at[1])) < r):
 				var spd: Dictionary = sp
 				steps.append(func() -> void: _minigame_spot(spd, spots_key))
 	for item: Dictionary in sq.get("place", []):
@@ -2726,6 +2741,8 @@ func _scatter_outside(steps: Array[Callable], def: Dictionary, rng: RandomNumber
 		var tint := Color.WHITE.lerp(Color(0.95, 1.0, 0.5), 0.6 + rng.randf() * 0.4)
 		var h := rng.randf_range(4.5, 8.0)
 		var yaw := rng.randf() * 360.0
+		if _terrain != null and _terrain_pond_at(p, 0.0):
+			continue
 		steps.append(func() -> void:
 			_piece(path, Vector3(p.x, 0, p.y), yaw, 0.0, h, tint, 0.06)
 			_dressing_count += 1)
@@ -3277,9 +3294,86 @@ func _talk_keys() -> String:
 
 func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = true
+	if String((sp["spot"] as Dictionary).get("host", "")) == "place":
+		_play_in_place(sp["spot"])
+		return
 	var heading := _pip.rotation.y
 	await MinigameLink.start_game(get_tree(), sp["game"], scene_file_path, _pip.position, heading)
 	_starting = false
+
+
+## Plays a spot's game where it stands (MinigamePlace). `_starting` and `_int_busy` hold the prompt, Pip and the talks.
+func _play_in_place(spot: Dictionary) -> void:
+	for lk: Dictionary in lakes:
+		if String(lk["id"]) != String(spot.get("lake", "")):
+			continue
+		_int_busy = true
+		_spot_label.text = ""
+		_show_spot_labels(false)
+		place_game = MinigamePlace.new()
+		add_child(place_game)
+		place_game.start(self, spot["minigame"], lake_anchor(lk), lk["water"])
+		return
+	push_warning("district_3d: spot %s has no lake here" % spot.get("id", "?"))
+	_starting = false
+
+
+## Called by MinigamePlace when the player leaves: Pip walks again.
+func place_game_over() -> void:
+	place_game = null
+	_show_spot_labels(true)
+	_int_busy = false
+	_starting = false
+
+
+## The floating names over the minigame hosts, and the corner map, are out of the way while a game plays here.
+func _show_spot_labels(on: bool) -> void:
+	for sp: Dictionary in _active_spots:
+		if is_instance_valid(sp["label"]):
+			(sp["label"] as Label3D).visible = on
+	if _map_hud != null:
+		_map_hud.visible = on
+
+
+## For MinigamePlace: the live Pip.
+func pip_node() -> Node3D:
+	return _pip
+
+
+## For MinigamePlace: takes the camera off Pip (true) or gives it back, behind him.
+func hold_camera(held: bool) -> Camera3D:
+	if _cam_follow == held:
+		_cam_follow = not held
+		if not held:
+			_cam_yaw = _pip.rotation.y + PI
+			_cam_focus = _pip.position + Vector3(0, 1.0, 0)
+	return _cam
+
+
+## For MinigamePlace: Pip walks to `to` in `seconds` and turns to face `dir`.
+func walk_pip_to(to: Vector3, dir: Vector3, seconds: float) -> void:
+	var face := atan2(dir.x, dir.z)
+	var step := Vector2(to.x - _pip.position.x, to.z - _pip.position.z)
+	_pip_anim.play("pip_walk")
+	if step.length() > 0.3:
+		_pip.rotation.y = atan2(step.x, step.y)
+	var tw := create_tween()
+	tw.tween_property(_pip, "position:x", to.x, seconds)
+	tw.parallel().tween_property(_pip, "position:z", to.z, seconds)
+	tw.tween_callback(func() -> void: _pip_anim.play("pip_idle"))
+	tw.tween_property(_pip, "rotation:y", _pip.rotation.y + angle_difference(_pip.rotation.y, face), 0.25)
+
+
+## Where a water game stands on a lake's shore: on dry land by the waterline, at the water's height, -z out over the lake.
+func lake_anchor(lk: Dictionary) -> Transform3D:
+	var shore: Vector2 = lk["shore"]
+	var out := ((lk["c"] as Vector2) - shore).normalized()
+	var p := shore + out * 6.0
+	for i in 160:
+		if _ground_y(p.x, p.y) >= LAKE_LEVEL + 0.12:
+			break
+		p -= out * 0.1
+	return Transform3D(Basis.looking_at(Vector3(out.x, 0, out.y)), Vector3(p.x, LAKE_LEVEL + 0.02, p.y))
 
 
 ## The camera's pull-in test runs 15 steps a frame; checking every house in every loaded chunk each time cost over 3 ms on the

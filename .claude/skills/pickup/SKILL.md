@@ -16,8 +16,8 @@ In a claude.ai Project with no shell, follow these steps by hand with the GitHub
 Compare the version it prints with the `Pip FF7 rules v…` line in your own instructions. If yours is older, the brief's first line says so: "This account carries vX; the repo has vY. Paste the block from `docs/planning.md`, 'The instructions', into this account."
 
 ## 3. Linear (skip what the script already printed)
-Your account letter is in your instructions' local line (A, B or C).
-- **Handoff inbox:** `list_issues` with `team: "THE"`, `label: "For <your letter>"`, open states. Each is a request from another account: do it if it's in scope, or say why not on the issue.
+Which account this is: `docs/planning.md`, "Which account am I".
+- **Handoff inbox:** `list_issues` with `team: "THE"`, `label:` `For A` on m35, `For B` on wgv, `For C` on hsm, open states. Each is a request from another account: do it if it's in scope, or say why not on the issue.
 - **Batons:** `list_issues` with `team: "THE"`, `state: "In Progress"`. For each, `list_comments` and find the comment that starts `Baton`. No baton or claim for 12 hours means the claim has lapsed: say so, and the issue may be picked up after reading what's there.
 - **Owner User:** anything waiting on the user, listed under "Needs you".
 - **Latest roll-up:** `get_status_updates` on the Pip FF7 project; the newest wind-down roll-up is the best summary of where the last session stopped.
