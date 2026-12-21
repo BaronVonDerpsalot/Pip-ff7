@@ -62,6 +62,9 @@ static func ensure() -> void:
 	var cap_cfg := ConfigFile.new()
 	if cap_cfg.load(PATH) == OK and cap_cfg.has_section_key("graphics", "fps_cap"):
 		fps_cap = int(cap_cfg.get_value("graphics", "fps_cap"))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cap="):   # probes: a cap for this run only
+			fps_cap = int(a.trim_prefix("--cap="))
 	if not OS.get_cmdline_user_args().has("--nocap"):   # a probe passes --nocap (after the --) to measure uncapped
 		Engine.max_fps = fps_cap
 	for a in OS.get_cmdline_user_args():
