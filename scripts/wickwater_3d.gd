@@ -664,6 +664,8 @@ func _region_shots() -> void:
 		_cam_yaw = atan2(p.x - c.x, p.y - c.y)
 		_update_stream(true)
 		await _wait_ready(_ids_near(p), 120.0)
+		while not ground_cover_ready(Vector2(_pip.position.x, _pip.position.z)):
+			await get_tree().process_frame
 		await get_tree().create_timer(1.5).timeout
 		_cam.position = Vector3.ZERO
 		_cam_focus = Vector3.INF

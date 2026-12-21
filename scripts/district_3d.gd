@@ -444,25 +444,47 @@ func _build_terrain_tiles(grass: Material) -> void:
 ## terrain tile, only drawn within TUFT_RANGE metres, so a view costs a handful of draw calls. Clear of paving and ponds,
 ## thinning and stuttering out with slow noise (`_grass_density`).
 const TUFT_RANGE := 34.0
-const TUFT_PER_TILE := 6000
+const TUFT_PER_TILE := 4500
 const NATURE := "res://assets/nature_kit/"
+const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
+		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
+		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
+const TUFT_BUDGET_US := 4000       # most a frame may spend on ground cover, so loading chunks never hitches
 var _nature_meshes := {}
+var _nature_requested := false
+var tuft_slice_max_us := 0         # the longest frame slice spent on ground cover so far (read by probes)
 
 
-## The first mesh of a kit piece (cached); its own materials carry the kit's textures.
+## The first mesh of a kit piece (cached); its own materials carry the kit's textures. Only call once `_nature_warm` is true.
 func _nature_mesh(piece: String) -> Mesh:
-	if _nature_meshes.has(piece):
-		return _nature_meshes[piece]
-	var mesh: Mesh = null
-	var scene := load(NATURE + piece + ".gltf") as PackedScene
-	if scene != null:
-		var inst := scene.instantiate()
-		for n in inst.find_children("*", "MeshInstance3D", true, false):
-			mesh = (n as MeshInstance3D).mesh
-			break
-		inst.free()
-	_nature_meshes[piece] = mesh
-	return mesh
+	return _nature_meshes.get(piece)
+
+
+## Loads the kit's pieces on a thread at first call, then turns one into a cached mesh a frame. True when all are ready,
+## so nothing in the stream ever waits on the disk or parses a glTF in the middle of a frame.
+func _nature_warm() -> bool:
+	if _nature_meshes.size() >= NATURE_PIECES.size():
+		return true
+	if not _nature_requested:
+		_nature_requested = true
+		for piece: String in NATURE_PIECES:
+			ResourceLoader.load_threaded_request(NATURE + piece + ".gltf")
+	for piece: String in NATURE_PIECES:
+		if _nature_meshes.has(piece):
+			continue
+		var st := ResourceLoader.load_threaded_get_status(NATURE + piece + ".gltf")
+		if st == ResourceLoader.THREAD_LOAD_LOADED or st == ResourceLoader.THREAD_LOAD_FAILED:
+			var mesh: Mesh = null
+			if st == ResourceLoader.THREAD_LOAD_LOADED:
+				var scene := ResourceLoader.load_threaded_get(NATURE + piece + ".gltf") as PackedScene
+				var inst := scene.instantiate()
+				for n in inst.find_children("*", "MeshInstance3D", true, false):
+					mesh = (n as MeshInstance3D).mesh
+					break
+				inst.free()
+			_nature_meshes[piece] = mesh
+			break   # one a frame
+	return false
 
 
 var _tuft_pending: Array[Vector2] = []   # terrain tiles that haven't got their tufts yet
@@ -470,20 +492,74 @@ var _tuft_holder: Node3D = null
 var _paving_cache := {}
 
 
-## Tufts are scattered per terrain tile as Pip comes within reach of it, a couple a frame, so the district starts fast.
+var _tuft_job: Dictionary = {}
+
+
+## True once the ground cover around p (the tiles within the draw range) is built; shot and probe code waits on it.
+func ground_cover_ready(p: Vector2) -> bool:
+	if not _tuft_job.is_empty() or not _nature_warm():
+		return false
+	for o in _tuft_pending:
+		if (o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5).distance_to(p) < TUFT_RANGE + Terrain.TILE:
+			return false
+	return true
+var _tuft_last_pos := Vector2.ZERO
+var _tuft_vel := Vector2.ZERO
+
+
+## Ground cover is built per terrain tile, nearest to Pip first, in small slices: a frame spends at most TUFT_BUDGET_US
+## here (scatter a few hundred points, or build one piece's MultiMesh), so streaming never stalls a frame.
 func _tuft_stream() -> void:
-	if _tuft_pending.is_empty() or _tuft_holder == null or _pip == null:
+	if (_tuft_pending.is_empty() and _tuft_job.is_empty()) or _tuft_holder == null or _pip == null:
 		return
-	var here := Vector2(_pip.position.x, _pip.position.z)
-	var built := 0
-	var i := _tuft_pending.size() - 1
-	while i >= 0 and built < 2:
-		var o := _tuft_pending[i]
-		if (o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5).distance_to(here) < TUFT_RANGE + Terrain.TILE:
-			_tuft_pending.remove_at(i)
-			_scatter_tufts(_tuft_holder, o)
-			built += 1
-		i -= 1
+	if not _nature_warm():
+		return
+	var t0 := Time.get_ticks_usec()
+	if _tuft_job.is_empty():
+		var here := Vector2(_pip.position.x, _pip.position.z)
+		# tiles are chosen by where Pip will be in a few seconds, so the cover is already there when he arrives
+		var vel := (here - _tuft_last_pos) / maxf(get_process_delta_time(), 0.001)
+		_tuft_last_pos = here
+		_tuft_vel = _tuft_vel.lerp(vel, 0.05)
+		var ahead := here + _tuft_vel.limit_length(24.0) * 3.0
+		var best := -1
+		var best_d := TUFT_RANGE + Terrain.TILE * 2.5
+		for i in _tuft_pending.size():
+			var tc := _tuft_pending[i] + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
+			var d := minf(tc.distance_to(here), tc.distance_to(ahead))
+			if d < best_d:
+				best_d = d
+				best = i
+		if best < 0:
+			return
+		var nx := _tuft_pending[best]
+		_tuft_pending.remove_at(best)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(Vector2i(nx))
+		_tuft_job = {"o": nx, "rng": rng, "groups": {}, "i": 0, "pieces": [], "phase": 0}
+	var job := _tuft_job
+	var o: Vector2 = job["o"]
+	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
+	if job["phase"] == 0:
+		while job["i"] < TUFT_PER_TILE and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
+			for k in 40:
+				if job["i"] >= TUFT_PER_TILE:
+					break
+				job["i"] += 1
+				_tuft_point(job["groups"], o, job["rng"])
+		if job["i"] >= TUFT_PER_TILE:
+			job["pieces"] = (job["groups"] as Dictionary).keys()
+			job["phase"] = 1
+	elif job["phase"] == 1:
+		while not (job["pieces"] as Array).is_empty() and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
+			var piece: String = (job["pieces"] as Array).pop_back()
+			_add_mm(_tuft_holder, centre, _nature_mesh(piece), job["groups"][piece], job["rng"])
+		if (job["pieces"] as Array).is_empty():
+			job["phase"] = 2
+	else:
+		_add_blobs(_tuft_holder, o)
+		_tuft_job = {}
+	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
 
 
 ## Square id to its paving radius (0 for a grass square), cached: where tufts must not stand.
@@ -640,49 +716,44 @@ func _grass_density(p: Vector2) -> float:
 	return clampf(smoothstep(0.12, 0.5, n) * (0.6 + 0.9 * m), 0.0, 1.4)
 
 
-func _scatter_tufts(holder: Node3D, o: Vector2) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Vector2i(o))
-	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
-	var groups := {}   # piece -> Array of [Vector3 position, float scale]
-	for i in TUFT_PER_TILE:
-		var p := o + Vector2(rng.randf(), rng.randf()) * Terrain.TILE
-		if p.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
-			continue
-		var dp: float = _terrain.dmin_paved(p, _paving_radii())
-		if dp < 1.5 or _terrain_pond_at(p, 2.0):
-			continue
-		var dens := _grass_density(p)
-		# a lawn edge stutters out instead of stopping: the nearer the paving, the likelier a tuft is dropped
-		if dp < 7.0:
-			dens *= smoothstep(1.5, 7.0, dp + rng.randf_range(-2.5, 2.5))
-		if rng.randf() > dens:
-			continue
-		var pt := Vector3(p.x, _ground_y(p.x, p.y) - 0.02, p.y)
-		var roll := rng.randf()
-		var piece := "Grass_Common_Short"
-		if roll < 0.15:
-			piece = "Grass_Common_Tall"
-		elif roll < 0.3:
-			piece = "Grass_Wispy_Short"
-		elif roll < 0.34:
-			piece = "Grass_Wispy_Tall"
-		_put(groups, piece, pt, rng.randf_range(0.7, 1.25))
-		# where the grass is thickest a second clump stands over the first: a second layer
-		if dens > 0.95 and rng.randf() < 0.6:
-			_put(groups, "Grass_Common_Short", pt + Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)), rng.randf_range(0.8, 1.4))
-		var extra := rng.randf()
-		if dens > 0.5 and extra < 0.09:
-			_put(groups, ["Flower_3_Group", "Flower_4_Group", "Flower_3_Single"][rng.randi() % 3], pt, rng.randf_range(0.9, 1.5))
-		elif extra < 0.15:
-			_put(groups, ["Clover_1", "Clover_2", "Plant_7", "Plant_1"][rng.randi() % 4], pt, rng.randf_range(0.8, 1.4))
-		elif dens > 0.9 and extra < 0.17:
-			_put(groups, ["Bush_Common", "Bush_Common_Flowers", "Fern_1"][rng.randi() % 3], pt, rng.randf_range(0.7, 1.2))
-		elif extra > 0.985:
-			_put(groups, ["Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"][rng.randi() % 8], pt, rng.randf_range(0.6, 1.4))
-	for piece: String in groups:
-		_add_mm(holder, centre, _nature_mesh(piece), groups[piece], rng)
-	_add_blobs(holder, o)
+## One candidate point of a tile's ground cover: accepted by the grass density, then dropped into `groups` (piece to entries).
+func _tuft_point(groups: Dictionary, o: Vector2, rng: RandomNumberGenerator) -> void:
+	var p := o + Vector2(rng.randf(), rng.randf()) * Terrain.TILE
+	if p.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
+		return
+	var dens := _grass_density(p)
+	if dens < 0.04:
+		return
+	var dp: float = _terrain.dmin_paved(p, _paving_radii())
+	if dp < 1.5 or _terrain_pond_at(p, 2.0):
+		return
+	# a lawn edge stutters out instead of stopping: the nearer the paving, the likelier a tuft is dropped
+	if dp < 7.0:
+		dens *= smoothstep(1.5, 7.0, dp + rng.randf_range(-2.5, 2.5))
+	if rng.randf() > dens:
+		return
+	var pt := Vector3(p.x, _ground_y(p.x, p.y) - 0.02, p.y)
+	var roll := rng.randf()
+	var piece := "Grass_Common_Short"
+	if roll < 0.15:
+		piece = "Grass_Common_Tall"
+	elif roll < 0.3:
+		piece = "Grass_Wispy_Short"
+	elif roll < 0.34:
+		piece = "Grass_Wispy_Tall"
+	_put(groups, piece, pt, rng.randf_range(0.7, 1.25))
+	# where the grass is thickest a second clump stands over the first: a second layer
+	if dens > 0.95 and rng.randf() < 0.6:
+		_put(groups, "Grass_Common_Short", pt + Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)), rng.randf_range(0.8, 1.4))
+	var extra := rng.randf()
+	if dens > 0.5 and extra < 0.09:
+		_put(groups, ["Flower_3_Group", "Flower_4_Group", "Flower_3_Single"][rng.randi() % 3], pt, rng.randf_range(0.9, 1.5))
+	elif extra < 0.15:
+		_put(groups, ["Clover_1", "Clover_2", "Plant_7", "Plant_1"][rng.randi() % 4], pt, rng.randf_range(0.8, 1.4))
+	elif dens > 0.9 and extra < 0.17:
+		_put(groups, ["Bush_Common", "Bush_Common_Flowers", "Fern_1"][rng.randi() % 3], pt, rng.randf_range(0.7, 1.2))
+	elif extra > 0.985:
+		_put(groups, ["Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"][rng.randi() % 8], pt, rng.randf_range(0.6, 1.4))
 
 
 func _put(groups: Dictionary, piece: String, pt: Vector3, sc: float) -> void:
@@ -708,7 +779,10 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visibility_range_end = TUFT_RANGE
+	# the tile fades out (dithered) over its last 10 m instead of popping; the range is measured from the tile's centre
+	mmi.visibility_range_end = TUFT_RANGE + 12.0
+	mmi.visibility_range_end_margin = 10.0
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	mmi.position = Vector3(centre.x, 0.0, centre.y)
 	mmi.custom_aabb = AABB(Vector3(-80.0, -5.0, -80.0), Vector3(160.0, 60.0, 160.0))
 	mmi.set_meta("noshift", true)
