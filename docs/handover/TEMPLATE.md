@@ -4,6 +4,7 @@ The one comment every Linear issue in progress carries, so any account can pick 
 
 - One baton per issue, **edited in place** (`save_comment` with its id), never a new comment each time. Its first word is `Baton` so `/pickup` finds it.
 - Update it whenever a checklist step finishes, not only at the end: quota can end a session without warning.
+- When the work stops with something left, release the issue: `docs/planning.md`, "Releasing".
 - Long material (a survey, a pile of answers) goes in a merged doc under `docs/` and the baton links it. Never leave knowledge only on an unmerged branch.
 - Names: "the user", never the owner's names, and sign it with the agent and the account's nickname.
 
