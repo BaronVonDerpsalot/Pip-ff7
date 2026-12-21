@@ -750,7 +750,7 @@ func _find(node: Node, type: String) -> Node:
 	return null
 
 
-func _creature_tint(node: Node, skin: Texture2D, line: float, tint := Color.WHITE) -> void:
+func _creature_tint(node: Node, skin: Texture2D, line: float, tint := Color.WHITE, hue := 0.0) -> void:
 	var hull := ShaderMaterial.new()
 	hull.shader = PIP_HULL
 	hull.set_shader_parameter("thickness", line)
@@ -761,6 +761,8 @@ func _creature_tint(node: Node, skin: Texture2D, line: float, tint := Color.WHIT
 			var mat := ShaderMaterial.new()
 			mat.shader = PIP_TOON
 			mat.set_shader_parameter("base_colour", tint)
+			if hue != 0.0:
+				mat.set_shader_parameter("hue_turn", hue)
 			mat.set_shader_parameter("light_dir", dir)
 			if skin:
 				mat.set_shader_parameter("base_tex", skin)
@@ -800,7 +802,7 @@ func _blob(pos: Vector3, radius: float) -> MeshInstance3D:
 
 
 ## A rigged creature standing at pos, fitted to a height, facing yaw degrees, idling on a clip.
-func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Texture2D = null, tint := Color.WHITE, line := 0.02) -> Node3D:
+func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Texture2D = null, tint := Color.WHITE, line := 0.02, hue := 0.0) -> Node3D:
 	var body := (load(path) as PackedScene).instantiate() as Node3D
 	add_child(body)
 	body.position = pos
@@ -815,7 +817,7 @@ func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Text
 	var k := height / natural
 	body.scale = Vector3.ONE * k
 	body.position.y += lift * k
-	_creature_tint(body, skin, line / maxf(height, 0.3) * 1.0, tint)
+	_creature_tint(body, skin, line / maxf(height, 0.3) * 1.0, tint, hue)
 	var anim := _find(body, "AnimationPlayer") as AnimationPlayer
 	if anim != null:
 		var names := anim.get_animation_list()
