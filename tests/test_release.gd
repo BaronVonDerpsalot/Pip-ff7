@@ -94,10 +94,11 @@ func test_prologue_scenes_have_lines_and_screens() -> void:
 		var id := parts[0].strip_edges()
 		var screen := "res://scenes/screens/%s.tscn" % parts[1].strip_edges()
 		check(ResourceLoader.exists(screen), "%s plays on %s, which doesn't exist" % [id, screen])
-		check(not DialogueBox.load_conversation(id, Prologue.LINES).is_empty(), "%s has no lines" % id)
+		var spoken := Cutscene.load_script(id, Prologue.LINES).filter(func(step: Dictionary) -> bool: return step.verb == "line")
+		check(not spoken.is_empty(), "%s has no lines" % id)
 		seen += 1
 	check(seen >= 5, "only %d Prologue scenes" % seen)
-	for id in ["frog_hypnotised", "frog_hypnotised_again", "frog_wakes", "frog_awake", "end_card"]:
+	for id in ["frog_hypnotised", "frog_hypnotised_again", "frog_wakes", "frog_awake", "end_card", "hint_fart"]:
 		check(not DialogueBox.load_conversation(id, Prologue.LINES).is_empty(), "%s has no lines" % id)
 
 
@@ -111,12 +112,15 @@ func test_marsh_story_order_and_drummer() -> void:
 		if line != "" and not line.begins_with("#"):
 			order.append(line.split("|")[0].strip_edges())
 	var want := ["pr_first_land", "pr_first_puddle", "pr_first_tub", "pr_fairy_and_frog", "pr_firefly_arrives",
-		"pr_spread_the_light", "pr_squirrels_run"]
+		"pr_spread_the_light", "pr_whos_her", "pr_squirrels_run", "pr_after_the_squirrel"]
 	check(order == want, "the marsh plays in the wrong order: %s" % [order])
 	check(Prologue.extra("pr_first_tub", "give:") == "ice_cream_tub", "the first tub gives no tub")
 	check(Prologue.extra("pr_firefly_arrives", "after:woken:") == "frog_drummer", "Firefly doesn't wait for the drummer")
 	check(not Cutscene.load_script(Prologue.extra("pr_squirrels_run", "flight:")).is_empty(), "no squirrel flight steps")
-	check("Who's her?" in FileAccess.get_file_as_string(Prologue.LINES), "spread the light doesn't end on \"Who's her?\"")
+	var asks_her := false
+	for step in Cutscene.load_script("pr_whos_her", Prologue.LINES):
+		asks_her = asks_her or (step.verb == "line" and step.speaker == "Firefly" and "Who's her?" in step.text)
+	check(asks_her, "Firefly never asks \"Who's her?\"")
 	var pool := (load("res://scenes/screens/m1_lilypad_pool_morning_01.tscn") as PackedScene).instantiate() as Screen
 	add_child(pool)
 	await frames(3)

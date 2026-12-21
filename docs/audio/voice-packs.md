@@ -1,0 +1,20 @@
+# Free voice packs for the cast's babble (THE-246)
+
+The pack audio itself isn't in the repo. Download into one folder, unzip each into a folder named after its zip, then run
+`tools/voice/pack_samples.py` on it. All CC0, checked on 2026-12-21 on the download page and any licence file inside.
+
+| Pack | Page | Used for |
+|---|---|---|
+| Kenney Voiceover Pack (female, male) | https://opengameart.org/content/voiceover-pack-40-lines | Firefly; Nutley, Fennick |
+| Kenney Voiceover Pack: Fighter | https://opengameart.org/content/voiceover-pack-fighter-40-taunts | toad, Hobb |
+| RPG Male Adventurer | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | Pip, frog drummer |
+| RTS commands and reports (Scribe) | https://opengameart.org/content/rts-commands-and-reports | mole, Teeterlow |
+| Female RPG Voice Starter Pack (cicifyre), types 1 and 2 | https://opengameart.org/content/female-rpg-voice-starter-pack | Mistle, Pim, Twitch, Bulratha |
+| Bright Female (cicifyre) | https://opengameart.org/content/voice-clip-packs-for-visual-novels-and-rpgs | Pellicott, Ottoline |
+
+cicifyre's Mature Female pack is kept for one character only and isn't used here, nor is its echo treatment.
+
+No words should survive: each syllable scrap is 0.1 to 0.22 s, comes from a word of two or more syllables, and is
+shuffled. Only a listener can confirm it.
+
+Uppbeat's licence doesn't allow redistributing its audio, so none of it goes in this public repo.

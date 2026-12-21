@@ -19,6 +19,15 @@ func _setup() -> void:
 	open_walk = true
 
 
+## The district, plus the jetty at each lake where a game is played on the water (THE-232).
+func _ready() -> void:
+	super()
+	for spot: Dictionary in MinigameSpots.spots():
+		for lk: Dictionary in lakes:
+			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"]:
+				SkimJetty.build(self, lake_anchor(lk))
+
+
 func _run_flags(args: PackedStringArray) -> void:
 	if args.has("--terrain"):
 		_terrain_probe.call_deferred(args.has("--meadow"))
@@ -990,6 +999,8 @@ func _lake_game_probe() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(Vector2(_pip.position.x, _pip.position.z).distance_to(Vector2(at.origin.x, at.origin.z)) < 0.2, "Pip stands at the water's edge")
 	await _lake_shot("lake_game_meter")
+	var water := _ambience.get_node_or_null("lake_lapping") as AudioStreamPlayer
+	_check(_ambience.lake_level > 0.9 and water != null and water.playing, "the lake laps at the shore (level %.2f)" % _ambience.lake_level)
 	var game := place_game.game as StoneSkimming3D
 	game.set("_power", 0.9)
 	game.set("_angle", 20.0)

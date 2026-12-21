@@ -14,7 +14,7 @@
 #   walk Pip 2300,990      walk there (add run or creep); he keeps to the walk area as if played
 #   walk Mole 2700,960     a villager walks straight there at his own pace
 #   face Pip Mole          Pip turns to a character or a point
-#   Mole: Hello.           a spoken line; lines next to each other share one box, like slice.txt
+#   Mole [happy]: Hello.   a spoken line, with the face (and mood) in brackets if you like; lines next to each other share one box, like slice.txt
 #   (Narration.)           a line in brackets is narration
 #   say mole_awake         play a conversation from lines/slice.txt (or: say <name> res://lines/<file>.txt)
 #   box top                put the box along the top (or bottom, or auto: away from whoever speaks)
@@ -23,6 +23,8 @@
 #   fade out 1 / fade in 1 to black and back
 #   flag lm_welcomed       set a story flag (GameState)
 #   quest ice_cream_rain   start a quest (QuestLog.start)
+#   prop tub 955,735 0.4   stand a prop there (Cutscene.PROPS: tub, footprint), 0.4 Pip heights tall; `prop tub gone` takes it away
+#   firefly dim            Firefly's light sinks until Pip next farts (painted screens with her on)
 #   mark band_close        3D only: a named camera mark. Nothing happens in play; `--cutscene=<id> --shot=<dir>` saves the view there
 #   light dusk             3D only: change the sky and lamps (day, golden, dusk, night, murk)
 #   wake visitor_1         3D only: a swirl-eyed villager wakes, with their line
@@ -86,17 +88,20 @@ camera follow 1.2
 
 == pr_squirrel_flight
 # The Prologue's last marsh screen (THE-214, scripts/prologue.gd): the post-runner squirrel charges on from below, Pip
-# runs for the gap in the reeds, and she gives up the chase. Placeholder wording, brainstorm.
-walk Squirrel 965,960 run &
+# runs for the gap in the reeds, and she gives up the chase. Wording is a draft for the user (THE-241).
+walk Squirrel 965,985 run &
 walk Pip 952,640 run
 face Pip Squirrel
-walk Squirrel 955,800 run
-Squirrel: Letter! For a... peach... on legs! Sign... for it...
-(She wheezes, bent double, one paw still holding out an envelope.)
-Squirrel: Not. Running. Any more. Today.
-Squirrel: I'll catch you... further up. I always do.
+walk Squirrel 955,850 run
+camera Squirrel 0.7 &
+zoom 1.5 0.7
+Squirrel [neutral, neutral]: Letter! For a... peach... on legs! Sign... for it...
+(She's bent double, wheezing, with one paw still holding out an envelope.)
+Squirrel [neutral, neutral]: No. Not running. Any more. Today.
+Squirrel [neutral, neutral]: I'll catch you... further up. I always do.
+camera follow 0.7
 walk Squirrel 965,1130
-wait 0.5
+wait 0.4
 
 # --- Wickwater's three turns (THE-204 festival lights, the visitors arriving, THE-205 the murk push). Positions are
 # metres "x,z" in the Wickwater district, or a story npc's id. 3D-only steps: `light <name>` (day, golden, dusk, night,
@@ -150,8 +155,8 @@ uncast maestro
 shot Pip 4.4 236 3 0 up=1.05 fov=42
 beat 3
 (One by one down the village, the lanterns catch. Each one lights on the beat.)
-Firefly: Pip. Look. They're all in step.
-Pip: Hoiiiii! It's the best thing I've ever heard. Is that the overture?
+Firefly [happy]: Pip. Look. They're all in step.
+Pip [happy]: Hoiiiii! It's the best thing I've ever heard. Is that the overture?
 shot Pip 8 62 -5 0 up=4.5 fov=58
 shot Pip 9 50 -9 9 up=7 fov=58 &
 wait 2.5
@@ -242,7 +247,7 @@ wait 3.2
 shot organ_1 6 25 5 0 up=1.1 fov=36
 shot organ_1 4.6 10 4 6 up=1.1 fov=36 &
 wait 1
-Firefly: Pip. It's here. The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
+Firefly [worried]: Pip. It's here. The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
 shot Pip 4.6 215 5 0 up=0.95 fov=42
 Pip: Keep the music going! Keep everyone playing!
 Firefly: Wake them. Gently. Then we'll see about the beat.
@@ -269,8 +274,8 @@ wait 2
 shake 10
 (The music wobbles. Murk is pooling round the pond, and the Organ shifts in its sleep, turning over towards the village.)
 shot Pip 4.8 170 5 0 up=1.0 fov=42
-Firefly: Pip. It's not enough. They're awake, but nobody's keeping the beat.
-Pip: Then... somebody has to stamp it.
+Firefly [worried]: Pip. It's not enough. They're awake, but nobody's keeping the beat.
+Pip [worried]: Then... somebody has to stamp it.
 music murk 1
 shot toad_stomper 7 200 3 0 up=0.9 fov=38
 shot toad_stomper 4 195 2 5 up=0.8 fov=38 &
@@ -290,7 +295,7 @@ murk 0.75 20 5 &
 shot 4,190 52 100 40 11 up=1 fov=48 &
 stomp toad_stomper 8 push=6
 shot firefly 4 200 -3 0 up=0.4 fov=42
-Firefly: That's it. That's the beat. Hold it there. I'm going to have to eat this.
+Firefly [happy]: That's it. That's the beat. Hold it there. I'm going to have to eat this.
 move firefly 0,188 2.2 9 &
 glow firefly 0.8 2 3 &
 wait 0.7
@@ -309,7 +314,7 @@ move firefly 5.2,199.6 0.1 1.25
 glow firefly 0.4 0.1 1.7
 shot Pip 4.8 170 5 0 up=1.0 fov=42
 Firefly: ...That was awful. Thank you.
-Pip: Hoiiiiiii! We did it!
+Pip [happy]: Hoiiiiiii! We did it!
 fart
 fireworks 4 6,214 up=14 spread=12 &
 wait 1.5
@@ -326,7 +331,7 @@ bars on 0.7 &
 music murk 0
 shot 309,358 9 205 9 2.5 up=1.6 fov=46
 (The road drops away under the trees. A lamp every few steps. Not one of them lit.)
-Pip: They're still off.
+Pip [worried]: They're still off.
 Firefly: Listen.
 music string 2
 shot 311,361.5 12 209 13 0 up=1.5 fov=50
@@ -337,7 +342,7 @@ shot 322,381 34 209 24 9 up=1 fov=50 &
 beat 10
 (Far behind them the village is keeping time. One after another, all the way down, the lamps catch.)
 shot Pip 3 32 5 0 up=0.95 fov=46
-Pip: Hoiiiii. I can see the end of it.
+Pip [happy]: Hoiiiii. I can see the end of it.
 Firefly: That's not the end of it. But it's a good way down.
 bars off 0.8 &
 camera follow 1.8

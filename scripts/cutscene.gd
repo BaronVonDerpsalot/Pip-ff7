@@ -31,6 +31,7 @@ const STUCK_AFTER := 1.5
 static var running := false
 
 var screen: Screen
+var _playing := false
 var _steps: Array[Dictionary] = []
 var _cam: Camera2D
 var _fade: ColorRect
@@ -45,6 +46,12 @@ func _ready() -> void:
 		while _box_open():
 			await get_tree().process_frame
 		play()
+
+
+## Taken off the tree halfway (the screen was left): nothing else should think a cutscene still plays.
+func _exit_tree() -> void:
+	if _playing:
+		running = false
 
 
 ## Plays `cutscene` (or `id`, if given) and returns when it ends.
@@ -64,6 +71,7 @@ func play(id := "") -> void:
 	if once:
 		GameState.set_flag(flag)
 	running = true
+	_playing = true
 	screen.pip.scripted = true
 	screen.pip.scripted_input = Vector2.ZERO
 	var at := 0
@@ -73,7 +81,9 @@ func play(id := "") -> void:
 		if step.verb == "line":
 			var lines: Array[Dictionary] = []
 			while at < _steps.size() and _steps[at].verb == "line":
-				lines.append({"speaker": _steps[at].speaker, "text": _steps[at].text, "choices": []})
+				var said := _steps[at]
+				lines.append({"speaker": said.speaker, "expression": said.expression, "mood": said.mood,
+					"text": said.text, "choices": []})
 				at += 1
 			await _say_lines(lines)
 			continue
@@ -86,11 +96,12 @@ func play(id := "") -> void:
 	screen.pip.scripted = false
 	screen.pip.scripted_input = Vector2.ZERO
 	running = false
+	_playing = false
 	finished.emit()
 
 
 ## The steps of cutscene `id` in `path`. Each is {"verb": String, "args": PackedStringArray, "together": bool},
-## or for a spoken line {"verb": "line", "speaker": String, "text": String}. Unknown verbs are warned about here.
+## or for a spoken line {"verb": "line", "speaker", "expression", "mood", "text"} (all String). Unknown verbs are warned about here.
 static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -122,15 +133,21 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 
 
 const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark",
+		"prop", "firefly",
 		# 3D only (Cinema3D)
 		"bars", "shot", "music", "beat", "lamps", "cast", "uncast", "keep", "place", "move", "march", "dance", "stomp", "murk", "drink",
 		"glow", "spot", "festoon", "skylanterns", "fireworks"]
+## Things a `prop` step can stand on a painted screen.
+const PROPS := {
+	"tub": "res://assets/props/story/ice_cream_tub.png",
+	"footprint": "res://assets/props/story/footprint.png",
+}
 
 
 ## One step from its line: "verb args... [&]", "Speaker: text" or "(narration)". Empty if it can't be read.
 static func parse_step(line: String) -> Dictionary:
 	if line.begins_with("("):
-		return {"verb": "line", "speaker": "", "text": line, "together": false}
+		return {"verb": "line", "speaker": "", "expression": "", "mood": "", "text": line, "together": false}
 	var first := line.get_slice(" ", 0)
 	if first.to_lower() == first and first in VERBS:
 		var together := line.ends_with("&")
@@ -140,8 +157,9 @@ static func parse_step(line: String) -> Dictionary:
 		return {"verb": first, "args": args, "together": together}
 	var colon := line.find(":")
 	if colon > 0:
-		return {"verb": "line", "speaker": line.left(colon).strip_edges(), "text": line.substr(colon + 1).strip_edges(),
-			"together": false}
+		var who := DialogueBox.parse_speaker(line.left(colon))
+		return {"verb": "line", "speaker": who.speaker, "expression": who.expression, "mood": who.mood,
+			"text": line.substr(colon + 1).strip_edges(), "together": false}
 	return {}
 
 
@@ -174,6 +192,43 @@ func _run(step: Dictionary) -> void:
 		"quest":
 			if args.size() > 0:
 				QuestLog.start(args[0])
+		"prop":
+			_prop(args)
+		"firefly":
+			var firefly := _who(FireflyFollower.NAME) as FireflyFollower
+			if firefly != null:
+				firefly.dim()
+
+
+# --- Props ----------------------------------------------------------------------------------------------------
+
+## prop <name> <x,y> [height] | prop <name> gone
+func _prop(args: PackedStringArray) -> void:
+	if args.size() < 2:
+		return
+	if args[1] == "gone":
+		var old := screen.get_node_or_null("World/" + args[0])
+		if old != null:
+			old.queue_free()
+		return
+	var at: Variant = _point(args[1], false)
+	if at != null:
+		stand_prop(screen, args[0], at, _num(args, 2, 0.4))
+
+
+## Stands a prop from PROPS on `on`, its foot at `at` and `height` Pip-heights tall for that depth.
+static func stand_prop(on: Screen, prop: String, at: Vector2, height: float) -> void:
+	if not PROPS.has(prop):
+		push_warning("Cutscene: no prop '%s'." % prop)
+		return
+	var art := load(PROPS[prop]) as Texture2D
+	var sprite := Sprite2D.new()
+	sprite.name = prop
+	sprite.texture = art
+	sprite.offset.y = -art.get_height() * 0.5
+	sprite.position = at
+	sprite.scale = Vector2.ONE * on.height_at(at.y) * height / art.get_height()
+	on.get_node("World").add_child(sprite)
 
 
 # --- Camera ---------------------------------------------------------------------------------------------------
