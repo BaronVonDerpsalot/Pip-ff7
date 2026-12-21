@@ -77,6 +77,9 @@ var squares: Dictionary = {}
 var streets: Array[Dictionary] = []
 var climbs: Array = []
 var layout: Dictionary = {}
+## What the map knows (scripts/world_map_data.gd): districts, gates, places, quest markers. Built from `layout`.
+var world_map: WorldMapData
+var _map_hud: WorldMapHud
 var street_half := 5.0
 var start_spot := Vector2.ZERO
 ## A square id to spawn in instead of the layout's start (the free-houses scene sets it, `--spawn=SB.c` overrides). THE-218.
@@ -228,6 +231,7 @@ func _v2(a: Variant) -> Vector2:
 
 func _load_layout() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
+	world_map = WorldMapData.from_layout(layout)
 	street_half = float(layout.get("street_half", 5.0))
 	start_spot = _v2(layout.get("start", [0, 0]))
 	for cl: Dictionary in layout.get("climbs", []):
@@ -991,6 +995,10 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
+	if not OS.get_cmdline_user_args().has("--nomap"):
+		_map_hud = WorldMapHud.new()
+		add_child(_map_hud)
+		_map_hud.setup(_pip, layout)   # the minimap, and O or Start for the full map (THE-233)
 	_label = Label.new()
 	_label.position = Vector2(20, 12)
 	_label.add_theme_font_size_override("font_size", 20)
@@ -1389,7 +1397,27 @@ var _chunk_marker_list: Array = []
 var _chunk_spot_list: Array = []
 
 
+## Each step runs with the chunk's district look set (`_look`, scripts/district_look.gd), so the helpers below read colours
+## and picks from it without every call carrying it.
+var _look: Dictionary = DistrictLook.of("")
+
+
 func _steps_for(def: Dictionary) -> Array[Callable]:
+	var d_name := ""
+	if def.has("sq"):
+		d_name = String((def["sq"] as Dictionary).get("district", ""))
+	elif def.has("st"):
+		d_name = String((def["st"] as Dictionary).get("district", ""))
+	var look := DistrictLook.of(d_name)
+	var wrapped: Array[Callable] = []
+	for s: Callable in _steps_for_raw(def):
+		wrapped.append(func() -> void:
+			_look = look
+			s.call())
+	return wrapped
+
+
+func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 	var steps: Array[Callable] = []
 	var id: String = def["id"]
 	var rng := RandomNumberGenerator.new()
@@ -1434,7 +1462,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 				else:
 					steps.append(func() -> void: _tree(tree_p, kind_i, th))
 				continue
-			var path: String = HOUSES[rng.randi() % HOUSES.size()]
+			var path: String = _pick_house(rng.randi())
 			var w := rng.randf_range(6.6, 8.6)
 			var kit := free_houses and _is_free_id(id)
 			steps.append(func() -> void: _house_glb(path, p, c, w, kit, id))
@@ -1455,6 +1483,9 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 				var l3 := Vector3(lp.x, 0, lp.y)
 				lamp_pts.append(l3)
 				steps.append(func() -> void: _lamp(l3))
+				if i % 5 == 2 and (sq.get("banner", true)):
+					var bp := c + Vector2(cos(a2), sin(a2)) * (r + 1.9)
+					steps.append(func() -> void: _banner(bp, rad_to_deg(-a2) + 90.0))
 			if not sloped and sq.get("bunting", true):
 				steps.append(func() -> void: _bunting_ring(lamp_pts))
 			if not sloped and _fairy != null:
@@ -1500,7 +1531,7 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 					var p: Vector2 = a + dir * (along + rng.randf_range(-1.0, 1.0)) + perp * side * (street_half + 3.6)
 					if _inside_other(p, id, 5.0):
 						continue
-					var path: String = HOUSES[rng.randi() % HOUSES.size()]
+					var path: String = _pick_house(rng.randi())
 					var w := rng.randf_range(6.0, 8.0)
 					var look: Vector2 = p - perp * side * 10.0
 					var kit := free_houses and _is_free_id(id)
@@ -1525,9 +1556,22 @@ func _steps_for(def: Dictionary) -> Array[Callable]:
 	return steps
 
 
+## A district banner: a pole and a hanging cloth in the district's colour, two shared-material boxes (a district with no
+## banner colour has none). Seen from the square's middle, it says whose ground this is.
+func _banner(p: Vector2, yaw: float) -> void:
+	var col: Color = _look["banner"]
+	if col.a <= 0.0:
+		return
+	var pole := _box(Vector3(0.12, 4.2, 0.12), _mat(7, Color("5a3a28")), Vector3(p.x, 0, p.y), yaw, null, false)
+	pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cloth := _box(Vector3(0.9, 1.8, 0.04), _mat(0, col), Vector3(p.x, 2.2, p.y), yaw, null, false)
+	cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_blockers.append({"c": p, "r": 0.4})
+
+
 func _tree(p: Vector2, kind: int, h: float) -> void:
 	var trees := [T + "tree-high-round.glb", T + "tree.glb", T + "tree-crooked.glb"]
-	_piece(trees[kind % 3], Vector3(p.x, 0, p.y), float(kind) * 47.0, 0.0, h, Color.WHITE.lerp(Color(0.95, 1.0, 0.5), 0.7), 0.06)
+	_piece(trees[kind % 3], Vector3(p.x, 0, p.y), float(kind) * 47.0, 0.0, h, Color.WHITE.lerp(_look["tree_tint"], 0.7), 0.06)
 	_blockers.append({"c": p, "r": 0.9})
 	_dressing_count += 1
 
@@ -1608,11 +1652,13 @@ func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
 		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
 		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
-	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat_shaped(3, DIRT_A, DIRT_B, 1, r + 2.5, 2.2), Vector3(c.x, -0.02, c.y), null, false, 48)
+	var dcol: Array = _look["dirt"]
+	var pcol: Array = _look["paving"]
+	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat_shaped(3, dcol[0], dcol[1], 1, r + 2.5, 2.2), Vector3(c.x, -0.02, c.y), null, false, 48)
 	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var paving_r := r * float(sq.get("paving", 0.5))
 	if paving_r > 0.5:
-		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat_shaped(1, Color("bdb29c"), Color("968c7a"), 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
+		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat_shaped(1, pcol[0], pcol[1], 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -1623,12 +1669,14 @@ func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
 	var yaw := rad_to_deg(atan2(-(b - a).y, (b - a).x))
 	var sw := street_half - 0.5
 	# the same stones as a square's paving, and a hair lower than it, so a street runs in under the paving and no end cap or kerb shows
-	var top := _mat_shaped(3, Color("c9ab7a"), DIRT_B, 2, sw, 1.4) if lane else _mat_shaped(1, Color("bdb29c"), Color("968c7a"), 2, sw, 0.9)
+	var dcol: Array = _look["dirt"]
+	var pcol: Array = _look["paving"]
+	var top := _mat_shaped(3, _look["lane"], dcol[1], 2, sw, 1.4) if lane else _mat_shaped(1, pcol[0], pcol[1], 2, sw, 0.9)
 	var r := _box(Vector3(len_ + 3.0, 0.0825 + lift, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
 	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if lane:
 		return
-	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat_shaped(3, DIRT_A, DIRT_B, 2, street_half + 2.0, 2.2), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
+	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat_shaped(3, dcol[0], dcol[1], 2, street_half + 2.0, 2.2), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -1723,13 +1771,19 @@ func _pond(c: Vector2, r: float) -> void:
 	_blockers.append({"c": c, "r": r * 0.9})
 
 
+## One of HOUSES by the district's list (a random int in, so the random stream is the same whatever the look).
+func _pick_house(r: int) -> String:
+	var idx: Array = _look["houses"]
+	return HOUSES[int(idx[r % idx.size()]) % HOUSES.size()]
+
+
 func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit := false, sq_id := "") -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y)) + HOUSE_YAW_OFFSET
 	if kit:
 		_kit_house(p, yaw, width)
 	else:
-		_piece(path, Vector3(p.x, 0, p.y), yaw, width, 0.0, Color(1.0, 0.97, 0.92), 0.04)
+		_piece(path, Vector3(p.x, 0, p.y), yaw, width, 0.0, _look["house_tint"], 0.04)
 		if SHOP_WINDOWS.has(path) and sq_id != "":
 			_shopkeeper(path, p, yaw, width, d.normalized(), sq_id)
 	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": 0.0})
@@ -1805,8 +1859,9 @@ func _kit_house(p: Vector2, yaw: float, width: float) -> void:
 	var cx := clampi(roundi((width - 1.4) / 2.0), 2, 4)
 	var cz := 3 if sd % 3 != 0 else 2
 	var storeys := 2 if sd % 4 == 1 else 1
-	var pal: Array = KIT_PALETTES[sd % KIT_PALETTES.size()]
-	var key := "%d|%d|%d|%d|%d" % [cx, cz, storeys, sd % 6, sd % KIT_PALETTES.size()]
+	var pals: Array = _look["kit_pals"] if not (_look["kit_pals"] as Array).is_empty() else KIT_PALETTES
+	var pal: Array = pals[sd % pals.size()]
+	var key := "%s|%d|%d|%d|%d|%d" % [_look["name"], cx, cz, storeys, sd % 6, sd % pals.size()]
 	if not _kit_templates.has(key):
 		var mi := MeshInstance3D.new()
 		mi.mesh = KitHouseScript.build(cx, cz, storeys, sd % 6)
@@ -1851,8 +1906,9 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 
 
 func _frog(pos: Vector3, yaw: float, height: float, skin_idx: int) -> Node3D:
-	var tex := load(C + "frog/skins/%s.png" % SKINS[skin_idx % SKINS.size()]) as Texture2D
-	return _creature(C + "frog/frog_live.glb", pos, yaw, height, tex, Color.WHITE, 0.024)
+	var pick: Array = _look["skins"]
+	var tex := load(C + "frog/skins/%s.png" % SKINS[int(pick[skin_idx % pick.size()]) % SKINS.size()]) as Texture2D
+	return _creature(C + "frog/frog_live.glb", pos, yaw, height, tex, _look["npc_tint"], 0.024, float(_look["npc_hue"]))
 
 
 func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 0, slot := -1, sq_id := "") -> void:
@@ -1861,9 +1917,9 @@ func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 
 	var body: Node3D
 	match kind:
 		1:
-			body = _creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, Color.WHITE, 0.02)
+			body = _creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, _look["npc_tint"], 0.02, float(_look["npc_hue"]))
 		2:
-			body = _creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, Color.WHITE, 0.02)
+			body = _creature(C + "goose/goose_live.glb", pos, yaw, 0.8, null, _look["npc_tint"], 0.02, float(_look["npc_hue"]))
 		_:
 			body = _frog(pos, yaw, rng.randf_range(1.15, 1.3), rng.randi())
 	var blk := {"c": p, "r": 0.45, "mover": true}
@@ -1987,7 +2043,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 			cz += q.z
 		var cen := Vector2(cx, cz) / sorted.size()
 		sorted.sort_custom(func(a: Vector3, b: Vector3) -> bool: return (Vector2(a.x, a.z) - cen).angle() < (Vector2(b.x, b.z) - cen).angle())
-	var colours := [Color("d9402f"), Color("f2c14e"), Color("3f9bb0"), Color("f4efe2"), Color("7bb35a")]
+	var colours: Array = _look["bunting"]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var line := SurfaceTool.new()
@@ -2438,6 +2494,15 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		var gname: String = def["gate"]
 		var to: String = st.get("exit_to", "")
 		steps.append(func() -> void: _gate(g, dir, gname, to))
+	# A signpost at each end of a street that crosses into another district, naming where it leads (THE-233).
+	var link: Dictionary = world_map.link_for_street(String(st.get("id", ""))) if world_map != null else {}
+	if not link.is_empty() and len_ > SIGN_OFFSET * 3.0:
+		var at_a := a + dir * SIGN_OFFSET
+		var at_b := a + dir * (len_ - SIGN_OFFSET)
+		var name_a := String(link["at_a"])
+		var name_b := String(link["at_b"])
+		steps.append(func() -> void: _gate_sign(at_a, dir, name_a))
+		steps.append(func() -> void: _gate_sign(at_b, dir, name_b))
 
 
 func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "") -> void:
@@ -2455,6 +2520,38 @@ func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "") -> void:
 		_marker(label + "  (Talk: leave)", Vector3(p.x, 0, p.y), "exit", "", exit_to)
 	else:
 		_marker(label, Vector3(p.x, 0, p.y), "door")
+
+
+## A signpost on the edge of a street, a board that names the district ahead, readable from both ways along the road.
+## It stands clear of the walking line (a small blocker), so it never narrows the way. THE-233.
+const SIGN_OFFSET := 5.5
+
+
+func _gate_sign(p: Vector2, dir: Vector2, text: String) -> void:
+	var perp := Vector2(-dir.y, dir.x)
+	var q := p + perp * (street_half - 2.6)   # clear of the lamps, which stand near the kerb
+	var yaw := rad_to_deg(atan2(-perp.y, perp.x))
+	for e: float in [-1.0, 1.0]:   # a post at each end of the board, so none stands in front of the words
+		var post := q + perp * e * 1.9
+		_box(Vector3(0.24, 2.9, 0.24), _mat(7, Color("6b4a2c")), Vector3(post.x, 0, post.y), yaw)
+		_blockers.append({"c": post, "r": 0.4})
+	var board := _box(Vector3(4.2, 1.15, 0.16), _mat(0, Color("ead3a0")), Vector3(q.x, 1.9, q.y), yaw)
+	board.name = "GateSign"
+	for side: float in [1.0, -1.0]:
+		var l := Label3D.new()
+		l.text = text
+		l.font_size = 64
+		l.pixel_size = 0.0050
+		l.width = 760.0
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.modulate = Color("3a2412")
+		l.outline_size = 0
+		l.shaded = false
+		l.double_sided = false
+		l.position = Vector3(0, 0, 0.11 * side)
+		l.rotation_degrees.y = 0.0 if side > 0.0 else 180.0
+		l.visibility_range_end = 70.0
+		board.add_child(l)
 
 
 func _awning_maze(c: Vector2, r: float, seed_: int) -> void:
