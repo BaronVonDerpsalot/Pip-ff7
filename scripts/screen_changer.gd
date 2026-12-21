@@ -66,6 +66,10 @@ func _input(event: InputEvent) -> void:
 
 ## F1 opens the debug menu on any scene (DebugMenu.enabled) (DebugMenu). This autoload is always there, so it's here.
 func _unhandled_input(event: InputEvent) -> void:
+	if DebugMenu.enabled() and event.is_action_pressed(FpsLogger.ACTION) and not event.is_echo() and not FpsLogger.is_on():
+		get_viewport().set_input_as_handled()
+		FpsLogger.set_on(get_tree(), true)
+		return
 	if DebugMenu.enabled() and event.is_action_pressed(DebugMenu.ACTION) and not event.is_echo() and not busy:
 		get_viewport().set_input_as_handled()
 		DebugMenu.open(get_tree())

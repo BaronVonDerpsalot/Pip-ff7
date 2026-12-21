@@ -20,6 +20,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
+| find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
