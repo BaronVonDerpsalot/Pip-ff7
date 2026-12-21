@@ -202,7 +202,7 @@ static func apply() -> void:
 		_viewport.msaa_3d = (_pick(t["msaa"], _base["msaa"]) as int) as Viewport.MSAA
 		var sc: float = _pick(t["scale"], _base["scale"])
 		# the 3D picture is never drawn above 1080 lines: on a 1440p screen that is 75%, and cost the GTX 1050 Ti about 3 ms (21 Dec)
-		var win_h := float(_viewport.get_window().size.y) if _viewport.get_window() != null else 0.0
+		var win_h := float(_viewport.get_window().size.y) if _viewport.is_inside_tree() and _viewport.get_window() != null else 0.0
 		if win_h > 1080.0:
 			sc = minf(sc, 1080.0 / win_h)
 		_viewport.scaling_3d_scale = sc

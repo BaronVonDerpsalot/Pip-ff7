@@ -57,6 +57,8 @@ static func save(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: V
 
 ## Applies the saved values, if there are any. Called by Quality.register after the tier.
 static func apply(env: Environment, sun: DirectionalLight3D, cam: Camera3D, vp: Viewport) -> void:
+	if DisplayServer.get_name() == "headless":
+		return   # tests and probes see the game's own values, not this machine's saved look
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
