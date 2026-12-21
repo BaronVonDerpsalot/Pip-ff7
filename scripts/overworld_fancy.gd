@@ -34,6 +34,17 @@ const CHAIN := ["H1", "A1", "A2", "A3", "A4", "H2", "B1", "B2", "B3", "B4", "H3"
 const HUBS := ["H1", "H2", "H3", "Lowmere"]
 const REACH := 2.6
 
+## The lake square (THE-234): an oval basin north of the road between the first two hubs, open water for the
+## in-place stone skimming host and other water minigames. Centre x, how far north of the road, half-widths in x and z,
+## the water's height and the basin floor. Pip can walk the beach but not into the water.
+const LAKE_X := 60.0
+const LAKE_OFF := -48.0
+const LAKE_RX := 44.0
+const LAKE_RZ := 26.0
+const LAKE_LEVEL := -0.3
+const LAKE_FLOOR := -1.6
+const LAKE_WATER := preload("res://scripts/overworld_lake.gdshader")
+
 var _pip: Node3D
 var _anim: AnimationPlayer
 var _camera: Camera3D
@@ -80,7 +91,26 @@ func _road_z(x: float) -> float:
 	return 14.0 * sin(x * 0.021) + 6.0 * sin(x * 0.057 + 1.3)
 
 
+## 1 at the lake's centre, 1 on the oval's rim, more outside it.
+func _lake_r(x: float, z: float) -> float:
+	var dx := (x - LAKE_X) / LAKE_RX
+	var dz := (z - (_road_z(LAKE_X) + LAKE_OFF)) / LAKE_RZ
+	return sqrt(dx * dx + dz * dz)
+
+
+## Where the shore meets the road side: a spot on the beach to stand at, facing the water (for the skimming host).
+func lake_shore_point() -> Vector3:
+	var z := _road_z(LAKE_X) + LAKE_OFF + LAKE_RZ * 1.18
+	return _on_ground(LAKE_X, z)
+
+
 func _ground_height(x: float, z: float) -> float:
+	var h := _land_height(x, z)
+	var w := 1.0 - smoothstep(0.85, 1.35, _lake_r(x, z))
+	return lerpf(h, LAKE_FLOOR, w) if w > 0.0 else h
+
+
+func _land_height(x: float, z: float) -> float:
 	var off := absf(z - _road_z(x))
 	var rise := smoothstep(7.0, 34.0, off)
 	var n := _noise.get_noise_2d(x, z) * 0.5 + 0.5
@@ -215,6 +245,21 @@ func _build_ground() -> void:
 	mat.set_shader_parameter("patches", tex)
 	mi.material_override = mat
 	add_child(mi)
+	_build_lake()
+
+
+## One flat plane of water over the basin: a single draw call. The shoreline is wherever the ground rises above it.
+func _build_lake() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(LAKE_RX * 2.0 * 1.3, LAKE_RZ * 2.0 * 1.3)
+	var water := MeshInstance3D.new()
+	water.mesh = plane
+	var mat := ShaderMaterial.new()
+	mat.shader = LAKE_WATER
+	water.material_override = mat
+	water.position = Vector3(LAKE_X, LAKE_LEVEL, _road_z(LAKE_X) + LAKE_OFF)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
 
 
 # --- props, by rule --------------------------------------------------------------------------------------------
@@ -285,6 +330,8 @@ func _scatter() -> void:
 		var x := _rng.randf_range(_x_min, _x_max)
 		var side := -1.0 if _rng.randf() < 0.5 else 1.0
 		var z := _road_z(x) + side * _rng.randf_range(roam_half_width - 4.0, roam_half_width + 22.0)
+		if _lake_r(x, z) < 1.45:
+			continue
 		var key := Vector2i(int((x - _x_min) / chunk_length), 0)
 		if not chunks.has(key):
 			chunks[key] = {}
@@ -307,6 +354,8 @@ func _scatter() -> void:
 
 
 func _near_clear(x: float, z: float) -> bool:
+	if _lake_r(x, z) < 1.45:
+		return true
 	for c in _keep_clear:
 		if Vector2(x - c.x, z - c.y).length() < c.z:
 			return true
@@ -495,6 +544,13 @@ func _walk(delta: float) -> void:
 				var d := p - Vector2(o.x, o.z)
 				if d.length() < o.y:
 					p = Vector2(o.x, o.z) + d.normalized() * o.y
+	var lr := _lake_r(p.x, p.y)
+	if lr < 1.12:
+		# Out of the water: slide along the shore.
+		var c := Vector2(LAKE_X, _road_z(LAKE_X) + LAKE_OFF)
+		var k := (p - c) / Vector2(LAKE_RX, LAKE_RZ)
+		k = k.normalized() * 1.12 if k.length() > 0.001 else Vector2(0.0, 1.12)
+		p = c + k * Vector2(LAKE_RX, LAKE_RZ)
 	_pip.position = _on_ground(p.x, p.y)
 	_yaw = rotate_toward(_yaw, atan2(input.x, input.y), 14.0 * delta)
 	_pip.rotation.y = _yaw
