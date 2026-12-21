@@ -451,7 +451,7 @@ const NATURE := "res://assets/nature_kit/"
 const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
 		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
 		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
-const TUFT_BUDGET_US := 2000       # most a frame may spend on ground cover, so loading chunks never hitches
+const TUFT_BUDGET_US := 1500       # most a frame may spend on ground cover, so loading chunks never hitches
 var _nature_meshes := {}
 var _nature_requested := false
 var tuft_slice_max_us := 0         # the longest frame slice spent on ground cover so far (read by probes)
