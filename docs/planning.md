@@ -29,6 +29,12 @@ Opus-first since 2026-12-21 (DECISIONS), until the user says otherwise. Name you
 - **Save mode** only when the user asks for it: Sonnet for everything with a recipe or a first try, Opus for hard debugging and design calls.
 - His own words win: a model he names for a job, or a budget instruction he gives.
 
+Keeping quota going while several jobs run (DECISIONS, 2026-12-21):
+1. **At most four Opus jobs at once**, three or four being the usual, counting those already running. The rest wait.
+2. **Routine jobs go to Sonnet 5.6**, for example Windows rebuilds, tidy-ups, hand-offs, workflow changes and small fixes whose cause is already known.
+3. **Sonnet looks at screenshots first**, in every job: an Opus job hands them to a Sonnet 5.6 helper and reads only the few that need taste.
+4. **No Opus job sits waiting for a test or a build.** Once the work is pushed, it notes in the baton what to check and stops, and the next `/pickup` checks the result. The checks that `CLAUDE.md` requires before a merge still happen before the merge.
+
 ### Images
 Images cost quota: keep images you read small. Downscale or crop them (a long side of about 1024 px is usually enough) before reading, and read contact sheets or crops instead of many full-size files.
 
