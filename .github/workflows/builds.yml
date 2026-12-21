@@ -11,7 +11,7 @@ on:
       - '!docs/**'
       - '!tests/**'
       - '!tools/**'
-      - 'tools/build/build.sh'
+      - 'tools/build/**'
       - '!**.md'
       - '!.github/workflows/tests.yml'
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
           templates: true
 
       - name: Export
-        run: tools/build/build.sh "$RUNNER_TEMP/builds"
+        run: CHECK=0 tools/build/build.sh "$RUNNER_TEMP/builds"
 
       # Uploaded as folders, not build.sh's zips: GitHub zips an artifact for download anyway, so the web one
       # downloads as a zip with index.html at the top, ready for itch.io or tools/build/web_to_artifact.py.
@@ -68,3 +68,7 @@ jobs:
           gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
             --jq '.artifacts[] | select((.name | startswith("pip-ff7-")) and (.name | endswith("${{ github.sha }}") | not)) | .id' |
           while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"; done
+
+      # Last, so a failed check still leaves the builds to download.
+      - name: Play the Windows build
+        run: python3 tools/build/check_build.py "$RUNNER_TEMP/builds/windows/Pip FF7.exe"
