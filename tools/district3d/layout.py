@@ -686,6 +686,24 @@ def main():
                 all_scenes.append(f"{d['name']}:{s['key']}")
     missing = [k for k in all_scenes if k not in covered]
     exits = [st for st in world.streets if st.get("exit_to")]
+    # big lakes (THE-234): "lakes": [{id, name, from, away, r, beach}] puts a lake beyond square `from`, in the direction
+    # from square `away` to `from`, its waterline `beach` metres past that square's rim.
+    lakes = []
+    for lk in hand.get("lakes", []):
+        a, b = world.sq.get(lk["away"]), world.sq.get(lk["from"])
+        if a is None or b is None:
+            fails.append(f"lake {lk['id']} names an unknown square")
+            continue
+        d = v_sub(b["c"], a["c"])
+        d = v_mul(d, 1.0 / v_len(d))
+        dist = b["r"] + lk.get("beach", 4.0) + lk["r"] * 0.95
+        c = v_add(b["c"], v_mul(d, dist))
+        for s2 in world.squares:
+            if s2["id"] != b["id"] and v_len(v_sub(s2["c"], c)) - s2["r"] - lk["r"] < 6.0:
+                fails.append(f"lake {lk['id']} runs into square {s2['id']}")
+        b["open_arc"] = [r1(ang_of(d)), 80]   # no house ring on the lake side
+        lakes.append({"id": lk["id"], "name": lk.get("name", lk["id"]), "c": [r1(c[0]), r1(c[1])], "r": lk["r"],
+                      "shore": [r1(v_sub(c, v_mul(d, lk["r"] * 0.95 + 1.5))[0]), r1(v_sub(c, v_mul(d, lk["r"] * 0.95 + 1.5))[1])]})
     start = None
     for st in exits:
         if st.get("exit") == "main":
@@ -701,6 +719,7 @@ def main():
         "street_half": STREET_HALF,
         "start": [r1(start[0]), r1(start[1])] if start else [0, 0],
         "climbs": world.climbs,
+        "lakes": lakes,
         "districts": [{"name": n, "short": hand["districts"][n]["short"], "origin": world.origins[n], "y": hand["districts"][n].get("y", 0)} for n in order if n in hand["districts"]],
         "squares": [{k: v for k, v in s.items() if k not in ("win", "prev")} for s in world.squares],
         "streets": world.streets,
