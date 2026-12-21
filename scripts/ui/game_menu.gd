@@ -10,6 +10,8 @@ extends CanvasLayer
 ##   it off, as the fart button does; the rest only work in a fight (combat is parked: Later, Combat);
 ## - Status: Pip's sheet;
 ## - Quests: the quest log (QuestLogPanel);
+## In the 3D world (a scene with `save_spot`) Tab, Esc and the pad's View open it, Start opens the map and Start again
+## comes here; Save works anywhere there, because no save toad stands in the 3D districts.
 ## - Save: only beside a save point (a node in the group "save_point", the save toad), as in FF7; it opens
 ##   the save slots (SaveMenu). Away from one it says so;
 ## - Options: closes this and opens the Options menu (OptionsMenu), which Esc or the pad's View button open too.
@@ -24,6 +26,8 @@ const SAVE_REACH := 260.0
 const SLOTS := 3  # party rows, as in FF7
 
 var is_open := false
+## The frame the menu last closed in, so the press that closed it isn't also a Talk in the 3D world.
+var closed_frame := -1
 var page := Page.PARTY
 
 var _root: Control
@@ -82,6 +86,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	closed_frame = Engine.get_process_frames()
 	get_tree().paused = false
 	var t := create_tween()
 	t.tween_property(_root, "modulate:a", 0.0, 0.1)
@@ -92,7 +97,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 	if not is_open:
-		if event.is_action_pressed("menu") and can_open():
+		GameSettings.ensure()  # makes the options action; Continue can land in the 3D world with no painted screen first
+		# a painted screen's Pip opens Options on Esc and View; the 3D scenes have no such handler, so they open this
+		var asked := event.is_action_pressed("menu") or (_in_3d() and event.is_action_pressed(GameSettings.OPTIONS_ACTION))
+		if asked and can_open():
 			get_viewport().set_input_as_handled()
 			open()
 		return
@@ -329,11 +337,13 @@ func _use_fart() -> void:
 	if String(Inventory.fart(id, "where", "battle")) != "field":
 		_say("Only in a fight.")
 		return
-	var pip: Node = get_tree().current_scene.get("pip") if _on_a_screen() else null
+	var pip: Node = get_tree().current_scene.get("pip") if _on_a_screen() and not _in_3d() else null
 	close()
 	Inventory.spend_wind_on(FartMoves.Level.TOOT)
 	if pip != null and pip.has_method("fart"):
 		pip.call_deferred("fart")
+	elif _in_3d() and get_tree().current_scene.has_method("let_fart"):
+		get_tree().current_scene.call_deferred("let_fart")
 
 
 ## The quest log (QuestLogPanel) over the game, with this menu out of the way. Back to the party page after.
@@ -484,13 +494,20 @@ func _portrait(id: String, side: float) -> Control:
 
 
 func _on_a_screen() -> bool:
+	return not SaveGame.spot_of(get_tree().current_scene).is_empty()
+
+
+## Whether Pip is in the 3D world (a district, the Prologue's land) rather than on a painted screen.
+func _in_3d() -> bool:
 	var scene := get_tree().current_scene
-	return scene is Screen and (scene as Screen).pip != null
+	return scene != null and not scene is Screen and scene.has_method("save_spot")
 
 
 func _near_save_point() -> bool:
 	if not _on_a_screen():
 		return false
+	if _in_3d():
+		return true
 	var pip := (get_tree().current_scene as Screen).pip as Node2D
 	for point in get_tree().get_nodes_in_group(&"save_point"):
 		if point is Node2D and (point as Node2D).global_position.distance_to(pip.global_position) <= SAVE_REACH:

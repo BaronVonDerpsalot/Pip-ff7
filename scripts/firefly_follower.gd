@@ -10,12 +10,20 @@ const NAME := "Firefly"
 ## Resting glow, and the glow right after a fart.
 const GLOW_REST := 0.7
 const GLOW_FLARE := 1.6
+## Her glow and height (Pip-heights over his feet) when she is nearly out, and her usual height.
+## Deep enough to stay gold over blue water.
+const GOLD := Color(1.0, 0.78, 0.35)
+const GLOW_DIM := 0.22
+const HOVER_DIM := -0.95
+const HOVER_REST := -1.35
 
 ## Where she hovers, in Pip-heights from his feet (over his left shoulder).
-var hover := Vector2(-0.55, -1.35)
+var hover := Vector2(-0.55, HOVER_REST)
 var _pip: Pip
 var _screen: Screen
 var _glow := GLOW_REST
+## What her glow settles to: lower while she is running out (dim), until the next fart.
+var _rest := GLOW_REST
 var _t := 0.0
 var _tex: GradientTexture2D
 
@@ -39,16 +47,7 @@ func _start(screen: Screen, fly_in: bool) -> void:
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = mat
-	_tex = GradientTexture2D.new()
-	_tex.fill = GradientTexture2D.FILL_RADIAL
-	_tex.fill_from = Vector2(0.5, 0.5)
-	_tex.fill_to = Vector2(0.5, 0.0)
-	_tex.width = 128
-	_tex.height = 128
-	var grad := Gradient.new()
-	grad.colors = PackedColorArray([Color(1.0, 0.95, 0.6, 1.0), Color(1.0, 0.85, 0.35, 0.35), Color(1.0, 0.8, 0.3, 0.0)])
-	grad.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
-	_tex.gradient = grad
+	_tex = glow_texture()
 	position = _target()
 	if fly_in:
 		position = Vector2(-120.0, _target().y - 80.0)
@@ -56,13 +55,36 @@ func _start(screen: Screen, fly_in: bool) -> void:
 		_pip.farted.connect(_on_farted)
 
 
+## The soft round glow she is drawn with (Mistle's light uses it too).
+static func glow_texture() -> GradientTexture2D:
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 128
+	tex.height = 128
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(1.0, 0.95, 0.6, 1.0), Color(1.0, 0.85, 0.35, 0.35), Color(1.0, 0.8, 0.3, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	tex.gradient = grad
+	return tex
+
+
 func _target() -> Vector2:
 	var h := _screen.height_at(_pip.position.y)
 	return _pip.position + hover * h
 
 
+## She runs low: her light sinks and she drops a little, until Pip farts (the cutscene step `firefly dim`).
+func dim() -> void:
+	_rest = GLOW_DIM
+	hover.y = HOVER_DIM
+
+
 func _on_farted(_at: Vector2) -> void:
 	_glow = GLOW_FLARE
+	_rest = GLOW_REST
+	hover.y = HOVER_REST
 
 
 func _process(delta: float) -> void:
@@ -71,15 +93,15 @@ func _process(delta: float) -> void:
 	_t += delta
 	var bob := Vector2(sin(_t * 2.3) * 10.0, sin(_t * 3.1) * 14.0)
 	position = position.lerp(_target() + bob, minf(1.0, delta * 3.2))
-	_glow = move_toward(_glow, GLOW_REST, delta * 0.35)
+	_glow = move_toward(_glow, _rest, delta * 0.35)
 	queue_redraw()
 
 
 func _draw() -> void:
 	var h := _screen.height_at(_pip.position.y) if _pip != null else 160.0
 	var s := clampf(h / 160.0, 0.5, 1.6)
-	var r := 70.0 * s * _glow
-	draw_texture_rect(_tex, Rect2(Vector2(-r, -r), Vector2(r, r) * 2.0), false, Color(1, 1, 1, clampf(_glow, 0.0, 1.0)))
+	var r := 100.0 * s * _glow
+	draw_texture_rect(_tex, Rect2(Vector2(-r, -r), Vector2(r, r) * 2.0), false, Color(GOLD, clampf(_glow, 0.0, 1.0)))
 	var flap := 0.6 + 0.4 * sin(_t * 38.0)
 	draw_circle(Vector2(-7.0, -4.0) * s, 6.0 * s * flap, Color(1, 1, 1, 0.55))
 	draw_circle(Vector2(7.0, -4.0) * s, 6.0 * s * flap, Color(1, 1, 1, 0.55))

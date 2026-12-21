@@ -193,7 +193,7 @@ func _physics_process(delta: float) -> void:
 		var step := Vector2(direction.x, direction.y * vertical_factor) * height * _speed_for(new_gait, push) * delta
 		_move(step)
 	_set_gait(new_gait, push)
-	if moving or talking or farting or ScreenChanger.busy:
+	if moving or talking or scripted or farting or ScreenChanger.busy:
 		_idle_for = 0.0
 		if is_instance_valid(_snore_player):
 			_snore_player.queue_free()  # woken mid-snore
@@ -552,6 +552,9 @@ func _move(step: Vector2) -> void:
 		if screen.is_walkable(candidate):
 			position = candidate
 			return
+	# A villager has walked onto him (or a save put him there): let him walk out rather than stand stuck for good.
+	if screen.in_walk_area(position) and not screen.is_walkable(position) and screen.in_walk_area(position + step):
+		position += step
 
 
 func _apply_depth_scale() -> void:

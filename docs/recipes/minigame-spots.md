@@ -7,7 +7,7 @@ Every minigame is started by a creature standing in the world (THE-192, DECISION
 
 ## How it works
 - `Screen._ready` calls `MinigameSpots.populate`, which drops a `MinigameSpot` (`scenes/minigame_spot.tscn`, a kit creature like `scenes/creature.tscn`) under `World` for each spot on that screen. A screen not in the list is untouched.
-- `MinigameSpot` is a `Villager`: it faces Pip, blocks him, and shows a bobbing "♪ title" when he's within range. `talk` calls `MinigameLink.start`.
+- `MinigameSpot` is a `Villager`: it faces Pip, blocks him only at its feet (0.3 Pip-heights: a full berth sealed the lily pad pool, and `tests/test_ways_through.gd` now walks every screen with a host on it), and shows a bobbing "♪ title" when he's within range. `talk` calls `MinigameLink.start`.
 - `MinigameLink` remembers the screen and Pip's spot, fades (`ScreenChanger.go`) to the minigame's own scene, which runs exactly as it does standalone, and keeps a layer on the root with a "Hold Esc / B to leave" hint. Holding `ui_cancel` for 0.7 s, or the rhythm games' tap (`RhythmStage`), calls `MinigameLink.leave`, which fades back; `Screen._arrive` puts Pip back via `MinigameLink.take_return`. Nothing is saved on the way.
 - A played game sets the flag `played_<minigame id>` (GameState).
 
