@@ -23,7 +23,7 @@ var sun: DirectionalLight3D
 var env: Environment
 var smudge: MeshInstance3D
 var doors: Array[Node3D] = []
-## The finished meshes for each level, by level then mesh node (see `build_levels`).
+## The finished meshes for each level, by level then mesh node (see `build_level`).
 var _levels := {}
 var _bodies: Array[MeshInstance3D] = []
 var _room: Node3D
@@ -100,13 +100,12 @@ func frame_cartridge() -> void:
 
 # --- Pip -------------------------------------------------------------------------------------------------------
 
-## Builds every level's meshes. Safe off the main thread, because it only reads the model's meshes.
-func build_levels() -> void:
-	for level: String in LEVELS.LEVELS:
-		var made := []
-		for mi in _bodies:
-			made.append(LEVELS.build(mi.mesh, level, MODEL_HEIGHT))
-		_levels[level] = made
+## Builds one level's meshes from the model's. Every level must be built before Pip first wears one.
+func build_level(level: String) -> void:
+	var made := []
+	for mi in _bodies:
+		made.append(LEVELS.build(mi.mesh, level, MODEL_HEIGHT))
+	_levels[level] = made
 
 
 ## `pop` brightens and saturates him, for palettes too small to find him in.

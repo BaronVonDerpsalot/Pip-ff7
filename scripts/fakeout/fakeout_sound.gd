@@ -1,7 +1,7 @@
 class_name FakeoutSound
 extends RefCounted
 ## The fakeout's music and sound effects (THE-241), made in code like RetroVoice: one jaunty title tune in three states
-## of repair, and the doors, thuds and hisses. Slow to build (a second or so in all), so Fakeout makes them on a thread.
+## of repair, and the doors, thuds and hisses. Slow to build (a second or so in all), so Fakeout makes one a frame.
 
 const BEAT := 0.16  # seconds a step of the tune
 ## The title tune, in semitones from A4 (99: rest), one number a step. A loop of four bars.
@@ -88,18 +88,18 @@ static func breath(seconds := 1.0, rate := 22050) -> AudioStreamWAV:
 
 
 ## Everything Fakeout plays, by name.
-static func build_all() -> Dictionary:
+static func makers() -> Dictionary:
 	return {
-		"tune_good": tune(22050, 7, 3, 0.0),
-		"tune_mid": tune(11025, 4, 3, 0.35),
-		"tune_bad": tune(5512, 3, 1, 1.0),
-		"door": sweep(180.0, 520.0, 0.35, 0.0, 0.3),
-		"slam": sweep(900.0, 60.0, 0.32, 1.0, 0.7),
-		"thud": sweep(160.0, 40.0, 0.25, 0.3, 0.7),
-		"ding": sweep(880.0, 1320.0, 0.22, 0.0, 0.3),
-		"buzz": sweep(120.0, 70.0, 0.5, 0.0, 0.4),
-		"fall": sweep(1100.0, 90.0, 1.0, 0.0, 0.3),
-		"step": sweep(240.0, 120.0, 0.05, 0.4, 0.25),
-		"breath": breath(),
-		"modem": RetroVoice.modem(2.6),
+		"tune_good": func() -> AudioStreamWAV: return tune(22050, 7, 3, 0.0),
+		"tune_mid": func() -> AudioStreamWAV: return tune(11025, 4, 3, 0.35),
+		"tune_bad": func() -> AudioStreamWAV: return tune(5512, 3, 1, 1.0),
+		"door": func() -> AudioStreamWAV: return sweep(180.0, 520.0, 0.35, 0.0, 0.3),
+		"slam": func() -> AudioStreamWAV: return sweep(900.0, 60.0, 0.32, 1.0, 0.7),
+		"thud": func() -> AudioStreamWAV: return sweep(160.0, 40.0, 0.25, 0.3, 0.7),
+		"ding": func() -> AudioStreamWAV: return sweep(880.0, 1320.0, 0.22, 0.0, 0.3),
+		"buzz": func() -> AudioStreamWAV: return sweep(120.0, 70.0, 0.5, 0.0, 0.4),
+		"fall": func() -> AudioStreamWAV: return sweep(1100.0, 90.0, 1.0, 0.0, 0.3),
+		"step": func() -> AudioStreamWAV: return sweep(240.0, 120.0, 0.05, 0.4, 0.25),
+		"breath": func() -> AudioStreamWAV: return breath(),
+		"modem": func() -> AudioStreamWAV: return RetroVoice.modem(2.6),
 	}
