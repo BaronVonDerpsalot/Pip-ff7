@@ -443,7 +443,9 @@ func _build_terrain_tiles(grass: Material) -> void:
 ## The ground cover: Quaternius' Stylized Nature MegaKit (CC0, assets/nature_kit/) scattered as MultiMeshes, one per piece per
 ## terrain tile, only drawn within TUFT_RANGE metres, so a view costs a handful of draw calls. Clear of paving and ponds,
 ## thinning and stuttering out with slow noise (`_grass_density`).
-const TUFT_RANGE := 34.0
+const TUFT_RANGE := 42.0              # the plants are gone by here; tiles within this plus a tile are built
+const TUFT_FADE_START := 22.0        # where it begins
+const TUFT_FADE_END := 42.0
 const TUFT_PER_TILE := 4500
 const NATURE := "res://assets/nature_kit/"
 const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
@@ -482,6 +484,16 @@ func _nature_warm() -> bool:
 					mesh = (n as MeshInstance3D).mesh
 					break
 				inst.free()
+				if mesh != null:
+					for k in mesh.get_surface_count():
+						var m := mesh.surface_get_material(k) as BaseMaterial3D
+						if m != null and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED:
+							var md := m.duplicate() as BaseMaterial3D
+							md.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+							# max below min reverses the fade: opaque up to START, gone by END
+							md.distance_fade_min_distance = TUFT_FADE_END
+							md.distance_fade_max_distance = TUFT_FADE_START
+							mesh.surface_set_material(k, md)
 			_nature_meshes[piece] = mesh
 			break   # one a frame
 	return false
@@ -779,10 +791,9 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# the tile fades out (dithered) over its last 10 m instead of popping; the range is measured from the tile's centre
-	mmi.visibility_range_end = TUFT_RANGE + 12.0
-	mmi.visibility_range_end_margin = 10.0
-	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	# nothing pops: each plant fades by its own distance from the camera (the kit materials, see `_nature_warm`), and a tile is
+	# only hidden outright once even its nearest plant is past the fade (TUFT_FADE_END), measured from the tile's centre
+	mmi.visibility_range_end = TUFT_FADE_END + Terrain.TILE * 0.75
 	mmi.position = Vector3(centre.x, 0.0, centre.y)
 	mmi.custom_aabb = AABB(Vector3(-80.0, -5.0, -80.0), Vector3(160.0, 60.0, 160.0))
 	mmi.set_meta("noshift", true)
