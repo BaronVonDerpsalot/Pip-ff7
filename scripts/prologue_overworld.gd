@@ -137,6 +137,8 @@ func _autosave_arrival() -> void:
 	if not ScreenChanger.busy or get_tree().current_scene != self:
 		return
 	await ScreenChanger.arrived
+	while is_inside_tree() and save_spot().is_empty():  # an opening shot or a talk has him
+		await get_tree().process_frame
 	if is_inside_tree():
 		SaveGame.autosave(self)
 
@@ -854,8 +856,10 @@ func _intro_beat() -> void:
 	if not Prologue.active() or Prologue.done(BEAT):
 		return
 	await get_tree().create_timer(0.8).timeout
-	while ScreenChanger.busy or DialogueBox.is_open(get_tree()):
+	while is_inside_tree() and (ScreenChanger.busy or DialogueBox.is_open(get_tree())):
 		await get_tree().process_frame
+	if not is_inside_tree():
+		return  # left while waiting (the title, a load)
 	var box := DialogueBox.open(get_tree(), BEAT, true, LINES)
 	if box == null:
 		return

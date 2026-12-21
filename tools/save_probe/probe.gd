@@ -88,7 +88,7 @@ func _run() -> void:
 
 func _saves(label: String, path: String) -> void:
 	_check(await _go(path), "%s: Pip is free after arriving" % label)
-	_check(await _until(_saved_on.bind(0, path), 15.0), "%s: arriving autosaves" % label)
+	_check(await _until(_saved_on.bind(0, path), 25.0), "%s: arriving autosaves" % label)
 	var from: Vector3 = SaveGame.spot_of(get_tree().current_scene)["position"]
 	for action in ["move_up", "move_down", "move_left", "move_right"]:  # whichever way is open
 		Input.action_press(action)
