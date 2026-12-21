@@ -1,0 +1,12 @@
+# Grass jam and view options
+
+A raised, zero-detail green layer where the grass grows, so Pip's feet (at most his knees) go behind it. The user, 21 Dec 2026: "grass jam on toast". Code: `_add_grass_jam` in `scripts/district_3d.gd`.
+
+- One flat-shaded mesh per 48 m terrain tile (about 3k triangles, one draw call), built in the same time-sliced job as the ground cover, drawn within `JAM_RANGE` (46 m), no shadows. Pads are hexagonal, 0.2 to 0.4 m tall (Pip is 1.2 m), placed where `_grass_density` is at least 0.3 and clear of paving and ponds. It never slows Pip (the older meadow lumps do).
+- It reuses `meadow_blob.gdshader` (vertex-colour dark foot to mid green).
+
+## View options (debug menu, 3D look page, "View")
+Kept in `user://view.cfg` by `scripts/feel/view_prefs.gd` (`ViewPrefs`): camera distance (Close 12, Normal 17, Far 23, Very far 30 m), grass jam on or off, and the house and prop outline thickness and strength. The outline sliders drive `m3d_hull.gdshader` (`width_scale`, `strength`) on every twin tagged by `Quality.tag_ink`; NPC outlines stay on the NPC graphics page. Defaults: outline thickness 0.6, strength 0.85, camera Normal.
+
+## Gotchas
+- 2026-12-21: a software-rendered (llvmpipe) screenshot run of Wickwater takes 15 to 25 minutes before the grass tiles exist; give a probe `--at=x,z` so it doesn't scan, and don't start it twice. Check a probe's script parses first (`Terrain` is not a global class, use `Object` and `call`).

@@ -558,6 +558,7 @@ func _tuft_stream() -> void:
 			job["phase"] = 2
 	else:
 		_add_blobs(_tuft_holder, o)
+		_add_grass_jam(_tuft_holder, o)
 		_tuft_job = {}
 	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
 
@@ -699,6 +700,88 @@ func _add_blobs(holder: Node3D, o: Vector2) -> void:
 	mmi.custom_aabb = AABB(Vector3(-60.0, -5.0, -60.0), Vector3(120.0, 60.0, 120.0))
 	mmi.set_meta("noshift", true)
 	holder.add_child(mmi)
+
+
+
+# --- Grass jam ------------------------------------------------------------------------------------------------------
+## A raised, zero-detail layer of green pads where the grass grows (the user, 21 Dec: "grass jam on toast"). Knee-high at
+## most, so Pip's feet (and at the tallest, knees) disappear behind it. One flat-shaded mesh per terrain tile (about 3k
+## triangles, one draw call), drawn only near the camera, and nothing stands in it: it never slows Pip. Off in the debug
+## menu's 3D look page (`ViewPrefs.grass_jam`).
+const JAM_CELL := 3.0
+const JAM_SIDES := 6
+const JAM_RANGE := 46.0
+const JAM_GROUP := &"grass_jam"
+var _jam_mat: ShaderMaterial
+
+
+func _add_grass_jam(holder: Node3D, o: Vector2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2i(o)) ^ 0x6a41
+	var dark := Color(0.14, 0.30, 0.10)
+	var mid := Color(0.32, 0.55, 0.18)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
+	var cells := int(Terrain.TILE / JAM_CELL)
+	var count := 0
+	for ix in cells:
+		for iz in cells:
+			var c := o + (Vector2(ix, iz) + Vector2(rng.randf_range(0.25, 0.75), rng.randf_range(0.25, 0.75))) * JAM_CELL
+			var dens := _grass_density(c)
+			var r := rng.randf_range(1.5, 2.2)
+			var h0 := rng.randf_range(0.2, 0.4)
+			var yaw := rng.randf() * TAU
+			var jitter: Array[float] = []
+			for k in JAM_SIDES:
+				jitter.append(rng.randf_range(0.8, 1.15))
+			if dens < 0.3 or c.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
+				continue
+			if _terrain.dmin_paved(c, _paving_radii()) < r + 1.2 or _terrain_pond_at(c, r + 1.0):
+				continue
+			var foot: Array[Vector3] = []
+			var crown: Array[Vector3] = []
+			for k in JAM_SIDES:
+				var a := yaw + TAU * k / JAM_SIDES
+				var d := Vector2(cos(a), sin(a))
+				var pf := c + d * r * jitter[k]
+				var pc := c + d * r * jitter[k] * 0.62
+				foot.append(Vector3(pf.x - centre.x, _ground_y(pf.x, pf.y) - 0.06, pf.y - centre.y))
+				crown.append(Vector3(pc.x - centre.x, _ground_y(pc.x, pc.y) + h0 * rng.randf_range(0.8, 1.15), pc.y - centre.y))
+			var top := Vector3(c.x - centre.x, _ground_y(c.x, c.y) + h0 * 1.2, c.y - centre.y)
+			for k in JAM_SIDES:
+				var k2 := (k + 1) % JAM_SIDES
+				_jam_tri(st, foot[k], foot[k2], crown[k], dark, dark, mid)
+				_jam_tri(st, foot[k2], crown[k2], crown[k], dark, mid, mid)
+				_jam_tri(st, crown[k], crown[k2], top, mid, mid, mid.lightened(0.08))
+			count += 1
+	if count == 0:
+		return
+	st.generate_normals()
+	if _jam_mat == null:
+		_jam_mat = ShaderMaterial.new()
+		_jam_mat.shader = preload("res://scripts/meadow_blob.gdshader")
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = _jam_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = JAM_RANGE
+	mi.position = Vector3(centre.x, 0.0, centre.y)
+	mi.visible = ViewPrefs.grass_jam()
+	mi.add_to_group(JAM_GROUP)
+	mi.set_meta("noshift", true)
+	holder.add_child(mi)
+
+
+func _jam_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) -> void:
+	for pair: Array in [[a, ca], [b, cb], [c, cc]]:
+		st.set_color(pair[1])
+		st.add_vertex(pair[0])
+
+
+## The debug menu changed the grass jam option.
+func apply_view_prefs() -> void:
+	get_tree().call_group(JAM_GROUP, "set_visible", ViewPrefs.grass_jam())
 
 
 var _grass_noise: FastNoiseLite = null
@@ -1793,6 +1876,7 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 	l.modulate = Color("ffe9a8") if kind == "quest" else (Color("e3c9ff") if kind == "door" else (Color("ffb0a0") if kind == "exit" else Color("bfe9ff")))
 	l.position = pos + Vector3(0, 2.7, 0)
 	l.visibility_range_end = 14.0 if kind != "exit" else 40.0
+	ViewPrefs.tag_label(l)
 	add_child(l)
 	var ring_col := Color("ffd36a") if kind == "quest" else (Color("b98cff") if kind == "door" else (Color("ff7a5c") if kind == "exit" else Color("7fd0ff")))
 	var ring := _cyl(1.6, 0.03, _mat(0, ring_col, Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
@@ -1865,6 +1949,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	l.modulate = Color("fff1b0")
 	l.position = pos + Vector3(0, h + 1.3, 0)
 	l.visibility_range_end = 40.0
+	ViewPrefs.tag_label(l)
 	add_child(l)
 	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "label": l, "ring": ring, "base_y": l.position.y})
 	_dressing_count += 3
@@ -2809,9 +2894,10 @@ func _process(delta: float) -> void:
 		# eaves (the user prefers this to tilting up over the roofs, 19 Dec)
 		var base_y := _ground_y(target.x, target.z)
 		var pitch_try := _cam_pitch
-		var dist := 17.0
+		var want_dist := ViewPrefs.camera_distance()
+		var dist := want_dist
 		var t := 3.0
-		while t <= 17.0:
+		while t <= want_dist:
 			var q := target + unit * t
 			if q.y - base_y < 9.5 and _in_house(Vector2(q.x, q.z)):
 				dist = maxf(t - 1.5, 4.0)

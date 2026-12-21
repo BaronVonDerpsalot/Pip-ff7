@@ -166,7 +166,7 @@ static func _fade_lamp(light: OmniLight3D) -> void:
 ## An ink outline twin: marked so a tier change can hide or show it.
 static func tag_ink(twin: Node3D) -> void:
 	twin.add_to_group(GROUP_INK)
-	twin.visible = ink_outlines()
+	ViewPrefs.apply_outline(twin)
 
 
 static func apply() -> void:
@@ -208,7 +208,7 @@ static func apply() -> void:
 		for l in tree.get_nodes_in_group(GROUP_LAMPS):
 			_fade_lamp(l as OmniLight3D)
 		for h in tree.get_nodes_in_group(GROUP_INK):
-			(h as Node3D).visible = bool(t["ink"])
+			ViewPrefs.apply_outline(h)
 
 
 static func _pick(tier_value: Variant, base: Variant) -> Variant:

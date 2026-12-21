@@ -970,6 +970,7 @@ func _make_marker(id: String) -> Node3D:
 	l.outline_modulate = Color("06383a")
 	l.modulate = Color("b8ffff")
 	l.position = Vector3(0, 0.75, 0)
+	ViewPrefs.tag_label(l)
 	root.add_child(l)
 	host.add_child(root)
 	return root
