@@ -123,6 +123,8 @@ func _ready() -> void:
 	layer.add_child(_big)
 	_big.text = "The frogs want a duet.\nPress A to start"
 	_update_label()
+	if DebugMenu.enabled():
+		_add_skip_button(layer)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -391,3 +393,25 @@ func _make_label(font_size: int, outline: int) -> Label:
 	l.add_theme_color_override("font_outline_color", Color(0.16, 0.1, 0.09))
 	l.add_theme_constant_override("outline_size", outline)
 	return l
+
+
+## Debug only: a button that counts the duet as done and carries on. From the world it flags the duet as played and
+## brings Pip back (MinigameLink); run on its own (F6) it just closes the scene.
+func _add_skip_button(layer: CanvasLayer) -> void:
+	var b := Button.new()
+	b.text = "Skip (debug)"
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 34)
+	b.position = Vector2(1920 - 330, 30)
+	b.size = Vector2(290, 70)
+	b.pressed.connect(_skip)
+	layer.add_child(b)
+
+
+func _skip() -> void:
+	_state = "skipped"
+	GameState.set_flag("frog_duet_done")
+	if MinigameLink.active():
+		MinigameLink.leave()
+	else:
+		get_tree().quit()

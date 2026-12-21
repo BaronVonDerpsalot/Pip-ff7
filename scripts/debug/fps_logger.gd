@@ -16,7 +16,7 @@ const DIR := "user://perf"
 const HITCH_MS := 33.4
 const SAMPLE_EVERY := 0.5
 const FLUSH_EVERY := 4.0
-const HEADER := "kind,t,fps,frame_ms,process_ms,physics_ms,draw_calls,primitives,objects,vmem_mb,scene,pip_x,pip_z,cam_x,cam_y,cam_z,cover_built,cover_pending,loading"
+const HEADER := "kind,t,fps,frame_ms,process_ms,physics_ms,draw_calls,primitives,objects,vmem_mb,scene,pip_x,pip_z,cam_x,cam_y,cam_z,cover_built,cover_pending,loading,render_cpu_ms,render_gpu_ms"
 
 static var _current: FpsLogger
 
@@ -84,6 +84,7 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 6)
 	add_child(_label)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)   # the render_cpu_ms and render_gpu_ms columns
 	_t0 = Time.get_ticks_usec()
 	_last = _t0
 	LookTrial.announce(self, "FPS log: recording")
@@ -163,7 +164,9 @@ func _detail() -> String:
 	if scene != _scene_obj:
 		_scene_obj = scene
 		loading.append("scene_new")
-	return "%.0f,%s,%s,%s,%d,%d,%s" % [vmem, name, pip, cam, cover_built, cover_pending, "+".join(loading)]
+	var rid := get_viewport().get_viewport_rid()
+	return "%.0f,%s,%s,%s,%d,%d,%s,%.2f,%.2f" % [vmem, name, pip, cam, cover_built, cover_pending, "+".join(loading),
+			RenderingServer.viewport_get_measured_render_time_cpu(rid), RenderingServer.viewport_get_measured_render_time_gpu(rid)]
 
 
 func _flush() -> void:
