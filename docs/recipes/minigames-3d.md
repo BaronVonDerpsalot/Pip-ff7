@@ -13,7 +13,14 @@ Plan: `docs/plans/minigames-3d.md`. First game on it: stone skimming (THE-231). 
 - The arena scene is still what the debug menu and the old painted jetty screen open.
 - Not built: the world bubble (nothing outside the view is frozen while playing), and the frame rate is unmeasured on the PC.
 
+## Skimming's polish (THE-232)
+- Sounds are one-shot players on the Effects bus (`assets/audio/skim/`); each skip is pitched a step higher and quieter with distance.
+- The jetty at a lake spot is `SkimJetty`, built by `wickwater_3d.gd` for every `host: place` spot. Scenery only.
+- The best score is the save flag `skim_best`.
+- Rings are drawn by the water shaders (`lake_water.gdshader`, `stone_skim_lake.gdshader`), broad enough to read at 20 m.
+
 ## Gotchas
 - The 2D prototype's own green sweet spot (20 degrees) plopped below full power because a stone hitting steeper than 28 degrees sank. `MAX_IMPACT` is now 34, so 20 degrees at 0.9 power gives about 9 skips (maths checked in `tests/test_minigame_3d.gd`).
 - Cloud screenshots: `scratch/skim3d/shot.tscn` under `xvfb-run` with `--resolution 1920x1080` renders the arena in software.
 - Frame time cannot be measured in the cloud (llvmpipe). Use F7 (`recipes/fps-logging.md`) on the PC.
+- A probe of the lake runs in under a minute in the cloud with `--rendering-method gl_compatibility`; Forward+ on the software Vulkan driver did not finish Wickwater in 10 minutes.

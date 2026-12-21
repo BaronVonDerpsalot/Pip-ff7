@@ -6,11 +6,19 @@ extends Minigame3D
 ## with a ring shader, a far bank of cone trees, Pip from behind on the near bank, a stone mesh.
 ## Runs in the arena host (scenes/minigames/stone_skimming.tscn) and at Lantern Lake in Wickwater (MinigamePlace), where
 ## the lake, the land and Pip are the world's own. Controls: talk or fart (pad A or X, Space,
-## Enter, Q) stops each meter; again to throw another.
+## Enter, Q) stops each meter; again to throw another. Each throw winds up, whooshes, spins a flat stone out and
+## plips higher with every skip, with a splash, a ring and a count where it touched. The best is kept in the save.
 
 const LAKE_SHADER := preload("res://scripts/minigames/stone_skim_lake.gdshader")
 const INK := Color(0.16, 0.1, 0.09)
 const BANK_Y := 0.12
+const SFX := "res://assets/audio/skim/"
+const LAPPING := "res://assets/audio/ambience/lake_lapping.ogg"
+## Seconds between the second press and the stone leaving Pip's hand.
+const WINDUP := 0.28
+## Where the stone waits in Pip's hand, in the game's space (the throw starts from Stone.pos).
+const IN_HAND := Vector3(0.45, 0.85, -0.2)
+const BEST_FLAG := "skim_best"
 const GRAVITY := 9.8
 ## A stone hitting the water steeper than this sinks. The 2D prototype had 28, which made its own green sweet spot
 ## (20 degrees) plop below full power; 34 makes the sweet spot the best throw (THE-231).
@@ -65,13 +73,15 @@ class Stone extends RefCounted:
 
 
 var _rng := RandomNumberGenerator.new()
-var _state := "power"   # power, angle, flying, done
+var _state := "power"   # power, angle, flying (windup included), done
 var _meter := 0.0       # 0..1, sweeps back and forth
 var _meter_t := 0.0
 var _power := 0.0
 var _angle := 0.0
 var _best := 0
 var _throws := 0
+var _windup := 0.0
+var _pose: Tween
 var _stone: Stone
 var _stone_mesh: MeshInstance3D
 var _blob: MeshInstance3D
@@ -93,6 +103,7 @@ func camera_mark() -> Dictionary:
 func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	super.enter(p_host, p_anchor)
 	_rng.randomize()
+	_best = int(GameState.get_flag(BEST_FLAG, 0))
 	_build_world()
 	_build_hud()
 	_new_throw()
@@ -100,6 +111,9 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 
 func exit() -> Dictionary:
 	if place_pip != null:
+		if _pose != null:
+			_pose.kill()
+		_pip_root.rotation.x = 0.0
 		_pip_root.rotation.z = 0.0
 		_lake_mat.set_shader_parameter("skip_count", 0)
 	return {"best": _best, "throws": _throws}
@@ -165,19 +179,32 @@ func _build_set() -> void:
 	_live = pip["live"]
 	_pip_root = pip["root"]
 	_pip_root.position = Vector3(0, BANK_Y, 0)
+	if ResourceLoader.exists(LAPPING):
+		var water := AudioStreamPlayer.new()
+		var stream := load(LAPPING) as AudioStreamOggVorbis
+		stream.loop = true
+		water.stream = stream
+		water.volume_db = -12.0
+		water.bus = GameSettings.bus("Effects")
+		water.autoplay = true
+		add_child(water)
 
 
 ## The stone and its blob shadow on the water.
 func _build_stone() -> void:
 	_stone_mesh = MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.09
-	sm.height = 0.05
-	sm.radial_segments = 10
-	sm.rings = 4
-	_stone_mesh.mesh = sm
+	_stone_mesh.mesh = _pebble_mesh()
 	var smat := StandardMaterial3D.new()
-	smat.albedo_color = Color(0.62, 0.6, 0.58)
+	smat.vertex_color_use_as_albedo = true
+	smat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	smat.roughness = 0.7
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.albedo_color = INK
+	ink.cull_mode = BaseMaterial3D.CULL_FRONT
+	ink.grow = true
+	ink.grow_amount = 0.018
+	smat.next_pass = ink
 	_stone_mesh.material_override = smat
 	_stone_mesh.visible = false
 	add_child(_stone_mesh)
@@ -195,6 +222,32 @@ func _build_stone() -> void:
 	_blob.material_override = bmat
 	_blob.visible = false
 	add_child(_blob)
+
+
+## A flat, lumpy river pebble, a bit bigger than life so it reads against the water. Always the same shape.
+static func _pebble_mesh() -> ArrayMesh:
+	var sm := SphereMesh.new()
+	sm.radius = 0.15
+	sm.height = 0.3
+	sm.radial_segments = 14
+	sm.rings = 7
+	var arrays := sm.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colours := PackedColorArray()
+	for i in verts.size():
+		var v := verts[i]
+		var lump := 1.0 + 0.16 * sin(v.x * 23.0 + 1.3) * sin(v.z * 19.0) + 0.08 * sin((v.x + v.z) * 41.0)
+		verts[i] = Vector3(v.x * 1.15 * lump, v.y * 0.36, v.z * 0.9 * lump)
+		normals[i] = Vector3(normals[i].x * 0.4, normals[i].y * 1.6, normals[i].z * 0.5).normalized()
+		var speck := sin(v.x * 71.0) * sin(v.y * 53.0) * sin(v.z * 67.0)
+		colours.append(Color(0.5, 0.47, 0.45).lerp(Color(0.74, 0.7, 0.64), clampf(0.5 + speck * 1.6, 0.0, 1.0)))
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _box(size: Vector3, at: Vector3, colour: Color) -> MeshInstance3D:
@@ -232,9 +285,11 @@ func _new_throw() -> void:
 	_state = "power"
 	_meter_t = 0.0
 	_stone = null
-	_stone_mesh.visible = false
+	_stone_mesh.visible = true
+	_stone_mesh.position = IN_HAND
+	_stone_mesh.rotation = Vector3(0, 0, 0.15)
 	_blob.visible = false
-	_big.text = "Press A to set the power"
+	_big.text = "Press A or Space to set the power"
 	_update_label()
 
 
@@ -246,7 +301,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_power = _meter
 			_state = "angle"
 			_meter_t = 0.0
-			_big.text = "...and the angle"
+			_big.text = "...and the angle (green is best)"
+			_lean(-0.16, 0.25)
 		"angle":
 			_angle = lerpf(min_angle, max_angle, _meter)
 			_throw()
@@ -260,12 +316,28 @@ func _throw() -> void:
 	_throws += 1
 	_stone = Stone.new()
 	_stone.launch(_power, _angle, _rng.randf_range(-0.4, 0.4), sweet_angle)
-	_stone_mesh.visible = true
-	_blob.visible = true
+	_windup = WINDUP
 	_hud.queue_redraw()
-	var t := create_tween()  # a flick of the body
-	t.tween_property(_pip_root, "rotation:z", 0.2, 0.1)
-	t.tween_property(_pip_root, "rotation:z", 0.0, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	# wind back, then whip forward and settle
+	if _pose != null:
+		_pose.kill()
+	_pose = create_tween()
+	_pose.tween_property(_pip_root, "rotation:x", -0.3 if place_pip != null else 0.0, WINDUP * 0.6).set_trans(Tween.TRANS_SINE)
+	_pose.parallel().tween_property(_pip_root, "rotation:z", -0.22, WINDUP * 0.6)
+	_pose.tween_property(_pip_root, "rotation:x", 0.32 if place_pip != null else 0.0, WINDUP * 0.4)
+	_pose.parallel().tween_property(_pip_root, "rotation:z", 0.24, WINDUP * 0.4)
+	_pose.tween_property(_pip_root, "rotation:x", 0.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_pose.parallel().tween_property(_pip_root, "rotation:z", 0.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Pip leans back as he lines up (the live district only; the arena's Pip is a flat sprite).
+func _lean(to: float, seconds: float) -> void:
+	if place_pip == null:
+		return
+	if _pose != null:
+		_pose.kill()
+	_pose = create_tween()
+	_pose.tween_property(_pip_root, "rotation:x", to, seconds).set_trans(Tween.TRANS_SINE)
 
 
 func _process(delta: float) -> void:
@@ -276,7 +348,14 @@ func _process(delta: float) -> void:
 		_meter = 1.0 - absf(fmod(_meter_t, 2.0) - 1.0)
 		_hud.queue_redraw()
 	elif _state == "flying":
-		_fly(delta)
+		if _windup > 0.0:
+			_windup -= delta
+			_stone_mesh.position = IN_HAND + Vector3(0, 0, 0.35 * sin((1.0 - _windup / WINDUP) * PI))
+			if _windup <= 0.0:
+				_blob.visible = true
+				_sound("throw", -8.0, _rng.randf_range(0.9, 1.1) * lerpf(0.85, 1.15, _power))
+		else:
+			_fly(delta)
 	for i in _rings.size():
 		_rings[i].z += delta
 	_rings = _rings.filter(func(r: Vector4) -> bool: return r.z < 3.6)
@@ -290,14 +369,89 @@ func _process(delta: float) -> void:
 func _fly(delta: float) -> void:
 	var event := _stone.step(delta)
 	var p := _stone.pos
-	_stone_mesh.position = Vector3(p.x, p.y, -p.z)
+	var at := Vector3(p.x, p.y, -p.z)
+	_stone_mesh.position = at
+	_stone_mesh.rotate_y(delta * 26.0)
 	_blob.position = Vector3(p.x, 0.01, -p.z)
+	# quieter further out; each skip plips a step higher than the last
+	var far := -0.45 * p.z
 	if event == "skip":
 		_add_ring(p, 1.0)
+		_splash(at, 1.0)
+		_count(at, _stone.skips)
+		_sound("skip_1" if _stone.skips % 2 == 1 else "skip_2", far, 0.9 + 0.07 * _stone.skips)
 		_update_label()
 	elif event == "plop":
 		_add_ring(p, 1.4)
+		_splash(at, 1.8)
+		_sound("plop", maxf(far, -12.0), _rng.randf_range(0.92, 1.05))
 		_finish()
+
+
+func _sound(name_: String, volume_db: float, pitch: float) -> void:
+	var path := SFX + name_ + ".ogg"
+	if not ResourceLoader.exists(path):
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = load(path)
+	player.volume_db = volume_db
+	player.pitch_scale = pitch
+	player.bus = GameSettings.bus("Effects")
+	player.finished.connect(player.queue_free)
+	add_child(player)
+	player.play()
+
+
+## A crown of droplets where the stone touched.
+func _splash(at: Vector3, size: float) -> void:
+	var drops := CPUParticles3D.new()
+	drops.one_shot = true
+	drops.explosiveness = 1.0
+	drops.amount = int(14 * size)
+	drops.lifetime = 0.55
+	drops.direction = Vector3.UP
+	drops.spread = 38.0
+	drops.initial_velocity_min = 1.2 * size
+	drops.initial_velocity_max = 2.6 * size
+	drops.gravity = Vector3(0, -GRAVITY, 0)
+	drops.scale_amount_min = 0.5
+	drops.scale_amount_max = 1.0
+	var bead := SphereMesh.new()
+	bead.radius = 0.045
+	bead.height = 0.09
+	bead.radial_segments = 6
+	bead.rings = 3
+	var white := StandardMaterial3D.new()
+	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	white.albedo_color = Color(0.94, 0.98, 1.0)
+	bead.material = white
+	drops.mesh = bead
+	drops.position = Vector3(at.x, 0.02, at.z)
+	drops.finished.connect(drops.queue_free)
+	add_child(drops)
+	drops.emitting = true
+
+
+## The skip's number floats up from where it happened.
+func _count(at: Vector3, n: int) -> void:
+	var tag := Label3D.new()
+	tag.text = str(n)
+	tag.font = UIStyle.menu_font()
+	tag.font_size = 96
+	tag.outline_size = 24
+	tag.outline_modulate = INK
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.no_depth_test = true
+	tag.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY
+	tag.outline_render_priority = Look3DAtmosphere.OVERLAY_PRIORITY - 1
+	tag.pixel_size = 0.0032 * clampf(1.0 + -at.z / 9.0, 1.0, 4.0)  # stays readable far out
+	tag.position = Vector3(at.x, 0.35, at.z)
+	add_child(tag)
+	var t := tag.create_tween()
+	t.tween_property(tag, "position:y", 1.1, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(tag, "modulate:a", 0.0, 0.3).set_delay(0.5)
+	t.parallel().tween_property(tag, "outline_modulate:a", 0.0, 0.3).set_delay(0.5)
+	t.tween_callback(tag.queue_free)
 
 
 ## A ring where the stone touched, in world metres (the water shaders draw in world space).
@@ -311,14 +465,28 @@ func _finish() -> void:
 	_stone_mesh.visible = false
 	_blob.visible = false
 	var skips := _stone.skips
+	var record := skips > _best and skips >= 3
 	_best = maxi(_best, skips)
+	if _best > int(GameState.get_flag(BEST_FLAG, 0)):
+		GameState.set_flag(BEST_FLAG, _best)
 	_update_label()
-	var line := "Plop." if skips == 0 else ("%d skip!" % skips if skips == 1 else "%d skips!" % skips)
-	if skips > 0 and skips >= _best and skips >= 5:
+	var line := "Plop." if skips == 0 else "%d skip%s, %d m!" % [skips, "" if skips == 1 else "s", roundi(_stone.pos.z)]
+	if record:
 		line += "  New best!"
-	_big.text = line + "\n(A to throw again)"
+	_big.text = "%s\n%s\n(A to throw again)" % [line, advice(_power, _angle - sweet_angle)]
 	if rounds > 0 and _throws >= rounds:
 		finished.emit({"best": _best, "throws": _throws})
+
+
+## One line on what to change next time.
+static func advice(power: float, off_angle: float) -> String:
+	if off_angle > 8.0:
+		return "Too steep: throw flatter."
+	if off_angle < -8.0:
+		return "A bit flat: aim for the green."
+	if power < 0.75:
+		return "Good angle. Now throw harder."
+	return "Lovely throw."
 
 
 func _draw_meters() -> void:
