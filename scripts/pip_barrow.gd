@@ -51,8 +51,16 @@ static func give(pip: Node3D, anim: AnimationPlayer) -> PipBarrow:
 			lib.add_animation(clip, a)
 		anim.add_animation_library(LIBRARY, lib)
 		from.free()
+	b._fresh_pose()
 	b.tick(0.0, 0.0, false, 0.0)
 	return b
+
+
+## His loops don't all key every bone, so one left mid-pose by the last loop stays that way: picking the barrow up during a
+## blink kept his eyes shut for the whole race. Start each set of loops from the rest pose.
+func _fresh_pose() -> void:
+	for sk: Skeleton3D in _pip.find_children("*", "Skeleton3D", true, false):
+		sk.reset_bone_poses()
 
 
 ## Every physics step: how fast he is going (m/s, 0 when still), whether he runs, and how much higher (m) the ground is
@@ -89,9 +97,7 @@ func put_down() -> void:
 	_anim.speed_scale = 1.0
 	_anim.play("pip_idle")
 	_anim.advance(0.0)
-	# his own loops don't key every bone the barrow ones do: start them from the rest pose
-	for sk: Skeleton3D in _pip.find_children("*", "Skeleton3D", true, false):
-		sk.reset_bone_poses()
+	_fresh_pose()
 	_anim.seek(0.0, true)
 	get_parent().remove_child(self)
 	queue_free()
