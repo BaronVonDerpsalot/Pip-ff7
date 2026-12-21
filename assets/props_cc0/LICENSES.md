@@ -33,3 +33,6 @@ Other CC0 sources checked on 2026-12-19: Quaternius (CC0, but its packs are Goog
 Only the glTF pieces used by `scripts/kit_house.gd` are kept, packed into `.glb` with their textures dropped (`tools/free_kit/pack_glb.py`): the toon fill paints plaster, tiles and timber itself. Walls (plaster, windows, round door), corner posts, six gable roofs, chimney, shutters, balcony, crate, wagon, overhang and three gable fronts; only walls, corners, roofs and the chimney are used so far.
 
 Kenney's Fantasy Town Kit (CC0, already in `assets/fancy_world/town/`, see `assets/fancy_world/CREDITS.md`) supplies the stalls, fences and hedges Reed Row already uses; nothing new was taken from it.
+
+## Stylized Nature MegaKit (standard, free), Quaternius, CC0 1.0
+`assets/nature_kit/`: 22 pieces (grasses, clover, flowers, bushes, fern, pebbles, rocks, mushroom) with their textures downscaled to 512 px. Source: https://opengameart.org/content/stylized-nature-megakit (licence text in `assets/nature_kit/LICENSE.txt`). Scattered by `scripts/district_3d.gd` (`_scatter_tufts`).
