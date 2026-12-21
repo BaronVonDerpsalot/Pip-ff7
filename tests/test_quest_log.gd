@@ -121,7 +121,7 @@ func test_real_quests_file() -> void:
 		for check_text: String in [q["starts"]] + q["steps"].map(func(s: Dictionary) -> String: return s["check"]):
 			if check_text != "":
 				var kind := check_text.split(":")[0]
-				check(kind in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all"],
+				check(kind in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch"],
 						"quest %s has an unknown check %s" % [q["id"], check_text])
 	# Every hypnotised villager placed on a screen is on the tracker's list.
 	var node_re := RegEx.create_from_string('\\[node name="([^"]+)"[^\\]]*\\]((?:\\n(?!\\[)[^\\n]*)*)')

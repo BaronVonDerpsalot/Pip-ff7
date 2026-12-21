@@ -21,6 +21,12 @@ What goes in each chapter, and how quests, cinematics and barks share the story'
   - a cutscene trigger: `when: ch:wk_festival` in its `== trigger` block;
   - a routine or template: `when: ch:wk_visitors` in `lines/routines.txt` (read each time the squares are bound);
   - a quest's own `starts:` or step checks.
+- **Every chapter says why it follows from the last** (THE-235): `link: <conversation> [file]` is a short talk (Firefly and
+  Pip, three lines or so) that opens by itself about a second after the chapter does, once per save (flag
+  `linked:<id>`), before any trigger can fire. Write it so it is true whichever quest of an `any` pair was done. The same
+  reason goes in the quest's `about:` and its nudge (`lines/nudges.txt`). An older save hears only its current chapter's.
+- **A way out of the region can wait for the story**: in the hand file's `exits`, `needs: <checks>` and
+  `shut: <conversation> [file]` (Talk plays it until the checks pass). Wickwater's far road needs `flag:wickwater_done`.
 - `time: dusk` on a chapter is read with `StorySpine.held_time()`; nothing holds the day clock yet.
 - Barks don't read chapters yet (the Lantern Market barks are chosen in `district_3d.gd`).
 
@@ -36,11 +42,16 @@ What goes in each chapter, and how quests, cinematics and barks share the story'
 - `godot --headless --path . res://scenes/wickwater_3d.tscn -- --spine` prints `PASS spine: <n> chapters` or `FAIL spine:`
   lines. It plays every chapter in order on a scratch run: nothing opens early, nothing stalls, never more than two
   main quests live, and chapters survive a save and load.
+- `godot --headless --fixed-fps 60 --path . res://scenes/wickwater_3d.tscn -- --chain` plays the main chain for real, from
+  the welcome to the open road, with nothing jumped: `PROBE RESULT PASS`, about 3 minutes. `--fixed-fps 60` runs the clock
+  as fast as the machine can, so it speeds up `--story` too.
 - `tests/test_story_spine.gd` runs the same probe plus a small sample (`tests/story_sample*.txt`) for the pair rules.
 - The debug menu has **Story chapters**: "Jump to chapter" opens one, marks the earlier ones done and closes the later
   ones. Quests aren't touched. Jumping to an empty slot runs on to the next chapter that waits on something.
 
 ## Gotchas
+- (2026-12-21) A probe that jumps chapters must call `_skip_story_triggers()`, which also turns the link talks off
+  (`Story3D.links_on`); otherwise one opens in the middle of the probe and holds Pip.
 - A `flag:` check can't hold a name with a colon (`flag:cutscene:x` reads the last part as a count). Use `ch:` or a plain
   flag.
 - A chapter that waits on a flag no code sets yet (`done: flag:festival_over`) blocks everything after it. That's

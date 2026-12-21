@@ -32,6 +32,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_spine_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
+	elif args.has("--chain"):
+		_chain_probe.call_deferred()
 	elif _shot_dir != "" and args.has("--house-shots"):
 		_house_shots.call_deferred()
 	elif _shot_dir != "" and args.has("--terrain-shots"):
@@ -1076,12 +1078,15 @@ func _people_probe() -> void:
 	# 3c. Owl's letter: chase the post-runner through three squares; each later tag waits for the one before (chunk 2 of the story run)
 	GameState.reset()
 	QuestLog.refresh(true)
+	_check(Story3D.pick_talk(_story.npc_def("post_runner_1"))[0].begins_with("wk_runner_not_yet"), "letter: she can't stop before the letter's chapter opens")
+	StorySpine.jump("wk_arrive")
+	_check(QuestLog.is_active("owls_letter"), "letter: the quest starts by itself with the chapter")
 	Inventory.ensure_started()
 	var ppebbles0 := GameState.pebbles
 	var csteps := [
 		["post_runner_3", "the last tag before the first: she has no time", "wk_runner_not_yet", ""],
 		["post_runner_2", "the second before the first: no time either", "wk_runner_not_yet", ""],
-		["post_runner_1", "first tag, on the Bandstand Green (starts the quest)", "wk_runner_dash1", "runner_1_tagged"],
+		["post_runner_1", "first tag, on the Bandstand Green", "wk_runner_dash1", "runner_1_tagged"],
 		["post_runner_1", "the first again: she's still too busy", "wk_runner_again1", ""],
 		["post_runner_3", "the last before the second: still no time", "wk_runner_not_yet", ""],
 		["post_runner_2", "second tag, in Reed Row", "wk_runner_dash2", "runner_2_tagged"],
@@ -1098,7 +1103,7 @@ func _people_probe() -> void:
 		if csteps[i][3] != "":
 			_check(GameState.get_flag(csteps[i][3]) == true, "letter: flag %s set" % csteps[i][3])
 		if i == 2:
-			_check(QuestLog.is_active("owls_letter"), "letter: the quest started on the first tag")
+			_check(QuestLog.is_active("owls_letter"), "letter: the quest is live, with its first step done")
 			_check(not GameState.get_flag("runner_2_tagged") and not GameState.get_flag("runner_caught"), "letter: early tags set nothing")
 		if i == 5:
 			_check(QuestLog.is_step_done("owls_letter", "reeds") and not QuestLog.is_done("owls_letter"), "letter: two tags in, not done")
@@ -1439,6 +1444,120 @@ func _people_probe() -> void:
 	_check(BinSearch.total_searched() == again_before, "a bin already searched doesn't count twice")
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit()
+
+
+## Probe (`-- --chain`, faster with `--fixed-fps 60` before the `--`): the main quest chain as a player meets it, from the
+## welcome to the open road, on one run with nothing jumped. Every chapter's link talk plays by itself, once and in order;
+## each quest waits for the one before; the far road is shut until the finale. docs/plans/main-quest-chain.md.
+func _chain_probe() -> void:
+	print("PROBE The main quest chain, Wickwater")
+	speed_scale = 1.0
+	GameState.reset()
+	QuestLog.refresh(true)
+	GameState.set_flag(FireflyFollower.FLAG)
+	Inventory.ensure_started()
+	var where := _story_squares()
+	_check(await _far_road_talk() == "shut", "the far road is shut on arrival, and Talk says why")
+	_check(not QuestLog.start("owls_letter"), "the letter waits for the welcome")
+	await _chain_talk("post_runner_1", where, "wk_runner_not_yet")
+	await _go_to_npc("market_stallholders", where.get("market_stallholders", "A"))
+	await _play_trigger(Vector2(4, 8))
+	await _expect_link("wk_arrive", "owls_letter")
+	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_not_now")
+	await _chain_talk("post_runner_1", where, "wk_runner_dash1")
+	await _chain_talk("post_runner_2", where, "wk_runner_dash2")
+	await _chain_talk("post_runner_3", where, "wk_runner_caught")
+	_check(QuestLog.is_done("owls_letter"), "the letter is read, postscript and all")
+	await _expect_link("wk_tutorial", "lost_tadpoles")
+	await _chain_talk("fennick_glissade", where, "wk_fennick_not_now")
+	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_hello")
+	for id: String in ["tadpole_1", "tadpole_2", "tadpole_3"]:
+		await _chain_talk(id, where, "wk_tadpole_found")
+	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_reward")
+	await _expect_link("wk_festival_prep", "tune_the_band")
+	await _chain_talk("fennick_glissade", where, "wk_fennick_hello")
+	for id: String in ["band_reed", "band_string", "band_skin"]:
+		await _chain_talk(id, where, "wk_" + id)
+	await _chain_talk("hazel_pellicott", where, "wk_pellicott_tiptoe")
+	_pip.position = Vector3(92, _ground_y(92, 321), 321)
+	carry_tick(0.1, false, false, false)
+	await _chain_talk("hazel_pellicott", where, "wk_pellicott_tiptoe_reward")
+	_check(await _far_road_talk() == "shut", "the far road is still shut before the festival")
+	# the tuning is last, at the Bandstand: Pip already stands where the festival starts, so the link must come first
+	await _chain_talk("fennick_glissade", where, "wk_fennick_tune")
+	_check(not GameState.get_flag("cutscene:festival_lights"), "the festival waits for its link talk")
+	await _expect_link("wk_festival", "")
+	await _play_trigger(Vector2(262, -10))
+	_check(GameState.get_flag("festival_over") == true, "the festival lights play")
+	await _expect_link("wk_visitors", "wake_visitors")
+	await _go_to_npc("mistle", where["mistle"])
+	await _play_trigger(Vector2(-76, 14))
+	_check(QuestLog.is_active("wake_visitors"), "Mistle asks for help")
+	for id: String in ["visitor_1", "visitor_2", "visitor_3", "second_drummer"]:
+		await _go_to_npc(id, where[id])
+		await _fart_through()
+	await _chain_talk("mistle", where, "wk_mistle_thanks")
+	await _expect_link("wk_murk", "murk_push")
+	await _go_to_npc("toad_stomper", where["toad_stomper"])
+	await _play_trigger(Vector2(0, 190))
+	for id: String in ["organ_1", "organ_2", "organ_3"]:
+		await _go_to_npc(id, where[id])
+		await _fart_through()
+	await _play_trigger(Vector2(0, 190))
+	_check(GameState.get_flag("wickwater_done") == true, "the finale plays")
+	await _expect_link("wk_road", "road_down")
+	await _chain_talk("fennick_glissade", where, "wk_fennick_finale")
+	var saved := GameState.to_dict()
+	GameState.reset()
+	GameState.from_dict(saved)
+	_check(StorySpine.pending_link() == "", "a loaded save doesn't hear the link again")
+	_check(StorySpine.kind_of(QuestLog.quest("road_down")) == "main" and QuestLog.is_active("road_down"), "the road down is the main quest after loading")
+	_check(await _far_road_talk() == "open", "the far road is open")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+## Talks to `id` for real and checks which conversation it was.
+func _chain_talk(id: String, where: Dictionary, conv: String) -> void:
+	var ok: bool = await _go_to_npc(id, where[id])
+	var plays := String(Story3D.pick_talk(_story.npc_def(id))[0]).get_slice(" ", 0)
+	var at := _pip.position
+	_check(ok and await _talk_through(id) and plays == conv, "%s: %s (played %s, Pip at %.0f,%.0f)" % [id, conv, plays, at.x, at.z])
+
+
+## The chapter is current, its link talk opens without a press, and the "what now" nudge points at `quest`.
+func _expect_link(chapter: String, quest: String) -> void:
+	_check(String(StorySpine.current().get("id", "")) == chapter, "chapter %s is current (%s)" % [chapter, StorySpine.current().get("id", "")])
+	var t := 0.0
+	while GameState.get_flag("linked:" + chapter) != true and t < 5.0:
+		await get_tree().create_timer(0.1).timeout
+		t += 0.1
+	_check(_story.busy and DialogueBox.is_open(get_tree()), "%s: its link talk opens by itself (after %.1f s)" % [chapter, t])
+	while _story.busy and t < 60.0:
+		await _story_click()
+		t += 0.25
+	_check(not _story.busy and StorySpine.pending_link() == "", "%s: the link ends and is heard once" % chapter)
+	_check(String(QuestNudge.now()["quest"]) == quest, "%s: what now says '%s'" % [chapter, QuestNudge.log_line()])
+
+
+## Presses Talk at the far road out of Reed Row: "shut" when a talk opened, "open" when Pip would leave.
+func _far_road_talk() -> String:
+	_pip.position = Vector3(320, _ground_y(320, 375.5), 375.5)
+	await _wait_ready(["RR.f2", "RR.f2>exit"], 120.0)
+	await get_tree().physics_frame
+	for m: Dictionary in _active_markers:
+		if String(m.get("exit_needs", "")) == "":
+			continue
+		if exit_is_open(m):
+			return "open"
+		await _story_click()
+		var spoke: bool = _story.busy and not _leaving
+		var t := 0.0
+		while _story.busy and t < 30.0:
+			await _story_click()
+			t += 0.25
+		return "shut" if spoke else "silent"
+	return "no far road marker here"
 
 
 ## Walks Pip onto a trigger spot and clicks through whatever plays.
