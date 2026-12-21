@@ -56,6 +56,7 @@
 			]
 		}
 	},
+	"lakes": [{"id": "lantern_lake", "name": "Lantern Lake", "away": "BG.f1", "from": "BG.f2", "r": 62, "beach": 4}],
 	"gate_via": {
 		"Organ Courtyard:h1|Committee Hall:f1": [
 			[

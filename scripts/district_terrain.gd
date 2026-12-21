@@ -25,7 +25,8 @@ var street_half := 5.0
 var open_world := false
 var bc := Vector2.ZERO          # boundary circle
 var br := 0.0
-var ponds: Array[Dictionary] = []   # {c, r}
+var ponds: Array[Dictionary] = []   # {c, r}; a big lake also has lake: true
+var lakes: Array[Dictionary] = []   # set before setup(): {c, r} big lakes, added to ponds so the land makes a bowl and trees keep out
 var _low_land := false
 var _defs: Array[Dictionary] = []   # walkable squares and streets
 var _dy: Array[Dictionary] = []     # per def: {y} for a square, {ya, yb, len} for a street (heights on the low land, else 0)
@@ -145,6 +146,8 @@ func dmin_paved(p: Vector2, paving: Dictionary) -> float:
 
 
 func _place_ponds() -> void:
+	for lk in lakes:
+		ponds.append({"c": lk["c"], "r": float(lk["r"]), "lake": true})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	var step := 84.0
@@ -154,7 +157,10 @@ func _place_ponds() -> void:
 		while z < bc.y + br:
 			var p := Vector2(x + rng.randf_range(-22.0, 22.0), z + rng.randf_range(-22.0, 22.0))
 			var r := rng.randf_range(6.5, 10.5)
-			if p.distance_to(bc) < rim_start() - 40.0 and dmin(p) > 34.0 and rng.randf() < 0.45:
+			var near_lake := false
+			for lk in lakes:
+				near_lake = near_lake or p.distance_to(lk["c"]) < float(lk["r"]) + 30.0
+			if p.distance_to(bc) < rim_start() - 40.0 and dmin(p) > 34.0 and rng.randf() < 0.45 and not near_lake:  # (lake last: keeps the old random sequence)
 				ponds.append({"c": p, "r": r})
 			z += step
 		x += step
@@ -201,7 +207,7 @@ func height(p: Vector2) -> float:
 		var q := p.distance_to(pd["c"])
 		var rr := float(pd["r"])
 		if q < rr + 12.0:
-			var s := smoothstep(rr * 0.5, rr + 12.0, q)
+			var s := smoothstep(rr * (0.85 if pd.get("lake", false) else 0.5), rr + 12.0, q)
 			h = lerpf(-1.5, h, s)
 			y = lerpf(0.0, y, s)
 	y += h

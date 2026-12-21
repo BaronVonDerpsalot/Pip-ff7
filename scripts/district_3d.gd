@@ -76,6 +76,9 @@ var district_only := ""
 var squares: Dictionary = {}
 var streets: Array[Dictionary] = []
 var climbs: Array = []
+var lakes: Array[Dictionary] = []   # big lakes (THE-234): {id, name, c, r, shore}
+const LAKE_WATER := preload("res://scripts/lake_water.gdshader")
+const LAKE_LEVEL := -0.55
 var layout: Dictionary = {}
 ## What the map knows (scripts/world_map_data.gd): districts, gates, places, quest markers. Built from `layout`.
 var world_map: WorldMapData
@@ -236,6 +239,12 @@ func _load_layout() -> void:
 	start_spot = _v2(layout.get("start", [0, 0]))
 	for cl: Dictionary in layout.get("climbs", []):
 		climbs.append(cl)
+	if district_only == "":
+		for lk: Dictionary in layout.get("lakes", []):
+			var lake := lk.duplicate(true)
+			lake["c"] = _v2(lk["c"])
+			lake["shore"] = _v2(lk["shore"])
+			lakes.append(lake)
 	for raw: Dictionary in layout["squares"]:
 		if district_only != "" and raw.get("district", "") != district_only:
 			continue
@@ -301,8 +310,15 @@ func _setup_terrain() -> void:
 			for e: Vector2 in [st["a"], st["b"]]:
 				lo = Vector2(minf(lo.x, e.x), minf(lo.y, e.y))
 				hi = Vector2(maxf(hi.x, e.x), maxf(hi.y, e.y))
+		for lk: Dictionary in lakes:
+			var lc: Vector2 = lk["c"]
+			var lr := float(lk["r"]) + 2.5
+			lo = Vector2(minf(lo.x, lc.x - lr), minf(lo.y, lc.y - lr))
+			hi = Vector2(maxf(hi.x, lc.x + lr), maxf(hi.y, lc.y + lr))
 		boundary_c = (lo + hi) * 0.5
 		var reach := 0.0
+		for lk: Dictionary in lakes:
+			reach = maxf(reach, (lk["c"] as Vector2).distance_to(boundary_c) + float(lk["r"]) + 2.5)
 		for id: String in squares:
 			reach = maxf(reach, (squares[id]["c"] as Vector2).distance_to(boundary_c) + float(squares[id]["r"]) + 2.5)
 		for st: Dictionary in streets:
@@ -311,8 +327,10 @@ func _setup_terrain() -> void:
 		# room outside the farthest rim for a belt of trees, then the rising rim
 		boundary_r = reach + 28.0 + 30.0
 	_terrain = Terrain.new()
+	_terrain.lakes = lakes
 	_terrain.setup(core, squares, street_half, open_walk, boundary_c, boundary_r)
 	_defs_cache = core
+	_build_lakes()
 	if open_walk:
 		var half := MEADOW_CELL * 0.5
 		var x := floorf((boundary_c.x - boundary_r) / MEADOW_CELL) * MEADOW_CELL
@@ -1295,6 +1313,8 @@ func _unload(id: String) -> void:
 
 func _refresh_active() -> void:
 	_active_blockers = []
+	for lk: Dictionary in lakes:
+		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9})
 	_active_npcs = []
 	_active_markers = []
 	_active_spots = []
@@ -1527,6 +1547,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			for da: float in dirs:
 				if absf(angle_difference(a, da)) < asin(minf(6.5 / ring_r, 0.99)):
 					blocked = true
+			if sq.has("open_arc") and absf(angle_difference(a, deg_to_rad(float((sq["open_arc"] as Array)[0])))) < deg_to_rad(float((sq["open_arc"] as Array)[1])):
+				blocked = true   # the side facing a lake stays open
 			if blocked:
 				continue
 			var p := c + Vector2(cos(a), sin(a)) * ring_r
@@ -1823,6 +1845,8 @@ func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGen
 		steps.append(func() -> void: _rock(rp, rr, ry))
 	# ponds whose centre is in this cell
 	for pd: Dictionary in _terrain.ponds:
+		if pd.get("lake", false):
+			continue
 		var pc: Vector2 = pd["c"]
 		if absf(pc.x - c.x) <= half and absf(pc.y - c.y) <= half:
 			var pr := float(pd["r"])
@@ -1845,6 +1869,27 @@ func _rock(p: Vector2, r: float, yaw: float) -> void:
 	var mi := _shape(sm, _mat(0, Color("8d8a82"), Color("6f6c66")), Vector3(p.x, r * 0.25, p.y), yaw, null, true, 0.03)
 	mi.scale = Vector3(1.0, 0.8, 1.25)
 	_blockers.append({"c": p, "r": r * 1.05})
+
+
+## Each big lake: one flat disc of water, one draw call, drawn for good (the terrain's bowl is in `Terrain.ponds`).
+func _build_lakes() -> void:
+	for lk: Dictionary in lakes:
+		var cm := CylinderMesh.new()
+		var r := float(lk["r"]) * 0.97
+		cm.top_radius = r
+		cm.bottom_radius = r
+		cm.height = 0.04
+		cm.radial_segments = 56
+		cm.rings = 1
+		var mat := ShaderMaterial.new()
+		mat.shader = LAKE_WATER
+		var mi := MeshInstance3D.new()
+		mi.mesh = cm
+		mi.material_override = mat
+		mi.name = "Lake_" + String(lk["id"])
+		mi.position = Vector3((lk["c"] as Vector2).x, LAKE_LEVEL, (lk["c"] as Vector2).y)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 
 func _pond(c: Vector2, r: float) -> void:

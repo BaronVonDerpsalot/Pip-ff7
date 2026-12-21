@@ -20,6 +20,21 @@
 			"road_half": 5
 		}
 	],
+	"lakes": [
+		{
+			"id": "lantern_lake",
+			"name": "Lantern Lake",
+			"c": [
+				458.15,
+				-27.16
+			],
+			"r": 62,
+			"shore": [
+				397.98,
+				-21.9
+			]
+		}
+	],
 	"districts": [
 		{
 			"name": "Organ Courtyard",
@@ -4362,6 +4377,10 @@
 					],
 					"yaw": 64.62
 				}
+			],
+			"open_arc": [
+				-5.0,
+				80
 			]
 		},
 		{

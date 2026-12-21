@@ -611,6 +611,21 @@ func _terrain_probe(with_meadow: bool) -> void:
 		if _reach(g, Vector2(sp["pos"].x, sp["pos"].z), SPOT_RANGE - 0.4).x == 0:
 			bad_sp.append(String(sp["game"]))
 	_check(bad_sp.is_empty(), "every minigame host is reachable " + ", ".join(bad_sp))
+	# the lakes: open water Pip can't wade into, with the shore (the spot to stand and throw from) walkable
+	for lk: Dictionary in lakes:
+		var lc: Vector2 = lk["c"]
+		var lr := float(lk["r"])
+		_check(_reach(g, lc, 4.0).x == 0 and _reach(g, lc + Vector2(lr * 0.6, 0), 4.0).x == 0 and _reach(g, lc + Vector2(0, -lr * 0.6), 4.0).x == 0,
+				"lake %s: Pip can't walk into the water" % lk["id"])
+		var sh_reach := _reach(g, lk["shore"] as Vector2, 2.0)
+		_check(sh_reach.x != 0, "lake %s: its shore is reachable on foot" % lk["id"])
+		var wet := 0
+		for k in 64:
+			var an := TAU * k / 64.0
+			var edge := lc + Vector2.from_angle(an) * (lr * 0.97)
+			if _terrain.height(edge) > LAKE_LEVEL + 0.4:
+				wet += 1
+		print("PROBE lake %s: %.0f m across, the land stands above the water at %d of 64 rim points" % [lk["id"], lr * 2.0, wet])
 	# the soft edge: no way past the boundary
 	var out_p := boundary_c + Vector2(boundary_r - 5.0, 0)
 	_check(not _walkable_ground(out_p) and not _walkable_ground(boundary_c + Vector2(0, boundary_r * 0.99)), "the boundary holds: nothing near the rim is walkable")
@@ -838,6 +853,11 @@ func _terrain_shots() -> void:
 	if not _terrain.ponds.is_empty():
 		var pd: Dictionary = _terrain.ponds[0]
 		spots.append({"name": "pond", "p": (pd["c"] as Vector2) + Vector2(0, float(pd["r"]) + 6.0), "dir": Vector2(0, -1), "pitch": 24.0})
+	for lk: Dictionary in lakes:
+		var shore: Vector2 = lk["shore"]
+		var to_lake := ((lk["c"] as Vector2) - shore).normalized()
+		spots.append({"name": "lake_shore", "p": shore, "dir": to_lake, "pitch": 14.0})
+		spots.append({"name": "lake_from_jetty", "p": shore - to_lake * 16.0, "dir": to_lake, "pitch": 22.0})
 	var edge := boundary_c + Vector2.from_angle(-1.2) * (_terrain.walk_radius() - 4.0)
 	spots.append({"name": "boundary_rim", "p": edge, "dir": (edge - boundary_c).normalized(), "pitch": 14.0})
 	var bgp: Vector2 = squares["BG.e1"]["c"]
