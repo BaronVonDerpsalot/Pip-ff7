@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/minigames/stone_skimming.gd" id="1_skim"]
+[ext_resource type="Script" path="res://scripts/minigames/minigame_arena.gd" id="1_arena"]
 
-[node name="StoneSkimming" type="Node2D"]
-script = ExtResource("1_skim")
+[node name="StoneSkimming" type="Node3D"]
+script = ExtResource("1_arena")
+game_script = "res://scripts/minigames/stone_skimming_3d.gd"

@@ -8,7 +8,7 @@
 		"band_awake": {"scene": "res://scenes/minigames/band_awake.tscn", "title": "Keep the band awake", "dimension": "2d with live 3d"},
 		"tune_choir": {"scene": "res://scenes/minigames/tune_choir.tscn", "title": "The frog choir", "dimension": "2d with live 3d"},
 		"fart_flight": {"scene": "res://scenes/minigames/fart_flight.tscn", "title": "Fart flight", "dimension": "2d with live 3d"},
-		"stone_skimming": {"scene": "res://scenes/minigames/stone_skimming.tscn", "title": "Stone skimming", "dimension": "2d with live 3d"},
+		"stone_skimming": {"scene": "res://scenes/minigames/stone_skimming.tscn", "title": "Stone skimming", "dimension": "3d", "host": "arena"},
 		"symbol_sudoku": {"scene": "res://scenes/minigames/symbol_sudoku.tscn", "title": "Symbol sudoku", "dimension": "2d"},
 		"dance_off": {"scene": "res://scenes/rhythm/dance_off.tscn", "title": "Dance-off", "dimension": "2d with live 3d"},
 		"frog_choir": {"scene": "res://scenes/rhythm/frog_choir.tscn", "title": "Conduct the choir", "dimension": "2d with live 3d"},
