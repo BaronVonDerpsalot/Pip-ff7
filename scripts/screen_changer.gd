@@ -32,6 +32,8 @@ signal arrived
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if RendererRelaunch.apply_choice(get_tree()):
+		return   # starting again in the simpler renderer (Options > Simple graphics)
 	if DebugMenu.enabled():
 		CrashLog.start(self)  # first, so it sees what goes wrong below
 		DebugMenu.add_key()

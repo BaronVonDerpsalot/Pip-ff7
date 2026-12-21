@@ -129,6 +129,10 @@ func _main_rows() -> Array[Dictionary]:
 		_volume("Master volume", "volume_master", "Everything."),
 		_volume("Music volume", "volume_music", "The music."),
 		_volume("Effects volume", "volume_effects", "Farts and other sounds."),
+		{"name": "Simple graphics", "kind": "switch",
+				"hint": "Turn this on if the game runs slowly on this computer. The colours change a little. It takes effect the next time the game starts.",
+				"read": RendererRelaunch.simple_chosen,
+				"write": RendererRelaunch.choose_simple},
 		{"name": "Controls", "kind": "button", "hint": "Change which keys and pad buttons do what.",
 				"press": func() -> void: _show_page("controls")},
 		{"name": "Reset to defaults", "kind": "button", "hint": "Every option and control back as it was.",
@@ -189,6 +193,8 @@ func _value_text(row: Dictionary) -> String:
 			return "‹  %s  ›" % row.names[GameSettings.value(row.setting)]
 		"toggle":
 			return "‹  %s  ›" % ("On" if GameSettings.value(row.setting) else "Off")
+		"switch":   # kept somewhere other than GameSettings: the row brings its own get and set
+			return "‹  %s  ›" % ("On" if row.read.call() else "Off")
 		"volume":
 			var v: float = GameSettings.value(row.setting)
 			var bars := roundi(v * 10.0)
@@ -256,6 +262,8 @@ func _change(by: int) -> void:
 			GameSettings.set_value(row.setting, clampi(GameSettings.value(row.setting) + by, 0, n - 1))
 		"toggle":
 			GameSettings.set_value(row.setting, not GameSettings.value(row.setting))
+		"switch":
+			row.write.call(not row.read.call())
 		"volume":
 			GameSettings.set_value(row.setting, clampf(snappedf(GameSettings.value(row.setting) + by * 0.1, 0.1), 0.0, 1.0))
 			GameSettings.apply_volumes()
@@ -281,7 +289,7 @@ func _press() -> void:
 		"bind":
 			_capturing = row.action
 			_refresh()
-		"toggle", "pick", "volume":
+		"toggle", "switch", "pick", "volume":
 			_change(1)
 
 

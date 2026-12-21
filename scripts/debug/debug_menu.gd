@@ -717,7 +717,7 @@ func _look3d_rows() -> Array[Dictionary]:
 				break
 		LookSaved.save(env, _first_of("DirectionalLight3D") as DirectionalLight3D, _first_of("Camera3D") as Camera3D, get_viewport(), atmo_node)
 		_hint.text = "Saved. These values load by themselves from now on."))
-	rows.append(_button("Forget my saved look", "Deletes the saved look, so the game's own values load again next time.", func() -> void:
+	rows.append(_button("Forget my saved look", "Deletes the saved look, so the look everyone's copy starts with loads again next time.", func() -> void:
 		LookSaved.forget()
 		_hint.text = "Saved look deleted."))
 	var lights: Variant = _const("LIGHTS")
