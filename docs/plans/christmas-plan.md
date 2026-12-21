@@ -70,7 +70,7 @@ Run three or four at once. As a wave 1 thread finishes, its slot goes to 6, then
 One account at a time. The free reset on each must be used by 24 Dec, 23:59 Pacific, which is 07:59 on the 25th in London; double usage runs to 3 Jan, 4 pm Pacific. A reset is worth most when the account is nearly empty, so use it then. Launch-page terms, read 21 Dec.
 - Good places to hop: after wave 1 has merged, after the Tuesday fix list, and after the `christmas` branch is cut. Not in the middle of Thursday's final test.
 - Before a hop, say "swapping". Each thread pushes, merges what it can and finishes its baton (`docs/planning.md`, "Handover and wind-down").
-- On the next account, start with `/pickup`, then carry on from the first unfinished thread above. All three accounts need rules block v2026-12-21 pasted in.
+- On the next account, start with `/pickup`, then carry on from the first unfinished thread above. All three accounts need rules block v2026-12-21b pasted in.
 - Keep two unmerged branches: `claude/project-thread-kocazc` (the boss fight's findings) and `claude/project-thread-vh5f41` (the only copy of the after-Christmas overworld, THE-145).
 
 ## Only the user can do

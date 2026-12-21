@@ -1,40 +1,58 @@
-# The pre-game fakeout's lines (scripts/fakeout.gd; THE-88). Placeholder wording for the user to rewrite; nothing here is canon.
-# Format as lines/slice.txt. A line in (brackets) is narration, shown as a caption with no voice.
+# The pre-game fakeout's lines (scripts/fakeout/fakeout.gd; THE-88, THE-241). Drafts for the user to rewrite; nothing here is canon.
+# Format as lines/slice.txt. A line in (brackets) is a caption with no voice.
+# In fk_title the 2nd, 3rd and 4th lines each make something appear on stage as they start (a light, a backdrop, a shadow).
 
-== fk_recap
-(LAST TIME ON PIP...)
-(Wobbly footage. Pip goes through the game-show door. The door slams.)
-(GAME 2.)
 
 == fk_title
-Pip: Welcome to PIP 2! Bigger! Better! Leagues ahead of PIP 1!
-Pip: Lighting! Backgrounds! Actual shadows!
+Pip: Welcome to PIP 2! Leagues ahead of PIP 1!
+Pip: Lighting!
+Pip: Backgrounds!
+Pip: ACTUAL SHADOWS!
 Pip: You are going to be SO impressed.
 
 == fk_room1
 Pip: ...Why does it look like this?
 Pip: That's not a shadow, that's a smudge. Mike! MIKE! Did you do this?!
-Pip: Fine. Two doors. PIP 0.5 and PIP 2. Obviously the PIP 2 one.
+Pip: Fine. Two doors. PIP 0.5 or PIP 2. Obviously PIP 2.
 
 == fk_room1_wrong
 Pip: No, wrong door! I pressed RIGHT! Why is every direction LEFT?!
 
+# The doors have swapped sides, and now every direction is right.
 == fk_room2
-Pip: Okay. That's better. That's... that's not better. Why am I square?
-Pip: PIP 0.25 or PIP 2. I'm going right. I am definitely going right.
+Pip: I have CORNERS. I didn't have corners this morning.
+Pip: Ha! He's moved the good door to the LEFT. Left is all I can do!
 
 == fk_room2_wrong
-Pip: LEFT AGAIN?! MIKE!! I can hear you laughing!
+Pip: NOW it goes right?! MIKE! I can hear you laughing!
 
+# Two PIP 2 doors. The sign flips as he gets there.
 == fk_room3
+Pip: I'm a pile of bricks. But look! TWO good doors. You can't get this wrong.
+
+== fk_room3_wrong
+Pip: It CHANGED! You all saw that! It changed!
+
+# He refuses to move, so the door comes to him.
+== fk_room4
+Pip: Right. I'm not walking anywhere. I'm standing HERE.
+
+== fk_room4_wrong
+Pip: No. No no no. Doors don't DO that.
+
+== fk_room5
+Pip: I can taste maths.
+
+== fk_room5_wrong
+Pip: WHERE'S THE FLO-
+
+== fk_room6
 Pip: h-hello? bzzt. I can't feel my... colours.
 Pip: Mike. Blow. On. The. Cartridge.
 
 == fk_blow_stall
 Pip: It nearly worked! It's... no. It's not working.
-Pip: I'm going to have to help.
+Pip: Stand back. I'm going to have to help.
 
 == fk_blow_fixed
-(PFFFFFT.)
-Pip: ...That did it. That definitely did it.
-(PIP 2.)
+Pip: ...That did it.

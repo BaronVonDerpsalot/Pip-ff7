@@ -15,10 +15,10 @@ Written 2026-12-11 so a second Claude, a collaborator or any new agent starts le
 - Cloud environment settings (network hosts, secrets) can't be edited from the mobile app. Do that with him on the laptop.
 
 ## Seeing the game from the cloud
-Cloud threads can run Godot headless and take real screenshots; the project uses the Compatibility renderer everywhere, so they match the PC. Method is in `recipes/godot.md` ("cloud threads can get Godot from GitHub"). In short:
+Cloud threads can run Godot headless and take real screenshots; the game runs Forward+, which the cloud can do in software (`recipes/renderer.md`). Method is in `recipes/godot.md` ("cloud threads can get Godot from GitHub"). In short:
 1. Download `Godot_v4.7.2-stable_linux.x86_64.zip` from the `godotengine/godot-builds` GitHub release (downloads.godotengine.org is blocked).
 2. Copy the repo to `/tmp` without `.git`, run `--import`, then run a throwaway probe scene.
-3. Screenshots: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-method gl_compatibility --rendering-driver opengl3 -s probe.gd`, then save `root.get_texture().get_image()` as a PNG. The dummy renderer prints harmless `pip_shadow` shader errors.
+3. Screenshots: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-method forward_plus --rendering-driver vulkan -s probe.gd` (lavapipe: `recipes/godot.md`; MSAA off), then save `root.get_texture().get_image()` as a PNG. The dummy renderer prints harmless `pip_shadow` shader errors.
 - Hugging Face is blocked from the cloud. LaMa works: `pip install torch` from PyPI plus `big-lama` from GitHub (~6 GB).
 
 ## CI, builds and delivery
@@ -31,7 +31,7 @@ Cloud threads can run Godot headless and take real screenshots; the project uses
 - M7 (the slice) finished on 2026-12-11 with the user playing it start to end on the pad. M8 to M15 now exist as milestones on the board. Check the board before saying what is active.
 - Non-high-stakes work goes straight to main after the game imports clean and a probe runs clean. High stakes (Pip's Blender rig, LFS assets, rewriting `DECISIONS.md` or the board, deleting files or branches) wait for his yes. Cloud sessions can't delete remote branches; ask him.
 - Every Claude account's PRs merge under the same rules (CLAUDE.md, "Commits"): docs at once, tools on their own test, game work after import and probe. Only Antigravity's and a human collaborator's drafts wait for the user to pass them, in themed batches on a preview branch with a pass/fail/other checklist artifact.
-- Start with `/pickup`; leave a baton on every issue you touch (`docs/handover/TEMPLATE.md`); ask another account through a `For <letter>` Handoff issue (`docs/planning.md`).
+- Start with `/pickup`; leave a baton on every issue you touch (`docs/handover/TEMPLATE.md`); ask another account through a Handoff issue (`docs/planning.md`).
 - Cloud clones are shallow (2026-12-17): run `git fetch --unshallow` before merging main, or the merge base is missing and the merge fails or conflicts wrongly.
 - To see what another agent is doing, check open PRs (`gh api repos/BaronVonDerpsalot/Pip-ff7/pulls`), not just `git log`.
 

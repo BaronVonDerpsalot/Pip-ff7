@@ -9,7 +9,9 @@ extends Node
 
 ## The fog quad draws at render priority 100 (it reads the screen copy and paints it over everything drawn before it).
 ## Anything that must stay visible through the haze, like Label3D text and door beams, draws after it at this priority.
-const FOG_PRIORITY := 100
+## The haze redraws the picture from a copy taken before anything see-through is drawn, so it has to come first: after them, it
+## wiped out the lake, lamp halos, light pools and glows (THE-240). They draw over it, unhazed; big water should be opaque.
+const FOG_PRIORITY := -100
 const OVERLAY_PRIORITY := 110
 
 @export var anime_sky := true:
@@ -272,7 +274,7 @@ func _dress_fog() -> void:
 	_fog_mat.set_shader_parameter("fog_amount", fog_amount)
 	_fog_mat.set_shader_parameter("fog_near", 8.0)
 	_fog_mat.set_shader_parameter("fog_far", fog_far)
-	_fog_mat.render_priority = FOG_PRIORITY  # after the water, so the water is hazed too
+	_fog_mat.render_priority = FOG_PRIORITY
 	var q := QuadMesh.new()
 	q.size = Vector2(2, 2)
 	var qi := MeshInstance3D.new()

@@ -107,6 +107,7 @@ var _active_markers: Array = []
 var _active_spots: Array = []
 var _spot_label: Label
 var _starting := false
+var place_game: MinigamePlace   # the game being played in the world, if any
 var _hint_label: Label
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
@@ -446,12 +447,13 @@ func _climb_y(cl: Dictionary, x: float, z: float) -> float:
 
 ## The height of the land at (x, z): climbs, mesas and causeways; 0 elsewhere.
 func _ground_y(x: float, z: float) -> float:
-	var y := 0.0
-	for cl: Dictionary in climbs:
-		y = maxf(y, _climb_y(cl, x, z))
 	var p := Vector2(x, z)
-	if _terrain != null:
-		y = maxf(y, _terrain.height(p))
+	# the land may dip below 0 (meadow hollows, pond and lake shores): Pip and props stand on it, not on a floor at 0
+	var y := _terrain.height(p) if _terrain != null else 0.0
+	for cl: Dictionary in climbs:
+		var cy := _climb_y(cl, x, z)
+		if cy > 0.0:
+			y = maxf(y, cy)
 	if _raised.is_empty():
 		return y
 	for rz: Dictionary in _raised:
@@ -1252,9 +1254,17 @@ func _def_dist(def: Dictionary, p: Vector2) -> float:
 	return _seg_dist(p, def["a"], def["b"]) - street_half
 
 
+## Pip may wet his feet at the edge of a pond or lake, no more.
+func _in_deep_water(p: Vector2) -> bool:
+	for pd: Dictionary in _terrain.ponds:
+		if p.distance_to(pd["c"]) < float(pd["r"]) + 12.0:
+			return _terrain.height(p) < LAKE_LEVEL - 0.12
+	return false
+
+
 func _walkable_ground(p: Vector2) -> bool:
 	if open_walk:
-		if p.distance_to(boundary_c) >= _terrain.walk_radius():
+		if p.distance_to(boundary_c) >= _terrain.walk_radius() or _in_deep_water(p):
 			return false
 		# a mesa or causeway is a cliff: it can only be entered through its own square or street
 		if not _raised.is_empty() and _terrain.dmin(p) >= 0.0 and _on_raised(p):
@@ -1580,6 +1590,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var r: float = def["r"]
 		if not sloped:
 			steps.append(func() -> void: _square_ground(c, r, sq, _ground_level(id)))
+			for arm: Dictionary in _paving_arms(id):
+				steps.append(func() -> void: _paving_arm(c, r, arm, _ground_level(id)))
 		var dirs := _exit_angles(id)
 		var ring: String = sq.get("ring", "houses")
 		# ring of houses (or trees, or houses and fences) just outside the walkable disc, skipping where streets leave
@@ -1687,8 +1699,11 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 					var kit := free_houses and _is_free_id(id)
 					steps.append(func() -> void: _house_glb(path, p, look, w, kit, "st:" + id))
 				along += 9.0
+		var story_lamps := String(st.get("lamps_need", ""))
+		if story_lamps != "":
+			steps.append(func() -> void: _far_road(a, b, dir, story_lamps))
 		var lamp_step := 14.0 if not lane else 22.0
-		var lamp_along := 7.0
+		var lamp_along := 7.0 if story_lamps == "" else INF   # a road the story lights has its own lamps
 		var lamp_pts2: Array[Vector3] = []
 		while lamp_along < len_ - 2.0:
 			var side2 := 1.0 if int(lamp_along / lamp_step) % 2 == 0 else -1.0
@@ -1720,6 +1735,8 @@ func _banner(p: Vector2, yaw: float) -> void:
 
 
 func _tree(p: Vector2, kind: int, h: float) -> void:
+	if _terrain != null and _terrain_pond_at(p, 0.0):
+		return
 	var trees := [T + "tree-high-round.glb", T + "tree.glb", T + "tree-crooked.glb"]
 	_piece(trees[kind % 3], Vector3(p.x, 0, p.y), float(kind) * 47.0, 0.0, h, Color.WHITE.lerp(_look["tree_tint"], 0.7), 0.06)
 	_blockers.append({"c": p, "r": 0.9})
@@ -1808,8 +1825,131 @@ func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
 	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var paving_r := r * float(sq.get("paving", 0.5))
 	if paving_r > 0.5:
-		var p := _cyl(paving_r * 2.0, 0.084 + lift, _mat_shaped(1, pcol[0], pcol[1], 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
+		var p := _cyl(paving_r * 2.0, 0.084 + ARM_ROOM + lift, _mat_shaped(1, pcol[0], pcol[1], 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The paved streets that arrive at a square whose paving is a circle smaller than the square: each needs a strip of the
+## same stones from the square's rim in to the circle, or the road stops short and leaves a band of dirt (THE-227).
+## {"dir": from the centre toward the street, "lift": its own height among the arms that overlap it}. Country lanes are dirt
+## and squares without a paved circle have nothing to join, so they get none.
+func _paving_arms(id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var sq: Dictionary = squares[id]
+	var r := float(sq["r"])
+	if sq.get("ground", "dirt") == "grass" or r * float(sq.get("paving", 0.5)) <= 0.5:
+		return out
+	var c: Vector2 = sq["c"]
+	var entries: Array[Dictionary] = []
+	for def in _defs():
+		if def["kind"] != "street" or (def["st"] as Dictionary).get("lane", false):
+			continue
+		for pt: Vector2 in [def["a"], def["b"]]:
+			if pt.distance_to(c) > r + 0.6 or pt.distance_to(c) < r * 0.5:
+				continue
+			var dir := (pt - c).normalized()
+			var pts: Array = []
+			for k in 8:
+				pts.append(c + dir * lerpf(r * float(sq.get("paving", 0.5)) - ARM_UNDER, r + ARM_OVER, k / 7.0))
+			entries.append({"key": str(entries.size()), "kind": 1, "pts": pts, "rad": street_half - 0.5, "dir": dir,
+				"street": _ground_level(String(def["id"])) - _ground_level(id)})
+	# the lowest step that neither an arm it overlaps nor the street under it has
+	var steps: Array[int] = []
+	for i in entries.size():
+		var e := entries[i]
+		var used := {int(e["street"]): true}
+		for j in i:
+			var pair := _colour_levels([entries[j], e] as Array[Dictionary])
+			if pair[e["key"]] != pair[entries[j]["key"]]:
+				used[steps[j]] = true
+		var step := 1
+		while used.has(step):
+			step += 1
+		steps.append(step)
+		out.append({"dir": e["dir"], "paving": float(sq.get("paving", 0.5)), "lift": ARM_STEP * step})
+	return out
+
+
+const ARM_UNDER := 1.6    # metres an arm runs in under the circle, past its frayed rim
+const ARM_OVER := 1.4     # and out over the end of the street
+const ARM_STEP := 0.003   # between arms that overlap, and between an arm and the street under it
+const ARM_ROOM := 0.0135  # how far the circle is raised so it always covers the arms' ends (and stays under a 0.1 m stage disc)
+
+
+func _paving_arm(c: Vector2, r: float, arm: Dictionary, level: int) -> void:
+	var pcol: Array = _look["paving"]
+	var dir: Vector2 = arm["dir"]
+	var from := r * float(arm["paving"]) - ARM_UNDER
+	var to := r + ARM_OVER
+	var mid := c + dir * (from + to) * 0.5
+	var yaw := rad_to_deg(atan2(-dir.y, dir.x))
+	var top := _mat_shaped(1, pcol[0], pcol[1], 2, street_half - 0.5, 0.9)
+	var mi := _box(Vector3(to - from, 0.0825 + LEVEL_STEP * level + float(arm["lift"]), street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A road out of the region whose lamps the story lights (the street's `lamps_need`, scripts/road_lamps.gd): the lamps run
+## along the street and on past the gate, with the road itself, so from the gate Pip sees them going away into the distance.
+const FAR_ROAD_ON := 46.0     # metres of road past the gate
+const FAR_LAMP_STEP := 8.5
+
+
+func _far_road(a: Vector2, b: Vector2, dir: Vector2, need: String) -> void:
+	var perp := Vector2(-dir.y, dir.x)
+	var end := b + dir * FAR_ROAD_ON
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half := street_half - 0.5
+	var n := int(FAR_ROAD_ON / 2.0)
+	var rows: Array[PackedVector3Array] = []
+	for i in n + 1:
+		var row := PackedVector3Array()
+		for k in 5:
+			var q := b + dir * FAR_ROAD_ON * float(i) / n + perp * lerpf(-half, half, k / 4.0)
+			row.append(Vector3(q.x, _ground_y(q.x, q.y) + 0.08, q.y))
+		rows.append(row)
+	for i in n:
+		for k in 4:
+			for v: Vector3 in [rows[i][k], rows[i + 1][k], rows[i][k + 1], rows[i][k + 1], rows[i + 1][k], rows[i + 1][k + 1]]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	var road := MeshInstance3D.new()
+	road.mesh = st.commit()
+	var mat := _mat(3, _look["lane"], (_look["dirt"] as Array)[1]).duplicate() as ShaderMaterial
+	road.material_override = mat
+	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	road.set_meta("noshift", true)
+	add_child(road)
+	var lamps := RoadLamps.new()
+	lamps.set_meta("noshift", true)
+	add_child(lamps)
+	var along := 5.0
+	var side := 1.0
+	while along < a.distance_to(end):
+		if absf(along - a.distance_to(b)) > 2.5:   # clear of the gate's own posts
+			var p := a + dir * along + perp * side * (street_half - 0.9)
+			var y := _ground_y(p.x, p.y)
+			var post := _piece(T + "lantern.glb", Vector3(p.x, y, p.y), 0.0, 0.0, 3.1, Color(1.0, 0.95, 0.85), 0.03, 0.0)
+			post.set_meta("noshift", true)
+			var bulb := _mat(0, RoadLamps.DARK_BULB).duplicate() as ShaderMaterial
+			var glass := _cyl(0.46, 0.5, bulb, Vector3(p.x, y + 2.65, p.y), null, false, 8)
+			glass.set_meta("noshift", true)
+			lamps.add_lamp(Vector3(p.x, y + 2.9, p.y), y, bulb)
+			_blockers.append({"c": p, "r": 0.5})
+		along += FAR_LAMP_STEP
+		side = -side
+	lamps.begin(need)
+
+
+## Is p on the stretch of a story-lit road past its gate? (The meadow's trees and rocks keep off it.)
+func _on_far_road(p: Vector2) -> bool:
+	for st: Dictionary in streets:
+		if String(st.get("lamps_need", "")) != "":
+			var b: Vector2 = st["b"]
+			var dir := (b - (st["a"] as Vector2)).normalized()
+			if Geometry2D.get_closest_point_to_segment(p, b, b + dir * FAR_ROAD_ON).distance_to(p) < street_half + 2.0:
+				return true
+	return false
 
 
 func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
@@ -1832,7 +1972,8 @@ func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
 
 ## A street that rises or falls over the low land: a paved ribbon that follows the heights, stairs where it is steep.
 func _street_ramp(a: Vector2, b: Vector2, ya: float, yb: float, lane: bool) -> void:
-	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, Color("b3a891"), Color("968b78"))
+	var pcol: Array = _look["paving"]
+	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, pcol[0], pcol[1])   # the square's own stones, so the join doesn't show
 	var mi := MeshInstance3D.new()
 	mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
 	mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a")) if absf(yb - ya) >= Terrain.STAIR_MIN_RISE else top
@@ -1865,7 +2006,7 @@ func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGen
 			continue
 		if near_edge and rng.randf() < 0.2:
 			continue
-		if _terrain_pond_at(p, 3.0):
+		if _terrain_pond_at(p, 3.0) or _on_far_road(p):
 			continue
 		var pp := p
 		batch.append(func() -> void: _tree(pp, kind, h))
@@ -1884,7 +2025,7 @@ func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGen
 	for i in 2:
 		var rp := c + Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
 		var rr := rng.randf_range(0.7, 1.6)
-		if _terrain.dmin(rp) < 12.0 or rp.distance_to(boundary_c) > wr or _terrain_pond_at(rp, 3.0):
+		if _terrain.dmin(rp) < 12.0 or rp.distance_to(boundary_c) > wr or _terrain_pond_at(rp, 3.0) or _on_far_road(rp):
 			continue
 		var ry := rng.randf() * 360.0
 		steps.append(func() -> void: _rock(rp, rr, ry))
@@ -1900,7 +2041,8 @@ func _meadow_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGen
 
 func _terrain_pond_at(p: Vector2, pad: float) -> bool:
 	for pd: Dictionary in _terrain.ponds:
-		if p.distance_to(pd["c"]) < float(pd["r"]) + pad:
+		var d := p.distance_to(pd["c"])
+		if d < float(pd["r"]) + pad or (d < float(pd["r"]) + 12.0 and _terrain.height(p) < LAKE_LEVEL + 0.1):
 			return true
 	return false
 
@@ -1920,7 +2062,7 @@ func _rock(p: Vector2, r: float, yaw: float) -> void:
 func _build_lakes() -> void:
 	for lk: Dictionary in lakes:
 		var cm := CylinderMesh.new()
-		var r := float(lk["r"]) * 0.97
+		var r := float(lk["r"]) * 1.1   # past the waterline all round: the land rising out of the water is the shore
 		cm.top_radius = r
 		cm.bottom_radius = r
 		cm.height = 0.04
@@ -1932,13 +2074,14 @@ func _build_lakes() -> void:
 		mi.mesh = cm
 		mi.material_override = mat
 		mi.name = "Lake_" + String(lk["id"])
+		lk["water"] = mat
 		mi.position = Vector3((lk["c"] as Vector2).x, LAKE_LEVEL, (lk["c"] as Vector2).y)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 
 
 func _pond(c: Vector2, r: float) -> void:
-	var w := _cyl(r * 1.9, 0.05, _mat(6, Color("5aa4b4"), Color("8fd0d8")), Vector3(c.x, -0.55, c.y), null, false, 28)
+	var w := _cyl(r * 2.0 + 14.0, 0.05, _mat(6, Color("5aa4b4"), Color("8fd0d8")), Vector3(c.x, -0.55, c.y), null, false, 28)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.set_meta("noshift", true)
 	_blockers.append({"c": c, "r": r * 0.9})
@@ -2202,7 +2345,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	l.visibility_range_end = 40.0
 	ViewPrefs.tag_label(l)
 	add_child(l)
-	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "label": l, "ring": ring, "base_y": l.position.y})
+	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "spot": sp, "label": l, "ring": ring, "base_y": l.position.y})
 	_dressing_count += 3
 
 
@@ -2402,7 +2545,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 	if spots_key != "":
 		for sp: Dictionary in MinigameSpots.spots():
 			var at: Array = sp.get(spots_key, [])
-			if at.size() == 2 and c.distance_to(Vector2(at[0], at[1])) < r:
+			var home := String(sp.get("square", ""))  # a host standing outside its square's rim names the square
+			if at.size() == 2 and (home == sq_id if home != "" else c.distance_to(Vector2(at[0], at[1])) < r):
 				var spd: Dictionary = sp
 				steps.append(func() -> void: _minigame_spot(spd, spots_key))
 	for item: Dictionary in sq.get("place", []):
@@ -2771,6 +2915,8 @@ func _scatter_outside(steps: Array[Callable], def: Dictionary, rng: RandomNumber
 		var tint := Color.WHITE.lerp(Color(0.95, 1.0, 0.5), 0.6 + rng.randf() * 0.4)
 		var h := rng.randf_range(4.5, 8.0)
 		var yaw := rng.randf() * 360.0
+		if _terrain != null and _terrain_pond_at(p, 0.0):
+			continue
 		steps.append(func() -> void:
 			_piece(path, Vector3(p.x, 0, p.y), yaw, 0.0, h, tint, 0.06)
 			_dressing_count += 1)
@@ -2834,6 +2980,8 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
 	carry_tick(delta, moving, _run, bumped)
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
+	if _barrow_tick(delta, moving):
+		return
 	if moving != _pip_moving:
 		_pip_moving = moving
 		if _pip_anim != null:
@@ -2980,6 +3128,7 @@ func _update_noise_bar(show: bool) -> void:
 # --- A timed race round checkpoints (THE-204, the festival barrow race) ------------------------------------------------
 # Data: `== race <id>` blocks in lines/story_3d.txt: `begin:` the flag the starter's talk sets, `sets:` the flag finishing
 # sets, `time:` seconds, `check:` x,z,r | x,z,r ... (in order) and `finish:` x,z,r. The clock runs only while no box is open.
+# `push: barrow` has Pip push the wheelbarrow for as long as the race is on (PipBarrow).
 
 var _race: Dictionary = {}
 var race_left := 0.0
@@ -3047,6 +3196,30 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 	_race_label.visible = show
 	if show:
 		_race_label.text = "Barrow race: %d s   checkpoint %d of %d" % [ceili(race_left), mini(race_next + 1, n_checks + 1), n_checks + 1]
+
+
+var _barrow: PipBarrow
+
+
+## A race block with `push: barrow` puts the wheelbarrow in Pip's hands while its clock is set, and his loops become the
+## barrow's (PipBarrow). True while he has it. A fart takes his hands off it for as long as it lasts.
+func _barrow_tick(delta: float, moving: bool) -> bool:
+	var want := String(_race.get("push", "")) == "barrow" and not _interior_open
+	if want and _barrow == null and _pip_anim != null:
+		_barrow = PipBarrow.give(_pip, _pip_anim)
+		_creature_tint(_barrow, null, 0.012)
+	elif not want and _barrow != null:
+		_barrow.put_down()
+		_barrow = null
+		_pip_moving = false
+	if _barrow == null:
+		return false
+	if _fart_t > 0.0:
+		return true
+	var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale * _carry_speed if moving else 0.0
+	var wheel := _pip.position + _pip.basis.z.normalized() * PipBarrow.axle_ahead() * _pip.scale.x
+	_barrow.tick(delta, speed, _run, _ground_y(wheel.x, wheel.z) - _pip.position.y)
+	return true
 
 
 ## The story can hold the day clock (`time:` on the current chapter, lines/story.txt): dusk for the festival, night for the
@@ -3297,9 +3470,86 @@ func _talk_keys() -> String:
 
 func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = true
+	if String((sp["spot"] as Dictionary).get("host", "")) == "place":
+		_play_in_place(sp["spot"])
+		return
 	var heading := _pip.rotation.y
 	await MinigameLink.start_game(get_tree(), sp["game"], scene_file_path, _pip.position, heading)
 	_starting = false
+
+
+## Plays a spot's game where it stands (MinigamePlace). `_starting` and `_int_busy` hold the prompt, Pip and the talks.
+func _play_in_place(spot: Dictionary) -> void:
+	for lk: Dictionary in lakes:
+		if String(lk["id"]) != String(spot.get("lake", "")):
+			continue
+		_int_busy = true
+		_spot_label.text = ""
+		_show_spot_labels(false)
+		place_game = MinigamePlace.new()
+		add_child(place_game)
+		place_game.start(self, spot["minigame"], lake_anchor(lk), lk["water"])
+		return
+	push_warning("district_3d: spot %s has no lake here" % spot.get("id", "?"))
+	_starting = false
+
+
+## Called by MinigamePlace when the player leaves: Pip walks again.
+func place_game_over() -> void:
+	place_game = null
+	_show_spot_labels(true)
+	_int_busy = false
+	_starting = false
+
+
+## The floating names over the minigame hosts, and the corner map, are out of the way while a game plays here.
+func _show_spot_labels(on: bool) -> void:
+	for sp: Dictionary in _active_spots:
+		if is_instance_valid(sp["label"]):
+			(sp["label"] as Label3D).visible = on
+	if _map_hud != null:
+		_map_hud.visible = on
+
+
+## For MinigamePlace: the live Pip.
+func pip_node() -> Node3D:
+	return _pip
+
+
+## For MinigamePlace: takes the camera off Pip (true) or gives it back, behind him.
+func hold_camera(held: bool) -> Camera3D:
+	if _cam_follow == held:
+		_cam_follow = not held
+		if not held:
+			_cam_yaw = _pip.rotation.y + PI
+			_cam_focus = _pip.position + Vector3(0, 1.0, 0)
+	return _cam
+
+
+## For MinigamePlace: Pip walks to `to` in `seconds` and turns to face `dir`.
+func walk_pip_to(to: Vector3, dir: Vector3, seconds: float) -> void:
+	var face := atan2(dir.x, dir.z)
+	var step := Vector2(to.x - _pip.position.x, to.z - _pip.position.z)
+	_pip_anim.play("pip_walk")
+	if step.length() > 0.3:
+		_pip.rotation.y = atan2(step.x, step.y)
+	var tw := create_tween()
+	tw.tween_property(_pip, "position:x", to.x, seconds)
+	tw.parallel().tween_property(_pip, "position:z", to.z, seconds)
+	tw.tween_callback(func() -> void: _pip_anim.play("pip_idle"))
+	tw.tween_property(_pip, "rotation:y", _pip.rotation.y + angle_difference(_pip.rotation.y, face), 0.25)
+
+
+## Where a water game stands on a lake's shore: on dry land by the waterline, at the water's height, -z out over the lake.
+func lake_anchor(lk: Dictionary) -> Transform3D:
+	var shore: Vector2 = lk["shore"]
+	var out := ((lk["c"] as Vector2) - shore).normalized()
+	var p := shore + out * 6.0
+	for i in 160:
+		if _ground_y(p.x, p.y) >= LAKE_LEVEL + 0.12:
+			break
+		p -= out * 0.1
+	return Transform3D(Basis.looking_at(Vector3(out.x, 0, out.y)), Vector3(p.x, LAKE_LEVEL + 0.02, p.y))
 
 
 ## The camera's pull-in test runs 15 steps a frame; checking every house in every loaded chunk each time cost over 3 ms on the

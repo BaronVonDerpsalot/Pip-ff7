@@ -20,10 +20,12 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
+| change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the grass layer, camera distance or house outline strength | `grass-jam.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
+| review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |

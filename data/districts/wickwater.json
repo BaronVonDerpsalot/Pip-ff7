@@ -1951,7 +1951,7 @@
 				112.98
 			],
 			"r": 8.98001865665148,
-			"y": 2.5,
+			"y": 1.5,
 			"covers": [
 				"Organ Courtyard:d1"
 			],
@@ -6053,7 +6053,7 @@
 			"a": "OC.c",
 			"b": "OC.d1",
 			"ya": 0.0,
-			"yb": 2.5
+			"yb": 1.5
 		},
 		{
 			"id": "OC.b1~f1",
@@ -6533,6 +6533,7 @@
 			"exit": "second",
 			"exit_needs": "flag:wickwater_done",
 			"exit_shut": "wk_far_road_dark res://lines/wickwater.txt",
+			"lamps_need": "flag:wickwater_done",
 			"ya": 0.0
 		}
 	],

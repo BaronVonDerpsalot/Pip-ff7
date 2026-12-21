@@ -178,7 +178,7 @@ func _check_spots() -> void:
 			if not ok_reach:
 				unreachable.append(String(sp2["game"]))
 	_pip.position = keep
-	_check(found_games.size() == 12, "all 12 minigame hosts are in the district (%d)" % found_games.size())
+	_check(found_games.size() == 11, "all 11 minigame hosts are in the district; stone skimming is at Lantern Lake (%d)" % found_games.size())
 	_check(unreachable.is_empty(), "Pip can stand within reach of every host (unreachable: %s)" % ", ".join(unreachable))
 
 
@@ -634,6 +634,7 @@ func _routines_probe() -> void:
 	_check(s1["pos"] != p1, "and carries on once Pip has gone (phase %s, step %d)" % [s1["phase"], s1["step"]])
 	s1["story"] = false
 	# 4. markers: a cyan marker over each villager who is out, none for those indoors, and the switch hides them
+	_routines.show_markers = true
 	_routines.tick(0.1, pip, false)
 	var out_n := 0
 	var shown := 0
@@ -654,7 +655,6 @@ func _routines_probe() -> void:
 		if m2 != null and m2.visible:
 			still += 1
 	_check(still == 0, "the debug switch hides the markers")
-	_routines.show_markers = true
 	# 5. cost
 	var costs := {}
 	for tr in [2, 1, 0]:

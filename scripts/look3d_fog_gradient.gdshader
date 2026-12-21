@@ -12,6 +12,25 @@ float gl_ndc_z(float d) {
 #endif
 }
 
+// The haze is mixed in display (sRGB) space in both renderers. Compatibility hands this shader the picture that way and shows
+// what it returns; Forward+ works in linear light, where the same mix comes out far paler (THE-240), so convert there and back.
+vec3 to_display(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return c;
+#else
+	c = max(c, vec3(0.0));
+	return mix(1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, c * 12.92, lessThan(c, vec3(0.0031308)));
+#endif
+}
+
+vec3 from_display(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return c;
+#else
+	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
+#endif
+}
+
 uniform sampler2D SCREEN_TEXTURE : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D DEPTH_TEXTURE : hint_depth_texture, filter_linear;
 // repeat_disable: with the default repeat, a lookup at 0 (everything nearer than fog_near) blends in the far, opaque
@@ -44,6 +63,6 @@ void fragment() {
     vec4 fog_color = texture(gradient, vec2(fog_factor, 0.0));
 
     
-    vec3 final_color = mix(original.rgb, fog_color.rgb, fog_color.a * fog_strength);
-    ALBEDO = final_color;
+    vec3 final_color = mix(to_display(original.rgb), fog_color.rgb, fog_color.a * fog_strength);
+    ALBEDO = from_display(final_color);
 }
