@@ -30,6 +30,9 @@ remind yourself: before building anything over one session, read `docs/recipes/I
 ## 3c. Crash logs
 If the user's PC folder is reachable, read any new files in `game-logs/` beside the repo and handle them as `docs/recipes/crash-logs.md` ("Collecting them") says: errors, crashes and freezes from his play sessions. If the PC isn't reachable, or there is nothing new, skip it without a word.
 
+## 3d. Checks left waiting
+If a baton or the roll-up names a test or build still to check on pushed work, check it (a Sonnet job) and report a failure under "Needs you" or start the fix in step 5.
+
 ## 4. The brief
 Send this before any chores. One short message, in this order, nothing else:
 1. **Needs you:** instructions out of date, the roll-up's questions for the user, Owner User issues, **polish debt** (count, oldest, cap reached or not).
@@ -43,6 +46,7 @@ Send this before any chores. One short message, in this order, nothing else:
 Only when the user hopped accounts, typed `/pickup` or asked you to carry on. If you ran this just to answer a status question, stop at the brief.
 - Take the first three or four jobs from the roll-up's "Start these, in order" list and start them without asking: one thread each in a Project, with the model it names and a pointer to the card's baton. A session that can't start threads takes the first job itself.
 - Skip a job, and say so in a line, if it is under "Don't start without the user's word", it waits on the user or on unfinished work, or its card is still claimed (In Progress with no `Released` comment newer than the claim, and a baton or comment under 12 hours old).
+- Keep to four Opus jobs at once, counting those already running, and give routine jobs to Sonnet 5.6 whatever the list names (`docs/planning.md`, "Models and effort").
 - Claim each card as it starts (`CLAUDE.md`, "The board").
 - Take on the roll-up's "What the coordinator keeps an eye on" list as your own.
 - No such list in the newest roll-up: propose the first jobs from the active plan and wait for a yes.
