@@ -9,7 +9,10 @@ uniform float sway = 0.05;
 uniform float bright = 1.0;
 uniform vec3 crown : source_color = vec3(1.0, 0.95, 0.72);
 
+uniform vec3 pip = vec3(0.0, -1000.0, 0.0);  // where he is: what stands between him and the camera thins out
+
 varying vec4 tone;
+varying float front;
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -24,16 +27,22 @@ void vertex() {
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	tone = COLOR;
+	front = smoothstep(0.5, 2.0, distance(CAMERA_POSITION_WORLD, pip) - distance(CAMERA_POSITION_WORLD, at));
 }
 
 void fragment() {
 	vec4 t = texture(card, UV);
-	// The cut-outs carry a pale fringe from their white paper: drop the thin, washed-out edge.
-	float pale = smoothstep(0.62, 0.8, min(t.r, min(t.g, t.b)));
-	if (t.a - pale * 0.6 < 0.5) {
+	vec4 him = PROJECTION_MATRIX * VIEW_MATRIX * vec4(pip, 1.0);
+	vec2 off = (SCREEN_UV - (him.xy / him.w * 0.5 + 0.5)) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+	float hole = front * smoothstep(0.24, 0.10, length(off)) * step(0.0, him.w);
+	float grain = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
+	if (t.a < 0.5 || grain < hole * 0.92) {
 		discard;
 	}
-	vec3 c = t.rgb * tone.rgb * bright;
+	// The cut-outs carry a pale fringe from their white paper: paint it with the colour of the leaves round it.
+	vec4 around = textureLod(card, UV, 4.0);
+	float pale = smoothstep(0.42, 0.62, min(t.r, min(t.g, t.b)));
+	vec3 c = mix(t.rgb, around.rgb * 0.9, pale) * tone.rgb * bright;
 	ALBEDO = mix(c, c * crown * 1.25, smoothstep(0.55, 0.0, UV.y) * 0.7);
 }
 

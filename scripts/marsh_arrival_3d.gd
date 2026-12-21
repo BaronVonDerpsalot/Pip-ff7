@@ -55,10 +55,23 @@ func _scatter_more() -> void:
 		var z := _rng.randf_range(EXIT_Z - 14.0, SOUTH_END)
 		var x := _rng.randf_range(-BOWL_HALF, BOWL_HALF)
 		var off := absf(x - road_x(z))
-		if off < 3.4 or _outside(x, z) > -1.0 or _near_start(x, z) or _noise.get_noise_2d(x * 1.6, z * 1.6) < 0.02:
+		if off < 3.4 or _outside(x, z) > -1.0 or _in_view(x, z, 4.0) or _noise.get_noise_2d(x * 1.6, z * 1.6) < 0.02:
 			continue
 		if _wet(x, z) < 0.98:
 			_card("reeds" if _rng.randf() < 0.7 else "tuft", x, z, _rng.randf_range(1.2, 2.5), 0.0)
+
+
+func _in_view(x: float, z: float, room: float) -> bool:
+	return super(x, z, room) or _in_shot(x, z, room)
+
+
+func _in_shot(x: float, z: float, room: float) -> bool:
+	var pip := Vector2(road_x(START_Z), START_Z)
+	for i in 25:
+		var at := _along(SHOT_FROM, i / 24.0)
+		if (pip + Vector2(at.x, at.z)).distance_to(Vector2(x, z)) < room:
+			return true
+	return false
 
 
 ## The far end is a soft glow in the reeds, not a gate. The mist and the sunbeams belong to the marsh too.
@@ -146,6 +159,7 @@ func _aim_shot(k: float) -> void:
 	p.y = maxf(p.y, ground_height(p.x, p.z) + 0.8)
 	_camera.position = p
 	_camera.look_at(_pip.position + _along(SHOT_AT, k), Vector3.UP)
+	_show_pip()
 
 
 ## A smooth curve through four points.

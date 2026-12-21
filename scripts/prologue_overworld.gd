@@ -273,6 +273,8 @@ func _build_ground() -> void:
 	mat.set_shader_parameter("grass", GRASS_TILE)
 	mat.set_shader_parameter("dirt", DIRT_TILE)
 	mi.material_override = mat
+	# The mountains would throw one great shade over the valley, cut off wherever the sun's shadows end.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
 
@@ -336,6 +338,8 @@ func _build_pools() -> void:
 ## Cards waiting to be drawn: name -> Array of [Transform3D, Color]. `_flush_cards` draws them.
 var _cards := {}
 var _shades: Array[Transform3D] = []
+## The cards' materials, told where Pip is so that what stands in front of him thins out.
+var _card_mats: Array[ShaderMaterial] = []
 
 
 ## Stands a painted plant at (x, z), `height` metres tall, solid to `block` metres.
@@ -368,23 +372,22 @@ func _block(x: float, z: float, radius: float) -> void:
 ## The valley's trees and bushes, and the forest that climbs the mountains.
 func _scatter() -> void:
 	var trees := ["tree_round", "tree_round", "tree_crooked", "tree_tall"]
-	for i in int(3400.0 * density):
+	for i in int(5200.0 * density):
 		var x := _rng.randf_range(-MESH_X + 4.0, MESH_X - 4.0)
 		var z := _rng.randf_range(MESH_Z_MIN + 6.0, MESH_Z_MAX - 6.0)
 		var out := _outside(x, z)
 		var off := absf(x - road_x(z))
 		if z > NORTH_END + 2.0 and z < GATE_Z + 8.0 and off < 10.0:
 			continue  # keep the way to the gate and the square behind it clear
-		if _near_start(x, z) or _wet(x, z) > 0.0:
+		if _in_view(x, z, 6.5) or _wet(x, z) > 0.0:
 			continue
 		var pick := _rng.randf()
 		if out > 2.5:
-			var h := ground_height(x, z)
-			if h < 38.0:
-				# Bluer and paler with height, as distance does it.
-				var far := clampf(h / 38.0, 0.0, 1.0)
-				_card("tree_crooked" if pick < 0.12 else "tree_round", x, z, _rng.randf_range(6.0, 9.5), 0.0,
-						Color(0.78, 0.92, 0.80).lerp(Color(0.72, 0.88, 0.98), far))
+			if out < 42.0:
+				# Forest all the way up the side he can see, deeper and bluer with height.
+				var far := clampf(ground_height(x, z) / 46.0, 0.0, 1.0)
+				_card("tree_crooked" if pick < 0.08 else "tree_round", x, z, _rng.randf_range(6.5, 10.0), 0.0,
+						Color(0.74, 0.88, 0.74).lerp(Color(0.58, 0.76, 0.80), far))
 		elif out > -3.0:
 			# The foot of the mountains: a wall of trees, solid so Pip walks round them.
 			if pick < 0.75:
@@ -392,11 +395,11 @@ func _scatter() -> void:
 			else:
 				_card("bush_round", x, z, _rng.randf_range(1.4, 2.4), 0.5)
 		elif off > 5.5:
-			if pick < 0.09:
+			if pick < 0.06:
 				_card(trees[_rng.randi() % trees.size()], x, z, _rng.randf_range(4.6, 7.0), 0.7)
-			elif pick < 0.22:
+			elif pick < 0.15:
 				_card("bush_round", x, z, _rng.randf_range(1.0, 1.9), 0.5)
-			elif pick < 0.7:
+			elif pick < 0.45:
 				_card("tuft", x, z, _rng.randf_range(0.8, 1.5), 0.0)
 	_scatter_more()
 	_flush_cards()
@@ -408,8 +411,10 @@ func _scatter_more() -> void:
 	pass
 
 
-func _near_start(x: float, z: float) -> bool:
-	return Vector2(x - road_x(START_Z), z - START_Z).length() < 5.0
+## Whether a plant at (x, z) would stand in the camera's way as the scene opens: the lane from Pip back to the camera,
+## `room` metres to each side. A scene with an opening shot adds the shot's path.
+func _in_view(x: float, z: float, room: float) -> bool:
+	return z > START_Z - 4.0 and absf(x - road_x(START_Z)) < room
 
 
 ## One MultiMesh a plant in each 32 m of land, so what is off screen isn't drawn; and a soft shade under the big ones.
@@ -421,6 +426,7 @@ func _flush_cards() -> void:
 		quad.center_offset = Vector3(0.0, 0.5, 0.0)
 		var mat := ShaderMaterial.new()
 		mat.shader = CARD
+		_card_mats.append(mat)
 		mat.set_shader_parameter("card", tex)
 		mat.set_shader_parameter("sway", 0.05 if plant in ["reeds", "tuft"] else 0.014)
 		quad.material = mat
@@ -475,33 +481,53 @@ func _flush_cards() -> void:
 	_shades.clear()
 
 
-## Real grass and flowers underfoot, from the nature kit, thickest beside the path.
+## Real grass and flowers underfoot, from the nature kit, thickest beside the path. Each kind: how many of a hundred
+## plants, and how tall it stands in metres (Pip is 1.5). The kit's own sizes are up to 9 m across.
+const UNDERFOOT := {"Grass_Common_Short": [46.0, 0.42], "Grass_Common_Tall": [12.0, 0.62], "Grass_Wispy_Short": [22.0, 0.36],
+		"Clover_1": [9.0, 0.22], "Fern_1": [5.0, 0.55], "Pebble_Round_1": [3.0, 0.10], "Pebble_Square_1": [3.0, 0.10]}
+const FLOWERS := ["Flower_3_Group", "Flower_4_Group"]
+const FLOWER_HEIGHT := 0.5
+
+
 func _build_grass() -> void:
-	var kinds := {"Grass_Common_Short": 0.36, "Grass_Common_Tall": 0.12, "Grass_Wispy_Short": 0.24, "Clover_1": 0.08, "Fern_1": 0.05,
-			"Flower_3_Group": 0.06, "Flower_4_Group": 0.05, "Pebble_Round_1": 0.02, "Pebble_Square_1": 0.02}
 	var places := {}
-	for kind: String in kinds:
-		places[kind] = [] as Array[Transform3D]
-	for i in int(9000.0 * density):
-		var z := _rng.randf_range(GATE_Z + 4.0, SOUTH_END - 1.0)
-		var side := pow(_rng.randf(), 1.6) * 30.0 + 1.6
+	for i in int(13000.0 * density):
+		var z := _rng.randf_range(GATE_Z + 4.0, SOUTH_END + 3.0)
+		var side := pow(_rng.randf(), 1.6) * 30.0 + 1.7
 		var x := road_x(z) + (side if _rng.randf() < 0.5 else -side)
-		if _outside(x, z) > -0.5 or _wet(x, z) > 0.55 or _noise.get_noise_2d(x * 2.2, z * 2.2) < -0.28:
+		if _outside(x, z) > 3.0 or _wet(x, z) > 0.55 or _noise.get_noise_2d(x * 2.2, z * 2.2) < -0.28 or _in_shot(x, z, 1.2):
 			continue
-		var roll := _rng.randf()
-		for kind: String in kinds:
-			roll -= kinds[kind]
-			if roll <= 0.0:
-				var size := _rng.randf_range(0.7, 1.25)
-				(places[kind] as Array[Transform3D]).append(Transform3D(
-						Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(x, ground_height(x, z) - 0.02, z)))
-				break
+		var kind := ""
+		var tall := 0.0
+		# Flowers come in a few drifts well off the path, not everywhere.
+		if side > 3.4 and _noise.get_noise_2d(x * 1.7 + 200.0, z * 1.7) > 0.3 and _rng.randf() < 0.22:
+			kind = FLOWERS[_rng.randi() % FLOWERS.size()]
+			tall = FLOWER_HEIGHT
+		else:
+			var roll := _rng.randf() * 100.0
+			for k: String in UNDERFOOT:
+				roll -= UNDERFOOT[k][0]
+				kind = k
+				tall = UNDERFOOT[k][1]
+				if roll <= 0.0:
+					break
+		tall *= _rng.randf_range(0.75, 1.2) * lerpf(0.6, 1.0, smoothstep(2.0, 5.0, side))
+		if not places.has(kind):
+			places[kind] = [] as Array[Transform3D]
+		(places[kind] as Array[Transform3D]).append(Transform3D(
+				Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * tall), Vector3(x, ground_height(x, z) - 0.02, z)))
 	for kind: String in places:
-		_flush_kit(KIT % kind, places[kind], 46.0)
+		_flush_kit(KIT % kind, places[kind], 44.0, true)
 
 
-## Draws a model at every place in `list`, one MultiMesh a 16 m cell, gone past `range_` metres.
-func _flush_kit(path: String, list: Array[Transform3D], range_: float) -> void:
+## Whether (x, z) lies within `room` metres of a scene's opening shot. The overworld has none.
+func _in_shot(_x: float, _z: float, _room: float) -> bool:
+	return false
+
+
+## Draws a model at every place in `list`, one MultiMesh a 16 m cell, gone past `range_` metres. With `one_metre` the
+## model is first shrunk to 1 m tall, so a place's scale is its height.
+func _flush_kit(path: String, list: Array[Transform3D], range_: float, one_metre := false) -> void:
 	var packed := load(path) as PackedScene
 	if packed == null or list.is_empty():
 		return
@@ -512,19 +538,27 @@ func _flush_kit(path: String, list: Array[Transform3D], range_: float) -> void:
 			cells[key] = []
 		(cells[key] as Array).append(t)
 	var inst := packed.instantiate() as Node3D
+	var shrink := 1.0
+	if one_metre:
+		var top := 0.01
+		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+			top = maxf(top, (mi.transform * mi.mesh.get_aabb()).end.y)
+		shrink = 1.0 / top
 	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		var mesh := _sunlit(mi.mesh)
 		var local := Transform3D.IDENTITY
 		var n: Node = mi
 		while n != null and n != inst:
 			if n is Node3D:
 				local = (n as Node3D).transform * local
 			n = n.get_parent()
+		local = Transform3D(Basis.from_scale(Vector3.ONE * shrink), Vector3.ZERO) * local
 		for key: Vector2i in cells:
 			var here: Array = cells[key]
 			var middle := Vector3(key.x * 16.0 + 8.0, 0.0, key.y * 16.0 + 8.0)
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = mi.mesh
+			mm.mesh = mesh
 			mm.instance_count = here.size()
 			for i in here.size():
 				var t: Transform3D = here[i]
@@ -539,6 +573,21 @@ func _flush_kit(path: String, list: Array[Transform3D], range_: float) -> void:
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			add_child(mmi)
 	inst.free()
+
+
+## A copy of a kit mesh whose leaves let the sun through, so they glow rather than go black with the sun behind them.
+func _sunlit(mesh: Mesh) -> Mesh:
+	var out := mesh.duplicate() as Mesh
+	for i in out.get_surface_count():
+		var src := out.surface_get_material(i) as BaseMaterial3D
+		if src == null:
+			continue
+		var mat := src.duplicate() as BaseMaterial3D
+		mat.backlight_enabled = true
+		mat.backlight = Color(0.62, 0.62, 0.5)
+		mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		out.surface_set_material(i, mat)
+	return out
 
 
 ## A bank of mist (or, with `shaft`, a beam of light) `size` metres, standing at `at`.
@@ -710,6 +759,13 @@ func _camera_target() -> Vector3:
 
 func _aim_camera() -> void:
 	_camera.look_at(_pip.position + camera_aim, Vector3.UP)
+	_show_pip()
+
+
+## Plants between the camera and Pip thin out, so he is never lost behind a tree.
+func _show_pip() -> void:
+	for mat in _card_mats:
+		mat.set_shader_parameter("pip", _pip.position + Vector3(0.0, pip_height * 0.6, 0.0))
 
 
 # --- play ------------------------------------------------------------------------------------------------------

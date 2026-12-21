@@ -1,1 +1,1 @@
-cd /home/user/Pip-ff7 && tar --exclude=.git --exclude=.godot --exclude='*.import' -cf - lines scripts scenes tests assets/fonts data | tar -xf - -C /tmp/copy
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" && tar --exclude=.git --exclude=.godot --exclude="*.import" -cf - lines scripts scenes tests tools/prologue_probe tools/portraits assets/fonts data | tar -xf - -C /tmp/copy

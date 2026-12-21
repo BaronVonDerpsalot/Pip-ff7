@@ -11,16 +11,18 @@ uniform vec3 grass_low : source_color = vec3(0.55, 0.74, 0.44);
 uniform vec3 grass_high : source_color = vec3(0.92, 0.98, 0.62);
 uniform vec3 path_tint : source_color = vec3(0.86, 0.78, 0.66);
 uniform vec3 mud : source_color = vec3(0.24, 0.20, 0.13);
-uniform vec3 hill_low : source_color = vec3(0.20, 0.38, 0.20);
-uniform vec3 hill_high : source_color = vec3(0.42, 0.55, 0.52);
+uniform vec3 hill_low : source_color = vec3(0.20, 0.36, 0.18);
+uniform vec3 hill_high : source_color = vec3(0.26, 0.42, 0.34);
 uniform float hill_top = 46.0;
 
 varying vec3 world;
 varying vec2 info;
+varying vec3 slope;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	info = COLOR.rg;
+	slope = abs(NORMAL);
 }
 
 void fragment() {
@@ -39,7 +41,14 @@ void fragment() {
 	c *= 1.0 - 0.28 * smoothstep(0.30, 0.42, info.r + edge) * (1.0 - path);
 	c = mix(c, mud, smoothstep(0.35, 0.75, info.g + edge * 0.6) * 0.85);
 	vec3 h = mix(hill_low, hill_high, clamp(world.y / hill_top + (mid - 0.5) * 0.4, 0.0, 1.0));
-	h *= 0.8 + 0.4 * fine;
-	ALBEDO = mix(c, h, smoothstep(1.5, 8.0, world.y));
+	// On a steep side the pattern is laid from the front, or it would smear down the hill.
+	vec3 w = pow(slope, vec3(3.0));
+	w /= w.x + w.y + w.z;
+	float leaf = texture(patches, world.zy * 0.12).r * w.x + texture(patches, world.xz * 0.12).r * w.y + texture(patches, world.xy * 0.12).r * w.z;
+	h *= 0.7 + 0.6 * smoothstep(0.35, 0.65, leaf);
+	float hill = smoothstep(1.5, 8.0, world.y);
+	ALBEDO = mix(c, h, hill);
+	// The hills take the light as their trees do, or the ones with the sun behind them go flat and brown.
+	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, hill * 0.8));
 	ROUGHNESS = 1.0;
 }
