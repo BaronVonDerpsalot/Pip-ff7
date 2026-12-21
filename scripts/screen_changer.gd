@@ -33,6 +33,7 @@ func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if DebugMenu.enabled():
+		CrashLog.start(self)  # first, so it sees what goes wrong below
 		DebugMenu.add_key()
 	_veil = ColorRect.new()
 	_veil.color = Color(0, 0, 0, 0)
