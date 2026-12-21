@@ -15,9 +15,15 @@
 log: Nothing is pressing. Wander about, and folk with trouble will find Pip soon enough.
 firefly: Nothing's on fire, Pip. Have a wander. Somebody will want you soon.
 
-== ch:wk_arrive
-log: Get to know Wickwater. The Lantern Market is a good start.
-firefly: We've only just got here. Let's see what the market is up to.
+== owls_letter
+giver: the post-runner
+where: Bandstand Green
+log.bandstand: Catch the post-runner on the Bandstand Green. She has a letter for a peach on legs.
+firefly.bandstand: The squirrel with your letter is on the Bandstand Green. Our turn to do the chasing.
+log.reeds: Follow the post-runner to Washing Lane, in Reed Row.
+firefly.reeds: She went for the reeds. Washing Lane. She wants to be caught, you know.
+log.garden: Corner the post-runner in the Treaty Garden, by the Stone.
+firefly.garden: The Treaty Garden, by the Stone. She told us where she'd be.
 
 == lost_tadpoles
 giver: Bulratha
@@ -28,3 +34,37 @@ log.find: Find the three tadpoles in the reeds. Listen for the humming.
 firefly.find: Can you hear the humming? It's the tadpoles. Follow it into the reeds.
 log.return: Take the tadpoles back to Bulratha, on her doorstep in Reed Row.
 firefly.return: That's all three! Bulratha will be dying to know. Back to her doorstep.
+
+== teeterlow_bunting
+giver: Mr Teeterlow
+where: the Hall Square
+
+== tune_the_band
+giver: Fennick
+where: the Bandstand
+log.start: Find Fennick at the Bandstand. The road lamps need a beat to follow.
+firefly.start: No beat, no lamps, no road. Fennick's at the Bandstand.
+
+== tiptoe
+giver: Treasurer Pellicott
+where: the Festival Kitchen
+log.start: Find Treasurer Pellicott in the Festival Kitchen. Her pots have to get past the Organ.
+firefly.start: Pellicott's pots, Pip. The Festival Kitchen. Before somebody louder tries it.
+
+== ch:wk_festival
+log: Go to the Bandstand. The band is ready to play the lamps on.
+firefly: They're waiting to start. The Bandstand, Pip.
+
+== wake_visitors
+giver: Mistle
+where: the Dumpling Quarter
+log.start: Find Mistle in the Dumpling Quarter. The road lit halfway, then slipped.
+firefly.start: Mistle will know who's out of time. The Dumpling Quarter.
+
+== murk_push
+log.start: Get to the Organ Courtyard. Something is coming over the wall.
+firefly.start: The courtyard, Pip. Quickly.
+
+== road_down
+log: The far road is lit. Take it out of Reed Row, towards Tidesend.
+firefly: Out past Reed Row, and down. Whenever you're ready.

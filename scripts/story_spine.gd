@@ -16,7 +16,7 @@ static var _loaded := false
 # --- Reading lines/story.txt ----------------------------------------------------------------------------------
 
 ## Every chapter in file order: {"id", "title", "opens": [checks], "main": [quest ids], "planned": [quest ids not built
-## yet], "side": [quest ids], "finish": "all" | "any", "done": [checks], "cutscene", "time", "note"}.
+## yet], "side": [quest ids], "finish": "all" | "any", "done": [checks], "cutscene", "time", "link", "note"}.
 static func chapters() -> Array[Dictionary]:
 	_load()
 	return _chapters
@@ -49,7 +49,7 @@ static func _load() -> void:
 			continue
 		if line.begins_with("=="):
 			cur = {"id": line.trim_prefix("==").strip_edges(), "title": "", "opens": [], "main": [], "planned": [],
-					"side": [], "finish": "all", "done": [], "cutscene": "", "time": "", "note": ""}
+					"side": [], "finish": "all", "done": [], "cutscene": "", "time": "", "link": "", "note": ""}
 			_chapters.append(cur)
 			_by_id[cur["id"]] = cur
 			continue
@@ -63,7 +63,7 @@ static func _load() -> void:
 				cur[key] = _split(val, "+")
 			"main", "planned", "side":
 				cur[key] = _split(val, ",")
-			"title", "finish", "cutscene", "time", "note":
+			"title", "finish", "cutscene", "time", "link", "note":
 				cur[key] = val
 			_:
 				push_warning("StorySpine: unknown key '%s' in chapter %s" % [key, cur["id"]])
@@ -97,6 +97,21 @@ static func current() -> Dictionary:
 ## A day-clock hold (`time:` on the current chapter, such as "dusk"), or "" when nothing holds the clock.
 static func held_time() -> String:
 	return String(current().get("time", ""))
+
+
+## The current chapter's `link:` talk ("<conversation> [file]", why this chapter follows from the last) if Pip hasn't heard
+## it yet, else "". `mark_linked()` notes that he has.
+static func pending_link() -> String:
+	var c := current()
+	if c.is_empty() or GameState.get_flag("linked:" + String(c["id"])) == true:
+		return ""
+	return String(c["link"])
+
+
+static func mark_linked() -> void:
+	var c := current()
+	if not c.is_empty():
+		GameState.set_flag("linked:" + String(c["id"]))
 
 
 ## Whether a quest may start: it names no chapter, or its chapter is open.
@@ -202,6 +217,10 @@ static func probe() -> PackedStringArray:
 			bad.append("chapter %s has %d main quests; the rule is at most two" % [id, (c["main"] as Array).size()])
 		if c["cutscene"] != "" and Cutscene.load_script(c["cutscene"]).is_empty():
 			bad.append("chapter %s names cutscene '%s', which isn't in lines/cutscenes.txt" % [id, c["cutscene"]])
+		var link := String(c["link"])
+		if link != "" and DialogueBox.load_conversation(link.get_slice(" ", 0),
+				link.get_slice(" ", 1) if link.contains(" ") else DialogueBox.LINES_FILE).is_empty():
+			bad.append("chapter %s links with '%s', which isn't in its lines file" % [id, link])
 		for chk: String in (c["opens"] as Array) + (c["done"] as Array):
 			if not _check_known(chk):
 				bad.append("chapter %s has a check I don't know: %s" % [id, chk])

@@ -287,6 +287,34 @@ static func pick_talk(def: Dictionary) -> PackedStringArray:
 	return PackedStringArray([def.get("talk", ""), flag])
 
 
+# --- Chapter links ----------------------------------------------------------------------------------------------
+
+## A chapter's link talk has opened.
+signal link_opened(chapter: String)
+
+const LINK_PAUSE := 1.2   # seconds Pip is free before a link opens, so it doesn't land on the press that closed the last talk
+var _free_s := 0.0
+
+## Off in the probes that jump about the story, so a link talk doesn't open in the middle of them.
+var links_on := true
+
+
+## Called by the host every so often, before the triggers (which wait while this returns true): a chapter that has just opened says why it follows from the
+## last one (its `link:` in lines/story.txt), once per save, as soon as Pip is free. An older save hears the link of the
+## chapter it is in, and no others.
+func check_link() -> bool:
+	if not links_on:
+		return false
+	var spec := StorySpine.pending_link()
+	if spec == "":
+		return false
+	if not busy and _free_s >= LINK_PAUSE:
+		link_opened.emit(String(StorySpine.current()["id"]))
+		StorySpine.mark_linked()
+		say(spec)
+	return true
+
+
 # --- Triggers and cutscenes -------------------------------------------------------------------------------------
 
 ## Called by the host every so often with Pip's ground position: starts the first trigger Pip stands in whose cutscene
@@ -561,7 +589,8 @@ func _sync_people_cam() -> void:
 		_people_cam.current = true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_free_s = 0.0 if busy else _free_s + delta
 	if _people != null:
 		_sync_people_cam()
 

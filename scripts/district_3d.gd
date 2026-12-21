@@ -2623,7 +2623,7 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		var g: Vector2 = st["gate"]
 		var gname: String = def["gate"]
 		var to: String = st.get("exit_to", "")
-		steps.append(func() -> void: _gate(g, dir, gname, to))
+		steps.append(func() -> void: _gate(g, dir, gname, to, String(st.get("exit_needs", "")), String(st.get("exit_shut", ""))))
 	# A signpost at each end of a street that crosses into another district, naming where it leads (THE-233).
 	var link: Dictionary = world_map.link_for_street(String(st.get("id", ""))) if world_map != null else {}
 	if not link.is_empty() and len_ > SIGN_OFFSET * 3.0:
@@ -2635,7 +2635,7 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		steps.append(func() -> void: _gate_sign(at_b, dir, name_b))
 
 
-func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "") -> void:
+func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "", needs := "", shut := "") -> void:
 	var perp := Vector2(-dir.y, dir.x)
 	for s in [-1.0, 1.0]:
 		var q: Vector2 = p + perp * s * (street_half - 0.8)
@@ -2647,7 +2647,9 @@ func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "") -> void:
 		# the way out of the region: the road stops here; Talk to leave
 		var bar_at := p + dir * 2.2
 		_box(Vector3(street_half * 2.0, 1.0, 0.4), _mat(7, Color("8a6240")), Vector3(bar_at.x, 0, bar_at.y), rad_to_deg(atan2(-perp.y, perp.x)))
-		_marker(label + "  (Talk: leave)", Vector3(p.x, 0, p.y), "exit", "", exit_to)
+		_marker(label + ("  (Talk: leave)" if needs == "" else ""), Vector3(p.x, 0, p.y), "exit", "", exit_to)
+		_chunk_marker_list[-1]["exit_needs"] = needs   # shut until these checks pass; Talk plays `exit_shut` till then
+		_chunk_marker_list[-1]["exit_shut"] = shut
 	else:
 		_marker(label, Vector3(p.x, 0, p.y), "door")
 
@@ -3133,7 +3135,8 @@ func _process(delta: float) -> void:
 		_sync_far_tier()
 		_update_hud()
 		if not _interior_open and not _int_busy:
-			_story.check_triggers(Vector2(_pip.position.x, _pip.position.z))
+			if debug_frozen or not _story.check_link():
+				_story.check_triggers(Vector2(_pip.position.x, _pip.position.z))
 	if not _interior_open and not _int_busy and _story.can_talk() and Input.is_action_just_pressed("talk") and not debug_frozen:
 		var ppm := Vector2(_pip.position.x, _pip.position.z)
 		var story_npc := _story_npc_near()
@@ -3146,7 +3149,10 @@ func _process(delta: float) -> void:
 				_cut_interior(m)
 				break
 			if String(m.get("exit_to", "")) != "" and not _leaving:
-				_leave_region(m)
+				if exit_is_open(m):
+					_leave_region(m)
+				else:
+					_story.say(String(m.get("exit_shut", "")))
 				break
 	elif _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
 		_leave_interior()
@@ -3433,6 +3439,14 @@ func _cut_interior(m: Dictionary) -> void:
 	_int_busy = false
 
 
+## Whether a way out may be used: its `exit_needs` checks (the hand file's exits; joined with +) all pass.
+func exit_is_open(m: Dictionary) -> bool:
+	for chk in String(m.get("exit_needs", "")).split("+", false):
+		if not QuestLog.passes(chk.strip_edges()):
+			return false
+	return true
+
+
 ## A way out of the region: fade, then open the scene the road leads to.
 func _leave_region(m: Dictionary) -> void:
 	_leaving = true
@@ -3648,6 +3662,7 @@ func _check(ok: bool, what: String) -> void:
 ## Walk probes mark every story trigger's cutscene as played, so a welcome scene doesn't hold Pip mid-route
 ## (the --story probe tests the cutscenes themselves).
 func _skip_story_triggers() -> void:
+	_story.links_on = false
 	for t: Dictionary in _story.read_triggers():
 		var cs: String = t.get("cutscene", "")
 		if cs != "":

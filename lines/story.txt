@@ -14,6 +14,8 @@
 #   planned: quest, quest      quests meant for this chapter that aren't built yet; move each to main when built
 #   side: quest, quest         side quests that are free from this chapter on (listed so the probe checks they exist)
 #   cutscene: name             the cutscene slot (lines/cutscenes.txt); empty slots do nothing
+#   link: <conversation> [file]  a short talk played once when the chapter opens, as soon as Pip is free (3D districts):
+#                              why this chapter follows from the last one, so every quest leads to the next
 #   time: dusk                 hold the day clock here (read with StorySpine.held_time())
 #   note: one line for people
 # A chapter with no main quest and no `done:` is an empty slot: it is done the moment it opens.
@@ -21,37 +23,50 @@
 == wk_arrive
 title: Arrive in Wickwater
 opens: flag:lm_welcomed
-side: treaty, ice_cream_rain, owls_letter, barrow_race
+main: owls_letter
+link: wk_link_arrive res://lines/wickwater.txt
+side: treaty, ice_cream_rain, barrow_race
 planned: the_treaty_ending, ice_cream_rain_payoff, steam_baths_tail
-note: Side from arrival: the treaty, ice cream rain, the Steam Baths tail, minigames, bins. The barrow race opens with festival prep.
+note: The letter comes first: its postscript is why Pip does everything after it (docs/plans/main-quest-chain.md). Side from arrival: the treaty, ice cream rain, the Steam Baths tail, minigames, bins. The barrow race opens with festival prep.
 
 == wk_tutorial
 title: Tutorial pair: tadpoles and bunting
 main: lost_tadpoles, teeterlow_bunting
 finish: any
+link: wk_link_tutorial res://lines/wickwater.txt
 note: Finishing either opens the next pair. The other one stays in the log as a side quest.
 
 == wk_festival_prep
 title: Festival prep pair: tune the band and tiptoe
 main: tune_the_band, tiptoe
 finish: all
+link: wk_link_festival_prep res://lines/wickwater.txt
 note: Both must be done before the festival (THE-201, THE-202).
 
 == wk_festival
 title: The festival at dusk
 done: flag:festival_over
+link: wk_link_festival res://lines/wickwater.txt
 time: dusk
 note: Add `cutscene: <name>` here once the festival cutscene exists in lines/cutscenes.txt.
 
 == wk_visitors
 title: Wake the visitors
 main: wake_visitors
+link: wk_link_visitors res://lines/wickwater.txt
 time: dusk
 note: Mistle starts it; Pip's fart wakes the swirl-eyed visitors and the drummer (THE-203).
 
 == wk_murk
 title: The murk push (needs the toad's yes)
 main: murk_push
+link: wk_link_murk res://lines/wickwater.txt
 done: flag:wickwater_done
 time: murk
 note: The finale (THE-205). Three cutscenes carry it: murk_arrives, then murk_push once the swirl-eyed villagers by the Organ are awake; wickwater_done opens the road to Tidesend.
+
+== wk_road
+title: The road down (the way to Tidesend is open)
+main: road_down
+link: wk_link_road res://lines/wickwater.txt
+note: The end of the Wickwater stretch. Tidesend isn't built, so nothing sets tidesend_reached yet: whoever builds its arrival sets it, and the Tidesend chapters go after this one.

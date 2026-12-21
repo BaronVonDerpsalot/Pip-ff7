@@ -80,6 +80,7 @@ talk: wk_pond_wall res://lines/wickwater.txt
 square: Bandstand Green, Bandstand
 name: Fennick Glissade, bandleader
 case: !ch:wk_festival_prep | wk_fennick_not_now res://lines/wickwater.txt
+case: flag:wickwater_done | wk_fennick_finale res://lines/wickwater.txt
 case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
 case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwater.txt | band_tuned
 case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
@@ -236,10 +237,11 @@ sets: bunting_6_found
 on_set: bunting_6_found | count:bunting_found
 
 # Owl's letter (chunk 2 of the story run): three tags on the post-runner, each later one needs the one before, the last
-# one reads the letter. A side quest from the Bandstand Green onwards (quests.md, "Pickups, counters and rewards").
+# one reads the letter. The first main quest (chapter wk_arrive), from the Bandstand Green onwards (quests.md, "Pickups, counters and rewards").
 == npc post_runner_1
 square: Bandstand Green, Festival Games
 name: The post-runner
+case: !ch:wk_arrive | wk_runner_not_yet res://lines/wickwater.txt
 case: flag:runner_1_tagged | wk_runner_again1 res://lines/wickwater.txt
 talk: wk_runner_dash1 res://lines/wickwater.txt
 sets: runner_1_tagged

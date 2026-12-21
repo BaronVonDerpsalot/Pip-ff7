@@ -38,6 +38,7 @@
 			"bandstand": ["post_runner_1"],
 			"reeds": ["post_runner_2"],
 			"garden": ["post_runner_3"]
-		}
+		},
+		"road_down": {"go": ["RR.f2"]}
 	}
 }
