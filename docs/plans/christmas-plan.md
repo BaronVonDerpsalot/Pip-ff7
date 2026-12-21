@@ -1,6 +1,6 @@
 # Christmas plan: Prologue plus all of Wickwater
 
-The run from the evening of 21 Dec to 25 Dec 2026. Order, threads and stop points only: status is on the board. The earlier version of this file (18 to 21 Dec: toolkit, districts, joining) is done and in git history.
+The run from the evening of 21 Dec to 25 Dec 2026. Order, threads and stop points only: status is on the board, and the newest roll-up for taking this over cold is the latest project update on the Linear project "Pip FF7" (`/pickup` reads it first). The earlier version of this file (18 to 21 Dec: toolkit, districts, joining) is done and in git history.
 
 **Done when:** the user has played the Prologue and all of Wickwater start to end on the pad, in the Windows build, and said yes; then Christine gets it on 25 Dec (DECISIONS 2026-12-18 and 2026-12-21).
 
@@ -26,16 +26,18 @@ Opus and Sonnet mean 5.6. "Owns" is what no other thread edits while this one ru
 
 | | Thread | Delivers | Model, effort | Owns | Depends on, could clash with |
 |---|---|---|---|---|---|
-| 1 | **Fix the Windows build for Christine** | A build with every villager in it, that boots at the title, ends Wickwater on the "to be continued" card and has debug keys off for the gift copy. A check that runs the story from the packed game and fails on any missing file or script error. Old painted screens the game never opens are left out. Later regions stay shut. | Opus, medium | `export_presets.cfg`, `release.json`, `tools/build/`, `scripts/release.gd` | Nothing. Run first: every later play session uses its build |
-| 2 | **Make Forward+ match your chosen look** | Forward+ set in main, every custom shader checked in both renderers with side-by-side pictures, colours brought back to the look the user picked, and a safe fallback for weak graphics cards | Opus, medium | `project.godot` rendering settings (changed through Godot), shaders, `scripts/feel/` | Merge before thread 1 cuts a gift build. Needs the user's eye on one sheet |
-| 3 | **Hunt bugs with automatic playthroughs** | A player bot that walks the real route from the title to the end card, with no jumping between spots, saves and loads at each chapter, and reports stuck spots, script errors and dead ends. Fixes what it finds | Opus, medium | `tests/`, probe scripts, walk and collision fixes in `scripts/district_3d.gd` | PR 380 merged first. The steep slope at (17, 136) by Organ Courtyard already has its own thread, so leave that one alone. Thread 5 also touches the district builder: this thread has priority |
+| 1 | **Fix the Windows build for Christine** (THE-238) | A build with every villager in it, that boots at the title, ends Wickwater on the "to be continued" card and has debug keys off for the gift copy. A check that runs the story from the packed game and fails on any missing file or script error. Old painted screens the game never opens are left out. Later regions stay shut. | Opus, medium | `export_presets.cfg`, `release.json`, `tools/build/`, `scripts/release.gd` | Nothing. Run first: every later play session uses its build |
+| 2 | **Make Forward+ match your chosen look** (THE-240) | Forward+ set in main, every custom shader checked in both renderers with side-by-side pictures, colours brought back to the look the user picked, and a safe fallback for weak graphics cards | Opus, medium | `project.godot` rendering settings (changed through Godot), shaders, `scripts/feel/` | Merge before thread 1 cuts a gift build. Needs the user's eye on one sheet |
+| 3 | **Hunt bugs with automatic playthroughs** (THE-239) | A player bot that walks the real route from the title to the end card, with no jumping between spots, saves and loads at each chapter, and reports stuck spots, script errors and dead ends. Fixes what it finds | Opus, medium | `tests/`, probe scripts, walk and collision fixes in `scripts/district_3d.gd` | PR 380 merged first. The steep slope at (17, 136) by Organ Courtyard already has its own thread, so leave that one alone. Thread 5 also touches the district builder: this thread has priority |
 | 4 | **Bring Lantern Lake to life** (skimming on the shore already started) | Stone skimming played on the lake itself, its polish list, and real crowd and water sounds in place of the made-up ones (CC0 only). Clears two polish-due issues (THE-232, THE-234) | Opus, medium | `scripts/minigames/`, `data/minigames/`, crowd audio | None |
 
 ### Also running since the evening of 21 Dec
 
 | | Thread | Delivers | Model, effort | Owns | Depends on, could clash with |
 |---|---|---|---|---|---|
-| 5 | **Polish the fakeout and prologue** | The first minutes, from the fake old game to Wickwater's gate, at gift quality | Opus, medium | `scripts/fakeout/`, the marsh and Prologue overworld scenes, `lines/prologue_map.txt` | Thread 2 sets the look; use its result, don't retune shared shaders here |
+| 5 | **Polish the fakeout and prologue** (THE-241) | The first minutes, from the fake old game to Wickwater's gate, at gift quality | Opus, medium | `scripts/fakeout/`, the marsh and Prologue overworld scenes, `lines/prologue_map.txt` | Thread 2 sets the look; use its result, don't retune shared shaders here |
+
+**The standing critic** (Opus, medium, with Sonnet helpers for the bulk of the screenshots; the user's yes, 21 Dec) judges and never builds. It plays the same route through the fakeout, Prologue and Wickwater each time, first when thread 2 has merged and then after each batch of fixes, and gives the user the five flattest moments with a fix for each. If its account runs out, start one on the next account.
 
 ### Wave 2: Wickwater polish, as wave 1 threads finish
 
@@ -69,6 +71,7 @@ One account at a time. The free reset on each must be used by 24 Dec, 23:59 Paci
 - Good places to hop: after wave 1 has merged, after the Tuesday fix list, and after the `christmas` branch is cut. Not in the middle of Thursday's final test.
 - Before a hop, say "swapping". Each thread pushes, merges what it can and finishes its baton (`docs/planning.md`, "Handover and wind-down").
 - On the next account, start with `/pickup`, then carry on from the first unfinished thread above. All three accounts need rules block v2026-12-21 pasted in.
+- Keep two unmerged branches: `claude/project-thread-kocazc` (the boss fight's findings) and `claude/project-thread-vh5f41` (the only copy of the after-Christmas overworld, THE-145).
 
 ## Only the user can do
 1. Say what "amaze" looks like when a first result is shown: thread 7's first district and thread 6's first cinematic set the bar for the rest.
