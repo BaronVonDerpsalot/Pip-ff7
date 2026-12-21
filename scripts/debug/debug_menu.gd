@@ -828,6 +828,7 @@ func _look3d_rows() -> Array[Dictionary]:
 	if atmo is Look3DAtmosphere:
 		rows.append_array(_prop_rows(atmo))
 		rows.append(_button("Remove the atmosphere", "Switches every part off and puts the scene's own sky, fog and water back. The switches above turn single parts on and off live. Note: its gradient fog replaces the built-in fog while it is on.", func() -> void:
+			atmo.get_parent().remove_child(atmo)   # out of the tree at once, so the menu rebuilds without it
 			atmo.queue_free()
 			_hint.text = "Atmosphere removed."
 			_go("3D look", false, _choice)))
@@ -1176,8 +1177,10 @@ func _prop_rows(obj: Object) -> Array[Dictionary]:
 			continue
 		var prop: String = p.name
 		var label := prop.capitalize()
-		var getter := func() -> Variant: return obj.get(prop)
-		var setter := func(v: Variant) -> void: obj.set(prop, v)
+		var getter := func() -> Variant: return obj.get(prop) if is_instance_valid(obj) else null
+		var setter := func(v: Variant) -> void:
+			if is_instance_valid(obj):
+				obj.set(prop, v)
 		var hint_string: String = p.hint_string
 		match int(p.type):
 			TYPE_BOOL:
