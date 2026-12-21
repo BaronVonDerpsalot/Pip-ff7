@@ -89,7 +89,9 @@
 		},
 		"second": {
 			"to": "res://scenes/end_card.tscn",
-			"label": "Far road out of Wickwater (to be continued)"
+			"label": "Far road to Tidesend (to be continued)",
+			"needs": "flag:wickwater_done",
+			"shut": "wk_far_road_dark res://lines/wickwater.txt"
 		}
 	},
 	"interiors": {

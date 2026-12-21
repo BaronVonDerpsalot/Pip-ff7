@@ -589,12 +589,77 @@ Firefly: "Little one. Someone said you'd got out, and I said, of course he did. 
 Firefly: ...It's the damp.
 (Pip doesn't say anything. He takes it in both hands, as if it might spill.)
 Pip [worried]: ...Okay.
+# The postscript (docs/plans/main-quest-chain.md, DECISIONS 2026-12-21): the reason for everything after it
+Firefly: There's a bit more. On the back.
+Firefly: "P.S. The post-runners say every stream in your marsh runs downhill to one place, the Lowmere, and the only way out of the marsh is straight across it."
+Firefly: "They say something has settled there. The smoke goes that way too. I'd take your friends, little one, and I'd not go alone."
+Pip [happy]: Then that's where we're going!
+Firefly: Something's settled there, Pip.
+Pip [happy]: So I need friends! I've got you. That's one. I'll get some more!
+Squirrel: Down's the far road, out past Reed Row. No lamps, mind. Lamps go with the music, and there's no music till the festival's put right. Nobody walks it dark. I don't, and I'm late.
+Pip [happy]: Then we'll put the festival right!
 Squirrel: Well. I'm... I'll be... Right. Whenever the marsh needs a word sent, along the treetops, you say. Up's quicker.
 Pip [happy]: Thank you. Thank you, letter lady.
 Squirrel: Pellicott's charging me for the sitting. Go on.
 
 == wk_runner_after
 Squirrel: Letter's yours. Satchel's mine. If it's urgent, tell the treetops.
+
+# --- Chapter links (`link:` in lines/story.txt): one short talk as each chapter opens, saying why it follows from the
+# last. The thread: the letter says out is down through the Lowmere, and not alone; the road down is dark until the
+# village keeps time. Brainstorm wording. Tadpoles or bunting may still be undone, so no link says which one Pip did.
+
+== wk_link_arrive
+Firefly: Pip. That squirrel who chased us. I saw a tail go by, over on the Bandstand Green.
+Pip [surprised]: The one shouting about a letter! For a peach on legs!
+Firefly: She said she'd catch us further up. I think it's our turn to catch her.
+
+== wk_link_tutorial
+Firefly: So. Festival first. Then the lamps come on, then the road, then the Lowmere.
+Pip [happy]: And friends! Who needs a friend?
+Firefly: There's a frog shouting in Reed Row, and a heron in the Hall Square who won't look up. Either would do. They both need a hand before tonight.
+
+== wk_link_festival_prep
+Pip [happy]: We've made a friend! For the Lowmere! Is the road lit yet?
+Firefly: Not yet. The lamps want a beat to follow, and the band can't play one. That's Fennick, at the Bandstand.
+Firefly: And Pellicott has pots to get past the Organ, from the Festival Kitchen. If it wakes, every lamp in the village goes out. Ours too.
+Pip [worried]: (whispering) So we make a lot of music, very quietly.
+
+== wk_link_festival
+Firefly: The band's in tune, and the Organ's still asleep. There's nothing left to put right.
+Pip [surprised]: So it's FESTIVAL?
+Firefly: It's festival. To the Bandstand. When they play in time, we'll see how far down the road the lamps go.
+
+== wk_link_visitors
+Pip [happy]: Did the road light up? Is it lit?
+Firefly: Halfway. Then the lamps slipped. Somebody is dancing to a different beat.
+Firefly: Mistle will have felt it. She'll be in the Dumpling Quarter, flickering.
+
+== wk_link_murk
+Firefly: Everyone's awake, and the lamps are still slipping. It isn't the dancers, Pip.
+Pip [worried]: (whispering) Is it the Organ? Did I wake it?
+Firefly: You didn't. But something's coming over the wall at the courtyard, and if the Organ loses the tune, that road stays dark. Come on. Quickly.
+
+== wk_link_road
+Firefly: Look. Out past Reed Row. The lamps are lit, all the way down.
+Pip [happy]: That's the way to the Lowmere!
+Firefly: Tidesend first. After that it's downhill.
+Pip [happy]: And we've got friends! There's you, and Mistle, and the whole band, and the toad!
+Firefly: The toad said no.
+Pip [happy]: He always says that first.
+
+== wk_far_road_dark
+# Talk at the far road before the finale (exits.second.shut in tools/district3d/wickwater_hand.json)
+(Past the bar the far road drops away downhill, under trees that let nothing in. There is a lamp every few steps. Not one of them is lit.)
+Pip [worried]: ...I can't see the end of it.
+Firefly: It's black as a boot under there. There's only one of me, and a lot of road. The lamps follow the music. When the village keeps time, they'll come on.
+
+== wk_fennick_finale
+# After the finale: the band's promise for the Lowmere (the plan's table, what Wickwater gives Pip for the fight)
+Fennick: Hour two. We reached hour two. It lasted four bars, and I shall never be happy again.
+Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you need somebody to keep time, send word along the treetops.
+Pip [happy]: You'd come?
+Fennick: The band would come. I would come to disapprove.
 
 # Organ Courtyard: three named villagers (brainstorm wording, voices per docs/plans/voice-sheet.md; THE-218 rollout)
 == wk_dorrit_hello

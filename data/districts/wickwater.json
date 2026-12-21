@@ -6528,9 +6528,11 @@
 				377.22
 			],
 			"yb": 0.0,
-			"gate_name": "Far road out of Wickwater (to be continued)",
+			"gate_name": "Far road to Tidesend (to be continued)",
 			"exit_to": "res://scenes/end_card.tscn",
 			"exit": "second",
+			"exit_needs": "flag:wickwater_done",
+			"exit_shut": "wk_far_road_dark res://lines/wickwater.txt",
 			"ya": 0.0
 		}
 	],
