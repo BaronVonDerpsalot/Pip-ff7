@@ -731,6 +731,25 @@ func _look3d_rows() -> Array[Dictionary]:
 		rows.append(_toggle("Paint pass", "The painterly grain pass over the 3D picture (Market Square probe, also PgDn).",
 				func() -> bool: return bool(scene.get("_paint_on")),
 				func(v: bool) -> void: scene.call("_set_paint", v)))
+	rows.append(_header("View"))
+	rows.append(_pick("Camera distance", "How far behind Pip the camera sits (Close, Normal, Far, Very far). Kept for next time. Far shows more of the town, so it costs a little frame rate.", ViewPrefs.DIST_NAMES,
+			func() -> int: return ViewPrefs.camera_distance_index(),
+			func(i: int) -> void: ViewPrefs.set_camera_distance(i)))
+	rows.append(_slider("House and prop outline thickness", "The ink line round houses, stalls and props, as a multiple of how they were built (1 is the old strength; 0 hides it). Kept for next time. NPCs have their own page.",
+			func() -> float: return ViewPrefs.outline_width(),
+			func(v: float) -> void: ViewPrefs.set_outline(v, ViewPrefs.outline_strength()), 0.0, 3.0, 0.05))
+	rows.append(_slider("House and prop outline strength", "How dark that line is: 1 is the full dark ink, 0 a soft grey. Kept for next time.",
+			func() -> float: return ViewPrefs.outline_strength(),
+			func(v: float) -> void: ViewPrefs.set_outline(ViewPrefs.outline_width(), v), 0.0, 1.0, 0.05))
+	rows.append(_toggle("Names and titles", "The name and title text over villagers, doors, quest spots, exits and minigame hosts. Kept for next time. (Speech bubbles stay.)",
+			func() -> bool: return ViewPrefs.name_labels(),
+			func(v: bool) -> void: ViewPrefs.set_name_labels(v)))
+	if scene.has_method("apply_view_prefs"):
+		rows.append(_toggle("Grass jam", "The raised, plain green layer where the grass grows, which hides Pip's feet. Kept for next time.",
+				func() -> bool: return ViewPrefs.grass_jam(),
+				func(v: bool) -> void:
+					ViewPrefs.set_grass_jam(v)
+					scene.call("apply_view_prefs")))
 	rows.append(_header("Fog"))
 	rows.append(_toggle("Fog", "Distance fog on or off.",
 			func() -> bool: return env.fog_enabled,
