@@ -10,6 +10,10 @@ extends RefCounted
 ## that are open (tools/build/set_regions.py writes the export presets' exclude filters from the same file).
 
 const FILE := "res://release.json"
+## Export features (export_presets.cfg): both Windows builds carry CHRISTMAS, which turns the gate on and reads the
+## `christmas` regions in release.json; Christine's copy also carries GIFT, which turns the debug tools off.
+const CHRISTMAS := "christmas"
+const GIFT := "gift"
 const END_CARD := "res://scenes/end_card.tscn"
 ## Screen id prefix -> region. The route screens (r12_, r23_) belong to the region they lead into.
 const REGION_OF := {
@@ -42,6 +46,16 @@ static func _load() -> void:
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
 	if parsed is Dictionary:
 		_data = parsed
+		if OS.has_feature(CHRISTMAS):
+			_data = for_christmas(_data)
+
+
+## The switch as the Christmas builds read it: the gate on, and the `christmas` block's regions.
+static func for_christmas(data: Dictionary) -> Dictionary:
+	var out := data.duplicate()
+	out["gate"] = true
+	out["regions"] = (data.get("christmas", {}) as Dictionary).get("regions", {})
+	return out
 
 
 ## Forget what was read (tests that point the switch somewhere else).
@@ -54,7 +68,7 @@ static func gating() -> bool:
 	_load()
 	if gate_override != null:
 		return bool(gate_override)
-	return bool(_data.get("gate", false)) and not OS.has_feature("editor")
+	return bool(_data.get("gate", false)) and (OS.has_feature(CHRISTMAS) or not OS.has_feature("editor"))
 
 
 ## Where "Start" on the title goes in this build, or "" for the title's own default (the slice's marsh).

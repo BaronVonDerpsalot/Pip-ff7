@@ -11,6 +11,7 @@ if not exist "%GODOT%" goto nogodot
 echo Using %GODOT%
 if not exist "..\builds\web\site" mkdir "..\builds\web\site"
 if not exist "..\builds\windows" mkdir "..\builds\windows"
+if not exist "..\builds\windows-gift" mkdir "..\builds\windows-gift"
 
 echo. & echo === Regions from release.json ===
 python tools\build\set_regions.py || goto failed
@@ -20,8 +21,13 @@ echo. & echo === Web build ===
 "%GODOT%" --headless --path . --export-release "Web" ../builds/web/site/index.html || goto failed
 echo. & echo === Windows build ===
 "%GODOT%" --headless --path . --export-release "Windows Desktop" "../builds/windows/Pip FF7.exe" || goto failed
+echo. & echo === Christine's copy (no debug keys) ===
+"%GODOT%" --headless --path . --export-release "Windows Gift" "../builds/windows-gift/Pip FF7.exe" || goto failed
 if not exist "..\builds\web\site\index.pck" goto failed
 if not exist "..\builds\windows\Pip FF7.exe" goto failed
+if not exist "..\builds\windows-gift\Pip FF7.exe" goto failed
+echo. & echo === Is every file in it? ===
+python tools\build\check_build.py "..\builds\windows\Pip FF7.exe" --list || goto failed
 
 echo. & echo === Zipping ===
 powershell -NoProfile -Command "Compress-Archive -Path '..\builds\web\site\*' -DestinationPath '..\builds\web\pip-ff7-web.zip' -Force" || goto failed
