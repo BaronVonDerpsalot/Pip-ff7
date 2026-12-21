@@ -565,7 +565,7 @@ func _tuft_stream() -> void:
 	elif job["phase"] == 1:
 		while not (job["pieces"] as Array).is_empty() and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
 			var piece: String = (job["pieces"] as Array).pop_back()
-			_add_mm(_tuft_holder, centre, _nature_mesh(piece), job["groups"][piece], job["rng"])
+			_add_mm_cells(_tuft_holder, o, _nature_mesh(piece), job["groups"][piece], job["rng"])
 		if (job["pieces"] as Array).is_empty():
 			job["phase"] = 2
 	else:
@@ -774,9 +774,28 @@ func _put(groups: Dictionary, piece: String, pt: Vector3, sc: float) -> void:
 	(groups[piece] as Array).append([pt, sc])
 
 
+## Ground cover is vertex-bound (instances x triangles), so it is cut into TUFT_CELLS x TUFT_CELLS cells per tile, each its
+## own MultiMesh with a tight box: the camera's view and the distance range then skip whole cells instead of a whole tile.
+const TUFT_CELLS := 3
+
+
+func _add_mm_cells(parent: Node3D, o: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator) -> void:
+	var cell := Terrain.TILE / float(TUFT_CELLS)
+	var buckets := {}
+	for e: Array in entries:
+		var p: Vector3 = e[0]
+		var ci := Vector2i(clampi(int((p.x - o.x) / cell), 0, TUFT_CELLS - 1), clampi(int((p.z - o.y) / cell), 0, TUFT_CELLS - 1))
+		if not buckets.has(ci):
+			buckets[ci] = []
+		(buckets[ci] as Array).append(e)
+	for ci: Vector2i in buckets:
+		var c := o + (Vector2(ci) + Vector2(0.5, 0.5)) * cell
+		_add_mm(parent, c, mesh, buckets[ci], rng, cell * 0.5)
+
+
 ## One MultiMesh of one kit piece at the given [position, scale] entries, hung off `centre` so the visibility range
 ## measures from there. Positions are world heights.
-func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator) -> void:
+func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator, half := 24.0) -> void:
 	if mesh == null or entries.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -793,9 +812,9 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# nothing pops: each plant fades by its own distance from the camera (the kit materials, see `_nature_warm`), and a tile is
 	# only hidden outright once even its nearest plant is past the fade (TUFT_FADE_END), measured from the tile's centre
-	mmi.visibility_range_end = TUFT_FADE_END + Terrain.TILE * 0.75
+	mmi.visibility_range_end = TUFT_FADE_END + half * 1.5
 	mmi.position = Vector3(centre.x, 0.0, centre.y)
-	mmi.custom_aabb = AABB(Vector3(-80.0, -5.0, -80.0), Vector3(160.0, 60.0, 160.0))
+	mmi.custom_aabb = AABB(Vector3(-half - 2.0, -8.0, -half - 2.0), Vector3(half * 2.0 + 4.0, 60.0, half * 2.0 + 4.0))
 	mmi.set_meta("noshift", true)
 	parent.add_child(mmi)
 
