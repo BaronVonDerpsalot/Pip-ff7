@@ -6,6 +6,9 @@ render_mode specular_schlick_ggx, cull_back;
 uniform vec3 deep : source_color = vec3(0.10, 0.34, 0.45);
 uniform vec3 shallow : source_color = vec3(0.32, 0.64, 0.64);
 uniform vec3 sheen : source_color = vec3(0.70, 0.78, 0.80);
+// Stone skimming's rings (as in stone_skim_lake.gdshader): x, z in world metres, age in seconds, scale. None drawn at 0.
+uniform vec4 skips[16];
+uniform int skip_count = 0;
 
 varying vec3 world;
 
@@ -38,6 +41,11 @@ void fragment() {
 	float h = vnoise(q);
 	vec2 slope = vec2(vnoise(q + vec2(0.35, 0.0)) - h, vnoise(q + vec2(0.0, 0.35)) - h);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-slope.x * 0.9, 1.0, -slope.y * 0.9)), 0.0)).xyz);
+	for (int k = 0; k < skip_count; k++) {
+		float age = skips[k].z;
+		float ring = (length(p - skips[k].xy) - age * 1.7 * skips[k].w) / (0.09 * skips[k].w + 0.05);
+		col += exp(-ring * ring) * max(0.0, 1.0 - age / 3.5) * 0.8;
+	}
 	ALBEDO = col;
 	EMISSION = vec3(glint) * 0.6;
 	ROUGHNESS = 0.25;

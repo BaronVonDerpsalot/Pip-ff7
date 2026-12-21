@@ -4,7 +4,8 @@ extends Minigame3D
 ## then the stone flies out over the lake and every skip leaves a ring. A flat throw at about 20 degrees with plenty
 ## of power goes furthest. The maths are the old 2D game's, already in metres; only the world is new: a lake plane
 ## with a ring shader, a far bank of cone trees, Pip from behind on the near bank, a stone mesh.
-## Runs in the arena host (scenes/minigames/stone_skimming.tscn). Controls: talk or fart (pad A or X, Space,
+## Runs in the arena host (scenes/minigames/stone_skimming.tscn) and at Lantern Lake in Wickwater (MinigamePlace), where
+## the lake, the land and Pip are the world's own. Controls: talk or fart (pad A or X, Space,
 ## Enter, Q) stops each meter; again to throw another.
 
 const LAKE_SHADER := preload("res://scripts/minigames/stone_skim_lake.gdshader")
@@ -84,6 +85,8 @@ var _big: Label
 
 
 func camera_mark() -> Dictionary:
+	if place_pip != null:
+		return {"position": Vector3(2.4, 2.6, 5.0), "look_at": Vector3(1.9, 0.7, -14.0), "fov": 46.0, "glide": 1.4}
 	return {"position": Vector3(3.0, 2.7, 6.6), "look_at": Vector3(2.4, 0.7, -14.0), "fov": 42.0, "glide": 1.4}
 
 
@@ -96,10 +99,23 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 
 
 func exit() -> Dictionary:
+	if place_pip != null:
+		_pip_root.rotation.z = 0.0
+		_lake_mat.set_shader_parameter("skip_count", 0)
 	return {"best": _best, "throws": _throws}
 
 
 func _build_world() -> void:
+	if place_pip == null:
+		_build_set()
+	else:
+		_lake_mat = place_water
+		_pip_root = place_pip
+	_build_stone()
+
+
+## The arena's own lake, banks, trees and Pip.
+func _build_set() -> void:
 	# The lake: z from the bank (0) out to the far bank.
 	var lake := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -144,7 +160,15 @@ func _build_world() -> void:
 	trees.material_override = mat
 	trees.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(trees)
-	# The stone and its blob shadow on the water.
+	# Pip from behind, on the bank, looking out over the lake.
+	var pip := Minigame3D.make_pip(self, 25.0)
+	_live = pip["live"]
+	_pip_root = pip["root"]
+	_pip_root.position = Vector3(0, BANK_Y, 0)
+
+
+## The stone and its blob shadow on the water.
+func _build_stone() -> void:
 	_stone_mesh = MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.09
@@ -171,11 +195,6 @@ func _build_world() -> void:
 	_blob.material_override = bmat
 	_blob.visible = false
 	add_child(_blob)
-	# Pip from behind, on the bank, looking out over the lake.
-	var pip := Minigame3D.make_pip(self, 25.0)
-	_live = pip["live"]
-	_pip_root = pip["root"]
-	_pip_root.position = Vector3(0, BANK_Y, 0)
 
 
 func _box(size: Vector3, at: Vector3, colour: Color) -> MeshInstance3D:
@@ -244,13 +263,14 @@ func _throw() -> void:
 	_stone_mesh.visible = true
 	_blob.visible = true
 	_hud.queue_redraw()
-	var t := create_tween()
+	var t := create_tween()  # a flick of the body
 	t.tween_property(_pip_root, "rotation:z", 0.2, 0.1)
 	t.tween_property(_pip_root, "rotation:z", 0.0, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _process(delta: float) -> void:
-	_live.step(Vector2(0.15, -1.0), "idle", 1.0, delta)  # facing away from us, out over the lake
+	if _live != null:
+		_live.step(Vector2(0.15, -1.0), "idle", 1.0, delta)  # facing away from us, out over the lake
 	if _state == "power" or _state == "angle":
 		_meter_t += delta * (power_speed if _state == "power" else angle_speed)
 		_meter = 1.0 - absf(fmod(_meter_t, 2.0) - 1.0)
@@ -264,6 +284,7 @@ func _process(delta: float) -> void:
 	for i in 16:
 		packed.append(_rings[i] if i < _rings.size() else Vector4(0, 0, -1, 0))
 	_lake_mat.set_shader_parameter("skips", packed)
+	_lake_mat.set_shader_parameter("skip_count", mini(_rings.size(), 16))
 
 
 func _fly(delta: float) -> void:
@@ -272,11 +293,17 @@ func _fly(delta: float) -> void:
 	_stone_mesh.position = Vector3(p.x, p.y, -p.z)
 	_blob.position = Vector3(p.x, 0.01, -p.z)
 	if event == "skip":
-		_rings.append(Vector4(p.x, -p.z, 0.0, 1.0))
+		_add_ring(p, 1.0)
 		_update_label()
 	elif event == "plop":
-		_rings.append(Vector4(p.x, -p.z, 0.0, 1.4))
+		_add_ring(p, 1.4)
 		_finish()
+
+
+## A ring where the stone touched, in world metres (the water shaders draw in world space).
+func _add_ring(p: Vector3, ring_scale: float) -> void:
+	var w := to_global(Vector3(p.x, 0.0, -p.z))
+	_rings.append(Vector4(w.x, w.z, 0.0, ring_scale))
 
 
 func _finish() -> void:
