@@ -864,6 +864,8 @@ func _pip_limit(target: BattleFoe) -> void:
 		if t != null:
 			_hurt_foe(t, total - share * 2 if blast == 2 else share)
 		await _pause(0.15)
+		if t == null:
+			break  # the last foe fell before the last blast
 	flash.queue_free()
 	await _pause(0.6)
 	_end_announce()

@@ -46,6 +46,7 @@ func _ready() -> void:
 	OS.add_logger(catcher)
 	var passed := 0
 	var failed := 0
+	await get_tree().process_frame  # the tree is still setting up in _ready, so a test that opens a menu can't go first
 	for file in DirAccess.get_files_at(DIR):
 		if not (file.begins_with("test_") and file.ends_with(".gd")) or (only != "" and not only in file):
 			continue
