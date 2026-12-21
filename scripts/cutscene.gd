@@ -121,7 +121,10 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 	return out
 
 
-const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark"]
+const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark",
+		# 3D only (Cinema3D)
+		"bars", "shot", "music", "beat", "lamps", "cast", "uncast", "keep", "place", "move", "march", "dance", "stomp", "murk", "drink",
+		"glow", "spot", "festoon", "skylanterns", "fireworks"]
 
 
 ## One step from its line: "verb args... [&]", "Speaker: text" or "(narration)". Empty if it can't be read.

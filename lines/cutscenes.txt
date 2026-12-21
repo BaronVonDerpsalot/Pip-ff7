@@ -26,8 +26,24 @@
 #   mark band_close        3D only: a named camera mark. Nothing happens in play; `--cutscene=<id> --shot=<dir>` saves the view there
 #   light dusk             3D only: change the sky and lamps (day, golden, dusk, night, murk)
 #   wake visitor_1         3D only: a swirl-eyed villager wakes, with their line
+#   3D only, for the big moments (Cinema3D, docs/recipes/cinematics-3d.md has every option):
+#   bars on 0.8 / bars off   black bars, and the map, hints and name tags go
+#   shot <point> <dist> <yaw> <pitch> [s] [up=1] [fov=46]   a planned camera shot (yaw 0 from the south, 90 from the east); no
+#                            seconds is a cut, and `&` lets a slow one run under the lines
+#   light bluehour 6         with seconds, the light comes over slowly
+#   music reed [beats]       the band: silent, murk, reed, string, chimes, band (all of it), or: music off 3
+#   beat 4                   wait for the 4th beat from now, so a cut lands on the music
+#   lamps dark <point> / lamps catch 16     every lantern out, then back one by one over 16 beats
+#   cast <id> <creature>[:skin] <point> <yaw> [prop= act= y= h= swirl=1 lift=]   bring someone in; move, place, uncast, keep
+#   march to 14              (under a cut) the first pair is 14 m along the path
+#   march 12 24 <x,z> <x,z> ...   12 swirl-eyed visitors along a path in 24 s
+#   spot <point> 2 [secs] [y= range=]   one warm light (a candle); festoon   the festival's strings go up on the bandstand
+#   dance on <point> / dance off   everyone near bobs in time
+#   stomp <id> 4 [push=2.5]  they jump and land on 4 beats; the murk jolts back
+#   murk 0.8 17 5 / murk gone 3    how high it stands (0 to 1), how near its front is (metres), over 5 s
+#   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
 #   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
-#   spoken lines play; positions there are metres "x,z" or a story npc's id.
+#   spoken lines play beside those; positions there are metres "x,z" or a story npc's id.
 #
 # When a cutscene ends the view settles back on Pip and any fade lifts, if the script didn't do it itself.
 # Blank lines and lines starting # are ignored; " # note" after a step is a comment.
@@ -89,70 +105,239 @@ wait 0.5
 
 == festival_lights
 # The festival at dusk (chapter wk_festival): the first time Pip reaches the Bandstand once the band is tuned and the Organ
-# has been tiptoed past. The sky goes gold and the lanterns come on in time with the band.
+# has been tiptoed past. Every lantern is out. The band comes in one by one, and on the drum the lanterns catch, one after
+# another, out from the stage and down the village (THE-243). The stage is at 258.5,-12.
 box bottom
 fade out 0.8
-light dusk
-camera fennick_glissade 0
-fade in 1.2
-camera fennick_glissade 1.5
-mark band_close fennick_glissade 6 200 12
+bars on 0
+light bluehour
+festoon
+lamps dark 258.5,-12
+place Pip 264.4,-8.4 240
+cast maestro fennick 259.9,-7.4 200 h=1.1
+cast reed frog:croaksworth 258.6,-10.3 62 y=0.8
+cast fiddle frog:spawnbury 258.6,-12 60 y=0.8 h=1.05
+cast drum frog:bulratha 260.0,-12.8 55 y=0.8 h=1.15 prop=log_drum
+spot 260.6,-10.8 2.2 y=2.0 range=8
+music silent 0
+shot 258.4,-12 21 82 9 0 up=2.6 fov=42
+fade in 1.6
+shot 258.4,-12 12 66 7 10 up=2 fov=42 &
+wait 1.4
+(One candle on the stage. Every lantern in the village is out. They have all come to stand in the dark and look at a frog with a drum.)
 Fennick: Ladies. Gentlemen. Frogs. Squirrels. Whatever the gentleman on the end is.
 Fennick: From the top. And for the first time in history... in time.
-(The reed breathes. The string sings. The drum, tight at last, goes dum.)
-camera 262,-30 2.5
-mark village_pan 262,-30 14 160 18
+shot 258.6,-10.3 3.8 84 3 0 up=1.45 fov=38
+music reed 1
+shot 258.6,-10.3 3.1 74 3 4 up=1.45 fov=38 &
+beat 5
+shot 258.6,-12 3.6 52 3 0 up=1.5 fov=36
+music string 1
+shot 258.6,-12 3.0 62 3 4 up=1.5 fov=36 &
+beat 5
+shot 260,-12.8 3.8 40 1 0 up=1.45 fov=38
+music chimes 1
+shot 260,-12.8 2.8 50 1 3 up=1.45 fov=38 &
+beat 4
+music band 0
+dance on 258.5,-12
+shot 258.5,-12 10 62 5 0 up=2.2 fov=50
+lamps catch 18 &
+shot 259,-12 23 48 12 13 up=4 fov=56 &
+beat 17
+skylanterns 90 260,-10 19
+uncast maestro
+shot Pip 4.4 236 3 0 up=1.05 fov=42
+beat 3
 (One by one down the village, the lanterns catch. Each one lights on the beat.)
-camera Pip 1
-mark pip_reaction Pip 4 200 8
 Firefly: Pip. Look. They're all in step.
 Pip: Hoiiiii! It's the best thing I've ever heard. Is that the overture?
+shot Pip 8 62 -5 0 up=4.5 fov=58
+shot Pip 9 50 -9 9 up=7 fov=58 &
+wait 2.5
 Fennick: That is the overture. We have never got this far. I have no idea what happens next.
-camera follow 1.5
+wait 1.5
+keep reed fiddle drum
 flag festival_over
+light dusk 5 &
+bars off 0.8 &
+camera follow 1.8
 
 == visitors_arrive
-# The festival's visitors arrive, swirl-eyed (chapter wk_visitors). Mistle starts flickering; she asks for Pip's help.
+# The festival's visitors arrive, swirl-eyed (chapter wk_visitors): two by two out of the lane from the marsh road, in step with
+# nothing anyone else can hear, straight past Mistle and through the dancing. She starts to flicker and asks for Pip's help.
 box bottom
-camera mistle 1.2
-(Down the lane past the Dumpling Quarter, a line of visitors comes in off the marsh road, in their best coats. They walk very straight. Their eyes are spirals.)
-(Mistle's glow goes on. Off. On. Off.)
+bars on 0.6 &
+music string 2
+dance on -80,15
+shot mistle 2.3 160 6 1.6 up=0.4 fov=38
+glow mistle 0.5 0.6 1.2
+(The tune's still going. Mistle is humming along, glowing in time.)
+music murk 2
+dance off
+glow mistle 0 0.15 0.9
+wait 0.35
+glow mistle 0.8 0.15 1.4
+wait 0.25
+glow mistle 0 0.15 0.9
+march 22 60 -34,6.5 -56,10.5 -69,9.5 -74,2 -69,-12 -60,-36
+march to 13
+shot -58,10.6 15 -100 4 0 up=1.0 fov=24
+shot -61,10.4 13 -96 3 9 up=1.0 fov=24 &
+wait 3.4
+(In off the marsh road comes a line of visitors in their best coats, two by two. They walk very straight.)
+march to 27.5
+shot -60,10.2 4.6 -66 4 0 up=1.0 fov=34
+shot -60,10.2 3.6 -50 3 7 up=1.0 fov=34 &
+wait 2.2
+(Their eyes are spirals.)
+march to 41
+shot -70,7 17 28 22 0 up=1 fov=46
+shot -71,3 22 52 32 9 up=1 fov=46 &
+wait 2.4
+glow mistle 0.9 0.12 1.6
+wait 0.2
+glow mistle 0 0.12 0.9
 Mistle: That's them. That's the swirly ones. I can feel every single one, in my wings.
+shot mistle 2.3 160 6 0 up=0.4 fov=38
+glow mistle 0.8 0.12 1.4
+wait 0.2
+glow mistle 0.1 0.2 0.9
 say wk_mistle_visitors res://lines/wickwater.txt
+march off
 flag visitors_asked
-camera follow 1.2
+music off 4
+bars off 0.8 &
+camera follow 1.4
 
 == murk_arrives
-# The murk comes over the village wall (chapter wk_murk): Pip is in the courtyard when the sky turns. The quest starts here.
+# The murk comes over the village wall (chapter wk_murk): Pip is in the courtyard when the sky turns. It rises behind the
+# roofs, tips over, and creeps in along the ground to the pond. It stays there until the push (Cinema3D keeps it). Quest starts.
 box bottom
 fade out 0.6
-light murk
-camera 0,190 0
+bars on 0
+music string 0
+light dusk
+murk 0 29
+place Pip -4,201 200
+cast firefly firefly_real -5.6,200.4 200 h=0.5 y=1.25 fly=1
+glow firefly 0.45 0 1.7
+shot 0,176 27 12 7 0 up=5.5 fov=46
 fade in 1.0
-(The music stutters. Murk pours over the village wall like cold porridge, and the lanterns lean away from it.)
+shot 0,174 24 6 5 7 up=7 fov=46 &
+wait 1.4
+music murk 3
+light murk 7 &
+murk 1 28 6 &
+wait 1.6
+shake 10
+wait 1.8
+(The music stutters. Something is standing up behind the rooftops, and it isn't a cloud.)
+shake 14
+murk 1 17.5 7 &
+shot 0,190 58 40 52 0 up=0 fov=48
+shot 0,190 50 10 46 8 up=0 fov=48 &
+wait 3.2
+(Murk pours over the village wall like cold porridge, from every side at once.)
+shot organ_1 6 25 5 0 up=1.1 fov=36
+shot organ_1 4.6 10 4 6 up=1.1 fov=36 &
+wait 1
 Firefly: Pip. It's here. The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
+shot Pip 4.6 215 5 0 up=0.95 fov=42
 Pip: Keep the music going! Keep everyone playing!
 Firefly: Wake them. Gently. Then we'll see about the beat.
 flag murk_arrived
 quest murk_push
-camera follow 1.2
+uncast firefly
+bars off 0.8 &
+camera follow 1.4
 
 == murk_push
-# The finale (chapter wk_murk): every swirl-eyed villager by the Organ is awake, and the toad's turn comes. Sets
-# wickwater_done, which opens the road to Tidesend and ends the chapter.
+# The finale (chapter wk_murk): every swirl-eyed villager by the Organ is awake, and the toad's turn comes. He stamps the beat he
+# has always hated, the village comes in on it, and Firefly drinks the murk. Sets wickwater_done, which ends the chapter and
+# opens the road to Tidesend.
 box bottom
-camera toad_stomper 1.5
+bars on 0.7 &
+murk 0.95 14 5 &
+music reed 2
+place Pip 6.5,200 160
+cast firefly firefly_real 5.2,199.6 160 h=0.5 y=1.25 fly=1
+glow firefly 0.45 0 1.7
+shot 4,190 30 -25 22 0 up=2 fov=46
+shot 4,190 26 -5 16 7 up=2 fov=46 &
+wait 2
+shake 10
 (The music wobbles. Murk is pooling round the pond, and the Organ shifts in its sleep, turning over towards the village.)
+shot Pip 4.8 170 5 0 up=1.0 fov=42
 Firefly: Pip. It's not enough. They're awake, but nobody's keeping the beat.
 Pip: Then... somebody has to stamp it.
-camera toad_stomper 0.8
-(The toad stomps in, grumbling. He stomps the beat he has always hated.)
+music murk 1
+shot toad_stomper 7 200 3 0 up=0.9 fov=38
+shot toad_stomper 4 195 2 5 up=0.8 fov=38 &
+wait 1.2
+(Everyone looks at the toad. The toad looks at the murk. The murk has got mud on his doorstep.)
 Toad: Fine. Yes. This once. Don't tell anyone.
-fart
-camera 0,190 2
-(The village plays in time. Firefly drinks the last of the murk, and the Organ falls back into time with them.)
-light dusk
+stomp toad_stomper 2 push=3
+music string 1
+shot toad_stomper 5.5 216 7 0 up=1.0 fov=44
+stomp toad_stomper 2 push=4
+music chimes 1
+dance on toad_stomper
+shot 4,192 30 160 20 0 up=1.5 fov=46
+stomp toad_stomper 4 push=5
+music band 1
+murk 0.75 20 5 &
+shot 4,190 52 100 40 11 up=1 fov=48 &
+stomp toad_stomper 8 push=6
+shot firefly 4 200 -3 0 up=0.4 fov=42
+Firefly: That's it. That's the beat. Hold it there. I'm going to have to eat this.
+move firefly 0,188 2.2 9 &
+glow firefly 0.8 2 3 &
+wait 0.7
+shot 0,190 34 180 8 0 up=8 fov=52
+shot 0,190 28 140 4 9 up=9 fov=52 &
+glow firefly 1.0 7 9 &
+light bluehour 9 &
+drink firefly 7.5
+fireworks 10 0,180 up=22 spread=18 &
+shot 0,190 30 25 6 0 up=9 fov=56
+shot 0,190 36 5 10 7 up=9 fov=56 &
+beat 8
+(The village plays in time. The last of the murk goes down like a very bad soup, and the Organ falls back into step.)
+place firefly 5.2,199.6 160
+move firefly 5.2,199.6 0.1 1.25
+glow firefly 0.4 0.1 1.7
+shot Pip 4.8 170 5 0 up=1.0 fov=42
 Firefly: ...That was awful. Thank you.
 Pip: Hoiiiiiii! We did it!
+fart
+fireworks 4 6,214 up=14 spread=12 &
+wait 1.5
 flag wickwater_done
-camera follow 1.5
+uncast firefly
+bars off 0.8 &
+camera follow 1.8
+
+== road_lights
+# The far road out past Reed Row, the first time Pip comes to it after the push: it was black as a boot, and now the lamps
+# follow the music down it. The last thing he sees before the way to Tidesend.
+box bottom
+bars on 0.7 &
+music murk 0
+shot 309,358 9 205 9 2.5 up=1.6 fov=46
+(The road drops away under the trees. A lamp every few steps. Not one of them lit.)
+Pip: They're still off.
+Firefly: Listen.
+music string 2
+shot 311,361.5 12 209 13 0 up=1.5 fov=50
+beat 3
+music band 2
+flag road_lit
+shot 322,381 34 209 24 9 up=1 fov=50 &
+beat 10
+(Far behind them the village is keeping time. One after another, all the way down, the lamps catch.)
+shot Pip 3 32 5 0 up=0.95 fov=46
+Pip: Hoiiiii. I can see the end of it.
+Firefly: That's not the end of it. But it's a good way down.
+bars off 0.8 &
+camera follow 1.8

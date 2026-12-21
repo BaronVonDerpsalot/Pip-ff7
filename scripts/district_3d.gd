@@ -218,7 +218,7 @@ func _ready() -> void:
 func _apply_light(name_: String) -> void:
 	super._apply_light(name_)
 	if _fairy != null:
-		_fairy.set_night(name_ in ["night", "dusk", "murk"])
+		_fairy.set_night(name_ in ["night", "dusk", "murk", "bluehour"])
 
 
 ## Back from a minigame (subclasses that test the round trip override this).
@@ -3083,6 +3083,7 @@ func _update_noise_bar(show: bool) -> void:
 # --- A timed race round checkpoints (THE-204, the festival barrow race) ------------------------------------------------
 # Data: `== race <id>` blocks in lines/story_3d.txt: `begin:` the flag the starter's talk sets, `sets:` the flag finishing
 # sets, `time:` seconds, `check:` x,z,r | x,z,r ... (in order) and `finish:` x,z,r. The clock runs only while no box is open.
+# `route:` and `gates:` bring rivals, gates and chevrons (BarrowRace), and `win_first:` is said when he is home before them all.
 # `push: barrow` has Pip push the wheelbarrow for as long as the race is on (PipBarrow).
 
 var _race: Dictionary = {}
@@ -3090,6 +3091,7 @@ var race_left := 0.0
 var race_next := 0
 var race_fails := 0
 var _race_label: Label
+var _race_show: BarrowRace
 
 
 ## Called every physics step. Probes call it directly with made-up steps.
@@ -3102,6 +3104,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 		if not _race.is_empty():
 			_race = {}
 			race_left = 0.0
+		_end_race_show()
 		if _race_label != null:
 			_race_label.visible = false
 		return
@@ -3109,9 +3112,16 @@ func race_tick(delta: float, at: Vector2) -> void:
 		_race = blk
 		race_left = float(blk.get("time", 60.0))
 		race_next = 0
+		_end_race_show()
+		if blk.has("route"):
+			_race_show = BarrowRace.new()
+			add_child(_race_show)
+			_race_show.setup(self, blk)
 	if _story.busy:
 		return
 	race_left -= delta
+	if _race_show != null:
+		_race_show.step(delta, at, race_next)
 	var checks := String(blk.get("check", "")).split("|", false)
 	if race_next < checks.size():
 		var f := checks[race_next].split(",")
@@ -3124,16 +3134,26 @@ func race_tick(delta: float, at: Vector2) -> void:
 			Story3D.apply_on_set(blk, String(blk["sets"]))
 			_update_race_label(false)
 			_race = {}
-			_story.say(String(blk.get("win", "")))
+			var first := _race_show != null and _race_show.place() == 1
+			_end_race_show()
+			_story.cinema.run("fireworks", PackedStringArray(["4", "%s,%s" % [g[0], g[1]], "up=11", "spread=9"]))
+			_story.say(String(blk.get("win_first" if first and blk.has("win_first") else "win", "")))
 			return
 	if race_left <= 0.0:
 		race_fails += 1
 		GameState.set_flag(String(blk["begin"]), false)
 		_race = {}
+		_end_race_show()
 		_update_race_label(false)
 		_story.say(String(blk.get("lose", "")))
 		return
 	_update_race_label(true, checks.size())
+
+
+func _end_race_show() -> void:
+	if _race_show != null:
+		_race_show.finish()
+		_race_show = null
 
 
 func _update_race_label(show: bool, n_checks := 0) -> void:
@@ -3143,14 +3163,24 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 		add_child(layer)
 		_race_label = Label.new()
 		_race_label.position = Vector2(20, 80)
-		_race_label.add_theme_font_size_override("font_size", 22)
+		_race_label.add_theme_font_size_override("font_size", 30)
 		_race_label.add_theme_color_override("font_color", Color("ffe9a8"))
 		_race_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_race_label.add_theme_constant_override("outline_size", 6)
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(0.09, 0.08, 0.2, 0.78)
+		back.set_corner_radius_all(10)
+		back.set_content_margin_all(12)
+		_race_label.add_theme_stylebox_override("normal", back)
 		layer.add_child(_race_label)
 	_race_label.visible = show
 	if show:
 		_race_label.text = "Barrow race: %d s   checkpoint %d of %d" % [ceili(race_left), mini(race_next + 1, n_checks + 1), n_checks + 1]
+		if _race_show != null:
+			var to := _race_show.names[race_next].strip_edges() if race_next < _race_show.names.size() else ""
+			var left := ceili(race_left)
+			_race_label.text = "%s of %d     %d:%02d\nNext: %s" % [BarrowRace.ordinal(_race_show.place()), BarrowRace.RIVALS.size() + 1,
+					floori(left / 60.0), left % 60, to]
 
 
 var _barrow: PipBarrow

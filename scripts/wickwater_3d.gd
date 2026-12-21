@@ -36,6 +36,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_people_probe.call_deferred()
 	elif args.has("--chain"):
 		_chain_probe.call_deferred()
+	elif _shot_dir != "" and args.has("--race-shots"):
+		_race_shots.call_deferred()
 	elif _shot_dir != "" and args.has("--house-shots"):
 		_house_shots.call_deferred()
 	elif _shot_dir != "" and args.has("--terrain-shots"):
@@ -50,6 +52,32 @@ func _run_flags(args: PackedStringArray) -> void:
 		_region_shots.call_deferred()
 
 
+## `-- --shot=<dir> --race-shots`: runs the barrow race with a made-up Pip who keeps to the route, a picture every 4 s.
+func _race_shots() -> void:
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	GameState.reset()
+	StorySpine.jump("wk_festival_prep")
+	_pip.position = Vector3(205, _ground_y(205, -10), -10)
+	await _wait_ready(["BG.b1"], 120.0)
+	GameState.set_flag("barrow_race_on")
+	_stills("race", 4.0)
+	var s := 0.0
+	while GameState.get_flag("barrow_raced") != true and s < 260.0:
+		await get_tree().physics_frame
+		if _race_show == null or _story.busy:
+			if _story.busy:
+				await _story_click()
+			continue
+		s += 3.2 / Engine.physics_ticks_per_second
+		var way := _race_show.along(s)
+		_pip.position = Vector3(way[0].x, _ground_y(way[0].x, way[0].y), way[0].y)
+		_pip.rotation.y = atan2(way[1].x, way[1].y)
+		if int(s * 10.0) % 200 == 0:
+			print("RACE at %d m: place %d, %.0f s left" % [s, _race_show.place(), race_left])
+	await get_tree().create_timer(4.0).timeout
+	get_tree().quit()
+
+
 # --- Cutscene capture (docs/recipes/cinematic-polish.md) ---------------------------------------------------------
 
 var _capture := false
@@ -62,6 +90,25 @@ func _arg_value(prefix: String) -> String:
 	return ""
 
 
+## With `--play --every=1.5` (and `--fixed-fps 10` for the engine): a small <id>_<nnn>.jpg every 1.5 s of the scene, and nothing
+## drawn in between, so a two minute film can be looked over in half a minute without a graphics card.
+func _stills(id: String, every: float) -> void:
+	var n := 0
+	_story.cinema.free_beat = true
+	while is_inside_tree():
+		RenderingServer.render_loop_enabled = false
+		await get_tree().create_timer(every).timeout
+		RenderingServer.render_loop_enabled = true
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		if not _story.busy and _race_show == null:
+			continue
+		var img := get_viewport().get_texture().get_image()
+		img.resize(480, 270, Image.INTERPOLATE_LANCZOS)
+		img.save_jpg("%s/%s_%03d.jpg" % [_shot_dir, id, n], 0.88)
+		n += 1
+
+
 ## `-- --shot=<dir> --cutscene=<id>`: plays a cutscene from the spine, and at every `mark` saves the view as <id>_<mark>.png
 ## (as played) and <id>_<mark>_alt.png (the other of day or dusk light), plus <id>_<mark>.json with the camera, so a painter can
 ## match it exactly. `--at=x,z` is where Pip stands to start it (default: the trigger spot in lines/story.txt is not read).
@@ -70,13 +117,24 @@ func _cutscene_shots(id: String) -> void:
 	GameState.reset()
 	QuestLog.refresh(true)
 	StorySpine.jump(_arg_value("--chapter=") if _arg_value("--chapter=") != "" else "wk_festival")
+	# --flags=a,b sets story flags first, --wake=organ_1,organ_2 wakes villagers, --square=RR.f2 loads one without a story npc
+	for f in _arg_value("--flags=").split(",", false):
+		GameState.set_flag(f)
+	for w in _arg_value("--wake=").split(",", false):
+		GameState.set_npc_flag(w, "woken")
 	var at := _arg_value("--npc=")
 	var where := _story_squares()
+	if _arg_value("--square=") != "":
+		var mid: Vector2 = squares[_arg_value("--square=")]["c"]
+		_pip.position = Vector3(mid.x, _ground_y(mid.x, mid.y), mid.y)
+		await _wait_ready([_arg_value("--square=")], 120.0)
 	if at != "" and where.has(at):
 		await _go_to_npc(at, where[at])
 	_capture = not OS.get_cmdline_user_args().has("--play")   # --play runs it as the game would (painted stills on), for a movie
 	var xy := _arg_value("--at=").split(",")
 	var p := Vector2(float(xy[0]), float(xy[1])) if xy.size() == 2 else Vector2(_pip.position.x, _pip.position.z)
+	if _arg_value("--every=") != "":
+		_stills(id, float(_arg_value("--every=")))
 	await _play_trigger(p)
 	_capture = false
 	print("CUTSCENE done ", id)
@@ -1425,6 +1483,7 @@ func _people_probe() -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	_check(_barrow != null and _pip_anim.current_animation.begins_with("barrow/"), "race: Pip has the wheelbarrow, on a barrow loop (%s)" % _pip_anim.current_animation)
+	_check(_race_show != null and _race_show.gates.size() == 3 and _race_show.place() == 4, "race: three gates, and Pip starts behind his three rivals")
 	race_tick(0.1, Vector2(205, -10))
 	_check(GameState.get_flag("barrow_raced") != true, "race: back at the line without the bends doesn't finish")
 	race_tick(0.1, Vector2(256, 47))
@@ -1449,6 +1508,7 @@ func _people_probe() -> void:
 	while _story.busy and rt < 30.0:
 		await _story_click()
 		rt += 0.25
+	_check(_race_show == null, "race: the gates and rivals are let go")
 	_check(_barrow == null and _pip.get_node_or_null("Barrow") == null and _pip_anim.current_animation == "pip_idle" and is_equal_approx(_pip_anim.speed_scale, 1.0),
 			"race: the barrow is gone after it, and his own idle is back (%s)" % _pip_anim.current_animation)
 	_check(GameState.pebbles == race_peb0 + 40 and QuestLog.is_done("barrow_race"), "race: forty pebbles, quest done")
@@ -1502,6 +1562,11 @@ func _people_probe() -> void:
 	QuestLog.refresh(true)
 	GameState.from_dict(csaved)
 	_check(GameState.get_flag("wickwater_done") == true and QuestLog.is_done("murk_push"), "cinematics: the finale survives save and load")
+	_check(_sync_and_light() == "bluehour", "cinematics: the evening holds for the road down (%s)" % _light_name)
+	_check(GameState.get_flag("road_lit") != true, "cinematics: the road lamps wait for Pip")
+	await _play_trigger(Vector2(305, 351))
+	_check(GameState.get_flag("road_lit") == true and not _story.busy, "cinematics: the road lamps catch when he comes to the far road")
+	_check(not _story.cinema.on and _story.cinema.people() == 0, "cinematics: the bars are down and nobody brought in for a scene is left over")
 	# 4. rubbish bins: found in the Lantern Market squares, Talk searches each once, the first is useful, a grumble comes by the 12th
 	GameState.reset()
 	var bins: Array[Array] = []
@@ -1665,7 +1730,10 @@ func _play_trigger(at: Vector2) -> void:
 	_pip.position = Vector3(at.x, _ground_y(at.x, at.y), at.y)
 	_story.check_triggers(at)
 	var t := 0.0
+	var pace := float(_arg_value("--pace="))   # for a film: seconds each line stays up, so it can be read
 	while _story.busy and t < 150.0:
+		if pace > 0.0 and DialogueBox.is_open(get_tree()):
+			await get_tree().create_timer(pace).timeout
 		await _story_click()
 		t += 0.25
 

@@ -433,6 +433,13 @@ cutscene: murk_push
 when: ch:wk_murk + flag:murk_arrived + wake_all:Organ
 needs: toad_stomper
 
+# 4. The far road past Reed Row: its lamps (lamps_need flag:road_lit) catch as Pip comes to it after the push (THE-243).
+== trigger road_lights
+at: 305,351
+radius: 8
+cutscene: road_lights
+when: flag:wickwater_done
+
 # --- Tiptoe: the carry (THE-202). Zones are the Organ Courtyard's tail squares: Pond Rim Walk, Under the Snout, Belly Shallows. ---
 == carry pots
 when: flag:tiptoe_given + !flag:tiptoe_done
@@ -460,6 +467,9 @@ sets: barrow_raced
 time: 140
 check: 183,-48,9 | 256,47,11
 finish: 205,-10,6
+route: 205,-10 184.6,-42.5 | 184.6,-42.5 204,-9 253.5,44 | 253.5,44 205,-10
+gates: The Shed | Race Bend | HOME
+win_first: wk_barrow_first res://lines/wickwater.txt
 win: wk_barrow_win res://lines/wickwater.txt
 lose: wk_barrow_lose res://lines/wickwater.txt
 on_set: barrow_raced | pebbles:40

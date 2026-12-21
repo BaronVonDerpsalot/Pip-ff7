@@ -35,6 +35,7 @@ var _cs_id := ""
 var _people: SubViewportContainer   # live characters drawn over the painted still (characters stay 3D, DECISIONS 2026-12-20)
 var _people_cam: Camera3D
 const PEOPLE_LAYER := 2
+var cinema: Cinema3D   # every step this file doesn't know: planned shots, bars, beats, lanterns, the murk (THE-243)
 
 
 ## Reads lines/story_3d.txt. `host` is the 3D scene: it needs `_pip` (Node3D), `_cam` (Camera3D), `_cam_follow`, `_cam_focus`,
@@ -68,6 +69,9 @@ func setup(host: Node3D, file := FILE) -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_fade)
+	cinema = Cinema3D.new()
+	add_child(cinema)
+	cinema.setup(host, self)
 
 
 ## The blocks of a story file: [{"kind": "npc", "id": "...", "<key>": "<value>", ...}]. Values keep their text.
@@ -349,7 +353,7 @@ func read_triggers() -> Array[Dictionary]:
 
 
 ## Runs cutscene `id` from lines/cutscenes.txt. Steps: camera, walk Pip, face Pip, say, box, wait, fade, flag, quest and
-## spoken lines. The 2D-only steps (zoom, shake, fart) are skipped, so a cutscene can be shared with a painted screen.
+## spoken lines; the rest go to Cinema3D. `zoom` is 2D only and skipped, so a cutscene can be shared with a painted screen.
 func play(id: String, path := Cutscene.FILE) -> void:
 	var steps := Cutscene.load_script(id, path)
 	if steps.is_empty():
@@ -376,6 +380,7 @@ func play(id: String, path := Cutscene.FILE) -> void:
 			await _run(step)
 		at += 1
 	await _clear_painted(0.6)
+	cinema.end()
 	await _camera_follow(0.8)
 	if _fade.color.a > 0.0:
 		await _fade_to(0.0, 0.5)
@@ -389,6 +394,7 @@ func _run(step: Dictionary) -> void:
 	match step.verb:
 		"camera":
 			await _clear_painted(0.6)
+			cinema.stop_camera()
 			if args.size() > 0 and args[0] == "follow":
 				await _camera_follow(_num(args, 1, 1.0))
 			elif args.size() > 0:
@@ -423,9 +429,6 @@ func _run(step: Dictionary) -> void:
 			if _host.has_method("let_fart"):
 				_host.call("let_fart")
 				await get_tree().create_timer(1.2).timeout
-		"light":
-			if args.size() > 0 and _host.has_method("_apply_light"):
-				_host.call("_apply_light", args[0])
 		"mark":
 			# A named camera mark (docs/recipes/cinematic-polish.md). Does nothing in play; the capture runner saves the view.
 			# `mark <name> <point> <dist> <yaw> <pitch>` first glides the camera to that exact view (degrees), the view a painter is given.
@@ -443,8 +446,10 @@ func _run(step: Dictionary) -> void:
 		"wake":
 			for who in args:
 				await wake(who)
+		"zoom":
+			pass  # 2D only
 		_:
-			pass  # zoom, shake: 2D only
+			await cinema.run(step.verb, args)
 
 
 ## A point in the world: "x,z" metres, "Pip", or the id of a story NPC. Vector3.INF if it can't be found.
@@ -460,6 +465,9 @@ func _point(text: String) -> Vector3:
 
 
 func _where(id: String) -> Vector3:
+	var cast := cinema.cast_position(id)
+	if cast != Vector3.INF:
+		return cast
 	return _host.call("npc_position", id)
 
 
@@ -519,6 +527,7 @@ func _camera_follow(secs: float) -> void:
 func _glide(focus: Vector3, goal: Vector3, secs: float) -> void:
 	var cam: Camera3D = _host.get("_cam")
 	var from_pos := cam.position
+	var from_fov := cam.fov
 	var from_look: Vector3 = _host.get("_cam_focus")
 	if from_look == Vector3.INF:
 		from_look = focus
@@ -527,6 +536,7 @@ func _glide(focus: Vector3, goal: Vector3, secs: float) -> void:
 		tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tw.tween_method(func(t: float) -> void:
 			cam.position = from_pos.lerp(goal, t)
+			cam.fov = lerpf(from_fov, 46.0, t)
 			cam.look_at(from_look.lerp(focus, t), Vector3.UP), 0.0, 1.0, secs)
 		await tw.finished
 	cam.position = goal
