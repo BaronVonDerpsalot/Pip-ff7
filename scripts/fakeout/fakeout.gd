@@ -301,7 +301,7 @@ func _press_talk(auto: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("talk") and not event.is_echo():
 		_advance = true
-	elif event.is_action_pressed("ui_cancel"):
+	elif event is InputEventKey and event.is_action_pressed("ui_cancel"):  # Esc only: a stray B mustn't lose the joke
 		_skipping = true
 		_advance = true
 

@@ -1,0 +1,19 @@
+{
+	"title": "B on the pad leaves a minigame",
+	"look": [
+		"On the pad, press B on the first card: you should be back in the village.",
+		"Go in again, start a round, and hold B: the bar fills and you leave."
+	],
+	"pr": 0,
+	"card": "THE-169",
+	"added": "2026-12-22",
+	"order": 225,
+	"jump": {
+		"game": "fart_flight",
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		}
+	}
+}
