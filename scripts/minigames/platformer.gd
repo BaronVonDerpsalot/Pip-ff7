@@ -81,6 +81,10 @@ const TUMBLE := 0.9
 const TUMBLE_MIN := 0.3
 ## Seconds he can't be hurt by a walker once he's back.
 const MERCY := 1.5
+## Easy mode: walkers at this share of their pace, a longer mercy and gas back quicker.
+const EASY_WALKERS := 0.5
+const EASY_MERCY := 3.5
+const EASY_REFILL := 2.0
 ## Seconds the controls stay up when a level starts.
 const HELP_SECONDS := 9.0
 ## The stick counts as pushed past STICK_ON, and must come back inside STICK_OFF before it counts again.
@@ -260,7 +264,8 @@ func _put_back() -> void:
 	_coyote = 0.0
 	_buffer = 0.0
 	_air_fart = true
-	_invulnerable = MERCY
+	_invulnerable = EASY_MERCY if MinigameAssist.easy() else MERCY
+	gas.refill_per_second = GAS_REFILL * (EASY_REFILL if MinigameAssist.easy() else 1.0)
 	gas.fill()
 	for walker in _walkers:
 		if walker["alive"]:
@@ -1137,7 +1142,7 @@ func _step_walkers(delta: float, active: bool) -> void:
 			continue
 		var wpos: Vector2 = walker["pos"]
 		var dir: float = walker["dir"]
-		var nx := wpos.x + dir * WALKER_SPEED * delta
+		var nx := wpos.x + dir * WALKER_SPEED * (EASY_WALKERS if MinigameAssist.easy() else 1.0) * delta
 		var ahead := floori(nx + dir * 0.4)
 		var row := floori(wpos.y + 0.1)
 		var blocked := level.is_solid(ahead, row)
