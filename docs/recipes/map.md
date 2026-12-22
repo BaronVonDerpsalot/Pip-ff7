@@ -20,6 +20,8 @@ What the player gets in the 3D districts (Wickwater and any region built by `dis
   placed in the layout, or a square id. `item:<id>` is a thing to find (sparkle; gone once `<id>_found` is set or the
   villager woken). A quest with no entry points at its giver. A not-yet-started quest shows a gold "!" at its giver once the
   story allows it (`StorySpine.allows`) and the quest has a `starts:` check.
+- The dotted trail to the quest to do now: `WorldMapData.route()` over the streets, drawn by the view, fed by `QuestGuide`
+  (`quests.md`, "Making a quest easy to spot"), which also puts the same signs in the world.
 - Drawing: `scripts/world_map_view.gd`. HUD and keys: `scripts/world_map_hud.gd` (added by `_build_hud`; `--nomap` turns it
   off for a run). Full map: `scripts/world_map_panel.gd`.
 
