@@ -1,8 +1,8 @@
 extends RhythmStage
 ## The lullaby tiptoe. The Bog Organ sleeps in its pond while the lullaby plays, and Pip creeps along the bank in
 ## front of it. Tap talk as a footprint reaches the gold ring and he takes one step. On a "Zz" the Organ snores, and
-## between his own notes he hears everything: hold still. A tap off the beat, or on a snore, opens one of his eyes;
-## enough of them (STRIKES) and he wakes with a roar and Pip scurries back to the last stepping stone. Open eyes
+## between its own notes it hears everything: hold still. A tap off the beat, or on a snore, opens one of its eyes;
+## enough of them (STRIKES) and it wakes with a roar and Pip scurries back to the last stepping stone. Open eyes
 ## drift shut again after a few good steps.
 ## Standing still is always safe, but the lullaby doesn't last for ever: Pip wins by reaching the far side before it
 ## ends, and loses if it runs out. Snores come thicker in each of the three stretches between the stones.
@@ -38,6 +38,8 @@ const ROAR_BEATS := 4.0
 ## Where the Organ sits in the pond.
 const ORGAN_FEET := Vector2(960, 835)
 const ORGAN_PIXELS := 185.0
+## Its eyes on the screen as it lies, the near one first, over the ones painted shut on the model.
+const EYES := [{"at": Vector2(853, 679), "size": Vector2(28, 25)}, {"at": Vector2(938, 664), "size": Vector2(10, 17)}]
 ## The beat lane: where the ring is, how far apart beats are, and how many are shown ahead.
 const LANE_Y := 1010.0
 const RING_X := 420.0
@@ -72,11 +74,11 @@ var _set_beat := -1.0
 var _clock := 0.0          # runs in every state
 var _start_at := 0.0       # when the crossing began, by _clock
 var _jolt := 0.0           # 1 as the Organ is disturbed, falling to 0
+var _rear := 0.0           # 0 lying asleep, 1 swollen up awake
 var _pad := false          # whether the player last touched a pad: prompts follow
 var _message := ""
 var _troupe: FrogTroupe
-var _asleep: KitCreature
-var _awake: KitCreature
+var _organ: KitCreature
 var _live: PipLive3D
 var _pip: Sprite2D
 var _pip_to := START_X
@@ -111,9 +113,12 @@ func _ready() -> void:
 	_troupe.sprite.show_behind_parent = true
 	_troupe.sprite.modulate = Color(0.68, 0.72, 0.92)
 	add_child(_troupe.sprite)
-	_asleep = _organ("bog_organ_asleep", 2.5)
-	_awake = _organ("bog_organ_swirl", 3.7)
-	_awake.visible = false
+	# Only ever the sleeping model: the awake one is hypnotised, and that's for the finale to show.
+	_organ = KitCreature.new()
+	_organ.creature = "bog_organ_asleep"
+	_organ.height = 2.5
+	_organ.position = _troupe.to_world(ORGAN_FEET)
+	_troupe.viewport.add_child(_organ)
 
 	_live = PipLive3D.new()
 	add_child(_live)
@@ -148,15 +153,6 @@ func _ready() -> void:
 		],
 	})
 	_say("Tiptoe past the Bog Organ!")
-
-
-func _organ(model: String, height: float) -> KitCreature:
-	var kc := KitCreature.new()
-	kc.creature = model
-	kc.height = height
-	kc.position = _troupe.to_world(ORGAN_FEET)
-	_troupe.viewport.add_child(kc)
-	return kc
 
 
 func _begin() -> void:
@@ -231,7 +227,7 @@ func _process(delta: float) -> void:
 			_lose()
 	_jolt = maxf(0.0, _jolt - delta * 2.0)
 	_move_pip(delta)
-	_pose_organ()
+	_pose_organ(delta)
 
 
 func _move_pip(delta: float) -> void:
@@ -248,16 +244,33 @@ func _move_pip(delta: float) -> void:
 		_live.step(Vector2(1, 0.35) if _state == "playing" else Vector2(0.25, 1), "idle", 1.0, delta)
 
 
-## The Organ breathes with the tune, twitches when disturbed, and rears up awake for the roar.
-func _pose_organ() -> void:
-	var up := _roaring() or _state == "over"
-	_awake.visible = up
-	_asleep.visible = not up
+## The Organ breathes with the tune, twitches when disturbed, and swells up shaking for the roar.
+func _pose_organ(delta: float) -> void:
+	_rear = move_toward(_rear, 1.0 if _roaring() or _state == "over" else 0.0, delta * 5.0)
 	var breathe := 0.025 * sin(_b * PI / 2.0)
-	_asleep.scale = Vector3(1.0 - breathe * 0.4, 1.0 + breathe, 1.0)
-	_asleep.rotation.z = sin(_clock * 38.0) * 0.035 * _jolt
-	var roar := 0.05 * sin(_clock * 30.0) if _roaring() else breathe
-	_awake.scale = Vector3(1.0 + roar * 0.5, 1.0 + roar, 1.0)
+	var shaking := _roaring() or _clock - _start_at < 2.0 and _state == "over"
+	var roar := 0.03 * sin(_clock * 30.0) if shaking else 0.0
+	_organ.scale = Vector3(1.0 - breathe * 0.4 + 0.1 * _rear + roar, 1.0 + breathe + 0.24 * _rear + roar, 1.0)
+	_organ.rotation.z = sin(_clock * 38.0) * (0.03 if shaking else 0.035 * _jolt)
+
+
+## Its own eyes, over the model's shut ones: the near one half opens at a slip, and both glare when it's awake.
+func _draw_organ_eyes() -> void:
+	var up := _roaring() or _state == "over"
+	if not up and _strikes == 0:
+		return
+	var open := 1.0 if up else 0.55
+	for k in (2 if up else 1):
+		var size: Vector2 = EYES[k].size
+		var off: Vector2 = (EYES[k].at - ORGAN_FEET) * Vector2(_organ.scale.x, _organ.scale.y)
+		var at := ORGAN_FEET + off.rotated(-_organ.rotation.z)
+		if up:
+			_oval(at, size * 1.7, Color(1.0, 0.7, 0.25, 0.22))
+		_oval(at, Vector2(size.x + 5.0, size.y * open + 5.0), INK)
+		_oval(at, Vector2(size.x, size.y * open), Color(1.0, 0.9, 0.45))
+		# The slit follows Pip.
+		var look := clampf((_pip.position.x - at.x) / 900.0, -1.0, 1.0) * size.x * 0.45
+		_oval(at + Vector2(look, 0), Vector2(size.x * 0.22, size.y * open * 0.85), INK)
 
 
 ## Prompts follow whatever the player last touched.
@@ -333,7 +346,7 @@ func _stir(n: int, why: String) -> void:
 	_slips += 1
 	_calm = 0
 	_jolt = 1.0
-	popup(why, _pip.position + Vector2(0, -270), Color(1.0, 0.5, 0.4))
+	popup(why, _pip.position + Vector2(0, -270), Color(1.0, 0.66, 0.55))
 	_play(_slip_sound)
 	Feel.vibrate(0.3, 0.2, 0.12)
 	if _strikes < strikes_allowed():
@@ -344,19 +357,19 @@ func _stir(n: int, why: String) -> void:
 	_roar_until = _b + ROAR_BEATS
 	_steps = _steps / STRETCH * STRETCH
 	_pip_to = lerpf(START_X, END_X, float(_steps) / STEPS_TO_CROSS)
+	popup("HOOOONK!", Vector2(960, 300), Color(1.0, 0.62, 0.5))
 	_roar()
 
 
 func _roar() -> void:
-	popup("HOOOONK!", Vector2(960, 330), Color(1, 0.4, 0.3))
 	shake(1.5)
-	_play(SNORE_SOUND, 0.6, 6.0, 0.9)
+	_play(SNORE_SOUND, 0.6, 4.0, 0.9)
 	_play(ChipSynth.one_shot("saw", 31, 1.1, 0.6), 1.0, 0.0)
 	Feel.vibrate(0.8, 0.9, 0.5)
 
 
 func _snore() -> void:
-	popup("Zzz", ORGAN_FEET + Vector2(230, -430), Color(0.8, 0.85, 1.0))
+	popup("Zzz", ORGAN_FEET + Vector2(250, -400), Color(0.8, 0.85, 1.0))
 	_play(SNORE_SOUND, 0.85, 0.0, 1.2, clock.seconds_per_beat() * 0.9)
 
 
@@ -379,7 +392,7 @@ func _lose() -> void:
 	_state = "over"
 	_start_at = _clock
 	_roar()
-	_say("The lullaby's over, and he's awake!")
+	_say("The lullaby's over, and it's awake!")
 
 
 ## Plays a sound once, from `from` seconds in, faded out after `seconds` if that's given.
@@ -400,6 +413,7 @@ func _play(stream: AudioStream, pitch := 1.0, volume_db := 0.0, from := 0.0, sec
 
 
 func _draw() -> void:
+	_draw_organ_eyes()
 	_oval(ORGAN_FEET, Vector2(360, 40), Color(0.02, 0.03, 0.1, 0.35))
 	# The stepping stones, lit once he's safe on them.
 	for k in STRETCHES + 1:
@@ -426,7 +440,7 @@ func _draw_lane() -> void:
 	draw_arc(ring, 43.0, 0.0, TAU, 40, INK, 16.0)
 	draw_arc(ring, 43.0 + 5.0 * pulse, 0.0, TAU, 40, GOLD, 8.0)
 	if _roaring():
-		text_at("He's up! Back to the last stone...", Vector2(1040, LANE_Y), 40, Color(1, 0.6, 0.5), 12)
+		text_at("It's up! Back to the last stone...", Vector2(1040, LANE_Y), 40, Color(1, 0.6, 0.5), 12)
 		return
 	for i in range(0, AHEAD + 1):
 		var n := floori(_b) + i
@@ -463,7 +477,7 @@ func _draw_top() -> void:
 	draw_rect(Rect2(line.position, Vector2(line.size.x * left, line.size.y)), Color(1.0, 0.45, 0.36) if low else Color(0.75, 0.88, 1.0))
 	if _state != "playing":
 		return
-	# One eye for each slip he'll stand.
+	# One eye for each slip it will stand.
 	var eyes := strikes_allowed()
 	for i in eyes:
 		var at := Vector2(960 + (i - (eyes - 1) / 2.0) * 92.0, 122)
@@ -493,7 +507,7 @@ func _refresh() -> void:
 	var leave := "     %s: leave" % ("B" if _pad else "Esc") if MinigameLink.active() else ""
 	match _state:
 		"idle":
-			_hint.text = "Press %s as each footprint reaches the gold ring, and Pip creeps one step.\nHold still on a Zz: that's a snore. Slip up too often and the Organ wakes.\nGet across before the lullaby ends.\n%s: start%s" % [talk, talk, leave]
+			_hint.text = "Press %s as each footprint reaches the gold ring, and Pip creeps one step.\nHold still on a Zz: that's a snore. Slip up too often and the Organ wakes.\nGet past before the lullaby ends.\n%s: start%s" % [talk, talk, leave]
 		"won":
 			_hint.text = "%s of lullaby to spare%s.     Best: %s\n%s: tiptoe again%s" % [_seconds(_left),
 					"" if _slips == 0 else ", with %s" % _count(_slips, "slip"), _seconds(_best), talk, leave]
