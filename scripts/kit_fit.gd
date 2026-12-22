@@ -27,6 +27,10 @@ const HOLDS := {
 	# Held in front of the belly with both hands on its sides (KitCreature reaches the arms to it): `both_hands`
 	# on a prop makes it, so the drum is in the frog's hands and not stuck on his belly (Mike, 2026-12-10).
 	"log_drum": {"anchor": "front", "turn": Vector3.ZERO, "size": 0.36, "grip": 0.12, "both_hands": true},
+	# The band's instruments (KitBand moves the hands): the fiddle under the chin with its neck out to the front left, the pipe
+	# down from the mouth.
+	"fiddle": {"anchor": "chest", "turn": Vector3(30, -48, 6), "size": 1.25, "grip": 0.07, "up": 0.13},
+	"reed_pipe": {"anchor": "chest", "turn": Vector3(0, -90, -42), "size": 1.25, "grip": 0.1, "up": 0.24},
 	# The extra wardrobe (2026-12-10): any creature can wear or carry these.
 	"boater_hat": {"anchor": "head_top", "turn": Vector3(-8, 0, 0), "size": 1.15, "grip": 0.0},
 	"curly_wig": {"anchor": "head_top", "turn": Vector3(90, 0, 0), "size": 0.95, "grip": 0.0, "sink": 0.1, "back": 0.4},
@@ -151,7 +155,7 @@ static func place(prop: String, skel: Skeleton3D, mi: MeshInstance3D, k: float, 
 			# prop `grip` of the way up (props stand on their origin).
 			at += to_bone * (Vector3.BACK * spot["radius"] * 0.9 + Vector3.DOWN * size * k * grip)
 		"chest", "front":
-			at += to_bone * (Vector3.BACK * grip * k)
+			at += to_bone * ((Vector3.BACK * grip + Vector3.UP * float(hold.get("up", 0.0))) * k)
 		"hip_side":
 			at += to_bone * (Vector3.LEFT * (1.0 if side == "right" else -1.0) * grip * k)
 		"head_top", "neck", "face":

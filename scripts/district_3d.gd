@@ -219,6 +219,8 @@ func _ready() -> void:
 		_fairy.env = _env
 	_story = Story3D.new()
 	add_child(_story)
+	add_child(visitor_groups)
+	visitor_groups.setup(self)
 	_story.setup(self)
 	_routines = NpcRoutines.new()
 	_routines.setup(self)
@@ -1622,6 +1624,9 @@ const FART_HOLD := 1.1
 ## When the puff comes out of the fart clip (seconds in; its frame 8 at 24 fps).
 const FART_RELEASE := 8.0 / 24.0
 var _kit_node: KitCreature
+var _kit_party: Array = []
+var _kit_blockers: Array[Dictionary] = []
+var visitor_groups := VisitorGroups.new()
 var _fart_t := 0.0
 var farts_let := 0
 var npc_wander := NpcWander.new()   # the debug menu's "NPCs wander" row switches `npc_wander.enabled`
@@ -2750,10 +2755,32 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			kc.rotation_degrees.y = yaw
 			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
 			add_child(kc)
+			kc.instrument = String(it.get("plays", "none"))
+			var blks: Array[Dictionary] = []
 			if float(it.get("block", 0.6)) > 0.0:
-				_blockers.append({"c": p, "r": float(it.get("block", 0.6))})
+				blks.append({"c": p, "r": float(it.get("block", 0.6))})
 			if bool(it.get("swirl", false)):
 				_kit_node = kc
+				_kit_party = []
+				# "party": the ones who stand with them and wake with them, each with its own "at" from the leader (VisitorGroups)
+				for one: Dictionary in it.get("party", []):
+					var mate := KitCreature.new()
+					mate.creature = String(one.get("creature", "frog"))
+					mate.skin = String(one.get("skin", ""))
+					mate.height = float(one.get("h", 1.0))
+					mate.hue_turn = float(one.get("hue", 0.0))
+					mate.action = "idle_2"
+					mate.walking = true
+					mate.swirl_eyes = kc.swirl_eyes
+					var q := p + _v2(one["at"])
+					mate.position = Vector3(q.x, 0, q.y)
+					mate.rotation_degrees.y = float(one.get("yaw", yaw))
+					mate.scale = Vector3.ONE * KIT_WORLD_SCALE
+					add_child(mate)
+					_kit_party.append(mate)
+					blks.append({"c": q, "r": 0.5})
+				_kit_blockers = blks
+			_blockers.append_array(blks)
 		"piece":
 			# "y": metres off the ground. With a "story" it is a thing to find: QuestGuide hides it once <id>_found is set.
 			var piece := _piece(_place_path(it), pos + Vector3(0, float(it.get("y", 0.0)), 0), yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
@@ -2976,6 +3003,10 @@ func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
 			"stand": Vector3(stand.x, 0, stand.y), "reach": reach}
 	if _kit_node != null:
 		entry["swirl_node"] = _kit_node  # a hypnotised villager: the farts wake it (let_fart)
+		entry["party"] = _kit_party
+		entry["group_blockers"] = _kit_blockers
+		if it.get("joins", false):
+			entry["joins"] = true   # dances once woken
 		_kit_node = null
 	if not _wander_for_story.is_empty():
 		NpcWander.register(entry, _wander_for_story["node"], _wander_for_story["blocker"], float(_wander_for_story["radius"]), int(_wander_for_story["seed"]))
@@ -3642,7 +3673,7 @@ func let_fart() -> void:
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
 		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not woken.has(n["story"]) \
-				and pp.distance_to(Vector2(n["pos"].x, n["pos"].z)) <= FART_RANGE \
+				and VisitorGroups.distance(n, pp) <= FART_RANGE \
 				and GameState.get_npc_flag(n["story"], "woken") != true:
 			woken.append(n["story"])
 	await get_tree().create_timer(maxf(FART_HOLD - FART_RELEASE, 0.1)).timeout
@@ -3680,7 +3711,7 @@ func _fart_puff() -> void:
 func wake_visual(id: String) -> void:
 	for n: Dictionary in _active_npcs:
 		if n.get("story", "") == id and n.has("swirl_node") and is_instance_valid(n["swirl_node"]):
-			(n["swirl_node"] as KitCreature).swirl_eyes = false
+			visitor_groups.wake(n)
 
 
 ## How many swirl-eyed villagers stand within `r` metres of `at` and are still asleep (Mistle flickers for these).
@@ -4283,7 +4314,7 @@ func _wander_probe() -> void:
 			for i in wanderers.size():
 				var n: Dictionary = wanderers[i]
 				var w: Dictionary = n["wander"]
-				if not w["ok"]:
+				if not w["ok"] or n.has("routine"):   # a routine took them on meanwhile and walks them elsewhere
 					continue
 				var p := Vector2(n["pos"].x, n["pos"].z)
 				var home: Vector2 = w["home"]

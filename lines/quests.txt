@@ -27,6 +27,12 @@ frog_drummer | The frog drummer | Marsh | res://scenes/screens/m1_lilypad_pool_m
 visitor_1 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_1
 visitor_2 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_2
 visitor_3 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_3
+visitor_4 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_4
+visitor_5 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_5
+visitor_6 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_6
+visitor_7 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_7
+visitor_8 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_8
+visitor_9 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_9
 second_drummer | The second drummer | Bandstand | res://scenes/wickwater_3d.tscn:second_drummer
 organ_1 | A villager | Organ | res://scenes/wickwater_3d.tscn:organ_1
 organ_2 | A villager | Organ | res://scenes/wickwater_3d.tscn:organ_2
@@ -123,10 +129,10 @@ title: Wake the swirl-eyed visitors
 kind: main
 chapter: wk_visitors
 from: mistle
-area: Steam Baths
+area: Lantern Market
 starts: flag:visitors_asked
-about: The road lit halfway, then slipped. Some of the festival's visitors have swirled eyes, and the music slips each time one wanders into the dancing. There is a swirl-eyed drummer on the Bandstand too. Mistle flickers when one is near.
-step wake | wake_all:Visitors | Wake the swirl-eyed visitors at the Steam Baths. Stand near and let one off.
+about: The road lit halfway, then slipped. Some of the festival's visitors have swirled eyes, and the music slips each time one wanders into the dancing. There is a swirl-eyed drummer on the Bandstand too. Mistle flickers when one is near, and the purple mist gives them away.
+step wake | wake_all:Visitors | Wake the swirl-eyed visitors around the Lantern Market. Look for purple mist, stand near and let one off.
 step drummer | woken:second_drummer | Wake the swirl-eyed drummer on the Bandstand.
 step tell | flag:visitors_woken | Tell Mistle, in the Dumpling Quarter, that they are all awake.
 done: Every visitor is awake and Mistle's glow has stopped stuttering. The road is still dark, and it isn't the dancers.

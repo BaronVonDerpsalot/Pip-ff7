@@ -1,8 +1,9 @@
 {
 	"title": "The visitors arrive",
 	"look": [
-		"Walk east into the square and the scene starts.",
-		"Swirl-eyed visitors march in two by two. Is it funny and a bit creepy?"
+		"Walk east into the square and the scene starts. The visitors come in ones, twos and threes, with purple mist in front.",
+		"Then look for purple mist around the Lantern Market. There are 20 visitors in 9 groups, plus the drummer at the bandstand: ten farts in all.",
+		"Each group you wake adds a bit more of the band to the music and starts dancing. Does it build up nicely, and is ten the right number?"
 	],
 	"pr": 404,
 	"card": "THE-243",
@@ -19,5 +20,6 @@
 			-94,
 			14
 		]
-	}
+	},
+	"rev": 2
 }

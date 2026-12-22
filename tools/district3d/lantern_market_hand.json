@@ -9,6 +9,9 @@
 			"story_stalls": {"0": "market_stallholders", "5": "berry_seller", "7": "cloth_seller"},
 			"covers": ["c", "b1", "b2"],
 			"place": [
+				{"t": "kit", "creature": "squirrel", "skin": "nutley", "hue": 0.13, "h": 1.1, "at": [-9, 6], "yaw": 130, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_5", "joins": true, "party": [{"creature": "frog", "skin": "croaksworth", "hue": 0.26, "h": 0.9, "at": [1.5, 0.5], "yaw": 105}, {"creature": "frog", "skin": "toad_grump", "hue": 0.39, "h": 1.05, "at": [-0.6, 1.5], "yaw": 160}]},
+				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.52, "h": 0.95, "at": [8, -7], "yaw": 250, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_6", "joins": true, "party": [{"creature": "squirrel", "skin": "pellicott", "hue": 0.65, "h": 1.0, "at": [1.5, 0.5], "yaw": 225}]},
+				{"t": "kit", "creature": "squirrel", "skin": "twitch", "hue": 0.78, "h": 1.1, "at": [3.5, 12.5], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_7", "joins": true, "party": [{"creature": "squirrel", "skin": "nutley", "hue": 0.91, "h": 0.9, "at": [1.5, 0.5], "yaw": 175}]},
 				{"t": "bin", "at": [11.1, 17.8], "yaw": 148},
 				{"t": "bin", "at": [-11.7, 17.4], "yaw": -146},
 				{"t": "bin", "at": [9.9, -18.5], "yaw": 28},
@@ -25,6 +28,8 @@
 			"quest_stalls": {"0": "Lantern Maker's stall"},
 			"covers": ["a1", "a2", "f1", "f2"],
 			"place": [
+				{"t": "kit", "creature": "frog", "skin": "bulratha", "hue": 0.04, "h": 1.05, "at": [-6, 3], "yaw": 90, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_8", "joins": true, "party": [{"creature": "frog", "skin": "croaksworth", "hue": 0.17, "h": 0.95, "at": [1.5, 0.5], "yaw": 65}, {"creature": "squirrel", "skin": "pellicott", "hue": 0.30, "h": 1.0, "at": [-0.6, 1.5], "yaw": 120}]},
+				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.43, "h": 1.1, "at": [3, -6], "yaw": 330, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_9", "joins": true},
 				{"t": "creature", "path": "bat/bat_live.glb", "at": [8.0, 5.0], "yaw": -120, "h": 0.8, "block": 0.4, "story": "vesper_wick"},
 				{"t": "bin", "at": [12.4, 8.4], "yaw": 124},
 				{"t": "bin", "at": [-14.8, -2.6], "yaw": -80},
@@ -39,6 +44,9 @@
 			"quest_stalls": {"0": "Dumpling stand (pickup: fruit stack)"},
 			"covers": ["c1", "d1"],
 			"place": [
+				{"t": "kit", "creature": "frog", "skin": "croaksworth", "hue": 0.56, "h": 0.9, "at": [3, -4], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_1", "joins": true, "party": [{"creature": "squirrel", "skin": "twitch", "hue": 0.69, "h": 1.05, "at": [1.6, 0.3], "yaw": 175}, {"creature": "squirrel", "skin": "nutley", "hue": 0.82, "h": 0.95, "at": [0.2, -1.6], "yaw": 230}]},
+				{"t": "kit", "creature": "squirrel", "skin": "twitch", "hue": 0.95, "h": 1.0, "at": [-7, -4], "yaw": 120, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_2", "joins": true, "party": [{"creature": "frog", "skin": "bulratha", "hue": 0.08, "h": 1.1, "at": [-1.2, 1.1], "yaw": 95}]},
+				{"t": "kit", "creature": "frog", "skin": "toad_grump", "hue": 0.21, "h": 0.9, "at": [-1, 9.5], "yaw": 10, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_3", "joins": true},
 				{"t": "bin", "at": [1.3, 14.9], "yaw": 175},
 				{"t": "bin", "at": [-14.9, 1.3], "yaw": -95},
 				{"t": "bin", "at": [14.2, 4.9], "yaw": 109},
@@ -54,6 +62,7 @@
 			"crowd": ["crowd_h1_squirrel_gossips", "bark_arch_squirrel", "bark_after_tidier_squirrel", "bark_tub_prodder"],
 			"covers": ["e1", "e2"],
 			"place": [
+				{"t": "kit", "creature": "squirrel", "skin": "pellicott", "hue": 0.34, "h": 1.05, "at": [9, 11], "yaw": 220, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_4", "joins": true, "party": [{"creature": "frog", "skin": "spawnbury", "hue": 0.47, "h": 0.95, "at": [1.5, 0.5], "yaw": 195}, {"creature": "frog", "skin": "bulratha", "hue": 0.60, "h": 1.0, "at": [-0.6, 1.5], "yaw": 250}]},
 				{"t": "bin", "at": [-16.3, 4.7], "yaw": -106},
 				{"t": "bin", "at": [-6.4, -15.8], "yaw": -22},
 				{"t": "bin", "at": [15.8, -6.4], "yaw": 68},

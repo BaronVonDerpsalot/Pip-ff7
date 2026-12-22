@@ -226,8 +226,6 @@
 		"Committee Hall:d2": {"place": [{"t": "piece", "path": "props/band_string.glb", "w": 0.9, "h": 0.25, "y": 0.12, "yaw": 20, "at": [-4.2, 0.8], "story": "band_string"}]},
 		"Bandstand Green:b2": {"place": [{"t": "wisp", "at": [3.0, 2.0], "story": "bluebell_wisp_1", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [3.0, 2.0], "story": "bluebell_wisp_1", "when": "ch:wk_murk_done"}]},
 		"Bandstand Green:d1": {"place": [{"t": "piece", "path": "props/drum_skin.glb", "w": 0, "h": 1.1, "y": 0.9, "yaw": 25, "at": [-3.0, 2.5], "story": "band_skin"}]},
-		"Steam Baths:c1": {"place": [{"t": "kit", "creature": "frog", "skin": "croaksworth", "hue": 0.0, "h": 1.0, "at": [3.0, -2.0], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_1"}]},
-		"Steam Baths:c2": {"place": [{"t": "kit", "creature": "squirrel", "skin": "twitch", "hue": 0.18, "h": 1.0, "at": [-2.5, 2.0], "yaw": 90, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_2"}]},
 		"Reed Row:c1": {
 			"_note": "The tadpole hides behind the tree line, off the square: a hedge between it and the square, open on the far side",
 			"place": [
@@ -307,7 +305,7 @@
 				"bark_band_strings"
 			],
 			"place": [
-				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.12, "h": 1.0, "at": [5.0, 6.0], "yaw": 230, "block": 0.5, "swirl": true, "wander": 0, "story": "second_drummer"},
+				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.12, "h": 1.0, "at": [5.0, 6.0], "yaw": 230, "block": 0.5, "swirl": true, "wander": 0, "plays": "drum", "story": "second_drummer"},
 				{
 					"t": "creature",
 					"path": "fennick/fennick_live.glb",
@@ -587,7 +585,6 @@
 		"Steam Baths:c": {
 			"place": [
 				{"t": "creature", "path": "beetle/beetle_live.glb", "at": [11.0, -12.0], "yaw": 200, "h": 0.9, "block": 0.5, "story": "fenwick_lathe"},
-				{"t": "kit", "creature": "frog", "skin": "toad_grump", "hue": 0.08, "h": 1.0, "at": [-3.0, -3.0], "yaw": 20, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_3"},
 				{
 					"t": "bin",
 					"at": [

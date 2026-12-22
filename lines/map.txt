@@ -24,4 +24,4 @@ blurb: Bandstand Green. The bandstand, the barrow race, the old willow and the l
 blurb: Committee Hall. Treaty Garden, the Festival Kitchen and, high up, the Nutkeep Tree.
 
 == SB
-blurb: The Steam Baths. Forecourt, benches and balcony, where swirl-eyed visitors wait and wait.
+blurb: The Steam Baths. Forecourt, benches and balcony, and a great deal of steam.

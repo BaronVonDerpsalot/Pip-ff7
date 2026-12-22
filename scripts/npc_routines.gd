@@ -513,7 +513,7 @@ func _step(s: Dictionary, dt: float, pip: Vector2, busy: bool) -> void:
 				_hide(s)
 				_next(s)
 		"wait":
-			_idle(s, false)
+			_idle(s, true)
 			s["t"] -= dt
 			if s["t"] <= 0.0:
 				_next(s)
@@ -550,7 +550,7 @@ func _next(s: Dictionary) -> void:
 		stats["loops"] += 1
 		if not s["def"]["loop"]:
 			s["phase"] = "done"
-			_idle(s, false)
+			_idle(s, true)
 			return
 		s["step"] = 0
 		s["stall_pick"] = -1
@@ -607,7 +607,7 @@ func _begin(s: Dictionary) -> void:
 			var parts := arg.split("-")
 			s["t"] = _rng.randf_range(float(parts[0]), float(parts[parts.size() - 1]))
 			s["phase"] = "wait"
-			_idle(s, false)
+			_idle(s, true)
 		"say":
 			s["t"] = 2.6
 			s["phase"] = "say"
@@ -889,13 +889,14 @@ func _face(s: Dictionary, at: Vector2, dt: float) -> void:
 		_face_dir(s, d.normalized(), dt)
 
 
-func _idle(s: Dictionary, standing: bool) -> void:
+## Standing (breathing, or `clip`: a shared clip such as "chat") or walking.
+func _idle(s: Dictionary, standing: bool, clip := "") -> void:
 	var a: AnimationPlayer = s["anim"]
 	if a != null:
-		a.speed_scale = 0.0 if standing else 1.0
-		# a villager that stands still at a chat or a wait keeps the walk clip paused on a frame
-		if not standing and not a.is_playing():
-			a.play()
+		if standing:
+			SharedClips.stand(a, clip)
+		else:
+			SharedClips.walk(a)
 
 
 func _set_scale(s: Dictionary, k: float) -> void:
@@ -1024,9 +1025,9 @@ func _chat_go(s: Dictionary, dt: float) -> void:
 			var o: Dictionary = p["s"]
 			o["resume_phase"] = o["phase"]
 			o["phase"] = "chat_hold"
-			_idle(o, true)
+			_idle(o, true, "chat")
 		stats["chats"] += 1
-		_idle(s, true)
+		_idle(s, true, "talk")
 		return
 	if s["prog"] > 2.5:
 		# no way through to them (a prop in between): give up on this chat, it is not a stuck villager

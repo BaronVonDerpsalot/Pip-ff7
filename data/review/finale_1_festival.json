@@ -1,11 +1,12 @@
 {
 	"title": "Festival lights",
 	"look": [
-		"Walk east to the bandstand and the scene starts with every light out.",
-		"Once all three players are in, the lights catch one by one, from the stage outwards. Can you see it happen now? The band's instruments and the crowd are still to come."
+		"Walk east to the bandstand and the scene starts.",
+		"Each player now holds an instrument and plays it in time, and a few lights come on as each one joins in. On the drum the rest of the village follows, one after another.",
+		"Watch the crowd: three real dances instead of hops. Do the lights and the dancing give you a lump in the throat?"
 	],
 	"pr": 478,
-	"rev": 2,
+	"rev": 3,
 	"card": "THE-243",
 	"added": "2026-12-22",
 	"order": 50,

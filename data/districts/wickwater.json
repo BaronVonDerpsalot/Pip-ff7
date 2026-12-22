@@ -130,6 +130,107 @@
 			],
 			"place": [
 				{
+					"t": "kit",
+					"creature": "squirrel",
+					"skin": "nutley",
+					"hue": 0.13,
+					"h": 1.1,
+					"at": [
+						-9,
+						6
+					],
+					"yaw": 130,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_5",
+					"joins": true,
+					"party": [
+						{
+							"creature": "frog",
+							"skin": "croaksworth",
+							"hue": 0.26,
+							"h": 0.9,
+							"at": [
+								1.5,
+								0.5
+							],
+							"yaw": 105
+						},
+						{
+							"creature": "frog",
+							"skin": "toad_grump",
+							"hue": 0.39,
+							"h": 1.05,
+							"at": [
+								-0.6,
+								1.5
+							],
+							"yaw": 160
+						}
+					]
+				},
+				{
+					"t": "kit",
+					"creature": "frog",
+					"skin": "spawnbury",
+					"hue": 0.52,
+					"h": 0.95,
+					"at": [
+						8,
+						-7
+					],
+					"yaw": 250,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_6",
+					"joins": true,
+					"party": [
+						{
+							"creature": "squirrel",
+							"skin": "pellicott",
+							"hue": 0.65,
+							"h": 1.0,
+							"at": [
+								1.5,
+								0.5
+							],
+							"yaw": 225
+						}
+					]
+				},
+				{
+					"t": "kit",
+					"creature": "squirrel",
+					"skin": "twitch",
+					"hue": 0.78,
+					"h": 1.1,
+					"at": [
+						3.5,
+						12.5
+					],
+					"yaw": 200,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_7",
+					"joins": true,
+					"party": [
+						{
+							"creature": "squirrel",
+							"skin": "nutley",
+							"hue": 0.91,
+							"h": 0.9,
+							"at": [
+								1.5,
+								0.5
+							],
+							"yaw": 175
+						}
+					]
+				},
+				{
 					"t": "bin",
 					"at": [
 						11.1,
@@ -256,6 +357,64 @@
 			],
 			"place": [
 				{
+					"t": "kit",
+					"creature": "frog",
+					"skin": "bulratha",
+					"hue": 0.04,
+					"h": 1.05,
+					"at": [
+						-6,
+						3
+					],
+					"yaw": 90,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_8",
+					"joins": true,
+					"party": [
+						{
+							"creature": "frog",
+							"skin": "croaksworth",
+							"hue": 0.17,
+							"h": 0.95,
+							"at": [
+								1.5,
+								0.5
+							],
+							"yaw": 65
+						},
+						{
+							"creature": "squirrel",
+							"skin": "pellicott",
+							"hue": 0.3,
+							"h": 1.0,
+							"at": [
+								-0.6,
+								1.5
+							],
+							"yaw": 120
+						}
+					]
+				},
+				{
+					"t": "kit",
+					"creature": "frog",
+					"skin": "spawnbury",
+					"hue": 0.43,
+					"h": 1.1,
+					"at": [
+						3,
+						-6
+					],
+					"yaw": 330,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_9",
+					"joins": true
+				},
+				{
 					"t": "creature",
 					"path": "bat/bat_live.glb",
 					"at": [
@@ -366,6 +525,94 @@
 				"Lantern Market:d1"
 			],
 			"place": [
+				{
+					"t": "kit",
+					"creature": "frog",
+					"skin": "croaksworth",
+					"hue": 0.56,
+					"h": 0.9,
+					"at": [
+						3,
+						-4
+					],
+					"yaw": 200,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_1",
+					"joins": true,
+					"party": [
+						{
+							"creature": "squirrel",
+							"skin": "twitch",
+							"hue": 0.69,
+							"h": 1.05,
+							"at": [
+								1.6,
+								0.3
+							],
+							"yaw": 175
+						},
+						{
+							"creature": "squirrel",
+							"skin": "nutley",
+							"hue": 0.82,
+							"h": 0.95,
+							"at": [
+								0.2,
+								-1.6
+							],
+							"yaw": 230
+						}
+					]
+				},
+				{
+					"t": "kit",
+					"creature": "squirrel",
+					"skin": "twitch",
+					"hue": 0.95,
+					"h": 1.0,
+					"at": [
+						-7,
+						-4
+					],
+					"yaw": 120,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_2",
+					"joins": true,
+					"party": [
+						{
+							"creature": "frog",
+							"skin": "bulratha",
+							"hue": 0.08,
+							"h": 1.1,
+							"at": [
+								-1.2,
+								1.1
+							],
+							"yaw": 95
+						}
+					]
+				},
+				{
+					"t": "kit",
+					"creature": "frog",
+					"skin": "toad_grump",
+					"hue": 0.21,
+					"h": 0.9,
+					"at": [
+						-1,
+						9.5
+					],
+					"yaw": 10,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_3",
+					"joins": true
+				},
 				{
 					"t": "bin",
 					"at": [
@@ -494,6 +741,47 @@
 				"Lantern Market:e2"
 			],
 			"place": [
+				{
+					"t": "kit",
+					"creature": "squirrel",
+					"skin": "pellicott",
+					"hue": 0.34,
+					"h": 1.05,
+					"at": [
+						9,
+						11
+					],
+					"yaw": 220,
+					"block": 0.5,
+					"swirl": true,
+					"wander": 0,
+					"story": "visitor_4",
+					"joins": true,
+					"party": [
+						{
+							"creature": "frog",
+							"skin": "spawnbury",
+							"hue": 0.47,
+							"h": 0.95,
+							"at": [
+								1.5,
+								0.5
+							],
+							"yaw": 195
+						},
+						{
+							"creature": "frog",
+							"skin": "bulratha",
+							"hue": 0.6,
+							"h": 1.0,
+							"at": [
+								-0.6,
+								1.5
+							],
+							"yaw": 250
+						}
+					]
+				},
 				{
 					"t": "bin",
 					"at": [
@@ -3931,6 +4219,7 @@
 					"block": 0.5,
 					"swirl": true,
 					"wander": 0,
+					"plays": "drum",
 					"story": "second_drummer"
 				},
 				{
@@ -5648,22 +5937,6 @@
 					"story": "fenwick_lathe"
 				},
 				{
-					"t": "kit",
-					"creature": "frog",
-					"skin": "toad_grump",
-					"hue": 0.08,
-					"h": 1.0,
-					"at": [
-						-1.1,
-						-4.1
-					],
-					"yaw": -10.0,
-					"block": 0.5,
-					"swirl": true,
-					"wander": 0,
-					"story": "visitor_3"
-				},
-				{
 					"t": "bin",
 					"at": [
 						-2.96,
@@ -5862,22 +6135,6 @@
 						-9.28
 					],
 					"yaw": 167.65
-				},
-				{
-					"t": "kit",
-					"creature": "frog",
-					"skin": "croaksworth",
-					"hue": 0.0,
-					"h": 1.0,
-					"at": [
-						-0.71,
-						3.54
-					],
-					"yaw": 65.0,
-					"block": 0.5,
-					"swirl": true,
-					"wander": 0,
-					"story": "visitor_1"
 				}
 			]
 		},
@@ -5966,22 +6223,6 @@
 						6.79
 					],
 					"yaw": 185.56
-				},
-				{
-					"t": "kit",
-					"creature": "squirrel",
-					"skin": "twitch",
-					"hue": 0.18,
-					"h": 1.0,
-					"at": [
-						0.35,
-						-3.18
-					],
-					"yaw": -45.0,
-					"block": 0.5,
-					"swirl": true,
-					"wander": 0,
-					"story": "visitor_2"
 				}
 			]
 		},

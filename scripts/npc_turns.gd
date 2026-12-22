@@ -84,7 +84,7 @@ func _go(n: Dictionary, runs_to: String) -> void:
 	body.set_meta("blob", blob)
 	var anim := body.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim != null and w["walks"]:
-		anim.play((w["anim"] as AnimationPlayer).assigned_animation)
+		SharedClips.walk(anim)
 	else:
 		anim = null
 	_running.append({"node": body, "anim": anim, "at": at, "to": runs_to, "path": _data.route(at, _data.story_pos[runs_to]),

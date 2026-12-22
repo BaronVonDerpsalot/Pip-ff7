@@ -13,8 +13,11 @@ const GLOW := preload("res://scripts/kit_glow.gdshader")
 const POOL := preload("res://scripts/fairy_pool.gdshader")
 const WARM := Color("ffb868")
 const LAMP_REACH := 160.0     ## lamps further than this from the scene's middle are left alone: past what the camera can see
+const READY_REACH := 35.0     ## `ready` waits for streets that start nearer than this
 const MURK_MUSIC := 45.0       ## and the murk's own track starts again when he comes back this near
 const MUSIC_REACH := 60.0     ## once a scene is over its music fades when Pip has gone this far from where it played
+const VISITORS_AT := Vector2(60, -15)   ## the visitors' music: from the Lantern Market to the Bandstand
+const VISITORS_REACH := 260.0
 const KEEP_REACH := 45.0      ## and people a scene left behind go when he is this far off and can't see them go
 ## The marsh finale's place: where the murk stands while the push is on (metres, the Organ's courtyard).
 const MURK_AT := Vector2(0, 190)
@@ -25,6 +28,7 @@ const STAGE := Vector2(258.54, -12.0)
 const STAGE_YAW := 60.0
 const STAGE_POST := 2.3
 const CHIMES := [72, 75, 77, 79, 82, 84, 87, 89, 91, 94]
+const MARCH_GROUPS := [1, 3, 2, 3, 1, 2]   ## how the visitors come: in ones, twos and threes
 const CROWD_KINDS := [["frog", "croaksworth"], ["squirrel", "twitch"], ["frog", "bulratha"], ["squirrel", "nutley"],
 		["frog", "spawnbury"], ["squirrel", "pellicott"]]
 
@@ -69,6 +73,8 @@ var _strung: Array[Node3D] = []
 var _music_home := Vector2.INF   # where the music that is on belongs, INF when it isn't ours
 var _reach := MUSIC_REACH
 var _poll := 0.0
+var _visitor_level := -1.0    # how far up the band's moods the visitors' music is, below 0 when it isn't on
+var _visitors_heard := -1
 var _sounds := {}
 var _players: Array[AudioStreamPlayer] = []
 
@@ -123,6 +129,8 @@ func run(verb: String, args: PackedStringArray) -> void:
 				play_own(plain[0])
 		"beat":
 			await _to_beat(_num(plain, 0, 1.0))
+		"ready":
+			await _built()
 		"lamps":
 			await _lamps(plain)
 		"cast":
@@ -423,6 +431,7 @@ func _to_beat(n: float) -> void:
 
 func _step_beat(delta: float) -> void:
 	beat += delta * BPM / 60.0
+	KitBand.beat = beat
 	var m := get_tree().root.get_node_or_null("Music") as Music
 	if free_beat or m == null or m.track == null or m.track_path != TRACK:
 		return
@@ -433,8 +442,27 @@ func _step_beat(delta: float) -> void:
 
 # --- Lanterns -------------------------------------------------------------------------------------------------
 
+## ready: waits (a few seconds at most) for the streets round Pip to be built, so a scene that starts the moment he lands has its
+## lamps and its crowd. Use it under a fade.
+func _built() -> void:
+	var left := 8.0
+	var idle := 0.0
+	while left > 0.0 and idle < 0.4:   # the district looks for new streets five times a second
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		left -= dt
+		var pip: Node3D = host.get("_pip")
+		var waiting := false
+		for ch: Dictionary in (host.get("_chunks") as Dictionary).values():
+			if ch["state"] != "ready" and float(host.call("_def_dist", ch["def"], Vector2(pip.position.x, pip.position.z))) < READY_REACH:
+				waiting = true
+		idle = 0.0 if waiting else idle + dt
+
+
 ## lamps dark <point>: every lamp and fairy string round the point goes out.
 ## lamps catch <beats>: they come back one after another on the half beat, nearest first, each with a chime.
+## lamps some <how many> <beats>: only the nearest few of those still out, one at a time over the beats (a player comes in).
+## Once lit, lamps swell in turn, every other one on every other beat, while the scene lasts.
 func _lamps(args: PackedStringArray) -> void:
 	if args.size() < 2:
 		return
@@ -448,13 +476,18 @@ func _lamps(args: PackedStringArray) -> void:
 		var beats := float(args[1])
 		var steps := maxi(int(beats * 2.0), 1)
 		var first := floorf(beat) + 1.0
-		for i in _lamp_plan.size():
+		var out := _lamp_plan.filter(func(l: Dictionary) -> bool: return l.get("beat", 0.0) == INF)
+		for i in out.size():
 			# a few at first, then more and more of them on every half beat
-			var k := sqrt(float(i) / maxf(_lamp_plan.size() - 1, 1.0))
-			_lamp_plan[i]["beat"] = first + roundf(k * steps) * 0.5
+			var k := sqrt(float(i) / maxf(out.size() - 1, 1.0))
+			out[i]["beat"] = first + roundf(k * steps) * 0.5
 		_dark = false
 		while beat < first + beats:
 			await get_tree().process_frame
+	elif args[0] == "some":
+		var few := _lamp_plan.filter(func(l: Dictionary) -> bool: return l.get("beat", 0.0) == INF).slice(0, int(args[1]))
+		for i in few.size():
+			few[i]["beat"] = floorf(beat) + 1.0 + roundf(_num(args, 2, 2.0) * 2.0 * i / few.size()) * 0.5
 
 
 func _find_lamps(p: Vector3) -> void:
@@ -552,15 +585,15 @@ func _step_lamps(delta: float) -> void:
 			continue
 		if k <= 0.0:
 			_catch(l, i)
-		k = minf(k + delta / 0.4, 1.0)
+		k = minf(k + delta / 0.5, 1.0)
 		l["k"] = k
-		var level := k + 0.8 * sin(k * PI)
+		var level := k + 1.6 * sin(k * PI) + k * 0.5 * exp(-3.0 * fposmod(beat - i % 2, 2.0))
 		if l.has("light") and is_instance_valid(l["light"]):
 			(l["light"] as OmniLight3D).light_energy = float(l["energy"]) * level
 		if l.has("mat"):
 			(l["mat"] as ShaderMaterial).set_shader_parameter("emit", 0.9 * level)
 		if l.has("halo"):
-			(l["halo_mat"] as ShaderMaterial).set_shader_parameter("strength", 0.5 * level * (0.94 + 0.06 * sin(beat * TAU + i)))
+			(l["halo_mat"] as ShaderMaterial).set_shader_parameter("strength", 0.7 * level * (0.94 + 0.06 * sin(beat * TAU + i)))
 
 
 func _catch(l: Dictionary, i: int) -> void:
@@ -580,7 +613,7 @@ func _catch(l: Dictionary, i: int) -> void:
 	m.set_shader_parameter("colour", WARM)
 	m.set_shader_parameter("strength", 0.0)
 	l["halo_mat"] = m
-	l["halo"] = _quad(m, l["at"], 5.5)
+	l["halo"] = _quad(m, l["at"], 7.5)
 
 
 func _quad(m: ShaderMaterial, at: Vector3, size: float, parent: Node = self) -> MeshInstance3D:
@@ -617,7 +650,7 @@ func _end_lamps() -> void:
 
 # --- People brought in for a scene ----------------------------------------------------------------------------
 
-## cast <id> <creature>[:skin] <point> <yaw> [h=1] [act=idle] [prop=log_drum] [y=0.8] [swirl=1] [glow=0.8] [lift=0] [hue=0] [fly=1]
+## cast <id> <creature>[:skin] <point> <yaw> [h=1] [act=idle] [prop=log_drum] [plays=fiddle|pipe|drum] [y=0.8] [swirl=1] [glow=0.8] [lift=0] [hue=0] [fly=1]
 func _cast_step(args: PackedStringArray, opt: Dictionary) -> void:
 	if args.size() < 3:
 		return
@@ -645,6 +678,7 @@ func _creature(kind: String, skin: String, opt: Dictionary) -> KitCreature:
 	kc.swirl_eyes = opt.has("swirl")
 	kc.glow = float(opt.get("glow", "0"))
 	kc.lift = float(opt.get("lift", "0"))
+	kc.instrument = String(opt.get("plays", "none"))
 	if opt.has("prop"):
 		var p := KitProp.new()
 		p.prop = String(opt["prop"])
@@ -694,7 +728,8 @@ func _move(args: PackedStringArray) -> void:
 	await tw.finished
 
 
-## march <how many> <seconds> <x,z> <x,z> ...: swirl-eyed visitors two by two along a path, in step. march off sends them away.
+## march <how many> <seconds> <x,z> <x,z> ...: swirl-eyed visitors along a path in ones, twos and threes, purple mist leading them
+## and hanging round them. march off sends them away.
 func _march_step(args: PackedStringArray) -> void:
 	if args.size() == 2 and args[0] == "to":
 		_march_s = float(args[1])
@@ -712,13 +747,29 @@ func _march_step(args: PackedStringArray) -> void:
 		_march_path.append(p)
 	_march_speed = length / maxf(float(args[1]), 0.1)
 	_march_s = 0.0
-	for i in int(args[0]):
-		var kind: Array = CROWD_KINDS[i % CROWD_KINDS.size()]
-		var opt := {"swirl": "1", "h": "%.2f" % [1.0, 1.12, 0.92, 1.05, 0.86][i % 5], "hue": "%.2f" % fmod(i * 0.17, 1.0)}
-		if i % 3 == 0:
-			opt["prop"] = ["boater_hat", "bead_necklace", "round_glasses"][(i / 3) % 3]
-		var kc := _creature(kind[0], kind[1], opt)
-		_march.append({"node": kc, "back": floorf(i / 2.0) * 2.3, "side": -0.95 if i % 2 == 0 else 0.95})
+	var back := 0.0
+	var i := 0
+	var g := 0
+	while i < int(args[0]):
+		var size: int = MARCH_GROUPS[g % MARCH_GROUPS.size()]
+		for j in mini(size, int(args[0]) - i):
+			var kind: Array = CROWD_KINDS[(i * 5 + g) % CROWD_KINDS.size()]
+			var opt := {"swirl": "1", "act": "walk", "h": "%.2f" % [1.0, 1.12, 0.92, 1.05, 0.86][i % 5], "hue": "%.2f" % fmod(i * 0.17, 1.0)}
+			if i % 3 == 0:
+				opt["prop"] = ["boater_hat", "bead_necklace", "round_glasses"][(i / 3) % 3]
+			var kc := _creature(kind[0], kind[1], opt)
+			var side: float = (j - (size - 1) * 0.5) * 1.35 + [0.5, -0.7, 0.1, 0.9, -0.3][g % 5]
+			_march.append({"node": kc, "back": back + [0.0, 1.1, 0.4][j], "side": side, "phase": i * 1.7})
+			i += 1
+		var m := PurpleMist.make(1.3, 14)
+		add_child(m)
+		_march.append({"node": m, "back": back + 0.5, "side": 0.0, "phase": g * 2.1, "mist": true})
+		back += [3.4, 4.6, 3.0, 5.2][g % 4]
+		g += 1
+	for lead in 3:   # the mist goes first, feeling its way
+		var m := PurpleMist.make(1.0, 22, 0.36)
+		add_child(m)
+		_march.append({"node": m, "back": -2.4 - lead * 1.7, "side": 0.0, "phase": lead * 1.1, "mist": true, "wind": 1.3})
 	_step_march(0.0)
 
 
@@ -738,7 +789,8 @@ func _step_march(delta: float) -> void:
 		var b := _march_path[seg + 1]
 		var dir := (b - a).normalized()
 		var p := a + dir * minf(left, a.distance_to(b)) if s >= 0.0 else a + dir * s
-		p += Vector3(dir.z, 0, -dir.x) * float(m["side"])
+		# nobody quite holds the line, and the mist at the front winds from side to side
+		p += Vector3(dir.z, 0, -dir.x) * (float(m["side"]) + float(m.get("wind", 0.25)) * sin(_march_s * 0.45 + float(m["phase"])))
 		p.y = float(host.call("_ground_y", p.x, p.z))
 		if delta <= 0.0:
 			node.rotation.y = atan2(dir.x, dir.z)
@@ -748,13 +800,17 @@ func _step_march(delta: float) -> void:
 
 func _march_clear() -> void:
 	for m in _march:
-		(m["node"] as Node).queue_free()
+		if m.has("mist"):
+			(m["node"] as PurpleMist).fade()
+		else:
+			(m["node"] as Node).queue_free()
 	_march.clear()
 
 
 # --- Dancing and stamping -------------------------------------------------------------------------------------
 
-## dance on [point]: everyone near bobs on the beat (and turns to the point). dance off.
+## dance on [point]: everyone near dances to the beat (and turns to the point): three dances between them, each stretched to whole
+## beats (SharedClips.DANCES). Players keep playing, and those with no legs for it bob. dance off.
 func _dance_step(args: PackedStringArray) -> void:
 	_dance_on = args.is_empty() or args[0] != "off"
 	if not _dance_on:
@@ -780,6 +836,22 @@ func _dance_step(args: PackedStringArray) -> void:
 			_dancers.append({"node": c, "y": c.position.y, "scale": c.scale, "npc": false})
 	var pip: Node3D = host.get("_pip")
 	_dancers.append({"node": pip, "y": pip.position.y, "scale": pip.scale, "npc": false})
+	var i := 0
+	for d in _dancers:
+		i += 1
+		if d["node"] == pip:
+			continue
+		var kc := d["node"] as KitCreature
+		if kc != null:
+			if kc.instrument == "none" and not kc.swirl_eyes and kc.can_dance():
+				kc.dance(i, beat, BPM)
+				d["steps"] = kc
+			continue
+		var anim := (d["node"] as Node).find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if anim != null and SharedClips.dance(anim, i, beat, BPM):
+			anim.set_meta("speed_was", anim.speed_scale)
+			anim.speed_scale = 1.0
+			d["steps"] = anim
 
 
 func _step_dance(delta: float) -> void:
@@ -792,19 +864,33 @@ func _step_dance(delta: float) -> void:
 		var node := d["node"] as Node3D
 		if not _stomper.is_empty() and _stomper["node"] == node:
 			continue
-		var hop := absf(sin(beat * PI)) * _dance_k
+		if d.has("steps"):   # a proper dance: only the turn toward the band is ours
+			_face_dance(d, node, delta)
+			continue
+		var hop := absf(sin(beat * PI)) * _dance_k * (0.35 if node is KitCreature and (node as KitCreature).instrument != "none" else 1.0)
 		var land := pow(1.0 - absf(sin(beat * PI)), 4.0) * _dance_k   # a squash as they land, on the beat itself
 		node.position.y = float(d["y"]) + hop * 0.2
 		node.scale = (d["scale"] as Vector3) * Vector3(1.0 + land * 0.07, 1.0 - land * 0.1, 1.0 + land * 0.07)
-		if d["npc"] and _dance_look != Vector3.INF:
-			var to := _dance_look - node.global_position
-			node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), minf(1.0, delta * 5.0))
+		_face_dance(d, node, delta)
 	if not _dance_on and _dance_k <= 0.0:
 		_drop_dancers()
 
 
+func _face_dance(d: Dictionary, node: Node3D, delta: float) -> void:
+	if d["npc"] and _dance_look != Vector3.INF:
+		var to := _dance_look - node.global_position
+		node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), minf(1.0, delta * 5.0))
+
+
 func _drop_dancers() -> void:
 	for d in _dancers:
+		var steps: Variant = d.get("steps")
+		if steps != null and is_instance_valid(steps):
+			if steps is KitCreature:
+				(steps as KitCreature).play_clip("")
+			else:
+				(steps as AnimationPlayer).speed_scale = (steps as AnimationPlayer).get_meta("speed_was", 1.0)
+				SharedClips.stop_dance(steps)
 		if is_instance_valid(d["node"]):
 			(d["node"] as Node3D).position.y = d["y"]
 			(d["node"] as Node3D).scale = d["scale"]
@@ -936,6 +1022,37 @@ func _keep_murk() -> void:
 		play_own("murk")   # a loaded save, or back from a walk
 	if _music_home != Vector2.INF:
 		_set_mood(["murk", "reed", "string", "chimes"][awake], 3.0)
+
+
+## While the visitors are being woken the band's own tune plays all over the market, thin at first: each group that wakes lets
+## more of it through, until the whole band is in (the stems of TRACK). Mistle's thanks hands the music back.
+func _keep_visitors() -> void:
+	var pip: Node3D = host.get("_pip")
+	var near := Vector2(pip.position.x, pip.position.z).distance_to(VISITORS_AT) < VISITORS_REACH
+	var due: bool = near and GameState.get_flag("visitors_asked") == true and GameState.get_flag("visitors_woken") != true
+	if not due:
+		if _visitor_level >= 0.0:
+			_visitor_level = -1.0
+			if _music_home != Vector2.INF and Music.ensure(self).track_path == TRACK:
+				drop_music(5.0)
+		return
+	var total := VillagerTracker.total("Visitors") + 1
+	var awake := VillagerTracker.woken_count("Visitors") + (1 if GameState.get_npc_flag("second_drummer", "woken") == true else 0)
+	if _visitor_level < 0.0 or _music_home == Vector2.INF:
+		_take_music(INF)
+		var m := Music.ensure(self)
+		if m.track_path != TRACK:
+			m.play_track_once(TRACK, 3.0)
+	_visitor_level = 1.0 + 4.0 * awake / maxf(total, 1.0)
+	if awake > _visitors_heard and _visitors_heard >= 0:
+		for i in 3:   # each group is a step further up
+			_play_later("chime%d" % CHIMES[mini(awake - 1 + i, CHIMES.size() - 1)], i * 60.0 / BPM * 0.5)
+	_visitors_heard = awake
+
+
+func _play_later(id: String, secs: float) -> void:
+	await get_tree().create_timer(maxf(secs, 0.01)).timeout
+	_play(id, -13.0)
 
 
 ## drink <cast id> <seconds>: the murk streams off the wall in ribbons into someone (Firefly), who swells with light.
@@ -1272,11 +1389,14 @@ func _process(delta: float) -> void:
 		_shake = 0.0 if _shake < 0.004 else _shake * exp(-delta * 5.0)
 		cam.h_offset = sin(beat * 71.0) * _shake
 		cam.v_offset = cos(beat * 83.0) * _shake
+	if _visitor_level >= 0.0 and _music_home != Vector2.INF:
+		Music.ensure(self).drive(_visitor_level)
 	_poll -= delta
 	if _poll > 0.0 or story.get("busy") == true:
 		return
 	_poll = 0.5
 	_keep_murk()
+	_keep_visitors()
 	if bool(GameState.get_flag("festival_over")):
 		_festoon()
 	var pip: Node3D = host.get("_pip")

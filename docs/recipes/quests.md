@@ -95,6 +95,11 @@ A quest given by somebody at a stall needs no new creature: the stalls already h
    every swirl-eyed villager within `FART_RANGE` (5 m) wakes (`Story3D.wake`: npc flag `woken`, swirls off, their `wake:`
    line). A cutscene's `fart` step does the same. Probe: `--story`, section 3f (wakes only in range, tracker counts).
 
+**Groups that wake together** (2026-12-22): add `"party": [{"creature", "skin", "at": [x, z] from the leader}]` to the placement: one story id,
+one fart, all awake (`scripts/visitor_groups.gd`: hides them until `here:` passes, sways them, purple mist, blown off on waking). `"joins": true`
+makes them dance once woken. Keep the party off the side facing the square's centre, where Pip stands to talk. The visitors' music climbs with the
+number woken (`_keep_visitors` in `scripts/cinema3d.gd`), and it counts the `Visitors` roster, so more groups need no change there.
+
 ## Carrying, racing, the clock and the barks (THE-202, THE-204)
 - **Carry** (`== carry <id>` in `lines/story_3d.txt`): `when:` checks, `speed:`, `zone: x,z,r | ...`, `goal: x,z,r`, `sets:`,
   `back: x,z`, `fail: <conversation>`. While it applies Pip carries a crate, slower, and running or bumping inside a zone
