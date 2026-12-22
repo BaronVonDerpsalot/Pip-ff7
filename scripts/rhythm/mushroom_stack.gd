@@ -115,7 +115,7 @@ func _spawn() -> void:
 
 
 func _beats_per_row() -> float:
-	return maxf(0.25, 1.0 / pow(2.0, (_level - 1) / 2.0))
+	return maxf(0.25, 1.0 / pow(2.0, (_level - 1) / 2.0)) * (1.6 if MinigameAssist.easy() else 1.0)
 
 
 func _width(cells: Array[Vector2i]) -> int:
