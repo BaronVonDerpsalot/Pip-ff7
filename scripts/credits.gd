@@ -29,6 +29,7 @@ var _done := false
 
 
 func _ready() -> void:
+	ScreenMusic.play(self, "credits")
 	if return_to != "":
 		after_scene = return_to
 		return_to = ""

@@ -79,8 +79,9 @@ var _fade_db := 0.0
 ## A mood asked for before the music was ready: it starts in it.
 var _requested_mood := ""
 var _last_beat := -1
-## The track.json now playing (see play_track_once).
+## The track.json now playing (see play_track_once), "none" while silenced.
 var track_path := ""
+var _silencing: Tween
 
 static var _instance: Music
 
@@ -103,14 +104,22 @@ func _ready() -> void:
 	add_child(clock)
 	if _requested == null:
 		_requested = MusicTrack.load_json(DEFAULT_TRACK)
+		if track_path == "":
+			track_path = DEFAULT_TRACK
 	_start(_requested, _requested_fade)
 	_requested = null
+
+
+## The one Music if something has started it, else null.
+static func current() -> Music:
+	return _instance if is_instance_valid(_instance) else null
 
 
 ## Switches to another track, fading the old one out over `fade` seconds. The new one starts in the mood of
 ## the same name as the old one's, if it has one, else its first mood. Takes a MusicTrack or a track.json path.
 func play_track(what: Variant, fade := 1.0) -> void:
 	var next: MusicTrack = what if what is MusicTrack else MusicTrack.load_json(str(what))
+	track_path = "" if what is MusicTrack else str(what)
 	if not is_node_ready():
 		_requested = next
 		_requested_fade = fade
@@ -123,7 +132,6 @@ func play_track(what: Variant, fade := 1.0) -> void:
 func play_track_once(path: String, fade := 1.5) -> void:
 	if path == track_path or not FileAccess.file_exists(path):
 		return
-	track_path = path
 	play_track(path, fade)
 
 
@@ -134,9 +142,14 @@ func silence(fade := 1.5) -> void:
 		return
 	track_path = "none"
 	if not is_node_ready():
-		ready.connect(func() -> void: create_tween().tween_property(self, "_fade_db", SILENT_DB, 0.01), CONNECT_ONE_SHOT)
+		ready.connect(func() -> void: _fade_out(0.01), CONNECT_ONE_SHOT)
 		return
-	create_tween().tween_property(self, "_fade_db", SILENT_DB, fade)
+	_fade_out(fade)
+
+
+func _fade_out(fade: float) -> void:
+	_silencing = create_tween()
+	_silencing.tween_property(self, "_fade_db", SILENT_DB, fade)
 
 
 func _start(next: MusicTrack, fade: float) -> void:
@@ -146,6 +159,8 @@ func _start(next: MusicTrack, fade: float) -> void:
 	_requested_mood = ""
 	var old := _player
 	track = next
+	if _silencing != null:
+		_silencing.kill()  # a quick return mustn't be faded out by the silence before it
 	if OS.has_feature("web"):
 		_start_web()
 		if old != null:

@@ -1,7 +1,8 @@
 {
-	"_note": "Which track each screen plays. `screens` maps a scene's file name (no folder, no .tscn) to a track id; `tracks` maps a track id to its track.json. A screen mapped to \"none\" fades the music out. A screen with no entry, or whose track.json isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/ (docs/recipes/music.md, 'District music'). The marsh screens are left out on purpose: the mole's music (MoleMusic) steers Olympus there.",
+	"_note": "Which track each screen plays. `screens` maps a scene's file name (no folder, no .tscn) to a track id; `tracks` maps a track id to its track.json. A screen mapped to \"none\" fades the music out. A screen with no entry, or whose track.json isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/ (docs/recipes/music.md, 'District music'). `districts` is the same for the 3D Wickwater, by district name (scripts/district_music.gd). The 3D marsh, the end card and the credits play `marsh`, `exit` and `credits`. The old painted marsh screens are left out on purpose: the mole's music (MoleMusic) steers Olympus there.",
 	"fade_seconds": 2.0,
 	"tracks": {
+		"marsh": "res://local_music/tracks/marsh/track.json",
 		"organ": "res://local_music/tracks/organ/track.json",
 		"market": "res://local_music/tracks/market/track.json",
 		"reeds": "res://local_music/tracks/reeds/track.json",
@@ -10,6 +11,14 @@
 		"exit": "res://local_music/tracks/exit/track.json",
 		"credits": "res://local_music/tracks/credits/track.json",
 		"band": "res://local_music/tracks/band/track.json"
+	},
+	"districts": {
+		"Organ Courtyard": "organ",
+		"Lantern Market": "market",
+		"Reed Row": "reeds",
+		"Bandstand Green": "band",
+		"Committee Hall": "hall",
+		"Steam Baths": "baths"
 	},
 	"screens": {
 		"organ_courtyard": "organ",
