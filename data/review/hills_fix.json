@@ -1,0 +1,22 @@
+{
+	"title": "Stair Alley: the hills fix",
+	"look": [
+		"Climb north. Pip and the props should stand on the ground, never on nothing.",
+		"Look around the top for gaps or floating things."
+	],
+	"pr": 401,
+	"card": "THE-239",
+	"added": "2026-12-22",
+	"order": 30,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			-44
+		]
+	}
+}

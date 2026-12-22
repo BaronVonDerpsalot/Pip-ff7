@@ -392,6 +392,9 @@ func _main_rows() -> Array[Dictionary]:
 	if _world_env() != null:
 		rows.append(_page("Light, sky and fog", "Time of day, Christmas lights, atmosphere, fog, colour, glow, ambient and sun. Save or forget your default look."))
 	rows.append(_page("Picture and frame rate", "Quality, frame cap, outlines, grass, anti-aliasing and 3D resolution."))
+	rows.append(_toggle("Marsh in 3D", "The Prologue's four painted marsh screens as 3D places like the walk to Wickwater, or as the paintings. Kept for next time. On one of those screens it changes over at once.",
+			func() -> bool: return ViewPrefs.marsh_3d(),
+			func(v: bool) -> void: MarshView3D.choose(v, get_tree())))
 	if _has_npcs() or _wander() != null:
 		rows.append(_page("Characters", "How the villagers and creatures look, and whether they wander."))
 	rows.append(_header("Other"))
