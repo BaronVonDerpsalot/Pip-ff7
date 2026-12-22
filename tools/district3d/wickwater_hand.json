@@ -85,7 +85,7 @@
 	"exits": {
 		"main": {
 			"to": "res://scenes/prologue_overworld.tscn",
-			"label": "Road to the overworld (the way Pip came)"
+			"label": "The road back to the marsh"
 		},
 		"second": {
 			"to": "res://scenes/end_card.tscn",
