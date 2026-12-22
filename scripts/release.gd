@@ -87,6 +87,12 @@ static func start_scene() -> String:
 	return path if path != "" and ResourceLoader.exists(path) else ""
 
 
+## Whether the Prologue's painted marsh screens show in 3D when nobody has chosen on this machine (ViewPrefs.marsh_3d).
+static func marsh_3d() -> bool:
+	_load()
+	return bool(_data.get("marsh_3d", false))
+
+
 ## The scene "Start" opens first in this build (the fakeout), or "" for none.
 static func intro_scene() -> String:
 	_load()

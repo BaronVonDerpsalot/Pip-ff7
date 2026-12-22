@@ -22,6 +22,7 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
   (a minigame id from `data/minigames/spots.json`), or `entry` (a painted screen's entry point). `chapter` opens
   that story chapter with the earlier ones done (`lines/story.txt`); `flags` are story flags to set. A Wickwater
   jump wants `lm_welcomed` and `firefly_joined`; a Prologue one wants `prologue`.
+- `marsh_3d`: `true` shows the Prologue's marsh in 3D for that item only (`marsh-3d.md`).
 - `hold`: seconds before the prompt appears (an opening shot). `order`: lower shows first.
 - Keep private story reasons out of `title` and `look`: the repo is public.
 - Check it: `only=review` in the tests, then jump to it yourself.
