@@ -33,6 +33,7 @@ KEEP_ART = [
     "marsh_wide/marsh_wide_bg.jpg",       # platformer, fart flight
     "boardwalk/boardwalk_bg.jpg",         # lullaby
     "stream/stream_bg.jpg",               # frog choir
+    "h1_hyp_pond_edge_night_01/h1_hyp_pond_edge_night_01_bg.jpg",  # lullaby
     "h1_bandstand_day_01/h1_bandstand_day_01_bg.jpg",  # tune the choir, keep the band awake
     "wick/market_square/bg.jpg",          # market square 3D's palette
 ]
