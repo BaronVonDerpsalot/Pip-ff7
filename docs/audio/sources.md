@@ -12,3 +12,5 @@ from each sound's high-quality MP3 preview, saved as `<id>.mp3`. A copy of those
 | `skim/skip_1.ogg`, `skim/skip_2.ogg` | [737233](https://freesound.org/s/737233/), [737234](https://freesound.org/s/737234/) Small Water Splash, Water Splash | qubodup |
 | `skim/plop.ogg` | [404829](https://freesound.org/s/404829/) Water splash (a rock thrown in) | nilbul |
 | `skim/throw.ogg` | [427979](https://freesound.org/s/427979/) Short Whoosh, 13x | Kinoton |
+
+`ambience/hum_*.ogg` (the tadpoles and the humming reed) are not recordings: `tools/audio/make_hum.py` makes them.

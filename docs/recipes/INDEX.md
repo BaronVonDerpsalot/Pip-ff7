@@ -9,6 +9,8 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
+| change the ending, the album or the credits roll, or hook the ending up | `ending.md` |
+| add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | make villagers walk, chat, queue, gather or follow a day | `npc-routines.md`, `npc-wander.md` |
@@ -18,6 +20,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | build or dress a 3D district, houses, props | `scene-builder-3d.md`, `lantern-market-3d.md`, `house-models.md`, `blockout.md` |
 | paint a screen, make Pip hide behind things | `painting-from-blockout.md`, `blockout-to-screen.md`, `screens-layering.md`, `/occlusion` |
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
+| flash, pair or tune the cartridge board | `cartridge.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |

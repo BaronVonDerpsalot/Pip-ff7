@@ -3,6 +3,8 @@ extends RefCounted
 ## One level of the platformer minigame (docs/research/platformer-minigame.md), read from a JSON file.
 ## The file is a character grid, top row first, one character per cell, plus a manifest:
 ##   {"format": 1, "meta": {"id", "title", "author", "licence", "source", "version"}, "rows": ["....", ...]}
+## and "checkpoints": [[column, y up from the bottom row], ...], left to right: solid ground he comes back to after a
+## tumble. tools/platformer/fit_levels.py writes them.
 ## Cell characters (anything else counts as empty):
 ##   #  solid block          =  one-way platform (stand on it, jump up through it)
 ##   ^  spikes               c  coin
@@ -25,6 +27,7 @@ var width := 0
 var height := 0
 ## Rows top to bottom, each exactly `width` characters.
 var rows: Array[String] = []
+var checkpoints: Array[Vector2i] = []
 
 
 ## Reads a level file. Returns null (and pushes an error) if it can't be read.
@@ -49,6 +52,8 @@ static func from_dict(data: Dictionary) -> PlatformerLevel:
 	level.height = raw.size()
 	for row: Variant in raw:
 		level.rows.append(str(row).rpad(level.width, "."))
+	for spot: Array in data.get("checkpoints", []):
+		level.checkpoints.append(Vector2i(int(spot[0]), int(spot[1])))
 	return level
 
 

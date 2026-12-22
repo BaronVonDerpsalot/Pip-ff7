@@ -1,0 +1,59 @@
+# The cartridge: flash it, pair it, tune it
+
+For the XIAO nRF52840 Sense in the NES cartridge prop. Plan and ideas: `docs/plans/nes-cartridge-prop.md`. Code: `tools/cartridge/`. Status: the board (THE-257).
+
+**Untested on a real board.** It compiles for the Sense (Seeed nRF52 Boards 1.1.13, 18% of flash), and the mic and tilt maths pass a PC check on made-up sounds. Everything that needs the hardware is in "First-run checks".
+
+## Put it on the board (no Arduino needed)
+1. Plug the XIAO into the laptop with a USB-C data cable (some cables only charge).
+2. Press the tiny reset button twice, quickly. A drive called something like `XIAO-SENSE` appears.
+3. Drag `pip_cartridge.uf2` onto it. The drive vanishes and the board restarts. Windows may complain that the copy was interrupted; that is normal.
+
+The UF2 is not in git. A cloud thread puts it in the project files (`cartridge/`); to make it again, see "Building".
+
+## Pair and check
+1. Windows Settings > Bluetooth & devices > Add device > Bluetooth > **Pip Cartridge**.
+2. Press Win+R, run `joy.cpl`, open the pad's Properties and blow: button 1 should light and stay lit while you blow.
+3. In the game it is just a pad: button 1 is A, which is `talk`. Nothing changes in the game.
+
+After re-flashing, remove the device in Windows and pair it again. On a USB cable it works as a USB pad with no pairing.
+
+## Tune the blow
+1. Plug in by USB and open `tools/cartridge/tuner.html` in Chrome or Edge (a saved copy works). Press Connect.
+2. Press **Calibrate**: keep quiet, then blow when the log says so. Blow the way the player will, from the same distance.
+3. Try talking, clapping and the TV at full volume. The button should stay up.
+4. Press **Save to cartridge**. By hand: `thresh` higher means a harder blow is needed; `ratio` lower accepts hissier blows.
+
+## Tilt
+Off at start, so a cartridge lying on a table cannot walk Pip about. Turn it on with the tuner's **Mode: blow and tilt** button (lost at power-off), or wire pin **D1 to ground** (a switch in the shell). Turning it on takes the current position as centre; **D2 to ground** or **Re-centre** does so again. Tilt is the left stick; shake and tap are buttons 17 and 18 (as Windows numbers them). If the axes are the wrong way round for how the board sits, use `swap`, `invx`, `invy`, then `save`.
+
+## What gets out, and how
+| Route | Carries |
+|---|---|
+| Gamepad (Bluetooth or USB) | blow as A; tilt, shake, tap when tilt is on. `mode all` adds gyro on the right-hand axes and blow strength, which moves the game's camera, so it is for experiments only |
+| USB serial and Bluetooth serial (Nordic UART) | everything, as text: accel, gyro, tilt, shake, tap, loudness, low share, pitch, clap, blow strength, both temperatures, battery, charging, spare pins. `stream all`, `help` |
+| Back to the board | settings, mode, the LED (`led 1 0 0`) |
+
+The game can only read the gamepad. Anything else needs a small helper on the laptop or a serial plugin, neither written.
+
+## Light
+Red blinking: waiting for Bluetooth or USB. Short blue blink every 3 s: connected. Green: hearing a blow. Purple: calibrating. Red flashing fast: the mic did not start.
+
+## First-run checks
+- The colours above match (the board's lights are wired "low is on"; if they look inverted, say so).
+- `status` shows `imu 1`, and `stream all` shows `az`, `ax` or `ay` near 1 at rest.
+- The gamepad appears in `joy.cpl` over Bluetooth, and again after a power cycle.
+- Calibration succeeds and a blow fills the fakeout bar (about 2.5 s of blowing; short gaps are fine).
+- **Power bank:** leave it running on the bank for an hour, blowing every ten minutes. If the blue blink stops, the bank switched itself off.
+- Battery voltage only means something with a LiPo on the pads.
+
+## Things to know
+- A is also "accept" in menus and advances dialogue, so a false blow does that too. Switch the cartridge on near the blow.
+- The fakeout's prompt will read "HOLD A AND BLOW" with the cartridge connected.
+
+## Building
+In Arduino IDE 2: add `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json` under Preferences, install **Seeed nRF52 Boards**, pick **Seeed XIAO nRF52840 Sense**, open `tools/cartridge/pip_cartridge/`, Upload. No other libraries.
+
+In the cloud (the environment must allow `files.seeedstudio.com` and `downloads.arduino.cc`; tell `arduino-cli` the proxy with `config set network.proxy "$HTTPS_PROXY"`, and `pip install adafruit-nrfutil` in a venv): `core install Seeeduino:nrf52`, `compile -b Seeeduino:nrf52:xiaonRF52840Sense --output-dir build`, then the core's `tools/uf2conv/uf2conv.py -f 0xADA52840 -c -o pip_cartridge.uf2 build/pip_cartridge.ino.hex`.
+
+PC check of the maths: `g++ -std=c++17 -O2 -o /tmp/test_dsp tools/cartridge/test/test_dsp.cpp && /tmp/test_dsp`
