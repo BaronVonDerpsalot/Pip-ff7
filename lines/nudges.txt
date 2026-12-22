@@ -100,6 +100,9 @@ firefly.start: Mistle will know who's out of time. The Dumpling Quarter.
 log.start: Get to the Organ Courtyard. Something is coming over the wall.
 firefly.start: The courtyard, Pip. Quickly.
 
+== ch:wk_night
+log: Everyone has gone to bed. There's something on the Bandstand Green.
+
 == road_down
 log: The far road is lit. Take it out of Reed Row, towards Tidesend.
 firefly: Out past Reed Row, and down. Whenever you're ready.

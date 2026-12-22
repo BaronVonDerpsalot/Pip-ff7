@@ -3,6 +3,7 @@
 	"quests": {
 		"ch:": {"go": ["market_stallholders"]},
 		"ch:wk_festival": {"go": ["BG.c"]},
+		"ch:wk_night": {"go": ["BG.c"]},
 		"ice_cream_rain": {"count": ["market_stallholders"]},
 		"treaty": {
 			"pellicott": ["hazel_pellicott"],
