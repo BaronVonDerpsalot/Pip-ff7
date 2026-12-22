@@ -133,3 +133,19 @@ func test_puddle_and_tub_scenes_play_out() -> void:
 			check(GameState.item_count("ice_cream_tub") == 1, "no tub in the bag")
 		screen.queue_free()
 		await frames(2)
+
+
+func test_a_scene_lets_go_of_a_held_fart() -> void:
+	# THE-241: fart held down as a scene began stayed charging after it, so Pip could only creep.
+	GameState.reset()
+	var screen := (load(ARRIVAL) as PackedScene).instantiate() as Screen
+	add_child(screen)
+	await frames(3)
+	screen.pip.fart_power.press()
+	await frames(3)
+	check(screen.pip.fart_power.charging, "holding fart didn't charge one")
+	screen.pip.scripted = true
+	await frames(3)
+	check(not screen.pip.fart_power.charging, "the held fart is still charging in a scene")
+	screen.queue_free()
+	await frames(2)
