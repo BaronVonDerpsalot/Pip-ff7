@@ -32,8 +32,12 @@ void fragment() {
 		float life = r.z / skip_life;
 		float radius = r.z * ring_speed * r.w;
 		float dd = length(wpos.xz - r.xy);
-		crest_sum += exp(-pow((dd - radius) / (0.09 * r.w + 0.05), 2.0)) * (1.0 - life);
+		float width = 0.16 * r.w + 0.08;
+		float ring = (dd - radius) / width;
+		float inner = (dd - radius * 0.53) / (width * 0.7);
+		crest_sum += (exp(-ring * ring) + 0.6 * exp(-inner * inner)) * (1.0 - life);
+		crest_sum += (1.0 - smoothstep(0.2, 0.55, dd / r.w)) * max(0.0, 1.0 - r.z / 0.5);
 	}
-	col += crest_sum * 0.8;
+	col = mix(col, vec3(1.0), clamp(crest_sum, 0.0, 1.0));
 	ALBEDO = col;
 }

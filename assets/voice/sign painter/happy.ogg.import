@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cqcjieka008bl"
+path="res://.godot/imported/happy.ogg-2326fdb29a07ee584c2c536aca098e9b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/voice/sign painter/happy.ogg"
+dest_files=["res://.godot/imported/happy.ogg-2326fdb29a07ee584c2c536aca098e9b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
