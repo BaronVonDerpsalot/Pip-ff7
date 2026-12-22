@@ -1744,6 +1744,9 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var st: Dictionary = def["st"]
 		var a: Vector2 = def["a"]
 		var b: Vector2 = def["b"]
+		if st.has("wind"):
+			_winding_steps(steps, def, rng)
+			return steps
 		var lane: bool = st.get("lane", false)
 		if not sloped:
 			steps.append(func() -> void: _street_ground(a, b, lane, _ground_level(id)))
@@ -2063,6 +2066,137 @@ func _street_ramp(a: Vector2, b: Vector2, ya: float, yb: float, lane: bool) -> v
 	var mi := MeshInstance3D.new()
 	mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
 	mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a")) if absf(yb - ya) >= Terrain.STAIR_MIN_RISE else top
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("noshift", true)
+	add_child(mi)
+
+
+# --- Winding roads (THE-252): layout.py cuts one into short straight streets, each with a `wind` record --------------
+
+const WIND_LAMP := 22.0        # metres between lamps, side to side
+const WIND_WALKER := 30.0      # and between villagers out for a stroll
+const WIND_CLEAR := 1.6        # no trunk nearer the road than this
+const WIND_TOWN := 12.0        # nor this near a square or another street, where the houses stand
+
+## One piece of a winding road: its stretch of the curve, then whatever the whole road has due here (lamps and walkers are
+## spaced along all of it, signposts stand at its two ends), and clumps of trees.
+func _winding_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGenerator) -> void:
+	var a: Vector2 = def["a"]
+	var b: Vector2 = def["b"]
+	var st: Dictionary = def["st"]
+	var id := String(def["id"])
+	var wind: Dictionary = st["wind"]
+	var ta := _v2(wind["ta"])
+	var tb := _v2(wind["tb"])
+	steps.append(func() -> void: _winding_ground(a, b, ta, tb, st))
+	var from := float(wind["from"])
+	var len_ := a.distance_to(b)
+	var lamp_n := int(ceilf((from - 7.0) / WIND_LAMP))
+	if lamp_n * WIND_LAMP + 7.0 < from + len_ and lamp_n * WIND_LAMP + 7.0 < float(wind["len"]) - 2.0:
+		var t := (lamp_n * WIND_LAMP + 7.0 - from) / len_
+		var side := (1.0 if lamp_n % 2 == 0 else -1.0) * (street_half - 0.9)
+		var lp := _wind_point(a, b, ta, tb, t) + _wind_tangent(a, b, ta, tb, t).orthogonal() * -side
+		steps.append(func() -> void: _lamp(Vector3(lp.x, 0, lp.y)))
+	var walk_n := int(ceilf((from - 6.0) / WIND_WALKER))
+	if walk_n * WIND_WALKER + 6.0 < from + len_:
+		var wp := _wind_point(a, b, ta, tb, (walk_n * WIND_WALKER + 6.0 - from) / len_) + ta.orthogonal() * rng.randf_range(-3.0, 3.0)
+		var bark: String = STREET_CROWD[walk_n % STREET_CROWD.size()]
+		steps.append(func() -> void: _stroller(wp, bark, _rng, 1 if walk_n % 4 == 2 else 0, walk_n, "st:" + id))
+	var link: Dictionary = world_map.link_for_street(id) if world_map != null else {}
+	for end: String in ["at_a", "at_b"]:
+		if link.has(end):
+			var dir := ta if end == "at_a" else tb
+			var at := a + dir * SIGN_OFFSET if end == "at_a" else b - dir * SIGN_OFFSET
+			var reads := String(link[end])
+			if not _gate_near(at):
+				steps.append(func() -> void: _gate_sign(at, dir, reads))
+	# the inside of a bend is wooded more often than not, so the road ahead is hidden until Pip comes round it
+	var turn := ta.cross(tb)
+	for side: float in [-1.0, 1.0]:
+		var chance := 0.45
+		if absf(turn) > 0.12:
+			chance = 0.85 if signf(turn) == side else 0.35
+		if rng.randf() < chance:
+			_tree_clump(steps, def, rng.randf_range(0.2, 0.8), side, rng.randi_range(5, 9), rng)
+		elif rng.randf() < 0.5:
+			_tree_clump(steps, def, rng.randf(), side, 1, rng)
+
+
+## `n` trees standing together beside a winding road: mostly one kind, the tall ones in the middle and saplings round them,
+## with a boulder now and then. A tree that would stand on a road, by the houses or in a pond is left out.
+func _tree_clump(steps: Array[Callable], def: Dictionary, t: float, side: float, n: int, rng: RandomNumberGenerator) -> void:
+	var a: Vector2 = def["a"]
+	var b: Vector2 = def["b"]
+	var out := (b - a).normalized().orthogonal() * -side
+	var spread := 1.2 + 1.5 * sqrt(float(n))
+	var mid := a.lerp(b, t) + out * (street_half + WIND_CLEAR + rng.randf_range(0.4, 0.9) * spread)
+	var main_kind := rng.randi() % 3
+	var stood: Array[Vector2] = []
+	for i in n:
+		for attempt in 4:
+			var off := Vector2.from_angle(rng.randf() * TAU) * spread * sqrt(rng.randf())
+			var p := mid + off
+			if _terrain.dmin(p) < WIND_CLEAR or _near_town(p, String(def["st"]["gate_of"])):
+				continue
+			if stood.any(func(q: Vector2) -> bool: return q.distance_to(p) < 2.3):
+				continue
+			stood.append(p)
+			var kind := main_kind if rng.randf() < 0.7 else rng.randi() % 3
+			var h := lerpf(8.5, 4.0, off.length() / spread) * rng.randf_range(0.85, 1.15)
+			steps.append(func() -> void: _tree(p, kind, h))
+			break
+	if n > 1 and rng.randf() < 0.4:
+		var rp := mid - out * spread * 0.9
+		var rr := rng.randf_range(0.5, 1.0)
+		var ry := rng.randf() * 360.0
+		if _terrain.dmin(rp) > rr + 0.8 and not _near_town(rp, String(def["st"]["gate_of"])) and not _terrain_pond_at(rp, 1.0):
+			steps.append(func() -> void: _rock(rp, rr, ry))
+
+
+func _near_town(p: Vector2, own_road: String) -> bool:
+	for def in _defs():
+		if def["kind"] == "meadow" or (def["kind"] == "street" and String(def["st"].get("gate_of", "")) == own_road):
+			continue
+		if _def_dist(def, p) < WIND_TOWN:
+			return true
+	return false
+
+
+## The curve through one piece: a cubic that leaves `a` along `ta` and reaches `b` along `tb`, so pieces join smoothly.
+func _wind_point(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, t: float) -> Vector2:
+	var third := a.distance_to(b) / 3.0
+	return a.bezier_interpolate(a + ta * third, b - tb * third, b, t)
+
+
+func _wind_tangent(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, t: float) -> Vector2:
+	var third := a.distance_to(b) / 3.0
+	return a.bezier_derivative(a + ta * third, b - tb * third, b, t).normalized()
+
+
+## The dirt of one piece of a winding road. UV.x is metres from the middle, which the toon shader's shape 3 frays the edges by.
+func _winding_ground(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, st: Dictionary) -> void:
+	var half := street_half - 0.5
+	var pts: Array[Array] = []   # [point, tangent, height]
+	var n := 6
+	for i in n + 1:
+		var t := float(i) / n
+		pts.append([_wind_point(a, b, ta, tb, t), _wind_tangent(a, b, ta, tb, t), lerpf(float(st["ya"]), float(st["yb"]), t)])
+	# the two ends run in under their squares
+	if int(st["wind"]["i"]) == 0:
+		pts.push_front([a - ta * 1.5, ta, float(st["ya"])])
+	if int(st["wind"]["i"]) == int(st["wind"]["n"]) - 1:
+		pts.push_back([b + tb * 1.5, tb, float(st["yb"])])
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	tool.set_normal(Vector3.UP)
+	for row in pts:
+		for s: float in [1.0, -1.0]:
+			var q: Vector2 = row[0] - (row[1] as Vector2).orthogonal() * half * s
+			tool.set_uv(Vector2(half * s, 0.0))
+			tool.add_vertex(Vector3(q.x, float(row[2]) + 0.05, q.y))
+	var mi := MeshInstance3D.new()
+	mi.mesh = tool.commit()
+	mi.material_override = _mat_shaped(3, _look["lane"], _look["dirt"][1], 3, half, 1.4)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.set_meta("noshift", true)
 	add_child(mi)

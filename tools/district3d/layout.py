@@ -13,7 +13,7 @@ How a board scene becomes 3D:
 - An outdoor scene is a square (radius by shot: wide 15, mid 11, close 8.5) joined to the one before it by a street.
 - An interior scene (env int) is a painted-interior door on the rim of the square before it.
 - Joins inside a district become streets when the two squares are close; gates between districts become streets
-  (with bends from the hand file's gate_via); overworld roads become exit gates.
+  (with bends from the hand file's gate_via, or winding by its gate_wind); overworld roads become exit gates.
 - Props: the board's words (stall, lamp, bench, tree ...) become kit pieces placed round the square, and its
   shapes (block, cyl, roof with @x:z ^y and row or grid) are drawn as toon shapes, turned so the scene's own
   "way in" (local +z) faces the street Pip arrives by.
@@ -30,6 +30,8 @@ ROOT = Path(__file__).resolve().parents[2]
 R_SHOT = {"wide": 15.0, "mid": 11.0, "close": 8.5}
 STREET_HALF = 5.0
 STREET_LEN = 24.0
+WIND_STEP = 8.0       # a winding road is cut into straight walkable pieces about this long
+WIND_STRAIGHT = 14.0  # and leaves each square straight for this far, unless gate_wind says otherwise
 SQUARE_GAP = 14.0   # between the rims of two squares (their house rings stand 5.5 m out)
 SHAPE_RE = re.compile(r"^(block|cyl|roof)\s+(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*[x×]\s*(\d+(?:\.\d+)?))?"
                       r"(?:\s*@\s*(-?\d+(?:\.\d+)?)\s*:\s*(-?\d+(?:\.\d+)?))?(?:\s*\^\s*(\d+(?:\.\d+)?))?"
@@ -550,6 +552,70 @@ def load_hand_district(world, dname, hd):
     world.climbs.append(data["climb"])
 
 
+def wind_points(a, b, ra, rb, offsets, straight):
+    """A winding line between two square centres: [(point, unit tangent, metres from the first rim)], a point about every
+    WIND_STEP metres. It leaves and arrives dead straight for `straight` metres (the squares' mouths face each other), and between the two swings
+    out by `offsets` metres (+ is to the right walking from a to b), spread evenly along the way."""
+    d = v_sub(b, a)
+    whole = v_len(d)
+    d = v_mul(d, 1.0 / whole)
+    right = [-d[1], d[0]]
+    at = lambda along, off: v_add(v_add(a, v_mul(d, along)), v_mul(right, off))
+    s0, s1 = ra, whole - rb
+    lo, hi = s0 + straight[0], s1 - straight[1]
+    ctrl = [at(s0, 0.0), at(lo - 0.4 * straight[0], 0.0), at(lo, 0.0)] + [at(lo + (hi - lo) * (i + 1) / (len(offsets) + 1), o) for i, o in enumerate(offsets)] + [
+        at(hi, 0.0), at(hi + 0.4 * straight[1], 0.0), at(s1, 0.0)]
+    # a centripetal Catmull-Rom spline through them, finely sampled, then cut into equal steps
+    ext = [v_sub(v_mul(ctrl[0], 2.0), ctrl[1])] + ctrl + [v_sub(v_mul(ctrl[-1], 2.0), ctrl[-2])]
+    fine = []
+    for i in range(1, len(ext) - 2):
+        p = ext[i - 1:i + 3]
+        t = [0.0]
+        for j in range(3):
+            t.append(t[-1] + math.sqrt(v_len(v_sub(p[j + 1], p[j]))))
+        mix = lambda u, v, t0, t1, x: v_add(v_mul(u, (t1 - x) / (t1 - t0)), v_mul(v, (x - t0) / (t1 - t0)))
+        for k in range(60):
+            x = t[1] + (t[2] - t[1]) * k / 60.0
+            a1, a2, a3 = (mix(p[j], p[j + 1], t[j], t[j + 1], x) for j in range(3))
+            fine.append(mix(mix(a1, a2, t[0], t[2], x), mix(a2, a3, t[1], t[3], x), t[1], t[2], x))
+    fine.append(ctrl[-1])
+    acc = [0.0]
+    for i in range(1, len(fine)):
+        acc.append(acc[-1] + v_len(v_sub(fine[i], fine[i - 1])))
+    n = max(2, round(acc[-1] / WIND_STEP))
+    out, j = [], 0
+    for i in range(n + 1):
+        want = acc[-1] * i / n
+        while j < len(acc) - 2 and acc[j + 1] < want:
+            j += 1
+        f = (want - acc[j]) / max(acc[j + 1] - acc[j], 1e-6)
+        g = v_sub(fine[j + 1], fine[j])
+        tan = d if i in (0, n) else v_mul(g, 1.0 / v_len(g))
+        out.append((v_add(fine[j], v_mul(v_sub(fine[j + 1], fine[j]), f)), tan, want))
+    return out
+
+
+def link_wind(world, name, ends, wind, ya, yb):
+    """A gate road that winds (hand file, gate_wind: {"swings": [metres right of the straight line], "straight": [metres at
+    each end]}): one short street per step, so walking, heights, streaming, the map and
+    the trail all follow the bends with nothing special, plus a `wind` record the builder draws the smooth curve from."""
+    qa, qb = world.sq[ends[0][1]], world.sq[ends[1][1]]
+    pts = wind_points(qa["c"], qb["c"], qa["r"], qb["r"], wind["swings"], wind.get("straight", [WIND_STRAIGHT, WIND_STRAIGHT]))
+    total = pts[-1][2]
+    n = len(pts) - 1
+    for i in range(n):
+        (p, tp, sp), (q, tq, sq) = pts[i], pts[i + 1]
+        st = {"id": f"{name}#{i}", "district": "", "a": qa["id"] if i == 0 else [r1(p[0]), r1(p[1])],
+              "b": qb["id"] if i == n - 1 else [r1(q[0]), r1(q[1])],
+              "ya": round(ya + (yb - ya) * sp / total, 3), "yb": round(ya + (yb - ya) * sq / total, 3),
+              "link": True, "lane": True, "gate_of": name,
+              "wind": {"i": i, "n": n, "from": r1(sp), "len": r1(total), "ta": [round(v, 3) for v in tp], "tb": [round(v, 3) for v in tq]}}
+        if not world.street_clear(p, q, ends=(qa["id"], qb["id"])):
+            world.problems.append(f"winding link {name} part {i} runs through a square")
+        world.streets.append(st)
+    world.notes.append(f"{name} winds: {total:.0f} m of road, {v_len(v_sub(qa['c'], qb['c'])) - qa['r'] - qb['r']:.0f} m in a straight line")
+
+
 def link_gates(world, region):
     for g in region.get("gates", []):
         ends = []
@@ -579,6 +645,13 @@ def link_gates(world, region):
         ya, yb = yv(ends[0]), yv(ends[1])
         acc = 0.0
         name = f"{g[0]}~{g[1]}"
+        wind = world.hand.get("gate_wind", {}).get(f"{g[0]}|{g[1]}")
+        if wind:
+            if via or any(e[0] != "square" for e in ends):
+                world.problems.append(f"gate_wind {name}: only a gate road between two squares, with no gate_via, can wind")
+                continue
+            link_wind(world, name, ends, wind, ya, yb)
+            continue
         for i in range(len(pts) - 1):
             a = ends[0][1] if i == 0 and ends[0][0] == "square" else pts[i]
             b = ends[1][1] if i == len(pts) - 2 and ends[1][0] == "square" else pts[i + 1]

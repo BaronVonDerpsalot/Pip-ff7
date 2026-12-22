@@ -151,7 +151,7 @@ func _read_street(st: Dictionary, by_square: Dictionary) -> void:
 	var b_pt: Vector2 = b_sq["c"] if not b_sq.is_empty() else _v2(st["b"])
 	var short := String(_short_by_name.get(String(st.get("district", "")), ""))
 	var is_exit := String(st.get("exit_to", "")) != ""
-	streets.append({"id": id, "a": a_pt, "b": b_pt, "district": short, "exit": is_exit})
+	streets.append({"id": id, "a": a_pt, "b": b_pt, "district": short, "exit": is_exit, "bend": st.has("wind") and b_sq.is_empty()})
 	var a_d := String(a_sq.get("district", short))
 	var dest := ""
 	if not b_sq.is_empty():
@@ -161,6 +161,9 @@ func _read_street(st: Dictionary, by_square: Dictionary) -> void:
 	var dir := (b_pt - a_pt).normalized()
 	if is_exit:
 		gates.append({"pos": b_pt - dir * SIGN_OFFSET, "text": String(st.get("gate_name", "")), "district": a_d, "exit": true})
+		return
+	if st.has("wind"):
+		_read_winding(st, a_sq, b_sq)
 		return
 	if dest == "" or dest == a_d:
 		return
@@ -175,6 +178,21 @@ func _read_street(st: Dictionary, by_square: Dictionary) -> void:
 	_add_link(a_d, _name_of(dest))
 	if not b_sq.is_empty():
 		_add_link(dest, _name_of(a_d))
+
+
+## A winding road is many short streets: only the first and the last carry a signpost, at the square each one leaves.
+func _read_winding(st: Dictionary, a_sq: Dictionary, b_sq: Dictionary) -> void:
+	var ends := String(st["gate_of"]).split("~")
+	var from := String(_short_by_name.get(ends[0].get_slice(":", 0), ""))
+	var to := String(_short_by_name.get(ends[1].get_slice(":", 0), ""))
+	if not a_sq.is_empty():
+		_links[String(st["id"])] = {"at_a": _name_of(to)}
+		gates.append({"pos": (a_sq["c"] as Vector2) + _v2(st["wind"]["ta"]) * (float(a_sq["r"]) + SIGN_OFFSET), "text": _name_of(to), "district": from, "exit": false})
+		_add_link(from, _name_of(to))
+	elif not b_sq.is_empty():
+		_links[String(st["id"])] = {"at_b": _name_of(from)}
+		gates.append({"pos": (b_sq["c"] as Vector2) - _v2(st["wind"]["tb"]) * (float(b_sq["r"]) + SIGN_OFFSET), "text": _name_of(from), "district": to, "exit": false})
+		_add_link(to, _name_of(from))
 
 
 ## The district a street leads to when its far end is a point: from its gate name ("South gate: Organ Courtyard (Back
@@ -353,7 +371,7 @@ func _nearest_street(p: Vector2) -> int:
 
 
 ## What the signposts at a street's two ends read, or {} when the street stays in its district.
-## {"at_a": name, "at_b": name, "b_point": bool}
+## {"at_a": name, "at_b": name, "b_point": bool}; an end piece of a winding road has only its own end.
 func link_for_street(id: String) -> Dictionary:
 	return _links.get(id, {})
 
