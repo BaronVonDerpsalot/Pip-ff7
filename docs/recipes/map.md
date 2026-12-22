@@ -17,7 +17,7 @@ What the player gets in the 3D districts (Wickwater and any region built by `dis
   street's id (`Organ Courtyard:f1~Reed Row:c#0`) or its `gate_name`.
 - Words: `lines/map.txt` (one blurb per district short name, plus `@unknown`).
 - Quest markers: `data/districts/<region>_map.json`, per quest and step id, a list of targets. A target is a story npc id
-  placed in the layout, or a square id. `item:<id>` is a thing to find (sparkle; gone once `<id>_found` is set or the
+  placed in the layout, or a square id. `hunt:<id>` is a hidden thing (only its square is marked), `item:<id>` is a thing to find (sparkle; gone once `<id>_found` is set or the
   villager woken). A quest with no entry points at its giver. A not-yet-started quest shows a gold "!" at its giver once the
   story allows it (`StorySpine.allows`) and the quest has a `starts:` check.
 - The dotted trail to the quest to do now: `WorldMapData.route()` over the streets, drawn by the view, fed by `QuestGuide`

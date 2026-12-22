@@ -345,6 +345,9 @@ def dress_square(world, sq, scene, rng, exits_deg, extra, doors=(), dname=""):
             it["at"] = [r1(off[0]), r1(off[1])]
             if "yaw" in it:
                 it["yaw"] = r1(yaw_of(win) + it["yaw"])
+        if "stand" in it:  # where Pip stands to talk, from the thing itself
+            off = local_to_world(it["stand"][0], it["stand"][1], win)
+            it["stand"] = [r1(off[0]), r1(off[1])]
         place.append(it)
     return stalls, used, skipped
 

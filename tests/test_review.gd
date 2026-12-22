@@ -66,3 +66,34 @@ func test_jump_keeps_the_real_run() -> void:
 	ReviewList.on_title()
 	check(SaveGame.folder == REAL, "the real save folder didn't come back")
 	check(GameState.get_flag("real_run_marker") and not GameState.get_flag("tadpoles_asked"), "the real run didn't come back")
+
+
+## Picking an item makes its quest the one the strip, the trail and the marks follow (LPR-07, LPR-08: the post-runner's
+## letter stayed the thing to do whatever was picked).
+func test_jump_follows_the_items_own_quest() -> void:
+	GameState.reset()
+	ReviewList.install(get_tree())
+	ReviewList.current()._keep()
+	var followed := 0
+	var map := WorldMapData.from_file("res://data/districts/wickwater.json")
+	for it in ReviewList.items():
+		var j: Dictionary = it.get("jump", {})
+		var quests := ReviewList._quests_of(j)
+		for q: String in quests:
+			check(not QuestLog.quest(q).is_empty(), "%s is about a quest that doesn't exist: %s" % [it["id"], q])
+		if not j.has("chapter"):
+			continue
+		SaveGame.new_game()
+		ReviewList._set_up(j)
+		QuestLog.refresh(true)
+		if j["chapter"] != "wk_arrive":
+			check(not QuestLog.is_active("owls_letter"), "%s: the letter chase is still under way" % it["id"])
+		if quests.is_empty():
+			continue
+		followed += 1
+		check(QuestNudge.now()["quest"] == quests[0], "%s: the guide follows %s, not %s" % [it["id"], QuestNudge.now()["quest"], quests[0]])
+		var marks := map.quest_markers().filter(func(m: Dictionary) -> bool: return m["quest"] == quests[0])
+		check(not marks.is_empty(), "%s: nothing on the map says where %s goes next" % [it["id"], quests[0]])
+	check(followed >= 5, "only %d items name their quest" % followed)
+	ReviewList.on_title()
+	check(QuestNudge.focus.is_empty(), "the real run still follows a review item's quest")

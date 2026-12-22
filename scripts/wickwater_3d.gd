@@ -1206,14 +1206,13 @@ func _people_probe() -> void:
 		["tadpole_1", "found one before being asked: it still counts"],
 		["her_moistness_bulratha", "Bulratha asks (starts the quest)"],
 		["her_moistness_bulratha", "Bulratha, one found: waiting line"],
-		["tadpole_1", "the same tadpole again: not counted twice"],
 		["tadpole_2", "second tadpole"],
 		["her_moistness_bulratha", "Bulratha, two found: waiting line"],
 		["tadpole_3", "third tadpole"],
 		["her_moistness_bulratha", "Bulratha, all three: the reward"],
 		["her_moistness_bulratha", "Bulratha afterwards"],
 	]
-	var found_want := [1, 1, 1, 1, 2, 2, 3, 3, 3]
+	var found_want := [1, 1, 1, 2, 2, 3, 3, 3]
 	for i in tsteps.size():
 		var tid: String = tsteps[i][0]
 		var okt: bool = await _go_to_npc(tid, where.get(tid, ""))
@@ -1224,13 +1223,19 @@ func _people_probe() -> void:
 		if i == 1:
 			_check(QuestLog.is_active("lost_tadpoles"), "tadpoles: the quest started")
 			_check(QuestLog.is_step_done("lost_tadpoles", "find") == false, "tadpoles: the find step waits for three")
-		if i == 2 or i == 5:
+		if i == 2 or i == 4:
 			_check(tspec[0].begins_with("wk_bulratha_waiting") and not GameState.get_flag("tadpoles_returned"), "tadpoles: too early gets the waiting line, no reward")
-		if i == 6:
+		if tid.begins_with("tadpole"):
+			await get_tree().create_timer(0.6).timeout
+			_check(npc_position(tid).x > 9999.0, "tadpoles: %s has left its hiding place" % tid)
+			_check(_map_hud.followers.count() == found_want[i], "tadpoles: %d bounce along behind Pip (%d)" % [found_want[i], _map_hud.followers.count()])
+		if i == 5:
 			_check(QuestLog.is_step_done("lost_tadpoles", "find"), "tadpoles: three found, the find step is done")
 			_check(not QuestLog.is_done("lost_tadpoles"), "tadpoles: not done until Bulratha is told")
-		if i == 7:
+		if i == 6:
 			_check(tspec[0].begins_with("wk_bulratha_reward"), "tadpoles: all three found plays the reward talk")
+			await get_tree().create_timer(0.6).timeout
+			_check(_map_hud.followers.count() == 0, "tadpoles: they stay with Bulratha")
 	_check(QuestLog.is_done("lost_tadpoles"), "tadpoles: every step done, the quest is done")
 	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the reward item arrived once")
 	_check(GameState.pebbles == pebbles0 + 50, "tadpoles: the reward pebbles arrived once")
@@ -1676,16 +1681,9 @@ func _chain_probe() -> void:
 	await _go_to_npc("post_runner_1", where.get("post_runner_1", "A"))
 	await get_tree().create_timer(0.5).timeout   # Pip walks up to her in play; here he lands beside her
 	await _chain_talk("post_runner_1", where, "wk_runner_dash1")
-	var runner: Node3D = null
-	for n: Dictionary in _active_npcs:
-		if n.get("story", "") == "post_runner_1":
-			runner = n["node"]
-	var ran_from := runner.position
-	await get_tree().create_timer(2.0).timeout
-	_check(runner.visible and runner.position.distance_to(ran_from) > 8.0, "the post-runner runs off when she is done (%.0f m in 2 s)" % runner.position.distance_to(ran_from))
-	await get_tree().create_timer(NpcTurns.RUN_TIME).timeout
-	_check(not runner.visible and _story_npc_near() != "post_runner_1", "and is gone, with nobody left to talk to")
+	await _chase("post_runner_1", "post_runner_2")
 	await _chain_talk("post_runner_2", where, "wk_runner_dash2")
+	await _chase("post_runner_2", "post_runner_3")
 	await _chain_talk("post_runner_3", where, "wk_runner_caught")
 	_check(QuestLog.is_done("owls_letter"), "the letter is read, postscript and all")
 	await _expect_link("wk_tutorial", "lost_tadpoles")
@@ -1780,6 +1778,39 @@ func _far_road_talk() -> String:
 	return "no far road marker here"
 
 
+## Pip runs after the post-runner from `from` to `to`, on the way the map shows: she has to be in the picture the whole way,
+## always ahead of him, and standing at `to` when he gets there.
+func _chase(from: String, to: String) -> void:
+	var data := _map_hud.data
+	var turns := _map_hud.turns
+	var way := data.route(data.story_pos[from], data.story_pos[to])
+	var at: Vector2 = data.story_pos[from]
+	var nearest := 99.0
+	var farthest := 0.0
+	var i := 1
+	var t := 0.0
+	await get_tree().create_timer(0.5).timeout
+	_check(turns.on_the_way(to) != Vector2.INF, "%s runs off when she is done" % from)
+	_check(_story_npc_near() != from, "%s leaves nobody behind to talk to" % from)
+	while turns.on_the_way(to) != Vector2.INF and t < 180.0:
+		await get_tree().process_frame
+		var delta := get_process_delta_time()
+		t += delta
+		if i < way.size():
+			at = at.move_toward(way[i], RUN_SPEED * START_SPEED_SCALE * delta)
+			if at.distance_to(way[i]) < 0.1:
+				i += 1
+		_pip.position = Vector3(at.x, _ground_y(at.x, at.y), at.y)
+		var her := turns.on_the_way(to)
+		if her != Vector2.INF and t > 2.0:
+			nearest = minf(nearest, her.distance_to(at))
+			farthest = maxf(farthest, her.distance_to(at))
+	print("CHASE %s to %s: %.0f s, %.1f to %.1f m ahead" % [from, to, t, nearest, farthest])
+	_check(t < 180.0 and farthest < NpcTurns.LOST * 0.5 and nearest > 3.0, "%s stays in sight and ahead of Pip (%.1f to %.1f m)" % [from, nearest, farthest])
+	await get_tree().create_timer(0.5).timeout
+	_check(npc_position(to).x < 9999.0 and npc_position(to) != Vector3.INF, "she is standing at the end of it (%s)" % to)
+
+
 ## `-- --guide`: the quest marks, strip and trail (QuestGuide) through the tadpole quest: who is marked at each step, and
 ## that the trail runs from Pip to them. With `--shot=<dir>` it also saves a picture of each step. THE-236.
 func _guide_probe() -> void:
@@ -1798,8 +1829,13 @@ func _guide_probe() -> void:
 	await _guide_look("2_giver", await _guide_spot(giver, 13.0), giver, "give")
 	await _guide_look("3_giver_near", await _guide_spot(giver, 2.4), giver, "give")
 	GameState.set_flag("tadpoles_asked")
-	await _guide_look("4_find", await _guide_spot("tadpole_1", 12.0), "tadpole_1", "item")
-	await _guide_look("5_find_near", await _guide_spot("tadpole_1", 2.2), "tadpole_1", "item")
+	var pool: Vector2 = _map_hud.data.story_square["tadpole_1"]["c"]
+	await _guide_look("4_find", pool + (_map_hud.data.story_pos[giver] - pool).normalized() * 26.0, "tadpole_1", "item")
+	_pip.position = Vector3(pool.x, _ground_y(pool.x, pool.y), pool.y)
+	for i in 40:
+		await get_tree().process_frame
+	_check(_map_hud.view.trail.is_empty() and _map_hud.guide._strip_where.text.ends_with("somewhere close"),
+			"5_find_near: in the tadpole's own square the guide leaves the looking to Pip")
 	for i in 3:
 		GameState.set_flag("tadpole_%d_found" % (i + 1))
 	GameState.set_flag("tadpoles_found", 3)
@@ -1869,6 +1905,9 @@ func _guide_look(shot: String, at: Vector2, target: String, kind: String) -> voi
 	_update_stream(true)
 	await _wait_ready(_ids_near(at), 200.0)
 	var to: Vector2 = _map_hud.data.story_pos[target]
+	for m: Dictionary in _map_hud.data.quest_markers():
+		if m["target"] == target:
+			to = m["pos"]   # a hidden thing only gives away its square
 	_cam_yaw = atan2(at.x - to.x, at.y - to.y)
 	_pip.rotation.y = _cam_yaw + PI
 	_map_hud._tick = 0.0

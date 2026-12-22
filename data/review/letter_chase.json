@@ -1,15 +1,17 @@
 {
 	"title": "The letter chase, now down one road",
 	"look": [
-		"Talk to the post-runner on the Bandstand Green, then follow her twice more, down to Reed Row.",
-		"Does she run off nicely, and is it still a chase now it's this short?"
+		"Talk to the post-runner on the Bandstand Green, then chase her twice more, down to Reed Row.",
+		"She should stay in sight and ahead of you the whole way. Is she fun to chase?"
 	],
-	"pr": 458,
+	"pr": PRNUM,
+	"rev": 2,
 	"card": "THE-236",
 	"added": "2026-12-22",
 	"order": 41,
 	"jump": {
 		"chapter": "wk_arrive",
+		"quest": "owls_letter",
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true

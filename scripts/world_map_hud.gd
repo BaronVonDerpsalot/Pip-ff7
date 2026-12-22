@@ -18,6 +18,7 @@ var view: WorldMapView
 var banner: Label
 var guide: QuestGuide
 var turns: NpcTurns
+var followers: QuestFollowers
 var _pip: Node3D
 var _zoom_i := 0
 var _prev := Vector2.INF
@@ -62,6 +63,9 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	turns = NpcTurns.new()
 	add_child(turns)
 	turns.setup(get_parent() as Node3D, pip, data)
+	followers = QuestFollowers.new()
+	get_parent().add_child(followers)
+	followers.setup(get_parent() as Node3D, pip, data)
 	_apply_zoom()
 	_follow(true)
 
@@ -78,6 +82,11 @@ func _process(delta: float) -> void:
 			_announce("Map: %s" % String(data.district(found).get("name", "")), not _first)
 		_first = false
 		view.markers = data.quest_markers()
+		for m: Dictionary in view.markers:   # somebody running to where the quest goes next: point at them
+			var on_way := turns.on_the_way(String(m["target"]))
+			if on_way != Vector2.INF:
+				m["pos"] = on_way
+				m["moving"] = true
 		view.trail = guide.refresh(view.markers, 18.0 + (MINI.y + 10.0 if view.visible else 0.0))
 	if _banner_t > 0.0:
 		_banner_t -= delta

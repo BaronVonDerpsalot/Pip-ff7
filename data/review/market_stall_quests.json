@@ -2,14 +2,16 @@
 	"title": "Two market stall quests: the berries and the flannel",
 	"look": [
 		"Talk to the berry seller, twice. Then the cloth seller, Mistle in the Dumpling Quarter, and the cloth seller again.",
-		"Are the jokes good? Can you tell which stalls to talk to?"
+		"The words are rewritten. Is it clear who everyone is, what they want and where to go next?"
 	],
-	"pr": 424,
+	"pr": PRNUM,
+	"rev": 2,
 	"card": "THE-220",
 	"added": "2026-12-22",
 	"order": 42,
 	"jump": {
 		"chapter": "wk_arrive",
+		"quest": ["taste_for_ripe", "not_a_towel"],
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true

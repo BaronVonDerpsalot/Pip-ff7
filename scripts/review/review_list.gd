@@ -34,6 +34,7 @@ var _was_paused := false
 var _shot: Image
 var _prompt_left := 0.0
 var _hold := 0.0  # seconds before the prompt shows
+var _followed := false  # the item's quest is still under way, so say when it's over
 
 var _window: PanelContainer
 var _list: VBoxContainer
@@ -195,7 +196,9 @@ func jump(it: Dictionary) -> void:
 
 static func _set_up(j: Dictionary) -> void:
 	ViewPrefs.marsh_for_now = j.get("marsh_3d", false)
+	QuestNudge.focus.assign(_quests_of(j))
 	if j.has("chapter"):
+		_finish_earlier(j["chapter"])
 		StorySpine.jump(j["chapter"])
 		for c in StorySpine.chapters():
 			GameState.flags["linked:" + String(c["id"])] = true  # no catch-up talk on arrival
@@ -203,6 +206,53 @@ static func _set_up(j: Dictionary) -> void:
 	for flag: String in flags:
 		GameState.flags[flag] = flags[flag]
 	QuestLog.refresh(true)
+
+
+## The quests an item is about, `jump.quest`: one id or a list, in the order to do them.
+static func _quests_of(j: Dictionary) -> Array:
+	var q: Variant = j.get("quest", [])
+	return q if q is Array else [q]
+
+
+## The chapters before `chapter` as if played: their main quests done, what they set set, and what they had Pip find found.
+## Without it the first chapter's letter stays the thing to do, whichever chapter an item is in.
+static func _finish_earlier(chapter: String) -> void:
+	var targets: Dictionary = {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts/wickwater_map.json"))
+	if parsed is Dictionary:
+		targets = (parsed as Dictionary).get("quests", {})
+	for c in StorySpine.chapters():
+		if c["id"] == chapter:
+			return
+		for chk: String in c["done"]:
+			_pass_check(chk)
+		for q: String in c["main"]:
+			for step: Dictionary in QuestLog.quest(q).get("steps", []):
+				_pass_check(step["check"])
+			for list: Array in (targets.get(q, {}) as Dictionary).values():
+				for t: String in list:
+					if t.begins_with("item:") or t.begins_with("hunt:"):
+						GameState.flags[t.get_slice(":", 1) + "_found"] = true
+			QuestLog.settle(q)
+
+
+## Makes one quest check true. Straight into the run, so nothing toasts.
+static func _pass_check(chk: String) -> void:
+	var p := chk.split(":")
+	match p[0]:
+		"flag":
+			GameState.flags[p[1]] = int(p[2]) if p.size() > 2 else true
+		"woken":
+			_set_woken(p[1])
+		"wake_all":
+			for v in QuestLog.villager_roster():
+				if p[1] == "*" or v["area"] == p[1]:
+					_set_woken(v["npc"])
+
+
+static func _set_woken(npc: String) -> void:
+	var flags: Dictionary = GameState.npcs.get_or_add(npc, {})
+	flags["woken"] = true
 
 
 static func _spot_of_game(game: String) -> Vector2:
@@ -247,6 +297,7 @@ func _restore() -> void:
 	SaveGame.folder = _kept["folder"]
 	SaveGame.last_slot = _kept["slot"]
 	ViewPrefs.marsh_for_now = false
+	QuestNudge.focus.clear()
 	_kept = {}
 
 
@@ -379,6 +430,11 @@ func _show_prompt() -> void:
 	var lines := PackedStringArray([String(item.get("title", ""))])
 	for l: String in item.get("look", []):
 		lines.append(l)
+	_followed = QuestNudge.focus_quest() != ""
+	_prompt_says(lines)
+
+
+func _prompt_says(lines: PackedStringArray) -> void:
 	lines.append("Press V or click the right stick (R3) when you've seen it.")
 	_prompt_text.text = "\n".join(lines)
 	_prompt_left = PROMPT_SECONDS
@@ -458,6 +514,10 @@ func _process(delta: float) -> void:
 			_hold -= delta
 		else:
 			_prompt_left -= delta
+	if shows and _followed and QuestNudge.focus_quest() == "":
+		_followed = false
+		_prompt_says(PackedStringArray([String(item.get("title", "")), "That's the end of this one."]))
+		_hold = 0.0
 	_prompt.visible = shows and _hold <= 0.0 and _prompt_left > 0.0
 	_strip.visible = page == Page.CLOSED and not item.is_empty() and not _prompt.visible and not ScreenChanger.busy and _hold <= 0.0
 	if _strip.visible:

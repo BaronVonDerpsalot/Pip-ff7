@@ -56,8 +56,8 @@ title: A taste for ripe
 from: berry_seller
 area: Lantern Market
 starts: flag:ripe_asked
-about: The berry seller has tasted too many bogberries to tell whether they're ripe. Pip has an honest face and hasn't tasted any.
-step taste | flag:ripe_told | Eat one of the berry seller's bogberries, in the Market Square, and tell them with your face.
+about: The berry seller has tasted so many bogberries that they can't tell if today's are ripe. A ripe one is very sour, and it shows on your face.
+step taste | flag:ripe_told | Go back to the berry seller, in the Market Square, and eat a bogberry.
 done: They're ripe. Pip's ears have mostly come back out.
 
 == not_a_towel
@@ -65,9 +65,9 @@ title: Not a towel
 from: cloth_seller
 area: Lantern Market
 starts: flag:flannel_asked
-about: The cloth seller doesn't do towels. There is a small flannel, though, for a small person whose wings never dry, and it isn't a towel.
-step deliver | flag:flannel_given | Take the flannel to Mistle, by the lamp post in the Dumpling Quarter.
-step tell | flag:flannel_told | Tell the cloth seller, in the Market Square, how it went.
+about: Mistle the fairy's wings are always wet. The cloth seller wants to help but can't be seen handing out towels, so Pip is taking her a flannel.
+step deliver | flag:flannel_given | Take the flannel to Mistle, the tiny fairy by the lamp post in the Dumpling Quarter.
+step tell | flag:flannel_told | Go back to the cloth seller, in the Market Square, and say how it went.
 done: Mistle's wings were dry for one whole breath. Nobody sold anybody a towel.
 
 == treaty
@@ -89,9 +89,9 @@ chapter: wk_tutorial
 from: her_moistness_bulratha
 area: Reed Row
 starts: flag:tadpoles_asked
-about: Owl said to take friends, and Bulratha would remember a favour. Three tadpoles went into the reeds this morning, and she is furious about it. They hum.
-step find | flag:tadpoles_found:3 | Find the three tadpoles in the reeds. Listen for the humming.
-step return | flag:tadpoles_returned | Tell Bulratha, on her doorstep, that they are safe.
+about: Owl said to take friends, and Bulratha would remember a favour. Her three tadpoles went off to hide this morning, and she is furious about it. They hum.
+step find | flag:tadpoles_found:3 | Find the three tadpoles hiding round Reed Row, behind hedges and off in the trees. Listen for the humming.
+step return | flag:tadpoles_returned | Lead the tadpoles back to Bulratha, on her doorstep.
 done: Pip is an Honorary Frog. It is only a title.
 
 == teeterlow_bunting
@@ -192,6 +192,7 @@ done: Wickwater is behind them, and still in tune.
 title: The light in the bluebells
 kind: side
 chapter: wk_tutorial
+from: bluebell_wisp_1
 area: Bandstand Green
 starts: flag:bluebell_wisp_1_found
 about: A small light drifted out of nowhere and wants Pip to follow. It only comes out by day.

@@ -10,6 +10,7 @@ extends RefCounted
 
 const LINES := "res://lines/map.txt"
 const SIGN_OFFSET := 5.5
+const HUNT_MARGIN := 6.0   ## a hidden thing may be this far outside its square, off in the trees
 
 var title := ""
 ## {short, name, blurb, centre: Vector2, rect: Rect2, links: Array[String] (names of the districts it opens onto)}
@@ -24,11 +25,16 @@ var gates: Array[Dictionary] = []
 var places: Array[Dictionary] = []
 ## Story npc id -> where it stands (world x, z).
 var story_pos: Dictionary = {}
+## Story npc id -> the square it belongs to, and its placement as written in the layout.
+var story_square: Dictionary = {}
+var story_place: Dictionary = {}
 ## Story npc id -> how tall it stands in metres, 0 for a sign or a thing.
 var story_h: Dictionary = {}
 ## Story npcs the builder finds a spot for (a stall's keeper): their square's middle until they are built, then QuestGuide
 ## fills in where they stand.
 var story_loose: Dictionary = {}
+## Story npc id -> the `when` checks of its placements, for those the story brings in and takes away: any one passing will do.
+var story_when: Dictionary = {}
 var bounds := Rect2()
 var unknown_blurb := ""
 
@@ -77,6 +83,9 @@ func _build(layout: Dictionary) -> void:
 		by_square[sq["id"]] = sq
 		for it: Dictionary in s.get("place", []):
 			_read_place(it, c, String(sq["district"]))
+			if it.has("story"):
+				story_square[String(it["story"])] = sq
+				story_place[String(it["story"])] = it
 		for k: String in s.get("story_stalls", {}):
 			var keeper := String(s["story_stalls"][k])
 			story_pos[keeper] = c
@@ -119,6 +128,8 @@ func _read_place(it: Dictionary, c: Vector2, short: String) -> void:
 	var at := c + (_v2(it["at"]) if it.has("at") else Vector2.ZERO)
 	if it.has("story"):
 		story_pos[String(it["story"])] = at
+		if it.has("when"):
+			(story_when.get_or_add(String(it["story"]), []) as Array).append(String(it["when"]))
 		if String(it.get("t", "")) in ["creature", "kit"]:
 			story_h[String(it["story"])] = float(it.get("h", 1.2))
 	var kind := String(it.get("t", ""))
@@ -398,7 +409,7 @@ func quest_markers() -> Array[Dictionary]:
 			continue
 		if status == QuestLog.Status.NOT_STARTED:
 			var giver := String(q.get("from", ""))
-			if giver != "" and String(q.get("starts", "")) != "" and story_pos.has(giver) and StorySpine.allows(q):
+			if giver != "" and String(q.get("starts", "")) != "" and story_pos.has(giver) and is_out(giver) and StorySpine.allows(q):
 				out.append(_marker(giver, story_pos[giver], "give", id, "New: %s" % String(q["title"])))
 			elif StorySpine.allows(q) and StorySpine.kind_of(q) == "main":
 				# a main quest a cutscene starts: its "start" targets say where that is
@@ -419,20 +430,35 @@ func quest_markers() -> Array[Dictionary]:
 			continue
 		for raw in list:
 			var t := String(raw)
-			var item := t.begins_with("item:")
-			t = t.trim_prefix("item:")
-			if item and _found(t):
+			var hunt := t.begins_with("hunt:")   # hidden: only the square it is in is given away
+			var item := hunt or t.begins_with("item:")
+			t = t.trim_prefix("item:").trim_prefix("hunt:")
+			if (item and _found(t)) or not is_out(t):
 				continue
 			var pos: Variant = _target_pos(t)
 			if pos == null:
 				continue
-			out.append(_marker(t, pos, "item" if item else "step", id, String(step["text"])))
+			var m := _marker(t, pos, "item" if item else "step", id, String(step["text"]))
+			if hunt and story_square.has(t):
+				m["pos"] = story_square[t]["c"]
+				m["hunt"] = float(story_square[t]["r"]) + HUNT_MARGIN
+			out.append(m)
 	return out
 
 
 ## `target` is the story npc id or square id it points at; `h` is that person's height, 0 for a thing or a place.
 func _marker(target: String, pos: Vector2, kind: String, quest: String, text: String) -> Dictionary:
 	return {"target": target, "h": float(story_h.get(target, 0.0)), "pos": pos, "kind": kind, "quest": quest, "text": text, "district": district_at(pos)}
+
+
+## Whether a story npc is there at all just now (its placement's `when`).
+func is_out(id: String) -> bool:
+	if not story_when.has(id):
+		return true
+	for when: String in story_when[id]:
+		if Array(when.split("+", false)).all(func(chk: String) -> bool: return QuestLog.passes(chk.strip_edges())):
+			return true
+	return false
 
 
 func _found(id: String) -> bool:
