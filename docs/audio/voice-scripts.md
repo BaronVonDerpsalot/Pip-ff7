@@ -1,4 +1,6 @@
 # Voice recording scripts (Sims-style babble)
+To record anything new for the game, use the voice studio (`docs/recipes/voice-studio.md`). What follows is the older
+babble plan.
 
 The user records these in his own voice. Later, a tool chops the takes into syllables and plays them back pitched and shifted per character, so nobody ever hears the words. The words only exist to make the lines easy to read and easy to act. Get the feeling right and let the sentences do the phonetics.
 

@@ -31,6 +31,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | have a bot play the story through, or check a place can be walked to | `playthrough-bot.md` |
+| ask the user to record something, or use one of their recordings | `voice-studio.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | send Christine new content after she has the game | `updates.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |

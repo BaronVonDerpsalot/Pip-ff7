@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pip voice studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#17140f;--panel:#221d16;--ink:#f3ede2;--dim:#a99c86;--gold:#e8c47c;--rec:#e0523f;--ok:#7fbf7a;--line:#3a3226}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:1fr 340px;height:100vh}
+main{display:flex;flex-direction:column;gap:16px;padding:22px 40px;overflow:auto}
+aside{background:var(--panel);overflow:auto;border-left:1px solid var(--line)}
+button,select,input{font:inherit;color:var(--ink);background:var(--line);border:0;border-radius:6px;padding:8px 13px}
+button{cursor:pointer}button:hover{background:#4a4030}
+button.big{background:var(--gold);color:#221d16;font-weight:700;font-size:20px;padding:12px 26px}
+button.big.on{background:var(--rec);color:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dim{color:var(--dim)}
+.part{color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-size:14px}
+#say{font-size:clamp(34px,5vw,70px);font-weight:700;line-height:1.1;min-height:1.2em}
+#how{font-size:22px;color:var(--dim)}
+#meter{height:12px;background:#333;border-radius:6px;overflow:hidden;width:420px;max-width:100%}
+#meter div{height:100%;width:0;background:var(--ok)}#meter div.hot{background:var(--rec)}
+.take{display:flex;gap:8px;align-items:center}
+.take span{min-width:90px}.take .starred{color:var(--gold)}
+aside h3{margin:16px 14px 4px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--gold);display:flex;justify-content:space-between;gap:8px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:4px 14px;font-size:14px;color:var(--dim);cursor:pointer}
+.item.cur{background:var(--line);color:var(--ink)}.item.done{color:var(--ok)}
+.keys b{background:var(--line);padding:1px 7px;border-radius:4px}
+#err{color:var(--rec)}
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><select id="mics" aria-label="Microphone"></select><button id="mic">Start mic</button><div id="meter"><div id="lvl"></div></div></div>
+  <div id="err"></div>
+  <div class="row"><span class="part" id="part"></span><span class="dim" id="progress"></span></div>
+  <div class="dim" id="why"></div>
+  <div id="say"></div>
+  <div id="how"></div>
+  <div class="row"><button class="big" id="rec">Record (Space)</button><button id="prev">←</button><button id="next">→</button><button id="todo">Next unrecorded (Enter)</button></div>
+  <div id="state" class="dim"></div>
+  <div id="takes"></div>
+  <div class="row"><input id="note" style="flex:1" placeholder="Note about this line (Enter saves)"></div>
+  <div class="row"><input id="own" style="flex:1" placeholder="Add a line of your own"><button id="add">Add</button></div>
+  <div class="dim keys"><b>Space</b> record / stop &nbsp; <b>←</b> <b>→</b> move &nbsp; <b>P</b> play last take &nbsp; <b>Enter</b> next unrecorded</div>
+  <div class="dim" id="folder"></div>
+</main>
+<aside id="list"></aside>
+<script>
+const $ = id => document.getElementById(id);
+let data, lines = [], at = 0, ctx = null, stream = null, chunks = null, busy = false, player = new Audio();
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const count = l => (data.takes[l.id] || []).length;
+const done = l => count(l) >= l.takes;
+
+async function post(path, params, body) {
+  const r = await fetch(path + "?" + new URLSearchParams(params), { method: "POST", headers: { "X-Pip-Studio": "1" }, body });
+  if (!r.ok) throw new Error((await r.json()).error);
+  return r.json();
+}
+async function load() {
+  const keep = lines[at] && lines[at].id;
+  data = await (await fetch("/api/all")).json();
+  const parts = data.parts.concat(data.custom.length ? [{ id: "own", name: "Your own lines", why: "Added by you.", lines: data.custom }] : []);
+  lines = parts.flatMap(p => p.lines.map(l => Object.assign(l, { part: p })));
+  at = keep ? Math.max(0, lines.findIndex(l => l.id === keep)) : Math.max(0, lines.findIndex(l => !done(l)));
+  $("folder").textContent = "Saved to " + data.folder;
+  render();
+}
+function go(i) { if (chunks || busy) return; at = (i + lines.length) % lines.length; $("state").textContent = ""; render(); }
+function nextTodo() { for (let k = 1; k <= lines.length; k++) { const i = (at + k) % lines.length; if (!done(lines[i])) return go(i); } }
+function play(file) { player.pause(); player = new Audio("/take?" + new URLSearchParams({ line: lines[at].id, file })); player.play(); }
+
+function render() {
+  const l = lines[at], mine = data.takes[l.id] || [];
+  $("part").textContent = l.part.name; $("why").textContent = l.part.why;
+  $("say").textContent = l.say; $("how").textContent = l.how;
+  $("progress").textContent = `${lines.filter(done).length} of ${lines.length} lines done · this one: ${mine.length} of ${l.takes} takes`;
+  $("note").value = data.notes[l.id] || "";
+  const box = $("takes"); box.replaceChildren();
+  for (const f of mine) {
+    const star = data.stars[l.id] === f, row = el("div", undefined, "row take");
+    row.append(el("span", (star ? "★ " : "") + "Take " + Number(f.split("__")[1].split(".")[0]), star ? "starred" : ""));
+    const b = (label, fn) => { const x = el("button", label); x.onclick = () => { x.blur(); fn(); }; row.append(x); };
+    b("Play", () => play(f));
+    b(star ? "Unstar" : "Star", async () => { await post("/api/star", { line: l.id, file: f }); await load(); });
+    b("Bin", async () => { await post("/api/bin", { line: l.id, file: f }); await load(); });
+    box.append(row);
+  }
+  const list = $("list"); list.replaceChildren(); let last = null;
+  lines.forEach((x, i) => {
+    if (x.part !== last) { last = x.part; const h = el("h3"); h.append(el("span", last.name), el("span", `${last.lines.filter(done).length}/${last.lines.length}`)); list.append(h); }
+    const d = el("div", undefined, "item" + (done(x) ? " done" : "") + (i === at ? " cur" : ""));
+    d.append(el("span", x.say), el("span", `${count(x)}/${x.takes}`)); d.onclick = () => go(i); list.append(d);
+    if (i === at) d.scrollIntoView({ block: "nearest" });
+  });
+}
+
+async function startMic() {
+  $("err").textContent = "";
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (ctx) await ctx.close();
+  ctx = null;
+  const want = $("mics").value || localStorage.getItem("pipMic") || "";
+  const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+  if (want) audio.deviceId = { ideal: want };
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio }); }
+  catch (e) { $("err").textContent = "No microphone: " + e.message; return false; }
+  const used = stream.getAudioTracks()[0].getSettings().deviceId;
+  const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  $("mics").replaceChildren(...devices.map(d => { const o = el("option", d.label || "Microphone"); o.value = d.deviceId; o.selected = d.deviceId === used; return o; }));
+  ctx = new AudioContext();
+  const node = ctx.createScriptProcessor(2048, 1, 1);
+  node.onaudioprocess = e => {
+    const x = e.inputBuffer.getChannelData(0); let peak = 0;
+    for (const v of x) peak = Math.max(peak, Math.abs(v));
+    $("lvl").style.width = Math.min(100, peak * 100) + "%"; $("lvl").className = peak > 0.95 ? "hot" : "";
+    if (chunks) chunks.push(new Float32Array(x));
+  };
+  ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination);
+  $("mic").textContent = "Mic on";
+  return true;
+}
+// 24-bit mono WAV at the mic's own rate
+function wav(f, sr) {
+  const v = new DataView(new ArrayBuffer(44 + f.length * 3));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + f.length * 3, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 3, true); v.setUint16(32, 3, true); v.setUint16(34, 24, true); w(36, "data"); v.setUint32(40, f.length * 3, true);
+  for (let i = 0; i < f.length; i++) { const s = Math.round(Math.max(-1, Math.min(1, f[i])) * 0x7fffff);
+    v.setUint8(44 + i * 3, s & 255); v.setUint8(45 + i * 3, (s >> 8) & 255); v.setUint8(46 + i * 3, (s >> 16) & 255); }
+  return new Blob([v], { type: "audio/wav" });
+}
+async function toggle() {
+  if (busy) return;
+  if (!chunks) {
+    if (!ctx && !(await startMic())) return;
+    player.pause(); chunks = [];
+    $("rec").classList.add("on"); $("rec").textContent = "Stop (Space)"; $("state").textContent = "Recording…";
+    return;
+  }
+  busy = true;
+  const got = chunks, rate = ctx.sampleRate, line = lines[at]; chunks = null;
+  $("rec").classList.remove("on"); $("rec").textContent = "Record (Space)";
+  let pcm = new Float32Array(got.reduce((a, b) => a + b.length, 0)), o = 0;
+  for (const b of got) { pcm.set(b, o); o += b.length; }
+  const cut = Math.floor(rate * 0.1);   // drop the key clicks at each end
+  if (pcm.length > 4 * cut) pcm = pcm.slice(cut / 2, pcm.length - cut);
+  let peak = 0; for (const v of pcm) peak = Math.max(peak, Math.abs(v));
+  try {
+    const r = await post("/api/take", { line: line.id }, wav(pcm, rate));
+    await load();
+    $("state").textContent = `Saved ${r.file}` + (peak > 0.98 ? ". It clipped: back off the mic or turn it down." : peak < 0.03 ? ". That was nearly silent: check the mic." : "");
+  } catch (e) { $("err").textContent = "NOT SAVED: " + e.message + ". Is the studio window still open?"; }
+  busy = false;
+}
+$("rec").onclick = () => { $("rec").blur(); toggle(); };
+$("mic").onclick = () => { $("mic").blur(); startMic(); };
+$("mics").onchange = () => { localStorage.setItem("pipMic", $("mics").value); $("mics").blur(); startMic(); };
+$("prev").onclick = () => { $("prev").blur(); go(at - 1); };
+$("next").onclick = () => { $("next").blur(); go(at + 1); };
+$("todo").onclick = () => { $("todo").blur(); nextTodo(); };
+$("note").onkeydown = async e => { if (e.key === "Enter") { e.stopPropagation(); await post("/api/note", { line: lines[at].id }, $("note").value); $("note").blur(); await load(); } };
+$("add").onclick = async () => { const say = $("own").value.trim(); if (!say) return; await post("/api/custom", {}, say); $("own").value = ""; await load(); go(lines.length - 1); };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.code === "Space") { e.preventDefault(); if (!e.repeat) toggle(); }
+  else if (e.key === "ArrowLeft") go(at - 1);
+  else if (e.key === "ArrowRight") go(at + 1);
+  else if (e.key === "Enter") { e.preventDefault(); nextTodo(); }
+  else if (e.key === "p" || e.key === "P") { const t = data.takes[lines[at].id]; if (t) play(t[t.length - 1]); }
+});
+load().catch(e => $("err").textContent = "Couldn't load: " + e.message);
+</script>
+</body>
+</html>
