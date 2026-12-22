@@ -9,6 +9,8 @@ Know what's in flight before doing anything, without the user pasting anything a
 
 In a claude.ai Project with no shell, follow these steps by hand with the GitHub and Linear tools you have.
 
+**Review verdicts:** if the PC folder is reachable, read `Pip FF7/review-results/results.md` and act on it (`docs/recipes/review-list.md`).
+
 ## 1. Run the script
 `python3 tools/status/inflight.py` from the repo root (pull first). It prints open PRs with their kind (docs-only, tools-only, game, high-stakes), stacks, age and handover files; recent DECISIONS lines; the instructions version in `planning.md`; RunPod state; and Linear if the script can reach it. Read its output, not raw API calls.
 

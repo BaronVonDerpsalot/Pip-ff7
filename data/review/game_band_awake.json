@@ -1,0 +1,19 @@
+{
+	"title": "Minigame: Keep the band awake",
+	"look": [
+		"Does the crowd feel worth winning over?",
+		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+	],
+	"pr": 428,
+	"card": "THE-262",
+	"added": "2026-12-22",
+	"order": 220,
+	"jump": {
+		"game": "band_awake",
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		}
+	}
+}
