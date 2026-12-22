@@ -61,6 +61,8 @@ func _until(done: Callable, limit := 120.0, mash := true) -> bool:
 	while t < limit and not done.call():
 		if mash and DialogueBox.is_open(get_tree()):
 			await _press("talk")
+		elif mash and _asked_for_a_fart():
+			await _press("fart", 0.05)
 		await get_tree().physics_frame
 		t += 1.0 / 30.0
 	return done.call()
@@ -162,6 +164,8 @@ func _case_menu_mid() -> void:
 		while t < 150.0 and not _played(i):
 			if DialogueBox.is_open(get_tree()):
 				await _press("talk")
+			elif opened >= 6 and _asked_for_a_fart():
+				await _press("fart", 0.05)
 			elif Cutscene.running and opened < 6 and PauseMenu.can_open():
 				await _press("menu")
 				await _wait(0.3)
