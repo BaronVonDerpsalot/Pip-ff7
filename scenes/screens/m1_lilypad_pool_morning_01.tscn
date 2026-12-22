@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_5.png" id="auto_reeds_5"]
 [ext_resource type="Texture2D" path="res://assets/screens/m1_lilypad_pool_morning_01/auto/m1_lilypad_pool_morning_01_reeds_6.png" id="auto_reeds_6"]
 
+[ext_resource type="Texture2D" path="res://assets/props/story/frog_log.png" id="frog_log"]
 [sub_resource type="Resource" id="drum"]
 script = ExtResource("kit_prop")
 prop = "log_drum"
@@ -53,8 +54,14 @@ y_sort_enabled = true
 [node name="Pip" parent="World" instance=ExtResource("4_pip")]
 position = Vector2(612, 941)
 
+[node name="FrogLog" type="Sprite2D" parent="World"]
+position = Vector2(1262, 806)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("frog_log")
+offset = Vector2(0, -20)
+
 [node name="FrogDrummer" parent="World" instance=ExtResource("creature_scene")]
-position = Vector2(1262, 832)
+position = Vector2(1262, 808)
 height_factor = 0.95
 conversation = "frog_hypnotised"
 conversation_waking = "frog_wakes"

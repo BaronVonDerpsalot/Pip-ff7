@@ -10,7 +10,9 @@ const MAP := "res://lines/prologue_map.txt"
 const FLAG := "prologue"
 ## Mistle's glow, and her own shade while it is out.
 const MISTLE_LIGHT := Color(1.0, 0.97, 0.72, 0.85)
-const MISTLE_OUT := Color(0.5, 0.52, 0.62)
+const MISTLE_OUT := Color(0.92, 0.97, 1.05)
+## Out isn't quite out: an ember of glow is left, so she never sinks into the dark water behind her.
+const MISTLE_EMBER := 0.42
 
 static var _order: Array[String] = []
 static var _where := {}
@@ -186,24 +188,11 @@ static func _play(screen: Screen, id: String, file: String) -> void:
 
 ## An on-screen prompt (the line `id`, with {action} as the button or key) until the frog drummer is woken.
 static func _hint(screen: Screen, id: String) -> void:
-	var lines := DialogueBox.load_conversation(id, LINES)
-	if lines.is_empty() or GameState.get_npc_flag("frog_drummer", "woken"):
+	if GameState.get_npc_flag("frog_drummer", "woken"):
 		return
-	var text: String = lines[0].text
-	var pad := not Input.get_connected_joypads().is_empty()
-	for action: StringName in [&"fart", &"talk"]:
-		text = text.replace("{%s}" % action, GameSettings.binding_name(action, pad).get_slice(" / ", 0))
-	var layer := CanvasLayer.new()
-	layer.name = "Hint"
-	layer.layer = 40  # under the dialogue box
-	var label := UIStyle.label(text, 40, "text")
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 14)
-	label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	label.offset_top = 56.0
-	layer.add_child(label)
-	screen.add_child(layer)
+	var layer := Cutscene.prompt(screen, id, LINES)
+	if layer == null:
+		return
 	while is_instance_valid(screen) and screen.is_inside_tree() and not GameState.get_npc_flag("frog_drummer", "woken"):
 		layer.visible = not DialogueBox.is_open(screen.get_tree())
 		await screen.get_tree().process_frame
@@ -231,7 +220,7 @@ static func _mistle_light(screen: Screen) -> void:
 	mistle.get_parent().add_child(glow)
 	while is_instance_valid(mistle) and not GameState.get_npc_flag("frog_drummer", "woken"):
 		var lit := glow.modulate.a < 0.5
-		glow.modulate.a = MISTLE_LIGHT.a if lit else 0.0
+		glow.modulate.a = MISTLE_LIGHT.a if lit else MISTLE_EMBER
 		mistle.modulate = Color.WHITE if lit else MISTLE_OUT
 		await screen.get_tree().create_timer(randf_range(0.3, 0.9) if lit else randf_range(0.2, 0.6)).timeout
 	if is_instance_valid(mistle):

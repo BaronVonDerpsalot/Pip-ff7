@@ -19,16 +19,20 @@ func _exit_tree() -> void:
 	GameState.reset()
 
 
-func _press_talk() -> void:
+func _press(action: StringName) -> void:
 	var ev := InputEventAction.new()
-	ev.action = &"talk"
+	ev.action = action
 	ev.pressed = true
 	Input.parse_input_event(ev)
 	await frames(1)
 	ev = InputEventAction.new()
-	ev.action = &"talk"
+	ev.action = action
 	ev.pressed = false
 	Input.parse_input_event(ev)
+
+
+## How many times a scene has been seen waiting for the fart button.
+var asked := 0
 
 
 ## Presses talk while a box is open, until `done` says so or `limit` frames pass. Returns whether it finished.
@@ -41,7 +45,10 @@ func _mash_until(done: Callable, limit := 1500) -> bool:
 		if done.call():
 			return true
 		if DialogueBox.is_open(get_tree()) and i % 6 == 0:
-			await _press_talk()
+			await _press(&"talk")
+		elif i % 6 == 0 and get_children().any(func(c: Node) -> bool: return c is Screen and (c as Screen).pip.rooted):
+			asked += 1
+			await _press(&"fart")  # "Do the thing": the scene waits for the player's own fart
 		else:
 			await frames(1)
 	return done.call()
@@ -86,7 +93,10 @@ func test_pool_order() -> void:
 	pool.pip.fart()
 	ok = await _mash_until(_drummer_woken, 600)
 	check(ok, "a fart beside the drummer didn't wake him")
+	asked = 0
 	ok = await _mash_until(_light_spread, 3000)
+	check(asked > 0, "Firefly's scene never waited for the player's fart")
+	check(not pool.pip.rooted and not pool.pip.scripted, "Pip is still held after Firefly's scene")
 	check(ok, "Firefly's scenes never played after the wake (arrived=%s, spread=%s)" % [
 		Prologue.done("pr_firefly_arrives"), Prologue.done("pr_spread_the_light")])
 	check(GameState.get_flag(FireflyFollower.FLAG), "Firefly didn't join")
