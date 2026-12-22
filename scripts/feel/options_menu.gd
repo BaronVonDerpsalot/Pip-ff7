@@ -221,6 +221,10 @@ func _main_rows() -> Array[Dictionary]:
 	]
 	if GameSettings.has_window():
 		rows.append(_toggle("Full screen", "full_screen", "Fill the whole screen, or play in a window."))
+	rows.append({"name": "Tilt-shift blur", "kind": "switch",
+			"hint": "Softens the top and bottom of the 3D picture, like a model village. Turn it off if the game runs slowly.",
+			"read": ViewPrefs.tilt_shift,
+			"write": ViewPrefs.set_tilt_shift})
 	rows.append({"name": "Simple graphics", "kind": "switch",
 			"hint": "Turn this on if the game runs slowly. Colours change a little. It starts the next time the game does.",
 			"read": RendererRelaunch.simple_chosen,
@@ -229,6 +233,7 @@ func _main_rows() -> Array[Dictionary]:
 			"sure": "Every option and control goes back as it was. Press again to do it.",
 			"press": func() -> void:
 				GameSettings.reset_all()
+				ViewPrefs.set_tilt_shift(true)
 				_refresh()
 				_info.text = "Done. Everything is back as it was."})
 	rows.append({"name": "Credits", "kind": "button", "hint": "Roll the credits, then come back here.",

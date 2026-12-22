@@ -737,6 +737,9 @@ func _look3d_rows() -> Array[Dictionary]:
 	rows.append(_pick("Camera distance", "How far behind Pip the camera sits (Close, Normal, Far, Very far). Kept for next time. Far shows more of the town, so it costs a little frame rate.", ViewPrefs.DIST_NAMES,
 			func() -> int: return ViewPrefs.camera_distance_index(),
 			func(i: int) -> void: ViewPrefs.set_camera_distance(i)))
+	rows.append(_toggle("Tilt-shift", "Sharp round Pip, soft towards the top and bottom. Kept for next time; also in Options. The Low quality tier has none.",
+			func() -> bool: return ViewPrefs.tilt_shift(),
+			func(v: bool) -> void: ViewPrefs.set_tilt_shift(v)))
 	rows.append(_slider("House and prop outline thickness", "The ink line round houses, stalls and props, as a multiple of how they were built (1 is the old strength; 0 hides it). Kept for next time. NPCs have their own page.",
 			func() -> float: return ViewPrefs.outline_width(),
 			func(v: float) -> void: ViewPrefs.set_outline(v, ViewPrefs.outline_strength()), 0.0, 3.0, 0.05))
