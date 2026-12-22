@@ -449,10 +449,13 @@ func _wickwater() -> void:
 			_check(ok, "%s %s%s" % [step[0], step[1], "" if ok or String(step[2]) == "" else ": %s isn't so" % step[2]])
 			if _scene() == null or _scene().scene_file_path != WICKWATER:
 				break
-	_check(await _wait_scene("res://scenes/end_card.tscn", 20.0), "the far road ends on the end card")
-	await _wait(25.0)
-	await _press("talk")
-	_check(await _wait_scene("res://scenes/credits.tscn", 20.0), "Talk on the end card rolls the credits")
+	_check(await _wait_scene(Release.ENDING, 20.0), "the far road ends on the ending")
+	for i in 200:
+		if _scene() == null or _scene().scene_file_path != Release.ENDING:
+			break
+		await _press("talk")
+		await _wait(1.5)
+	_check(await _wait_scene("res://scenes/title_screen.tscn", 20.0), "Talk goes through the ending to the title")
 
 
 ## What a player does in each chapter: [verb, target, the check that must hold afterwards].

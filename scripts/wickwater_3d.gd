@@ -1522,6 +1522,7 @@ func _people_probe() -> void:
 		await _story_click()
 		rt += 0.25
 	_check(_race_show == null, "race: the gates and rivals are let go")
+	_check(not district_music.held, "race: the district has its music back")
 	_check(_barrow == null and _pip.get_node_or_null("Barrow") == null and _pip_anim.current_animation == "pip_idle" and is_equal_approx(_pip_anim.speed_scale, 1.0),
 			"race: the barrow is gone after it, and his own idle is back (%s)" % _pip_anim.current_animation)
 	_check(GameState.pebbles == race_peb0 + 40 and QuestLog.is_done("barrow_race"), "race: forty pebbles, quest done")
@@ -1596,6 +1597,14 @@ func _people_probe() -> void:
 	for b: Array in bins:
 		var ok4: bool = await _go_to_npc(b[0], b[1])
 		_check(ok4, "bin %s is built in %s" % [b[0], b[1]])
+		# a villager out walking can be stopped on the spot, with Pip in their way: let them pass, then come back
+		for again in 3:
+			if not ok4 or _story_npc_near() == b[0]:
+				break
+			var bc: Vector2 = squares[b[1]]["c"]
+			_pip.position = Vector3(bc.x, _ground_y(bc.x, bc.y), bc.y)
+			await get_tree().create_timer(12.0).timeout
+			ok4 = await _go_to_npc(b[0], b[1])
 		if ok4:
 			_check(_free(Vector2(_pip.position.x, _pip.position.z)), "bin %s: the talking spot is clear" % b[0])
 			_check(_story_npc_near() == b[0], "bin %s: Talk from its spot searches this bin, not something else nearby (%s)" % [b[0], _story_npc_near()])

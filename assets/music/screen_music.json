@@ -10,7 +10,10 @@
 		"baths": "res://local_music/tracks/baths/track.json",
 		"exit": "res://local_music/tracks/exit/track.json",
 		"credits": "res://local_music/tracks/credits/track.json",
-		"band": "res://local_music/tracks/band/track.json"
+		"band": "res://local_music/tracks/band/track.json",
+		"festival": "res://local_music/tracks/festival/track.json",
+		"murk": "res://local_music/tracks/murk/track.json",
+		"race": "res://local_music/tracks/race/track.json"
 	},
 	"districts": {
 		"Organ Courtyard": "organ",

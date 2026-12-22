@@ -15,6 +15,8 @@ const FILE := "res://release.json"
 const CHRISTMAS := "christmas"
 const GIFT := "gift"
 const END_CARD := "res://scenes/end_card.tscn"
+## What the end card becomes once Wickwater's finale is over (docs/recipes/ending.md).
+const ENDING := "res://scenes/ending.tscn"
 ## Screen id prefix -> region. The route screens (r12_, r23_) belong to the region they lead into.
 const REGION_OF := {
 	"m1_": "prologue",
@@ -120,6 +122,11 @@ static func blocked(path: String) -> bool:
 		return false
 	var setting: Variant = (_data.get("regions", {}) as Dictionary).get(region, false)
 	return setting is Array and not path.get_file().get_basename() in (setting as Array)
+
+
+## `path`, or the ending instead of the end card once Wickwater's finale is over.
+static func or_ending(path: String) -> String:
+	return ENDING if path == END_CARD and GameState.get_flag("wickwater_done") == true else path
 
 
 ## The name shown on the end card for the region that was shut ("Wickwater").

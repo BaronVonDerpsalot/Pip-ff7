@@ -10,7 +10,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
-| change the ending, the album or the credits roll, or hook the ending up | `ending.md` |
+| change the ending, the album or the credits roll, or where it plays | `ending.md` |
 | add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
