@@ -121,7 +121,7 @@ pip: (whispering) Nobody say hello.
 == ph_h1q4_tune_band
 fennick_glissade: We can't play like this. The pipes need a reed, the fiddle needs a string, the drum needs a skin.
 pip: I'll find them.
-(A reed from the reed bed. A string from a squirrel's nest. A skin from the drying frames.)
+(A reed from the reed bed. A string from a stall in Lantern Row. A skin from the drying frames.)
 (Pip turns each peg until the pitch slides into tune. A chime. The lights steady.)
 fennick_glissade: Listen to that! In time at last!
 
