@@ -5,7 +5,7 @@ extends RefCounted
 ## a pick from models we already load, or one shared material. Lantern Market is the reference look (nothing changed).
 ## The words behind each row are in docs/plans/district-looks.md.
 
-## Indices into district_3d.gd's HOUSES: 0 single, 1 shop, 2 inn, 3 stilt, 4 Tiny Treats house_a, 5 house_b, 6 shop, 7 reed hut (Reed Row).
+## Indices into district_3d.gd's HOUSES: 0 single, 1 shop, 2 inn, 3 stilt, 4 Tiny Treats house_a, 5 house_b, 6 shop, 7 reed hut, 8 lily house, 9 toad cottage, 10 barrow shed.
 const DEFAULT := {
 	"houses": [0, 1, 2, 3, 4, 5, 6],
 	"house_tint": Color(1.0, 0.97, 0.92),
@@ -40,7 +40,7 @@ const TABLE := {
 	"Lantern Market": {},
 	# Boardwalks over the pond: low, damp and green. Stilt houses, teal walls, grey-green planks and silty ground.
 	"Reed Row": {
-		"houses": [7, 3, 7, 0, 7, 3, 7],
+		"houses": [7, 3, 7, 0, 7, 9, 7, 3, 8, 7],
 		"house_tint": Color(0.84, 1.0, 0.96),
 		"kit_pals": [[Color("4a9a8a"), Color("5a7a6a"), Color("3a5a4c")], [Color("6aa08a"), Color("7a8a62"), Color("55663f")], [Color("3f8f78"), Color("5a7a6a"), Color("3a5a4c")]],
 		"dirt": [Color("a89870"), Color("867a52")],
@@ -55,7 +55,7 @@ const TABLE := {
 	},
 	# A summer park: bright pastels, paler floors, big round trees, pink and yellow bunting.
 	"Bandstand Green": {
-		"houses": [4, 5, 0, 4, 5, 1],
+		"houses": [4, 5, 10, 0, 4, 5, 10, 1],
 		"house_tint": Color(1.08, 1.0, 1.0),
 		"kit_pals": [[Color("e8c0b0"), Color("c9743e"), Color("9a5530")], [Color("f0dca0"), Color("d9805a"), Color("a85a3a")], [Color("c8dcb4"), Color("c9743e"), Color("9a5530")]],
 		"dirt": [Color("d6b684"), Color("bf9a68")],
@@ -70,7 +70,7 @@ const TABLE := {
 	},
 	# Officialdom up the hill: cool slate floor, cream and grey plaster, few house kinds, navy and white flags.
 	"Committee Hall": {
-		"houses": [2, 2, 1, 6],
+		"houses": [2, 10, 2, 1, 6],
 		"house_tint": Color(0.9, 0.95, 1.05),
 		"kit_pals": [[Color("d8d6c8"), Color("55607a"), Color("3a4258")], [Color("c4c8cc"), Color("4a5870"), Color("343e52")]],
 		"dirt": [Color("a8a290"), Color("8a8472")],

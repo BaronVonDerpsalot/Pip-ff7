@@ -884,7 +884,14 @@ func _house_shots() -> void:
 			continue
 		var c: Vector2 = squares[id]["c"]
 		var r := float(squares[id]["r"])
-		for ang in [0.7, 2.3, 3.9, 5.5]:
+		var angs: Array = [0.7, 2.3, 3.9, 5.5]
+		if LANDMARKS.has(id):   # build the square first, so its landmark's spot is known
+			_pip.position = Vector3(c.x, _ground_y(c.x, c.y), c.y)
+			_update_stream(true)
+			await _wait_ready(_ids_near(c), 240.0)
+		if landmark_at.has(id):   # one view straight at the square's landmark building
+			angs = [(landmark_at[id] - c).angle()]
+		for ang in angs:
 			var dir := Vector2.from_angle(ang)
 			views.append({"name": "%s_%d" % [id.replace(".", "_"), int(ang * 10)], "p": c + dir * r * 0.15, "dir": dir})
 	for v: Dictionary in views:
