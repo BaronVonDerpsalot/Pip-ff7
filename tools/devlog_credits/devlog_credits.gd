@@ -10,6 +10,7 @@ const HERE := "res://tools/devlog_credits/"
 const Maker := preload("maker.gd")
 const Party := preload("party.gd")
 const Pilot := preload("pilot.gd")
+const Claude := preload("claude.gd")
 const PIP := preload("res://assets/pip/live3d/pip_live.glb")
 const PIP_BODY := preload("res://assets/pip/live3d/pip_live_pip_base_belly.png")
 const PIP_BROW := preload("res://assets/pip/live3d/pip_live_pip texture.png")
@@ -23,6 +24,7 @@ const INKY := Color(0.03, 0.17, 0.14)
 const PINK := Color(0.95, 0.24, 0.3)
 const YELLOW := Color(1.0, 0.84, 0.35)
 const MINT := Color(0.45, 0.92, 0.6)
+const CLAY := Color(0.8, 0.38, 0.24)
 ## Camera: from, to, lens. One per mistake, in turn.
 const VIEWS := [
 	[Vector3(-1.0, 1.5, 3.5), Vector3(-0.45, 1.15, 0.0), 42.0],
@@ -36,10 +38,14 @@ const PARADES := [[Vector3(-5.0, 1.7, 1.2), Vector3(-1.0, 0.75, 0.1), 40.0], [Ve
 ## Where he ends up, and what the villagers think, by landing.
 const REST := Vector3(-1.15, 0.0, 0.0)
 const FEEDBACK := {0: ["26 Dec", "The villagers would like a word."], 5: ["Community feedback", "\"Bouncy.\""],
-	10: ["Release notes", "Improved floor."], 15: ["Known issue", "He keeps doing this."], 20: ["Final review", "Approved, with stomping."]}
+	10: ["Release notes", "Improved floor."], 15: ["Known issue", "He keeps doing this."], 22: ["Final review", "Approved, with stomping."]}
+## Claude goes last, eight beats before the credits, and asks first.
+const CLAUDE_BEFORE := 8.0
+const CLAUDE_WAITS := Vector3(-0.7, 0.0, -0.3)
+const CLAUDE_VIEW := [Vector3(-4.7, 1.25, 0.5), Vector3(-1.1, 0.8, -0.45), 38.0]
 const CHANGELOG := {
 	"forehead": "Changed: forehead", "hat": "Removed: Christmas spirit", "glasses": "Removed: glasses", "ears": "Removed: ears (both)", "teeth": "Fixed: too many teeth",
-	"hair": "Deprecated: hair", "face": "Known issue: face", "head": "BREAKING: head", "body": "Uninstalled: creator"}
+	"hair": "Deprecated: hair", "face": "Known issue: face", "head": "BREAKING: head", "body": "Uninstalled: creator", "claude": "Co-Stomped-By: Claude"}
 const CRT_FACES := [">_<", "o_O", "T_T", "@_@", "x_x", "-_-", ";_;", "?_?"]
 
 @export var track_name := "denpa"
@@ -69,6 +75,9 @@ var _crt_cables: Array[Node3D] = []
 var _lolly: Node3D
 var _party := Party.new()
 var _pilot := Pilot.new()
+var _claude := Claude.new()
+var _asked := false
+var _stomped := false
 var _fade := ColorRect.new()
 var _roll := Label.new()
 var _credits := ""
@@ -290,7 +299,7 @@ func _on_lost(what: String) -> void:
 	var line := Label.new()
 	line.text = CHANGELOG[what]
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_style(line, PIXEL, 20, PINK if what in ["head", "body"] else Color.WHITE)
+	_style(line, PIXEL, 20, PINK if what in ["head", "body"] else CLAY.lightened(0.25) if what == "claude" else Color.WHITE)
 	_log.add_child(line)
 	_log_back.visible = true
 	_log_back.size = Vector2(550, 24 + 32.5 * _log.get_child_count())
@@ -332,13 +341,13 @@ func _stomping(k: float, delta: float) -> void:
 	var flat_out := Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT)
 	_maker.basis = Basis(Quaternion.IDENTITY.slerp(flat_out.get_rotation_quaternion(), down * down))
 	_maker.position = Vector3(0.0, 0.0, 0.0).lerp(REST + Vector3(0.0, 0.17, -1.0), down)
-	var room: int = floori((track["credits_bar"] * 4.0 - track["end_bar"] * 4.0 - 8.0) / Party.EVERY)
 	var since := k - 8.0
-	var flat := _party.parade(since, room, REST)
-	_maker.scale = Vector3(1.0 - 0.45 * flat - 0.25 * smoothstep(0.0, 50.0, since), 1.0, 1.0)
+	var claude := _claude_beat()
+	var flat := maxf(_party.parade(since, REST), _claude.perform(claude, CLAUDE_WAITS, REST + Vector3(0.0, 0.2, 0.2)))
+	_maker.scale = Vector3(1.0 - 0.45 * flat - 0.25 * smoothstep(0.0, 50.0, since) - 0.15 * float(_stomped), 1.0, 1.0)
 	_maker.arms[0].rotation.z = 0.5 * flat
 	_maker.arms[1].rotation.z = -0.4 * flat
-	while _party.stomps < room and since >= _party.stomps * Party.EVERY:
+	while _party.stomps < Party.CAST.size() and since >= Party.landing(_party.stomps):
 		var n := _party.stomps
 		_party.stomps += 1
 		_shake = maxf(_shake, 0.75)
@@ -346,11 +355,33 @@ func _stomping(k: float, delta: float) -> void:
 		_party.pool(REST + Vector3(0.0, 0.0, 0.5), 0.09)
 		_play("squelch", 2.0, randf_range(0.7, 1.0))
 		_play("bonk", -4.0, randf_range(0.7, 0.9))
-		_wall_mat.set_shader_parameter("blood", 0.35 + 0.5 * n / float(room))
-		if n % 5 == 0:
-			_view = PARADES[(n / 5) % PARADES.size()]
+		_wall_mat.set_shader_parameter("blood", 0.35 + 0.5 * n / float(Party.CAST.size()))
 		if FEEDBACK.has(n):
+			_view = PARADES[FEEDBACK.keys().find(n) % PARADES.size()]
 			_say(FEEDBACK[n][0], FEEDBACK[n][1], PINK)
+	if not _asked and claude >= -7.0:
+		_asked = true
+		_view = CLAUDE_VIEW
+		for line in _log.get_children():  # the list of what he's lost is in the way of the hat
+			_log.remove_child(line)
+			line.queue_free()
+		_log_back.visible = false
+		_say("Claude", "You're absolutely right. I should stomp you.", CLAY)
+	if not _stomped and claude >= 0.0:
+		_stomped = true
+		_shake = 2.0
+		_party.splash(REST + Vector3(0.0, 0.3, 0.1), 160)
+		_party.pool(REST + Vector3(0.0, 0.0, 0.5), 0.6)
+		_wall_mat.set_shader_parameter("blood", 1.0)
+		_play("crack", 5.0, 0.6)
+		_play("squelch", 4.0, 0.6)
+		_on_lost("claude")
+		_say("Claude", "Stomped. Would you like me to add tests?", CLAY)
+
+
+## Beats from Claude's landing.
+func _claude_beat() -> float:
+	return beat - (track["credits_bar"] * 4.0 - CLAUDE_BEFORE)
 
 
 func _kick() -> void:
@@ -377,6 +408,8 @@ func _bleed() -> void:
 	var pulse := 0.6 + 0.4 * exp(-3.0 * fposmod(beat, 1.0 if off < 8.0 or _kicked else 2.0))
 	var k: float = beat - track["end_bar"] * 4.0
 	var power := pulse * (1.0 if off < 7.0 else 0.38 if k < 0.0 else 1.25)
+	if k > 0.0 and _claude_beat() > -7.5:  # it drops to a dribble while Claude asks, out of respect
+		power = 0.3 if _claude_beat() < 0.0 else 1.5 * pulse
 	var up: Vector3 = _maker.spine.global_basis.y.normalized()
 	var at: Vector3 = _maker.spine.to_global(Vector3(0.0, 0.72, 0.0))
 	_party.fountain(at, (up * (1.0 if k < 2.0 else 0.35) + Vector3(-0.12, 0.25 if k < 2.0 else 1.0, 0.0)).normalized(), power)
@@ -393,7 +426,7 @@ func _afters(delta: float) -> void:
 	if beat < pilot:
 		_fade.color = Color(INKY.darkened(0.5), smoothstep(a - 2.0, a, beat))
 		if not _roll.visible and beat > a and beat < soon:
-			_roll.text = "- THE MAKER -\n%d headbutts\n1 dropkick\n%d villagers\n0 lessons learned\n\n%s" % [thumps, _party.stomps, _credits]
+			_roll.text = "- THE MAKER -\n%d headbutts\n1 dropkick\n%d villagers\n1 Claude\n0 lessons learned\n\n- ALSO RESPONSIBLE -\nClaude\n(built the wall, wore the boots)\n\n%s" % [thumps, _party.stomps, _credits]
 			_roll.reset_size()
 			_roll.size.x = 1920.0
 		_roll.visible = beat > a and beat < soon
@@ -407,6 +440,7 @@ func _afters(delta: float) -> void:
 			_gag.visible = false
 			_maker.visible = false
 			_party.visible = false
+			_claude.visible = false
 			_party.process_mode = Node.PROCESS_MODE_DISABLED
 			_pilot.visible = true
 			_pilot.camera.current = true
@@ -533,6 +567,8 @@ func _build_set() -> void:
 	ground.material_override = Maker.paint(Color(0.93, 0.96, 1.0))
 	add_child(ground)
 	add_child(_party)
+	_claude.visible = false
+	add_child(_claude)
 	_maker.position.x = -0.74
 	add_child(_maker)
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
