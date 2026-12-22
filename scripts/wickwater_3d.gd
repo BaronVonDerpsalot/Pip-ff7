@@ -539,7 +539,8 @@ func _region_probe() -> void:
 	var stats := {"density": [], "max_resident": 0}
 	walk_trace = true
 	# along the streets: square centres and the street mouths on the Organ Courtyard's rim (round the Organ's pond)
-	var route: Array[Vector2] = [squares["OC.a2"]["c"], squares["OC.a1"]["c"], _mouth("OC.c", "OC.a1"), _mouth("OC.c", "OC.e1"),
+	var route: Array[Vector2] = [squares["OC.a2"]["c"], squares["OC.a1"]["c"], _mouth("OC.c", "OC.a1"),
+			squares["OC.c"]["c"] + Vector2(-14, -7), _mouth("OC.c", "OC.e1"),
 			squares["OC.e1"]["c"], Vector2(0, 88), Vector2(0, 40)]
 	await _walk(route, "road to Lantern Market", stats)
 	var end := Vector2(_pip.position.x, _pip.position.z)

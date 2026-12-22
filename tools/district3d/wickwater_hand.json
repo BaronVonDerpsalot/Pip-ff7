@@ -109,6 +109,8 @@
 	},
 	"extra": {
 		"Organ Courtyard:c": {
+			"stroll_min": 11.5,
+			"stroll_edge": 5.0,
 			"drop_shapes": [
 				0,
 				1,
@@ -162,7 +164,7 @@
 					"t": "pond",
 					"at": [
 						0,
-						-6
+						0
 					],
 					"r": 8.0
 				},
@@ -171,7 +173,7 @@
 					"path": "bog_organ_asleep/bog_organ_asleep_live.glb",
 					"at": [
 						0,
-						-6
+						0
 					],
 					"yaw": 0,
 					"h": 6.0,
@@ -192,8 +194,8 @@
 					"kind": "sign",
 					"text": "Pond wall",
 					"at": [
-						3,
-						5.5
+						5.2,
+						9.6
 					],
 					"story": "pond_wall"
 				},
@@ -542,12 +544,13 @@
 					"t": "creature",
 					"path": "ox/ox_live.glb",
 					"at": [
-						-9.0,
-						-7.0
+						-12.6,
+						-9.8
 					],
 					"yaw": 90,
 					"h": 1.5,
 					"block": 0.7,
+					"wander": 0,
 					"story": "hobb_sedgeley"
 				},
 				{

@@ -18,6 +18,7 @@ const TILE := 48.0
 const TILE_N := 8
 const TILE_N_WATER := 24         # tiles with a shoreline: 2 m cells, so the drawn bank matches height(p)
 const HILL_MAX := 7.3
+const SHOULDER := 9.0           # the hills start this far from a square or street: the houses along it (8 m deep) stand on the level
 const RIM_H := 46.0
 const STAIR_SLOPE := 0.3        # a stair flight climbs this many metres a metre
 const STAIR_MIN_RISE := 1.2     # a street rising less than this is a plain ramp
@@ -202,7 +203,7 @@ func height(p: Vector2) -> float:
 	if not open_world:
 		return y
 	var dc := p.distance_to(bc)
-	var w2 := smoothstep(2.0, 17.0, best) * (1.0 - smoothstep(rim_start() - 12.0, rim_start() + 6.0, dc))
+	var w2 := smoothstep(SHOULDER, SHOULDER + 22.0, best) * (1.0 - smoothstep(rim_start() - 12.0, rim_start() + 6.0, dc))
 	var h := _hill(p) * w2
 	for pd in ponds:
 		var q := p.distance_to(pd["c"])
@@ -215,6 +216,28 @@ func height(p: Vector2) -> float:
 	if dc > rim_start():
 		y += RIM_H * smoothstep(rim_start(), br, dc) * (0.75 + 0.5 * (_noise2.get_noise_2d(p.x * 0.6, p.y * 0.6) * 0.5 + 0.5))
 	return y
+
+
+## The height of the land as it is drawn at p: `tile_mesh` only samples height() every few metres and joins the dots with flat
+## triangles, so a wall or a foot that must meet the picture asks this. (Not the climbs, mesas or causeways.)
+func drawn(p: Vector2) -> float:
+	var o := (p / TILE).floor() * TILE
+	var cs := TILE / float(_tile_cells(o))
+	var q := (p - o) / cs
+	var c := q.floor()
+	var f := q - c
+	var b := height(o + (c + Vector2(1, 0)) * cs)
+	var d := height(o + (c + Vector2(0, 1)) * cs)
+	if f.x + f.y <= 1.0:
+		return height(o + c * cs) * (1.0 - f.x - f.y) + b * f.x + d * f.y + BASE
+	return height(o + (c + Vector2.ONE) * cs) * (f.x + f.y - 1.0) + b * (1.0 - f.y) + d * (1.0 - f.x) + BASE
+
+
+func _tile_cells(o: Vector2) -> int:
+	for pd in ponds:
+		if (o + Vector2(TILE, TILE) * 0.5).distance_to(pd["c"]) < float(pd["r"]) + 12.0 + TILE * 0.71:
+			return TILE_N_WATER
+	return TILE_N
 
 
 # --- Ground mesh ----------------------------------------------------------------------------------------------
@@ -238,10 +261,7 @@ func tile_origins() -> Array[Vector2]:
 
 ## One ground tile as a mesh: flat tiles are two triangles. Triangles wind clockwise seen from above.
 func tile_mesh(o: Vector2) -> ArrayMesh:
-	var n := TILE_N
-	for pd in ponds:
-		if (o + Vector2(TILE, TILE) * 0.5).distance_to(pd["c"]) < float(pd["r"]) + 12.0 + TILE * 0.71:
-			n = TILE_N_WATER
+	var n := _tile_cells(o)
 	var cs := TILE / float(n)
 	var hs := PackedFloat32Array()
 	var m := n + 3
