@@ -20,6 +20,7 @@ var _hint: Label
 
 
 func _ready() -> void:
+	ScreenMusic.play(self, "exit")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var art := TextureRect.new()
 	art.texture = painting
