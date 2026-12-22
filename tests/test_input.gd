@@ -3,7 +3,7 @@ extends SmokeTest
 ## keyboard stay equal (CLAUDE.md). Creep is the exception: on the pad it's a gentle push of the stick
 ## (pip.gd, creep_below), so only its key is a binding.
 
-const PLAYED := ["move_left", "move_right", "move_up", "move_down", "run_toggle", "talk", "fart", "menu", "cancel", "what_now"]
+const PLAYED := ["move_left", "move_right", "move_up", "move_down", "run_toggle", "talk", "fart", "menu", "cancel", "what_now", "ui_cancel"]
 
 
 func _enter_tree() -> void:

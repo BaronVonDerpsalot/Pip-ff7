@@ -265,6 +265,7 @@ func _box(size: Vector3, at: Vector3, colour: Color) -> MeshInstance3D:
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer = 20  # over the tilt-shift blur (1) and the paper (5), or the words come out smeared
 	add_child(layer)
 	_hud = Control.new()
 	_hud.set_anchors_preset(Control.PRESET_FULL_RECT)

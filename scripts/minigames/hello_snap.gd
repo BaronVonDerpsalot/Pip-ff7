@@ -112,8 +112,8 @@ func _build() -> void:
 	_hint.size = Vector2(1920, 160)
 	add_child(_hint)
 	_count = _label(40, 12)
-	_count.position = Vector2(1500, 60)
-	_count.size = Vector2(380, 60)
+	_count.position = Vector2(190, 200)  # over Pip's head: the line along the top can be nearly as wide as the screen
+	_count.size = Vector2(380, 110)
 	add_child(_count)
 
 

@@ -95,6 +95,7 @@ static func ensure() -> void:
 		return
 	_loaded = true
 	_add_options_action()
+	_add_pad_cancel()
 	for action: StringName in ADDED:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.5)
@@ -257,6 +258,17 @@ static func _add_options_action() -> void:
 	# View, not Menu: the pad's Menu (Start) button opens the pause menu (GameMenu), which lists Options too.
 	pad.button_index = JOY_BUTTON_BACK
 	InputMap.action_add_event(OPTIONS_ACTION, pad)
+
+
+## Godot's own ui_cancel is Esc alone, with no pad button. Every minigame leaves on it and says "B: leave", so B joins it.
+static func _add_pad_cancel() -> void:
+	for e in InputMap.action_get_events(&"ui_cancel"):
+		if e is InputEventJoypadButton:
+			return
+	var pad := InputEventJoypadButton.new()
+	pad.device = -1
+	pad.button_index = JOY_BUTTON_B
+	InputMap.action_add_event(&"ui_cancel", pad)
 
 
 ## Binds `event` (a key or a pad button) to `action`, in place of the action's first key or pad button (the
