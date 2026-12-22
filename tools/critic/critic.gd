@@ -29,8 +29,8 @@ const CHAIN := [
 	["wk_visitors", "go", "-76,14"], ["wk_visitors", "fart", "visitor_1"], ["wk_visitors", "fart", "visitor_2"],
 	["wk_visitors", "fart", "visitor_3"], ["wk_visitors", "fart", "visitor_4"], ["wk_visitors", "fart", "visitor_5"], ["wk_visitors", "fart", "visitor_6"], ["wk_visitors", "fart", "visitor_7"], ["wk_visitors", "fart", "visitor_8"], ["wk_visitors", "fart", "visitor_9"],
 	["wk_visitors", "fart", "second_drummer"], ["wk_visitors", "talk", "mistle"],
-	["wk_murk", "go", "0,190"], ["wk_murk", "fart", "organ_1"], ["wk_murk", "fart", "organ_2"], ["wk_murk", "fart", "organ_3"],
-	["wk_murk", "go", "0,190"], ["wk_night", "go", "262,-10"], ["wk_road", "talk", "fennick_glissade"],
+	["wk_murk", "go", "0,172"], ["wk_murk", "fight", "300"],
+	["wk_murk", "go", "0,172"], ["wk_night", "go", "262,-10"], ["wk_road", "talk", "fennick_glissade"],
 ]
 const SIGHTS := ["OC.a2", "OC.c", "A", "E", "CH.c", "BG.c", "BG.a1", "BG.f2", "RR.c", "RR.a1", "RR.f2", "SB.c", "SB.c1"]
 
@@ -714,6 +714,10 @@ func _wickwater() -> void:
 			await wait(0.6)
 			await _idle_until_free()
 			continue
+		if step[1] == "fight":
+			await _fight(float(step[2]))
+			await _idle_until_free()
+			continue
 		var id: String = step[2]
 		await _walk_to(_where_is(id), 14.0, label)
 		await _ready_here()
@@ -741,6 +745,37 @@ func _wickwater() -> void:
 			await strip("fart", 4, 0.5)
 		await _idle_until_free()
 		_note("STATE", "chapter %s, what now: %s" % [StorySpine.current().get("id", ""), QuestNudge.log_line()])
+
+
+## The nine at the Organ: run to whoever is nearest nodding off and let one off, until it is won or `limit` seconds are up.
+func _fight(limit: float) -> void:
+	var fight: MurkFight = _town().get(&"murk_fight")
+	var until := _t + limit
+	var began := _t
+	var said := -10.0
+	while _t < until and (fight.rules == null or not fight.rules.won):
+		if not fight.fighting:
+			await wait(0.5)
+			continue
+		var rules := fight.rules
+		var who := 0
+		var best := INF
+		for i in rules.spots.size():
+			var cost: float = rules.energy[i] * 40.0 + (rules.spots[i] + Cinema3D.MURK_AT).distance_to(_at())
+			if cost < best:
+				best = cost
+				who = i
+		if _t - said > 8.0:
+			said = _t
+			_note("FIGHT", "verse %.2f, %d of %d awake, %d surges" % [rules.song, rules.awake(), rules.spots.size(), rules.surges])
+			await shot("fight")
+		if rules.energy[who] > 0.5:
+			await wait(0.3)
+			continue
+		await _walk_to(rules.spots[who] + Cinema3D.MURK_AT, 4.0, "fight %d" % who)
+		await press("fart")
+		await wait(0.7)
+	_note("FIGHT", "over after %d s, won: %s" % [_t - began, fight.rules != null and fight.rules.won])
 
 
 ## What each main place looks like as Pip comes into it: a wide still, then a second one 1.5 s later to see what moves.

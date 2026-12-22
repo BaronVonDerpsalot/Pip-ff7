@@ -72,8 +72,8 @@ func setup(host: Node3D, her: Node3D) -> void:
 	_her = her
 	add_child(_babble)
 	_label.font_size = 40
-	_label.pixel_size = 0.0056
-	_label.width = 520.0
+	_label.pixel_size = 0.0068
+	_label.width = 480.0
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
