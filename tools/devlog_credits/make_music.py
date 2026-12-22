@@ -4,8 +4,8 @@
     python3 tools/devlog_credits/make_music.py [track ...]      # needs numpy, scipy and ffmpeg
 
 Writes audio/<track>.ogg, audio/<track>.json (the tempo and where the drop is, read by devlog_credits.gd) and
-audio/sfx_*.ogg. All tracks share one song: the drop at bar 36, up a tone because of course it is, then at bar 52 a whole
-chorus of "Jingle Bells" (James Lord Pierpont, 1857, long out of copyright), up another, and a music box to finish.
+audio/sfx_*.ogg. All tracks share one song: the drop at bar 36, up a tone because of course it is, up a bit
+more every 16 bars for as long as there are mistakes to get through (MORE_BARS), then a whole chorus of "Jingle Bells" (James Lord Pierpont, 1857, long out of copyright), up another, and a music box to finish.
 """
 import json
 import subprocess
@@ -18,8 +18,9 @@ from scipy.signal import butter, sosfilt
 SR = 44100
 OUT = Path(__file__).parent / "audio"
 RNG = np.random.default_rng(179)
-FIRST_BAR, DROP_BAR, END_BAR = 4, 36, 52  # headbutts from, head off at, dropkick at
-CREDITS_BAR, SOON_BAR, PILOT_BAR, BARS = 68, 84, 87, 94  # the stomping stops at CREDITS_BAR
+MORE_BARS = 16  # 0, 16 or 32: extra drop, at about 2 bars a mistake
+FIRST_BAR, DROP_BAR, END_BAR = 4, 36, 52 + MORE_BARS  # headbutts from, head off at, dropkick at
+CREDITS_BAR, SOON_BAR, PILOT_BAR, BARS = END_BAR + 16, END_BAR + 32, END_BAR + 35, END_BAR + 42  # stomping stops at CREDITS_BAR
 
 TRACKS = {
     "denpa": {"bpm": 178, "title": "Denpa: happy hardcore with piano stabs"},
@@ -176,7 +177,7 @@ def make_track(name: str) -> None:
 
     for bar in range(BARS):
         b = bar * 4.0
-        key = 2 if DROP_BAR <= bar < END_BAR else 4 if END_BAR <= bar < CREDITS_BAR else 0
+        key = 2 + (bar - DROP_BAR) // 16 if DROP_BAR <= bar < END_BAR else 3 + (END_BAR - DROP_BAR) // 16 if END_BAR <= bar < CREDITS_BAR else 0
         carol = bar < FIRST_BAR or END_BAR <= bar
         verse = (bar if bar < FIRST_BAR else bar - END_BAR) % 16
         chord = [c + key for c in (JINGLE_CHORDS[verse] if carol else CHORDS[bar % 8])]
@@ -238,7 +239,7 @@ def make_track(name: str) -> None:
         if last_of_build:
             s.put(s.dry, b + 3, shout(s.n(1), 470, 1.4), 1.1)
             continue  # the last beat is silent, so the head has time to think about what it is about to do
-        if bar in (20, DROP_BAR, 44, END_BAR, 60):
+        if bar == 20 or drop and (bar - DROP_BAR) % 8 == 0:
             n = s.n(6)
             crash = filt(RNG.standard_normal((n, 2)), 4000, "highpass") * np.exp(-np.arange(n) / SR * 2.4)[:, None]
             s.put(s.dry, b, crash, 0.3)

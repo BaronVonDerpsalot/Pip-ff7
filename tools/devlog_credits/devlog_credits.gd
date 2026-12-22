@@ -20,6 +20,7 @@ const LOLLY := preload("res://assets/creatures/props/mega_lolly.glb")
 const FAT := preload("res://assets/fonts/fredoka/Fredoka.ttf")
 const PIXEL := preload("res://assets/fonts/pressstart2p/PressStart2P.ttf")
 const PIP_SCALE := 0.27
+const PAIN_WIDE := 330.0
 const INKY := Color(0.03, 0.17, 0.14)
 const PINK := Color(0.95, 0.24, 0.3)
 const YELLOW := Color(1.0, 0.84, 0.35)
@@ -90,6 +91,12 @@ var _hud := CanvasLayer.new()
 var _caption := Label.new()
 var _when := Label.new()
 var _band := ColorRect.new()
+var _harm := Control.new()
+var _pain_bar: ColorRect
+var _pain_text := Label.new()
+var _cost := Control.new()
+var _cost_bar: ColorRect
+var _cost_text := Label.new()
 var _log := VBoxContainer.new()
 var _log_back := ColorRect.new()
 var _rows: Array[Dictionary] = []
@@ -141,10 +148,14 @@ func _read_mistakes() -> void:
 		if line == "" or line.begins_with("#"):
 			continue
 		var parts := line.trim_prefix("!").split("|")
-		if parts.size() < 2:
-			push_warning("mistakes.txt: needs 'when | what': " + line)
+		if parts.size() < 4:
+			push_warning("mistakes.txt: needs 'when | what | pain | damage | proof': " + line)
 			continue
-		mistakes.append({"when": parts[0].strip_edges(), "what": parts[1].strip_edges(), "head": line.begins_with("!")})
+		var cost := parts[3].strip_edges()
+		var number := cost.get_slice(" ", 0)
+		mistakes.append({"when": parts[0].strip_edges(), "what": parts[1].strip_edges(), "head": line.begins_with("!"),
+			"pain": clampf(float(parts[2]), 1.0, 10.0), "cost": cost, "count": float(number) if number.is_valid_float() else -1.0,
+			"decimal": "." in number, "unit": cost.substr(number.length())})
 
 
 ## Shares the bars out: the mistakes before "!" up to the drop, the rest from the drop to the kick.
@@ -167,12 +178,13 @@ func _plan_hits() -> void:
 	for i in mistakes.size():
 		var m := mistakes[i]
 		var until: float = mistakes[i + 1]["beat"] if i + 1 < mistakes.size() else end * 4.0
-		var force := lerpf(0.25, 1.0, m["damage"])
+		var pain: float = m["pain"] / 10.0
+		var force := lerpf(0.25, 1.0, m["damage"]) * lerpf(0.7, 1.25, pain)
 		if i == bang:
 			hits.append({"beat": m["beat"], "force": 1.6, "m": i, "head": true})
 			_add_hits(m["beat"] + 8.0, until, 2.0, 0.7, i)
 		elif i > bang:
-			_add_hits(m["beat"], until, 1.0, 0.8, i)
+			_add_hits(m["beat"], until, 1.0, lerpf(0.35, 1.3, pain), i)
 		elif i == bang - 1:  # one, then a very long think about it, until the drop
 			_add_hits(m["beat"], m["beat"] + 3.0, 2.0, force, i)
 		else:
@@ -206,6 +218,7 @@ func _process(delta: float) -> void:
 	_party.twinkle(beat)
 	_look(delta)
 	_fill_bars()
+	_fill_harm()
 	if _shots.size() > 0 and beat >= _shots[0]:
 		for i in 2:
 			RenderingServer.force_draw()
@@ -224,7 +237,7 @@ func _hit(h: Dictionary) -> void:
 	thumps += 1
 	_maker.damage = mistakes[h["m"]]["damage"]
 	_maker.hit(force)
-	_wall_damage = minf(_wall_damage + force * 0.018, 1.0)
+	_wall_damage = minf(_wall_damage + force * 1.8 / hits.size(), 1.0)
 	_maker.dent = _wall_damage * 0.16
 	_wall_mat.set_shader_parameter("damage", _wall_damage)
 	var stump := _maker.headless
@@ -281,9 +294,10 @@ func _announce(i: int) -> void:
 	_caption.text = m["what"]
 	_caption.add_theme_font_size_override("font_size", 50 if m["head"] else 46)
 	_band.color = PINK if m["head"] else INKY
-	_caption.scale = Vector2(1.12, 1.12)
-	for n: CanvasItem in [_when, _caption, _band]:
+	_caption.scale = Vector2(1.0, 1.0) * lerpf(1.04, 1.16, m["pain"] / 10.0)
+	for n: CanvasItem in [_when, _caption, _band, _harm]:
 		n.visible = true
+	_cost.visible = m["cost"] != ""
 	_title.visible = false
 	_view = VIEWS[i % VIEWS.size()]
 	_crt_face.text = CRT_FACES[i % CRT_FACES.size()] if not m["head"] else "^_^"
@@ -303,6 +317,20 @@ func _on_lost(what: String) -> void:
 	_log.add_child(line)
 	_log_back.visible = true
 	_log_back.size = Vector2(550, 24 + 32.5 * _log.get_child_count())
+
+
+## How much the mistake on show hurt, and what it cost, counting up over its first two and a half beats.
+func _fill_harm() -> void:
+	if _current < 0 or not _harm.visible:
+		return
+	var m := mistakes[_current]
+	var t := clampf((beat - float(m["beat"])) / 2.5, 0.0, 1.0)
+	t = 1.0 - pow(1.0 - t, 3.0)
+	_pain_bar.size.x = PAIN_WIDE * t * float(m["pain"]) / 10.0
+	_pain_text.text = "PAIN %d" % roundi(t * float(m["pain"]))
+	var count: float = m["count"]
+	_cost_bar.size.x = _cost.size.x * t
+	_cost_text.text = m["cost"] if count < 0.0 else (("%.1f" % (count * t)) if m["decimal"] else _commas(roundi(count * t))) + str(m["unit"])
 
 
 ## Pip has watched quite enough of this. Then so has everybody else.
@@ -407,7 +435,8 @@ func _bleed() -> void:
 		return
 	var pulse := 0.6 + 0.4 * exp(-3.0 * fposmod(beat, 1.0 if off < 8.0 or _kicked else 2.0))
 	var k: float = beat - track["end_bar"] * 4.0
-	var power := pulse * (1.0 if off < 7.0 else 0.38 if k < 0.0 else 1.25)
+	var hurt := lerpf(0.2, 0.6, float(mistakes[maxi(_current, 0)]["pain"]) / 10.0)
+	var power := pulse * (1.0 if off < 7.0 else hurt if k < 0.0 else 1.25)
 	if k > 0.0 and _claude_beat() > -7.5:  # it drops to a dribble while Claude asks, out of respect
 		power = 0.3 if _claude_beat() < 0.0 else 1.5 * pulse
 	var up: Vector3 = _maker.spine.global_basis.y.normalized()
@@ -455,6 +484,7 @@ func _afters(delta: float) -> void:
 
 
 func _say(when: String, what: String, colour: Color) -> void:
+	_harm.visible = false
 	_when.text = when.to_upper()
 	_caption.text = what
 	_caption.add_theme_font_size_override("font_size", 54)
@@ -719,6 +749,7 @@ func _build_hud() -> void:
 	_gag.add_child(_caption)
 	for n: CanvasItem in [_when, _caption, _band]:
 		n.visible = false
+	_build_harm()
 	_log_back.color = Color(INKY, 0.9)
 	_log_back.position = Vector2(1330, 20)
 	_log_back.visible = false
@@ -739,6 +770,39 @@ func _build_hud() -> void:
 	_title.add_theme_constant_override("outline_size", 22)
 	_title.add_theme_color_override("font_outline_color", INKY)
 	_hud.add_child(_title)
+
+
+## The strip over the caption: how much it hurt, and the damage.
+func _build_harm() -> void:
+	_harm.position = Vector2(620, 786)
+	_harm.visible = false
+	_gag.add_child(_harm)
+	_pain_bar = _strip(_harm, Vector2(590, 58), PINK, Rect2(236, 14, 0, 30))
+	_pain_text.position = Vector2(24, 18)
+	_style(_pain_text, PIXEL, 24, Color.WHITE)
+	_harm.add_child(_pain_text)
+	_cost.position = Vector2(602, 0)
+	_cost.size = Vector2(658, 58)
+	_harm.add_child(_cost)
+	_cost_bar = _strip(_cost, _cost.size, PINK.darkened(0.25), Rect2(0, 0, 0, 58))
+	_cost_text.size = _cost.size
+	_cost_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cost_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_style(_cost_text, FAT, 36, Color.WHITE)
+	_cost.add_child(_cost_text)
+
+
+func _strip(on: Control, size: Vector2, colour: Color, bar: Rect2) -> ColorRect:
+	var back := ColorRect.new()
+	back.size = size
+	back.color = Color(INKY, 0.9)
+	on.add_child(back)
+	var fill := ColorRect.new()
+	fill.position = bar.position
+	fill.size = bar.size
+	fill.color = colour
+	on.add_child(fill)
+	return fill
 
 
 ## The real credits, as the game's own ending reads them.
