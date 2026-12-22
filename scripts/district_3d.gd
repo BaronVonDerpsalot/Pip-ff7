@@ -108,6 +108,8 @@ var _active_spots: Array = []
 var _spot_label: Label
 var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
+## Each district's own track (scripts/district_music.gd).
+var district_music := DistrictMusic.new()
 var _hint_label: Label
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
@@ -3369,6 +3371,7 @@ func _process(delta: float) -> void:
 	_stream_timer += delta
 	if _stream_timer > 0.2:
 		_autosave_tick(_stream_timer)
+		district_music.tick(self, squares, streets, Vector2(_pip.position.x, _pip.position.z), _stream_timer)
 		_stream_timer = 0.0
 		_sync_story_light()
 		_update_stream()
