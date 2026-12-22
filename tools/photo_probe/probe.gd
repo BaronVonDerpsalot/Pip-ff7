@@ -75,7 +75,7 @@ func _run() -> void:
 	menu.call("open")
 	await _wait(20)
 	await _shot("1-menu")
-	menu.call("_show", 9)
+	menu.call("_show", 10)  # GameMenu.Page.STATS
 	await _wait(20)
 	await _shot("2-stats")
 	menu.call("_open_camera")
