@@ -56,6 +56,8 @@ func _process(d: float) -> void:
 		set_meta("r", 1); print("SCENE ready ms ", Time.get_ticks_msec(), " t ", t)
 	if put != "" and cs is Screen and t > 0.5:
 		cs.pip.position = Vector2(put.get_slice(",", 0).to_float(), put.get_slice(",", 1).to_float()); put = ""
+	if put != "" and cs is PrologueOverworld and t > 0.5:  # metres there
+		cs._pip.position = cs._on_ground(put.get_slice(",", 0).to_float(), put.get_slice(",", 1).to_float()); put = ""
 	for q: PackedStringArray in says.duplicate():
 		if t >= float(q[1]) and cs != null and cs.get("_story") is Story3D and (cs.get("_story") as Story3D).can_talk():
 			says.erase(q)

@@ -431,7 +431,7 @@ func _show_thing(node: Sprite2D) -> void:
 		var k: float = node.get_meta(&"pocketing")
 		var who := node.get_meta(&"into") as Node2D
 		var hip := _stand_in(who).position + Vector3(0.0, PIP_TALL * 0.34, 0.0)
-		stand.position = stand.position.lerp(hip, smoothstep(0.15, 1.0, k)) + Vector3(0.0, sin(k * PI) * 0.55, 0.0)
+		stand.position = stand.position.lerp(hip, smoothstep(0.15, 1.0, k)) + Vector3(0.0, sin(k * PI) * (0.55 if node.get_meta(&"pocketed", true) else 0.25), 0.0)
 		stand.scale = Vector3.ONE * Cutscene.pocket_scale(k, node.get_meta(&"pocketed", true))
 		var shade := stand.get_node_or_null(^"Shade") as Node3D
 		if shade != null:
@@ -448,7 +448,7 @@ func _show_thing(node: Sprite2D) -> void:
 func _make_thing(node: Sprite2D) -> Node3D:
 	# By its picture, not its name: the second of two footprints on a screen is renamed by the engine.
 	var id := String(node.name).to_lower() + (" " + node.texture.resource_path.get_file() if node.texture != null else "")
-	var tall := node.texture.get_height() * node.scale.y / screen.height_at(node.position.y) * PIP_TALL
+	var tall := node.texture.get_height() * float(node.get_meta(&"size", node.scale.y)) / screen.height_at(node.position.y) * PIP_TALL
 	var stand: Node3D
 	if id.contains("glow"):
 		stand = _halo(3.2)

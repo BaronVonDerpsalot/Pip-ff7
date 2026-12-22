@@ -76,7 +76,7 @@ func _ready() -> void:
 	_halo = _glow_card(3.0)
 	_core = _glow_card(1.7)
 	_spark = _glow_card(1.05)
-	_spark.texture = _bright()
+	_spark.texture = bright()
 	_spark.pixel_size = 1.05 / _spark.texture.get_width()
 	_spark.render_priority = 1
 	_light.light_color = Color(1.0, 0.70, 0.32)
@@ -93,7 +93,7 @@ static func is_wing(at: Vector3, colour: Color) -> bool:
 
 
 ## Her light with no body: white hot in the middle, so it reads as a light in full sun too.
-static func _bright() -> GradientTexture2D:
+static func bright() -> GradientTexture2D:
 	var tex := FireflyFollower.glow_texture()
 	tex.gradient.colors = PackedColorArray([Color(1.0, 1.0, 0.94), Color(1.0, 0.98, 0.76), Color(1.0, 0.74, 0.25, 0.75), Color(1.0, 0.5, 0.1, 0.0)])
 	tex.gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.52, 1.0])

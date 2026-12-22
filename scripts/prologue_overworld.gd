@@ -30,6 +30,7 @@ const DIRT_TILE := preload("res://assets/look3d/ground/dirt_tile.png")
 const CLOUDS := preload("res://assets/generated/the177_sky.png")
 const LINES := "res://lines/prologue.txt"
 const BEAT := "pr_overworld"
+const NIGHT := "pr_nightfall"
 
 ## Where the gate leads: Wickwater in 3D (a shut region in a build that hasn't unlocked it: the end card).
 const WICKWATER := "res://scenes/wickwater_3d.tscn"
@@ -75,9 +76,14 @@ var _patches: NoiseTexture2D
 var _sun: DirectionalLight3D
 var _env: Environment
 var _sky_mat: ShaderMaterial
+var water_mat: ShaderMaterial
+## The evening that comes down once he has seen the lights. Only the last stretch has one.
+var dusk: PrologueDusk
 ## Where the camera sits from Pip, and what it looks at.
 var camera_offset := Vector3(0.0, 8.6, 11.5)
 var camera_aim := Vector3(0.0, 1.0, -3.5)
+## The least it stays above the ground under it.
+var camera_clear := 3.0
 var _obstacles := {}   # Vector2i cell -> Array of Vector3(x, radius, z)
 var _prop_count := 0
 ## For probes: what the last move did.
@@ -125,6 +131,15 @@ func _ready() -> void:
 	_aim_camera()
 	_firefly.position = _pip.position + Vector3(-1.15, 2.0, 0.4)
 	_play("pip_idle", 1.0)
+	if scene_has_gate():
+		dusk = PrologueDusk.new()
+		dusk.name = "Dusk"
+		add_child(dusk)
+		dusk.setup(self)
+		if Prologue.active() and Prologue.done(BEAT):
+			dusk.settle()
+			_camera.position = _camera_target()
+			_aim_camera()
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()
@@ -375,6 +390,7 @@ func _build_pools() -> void:
 	disc.rings = 1
 	var mat := ShaderMaterial.new()
 	mat.shader = WATER
+	water_mat = mat
 	mat.set_shader_parameter("patches", _patches)
 	mat.set_shader_parameter("sky", CLOUDS)
 	mat.set_shader_parameter("sheen", _env.fog_light_color.lerp(Color.WHITE, 0.4))
@@ -722,6 +738,7 @@ func _build_gate() -> void:
 		_stand(TOWN % "banner-red", gx + sx * 3.6, GATE_Z + 0.8, PI * 0.5 * sx, 3.2)
 	# A glowing sign-light over the way in, so it reads from the far end of the valley.
 	var glow := OmniLight3D.new()
+	glow.name = "GateGlow"
 	glow.position = _on_ground(gx, GATE_Z) + Vector3(0, 4.5, 1.5)
 	glow.light_color = Color(1.0, 0.72, 0.4)
 	glow.light_energy = 2.4
@@ -735,6 +752,11 @@ func _build_gate() -> void:
 	for z in [-73.0, -79.0]:
 		for sx in [-1.0, 1.0]:
 			_stand(TOWN % "lantern", gx + sx * 5.0, z, 0.0, 2.6)
+
+
+## Whether Wickwater's gate stands at the end of this land (the marsh's places, built on this one, have none).
+func scene_has_gate() -> bool:
+	return has_node(^"GateGlow")
 
 
 ## Whether Pip stands in the gate's mouth.
@@ -794,7 +816,7 @@ func _play(clip: String, pace: float) -> void:
 ## A chase camera behind and above him, low enough to see the sky the way he is going (THE-241; it was 50 degrees down).
 func _camera_target() -> Vector3:
 	var t := _pip.position + camera_offset
-	t.y = maxf(t.y, ground_height(t.x, t.z) + 3.0)
+	t.y = maxf(t.y, ground_height(t.x, t.z) + camera_clear)
 	return t
 
 
@@ -883,12 +905,27 @@ func _intro_beat() -> void:
 		return
 	GameState.set_flag("beat:" + BEAT)
 	_busy = true
+	if dusk != null:
+		# Evening starts as he spots the lights, on his first line, and goes on falling as they talk.
+		box.line_shown.connect(func(at: int) -> void:
+			if at >= 1:
+				dusk.fall())
 	await box.finished
+	if dusk != null:
+		dusk.fall()
 	_busy = false
 
 
 func _enter_wickwater() -> void:
 	_busy = true
+	if Prologue.active() and not Prologue.done(NIGHT):
+		# They get there after dark and wait for morning: Wickwater opens in daylight (FirstSight says so).
+		var box := DialogueBox.open(get_tree(), NIGHT, false, LINES)
+		if box != null:
+			await box.finished
+			if not is_inside_tree():
+				return
+		GameState.set_flag("beat:" + NIGHT)
 	ScreenChanger.go(WICKWATER, &"")
 	await ScreenChanger.arrived
 	_busy = false

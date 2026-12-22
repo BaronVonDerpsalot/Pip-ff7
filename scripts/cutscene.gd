@@ -294,6 +294,7 @@ func _carry(prop: Sprite2D, who: Node2D, away: bool) -> void:
 	var up := screen.height_at(who.position.y)
 	prop.set_meta(&"from", from)
 	prop.set_meta(&"into", who)
+	prop.set_meta(&"size", size.y)  # its real size, for whoever draws it while it is still tiny
 	if away and who is Pip:
 		(who as Pip).pocket(SECONDS)
 	var move := func(k: float) -> void:
