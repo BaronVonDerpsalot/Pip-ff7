@@ -1,7 +1,7 @@
 class_name ZorbPip
 extends Node3D
-## Pip strapped in the ball, spread-eagled after the Vitruvian Man: the live model from his rig, dressed as ever,
-## with its limbs posed in code (the rig and its clips are untouched). The node's origin is the middle of the pose.
+## Pip strapped in the ball, spread-eagled after the Vitruvian Man: the live model from his rig, in a dodgy
+## 1990s ski jacket and wraparound shades, with its limbs posed in code (the rig and its clips are untouched). The node's origin is the middle of the pose.
 
 ## Model units from his feet to the middle of the spread.
 const MIDDLE := 2.25
@@ -13,15 +13,7 @@ const LEGS := [12.0, 34.0]
 var shock := 0.0
 ## How hard the wind has his ears.
 var wind := 0.0
-## The dodgy 1990s ski jacket and wraparound shades, for the title card.
-var dressed := false:
-	set(value):
-		dressed = value
-		for part in _outfit:
-			part.visible = value
-
 var _outfit: Array[Node3D] = []
-
 var _skeleton: Skeleton3D
 var _anim: AnimationPlayer
 var _t := 0.0
@@ -45,7 +37,6 @@ func _ready() -> void:
 		_anim.seek(0.0, true)
 	_skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	_outfit = ZorbOutfit.build(_skeleton)
-	dressed = dressed
 	pose(0.0)
 
 

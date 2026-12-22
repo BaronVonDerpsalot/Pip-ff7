@@ -8,7 +8,7 @@ A Minigame3D in the arena (`minigames-3d.md`). The host is the badger on Pipe Hi
 | the feel: top speed (`drag`), steering, how hard bends throw him | the exports and constants in `scripts/minigames/zorbing.gd`; easy mode is in `MinigameAssist.EASY` |
 | how it looks | `zorb_set.gd` (scenery), `zorb_ball.gdshader` (the frosted ball) |
 | Pip's pose | `zorb_pip.gd` (bones pointed in code; the rig and its clips are untouched) |
-| the jacket and shades on the title card | `zorb_outfit.gd` and the two `zorb_*` shaders beside it |
+| the jacket and shades (worn all the way through) | `zorb_outfit.gd` and the two `zorb_*` shaders beside it |
 
 - The ball is moved by hand in (s metres down the hill, u metres across), not by the physics engine.
 - Check it: `only=zorbing` in the tests. Bot times: `godot --headless --path . res://scratch/zorb/shot.tscn -- /tmp/zorb --bot`. Pictures: the same scene without `--headless` and `--bot`, under `xvfb-run` with `--rendering-method gl_compatibility`.
