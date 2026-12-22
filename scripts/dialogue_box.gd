@@ -61,6 +61,11 @@ static func open(tree: SceneTree, id: String, at_top := false, file := LINES_FIL
 	return box
 
 
+## Whether anybody by this name has a line in the conversation this box is showing.
+func has_speaker(speaker: String) -> bool:
+	return _lines.any(func(l: Dictionary) -> bool: return String(l.get("speaker", "")) == speaker)
+
+
 ## Whether a conversation box is open anywhere (the pause menu stays shut while one is).
 static func is_open(tree: SceneTree) -> bool:
 	return tree.get_first_node_in_group(&"dialogue_box") != null

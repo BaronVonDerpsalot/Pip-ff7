@@ -36,7 +36,7 @@ var _host: Node3D
 var _cover: ColorRect
 var _name_label: Label
 var _motes: Array[TextureRect] = []
-var _firefly: Node3D
+var _firefly: Firefly3D
 var _skip := false
 var _skippable := false
 var _t := 0.0
@@ -244,26 +244,10 @@ func _warm(k: float) -> void:
 # --- Firefly --------------------------------------------------------------------------------------------------------
 
 func _make_firefly() -> void:
-	_firefly = Node3D.new()
+	_firefly = Firefly3D.new()
 	_firefly.name = "Firefly"
+	_firefly.scale = Vector3.ONE * FireflyCompanion.SIZE
 	_host.add_child(_firefly)
-	var halo := Sprite3D.new()
-	halo.texture = FireflyFollower.glow_texture()
-	halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	halo.shaded = false
-	halo.pixel_size = 0.011
-	halo.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_firefly.add_child(halo)
-	var core := Sprite3D.new()
-	core.texture = halo.texture
-	core.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	core.shaded = false
-	core.pixel_size = 0.0035
-	core.modulate = Color(1.0, 1.0, 0.85)
-	core.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY + 1
-	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_firefly.add_child(core)
 
 
 func _shoulder() -> Vector3:
@@ -271,13 +255,11 @@ func _shoulder() -> Vector3:
 	return pip.position + pip.basis.orthonormalized() * Vector3(0.55, 1.45, -0.15) + Vector3(0, sin(_t * 3.0) * 0.08, 0)
 
 
-## Her light sinks to Pip and goes out of sight: the districts have no Firefly of their own yet.
+## She goes back to being a light, and the district's own (FireflyCompanion) carries on from where she is.
 func _tuck_in() -> void:
 	if _firefly == null:
 		return
-	var tw := create_tween()
-	tw.tween_property(_firefly, "scale", Vector3.ONE * 0.01, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	await tw.finished
+	await get_tree().create_timer(Firefly3D.LINGER + Firefly3D.CHANGE).timeout
 	_firefly.queue_free()
 	_firefly = null
 
