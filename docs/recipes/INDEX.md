@@ -8,6 +8,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | build any feature over one session (minigame, quest, cinematic, NPC, shop) | `staged-build.md` (MVP, user test, polish) |
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
+| change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | change the ending, the album or the credits roll, or hook the ending up | `ending.md` |
 | add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |

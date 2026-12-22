@@ -3,6 +3,7 @@
 	"gate": false,
 	"intro": "res://scenes/fakeout.tscn",
 	"start": "res://scenes/marsh_arrival_3d.tscn",
+	"marsh_3d": false,
 	"regions": {
 		"prologue": true,
 		"wickwater": true,

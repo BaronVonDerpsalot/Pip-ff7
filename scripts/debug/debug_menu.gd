@@ -370,6 +370,9 @@ func _main_rows() -> Array[Dictionary]:
 		rows.append(_page("District", "Teleport Pip to a square or gate of this district, set its light and camera, run on or off."))
 	if _world_env() != null:
 		rows.append(_page("3D look", "Every look and effect on this 3D scene: light, fog, colour grade, glow, sky and atmosphere, sun and shadows, anti-aliasing, field of view."))
+	rows.append(_toggle("Marsh in 3D", "The Prologue's four painted marsh screens as 3D places like the walk to Wickwater, or as the paintings. Kept for next time. On one of those screens it changes over at once.",
+			func() -> bool: return ViewPrefs.marsh_3d(),
+			func(v: bool) -> void: MarshView3D.choose(v, get_tree())))
 	rows.append(_page("Scenes", "Every other scene: minigames, rhythm games, battles, labs and the creature probe sheet."))
 	# Pages that only touch the painted screens (the ShaderLab, the F-key look trials, the weather clock) are left out on
 	# a 3D scene, where they do nothing. On a 3D scene the light picker is the time of day.
