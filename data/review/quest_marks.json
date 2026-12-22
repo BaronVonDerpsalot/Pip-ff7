@@ -1,0 +1,23 @@
+{
+	"title": "Quest marks, now on every quest",
+	"look": [
+		"Follow the gold mark, the strip under the minimap and the dotted trail (tadpoles, in Reed Row).",
+		"Could you find everything without being told? Are doors and games quiet enough now?"
+	],
+	"pr": 447,
+	"card": "THE-236",
+	"added": "2026-12-22",
+	"order": 40,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"tadpoles_asked": true
+		},
+		"at": [
+			205,
+			230
+		]
+	}
+}

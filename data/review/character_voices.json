@@ -1,0 +1,22 @@
+{
+	"title": "Character voices",
+	"look": [
+		"Talk to three or four villagers.",
+		"Does each sound like a different person? Any voice grating or too loud?"
+	],
+	"pr": 405,
+	"card": "THE-246",
+	"added": "2026-12-22",
+	"order": 50,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}

@@ -121,3 +121,14 @@ func test_a_3d_save_opens_on_the_painting() -> void:
 	screen.queue_free()
 	await frames(2)
 	ViewPrefs.set_marsh_3d(true, false)
+
+
+## The review list shows the 3D marsh for its own item, and his own choice comes back after it.
+func test_review_item_shows_it_for_now() -> void:
+	ViewPrefs.set_marsh_3d(false, false)
+	ReviewList._set_up({"marsh_3d": true})
+	check(ViewPrefs.marsh_3d(), "the review item doesn't show the 3D marsh")
+	ReviewList._set_up({})
+	check(not ViewPrefs.marsh_3d(), "the next review item is still in 3D")
+	GameState.reset()
+	ViewPrefs.set_marsh_3d(true, false)

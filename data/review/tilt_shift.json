@@ -1,0 +1,21 @@
+{
+	"title": "Tilt-shift blur is back",
+	"look": [
+		"Walk around the square: is the blur at top and bottom pleasant or too strong?"
+	],
+	"pr": 442,
+	"card": "THE-267",
+	"added": "2026-12-22",
+	"order": 110,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}

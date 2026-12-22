@@ -15,6 +15,7 @@ static var _jam := true
 static var _tilt := true           # the tilt-shift blur (scripts/tilt_shift_3d.gd)
 static var _names := false         # the name and title labels over villagers, doors, quest spots, signs and minigame hosts
 static var _marsh := -1            # the Prologue's marsh screens in 3D: -1 as release.json says, 0 painted, 1 in 3D
+static var marsh_for_now := false      # the review list is showing the 3D marsh: wins over the choice, never saved
 const GROUP_LABELS := &"name_labels"
 static var _line_width := 0.3      # outline thickness of houses and props, a multiple of the built width
 static var _line_strength := 0.85  # 1 = full dark ink, 0 = soft grey
@@ -152,11 +153,14 @@ static func tag_label(l: Label3D) -> void:
 ## switch says (`marsh_3d` in release.json).
 static func marsh_3d() -> bool:
 	_ensure()
+	if marsh_for_now:
+		return true
 	return Release.marsh_3d() if _marsh < 0 else _marsh == 1
 
 
 static func set_marsh_3d(on: bool, keep := true) -> void:
 	_ensure()
+	marsh_for_now = false
 	_marsh = 1 if on else 0
 	if keep:
 		_save()

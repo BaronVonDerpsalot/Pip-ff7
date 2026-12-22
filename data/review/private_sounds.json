@@ -1,0 +1,15 @@
+{
+	"title": "New sounds: frogs, clicks, jingle",
+	"look": [
+		"Listen for marsh frogs, then open the pause menu and move about for the clicks.",
+		"Too loud, too quiet or right? Needs a build made on your PC."
+	],
+	"pr": 411,
+	"card": "",
+	"added": "2026-12-22",
+	"order": 70,
+	"jump": {
+		"scene": "res://scenes/marsh_arrival_3d.tscn",
+		"flags": {}
+	}
+}

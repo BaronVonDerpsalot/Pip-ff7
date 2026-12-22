@@ -6,6 +6,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | When you are about to... | Read |
 |---|---|
 | build any feature over one session (minigame, quest, cinematic, NPC, shop) | `staged-build.md` (MVP, user test, polish) |
+| finish anything the user has to see or hear, or read what he made of it | `review-list.md` |
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |

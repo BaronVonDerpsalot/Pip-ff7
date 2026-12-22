@@ -5,6 +5,7 @@ look. The paintings are the default until the user says yes to the 3D ones.
 
 ## The switch
 - Debug menu, "Marsh in 3D": this machine only, kept for next time, and it changes over at once on a marsh screen.
+- The in-game review list (V or R3), "The marsh in 3D": shows it for that item only.
 - `marsh_3d` in `release.json`: the default for everybody, builds included. Set it `true` to ship the 3D marsh.
 
 ## How it works

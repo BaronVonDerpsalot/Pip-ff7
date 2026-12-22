@@ -120,6 +120,11 @@ view). Beside the target the bottom of the screen names it with the Talk button.
   main quest that a cutscene starts gets a `"start"` list. `test_the_main_chain_always_points_somewhere` fails on a gap.
 - **A new quest needs nothing here.** The marks come from `WorldMapData.quest_markers()` (so give its steps targets in
   `data/districts/<region>_map.json`), the words from `QuestNudge`. The quest to do now shows from 70 m, others from 32 m.
+- **Somebody who is only there on their turn** (the post-runner, in one of three places) gets `here: <checks>` in their `== npc`
+  block, and `runs_to: <npc id>` to dash off along the streets when it ends (`scripts/npc_turns.gd`). A placement's `when` can't do
+  this: it is read once, when the square is built.
+- **Keep one quest's stops down one road.** A stop across the region costs the player a minute or more of running each way: before
+  placing one, look at what comes next in `lines/story.txt` and put it on the way there.
 - **Distinct from the rest:** doors (violet, a short faint beam) and minigame hosts (a small orange ring) are kept quiet, and the marks float, have ink
   outlines and never use a beam.
 - **Check:** `godot --headless --path . res://scenes/wickwater_3d.tscn -- --guide` walks the tadpole quest and a stop in each later stretch (who is marked, the
