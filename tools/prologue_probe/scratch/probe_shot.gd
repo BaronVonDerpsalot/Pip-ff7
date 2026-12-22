@@ -43,6 +43,8 @@ func _act(a: String, on: bool) -> void:
 	var e := InputEventAction.new(); e.action = a; e.pressed = on; Input.parse_input_event(e)
 func _process(d: float) -> void:
 	t += d
+	# Drawing is the slow part without a graphics card: only draw the frames just before a picture.
+	RenderingServer.render_loop_enabled = at.is_empty() or t >= at[0] - 3.0 * d
 	var cs := get_tree().current_scene
 	if cs is Fakeout and OS.get_cmdline_user_args().has("auto"): cs.autoplay = true
 	if cs and cs.scene_file_path != scene:
@@ -54,6 +56,8 @@ func _process(d: float) -> void:
 		set_meta("r", 1); print("SCENE ready ms ", Time.get_ticks_msec(), " t ", t)
 	if put != "" and cs is Screen and t > 0.5:
 		cs.pip.position = Vector2(put.get_slice(",", 0).to_float(), put.get_slice(",", 1).to_float()); put = ""
+	if put != "" and cs is PrologueOverworld and t > 0.5:  # metres there
+		cs._pip.position = cs._on_ground(put.get_slice(",", 0).to_float(), put.get_slice(",", 1).to_float()); put = ""
 	for q: PackedStringArray in says.duplicate():
 		if t >= float(q[1]) and cs != null and cs.get("_story") is Story3D and (cs.get("_story") as Story3D).can_talk():
 			says.erase(q)

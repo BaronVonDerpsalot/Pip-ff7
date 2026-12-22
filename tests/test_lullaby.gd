@@ -4,6 +4,7 @@ extends SmokeTest
 
 const SCENE := "res://scenes/rhythm/lullaby.tscn"
 
+var _arena: MinigameArena
 var _game: Node
 var _was_easy := false
 
@@ -11,15 +12,16 @@ var _was_easy := false
 func _open() -> void:
 	_was_easy = MinigameAssist.easy()
 	MinigameAssist.set_easy(false, get_tree())
-	_game = (load(SCENE) as PackedScene).instantiate()
-	add_child(_game)
+	_arena = (load(SCENE) as PackedScene).instantiate()
+	add_child(_arena)
+	_game = _arena.game
 	_game.set_process(false)  # the tests say what beat it is
 	await frames(2)
 	_to(0.0)
 
 
 func _close() -> void:
-	_game.queue_free()
+	_arena.queue_free()
 	await frames(2)
 	MinigameAssist.set_easy(_was_easy, get_tree())
 	GameState.clear_flag("lullaby_done")

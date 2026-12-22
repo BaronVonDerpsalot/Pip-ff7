@@ -123,18 +123,6 @@ Visitor: That's the one! That's the one with the smell! Thank you! Come and danc
 (A villager stands at the water's edge with their back to the Organ, swaying, with spirals for eyes. Their toes are tapping the wrong beat.)
 Pip [worried]: Hello? You're standing very close to something that snores.
 
-== wk_organ_1_wake
-(The frog's spirals drain out of their eyes. They look at the Organ. They look at Pip. They look at the Organ.)
-Villager: Oh, fiddlesticks. I was on the wall. I think I was on the wall.
-
-== wk_organ_2_wake
-(The squirrel shakes out their tail and finds a great deal of mud in it.)
-Villager: Was I singing? I felt like I was singing. I'd rather not have been.
-
-== wk_organ_3_wake
-(The frog blinks, twice, the second time rather late.)
-Villager: Thank goodness. I've had the tune in my head for an hour and I don't like it.
-
 == wk_organ_woken
 (An awake villager, dusty and wary, keeping a polite distance from the water.)
 Villager: I'm awake! Entirely! Please go and do whatever stops the rest of it.

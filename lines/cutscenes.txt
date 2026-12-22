@@ -266,8 +266,7 @@ wait 1
 Firefly [worried]: Pip. It's here. The swirl-eyed ones are standing by the Organ's pond, and the music's slipping through their fingers.
 shot Pip 4.6 215 5 0 up=0.95 fov=42
 Pip: Keep the music going! Keep everyone playing!
-Firefly: Wake them. Gently. Then we'll see about the beat.
-track murk
+Firefly: Then wake them. All of them, and keep them awake. It'll knock them flat as fast as you get them up, so keep moving.
 flag murk_arrived
 quest murk_push
 uncast firefly

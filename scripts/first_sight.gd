@@ -297,6 +297,18 @@ func _build_cover(first: bool) -> void:
 	_name_label.add_theme_color_override("font_outline_color", Color("2a1a10"))
 	_name_label.add_theme_constant_override("outline_size", 22)
 	_name_label.modulate.a = 0.0
+	if Prologue.done(PrologueOverworld.NIGHT):  # they reached the gate at dusk and slept there
+		var when := UIStyle.menu_font_on(Label.new())
+		when.text = "The next morning"
+		when.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		when.offset_top = -10.0
+		when.offset_bottom = 70.0
+		when.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		when.add_theme_font_size_override("font_size", 54)
+		when.add_theme_color_override("font_color", Color("ffe3a0"))
+		when.add_theme_color_override("font_outline_color", Color("2a1a10"))
+		when.add_theme_constant_override("outline_size", 12)
+		_name_label.add_child(when)
 	layer.add_child(_name_label)
 	create_tween().tween_property(_name_label, "modulate:a", 1.0, 0.9).set_delay(0.3)
 

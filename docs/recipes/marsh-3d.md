@@ -25,6 +25,10 @@ look, and they are by default (the user's yes, DECISIONS 2026-12-22). The painti
 - The dustbin at the pool's dead end is `MarshBin` (`scripts/marsh_bin.gd`), placed by `bin` in `PLACES`; 3D only.
 - Steps made for these scenes (`lines/cutscenes.txt`, top): `wipe`, `prop <name> pocket <who>`, `prop <name> held <who>`
   and `view ahead` (the camera cuts to in front of Pip, looking back at whoever is after him).
+- `prop X held Who` when X isn't in the scene yet pops it out of the holder, growing; `pocket` shrinks it away.
+- Mistle's and Firefly's wings are cut from their models at run time and drawn as a blur (`BuzzWings`), so no model file changes.
+- The walk to Wickwater ends at dusk (`PrologueDusk`): light, lanterns and a lower camera, from the second line of
+  `pr_overworld`. At the gate `pr_nightfall` plays and `FirstSight` says "The next morning" over the town's name.
 
 ## Checking a change
 - `run_tests.tscn -- only=marsh_view_3d`: the painted marsh's own story tests again in 3D, plus ways through, wading, steps, saves.
@@ -40,3 +44,5 @@ look, and they are by default (the user's yes, DECISIONS 2026-12-22). The painti
 - 2026-12-22: `Feel`'s shake used to write the camera's zoom outright, so any shake during a close-up snapped the view wide. It now adds to what is there. Anything else that nudges a camera must do the same.
 - 2026-12-22: the toon fill has its own sun (`light_dir`), set for a camera in the south. Look from the north and everybody is in shade unless it's turned round (`MarshView3D._light_side`).
 - 2026-12-22: Compatibility renders of these scenes reach about 15 game seconds a minute in the cloud. Skip ahead with `flags=beat:...` and `pip=x,y` rather than waiting for a scene to come round.
+- 2026-12-22: Godot renames a second node with the same name, so tell props apart by their texture, never by node name: footprints 2 onwards had been standing up as cards.
+- 2026-12-22: a scene that waits on something Pip does (`after:woken:`) must hold him from that moment. Left free, he walked back to the sign and met Firefly before she was introduced.

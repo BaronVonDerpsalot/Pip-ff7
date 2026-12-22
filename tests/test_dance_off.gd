@@ -5,7 +5,8 @@ extends SmokeTest
 const SCENE := "res://scenes/rhythm/dance_off.tscn"
 const STEP := 1.0 / 30.0
 
-var _dance: Node
+var _arena: MinigameArena
+var _dance: RhythmStage3D
 
 
 ## A clock moved by hand, so a set can be run faster than real time.
@@ -15,10 +16,17 @@ class HandClock extends BeatClock:
 	func audio_time() -> float:
 		return at
 
+	func start() -> void:
+		at = -lead_in
+		running = true
+
 
 func _open() -> void:
-	_dance = (load(SCENE) as PackedScene).instantiate()
-	add_child(_dance)
+	_arena = (load(SCENE) as PackedScene).instantiate()
+	add_child(_arena)
+	_dance = _arena.game
+	_dance.set("_real_tune", false)  # or it would look for its place in a song that isn't playing
+	_dance.set("_level", 1)
 	_dance.set_process(false)
 	(_dance.get("clock") as BeatClock).stop()
 	var hand := HandClock.new()
@@ -33,10 +41,13 @@ func _open() -> void:
 
 
 func _close() -> void:
-	_dance.queue_free()
+	_arena.queue_free()
 	await frames(2)
 	GameState.clear_flag("dance_off_best")
 	GameState.clear_flag("dance_off_done")
+	GameState.clear_flag("dance_off_level")
+	GameState.clear_flag("dance_off_best_easy")
+	GameState.clear_flag("dance_off_best_hard")
 
 
 func _tap(action: StringName) -> void:
@@ -150,4 +161,23 @@ func test_coming_back_from_a_pause_is_forgiven() -> void:
 	get_tree().paused = false
 	var notes: Array = _dance.get("_notes")
 	check(notes[0].state == "skip" and notes[1].state == "", "the arrow already on top of him doesn't count, the next does")
+	await _close()
+
+
+func test_levels() -> void:
+	await _open()
+	_tap(&"move_left")
+	check(_dance.get("_state") == "idle" and _dance.get("_level") == 0, "left on the first card picks Easy")
+	_tap(&"talk")
+	var easy: int = (_dance.get("_notes") as Array).size()
+	await _close()
+	await _open()
+	_tap(&"move_right")
+	check(_dance.get("_level") == 2, "right picks Hard")
+	_tap(&"talk")
+	var hard: int = (_dance.get("_notes") as Array).size()
+	check(hard > easy * 2, "with many more steps: %d against %d" % [hard, easy])
+	_dance.set("autopilot", true)
+	await _play_on(80.0)
+	check(_dance.get("_state") == "won" and GameState.get_flag("dance_off_best_hard", 0) > 0, "Hard can be won, and keeps its own best")
 	await _close()

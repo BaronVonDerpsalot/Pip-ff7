@@ -2,7 +2,7 @@
 # (THE-241: "doesn't make sense or is rushed, or doesn't have enough context"). All wording is his to change.
 # "== name" starts a scene. "Speaker [expression, mood]: text" is a line, (brackets) are narration, blank and # ignored.
 # The pr_ scenes on the painted screens are played as cutscenes, so steps (camera, zoom, walk, face, prop, wait, fart: see
-# lines/cutscenes.txt) can sit between the lines. These hold lines only, no steps: pr_first_land and pr_overworld (the
+# lines/cutscenes.txt) can sit between the lines. These hold lines only, no steps: pr_first_land, pr_overworld and pr_nightfall (the
 # two 3D places), the frog's own conversations (frog_...) and end_card.
 # `fart player <line>` stops the scene until the player farts, with that line as the prompt on screen (a number after it:
 # he does it by himself after that many seconds).
@@ -283,6 +283,13 @@ Pip [happy]: I've DONE a mountain.
 Firefly [neutral]: I know. I saw you at the top.
 Pip [happy]: Somebody there might have seen her. EVERYBODY comes, Mistle said.
 Firefly [happy]: Then we ask everybody. Lanterns first.
+
+== pr_nightfall
+# At Wickwater's gate, after dark. The town opens the next morning. Draft wording.
+Firefly [neutral]: Everybody's gone to bed, Pip. We'll go in when it's light.
+Pip [neutral]: I'm not even a bit...
+(He's asleep. He's asleep standing up.)
+Firefly [happy]: ...tired. No. Of course you're not.
 
 == end_card
 (To be continued)

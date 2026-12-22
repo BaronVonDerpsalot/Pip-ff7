@@ -1,0 +1,18 @@
+{
+	"title": "Dusk falls on the way to Wickwater",
+	"look": [
+		"Walk up the road from the start: the evening comes down and the camera drops as Pip talks about the lights. Low enough?",
+		"Is the town's glow in the gap inviting?",
+		"Go in at the gate: do the bedtime lines and \"The next morning\" work? The words are a first draft."
+	],
+	"pr": 493,
+	"card": "THE-279",
+	"added": "2026-12-22",
+	"order": 21,
+	"jump": {
+		"scene": "res://scenes/prologue_overworld.tscn",
+		"flags": {
+			"prologue": true
+		}
+	}
+}

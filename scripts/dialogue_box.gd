@@ -18,6 +18,8 @@ extends CanvasLayer
 ## Font, colours and window: the UI theme (UIStyle). Alegreya here; menus use Fredoka (UIStyle.menu_theme).
 
 signal finished
+## Line `index` has just come up.
+signal line_shown(index: int)
 signal chose(index: int, conversation: String)
 
 const LINES_FILE := "res://lines/slice.txt"
@@ -311,6 +313,7 @@ func _show() -> void:
 		_babble.say(line.speaker, line.text, line.get("mood", ""))
 	else:
 		_babble.stop()
+	line_shown.emit(_at)
 	if not _revealing():
 		_line_done()
 

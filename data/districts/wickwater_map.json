@@ -29,7 +29,7 @@
 		},
 		"murk_push": {
 			"start": ["OC.c"],
-			"wake": ["item:organ_1", "item:organ_2", "item:organ_3"],
+			"wake": ["OC.c"],
 			"push": ["OC.c"]
 		},
 		"tiptoe": {

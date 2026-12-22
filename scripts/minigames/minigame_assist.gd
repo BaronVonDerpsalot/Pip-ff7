@@ -15,9 +15,9 @@ signal closed
 const EASY := {
 	"res://scripts/minigames/frog_duet.gd": {"note_time": 1.35, "min_note_time": 1.5},
 	"res://scripts/minigames/mushroom_snake.gd": {"step_time": 1.4, "min_step_time": 1.6, "speed_up": 0.5},
-	"res://scripts/minigames/band_awake.gd": {"doze_seconds": 1.5, "hold_min": 1.4, "hold_max": 1.4,
-			"crowd_gain": 1.5, "crowd_loss": 0.5, "gas_refill": 1.6},
-	"res://scripts/minigames/tune_choir.gd": {"doze_seconds": 1.5, "hold_min": 1.4, "hold_max": 1.4, "gas_refill": 1.6},
+	"res://scripts/minigames/band_awake.gd": {"stamina": 1.35, "crowd_gain": 1.5, "crowd_loss": 0.5, "gas_refill": 1.6,
+			"bean_gas": 1.3},
+	"res://scripts/minigames/tune_choir.gd": {"stamina": 1.35, "crowd_gain": 1.5, "crowd_loss": 0.5, "gas_refill": 1.4},
 	"res://scripts/minigames/fart_flight.gd": {"gap": 1.3, "min_gap": 1.3, "scroll_speed": 0.8,
 			"max_scroll_speed": 0.8, "gravity": 0.85, "lift": 0.92},
 	"res://scripts/minigames/stone_skimming_3d.gd": {"power_speed": 0.6, "angle_speed": 0.6},

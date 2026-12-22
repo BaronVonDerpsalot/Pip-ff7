@@ -15,15 +15,18 @@ const SHARP_BAND := 0.16
 var _cam: Camera3D
 var _mat: ShaderMaterial
 var _focus := 0.6
+## How much of the blur to show, 0 to 1. A scene turns it down while its camera is on something to be read.
+var strength := 1.0
 
 
-static func attach(scene: Node, cam: Camera3D) -> void:
+static func attach(scene: Node, cam: Camera3D) -> TiltShift3D:
 	if scene == null or cam == null or scene.has_node("TiltShift"):
-		return
+		return null
 	var t := TiltShift3D.new()
 	t.name = "TiltShift"
 	t._cam = cam
 	scene.add_child(t)
+	return t
 
 
 func _ready() -> void:
@@ -52,7 +55,7 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	var view := get_viewport()
-	_mat.set_shader_parameter("max_blur", BLUR_PX * view.get_texture().get_height() / 1080.0)
+	_mat.set_shader_parameter("max_blur", BLUR_PX * strength * view.get_texture().get_height() / 1080.0)
 	# Focus on Pip's middle; on the middle of the picture's lower half when a cutscene looks elsewhere.
 	var want := 0.6
 	var pip := get_parent().get("_pip") as Node3D
