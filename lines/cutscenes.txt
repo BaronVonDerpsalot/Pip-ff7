@@ -52,6 +52,7 @@
 #   stomp <id> 4 [push=2.5]  they jump and land on 4 beats; the murk jolts back
 #   murk 0.8 17 5 / murk gone 3    how high it stands (0 to 1), how near its front is (metres), over 5 s
 #   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
+#   piano set <point> / look / sit / play / wave / down / gone   Pip's night piano; `play` is the player's part (night-piano.md)
 #   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
 #   spoken lines play beside those; positions there are metres "x,z" or a story npc's id.
 #
@@ -338,6 +339,54 @@ flag wickwater_done
 uncast firefly
 bars off 0.8 &
 camera follow 1.8
+
+== night_piano
+# That night (chapter wk_night, THE-287): everyone has gone to bed. There is a piano on the Green. Pip looks round, sits down and
+# plays, and the player plays with him. When the song is over he looks straight at whoever is watching, waves, and goes on his way.
+box bottom
+wait 0.6
+fade out 2.4
+bars on 0
+light night
+place Pip 260.2,3.6 150
+ready
+festoon
+piano set 266,-2.5
+shot 265.2,-2.5 14 -20 9 0 up=2.4 fov=42
+wait 1.5
+fade in 2.8
+shot 265,-2.5 9.5 -12 8 9 up=1.5 fov=42 &
+wait 1.6
+(Everyone has gone to bed. The lanterns are the only ones still up.)
+(Somebody has left a piano on the Green.)
+walk Pip 263.4,0.4
+shot 265.2,-2.5 5.2 -8 6 0 up=0.7 fov=40
+shot 265.2,-2.5 4.4 4 6 6 up=0.65 fov=40 &
+walk Pip 265.02,-2.44
+piano look
+shot 265.3,-2.6 3.8 14 13 0 up=0.68 fov=38
+shot 265.25,-2.6 3.7 4 16 3 up=0.62 fov=38 &
+piano sit
+piano play
+shot 265.25,-2.7 3.0 -2 6 5 up=0.78 fov=36 &
+wait 1.6
+piano wave
+piano down
+shot 261.2,0 9.5 56 9 0 up=0.9 fov=46
+shot 260.2,0.8 9.5 58 7 7 up=1.5 fov=46 &
+walk Pip 262.2,-0.6
+walk Pip 257.4,2.2
+wait 1.2
+fade out 2.2
+piano gone
+light bluehour
+place Pip 256.6,17 10
+flag night_piano_done
+ready
+wait 0.4
+bars off 0.1
+camera follow 0
+fade in 1.8
 
 == road_lights
 # The far road out past Reed Row, the first time Pip comes to it after the push: it was black as a boot, and now the lamps

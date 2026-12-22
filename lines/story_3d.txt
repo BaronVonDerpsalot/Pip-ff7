@@ -524,6 +524,13 @@ cutscene: murk_push
 when: ch:wk_murk + flag:murk_arrived + wake_all:Organ
 needs: toad_stomper
 
+# 3b. That night: Pip and a piano (THE-287). It starts by itself, wherever he is once the push is over.
+== trigger night_piano
+at: 0,0
+radius: 5000
+cutscene: night_piano
+when: ch:wk_night
+
 # 4. The far road past Reed Row: its lamps (lamps_need flag:road_lit) catch as Pip comes to it after the push (THE-243).
 == trigger road_lights
 at: 305,351
