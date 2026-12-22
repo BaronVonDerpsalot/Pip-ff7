@@ -12,8 +12,10 @@ extends CanvasLayer
 
 const ACTION := &"debug_fps_log"
 const DIR := "user://perf"
-## A frame longer than this (about 30 fps) counts as a hitch and gets a full row.
+## A frame longer than this (about 30 fps) counts as a hitch and gets a full row. With the game capped at 30 every frame
+## is that long, so then only one well over the cap's own length counts (`_hitch_ms`).
 const HITCH_MS := 33.4
+const OVER_CAP := 1.35
 const SAMPLE_EVERY := 0.5
 const FLUSH_EVERY := 4.0
 const HEADER := "kind,t,fps,frame_ms,process_ms,physics_ms,draw_calls,primitives,objects,vmem_mb,scene,pip_x,pip_z,cam_x,cam_y,cam_z,cover_built,cover_pending,loading,render_cpu_ms,render_gpu_ms"
@@ -72,10 +74,10 @@ func _ready() -> void:
 		push_warning("FPS log: could not open " + _path)
 		queue_free()
 		return
-	_file.store_line("# Pip FF7 fps log, godot %s, %s, %s, %s, window %s, started %s" % [
+	_file.store_line("# Pip FF7 fps log, godot %s, %s, %s, %s, window %s, started %s, cap %d" % [
 		Engine.get_version_info().get("string", "?"), RenderingServer.get_video_adapter_name(),
 		ProjectSettings.get_setting("rendering/renderer/rendering_method", "?"), OS.get_name(),
-		get_window().size, stamp])
+		get_window().size, stamp, Engine.max_fps])
 	_file.store_line(HEADER)
 	_label = Label.new()
 	_label.position = Vector2(24, 1010)
@@ -101,7 +103,7 @@ func _process(_delta: float) -> void:
 	var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	var objs := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
-	var hitch := frame_ms > HITCH_MS
+	var hitch := frame_ms > _hitch_ms()
 	if hitch:
 		_hitches += 1
 	if hitch or t >= _next_sample:
@@ -116,6 +118,10 @@ func _process(_delta: float) -> void:
 		_next_flush = t + FLUSH_EVERY
 		_flush()
 		_label.text = "● REC fps log  %d:%02d  %d hitches   (F7 stops)" % [int(t) / 60, int(t) % 60, _hitches]
+
+
+static func _hitch_ms() -> float:
+	return HITCH_MS if Engine.max_fps <= 0 else maxf(HITCH_MS, 1000.0 / Engine.max_fps * OVER_CAP)
 
 
 ## The full-detail tail of an S or H row (columns vmem_mb to loading).
@@ -145,6 +151,9 @@ func _detail() -> String:
 		var job: Variant = scene.get("_tuft_job")
 		if job is Dictionary and not (job as Dictionary).is_empty():
 			loading.append("cover_build")
+		var jam: Variant = scene.get("_jam_job")
+		if jam is Dictionary and not (jam as Dictionary).is_empty():
+			loading.append("jam_build")
 		var chunks: Variant = scene.get("_chunks")
 		if chunks is Dictionary:
 			for id: Variant in (chunks as Dictionary):

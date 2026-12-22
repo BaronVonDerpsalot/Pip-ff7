@@ -1,0 +1,26 @@
+{
+	"title": "New villagers 2: Vesper and Gideon",
+	"look": [
+		"Follow the gold marks: Vesper is the bat in Lantern Row, Gideon the goat in the Stair Alley.",
+		"Are they worth talking to? They stay outdoors, with their marks on, until you've said hello."
+	],
+	"pr": 466,
+	"card": "THE-244",
+	"added": "2026-12-22",
+	"order": 46,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			70,
+			-22
+		],
+		"people": {
+			"vesper_wick": "vesper_met",
+			"gideon_tread": "gideon_met"
+		}
+	}
+}

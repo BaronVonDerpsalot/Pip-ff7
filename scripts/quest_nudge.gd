@@ -14,12 +14,24 @@ static var file := "res://lines/nudges.txt"
 ## item is about (ReviewList). Side quests count too. Empty in normal play.
 static var focus: Array[String] = []
 
+## People to meet, story id to the flag their first talk sets: the ones a review item is about. Until Pip has met them all
+## they are the thing to do, each has a mark, and they stay out of doors (NpcRoutines). Empty in normal play.
+static var people: Dictionary = {}
+const PEOPLE := "people"   ## what `now()` gives as the quest then
+
 static var _entries := {}
 static var _loaded := false
 
 
 ## What to do now: {"log": String, "firefly": String, "quest": String (the quest it's about, or "")}.
 static func now() -> Dictionary:
+	var left := unmet()
+	if not left.is_empty():
+		var names: Array[String] = []
+		for id in left:
+			names.append(id.get_slice("_", 0).capitalize())
+		var text := "Say hello to %s." % ", ".join(names)
+		return {"log": text, "firefly": text, "quest": PEOPLE}
 	var ch := StorySpine.current()
 	var quest_id := ""
 	var step_id := ""  # "start" until the quest has begun
@@ -52,6 +64,20 @@ static func now() -> Dictionary:
 		auto_fire = "I think %s%s could use a hand, Pip." % [giver, " in " + where if where != "" else ""]
 	return {"log": _fill(_pick("log", [quest_id], step_id, auto_log), giver, where),
 			"firefly": _fill(_pick("firefly", [quest_id], step_id, auto_fire), giver, where), "quest": quest_id}
+
+
+## The story ids in `people` Pip hasn't talked to yet.
+static func unmet() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in people:
+		if not GameState.get_flag(people[id], false):
+			out.append(id)
+	return out
+
+
+## Whether a review item's quests or people still want something.
+static func following() -> bool:
+	return focus_quest() != "" or not unmet().is_empty()
 
 
 ## The first unfinished quest in `focus`, or "".

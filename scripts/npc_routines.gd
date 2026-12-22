@@ -310,7 +310,7 @@ func _make_state(def: Dictionary, n: Dictionary) -> void:
 		s["home"] = _dynamic_spot(s, "rim") if home_name == "rim" else _spot(s, home_name)
 		if s["home"] == Vector2.INF:
 			errors.append("routine %s: unknown home %s" % [def["id"], home_name])
-		else:
+		elif not QuestNudge.unmet().has(String(n.get("story", ""))):   # somebody to meet is out from the start
 			_hide(s)
 			s["phase"] = "delay"
 			var dl := String(def["delay"]).split("-")
@@ -589,11 +589,16 @@ func _begin(s: Dictionary) -> void:
 	var verb: String = st[0]
 	s["best"] = INF
 	s["prog"] = 0.0
+	if verb in ["stroll_home", "enter_house"] and QuestNudge.unmet().has(String(s["n"].get("story", ""))):
+		s["t"] = 5.0   # somebody the user is looking for stays out
+		s["phase"] = "wait"
+		_idle(s, true)
+		return
 	match verb:
 		"leave_house":
 			if String(s["def"]["home"]) == "rim" and s["inside"]:
 				s["home"] = _dynamic_spot(s, "rim")
-			if s["home"] == Vector2.INF:
+			if s["home"] == Vector2.INF or (not s["inside"] and QuestNudge.unmet().has(String(s["n"].get("story", "")))):
 				_next(s)
 				return
 			s["pos"] = s["home"]

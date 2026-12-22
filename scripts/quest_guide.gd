@@ -160,6 +160,8 @@ func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 	for m: Dictionary in markers:
 		if not covers(String(m["quest"])):
 			continue
+		if m["quest"] == QuestNudge.PEOPLE and live.has(m["target"]):   # out on their round, not where they were placed
+			m["pos"] = Vector2(live[m["target"]]["pos"].x, live[m["target"]]["pos"].z)
 		var d := here.distance_to(m["pos"])
 		if m["quest"] == quest and (goal.is_empty() or d < float(goal["d"])):
 			goal = m.duplicate()

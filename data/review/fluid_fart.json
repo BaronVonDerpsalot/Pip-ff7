@@ -1,8 +1,8 @@
 {
-	"title": "Trial: fluid fart cloud",
+	"title": "Pip's fluid fart cloud, without the hitch",
 	"look": [
-		"Press F1, turn on Fluid fart cloud, then fart.",
-		"Better than the green ball? Any slowdown?"
+		"Fart a few times, standing and walking. The swirling cloud is now the normal one, so no F1 needed.",
+		"Is the stutter gone when he lets one off? Does the cloud still look as good?"
 	],
 	"pr": 434,
 	"card": "THE-152",
@@ -18,5 +18,6 @@
 			0,
 			6
 		]
-	}
+	},
+	"rev": 2
 }
