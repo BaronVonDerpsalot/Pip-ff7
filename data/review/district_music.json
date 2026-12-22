@@ -1,11 +1,11 @@
 {
 	"title": "District music",
 	"look": [
-		"Walk south out of Market Square into Organ Courtyard and stay there.",
-		"The track should fade to the new district's. Needs a build made on your PC."
+		"Walk from one district to another and listen to the change.",
+		"Does one tune slide into the next without a gap? (It now takes 8 seconds.)"
 	],
 	"pr": 410,
-	"card": "THE-176",
+	"card": "THE-286",
 	"added": "2026-12-22",
 	"order": 60,
 	"jump": {
@@ -18,5 +18,6 @@
 			0,
 			70
 		]
-	}
+	},
+	"rev": 2
 }

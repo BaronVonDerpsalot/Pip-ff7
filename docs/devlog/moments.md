@@ -65,3 +65,4 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-20 [hsm] Thousands of tufts of grass were planted and none could be seen, because they were underneath the other grass. (About 40 minutes.) — THE-227, PR #363
 - 2026-12-21 [hsm] A wheelbarrow push was bought for the barrow race, and it was far too slow to race. (3 credits; rebuilt from Pip's own walk and run.) — THE-204, PR #389
 - 2026-12-22 [hsm] This account ran out of quota two minutes into listing its own mistakes. (Three hours' wait, then it carried on listing them.) — THE-179
+- 2026-12-22 [hsm] The user was asked to judge new sounds that had been sent to the project's files and never to his computer. The verdict was that they could not be heard. (They are on it now.) — THE-286

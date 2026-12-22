@@ -9,7 +9,6 @@ extends Node2D
 ## MinigameLink).
 
 const BACKDROP := preload("res://assets/screens/marsh_wide/marsh_wide_bg.jpg")
-const FART_SOUND := preload("res://assets/pip/fart.wav")
 const PASS_SOUND := preload("res://assets/minigames/platformer/kenney/coin.ogg")
 const BUMP_SOUND := preload("res://assets/minigames/platformer/kenney/land.ogg")
 const SKIP_SOUND := preload("res://assets/audio/skim/skip_1.ogg")
@@ -217,7 +216,7 @@ func _flap() -> void:
 	_fart_time = 0.0
 	_live.restart()
 	_puff()
-	_play(FART_SOUND, _rng.randf_range(0.9, 1.35), -4.0)
+	_play(PipSounds.fart_stream(), _rng.randf_range(0.9, 1.35), -4.0)
 	_rumble()
 
 

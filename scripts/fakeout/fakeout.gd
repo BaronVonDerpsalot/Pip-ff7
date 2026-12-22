@@ -14,7 +14,6 @@ extends Control
 signal _never
 
 const LINES := "res://lines/fakeout.txt"
-const FART := preload("res://assets/pip/fart.wav")
 const SHADER := preload("res://scripts/fakeout/retro.gdshader")
 const FONT := preload("res://assets/fonts/pressstart2p/PressStart2P.ttf")
 
@@ -647,7 +646,7 @@ func _reboot() -> void:
 	_set.anim.play("pip_fart")
 	_set.anim.speed_scale = 1.0
 	await _wait(0.35)
-	_voice.stream = FART
+	_voice.stream = PipSounds.fart_stream()
 	_voice.play()
 	Feel.rumble(&"fart")
 	_set.shake(1.0)

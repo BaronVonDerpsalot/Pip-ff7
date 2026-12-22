@@ -1,0 +1,23 @@
+{
+	"title": "Tune the band: a shorter walk for the string",
+	"look": [
+		"Talk to Fennick by the Bandstand, then follow the trail for the reed, the skin and the string.",
+		"The string is now by the south stall in Lantern Row, not up at the Squirrel Nest. Is the walk about right?"
+	],
+	"pr": 487,
+	"card": "THE-252",
+	"added": "2026-12-22",
+	"order": 48,
+	"quest": "tune_the_band",
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			250,
+			8
+		]
+	}
+}

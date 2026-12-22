@@ -320,8 +320,8 @@ Pip: One reed, one string, one skin. In the sack!
 Pip [happy]: This is the one. Fresh, green, fat in the stem. A reed for Fennick's pipes!
 
 == wk_band_string
-(A bright string, strung between two twigs in a squirrel's nest. The nest is empty, but only for the moment.)
-Pip: A string! It was in the nest. It's shiny and it's nobody's, I think. Sorry, squirrel.
+(A coil of bright string beside the stall, left over from hanging the festival lanterns. The stallkeeper nods: take it.)
+Pip [happy]: A string for Fennick's fiddle! It used to hold up lanterns. Now it gets to be music!
 
 == wk_band_skin
 (A drum skin on a drying frame, stretched tight and nearly dry. A frog drummer's initials are on it.)

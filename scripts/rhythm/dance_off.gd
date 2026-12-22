@@ -31,7 +31,6 @@ const FREE_BEATS := 1.5
 
 const BACKDROP := preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
 const MOLE := preload("res://assets/mole/live3d/mole_live.glb")
-const FART_SOUND := preload("res://assets/pip/fart.wav")
 const PLOP := preload("res://assets/audio/skim/plop.ogg")
 const MURMUR := preload("res://assets/audio/ambience/crowd_murmur.ogg")
 ## The best score, kept in the save.
@@ -492,7 +491,7 @@ func _move_crowd(by: float) -> void:
 ## A run of moves in a row: Pip toots, and it's a hit.
 func _toot() -> void:
 	_pip.farting = 0.4
-	_play(FART_SOUND, _rng.randf_range(1.15, 1.35), -4.0)
+	_play(PipSounds.fart_stream(), _rng.randf_range(1.15, 1.35), -4.0)
 	Feel.rumble(&"fart", 0.5)
 	popup("%d in a row!" % combo, _pip.feet + Vector2(0, -470), Color(0.8, 1.0, 0.45))
 
@@ -502,7 +501,7 @@ func _win() -> void:
 	GameState.set_flag(DONE_FLAG)
 	_keep_best()
 	_mole.strike("slump")
-	_play(FART_SOUND, 0.8, 0.0)
+	_play(PipSounds.fart_stream(), 0.8, 0.0)
 	_pip.farting = 1.0
 	_voice.say("bulratha", "Encore! Encore!", "happy")
 	Feel.rumble(&"heavy")

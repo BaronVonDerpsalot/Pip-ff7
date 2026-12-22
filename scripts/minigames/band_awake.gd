@@ -12,7 +12,6 @@ extends Node2D
 ## leaves from the cards (held, it leaves at any time: MinigameLink).
 
 const BACKDROP := preload("res://assets/screens/h1_bandstand_day_01/h1_bandstand_day_01_bg.jpg")
-const FART_SOUND := preload("res://assets/pip/fart.wav")
 const SNORE_SOUND := preload("res://assets/pip/snore.wav")
 const MURMUR := preload("res://assets/audio/ambience/crowd_murmur.ogg")
 const TRACK := "res://assets/music/gisa/track.json"
@@ -329,7 +328,7 @@ func fart(level: int) -> void:
 	_fart_time = 0.0
 	_live.restart()
 	_puff(power)
-	_play(FART_SOUND, lerpf(1.35, 0.75, power) * _rng.randf_range(0.95, 1.05), lerpf(-8.0, 2.0, power))
+	_play(PipSounds.fart_stream(), lerpf(1.35, 0.75, power) * _rng.randf_range(0.95, 1.05), lerpf(-8.0, 2.0, power))
 	if rumble > 0.0:
 		Feel.vibrate(0.5 * rumble * power, rumble * power, 0.1 + 0.3 * power)
 	_popup(FartMoves.fart_name(level) + "!", _pip.position + Vector2(0, -280), FartMoves.colour(level))
