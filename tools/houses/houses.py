@@ -22,7 +22,19 @@ TYPES = {
  "shop": "a small single-storey shopfront house with a wide open counter window and a wooden shutter, a flared curved-eave roof, ",
  "stilt": "a timber house raised on four stilts over water with a short ladder, a flared curved-eave roof, a small porch, ",
  "inn": "a wide two-storey timber inn with a balcony along the upper floor, a flared stacked two-tier curved-eave roof, a double door, ",
+
+ # 2026-12-22: the seven buildings that had no model (docs/art/wickwater-props.md, "Houses and big structures")
+ "hut": "a small round frog house with plaster walls and a domed reed-thatch roof, a round door and two round windows, ",
+ "lily": "a grand round frog house with a tall domed reed-thatch roof, a lily-pad terrace round the door and a tiny pond beside it, ",
+ "toad": "a squat single-storey cottage with its shutters nailed shut and a low sagging roof, ",
+ "hall": "a tall timber hall with three stacked curved-eave roofs, broad steps up to wide doors, round pillars along the front, ",
+ "bath": "a tall many-storey bathhouse with red balconies on every floor and stacked curved-eave roofs, steam vents on the ridges, ",
+ "bandstand": "a raised round open bandstand with eight thin posts and a curved lacquered roof, a low rail round the boards, ",
+ "shed": "an open-fronted timber shed with a single sloping roof, ",
 }
+# thatch types: the roof is plain flat straw-gold thatch instead of jade tile (its own hue window in the recolour shader)
+THATCH = {"hut", "lily"}
+RULE_THATCH = RULE.replace("the roof is plain flat jade-green tiles in a single colour", "the roof is plain flat straw-gold reed thatch in a single colour")
 
 def call(base, path, data=None, raw=False, tries=4):
     for i in range(tries):
@@ -62,7 +74,7 @@ def concepts(a):
     for t in a.types.split(","):
         for s in [int(x) for x in a.seeds.split(",")]:
             n = f"{t}_s{s}"
-            ids[n] = call(base, "/prompt", {"prompt": flux(STYLE + RULE + TYPES[t], n, s)})["prompt_id"]
+            ids[n] = call(base, "/prompt", {"prompt": flux(STYLE + (RULE_THATCH if t in THATCH else RULE) + TYPES[t], n, s)})["prompt_id"]
     for n, pid in ids.items():
         h = wait(base, pid)
         for im in h["outputs"]["12"]["images"]: fetch(base, im, os.path.join(a.out, f"{n}.png"))
