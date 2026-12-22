@@ -1689,8 +1689,9 @@ func _chain_probe() -> void:
 	await _expect_link("wk_tutorial", "lost_tadpoles")
 	await _chain_talk("fennick_glissade", where, "wk_fennick_not_now")
 	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_hello")
-	for id: String in ["tadpole_1", "tadpole_2", "tadpole_3"]:
-		await _chain_talk(id, where, "wk_tadpole_found")
+	await _chain_talk("tadpole_1", where, "wk_tadpole_found")
+	await _chain_talk("tadpole_2", where, "wk_tadpole_found_2")
+	await _chain_talk("tadpole_3", where, "wk_tadpole_found_3")
 	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_reward")
 	await _expect_link("wk_festival_prep", "tune_the_band")
 	await _chain_talk("fennick_glissade", where, "wk_fennick_hello")
