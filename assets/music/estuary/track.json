@@ -1,0 +1,32 @@
+{
+ "name": "estuary (Filmstro)",
+ "bpm": 60,
+ "beats_per_bar": 4,
+ "loop_beats": 143.09,
+ "first_beat": 0.0,
+ "fade_beats": 2,
+ "stems": {
+  "main": "estuary_main.ogg"
+ },
+ "moods": [
+  {
+   "name": "explore",
+   "mix": {
+    "main": 1.0
+   }
+  },
+  {
+   "name": "tension",
+   "mix": {
+    "main": 1.0
+   }
+  },
+  {
+   "name": "battle",
+   "mix": {
+    "main": 1.0
+   }
+  }
+ ],
+ "stingers": {}
+}

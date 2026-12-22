@@ -35,6 +35,12 @@ const DEFAULT_TRACK := "res://assets/music/olympus/track.json"
 const SILENT_DB := -80.0
 ## Scheduling never picks a boundary closer than this, so a frame's lag can't make it miss one.
 const LEAD := 0.06
+## A pool's track is left once it has played this long, at the end of a whole time through.
+const POOL_MIN_S := 90.0
+## Every this many changes a pool plays its odd track out (ScreenMusic, a district's own track).
+const POOL_ODD_EVERY := 3
+## How fast hush() takes the music down and lets it back, in dB per second.
+const HUSH_SPEED := 14.0
 ## How fast the music ducks under a stinger and comes back, in dB per second.
 const DUCK_SPEED := 60.0
 
@@ -82,6 +88,15 @@ var _last_beat := -1
 ## The track.json now playing (see play_track_once), "none" while silenced.
 var track_path := ""
 var _silencing: Tween
+## The pool now playing from (play_pool): track.json paths, plus its odd one out ("" for none).
+var _pool: Array[String] = []
+var _pool_odd := ""
+var _pool_left := 0.0
+var _pool_changes := 0
+var _pool_fade := 5.0
+var _hush_to := 0.0
+var _hush_db := 0.0
+var _hush_frame := -10
 
 static var _instance: Music
 
@@ -118,6 +133,11 @@ static func current() -> Music:
 ## Switches to another track, fading the old one out over `fade` seconds. The new one starts in the mood of
 ## the same name as the old one's, if it has one, else its first mood. Takes a MusicTrack or a track.json path.
 func play_track(what: Variant, fade := 1.0) -> void:
+	_pool.clear()
+	_play(what, fade)
+
+
+func _play(what: Variant, fade: float) -> void:
 	var next: MusicTrack = what if what is MusicTrack else MusicTrack.load_json(str(what))
 	track_path = "" if what is MusicTrack else str(what)
 	if not is_node_ready():
@@ -130,14 +150,69 @@ func play_track(what: Variant, fade := 1.0) -> void:
 ## Like play_track, but does nothing when that track is already playing: so every screen of a district can ask for
 ## the district's track and only the first one starts it. A missing track.json is ignored (the music carries on).
 func play_track_once(path: String, fade := 1.5) -> void:
-	if path == track_path or not FileAccess.file_exists(path):
+	if not FileAccess.file_exists(path):
 		return
-	play_track(path, fade)
+	_pool.clear()
+	if path != track_path:
+		_play(path, fade)
+
+
+## Plays from a pool of tracks, so no place loops one. If a pool track (or `odd`) is already playing it carries
+## on; otherwise one is picked at random. Once it has played POOL_MIN_S or more, the next comes in at the end of
+## a time through, and every POOL_ODD_EVERY-th change is `odd`. Tracks not on this machine are left out.
+func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
+	var here: Array[String] = []
+	for path: String in paths:
+		if FileAccess.file_exists(path):
+			here.append(path)
+	if here.is_empty():
+		return
+	_pool = here
+	_pool_odd = odd if FileAccess.file_exists(odd) else ""
+	_pool_fade = fade
+	if track_path in _pool or (_pool_odd != "" and track_path == _pool_odd):
+		if _pool_left <= 0.0:
+			_pool_left = _turn_length(fade)
+		return
+	_pool_play(_pool.pick_random(), fade)
+
+
+func _next_in_pool() -> void:
+	_pool_changes += 1
+	var next := _pool_odd if _pool_odd != "" and _pool_changes % POOL_ODD_EVERY == 0 else ""
+	if next == "" or next == track_path:
+		var others := _pool.filter(func(p: String) -> bool: return p != track_path)
+		if others.is_empty():
+			_pool_left = _turn_length(_pool_fade)
+			return
+		next = others.pick_random()
+	_pool_play(next, _pool_fade)
+
+
+func _pool_play(path: String, fade: float) -> void:
+	_play(path, fade)
+	_pool_left = _turn_length(fade)
+
+
+## How long the track playing stays: whole times through, at least POOL_MIN_S, less the fade into the next.
+func _turn_length(fade: float) -> float:
+	var next: MusicTrack = track if _requested == null else _requested
+	if next == null:
+		return POOL_MIN_S
+	var once := maxf(next.loop_seconds(), 1.0)
+	return ceilf(POOL_MIN_S / once) * once - fade
+
+
+## Holds the music `db` down (a hum Pip is following). Call every frame; stop calling and it comes back.
+func hush(db: float) -> void:
+	_hush_to = minf(db, 0.0)
+	_hush_frame = Engine.get_process_frames()
 
 
 ## Fades the music out to silence over `fade` seconds and leaves it so until the next track starts (a screen
 ## that wants no music, ScreenMusic "none"). Asking again while it is already silent does nothing.
 func silence(fade := 1.5) -> void:
+	_pool.clear()
 	if track_path == "none":
 		return
 	track_path = "none"
@@ -149,7 +224,12 @@ func silence(fade := 1.5) -> void:
 
 func _fade_out(fade: float) -> void:
 	_silencing = create_tween()
-	_silencing.tween_property(self, "_fade_db", SILENT_DB, fade)
+	var from := db_to_linear(_fade_db)
+	_silencing.tween_method(func(k: float) -> void: _fade_db = _gain_db(from * cos(k * PI / 2.0)), 0.0, 1.0, fade)
+
+
+static func _gain_db(gain: float) -> float:
+	return maxf(linear_to_db(maxf(gain, 0.0)), SILENT_DB)
 
 
 func _start(next: MusicTrack, fade: float) -> void:
@@ -193,9 +273,12 @@ func _start(next: MusicTrack, fade: float) -> void:
 	if old != null and fade > 0.0:
 		_fade_db = SILENT_DB
 		_player.volume_db = SILENT_DB
-		create_tween().tween_property(self, "_fade_db", 0.0, fade)
-		var out := create_tween()
-		out.tween_property(old, "volume_db", SILENT_DB, fade)
+		# Equal power: the old one leaves as the new one arrives, with no dip between them. (Fading in dB leaves
+		# both near silent half way, which sounds like a cut.)
+		create_tween().tween_method(func(k: float) -> void: _fade_db = _gain_db(sin(k * PI / 2.0)), 0.0, 1.0, fade)
+		var from := db_to_linear(old.volume_db)
+		var out := old.create_tween()
+		out.tween_method(func(k: float) -> void: old.volume_db = _gain_db(from * cos(k * PI / 2.0)), 0.0, 1.0, fade)
 		out.tween_callback(old.queue_free)
 	elif old != null:
 		old.queue_free()
@@ -325,6 +408,10 @@ func mood_level(t: float) -> float:
 func _process(delta: float) -> void:
 	if track == null or _player == null:
 		return
+	if not _pool.is_empty():
+		_pool_left -= delta
+		if _pool_left <= 0.0:
+			_next_in_pool()
 	var now := music_time()
 	if not _pending_mood.is_empty() and now >= float(_pending_mood["at"]):
 		var at: float = _pending_mood["at"]
@@ -339,8 +426,10 @@ func _process(delta: float) -> void:
 	_fire_stingers(now)
 	_step_level(now, delta)
 	_step_duck(now, delta)
+	_hush_db = move_toward(_hush_db, _hush_to if Engine.get_process_frames() - _hush_frame <= 2 else 0.0,
+			HUSH_SPEED * delta)
 	_apply()
-	var master := volume_db + _duck_db + _fade_db
+	var master := volume_db + _duck_db + _fade_db + _hush_db
 	if _layers.is_empty():
 		_player.volume_db = master
 	else:

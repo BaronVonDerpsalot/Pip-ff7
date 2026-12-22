@@ -1,6 +1,7 @@
 class_name DistrictMusic
 extends RefCounted
-## Which district's music the 3D world plays (THE-176): assets/music/screen_music.json, "districts". The district
+## Which district's music the 3D world plays (THE-176): the shared "district_pool" of assets/music/screen_music.json,
+## plus the district's own odd track from "districts". The district
 ## changes only once Pip has stood on another district's square or street for SETTLE seconds. The open meadow and
 ## the long roads between districts keep the music he had, so it can't flap at a border.
 
@@ -36,8 +37,8 @@ func tick(world: Node, squares: Dictionary, streets: Array[Dictionary], at: Vect
 	if jumped or _waited >= SETTLE:
 		district = here
 		_waited = 0.0
-		var id: String = ScreenMusic.data().get("districts", {}).get(here, "")
-		ScreenMusic.play(world, id)
+		var odd: String = ScreenMusic.data().get("districts", {}).get(here, "")
+		ScreenMusic.play_pool(world, ScreenMusic.data().get("district_pool", ""), odd)
 
 
 ## The district of the ground under `at`, "" off every district's ground (with `nearest`, the closest one then).
