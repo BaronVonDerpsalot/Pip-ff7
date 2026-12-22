@@ -2336,11 +2336,12 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 
 
 ## A painted door (THE-196): a lit violet frame on a violet ring, a bobbing label that shows from across the square and
-## a tall light beam seen from afar, so the doors are easy to find. Minigame hosts are gold, doors are violet.
+## a faint light beam seen from across the square. Minigame hosts are orange, doors are violet, and both are quieter
+## than the gold marks over quests (QuestGuide, THE-236).
 ## Walk up and press talk to step into the painting (see _cut_interior).
 func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	_marker(text, pos, "door", interior)
-	var glow := _mat(0, Color("b98cff"), Color.WHITE, 1.0, 1.0)
+	var glow := _mat(0, Color("8f78b8"), Color.WHITE, 1.0, 0.3)   # quiet, so the gold quest marks stand out (THE-236)
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for sx in [-0.9, 0.9]:
 		var post := _box(Vector3(0.22, 2.5, 0.22), glow, pos + rot * Vector3(sx, 0, 0), yaw, null, false)
@@ -2353,26 +2354,26 @@ func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.18
 	cm.bottom_radius = 0.5
-	cm.height = 22.0
+	cm.height = 7.0
 	cm.radial_segments = 10
 	cm.rings = 1
 	beam.mesh = cm
 	var bm := StandardMaterial3D.new()
 	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	bm.albedo_color = Color(0.72, 0.55, 1.0, 0.28)
+	bm.albedo_color = Color(0.72, 0.6, 0.95, 0.1)
 	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	bm.no_depth_test = false
 	bm.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY  # after the fog quad, or it paints over the beam
 	beam.material_override = bm
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	beam.position = pos + Vector3(0, 11.0, 0)
-	beam.visibility_range_end = 160.0
+	beam.position = pos + Vector3(0, 3.5, 0)
+	beam.visibility_range_end = 45.0
 	add_child(beam)
 	_dressing_count += 5
 
 
-## A minigame host (THE-192): a creature on a glowing gold ring with a big bobbing note over it that shows from
+## A minigame host (THE-192): a creature on a small orange ring with a big bobbing note over it that shows from
 ## across the square. Walk up and press talk (see _try_start_minigame); the HUD names the button when Pip is close.
 func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	var game: Dictionary = MinigameSpots.minigames().get(sp.get("minigame", ""), {})
@@ -2387,7 +2388,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 		tex = load(C + "%s/skins/%s" % [kind, sp["skin"]]) as Texture2D
 	_creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.8})
-	var ring := _cyl(3.0, 0.04, _mat(0, Color("ffd36a"), Color.WHITE, 1.0, 1.0), pos + Vector3(0, 0.08, 0), null, false, 28)
+	var ring := _cyl(2.2, 0.04, _mat(0, Color("c9814a"), Color.WHITE, 1.0, 0.15), pos + Vector3(0, 0.08, 0), null, false, 28)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var l := Label3D.new()
 	l.text = "♪ %s ♪" % game.get("title", "")
@@ -2681,7 +2682,11 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			if bool(it.get("swirl", false)):
 				_kit_node = kc
 		"piece":
-			_piece(_place_path(it), pos, yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
+			# "y": metres off the ground. With a "story" it is a thing to find: QuestGuide hides it once <id>_found is set.
+			var piece := _piece(_place_path(it), pos + Vector3(0, float(it.get("y", 0.0)), 0), yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
+			if it.has("story"):
+				piece.set_meta("story", String(it["story"]))
+				piece.add_to_group(QuestGuide.PICKUPS)
 			if float(it.get("block", 0.0)) > 0.0:
 				_blockers.append({"c": p, "r": float(it["block"])})
 		"door":
@@ -2696,7 +2701,15 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_blockers.append({"c": p, "r": rr})
 		"shape":
+			var n1 := get_child_count()
+			var b1 := _blockers.size()
 			_board_shape(it, pos, yaw)
+			if float(it.get("block", 1.0)) <= 0.0:   # a thing to find, gone once found: nothing left to bump into
+				_blockers.resize(b1)
+			if it.has("story"):
+				for i in range(n1, get_child_count()):
+					get_child(i).set_meta("story", String(it["story"]))
+					get_child(i).add_to_group(QuestGuide.PICKUPS)
 		"building":
 			# a board block big enough to be a building: the nearest house model, its front toward the way in
 			var w := float(it["w"])
