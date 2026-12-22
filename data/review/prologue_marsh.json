@@ -1,11 +1,12 @@
 {
-	"title": "Prologue: the marsh story, after your notes",
+	"title": "Prologue: the marsh story, after your third notes",
 	"look": [
-		"First sign: does Pip wipe his feet, and does the ice cream tub go in his pocket?",
-		"The pool: is it clear Mistle is asking for help for her friend, and does Firefly's first fart make you laugh?",
-		"The squirrel: can you see her chase him, and that the letter goes back in her bag for later?"
+		"First puddle: do the footprints lie in the mud now, with the water seeping in? Is the Monarch's Wallow sign sharp?",
+		"The pool: Mistle now flies, with buzzing wings and a light that keeps failing. Troublesome enough?",
+		"Cure the frog with a fart: Firefly should fly in and introduce herself straight away. Is her flying smooth?",
+		"The squirrel: does the envelope pop out of her bag properly?"
 	],
-	"pr": 479,
+	"pr": 493,
 	"card": "THE-279",
 	"added": "2026-12-22",
 	"order": 20,
@@ -15,5 +16,5 @@
 			"prologue": true
 		}
 	},
-	"rev": 2
+	"rev": 3
 }

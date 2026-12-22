@@ -28,7 +28,10 @@ const STRENGTH_NAMES: Array[String] = ["Off", "Low", "Full"]
 const REMAPPABLE: Array[Array] = [
 	[&"move_up", "Move up"], [&"move_down", "Move down"], [&"move_left", "Move left"], [&"move_right", "Move right"],
 	[&"talk", "Talk / confirm"], [&"fart", "Fart"], [&"run_toggle", "Run"], [&"creep", "Creep"],
+	[&"what_now", "Ask Firefly what now"],
 ]
+## Controls added at run time rather than in the project: action -> [key, pad button].
+const ADDED := {&"what_now": [KEY_Y, JOY_BUTTON_Y]}
 
 ## Audio buses the game plays through, made at run time if the project has none by that name.
 const BUSES: Array[String] = ["Music", "Effects"]
@@ -92,6 +95,10 @@ static func ensure() -> void:
 		return
 	_loaded = true
 	_add_options_action()
+	for action: StringName in ADDED:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.5)
+			_bind_added(action)
 	_add_buses()
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) == OK:
@@ -287,9 +294,23 @@ static func rebind(action: StringName, event: InputEvent) -> Array[StringName]:
 	return taken
 
 
+static func _bind_added(action: StringName) -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = ADDED[action][0]
+	InputMap.action_add_event(action, key)
+	var pad := InputEventJoypadButton.new()
+	pad.device = -1
+	pad.button_index = ADDED[action][1]
+	InputMap.action_add_event(action, pad)
+
+
 static func reset_controls() -> void:
 	for entry: Array in REMAPPABLE:
 		var action: StringName = entry[0]
+		if ADDED.has(action) and InputMap.has_action(action):
+			InputMap.action_erase_events(action)
+			_bind_added(action)
+			continue
 		if not ProjectSettings.has_setting("input/" + action):
 			continue
 		InputMap.action_erase_events(action)
@@ -387,6 +408,12 @@ static func _apply_binding_list(action: StringName, list: Array) -> void:
 
 
 static func _differs_from_project(action: StringName) -> bool:
+	if ADDED.has(action):
+		var had: Array[String] = ["key:%d" % ADDED[action][0], "pad:%d" % ADDED[action][1]]
+		var has := _binding_list(action)
+		had.sort()
+		has.sort()
+		return has != had
 	if not ProjectSettings.has_setting("input/" + action):
 		return true
 	var original: Dictionary = ProjectSettings.get_setting("input/" + action)

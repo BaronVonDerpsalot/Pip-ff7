@@ -95,6 +95,12 @@ func test_pool_order() -> void:
 	pool.pip.fart()
 	ok = await _mash_until(_drummer_woken, 600)
 	check(ok, "a fart beside the drummer didn't wake him")
+	# The bug from the third play notes: he could leave between the wake and her scene, and met her at the sign first.
+	await frames(2)
+	check(pool.pip.scripted or Cutscene.running or Prologue.done("pr_firefly_arrives"),
+			"Pip can walk off between the drummer waking and Firefly's scene")
+	check(not GameState.get_flag(FireflyFollower.FLAG) or Prologue.done("pr_firefly_arrives"),
+			"Firefly joined before she was introduced")
 	asked = 0
 	ok = await _mash_until(_light_spread, 3600)  # he is sick for three seconds before he says a word
 	check(asked > 0, "Firefly's scene never waited for the player's fart")

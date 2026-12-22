@@ -72,12 +72,12 @@ func _process(delta: float) -> void:
 			hosting = true
 			target = Vector3(at.x, float(_host.call("_ground_y", at.x, at.y)) + 1.0 + sin(_t * 2.6) * 0.1, at.y)
 	if shown and not _her.visible:
-		_her.global_position = target
+		_her.jump_to(target)
 		_her.settle()
 	_her.visible = shown
 	if not shown:
 		return
 	_her.stay = hosting and _her.global_position.distance_to(target) < 1.2
 	if pip.global_position.distance_to(_her.global_position) > 30.0:
-		_her.global_position = target  # he has been taken somewhere else
-	_her.global_position = _her.global_position.lerp(target, 1.0 - exp(-delta * (2.2 if hosting else 4.5)))
+		_her.jump_to(target)  # he has been taken somewhere else
+	_her.fly_to(target, delta, 3.5 if hosting else 7.0)

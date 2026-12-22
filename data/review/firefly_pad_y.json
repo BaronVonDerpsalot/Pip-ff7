@@ -1,0 +1,20 @@
+{
+	"title": "Ask Firefly on the control pad",
+	"look": [
+		"Press Y on the pad (or on the keyboard) while walking: she tells you what to do next. It's in Options, Controls too, if you want another button."
+	],
+	"pr": 493,
+	"card": "THE-279",
+	"added": "2026-12-22",
+	"order": 22,
+	"jump": {
+		"at": [
+			-44,
+			-52
+		],
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		}
+	}
+}

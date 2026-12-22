@@ -66,3 +66,34 @@ func test_real_file_names_real_quests() -> void:
 	QuestLog.reread()
 	QuestNudge.file = "res://tests/nudges_sample.txt"
 	QuestNudge.reread()
+
+
+## Asked twice, she starts again in one bubble; and nothing is said before she has joined.
+func test_asking_twice_keeps_one_bubble() -> void:
+	GameState.reset()
+	QuestNudge.say_firefly(get_tree())
+	await frames(2)
+	check(get_tree().get_nodes_in_group(&"firefly_speaks").is_empty(), "she spoke before she joined")
+	GameState.set_flag(FireflyFollower.FLAG)
+	QuestNudge.say_firefly(get_tree())
+	await frames(2)
+	QuestNudge.say_firefly(get_tree())
+	await frames(2)
+	var up := get_tree().get_nodes_in_group(&"firefly_speaks")
+	check(up.size() == 1, "%d bubbles are up after asking twice" % up.size())
+	for layer in up:
+		layer.queue_free()
+	await frames(1)
+
+
+## "What now?" is a control: a key and a pad button in every build, put back by Reset controls.
+func test_what_now_is_on_the_pad() -> void:
+	GameSettings.ensure()
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_Y
+	pad.pressed = true
+	check(pad.is_action_pressed(QuestKeys.WHAT_NOW), "Y on the pad doesn't ask")
+	InputMap.action_erase_events(QuestKeys.WHAT_NOW)
+	GameSettings.reset_controls()
+	check(pad.is_action_pressed(QuestKeys.WHAT_NOW), "Reset controls lost the pad's Y")
+	check(not GameSettings._differs_from_project(QuestKeys.WHAT_NOW), "the default is saved as a change")
