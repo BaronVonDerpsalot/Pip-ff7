@@ -1,0 +1,18 @@
+# What the dev log shouts about, in order. Add a cock-up by adding a line: when | what happened | proof
+# The hits get harder down the list, and the timing sorts itself out for any number of lines.
+# One line starts with "!": the blow that takes the head off, on the music's drop. Lines after it are the stump's problem.
+# Only real ones, please. The proof is for us and never shown.
+
+17 Nov | Pip must walk behind a reed. We cut the reeds out by hand. | 44b96f15
+9 Dec | Babble voices. Take one: stunted. Take two: audibly English. | 74e254e3, eaace5a1
+13 Dec | GitHub refuses permission. The problem is your own name. | DECISIONS 2026-12-13
+18 Dec | A day of stretched mush, confidently reviewed as "style". | moments.md
+18 Dec | A rented computer runs for 20 minutes and paints nothing. Nobody told it where. | moments.md
+18 Dec | "The mushy fruit is down to my texture compression." It was not. | moments.md
+18 Dec | Fourteen versions of one roof. The fix was a different random number. | moments.md
+18 Dec, 2:24 pm | Fifth way of hiding Pip behind things. Ten scenes rebuilt. It works! | 52955618 (Affinity, small depth map, big depth map plus SAM, blockout silhouettes, SAM first)
+! 18 Dec, 10:24 pm | One week to Christmas. Let's make the whole thing 3D. | PR 269, DECISIONS 2026-12-18
+19 Dec | The tester walks Pip a full kilometre round a pond. "Not stuck." | moments.md
+21 Dec | Nothing saves in the 3D world. The 3D world is now the game. | PR 398
+21 Dec | 27 files missing from the build. All checks passed. | PR 387, roll-up 21 Dec 22:05
+21 Dec | The same error, 130,628 times. | roll-up 21 Dec 22:51, THE-239

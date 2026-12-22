@@ -75,10 +75,35 @@ static func save(slot: int, screen: Node, thumb: Image = null) -> bool:
 	if thumb == null:
 		thumb = snapshot(screen.get_viewport())
 	if thumb != null:
-		thumb.save_png(thumb_path(slot))
+		if slot == AUTOSAVE:
+			_write_thumb_later(thumb, thumb_path(slot))
+		else:
+			thumb.save_png(thumb_path(slot))
 	if slot != AUTOSAVE:
 		last_slot = slot
 	return true
+
+
+## Packing the picture as a PNG takes about 12 ms, a visible hitch when an autosave lands mid-walk (THE-266), so the
+## autosave's is written on another thread.
+static var _thumb_task := -1
+
+
+static func _write_thumb_later(thumb: Image, file: String) -> void:
+	_finish_thumb()
+	_thumb_task = WorkerThreadPool.add_task(_write_thumb.bind(thumb, file))
+
+
+static func _write_thumb(thumb: Image, file: String) -> void:
+	if thumb.save_png(file + ".tmp") == OK:
+		DirAccess.rename_absolute(file + ".tmp", file)
+
+
+## Waits for a picture still being written, so nobody reads half a file.
+static func _finish_thumb() -> void:
+	if _thumb_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_thumb_task)
+		_thumb_task = -1
 
 
 ## The autosave, after Pip has come onto `screen`. Waits for the screen to be drawn so the picture is of it.
@@ -230,6 +255,7 @@ static func info(slot: int) -> Dictionary:
 	out["empty"] = false
 	out["play_seconds"] = float(data.get("run", {}).get("play_seconds", 0.0))
 	out["thumb"] = null
+	_finish_thumb()
 	if FileAccess.file_exists(thumb_path(slot)):
 		var image := Image.load_from_file(ProjectSettings.globalize_path(thumb_path(slot)))
 		if image != null:
@@ -272,6 +298,7 @@ static func latest() -> int:
 
 ## Empties a slot.
 static func delete(slot: int) -> void:
+	_finish_thumb()
 	for file in [path(slot), path(slot) + ".bak", path(slot) + ".tmp", thumb_path(slot)]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))

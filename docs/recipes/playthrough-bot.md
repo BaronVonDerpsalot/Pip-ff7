@@ -10,10 +10,13 @@ The Prologue without the fakeout, the same way, in half a minute: `--from=marsh`
 run `--from=prologue` under `xvfb-run -a godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 320x180`
 instead, and stop it once `the fakeout took` is printed (the 3D marsh is very slow to draw in software).
 
+`--side` adds Wickwater's ice cream, bunting and treaty quests to the tutorial chapter. The marsh ones aren't in it.
 Other flags are at the top of `bot.gd` (`--from=prologue`, `--chapter=<id>`, `--until=<chapter>`, `--side`). Read the
 `BOT ... FAIL` lines and the last line, `BOT RESULT`. It is slow (about 16 minutes for all of Wickwater), so run it in the
 background, a chapter at a time.
 
+- **Talk goes to whoever is nearest.** A thing beside a villager (the washing-line bunting, 2.2 m from the second
+  post-runner) needs Pip closer to it than to them, so the bot steps in closer on each try (2026-12-22).
 - **A place the bot can't reach may be the bot.** Settle it with geometry first: `tests/test_ways_through.gd` does so for
   the painted screens.
 - The quicker check for saving alone is `tools/save_probe` (`recipes/saves.md`).
