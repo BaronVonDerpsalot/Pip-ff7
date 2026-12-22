@@ -85,6 +85,7 @@ var last_blocked := false
 
 func _ready() -> void:
 	ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
+	Sfx.loop(self, "marsh_frogs", -14.0)
 	_rng.seed = seed_value
 	_noise.seed = seed_value
 	_noise.frequency = 0.03

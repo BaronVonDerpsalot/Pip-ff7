@@ -129,10 +129,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
 		_choice = wrapi(_choice + (1 if event.is_action_pressed("move_down") else -1), 0, _choices.size())
 		_highlight()
+		Sfx.play(self, "menu_click", -8.0)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("talk") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_busy = true
+		Sfx.play(self, "menu_click", -8.0)
 		match _choices[_choice]:
 			"Continue":
 				if not SaveGame.load_slot(SaveGame.latest()):
