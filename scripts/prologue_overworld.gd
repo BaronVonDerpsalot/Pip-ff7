@@ -111,6 +111,7 @@ func _ready() -> void:
 	_camera.fov = 46.0
 	_camera.far = 320.0
 	add_child(_camera)
+	TiltShift3D.attach(self, _camera)
 	_pip.position = _on_ground(road_x(START_Z), START_Z)
 	_yaw = PI  # facing north, up the valley
 	var back := SaveGame.take_arrival(scene_file_path)

@@ -82,6 +82,17 @@ func _ready() -> void:
 	_nav.moved.connect(_on_moved)
 	add_child(_nav)
 	visible = false
+	Input.joy_connection_changed.connect(_on_pad_changed)
+
+
+## The pad in use came unplugged (or its battery went): pause where Start would, so nothing goes on without the
+## player, and name the keyboard's keys from here on. The engine already lets go of whatever the pad was holding.
+func _on_pad_changed(_device: int, connected: bool) -> void:
+	if connected or not Input.get_connected_joypads().is_empty() or not ButtonHints.using_pad():
+		return
+	ButtonHints.forget()
+	if can_open():
+		open()
 
 
 ## Whether the menu may open now: on a screen with Pip, with no conversation or screen change going on.

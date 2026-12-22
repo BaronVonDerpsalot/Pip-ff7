@@ -1,0 +1,159 @@
+"""Pip voice studio: a little web page on this PC that records straight into ../kept-assets/voice/studio/.
+
+    python tools/voice/studio/studio.py          (or double-click start.bat)
+
+The list of lines is script.json beside this file. Recordings stay outside git: one folder per line, every take
+kept and numbered, with studio.json (starred takes, notes, his own extra lines) beside them. Nothing is deleted:
+a binned take moves to _binned/. Only this computer can reach the page.
+"""
+import json
+import os
+import re
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+DATA = Path(os.environ.get("PIP_VOICE_DIR", REPO.parent / "kept-assets" / "voice" / "studio"))
+PORT = int(os.environ.get("PIP_VOICE_PORT", "8765"))
+ID = re.compile(r"^[a-z0-9_-]{1,80}$")
+TAKE = re.compile(r"^[a-z0-9_-]{1,80}__\d{2,4}\.wav$")
+MAX_BYTES = 64 * 1024 * 1024
+LOCK = threading.Lock()
+
+
+def state() -> dict:
+    path = DATA / "studio.json"
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return {"stars": saved.get("stars", {}), "notes": saved.get("notes", {}), "custom": saved.get("custom", [])}
+
+
+def save_state(s: dict) -> None:
+    DATA.mkdir(parents=True, exist_ok=True)
+    tmp = DATA / "studio.json.tmp"
+    tmp.write_text(json.dumps(s, indent=1), encoding="utf-8")
+    tmp.replace(DATA / "studio.json")
+
+
+def takes() -> dict:
+    if not DATA.exists():
+        return {}
+    out = {}
+    for folder in DATA.iterdir():
+        if folder.is_dir() and ID.match(folder.name) and folder.name != "_binned":
+            names = sorted(p.name for p in folder.glob("*.wav"))
+            if names:
+                out[folder.name] = names
+    return out
+
+
+def next_number(line: str) -> int:
+    """Counts binned takes too, so a number is never reused."""
+    used = [int(p.stem.rsplit("__", 1)[1]) for d in (DATA / line, DATA / "_binned") for p in d.glob(line + "__*.wav")]
+    return max(used, default=0) + 1
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args) -> None:
+        pass
+
+    def send(self, code: int, body: bytes, kind: str = "application/json") -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def json(self, obj, code: int = 200) -> None:
+        self.send(code, json.dumps(obj).encode())
+
+    def local(self) -> bool:
+        """Refuses other web pages: the Host must be us, and a write must carry our own header."""
+        ok = self.headers.get("Host", "") in (f"localhost:{PORT}", f"127.0.0.1:{PORT}")
+        return ok and (self.command == "GET" or self.headers.get("X-Pip-Studio") == "1")
+
+    def do_GET(self) -> None:
+        if not self.local():
+            return self.json({"error": "not allowed"}, 403)
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/":
+            return self.send(200, (HERE / "studio.html").read_bytes(), "text/html; charset=utf-8")
+        if url.path == "/api/all":
+            script = json.loads((HERE / "script.json").read_text(encoding="utf-8"))
+            return self.json({"parts": script["parts"], "takes": takes(), "folder": str(DATA), **state()})
+        if url.path == "/take" and ID.match(q.get("line", "")) and TAKE.match(q.get("file", "")):
+            path = DATA / q["line"] / q["file"]
+            if path.is_file():
+                return self.send(200, path.read_bytes(), "audio/wav")
+        self.json({"error": "not found"}, 404)
+
+    def do_POST(self) -> None:
+        if not self.local():
+            return self.json({"error": "not allowed"}, 403)
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        size = int(self.headers.get("Content-Length", 0))
+        if size > MAX_BYTES:
+            return self.json({"error": "too big"}, 413)
+        body = self.rfile.read(size)
+        line, name = q.get("line", ""), q.get("file", "")
+        if url.path != "/api/custom" and (not ID.match(line) or line == "_binned"):
+            return self.json({"error": "bad line"}, 400)
+        with LOCK:
+            if url.path == "/api/take":
+                if body[:4] != b"RIFF":
+                    return self.json({"error": "not a wav"}, 400)
+                (DATA / line).mkdir(parents=True, exist_ok=True)
+                name = f"{line}__{next_number(line):02d}.wav"
+                with open(DATA / line / name, "xb") as f:
+                    f.write(body)
+                return self.json({"file": name})
+            s = state()
+            if url.path == "/api/bin" and TAKE.match(name) and (DATA / line / name).is_file():
+                (DATA / "_binned").mkdir(exist_ok=True)
+                (DATA / line / name).replace(DATA / "_binned" / name)
+                if s["stars"].get(line) == name:
+                    del s["stars"][line]
+            elif url.path == "/api/star" and TAKE.match(name):
+                if s["stars"].get(line) == name:
+                    del s["stars"][line]
+                else:
+                    s["stars"][line] = name
+            elif url.path == "/api/note":
+                s["notes"][line] = body.decode("utf-8", "replace")[:500]
+            elif url.path == "/api/custom":
+                say = body.decode("utf-8", "replace").strip()[:200]
+                if not say:
+                    return self.json({"error": "empty"}, 400)
+                slug = re.sub(r"[^a-z0-9]+", "-", say.lower()).strip("-")[:40] or "line"
+                new = f"own_{slug}_{len(s['custom']) + 1}"
+                s["custom"].append({"id": new, "say": say, "how": "Your own line.", "takes": 1})
+            else:
+                return self.json({"error": "not found"}, 404)
+            save_state(s)
+        self.json({"ok": True})
+
+
+def main() -> None:
+    address = f"http://localhost:{PORT}/"
+    ThreadingHTTPServer.allow_reuse_address = os.name != "nt"  # on Windows it would let a second studio share the port
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:
+        print(f"Already running? Opening {address}")
+        webbrowser.open(address)
+        return
+    print(f"Pip voice studio: {address}\nRecordings go to {DATA}\nClose this window to stop.")
+    if "--no-browser" not in sys.argv:
+        webbrowser.open(address)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

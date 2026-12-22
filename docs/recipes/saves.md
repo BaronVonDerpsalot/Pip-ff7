@@ -30,3 +30,11 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
   is building. Run after any change here: the command is at the top of `probe.gd`, `--only=<leg>` does one, and the legs run
   side by side with a different `XDG_DATA_HOME` each.
 - **Gotcha** (2026-12-21): headless Godot never sends `RenderingServer.frame_post_draw`, so anything awaiting it hangs there.
+- **A damaged save counts as empty** (2026-12-22, THE-264): a save cut short used to load as a run with no flags or items.
+  `SaveGame.read` now refuses it and reads the `.bak` it replaced. A new kind of value in `GameState.to_dict` gets a row in
+  `SaveGame.RUN_TYPES`.
+
+## Trying to break it
+`tools/break_probe/` has `damage.tscn` (damaged saves and settings), `soak.tscn` (round after round of scenes, printing what
+memory holds; `--stay=wickwater_3d` for one place), `quit.tscn` (close the game mid-scene) and `sizes.tscn` (screen sizes).
+Each script says how to run it at the top.

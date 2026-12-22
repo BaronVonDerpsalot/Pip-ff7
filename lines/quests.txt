@@ -137,6 +137,7 @@ done: Not a clank. The Organ didn't stir, and Pip got a counted scoop.
 
 == barrow_race
 title: The festival barrow race
+chapter: wk_festival_prep
 from: barrow_starter
 area: Bandstand Green
 starts: flag:barrow_race_on
