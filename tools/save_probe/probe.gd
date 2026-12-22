@@ -110,6 +110,7 @@ func _saves(label: String, path: String) -> void:
 	await _wait(0.3)
 	_check(not PauseMenu.is_open and not get_tree().paused, "%s: and closes, unpaused" % label)
 	spot = SaveGame.spot_of(get_tree().current_scene)
+	var acorns := GameState.item_count("acorn") + 2  # the legs share a run
 	GameState.add_item("acorn", 2)
 	_check(SaveGame.save(1, get_tree().current_scene), "%s: saves to slot 1" % label)
 	GameState.reset()
@@ -121,7 +122,7 @@ func _saves(label: String, path: String) -> void:
 	var off := (back.get("position", Vector3.INF) as Vector3).distance_to(spot["position"])
 	_check(off < 0.6, "%s: loaded %.2f m from where he stood" % [label, off])
 	_check(absf(angle_difference(back.get("heading", 9.0), spot["heading"])) < 0.2, "%s: facing the same way" % label)
-	_check(GameState.item_count("acorn") == 2 and GameState.get_flag(Prologue.FLAG) == true, "%s: the run came back" % label)
+	_check(GameState.item_count("acorn") == acorns and GameState.get_flag(Prologue.FLAG) == true, "%s: the run came back" % label)
 
 
 ## Leaves Wickwater at several moments of its building.

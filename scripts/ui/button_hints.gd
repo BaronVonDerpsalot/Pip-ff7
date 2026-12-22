@@ -74,6 +74,12 @@ static func note(event: InputEvent) -> void:
 		_known = true
 
 
+## The pad is gone: back to not knowing what is in use.
+static func forget() -> void:
+	on_pad = false
+	_known = false
+
+
 ## Before anything is touched, a pad that's plugged in is taken to be the one in use.
 static func using_pad() -> bool:
 	return on_pad if _known else not Input.get_connected_joypads().is_empty()
