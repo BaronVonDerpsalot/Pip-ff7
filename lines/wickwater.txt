@@ -5,6 +5,13 @@
 
 # --- Lantern Market ------------------------------------------------------------------------------------------------
 
+== wk_first_sight
+# THE-247: the first walk in from the Prologue, right after the view over the roofs. Draft wording for the user.
+Pip [surprised]: It's got ROOFS. It's got so many roofs.
+Firefly [happy]: I counted them on the way over. Then a frog waved and I lost my place.
+Pip [happy]: Which one's the ice cream?
+Firefly [neutral]: Up the road, past the enormous sleeping thing. Quietly past it.
+
 == wk_mistle_hello
 (A fairy no bigger than one of Pip's ears hovers by the lamp post. Her glow goes on, off, on, each time a little late.)
 Mistle [happy, happy]: Pip! You came! Wipe your feet. Three times. Once for the treaty, once for your mother, once for...

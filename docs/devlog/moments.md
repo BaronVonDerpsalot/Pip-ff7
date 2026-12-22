@@ -43,3 +43,13 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-21 [wgv] This account signed its work as a different account, from an old memory. (The user had to say who it was.) — —
 - 2026-12-21 [wgv] Each district had its own music, and the 3D world had never played any of it. (The tracks were only wired to the old painted screens.) — PR #410
 - 2026-12-22 [wgv] The to-do board filled up and refused new to-dos. (Copies saved, then 50 finished cards deleted.) — —
+
+## 2026-12-22, the other two accounts' share, dug out of their PRs by m35
+- 2026-12-09 [wgv] The marsh was given a beautiful glow. Nothing glowed, so the glow was taken out. (The renderer in use didn't show it.) — PR #70
+- 2026-12-20 [wgv] The new houses had holes in the roof, which the user noticed. — THE-218, PR #334
+- 2026-12-20 [wgv] The atmosphere was so atmospheric that it hid the doors' names. — PR #335
+- 2026-12-21 [hsm] The opening pretends the game is broken. Quitting it early could then hang the game. (Fixed 29 minutes after it was merged.) — THE-241, PR #388, PR #393
+- 2026-12-22 [hsm] Filling the whole board in the snake game, which is to say playing it perfectly, crashed it. — THE-258, PR #422
+- 2026-12-22 [hsm] Holding the fart button as a scene began left Pip charging for good, able only to creep. — THE-241, PR #418
+- 2026-12-22 [hsm] The Organ in Organ Courtyard was found to have its back to the courtyard. — THE-242, PR #425
+- 2026-12-22 [hsm] Five of the platformer's eleven levels couldn't be finished by anyone. — THE-261, PR #429

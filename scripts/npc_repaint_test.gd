@@ -2,7 +2,7 @@ extends Node3D
 ## Repainted NPC test (2026-12-14): the ferret, the mushroom general and the foreman with their textures repainted
 ## by FLUX from seven sides and baked back onto the models' own UVs (tools/npc_repaint/), on a turntable, above
 ## the untouched originals. Meshes and rigs are the same files the game uses; only the base colour texture differs.
-## Open it from the debug menu's Scenes page. Left and right (move_left / move_right) spin the turntable by hand.
+## Open it from the debug menu's Test scenes page. Left and right (move_left / move_right) spin the turntable by hand.
 
 const C := "res://assets/creatures/"
 const CAST := [

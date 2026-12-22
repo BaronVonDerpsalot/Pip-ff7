@@ -1,7 +1,7 @@
 class_name ViewPrefs
 extends RefCounted
 ## Player view options for the 3D districts, kept in user://view.cfg: how far back the camera sits and whether the raised
-## "grass jam" layer is drawn (docs/recipes/grass-jam.md). The debug menu's 3D look page changes them live; the district
+## "grass jam" layer is drawn (docs/recipes/grass-jam.md). The debug menu changes them live; the district
 ## reads them every frame, so a change shows at once and is there next time.
 
 const PATH := "user://view.cfg"
