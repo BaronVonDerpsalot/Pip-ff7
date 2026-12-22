@@ -29,6 +29,16 @@ func test_regions_by_prefix() -> void:
 	check(Release.region_of("res://scenes/screens/marsh.tscn") == "", "the slice's marsh belongs to a region")
 
 
+func test_far_road_ends_on_the_ending() -> void:
+	GameState.reset()
+	check(Release.or_ending(Release.END_CARD) == Release.END_CARD, "the ending shows before the finale")
+	GameState.set_flag("wickwater_done")
+	check(Release.or_ending(Release.END_CARD) == Release.ENDING, "the finale is over but the plain end card still shows")
+	check(Release.or_ending(FIRST_WICKWATER) == FIRST_WICKWATER, "another screen was sent to the ending")
+	check(ResourceLoader.exists(Release.ENDING), "no ending scene")
+	GameState.reset()
+
+
 func test_gate_closes_and_opens() -> void:
 	Release.gate_override = true
 	Release.use({"regions": {"prologue": true, "wickwater": false}})
