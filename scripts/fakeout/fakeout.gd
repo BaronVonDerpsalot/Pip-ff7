@@ -42,6 +42,8 @@ const WALK := 3.4
 ## The blow: how fast it fills and drains, where it gives up, and how many blocks its bar has.
 const BLOW_FILL := 0.32
 const BLOW_DRAIN := 0.2
+const CART_REST := Vector3(-0.35, -0.3, 0.05)  # how the cartridge hangs when the board is level
+const CART_TIP := deg_to_rad(32.0)  # a full stick is the board tipped about 30 degrees
 const BLOW_STALL := 0.72
 const BLOW_BLOCKS := 16
 
@@ -72,6 +74,10 @@ var _sounds := {}
 var _look := {}
 var _advance := false
 var _skipping := false
+var _cart: Node3D  # the cartridge in _blow, tipped and rolled by the real one
+var _cart_tip := Vector2.ZERO
+var _cart_t := 0.0
+var _cart_shiver := 0.0  # how hard it trembles while being blown on
 
 
 func _ready() -> void:
@@ -569,8 +575,12 @@ func _go_through(d: Node3D, speed := WALK) -> void:
 ## snaps back, and Pip has to help.
 func _blow() -> void:
 	_set_look("cart")
-	var cart := _set.cartridge()
-	cart.rotation = Vector3(-0.35, -0.3, 0.05)
+	_cart = _set.cartridge()
+	_cart.add_child(CartridgeTilt.new())  # hears the board's tilt for as long as the cartridge is on screen
+	_cart_tip = Vector2.ZERO
+	_cart_t = 0.0
+	_cart_shiver = 0.0
+	_pose_cart(0.0)
 	await _fade(0.0, 0.3)
 	var pad := not Input.get_connected_joypads().is_empty()
 	_hint.text = "HOLD %s AND BLOW" % GameSettings.binding_name(&"talk", pad).get_slice(" / ", 0).to_upper()
@@ -579,11 +589,9 @@ func _blow() -> void:
 	_breath.play()
 	var full := 0.0
 	var puff := 0.0
-	var t := 0.0
 	while full < BLOW_STALL and not _skipping:
 		await _frame()
 		var dt := get_process_delta_time() * _pace()
-		t += dt
 		var blowing := Input.is_action_pressed("talk") or autoplay
 		full = clampf(full + (BLOW_FILL if blowing else -BLOW_DRAIN) * dt, 0.0, 1.0)
 		_breath.volume_db = lerpf(_breath.volume_db, -4.0 if blowing else -60.0, minf(1.0, dt * (9.0 if blowing else 4.0)))
@@ -594,9 +602,10 @@ func _blow() -> void:
 				puff = 0.09
 				_set.dust(3)
 			Feel.vibrate(0.15 + full * 0.3, 0.0, 0.1)
-		cart.rotation = Vector3(-0.35 + (0.08 * sin(t * 31.0) * full if blowing else 0.0), -0.3 + sin(t * 1.3) * 0.12, 0.05)
+		_cart_shiver = full if blowing else 0.0
 		_show_blow(full)
 	_breath.stop()
+	_cart_shiver = 0.0
 	if _skipping:
 		return
 	# Nearly. The real colours hold for a breath, then it all goes green again.
@@ -619,6 +628,23 @@ func _blow() -> void:
 	_set.play("pip_idle")
 	_set.pip.rotation.y = -PI * 0.5
 	await _wait(0.6)
+
+
+func _process(delta: float) -> void:
+	if is_instance_valid(_cart):
+		_pose_cart(delta * _pace())
+
+
+## The on-screen cartridge follows the one in her hand: the board's tilt arrives as the left stick, so an ordinary
+## stick or the arrow keys move it too. It can't spin, since the board only sends two directions of tilt.
+func _pose_cart(dt: float) -> void:
+	_cart_t += dt
+	var lean := Input.get_vector("move_left", "move_right", "move_up", "move_down", 0.05)
+	_cart_tip = _cart_tip.lerp(lean, minf(1.0, dt * 12.0))  # smooths the sensor's jitter
+	_cart.rotation = CART_REST + Vector3(
+			_cart_tip.y * CART_TIP + 0.08 * sin(_cart_t * 31.0) * _cart_shiver,
+			sin(_cart_t * 1.3) * 0.12,
+			-_cart_tip.x * CART_TIP)
 
 
 func _show_blow(full: float) -> void:
