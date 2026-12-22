@@ -33,6 +33,7 @@ var _calm_in := 0.0
 func _ready() -> void:
 	_villager = get_node_or_null(villager) as Villager
 	_music = Music.ensure(self)
+	_music.play_track_once(Music.DEFAULT_TRACK)  # its moods are Olympus's, whatever a pool left playing
 
 
 func _process(delta: float) -> void:
