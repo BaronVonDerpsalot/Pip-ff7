@@ -110,6 +110,7 @@ var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
 ## Each district's own track (scripts/district_music.gd).
 var district_music := DistrictMusic.new()
+var pip_sounds := PipSounds.new()
 var _hint_label: Label
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
@@ -199,6 +200,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_static_ground()
 	_build_pip(start)
+	add_child(pip_sounds)
 	if not back.is_empty() and back["position"] is Vector3:
 		_pip.position.y = _ground_y(start.x, start.y)
 		_pip.rotation.y = float(back.get("heading", 0.0))
@@ -3030,6 +3032,18 @@ func _npc_free(p: Vector2, own: Dictionary) -> bool:
 	return true
 
 
+## What Pip's feet are on, for their sound: "wood" on a square or street, "grass" out in the meadow.
+func _ground_kind() -> String:
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	for sq: Dictionary in squares.values():
+		if at.distance_to(sq["c"]) <= float(sq["r"]):
+			return "wood"
+	for st: Dictionary in streets:
+		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, st["a"], st["b"])) <= float(st.get("half", street_half)):
+			return "wood"
+	return "grass"
+
+
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
@@ -3046,6 +3060,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
 	var gy := _ground_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
+	pip_sounds.walk_tick(_pip_anim, moving, _ground_kind())
 	carry_tick(delta, moving, _run, bumped)
 	_offer_assist()
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
@@ -3352,6 +3367,7 @@ func let_fart() -> void:
 	if _pip == null:
 		return
 	_fart_puff()
+	pip_sounds.fart()
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
