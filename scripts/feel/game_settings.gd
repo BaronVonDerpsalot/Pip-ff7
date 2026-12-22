@@ -92,22 +92,31 @@ static func ensure() -> void:
 	_add_buses()
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) == OK:
-		text_speed = clampi(cfg.get_value("feel", "text_speed", text_speed), 0, TEXT_SPEEDS.size() - 1)
-		shake = clampi(cfg.get_value("feel", "shake", shake), 0, STRENGTHS.size() - 1)
-		rumble = clampi(cfg.get_value("feel", "rumble", rumble), 0, STRENGTHS.size() - 1)
-		hit_stop = cfg.get_value("feel", "hit_stop", hit_stop)
-		juicy_moves = cfg.get_value("feel", "juicy_moves", juicy_moves)
-		reduce_flashing = cfg.get_value("access", "reduce_flashing", reduce_flashing)
-		volume_master = clampf(cfg.get_value("audio", "master", volume_master), 0.0, 1.0)
-		volume_music = clampf(cfg.get_value("audio", "music", volume_music), 0.0, 1.0)
-		volume_effects = clampf(cfg.get_value("audio", "effects", volume_effects), 0.0, 1.0)
-		full_screen = cfg.get_value("display", "full_screen", full_screen)
+		text_speed = clampi(_read(cfg, "feel", "text_speed", text_speed), 0, TEXT_SPEEDS.size() - 1)
+		shake = clampi(_read(cfg, "feel", "shake", shake), 0, STRENGTHS.size() - 1)
+		rumble = clampi(_read(cfg, "feel", "rumble", rumble), 0, STRENGTHS.size() - 1)
+		hit_stop = _read(cfg, "feel", "hit_stop", hit_stop)
+		juicy_moves = _read(cfg, "feel", "juicy_moves", juicy_moves)
+		reduce_flashing = _read(cfg, "access", "reduce_flashing", reduce_flashing)
+		volume_master = clampf(_read(cfg, "audio", "master", volume_master), 0.0, 1.0)
+		volume_music = clampf(_read(cfg, "audio", "music", volume_music), 0.0, 1.0)
+		volume_effects = clampf(_read(cfg, "audio", "effects", volume_effects), 0.0, 1.0)
+		full_screen = _read(cfg, "display", "full_screen", full_screen)
 		if cfg.has_section("controls"):
 			for action: String in cfg.get_section_keys("controls"):
 				_apply_binding_list(StringName(action), cfg.get_value("controls", action, []))
 	apply_volumes()
 	if full_screen:
 		apply_window()
+
+
+## A value from the file, or `default` when it isn't the same kind of thing (a damaged or hand-edited file).
+static func _read(cfg: ConfigFile, section: String, key: String, default: Variant) -> Variant:
+	var got: Variant = cfg.get_value(section, key, default)
+	var numbers := [TYPE_INT, TYPE_FLOAT]
+	if typeof(got) == typeof(default) or (typeof(got) in numbers and typeof(default) in numbers):
+		return got
+	return default
 
 
 static func save() -> void:
