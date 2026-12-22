@@ -45,7 +45,7 @@ const BARKS_PATH := "res://data/lantern_market/barks.json"
 const H := "res://assets/houses/wickwater/"
 const TT := "res://assets/town3d/"
 const FW := "res://assets/fancy_world/"
-const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb"]
+const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb", H + "hut.glb"]
 ## Free CC0 props (Poly Haven), only placed when `cc0_props` is on (flag `--cc0`, or the scene lantern_market_3d_cc0.tscn). THE-198.
 const PH := "res://assets/props_cc0/polyhaven/"
 const SKINS := ["bulratha", "croaksworth", "spawnbury", "toad_grump"]
@@ -2396,7 +2396,7 @@ func _undercroft(p: Vector2, yaw: float, width: float, lift: float) -> void:
 const FOOTING := 0.94    # how much of the house's width has to have ground under it
 ## Each model's outline at the ground, as shares of its width (across, deep), a little generous.
 const FOOT := {
-	H + "single.glb": Vector2(0.88, 0.74), H + "shop.glb": Vector2(0.90, 0.98), H + "inn.glb": Vector2(0.94, 1.02), STILT: Vector2(0.64, 0.74),
+	H + "single.glb": Vector2(0.88, 0.74), H + "shop.glb": Vector2(0.90, 0.98), H + "inn.glb": Vector2(0.94, 1.02), STILT: Vector2(0.64, 0.74), H + "hut.glb": Vector2(0.92, 0.92),
 	TT + "house_a.glb": Vector2(0.92, 0.88), TT + "house_b.glb": Vector2(0.76, 0.88), TT + "shop.glb": Vector2(1.0, 0.80),
 }
 const DUG_IN := 0.9      # metres the uphill side may sink into a bank before the house is lifted

@@ -5,7 +5,7 @@ extends RefCounted
 ## a pick from models we already load, or one shared material. Lantern Market is the reference look (nothing changed).
 ## The words behind each row are in docs/plans/district-looks.md.
 
-## Indices into district_3d.gd's HOUSES: 0 single, 1 shop, 2 inn, 3 stilt, 4 Tiny Treats house_a, 5 house_b, 6 shop.
+## Indices into district_3d.gd's HOUSES: 0 single, 1 shop, 2 inn, 3 stilt, 4 Tiny Treats house_a, 5 house_b, 6 shop, 7 reed hut (Reed Row).
 const DEFAULT := {
 	"houses": [0, 1, 2, 3, 4, 5, 6],
 	"house_tint": Color(1.0, 0.97, 0.92),
@@ -40,7 +40,7 @@ const TABLE := {
 	"Lantern Market": {},
 	# Boardwalks over the pond: low, damp and green. Stilt houses, teal walls, grey-green planks and silty ground.
 	"Reed Row": {
-		"houses": [3, 0, 0, 3, 5],
+		"houses": [7, 3, 7, 0, 7, 3, 7],
 		"house_tint": Color(0.84, 1.0, 0.96),
 		"kit_pals": [[Color("4a9a8a"), Color("5a7a6a"), Color("3a5a4c")], [Color("6aa08a"), Color("7a8a62"), Color("55663f")], [Color("3f8f78"), Color("5a7a6a"), Color("3a5a4c")]],
 		"dirt": [Color("a89870"), Color("867a52")],
