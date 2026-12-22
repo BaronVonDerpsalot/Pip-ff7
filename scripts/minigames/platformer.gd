@@ -20,7 +20,6 @@ const FLAG_OUT := PI * 0.5
 const LEVEL_DIR := "res://data/platformer/levels/"
 const KENNEY := "res://assets/minigames/platformer/kenney/"
 const ICE_CREAM := "res://assets/creatures/props/ice_cream_tub.glb"
-const FART_SOUND := preload("res://assets/pip/fart.wav")
 
 ## Which level to play.
 @export_file("*.json") var level_path := "res://data/platformer/levels/level_01.json"
@@ -183,7 +182,7 @@ func _ready() -> void:
 	_build_hud()
 	for sound in ["coin", "jump", "land", "fall"]:
 		_sounds[sound] = _make_player(load(KENNEY + sound + ".ogg"))
-	_fart_player = _make_player(FART_SOUND)
+	_fart_player = _make_player(PipSounds.fart_stream())
 	gas = GasMeter.new()
 	gas.refill_per_second = GAS_REFILL
 	gas.ran_dry.connect(func() -> void: _gas_flash = 1.0)

@@ -87,7 +87,6 @@ var last_blocked := false
 func _ready() -> void:
 	ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
 	add_child(_sounds)
-	Sfx.loop(self, "marsh_frogs", -14.0)
 	_rng.seed = seed_value
 	_noise.seed = seed_value
 	_noise.frequency = 0.03
@@ -108,6 +107,7 @@ func _ready() -> void:
 	_build_grass()
 	_build_gate()
 	_build_pip()
+	_build_frog_chorus()
 	_build_firefly()
 	_camera = Camera3D.new()
 	_camera.fov = 46.0
@@ -128,6 +128,26 @@ func _ready() -> void:
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()
+
+
+## The marsh frogs, gathered on one pool near the start of the walk so there is somewhere to go to hear them.
+func _build_frog_chorus() -> void:
+	var best := Vector3.ZERO
+	var best_score := INF
+	for p in pools:
+		var score := absf(p.x - road_x(p.y)) - p.z + absf(p.y - (START_Z - 26.0)) * 0.5
+		if score < best_score:
+			best_score = score
+			best = p
+	if best_score == INF:
+		return
+	var chorus := FrogChorus.new()
+	chorus.name = "FrogChorus"
+	chorus.pool = best
+	chorus.facing = Vector2(road_x(best.y) - best.x, 0.0).normalized()
+	chorus.water_y = WATER_Y
+	chorus.listener = _pip
+	add_child(chorus)
 
 
 ## Where Pip stands, for SaveGame and the pause menu: {} while something else has him.

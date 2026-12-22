@@ -105,7 +105,7 @@ func _ready() -> void:
 	_halo_tex = FireflyFollower.glow_texture()
 	screen.pip.farted.connect(_on_farted)
 	screen.pip.fart_blast.connect(_on_blast)
-	Sfx.loop(self, "marsh_frogs", -14.0)
+	Sfx.loop(self, "marsh_frogs", -8.0)
 	_was = screen.pip.position
 	_place_bin()
 	_settle.call_deferred()

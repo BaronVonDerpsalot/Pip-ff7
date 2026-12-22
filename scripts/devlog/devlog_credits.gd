@@ -135,7 +135,7 @@ func _ready() -> void:
 	create_tween().tween_property(hints, "modulate:a", 0.0, 2.0).set_delay(5.0)
 	for s: String in ["bonk", "crack", "squelch", "pop", "whistle"]:
 		_sfx[s] = _player(load(HERE + "audio/sfx_%s.ogg" % s))
-	_sfx["fart"] = _player(load("res://assets/pip/fart.wav"))
+	_sfx["fart"] = _player(PipSounds.fart_stream())
 	_maker.lost.connect(_on_lost)
 	add_child(_music)
 	add_child(_clock)

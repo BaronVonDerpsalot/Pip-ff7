@@ -1,11 +1,11 @@
 {
 	"title": "Minigame: Mushroom snake",
 	"look": [
-		"Is the start clear, and is it fair?",
-		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+		"Sound change: the gibberish voice at the win is gone.",
+		"Is the start clear, and is it fair?"
 	],
 	"pr": 422,
-	"card": "THE-258",
+	"card": "THE-286",
 	"added": "2026-12-22",
 	"order": 210,
 	"jump": {
@@ -15,5 +15,6 @@
 			"lm_welcomed": true,
 			"firefly_joined": true
 		}
-	}
+	},
+	"rev": 2
 }

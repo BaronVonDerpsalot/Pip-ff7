@@ -691,7 +691,7 @@ func _build() -> void:
 	_babble = Babble.new()
 	add_child(_babble)
 	_fart_player = AudioStreamPlayer.new()
-	_fart_player.stream = load("res://assets/pip/fart.wav") as AudioStream
+	_fart_player.stream = PipSounds.fart_stream()
 	_fart_player.volume_db = -8.0
 	add_child(_fart_player)
 	for c in get_children():
