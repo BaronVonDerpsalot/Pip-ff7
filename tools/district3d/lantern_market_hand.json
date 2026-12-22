@@ -6,7 +6,7 @@
 		{"id": "A", "name": "Market Square", "c": [0, 0], "r": 24, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.62, "stalls": 9, "stall_inset": 6.5, "strollers": 14, "stroll_min": 5.5, "stroll_edge": 9,
 			"crowd": ["crowd_h1_market_hagglers", "crowd_h1_tub_watchers", "bark_courtyard_gossip_squirrel", "bark_festival_frog", "bark_festival_squirrel"],
 			"quest_stalls": {"0": "Ice cream counter"},
-			"story_stalls": {"0": "market_stallholders"},
+			"story_stalls": {"0": "market_stallholders", "5": "berry_seller", "7": "cloth_seller"},
 			"covers": ["c", "b1", "b2"],
 			"place": [
 				{"t": "bin", "at": [11.1, 17.8], "yaw": 148},

@@ -42,6 +42,7 @@
 			"bend": ["post_runner_2"],
 			"washing": ["post_runner_3"]
 		},
+		"not_a_towel": {"deliver": ["mistle"]},
 		"road_down": {"go": ["RR.f2"]}
 	}
 }

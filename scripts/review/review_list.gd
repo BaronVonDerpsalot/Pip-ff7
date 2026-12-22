@@ -194,6 +194,7 @@ func jump(it: Dictionary) -> void:
 
 
 static func _set_up(j: Dictionary) -> void:
+	ViewPrefs.marsh_for_now = j.get("marsh_3d", false)
 	if j.has("chapter"):
 		StorySpine.jump(j["chapter"])
 		for c in StorySpine.chapters():
@@ -245,6 +246,7 @@ func _restore() -> void:
 	GameState.from_dict(_kept["run"])
 	SaveGame.folder = _kept["folder"]
 	SaveGame.last_slot = _kept["slot"]
+	ViewPrefs.marsh_for_now = false
 	_kept = {}
 
 

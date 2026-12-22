@@ -5,3 +5,75 @@
 Stallholder: Forty-one scoops. I counted twice. Don't touch it.
 Pip: I wasn't going to!
 Stallholder: Hm. Count again, then.
+
+# --- A taste for ripe (THE-220): the berry stall. Words from docs/plans/lantern-market-lines.md, "Quest 1"; brainstorm. ---
+# The speaker is "Seller": the stallholders are all frogs, so assets/portraits/seller.png is the frog's portrait, and
+# "seller" borrows the villager voice (assets/voice/presets.json, "aliases").
+
+== lm_berries_ripe_ask
+# lm_berries_hello and the first half of lm_berries_ripe_ask from the plan, joined: one press hears the whole ask
+Seller: Bogberries! Sour as you like! Sourer than that!
+Pip [happy]: Hoiiiiiii! Can I have one?
+Seller: Taste one. Go on. That face means it's ripe.
+(Pip hasn't made a face yet. He makes one in advance, to be safe.)
+Seller: ...That's not a ripe face. That's a hopeful one. Honest, though.
+Seller: I can't tell if my berries are ripe. I've tasted too many. Have one, and tell me with your face.
+
+== lm_berries_ripe_done
+# The choices only colour the moment: the seller's answer fits all three
+(Pip eats a berry. His face goes sour, then very sour, then somewhere past that.)
+Seller: Hold it there. What's that face saying?
+> "...Is that what ripe is?"
+> "Ow. Ow. Can I have another?"
+> "My ears have gone in."
+Seller: That's what ripe is. Thank you. I was worried they'd gone sweet.
+(The seller presses a berry into Pip's hand.)
+Seller: Keep that. Don't say I gave it. They'll all want one.
+Pip [happy]: Firefly! You have to try the sour face!
+Firefly: ...Thank you, Pip. No.
+
+== lm_berries_again
+Seller: Cloudberry's the round one. The other cloudberry is a fib. Don't ask which.
+
+# --- Not a towel (THE-222): the cloth stall, then Mistle. Words from the same plan, "Quest 2"; brainstorm. ---
+
+== lm_cloth_flannel_ask
+# lm_cloth_hello and lm_cloth_flannel_ask from the plan, joined
+Seller: Bunting, flannels, festival sashes. No towels. I don't do towels.
+Pip [surprised]: Why not?
+Seller: One towel, and the Church split in two. Imagine what a set would do.
+Pip [happy]: I've got a set! Of fingers!
+Seller: ...Nobody asked. But yes.
+Seller: There's a fairy by the lamp post in the Dumpling Quarter whose wings never dry. It breaks my heart. I'd help her. If I did towels.
+Pip [worried]: You said no towels.
+Seller: I did. This is a small flannel for a small person. It is not a towel. It has never been near a towel.
+Pip [happy]: I won't tell anyone! What's a flannel?
+Seller: A towel that's lying about it.
+
+== lm_cloth_flannel_waiting
+Seller: The lamp post, in the Dumpling Quarter. Small person. Damp wings.
+Seller: And if anyone asks what you're carrying, it's a flannel.
+
+== lm_cloth_flannel_mistle
+(Pip holds the flannel out. Mistle's glow goes on, off, on.)
+Mistle [worried, scared]: Is that... is that a towel?
+Pip [happy]: It's a flannel! It's lying about it!
+Mistle [happy, happy]: Oh. Oh, I can't. My wings. They've never been... Pip, they're DRY.
+(Her glow holds steady for one whole breath. Then she wipes her feet on it, three times, out of habit.)
+Mistle [worried, scared]: ...Sorry. That's the flannel's job. I'll go and wring it.
+
+== lm_cloth_flannel_done
+Seller: Did she like it?
+Pip [happy]: She wiped her feet on it!
+Seller: ...That's the Church's own rule, that is. I'll not say a word. I never sold you anything.
+(He never sold Pip fifteen pebbles, either. They are warm from his pocket.)
+
+== lm_cloth_again
+Seller: The committee ordered bunting in every colour. The wind took half. I'm very busy and I have never been busier.
+
+== lm_mistle_dry_again
+# The payoff: played instead of wk_mistle_again (lines/wickwater.txt) once she has the flannel
+(The flannel hangs over the lamp post, folded very neatly. Mistle's wings are damp again.)
+Mistle [happy, happy]: A whole breath, Pip. I counted. I'd never had one to count.
+(She dabs her eyes with the flannel, then says sorry to the flannel.)
+Mistle [neutral, neutral]: The festival's down past the market, round the pond. Tiptoe. I'm not crying. It's just damp out.

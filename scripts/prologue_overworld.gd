@@ -155,6 +155,11 @@ func road_x(z: float) -> float:
 	return 9.0 * sin(z * 0.047) * smoothstep(GATE_Z - 4.0, GATE_Z + 40.0, z)
 
 
+## How far (x, z) is from the middle of the path. A scene whose path isn't one line up the valley overrides it.
+func road_off(x: float, z: float) -> float:
+	return absf(x - road_x(z))
+
+
 ## Half the valley's width at z: a wide bowl round the arrival, narrowing into the pass, then a little wider again
 ## behind the gate for the first houses of Wickwater.
 func valley_half(z: float) -> float:
@@ -260,7 +265,7 @@ func _build_ground() -> void:
 			heights[iz * side + ix] = h
 			verts[iz * side + ix] = Vector3(x, h, z)
 			# r: the road (a worn strip on the valley floor), g: how near a pool.
-			var d := absf(x - road_x(z))
+			var d := road_off(x, z)
 			colours[iz * side + ix] = Color(1.0 - smoothstep(0.6, 3.0, d), _wet(x, z), 0.0, 1.0)
 	var normals := PackedVector3Array()
 	normals.resize(verts.size())
@@ -405,7 +410,7 @@ func _scatter() -> void:
 		var x := _rng.randf_range(-MESH_X + 4.0, MESH_X - 4.0)
 		var z := _rng.randf_range(MESH_Z_MIN + 6.0, MESH_Z_MAX - 6.0)
 		var out := _outside(x, z)
-		var off := absf(x - road_x(z))
+		var off := road_off(x, z)
 		if z > NORTH_END + 2.0 and z < GATE_Z + 8.0 and off < 10.0:
 			continue  # keep the way to the gate and the square behind it clear
 		if _in_view(x, z, 6.5) or _wet(x, z) > 0.0:
@@ -523,7 +528,9 @@ func _build_grass() -> void:
 	for i in int(13000.0 * density):
 		var z := _rng.randf_range(GATE_Z + 4.0, SOUTH_END + 3.0)
 		var side := pow(_rng.randf(), 1.6) * 30.0 + 1.7
-		var x := road_x(z) + (side if _rng.randf() < 0.5 else -side)
+		var at := _beside_path(side if _rng.randf() < 0.5 else -side, z)
+		var x := at.x
+		z = at.y
 		if _outside(x, z) > 3.0 or _wet(x, z) > 0.55 or _noise.get_noise_2d(x * 2.2, z * 2.2) < -0.28 or _in_shot(x, z, 1.2):
 			continue
 		var kind := ""
@@ -547,6 +554,11 @@ func _build_grass() -> void:
 				Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * tall), Vector3(x, ground_height(x, z) - 0.02, z)))
 	for kind: String in places:
 		_flush_kit(KIT % kind, places[kind], 44.0, true)
+
+
+## The place `side` metres to the right of the path at z.
+func _beside_path(side: float, z: float) -> Vector2:
+	return Vector2(road_x(z) + side, z)
 
 
 ## Whether (x, z) lies within `room` metres of a scene's opening shot. The overworld has none.
