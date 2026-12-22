@@ -135,6 +135,14 @@ static func new_game() -> void:
 	last_slot = -1
 
 
+## Remembers where Pip stands on `scene`, for a detour that comes straight back to it without a save (the credits from the
+## Options menu): the scene takes it as it loads again, as it would after a load.
+static func hold_place(scene: Node) -> void:
+	var spot := spot_of(scene)
+	if not spot.is_empty():
+		_arrival = {"screen": scene.scene_file_path, "position": spot["position"], "heading": spot["heading"]}
+
+
 ## Called by a Screen as it loads: where Pip stands if a load brought him here ({} otherwise), once.
 static func take_arrival(screen_path: String) -> Dictionary:
 	if _arrival.get("screen", "") != screen_path:

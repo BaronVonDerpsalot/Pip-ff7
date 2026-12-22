@@ -145,6 +145,8 @@ func _main_rows() -> Array[Dictionary]:
 				var tree := get_tree()
 				var here := tree.current_scene.scene_file_path if tree.current_scene else ""
 				Credits.return_to = "" if here.ends_with("title_screen.tscn") else here
+				if Credits.return_to != "":
+					SaveGame.hold_place(tree.current_scene)  # or he'd come back to where the place begins
 				close()
 				tree.change_scene_to_file("res://scenes/credits.tscn")})
 	if DebugMenu.enabled():
