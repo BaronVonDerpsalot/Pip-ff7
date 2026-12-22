@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/minigames/frog_duet.gd" id="1_duet"]
+[ext_resource type="Script" path="res://scripts/minigames/minigame_arena.gd" id="1_arena"]
 
 [node name="FrogDuet" type="Node3D"]
-script = ExtResource("1_duet")
+script = ExtResource("1_arena")
+game_script = "res://scripts/minigames/frog_duet.gd"

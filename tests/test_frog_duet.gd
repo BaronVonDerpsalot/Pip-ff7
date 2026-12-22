@@ -4,14 +4,16 @@ extends SmokeTest
 
 const SCENE := "res://scenes/minigames/frog_duet.tscn"
 
+var _arena: MinigameArena
 var _duet: Node
 
 
 func _open() -> void:
-	_duet = (load(SCENE) as PackedScene).instantiate()
+	_arena = (load(SCENE) as PackedScene).instantiate()
+	add_child(_arena)
+	_duet = _arena.game
 	_duet.set("note_time", 0.02)
 	_duet.set("min_note_time", 0.02)
-	add_child(_duet)
 	Engine.time_scale = 8.0
 	await frames(3)
 
@@ -21,7 +23,7 @@ func _close() -> void:
 	Input.action_release(&"move_left")
 	GameState.clear_flag("frog_duet_best")
 	GameState.clear_flag("frog_duet_done")
-	_duet.queue_free()
+	_arena.queue_free()
 	await frames(2)
 
 

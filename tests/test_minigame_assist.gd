@@ -20,11 +20,12 @@ func test_easy_mode_eases_and_comes_back() -> void:
 	var was := MinigameAssist.easy()
 	MinigameAssist.set_easy(false, get_tree())
 	var snake := (load(SNAKE) as PackedScene).instantiate()
-	var band := (load(BAND) as PackedScene).instantiate()
+	var arena := (load(BAND) as PackedScene).instantiate() as MinigameArena
+	add_child(arena)
+	var band := arena.game
 	var step: float = snake.get("step_time")
 	var loss: Array = (band.get("crowd_loss") as Array).duplicate()
 	add_child(snake)
-	add_child(band)
 	MinigameAssist.apply(snake)
 	MinigameAssist.apply(band)
 	check(is_equal_approx(snake.get("step_time"), step), "normal mode leaves the numbers alone")
@@ -38,7 +39,7 @@ func test_easy_mode_eases_and_comes_back() -> void:
 	check(band.get("crowd_loss") == loss, "and the band's")
 	MinigameAssist.set_easy(was, get_tree())
 	snake.queue_free()
-	band.queue_free()
+	arena.queue_free()
 	await frames(2)
 
 

@@ -5,18 +5,20 @@ extends SmokeTest
 const SCENE := "res://scenes/minigames/band_awake.tscn"
 const STEP := 1.0 / 30.0
 
-var _band: Node
+var _arena: MinigameArena
+var _band: NodOff3D
 
 
 func _open() -> void:
-	_band = (load(SCENE) as PackedScene).instantiate()
-	add_child(_band)
+	_arena = (load(SCENE) as PackedScene).instantiate()
+	add_child(_arena)
+	_band = _arena.game
 	await frames(2)
 
 
 func _close() -> void:
 	Input.action_release(&"fart")
-	_band.queue_free()
+	_arena.queue_free()
 	await frames(2)
 	GameState.clear_flag("band_awake_best")
 	GameState.clear_flag("band_awake_done")
@@ -77,12 +79,11 @@ func test_win_then_encore() -> void:
 func test_farts_reach_and_release() -> void:
 	await _open()
 	await _press(&"talk")
-	var pip: Node2D = _band.get("_pip")
-	pip.position.x = 790.0
+	_band.pip_at = _band.cast[1].at + Vector3(1.4, 0, 1.8)
 	var got: Array[int] = []
 	for level: int in [FartMoves.Level.TOOT, FartMoves.Level.BLAST, FartMoves.Level.MEGA]:
 		got.append(range(4).filter(func(k: int) -> bool: return _band.call("reaches", level, k)).size())
-	check(got == ([1, 3, 4] as Array[int]), "a toot gets one frog, a blast its neighbours, a mega all: %s" % [got])
+	check(got == ([1, 2, 4] as Array[int]), "a toot gets one frog, a blast his neighbour too, a mega all: %s" % [got])
 	Input.action_press(&"fart")
 	_band.set("_charging", true)
 	await frames(2)

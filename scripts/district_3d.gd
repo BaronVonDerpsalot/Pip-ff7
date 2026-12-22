@@ -3486,7 +3486,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _pip == null:
+	if _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()):
 		return
 	if debug_frozen:
 		_step_pip(Vector2.ZERO, delta)
@@ -4065,18 +4065,63 @@ func _try_start_minigame(sp: Dictionary) -> void:
 
 ## Plays a spot's game where it stands (MinigamePlace). `_starting` and `_int_busy` hold the prompt, Pip and the talks.
 func _play_in_place(spot: Dictionary) -> void:
+	var stage: Dictionary = spot.get("stage", {})
+	var water: ShaderMaterial = null
+	var at := Transform3D.IDENTITY
 	for lk: Dictionary in lakes:
-		if String(lk["id"]) != String(spot.get("lake", "")):
-			continue
-		_int_busy = true
-		_spot_label.text = ""
-		_show_spot_labels(false)
-		place_game = MinigamePlace.new()
-		add_child(place_game)
-		place_game.start(self, spot["minigame"], lake_anchor(lk), lk["water"])
+		if String(lk["id"]) == String(spot.get("lake", "")):
+			water = lk["water"]
+			at = lake_anchor(lk)
+	if not stage.is_empty():
+		at = stage_anchor(spot)
+	elif water == null:
+		push_warning("district_3d: spot %s has no lake or stage here" % spot.get("id", "?"))
+		_starting = false
 		return
-	push_warning("district_3d: spot %s has no lake here" % spot.get("id", "?"))
-	_starting = false
+	_int_busy = true
+	_spot_label.text = ""
+	_show_spot_labels(false)
+	place_game = MinigamePlace.new()
+	add_child(place_game)
+	place_game.start(self, spot["minigame"], at, water, stage)
+
+
+## Where a spot's `stage` is: `at` [x, z] and `yaw` in degrees (at 0 the game's far side is north, -z), on the ground, or
+## on the water when the spot is on a lake.
+func stage_anchor(spot: Dictionary) -> Transform3D:
+	var stage: Dictionary = spot["stage"]
+	var x := float(stage["at"][0])
+	var z := float(stage["at"][1])
+	var y := LAKE_LEVEL + 0.02 if spot.has("lake") else _ground_y(x, z)
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(stage.get("yaw", 0.0)))), Vector3(x, y, z))
+
+
+## For MinigamePlace: the ground a game stands its cast on.
+func stage_ground(x: float, z: float) -> float:
+	return _ground_y(x, z)
+
+
+## For MinigamePlace: everybody standing within `radius` of a stage, and the hosts' rings.
+func stage_bodies(at: Vector3, radius: float) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for c: Node3D in find_children("*", "Node3D", true, false):
+		if c == _pip or place_game.is_ancestor_of(c):
+			continue
+		if (c is KitCreature or c.scene_file_path.contains("/creatures/")) and not c.scene_file_path.contains("/props/") \
+				and Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() < radius:
+			out.append(c)
+	for sp: Dictionary in _active_spots:
+		if is_instance_valid(sp["ring"]) and Vector2(sp["pos"].x - at.x, sp["pos"].z - at.z).length() < radius:
+			out.append(sp["ring"])
+	return out
+
+
+## For MinigamePlace: another light while a game lasts. Returns the one it replaces.
+func swap_light(light: String) -> String:
+	var was := _light_name
+	if LIGHTS.has(light):
+		_apply_light(light)
+	return was
 
 
 ## Called by MinigamePlace when the player leaves: Pip walks again.
@@ -4118,6 +4163,8 @@ func walk_pip_to(to: Vector3, dir: Vector3, seconds: float) -> void:
 	_pip_anim.play("pip_walk")
 	if step.length() > 0.3:
 		_pip.rotation.y = atan2(step.x, step.y)
+	if step.length() / seconds > 3.0:
+		_pip_anim.play("pip_run")
 	var tw := create_tween()
 	tw.tween_property(_pip, "position:x", to.x, seconds)
 	tw.parallel().tween_property(_pip, "position:z", to.z, seconds)

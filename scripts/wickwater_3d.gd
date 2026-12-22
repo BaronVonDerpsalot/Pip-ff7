@@ -24,7 +24,7 @@ func _ready() -> void:
 	super()
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
-			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"]:
+			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"] and not spot.has("stage"):
 				SkimJetty.build(self, lake_anchor(lk))
 
 
@@ -41,6 +41,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_spine_probe.call_deferred()
 	elif args.has("--lake-game"):
 		_lake_game_probe.call_deferred()
+	elif args.has("--stage-games"):
+		_stage_games_probe.call_deferred()
 	elif args.has("--guide"):
 		_guide_probe.call_deferred()
 	elif args.has("--story"):
@@ -1034,6 +1036,76 @@ func _lake_game_probe() -> void:
 	_check(place_game != null, "Talk starts it again")
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+## `-- --stage-games [--game=dance_off] [--shot=<dir>]`: the minigames with a `stage` in spots.json, each started from its
+## host with Talk, played by its autopilot for a while, and left.
+func _stage_games_probe() -> void:
+	var only := _arg_value("--game=")
+	RenderingServer.render_loop_enabled = false  # only the pictures are drawn
+	for spot: Dictionary in MinigameSpots.spots():
+		if spot.has("stage") and (only == "" or spot["minigame"] == only):
+			await _stage_game(spot)
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+func _stage_game(spot: Dictionary) -> void:
+	var id: String = spot["minigame"]
+	print("PROBE ", id)
+	var host := Vector2(spot["lantern_market"][0], spot["lantern_market"][1])
+	_pip.position = Vector3(host.x, 0, host.y)
+	_update_stream(true)
+	await _wait_ready([String(spot["square"])], 240.0)
+	var free := 0
+	for k in 16:
+		var q := host + Vector2.from_angle(TAU * k / 16.0) * 1.8
+		if _free(q):
+			free += 1
+			_pip.position = Vector3(q.x, _ground_y(q.x, q.y), q.y)
+	_check(free >= 6, "%s: there is room round the host (%d of 16)" % [id, free])
+	var beside := _pip.position
+	for i in 20:
+		await get_tree().process_frame
+	await _still(id + "_0_host")
+	await _tap("talk")
+	_check(place_game != null and MinigameLink.active(), "%s: Talk starts it where it stands" % id)
+	if place_game == null:
+		return
+	var game := place_game.game as StageGame3D
+	var light := _light_name
+	var t := 0.0
+	while t < 6.0 and not (place_game.glided() and game.drives_pip() and game.get("_state") == "idle"):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	await get_tree().create_timer(0.8).timeout
+	_check(game.get("_state") == "idle", "%s: the first card is up" % id)
+	await _still(id + "_1_card")
+	game.autopilot = true
+	var press := InputEventAction.new()  # the game listens for events
+	press.action = &"talk"
+	press.pressed = true
+	Input.parse_input_event(press)
+	press = press.duplicate()
+	press.pressed = false
+	Input.parse_input_event(press)
+	for k in 2:
+		await get_tree().create_timer(7.0).timeout
+		await _still("%s_%d_play" % [id, k + 2])
+	_check(not (game.get("_state") in ["idle", "over", "leaving"]), "%s: it plays (%s)" % [id, game.get("_state")])
+	Input.action_press("ui_cancel")
+	await get_tree().create_timer(1.3).timeout
+	Input.action_release("ui_cancel")
+	_check(place_game == null and not MinigameLink.active() and not _int_busy and _cam_follow, "%s: holding Esc or B leaves" % id)
+	_check(_pip.position.distance_to(beside) < 0.6, "%s: and Pip is back by the host" % id)
+	_check(_light_name != light or spot["stage"].get("light", "") == "", "%s: in the light he left" % id)
+
+
+func _still(shot_name: String) -> void:
+	RenderingServer.render_loop_enabled = true
+	await get_tree().process_frame
+	await _lake_shot(shot_name)
+	RenderingServer.render_loop_enabled = false
 
 
 func _tap(action: String) -> void:
