@@ -35,9 +35,13 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
   that story chapter with the earlier ones done (`lines/story.txt`); `flags` are story flags to set. A Wickwater
   jump wants `lm_welcomed` and `firefly_joined`; a Prologue one wants `prologue`.
 - `quest`: the quest the item is about (or a list, in order). The strip, marks and trail follow it, side quest or not,
-  until it's done. Give every item about a quest one; without it they follow the chapter's own main quest.
+  until it's done. Give every item about a quest one. It goes inside `jump`, not beside it.
 - `people`: who to talk to, story id to the flag their first talk sets, `{"vesper_wick": "vesper_met"}`. Each gets a gold
   mark, the strip names who is left and they stay outdoors until he has met them. Give every item about villagers one.
+- `see`: places to go and look at, in order, `[{"at": "OC.c", "say": "See the Organ's pool.", "h": 6}]`. `at` is a square
+  id, a placed person's id or `[x, z]`; `say` is the strip's line; `near` (default 9 m) is how close counts as there; `h`
+  lifts the mark over something tall. The last one stays marked. Give every town item with no quest or people one, unless
+  the thing is right where it starts: then the mark sits there by itself, never on the chapter's own quest.
 - `marsh_3d`: `true` shows the Prologue's marsh in 3D for that item only (`marsh-3d.md`).
 - `hold`: seconds before the prompt appears (an opening shot). `order`: lower shows first.
 - Keep private story reasons out of `title` and `look`: the repo is public.

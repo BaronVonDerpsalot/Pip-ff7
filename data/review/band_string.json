@@ -8,8 +8,8 @@
 	"card": "THE-252",
 	"added": "2026-12-22",
 	"order": 48,
-	"quest": "tune_the_band",
 	"jump": {
+		"quest": "tune_the_band",
 		"chapter": "wk_festival_prep",
 		"flags": {
 			"lm_welcomed": true,

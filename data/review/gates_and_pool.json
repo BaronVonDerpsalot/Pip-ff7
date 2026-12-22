@@ -1,14 +1,19 @@
 {
 	"title": "New district gates, and the Organ's pool",
 	"look": [
-		"Look up at the gate, then walk through and read the board from both sides.",
-		"Carry on south to the Organ: its pool is now in the middle of the courtyard, with a stone lip."
+		"You liked the gates. Follow the gold mark through this one and on to the pool you couldn't find.",
+		"The pool is the pond the Organ sleeps in, now in the middle of the courtyard with a stone lip. Does it look right?"
 	],
 	"pr": 476,
 	"card": "THE-285",
 	"added": "2026-12-22",
 	"order": 31,
+	"rev": 2,
 	"jump": {
+		"see": [
+			{"at": [0, 88], "say": "Walk through the gate and look back at its board.", "near": 3, "h": 5},
+			{"at": [5, 196], "say": "See the pool the Organ sleeps in, with its stone lip."}
+		],
 		"chapter": "wk_arrive",
 		"flags": {
 			"lm_welcomed": true,

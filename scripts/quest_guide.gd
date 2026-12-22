@@ -180,6 +180,8 @@ func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 		if (a["quest"] == quest) != (b["quest"] == quest):
 			return a["quest"] == quest
 		return a["d"] < b["d"])
+	if quest == QuestNudge.SIGHT and not goal.is_empty():
+		QuestNudge.at_sight(float(goal["d"]))
 	_shown = []
 	var taken := {}
 	for it: Dictionary in near:   # one mark each, however many quests somebody has a part in

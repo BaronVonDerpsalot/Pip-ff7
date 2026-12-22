@@ -10,6 +10,10 @@
 	"added": "2026-12-22",
 	"order": 26,
 	"jump": {
+		"see": [
+			{"at": "OC.c", "say": "Walk to the Organ Courtyard and listen.", "near": 14},
+			{"at": "tadpole_1", "say": "Find the humming tadpole: the music should drop."}
+		],
 		"chapter": "wk_arrive",
 		"flags": {
 			"lm_welcomed": true,
