@@ -296,3 +296,83 @@ walk_to near
 wait 8-14
 stroll_home
 wait 15-25
+
+# Steam Baths and Bandstand Green: named villagers (THE-244, brainstorm)
+== routine fenwick_towels
+square: SB.c
+who: npc fenwick_lathe
+home: rim
+delay: 0-6
+steps:
+leave_house
+walk_to near
+wait 25-35
+walk_to roam
+wait 15-25
+stroll_home
+wait 20-30
+
+== routine barnaby_soaking
+square: SB.e1
+who: npc barnaby_soak
+home: rim
+delay: 2-8
+steps:
+leave_house
+walk_to near
+wait 60-80
+stroll_home
+wait 15-25
+
+== routine tuppence_counting
+square: BG.c
+who: npc tuppence_whistlewick
+home: rim
+delay: 0-6
+steps:
+leave_house
+walk_to near
+wait 30-45
+walk_to roam
+wait 12-20
+stroll_home
+wait 20-30
+
+== routine ottoline_stall
+square: BG.f1
+who: npc ottoline_crumb
+home: rim
+delay: 3-9
+steps:
+leave_house
+walk_to near
+wait 50-70
+stroll_home
+wait 15-25
+
+# Lantern Market: named villagers (THE-244, brainstorm)
+== routine vesper_wicks
+square: B
+who: npc vesper_wick
+home: rim
+delay: 0-6
+steps:
+leave_house
+walk_to near
+wait 30-45
+walk_to roam
+wait 12-20
+stroll_home
+wait 20-30
+
+== routine gideon_steps
+square: E
+who: npc gideon_tread
+home: rim
+delay: 2-8
+steps:
+leave_house
+walk_to near
+wait 40-55
+stroll_home
+wait 15-25

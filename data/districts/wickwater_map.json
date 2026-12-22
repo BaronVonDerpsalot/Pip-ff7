@@ -39,9 +39,10 @@
 		"barrow_race": {"race": ["barrow_starter"]},
 		"owls_letter": {
 			"bandstand": ["post_runner_1"],
-			"reeds": ["post_runner_2"],
-			"garden": ["post_runner_3"]
+			"bend": ["post_runner_2"],
+			"washing": ["post_runner_3"]
 		},
+		"not_a_towel": {"deliver": ["mistle"]},
 		"road_down": {"go": ["RR.f2"]}
 	}
 }

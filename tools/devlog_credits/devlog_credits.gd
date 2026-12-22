@@ -10,6 +10,7 @@ const HERE := "res://tools/devlog_credits/"
 const Maker := preload("maker.gd")
 const Party := preload("party.gd")
 const Pilot := preload("pilot.gd")
+const Claude := preload("claude.gd")
 const PIP := preload("res://assets/pip/live3d/pip_live.glb")
 const PIP_BODY := preload("res://assets/pip/live3d/pip_live_pip_base_belly.png")
 const PIP_BROW := preload("res://assets/pip/live3d/pip_live_pip texture.png")
@@ -19,10 +20,12 @@ const LOLLY := preload("res://assets/creatures/props/mega_lolly.glb")
 const FAT := preload("res://assets/fonts/fredoka/Fredoka.ttf")
 const PIXEL := preload("res://assets/fonts/pressstart2p/PressStart2P.ttf")
 const PIP_SCALE := 0.27
+const PAIN_WIDE := 330.0
 const INKY := Color(0.03, 0.17, 0.14)
 const PINK := Color(0.95, 0.24, 0.3)
 const YELLOW := Color(1.0, 0.84, 0.35)
 const MINT := Color(0.45, 0.92, 0.6)
+const CLAY := Color(0.8, 0.38, 0.24)
 ## Camera: from, to, lens. One per mistake, in turn.
 const VIEWS := [
 	[Vector3(-1.0, 1.5, 3.5), Vector3(-0.45, 1.15, 0.0), 42.0],
@@ -36,10 +39,14 @@ const PARADES := [[Vector3(-5.0, 1.7, 1.2), Vector3(-1.0, 0.75, 0.1), 40.0], [Ve
 ## Where he ends up, and what the villagers think, by landing.
 const REST := Vector3(-1.15, 0.0, 0.0)
 const FEEDBACK := {0: ["26 Dec", "The villagers would like a word."], 5: ["Community feedback", "\"Bouncy.\""],
-	10: ["Release notes", "Improved floor."], 15: ["Known issue", "He keeps doing this."], 20: ["Final review", "Approved, with stomping."]}
+	10: ["Release notes", "Improved floor."], 15: ["Known issue", "He keeps doing this."], 22: ["Final review", "Approved, with stomping."]}
+## Claude goes last, eight beats before the credits, and asks first.
+const CLAUDE_BEFORE := 8.0
+const CLAUDE_WAITS := Vector3(-0.7, 0.0, -0.3)
+const CLAUDE_VIEW := [Vector3(-4.7, 1.25, 0.5), Vector3(-1.1, 0.8, -0.45), 38.0]
 const CHANGELOG := {
 	"forehead": "Changed: forehead", "hat": "Removed: Christmas spirit", "glasses": "Removed: glasses", "ears": "Removed: ears (both)", "teeth": "Fixed: too many teeth",
-	"hair": "Deprecated: hair", "face": "Known issue: face", "head": "BREAKING: head", "body": "Uninstalled: creator"}
+	"hair": "Deprecated: hair", "face": "Known issue: face", "head": "BREAKING: head", "body": "Uninstalled: creator", "claude": "Co-Stomped-By: Claude"}
 const CRT_FACES := [">_<", "o_O", "T_T", "@_@", "x_x", "-_-", ";_;", "?_?"]
 
 @export var track_name := "denpa"
@@ -69,6 +76,9 @@ var _crt_cables: Array[Node3D] = []
 var _lolly: Node3D
 var _party := Party.new()
 var _pilot := Pilot.new()
+var _claude := Claude.new()
+var _asked := false
+var _stomped := false
 var _fade := ColorRect.new()
 var _roll := Label.new()
 var _credits := ""
@@ -81,6 +91,12 @@ var _hud := CanvasLayer.new()
 var _caption := Label.new()
 var _when := Label.new()
 var _band := ColorRect.new()
+var _harm := Control.new()
+var _pain_bar: ColorRect
+var _pain_text := Label.new()
+var _cost := Control.new()
+var _cost_bar: ColorRect
+var _cost_text := Label.new()
 var _log := VBoxContainer.new()
 var _log_back := ColorRect.new()
 var _rows: Array[Dictionary] = []
@@ -132,10 +148,14 @@ func _read_mistakes() -> void:
 		if line == "" or line.begins_with("#"):
 			continue
 		var parts := line.trim_prefix("!").split("|")
-		if parts.size() < 2:
-			push_warning("mistakes.txt: needs 'when | what': " + line)
+		if parts.size() < 4:
+			push_warning("mistakes.txt: needs 'when | what | pain | damage | proof': " + line)
 			continue
-		mistakes.append({"when": parts[0].strip_edges(), "what": parts[1].strip_edges(), "head": line.begins_with("!")})
+		var cost := parts[3].strip_edges()
+		var number := cost.get_slice(" ", 0)
+		mistakes.append({"when": parts[0].strip_edges(), "what": parts[1].strip_edges(), "head": line.begins_with("!"),
+			"pain": clampf(float(parts[2]), 1.0, 10.0), "cost": cost, "count": float(number) if number.is_valid_float() else -1.0,
+			"decimal": "." in number, "unit": cost.substr(number.length())})
 
 
 ## Shares the bars out: the mistakes before "!" up to the drop, the rest from the drop to the kick.
@@ -158,12 +178,13 @@ func _plan_hits() -> void:
 	for i in mistakes.size():
 		var m := mistakes[i]
 		var until: float = mistakes[i + 1]["beat"] if i + 1 < mistakes.size() else end * 4.0
-		var force := lerpf(0.25, 1.0, m["damage"])
+		var pain: float = m["pain"] / 10.0
+		var force := lerpf(0.25, 1.0, m["damage"]) * lerpf(0.7, 1.25, pain)
 		if i == bang:
 			hits.append({"beat": m["beat"], "force": 1.6, "m": i, "head": true})
 			_add_hits(m["beat"] + 8.0, until, 2.0, 0.7, i)
 		elif i > bang:
-			_add_hits(m["beat"], until, 1.0, 0.8, i)
+			_add_hits(m["beat"], until, 1.0, lerpf(0.35, 1.3, pain), i)
 		elif i == bang - 1:  # one, then a very long think about it, until the drop
 			_add_hits(m["beat"], m["beat"] + 3.0, 2.0, force, i)
 		else:
@@ -197,6 +218,7 @@ func _process(delta: float) -> void:
 	_party.twinkle(beat)
 	_look(delta)
 	_fill_bars()
+	_fill_harm()
 	if _shots.size() > 0 and beat >= _shots[0]:
 		for i in 2:
 			RenderingServer.force_draw()
@@ -215,7 +237,7 @@ func _hit(h: Dictionary) -> void:
 	thumps += 1
 	_maker.damage = mistakes[h["m"]]["damage"]
 	_maker.hit(force)
-	_wall_damage = minf(_wall_damage + force * 0.018, 1.0)
+	_wall_damage = minf(_wall_damage + force * 1.8 / hits.size(), 1.0)
 	_maker.dent = _wall_damage * 0.16
 	_wall_mat.set_shader_parameter("damage", _wall_damage)
 	var stump := _maker.headless
@@ -272,9 +294,10 @@ func _announce(i: int) -> void:
 	_caption.text = m["what"]
 	_caption.add_theme_font_size_override("font_size", 50 if m["head"] else 46)
 	_band.color = PINK if m["head"] else INKY
-	_caption.scale = Vector2(1.12, 1.12)
-	for n: CanvasItem in [_when, _caption, _band]:
+	_caption.scale = Vector2(1.0, 1.0) * lerpf(1.04, 1.16, m["pain"] / 10.0)
+	for n: CanvasItem in [_when, _caption, _band, _harm]:
 		n.visible = true
+	_cost.visible = m["cost"] != ""
 	_title.visible = false
 	_view = VIEWS[i % VIEWS.size()]
 	_crt_face.text = CRT_FACES[i % CRT_FACES.size()] if not m["head"] else "^_^"
@@ -290,10 +313,24 @@ func _on_lost(what: String) -> void:
 	var line := Label.new()
 	line.text = CHANGELOG[what]
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_style(line, PIXEL, 20, PINK if what in ["head", "body"] else Color.WHITE)
+	_style(line, PIXEL, 20, PINK if what in ["head", "body"] else CLAY.lightened(0.25) if what == "claude" else Color.WHITE)
 	_log.add_child(line)
 	_log_back.visible = true
 	_log_back.size = Vector2(550, 24 + 32.5 * _log.get_child_count())
+
+
+## How much the mistake on show hurt, and what it cost, counting up over its first two and a half beats.
+func _fill_harm() -> void:
+	if _current < 0 or not _harm.visible:
+		return
+	var m := mistakes[_current]
+	var t := clampf((beat - float(m["beat"])) / 2.5, 0.0, 1.0)
+	t = 1.0 - pow(1.0 - t, 3.0)
+	_pain_bar.size.x = PAIN_WIDE * t * float(m["pain"]) / 10.0
+	_pain_text.text = "PAIN %d" % roundi(t * float(m["pain"]))
+	var count: float = m["count"]
+	_cost_bar.size.x = _cost.size.x * t
+	_cost_text.text = m["cost"] if count < 0.0 else (("%.1f" % (count * t)) if m["decimal"] else _commas(roundi(count * t))) + str(m["unit"])
 
 
 ## Pip has watched quite enough of this. Then so has everybody else.
@@ -332,13 +369,13 @@ func _stomping(k: float, delta: float) -> void:
 	var flat_out := Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT)
 	_maker.basis = Basis(Quaternion.IDENTITY.slerp(flat_out.get_rotation_quaternion(), down * down))
 	_maker.position = Vector3(0.0, 0.0, 0.0).lerp(REST + Vector3(0.0, 0.17, -1.0), down)
-	var room: int = floori((track["credits_bar"] * 4.0 - track["end_bar"] * 4.0 - 8.0) / Party.EVERY)
 	var since := k - 8.0
-	var flat := _party.parade(since, room, REST)
-	_maker.scale = Vector3(1.0 - 0.45 * flat - 0.25 * smoothstep(0.0, 50.0, since), 1.0, 1.0)
+	var claude := _claude_beat()
+	var flat := maxf(_party.parade(since, REST), _claude.perform(claude, CLAUDE_WAITS, REST + Vector3(0.0, 0.2, 0.2)))
+	_maker.scale = Vector3(1.0 - 0.45 * flat - 0.25 * smoothstep(0.0, 50.0, since) - 0.15 * float(_stomped), 1.0, 1.0)
 	_maker.arms[0].rotation.z = 0.5 * flat
 	_maker.arms[1].rotation.z = -0.4 * flat
-	while _party.stomps < room and since >= _party.stomps * Party.EVERY:
+	while _party.stomps < Party.CAST.size() and since >= Party.landing(_party.stomps):
 		var n := _party.stomps
 		_party.stomps += 1
 		_shake = maxf(_shake, 0.75)
@@ -346,11 +383,33 @@ func _stomping(k: float, delta: float) -> void:
 		_party.pool(REST + Vector3(0.0, 0.0, 0.5), 0.09)
 		_play("squelch", 2.0, randf_range(0.7, 1.0))
 		_play("bonk", -4.0, randf_range(0.7, 0.9))
-		_wall_mat.set_shader_parameter("blood", 0.35 + 0.5 * n / float(room))
-		if n % 5 == 0:
-			_view = PARADES[(n / 5) % PARADES.size()]
+		_wall_mat.set_shader_parameter("blood", 0.35 + 0.5 * n / float(Party.CAST.size()))
 		if FEEDBACK.has(n):
+			_view = PARADES[FEEDBACK.keys().find(n) % PARADES.size()]
 			_say(FEEDBACK[n][0], FEEDBACK[n][1], PINK)
+	if not _asked and claude >= -7.0:
+		_asked = true
+		_view = CLAUDE_VIEW
+		for line in _log.get_children():  # the list of what he's lost is in the way of the hat
+			_log.remove_child(line)
+			line.queue_free()
+		_log_back.visible = false
+		_say("Claude", "You're absolutely right. I should stomp you.", CLAY)
+	if not _stomped and claude >= 0.0:
+		_stomped = true
+		_shake = 2.0
+		_party.splash(REST + Vector3(0.0, 0.3, 0.1), 160)
+		_party.pool(REST + Vector3(0.0, 0.0, 0.5), 0.6)
+		_wall_mat.set_shader_parameter("blood", 1.0)
+		_play("crack", 5.0, 0.6)
+		_play("squelch", 4.0, 0.6)
+		_on_lost("claude")
+		_say("Claude", "Stomped. Would you like me to add tests?", CLAY)
+
+
+## Beats from Claude's landing.
+func _claude_beat() -> float:
+	return beat - (track["credits_bar"] * 4.0 - CLAUDE_BEFORE)
 
 
 func _kick() -> void:
@@ -376,7 +435,10 @@ func _bleed() -> void:
 		return
 	var pulse := 0.6 + 0.4 * exp(-3.0 * fposmod(beat, 1.0 if off < 8.0 or _kicked else 2.0))
 	var k: float = beat - track["end_bar"] * 4.0
-	var power := pulse * (1.0 if off < 7.0 else 0.38 if k < 0.0 else 1.25)
+	var hurt := lerpf(0.2, 0.6, float(mistakes[maxi(_current, 0)]["pain"]) / 10.0)
+	var power := pulse * (1.0 if off < 7.0 else hurt if k < 0.0 else 1.25)
+	if k > 0.0 and _claude_beat() > -7.5:  # it drops to a dribble while Claude asks, out of respect
+		power = 0.3 if _claude_beat() < 0.0 else 1.5 * pulse
 	var up: Vector3 = _maker.spine.global_basis.y.normalized()
 	var at: Vector3 = _maker.spine.to_global(Vector3(0.0, 0.72, 0.0))
 	_party.fountain(at, (up * (1.0 if k < 2.0 else 0.35) + Vector3(-0.12, 0.25 if k < 2.0 else 1.0, 0.0)).normalized(), power)
@@ -393,7 +455,7 @@ func _afters(delta: float) -> void:
 	if beat < pilot:
 		_fade.color = Color(INKY.darkened(0.5), smoothstep(a - 2.0, a, beat))
 		if not _roll.visible and beat > a and beat < soon:
-			_roll.text = "- THE MAKER -\n%d headbutts\n1 dropkick\n%d villagers\n0 lessons learned\n\n%s" % [thumps, _party.stomps, _credits]
+			_roll.text = "- THE MAKER -\n%d headbutts\n1 dropkick\n%d villagers\n1 Claude\n0 lessons learned\n\n- ALSO RESPONSIBLE -\nClaude\n(built the wall, wore the boots)\n\n%s" % [thumps, _party.stomps, _credits]
 			_roll.reset_size()
 			_roll.size.x = 1920.0
 		_roll.visible = beat > a and beat < soon
@@ -407,6 +469,7 @@ func _afters(delta: float) -> void:
 			_gag.visible = false
 			_maker.visible = false
 			_party.visible = false
+			_claude.visible = false
 			_party.process_mode = Node.PROCESS_MODE_DISABLED
 			_pilot.visible = true
 			_pilot.camera.current = true
@@ -421,6 +484,7 @@ func _afters(delta: float) -> void:
 
 
 func _say(when: String, what: String, colour: Color) -> void:
+	_harm.visible = false
 	_when.text = when.to_upper()
 	_caption.text = what
 	_caption.add_theme_font_size_override("font_size", 54)
@@ -533,6 +597,8 @@ func _build_set() -> void:
 	ground.material_override = Maker.paint(Color(0.93, 0.96, 1.0))
 	add_child(ground)
 	add_child(_party)
+	_claude.visible = false
+	add_child(_claude)
 	_maker.position.x = -0.74
 	add_child(_maker)
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
@@ -683,6 +749,7 @@ func _build_hud() -> void:
 	_gag.add_child(_caption)
 	for n: CanvasItem in [_when, _caption, _band]:
 		n.visible = false
+	_build_harm()
 	_log_back.color = Color(INKY, 0.9)
 	_log_back.position = Vector2(1330, 20)
 	_log_back.visible = false
@@ -703,6 +770,39 @@ func _build_hud() -> void:
 	_title.add_theme_constant_override("outline_size", 22)
 	_title.add_theme_color_override("font_outline_color", INKY)
 	_hud.add_child(_title)
+
+
+## The strip over the caption: how much it hurt, and the damage.
+func _build_harm() -> void:
+	_harm.position = Vector2(620, 786)
+	_harm.visible = false
+	_gag.add_child(_harm)
+	_pain_bar = _strip(_harm, Vector2(590, 58), PINK, Rect2(236, 14, 0, 30))
+	_pain_text.position = Vector2(24, 18)
+	_style(_pain_text, PIXEL, 24, Color.WHITE)
+	_harm.add_child(_pain_text)
+	_cost.position = Vector2(602, 0)
+	_cost.size = Vector2(658, 58)
+	_harm.add_child(_cost)
+	_cost_bar = _strip(_cost, _cost.size, PINK.darkened(0.25), Rect2(0, 0, 0, 58))
+	_cost_text.size = _cost.size
+	_cost_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cost_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_style(_cost_text, FAT, 36, Color.WHITE)
+	_cost.add_child(_cost_text)
+
+
+func _strip(on: Control, size: Vector2, colour: Color, bar: Rect2) -> ColorRect:
+	var back := ColorRect.new()
+	back.size = size
+	back.color = Color(INKY, 0.9)
+	on.add_child(back)
+	var fill := ColorRect.new()
+	fill.position = bar.position
+	fill.size = bar.size
+	fill.color = colour
+	on.add_child(fill)
+	return fill
 
 
 ## The real credits, as the game's own ending reads them.

@@ -1,7 +1,7 @@
 class_name ViewPrefs
 extends RefCounted
 ## Player view options for the 3D districts, kept in user://view.cfg: how far back the camera sits and whether the raised
-## "grass jam" layer is drawn (docs/recipes/grass-jam.md). The debug menu's 3D look page changes them live; the district
+## "grass jam" layer is drawn (docs/recipes/grass-jam.md). The debug menu changes them live; the district
 ## reads them every frame, so a change shows at once and is there next time.
 
 const PATH := "user://view.cfg"
@@ -14,6 +14,8 @@ static var _dist := DEFAULT_DIST
 static var _jam := true
 static var _tilt := true           # the tilt-shift blur (scripts/tilt_shift_3d.gd)
 static var _names := false         # the name and title labels over villagers, doors, quest spots, signs and minigame hosts
+static var _marsh := -1            # the Prologue's marsh screens in 3D: -1 as release.json says, 0 painted, 1 in 3D
+static var marsh_for_now := false      # the review list is showing the 3D marsh: wins over the choice, never saved
 const GROUP_LABELS := &"name_labels"
 static var _line_width := 0.3      # outline thickness of houses and props, a multiple of the built width
 static var _line_strength := 0.85  # 1 = full dark ink, 0 = soft grey
@@ -29,6 +31,7 @@ static func _ensure() -> void:
 		_jam = bool(cfg.get_value("view", "grass_jam", true))
 		_tilt = bool(cfg.get_value("view", "tilt_shift", true))
 		_names = bool(cfg.get_value("view", "name_labels", _names))
+		_marsh = clampi(int(cfg.get_value("view", "marsh_3d", -1)), -1, 1)
 		_line_width = float(cfg.get_value("view", "outline_width", _line_width))
 		_line_strength = float(cfg.get_value("view", "outline_strength", _line_strength))
 
@@ -39,6 +42,7 @@ static func _save() -> void:
 	cfg.set_value("view", "grass_jam", _jam)
 	cfg.set_value("view", "tilt_shift", _tilt)
 	cfg.set_value("view", "name_labels", _names)
+	cfg.set_value("view", "marsh_3d", _marsh)
 	cfg.set_value("view", "outline_width", _line_width)
 	cfg.set_value("view", "outline_strength", _line_strength)
 	if cfg.save(PATH) != OK:
@@ -143,3 +147,20 @@ static func tag_label(l: Label3D) -> void:
 	_ensure()
 	l.add_to_group(GROUP_LABELS)
 	l.visible = _names
+
+
+## Whether the Prologue's four painted marsh screens show as 3D places (MarshView3D). Until it is set here, the release
+## switch says (`marsh_3d` in release.json).
+static func marsh_3d() -> bool:
+	_ensure()
+	if marsh_for_now:
+		return true
+	return Release.marsh_3d() if _marsh < 0 else _marsh == 1
+
+
+static func set_marsh_3d(on: bool, keep := true) -> void:
+	_ensure()
+	marsh_for_now = false
+	_marsh = 1 if on else 0
+	if keep:
+		_save()

@@ -1,0 +1,19 @@
+{
+	"title": "Minigame: Pip's platformer",
+	"look": [
+		"New 3D backgrounds: do they help or distract? Do jumps and checkpoints feel right?",
+		"Every level hides an ice cream. Play a level or two before you judge it."
+	],
+	"pr": 445,
+	"card": "THE-261",
+	"added": "2026-12-22",
+	"order": 230,
+	"jump": {
+		"game": "pip_platformer",
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		}
+	}
+}

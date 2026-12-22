@@ -1,0 +1,22 @@
+{
+	"title": "The murk and the push",
+	"look": [
+		"Walk south into the courtyard, wake the three swirl-eyed villagers with a fart, then stay for the push.",
+		"Is the murk a proper threat, and does the toad's stamping land?"
+	],
+	"pr": 404,
+	"card": "THE-243",
+	"added": "2026-12-22",
+	"order": 52,
+	"jump": {
+		"chapter": "wk_murk",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			168
+		]
+	}
+}

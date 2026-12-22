@@ -1,0 +1,19 @@
+{
+	"title": "Minigame: Symbol sudoku",
+	"look": [
+		"Can you learn it from what's on screen?",
+		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+	],
+	"pr": 446,
+	"card": "THE-17",
+	"added": "2026-12-22",
+	"order": 260,
+	"jump": {
+		"game": "symbol_sudoku",
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		}
+	}
+}

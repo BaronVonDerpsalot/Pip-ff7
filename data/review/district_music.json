@@ -1,0 +1,22 @@
+{
+	"title": "District music",
+	"look": [
+		"Walk south out of Market Square into Organ Courtyard and stay there.",
+		"The track should fade to the new district's. Needs a build made on your PC."
+	],
+	"pr": 410,
+	"card": "THE-176",
+	"added": "2026-12-22",
+	"order": 60,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			70
+		]
+	}
+}

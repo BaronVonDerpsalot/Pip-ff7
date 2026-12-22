@@ -1,0 +1,22 @@
+{
+	"title": "The barrow race",
+	"look": [
+		"Talk to the marshal and race the three rivals. Follow the orange arrows and the named gates.",
+		"Is it clear where to go, and is it a real race?"
+	],
+	"pr": 404,
+	"card": "THE-204",
+	"added": "2026-12-22",
+	"order": 54,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			205,
+			-8
+		]
+	}
+}

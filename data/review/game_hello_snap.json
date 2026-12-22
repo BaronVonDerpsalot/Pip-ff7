@@ -1,0 +1,15 @@
+{
+	"title": "Minigame: Hello snap",
+	"look": [
+		"Is it clear when to answer, and is HELLO!?! funny?",
+		"It isn't placed in the world yet."
+	],
+	"pr": 451,
+	"card": "",
+	"added": "2026-12-22",
+	"order": 270,
+	"jump": {
+		"scene": "res://scenes/snap/hello_snap.tscn",
+		"flags": {}
+	}
+}

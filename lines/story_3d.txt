@@ -9,7 +9,7 @@
 #   sets: <flag>     GameState flag set when the talk ends (a quest step can check it)
 #   case: <check> [+ <check>] | <conversation> [file] [| <flag>]   quest versions of the talk, first match wins (quests.md)
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
-#                    item:<id>[:n] gives an item, pebbles:<n> gives pebbles (the pickup and reward mechanic, quests.md)
+#                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles (the pickup and reward mechanic, quests.md)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
 #
 # "== trigger <id>" a spot that plays a cutscene from lines/cutscenes.txt once per save when Pip walks into it. Keys:
@@ -25,6 +25,28 @@ name: Ice cream counter
 talk: ph_ice_cream_counted res://lines/playthrough.txt
 again: lm_stallholder_again res://lines/lantern_market.txt
 sets: tub_counted
+
+# A taste for ripe (THE-220): one stall, two talks. The ask starts it, the face finishes it.
+== npc berry_seller
+square: Lantern Market, Market Square (stall 5)
+name: Berry seller
+case: flag:ripe_told | lm_berries_again res://lines/lantern_market.txt
+case: flag:ripe_asked | lm_berries_ripe_done res://lines/lantern_market.txt | ripe_told
+talk: lm_berries_ripe_ask res://lines/lantern_market.txt
+sets: ripe_asked
+on_set: ripe_told | item:ripe_bogberry
+
+# Not a towel (THE-222): he gives Pip the flannel, Mistle takes it (her two flannel cases), then back to him.
+== npc cloth_seller
+square: Lantern Market, Market Square (stall 7)
+name: Cloth seller
+case: flag:flannel_told | lm_cloth_again res://lines/lantern_market.txt
+case: flag:flannel_given | lm_cloth_flannel_done res://lines/lantern_market.txt | flannel_told
+case: flag:flannel_asked | lm_cloth_flannel_waiting res://lines/lantern_market.txt
+talk: lm_cloth_flannel_ask res://lines/lantern_market.txt
+sets: flannel_asked
+on_set: flannel_asked | item:small_flannel
+on_set: flannel_told | pebbles:15
 
 == trigger lm_welcome
 at: 4,8
@@ -43,13 +65,18 @@ needs: market_stallholders
 == npc mistle
 square: Lantern Market, Dumpling Quarter
 name: Mistle
+# Not a towel (THE-222): two lines because either way of having met her will do. First, so the visitors quest can't hide them.
+case: flag:flannel_asked + !flag:flannel_given + flag:mistle_met | lm_cloth_flannel_mistle res://lines/lantern_market.txt | flannel_given
+case: flag:flannel_asked + !flag:flannel_given + flag:visitors_asked | lm_cloth_flannel_mistle res://lines/lantern_market.txt | flannel_given
 case: flag:visitors_woken | wk_mistle_after_visitors res://lines/wickwater.txt
 case: flag:visitors_asked + wake_all:Visitors + woken:second_drummer | wk_mistle_thanks res://lines/wickwater.txt | visitors_woken
 case: flag:visitors_asked | wk_mistle_waiting res://lines/wickwater.txt
 case: ch:wk_visitors | wk_mistle_visitors res://lines/wickwater.txt | visitors_asked
+case: flag:flannel_given | lm_mistle_dry_again res://lines/lantern_market.txt
 talk: wk_mistle_hello res://lines/wickwater.txt
 again: wk_mistle_again res://lines/wickwater.txt
 sets: mistle_met
+on_set: flannel_given | take:small_flannel
 
 == npc festival_programme
 square: Lantern Market, Lantern Row (the notice board)
@@ -238,26 +265,29 @@ on_set: bunting_6_found | count:bunting_found
 
 # Owl's letter (chunk 2 of the story run): three tags on the post-runner, each later one needs the one before, the last
 # one reads the letter. The first main quest (chapter wk_arrive), from the Bandstand Green onwards (quests.md, "Pickups, counters and rewards").
+# All three stand on the road from the Bandstand Green down to Reed Row, where the next quest begins (the user's yes to
+# shorter runs, 22 Dec). `here:` is when she stands there; when it ends she runs off toward `runs_to:` (NpcTurns).
 == npc post_runner_1
 square: Bandstand Green, Festival Games
 name: The post-runner
+here: !flag:runner_1_tagged
+runs_to: post_runner_2
 case: !ch:wk_arrive | wk_runner_not_yet res://lines/wickwater.txt
-case: flag:runner_1_tagged | wk_runner_again1 res://lines/wickwater.txt
 talk: wk_runner_dash1 res://lines/wickwater.txt
 sets: runner_1_tagged
 
 == npc post_runner_2
-square: Reed Row, Washing Lane
+square: Bandstand Green, Race Bend
 name: The post-runner
-case: !flag:runner_1_tagged | wk_runner_not_yet res://lines/wickwater.txt
-case: flag:runner_2_tagged | wk_runner_again2 res://lines/wickwater.txt
+here: flag:runner_1_tagged + !flag:runner_2_tagged
+runs_to: post_runner_3
 talk: wk_runner_dash2 res://lines/wickwater.txt
 sets: runner_2_tagged
 
 == npc post_runner_3
-square: Committee Hall, Treaty Garden
+square: Reed Row, Washing Lane
 name: The post-runner
-case: !flag:runner_2_tagged | wk_runner_not_yet res://lines/wickwater.txt
+here: flag:runner_2_tagged
 case: flag:runner_caught | wk_runner_after res://lines/wickwater.txt
 talk: wk_runner_caught res://lines/wickwater.txt
 sets: runner_caught
@@ -300,7 +330,7 @@ sets: pim_met
 
 # --- Tune the band: the three parts (THE-201). Each counts once toward band_parts. ---
 == npc band_reed
-square: Reed Row, Reed Shallows
+square: Bandstand Green, Lantern Launch
 name: A fat green reed
 talk: wk_band_reed res://lines/wickwater.txt
 again: wk_band_found_again res://lines/wickwater.txt
@@ -433,6 +463,13 @@ cutscene: murk_push
 when: ch:wk_murk + flag:murk_arrived + wake_all:Organ
 needs: toad_stomper
 
+# 4. The far road past Reed Row: its lamps (lamps_need flag:road_lit) catch as Pip comes to it after the push (THE-243).
+== trigger road_lights
+at: 305,351
+radius: 8
+cutscene: road_lights
+when: flag:wickwater_done
+
 # --- Tiptoe: the carry (THE-202). Zones are the Organ Courtyard's tail squares: Pond Rim Walk, Under the Snout, Belly Shallows. ---
 == carry pots
 when: flag:tiptoe_given + !flag:tiptoe_done
@@ -460,6 +497,85 @@ sets: barrow_raced
 time: 140
 check: 183,-48,9 | 256,47,11
 finish: 205,-10,6
+route: 205,-10 184.6,-42.5 | 184.6,-42.5 204,-9 253.5,44 | 253.5,44 205,-10
+gates: The Shed | Race Bend | HOME
+win_first: wk_barrow_first res://lines/wickwater.txt
 win: wk_barrow_win res://lines/wickwater.txt
 lose: wk_barrow_lose res://lines/wickwater.txt
 on_set: barrow_raced | pebbles:40
+
+# THE-245: the light in the bluebells. Three drifting lights lead to a glade; the third talk opens the way. The woman scene
+# sets bluebell_woman_seen and gives the pressed bluebell with the same flag, so it can't be skipped, lost on a reload or missed.
+== npc bluebell_wisp_1
+square: Bandstand Green, Barrow Shed
+name: A drifting light
+talk: wk_bluebell_wisp_1 res://lines/wickwater.txt
+again: wk_bluebell_wisp_again res://lines/wickwater.txt
+sets: bluebell_wisp_1_found
+on_set: bluebell_wisp_1_found | count:bluebell_found
+
+== npc bluebell_wisp_2
+square: Bandstand Green, Race Bend
+name: A drifting light
+talk: wk_bluebell_wisp_2 res://lines/wickwater.txt
+again: wk_bluebell_wisp_again res://lines/wickwater.txt
+sets: bluebell_wisp_2_found
+on_set: bluebell_wisp_2_found | count:bluebell_found
+
+== npc bluebell_wisp_3
+square: Bandstand Green, Picnic Bank
+name: A drifting light
+talk: wk_bluebell_wisp_3 res://lines/wickwater.txt
+again: wk_bluebell_wisp_again res://lines/wickwater.txt
+sets: bluebell_wisp_3_found
+on_set: bluebell_wisp_3_found | count:bluebell_found
+
+== npc bluebell_woman
+square: Bandstand Green, Picnic Bank
+name: A woman in the light
+sound: res://assets/audio/woman/woman_1.ogg | res://assets/audio/woman/woman_2.ogg | res://assets/audio/woman/woman_3.ogg
+case: flag:bluebell_woman_seen | wk_bluebell_woman_again res://lines/wickwater.txt
+talk: wk_bluebell_woman res://lines/wickwater.txt
+sets: bluebell_woman_seen
+on_set: bluebell_woman_seen | item:pressed_bluebell
+== npc fenwick_lathe
+square: Steam Baths, Bathhouse Forecourt
+name: Fenwick Lathe
+talk: wk_fenwick_hello res://lines/wickwater.txt
+again: wk_fenwick_again res://lines/wickwater.txt
+sets: fenwick_met
+
+== npc barnaby_soak
+square: Steam Baths, Foot Bath Garden
+name: Barnaby Soak
+talk: wk_barnaby_hello res://lines/wickwater.txt
+again: wk_barnaby_again res://lines/wickwater.txt
+sets: barnaby_met
+
+== npc tuppence_whistlewick
+square: Bandstand Green
+name: Tuppence Whistlewick
+talk: wk_tuppence_hello res://lines/wickwater.txt
+again: wk_tuppence_again res://lines/wickwater.txt
+sets: tuppence_met
+
+== npc ottoline_crumb
+square: Bandstand Green, Picnic Bank
+name: Ottoline Crumb
+talk: wk_ottoline_hello res://lines/wickwater.txt
+again: wk_ottoline_again res://lines/wickwater.txt
+sets: ottoline_met
+
+== npc vesper_wick
+square: Lantern Market, Lantern Row
+name: Vesper Wick
+talk: wk_vesper_hello res://lines/wickwater.txt
+again: wk_vesper_again res://lines/wickwater.txt
+sets: vesper_met
+
+== npc gideon_tread
+square: Lantern Market, Stair Alley
+name: Gideon Tread
+talk: wk_gideon_hello res://lines/wickwater.txt
+again: wk_gideon_again res://lines/wickwater.txt
+sets: gideon_met

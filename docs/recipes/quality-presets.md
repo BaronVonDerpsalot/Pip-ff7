@@ -30,7 +30,7 @@ Not done, and why: texture sizes. Resident textures are only about 130 to 170 MB
 
 ## Choosing and changing it
 - First run: `Quality.auto_pick` reads the card's name. Integrated Radeon (`Radeon(TM) Graphics`, Vega, 780M) or Intel (UHD, Iris, HD) gives Low; small old discrete cards (MX, GT 7xx/10xx, GTX 950/750, RX 550/560) Medium; web and phone Medium; everything else, and an unreadable name, Max. The name check is unit-tested (`tests/test_quality.gd`); how the real laptop's driver reports its name is not known yet.
-- Debug menu (F1, pad Select): "Quality" at the top of the District page and the 3D look page. Saved in `user://quality.cfg`.
+- Debug menu (F1, pad Select): "Quality" at the top of the "Picture and frame rate" page. Saved in `user://quality.cfg`.
 - One run only: `-- --quality=low` (or medium, high, max) saves nothing.
 - A scene joins by calling `Quality.register(viewport, env, sun, cam)` after building; street lamps call `Quality.tune_lamp`; ink twins `Quality.tag_ink`. New levers: add a key to every row of `Quality.TIERS` (Max is null) and apply it in `Quality.apply`.
 

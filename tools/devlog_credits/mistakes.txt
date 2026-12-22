@@ -1,18 +1,32 @@
-# What the dev log shouts about, in order. Add a cock-up by adding a line: when | what happened | proof
-# The hits get harder down the list, and the timing sorts itself out for any number of lines.
+# What the dev log shouts about, in order: when | what happened | pain, 1 to 10 | the damage (may be empty) | proof
+# More pain is a harder hit. A damage that starts with a number counts up, and its bar fills. The hits also get harder
+# down the list, and the timing sorts itself out for any number of lines.
 # One line starts with "!": the blow that takes the head off, on the music's drop. Lines after it are the stump's problem.
-# Only real ones, please. The proof is for us and never shown.
+# Only real ones, please. The proof is for us and never shown. wgv's lines carry wgv's own pain and damage; the rest are m35's.
 
-17 Nov | Pip must walk behind a reed. We cut the reeds out by hand. | 44b96f15
-9 Dec | Babble voices. Take one: stunted. Take two: audibly English. | 74e254e3, eaace5a1
-13 Dec | GitHub refuses permission. The problem is your own name. | DECISIONS 2026-12-13
-18 Dec | A day of stretched mush, confidently reviewed as "style". | moments.md
-18 Dec | A rented computer runs for 20 minutes and paints nothing. Nobody told it where. | moments.md
-18 Dec | "The mushy fruit is down to my texture compression." It was not. | moments.md
-18 Dec | Fourteen versions of one roof. The fix was a different random number. | moments.md
-18 Dec, 2:24 pm | Fifth way of hiding Pip behind things. Ten scenes rebuilt. It works! | 52955618 (Affinity, small depth map, big depth map plus SAM, blockout silhouettes, SAM first)
-! 18 Dec, 10:24 pm | One week to Christmas. Let's make the whole thing 3D. | PR 269, DECISIONS 2026-12-18
-19 Dec | The tester walks Pip a full kilometre round a pond. "Not stuck." | moments.md
-21 Dec | Nothing saves in the 3D world. The 3D world is now the game. | PR 398
-21 Dec | 27 files missing from the build. All checks passed. | PR 387, roll-up 21 Dec 22:05
-21 Dec | The same error, 130,628 times. | roll-up 21 Dec 22:51, THE-239
+17 Nov | Pip must walk behind a reed. We cut the reeds out by hand. | 3 | | 44b96f15
+9 Dec | Babble voices. Take one: stunted. Take two: audibly English. | 4 | 2 takes | 74e254e3, eaace5a1
+9 Dec | We give the marsh a beautiful glow. Nothing glows. We remove the glow. | 3 | 0 things glowing | wgv, PR 70
+13 Dec | GitHub refuses permission. The problem is your own name. | 7 | 4 rulings on a name | DECISIONS 2026-11-24 to 12-16
+18 Dec | A day of stretched mush, confidently reviewed as "style". | 8 | 1 day of mush | moments.md
+18 Dec | A rented computer runs for 20 minutes and paints nothing. Nobody told it where. | 6 | 20 minutes, no paintings | moments.md
+18 Dec | "The mushy fruit is down to my texture compression." It was not. | 5 | | moments.md
+18 Dec | Fourteen versions of one roof. The fix was a different random number. | 6 | 14 roofs | moments.md
+18 Dec, 2:24 pm | Fifth way of hiding Pip behind things. Ten scenes rebuilt. It works! | 7 | 10 scenes rebuilt | 52955618 (Affinity, small depth map, big depth map plus SAM, blockout silhouettes, SAM first)
+! 18 Dec, 10:24 pm | One week to Christmas. Let's make the whole thing 3D. | 10 | 1 extra dimension | PR 269, DECISIONS 2026-12-18
+19 Dec | Pull the latest game. A wall of conflicts. Now it crashes on boot. | 8 | 59 files put back | wgv, PR 296
+19 Dec | The tester walks Pip a full kilometre round a pond. "Not stuck." | 5 | 1000 metres | moments.md
+20 Dec | Claude copies the wrong Firefly. Twenty times. | 7 | 20 wrong fireflies | wgv, PR 349
+20 Dec | Cube Pip is hollow. Fixed. Still hollow. | 7 | 9 levels passed the check | wgv, PR 341
+20 Dec | The new opening is ready. Permission refused. Ask again. Refused again. | 6 | 2 refusals | wgv, PR 338
+21 Dec | The grass keeps freezing the game. The grass is switched off. | 8 | 30 freezes in 42 seconds | wgv, THE-227
+21 Dec | A frog blocks the only path. You leave through the wall. | 6 | | wgv, PR 398
+21 Dec | Nothing saves in the 3D world. The 3D world is now the game. | 8 | 0 saves | PR 398
+21 Dec | 27 files missing from the build. All checks passed. | 8 | 27 files | PR 387, roll-up 21 Dec 22:05
+21 Dec | One Claude signs its work as a different Claude. | 5 | | wgv, moments.md
+21 Dec | Every district has its own music. The game has never played it. | 5 | | wgv, PR 410
+21 Dec | The opening pretends the game is broken. Quit early, and it is. | 5 | 29 minutes to fix | hsm, PR 388, PR 393
+21 Dec | The same error, 130,628 times. | 9 | 130628 errors | roll-up 21 Dec 22:51, THE-239
+22 Dec | The to-do list is full. It refuses new to-dos. | 4 | 50 cards deleted | wgv, moments.md
+22 Dec | Win the snake game perfectly. It crashes. | 6 | | hsm, PR 422
+22 Dec | The quota runs out in the night. Everyone stops, mid-job. | 9 | 3.5 hours lost | wgv, THE-247

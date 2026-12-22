@@ -65,6 +65,11 @@ CAST = [
     ("sign painter", "kenney_m", 110, 0.85, 0.5, 1.10, 0.070, [0, 0, -2], {"croak": (21.0, 0.45)}),  # toad
     ("squirrel", "bright", 450, 1.35, 1.2, 0.55, 0.008, [0, 2, 4, 1, -2], {}),  # the post-runner
     ("villager", "kenney_f", 260, 1.05, 1.0, 1.00, 0.030, [0, 2, -1], {}),
+    ("fenwick", "rts", 290, 1.20, 0.6, 0.75, 0.030, [0, 0, 2, -1], {"nasal": 2400, "croak": (55.0, 0.35)}),  # beetle
+    ("barnaby", "kenney_m", 105, 0.84, 1.6, 1.55, 0.110, [0, 6, -4, 1, -5], {"gravel": 1.8, "nasal": 800}),  # donkey
+    ("tuppence", "cute", 340, 1.18, 1.3, 0.75, 0.020, [0, 3, -2, 4], {"croak": (34.0, 0.55), "gain": 0.6}),  # frog
+    ("vesper", "medium", 560, 1.38, 1.1, 0.65, 0.060, [0, 5, -2, 7], {"lowpass": 6500, "wobble": (11.0, 0.4), "gain": 0.6}),  # bat
+    ("gideon", "rts", 145, 0.94, 0.9, 1.20, 0.060, [0, 1, -1, -3], {"wobble": (6.5, 1.3)}),  # goat, older and deeper than Wendle
 ]
 
 # Speakers with no voice of their own. Anyone in neither list (Pip) stays silent.

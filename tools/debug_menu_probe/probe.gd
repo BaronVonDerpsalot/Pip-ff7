@@ -29,20 +29,23 @@ func _ready() -> void:
 	check(scene.debug_frozen, "district frozen while the menu is open")
 	var main_rows := menu._build("main")
 	var names: Array = main_rows.map(func(r: Dictionary) -> String: return r.name)
-	for want in ["Places", "District", "3D look", "Scenes", "Walk speed (×)", "Options"]:
+	for want in ["Places", "Story chapters", "Minigames and fights", "Teleport", "Pip and camera", "Light, sky and fog", "Picture and frame rate", "Sound", "Saves", "Testing tools", "Old 2D and experiments", "Options"]:
 		check(names.has(want), "main page has %s" % want)
-	check(not names.has("Screens"), "main page has no Screens page")
+	check(main_rows.size() <= DebugMenu.ROWS_SHOWN, "main page fits without scrolling (%d rows)" % main_rows.size())
 	var places := menu._build("Places")
 	check(places.size() > 5, "places page lists the 3D places (%d rows)" % places.size())
-	var scenes := menu._build("Scenes")
+	var scenes := menu._build("Test scenes")
 	var bad := scenes.filter(func(r: Dictionary) -> bool: return String(r.get("hint", "")).contains("/screens/"))
-	check(bad.is_empty(), "scenes page lists no painted screens")
-	var district := menu._build("District")
-	check(district.size() > 10, "district page has teleports and settings (%d rows)" % district.size())
-	var look := menu._build("3D look")
+	check(bad.is_empty(), "test scenes page lists no painted screens")
+	var dead := scenes.filter(func(r: Dictionary) -> bool: return String(r.name) in DebugMenu.DEAD_JUMPS)
+	check(dead.is_empty(), "test scenes page lists no dead jumps")
+	check(menu._build("Minigames and fights").size() > 10, "minigames and fights page is filled")
+	var district := menu._build("Teleport")
+	check(district.size() > 10, "teleport page has squares and gates (%d rows)" % district.size())
+	var look := menu._build("Light, sky and fog") + menu._build("Picture and frame rate") + menu._build("Pip and camera")
 	var look_names: Array = look.map(func(r: Dictionary) -> String: return r.name)
 	for want in ["Fog", "Colour grade", "Saturation", "Glow", "Shadows", "Anti-aliasing", "Field of view", "Add the atmosphere", "Time of day"]:
-		check(look_names.has(want), "3D look has %s" % want)
+		check(look_names.has(want), "the look pages have %s" % want)
 	# Teleport to square B, then check Pip moved there (or near, on open ground).
 	var b_row: Dictionary = district.filter(func(r: Dictionary) -> bool: return String(r.name).begins_with("B:"))[0]
 	(b_row.press as Callable).call()
@@ -50,13 +53,22 @@ func _ready() -> void:
 	var dist := Vector2(pip.position.x, pip.position.z).distance_to(Vector2(78, -20))
 	check(dist < 14.0, "teleport to Lantern Row puts Pip %.1f m from its centre" % dist)
 	# Walk speed row.
-	var speed_row: Dictionary = main_rows.filter(func(r: Dictionary) -> bool: return r.name == "Walk speed (×)")[0]
+	var speed_row: Dictionary = menu._build("Pip and camera").filter(func(r: Dictionary) -> bool: return r.name == "Walk speed (×)")[0]
 	(speed_row.set as Callable).call(2.0)
 	check(is_equal_approx(scene.speed_scale, 2.0), "walk speed row sets speed_scale")
 	# Frozen: input doesn't move Pip.
 	var before := pip.position
 	scene._step_pip(Vector2(1, 0), 0.1)
 	check(pip.position != before, "_step_pip moves Pip at 2x speed (%.2f m in 0.1 s)" % pip.position.distance_to(before))
+	# Field of view sticks against the follow camera.
+	var fov_row: Dictionary = look.filter(func(r: Dictionary) -> bool: return r.name == "Field of view")[0]
+	(fov_row.set as Callable).call(60.0)
+	scene.debug_frozen = false
+	for i in 5:
+		await get_tree().process_frame
+	scene.debug_frozen = true
+	check(is_equal_approx((fov_row.get as Callable).call(), 60.0), "field of view stays where the slider puts it")
+	(fov_row.set as Callable).call(46.0)
 	# Look rows change the environment.
 	var env := menu._world_env()
 	var fog_row: Dictionary = look.filter(func(r: Dictionary) -> bool: return r.name == "Fog" and r.kind == "toggle")[0]
@@ -75,7 +87,7 @@ func _ready() -> void:
 		_teleport(scene, menu, Vector2(0, 85) if k % 2 == 0 else Vector2(0, -150))
 		for i in 90:
 			await get_tree().process_frame
-		var lights_row: Dictionary = menu._build("District").filter(func(r: Dictionary) -> bool: return r.name == "Time of day")[0]
+		var lights_row: Dictionary = menu._build("Light, sky and fog").filter(func(r: Dictionary) -> bool: return r.name == "Time of day")[0]
 		(lights_row.set as Callable).call(k)
 		check(scene._lamp_lights.all(func(om: OmniLight3D) -> bool: return is_instance_valid(om)), "lamps all valid after light %d" % k)
 	# NPC graphics: the lever reaches the NPCs on this scene (it did nothing on the 3D districts: the page listed levers
@@ -105,11 +117,11 @@ func _ready() -> void:
 		check(pip_rim < 0.5, "NPC graphics leaves Pip's own rim alone (%.2f)" % pip_rim)
 		NpcGfx.reset(get_tree())
 	# Pages that do nothing here are not offered on a 3D district.
-	for gone in ["Time and weather", "Look trials", "Pip", "Fart system", "Shader lab"]:
+	for gone in ["Time and weather", "Look trials", "2D Pip", "Fart system", "Shader lab"]:
 		check(not names.has(gone), "main page has no %s on a 3D district" % gone)
 	names = menu._build("main").map(func(r: Dictionary) -> String: return r.name)
-	check(names.has("NPC graphics") == (npc_mats.size() > 0), "NPC graphics page appears only when this scene has NPCs")
-	var npc_rows := menu._build("NPC graphics").map(func(r: Dictionary) -> String: return r.name)
+	check(npc_mats.is_empty() or names.has("Characters"), "Characters page is offered when this scene has NPCs")
+	var npc_rows := menu._build("Characters").map(func(r: Dictionary) -> String: return r.name)
 	check(npc_rows.has("Outline lightness") and npc_rows.has("Cel bands") and npc_rows.has("Include Pip"), "NPC graphics offers outline lightness, cel bands and Include Pip")
 	check(not npc_rows.has("Models"), "NPC graphics hides the cel Models pick where nothing can swap")
 	check(not npc_rows.has("Painting light") and not npc_rows.has("Screen finish: grain"), "NPC graphics hides levers only the market crowd scene has")

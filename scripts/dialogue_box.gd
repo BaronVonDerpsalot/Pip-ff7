@@ -225,6 +225,8 @@ func _process(delta: float) -> void:
 		_text.visible_characters = int(_shown)
 		if not _revealing():
 			_line_done()
+	if _hand.visible:
+		_place_hand()  # every frame: the window grows upwards as its choices arrive, a frame or two after they're added
 	if _more.visible:
 		var r := _window.get_global_rect()
 		_more.position = Vector2(r.end.x - 58, r.end.y - 46 + sin(Time.get_ticks_msec() / 160.0) * 5.0)
@@ -325,7 +327,6 @@ func _show_choices() -> void:
 	for i in _choice_labels.size():
 		_choice_labels[i].add_theme_color_override("font_color", UIStyle.colour("text" if i == _choice else "dim"))
 	_hand.visible = true
-	_place_hand.call_deferred()
 
 
 func _place_hand() -> void:

@@ -1,6 +1,6 @@
 # Recipe: the ending (after Wickwater's finale)
 
-`scenes/ending.tscn` (`scripts/ending.gd`, THE-254) is the Christmas game's proper ending. It stands alone: nothing opens it yet. About two and a half minutes if nobody presses anything.
+`scenes/ending.tscn` (`scripts/ending.gd`, THE-254) is the Christmas game's proper ending. It plays at the end of the far road. About two and a half minutes if nobody presses anything.
 
 ## What plays
 1. **evening**: the village at dusk, four lines, the crowd round the bandstand in live 3D (`scripts/ending_crowd.gd`). On the last line Pip walks in to the stool they saved, and they turn and wave.
@@ -16,10 +16,8 @@ Fart works throughout. Talk moves on a line at a time.
 - **A new place behind a photo**: add it to `PHOTOS` in `tools/ending/make_art.py` and run that. The pictures are copies because the Windows build leaves most of `assets/screens/` out.
 - **Who stands in the crowd**: `CAST` in `ending_crowd.gd`, by where their feet are on the painting. Only use creatures the Windows build keeps (`export_presets.cfg`).
 
-## Hook it up
-Go to it like any scene: `ScreenChanger.go("res://scenes/ending.tscn", &"")`. Set `Ending.return_to` first to come back somewhere other than the title. Either:
-- **At the end of the far road (recommended).** That exit already leads to the plain "to be continued" card in the Christmas build. The ending picks up on that road, and it leaves the player free to finish side quests after the finale. In `ScreenChanger.go`, where a shut region is swapped for `Release.END_CARD`, use the ending when `GameState.get_flag("wickwater_done")` is true. The playthrough bot expects the end card there (`tools/playthrough_bot/bot.gd`), so change that check with it.
-- **Straight after the murk push.** Go to it once the finale cutscene closes, and save first, so Continue puts the player back in Wickwater.
+## Where it's hooked up
+The far road's exit goes to the "to be continued" card (`tools/district3d/wickwater_hand.json`). `Release.or_ending` (used by `ScreenChanger.go` and by the 3D district's own way out) swaps that card for the ending once `wickwater_done` is set, so the player can finish side quests after the finale and leave when she likes. It ends on the title, and Continue puts her back on the road. To play it from anywhere: `ScreenChanger.go(Release.ENDING, &"")`, with `Ending.return_to` set first to come back somewhere other than the title.
 
 ## Check it
 - `godot --headless --path . res://tests/run_tests.tscn -- only=ending`: plays it through on keyboard, on pad and untouched. About 40 seconds.

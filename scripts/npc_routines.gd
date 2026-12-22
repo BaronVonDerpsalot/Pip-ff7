@@ -378,7 +378,14 @@ func _dynamic_spot(s: Dictionary, name: String) -> Vector2:
 			return _pick(s, c, r * 0.72, r * 0.9)
 		"rim":
 			# a gap in the ring of stalls: open ground from the middle out to the edge
-			return _pick(s, c, r * 0.72, r * 0.9, c)
+			var gap := _pick(s, c, r * 0.72, r * 0.9, c)
+			if gap != s["pos"] and not _clear_line(s["pos"], gap):
+				# open from the middle but walled off from where they stand (a street villager heading for the door): try for one they can see
+				for i in 10:
+					var q := _pick(s, c, r * 0.72, r * 0.9, c)
+					if q != s["pos"] and _clear_line(s["pos"], q):
+						return q
+			return gap
 		"near":
 			return _pick(s, s["pos"], 3.0, 7.0)
 		"stall_any":

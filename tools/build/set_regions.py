@@ -41,7 +41,7 @@ DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", 
                   "grunt_pale", "grunt_purple", "hargreaves", "lodgemoor", "murk_blob", "murk_brute", "murk_wraith",
                   "murk_wraith_choir", "mushroom_king", "shellingham", "squirrel_cel_a", "stilt_licker", "the_clog",
                   "warden_club", "warden_whip", "warrior_shroom", "warrior_shroom_cel"]
-DROP_PROPS = ["acorn_trinket", "bunting_strip", "clipboard", "club", "cold_store_key", "drum_skin", "factory_lever",
+DROP_PROPS = ["acorn_trinket", "clipboard", "club", "cold_store_key", "factory_lever",
               "factory_valve", "ice_lolly", "king_staff", "mega_lolly", "murk_pot", "reed_clump", "sword", "twig",
               "whip"]
 # Test and trial scenes that would open with pieces missing (the debug menu lists whatever scenes are in the build).
@@ -116,13 +116,15 @@ def christmas_filter(regions):
 
 def main():
     release = json.loads((ROOT / "release.json").read_text())
-    web = region_filter(release["regions"])
+    web = region_filter(release["regions"]) + ["local_music/*"]  # private sounds never go on the web
     christmas = christmas_filter(release["christmas"]["regions"])
     path = ROOT / "export_presets.cfg"
     out = []
     for block in re.split(r"(?=^\[preset\.\d+\]$)", path.read_text(), flags=re.M):
         if "exclude_filter=" in block:
             parts = christmas if re.search(r'^custom_features=".*\bchristmas\b', block, re.M) else web
+            if re.search(r'^custom_features=".*\bgift\b', block, re.M):
+                parts = parts + ["data/review/*"]  # the user's review list stays out of the gift
             block = re.sub(r'exclude_filter="[^"]*"', lambda m: f'exclude_filter="{", ".join(parts)}"', block)
             print(f'{re.search(r"^name=(.*)$", block, re.M).group(1)}: {len(parts)} exclude entries')
         out.append(block)

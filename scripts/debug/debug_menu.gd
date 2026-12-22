@@ -1,10 +1,10 @@
 class_name DebugMenu
 extends CanvasLayer
-## The debug menu (debug builds, and release builds too until launch, see KEEP_IN_RELEASE): the game is 3D-first, so
-## it jumps to the 3D places and the other scenes (no painted screens), sets the 3D look (light, fog, colour grade,
-## glow, sky and atmosphere, sun, anti-aliasing), teleports Pip around a 3D district and sets his walk speed, and
-## still does the time and weather, shader lab and look trials, a battle, the music, the babble voices, saves and an FPS
-## readout. Opened with F1 on any scene, Select (View) on the pad, or Options' "Debug" row.
+## The debug menu (debug builds, and release builds too until launch, see KEEP_IN_RELEASE), in four groups: Go (places,
+## story chapters, minigames and fights), Here (teleport, Pip and camera), Look (light, sky and fog; picture and frame
+## rate; characters) and Other (sound, saves, testing tools, and the old painted game and experiments). The game is
+## 3D-first, so everything that only works on the painted screens sits under that last page. Opened with F1 on any
+## scene, Select (View) on the pad, or Options' "Debug" row.
 ##
 ## It's a translucent sidebar on the right and doesn't pause the game, so what it changes shows at once; Pip
 ## stands still while it's in. F1 on the keyboard or R3 (press the right stick) on the pad slides it out of the
@@ -32,27 +32,32 @@ const FINE := 0.1
 const NICE_STEPS: Array[float] = [0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0]
 const CONTROLS_NUMBER := "◄ ► change, hold to speed up. Shift or R1: ×10. Ctrl or L1: ×0.1. Or type a number and press Enter."
 const VIEW := Vector2(1920, 1080)
-const ROWS_SHOWN := 15
+const ROWS_SHOWN := 19
 const PANEL_W := 700.0
 const SLIDE_TIME := 0.2
 const PAD_BUTTON := JOY_BUTTON_RIGHT_STICK
 ## Select (View) on the pad opens the menu from the game (ScreenChanger); inside it, it goes back a page.
 const OPEN_BUTTON := JOY_BUTTON_BACK
-## The 3D places and test scenes, in the order shown: path, then what it is.
+## The places and story scenes on the Places page, in the order shown: path, name, what it is. Everything else in
+## scenes/ (bar the minigames, fights, painted screens and DEAD_JUMPS) is listed on the Test scenes page by itself.
 const PLACES: Array = [
-	["res://scenes/wickwater_3d.tscn", "Wickwater: all six districts joined in one walkable 3D world, built from the map board (THE-178, THE-70)."],
-	["res://scenes/lantern_market_3d.tscn", "Lantern Market district: five squares, streets and gates, streaming (THE-196)."],
-	["res://scenes/market_square_3d_atmos.tscn", "Market Square in 3D with the sky, water, fog and paper atmosphere (THE-193)."],
-	["res://scenes/market_square_3d.tscn", "Market Square in 3D, plain (the probe)."],
-	["res://scenes/market_square_look.tscn", "Market Square look test, without the atmosphere."],
-	["res://scenes/overworld_3d.tscn", "The 3D overworld between the hubs."],
-	["res://scenes/overworld_fancy.tscn", "The fancy overworld."],
-	["res://scenes/fancy_world_test.tscn", "The fancy-world trial (also the ending trial)."],
-	["res://scenes/world_map_test.tscn", "The real-terrain Lake District map."],
-	["res://scenes/wick_tour.tscn", "The Wickwater tour."],
-	["res://scenes/npc_look_test.tscn", "NPC look test."],
-	["res://scenes/creature_probe_sheet.tscn", "The creature probe sheet."],
+	["res://scenes/title_screen.tscn", "Title screen", "Where the game starts."],
+	["res://scenes/prologue_overworld.tscn", "Prologue overworld", "The road to Wickwater: where Start goes."],
+	["res://scenes/wickwater_3d.tscn", "Wickwater", "All the districts joined in one walkable 3D world."],
+	["res://scenes/lantern_market_3d.tscn", "Lantern Market", "The first district on its own: five squares, streets and gates."],
+	["res://scenes/marsh_arrival_3d.tscn", "Marsh arrival", "Pip's arrival through the marsh."],
+	["res://scenes/market_square_3d_atmos.tscn", "Market Square", "One square with the sky, water, fog and paper atmosphere."],
 ]
+const STORY_SCENES: Array = [
+	["res://scenes/fakeout.tscn", "Fakeout", "The fake sequel opening."],
+	["res://scenes/ending.tscn", "Ending", "The ending."],
+	["res://scenes/end_card.tscn", "End card", "The end card."],
+	["res://scenes/credits.tscn", "Credits", "The credits."],
+]
+## Scenes that are parts other scenes use: loaded on their own they show a grey screen or the wrong one.
+const DEAD_JUMPS: Array[String] = ["creature", "creature_ox_dozing", "minigame_spot", "mole", "save_toad",
+		"kit_creature", "npc_look_test", "pip"]
+const BATTLE_LAB := "res://scenes/combat/battle_lab.tscn"
 const BABBLE_LINES: Array[String] = [
 	"Oi! Who's tramping about on my roof at this hour?",
 	"Lovely morning for it. Mind the bog, it bites.",
@@ -160,11 +165,11 @@ func _ready() -> void:
 	column.add_child(_list)
 	for i in ROWS_SHOWN:
 		var line := HBoxContainer.new()
-		var name_label := _label(28, Color.WHITE)
+		var name_label := _label(26, Color.WHITE)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_label.clip_text = true
 		line.add_child(name_label)
-		var value := _label(28, Color(0.96, 0.94, 0.9))
+		var value := _label(26, Color(0.96, 0.94, 0.9))
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(value)
 		_list.add_child(line)
@@ -172,7 +177,7 @@ func _ready() -> void:
 		_values.append(value)
 	_hint = _label(24, Color(0.8, 0.85, 0.8))
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.custom_minimum_size = Vector2(0, 150)
+	_hint.custom_minimum_size = Vector2(0, 130)
 	column.add_child(_hint)
 	_go("main")
 
@@ -321,16 +326,31 @@ func _build(page: String) -> Array[Dictionary]:
 			rows = _main_rows()
 		"Places":
 			rows = _place_rows()
-		"Scenes":
-			rows = _scene_rows()
-		"3D look":
-			rows = _look3d_rows()
-		"District":
-			rows = _district_rows()
-		"Rough run":
-			rows = _rough_rows()
 		"Story chapters":
 			rows = _chapter_rows()
+		"Minigames and fights":
+			rows = _game_rows()
+		"Teleport":
+			rows = _teleport_rows()
+		"Pip and camera":
+			rows = _camera_rows()
+		"Light, sky and fog":
+			rows = _light_rows()
+		"Picture and frame rate":
+			rows = _picture_rows()
+		"Characters":
+			rows = _character_rows()
+		"Sound":
+			rows = _babble_rows()
+			rows.append_array(_music_rows())
+		"Saves":
+			rows = _save_rows()
+		"Testing tools":
+			rows = _tool_rows()
+		"Old 2D and experiments":
+			rows = _old_rows()
+		"Rough run":
+			rows = _rough_rows()
 		"Time and weather":
 			rows = _weather_rows()
 		"Shader lab":
@@ -339,20 +359,12 @@ func _build(page: String) -> Array[Dictionary]:
 				rows.append_array(_prop_rows(lab))
 		"Look trials":
 			rows = _trial_rows()
-		"Pip":
+		"2D Pip":
 			rows = _pip_rows()
-		"NPC graphics":
-			rows = _npc_rows()
 		"Fart system":
 			rows = _fart_rows()
-		"Battle":
-			rows = _battle_rows()
-		"Music":
-			rows = _music_rows()
-		"Babble":
-			rows = _babble_rows()
-		"Saves":
-			rows = _save_rows()
+		"Test scenes":
+			rows = _scene_rows()
 	if rows.is_empty():
 		rows.append(_header("Nothing here on this scene."))
 	if page != "main":
@@ -363,47 +375,63 @@ func _build(page: String) -> Array[Dictionary]:
 func _main_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = [
-		_header(scene.scene_file_path.get_file() if scene else "(no scene)"),
-		_page("Places", "Jump to a 3D place: the Lantern Market district, Market Square, the overworlds and the other 3D trials."),
+		_header("Go"),
+		_page("Places", "Jump to a 3D place or a story scene."),
+		_page("Story chapters", "Jump to a chapter of the story spine (lines/story.txt): earlier chapters are marked done, later ones closed. Quests aren't touched, so use it on a fresh run."),
+		_page("Minigames and fights", "Start any minigame, rhythm game or battle."),
 	]
-	if _district_squares() != null:
-		rows.append(_page("District", "Teleport Pip to a square or gate of this district, set its light and camera, run on or off."))
+	var here: Array[Dictionary] = []
+	if _district_squares() != null and _pip3d() != null:
+		here.append(_page("Teleport", "Put Pip on a square or gate of this district."))
+	if _pip() or _pip3d() or (_first_of("Camera3D") and not scene is Screen):
+		here.append(_page("Pip and camera", "Walk speed, running and the camera."))
+	if not here.is_empty():
+		rows.append(_header("Here (%s)" % (scene.scene_file_path.get_file().get_basename() if scene else "")))
+		rows.append_array(here)
+	rows.append(_header("Look"))
 	if _world_env() != null:
-		rows.append(_page("3D look", "Every look and effect on this 3D scene: light, fog, colour grade, glow, sky and atmosphere, sun and shadows, anti-aliasing, field of view."))
-	rows.append(_page("Scenes", "Every other scene: minigames, rhythm games, battles, labs and the creature probe sheet."))
-	# Pages that only touch the painted screens (the ShaderLab, the F-key look trials, the weather clock) are left out on
-	# a 3D scene, where they do nothing. On a 3D scene the light picker is the time of day.
-	var painted := scene is Screen
-	if _autoload("Weather") and painted:
-		rows.append(_page("Time and weather", "The hour, the clock, and rain, fog, cloud and wind on a painted screen. (In a 3D place the time of day is the light picker on 3D look.)"))
-	if _find("ScreenFX"):
-		rows.append(_page("Shader lab", "This scene's shader toggles and settings (its ShaderLab)."))
-	if painted:
-		rows.append(_page("Look trials", "The look-and-polish trials on this screen (the F-key toggles)."))
-	if _has_npcs():
-		rows.append(_page("NPC graphics", "Live levers for how the NPCs on this scene look: outline, toon ramp, flattening, rim, light tint, texture, and original or cel models."))
-	if _pip():
-		rows.append(_page("Pip", "Walk through walls, teleport, speeds, live 3D and the walk area (a screen with the 2D Pip on it)."))
-		if _pip().get("fart_power") != null:
-			rows.append(_page("Fart system", "Gas, charged farts and combos."))
-	rows.append(_page("Battle", "Start the murk blob battle from here."))
-	rows.append(_page("Music", "Tracks, moods, stingers and volume."))
-	rows.append(_page("Babble", "Hear each character's voice in each mood."))
+		rows.append(_page("Light, sky and fog", "Time of day, Christmas lights, atmosphere, fog, colour, glow, ambient and sun. Save or forget your default look."))
+	rows.append(_page("Picture and frame rate", "Quality, frame cap, outlines, grass, anti-aliasing and 3D resolution."))
+	rows.append(_toggle("Marsh in 3D", "The Prologue's four painted marsh screens as 3D places like the walk to Wickwater, or as the paintings. Kept for next time. On one of those screens it changes over at once.",
+			func() -> bool: return ViewPrefs.marsh_3d(),
+			func(v: bool) -> void: MarshView3D.choose(v, get_tree())))
+	if _has_npcs() or _wander() != null:
+		rows.append(_page("Characters", "How the villagers and creatures look, and whether they wander."))
+	rows.append(_header("Other"))
+	rows.append(_page("Sound", "Character voices, music tracks, moods and volume."))
 	rows.append(_page("Saves", "Save and load slots."))
-	rows.append(_page("Story chapters", "Jump to a chapter of the story spine (lines/story.txt): earlier chapters are marked done, later ones closed. Quests aren't touched, so use it on a fresh run."))
-	rows.append(_page("Rough run", "The credits route: a gold arrow on the way, and jumps to the overworld at each hub."))
-	var walk := _walk_speed_row()
-	if not walk.is_empty():
-		rows.append(walk)
-	var wander: Variant = get_tree().current_scene.get("npc_wander") if get_tree().current_scene else null
-	if wander is NpcWander:
-		rows.append(_toggle("NPCs wander", "Villagers and the crowd in the 3D districts stroll near their spot, pause and turn. Off keeps everyone still (also the cheapest on a weak laptop).",
-				func() -> bool: return (wander as NpcWander).enabled,
-				func(v: bool) -> void: (wander as NpcWander).enabled = v))
-	if get_tree().current_scene and get_tree().current_scene.get("farts_let") != null:
-		rows.append(_toggle("Fluid fart cloud", "A trial: Pip's fart comes out as a swirling fluid cloud instead of the green ball. Costs some graphics power for the few seconds it shows.",
-				func() -> bool: return FluidFartCloud.enabled,
-				func(v: bool) -> void: FluidFartCloud.set_enabled(get_tree(), v)))
+	rows.append(_page("Testing tools", "FPS readout and log, the playtest helper and game speed."))
+	rows.append(_page("Old 2D and experiments", "The old painted game's tools (Rough run, weather, shaders, look trials, 2D Pip, farts) and the test scenes."))
+	rows.append(_button("Reload this scene", "Starts this scene again.", func() -> void:
+		close()
+		get_tree().reload_current_scene()))
+	rows.append(_button("Options", "The player's Options menu (sound, controls, display). The pad's Select opens this debug menu now, so Options is reached from here or from Start's menu.", func() -> void:
+		close()
+		OptionsMenu.open(get_tree())))
+	rows.append(_button("Close", "Back to the game.", close))
+	return rows
+
+
+func _wander() -> NpcWander:
+	var scene := get_tree().current_scene
+	return (scene.get("npc_wander") as NpcWander) if scene else null
+
+
+func _game_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = [_header("Fights")]
+	rows.append_array(_battle_rows())
+	for group: Array in [["Minigames", "res://scenes/minigames"], ["Rhythm games", "res://scenes/rhythm"]]:
+		rows.append(_header(group[0]))
+		var paths: Array[String] = []
+		_collect_scenes(group[1], paths)
+		paths.sort()
+		for path in paths:
+			rows.append(_jump(path.get_file().get_basename().capitalize(), path, false))
+	return rows
+
+
+func _tool_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
 	rows.append(_toggle("FPS and info", "Frame rate, frame time, the scene, Pip's spot and the clock, top left.",
 			func() -> bool: return show_fps,
 			func(v: bool) -> void:
@@ -428,13 +456,32 @@ func _main_rows() -> Array[Dictionary]:
 				game_speed = [0.1, 0.25, 0.5, 1.0, 2.0, 4.0][i]
 				Engine.time_scale = game_speed
 				_ensure_overlay()))
-	rows.append(_button("Options", "The player's Options menu (sound, controls, display). The pad's Select opens this debug menu now, so Options is reached from here or from Start's menu.", func() -> void:
-		close()
-		OptionsMenu.open(get_tree())))
-	rows.append(_button("Reload this scene", "Starts this scene again.", func() -> void:
-		close()
-		get_tree().reload_current_scene()))
-	rows.append(_button("Close", "Back to the game.", close))
+	return rows
+
+
+func _old_rows() -> Array[Dictionary]:
+	var painted := get_tree().current_scene is Screen
+	var rows: Array[Dictionary] = [
+		_header("Old painted game"),
+		_page("Rough run", "The credits route through the painted screens: a gold arrow on the way, and jumps to the overworld at each hub."),
+	]
+	if _autoload("Weather") and painted:
+		rows.append(_page("Time and weather", "The hour, the clock, and rain, fog, cloud and wind on a painted screen."))
+	if _find("ScreenFX"):
+		rows.append(_page("Shader lab", "This screen's shader toggles and settings (its ShaderLab)."))
+	if painted:
+		rows.append(_page("Look trials", "The look-and-polish trials on this screen (the F-key toggles)."))
+	if _pip():
+		rows.append(_page("2D Pip", "Walk through walls, teleport, speeds, live 3D and the walk area."))
+		if _pip().get("fart_power") != null:
+			rows.append(_page("Fart system", "Gas, charged farts and combos."))
+	rows.append(_header("Experiments"))
+	rows.append(_page("Test scenes", "Every other scene: earlier 3D trials, labs, probes and line-ups."))
+	if ResourceLoader.exists(ENDING_TRIAL) and RendererRelaunch.can_relaunch():
+		rows.append(_button("Ending trial in Forward+", "Closes the game and opens it again in Forward+ straight into the ending trial.",
+				func() -> void:
+					close()
+					RendererRelaunch.open_in_forward_plus(get_tree(), ENDING_TRIAL)))
 	return rows
 
 
@@ -481,7 +528,7 @@ func _is_pip_model(node: Node) -> bool:
 func _walk_speed_row() -> Dictionary:
 	var scene := get_tree().current_scene
 	if scene and scene.get("speed_scale") != null:
-		return _slider("Walk speed (×)", "Pip's walk and run speed in this 3D scene, times this. 1 is the game's speed (1.5 Pip-heights a second walking, 3 running).",
+		return _slider("Walk speed (×)", "Pip's walk and run speed in this 3D scene, times this. The districts start at 2, on purpose; 1 is the unscaled speed.",
 				func() -> float: return float(scene.get("speed_scale")),
 				func(v: float) -> void: scene.set("speed_scale", v),
 				0.25, 6.0, 0.05)
@@ -531,19 +578,15 @@ func _rough_rows() -> Array[Dictionary]:
 
 
 func _place_rows() -> Array[Dictionary]:
-	var rows: Array[Dictionary] = [_header("3D places")]
-	for entry: Array in PLACES:
-		var path: String = entry[0]
-		if ResourceLoader.exists(path):
-			rows.append(_button(path.get_file().get_basename(), entry[1], func() -> void:
-				close()
-				get_tree().change_scene_to_file(path)))
-	if ResourceLoader.exists(ENDING_TRIAL) and RendererRelaunch.can_relaunch():
-		rows.append(_header("Forward+ (ambient occlusion, volumetric fog)"))
-		rows.append(_button("Ending trial in Forward+", "Closes the game and opens it again in Forward+ straight into the ending trial.",
-				func() -> void:
+	var rows: Array[Dictionary] = []
+	for group: Array in [["Places", PLACES], ["Story scenes", STORY_SCENES]]:
+		rows.append(_header(group[0]))
+		for entry: Array in group[1]:
+			var path: String = entry[0]
+			if ResourceLoader.exists(path):
+				rows.append(_button(entry[1], entry[2], func() -> void:
 					close()
-					RendererRelaunch.open_in_forward_plus(get_tree(), ENDING_TRIAL)))
+					get_tree().change_scene_to_file(path)))
 	return rows
 
 
@@ -596,30 +639,52 @@ func _teleport3d(p: Vector2) -> void:
 		scene.call("_update_stream", true)
 
 
-func _district_rows() -> Array[Dictionary]:
+func _teleport_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = []
 	var squares: Variant = _district_squares()
 	if scene == null or not squares is Dictionary or _pip3d() == null:
 		return rows
-	rows.append(_header("Teleport to a square"))
-	for id: String in (squares as Dictionary).keys():
-		var def: Dictionary = (squares as Dictionary)[id]
-		rows.append(_button("%s: %s" % [id, def.get("name", id)], "Puts Pip in the middle of this square (the nearest open ground).",
-				func() -> void: _teleport3d(def["c"])))
 	var streets: Variant = scene.get("streets") if scene.get("streets") is Array else _const("STREETS")
 	if streets is Array:
-		rows.append(_header("Teleport to a gate"))
+		rows.append(_header("Gates"))
 		for st: Dictionary in streets:
 			if st.has("gate"):
 				var spot: Vector2 = st["gate"]
 				rows.append(_button(String(st.get("gate_name", st["id"])), "Puts Pip at this gate.",
 						func() -> void: _teleport3d(spot)))
-	rows.append(_header("Pip and camera"))
+	rows.append(_header("Squares"))
+	for id: String in (squares as Dictionary).keys():
+		var def: Dictionary = (squares as Dictionary)[id]
+		rows.append(_button("%s: %s" % [id, def.get("name", id)], "Puts Pip in the middle of this square (the nearest open ground).",
+				func() -> void: _teleport3d(def["c"])))
+	return rows
+
+
+func _camera_rows() -> Array[Dictionary]:
+	var scene := get_tree().current_scene
+	var rows: Array[Dictionary] = []
+	if scene == null:
+		return rows
+	rows.append(_header("Pip"))
+	var walk := _walk_speed_row()
+	if not walk.is_empty():
+		rows.append(walk)
 	if scene.get("_run") != null:
 		rows.append(_toggle("Run", "Pip runs (also the run toggle: L3 or Shift).",
 				func() -> bool: return bool(scene.get("_run")),
 				func(v: bool) -> void: scene.set("_run", v)))
+	if scene.get("farts_let") != null:
+		rows.append(_toggle("Fluid fart cloud", "A trial: Pip's fart comes out as a swirling fluid cloud instead of the green ball. Costs some graphics power for the few seconds it shows.",
+				func() -> bool: return FluidFartCloud.enabled,
+				func(v: bool) -> void: FluidFartCloud.set_enabled(get_tree(), v)))
+	var cam := _first_of("Camera3D") as Camera3D
+	if cam == null or scene is Screen:   # a painted screen's only Camera3D draws Pip into the painting
+		return rows
+	rows.append(_header("Camera"))
+	rows.append(_pick("Camera distance", "How far behind Pip the camera sits (Close, Normal, Far, Very far). Kept for next time. Far shows more of the town, so it costs a little frame rate.", ViewPrefs.DIST_NAMES,
+			func() -> int: return ViewPrefs.camera_distance_index(),
+			func(i: int) -> void: ViewPrefs.set_camera_distance(i)))
 	if scene.get("_cam_pitch") != null:
 		rows.append(_slider("Camera tilt (degrees)", "How high the camera sits above Pip: 12 low and flat, 65 almost overhead.",
 				func() -> float: return rad_to_deg(float(scene.get("_cam_pitch"))),
@@ -630,18 +695,33 @@ func _district_rows() -> Array[Dictionary]:
 				func() -> float: return rad_to_deg(float(scene.get("_cam_yaw"))),
 				func(v: float) -> void: scene.set("_cam_yaw", deg_to_rad(v)),
 				-180.0, 180.0, 5.0))
-	if scene.get("_routines") != null:
-		rows.append(_toggle("Mark routine villagers", "A cyan diamond and name over each villager who follows a daily routine, so you can find them (THE-207)..",
+	rows.append(_slider("Field of view", "The camera's field of view in degrees (the districts use 46). Lasts until the scene is left.",
+			func() -> float: return cam.fov,
+			func(v: float) -> void:
+				cam.fov = v
+				if scene.get("cam_fov") != null:
+					scene.set("cam_fov", v),
+			20.0, 100.0, 1.0))
+	return rows
+
+
+func _character_rows() -> Array[Dictionary]:
+	var scene := get_tree().current_scene
+	var rows: Array[Dictionary] = []
+	var wander := _wander()
+	if wander != null:
+		rows.append(_toggle("NPCs wander", "Villagers and the crowd in the 3D districts stroll near their spot, pause and turn. Off keeps everyone still (also the cheapest on a weak laptop).",
+				func() -> bool: return wander.enabled,
+				func(v: bool) -> void: wander.enabled = v))
+	if scene != null and scene.get("_routines") != null:
+		rows.append(_toggle("Mark routine villagers", "A cyan diamond and name over each villager who follows a daily routine, so you can find them (THE-207).",
 				func() -> bool: return bool(scene.get("_routines").show_markers),
 				func(v: bool) -> void: scene.get("_routines").show_markers = v))
-	rows.append_array(_quality_rows())
-	var lights: Variant = _const("LIGHTS")
-	if lights is Dictionary and scene.has_method("_apply_light"):
-		var names: Array = (lights as Dictionary).keys()
-		rows.append(_pick("Time of day", "The light preset: day, golden hour, dusk or night, with the lamps coming on (also on the pad's L2 or Shift+Tab).", names,
-				func() -> int: return names.find(scene.get("_light_name")),
-				func(i: int) -> void: scene.call("_apply_light", names[i])))
-	rows.append_array(_fairy_rows(scene))
+	rows.append(_toggle("Names and titles", "The name and title text over villagers, doors, quest spots, exits and minigame hosts. Kept for next time. (Speech bubbles stay.)",
+			func() -> bool: return ViewPrefs.name_labels(),
+			func(v: bool) -> void: ViewPrefs.set_name_labels(v)))
+	if _has_npcs():
+		rows.append_array(_npc_rows())
 	return rows
 
 
@@ -693,7 +773,7 @@ func _set_ao_quality(env: Environment, level: int) -> void:
 
 func _quality_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
-	rows.append(_header("Graphics quality (THE-206)"))
+	rows.append(_header("Quality"))
 	rows.append(_pick("Quality", "Low, Medium, High or Max. Max is the full look; each step down turns things off for slower graphics cards (the laptop target). Kept for next time. Auto-picked on a first run. Detail: docs/recipes/quality-presets.md.",
 			Quality.NAMES,
 			func() -> int: return Quality.current(),
@@ -707,13 +787,12 @@ func _quality_rows() -> Array[Dictionary]:
 	return rows
 
 
-func _look3d_rows() -> Array[Dictionary]:
+func _light_rows() -> Array[Dictionary]:
 	var scene := get_tree().current_scene
 	var rows: Array[Dictionary] = []
 	var env := _world_env()
 	if env == null:
 		return rows
-	rows.append_array(_quality_rows())
 	rows.append(_header("Your saved look"))
 	rows.append(_button("Save these values as my default look", "Keeps the fog, colour, tone mapping, glow, ambient, sun, shadow distance, field of view, FXAA and atmosphere settings below, and applies them every time a 3D town loads (user://look3d.cfg).", func() -> void:
 		var atmo_node: Node = null
@@ -733,37 +812,32 @@ func _look3d_rows() -> Array[Dictionary]:
 		rows.append(_pick("Time of day", "Day, golden hour, dusk or night: sun (moon), sky, fog and lamps together. The lamps switch on from golden hour and are brightest at night.", names,
 				func() -> int: return names.find(scene.get("_light_name")),
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
-	if scene.get("_paint_rect") != null and scene.has_method("_set_paint"):
-		rows.append(_toggle("Paint pass", "The painterly grain pass over the 3D picture (Market Square probe, also PgDn).",
-				func() -> bool: return bool(scene.get("_paint_on")),
-				func(v: bool) -> void: scene.call("_set_paint", v)))
-	rows.append(_header("View"))
-	rows.append(_pick("Camera distance", "How far behind Pip the camera sits (Close, Normal, Far, Very far). Kept for next time. Far shows more of the town, so it costs a little frame rate.", ViewPrefs.DIST_NAMES,
-			func() -> int: return ViewPrefs.camera_distance_index(),
-			func(i: int) -> void: ViewPrefs.set_camera_distance(i)))
-	rows.append(_toggle("Tilt-shift", "Sharp round Pip, soft towards the top and bottom. Kept for next time; also in Options. The Low quality tier has none.",
-			func() -> bool: return ViewPrefs.tilt_shift(),
-			func(v: bool) -> void: ViewPrefs.set_tilt_shift(v)))
-	rows.append(_slider("House and prop outline thickness", "The ink line round houses, stalls and props, as a multiple of how they were built (1 is the old strength; 0 hides it). Kept for next time. NPCs have their own page.",
-			func() -> float: return ViewPrefs.outline_width(),
-			func(v: float) -> void: ViewPrefs.set_outline(v, ViewPrefs.outline_strength()), 0.0, 3.0, 0.05))
-	rows.append(_slider("House and prop outline strength", "How dark that line is: 1 is the full dark ink, 0 a soft grey. Kept for next time.",
-			func() -> float: return ViewPrefs.outline_strength(),
-			func(v: float) -> void: ViewPrefs.set_outline(ViewPrefs.outline_width(), v), 0.0, 1.0, 0.05))
-	rows.append(_toggle("Names and titles", "The name and title text over villagers, doors, quest spots, exits and minigame hosts. Kept for next time. (Speech bubbles stay.)",
-			func() -> bool: return ViewPrefs.name_labels(),
-			func(v: bool) -> void: ViewPrefs.set_name_labels(v)))
-	if scene.has_method("apply_view_prefs"):
-		rows.append(_toggle("Grass jam", "The raised, plain green layer where the grass grows, which hides Pip's feet. Kept for next time.",
-				func() -> bool: return ViewPrefs.grass_jam(),
-				func(v: bool) -> void:
-					ViewPrefs.set_grass_jam(v)
-					scene.call("apply_view_prefs")))
-	rows.append(_header("Fog"))
-	rows.append(_toggle("Fog", "Distance fog on or off.",
+	rows.append_array(_fairy_rows(scene))
+	rows.append(_header("Atmosphere"))
+	var atmo: Node = null
+	for n in scene.get_children():
+		if n is Look3DAtmosphere:
+			atmo = n
+			break
+	if atmo is Look3DAtmosphere:
+		rows.append_array(_prop_rows(atmo))
+		rows.append(_button("Remove the atmosphere", "Switches every part off and puts the scene's own sky, fog and water back. The switches above turn single parts on and off live. Note: its gradient fog replaces the built-in fog while it is on.", func() -> void:
+			atmo.get_parent().remove_child(atmo)   # out of the tree at once, so the menu rebuilds without it
+			atmo.queue_free()
+			_hint.text = "Atmosphere removed."
+			_go("Light, sky and fog", false, _choice)))
+	else:
+		rows.append(_button("Add the atmosphere", "Adds the anime sky, toon water, gradient fog and paper overlay (THE-193) to this scene, as Market Square's atmosphere scene has. It stays until the scene is reloaded.", func() -> void:
+			var node := Look3DAtmosphere.new()
+			node.name = "Atmosphere"
+			scene.add_child(node)
+			_hint.text = "Atmosphere added."
+			_go("Light, sky and fog", false, _choice)))
+	rows.append(_header("Built-in fog (the atmosphere replaces it)"))
+	rows.append(_toggle("Fog", "The engine's own distance fog. The atmosphere's Gradient Fog switches it off and does the job itself (Fog Amount and Fog Far above); turning this on as well stacks a second fog.",
 			func() -> bool: return env.fog_enabled,
 			func(v: bool) -> void: env.fog_enabled = v))
-	rows.append(_slider("Fog density", "How thick the fog is. The game's is about 0.002.",
+	rows.append(_slider("Fog density", "How thick the built-in fog is. Does nothing while Fog is off.",
 			func() -> float: return env.fog_density,
 			func(v: float) -> void: env.fog_density = v, 0.0, 0.05, 0.0005))
 	rows.append(_slider("Fog over the sky", "How much the fog tints the sky (0 none, 1 fully).",
@@ -789,28 +863,13 @@ func _look3d_rows() -> Array[Dictionary]:
 	rows.append(_slider("Exposure", "Tone mapping exposure (1 is unchanged).",
 			func() -> float: return env.tonemap_exposure,
 			func(v: float) -> void: env.tonemap_exposure = v, 0.2, 3.0, 0.05))
-	rows.append(_header("Glow and occlusion"))
+	rows.append(_header("Glow"))
 	rows.append(_toggle("Glow", "Soft bloom round bright things. (Compatibility draws it only in some builds; Forward+ always.)",
 			func() -> bool: return env.glow_enabled,
 			func(v: bool) -> void: env.glow_enabled = v))
 	rows.append(_slider("Glow strength", "How strong the glow is.",
 			func() -> float: return env.glow_intensity,
 			func(v: float) -> void: env.glow_intensity = v, 0.0, 4.0, 0.1))
-	if RenderingServer.get_current_rendering_method() != "forward_plus":
-		rows.append(_header("Ambient occlusion: Forward+ only (this run is Compatibility)"))
-	else:
-		rows.append(_toggle("Ambient occlusion", "Darkens creases and contact points. Off by default: at full quality it halved the frame rate on a GTX 1050 4 GB, so turning it on uses the Cheap setting below.",
-				func() -> bool: return env.ssao_enabled,
-				func(v: bool) -> void:
-					if v:
-						_set_ao_quality(env, _ao_quality)
-					env.ssao_enabled = v))
-		rows.append(_pick("AO quality", "Cheap: half-size, fewest samples, short reach. Normal: half-size, a few more. Best: full size, medium samples (slow on small cards).",
-				["Cheap", "Normal", "Best"],
-				func() -> int: return _ao_quality,
-				func(i: int) -> void:
-					_ao_quality = i
-					_set_ao_quality(env, i)))
 	rows.append(_header("Ambient light"))
 	rows.append(_slider("Ambient strength", "How strong the sky and ambient fill light is.",
 			func() -> float: return env.ambient_light_energy,
@@ -827,19 +886,59 @@ func _look3d_rows() -> Array[Dictionary]:
 		rows.append(_slider("Shadow distance", "How far from the camera shadows are drawn, in metres.",
 				func() -> float: return sun.directional_shadow_max_distance,
 				func(v: float) -> void: sun.directional_shadow_max_distance = v, 10.0, 400.0, 5.0))
+	return rows
+
+
+func _picture_rows() -> Array[Dictionary]:
+	var scene := get_tree().current_scene
+	var rows: Array[Dictionary] = []
+	var env := _world_env()
+	rows.append_array(_quality_rows())
 	rows.append(_header("Picture"))
+	if scene == null:
+		return rows
+	if scene.get("_paint_rect") != null and scene.has_method("_set_paint"):
+		rows.append(_toggle("Paint pass", "The painterly grain pass over the 3D picture (Market Square probe, also PgDn).",
+				func() -> bool: return bool(scene.get("_paint_on")),
+				func(v: bool) -> void: scene.call("_set_paint", v)))
+	rows.append(_toggle("Tilt-shift", "Sharp round Pip, soft towards the top and bottom. Kept for next time; also in Options. The Low quality tier has none.",
+			func() -> bool: return ViewPrefs.tilt_shift(),
+			func(v: bool) -> void: ViewPrefs.set_tilt_shift(v)))
+	rows.append(_slider("House and prop outline thickness", "The ink line round houses, stalls and props, as a multiple of how they were built (1 is the old strength; 0 hides it). Kept for next time. NPCs are on the Characters page.",
+			func() -> float: return ViewPrefs.outline_width(),
+			func(v: float) -> void: ViewPrefs.set_outline(v, ViewPrefs.outline_strength()), 0.0, 3.0, 0.05))
+	rows.append(_slider("House and prop outline strength", "How dark that line is: 1 is the full dark ink, 0 a soft grey. Kept for next time.",
+			func() -> float: return ViewPrefs.outline_strength(),
+			func(v: float) -> void: ViewPrefs.set_outline(ViewPrefs.outline_width(), v), 0.0, 1.0, 0.05))
+	if scene.has_method("apply_view_prefs"):
+		rows.append(_toggle("Grass jam", "The raised, plain green layer where the grass grows, which hides Pip's feet. Kept for next time.",
+				func() -> bool: return ViewPrefs.grass_jam(),
+				func(v: bool) -> void:
+					ViewPrefs.set_grass_jam(v)
+					scene.call("apply_view_prefs")))
 	if scene.get("_tuft_holder") != null:
-		rows.append(_toggle("Ground cover", "The grass clumps, flowers, bushes and mushrooms scattered over the ground. It costs about 1.5 to 3.5 ms a frame on the PC; off is a bare, smooth ground. Save it with 'Save these values as my default look'.",
+		rows.append(_toggle("Ground cover", "The grass clumps, flowers, bushes and mushrooms scattered over the ground. It costs about 1.5 to 3.5 ms a frame on the PC; off is a bare, smooth ground. Save it with 'Save these values as my default look' on Light, sky and fog.",
 				func() -> bool: return (scene.get("_tuft_holder") as Node3D).visible,
 				func(v: bool) -> void: (scene.get("_tuft_holder") as Node3D).visible = v))
-		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1. Most of the GPU time goes to the cover; 0.5 is half the plants. Save it with 'Save these values as my default look'.",
+		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1. Most of the GPU time goes to the cover; 0.5 is half the plants. Save it with 'Save these values as my default look' on Light, sky and fog.",
 				func() -> float: return float(scene.get("cover_density")),
 				func(v: float) -> void: scene.set("cover_density", v), 0.0, 1.0, 0.05))
-	var cam := _first_of("Camera3D") as Camera3D
-	if cam:
-		rows.append(_slider("Field of view", "The camera's field of view in degrees. The district uses 46.",
-				func() -> float: return cam.fov,
-				func(v: float) -> void: cam.fov = v, 20.0, 100.0, 1.0))
+	if env != null:
+		if RenderingServer.get_current_rendering_method() != "forward_plus":
+			rows.append(_header("Ambient occlusion: Forward+ only (this run is Compatibility)"))
+		else:
+			rows.append(_toggle("Ambient occlusion", "Darkens creases and contact points. Off by default: at full quality it halved the frame rate on a GTX 1050 4 GB, so turning it on uses the Cheap setting below.",
+					func() -> bool: return env.ssao_enabled,
+					func(v: bool) -> void:
+						if v:
+							_set_ao_quality(env, _ao_quality)
+						env.ssao_enabled = v))
+			rows.append(_pick("AO quality", "Cheap: half-size, fewest samples, short reach. Normal: half-size, a few more. Best: full size, medium samples (slow on small cards).",
+					["Cheap", "Normal", "Best"],
+					func() -> int: return _ao_quality,
+					func(i: int) -> void:
+						_ao_quality = i
+						_set_ao_quality(env, i)))
 	var vp := get_viewport()
 	rows.append(_pick("Anti-aliasing", "Smooths edges (MSAA): off, 2×, 4× or 8×. The game uses 4×.", ["Off", "2×", "4×", "8×"],
 			func() -> int: return int(vp.msaa_3d),
@@ -850,36 +949,20 @@ func _look3d_rows() -> Array[Dictionary]:
 	rows.append(_slider("3D resolution", "Draws the 3D at this fraction of the window size and scales it up: lower is faster and blurrier.",
 			func() -> float: return vp.scaling_3d_scale,
 			func(v: float) -> void: vp.scaling_3d_scale = v, 0.3, 1.0, 0.05))
-	rows.append(_header("Atmosphere: sky, water, gradient fog (turns the built-in fog off), paper overlay, cloud shade"))
-	var atmo: Node = null
-	for n in scene.get_children():
-		if n is Look3DAtmosphere:
-			atmo = n
-			break
-	if atmo is Look3DAtmosphere:
-		rows.append_array(_prop_rows(atmo))
-		rows.append(_button("Remove the atmosphere", "Switches every part off and puts the scene's own sky, fog and water back. The switches above turn single parts on and off live. Note: its gradient fog replaces the built-in fog while it is on.", func() -> void:
-			atmo.get_parent().remove_child(atmo)   # out of the tree at once, so the menu rebuilds without it
-			atmo.queue_free()
-			_hint.text = "Atmosphere removed."
-			_go("3D look", false, _choice)))
-	else:
-		rows.append(_button("Add the atmosphere", "Adds the anime sky, toon water, gradient fog and paper overlay (THE-193) to this scene, as Market Square's atmosphere scene has. It stays until the scene is reloaded.", func() -> void:
-			var node := Look3DAtmosphere.new()
-			node.name = "Atmosphere"
-			scene.add_child(node)
-			_hint.text = "Atmosphere added."
-			_go("3D look", false, _choice)))
 	return rows
+
+
 func _scene_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var paths: Array[String] = []
 	_collect_scenes("res://scenes", paths)
 	paths.sort()
+	var listed: Array = (PLACES + STORY_SCENES).map(func(e: Array) -> String: return e[0])
 	var folder := ""
 	for path in paths:
-		# The painted screens are the old pre-rendered game: no jumps to them from here.
-		if path.begins_with("res://scenes/screens/"):
+		if path.begins_with("res://scenes/screens/") or path.begins_with("res://scenes/minigames/") \
+				or path.begins_with("res://scenes/rhythm/") or path == BATTLE_LAB or path == Combat.TURN_SCENE \
+				or path in listed or path.get_file().get_basename() in DEAD_JUMPS:
 			continue
 		var here := path.get_base_dir().trim_prefix("res://scenes").trim_prefix("/")
 		if here != folder or rows.is_empty():
@@ -1004,7 +1087,7 @@ func _npc_rows() -> Array[Dictionary]:
 	var tree := get_tree()
 	var rows: Array[Dictionary] = []
 	NpcGfx.ensure(tree)
-	rows.append(_header("Applies to all NPCs, live"))
+	rows.append(_header("Looks (all NPCs, live)"))
 	# only where something can swap: kit creatures and villagers. A 3D district builds its people from plain model files.
 	var swappable := not tree.get_nodes_in_group(&"villagers").is_empty() or tree.root.find_children("*", "KitCreature", true, false).size() > 0
 	if swappable:
@@ -1037,10 +1120,10 @@ func _npc_rows() -> Array[Dictionary]:
 				l.min, l.max, l.step, l.has("whole")))
 	rows.append(_button("Reset to the game's settings", "Puts every lever and the models back as the game has them.", func() -> void:
 		NpcGfx.reset(tree)
-		_go("NPC graphics", false, _choice)))
+		_go("Characters", false, _choice)))
 	rows.append(_button("Copy values", "Prints the settings, copies them to the clipboard and saves them to user://npc_gfx.txt, to paste back as a report. A * marks levers you moved.", func() -> void:
 		NpcGfx.copy_report(tree)
-		_go("NPC graphics", false, _choice)))
+		_go("Characters", false, _choice)))
 	if NpcGfx.status != "":
 		rows.append(_header(NpcGfx.status))
 	return rows
@@ -1074,8 +1157,8 @@ func _battle_rows() -> Array[Dictionary]:
 					close()
 					ScreenChanger.go(Combat.TURN_SCENE, &"", ScreenChanger.Style.MURK_SWIRL)),
 	]
-	if ResourceLoader.exists("res://scenes/combat/combat_spike.tscn"):
-		rows.append(_jump("Combat spike screen", "res://scenes/combat/combat_spike.tscn", true))
+	if ResourceLoader.exists(BATTLE_LAB):
+		rows.append(_jump("Battle lab", BATTLE_LAB, false))
 	return rows
 
 
@@ -1083,7 +1166,7 @@ func _music_rows() -> Array[Dictionary]:
 	var music := Music.ensure(self)
 	var rows: Array[Dictionary] = []
 	if music.has_method("play_track"):
-		rows.append(_header("Tracks"))
+		rows.append(_header("Music tracks"))
 		var dir := DirAccess.open("res://assets/music")
 		if dir:
 			for sub in dir.get_directories():
@@ -1091,7 +1174,7 @@ func _music_rows() -> Array[Dictionary]:
 				if FileAccess.file_exists(path):
 					rows.append(_button(sub.capitalize(), path, func() -> void:
 						music.call("play_track", path, 1.0)
-						_rows = _build("Music")
+						_rows = _build("Sound")
 						_refresh()))
 	var track: Object = music.get("track")
 	if track and music.has_method("set_mood"):
@@ -1105,7 +1188,7 @@ func _music_rows() -> Array[Dictionary]:
 			for s: String in (stingers as Dictionary).keys():
 				rows.append(_button(s, "Plays the %s stinger on its beat or bar." % s, func() -> void:
 					music.call("play_stinger", s)))
-	rows.append(_header("Settings"))
+	rows.append(_header("Music settings"))
 	rows.append_array(_prop_rows(music))
 	return rows
 
@@ -1119,6 +1202,7 @@ func _babble_rows() -> Array[Dictionary]:
 		_babble = Babble.new()
 		add_child(_babble)
 	var moods: Array = ["neutral", "happy", "grumpy", "sad", "scared", "sly", "sleepy", "surprised"]
+	rows.append(_header("Voices"))
 	rows.append(_pick("Who", "Whose voice (assets/voice/presets.json).", presets,
 			func() -> int: return _babble_who,
 			func(i: int) -> void: _babble_who = i))
