@@ -594,7 +594,7 @@ const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_
 		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
 const TUFT_BUDGET_US := 1500       # most a frame may spend on ground cover, so loading chunks never hitches
 var _nature_meshes := {}
-var _nature_requested := false
+var _nature_asked := ""
 var tuft_slice_max_us := 0         # the longest frame slice spent on ground cover so far (read by probes)
 
 
@@ -603,18 +603,18 @@ func _nature_mesh(piece: String) -> Mesh:
 	return _nature_meshes.get(piece)
 
 
-## Loads the kit's pieces on a thread at first call, then turns one into a cached mesh a frame. True when all are ready,
+## Loads the kit's pieces on a thread one after another, and turns one into a cached mesh a frame. True when all are ready,
 ## so nothing in the stream ever waits on the disk or parses a glTF in the middle of a frame.
 func _nature_warm() -> bool:
 	if _nature_meshes.size() >= NATURE_PIECES.size():
 		return true
-	if not _nature_requested:
-		_nature_requested = true
-		for piece: String in NATURE_PIECES:
-			ResourceLoader.load_threaded_request(NATURE + piece + ".gltf")
 	for piece: String in NATURE_PIECES:
 		if _nature_meshes.has(piece):
 			continue
+		if _nature_asked != piece:   # one at a time (loads_at_once has the reason)
+			_nature_asked = piece
+			ResourceLoader.load_threaded_request(NATURE + piece + ".gltf")
+			break
 		var st := ResourceLoader.load_threaded_get_status(NATURE + piece + ".gltf")
 		if st == ResourceLoader.THREAD_LOAD_LOADED or st == ResourceLoader.THREAD_LOAD_FAILED:
 			var mesh: Mesh = null
@@ -636,7 +636,7 @@ func _nature_warm() -> bool:
 							md.distance_fade_max_distance = TUFT_FADE_START
 							mesh.surface_set_material(k, md)
 			_nature_meshes[piece] = mesh
-			break   # one a frame
+		break   # one a frame
 	return false
 
 
@@ -1469,8 +1469,30 @@ func _preload_models() -> void:
 	for s in SKINS:
 		paths.append(C + "frog/skins/%s.png" % s)
 	_preload_paths = paths
-	for p in paths:
-		ResourceLoader.load_threaded_request(p)
+	_feed_preload()
+
+
+## Models load on the engine's worker threads, always leaving two of those free. On a computer that has never run the
+## game each new material also needs its shader compiled, on those same threads: with a model on every one of them they all
+## wait for each other and the game freezes for good (3 of 8 first starts in the cloud, 2026-12-22, docs/recipes/godot.md).
+static func loads_at_once() -> int:
+	return clampi(OS.get_processor_count() - 2, 1, 12)
+
+
+var _preload_next := 0
+
+
+## Tops the loads up. True once every model has loaded.
+func _feed_preload() -> bool:
+	var busy := 0
+	for i in _preload_next:
+		if ResourceLoader.load_threaded_get_status(_preload_paths[i]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			busy += 1
+	while _preload_next < _preload_paths.size() and busy < loads_at_once():
+		ResourceLoader.load_threaded_request(_preload_paths[_preload_next])
+		_preload_next += 1
+		busy += 1
+	return busy == 0
 
 
 var _stream_last := Vector2(INF, INF)
@@ -1551,11 +1573,7 @@ func _build_next() -> void:
 	_building = true
 	# the models load on threads from the first frame; the first chunk waits for them (this is the boot, not a seam)
 	while not _preloaded:
-		var pending := false
-		for pth in _preload_paths:
-			if ResourceLoader.load_threaded_get_status(pth) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				pending = true
-		if not pending:
+		if _feed_preload():
 			for pth in _preload_paths:
 				ResourceLoader.load_threaded_get(pth)
 			# warm-up: dress each model once, so the ink-line twin meshes are built now and not at a seam
