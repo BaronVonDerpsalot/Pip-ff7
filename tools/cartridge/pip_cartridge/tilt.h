@@ -2,6 +2,7 @@
 // Works whichever way up the board is mounted. Plain C++, tested by tools/cartridge/test/test_dsp.cpp.
 #pragma once
 #include <math.h>
+#include <stdint.h>
 
 struct Vec3 {
   float x, y, z;
@@ -48,4 +49,37 @@ class Tilt {
   static float clamp1(float a) { return a < -1 ? -1 : (a > 1 ? 1 : a); }
   Vec3 u{1, 0, 0}, v{0, 1, 0};
   bool zero = false;
+};
+
+// Blow and double tap: "this is level now". Two knocks a moment apart while a blow is held (or just after one, as a
+// tap can cut the blow off). It asks for the centring a little after the second knock, once the board has settled.
+class Recentre {
+ public:
+  // Call with every motion reading; mag is the length of the acceleration in g. True once per gesture.
+  bool update(bool blowing, float mag, uint32_t now) {
+    float jerk = fabsf(mag - last);
+    last = mag;
+    if (blowing) blewAt = now ? now : 1;
+    if (jerk > 0.6f) {
+      bool fresh = now - knockAt > 100;  // one knock rings for a few readings
+      knockAt = now;
+      if (fresh && blewAt && now - blewAt < 500) {
+        if (firstAt && now - firstAt < 600) {
+          due = now + 350;
+          firstAt = 0;
+        } else {
+          firstAt = now;
+        }
+      }
+    }
+    if (due && now >= due) {
+      due = 0;
+      return true;
+    }
+    return false;
+  }
+
+ private:
+  float last = 1;
+  uint32_t blewAt = 0, knockAt = 0, firstAt = 0, due = 0;
 };

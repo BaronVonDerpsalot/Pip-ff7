@@ -109,6 +109,24 @@ int main() {
     check("stick dead zone", Tilt::stick(3, 4, 30) == 0);
     check("stick full", Tilt::stick(45, 4, 30) == 127 && Tilt::stick(-45, 4, 30) == -127);
   }
+  {
+    // Blow + double tap sets level. Readings every 10 ms; knocks are one reading of 2 g.
+    auto runGesture = [](bool blowing, std::initializer_list<int> knocks) {
+      Recentre r;
+      int fired = 0;
+      for (int t = 10; t < 2000; t += 10) {
+        float mag = 1;
+        for (int k : knocks)
+          if (t == k) mag = 2;
+        if (r.update(blowing, mag, t)) fired++;
+      }
+      return fired;
+    };
+    check("blow and double tap centres once", runGesture(true, {500, 750}) == 1);
+    check("a double tap without a blow does nothing", runGesture(false, {500, 750}) == 0);
+    check("a blow and one tap does nothing", runGesture(true, {500}) == 0);
+    check("two slow taps do nothing", runGesture(true, {500, 1400}) == 0);
+  }
   printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }
