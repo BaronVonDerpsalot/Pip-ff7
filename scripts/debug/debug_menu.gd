@@ -675,9 +675,9 @@ func _camera_rows() -> Array[Dictionary]:
 				func() -> bool: return bool(scene.get("_run")),
 				func(v: bool) -> void: scene.set("_run", v)))
 	if scene.get("farts_let") != null:
-		rows.append(_toggle("Fluid fart cloud", "A trial: Pip's fart comes out as a swirling fluid cloud instead of the green ball. Costs some graphics power for the few seconds it shows.",
+		rows.append(_toggle("Fluid fart cloud", "Pip's fart comes out as a swirling fluid cloud. Off goes back to the old green ball.",
 				func() -> bool: return FluidFartCloud.enabled,
-				func(v: bool) -> void: FluidFartCloud.set_enabled(get_tree(), v)))
+				func(v: bool) -> void: FluidFartCloud.enabled = v))
 	var cam := _first_of("Camera3D") as Camera3D
 	if cam == null or scene is Screen:   # a painted screen's only Camera3D draws Pip into the painting
 		return rows

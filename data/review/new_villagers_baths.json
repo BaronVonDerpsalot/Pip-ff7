@@ -1,0 +1,26 @@
+{
+	"title": "New villagers 3: Fenwick and Barnaby",
+	"look": [
+		"Follow the gold marks: Fenwick is the beetle outside the bathhouse, Barnaby the donkey in the Foot Bath Garden.",
+		"Are they worth talking to? They stay outdoors, with their marks on, until you've said hello."
+	],
+	"pr": 486,
+	"card": "THE-244",
+	"added": "2026-12-22",
+	"order": 47,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-20,
+			406
+		],
+		"people": {
+			"fenwick_lathe": "fenwick_met",
+			"barnaby_soak": "barnaby_met"
+		}
+	}
+}

@@ -1,10 +1,10 @@
 {
-	"title": "Six new named villagers",
+	"title": "New villagers 1: Tuppence and Ottoline",
 	"look": [
-		"Talk to Tuppence on the Bandstand Green, then Ottoline on the Picnic Bank to the east.",
-		"Are they worth talking to? Fenwick, Barnaby, Vesper and Gideon are the other four."
+		"Follow the gold marks: Tuppence is the frog on the Bandstand Green, Ottoline the snail on the Picnic Bank.",
+		"Are they worth talking to? They stay outdoors, with their marks on, until you've said hello."
 	],
-	"pr": 466,
+	"pr": 486,
 	"card": "THE-244",
 	"added": "2026-12-22",
 	"order": 45,
@@ -15,8 +15,13 @@
 			"firefly_joined": true
 		},
 		"at": [
-			249,
-			3
-		]
-	}
+			255,
+			8
+		],
+		"people": {
+			"tuppence_whistlewick": "tuppence_met",
+			"ottoline_crumb": "ottoline_met"
+		}
+	},
+	"rev": 2
 }
