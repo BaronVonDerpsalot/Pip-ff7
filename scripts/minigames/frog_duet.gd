@@ -4,7 +4,7 @@ extends Node3D
 ## He starts with two notes and wins at WIN_NOTES. The frogs forgive PATIENCE wrong notes, croaking the tune again
 ## after each; the one after that ends the duet. After a win he can carry on for an encore, which has no end.
 ## Frogs are the creature kit's frog in four skins, dressed like the lineup (toon fill, hull lines); Pip is his
-## live model playing his real fart action. Croaks are synthesised; Pip's farts are fart.wav pitched to the note;
+## live model playing his real fart action. Croaks are synthesised; Pip's farts are pitched to the note;
 ## the frogs' cheers and grumbles are Bulratha's voice.
 ## Started by the frog on the lily pad (data/minigames/spots.json), or open the scene and run it (F6).
 ## Controls: talk starts, plays again and asks to hear the tune again; move_* farts at that frog; ui_cancel leaves
@@ -15,7 +15,6 @@ const FROG := preload("res://assets/creatures/frog/frog_live.glb")
 const PIP := preload("res://assets/pip/live3d/pip_live.glb")
 const PIP_BODY := preload("res://assets/pip/live3d/pip_live_pip_base_belly.png")
 const PIP_BROW := preload("res://assets/pip/live3d/pip_live_pip texture.png")
-const FART_SOUND := preload("res://assets/pip/fart.wav")
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
 const POND := preload("res://scripts/minigames/frog_pond.gdshader")
@@ -367,7 +366,8 @@ func _fart_at(i: int) -> void:
 	_pip_yaw = atan2(away.x, away.z)
 	_pip_anim.stop()
 	_pip_anim.play("pip_fart")
-	_play(FART_SOUND, RATIOS[i])
+	var toot := PipSounds.tuned_fart()
+	_play(toot[0], RATIOS[i] * float(toot[1]))
 	_light(i, 0.3)
 	_puff(DIRS[i])
 	if rumble > 0.0:

@@ -16,7 +16,6 @@ extends Control
 const COIN := preload("res://assets/minigames/platformer/kenney/coin.ogg")
 const PLOP := preload("res://assets/audio/skim/plop.ogg")
 const SCRATCH := preload("res://assets/audio/skim/skip_1.ogg")
-const TOOT := preload("res://assets/pip/fart.wav")
 
 ## Symbols, in picker order (the picker is laid out 3x3 like a phone keypad).
 const SYMBOLS := ["mushroom", "ice cream", "frog", "firefly", "pom-pom", "lily pad", "cattail", "acorn", "snail"]
@@ -709,7 +708,7 @@ func _solved(level: int) -> int:
 ## level: half the time on Tadpole, one in four on Frog, one in six on Toad. Every third ask he peeks instead.
 func _pip_hint() -> void:
 	_asks += 1
-	_play(TOOT, 1.5, -8.0)
+	_play(PipSounds.fart_stream(), 1.5, -8.0)
 	_bounce()
 	if _asks % PEEK_EVERY == 0 or MinigameAssist.easy():
 		_peek()
