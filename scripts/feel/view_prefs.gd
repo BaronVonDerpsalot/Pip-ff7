@@ -12,6 +12,7 @@ const DEFAULT_DIST := 0   # Close; this and the defaults below are the ones the 
 static var _loaded := false
 static var _dist := DEFAULT_DIST
 static var _jam := true
+static var _tilt := true           # the tilt-shift blur (scripts/tilt_shift_3d.gd)
 static var _names := false         # the name and title labels over villagers, doors, quest spots, signs and minigame hosts
 const GROUP_LABELS := &"name_labels"
 static var _line_width := 0.3      # outline thickness of houses and props, a multiple of the built width
@@ -26,6 +27,7 @@ static func _ensure() -> void:
 	if cfg.load(PATH) == OK:
 		_dist = clampi(int(cfg.get_value("view", "camera_distance", DEFAULT_DIST)), 0, DIST_NAMES.size() - 1)
 		_jam = bool(cfg.get_value("view", "grass_jam", true))
+		_tilt = bool(cfg.get_value("view", "tilt_shift", true))
 		_names = bool(cfg.get_value("view", "name_labels", _names))
 		_line_width = float(cfg.get_value("view", "outline_width", _line_width))
 		_line_strength = float(cfg.get_value("view", "outline_strength", _line_strength))
@@ -35,6 +37,7 @@ static func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("view", "camera_distance", _dist)
 	cfg.set_value("view", "grass_jam", _jam)
+	cfg.set_value("view", "tilt_shift", _tilt)
 	cfg.set_value("view", "name_labels", _names)
 	cfg.set_value("view", "outline_width", _line_width)
 	cfg.set_value("view", "outline_strength", _line_strength)
@@ -69,6 +72,20 @@ static func set_grass_jam(on: bool) -> void:
 	_ensure()
 	_jam = on
 	_save()
+
+
+static func tilt_shift() -> bool:
+	_ensure()
+	return _tilt
+
+
+static func set_tilt_shift(on: bool) -> void:
+	_ensure()
+	_tilt = on
+	_save()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.call_group(TiltShift3D.GROUP, "refresh")
 
 
 static func outline_width() -> float:

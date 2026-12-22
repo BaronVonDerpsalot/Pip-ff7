@@ -26,18 +26,18 @@ const GROUP_INK := &"ink_hull"
 ##  lamp_fade: [fade starts, fade length] in metres from the camera for the street lamps' lights (0 = never fade).
 ##  stream: multiplier on the districts' load and unload distances. It stays 1 on every tier: whole buildings must not
 ##  pop in on any machine (the user, 19 Dec). props: metres beyond which small things (crates, pots, villagers) stop
-##  drawing. ink: draw the ink outline twins.
+##  drawing. ink: draw the ink outline twins. tilt: allow the tilt-shift blur.
 ##  lod: the mesh level-of-detail threshold in pixels (bigger switches to simpler meshes sooner; Godot's default is 1).
 ##  mip_bias: added to the texture mip level (sharper at 0, blurrier above: cheaper to sample). far: multiplier on the camera's far plane.
 const TIERS: Array[Dictionary] = [
 	{"msaa": 0, "scale": 0.67, "shadows": true, "shadow_atlas": 1024, "shadow_dist": 0.5, "glow": false, "ssao": false,
-		"lamp_fade": [14.0, 4.0], "stream": 1.0, "props": 45.0, "ink": false, "mip_bias": 1.0, "far": 0.55, "lod": 6.0},
+		"lamp_fade": [14.0, 4.0], "stream": 1.0, "props": 45.0, "ink": false, "tilt": false, "mip_bias": 1.0, "far": 0.55, "lod": 6.0},
 	{"msaa": 1, "scale": 0.8, "shadows": true, "shadow_atlas": 2048, "shadow_dist": 0.6, "glow": false, "ssao": false,
-		"lamp_fade": [22.0, 6.0], "stream": 1.0, "props": 60.0, "ink": true, "mip_bias": 0.5, "far": 0.75, "lod": 3.0},
+		"lamp_fade": [22.0, 6.0], "stream": 1.0, "props": 60.0, "ink": true, "tilt": true, "mip_bias": 0.5, "far": 0.75, "lod": 3.0},
 	{"msaa": 2, "scale": 1.0, "shadows": true, "shadow_atlas": 4096, "shadow_dist": 0.85, "glow": null, "ssao": false,
-		"lamp_fade": [34.0, 8.0], "stream": 1.0, "props": null, "ink": true, "mip_bias": 0.0, "far": 1.0, "lod": 1.5},
+		"lamp_fade": [34.0, 8.0], "stream": 1.0, "props": null, "ink": true, "tilt": true, "mip_bias": 0.0, "far": 1.0, "lod": 1.5},
 	{"msaa": null, "scale": null, "shadows": null, "shadow_atlas": 2048, "shadow_dist": 0.7, "glow": null, "ssao": null,
-		"lamp_fade": null, "stream": 1.0, "props": null, "ink": true, "mip_bias": null, "far": null, "lod": null},
+		"lamp_fade": null, "stream": 1.0, "props": null, "ink": true, "tilt": true, "mip_bias": null, "far": null, "lod": null},
 ]
 
 static var tier := Tier.MAX
@@ -136,6 +136,11 @@ static func register(viewport: Viewport, env: Environment, sun: DirectionalLight
 	_base = {}
 	apply()
 	LookSaved.apply(env, sun, cam, viewport)   # the look saved from the debug menu's 3D look page wins over the tier
+	if is_instance_valid(cam) and cam.is_inside_tree():
+		var scene: Node = cam   # the scene root: current_scene isn't set yet while a new scene is readying
+		while scene.get_parent() != null and scene.get_parent() != cam.get_tree().root:
+			scene = scene.get_parent()
+		TiltShift3D.attach(scene, cam)
 
 
 ## Changes the tier now (the debug menu), keeps it for next time and applies it to the registered scene.
@@ -167,6 +172,11 @@ static func prop_distance() -> float:
 static func ink_outlines() -> bool:
 	ensure()
 	return bool(TIERS[tier]["ink"])
+
+
+static func tilt_shift() -> bool:
+	ensure()
+	return bool(TIERS[tier]["tilt"])
 
 
 ## A street lamp's light: fades out beyond the tier's distance so only the lamps near the camera cost anything.
@@ -235,6 +245,7 @@ static func apply() -> void:
 			_fade_lamp(l as OmniLight3D)
 		for h in tree.get_nodes_in_group(GROUP_INK):
 			ViewPrefs.apply_outline(h)
+		tree.call_group(TiltShift3D.GROUP, "refresh")
 
 
 static func _pick(tier_value: Variant, base: Variant) -> Variant:
