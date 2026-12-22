@@ -1,26 +1,30 @@
 extends Node3D
-## Minigame prototype (THE-174, Later: Minigames): a short side-view platformer. Pip runs and jumps through one
-## level read from a JSON file (data/platformer/levels/, format in platformer_level.gd), collecting coins,
-## stomping walkers, dodging spikes and reaching the flag. The world is real 3D (CC0 Kenney blocks, a
-## perspective camera that follows on X and Y) but everything plays on one plane, so the controller is plain
-## grid maths: the level is a grid, so a rectangle against cells never snags on seams the way a physics body does.
+## Pip's platformer (THE-174, THE-261): a side-view platformer. Pip picks a level, then runs and jumps through it,
+## collecting coins, stomping walkers, dodging spikes and reaching the flag. The levels are JSON files
+## (data/platformer/levels/, format in platformer_level.gd). A tumble puts him back at the last checkpoint flag
+## with his coins kept. The world is real 3D (CC0 Kenney blocks, a perspective camera that follows on X and Y) but
+## everything plays on one plane, so the controller is plain grid maths: the level is a grid, so a rectangle
+## against cells never snags on seams the way a physics body does.
 ## Pip is his live model (PipLive3D) hung in the scene as a flat sprite; there are no jump or land clips on his
 ## rig (that is rig work and needs the user's yes), so he runs in the air and squashes and stretches instead.
-## Not part of the game: open scenes/minigames/pip_platformer.tscn and run it (F6), or pick it in the debug
-## menu's Scenes page.
-## Controls: move_left/move_right run; talk (pad A, Space, Enter) jumps (hold it for a higher jump, which also
-## restarts after a win); fart (pad X, Q) lets out a green cloud behind him that kills walkers it reaches (it costs
-## gas from a GasMeter that refills, so it can't be spammed) and, in the air, is also one extra jump, with the
-## sound. The phone's Talk and Fart buttons already work. No new input action: a dedicated jump action wants the
-## editor, and is a later step.
+## Started by the beetle in the courtyard (data/minigames/spots.json), or open the scene and run it (F6).
+## Controls: move_left/move_right run; talk jumps (hold it for a higher jump) and answers the cards; fart lets out a
+## green cloud behind him that kills walkers it reaches (it costs gas from a GasMeter that refills, so it can't be
+## spammed) and, in the air, is also one extra jump; a tap of ui_cancel opens the level list, and leaves from there
+## (held, it leaves at any time: MinigameLink). No new input action: a dedicated jump action wants the editor.
+## The movement numbers are copied in tools/platformer/check_levels.cpp, which proves every level can be finished:
+## change them in both and run it.
 
+## Turns Kenney's flag, which flies along Z, side on to the camera.
+const FLAG_OUT := PI * 0.5
+const LEVEL_DIR := "res://data/platformer/levels/"
 const KENNEY := "res://assets/minigames/platformer/kenney/"
 const BACKDROP := preload("res://assets/screens/marsh_wide/marsh_wide_bg.jpg")
 const FART_SOUND := preload("res://assets/pip/fart.wav")
 
 ## Which level to play.
 @export_file("*.json") var level_path := "res://data/platformer/levels/level_01.json"
-## Show the level picker first (until a level is chosen). Probes and the autopilot skip it.
+## Show the level list first. Probes and the autopilot skip it.
 @export var show_picker := true
 ## Plays itself (a simple bot), for checking the scene without a pad and for probes.
 @export var autopilot := false
@@ -72,14 +76,35 @@ const PIP_HEIGHT := 1.75
 ## Multiplies the blocks' colour (Kenney's are bright orange).
 const BLOCK_TINT := Color(0.62, 0.7, 0.5)
 
-enum State { PLAYING, DEAD, WON }
+## Seconds a tumble takes before he's back at the checkpoint, and how soon talk can hurry it.
+const TUMBLE := 0.9
+const TUMBLE_MIN := 0.3
+## Seconds he can't be hurt by a walker once he's back.
+const MERCY := 1.5
+## Easy mode: walkers at this share of their pace, a longer mercy and gas back quicker.
+const EASY_WALKERS := 0.5
+const EASY_MERCY := 3.5
+const EASY_REFILL := 2.0
+## Seconds the controls stay up when a level starts.
+const HELP_SECONDS := 9.0
+## The stick counts as pushed past STICK_ON, and must come back inside STICK_OFF before it counts again.
+const STICK_ON := 0.6
+const STICK_OFF := 0.35
+const INK := Color(0.05, 0.08, 0.1)
+const GOLD := Color(1.0, 0.9, 0.45)
+const GAS_GREEN := Color(0.62, 0.85, 0.3)
+## Best times in the save, in tenths of a second: this and the level's id. DONE_FLAG is set by the first win.
+const BEST_FLAG := "platformer_best_"
+const DONE_FLAG := "pip_platformer_done"
+
+enum State { PICKING, PLAYING, DEAD, WON, LEAVING }
 
 ## Replaces the keyboard and pad (probes and the autopilot): a Callable returning
 ## {dir, jump_pressed, jump_held, fart_pressed}.
 var input_override := Callable()
 
 var level: PlatformerLevel
-var state := State.PLAYING
+var state := State.PICKING
 var pos := Vector2.ZERO          # Pip's feet, in cells
 var vel := Vector2.ZERO
 var grounded := false
@@ -88,6 +113,7 @@ var coins := 0
 var coins_total := 0
 var time_played := 0.0
 var death_reason := ""
+var tumbles := 0
 var _invulnerable := 0.0
 var _prev_y := 0.0
 
@@ -106,55 +132,122 @@ var _coin_nodes: Dictionary = {}     # Vector2i -> Node3D
 var _walkers: Array[Dictionary] = [] # {node, pos, dir, alive}
 var _spikes: Array[Vector2i] = []
 var _goal := Vector2i(-1, -1)
+var _world: Node3D                  # everything that belongs to the level being played
+var _checkpoints: Array[Dictionary] = []  # {cell, node, reached}
+var _respawn := Vector2.ZERO
+var _hud: CanvasLayer
 var _label: Label
+var _help: Label
+var _gas_fill: ColorRect
+var _gas_flash := 0.0
+var _card: Panel
 var _big: Label
+var _hint: Label
+var _pad := false                   # whether the player last touched a pad: prompts follow
+var _talk_fresh := false            # false until talk has been let go since a card: that press isn't a jump
+var _cancel_held := -1.0            # seconds ui_cancel has been down, -1 when it isn't
+var _stick_ready := false
 var _flag: Node3D
 var _sounds: Dictionary = {}
 var _fart_player: AudioStreamPlayer
 var _state_time := 0.0
-var _restarting := false
 var gas: GasMeter
 var _clouds: Array[Dictionary] = []  # {node, rect, age}
 
-
-## The level picked on the picker, kept across the scene reloads of a run. Empty: show the picker.
-static var chosen_level := ""
-const LEVEL_DIR := "res://data/platformer/levels/"
-
 var _picker: CanvasLayer
-var _picker_levels: Array[Dictionary] = []   # {path, meta, size}
+var _picker_levels: Array[Dictionary] = []   # {path, meta}
 var _picker_index := 0
 var _picker_labels: Array[Label] = []
 var _picker_info: Label
+var _picker_keys: Label
+## The level left for the list, which can be carried on with. Empty when there's nothing to go back to.
+var _paused_level := ""
 
 
 func _ready() -> void:
-	if show_picker and chosen_level == "" and not autopilot and not input_override.is_valid():
-		_open_picker()
-		return
-	if chosen_level != "":
-		level_path = chosen_level
-	level = PlatformerLevel.load_file(level_path)
-	if level == null:
-		return
+	_pad = not Input.get_connected_joypads().is_empty()
 	_build_environment()
-	_build_level()
 	_build_pip()
 	_build_hud()
 	for sound in ["coin", "jump", "land", "fall"]:
-		var player := AudioStreamPlayer.new()
-		player.stream = load(KENNEY + sound + ".ogg")
-		add_child(player)
-		_sounds[sound] = player
-	_fart_player = AudioStreamPlayer.new()
-	_fart_player.stream = FART_SOUND
-	add_child(_fart_player)
+		_sounds[sound] = _make_player(load(KENNEY + sound + ".ogg"))
+	_fart_player = _make_player(FART_SOUND)
 	gas = GasMeter.new()
 	gas.refill_per_second = GAS_REFILL
+	gas.ran_dry.connect(func() -> void: _gas_flash = 1.0)
+	_find_levels()
+	if show_picker and not autopilot and not input_override.is_valid():
+		_open_picker()
+	else:
+		play_level(level_path)
+
+
+func _make_player(stream: AudioStream) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = GameSettings.bus("Effects")
+	add_child(player)
+	return player
+
+
+## Builds a level and starts it from the beginning.
+func play_level(path: String) -> void:
+	var loaded := PlatformerLevel.load_file(path)
+	if loaded == null:
+		return
+	level = loaded
+	level_path = path
+	if _world != null:
+		_world.queue_free()
+	_world = Node3D.new()
+	add_child(_world)
+	_coin_nodes.clear()
+	_walkers.clear()
+	_spikes.clear()
+	_clouds.clear()
+	_checkpoints.clear()
+	_flag = null
+	_goal = Vector2i(-1, -1)
+	coins = 0
+	coins_total = 0
+	tumbles = 0
+	time_played = 0.0
+	_build_level()
 	var start := level.start_cell()
-	pos = Vector2(start.x + 0.5, start.y)
-	_cam_pos = Vector2(pos.x, pos.y)
-	_place_camera(1.0)
+	_respawn = Vector2(start.x + 0.5, start.y)
+	_paused_level = ""
+	if _picker != null:
+		_picker.visible = false
+	_hud.visible = true
+	_rig.visible = true
+	_put_back()
+	_invulnerable = 0.0
+	_place_camera(1000.0)
+
+
+## Stands Pip at the last checkpoint, ready to go. The walkers he has dealt with stay dealt with.
+func _put_back() -> void:
+	pos = _respawn
+	vel = Vector2.ZERO
+	facing = 1.0
+	grounded = false
+	_coyote = 0.0
+	_buffer = 0.0
+	_air_fart = true
+	_invulnerable = EASY_MERCY if MinigameAssist.easy() else MERCY
+	gas.refill_per_second = GAS_REFILL * (EASY_REFILL if MinigameAssist.easy() else 1.0)
+	gas.fill()
+	for walker in _walkers:
+		if walker["alive"]:
+			walker["pos"] = Vector2(walker["home"], walker["pos"].y)
+			walker["dir"] = -1.0
+	death_reason = ""
+	_rig.rotation.z = 0.0
+	_rig.scale = Vector3.ONE
+	state = State.PLAYING
+	_state_time = 0.0
+	_talk_fresh = false
+	_refresh_card()
 	_refresh_hud()
 
 
@@ -231,14 +324,14 @@ func _scatter(file: String, transforms: Array[Transform3D], tint := Color.WHITE)
 		multi.set_instance_transform(i, transforms[i] * (made[1] as Transform3D))
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = multi
-	add_child(instance)
+	_world.add_child(instance)
 
 
 func _model(file: String, at: Vector3, scale := 1.0) -> Node3D:
 	var node := (load(KENNEY + file + ".glb") as PackedScene).instantiate() as Node3D
 	node.position = at
 	node.scale = Vector3.ONE * scale
-	add_child(node)
+	_world.add_child(node)
 	return node
 
 
@@ -273,6 +366,10 @@ func _build_level() -> void:
 				PlatformerLevel.GOAL:
 					_goal = Vector2i(cx, cy)
 					_flag = _model("flag", Vector3(cx + 0.5, cy, -0.1), 1.5)
+	for cell in level.checkpoints:
+		var pole := _model("flag", Vector3(cell.x + 0.5, cell.y, -0.35), 0.8)
+		pole.rotation.y = 0.0   # edge on until he reaches it
+		_checkpoints.append({"cell": cell, "node": pole, "reached": false})
 	_scatter("brick", blocks, BLOCK_TINT)
 	_scatter("grass-small", tufts)
 	_scatter("platform", planks)
@@ -294,7 +391,7 @@ func _make_spikes(cx: int, cy: int) -> void:
 		mesh.material = mat
 		cone.mesh = mesh
 		cone.position = Vector3(cx + 0.2 + i * 0.3, cy + 0.275, -0.1)
-		add_child(cone)
+		_world.add_child(cone)
 
 
 func _make_walker() -> Node3D:
@@ -331,7 +428,7 @@ func _make_walker() -> Node3D:
 		pupil.mesh = pupil_mesh
 		pupil.position = Vector3(side * 0.17, 0.5, 0.43)
 		root.add_child(pupil)
-	add_child(root)
+	_world.add_child(root)
 	return root
 
 
@@ -341,6 +438,7 @@ func _build_pip() -> void:
 	add_child(_live)
 	_rig = Node3D.new()
 	add_child(_rig)
+	_rig.visible = false
 	_sprite = Sprite3D.new()
 	_sprite.texture = _live.viewport.get_texture()
 	_sprite.shaded = false
@@ -351,67 +449,131 @@ func _build_pip() -> void:
 
 
 func _build_hud() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	_label = Label.new()
-	_label.position = Vector2(40, 28)
-	_label.add_theme_font_size_override("font_size", 44)
-	_label.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.15))
-	_label.add_theme_constant_override("outline_size", 10)
-	layer.add_child(_label)
-	_big = Label.new()
-	_big.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hud = CanvasLayer.new()
+	add_child(_hud)
+	_label = _make_label(44, 12)
+	_label.position = Vector2(48, 30)
+	_hud.add_child(_label)
+	var gas_label := _make_label(44, 12)
+	gas_label.text = "Gas"
+	gas_label.position = Vector2(1500, 30)
+	_hud.add_child(gas_label)
+	var back := ColorRect.new()
+	back.color = Color(INK, 0.8)
+	back.position = Vector2(1600, 42)
+	back.size = Vector2(272, 36)
+	_hud.add_child(back)
+	_gas_fill = ColorRect.new()
+	_gas_fill.position = Vector2(1606, 48)
+	_gas_fill.size = Vector2(260, 24)
+	_hud.add_child(_gas_fill)
+	_help = _make_label(36, 12)
+	_help.position = Vector2(0, 940)
+	_help.size = Vector2(1920, 50)
+	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud.add_child(_help)
+	_card = Panel.new()
+	_card.position = Vector2(460, 300)
+	_card.size = Vector2(1000, 420)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(INK, 0.8)
+	box.set_corner_radius_all(36)
+	_card.add_theme_stylebox_override("panel", box)
+	_hud.add_child(_card)
+	_big = _make_label(72, 16)
+	_big.position = Vector2(0, 335)
+	_big.size = Vector2(1920, 100)
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_big.add_theme_font_size_override("font_size", 84)
-	_big.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.15))
-	_big.add_theme_constant_override("outline_size", 16)
-	layer.add_child(_big)
-	var help := Label.new()
-	help.text = "Run: stick or arrows    Jump: A or Space (hold for higher)    Fart: X or Q (kills walkers behind you, costs gas; one more jump in the air)"
-	help.position = Vector2(40, 1010)
-	help.add_theme_font_size_override("font_size", 30)
-	help.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.15))
-	help.add_theme_constant_override("outline_size", 8)
-	layer.add_child(help)
+	_hud.add_child(_big)
+	_hint = _make_label(40, 12)
+	_hint.position = Vector2(0, 455)
+	_hint.size = Vector2(1920, 250)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud.add_child(_hint)
+	_hud.visible = false
+
+
+func _make_label(font_size: int, outline: int) -> Label:
+	var label := Label.new()
+	UIStyle.menu_font_on(label)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_outline_color", INK)
+	label.add_theme_constant_override("outline_size", outline)
+	return label
 
 
 func _refresh_hud() -> void:
-	var title := str(level.meta.get("title", "Level"))
-	_label.text = "%s      Coins %d / %d      Gas %d      %.1f s" % [title, coins, coins_total, roundi(gas.gas), time_played]
+	_label.text = "Coins %d / %d      %s" % [coins, coins_total, _clock(time_played)] if coins_total > 0 else _clock(time_played)
+	_gas_fill.size.x = 260.0 * gas.share()
+	var colour := GAS_GREEN if gas.can_afford(FART_COST) else GAS_GREEN.darkened(0.45)
+	_gas_fill.color = colour.lerp(Color(1.0, 0.35, 0.25), _gas_flash)
+	_help.modulate.a = clampf(HELP_SECONDS - time_played, 0.0, 1.0) if tumbles == 0 else 0.0
+
+
+## The words that change with the state or the pad: the win card, the "Oops!" and the controls line.
+func _refresh_card() -> void:
+	_help.text = "Run: %s     Jump: %s (hold for higher)     Fart: %s" % [_run_name(), _key(&"talk"), _key(&"fart")]
+	_card.visible = state == State.WON
+	_big.text = ""
+	_hint.text = ""
+	if state == State.DEAD:
+		_big.text = "Oops!"
+	elif state == State.WON:
+		_big.text = "Made it!"
+		var lines: Array[String] = [_clock(time_played)]
+		if coins_total > 0:
+			lines[0] += "     %d of %d coins" % [coins, coins_total]
+		lines.append("Not one tumble!" if tumbles == 0 else "1 tumble" if tumbles == 1 else "%d tumbles" % tumbles)
+		lines[1] += "     Best: %s" % _clock(_best_of(level.meta))
+		lines.append("")
+		lines.append("%s: next level     %s: pick a level" % [_key(&"talk"), "B" if _pad else "Esc"])
+		_hint.text = "\n".join(lines)
+
+
+## The button or key for an action, as the player has it set. Space is the easiest of talk's keys to find.
+func _key(action: StringName) -> String:
+	var names := GameSettings.binding_name(action, _pad).split(" / ")
+	return "Space" if names.has("Space") else names[0]
+
+
+func _run_name() -> String:
+	return "stick or D-pad" if _pad else "arrow keys"
+
+
+func _clock(seconds: float) -> String:
+	return "%d:%04.1f" % [int(seconds) / 60, fmod(seconds, 60.0)]
+
+
+## The best time for a level in seconds, 0 if it hasn't been finished.
+func _best_of(meta: Dictionary) -> float:
+	return float(GameState.get_flag(BEST_FLAG + str(meta.get("id", "")), 0)) / 10.0
 
 
 # --- play ------------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if _picker != null:
-		_step_picker()
-		return
-	if level == null:
-		return
-	if _restarting:
-		return
 	delta = minf(delta, 1.0 / 30.0)
 	_state_time += delta
-	gas.tick(delta)
-	_invulnerable = maxf(_invulnerable - delta, 0.0)
-	if Input.is_action_just_pressed("cancel") and show_picker and not autopilot:
-		chosen_level = ""
-		_restart()
+	if _watch_cancel(delta):
+		_cancel_tapped()
+	if state == State.PICKING:
+		_read_stick()
+	if level == null or state == State.PICKING or state == State.LEAVING:
 		return
+	if not Input.is_action_pressed(&"talk"):
+		_talk_fresh = true
+	gas.tick(delta)
+	_gas_flash = maxf(_gas_flash - delta * 3.0, 0.0)
+	_invulnerable = maxf(_invulnerable - delta, 0.0)
 	match state:
 		State.PLAYING:
 			time_played += delta
 			step(delta, _read_input(delta))
 		State.DEAD:
-			if _state_time > 0.9:
-				_restart()
-				return
+			if _state_time > TUMBLE:
+				_put_back()
 		State.WON:
-			if _state_time > 1.0 and Input.is_action_just_pressed("talk"):
-				chosen_level = ""   # back to the picker
-				_restart()
-				return
+			_move(delta, {"dir": 0.0, "jump_pressed": false, "jump_held": false, "fart_pressed": false})
 	_step_walkers(delta, state == State.PLAYING)
 	_step_clouds(delta)
 	_animate(delta)
@@ -419,27 +581,89 @@ func _physics_process(delta: float) -> void:
 	_refresh_hud()
 
 
+## Prompts follow whatever the player last touched.
+func _input(event: InputEvent) -> void:
+	var pad := _pad
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		pad = true
+	elif event is InputEventKey:
+		pad = false
+	if pad != _pad:
+		_pad = pad
+		_refresh_card()
+		if _picker != null:
+			_refresh_picker()
+
+
+## The cards and the level list. Running and jumping are read every tick, in _read_input.
+func _unhandled_input(event: InputEvent) -> void:
+	# The stick is read in _read_stick: it sends an event for every wobble, and each would count as another push.
+	if event is InputEventJoypadMotion or ScreenChanger.busy:
+		return
+	if state == State.PICKING:
+		if event.is_action_pressed("move_down", true):
+			_move_picker(1)
+		elif event.is_action_pressed("move_up", true):
+			_move_picker(-1)
+		elif event.is_action_pressed("talk"):
+			_pick()
+		elif event.is_action_pressed("fart") and _can_carry_on():
+			MenuSound.play(MenuSound.Kind.PICK)
+			play_level(level_path)
+	elif state == State.DEAD and _state_time > TUMBLE_MIN and event.is_action_pressed("talk"):
+		_put_back()
+	elif state == State.WON and _state_time > 0.6 and event.is_action_pressed("talk"):
+		_next_level()
+
+
+## True on the tick ui_cancel is let go after a tap. A hold belongs to MinigameLink, which leaves.
+func _watch_cancel(delta: float) -> bool:
+	if Input.is_action_pressed(&"ui_cancel"):
+		_cancel_held = maxf(_cancel_held, 0.0) + delta
+		return false
+	var tapped := _cancel_held >= 0.0 and _cancel_held < 0.4
+	_cancel_held = -1.0
+	return tapped and not ScreenChanger.busy
+
+
+func _cancel_tapped() -> void:
+	match state:
+		State.PICKING:
+			if MinigameLink.active():
+				state = State.LEAVING
+				MinigameLink.leave()
+		State.PLAYING, State.DEAD:
+			MenuSound.play(MenuSound.Kind.BACK)
+			_paused_level = level_path
+			_open_picker()
+		State.WON:
+			MenuSound.play(MenuSound.Kind.BACK)
+			_open_picker()
+
+
 func _read_input(delta: float) -> Dictionary:
 	if input_override.is_valid():
 		return input_override.call()
 	if autopilot:
 		return _bot(delta)
+	if ScreenChanger.busy:
+		return {"dir": 0.0, "jump_pressed": false, "jump_held": false, "fart_pressed": false}
 	return {
 		"dir": Input.get_axis("move_left", "move_right"),
-		"jump_pressed": Input.is_action_just_pressed("talk"),
+		"jump_pressed": _talk_fresh and Input.is_action_just_pressed("talk"),
 		"jump_held": Input.is_action_pressed("talk"),
 		"fart_pressed": Input.is_action_just_pressed("fart"),
 	}
 
 
-# --- level picker ------------------------------------------------------------------------------------------
+# --- level list ------------------------------------------------------------------------------------------
 
-func _open_picker() -> void:
+func _find_levels() -> void:
 	for file in DirAccess.get_files_at(LEVEL_DIR):
 		if file.ends_with(".json"):
 			var loaded := PlatformerLevel.load_file(LEVEL_DIR + file)
 			if loaded != null:
-				_picker_levels.append({"path": LEVEL_DIR + file, "meta": loaded.meta, "size": Vector2i(loaded.width, loaded.height)})
+				_picker_levels.append({"path": LEVEL_DIR + file, "meta": loaded.meta})
 	# Our own level first, then the rest by title.
 	_picker_levels.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ao: bool = a["meta"].get("converted_by", "") == ""
@@ -447,91 +671,140 @@ func _open_picker() -> void:
 		if ao != bo:
 			return ao
 		return str(a["meta"].get("title", "")) < str(b["meta"].get("title", "")))
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.62, 0.78, 0.86)
-	var world_env := WorldEnvironment.new()
-	world_env.environment = env
-	add_child(world_env)
-	var cam := Camera3D.new()
-	add_child(cam)
-	cam.current = true
-	_picker = CanvasLayer.new()
-	add_child(_picker)
-	var back := TextureRect.new()
-	back.texture = BACKDROP
-	back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_picker.add_child(back)
-	var shade := ColorRect.new()
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.05, 0.08, 0.1, 0.62)
-	_picker.add_child(shade)
-	var head := _picker_label("Pick a level", 72, Vector2(120, 50))
-	_picker.add_child(head)
-	var shown := mini(_picker_levels.size(), 12)
-	for i in shown:
-		var label := _picker_label("", 44, Vector2(160, 170 + i * 62))
-		_picker.add_child(label)
-		_picker_labels.append(label)
-	_picker_info = _picker_label("", 32, Vector2(120, 960))
-	_picker.add_child(_picker_info)
+
+
+func _open_picker() -> void:
+	state = State.PICKING
+	_hud.visible = false
+	_rig.visible = level != null
+	_stick_ready = false
+	if _picker == null:
+		_build_picker()
+	for i in _picker_levels.size():
+		if level != null and _picker_levels[i]["path"] == level_path:
+			_picker_index = i
+	_picker.visible = true
 	_refresh_picker()
 
 
-func _picker_label(text: String, size: int, at: Vector2) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.position = at
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1))
-	label.add_theme_constant_override("outline_size", 10)
-	return label
+func _build_picker() -> void:
+	_picker = CanvasLayer.new()
+	add_child(_picker)
+	var shade := ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(INK, 0.68)
+	_picker.add_child(shade)
+	var head := _make_label(76, 16)
+	head.text = "Pip's platformer"
+	head.position = Vector2(120, 48)
+	_picker.add_child(head)
+	for i in mini(_picker_levels.size(), 11):
+		var label := _make_label(42, 10)
+		label.position = Vector2(120, 190 + i * 64)
+		_picker.add_child(label)
+		_picker_labels.append(label)
+	var how := _make_label(40, 10)
+	how.text = "Run and jump to the flag.\nJump on walkers. Keep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!"
+	how.position = Vector2(1130, 190)
+	_picker.add_child(how)
+	_picker_keys = _make_label(40, 10)
+	_picker_keys.modulate = GOLD
+	_picker_keys.position = Vector2(1130, 600)
+	_picker.add_child(_picker_keys)
+	_picker_info = _make_label(30, 8)
+	_picker_info.position = Vector2(1130, 852)
+	_picker.add_child(_picker_info)
+
+
+## Whether the level the cursor is on is the one he left half way.
+func _can_carry_on() -> bool:
+	return _paused_level != "" and _picker_levels[_picker_index]["path"] == _paused_level
 
 
 func _refresh_picker() -> void:
+	if _picker_levels.is_empty():
+		return
 	var first := clampi(_picker_index - _picker_labels.size() / 2, 0, maxi(_picker_levels.size() - _picker_labels.size(), 0))
 	for i in _picker_labels.size():
 		var idx := first + i
-		var label := _picker_labels[i]
-		if idx >= _picker_levels.size():
-			label.text = ""
-			continue
 		var meta: Dictionary = _picker_levels[idx]["meta"]
-		label.text = ("> " if idx == _picker_index else "   ") + str(meta.get("title", "?"))
-		label.modulate = Color(1.0, 0.9, 0.45) if idx == _picker_index else Color(0.92, 0.95, 1.0)
-	var chosen: Dictionary = _picker_levels[_picker_index]["meta"] if not _picker_levels.is_empty() else {}
-	var size: Vector2i = _picker_levels[_picker_index]["size"] if not _picker_levels.is_empty() else Vector2i.ZERO
-	_picker_info.text = "by %s   [%s]   %d x %d cells      Up and down choose, Jump (A or Space) plays" % [
-			chosen.get("author", "?"), chosen.get("licence", "?"), size.x, size.y]
+		var best := _best_of(meta)
+		_picker_labels[i].text = ("> " if idx == _picker_index else "   ") + str(meta.get("title", "?")) + (
+				"   (%s)" % _clock(best) if best > 0.0 else "")
+		_picker_labels[i].modulate = GOLD if idx == _picker_index else (Color(0.72, 0.92, 0.7) if best > 0.0 else Color(0.92, 0.95, 1.0))
+	var chosen: Dictionary = _picker_levels[_picker_index]["meta"]
+	_picker_info.text = "Level by %s" % chosen.get("author", "?")
+	var lines: Array[String] = ["Run: %s" % _run_name(), "Jump: %s (hold for higher)" % _key(&"talk"), "Fart: %s" % _key(&"fart"), ""]
+	lines[3] = "%s: %s" % [_key(&"talk"), "carry on" if _can_carry_on() else "play"]
+	if _can_carry_on():
+		lines[3] += "     %s: start again" % _key(&"fart")
+	if MinigameLink.active():
+		lines[3] += "     %s: leave" % ("B" if _pad else "Esc")
+	_picker_keys.text = "\n".join(lines)
 
 
-func _step_picker() -> void:
-	if _restarting or _picker_levels.is_empty():
+func _move_picker(by: int) -> void:
+	_stick_ready = false   # _read_stick sees this press too
+	if _picker_levels.is_empty():
 		return
-	var move := 0
-	if Input.is_action_just_pressed("move_down"):
-		move = 1
-	elif Input.is_action_just_pressed("move_up"):
-		move = -1
-	if move != 0:
-		_picker_index = posmod(_picker_index + move, _picker_levels.size())
-		_refresh_picker()
-	if Input.is_action_just_pressed("talk"):
-		chosen_level = _picker_levels[_picker_index]["path"]
-		_restart()
+	_picker_index = posmod(_picker_index + by, _picker_levels.size())
+	MenuSound.play(MenuSound.Kind.MOVE)
+	_refresh_picker()
 
 
-## Reloads the scene. The rest of this tick must not run: the old scene leaves the tree at once and its viewport
-## is gone (this was the crash when Pip was hurt or died).
-func _restart() -> void:
-	_restarting = true
-	get_tree().reload_current_scene()
+## One push of the stick is one step in the list.
+func _read_stick() -> void:
+	var v := Input.get_axis(&"move_up", &"move_down")
+	if absf(v) < STICK_OFF:
+		_stick_ready = true
+	elif _stick_ready and absf(v) > STICK_ON and not ScreenChanger.busy:
+		_move_picker(1 if v > 0.0 else -1)
+
+
+func _pick() -> void:
+	if _picker_levels.is_empty():
+		return
+	MenuSound.play(MenuSound.Kind.PICK)
+	if not _can_carry_on():
+		play_level(_picker_levels[_picker_index]["path"])
+		return
+	_paused_level = ""
+	_picker.visible = false
+	_hud.visible = true
+	if death_reason != "":
+		_put_back()   # he was mid-tumble
+	else:
+		state = State.PLAYING
+		_talk_fresh = false
+
+
+## On to the next level not finished yet, or the list when there are none left.
+func _next_level() -> void:
+	for i in range(1, _picker_levels.size()):
+		var next: Dictionary = _picker_levels[(_index_of(level_path) + i) % _picker_levels.size()]
+		if _best_of(next["meta"]) <= 0.0:
+			play_level(next["path"])
+			return
+	_open_picker()
+
+
+func _index_of(path: String) -> int:
+	for i in _picker_levels.size():
+		if _picker_levels[i]["path"] == path:
+			return i
+	return 0
 
 
 ## One tick of Pip. Public so probes can drive it with fixed steps.
 func step(delta: float, input: Dictionary) -> void:
+	_move(delta, input)
+	if pos.y < KILL_Y:
+		_die("fall")
+		return
+	_touch_things()
+
+
+func _move(delta: float, input: Dictionary) -> void:
 	var dir: float = input["dir"]
 	var jump_pressed: bool = input["jump_pressed"]
 	var jump_held: bool = input["jump_held"]
@@ -586,11 +859,6 @@ func step(delta: float, input: Dictionary) -> void:
 		if not _was_grounded and fall_speed < -9.0:
 			_rig.scale = Vector3(1.25, 0.78, 1.0)
 			_play("land")
-
-	if pos.y < KILL_Y:
-		_die("fall")
-		return
-	_touch_things()
 
 
 func _box_hits_solid(left: float, right: float, bottom: float, top: float) -> bool:
@@ -653,14 +921,15 @@ func _touch_things() -> void:
 			_coin_nodes.erase(cell)
 			coins += 1
 			_play("coin")
+	for checkpoint in _checkpoints:
+		if not checkpoint["reached"] and pos.x >= checkpoint["cell"].x:
+			_reach(checkpoint)
 	for cell in _spikes:
 		if _overlaps(Rect2(cell.x + 0.2, cell.y, 0.6, 0.45)):
 			_die("spikes")
 			return
 	if _goal.x >= 0 and _overlaps(Rect2(_goal.x + 0.2, _goal.y, 0.6, 1.8)):
-		state = State.WON
-		_state_time = 0.0
-		_big.text = "Made it!\n%d / %d coins   %.1f s" % [coins, coins_total, time_played]
+		_win()
 		return
 	for walker in _walkers:
 		if not walker["alive"]:
@@ -670,14 +939,50 @@ func _touch_things() -> void:
 			# A stomp is coming down onto it: his feet were above its middle a moment ago.
 			if vel.y <= 0.0 and _prev_y >= wpos.y + 0.4:
 				walker["alive"] = false
-				(walker["node"] as Node3D).scale = Vector3(1.2, 0.2, 1.2)
+				_flatten(walker["node"])
 				vel.y = STOMP_SPEED
 				_invulnerable = 0.25
 				_air_fart = true
-				_play("land")
+				_play("land", 1.3)
+				Feel.vibrate(0.3, 0.3, 0.08)
 			elif _invulnerable <= 0.0:
 				_die("walker")
 				return
+
+
+func _flatten(node: Node3D) -> void:
+	node.scale = Vector3(1.2, 0.2, 1.2)
+	var tween := node.create_tween()
+	tween.tween_interval(0.35)
+	tween.tween_property(node, "scale", Vector3(1.4, 0.01, 1.4), 0.15)
+	tween.tween_callback(node.hide)
+
+
+## A checkpoint's flag swings round to face him, and he comes back here from now on.
+func _reach(checkpoint: Dictionary) -> void:
+	checkpoint["reached"] = true
+	var cell: Vector2i = checkpoint["cell"]
+	_respawn = Vector2(cell.x + 0.5, cell.y)
+	_play("coin", 0.7)
+	var pole := checkpoint["node"] as Node3D
+	var tween := pole.create_tween()
+	tween.tween_property(pole, "rotation:y", TAU + FLAG_OUT, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _win() -> void:
+	state = State.WON
+	_state_time = 0.0
+	var tenths := maxi(1, roundi(time_played * 10.0))
+	var best := roundi(_best_of(level.meta) * 10.0)
+	if best == 0 or tenths < best:
+		GameState.set_flag(BEST_FLAG + str(level.meta.get("id", "")), tenths)
+	GameState.set_flag(DONE_FLAG)
+	Feel.rumble(&"heavy")
+	var tween := create_tween()
+	for pitch: float in [1.0, 1.25, 1.5, 2.0]:
+		tween.tween_callback(_play.bind("coin", pitch))
+		tween.tween_interval(0.13)
+	_refresh_card()
 
 
 ## A green puff behind Pip that kills any walker inside its box.
@@ -699,7 +1004,7 @@ func _release_cloud() -> void:
 		puff.position = Vector3(-facing * (0.1 + i * 0.28), 0.5 + (i % 2) * 0.35, 0.25 + (i % 3) * 0.1)
 		root.add_child(puff)
 	root.position = Vector3(pos.x, pos.y, 0.0)
-	add_child(root)
+	_world.add_child(root)
 	_clouds.append({"node": root, "rect": rect, "age": 0.0, "mat": mat, "from": pos.x})
 	for walker in _walkers:
 		if walker["alive"] and rect.has_point(Vector2(walker["pos"].x, walker["pos"].y + 0.4)):
@@ -735,10 +1040,12 @@ func _die(why: String) -> void:
 	if state != State.PLAYING:
 		return
 	death_reason = why
+	tumbles += 1
 	state = State.DEAD
 	_state_time = 0.0
-	_big.text = "Oops!"
 	_play("fall")
+	Feel.rumble(&"hit")
+	_refresh_card()
 
 
 func _step_walkers(delta: float, active: bool) -> void:
@@ -750,7 +1057,7 @@ func _step_walkers(delta: float, active: bool) -> void:
 			continue
 		var wpos: Vector2 = walker["pos"]
 		var dir: float = walker["dir"]
-		var nx := wpos.x + dir * WALKER_SPEED * delta
+		var nx := wpos.x + dir * WALKER_SPEED * (EASY_WALKERS if MinigameAssist.easy() else 1.0) * delta
 		var ahead := floori(nx + dir * 0.4)
 		var row := floori(wpos.y + 0.1)
 		var blocked := level.is_solid(ahead, row)
@@ -775,9 +1082,16 @@ func _animate(delta: float) -> void:
 			pace = clampf(absf(vel.x) / RUN_SPEED, 0.5, 1.2)
 	_live.step(Vector2(facing, 0.0), gait, pace, delta)
 	_rig.position = Vector3(pos.x, pos.y, 0.15)
+	_rig.visible = state != State.PLAYING or _invulnerable < 0.3 or tumbles == 0 or fmod(_state_time, 0.2) < 0.13
+	if state == State.DEAD:
+		# Up, over and off the bottom of the screen.
+		_rig.position += Vector3(0.0, 11.0 * _state_time - 22.0 * _state_time * _state_time, 0.6)
+		_rig.rotation.z = -facing * _state_time * 5.0
+	elif state == State.WON and grounded:
+		_rig.position.y += absf(sin(_state_time * 7.0)) * 0.55
 	_rig.scale = _rig.scale.lerp(Vector3.ONE, minf(delta * 12.0, 1.0))
 	if _flag != null:
-		_flag.rotation.y = sin(_state_time * 2.0) * 0.15
+		_flag.rotation.y = FLAG_OUT + sin(_state_time * 2.0) * 0.25
 	for coin: Node3D in _coin_nodes.values():
 		coin.rotation.y += delta * 3.0
 
@@ -800,12 +1114,19 @@ func _place_camera(delta: float) -> void:
 	y = clampf(y, half_h - 0.8, maxf(level.height - half_h, half_h - 0.8))
 	_camera.position = Vector3(x, y, CAM_DISTANCE)
 	_camera.look_at(Vector3(x, y - 1.0, 0.0), Vector3.UP)
-	_backdrop.position = Vector3(x * 0.5 + 20.0, y * 0.8, -60.0)
+	# The painting slides from one end to the other over the level, so it never runs out.
+	var share := 0.5
+	if level.width > half_w * 2.0:
+		share = (x - half_w) / (level.width - half_w * 2.0)
+	var far := (CAM_DISTANCE + 60.0) / CAM_DISTANCE
+	var room := maxf(_backdrop.texture.get_width() * _backdrop.pixel_size * 0.5 - half_w * far, 0.0)
+	_backdrop.position = Vector3(x + lerpf(room, -room, share) * 0.8, y - 4.0, -60.0)
 
 
-func _play(sound: String) -> void:
+func _play(sound: String, pitch := 1.0) -> void:
 	var player := _sounds.get(sound) as AudioStreamPlayer
 	if player:
+		player.pitch_scale = pitch
 		player.play()
 
 

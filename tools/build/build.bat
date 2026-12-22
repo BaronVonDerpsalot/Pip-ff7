@@ -15,6 +15,7 @@ if not exist "..\builds\windows-gift" mkdir "..\builds\windows-gift"
 
 echo. & echo === Regions from release.json ===
 python tools\build\set_regions.py || goto failed
+python tools\build\update.py stamp || goto failed
 echo. & echo === Importing ===
 "%GODOT%" --headless --path . --import || goto failed
 echo. & echo === Web build ===
@@ -26,6 +27,7 @@ echo. & echo === Christine's copy (no debug keys) ===
 if not exist "..\builds\web\site\index.pck" goto failed
 if not exist "..\builds\windows\Pip FF7.exe" goto failed
 if not exist "..\builds\windows-gift\Pip FF7.exe" goto failed
+python tools\build\update.py keep "..\builds\windows-gift\Pip FF7.exe" || goto failed
 echo. & echo === Is every file in it? ===
 python tools\build\check_build.py "..\builds\windows\Pip FF7.exe" --list || goto failed
 

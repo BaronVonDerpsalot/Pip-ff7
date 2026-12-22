@@ -10,6 +10,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | change the ending, the album or the credits roll, or hook the ending up | `ending.md` |
+| add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | make villagers walk, chat, queue, gather or follow a day | `npc-routines.md`, `npc-wander.md` |
@@ -32,6 +33,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | have a bot play the story through, or check a place can be walked to | `playthrough-bot.md` |
 | ask the user to record something, or use one of their recordings | `voice-studio.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
+| send Christine new content after she has the game | `updates.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
 | sound, stems, music | `music.md`, `stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |

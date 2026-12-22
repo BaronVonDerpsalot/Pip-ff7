@@ -63,6 +63,19 @@ func test_menu_opens_on_a_screen() -> void:
 	menu.close()
 	await frames(2)
 	check(not get_tree().paused, "closing the menu didn't unpause")
+	# A pad that comes unplugged while it is in use pauses; an idle one dropping off under a keyboard player doesn't.
+	if Input.get_connected_joypads().is_empty():
+		ButtonHints.on_pad = false
+		ButtonHints._known = true
+		Input.joy_connection_changed.emit(0, false)
+		check(not menu.is_open, "unplugging an unused pad paused the game")
+		ButtonHints.on_pad = true
+		Input.joy_connection_changed.emit(0, false)
+		await frames(2)
+		check(menu.is_open and get_tree().paused, "unplugging the pad in use didn't pause")
+		check(not ButtonHints.on_pad, "the pad's buttons are still named after it is gone")
+		menu.close()
+		await frames(2)
 	get_tree().current_scene = old
 	screen.queue_free()
 	await frames(2)
