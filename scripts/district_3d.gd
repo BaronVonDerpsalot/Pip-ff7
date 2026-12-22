@@ -4079,12 +4079,24 @@ func _talk_keys() -> String:
 
 func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = true
+	await _host_talks(sp["spot"])
 	if String((sp["spot"] as Dictionary).get("host", "")) == "place":
 		_play_in_place(sp["spot"])
 		return
 	var heading := _pip.rotation.y
 	await MinigameLink.start_game(get_tree(), sp["game"], scene_file_path, _pip.position, heading)
 	_starting = false
+
+
+## A host with a `talk` in spots.json ("conversation res://lines/file.txt") says what the game is before it starts, and
+## its shorter `again` every time after that.
+func _host_talks(spot: Dictionary) -> void:
+	var flag := "host_talked_" + String(spot.get("id", ""))
+	var spec := String(spot.get("again" if GameState.get_flag(flag) else "talk", ""))
+	if _story == null or spec == "":
+		return
+	await _story.say(spec)
+	GameState.set_flag(flag)
 
 
 ## Plays a spot's game where it stands (MinigamePlace). `_starting` and `_int_busy` hold the prompt, Pip and the talks.

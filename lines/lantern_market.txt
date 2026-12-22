@@ -81,3 +81,17 @@ Seller: The committee ordered flags in every colour, and the wind took half of t
 Mistle [happy, happy]: A whole breath, Pip. I counted. I'd never had one to count.
 (She dabs her eyes with the flannel, then says sorry to the flannel.)
 Mistle [neutral, neutral]: The festival's down past the market, round the pond. Tiptoe. I'm not crying. It's just damp out.
+
+# --- Stone skimming (LPR-18): the donkey on the jetty at Lantern Lake, before the game starts. Draft wording. ---
+
+== lm_skim_hello
+Donkey: Mind the third plank. It bites.
+Pip [happy]: Hoiiiiiii! What are you looking at?
+Donkey: The lake. It's flat. That's a rare thing in a lake, and I like to put stones across it.
+Donkey: Here's how. Two presses. The first is how hard you throw. The second is how steep.
+Donkey: Hard as you can, and nice and flat. Stop it in the green and the stone hops. Too steep and it goes plop.
+Pip: I like plop.
+Donkey: Everybody likes plop. Nobody gets remembered for it. Go on, there's a good flat one by your foot.
+
+== lm_skim_again
+Donkey: Back for another go? Throw it hard, and stop it in the green.

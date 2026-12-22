@@ -8,9 +8,11 @@ extends HBoxContainer
 const PICK := "pick"
 const BACK := "back"
 const SIDES := "sides"
-const KEYS := {PICK: "Enter", BACK: "Esc"}
-const PADS := {PICK: "A", BACK: "B"}
-const PAD_COLOURS := {PICK: Color(0.36, 0.78, 0.36), BACK: Color(0.9, 0.32, 0.28)}
+## The spare button (the `what_now` action, Y on both), for a menu that has a second thing to do.
+const EXTRA := "extra"
+const KEYS := {PICK: "Enter", BACK: "Esc", EXTRA: "Y"}
+const PADS := {PICK: "A", BACK: "B", EXTRA: "Y"}
+const PAD_COLOURS := {PICK: Color(0.36, 0.78, 0.36), BACK: Color(0.9, 0.32, 0.28), EXTRA: Color(0.93, 0.7, 0.16)}
 const FONT_SIZE := 34
 
 ## Whether the pad was the last thing touched. GameMenu, an autoload, passes every event to `note`.

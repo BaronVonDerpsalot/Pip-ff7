@@ -14,6 +14,8 @@ In the pause menu: **Camera**, **Album**, **Stats**. Left out of the Christmas b
 Check it: `godot --headless --path . res://tests/run_tests.tscn -- only=extras`, and for pictures of the real
 Wickwater, `tools/photo_probe/probe.gd` (the command is in its header).
 
+- **The camera in 3D** has two modes, swapped with `what_now` (Y): circling Pip, and free roam (LPR-37), held within `ROAM` metres
+  of him. Both keep `FLOOR` above `_ground_y`; free roam also keeps out of the district's house blockers.
 - **Add a stat:** a `const` in `PlayStats`, something that calls `add()` or a watcher for it, a row in
   `GameMenu._build_stats`. The watcher reads the scene from outside (`farts_let`, `_terrain`, `_pip`, `_score`,
   `_fart_t`), so renaming one of those silently stops a count; the test and probe catch it.

@@ -92,6 +92,11 @@ var _live: PipLive3D
 var _hud: Control
 var _label: Label
 var _big: Label
+var _ticker: AudioStreamPlayer
+var _notch := -1        # the last notch of the meter that clicked
+var _tick_power: AudioStreamWAV
+var _tick_angle: AudioStreamWAV
+var _chime: AudioStreamWAV
 
 
 func camera_mark() -> Dictionary:
@@ -106,6 +111,7 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	_best = int(GameState.get_flag(BEST_FLAG, 0))
 	_build_world()
 	_build_hud()
+	_build_meter_sounds()
 	_new_throw()
 
 
@@ -282,10 +288,56 @@ func _build_hud() -> void:
 	layer.add_child(_big)
 
 
+## The meters are heard as well as seen (LPR-18): the power climbs in soft woody knocks, higher the fuller it is, and the
+## angle clicks like a ratchet and rings while it is in the green.
+func _build_meter_sounds() -> void:
+	_ticker = AudioStreamPlayer.new()
+	_ticker.bus = GameSettings.bus("Effects")
+	_ticker.volume_db = -11.0
+	_ticker.max_polyphony = 3
+	add_child(_ticker)
+	_tick_power = _knock(330.0, 0.09, 0.25)
+	_tick_angle = _knock(1250.0, 0.035, 0.6)
+	_chime = _knock(1040.0, 0.16, 0.0)
+
+
+## A short struck note of `hz`: `grit` (0 to 1) mixes in an off-key overtone, for wood and metal.
+static func _knock(hz: float, length: float, grit: float) -> AudioStreamWAV:
+	const RATE := 22050
+	var data := PackedByteArray()
+	data.resize(int(RATE * length) * 2)
+	for n in data.size() >> 1:
+		var t := float(n) / RATE
+		var env := minf(1.0, t * 900.0) * exp(-t * 5.0 / length)
+		var v := sin(TAU * hz * t) + grit * sin(TAU * hz * 2.76 * t)
+		data.encode_s16(n * 2, int(clampf(v * env * 0.5, -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.data = data
+	return wav
+
+
+func _tick_meter() -> void:
+	var notch := int(_meter * (10.0 if _state == "power" else 16.0))
+	if notch == _notch:
+		return
+	_notch = notch
+	if _state == "power":
+		_ticker.stream = _tick_power
+		_ticker.pitch_scale = lerpf(0.75, 1.7, _meter)
+	else:
+		var green := absf(lerpf(min_angle, max_angle, _meter) - sweet_angle) <= 6.0
+		_ticker.stream = _chime if green else _tick_angle
+		_ticker.pitch_scale = 1.0
+	_ticker.play()
+
+
 func _new_throw() -> void:
 	_state = "power"
 	_meter_t = 0.0
 	_stone = null
+	_notch = -1
 	_stone_mesh.visible = true
 	_stone_mesh.position = IN_HAND
 	_stone_mesh.rotation = Vector3(0, 0, 0.15)
@@ -302,10 +354,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_power = _meter
 			_state = "angle"
 			_meter_t = 0.0
+			_notch = -1
+			Feel.vibrate(0.25, 0.0, 0.06)
 			_big.text = "...and the angle (green is best)"
 			_lean(-0.16, 0.25)
 		"angle":
 			_angle = lerpf(min_angle, max_angle, _meter)
+			Feel.vibrate(0.25, 0.0, 0.06)
 			_throw()
 		"done":
 			_new_throw()
@@ -347,6 +402,7 @@ func _process(delta: float) -> void:
 	if _state == "power" or _state == "angle":
 		_meter_t += delta * (power_speed if _state == "power" else angle_speed)
 		_meter = 1.0 - absf(fmod(_meter_t, 2.0) - 1.0)
+		_tick_meter()
 		_hud.queue_redraw()
 	elif _state == "flying":
 		if _windup > 0.0:
@@ -380,11 +436,14 @@ func _fly(delta: float) -> void:
 		_add_ring(p, 1.0)
 		_splash(at, 1.0)
 		_count(at, _stone.skips)
+		# a knock in the hands for every skip, lighter as the stone tires
+		Feel.vibrate(0.35, maxf(0.55 - 0.05 * _stone.skips, 0.15), 0.09)
 		_sound("skip_1" if _stone.skips % 2 == 1 else "skip_2", far, 0.9 + 0.07 * _stone.skips)
 		_update_label()
 	elif event == "plop":
 		_add_ring(p, 1.4)
 		_splash(at, 1.8)
+		Feel.vibrate(0.2, 0.7, 0.22)
 		_sound("plop", maxf(far, -12.0), _rng.randf_range(0.92, 1.05))
 		_finish()
 

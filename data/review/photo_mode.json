@@ -1,12 +1,13 @@
 {
 	"title": "Photo mode, album and stats",
 	"look": [
-		"Press Start or Tab: take a picture with Camera, then look at Album and Stats.",
-		"Are the controls easy and the captions funny?"
+		"Press Start or Tab and pick Camera, then Y for free roam. Try to push the camera through the floor or a house.",
+		"Does the free roam reach far enough?"
 	],
 	"pr": 433,
 	"card": "THE-270",
 	"added": "2026-12-22",
+	"rev": 2,
 	"order": 95,
 	"jump": {
 		"chapter": "wk_arrive",
