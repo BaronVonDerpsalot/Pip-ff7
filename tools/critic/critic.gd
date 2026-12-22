@@ -50,6 +50,7 @@ var _hold := {}
 var _last_event := 0.0
 var _playing := {}
 var _bark := ""
+var _chat := ""
 var _hint := ""
 var _scene := ""
 var _sound_t := 0.0
@@ -174,6 +175,11 @@ func _watch_world() -> void:
 	if text != "" and text != _bark:
 		_note("BARK", text, true)
 	_bark = text
+	var mate := d.get(&"_firefly") as FireflyCompanion
+	var chat := mate.chat._label.text if mate != null and mate.chat.talking() else ""
+	if chat != "" and chat != _chat:
+		_note("CHAT", chat, true)
+	_chat = chat
 	var h: String = d.get(&"_hint_label").text if d.get(&"_hint_label") != null else ""
 	if h != "" and h != _hint:
 		_note("HINT", h, true)
