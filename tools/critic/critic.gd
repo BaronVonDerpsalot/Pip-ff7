@@ -9,6 +9,10 @@ extends Node
 const STEP := 1.0 / 30.0
 const READ_CPS := 18.0      ## how fast the pretend player reads
 const READ_MIN := 1.2
+const WALK_SHOT := 10.0     ## seconds between stills on a walk
+const CELL := 0.5
+const LOOK := 14.0
+const GATE_GAP := 16.0
 const TITLE := "res://scenes/title_screen.tscn"
 const MARSH := ["m1_arrival_morning_01", "m1_sign_morning_01", "m1_lilypad_pool_morning_01", "m1_light_in_mist_morning_01"]
 ## What the main quest asks for, in order: [chapter, kind, id or x,z]. Kinds: go (walk to a trigger), talk, fart, crate.
@@ -510,65 +514,39 @@ func _enter_town() -> Node:
 	return _town()
 
 
-## Square-to-square route along the streets, as map points.
+## The streets from here to there, as the points where each meets a square's rim (as the playthrough bot does it).
 func _route(from: Vector2, to: Vector2) -> Array[Vector2]:
-	var layout: Dictionary = _town().get(&"layout")
-	var pts := {}
-	for sq: Dictionary in layout["squares"]:
-		pts[sq["id"]] = Vector2(sq["c"][0], sq["c"][1])
-	var links := {}
-	for st: Dictionary in layout["streets"]:
-		var ends: Array = []
+	var graph := AStar2D.new()
+	var at_square := {}  # square id -> the points on its rim
+	var gates: Array[int] = []
+	for st: Dictionary in _town().get(&"streets"):
+		var ends: Array[int] = []
 		for side: String in ["a", "b"]:
-			if st[side] is String:
-				ends.append(st[side])
-			else:   # an open end (a gate): the same point on the other district's street joins them
-				var v := Vector2(st[side][0], st[side][1])
-				var key := "gate %d,%d" % [roundi(v.x / 14.0), roundi(v.y / 14.0)]
-				for other: String in pts:
-					if other.begins_with("gate") and (pts[other] as Vector2).distance_to(v) < 16.0:
-						key = other
-				if not pts.has(key):
-					pts[key] = v
-				ends.append(key)
-		for pair: Array in [[ends[0], ends[1]], [ends[1], ends[0]]]:
-			if not links.has(pair[0]):
-				links[pair[0]] = []
-			links[pair[0]].append(pair[1])
-	var near := func(p: Vector2) -> String:
-		var b := ""
-		for k: String in links:
-			if b == "" or p.distance_to(pts[k]) < p.distance_to(pts[b]):
-				b = k
-		return b
-	var start: String = near.call(from)
-	var goal: String = near.call(to)
-	var dist := {start: 0.0}
-	var prev := {}
-	var open := [start]
-	while not open.is_empty():
-		open.sort_custom(func(x: String, y: String) -> bool: return dist[x] < dist[y])
-		var c: String = open.pop_front()
-		if c == goal:
-			break
-		for n: String in links.get(c, []):
-			var nd: float = dist[c] + (pts[c] as Vector2).distance_to(pts[n])
-			if nd < float(dist.get(n, INF)):
-				dist[n] = nd
-				prev[n] = c
-				if not open.has(n):
-					open.append(n)
-	if not dist.has(goal):
-		_note("ROUTE", "no street route from %s to %s" % [start, goal])
-	var out: Array[Vector2] = [to]
-	var k := goal
-	while prev.has(k):
-		out.push_front(pts[k])
-		k = prev[k]
+			var i := graph.get_point_count()
+			graph.add_point(i, st[side])
+			ends.append(i)
+			var sq: String = st[side + "_sq"]
+			if sq == "":
+				gates.append(i)
+				continue
+			for j: int in at_square.get(sq, []):
+				graph.connect_points(i, j)
+			at_square[sq] = at_square.get(sq, []) + [i]
+		graph.connect_points(ends[0], ends[1])
+	for i in gates:
+		for j in gates:
+			if i < j and graph.get_point_position(i).distance_to(graph.get_point_position(j)) < GATE_GAP:
+				graph.connect_points(i, j)
+	var path := graph.get_point_path(graph.get_closest_point(from), graph.get_closest_point(to))
+	if path.is_empty():
+		_note("ROUTE", "no street joins %s and %s" % [from, to])
+	var out: Array[Vector2] = []
+	out.assign(path)
+	out.append(to)
 	return out
 
 
-## Walks there at running pace with the stick, as a player who knows the way would. Stills every 10 s.
+## Walks there at running pace with the stick, as a player who knows the way would. Stills every `WALK_SHOT` s.
 ## `up_to` stops it as soon as Talk would reach that villager.
 func _walk_to(to: Vector2, reach: float, label: String, up_to := "") -> void:
 	var d := _town()
@@ -578,52 +556,106 @@ func _walk_to(to: Vector2, reach: float, label: String, up_to := "") -> void:
 	var from := _at()
 	var next := _t + 6.0
 	var far := 0.0
-	for wp in _route(from, to):
-		var stuck := 0.0
-		var side := 1.0
-		var last := _at()
-		var final := wp == to
-		var tries := 0
-		var give_up := _t + 30.0 + _at().distance_to(wp) / 1.0
-		while _at().distance_to(wp) > (reach if final else 5.0):
-			if up_to != "" and d.call(&"_story_npc_near") == up_to:
-				break
-			while d.get(&"_story").busy or DialogueBox.is_open(get_tree()):
-				_stick(Vector2.ZERO)
-				await get_tree().process_frame
-			var ids: Array[String] = []
-			for def: Dictionary in d.call(&"_defs"):
-				if float(d.call(&"_def_dist", def, _at())) < 12.0 and not (d.get(&"_chunks") as Dictionary).get(def["id"], {}).get("state", "") == "ready":
-					ids.append(def["id"])
-			if not ids.is_empty():
-				await _ready_here()
-			var want: Vector2 = (wp - _at()).normalized()
-			if stuck > 0.6:
-				want = want.rotated(side * 1.3)
-			else:
-				want = d.call(&"_steer", _at(), want)
-			_stick(want.rotated(float(d.get(&"_cam_yaw"))))
-			await get_tree().physics_frame
+	var route: Array[Vector2] = [to]
+	if from.distance_to(to) > 30.0:
+		route = _route(from, to)
+	var give_up := _t + 40.0 + from.distance_to(to) / 1.0
+	var leg := 0
+	var path: Array[Vector2] = []
+	var age := 0.0
+	var since := 0.0
+	var mark := from
+	var last := from
+	var stuck := 0
+	while _at().distance_to(to) > reach:
+		if up_to != "" and d.call(&"_story_npc_near") == up_to:
+			break
+		while d.get(&"_story").busy or DialogueBox.is_open(get_tree()):
+			_stick(Vector2.ZERO)
+			since = 0.0
 			await get_tree().process_frame
-			var now := _at()
-			far += now.distance_to(last)
-			stuck = stuck + STEP if now.distance_to(last) < 0.05 else maxf(stuck - STEP * 0.5, 0.0)
-			last = now
-			if stuck > 2.5:
-				stuck = 0.7
-				side = -side
-				tries += 1
-			if tries > 3 or _t > give_up:
-				_note("STUCK", "%s: at %.0f,%.0f wanting %.0f,%.0f; moved on by hand" % [label, now.x, now.y, wp.x, wp.y])
-				await shot("stuck")
-				d.get(&"_pip").position = Vector3(wp.x, d.call(&"_ground_y", wp.x, wp.y), wp.y)
-				await _ready_here()
-				break
-			if _t >= next:
-				next = _t + 10.0
-				await shot("walk")
+		var ids: Array[String] = []
+		for def: Dictionary in d.call(&"_defs"):
+			if float(d.call(&"_def_dist", def, _at())) < 12.0 and not (d.get(&"_chunks") as Dictionary).get(def["id"], {}).get("state", "") == "ready":
+				ids.append(def["id"])
+		if not ids.is_empty():
+			await _ready_here()
+		var here := _at()
+		while leg < route.size() - 1 and (here.distance_to(route[leg]) < 3.5 or here.distance_to(route[leg + 1]) < route[leg].distance_to(route[leg + 1])):
+			leg += 1
+			path.clear()
+		if here.distance_to(mark) > 1.0:
+			mark = here
+			since = 0.0
+		if path.is_empty() or age > 1.5:
+			path = _local_path(here, route[leg], LOOK * (1.0 + stuck))
+			age = 0.0
+			if path.is_empty():
+				path = [route[leg]]
+		while path.size() > 1 and here.distance_to(path[0]) < 0.45:
+			path.remove_at(0)
+		_stick((path[0] - here).normalized().rotated(float(d.get(&"_cam_yaw"))))
+		await get_tree().physics_frame
+		var now := _at()
+		far += now.distance_to(last)
+		last = now
+		age += 1.0 / 60.0
+		since += 1.0 / 60.0
+		if since > 2.5:
+			since = 0.0
+			stuck += 1
+			path.clear()
+		if stuck > 5 or _t > give_up:
+			_note("STUCK", "%s: at %.0f,%.0f wanting %.0f,%.0f; moved on by hand" % [label, now.x, now.y, to.x, to.y])
+			await shot("stuck")
+			d.get(&"_pip").position = Vector3(to.x, d.call(&"_ground_y", to.x, to.y), to.y)
+			await _ready_here()
+			break
+		if _t >= next:
+			next = _t + WALK_SHOT
+			await shot("walk")
 	_stick(Vector2.ZERO)
 	_note("WALK", "%s: %.0f m in %.0f s, running" % [label, far, _t - t0])
+
+
+## A path over the ground Pip can stand on, on a 0.5 m grid round him, towards `to` (or the nearest point he can get to).
+func _local_path(from: Vector2, to: Vector2, reach: float) -> Array[Vector2]:
+	var w := _town()
+	var n := int(reach / CELL)
+	var o := from - Vector2(n, n) * CELL
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, n * 2 + 1, n * 2 + 1)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for y in n * 2 + 1:
+		for x in n * 2 + 1:
+			if not w._walkable_ground(o + Vector2(x, y) * CELL):
+				grid.set_point_solid(Vector2i(x, y))
+	for b: Dictionary in w._active_blockers:
+		var c: Vector2 = b["c"]
+		var ext := float(b["r"]) if b.has("r") else Vector2(float(b["hx"]), float(b["hz"])).length()
+		if absf(c.x - from.x) > reach + ext or absf(c.y - from.y) > reach + ext:
+			continue
+		var lo := Vector2i(((c - Vector2(ext, ext) - o) / CELL).floor()).clamp(Vector2i.ZERO, grid.region.size - Vector2i.ONE)
+		var hi := Vector2i(((c + Vector2(ext, ext) - o) / CELL).ceil()).clamp(Vector2i.ZERO, grid.region.size - Vector2i.ONE)
+		for y in range(lo.y, hi.y + 1):
+			for x in range(lo.x, hi.x + 1):
+				var p := o + Vector2(x, y) * CELL
+				if b.has("r"):
+					if p.distance_to(c) < float(b["r"]) + 0.1:
+						grid.set_point_solid(Vector2i(x, y))
+				else:
+					var q := (p - c).rotated(deg_to_rad(float(b["yaw"])))
+					if absf(q.x) < float(b["hx"]) + 0.1 and absf(q.y) < float(b["hz"]) + 0.1:
+						grid.set_point_solid(Vector2i(x, y))
+	var me := Vector2i(n, n)
+	grid.set_point_solid(me, false)
+	var aim := to if from.distance_to(to) < reach - 1.0 else from + (to - from).normalized() * (reach - 1.0)
+	var cells := grid.get_id_path(me, Vector2i(((aim - o) / CELL).round()).clamp(Vector2i.ZERO, grid.region.size - Vector2i.ONE), true)
+	var out: Array[Vector2] = []
+	for i in range(1, cells.size()):
+		out.append(o + Vector2(cells[i]) * CELL)
+	return out
 
 
 func _idle_until_free() -> void:
@@ -637,7 +669,7 @@ func _idle_until_free() -> void:
 func _where_is(id: String) -> Vector2:
 	var d := _town()
 	var here: Vector3 = d.npc_position(id)
-	if here != Vector3.INF:
+	if absf(here.x) < 50000.0:   # further than that: put away until it's their turn
 		return Vector2(here.x, here.z)
 	var sq: String = (d.call(&"_story_squares") as Dictionary).get(id, "")
 	return (d.get(&"squares") as Dictionary)[sq]["c"] if sq != "" else Vector2.INF
@@ -689,7 +721,7 @@ func _wickwater() -> void:
 		while d.call(&"_story_npc_near") != id and tries < 5:   # they may be strolling, or indoors for a while
 			tries += 1
 			var at := _where_is(id)
-			if d.npc_position(id) == Vector3.INF:
+			if absf((d.npc_position(id) as Vector3).x) > 50000.0:
 				await wait(5.0)
 				continue
 			await _walk_to(at, 1.8, "up to " + id, id)
@@ -700,7 +732,7 @@ func _wickwater() -> void:
 		await shot("meet")
 		if step[1] == "talk":
 			await press("talk")
-			await wait(0.4)
+			await wait(1.0)   # they are greeted first
 			if not d.get(&"_story").busy:
 				_note("NO_ANSWER", "Talk beside %s did nothing" % id)
 		else:
