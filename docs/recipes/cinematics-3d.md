@@ -29,4 +29,3 @@ ffmpeg -framerate 1 -pattern_type glob -i '/tmp/s/*.jpg' -vf scale=384:-1,tile=5
 - (2026-12-21) A parade can't be timed against lines, because people read at their own pace. Put it where the shot needs it with `march to <metres>` under the cut.
 - (2026-12-21) Headless and still runs go faster than the music plays, so the beat clock ignores the music there (`free_beat`). A film with `--write-movie` keeps both together.
 - (2026-12-21) A named flier that hangs near Pip gets flown through by the camera on its way home. `uncast` it before `camera follow`.
-- (2026-12-21) `tests/test_prologue_marsh.gd` runs in real time: it fails with "two dialogue boxes are open at once" when probes run beside it. Run it on its own before believing it.
