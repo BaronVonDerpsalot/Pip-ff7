@@ -6,6 +6,10 @@ save folder (`user://bot_saves/`).
 
 `godot --headless --fixed-fps 60 --path . res://tools/playthrough_bot/bot.tscn -- --bot --from=wickwater`
 
+The Prologue without the fakeout, the same way, in half a minute: `--from=marsh`. The fakeout itself gets stuck headless:
+run `--from=prologue` under `xvfb-run -a godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 320x180`
+instead, and stop it once `the fakeout took` is printed (the 3D marsh is very slow to draw in software).
+
 Other flags are at the top of `bot.gd` (`--from=prologue`, `--chapter=<id>`, `--until=<chapter>`, `--side`). Read the
 `BOT ... FAIL` lines and the last line, `BOT RESULT`. It is slow (tens of minutes for all of Wickwater), so run it in the
 background, a chapter at a time.
@@ -13,3 +17,17 @@ background, a chapter at a time.
 - **A place the bot can't reach may be the bot.** Settle it with geometry first: `tests/test_ways_through.gd` does so for
   the painted screens.
 - The quicker check for saving alone is `tools/save_probe` (`recipes/saves.md`).
+
+## Playing the marsh badly on purpose (THE-241)
+`marsh_stress.gd`, run with `-- --bot --stress` (add `--case=<name>` for one, and run the cases side by side with a different
+`XDG_DATA_HOME` each): running for the way out, turning back at once, holding fart into a scene, the menu in the middle of
+one, loading halfway, every button at once, the credits from Options, and the marsh's minigames. A new painted screen with
+scenes on it gets a row in `MARSH`.
+
+- **Gotcha** (2026-12-22): "save and load keeps the run" failed at the lily pad pool with nothing wrong. A minigame's host stands
+  on a Prologue screen only after its scenes are over, so loading there brought in a frog Pip then "met". The bot now fails
+  only on something lost or changed, and prints each difference: what it was, what the save held and what loaded.
+- **Gotcha** (2026-12-22): headless runs go several times faster than the clock, so anything timed with `Time.get_ticks_msec`
+  (a minigame host ignores Talk for its first 0.6 s) looks broken. Give it real time with `OS.delay_msec`.
+- **Gotcha** (2026-12-22): in Wickwater the streets of two districts are joined only by their open ends lying close together.
+  A route made from streets with a square at both ends finds no way between districts, and the bot then walks blind.
