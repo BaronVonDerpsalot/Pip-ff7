@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Updater="*res://scripts/updater.gd"
 ScreenChanger="*res://scripts/screen_changer.gd"
 Weather="*res://scripts/weather.gd"
 PauseMenu="*res://scripts/ui/game_menu.gd"

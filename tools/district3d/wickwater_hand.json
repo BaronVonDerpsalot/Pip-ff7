@@ -214,12 +214,12 @@
 				"crowd_h1_light_watchers"
 			]
 		},
-		"Organ Courtyard:c1": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting caught on the pipes", "at": [4.0, -3.0], "story": "bunting_1"}]},
-		"Bandstand Green:e1": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting round the old willow", "at": [-3.5, 3.0], "story": "bunting_4"}]},
-		"Committee Hall:d3": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting at the top of the Nutkeep Tree", "at": [-2.2, 2.3], "story": "bunting_5"}]},
-		"Steam Baths:e1": {"place": [{"t": "marker", "kind": "quest", "text": "Bunting in the foot bath", "at": [-3.0, -3.0], "story": "bunting_6"}]},
-		"Committee Hall:d2": {"place": [{"t": "marker", "kind": "quest", "text": "String in the squirrel nest", "at": [-4.2, 0.8], "story": "band_string"}]},
-		"Bandstand Green:d1": {"place": [{"t": "marker", "kind": "quest", "text": "Drum skin on the drying frame", "at": [-3.0, 2.5], "story": "band_skin"}]},
+		"Organ Courtyard:c1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 30, "at": [4.0, -3.0], "story": "bunting_1"}]},
+		"Bandstand Green:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": -25, "at": [-3.5, 3.0], "story": "bunting_4"}]},
+		"Committee Hall:d3": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 2.6, "yaw": 10, "at": [-2.2, 2.3], "story": "bunting_5"}]},
+		"Steam Baths:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 40, "at": [-3.0, -3.0], "story": "bunting_6"}]},
+		"Committee Hall:d2": {"place": [{"t": "piece", "path": "props/band_string.glb", "w": 0.9, "h": 0.25, "y": 0.12, "yaw": 20, "at": [-4.2, 0.8], "story": "band_string"}]},
+		"Bandstand Green:d1": {"place": [{"t": "piece", "path": "props/drum_skin.glb", "w": 0, "h": 1.1, "y": 0.9, "yaw": 25, "at": [-3.0, 2.5], "story": "band_skin"}]},
 		"Steam Baths:c1": {"place": [{"t": "kit", "creature": "frog", "skin": "croaksworth", "hue": 0.0, "h": 1.0, "at": [3.0, -2.0], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_1"}]},
 		"Steam Baths:c2": {"place": [{"t": "kit", "creature": "squirrel", "skin": "twitch", "hue": 0.18, "h": 1.0, "at": [-2.5, 2.0], "yaw": 90, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_2"}]},
 		"Reed Row:c1": {
@@ -237,7 +237,7 @@
 					"block": 0.3,
 					"story": "tadpole_1"
 				},
-				{"t": "marker", "kind": "quest", "text": "Fat green reed", "at": [-3.5, -3.0], "story": "band_reed"}
+				{"t": "shape", "shape": "cyl", "size": [0.3, 0.3, 2.4], "col": "6fbf3c", "block": 0, "at": [-3.5, -3.0], "story": "band_reed"}
 			]
 		},
 		"Reed Row:c2": {
@@ -407,7 +407,7 @@
 					"block": 0.5,
 					"story": "post_runner_2"
 				},
-				{"t": "marker", "kind": "quest", "text": "Bunting on the washing line", "at": [-2.0, 4.0], "story": "bunting_3"}
+				{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 35, "at": [-2.0, 4.0], "story": "bunting_3"}
 			],
 			"crowd": [
 				"bark_washing_frog",
