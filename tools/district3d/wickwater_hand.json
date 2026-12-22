@@ -75,6 +75,9 @@
 			]
 		]
 	},
+	"gate_wind": {
+		"Organ Courtyard:i1|Bandstand Green:c": {"swings": [14, -15, 15, -11], "straight": [12, 40]}
+	},
 	"elev": {
 		"B": 2.4, "C": 1.2, "D": 1.6,
 		"OC.c1": 3.5, "OC.c2": 5.0, "OC.d1": 1.5, "OC.b1": 1.0, "OC.i1": 1.0,

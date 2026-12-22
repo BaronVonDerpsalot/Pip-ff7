@@ -22,8 +22,8 @@ uniform float lamp_gain = 1.0;
 uniform float emit = 0.0;
 // A scale for the pattern in metres (cobble size and so on), so patterns hold their size whatever the mesh's scale.
 uniform float pattern = 1.0;
-// THE-ground polish: a ground piece's outline for the edge blend. x is the shape (0 none, 1 disc, 2 strip), y the disc
-// radius or the strip's half width, w how wide the blend is in metres. The ground kinds then fray into the ground
+// THE-ground polish: a ground piece's outline for the edge blend. x is the shape (0 none, 1 disc, 2 strip, 3 a bent
+// strip whose UV.x is metres from its middle line), y the disc radius or the strip's half width, w how wide the blend is in metres. The ground kinds then fray into the ground
 // next to them (cobbles into dirt, dirt into grass) instead of ending on a hard line. Set by `_mat_shaped`.
 uniform vec4 shape = vec4(0.0);
 uniform float ground_detail = 1.0;   // 0 turns the pebbles, tufts, grime and tint patches off (before/after shots)
@@ -46,6 +46,9 @@ float vnoise(vec2 p) {
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	lpos = VERTEX;
+	if (shape.x > 2.5) {
+		lpos.z = UV.x;
+	}
 	lscale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 }
 
@@ -176,7 +179,11 @@ void fragment() {
 			c = pebbles(wpos.xz, c);
 			// dirt edges tuft into the grass around it
 			float w = edge_wear(wpos.xz);
-			c = mix(c, grass_at(wpos.xz), smoothstep(0.3, 0.75, w));
+			// a winding road's rim is cut away instead, so the field's own grass shows and no pale band runs along it
+			if (shape.x > 2.5 && smoothstep(0.3, 0.75, w) > 0.5) {
+				discard;
+			}
+			c = mix(c, grass_at(wpos.xz), smoothstep(0.3, 0.75, w) * (shape.x > 2.5 ? 0.0 : 1.0));
 			c *= 1.0 - 0.12 * w * (1.0 - smoothstep(0.0, 0.6, w));
 		}
 	} else if (kind == 4) {
