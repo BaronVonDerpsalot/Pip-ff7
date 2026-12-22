@@ -1675,11 +1675,10 @@ func _people_probe() -> void:
 	await _play_trigger(Vector2(0, 190))
 	_check(GameState.get_flag("murk_arrived") == true and QuestLog.is_active("murk_push"), "cinematics: the murk arrives and the quest starts")
 	_check(not GameState.get_flag("cutscene:murk_push") and not GameState.get_flag("wickwater_done"), "cinematics: the push waits for the villagers to wake")
-	for oid: String in ["organ_1", "organ_2", "organ_3"]:
-		_check(await _go_to_npc(oid, where.get(oid, "")), "cinematics: reached %s" % oid)
-		await _fart_through()
-		_check(GameState.get_npc_flag(oid, "woken") == true, "cinematics: %s wakes" % oid)
-	_check(QuestLog.is_step_done("murk_push", "wake"), "cinematics: all three are awake, the wake step is done")
+	_check(await _go_to_npc("organ_1", where.get("organ_1", "")), "cinematics: back at the ring")
+	await _murk_fight_through()
+	_check(VillagerTracker.woken_count("Organ") == 3, "cinematics: the murk fight is won and the ring is awake")
+	_check(QuestLog.is_step_done("murk_push", "wake"), "cinematics: the wake step is done")
 	# Pip is standing in the courtyard, so the finale starts by itself once the last villager wakes
 	var wt := 0.0
 	while not _story.busy and wt < 8.0 and not GameState.get_flag("cutscene:murk_push"):
@@ -1813,9 +1812,8 @@ func _chain_probe() -> void:
 	await _expect_link("wk_murk", "murk_push")
 	await _go_to_npc("toad_stomper", where["toad_stomper"])
 	await _play_trigger(Vector2(0, 190))
-	for id: String in ["organ_1", "organ_2", "organ_3"]:
-		await _go_to_npc(id, where[id])
-		await _fart_through()
+	await _go_to_npc("organ_1", where["organ_1"])
+	await _murk_fight_through()
 	await _play_trigger(Vector2(0, 190))
 	_check(GameState.get_flag("wickwater_done") == true, "the finale plays")
 	await _expect_link("wk_road", "road_down")
@@ -2070,6 +2068,56 @@ func _fart_through() -> void:
 			t += 0.25
 		elif _fart_t <= 0.0 and t > 1.75:
 			break
+
+
+## Plays the murk fight as a fair player would: runs round the pond (with the game's own steps, so people in the way count) to whoever
+## needs him most and lets one off, until the ring is won or `limit` seconds have gone. Returns the seconds it took.
+func _murk_fight_through(limit := 300.0) -> float:
+	const LANE := 9.5
+	var t := 0.0
+	while not murk_fight.fighting and t < 5.0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	t = 0.0
+	_auto = true
+	var pace := speed_scale
+	speed_scale = START_SPEED_SCALE   # the probes walk at half of it, and nobody wins at that
+	var stuck := 0.0
+	var who := -1
+	_pip.position = Vector3(Cinema3D.MURK_AT.x + LANE, 0.0, Cinema3D.MURK_AT.y + 2.5)
+	while murk_fight.fighting and t < limit:
+		var r := murk_fight.rules
+		var worst := INF
+		var me := Vector2(_pip.position.x, _pip.position.z) - Cinema3D.MURK_AT
+		for i in r.spots.size() if who < 0 else 0:   # he goes where he meant to, then looks again
+			var hunted := r.blobs.any(func(b: Dictionary) -> bool: return b["who"] == i)
+			var score := r.energy[i] - (0.4 if hunted else 0.0) + absf(angle_difference(me.angle(), r.spots[i].angle())) * 0.25
+			if score < worst:
+				worst = score
+				who = i
+		var off := angle_difference(me.angle(), r.spots[maxi(who, 0)].angle())
+		if _fart_t > 0.0:
+			who = -1
+			_auto_dir = Vector2.ZERO
+		elif me.distance_to(r.spots[who]) < MurkFightRules.REACH - 0.6 or r.won:
+			_auto_dir = Vector2.ZERO
+			if _fart_t <= 0.0 and not r.won:
+				let_fart()
+				who = -1
+		elif _fart_t <= 0.0:
+			var ahead := Vector2.from_angle(me.angle() + signf(off) * 0.3) * LANE
+			_auto_dir = ((ahead if absf(off) > 0.3 else r.spots[who]) - me).normalized()
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var now := Vector2(_pip.position.x, _pip.position.z) - Cinema3D.MURK_AT
+		stuck = stuck + get_physics_process_delta_time() if _auto_dir != Vector2.ZERO and now.distance_to(me) < 0.01 else 0.0
+		if stuck > 3.0:
+			_check(false, "murk fight: Pip is stuck at %s (game paused %s)" % [now, get_tree().paused])
+			break
+	_auto_dir = Vector2.ZERO
+	speed_scale = pace
+	print("PROBE murk fight: %.0f s, %d surges" % [t, murk_fight.rules.surges])
+	return t
 
 
 ## One click of Talk, then a quarter second.

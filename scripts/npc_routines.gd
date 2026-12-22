@@ -166,7 +166,7 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 		_rebuild_near()
 	var live: Array[Dictionary] = []
 	for s: Dictionary in _near:   # only those near Pip: the rest are looked at twice a second, in _bind
-		if is_instance_valid(s["node"]) and (s["pos"].distance_to(pip_xz) < active_r or s["phase"] == "chat"):
+		if is_instance_valid(s["node"]) and not s["n"].has("fled") and (s["pos"].distance_to(pip_xz) < active_r or s["phase"] == "chat"):
 			live.append(s)
 	if eff == 1 and live.size() > 4:
 		live.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].distance_to(pip_xz) < b["pos"].distance_to(pip_xz))
