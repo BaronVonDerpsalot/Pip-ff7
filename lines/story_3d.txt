@@ -195,23 +195,29 @@ sets: toad_said_no
 square: Reed Row, Reed Shallows
 name: A humming tadpole
 talk: wk_tadpole_found res://lines/wickwater.txt
-again: wk_tadpole_again res://lines/wickwater.txt
+here: !flag:tadpole_1_found
+follows: !flag:tadpoles_returned
+home: her_moistness_bulratha
 sets: tadpole_1_found
 on_set: tadpole_1_found | count:tadpoles_found
 
 == npc tadpole_2
 square: Reed Row, Hide-and-Seek Reeds
 name: A humming tadpole
-talk: wk_tadpole_found res://lines/wickwater.txt
-again: wk_tadpole_again res://lines/wickwater.txt
+talk: wk_tadpole_found_2 res://lines/wickwater.txt
+here: !flag:tadpole_2_found
+follows: !flag:tadpoles_returned
+home: her_moistness_bulratha
 sets: tadpole_2_found
 on_set: tadpole_2_found | count:tadpoles_found
 
 == npc tadpole_3
 square: Reed Row, Tadpole Pool
 name: A humming tadpole
-talk: wk_tadpole_found res://lines/wickwater.txt
-again: wk_tadpole_again res://lines/wickwater.txt
+talk: wk_tadpole_found_3 res://lines/wickwater.txt
+here: !flag:tadpole_3_found
+follows: !flag:tadpoles_returned
+home: her_moistness_bulratha
 sets: tadpole_3_found
 on_set: tadpole_3_found | count:tadpoles_found
 

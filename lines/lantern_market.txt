@@ -11,65 +11,69 @@ Stallholder: Hm. Count again, then.
 # "seller" borrows the villager voice (assets/voice/presets.json, "aliases").
 
 == lm_berries_ripe_ask
-# lm_berries_hello and the first half of lm_berries_ripe_ask from the plan, joined: one press hears the whole ask
-Seller: Bogberries! Sour as you like! Sourer than that!
-Pip [happy]: Hoiiiiiii! Can I have one?
-Seller: Taste one. Go on. That face means it's ripe.
-(Pip hasn't made a face yet. He makes one in advance, to be safe.)
-Seller: ...That's not a ripe face. That's a hopeful one. Honest, though.
-Seller: I can't tell if my berries are ripe. I've tasted too many. Have one, and tell me with your face.
+# Rewritten 22 Dec 2026 on the play notes (LPR-07): says who is who, what the trouble is and what to do, and assumes nothing
+Seller: Hello! You're new. Welcome to the Lantern Market. I'm the berry seller, and these are bogberries.
+Pip [happy]: Hoiiiiiii! What's a bogberry?
+Seller: A little fruit that grows in the bog. A ripe one is very, very sour. That's how people like them round here.
+Seller: Here's my trouble. I've tasted so many that my tongue's given up. I can't tell if today's are ripe, and the festival's tonight.
+Pip [worried]: Can I help?
+Seller: You can! Eat one for me, and I'll watch your face. If it goes sour, they're ripe.
+(Pip pulls a sour face straight away, to save time.)
+Seller: Lovely. But the berry goes in first. Come and talk to me when you're ready for it.
 
 == lm_berries_ripe_done
 # The choices only colour the moment: the seller's answer fits all three
-(Pip eats a berry. His face goes sour, then very sour, then somewhere past that.)
-Seller: Hold it there. What's that face saying?
+(Pip eats a bogberry. His face goes sour, then very sour, then somewhere past that.)
+Seller: Hold it there! What's that face saying?
 > "...Is that what ripe is?"
 > "Ow. Ow. Can I have another?"
 > "My ears have gone in."
-Seller: That's what ripe is. Thank you. I was worried they'd gone sweet.
+Seller: That's ripe! That's as ripe as they come. Now I can sell them. Thank you.
 (The seller presses a berry into Pip's hand.)
-Seller: Keep that. Don't say I gave it. They'll all want one.
+Seller: Have one to keep. Don't say I gave it to you, or they'll all want one.
 Pip [happy]: Firefly! You have to try the sour face!
 Firefly: ...Thank you, Pip. No.
 
 == lm_berries_again
-Seller: Cloudberry's the round one. The other cloudberry is a fib. Don't ask which.
+Seller: They're selling beautifully, thanks to your face. I've been doing an impression of it. It isn't as good.
 
 # --- Not a towel (THE-222): the cloth stall, then Mistle. Words from the same plan, "Quest 2"; brainstorm. ---
 
 == lm_cloth_flannel_ask
-# lm_cloth_hello and lm_cloth_flannel_ask from the plan, joined
-Seller: Bunting, flannels, festival sashes. No towels. I don't do towels.
-Pip [surprised]: Why not?
-Seller: One towel, and the Church split in two. Imagine what a set would do.
-Pip [happy]: I've got a set! Of fingers!
-Seller: ...Nobody asked. But yes.
-Seller: There's a fairy by the lamp post in the Dumpling Quarter whose wings never dry. It breaks my heart. I'd help her. If I did towels.
-Pip [worried]: You said no towels.
-Seller: I did. This is a small flannel for a small person. It is not a towel. It has never been near a towel.
+# Rewritten 22 Dec 2026 on the play notes (LPR-07): why towels are trouble, who Mistle is and where she stands, what to do
+Seller: Welcome, welcome! I sell cloth. Flags for the festival, sashes, flannels. Anything you like, except towels.
+Pip [surprised]: Why not towels?
+Seller: Lots of people here belong to the Church of the Damp. They believe it's good to be wet. Then somebody brought in a towel, and half of them liked it.
+Seller: That was years ago. The two halves still don't sit together.
+Pip [surprised]: Over ONE towel?
+Seller: Over one towel. So I don't sell them. But I'd like to help Mistle, and I can't be seen doing it. Would you?
+Seller: She's a tiny fairy, and she stands by the lamp post in the Dumpling Quarter. Her wings are always wet. They've never once been dry.
+(He looks both ways, and slides a small folded cloth across the counter.)
+Seller: Take her this, so she can dry them, then come back and tell me if it worked. It's a flannel. It is not a towel.
 Pip [happy]: I won't tell anyone! What's a flannel?
 Seller: A towel that's lying about it.
 
 == lm_cloth_flannel_waiting
-Seller: The lamp post, in the Dumpling Quarter. Small person. Damp wings.
+Seller: Mistle's by the lamp post in the Dumpling Quarter. Tiny fairy, wet wings, looks worried. Give her the flannel, then come back and tell me how it went.
 Seller: And if anyone asks what you're carrying, it's a flannel.
 
 == lm_cloth_flannel_mistle
-(Pip holds the flannel out. Mistle's glow goes on, off, on.)
+(Pip holds out the flannel. Mistle's glow goes on, off, on.)
 Mistle [worried, scared]: Is that... is that a towel?
-Pip [happy]: It's a flannel! It's lying about it!
-Mistle [happy, happy]: Oh. Oh, I can't. My wings. They've never been... Pip, they're DRY.
-(Her glow holds steady for one whole breath. Then she wipes her feet on it, three times, out of habit.)
-Mistle [worried, scared]: ...Sorry. That's the flannel's job. I'll go and wring it.
+Pip [happy]: It's a flannel! It's from the cloth seller. It's for your wings!
+(She looks round to see who's watching. Then she dabs one wing. Then the other.)
+Mistle [happy, happy]: Oh. Oh! They've never been... Pip, they're DRY.
+(Her glow holds steady for one whole breath. Then she wipes her feet on the flannel, three times, out of habit.)
+Mistle [worried, scared]: ...Oh no. Now it's wet, and so am I. But it was a lovely breath. Tell the cloth seller thank you. Tell him quietly.
 
 == lm_cloth_flannel_done
-Seller: Did she like it?
-Pip [happy]: She wiped her feet on it!
-Seller: ...That's the Church's own rule, that is. I'll not say a word. I never sold you anything.
-(He never sold Pip fifteen pebbles, either. They are warm from his pocket.)
+Seller: Well? Did it work? Did her wings dry?
+Pip [happy]: For one whole breath! Then she wiped her feet on it! She says thank you. Quietly.
+Seller: One whole breath. That's one more than she's ever had.
+Seller: Here, fifteen pebbles for your trouble. You can spend those at any stall. And if anyone asks, I never sold you anything.
 
 == lm_cloth_again
-Seller: The committee ordered bunting in every colour. The wind took half. I'm very busy and I have never been busier.
+Seller: The committee ordered flags in every colour, and the wind took half of them. I've never been busier. Mind the sashes.
 
 == lm_mistle_dry_again
 # The payoff: played instead of wk_mistle_again (lines/wickwater.txt) once she has the flannel

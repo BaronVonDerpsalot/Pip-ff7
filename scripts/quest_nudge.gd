@@ -10,6 +10,10 @@ extends RefCounted
 ## Where the nudges are read from. Tests point it at their own file, then call `reread()`.
 static var file := "res://lines/nudges.txt"
 
+## Quests to follow ahead of the story's own, in order, while any of them is unfinished: the review list sets the ones an
+## item is about (ReviewList). Side quests count too. Empty in normal play.
+static var focus: Array[String] = []
+
 static var _entries := {}
 static var _loaded := false
 
@@ -24,6 +28,10 @@ static func now() -> Dictionary:
 			quest_id = id
 			step_id = str(QuestLog.current_step(id).get("id", ""))
 			break
+	var looking := focus_quest()
+	if looking != "":
+		quest_id = looking
+		step_id = str(QuestLog.current_step(looking).get("id", "")) if QuestLog.is_active(looking) else "start"
 	if quest_id == "":
 		for id: String in ch.get("main", []):
 			if not QuestLog.quest(id).is_empty() and not QuestLog.is_done(id):
@@ -46,6 +54,14 @@ static func now() -> Dictionary:
 			"firefly": _fill(_pick("firefly", [quest_id], step_id, auto_fire), giver, where), "quest": quest_id}
 
 
+## The first unfinished quest in `focus`, or "".
+static func focus_quest() -> String:
+	for id in focus:
+		if not QuestLog.quest(id).is_empty() and not QuestLog.is_done(id):
+			return id
+	return ""
+
+
 ## The quest-log line for now.
 static func log_line() -> String:
 	return str(now()["log"])
@@ -66,6 +82,7 @@ static func say_firefly(tree: SceneTree) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 119
 	layer.name = "FireflyNudge"
+	layer.add_to_group(&"firefly_speaks")  # she shows herself while it's up (Firefly3D)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH

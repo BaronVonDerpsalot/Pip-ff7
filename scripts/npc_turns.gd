@@ -2,12 +2,17 @@ class_name NpcTurns
 extends Node
 ## Story people who only stand somewhere on their turn (THE-236): `here: <checks>` in their `== npc` block in
 ## lines/story_3d.txt. While the checks fail they are gone: not seen, not talked to, not in the way. When their turn ends
-## with Pip looking on they run off along the streets toward `runs_to: <npc id>` and are gone round the corner, so the
-## post-runner is never in two places. Added by WorldMapHud, whose map knows the streets.
+## with Pip looking on they run along the streets to `runs_to: <npc id>`, all the way and in sight: always quicker than
+## Pip, but never so far ahead that he loses them (they stop and look back). The one at `runs_to` only appears once the
+## runner gets there, so the post-runner is never in two places and never pops up. Added by WorldMapHud, whose map knows
+## the streets.
 
-const RUN_SPEED := 8.5     ## faster than Pip, so she gets away
-const RUN_TIME := 5.0      ## seconds until she is out of sight
+const RUN_SPEED := 13.0    ## flat out: nearly twice Pip's run (6.9), so he can't catch her
+const LEAD_NEAR := 8.0     ## Pip this close or closer: flat out
+const LEAD_FAR := 17.0     ## this far ahead she stops and waits, still in the picture
+const LOST := 60.0         ## farther than this from Pip nobody sees: she is simply there
 const SEEN_FROM := 25.0    ## farther than this from Pip nobody needs to see her go
+const STRIDE := 2.8        ## metres a second the walk clip covers at its own speed
 const AWAY := Vector2(1.0e5, 1.0e5)
 
 var _host: Node3D
@@ -47,7 +52,7 @@ func _process(delta: float) -> void:
 		var def := story.npc_def(id)
 		if not def.has("here"):
 			continue
-		var here := is_here(def)
+		var here := is_here(def) and not _coming(id)
 		if here:
 			n["seen"] = true
 		if here and n.has("away"):
@@ -70,17 +75,25 @@ func _go(n: Dictionary, runs_to: String) -> void:
 	if first or not _data.story_pos.has(runs_to) or at.distance_to(pip) > SEEN_FROM:
 		_show(n["node"], false)
 		return
-	var anim: AnimationPlayer = w["anim"]
+	# a copy does the running: her square, and she with it, may be put away long before she arrives
+	var body := (n["node"] as Node3D).duplicate() as Node3D
+	_host.add_child(body)
+	body.visible = true
+	_show(n["node"], false)
+	var blob: Node3D = _host.call("_blob", body.position, 0.55)
+	body.set_meta("blob", blob)
+	var anim := body.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim != null and w["walks"]:
 		SharedClips.walk(anim)
-		anim.speed_scale = 3.0
-	_running.append({"n": n, "node": n["node"], "anim": anim, "t": RUN_TIME, "at": at, "path": _data.route(at, _data.story_pos[runs_to]), "i": 1})
+	else:
+		anim = null
+	_running.append({"node": body, "anim": anim, "at": at, "to": runs_to, "path": _data.route(at, _data.story_pos[runs_to]),
+			"i": 1, "turn": 1.0, "stuck": 0.0, "through": 0.0})
 
 
 func _back(n: Dictionary) -> void:
 	var was: Dictionary = n["away"]
 	n.erase("away")
-	_running = _running.filter(func(r: Dictionary) -> bool: return r["n"] != n)
 	n["pos"] = was["pos"]
 	n["wander"] = was["wander"]
 	if not (was["wander"]["blocker"] as Dictionary).is_empty():
@@ -89,31 +102,74 @@ func _back(n: Dictionary) -> void:
 	_show(n["node"], true)
 
 
-## One frame of running. False once they are gone.
+## Whether somebody is still on the way to where `id` stands.
+func _coming(id: String) -> bool:
+	return _running.any(func(r: Dictionary) -> bool: return r["to"] == id)
+
+
+## Where the runner heading for `id` is now, or Vector2.INF when nobody is (QuestGuide points at her, not at the far end).
+func on_the_way(id: String) -> Vector2:
+	for r in _running:
+		if r["to"] == id:
+			return r["at"]
+	return Vector2.INF
+
+
+## One frame of running. False once she is there (or was put away with the scene).
 func _run(r: Dictionary, delta: float) -> bool:
 	if not is_instance_valid(r["node"]):
 		return false
 	var node: Node3D = r["node"]
-	r["t"] = float(r["t"]) - delta
 	var path: PackedVector2Array = r["path"]
 	var at: Vector2 = r["at"]
-	if float(r["t"]) <= 0.0 or int(r["i"]) >= path.size():
-		var anim: AnimationPlayer = r["anim"]
-		if anim != null:
-			anim.speed_scale = 1.0
-			SharedClips.freeze(anim)
-		_show(node, false)
+	var pip := Vector2(_pip.position.x, _pip.position.z)
+	var ahead := at.distance_to(pip)
+	if int(r["i"]) >= path.size() or ahead > LOST:
+		var blob: Variant = node.get_meta("blob", null)
+		if is_instance_valid(blob):
+			(blob as Node).queue_free()
+		node.queue_free()
 		return false
 	var to: Vector2 = path[r["i"]]
-	var next := at.move_toward(to, RUN_SPEED * delta)
-	if next.distance_to(to) < 0.3:
-		r["i"] = int(r["i"]) + 1
-	if next.distance_to(at) > 0.001:
-		var dir := next - at
-		node.rotation.y = lerp_angle(node.rotation.y, atan2(dir.x, dir.y), minf(delta * 12.0, 1.0))
-	r["at"] = next
-	_put(node, next)
+	# Pip coming up from in front (he cut a corner) is no reason to stand and wait
+	var waits := (to - at).dot(pip - at) < 0.0
+	var speed := RUN_SPEED * (clampf(inverse_lerp(LEAD_FAR, LEAD_NEAR, ahead), 0.0, 1.0) if waits else 0.6)
+	var anim: AnimationPlayer = r["anim"]
+	if anim != null:
+		anim.speed_scale = speed / STRIDE
+	var dir := pip - at   # stopped: she looks back at him
+	if speed > 0.3:
+		var next := _step(r, at, to, speed * delta, delta)
+		if next.distance_to(to) < 1.2 and int(r["i"]) < path.size() - 1 or next.distance_to(to) < 0.3:
+			r["i"] = int(r["i"]) + 1
+		dir = next - at if next.distance_to(at) > 0.001 else to - at
+		r["at"] = next
+		_put(node, next)
+	node.rotation.y = lerp_angle(node.rotation.y, atan2(dir.x, dir.y), minf(delta * 12.0, 1.0))
 	return true
+
+
+## The next spot on the way to `to`, round anything that stands in the way. After a second of getting nowhere she goes
+## straight on through, since a runner stuck behind a barrel is worse than one who clips it.
+func _step(r: Dictionary, at: Vector2, to: Vector2, far: float, delta: float) -> Vector2:
+	r["through"] = float(r["through"]) - delta
+	var straight := at.move_toward(to, far)
+	if float(r["through"]) > 0.0:
+		return straight
+	var way := (to - at).normalized()
+	var next := at
+	for off: float in [0.0, 0.5, 1.0, 1.5, -0.5, -1.0, -1.5]:
+		var look := way.rotated(off * float(r["turn"]))
+		if bool(_host.call("_npc_free", at + look * maxf(far, 0.5), {})):
+			next = straight if off == 0.0 else at + look * far
+			if off < 0.0:
+				r["turn"] = -float(r["turn"])   # keep going round the same side
+			break
+	r["stuck"] = float(r["stuck"]) + delta if next.distance_to(to) > at.distance_to(to) - far * 0.3 else 0.0
+	if float(r["stuck"]) > 1.0:
+		r["stuck"] = 0.0
+		r["through"] = 1.0
+	return next
 
 
 func _put(node: Node3D, p: Vector2) -> void:

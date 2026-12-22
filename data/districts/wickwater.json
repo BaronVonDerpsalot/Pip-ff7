@@ -2981,16 +2981,34 @@
 				},
 				{
 					"t": "creature",
-					"path": "frog/frog_live.glb",
-					"skin": "frog/skins/spawnbury.png",
-					"at": [
-						1.27,
-						2.72
+					"path": "tadpole/tadpole_live.glb",
+					"tint": [
+						3.4,
+						3.2,
+						2.6
 					],
-					"yaw": 135.0,
-					"h": 0.5,
+					"at": [
+						-8.67,
+						-10.34
+					],
+					"stand": [
+						-0.9,
+						-1.07
+					],
+					"yaw": 220.0,
+					"h": 0.75,
 					"block": 0.3,
+					"wander": 0.1,
 					"story": "tadpole_1"
+				},
+				{
+					"t": "prop",
+					"word": "bush",
+					"at": [
+						-7.84,
+						-9.34
+					],
+					"yaw": 220.0
 				}
 			]
 		},
@@ -3118,16 +3136,43 @@
 				},
 				{
 					"t": "creature",
-					"path": "frog/frog_live.glb",
-					"skin": "frog/skins/spawnbury.png",
-					"at": [
-						-1.75,
-						-1.39
+					"path": "tadpole/tadpole_live.glb",
+					"tint": [
+						3.4,
+						3.2,
+						2.6
 					],
-					"yaw": 25.0,
-					"h": 0.5,
+					"at": [
+						-8.25,
+						-14.29
+					],
+					"stand": [
+						-0.7,
+						-1.21
+					],
+					"yaw": 210.0,
+					"h": 0.75,
 					"block": 0.3,
+					"wander": 0.1,
 					"story": "tadpole_2"
+				},
+				{
+					"t": "prop",
+					"word": "bush",
+					"at": [
+						-7.17,
+						-13.42
+					],
+					"yaw": 210.0
+				},
+				{
+					"t": "prop",
+					"word": "bush",
+					"at": [
+						-7.0,
+						-15.13
+					],
+					"yaw": -60.0
 				}
 			]
 		},
@@ -3255,16 +3300,43 @@
 				},
 				{
 					"t": "creature",
-					"path": "frog/frog_live.glb",
-					"skin": "frog/skins/spawnbury.png",
-					"at": [
-						-1.99,
-						-0.73
+					"path": "tadpole/tadpole_live.glb",
+					"tint": [
+						3.4,
+						3.2,
+						2.6
 					],
-					"yaw": -110.0,
-					"h": 0.5,
+					"at": [
+						11.76,
+						16.79
+					],
+					"stand": [
+						0.8,
+						1.15
+					],
+					"yaw": 35.0,
+					"h": 0.75,
 					"block": 0.3,
+					"wander": 0.1,
 					"story": "tadpole_3"
+				},
+				{
+					"t": "prop",
+					"word": "bush",
+					"at": [
+						11.34,
+						15.5
+					],
+					"yaw": 35.0
+				},
+				{
+					"t": "prop",
+					"word": "bush",
+					"at": [
+						10.48,
+						17.57
+					],
+					"yaw": 125.0
 				}
 			]
 		},

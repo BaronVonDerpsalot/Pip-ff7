@@ -49,6 +49,8 @@ RUNS = [
     ("overworld", "res://scenes/prologue_overworld.tscn", [], 120, None),
     ("end card", "res://scenes/end_card.tscn", [], 120, None),
     ("credits", "res://scenes/credits.tscn", [], 120, None),
+    ("extras", "res://scenes/extras.tscn", [], 120, None),
+    ("dev log", "res://scenes/devlog_credits.tscn", [], 120, None),
 ]
 # Every minigame the world leads to.
 RUNS += [(pathlib.Path(s).stem.replace("_", " "), s, [], 120, None) for s in sorted(set(re.findall(

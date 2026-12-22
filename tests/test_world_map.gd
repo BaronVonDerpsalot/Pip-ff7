@@ -61,6 +61,10 @@ func test_quest_markers_follow_the_run() -> void:
 	for mk: Dictionary in m.quest_markers():
 		if mk["quest"] == "lost_tadpoles":
 			check(mk["kind"] == "item", "tadpole markers should be items")
+			var pool: Dictionary = m.story_square[mk["target"]]
+			var hidden: Vector2 = m.story_pos[mk["target"]]
+			check(mk["pos"] == pool["c"] and hidden.distance_to(pool["c"]) > float(pool["r"]),
+					"%s should be hidden outside its square, with only the square marked" % mk["target"])
 			tad += 1
 	check(tad == 3, "expected 3 tadpole markers, got %d" % tad)
 	GameState.set_flag("tadpole_1_found", true)
@@ -80,7 +84,7 @@ func test_every_quest_target_is_placed() -> void:
 		check(q == "ch:" or not StorySpine.chapter(q.trim_prefix("ch:")).is_empty() or not QuestLog.quest(q).is_empty(), "map file names a quest that doesn't exist: %s" % q)
 		for step: String in targets[q]:
 			for raw in targets[q][step]:
-				var t := String(raw).trim_prefix("item:")
+				var t := String(raw).trim_prefix("item:").trim_prefix("hunt:")
 				var known := m.story_pos.has(t)
 				for sq: Dictionary in m.squares:
 					if sq["id"] == t:

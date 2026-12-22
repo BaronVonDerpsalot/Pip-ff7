@@ -10,6 +10,7 @@
 	"order": 53,
 	"jump": {
 		"chapter": "wk_road",
+		"quest": "road_down",
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true,

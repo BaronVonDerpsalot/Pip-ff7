@@ -1,5 +1,5 @@
 {
-	"_note": "Where the map points for each quest step (scripts/world_map_data.gd). Per quest, per step id (lines/quests.txt): a list of targets. A target is a story npc id placed in the layout (a person, a pickup, a sign) or a square id from data/districts/wickwater.json. Prefix 'item:' marks a thing to find (drawn as a sparkle, and dropped once its <id>_found flag is set or the villager woken); a plain id is a person or place to go to. A quest with no entry points at its giver while it is under way. \"ch:<id>\" with \"go\" is where to head in a chapter with no quest of its own (\"ch:\" before the first chapter); \"start\" is where a main quest that a cutscene starts begins. How-to: docs/recipes/map.md.",
+	"_note": "Where the map points for each quest step (scripts/world_map_data.gd). Per quest, per step id (lines/quests.txt): a list of targets. A target is a story npc id placed in the layout (a person, a pickup, a sign) or a square id from data/districts/wickwater.json. Prefix 'hunt:' is a hidden thing: only its square is shown. Prefix 'item:' marks a thing to find (drawn as a sparkle, and dropped once its <id>_found flag is set or the villager woken); a plain id is a person or place to go to. A quest with no entry points at its giver while it is under way. \"ch:<id>\" with \"go\" is where to head in a chapter with no quest of its own (\"ch:\" before the first chapter); \"start\" is where a main quest that a cutscene starts begins. How-to: docs/recipes/map.md.",
 	"quests": {
 		"ch:": {"go": ["market_stallholders"]},
 		"ch:wk_festival": {"go": ["BG.c"]},
@@ -11,7 +11,7 @@
 			"tell": ["bramwell_nutley"]
 		},
 		"lost_tadpoles": {
-			"find": ["item:tadpole_1", "item:tadpole_2", "item:tadpole_3"],
+			"find": ["hunt:tadpole_1", "hunt:tadpole_2", "hunt:tadpole_3"],
 			"return": ["her_moistness_bulratha"]
 		},
 		"teeterlow_bunting": {
@@ -43,6 +43,10 @@
 			"washing": ["post_runner_3"]
 		},
 		"not_a_towel": {"deliver": ["mistle"]},
+		"bluebells": {
+			"follow": ["item:bluebell_wisp_2", "item:bluebell_wisp_3"],
+			"glade": ["bluebell_woman"]
+		},
 		"road_down": {"go": ["RR.f2"]}
 	}
 }

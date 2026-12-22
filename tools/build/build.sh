@@ -24,7 +24,10 @@ python3 tools/build/update.py stamp
 "$GODOT" --headless --path . --export-release "Windows Gift" "$OUT/windows-gift/Pip FF7.exe"
 test -s "$OUT/web/site/index.pck" && test -s "$OUT/windows/Pip FF7.exe" && test -s "$OUT/windows-gift/Pip FF7.exe"
 # Updates are made against the exact build she has, so keep it (only in the usual place, next to the repo).
-if [ "$OUT" = "$(cd .. && pwd)/builds" ]; then python3 tools/build/update.py keep "$OUT/windows-gift/Pip FF7.exe"; fi
+if [ "$OUT" = "$(cd .. && pwd)/builds" ]; then
+	python3 tools/build/update.py keep "$OUT/windows-gift/Pip FF7.exe"
+	python3 tools/build/private_film.py
+fi
 
 rm -f "$OUT/web/pip-ff7-web.zip" "$OUT/windows/pip-ff7-windows.zip"
 (cd "$OUT/web/site" && zip -qr ../pip-ff7-web.zip .)

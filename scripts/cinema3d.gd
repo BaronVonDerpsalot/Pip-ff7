@@ -12,7 +12,7 @@ const BPM := 80.3566
 const GLOW := preload("res://scripts/kit_glow.gdshader")
 const POOL := preload("res://scripts/fairy_pool.gdshader")
 const WARM := Color("ffb868")
-const LAMP_REACH := 75.0      ## lamps further than this from the scene's middle are left alone
+const LAMP_REACH := 160.0     ## lamps further than this from the scene's middle are left alone: past what the camera can see
 const READY_REACH := 35.0     ## `ready` waits for streets that start nearer than this
 const MURK_MUSIC := 45.0       ## and the murk's own track starts again when he comes back this near
 const MUSIC_REACH := 60.0     ## once a scene is over its music fades when Pip has gone this far from where it played
@@ -51,6 +51,8 @@ var _light_from := {}
 var _light_to := {}
 var _lamp_plan: Array[Dictionary] = []   # {"node", "bulb", "string", "beat", "lit", "halo", "k"}
 var _dark := false
+var _lamp_at := Vector3.INF     # the middle of the lamps that are out, while a scene has them
+var _late_t := 0.0
 var _cast := {}               # id -> Node3D
 var _hover: Array[String] = []   # the cast who fly (cast ... fly=1)
 var _keep: Array[String] = []
@@ -490,37 +492,71 @@ func _lamps(args: PackedStringArray) -> void:
 
 func _find_lamps(p: Vector3) -> void:
 	_end_lamps()
+	_lamp_at = p
+	_gather_lamps()
+
+
+## Adds every lamp and string round the point that isn't in the plan yet. Called again while the scene runs, because parts of
+## the village may still be building when the lights go out, and theirs came on by themselves (LPR-10).
+func _gather_lamps() -> Array[Dictionary]:
+	var p := _lamp_at
+	var known := {}
+	for l in _lamp_plan:
+		known[l["id"]] = true
+	var found: Array[Dictionary] = []
 	var bulbs: Array[MeshInstance3D] = []
 	var shared: Material = host.call("_mat", 0, Color("ffd9a0"), Color.WHITE, 1.0, 0.9)
-	for mi: MeshInstance3D in host.find_children("*", "MeshInstance3D", true, false):
+	var lights: Array = (host.get("_lamp_lights") as Array).filter(func(v: Variant) -> bool:
+		return is_instance_valid(v) and not known.has((v as Node).get_instance_id()) and (v as Node3D).global_position.distance_to(p) <= LAMP_REACH)
+	for mi: MeshInstance3D in host.find_children("*", "MeshInstance3D", true, false) if not lights.is_empty() else []:
 		if mi.material_override == shared or mi.get_surface_override_material(0) == shared if mi.get_surface_override_material_count() > 0 else false:
 			bulbs.append(mi)
-	for v: Variant in host.get("_lamp_lights"):
-		if not is_instance_valid(v):
-			continue
-		var om := v as OmniLight3D
+	for om: OmniLight3D in lights:
 		var d := om.global_position.distance_to(p)
-		if d > LAMP_REACH:
-			continue
 		var mine: MeshInstance3D = null
 		for b in bulbs:
 			if b.global_position.distance_to(om.global_position) < 0.6:
 				mine = b
-		_lamp_plan.append({"light": om, "energy": om.light_energy, "bulb": mine, "at": om.global_position, "d": d})
+		found.append({"id": om.get_instance_id(), "light": om, "energy": om.light_energy, "bulb": mine, "at": om.global_position, "d": d})
 	var fairy: Node = host.get("_fairy")
 	if fairy != null:
 		for s: Dictionary in fairy.call("_live"):
 			var bulbs_at: PackedVector3Array = s["bulbs"]
-			if bulbs_at.is_empty():
+			if bulbs_at.is_empty() or known.has((s["node"] as Node).get_instance_id()):
 				continue
 			var at: Vector3 = (s["node"] as Node3D).global_position + bulbs_at[bulbs_at.size() / 2]
 			if at.distance_to(p) < LAMP_REACH:
-				_lamp_plan.append({"string": s["node"], "at": at, "d": at.distance_to(p)})
+				found.append({"id": (s["node"] as Node).get_instance_id(), "string": s["node"], "at": at, "d": at.distance_to(p)})
+	_lamp_plan.append_array(found)
 	_lamp_plan.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
+	return found
+
+
+## Lamps built since the lights went out: out they go too, to catch along with the ones about as far away.
+func _late_lamps(delta: float) -> void:
+	_late_t -= delta
+	if _lamp_at == Vector3.INF or _late_t > 0.0:
+		return
+	_late_t = 0.25
+	var had := _lamp_plan.duplicate()
+	var late := _gather_lamps()
+	_put_out(late)
+	if _dark:
+		return
+	for l in late:
+		var at := beat
+		for o: Dictionary in had:
+			if float(o["d"]) <= float(l["d"]):
+				at = maxf(at, float(o["beat"]))
+		l["beat"] = at
 
 
 func _lamps_dark() -> void:
-	for l in _lamp_plan:
+	_put_out(_lamp_plan)
+
+
+func _put_out(lamps: Array[Dictionary]) -> void:
+	for l in lamps:
 		l["beat"] = INF
 		l["k"] = 0.0
 		if l.has("string") and is_instance_valid(l["string"]):
@@ -539,6 +575,7 @@ func _lamps_dark() -> void:
 
 
 func _step_lamps(delta: float) -> void:
+	_late_lamps(delta)
 	for i in _lamp_plan.size():
 		var l := _lamp_plan[i]
 		if not l.has("beat") or beat < float(l["beat"]):
@@ -593,6 +630,7 @@ func _quad(m: ShaderMaterial, at: Vector3, size: float, parent: Node = self) -> 
 
 func _end_lamps() -> void:
 	_dark = false
+	_lamp_at = Vector3.INF
 	for l in _lamp_plan:
 		if l.has("halo"):
 			var h: MeshInstance3D = l["halo"]
