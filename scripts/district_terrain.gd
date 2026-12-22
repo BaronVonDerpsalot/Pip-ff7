@@ -22,7 +22,7 @@ const SHOULDER := 9.0           # the hills start this far from a square or stre
 const RIM_H := 46.0
 const HILL_W := 34.0            # a mesa, causeway or climb runs out into the low land over this many metres (THE-285) ...
 const HILL_LIP := 0.35          # ... from this far under its rim, so the drawn slope never pokes through its flat top
-const HILL_STEEP := 0.55        # steeper than this (squeezed between the high ground and a low street) is a bank, not a walk
+const HILL_STEEP := 0.55        # steeper than this (squeezed between the high ground and a low street or pond) is a bank, not a walk
 const STAIR_SLOPE := 0.3        # a stair flight climbs this many metres a metre
 const STAIR_MIN_RISE := 1.2     # a street rising less than this is a plain ramp
 
@@ -153,6 +153,8 @@ func _hillside(p: Vector2, room: float) -> Vector2:
 		if top <= 0.0 or at.x >= HILL_W:
 			continue
 		var run := minf(HILL_W, at.x + room)
+		# squeezed out, the hill stays low under the high land's own edge too, or the drawn slope would bury the street below
+		top *= smoothstep(0.0, 10.0, run)
 		var y := top if at.x <= 0.0 else top * (1.0 - smoothstep(0.0, 1.0, at.x / maxf(run, 0.01)))
 		if y > out.x:
 			out = Vector2(y, 0.0 if at.x <= 0.0 else top / maxf(run, 0.01))
@@ -293,7 +295,9 @@ func height(p: Vector2) -> float:
 	if dc > rim_start():
 		y += RIM_H * smoothstep(rim_start(), br, dc) * (0.75 + 0.5 * (_noise2.get_noise_2d(p.x * 0.6, p.y * 0.6) * 0.5 + 0.5))
 	if _hgrid.has(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL)))):
-		y = maxf(y, _hillside(p, _room(p)).x)
+		var up := _hillside(p, _room(p)).x
+		if up > 0.0:   # (a hollow beyond the hill keeps its depth)
+			y = maxf(y, up)
 	return y
 
 
