@@ -5,9 +5,9 @@
 	"first_beat": 0.0,
 	"first_bar": 4,
 	"drop_bar": 36,
-	"end_bar": 68,
-	"credits_bar": 84,
-	"soon_bar": 100,
-	"pilot_bar": 103,
-	"bars": 110
+	"end_bar": 84,
+	"credits_bar": 100,
+	"soon_bar": 116,
+	"pilot_bar": 119,
+	"bars": 126
 }

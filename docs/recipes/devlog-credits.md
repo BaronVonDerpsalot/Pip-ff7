@@ -3,7 +3,7 @@
 `scenes/devlog_credits.tscn` (THE-179; scripts in `scripts/devlog/`, data and music in `assets/devlog/`) is a rough version. The
 creator beats his head on a wall in time to the music, once for each real mistake, while real counts fill up beside him. "Let's
 make the whole thing 3D" takes his head off. Pip dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then
-stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 30.
+stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 50.
 
 **It opens from the title's Extras** (`extras.md`), where Esc or B skips it. The scripts that make its music and count its
 stats are still in `tools/devlog_credits/`. The Christmas ending is a different thing: `ending.md`.
@@ -16,7 +16,7 @@ stats are still in `tools/devlog_credits/`. The Christmas ending is a different 
 ## Change it
 - **Mistakes**: a line each in `mistakes.txt`: when, what, pain (1 to 10), the damage, proof. More pain hits harder and bleeds more. A
   damage that starts with a number counts up and fills a bar. The line starting `!` is the one that takes the head. The bars are shared
-  out again by themselves, and the hits get harder down the list. About 16 before the `!` and 16 from it stay readable; for more, raise
+  out again by themselves, and the hits get harder down the list. About 16 before the `!` and 24 from it stay readable; for more, raise
   `MORE_BARS` in `make_music.py` and make the music again. Real ones only, from `docs/devlog/moments.md`, the history or the board.
 - **Stats**: `make_stats.py` counts them into `stats.json`. The green bars are counted, or carry their source under `NOTED` in that
   script. Those with dates show the true total on the date of the mistake on show; the rest fill evenly to the true number. The red

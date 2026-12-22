@@ -2,12 +2,16 @@
 # More pain is a harder hit. A damage that starts with a number counts up, and its bar fills. The hits also get harder
 # down the list, and the timing sorts itself out for any number of lines.
 # One line starts with "!": the blow that takes the head off, on the music's drop. Lines after it are the stump's problem.
-# Only real ones, please. The proof is for us and never shown. wgv's lines carry wgv's own pain and damage; the rest are m35's.
+# Only real ones, please. The proof is for us and never shown. wgv's and hsm's lines carry their own pain; the rest of the pain scores are m35's.
 
 17 Nov | Pip must walk behind a reed. We cut the reeds out by hand. | 3 | | 44b96f15
 9 Dec | Babble voices. Take one: stunted. Take two: audibly English. | 4 | 2 takes | 74e254e3, eaace5a1
 9 Dec | We give the marsh a beautiful glow. Nothing glows. We remove the glow. | 3 | 0 things glowing | wgv, PR 70
 13 Dec | GitHub refuses permission. The problem is your own name. | 7 | 4 rulings on a name | DECISIONS 2026-11-24 to 12-16
+15 Dec | "Fixed." Seven minutes later: "Still not working... if anything, worse." | 8 | 7 minutes of being fixed | hsm, PR 161
+16 Dec | You paint "there is no snapping" with the snapping brush. | 9 | 4 goes at the brush | hsm, PR 165 to 168
+16 Dec | A filter to save you masking. It skips nothing. | 7 | 0 of 71 skipped | hsm, PR 189
+17 Dec | Ask for an old willow. Receive a stone tower. | 6 | | hsm, PR 200, PR 207
 18 Dec | A day of stretched mush, confidently reviewed as "style". | 8 | 1 day of mush | moments.md
 18 Dec | A rented computer runs for 20 minutes and paints nothing. Nobody told it where. | 6 | 20 minutes, no paintings | moments.md
 18 Dec | "The mushy fruit is down to my texture compression." It was not. | 5 | | moments.md
@@ -19,6 +23,7 @@
 20 Dec | Claude copies the wrong Firefly. Twenty times. | 7 | 20 wrong fireflies | wgv, PR 349
 20 Dec | Cube Pip is hollow. Fixed. Still hollow. | 7 | 9 levels passed the check | wgv, PR 341
 20 Dec | The new opening is ready. Permission refused. Ask again. Refused again. | 6 | 2 refusals | wgv, PR 338
+20 Dec | Thousands of grass tufts, planted underneath the other grass. | 6 | 40 minutes | hsm, PR 363
 21 Dec | The grass keeps freezing the game. The grass is switched off. | 8 | 30 freezes in 42 seconds | wgv, THE-227
 21 Dec | A frog blocks the only path. You leave through the wall. | 6 | | wgv, PR 398
 21 Dec | Nothing saves in the 3D world. The 3D world is now the game. | 8 | 0 saves | PR 398
@@ -27,6 +32,11 @@
 21 Dec | Every district has its own music. The game has never played it. | 5 | | wgv, PR 410
 21 Dec | The opening pretends the game is broken. Quit early, and it is. | 5 | 29 minutes to fix | hsm, PR 388, PR 393
 21 Dec | The same error, 130,628 times. | 9 | 130628 errors | roll-up 21 Dec 22:51, THE-239
+21 Dec | Seven recordings of a slow town. The cause is found, confidently, several times. | 10 | 7 recordings | hsm, PR 367
+21 Dec | The game reads its whole story off the disk. Every frame. | 8 | 1.4 ms a frame | hsm, PR 367
+21 Dec | "Press F7 to record it." This copy has no F7. | 7 | 0 recordings saved | hsm, PR 368
+21 Dec | A wheelbarrow push is bought for the race. It cannot race. | 5 | 3 credits | hsm, PR 389
 22 Dec | The to-do list is full. It refuses new to-dos. | 4 | 50 cards deleted | wgv, moments.md
 22 Dec | Win the snake game perfectly. It crashes. | 6 | | hsm, PR 422
 22 Dec | The quota runs out in the night. Everyone stops, mid-job. | 9 | 3.5 hours lost | wgv, THE-247
+22 Dec | Start listing your own mistakes. Run out of quota. | 5 | 3 hours waiting | hsm, moments.md
