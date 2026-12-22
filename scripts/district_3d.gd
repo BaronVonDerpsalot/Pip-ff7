@@ -218,6 +218,7 @@ func _ready() -> void:
 	_ambience.setup(self)
 	_build_hud()
 	_apply_light(_light_name)
+	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
 	_run_flags(args)
 
@@ -227,6 +228,23 @@ func _apply_light(name_: String) -> void:
 	super._apply_light(name_)
 	if _fairy != null:
 		_fairy.set_night(name_ in ["night", "dusk", "murk"])
+	_set_crickets(name_ in ["night", "dusk"])  # not under the murk: everything goes quiet
+
+
+var _crickets: AudioStreamPlayer
+
+
+func _set_crickets(on: bool) -> void:
+	if on and _crickets == null:
+		_crickets = Sfx.loop(self, "night_crickets", -16.0)
+	elif not on and _crickets != null:
+		_crickets.queue_free()
+		_crickets = null
+
+
+func _on_quest_finished_sound(_id: String) -> void:
+	if not QuestLog.quiet_change:
+		Sfx.play(self, "quest_complete", -6.0)
 
 
 ## Where Pip stands, for SaveGame (docs/recipes/saves.md): {} while a talk, a cutscene, a room or a way out has him, and for

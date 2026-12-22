@@ -32,6 +32,9 @@ Gisa (`assets/music/gisa/`) is a Filmstro track exported as four instrument stem
 
 A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/music/make_loops.py`). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
 
+## Private sound effects (Uppbeat)
+`Sfx` (`scripts/sfx.gd`) plays `local_music/sfx/<name>.ogg` if it is there and is silent if not. Uppbeat files never go in the repo (their licence bans redistributing the audio). Masters: the user's downloads in Drive "Pip music" / `uppbeat`. Wired: `menu_click`, `quest_complete`, `marsh_frogs`, `night_crickets`. A Windows build carries them only if the presets' `include_filter` lists `local_music/sfx/*`.
+
 ## Gotchas
 - **Filmstro names every stem's WAV after the first stem** (2026-12-10, band minigame): all four Gisa zips held a file called "Gisa Percussion.wav", but the audio differed (checked by md5). When unzipping Filmstro stems, go by the zip's name, never the WAV's.
 - **Win: a recording checks the timing to the millisecond** (2026-12-09): `--write-movie out.avi --fixed-fps 60` with a tester autoload that fires stingers and a mood change at off-beat moments. Onsets were then found in the AVI's audio with ffmpeg and numpy, measured from the music's first sample. With the pad turned almost off, the stinger hits and the first battle kick landed within 10 ms of their beat. When the engine's timing changes, try this again.
