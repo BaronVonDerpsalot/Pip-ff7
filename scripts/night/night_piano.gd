@@ -1,0 +1,743 @@
+class_name NightPiano
+extends RhythmStage3D
+## Pip's night piano (THE-287): after the finale, with everyone in bed, he finds a piano on the Green, makes sure nobody is
+## looking, and plays. Notes come out of the strings to a row of arrows and buttons at the foot of the picture; what the
+## player catches is the tune. Nobody can fail it: a missed note thins the tune for a moment, and someone who only wants to
+## watch may. The scene itself is `== night_piano` in lines/cutscenes.txt, whose `piano ...` steps (Cinema3D) call the
+## functions here in turn. How-to and what the music may be: docs/recipes/night-piano.md.
+## Controls: move_* for the arrows, piano_* (pad X A Y B, keys J K I L) for the buttons.
+
+## The song: the first of these that is on this machine. The first is private (docs/recipes/music.md).
+const SONGS: Array[Array] = [
+	["res://local_music/choir/piano.ogg"],
+	["res://local_music/choir/low.ogg", "res://local_music/choir/mid.ogg", "res://local_music/choir/high.ogg"],
+	["res://assets/music/nursery/brahms_lullaby.ogg"],
+]
+## The buttons, left to right as they lie on a pad and under the right hand. Made at run time, as PipMoves' are.
+const BUTTONS: Array[Array] = [[&"piano_x", JOY_BUTTON_X, KEY_J], [&"piano_a", JOY_BUTTON_A, KEY_K], [&"piano_y", JOY_BUTTON_Y, KEY_I],
+	[&"piano_b", JOY_BUTTON_B, KEY_L]]
+const COLOURS: Array[Color] = [Color("f3a6c8"), Color("a9c8ff"), Color("b9b0ff"), Color("ffc9a0"), Color("6fb8ff"), Color("8fe39a"),
+	Color("ffe07a"), Color("ff8f8f")]
+const LANE_X: Array[float] = [470.0, 590.0, 710.0, 830.0, 1090.0, 1210.0, 1330.0, 1450.0]
+const ROW_Y := 868.0
+## Seconds a note takes from the strings to the row.
+const LEAD := 2.0
+## How near the beat counts, in seconds: a lullaby's worth of room.
+const NEAR := 0.17
+const DEAD_ON := 0.065
+## After this many missed in a row the player is listening, not playing: the tune comes back whole.
+const LISTENING := 6
+## Where he sits and stands and which way he faces (stage space, degrees).
+const FACING := 94.0
+const PIANO_AT := Vector3(-0.5, 0, -0.2)
+const STAND_AT := Vector3(-0.98, 0, 0.06)
+## Metres round the piano with nobody up.
+const ASLEEP := 70.0
+## The camera's drift through the song: each is a place to be, a point to look at and how wide.
+const VIEWS: Array[Array] = [
+	[Vector3(0.2, 1.4, 3.7), Vector3(-0.3, 0.5, 0.0), 38.0], [Vector3(0.6, 1.35, 3.6), Vector3(-0.35, 0.5, 0.0), 38.0],
+	[Vector3(1.5, 1.3, 3.3), Vector3(-0.35, 0.52, 0.0), 38.0], [Vector3(0.5, 0.75, 5.2), Vector3(-0.2, 1.0, 0.0), 42.0],
+	[Vector3(-1.9, 1.9, 2.5), Vector3(-0.35, 0.5, 0.0), 40.0], [Vector3(0.4, 2.3, 3.8), Vector3(-0.3, 0.42, 0.0), 38.0]]
+const VIEW_SECONDS := 17.0
+const MOTES := 90
+const GLOW := preload("res://scripts/kit_glow.gdshader")
+
+signal song_done
+
+## Probes and films: how many seconds of the song to play (0 = all of it).
+var only_seconds := 0.0
+var world: Node3D
+var piano: GrandPiano
+var body: PipPianist
+var chart: SongChart
+
+var _listener := -1             # the thread working out the chart
+var _streams: Array[AudioStream] = []
+var _together: AudioStreamSynchronized
+var _notes: Array[Dictionary] = []   # the chart's, with "state": "" (waiting), "hit" or "miss", and "gone": seconds since
+var _next_strike := 0
+var _end := 0.0
+var _row_shown := 0.0
+var _row_to := 0.0
+var _flash: Array[float] = [0, 0, 0, 0, 0, 0, 0, 0]
+var _missed := 0                # in a row
+var _thin := 0.0                # seconds the tune stays thinned
+var _warm := 0.0                # 0..1: how much the night has woken to it
+var _warm_to := 0.12
+var _hands: Array[Dictionary] = [{"x": 0.2, "to": 0.2, "dip": 0.0, "free": 0.0}, {"x": -0.2, "to": -0.2, "dip": 0.0, "free": 0.0}]
+var _hidden: Array[Node3D] = []
+var _light: OmniLight3D
+var _fill: OmniLight3D
+var _motes: MultiMesh
+var _seeds: Array[Vector4] = []
+var _view_t := -1.0
+var _view_from := []
+var _was_running := false
+
+
+# --- Bringing it and taking it away -------------------------------------------------------------------------
+
+## Stands the piano on the ground of `district` at `at`, and sends everyone to bed.
+static func bring(district: Node3D, at: Vector3, seconds := 0.0) -> NightPiano:
+	var night := NightPiano.new()
+	night.name = "NightPiano"
+	night.world = district
+	night.only_seconds = seconds
+	night.place_pip = district.call("pip_node")
+	district.add_child(night)
+	night.global_position = at
+	night.enter(night, night.global_transform)
+	return night
+
+
+static func ensure_actions() -> void:
+	for b: Array in BUTTONS:
+		if InputMap.has_action(b[0]):
+			continue
+		InputMap.add_action(b[0], 0.5)
+		var pad := InputEventJoypadButton.new()
+		pad.device = -1
+		pad.button_index = b[1]
+		InputMap.action_add_event(b[0], pad)
+		var key := InputEventKey.new()
+		key.physical_keycode = b[2]
+		InputMap.action_add_event(b[0], key)
+
+
+func ground_y(x: float, z: float) -> float:
+	return world.call("stage_ground", x, z) if world != null else 0.0
+
+
+func drives_pip() -> bool:
+	return _pip_here
+
+
+## He's walked to the piano by the scene; `sit` takes him from there.
+func pip_arrived() -> void:
+	pass
+
+
+func _build() -> void:
+	_state = "quiet"
+	ensure_actions()
+	_hud_layer.layer = 41   # over the black bars
+	_murmur.stop()
+	piano = GrandPiano.new()
+	add_child(piano)
+	piano.position = PIANO_AT
+	piano.rotation.y = deg_to_rad(FACING)
+	_shadow(piano, 1.0)
+	_light = OmniLight3D.new()
+	_light.light_color = Color("ffc27a")
+	_light.omni_range = 5.5
+	_light.light_energy = 0.0
+	_light.shadow_enabled = false
+	add_child(_light)
+	_light.position = piano.transform * Vector3(0.3, 1.35, -0.1)
+	_fill = OmniLight3D.new()   # his face, from where we are watching
+	_fill.light_color = Color("ffd9ae")
+	_fill.omni_range = 3.2
+	_fill.light_energy = 0.0
+	_fill.shadow_enabled = false
+	add_child(_fill)
+	_fill.position = PIANO_AT + Vector3(0.35, 1.15, 1.7)
+	var skeleton := pip.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	body = PipPianist.new()
+	body.shut_lids = PipPianist.lids_shut(_pip_anim.get_animation("pip_idle"))
+	skeleton.add_child(body)
+	_build_motes()
+	_build_sky()
+	_send_to_bed()
+	_load_song()
+
+
+func _exit_tree() -> void:
+	if _listener >= 0:
+		WorkerThreadPool.wait_for_task_completion(_listener)
+		_listener = -1
+
+
+## Everything back as it was, for the scene's end.
+func gone() -> void:
+	exit()
+	_pip_here = false
+	if body != null:
+		body.queue_free()
+		body = null
+	for n in _hidden:
+		if is_instance_valid(n):
+			n.visible = true
+	_hidden.clear()
+	queue_free()
+
+
+## The villagers, the hosts of the games and Firefly are indoors tonight. The streets go on building for a while, so this
+## looks again now and then until the song starts.
+func _send_to_bed() -> void:
+	if world == null or _state == "playing" or not is_inside_tree():
+		return
+	var up: Array[Node3D] = world.call("stage_bodies", global_position, ASLEEP)
+	var firefly := world.get_node_or_null(^"FireflyCompanion") as Node3D
+	if firefly != null:
+		up.append(firefly)
+	for n in up:
+		if n.visible:
+			n.visible = false
+			_hidden.append(n)
+	get_tree().create_timer(1.5).timeout.connect(_send_to_bed)
+
+
+# --- The song -------------------------------------------------------------------------------------------------
+
+func _load_song() -> void:
+	for song: Array in SONGS:
+		_streams.clear()
+		for path: String in song:
+			var part := recorded(path)
+			if part != null:
+				part.loop = false
+				_streams.append(part)
+		if _streams.size() == song.size():
+			break
+	var gap := 1.6 if MinigameAssist.easy() else 1.0
+	_listener = WorkerThreadPool.add_task(func() -> void: chart = SongChart.listen(_streams, gap))
+
+
+func _put_on() -> void:
+	WorkerThreadPool.wait_for_task_completion(_listener)
+	_listener = -1
+	_together = AudioStreamSynchronized.new()
+	_together.stream_count = _streams.size()
+	for i in _streams.size():
+		_together.set_sync_stream(i, _streams[i])
+	# Beats of the clock are seconds here: the song keeps its own time and the chart follows it.
+	clock.use_track(_together, 60.0, 0.0)
+	clock.loop_beats = 0.0
+	clock.lead_in = 1.6
+	_end = chart.seconds if only_seconds <= 0.0 else minf(only_seconds, chart.seconds)
+	_notes.clear()
+	for n in chart.notes:
+		if n.t < _end - 0.3:
+			_notes.append({"t": n.t, "lane": n.lane, "hard": n.hard, "state": "", "gone": 0.0})
+	_next_strike = 0
+
+
+## Seconds into the song.
+func _now() -> float:
+	return clock.time_now()
+
+
+func _play_song(now: float) -> void:
+	while _next_strike < chart.strikes.size() and chart.strikes[_next_strike].t <= now:
+		_accompany(chart.strikes[_next_strike], now)
+		_next_strike += 1
+	for n in _notes:
+		if n.t > now + LEAD:
+			break
+		if n.state != "":
+			n.gone += get_process_delta_time()
+			continue
+		if autopilot and now >= n.t:
+			_catch(n, true)
+		elif now > n.t + _near():
+			n.state = "miss"
+			_missed += 1
+			_counts["miss"] += 1
+			combo = 0
+			_warm_to = maxf(_warm_to - 0.02, 0.1)
+			_thin = 0.0 if _missed >= LISTENING else 0.5
+	if now >= _end:
+		_finish()
+
+
+func _near() -> float:
+	return NEAR * BeatClock.window_scale()
+
+
+## His hands go on playing whatever the player does: every strike in the song is a key, near enough where it would be.
+func _accompany(strike: Dictionary, now: float) -> void:
+	var along := clampf(log(maxf(strike.high, 40.0) / 65.0) / log(2.0) / 5.0, 0.03, 0.97)
+	var right: bool = strike.part > 0 if _streams.size() > 1 else along > 0.5
+	var hand := _hands[1 if right else 0]
+	if now < float(hand.free) or right and _thin > 0.0:
+		return
+	hand.free = now + 0.13
+	piano.strike(along)
+	hand.dip = maxf(hand.dip, 0.35 + 0.3 * strike.hard)
+	hand.to = lerpf(hand.to, _hand_x(along, right), 0.35)
+
+
+static func _hand_x(along: float, right: bool) -> float:
+	return clampf((0.5 - along) * 0.62, -0.27 if right else 0.02, -0.02 if right else 0.27)
+
+
+func _press_lane(lane: int) -> void:
+	if _state != "playing":
+		return
+	_flash[lane] = maxf(_flash[lane], 0.55)
+	var now := _now()
+	var best := {}
+	for n in _notes:
+		if n.t > now + _near():
+			break
+		if n.lane == lane and n.state == "" and absf(n.t - now) <= _near() and (best.is_empty() or absf(n.t - now) < absf(best.t - now)):
+			best = n
+	if not best.is_empty():
+		_catch(best, absf(best.t - now) <= DEAD_ON * BeatClock.window_scale())
+
+
+func _catch(n: Dictionary, dead_on: bool) -> void:
+	n.state = "hit"
+	n["dead_on"] = dead_on
+	_count_judgement("perfect" if dead_on else "good")
+	_missed = 0
+	_thin = 0.0
+	_flash[n.lane] = 1.0
+	_warm_to = minf(_warm_to + 0.03, 1.0)
+	var along: float = (n.lane + 0.5) / 8.0
+	var right: bool = n.lane >= 4
+	piano.strike(along, n.hard > 0.7)
+	_hands[1 if right else 0].dip = 1.0
+	_hands[1 if right else 0].to = _hand_x(along, right)
+	_let_go(COLOURS[n.lane], dead_on)
+	Feel.rumble(&"tick")
+
+
+## A caught note leaves the strings as a spark that drifts up into the dark.
+func _let_go(colour: Color, big: bool) -> void:
+	var fade := Gradient.new()
+	fade.set_color(0, Color(colour.lightened(0.4), 0.95))
+	fade.set_color(1, Color(colour, 0.0))
+	var sparks := _particles(5 if big else 3, 3.2, fade, 0.02)
+	sparks.explosiveness = 0.8
+	sparks.direction = Vector3(0, 1, 0.1)
+	sparks.spread = 24.0
+	sparks.initial_velocity_min = 0.35
+	sparks.initial_velocity_max = 0.85
+	sparks.gravity = Vector3(0.05, 0.08, 0)
+	sparks.position = to_local(piano.heart())
+
+
+func _finish() -> void:
+	if _state != "playing":
+		return
+	_state = "quiet"
+	_row_to = 0.0
+	song_done.emit()
+
+
+## Debug: straight to the end of the song.
+func _skip() -> void:
+	_finish()
+
+
+## Back from the pause menu, notes already on the row don't count.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and _state == "playing":
+		for n in _notes:
+			if n.state == "" and n.t < _now() + 0.8:
+				n.state = "miss"
+				n.gone = 1.0
+
+
+# --- What the scene asks for, in order ----------------------------------------------------------------------
+
+## Left, right, and over his shoulder: is anyone up?
+func look() -> void:
+	_pip_run_off()
+	_hold_pip()
+	pip_yaw = deg_to_rad(24.0)
+	await _wait(0.7)
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(body, "head_turn", 62.0, 0.7)
+	tw.tween_interval(0.9)
+	tw.tween_property(body, "head_turn", -66.0, 1.1)
+	tw.tween_interval(1.0)
+	tw.tween_property(body, "head_turn", 12.0, 0.6)
+	tw.tween_property(body, "head_down", 13.0, 0.5)   # and there it still is
+	tw.tween_interval(0.5)
+	await tw.finished
+
+
+## Up on to the stool, and his hands over the keys.
+func sit() -> void:
+	_hold_pip()
+	pip_yaw = deg_to_rad(FACING)
+	var seat := piano.transform * Vector3(0, 0, -GrandPiano.SEAT_BACK)
+	var from := pip_at
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void:
+		pip_at = from.lerp(seat, smoothstep(0.0, 1.0, k)) + Vector3(0, 0.2 * sin(k * PI), 0)
+		pip_tall = 1.0 - 0.08 * sin(clampf(k * 1.4 - 0.4, 0.0, 1.0) * PI)
+		body.sit = smoothstep(0.25, 0.95, k), 0.0, 1.0, 0.75)
+	tw.tween_property(body, "head_turn", 0.0, 0.4)
+	tw.tween_interval(0.5)
+	tw.tween_property(body, "play", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(body, "lean", 6.0, 0.9)
+	await tw.finished
+
+
+## The song, from the first note to the last. The game is this.
+func play() -> void:
+	_put_on()
+	_state = "playing"
+	_row_to = 1.0
+	_view_t = 0.0
+	_view_from = _camera_now()
+	clock.start()
+	await song_done
+	if only_seconds > 0.0:
+		var fade := create_tween()
+		fade.tween_property(clock.player, "volume_db", -60.0, 1.0)
+		await fade.finished
+	clock.stop()
+	# The last note hangs. His hands stay where they are, then go to his lap.
+	await _wait(1.4)
+	_view_t = -1.0
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(body, "play", 0.0, 1.5)
+	tw.tween_property(body, "lean", 0.0, 1.5)
+	tw.tween_property(body, "head_down", 4.0, 1.5)
+	tw.tween_property(body, "head_turn", 0.0, 1.5)
+	tw.tween_property(body, "eyes_shut", 0.0, 0.6)
+	await tw.finished
+
+
+## Very calmly, he looks straight at whoever is watching, and gives them a small wave.
+func wave() -> void:
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(body, "gaze", 1.0, 1.5)
+	tw.parallel().tween_property(self, "pip_yaw", deg_to_rad(FACING - 66.0), 1.5)
+	tw.tween_interval(1.1)   # he has known all along
+	tw.tween_property(body, "smile", 1.0, 0.7)
+	tw.parallel().tween_property(body, "wave", 1.0, 0.8)
+	for k in 3:
+		tw.tween_property(body, "wave_tip", 1.0, 0.24)
+		tw.tween_property(body, "wave_tip", -1.0, 0.3)
+	tw.tween_property(body, "wave_tip", 0.0, 0.2)
+	tw.tween_interval(0.25)
+	tw.tween_property(body, "wave", 0.0, 0.8)
+	tw.tween_property(body, "head_down", 12.0, 0.45)   # a little nod
+	tw.tween_property(body, "head_down", 0.0, 0.5)
+	tw.tween_interval(0.6)
+	await tw.finished
+
+
+## Down off the stool, and he is his own again.
+func down() -> void:
+	var from := pip_at
+	pip_yaw = deg_to_rad(-20.0)
+	var tw := create_tween()
+	tw.tween_property(body, "gaze", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_method(func(k: float) -> void:
+		pip_at = from.lerp(STAND_AT, smoothstep(0.0, 1.0, k)) + Vector3(0, 0.16 * sin(k * PI), 0)
+		body.sit = 1.0 - smoothstep(0.05, 0.7, k), 0.0, 1.0, 0.7)
+	tw.tween_property(body, "smile", 0.0, 0.8)
+	await tw.finished
+	_pip_here = false
+	_pip_anim.speed_scale = 1.0
+
+
+func _wait(secs: float) -> void:
+	await get_tree().create_timer(secs).timeout
+
+
+func _hold_pip() -> void:
+	if _pip_here:
+		return
+	pip_at = to_local(pip.global_position)
+	pip_at.y = 0.0
+	_pip_turn = pip.global_rotation.y - global_rotation.y
+	pip_yaw = _pip_turn
+	_pip_clip = ""
+	_pip_here = true
+
+
+## He walks tonight, whatever the player's run toggle says.
+func _pip_run_off() -> void:
+	world.set("_run", false)
+
+
+# --- Every frame ----------------------------------------------------------------------------------------------
+
+func _step(delta: float) -> void:
+	var now := _now() if _state == "playing" else 0.0
+	if _state == "playing":
+		_play_song(now)
+	_thin = maxf(0.0, _thin - delta)
+	_row_shown = move_toward(_row_shown, _row_to, delta / 1.2)
+	for i in 8:
+		_flash[i] = maxf(0.0, _flash[i] - delta * 3.0)
+	_warm = lerpf(_warm, _warm_to if _state == "playing" else maxf(_warm_to, 0.12), minf(1.0, delta * 0.5))
+	_light.light_energy = (0.55 + 1.5 * _warm) * (1.0 + 0.05 * sin(_clock * 11.0) + 0.04 * sin(_clock * 17.3))
+	_fill.light_energy = 0.55 + 0.45 * body.gaze
+	piano.flame.scale.y = 2.1 + 0.25 * sin(_clock * 13.0)
+	_thin_tune(delta)
+	_step_body(delta, now)
+	_step_motes()
+	if _pip_here:
+		pip_play("pip_idle", 1.0 / 3.0)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _view_t >= 0.0:
+		_view_t += delta
+		_drift()
+
+
+## While notes are being missed, the tune on top goes quiet and what is under it carries on.
+func _thin_tune(delta: float) -> void:
+	if _together == null:
+		return
+	var top := _streams.size() - 1
+	var want := (-13.0 if top > 0 else -6.0) if _thin > 0.0 else 0.0
+	_together.set_sync_stream_volume(top, move_toward(_together.get_sync_stream_volume(top), want, delta * 50.0))
+
+
+func _step_body(delta: float, now: float) -> void:
+	if body == null:
+		return
+	var playing := _state == "playing"
+	if playing:
+		for i in 2:   # each hand is over its next note before it comes
+			for n in _notes:
+				if n.t > now + 0.55:
+					break
+				if n.state == "" and int(n.lane) / 4 == i:
+					_hands[i].to = _hand_x((n.lane + 0.5) / 8.0, i == 1)
+					break
+		body.head_turn = lerpf(body.head_turn, -16.0 - 8.0 * sin(now * 0.37), minf(1.0, delta * 1.5))   # a little our way
+		body.sway = lerpf(body.sway, 4.5 * sin(now * 0.85) + 14.0 * (_hands[0].x + _hands[1].x), minf(1.0, delta * 3.0))
+		body.lean = lerpf(body.lean, 7.0 + 3.0 * sin(now * 0.43) + 3.0 * _warm, minf(1.0, delta * 2.0))
+		body.head_down = lerpf(body.head_down, 11.0 + 7.0 * sin(now * 0.31), minf(1.0, delta * 2.0))
+		body.eyes_shut = move_toward(body.eyes_shut, 1.0 if sin(now * 0.31 + 0.9) > 0.55 and now > 12.0 else 0.0, delta * 2.5)
+		body.swing = lerpf(body.swing, sin(now * 1.7) * 0.7, minf(1.0, delta * 3.0))
+	else:
+		body.sway = lerpf(body.sway, 0.0, minf(1.0, delta * 1.5))
+		body.swing = lerpf(body.swing, 0.25 * sin(_clock * 1.3), minf(1.0, delta * 1.5))
+	for i in 2:
+		var h := _hands[i]
+		h.x = lerpf(h.x, h.to, minf(1.0, delta * 11.0))
+		h.dip = maxf(0.0, h.dip - delta * 4.5)
+		# From the piano's metres to his own size: the wrist is a hand's length back from the key, and a little over it.
+		var wrist := Vector3(h.x / PIP_SCALE, 2.98 - 0.17 * h.dip, 0.7)
+		if i == 0:
+			body.left_at = wrist
+		else:
+			body.right_at = wrist
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		body.gaze_at = cam.global_position
+
+
+# --- The camera while he plays --------------------------------------------------------------------------------
+
+func _camera_now() -> Array:
+	var cam: Camera3D = world.get("_cam")
+	var focus: Vector3 = world.get("_cam_focus")
+	return [to_local(cam.global_position), to_local(focus), cam.fov]
+
+
+## From view to view without ever quite stopping.
+func _drift() -> void:
+	var leg := _view_t / (VIEW_SECONDS if only_seconds <= 0.0 else maxf(only_seconds / VIEWS.size(), 3.0))   # a film sees them all
+	var i := int(leg)
+	var k := smoothstep(0.0, 1.0, leg - i)
+	var from: Array = _view_from if i == 0 else VIEWS[i % VIEWS.size()]
+	var to: Array = VIEWS[(i + 1) % VIEWS.size()]
+	if i == 0:   # the first is quicker, so the row is over open ground when the first note comes
+		to = VIEWS[1]
+		k = smoothstep(0.0, 1.0, leg * 2.6) * 0.75 + 0.25 * leg
+	var cam: Camera3D = world.get("_cam")
+	var focus := to_global((from[1] as Vector3).lerp(to[1], k))
+	cam.global_position = to_global((from[0] as Vector3).lerp(to[0], k))
+	cam.fov = lerpf(from[2], to[2], k)
+	cam.look_at(focus, Vector3.UP)
+	world.set("_cam_focus", focus)
+
+
+# --- Fireflies, stars and a moon ----------------------------------------------------------------------------
+
+func _build_motes() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	_motes = MultiMesh.new()
+	_motes.transform_format = MultiMesh.TRANSFORM_3D
+	_motes.mesh = quad
+	_motes.instance_count = MOTES
+	var mat := ShaderMaterial.new()
+	mat.shader = GLOW
+	mat.set_shader_parameter("colour", Color("ffe08a"))
+	mat.set_shader_parameter("strength", 1.0)
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = _motes
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3(-12, -2, -12), Vector3(24, 10, 24))
+	add_child(mi)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 287
+	for i in MOTES:
+		_seeds.append(Vector4(rng.randf() * TAU, rng.randf_range(1.5, 6.5), rng.randf_range(0.25, 2.6), rng.randf_range(0.6, 1.4)))
+
+
+## A few at first; the more of the tune is caught, the more come to hear it, and the nearer.
+func _step_motes() -> void:
+	var here := 8.0 + (MOTES - 8.0) * _warm
+	for i in MOTES:
+		var s := _seeds[i]
+		var on := clampf(here - i, 0.0, 1.0)
+		var a := s.x + _clock * 0.07 * s.w + 0.4 * sin(_clock * 0.31 * s.w + s.x)
+		var r := s.y * (1.15 - 0.4 * _warm)
+		var at := Vector3(sin(a) * r + 0.3, s.z + 0.25 * sin(_clock * 0.7 * s.w + s.x * 3.0), cos(a) * r)
+		var twinkle := maxf(0.0, sin(_clock * 1.6 * s.w + s.x * 7.0))
+		_motes.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (0.03 + 0.13 * twinkle) * maxf(on, 0.001)), at))
+
+
+func _build_sky() -> void:
+	var soft := GradientTexture2D.new()
+	soft.gradient = Gradient.new()
+	soft.gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	soft.gradient.colors = PackedColorArray([Color.WHITE, Color(0.6, 0.6, 0.6), Color.BLACK])
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	var stars := MultiMesh.new()
+	stars.transform_format = MultiMesh.TRANSFORM_3D
+	stars.use_colors = true
+	stars.mesh = QuadMesh.new()
+	stars.instance_count = 340
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	for i in stars.instance_count:
+		var a := rng.randf_range(-PI, PI)
+		var up := asin(rng.randf_range(0.08, 0.95))
+		var at := Vector3(sin(a) * cos(up), sin(up), cos(a) * cos(up)) * 240.0
+		var size := rng.randf_range(0.7, 1.5) * (1.8 if i % 17 == 0 else 1.0)
+		stars.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * size), at))
+		stars.set_instance_color(i, [Color("ffffff"), Color("cfdcff"), Color("ffe9c9")][i % 3] * rng.randf_range(0.5, 1.0))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = stars
+	mi.material_override = _sky_light(soft)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3.ONE * -250.0, Vector3.ONE * 500.0)
+	add_child(mi)
+	var toward := Vector3(-0.42, 0.36, -1.0).normalized() * 230.0
+	var halo := QuadMesh.new()
+	halo.size = Vector2.ONE * 95.0
+	var halo_mat := _sky_light(soft)
+	halo_mat.albedo_color = Color(0.16, 0.2, 0.36)
+	halo_mat.vertex_color_use_as_albedo = false
+	_part(self, halo, toward * 1.01, halo_mat)
+	var moon := SphereMesh.new()
+	moon.radius = 9.0
+	moon.height = 18.0
+	_part(self, moon, toward, _glow(Color("fff6dc")))
+
+
+func _sky_light(soft: Texture2D) -> StandardMaterial3D:
+	var m := _glow(Color.WHITE, true)
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.albedo_texture = soft
+	m.vertex_color_use_as_albedo = true
+	return m
+
+
+# --- Input ----------------------------------------------------------------------------------------------------
+
+## All of it here, before the world or the menus see it: B is a note tonight, not a way out.
+func _input(event: InputEvent) -> void:
+	super(event)
+	if _state != "playing" or event.is_echo():
+		return
+	if event is InputEventJoypadMotion:
+		_push_stick(event)
+		return
+	for k in 4:
+		if event.is_action_pressed(ARROWS[k]):
+			_press_lane(k)
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(BUTTONS[k][0]):
+			_press_lane(4 + k)
+			get_viewport().set_input_as_handled()
+		elif event.is_action(BUTTONS[k][0]):
+			get_viewport().set_input_as_handled()
+
+
+func _direction(lane: int) -> void:
+	_press_lane(lane)
+
+
+func _unhandled_input(_event: InputEvent) -> void:
+	pass   # no cards to press through
+
+
+# --- The row and the notes --------------------------------------------------------------------------------------
+
+func _draw_hud() -> void:
+	if _row_shown <= 0.0:
+		return
+	var shown := smoothstep(0.0, 1.0, _row_shown)
+	var now := _now() if _state == "playing" else _end + 10.0
+	# A soft dark under the row, so it reads over a lit path.
+	_hud.draw_polygon(PackedVector2Array([Vector2(0, 700), Vector2(SIZE.x, 700), Vector2(SIZE.x, SIZE.y), Vector2(0, SIZE.y)]),
+			PackedColorArray([Color(0.03, 0.03, 0.1, 0.0), Color(0.03, 0.03, 0.1, 0.0), Color(0.03, 0.03, 0.1, 0.75 * shown), Color(0.03, 0.03, 0.1, 0.75 * shown)]))
+	for lane in 8:
+		var f: float = _flash[lane]
+		var at := Vector2(LANE_X[lane], ROW_Y)
+		var tint := COLOURS[lane].lerp(Color.WHITE, 0.5 * f)
+		if f > 0.0:
+			_hud.draw_circle(at, 50.0 + 18.0 * f, Color(COLOURS[lane], 0.3 * f * shown))
+		_draw_mark(lane, at, 40.0 + 5.0 * f, Color(tint, (0.5 + 0.5 * f) * shown), false)
+	var from := on_screen(to_local(piano.heart()))
+	from = Vector2(clampf(from.x, 660.0, 1260.0), clampf(from.y, 220.0, 620.0))
+	for i in range(_notes.size() - 1, -1, -1):
+		var n := _notes[i]
+		var k: float = 1.0 - (n.t - now) / LEAD
+		if k < 0.0 or n.gone > 0.7:
+			continue
+		var goal := Vector2(LANE_X[n.lane], ROW_Y)
+		var colour := COLOURS[n.lane]
+		if n.state == "hit":   # a ring opens where it landed
+			var a: float = 1.0 - clampf(n.gone / 0.5, 0.0, 1.0)
+			_hud.draw_arc(goal, 44.0 + (90.0 if n.get("dead_on", false) else 50.0) * (1.0 - a * a), 0, TAU, 48, Color(colour.lightened(0.35), a * shown), 5.0 * a + 1.0, true)
+			continue
+		var ease_in := pow(k, 1.35)
+		var at: Vector2 = from.lerp(goal, ease_in)
+		var see := smoothstep(0.0, 0.18, k) * shown
+		var size := lerpf(9.0, 40.0, minf(ease_in, 1.0))
+		if n.state == "miss":
+			see *= maxf(0.0, 0.5 - n.gone * 1.2)
+			colour = colour.lerp(Color(0.5, 0.5, 0.6), 0.7)
+		else:   # a tail of light back toward the strings
+			for t in 5:
+				var back := pow(maxf(k - 0.018 * (t + 1), 0.0), 1.35)
+				_hud.draw_circle(from.lerp(goal, back), size * (0.62 - 0.1 * t), Color(colour, 0.13 * see))
+		_draw_mark(n.lane, at, size, Color(colour, see), true)
+
+
+## An arrow, or a round button with its letter. `solid` for a note on its way, an outline for its place in the row.
+func _draw_mark(lane: int, at: Vector2, size: float, colour: Color, solid: bool) -> void:
+	var ink := Color(0.07, 0.06, 0.16, colour.a)
+	if lane < 4:
+		var turn: float = [-PI / 2.0, PI, 0.0, PI / 2.0][lane]
+		var pts := PackedVector2Array()
+		for p: Vector2 in [Vector2(0, -1), Vector2(0.92, 0.02), Vector2(0.4, 0.02), Vector2(0.4, 0.88), Vector2(-0.4, 0.88), Vector2(-0.4, 0.02), Vector2(-0.92, 0.02)]:
+			pts.append(at + p.rotated(turn) * size)
+		if solid:
+			_hud.draw_colored_polygon(pts, colour)
+		pts.append(pts[0])
+		pts.append(pts[1])
+		_hud.draw_polyline(pts, ink if solid else colour, maxf(size * 0.1, 1.5), true)
+		return
+	if solid:
+		_hud.draw_circle(at, size * 0.95, colour, true, -1.0, true)
+	_hud.draw_arc(at, size * 0.95, 0, TAU, 40, ink if solid else colour, maxf(size * 0.1, 1.5), true)
+	if size > 14.0:
+		var letter := GameSettings.binding_name(BUTTONS[lane - 4][0], _pad).get_slice(" / ", 0)
+		var points := int(size * 1.15)
+		var wide := _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		_hud.draw_string(_font, at + Vector2(-wide * 0.5, points * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, points, ink if solid else colour)

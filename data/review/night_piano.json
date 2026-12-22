@@ -1,0 +1,24 @@
+{
+	"title": "The piano that night",
+	"look": [
+		"After the finale it goes dark and starts by itself. Pip finds a piano on the Bandstand Green, sits down and plays.",
+		"Play along with the arrows and the four buttons (J K I L on the keyboard, X A Y B on a pad). Nobody can fail.",
+		"When the song ends he looks at you, waves, and goes on his way. Does the wave feel right? Do the notes sit on the music?"
+	],
+	"pr": 496,
+	"card": "THE-287",
+	"added": "2026-12-22",
+	"order": 53,
+	"jump": {
+		"chapter": "wk_night",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"wickwater_done": true
+		},
+		"at": [
+			262,
+			-10
+		]
+	}
+}
