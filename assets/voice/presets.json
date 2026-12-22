@@ -108,6 +108,14 @@
     "tuppence": {
       "rate": 1.0,
       "mood": "neutral"
+    },
+    "vesper": {
+      "rate": 1.0,
+      "mood": "neutral"
+    },
+    "gideon": {
+      "rate": 1.0,
+      "mood": "neutral"
     }
   },
   "_aliases_how": "Speaker names that borrow a voice above (scripts/babble.gd voice_of).",
