@@ -50,6 +50,15 @@ static func _load() -> void:
 			_data = for_christmas(_data)
 
 
+## Whether this build has the extras (photo mode, Pip's album, the stats page). The Christmas builds leave them
+## out unless release.json's `christmas` block says `"extras": true`.
+static func extras() -> bool:
+	if not OS.has_feature(CHRISTMAS):
+		return true
+	_load()
+	return bool((_data.get("christmas", {}) as Dictionary).get("extras", false))
+
+
 ## The switch as the Christmas builds read it: the gate on, and the `christmas` block's regions.
 static func for_christmas(data: Dictionary) -> Dictionary:
 	var out := data.duplicate()

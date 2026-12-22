@@ -17,7 +17,7 @@ const CAST := [
 	["fitchwell", "", 1.1], ["shellingham", "", 1.1], ["lodgemoor", "", 1.2], ["mushroom_king", "", 1.3], ["frog", "toad_grump", 1.2],
 	["teeterlow", "", 1.5], ["ox", "", 1.6], ["snail", "", 1.1],
 ]
-const EVERY := 2.0  # beats between landings
+const PATIENT := 12  # this many land every other beat, then the queue loses patience and it's every beat
 
 var stomps := 0
 var _villagers: Array[KitCreature] = []
@@ -240,13 +240,18 @@ func invite_one() -> void:
 	v.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-## Moves everybody. `since` is beats from the first landing, `room` how many landings fit. Returns how flat he is now.
-func parade(since: float, room: int, body: Vector3) -> float:
+## When villager `i` lands, in beats from the first landing.
+static func landing(i: int) -> float:
+	return float(i + mini(i, PATIENT))
+
+
+## Moves everybody. `since` is beats from the first landing. Returns how flat he is now.
+func parade(since: float, body: Vector3) -> float:
 	var flat := 0.0
 	for i in _villagers.size():
 		var v := _villagers[i]
-		var t := since - i * EVERY
-		var here := i < room and t > -4.5 and t < 5.0
+		var t := since - landing(i)
+		var here := t > -4.5 and t < 5.0
 		v.visible = here
 		v.process_mode = Node.PROCESS_MODE_INHERIT if here else Node.PROCESS_MODE_DISABLED
 		if not here:

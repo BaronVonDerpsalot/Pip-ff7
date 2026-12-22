@@ -9,11 +9,13 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |
+| stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | change the ending, the album or the credits roll, or hook the ending up | `ending.md` |
 | add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
+| work on the Hello snap game, or give it Pip's own voice | `hello-snap.md` |
 | make villagers walk, chat, queue, gather or follow a day | `npc-routines.md`, `npc-wander.md` |
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
 | add a foe, group, fart, item or move in battle | `battle-data.md` |
@@ -32,8 +34,11 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | have a bot play the story through, or check a place can be walked to | `playthrough-bot.md` |
+| ask the user to record something, or use one of their recordings | `voice-studio.md` |
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
+| send Christine new content after she has the game | `updates.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
+| change photo mode, Pip's album, his captions or the stats page | `photo-and-stats.md` |
 | sound, stems, music | `music.md`, `stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |

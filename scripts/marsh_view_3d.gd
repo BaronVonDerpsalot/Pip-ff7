@@ -36,6 +36,10 @@ var _lift := 0.0
 var _firefly: Node3D
 var _firefly_light: OmniLight3D
 var _halo_tex: GradientTexture2D
+## Who the tilt-shift blur keeps sharp (TiltShift3D reads this).
+var _pip: Node3D:
+	get:
+		return _people.get(screen.pip) as Node3D
 
 
 static func covers(on: Screen) -> bool:
@@ -92,6 +96,7 @@ func _ready() -> void:
 	camera.far = 320.0
 	add_child(camera)
 	camera.make_current()
+	TiltShift3D.attach(self, camera)
 	_halo_tex = FireflyFollower.glow_texture()
 	screen.pip.farted.connect(_on_farted)
 	screen.pip.fart_blast.connect(_on_blast)

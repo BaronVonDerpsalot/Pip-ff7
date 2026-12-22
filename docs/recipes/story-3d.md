@@ -27,14 +27,20 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
   talking; the treaty end to end; save and load).
 
 ## Adding a cutscene
-1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in`, `flag <id>`, `quest <id>`. `zoom` and `shake` are skipped, so one cutscene can serve a painted screen and a 3D square. Positions are metres, `x,z` (x east, z south).
+1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in`, `flag <id>`, `quest <id>`. `zoom` is skipped, so one cutscene can serve a painted screen and a 3D square. Planned shots, the band, crowds and the murk: `cinematics-3d.md`. Positions are metres, `x,z` (x east, z south).
 2. In `lines/story_3d.txt` add `== trigger <id>` with `at: x,z`, `radius`, `cutscene` and, if it needs an NPC in the square, `needs: <npc id>`. It plays once per save (`cutscene:<name>` flag).
 3. `tests/test_cutscenes.gd` reads every cutscene in the file and checks the `say` lines exist.
 
-In 3D a cutscene also plays `light <day|golden|dusk|night|murk>` (the sky and lamps), `wake <npc id>...` (a swirl-eyed
+In 3D a cutscene also plays `light <day|golden|dusk|bluehour|night|murk>` (the sky and lamps), `wake <npc id>...` (a swirl-eyed
 villager wakes with their line) and `fart` (Pip lets one off, waking those in range); the painted screens skip `light` and
 `wake`. Wickwater's three turns are worked examples: `festival_lights`, `visitors_arrive`, `murk_arrives` and `murk_push`
 (`lines/cutscenes.txt`, triggers at the end of `lines/story_3d.txt`).
+
+## Arriving in a district
+`scripts/first_sight.gd` (`FirstSight`, started at the end of `district_3d.gd`'s `_ready`) covers the screen on every arrival until the streets round Pip are built, and builds faster meanwhile (`slice_ms`, `Viewport.disable_3d`). The first walk in from the Prologue also gets the reveal (THE-247): the name, the flight over the roofs, Pip through the gate, then `wk_first_sight` in `lines/wickwater.txt`.
+- To change the flight, edit `PATH`, `LOOK` and `FLIGHT` at the top of the script. Squares load round `STREAM_AT` while it plays, so anything the camera sees must be within `STREAM_R` of it.
+- To see it again, start a new game, or clear the flag `cutscene:wk_first_sight` before leaving the Prologue. Runs with flags after `--` get no plain cover, but walking in from the Prologue always plays the reveal.
+- Check it: `tools/first_sight_probe/reveal.tscn` (cases and pictures at the top of `reveal.gd`), and `scratch/first_sight/scout.tscn` for trying camera spots.
 
 ## Adding a quest step
 Write the quest in `lines/quests.txt` (`quests.md`). A step's check can be a flag a conversation sets (`sets:`), a flag a cutscene sets (`flag <id>`), `talked:<npc>`, `met:<npc>`. A cutscene starts a quest with `quest <id>`, or the quest starts itself with `starts:`.
@@ -45,4 +51,6 @@ Write the quest in `lines/quests.txt` (`quests.md`). A step's check can be a fla
 ## Gotchas
 - (2026-12-19) The conversation box is a CanvasLayer on the current scene, so it needs nothing 3D-specific. It is the host's job to hold Pip still while it is open (`story.busy`).
 - (2026-12-19) A trigger waits for its `needs` NPC to be placed, because squares are built as Pip nears them; a cutscene that aims the camera at a missing NPC would skip its first steps.
+- (2026-12-22) From high up the village looks like a few models on a lawn. The good views are at roof height (12 to 16 m), looking down a street, with roofs in the near corners.
+- (2026-12-22) Blending the day sky towards the golden one gives a grey-brown sky. Warm the sunlight and leave the sky alone.
 - (2026-12-19) Portraits come from `assets/portraits/`, which is empty in the repo, so boxes show the speaker's initial until they are painted.

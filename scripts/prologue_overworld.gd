@@ -60,6 +60,7 @@ const GATE_REACH := 3.4
 
 var _pip: Node3D
 var _anim: AnimationPlayer
+var _sounds := PipSounds.new()
 var _camera: Camera3D
 var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
@@ -85,6 +86,7 @@ var last_blocked := false
 
 func _ready() -> void:
 	ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
+	add_child(_sounds)
 	Sfx.loop(self, "marsh_frogs", -14.0)
 	_rng.seed = seed_value
 	_noise.seed = seed_value
@@ -111,6 +113,7 @@ func _ready() -> void:
 	_camera.fov = 46.0
 	_camera.far = 320.0
 	add_child(_camera)
+	TiltShift3D.attach(self, _camera)
 	_pip.position = _on_ground(road_x(START_Z), START_Z)
 	_yaw = PI  # facing north, up the valley
 	var back := SaveGame.take_arrival(scene_file_path)
@@ -816,6 +819,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not (_busy or ScreenChanger.busy or DialogueBox.is_open(get_tree())):
 		_walk(delta)
+		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation == "pip_walk")
 		if at_gate():
 			_enter_wickwater()
 	else:

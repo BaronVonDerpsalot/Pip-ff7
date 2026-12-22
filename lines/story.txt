@@ -70,3 +70,4 @@ title: The road down (the way to Tidesend is open)
 main: road_down
 link: wk_link_road res://lines/wickwater.txt
 note: The end of the Wickwater stretch. Tidesend isn't built, so nothing sets tidesend_reached yet: whoever builds its arrival sets it, and the Tidesend chapters go after this one.
+time: bluehour

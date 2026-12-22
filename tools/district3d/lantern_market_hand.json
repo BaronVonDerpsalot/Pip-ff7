@@ -5,7 +5,7 @@
 	"squares": [
 		{"id": "A", "name": "Market Square", "c": [0, 0], "r": 24, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.62, "stalls": 9, "stall_inset": 6.5, "strollers": 14, "stroll_min": 5.5, "stroll_edge": 9,
 			"crowd": ["crowd_h1_market_hagglers", "crowd_h1_tub_watchers", "bark_courtyard_gossip_squirrel", "bark_festival_frog", "bark_festival_squirrel"],
-			"quest_stalls": {"0": "Ice cream counter (quest: ice_cream_rain, count the tub)"},
+			"quest_stalls": {"0": "Ice cream counter"},
 			"story_stalls": {"0": "market_stallholders"},
 			"covers": ["c", "b1", "b2"],
 			"place": [
@@ -44,7 +44,7 @@
 				{"t": "bin", "at": [12.0, 9.0], "yaw": 127},
 				{"t": "door", "text": "Beached cabin door", "at": [10, -8], "interior": "h2_beached_interior_day_01", "yaw": -20},
 				{"t": "door", "text": "Drowned cellar door", "at": [-11, 7], "interior": "h2_drowned_interior_day_01", "yaw": 40},
-				{"t": "marker", "kind": "quest", "text": "Mistle's lamp post (npc: Mistle)", "at": [-6, 9]},
+				{"t": "marker", "kind": "quest", "text": "Mistle's lamp post", "at": [-6, 9]},
 				{"t": "creature", "path": "mistle/mistle_live.glb", "at": [-6, 7.6], "yaw": 180, "h": 0.7, "block": 0.4, "story": "mistle"},
 				{"t": "marker", "kind": "sign", "text": "Painted doorpost", "at": [7.5, -6.5], "story": "doorpost_two"},
 				{"t": "piece", "path": "props/hand_cart.glb", "at": [4, 6], "yaw": 30, "w": 2.0, "hull": 0.03}
@@ -58,7 +58,7 @@
 				{"t": "bin", "at": [15.8, -6.4], "yaw": 68},
 				{"t": "awning_maze"},
 				{"t": "door", "text": "Sluice-keeper's door", "at": [-14, 9], "interior": "h2_sluice_interior_day_01", "yaw": 30},
-				{"t": "marker", "kind": "quest", "text": "Bunting on the stall roof", "at": [5, -4], "story": "bunting_2"}
+				{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 20, "at": [5, -4], "story": "bunting_2"}
 			]},
 		{"id": "E", "name": "Stair Alley", "c": [0, -96], "r": 15, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 0, "stall_inset": 5, "strollers": 5, "sloped": true,
 			"crowd": ["crowd_h1_bench_grumblers", "bark_sign_painter", "bark_lane_dusk_squirrel", "crowd_h1_sweethearts"],

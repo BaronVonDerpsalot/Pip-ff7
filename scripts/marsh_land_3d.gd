@@ -67,6 +67,7 @@ func setup(screen: Screen) -> void:
 
 ## The land is built once and stands still: Pip and the camera belong to MarshView3D.
 func _ready() -> void:
+	_sounds.queue_free()  # Pip's steps and farts sound from the Screen's own Pip
 	_rng.seed = seed_value
 	_noise.seed = seed_value
 	_noise.frequency = 0.03

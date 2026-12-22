@@ -5,6 +5,13 @@
 
 # --- Lantern Market ------------------------------------------------------------------------------------------------
 
+== wk_first_sight
+# THE-247: the first walk in from the Prologue, right after the view over the roofs. Draft wording for the user.
+Pip [surprised]: It's got ROOFS. It's got so many roofs.
+Firefly [happy]: I counted them on the way over. Then a frog waved and I lost my place.
+Pip [happy]: Which one's the ice cream?
+Firefly [neutral]: Up the road, past the enormous sleeping thing. Quietly past it.
+
 == wk_mistle_hello
 (A fairy no bigger than one of Pip's ears hovers by the lamp post. Her glow goes on, off, on, each time a little late.)
 Mistle [happy, happy]: Pip! You came! Wipe your feet. Three times. Once for the treaty, once for your mother, once for...
@@ -138,7 +145,8 @@ Marshal: Entries open when the festival's nearly here. I'll know. I always know.
 Marshal: The Festival Barrow Race! Out to the first bend, round the second, and home to the line.
 Marshal: Entrants bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond.
 Pip [happy]: I haven't got a barrow!
-Marshal: You do now. Mind the apples. You have a hundred and forty seconds, and I have a whistle.
+Marshal: You do now. You're against Twitch, Spawnbury and the badger. Nobody has asked the badger its name.
+Marshal: Follow the gold arrows. Home in a hundred and forty seconds counts. Home first counts more. I have a whistle.
 (The whistle goes.)
 
 == wk_barrow_go
@@ -146,9 +154,15 @@ Marshal: The whistle's gone, small round person! Out to the first bend, round th
 
 == wk_barrow_win
 (Pip skids over the chalk line in a spray of grass. The goose clicks a very old stopwatch.)
-Marshal: With seconds to spare! A new record, in that it's the first. The Committee accepts no responsibility for the grass.
+Marshal: Home, and inside the time! Not first. But the stopwatch is happy, and that's the one that writes things down. The Committee accepts no responsibility for the grass.
 Pip [happy]: Is there a prize?
 Marshal: Forty pebbles, and the applause of a goose.
+
+== wk_barrow_first
+(Pip skids over the chalk line in a spray of grass, first by a whisker. Behind him, somebody's cargo goes everywhere.)
+Marshal: First! FIRST! Small round person, by a whisker! The Committee accepts no responsibility for the badger's feelings.
+Pip [happy]: Is there a prize?
+Marshal: Forty pebbles, and the applause of a goose. Standing applause. I was already standing, but still.
 
 == wk_barrow_lose
 (The whistle goes again. Somewhere in the village, a squirrel with a stopwatch is shaking their head.)
@@ -641,8 +655,9 @@ Pip [worried]: (whispering) Is it the Organ? Did I wake it?
 Firefly: You didn't. But something's coming over the wall at the courtyard, and if the Organ loses the tune, that road stays dark. Come on. Quickly.
 
 == wk_link_road
-Firefly: Look. Out past Reed Row. The lamps are lit, all the way down.
-Pip [happy]: That's the way to the Lowmere!
+Firefly: The village is keeping time, Pip. And the road lamps follow the music.
+Pip [surprised]: So the far road's going to light up?
+Firefly: Let's go and see. Out past Reed Row. That's the way to the Lowmere.
 Firefly: Tidesend first. After that it's downhill.
 Pip [happy]: And we've got friends! There's you, and Mistle, and the whole band, and the toad!
 Firefly: The toad said no.

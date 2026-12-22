@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-// Tilt-shift blur (scripts/post_pass.gd), like Octopath Traveler: the screen stays sharp in a band around
+// Tilt-shift blur (scripts/tilt_shift_3d.gd; post_pass.gd on the painted screens), like Octopath Traveler: the screen stays sharp in a band around
 // Pip and blurs smoothly towards the top and bottom, so the scene reads like a miniature. Drawn on a
 // full-screen rectangle over everything.
 
@@ -18,13 +18,12 @@ void fragment() {
 	vec3 sum = texture(screen_tex, SCREEN_UV).rgb;
 	float n = 1.0;
 	if (r > 0.3) {
-		// Two rings of eight taps, turned against each other, for a soft round blur.
+		// Eight taps, alternately at half and full radius: soft enough at this size, and cheap on a small card.
 		for (int i = 0; i < 8; i++) {
-			float a = float(i) * 0.785398;
-			vec2 dir = vec2(cos(a), sin(a));
-			sum += texture(screen_tex, SCREEN_UV + dir * r * 0.5 * SCREEN_PIXEL_SIZE).rgb;
-			sum += texture(screen_tex, SCREEN_UV + vec2(cos(a + 0.39), sin(a + 0.39)) * r * SCREEN_PIXEL_SIZE).rgb;
-			n += 2.0;
+			float a = float(i) * 0.785398 + 0.39;
+			float reach = (i % 2 == 0) ? r : r * 0.55;
+			sum += texture(screen_tex, SCREEN_UV + vec2(cos(a), sin(a)) * reach * SCREEN_PIXEL_SIZE).rgb;
+			n += 1.0;
 		}
 	}
 	COLOR = vec4(sum / n, 1.0);

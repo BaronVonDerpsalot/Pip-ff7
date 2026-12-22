@@ -11,3 +11,6 @@ addons/ziva_agent/
 
 # Private music (ripped tracks, MIDI transcriptions and stems made from them): never committed, see docs/recipes/music.md
 /local_music/
+
+# Stamped into each gift build (tools/build/update.py, docs/recipes/updates.md).
+update_base.json

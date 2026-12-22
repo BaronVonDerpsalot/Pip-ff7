@@ -1,0 +1,23 @@
+{
+	"name": "Gisa (Filmstro) for the festival and the finale: the band coming in one by one",
+	"bpm": 80.3566,
+	"beats_per_bar": 4,
+	"loop_beats": 72,
+	"first_beat": 0.0,
+	"fade_beats": 2,
+	"stems": {
+		"percussion": "gisa_percussion.ogg",
+		"plucked": "gisa_plucked.ogg",
+		"strings": "gisa_strings.ogg",
+		"tuned": "gisa_tuned.ogg"
+	},
+	"moods": [
+		{"name": "silent", "mix": {}},
+		{"name": "murk", "mix": {"strings": 0.32}},
+		{"name": "reed", "mix": {"strings": 0.7}},
+		{"name": "string", "mix": {"strings": 0.8, "plucked": 1.0}},
+		{"name": "chimes", "mix": {"strings": 0.9, "plucked": 1.0, "tuned": 1.0}},
+		{"name": "band", "mix": {"strings": 1.0, "plucked": 1.0, "tuned": 1.0, "percussion": 1.0}}
+	],
+	"stingers": {}
+}

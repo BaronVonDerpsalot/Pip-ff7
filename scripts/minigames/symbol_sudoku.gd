@@ -1,21 +1,51 @@
 extends Control
-## Minigame prototype (Later: Minigames, throwaway): symbol sudoku. Pip can't do numbers, so the 9x9 grid uses
-## nine marsh symbols. A fresh puzzle each time, always with one solution, scratched into a rock, with Pip beside
-## it offering confidently wrong hints. Three difficulties, picked on the rock before each puzzle:
+## Symbol sudoku, the badger's rock in the Lantern Market. Pip can't do numbers, so the 9x9 grid uses nine marsh
+## symbols. A fresh puzzle each time, always with one solution, scratched into a rock, with Pip beside it offering
+## confidently wrong hints. Three difficulties, picked on the rock:
 ##   Tadpole: about 40 givens, and every step is a cell with only one symbol left (naked singles).
 ##   Frog:    about 32 givens, and it needs "this symbol fits only one place in this row/column/box" (hidden singles).
 ##   Toad:    about 25 givens, and singles alone get stuck: it needs deeper reasoning or a careful guess.
 ## Each level is checked by a small solver that only knows the moves that level allows.
-## Not part of the game: open scenes/minigames/symbol_sudoku.tscn and run it (F6).
-## Controls: move_* moves the cursor. talk (pad A, Space, Enter) opens the 3x3 symbol picker on an empty cell;
-## in the picker move_* picks, talk places, fart clears the cell. fart (pad X, Q) outside the picker asks Pip.
-## ui_cancel (Esc, pad B) goes back to the difficulty choice.
+## Nobody can get stuck: every third time he's asked, Pip peeks at the answers and is right, and he starts with any
+## symbol that's wrong. In easy mode (MinigameAssist) he always peeks.
+## The puzzle in hand is kept in the save after every move, so the rock offers to carry on with it next time.
+## Controls: move_* moves (held, it repeats: MenuNav). talk opens the 3x3 symbol picker on a cell and places the
+## symbol; fart asks Pip, or rubs a symbol out in the picker. ui_cancel closes the picker, then goes back to the
+## choice, then leaves (held, it leaves at any time: MinigameLink).
+
+const COIN := preload("res://assets/minigames/platformer/kenney/coin.ogg")
+const PLOP := preload("res://assets/audio/skim/plop.ogg")
+const SCRATCH := preload("res://assets/audio/skim/skip_1.ogg")
+const TOOT := preload("res://assets/pip/fart.wav")
 
 ## Symbols, in picker order (the picker is laid out 3x3 like a phone keypad).
 const SYMBOLS := ["mushroom", "ice cream", "frog", "firefly", "pom-pom", "lily pad", "cattail", "acorn", "snail"]
 const SIZE := Vector2(1920, 1080)
 const CELL := 96.0
 const ORIGIN := Vector2(300, 108)
+const SLAB := Rect2(260, 68, CELL * 9 + 80, CELL * 9 + 80)
+const PIP_AT := Vector2(1560, 690)
+const PIP_SCALE := 1.35
+
+const INK := Color(0.16, 0.1, 0.09)
+const STONE := Color(0.7, 0.68, 0.64)
+const CREAM := Color(1, 0.98, 0.92)
+const GOLD := Color(1.0, 0.85, 0.5)
+const RED := Color(0.85, 0.15, 0.1)
+
+## Every this many asks, Pip peeks at the answers.
+const PEEK_EVERY := 3
+## Seconds a win ignores talk, so a press meant for the last symbol doesn't skip it.
+const WIN_PAUSE := 1.0
+## Seconds a symbol takes to pop in, and a finished row, column or box to flash.
+const POP := 0.25
+const FLASH := 0.7
+
+const DONE_FLAG := "symbol_sudoku_done"
+## Followed by the level's number: how many of that level have been solved.
+const SOLVED_FLAG := "symbol_sudoku_solved_"
+## The unfinished puzzle: "level|solution|givens|board", the last three as 81 digits.
+const KEPT_FLAG := "symbol_sudoku_kept"
 
 ## [name, givens to aim for, hardest move the solver may use, chance Pip's hint is right, Pip's blurb].
 ## Moves: 1 naked singles only, 2 naked and hidden singles, 3 anything (and singles alone must not be enough).
@@ -32,35 +62,52 @@ const LEVELS := [
 ## Seed for the puzzle; 0 makes a new one each run.
 @export var puzzle_seed := 0
 
+## {a} is the symbol with its article, {n} without.
 const PIP_LINES := [
-	"Obviously a %s. I can smell it.",
-	"%s. Trust me, I'm basically a professor.",
-	"That one's a %s. Christine told me. Probably.",
-	"Ooh! A %s! I'd bet my pom-pom on it.",
-	"%s goes there. Don't check, just believe.",
-	"I counted on my toes. %s.",
+	"Obviously {a}. I can smell it.",
+	"{n}. Trust me, I'm basically a professor.",
+	"That one's {a}. Christine told me. Probably.",
+	"Ooh! {a}! I'd bet my pom-pom on it.",
+	"{n} goes there. Don't check, just believe.",
+	"I counted on my toes. {n}.",
 ]
 const PIP_RIGHT := [
-	"...wait, is that actually right? %s? Huh.",
-	"%s. Even I'm surprised.",
+	"...wait, is that actually right? {n}? Huh.",
+	"{n}. Even I'm surprised.",
 ]
+const PIP_PEEKED := [
+	"Fine. I peeked at the back of the rock. It's {a}. Really.",
+	"Don't tell the badger, but I looked. {a}. Honest.",
+]
+const PIP_WRONG_ONE := "I peeked at the back of the rock. That {n} is wrong. It wasn't me."
 
 var _rng := RandomNumberGenerator.new()
-var _choosing := true
-var _level := 1
+## choose, making (a puzzle, on another thread), playing, picking (a symbol), won, leaving
+var _state := "choose"
+var _row := 0                    # the row picked on the choice
+var _level := 0
 var _solution: Array[int] = []   # 81 values 1..9
 var _givens: Array[bool] = []
 var _board: Array[int] = []      # 0 empty
+var _made := {}                  # what the maker's thread hands back
+var _task := -1
 var _cursor := Vector2i(4, 4)
-var _picking := false
 var _pick := 4                   # 0..8 in the picker
 var _hint_cell := -1
 var _hint_symbol := 0
-var _solved := false
+var _hint_true := false
+var _asks := 0
+var _won_for := 0.0
+var _pops := {}                  # cell -> seconds left of its pop
+var _flashes := {}               # cell -> seconds left of its flash
+var _shown_pad := false
+var _nav: MenuNav
 var _live: PipLive3D
 var _pip: Sprite2D
+var _pip_tween: Tween
 var _bubble: Label
 var _status: Label
+var _prompts: Label
 var _unit_cache: Array = []  # rows, columns and boxes (_units)
 
 
@@ -70,16 +117,27 @@ func _ready() -> void:
 	else:
 		_rng.randomize()
 	size = SIZE
+	var scenery := Control.new()
+	scenery.show_behind_parent = true
+	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scenery.draw.connect(_draw_scenery.bind(scenery))
+	add_child(scenery)
 	_live = PipLive3D.new()
 	add_child(_live)
 	_pip = Sprite2D.new()
 	_pip.texture = _live.viewport.get_texture()
-	_pip.position = Vector2(1560, 700)
-	_pip.scale = Vector2.ONE * 1.35
+	_pip.position = PIP_AT
+	_pip.scale = Vector2.ONE * PIP_SCALE
 	add_child(_pip)
-	_bubble = _make_label(34, Vector2(1270, 150), Vector2(580, 300))
-	_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status = _make_label(26, Vector2(270, 1032), Vector2(900, 40))
+	_bubble = _make_label(36, Rect2(1270, 150, 580, 290))
+	_bubble.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_status = _make_label(40, Rect2(1246, 56, 628, 56))
+	_prompts = _make_label(34, Rect2(1246, 940, 628, 118))
+	_prompts.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_nav = MenuNav.new()
+	_nav.moved.connect(_on_moved)
+	add_child(_nav)
+	_nav.process_mode = Node.PROCESS_MODE_INHERIT  # a held direction stops with the game when it's paused
 	_board.resize(81)
 	_board.fill(0)
 	_givens.resize(81)
@@ -90,73 +148,224 @@ func _ready() -> void:
 		_choose()
 
 
-## Back to the rock's difficulty choice.
+func _exit_tree() -> void:
+	if _task != -1:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and _nav != null:
+		_nav.rest()  # a direction let go behind the pause menu
+
+
+## Back to the rock's choice: the unfinished puzzle first, if there is one.
 func _choose() -> void:
-	_choosing = true
-	_picking = false
-	_status.text = "Up / down: how hard.   A / Space: scratch a puzzle."
-	_bubble.text = LEVELS[_level][4]
-	queue_redraw()
+	_state = "choose"
+	_row = 0 if _has_kept() else _level
+	_say_row()
+	_refresh()
+
+
+## The rows of the choice: -1 carries on, 0 to 2 start a level.
+func _rows() -> Array[int]:
+	var rows: Array[int] = [0, 1, 2]
+	if _has_kept():
+		rows.push_front(-1)
+	return rows
+
+
+func _say_row() -> void:
+	var level := _rows()[_row]
+	_bubble.text = LEVELS[level][4] if level >= 0 else "That's the one we started! I didn't touch it. I licked it once."
 
 
 func _start(level: int) -> void:
 	_level = level
-	_choosing = false
-	_new_puzzle()
-	_bubble.text = "I scratched this %s one into the rock myself. Press X if you get stuck. I'm very good at these." % (LEVELS[level][0] as String).to_lower()
+	_state = "making"
+	_bubble.text = "Hold on. Scratching..."
+	_play(SCRATCH, 0.8)
+	_task = WorkerThreadPool.add_task(_make_puzzle.bind(level))
+	_refresh()
 
 
-func _make_label(font_size: int, at: Vector2, box: Vector2) -> Label:
+func _puzzle_made() -> void:
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	_board = _made.puzzle
+	_solution = _made.solution
+	_givens.clear()
+	for v in _board:
+		_givens.append(v != 0)
+	_cursor = Vector2i(4, 4)
+	_keep()
+	_begin("I scratched this %s one myself. Stuck? Ask me! If I'm wrong, ask again. I'll crack and look at the answers."
+			% _level_word())
+
+
+func _begin(line: String) -> void:
+	_state = "playing"
+	_hint_cell = -1
+	_asks = 0
+	_pops.clear()
+	_flashes.clear()
+	_bubble.text = line
+	_refresh()
+
+
+func _level_word() -> String:
+	return (LEVELS[_level][0] as String).to_lower()
+
+
+# --- The unfinished puzzle, kept in the save ---------------------------------------------------------------
+
+func _keep() -> void:
+	var givens := ""
+	for g in _givens:
+		givens += "1" if g else "0"
+	GameState.set_flag(KEPT_FLAG, "%d|%s|%s|%s" % [_level, "".join(_solution), givens, "".join(_board)])
+
+
+func _has_kept() -> bool:
+	return not _kept().is_empty()
+
+
+## The kept puzzle as {level, solution, givens, board}, or {} if there is none or it doesn't add up.
+func _kept() -> Dictionary:
+	var parts := str(GameState.get_flag(KEPT_FLAG, "")).split("|")
+	if parts.size() != 4 or not parts[0].is_valid_int() or int(parts[0]) < 0 or int(parts[0]) >= LEVELS.size():
+		return {}
+	var solution: Array[int] = []
+	var givens: Array[bool] = []
+	var board: Array[int] = []
+	for k in [1, 2, 3]:
+		if parts[k].length() != 81 or not parts[k].is_valid_int():
+			return {}
+	for i in 81:
+		solution.append(int(parts[1][i]))
+		givens.append(parts[2][i] == "1")
+		board.append(int(parts[3][i]))
+		if givens[i] and board[i] != solution[i]:
+			return {}
+	for i in 81:
+		var d := solution[i]
+		solution[i] = 0
+		var fits := d > 0 and _allowed(solution, i, d)
+		solution[i] = d
+		if not fits:
+			return {}
+	return {"level": int(parts[0]), "solution": solution, "givens": givens, "board": board}
+
+
+func _carry_on() -> void:
+	var kept := _kept()
+	_level = kept.level
+	_solution = kept.solution
+	_givens = kept.givens
+	_board = kept.board
+	_begin("Right where we left it. I'd nearly cracked it.")
+
+
+# --- Words, prompts and sounds -----------------------------------------------------------------------------
+
+func _make_label(font_size: int, box: Rect2) -> Label:
 	var l := Label.new()
 	UIStyle.menu_font_on(l)
-	l.position = at
-	l.size = box
+	l.position = box.position
+	l.size = box.size
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", Color(0.16, 0.1, 0.09))
+	l.add_theme_color_override("font_color", INK)
 	add_child(l)
 	return l
 
 
-# --- Puzzle -----------------------------------------------------------------------------------------------
+## The first button or key the player has set for an action, for whatever they last touched.
+func _key(action: StringName) -> String:
+	return GameSettings.binding_name(action, _shown_pad).get_slice(" / ", 0).replace("Escape", "Esc")
 
-func _new_puzzle() -> void:
-	var started := Time.get_ticks_msec()
-	var target: int = LEVELS[_level][1]
-	var moves: int = LEVELS[_level][2]
-	var best: Array[int] = []
-	var best_givens := 82
-	# Each level must need its own hardest move, so Frog isn't secretly a Tadpole and Toad beats the singles
-	# solver. A dig that the level below can finish is tried again (a few times, then the last one stands).
-	for attempt in 8:
-		var dug := _dig(target, moves)
-		var givens: int = 81 - dug.count(0)
-		var ok := moves == 1 or _logic_solve(dug.duplicate(), moves - 1) < 81
-		if ok:
-			best = dug
-			best_givens = givens
-			break
-		if givens < best_givens:
-			best = dug
-			best_givens = givens
-	_board = best
-	_givens.clear()
-	for v in best:
-		_givens.append(v != 0)
-	_solved = false
-	_cursor = Vector2i(4, 4)
-	_hint_cell = -1
+
+## The status line, the prompts and the rock.
+func _refresh() -> void:
+	_shown_pad = ButtonHints.using_pad()
+	var talk := _key(&"talk")
+	var fart := _key(&"fart")
+	var back := _key(&"ui_cancel")
 	var level_name: String = LEVELS[_level][0]
-	var ms := Time.get_ticks_msec() - started
-	_status.text = "%s: %d givens, one solution (made in %d ms)   Esc / B: change difficulty" % [level_name, best_givens, ms]
-	print("Sudoku %s: %d givens in %d ms (%s)" % [level_name, best_givens, ms, _grade(_board)])
+	_status.text = ""
+	match _state:
+		"choose":
+			_prompts.text = "%s: start" % talk
+			if MinigameLink.active():
+				_prompts.text += "      %s: leave" % back
+		"playing":
+			_status.text = "%s: %d to go" % [level_name, _board.count(0)]
+			_prompts.text = "%s: scratch a symbol\n%s: ask Pip      %s: back" % [talk, fart, back]
+		"picking":
+			_status.text = "%s: %d to go" % [level_name, _board.count(0)]
+			_prompts.text = "%s: this one\n%s: rub it out      %s: never mind" % [talk, fart, back]
+		"won":
+			_status.text = "%s: solved!" % level_name
+			_prompts.text = "%s: another one" % talk
+			if MinigameLink.active():
+				_prompts.text += "      %s: leave" % back
+		_:
+			_prompts.text = ""
 	queue_redraw()
 
 
-## A full grid with symbols taken away in a random order. Each removal is kept only if the puzzle can still be
+func _play(stream: AudioStream, pitch := 1.0, volume_db := 0.0) -> void:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.pitch_scale = pitch
+	p.volume_db = volume_db
+	p.bus = GameSettings.bus("Effects")
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.play()
+
+
+## Pip squashes and springs back, or hops for joy.
+func _bounce(hops := 0) -> void:
+	if _pip_tween:
+		_pip_tween.kill()
+	_pip.position = PIP_AT
+	_pip.scale = Vector2(1.45, 1.25)
+	_pip_tween = create_tween()
+	_pip_tween.tween_property(_pip, "scale", Vector2.ONE * PIP_SCALE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for k in hops:
+		_pip_tween.tween_property(_pip, "position:y", PIP_AT.y - 60.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_pip_tween.tween_property(_pip, "position:y", PIP_AT.y, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+# --- Puzzle -----------------------------------------------------------------------------------------------
+
+## Runs on another thread (a Toad can take a while): touches only _rng, the unit cache and _made.
+func _make_puzzle(level: int) -> void:
+	var target: int = LEVELS[level][1]
+	var moves: int = LEVELS[level][2]
+	var best := {}
+	var best_givens := 82
+	# Each level must need its own hardest move, so Frog isn't secretly a Tadpole and Toad beats the singles
+	# solver. A dig that the level below can finish is tried again (a few times, then the best one stands).
+	for attempt in 8:
+		var solution := _full_grid()
+		var dug := _dig(solution, target, moves)
+		var givens: int = 81 - dug.count(0)
+		var ok := moves == 1 or _logic_solve(dug.duplicate(), moves - 1) < 81
+		if ok or givens < best_givens:
+			best = {"puzzle": dug, "solution": solution}
+			best_givens = givens
+		if ok:
+			break
+	_made = best
+
+
+## The full grid with symbols taken away in a random order. Each removal is kept only if the puzzle can still be
 ## finished with the level's moves (Tadpole, Frog), or still has exactly one solution (Toad).
-func _dig(target: int, moves: int) -> Array[int]:
-	_solution = _full_grid()
-	var puzzle: Array[int] = _solution.duplicate()
+func _dig(solution: Array[int], target: int, moves: int) -> Array[int]:
+	var puzzle: Array[int] = solution.duplicate()
 	var order: Array[int] = []
 	for i in 81:
 		order.append(i)
@@ -238,7 +447,7 @@ func _units() -> Array:
 	return _unit_cache
 
 
-## Which moves a puzzle needs, for the log: "naked singles", "hidden singles" or "beyond singles".
+## Which moves a puzzle needs, for the test: "naked singles", "hidden singles" or "beyond singles".
 func _grade(puzzle: Array[int]) -> String:
 	if _logic_solve(puzzle.duplicate(), 1) == 81:
 		return "naked singles"
@@ -325,67 +534,191 @@ func _shuffle(list: Array[int]) -> void:
 # --- Input -------------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	var step := Vector2i.ZERO
-	if event.is_action_pressed("move_left", true):
-		step = Vector2i(-1, 0)
-	elif event.is_action_pressed("move_right", true):
-		step = Vector2i(1, 0)
-	elif event.is_action_pressed("move_up", true):
-		step = Vector2i(0, -1)
-	elif event.is_action_pressed("move_down", true):
-		step = Vector2i(0, 1)
-	if _choosing:
-		if step.y != 0:
-			_level = wrapi(_level + step.y, 0, LEVELS.size())
-			_bubble.text = LEVELS[_level][4]
-		elif event.is_action_pressed("talk"):
-			_start(_level)
-		queue_redraw()
+	if ScreenChanger.busy or _state == "leaving" or _nav.feed(event) or event.is_echo():
 		return
-	if event.is_action_pressed("ui_cancel"):
-		_choose()
-		return
-	if _solved:
-		if event.is_action_pressed("talk"):
-			_choose()
-		return
-	if _picking:
-		if step != Vector2i.ZERO:
-			var p := Vector2i(_pick % 3, _pick / 3) + step
-			_pick = clampi(p.y, 0, 2) * 3 + clampi(p.x, 0, 2)
-		elif event.is_action_pressed("talk"):
-			_place(_pick + 1)
-		elif event.is_action_pressed("fart"):
-			_place(0)
-		queue_redraw()
-		return
-	if step != Vector2i.ZERO:
-		_cursor = Vector2i(wrapi(_cursor.x + step.x, 0, 9), wrapi(_cursor.y + step.y, 0, 9))
-	elif event.is_action_pressed("talk"):
-		var i := _cursor.y * 9 + _cursor.x
-		if not _givens[i]:
-			_picking = true
-			_pick = _board[i] - 1 if _board[i] > 0 else 4
+	if event.is_action_pressed("talk"):
+		_talk()
+	elif event.is_action_pressed("ui_cancel"):
+		_back()
 	elif event.is_action_pressed("fart"):
-		_pip_hint()
+		if _state == "picking":
+			_place(0)
+		elif _state == "playing":
+			_pip_hint()
+
+
+func _on_moved(dir: Vector2i, _repeated: bool) -> void:
+	if ScreenChanger.busy:
+		return
+	match _state:
+		"choose":
+			if dir.y == 0:
+				return
+			_row = wrapi(_row + dir.y, 0, _rows().size())
+			_say_row()
+		"playing":
+			_cursor = Vector2i(wrapi(_cursor.x + dir.x, 0, 9), wrapi(_cursor.y + dir.y, 0, 9))
+		"picking":
+			var to := Vector2i(_pick % 3, _pick / 3) + dir
+			if to != to.clamp(Vector2i.ZERO, Vector2i(2, 2)):
+				return
+			_pick = to.y * 3 + to.x
+		_:
+			return
+	MenuSound.play(MenuSound.Kind.MOVE)
 	queue_redraw()
 
 
+func _talk() -> void:
+	match _state:
+		"choose":
+			var level := _rows()[_row]
+			if level < 0:
+				MenuSound.play(MenuSound.Kind.PICK)
+				_carry_on()
+			else:
+				_start(level)
+		"playing":
+			var i := _cursor.y * 9 + _cursor.x
+			if _givens[i]:
+				MenuSound.play(MenuSound.Kind.NO)
+				_bubble.text = "That one was here from the start. It's scratched in really deep."
+				return
+			MenuSound.play(MenuSound.Kind.PICK)
+			_state = "picking"
+			if _board[i] > 0:
+				_pick = _board[i] - 1
+			elif i == _hint_cell and _hint_symbol > 0:
+				_pick = _hint_symbol - 1
+			_refresh()
+		"picking":
+			_place(_pick + 1)
+		"won":
+			if _won_for >= WIN_PAUSE:
+				MenuSound.play(MenuSound.Kind.PICK)
+				_choose()
+
+
+func _back() -> void:
+	match _state:
+		"picking":
+			_state = "playing"
+			_refresh()
+		"playing":
+			_choose()
+		"choose", "won":
+			if MinigameLink.active():
+				_state = "leaving"
+				MinigameLink.leave()
+			elif _state == "won":
+				_choose()
+			return
+		_:
+			return
+	MenuSound.play(MenuSound.Kind.BACK)
+
+
+## Puts a symbol (0: nothing) in the cell under the cursor.
 func _place(value: int) -> void:
-	_board[_cursor.y * 9 + _cursor.x] = value
-	_picking = false
+	var i := _cursor.y * 9 + _cursor.x
+	var changed := _board[i] != value
+	_board[i] = value
+	_state = "playing"
+	if i == _hint_cell:
+		_hint_cell = -1
+	if changed:
+		_keep()
+		_pops[i] = POP
+	if _board == _solution:
+		_win()
+		return
+	if value == 0:
+		_play(SCRATCH, 1.2, -6.0)
+	elif _clashes().has(i):
+		MenuSound.play(MenuSound.Kind.NO)
+		if show_clashes:
+			_bubble.text = "There's already %s in that %s. Even I saw that." % [_with_article(value), _clash_place(i)]
+	else:
+		_play(PLOP, 1.0 + value * 0.04)
+		Feel.vibrate(0.3, 0.0, 0.06)
+		if changed:
+			_flash_finished(i)
 	if not _board.has(0):
-		if _board == _solution:
-			_solved = true
-			_bubble.text = "SOLVED! A %s one! I helped. You're welcome. (A for another)" % (LEVELS[_level][0] as String).to_lower()
-		else:
-			_bubble.text = "Hmm, it's full but something's off. Not my fault, I wasn't looking."
+		_bubble.text = "It's full, but something's off. Look for the red ones. I wasn't looking."
+	_refresh()
+
+
+## Which of a cell's row, column and box already has its symbol.
+func _clash_place(at: int) -> String:
+	var units := _units_of(at)
+	for k in 3:
+		for i: int in units[k]:
+			if i != at and _board[i] == _board[at]:
+				return ["row", "column", "box"][k]
+	return "spot"
+
+
+## The row, column and box a cell is in, in that order.
+func _units_of(at: int) -> Array:
+	var row := at / 9
+	var col := at % 9
+	var units := _units()
+	return [units[row * 3], units[col * 3 + 1], units[((row / 3) * 3 + col / 3) * 3 + 2]]
+
+
+## Lights up each row, column or box this cell just finished with nine different symbols.
+func _flash_finished(at: int) -> void:
+	var finished := 0
+	for unit: Array in _units_of(at):
+		var seen := {}
+		for i: int in unit:
+			seen[_board[i]] = true
+		if seen.size() == 9 and not seen.has(0):
+			finished += 1
+			for i: int in unit:
+				_flashes[i] = FLASH
+	if finished > 0:
+		_play(COIN, 1.0 + 0.12 * finished, -4.0)
+
+
+func _win() -> void:
+	_state = "won"
+	_won_for = 0.0
+	_hint_cell = -1
+	GameState.clear_flag(KEPT_FLAG)
+	GameState.set_flag(DONE_FLAG)
+	GameState.set_flag(SOLVED_FLAG + str(_level), _solved(_level) + 1)
+	for i in 81:
+		_pops[i] = POP + (i / 9 + i % 9) * 0.06  # a wave from the top left corner
+	for k in 4:
+		var t := create_tween()
+		t.tween_interval(k * 0.14)
+		t.tween_callback(_play.bind(COIN, [0.8, 1.0, 1.2, 1.6][k] as float))
+	Feel.rumble(&"heavy")
+	_bounce(5)
+	_bubble.text = "SOLVED! A whole %s one! I helped. You're welcome." % _level_word()
+	_refresh()
+
+
+func _solved(level: int) -> int:
+	return int(GameState.get_flag(SOLVED_FLAG + str(level), 0))
 
 
 ## Pip picks an empty cell and names a symbol with total confidence. Usually it's wrong, but never a symbol
 ## already in that row, column or box, so it sounds plausible. How often he's accidentally right depends on the
-## level: half the time on Tadpole, one in four on Frog, one in six on Toad.
+## level: half the time on Tadpole, one in four on Frog, one in six on Toad. Every third ask he peeks instead.
 func _pip_hint() -> void:
+	_asks += 1
+	_play(TOOT, 1.5, -8.0)
+	_bounce()
+	if _asks % PEEK_EVERY == 0 or MinigameAssist.easy():
+		_peek()
+	else:
+		_guess()
+	_refresh()
+
+
+func _guess() -> void:
 	var empty: Array[int] = []
 	for i in 81:
 		if _board[i] == 0:
@@ -399,113 +732,251 @@ func _pip_hint() -> void:
 	for d in range(1, 10):
 		if d != right and _allowed(_board, i, d):
 			plausible.append(d)
-	_hint_cell = i
-	_cursor = Vector2i(i % 9, i / 9)
 	if plausible.is_empty() or _rng.randf() < float(LEVELS[_level][3]):
-		_hint_symbol = right
-		_bubble.text = _sentence((PIP_RIGHT[_rng.randi() % PIP_RIGHT.size()] as String) % _symbol_name(right))
+		_point_at(i, right, false)
+		_bubble.text = _line(PIP_RIGHT[_rng.randi() % PIP_RIGHT.size()], right)
 	else:
-		_hint_symbol = plausible[_rng.randi() % plausible.size()]
-		_bubble.text = _sentence((PIP_LINES[_rng.randi() % PIP_LINES.size()] as String) % _symbol_name(_hint_symbol))
-	_live.restart()
-	var t := create_tween()
-	t.tween_property(_pip, "scale", Vector2(1.45, 1.25), 0.1)
-	t.tween_property(_pip, "scale", Vector2.ONE * 1.35, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		var wrong := plausible[_rng.randi() % plausible.size()]
+		_point_at(i, wrong, false)
+		_bubble.text = _line(PIP_LINES[_rng.randi() % PIP_LINES.size()], wrong)
 
 
-func _sentence(text: String) -> String:
-	return text.left(1).to_upper() + text.substr(1)
+## The truth: a symbol that's wrong if there is one, otherwise the empty cell with the least left to choose from,
+## so the player can see why.
+func _peek() -> void:
+	var at := -1
+	var fewest := 10
+	for i in 81:
+		if _board[i] == 0:
+			var options := 0
+			for d in range(1, 10):
+				options += 1 if _allowed(_board, i, d) else 0
+			if options < fewest:
+				fewest = options
+				at = i
+		elif _board[i] != _solution[i]:
+			_point_at(i, 0, true)
+			_bubble.text = _line(PIP_WRONG_ONE, _board[i])
+			return
+	_point_at(at, _solution[at], true)
+	_bubble.text = _line(PIP_PEEKED[_rng.randi() % PIP_PEEKED.size()], _solution[at])
 
 
-func _symbol_name(d: int) -> String:
-	return SYMBOLS[d - 1]
+func _point_at(cell: int, symbol: int, honest: bool) -> void:
+	_hint_cell = cell
+	_hint_symbol = symbol
+	_hint_true = honest
+	_cursor = Vector2i(cell % 9, cell / 9)
+
+
+func _line(text: String, d: int) -> String:
+	var said := text.replace("{a}", _with_article(d)).replace("{n}", SYMBOLS[d - 1])
+	# A symbol that opens a sentence takes a capital.
+	for opening: String in [_with_article(d), SYMBOLS[d - 1]]:
+		if said.begins_with(opening):
+			said = said.left(1).to_upper() + said.substr(1)
+		for end: String in [". ", "! ", "? "]:
+			said = said.replace(end + opening, end + opening.left(1).to_upper() + opening.substr(1))
+	return said
+
+
+func _with_article(d: int) -> String:
+	var word: String = SYMBOLS[d - 1]
+	return ("an " if word.left(1) in ["a", "e", "i", "o", "u"] else "a ") + word
 
 
 func _process(delta: float) -> void:
 	_live.step(Vector2(-0.6, 1.0), "idle", 1.0, delta)
+	if _shown_pad != ButtonHints.using_pad():
+		_refresh()
+	if _state == "making" and WorkerThreadPool.is_task_completed(_task):
+		_puzzle_made()
+	if _state == "won":
+		_won_for += delta
+	if _pops.is_empty() and _flashes.is_empty():
+		return
+	for fading: Dictionary in [_pops, _flashes]:
+		for i: int in fading.keys():
+			fading[i] -= delta
+			if fading[i] <= 0.0:
+				fading.erase(i)
+	queue_redraw()
 
 
 # --- Drawing -----------------------------------------------------------------------------------------------
 
-func _draw() -> void:
-	# Mossy backdrop, then the rock slab with scratched lines.
-	draw_rect(Rect2(Vector2.ZERO, SIZE), Color(0.55, 0.66, 0.45))
-	var slab := Rect2(ORIGIN - Vector2(40, 40), Vector2(CELL * 9 + 80, CELL * 9 + 80))
-	draw_rect(slab.grow(8), Color(0.3, 0.3, 0.3))
-	draw_rect(slab, Color(0.7, 0.68, 0.64))
+## What never changes: the moss, the rock with its cracks, and Pip's shadow.
+func _draw_scenery(on: Control) -> void:
+	on.draw_rect(Rect2(Vector2.ZERO, SIZE), Color(0.5, 0.62, 0.42))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for k in 60:
+		var at := Vector2(rng.randf() * SIZE.x, rng.randf() * SIZE.y)
+		on.draw_circle(at, rng.randf_range(20, 90), Color(0.42, 0.55, 0.35, 0.25) if k % 2 == 0 else Color(0.62, 0.72, 0.48, 0.22))
+	for k in 90:
+		var foot := Vector2(rng.randf() * SIZE.x, rng.randf() * SIZE.y)
+		for blade in 3:
+			on.draw_line(foot, foot + Vector2((blade - 1) * 7.0, -rng.randf_range(12, 22)), Color(0.34, 0.47, 0.28, 0.7), 3.0, true)
+	on.draw_set_transform(PIP_AT + Vector2(0, 160), 0.0, Vector2(1.0, 0.28))
+	on.draw_circle(Vector2.ZERO, 120.0, Color(0.1, 0.16, 0.08, 0.35))
+	on.draw_set_transform(Vector2.ZERO)
+	var rock := StyleBoxFlat.new()
+	rock.bg_color = STONE
+	rock.border_color = Color(0.3, 0.29, 0.28)
+	rock.set_border_width_all(7)
+	rock.border_width_bottom = 20
+	rock.set_corner_radius_all(34)
+	rock.shadow_color = Color(0.1, 0.16, 0.08, 0.4)
+	rock.shadow_size = 16
+	rock.shadow_offset = Vector2(6, 12)
+	on.draw_style_box(rock, SLAB.grow(10))
 	for k in 14:
-		var y := slab.position.y + 30 + k * 62.0
-		draw_line(Vector2(slab.position.x + 10, y), Vector2(slab.position.x + 60 + (k * 37) % 120, y + 8), Color(0.62, 0.6, 0.56), 3.0)
-	# Speech bubble behind Pip's words.
-	var bubble := Rect2(_bubble.position - Vector2(24, 20), _bubble.size + Vector2(48, 40))
-	draw_rect(bubble.grow(4), Color(0.16, 0.1, 0.09))
-	draw_rect(bubble, Color(1, 0.98, 0.92))
-	draw_colored_polygon(PackedVector2Array([bubble.end - Vector2(260, 0), bubble.end - Vector2(200, 0), Vector2(1520, 560)]), Color(1, 0.98, 0.92))
-	if _choosing:
-		_draw_choice(slab)
-		return
+		var y := SLAB.position.y + 30 + k * 62.0
+		on.draw_line(Vector2(SLAB.position.x + 10, y), Vector2(SLAB.position.x + 60 + (k * 37) % 120, y + 8), Color(0.62, 0.6, 0.56), 3.0, true)
+	for k in 26:
+		on.draw_circle(SLAB.position + Vector2(k % 13 * 11.0 - 12.0, rng.randf_range(-14, 16)), rng.randf_range(8, 16), Color(0.4, 0.55, 0.3))
 
+
+func _box(colour: Color, radius := 14, border := 0, border_colour := INK) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = colour
+	box.set_corner_radius_all(radius)
+	box.set_border_width_all(border)
+	box.border_color = border_colour
+	return box
+
+
+func _draw() -> void:
+	# Pip's speech bubble, and the board his prompts are on.
+	var bubble := Rect2(_bubble.position, _bubble.size).grow(20)
+	var tail := PackedVector2Array([Vector2(1590, bubble.end.y - 6), Vector2(1650, bubble.end.y - 6), Vector2(1580, bubble.end.y + 44)])
+	draw_style_box(_box(CREAM, 28, 4), bubble)
+	draw_colored_polygon(tail, CREAM)
+	draw_polyline(PackedVector2Array([tail[0], tail[2], tail[1]]), INK, 4.0, true)
+	if _prompts.text != "":
+		draw_style_box(_box(Color(CREAM, 0.8), 18), Rect2(1246, 940, 628, 118))
+	if _status.text != "":
+		draw_style_box(_box(Color(CREAM, 0.8), 18), Rect2(1246, 52, 628, 62))
+	match _state:
+		"choose":
+			_draw_choice()
+		"making":
+			_text("Scratching a %s one..." % _level_word(), SLAB.position.y + 490, 56)
+		_:
+			_draw_grid()
+			if _state == "won":
+				_draw_win()
+
+
+func _draw_grid() -> void:
 	var clashes := _clashes() if show_clashes else {}
-	for r in 9:
-		for c in 9:
-			var i := r * 9 + c
-			var rect := Rect2(ORIGIN + Vector2(c, r) * CELL, Vector2(CELL, CELL))
-			if i == _hint_cell:
-				draw_rect(rect, Color(1.0, 0.85, 0.5, 0.6))
-			if Vector2i(c, r) == _cursor:
-				draw_rect(rect, Color(0.95, 0.95, 0.7, 0.9))
-			if _givens[i]:
-				draw_rect(rect.grow(-3), Color(0, 0, 0, 0.07))
-			if i == _hint_cell and _board[i] == 0 and _hint_symbol > 0:
-				# Pip's suggestion, faint, until something is placed there.
-				draw_set_transform(rect.get_center(), 0.0, Vector2.ONE * 0.6)
-				_draw_symbol(_hint_symbol, Vector2.ZERO, CELL * 0.36, true)
-				draw_set_transform(Vector2.ZERO)
-			if _board[i] > 0:
-				_draw_symbol(_board[i], rect.get_center(), CELL * 0.36, not _givens[i])
-				if clashes.has(i):
-					draw_circle(rect.position + Vector2(CELL - 14, 14), 8.0, Color(0.85, 0.15, 0.1))
+	var here := _board[_cursor.y * 9 + _cursor.x]
+	for i in 81:
+		var c := i % 9
+		var r := i / 9
+		var rect := Rect2(ORIGIN + Vector2(c, r) * CELL, Vector2(CELL, CELL))
+		if _givens[i]:
+			draw_rect(rect, Color(0, 0, 0, 0.09))
+		if _state != "won":
+			if c == _cursor.x or r == _cursor.y or (c / 3 == _cursor.x / 3 and r / 3 == _cursor.y / 3):
+				draw_rect(rect, Color(1, 1, 0.85, 0.22))
+			if here > 0 and _board[i] == here:
+				draw_rect(rect, Color(GOLD, 0.75))
+		if i == _hint_cell:
+			draw_rect(rect, Color(RED, 0.4) if _hint_symbol == 0 else Color(GOLD, 0.8))
+		if clashes.has(i):
+			draw_rect(rect.grow(-3), Color(RED, 0.35))
+		if _flashes.has(i):
+			draw_rect(rect, Color(1, 1, 0.8, 0.8 * clampf(_flashes[i] / FLASH, 0.0, 1.0)))
+		if i == _hint_cell and _board[i] == 0 and _hint_symbol > 0:
+			# Pip's suggestion, small, until something is placed there; with a question mark unless he peeked.
+			draw_set_transform(rect.get_center(), 0.0, Vector2.ONE * 0.65)
+			_draw_symbol(_hint_symbol, Vector2.ZERO, CELL * 0.36, true)
+			draw_set_transform(Vector2.ZERO)
+			draw_string(UIStyle.menu_font(), rect.position + Vector2(CELL - 26, 34), "!" if _hint_true else "?",
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 34, INK)
+		if _board[i] > 0:
+			var pop := clampf((_pops.get(i, 0.0) as float) / POP, 0.0, 1.0)
+			draw_set_transform(rect.get_center(), 0.0, Vector2.ONE * (1.0 + 0.35 * sin(pop * PI)))
+			_draw_symbol(_board[i], Vector2.ZERO, CELL * 0.36, not _givens[i])
+			draw_set_transform(Vector2.ZERO)
 	# Scratched grid lines, thicker between boxes.
 	for k in 10:
-		var w := 6.0 if k % 3 == 0 else 2.0
+		var w := 7.0 if k % 3 == 0 else 2.0
 		var col := Color(0.25, 0.22, 0.2)
 		draw_line(ORIGIN + Vector2(k * CELL, 0), ORIGIN + Vector2(k * CELL, CELL * 9), col, w)
 		draw_line(ORIGIN + Vector2(0, k * CELL), ORIGIN + Vector2(CELL * 9, k * CELL), col, w)
+	if _state == "won":
+		return
 	var cur := Rect2(ORIGIN + Vector2(_cursor) * CELL, Vector2(CELL, CELL))
-	draw_rect(cur.grow(-2), Color(0.85, 0.3, 0.1), false, 5.0)
-
-	if _picking:
-		var at := cur.get_center() - Vector2(1.5, 1.5) * CELL * 0.95
-		at.x = clampf(at.x, 10, SIZE.x - CELL * 3)
-		at.y = clampf(at.y, 10, SIZE.y - CELL * 3)
-		var panel := Rect2(at, Vector2(CELL, CELL) * 2.85)
-		draw_rect(panel.grow(10), Color(0.16, 0.1, 0.09))
-		draw_rect(panel, Color(1, 0.98, 0.92))
-		for k in 9:
-			var r := Rect2(at + Vector2(k % 3, k / 3) * CELL * 0.95, Vector2(CELL, CELL) * 0.95)
-			if k == _pick:
-				draw_rect(r.grow(-3), Color(1.0, 0.85, 0.5))
-			_draw_symbol(k + 1, r.get_center(), CELL * 0.32, false)
+	draw_rect(cur.grow(-2), Color(0.85, 0.3, 0.1), false, 7.0)
+	if _state == "picking":
+		_draw_picker(cur)
 
 
-## The difficulty choice, scratched into the rock: one row per level, with its creature and how many symbols
-## it starts with.
-func _draw_choice(slab: Rect2) -> void:
-	var font := ThemeDB.fallback_font
-	var ink := Color(0.16, 0.1, 0.09)
-	draw_string(font, Vector2(slab.position.x, slab.position.y + 110), "How hard?", HORIZONTAL_ALIGNMENT_CENTER,
-			slab.size.x, 72, ink)
-	for k in LEVELS.size():
-		var row := Rect2(slab.position + Vector2(70, 190 + k * 210), Vector2(slab.size.x - 140, 170))
-		if k == _level:
-			draw_rect(row, Color(1.0, 0.85, 0.5, 0.75))
-			draw_rect(row, Color(0.85, 0.3, 0.1), false, 6.0)
+## The nine symbols beside the cell, so its row and column stay in sight. One with all nine on the rock is faded.
+func _draw_picker(cell: Rect2) -> void:
+	var step := CELL * 1.05
+	var wide := step * 3.0
+	var at := Vector2(cell.end.x + 26, cell.get_center().y - wide * 0.5)
+	if _cursor.x > 4:
+		at.x = cell.position.x - 26 - wide
+	at.y = clampf(at.y, SLAB.position.y + 10, SLAB.end.y - wide - 10)
+	draw_style_box(_box(CREAM, 20, 6), Rect2(at, Vector2(wide, wide)).grow(12))
+	for k in 9:
+		var r := Rect2(at + Vector2(k % 3, k / 3) * step, Vector2(step, step))
+		if k == _pick:
+			draw_style_box(_box(GOLD, 12, 5, Color(0.85, 0.3, 0.1)), r.grow(-2))
+		_draw_symbol(k + 1, r.get_center(), CELL * 0.35, false)
+		if _board.count(k + 1) >= 9:
+			draw_style_box(_box(Color(GOLD if k == _pick else CREAM, 0.75), 12), r.grow(-8))
+
+
+## A line of words across the middle of the rock.
+func _text(words: String, y: float, font_size: int, colour := INK) -> void:
+	draw_string(UIStyle.menu_font(), Vector2(SLAB.position.x, y), words, HORIZONTAL_ALIGNMENT_CENTER, SLAB.size.x, font_size, colour)
+
+
+func _draw_win() -> void:
+	if _won_for < WIN_PAUSE:
+		return
+	var card := Rect2(SLAB.get_center() - Vector2(330, 130), Vector2(660, 260))
+	draw_style_box(_box(Color(INK, 0.92), 34, 6, GOLD), card)
+	_text("Solved!", card.position.y + 122, 96, GOLD)
+	var n := _solved(_level)
+	_text("Your first %s" % _level_word() if n == 1 else "%d %ss solved" % [n, _level_word()], card.position.y + 205, 44, CREAM)
+
+
+## The choice, scratched into the rock: the rules, then a row to carry on if a puzzle is waiting, then one row per
+## level, with its creature and how many symbols it starts with.
+func _draw_choice() -> void:
+	var top := SLAB.position.y
+	_text("Symbol sudoku", top + 88, 72)
+	_text("Every row, column and box needs one of each:", top + 142, 34)
+	for d in range(1, 10):
+		_draw_symbol(d, Vector2(SLAB.get_center().x + (d - 5) * 84.0, top + 200), 27.0, false)
+	var font := UIStyle.menu_font()
+	var rows := _rows()
+	for k in rows.size():
+		var level := rows[k]
+		var row := Rect2(SLAB.position + Vector2(70, 256 + k * 166), Vector2(SLAB.size.x - 140, 148))
+		if k == _row:
+			draw_style_box(_box(GOLD, 20, 7, Color(0.85, 0.3, 0.1)), row)
 		else:
-			draw_rect(row, Color(0.25, 0.22, 0.2), false, 3.0)
-		_draw_level_creature(k, row.position + Vector2(105, 92))
-		draw_string(font, row.position + Vector2(220, 82), LEVELS[k][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 64, ink)
-		draw_string(font, row.position + Vector2(222, 135), "about %d symbols to start" % LEVELS[k][1],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 32, ink.lerp(Color(0.7, 0.68, 0.64), 0.35))
+			draw_style_box(_box(Color(1, 1, 1, 0.14), 20, 3, Color(0.25, 0.22, 0.2)), row)
+		var kept := _kept() if level < 0 else {}
+		var creature: int = kept.level if level < 0 else level
+		draw_set_transform(row.position + Vector2(105, 74), 0.0, Vector2.ONE * 0.85)
+		_draw_level_creature(creature, Vector2.ZERO)
+		draw_set_transform(Vector2.ZERO)
+		var line: String = "Carry on" if level < 0 else LEVELS[level][0]
+		var under := "about %d symbols to start" % LEVELS[creature][1]
+		if level < 0:
+			under = "your %s, %d to go" % [(LEVELS[creature][0] as String).to_lower(), (kept.board as Array).count(0)]
+		elif _solved(level) > 0:
+			under += ", %d solved" % _solved(level)
+		draw_string(font, row.position + Vector2(220, 74), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 60, INK)
+		draw_string(font, row.position + Vector2(222, 122), under, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, INK.lerp(STONE, 0.15))
 
 
 ## Tadpole, frog, or a big warty toad.
