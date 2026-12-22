@@ -2785,7 +2785,7 @@ func _wisp(pos_flat: Vector3) -> void:
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beam.position = pos + Vector3(0, 8.0, 0)
 	add_child(beam)
-	var tw := create_tween().set_loops()
+	var tw := orb.create_tween().set_loops()  # the orb's own: outliving it is an endless loop, and a release build freezes
 	tw.tween_property(orb, "position:y", pos.y + 1.7, 1.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(orb, "position:y", pos.y + 1.2, 1.6).set_trans(Tween.TRANS_SINE)
 
