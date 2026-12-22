@@ -49,3 +49,7 @@ Conversations, cutscenes and quests play here from the lines files: `story-3d.md
 - Ink lines stop at 45 m (`FAR_INK_M`), and on Low and Medium so do small things at `Quality.prop_distance`. Buildings always draw to the full load distance.
 - The atmosphere's animated sky redrew the reflection map every frame (about 1 ms); it is now incremental.
 - The atmosphere's gradient-fog quad paints the pre-transparent screen copy, so it hid `Label3D` text and door beams. Fixed 20 Dec: the quad no longer writes depth, `Look3DAtmosphere` gives every `Label3D` render priority 110 (fog is 100), and the door beam material uses `Look3DAtmosphere.OVERLAY_PRIORITY` too. Any new transparent thing that must show through the haze needs that priority. Probe (needs a display): `xvfb-run godot --path . res://tools/fog_overlay_probe/probe.tscn`; fails on the old code, passes now.
+
+## The bandstands
+`scripts/bandstand.gd` draws both stands of Bandstand Green in place of the map board's block, poles and roof. The floor, the posts and the front stay where the board put them, because the festival's cameras and cast are set to them (`Cinema3D.STAGE`). To dress another board shape the same way, add its spot to `STANDS`. Bumping is still the board shapes' business. Seen in the festival scene (2026-12-22): every shot still frames, and the one of Pip from the stage now looks out under the canopy.
+- (2026-12-22) `SurfaceTool.append_from` brings an index list. Triangles added by hand to the same tool have none and are never drawn, so keep them in a tool of their own and call `index()`.

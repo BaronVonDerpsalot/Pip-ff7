@@ -2778,6 +2778,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	fmat.vertex_color_use_as_albedo = true
 	fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	FairyLights.near_fade(fmat)
 	fm.material_override = fmat
 	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fm.add_to_group(&"strings")
@@ -2788,6 +2789,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	lmat.albedo_color = Color("3a2a22")
 	lmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	lmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	FairyLights.near_fade(lmat)
 	lm.material_override = lmat
 	lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lm.add_to_group(&"strings")
@@ -3158,16 +3160,21 @@ func _board_shape(it: Dictionary, pos: Vector3, yaw: float) -> void:
 	var col := Color(String(it.get("col", "b08a60")))
 	var mat := _mat(0, col)
 	var base := pos + Vector3(0, y, 0)
+	var stand := Bandstand.of(Vector2(pos.x, pos.z))   # drawn whole with its block; its poles and roof are in that
 	match String(it["shape"]):
 		"block":
-			_box(Vector3(w, h, d), mat, base, yaw)
+			if stand.is_empty():
+				_box(Vector3(w, h, d), mat, base, yaw)
+			else:
+				Bandstand.build(self, stand, Vector3(w, d, h), base, yaw)
 			if y < 1.2 and h > 0.15:
 				_blockers.append({"c": Vector2(pos.x, pos.z), "hx": w / 2.0 + 0.3, "hz": d / 2.0 + 0.3, "yaw": yaw})
 		"cyl":
-			_cyl(w, h, mat, base, null, true, 18)
+			if stand.is_empty():
+				_cyl(w, h, mat, base, null, true, 18)
 			if y < 1.2:
 				_blockers.append({"c": Vector2(pos.x, pos.z), "r": w / 2.0 + 0.3})
-		"roof":
+		"roof" when stand.is_empty():
 			var mi := _shape(_frustum(w, d, w, 0.15, h), mat, base, yaw)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 

@@ -7,7 +7,8 @@ extends RefCounted
 
 const FILE := "res://lines/street_talk.txt"
 const KEEP_S := 25.0     ## someone Pip comes back to within this long is still on the same line
-const READ_S := 0.9      ## a line up for less than this (Pip ran by) wasn't heard, so it can come round again
+const READ_S := 0.9      ## a line up for less than this (Pip ran by) wasn't heard, so it can come round again...
+const GLIMPSE_S := 120.0 ## ...but not for this long: half of a line, over and over, is as dull as all of it
 const NEWS_EVERY := 2    ## one passer-by in this many has news, while any is left unheard
 ## Crowd voices that make sense in any street, by who says them.
 const SHARED := {
@@ -22,6 +23,7 @@ static var _sets: Array[Dictionary] = []
 ## Line -> when it was last said, as a count of lines. Kept between districts and squares, not saved.
 static var _said := {}
 static var _count := 0
+static var _glimpsed := {}   # line -> when somebody last had it ready, in ms
 
 var _barks: Dictionary
 var _met := 0
@@ -50,14 +52,20 @@ static func sets() -> Array[Dictionary]:
 	return _sets
 
 
+## Game time in ms, so a probe that runs faster than the clock hears what a player would.
+static func _now() -> int:
+	return Engine.get_physics_frames() * 1000 / Engine.physics_ticks_per_second
+
+
 static func forget() -> void:
 	_said.clear()
+	_glimpsed.clear()
 	_count = 0
 
 
 ## The line `n` is saying now. `own` is their bark set after the story's swaps.
 func line_for(n: Dictionary, own: String) -> String:
-	var now := Time.get_ticks_msec()
+	var now := _now()
 	if not n.has("saying") or now - int(n["said_at"]) > KEEP_S * 1000.0:
 		_next(n, own)
 	n["said_at"] = now
@@ -97,8 +105,9 @@ func _next(n: Dictionary, own: String) -> void:
 		line = _fresh(mine)
 	if line == "":
 		line = _oldest(mine)
+	_glimpsed[line] = _now()
 	n["saying"] = line
-	n["said_from"] = Time.get_ticks_msec()
+	n["said_from"] = _now()
 	n["said_no"] = _count
 
 
@@ -118,13 +127,15 @@ func _written(who: String, news: bool) -> Array[String]:
 
 
 func _fresh(from: Array[String]) -> String:
-	var left := from.filter(func(l: String) -> bool: return not _said.has(l))
+	var now := _now()
+	var left := from.filter(func(l: String) -> bool:
+		return not _said.has(l) and (not _glimpsed.has(l) or now - int(_glimpsed[l]) > GLIMPSE_S * 1000.0))
 	return "" if left.is_empty() else String(left.pick_random())
 
 
 func _oldest(from: Array[String]) -> String:
 	var best := ""
 	for l in from:
-		if best == "" or int(_said.get(l, 0)) < int(_said.get(best, 0)):
+		if best == "" or int(_glimpsed.get(l, 0)) < int(_glimpsed.get(best, 0)):
 			best = l
 	return best

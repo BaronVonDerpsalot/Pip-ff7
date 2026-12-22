@@ -2,11 +2,12 @@
 	"title": "Festival lights",
 	"look": [
 		"Walk east to the bandstand and the scene starts.",
+		"The bandstand is new: a striped canopy, painted boards and rails, where there was a brown box with four poles. Does it look like somewhere a festival would happen? The big one up by Fennick has one too, in green.",
 		"Each player now holds an instrument and plays it in time, and a few lights come on as each one joins in. On the drum the rest of the village follows, one after another.",
 		"Watch the crowd: three real dances instead of hops. Do the lights and the dancing give you a lump in the throat?"
 	],
-	"pr": 478,
-	"rev": 3,
+	"pr": 514,
+	"rev": 4,
 	"card": "THE-243",
 	"added": "2026-12-22",
 	"order": 50,

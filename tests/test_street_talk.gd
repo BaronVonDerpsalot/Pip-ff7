@@ -44,6 +44,19 @@ func test_a_line_nobody_read_is_kept() -> void:
 	check(StreetTalk._said.is_empty(), "a line Pip ran past counted as heard")
 
 
+func test_running_past_doesnt_loop() -> void:
+	GameState.reset()
+	StreetTalk.forget()
+	GameState.set_flag("ch:wk_festival_prep")
+	var talk := StreetTalk.new(_barks)
+	var last := {}
+	for i in 40:   # a crowd nobody stops for
+		var line := talk.line_for({"folk": "frog"}, "bark_festival_frog")
+		check(not last.has(line), "'%s' came back after %d people" % [line, i - int(last.get(line, i))])
+		last[line] = i
+	StreetTalk.forget()
+
+
 func test_news_waits_for_its_chapter() -> void:
 	GameState.reset()
 	var talk := StreetTalk.new(_barks)
