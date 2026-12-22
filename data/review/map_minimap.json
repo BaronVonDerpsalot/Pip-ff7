@@ -1,0 +1,21 @@
+{
+	"title": "Round minimap and the Map menu row",
+	"look": [
+		"Walk a little and watch the minimap, then open Pause > Map."
+	],
+	"pr": 431,
+	"card": "THE-273",
+	"added": "2026-12-22",
+	"order": 100,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}

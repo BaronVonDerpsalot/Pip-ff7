@@ -1,0 +1,22 @@
+{
+	"title": "Menus: pause, options and save",
+	"look": [
+		"Press Start or Tab, then go through Items, Status and Options.",
+		"One stick push should move one row. Is everything readable from the sofa?"
+	],
+	"pr": 415,
+	"card": "THE-253",
+	"added": "2026-12-22",
+	"order": 90,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}
