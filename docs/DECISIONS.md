@@ -282,3 +282,4 @@ Append-only. One dated line each. A later line supersedes an earlier one. Lines 
 - 2026-12-22 — The cartridge starts with tilt on, and blow + double tap sets level. (the user: "a slicker way to have tilt on when it all switches on" and "Like a blow + double tap") (THE-257)
 - 2026-12-22 — Blow + double tap waits three seconds before taking level. (the user: "Can we delay the tilt calibration for a couple of seconds after the command?") (THE-257)
 - 2026-12-22 — Pip keeps the ski jacket and shades for the whole of zorbing, not only the title card (THE-288). (the user: "Can pip stay in that nightmarish costume all the way through?")
+- 2026-12-22 — The cartridge wastes power on purpose when not on a computer, so a power bank stays on. (the user: "Gonna have to be firmware!") (THE-257)
