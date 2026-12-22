@@ -415,6 +415,9 @@ static func chapter_key() -> String:
 ## targets (data/districts/<region>_map.json), or its giver when it has none.
 func quest_markers() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	for id in QuestNudge.unmet():
+		if story_pos.has(id):
+			out.append(_marker(id, story_pos[id], "step", QuestNudge.PEOPLE, QuestNudge.log_line()))
 	# a chapter with no quest to follow (before the welcome, the festival) says where to go itself
 	for t: String in (_targets.get(chapter_key(), {}) as Dictionary).get("go", []):
 		var at: Variant = _target_pos(t)

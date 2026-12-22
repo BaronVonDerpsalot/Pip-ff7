@@ -7,6 +7,9 @@ extends Node
 
 const SHADER_DIR := "res://scripts/fluid/"
 
+## Just before each step: the place to queue that step's puffs, so their number doesn't follow the frame rate.
+signal stepping
+
 @export var sim_res := 128
 @export var pressure_iters := 12
 
@@ -24,6 +27,7 @@ var vorticity := 25.0
 var damping := 0.3
 var aspect := 1.0
 var current := Vector2.ZERO     ## constant push (texels/s per s): a river current, or gravity if pointing down
+var step_rate := 0.0            ## steps a second, the same at any frame rate; 0 is one step a frame
 var water_mask: Texture2D       ## optional: white where fluid may flow, black for banks and obstacles
 
 var _vps: Array[SubViewport] = []
@@ -31,6 +35,8 @@ var _mats: Dictionary = {}
 var _dye_vp: SubViewport
 var _queue: Array = []
 var _hue := 0.0
+var _due := 0.0
+var _wipe := false
 
 func _ready() -> void:
 	build()
@@ -123,8 +129,34 @@ func burst(pos: Vector2, dir: Vector2, strength := 120.0, puffs := 4) -> void:
 		var d := dir.rotated(randf_range(-0.5, 0.5)) * strength * randf_range(0.7, 1.3) * (sim_res / 128.0)
 		splat(pos + dir * 0.01 * i, d, Color(-1, 0, 0), 0.5)
 
+## Forgets the old flow and dye at the next step, so one sim can be used again and again. Building a sim takes tens of
+## milliseconds (a viewport per stage), so make it once, while a scene loads.
+func clear() -> void:
+	_wipe = true
+	_queue.clear()
+
+
+## Asleep, nothing is drawn and it costs nothing; the last picture stays.
+func set_asleep(on: bool) -> void:
+	set_process(not on)
+	_due = 0.0
+	for vp in _vps:
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED if on or step_rate > 0.0 else SubViewport.UPDATE_ALWAYS
+
+
 func _process(delta: float) -> void:
 	_hue += delta * palette_rate
+	if step_rate > 0.0:
+		_due += delta * step_rate
+		if _due < 0.9:   # a little early is fine: a 30 fps game must not miss every other step of 30 a second
+			return
+		_due = clampf(_due - 1.0, -0.1, 1.0)
+		for vp in _vps:
+			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	stepping.emit()
+	for n: String in ["copy_vel", "copy_p", "copy_dye"]:
+		(_mats[n] as ShaderMaterial).set_shader_parameter("keep", 0.0 if _wipe else 1.0)
+	_wipe = false
 	var dt := 1.0 / 60.0 * time_scale
 	var adv := _mats["adv"] as ShaderMaterial
 	var dye := _mats["dye"] as ShaderMaterial

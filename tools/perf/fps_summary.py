@@ -7,6 +7,7 @@ Prints average fps, frame-time percentiles, the 1% and 0.1% lows, hitch counts, 
 loading during hitches, then a plain-language verdict. Standard library only. Recipe: docs/recipes/fps-logging.md.
 """
 import csv
+import re
 import sys
 from collections import Counter, defaultdict
 
@@ -27,6 +28,17 @@ def low(sorted_ms, frac):
     n = max(1, int(len(sorted_ms) * frac))
     worst = sorted_ms[-n:]
     return 1000.0 / (sum(worst) / len(worst))
+
+
+def hitch_ms(path):
+    """What counts as a hitch: 33.4 ms, or 1.35 times the length of a capped frame (cap in the file's first line, from
+    2026-12-22; older files have none, so a median near 33 ms is taken as a 30 fps cap)."""
+    with open(path) as f:
+        m = re.search(r"cap (\d+)", f.readline())
+    if m:
+        return max(HITCH_MS, 1350.0 / int(m.group(1))) if int(m.group(1)) else HITCH_MS
+    ms = sorted(r["frame_ms"] for r in load(path))
+    return 45.0 if ms and 32.5 < pct(ms, 50) < 34.0 else HITCH_MS
 
 
 def load(path):
@@ -57,6 +69,7 @@ def main():
         print(__doc__)
         return 1
     rows = load(args[0])
+    limit = hitch_ms(args[0])
     # skip the first 2 seconds (start-up noise)
     rows = [r for r in rows if r["t"] >= 2.0] or rows
     if len(rows) < 10:
@@ -65,7 +78,7 @@ def main():
     ms = sorted(r["frame_ms"] for r in rows)
     dur = rows[-1]["t"] - rows[0]["t"]
     avg_ms = sum(ms) / len(ms)
-    hitches = [r for r in rows if r["frame_ms"] > HITCH_MS]
+    hitches = [r for r in rows if r["frame_ms"] > limit]
     big = [r for r in rows if r["frame_ms"] > BIG_MS]
     low1, low01 = low(ms, 0.01), low(ms, 0.001)
 
@@ -76,7 +89,7 @@ def main():
         pct(ms, 50), pct(ms, 95), pct(ms, 99), pct(ms, 99.9), ms[-1]))
     print("1%% low %.0f fps, 0.1%% low %.0f fps" % (low1, low01))
     print("Hitches over %.0f ms: %d (%.1f per minute); over %.0f ms: %d" % (
-        HITCH_MS, len(hitches), len(hitches) / max(dur / 60, 0.01), BIG_MS, len(big)))
+        limit, len(hitches), len(hitches) / max(dur / 60, 0.01), BIG_MS, len(big)))
 
     # What was happening on hitch rows.
     by_load = Counter()
@@ -123,6 +136,8 @@ def main():
     print("\nIn plain words:")
     if 1000 / avg_ms >= 55 and len(hitches) / max(dur / 60, 0.01) < 2:
         print("  Smooth: it holds about 60 fps with only occasional hitches.")
+    elif limit > HITCH_MS and pct(ms, 50) < limit * 0.8:
+        print("  Held at its frame cap, with stutters: %d frames took well over the cap's own length." % len(hitches))
     elif pct(ms, 50) > 25:
         print("  Steadily slow: most frames take over 25 ms, so it is a constant cost, not stutter.")
     else:
