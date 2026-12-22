@@ -1,0 +1,21 @@
+{
+	"title": "First walk into Wickwater",
+	"look": [
+		"Walk a few steps north through the gate and watch the flight over the roofs.",
+		"Do the village name, the camera move and the four lines work? Any stutter?"
+	],
+	"pr": 455,
+	"card": "THE-247",
+	"added": "2026-12-22",
+	"order": 25,
+	"jump": {
+		"scene": "res://scenes/prologue_overworld.tscn",
+		"flags": {
+			"prologue": true
+		},
+		"at": [
+			0,
+			-61
+		]
+	}
+}

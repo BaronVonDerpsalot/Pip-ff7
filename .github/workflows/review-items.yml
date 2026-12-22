@@ -1,0 +1,27 @@
+# Flags game changes that put nothing on the in-game review list (docs/recipes/review-list.md). Reports only: a
+# warning on a branch, a red cross on main, never a block.
+name: Review list
+
+on:
+  push:
+
+jobs:
+  review-items:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Is anything missing from the review list?
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE=HEAD^1
+            python3 tools/review/check_review.py --range "$BEFORE..HEAD"
+          else
+            python3 tools/review/check_review.py --range "$(git merge-base origin/main HEAD)..HEAD" --warn
+          fi

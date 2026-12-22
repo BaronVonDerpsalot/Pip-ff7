@@ -112,6 +112,7 @@ Accounts don't share chats, so they talk through Linear, never pasted prompts.
 
 ### The review list
 - Any job that makes something to see or hear adds its item to the in-game review list in the same PR (`recipes/review-list.md`), so the list fills itself on every account. Game changes only; docs and tooling don't go on it.
+- `tools/review/check_review.py` flags game changes that add no item; `/pickup` runs it and fills the gaps. Nothing to judge is said with `Review: none (why)` in the commit message.
 - `/pickup` reads his verdicts from `Pip FF7/review-results/results.md` when the PC is reachable, and acts on them as the recipe says.
 
 ### Review packs

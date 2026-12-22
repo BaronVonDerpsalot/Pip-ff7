@@ -1,0 +1,19 @@
+{
+	"title": "Easy mode and skip in minigames",
+	"look": [
+		"Press Start or Tab mid-game: you should get carry on, easy mode and skip.",
+		"Try easy mode. Is it actually easy enough?"
+	],
+	"pr": 435,
+	"card": "THE-271",
+	"added": "2026-12-22",
+	"order": 295,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"game": "fart_flight"
+	}
+}

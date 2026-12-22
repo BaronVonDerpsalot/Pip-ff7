@@ -1,0 +1,22 @@
+{
+	"title": "Six new named villagers",
+	"look": [
+		"Talk to Tuppence on the Bandstand Green, then Ottoline on the Picnic Bank to the east.",
+		"Are they worth talking to? Fenwick, Barnaby, Vesper and Gideon are the other four."
+	],
+	"pr": 466,
+	"card": "THE-244",
+	"added": "2026-12-22",
+	"order": 45,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			249,
+			3
+		]
+	}
+}
