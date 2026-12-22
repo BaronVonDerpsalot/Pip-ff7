@@ -77,7 +77,7 @@ func test_every_quest_target_is_placed() -> void:
 	var f := FileAccess.open("res://data/districts/wickwater_map.json", FileAccess.READ)
 	var targets := (JSON.parse_string(f.get_as_text()) as Dictionary)["quests"] as Dictionary
 	for q: String in targets:
-		check(not QuestLog.quest(q).is_empty(), "map file names a quest that doesn't exist: %s" % q)
+		check(q == "ch:" or not StorySpine.chapter(q.trim_prefix("ch:")).is_empty() or not QuestLog.quest(q).is_empty(), "map file names a quest that doesn't exist: %s" % q)
 		for step: String in targets[q]:
 			for raw in targets[q][step]:
 				var t := String(raw).trim_prefix("item:")
@@ -105,3 +105,30 @@ func test_the_trail_follows_the_streets() -> void:
 			on_streets = on_streets and joined
 		check(on_streets, "the trail to %s leaves the streets" % id)
 		check(way.size() > 2, "the trail to %s from the way in should follow streets" % id)
+
+
+func test_the_main_chain_always_points_somewhere() -> void:
+	var m := _map()
+	GameState.reset()
+	QuestLog.refresh(true)
+	check(_points(m, "ch:"), "nothing says where to go before the first chapter")
+	for c: Dictionary in StorySpine.chapters():
+		GameState.reset()
+		StorySpine.jump(String(c["id"]))
+		if (c["main"] as Array).is_empty():
+			check(_points(m, "ch:" + String(c["id"])), "chapter %s has no quest and says nowhere to go" % c["id"])
+		for q: String in c["main"]:
+			if not QuestLog.is_active(q):
+				check(_points(m, q), "%s hasn't started and nothing marks its start" % q)
+				QuestLog.start(q)
+			for step: Dictionary in QuestLog.quest(q)["steps"]:
+				check(_points(m, q), "%s, step %s: nothing is marked" % [q, step["id"]])
+				QuestLog.complete_step(q, String(step["id"]))
+	GameState.reset()
+
+
+func _points(m: WorldMapData, quest: String) -> bool:
+	for mk: Dictionary in m.quest_markers():
+		if mk["quest"] == quest:
+			return true
+	return false

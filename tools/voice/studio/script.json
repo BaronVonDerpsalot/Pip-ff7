@@ -1,0 +1,508 @@
+{
+ "_how": "The recording list. Any account adds lines here (one commit); the studio reads it on every page load. Ids never change once recorded.",
+ "parts": [
+  {
+   "id": "setup",
+   "name": "Setting up",
+   "why": "Do this first, once per sitting.",
+   "lines": [
+    {
+     "id": "setup_roomtone",
+     "say": "(ten seconds of silence)",
+     "how": "Sit still. Press record, wait ten seconds, stop.",
+     "takes": 1
+    },
+    {
+     "id": "setup_loudest",
+     "say": "HOIIIIII!",
+     "how": "Your loudest Pip. Set the mic level so this doesn't hit red.",
+     "takes": 1
+    }
+   ]
+  },
+  {
+   "id": "hello",
+   "name": "Hellos, three levels (THE-251)",
+   "why": "Tap talk and Pip greets anyone who isn't an enemy. Make every take different.",
+   "lines": [
+    {
+     "id": "hello_l1",
+     "say": "Hello!",
+     "how": "Level 1: chirpy. Delighted to have found a person.",
+     "takes": 5
+    },
+    {
+     "id": "hello_l2",
+     "say": "Hel-LOOO?",
+     "how": "Level 2: cheeky, slightly insolent. You know they heard you.",
+     "takes": 5
+    },
+    {
+     "id": "hello_l3",
+     "say": "HELLO!?!",
+     "how": "Level 3: insolent and insistent. Enough to knock someone over backwards.",
+     "takes": 5
+    },
+    {
+     "id": "hello_hi",
+     "say": "Hiya!",
+     "how": "Level 1 variation. Small and bright.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "hoi",
+   "name": "Hoiiii!",
+   "why": "Pip's signature. Used on first meeting named characters.",
+   "lines": [
+    {
+     "id": "hoi_classic",
+     "say": "Hoiiiiiii!",
+     "how": "The full one, barely leaving room for a reply.",
+     "takes": 5
+    },
+    {
+     "id": "hoi_short",
+     "say": "Hoi!",
+     "how": "Quick, over the shoulder.",
+     "takes": 3
+    },
+    {
+     "id": "hoi_whisper",
+     "say": "(whispered) Hoiiii...",
+     "how": "Trying to be quiet and failing.",
+     "takes": 3
+    },
+    {
+     "id": "hoi_far",
+     "say": "HOIIIIII!",
+     "how": "Shouted across a lake.",
+     "takes": 3
+    },
+    {
+     "id": "hoi_then",
+     "say": "Hoiiiiiii! ...HELLO!?!",
+     "how": "Both in one go, hardly a breath between.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "move",
+   "name": "Running about",
+   "why": "Jumping, falling, pushing: platformer and overworld.",
+   "lines": [
+    {
+     "id": "move_jump",
+     "say": "Hup!",
+     "how": "A small jump.",
+     "takes": 5
+    },
+    {
+     "id": "move_bigjump",
+     "say": "Hyah!",
+     "how": "A big jump.",
+     "takes": 3
+    },
+    {
+     "id": "move_land",
+     "say": "Oof.",
+     "how": "Landing a bit heavily.",
+     "takes": 3
+    },
+    {
+     "id": "move_fall",
+     "say": "Waaaaaah!",
+     "how": "Falling a long way. Let it trail off.",
+     "takes": 3
+    },
+    {
+     "id": "move_push",
+     "say": "Hnnnngh!",
+     "how": "Shoving something much too heavy.",
+     "takes": 3
+    },
+    {
+     "id": "move_climb",
+     "say": "Hup... hup... hup.",
+     "how": "Climbing.",
+     "takes": 3
+    },
+    {
+     "id": "move_splash",
+     "say": "Ooh! Wet!",
+     "how": "Stepping in something.",
+     "takes": 3
+    },
+    {
+     "id": "move_pant",
+     "say": "(out of breath)",
+     "how": "After a long run.",
+     "takes": 3
+    },
+    {
+     "id": "move_tiptoe",
+     "say": "Shh, shh, shh.",
+     "how": "Sneaking.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "react",
+   "name": "Little reactions",
+   "why": "Dialogue, pickups, looking at things.",
+   "lines": [
+    {
+     "id": "react_ooh",
+     "say": "Ooh!",
+     "how": "Something shiny.",
+     "takes": 3
+    },
+    {
+     "id": "react_aah",
+     "say": "Aaah.",
+     "how": "Something lovely.",
+     "takes": 3
+    },
+    {
+     "id": "react_huh",
+     "say": "Huh?",
+     "how": "Didn't follow that.",
+     "takes": 3
+    },
+    {
+     "id": "react_eh",
+     "say": "Eh?",
+     "how": "Really didn't follow that.",
+     "takes": 3
+    },
+    {
+     "id": "react_hmm",
+     "say": "Hmmmm...",
+     "how": "Thinking very hard.",
+     "takes": 3
+    },
+    {
+     "id": "react_yes",
+     "say": "Yes!",
+     "how": "Triumph.",
+     "takes": 3
+    },
+    {
+     "id": "react_no",
+     "say": "Nooo!",
+     "how": "Genuine dismay, small scale.",
+     "takes": 3
+    },
+    {
+     "id": "react_oh",
+     "say": "...Oh.",
+     "how": "Something sad. Quiet and simple.",
+     "takes": 3
+    },
+    {
+     "id": "react_okay",
+     "say": "...Okay.",
+     "how": "Going quiet.",
+     "takes": 3
+    },
+    {
+     "id": "react_wow",
+     "say": "WOW.",
+     "how": "Flabbergasted.",
+     "takes": 3
+    },
+    {
+     "id": "react_aww",
+     "say": "Aww.",
+     "how": "A small creature.",
+     "takes": 3
+    },
+    {
+     "id": "react_uhoh",
+     "say": "Uh oh.",
+     "how": "It was probably Pip's fault.",
+     "takes": 3
+    },
+    {
+     "id": "react_sorry",
+     "say": "SORRY!",
+     "how": "Loud and completely sincere.",
+     "takes": 3
+    },
+    {
+     "id": "react_yay",
+     "say": "Yaaay!",
+     "how": "Something has gone right.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "feel",
+   "name": "Feelings",
+   "why": "Longer noises for cutscenes.",
+   "lines": [
+    {
+     "id": "feel_giggle",
+     "say": "(giggle)",
+     "how": "A proper giggle.",
+     "takes": 5
+    },
+    {
+     "id": "feel_laugh",
+     "say": "(belly laugh)",
+     "how": "Helpless.",
+     "takes": 3
+    },
+    {
+     "id": "feel_gasp",
+     "say": "(gasp)",
+     "how": "Sharp intake.",
+     "takes": 3
+    },
+    {
+     "id": "feel_sigh",
+     "say": "(sigh)",
+     "how": "Contented.",
+     "takes": 3
+    },
+    {
+     "id": "feel_weary",
+     "say": "(weary sigh)",
+     "how": "Put upon.",
+     "takes": 3
+    },
+    {
+     "id": "feel_yawn",
+     "say": "(yawn)",
+     "how": "Bedtime.",
+     "takes": 3
+    },
+    {
+     "id": "feel_sniff",
+     "say": "(sniff)",
+     "how": "Not crying. Definitely not.",
+     "takes": 3
+    },
+    {
+     "id": "feel_cry",
+     "say": "(small wobbly noise)",
+     "how": "Actually a bit upset.",
+     "takes": 3
+    },
+    {
+     "id": "feel_hum",
+     "say": "(hum a little tune)",
+     "how": "Making it up as you go, three to five seconds.",
+     "takes": 3
+    },
+    {
+     "id": "feel_shiver",
+     "say": "Brrrr!",
+     "how": "Cold.",
+     "takes": 3
+    },
+    {
+     "id": "feel_angry",
+     "say": "Grrrr!",
+     "how": "Cross, and about as frightening as a muffin.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "name": "Ice cream and savoury",
+   "why": "Pip loves one and hates the other.",
+   "lines": [
+    {
+     "id": "food_yum",
+     "say": "Mmmmm!",
+     "how": "Ice cream.",
+     "takes": 3
+    },
+    {
+     "id": "food_lick",
+     "say": "(licking noises)",
+     "how": "Enthusiastic.",
+     "takes": 3
+    },
+    {
+     "id": "food_icecream",
+     "say": "ICE CREAM!",
+     "how": "The greatest news ever received.",
+     "takes": 3
+    },
+    {
+     "id": "food_yuck",
+     "say": "Bleurgh!",
+     "how": "Savoury.",
+     "takes": 3
+    },
+    {
+     "id": "food_spit",
+     "say": "Pfft! Pah!",
+     "how": "Getting it off the tongue.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "fart",
+   "name": "Fart business",
+   "why": "Before and after.",
+   "lines": [
+    {
+     "id": "fart_warn",
+     "say": "Sorry in advance.",
+     "how": "Polite, braced.",
+     "takes": 3
+    },
+    {
+     "id": "fart_strain",
+     "say": "Nnnnnng...",
+     "how": "Charging up.",
+     "takes": 5
+    },
+    {
+     "id": "fart_relief",
+     "say": "Ahhhh.",
+     "how": "Relief.",
+     "takes": 3
+    },
+    {
+     "id": "fart_oops",
+     "say": "Oops.",
+     "how": "That one was not planned.",
+     "takes": 3
+    },
+    {
+     "id": "fart_proud",
+     "say": "Ha!",
+     "how": "Very pleased with that one.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "fight",
+   "name": "Battles and bumps",
+   "why": "For the fights, after Christmas.",
+   "lines": [
+    {
+     "id": "fight_attack",
+     "say": "Hiyah!",
+     "how": "Swinging.",
+     "takes": 5
+    },
+    {
+     "id": "fight_hurt",
+     "say": "Ow!",
+     "how": "Hit, not badly.",
+     "takes": 5
+    },
+    {
+     "id": "fight_bighurt",
+     "say": "OOOF!",
+     "how": "Hit properly.",
+     "takes": 3
+    },
+    {
+     "id": "fight_down",
+     "say": "Oh... bother.",
+     "how": "Knocked out. Gently.",
+     "takes": 3
+    },
+    {
+     "id": "fight_win",
+     "say": "We did it!",
+     "how": "Fight won.",
+     "takes": 3
+    },
+    {
+     "id": "fight_run",
+     "say": "Leg it!",
+     "how": "Running away.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "game",
+   "name": "Minigames",
+   "why": "Skimming stones, the choir, the band, races.",
+   "lines": [
+    {
+     "id": "game_throw",
+     "say": "Hyup!",
+     "how": "Throwing a stone.",
+     "takes": 3
+    },
+    {
+     "id": "game_go",
+     "say": "Go on, go on, go on!",
+     "how": "Willing a stone to keep skipping.",
+     "takes": 3
+    },
+    {
+     "id": "game_count",
+     "say": "One! Two! Three!",
+     "how": "Counting skips. Separate, clear numbers.",
+     "takes": 3
+    },
+    {
+     "id": "game_miss",
+     "say": "Aww, man.",
+     "how": "Missed.",
+     "takes": 3
+    },
+    {
+     "id": "game_ready",
+     "say": "Ready... steady... GO!",
+     "how": "Starting a race.",
+     "takes": 3
+    },
+    {
+     "id": "game_again",
+     "say": "Again!",
+     "how": "Immediately wants another go.",
+     "takes": 3
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "name": "The opening and the dreamy bits",
+   "why": "The cartridge blow and singing to Pip (THE-260). Headphones help.",
+   "lines": [
+    {
+     "id": "open_blow",
+     "say": "(blow on a cartridge)",
+     "how": "A real puff across the mic, two seconds. Keep a bit off axis.",
+     "takes": 3
+    },
+    {
+     "id": "open_sing",
+     "say": "(sing anything gently)",
+     "how": "Ten to twenty seconds. This one gets played back dreamy.",
+     "takes": 2
+    },
+    {
+     "id": "open_waking",
+     "say": "Mmm... five more minutes.",
+     "how": "Waking up.",
+     "takes": 3
+    },
+    {
+     "id": "open_who",
+     "say": "...Who's blowing on me?",
+     "how": "Bewildered.",
+     "takes": 3
+    }
+   ]
+  }
+ ]
+}
