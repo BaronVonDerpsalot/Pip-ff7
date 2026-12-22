@@ -346,5 +346,6 @@ func _make_label() -> Label3D:
 	l.outline_modulate = Color("2a1a10")
 	l.modulate = Color("fff6d8")
 	l.visible = false
+	l.add_to_group(&"speech")
 	_host.add_child(l)
 	return l

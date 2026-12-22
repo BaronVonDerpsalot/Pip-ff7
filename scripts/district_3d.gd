@@ -1315,6 +1315,7 @@ func _build_hud() -> void:
 	_bark3d.outline_modulate = Color("2a1a10")
 	_bark3d.modulate = Color("fff6d8")
 	_bark3d.visible = false
+	_bark3d.add_to_group(&"speech")
 	add_child(_bark3d)
 	_int_layer = CanvasLayer.new()
 	_int_layer.layer = 20
@@ -3995,7 +3996,25 @@ func _process(delta: float) -> void:
 		_cam.position = _cam.position.lerp(want, minf(1.0, delta * 6.0)) if _cam.position.length() > 0.01 else want
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
 		_cam.look_at(target, Vector3.UP)
+	_fit_speech()
 	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
+
+
+## Words over heads are sized for the camera's usual place. When a wall behind it brings it right in they would cover the
+## picture, so they shrink with the distance (in steps: each new size makes the label build its text again).
+const SPEECH_FULL_M := 9.0
+
+
+func _fit_speech() -> void:
+	for l: Label3D in get_tree().get_nodes_in_group(&"speech"):
+		if not l.visible:
+			continue
+		if not l.has_meta(&"full_px"):
+			l.set_meta(&"full_px", l.pixel_size)
+		var k := snappedf(clampf(l.global_position.distance_to(_cam.global_position) / SPEECH_FULL_M, 0.4, 1.0), 0.1)
+		var px := float(l.get_meta(&"full_px")) * k
+		if not is_equal_approx(l.pixel_size, px):
+			l.pixel_size = px
 
 
 ## --residency (headless): what the streaming radius costs. For each radius, stand Pip where the most chunks are in range,
