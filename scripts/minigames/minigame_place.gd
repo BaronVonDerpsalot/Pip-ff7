@@ -19,17 +19,19 @@ var _from := Transform3D.IDENTITY
 var _fov_from := 46.0
 var _walk := 0.0           # seconds until Pip is in his place
 var _back := Transform3D.IDENTITY  # where he goes back to
-var _staged := false
+## True for a spot with a `stage`.
+var staged := false
 var _light := ""           # the light to put back
 var _hidden: Array[Node3D] = []
 
 
 ## `at`: where Pip stands, -z the way he faces; the game's own space is this transform. `stage` is the spot's own, if any:
-## `clear` (metres round the anchor the villagers leave free) and `light` (a name in LIGHTS) are read here.
+## `clear` (metres round the anchor the villagers leave free), `light` (a name in LIGHTS) and `strings` (false: take down the
+## bunting) are read here.
 func start(world: Node3D, game_id: String, at: Transform3D, water: ShaderMaterial, stage := {}) -> void:
 	_world = world
 	global_transform = at
-	_staged = not stage.is_empty()
+	staged = not stage.is_empty()
 	var pip: Node3D = world.pip_node()
 	_back = pip.global_transform
 	game = (load(MinigameSpots.minigames()[game_id]["script"]) as GDScript).new() as Minigame3D
@@ -43,9 +45,9 @@ func start(world: Node3D, game_id: String, at: Transform3D, water: ShaderMateria
 	_from = cam.global_transform
 	_fov_from = cam.fov
 	_walk = WALK_SECONDS
-	if _staged:
+	if staged:
 		_walk = clampf(pip.global_position.distance_to(at.origin) / STAGE_PACE, 0.3, STAGE_WALK_MAX)
-		_clear_stage(float(stage.get("clear", 11.0)))
+		_clear_stage(float(stage.get("clear", 16.0)), stage.get("strings", true))
 		if String(stage.get("light", "")) != "":
 			_light = world.swap_light(stage["light"])
 	if game.brings_pip():
@@ -62,8 +64,11 @@ func ground_y(x: float, z: float) -> float:
 	return _world.stage_ground(x, z)
 
 
-func _clear_stage(radius: float) -> void:
-	for body: Node3D in _world.stage_bodies(global_position, radius):
+func _clear_stage(radius: float, strings: bool) -> void:
+	var away: Array[Node3D] = _world.stage_bodies(global_position, radius)
+	if not strings:
+		away.append_array(_world.stage_strings(global_position, 6.0))
+	for body in away:
 		if body.visible:
 			body.visible = false
 			_hidden.append(body)
@@ -93,7 +98,7 @@ func glided() -> bool:
 func _leave() -> void:
 	game.exit()
 	game = null
-	if _staged:
+	if staged:
 		_world.pip_node().global_transform = _back
 	for body in _hidden:
 		if is_instance_valid(body):

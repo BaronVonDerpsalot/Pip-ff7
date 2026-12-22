@@ -1171,6 +1171,8 @@ func _talk_through(id: String) -> bool:
 	if _story_npc_near() != id:
 		return false
 	await _story_click()
+	while _greeting:   # Pip says hello before they talk
+		await get_tree().process_frame
 	if not _story.busy:
 		return false
 	var t := 0.0
@@ -1447,7 +1449,7 @@ func _people_probe() -> void:
 		["fennick_glissade", "Fennick asks (starts the quest)", 1],
 		["fennick_glissade", "Fennick, one found: the waiting line", 1],
 		["band_reed", "the same reed again: not counted twice", 1],
-		["band_string", "the string in the nest", 2],
+		["band_string", "the string by the stall in Lantern Row", 2],
 		["fennick_glissade", "Fennick, two found: still waiting", 2],
 		["band_skin", "the skin on the drying frame", 3],
 		["fennick_glissade", "Fennick, all three: the tuning", 3],

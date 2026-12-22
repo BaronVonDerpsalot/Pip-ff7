@@ -1,10 +1,10 @@
 {
 	"title": "Minigame: Lullaby tiptoe",
 	"look": [
-		"Creep past the sleeping Organ. Are the timing, loudness and length right?",
-		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+		"Tiptoe round the real pond in front of the Organ. Can you see and time each step?",
+		"It has Brahms' lullaby now. Does it fit, or do you want a recording?"
 	],
-	"pr": 470,
+	"pr": 490,
 	"card": "THE-17",
 	"added": "2026-12-22",
 	"order": 290,
@@ -14,6 +14,10 @@
 			"lm_welcomed": true,
 			"firefly_joined": true
 		},
-		"game": "lullaby"
-	}
+		"at": [
+			-14.3,
+			194
+		]
+	},
+	"rev": 2
 }

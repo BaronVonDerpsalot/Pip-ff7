@@ -6,7 +6,9 @@ extends Node
 
 const DIRS: Array[String] = ["res://local_music/sfx/", "res://assets/audio/pip/"]
 const FART_FALLBACK := "res://assets/pip/fart.wav"
-const STEP_DB := -14.0
+const STEP_DB := -6.0
+
+static var _fart_takes: Array[AudioStream] = []
 
 var _farts: Array[AudioStream] = []
 ## Footfalls by ground: "wood" (the streets, squares and boardwalks) and "grass".
@@ -14,10 +16,31 @@ var _steps := {}
 var _half := -1
 
 
+## Every take of Pip's fart: the private recordings, else the repo's own.
+static func fart_takes() -> Array[AudioStream]:
+	if _fart_takes.is_empty():
+		_fart_takes = _load_kind("fart")
+		if _fart_takes.is_empty() and ResourceLoader.exists(FART_FALLBACK):
+			_fart_takes.append(load(FART_FALLBACK) as AudioStream)
+	return _fart_takes
+
+
+## One take at random: what every screen and minigame plays for a fart.
+static func fart_stream() -> AudioStream:
+	return fart_takes().pick_random() if not fart_takes().is_empty() else null
+
+
+## For a fart sung to a note: the squeak (else the repo's fart) and the pitch that brings it to the repo fart's
+## own, about 108 Hz, so tunes written for that stay in tune.
+static func tuned_fart() -> Array:
+	var takes := fart_takes()
+	if takes.size() < 2:
+		return [fart_stream(), 1.0]
+	return [takes[1], 108.0 / 158.0]
+
+
 func _ready() -> void:
-	_farts = _load_kind("fart")
-	if _farts.is_empty() and ResourceLoader.exists(FART_FALLBACK):
-		_farts.append(load(FART_FALLBACK) as AudioStream)
+	_farts = fart_takes()
 	for ground: String in ["wood", "grass"]:
 		var takes := _load_kind("step_" + ground)
 		_steps[ground] = takes if not takes.is_empty() else _load_kind("step")

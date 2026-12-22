@@ -28,6 +28,7 @@ static func play(from: Node, name_: String, volume_db := 0.0) -> void:
 		p.name = "Sfx_" + name_
 		p.process_mode = Node.PROCESS_MODE_ALWAYS  # menus pause the tree
 		p.stream = s
+		p.bus = GameSettings.bus("Effects")
 		p.autoplay = true
 		_players[name_] = p
 		from.get_tree().root.add_child.call_deferred(p)
@@ -45,6 +46,7 @@ static func loop(parent: Node, name_: String, volume_db := 0.0) -> AudioStreamPl
 	var p := AudioStreamPlayer.new()
 	p.name = "Loop_" + name_
 	p.stream = s
+	p.bus = GameSettings.bus("Effects")
 	p.volume_db = volume_db
 	p.autoplay = true
 	parent.add_child(p)

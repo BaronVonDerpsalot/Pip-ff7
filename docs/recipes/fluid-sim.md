@@ -17,10 +17,11 @@ In code: `sim.splat(pos_uv, force, colour)` or `sim.burst(pos_uv, direction, str
 
 - **Pool detail size and water opacity** (user: "feels like we're looking at something huge", and "in a real fountain you'd see the bottom"): `detail` (default 0.6, slider 0.3 to 1.5) scales the foam puffs, the wader's and the mouse's wake, and in the shader the arcs' width, spacing and repeat distance (`feat_scale`). The jets and landing ring do not scale; they sit where the Blender jet lands. `water_opacity` (default 0.75) lets the painted pool bottom through the blue base only; foam, arcs and ink lines stay solid.
 
-## Fart cloud in the 3D districts (2026-12-22, a trial)
-`scripts/fart/fluid_fart_cloud.gd` shows Pip's fart as a small sim (96, 8 pressure passes) on a camera-facing quad that stays where it was let go. It is off by default: debug menu, "Fluid fart cloud". The sim exists only while a cloud is showing. It watches the district's `farts_let` and hides the green ball, so `district_3d.gd` is untouched; if it is kept, wire it in there properly. Tried in the cloud under Forward+ on a software renderer, not on the user's PC, so its frame cost is unmeasured.
+## Fart cloud in the 3D districts (2026-12-22, kept: "It's definitely to be kept")
+`scripts/fart/fluid_fart_cloud.gd` shows Pip's fart as a small sim (96, 8 pressure passes) on a camera-facing quad that stays where it was let go. It is the normal fart in every 3D district; the debug menu's "Fluid fart cloud" switches back to the green ball. `district_3d.gd` makes one as it loads, draws it unseen for 8 frames so its shaders are ready, and calls `let_go` for each fart. Asleep in between, it costs nothing. It steps 30 times a second at any frame rate (`FluidSim.step_rate`), the pace it was judged at. Pictures and timing: `scratch/stutter/fart_look.tscn`.
 
 ## Gotchas
+- **Building a sim is a hitch; reuse one** (2026-12-22, THE-266): a new sim for each fart cost 43 to 90 ms on the user's PC. Make it while the scene loads, then `clear()`, `set_asleep(false)` to use it and `set_asleep(true)` after.
 - **NaN on the first frames blanks the sim under Forward+** (2026-12-22): a viewport not yet drawn can hold garbage, and the velocity loop keeps it for ever, so all dye vanishes after a few frames. `fl_copy.gdshader` now zeroes anything that isn't a sane number.
 - **Too much force also wipes the dye**: forces add up every frame, and a very fast field pulls "empty" in from far away.
 - **Screenshots from a slow renderer need frames, not seconds** (2026-12-16): the sim steps once per frame, so 3 s at 4 fps is 12 steps and shows nothing. Count 120 frames between shots.

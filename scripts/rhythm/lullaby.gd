@@ -79,6 +79,7 @@ var _organ_home := Vector3.ZERO
 var _eyes: Array[Node3D] = []
 var _slits: Array[Node3D] = []
 var _stones: Array[StandardMaterial3D] = []
+var _moon: OmniLight3D
 var _way := 0.0            # how far along the bank Pip is, 0..1
 var _way_to := 0.0
 var _there := false        # he has walked up to the bank
@@ -125,12 +126,17 @@ func _build() -> void:
 		var at := _bank(float(k) / STRETCHES)
 		var mat := _glow(Color.WHITE)
 		_stones.append(mat)
+		# On top of the paving, which stands a little over the ground.
 		for part: Array in [[0.62, 0.05, _glow(INK)], [0.54, 0.09, mat]]:
 			var stone := CylinderMesh.new()
 			stone.top_radius = part[0]
 			stone.bottom_radius = part[0]
 			stone.height = part[1]
-			_part(self, stone, at + Vector3(0, float(part[1]) * 0.5, 0), part[2])
+			_part(self, stone, at + Vector3(0, 0.12 + float(part[1]) * 0.5, 0), part[2])
+	# Moonlight on the bank, that goes with him, and a colder one on the Organ.
+	_moon = _lamp(Color(0.8, 0.88, 1.0), 5.0, 9.0)
+	var organ_light := _lamp(Color(0.62, 0.75, 1.0), 6.0, 16.0)
+	organ_light.position = Vector3(-3.0, 8.0, 8.0)
 	_step_sound = ChipSynth.one_shot("tri", 43, 0.09, 0.5)
 	_slip_sound = ChipSynth.one_shot("saw", 34, 0.3, 0.3)
 	_done_sound = ChipSynth.one_shot("tri", 72, 0.5, 0.4)
@@ -141,6 +147,15 @@ func _build() -> void:
 	clock.start()
 	_look = lerpf(PATH_FROM, PATH_TO, 0.0) * 0.45
 	_say("Tiptoe past the Bog Organ!")
+
+
+func _lamp(colour: Color, energy: float, reach: float) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.light_color = colour
+	l.light_energy = energy if place_pip != null else 0.0  # the arena is in daylight
+	l.omni_range = reach
+	add_child(l)
+	return l
 
 
 ## An eye that opens over one shut on the model, looking along its facing.
@@ -240,6 +255,7 @@ func _step(delta: float) -> void:
 	_jolt = maxf(0.0, _jolt - delta * 2.0)
 	if _pip_here:
 		_move_pip(delta)
+	_moon.position = pip_at + Vector3(sin(_look), 3.0, cos(_look)) * Vector3(1.8, 1.0, 1.8)
 	_look = lerpf(_look, lerpf(PATH_FROM, PATH_TO, _way) * 0.45, 1.0 - exp(-2.0 * delta))
 	_pose_organ(delta)
 	for k in _stones.size():  # lit once he's safe on them

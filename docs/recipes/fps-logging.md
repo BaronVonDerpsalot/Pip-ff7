@@ -20,7 +20,7 @@ records **every frame's time**, so hitches show up with when and where they happ
 ## What is in the CSV
 `kind` is **F** (every ordinary frame: time, frame ms, process ms, physics ms, draw calls, primitives, objects),
 **S** (every 0.5 s: also fps, video memory, scene, Pip's x/z, camera, ground-cover tiles built/pending, what is
-loading) or **H** (a hitch, a frame over 33.4 ms: the S detail on that frame). `loading` can say `cover_build`
+loading) or **H** (a hitch, a frame over 33.4 ms, or 1.35 times a capped frame's length: the S detail on that frame). `loading` can say `cover_build`
 (ground cover being built), `chunk_<id>_building|queued`, `scene_change`, `scene_new`. Rows are held in memory and
 appended every 4 s, so the file is not touched per frame; the logger's cost is a few string formats per frame.
 
@@ -30,6 +30,9 @@ hitches per minute, what was loading during hitches, the worst spots (scene plus
 stretches and a plain-language verdict.
 
 ## Gotchas
+- 2026-12-22: **at a 30 fps cap every frame is about 33.3 ms**, so logs made before this date call half of all frames hitches (641 in 46 s, of which 11 were real). The first line now gives the cap, and `fps_summary.py` allows for it.
+- 2026-12-22: `Documents` on the user's PC is under OneDrive: ask for `OneDrive\Documents\PipPerf`.
+- 2026-12-22: `scratch/stutter/walk_cost.tscn` runs Pip across Wickwater headless and lists every frame whose scripts ran long: script stalls show in the cloud, though frame rate doesn't.
 - Headless Godot gives zero draw calls and no GPU name, so the probe only proves the file format
   (`godot --headless --path . res://scratch/fps/fps_log_probe.tscn`); real numbers need the user's PC.
 - `-s` SceneTree scripts compile before autoloads exist and fail on `ScreenChanger`; run probes as a scene.

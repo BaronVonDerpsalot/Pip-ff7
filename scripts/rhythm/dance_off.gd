@@ -654,7 +654,7 @@ func _press(lane: int) -> void:
 			best = n
 	var judged := "miss"
 	if not best.is_empty():
-		judged = clock.judge(best.beat)[0]
+		judged = "perfect" if autopilot else String(clock.judge(best.beat)[0])  # a probe's frames may be seconds long
 	if judged == "miss":
 		if nearest < FREE_BEATS:  # off the beat or the wrong way: the note can still be hit
 			combo = 0

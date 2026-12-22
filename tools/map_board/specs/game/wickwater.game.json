@@ -23,7 +23,7 @@
       {"id": "walk", "at": ["Organ Courtyard:b1", "Organ Courtyard:b2", "Organ Courtyard:b3"], "check": "flag:tiptoe_done", "sets": ["tiptoe_done"]}]},
     {"id": "tune_band", "title": "Tune the band", "giver": "fennick_glissade", "steps": [
       {"id": "reed", "at": "Reed Row:c1", "check": "item:band_part:1", "sets": ["band_reed"]},
-      {"id": "string", "at": "Committee Hall:d2", "check": "item:band_part:2", "sets": ["band_string"]},
+      {"id": "string", "at": "Lantern Market:a1", "check": "item:band_part:2", "sets": ["band_string"]},
       {"id": "skin", "at": "Bandstand Green:d1", "check": "item:band_part:3", "sets": ["band_skin"]},
       {"id": "tune", "at": "Bandstand Green:a1", "check": "flag:band_tuned", "sets": ["band_tuned"]}]},
     {"id": "lost_tadpoles", "title": "Bulratha's lost tadpoles", "giver": "her_moistness_bulratha", "steps": [

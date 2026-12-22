@@ -97,3 +97,29 @@ func test_jump_follows_the_items_own_quest() -> void:
 	check(followed >= 5, "only %d items name their quest" % followed)
 	ReviewList.on_title()
 	check(QuestNudge.focus.is_empty(), "the real run still follows a review item's quest")
+
+
+## The people an item is about are real, each has a mark until Pip has met them, and normal play has none (LPR-35: "I have
+## no idea which of the characters are the people that I should be speaking to").
+func test_people_to_meet_are_marked() -> void:
+	var map := WorldMapData.from_file("res://data/districts/wickwater.json")
+	var story := FileAccess.get_file_as_string("res://lines/story_3d.txt")
+	var marked := func() -> Array:
+		return map.quest_markers().filter(func(m: Dictionary) -> bool: return m["quest"] == QuestNudge.PEOPLE)
+	for it in ReviewList.items():
+		var people: Dictionary = (it.get("jump", {}) as Dictionary).get("people", {})
+		if people.is_empty():
+			continue
+		GameState.reset()
+		ReviewList._set_up(it["jump"])
+		check((marked.call() as Array).size() == people.size(), "%s: not everybody has a mark" % it["id"])
+		for id: String in people:
+			var at := story.find("== npc %s\n" % id)
+			check(at >= 0, "%s: nobody called %s" % [it["id"], id])
+			check((story.substr(at) + "\n\n").get_slice("\n\n", 0).contains("sets: %s" % people[id]), "%s: %s doesn't set %s" % [it["id"], id, people[id]])
+			check(QuestNudge.now()["quest"] == QuestNudge.PEOPLE, "%s: the people aren't the thing to do" % it["id"])
+			GameState.set_flag(people[id])
+		check((marked.call() as Array).is_empty() and not QuestNudge.following(), "%s: a mark stayed after everybody was met" % it["id"])
+	QuestNudge.people = {}
+	GameState.reset()
+	check((marked.call() as Array).is_empty(), "people are marked in normal play")

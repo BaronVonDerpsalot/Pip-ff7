@@ -208,6 +208,7 @@ func _ready() -> void:
 	_build_static_ground()
 	_build_pip(start)
 	add_child(pip_sounds)
+	add_child(_fart_cloud)
 	if not back.is_empty() and back["position"] is Vector3:
 		_pip.position.y = _ground_y(start.x, start.y)
 		_pip.rotation.y = float(back.get("heading", 0.0))
@@ -627,7 +628,7 @@ var _tuft_scan_acc := 0.0
 
 ## True once the ground cover around p (the tiles within the draw range) is built; shot and probe code waits on it.
 func ground_cover_ready(p: Vector2) -> bool:
-	if not _tuft_job.is_empty() or not _nature_warm():
+	if not _tuft_job.is_empty() or not _nature_warm() or (ViewPrefs.grass_jam() and not _jam_todo.is_empty()):
 		return false
 	for o in _tuft_pending:
 		if (o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5).distance_to(p) < TUFT_RANGE + Terrain.TILE:
@@ -640,6 +641,8 @@ var _tuft_vel := Vector2.ZERO
 ## Ground cover is built per terrain tile, nearest to Pip first, in small slices: a frame spends at most TUFT_BUDGET_US
 ## here (scatter a few hundred points, or build one piece's MultiMesh), so streaming never stalls a frame.
 func _tuft_stream() -> void:
+	if _jam_stream():
+		return   # one kind of slice a frame
 	if (_tuft_pending.is_empty() and _tuft_job.is_empty()) or _tuft_holder == null or _pip == null:
 		return
 	if not _nature_warm():
@@ -695,7 +698,7 @@ func _tuft_stream() -> void:
 			job["phase"] = 2
 	else:
 		_add_blobs(_tuft_holder, o)
-		_add_grass_jam(_tuft_holder, o)
+		_jam_todo.append(o)
 		_tuft_job = {}
 	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
 
@@ -852,56 +855,107 @@ const JAM_GROUP := &"grass_jam"
 var _jam_mat: ShaderMaterial
 
 
-func _add_grass_jam(holder: Node3D, o: Vector2) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Vector2i(o)) ^ 0x6a41
+var _jam_todo: Array[Vector2] = []   # terrain tiles with their plants but not their jam yet
+var _jam_job: Dictionary = {}
+var _jam_v := PackedVector3Array()   # the tile being built: corners, normals and colours, three a triangle. Not in the job,
+var _jam_n := PackedVector3Array()   # because appending to a packed array read out of a Dictionary changes a copy
+var _jam_c := PackedColorArray()
+
+
+## Builds the jam of the tiles in `_jam_todo` a few pads at a time, within the same budget a frame as the plants. A whole
+## tile in one frame froze the game for 140 to 235 ms every few seconds of walking (THE-227). With the jam switched
+## off nothing is built; the tiles wait in the list. Returns whether it used this frame.
+func _jam_stream() -> bool:
+	if _jam_job.is_empty() and (_jam_todo.is_empty() or not ViewPrefs.grass_jam()):
+		return false
+	var t0 := Time.get_ticks_usec()
+	if _jam_job.is_empty():
+		var o: Vector2 = _jam_todo[0]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(Vector2i(o)) ^ 0x6a41
+		_jam_job = {"o": o, "rng": rng, "i": 0}
+		_jam_v.clear()
+		_jam_n.clear()
+		_jam_c.clear()
+	var cells := int(Terrain.TILE / JAM_CELL)
+	while _jam_job["i"] < cells * cells and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
+		var i: int = _jam_job["i"]
+		_jam_job["i"] = i + 1
+		_jam_pad(_jam_job, Vector2(i / cells, i % cells))
+	if _jam_job["i"] >= cells * cells and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
+		_add_jam_mesh(_tuft_holder, _jam_job["o"])
+		_jam_todo.erase(_jam_job["o"])
+		_jam_job = {}
+	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
+	return true
+
+
+## One pad of a tile's jam, if grass grows in that cell, added to `_jam_v`, `_jam_n` and `_jam_c`.
+func _jam_pad(job: Dictionary, cell: Vector2) -> void:
+	var o: Vector2 = job["o"]
+	var rng: RandomNumberGenerator = job["rng"]
 	var dark := Color(0.14, 0.30, 0.10)
 	var mid := Color(0.32, 0.55, 0.18)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
-	var cells := int(Terrain.TILE / JAM_CELL)
-	var count := 0
-	for ix in cells:
-		for iz in cells:
-			var c := o + (Vector2(ix, iz) + Vector2(rng.randf_range(0.25, 0.75), rng.randf_range(0.25, 0.75))) * JAM_CELL
-			var dens := _grass_density(c)
-			var r := rng.randf_range(1.5, 2.2)
-			var h0 := rng.randf_range(0.2, 0.4)
-			var yaw := rng.randf() * TAU
-			var jitter: Array[float] = []
-			for k in JAM_SIDES:
-				jitter.append(rng.randf_range(0.8, 1.15))
-			if dens < 0.3 or c.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
-				continue
-			if _terrain.dmin_paved(c, _paving_radii()) < r + 1.2 or _terrain_pond_at(c, r + 1.0):
-				continue
-			var foot: Array[Vector3] = []
-			var crown: Array[Vector3] = []
-			for k in JAM_SIDES:
-				var a := yaw + TAU * k / JAM_SIDES
-				var d := Vector2(cos(a), sin(a))
-				var pf := c + d * r * jitter[k]
-				var pc := c + d * r * jitter[k] * 0.62
-				foot.append(Vector3(pf.x - centre.x, _ground_y(pf.x, pf.y) - 0.06, pf.y - centre.y))
-				crown.append(Vector3(pc.x - centre.x, _ground_y(pc.x, pc.y) + h0 * rng.randf_range(0.8, 1.15), pc.y - centre.y))
-			var top := Vector3(c.x - centre.x, _ground_y(c.x, c.y) + h0 * 1.2, c.y - centre.y)
-			if foot.any(func(f: Vector3) -> bool: return absf(f.y - top.y) > 2.2):
-				continue  # it would hang down a cliff's side like a green sheet
-			for k in JAM_SIDES:
-				var k2 := (k + 1) % JAM_SIDES
-				_jam_tri(st, foot[k], foot[k2], crown[k], dark, dark, mid)
-				_jam_tri(st, foot[k2], crown[k2], crown[k], dark, mid, mid)
-				_jam_tri(st, crown[k], crown[k2], top, mid, mid, mid.lightened(0.08))
-			count += 1
-	if count == 0:
+	var c := o + (cell + Vector2(rng.randf_range(0.25, 0.75), rng.randf_range(0.25, 0.75))) * JAM_CELL
+	var dens := _grass_density(c)
+	var r := rng.randf_range(1.5, 2.2)
+	var h0 := rng.randf_range(0.2, 0.4)
+	var yaw := rng.randf() * TAU
+	var jitter: Array[float] = []
+	for k in JAM_SIDES:
+		jitter.append(rng.randf_range(0.8, 1.15))
+	if dens < 0.3 or c.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
 		return
-	st.generate_normals()
+	if _terrain.dmin_paved(c, _paving_radii()) < r + 1.2 or _terrain_pond_at(c, r + 1.0):
+		return
+	var foot: Array[Vector3] = []
+	var crown: Array[Vector3] = []
+	for k in JAM_SIDES:
+		var a := yaw + TAU * k / JAM_SIDES
+		var d := Vector2(cos(a), sin(a))
+		var pf := c + d * r * jitter[k]
+		var pc := c + d * r * jitter[k] * 0.62
+		foot.append(Vector3(pf.x - centre.x, _ground_y(pf.x, pf.y) - 0.06, pf.y - centre.y))
+		crown.append(Vector3(pc.x - centre.x, _ground_y(pc.x, pc.y) + h0 * rng.randf_range(0.8, 1.15), pc.y - centre.y))
+	var top := Vector3(c.x - centre.x, _ground_y(c.x, c.y) + h0 * 1.2, c.y - centre.y)
+	if foot.any(func(f: Vector3) -> bool: return absf(f.y - top.y) > 2.2):
+		return  # it would hang down a cliff's side like a green sheet
+	var tris: Array = []
+	for k in JAM_SIDES:
+		var k2 := (k + 1) % JAM_SIDES
+		tris.append([foot[k], foot[k2], crown[k], dark, dark, mid])
+		tris.append([foot[k2], crown[k2], crown[k], dark, mid, mid])
+		tris.append([crown[k], crown[k2], top, mid, mid, mid.lightened(0.08)])
+	# the light rolls over a pad: each corner's normal is the sum of its triangles' normals
+	var normals := {}
+	for t: Array in tris:
+		var face := Plane(t[0], t[1], t[2]).normal
+		for q in 3:
+			normals[t[q]] = normals.get(t[q], Vector3.ZERO) + face
+	for t: Array in tris:
+		for q in 3:
+			_jam_v.append(t[q])
+			_jam_n.append((normals[t[q]] as Vector3).normalized())
+			_jam_c.append(t[q + 3])
+
+
+func _add_jam_mesh(holder: Node3D, o: Vector2) -> void:
+	if _jam_v.is_empty():
+		return
 	if _jam_mat == null:
 		_jam_mat = ShaderMaterial.new()
 		_jam_mat.shader = preload("res://scripts/meadow_blob.gdshader")
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = _jam_v
+	arrays[Mesh.ARRAY_NORMAL] = _jam_n
+	arrays[Mesh.ARRAY_COLOR] = _jam_c
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
 	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
+	mi.mesh = mesh
 	mi.material_override = _jam_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = JAM_RANGE
@@ -910,12 +964,6 @@ func _add_grass_jam(holder: Node3D, o: Vector2) -> void:
 	mi.add_to_group(JAM_GROUP)
 	mi.set_meta("noshift", true)
 	holder.add_child(mi)
-
-
-func _jam_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) -> void:
-	for pair: Array in [[a, ca], [b, cb], [c, cc]]:
-		st.set_color(pair[1])
-		st.add_vertex(pair[0])
 
 
 ## The debug menu changed the grass jam option.
@@ -1632,6 +1680,7 @@ var _kit_blockers: Array[Dictionary] = []
 var visitor_groups := VisitorGroups.new()
 var _fart_t := 0.0
 var farts_let := 0
+var _fart_cloud := FluidFartCloud.new()
 var _react := NpcReact.new()        # how people take Pip's hellos and farts
 var _greeting := false              # he is saying hello to someone about to talk to him
 var _spot_body: Node3D              # the creature _place just made, for _story_spot
@@ -2674,6 +2723,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	fm.material_override = fmat
 	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fm.add_to_group(&"strings")
 	add_child(fm)
 	var lm := MeshInstance3D.new()
 	lm.mesh = line.commit()
@@ -2683,6 +2733,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	lmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	lm.material_override = lmat
 	lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lm.add_to_group(&"strings")
 	add_child(lm)
 
 
@@ -3847,9 +3898,12 @@ func _greet_and_talk(id: String) -> void:
 	_story.talk(id)
 
 
-## A green puff that swells and fades behind Pip.
+## The cloud behind Pip (FluidFartCloud), or with that off a green puff that swells and fades.
 func _fart_puff() -> void:
 	var fwd := Vector3(sin(_pip.rotation.y), 0.0, cos(_pip.rotation.y))
+	if FluidFartCloud.enabled:
+		_fart_cloud.let_go(_pip.position, fwd)
+		return
 	var puff := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.35
@@ -3934,7 +3988,8 @@ func _process(delta: float) -> void:
 		_leave_interior()
 	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
 			_interior_open or _int_busy or _story.busy or debug_frozen)
-	_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
+	if place_game == null or not place_game.staged:  # a stage keeps the villagers out of sight, and still
+		_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
 	stall_keepers.tick(_active_npcs, _routines, Vector2(_pip.position.x, _pip.position.z),
 			Vector2(_cam.global_position.x, _cam.global_position.z) if _cam != null else Vector2(INF, INF), delta)
 	_ambience.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
@@ -4101,18 +4156,30 @@ func stage_ground(x: float, z: float) -> float:
 	return _ground_y(x, z)
 
 
-## For MinigamePlace: everybody standing within `radius` of a stage, and the hosts' rings.
+## For MinigamePlace: everybody standing within `radius` of a stage, with their shadows, mist and words, and the hosts' rings.
 func stage_bodies(at: Vector3, radius: float) -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for c: Node3D in find_children("*", "Node3D", true, false):
-		if c == _pip or place_game.is_ancestor_of(c):
+		if c == _pip or place_game.is_ancestor_of(c) or Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() > radius:
 			continue
-		if (c is KitCreature or c.scene_file_path.contains("/creatures/")) and not c.scene_file_path.contains("/props/") \
-				and Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() < radius:
+		if c is KitCreature or c is PurpleMist or c is Label3D and (c as Label3D).no_depth_test \
+				or c.scene_file_path.contains("/creatures/") and not c.scene_file_path.contains("/props/"):
 			out.append(c)
+			if c.get_meta("blob", null) is Node3D:
+				out.append(c.get_meta("blob"))
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["ring"]) and Vector2(sp["pos"].x - at.x, sp["pos"].z - at.z).length() < radius:
 			out.append(sp["ring"])
+	return out
+
+
+## For MinigamePlace: the bunting and fairy lights hanging over the square, for a stage whose camera they'd cross.
+func stage_strings(at: Vector3, radius: float) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for c in get_tree().get_nodes_in_group(&"strings"):
+		var mi := c as VisualInstance3D
+		if mi != null and (mi.global_transform * mi.get_aabb()).grow(radius).has_point(at):
+			out.append(mi)
 	return out
 
 
@@ -4299,7 +4366,7 @@ func _update_barks() -> void:
 		var pp := Vector2(_pip.position.x, _pip.position.z)
 		_bark_best = {}
 		var bd := 3.8
-		if not _interior_open and not _story.busy:
+		if not _interior_open and not _story.busy and place_game == null:
 			for n: Dictionary in _active_npcs:
 				if n.get("story", "") != "" or n.has("inside") or n.has("in_line"):
 					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing, and one in

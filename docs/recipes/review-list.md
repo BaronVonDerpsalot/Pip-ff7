@@ -36,6 +36,8 @@ One file per item, `data/review/<short_id>.json`, so two jobs never collide:
   jump wants `lm_welcomed` and `firefly_joined`; a Prologue one wants `prologue`.
 - `quest`: the quest the item is about (or a list, in order). The strip, marks and trail follow it, side quest or not,
   until it's done. Give every item about a quest one; without it they follow the chapter's own main quest.
+- `people`: who to talk to, story id to the flag their first talk sets, `{"vesper_wick": "vesper_met"}`. Each gets a gold
+  mark, the strip names who is left and they stay outdoors until he has met them. Give every item about villagers one.
 - `marsh_3d`: `true` shows the Prologue's marsh in 3D for that item only (`marsh-3d.md`).
 - `hold`: seconds before the prompt appears (an opening shot). `order`: lower shows first.
 - Keep private story reasons out of `title` and `look`: the repo is public.

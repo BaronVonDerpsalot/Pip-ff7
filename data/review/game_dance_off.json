@@ -1,10 +1,10 @@
 {
 	"title": "Minigame: Dance-off",
 	"look": [
-		"Is the timing right against the sound, and is it fair?",
-		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+		"Pick Easy, Normal or Hard with left and right. Is each one fair?",
+		"Watch what a perfect does, and listen: is it in time with the market tune?"
 	],
-	"pr": 449,
+	"pr": 490,
 	"card": "THE-17",
 	"added": "2026-12-22",
 	"order": 280,
@@ -14,6 +14,10 @@
 			"lm_welcomed": true,
 			"firefly_joined": true
 		},
-		"game": "dance_off"
-	}
+		"at": [
+			374.7,
+			-14.7
+		]
+	},
+	"rev": 2
 }

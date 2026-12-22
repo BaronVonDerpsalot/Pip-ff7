@@ -2,10 +2,10 @@
 	"title": "Farts and footsteps",
 	"look": [
 		"Walk from the paving onto the grass, then fart.",
-		"Do the two footstep sounds and the fart sound right and sit at a good volume?"
+		"Real recordings now: are the steps clear over the music, and the fart right?"
 	],
 	"pr": 448,
-	"card": "THE-176",
+	"card": "THE-286",
 	"added": "2026-12-22",
 	"order": 75,
 	"jump": {
@@ -18,5 +18,6 @@
 			0,
 			6
 		]
-	}
+	},
+	"rev": 2
 }

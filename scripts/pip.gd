@@ -69,7 +69,6 @@ signal farted(at: Vector2)
 ## (FartReactions). The plain fart, with the system off, sends only `farted`.
 signal fart_blast(at: Vector2, power: float)
 
-const FART_SOUND := "res://assets/pip/fart.wav"
 ## One snore, as long as PipLive3D.SNORE_PERIOD (tools/snore_placeholder.py), and how loud it plays.
 const SNORE_SOUND := "res://assets/pip/snore.wav"
 const SNORE_VOLUME_DB := -6.0
@@ -315,9 +314,9 @@ func dud() -> void:
 	var tween := create_tween()
 	tween.tween_property(sprite, "scale", Vector2(1.04, 0.95), 0.08)
 	tween.tween_property(sprite, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	if ResourceLoader.exists(FART_SOUND):
+	if PipSounds.fart_stream() != null:
 		var player := AudioStreamPlayer2D.new()
-		player.stream = load(FART_SOUND)
+		player.stream = PipSounds.fart_stream()
 		player.pitch_scale = 2.1
 		player.volume_db = -16.0
 		add_child(player)
@@ -442,10 +441,10 @@ func _puff(power := -1.0) -> void:
 ## louder and longer in the rumble; -1 is the plain fart.
 func _play_fart_sound(power := -1.0) -> void:
 	_rumble(1.0 if power < 0.0 else clampf(0.35 + power * 0.65, 0.3, 1.0), 1.0 if power < 0.0 else clampf(0.5 + power, 0.6, 1.8))
-	if not ResourceLoader.exists(FART_SOUND):
+	if PipSounds.fart_stream() == null:
 		return
 	var player := AudioStreamPlayer2D.new()
-	player.stream = load(FART_SOUND)
+	player.stream = PipSounds.fart_stream()
 	player.pitch_scale = randf_range(0.88, 1.15)
 	if power >= 0.0:
 		player.pitch_scale *= lerpf(1.45, 0.72, clampf(power / 1.3, 0.0, 1.0))

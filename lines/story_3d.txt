@@ -344,8 +344,8 @@ sets: band_reed_found
 on_set: band_reed_found | count:band_parts
 
 == npc band_string
-square: Committee Hall, Squirrel Nest
-name: A bright string in the nest
+square: Lantern Market, Lantern Row
+name: A coil of bright string
 talk: wk_band_string res://lines/wickwater.txt
 again: wk_band_found_again res://lines/wickwater.txt
 sets: band_string_found

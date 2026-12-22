@@ -14,7 +14,6 @@ const BODY_TEX := preload("res://assets/pip/live3d/pip_live_pip_base_belly.png")
 const BROW_TEX := preload("res://assets/pip/live3d/pip_live_pip texture.png")
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
-const FART_SOUND := preload("res://assets/pip/fart.wav")
 const EAT_SOUND := preload("res://assets/minigames/platformer/kenney/coin.ogg")
 const GULP_SOUND := preload("res://assets/audio/skim/plop.ogg")
 
@@ -88,7 +87,6 @@ var _big: Label
 var _hint: Label
 var _card: Panel              # the dark backing behind the words of a card
 var _party: Array[Node3D] = []  # the ice creams that rain down on a win
-var _voice: Babble
 var _seg_mesh: SphereMesh
 var _seg_mat: ShaderMaterial
 var _hull: ShaderMaterial
@@ -101,8 +99,6 @@ func _ready() -> void:
 	_pad = not Input.get_connected_joypads().is_empty()
 	_build_world()
 	_build_ui()
-	_voice = Babble.new()
-	add_child(_voice)
 	_reset()
 	if intro_time > 0.0:
 		_intro()
@@ -487,7 +483,6 @@ func _win() -> void:
 	_treat = Vector2i(-1, -1)
 	_ice.visible = false
 	_state = "won"
-	_voice.say("firefly", "Again! Again! Do it again!", "happy")
 	Feel.rumble(&"heavy")
 	var free := _free_cells(0)
 	free.shuffle()
@@ -503,7 +498,7 @@ func _win() -> void:
 func _crash() -> void:
 	_state = "over"
 	_teetering = false
-	_play(FART_SOUND, 0.8)
+	_play(PipSounds.fart_stream(), 0.8)
 	Feel.rumble(&"hit")
 	Feel.shake(0.3)
 	_refresh()

@@ -345,7 +345,8 @@ func _fart_at(i: int) -> void:
 	var away: Vector3 = -DIRS[i]
 	pip_yaw = atan2(away.x, away.z)
 	pip_fart_again()
-	_fart_sound(RATIOS[i])
+	var toot := PipSounds.tuned_fart()
+	_play(toot[0], RATIOS[i] * float(toot[1]))
 	_light(i, 0.3)
 	_puff(Vector3(0, 0.45, 0) + DIRS[i] * 0.25, DIRS[i])
 	if rumble > 0.0:

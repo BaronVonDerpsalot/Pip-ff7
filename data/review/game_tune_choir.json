@@ -1,19 +1,23 @@
 {
 	"title": "Minigame: The frog choir",
 	"look": [
-		"Does the crowd feel worth winning over?",
-		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+		"A new game: each singer wakes only to a fart of its own size (tap, hold, hold longer). Is that different enough from the band?",
+		"It sings Frere Jacques now, and your tune is saved for the cinematic. Does the round work?"
 	],
-	"pr": 436,
+	"pr": 490,
 	"card": "THE-275",
 	"added": "2026-12-22",
 	"order": 240,
 	"jump": {
-		"game": "tune_choir",
 		"chapter": "wk_arrive",
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true
-		}
-	}
+		},
+		"at": [
+			242.2,
+			226
+		]
+	},
+	"rev": 2
 }

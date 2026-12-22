@@ -41,7 +41,6 @@ var _murmur_level := 0.0    # 0..1: how loud the crowd murmurs
 var _voice: Babble
 var _popups: Array[Dictionary] = []  # {text, pos (stage) or at (screen), colour, age, life}
 var _shake := 0.0
-var _farts: Array[AudioStream] = []
 
 ## Pip: where he stands on the stage, which way he faces (0 is toward the camera), and how he is stretched and leant.
 var pip: Node3D
@@ -446,13 +445,9 @@ func _shockwave(at: Vector3, colour: Color, to := 1.6, seconds := 0.35) -> void:
 	tw.chain().tween_callback(ring.queue_free)
 
 
-## Pip's fart: his own takes (PipSounds: the private ones when they're there), pitched.
+## Pip's fart, pitched: one of his own takes (PipSounds).
 func _fart_sound(pitch := 1.0, volume_db := 0.0) -> void:
-	if _farts.is_empty():
-		_farts = PipSounds._load_kind("fart")
-	if _farts.is_empty():
-		_farts.append(load(PipSounds.FART_FALLBACK) as AudioStream)
-	_play(_farts.pick_random(), pitch, volume_db)
+	_play(PipSounds.fart_stream(), pitch, volume_db)
 
 
 func _play(stream: AudioStream, pitch := 1.0, volume_db := 0.0, from := 0.0, seconds := 0.0) -> void:

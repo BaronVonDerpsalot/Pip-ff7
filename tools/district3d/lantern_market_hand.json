@@ -31,6 +31,7 @@
 				{"t": "kit", "creature": "frog", "skin": "bulratha", "hue": 0.04, "h": 1.05, "at": [-6, 3], "yaw": 90, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_8", "joins": true, "party": [{"creature": "frog", "skin": "croaksworth", "hue": 0.17, "h": 0.95, "at": [1.5, 0.5], "yaw": 65}, {"creature": "squirrel", "skin": "pellicott", "hue": 0.30, "h": 1.0, "at": [-0.6, 1.5], "yaw": 120}]},
 				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.43, "h": 1.1, "at": [3, -6], "yaw": 330, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_9", "joins": true},
 				{"t": "creature", "path": "bat/bat_live.glb", "at": [8.0, 5.0], "yaw": -120, "h": 0.8, "block": 0.4, "story": "vesper_wick"},
+				{"t": "piece", "path": "props/band_string.glb", "w": 0.9, "h": 0.25, "y": 0.12, "yaw": 20, "at": [3.4, 11.2], "story": "band_string"},
 				{"t": "bin", "at": [12.4, 8.4], "yaw": 124},
 				{"t": "bin", "at": [-14.8, -2.6], "yaw": -80},
 				{"t": "bin", "at": [-12.4, -8.4], "yaw": -56},
