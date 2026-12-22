@@ -32,6 +32,16 @@ through the save slots (`recipes/saves.md`).
 - **Demo**: `tools/ui/ui_demo.tscn` is the marsh with the save toad by Pip and a mole whose lines have choices
   (`tools/ui/ui_demo.txt`).
 
+## How every menu moves, points and clicks
+The title, pause, options and save menus share four parts (THE-253, 2026-12-22). Use them in any new menu:
+- `MenuNav` turns arrows, D-pad and stick into single steps, repeating while held. Call `nav.feed(event)` first, then `MenuNav.is_pick` and `is_back`, and `nav.rest()` when the menu opens or gets the player back.
+- `MenuPicker` is the gold bar and hand round the picked row (`point_at(row)`, `flash()`, `refuse()`). Leave `HAND_ROOM` free at the left of each row.
+- `ButtonHints` names the buttons at the foot, for the pad or the keyboard, whichever was touched last. Enter/A and Esc/B work whatever is remapped.
+- `MenuSound` plays MOVE, PICK, BACK and NO: the private click if this copy has it, else CC0 sounds from the repo, on the Effects bus.
+- For a TV: text no smaller than 34, and nothing that matters outside x 54 to 1866, y 40 to 1040.
+- Check with `tools/ui/menu_probe/probe.tscn` (75 s; `-- --shots=<folder>` for pictures). The probe backs up and restores `user://settings.cfg`.
+- **One push of the stick skipped several rows** (2026-12-22): `event.is_action_pressed("move_up")` is true for every stick event past the deadzone, not once a push. Read menus through `MenuNav`. The dialogue box's choices, the quest log and the map still read it straight.
+
 ## Keys and buttons already taken
 A new trial or feature must not reuse these (checked 2026-12-10 and 2026-12-12; grep `project.godot` and `InputEventKey` before relying on the list). Game code reads actions; these are the keys behind the trials, many added at run time.
 - F keys are all taken: F1 (debug menu; pad Select opens it, R3 slides it), F2, F3, F4, F5 (title screen), F6, F9, F10, F11, F12. F5 to F8 are also the editor's while a game runs.
