@@ -9,7 +9,7 @@ extends RhythmStage3D
 
 ## The song: the first of these that is on this machine. The first is private (docs/recipes/music.md).
 const SONGS: Array[Array] = [
-	["res://local_music/choir/piano.ogg"],
+	["res://local_music/choir/piano_low.ogg", "res://local_music/choir/piano_mid.ogg", "res://local_music/choir/piano_high.ogg"],
 	["res://local_music/choir/low.ogg", "res://local_music/choir/mid.ogg", "res://local_music/choir/high.ogg"],
 	["res://assets/music/nursery/brahms_lullaby.ogg"],
 ]
