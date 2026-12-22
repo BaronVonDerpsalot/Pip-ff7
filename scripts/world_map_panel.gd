@@ -98,6 +98,8 @@ func _ready() -> void:
 	hint.text = "Up / down: district   ·   Left / right: zoom   ·   Back: close   ·   Start: menu"
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color("9c917a"))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # unwrapped it pushed the card off the screen's right edge
+	hint.custom_minimum_size.x = 560
 	side.add_child(hint)
 	# start on the district Pip is in
 	var here := data.district_at(_pip)

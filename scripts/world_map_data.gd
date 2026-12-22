@@ -26,6 +26,9 @@ var places: Array[Dictionary] = []
 var story_pos: Dictionary = {}
 ## Story npc id -> how tall it stands in metres, 0 for a sign or a thing.
 var story_h: Dictionary = {}
+## Story npcs the builder finds a spot for (a stall's keeper): their square's middle until they are built, then QuestGuide
+## fills in where they stand.
+var story_loose: Dictionary = {}
 var bounds := Rect2()
 var unknown_blurb := ""
 
@@ -74,6 +77,11 @@ func _build(layout: Dictionary) -> void:
 		by_square[sq["id"]] = sq
 		for it: Dictionary in s.get("place", []):
 			_read_place(it, c, String(sq["district"]))
+		for k: String in s.get("story_stalls", {}):
+			var keeper := String(s["story_stalls"][k])
+			story_pos[keeper] = c
+			story_h[keeper] = 1.3
+			story_loose[keeper] = true
 	for st: Dictionary in layout.get("streets", []):
 		_read_street(st, by_square)
 	for st: Dictionary in streets:
@@ -114,6 +122,10 @@ func _read_place(it: Dictionary, c: Vector2, short: String) -> void:
 		if String(it.get("t", "")) in ["creature", "kit"]:
 			story_h[String(it["story"])] = float(it.get("h", 1.2))
 	var kind := String(it.get("t", ""))
+	if kind == "piece" and it.has("story"):
+		story_h[String(it["story"])] = float(it.get("h", 0.0)) + float(it.get("y", 0.0))
+	if kind == "shape" and it.has("story"):
+		story_h[String(it["story"])] = float((it["size"] as Array)[2])
 	if kind == "door":
 		places.append({"pos": at, "name": String(it.get("text", "")).trim_suffix(" door"), "kind": "door", "district": short})
 	elif kind == "marker" and String(it.get("kind", "")) == "sign" and not String(it.get("story", "")).begins_with("bunting"):
@@ -364,11 +376,21 @@ func discover_at(p: Vector2) -> String:
 
 # --- Quest markers ----------------------------------------------------------------------------------------------
 
+## The map file's key for the chapter Pip is in: "ch:<id>", or "ch:" before the first one opens.
+static func chapter_key() -> String:
+	return "ch:" + String(StorySpine.current().get("id", ""))
+
+
 ## What to draw for quests, from the run as it is now: {pos, kind ("give" | "step" | "item"), quest, text, district}.
 ## A quest not yet started whose giver stands in the region shows a "give"; one under way shows its current step's
 ## targets (data/districts/<region>_map.json), or its giver when it has none.
 func quest_markers() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	# a chapter with no quest to follow (before the welcome, the festival) says where to go itself
+	for t: String in (_targets.get(chapter_key(), {}) as Dictionary).get("go", []):
+		var at: Variant = _target_pos(t)
+		if at != null:
+			out.append(_marker(t, at, "step", chapter_key(), QuestNudge.log_line()))
 	for q: Dictionary in QuestLog.quests():
 		var id := String(q["id"])
 		var status := QuestLog.status(id)
@@ -378,6 +400,12 @@ func quest_markers() -> Array[Dictionary]:
 			var giver := String(q.get("from", ""))
 			if giver != "" and String(q.get("starts", "")) != "" and story_pos.has(giver) and StorySpine.allows(q):
 				out.append(_marker(giver, story_pos[giver], "give", id, "New: %s" % String(q["title"])))
+			elif StorySpine.allows(q) and StorySpine.kind_of(q) == "main":
+				# a main quest a cutscene starts: its "start" targets say where that is
+				for t: String in (_targets.get(id, {}) as Dictionary).get("start", []):
+					var at: Variant = _target_pos(t)
+					if at != null:
+						out.append(_marker(t, at, "step", id, String(q["title"])))
 			continue
 		var step := QuestLog.current_step(id)
 		if step.is_empty():

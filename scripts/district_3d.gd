@@ -110,6 +110,7 @@ var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
 ## Each district's own track (scripts/district_music.gd).
 var district_music := DistrictMusic.new()
+var pip_sounds := PipSounds.new()
 var _hint_label: Label
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
@@ -199,6 +200,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_static_ground()
 	_build_pip(start)
+	add_child(pip_sounds)
 	if not back.is_empty() and back["position"] is Vector3:
 		_pip.position.y = _ground_y(start.x, start.y)
 		_pip.rotation.y = float(back.get("heading", 0.0))
@@ -1185,7 +1187,9 @@ func _build_hud() -> void:
 		add_child(_map_hud)
 		_map_hud.setup(_pip, layout)   # the minimap, and O or Start for the full map (THE-233)
 	_label = Label.new()
-	_label.position = Vector2(20, 12)
+	_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)   # clear of the debug overlay's own lines at the top left
+	_label.position = Vector2(20, -44)
+	_label.visible = false
 	_label.add_theme_font_size_override("font_size", 20)
 	_label.add_theme_color_override("font_color", Color.WHITE)
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -2334,11 +2338,12 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 
 
 ## A painted door (THE-196): a lit violet frame on a violet ring, a bobbing label that shows from across the square and
-## a tall light beam seen from afar, so the doors are easy to find. Minigame hosts are gold, doors are violet.
+## a faint light beam seen from across the square. Minigame hosts are orange, doors are violet, and both are quieter
+## than the gold marks over quests (QuestGuide, THE-236).
 ## Walk up and press talk to step into the painting (see _cut_interior).
 func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	_marker(text, pos, "door", interior)
-	var glow := _mat(0, Color("b98cff"), Color.WHITE, 1.0, 1.0)
+	var glow := _mat(0, Color("8f78b8"), Color.WHITE, 1.0, 0.3)   # quiet, so the gold quest marks stand out (THE-236)
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for sx in [-0.9, 0.9]:
 		var post := _box(Vector3(0.22, 2.5, 0.22), glow, pos + rot * Vector3(sx, 0, 0), yaw, null, false)
@@ -2351,26 +2356,26 @@ func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.18
 	cm.bottom_radius = 0.5
-	cm.height = 22.0
+	cm.height = 7.0
 	cm.radial_segments = 10
 	cm.rings = 1
 	beam.mesh = cm
 	var bm := StandardMaterial3D.new()
 	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	bm.albedo_color = Color(0.72, 0.55, 1.0, 0.28)
+	bm.albedo_color = Color(0.72, 0.6, 0.95, 0.1)
 	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	bm.no_depth_test = false
 	bm.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY  # after the fog quad, or it paints over the beam
 	beam.material_override = bm
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	beam.position = pos + Vector3(0, 11.0, 0)
-	beam.visibility_range_end = 160.0
+	beam.position = pos + Vector3(0, 3.5, 0)
+	beam.visibility_range_end = 45.0
 	add_child(beam)
 	_dressing_count += 5
 
 
-## A minigame host (THE-192): a creature on a glowing gold ring with a big bobbing note over it that shows from
+## A minigame host (THE-192): a creature on a small orange ring with a big bobbing note over it that shows from
 ## across the square. Walk up and press talk (see _try_start_minigame); the HUD names the button when Pip is close.
 func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	var game: Dictionary = MinigameSpots.minigames().get(sp.get("minigame", ""), {})
@@ -2385,7 +2390,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 		tex = load(C + "%s/skins/%s" % [kind, sp["skin"]]) as Texture2D
 	_creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.8})
-	var ring := _cyl(3.0, 0.04, _mat(0, Color("ffd36a"), Color.WHITE, 1.0, 1.0), pos + Vector3(0, 0.08, 0), null, false, 28)
+	var ring := _cyl(2.2, 0.04, _mat(0, Color("c9814a"), Color.WHITE, 1.0, 0.15), pos + Vector3(0, 0.08, 0), null, false, 28)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var l := Label3D.new()
 	l.text = "♪ %s ♪" % game.get("title", "")
@@ -2679,7 +2684,11 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			if bool(it.get("swirl", false)):
 				_kit_node = kc
 		"piece":
-			_piece(_place_path(it), pos, yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
+			# "y": metres off the ground. With a "story" it is a thing to find: QuestGuide hides it once <id>_found is set.
+			var piece := _piece(_place_path(it), pos + Vector3(0, float(it.get("y", 0.0)), 0), yaw, float(it.get("w", 0.0)), float(it.get("h", 0.0)), Color.WHITE, float(it.get("hull", 0.025)))
+			if it.has("story"):
+				piece.set_meta("story", String(it["story"]))
+				piece.add_to_group(QuestGuide.PICKUPS)
 			if float(it.get("block", 0.0)) > 0.0:
 				_blockers.append({"c": p, "r": float(it["block"])})
 		"door":
@@ -2694,7 +2703,15 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_blockers.append({"c": p, "r": rr})
 		"shape":
+			var n1 := get_child_count()
+			var b1 := _blockers.size()
 			_board_shape(it, pos, yaw)
+			if float(it.get("block", 1.0)) <= 0.0:   # a thing to find, gone once found: nothing left to bump into
+				_blockers.resize(b1)
+			if it.has("story"):
+				for i in range(n1, get_child_count()):
+					get_child(i).set_meta("story", String(it["story"]))
+					get_child(i).add_to_group(QuestGuide.PICKUPS)
 		"building":
 			# a board block big enough to be a building: the nearest house model, its front toward the way in
 			var w := float(it["w"])
@@ -2891,7 +2908,7 @@ func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "", needs := "", 
 		# the way out of the region: the road stops here; Talk to leave
 		var bar_at := p + dir * 2.2
 		_box(Vector3(street_half * 2.0, 1.0, 0.4), _mat(7, Color("8a6240")), Vector3(bar_at.x, 0, bar_at.y), rad_to_deg(atan2(-perp.y, perp.x)))
-		_marker(label + ("  (Talk: leave)" if needs == "" else ""), Vector3(p.x, 0, p.y), "exit", "", exit_to)
+		_marker(label, Vector3(p.x, 0, p.y), "exit", "", exit_to)
 		_chunk_marker_list[-1]["exit_needs"] = needs   # shut until these checks pass; Talk plays `exit_shut` till then
 		_chunk_marker_list[-1]["exit_shut"] = shut
 	else:
@@ -3017,6 +3034,18 @@ func _npc_free(p: Vector2, own: Dictionary) -> bool:
 	return true
 
 
+## What Pip's feet are on, for their sound: "wood" on a square or street, "grass" out in the meadow.
+func _ground_kind() -> String:
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	for sq: Dictionary in squares.values():
+		if at.distance_to(sq["c"]) <= float(sq["r"]):
+			return "wood"
+	for st: Dictionary in streets:
+		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, st["a"], st["b"])) <= float(st.get("half", street_half)):
+			return "wood"
+	return "grass"
+
+
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
@@ -3033,7 +3062,9 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
 	var gy := _ground_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
+	pip_sounds.walk_tick(_pip_anim, moving, _ground_kind())
 	carry_tick(delta, moving, _run, bumped)
+	_offer_assist()
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
 	if _barrow_tick(delta, moving):
 		return
@@ -3070,6 +3101,11 @@ func _physics_process(delta: float) -> void:
 const NOISE_RUN := 0.5      ## per second, running inside a zone
 const NOISE_BUMP := 0.15    ## per bump (a step blocked by something), at most one a quarter second
 const NOISE_DECAY := 0.25   ## per second, always
+# Easy mode and skip for the carry and the race (MinigameAssist).
+const EASY_NOISE := 0.5     ## of the noise a run or a bump makes
+const EASY_RACE_TIME := 1.5 ## of the clock
+const OFFER_AFTER := 2      ## fails before the card is offered
+var _offer: Dictionary = {}  # the block to offer easy mode or a skip for, once its fail box is closed
 var _carry_speed := 1.0
 var _carry: Dictionary = {}
 var noise := 0.0
@@ -3117,10 +3153,11 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 	var at := Vector2(_pip.position.x, _pip.position.z)
 	_bump_cool = maxf(_bump_cool - delta, 0.0)
 	if _in_zone(blk, at):
+		var loud := EASY_NOISE if MinigameAssist.easy() else 1.0
 		if moving and running:
-			noise += NOISE_RUN * delta
+			noise += NOISE_RUN * loud * delta
 		if bumped and _bump_cool <= 0.0:
-			noise += NOISE_BUMP
+			noise += NOISE_BUMP * loud
 			_bump_cool = 0.25
 	noise = clampf(noise - NOISE_DECAY * delta, 0.0, 1.2)
 	_update_noise_bar(_in_zone(blk, at))
@@ -3135,12 +3172,33 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 
 func _carry_fail(blk: Dictionary) -> void:
 	carry_fails += 1
+	if carry_fails >= OFFER_AFTER:
+		_offer = blk
 	noise = 0.0
 	var back := String(blk.get("back", "")).split(",")
 	if back.size() >= 2:
 		_pip.position = Vector3(float(back[0]), _ground_y(float(back[0]), float(back[1])), float(back[1]))
 	if String(blk.get("fail", "")) != "" and not _story.busy:
 		_story.say(String(blk["fail"]))
+
+
+## After a couple of fails, once the fail box is closed: try again, easy mode, or skip the whole thing.
+func _offer_assist() -> void:
+	if _offer.is_empty() or _story == null or _story.busy:
+		return
+	var blk := _offer
+	_offer = {}
+	MinigameAssist.open(get_tree(), "Stuck?", "Try again", "Skip this bit", skip_set_piece.bind(blk))
+
+
+## Sets the block's goal flag, with whatever finishing it pays, as if Pip had done it.
+func skip_set_piece(blk: Dictionary) -> void:
+	var done := String(blk.get("sets", ""))
+	if blk.has("begin"):
+		GameState.set_flag(String(blk["begin"]), false)
+	GameState.set_flag(done)
+	Story3D.apply_on_set(blk, done)
+	noise = 0.0
 
 
 func _show_crate(on: bool) -> void:
@@ -3207,7 +3265,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 		return
 	if _race.is_empty() or _race != blk:
 		_race = blk
-		race_left = float(blk.get("time", 60.0))
+		race_left = float(blk.get("time", 60.0)) * (EASY_RACE_TIME if MinigameAssist.easy() else 1.0)
 		race_next = 0
 	if _story.busy:
 		return
@@ -3228,6 +3286,8 @@ func race_tick(delta: float, at: Vector2) -> void:
 			return
 	if race_left <= 0.0:
 		race_fails += 1
+		if race_fails >= OFFER_AFTER:
+			_offer = blk
 		GameState.set_flag(String(blk["begin"]), false)
 		_race = {}
 		_update_race_label(false)
@@ -3309,6 +3369,7 @@ func let_fart() -> void:
 	if _pip == null:
 		return
 	_fart_puff()
+	pip_sounds.fart()
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
@@ -3644,31 +3705,37 @@ func _in_house(p: Vector2) -> bool:
 
 
 func _update_hud() -> void:
-	var ready_n := 0
-	for id: String in _chunks:
-		if _chunks[id]["state"] == "ready":
-			ready_n += 1
-	var where := ""
 	var pp := Vector2(_pip.position.x, _pip.position.z)
-	for def in _defs():
-		if _def_dist(def, pp) < 0.0:
-			where = String(def["name"])
-			break
-	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Ctrl+Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
-	_label.visible = _shot_dir == ""
+	_label.visible = DebugMenu.show_fps and _shot_dir == ""   # the makers' line: only with the debug menu's "FPS and info" on (THE-247)
+	if _label.visible:
+		_update_dev_line(pp)
 	var near := ""
 	for m: Dictionary in _active_markers:
-		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 7.0:
-			near = String(m["text"])
-			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
-				near += "  (Talk: go in)"
-			elif String(m.get("exit_to", "")) != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
-				near += "  (press Talk)"
+		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
+			continue
+		if m["interior"] != "":
+			near = String(m["text"]) + "  (Talk: go in)"
+		elif String(m.get("exit_to", "")) != "":
+			near = String(m["text"]) + "  (Talk: leave)"
 	var sn := _story_npc_near()
 	if sn != "" and not _story.busy:
 		near = "%s  (Talk)" % _story.npc_def(sn).get("name", sn)
 	_hint_label.text = near
 	_hint_label.visible = _shot_dir == ""
+
+
+## The makers' line at the top left: where Pip is, how much of the world is built, the frame rate and the debug keys.
+func _update_dev_line(pp: Vector2) -> void:
+	var ready_n := 0
+	for id: String in _chunks:
+		if _chunks[id]["state"] == "ready":
+			ready_n += 1
+	var where := ""
+	for def in _defs():
+		if _def_dist(def, pp) < 0.0:
+			where = String(def["name"])
+			break
+	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Ctrl+Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
 
 
 ## The story NPC within Talk range of Pip, or "".
@@ -3810,7 +3877,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cam_yaw = wrapf(_cam_yaw - mm.relative.x * 0.006, -PI, PI)
 		_cam_pitch = clampf(_cam_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
 	# Ctrl, not Shift (ui_focus_prev): Shift is run and Tab the pause menu, so running into the menu changed the hour
-	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_TAB and event.ctrl_pressed:
+	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_TAB and event.ctrl_pressed \
+			and DebugMenu.enabled():
 		get_viewport().set_input_as_handled()
 		var names := LIGHTS.keys()
 		_apply_light(names[(names.find(_light_name) + 1) % names.size()])

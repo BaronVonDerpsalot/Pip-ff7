@@ -1,0 +1,39 @@
+# Recipe: the headbutting dev log (credits gag)
+
+`tools/devlog_credits/devlog_credits.tscn` (THE-179) is a rough version. The creator beats his head on a wall in time to the
+music, once for each real mistake, while real counts fill up beside him. "Let's make the whole thing 3D" takes his head off. Pip
+dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 8.
+
+**It is in no build and nothing opens it.** Every export preset leaves out `tools/*`, so it lives there until the user says it
+goes in the game. The Christmas ending is a different thing: `ending.md`.
+
+## Watch it
+- In the editor: open the scene, F6. On the command line, add `-- --track=kawaii` (or `denpa`, `chiptune`) to pick the music.
+- Pictures: `-- --shots=/tmp/x --at=49,144.6,228` with `--fixed-fps 30` saves those beats and draws nothing else (12 s for nine).
+- Video with sound: `--write-movie out.avi --fixed-fps 30 ... -- --track=denpa --quit`, then ffmpeg to mp4.
+
+## Change it
+- **Mistakes**: a line each in `mistakes.txt`: when, what, proof. The line starting `!` is the one that takes the head. The bars are
+  shared out again by themselves, and the hits get harder down the list. Up to about 16 before the `!` and 8 from it stay readable.
+  Real ones only, from `docs/devlog/moments.md`, the history or the board.
+- **Stats**: `make_stats.py` counts them into `stats.json`. The green bars are counted, or carry their source under `NOTED` in that
+  script. Those with dates show the true total on the date of the mistake on show; the rest fill evenly to the true number. The red
+  bars are jokes, except the headbutts and villagers, which count what's on screen.
+- **Music**: `make_music.py` makes three tracks from nothing (the only borrowed tune is "Jingle Bells", 1857), so there's no licence.
+  For another track, put the ogg and a `.json` beside it with its bpm, first beat, and the bars where the parts start.
+- **Villagers**: `CAST` in `party.gd`; after `PATIENT` of them they land every beat. **Claude**: `claude.gd`, landing `CLAUDE_BEFORE` beats
+  before the credits. **The maker**: `maker.gd`; a real model keeps `swing`, `hit`, `lose_head` and `damage`.
+
+## Known gaps
+- `art`: the maker, the computer with cables for hair, the room, the plane, the jacket, scarf and goggles are boxes and balls. Pip's
+  dropkick is his idle pose thrown sideways, and his wink is the blink from his idle on one eye. Four-legged villagers glide.
+- `art`: hats sit at a guessed height, so they float or sink on some villagers.
+- `feel`: hits, cameras and caption lengths need the user's eye. It was judged from the cloud, never on the PC.
+- `ui`: no skip and no pad control.
+- `data`: the two `NOTED` stats are typed in by hand.
+
+## Gotchas
+- (2026-12-22) A scene whose script won't parse still opens and runs for ever, showing nothing. Run it once `--headless --quit-after 200`
+  and look for `SCRIPT ERROR` before any long capture.
+- (2026-12-22) A cloud clone is shallow, so `git log` shows 50 commits. `git fetch --unshallow --filter=blob:none origin main` gets the
+  whole history in seconds, without the big files.

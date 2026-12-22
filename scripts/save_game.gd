@@ -18,6 +18,12 @@ const AUTOSAVE := 0
 ## The player's slots, numbered 1 to SLOTS.
 const SLOTS := 3
 const VERSION := 1
+## What each part of a saved run has to be (GameState.to_dict) for the file to be trusted.
+const RUN_TYPES := {
+	"flags": TYPE_DICTIONARY, "inventory": TYPE_DICTIONARY, "visited": TYPE_ARRAY, "woken": TYPE_ARRAY,
+	"npcs": TYPE_DICTIONARY, "quests": TYPE_DICTIONARY, "play_seconds": TYPE_FLOAT, "pebbles": TYPE_INT,
+	"party": TYPE_ARRAY, "party_stats": TYPE_DICTIONARY,
+}
 ## The single-slot save of the first save toad test; it becomes slot 1 the first time slots are read.
 const OLD_PATH := "user://save.cfg"
 const THUMB_SIZE := Vector2i(320, 180)
@@ -61,17 +67,43 @@ static func save(slot: int, screen: Node, thumb: Image = null) -> bool:
 	cfg.set_value("pip", "position", spot["position"])
 	cfg.set_value("pip", "heading", spot["heading"])
 	var run := GameState.to_dict()
+	cfg.set_value("save", "run_keys", run.size())  # a file cut short has fewer, and is not loaded
 	for key: String in run:
 		cfg.set_value("run", key, run[key])
-	if cfg.save(path(slot)) != OK:
+	if not _write(cfg, path(slot)):
 		return false
 	if thumb == null:
 		thumb = snapshot(screen.get_viewport())
 	if thumb != null:
-		thumb.save_png(thumb_path(slot))
+		if slot == AUTOSAVE:
+			_write_thumb_later(thumb, thumb_path(slot))
+		else:
+			thumb.save_png(thumb_path(slot))
 	if slot != AUTOSAVE:
 		last_slot = slot
 	return true
+
+
+## Packing the picture as a PNG takes about 12 ms, a visible hitch when an autosave lands mid-walk (THE-266), so the
+## autosave's is written on another thread.
+static var _thumb_task := -1
+
+
+static func _write_thumb_later(thumb: Image, file: String) -> void:
+	_finish_thumb()
+	_thumb_task = WorkerThreadPool.add_task(_write_thumb.bind(thumb, file))
+
+
+static func _write_thumb(thumb: Image, file: String) -> void:
+	if thumb.save_png(file + ".tmp") == OK:
+		DirAccess.rename_absolute(file + ".tmp", file)
+
+
+## Waits for a picture still being written, so nobody reads half a file.
+static func _finish_thumb() -> void:
+	if _thumb_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_thumb_task)
+		_thumb_task = -1
 
 
 ## The autosave, after Pip has come onto `screen`. Waits for the screen to be drawn so the picture is of it.
@@ -135,6 +167,14 @@ static func new_game() -> void:
 	last_slot = -1
 
 
+## Remembers where Pip stands on `scene`, for a detour that comes straight back to it without a save (the credits from the
+## Options menu): the scene takes it as it loads again, as it would after a load.
+static func hold_place(scene: Node) -> void:
+	var spot := spot_of(scene)
+	if not spot.is_empty():
+		_arrival = {"screen": scene.scene_file_path, "position": spot["position"], "heading": spot["heading"]}
+
+
 ## Called by a Screen as it loads: where Pip stands if a load brought him here ({} otherwise), once.
 static func take_arrival(screen_path: String) -> Dictionary:
 	if _arrival.get("screen", "") != screen_path:
@@ -145,10 +185,22 @@ static func take_arrival(screen_path: String) -> Dictionary:
 
 
 ## The whole save file as sections of keys ({"save": {...}, "pip": {...}, "run": {...}}), or {} when empty.
+## A damaged or half-written file counts as empty, and the save it replaced (".bak") is read instead.
 static func read(slot: int) -> Dictionary:
 	_migrate_old_save()
+	var out := _read_file(path(slot))
+	return out if not out.is_empty() else _read_file(path(slot) + ".bak")
+
+
+static func _read_file(file: String) -> Dictionary:
+	if not FileAccess.file_exists(file):
+		return {}
+	# Looked at as text first: a file zeroed by a power cut has nothing in it to parse.
+	var bytes := FileAccess.get_file_as_bytes(file)
+	if bytes.is_empty() or bytes.has(0):
+		return {}
 	var cfg := ConfigFile.new()
-	if cfg.load(path(slot)) != OK:
+	if cfg.parse(bytes.get_string_from_utf8()) != OK:
 		return {}
 	var out := {}
 	for section in cfg.get_sections():
@@ -156,7 +208,40 @@ static func read(slot: int) -> Dictionary:
 		for key in cfg.get_section_keys(section):
 			keys[key] = cfg.get_value(section, key)
 		out[section] = keys
-	return out
+	return out if _is_whole(out) else {}
+
+
+## Whether a parsed file has everything a load needs, each part the right kind of thing.
+static func _is_whole(data: Dictionary) -> bool:
+	if not (data.has("save") and data.has("run")):
+		return false
+	var head: Dictionary = data["save"]
+	var run: Dictionary = data["run"]
+	if not head.get("screen") is String or run.size() < int(head.get("run_keys", 0)):
+		return false
+	var pip: Dictionary = data.get("pip", {})
+	if pip.has("position") and not (pip["position"] is Vector2 or pip["position"] is Vector3):
+		return false
+	if pip.has("heading") and not (pip["heading"] is Vector2 or pip["heading"] is float):
+		return false
+	for key: String in RUN_TYPES:
+		if run.has(key) and typeof(run[key]) != RUN_TYPES[key]:
+			return false
+	for key: String in ["visited", "woken", "party"]:
+		for item: Variant in run.get(key, []):
+			if not item is String:
+				return false
+	return true
+
+
+## Writes beside the file first and then swaps it in, so a crash or a power cut never leaves half a save in its
+## place. The save that was there is kept as ".bak".
+static func _write(cfg: ConfigFile, file: String) -> bool:
+	if cfg.save(file + ".tmp") != OK or _read_file(file + ".tmp").is_empty():
+		return false
+	if not _read_file(file).is_empty():
+		DirAccess.rename_absolute(file, file + ".bak")
+	return DirAccess.rename_absolute(file + ".tmp", file) == OK
 
 
 ## What a slot list shows: slot, place, screen, saved_at, unix, saves, play_seconds and thumb (an
@@ -170,6 +255,7 @@ static func info(slot: int) -> Dictionary:
 	out["empty"] = false
 	out["play_seconds"] = float(data.get("run", {}).get("play_seconds", 0.0))
 	out["thumb"] = null
+	_finish_thumb()
 	if FileAccess.file_exists(thumb_path(slot)):
 		var image := Image.load_from_file(ProjectSettings.globalize_path(thumb_path(slot)))
 		if image != null:
@@ -187,7 +273,7 @@ static func slots() -> Array[Dictionary]:
 
 static func has_save(slot: int) -> bool:
 	_migrate_old_save()
-	return FileAccess.file_exists(path(slot))
+	return not read(slot).is_empty()
 
 
 ## Whether any slot, the autosave included, holds a save.
@@ -212,7 +298,8 @@ static func latest() -> int:
 
 ## Empties a slot.
 static func delete(slot: int) -> void:
-	for file in [path(slot), thumb_path(slot)]:
+	_finish_thumb()
+	for file in [path(slot), path(slot) + ".bak", path(slot) + ".tmp", thumb_path(slot)]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 

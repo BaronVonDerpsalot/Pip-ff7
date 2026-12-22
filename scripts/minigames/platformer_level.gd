@@ -3,11 +3,15 @@ extends RefCounted
 ## One level of the platformer minigame (docs/research/platformer-minigame.md), read from a JSON file.
 ## The file is a character grid, top row first, one character per cell, plus a manifest:
 ##   {"format": 1, "meta": {"id", "title", "author", "licence", "source", "version"}, "rows": ["....", ...]}
+## and "checkpoints": [[column, y up from the bottom row], ...], left to right: solid ground he comes back to after a
+## tumble. tools/platformer/fit_levels.py writes them.
+## "secret": [column, y] is where the level's hidden ice cream is, and "left_room" how many columns there are before
+## the level seems to begin: the camera keeps them out of sight until he goes left. fit_levels.py writes those too.
 ## Cell characters (anything else counts as empty):
 ##   #  solid block          =  one-way platform (stand on it, jump up through it)
 ##   ^  spikes               c  coin
 ##   w  walker (patrols)     F  goal flag
-##   S  where Pip starts
+##   S  where Pip starts        h  false wall (looks solid, walk through it)
 ## Levels in data/platformer/levels/ are the shipped ones; every level's author and licence stay in its meta,
 ## and lines/credits.txt lists them (tools/supertux_import.py makes both for converted SuperTux levels).
 
@@ -19,12 +23,16 @@ const COIN := "c"
 const WALKER := "w"
 const GOAL := "F"
 const START := "S"
+const FALSE_WALL := "h"
 
 var meta: Dictionary = {}
 var width := 0
 var height := 0
 ## Rows top to bottom, each exactly `width` characters.
 var rows: Array[String] = []
+var checkpoints: Array[Vector2i] = []
+var secret := Vector2i(-1, -1)
+var left_room := 0
 
 
 ## Reads a level file. Returns null (and pushes an error) if it can't be read.
@@ -49,6 +57,12 @@ static func from_dict(data: Dictionary) -> PlatformerLevel:
 	level.height = raw.size()
 	for row: Variant in raw:
 		level.rows.append(str(row).rpad(level.width, "."))
+	for spot: Array in data.get("checkpoints", []):
+		level.checkpoints.append(Vector2i(int(spot[0]), int(spot[1])))
+	var hidden: Array = data.get("secret", [])
+	if hidden.size() == 2:
+		level.secret = Vector2i(int(hidden[0]), int(hidden[1]))
+	level.left_room = int(data.get("left_room", 0))
 	return level
 
 

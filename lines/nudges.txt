@@ -15,6 +15,10 @@
 log: Nothing is pressing. Wander about, and folk with trouble will find Pip soon enough.
 firefly: Nothing's on fire, Pip. Have a wander. Somebody will want you soon.
 
+== ch:
+log: Go up through the Organ Courtyard to the Lantern Market. Somebody there will know the way on.
+firefly: Lanterns, Pip. That'll be the market. Somebody there will know the way on.
+
 == owls_letter
 giver: the post-runner
 where: Bandstand Green

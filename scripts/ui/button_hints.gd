@@ -1,0 +1,126 @@
+class_name ButtonHints
+extends HBoxContainer
+## The line of buttons at the foot of a menu: "(A) Choose  (B) Back", drawn as the pad's buttons or the keyboard's
+## keys, whichever the player touched last. It changes over by itself.
+##   hints.show_hints([[ButtonHints.PICK, "Choose"], [ButtonHints.BACK, "Back"]])
+## Enter and Esc (A and B) work in every menu whatever is remapped (MenuNav), so those are the ones named.
+
+const PICK := "pick"
+const BACK := "back"
+const SIDES := "sides"
+const KEYS := {PICK: "Enter", BACK: "Esc"}
+const PADS := {PICK: "A", BACK: "B"}
+const PAD_COLOURS := {PICK: Color(0.36, 0.78, 0.36), BACK: Color(0.9, 0.32, 0.28)}
+const FONT_SIZE := 34
+
+## Whether the pad was the last thing touched. GameMenu, an autoload, passes every event to `note`.
+static var on_pad := false
+static var _known := false
+
+var _hints: Array = []
+var _shown_pad := false
+
+
+## One button or key.
+class Cap extends Control:
+	var what: String
+	var pad: bool
+
+	func _init(hint: String, as_pad: bool) -> void:
+		what = hint
+		pad = as_pad
+		var wide := 50.0
+		if not pad and KEYS.has(what):
+			wide = UIStyle.menu_font().get_string_size(KEYS[what], HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 30.0
+		elif what == SIDES:
+			wide = 84.0
+		custom_minimum_size = Vector2(wide, 50)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	func _draw() -> void:
+		var ink := Color(0.08, 0.08, 0.15)
+		var middle := size * 0.5
+		if pad and PADS.has(what):
+			draw_circle(middle, 25.0, ink, true, -1.0, true)
+			draw_circle(middle, 22.0, PAD_COLOURS[what], true, -1.0, true)
+			_word(PADS[what], Color.WHITE)
+			return
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.95, 0.95, 0.98)
+		box.border_color = ink
+		box.set_border_width_all(3)
+		box.border_width_bottom = 7
+		box.set_corner_radius_all(9)
+		draw_style_box(box, Rect2(Vector2.ZERO, size))
+		if what == SIDES:
+			for side: float in [-1.0, 1.0]:
+				var tip := middle + Vector2(side * 28.0, -2.0)
+				draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-side * 18.0, -11.0), tip + Vector2(-side * 18.0, 11.0)]), ink)
+		else:
+			_word(KEYS[what], ink)
+
+	func _word(text: String, colour: Color) -> void:
+		var font := UIStyle.menu_font()
+		var up := font.get_ascent(28) - font.get_descent(28)
+		draw_string(font, Vector2(0, size.y * 0.5 + up * 0.5 - 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, colour)
+
+
+static func note(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		on_pad = true
+		_known = true
+	elif event is InputEventKey:
+		on_pad = false
+		_known = true
+
+
+## The pad is gone: back to not knowing what is in use.
+static func forget() -> void:
+	on_pad = false
+	_known = false
+
+
+## Before anything is touched, a pad that's plugged in is taken to be the one in use.
+static func using_pad() -> bool:
+	return on_pad if _known else not Input.get_connected_joypads().is_empty()
+
+
+func _init() -> void:
+	add_theme_constant_override("separation", 14)
+	alignment = BoxContainer.ALIGNMENT_END
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Sits at the bottom right, ending at `right`: clear of the gas gauge at the left and of the edge a TV may cut off.
+func at_foot(right := 1850.0) -> void:
+	position = Vector2(60, 966)
+	size = Vector2(right - 60.0, 50)
+
+
+func show_hints(hints: Array) -> void:
+	if hints == _hints and _shown_pad == using_pad():
+		return
+	_hints = hints
+	_build()
+
+
+func _process(_delta: float) -> void:
+	if _shown_pad != using_pad():
+		_build()
+
+
+func _build() -> void:
+	_shown_pad = using_pad()
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	for hint: Array in _hints:
+		if get_child_count() > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 18
+			add_child(gap)
+		add_child(Cap.new(hint[0], _shown_pad))
+		var word := UIStyle.menu_font_on(UIStyle.label(hint[1], FONT_SIZE))
+		word.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1, 0.9))
+		word.add_theme_constant_override("outline_size", 8)
+		add_child(word)

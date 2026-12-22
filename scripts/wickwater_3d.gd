@@ -1701,6 +1701,34 @@ func _guide_probe() -> void:
 	for i in 40:
 		await get_tree().process_frame
 	_check(_map_hud.guide.quest != "lost_tadpoles", "the marks go when the quest is done")
+	# the rest of the chain, a stop each: somewhere to go before the first chapter, a found thing, a swirl-eyed visitor
+	GameState.reset()   # the tadpoles closed the chapter; the bunting is its other quest
+	StorySpine.jump("wk_tutorial")
+	_skip_story_triggers()
+	GameState.set_flag("bunting_asked")
+	await _guide_look("7_bunting", await _guide_spot("bunting_3", 6.0), "bunting_3", "item")
+	GameState.set_flag("bunting_3_found")
+	for i in 40:
+		await get_tree().process_frame
+	var left := 0
+	for p: Node in get_tree().get_nodes_in_group(QuestGuide.PICKUPS):
+		if p.get_meta("story") == "bunting_3" and (p as Node3D).visible:
+			left += 1
+	_check(left == 0, "a found piece of bunting is gone from its place")
+	GameState.set_flag("bunting_returned")
+	StorySpine.jump("wk_festival_prep")
+	GameState.set_flag("band_asked")
+	await _guide_look("8_skin", await _guide_spot("band_skin", 6.0), "band_skin", "item")
+	await _guide_look("9_reed", await _guide_spot("band_reed", 6.0), "band_reed", "item")
+	StorySpine.jump("wk_visitors")
+	GameState.set_flag("visitors_asked")
+	await _guide_look("a_visitor", await _guide_spot("visitor_1", 8.0), "visitor_1", "item")
+	GameState.reset()
+	QuestLog.refresh(true)
+	_skip_story_triggers()
+	for d: Dictionary in _map_hud.data.districts:
+		GameState.flags[WorldMapData.seen_flag(String(d["short"]))] = true
+	await _guide_look("b_arrival", Vector2(-20, 184), "market_stallholders", "step")
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit(0 if _fails.is_empty() else 1)
 
