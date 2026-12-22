@@ -6,6 +6,8 @@ extends Node
 ## Flags after `--`: --bot (required: lets the 3D district autosave into the bot's own folder), --from=marsh (skip the fakeout; stops at
 ## Wickwater's gate, as --from=prologue does), --from=wickwater (skip the Prologue), --route=road|direct (follow the streets, or head straight for each goal), --chapter=<id> (start at a story
 ## chapter from a save an earlier run left), --side (the side quests as well), --until=<chapter>.
+## --nasty: Wickwater played badly on purpose. Random buttons and the menu in the middle of every talk and cutscene, and the
+## newest save loaded at odd moments, as if she quit and came back. A step lost to a load is simply done again.
 
 const FOLDER := "user://bot_saves/"
 const WICKWATER := "res://scenes/wickwater_3d.tscn"
@@ -19,12 +21,15 @@ var notes: Array[String] = []
 var metres := 0.0
 var _route := "road"
 var _t0 := 0
+var _loads := 0            ## saves loaded by --nasty
+var _loads_left := 2       ## and how many more it may this chapter, or a long scene would never end
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SaveGame.folder = FOLDER
 	_route = _arg("--route=", "road")
+	seed(int(_arg("--seed=", "7")))
 	_t0 = Time.get_ticks_msec()
 	_play.call_deferred()
 
@@ -116,14 +121,41 @@ func _click_through(quiet := 1.0, timeout := 240.0) -> void:
 		if DialogueBox.is_open(get_tree()):
 			idle = 0.0
 			await _press("talk")
+			await _fidget()
 		elif _occupied():
 			idle = 0.0
+			await _fidget()
 		else:
 			idle += 0.15
 		await _wait(0.15)
 		t += 0.15
 	if t >= timeout:
 		_check(false, "a talk or cutscene never ended on %s" % _scene().name)
+
+
+## `--nasty`: some button that has no business being pressed just now, and now and then the newest save instead.
+func _fidget() -> void:
+	if not _has("--nasty") or _scene().scene_file_path != WICKWATER or ScreenChanger.busy:
+		return
+	if randf() < 0.012 and _loads_left > 0 and SaveGame.latest() >= 0:
+		_say("loads in the middle of it, chapter %s" % StorySpine.current().get("id", ""))
+		_loads += 1
+		_loads_left -= 1
+		SaveGame.load_slot(SaveGame.latest())
+		await _wait(0.6)
+		await _wait_scene(WICKWATER, 120.0)
+		await _world_ready()
+		return
+	await _press(["fart", "menu", "cancel", "run_toggle", "move_up", "move_left", "fart", "creep"][randi() % 8])
+	if PauseMenu.is_open:
+		await _wait(0.2)
+		await _press(["cancel", "menu"][randi() % 2])
+		await _wait(0.2)
+		if PauseMenu.is_open:
+			await _press("menu")
+	if get_tree().paused and not PauseMenu.is_open:
+		await _wait(0.3)
+		_check(not get_tree().paused, "the menu closed but the game is still paused")
 
 
 func _occupied() -> bool:
@@ -141,6 +173,7 @@ func _play() -> void:
 		get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
 		await _wait(3.0)
 		var from := FOLDER + "chapter_%s.cfg" % _arg("--chapter=")
+		SaveGame.clear_all()  # a later chapter's autosave would be the newest, and load instead
 		DirAccess.copy_absolute(from, SaveGame.path(1))
 		if not SaveGame.load_slot(1):
 			_check(false, "no save for chapter " + _arg("--chapter="))
@@ -389,8 +422,22 @@ func _wickwater() -> void:
 			DirAccess.copy_absolute(SaveGame.path(SaveGame.AUTOSAVE), FOLDER + "chapter_%s.cfg" % id)
 		if id == _arg("--until="):
 			return
-		for step: Array in plan[id]:
-			await _do(step)
+		var steps: Array = plan[id]
+		var at := 0
+		_loads_left = 2
+		while at < steps.size():
+			var step: Array = steps[at]
+			var loads := _loads
+			var ok := await _do(step)
+			if loads != _loads:
+				# The save may be older than several steps: back to the first one it doesn't hold.
+				at = 0
+				while at < steps.size() - 1 and String(steps[at][2]) != "" and QuestLog.passes(steps[at][2]):
+					at += 1
+				_say("again from %s %s, as a load undid it" % [steps[at][0], steps[at][1]])
+				continue
+			at += 1
+			_check(ok, "%s %s%s" % [step[0], step[1], "" if ok or String(step[2]) == "" else ": %s isn't so" % step[2]])
 			if _scene() == null or _scene().scene_file_path != WICKWATER:
 				break
 	if _has("--side"):
@@ -421,17 +468,19 @@ func _plan() -> Dictionary:
 	return out
 
 
-func _do(step: Array) -> void:
+## True when he got there and what the step should bring about is so.
+func _do(step: Array) -> bool:
 	var verb: String = step[0]
 	var before := metres
 	var arrived := false
 	match verb:
 		"go", "leave":
-			arrived = await _walk_to(step[1], 3.0)
+			arrived = await _walk_to(step[1], 3.0 if verb == "go" else 1.0)  # Talk leaves only from right under the gate
 			if verb == "leave":
+				_say("at %s, arrived %s, end of road %.1f m off" % [_at(), arrived, _at().distance_to(step[1])])
 				await _press("talk")
 				await _wait(1.0)
-				return
+				return arrived
 			await _wait(0.6)
 			await _click_through(2.0)
 		"talk", "fart":
@@ -450,7 +499,8 @@ func _do(step: Array) -> void:
 	var ok := true
 	if String(step[2]) != "":
 		ok = QuestLog.passes(step[2])
-	_check(arrived and ok, "%s %s (%.0f m)%s" % [verb, step[1], metres - before, "" if ok else ": %s isn't so" % step[2]])
+	_say("%s %s: %.0f m" % [verb, step[1], metres - before])
+	return arrived and ok
 
 
 func _world_ready() -> void:
@@ -502,6 +552,8 @@ func _walk_to_npc(id: String, near: float, exactly: bool) -> bool:
 			continue
 		var goal := Vector2(stand.x, stand.z) if tries < 3 else Vector2(pos.x, pos.z)
 		var ok := await _walk_to(goal, 1.2 if tries < 3 else 2.2, 25.0 if tries > 1 else 600.0)
+		if _scene() != w:
+			return false
 		pos = w.npc_position(id)
 		if exactly:
 			if w._story_npc_near() == id:
@@ -568,6 +620,8 @@ func _walk_to(goal: Vector2, near: float, limit := 600.0) -> bool:
 			break
 		if DialogueBox.is_open(get_tree()) or _occupied():
 			await _click_through(0.5)
+			if _scene() != w:
+				break  # --nasty loaded a save: this district is gone
 			since = 0.0
 			last = _at()
 			path.clear()
