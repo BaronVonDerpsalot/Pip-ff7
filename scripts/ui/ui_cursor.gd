@@ -19,6 +19,19 @@ func _init() -> void:
 	shape = Shape.HAND
 
 
+const CLICK_ON := ["move_up", "move_down", "move_left", "move_right", "talk", "ui_accept"]
+
+
+## Every menu that shows the hand clicks as the player moves or picks.
+func _input(event: InputEvent) -> void:
+	if shape != Shape.HAND or not is_visible_in_tree() or event.is_echo():
+		return
+	for action: String in CLICK_ON:
+		if event.is_action_pressed(action):
+			Sfx.play(self, "menu_click", -8.0)
+			return
+
+
 func _process(_delta: float) -> void:
 	if shape == Shape.HAND and visible:
 		queue_redraw()  # the hand nudges forward and back

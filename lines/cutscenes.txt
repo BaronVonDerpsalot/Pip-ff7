@@ -14,7 +14,7 @@
 #   walk Pip 2300,990      walk there (add run or creep); he keeps to the walk area as if played
 #   walk Mole 2700,960     a villager walks straight there at his own pace
 #   face Pip Mole          Pip turns to a character or a point
-#   Mole: Hello.           a spoken line; lines next to each other share one box, like slice.txt
+#   Mole [happy]: Hello.   a spoken line, with the face (and mood) in brackets if you like; lines next to each other share one box, like slice.txt
 #   (Narration.)           a line in brackets is narration
 #   say mole_awake         play a conversation from lines/slice.txt (or: say <name> res://lines/<file>.txt)
 #   box top                put the box along the top (or bottom, or auto: away from whoever speaks)
@@ -23,6 +23,8 @@
 #   fade out 1 / fade in 1 to black and back
 #   flag lm_welcomed       set a story flag (GameState)
 #   quest ice_cream_rain   start a quest (QuestLog.start)
+#   prop tub 955,735 0.4   stand a prop there (Cutscene.PROPS: tub, footprint), 0.4 Pip heights tall; `prop tub gone` takes it away
+#   firefly dim            Firefly's light sinks until Pip next farts (painted screens with her on)
 #   mark band_close        3D only: a named camera mark. Nothing happens in play; `--cutscene=<id> --shot=<dir>` saves the view there
 #   light dusk             3D only: change the sky and lamps (day, golden, dusk, night, murk)
 #   wake visitor_1         3D only: a swirl-eyed villager wakes, with their line
@@ -70,17 +72,20 @@ camera follow 1.2
 
 == pr_squirrel_flight
 # The Prologue's last marsh screen (THE-214, scripts/prologue.gd): the post-runner squirrel charges on from below, Pip
-# runs for the gap in the reeds, and she gives up the chase. Placeholder wording, brainstorm.
-walk Squirrel 965,960 run &
+# runs for the gap in the reeds, and she gives up the chase. Wording is a draft for the user (THE-241).
+walk Squirrel 965,985 run &
 walk Pip 952,640 run
 face Pip Squirrel
-walk Squirrel 955,800 run
-Squirrel: Letter! For a... peach... on legs! Sign... for it...
-(She wheezes, bent double, one paw still holding out an envelope.)
-Squirrel: Not. Running. Any more. Today.
-Squirrel: I'll catch you... further up. I always do.
+walk Squirrel 955,850 run
+camera Squirrel 0.7 &
+zoom 1.5 0.7
+Squirrel [neutral, neutral]: Letter! For a... peach... on legs! Sign... for it...
+(She's bent double, wheezing, with one paw still holding out an envelope.)
+Squirrel [neutral, neutral]: No. Not running. Any more. Today.
+Squirrel [neutral, neutral]: I'll catch you... further up. I always do.
+camera follow 0.7
 walk Squirrel 965,1130
-wait 0.5
+wait 0.4
 
 # --- Wickwater's three turns (THE-204 festival lights, the visitors arriving, THE-205 the murk push). Positions are
 # metres "x,z" in the Wickwater district, or a story npc's id. 3D-only steps: `light <name>` (day, golden, dusk, night,

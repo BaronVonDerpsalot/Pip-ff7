@@ -1,92 +1,245 @@
-# The Prologue's lines (scripts/prologue.gd, lines/prologue_map.txt). Drafts of the final wording, made from the
-# placeholder lines and the slice's mole, for the user to approve or change; nothing here is canon until he says so.
-# Format as lines/slice.txt: "== name" starts a scene, "Speaker [expression, mood]: text", (narration), blank and # ignored.
+# The Prologue's lines and staging (scripts/prologue.gd, lines/prologue_map.txt). Rewritten for the user's play of 20 Dec
+# (THE-241: "doesn't make sense or is rushed, or doesn't have enough context"). All wording is his to change.
+# "== name" starts a scene. "Speaker [expression, mood]: text" is a line, (brackets) are narration, blank and # ignored.
+# The pr_ scenes on the painted screens are played as cutscenes, so steps (camera, zoom, walk, face, prop, wait, fart: see
+# lines/cutscenes.txt) can sit between the lines. These hold lines only, no steps: pr_first_land and pr_overworld (the
+# two 3D places), the frog's own conversations (frog_...) and end_card.
+# What a newcomer needs, in order: where he is and who he's following (first land), that he is new here (puddle), that
+# good things are for sharing (tub), that swirls are trouble and farts cure them (the frog), who Firefly is and how the
+# two of them work (her two scenes), what Pip is walking towards (who's her), and what's ahead (the overworld).
 
 == pr_first_land
-(Mist. Reeds. A very wet noise, somewhere. And a tune nobody is playing.)
+(Squelch.)
 Pip [surprised]: ...That's not grass.
-Pip [happy]: Hello?!
+Pip [surprised]: It's WET. Everything's a bit wet. Even the AIR is wet!
+(Reeds. Still pools. And somewhere behind them a tune, with nobody playing it.)
+Pip [happy]: Back at the Mouldworks, humming got you a clonk on the head. Here the whole PLACE is at it!
+Pip [happy]: Hoiiiiiii!
 Pip [surprised]: HELLO!?!
-(Something far off hums back, slightly out of tune.)
-Pip [happy]: Right. Marsh. Okay. I can do marsh.
+(Nobody answers. The tune carries on without them.)
+Pip [neutral]: She's out there somewhere. Further on. She's always further on.
+Pip [happy]: Come on, feet. You'll dry. Probably.
 
 == pr_first_puddle
-(Pip steps in. He stops. He looks down.)
-(He lifts his foot. The footprint stays, glistening.)
-Pip [surprised]: ...look at that. Look at the definition.
-(He steps again, just to check. Still there.)
-Pip [worried]: Okay. Okay. I'm fine. I'm fine.
-
-== pr_firefly_arrives
-Firefly [happy]: There you are. Your farts are very easy to follow.
-Pip [surprised]: Firefly! You came through! The door was jammed!
-Firefly [neutral]: It let me through a day late. I'm not here to take you back.
-Pip [worried]: ...Okay.
-Firefly [neutral]: You don't believe me.
-Pip [neutral]: I believe you about forty per cent.
-Firefly [happy]: Fair. I've got one flicker left. Feed me, and I'll walk with you.
-
-== pr_spread_the_light
-Firefly [worried]: I'm dimming.
-Pip [happy]: On it.
-(Pip farts. Firefly flares up, bright for a few steps, then slowly fades again.)
-Firefly [neutral]: That's the whole deal, isn't it? I light the way, you keep me lit.
-Pip [happy]: Teamwork. It's very smelly, but it's teamwork.
-(Pip glances across the pool. Mistle is looking at Firefly, and Firefly is looking at Mistle.)
-Pip [surprised]: ...Who's her?
-
-== pr_overworld
-(The mist stops. Mountains close in on every side, and between them there is one gap, with lanterns in it.)
-Firefly [happy]: Lights. Proper ones. Somebody lives that way.
-Pip [happy]: Then that's the way.
-Firefly [neutral]: It is the only way. I checked all the other ways. They are mountains.
+walk Pip 945,710
+walk Pip 950,665
+prop footprint 950,672 0.2
+walk Pip 948,628
+shake 4 0.2
+(Squish.)
+face Pip 948,900
+camera 950,640 1.0 &
+zoom 1.9 1.0
+Pip [surprised]: ...Oh. Look at that.
+(It's a footprint. It has toes. It has a bit of a wobble at the edge, where the water is coming in.)
+Pip [surprised]: Look at the DEFINITION.
+Pip [happy]: An hour ago I was a pile of BRICKS!
+walk Pip 885,622
+prop footprint 885,628 0.19
+wait 0.2
+walk Pip 985,612
+prop footprint 985,618 0.19
+wait 0.2
+walk Pip 915,590
+prop footprint 915,596 0.18
+wait 0.2
+face Pip 915,900
+(You'll get him back when he's finished.)
+wait 1.2
+Pip [happy]: Okay. Finished.
+walk Pip 960,570
+prop footprint 960,576 0.18
+wait 0.6
+face Pip 960,900
+Pip [happy]: ...One more.
+camera follow 0.9
 
 == pr_first_tub
-(Half sunk in the reeds sits a tub. A whole, sealed tub, and it is still cold.)
-Pip [surprised]: Is that... ice cream?
-(Pip lifts it out. It is heavy, and it sweats in his paws.)
-Pip [happy]: Mine now. Finders keepers. That's the proper rule.
+box bottom
+face Pip 390,330
+camera 560,400 1.4 &
+zoom 1.3 1.4
+(A sign. Pip has never been taught to read, which has never once stopped him.)
+Pip [happy]: It says... "Hello, Pip."
+(It doesn't.)
+box auto
+camera 760,760 1.0
+Pip [surprised]: And they've left me a MAT!
+walk Pip 800,848
+face Pip 620,850
+shake 3 0.6
+(He wipes his feet, very politely. The mat was clean. The mat is not clean now.)
+camera tub 1.1 &
+zoom 1.7 1.1
+Pip [surprised]: ...Is that...
+face Pip tub
+Pip [surprised]: That's ICE CREAM. That's one of OURS!
+(A whole tub, from the Mouldworks, a very long way from the Mouldworks. The place went bang, and everything in it went up. This is some of it coming down.)
+(It went bang because Pip farted in it. He doesn't like to go on about it.)
+walk Pip 955,728
+prop tub gone
+face Pip 955,1000
+Pip [happy]: Still cold! I'm going to eat it all. Right now. Every bit.
+wait 0.9
+(He looks left. He looks right. There's nobody to say "look at this" to.)
+Pip [worried]: ...It's better with somebody.
+Pip [happy]: I'll save it. There'll be a somebody. There's always a somebody.
+camera follow 0.9
 
 == pr_fairy_and_frog
-(A small light hangs over the pool, and it keeps going out. On. ...Out. On. Beneath it a frog sits on a log, drumming. Ba. ...Dum. Never quite on the beat.)
-Mistle [worried, scared]: Every time he misses, I go out. Do you see? I go OUT.
-Pip [surprised]: Hello! I'm Pip! Why has he got a swirl in his eyes?
-Mistle [worried, neutral]: Something took him in the night. He won't stop. He won't STOP.
-Pip [worried]: I only know one thing that works on swirls.
-Pip [worried]: Stand back, please. Upwind. A bit further upwind.
+camera FrogDrummer 1.6 &
+zoom 1.6 1.6
+(Ba. Dum. Ba... Dum. A frog on a log is drumming, all by himself. He isn't quite on the beat.)
+(Beside him hangs a very small light. On. Out. On. ...Out.)
+Mistle [worried, scared]: Don't mind me. I'm only going out.
+camera follow 0.9
+walk Pip 960,860
+face Pip Mistle
+Pip [happy]: Hello! I'm Pip! Going out where?
+Mistle [worried, scared]: OUT. Like a candle.
+Pip [surprised]: Oh. OH.
+camera Mistle 1.0 &
+zoom 1.6 1.0
+Mistle [worried, neutral]: I'm Mistle. I run on music. Fairies do, here. He keeps the beat, I keep glowing. Every night, for years, and not one miss.
+Mistle [worried, scared]: Then last night something came over the water and looked at him. Now he can't stop, and he can't hear me, and every time he's late I...
+wait 0.6
+Mistle [worried, scared]: ...do that.
+camera FrogDrummer 0.8
+Pip [surprised]: He's got a swirl in his eyes. It's going ROUND.
+Mistle [worried, scared]: I've tried shouting. I've tried crying. I tried a small bell.
+Pip [worried]: I do know one thing that wakes people up.
+Mistle [happy, neutral]: Oh, anything! Please!
+Pip [worried]: ...Have you got anywhere upwind you could stand?
 
 == frog_hypnotised
-(The frog drums on, eyes fixed on nothing. Behind them, something purple turns slowly round and round.)
-Frog [neutral, neutral]: Ba. Dum. ...Wrong. Ba.
-Pip [worried]: Talking won't do it, will it. Right. Sorry in advance.
+Frog [neutral, neutral]: Ba. Dum. Ba. ...Dum.
+(He looks straight through Pip. Something purple turns round and round, behind his eyes.)
+Pip [worried]: Talking won't do it, will it? Right. Bottom first, then. Sorry in advance.
 
 == frog_hypnotised_again
-(Ba. ...Dum.)
-Pip [worried]: Sorry, sorry, sorry.
+Frog [neutral, neutral]: Ba. ...Dum.
+Mistle [worried, scared]: Whatever the one thing is, please do the one thing.
 
 == frog_wakes
-(The smell arrives. The frog's eyes water from the inside.)
-(Something purple leaves him in a little puff, like a sneeze going the wrong way, and drifts off toward the horizon.)
-Frog [surprised, grumpy]: Hrrk. What. Who's been boiling cabbages near my log— oh.
-Pip [worried]: SORRY! You were swirly, and it's the only trick I've got.
-Mistle [happy, happy]: Oh! Oh, I'm steady! I'm glowing! Listen to the beat!
-Frog [neutral, grumpy]: ...How long was I drumming? I want a word with whoever did this. After a lie-down.
+(The smell arrives. It goes in at the nose, has a look round, and finds something that shouldn't be there.)
+(A little purple puff pops out of him, and drifts away over the reeds, as if it had somewhere to be.)
+Frog [surprised, grumpy]: Hrrk! WHO has been boiling CABBAGES near my LOG?
+Pip [worried]: SORRY! You were swirly! It's the only trick I've got!
+Frog [neutral, grumpy]: Swirly? I was only keeping the beat. How long was I drumming?
+Mistle [worried, scared]: All night.
+Frog [neutral, neutral]: ...Was I any good?
+Mistle [happy, neutral]: No.
+Frog [neutral, grumpy]: Then I want a word with whoever did that. After a lie-down. After THIS.
+(Ba-dum. Ba-dum. Ba-dum. Dead on.)
+Mistle [happy, happy]: Oh! I'm ON! I'm on, and I'm STAYING on!
+Mistle [happy, happy]: Are you going to the festival? You must! It's at Wickwater, past the reeds and through the mountains. Lanterns, and a band, and everybody comes!
+Pip [surprised]: EVERYBODY?
+Mistle [happy, happy]: Say Mistle sent you. And wipe your feet!
 
 == frog_awake
 Frog [neutral, grumpy]: I'm still upwind of you. I'd like to keep it that way.
-Pip [happy]: Your drumming's lovely. Mostly.
-Frog [happy, sly]: Mostly is the nicest thing anyone's said all week.
+Pip [happy]: Your drumming's lovely.
+Frog [happy, sly]: It is now. Go on. Wickwater's that way. Follow the reeds.
+
+== hint_fart
+# On screen after the fairy's scene until the frog is woken. {fart} becomes the button or key.
+Stand close to the frog and press {fart}
+
+== pr_firefly_arrives
+walk Pip 1040,850
+face Pip 200,900
+(A gold light is coming over the reeds, fast, and not very straight.)
+Firefly [happy]: THERE you are.
+Pip [surprised]: FIREFLY!
+Firefly [happy]: You're very easy to follow. I just kept going towards the smell.
+Pip [worried]: Are they all right? Everybody back home?
+Firefly [neutral]: They're all right. They're mending things. They send their love.
+face Pip 960,1300
+wait 0.7
+Pip [worried]: I said I'd come back.
+Firefly [neutral]: I know. I'm not here to fetch you.
+Pip [worried]: ...Okay.
+Firefly [neutral]: You don't believe me.
+Pip [neutral]: I believe you about forty per cent.
+Firefly [happy]: That's more than I thought I'd get. Budge up. I'm coming with you.
+
+== pr_spread_the_light
+wait 0.5
+firefly dim
+(Her light dips. She drops about a foot, and pretends she meant to.)
+Pip [worried]: You've gone dark.
+Firefly [worried]: It was a long way, and I'd used most of it on you. I've got one flicker left. Two, if I don't talk.
+Pip [worried]: Don't talk!
+Firefly [happy]: Pip. Do the thing.
+Pip [surprised]: Which thing?
+Firefly [neutral]: Pip. The THING.
+Pip [happy]: Oh! The THING!
+fart
+wait 0.6
+(Fireflies eat farts. Nobody has ever got to the bottom of why. She goes up like a lamp.)
+Firefly [happy]: Oh, that's horrible. That's LOVELY.
+Pip [happy]: So I keep you lit...
+Firefly [happy]: ...and I light the way. It fades, mind. You'll have to keep it up.
+Pip [happy]: I've got ICE CREAM! A whole tub! I saved it for a somebody!
+Firefly [surprised]: You SAVED it? You?
+Pip [happy]: You're the somebody!
+Firefly [happy]: ...You daft peach. You eat it. It comes out as light. We'll want it, further on.
+camera Mistle 1.0 &
+zoom 1.5 1.0
+(Across the pool, one small light looks at another small light. Neither of them says anything.)
+wait 0.4
+camera follow 0.9
+
+== pr_whos_her
+walk Pip 965,800
+face Pip 940,1000
+Firefly [neutral]: You were mumbling, you know. Back in the Hollow, when you were out cold. "Further on," you said. "She's further on."
+Pip [surprised]: Did I?
+Firefly [neutral]: Eleven times. So. Who's her?
+camera Pip 1.2 &
+zoom 1.6 1.2
+Pip [neutral]: She's...
+wait 1.0
+Pip [neutral]: She's warm.
+wait 0.8
+Pip [worried]: That's all I've got. I only see her when I'm asleep.
+Firefly [neutral]: That's not much to walk across the world for.
+Pip [happy]: It's LOADS.
+wait 0.8
+Firefly [happy]: ...All right, then. Further on it is.
+camera follow 0.9
+
+== pr_squirrels_run
+shake 5 0.4
+(Behind them, something small is running very fast, and shouting.)
+Squirrel [angry, neutral]: OI! YOU! Small! Peachy! STOP RIGHT THERE!
+# Canon B33: Firefly shouts it, and the chaser is the post-runner with Owl's letter (the user, 20 Dec). She gives up
+# here; Pip catches her for the letter later, in Wickwater.
+Firefly [worried]: SQUIRRELS! RUN!
+Pip [surprised]: WHY are we RUNNING?
+Firefly [worried]: You don't stop and ASK! You just RUN!
+
+== pr_after_the_squirrel
+face Pip 940,1000
+Pip [surprised]: Did she say LETTER?
+Firefly [neutral]: That's how they get you.
+Pip [neutral]: Are squirrels dangerous?
+Firefly [neutral]: ...No.
+Pip [surprised]: Then why did we run?
+wait 0.8
+Firefly [worried]: Somebody shouted.
+Pip [surprised]: YOU shouted!
+
+== pr_overworld
+(The reeds stop. There are mountains on every side, and between them one gap, with lanterns in it.)
+Pip [surprised]: LIGHTS! That'll be Wickwater! That's Mistle's festival!
+Firefly [happy]: It's also the only way on. I checked all the other ways. They're mountains.
+Pip [happy]: I've DONE a mountain.
+Firefly [neutral]: I know. I saw you at the top.
+Pip [happy]: Somebody there might have seen her. EVERYBODY comes, Mistle said.
+Firefly [happy]: Then we ask everybody. Lanterns first.
 
 == end_card
 (To be continued)
 The lanterns of Wickwater are just ahead, and the festival is waiting.
 (Thank you for playing.)
-
-== pr_squirrels_run
-(The path narrows. Behind the reeds, something small is running very fast, and shouting.)
-# Canon B33: Firefly shouts it, and the chaser is the post-runner with Owl's letter (the user, 20 Dec). She gives up
-# here; Pip catches her for the letter later, in Wickwater.
-Squirrel [angry, neutral]: OI! You! Small! Peachy! STOP RIGHT THERE!
-Firefly [worried]: Squirrels! Run!
-Pip [surprised]: Why are we running?!
-Firefly [worried]: You don't stop to ask! You just run!

@@ -143,7 +143,10 @@ def run_all(pack, runner, jobs):
             name, scene, args, limit, done = waiting.pop(0)
             home = work / name.replace(" ", "_")
             home.mkdir()
-            cmd = [str(work / "pip"), "--headless", "--fixed-fps", "60"]
+            # line by line: a release build keeps its last few KB of output to itself, and Godot sometimes aborts while
+            # closing, which lost the closing PROBE RESULT line and failed runs that had passed every check
+            cmd = ["stdbuf", "-oL"] if shutil.which("stdbuf") else []
+            cmd += [str(work / "pip"), "--headless", "--fixed-fps", "60"]
             cmd += [] if done else ["--quit-after", str(IDLE_FRAMES)]
             cmd += ["--"] + ([f"--open-scene={scene}"] if scene else []) + args
             log = open(home / "log.txt", "w")
@@ -166,7 +169,7 @@ def run_all(pack, runner, jobs):
             if hung:
                 why.append(f"never finished ({limit} s)")
             elif done and done not in text:
-                why.append(f"didn't print '{done}'")
+                why.append(f"didn't print '{done}' (stopped with code {proc.returncode})")
             elif not done and proc.returncode != 0:
                 why.append(f"stopped with code {proc.returncode}")
             if bad:

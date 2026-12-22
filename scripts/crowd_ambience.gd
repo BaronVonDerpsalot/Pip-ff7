@@ -3,8 +3,9 @@ extends Node
 ## Crowd sound for the 3D districts whose loudness follows how many villagers are near Pip (THE-229).
 ## Two looping beds: `crowd_murmur` (people talking) swells with everyone within MURMUR_R, `market_bustle` (clatter, coins,
 ## carts) with the villagers who are queueing or standing in a group near him, so a busy stall sounds busier than an
-## empty lane. Files are in assets/audio/ambience/ (placeholders from tools/audio/make_crowd_placeholders.py; drop real
-## recordings of the same name over them). Cost: one pass over the villager list four times a second.
+## empty lane. A third bed, `lake_lapping`, follows how near Pip is to the shore of a big lake (the district's `lakes`).
+## Files are in assets/audio/ambience/, cut from CC0 recordings by tools/audio/make_ambience.py (docs/audio/sources.md).
+## Cost: one pass over the villager list four times a second.
 
 const DIR := "res://assets/audio/ambience/"
 const MURMUR_R := 16.0       ## villagers within this many metres count, nearer ones more
@@ -12,14 +13,19 @@ const BUSTLE_R := 12.0
 const FULL_MURMUR := 9.0     ## weighted villagers at which the murmur is at its loudest
 const FULL_BUSTLE := 5.0
 const QUIET_DB := -46.0      ## below this a bed is switched off
-const MURMUR_MAX_DB := -9.0
-const BUSTLE_MAX_DB := -12.0
+const MURMUR_MAX_DB := -7.0
+const BUSTLE_MAX_DB := -11.0
+const LAKE_MAX_DB := -8.0
+const LAKE_FULL_M := 3.0     ## this close to the water's edge (or on it) the lapping is at its loudest
+const LAKE_FAR_M := 30.0     ## and this far from it, silent
 const EASE_S := 1.6          ## seconds to follow a change, so a villager walking past is a swell, not a flicker
 
 var enabled := true
 var host: Node3D
 var murmur_level := 0.0      ## 0..1, what the murmur is heading for
 var bustle_level := 0.0
+var lake_level := 0.0
+var _lake: AudioStreamPlayer
 var _murmur: AudioStreamPlayer
 var _bustle: AudioStreamPlayer
 var _t := 0.0
@@ -29,6 +35,7 @@ func setup(host_: Node3D) -> void:
 	host = host_
 	_murmur = _make_player("crowd_murmur")
 	_bustle = _make_player("market_bustle")
+	_lake = _make_player("lake_lapping")
 
 
 func _make_player(name_: String) -> AudioStreamPlayer:
@@ -56,13 +63,21 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 	var talk := -6.0 if busy else 0.0   # sit under a conversation
 	_follow(_murmur, murmur_level, MURMUR_MAX_DB + talk, delta)
 	_follow(_bustle, bustle_level, BUSTLE_MAX_DB + talk, delta)
+	_follow(_lake, lake_level, LAKE_MAX_DB, delta)  # the water doesn't hush for talk, or for skimming stones on it
 
 
 func _measure(pip_xz: Vector2) -> void:
 	if not enabled or host == null:
 		murmur_level = 0.0
 		bustle_level = 0.0
+		lake_level = 0.0
 		return
+	lake_level = 0.0
+	var lakes: Variant = host.get("lakes")
+	if lakes != null:
+		for lk: Dictionary in lakes:
+			var from_shore := pip_xz.distance_to(lk["c"]) - float(lk["r"])
+			lake_level = maxf(lake_level, clampf(inverse_lerp(LAKE_FAR_M, LAKE_FULL_M, from_shore), 0.0, 1.0))
 	var m := 0.0
 	var b := 0.0
 	var routines := host.get("_routines") as NpcRoutines

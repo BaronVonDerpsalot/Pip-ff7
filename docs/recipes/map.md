@@ -2,7 +2,7 @@
 
 What the player gets in the 3D districts (Wickwater and any region built by `district_3d.gd`):
 - **Minimap**, top right: follows Pip, north up, with the district's name above. `,` (comma) cycles near, far, off.
-- **Full map**: `O`, or Start on the pad. Pauses the game. Up and down pick a district, left and right zoom between the
+- **Full map**: `O`, or Start on the pad. Pauses the game; Start again goes on to the pause menu. Up and down pick a district, left and right zoom between the
   whole region and that district, Back closes. The right-hand page gives each district's blurb, where its gates lead,
   the quests pointing into it, and its doors and games.
 - **Fog**: a district draws in colour and shows its name once Pip has stood in it; the rest is faint ink. Saved in the
@@ -20,6 +20,8 @@ What the player gets in the 3D districts (Wickwater and any region built by `dis
   placed in the layout, or a square id. `item:<id>` is a thing to find (sparkle; gone once `<id>_found` is set or the
   villager woken). A quest with no entry points at its giver. A not-yet-started quest shows a gold "!" at its giver once the
   story allows it (`StorySpine.allows`) and the quest has a `starts:` check.
+- The dotted trail to the quest to do now: `WorldMapData.route()` over the streets, drawn by the view, fed by `QuestGuide`
+  (`quests.md`, "Making a quest easy to spot"), which also puts the same signs in the world.
 - Drawing: `scripts/world_map_view.gd`. HUD and keys: `scripts/world_map_hud.gd` (added by `_build_hud`; `--nomap` turns it
   off for a run). Full map: `scripts/world_map_panel.gd`.
 
@@ -31,6 +33,6 @@ What the player gets in the 3D districts (Wickwater and any region built by `dis
   Move them into the project's Input Map in the editor if the user wants them rebindable.
 
 ## Gotchas
-- The pause menu (`GameMenu`) only opens on a 2D `Screen`, so in the 3D districts it never opened; the map has its own key.
-- Tab is both the pause menu's `menu` action and the light toggle in the 3D districts, so only the pad's Start (a joypad
-  `menu` event) opens the map by action; keyboard uses O.
+- The pause menu (`GameMenu`) opens in the 3D districts too since THE-239 (Tab, Esc, View). Only the pad's Start (a joypad
+  `menu` event) opens the map by action; the keyboard uses O.
+- The light toggle is Ctrl+Tab. It was Shift+Tab, and Shift is run, so opening the menu on the run changed the hour.

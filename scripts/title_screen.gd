@@ -31,6 +31,8 @@ var _busy := true
 
 
 func _ready() -> void:
+	if Music.current() != null:
+		Music.current().silence()  # the last place's music doesn't follow Pip out to the title
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art = TextureRect.new()
 	_art.texture = painting
@@ -127,10 +129,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
 		_choice = wrapi(_choice + (1 if event.is_action_pressed("move_down") else -1), 0, _choices.size())
 		_highlight()
+		Sfx.play(self, "menu_click", -8.0)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("talk") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_busy = true
+		Sfx.play(self, "menu_click", -8.0)
 		match _choices[_choice]:
 			"Continue":
 				if not SaveGame.load_slot(SaveGame.latest()):

@@ -1,7 +1,8 @@
 class_name Babble
 extends Node
-## Sims-style gibberish: a character "says" a line by stringing together random syllables of Mike's
-## recorded voice, already pitch- and formant-shifted for that character by tools/voice/build_banks.py.
+## Sims-style gibberish: a character "says" a line in ready-built phrases of nonsense, chopped from free CC0
+## voice packs and treated per character by tools/voice/pack_voices.py (docs/audio/voice-packs.md). Banks of
+## loose syllables from a player's own recordings (tools/voice/build_banks.py) still play too.
 ## Banks live in res://assets/voice/<character>/<bank>.ogg with an index <bank>.json; the presets
 ## (speed, default mood) in res://assets/voice/presets.json. Script and recording notes: docs/audio/voice-scripts.md.
 

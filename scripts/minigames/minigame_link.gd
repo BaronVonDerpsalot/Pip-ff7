@@ -47,6 +47,7 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 	if scene == "" or back_to == "" or busy():
 		return
 	_return = {"screen": back_to, "position": position, "heading": heading}
+	_hush(game)
 	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
 	_current = link
@@ -58,11 +59,19 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 static func start_here(tree: SceneTree, game_id: String, on_leave: Callable) -> void:
 	if busy():
 		return
+	_hush(MinigameSpots.minigames().get(game_id, {}))
 	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
 	link._on_leave = on_leave
 	_current = link
 	tree.root.add_child(link)
+
+
+## A game with music of its own ("own_music" in spots.json) gets quiet to play it in. The world it came from
+## starts its district's track again when Pip is back.
+static func _hush(game: Dictionary) -> void:
+	if game.get("own_music", false) and Music.current() != null:
+		Music.current().silence(1.0)
 
 
 ## True while a minigame was opened from the world, and takes the tap that RhythmStage and the like use to leave.

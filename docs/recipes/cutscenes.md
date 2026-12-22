@@ -17,5 +17,8 @@ In-engine cutscenes: the camera moves, characters walk and talk, all from a plai
 While it plays, Pip ignores the pad (`Pip.scripted`; walks push his stick for him, so he animates and turns as if played) and villagers won't start their own conversations. At the end any fade lifts and the view glides back to the screen's own (following Pip on a wide screen), if the script didn't do it with `camera follow`.
 
 ## Gotchas
+- **Pip gives up a cutscene walk short of its mark** (2026-12-21, THE-241): `walk Pip x,y` goes in a straight line, so a jagged walk area or a creature standing on the path stopped him up to 150 px short, with only a warning in the log. When a walk crosses a narrow stretch, look for "couldn't reach" in the log and add a waypoint in the middle of the path.
+- **"woken" comes before the waking lines** (2026-12-21, THE-241): a villager's `woken` flag is set when the smell lands, about a second before his lines open, so the next scene opened a second box on top of them. When something should follow a wake-up, wait as `Prologue._settled` does: awake, not talking, not walking.
+- **Pip turns his back in a scene** (2026-12-21, THE-241): after walking up a path he faces away from the player. When he is about to speak, add `face Pip <a point below him>`.
 - **A villager stands in Pip's way** (2026-12-10): `walk Pip` to a point inside a villager's `block_radius` stops him short. Aim a little to the side.
 - **Hide-Pip shapes still hide him** (2026-12-10): on the wide marsh, a spot by the pond put Pip behind the grass for a whole line. Check where he ends up in a screenshot, not just that he got there.

@@ -19,6 +19,15 @@ func _setup() -> void:
 	open_walk = true
 
 
+## The district, plus the jetty at each lake where a game is played on the water (THE-232).
+func _ready() -> void:
+	super()
+	for spot: Dictionary in MinigameSpots.spots():
+		for lk: Dictionary in lakes:
+			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"]:
+				SkimJetty.build(self, lake_anchor(lk))
+
+
 func _run_flags(args: PackedStringArray) -> void:
 	if args.has("--terrain"):
 		_terrain_probe.call_deferred(args.has("--meadow"))
@@ -32,6 +41,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_spine_probe.call_deferred()
 	elif args.has("--lake-game"):
 		_lake_game_probe.call_deferred()
+	elif args.has("--guide"):
+		_guide_probe.call_deferred()
 	elif args.has("--story"):
 		_people_probe.call_deferred()
 	elif args.has("--chain"):
@@ -932,6 +943,8 @@ func _lake_game_probe() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(Vector2(_pip.position.x, _pip.position.z).distance_to(Vector2(at.origin.x, at.origin.z)) < 0.2, "Pip stands at the water's edge")
 	await _lake_shot("lake_game_meter")
+	var water := _ambience.get_node_or_null("lake_lapping") as AudioStreamPlayer
+	_check(_ambience.lake_level > 0.9 and water != null and water.playing, "the lake laps at the shore (level %.2f)" % _ambience.lake_level)
 	var game := place_game.game as StoneSkimming3D
 	game.set("_power", 0.9)
 	game.set("_angle", 20.0)
@@ -1658,6 +1671,98 @@ func _far_road_talk() -> String:
 			t += 0.25
 		return "shut" if spoke else "silent"
 	return "no far road marker here"
+
+
+## `-- --guide`: the quest marks, strip and trail (QuestGuide) through the tadpole quest: who is marked at each step, and
+## that the trail runs from Pip to them. With `--shot=<dir>` it also saves a picture of each step. THE-236.
+func _guide_probe() -> void:
+	print("PROBE Quest guide")
+	GameState.reset()
+	QuestLog.refresh(true)
+	GameState.set_flag(FireflyFollower.FLAG)
+	StorySpine.jump("wk_tutorial")
+	for c: Dictionary in StorySpine.chapters():
+		GameState.set_flag("linked:" + String(c["id"]))   # no link talks over the pictures
+	_skip_story_triggers()
+	for d: Dictionary in _map_hud.data.districts:
+		GameState.flags[WorldMapData.seen_flag(String(d["short"]))] = true
+	var giver := "her_moistness_bulratha"
+	await _guide_look("1_far", Vector2(235, 238), giver, "give")
+	await _guide_look("2_giver", await _guide_spot(giver, 13.0), giver, "give")
+	await _guide_look("3_giver_near", await _guide_spot(giver, 2.4), giver, "give")
+	GameState.set_flag("tadpoles_asked")
+	await _guide_look("4_find", await _guide_spot("tadpole_1", 12.0), "tadpole_1", "item")
+	await _guide_look("5_find_near", await _guide_spot("tadpole_1", 2.2), "tadpole_1", "item")
+	for i in 3:
+		GameState.set_flag("tadpole_%d_found" % (i + 1))
+	GameState.set_flag("tadpoles_found", 3)
+	await _guide_look("6_return", await _guide_spot(giver, 9.0), giver, "step")
+	GameState.set_flag("tadpoles_returned")
+	for i in 40:
+		await get_tree().process_frame
+	_check(_map_hud.guide.quest != "lost_tadpoles", "the marks go when the quest is done")
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+## Open ground `dist` metres from a story npc with no house between Pip, them and the camera behind him.
+func _guide_spot(id: String, dist: float) -> Vector2:
+	var to: Vector2 = _map_hud.data.story_pos[id]
+	get_viewport().disable_3d = true
+	_pip.position = Vector3(to.x, _ground_y(to.x, to.y), to.y)
+	_update_stream(true)
+	await _wait_ready(_ids_near(to), 200.0)
+	for k in 24:
+		var dir := Vector2.from_angle(TAU * k / 24.0)
+		var ok := _free(to + dir * dist) and _walkable_ground(to + dir * dist)
+		for m in range(1, int(dist) + 15):
+			ok = ok and not _in_near_house(to + dir * float(m))
+		if ok:
+			return to + dir * dist
+	return to + Vector2(dist, 0)
+
+
+func _guide_look(shot: String, at: Vector2, target: String, kind: String) -> void:
+	_pip.position = Vector3(at.x, _ground_y(at.x, at.y), at.y)
+	get_viewport().disable_3d = true   # the squares build a slice a frame, and a software renderer's frames are slow
+	_update_stream(true)
+	await _wait_ready(_ids_near(at), 200.0)
+	var to: Vector2 = _map_hud.data.story_pos[target]
+	_cam_yaw = atan2(at.x - to.x, at.y - to.y)
+	_pip.rotation.y = _cam_yaw + PI
+	_map_hud._tick = 0.0
+	for i in 4:
+		await get_tree().process_frame
+	var g := _map_hud.guide
+	var trail := _map_hud.view.trail
+	_check(String(g.goal.get("target", "")) == target and String(g.goal.get("kind", "")) == kind,
+			"%s: the guide points at %s (%s), got %s" % [shot, target, kind, g.goal])
+	_check(trail.size() >= 2 and trail[0].distance_to(at) < 1.0 and trail[trail.size() - 1].distance_to(to) < 1.0,
+			"%s: the trail runs from Pip to %s (%d points)" % [shot, target, trail.size()])
+	_cam.position = Vector3.ZERO
+	_cam_focus = Vector3.INF
+	for i in 60:
+		await get_tree().process_frame
+	var seen := _cam.is_position_in_frustum(Vector3(to.x, _ground_y(to.x, to.y) + 1.5, to.y))
+	_check(g._arrow.visible == (not seen and at.distance_to(to) > QuestGuide.ARROW_LOOK), "%s: the arrow shows only while the goal is out of view (%s, seen %s)" % [shot, g._arrow.visible, seen])
+	if g._arrow.visible:
+		var way := Vector2(sin(g._arrow.rotation.y), cos(g._arrow.rotation.y))
+		var want := (trail[1] - at).normalized()
+		_check(way.dot(want) > 0.95, "%s: the arrow points along the trail (%s, wants %s, trail %s)" % [shot, way, want, trail])
+	if _shot_dir == "":
+		return
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	while not ground_cover_ready(at):
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	get_viewport().disable_3d = false
+	_cam.position = Vector3.ZERO
+	_cam_focus = Vector3.INF
+	for i in 8:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join("guide_%s.png" % shot))
+	print("SHOT ", shot)
 
 
 ## Walks Pip onto a trigger spot and clicks through whatever plays.

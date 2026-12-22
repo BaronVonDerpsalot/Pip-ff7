@@ -24,6 +24,8 @@ var full := false
 var highlight := ""
 var show_all := false
 var markers: Array[Dictionary] = []
+## The way to the quest to do now (QuestGuide), in world metres: drawn as gold dots along the streets.
+var trail := PackedVector2Array()
 var _t := 0.0
 
 
@@ -112,6 +114,7 @@ func _draw() -> void:
 	for p: Dictionary in data.places:
 		if _seen(String(p["district"])) or show_all:
 			_place_icon(to_screen(p["pos"]), String(p["kind"]))
+	_draw_trail()
 	for m: Dictionary in markers:
 		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
 	_pip_icon(to_screen(pip))
@@ -119,6 +122,49 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), INK, false, 2.0)
 	if full:
 		_legend(font)
+
+
+## Gold dots along `trail`, creeping towards the goal; an arrow on the edge when the goal is off the map.
+func _draw_trail() -> void:
+	if trail.size() < 2:
+		return
+	var gap := 16.0
+	var along := fmod(_t * 10.0, gap)
+	var box := Rect2(Vector2.ZERO, size).grow(-10.0)
+	for i in range(1, trail.size()):
+		var a := to_screen(trail[i - 1])
+		var b := to_screen(trail[i])
+		var length := a.distance_to(b)
+		while along < length:
+			var p := a.lerp(b, along / length)
+			if box.has_point(p):
+				draw_circle(p, 4.2, INK)
+				draw_circle(p, 2.8, GOLD)
+			along += gap
+		along -= length
+	var goal := to_screen(trail[trail.size() - 1])
+	if box.has_point(goal):
+		return
+	# where the trail leaves the map
+	for i in range(1, trail.size()):
+		var a := to_screen(trail[i - 1])
+		var b := to_screen(trail[i])
+		if box.has_point(a) and not box.has_point(b):
+			var lo := 0.0
+			var hi := 1.0
+			for _k in 12:
+				var mid := (lo + hi) * 0.5
+				if box.has_point(a.lerp(b, mid)):
+					lo = mid
+				else:
+					hi = mid
+			var tip := a.lerp(b, lo)
+			var d := (b - a).normalized()
+			var n := Vector2(-d.y, d.x)
+			var pts := PackedVector2Array([tip, tip - d * 20.0 + n * 12.0, tip - d * 20.0 - n * 12.0])
+			draw_colored_polygon(pts, GOLD)
+			draw_polyline(_closed(pts), INK, 2.0)
+			return
 
 
 func _near(a: Vector2, b: Vector2) -> bool:

@@ -10,3 +10,4 @@ Kept in `user://view.cfg` by `scripts/feel/view_prefs.gd` (`ViewPrefs`): camera 
 
 ## Gotchas
 - 2026-12-21: a software-rendered (llvmpipe) screenshot run of Wickwater takes 15 to 25 minutes before the grass tiles exist; give a probe `--at=x,z` so it doesn't scan, and don't start it twice. Check a probe's script parses first (`Terrain` is not a global class, use `Object` and `call`).
+- 2026-12-22: **building the jam is the walking stutter** (THE-227). `_add_grass_jam` builds a whole 48 m tile in one frame, median 139 ms, worst 235 ms on the user's PC, and it runs even with the jam switched off (it is only hidden). Running his route: about 30 freezes over 50 ms per 42 s with it, 3 to 7 without. The cover job's flag is already cleared when the frame ends, so the F7 log's `loading` column doesn't name it. Probes: `scratch/groundcover/`.

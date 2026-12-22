@@ -43,8 +43,14 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-slope.x * 0.9, 1.0, -slope.y * 0.9)), 0.0)).xyz);
 	for (int k = 0; k < skip_count; k++) {
 		float age = skips[k].z;
-		float ring = (length(p - skips[k].xy) - age * 1.7 * skips[k].w) / (0.09 * skips[k].w + 0.05);
-		col += exp(-ring * ring) * max(0.0, 1.0 - age / 3.5) * 0.8;
+		// two rings, broad enough to read far out, and a patch of foam where the stone just touched
+		float dd = length(p - skips[k].xy);
+		float width = 0.16 * skips[k].w + 0.08;
+		float ring = (dd - age * 1.7 * skips[k].w) / width;
+		float inner = (dd - age * 0.9 * skips[k].w) / (width * 0.7);
+		float foam = (1.0 - smoothstep(0.2, 0.55, dd / skips[k].w)) * max(0.0, 1.0 - age / 0.5);
+		float crest = (exp(-ring * ring) + 0.6 * exp(-inner * inner)) * max(0.0, 1.0 - age / 3.5);
+		col = mix(col, vec3(1.0), clamp(crest + foam, 0.0, 1.0));
 	}
 	ALBEDO = col;
 	EMISSION = vec3(glint) * 0.6;
