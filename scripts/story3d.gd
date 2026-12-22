@@ -17,6 +17,9 @@ const TALK_RANGE := 3.2   ## metres from an NPC at which Talk starts their conve
 const ARRIVE := 0.5       ## metres: close enough for a `walk` step
 
 ## True while a conversation or cutscene has Pip: the host stops reading the pad.
+## Who Pip is talking to, and how much of them shows (`shows:`).
+var talking_to := ""
+var shows := 0.0
 var busy := false
 ## Pip's stick (world x, z) while a cutscene walks him.
 var drive := Vector2.ZERO
@@ -202,10 +205,17 @@ func talk(id: String) -> void:
 	var at := _where(id)
 	if at != Vector3.INF:
 		_look_pip_at(at)
-	_play_talk_sound(def)
+	talking_to = id
+	shows = 0.0
 	var box := DialogueBox.open(get_tree(), conv, _box_top, file)
+	if box != null and def.has("voice"):
+		box.line_shown.connect(_on_voice_line.bind(box, def))
+		_on_voice_line(0, box, def)
+	else:
+		_play_talk_sound(def)
 	if box != null:
 		await box.finished
+	talking_to = ""
 	GameState.set_npc_flag(id, "talked", int(GameState.get_npc_flag(id, "talked", 0)) + 1)
 	if flag != "":
 		var first: bool = not GameState.get_flag(flag)
@@ -225,11 +235,51 @@ func _play_talk_sound(def: Dictionary) -> void:
 	if not ResourceLoader.exists(path):
 		return
 	var pl := AudioStreamPlayer.new()
+	pl.bus = _dream_bus()
 	pl.stream = load(path) as AudioStream
 	pl.volume_db = -4.0
 	pl.finished.connect(pl.queue_free)
 	_host.add_child(pl)
 	pl.play()
+
+
+## `voice: <speaker>` with `sound:`: a phrase for each line of theirs instead of one for the whole talk, and `shows:` a
+## number for each of those lines, how much of them Pip sees by then (BluebellGlade).
+func _on_voice_line(index: int, box: DialogueBox, def: Dictionary) -> void:
+	var who := String(def["voice"])
+	if box.speaker_at(index) != who:
+		return
+	var nth := 0
+	for i in index:
+		nth += int(box.speaker_at(i) == who)
+	var steps := String(def.get("shows", "")).split_floats("|", false)
+	if not steps.is_empty():
+		shows = steps[mini(nth, steps.size() - 1)]
+	_play_talk_sound(def)
+
+
+## The bus for voices from somewhere else: a long hall and two late echoes on top of what the recordings have.
+static func _dream_bus() -> StringName:
+	const NAME := &"Dream"
+	if AudioServer.get_bus_index(NAME) < 0:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, NAME)
+		AudioServer.set_bus_send(i, GameSettings.bus("Effects"))
+		var echo := AudioEffectDelay.new()
+		echo.tap1_delay_ms = 340.0
+		echo.tap1_level_db = -9.0
+		echo.tap2_delay_ms = 710.0
+		echo.tap2_level_db = -15.0
+		AudioServer.add_bus_effect(i, echo)
+		var hall := AudioEffectReverb.new()
+		hall.room_size = 0.92
+		hall.damping = 0.35
+		hall.spread = 1.0
+		hall.wet = 0.38
+		hall.dry = 0.8
+		AudioServer.add_bus_effect(i, hall)
+	return NAME
 
 
 ## A swirl-eyed villager wakes (Pip's fart reached them): the npc flag `woken` (the tracker and quest checks read it), their

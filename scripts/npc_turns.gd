@@ -80,8 +80,8 @@ func _go(n: Dictionary, runs_to: String) -> void:
 	_host.add_child(body)
 	body.visible = true
 	_show(n["node"], false)
-	var blob: Node3D = _host.call("_blob", body.position, 0.55)
-	body.set_meta("blob", blob)
+	if not body.has_meta(&"flies"):   # a light has no shadow
+		body.set_meta("blob", _host.call("_blob", body.position, 0.55))
 	var anim := body.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim != null and w["walks"]:
 		SharedClips.walk(anim)
@@ -154,7 +154,7 @@ func _run(r: Dictionary, delta: float) -> bool:
 func _step(r: Dictionary, at: Vector2, to: Vector2, far: float, delta: float) -> Vector2:
 	r["through"] = float(r["through"]) - delta
 	var straight := at.move_toward(to, far)
-	if float(r["through"]) > 0.0:
+	if float(r["through"]) > 0.0 or (r["node"] as Node).has_meta(&"flies"):
 		return straight
 	var way := (to - at).normalized()
 	var next := at

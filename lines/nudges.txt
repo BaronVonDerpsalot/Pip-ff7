@@ -44,8 +44,10 @@ giver: the drifting light
 where: Bandstand Green
 log.start: A small light is drifting about by the Barrow Shed, on Bandstand Green.
 firefly.start: That light by the Barrow Shed isn't one of ours. I think it wants you, Pip.
-log.follow: Follow the drifting lights, past the Barrow Shed and the Race Bend.
+log.follow: Follow the drifting light down to the Race Bend.
 firefly.follow: It's waiting for you to catch up. Go on.
+log.clearing: Follow the light to the Picnic Bank.
+firefly.clearing: Off it goes again. After it, Pip.
 log.glade: Go into the bluebells, on the Picnic Bank.
 firefly.glade: The bluebells, Pip. I'll be right here.
 
