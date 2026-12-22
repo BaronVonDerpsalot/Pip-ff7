@@ -86,6 +86,7 @@ func setup(host: Node3D, her: Node3D) -> void:
 	_label.outline_modulate = Color("2a1a10")
 	_label.top_level = true
 	_label.visible = false
+	_label.add_to_group(&"speech")
 	add_child(_label)
 
 
