@@ -173,7 +173,7 @@
 					],
 					"yaw": 250,
 					"h": 1.5,
-					"block": 1.0
+					"block": 0.7
 				},
 				{
 					"t": "piece",
@@ -663,8 +663,8 @@
 			"stalls": 4,
 			"stall_inset": 6.16,
 			"strollers": 12,
-			"stroll_min": 2.5,
-			"stroll_edge": 8.0,
+			"stroll_min": 11.5,
+			"stroll_edge": 5.0,
 			"crowd": [
 				"crowd_h1_pond_tiptoers",
 				"bark_courtyard_tiptoe_toad",
@@ -793,8 +793,8 @@
 				{
 					"t": "pond",
 					"at": [
-						5.2,
-						-3.0
+						0.0,
+						0.0
 					],
 					"r": 8.0
 				},
@@ -802,8 +802,8 @@
 					"t": "creature",
 					"path": "bog_organ_asleep/bog_organ_asleep_live.glb",
 					"at": [
-						5.2,
-						-3.0
+						0.0,
+						0.0
 					],
 					"yaw": -60.0,
 					"h": 6.0,
@@ -824,8 +824,8 @@
 					"kind": "sign",
 					"text": "Pond wall",
 					"at": [
-						-3.26,
-						5.35
+						-5.71,
+						9.3
 					],
 					"story": "pond_wall"
 				},
@@ -2101,12 +2101,13 @@
 					"t": "creature",
 					"path": "ox/ox_live.glb",
 					"at": [
-						-9.0,
-						-7.0
+						-12.6,
+						-9.8
 					],
 					"yaw": 90.0,
 					"h": 1.5,
 					"block": 0.7,
+					"wander": 0,
 					"story": "hobb_sedgeley"
 				},
 				{

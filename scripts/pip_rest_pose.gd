@@ -24,6 +24,15 @@ var weight := 0.0
 var shuffle := 0.0
 var shuffle_dir := 1.0
 
+## Wiping his feet on a mat (Pip.wipe_feet): how much of the pose applies, and how many strokes in, one foot then the
+## other. Putting something in his pocket (Pip.pocket): 0 to 1 and back, his right hand out and down to his hip.
+var wipe := 0.0
+var wipe_stroke := 0.0
+var pocket := 0.0
+
+const WIPE_SWING := 46.0
+const WIPE_KNEE := 40.0
+
 ## Degrees and model units. All small on purpose: it should read as alive, not as a dance.
 const BREATH_CHEST := -1.0
 const BREATH_SPINE := -0.35
@@ -64,6 +73,10 @@ func _process_modification() -> void:
 	var f := life * (1.0 - maxf(sit, maxf(lie, sink)))
 	if f > 0.0:
 		_idle_life(skeleton, f)
+	if wipe > 0.0:
+		_wipe_feet(skeleton)
+	if pocket > 0.0:
+		_reach_pocket(skeleton)
 	if (sit <= 0.0 and lie <= 0.0 and sink <= 0.0 and doze <= 0.0):
 		return
 	var hips := skeleton.find_bone("hips")
@@ -90,6 +103,34 @@ func _process_modification() -> void:
 				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(shut_lids[lid], doze))
 		_pitch(skeleton, "chest", SNORE_CHEST * breath)
 		_pitch(skeleton, "jaw", SNORE_JAW * breath)
+
+
+## One foot scrapes back along the mat and lifts forward again, twice, then the other. He leans into it.
+func _wipe_feet(skeleton: Skeleton3D) -> void:
+	var left := int(wipe_stroke / 2.0) % 2 == 0
+	var side := ".L" if left else ".R"
+	var part := fmod(wipe_stroke, 1.0)
+	# Quick lift forward over the first third, then a long scrape back.
+	var swing := lerpf(1.0, -1.0, smoothstep(0.0, 0.3, part)) if part < 0.3 else lerpf(-1.0, 1.0, smoothstep(0.3, 1.0, part))
+	var lift := sin(clampf(part / 0.3, 0.0, 1.0) * PI)
+	_pitch(skeleton, "thigh" + side, wipe * (WIPE_SWING * swing - 14.0 * lift))
+	_pitch(skeleton, "shin" + side, wipe * (WIPE_KNEE * lift + 8.0))
+	var lean := 1.0 if left else -1.0
+	_turn(skeleton, "spine", Vector3.BACK, wipe * lean * 7.0)
+	_pitch(skeleton, "spine", wipe * 6.0)
+	_pitch(skeleton, "head", wipe * 10.0)  # watching his feet
+	for arm: Array in [[".L", 1.0], [".R", -1.0]]:
+		_turn(skeleton, "upper_arm" + String(arm[0]), Vector3.BACK, wipe * float(arm[1]) * (12.0 + 8.0 * swing))
+
+
+func _reach_pocket(skeleton: Skeleton3D) -> void:
+	# Out in front first, then down and back to the hip.
+	var out := sin(clampf(pocket / 0.6, 0.0, 1.0) * PI)
+	var down := smoothstep(0.45, 0.7, pocket) * (1.0 - smoothstep(0.85, 1.0, pocket))
+	_pitch(skeleton, "upper_arm.R", -70.0 * out)
+	_pitch(skeleton, "forearm.R", -25.0 * out + 20.0 * down)
+	_turn(skeleton, "spine", Vector3.BACK, 9.0 * down)
+	_pitch(skeleton, "head", 14.0 * down)
 
 
 ## Breathing, weight on one foot and the odd shuffle, as small offsets on the idle pose.

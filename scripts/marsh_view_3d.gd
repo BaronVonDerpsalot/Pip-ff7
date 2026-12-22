@@ -22,6 +22,8 @@ const UNIT := PIP_TALL / Villager.PIP_UNITS
 ## Where the chase camera sits from Pip and what it looks at: a little lower than the 3D arrival's, for the big sky.
 const CHASE_FROM := Vector3(0.0, 4.0, 8.8)
 const CHASE_AT := Vector3(0.0, 1.85, -4.0)
+## The same from ahead of him, looking back (`view ahead`).
+const AHEAD_FROM := Vector3(1.3, 2.3, -5.6)
 
 var screen: Screen
 var land: MarshLand3D
@@ -33,13 +35,16 @@ var _things := {}
 var _was := Vector2.ZERO
 var _look := Vector3.ZERO
 var _lift := 0.0
-var _firefly: Node3D
-var _firefly_light: OmniLight3D
+var _close := 0.0
+var _firefly: Firefly3D
+## Which side the camera looks from: the usual south, or ahead of Pip looking back (the cutscene step `view ahead`).
+var _ahead := false
 var _halo_tex: GradientTexture2D
 ## Who the tilt-shift blur keeps sharp (TiltShift3D reads this).
 var _pip: Node3D:
 	get:
-		return _people.get(screen.pip) as Node3D
+		var runner := screen.get_node_or_null(^"World/Squirrel") if _ahead and _close > 0.5 else null
+		return _people.get(runner if runner != null else screen.pip) as Node3D
 
 
 static func covers(on: Screen) -> bool:
@@ -102,6 +107,7 @@ func _ready() -> void:
 	screen.pip.fart_blast.connect(_on_blast)
 	Sfx.loop(self, "marsh_frogs", -14.0)
 	_was = screen.pip.position
+	_place_bin()
 	_settle.call_deferred()
 
 
@@ -242,6 +248,8 @@ func _sync() -> void:
 			_show_person(node as Node2D)
 		elif node is FireflyFollower:
 			_show_firefly(node as FireflyFollower)
+		elif node is MarshBin:
+			_show_bin(node as MarshBin)
 		elif node is Sprite2D:
 			_show_thing(node as Sprite2D)
 	for gone: Variant in _people.keys() + _things.keys():
@@ -310,35 +318,20 @@ func _show_title(host: MinigameSpot, stand: Node3D) -> void:
 	label.position.y = PIP_TALL * host.height_factor + 0.45 + sin(Time.get_ticks_msec() / 400.0) * 0.04
 
 
-## Firefly's place in the air is hers already: how far she is from Pip in the painting, in Pip-heights.
+## Firefly's place in the air is hers already: how far she is from Pip in the painting, in Pip-heights. Out here she has a
+## body, so she keeps a little further off his ear.
 func _show_firefly(her: FireflyFollower) -> void:
 	if _firefly == null:
-		_firefly = Node3D.new()
+		_firefly = Firefly3D.new()
 		_firefly.name = "Firefly"
 		add_child(_firefly)
-		var body := MeshInstance3D.new()
-		var ball := SphereMesh.new()
-		ball.radius = 0.07
-		ball.height = 0.14
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(1.0, 0.95, 0.6)
-		ball.material = mat
-		body.mesh = ball
-		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_firefly.add_child(body)
-		_firefly.add_child(_halo(1.6))
-		_firefly_light = OmniLight3D.new()
-		_firefly_light.light_color = Color(1.0, 0.85, 0.45)
-		_firefly_light.omni_range = 6.0
-		_firefly.add_child(_firefly_light)
 	var tall := screen.height_at(screen.pip.position.y)
 	var off := (her.position - screen.pip.position) / tall * PIP_TALL
-	_firefly.position = _stand_in(screen.pip).position + Vector3(off.x, -off.y, 0.25)
-	var halo := _firefly.get_child(1) as Sprite3D
-	halo.modulate = Color(FireflyFollower.GOLD, clampf(her._glow * 1.1, 0.0, 1.0))
-	halo.scale = Vector3.ONE * lerpf(0.5, 1.5, clampf(her._glow / FireflyFollower.GLOW_FLARE, 0.0, 1.0))
-	_firefly_light.light_energy = her._glow * 1.3
+	var by := Vector3(off.x - 0.32, -off.y, 0.3)
+	if _ahead:
+		by = Vector3(off.x - 0.2, -off.y - 0.6, 0.0)  # clear of whoever is chasing, and low enough to be in the shot
+	_firefly.position = _stand_in(screen.pip).position + by
+	_firefly.glow = her._glow
 
 
 func _halo(width: float) -> Sprite3D:
@@ -356,7 +349,24 @@ func _show_thing(node: Sprite2D) -> void:
 	if not _things.has(node):
 		_things[node] = _make_thing(node)
 	var stand: Node3D = _things[node]
-	stand.position = land.spot(node.position)
+	if node.has_meta(&"holder"):
+		# Held out in somebody's paw, towards whoever they face.
+		var holder := node.get_meta(&"holder") as Villager
+		if is_instance_valid(holder) and _people.has(holder):
+			var to := Vector3(holder._heading.x, 0.0, holder._heading.y).normalized()
+			stand.position = _stand_in(holder).position + to * 0.42 + to.cross(Vector3.UP) * 0.24 + Vector3(0.0, PIP_TALL * holder.height_factor * 0.34, 0.0)
+	else:
+		stand.position = land.spot(node.get_meta(&"from", node.position))
+	if node.has_meta(&"pocketing"):
+		# Up, over and into the pocket, getting smaller all the way (Cutscene._pocket).
+		var k: float = node.get_meta(&"pocketing")
+		var who := node.get_meta(&"into") as Node2D
+		var hip := _stand_in(who).position + Vector3(0.0, PIP_TALL * 0.34, 0.0)
+		stand.position = stand.position.lerp(hip, smoothstep(0.15, 1.0, k)) + Vector3(0.0, sin(k * PI) * 0.55, 0.0)
+		stand.scale = Vector3.ONE * maxf(1.0 - smoothstep(0.1, 1.0, k), 0.02)
+		var shade := stand.get_node_or_null(^"Shade") as Node3D
+		if shade != null:
+			shade.visible = false
 	if node.name == &"MistleGlow":
 		var her := screen.get_node_or_null(^"World/Mistle") as Villager
 		if her != null:
@@ -374,6 +384,7 @@ func _make_thing(node: Sprite2D) -> Node3D:
 		stand = _footprint(node.texture, tall)
 	elif id.contains("tub"):
 		stand = _model("res://assets/creatures/props/ice_cream_tub.glb", tall)
+		_light_up(stand, 0.62)
 	elif id.contains("log"):
 		stand = _model("res://assets/fancy_world/models/log.glb", LOG_TALL)
 		stand.rotation.y = PI * 0.5 - 0.25
@@ -397,6 +408,7 @@ func _make_thing(node: Sprite2D) -> Node3D:
 		card.offset.y = node.texture.get_height() * 0.5
 		card.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		card.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		card.shaded = false
 		stand = card
 	add_child(stand)
 	return stand
@@ -430,6 +442,66 @@ func _model(path: String, tall: float) -> Node3D:
 	body.scale = Vector3.ONE * tall / top
 	root.add_child(_shade(tall * 0.7))
 	return root
+
+
+## The sun is behind everything here, so a prop's near side is in shade: its own colours light it by `amount`.
+func _light_up(stand: Node3D, amount: float) -> void:
+	for mi: MeshInstance3D in stand.find_children("*", "MeshInstance3D", true, false):
+		if mi.name == &"Shade":
+			continue
+		for i in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(i) as BaseMaterial3D
+			if src == null:
+				continue
+			var mat := src.duplicate() as BaseMaterial3D
+			mat.metallic = 0.0
+			mat.roughness = 1.0
+			mat.emission_enabled = true
+			mat.emission = Color(amount, amount, amount)
+			mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			mat.emission_texture = mat.albedo_texture
+			if mat.albedo_texture == null:
+				mat.emission = mat.albedo_color * amount
+				mat.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+			mi.set_surface_override_material(i, mat)
+
+
+# --- the dustbin at the dead end ----------------------------------------------------------------------------------
+
+func _place_bin() -> void:
+	if not land.place.has("bin"):
+		return
+	var bin := MarshBin.new()
+	bin.screen = screen
+	bin.position = Vector2(land.place["bin"][0], land.place["bin"][1])
+	screen.pip.get_parent().add_child(bin)
+
+
+func _show_bin(bin: MarshBin) -> void:
+	if not _things.has(bin):
+		var made := _model("res://assets/fancy_world/furniture/trashcan.glb", 0.95)
+		_light_up(made, 0.35)
+		made.rotation.y = 0.3
+		add_child(made)
+		var sign_ := Label3D.new()
+		sign_.name = "Title"
+		sign_.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign_.no_depth_test = true
+		sign_.font_size = 64
+		sign_.outline_size = 16
+		sign_.pixel_size = 0.004
+		sign_.render_priority = 12  # over Firefly's glow, who likes to hang just there
+		sign_.outline_render_priority = 11
+		sign_.position.y = 1.4
+		sign_.modulate = Color(1.0, 0.95, 0.75)
+		sign_.outline_modulate = Color(0.1, 0.08, 0.05)
+		made.add_child(sign_)
+		_things[bin] = made
+	var stand: Node3D = _things[bin]
+	stand.position = land.spot(bin.position)
+	var label := stand.get_node(^"Title") as Label3D
+	label.visible = bin.in_reach()
+	label.text = BinSearch.prompt(MarshBin.FLAG)
 
 
 ## The soft shade somebody stands in.
@@ -530,6 +602,11 @@ func _puff() -> void:
 ## Follows Pip like the overworld's camera. While a cutscene has the view, its camera's point and zoom (painting pixels)
 ## draw it in on the same spot of ground. Whoever is talking is kept clear of the dialogue box.
 func _aim(ease_by: float) -> void:
+	var ahead: bool = screen.get_meta(&"view_ahead", false)
+	if ahead != _ahead:
+		_ahead = ahead
+		ease_by = 1.0  # a cut, not a swing through the reeds
+		_light_side()
 	var pip := _stand_in(screen.pip).position
 	var close := 0.0
 	var focus := pip
@@ -544,12 +621,28 @@ func _aim(ease_by: float) -> void:
 			var thing := land.spot(Vector2(l[2], l[3])) + Vector3(0.0, float(l[4]) - 0.8, 0.0)
 			focus = focus.lerp(thing, 1.0 - smoothstep(60.0, 330.0, cam.global_position.distance_to(Vector2(l[0], l[1]))))
 		shake = cam.offset
+	else:
+		var talker := _talking_to()
+		if talker != null:
+			# Somebody talks to Pip outside a cutscene: draw in on the two of them.
+			focus = pip.lerp(_stand_in(talker).position, 0.55)
+			zoom = 1.3
+			close = 0.85
+	_close = close
 	var from := CHASE_FROM.lerp(Vector3(0.0, 3.0, 8.4) / maxf(zoom, 1.0) * 1.15, close)
+	var at := CHASE_AT
+	if _ahead:
+		# In front of Pip, looking back past him at whoever is after him.
+		from = AHEAD_FROM.lerp(Vector3(0.7, 1.9, -7.4) / maxf(zoom, 1.0), close)
+		at = Vector3(0.0, 0.75, 0.0)
+		var runner := _people.get(screen.get_node_or_null(^"World/Squirrel")) as Node3D
+		if runner != null:
+			at += (runner.position - pip) * 0.4
 	var target := pip.lerp(focus, close) + from
 	target.y = maxf(target.y, land.ground_height(target.x, target.z) + 1.0)
 	var box := _box_side()
 	_lift = lerpf(_lift, float(box), ease_by)
-	var look := pip.lerp(focus, close) + CHASE_AT.lerp(Vector3(0.0, 0.8, 0.0), close)
+	var look := pip.lerp(focus, close) + at.lerp(Vector3(0.0, 0.8, 0.0), close)
 	# The box along the bottom: look lower, so they sit higher. Along the top: the other way about.
 	look.y += _lift * lerpf(1.7 if _lift < 0.0 else 0.0, 0.95 / maxf(zoom, 1.0), close)
 	if ease_by >= 1.0:
@@ -563,6 +656,29 @@ func _aim(ease_by: float) -> void:
 		shake += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * kick * 26.0
 	camera.h_offset = shake.x * 0.008
 	camera.v_offset = -shake.y * 0.008
+
+
+## The toon fill's sun shines from behind the usual camera. From ahead, it has to come round with the view, or
+## everybody shows their dark side.
+func _light_side() -> void:
+	var dir := Vector3(0.378, -0.620, 0.688 if _ahead else -0.688)
+	var lit: Array = _people.values()
+	if _firefly != null:
+		lit.append(_firefly)
+	for body: Node3D in lit:
+		for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			for i in mi.get_surface_override_material_count():
+				var mat := mi.get_active_material(i) as ShaderMaterial
+				if mat != null and mat.shader != null:
+					mat.set_shader_parameter("light_dir", dir)
+
+
+## The villager Pip is talking with, outside a cutscene.
+func _talking_to() -> Villager:
+	for who: Node in _people:
+		if who is Villager and (who as Villager).is_talking():
+			return who as Villager
+	return null
 
 
 ## -1 with a dialogue box along the bottom, 1 with one along the top, 0 with none.

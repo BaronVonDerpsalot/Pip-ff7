@@ -37,6 +37,8 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	LookTrial.add_key(MINI_KEY, KEY_COMMA)
 	view = WorldMapView.new()
 	view.data = data
+	for lk: Dictionary in layout.get("lakes", []):
+		view.lakes.append({"c": Vector2(float(lk["c"][0]), float(lk["c"][1])), "r": float(lk["r"])})
 	view.size = MINI
 	view.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	view.position = Vector2(-MINI.x - 18.0, 18.0)

@@ -8,6 +8,7 @@ extends PrologueOverworld
 ## wider Pip may roam than the painted path. `spine`: the middle of the path in painting pixels ([]: read off the walk
 ## area). `ponds`: x, y in painting pixels, then the radius in metres. `haze`: the colour of the distance, and
 ## the metres where it starts and is full. `clear`: a round of bare earth, as `keep`. `reeds`: how many stands of reeds. `keep`: spots kept clear (x, y in pixels, metres).
+## `bin`: a dustbin to search (MarshBin), at a dead end.
 ## `banks`: spots that stay dry, the same way. `looks`: a cutscene camera point on something tall in the painting, then
 ## the foot of that thing here and the height to look at.
 const PLACES := {
@@ -22,11 +23,15 @@ const PLACES := {
 			[1640, 610], [1712, 480], [1760, 376]],
 		"ponds": [[930, 560, 6.4], [660, 560, 5.6], [1190, 550, 5.4], [800, 680, 5.0], [1060, 670, 4.6], [930, 440, 5.0],
 			[620, 450, 4.0], [1240, 440, 4.0]],
-		"keep": [[1200, 830, 3.0], [311, 1000, 3.0]], "banks": [[1262, 800, 1.5], [1140, 800, 1.2], [1462, 800, 1.2]]},
+		"keep": [[1200, 830, 3.0], [311, 1000, 3.0]], "bin": [160, 415], "banks": [[1262, 800, 1.5], [1140, 800, 1.2], [1462, 800, 1.2]]},
 	"m1_light_in_mist_morning_01": {"long": 34.0, "grow": 2.2, "haze": [Color(0.97, 0.94, 0.86), 18.0, 115.0], "clear": [], "reeds": 2300, "seed": 41, "spine": [],
 		"ponds": [[560, 470, 4.0], [430, 660, 3.6], [1500, 480, 4.0], [1560, 700, 3.8], [520, 860, 2.6], [1430, 900, 2.6]],
 		"keep": [[955, 800, 3.0]]},
 }
+
+## Where the doormat lies (Pip wipes his feet on it), and the tub beside the path that the reeds half hide.
+const MAT_AT := Vector2(815, 850)
+const TUB_AT := Vector2(712, 742)
 
 ## Pip stands this tall here, and is this many pixels tall in the painting: that is what turns one into the other.
 const SPREAD := 1.9
@@ -43,6 +48,7 @@ var _is_loop := false
 var _keep: Array[Vector3] = []
 var _banks: Array[Vector3] = []
 var _post := Vector3.ZERO
+var _mat: MeshInstance3D  # the doormat, on the sign screen
 
 
 func setup(screen: Screen) -> void:
@@ -121,7 +127,10 @@ func _tall(y: float) -> float:
 ## A spot on the ground from painting pixels.
 func spot(px: Vector2) -> Vector3:
 	var at := to_world(px)
-	return Vector3(at.x, ground_height(at.x, at.y), at.y)
+	var y := ground_height(at.x, at.y)
+	if _mat != null and absf(at.x - _mat.position.x) < 0.95 and absf(at.y - _mat.position.z) < 0.62:
+		y += 0.095  # standing on it, not in it
+	return Vector3(at.x, y, at.y)
 
 
 # --- the path --------------------------------------------------------------------------------------------------
@@ -350,6 +359,11 @@ func _kept(x: float, z: float) -> bool:
 
 
 func _scatter_more() -> void:
+	if _screen.scene_file_path.get_file().begins_with("m1_sign"):
+		# The ice cream tub stands half behind these: tall ones at its back, short ones across its near corner.
+		var tub := to_world(TUB_AT)
+		for r: Array in [[-0.62, 0.30, 1.15], [-0.30, 0.52, 0.72], [0.62, -0.42, 1.3], [-0.75, -0.40, 1.5], [0.1, -0.75, 1.6]]:
+			_card("reeds", tub.x + float(r[0]), tub.y + float(r[1]), r[2], 0.0)
 	for i in int(place["reeds"]):
 		var z := _rng.randf_range(-46.0, 40.0)
 		var x := _rng.randf_range(-BOWL_HALF, BOWL_HALF)
@@ -523,9 +537,10 @@ func _build_mat() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Doormat"
 	mi.mesh = mesh
-	mi.position = spot(Vector2(640, 850)) + Vector3(0.0, 0.05, 0.0)
+	mi.position = spot(MAT_AT) + Vector3(0.0, 0.05, 0.0)
 	mi.rotation.y = 0.12
 	add_child(mi)
+	_mat = mi
 
 
 ## The last marsh screen: tall reeds, banks of mist, and a light at the end of the path.

@@ -11,11 +11,13 @@ const MIST := "res://scenes/screens/m1_light_in_mist_morning_01.tscn"
 
 func _enter_tree() -> void:
 	SaveGame.autosave_enabled = false
+	ViewPrefs.set_marsh_3d(false, false)  # the paintings; test_marsh_view_3d.gd runs the same tests in 3D
 	GameState.reset()
 
 
 func _exit_tree() -> void:
 	SaveGame.autosave_enabled = true
+	ViewPrefs._marsh = -1
 	GameState.reset()
 
 
@@ -158,4 +160,41 @@ func test_a_scene_lets_go_of_a_held_fart() -> void:
 	await frames(3)
 	check(not screen.pip.fart_power.charging, "the held fart is still charging in a scene")
 	screen.queue_free()
+	await frames(2)
+
+
+func test_a_shake_keeps_a_scenes_zoom() -> void:
+	# THE-279: the camera shake set the zoom back to 1 when it settled, so every close-up snapped to wide.
+	GameState.reset()
+	var screen := (load(ARRIVAL) as PackedScene).instantiate() as Screen
+	add_child(screen)
+	var cam := Camera2D.new()
+	cam.zoom = Vector2(1.6, 1.6)
+	screen.add_child(cam)
+	cam.make_current()
+	await frames(3)
+	Feel.shake(0.8)
+	for i in 90:
+		await frames(1)
+		if cam.zoom.x < 1.55:
+			break
+	check(cam.zoom.x > 1.55, "the shake pulled the camera out to %.2f" % cam.zoom.x)
+	screen.queue_free()
+	await frames(2)
+
+
+func test_the_old_firefly_is_not_on_the_marsh() -> void:
+	# THE-279: a minigame host in Firefly's old body stood by the path on the way back in.
+	var spots: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/minigames/spots.json"))
+	check(JSON.stringify(spots).contains("mist_snake"), "the mushroom snake's spot is gone")
+	GameState.reset()
+	GameState.set_flag(Prologue.FLAG)
+	for id: String in ["pr_whos_her", "pr_squirrels_run", "pr_after_the_squirrel"]:
+		GameState.set_flag("beat:" + id)
+	var mist := (load(MIST) as PackedScene).instantiate() as Screen
+	add_child(mist)
+	await frames(10)
+	for villager: Villager in get_tree().get_nodes_in_group(&"villagers"):
+		check(villager.creature != "firefly", "%s wears Firefly's old body" % villager.name)
+	mist.queue_free()
 	await frames(2)
