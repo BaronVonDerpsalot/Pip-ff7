@@ -1,10 +1,11 @@
 {
 	"title": "Festival lights",
 	"look": [
-		"Walk east to the bandstand and the scene starts.",
-		"The band comes in one by one and the lanterns catch on the beat. Does it give you a lump in the throat?"
+		"Walk east to the bandstand and the scene starts with every light out.",
+		"Once all three players are in, the lights catch one by one, from the stage outwards. Can you see it happen now? The band's instruments and the crowd are still to come."
 	],
-	"pr": 404,
+	"pr": 478,
+	"rev": 2,
 	"card": "THE-243",
 	"added": "2026-12-22",
 	"order": 50,
