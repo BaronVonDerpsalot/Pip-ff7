@@ -14,6 +14,7 @@ const MINI := Vector2(300, 300)
 var data: WorldMapData
 var view: WorldMapView
 var banner: Label
+var guide: QuestGuide
 var _pip: Node3D
 var _zoom_i := 0
 var _prev := Vector2.INF
@@ -51,6 +52,9 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	banner.size = Vector2(1000, 60)
 	banner.modulate.a = 0.0
 	add_child(banner)
+	guide = QuestGuide.new()
+	get_parent().add_child(guide)
+	guide.setup(get_parent() as Node3D, pip, data, self)
 	_apply_zoom()
 	_follow(true)
 
@@ -67,6 +71,7 @@ func _process(delta: float) -> void:
 			_announce("Map: %s" % String(data.district(found).get("name", "")), not _first)
 		_first = false
 		view.markers = data.quest_markers()
+		view.trail = guide.refresh(view.markers, 18.0 + (MINI.y + 10.0 if view.visible else 0.0))
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		banner.modulate.a = clampf(_banner_t / 0.6, 0.0, 1.0) if _banner_t < 0.6 else 1.0
@@ -108,7 +113,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(MAP_KEY) or pad_start:
 		if WorldMapPanel.current == null and not get_tree().paused and not DialogueBox.is_open(get_tree()):
 			get_viewport().set_input_as_handled()
-			WorldMapPanel.open(get_tree(), data, _here(), _dir)
+			WorldMapPanel.open(get_tree(), data, _here(), _dir, view.trail)
 	elif event.is_action_pressed(MINI_KEY):
 		get_viewport().set_input_as_handled()
 		_zoom_i = (_zoom_i + 1) % ZOOMS.size()

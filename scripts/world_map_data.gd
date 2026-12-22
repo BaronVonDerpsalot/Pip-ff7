@@ -24,12 +24,15 @@ var gates: Array[Dictionary] = []
 var places: Array[Dictionary] = []
 ## Story npc id -> where it stands (world x, z).
 var story_pos: Dictionary = {}
+## Story npc id -> how tall it stands in metres, 0 for a sign or a thing.
+var story_h: Dictionary = {}
 var bounds := Rect2()
 var unknown_blurb := ""
 
 var _short_by_name: Dictionary = {}
 var _links: Dictionary = {}   # street id -> {"at_a": String, "at_b": String, "b_point": bool}
 var _targets: Dictionary = {}
+var _roads := AStar2D.new()
 
 
 ## The map for one layout (the parsed JSON of data/districts/<region>.json).
@@ -73,6 +76,8 @@ func _build(layout: Dictionary) -> void:
 			_read_place(it, c, String(sq["district"]))
 	for st: Dictionary in layout.get("streets", []):
 		_read_street(st, by_square)
+	for st: Dictionary in streets:
+		_roads.connect_points(_road_node(st["a"]), _road_node(st["b"]))
 	_district_extents()
 	_read_games(layout)
 	_read_targets(layout)
@@ -106,6 +111,8 @@ func _read_place(it: Dictionary, c: Vector2, short: String) -> void:
 	var at := c + (_v2(it["at"]) if it.has("at") else Vector2.ZERO)
 	if it.has("story"):
 		story_pos[String(it["story"])] = at
+		if String(it.get("t", "")) in ["creature", "kit"]:
+			story_h[String(it["story"])] = float(it.get("h", 1.2))
 	var kind := String(it.get("t", ""))
 	if kind == "door":
 		places.append({"pos": at, "name": String(it.get("text", "")).trim_suffix(" door"), "kind": "door", "district": short})
@@ -257,6 +264,71 @@ static func _segment_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(a + ab * t)
 
 
+## The road graph's node at a street end, made the first time. Ends within 2 m of each other are one node.
+func _road_node(p: Vector2) -> int:
+	if _roads.get_point_count() > 0:
+		var near := _roads.get_closest_point(p)
+		if _roads.get_point_position(near).distance_to(p) < 2.0:
+			return near
+	var id := _roads.get_available_point_id()
+	_roads.add_point(id, p)
+	return id
+
+
+## The way along the streets from one world point to another, both ends included. In the open or in the same square it
+## is the straight line.
+func route(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var direct := PackedVector2Array([from, to])
+	if _roads.get_point_count() == 0:
+		return direct
+	var a := _nearest_street(from)
+	var b := _nearest_street(to)
+	if a == b or from.distance_to(to) < 20.0:
+		return direct
+	# either end of the street Pip is on may be the way out, and either end of the target's the way in
+	var best := direct
+	var best_len := INF
+	var side := Geometry2D.get_closest_point_to_segment(to, streets[b]["a"], streets[b]["b"])   # beside the target
+	for s: Vector2 in [streets[a]["a"], streets[a]["b"]]:
+		for e: Vector2 in [streets[b]["a"], streets[b]["b"]]:
+			var pts := PackedVector2Array([from])
+			pts.append_array(_roads.get_point_path(_roads.get_closest_point(s), _roads.get_closest_point(e)))
+			pts.append(side)
+			pts.append(to)
+			var total := 0.0
+			for i in range(1, pts.size()):
+				total += pts[i].distance_to(pts[i - 1])
+			if total < best_len:
+				best_len = total
+				best = pts
+	# in a square, head for the mouth of the street that leaves it (or come in by it) instead of by way of the middle
+	if best.size() >= 4:
+		var n := best.size()
+		best[1] = _mouth(best[1], best[2], from)
+		best[n - 2] = _mouth(best[n - 2], best[n - 3], to)
+	return best
+
+
+## `mid` moved out to the rim of its square towards `next`, when `p` stands in that square; else `mid`.
+func _mouth(mid: Vector2, next: Vector2, p: Vector2) -> Vector2:
+	for sq: Dictionary in squares:
+		var r := float(sq["r"])
+		if mid.distance_to(sq["c"]) < 2.0 and p.distance_to(sq["c"]) <= r and mid.distance_to(next) > r:
+			return mid + (next - mid).normalized() * r
+	return mid
+
+
+func _nearest_street(p: Vector2) -> int:
+	var best := 0
+	var bd := INF
+	for i in streets.size():
+		var d := _segment_dist(p, streets[i]["a"], streets[i]["b"])
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+
 ## What the signposts at a street's two ends read, or {} when the street stays in its district.
 ## {"at_a": name, "at_b": name, "b_point": bool}
 func link_for_street(id: String) -> Dictionary:
@@ -305,7 +377,7 @@ func quest_markers() -> Array[Dictionary]:
 		if status == QuestLog.Status.NOT_STARTED:
 			var giver := String(q.get("from", ""))
 			if giver != "" and String(q.get("starts", "")) != "" and story_pos.has(giver) and StorySpine.allows(q):
-				out.append(_marker(story_pos[giver], "give", id, "New: %s" % String(q["title"])))
+				out.append(_marker(giver, story_pos[giver], "give", id, "New: %s" % String(q["title"])))
 			continue
 		var step := QuestLog.current_step(id)
 		if step.is_empty():
@@ -315,7 +387,7 @@ func quest_markers() -> Array[Dictionary]:
 		if list.is_empty():
 			var from := String(q.get("from", ""))
 			if story_pos.has(from):
-				out.append(_marker(story_pos[from], "step", id, String(step["text"])))
+				out.append(_marker(from, story_pos[from], "step", id, String(step["text"])))
 			continue
 		for raw in list:
 			var t := String(raw)
@@ -326,12 +398,13 @@ func quest_markers() -> Array[Dictionary]:
 			var pos: Variant = _target_pos(t)
 			if pos == null:
 				continue
-			out.append(_marker(pos, "item" if item else "step", id, String(step["text"])))
+			out.append(_marker(t, pos, "item" if item else "step", id, String(step["text"])))
 	return out
 
 
-func _marker(pos: Vector2, kind: String, quest: String, text: String) -> Dictionary:
-	return {"pos": pos, "kind": kind, "quest": quest, "text": text, "district": district_at(pos)}
+## `target` is the story npc id or square id it points at; `h` is that person's height, 0 for a thing or a place.
+func _marker(target: String, pos: Vector2, kind: String, quest: String, text: String) -> Dictionary:
+	return {"target": target, "h": float(story_h.get(target, 0.0)), "pos": pos, "kind": kind, "quest": quest, "text": text, "district": district_at(pos)}
 
 
 func _found(id: String) -> bool:

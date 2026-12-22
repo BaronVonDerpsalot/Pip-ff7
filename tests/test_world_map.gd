@@ -86,3 +86,22 @@ func test_every_quest_target_is_placed() -> void:
 					if sq["id"] == t:
 						known = true
 				check(known, "%s/%s points at %s, which isn't placed in the layout" % [q, step, t])
+
+
+func test_the_trail_follows_the_streets() -> void:
+	var m := _map()
+	var bulratha: Vector2 = m.story_pos["her_moistness_bulratha"]
+	var near := m.route(bulratha + Vector2(4, 0), bulratha)
+	check(near.size() == 2, "beside her the trail should be a straight line, got %d points" % near.size())
+	for id: String in m.story_pos:
+		var way := m.route(Vector2(-92, 243), m.story_pos[id])
+		check(way[way.size() - 1] == m.story_pos[id], "the trail to %s ends somewhere else" % id)
+		var on_streets := true
+		for i in range(2, way.size() - 1):
+			var joined := false
+			for st: Dictionary in m.streets:
+				if WorldMapData._segment_dist(way[i], st["a"], st["b"]) < 2.5 and WorldMapData._segment_dist(way[i - 1], st["a"], st["b"]) < 2.5:
+					joined = true
+			on_streets = on_streets and joined
+		check(on_streets, "the trail to %s leaves the streets" % id)
+		check(way.size() > 2, "the trail to %s from the way in should follow streets" % id)
