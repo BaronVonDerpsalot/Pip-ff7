@@ -267,7 +267,7 @@ func _prop(args: PackedStringArray) -> void:
 			old.queue_free()
 		return
 	if args[1] == "pocket":
-		await _pocket(screen.get_node_or_null("World/" + args[0]) as Sprite2D, _who(args[2] if args.size() > 2 else "Pip"))
+		await _carry(screen.get_node_or_null("World/" + args[0]) as Sprite2D, _who(args[2] if args.size() > 2 else "Pip"), true)
 		return
 	if args[1] == "held":
 		var holder := _who(args[2] if args.size() > 2 else "Pip")
@@ -276,14 +276,16 @@ func _prop(args: PackedStringArray) -> void:
 			var held := screen.get_node("World/" + args[0]) as Sprite2D
 			held.offset.y -= screen.height_at(holder.position.y) * 0.32 / held.scale.y
 			held.set_meta(&"holder", holder)
+			await _carry(held, holder, false)
 		return
 	var at: Variant = _point(args[1], false)
 	if at != null:
 		stand_prop(screen, args[0], at, _num(args, 2, 0.4))
 
 
-## The prop hops up, shrinks and goes into `who`'s pocket (Pip's hand follows it down). MarshView3D reads the metas.
-func _pocket(prop: Sprite2D, who: Node2D) -> void:
+## The prop hops up, shrinks and goes into `who`'s pocket (Pip's hand follows it down), or with `away` false comes out
+## of it the same way, a little too big at first. MarshView3D reads the metas.
+func _carry(prop: Sprite2D, who: Node2D, away: bool) -> void:
 	if prop == null or who == null:
 		return
 	const SECONDS := 0.9
@@ -292,18 +294,32 @@ func _pocket(prop: Sprite2D, who: Node2D) -> void:
 	var up := screen.height_at(who.position.y)
 	prop.set_meta(&"from", from)
 	prop.set_meta(&"into", who)
-	if who is Pip:
+	if away and who is Pip:
 		(who as Pip).pocket(SECONDS)
-	var tween := create_tween()
-	tween.tween_method(func(k: float) -> void:
+	var move := func(k: float) -> void:
 		if not is_instance_valid(prop):
 			return
 		prop.set_meta(&"pocketing", k)
-		prop.scale = size * maxf(1.0 - smoothstep(0.1, 1.0, k), 0.02)
-		prop.position = from.lerp(who.position + Vector2(0.0, 2.0 - up * 0.3), smoothstep(0.15, 1.0, k)) - Vector2(0.0, sin(k * PI) * up * 0.35), 0.0, 1.0, SECONDS)
+		prop.scale = size * pocket_scale(k, away)
+		prop.position = from.lerp(who.position + Vector2(0.0, 2.0 - up * 0.3), smoothstep(0.15, 1.0, k)) - Vector2(0.0, sin(k * PI) * up * 0.35)
+	prop.set_meta(&"pocketed", away)
+	move.call(0.0 if away else 1.0)
+	var tween := create_tween()
+	tween.tween_method(move, 0.0 if away else 1.0, 1.0 if away else 0.0, SECONDS)
 	await tween.finished
-	if is_instance_valid(prop):
+	if not is_instance_valid(prop):
+		return
+	if away:
 		prop.queue_free()
+	else:
+		prop.remove_meta(&"pocketing")
+		prop.remove_meta(&"from")
+
+
+## How big a prop is `k` of the way into a pocket. Coming out, it swells past its size before it settles.
+static func pocket_scale(k: float, away: bool) -> float:
+	var plain := maxf(1.0 - smoothstep(0.1, 1.0, k), 0.02)
+	return plain if away else plain * (1.0 + 0.45 * sin(clampf((1.0 - k) * 1.15, 0.0, 1.0) * PI))
 
 
 ## Stands a prop from PROPS on `on`, its foot at `at` and `height` Pip-heights tall for that depth.

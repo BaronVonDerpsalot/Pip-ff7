@@ -107,23 +107,25 @@ static func on_screen(screen: Screen) -> void:
 			continue
 		var wait := extra(id, "after:woken:")
 		if wait != "":
-			# The scene waits for a villager to be woken (the frog drummer, before Firefly arrives).
-			# His own waking lines and his walk aside come first, or two boxes open on top of each other.
+			# The scene waits for a villager to be woken (the frog drummer, before Firefly arrives), and starts as soon as
+			# his waking lines are said. Pip is held from the moment he wakes: left free, he could wander back to the
+			# sign with Firefly half arrived, and not hear who she is until he came back (LPR-38).
 			var calm := 0
-			while calm < 10:
+			while calm < 6:
 				if not is_instance_valid(screen) or not screen.is_inside_tree():
 					return
+				if _awake(screen, wait):
+					screen.pip.scripted = true
+					screen.pip.scripted_input = Vector2.ZERO
 				calm = calm + 1 if _settled(screen, wait) else 0
 				await tree.process_frame
 			GameState.set_flag("drummer_woken")  # the fart that taught Pip a good deed (data/battle/farts.json)
-			await tree.create_timer(0.6).timeout
 			if not is_instance_valid(screen):
 				return
 		if id == "pr_firefly_arrives":
 			# She catches up: flies in from the left edge, and is Pip's company from here on.
-			GameState.set_flag(FireflyFollower.FLAG)
 			FireflyFollower.attach(screen, true)
-			await tree.create_timer(1.4).timeout
+			await tree.create_timer(0.7).timeout
 			if not is_instance_valid(screen):
 				return
 		var flight := extra(id, "flight:")
@@ -142,6 +144,8 @@ static func on_screen(screen: Screen) -> void:
 				runner.queue_free()
 			if not is_instance_valid(screen):
 				return
+		if id == "pr_firefly_arrives":
+			GameState.set_flag(FireflyFollower.FLAG)  # only now that she has said hello
 		GameState.set_flag("beat:" + id)  # last, so a scene left halfway plays again
 		if extra(id, "hint:") != "":
 			_hint(screen, extra(id, "hint:"))
@@ -149,12 +153,22 @@ static func on_screen(screen: Screen) -> void:
 		SaveGame.autosave(screen)  # the beats are part of the run: keep them in the autosave
 
 
-## Whether villager `npc` is awake with his waking lines said and nothing else going on.
-static func _settled(screen: Screen, npc: String) -> bool:
-	if not GameState.get_npc_flag(npc, "woken") or DialogueBox.is_open(screen.get_tree()) or Cutscene.running:
+## Whether villager `npc` has been woken and is himself again.
+static func _awake(screen: Screen, npc: String) -> bool:
+	if not GameState.get_npc_flag(npc, "woken"):
 		return false
 	for villager: Villager in screen.get_tree().get_nodes_in_group(&"villagers"):
-		if villager.npc() == npc and (villager.state != Villager.State.AWAKE or villager.is_talking() or villager.is_walking()):
+		if villager.npc() == npc and villager.state != Villager.State.AWAKE:
+			return false
+	return true
+
+
+## The same, with his waking lines said and nothing else going on. He may still be walking aside.
+static func _settled(screen: Screen, npc: String) -> bool:
+	if not _awake(screen, npc) or DialogueBox.is_open(screen.get_tree()) or Cutscene.running:
+		return false
+	for villager: Villager in screen.get_tree().get_nodes_in_group(&"villagers"):
+		if villager.npc() == npc and villager.is_talking():
 			return false
 	return true
 
@@ -220,11 +234,55 @@ static func _mistle_light(screen: Screen) -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	glow.material = mat
 	mistle.get_parent().add_child(glow)
+	var level := 1.0
+	var fit: Array = []
+	var left := 0.0
+	var from := 1.0
+	var tree := screen.get_tree()
 	while is_instance_valid(mistle) and not GameState.get_npc_flag("frog_drummer", "woken"):
-		var lit := glow.modulate.a < 0.5
-		glow.modulate.a = MISTLE_LIGHT.a if lit else MISTLE_EMBER
-		mistle.modulate = Color.WHITE if lit else MISTLE_OUT
-		await screen.get_tree().create_timer(randf_range(0.3, 0.9) if lit else randf_range(0.2, 0.6)).timeout
+		if left <= 0.0:
+			if fit.is_empty():
+				fit = _light_fit()
+			left = fit[0][1]
+			from = level
+		left -= tree.root.get_process_delta_time()
+		var step: Array = fit[0]
+		level = lerpf(step[0], from, clampf(left / step[1], 0.0, 1.0)) if step[2] else float(step[0])
+		if left <= 0.0:
+			fit.pop_front()
+		_light(mistle, glow, level * randf_range(0.9, 1.0))
+		await tree.process_frame
 	if is_instance_valid(mistle):
-		mistle.modulate = Color.WHITE
-		glow.modulate.a = MISTLE_LIGHT.a
+		_light(mistle, glow, 1.0)
+
+
+static func _light(mistle: Villager, glow: Sprite2D, level: float) -> void:
+	glow.set_meta(&"level", level)  # MarshView3D's Mistle sinks and darkens with it
+	glow.modulate.a = lerpf(MISTLE_EMBER * 0.35, MISTLE_LIGHT.a, level)
+	mistle.modulate = MISTLE_OUT.lerp(Color.WHITE, level)
+
+
+## What her light does next, as steps of [level, seconds, glide]: never the same twice, and never a rhythm. A bad bulb: it
+## holds, trembles, stutters, browns out, dies, thinks better of it.
+static func _light_fit() -> Array:
+	var out: Array = []
+	var quick := 0.16 if GameSettings.reduce_flashing else 0.05  # the fastest a stutter goes
+	match [0, 1, 1, 1, 2, 2, 3, 3, 4].pick_random():
+		0:  # nearly all right, for a bit
+			out.append([randf_range(0.85, 1.0), randf_range(0.3, 1.1), false])
+		1:  # a stutter
+			for i in randi_range(3, 7):
+				out.append([randf_range(0.6, 1.0) if i % 2 == 0 else randf_range(0.0, 0.45), randf_range(quick, quick * 3.0), false])
+		2:  # sinks slowly, clings on, and snaps back too bright
+			out.append([randf_range(0.12, 0.3), randf_range(0.5, 1.2), true])
+			out.append([randf_range(0.05, 0.2), randf_range(0.1, 0.5), false])
+			out.append([1.0, randf_range(0.1, 0.3), false])
+		3:  # out. A blink that comes to nothing. Out again
+			out.append([0.0, randf_range(0.5, 1.5), false])
+			out.append([randf_range(0.4, 0.8), randf_range(quick, quick * 2.0), false])
+			out.append([0.0, randf_range(0.2, 0.9), false])
+		4:  # tries to catch, a bit brighter each time
+			for i in randi_range(3, 5):
+				out.append([0.2 + i * 0.18, quick * 1.6, true])
+				out.append([0.05, randf_range(quick, quick * 4.0), false])
+	return out

@@ -43,6 +43,8 @@ func _act(a: String, on: bool) -> void:
 	var e := InputEventAction.new(); e.action = a; e.pressed = on; Input.parse_input_event(e)
 func _process(d: float) -> void:
 	t += d
+	# Drawing is the slow part without a graphics card: only draw the frames just before a picture.
+	RenderingServer.render_loop_enabled = at.is_empty() or t >= at[0] - 3.0 * d
 	var cs := get_tree().current_scene
 	if cs is Fakeout and OS.get_cmdline_user_args().has("auto"): cs.autoplay = true
 	if cs and cs.scene_file_path != scene:

@@ -24,6 +24,7 @@ const CHASE_FROM := Vector3(0.0, 4.0, 8.8)
 const CHASE_AT := Vector3(0.0, 1.85, -4.0)
 ## The same from ahead of him, looking back (`view ahead`).
 const AHEAD_FROM := Vector3(1.3, 2.3, -5.6)
+const PRINT := preload("res://scripts/marsh_footprint.gdshader")
 
 var screen: Screen
 var land: MarshLand3D
@@ -37,6 +38,12 @@ var _look := Vector3.ZERO
 var _lift := 0.0
 var _close := 0.0
 var _firefly: Firefly3D
+var _firefly_ahead := false
+var _tilt: TiltShift3D
+## Mistle in the air: her wings, how high she hangs, and how lit she was a frame ago.
+var _mistle_wings: Array[ShaderMaterial] = []
+var _aloft := 0.7
+var _mistle_lit := 1.0
 ## Which side the camera looks from: the usual south, or ahead of Pip looking back (the cutscene step `view ahead`).
 var _ahead := false
 var _halo_tex: GradientTexture2D
@@ -101,7 +108,7 @@ func _ready() -> void:
 	camera.far = 320.0
 	add_child(camera)
 	camera.make_current()
-	TiltShift3D.attach(self, camera)
+	_tilt = TiltShift3D.attach(self, camera)
 	_halo_tex = FireflyFollower.glow_texture()
 	screen.pip.farted.connect(_on_farted)
 	screen.pip.fart_blast.connect(_on_blast)
@@ -296,6 +303,62 @@ func _show_person(node: Node2D) -> void:
 			stand.position.y += LOG_TALL * 0.85 * (1.0 - smoothstep(6.0, 70.0, node.position.distance_to(log_.position)))
 	if node is MinigameSpot:
 		_show_title(node as MinigameSpot, stand)
+	if node.name == &"Mistle":
+		_fly(node as Villager, stand)
+
+
+## Mistle is never on the ground: she hangs in the air beside the log on buzzing wings, wandering a little. When her light
+## fails, so does she: she drops, goes dark, and spits a spark or two.
+func _fly(her: Villager, stand: Node3D) -> void:
+	var glow := screen.get_node_or_null(^"World/MistleGlow")
+	var lit: float = glow.get_meta(&"level", 1.0) if glow != null else 1.0
+	if _mistle_wings.is_empty():
+		_mistle_wings = _give_wings(stand)
+	var delta := get_process_delta_time()
+	_aloft = lerpf(_aloft, lerpf(0.5, 0.72, smoothstep(0.1, 0.7, lit)), 1.0 - exp(-delta * 3.0))
+	var t := Time.get_ticks_msec() / 1000.0
+	var off := Vector3(-0.5 + sin(t * 0.83) * 0.2 + sin(t * 0.37) * 0.12, _aloft + sin(t * 2.1) * 0.06 + sin(t * 1.27) * 0.05, 0.1 + cos(t * 0.61) * 0.16)
+	stand.position += off
+	stand.rotation.z = -cos(t * 0.83) * 0.07
+	var shade := stand.get_node_or_null(^"Shade") as Node3D
+	if shade != null:
+		shade.position.y = 0.06 - off.y
+		shade.scale = Vector3.ONE * 0.75
+	var tone := Color(0.70, 0.73, 0.88).lerp(Color(1.08, 1.06, 1.0), lit)
+	for mi: MeshInstance3D in stand.find_children("*", "MeshInstance3D", true, false):
+		var mat := mi.get_active_material(0) as ShaderMaterial
+		if mat == null:
+			continue
+		mat.set_shader_parameter("tint" if mat in _mistle_wings else "base_colour", tone)
+	if lit < 0.3 and _mistle_lit > 0.6:
+		var sparks := _splash(0.6)
+		sparks.amount = 6
+		((sparks.mesh as SphereMesh).material as StandardMaterial3D).albedo_color = Color(1.0, 0.95, 0.6)
+		sparks.position = stand.position + Vector3(0.0, 0.6, 0.0)
+		sparks.finished.connect(sparks.queue_free)
+		add_child(sparks)
+	_mistle_lit = lit
+
+
+## Cuts her wings free of her model so that they can beat (BuzzWings). They hang down her back as she was made; in the
+## air she holds them out.
+func _give_wings(stand: Node3D) -> Array[ShaderMaterial]:
+	for mi: MeshInstance3D in stand.find_children("*", "MeshInstance3D", true, false):
+		var fill := mi.get_active_material(0) as ShaderMaterial
+		if mi.name == &"Shade" or fill == null or not fill.get_shader_parameter("base_tex") is Texture2D:
+			continue
+		return BuzzWings.give(mi, fill.get_shader_parameter("base_tex"), is_mistle_wing, MISTLE_WINGS)
+	return [] as Array[ShaderMaterial]
+
+
+const MISTLE_WINGS := {"root": Vector3(0.03, 0.76, -0.06), "lift": 0.85, "sweep": 0.42, "rate": 10.0}
+
+
+## The white, veined parts behind her. Her skin is as pale but pinker, and in front.
+static func is_mistle_wing(at: Vector3, colour: Color) -> bool:
+	if at.z < -0.03 and absf(at.x) > 0.17 and at.y < 0.8:
+		return true  # the dark rims too
+	return at.z < -0.02 and at.y < 0.85 and colour.s < 0.22 and colour.v > 0.55
 
 
 ## A minigame host's bobbing title.
@@ -321,7 +384,8 @@ func _show_title(host: MinigameSpot, stand: Node3D) -> void:
 ## Firefly's place in the air is hers already: how far she is from Pip in the painting, in Pip-heights. Out here she has a
 ## body, so she keeps a little further off his ear.
 func _show_firefly(her: FireflyFollower) -> void:
-	if _firefly == null:
+	var fresh := _firefly == null
+	if fresh:
 		_firefly = Firefly3D.new()
 		_firefly.name = "Firefly"
 		add_child(_firefly)
@@ -330,7 +394,12 @@ func _show_firefly(her: FireflyFollower) -> void:
 	var by := Vector3(off.x - 0.32, -off.y, 0.3)
 	if _ahead:
 		by = Vector3(off.x - 0.2, -off.y - 0.6, 0.0)  # clear of whoever is chasing, and low enough to be in the shot
-	_firefly.position = _stand_in(screen.pip).position + by
+	var target := _stand_in(screen.pip).position + by
+	if fresh or _firefly_ahead != _ahead:
+		_firefly.jump_to(target)
+	else:
+		_firefly.fly_to(target, get_process_delta_time(), 7.0)
+	_firefly_ahead = _ahead
 	_firefly.glow = her._glow
 
 
@@ -358,30 +427,33 @@ func _show_thing(node: Sprite2D) -> void:
 	else:
 		stand.position = land.spot(node.get_meta(&"from", node.position))
 	if node.has_meta(&"pocketing"):
-		# Up, over and into the pocket, getting smaller all the way (Cutscene._pocket).
+		# Up, over and into the pocket, getting smaller all the way (Cutscene._carry).
 		var k: float = node.get_meta(&"pocketing")
 		var who := node.get_meta(&"into") as Node2D
 		var hip := _stand_in(who).position + Vector3(0.0, PIP_TALL * 0.34, 0.0)
 		stand.position = stand.position.lerp(hip, smoothstep(0.15, 1.0, k)) + Vector3(0.0, sin(k * PI) * 0.55, 0.0)
-		stand.scale = Vector3.ONE * maxf(1.0 - smoothstep(0.1, 1.0, k), 0.02)
+		stand.scale = Vector3.ONE * Cutscene.pocket_scale(k, node.get_meta(&"pocketed", true))
 		var shade := stand.get_node_or_null(^"Shade") as Node3D
 		if shade != null:
 			shade.visible = false
+	elif stand.scale != Vector3.ONE:
+		stand.scale = Vector3.ONE
 	if node.name == &"MistleGlow":
 		var her := screen.get_node_or_null(^"World/Mistle") as Villager
 		if her != null:
-			stand.position.y += PIP_TALL * her.height_factor * 0.55
+			stand.position = _stand_in(her).position + Vector3(0.0, PIP_TALL * her.height_factor * 0.55, -0.1)
 		(stand as Sprite3D).modulate = node.modulate
 
 
 func _make_thing(node: Sprite2D) -> Node3D:
-	var id := String(node.name).to_lower()
+	# By its picture, not its name: the second of two footprints on a screen is renamed by the engine.
+	var id := String(node.name).to_lower() + (" " + node.texture.resource_path.get_file() if node.texture != null else "")
 	var tall := node.texture.get_height() * node.scale.y / screen.height_at(node.position.y) * PIP_TALL
 	var stand: Node3D
 	if id.contains("glow"):
 		stand = _halo(3.2)
 	elif id.contains("footprint"):
-		stand = _footprint(node.texture, tall)
+		stand = _footprint(node.position, tall * 1.5)
 	elif id.contains("tub"):
 		stand = _model("res://assets/creatures/props/ice_cream_tub.glb", tall)
 		_light_up(stand, 0.62)
@@ -414,22 +486,68 @@ func _make_thing(node: Sprite2D) -> Node3D:
 	return stand
 
 
-## A wet print pressed flat into the path.
-func _footprint(tex: Texture2D, tall: float) -> Node3D:
-	var root := Node3D.new()
+## A print pressed into the path, its toes the way Pip is going, that the marsh seeps into (marsh_footprint.gdshader). It
+## lies on the ground it is in, so it leans with it.
+func _footprint(at: Vector2, long: float) -> Node3D:
+	var pip := screen.pip
 	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(tall * tex.get_width() / tex.get_height(), tall) * 1.1
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = tex
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.size = Vector2.ONE * long
+	var mat := ShaderMaterial.new()
+	mat.shader = PRINT
+	mat.set_shader_parameter("dirt", PrologueOverworld.DIRT_TILE)
+	mat.set_shader_parameter("sky", PrologueOverworld.CLOUDS)
 	mesh.material = mat
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.position.y = 0.05
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.sorting_offset = -1.0  # under everybody's shade
+	var spot := land.to_world(at)
+	const STEP := 0.25
+	var slope := Vector3(land.drawn_height(spot.x - STEP, spot.y) - land.drawn_height(spot.x + STEP, spot.y), STEP * 2.0,
+			land.drawn_height(spot.x, spot.y - STEP) - land.drawn_height(spot.x, spot.y + STEP)).normalized()
+	var ahead := Vector3(pip.heading.x, 0.0, pip.heading.y)
+	if ahead.length() < 0.1:
+		ahead = Vector3.FORWARD
+	var right := ahead.cross(slope).normalized()
+	mi.basis = Basis(right, slope, right.cross(slope))
+	mi.position = slope * 0.012 + Vector3(0.0, land.drawn_height(spot.x, spot.y) - land.spot(at).y, 0.0)
+	var root := Node3D.new()
 	root.add_child(mi)
+	root.add_child(_splash(long))
+	var tween := create_tween()
+	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("seep", v), 0.0, 1.0, 3.2).set_delay(0.35)
 	return root
+
+
+## The squelch as his foot comes out: a few drops of muddy water.
+func _splash(wide: float) -> CPUParticles3D:
+	var drops := CPUParticles3D.new()
+	drops.one_shot = true
+	drops.amount = 12
+	drops.lifetime = 0.5
+	drops.explosiveness = 0.95
+	drops.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	drops.emission_sphere_radius = wide * 0.2
+	drops.direction = Vector3.UP
+	drops.spread = 50.0
+	drops.initial_velocity_min = 0.7
+	drops.initial_velocity_max = 1.7
+	drops.gravity = Vector3(0.0, -7.0, 0.0)
+	drops.scale_amount_min = 0.5
+	drops.scale_amount_max = 1.2
+	var dot := SphereMesh.new()
+	dot.radius = 0.02
+	dot.height = 0.045
+	dot.radial_segments = 6
+	dot.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.42, 0.45, 0.42)
+	dot.material = mat
+	drops.mesh = dot
+	drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	drops.emitting = true
+	return drops
 
 
 func _model(path: String, tall: float) -> Node3D:
@@ -612,6 +730,7 @@ func _aim(ease_by: float) -> void:
 	var focus := pip
 	var zoom := 1.0
 	var shake := Vector2.ZERO
+	var reading := 0.0  # how much the camera is on something to be read, which must be sharp
 	var cam := screen.get_node_or_null(^"CutsceneCamera") as Camera2D
 	if cam != null and not cam.is_queued_for_deletion():
 		zoom = cam.zoom.x
@@ -619,7 +738,9 @@ func _aim(ease_by: float) -> void:
 		focus = land.spot(Vector2(cam.global_position.x, _feet_under(cam.global_position.y)))
 		for l: Array in land.place.get("looks", []):
 			var thing := land.spot(Vector2(l[2], l[3])) + Vector3(0.0, float(l[4]) - 0.8, 0.0)
-			focus = focus.lerp(thing, 1.0 - smoothstep(60.0, 330.0, cam.global_position.distance_to(Vector2(l[0], l[1]))))
+			var on_it := 1.0 - smoothstep(60.0, 330.0, cam.global_position.distance_to(Vector2(l[0], l[1])))
+			reading = maxf(reading, on_it)
+			focus = focus.lerp(thing, on_it)
 		shake = cam.offset
 	else:
 		var talker := _talking_to()
@@ -629,6 +750,8 @@ func _aim(ease_by: float) -> void:
 			zoom = 1.3
 			close = 0.85
 	_close = close
+	if _tilt != null:
+		_tilt.strength = lerpf(_tilt.strength, 1.0 - smoothstep(0.0, 0.35, reading), ease_by)
 	var from := CHASE_FROM.lerp(Vector3(0.0, 3.0, 8.4) / maxf(zoom, 1.0) * 1.15, close)
 	var at := CHASE_AT
 	if _ahead:

@@ -210,6 +210,23 @@ func walkable(x: float, z: float) -> bool:
 	return ground_height(x, z) < WALK_MAX_H
 
 
+## The height of the ground as drawn: its triangles are CELL wide, so between their corners it isn't quite `ground_height`.
+func drawn_height(x: float, z: float) -> float:
+	var gx := (x + MESH_X) / CELL
+	var gz := (z - MESH_Z_MIN) / CELL
+	var x0 := -MESH_X + floorf(gx) * CELL
+	var z0 := MESH_Z_MIN + floorf(gz) * CELL
+	var fx := gx - floorf(gx)
+	var fz := gz - floorf(gz)
+	var right := ground_height(x0 + CELL, z0)
+	var below := ground_height(x0, z0 + CELL)
+	if fx + fz <= 1.0:
+		var h := ground_height(x0, z0)
+		return h + (right - h) * fx + (below - h) * fz
+	var far := ground_height(x0 + CELL, z0 + CELL)
+	return far + (below - far) * (1.0 - fx) + (right - far) * (1.0 - fz)
+
+
 func _on_ground(x: float, z: float) -> Vector3:
 	return Vector3(x, ground_height(x, z), z)
 

@@ -35,9 +35,11 @@ var _core: Sprite3D
 var _light := OmniLight3D.new()
 var _sparks := CPUParticles3D.new()
 var _fills: Array[ShaderMaterial] = []
+var _wings: Array[ShaderMaterial] = []
 var _t := 0.0
 var _was := Vector3.INF
-var _lean := 0.0
+var _drift := Vector3.ZERO
+var _vel := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -62,6 +64,11 @@ func _ready() -> void:
 			fill.next_pass = hull
 			mi.set_surface_override_material(i, fill)
 			_fills.append(fill)
+		var skin := mi.mesh.surface_get_material(0) as BaseMaterial3D
+		if skin != null:
+			# Her wings are the pale parts behind her (her belly and eyes are pale too, but in front).
+			_wings.append_array(BuzzWings.give(mi, skin.albedo_texture, is_wing,
+					{"root": Vector3(0.07, 0.0, -0.14), "sweep": 0.5, "rate": 9.0}))
 	var k := TALL / maxf(box.size.y, 0.01)
 	model.scale = Vector3.ONE * k
 	model.position = -box.get_center() * k
@@ -76,6 +83,13 @@ func _ready() -> void:
 	_light.omni_range = 7.0
 	add_child(_light)
 	_build_sparks()
+
+
+## The pale, veined parts behind her, with their dark rims.
+static func is_wing(at: Vector3, colour: Color) -> bool:
+	if at.z > -0.04 or absf(at.x) < 0.06 or at.y < -0.16:
+		return false
+	return (absf(at.x) > 0.22 and at.y < 0.32) or (colour.b > 0.34 and colour.g > 0.5)
 
 
 ## Her light with no body: white hot in the middle, so it reads as a light in full sun too.
@@ -168,6 +182,24 @@ func settle() -> void:
 	_flash = 0.0
 
 
+## Flies her towards `target` (in the world) without a jerk: she speeds up and slows down as something with weight does,
+## however unevenly the target moves. `quick` is how closely she keeps to it.
+func fly_to(target: Vector3, delta: float, quick := 6.0) -> void:
+	var off := global_position - target
+	var push := (_vel + off * quick) * delta
+	var k := exp(-quick * delta)
+	_vel = (_vel - push * quick) * k
+	global_position = target + (off + push) * k
+
+
+## Puts her straight there: a cut, or a place that has just opened.
+func jump_to(target: Vector3) -> void:
+	global_position = target
+	_vel = Vector3.ZERO
+	_was = Vector3.INF
+	_drift = Vector3.ZERO
+
+
 func _change(delta: float) -> void:
 	if follow_story:
 		_alone = 0.0 if stay or on_stage(get_tree()) else _alone + delta
@@ -191,12 +223,13 @@ func _process(delta: float) -> void:
 		_halo.position = back
 		_spark.position = -back
 		_core.position = back
-	# She banks into the way she is flying, and never hangs quite still.
+	# She banks into the way she is flying, slowly: her wings do the hurrying (BuzzWings), her body hangs from them.
 	if _was != Vector3.INF and delta > 0.0:
-		_lean = lerpf(_lean, clampf((global_position.x - _was.x) / delta * 0.12, -0.45, 0.45), minf(1.0, delta * 6.0))
+		_drift = _drift.lerp((global_position - _was) / delta, 1.0 - exp(-delta * 3.0))
 	_was = global_position
-	_body.rotation.z = -_lean + sin(_t * 31.0) * 0.035
-	_body.position.y = sin(_t * 26.0) * 0.012
+	var side := cam.global_basis.x if cam != null else Vector3.RIGHT
+	_body.rotation.z = -clampf(_drift.dot(side) * 0.10, -0.38, 0.38) + sin(_t * 1.7) * 0.05
+	_body.position.y = sin(_t * 2.4) * 0.03
 	# Out of the light: she grows a little past her size and settles, with one turn on the way.
 	_body.visible = form > 0.02
 	_body.scale = Vector3.ONE * maxf(form + sin(form * PI) * 0.35, 0.02)
@@ -214,6 +247,8 @@ func _process(delta: float) -> void:
 	_sparks.emitting = lit > 0.5
 	# Nearly out, her colours go down with her light.
 	var tone := Color(0.50, 0.46, 0.50).lerp(Color(1.45, 1.15, 0.95), lit)
+	for wing in _wings:
+		wing.set_shader_parameter("tint", Color(tone.r, tone.g, tone.b).lerp(Color(1.0, 0.93, 0.78), 0.4))
 	for fill in _fills:
 		fill.set_shader_parameter("base_colour", tone)
 		fill.set_shader_parameter("glow", 0.42 * lit + 0.2 * flare)
