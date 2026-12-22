@@ -80,6 +80,7 @@ var _gas_fill: ColorRect
 
 func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	super(p_host, p_anchor)
+	add_child(CartridgeTilt.new())  # this game is steered by tipping the cartridge
 	_best = int(GameState.get_flag(BEST_FLAG, 0))
 	_beans = ZorbSet.build(self)
 	_build_ball()
