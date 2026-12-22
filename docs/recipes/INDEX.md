@@ -19,6 +19,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | build or dress a 3D district, houses, props | `scene-builder-3d.md`, `lantern-market-3d.md`, `house-models.md`, `blockout.md` |
 | paint a screen, make Pip hide behind things | `painting-from-blockout.md`, `blockout-to-screen.md`, `screens-layering.md`, `/occlusion` |
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
+| flash, pair or tune the cartridge board | `cartridge.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
