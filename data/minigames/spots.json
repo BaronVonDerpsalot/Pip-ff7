@@ -17,7 +17,7 @@
 	},
 	"spots": [
 		{"id": "lily_duet", "minigame": "frog_duet", "screen": "m1_lilypad_pool_morning_01", "at": [921, 866], "creature": "frog", "skin": "croaksworth.png", "height_factor": 0.85, "lantern_market": [-11, 7]},
-		{"id": "mist_snake", "minigame": "mushroom_snake", "screen": "m1_light_in_mist_morning_01", "at": [939, 753], "creature": "firefly", "height_factor": 0.6, "lantern_market": [-4, 12]},
+		{"id": "mist_snake", "minigame": "mushroom_snake", "screen": "m1_light_in_mist_morning_01", "at": [939, 753], "creature": "snail", "height_factor": 0.6, "lantern_market": [-4, 12]},
 		{"id": "bandstand_band", "minigame": "band_awake", "screen": "h1_bandstand_day_01", "at": [842, 810], "creature": "frog", "skin": "spawnbury.png", "height_factor": 0.85, "lantern_market": [7, -12]},
 		{"id": "games_choir", "minigame": "tune_choir", "screen": "h1_festival_games_dusk_01", "at": [864, 785], "creature": "frog", "skin": "bulratha.png", "height_factor": 0.85, "lantern_market": [-6, -92]},
 		{"id": "jetty_skimming", "minigame": "stone_skimming", "screen": "h1_back_jetty_dusk_01", "at": [897, 728], "creature": "donkey", "height_factor": 0.9, "lantern_market": [397.0, -24.8], "square": "BG.f2", "host": "place", "lake": "lantern_lake"},

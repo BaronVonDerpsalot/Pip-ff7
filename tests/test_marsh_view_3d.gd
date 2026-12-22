@@ -132,3 +132,38 @@ func test_review_item_shows_it_for_now() -> void:
 	check(not ViewPrefs.marsh_3d(), "the next review item is still in 3D")
 	GameState.reset()
 	ViewPrefs.set_marsh_3d(true, false)
+
+
+## The dustbin at the pool's dead end (THE-279): he can get to it, Firefly speaks up once, it holds one map, once.
+func test_the_dead_ends_bin() -> void:
+	GameState.reset()
+	var ways: SmokeTest = (load("res://tests/test_ways_through.gd") as GDScript).new()
+	add_child(ways)
+	var pool := await _open(POOL)
+	var bin := pool.get_node_or_null("World/MarshBin") as MarshBin
+	check(bin != null, "no dustbin at the pool")
+	if bin == null:
+		return
+	var seen: Dictionary = ways.call("_reach", pool, (pool.get_node("Entries").get_child(0) as Node2D).position)
+	var spot := Vector2.INF
+	for c: Vector2i in seen:
+		pool.pip.position = Vector2(c * 4)
+		if bin._distance() < MarshBin.REACH * 0.8:
+			spot = Vector2(c * 4)
+			break
+	check(spot != Vector2.INF, "Pip can't get to the dustbin")
+	ways.queue_free()
+	pool.pip.position = spot
+	await frames(5)
+	check(not DialogueBox.is_open(get_tree()), "Firefly speaks before she has joined")
+	GameState.set_flag(FireflyFollower.FLAG)
+	await _mash_until(func() -> bool: return GameState.get_flag(MarshBin.SAID) and not bin._busy, 900)
+	check(GameState.get_flag(MarshBin.SAID), "Firefly had nothing to say about the dead end")
+	check(bin.in_reach(), "the dustbin can't be searched from beside it")
+	for i in 2:
+		bin.search()
+		await _mash_until(func() -> bool: return not bin._busy, 900)
+	check(GameState.item_count(MarshBin.ITEM) == 1, "%d maps in the bag" % GameState.item_count(MarshBin.ITEM))
+	pool.queue_free()
+	await frames(2)
+	GameState.reset()

@@ -19,11 +19,16 @@
 #   say mole_awake         play a conversation from lines/slice.txt (or: say <name> res://lines/<file>.txt)
 #   box top                put the box along the top (or bottom, or auto: away from whoever speaks)
 #   fart                   Pip farts
+#   fart player hint 12    wait for the player to (the line `hint` is the prompt); after 12 s he does it by himself
 #   wait 0.5               wait
 #   fade out 1 / fade in 1 to black and back
 #   flag lm_welcomed       set a story flag (GameState)
 #   quest ice_cream_rain   start a quest (QuestLog.start)
-#   prop tub 955,735 0.4   stand a prop there (Cutscene.PROPS: tub, footprint), 0.4 Pip heights tall; `prop tub gone` takes it away
+#   prop tub 955,735 0.4   stand a prop there (Cutscene.PROPS: tub, footprint, letter), 0.4 Pip heights tall; `prop tub gone` takes it away
+#   prop letter held Mole 0.3   the same, held out in somebody's paw
+#   prop tub pocket Pip    it shrinks away into their pocket (Pip reaches down for it)
+#   wipe 8                 Pip wipes his feet, 8 strokes
+#   view ahead / view behind   3D marsh only: cut to in front of Pip, looking back at who's after him, and back again
 #   firefly dim            Firefly's light sinks until Pip next farts (painted screens with her on)
 #   mark band_close        3D only: a named camera mark. Nothing happens in play; `--cutscene=<id> --shot=<dir>` saves the view there
 #   light dusk             3D only: change the sky and lamps (day, golden, dusk, night, murk)
@@ -89,25 +94,26 @@ camera follow 1.2
 
 == pr_squirrel_flight
 # The Prologue's last marsh screen (THE-214, scripts/prologue.gd): the post-runner squirrel charges on from below, Pip
-# runs for the gap in the reeds, and she gives up the chase. Wording is a draft for the user (THE-241).
-walk Squirrel 965,985 run &
+# runs for the gap in the reeds (seen from ahead of him in 3D, so she's in sight the whole way), and she gives up the
+# chase. The letter goes back in her satchel, so nobody looks for it here (LPR-06): he gets it in Wickwater.
+view ahead
+walk Squirrel 965,900 run &
 walk Pip 952,640 run
 face Pip Squirrel
-walk Squirrel 955,850 run
-camera Squirrel 0.7 &
-zoom 1.5 0.7
+walk Squirrel 955,800 run
+camera Squirrel 0.5 &
+zoom 1.7 0.5
+prop letter held Squirrel 0.2
 Squirrel [neutral, neutral]: Letter! For a... peach... on legs! Sign... for it...
 (She's bent double, wheezing, with one paw still holding out an envelope.)
-Squirrel [neutral, neutral]: No. Not running. Any more. Today.
-Squirrel [neutral, neutral]: I'll catch you... further up. I always do.
-camera follow 0.7
+Squirrel [neutral, neutral]: No. Not here. Nobody signs... in a bog. It'll get wet.
+prop letter pocket Squirrel
+(The envelope goes back in the satchel, and the satchel goes click.)
+Squirrel [neutral, neutral]: Wickwater. I'll find you... at Wickwater. I always do.
+view behind
+camera follow 0
 walk Squirrel 965,1130
 wait 0.4
-
-# --- Wickwater's three turns (THE-204 festival lights, the visitors arriving, THE-205 the murk push). Positions are
-# metres "x,z" in the Wickwater district, or a story npc's id. 3D-only steps: `light <name>` (day, golden, dusk, night,
-# murk), `wake <npc id>` (a swirl-eyed villager wakes, with their line) and `fart` (Pip lets one off, which wakes the
-# swirl-eyed villagers in range). Placeholder wording, brainstorm, until the Story Room marks it canon.
 
 == festival_lights
 # The festival at dusk (chapter wk_festival): the first time Pip reaches the Bandstand once the band is tuned and the Organ

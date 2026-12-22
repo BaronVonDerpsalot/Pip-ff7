@@ -82,3 +82,24 @@ Pip: Collect twelve and win absolutely nothing.
 (Rummage, rummage...)
 Pip: Even the rubber's gone.
 (Pip pockets a chewed pencil.)
+
+# --- the dustbin at the marsh pool's dead end (scripts/marsh_bin.gd), Prologue. Not one of the village's counted bins.
+
+== marsh_dead_end
+Firefly [neutral]: Oh, Pip. You always go to the places you're not supposed to.
+Pip [happy]: There might be something GOOD down here!
+Firefly [neutral]: What do you think this is? Some sort of Red Dead Redemption style game?
+Pip [surprised]: ...There's a BIN.
+Firefly [worried]: Of course there is.
+
+== marsh_bin
+(It's a dustbin. There is no house, no road, and nobody to empty it.)
+(Rummage, rummage, squelch.)
+Pip [surprised]: It's a MAP! A TREASURE map!
+(Reeds. A pool. A path that goes the wrong way. And a big red X.)
+Pip [happy]: I know this place! I'm really close! It's...
+Pip [neutral]: ...It's the bin.
+(Pip pockets a map to this bin.)
+
+== marsh_bin_again
+(Empty. X still marks the spot.)

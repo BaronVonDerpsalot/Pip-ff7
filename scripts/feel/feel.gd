@@ -139,14 +139,23 @@ func _process(delta: float) -> void:
 	_trauma = maxf(_trauma - SHAKE_DECAY * real, 0.0)
 
 
+## What the shake last added to the 2D camera, and what it left the camera at.
+var _on_camera := false
+var _put_zoom := 1.0
+var _put_offset := Vector2.ZERO
+var _left_zoom := Vector2.ONE
+var _left_offset := Vector2.ZERO
+
+
 func _apply_shake() -> void:
 	var viewport := get_viewport()
 	var camera := viewport.get_camera_2d()
 	if camera != _camera:
-		if is_instance_valid(_camera):
-			_camera.offset = Vector2.ZERO
-			_camera.zoom = Vector2.ONE
+		if is_instance_valid(_camera) and _on_camera:
+			_camera.offset -= _put_offset
+			_camera.zoom /= _put_zoom
 		_camera = camera
+		_on_camera = false
 	# Squared, so small shakes stay small and big ones kick.
 	var power := _trauma * _trauma
 	var reach := SHAKE_PIXELS * power
@@ -155,8 +164,21 @@ func _apply_shake() -> void:
 	# Zoomed in just enough that moving by `reach` never shows past the painting.
 	var cover := 1.0 + SHAKE_COVER * reach / maxf(view.y * 0.5, 1.0)
 	if camera:
-		camera.offset = wobble
-		camera.zoom = Vector2(cover, cover)
+		# On top of the zoom and offset a cutscene has given the camera, never in place of them: anything it has set
+		# since the last frame is its own, and what was left alone still has the last frame's shake to take off.
+		if _on_camera:
+			if camera.zoom.is_equal_approx(_left_zoom):
+				camera.zoom /= _put_zoom
+			if camera.offset.is_equal_approx(_left_offset):
+				camera.offset -= _put_offset
+		_on_camera = power > 0.0
+		if _on_camera:
+			_put_zoom = cover
+			_put_offset = wobble
+			camera.zoom *= cover
+			camera.offset += wobble
+			_left_zoom = camera.zoom
+			_left_offset = camera.offset
 		_moved_canvas = false
 		return
 	if power > 0.0:

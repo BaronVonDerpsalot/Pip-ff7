@@ -6,12 +6,12 @@
 # "Squirrels! Run!", then the overworld. The puddle is on the arrival painting, the first ground he treads there.
 # Extras, space-separated: give:<item> adds the item to the bag when the scene ends; after:woken:<npc> holds the
 # scene until that villager is awake; flight:<cutscene> plays that cutscene (lines/cutscenes.txt) after the lines,
-# with a post-runner squirrel standing by under World/Squirrel; stand:<prop>@<x,y>@<height> has a prop (Cutscene.PROPS,
+# with a post-runner squirrel under World/Squirrel, there from the scene's first line; stand:<prop>@<x,y>@<height> has a prop (Cutscene.PROPS,
 # height in Pip heights) waiting there from the moment the screen loads; hint:<lines id> shows that line as an on-screen
 # prompt after the scene until the frog drummer is woken.
 pr_first_land | m1_arrival_morning_01
 pr_first_puddle | m1_arrival_morning_01
-pr_first_tub | m1_sign_morning_01 | give:ice_cream_tub stand:tub@955,735@0.85
+pr_first_tub | m1_sign_morning_01 | give:ice_cream_tub stand:tub@712,742@0.85
 pr_fairy_and_frog | m1_lilypad_pool_morning_01 | hint:hint_fart
 pr_firefly_arrives | m1_lilypad_pool_morning_01 | after:woken:frog_drummer
 pr_spread_the_light | m1_lilypad_pool_morning_01
