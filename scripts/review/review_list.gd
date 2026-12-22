@@ -425,9 +425,9 @@ func _toggle() -> void:
 		return
 	if ScreenChanger.busy or OptionsMenu.is_open() or DebugMenu.is_showing():
 		return
-	if PauseMenu.is_open:
-		PauseMenu.close()
 	if item.is_empty():
+		if PauseMenu.is_open:
+			PauseMenu.close()
 		_open(Page.LIST)
 		return
 	_prompt_left = 0.0
@@ -437,6 +437,8 @@ func _toggle() -> void:
 		await RenderingServer.frame_post_draw  # the picture is of the game, without this list's own words
 		await RenderingServer.frame_post_draw
 		_shot = get_viewport().get_texture().get_image()
+	if PauseMenu.is_open:  # after the picture, or it shows the menu half faded out
+		PauseMenu.close()
 	if page == Page.CLOSED:
 		_open(Page.VERDICT)
 
