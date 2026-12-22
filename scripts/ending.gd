@@ -542,7 +542,7 @@ func _fill_roll() -> void:
 		elif line == "":
 			_roll.add_child(_gap(16))
 		else:
-			_roll.add_child(_roll_label(line, 40, CREAM))
+			_roll.add_child(_roll_label(line, 38, CREAM))
 
 
 func _roll_label(text: String, font_size: int, colour: Color) -> Label:
@@ -612,8 +612,8 @@ func _build() -> void:
 
 	_roll = VBoxContainer.new()
 	_roll.add_theme_constant_override("separation", 10)
-	_roll.position = Vector2(960, VIEW.y)
-	_roll.size = Vector2(840, 0)
+	_roll.position = Vector2(905, VIEW.y)
+	_roll.size = Vector2(960, 0)
 	_roll.visible = false
 	add_child(_roll)
 	_album = Control.new()
