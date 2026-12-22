@@ -11,6 +11,8 @@ extends Control
 ## The stage is drawn in a small SubViewport and shown through retro.gdshader, so "fewer bits" really is a smaller
 ## picture in fewer colours, not a filter on a sharp one.
 
+signal _never
+
 const LINES := "res://lines/fakeout.txt"
 const FART := preload("res://assets/pip/fart.wav")
 const SHADER := preload("res://scripts/fakeout/retro.gdshader")
@@ -213,10 +215,19 @@ func _pace() -> float:
 	return 20.0 if fast else 1.0
 
 
+## The next frame. If the scene has been left meanwhile (the debug menu can jump away mid-sequence), the sequence
+## stops here for good instead of running on outside the tree; it is freed with the scene.
+func _frame() -> void:
+	if is_inside_tree():
+		await get_tree().process_frame
+	if not is_inside_tree():
+		await _never
+
+
 func _wait(seconds: float) -> void:
 	var t := 0.0
 	while t < seconds and not _skipping:
-		await get_tree().process_frame
+		await _frame()
 		t += get_process_delta_time() * _pace()
 
 
@@ -224,7 +235,7 @@ func _fade(to: float, seconds: float) -> void:
 	var from := _veil.color.a
 	var t := 0.0
 	while t < seconds:
-		await get_tree().process_frame
+		await _frame()
 		t += get_process_delta_time() * _pace()
 		_veil.color.a = lerpf(from, to, floorf(clampf(t / seconds, 0.0, 1.0) * 5.0) / 5.0)  # in steps, like the hardware
 	_veil.color.a = to
@@ -259,7 +270,7 @@ func _say(id: String, on_line := Callable()) -> void:
 		_advance = false
 		var t := 0.0
 		while t < seconds and not _skipping and not _advance:
-			await get_tree().process_frame
+			await _frame()
 			t += get_process_delta_time() * _pace()
 			_caption.visible_ratio = clampf(t / (seconds * 0.9), 0.0, 1.0)
 		if _advance:
@@ -274,7 +285,7 @@ func _press_talk(auto: float) -> void:
 	_advance = false
 	var waited := 0.0
 	while not _advance and not _skipping:
-		await get_tree().process_frame
+		await _frame()
 		waited += get_process_delta_time() * _pace()
 		if autoplay and waited > auto:
 			break
@@ -295,11 +306,11 @@ func _run() -> void:
 	# thread: closing the scene or the game while it ran crashed or hung.
 	for level: String in FakeoutSet.LEVELS.LEVELS:
 		_set.build_level(level)
-		await get_tree().process_frame
+		await _frame()
 	var makers := FakeoutSound.makers()
 	for sound: String in makers:
 		_sounds[sound] = (makers[sound] as Callable).call()
-		await get_tree().process_frame
+		await _frame()
 	for part: Callable in [_recap, _title, _room1, _room2, _room3, _room4, _room5, _room6, _blow]:
 		if not _skipping:
 			await part.call()
@@ -488,7 +499,7 @@ func _walk_wrong(bad: Node3D, complaint: String, hint: String) -> void:
 	# He leans the other way with everything he has. It doesn't help.
 	while absf(_set.pip.position.x - x) > 0.15 and not _skipping:
 		var pushing := autoplay or _push().length() > 0.2
-		await get_tree().process_frame
+		await _frame()
 		var dt := get_process_delta_time() * _pace()
 		if pushing:
 			_set.pip.position.x = move_toward(_set.pip.position.x, x, WALK * dt)
@@ -511,7 +522,7 @@ func _first_push() -> Vector2:
 		var v := _push()
 		if v.length() > 0.2:
 			return v
-		await get_tree().process_frame
+		await _frame()
 		waited += get_process_delta_time() * _pace()
 		if autoplay and waited > 0.4:
 			break
@@ -521,7 +532,7 @@ func _first_push() -> Vector2:
 func _walk_to(x: float, pace: float) -> void:
 	var steps := 0.0
 	while absf(_set.pip.position.x - x) > 0.05 and not _skipping:
-		await get_tree().process_frame
+		await _frame()
 		var dt := get_process_delta_time() * _pace()
 		var way := signf(x - _set.pip.position.x)
 		_set.pip.position.x = move_toward(_set.pip.position.x, x, WALK * pace * dt)
@@ -539,7 +550,7 @@ func _go_through(d: Node3D, speed := WALK) -> void:
 	var from_z := _set.pip.position.z
 	var reach := maxf(absf(d.position.x - _set.pip.position.x), 0.5)
 	while _set.pip.position.z > d.position.z - 0.4 and not _skipping:
-		await get_tree().process_frame
+		await _frame()
 		var dt := get_process_delta_time() * _pace()
 		var gap := d.position.x - _set.pip.position.x
 		_set.pip.position.x = move_toward(_set.pip.position.x, d.position.x, speed * dt)
@@ -571,7 +582,7 @@ func _blow() -> void:
 	var puff := 0.0
 	var t := 0.0
 	while full < BLOW_STALL and not _skipping:
-		await get_tree().process_frame
+		await _frame()
 		var dt := get_process_delta_time() * _pace()
 		t += dt
 		var blowing := Input.is_action_pressed("talk") or autoplay
