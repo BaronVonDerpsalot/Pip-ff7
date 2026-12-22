@@ -354,6 +354,10 @@ func play_clip(clip: String, speed := 1.0, from := 0.0) -> void:
 	_anim.seek(from)
 
 
+func can_dance() -> bool:
+	return _skeleton != null and _skeleton.find_bone("LeftUpLeg") >= 0 and _skeleton.find_bone("LeftForeArm") >= 0
+
+
 ## Dances in time with the music (SharedClips.DANCES).
 func dance(which: int, beat: float, bpm: float) -> void:
 	var names := SharedClips.DANCES.keys()

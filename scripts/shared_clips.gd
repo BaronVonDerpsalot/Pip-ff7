@@ -31,12 +31,12 @@ static func dress(body: Node3D, anim: AnimationPlayer, pick := 0) -> String:
 	if walk != "":
 		anim.get_animation(walk).loop_mode = Animation.LOOP_LINEAR
 		anim.set_meta("walk_clip", walk)
-	if idle == "":
-		idle = ensure(body, anim, "idle" if pick % 2 == 0 else "idle_2")
+	if idle == "":   # mostly the quiet one: `idle` looks right round over its shoulder every four seconds
+		idle = ensure(body, anim, "idle" if pick % 5 == 0 else "idle_2")
 	if idle == "" and walk != "":
 		idle = _soften(body, anim, walk)
 	if idle == "":
-		return ""
+		idle = anim.get_animation_list()[0]
 	anim.get_animation(idle).loop_mode = Animation.LOOP_LINEAR
 	anim.set_meta("idle_clip", idle)
 	return idle
@@ -59,6 +59,8 @@ static func ensure(body: Node3D, anim: AnimationPlayer, clip: String) -> String:
 
 ## Standing still: breathing and shifting about. `clip` is another shared clip to stand with ("chat", "talk").
 static func stand(anim: AnimationPlayer, clip := "") -> void:
+	if anim.has_meta("dancing"):
+		return
 	var idle := String(anim.get_meta("idle_clip", ""))
 	if clip != "":
 		var other := ensure(anim.get_parent() as Node3D, anim, clip)
@@ -71,6 +73,8 @@ static func stand(anim: AnimationPlayer, clip := "") -> void:
 
 
 static func walk(anim: AnimationPlayer) -> void:
+	if anim.has_meta("dancing"):
+		return
 	var clip := String(anim.get_meta("walk_clip", ""))
 	if clip != "":
 		_play(anim, clip)
@@ -80,11 +84,11 @@ static func walk(anim: AnimationPlayer) -> void:
 
 ## Too far off to be seen moving: costs nothing.
 static func freeze(anim: AnimationPlayer) -> void:
-	if anim.is_playing():
+	if anim.is_playing() and not anim.has_meta("dancing"):
 		anim.pause()
 
 
-## Dances in time: the clip is stretched to a whole number of beats and joined where the music is. False when this body can't.
+## Dances in time, and goes on until `stop_dance` whatever else asks for a clip: the clip is stretched to a whole number of beats and joined where the music is. False when this body can't.
 static func dance(anim: AnimationPlayer, which: int, beat: float, bpm: float) -> bool:
 	var names := DANCES.keys()
 	var clip: String = names[which % names.size()]
@@ -95,7 +99,14 @@ static func dance(anim: AnimationPlayer, which: int, beat: float, bpm: float) ->
 	var beats: float = DANCES[clip]
 	anim.play(full, 0.4, length / (beats * 60.0 / bpm))
 	anim.seek(fposmod(beat, beats) / beats * length)
+	anim.set_meta("dancing", true)
 	return true
+
+
+static func stop_dance(anim: AnimationPlayer) -> void:
+	if anim.has_meta("dancing"):
+		anim.remove_meta("dancing")
+		stand(anim)
 
 
 static func _play(anim: AnimationPlayer, clip: String) -> void:

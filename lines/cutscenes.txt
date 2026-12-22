@@ -41,12 +41,14 @@
 #   music reed [beats]       the band: silent, murk, reed, string, chimes, band (all of it), or: music off 3
 #   track festival           a whole recorded track instead (private; without the file the band plays on)
 #   beat 4                   wait for the 4th beat from now, so a cut lands on the music
+#   ready                    wait (under a fade) for the streets round Pip to be built, before anything that needs lamps or a crowd
 #   lamps dark <point> / lamps catch 16     every lantern out, then back one by one over 16 beats
-#   cast <id> <creature>[:skin] <point> <yaw> [prop= act= y= h= swirl=1 lift=]   bring someone in; move, place, uncast, keep
+#   lamps some 3 4           only the nearest 3 of those still out, over 4 beats, as a player comes in
+#   cast <id> <creature>[:skin] <point> <yaw> [prop= plays=fiddle act= y= h= swirl=1 lift=]   bring someone in; move, place, uncast, keep
 #   march to 14              (under a cut) the first pair is 14 m along the path
-#   march 12 24 <x,z> <x,z> ...   12 swirl-eyed visitors along a path in 24 s
+#   march 12 24 <x,z> <x,z> ...   12 swirl-eyed visitors in little groups along a path in 24 s, mist in front
 #   spot <point> 2 [secs] [y= range=]   one warm light (a candle); festoon   the festival's strings go up on the bandstand
-#   dance on <point> / dance off   everyone near bobs in time
+#   dance on <point> / dance off   everyone near dances in time
 #   stomp <id> 4 [push=2.5]  they jump and land on 4 beats; the murk jolts back
 #   murk 0.8 17 5 / murk gone 3    how high it stands (0 to 1), how near its front is (metres), over 5 s
 #   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
@@ -123,13 +125,14 @@ box bottom
 fade out 0.8
 bars on 0
 light bluehour
+place Pip 264.4,-8.4 240
+ready
 festoon
 lamps dark 258.5,-12
-place Pip 264.4,-8.4 240
 cast maestro fennick 259.9,-7.4 200 h=1.1
-cast reed frog:croaksworth 258.6,-10.3 62 y=0.8
-cast fiddle frog:spawnbury 258.6,-12 60 y=0.8 h=1.05
-cast drum frog:bulratha 260.0,-12.8 55 y=0.8 h=1.15 prop=log_drum
+cast reed frog:croaksworth 258.6,-10.3 86 y=0.8 act=idle_2 plays=pipe
+cast fiddle frog:spawnbury 258.6,-12 84 y=0.8 h=1.05 act=idle_2 plays=fiddle
+cast drum frog:bulratha 260.0,-12.8 79 y=0.8 h=1.15 act=idle_2 plays=drum
 spot 260.6,-10.8 2.2 y=2.0 range=8
 music silent 0
 shot 258.4,-12 21 82 9 0 up=2.6 fov=42
@@ -141,22 +144,28 @@ Fennick: Ladies. Gentlemen. Frogs. Squirrels. Whatever the gentleman on the end 
 Fennick: From the top. And for the first time in history... in time.
 shot 258.6,-10.3 3.8 84 3 0 up=1.45 fov=38
 music reed 1
+lamps some 3 4 &
 shot 258.6,-10.3 3.1 74 3 4 up=1.45 fov=38 &
 beat 5
 shot 258.6,-12 3.6 52 3 0 up=1.5 fov=36
 music string 1
+lamps some 4 4 &
 shot 258.6,-12 3.0 62 3 4 up=1.5 fov=36 &
 beat 5
 shot 260,-12.8 3.8 40 1 0 up=1.45 fov=38
 music chimes 1
+lamps some 5 3 &
 shot 260,-12.8 2.8 50 1 3 up=1.45 fov=38 &
 beat 4
 music band 0
 dance on 258.5,-12
 shot 258.5,-12 10 62 5 0 up=2.2 fov=50
 lamps catch 18 &
-shot 259,-12 23 48 12 13 up=4 fov=56 &
-beat 17
+shot 259,-12 19 52 10 8 up=3.4 fov=56 &
+beat 9
+shot Pip 6 236 5 0 up=2.2 fov=58
+shot Pip 9 244 7 7 up=3 fov=58 &
+beat 8
 skylanterns 90 260,-10 19
 track festival
 uncast maestro
@@ -177,8 +186,8 @@ bars off 0.8 &
 camera follow 1.8
 
 == visitors_arrive
-# The festival's visitors arrive, swirl-eyed (chapter wk_visitors): two by two out of the lane from the marsh road, in step with
-# nothing anyone else can hear, straight past Mistle and through the dancing. She starts to flicker and asks for Pip's help.
+# The festival's visitors arrive, swirl-eyed (chapter wk_visitors): in ones, twos and threes out of the lane from the marsh road, purple
+# mist leading them, to a beat nobody else can hear, straight past Mistle and through the dancing. She starts to flicker and asks for Pip's help.
 box bottom
 bars on 0.6 &
 music string 2
@@ -193,12 +202,12 @@ wait 0.35
 glow mistle 0.8 0.15 1.4
 wait 0.25
 glow mistle 0 0.15 0.9
-march 22 60 -34,6.5 -56,10.5 -69,9.5 -74,2 -69,-12 -60,-36
+march 20 60 -34,6.5 -56,10.5 -69,9.5 -74,2 -69,-12 -60,-36
 march to 13
 shot -58,10.6 15 -100 4 0 up=1.0 fov=24
 shot -61,10.4 13 -96 3 9 up=1.0 fov=24 &
 wait 3.4
-(In off the marsh road comes a line of visitors in their best coats, two by two. They walk very straight.)
+(Purple mist comes in off the marsh road. Behind it, in ones and twos and threes, come the visitors, in their best coats.)
 march to 27.5
 shot -60,10.2 4.6 -66 4 0 up=1.0 fov=34
 shot -60,10.2 3.6 -50 3 7 up=1.0 fov=34 &
@@ -219,7 +228,6 @@ glow mistle 0.1 0.2 0.9
 say wk_mistle_visitors res://lines/wickwater.txt
 march off
 flag visitors_asked
-music off 4
 bars off 0.8 &
 camera follow 1.4
 

@@ -2,7 +2,8 @@
 	"title": "Festival lights",
 	"look": [
 		"Walk east to the bandstand and the scene starts.",
-		"The band comes in one by one and the lanterns catch on the beat. Does it give you a lump in the throat?"
+		"Each player now holds an instrument and plays it in time, and a few lights come on as each one joins in. On the drum the rest of the village follows, one after another.",
+		"Watch the crowd: three real dances instead of hops. Do the lights and the dancing give you a lump in the throat?"
 	],
 	"pr": 404,
 	"card": "THE-243",
@@ -18,5 +19,6 @@
 			242,
 			-10
 		]
-	}
+	},
+	"rev": 2
 }

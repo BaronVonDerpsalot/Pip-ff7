@@ -91,6 +91,8 @@ func _race_shots() -> void:
 
 # --- Cutscene capture (docs/recipes/cinematic-polish.md) ---------------------------------------------------------
 
+const VISITOR_IDS: Array[String] = ["visitor_1", "visitor_2", "visitor_3", "visitor_4", "visitor_5", "visitor_6", "visitor_7", "visitor_8", "visitor_9",
+		"second_drummer"]   ## the ten wake-ups of the visitors' chapter
 var _capture := false
 
 
@@ -1150,6 +1152,8 @@ func _people_probe() -> void:
 				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter",
 				"bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman"]:
 			continue  # the quests below talk to these, in order
+		if id.begins_with("visitor_"):
+			continue  # not there until they arrive: section 3f talks to them
 		var ok: bool = await _go_to_npc(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
 		if not ok:
@@ -1406,19 +1410,20 @@ func _people_probe() -> void:
 	_check(await _go_to_npc("mistle", where.get("mistle", "")), "visitors: reached Mistle")
 	_check(await _talk_through("mistle"), "visitors: Mistle's ask plays")
 	_check(QuestLog.is_active("wake_visitors"), "visitors: the quest started")
-	_check(VillagerTracker.total("Visitors") == 3 and VillagerTracker.woken_count("Visitors") == 0, "visitors: three swirl-eyed visitors on the tracker, none awake")
+	_check(VillagerTracker.total("Visitors") == 9 and VillagerTracker.woken_count("Visitors") == 0, "visitors: nine groups of swirl-eyed visitors on the tracker, none awake")
 	_check(Story3D.pick_talk(_story.npc_def("mistle"))[0].begins_with("wk_mistle_waiting"), "visitors: Mistle waits on them")
-	for vid: String in ["visitor_1", "visitor_2", "visitor_3", "second_drummer"]:
+	for vid: String in VISITOR_IDS:
 		var okv: bool = await _go_to_npc(vid, where.get(vid, ""))
 		_check(okv, "visitors: %s is built in %s" % [vid, where.get(vid, "")])
 		if not okv:
 			continue
+		_check(_free(Vector2(_pip.position.x, _pip.position.z)), "visitors: %s's talking spot is walkable ground, clear of blockers" % vid)
 		var vnode: Variant = null
 		for n: Dictionary in _active_npcs:
 			if n.get("story", "") == vid:
 				vnode = n.get("swirl_node")
 		_check(vnode != null and (vnode as KitCreature).swirl_eyes, "visitors: %s starts with swirl eyes" % vid)
-		_check(Story3D.pick_talk(_story.npc_def(vid))[0].begins_with("wk_visitor_stare"), "visitors: %s only stares before waking" % vid)
+		_check(Story3D.pick_talk(_story.npc_def(vid))[0].begins_with("wk_visitor"), "visitors: %s only stares before waking" % vid)
 		# a fart from a long way off wakes nobody
 		var near := _pip.position
 		_pip.position = near + Vector3(FART_RANGE + 6.0, 0, 0)
@@ -1428,10 +1433,17 @@ func _people_probe() -> void:
 		await get_tree().physics_frame
 		await _fart_through()
 		_check(GameState.get_npc_flag(vid, "woken") == true, "visitors: a fart beside %s wakes them" % vid)
-		_check(vnode != null and not (vnode as KitCreature).swirl_eyes, "visitors: %s's swirl eyes are gone" % vid)
-		_check(Story3D.pick_talk(_story.npc_def(vid))[0].begins_with("wk_visitor_woken"), "visitors: %s talks as an awake villager now" % vid)
-		if vid == "visitor_3":
-			_check(VillagerTracker.woken_count("Visitors") == 3 and QuestLog.is_step_done("wake_visitors", "wake"), "visitors: all three awake, the wake step is done")
+		var spirals := 0
+		var group := 0
+		for n: Dictionary in _active_npcs:
+			if n.get("story", "") == vid:
+				for kc: KitCreature in VisitorGroups.members(n):
+					group += 1
+					spirals += 1 if kc.swirl_eyes else 0
+		_check(group > 0 and spirals == 0, "visitors: the swirl eyes of everyone with %s are gone (%d of them)" % [vid, group])
+		_check(Story3D.pick_talk(_story.npc_def(vid))[0].ends_with("woken res://lines/wickwater.txt"), "visitors: %s talks as an awake villager now" % vid)
+		if vid == "visitor_9":
+			_check(VillagerTracker.woken_count("Visitors") == 9 and QuestLog.is_step_done("wake_visitors", "wake"), "visitors: all nine groups awake, the wake step is done")
 			_check(Story3D.pick_talk(_story.npc_def("mistle"))[0].begins_with("wk_mistle_waiting"), "visitors: Mistle still waits for the drummer")
 	_check(QuestLog.is_step_done("wake_visitors", "drummer") and not QuestLog.is_done("wake_visitors"), "visitors: the drummer is awake, not done until Mistle is told")
 	_check(await _go_to_npc("mistle", where.get("mistle", "")), "visitors: back to Mistle")
@@ -1444,7 +1456,7 @@ func _people_probe() -> void:
 	QuestLog.refresh(true)
 	_check(VillagerTracker.woken_count("Visitors") == 0, "visitors: reset puts them back to sleep")
 	GameState.from_dict(vsaved)
-	_check(VillagerTracker.woken_count("Visitors") == 3 and QuestLog.is_done("wake_visitors"), "visitors: the woken villagers and the quest survive save and load")
+	_check(VillagerTracker.woken_count("Visitors") == 9 and QuestLog.is_done("wake_visitors"), "visitors: the woken villagers and the quest survive save and load")
 	# 3g. Tiptoe past the Organ (THE-202): Pellicott hands over the pots, running and bumping in the courtyard fail the walk,
 	# the goal sets tiptoe_done, and she pays once
 	GameState.reset()
@@ -1714,7 +1726,7 @@ func _chain_probe() -> void:
 	await _go_to_npc("mistle", where["mistle"])
 	await _play_trigger(Vector2(-76, 14))
 	_check(QuestLog.is_active("wake_visitors"), "Mistle asks for help")
-	for id: String in ["visitor_1", "visitor_2", "visitor_3", "second_drummer"]:
+	for id: String in VISITOR_IDS:
 		await _go_to_npc(id, where[id])
 		await _fart_through()
 	await _chain_talk("mistle", where, "wk_mistle_thanks")

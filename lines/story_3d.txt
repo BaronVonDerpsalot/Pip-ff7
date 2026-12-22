@@ -367,29 +367,87 @@ when: flag:band_tuned
 to: bark_band_festival
 
 # --- The swirl-eyed villagers (THE-203). Roster for the tracker: == @villagers in lines/quests.txt. ---
+# The visitors stand about the Lantern Market in ones, twos and threes, one id a group (VisitorGroups): not there until they arrive.
 == npc visitor_1
-square: Steam Baths, Pool Yard
-name: A swirl-eyed visitor
+square: Lantern Market, Dumpling Quarter
+name: Swirl-eyed visitors
 hypnotised: true
-case: woken:visitor_1 | wk_visitor_woken res://lines/wickwater.txt
-talk: wk_visitor_stare res://lines/wickwater.txt
+here: flag:visitors_asked
+case: woken:visitor_1 | wk_visitors_woken res://lines/wickwater.txt
+talk: wk_visitors_stare res://lines/wickwater.txt
 wake: wk_visitor_1_wake res://lines/wickwater.txt
 
 == npc visitor_2
-square: Steam Baths, Steam Yard
-name: A swirl-eyed visitor
+square: Lantern Market, Dumpling Quarter
+name: Swirl-eyed visitors
 hypnotised: true
-case: woken:visitor_2 | wk_visitor_woken res://lines/wickwater.txt
-talk: wk_visitor_stare res://lines/wickwater.txt
+here: flag:visitors_asked
+case: woken:visitor_2 | wk_visitors_woken res://lines/wickwater.txt
+talk: wk_visitors_stare res://lines/wickwater.txt
 wake: wk_visitor_2_wake res://lines/wickwater.txt
 
 == npc visitor_3
-square: Steam Baths, the bath house
+square: Lantern Market, Dumpling Quarter
 name: A swirl-eyed visitor
 hypnotised: true
+here: flag:visitors_asked
 case: woken:visitor_3 | wk_visitor_woken res://lines/wickwater.txt
 talk: wk_visitor_stare res://lines/wickwater.txt
 wake: wk_visitor_3_wake res://lines/wickwater.txt
+
+== npc visitor_4
+square: Lantern Market, Awning Maze
+name: Swirl-eyed visitors
+hypnotised: true
+here: flag:visitors_asked
+case: woken:visitor_4 | wk_visitors_woken res://lines/wickwater.txt
+talk: wk_visitors_stare res://lines/wickwater.txt
+wake: wk_visitor_4_wake res://lines/wickwater.txt
+
+== npc visitor_5
+square: Lantern Market, Market Square
+name: Swirl-eyed visitors
+hypnotised: true
+here: flag:visitors_asked
+case: woken:visitor_5 | wk_visitors_woken res://lines/wickwater.txt
+talk: wk_visitors_stare res://lines/wickwater.txt
+wake: wk_visitor_5_wake res://lines/wickwater.txt
+
+== npc visitor_6
+square: Lantern Market, Market Square
+name: Swirl-eyed visitors
+hypnotised: true
+here: flag:visitors_asked
+case: woken:visitor_6 | wk_visitors_woken res://lines/wickwater.txt
+talk: wk_visitors_stare res://lines/wickwater.txt
+wake: wk_visitor_6_wake res://lines/wickwater.txt
+
+== npc visitor_7
+square: Lantern Market, Market Square
+name: Swirl-eyed visitors
+hypnotised: true
+here: flag:visitors_asked
+case: woken:visitor_7 | wk_visitors_woken res://lines/wickwater.txt
+talk: wk_visitors_stare res://lines/wickwater.txt
+wake: wk_visitor_7_wake res://lines/wickwater.txt
+
+== npc visitor_8
+square: Lantern Market, Lantern Row
+name: Swirl-eyed visitors
+hypnotised: true
+here: flag:visitors_asked
+case: woken:visitor_8 | wk_visitors_woken res://lines/wickwater.txt
+talk: wk_visitors_stare res://lines/wickwater.txt
+wake: wk_visitor_8_wake res://lines/wickwater.txt
+
+== npc visitor_9
+square: Lantern Market, Lantern Row
+name: A swirl-eyed visitor
+hypnotised: true
+here: flag:visitors_asked
+case: woken:visitor_9 | wk_visitor_woken res://lines/wickwater.txt
+talk: wk_visitor_stare res://lines/wickwater.txt
+wake: wk_visitor_9_wake res://lines/wickwater.txt
 
 == npc second_drummer
 square: Bandstand Green, Bandstand

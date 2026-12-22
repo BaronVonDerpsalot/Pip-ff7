@@ -823,7 +823,7 @@ func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Text
 	_creature_tint(body, skin, line / maxf(height, 0.3) * 1.0, tint, hue)
 	var anim := _find(body, "AnimationPlayer") as AnimationPlayer
 	if anim != null:
-		var pick := SharedClips.dress(body, anim, _rng.randi())
+		var pick := SharedClips.dress(body, anim, absi(hash(pos)))   # not _rng: that would move everyone placed after
 		if pick != "":
 			anim.play(pick)
 			anim.seek(_rng.randf() * anim.current_animation_length, true)

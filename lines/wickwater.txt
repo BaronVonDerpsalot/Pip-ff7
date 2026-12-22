@@ -34,11 +34,11 @@ Mistle [worried, scared]: And if you see me flickering, there's a swirly one nea
 == wk_mistle_visitors
 # THE-203: once the festival is on (chapter wk_visitors). Story Room: ph_h1q5_visitors, Mistle's version; brainstorm wording
 Mistle [worried, scared]: Pip. It's happening. I'm doing the thing again. On. Off. On.
-Mistle [worried, scared]: The visitors at the Steam Baths. Their eyes. They keep wandering into the dancing, and the music slips every time one does.
+Mistle [worried, scared]: The visitors. Their eyes. They're all over the market, in little clumps, with that purple mist round their ankles, and the music slips every time one goes by.
 Pip [happy]: I know a cure!
 Firefly: Gently, Pip.
 Mistle [happy, happy]: And there's a drummer on the Bandstand with the same eyes. The band needs him awake as much as it needs a skin.
-Mistle [neutral, neutral]: Stand near, then. Let one off. I'll flicker when you're close enough to matter.
+Mistle [neutral, neutral]: Look for the mist. Stand near, and let one off. I think the band comes back a bit with every one you wake.
 
 == wk_mistle_waiting
 Mistle [worried, scared]: Still some swirly ones about. I can feel it in my glow. On. Off. Don't point. Just fart.
@@ -56,13 +56,17 @@ Mistle [worried, scared]: The wall. Something's coming over the wall. Do you fee
 (A visitor in a good coat stands very still, swaying to a beat that isn't playing. Their eyes are two violet spirals.)
 Pip [worried]: Hello? Excuse me? ...They're really in there.
 
+== wk_visitors_stare
+(A little clump of visitors in good coats, swaying together to a beat that isn't playing. Purple mist hangs round their knees. Their eyes are spirals.)
+Pip [worried]: Hello? Excuse me? ...They're really in there.
+
 == wk_visitor_1_wake
-(The visitor's eyes unspiral. Blink. Blink. A small cough.)
+(The mist blows off them. Three pairs of eyes unspiral. Blink. Blink. A small cough.)
 Visitor: Oh! Oh dear. Was that me? Did I walk into the dancing? Again?
 Visitor: I came for the lights and the ice cream. I seem to have been staring at a wall for... was it a wall? I'm so sorry.
 
 == wk_visitor_2_wake
-(The squirrel visitor shakes themself like a wet dog. The spirals are gone.)
+(The squirrel shakes themself like a wet dog. The frog behind them gets all of it. The spirals are gone.)
 Visitor: Ahem. Hrm. I was dancing, wasn't I. Not very well. Someone was holding my tail.
 Visitor: Thank you. Whatever you did, it smelled of cabbage and relief.
 
@@ -72,6 +76,36 @@ Visitor: I had the strangest dream. A lot of drums. Then a wall. Then you.
 Pip [happy]: That was me! I'm the cure!
 Visitor: ...Not a dream, then. Pity.
 
+== wk_visitor_4_wake
+(The three of them come round in the middle of the awnings, holding hands. They let go at once.)
+Visitor: We are not together.
+Visitor: We came on the same boat.
+
+== wk_visitor_5_wake
+(The spirals drain away. All three look down at their feet, which are still going.)
+Visitor: Are those mine? They're very good. I've never been able to do that.
+Pip [happy]: Don't stop! You've got it!
+
+== wk_visitor_6_wake
+(Blink. Blink. Both of them breathe in, and wish they hadn't.)
+Visitor: Darling, was that you?
+Visitor: It was not. It was the small one with the ears.
+
+== wk_visitor_7_wake
+(The two squirrels wake up nose to nose.)
+Visitor: What time is it? We had a table booked.
+Firefly: It's the festival. You're only a little late.
+Visitor: Oh, good. We thought we'd missed the pudding.
+
+== wk_visitor_8_wake
+(The mist goes over the rooftops. Three visitors sit down, all at once.)
+Visitor: Who was humming? Somebody was humming. All the way along the marsh road.
+Pip [worried]: Not me. I was farting.
+
+== wk_visitor_9_wake
+(The frog's eyes come back one at a time.)
+Visitor: I was in a queue. There was nothing at the front of it. I was next.
+
 == wk_drummer_wake
 (The drummer's sticks stop. The beat that wasn't playing stops with them.)
 Drummer: ...Oh. Oh no. Did the beat go off? It's been in my head since the marsh road. Somebody was humming it.
@@ -80,6 +114,10 @@ Drummer: Right. Skin's on. Sticks are here. Tell Fennick I'm back, and that I wa
 == wk_visitor_woken
 (The visitor is awake now, dazed, and looking about for somebody to apologise to.)
 Visitor: Hello. I'm awake. I'm told it was you. Thank you. I'm going to stand over here and be awake very carefully.
+
+== wk_visitors_woken
+(They are awake now, and making up for it. One of them waves without stopping.)
+Visitor: That's the one! That's the one with the smell! Thank you! Come and dance!
 
 == wk_organ_stare
 (A villager stands at the water's edge with their back to the Organ, swaying, with spirals for eyes. Their toes are tapping the wrong beat.)

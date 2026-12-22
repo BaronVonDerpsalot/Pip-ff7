@@ -23,7 +23,7 @@
 			"tune": ["fennick_glissade"]
 		},
 		"wake_visitors": {
-			"wake": ["item:visitor_1", "item:visitor_2", "item:visitor_3"],
+			"wake": ["item:visitor_1", "item:visitor_2", "item:visitor_3", "item:visitor_4", "item:visitor_5", "item:visitor_6", "item:visitor_7", "item:visitor_8", "item:visitor_9"],
 			"drummer": ["item:second_drummer"],
 			"tell": ["mistle"]
 		},
