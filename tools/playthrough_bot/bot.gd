@@ -672,7 +672,8 @@ func _walk_to(goal: Vector2, near: float, limit := 600.0) -> bool:
 		var carrying: bool = not w._active_carry().is_empty()
 		if w._run == carrying:
 			await _press("run_toggle")
-		_stick((path[0] - here).normalized().rotated(w._cam_yaw))
+		var path_dir := (path[0] - here).normalized()
+		_stick(path_dir.rotated(w._cam_yaw))
 		await get_tree().physics_frame
 		var dt := 1.0 / 60.0
 		t += dt
@@ -686,13 +687,28 @@ func _walk_to(goal: Vector2, near: float, limit := 600.0) -> bool:
 				_note("stuck at (%.1f, %.1f) going to (%.0f, %.0f): %s" % [here.x, here.y, route[leg].x, route[leg].y, _around(here)])
 			if stuck > 5:
 				break
+			await _sidestep(path_dir)
 	_stick(Vector2.ZERO)
 	return false
+
+
+## Held up by something finer than the path grid: a step to whichever side is open, as a player would.
+func _sidestep(ahead: Vector2) -> void:
+	var w := _scene()
+	for side: Vector2 in [ahead.orthogonal(), -ahead.orthogonal(), -ahead]:
+		if w._free(_at() + side * 0.6, _at()):
+			_stick(side.rotated(w._cam_yaw))
+			await _wait(0.5)
+			return
 
 
 func _around(p: Vector2) -> String:
 	var w := _scene()
 	var out := "ground %s, cliff %s" % [w._walkable_ground(p), w._on_raised(p)]
+	var ways := ""
+	for d: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]:
+		ways += "1" if w._free(p + d * 0.1, p) else "0"
+	out += ", free N E S W %s, indoors %s, busy %s, stick %s" % [ways, w._interior_open, w._int_busy or w._story.busy, Input.get_vector("move_left", "move_right", "move_up", "move_down")]
 	for b: Dictionary in w._active_blockers:
 		var c: Vector2 = b["c"]
 		if p.distance_to(c) < (float(b["r"]) if b.has("r") else maxf(float(b["hx"]), float(b["hz"]))) + 1.0:
