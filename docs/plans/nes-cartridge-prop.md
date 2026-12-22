@@ -20,6 +20,13 @@ Recommendation: write firmware that sends the same single key or gamepad button 
 
 Safety net on the day: the hidden button, plus a plain keyboard key, both on the same action. Pair and test the cartridge on the real machine the day before.
 
+## Firmware requirement: surface every sensor
+The user (22 Dec): "When you do build, can you build with maximum potential in mind? Ie surface every sensor?" No build yet; he is still figuring it out.
+
+So the firmware, when it is written, sends everything the board can sense and not only the blow: accelerometer (all three axes), gyro (all three axes) and mic (level and blow detection to start with), plus whatever else the first sketch finds the board can report, such as battery voltage. The game then picks what it uses.
+
+**Open point to test:** a standard gamepad report may not carry all of this (too few analogue axes, or too coarse). Test what reaches Godot over Bluetooth. If it falls short, options include a custom Bluetooth service with a small helper on the laptop, alongside the plain gamepad so the blow still works with nothing extra installed.
+
 ## Blow detection on a PDM mic
 The board has a digital PDM microphone, read with the chip's PDM peripheral (about 16 kHz, mono). A blow is not sound in the usual sense. Air hitting the mic port makes loud, sustained, low-frequency rumble that speech, claps and music don't have. So:
 
