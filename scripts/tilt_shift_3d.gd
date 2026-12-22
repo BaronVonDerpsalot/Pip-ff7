@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Tilt-shift blur over a 3D scene (THE-267): sharp in a band round Pip, soft towards the top and bottom, so the town
 ## reads like a miniature. The same shader as the painted screens' trial (post_pass.gd, THE-45), which never reached 3D.
 ## A scene adds one with `TiltShift3D.attach(scene, camera)`; Quality.register does it for the districts.
-## Off switch: Options > Tilt-shift, or the debug menu's 3D look page (ViewPrefs). The Low graphics tier has none.
+## Off switch: Options > Tilt-shift, or the debug menu's Picture and frame rate page (ViewPrefs). The Low graphics tier has none.
 
 const GROUP := &"tilt_shift"
 ## Under the paper overlay (layer 5) and every HUD layer, so only the 3D picture is blurred.

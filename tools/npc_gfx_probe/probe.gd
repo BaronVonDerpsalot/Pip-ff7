@@ -1,6 +1,6 @@
 extends Node
 ## NPC graphics lever probe (needs a display: xvfb-run godot --path . res://tools/npc_gfx_probe/probe.tscn -- --scene=wickwater|lantern [--out=<dir>]).
-## For each lever the debug menu's NPC graphics page offers on this scene, renders an NPC close up before and after
+## For each lever the debug menu's Characters page offers on this scene, renders an NPC close up before and after
 ## moving the lever to a test value, and counts the pixels that changed. A lever that changes nothing fails. Prints
 ## PASS or FAIL per lever and the list of levers that work.
 
@@ -95,7 +95,7 @@ func _ready() -> void:
 	check(noise < 60, "%s: two renders with nothing changed agree (%d px differ)" % [which, noise])
 	if out != "":
 		base.save_png("%s/%s_base.png" % [out, which])
-	var rows := menu._build("NPC graphics")
+	var rows := menu._build("Characters")
 	var worked: Array[String] = []
 	var dead: Array[String] = []
 	for row: Dictionary in rows:

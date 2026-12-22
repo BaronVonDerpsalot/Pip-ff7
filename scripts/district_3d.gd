@@ -21,6 +21,8 @@ const RUN_SPEED := 3.0 * 1.15
 ## Pip's speed lives in the base script's `speed_scale`, which the debug menu's walk speed row edits; the 3D scenes
 ## start at 2.0 (the user asked for a quicker Pip, 19 Dec), so walking is the old running speed. Probes use 1.0.
 const START_SPEED_SCALE := 2.0
+## The follow camera's field of view; the debug menu's slider edits it.
+var cam_fov := 46.0
 ## How close Pip must stand to a minigame host to play it.
 const SPOT_RANGE := 3.2
 const LOAD_DIST := 110.0
@@ -828,7 +830,7 @@ func _add_blobs(holder: Node3D, o: Vector2) -> void:
 ## A raised, zero-detail layer of green pads where the grass grows (the user, 21 Dec: "grass jam on toast"). Knee-high at
 ## most, so Pip's feet (and at the tallest, knees) disappear behind it. One flat-shaded mesh per terrain tile (about 3k
 ## triangles, one draw call), drawn only near the camera, and nothing stands in it: it never slows Pip. Off in the debug
-## menu's 3D look page (`ViewPrefs.grass_jam`).
+## menu's Picture and frame rate page (`ViewPrefs.grass_jam`).
 const JAM_CELL := 3.0
 const JAM_SIDES := 6
 const JAM_RANGE := 46.0
@@ -3498,7 +3500,7 @@ func _process(delta: float) -> void:
 		unit = Vector3(sin(_cam_yaw) * cos(_cam_pitch_eff), sin(_cam_pitch_eff), cos(_cam_yaw) * cos(_cam_pitch_eff))
 		_cam_dist = lerpf(_cam_dist, dist, minf(1.0, delta * 8.0))
 		var offset := unit * _cam_dist
-		_cam.fov = 46.0
+		_cam.fov = cam_fov
 		var want := target + offset
 		_cam.position = _cam.position.lerp(want, minf(1.0, delta * 6.0)) if _cam.position.length() > 0.01 else want
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
