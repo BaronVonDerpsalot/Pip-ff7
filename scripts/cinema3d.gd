@@ -13,6 +13,7 @@ const GLOW := preload("res://scripts/kit_glow.gdshader")
 const POOL := preload("res://scripts/fairy_pool.gdshader")
 const WARM := Color("ffb868")
 const LAMP_REACH := 75.0      ## lamps further than this from the scene's middle are left alone
+const MURK_MUSIC := 45.0       ## and the murk's own track starts again when he comes back this near
 const MUSIC_REACH := 60.0     ## once a scene is over its music fades when Pip has gone this far from where it played
 const KEEP_REACH := 45.0      ## and people a scene left behind go when he is this far off and can't see them go
 ## The marsh finale's place: where the murk stands while the push is on (metres, the Organ's courtyard).
@@ -63,7 +64,8 @@ var _drink: Dictionary = {}
 var _glows := {}              # cast id -> halo material
 var _spot: OmniLight3D
 var _strung: Array[Node3D] = []
-var _music_home := Vector2.INF
+var _music_home := Vector2.INF   # where the music that is on belongs, INF when it isn't ours
+var _reach := MUSIC_REACH
 var _poll := 0.0
 var _sounds := {}
 var _players: Array[AudioStreamPlayer] = []
@@ -114,6 +116,9 @@ func run(verb: String, args: PackedStringArray) -> void:
 			await _light(plain)
 		"music":
 			_music(plain)
+		"track":
+			if not plain.is_empty():
+				play_own(plain[0])
 		"beat":
 			await _to_beat(_num(plain, 0, 1.0))
 		"lamps":
@@ -366,14 +371,39 @@ func _music(args: PackedStringArray) -> void:
 		return
 	var m := Music.ensure(self)
 	if args[0] == "off":
-		m.silence(_num(args, 1, 2.0))
-		_music_home = Vector2.INF
+		drop_music(_num(args, 1, 2.0))
 		return
-	var pip: Node3D = host.get("_pip")
-	_music_home = Vector2(pip.position.x, pip.position.z)
+	_take_music(MUSIC_REACH)
 	if m.track_path != TRACK:
 		m.play_track_once(TRACK, 0.4)
 	_set_mood(args[0], _num(args, 1, 1.0))
+
+
+## track <id>: a whole recorded track (screen_music.json) in place of the band's stems, crossfading. The recordings are private,
+## so when this one isn't on the machine nothing changes and this is false. `reach` is how far Pip can go before it stops.
+func play_own(id: String, reach := MUSIC_REACH) -> bool:
+	var path: String = ScreenMusic.data().get("tracks", {}).get(id, "")
+	if path == "" or not FileAccess.file_exists(path):
+		return false
+	_take_music(reach)
+	Music.ensure(self).play_track_once(path, 2.0)
+	return true
+
+
+## Gives the music back to the districts (DistrictMusic), if a scene or the race has it.
+func drop_music(fade := 2.0) -> void:
+	if _music_home == Vector2.INF:
+		return
+	_music_home = Vector2.INF
+	Music.ensure(self).silence(fade)
+	(host.get("district_music") as DistrictMusic).held = false
+
+
+func _take_music(reach: float) -> void:
+	var pip: Node3D = host.get("_pip")
+	_music_home = Vector2(pip.position.x, pip.position.z)
+	_reach = reach
+	(host.get("district_music") as DistrictMusic).held = true
 
 
 func _set_mood(mood: String, fade := 2.0) -> void:
@@ -864,6 +894,8 @@ func _keep_murk() -> void:
 		murk.go(0.8, want, 0.0)
 	elif absf(murk.lip - want) > 0.1 and (murk._tw == null or not murk._tw.is_running()):
 		murk.go(0.8 - awake * 0.08, want, 2.5)
+	if _music_home == Vector2.INF and Vector2(pip.position.x, pip.position.z).distance_to(MURK_AT) < MURK_MUSIC:
+		play_own("murk")   # a loaded save, or back from a walk
 	if _music_home != Vector2.INF:
 		_set_mood(["murk", "reed", "string", "chimes"][awake], 3.0)
 
@@ -1087,11 +1119,15 @@ func _fireworks(args: PackedStringArray, opt: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
 	var spread := float(opt.get("spread", "16"))
+	var recorded := Sfx.stream("fireworks") != null   # private: a real display, in place of the pops made here
+	if recorded:
+		Sfx.play(self, "fireworks", -8.0)
 	for i in int(args[0]):
 		await _to_beat(1.0)
 		var p := at + Vector3(rng.randf_range(-spread, spread), float(opt.get("up", "24")) + rng.randf_range(-4, 5), rng.randf_range(-spread, spread) * 0.5)
 		_burst(p, FairyLights.COLOURS[i % FairyLights.COLOURS.size()].lerp(Color.WHITE, 0.25))
-		_play("pop", -9.0)
+		if not recorded:
+			_play("pop", -9.0)
 
 
 func _burst(p: Vector3, c: Color) -> void:
@@ -1207,9 +1243,8 @@ func _process(delta: float) -> void:
 		_festoon()
 	var pip: Node3D = host.get("_pip")
 	var pp := Vector2(pip.position.x, pip.position.z)
-	if _music_home != Vector2.INF and pp.distance_to(_music_home) > MUSIC_REACH:
-		_music_home = Vector2.INF
-		Music.ensure(self).silence(4.0)
+	if _music_home != Vector2.INF and pp.distance_to(_music_home) > _reach:
+		drop_music(4.0)
 	for id: String in _keep.duplicate():
 		var at := cast_position(id)
 		if pp.distance_to(Vector2(at.x, at.z)) > KEEP_REACH:

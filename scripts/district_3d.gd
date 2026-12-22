@@ -3261,6 +3261,7 @@ var race_next := 0
 var race_fails := 0
 var _race_label: Label
 var _race_show: BarrowRace
+var _race_music := false   # the race has its own track on
 
 
 ## Called every physics step. Probes call it directly with made-up steps.
@@ -3286,6 +3287,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 			_race_show = BarrowRace.new()
 			add_child(_race_show)
 			_race_show.setup(self, blk)
+			_race_music = _story.cinema.play_own("race", INF)
 	if _story.busy:
 		return
 	race_left -= delta
@@ -3325,6 +3327,9 @@ func _end_race_show() -> void:
 	if _race_show != null:
 		_race_show.finish()
 		_race_show = null
+	if _race_music:
+		_race_music = false
+		_story.cinema.drop_music()
 
 
 func _update_race_label(show: bool, n_checks := 0) -> void:
@@ -3885,7 +3890,7 @@ func exit_is_open(m: Dictionary) -> bool:
 func _leave_region(m: Dictionary) -> void:
 	_leaving = true
 	_int_busy = true
-	var to := String(m["exit_to"])
+	var to := Release.or_ending(String(m["exit_to"]))
 	var tw := create_tween()
 	tw.tween_property(_int_fade, "color:a", 1.0, 0.4)
 	await tw.finished

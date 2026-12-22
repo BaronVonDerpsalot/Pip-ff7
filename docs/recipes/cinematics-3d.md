@@ -20,6 +20,10 @@ ffmpeg -framerate 1 -pattern_type glob -i '/tmp/s/*.jpg' -vf scale=384:-1,tile=5
 ```
 `--every` draws only the frames it saves. `--flags` and `--wake` set the story up, `--square=RR.f2` loads a place with no story npc. For a film with sound, drop `--every` and the Dummy audio, and add `--write-movie x.avi --fixed-fps 15` before the scene and `--pace=2.2` after `--play`, so the lines stay up long enough to read. The barrow race: `--shot=<dir> --race-shots`.
 
+## The recorded tracks (private)
+`track <id>` puts a whole recorded track from `screen_music.json` in place of the band's stems. Without the file the stems carry on, so a scene must work both ways. They start only where nobody has to be on the beat: `festival` once every lantern has caught, `murk` from the murk's arrival until the push (the toad stamps to the stems), `race` while the race clock runs. `fireworks.ogg` replaces the made-up pops. Files: `music.md`, "District music".
+While a scene or the race has the music, `DistrictMusic.held` is true. `drop_music()` hands it back: Pip 60 m away, `music off`, or the race over.
+
 ## The barrow race
 `scripts/barrow_race.gd` draws it (rivals, gates, chevrons); `race_tick` in `district_3d.gd` still keeps the clock and decides. The way round is `route:` in the `== race` block, with a `|` at each checkpoint. Rivals' paces are at the top of the script: they speed up when Pip is ahead and ease off when he is behind, so it stays a race.
 
