@@ -57,6 +57,7 @@ const STREET_CROWD := ["crowd_h1_market_hagglers", "crowd_h1_froglets", "bark_fe
 ## A raised square stands on a mesa this much wider than its walkable disc; a raised street on a causeway this much
 ## wider each side than the street.
 const Terrain := preload("res://scripts/district_terrain.gd")
+const DistrictGate := preload("res://scripts/district_gate.gd")
 const MESA_PAD := 26.0
 const CAUSEWAY_PAD := 10.0
 ## Fairy light strings hang from this high on the lamp posts, above the bunting.
@@ -464,6 +465,8 @@ func _build_terraces(cl: Dictionary) -> void:
 ## The flat top of a climb ends where its slab does: past it the land is the terrain's again. (It used to count as high all
 ## the way to the region's edge, so trees, plants and Pip stood 12 m up on nothing: THE-239.)
 const CLIMB_PLATEAU := 40.0
+const KERB_WIDE := 0.6    # the stone lip round a pond (THE-285)
+const KERB_HIGH := 0.5
 
 
 func _climb_y(cl: Dictionary, x: float, z: float) -> float:
@@ -2166,14 +2169,69 @@ func _pick_house(r: int) -> String:
 func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit := false, sq_id := "") -> void:
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y)) + HOUSE_YAW_OFFSET
+	# on a bank the house stands on footings: lifted off the uphill side so it isn't buried, walled in below on the downhill side
+	var ground := _ground_under(p, yaw, width)
+	var lift := clampf(ground.y - DUG_IN, 0.0, LIFT_MAX)
+	if ground.y - lift > DUG_IN + 0.3:
+		_tree(p, int(absf(p.x) + absf(p.y)), 6.0)   # half in a cliff: no house could stand here
+		return
 	if kit:
-		_kit_house(p, yaw, width)
+		_kit_house(p, yaw, width, lift)
 	else:
-		_piece(path, Vector3(p.x, 0, p.y), yaw, width, 0.0, _look["house_tint"], 0.04)
+		_piece(path, Vector3(p.x, lift, p.y), yaw, width, 0.0, _look["house_tint"], 0.04)
+		if path == STILT:
+			_undercroft(p, yaw, width, lift)
 		if SHOP_WINDOWS.has(path) and sq_id != "":
-			_shopkeeper(path, p, yaw, width, d.normalized(), sq_id)
-	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": 0.0})
+			_shopkeeper(path, p, yaw, width, d.normalized(), sq_id, lift)
+	_footing(p, yaw, width * (FOOT.get(path, Vector2(0.94, 0.94)) if not kit else Vector2(0.94, 0.94)), lift, ground.x)
+	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": 0.0, "house": width, "face": yaw, "lift": lift})
 	_dressing_count += 1
+
+
+const STILT := H + "stilt.glb"
+
+
+## The stilt house's floor is over a metre up on thin legs, which reads as a house hanging in the air wherever there's no
+## water under it (THE-285): a stone room between the legs, a little inside them. Sizes are shares of the house's width.
+func _undercroft(p: Vector2, yaw: float, width: float, lift: float) -> void:
+	_box(Vector3(0.55, 0.17, 0.62) * width, _mat(1, Color("a39c8c"), Color("857e70")), Vector3(p.x, lift, p.y), yaw, null, false)
+
+
+const FOOTING := 0.94    # how much of the house's width has to have ground under it
+## Each model's outline at the ground, as shares of its width (across, deep), a little generous.
+const FOOT := {
+	H + "single.glb": Vector2(0.88, 0.74), H + "shop.glb": Vector2(0.90, 0.98), H + "inn.glb": Vector2(0.94, 1.02), STILT: Vector2(0.64, 0.74),
+	TT + "house_a.glb": Vector2(0.92, 0.88), TT + "house_b.glb": Vector2(0.76, 0.88), TT + "shop.glb": Vector2(1.0, 0.80),
+}
+const DUG_IN := 0.9      # metres the uphill side may sink into a bank before the house is lifted
+const LIFT_MAX := 0.9
+
+
+## Stone footings under a house whose ground falls away, down into the lowest ground under it, so no side of it hangs in
+## the air (THE-285). A house on the level gets none. `low` is that ground, from the ground at p.
+func _footing(p: Vector2, yaw: float, size: Vector2, lift: float, low: float) -> void:
+	if lift - low < 0.06:
+		return
+	var deep := lift - low + 0.25
+	var foot := _box(Vector3(size.x, deep, size.y), _mat(1, Color("a39c8c"), Color("857e70")), Vector3(p.x, lift - deep + 0.03, p.y), yaw, null, false)
+	foot.add_to_group(&"footing")
+
+
+## The lowest (x) and highest (y) ground drawn under a house of this width, from the ground at its middle.
+func _ground_under(p: Vector2, yaw: float, width: float) -> Vector2:
+	var base := _ground_y(p.x, p.y)
+	var out := Vector2.ZERO
+	for ix in 5:
+		for iz in 5:
+			var y := _drawn_y(p + (Vector2(ix - 2, iz - 2) * 0.25 * width * FOOTING).rotated(-deg_to_rad(yaw))) - base
+			out = Vector2(minf(out.x, y), maxf(out.y, y))
+	return out
+
+
+## The ground you see at p: the drawn land, or the climb, mesa or causeway standing over it.
+func _drawn_y(p: Vector2) -> float:
+	var top := _ground_y(p.x, p.y)
+	return top if top > _terrain.height(p) + 0.01 else _terrain.drawn(p)
 
 
 ## Shop models with a wide window and a painted room behind it: where the keeper stands in the window, in the model's own
@@ -2188,11 +2246,11 @@ var _shop_n := 0
 
 ## A keeper behind the shop window. Registered like a stallholder (a "stall" index of 100 and up, a spot in front), so
 ## the villagers' lines (NpcRoutines `queue`) form at shops as they do at stalls.
-func _shopkeeper(path: String, p: Vector2, yaw: float, width: float, out: Vector2, sq_id: String) -> void:
+func _shopkeeper(path: String, p: Vector2, yaw: float, width: float, out: Vector2, sq_id: String, lift := 0.0) -> void:
 	var k: Array = SHOP_WINDOWS[path]
 	var sc := width / 6.5
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
-	var pos := Vector3(p.x, 0, p.y) + rot * Vector3(k[0] * sc, k[1] * sc, k[2] * sc)
+	var pos := Vector3(p.x, lift, p.y) + rot * Vector3(k[0] * sc, k[1] * sc, k[2] * sc)
 	var keeper := _frog(pos, yaw, k[3] * sc, 1 + _shop_n)
 	# the front: just outside the house's blocker box (an axis-aligned square), so a queue stands on open ground
 	var t := (width / 2.0 + 0.7) / maxf(absf(out.x), absf(out.y)) + 0.9
@@ -2240,7 +2298,7 @@ func _in_free_district(p: Vector2) -> bool:
 ## A filler house of the free kit (kit_house.gd) in the toon fill, with one ink line. Same footprint as the Meshy house
 ## it replaces (`width`), the door side toward `yaw`'s front. The shape and palette come from where it stands, so
 ## the street varies but the same spot always gets the same house.
-func _kit_house(p: Vector2, yaw: float, width: float) -> void:
+func _kit_house(p: Vector2, yaw: float, width: float, lift := 0.0) -> void:
 	var sd := int(absf(p.x * 13.0 + p.y * 7.0))
 	var cx := clampi(roundi((width - 1.4) / 2.0), 2, 4)
 	var cz := 3 if sd % 3 != 0 else 2
@@ -2260,7 +2318,7 @@ func _kit_house(p: Vector2, yaw: float, width: float) -> void:
 		_add_hull(mi, 0.04)
 		_kit_templates[key] = mi
 	var holder := Node3D.new()
-	holder.position = Vector3(p.x, 0, p.y)
+	holder.position = Vector3(p.x, lift, p.y)
 	holder.rotation_degrees.y = yaw
 	add_child(holder)
 	holder.add_child((_kit_templates[key] as MeshInstance3D).duplicate())
@@ -2710,9 +2768,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			var rr := float(it.get("r", 3.0))
 			var w := _cyl(rr * 2.0, 0.08, _mat(6, Color("5ea8cf"), Color("a7dbf0")), pos + Vector3(0, 0.02, 0), null, false, 32)
 			w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var rim := _cyl(rr * 2.0 + 0.8, 0.05, _mat(0, Color("8f8a7a")), pos, null, false, 32)
-			rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_blockers.append({"c": p, "r": rr})
+			var lip := _shape(DistrictGate.kerb(rr, KERB_WIDE, KERB_HIGH), _mat(0, Color("a8a294")), pos, 0.0, null, true, 0.03)
+			lip.name = "PondLip"
+			_blockers.append({"c": p, "r": rr + KERB_WIDE})
 		"shape":
 			var n1 := get_child_count()
 			var b1 := _blockers.size()
@@ -3049,7 +3107,8 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		var g: Vector2 = st["gate"]
 		var gname: String = def["gate"]
 		var to: String = st.get("exit_to", "")
-		steps.append(func() -> void: _gate(g, dir, gname, to, String(st.get("exit_needs", "")), String(st.get("exit_shut", ""))))
+		steps.append(func() -> void: _gate(g, dir, gname, to, String(st.get("exit_needs", "")), String(st.get("exit_shut", "")),
+				String(st.get("district", "")) if to == "" else String(layout.get("region", "")).capitalize()))
 	# A signpost at each end of a street that crosses into another district, naming where it leads (THE-233).
 	var link: Dictionary = world_map.link_for_street(String(st.get("id", ""))) if world_map != null else {}
 	if not link.is_empty() and len_ > SIGN_OFFSET * 3.0:
@@ -3057,18 +3116,31 @@ func _street_theme(steps: Array[Callable], def: Dictionary, dir: Vector2, perp: 
 		var at_b := a + dir * (len_ - SIGN_OFFSET)
 		var name_a := String(link["at_a"])
 		var name_b := String(link["at_b"])
-		steps.append(func() -> void: _gate_sign(at_a, dir, name_a))
-		steps.append(func() -> void: _gate_sign(at_b, dir, name_b))
+		if not _gate_near(at_a):
+			steps.append(func() -> void: _gate_sign(at_a, dir, name_a))
+		if not _gate_near(at_b):
+			steps.append(func() -> void: _gate_sign(at_b, dir, name_b))
 
 
-func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "", needs := "", shut := "") -> void:
+## A gate says where it leads itself: no signpost within sight of one.
+func _gate_near(p: Vector2) -> bool:
+	for st: Dictionary in streets:
+		if st.has("gate") and (st["gate"] as Vector2).distance_to(p) < 14.0:
+			return true
+	return false
+
+
+func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "", needs := "", shut := "", home := "") -> void:
 	var perp := Vector2(-dir.y, dir.x)
+	var half := street_half - 0.8
 	for s in [-1.0, 1.0]:
-		var q: Vector2 = p + perp * s * (street_half - 0.8)
-		_box(Vector3(0.7, 5.5, 0.7), _mat(0, Color("a02a22")), Vector3(q.x, 0, q.y), 0.0)
-		_blockers.append({"c": q, "r": 0.8})
-	var beam := _box(Vector3(street_half * 2.0 + 0.6, 0.6, 0.7), _mat(0, Color("a02a22")), Vector3(p.x, 5.0, p.y), rad_to_deg(atan2(-perp.y, perp.x)))
-	beam.name = "GateBeam"
+		_blockers.append({"c": p + perp * s * half, "r": 0.9})
+	# "South gate: Organ Courtyard (Back Lane)" reads "Organ Courtyard" on the board
+	var gate := DistrictGate.arch(self, half, label.get_slice(": ", label.get_slice_count(": ") - 1).get_slice(" (", 0), home)
+	gate.name = "Gate"
+	gate.position = Vector3(p.x, 0, p.y)
+	gate.rotation.y = atan2(dir.x, dir.y)
+	add_child(gate)
 	if exit_to != "":
 		# the way out of the region: the road stops here; Talk to leave
 		var bar_at := p + dir * 2.2
@@ -3077,7 +3149,8 @@ func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "", needs := "", 
 		_chunk_marker_list[-1]["exit_needs"] = needs   # shut until these checks pass; Talk plays `exit_shut` till then
 		_chunk_marker_list[-1]["exit_shut"] = shut
 	else:
-		_marker(label, Vector3(p.x, 0, p.y), "door")
+		# nothing to press here, so no ring on the road (a violet one read as a door, THE-285): the board says where it leads
+		_chunk_marker_list.append({"text": label, "pos": Vector3(p.x, 0, p.y), "kind": "gate", "interior": "", "exit_to": ""})
 
 
 ## A signpost on the edge of a street, a board that names the district ahead, readable from both ways along the road.
@@ -3088,28 +3161,13 @@ const SIGN_OFFSET := 5.5
 func _gate_sign(p: Vector2, dir: Vector2, text: String) -> void:
 	var perp := Vector2(-dir.y, dir.x)
 	var q := p + perp * (street_half - 2.6)   # clear of the lamps, which stand near the kerb
-	var yaw := rad_to_deg(atan2(-perp.y, perp.x))
 	for e: float in [-1.0, 1.0]:   # a post at each end of the board, so none stands in front of the words
-		var post := q + perp * e * 1.9
-		_box(Vector3(0.24, 2.9, 0.24), _mat(7, Color("6b4a2c")), Vector3(post.x, 0, post.y), yaw)
-		_blockers.append({"c": post, "r": 0.4})
-	var board := _box(Vector3(4.2, 1.15, 0.16), _mat(0, Color("ead3a0")), Vector3(q.x, 1.9, q.y), yaw)
+		_blockers.append({"c": q + perp * e * 1.95, "r": 0.4})
+	var board := DistrictGate.signpost(self, text)
 	board.name = "GateSign"
-	for side: float in [1.0, -1.0]:
-		var l := Label3D.new()
-		l.text = text
-		l.font_size = 64
-		l.pixel_size = 0.0050
-		l.width = 760.0
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.modulate = Color("3a2412")
-		l.outline_size = 0
-		l.shaded = false
-		l.double_sided = false
-		l.position = Vector3(0, 0, 0.11 * side)
-		l.rotation_degrees.y = 0.0 if side > 0.0 else 180.0
-		l.visibility_range_end = 70.0
-		board.add_child(l)
+	board.position = Vector3(q.x, 0, q.y)
+	board.rotation.y = atan2(dir.x, dir.y)
+	add_child(board)
 
 
 func _awning_maze(c: Vector2, r: float, seed_: int) -> void:

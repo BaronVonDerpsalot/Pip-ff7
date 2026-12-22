@@ -14,7 +14,7 @@
 				{"t": "bin", "at": [9.9, -18.5], "yaw": 28},
 				{"t": "bin", "at": [15.1, -14.6], "yaw": 46},
 				{"t": "fountain"},
-				{"t": "creature", "path": "ox/ox_live.glb", "at": [9.4, 12.0], "yaw": 250, "h": 1.5, "block": 1.0},
+				{"t": "creature", "path": "ox/ox_live.glb", "at": [9.4, 12.0], "yaw": 250, "h": 1.5, "block": 0.7},
 				{"t": "piece", "path": "wheelbarrow/wheelbarrow_live.glb", "at": [-8.5, -3.0], "yaw": 60, "w": 1.3, "hull": 0.025},
 				{"t": "door", "text": "Sweet shop door", "at": [-17, 13], "interior": "h1_hut_interior_day_01", "yaw": 30},
 				{"t": "door", "text": "Storeroom door", "at": [17, 15], "interior": "r23_d_shed_interior_day_01", "yaw": -30},

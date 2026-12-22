@@ -504,6 +504,9 @@ def finish_districts(world):
             rng = Rng(sq["id"])
             square_defaults(sq, "plaza" if is_c and scene.get("kind") == "plaza" else scene.get("kind", "lane"), is_c, 0, sq["id"],
                             world.hand.get("crowds", {}).get(dname))
+            for k in ("stroll_min", "stroll_edge"):  # a pool in the middle: villagers keep outside it, with room to pass
+                if k in extra:
+                    sq[k] = float(extra[k])
             if "crowd" in extra:
                 sq["crowd"] = list(extra["crowd"])  # a scene with its own voices (the ring-toss stall, the washing lane)
             stalls, used, skipped = dress_square(world, sq, scene, rng, exits, extra, door_hosts.get(sq["id"], []), dname)
