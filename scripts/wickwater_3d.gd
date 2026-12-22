@@ -520,7 +520,7 @@ func _region_probe() -> void:
 	for sp: Dictionary in _active_spots:
 		if _reach(g, Vector2(sp["pos"].x, sp["pos"].z), SPOT_RANGE - 0.4).x == 0:
 			bad_sp.append(String(sp["game"]))
-	_check(_active_spots.size() == 12 and bad_sp.is_empty(), "all 12 minigame hosts are built and reachable (%d; unreachable: %s)" % [_active_spots.size(), ", ".join(bad_sp)])
+	_check(_active_spots.size() == 13 and bad_sp.is_empty(), "all 13 minigame hosts are built and reachable (%d; unreachable: %s)" % [_active_spots.size(), ", ".join(bad_sp)])
 	# heights: the Committee Hall stands on the hill the Stair Alley climbs
 	var ch: Dictionary = squares.get("CH.c", {})
 	if not ch.is_empty():

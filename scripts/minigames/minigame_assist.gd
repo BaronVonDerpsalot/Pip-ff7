@@ -21,6 +21,7 @@ const EASY := {
 	"res://scripts/minigames/fart_flight.gd": {"gap": 1.3, "min_gap": 1.3, "scroll_speed": 0.8,
 			"max_scroll_speed": 0.8, "gravity": 0.85, "lift": 0.92},
 	"res://scripts/minigames/stone_skimming_3d.gd": {"power_speed": 0.6, "angle_speed": 0.6},
+	"res://scripts/minigames/zorbing.gd": {"drag": 1.5, "bend_pull": 0.65},
 }
 ## The node meta holding a game's own numbers, so easy mode can be turned off again.
 const OWN := &"assist_own"
