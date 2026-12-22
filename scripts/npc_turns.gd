@@ -133,7 +133,9 @@ func _run(r: Dictionary, delta: float) -> bool:
 	var to: Vector2 = path[r["i"]]
 	# Pip coming up from in front (he cut a corner) is no reason to stand and wait
 	var waits := (to - at).dot(pip - at) < 0.0
-	var speed := RUN_SPEED * (clampf(inverse_lerp(LEAD_FAR, LEAD_NEAR, ahead), 0.0, 1.0) if waits else 0.6)
+	var speed := RUN_SPEED * (clampf(inverse_lerp(LEAD_FAR, LEAD_NEAR, ahead), 0.0, 1.0) if waits or ahead < LEAD_NEAR else 0.6)
+	if ahead < LEAD_NEAR * 0.6:   # no time to go round things with Pip on her heels
+		r["through"] = maxf(float(r["through"]), 0.4)
 	var anim: AnimationPlayer = r["anim"]
 	if anim != null:
 		anim.speed_scale = speed / STRIDE
@@ -150,7 +152,7 @@ func _run(r: Dictionary, delta: float) -> bool:
 
 
 ## The next spot on the way to `to`, round anything that stands in the way. After a second of getting nowhere she goes
-## straight on through, since a runner stuck behind a barrel is worse than one who clips it.
+## straight on through, since a runner stuck behind a barrel is worse than one who clips it. At once when Pip is close.
 func _step(r: Dictionary, at: Vector2, to: Vector2, far: float, delta: float) -> Vector2:
 	r["through"] = float(r["through"]) - delta
 	var straight := at.move_toward(to, far)
