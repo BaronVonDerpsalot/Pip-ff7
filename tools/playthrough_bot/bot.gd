@@ -5,7 +5,7 @@ extends Node
 ##
 ## Flags after `--`: --bot (required: lets the 3D district autosave into the bot's own folder), --from=marsh (skip the fakeout; stops at
 ## Wickwater's gate, as --from=prologue does), --from=wickwater (skip the Prologue), --route=road|direct (follow the streets, or head straight for each goal), --chapter=<id> (start at a story
-## chapter from a save an earlier run left), --side (the side quests as well), --until=<chapter>.
+## chapter from a save an earlier run left), --side (Wickwater's side quests as well: ice cream, bunting, treaty), --until=<chapter>.
 ## --nasty: Wickwater played badly on purpose. Random buttons and the menu in the middle of every talk and cutscene, and the
 ## newest save loaded at odd moments, as if she quit and came back. A step lost to a load is simply done again.
 
@@ -449,8 +449,6 @@ func _wickwater() -> void:
 			_check(ok, "%s %s%s" % [step[0], step[1], "" if ok or String(step[2]) == "" else ": %s isn't so" % step[2]])
 			if _scene() == null or _scene().scene_file_path != WICKWATER:
 				break
-	if _has("--side"):
-		return
 	_check(await _wait_scene("res://scenes/end_card.tscn", 20.0), "the far road ends on the end card")
 	await _wait(25.0)
 	await _press("talk")
@@ -474,6 +472,19 @@ func _plan() -> Dictionary:
 				["fart", "organ_3", "woken:organ_3"], ["go", Vector2(0, 190), "flag:wickwater_done"]],
 		"wk_road": [["leave", Vector2(320, 375.5), ""]],
 	}
+	if _has("--side"):
+		out["wk_tutorial"] = _side_steps() + (out["wk_tutorial"] as Array)
+	return out
+
+
+## The side quests anyone can do as soon as Wickwater opens. Nutley is asked before the others, as each of them only then answers.
+func _side_steps() -> Array:
+	var out := [["talk", "market_stallholders", "quest:ice_cream_rain"], ["talk", "mr_teeterlow", "flag:bunting_asked"]]
+	for i in range(1, 7):
+		out.append(["talk", "bunting_%d" % i, "flag:bunting_found:%d" % i])
+	out.append_array([["talk", "mr_teeterlow", "quest:teeterlow_bunting"], ["talk", "bramwell_nutley", "flag:treaty_asked"],
+			["talk", "ondine_twitch", "flag:treaty_twitch"], ["talk", "treaty_stone", "flag:treaty_seen"],
+			["talk", "hazel_pellicott", "flag:treaty_pellicott"], ["talk", "bramwell_nutley", "quest:treaty"]])
 	return out
 
 
@@ -560,7 +571,9 @@ func _walk_to_npc(id: String, near: float, exactly: bool) -> bool:
 			await _wait(2.0)
 			continue
 		var goal := Vector2(stand.x, stand.z) if tries < 3 else Vector2(pos.x, pos.z)
-		var ok := await _walk_to(goal, 1.2 if tries < 3 else 2.2, 25.0 if tries > 1 else 600.0)
+		# Someone else standing nearer gets the Talk, so each go ends closer to the one he wants.
+		var stop: float = 1.2 if tries < 3 else [2.2, 1.6, 1.0, 0.6][mini(tries - 3, 3)]
+		var ok := await _walk_to(goal, stop, 25.0 if tries > 1 else 600.0)
 		if _scene() != w:
 			return false
 		pos = w.npc_position(id)
