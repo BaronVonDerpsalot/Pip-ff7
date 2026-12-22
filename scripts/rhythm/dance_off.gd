@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 		return
 	var b := clock.beat_now()
 	_troupe.step(b)
-	var late := BeatClock.GOOD / clock.seconds_per_beat()
+	var late := BeatClock.good_window() / clock.seconds_per_beat()
 	for n: Array in _notes:
 		if n[2] == "" and b > n[0] + late:
 			n[2] = "miss"
@@ -140,7 +140,7 @@ func _press(lane: int) -> void:
 			if e < best_err:
 				best_err = e
 				best = n
-	if best.is_empty() or best_err * clock.seconds_per_beat() > BeatClock.GOOD * 1.8:
+	if best.is_empty() or best_err * clock.seconds_per_beat() > BeatClock.good_window() * 1.8:
 		return  # a stray press: no note near, no penalty
 	var j := clock.judge(best[0])
 	best[2] = "hit" if j[0] != "miss" else "miss"
