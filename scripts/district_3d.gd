@@ -21,6 +21,8 @@ const RUN_SPEED := 3.0 * 1.15
 ## Pip's speed lives in the base script's `speed_scale`, which the debug menu's walk speed row edits; the 3D scenes
 ## start at 2.0 (the user asked for a quicker Pip, 19 Dec), so walking is the old running speed. Probes use 1.0.
 const START_SPEED_SCALE := 2.0
+## The follow camera's field of view; the debug menu's slider edits it.
+var cam_fov := 46.0
 ## How close Pip must stand to a minigame host to play it.
 const SPOT_RANGE := 3.2
 const LOAD_DIST := 110.0
@@ -28,6 +30,10 @@ const UNLOAD_DIST := 145.0
 var load_dist := LOAD_DIST
 var unload_dist := UNLOAD_DIST
 const SLICE_MS := 3.5
+## Building time a frame: SLICE_MS while playing, longer while the screen is covered (FirstSight).
+var slice_ms := SLICE_MS
+## Where squares load round, when that isn't Pip (FirstSight's flight over the roofs); INF is Pip.
+var stream_at := Vector2.INF
 ## Far tier (the frame rate fix): buildings and landmarks always draw to the streaming radius, so none pops in; only
 ## ink lines (FAR_INK_M) stop drawing with distance, and on the Low and Medium graphics tiers small things under
 ## SMALL_M do too (Quality.prop_distance). `--no-fartier` keeps all.
@@ -222,6 +228,7 @@ func _ready() -> void:
 	_apply_light(_light_name)
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
+	FirstSight.begin(self, back.is_empty())
 	_run_flags(args)
 
 
@@ -828,7 +835,7 @@ func _add_blobs(holder: Node3D, o: Vector2) -> void:
 ## A raised, zero-detail layer of green pads where the grass grows (the user, 21 Dec: "grass jam on toast"). Knee-high at
 ## most, so Pip's feet (and at the tallest, knees) disappear behind it. One flat-shaded mesh per terrain tile (about 3k
 ## triangles, one draw call), drawn only near the camera, and nothing stands in it: it never slows Pip. Off in the debug
-## menu's 3D look page (`ViewPrefs.grass_jam`).
+## menu's Picture and frame rate page (`ViewPrefs.grass_jam`).
 const JAM_CELL := 3.0
 const JAM_SIDES := 6
 const JAM_RANGE := 46.0
@@ -1187,7 +1194,9 @@ func _build_hud() -> void:
 		add_child(_map_hud)
 		_map_hud.setup(_pip, layout)   # the minimap, and O or Start for the full map (THE-233)
 	_label = Label.new()
-	_label.position = Vector2(20, 12)
+	_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)   # clear of the debug overlay's own lines at the top left
+	_label.position = Vector2(20, -44)
+	_label.visible = false
 	_label.add_theme_font_size_override("font_size", 20)
 	_label.add_theme_color_override("font_color", Color.WHITE)
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -1367,24 +1376,22 @@ var _stream_last := Vector2(INF, INF)
 func _update_stream(force := false) -> void:
 	if stream_frozen:
 		return
-	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var pp := Vector2(_pip.position.x, _pip.position.z) if stream_at == Vector2.INF else stream_at
 	# Load and unload only change when Pip has moved: standing still, or between steps, this did 2 ms of work for nothing (21 Dec)
 	if not force and _queue.is_empty() and pp.distance_to(_stream_last) < 2.0:
 		return
 	_stream_last = pp
-	var sm := Quality.stream_mul()
 	for def in _defs():
 		var id: String = def["id"]
 		var d := _def_dist(def, pp)
 		var ch: Dictionary = _chunks.get(id, {})
 		var st: String = ch.get("state", "none")
-		# meadow cells (trees, rocks) are cheap and only matter near Pip: they load closer than houses do
-		var kmul := 0.5 if def["kind"] == "meadow" else 1.0
-		if st == "none" and d < load_dist * sm * kmul:
+		var load_r := stream_radius(def)
+		if st == "none" and d < load_r:
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > unload_dist * sm * kmul:
+		elif (st == "ready") and d > load_r * unload_dist / load_dist:
 			_unload(id)
 	if _queue.size() > 1:
 		var dist := {}
@@ -1393,6 +1400,12 @@ func _update_stream(force := false) -> void:
 		_queue.sort_custom(func(a: String, b: String) -> bool: return dist[a] < dist[b])
 	if not _building and not _queue.is_empty():
 		_build_next.call_deferred()
+
+
+## How near a chunk must be to load, in metres. Meadow cells (trees, rocks) are cheap and only matter near Pip: they load
+## closer than houses do.
+func stream_radius(def: Dictionary) -> float:
+	return load_dist * Quality.stream_mul() * (0.5 if def["kind"] == "meadow" else 1.0)
 
 
 ## The graphics tier can change while playing (debug menu): dress the built chunks for the new prop distance.
@@ -1521,7 +1534,7 @@ func _build_next() -> void:
 		_steps_done += 1
 		var now := Time.get_ticks_usec()
 		var sl := (now - slice_start) / 1000.0
-		if sl > SLICE_MS:
+		if sl > slice_ms:
 			_fx_max_slice_ms = maxf(_fx_max_slice_ms, sl)
 			await get_tree().process_frame
 			if not is_inside_tree():
@@ -2906,7 +2919,7 @@ func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "", needs := "", 
 		# the way out of the region: the road stops here; Talk to leave
 		var bar_at := p + dir * 2.2
 		_box(Vector3(street_half * 2.0, 1.0, 0.4), _mat(7, Color("8a6240")), Vector3(bar_at.x, 0, bar_at.y), rad_to_deg(atan2(-perp.y, perp.x)))
-		_marker(label + ("  (Talk: leave)" if needs == "" else ""), Vector3(p.x, 0, p.y), "exit", "", exit_to)
+		_marker(label, Vector3(p.x, 0, p.y), "exit", "", exit_to)
 		_chunk_marker_list[-1]["exit_needs"] = needs   # shut until these checks pass; Talk plays `exit_shut` till then
 		_chunk_marker_list[-1]["exit_shut"] = shut
 	else:
@@ -3526,7 +3539,7 @@ func _process(delta: float) -> void:
 		unit = Vector3(sin(_cam_yaw) * cos(_cam_pitch_eff), sin(_cam_pitch_eff), cos(_cam_yaw) * cos(_cam_pitch_eff))
 		_cam_dist = lerpf(_cam_dist, dist, minf(1.0, delta * 8.0))
 		var offset := unit * _cam_dist
-		_cam.fov = 46.0
+		_cam.fov = cam_fov
 		var want := target + offset
 		_cam.position = _cam.position.lerp(want, minf(1.0, delta * 6.0)) if _cam.position.length() > 0.01 else want
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
@@ -3733,31 +3746,37 @@ func _in_house(p: Vector2) -> bool:
 
 
 func _update_hud() -> void:
+	var pp := Vector2(_pip.position.x, _pip.position.z)
+	_label.visible = DebugMenu.show_fps and _shot_dir == ""   # the makers' line: only with the debug menu's "FPS and info" on (THE-247)
+	if _label.visible:
+		_update_dev_line(pp)
+	var near := ""
+	for m: Dictionary in _active_markers:
+		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
+			continue
+		if m["interior"] != "":
+			near = String(m["text"]) + "  (Talk: go in)"
+		elif String(m.get("exit_to", "")) != "":
+			near = String(m["text"]) + "  (Talk: leave)"
+	var sn := _story_npc_near()
+	if sn != "" and not _story.busy:
+		near = "%s  (Talk)" % _story.npc_def(sn).get("name", sn)
+	_hint_label.text = near if not _story.busy else ""
+	_hint_label.visible = _shot_dir == ""
+
+
+## The makers' line at the top left: where Pip is, how much of the world is built, the frame rate and the debug keys.
+func _update_dev_line(pp: Vector2) -> void:
 	var ready_n := 0
 	for id: String in _chunks:
 		if _chunks[id]["state"] == "ready":
 			ready_n += 1
 	var where := ""
-	var pp := Vector2(_pip.position.x, _pip.position.z)
 	for def in _defs():
 		if _def_dist(def, pp) < 0.0:
 			where = String(def["name"])
 			break
 	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Ctrl+Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
-	_label.visible = _shot_dir == ""
-	var near := ""
-	for m: Dictionary in _active_markers:
-		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 7.0:
-			near = String(m["text"])
-			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
-				near += "  (Talk: go in)"
-			elif String(m.get("exit_to", "")) != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
-				near += "  (press Talk)"
-	var sn := _story_npc_near()
-	if sn != "" and not _story.busy:
-		near = "%s  (Talk)" % _story.npc_def(sn).get("name", sn)
-	_hint_label.text = near
-	_hint_label.visible = _shot_dir == ""
 
 
 ## The story NPC within Talk range of Pip, or "".
@@ -3899,7 +3918,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cam_yaw = wrapf(_cam_yaw - mm.relative.x * 0.006, -PI, PI)
 		_cam_pitch = clampf(_cam_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
 	# Ctrl, not Shift (ui_focus_prev): Shift is run and Tab the pause menu, so running into the menu changed the hour
-	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_TAB and event.ctrl_pressed:
+	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_TAB and event.ctrl_pressed \
+			and DebugMenu.enabled():
 		get_viewport().set_input_as_handled()
 		var names := LIGHTS.keys()
 		_apply_light(names[(names.find(_light_name) + 1) % names.size()])

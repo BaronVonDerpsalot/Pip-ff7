@@ -116,7 +116,7 @@
 				"bark_festival_squirrel"
 			],
 			"quest_stalls": {
-				"0": "Ice cream counter (quest: ice_cream_rain, count the tub)"
+				"0": "Ice cream counter"
 			},
 			"story_stalls": {
 				"0": "market_stallholders"
@@ -407,7 +407,7 @@
 				{
 					"t": "marker",
 					"kind": "quest",
-					"text": "Mistle's lamp post (npc: Mistle)",
+					"text": "Mistle's lamp post",
 					"at": [
 						-6,
 						9
@@ -6544,7 +6544,7 @@
 				264.0
 			],
 			"yb": 0.0,
-			"gate_name": "Road to the overworld (the way Pip came)",
+			"gate_name": "The road back to the marsh",
 			"exit_to": "res://scenes/prologue_overworld.tscn",
 			"exit": "main",
 			"ya": 0.0
