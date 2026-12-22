@@ -134,7 +134,7 @@ func _build() -> void:
 			stone.height = part[1]
 			_part(self, stone, at + Vector3(0, 0.12 + float(part[1]) * 0.5, 0), part[2])
 	# Moonlight on the bank, that goes with him, and a colder one on the Organ.
-	_brighten_pip(1.7)
+	_brighten_pip(2.3)
 	_moon = _lamp(Color(0.8, 0.88, 1.0), 5.0, 9.0)
 	var organ_light := _lamp(Color(0.62, 0.75, 1.0), 6.0, 16.0)
 	organ_light.position = Vector3(-3.0, 8.0, 8.0)
