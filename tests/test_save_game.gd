@@ -62,6 +62,23 @@ func test_round_trip() -> void:
 	await frames(2)
 
 
+func test_a_detour_keeps_his_place() -> void:
+	# THE-239: the credits, opened from the Options menu, came back to where the place begins.
+	var screen := (load(SCREEN) as PackedScene).instantiate() as Screen
+	add_child(screen)
+	await frames(3)
+	screen.pip.arrive_at(Vector2(900, 800), Vector2.LEFT)
+	SaveGame.hold_place(screen)
+	screen.queue_free()
+	await frames(2)
+	var back := (load(SCREEN) as PackedScene).instantiate() as Screen
+	add_child(back)
+	await frames(3)
+	check(back.pip.position.distance_to(Vector2(900, 800)) < 1.0, "Pip came back at %s" % back.pip.position)
+	back.queue_free()
+	await frames(2)
+
+
 func test_formats() -> void:
 	check(SaveGame.place_name("res://scenes/screens/marsh_wide.tscn") == "Marsh Wide", "place name")
 	check(SaveGame.format_time(754.0) == "12:34", "short time")

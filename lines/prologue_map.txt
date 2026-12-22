@@ -11,7 +11,7 @@
 # prompt after the scene until the frog drummer is woken.
 pr_first_land | m1_arrival_morning_01
 pr_first_puddle | m1_arrival_morning_01
-pr_first_tub | m1_sign_morning_01 | give:ice_cream_tub stand:tub@955,735@0.5
+pr_first_tub | m1_sign_morning_01 | give:ice_cream_tub stand:tub@955,735@0.85
 pr_fairy_and_frog | m1_lilypad_pool_morning_01 | hint:hint_fart
 pr_firefly_arrives | m1_lilypad_pool_morning_01 | after:woken:frog_drummer
 pr_spread_the_light | m1_lilypad_pool_morning_01
