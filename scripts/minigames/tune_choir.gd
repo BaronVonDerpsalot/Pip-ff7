@@ -33,7 +33,7 @@ func _init() -> void:
 	_best_flag = "tune_choir_best"
 	toot_reach = 3.0
 	blast_reach = 3.0
-	gas_refill = 5.2
+	gas_refill = 5.7
 
 
 func _cast() -> Array[Dictionary]:

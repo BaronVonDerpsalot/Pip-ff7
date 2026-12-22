@@ -134,6 +134,7 @@ func _build() -> void:
 			stone.height = part[1]
 			_part(self, stone, at + Vector3(0, 0.12 + float(part[1]) * 0.5, 0), part[2])
 	# Moonlight on the bank, that goes with him, and a colder one on the Organ.
+	_brighten_pip(1.7)
 	_moon = _lamp(Color(0.8, 0.88, 1.0), 5.0, 9.0)
 	var organ_light := _lamp(Color(0.62, 0.75, 1.0), 6.0, 16.0)
 	organ_light.position = Vector3(-3.0, 8.0, 8.0)
@@ -147,6 +148,22 @@ func _build() -> void:
 	clock.start()
 	_look = lerpf(PATH_FROM, PATH_TO, 0.0) * 0.45
 	_say("Tiptoe past the Bog Organ!")
+
+
+## Pip's paint takes no light from a lamp, so at night he is brightened by hand, and put back on the way out.
+func _brighten_pip(by: float) -> void:
+	if place_pip == null or not is_instance_valid(pip):
+		return
+	for mi: MeshInstance3D in pip.find_children("*", "MeshInstance3D", true, false):
+		for k in mi.mesh.get_surface_count():
+			var mat := mi.get_surface_override_material(k) as ShaderMaterial
+			if mat != null:
+				mat.set_shader_parameter("tex_bright", by)
+
+
+func exit() -> Dictionary:
+	_brighten_pip(1.0)
+	return super()
 
 
 func _lamp(colour: Color, energy: float, reach: float) -> OmniLight3D:
