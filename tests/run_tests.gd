@@ -61,6 +61,11 @@ func _ready() -> void:
 			test.failures.clear()
 			await test.call(method)
 			await get_tree().process_frame
+			# In the game a dialogue box goes with its scene; here the scene is this runner, so one a test's screen opened
+			# would stay up and eat the next test's presses.
+			for box in get_tree().get_nodes_in_group(&"dialogue_box"):
+				box.queue_free()
+			await get_tree().process_frame
 			var logged := catcher.take()
 			var problems: Array[String] = test.failures.duplicate()
 			for e: String in logged[0]:
