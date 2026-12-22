@@ -1,11 +1,12 @@
 # Recipe: the headbutting dev log (credits gag)
 
-`tools/devlog_credits/devlog_credits.tscn` (THE-179) is a rough version. The creator beats his head on a wall in time to the
-music, once for each real mistake, while real counts fill up beside him. "Let's make the whole thing 3D" takes his head off. Pip
-dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 30.
+`scenes/devlog_credits.tscn` (THE-179; scripts in `scripts/devlog/`, data and music in `assets/devlog/`) is a rough version. The
+creator beats his head on a wall in time to the music, once for each real mistake, while real counts fill up beside him. "Let's
+make the whole thing 3D" takes his head off. Pip dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then
+stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 30.
 
-**It is in no build and nothing opens it.** Every export preset leaves out `tools/*`, so it lives there until the user says it
-goes in the game. The Christmas ending is a different thing: `ending.md`.
+**It opens from the title's Extras** (`extras.md`), where Esc or B skips it. The scripts that make its music and count its
+stats are still in `tools/devlog_credits/`. The Christmas ending is a different thing: `ending.md`.
 
 ## Watch it
 - In the editor: open the scene, F6. On the command line, add `-- --track=kawaii` (or `denpa`, `chiptune`) to pick the music.
@@ -30,7 +31,7 @@ goes in the game. The Christmas ending is a different thing: `ending.md`.
   dropkick is his idle pose thrown sideways, and his wink is the blink from his idle on one eye. Four-legged villagers glide.
 - `art`: hats sit at a guessed height, so they float or sink on some villagers.
 - `feel`: hits, cameras and caption lengths need the user's eye. It was judged from the cloud, never on the PC.
-- `ui`: no skip and no pad control.
+- `ui`: it skips, but can't pause.
 - `data`: the two `NOTED` stats are typed in by hand.
 
 ## Gotchas

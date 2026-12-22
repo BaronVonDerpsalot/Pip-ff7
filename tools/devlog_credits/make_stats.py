@@ -37,7 +37,7 @@ def main() -> None:
         raise SystemExit("This clone is shallow, so the history would be short. See the top of this file.")
     log = [line.split("|", 2) for line in git("log", "origin/main", "--date=format:%Y-%m-%d|%H", "--format=%cd|%s").splitlines()]
     decisions = re.findall(r"^- (2026-\d\d-\d\d)", (ROOT / "docs/DECISIONS.md").read_text(), re.M)
-    files = [f for f in git("ls-files").splitlines() if not f.startswith("tools/devlog_credits/")]
+    files = [f for f in git("ls-files").splitlines() if not f.startswith(("tools/devlog_credits/", "scripts/devlog/", "assets/devlog/"))]
 
     def read(suffixes: tuple, start: str = "") -> str:
         return "\n".join((ROOT / f).read_text(errors="ignore") for f in files if f.endswith(suffixes) and f.startswith(start))
@@ -60,7 +60,7 @@ def main() -> None:
     for s in stats:
         s.setdefault("value", s["days"][-1][1] if "days" in s else 0)
         print(f"{s['value']:>9,}  {s['label']}  ({s['source']})")
-    (Path(__file__).parent / "stats.json").write_text(json.dumps({"first_day": log[-1][0], "stats": stats}) + "\n")
+    (ROOT / "assets/devlog/stats.json").write_text(json.dumps({"first_day": log[-1][0], "stats": stats}) + "\n")
 
 
 if __name__ == "__main__":

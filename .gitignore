@@ -12,5 +12,14 @@ addons/ziva_agent/
 # Private music (ripped tracks, MIDI transcriptions and stems made from them): never committed, see docs/recipes/music.md
 /local_music/
 
+# The private film in Extras (docs/recipes/extras.md): never committed, and kept beside the .exe, not in the game.
+/private/
+christine.ogv
+christine.mp4
+christine.mov
+christine.mkv
+christine.webm
+christine_qr.*
+
 # Stamped into each gift build (tools/build/update.py, docs/recipes/updates.md).
 update_base.json

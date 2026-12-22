@@ -16,7 +16,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BASE = ["tools/*", "docs/*", "tests/*", "scratch/*", "assets/screens/market_test/*", "scenes/creature_lineup.tscn",
+BASE = ["tools/*", "docs/*", "tests/*", "scratch/*", "private/*", "*christine.ogv", "*christine_qr.*", "assets/screens/market_test/*", "scenes/creature_lineup.tscn",
         "scenes/market_crowd_test.tscn", "scripts/creature_lineup.gd", "scripts/market_crowd_test.gd",
         "scenes/screens/index.tscn"]
 REGION_PREFIXES = {
@@ -39,11 +39,11 @@ KEEP_ART = [
 ]
 # The battles aren't in the Christmas game, and neither are these foes, trial looks and unused creatures.
 DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", "general_dark", "grunt_green",
-                  "grunt_pale", "grunt_purple", "hargreaves", "lodgemoor", "murk_blob", "murk_brute", "murk_wraith",
-                  "murk_wraith_choir", "mushroom_king", "shellingham", "squirrel_cel_a", "stilt_licker", "the_clog",
+                  "grunt_pale", "grunt_purple", "murk_blob", "murk_brute", "murk_wraith",
+                  "murk_wraith_choir", "squirrel_cel_a", "the_clog",
                   "warden_club", "warden_whip", "warrior_shroom", "warrior_shroom_cel"]
 DROP_PROPS = ["acorn_trinket", "clipboard", "club", "cold_store_key", "factory_lever",
-              "factory_valve", "ice_lolly", "king_staff", "mega_lolly", "murk_pot", "reed_clump", "sword", "twig",
+              "factory_valve", "ice_lolly", "king_staff", "murk_pot", "reed_clump", "sword", "twig",
               "whip"]
 # Test and trial scenes that would open with pieces missing (the debug menu lists whatever scenes are in the build).
 DROP_SCENES = ["scenes/combat/*", "scenes/creature_*", "scenes/market_crowd_*", "scenes/npc_*_test.tscn",

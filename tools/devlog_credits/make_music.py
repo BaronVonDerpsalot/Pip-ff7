@@ -16,7 +16,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 SR = 44100
-OUT = Path(__file__).parent / "audio"
+OUT = Path(__file__).resolve().parents[2] / "assets/devlog/audio"
 RNG = np.random.default_rng(179)
 MORE_BARS = 16  # 0, 16 or 32: extra drop, at about 2 bars a mistake
 FIRST_BAR, DROP_BAR, END_BAR = 4, 36, 52 + MORE_BARS  # headbutts from, head off at, dropkick at
@@ -350,7 +350,7 @@ def make_sfx() -> None:
 
 
 if __name__ == "__main__":
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     make_sfx()
     for track in sys.argv[1:] or TRACKS:
         make_track(track)
