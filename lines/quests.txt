@@ -95,7 +95,7 @@ from: fennick_glissade
 area: Bandstand Green
 starts: flag:band_asked
 about: The road lamps keep time with the music, and there isn't any. Fennick Glissade's band can't play tonight: the pipes need a reed, the fiddle a string and the drum a skin. Without them it's not a band, it's a queue.
-step find | flag:band_parts:3 | Find a reed in the Reed Shallows, a string in the squirrel nest and a skin on the drying frames.
+step find | flag:band_parts:3 | Find a skin on the drying frames, a reed by Lantern Lake and a string in the squirrel nest.
 step tune | flag:band_tuned | Take them to Fennick at the Bandstand, and tune up.
 done: The band is in tune for the first time in history. Hour two is possible.
 
@@ -154,8 +154,8 @@ area: Bandstand Green
 starts: ch:wk_arrive
 about: The post-runner who chased Pip across the marsh is on the Bandstand Green, with a letter for a peach on legs. It might say where to go next. She is quite sure she'll never stop for him.
 step bandstand | flag:runner_1_tagged | Catch the post-runner on the Bandstand Green.
-step reeds | flag:runner_2_tagged | Follow her to Washing Lane, in Reed Row.
-step garden | flag:runner_caught | Corner her in the Treaty Garden, by the Stone.
+step bend | flag:runner_2_tagged | Follow her down the road to Race Bend.
+step washing | flag:runner_caught | Corner her among the washing in Washing Lane, in Reed Row.
 done: The letter is Owl's. The only way out of the marsh is down through the Lowmere, something has settled there, and Pip is not to go alone.
 
 == road_down
