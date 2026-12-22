@@ -5,6 +5,18 @@ the right stick) on the pad. Picking a row jumps to the place with the story set
 V / R3 again takes the verdict (good, needs work and why, skip). Code: `scripts/review/review_list.gd`. Not in
 Christine's copy.
 
+## Open it (the user)
+On the PC, double-click **Review** in the Pip FF7 folder (it calls `tools/review/review.bat`). It gets the latest
+main, imports, and opens the game. It never discards or overwrites local work: if it can't update, it says why in
+yellow and opens what is there. New untracked files that main now has are moved to `Pip FF7/review-aside/`.
+
+## Nothing gets left off
+`tools/review/check_review.py` flags a change to `scripts/`, `scenes/`, `assets/`, `data/` or `lines/` that adds or
+edits no item. Run it with no arguments at every pickup, and give each flagged commit an item (its `pr` is the
+commit's PR number). Nothing to see or hear? Say `Review: none (why)` on its own line in the commit message, and in a
+squash merge's message; for one already on main, `Review: none for #123 (why)` in any later commit. GitHub runs it on
+every push too (`.github/workflows/review-items.yml`): a warning on a branch, a red cross on main, never a block.
+
 ## Add an item (the job that made the thing does this, in the same PR)
 One file per item, `data/review/<short_id>.json`, so two jobs never collide:
 

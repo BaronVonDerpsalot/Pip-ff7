@@ -1,0 +1,19 @@
+{
+	"title": "Minigame: Dance-off",
+	"look": [
+		"Is the timing right against the sound, and is it fair?",
+		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+	],
+	"pr": 449,
+	"card": "THE-17",
+	"added": "2026-12-22",
+	"order": 280,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"game": "dance_off"
+	}
+}
