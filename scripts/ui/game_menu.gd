@@ -15,15 +15,19 @@ extends CanvasLayer
 ## comes here; Save works anywhere there, because no save toad stands in the 3D districts.
 ## - Save: only beside a save point (a node in the group "save_point", the save toad), as in FF7; it opens
 ##   the save slots (SaveMenu). Away from one it says so;
+## - Camera: photo mode (PhotoMode); Album: the photos Pip has taken (AlbumPanel); Stats: what he has really
+##   done this run (PlayStats). These three are left out of the Christmas builds (Release.extras);
 ## - Options: the Options menu (OptionsMenu), which Esc or the pad's View button open too; Back comes back here.
 ## Directions come through MenuNav (one step a push, repeats while held), MenuPicker shows the picked row,
 ## ButtonHints names the buttons and MenuSound makes the noises: the same four in every menu.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Save", "Options"]
-const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.MAP, Page.SAVE, Page.OPTIONS]
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Camera", "Album", "Stats", "Save", "Options"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.MAP, Page.CAMERA,
+		Page.ALBUM, Page.STATS, Page.SAVE, Page.OPTIONS]
+const EXTRA_PAGES: Array[Page] = [Page.CAMERA, Page.ALBUM, Page.STATS]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
 const SAVE_REACH := 260.0
 const SLOTS := 3  # party rows, as in FF7
@@ -52,6 +56,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameSettings.ensure()  # volumes, window and remapped controls apply from the first screen on
 	Inventory.ensure_started()
+	if Release.extras():
+		var stats := PlayStats.new()
+		stats.name = "PlayStats"
+		add_child(stats)
 	_root = Control.new()
 	_root.size = Vector2(1920, 1080)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -74,6 +82,17 @@ func _ready() -> void:
 	_nav.moved.connect(_on_moved)
 	add_child(_nav)
 	visible = false
+	Input.joy_connection_changed.connect(_on_pad_changed)
+
+
+## The pad in use came unplugged (or its battery went): pause where Start would, so nothing goes on without the
+## player, and name the keyboard's keys from here on. The engine already lets go of whatever the pad was holding.
+func _on_pad_changed(_device: int, connected: bool) -> void:
+	if connected or not Input.get_connected_joypads().is_empty() or not ButtonHints.using_pad():
+		return
+	ButtonHints.forget()
+	if can_open():
+		open()
 
 
 ## Whether the menu may open now: on a screen with Pip, with no conversation or screen change going on.
@@ -165,21 +184,26 @@ func _take() -> void:
 		Page.PARTY:
 			_command = _sel
 			_picked()
-			if COMMAND_PAGES[_sel] == Page.OPTIONS:
+			var to := _page_of(_sel)
+			if to == Page.OPTIONS:
 				_open_options()
-			elif COMMAND_PAGES[_sel] == Page.SAVE and _near_save_point():
+			elif to == Page.SAVE and _near_save_point():
 				_open_slots()
-			elif COMMAND_PAGES[_sel] == Page.QUESTS:
+			elif to == Page.QUESTS:
 				_open_quests()
-			elif COMMAND_PAGES[_sel] == Page.MAP:
+			elif to == Page.CAMERA:
+				_open_camera()
+			elif to == Page.ALBUM:
+				_open_album()
+			elif to == Page.MAP:
 				_open_map()
 			else:
-				_show(COMMAND_PAGES[_sel])
+				_show(to)
 		Page.ITEMS:
 			_use_item()
 		Page.FARTS:
 			_use_fart()
-		Page.STATUS, Page.SAVE:
+		Page.STATUS, Page.SAVE, Page.STATS:
 			_back(false)
 
 
@@ -216,6 +240,8 @@ func _show(to: Page) -> void:
 			_build_status()
 		Page.SAVE:
 			_build_save()
+		Page.STATS:
+			_build_stats()
 	_name_buttons()
 	_point.call_deferred(true)
 	_describe.call_deferred()
@@ -253,15 +279,19 @@ func _build_party() -> void:
 	var commands := _window(Rect2(1490, 60, 370, 0))
 	var column := _column(commands, 6)
 	var savable := _near_save_point()
-	for i in COMMANDS.size():
-		var ok := (COMMAND_PAGES[i] != Page.SAVE or savable) and (COMMAND_PAGES[i] != Page.MAP or _map_hud() != null)
-		var l := UIStyle.label(COMMANDS[i], 46, "text" if ok else "dim")
+	var names := command_names()
+	var long := names.size() > 7  # with the extras the list is squeezed to stay clear of the clock
+	column.add_theme_constant_override("separation", 4 if long else 6)
+	for i in names.size():
+		var to := _page_of(i)
+		var ok := (to != Page.SAVE or savable) and (to != Page.MAP or _map_hud() != null)
+		var l := UIStyle.label(names[i], 38 if long else 46, "text" if ok else "dim")
 		l.custom_minimum_size.x = 200
 		_indent(column, l)
 		_rows.append(l)
 		_enabled.append(true)  # a dim Save still opens, to say why it can't; a dim Map only buzzes
 
-	var clock := _window(Rect2(1490, 600, 370, 0))
+	var clock := _window(Rect2(1490, 680 if long else 600, 370, 0))
 	var c := _column(clock, 4)
 	c.add_child(_pair("Time", SaveGame.format_time(GameState.play_seconds()), 310))
 	c.add_child(_pair("Pebbles", str(GameState.pebbles), 310))
@@ -355,6 +385,52 @@ func _build_status() -> void:
 	for id in Inventory.fart_ids():
 		if level >= int(Inventory.fart(id, "level", 1)):
 			right.add_child(UIStyle.label(String(Inventory.fart(id, "name", id))))
+
+
+## The commands this build shows, in order.
+func command_names() -> Array[String]:
+	var extras := Release.extras()
+	var out: Array[String] = []
+	for i in COMMANDS.size():
+		if extras or not COMMAND_PAGES[i] in EXTRA_PAGES:
+			out.append(COMMANDS[i])
+	return out
+
+
+func _page_of(row: int) -> Page:
+	return COMMAND_PAGES[COMMANDS.find(command_names()[row])]
+
+
+## What Pip has really done this run (PlayStats), saved with it.
+func _build_stats() -> void:
+	var sheet := _window(Rect2(360, 90, 1200, 0))
+	var c := _column(sheet, 14)
+	c.add_child(UIStyle.label("Pip's Acheivments", 56, "name"))
+	c.add_child(UIStyle.label("(all true)", 30, "dim"))
+	var rows := [
+		["Farts let off", PlayStats.count(PlayStats.FARTS)],
+		["Hellos said", PlayStats.hellos()],
+		["Ice creams eaten", PlayStats.count(PlayStats.ICE_CREAMS)],
+		["Times walked into the pond on purpose", PlayStats.count(PlayStats.PONDS)],
+		["Photos in the album", PhotoAlbum.photos().size()],
+		["Pebbles", GameState.pebbles],
+	]
+	for row: Array in rows:
+		c.add_child(_pair(String(row[0]), str(row[1]), 1100))
+	c.add_child(_pair("Time being brave", SaveGame.format_time(GameState.play_seconds()), 1100))
+
+
+## Photo mode: the menu goes right away, so it isn't in the picture, and stays shut afterwards.
+func _open_camera() -> void:
+	close()
+	visible = false
+	PhotoMode.open(get_tree())
+
+
+func _open_album() -> void:
+	_step_aside()
+	await AlbumPanel.open(get_tree()).closed
+	_come_back()
 
 
 ## Save away from a save point: says why not. Beside one, Save goes straight to the slot list (_open_slots).

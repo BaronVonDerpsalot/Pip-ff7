@@ -32,6 +32,18 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-21 [m35] A frame cap also capped the probes, so every speed test read 33.3 ms whatever was done. — THE-227
 - 2026-12-22 [m35] The automatic checks were failing on runs that had passed. — #408
 
+## 2026-12-22, from wgv's own chats
+- 2026-12-22 [wgv] The quota ran out in the middle of the night, so every job downed tools with the work half done. (About three and a half hours lost; one fix sat written and never run.) — THE-247
+- 2026-12-21 [wgv] A layer of "grass jam" the user had switched off was still being built, and froze the game about 30 times in 42 seconds of running. (Found by timing every frame.) — THE-227
+- 2026-12-19 [wgv] The user pulled the latest game, got a wall of merge conflicts, and then Godot kept crashing on boot. (59 files were put back and reimported; the cause was never reproduced.) — PR #296
+- 2026-12-20 [wgv] Claude mistook the user's own drawing of Firefly for one of its results, and painted 20 expressions of a different firefly. (All 20 were redone from the real one.) — PR #349
+- 2026-12-20 [wgv] The voxel Pip was hollow, was fixed, and was still hollow. (The second fix stopped his cubes tearing apart as he moved.) — PR #341
+- 2026-12-21 [wgv] A minigame frog filled the whole path round the lily pad pool, so the user got past by walking through walls. (The frog now leaves room.) — PR #398
+- 2026-12-20 [wgv] Auto mode blocked the merge of the game's new opening, then blocked it again. (It waited for the user to say yes.) — PR #338
+- 2026-12-21 [wgv] This account signed its work as a different account, from an old memory. (The user had to say who it was.) — —
+- 2026-12-21 [wgv] Each district had its own music, and the 3D world had never played any of it. (The tracks were only wired to the old painted screens.) — PR #410
+- 2026-12-22 [wgv] The to-do board filled up and refused new to-dos. (Copies saved, then 50 finished cards deleted.) — —
+
 ## 2026-12-22, the other two accounts' share, dug out of their PRs by m35
 - 2026-12-09 [wgv] The marsh was given a beautiful glow. Nothing glowed, so the glow was taken out. (The renderer in use didn't show it.) — PR #70
 - 2026-12-20 [wgv] Pip was rebuilt out of cubes, and came apart when he moved. (The faces of each cube followed different bones.) — THE-108, PR #341

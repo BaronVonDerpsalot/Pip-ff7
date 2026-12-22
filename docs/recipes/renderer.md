@@ -16,3 +16,4 @@ Every copy runs **Forward+** (Direct3D 12 on Windows) and starts with the look t
 - **Sunlit things are brighter in Compatibility** (2026-12-21): it adds lights in display colours, so pale paving goes near white. Forward+ stays closer to the painted colour. Judge colour in Forward+ only.
 - **Cloud only: the whole Forward+ picture is hazed over** (2026-12-21): lavapipe reads an empty depth texture when MSAA is on. Real cards read it right (checked on the user's PC with `tools/depth_msaa_check/`). Turn MSAA off for cloud pictures.
 - **A flat water plane shows a low sun as one white flame** (2026-12-21): ripple its `NORMAL` so the reflection breaks into a path (`lake_water.gdshader`).
+- **Two screen-reading 2D layers need a copy between them** (2026-12-22, THE-267): Godot copies the screen once, so a later overlay (the paper grain) repaints the picture from before the first effect. Put a `BackBufferCopy` after the first (`tilt_shift_3d.gd`).
