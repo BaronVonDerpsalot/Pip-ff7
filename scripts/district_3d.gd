@@ -3034,6 +3034,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	var gy := _ground_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
 	carry_tick(delta, moving, _run, bumped)
+	_offer_assist()
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
 	if _barrow_tick(delta, moving):
 		return
@@ -3070,6 +3071,11 @@ func _physics_process(delta: float) -> void:
 const NOISE_RUN := 0.5      ## per second, running inside a zone
 const NOISE_BUMP := 0.15    ## per bump (a step blocked by something), at most one a quarter second
 const NOISE_DECAY := 0.25   ## per second, always
+# Easy mode and skip for the carry and the race (MinigameAssist).
+const EASY_NOISE := 0.5     ## of the noise a run or a bump makes
+const EASY_RACE_TIME := 1.5 ## of the clock
+const OFFER_AFTER := 2      ## fails before the card is offered
+var _offer: Dictionary = {}  # the block to offer easy mode or a skip for, once its fail box is closed
 var _carry_speed := 1.0
 var _carry: Dictionary = {}
 var noise := 0.0
@@ -3117,10 +3123,11 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 	var at := Vector2(_pip.position.x, _pip.position.z)
 	_bump_cool = maxf(_bump_cool - delta, 0.0)
 	if _in_zone(blk, at):
+		var loud := EASY_NOISE if MinigameAssist.easy() else 1.0
 		if moving and running:
-			noise += NOISE_RUN * delta
+			noise += NOISE_RUN * loud * delta
 		if bumped and _bump_cool <= 0.0:
-			noise += NOISE_BUMP
+			noise += NOISE_BUMP * loud
 			_bump_cool = 0.25
 	noise = clampf(noise - NOISE_DECAY * delta, 0.0, 1.2)
 	_update_noise_bar(_in_zone(blk, at))
@@ -3135,12 +3142,33 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 
 func _carry_fail(blk: Dictionary) -> void:
 	carry_fails += 1
+	if carry_fails >= OFFER_AFTER:
+		_offer = blk
 	noise = 0.0
 	var back := String(blk.get("back", "")).split(",")
 	if back.size() >= 2:
 		_pip.position = Vector3(float(back[0]), _ground_y(float(back[0]), float(back[1])), float(back[1]))
 	if String(blk.get("fail", "")) != "" and not _story.busy:
 		_story.say(String(blk["fail"]))
+
+
+## After a couple of fails, once the fail box is closed: try again, easy mode, or skip the whole thing.
+func _offer_assist() -> void:
+	if _offer.is_empty() or _story == null or _story.busy:
+		return
+	var blk := _offer
+	_offer = {}
+	MinigameAssist.open(get_tree(), "Stuck?", "Try again", "Skip this bit", skip_set_piece.bind(blk))
+
+
+## Sets the block's goal flag, with whatever finishing it pays, as if Pip had done it.
+func skip_set_piece(blk: Dictionary) -> void:
+	var done := String(blk.get("sets", ""))
+	if blk.has("begin"):
+		GameState.set_flag(String(blk["begin"]), false)
+	GameState.set_flag(done)
+	Story3D.apply_on_set(blk, done)
+	noise = 0.0
 
 
 func _show_crate(on: bool) -> void:
@@ -3207,7 +3235,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 		return
 	if _race.is_empty() or _race != blk:
 		_race = blk
-		race_left = float(blk.get("time", 60.0))
+		race_left = float(blk.get("time", 60.0)) * (EASY_RACE_TIME if MinigameAssist.easy() else 1.0)
 		race_next = 0
 	if _story.busy:
 		return
@@ -3228,6 +3256,8 @@ func race_tick(delta: float, at: Vector2) -> void:
 			return
 	if race_left <= 0.0:
 		race_fails += 1
+		if race_fails >= OFFER_AFTER:
+			_offer = blk
 		GameState.set_flag(String(blk["begin"]), false)
 		_race = {}
 		_update_race_label(false)

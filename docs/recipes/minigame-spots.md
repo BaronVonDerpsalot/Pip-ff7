@@ -21,3 +21,12 @@ Each spot in `spots.json` also has `lantern_market: [x, z]` (metres). `scripts/l
 - **The shape of a finished minigame** (2026-12-22, THE-255; copy `scripts/minigames/frog_duet.gd`): a first card that says what to do and which button starts, a win and a lose card that both offer another go with `talk` and a tap of `ui_cancel` to leave (`MinigameLink.leave()`, only when `MinigameLink.active()`), and prompts that follow whatever was last touched (`_input` watches for pad or key; `GameSettings.binding_name(&"talk", pad)` gives the button as the player has it set).
 - **A stick push is many events** (2026-12-22): `event.is_action_pressed("move_left")` is true for every wobble of the stick, so one push counted as several answers. Take keys and the D-pad from `_unhandled_input`, skip `InputEventJoypadMotion`, and read the stick in `_process` with a "back to rest first" latch.
 - **Wait with a tween, not `get_tree().create_timer`** (2026-12-22): a scene timer runs on through the pause menu and wakes up after the scene has gone. `create_tween().tween_interval(s)` on the game's own node does neither.
+
+## Easy mode and skip (THE-271)
+- In any minigame started from the world, pad Start or Tab opens a card: carry on, easy mode, skip. Easy mode is also in Options ("Easy minigames"). All of it is `scripts/minigames/minigame_assist.gd`.
+- **A new game gets easy mode by one line** in `MinigameAssist.EASY`: its script path and what to multiply each exported number by. Put difficulty in `@export`s and it needs no other code; constants ask `MinigameAssist.easy()`. `tests/test_minigame_assist.gd` fails if a named property is renamed.
+- A number the game copies once in `_ready` (the gas refill) only changes on the next visit.
+- Skip leaves and sets `skipped_<id>`. No quest reads minigame wins, so nothing else is needed.
+- The two failable set pieces (tiptoe, barrow race) are in `district_3d.gd`: after two fails the same card offers try again, easy mode, or skip, and skipping sets the block's `sets:` flag and pays its `on_set`.
+- Not eased: symbol sudoku (it has its own levels and hint key), and the frog duet's three slips and eight notes (constants).
+- Probe: `godot --headless --path . res://tests/run_tests.tscn -- only=minigame_assist`; pictures: `scratch/minigame_assist/shot.tscn`.
