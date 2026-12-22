@@ -269,20 +269,7 @@ stroll_home
 wait 20-30
 
 # Reed Row: named villagers (THE-218, brainstorm)
-== routine hobb_cutting
-square: RR.c
-who: npc hobb_sedgeley
-home: rim
-delay: 0-6
-steps:
-leave_house
-walk_to roam
-wait 25-35
-walk_to near
-wait 10-16
-stroll_home
-wait 20-30
-
+# (Hobb the ox has none: he stands still, THE-285)
 == routine pim_hiding
 square: RR.c
 who: npc pim_dabble

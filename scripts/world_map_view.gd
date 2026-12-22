@@ -8,19 +8,11 @@ const PAPER := Color("e8d9b4")
 const PAPER_DARK := Color("cdb98c")
 const INK := Color("4a3520")
 const GOLD := Color("f2b31c")
-## Cuts the minimap to a circle: every primitive's alpha fades out past the rim.
-const ROUND_SHADER := """
-shader_type canvas_item;
-uniform vec2 centre;
-uniform float radius;
-varying vec2 local;
-void vertex() {
-	local = VERTEX;
-}
-void fragment() {
-	COLOR.a *= 1.0 - smoothstep(radius - 1.0, radius + 0.5, distance(local, centre));
-}
-"""
+## The minimap is a scrap torn from a bigger map (THE-285): this shader draws its sheet, cuts the ink to the tear and ages it.
+const PAPER_SHADER := preload("res://scripts/minimap_paper.gdshader")
+## How far in from the minimap's edge the map's ink is sure to be, past the deepest tear.
+const TORN := 24.0
+const NAME_FONT := preload("res://assets/fonts/almendra/Almendra-Regular.ttf")
 const TINTS := {
 	"LM": Color("e0a93c"), "OC": Color("4fa59a"), "RR": Color("7cae4e"),
 	"BG": Color("e0814a"), "CH": Color("8f6fc4"), "SB": Color("d8869e"),
@@ -40,6 +32,11 @@ var markers: Array[Dictionary] = []
 ## The way to the quest to do now (QuestGuide), in world metres: drawn as gold dots along the streets.
 var trail := PackedVector2Array()
 var _t := 0.0
+## Big lakes to draw on the minimap: {c, r}, in world metres.
+var lakes: Array = []
+var _papers: Array[ShaderMaterial] = []
+var _trees: Array[Dictionary] = []
+var _trim: Control
 
 
 func _init() -> void:
@@ -50,11 +47,122 @@ func _init() -> void:
 func _ready() -> void:
 	if full:
 		return
-	var shader := Shader.new()
-	shader.code = ROUND_SHADER
+	material = _paper(1)
+	var sheet := ColorRect.new()
+	sheet.material = _paper(0)
+	sheet.show_behind_parent = true
+	var wear := ColorRect.new()
+	wear.material = _paper(2)
+	var trim := Control.new()
+	trim.draw.connect(_draw_trim.bind(trim))
+	for c: Control in [sheet, wear, trim]:
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(c)
+	_trim = trim
+	resized.connect(_fit_paper)
+	_fit_paper()
+	_plant()
+
+
+func _paper(part: int) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = shader
-	material = mat
+	mat.shader = PAPER_SHADER
+	mat.set_shader_parameter("part", part)
+	_papers.append(mat)
+	return mat
+
+
+func _fit_paper() -> void:
+	for mat in _papers:
+		mat.set_shader_parameter("centre", size * 0.5)
+		mat.set_shader_parameter("radius", minf(size.x, size.y) * 0.5 - 6.0)
+
+
+## Little inked trees in the country between the streets, the same every time: {at, s}, in world metres.
+func _plant() -> void:
+	if data == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 285
+	var land := data.bounds.grow(60.0)
+	var y := land.position.y
+	while y < land.end.y:
+		var x := land.position.x
+		while x < land.end.x:
+			var p := Vector2(x + rng.randf_range(-6.0, 6.0), y + rng.randf_range(-6.0, 6.0))
+			var room := rng.randf() < 0.62
+			for sq: Dictionary in data.squares:
+				room = room and p.distance_to(sq["c"]) > float(sq["r"]) + 9.0
+			for st: Dictionary in data.streets:
+				room = room and Geometry2D.get_closest_point_to_segment(p, st["a"], st["b"]).distance_to(p) > 13.0
+			for lk: Dictionary in lakes:
+				room = room and p.distance_to(lk["c"]) > float(lk["r"]) + 6.0
+			if room:
+				_trees.append({"at": p, "s": rng.randf_range(0.8, 1.25)})
+			x += 17.0
+		y += 17.0
+
+
+func _draw_country() -> void:
+	for lk: Dictionary in lakes:
+		var c := to_screen(lk["c"])
+		var r := float(lk["r"]) * px_per_m
+		if c.distance_to(size * 0.5) > r + size.x * 0.75:
+			continue
+		draw_circle(c, r, Color("8fb9b4"))
+		draw_arc(c, r, 0.0, TAU, 64, INK, 2.0, true)
+		for k in range(1, 4):   # rings of water inside the shore, as old maps have
+			draw_arc(c, r - 5.0 * k, 0.0, TAU, 64, Color(INK, 0.30 - 0.07 * k), 1.0, true)
+	var step := clampf(px_per_m / 2.6, 0.6, 1.0)
+	for t: Dictionary in _trees:
+		var p := to_screen(t["at"])
+		if not _inside(p, -10.0):
+			continue
+		var s := 6.0 * float(t["s"]) * step
+		draw_line(p, p + Vector2(0, s * 0.8), Color(INK, 0.5), 1.4)
+		draw_circle(p + Vector2(0, -s * 0.35), s * 0.8, Color("a9ad6c"))
+		draw_arc(p + Vector2(0, -s * 0.35), s * 0.8, 0.0, TAU, 12, Color(INK, 0.5), 1.2, true)
+
+
+## What lies on the scrap, not printed on it: the district's name on a torn slip, and a compass rose.
+func _draw_trim(on: Control) -> void:
+	var here := data.district_at(pip) if data != null else ""
+	if here != "":
+		var text := String(data.district(here).get("name", ""))
+		var fs := 25
+		var w := NAME_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var mid := Vector2(size.x * 0.5, size.y - 33.0)
+		var half := Vector2(w * 0.5 + 20.0, 18.0)
+		var slip := PackedVector2Array()
+		var n := 16
+		for i in n + 1:   # along the top, then back along the bottom, both a little ragged
+			var t := float(i) / n
+			slip.append(mid + Vector2(lerpf(-half.x, half.x, t), -half.y + 2.4 * sin(i * 2.1) * sin(i * 0.9) + 3.0 * (2.0 * t - 1.0) ** 2))
+		slip.append(mid + Vector2(half.x - 9.0, 1.0))
+		for i in n + 1:
+			var t := 1.0 - float(i) / n
+			slip.append(mid + Vector2(lerpf(-half.x, half.x, t), half.y + 2.2 * sin(i * 1.7 + 1.0) * sin(i * 1.1) + 3.0 * (2.0 * t - 1.0) ** 2))
+		slip.append(mid + Vector2(-half.x + 9.0, 1.0))
+		var shade := PackedVector2Array()
+		for q in slip:
+			shade.append(q + Vector2(2, 3))
+		on.draw_colored_polygon(shade, Color(0.1, 0.06, 0.03, 0.4))
+		on.draw_colored_polygon(slip, Color("f6ebcc"))
+		on.draw_polyline(_closed(slip), Color(INK, 0.75), 1.5, true)
+		on.draw_string(NAME_FONT, mid + Vector2(-w * 0.5, fs * 0.32), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
+	# compass: north is always up
+	var c := Vector2(size.x - 44.0, 46.0)
+	on.draw_circle(c + Vector2(1.5, 2.5), 21.0, Color(0.1, 0.06, 0.03, 0.35))
+	on.draw_circle(c, 21.0, Color("f6ebcc"))
+	on.draw_arc(c, 21.0, 0.0, TAU, 40, INK, 1.8, true)
+	on.draw_arc(c, 17.5, 0.0, TAU, 40, Color(INK, 0.4), 1.0, true)
+	for k in 8:
+		var d := Vector2.UP.rotated(TAU * k / 8.0)
+		var long := 15.5 if k % 2 == 0 else 8.5
+		var side := d.orthogonal() * 3.4
+		on.draw_colored_polygon(PackedVector2Array([c, c + d * 4.0 + side, c + d * long]), Color("b8322a") if k == 0 else INK)
+		on.draw_colored_polygon(PackedVector2Array([c, c + d * long, c + d * 4.0 - side]), Color("e8806a") if k == 0 else Color("cdb98c"))
 
 
 func _process(delta: float) -> void:
@@ -82,7 +190,7 @@ func _radius() -> float:
 func _inside(p: Vector2, margin: float) -> bool:
 	if full:
 		return Rect2(Vector2.ZERO, size).grow(-margin).has_point(p)
-	return p.distance_to(size * 0.5) <= _radius() - margin
+	return p.distance_to(size * 0.5) <= _radius() - TORN - margin
 
 
 func _seen(short: String) -> bool:
@@ -93,11 +201,13 @@ func _draw() -> void:
 	if data == null or data.is_empty():
 		return
 	var font := get_theme_default_font()
-	if not full:
-		(material as ShaderMaterial).set_shader_parameter("centre", size * 0.5)
-		(material as ShaderMaterial).set_shader_parameter("radius", _radius())
-	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
-	_paper_grain()
+	if full:
+		draw_rect(Rect2(Vector2.ZERO, size), PAPER)
+		_paper_grain()
+	else:
+		_draw_country()
+		if _trim != null:
+			_trim.queue_redraw()
 	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 16.0)
 	# Roads, then squares: the unseen ones first, as faint ink.
 	for pass_seen in [false, true]:
@@ -141,11 +251,6 @@ func _draw() -> void:
 			for sq: Dictionary in data.squares:
 				if _seen(String(sq["district"])):
 					_text_centred(font, String(sq["name"]), to_screen(sq["c"]), 17, Color(INK, 0.85))
-	else:
-		var here := data.district_at(pip)
-		if here != "":
-			# low in the circle, where it's wide enough for the longest name
-			_text_centred(font, String(data.district(here).get("name", "")), Vector2(size.x * 0.5, size.y - 40.0), 20, INK)
 	# Gates, places, quests, Pip.
 	for g: Dictionary in data.gates:
 		if _seen(String(g["district"])):
@@ -161,9 +266,6 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), PAPER_DARK, false, 6.0)
 		draw_rect(Rect2(Vector2.ZERO, size), INK, false, 2.0)
 		_legend(font)
-	else:
-		draw_arc(size * 0.5, _radius() - 4.0, 0.0, TAU, 96, PAPER_DARK, 6.0, true)
-		draw_arc(size * 0.5, _radius() - 1.5, 0.0, TAU, 96, INK, 2.5, true)
 
 
 ## Gold dots along `trail`, creeping towards the goal; an arrow on the edge when the goal is off the map.
