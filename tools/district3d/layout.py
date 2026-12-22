@@ -331,6 +331,8 @@ def dress_square(world, sq, scene, rng, exits_deg, extra, doors=(), dname=""):
         if w not in PROP_R:
             skipped.append(w)
             continue
+        if w in extra.get("drop_props", []):  # the hand file places its own
+            continue
         own = PROP_R[w]
         lo, hi = (0.72, 0.9) if w in HOUSELIKE or w in ("tree", "oak", "fence", "lowwall", "stilt") else (0.3, 0.85)
         for _ in range(n):
@@ -512,6 +514,8 @@ def finish_districts(world):
             for k in ("stroll_min", "stroll_edge"):  # a pool in the middle: villagers keep outside it, with room to pass
                 if k in extra:
                     sq[k] = float(extra[k])
+            if "strollers" in extra:  # 0: nobody wanders here, so the place keeps its hush
+                sq["strollers"] = int(extra["strollers"])
             if "crowd" in extra:
                 sq["crowd"] = list(extra["crowd"])  # a scene with its own voices (the ring-toss stall, the washing lane)
             stalls, used, skipped = dress_square(world, sq, scene, rng, exits, extra, door_hosts.get(sq["id"], []), dname)

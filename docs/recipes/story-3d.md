@@ -26,6 +26,11 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
 - Check: `godot --headless --path . res://scenes/wickwater_3d.tscn -- --story` (every story NPC placed, clear and
   talking; the treaty end to end; save and load).
 
+## Somebody who moves on, and somebody who shows herself slowly
+- `here: <checks>` and `runs_to: <npc>` in an npc block: they stand there only on their turn, then run (or fly, `DriftLight`) on along the streets, waiting for Pip (`NpcTurns`). The post-runner and the bluebells' drifting light.
+- `voice: <speaker>` with `sound:` plays one of the sounds for each of that speaker's lines, through the echoing `Dream` bus. `shows: 0.45 | 0.6 | ...` gives a number to each of those lines; `BluebellGlade` reads it as how much of her to show.
+- `cam_scene` on the district moves the camera in for a quiet talk (`BluebellGlade._frame`). Set it back to `{}` afterwards.
+
 ## Adding a cutscene
 1. Add `== name` to `lines/cutscenes.txt`. In 3D these steps play: `camera <npc id | x,z> [s]`, `camera follow [s]`, `walk Pip <npc id | x,z>`, `face Pip <npc id | x,z>`, spoken lines, `say <conversation> [file]`, `box top|bottom`, `wait`, `fade out|in`, `flag <id>`, `quest <id>`. `zoom` is skipped, so one cutscene can serve a painted screen and a 3D square. Planned shots, the band, crowds and the murk: `cinematics-3d.md`. Positions are metres, `x,z` (x east, z south).
 2. In `lines/story_3d.txt` add `== trigger <id>` with `at: x,z`, `radius`, `cutscene` and, if it needs an NPC in the square, `needs: <npc id>`. It plays once per save (`cutscene:<name>` flag).
@@ -54,3 +59,6 @@ Write the quest in `lines/quests.txt` (`quests.md`). A step's check can be a fla
 - (2026-12-22) From high up the village looks like a few models on a lawn. The good views are at roof height (12 to 16 m), looking down a street, with roofs in the near corners.
 - (2026-12-22) Blending the day sky towards the golden one gives a grey-brown sky. Warm the sunlight and leave the sky alone.
 - (2026-12-19) Portraits come from `assets/portraits/`, which is empty in the repo, so boxes show the speaker's initial until they are painted.
+- 2026-12-22: a MultiMesh whose shader reads `COLOR` needs `use_colors = true` with white per instance, or the Compatibility renderer multiplies the paint by nothing and it comes out black.
+- 2026-12-22: an additive glow can't be seen on pale streets by day. Lay a coloured halo over them (normal blending) and put the additive one on top.
+- 2026-12-22: a centrepiece goes at `[0, 0]` of its clearing. The bluebells looked off-centre because the board's offset put them 5 m from the ring of trees. `drop_props`, `strollers` and `crowd` in the hand file clear the rest of the clearing out.

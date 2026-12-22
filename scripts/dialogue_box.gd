@@ -63,6 +63,11 @@ static func open(tree: SceneTree, id: String, at_top := false, file := LINES_FIL
 	return box
 
 
+## Who says line `index`, "" for narration.
+func speaker_at(index: int) -> String:
+	return String(_lines[index].get("speaker", "")) if index >= 0 and index < _lines.size() else ""
+
+
 ## Whether anybody by this name has a line in the conversation this box is showing.
 func has_speaker(speaker: String) -> bool:
 	return _lines.any(func(l: Dictionary) -> bool: return String(l.get("speaker", "")) == speaker)
@@ -215,6 +220,8 @@ func _build_portrait() -> Control:
 static func portrait_for(speaker: String, expression := "") -> Texture2D:
 	if speaker.is_empty():
 		return null
+	if speaker == "A voice":  # nobody to be seen yet, only light
+		return (DriftLight.glow(1.0, Color.WHITE).material_override as StandardMaterial3D).albedo_texture
 	var base := speaker.to_snake_case()
 	var names: Array[String] = [base]
 	if expression != "":

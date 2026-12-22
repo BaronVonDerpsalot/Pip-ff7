@@ -753,38 +753,51 @@ Pim: ...Well. That's the first time anyone's been so quick.
 == wk_pim_again
 Pim: Shh, I'm hiding again. You can stand next to me. That counts as helping.
 
-# THE-245: the light in the bluebells (side quest). Brainstorm wording. She is never named or described beyond light and
-# shape. Voice slot: her moments are narration for now; a babble voice with preverb may be added (see docs/plans/dream-woman-strength.md).
+# THE-245: the light in the bluebells (side quest). Draft wording. She is never named, and her face is never described.
+# "A voice" is hers: her phrases play with an echo, one a line, and each line in the glade shows a little more of her
+# (`shows:` in lines/story_3d.txt, one number for each of her lines there).
 == wk_bluebell_wisp_1
-(A small light hangs in the air at about the height of Pip's nose, bobbing as if it were thinking about something.)
+(A small light loops through the air at about the height of Pip's nose, as if it were thinking about something.)
 Firefly: That isn't one of mine.
 Pip [happy]: It's lovely. It looks like it wants us to come along.
-(The light drifts off a little way, stops, and waits. It has the manner of someone holding a door.)
+(It darts off a little way, and looks back. It has the manner of someone holding a door.)
 
 == wk_bluebell_wisp_2
-(The light again, a little further on. It glows brighter when Pip steps closer, and a little shy when he steps too close.)
+(The light has waited for him. It glows brighter when Pip steps closer, and a little shy when he steps too close.)
 Pip: Hello again. Are we nearly there?
-Firefly: It doesn't answer. It does keep looking back, though.
+A voice: ...You're on the right track...
+Pip [surprised]: Firefly. Was that you?
+Firefly: I'd have said it louder.
 
 == wk_bluebell_wisp_3
-(The third light hangs at the edge of a clearing. Past it, the ground is blue.)
+(The light stops at the edge of a clearing. Past it, the ground is blue.)
+A voice: ...Not far now. Be brave...
+Pip: I'm being it. I'm being it as hard as I can.
 Firefly: Pip. Be quiet for a bit.
 
-== wk_bluebell_wisp_again
-(The little light has gone on ahead. There is nothing to say to the place where it was.)
-
 == wk_bluebell_woman
-(In the middle of the bluebells somebody is sitting. The light sits all round her, so Pip cannot make out her face, only that she is there.)
-(She does not turn. She does not need to. The flowers lean toward her the way they lean toward the sun.)
+(In the middle of the bluebells the light has settled, and somebody is sitting in it.)
 Pip: ...I know you.
 (He does not know how. He knows it the way he knows which way is home.)
+A voice: You came all this way.
+Pip: I followed the light. Was that right?
+A voice: It was right. You're on the right track.
+(The light thins a little. There is long hair now, and two hands, folded. The flowers lean toward her the way they lean toward the sun.)
+Pip [worried]: I'm not always brave, though. Sometimes I'm only loud.
+A voice: Loud counts. Be brave a bit longer.
+Pip: And after that?
+A voice: You're doing the right thing, Pip. Keep going.
+(He never told her his name.)
 Firefly: Who's her?
 Pip [happy]: She's warm. That's all I've got.
-(The light shifts as Pip steps closer, and every step brings him no nearer. Then, in the grass by his foot, there is one bluebell, already picked, already pressed, as if it had been waiting for him.)
+(Every step brings him no nearer. But in the grass by his foot there is one bluebell, already picked, already pressed, as if it had been waiting for him.)
 (Pip tucks it into his bundle, very carefully.)
 
 == wk_bluebell_woman_again
-(She is still there among the bluebells, in the light. Pip does not go closer. He just stands for a while, and then he feels braver.)
+(She is still there among the bluebells, in the light.)
+A voice: Still brave?
+Pip: Still brave. A bit loud.
+(He stands for a while. It is a good place to stand.)
 
 == wk_bluebell_wisp_night
 (The little light has tucked itself away for the night. It will be back when the day is.)

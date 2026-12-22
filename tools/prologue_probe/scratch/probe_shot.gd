@@ -61,7 +61,10 @@ func _process(d: float) -> void:
 	for q: PackedStringArray in says.duplicate():
 		if t >= float(q[1]) and cs != null and cs.get("_story") is Story3D and (cs.get("_story") as Story3D).can_talk():
 			says.erase(q)
-			(cs.get("_story") as Story3D).say(q[0] + " res://lines/wickwater.txt")
+			if q[0].begins_with("npc:"):
+				(cs.get("_story") as Story3D).talk(q[0].trim_prefix("npc:"))
+			else:
+				(cs.get("_story") as Story3D).say(q[0] + " res://lines/wickwater.txt")
 	for h in holds:
 		if t >= h[1] and t < h[2]:
 			if not Input.is_action_pressed(h[0]): Input.action_press(h[0])
