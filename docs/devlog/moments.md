@@ -46,7 +46,6 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 
 ## 2026-12-22, the other two accounts' share, dug out of their PRs by m35
 - 2026-12-09 [wgv] The marsh was given a beautiful glow. Nothing glowed, so the glow was taken out. (The renderer in use didn't show it.) — PR #70
-- 2026-12-20 [wgv] Pip was rebuilt out of cubes, and came apart when he moved. (The faces of each cube followed different bones.) — THE-108, PR #341
 - 2026-12-20 [wgv] The new houses had holes in the roof, which the user noticed. — THE-218, PR #334
 - 2026-12-20 [wgv] The atmosphere was so atmospheric that it hid the doors' names. — PR #335
 - 2026-12-21 [hsm] The opening pretends the game is broken. Quitting it early could then hang the game. (Fixed 29 minutes after it was merged.) — THE-241, PR #388, PR #393
