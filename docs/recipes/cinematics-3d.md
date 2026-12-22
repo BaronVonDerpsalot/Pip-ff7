@@ -35,3 +35,6 @@ While a scene or the race has the music, `DistrictMusic.held` is true. `drop_mus
 - (2026-12-21) A named flier that hangs near Pip gets flown through by the camera on its way home. `uncast` it before `camera follow`.
 - 2026-12-22: a scene that hides or changes things all over the village must keep checking for late ones: squares go on building for
   seconds after a jump. The festival's lights "never went out" because the late ones came on by themselves (`_late_lamps`, `cinema3d.gd`).
+- (2026-12-22) A player needs `plays=fiddle|pipe|drum act=idle_2` on `cast` (`KitBand` moves the hands to the beat). `idle` swings the whole body round to look behind, which turns a musician's back to the camera; `idle_2` stands 25 degrees off to one side, so add 25 to the yaw. New instrument: a model in `tools/instruments/make_instruments.py`, a hold in `KitFit.HOLDS`, the hands in `KitBand._move`.
+- (2026-12-22) Under a fade, `ready` before `lamps` or `dance`: it waits (8 s at most) for the streets round Pip. A new step also goes in the verb list in `scripts/cutscene.gd`, or it is skipped with only a warning.
+- (2026-12-22) A lantern is a speck from 20 m. What reads as "they came on one by one" is the halo (`_catch`) and a shot along a row of lamps, not a wide one from above.
