@@ -97,6 +97,23 @@ func _on_pad_changed(device: int, connected: bool) -> void:
 	ButtonHints.forget()
 	if can_open():
 		open()
+	else:
+		MinigameLink.pause()
+
+
+## Alt-tab in the middle of something that can be lost (a minigame, the barrow race, the murk fight) pauses it, so nobody
+## comes back to a failure. Walking about just goes on. Not for probes: their windows are never in front.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT or not is_node_ready():
+		return
+	var args := OS.get_cmdline_user_args()
+	if not (args.is_empty() or args.has("--bot")):
+		return
+	var scene := get_tree().current_scene
+	if MinigameLink.active():
+		MinigameLink.pause.call_deferred()  # the tree takes no new nodes while it is passing this round
+	elif scene != null and scene.has_method("against_the_clock") and scene.call("against_the_clock") and can_open():
+		open.call_deferred()
 
 
 ## Whether the menu may open now: on a screen with Pip, with no conversation or screen change going on.

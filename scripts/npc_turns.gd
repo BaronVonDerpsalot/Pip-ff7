@@ -125,7 +125,7 @@ func _run(r: Dictionary, delta: float) -> bool:
 	var pip := Vector2(_pip.position.x, _pip.position.z)
 	var ahead := at.distance_to(pip)
 	if int(r["i"]) >= path.size() or ahead > LOST:
-		var blob: Variant = node.get_meta("blob", null)
+		var blob: Variant = (node.get_meta("blob") if node.has_meta("blob") else null)
 		if is_instance_valid(blob):
 			(blob as Node).queue_free()
 		node.queue_free()
@@ -176,13 +176,13 @@ func _step(r: Dictionary, at: Vector2, to: Vector2, far: float, delta: float) ->
 
 func _put(node: Node3D, p: Vector2) -> void:
 	node.position = Vector3(p.x, float(_host.call("_ground_y", p.x, p.y)), p.y)
-	var blob: Node3D = node.get_meta("blob", null)
+	var blob: Node3D = (node.get_meta("blob") if node.has_meta("blob") else null)
 	if blob != null and is_instance_valid(blob):
 		blob.position = Vector3(p.x, node.position.y + 0.12, p.y)
 
 
 func _show(node: Node3D, on: bool) -> void:
 	node.visible = on
-	var blob: Node3D = node.get_meta("blob", null)
+	var blob: Node3D = (node.get_meta("blob") if node.has_meta("blob") else null)
 	if blob != null and is_instance_valid(blob):
 		blob.visible = on

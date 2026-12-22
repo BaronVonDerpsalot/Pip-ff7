@@ -136,7 +136,7 @@ func _stand(body: Node3D, p: Vector2, up: float, tall: float) -> void:
 	var ground := float(_host.call("_ground_y", p.x, p.y))
 	body.position = Vector3(p.x, ground + float(body.get_meta("lift")) * tall + up, p.y)
 	body.scale = Vector3(size / sqrt(tall), size * tall, size / sqrt(tall))
-	var blob: Node3D = body.get_meta("blob", null)
+	var blob: Node3D = (body.get_meta("blob") if body.has_meta("blob") else null)
 	if is_instance_valid(blob):
 		blob.position = Vector3(p.x, ground + 0.12, p.y)
 
@@ -157,7 +157,7 @@ func _go_home(o: Dictionary) -> void:
 
 
 func _drop(body: Node3D) -> void:
-	var blob: Variant = body.get_meta("blob", null)
+	var blob: Variant = (body.get_meta("blob") if body.has_meta("blob") else null)
 	if is_instance_valid(blob):
 		(blob as Node).queue_free()
 	body.queue_free()

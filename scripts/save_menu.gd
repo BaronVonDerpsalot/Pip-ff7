@@ -53,7 +53,7 @@ func _ready() -> void:
 		_close.call_deferred(-1)  # after the caller has started awaiting `closed`
 		return
 	visible = false
-	if mode == Mode.SAVE:
+	if mode == Mode.SAVE and DisplayServer.get_name() != "headless":  # nothing is ever drawn there, so it would wait for good
 		# The slot's picture is the screen as it is now, before the menu (and a closing dialogue box) cover it.
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw

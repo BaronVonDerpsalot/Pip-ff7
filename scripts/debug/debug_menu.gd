@@ -97,7 +97,7 @@ var _slide: Tween
 ## Whether the debug tools are on: always in the editor and debug builds, and in release builds while
 ## KEEP_IN_RELEASE is true. Never in Christine's copy (the export feature Release.GIFT).
 static func enabled() -> bool:
-	if OS.has_feature(Release.GIFT):
+	if OS.has_feature(Release.GIFT) or OS.get_cmdline_user_args().has("--as-gift"):  # a probe playing as Christine does
 		return false
 	return KEEP_IN_RELEASE or OS.is_debug_build() or OS.has_feature("dev")
 

@@ -121,12 +121,23 @@ func _judge() -> bool:
 		_on_trial = false
 		return true
 	push_warning("Updater: update %d broke the start, dropping it" % _running)
+	_on_trial = false
 	_drop_trial()
 	var args := PackedStringArray(["--"])
 	args.append_array(OS.get_cmdline_user_args())
 	OS.set_restart_on_exit(true, args)
 	get_tree().quit()
 	return false
+
+
+## Closing the game inside the trial says nothing against the patch, so the try is given back. (A restart into the simpler
+## renderer closes it too.) A crash or a kill never gets here, and a script error still counts.
+func _exit_tree() -> void:
+	if not _on_trial or _watch.broke:
+		return
+	_on_trial = false
+	_state.set_value("updates", "tries", maxi(int(_state.get_value("updates", "tries", 1)) - 1, 0))
+	_save()
 
 
 ## Is there a screen up, with every autoload in place?

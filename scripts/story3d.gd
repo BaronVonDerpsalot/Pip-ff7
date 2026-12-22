@@ -446,11 +446,15 @@ func play(id: String, path := Cutscene.FILE) -> void:
 			var box := Cutscene.make_box(lines, _box_top)
 			get_tree().current_scene.add_child(box)
 			await box.finished
+			if not is_inside_tree():
+				return
 			continue
 		if step.together:
 			_run(step)
 		else:
 			await _run(step)
+		if not is_inside_tree():  # the place was left in the middle of it (a load)
+			return
 		at += 1
 	await _clear_painted(0.6)
 	cinema.end()
@@ -572,6 +576,8 @@ func _walk(args: PackedStringArray) -> void:
 			break
 		drive = d.normalized()
 		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
 		waited += get_physics_process_delta_time()
 	drive = Vector2.ZERO
 	_look_pip_at(to)

@@ -36,6 +36,7 @@ A new patch is on trial for its first 6 seconds. A script error or no screen in 
 and goes back to the last good one; so does failing to get that far twice. A dropped version is never fetched again,
 so publish a new one. Offline, a junk manifest, a bad checksum, a half download or another build's patch all leave
 the game as it was. To undo by hand, delete `%APPDATA%\\Godot\\app_userdata\\Pip FF7\\updates\\`.
+Closing the game early on is not a failure and gives the try back; a crash or a kill does count.
 
 ## Test on Windows without publishing
 Serve `../builds/updates/` (`python -m http.server 8765` in it) and start her copy with

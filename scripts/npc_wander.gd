@@ -100,7 +100,7 @@ func _first_time(host: Node, n: Dictionary, w: Dictionary, node: Node3D, here: V
 	w["home"] = here
 	var gy := float(host.call("_ground_y", here.x, here.y))
 	w["yoff"] = node.position.y - gy
-	var blob: Node3D = node.get_meta("blob", null)
+	var blob: Node3D = (node.get_meta("blob") if node.has_meta("blob") else null)
 	w["blob"] = blob
 	w["boff"] = (blob.position.y - gy) if blob != null and is_instance_valid(blob) else 0.0
 	# a home that is already inside something else gets no wandering, so nobody is walked deeper into it

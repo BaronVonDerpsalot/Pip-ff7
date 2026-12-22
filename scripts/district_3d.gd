@@ -303,6 +303,11 @@ func _autosave_tick(delta: float) -> void:
 		SaveGame.autosave(self)
 
 
+## Whether Pip is in the middle of something with a clock on it, which an alt-tab should pause (GameMenu).
+func against_the_clock() -> bool:
+	return not _race.is_empty() or murk_fight.fighting
+
+
 ## A run with flags is a probe or a screenshot run: it must not write over the player's autosave. The playthrough bot
 ## (tools/playthrough_bot) keeps its own save folder.
 func _may_autosave() -> bool:

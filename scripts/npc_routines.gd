@@ -298,7 +298,7 @@ func _make_state(def: Dictionary, n: Dictionary) -> void:
 	var pos3: Vector3 = n["pos"]
 	var s := {"def": def, "n": n, "node": node, "pos": Vector2(pos3.x, pos3.z), "step": 0, "phase": "start", "t": 0.0,
 			"goal": Vector2.INF, "speed": WALK, "side": 1.0, "best": INF, "prog": 0.0, "dy": node.position.y - pos3.y,
-			"scale": node.scale, "blob": node.get_meta("blob", null), "blk": n.get("blk", {}), "anim": _anim(node),
+			"scale": node.scale, "blob": (node.get_meta("blob") if node.has_meta("blob") else null), "blk": n.get("blk", {}), "anim": _anim(node),
 			"story": String(n.get("story", "")) != "", "origin": Vector2(pos3.x, pos3.z), "home": Vector2.INF,
 			"pace": 0.85 + 0.3 * float(absi(String(n.get("sq", "")).hash() + int(n.get("slot", 0)) * 7919) % 100) / 100.0, "stall_pick": -1, "repicks": 0,
 			"partner": {}, "chat_i": 0, "chat_t": 0.0, "bubble": -1, "loops": 0, "inside": false, "yaw": node.rotation.y}
