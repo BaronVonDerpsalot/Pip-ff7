@@ -41,7 +41,7 @@ DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", 
                   "grunt_pale", "grunt_purple", "hargreaves", "lodgemoor", "murk_blob", "murk_brute", "murk_wraith",
                   "murk_wraith_choir", "mushroom_king", "shellingham", "squirrel_cel_a", "stilt_licker", "the_clog",
                   "warden_club", "warden_whip", "warrior_shroom", "warrior_shroom_cel"]
-DROP_PROPS = ["acorn_trinket", "bunting_strip", "clipboard", "club", "cold_store_key", "drum_skin", "factory_lever",
+DROP_PROPS = ["acorn_trinket", "clipboard", "club", "cold_store_key", "factory_lever",
               "factory_valve", "ice_lolly", "king_staff", "mega_lolly", "murk_pot", "reed_clump", "sword", "twig",
               "whip"]
 # Test and trial scenes that would open with pieces missing (the debug menu lists whatever scenes are in the build).
