@@ -1,0 +1,17 @@
+{
+	"title": "Pip's first speech, now with his face in it",
+	"look": [
+		"Start the marsh and leave the pad alone while Pip talks. Does each picture suit its line?",
+		"Does he look small enough when nobody answers?"
+	],
+	"card": "THE-242",
+	"added": "2026-12-22",
+	"order": 20,
+	"jump": {
+		"scene": "res://scenes/screens/m1_arrival_morning_01.tscn",
+		"marsh_3d": true,
+		"flags": {
+			"prologue": true
+		}
+	}
+}
