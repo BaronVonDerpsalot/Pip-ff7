@@ -1,6 +1,6 @@
 class_name LookSaved
 extends RefCounted
-## The 3D look page's values (fog, colour, tone mapping, glow, ambient, sun, shadow distance, field of view, FXAA and the
+## The debug menu's Light, sky and fog page's values (fog, colour, tone mapping, glow, ambient, sun, shadow distance, field of view, FXAA and the
 ## atmosphere's parts) kept between runs in user://look3d.cfg. The debug menu's "Save as my default look" writes it,
 ## "Forget saved look" deletes it (back to DEFAULT below), and `Quality.register` applies it after the graphics tier, so what you saved wins.
 ## The tier's own levers (edge smoothing, 3D resolution, shadow map size) stay with Quality.

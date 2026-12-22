@@ -37,6 +37,7 @@ var _busy := true
 
 
 func _ready() -> void:
+	ReviewList.on_title()  # a review jump's scratch run is put away before Continue can be pressed
 	if Music.current() != null:
 		Music.current().silence()  # the last place's music doesn't follow Pip out to the title
 	set_anchors_preset(Control.PRESET_FULL_RECT)

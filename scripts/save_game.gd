@@ -167,6 +167,11 @@ static func new_game() -> void:
 	last_slot = -1
 
 
+## Has `screen_path` put Pip at `position` when it next loads, as a load does (ReviewList's jumps).
+static func place_at(screen_path: String, position: Variant, heading: Variant) -> void:
+	_arrival = {"screen": screen_path, "position": position, "heading": heading}
+
+
 ## Remembers where Pip stands on `scene`, for a detour that comes straight back to it without a save (the credits from the
 ## Options menu): the scene takes it as it loads again, as it would after a load.
 static func hold_place(scene: Node) -> void:

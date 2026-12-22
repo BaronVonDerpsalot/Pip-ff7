@@ -9,7 +9,7 @@ func test_steps_parse() -> void:
 	step = Cutscene.parse_step("Mole: Oh! A visitor.")
 	check(step.verb == "line" and step.speaker == "Mole" and step.text == "Oh! A visitor.", "spoken line read as %s" % step)
 	check(Cutscene.parse_step("(Narration.)").speaker == "", "narration has no speaker")
-	check(Cutscene.parse_step("dance wildly").is_empty(), "an unknown step is refused")
+	check(Cutscene.parse_step("juggle wildly").is_empty(), "an unknown step is refused")
 
 
 func test_cutscenes_read() -> void:

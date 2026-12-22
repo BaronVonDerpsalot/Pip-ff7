@@ -5,7 +5,7 @@ A raised, zero-detail green layer where the grass grows, so Pip's feet (at most 
 - One flat-shaded mesh per 48 m terrain tile (about 3k triangles, one draw call), built in the same time-sliced job as the ground cover, drawn within `JAM_RANGE` (46 m), no shadows. Pads are hexagonal, 0.2 to 0.4 m tall (Pip is 1.2 m), placed where `_grass_density` is at least 0.3 and clear of paving and ponds. It never slows Pip (the older meadow lumps do).
 - It reuses `meadow_blob.gdshader` (vertex-colour dark foot to mid green).
 
-## View options (debug menu, 3D look page, "View")
+## View options (debug menu: "Picture and frame rate", "Pip and camera", "Characters")
 Kept in `user://view.cfg` by `scripts/feel/view_prefs.gd` (`ViewPrefs`): camera distance (Close 12, Normal 17, Far 23, Very far 30 m), grass jam on or off, and the house and prop outline thickness and strength. The outline sliders drive `m3d_hull.gdshader` (`width_scale`, `strength`) on every twin tagged by `Quality.tag_ink`; NPC outlines stay on the NPC graphics page. Defaults (the user's own, THE-240): outline thickness 0.3, strength 0.85, camera Close, name labels off.
 
 ## Gotchas

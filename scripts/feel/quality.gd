@@ -5,7 +5,7 @@ extends RefCounted
 ## and what each tier turns off are in docs/recipes/quality-presets.md.
 ##
 ## A 3D scene hands over its environment, sun and camera with `Quality.register` once it has built them; that applies
-## the saved tier. The debug menu's 3D look page changes it live (`Quality.set_tier`). The tier is kept in
+## the saved tier. The debug menu's Picture and frame rate page changes it live (`Quality.set_tier`). The tier is kept in
 ## user://quality.cfg; on a first run it is picked from the graphics card (`auto_pick`). `--quality=low` (or
 ## medium, high, max) after `--` overrides it for one run and saves nothing.
 ##
@@ -135,7 +135,7 @@ static func register(viewport: Viewport, env: Environment, sun: DirectionalLight
 	_cam = cam
 	_base = {}
 	apply()
-	LookSaved.apply(env, sun, cam, viewport)   # the look saved from the debug menu's 3D look page wins over the tier
+	LookSaved.apply(env, sun, cam, viewport)   # the look saved from the debug menu wins over the tier
 	if is_instance_valid(cam) and cam.is_inside_tree():
 		var scene: Node = cam   # the scene root: current_scene isn't set yet while a new scene is readying
 		while scene.get_parent() != null and scene.get_parent() != cam.get_tree().root:

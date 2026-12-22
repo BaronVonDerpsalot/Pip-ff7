@@ -110,6 +110,10 @@ Accounts don't share chats, so they talk through Linear, never pasted prompts.
 - The receiving account finds it in `/pickup`, does it, comments the result and swaps the label to the asker's if a reply is needed, or closes it.
 - First check whether the repo already answers the question: most of 17 Dec's questions would have been answered by batons and merged handover notes.
 
+### The review list
+- Any job that makes something to see or hear adds its item to the in-game review list in the same PR (`recipes/review-list.md`), so the list fills itself on every account. Game changes only; docs and tooling don't go on it.
+- `/pickup` reads his verdicts from `Pip FF7/review-results/results.md` when the PC is reachable, and acts on them as the recipe says.
+
 ### Review packs
 - When the user says anything like "let's review", "I want to go through what's changed", "check the recent work with me" or "time to test", run `recipes/review-pack.md`: pack what awaits his eye into one brief for a fresh chat, and process the result block he pastes back. He never has to remember a command.
 

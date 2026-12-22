@@ -1,6 +1,6 @@
 class_name NpcGfx
 extends Node
-## NPC graphics levers for the debug menu (Debug > NPC graphics, THE NPC-look thread, 2026-12-15).
+## NPC graphics levers for the debug menu (Debug > Characters, THE NPC-look thread, 2026-12-15).
 ##
 ## Every NPC the game draws goes through Pip's toon fill (pip_toon.gdshader) and hull lines (pip_hull.gdshader):
 ## villagers (VillagerLive3D), kit creatures (KitCreature) and the market crowd test. This sets the levers on all of

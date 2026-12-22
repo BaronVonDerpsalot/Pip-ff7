@@ -238,26 +238,29 @@ on_set: bunting_6_found | count:bunting_found
 
 # Owl's letter (chunk 2 of the story run): three tags on the post-runner, each later one needs the one before, the last
 # one reads the letter. The first main quest (chapter wk_arrive), from the Bandstand Green onwards (quests.md, "Pickups, counters and rewards").
+# All three stand on the road from the Bandstand Green down to Reed Row, where the next quest begins (the user's yes to
+# shorter runs, 22 Dec). `here:` is when she stands there; when it ends she runs off toward `runs_to:` (NpcTurns).
 == npc post_runner_1
 square: Bandstand Green, Festival Games
 name: The post-runner
+here: !flag:runner_1_tagged
+runs_to: post_runner_2
 case: !ch:wk_arrive | wk_runner_not_yet res://lines/wickwater.txt
-case: flag:runner_1_tagged | wk_runner_again1 res://lines/wickwater.txt
 talk: wk_runner_dash1 res://lines/wickwater.txt
 sets: runner_1_tagged
 
 == npc post_runner_2
-square: Reed Row, Washing Lane
+square: Bandstand Green, Race Bend
 name: The post-runner
-case: !flag:runner_1_tagged | wk_runner_not_yet res://lines/wickwater.txt
-case: flag:runner_2_tagged | wk_runner_again2 res://lines/wickwater.txt
+here: flag:runner_1_tagged + !flag:runner_2_tagged
+runs_to: post_runner_3
 talk: wk_runner_dash2 res://lines/wickwater.txt
 sets: runner_2_tagged
 
 == npc post_runner_3
-square: Committee Hall, Treaty Garden
+square: Reed Row, Washing Lane
 name: The post-runner
-case: !flag:runner_2_tagged | wk_runner_not_yet res://lines/wickwater.txt
+here: flag:runner_2_tagged
 case: flag:runner_caught | wk_runner_after res://lines/wickwater.txt
 talk: wk_runner_caught res://lines/wickwater.txt
 sets: runner_caught
@@ -300,7 +303,7 @@ sets: pim_met
 
 # --- Tune the band: the three parts (THE-201). Each counts once toward band_parts. ---
 == npc band_reed
-square: Reed Row, Reed Shallows
+square: Bandstand Green, Lantern Launch
 name: A fat green reed
 talk: wk_band_reed res://lines/wickwater.txt
 again: wk_band_found_again res://lines/wickwater.txt
@@ -433,6 +436,13 @@ cutscene: murk_push
 when: ch:wk_murk + flag:murk_arrived + wake_all:Organ
 needs: toad_stomper
 
+# 4. The far road past Reed Row: its lamps (lamps_need flag:road_lit) catch as Pip comes to it after the push (THE-243).
+== trigger road_lights
+at: 305,351
+radius: 8
+cutscene: road_lights
+when: flag:wickwater_done
+
 # --- Tiptoe: the carry (THE-202). Zones are the Organ Courtyard's tail squares: Pond Rim Walk, Under the Snout, Belly Shallows. ---
 == carry pots
 when: flag:tiptoe_given + !flag:tiptoe_done
@@ -460,6 +470,9 @@ sets: barrow_raced
 time: 140
 check: 183,-48,9 | 256,47,11
 finish: 205,-10,6
+route: 205,-10 184.6,-42.5 | 184.6,-42.5 204,-9 253.5,44 | 253.5,44 205,-10
+gates: The Shed | Race Bend | HOME
+win_first: wk_barrow_first res://lines/wickwater.txt
 win: wk_barrow_win res://lines/wickwater.txt
 lose: wk_barrow_lose res://lines/wickwater.txt
 on_set: barrow_raced | pebbles:40

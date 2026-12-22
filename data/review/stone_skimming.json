@@ -1,0 +1,22 @@
+{
+	"title": "Stone skimming and lake sounds",
+	"look": [
+		"Talk to the donkey on the jetty and throw a few stones.",
+		"Listen for the lapping, the plips and the splash. Does the throw feel good?"
+	],
+	"pr": 402,
+	"card": "THE-232",
+	"added": "2026-12-22",
+	"order": 80,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			397,
+			-22
+		]
+	}
+}

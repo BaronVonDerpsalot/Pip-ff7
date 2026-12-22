@@ -61,6 +61,7 @@ func _ready() -> void:
 	_add_camera()
 	MinigameSpots.populate(self)  # creatures that host a minigame stand here (data/minigames/spots.json)
 	_find_layers()
+	MarshView3D.attach(self)  # the Prologue's marsh in 3D over the painting, if its switch is on (THE-241)
 	_arrive()
 	if camera != null:
 		_follow(true)

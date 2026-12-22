@@ -2,7 +2,7 @@
 
 `tools/devlog_credits/devlog_credits.tscn` (THE-179) is a rough version. The creator beats his head on a wall in time to the
 music, once for each real mistake, while real counts fill up beside him. "Let's make the whole thing 3D" takes his head off. Pip
-dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 8.
+dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 30.
 
 **It is in no build and nothing opens it.** Every export preset leaves out `tools/*`, so it lives there until the user says it
 goes in the game. The Christmas ending is a different thing: `ending.md`.
@@ -13,9 +13,10 @@ goes in the game. The Christmas ending is a different thing: `ending.md`.
 - Video with sound: `--write-movie out.avi --fixed-fps 30 ... -- --track=denpa --quit`, then ffmpeg to mp4.
 
 ## Change it
-- **Mistakes**: a line each in `mistakes.txt`: when, what, proof. The line starting `!` is the one that takes the head. The bars are
-  shared out again by themselves, and the hits get harder down the list. Up to about 16 before the `!` and 8 from it stay readable.
-  Real ones only, from `docs/devlog/moments.md`, the history or the board.
+- **Mistakes**: a line each in `mistakes.txt`: when, what, pain (1 to 10), the damage, proof. More pain hits harder and bleeds more. A
+  damage that starts with a number counts up and fills a bar. The line starting `!` is the one that takes the head. The bars are shared
+  out again by themselves, and the hits get harder down the list. About 16 before the `!` and 16 from it stay readable; for more, raise
+  `MORE_BARS` in `make_music.py` and make the music again. Real ones only, from `docs/devlog/moments.md`, the history or the board.
 - **Stats**: `make_stats.py` counts them into `stats.json`. The green bars are counted, or carry their source under `NOTED` in that
   script. Those with dates show the true total on the date of the mistake on show; the rest fill evenly to the true number. The red
   bars are jokes, except the headbutts and villagers, which count what's on screen.

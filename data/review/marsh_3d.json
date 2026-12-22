@@ -1,0 +1,19 @@
+{
+	"title": "The marsh in 3D",
+	"look": [
+		"Walk all four marsh places to the overworld: should these replace the paintings?",
+		"Is the camera at a good distance, and does Pip walk at a good pace?",
+		"Watch the frog, Firefly and squirrel scenes: can you always see who's talking?"
+	],
+	"pr": 460,
+	"card": "THE-241",
+	"added": "2026-12-22",
+	"order": 21,
+	"jump": {
+		"scene": "res://scenes/screens/m1_arrival_morning_01.tscn",
+		"marsh_3d": true,
+		"flags": {
+			"prologue": true
+		}
+	}
+}
