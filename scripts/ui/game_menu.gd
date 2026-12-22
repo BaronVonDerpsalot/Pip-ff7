@@ -83,11 +83,15 @@ func _ready() -> void:
 	add_child(_nav)
 	visible = false
 	Input.joy_connection_changed.connect(_on_pad_changed)
+	for pad in Input.get_connected_joypads():
+		CartridgeTilt.apply(pad)  # the NES cartridge's tilt stays muted outside the games made for it
 
 
 ## The pad in use came unplugged (or its battery went): pause where Start would, so nothing goes on without the
 ## player, and name the keyboard's keys from here on. The engine already lets go of whatever the pad was holding.
-func _on_pad_changed(_device: int, connected: bool) -> void:
+func _on_pad_changed(device: int, connected: bool) -> void:
+	if connected:
+		CartridgeTilt.apply(device)
 	if connected or not Input.get_connected_joypads().is_empty() or not ButtonHints.using_pad():
 		return
 	ButtonHints.forget()

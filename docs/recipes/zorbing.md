@@ -1,0 +1,18 @@
+# Recipe: Pip goes zorbing (THE-288)
+
+A Minigame3D in the arena (`minigames-3d.md`). The host is the badger on Pipe Hill (`data/minigames/spots.json`).
+
+| To change | Edit |
+|---|---|
+| the hill: bends, steepness, width, hay bales, streams, sheep, mushrooms, beans, checkpoints | the tables at the top of `scripts/minigames/zorb_course.gd` |
+| the feel: top speed (`drag`), steering, how hard bends throw him | the exports and constants in `scripts/minigames/zorbing.gd`; easy mode is in `MinigameAssist.EASY` |
+| how it looks | `zorb_set.gd` (scenery), `zorb_ball.gdshader` (the frosted ball) |
+| Pip's pose | `zorb_pip.gd` (bones pointed in code; the rig and its clips are untouched) |
+| the jacket and shades on the title card | `zorb_outfit.gd` and the two `zorb_*` shaders beside it |
+
+- The ball is moved by hand in (s metres down the hill, u metres across), not by the physics engine.
+- Check it: `only=zorbing` in the tests. Bot times: `godot --headless --path . res://scratch/zorb/shot.tscn -- /tmp/zorb --bot`. Pictures: the same scene without `--headless` and `--bot`, under `xvfb-run` with `--rendering-method gl_compatibility`.
+
+## Gotchas
+- **Clothes without touching the rig** (2026-12-22): the jacket is a second skinned mesh cut from Pip's own triangles by skin weight and pushed out along the normals, sharing his `Skin`. It follows any pose. Cut hems in the shader (his rest position is in UV2), or they come out jagged.
+- A minigame added to `spots.json` also changes the host count that `wickwater_3d.gd`'s `--probe` expects.

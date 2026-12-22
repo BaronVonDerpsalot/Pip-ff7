@@ -36,7 +36,8 @@ static const char *CFG_FILE = "/pip.cfg";
 
 static BlowDetector detector;
 static Tilt tilt;
-static Mode mode = MODE_BLOW;
+static Recentre recentre;
+static Mode mode = MODE_TILT;  // tilt is on from power-up; the game ignores it except in tilt games
 
 // ---- mic -----------------------------------------------------------------------------------------------------
 static int16_t pdmChunk[512];
@@ -430,6 +431,7 @@ void setup() {
 
 void loop() {
   static MicFrame mic;
+  static uint32_t centredUntil = 0;
   static uint32_t lastImu = 0, lastSlow = 0, lastPlot = 0, lastSend = 0, clapUntil = 0;
   static hid_gamepad_report_t sent = {};
   static bool sentOk = false, switchWas = false, centreWas = false, centreOnBoot = true;
@@ -456,6 +458,11 @@ void loop() {
     if (centreOnBoot && now > 1000) {
       tilt.centre(grav);
       centreOnBoot = false;
+    }
+    if (recentre.update(mic.held, sqrtf(dot3(acc, acc)), now) && mode != MODE_BLOW) {  // blow + double tap
+      tilt.centre(grav);
+      centredUntil = now + 800;
+      say("centred (blow + double tap)");
     }
   }
 
@@ -517,6 +524,11 @@ void loop() {
 
   // Light: red while not connected (blinking), dim blink when connected, green while it hears a blow.
   if (ledForced >= 0) led(ledForced & 4, ledForced & 2, ledForced & 1);
+  else if (now < centredUntil) led(true, true, true);  // white: level has been set
+  else if (recentre.waiting()) {  // white blinking: put it down, level is about to be taken
+    bool on = now % 300 < 100;
+    led(on, on, on);
+  }
   else if (mic.held) led(false, true, false);
   else if (calStage == 4 || calStage == 3) led(true, false, true);
   else if (usbUp() || Bluefruit.connected()) led(false, false, now % 3000 < 30);
