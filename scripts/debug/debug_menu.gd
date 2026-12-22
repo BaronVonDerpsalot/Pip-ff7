@@ -746,12 +746,6 @@ func _look3d_rows() -> Array[Dictionary]:
 	rows.append(_toggle("Names and titles", "The name and title text over villagers, doors, quest spots, exits and minigame hosts. Kept for next time. (Speech bubbles stay.)",
 			func() -> bool: return ViewPrefs.name_labels(),
 			func(v: bool) -> void: ViewPrefs.set_name_labels(v)))
-	if scene.has_method("apply_view_prefs"):
-		rows.append(_toggle("Grass jam", "The raised, plain green layer where the grass grows, which hides Pip's feet. Kept for next time.",
-				func() -> bool: return ViewPrefs.grass_jam(),
-				func(v: bool) -> void:
-					ViewPrefs.set_grass_jam(v)
-					scene.call("apply_view_prefs")))
 	rows.append(_header("Fog"))
 	rows.append(_toggle("Fog", "Distance fog on or off.",
 			func() -> bool: return env.fog_enabled,
@@ -822,10 +816,10 @@ func _look3d_rows() -> Array[Dictionary]:
 				func(v: float) -> void: sun.directional_shadow_max_distance = v, 10.0, 400.0, 5.0))
 	rows.append(_header("Picture"))
 	if scene.get("_tuft_holder") != null:
-		rows.append(_toggle("Ground cover", "The grass clumps, flowers, bushes and mushrooms scattered over the ground. It costs about 1.5 to 3.5 ms a frame on the PC; off is a bare, smooth ground. Save it with 'Save these values as my default look'.",
+		rows.append(_toggle("Ground cover", "The swaying grass tufts, small flowers, pebbles and mushrooms on the ground. Off leaves the turf. Save it with 'Save these values as my default look'.",
 				func() -> bool: return (scene.get("_tuft_holder") as Node3D).visible,
 				func(v: bool) -> void: (scene.get("_tuft_holder") as Node3D).visible = v))
-		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1. Most of the GPU time goes to the cover; 0.5 is half the plants. Save it with 'Save these values as my default look'.",
+		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1; 0.5 is half the tufts. Save it with 'Save these values as my default look'.",
 				func() -> float: return float(scene.get("cover_density")),
 				func(v: float) -> void: scene.set("cover_density", v), 0.0, 1.0, 0.05))
 	var cam := _first_of("Camera3D") as Camera3D

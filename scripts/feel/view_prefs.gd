@@ -1,7 +1,7 @@
 class_name ViewPrefs
 extends RefCounted
-## Player view options for the 3D districts, kept in user://view.cfg: how far back the camera sits and whether the raised
-## "grass jam" layer is drawn (docs/recipes/grass-jam.md). The debug menu's 3D look page changes them live; the district
+## Player view options for the 3D districts, kept in user://view.cfg: how far back the camera sits, the outlines and the
+## name labels. The debug menu's 3D look page changes them live; the district
 ## reads them every frame, so a change shows at once and is there next time.
 
 const PATH := "user://view.cfg"
@@ -11,7 +11,6 @@ const DEFAULT_DIST := 0   # Close; this and the defaults below are the ones the 
 
 static var _loaded := false
 static var _dist := DEFAULT_DIST
-static var _jam := true
 static var _names := false         # the name and title labels over villagers, doors, quest spots, signs and minigame hosts
 const GROUP_LABELS := &"name_labels"
 static var _line_width := 0.3      # outline thickness of houses and props, a multiple of the built width
@@ -25,7 +24,6 @@ static func _ensure() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) == OK:
 		_dist = clampi(int(cfg.get_value("view", "camera_distance", DEFAULT_DIST)), 0, DIST_NAMES.size() - 1)
-		_jam = bool(cfg.get_value("view", "grass_jam", true))
 		_names = bool(cfg.get_value("view", "name_labels", _names))
 		_line_width = float(cfg.get_value("view", "outline_width", _line_width))
 		_line_strength = float(cfg.get_value("view", "outline_strength", _line_strength))
@@ -34,7 +32,6 @@ static func _ensure() -> void:
 static func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("view", "camera_distance", _dist)
-	cfg.set_value("view", "grass_jam", _jam)
 	cfg.set_value("view", "name_labels", _names)
 	cfg.set_value("view", "outline_width", _line_width)
 	cfg.set_value("view", "outline_strength", _line_strength)
@@ -57,17 +54,6 @@ static func camera_distance() -> float:
 static func set_camera_distance(i: int) -> void:
 	_ensure()
 	_dist = clampi(i, 0, DIST_NAMES.size() - 1)
-	_save()
-
-
-static func grass_jam() -> bool:
-	_ensure()
-	return _jam
-
-
-static func set_grass_jam(on: bool) -> void:
-	_ensure()
-	_jam = on
 	_save()
 
 

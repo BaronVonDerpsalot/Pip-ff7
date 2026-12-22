@@ -516,7 +516,10 @@ func _build_terrain_tiles(grass: Material) -> void:
 		_tuft_pending.append(o)
 		n += 1
 	holder.set_meta("noshift", true)
-	_tuft_holder = holder
+	_tuft_holder = Node3D.new()
+	_tuft_holder.name = "GroundCover"
+	_tuft_holder.set_meta("noshift", true)
+	add_child(_tuft_holder)
 	print("TERRAIN %d tiles, %d triangles, built in %.0f ms" % [n, tris, (Time.get_ticks_usec() - t0) / 1000.0])
 
 
@@ -526,11 +529,14 @@ func _build_terrain_tiles(grass: Material) -> void:
 const TUFT_RANGE := 34.0              # the plants are gone by here; tiles within this plus a tile are built
 const TUFT_FADE_START := 18.0        # where it begins
 const TUFT_FADE_END := 34.0
-const TUFT_PER_TILE := 3600
+const TUFT_PER_TILE := 5400
 const NATURE := "res://assets/nature_kit/"
-const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
-		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
-		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
+const NATURE_PIECES := ["Flower_3_Single", "Flower_4_Group", "Clover_1", "Clover_2", "Pebble_Round_1", "Pebble_Round_2",
+		"Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
+## Grass is our own tufts of swaying blades (grass_clump.gdshader), two shapes of each.
+const CLUMPS := ["Clump_1", "Clump_2"]
+const CLUMP_SHADER := preload("res://scripts/grass_clump.gdshader")
+const CLUMP_LOW_SHARE := 0.45        # the share of tufts the Low preset draws
 const TUFT_BUDGET_US := 1500       # most a frame may spend on ground cover, so loading chunks never hitches
 var _nature_meshes := {}
 var _nature_requested := false
@@ -542,13 +548,44 @@ func _nature_mesh(piece: String) -> Mesh:
 	return _nature_meshes.get(piece)
 
 
+## A tuft of nine tapered, leaning blades as one mesh. UV.y runs from 1 at the root to 0 at the tip.
+func _clump_mesh(seed_: int) -> Mesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 9:
+		var at := Vector3(rng.randf_range(-0.2, 0.2), 0.0, rng.randf_range(-0.2, 0.2))
+		var yaw := Basis(Vector3.UP, rng.randf() * TAU)
+		var h := rng.randf_range(0.26, 0.52)
+		var lean := yaw * Vector3(0, 0, rng.randf_range(0.05, 0.2))
+		for r in 3:
+			var q: Array = []
+			for y: int in [r, r + 1]:
+				var f := float(y) / 3.0
+				for x: float in [-0.5, 0.5]:
+					var across := yaw * Vector3(x * 0.1 * (1.0 - f), 0, 0)
+					q.append([at + across + Vector3(0, f * h, 0) + lean * f * f, Vector2(x + 0.5, 1.0 - f)])
+			for k: int in [0, 2, 1, 1, 2, 3]:
+				st.set_uv(q[k][1])
+				st.set_normal(Vector3.UP)
+				st.add_vertex(q[k][0])
+	var mesh := st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = CLUMP_SHADER
+	mesh.surface_set_material(0, m)
+	return mesh
+
+
 ## Loads the kit's pieces on a thread at first call, then turns one into a cached mesh a frame. True when all are ready,
 ## so nothing in the stream ever waits on the disk or parses a glTF in the middle of a frame.
 func _nature_warm() -> bool:
-	if _nature_meshes.size() >= NATURE_PIECES.size():
+	if _nature_meshes.size() >= NATURE_PIECES.size() + CLUMPS.size():
 		return true
 	if not _nature_requested:
 		_nature_requested = true
+		for i in CLUMPS.size():
+			_nature_meshes[CLUMPS[i]] = _clump_mesh(i + 1)
 		for piece: String in NATURE_PIECES:
 			ResourceLoader.load_threaded_request(NATURE + piece + ".gltf")
 	for piece: String in NATURE_PIECES:
@@ -604,7 +641,8 @@ var _tuft_vel := Vector2.ZERO
 ## Ground cover is built per terrain tile, nearest to Pip first, in small slices: a frame spends at most TUFT_BUDGET_US
 ## here (scatter a few hundred points, or build one piece's MultiMesh), so streaming never stalls a frame.
 func _tuft_stream() -> void:
-	if (_tuft_pending.is_empty() and _tuft_job.is_empty()) or _tuft_holder == null or _pip == null:
+	# nothing is built while the debug menu has the cover off; what is pending waits for it to come back
+	if (_tuft_pending.is_empty() and _tuft_job.is_empty()) or _tuft_holder == null or not _tuft_holder.visible or _pip == null:
 		return
 	if not _nature_warm():
 		return
@@ -659,7 +697,6 @@ func _tuft_stream() -> void:
 			job["phase"] = 2
 	else:
 		_add_blobs(_tuft_holder, o)
-		_add_grass_jam(_tuft_holder, o)
 		_tuft_job = {}
 	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
 
@@ -804,89 +841,6 @@ func _add_blobs(holder: Node3D, o: Vector2) -> void:
 
 
 
-# --- Grass jam ------------------------------------------------------------------------------------------------------
-## A raised, zero-detail layer of green pads where the grass grows (the user, 21 Dec: "grass jam on toast"). Knee-high at
-## most, so Pip's feet (and at the tallest, knees) disappear behind it. One flat-shaded mesh per terrain tile (about 3k
-## triangles, one draw call), drawn only near the camera, and nothing stands in it: it never slows Pip. Off in the debug
-## menu's 3D look page (`ViewPrefs.grass_jam`).
-const JAM_CELL := 3.0
-const JAM_SIDES := 6
-const JAM_RANGE := 46.0
-const JAM_GROUP := &"grass_jam"
-var _jam_mat: ShaderMaterial
-
-
-func _add_grass_jam(holder: Node3D, o: Vector2) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Vector2i(o)) ^ 0x6a41
-	var dark := Color(0.14, 0.30, 0.10)
-	var mid := Color(0.32, 0.55, 0.18)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
-	var cells := int(Terrain.TILE / JAM_CELL)
-	var count := 0
-	for ix in cells:
-		for iz in cells:
-			var c := o + (Vector2(ix, iz) + Vector2(rng.randf_range(0.25, 0.75), rng.randf_range(0.25, 0.75))) * JAM_CELL
-			var dens := _grass_density(c)
-			var r := rng.randf_range(1.5, 2.2)
-			var h0 := rng.randf_range(0.2, 0.4)
-			var yaw := rng.randf() * TAU
-			var jitter: Array[float] = []
-			for k in JAM_SIDES:
-				jitter.append(rng.randf_range(0.8, 1.15))
-			if dens < 0.3 or c.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
-				continue
-			if _terrain.dmin_paved(c, _paving_radii()) < r + 1.2 or _terrain_pond_at(c, r + 1.0):
-				continue
-			var foot: Array[Vector3] = []
-			var crown: Array[Vector3] = []
-			for k in JAM_SIDES:
-				var a := yaw + TAU * k / JAM_SIDES
-				var d := Vector2(cos(a), sin(a))
-				var pf := c + d * r * jitter[k]
-				var pc := c + d * r * jitter[k] * 0.62
-				foot.append(Vector3(pf.x - centre.x, _ground_y(pf.x, pf.y) - 0.06, pf.y - centre.y))
-				crown.append(Vector3(pc.x - centre.x, _ground_y(pc.x, pc.y) + h0 * rng.randf_range(0.8, 1.15), pc.y - centre.y))
-			var top := Vector3(c.x - centre.x, _ground_y(c.x, c.y) + h0 * 1.2, c.y - centre.y)
-			if foot.any(func(f: Vector3) -> bool: return absf(f.y - top.y) > 2.2):
-				continue  # it would hang down a cliff's side like a green sheet
-			for k in JAM_SIDES:
-				var k2 := (k + 1) % JAM_SIDES
-				_jam_tri(st, foot[k], foot[k2], crown[k], dark, dark, mid)
-				_jam_tri(st, foot[k2], crown[k2], crown[k], dark, mid, mid)
-				_jam_tri(st, crown[k], crown[k2], top, mid, mid, mid.lightened(0.08))
-			count += 1
-	if count == 0:
-		return
-	st.generate_normals()
-	if _jam_mat == null:
-		_jam_mat = ShaderMaterial.new()
-		_jam_mat.shader = preload("res://scripts/meadow_blob.gdshader")
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = _jam_mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = JAM_RANGE
-	mi.position = Vector3(centre.x, 0.0, centre.y)
-	mi.visible = ViewPrefs.grass_jam()
-	mi.add_to_group(JAM_GROUP)
-	mi.set_meta("noshift", true)
-	holder.add_child(mi)
-
-
-func _jam_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) -> void:
-	for pair: Array in [[a, ca], [b, cb], [c, cc]]:
-		st.set_color(pair[1])
-		st.add_vertex(pair[0])
-
-
-## The debug menu changed the grass jam option.
-func apply_view_prefs() -> void:
-	get_tree().call_group(JAM_GROUP, "set_visible", ViewPrefs.grass_jam())
-
-
 var _grass_noise: FastNoiseLite = null
 
 
@@ -919,26 +873,16 @@ func _tuft_point(groups: Dictionary, o: Vector2, rng: RandomNumberGenerator) -> 
 	if rng.randf() > dens:
 		return
 	var pt := Vector3(p.x, _ground_y(p.x, p.y) - 0.02, p.y)
-	var roll := rng.randf()
-	var piece := "Grass_Common_Short"
-	if roll < 0.15:
-		piece = "Grass_Common_Tall"
-	elif roll < 0.3:
-		piece = "Grass_Wispy_Short"
-	elif roll < 0.34:
-		piece = "Grass_Wispy_Tall"
-	_put(groups, piece, pt, rng.randf_range(0.7, 1.25))
-	# where the grass is thickest a second clump stands over the first: a second layer
-	if dens > 0.95 and rng.randf() < 0.6:
-		_put(groups, "Grass_Common_Short", pt + Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)), rng.randf_range(0.8, 1.4))
+	_put(groups, CLUMPS[rng.randi() % CLUMPS.size()], pt, rng.randf_range(0.7, 1.2))
+	# where the grass is thickest a second tuft stands beside the first
+	if dens > 0.95 and rng.randf() < 0.5:
+		_put(groups, CLUMPS[rng.randi() % CLUMPS.size()], pt + Vector3(rng.randf_range(-0.4, 0.4), 0.0, rng.randf_range(-0.4, 0.4)), rng.randf_range(0.9, 1.4))
 	var extra := rng.randf()
-	if dens > 0.5 and extra < 0.09:
-		_put(groups, ["Flower_3_Group", "Flower_4_Group", "Flower_3_Single"][rng.randi() % 3], pt, rng.randf_range(0.9, 1.5))
-	elif extra < 0.15:
-		_put(groups, ["Clover_1", "Clover_2", "Plant_7", "Plant_1"][rng.randi() % 4], pt, rng.randf_range(0.8, 1.4))
-	elif dens > 0.9 and extra < 0.17:
-		_put(groups, ["Bush_Common", "Bush_Common_Flowers", "Fern_1"][rng.randi() % 3], pt, rng.randf_range(0.7, 1.2))
-	elif extra > 0.985:
+	if dens > 0.5 and extra < 0.04:
+		_put(groups, ["Flower_3_Single", "Flower_4_Group"][rng.randi() % 2], pt, rng.randf_range(0.3, 0.48))
+	elif extra < 0.06:
+		_put(groups, ["Clover_1", "Clover_2"][rng.randi() % 2], pt, rng.randf_range(0.7, 1.1))
+	elif extra > 0.994:
 		_put(groups, ["Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"][rng.randi() % 8], pt, rng.randf_range(0.6, 1.4))
 
 
@@ -978,7 +922,12 @@ var cover_density := 1.0:
 			for n in _tuft_holder.get_children():
 				var m := n as MultiMeshInstance3D
 				if m != null and m.multimesh != null:
-					m.multimesh.visible_instance_count = int(m.multimesh.instance_count * cover_density)
+					m.multimesh.visible_instance_count = int(m.multimesh.instance_count * cover_density * _tuft_share(m.multimesh.mesh))
+
+
+func _tuft_share(mesh: Mesh) -> float:
+	var clump: bool = CLUMPS.any(func(n: String) -> bool: return _nature_meshes.get(n) == mesh)
+	return CLUMP_LOW_SHARE if clump and Quality.current() == Quality.Tier.LOW else 1.0
 
 
 func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator, half := 24.0) -> void:
@@ -995,8 +944,8 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 		var sc: float = e[1]
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.25), sc))
 		mm.set_instance_transform(i, Transform3D(b, (e[0] as Vector3) - Vector3(centre.x, 0.0, centre.y)))
-	if cover_density < 1.0:
-		mm.visible_instance_count = int(mm.instance_count * cover_density)
+	if cover_density * _tuft_share(mesh) < 1.0:
+		mm.visible_instance_count = int(mm.instance_count * cover_density * _tuft_share(mesh))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1007,6 +956,29 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 	mmi.custom_aabb = AABB(Vector3(-half - 2.0, -8.0, -half - 2.0), Vector3(half * 2.0 + 4.0, 60.0, half * 2.0 + 4.0))
 	mmi.set_meta("noshift", true)
 	parent.add_child(mmi)
+
+
+var _turf_noise: Array[NoiseTexture2D] = []
+
+
+## Gives a grass material its thick turf (m3d_toon.gdshader). The two noise pictures are shared and made once.
+func _turfed(m: ShaderMaterial) -> ShaderMaterial:
+	if _turf_noise.is_empty():
+		for i in 2:
+			var noise := FastNoiseLite.new()
+			noise.frequency = 0.06 * (i + 1)
+			noise.seed = i + 1
+			var t := NoiseTexture2D.new()
+			t.noise = noise
+			t.seamless = true
+			t.width = 256
+			t.height = 256
+			_turf_noise.append(t)
+	m.set_shader_parameter("turf", true)
+	m.set_shader_parameter("turf_shape", _turf_noise[0])
+	m.set_shader_parameter("turf_detail", _turf_noise[1])
+	m.set_shader_parameter("turf_layers", 6 if Quality.current() == Quality.Tier.LOW else 12)
+	return m
 
 
 func _build_static_ground() -> void:
@@ -1021,7 +993,8 @@ func _build_static_ground() -> void:
 	# with a terrain mesh the flat plane sinks below its deepest hollow and pond bed, so it never covers them
 	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -3.0 if terrain_on else -0.04, bb.get_center().y), 0.0, null, false)
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var grass := _mat(2, GRASS_A, GRASS_B)
+	var grass := _turfed(_mat(2, GRASS_A, GRASS_B))
+	g.material_override = grass
 	if terrain_on:
 		_build_terrain_tiles(grass)
 	var cliff := _mat(3, DIRT_A, DIRT_B)
@@ -1851,7 +1824,7 @@ func _colour_levels(entries: Array[Dictionary]) -> Dictionary:
 func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
 	var lift := LEVEL_STEP * level
 	if sq.get("ground", "dirt") == "grass":
-		var g := _cyl(r * 2.0 + 2.0, 0.05 + lift, _mat(2, GRASS_B, GRASS_A), Vector3(c.x, -0.02, c.y), null, false, 40)
+		var g := _cyl(r * 2.0 + 2.0, 0.05 + lift, _turfed(_mat(2, GRASS_B, GRASS_A)), Vector3(c.x, -0.02, c.y), null, false, 40)
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
 		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
