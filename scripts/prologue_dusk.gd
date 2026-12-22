@@ -35,7 +35,7 @@ func setup(world: PrologueOverworld) -> void:
 	_world = world
 	_from = world.camera_offset
 	_at = world.camera_aim
-	for i in 3:
+	for i in 6:  # three groups, then the same three for the slopes, which the trees there would cut in half
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -43,6 +43,7 @@ func setup(world: PrologueOverworld) -> void:
 		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		mat.billboard_keep_scale = true
 		mat.disable_fog = true
+		mat.no_depth_test = i >= 3
 		mat.albedo_texture = Firefly3D.bright()
 		_glow_mats.append(mat)
 	_hang_lanterns()
@@ -70,7 +71,7 @@ func _hang_lanterns() -> void:
 			var up := i / 12.0
 			var z := lerpf(-50.0, -20.0, up)
 			var out := 5.0 + 13.0 * up + 4.0 * sin(up * 10.0 + side)
-			_lantern(_world.road_x(z) + side * (_world.valley_half(z) + out), z, 12.5, lerpf(0.6, 0.42, up))
+			_lantern(_world.road_x(z) + side * (_world.valley_half(z) + out), z, 11.0, lerpf(0.34, 0.24, up), 3)
 	# The whole village's glow in the haze behind them.
 	_haze = StandardMaterial3D.new()
 	_haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -96,12 +97,12 @@ func _hang_lanterns() -> void:
 		_lamps.append(lamp)
 
 
-func _lantern(x: float, z: float, up: float, size: float) -> void:
+func _lantern(x: float, z: float, up: float, size: float, from_mat := 0) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * size
 	var glow := MeshInstance3D.new()
 	glow.mesh = quad
-	glow.material_override = _glow_mats[_glows.size() % _glow_mats.size()]
+	glow.material_override = _glow_mats[from_mat + _glows.size() % 3]
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	glow.position = Vector3(x, _world.ground_height(x, z) + up, z)
 	add_child(glow)
@@ -163,7 +164,8 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	for i in _glow_mats.size():
-		var lit := smoothstep(0.35 + i * 0.15, 0.6 + i * 0.15, _k)
+		var group := i % 3
+		var lit := smoothstep(0.35 + group * 0.15, 0.6 + group * 0.15, _k)
 		_glow_mats[i].albedo_color = Color(1.0, 0.86, 0.66, lit * (0.88 + 0.12 * sin(_t * (2.1 + i * 0.7) + i * 2.0)))
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:

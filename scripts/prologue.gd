@@ -114,7 +114,7 @@ static func on_screen(screen: Screen) -> void:
 			while calm < 6:
 				if not is_instance_valid(screen) or not screen.is_inside_tree():
 					return
-				if _awake(screen, wait):
+				if GameState.get_npc_flag(wait, "woken"):  # from the fart itself: he's sick for three seconds first
 					screen.pip.scripted = true
 					screen.pip.scripted_input = Vector2.ZERO
 				calm = calm + 1 if _settled(screen, wait) else 0
