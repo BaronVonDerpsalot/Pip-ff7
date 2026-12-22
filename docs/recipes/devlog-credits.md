@@ -2,7 +2,7 @@
 
 `tools/devlog_credits/devlog_credits.tscn` (THE-179) is a rough version. The creator beats his head on a wall in time to the
 music, once for each real mistake, while real counts fill up beside him. "Let's make the whole thing 3D" takes his head off. Pip
-dropkicks him, 28 villagers stomp on the rest, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 8.
+dropkicks him, 28 villagers stomp on the rest, Claude asks politely and then stomps too, the credits roll, and Pip flies off in a biplane (THE-263). About 2 minutes 8.
 
 **It is in no build and nothing opens it.** Every export preset leaves out `tools/*`, so it lives there until the user says it
 goes in the game. The Christmas ending is a different thing: `ending.md`.
@@ -21,7 +21,8 @@ goes in the game. The Christmas ending is a different thing: `ending.md`.
   bars are jokes, except the headbutts and villagers, which count what's on screen.
 - **Music**: `make_music.py` makes three tracks from nothing (the only borrowed tune is "Jingle Bells", 1857), so there's no licence.
   For another track, put the ogg and a `.json` beside it with its bpm, first beat, and the bars where the parts start.
-- **Villagers**: `CAST` in `party.gd`. **The maker**: `maker.gd`; a real model keeps `swing`, `hit`, `lose_head` and `damage`.
+- **Villagers**: `CAST` in `party.gd`; after `PATIENT` of them they land every beat. **Claude**: `claude.gd`, landing `CLAUDE_BEFORE` beats
+  before the credits. **The maker**: `maker.gd`; a real model keeps `swing`, `hit`, `lose_head` and `damage`.
 
 ## Known gaps
 - `art`: the maker, the computer with cables for hair, the room, the plane, the jacket, scarf and goggles are boxes and balls. Pip's
