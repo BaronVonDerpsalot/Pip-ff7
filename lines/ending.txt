@@ -40,6 +40,16 @@ firefly_happy | road | Firefly | Glowed all night long. Didn't ask anybody.
 pip_happy | square | Pip | Was given one scoop, counted. Shared it. Nobody can work out how to count that.
 toad, mistle, fennick, firefly_laughing, pip_surprised, pellicott | square | Everybody | Were asked to hold still. One of them couldn't hold it. | | parp
 
+# Only when there's a film to give (PrivateFilm): Pip holds up a sealed reel tin, before the goodbye. To drop the
+# moment, delete these lines.
+== reel
+Pip [happy]: I found this! There's something on it, but I can't see what.
+Pip: I think it's for you. I've put it in Extras.
+
+# Only when there's a QR code to show (christine_qr.png): Pip holds it up until Talk is pressed. One line.
+== code
+Pip [happy]: There's this as well. I'm told you point your little glass rectangle at it.
+
 # The very last press, under the dedication.
 == goodbye
 Pip [surprised]: ...Pardon.

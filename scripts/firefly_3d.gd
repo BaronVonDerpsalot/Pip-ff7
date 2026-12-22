@@ -1,8 +1,9 @@
 class_name Firefly3D
 extends Node3D
-## Firefly as a real body in the 3D places of the Prologue (THE-279): the small orange beetle with a lit belly, in
-## Pip's toon fill and ink line, with a warm halo, a trail of sparks and a light of her own. She turns her face to the
-## camera, so she can always be told from the marsh's ordinary fireflies. Whoever owns her sets `position` and `glow`.
+## Firefly in every 3D place (THE-279). In a scene, or a talk she has a line in, she is the small orange beetle with a
+## lit belly, in Pip's toon fill and ink line. The rest of the time she is just a bright light at Pip's side. Between the
+## two she flares, spins and bursts into sparks (`form`). She has a warm halo, a trail of sparks and a light of her own,
+## and turns her face to the camera. Whoever owns her sets `position` and `glow`.
 
 const MODEL := preload("res://assets/creatures/firefly_real/firefly_real_live.glb")
 const TOON := preload("res://scripts/pip_toon.gdshader")
@@ -14,6 +15,20 @@ const TALL := 0.8
 ## Her light, on FireflyFollower's scale: GLOW_DIM nearly out, GLOW_REST as usual, GLOW_FLARE right after a fart.
 var glow := FireflyFollower.GLOW_REST
 
+## 1 is the beetle, 0 is only her light. `wanted` picks which; set `follow_story` false to choose by `embodied`.
+var form := 0.0
+var follow_story := true
+var embodied := false
+## Keeps her body out with nobody talking (she is waiting to be spoken to).
+var stay := false
+## Seconds the change takes, and how long she stays out after her last line, so a talk in two boxes is one visit.
+const CHANGE := 0.55
+const LINGER := 0.7
+
+var _flash := 0.0
+var _alone := LINGER
+var _spark: Sprite3D
+var _burst := CPUParticles3D.new()
 var _body := Node3D.new()
 var _halo: Sprite3D
 var _core: Sprite3D
@@ -53,10 +68,22 @@ func _ready() -> void:
 	hull.set_shader_parameter("thickness", 0.012 / k)
 	_halo = _glow_card(3.0)
 	_core = _glow_card(1.7)
+	_spark = _glow_card(1.05)
+	_spark.texture = _bright()
+	_spark.pixel_size = 1.05 / _spark.texture.get_width()
+	_spark.render_priority = 1
 	_light.light_color = Color(1.0, 0.70, 0.32)
 	_light.omni_range = 7.0
 	add_child(_light)
 	_build_sparks()
+
+
+## Her light with no body: white hot in the middle, so it reads as a light in full sun too.
+static func _bright() -> GradientTexture2D:
+	var tex := FireflyFollower.glow_texture()
+	tex.gradient.colors = PackedColorArray([Color(1.0, 1.0, 0.94), Color(1.0, 0.98, 0.76), Color(1.0, 0.74, 0.25, 0.75), Color(1.0, 0.5, 0.1, 0.0)])
+	tex.gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.52, 1.0])
+	return tex
 
 
 func _glow_card(width: float) -> Sprite3D:
@@ -102,16 +129,67 @@ func _build_sparks() -> void:
 	_sparks.mesh = dot
 	_sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_sparks)
+	_burst.mesh = dot
+	_burst.color_ramp = fade
+	_burst.amount = 34
+	_burst.lifetime = 0.8
+	_burst.one_shot = true
+	_burst.explosiveness = 0.95
+	_burst.emitting = false
+	_burst.local_coords = false
+	_burst.spread = 180.0
+	_burst.initial_velocity_min = 1.2
+	_burst.initial_velocity_max = 2.6
+	_burst.damping_min = 2.0
+	_burst.damping_max = 3.0
+	_burst.gravity = Vector3(0.0, -0.8, 0.0)
+	_burst.scale_amount_min = 0.7
+	_burst.scale_amount_max = 1.7
+	_burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_burst)
+
+
+## Whether the story has her on stage: a painted or marsh cutscene, or a talk she has a line in.
+static func on_stage(tree: SceneTree) -> bool:
+	if Cutscene.running or tree.get_first_node_in_group(&"firefly_speaks") != null:
+		return true
+	for box in tree.get_nodes_in_group(&"dialogue_box"):
+		if not box.is_queued_for_deletion() and (box as DialogueBox).has_speaker(FireflyFollower.NAME):
+			return true
+	return false
+
+
+## Shows her as she should be right now, with no change to watch (a place has just opened).
+func settle() -> void:
+	if follow_story:
+		embodied = stay or on_stage(get_tree())
+		_alone = 0.0 if embodied else LINGER
+	form = 1.0 if embodied else 0.0
+	_flash = 0.0
+
+
+func _change(delta: float) -> void:
+	if follow_story:
+		_alone = 0.0 if stay or on_stage(get_tree()) else _alone + delta
+		var out := _alone < LINGER
+		if out != embodied:
+			embodied = out
+			_flash = 1.0
+			_burst.restart()
+	form = move_toward(form, 1.0 if embodied else 0.0, delta / CHANGE)
+	_flash = move_toward(_flash, 0.0, delta / (CHANGE * 1.3))
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_change(delta)
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
 		var to := cam.global_position - global_position
 		_body.rotation.y = atan2(to.x, to.z) + 0.35 + sin(_t * 0.9) * 0.18
 		var back := Vector3(to.x, 0.0, to.z).normalized() * -0.12
 		_halo.position = back
+		_spark.position = -back
 		_core.position = back
 	# She banks into the way she is flying, and never hangs quite still.
 	if _was != Vector3.INF and delta > 0.0:
@@ -119,14 +197,20 @@ func _process(delta: float) -> void:
 	_was = global_position
 	_body.rotation.z = -_lean + sin(_t * 31.0) * 0.035
 	_body.position.y = sin(_t * 26.0) * 0.012
+	# Out of the light: she grows a little past her size and settles, with one turn on the way.
+	_body.visible = form > 0.02
+	_body.scale = Vector3.ONE * maxf(form + sin(form * PI) * 0.35, 0.02)
+	_body.rotation.y += (1.0 - smoothstep(0.0, 1.0, form)) * TAU
 	var lit := clampf(glow / FireflyFollower.GLOW_REST, 0.0, 1.0)
 	var flare := clampf((glow - FireflyFollower.GLOW_REST) / (FireflyFollower.GLOW_FLARE - FireflyFollower.GLOW_REST), 0.0, 1.0)
 	var pulse := 1.0 + sin(_t * 3.4) * 0.06
 	_halo.modulate = Color(ORANGE, 0.95 * lit)
-	_halo.scale = Vector3.ONE * (lerpf(0.4, 1.0, lit) + flare * 0.9) * pulse
+	_halo.scale = Vector3.ONE * (lerpf(0.4, 1.0, lit) + flare * 0.9 + _flash * 0.9) * lerpf(0.7, 1.0, form) * pulse
 	_core.modulate = Color(1.0, 0.66, 0.20, lit)
-	_core.scale = Vector3.ONE * (lerpf(0.5, 1.0, lit) + flare * 0.5) * pulse
-	_light.light_energy = glow * 1.5
+	_core.scale = Vector3.ONE * (lerpf(0.5, 1.0, lit) + flare * 0.5 + _flash * 0.8) * lerpf(0.75, 1.0, form) * pulse
+	_spark.visible = form < 0.98
+	_spark.scale = Vector3.ONE * (lerpf(0.55, 1.0, lit) + flare * 0.4 + _flash * 1.4) * (1.0 - form) * (1.0 + sin(_t * 9.0) * 0.08)
+	_light.light_energy = glow * (1.5 + _flash * 2.0)
 	_sparks.emitting = lit > 0.5
 	# Nearly out, her colours go down with her light.
 	var tone := Color(0.50, 0.46, 0.50).lerp(Color(1.45, 1.15, 0.95), lit)

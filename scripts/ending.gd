@@ -315,6 +315,14 @@ func _dedication() -> void:
 	await _wait(1.1, false)
 	if not is_inside_tree():
 		return
+	if PrivateFilm.offered():
+		await _give_the_reel()
+		if not is_inside_tree():
+			return
+	if PrivateFilm.code_offered():
+		await _hold_up_the_code()
+		if not is_inside_tree():
+			return
 	for line in DialogueBox.load_conversation("goodbye", LINES):
 		_say(line)
 		await _wait(2.4, true)
@@ -322,6 +330,46 @@ func _dedication() -> void:
 			return
 	if after_scene != "":
 		ScreenChanger.go(after_scene, &"")
+
+
+## Pip holds up a sealed tin with a film in it, which he has no way of knowing.
+func _give_the_reel() -> void:
+	var said := DialogueBox.load_conversation("reel", LINES)
+	if said.is_empty():
+		return
+	var tin := ReelTin.new()
+	tin.position = Vector2(VIEW.x * 0.5 + 330.0, 640.0)
+	tin.modulate.a = 0.0
+	add_child(tin)
+	_fade(tin, 1.0, 0.6)
+	for line in said:
+		_say(line)
+		await _wait(3.6, true)
+		if not is_inside_tree():
+			return
+	_fade(tin, 0.0, 0.5).tween_callback(tin.queue_free)
+
+
+## Pip holds the QR code up to the screen, and keeps holding it until a press: a phone takes a while to find.
+func _hold_up_the_code() -> void:
+	var card := CodeCard.new()
+	card.position = Vector2((VIEW.x - card.size.x) * 0.5, 270.0)
+	card.modulate.a = 0.0
+	add_child(card)
+	_fade(card, 1.0, 0.6)
+	var said := DialogueBox.load_conversation("code", LINES)
+	if not said.is_empty():
+		_say(said[0])
+	await _wait(1.0, false)  # so a press meant for the line before doesn't put it away
+	_pressed = false
+	while not _pressed:
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	_hush()
+	_fade(card, 0.0, 0.5).tween_callback(card.queue_free)
 
 
 # --- Every frame, and presses -----------------------------------------------------------------------------------------

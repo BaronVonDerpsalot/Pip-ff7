@@ -25,6 +25,7 @@ var _glow := GLOW_REST
 ## What her glow settles to: lower while she is running out (dim), until the next fart.
 var _rest := GLOW_REST
 var _t := 0.0
+var _form := 0.0
 var _tex: GradientTexture2D
 
 
@@ -102,6 +103,13 @@ func _draw() -> void:
 	var s := clampf(h / 160.0, 0.5, 1.6)
 	var r := 125.0 * s * _glow
 	draw_texture_rect(_tex, Rect2(Vector2(-r, -r), Vector2(r, r) * 2.0), false, Color(GOLD, clampf(_glow, 0.0, 1.0)))
+	# Between scenes she is only her light, as in 3D (Firefly3D).
+	_form = move_toward(_form, 1.0 if Firefly3D.on_stage(get_tree()) else 0.0, get_process_delta_time() / Firefly3D.CHANGE)
+	var core := 9.0 * s * (1.0 + sin(_form * PI) * 1.5)
+	draw_circle(Vector2.ZERO, core, Color(1.0, 0.95, 0.75, 1.0 - _form))
+	if _form <= 0.0:
+		return
+	s *= _form
 	var flap := 0.6 + 0.4 * sin(_t * 38.0)
 	draw_circle(Vector2(-11.0, -7.0) * s, 9.0 * s * flap, Color(1, 1, 1, 0.55))
 	draw_circle(Vector2(11.0, -7.0) * s, 9.0 * s * flap, Color(1, 1, 1, 0.55))

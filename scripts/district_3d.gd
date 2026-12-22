@@ -230,6 +230,7 @@ func _ready() -> void:
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
 	FirstSight.begin(self, back.is_empty())
+	FireflyCompanion.attach(self)
 	_run_flags(args)
 
 
@@ -2457,7 +2458,8 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	var tex: Texture2D = null
 	if sp.get("skin", "") != "":
 		tex = load(C + "%s/skins/%s" % [kind, sp["skin"]]) as Texture2D
-	_creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
+	if not FireflyCompanion.hosts(sp):  # Firefly's own game: she flies over there herself
+		_creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.8})
 	var ring := _cyl(2.2, 0.04, _mat(0, Color("c9814a"), Color.WHITE, 1.0, 0.15), pos + Vector3(0, 0.08, 0), null, false, 28)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

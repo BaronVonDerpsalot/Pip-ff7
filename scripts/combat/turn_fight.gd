@@ -17,7 +17,7 @@ extends Node2D
 ## fights the murk blob, then starts again).
 
 const BG := preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
-const FIREFLY_MODEL := preload("res://assets/creatures/firefly/firefly_live.glb")
+const FIREFLY_MODEL := preload("res://assets/creatures/firefly_real/firefly_real_live.glb")
 ## Where a battle backdrop (Combat.backdrop_for) is centred and how big, so its clearing sits under all fighters.
 const BACKDROP_CENTRE := Vector2(1060, 520)
 const BACKDROP_SCALE := 1.14
@@ -2067,7 +2067,7 @@ func _build() -> void:
 	_ff_glow = Sprite2D.new()
 	_ff_glow.texture = _glow_texture()
 	_ff_glow.material = _additive()
-	_ff_glow.modulate = Color(1.0, 0.92, 0.5, 0.6)
+	_ff_glow.modulate = Color(1.0, 0.70, 0.32, 0.6)
 	_ff_glow.position = FIREFLY_AT + Vector2(0, -60)
 	_world.add_child(_ff_glow)
 	_ff_sprite.visible = firefly

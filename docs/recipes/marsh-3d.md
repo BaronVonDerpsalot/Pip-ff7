@@ -19,7 +19,8 @@ look, and they are by default (the user's yes, DECISIONS 2026-12-22). The painti
 - Off the painted path Pip may walk `grow` metres further each side, less the water. A 3D save made there puts him back
   on the path when it's opened on the painting.
 
-- Firefly here and on the overworld is `Firefly3D` (`scripts/firefly_3d.gd`): the orange beetle, lit by `glow`. The
+- Firefly here and on the overworld is `Firefly3D` (`scripts/firefly_3d.gd`): the orange beetle in scenes and
+  in talks she has a line in, a bright light otherwise (`on_stage`, `form`). Wickwater's is `FireflyCompanion`. The
   painted screens keep the drawn `FireflyFollower`, which still decides where she flies.
 - The dustbin at the pool's dead end is `MarshBin` (`scripts/marsh_bin.gd`), placed by `bin` in `PLACES`; 3D only.
 - Steps made for these scenes (`lines/cutscenes.txt`, top): `wipe`, `prop <name> pocket <who>`, `prop <name> held <who>`

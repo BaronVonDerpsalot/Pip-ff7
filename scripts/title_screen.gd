@@ -6,7 +6,7 @@ extends Control
 ## back, and a 16:9 one is zoomed in a little so it has room to drift. Up and down pick a choice, and `talk`
 ## confirms. Start (New game once there's a save) begins a fresh run in `start_scene` through ScreenChanger, as
 ## an exit would; Credits opens the credits scene. With a save on disk, Continue loads the newest one and Load
-## opens the slot list (SaveMenu). Options opens the Options menu (OptionsMenu), and Quit, on a computer, ends the game. The font is the placeholder until the font decision closes (BRIEF, open decision 1).
+## opens the slot list (SaveMenu). Extras opens the dev log and the private film (ExtrasMenu). Options opens the Options menu (OptionsMenu), and Quit, on a computer, ends the game. The font is the placeholder until the font decision closes (BRIEF, open decision 1).
 
 ## The painting behind the title. Any screen painting works; a wider one pans further.
 @export var painting: Texture2D = preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
@@ -19,6 +19,7 @@ extends Control
 ## Where Start goes.
 @export_file("*.tscn") var start_scene := "res://scenes/prologue_overworld.tscn"
 @export_file("*.tscn") var credits_scene := "res://scenes/credits.tscn"
+@export_file("*.tscn") var extras_scene := "res://scenes/extras.tscn"
 
 const VIEW := Vector2(1920, 1080)
 ## The height of a choice, and the top of the lowest one.
@@ -76,9 +77,9 @@ func _ready() -> void:
 	# into regions the build doesn't hold.
 	var rough := not Release.gating()
 	if SaveGame.has_any():
-		_choices.assign(["Continue", "Load", "New game"] + (["Rough run"] if rough else []) + ["Options", "Credits"])
+		_choices.assign(["Continue", "Load", "New game"] + (["Rough run"] if rough else []) + ["Options", "Extras", "Credits"])
 	else:
-		_choices.assign(["Start"] + (["Rough run"] if rough else []) + ["Options", "Credits"])
+		_choices.assign(["Start"] + (["Rough run"] if rough else []) + ["Options", "Extras", "Credits"])
 	if GameSettings.has_window():
 		_choices.append("Quit")
 	# The choices sit on the bottom edge a TV shows, and the title above them however many there are.
@@ -189,6 +190,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				elif is_inside_tree():
 					_show_choices(true)
 					_busy = false
+			"Extras":
+				var away := create_tween()
+				away.tween_property(_veil, "color:a", 1.0, 0.4)
+				await away.finished
+				get_tree().change_scene_to_file(extras_scene)
 			"Quit":
 				var out := create_tween()
 				out.tween_property(_veil, "color:a", 1.0, 0.4)
