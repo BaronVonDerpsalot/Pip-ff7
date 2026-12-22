@@ -29,6 +29,7 @@ var _done := false
 
 
 func _ready() -> void:
+	ScreenMusic.play(self, "credits")
 	if return_to != "":
 		after_scene = return_to
 		return_to = ""
@@ -44,7 +45,7 @@ func _ready() -> void:
 	_roll.add_theme_constant_override("separation", 14)
 	_roll.custom_minimum_size = Vector2(VIEW.x, 0)
 	add_child(_roll)
-	for line in _read_lines():
+	for line in read_lines():
 		if line.begins_with("## "):
 			_roll.add_child(_spacer(60))
 			_roll.add_child(_label(line.trim_prefix("## "), 34, Color(0.95, 0.8, 0.5)))
@@ -87,7 +88,8 @@ func is_on_dedication() -> bool:
 	return _done
 
 
-func _read_lines() -> Array[String]:
+## The lines of the credits, without the notes (the ending rolls them too).
+static func read_lines() -> Array[String]:
 	var out: Array[String] = []
 	var file := FileAccess.open(CREDITS_FILE, FileAccess.READ)
 	if file == null:

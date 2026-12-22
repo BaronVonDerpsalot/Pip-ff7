@@ -6,6 +6,8 @@ extends Control
 
 enum Shape { HAND, MORE }
 
+## Whether the hand clicks by itself on a press. Menus with their own sounds (MenuPicker) turn it off.
+var clicks := true
 var shape := Shape.HAND:
 	set(value):
 		shape = value
@@ -17,6 +19,19 @@ var shape := Shape.HAND:
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shape = Shape.HAND
+
+
+const CLICK_ON := ["move_up", "move_down", "move_left", "move_right", "talk", "ui_accept"]
+
+
+## A window that shows the hand clicks as the player moves or picks (the dialogue box).
+func _input(event: InputEvent) -> void:
+	if not clicks or shape != Shape.HAND or not is_visible_in_tree() or event.is_echo():
+		return
+	for action: String in CLICK_ON:
+		if event.is_action_pressed(action):
+			Sfx.play(self, "menu_click", -8.0)
+			return
 
 
 func _process(_delta: float) -> void:

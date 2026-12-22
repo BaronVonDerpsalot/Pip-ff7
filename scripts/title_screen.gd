@@ -6,7 +6,7 @@ extends Control
 ## back, and a 16:9 one is zoomed in a little so it has room to drift. Up and down pick a choice, and `talk`
 ## confirms. Start (New game once there's a save) begins a fresh run in `start_scene` through ScreenChanger, as
 ## an exit would; Credits opens the credits scene. With a save on disk, Continue loads the newest one and Load
-## opens the slot list (SaveMenu). Options opens the Options menu (OptionsMenu). The font is the placeholder until the font decision closes (BRIEF, open decision 1).
+## opens the slot list (SaveMenu). Options opens the Options menu (OptionsMenu), and Quit, on a computer, ends the game. The font is the placeholder until the font decision closes (BRIEF, open decision 1).
 
 ## The painting behind the title. Any screen painting works; a wider one pans further.
 @export var painting: Texture2D = preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
@@ -21,16 +21,24 @@ extends Control
 @export_file("*.tscn") var credits_scene := "res://scenes/credits.tscn"
 
 const VIEW := Vector2(1920, 1080)
+## The height of a choice, and the top of the lowest one.
+const ROW := 66.0
+const LAST_ROW := 940.0
 var _choices: Array[String] = []
 
 var _choice := 0
 var _items: Array[Label] = []
+var _nav := MenuNav.new()
+var _hints := ButtonHints.new()
+var _swell: Tween
 var _art: TextureRect
 var _veil: ColorRect
 var _busy := true
 
 
 func _ready() -> void:
+	if Music.current() != null:
+		Music.current().silence()  # the last place's music doesn't follow Pip out to the title
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art = TextureRect.new()
 	_art.texture = painting
@@ -63,11 +71,6 @@ func _ready() -> void:
 	shade.size = Vector2(VIEW.x, VIEW.y * 0.65)
 	add_child(shade)
 
-	var name_label := _label(title, 190, Color(1.0, 0.97, 0.9))
-	name_label.position = Vector2(0, 560)
-	if subtitle != "":
-		var sub := _label(subtitle, 44, Color(0.95, 0.88, 0.7))
-		sub.position = Vector2(0, 780)
 	# A build with a release switch (release.json) starts the Prologue and has no Rough run, which would reach
 	# into regions the build doesn't hold.
 	var rough := not Release.gating()
@@ -75,12 +78,26 @@ func _ready() -> void:
 		_choices.assign(["Continue", "Load", "New game"] + (["Rough run"] if rough else []) + ["Options", "Credits"])
 	else:
 		_choices.assign(["Start"] + (["Rough run"] if rough else []) + ["Options", "Credits"])
-	var few := _choices.size() <= 2
+	if GameSettings.has_window():
+		_choices.append("Quit")
+	# The choices sit on the bottom edge a TV shows, and the title above them however many there are.
+	var first := LAST_ROW - (_choices.size() - 1) * ROW
+	var name_label := _label(title, 190, Color(1.0, 0.97, 0.9))
+	name_label.position = Vector2(0, minf(560.0, first - 270.0))
+	if subtitle != "":
+		var sub := _label(subtitle, 44, Color(0.95, 0.88, 0.7))
+		sub.position = Vector2(0, name_label.position.y + 215.0)
 	for i in _choices.size():
-		var item := _label(_choices[i], 46 if few else 42, Color.WHITE)
-		item.position = Vector2(0, (850 + i * 70) if few else (800 - maxi(_choices.size() - 4, 0) * 30 + i * 56))
+		var item := _label(_choices[i], 48, Color.WHITE)
+		item.position = Vector2(0, first + i * ROW)
+		item.pivot_offset = item.size * 0.5
 		_items.append(item)
 	_highlight()
+	_hints.at_foot()
+	_hints.show_hints([[ButtonHints.PICK, "Choose"]])
+	add_child(_hints)
+	_nav.moved.connect(_on_moved)
+	add_child(_nav)
 
 	_veil = ColorRect.new()
 	_veil.color = Color.BLACK
@@ -107,43 +124,75 @@ func _label(text: String, font_size: int, colour: Color) -> Label:
 	return l
 
 
+## The picked choice is gold, arrowed and swells a little.
 func _highlight() -> void:
+	if _swell != null:
+		_swell.kill()
+	_swell = create_tween().set_parallel()
 	for i in _items.size():
 		var on := i == _choice
 		_items[i].text = ("›  %s  ‹" if on else "%s") % _choices[i]
-		_items[i].modulate = Color.WHITE if on else Color(1, 1, 1, 0.6)
+		_items[i].modulate = Color(1.0, 0.86, 0.5) if on else Color(1, 1, 1, 0.85)
+		_swell.tween_property(_items[i], "scale", Vector2.ONE * (1.16 if on else 1.0), 0.12) \
+				.set_trans(Tween.TRANS_BACK if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
-## Hides the title and its choices while the slot list is over them.
+func _on_moved(dir: Vector2i, repeated: bool) -> void:
+	if _busy or dir.y == 0 or (repeated and (_choice + dir.y < 0 or _choice + dir.y >= _choices.size())):
+		return
+	_choice = wrapi(_choice + dir.y, 0, _choices.size())
+	_highlight()
+	MenuSound.play(MenuSound.Kind.MOVE)
+
+
+## Hides the title and its choices while another menu is over them.
 func _show_choices(on: bool) -> void:
 	for child in get_children():
-		if child is Label:
-			(child as Label).visible = on
+		if child is Label or child == _hints:
+			(child as Control).visible = on
+
+
+## Back on the title after another menu.
+func _come_back() -> void:
+	_show_choices(true)
+	_nav.rest()
+	_busy = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _busy or event.is_echo():
+	if _busy:
 		return
-	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
-		_choice = wrapi(_choice + (1 if event.is_action_pressed("move_down") else -1), 0, _choices.size())
-		_highlight()
+	if _nav.feed(event):
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("talk") or event.is_action_pressed("ui_accept"):
+	elif MenuNav.is_pick(event):
 		get_viewport().set_input_as_handled()
 		_busy = true
+		_nav.rest()
+		MenuSound.play(MenuSound.Kind.PICK)
 		match _choices[_choice]:
 			"Continue":
 				if not SaveGame.load_slot(SaveGame.latest()):
+					MenuSound.play(MenuSound.Kind.NO)
 					_busy = false
 			"Load":
 				_show_choices(false)
 				var menu := SaveMenu.open(get_tree(), SaveMenu.Mode.LOAD)
 				if await menu.closed < 0:
-					_show_choices(true)
-					_busy = false  # backed out: still on the title
+					_come_back()  # backed out: still on the title
 			"Options":
-				await OptionsMenu.open(get_tree()).closed
-				_busy = false
+				_show_choices(false)
+				var options := OptionsMenu.open(get_tree())
+				await options.closed
+				if is_inside_tree() and not options.went_elsewhere:
+					_come_back()
+				elif is_inside_tree():
+					_show_choices(true)
+					_busy = false
+			"Quit":
+				var out := create_tween()
+				out.tween_property(_veil, "color:a", 1.0, 0.4)
+				await out.finished
+				get_tree().quit()
 			"Start", "New game":
 				SaveGame.new_game()
 				var release_start := Release.start_scene()  # Start opens the fakeout then the Prologue marsh, gate on or off (THE-88)

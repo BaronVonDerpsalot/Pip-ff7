@@ -6,16 +6,16 @@ extends CanvasLayer
 ##   var slot: int = await menu.closed  # the slot saved to or loaded, or -1 when the player backed out
 ## It pauses the game while it's open and puts the pause back as it was. Up and down pick a slot, `talk` (or
 ## ui_accept) chooses, ui_cancel backs out. Saving over a slot asks once more. In SAVE mode the autosave row is
-## shown but can't be picked. A load goes on to the saved screen through ScreenChanger after `closed`.
+## shown but can't be picked. A load goes on to the saved screen through ScreenChanger after `closed`. It looks and
+## handles like the pause menu: UIWindow, MenuNav, MenuPicker, ButtonHints and MenuSound.
 
 enum Mode { SAVE, LOAD }
 
 signal closed(slot: int)
 
-const ROW_SIZE := Vector2(760, 128)
-const THUMB := Vector2(192, 108)
-const INK := Color(1.0, 0.97, 0.9)
-const DIM := Color(1.0, 0.97, 0.9, 0.55)
+const THUMB := Vector2(240, 135)
+## How long "Saved." shows before the menu closes.
+const SAVED_FOR := 0.6
 
 var mode := Mode.SAVE
 ## True when a save was chosen but the file couldn't be written (`closed` then gives -1).
@@ -23,10 +23,13 @@ var failed := false
 var _screen: Node
 var _thumb: Image
 var _slots: Array[Dictionary] = []
-var _rows: Array[PanelContainer] = []
+var _rows: Array[Control] = []
 var _choice := 0
 var _confirming := false
-var _hint: Label
+var _info: Label
+var _hints: ButtonHints
+var _picker: MenuPicker
+var _nav: MenuNav
 var _was_paused := false
 var _ready_for_input := false
 
@@ -63,23 +66,43 @@ func _ready() -> void:
 func _build() -> void:
 	_slots = SaveGame.slots()
 	var shade := ColorRect.new()
-	shade.color = Color(0.03, 0.04, 0.03, 0.6 if mode == Mode.SAVE else 0.82)
+	shade.color = Color(0.0, 0.0, 0.05, 0.5 if mode == Mode.SAVE else 0.7)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
+	var title := UIStyle.label("Save" if mode == Mode.SAVE else "Load", 46, "name")
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_window(Rect2(260, 60, 260, 110)).add_child(title)
+	_info = UIStyle.label("", 38)
+	_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_window(Rect2(550, 60, 1110, 110)).add_child(_info)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	column.position = Vector2((Screen.VIEW.x - ROW_SIZE.x) * 0.5, 150)
-	column.custom_minimum_size.x = ROW_SIZE.x
-	add_child(column)
-	column.add_child(_label("Remember where you are" if mode == Mode.SAVE else "Pick up where you were", 52, INK))
+	column.add_theme_constant_override("separation", 26)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	_window(Rect2(260, 200, 1400, 735)).add_child(column)
 	for info in _slots:
 		var row := _row(info)
 		column.add_child(row)
 		_rows.append(row)
-	_hint = _label("", 28, DIM)
-	column.add_child(_hint)
+	_hints = ButtonHints.new()
+	_hints.at_foot(1650.0)
+	add_child(_hints)
+	_picker = MenuPicker.new()
+	add_child(_picker)
+	_nav = MenuNav.new()
+	_nav.moved.connect(_on_moved)
+	add_child(_nav)
 	_choice = _first_choice()
+	_picker.point_at(_rows[_choice], true)
 	_refresh()
+
+
+func _window(rect: Rect2) -> UIWindow:
+	var w := UIWindow.new()
+	w.theme = UIStyle.menu_theme()
+	w.position = rect.position
+	w.custom_minimum_size = rect.size
+	add_child(w)
+	return w
 
 
 ## Starts on the slot last used, else the newest save (loading) or the first empty slot (saving).
@@ -108,29 +131,33 @@ func _can_pick(i: int) -> bool:
 	return not info["empty"]
 
 
-func _row(info: Dictionary) -> PanelContainer:
-	var row := PanelContainer.new()
-	row.custom_minimum_size = ROW_SIZE
+func _row(info: Dictionary) -> Control:
+	var row := MarginContainer.new()
+	row.add_theme_constant_override("margin_left", int(MenuPicker.HAND_ROOM))
 	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 22)
+	line.add_theme_constant_override("separation", 30)
 	row.add_child(line)
+	var frame := ColorRect.new()  # an empty slot shows as a dark gap
+	frame.color = Color(0.0, 0.02, 0.12, 0.55)
+	frame.custom_minimum_size = THUMB
+	line.add_child(frame)
 	var pic := TextureRect.new()
-	pic.custom_minimum_size = THUMB
+	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.texture = info.get("thumb")
-	line.add_child(pic)
+	frame.add_child(pic)
 	var words := VBoxContainer.new()
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.add_child(words)
 	var slot: int = info["slot"]
 	var name_text := "Autosave" if slot == SaveGame.AUTOSAVE else "Slot %d" % slot
 	if info["empty"]:
-		words.add_child(_label("%s  ·  empty" % name_text, 36, INK, false))
+		words.add_child(UIStyle.label("%s  ·  empty" % name_text, 42, "dim"))
 	else:
-		words.add_child(_label("%s  ·  %s" % [name_text, info.get("place", "?")], 36, INK, false))
-		words.add_child(_label("Played %s   ·   %s" % [SaveGame.format_time(info["play_seconds"]),
-				_when(str(info.get("saved_at", "")))], 26, DIM, false))
+		words.add_child(UIStyle.label("%s  ·  %s" % [name_text, info.get("place", "?")], 42))
+		words.add_child(UIStyle.label("Played %s   ·   %s" % [SaveGame.format_time(info["play_seconds"]),
+				_when(str(info.get("saved_at", "")))], 34, "dim"))
 	return row
 
 
@@ -143,48 +170,32 @@ func _when(stamp: String) -> String:
 	return "%d %s, %s" % [stamp.substr(8, 2).to_int(), months[month - 1], stamp.substr(11, 5)]
 
 
-func _label(text: String, font_size: int, colour: Color, centred := true) -> Label:
-	var l := Label.new()
-	UIStyle.menu_font_on(l)
-	l.text = text
-	if centred:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", colour)
-	l.add_theme_color_override("font_outline_color", Color(0.06, 0.05, 0.04, 0.9))
-	l.add_theme_constant_override("outline_size", maxi(4, font_size / 8))
-	return l
-
-
 func _refresh() -> void:
 	for i in _rows.size():
-		var on := i == _choice
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.16, 0.2, 0.13, 0.92) if on else Color(0.08, 0.09, 0.07, 0.8)
-		box.border_color = Color(0.95, 0.85, 0.55) if on else Color(0.3, 0.3, 0.25, 0.6)
-		box.set_border_width_all(4 if on else 2)
-		box.set_corner_radius_all(14)
-		box.set_content_margin_all(10)
-		_rows[i].add_theme_stylebox_override("panel", box)
 		_rows[i].modulate = Color.WHITE if _can_pick(i) else Color(1, 1, 1, 0.45)
-	var info := _slots[_choice]
+	var pick := "Save here" if mode == Mode.SAVE else "Load"
 	if _confirming:
-		_hint.text = "Save over slot %d?  Talk again to be sure  ·  Back to leave it" % info["slot"]
-	elif mode == Mode.SAVE:
-		_hint.text = "Talk: save here   ·   Back: never mind"
-	else:
-		_hint.text = "Talk: load   ·   Back: never mind" if _can_pick(_choice) else "Nothing saved there yet"
+		_info.text = "Save over slot %d? What's there is gone for good." % _slots[_choice]["slot"]
+		_hints.show_hints([[ButtonHints.PICK, "Save over it"], [ButtonHints.BACK, "Leave it"]])
+		return
+	if not _can_pick(_choice):
+		_info.text = "Nothing saved there yet."
+		_hints.show_hints([[ButtonHints.BACK, "Back"]])
+		return
+	_info.text = "Remember where you are." if mode == Mode.SAVE else "Pick up where you were."
+	_hints.show_hints([[ButtonHints.PICK, pick], [ButtonHints.BACK, "Never mind"]])
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_for_input:
 		return
 	var handled := true
-	if event.is_action_pressed("move_up", true) or event.is_action_pressed("move_down", true):
-		_step(1 if event.is_action_pressed("move_down", true) else -1)
-	elif (event.is_action_pressed("talk") or event.is_action_pressed("ui_accept")) and not event.is_echo():
+	if _nav.feed(event) or event.is_echo():
+		pass
+	elif MenuNav.is_pick(event):
 		_choose()
-	elif event.is_action_pressed("ui_cancel") and not event.is_echo():
+	elif MenuNav.is_back(event):
+		MenuSound.play(MenuSound.Kind.BACK)
 		if _confirming:
 			_confirming = false
 			_refresh()
@@ -192,37 +203,57 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close(-1)
 	else:
 		handled = false
-	if handled:
+	if handled and is_inside_tree():
 		get_viewport().set_input_as_handled()
+
+
+func _on_moved(dir: Vector2i, _repeated: bool) -> void:
+	if _ready_for_input and dir.y != 0:
+		_step(dir.y)
 
 
 ## Moves to the next slot that can be picked, in `dir`.
 func _step(dir: int) -> void:
-	_confirming = false
 	var i := _choice
+	var was := _choice
 	for n in _slots.size():
 		i = wrapi(i + dir, 0, _slots.size())
 		if _can_pick(i):
 			_choice = i
 			break
+	if _choice == was:
+		return
+	_confirming = false
+	MenuSound.play(MenuSound.Kind.MOVE)
+	_picker.point_at(_rows[_choice])
 	_refresh()
 
 
 func _choose() -> void:
 	if not _can_pick(_choice):
+		MenuSound.play(MenuSound.Kind.NO)
+		_picker.refuse()
 		return
+	_picker.flash()
 	var slot: int = _slots[_choice]["slot"]
 	if mode == Mode.LOAD:
 		if ScreenChanger.busy:
 			return
+		MenuSound.play(MenuSound.Kind.PICK)
 		_close(slot)
 		SaveGame.load_slot(slot)
 		return
 	if not _slots[_choice]["empty"] and not _confirming:
 		_confirming = true
+		MenuSound.play(MenuSound.Kind.NO)
 		_refresh()
 		return
 	failed = not SaveGame.save(slot, _screen, _thumb)
+	MenuSound.play(MenuSound.Kind.NO if failed else MenuSound.Kind.PICK)
+	_ready_for_input = false
+	_info.text = "That didn't save. Try another slot." if failed else "Saved."
+	_hints.show_hints([])
+	await get_tree().create_timer(SAVED_FOR * (3.0 if failed else 1.0)).timeout  # it runs while the game is paused
 	_close(-1 if failed else slot)
 
 

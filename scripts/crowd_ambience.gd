@@ -4,6 +4,7 @@ extends Node
 ## Two looping beds: `crowd_murmur` (people talking) swells with everyone within MURMUR_R, `market_bustle` (clatter, coins,
 ## carts) with the villagers who are queueing or standing in a group near him, so a busy stall sounds busier than an
 ## empty lane. A third bed, `lake_lapping`, follows how near Pip is to the shore of a big lake (the district's `lakes`).
+## It also runs the hums the story tells Pip to follow (StoryHum).
 ## Files are in assets/audio/ambience/, cut from CC0 recordings by tools/audio/make_ambience.py (docs/audio/sources.md).
 ## Cost: one pass over the villager list four times a second.
 
@@ -28,6 +29,7 @@ var lake_level := 0.0
 var _lake: AudioStreamPlayer
 var _murmur: AudioStreamPlayer
 var _bustle: AudioStreamPlayer
+var _hum: StoryHum
 var _t := 0.0
 
 
@@ -36,6 +38,10 @@ func setup(host_: Node3D) -> void:
 	_murmur = _make_player("crowd_murmur")
 	_bustle = _make_player("market_bustle")
 	_lake = _make_player("lake_lapping")
+	_hum = StoryHum.new()
+	_hum.name = "StoryHum"
+	add_child(_hum)
+	_hum.setup(host)
 
 
 func _make_player(name_: String) -> AudioStreamPlayer:
@@ -60,6 +66,7 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 	if _t <= 0.0:
 		_t = 0.25
 		_measure(pip_xz)
+	_hum.tick(delta, pip_xz, busy)
 	var talk := -6.0 if busy else 0.0   # sit under a conversation
 	_follow(_murmur, murmur_level, MURMUR_MAX_DB + talk, delta)
 	_follow(_bustle, bustle_level, BUSTLE_MAX_DB + talk, delta)

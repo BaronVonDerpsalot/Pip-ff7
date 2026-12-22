@@ -11,6 +11,9 @@ const END_X := 1720.0
 const GROUND_Y := 950.0
 ## Good steps needed for one opened eye to drift shut again.
 const CALM_STEPS := 4
+## Strikes that wake the beast, and in easy mode.
+const STRIKES := 3
+const EASY_STRIKES := 5
 ## One character per beat, repeating: "s" is a beat to step on, "z" a snore beat to hold still on.
 const PATTERN := "sss.ssz.sssz.ss.szs.sszz"
 
@@ -99,7 +102,7 @@ func _stir() -> void:
 	_strikes += 1
 	_calm = 0
 	show_judgement("miss", _pip.position + Vector2(0, -260))
-	if _strikes >= 3:
+	if _strikes >= (EASY_STRIKES if MinigameAssist.easy() else STRIKES):
 		_roar_until = clock.beat_now() + 4.0
 		popup("ROAAAR!", Vector2(1150, 330), Color(1, 0.4, 0.3))
 		shake(1.5)

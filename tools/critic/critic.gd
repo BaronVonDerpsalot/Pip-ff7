@@ -352,6 +352,9 @@ func _marsh() -> void:
 			await get_tree().process_frame
 			if not is_instance_valid(s) or DialogueBox.is_open(get_tree()) or Cutscene.running or s.pip.talking:
 				_stick(Vector2.ZERO)
+				if is_instance_valid(s) and s.pip.rooted and not s.pip.farting:   # "Do the thing"
+					_note("FART", "the scene asks for it")
+					await press("fart")
 				if _t - shot_t > 2.0 and Cutscene.running:
 					shot_t = _t
 					await shot("scene")

@@ -19,3 +19,6 @@ Mono or stereo, loopable, 20 to 60 s, no music, no single loud voice or word you
 ## Gotchas
 - **Freesound from the cloud** (2026-12-21): the download button needs a login, but every sound's page and its `-hq.mp3` preview are open. Search with `?f=license:"Creative Commons 0"`, and check the page links `publicdomain/zero`. A few pages answer 403; pick another.
 - **A crowd with no words** (2026-12-21): lay two walla recordings over shifted copies of themselves and low-pass at about 3 kHz.
+
+## Hums to follow
+`scripts/story_hum.gd` (made and ticked by `CrowdAmbience`) lets the player find something by ear: each entry in `HUMMERS` is a story npc, its loop, the flag that ends it and the flag it waits for. It is heard from 45 m and grows as Pip nears. Bulratha's three tadpoles hum one tune in three parts on one clock, and the band's fat reed drones once the band has asked for it. `tools/audio/make_hum.py` makes the loops from nothing, so no credit is owed. Checked by its printed levels only; nobody has judged it by ear yet.

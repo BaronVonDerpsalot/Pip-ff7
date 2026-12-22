@@ -19,6 +19,7 @@ static var _leaving := false
 ## For a game played in the place (MinigamePlace): called instead of a scene change on leaving.
 var _on_leave := Callable()
 
+var _game_id := ""
 var _held := 0.0
 var _age := 0.0
 var _label: Label
@@ -47,8 +48,10 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 	if scene == "" or back_to == "" or busy():
 		return
 	_return = {"screen": back_to, "position": position, "heading": heading}
+	_hush(game)
 	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
+	link._game_id = game_id
 	_current = link
 	tree.root.add_child(link)
 	await ScreenChanger.go(scene, &"")
@@ -58,11 +61,20 @@ static func start_game(tree: SceneTree, game_id: String, back_to: String, positi
 static func start_here(tree: SceneTree, game_id: String, on_leave: Callable) -> void:
 	if busy():
 		return
+	_hush(MinigameSpots.minigames().get(game_id, {}))
 	GameState.set_flag("played_" + game_id)
 	var link := MinigameLink.new()
 	link._on_leave = on_leave
+	link._game_id = game_id
 	_current = link
 	tree.root.add_child(link)
+
+
+## A game with music of its own ("own_music" in spots.json) gets quiet to play it in. The world it came from
+## starts its district's track again when Pip is back.
+static func _hush(game: Dictionary) -> void:
+	if game.get("own_music", false) and Music.current() != null:
+		Music.current().silence(1.0)
 
 
 ## True while a minigame was opened from the world, and takes the tap that RhythmStage and the like use to leave.
@@ -72,6 +84,7 @@ static func active() -> bool:
 
 ## Forgets an in-place game whose world has gone, without calling back into it.
 static func drop() -> void:
+	MinigameAssist.dismiss()
 	if _current != null:
 		_current.queue_free()
 	_current = null
@@ -81,6 +94,7 @@ static func drop() -> void:
 static func leave() -> void:
 	if _current == null or _leaving:
 		return
+	MinigameAssist.dismiss()
 	var link := _current
 	if link._on_leave.is_valid():
 		_current = null
@@ -109,7 +123,7 @@ func _ready() -> void:
 	layer = 99
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_label = Label.new()
-	_label.text = "Hold Esc / B to leave"
+	_label.text = "Hold Esc / B to leave      Start / Tab: easy mode or skip"
 	_label.add_theme_font_size_override("font_size", 30)
 	_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
 	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -121,10 +135,32 @@ func _ready() -> void:
 	_bar.position = Vector2(0, 1070)
 	_bar.size = Vector2(0, 10)
 	add_child(_bar)
+	# Easy mode reaches the game as it is built (a new scene) or now (a game already built in the place).
+	get_tree().node_added.connect(MinigameAssist.apply)
+	MinigameAssist.apply_all.call_deferred(get_tree().root)
+
+
+## `menu` (pad Start, Tab) in a minigame: easy mode and skip (MinigameAssist).
+func _input(event: InputEvent) -> void:
+	if _leaving or ScreenChanger.busy or MinigameAssist.is_open():
+		return
+	if event.is_action_pressed("menu") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		MinigameAssist.open(get_tree(), MinigameSpots.minigames().get(_game_id, {}).get("title", "Minigame"),
+				"Carry on", "Skip this game", _skip)
+
+
+## Skipping leaves, and remembers that this one was skipped rather than played out.
+func _skip() -> void:
+	GameState.set_flag("skipped_" + _game_id)
+	MinigameLink.leave()
 
 
 func _process(delta: float) -> void:
 	if _leaving or ScreenChanger.busy:
+		return
+	if MinigameAssist.is_open():
+		_held = 0.0
 		return
 	_age += delta
 	_label.modulate.a = clampf((HINT_SECONDS - _age) * 1.5, 0.0, 1.0) if _held <= 0.0 else 1.0
