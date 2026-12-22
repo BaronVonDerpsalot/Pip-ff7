@@ -236,7 +236,7 @@ func _blocker_of(n: Dictionary) -> Dictionary:
 
 func _show(node: Node3D, on: bool) -> void:
 	node.visible = on
-	var blob: Variant = node.get_meta("blob", null)
+	var blob: Variant = node.get_meta("blob") if node.has_meta("blob") else null
 	if blob != null and is_instance_valid(blob):
 		(blob as Node3D).visible = on
 

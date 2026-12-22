@@ -49,6 +49,7 @@ var _following := false
 
 var _last_beat := -1
 var _started_usec := 0
+var _paused_usec := 0
 var _loops := 0
 var _last_raw := 0.0
 var _audio_seen := false
@@ -138,9 +139,19 @@ func start() -> void:
 	_last_beat = -1
 	_smoothed = -INF
 	running = true
-	get_tree().create_timer(lead_in).timeout.connect(func() -> void:
+	# Not while the game is paused, or the music would set off without the player.
+	get_tree().create_timer(lead_in, false).timeout.connect(func() -> void:
 		if running:
 			player.play())
+
+
+## Time spent paused doesn't count against the lead-in.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_paused_usec = Time.get_ticks_usec()
+	elif what == NOTIFICATION_UNPAUSED and _paused_usec > 0:
+		_started_usec += Time.get_ticks_usec() - _paused_usec
+		_paused_usec = 0
 
 
 func stop() -> void:

@@ -154,7 +154,18 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("menu") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		MinigameAssist.open(get_tree(), MinigameSpots.minigames().get(_game_id, {}).get("title", "Minigame"),
+		MinigameLink.pause()
+
+
+## Pauses the minigame being played, if there is one, with the same card (the pad came out, or an alt-tab: GameMenu).
+static func pause() -> void:
+	if _current == null or not _current.is_inside_tree() or _leaving or ScreenChanger.busy or MinigameAssist.is_open():
+		return
+	_current._open_card()
+
+
+func _open_card() -> void:
+	MinigameAssist.open(get_tree(), MinigameSpots.minigames().get(_game_id, {}).get("title", "Minigame"),
 				"Carry on", "Skip this game", _skip)
 
 
