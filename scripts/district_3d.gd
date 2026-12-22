@@ -110,6 +110,7 @@ var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
 ## Each district's own track (scripts/district_music.gd).
 var district_music := DistrictMusic.new()
+var pip_sounds := PipSounds.new()
 var _hint_label: Label
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
@@ -199,6 +200,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_static_ground()
 	_build_pip(start)
+	add_child(pip_sounds)
 	if not back.is_empty() and back["position"] is Vector3:
 		_pip.position.y = _ground_y(start.x, start.y)
 		_pip.rotation.y = float(back.get("heading", 0.0))
@@ -1185,7 +1187,9 @@ func _build_hud() -> void:
 		add_child(_map_hud)
 		_map_hud.setup(_pip, layout)   # the minimap, and O or Start for the full map (THE-233)
 	_label = Label.new()
-	_label.position = Vector2(20, 12)
+	_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)   # clear of the debug overlay's own lines at the top left
+	_label.position = Vector2(20, -44)
+	_label.visible = false
 	_label.add_theme_font_size_override("font_size", 20)
 	_label.add_theme_color_override("font_color", Color.WHITE)
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -2904,7 +2908,7 @@ func _gate(p: Vector2, dir: Vector2, label: String, exit_to := "", needs := "", 
 		# the way out of the region: the road stops here; Talk to leave
 		var bar_at := p + dir * 2.2
 		_box(Vector3(street_half * 2.0, 1.0, 0.4), _mat(7, Color("8a6240")), Vector3(bar_at.x, 0, bar_at.y), rad_to_deg(atan2(-perp.y, perp.x)))
-		_marker(label + ("  (Talk: leave)" if needs == "" else ""), Vector3(p.x, 0, p.y), "exit", "", exit_to)
+		_marker(label, Vector3(p.x, 0, p.y), "exit", "", exit_to)
 		_chunk_marker_list[-1]["exit_needs"] = needs   # shut until these checks pass; Talk plays `exit_shut` till then
 		_chunk_marker_list[-1]["exit_shut"] = shut
 	else:
@@ -3030,6 +3034,18 @@ func _npc_free(p: Vector2, own: Dictionary) -> bool:
 	return true
 
 
+## What Pip's feet are on, for their sound: "wood" on a square or street, "grass" out in the meadow.
+func _ground_kind() -> String:
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	for sq: Dictionary in squares.values():
+		if at.distance_to(sq["c"]) <= float(sq["r"]):
+			return "wood"
+	for st: Dictionary in streets:
+		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, st["a"], st["b"])) <= float(st.get("half", street_half)):
+			return "wood"
+	return "grass"
+
+
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
@@ -3046,6 +3062,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
 	var gy := _ground_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
+	pip_sounds.walk_tick(_pip_anim, moving, _ground_kind())
 	carry_tick(delta, moving, _run, bumped)
 	_offer_assist()
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
@@ -3352,6 +3369,7 @@ func let_fart() -> void:
 	if _pip == null:
 		return
 	_fart_puff()
+	pip_sounds.fart()
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
@@ -3687,31 +3705,37 @@ func _in_house(p: Vector2) -> bool:
 
 
 func _update_hud() -> void:
-	var ready_n := 0
-	for id: String in _chunks:
-		if _chunks[id]["state"] == "ready":
-			ready_n += 1
-	var where := ""
 	var pp := Vector2(_pip.position.x, _pip.position.z)
-	for def in _defs():
-		if _def_dist(def, pp) < 0.0:
-			where = String(def["name"])
-			break
-	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Ctrl+Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
-	_label.visible = _shot_dir == ""
+	_label.visible = DebugMenu.show_fps and _shot_dir == ""   # the makers' line: only with the debug menu's "FPS and info" on (THE-247)
+	if _label.visible:
+		_update_dev_line(pp)
 	var near := ""
 	for m: Dictionary in _active_markers:
-		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 7.0:
-			near = String(m["text"])
-			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
-				near += "  (Talk: go in)"
-			elif String(m.get("exit_to", "")) != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < 3.4:
-				near += "  (press Talk)"
+		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
+			continue
+		if m["interior"] != "":
+			near = String(m["text"]) + "  (Talk: go in)"
+		elif String(m.get("exit_to", "")) != "":
+			near = String(m["text"]) + "  (Talk: leave)"
 	var sn := _story_npc_near()
 	if sn != "" and not _story.busy:
 		near = "%s  (Talk)" % _story.npc_def(sn).get("name", sn)
 	_hint_label.text = near
 	_hint_label.visible = _shot_dir == ""
+
+
+## The makers' line at the top left: where Pip is, how much of the world is built, the frame rate and the debug keys.
+func _update_dev_line(pp: Vector2) -> void:
+	var ready_n := 0
+	for id: String in _chunks:
+		if _chunks[id]["state"] == "ready":
+			ready_n += 1
+	var where := ""
+	for def in _defs():
+		if _def_dist(def, pp) < 0.0:
+			where = String(def["name"])
+			break
+	_label.text = "%s   %s   chunks %d/%d   %s  fps %d   (Shift/L3: run, Ctrl+Tab: light)" % [String(layout.get("title", "3D")), where, ready_n, _chunks.size(), "run" if _run else "walk", Engine.get_frames_per_second()]
 
 
 ## The story NPC within Talk range of Pip, or "".
@@ -3853,7 +3877,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cam_yaw = wrapf(_cam_yaw - mm.relative.x * 0.006, -PI, PI)
 		_cam_pitch = clampf(_cam_pitch + mm.relative.y * 0.004, deg_to_rad(12.0), deg_to_rad(65.0))
 	# Ctrl, not Shift (ui_focus_prev): Shift is run and Tab the pause menu, so running into the menu changed the hour
-	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_TAB and event.ctrl_pressed:
+	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_TAB and event.ctrl_pressed \
+			and DebugMenu.enabled():
 		get_viewport().set_input_as_handled()
 		var names := LIGHTS.keys()
 		_apply_light(names[(names.find(_light_name) + 1) % names.size()])

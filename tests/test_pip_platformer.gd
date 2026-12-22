@@ -5,7 +5,8 @@ extends SmokeTest
 
 const SCENE := "res://scenes/minigames/pip_platformer.tscn"
 const LEVELS := "res://data/platformer/levels/"
-const FLAGS: Array[String] = ["platformer_best_pip-level-01", "pip_platformer_done"]
+const FLAGS: Array[String] = ["platformer_best_pip-level-01", "pip_platformer_done",
+		"platformer_secret_pip-level-01", "platformer_secret_attnw1-07-brazil-to-mexico"]
 
 var _game: Node
 
@@ -54,19 +55,19 @@ func test_list_tumble_and_win() -> void:
 	check(_game.get("pos").y < 2.1, "and that press isn't a jump")
 	await _press(&"talk")
 	check(_game.get("pos").y > 2.1, "the next one is")
-	_game.set("pos", Vector2(16.5, -3.9))
+	_game.set("pos", Vector2(32.5, -3.9))
 	check(await _until("dead"), "a pit is a tumble")
 	check(await _until("playing"), "and he's back by himself")
-	check(_game.get("pos").x < 4.0, "at the start, before any checkpoint")
-	_game.set("pos", Vector2(77.6, 2.0))  # the checkpoint, beside a coin
+	check(_game.get("pos").x < 20.0, "at the start, before any checkpoint")
+	_game.set("pos", Vector2(93.6, 2.0))  # the checkpoint, beside a coin
 	await frames(4)
 	var coins: int = _game.get("coins")
 	check(coins > 0, "he took the coin")
 	_game.call("_die", "spikes")
 	check(await _until("playing"), "a second go")
-	check(absf(_game.get("pos").x - 77.5) < 0.1, "from the checkpoint")
+	check(absf(_game.get("pos").x - 93.5) < 0.1, "from the checkpoint")
 	check(_game.get("coins") >= coins, "with his coins")
-	_game.set("pos", Vector2(98.5, 2.0))
+	_game.set("pos", Vector2(114.5, 2.0))
 	check(await _until("won"), "the flag wins")
 	check(int(GameState.get_flag(FLAGS[0], 0)) > 0 and GameState.get_flag(FLAGS[1]), "the best time is kept")
 	_game.set("_state_time", 1.0)
@@ -78,16 +79,16 @@ func test_list_tumble_and_win() -> void:
 func test_leave_and_carry_on() -> void:
 	await _open()
 	await _press(&"talk")
-	_game.set("pos", Vector2(20.0, 2.0))
+	_game.set("pos", Vector2(35.0, 2.0))
 	await _press(&"ui_cancel")
 	check(_state() == "picking", "a tap opens the list")
 	await _press(&"talk")
-	check(_state() == "playing" and _game.get("pos").x > 19.0, "talk carries on where he was")
+	check(_state() == "playing" and _game.get("pos").x > 34.0, "talk carries on where he was")
 	_game.call("_die", "fall")
 	await _press(&"ui_cancel")
 	check(_state() == "picking", "the list opens in a tumble too")
 	await _press(&"talk")
-	check(_state() == "playing" and _game.get("pos").x < 4.0, "and he comes back at the checkpoint")
+	check(_state() == "playing" and _game.get("pos").x < 20.0, "and he comes back at the checkpoint")
 	await _press(&"ui_cancel")
 	Input.action_press(&"move_down", 0.9)
 	await frames(6)
@@ -97,11 +98,31 @@ func test_leave_and_carry_on() -> void:
 	await _close()
 
 
+func test_hidden_ice_creams() -> void:
+	await _open()
+	await _press(&"talk")
+	check(_game.get("_left_edge") == 16.0, "the room on the left is out of sight")
+	_game.set("pos", Vector2(3.0, 4.0))
+	await frames(30)
+	check(GameState.get_flag(FLAGS[2]) and _game.get("_secret") == null, "going left finds the ice cream")
+	check(_game.get("_left_edge") < 16.0, "and the view follows")
+	_game.call("play_level", LEVELS + "attnw1-07-brazil-to-mexico.json")
+	_game.set("pos", Vector2(83.0, 9.0))
+	await frames(10)
+	check(_game.get("_wall_open") and _state() == "playing", "the false wall lets him in")
+	_game.set("pos", Vector2(84.4, 9.0))
+	await frames(10)
+	check(GameState.get_flag(FLAGS[3]), "to the ice cream behind it")
+	await _close()
+
+
 func test_levels_are_fit_to_play() -> void:
 	for file in DirAccess.get_files_at(LEVELS):
 		var level := PlatformerLevel.load_file(LEVELS + file)
 		check(level.cells(PlatformerLevel.START).size() == 1, "%s has one start" % file)
 		check(level.cells(PlatformerLevel.GOAL).size() >= 1, "%s has a flag" % file)
+		check(level.secret.x >= 0 and level.at(level.secret.x, level.secret.y) in [".", "h"], "%s hides an ice cream" % file)
+		check((level.left_room > 0) != (not level.cells(PlatformerLevel.FALSE_WALL).is_empty()), "%s hides it one way" % file)
 		check(not level.checkpoints.is_empty(), "%s has checkpoints" % file)
 		for cell in level.checkpoints:
 			check(level.is_solid(cell.x, cell.y - 1) and level.at(cell.x, cell.y) in [".", "c"]

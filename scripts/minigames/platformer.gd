@@ -19,7 +19,7 @@ extends Node3D
 const FLAG_OUT := PI * 0.5
 const LEVEL_DIR := "res://data/platformer/levels/"
 const KENNEY := "res://assets/minigames/platformer/kenney/"
-const BACKDROP := preload("res://assets/screens/marsh_wide/marsh_wide_bg.jpg")
+const ICE_CREAM := "res://assets/creatures/props/ice_cream_tub.glb"
 const FART_SOUND := preload("res://assets/pip/fart.wav")
 
 ## Which level to play.
@@ -95,6 +95,8 @@ const GOLD := Color(1.0, 0.9, 0.45)
 const GAS_GREEN := Color(0.62, 0.85, 0.3)
 ## Best times in the save, in tenths of a second: this and the level's id. DONE_FLAG is set by the first win.
 const BEST_FLAG := "platformer_best_"
+## Set when a level's hidden ice cream has been found: this and the level's id.
+const SECRET_FLAG := "platformer_secret_"
 const DONE_FLAG := "pip_platformer_done"
 
 enum State { PICKING, PLAYING, DEAD, WON, LEAVING }
@@ -126,7 +128,14 @@ var _live: PipLive3D
 var _rig: Node3D
 var _sprite: Sprite3D
 var _camera: Camera3D
-var _backdrop: Sprite3D
+var _backdrop: PlatformerBackdrop
+var _env: Environment
+var _sun: DirectionalLight3D
+var _left_edge := 0.0               # how far left the camera may go: the room before the start is a secret
+var _secret: Node3D                 # the hidden ice cream, null once he has it
+var _false_wall: StandardMaterial3D
+var _wall_open := false
+var _toast := 0.0                   # seconds the "found it" line has left
 var _cam_pos := Vector2.ZERO
 var _coin_nodes: Dictionary = {}     # Vector2i -> Node3D
 var _walkers: Array[Dictionary] = [] # {node, pos, dir, alive}
@@ -146,6 +155,7 @@ var _hint: Label
 var _pad := false                   # whether the player last touched a pad: prompts follow
 var _talk_fresh := false            # false until talk has been let go since a card: that press isn't a jump
 var _cancel_held := -1.0            # seconds ui_cancel has been down, -1 when it isn't
+var _cancel_spent := false
 var _stick_ready := false
 var _flag: Node3D
 var _sounds: Dictionary = {}
@@ -162,6 +172,8 @@ var _picker_info: Label
 var _picker_keys: Label
 ## The level left for the list, which can be carried on with. Empty when there's nothing to go back to.
 var _paused_level := ""
+## True while the level behind the list is only there to be looked at.
+var _fresh := false
 
 
 func _ready() -> void:
@@ -207,12 +219,18 @@ func play_level(path: String) -> void:
 	_clouds.clear()
 	_checkpoints.clear()
 	_flag = null
+	_secret = null
+	_false_wall = null
+	_wall_open = false
+	_toast = 0.0
 	_goal = Vector2i(-1, -1)
 	coins = 0
 	coins_total = 0
 	tumbles = 0
 	time_played = 0.0
 	_build_level()
+	_left_edge = level.left_room
+	_build_backdrop()
 	var start := level.start_cell()
 	_respawn = Vector2(start.x + 0.5, start.y)
 	_paused_level = ""
@@ -222,7 +240,19 @@ func play_level(path: String) -> void:
 	_rig.visible = true
 	_put_back()
 	_invulnerable = 0.0
+	_animate(0.0)
 	_place_camera(1000.0)
+
+
+func _build_backdrop() -> void:
+	_backdrop = PlatformerBackdrop.new()
+	_world.add_child(_backdrop)
+	_backdrop.build(str(level.meta.get("id", "")), level.width, _half_h() - 0.8, _env, _sun)
+
+
+## Half of what the camera sees at the plane he plays on, in cells.
+func _half_h() -> float:
+	return CAM_DISTANCE * tan(deg_to_rad(CAM_FOV * 0.5))
 
 
 ## Stands Pip at the last checkpoint, ready to go. The walkers he has dealt with stay dealt with.
@@ -255,6 +285,7 @@ func _put_back() -> void:
 
 func _build_environment() -> void:
 	var env := Environment.new()
+	_env = env
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.62, 0.78, 0.86)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -268,6 +299,7 @@ func _build_environment() -> void:
 	sun.light_energy = 0.9
 	sun.light_color = Color(1.0, 0.96, 0.86)
 	add_child(sun)
+	_sun = sun
 
 	_camera = Camera3D.new()
 	_camera.fov = CAM_FOV
@@ -275,15 +307,6 @@ func _build_environment() -> void:
 	_camera.far = 200.0
 	add_child(_camera)
 	_camera.current = true
-
-	# The marsh painting far behind, sliding slowly, so the plane has somewhere to be.
-	_backdrop = Sprite3D.new()
-	_backdrop.texture = BACKDROP
-	_backdrop.pixel_size = 0.05
-	_backdrop.shaded = false
-	_backdrop.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	_backdrop.position.z = -60.0
-	add_child(_backdrop)
 
 
 ## The first mesh in a model file and the transform to put it at the model's origin.
@@ -302,9 +325,9 @@ func _mesh_of(file: String) -> Array:
 
 
 ## One MultiMeshInstance3D drawing the mesh at every transform.
-func _scatter(file: String, transforms: Array[Transform3D], tint := Color.WHITE) -> void:
+func _scatter(file: String, transforms: Array[Transform3D], tint := Color.WHITE) -> MultiMeshInstance3D:
 	if transforms.is_empty():
-		return
+		return null
 	var made := _mesh_of(file)
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -325,6 +348,7 @@ func _scatter(file: String, transforms: Array[Transform3D], tint := Color.WHITE)
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = multi
 	_world.add_child(instance)
+	return instance
 
 
 func _model(file: String, at: Vector3, scale := 1.0) -> Node3D:
@@ -339,6 +363,7 @@ func _build_level() -> void:
 	var blocks: Array[Transform3D] = []
 	var tufts: Array[Transform3D] = []
 	var planks: Array[Transform3D] = []
+	var false_blocks: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	# The front face of each block sits on z = 0, where Pip stands.
@@ -351,6 +376,8 @@ func _build_level() -> void:
 					if not level.is_solid(cx, cy + 1) and rng.randf() < 0.45:
 						var spin := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
 						tufts.append(Transform3D(spin, Vector3(cx + rng.randf_range(0.2, 0.8), cy + 1.0, rng.randf_range(-0.9, -0.1))))
+				PlatformerLevel.FALSE_WALL:
+					false_blocks.append(Transform3D(Basis.IDENTITY, Vector3(cx + 0.5, cy, -0.5)))
 				PlatformerLevel.ONE_WAY:
 					# Kenney's platform is 2 x 0.55 x 2: squeezed into the top of the cell.
 					planks.append(Transform3D(Basis.IDENTITY.scaled(Vector3(0.5, 0.35, 0.3)), Vector3(cx + 0.5, cy + 0.8, -0.2)))
@@ -371,6 +398,15 @@ func _build_level() -> void:
 		pole.rotation.y = 0.0   # edge on until he reaches it
 		_checkpoints.append({"cell": cell, "node": pole, "reached": false})
 	_scatter("brick", blocks, BLOCK_TINT)
+	# A shade off the real thing, for sharp eyes.
+	var wall := _scatter("brick", false_blocks, BLOCK_TINT * Color(0.9, 0.93, 0.98))
+	if wall != null:
+		_false_wall = wall.multimesh.mesh.surface_get_material(0) as StandardMaterial3D
+	if level.secret.x >= 0:
+		_secret = (load(ICE_CREAM) as PackedScene).instantiate() as Node3D
+		_secret.scale = Vector3.ONE * 2.3
+		_secret.position = Vector3(level.secret.x + 0.5, level.secret.y + 0.05, -0.5)
+		_world.add_child(_secret)
 	_scatter("grass-small", tufts)
 	_scatter("platform", planks)
 	for walker in _walkers:
@@ -507,7 +543,11 @@ func _refresh_hud() -> void:
 	_gas_fill.size.x = 260.0 * gas.share()
 	var colour := GAS_GREEN if gas.can_afford(FART_COST) else GAS_GREEN.darkened(0.45)
 	_gas_fill.color = colour.lerp(Color(1.0, 0.35, 0.25), _gas_flash)
-	_help.modulate.a = clampf(HELP_SECONDS - time_played, 0.0, 1.0) if tumbles == 0 else 0.0
+	if _toast > 0.0:
+		_help.text = "You found the hidden ice cream!   %d of %d" % [_secrets_found(), _picker_levels.size()]
+		_help.modulate = Color(GOLD, minf(_toast, 1.0))
+	else:
+		_help.modulate = Color(1, 1, 1, clampf(HELP_SECONDS - time_played, 0.0, 1.0) if tumbles == 0 else 0.0)
 
 
 ## The words that change with the state or the pad: the win card, the "Oops!" and the controls line.
@@ -525,6 +565,7 @@ func _refresh_card() -> void:
 			lines[0] += "     %d of %d coins" % [coins, coins_total]
 		lines.append("Not one tumble!" if tumbles == 0 else "1 tumble" if tumbles == 1 else "%d tumbles" % tumbles)
 		lines[1] += "     Best: %s" % _clock(_best_of(level.meta))
+		lines.append("Hidden ice cream found!" if _has_secret(level.meta) else "There's a hidden ice cream here somewhere...")
 		lines.append("")
 		lines.append("%s: next level     %s: pick a level" % [_key(&"talk"), "B" if _pad else "Esc"])
 		_hint.text = "\n".join(lines)
@@ -542,6 +583,14 @@ func _run_name() -> String:
 
 func _clock(seconds: float) -> String:
 	return "%d:%04.1f" % [int(seconds) / 60, fmod(seconds, 60.0)]
+
+
+func _has_secret(meta: Dictionary) -> bool:
+	return bool(GameState.get_flag(SECRET_FLAG + str(meta.get("id", "")), false))
+
+
+func _secrets_found() -> int:
+	return _picker_levels.filter(func(one: Dictionary) -> bool: return _has_secret(one["meta"])).size()
 
 
 ## The best time for a level in seconds, 0 if it hasn't been finished.
@@ -565,6 +614,10 @@ func _physics_process(delta: float) -> void:
 	gas.tick(delta)
 	_gas_flash = maxf(_gas_flash - delta * 3.0, 0.0)
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
+	if _toast > 0.0:
+		_toast -= delta
+		if _toast <= 0.0:
+			_refresh_card()
 	match state:
 		State.PLAYING:
 			time_played += delta
@@ -616,13 +669,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		_next_level()
 
 
+## A press that closed the pause menu or the easy mode card isn't a jump, or a tap for the list.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_talk_fresh = false
+		_cancel_spent = true
+
+
 ## True on the tick ui_cancel is let go after a tap. A hold belongs to MinigameLink, which leaves.
 func _watch_cancel(delta: float) -> bool:
 	if Input.is_action_pressed(&"ui_cancel"):
+		if _cancel_spent:
+			return false
 		_cancel_held = maxf(_cancel_held, 0.0) + delta
 		return false
 	var tapped := _cancel_held >= 0.0 and _cancel_held < 0.4
 	_cancel_held = -1.0
+	_cancel_spent = false
 	return tapped and not ScreenChanger.busy
 
 
@@ -674,6 +737,10 @@ func _find_levels() -> void:
 
 
 func _open_picker() -> void:
+	if level == null and not _picker_levels.is_empty():
+		play_level(_picker_levels[0]["path"])   # something to look at behind the list
+		_paused_level = ""
+		_fresh = true
 	state = State.PICKING
 	_hud.visible = false
 	_rig.visible = level != null
@@ -704,15 +771,15 @@ func _build_picker() -> void:
 		_picker.add_child(label)
 		_picker_labels.append(label)
 	var how := _make_label(40, 10)
-	how.text = "Run and jump to the flag.\nJump on walkers. Keep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!"
-	how.position = Vector2(1130, 190)
+	how.text = "Run and jump to the flag.\nJump on walkers. Keep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!\n\nEvery level hides an ice cream."
+	how.position = Vector2(1130, 150)
 	_picker.add_child(how)
 	_picker_keys = _make_label(40, 10)
 	_picker_keys.modulate = GOLD
-	_picker_keys.position = Vector2(1130, 600)
+	_picker_keys.position = Vector2(1130, 650)
 	_picker.add_child(_picker_keys)
 	_picker_info = _make_label(30, 8)
-	_picker_info.position = Vector2(1130, 852)
+	_picker_info.position = Vector2(1130, 890)
 	_picker.add_child(_picker_info)
 
 
@@ -730,10 +797,10 @@ func _refresh_picker() -> void:
 		var meta: Dictionary = _picker_levels[idx]["meta"]
 		var best := _best_of(meta)
 		_picker_labels[i].text = ("> " if idx == _picker_index else "   ") + str(meta.get("title", "?")) + (
-				"   (%s)" % _clock(best) if best > 0.0 else "")
+				"   (%s)" % _clock(best) if best > 0.0 else "") + ("   + ice cream" if _has_secret(meta) else "")
 		_picker_labels[i].modulate = GOLD if idx == _picker_index else (Color(0.72, 0.92, 0.7) if best > 0.0 else Color(0.92, 0.95, 1.0))
 	var chosen: Dictionary = _picker_levels[_picker_index]["meta"]
-	_picker_info.text = "Level by %s" % chosen.get("author", "?")
+	_picker_info.text = "Level by %s        Hidden ice creams: %d of %d" % [chosen.get("author", "?"), _secrets_found(), _picker_levels.size()]
 	var lines: Array[String] = ["Run: %s" % _run_name(), "Jump: %s (hold for higher)" % _key(&"talk"), "Fart: %s" % _key(&"fart"), ""]
 	lines[3] = "%s: %s" % [_key(&"talk"), "carry on" if _can_carry_on() else "play"]
 	if _can_carry_on():
@@ -765,6 +832,9 @@ func _pick() -> void:
 	if _picker_levels.is_empty():
 		return
 	MenuSound.play(MenuSound.Kind.PICK)
+	if _fresh and _picker_index == 0:
+		_paused_level = level_path   # it's already built behind the list
+	_fresh = false
 	if not _can_carry_on():
 		play_level(_picker_levels[_picker_index]["path"])
 		return
@@ -921,6 +991,8 @@ func _touch_things() -> void:
 			_coin_nodes.erase(cell)
 			coins += 1
 			_play("coin")
+	if _secret != null and _overlaps(Rect2(level.secret.x, level.secret.y, 1.0, 0.8)):
+		_find_secret()
 	for checkpoint in _checkpoints:
 		if not checkpoint["reached"] and pos.x >= checkpoint["cell"].x:
 			_reach(checkpoint)
@@ -948,6 +1020,19 @@ func _touch_things() -> void:
 			elif _invulnerable <= 0.0:
 				_die("walker")
 				return
+
+
+## The hidden ice cream: kept in the save at once, whether or not he finishes.
+func _find_secret() -> void:
+	_secret.queue_free()
+	_secret = null
+	GameState.set_flag(SECRET_FLAG + str(level.meta.get("id", "")))
+	_toast = 4.0
+	Feel.rumble(&"heavy")
+	var tween := create_tween()
+	for pitch: float in [1.0, 1.5, 1.33, 2.0]:
+		tween.tween_callback(_play.bind("coin", pitch))
+		tween.tween_interval(0.12)
 
 
 func _flatten(node: Node3D) -> void:
@@ -1092,12 +1177,22 @@ func _animate(delta: float) -> void:
 	_rig.scale = _rig.scale.lerp(Vector3.ONE, minf(delta * 12.0, 1.0))
 	if _flag != null:
 		_flag.rotation.y = FLAG_OUT + sin(_state_time * 2.0) * 0.25
+	if _secret != null:
+		_secret.rotation.y += delta * 1.5
+	# The false wall melts away while he's in it, and stays thin once he has been.
+	if _false_wall != null:
+		if not _wall_open and level.at(floori(pos.x), floori(pos.y + 0.1)) == PlatformerLevel.FALSE_WALL:
+			_wall_open = true
+			_false_wall.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_play("land", 0.7)
+		if _wall_open:
+			_false_wall.albedo_color.a = move_toward(_false_wall.albedo_color.a, 0.22, delta * 3.0)
 	for coin: Node3D in _coin_nodes.values():
 		coin.rotation.y += delta * 3.0
 
 
 func _place_camera(delta: float) -> void:
-	var half_h := CAM_DISTANCE * tan(deg_to_rad(CAM_FOV * 0.5))
+	var half_h := _half_h()
 	var aspect := 16.0 / 9.0
 	var size := get_viewport().get_visible_rect().size
 	if size.y > 0.0:
@@ -1107,20 +1202,17 @@ func _place_camera(delta: float) -> void:
 	_cam_pos = _cam_pos.lerp(want, minf(delta * 5.0, 1.0))
 	var x := _cam_pos.x
 	var y := _cam_pos.y + CAM_LIFT
+	# Until he goes left past the start, the view stops there and gives nothing away.
+	var edge := 0.0 if pos.x < level.left_room + 0.8 else float(level.left_room)
+	_left_edge = lerpf(_left_edge, edge, minf(delta * 4.0, 1.0))
 	if level.width > half_w * 2.0:
-		x = clampf(x, half_w, level.width - half_w)
+		x = clampf(x, _left_edge + half_w, level.width - half_w)
 	else:
 		x = level.width * 0.5
 	y = clampf(y, half_h - 0.8, maxf(level.height - half_h, half_h - 0.8))
 	_camera.position = Vector3(x, y, CAM_DISTANCE)
 	_camera.look_at(Vector3(x, y - 1.0, 0.0), Vector3.UP)
-	# The painting slides from one end to the other over the level, so it never runs out.
-	var share := 0.5
-	if level.width > half_w * 2.0:
-		share = (x - half_w) / (level.width - half_w * 2.0)
-	var far := (CAM_DISTANCE + 60.0) / CAM_DISTANCE
-	var room := maxf(_backdrop.texture.get_width() * _backdrop.pixel_size * 0.5 - half_w * far, 0.0)
-	_backdrop.position = Vector3(x + lerpf(room, -room, share) * 0.8, y - 4.0, -60.0)
+	_backdrop.follow(_camera, delta)
 
 
 func _play(sound: String, pitch := 1.0) -> void:
