@@ -341,7 +341,7 @@
 				"bark_festival_squirrel"
 			]
 		},
-		"Bandstand Green:f1": {"place": [{"t": "creature", "path": "snail/snail_live.glb", "at": [4.0, 4.0], "yaw": -150, "h": 0.8, "block": 0.4, "story": "ottoline_crumb"}, {"t": "wisp", "at": [-11.0, 0.0], "story": "bluebell_wisp_3", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [-11.0, 0.0], "story": "bluebell_wisp_3", "when": "ch:wk_murk_done"}, {"t": "glade", "at": [4.0, -3.0], "r": 5.5, "size": [8, 8], "story": "bluebell_woman", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "glade", "at": [4.0, -3.0], "r": 5.5, "size": [8, 8], "story": "bluebell_woman", "when": "ch:wk_murk_done"}]},
+		"Bandstand Green:f1": {"drop_props": ["tree", "bench"], "strollers": 0, "crowd": [], "place": [{"t": "creature", "path": "snail/snail_live.glb", "at": [-8.9, 5.1], "yaw": -150, "h": 0.8, "block": 0.4, "story": "ottoline_crumb"}, {"t": "wisp", "at": [-11.0, 0.0], "story": "bluebell_wisp_3", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [-11.0, 0.0], "story": "bluebell_wisp_3", "when": "ch:wk_murk_done"}, {"t": "glade", "at": [0.0, 0.0], "r": 7.2, "gaps": [175, -5], "size": [8, 8], "story": "bluebell_woman", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "glade", "at": [0.0, 0.0], "r": 7.2, "gaps": [175, -5], "size": [8, 8], "story": "bluebell_woman", "when": "ch:wk_murk_done"}]},
 		"Bandstand Green:c2": {
 			"crowd": [
 				"bark_game_ringtoss",

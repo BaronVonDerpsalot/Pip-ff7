@@ -45,7 +45,8 @@
 		},
 		"not_a_towel": {"deliver": ["mistle"]},
 		"bluebells": {
-			"follow": ["item:bluebell_wisp_2", "item:bluebell_wisp_3"],
+			"follow": ["bluebell_wisp_2"],
+			"clearing": ["bluebell_wisp_3"],
 			"glade": ["bluebell_woman"]
 		},
 		"road_down": {"go": ["RR.f2"]}
