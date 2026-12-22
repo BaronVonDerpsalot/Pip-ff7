@@ -36,6 +36,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | send Christine new content after she has the game | `updates.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
+| change photo mode, Pip's album, his captions or the stats page | `photo-and-stats.md` |
 | sound, stems, music | `music.md`, `stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
