@@ -1,9 +1,11 @@
 # The NES cartridge prop (pre-game fakeout blow, THE-88)
 
-Status: a wanted direction, not a build. Nothing here is final: the board model and how the game is run on the day are not known, and the rest of the game isn't written. Status of the work lives on THE-88; the decision is in `DECISIONS.md` (2026-12-16).
+Status: a wanted direction, not a build. Nothing here is final. Status of the work lives on THE-88; the decisions are in `DECISIONS.md` (2026-12-16, board corrected 2026-12-22).
+
+The board is a **Seeed XIAO nRF52840 Sense**: built-in accelerometer and gyro (LSM6DS3TR-C) and PDM mic, Bluetooth LE and USB-C, no camera, no Wi-Fi, and not an ESP32. The user described it as "the xiao seeed sense one. Accelerometer and mic" (22 Dec); the model name is our inference from that, since it is the XIAO Sense with both built in. Check the name on the order or in the Arduino board list with the first test sketch.
 
 ## What it is
-A 3D-printed NES cartridge shell with an ESP32 Sense board and a battery inside. At the end of the fakeout Pip says "blow on the cartridge". The player holds the real cartridge and blows into it; the board hears it and tells the game, and the reboot cinematic starts. This replaces the planned phone web page plus online relay as the primary route. The hidden controller button stays as the backup, always on.
+A 3D-printed NES cartridge shell with the XIAO nRF52840 Sense and a battery inside. At the end of the fakeout Pip says "blow on the cartridge". The player holds the real cartridge and blows into it; the board hears it and tells the game, and the reboot cinematic starts. This replaces the planned phone web page plus online relay as the primary route. The hidden controller button stays as the backup, always on.
 
 ## How the cartridge talks to the game
 The game probably runs on a machine connected to a TV, and the gift moment must not fail. So the ranking is by "fewest things that can go wrong on the day", not by cleverness.
@@ -12,15 +14,14 @@ The game probably runs on a machine connected to a TV, and the gift moment must 
 |---|---|---|---|
 | **A. HID over USB-C** (recommended first) | The board's native USB makes it look like a keyboard or gamepad. Blow = one button press. | No Godot code or plugin: it is just another input. Powers the board from the machine. Nothing to pair, no network. | A cable. Works only if the machine has a free port. |
 | **B. HID over Bluetooth LE** (recommended for the day, if it tests well) | Same press, sent as a Bluetooth keyboard or gamepad. Battery powered, no cable. | Still just an input to the game. No Wi-Fi needed. Pair it once beforehand. | Pairing can be fussy on the day (a TV box or console-style machine may not allow it). Test on the actual machine. |
-| **C. Wi-Fi, small UDP or HTTP message** | The board joins the local network and sends "blown" to the game's IP. Godot's built-in `PacketPeerUDP` listens. | Can also send a live blow level for an on-screen meter. | Needs a shared network. Venue or home routers can isolate devices. The game's IP must be known. Most ways to fail. A fallback is the board making its own Wi-Fi that the game machine joins, which costs that machine its internet. |
-| **D. USB serial** | Board prints "blown" over the cable. | Simple firmware. | Godot has no built-in serial support, so it needs a plugin or helper program. Option A is simpler. |
+| **C. USB serial** | Board prints "blown" over the cable. | Simple firmware. | Godot has no built-in serial support, so it needs a plugin or helper program. Option A is simpler. |
 
-Recommendation: write firmware that sends the same single key or gamepad button over **USB and Bluetooth LE both**, so the cartridge works on a cable on the day if Bluetooth misbehaves. The game gets one new input action (for example `blow`), added in the Godot editor per `CLAUDE.md`, and the hidden controller button maps to the same action. Then the game cannot tell the three apart, and the cartridge is one more input device rather than a networked system. Wi-Fi (C) is only worth adding later for a live "blow strength" meter; the game does not need it.
+Recommendation: write firmware that sends the same single key or gamepad button over **USB and Bluetooth LE both**, so the cartridge works on a cable on the day if Bluetooth misbehaves. The game gets one new input action (for example `blow`), added in the Godot editor per `CLAUDE.md`, and the hidden controller button maps to the same action. Then the game cannot tell the three apart, and the cartridge is one more input device rather than a networked system. A live "blow strength" meter, if ever wanted, can go over a gamepad axis. Wi-Fi is not an option on this board. BLE gamepad support in the firmware is to be proven by the first sketch; Seeed recommends their "nRF52 Boards" Arduino package for Bluetooth work.
 
 Safety net on the day: the hidden button, plus a plain keyboard key, both on the same action. Pair and test the cartridge on the real machine the day before.
 
 ## Blow detection on a PDM mic
-The Sense board has a digital PDM microphone, read through the chip's I2S peripheral in PDM mode (about 16 kHz, mono). A blow is not sound in the usual sense. Air hitting the mic port makes loud, sustained, low-frequency rumble that speech, claps and music don't have. So:
+The board has a digital PDM microphone, read with the chip's PDM peripheral (about 16 kHz, mono). A blow is not sound in the usual sense. Air hitting the mic port makes loud, sustained, low-frequency rumble that speech, claps and music don't have. So:
 
 1. Read audio in short frames (about 20 ms). For each frame compute overall loudness and how much of it is low frequency (a simple low-pass filter, or a small FFT, below roughly 300 Hz).
 2. Keep a running estimate of the room's background level, so a noisy room doesn't trigger it.
@@ -30,12 +31,13 @@ The Sense board has a digital PDM microphone, read through the chip's I2S periph
 
 Thresholds can only be set from real data. Early on, the firmware should log levels so we can tune them with real blows, speech, claps and a noisy room. A mic port that is a small hole at the cartridge's top edge (the slot where the console end goes) makes the blow land on the mic. A thin foam or fabric over the hole cuts spitty noise.
 
-Note: on the common XIAO ESP32S3 Sense, the mic is on the removable expansion board with the camera. Keep that board on. The camera is unused.
+The mic is soldered to the board itself, so the shell's hole has to line up with the board, not with an add-on.
 
 ## Power and charging
-- On boards with a LiPo connector and charger (the XIAO ESP32S3 Sense has both), a small single-cell LiPo (about 500 to 1000 mAh) inside, charged through the USB-C port, is the neatest. Check the board's charging current and add a power switch.
-- The battery pack the user owns may be a USB power bank. Many power banks switch off when the draw is small, and a board listening on a mic for hours can look like that. If a power bank is used, test that it stays on, or use a "low-current mode" bank.
-- Run the board in light sleep until a wake-up, or turn it on only for the fakeout. A switch on the shell is the cheapest answer. One charge should last the whole evening with room to spare.
+- The user's choice (16 Dec) stands: a USB power bank with a button, plugged into the board's USB-C port.
+- **Option: a small LiPo instead.** The board has its own LiPo charger (BQ25101, per [Seeed's wiki](https://wiki.seeedstudio.com/XIAO_BLE/)), charging from USB-C at about 50 mA by default or about 100 mA with pin P0.13 driven low. A single cell soldered to the board's battery pads avoids the bank's cut-off and takes far less room. At 50 mA a 500 mAh cell needs 10 hours or more to fill, so about 100 to 250 mAh charges in a sensible time and should be plenty for one evening (an estimate until the draw is measured). Check the pad polarity against Seeed's pinout before soldering, and use a cell with its own protection.
+- Many power banks switch off when the draw is small, and a board listening on a mic can look like that. If the bank is used, test that it stays on, or use a "low-current mode" bank.
+- Run the board in sleep until a wake-up, or turn it on only for the fakeout. A switch on the shell is the cheapest answer.
 
 ## Printable shell, rough approach
 - Real NES cartridge: about 133 mm tall, 120 mm wide and 20 mm thick, with the stepped top, the grip ridges on the back and the label recess on the front. Measure a real one before modelling, since this is from memory.
@@ -46,12 +48,12 @@ Note: on the common XIAO ESP32S3 Sense, the mic is on the removable expansion bo
 - This is the user's CAD and print job. The agent side is to draft dimensions and a cut list, and later to make an OpenSCAD or similar model if asked.
 
 ## Beyond the fakeout: the cartridge as a controller (ideas, not commitments)
-Because option A/B makes the cartridge a plain input device, it can serve later parts of the game with firmware changes only. Inputs by what the board has (assuming a XIAO ESP32S3 Sense; confirm the model):
+Because option A/B makes the cartridge a plain input device, it can serve later parts of the game with firmware changes only. Inputs by what the board has:
 - **Blow**: built in (the mic). Also gives a strength level.
 - **Hum or whistle**: built in (the mic). Pitch can be read from the same audio; harder to detect reliably than a blow, so it needs tuning.
 - **Clap or tap on the shell**: built in (the mic), cheap to detect.
-- **Shake or tilt**: the user says his board has an accelerometer, so this is available (confirm the model and that it is readable; some Sense boards have none, and a small add-on chip is a few pounds). Gives tilt in two axes, shakes and taps.
-- **Touch, button, light**: the chip's touch pins, one extra button, or the camera as a crude light sensor. All optional.
+- **Shake or tilt**: built in (the accelerometer and gyro). Gives tilt in two axes, shakes and taps.
+- **Button**: one extra button on a spare pin. Optional.
 
 Minigame ideas that fit the settled regions (not planned, not scheduled):
 - **Wickwater, the Organ and the lanterns**: hum or whistle to "play" a note the Organ answers; blow to light or gutter lanterns in a pattern.
@@ -66,7 +68,7 @@ Note: the blow only needs one button press, but tilt, shake and a blow meter nee
 Constraint: any minigame must still work on a normal controller. The cartridge is an extra, never the only way to play, since only the user's copy has one.
 
 ## Answers so far (the user, 2026-12-16)
-- Board: a Seeed XIAO ESP32S3 Sense with an accelerometer and no camera. (Note: the stock Sense expansion board has a camera, mic and SD slot but no accelerometer, so he may have a variant or an add-on. Confirm the exact name and that the mic and accelerometer both read, with a first test sketch.)
+- Board: the Sense with an accelerometer and no camera. (Recorded at first as an ESP32S3, which was wrong; see the top. Confirm that the mic and accelerometer both read, with a first test sketch.)
 - The game runs on a Windows laptop with Bluetooth.
 - The cartridge must be wireless. So option B (Bluetooth LE gamepad) is the main route; USB is for charging, flashing and as a fallback if Bluetooth misbehaves.
 - Power: a USB power bank with a button, with a printed button in the cartridge that presses the bank's button to wake it.
@@ -79,13 +81,13 @@ What this changes:
 
 ## Still to find out
 1. The exact bank (size, button position, whether it has a low-current mode) and its capacity.
-2. Whether the accelerometer is on the board or an add-on, and its model.
+2. The board's name, confirmed by the first test sketch.
 3. Printer bed size and material.
 4. The laptop's Bluetooth version, and whether it's the only machine on the day (a spare adapter is cheap insurance).
 
 ## Open questions
 - Is the blow sensed only once, at the end of the fakeout, or should the cartridge keep working for other gags later? (This changes whether it needs to stay on and paired.)
-- Does the game need a blow meter on screen, or just the one event? A meter needs a live level, which points to Wi-Fi or a gamepad axis.
+- Does the game need a blow meter on screen, or just the one event? A meter needs a live level, which points to a gamepad axis.
 - If the cartridge fails live, how obvious should the backup be: hidden button, or does Pip say "press A"?
 - Does the cartridge need any visible response (an LED flash on a successful blow)?
 - Shell: the user's own design, or should we draft the model?
