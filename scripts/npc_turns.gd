@@ -72,8 +72,8 @@ func _go(n: Dictionary, runs_to: String) -> void:
 		return
 	var anim: AnimationPlayer = w["anim"]
 	if anim != null and w["walks"]:
+		SharedClips.walk(anim)
 		anim.speed_scale = 3.0
-		anim.play()
 	_running.append({"n": n, "node": n["node"], "anim": anim, "t": RUN_TIME, "at": at, "path": _data.route(at, _data.story_pos[runs_to]), "i": 1})
 
 
@@ -101,7 +101,7 @@ func _run(r: Dictionary, delta: float) -> bool:
 		var anim: AnimationPlayer = r["anim"]
 		if anim != null:
 			anim.speed_scale = 1.0
-			anim.pause()
+			SharedClips.freeze(anim)
 		_show(node, false)
 		return false
 	var to: Vector2 = path[r["i"]]

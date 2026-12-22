@@ -69,7 +69,7 @@ func tick(host: Node, npcs: Array, pip: Vector2, delta: float, hold: bool) -> vo
 			_first_time(host, n, w, node, here)
 		var d := here.distance_to(pip)
 		if (d > UPDATE_RANGE and here.distance_to(cam_xz) > UPDATE_RANGE * 0.7) or not w["ok"]:
-			_set_anim(w, false)
+			_set_anim(w, false, d > UPDATE_RANGE)
 			continue
 		var notice := STORY_NOTICE_RANGE if n.get("story", "") != "" else NOTICE_RANGE
 		if d < notice or (hold and d < 10.0):
@@ -109,14 +109,16 @@ func _first_time(host: Node, n: Dictionary, w: Dictionary, node: Node3D, here: V
 		registered += 1
 
 
-func _set_anim(w: Dictionary, on: bool) -> void:
+func _set_anim(w: Dictionary, on: bool, far := false) -> void:
 	var anim: AnimationPlayer = w["anim"]
 	if anim == null or not is_instance_valid(anim) or not w["walks"]:
 		return
-	if on and not anim.is_playing():
-		anim.play()
-	elif not on and anim.is_playing():
-		anim.pause()
+	if on:
+		SharedClips.walk(anim)
+	elif far:
+		SharedClips.freeze(anim)
+	else:
+		SharedClips.stand(anim)
 
 
 func _pick_target(host: Node, n: Dictionary, w: Dictionary, here: Vector2) -> void:

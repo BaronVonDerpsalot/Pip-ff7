@@ -823,17 +823,8 @@ func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Text
 	_creature_tint(body, skin, line / maxf(height, 0.3) * 1.0, tint, hue)
 	var anim := _find(body, "AnimationPlayer") as AnimationPlayer
 	if anim != null:
-		var names := anim.get_animation_list()
-		var pick := ""
-		for n in names:
-			if String(n).to_lower().contains("idle"):
-				pick = n
-		if pick == "" and names.has("Agree_Gesture"):
-			pick = "Agree_Gesture"
-		if pick == "" and names.size() > 0:
-			pick = names[0]
+		var pick := SharedClips.dress(body, anim, _rng.randi())
 		if pick != "":
-			anim.get_animation(pick).loop_mode = Animation.LOOP_LINEAR
 			anim.play(pick)
 			anim.seek(_rng.randf() * anim.current_animation_length, true)
 			anim.speed_scale = _rng.randf_range(0.8, 1.1)

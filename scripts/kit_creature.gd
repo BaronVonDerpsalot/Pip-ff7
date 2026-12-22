@@ -15,8 +15,12 @@ const GLOW := preload("res://scripts/kit_glow.gdshader")
 const DIR := "res://assets/creatures/"
 ## The shared biped clips, bought once on the foreman (tools/meshy_clips.py packs them).
 const CLIPS := "res://assets/creatures/_clips/biped_clips.glb"
+## Every file of shared clips, all bought on the same rig.
+const CLIP_FILES: Array[String] = [CLIPS, "res://assets/creatures/_clips/dance_clips.glb"]
 ## Clips that loop; the rest play once and hold their last frame.
-const LOOPED := ["walk", "idle", "idle_2", "chat", "talk", "sleep"]
+const LOOPED := ["walk", "idle", "idle_2", "chat", "talk", "sleep", "dance_arms", "dance_swing", "dance_groove"]
+## A dance ends where it likes; its last moments (seconds) are eased back to its first pose so it goes round.
+const SEAM := 0.35
 ## Pip's height in world units; every creature's height is given in Pips.
 const PIP_HEIGHT := 1.0
 ## Pip's line thickness at that height.
@@ -190,10 +194,19 @@ const CROWN_SINK := 0.0
 ## A clip from the shared biped set (CLIPS), retargeted onto this creature's rig at load, so one set bought
 ## once in Meshy plays on every biped. "own" keeps the model's own walk.
 @export_enum("own", "walk", "idle", "idle_2", "chat", "talk", "agree", "wave", "slash", "punch", "cast", "hit",
-		"knock_down", "faint", "victory", "stomp", "sleep", "jump") var action := "own":
+		"knock_down", "faint", "victory", "stomp", "sleep", "jump", "dance_arms", "dance_swing", "dance_groove") var action := "own":
 	set(v):
 		action = v
 		_queue_build()
+
+## What it plays: held where it fits, with the hands moving to the band's beat (KitBand).
+@export_enum("none", "fiddle", "pipe", "drum") var instrument := "none":
+	set(v):
+		instrument = v
+		_queue_build()
+## How fast the clip runs (a dance is stretched to the beat).
+var clip_speed := 1.0
+var _clip_now := ""   # what play_clip put on, in place of `action`
 
 var _body: Node3D
 var _anim: AnimationPlayer
@@ -258,7 +271,8 @@ func _build() -> void:
 	if _anim and _anim.get_animation_list().size() > 0:
 		# Stepped by hand in _process, so the bone builds can go on after each pose.
 		_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-		var clip := _shared_clip() if action != "own" else ""
+		var want := _clip_now if _clip_now != "" else action
+		var clip := _shared_clip(want) if want != "own" else ""
 		_anim.play(clip if clip != "" else _anim.get_animation_list()[0])
 		_anim.seek(0.0, true)
 
@@ -295,6 +309,13 @@ func _build() -> void:
 	for p in props:
 		if p:
 			_attach(p)
+	if KitBand.INSTRUMENTS.has(instrument) and _skeleton != null and _skeleton.find_bone("LeftForeArm") >= 0:
+		var held := _attach(KitBand.hold(instrument), false)
+		if held != null:
+			var band := KitBand.new()
+			band.set_meta("kit_built", true)
+			add_child(band, false, Node.INTERNAL_MODE_BACK)
+			band.setup(self, instrument, held, _skeleton)
 	if swirl_eyes and not data.has("eyes"):
 		push_warning("KitCreature: %s has no eyes listed in KIT for the swirls" % creature)
 	if glow > 0.0 and data.has("glow_at"):
@@ -308,7 +329,7 @@ func _process(delta: float) -> void:
 	_update_prop_shadows()
 	_time += delta
 	if _anim and walking:
-		_anim.advance(delta)
+		_anim.advance(delta * clip_speed)
 		_pose_builds()
 	elif _anim:
 		_pose()
@@ -319,47 +340,102 @@ func _process(delta: float) -> void:
 		_set_glow(level)
 
 
+## Goes over to another shared clip without rebuilding the body, at `speed` and `from` seconds in ("" goes back to `action`).
+func play_clip(clip: String, speed := 1.0, from := 0.0) -> void:
+	_clip_now = clip
+	clip_speed = speed
+	var want := clip if clip != "" else action
+	if _anim == null or _anim.get_animation_list().is_empty():
+		return
+	var full := _shared_clip(want) if want != "own" else String(_anim.get_animation_list()[0])
+	if full == "":
+		return
+	_anim.play(full, 0.35)
+	_anim.seek(from)
+
+
+## Dances in time with the music (SharedClips.DANCES).
+func dance(which: int, beat: float, bpm: float) -> void:
+	var names := SharedClips.DANCES.keys()
+	var clip: String = names[which % names.size()]
+	var fitted := shared_clip_for(creature, clip, _anim, _skeleton) if _anim != null and _skeleton != null else null
+	if fitted == null:
+		return
+	var beats: float = SharedClips.DANCES[clip]
+	play_clip(clip, fitted.length / (beats * 60.0 / bpm), fposmod(beat, beats) / beats * fitted.length)
+
+
 func _pose() -> void:
 	if _anim and _anim.current_animation != "":
 		_anim.seek(0.0, true)
 	_pose_builds()
 
 
-## Retargets the chosen shared clip onto this rig (cached per creature) and adds it to the model's player.
+## Adds a shared clip, retargeted onto this rig, to the model's player.
 ## Returns its name in the player, or "" when it can't (no such clip, or a rig without the kit's bones).
-func _shared_clip() -> String:
+func _shared_clip(which: String) -> String:
 	if _skeleton == null:
 		return ""
-	var key := (creature if model_override == null else model_override.resource_path) + "/" + action
-	var clip: Animation = _clip_cache.get(key)
+	var key := creature if model_override == null else model_override.resource_path
+	var clip := shared_clip_for(key, which, _anim, _skeleton)
 	if clip == null:
-		var src := _clip_source()
-		if src.is_empty() or not (src[1] as AnimationPlayer).has_animation(action):
-			push_warning("KitCreature: no shared clip %s" % action)
-			return ""
-		var root := _anim.get_node(_anim.root_node)
-		var target := String(root.get_path_to(_skeleton))
-		clip = KitCreature.retarget((src[1] as AnimationPlayer).get_animation(action), src[0], _skeleton, target)
-		clip.loop_mode = Animation.LOOP_LINEAR if action in LOOPED else Animation.LOOP_NONE
-		_clip_cache[key] = clip
-	var lib := AnimationLibrary.new()
-	lib.add_animation(action, clip)
-	_anim.add_animation_library("kit", lib)
-	return "kit/" + action
+		push_warning("KitCreature: no shared clip %s" % which)
+		return ""
+	if not _anim.has_animation_library("kit"):
+		_anim.add_animation_library("kit", AnimationLibrary.new())
+	var lib := _anim.get_animation_library("kit")
+	if not lib.has_animation(which):
+		lib.add_animation(which, clip)
+	return "kit/" + which
 
 
 static var _clip_cache := {}
 static var _clip_src: Array = []
 
 
-## The clip set's skeleton and player, loaded once and kept out of the tree.
-static func _clip_source() -> Array:
-	if _clip_src.is_empty() and ResourceLoader.exists(CLIPS):
-		var node := (load(CLIPS) as PackedScene).instantiate()
-		var skel := node.find_children("*", "Skeleton3D", true, false)
-		var player := node.find_children("*", "AnimationPlayer", true, false)
-		if skel.size() > 0 and player.size() > 0:
-			_clip_src = [skel[0], player[0], node]
+## A shared clip fitted to one model's rig, made once per model (`key`) and kept. Null when no file has it.
+static func shared_clip_for(key: String, which: String, anim: AnimationPlayer, skel: Skeleton3D) -> Animation:
+	var id := key + "/" + which
+	if _clip_cache.has(id):
+		return _clip_cache[id]
+	for src: Array in _clip_sources():
+		if not (src[1] as AnimationPlayer).has_animation(which):
+			continue
+		var root := anim.get_node(anim.root_node)
+		var clip := retarget((src[1] as AnimationPlayer).get_animation(which), src[0], skel, String(root.get_path_to(skel)))
+		clip.loop_mode = Animation.LOOP_LINEAR if which in LOOPED else Animation.LOOP_NONE
+		if which.begins_with("dance"):
+			_close_loop(clip)
+		_clip_cache[id] = clip
+		return clip
+	return null
+
+
+## Eases the last SEAM seconds of a clip back to its first pose.
+static func _close_loop(clip: Animation) -> void:
+	for t in clip.get_track_count():
+		if clip.track_get_key_count(t) == 0:
+			continue
+		var first: Variant = clip.track_get_key_value(t, 0)
+		for k in clip.track_get_key_count(t):
+			var w := smoothstep(clip.length - SEAM, clip.length, clip.track_get_key_time(t, k))
+			if w <= 0.0:
+				continue
+			var v: Variant = clip.track_get_key_value(t, k)
+			clip.track_set_key_value(t, k, (v as Quaternion).slerp(first, w) if v is Quaternion else (v as Vector3).lerp(first, w))
+
+
+## Each clip file's skeleton and player, loaded once and kept out of the tree.
+static func _clip_sources() -> Array:
+	if _clip_src.is_empty():
+		for path in CLIP_FILES:
+			if not ResourceLoader.exists(path):
+				continue
+			var node := (load(path) as PackedScene).instantiate()
+			var skel := node.find_children("*", "Skeleton3D", true, false)
+			var player := node.find_children("*", "AnimationPlayer", true, false)
+			if skel.size() > 0 and player.size() > 0:
+				_clip_src.append([skel[0], player[0], node])
 	return _clip_src
 
 
@@ -533,11 +609,11 @@ func _dress(node: Node, skin_tex: Texture2D, colour: Color, line: float, inflate
 ## A prop on a bone, sized and placed in the creature's height: fitted to this creature's body (KitFit) or
 ## placed by hand, then nudged (KitProp). The bone's space carries the armature's 0.01 scale, so sizes and
 ## offsets are turned into the bone's units (as the market crowd test does).
-func _attach(p: KitProp) -> void:
+func _attach(p: KitProp, reach := true) -> Node3D:
 	var path := DIR + "props/" + p.prop + ".glb"
 	if not ResourceLoader.exists(path):
 		push_warning("KitCreature: no prop at %s" % path)
-		return
+		return null
 	var prop := (load(path) as PackedScene).instantiate() as Node3D
 	prop.set_meta("kit_built", true)
 	var world_height := PIP_HEIGHT * height
@@ -553,7 +629,7 @@ func _attach(p: KitProp) -> void:
 		_skeleton.add_child(ba)
 		ba.add_child(prop)
 		prop.transform = place["transform"]
-		if KitFit.HOLDS.get(p.prop, {}).get("both_hands", false):
+		if reach and KitFit.HOLDS.get(p.prop, {}).get("both_hands", false):
 			_hold_with_both_hands.call_deferred(prop)
 	else:
 		add_child(prop, false, Node.INTERNAL_MODE_BACK)
@@ -563,6 +639,13 @@ func _attach(p: KitProp) -> void:
 	_dress(prop, null, Color.WHITE, PIP_LINE * PROP_LINE, 0.0, false, {})
 	_settle_prop.call_deferred(prop, p.prop)
 	_prop_nodes.append(prop)
+	return prop
+
+
+## Gives something added to one of its props the same painted look and line.
+func dress_prop(node: Node3D) -> void:
+	_dress(node, null, Color.WHITE, PIP_LINE * PROP_LINE, 0.0, false, {})
+	_settle_prop.call_deferred(node, "")
 
 
 ## Reaches both arms to the sides of a prop (KitHoldArms, hands on its left and right faces at mid height), so a
