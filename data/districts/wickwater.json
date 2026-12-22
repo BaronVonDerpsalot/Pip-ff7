@@ -6926,81 +6926,3761 @@
 			"district": "",
 			"a": "OC.e1",
 			"b": [
+				0.45,
+				109.3
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:e1~Lantern Market:c",
+			"wind": {
+				"i": 0,
+				"n": 4,
+				"from": 0.0,
+				"len": 29.85,
+				"ta": [
+					0.0,
+					-1.0
+				],
+				"tb": [
+					0.395,
+					-0.919
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:e1~Lantern Market:c#1",
+			"district": "",
+			"a": [
+				0.45,
+				109.3
+			],
+			"b": [
+				3.0,
+				102.34
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:e1~Lantern Market:c",
+			"wind": {
+				"i": 1,
+				"n": 4,
+				"from": 7.46,
+				"len": 29.85,
+				"ta": [
+					0.395,
+					-0.919
+				],
+				"tb": [
+					0.016,
+					-1.0
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:e1~Lantern Market:c#2",
+			"district": "",
+			"a": [
+				3.0,
+				102.34
+			],
+			"b": [
+				0.45,
+				95.38
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:e1~Lantern Market:c",
+			"wind": {
+				"i": 2,
+				"n": 4,
+				"from": 14.93,
+				"len": 29.85,
+				"ta": [
+					0.016,
+					-1.0
+				],
+				"tb": [
+					-0.395,
+					-0.919
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:e1~Lantern Market:c#3",
+			"district": "",
+			"a": [
+				0.45,
+				95.38
+			],
+			"b": [
 				0,
 				88
 			],
 			"ya": 0.0,
 			"yb": 0.0,
 			"link": true,
-			"lane": false,
-			"gate_of": "Organ Courtyard:e1~Lantern Market:c"
+			"lane": true,
+			"gate_of": "Organ Courtyard:e1~Lantern Market:c",
+			"wind": {
+				"i": 3,
+				"n": 4,
+				"from": 22.39,
+				"len": 29.85,
+				"ta": [
+					-0.395,
+					-0.919
+				],
+				"tb": [
+					0.0,
+					-1.0
+				]
+			}
 		},
 		{
 			"id": "Organ Courtyard:f1~Reed Row:c#0",
 			"district": "",
 			"a": "OC.f1",
+			"b": [
+				75.09,
+				202.78
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 0,
+				"n": 22,
+				"from": 0.0,
+				"len": 179.8,
+				"ta": [
+					0.986,
+					0.168
+				],
+				"tb": [
+					0.986,
+					0.168
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#1",
+			"district": "",
+			"a": [
+				75.09,
+				202.78
+			],
+			"b": [
+				83.12,
+				203.37
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 1,
+				"n": 22,
+				"from": 8.17,
+				"len": 179.8,
+				"ta": [
+					0.986,
+					0.168
+				],
+				"tb": [
+					0.966,
+					-0.259
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#2",
+			"district": "",
+			"a": [
+				83.12,
+				203.37
+			],
+			"b": [
+				90.78,
+				200.55
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 2,
+				"n": 22,
+				"from": 16.35,
+				"len": 179.8,
+				"ta": [
+					0.966,
+					-0.259
+				],
+				"tb": [
+					0.926,
+					-0.378
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#3",
+			"district": "",
+			"a": [
+				90.78,
+				200.55
+			],
+			"b": [
+				98.4,
+				197.59
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 3,
+				"n": 22,
+				"from": 24.52,
+				"len": 179.8,
+				"ta": [
+					0.926,
+					-0.378
+				],
+				"tb": [
+					0.945,
+					-0.328
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#4",
+			"district": "",
+			"a": [
+				98.4,
+				197.59
+			],
+			"b": [
+				106.3,
+				195.56
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 4,
+				"n": 22,
+				"from": 32.69,
+				"len": 179.8,
+				"ta": [
+					0.945,
+					-0.328
+				],
+				"tb": [
+					0.991,
+					-0.134
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#5",
+			"district": "",
+			"a": [
+				106.3,
+				195.56
+			],
+			"b": [
+				114.23,
+				196.74
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 5,
+				"n": 22,
+				"from": 40.86,
+				"len": 179.8,
+				"ta": [
+					0.991,
+					-0.134
+				],
+				"tb": [
+					0.841,
+					0.542
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#6",
+			"district": "",
+			"a": [
+				114.23,
+				196.74
+			],
+			"b": [
+				119.72,
+				202.7
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 6,
+				"n": 22,
+				"from": 49.04,
+				"len": 179.8,
+				"ta": [
+					0.841,
+					0.542
+				],
+				"tb": [
+					0.544,
+					0.839
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#7",
+			"district": "",
+			"a": [
+				119.72,
+				202.7
+			],
+			"b": [
+				123.7,
+				209.84
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 7,
+				"n": 22,
+				"from": 57.21,
+				"len": 179.8,
+				"ta": [
+					0.544,
+					0.839
+				],
+				"tb": [
+					0.453,
+					0.892
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#8",
+			"district": "",
+			"a": [
+				123.7,
+				209.84
+			],
+			"b": [
+				127.37,
+				217.14
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 8,
+				"n": 22,
+				"from": 65.38,
+				"len": 179.8,
+				"ta": [
+					0.453,
+					0.892
+				],
+				"tb": [
+					0.463,
+					0.887
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#9",
+			"district": "",
+			"a": [
+				127.37,
+				217.14
+			],
+			"b": [
+				131.61,
+				224.12
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 9,
+				"n": 22,
+				"from": 73.55,
+				"len": 179.8,
+				"ta": [
+					0.463,
+					0.887
+				],
+				"tb": [
+					0.604,
+					0.797
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#10",
+			"district": "",
+			"a": [
+				131.61,
+				224.12
+			],
+			"b": [
+				138.09,
+				228.7
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 10,
+				"n": 22,
+				"from": 81.73,
+				"len": 179.8,
+				"ta": [
+					0.604,
+					0.797
+				],
+				"tb": [
+					0.991,
+					0.136
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#11",
+			"district": "",
+			"a": [
+				138.09,
+				228.7
+			],
+			"b": [
+				145.64,
+				226.02
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 11,
+				"n": 22,
+				"from": 89.9,
+				"len": 179.8,
+				"ta": [
+					0.991,
+					0.136
+				],
+				"tb": [
+					0.819,
+					-0.574
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#12",
+			"district": "",
+			"a": [
+				145.64,
+				226.02
+			],
+			"b": [
+				151.94,
+				220.83
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 12,
+				"n": 22,
+				"from": 98.07,
+				"len": 179.8,
+				"ta": [
+					0.819,
+					-0.574
+				],
+				"tb": [
+					0.739,
+					-0.674
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#13",
+			"district": "",
+			"a": [
+				151.94,
+				220.83
+			],
+			"b": [
+				157.92,
+				215.26
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 13,
+				"n": 22,
+				"from": 106.24,
+				"len": 179.8,
+				"ta": [
+					0.739,
+					-0.674
+				],
+				"tb": [
+					0.737,
+					-0.675
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#14",
+			"district": "",
+			"a": [
+				157.92,
+				215.26
+			],
+			"b": [
+				164.24,
+				210.09
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 14,
+				"n": 22,
+				"from": 114.42,
+				"len": 179.8,
+				"ta": [
+					0.737,
+					-0.675
+				],
+				"tb": [
+					0.824,
+					-0.567
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#15",
+			"district": "",
+			"a": [
+				164.24,
+				210.09
+			],
+			"b": [
+				171.72,
+				207.08
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 15,
+				"n": 22,
+				"from": 122.59,
+				"len": 179.8,
+				"ta": [
+					0.824,
+					-0.567
+				],
+				"tb": [
+					0.999,
+					-0.042
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#16",
+			"district": "",
+			"a": [
+				171.72,
+				207.08
+			],
+			"b": [
+				179.46,
+				209.4
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 16,
+				"n": 22,
+				"from": 130.76,
+				"len": 179.8,
+				"ta": [
+					0.999,
+					-0.042
+				],
+				"tb": [
+					0.873,
+					0.487
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#17",
+			"district": "",
+			"a": [
+				179.46,
+				209.4
+			],
+			"b": [
+				186.21,
+				213.99
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 17,
+				"n": 22,
+				"from": 138.93,
+				"len": 179.8,
+				"ta": [
+					0.873,
+					0.487
+				],
+				"tb": [
+					0.787,
+					0.617
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#18",
+			"district": "",
+			"a": [
+				186.21,
+				213.99
+			],
+			"b": [
+				192.53,
+				219.17
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 18,
+				"n": 22,
+				"from": 147.11,
+				"len": 179.8,
+				"ta": [
+					0.787,
+					0.617
+				],
+				"tb": [
+					0.772,
+					0.636
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#19",
+			"district": "",
+			"a": [
+				192.53,
+				219.17
+			],
+			"b": [
+				199.21,
+				223.84
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 19,
+				"n": 22,
+				"from": 155.28,
+				"len": 179.8,
+				"ta": [
+					0.772,
+					0.636
+				],
+				"tb": [
+					0.928,
+					0.373
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#20",
+			"district": "",
+			"a": [
+				199.21,
+				223.84
+			],
+			"b": [
+				207.23,
+				225.27
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 20,
+				"n": 22,
+				"from": 163.45,
+				"len": 179.8,
+				"ta": [
+					0.928,
+					0.373
+				],
+				"tb": [
+					0.986,
+					0.168
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:f1~Reed Row:c#21",
+			"district": "",
+			"a": [
+				207.23,
+				225.27
+			],
 			"b": "RR.c",
 			"ya": 0.0,
 			"yb": 0.0,
 			"link": true,
 			"lane": true,
-			"gate_of": "Organ Courtyard:f1~Reed Row:c"
+			"gate_of": "Organ Courtyard:f1~Reed Row:c",
+			"wind": {
+				"i": 21,
+				"n": 22,
+				"from": 171.62,
+				"len": 179.8,
+				"ta": [
+					0.986,
+					0.168
+				],
+				"tb": [
+					0.986,
+					0.168
+				]
+			}
 		},
 		{
 			"id": "Organ Courtyard:g1~Steam Baths:c#0",
 			"district": "",
 			"a": "OC.g1",
+			"b": [
+				-7.21,
+				265.73
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 0,
+				"n": 19,
+				"from": 0.0,
+				"len": 153.5,
+				"ta": [
+					-0.095,
+					0.995
+				],
+				"tb": [
+					-0.095,
+					0.995
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#1",
+			"district": "",
+			"a": [
+				-7.21,
+				265.73
+			],
+			"b": [
+				-8.81,
+				273.47
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 1,
+				"n": 19,
+				"from": 8.08,
+				"len": 153.5,
+				"ta": [
+					-0.095,
+					0.995
+				],
+				"tb": [
+					-0.578,
+					0.816
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#2",
+			"district": "",
+			"a": [
+				-8.81,
+				273.47
+			],
+			"b": [
+				-14.24,
+				279.44
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 2,
+				"n": 19,
+				"from": 16.16,
+				"len": 153.5,
+				"ta": [
+					-0.578,
+					0.816
+				],
+				"tb": [
+					-0.699,
+					0.715
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#3",
+			"district": "",
+			"a": [
+				-14.24,
+				279.44
+			],
+			"b": [
+				-19.65,
+				285.44
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 3,
+				"n": 19,
+				"from": 24.24,
+				"len": 153.5,
+				"ta": [
+					-0.699,
+					0.715
+				],
+				"tb": [
+					-0.607,
+					0.794
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#4",
+			"district": "",
+			"a": [
+				-19.65,
+				285.44
+			],
+			"b": [
+				-22.89,
+				292.68
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 4,
+				"n": 19,
+				"from": 32.32,
+				"len": 153.5,
+				"ta": [
+					-0.607,
+					0.794
+				],
+				"tb": [
+					0.048,
+					0.999
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#5",
+			"district": "",
+			"a": [
+				-22.89,
+				292.68
+			],
+			"b": [
+				-18.71,
+				299.35
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 5,
+				"n": 19,
+				"from": 40.4,
+				"len": 153.5,
+				"ta": [
+					0.048,
+					0.999
+				],
+				"tb": [
+					0.736,
+					0.677
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#6",
+			"district": "",
+			"a": [
+				-18.71,
+				299.35
+			],
+			"b": [
+				-12.32,
+				304.29
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 6,
+				"n": 19,
+				"from": 48.47,
+				"len": 153.5,
+				"ta": [
+					0.736,
+					0.677
+				],
+				"tb": [
+					0.817,
+					0.576
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#7",
+			"district": "",
+			"a": [
+				-12.32,
+				304.29
+			],
+			"b": [
+				-5.73,
+				308.95
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 7,
+				"n": 19,
+				"from": 56.55,
+				"len": 153.5,
+				"ta": [
+					0.817,
+					0.576
+				],
+				"tb": [
+					0.803,
+					0.596
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#8",
+			"district": "",
+			"a": [
+				-5.73,
+				308.95
+			],
+			"b": [
+				0.29,
+				314.31
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 8,
+				"n": 19,
+				"from": 64.63,
+				"len": 153.5,
+				"ta": [
+					0.803,
+					0.596
+				],
+				"tb": [
+					0.607,
+					0.795
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#9",
+			"district": "",
+			"a": [
+				0.29,
+				314.31
+			],
+			"b": [
+				0.11,
+				321.48
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 9,
+				"n": 19,
+				"from": 72.71,
+				"len": 153.5,
+				"ta": [
+					0.607,
+					0.795
+				],
+				"tb": [
+					-0.713,
+					0.701
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#10",
+			"district": "",
+			"a": [
+				0.11,
+				321.48
+			],
+			"b": [
+				-6.58,
+				325.94
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 10,
+				"n": 19,
+				"from": 80.79,
+				"len": 153.5,
+				"ta": [
+					-0.713,
+					0.701
+				],
+				"tb": [
+					-0.884,
+					0.468
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#11",
+			"district": "",
+			"a": [
+				-6.58,
+				325.94
+			],
+			"b": [
+				-13.82,
+				329.54
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 11,
+				"n": 19,
+				"from": 88.87,
+				"len": 153.5,
+				"ta": [
+					-0.884,
+					0.468
+				],
+				"tb": [
+					-0.895,
+					0.447
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#12",
+			"district": "",
+			"a": [
+				-13.82,
+				329.54
+			],
+			"b": [
+				-20.84,
+				333.52
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 12,
+				"n": 19,
+				"from": 96.95,
+				"len": 153.5,
+				"ta": [
+					-0.895,
+					0.447
+				],
+				"tb": [
+					-0.821,
+					0.571
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#13",
+			"district": "",
+			"a": [
+				-20.84,
+				333.52
+			],
+			"b": [
+				-25.43,
+				339.82
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 13,
+				"n": 19,
+				"from": 105.03,
+				"len": 153.5,
+				"ta": [
+					-0.821,
+					0.571
+				],
+				"tb": [
+					-0.094,
+					0.996
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#14",
+			"district": "",
+			"a": [
+				-25.43,
+				339.82
+			],
+			"b": [
+				-23.5,
+				347.58
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 14,
+				"n": 19,
+				"from": 113.11,
+				"len": 153.5,
+				"ta": [
+					-0.094,
+					0.996
+				],
+				"tb": [
+					0.419,
+					0.908
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#15",
+			"district": "",
+			"a": [
+				-23.5,
+				347.58
+			],
+			"b": [
+				-19.7,
+				354.7
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 15,
+				"n": 19,
+				"from": 121.19,
+				"len": 153.5,
+				"ta": [
+					0.419,
+					0.908
+				],
+				"tb": [
+					0.49,
+					0.871
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#16",
+			"district": "",
+			"a": [
+				-19.7,
+				354.7
+			],
+			"b": [
+				-16.42,
+				362.05
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 16,
+				"n": 19,
+				"from": 129.26,
+				"len": 153.5,
+				"ta": [
+					0.49,
+					0.871
+				],
+				"tb": [
+					0.155,
+					0.988
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#17",
+			"district": "",
+			"a": [
+				-16.42,
+				362.05
+			],
+			"b": [
+				-17.15,
+				370.06
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 17,
+				"n": 19,
+				"from": 137.34,
+				"len": 153.5,
+				"ta": [
+					0.155,
+					0.988
+				],
+				"tb": [
+					-0.095,
+					0.995
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:g1~Steam Baths:c#18",
+			"district": "",
+			"a": [
+				-17.15,
+				370.06
+			],
 			"b": "SB.c",
 			"ya": 0.0,
 			"yb": 0.0,
 			"link": true,
 			"lane": true,
-			"gate_of": "Organ Courtyard:g1~Steam Baths:c"
+			"gate_of": "Organ Courtyard:g1~Steam Baths:c",
+			"wind": {
+				"i": 18,
+				"n": 19,
+				"from": 145.42,
+				"len": 153.5,
+				"ta": [
+					-0.095,
+					0.995
+				],
+				"tb": [
+					-0.095,
+					0.995
+				]
+			}
 		},
 		{
 			"id": "Organ Courtyard:h1~Committee Hall:f1#0",
 			"district": "",
 			"a": "OC.h1",
 			"b": [
-				-150,
-				150
+				-79.86,
+				164.49
 			],
 			"ya": 0.0,
-			"yb": 2.02,
+			"yb": 0.0,
 			"link": true,
 			"lane": true,
-			"gate_of": "Organ Courtyard:h1~Committee Hall:f1"
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 0,
+				"n": 77,
+				"from": 0.0,
+				"len": 616.81,
+				"ta": [
+					-0.979,
+					-0.202
+				],
+				"tb": [
+					-0.979,
+					-0.202
+				]
+			}
 		},
 		{
 			"id": "Organ Courtyard:h1~Committee Hall:f1#1",
 			"district": "",
 			"a": [
-				-150,
-				150
+				-79.86,
+				164.49
 			],
 			"b": [
-				-150,
-				-222
+				-87.61,
+				162.59
 			],
-			"ya": 2.02,
-			"yb": 9.98,
+			"ya": 0.0,
+			"yb": 0.044,
 			"link": true,
 			"lane": true,
-			"gate_of": "Organ Courtyard:h1~Committee Hall:f1"
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 1,
+				"n": 77,
+				"from": 8.01,
+				"len": 616.81,
+				"ta": [
+					-0.979,
+					-0.202
+				],
+				"tb": [
+					-0.933,
+					-0.361
+				]
+			}
 		},
 		{
 			"id": "Organ Courtyard:h1~Committee Hall:f1#2",
 			"district": "",
 			"a": [
-				-150,
-				-222
+				-87.61,
+				162.59
 			],
-			"b": "CH.f1",
-			"ya": 9.98,
+			"b": [
+				-94.96,
+				159.41
+			],
+			"ya": 0.044,
+			"yb": 0.218,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 2,
+				"n": 77,
+				"from": 16.02,
+				"len": 616.81,
+				"ta": [
+					-0.933,
+					-0.361
+				],
+				"tb": [
+					-0.909,
+					-0.416
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#3",
+			"district": "",
+			"a": [
+				-94.96,
+				159.41
+			],
+			"b": [
+				-102.21,
+				156.0
+			],
+			"ya": 0.218,
+			"yb": 0.392,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 3,
+				"n": 77,
+				"from": 24.03,
+				"len": 616.81,
+				"ta": [
+					-0.909,
+					-0.416
+				],
+				"tb": [
+					-0.902,
+					-0.432
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#4",
+			"district": "",
+			"a": [
+				-102.21,
+				156.0
+			],
+			"b": [
+				-109.43,
+				152.53
+			],
+			"ya": 0.392,
+			"yb": 0.566,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 4,
+				"n": 77,
+				"from": 32.04,
+				"len": 616.81,
+				"ta": [
+					-0.902,
+					-0.432
+				],
+				"tb": [
+					-0.901,
+					-0.435
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#5",
+			"district": "",
+			"a": [
+				-109.43,
+				152.53
+			],
+			"b": [
+				-116.65,
+				149.05
+			],
+			"ya": 0.566,
+			"yb": 0.739,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 5,
+				"n": 77,
+				"from": 40.05,
+				"len": 616.81,
+				"ta": [
+					-0.901,
+					-0.435
+				],
+				"tb": [
+					-0.902,
+					-0.431
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#6",
+			"district": "",
+			"a": [
+				-116.65,
+				149.05
+			],
+			"b": [
+				-123.9,
+				145.64
+			],
+			"ya": 0.739,
+			"yb": 0.913,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 6,
+				"n": 77,
+				"from": 48.06,
+				"len": 616.81,
+				"ta": [
+					-0.902,
+					-0.431
+				],
+				"tb": [
+					-0.909,
+					-0.418
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#7",
+			"district": "",
+			"a": [
+				-123.9,
+				145.64
+			],
+			"b": [
+				-131.33,
+				142.68
+			],
+			"ya": 0.913,
+			"yb": 1.087,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 7,
+				"n": 77,
+				"from": 56.07,
+				"len": 616.81,
+				"ta": [
+					-0.909,
+					-0.418
+				],
+				"tb": [
+					-0.95,
+					-0.312
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#8",
+			"district": "",
+			"a": [
+				-131.33,
+				142.68
+			],
+			"b": [
+				-139.01,
+				140.4
+			],
+			"ya": 1.087,
+			"yb": 1.261,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 8,
+				"n": 77,
+				"from": 64.08,
+				"len": 616.81,
+				"ta": [
+					-0.95,
+					-0.312
+				],
+				"tb": [
+					-0.964,
+					-0.267
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#9",
+			"district": "",
+			"a": [
+				-139.01,
+				140.4
+			],
+			"b": [
+				-146.72,
+				138.22
+			],
+			"ya": 1.261,
+			"yb": 1.435,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 9,
+				"n": 77,
+				"from": 72.1,
+				"len": 616.81,
+				"ta": [
+					-0.964,
+					-0.267
+				],
+				"tb": [
+					-0.958,
+					-0.286
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#10",
+			"district": "",
+			"a": [
+				-146.72,
+				138.22
+			],
+			"b": [
+				-154.26,
+				135.53
+			],
+			"ya": 1.435,
+			"yb": 1.609,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 10,
+				"n": 77,
+				"from": 80.11,
+				"len": 616.81,
+				"ta": [
+					-0.958,
+					-0.286
+				],
+				"tb": [
+					-0.912,
+					-0.411
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#11",
+			"district": "",
+			"a": [
+				-154.26,
+				135.53
+			],
+			"b": [
+				-160.79,
+				131.02
+			],
+			"ya": 1.609,
+			"yb": 1.783,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 11,
+				"n": 77,
+				"from": 88.12,
+				"len": 616.81,
+				"ta": [
+					-0.912,
+					-0.411
+				],
+				"tb": [
+					-0.612,
+					-0.791
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#12",
+			"district": "",
+			"a": [
+				-160.79,
+				131.02
+			],
+			"b": [
+				-161.26,
+				123.5
+			],
+			"ya": 1.783,
+			"yb": 1.957,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 12,
+				"n": 77,
+				"from": 96.13,
+				"len": 616.81,
+				"ta": [
+					-0.612,
+					-0.791
+				],
+				"tb": [
+					0.427,
+					-0.904
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#13",
+			"district": "",
+			"a": [
+				-161.26,
+				123.5
+			],
+			"b": [
+				-156.82,
+				116.86
+			],
+			"ya": 1.957,
+			"yb": 2.131,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 13,
+				"n": 77,
+				"from": 104.14,
+				"len": 616.81,
+				"ta": [
+					0.427,
+					-0.904
+				],
+				"tb": [
+					0.636,
+					-0.772
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#14",
+			"district": "",
+			"a": [
+				-156.82,
+				116.86
+			],
+			"b": [
+				-151.54,
+				110.84
+			],
+			"ya": 2.131,
+			"yb": 2.304,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 14,
+				"n": 77,
+				"from": 112.15,
+				"len": 616.81,
+				"ta": [
+					0.636,
+					-0.772
+				],
+				"tb": [
+					0.676,
+					-0.737
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#15",
+			"district": "",
+			"a": [
+				-151.54,
+				110.84
+			],
+			"b": [
+				-146.14,
+				104.92
+			],
+			"ya": 2.304,
+			"yb": 2.478,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 15,
+				"n": 77,
+				"from": 120.16,
+				"len": 616.81,
+				"ta": [
+					0.676,
+					-0.737
+				],
+				"tb": [
+					0.667,
+					-0.745
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#16",
+			"district": "",
+			"a": [
+				-146.14,
+				104.92
+			],
+			"b": [
+				-141.0,
+				98.78
+			],
+			"ya": 2.478,
+			"yb": 2.652,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 16,
+				"n": 77,
+				"from": 128.17,
+				"len": 616.81,
+				"ta": [
+					0.667,
+					-0.745
+				],
+				"tb": [
+					0.606,
+					-0.796
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#17",
+			"district": "",
+			"a": [
+				-141.0,
+				98.78
+			],
+			"b": [
+				-136.7,
+				92.03
+			],
+			"ya": 2.652,
+			"yb": 2.826,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 17,
+				"n": 77,
+				"from": 136.18,
+				"len": 616.81,
+				"ta": [
+					0.606,
+					-0.796
+				],
+				"tb": [
+					0.417,
+					-0.909
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#18",
+			"district": "",
+			"a": [
+				-136.7,
+				92.03
+			],
+			"b": [
+				-135.07,
+				84.3
+			],
+			"ya": 2.826,
+			"yb": 3.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 18,
+				"n": 77,
+				"from": 144.19,
+				"len": 616.81,
+				"ta": [
+					0.417,
+					-0.909
+				],
+				"tb": [
+					-0.121,
+					-0.993
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#19",
+			"district": "",
+			"a": [
+				-135.07,
+				84.3
+			],
+			"b": [
+				-138.01,
+				76.93
+			],
+			"ya": 3.0,
+			"yb": 3.174,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 19,
+				"n": 77,
+				"from": 152.2,
+				"len": 616.81,
+				"ta": [
+					-0.121,
+					-0.993
+				],
+				"tb": [
+					-0.543,
+					-0.84
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#20",
+			"district": "",
+			"a": [
+				-138.01,
+				76.93
+			],
+			"b": [
+				-143.0,
+				70.67
+			],
+			"ya": 3.174,
+			"yb": 3.348,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 20,
+				"n": 77,
+				"from": 160.21,
+				"len": 616.81,
+				"ta": [
+					-0.543,
+					-0.84
+				],
+				"tb": [
+					-0.681,
+					-0.732
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#21",
+			"district": "",
+			"a": [
+				-143.0,
+				70.67
+			],
+			"b": [
+				-148.62,
+				64.97
+			],
+			"ya": 3.348,
+			"yb": 3.522,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 21,
+				"n": 77,
+				"from": 168.22,
+				"len": 616.81,
+				"ta": [
+					-0.681,
+					-0.732
+				],
+				"tb": [
+					-0.717,
+					-0.697
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#22",
+			"district": "",
+			"a": [
+				-148.62,
+				64.97
+			],
+			"b": [
+				-154.34,
+				59.36
+			],
+			"ya": 3.522,
+			"yb": 3.695,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 22,
+				"n": 77,
+				"from": 176.23,
+				"len": 616.81,
+				"ta": [
+					-0.717,
+					-0.697
+				],
+				"tb": [
+					-0.705,
+					-0.709
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#23",
+			"district": "",
+			"a": [
+				-154.34,
+				59.36
+			],
+			"b": [
+				-159.74,
+				53.44
+			],
+			"ya": 3.695,
+			"yb": 3.869,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 23,
+				"n": 77,
+				"from": 184.24,
+				"len": 616.81,
+				"ta": [
+					-0.705,
+					-0.709
+				],
+				"tb": [
+					-0.635,
+					-0.773
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#24",
+			"district": "",
+			"a": [
+				-159.74,
+				53.44
+			],
+			"b": [
+				-163.96,
+				46.67
+			],
+			"ya": 3.869,
+			"yb": 4.043,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 24,
+				"n": 77,
+				"from": 192.25,
+				"len": 616.81,
+				"ta": [
+					-0.635,
+					-0.773
+				],
+				"tb": [
+					-0.372,
+					-0.928
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#25",
+			"district": "",
+			"a": [
+				-163.96,
+				46.67
+			],
+			"b": [
+				-164.61,
+				38.83
+			],
+			"ya": 4.043,
+			"yb": 4.217,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 25,
+				"n": 77,
+				"from": 200.26,
+				"len": 616.81,
+				"ta": [
+					-0.372,
+					-0.928
+				],
+				"tb": [
+					0.263,
+					-0.965
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#26",
+			"district": "",
+			"a": [
+				-164.61,
+				38.83
+			],
+			"b": [
+				-161.04,
+				31.71
+			],
+			"ya": 4.217,
+			"yb": 4.391,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 26,
+				"n": 77,
+				"from": 208.27,
+				"len": 616.81,
+				"ta": [
+					0.263,
+					-0.965
+				],
+				"tb": [
+					0.591,
+					-0.807
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#27",
+			"district": "",
+			"a": [
+				-161.04,
+				31.71
+			],
+			"b": [
+				-155.88,
+				25.59
+			],
+			"ya": 4.391,
+			"yb": 4.565,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 27,
+				"n": 77,
+				"from": 216.29,
+				"len": 616.81,
+				"ta": [
+					0.591,
+					-0.807
+				],
+				"tb": [
+					0.685,
+					-0.729
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#28",
+			"district": "",
+			"a": [
+				-155.88,
+				25.59
+			],
+			"b": [
+				-150.27,
+				19.87
+			],
+			"ya": 4.565,
+			"yb": 4.739,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 28,
+				"n": 77,
+				"from": 224.3,
+				"len": 616.81,
+				"ta": [
+					0.685,
+					-0.729
+				],
+				"tb": [
+					0.708,
+					-0.706
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#29",
+			"district": "",
+			"a": [
+				-150.27,
+				19.87
+			],
+			"b": [
+				-144.68,
+				14.14
+			],
+			"ya": 4.739,
+			"yb": 4.913,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 29,
+				"n": 77,
+				"from": 232.31,
+				"len": 616.81,
+				"ta": [
+					0.708,
+					-0.706
+				],
+				"tb": [
+					0.678,
+					-0.735
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#30",
+			"district": "",
+			"a": [
+				-144.68,
+				14.14
+			],
+			"b": [
+				-139.6,
+				7.95
+			],
+			"ya": 4.913,
+			"yb": 5.087,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 30,
+				"n": 77,
+				"from": 240.32,
+				"len": 616.81,
+				"ta": [
+					0.678,
+					-0.735
+				],
+				"tb": [
+					0.573,
+					-0.819
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#31",
+			"district": "",
+			"a": [
+				-139.6,
+				7.95
+			],
+			"b": [
+				-136.25,
+				0.74
+			],
+			"ya": 5.087,
+			"yb": 5.26,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 31,
+				"n": 77,
+				"from": 248.33,
+				"len": 616.81,
+				"ta": [
+					0.573,
+					-0.819
+				],
+				"tb": [
+					0.215,
+					-0.977
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#32",
+			"district": "",
+			"a": [
+				-136.25,
+				0.74
+			],
+			"b": [
+				-137.27,
+				-7.07
+			],
+			"ya": 5.26,
+			"yb": 5.434,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 32,
+				"n": 77,
+				"from": 256.34,
+				"len": 616.81,
+				"ta": [
+					0.215,
+					-0.977
+				],
+				"tb": [
+					-0.402,
+					-0.916
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#33",
+			"district": "",
+			"a": [
+				-137.27,
+				-7.07
+			],
+			"b": [
+				-141.59,
+				-13.79
+			],
+			"ya": 5.434,
+			"yb": 5.608,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 33,
+				"n": 77,
+				"from": 264.35,
+				"len": 616.81,
+				"ta": [
+					-0.402,
+					-0.916
+				],
+				"tb": [
+					-0.625,
+					-0.781
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#34",
+			"district": "",
+			"a": [
+				-141.59,
+				-13.79
+			],
+			"b": [
+				-146.96,
+				-19.73
+			],
+			"ya": 5.608,
+			"yb": 5.782,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 34,
+				"n": 77,
+				"from": 272.36,
+				"len": 616.81,
+				"ta": [
+					-0.625,
+					-0.781
+				],
+				"tb": [
+					-0.7,
+					-0.714
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#35",
+			"district": "",
+			"a": [
+				-146.96,
+				-19.73
+			],
+			"b": [
+				-152.61,
+				-25.41
+			],
+			"ya": 5.782,
+			"yb": 5.956,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 35,
+				"n": 77,
+				"from": 280.37,
+				"len": 616.81,
+				"ta": [
+					-0.7,
+					-0.714
+				],
+				"tb": [
+					-0.705,
+					-0.709
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#36",
+			"district": "",
+			"a": [
+				-152.61,
+				-25.41
+			],
+			"b": [
+				-158.11,
+				-31.23
+			],
+			"ya": 5.956,
+			"yb": 6.13,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 36,
+				"n": 77,
+				"from": 288.38,
+				"len": 616.81,
+				"ta": [
+					-0.705,
+					-0.709
+				],
+				"tb": [
+					-0.66,
+					-0.751
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#37",
+			"district": "",
+			"a": [
+				-158.11,
+				-31.23
+			],
+			"b": [
+				-162.82,
+				-37.69
+			],
+			"ya": 6.13,
+			"yb": 6.304,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 37,
+				"n": 77,
+				"from": 296.39,
+				"len": 616.81,
+				"ta": [
+					-0.66,
+					-0.751
+				],
+				"tb": [
+					-0.499,
+					-0.867
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#38",
+			"district": "",
+			"a": [
+				-162.82,
+				-37.69
+			],
+			"b": [
+				-164.99,
+				-45.3
+			],
+			"ya": 6.304,
+			"yb": 6.478,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 38,
+				"n": 77,
+				"from": 304.4,
+				"len": 616.81,
+				"ta": [
+					-0.499,
+					-0.867
+				],
+				"tb": [
+					0.042,
+					-0.999
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#39",
+			"district": "",
+			"a": [
+				-164.99,
+				-45.3
+			],
+			"b": [
+				-162.44,
+				-52.8
+			],
+			"ya": 6.478,
+			"yb": 6.652,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 39,
+				"n": 77,
+				"from": 312.41,
+				"len": 616.81,
+				"ta": [
+					0.042,
+					-0.999
+				],
+				"tb": [
+					0.514,
+					-0.858
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#40",
+			"district": "",
+			"a": [
+				-162.44,
+				-52.8
+			],
+			"b": [
+				-157.56,
+				-59.13
+			],
+			"ya": 6.652,
+			"yb": 6.825,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 40,
+				"n": 77,
+				"from": 320.42,
+				"len": 616.81,
+				"ta": [
+					0.514,
+					-0.858
+				],
+				"tb": [
+					0.672,
+					-0.741
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#41",
+			"district": "",
+			"a": [
+				-157.56,
+				-59.13
+			],
+			"b": [
+				-151.96,
+				-64.86
+			],
+			"ya": 6.825,
+			"yb": 6.999,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 41,
+				"n": 77,
+				"from": 328.43,
+				"len": 616.81,
+				"ta": [
+					0.672,
+					-0.741
+				],
+				"tb": [
+					0.716,
+					-0.698
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#42",
+			"district": "",
+			"a": [
+				-151.96,
+				-64.86
+			],
+			"b": [
+				-146.23,
+				-70.45
+			],
+			"ya": 6.999,
+			"yb": 7.173,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 42,
+				"n": 77,
+				"from": 336.44,
+				"len": 616.81,
+				"ta": [
+					0.716,
+					-0.698
+				],
+				"tb": [
+					0.707,
+					-0.708
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#43",
+			"district": "",
+			"a": [
+				-146.23,
+				-70.45
+			],
+			"b": [
+				-140.77,
+				-76.32
+			],
+			"ya": 7.173,
+			"yb": 7.347,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 43,
+				"n": 77,
+				"from": 344.45,
+				"len": 616.81,
+				"ta": [
+					0.707,
+					-0.708
+				],
+				"tb": [
+					0.636,
+					-0.771
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#44",
+			"district": "",
+			"a": [
+				-140.77,
+				-76.32
+			],
+			"b": [
+				-136.36,
+				-82.97
+			],
+			"ya": 7.347,
+			"yb": 7.521,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 44,
+				"n": 77,
+				"from": 352.47,
+				"len": 616.81,
+				"ta": [
+					0.636,
+					-0.771
+				],
+				"tb": [
+					0.414,
+					-0.91
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#45",
+			"district": "",
+			"a": [
+				-136.36,
+				-82.97
+			],
+			"b": [
+				-135.21,
+				-90.76
+			],
+			"ya": 7.521,
+			"yb": 7.695,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 45,
+				"n": 77,
+				"from": 360.48,
+				"len": 616.81,
+				"ta": [
+					0.414,
+					-0.91
+				],
+				"tb": [
+					-0.207,
+					-0.978
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#46",
+			"district": "",
+			"a": [
+				-135.21,
+				-90.76
+			],
+			"b": [
+				-138.5,
+				-98.01
+			],
+			"ya": 7.695,
+			"yb": 7.869,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 46,
+				"n": 77,
+				"from": 368.49,
+				"len": 616.81,
+				"ta": [
+					-0.207,
+					-0.978
+				],
+				"tb": [
+					-0.568,
+					-0.823
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#47",
+			"district": "",
+			"a": [
+				-138.5,
+				-98.01
+			],
+			"b": [
+				-143.55,
+				-104.22
+			],
+			"ya": 7.869,
+			"yb": 8.043,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 47,
+				"n": 77,
+				"from": 376.5,
+				"len": 616.81,
+				"ta": [
+					-0.568,
+					-0.823
+				],
+				"tb": [
+					-0.675,
+					-0.738
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#48",
+			"district": "",
+			"a": [
+				-143.55,
+				-104.22
+			],
+			"b": [
+				-149.13,
+				-109.96
+			],
+			"ya": 8.043,
+			"yb": 8.217,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 48,
+				"n": 77,
+				"from": 384.51,
+				"len": 616.81,
+				"ta": [
+					-0.675,
+					-0.738
+				],
+				"tb": [
+					-0.706,
+					-0.708
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#49",
+			"district": "",
+			"a": [
+				-149.13,
+				-109.96
+			],
+			"b": [
+				-154.73,
+				-115.69
+			],
+			"ya": 8.217,
+			"yb": 8.39,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 49,
+				"n": 77,
+				"from": 392.52,
+				"len": 616.81,
+				"ta": [
+					-0.706,
+					-0.708
+				],
+				"tb": [
+					-0.685,
+					-0.729
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#50",
+			"district": "",
+			"a": [
+				-154.73,
+				-115.69
+			],
+			"b": [
+				-159.89,
+				-121.81
+			],
+			"ya": 8.39,
+			"yb": 8.564,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 50,
+				"n": 77,
+				"from": 400.53,
+				"len": 616.81,
+				"ta": [
+					-0.685,
+					-0.729
+				],
+				"tb": [
+					-0.576,
+					-0.817
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#51",
+			"district": "",
+			"a": [
+				-159.89,
+				-121.81
+			],
+			"b": [
+				-163.53,
+				-128.9
+			],
+			"ya": 8.564,
+			"yb": 8.738,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 51,
+				"n": 77,
+				"from": 408.54,
+				"len": 616.81,
+				"ta": [
+					-0.576,
+					-0.817
+				],
+				"tb": [
+					-0.283,
+					-0.959
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#52",
+			"district": "",
+			"a": [
+				-163.53,
+				-128.9
+			],
+			"b": [
+				-163.22,
+				-136.78
+			],
+			"ya": 8.738,
+			"yb": 8.912,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 52,
+				"n": 77,
+				"from": 416.55,
+				"len": 616.81,
+				"ta": [
+					-0.283,
+					-0.959
+				],
+				"tb": [
+					0.304,
+					-0.953
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#53",
+			"district": "",
+			"a": [
+				-163.22,
+				-136.78
+			],
+			"b": [
+				-159.48,
+				-143.83
+			],
+			"ya": 8.912,
+			"yb": 9.086,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 53,
+				"n": 77,
+				"from": 424.56,
+				"len": 616.81,
+				"ta": [
+					0.304,
+					-0.953
+				],
+				"tb": [
+					0.57,
+					-0.821
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#54",
+			"district": "",
+			"a": [
+				-159.48,
+				-143.83
+			],
+			"b": [
+				-154.5,
+				-150.1
+			],
+			"ya": 9.086,
+			"yb": 9.26,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 54,
+				"n": 77,
+				"from": 432.57,
+				"len": 616.81,
+				"ta": [
+					0.57,
+					-0.821
+				],
+				"tb": [
+					0.654,
+					-0.756
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#55",
+			"district": "",
+			"a": [
+				-154.5,
+				-150.1
+			],
+			"b": [
+				-149.19,
+				-156.1
+			],
+			"ya": 9.26,
+			"yb": 9.434,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 55,
+				"n": 77,
+				"from": 440.58,
+				"len": 616.81,
+				"ta": [
+					0.654,
+					-0.756
+				],
+				"tb": [
+					0.661,
+					-0.75
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#56",
+			"district": "",
+			"a": [
+				-149.19,
+				-156.1
+			],
+			"b": [
+				-144.08,
+				-162.27
+			],
+			"ya": 9.434,
+			"yb": 9.608,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 56,
+				"n": 77,
+				"from": 448.59,
+				"len": 616.81,
+				"ta": [
+					0.661,
+					-0.75
+				],
+				"tb": [
+					0.601,
+					-0.799
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#57",
+			"district": "",
+			"a": [
+				-144.08,
+				-162.27
+			],
+			"b": [
+				-139.84,
+				-169.05
+			],
+			"ya": 9.608,
+			"yb": 9.782,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 57,
+				"n": 77,
+				"from": 456.6,
+				"len": 616.81,
+				"ta": [
+					0.601,
+					-0.799
+				],
+				"tb": [
+					0.429,
+					-0.903
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#58",
+			"district": "",
+			"a": [
+				-139.84,
+				-169.05
+			],
+			"b": [
+				-137.95,
+				-176.76
+			],
+			"ya": 9.782,
+			"yb": 9.955,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 58,
+				"n": 77,
+				"from": 464.61,
+				"len": 616.81,
+				"ta": [
+					0.429,
+					-0.903
+				],
+				"tb": [
+					0.005,
+					-1.0
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#59",
+			"district": "",
+			"a": [
+				-137.95,
+				-176.76
+			],
+			"b": [
+				-139.53,
+				-184.58
+			],
+			"ya": 9.955,
+			"yb": 10.129,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 59,
+				"n": 77,
+				"from": 472.62,
+				"len": 616.81,
+				"ta": [
+					0.005,
+					-1.0
+				],
+				"tb": [
+					-0.323,
+					-0.946
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#60",
+			"district": "",
+			"a": [
+				-139.53,
+				-184.58
+			],
+			"b": [
+				-142.75,
+				-191.91
+			],
+			"ya": 10.129,
+			"yb": 10.303,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 60,
+				"n": 77,
+				"from": 480.63,
+				"len": 616.81,
+				"ta": [
+					-0.323,
+					-0.946
+				],
+				"tb": [
+					-0.45,
+					-0.893
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#61",
+			"district": "",
+			"a": [
+				-142.75,
+				-191.91
+			],
+			"b": [
+				-146.6,
+				-198.93
+			],
+			"ya": 10.303,
+			"yb": 10.477,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 61,
+				"n": 77,
+				"from": 488.64,
+				"len": 616.81,
+				"ta": [
+					-0.45,
+					-0.893
+				],
+				"tb": [
+					-0.501,
+					-0.865
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#62",
+			"district": "",
+			"a": [
+				-146.6,
+				-198.93
+			],
+			"b": [
+				-150.65,
+				-205.84
+			],
+			"ya": 10.477,
+			"yb": 10.651,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 62,
+				"n": 77,
+				"from": 496.66,
+				"len": 616.81,
+				"ta": [
+					-0.501,
+					-0.865
+				],
+				"tb": [
+					-0.503,
+					-0.864
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#63",
+			"district": "",
+			"a": [
+				-150.65,
+				-205.84
+			],
+			"b": [
+				-154.5,
+				-212.87
+			],
+			"ya": 10.651,
+			"yb": 10.825,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 63,
+				"n": 77,
+				"from": 504.67,
+				"len": 616.81,
+				"ta": [
+					-0.503,
+					-0.864
+				],
+				"tb": [
+					-0.448,
+					-0.894
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#64",
+			"district": "",
+			"a": [
+				-154.5,
+				-212.87
+			],
+			"b": [
+				-157.06,
+				-220.41
+			],
+			"ya": 10.825,
+			"yb": 10.999,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 64,
+				"n": 77,
+				"from": 512.68,
+				"len": 616.81,
+				"ta": [
+					-0.448,
+					-0.894
+				],
+				"tb": [
+					-0.048,
+					-0.999
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#65",
+			"district": "",
+			"a": [
+				-157.06,
+				-220.41
+			],
+			"b": [
+				-152.48,
+				-225.97
+			],
+			"ya": 10.999,
+			"yb": 11.173,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 65,
+				"n": 77,
+				"from": 520.69,
+				"len": 616.81,
+				"ta": [
+					-0.048,
+					-0.999
+				],
+				"tb": [
+					0.974,
+					-0.227
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#66",
+			"district": "",
+			"a": [
+				-152.48,
+				-225.97
+			],
+			"b": [
+				-144.52,
+				-226.51
+			],
+			"ya": 11.173,
+			"yb": 11.346,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 66,
+				"n": 77,
+				"from": 528.7,
+				"len": 616.81,
+				"ta": [
+					0.974,
+					-0.227
+				],
+				"tb": [
+					0.999,
+					0.049
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#67",
+			"district": "",
+			"a": [
+				-144.52,
+				-226.51
+			],
+			"b": [
+				-136.54,
+				-225.76
+			],
+			"ya": 11.346,
+			"yb": 11.52,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 67,
+				"n": 77,
+				"from": 536.71,
+				"len": 616.81,
+				"ta": [
+					0.999,
+					0.049
+				],
+				"tb": [
+					0.992,
+					0.126
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#68",
+			"district": "",
+			"a": [
+				-136.54,
+				-225.76
+			],
+			"b": [
+				-128.62,
+				-224.58
+			],
+			"ya": 11.52,
+			"yb": 11.694,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 68,
+				"n": 77,
+				"from": 544.72,
+				"len": 616.81,
+				"ta": [
+					0.992,
+					0.126
+				],
+				"tb": [
+					0.987,
+					0.161
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#69",
+			"district": "",
+			"a": [
+				-128.62,
+				-224.58
+			],
+			"b": [
+				-120.72,
+				-223.28
+			],
+			"ya": 11.694,
+			"yb": 11.868,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 69,
+				"n": 77,
+				"from": 552.73,
+				"len": 616.81,
+				"ta": [
+					0.987,
+					0.161
+				],
+				"tb": [
+					0.987,
+					0.158
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#70",
+			"district": "",
+			"a": [
+				-120.72,
+				-223.28
+			],
+			"b": [
+				-112.78,
+				-222.19
+			],
+			"ya": 11.868,
 			"yb": 12.0,
 			"link": true,
 			"lane": true,
-			"gate_of": "Organ Courtyard:h1~Committee Hall:f1"
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 70,
+				"n": 77,
+				"from": 560.74,
+				"len": 616.81,
+				"ta": [
+					0.987,
+					0.158
+				],
+				"tb": [
+					0.996,
+					0.094
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#71",
+			"district": "",
+			"a": [
+				-112.78,
+				-222.19
+			],
+			"b": [
+				-104.78,
+				-221.94
+			],
+			"ya": 12.0,
+			"yb": 12.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 71,
+				"n": 77,
+				"from": 568.75,
+				"len": 616.81,
+				"ta": [
+					0.996,
+					0.094
+				],
+				"tb": [
+					1.0,
+					0.005
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#72",
+			"district": "",
+			"a": [
+				-104.78,
+				-221.94
+			],
+			"b": [
+				-96.77,
+				-221.98
+			],
+			"ya": 12.0,
+			"yb": 12.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 72,
+				"n": 77,
+				"from": 576.76,
+				"len": 616.81,
+				"ta": [
+					1.0,
+					0.005
+				],
+				"tb": [
+					1.0,
+					-0.008
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#73",
+			"district": "",
+			"a": [
+				-96.77,
+				-221.98
+			],
+			"b": [
+				-88.76,
+				-222.0
+			],
+			"ya": 12.0,
+			"yb": 12.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 73,
+				"n": 77,
+				"from": 584.77,
+				"len": 616.81,
+				"ta": [
+					1.0,
+					-0.008
+				],
+				"tb": [
+					1.0,
+					0.0
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#74",
+			"district": "",
+			"a": [
+				-88.76,
+				-222.0
+			],
+			"b": [
+				-80.75,
+				-222.0
+			],
+			"ya": 12.0,
+			"yb": 12.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 74,
+				"n": 77,
+				"from": 592.78,
+				"len": 616.81,
+				"ta": [
+					1.0,
+					0.0
+				],
+				"tb": [
+					1.0,
+					0.0
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#75",
+			"district": "",
+			"a": [
+				-80.75,
+				-222.0
+			],
+			"b": [
+				-72.74,
+				-222.0
+			],
+			"ya": 12.0,
+			"yb": 12.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 75,
+				"n": 77,
+				"from": 600.79,
+				"len": 616.81,
+				"ta": [
+					1.0,
+					0.0
+				],
+				"tb": [
+					1.0,
+					0.0
+				]
+			}
+		},
+		{
+			"id": "Organ Courtyard:h1~Committee Hall:f1#76",
+			"district": "",
+			"a": [
+				-72.74,
+				-222.0
+			],
+			"b": "CH.f1",
+			"ya": 12.0,
+			"yb": 12.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Organ Courtyard:h1~Committee Hall:f1",
+			"wind": {
+				"i": 76,
+				"n": 77,
+				"from": 608.8,
+				"len": 616.81,
+				"ta": [
+					1.0,
+					0.0
+				],
+				"tb": [
+					1.0,
+					0.0
+				]
+			}
 		},
 		{
 			"id": "Organ Courtyard:i1~Bandstand Green:c#0",
@@ -8102,51 +11782,1471 @@
 				148,
 				-30
 			],
+			"b": [
+				156.1,
+				-27.29
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Lantern Market:h1~Bandstand Green:b1",
+			"wind": {
+				"i": 0,
+				"n": 6,
+				"from": 0.0,
+				"len": 51.27,
+				"ta": [
+					0.944,
+					0.331
+				],
+				"tb": [
+					0.942,
+					0.335
+				]
+			}
+		},
+		{
+			"id": "Lantern Market:h1~Bandstand Green:b1#1",
+			"district": "",
+			"a": [
+				156.1,
+				-27.29
+			],
+			"b": [
+				162.76,
+				-22.05
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Lantern Market:h1~Bandstand Green:b1",
+			"wind": {
+				"i": 1,
+				"n": 6,
+				"from": 8.54,
+				"len": 51.27,
+				"ta": [
+					0.942,
+					0.335
+				],
+				"tb": [
+					0.725,
+					0.688
+				]
+			}
+		},
+		{
+			"id": "Lantern Market:h1~Bandstand Green:b1#2",
+			"district": "",
+			"a": [
+				162.76,
+				-22.05
+			],
+			"b": [
+				169.65,
+				-17.1
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Lantern Market:h1~Bandstand Green:b1",
+			"wind": {
+				"i": 2,
+				"n": 6,
+				"from": 17.09,
+				"len": 51.27,
+				"ta": [
+					0.725,
+					0.688
+				],
+				"tb": [
+					0.939,
+					0.345
+				]
+			}
+		},
+		{
+			"id": "Lantern Market:h1~Bandstand Green:b1#3",
+			"district": "",
+			"a": [
+				169.65,
+				-17.1
+			],
+			"b": [
+				178.13,
+				-16.66
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Lantern Market:h1~Bandstand Green:b1",
+			"wind": {
+				"i": 3,
+				"n": 6,
+				"from": 25.63,
+				"len": 51.27,
+				"ta": [
+					0.939,
+					0.345
+				],
+				"tb": [
+					0.996,
+					-0.084
+				]
+			}
+		},
+		{
+			"id": "Lantern Market:h1~Bandstand Green:b1#4",
+			"district": "",
+			"a": [
+				178.13,
+				-16.66
+			],
+			"b": [
+				186.6,
+				-16.59
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Lantern Market:h1~Bandstand Green:b1",
+			"wind": {
+				"i": 4,
+				"n": 6,
+				"from": 34.18,
+				"len": 51.27,
+				"ta": [
+					0.996,
+					-0.084
+				],
+				"tb": [
+					0.945,
+					0.328
+				]
+			}
+		},
+		{
+			"id": "Lantern Market:h1~Bandstand Green:b1#5",
+			"district": "",
+			"a": [
+				186.6,
+				-16.59
+			],
 			"b": "BG.b1",
 			"ya": 0.0,
 			"yb": 0.0,
 			"link": true,
-			"lane": false,
-			"gate_of": "Lantern Market:h1~Bandstand Green:b1"
+			"lane": true,
+			"gate_of": "Lantern Market:h1~Bandstand Green:b1",
+			"wind": {
+				"i": 5,
+				"n": 6,
+				"from": 42.72,
+				"len": 51.27,
+				"ta": [
+					0.945,
+					0.328
+				],
+				"tb": [
+					0.944,
+					0.331
+				]
+			}
 		},
 		{
 			"id": "Reed Row:d1~Bandstand Green:g1#0",
 			"district": "",
 			"a": "RR.d1",
+			"b": [
+				243.3,
+				156.22
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 0,
+				"n": 15,
+				"from": 0.0,
+				"len": 123.66,
+				"ta": [
+					0.112,
+					-0.994
+				],
+				"tb": [
+					0.112,
+					-0.994
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#1",
+			"district": "",
+			"a": [
+				243.3,
+				156.22
+			],
+			"b": [
+				245.06,
+				148.31
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 1,
+				"n": 15,
+				"from": 8.24,
+				"len": 123.66,
+				"ta": [
+					0.112,
+					-0.994
+				],
+				"tb": [
+					0.542,
+					-0.841
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#2",
+			"district": "",
+			"a": [
+				245.06,
+				148.31
+			],
+			"b": [
+				250.09,
+				141.78
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 2,
+				"n": 15,
+				"from": 16.49,
+				"len": 123.66,
+				"ta": [
+					0.542,
+					-0.841
+				],
+				"tb": [
+					0.632,
+					-0.775
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#3",
+			"district": "",
+			"a": [
+				250.09,
+				141.78
+			],
+			"b": [
+				255.09,
+				135.24
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 3,
+				"n": 15,
+				"from": 24.73,
+				"len": 123.66,
+				"ta": [
+					0.632,
+					-0.775
+				],
+				"tb": [
+					0.559,
+					-0.829
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#4",
+			"district": "",
+			"a": [
+				255.09,
+				135.24
+			],
+			"b": [
+				258.62,
+				127.84
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 4,
+				"n": 15,
+				"from": 32.97,
+				"len": 123.66,
+				"ta": [
+					0.559,
+					-0.829
+				],
+				"tb": [
+					0.213,
+					-0.977
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#5",
+			"district": "",
+			"a": [
+				258.62,
+				127.84
+			],
+			"b": [
+				256.75,
+				120.07
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 5,
+				"n": 15,
+				"from": 41.22,
+				"len": 123.66,
+				"ta": [
+					0.213,
+					-0.977
+				],
+				"tb": [
+					-0.558,
+					-0.83
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#6",
+			"district": "",
+			"a": [
+				256.75,
+				120.07
+			],
+			"b": [
+				251.35,
+				113.86
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 6,
+				"n": 15,
+				"from": 49.46,
+				"len": 123.66,
+				"ta": [
+					-0.558,
+					-0.83
+				],
+				"tb": [
+					-0.712,
+					-0.702
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#7",
+			"district": "",
+			"a": [
+				251.35,
+				113.86
+			],
+			"b": [
+				245.43,
+				108.12
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 7,
+				"n": 15,
+				"from": 57.71,
+				"len": 123.66,
+				"ta": [
+					-0.712,
+					-0.702
+				],
+				"tb": [
+					-0.712,
+					-0.702
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#8",
+			"district": "",
+			"a": [
+				245.43,
+				108.12
+			],
+			"b": [
+				240.03,
+				101.91
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 8,
+				"n": 15,
+				"from": 65.95,
+				"len": 123.66,
+				"ta": [
+					-0.712,
+					-0.702
+				],
+				"tb": [
+					-0.558,
+					-0.83
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#9",
+			"district": "",
+			"a": [
+				240.03,
+				101.91
+			],
+			"b": [
+				238.16,
+				94.14
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 9,
+				"n": 15,
+				"from": 74.19,
+				"len": 123.66,
+				"ta": [
+					-0.558,
+					-0.83
+				],
+				"tb": [
+					0.213,
+					-0.977
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#10",
+			"district": "",
+			"a": [
+				238.16,
+				94.14
+			],
+			"b": [
+				241.69,
+				86.74
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 10,
+				"n": 15,
+				"from": 82.44,
+				"len": 123.66,
+				"ta": [
+					0.213,
+					-0.977
+				],
+				"tb": [
+					0.559,
+					-0.829
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#11",
+			"district": "",
+			"a": [
+				241.69,
+				86.74
+			],
+			"b": [
+				246.69,
+				80.2
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 11,
+				"n": 15,
+				"from": 90.68,
+				"len": 123.66,
+				"ta": [
+					0.559,
+					-0.829
+				],
+				"tb": [
+					0.632,
+					-0.775
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#12",
+			"district": "",
+			"a": [
+				246.69,
+				80.2
+			],
+			"b": [
+				251.72,
+				73.67
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 12,
+				"n": 15,
+				"from": 98.92,
+				"len": 123.66,
+				"ta": [
+					0.632,
+					-0.775
+				],
+				"tb": [
+					0.542,
+					-0.841
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#13",
+			"district": "",
+			"a": [
+				251.72,
+				73.67
+			],
+			"b": [
+				253.48,
+				65.76
+			],
+			"ya": 0.0,
+			"yb": 0.0,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 13,
+				"n": 15,
+				"from": 107.17,
+				"len": 123.66,
+				"ta": [
+					0.542,
+					-0.841
+				],
+				"tb": [
+					0.112,
+					-0.994
+				]
+			}
+		},
+		{
+			"id": "Reed Row:d1~Bandstand Green:g1#14",
+			"district": "",
+			"a": [
+				253.48,
+				65.76
+			],
 			"b": "BG.g1",
 			"ya": 0.0,
 			"yb": 0.0,
 			"link": true,
 			"lane": true,
-			"gate_of": "Reed Row:d1~Bandstand Green:g1"
+			"gate_of": "Reed Row:d1~Bandstand Green:g1",
+			"wind": {
+				"i": 14,
+				"n": 15,
+				"from": 115.41,
+				"len": 123.66,
+				"ta": [
+					0.112,
+					-0.994
+				],
+				"tb": [
+					0.112,
+					-0.994
+				]
+			}
 		},
 		{
 			"id": "Reed Row:g1~Steam Baths:f1#0",
 			"district": "",
 			"a": "RR.g1",
 			"b": [
-				110,
-				345
+				176.22,
+				274.39
 			],
 			"ya": 0.0,
-			"yb": 1.15,
+			"yb": 0.074,
 			"link": true,
 			"lane": true,
-			"gate_of": "Reed Row:g1~Steam Baths:f1"
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 0,
+				"n": 27,
+				"from": 0.0,
+				"len": 216.9,
+				"ta": [
+					-0.684,
+					0.729
+				],
+				"tb": [
+					-0.684,
+					0.729
+				]
+			}
 		},
 		{
 			"id": "Reed Row:g1~Steam Baths:f1#1",
 			"district": "",
 			"a": [
-				110,
-				345
+				176.22,
+				274.39
+			],
+			"b": [
+				171.25,
+				280.58
+			],
+			"ya": 0.074,
+			"yb": 0.148,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 1,
+				"n": 27,
+				"from": 8.03,
+				"len": 216.9,
+				"ta": [
+					-0.684,
+					0.729
+				],
+				"tb": [
+					-0.366,
+					0.931
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#2",
+			"district": "",
+			"a": [
+				171.25,
+				280.58
+			],
+			"b": [
+				169.09,
+				288.32
+			],
+			"ya": 0.148,
+			"yb": 0.222,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 2,
+				"n": 27,
+				"from": 16.07,
+				"len": 216.9,
+				"ta": [
+					-0.366,
+					0.931
+				],
+				"tb": [
+					-0.232,
+					0.973
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#3",
+			"district": "",
+			"a": [
+				169.09,
+				288.32
+			],
+			"b": [
+				167.11,
+				296.1
+			],
+			"ya": 0.222,
+			"yb": 0.296,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 3,
+				"n": 27,
+				"from": 24.1,
+				"len": 216.9,
+				"ta": [
+					-0.232,
+					0.973
+				],
+				"tb": [
+					-0.275,
+					0.961
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#4",
+			"district": "",
+			"a": [
+				167.11,
+				296.1
+			],
+			"b": [
+				164.3,
+				303.61
+			],
+			"ya": 0.296,
+			"yb": 0.37,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 4,
+				"n": 27,
+				"from": 32.13,
+				"len": 216.9,
+				"ta": [
+					-0.275,
+					0.961
+				],
+				"tb": [
+					-0.458,
+					0.889
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#5",
+			"district": "",
+			"a": [
+				164.3,
+				303.61
+			],
+			"b": [
+				159.22,
+				309.7
+			],
+			"ya": 0.37,
+			"yb": 0.444,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 5,
+				"n": 27,
+				"from": 40.17,
+				"len": 216.9,
+				"ta": [
+					-0.458,
+					0.889
+				],
+				"tb": [
+					-0.873,
+					0.487
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#6",
+			"district": "",
+			"a": [
+				159.22,
+				309.7
+			],
+			"b": [
+				151.5,
+				311.61
+			],
+			"ya": 0.444,
+			"yb": 0.519,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 6,
+				"n": 27,
+				"from": 48.2,
+				"len": 216.9,
+				"ta": [
+					-0.873,
+					0.487
+				],
+				"tb": [
+					-0.999,
+					0.05
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#7",
+			"district": "",
+			"a": [
+				151.5,
+				311.61
+			],
+			"b": [
+				143.47,
+				311.48
+			],
+			"ya": 0.519,
+			"yb": 0.593,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 7,
+				"n": 27,
+				"from": 56.23,
+				"len": 216.9,
+				"ta": [
+					-0.999,
+					0.05
+				],
+				"tb": [
+					-0.998,
+					-0.06
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#8",
+			"district": "",
+			"a": [
+				143.47,
+				311.48
+			],
+			"b": [
+				135.45,
+				311.02
+			],
+			"ya": 0.593,
+			"yb": 0.667,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 8,
+				"n": 27,
+				"from": 64.27,
+				"len": 216.9,
+				"ta": [
+					-0.998,
+					-0.06
+				],
+				"tb": [
+					-0.999,
+					-0.035
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#9",
+			"district": "",
+			"a": [
+				135.45,
+				311.02
+			],
+			"b": [
+				127.44,
+				311.37
+			],
+			"ya": 0.667,
+			"yb": 0.741,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 9,
+				"n": 27,
+				"from": 72.3,
+				"len": 216.9,
+				"ta": [
+					-0.999,
+					-0.035
+				],
+				"tb": [
+					-0.984,
+					0.181
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#10",
+			"district": "",
+			"a": [
+				127.44,
+				311.37
+			],
+			"b": [
+				120.42,
+				314.9
+			],
+			"ya": 0.741,
+			"yb": 0.815,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 10,
+				"n": 27,
+				"from": 80.33,
+				"len": 216.9,
+				"ta": [
+					-0.984,
+					0.181
+				],
+				"tb": [
+					-0.649,
+					0.761
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#11",
+			"district": "",
+			"a": [
+				120.42,
+				314.9
+			],
+			"b": [
+				117.62,
+				322.34
+			],
+			"ya": 0.815,
+			"yb": 0.889,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 11,
+				"n": 27,
+				"from": 88.37,
+				"len": 216.9,
+				"ta": [
+					-0.649,
+					0.761
+				],
+				"tb": [
+					-0.173,
+					0.985
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#12",
+			"district": "",
+			"a": [
+				117.62,
+				322.34
+			],
+			"b": [
+				116.92,
+				330.34
+			],
+			"ya": 0.889,
+			"yb": 0.963,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 12,
+				"n": 27,
+				"from": 96.4,
+				"len": 216.9,
+				"ta": [
+					-0.173,
+					0.985
+				],
+				"tb": [
+					-0.033,
+					0.999
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#13",
+			"district": "",
+			"a": [
+				116.92,
+				330.34
+			],
+			"b": [
+				116.8,
+				338.37
+			],
+			"ya": 0.963,
+			"yb": 1.037,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 13,
+				"n": 27,
+				"from": 104.43,
+				"len": 216.9,
+				"ta": [
+					-0.033,
+					0.999
+				],
+				"tb": [
+					-0.011,
+					1.0
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#14",
+			"district": "",
+			"a": [
+				116.8,
+				338.37
+			],
+			"b": [
+				116.49,
+				346.4
+			],
+			"ya": 1.037,
+			"yb": 1.111,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 14,
+				"n": 27,
+				"from": 112.47,
+				"len": 216.9,
+				"ta": [
+					-0.011,
+					1.0
+				],
+				"tb": [
+					-0.094,
+					0.996
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#15",
+			"district": "",
+			"a": [
+				116.49,
+				346.4
+			],
+			"b": [
+				114.46,
+				354.09
+			],
+			"ya": 1.111,
+			"yb": 1.185,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 15,
+				"n": 27,
+				"from": 120.5,
+				"len": 216.9,
+				"ta": [
+					-0.094,
+					0.996
+				],
+				"tb": [
+					-0.585,
+					0.811
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#16",
+			"district": "",
+			"a": [
+				114.46,
+				354.09
+			],
+			"b": [
+				107.23,
+				355.54
+			],
+			"ya": 1.185,
+			"yb": 1.259,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 16,
+				"n": 27,
+				"from": 128.53,
+				"len": 216.9,
+				"ta": [
+					-0.585,
+					0.811
+				],
+				"tb": [
+					-0.944,
+					-0.331
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#17",
+			"district": "",
+			"a": [
+				107.23,
+				355.54
+			],
+			"b": [
+				100.06,
+				351.95
+			],
+			"ya": 1.259,
+			"yb": 1.333,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 17,
+				"n": 27,
+				"from": 136.57,
+				"len": 216.9,
+				"ta": [
+					-0.944,
+					-0.331
+				],
+				"tb": [
+					-0.857,
+					-0.515
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#18",
+			"district": "",
+			"a": [
+				100.06,
+				351.95
+			],
+			"b": [
+				93.23,
+				347.72
+			],
+			"ya": 1.333,
+			"yb": 1.407,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 18,
+				"n": 27,
+				"from": 144.6,
+				"len": 216.9,
+				"ta": [
+					-0.857,
+					-0.515
+				],
+				"tb": [
+					-0.852,
+					-0.524
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#19",
+			"district": "",
+			"a": [
+				93.23,
+				347.72
+			],
+			"b": [
+				86.22,
+				343.81
+			],
+			"ya": 1.407,
+			"yb": 1.481,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 19,
+				"n": 27,
+				"from": 152.63,
+				"len": 216.9,
+				"ta": [
+					-0.852,
+					-0.524
+				],
+				"tb": [
+					-0.907,
+					-0.422
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#20",
+			"district": "",
+			"a": [
+				86.22,
+				343.81
+			],
+			"b": [
+				78.54,
+				341.68
+			],
+			"ya": 1.481,
+			"yb": 1.556,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 20,
+				"n": 27,
+				"from": 160.67,
+				"len": 216.9,
+				"ta": [
+					-0.907,
+					-0.422
+				],
+				"tb": [
+					-1.0,
+					-0.016
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#21",
+			"district": "",
+			"a": [
+				78.54,
+				341.68
+			],
+			"b": [
+				71.07,
+				344.35
+			],
+			"ya": 1.556,
+			"yb": 1.63,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 21,
+				"n": 27,
+				"from": 168.7,
+				"len": 216.9,
+				"ta": [
+					-1.0,
+					-0.016
+				],
+				"tb": [
+					-0.848,
+					0.529
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#22",
+			"district": "",
+			"a": [
+				71.07,
+				344.35
+			],
+			"b": [
+				64.78,
+				349.33
+			],
+			"ya": 1.63,
+			"yb": 1.704,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 22,
+				"n": 27,
+				"from": 176.74,
+				"len": 216.9,
+				"ta": [
+					-0.848,
+					0.529
+				],
+				"tb": [
+					-0.738,
+					0.675
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#23",
+			"district": "",
+			"a": [
+				64.78,
+				349.33
+			],
+			"b": [
+				59.05,
+				354.96
+			],
+			"ya": 1.704,
+			"yb": 1.778,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 23,
+				"n": 27,
+				"from": 184.77,
+				"len": 216.9,
+				"ta": [
+					-0.738,
+					0.675
+				],
+				"tb": [
+					-0.703,
+					0.711
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#24",
+			"district": "",
+			"a": [
+				59.05,
+				354.96
+			],
+			"b": [
+				53.2,
+				360.46
+			],
+			"ya": 1.778,
+			"yb": 1.852,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 24,
+				"n": 27,
+				"from": 192.8,
+				"len": 216.9,
+				"ta": [
+					-0.703,
+					0.711
+				],
+				"tb": [
+					-0.795,
+					0.606
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#25",
+			"district": "",
+			"a": [
+				53.2,
+				360.46
+			],
+			"b": [
+				45.74,
+				363.19
+			],
+			"ya": 1.852,
+			"yb": 1.926,
+			"link": true,
+			"lane": true,
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 25,
+				"n": 27,
+				"from": 200.84,
+				"len": 216.9,
+				"ta": [
+					-0.795,
+					0.606
+				],
+				"tb": [
+					-0.962,
+					0.272
+				]
+			}
+		},
+		{
+			"id": "Reed Row:g1~Steam Baths:f1#26",
+			"district": "",
+			"a": [
+				45.74,
+				363.19
 			],
 			"b": "SB.f1",
-			"ya": 1.15,
+			"ya": 1.926,
 			"yb": 2.0,
 			"link": true,
 			"lane": true,
-			"gate_of": "Reed Row:g1~Steam Baths:f1"
+			"gate_of": "Reed Row:g1~Steam Baths:f1",
+			"wind": {
+				"i": 26,
+				"n": 27,
+				"from": 208.87,
+				"len": 216.9,
+				"ta": [
+					-0.962,
+					0.272
+				],
+				"tb": [
+					-0.962,
+					0.272
+				]
+			}
 		},
 		{
 			"id": "OC.a2>exit",

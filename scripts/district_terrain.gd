@@ -20,6 +20,9 @@ const TILE_N_WATER := 24         # tiles with a shoreline: 2 m cells, so the dra
 const HILL_MAX := 7.3
 const SHOULDER := 9.0           # the hills start this far from a square or street: the houses along it (8 m deep) stand on the level
 const RIM_H := 46.0
+const HILL_W := 34.0            # a mesa, causeway or climb runs out into the low land over this many metres (THE-285) ...
+const HILL_LIP := 0.35          # ... from this far under its rim, so the drawn slope never pokes through its flat top
+const HILL_STEEP := 0.55        # steeper than this (squeezed between the high ground and a low street) is a bank, not a walk
 const STAIR_SLOPE := 0.3        # a stair flight climbs this many metres a metre
 const STAIR_MIN_RISE := 1.2     # a street rising less than this is a plain ramp
 
@@ -29,6 +32,9 @@ var bc := Vector2.ZERO          # boundary circle
 var br := 0.0
 var ponds: Array[Dictionary] = []   # {c, r}; a big lake also has lake: true
 var lakes: Array[Dictionary] = []   # set before setup(): {c, r} big lakes, added to ponds so the land makes a bowl and trees keep out
+var high: Array[Dictionary] = []    # set before setup(): the raised land of the builder, {c, r, y}, {a, b, ya, yb, half} or a climb {x, from_z, slope, max, half_w, far}
+var _hgrid := {}                    # `high` by 64 m cell
+var _is_low := PackedByteArray()    # per def: 1 where the hillsides must leave the ground alone
 var _low_land := false
 var _defs: Array[Dictionary] = []   # walkable squares and streets
 var _dy: Array[Dictionary] = []     # per def: {y} for a square, {ya, yb, len} for a street (heights on the low land, else 0)
@@ -76,7 +82,7 @@ func setup(defs: Array[Dictionary], squares: Dictionary, p_street_half: float, p
 			_dy.append({"y": sy if sy <= SKIRT_MAX else 0.0})
 		else:
 			var sst: Dictionary = d["st"]
-			var big := maxf(float(sst["ya"]), float(sst["yb"])) > SKIRT_MAX
+			var big := maxf(float(sst["ya"]), float(sst["yb"])) > SKIRT_MAX and not sst.has("wind")
 			_dy.append({"ya": 0.0 if big else float(sst["ya"]), "yb": 0.0 if big else float(sst["yb"]), "len": (d["a"] as Vector2).distance_to(d["b"])})
 		var lo: Vector2
 		var hi: Vector2
@@ -93,8 +99,79 @@ func setup(defs: Array[Dictionary], squares: Dictionary, p_street_half: float, p
 		_bucket(_dgrid, _defs.size() - 1, lo, hi)
 		if (d["kind"] == "square" and float(_dy[_dy.size() - 1]["y"]) > 0.01) or (d["kind"] == "street" and maxf(float(_dy[_dy.size() - 1]["ya"]), float(_dy[_dy.size() - 1]["yb"])) > 0.01):
 			_low_land = true
+		_is_low.append(0 if _on_high(d) else 1)
+	for i in high.size():
+		var box := _high_box(high[i]).grow(HILL_W)
+		_bucket(_hgrid, i, box.position, box.end)
 	if open_world:
 		_place_ponds()
+
+
+## Does this square or street belong to the high land itself (a mesa's square, a street up the climb)?
+func _on_high(d: Dictionary) -> bool:
+	if d.has("st") and (d["st"] as Dictionary).has("wind"):
+		return maxf(float(d["st"]["ya"]), float(d["st"]["yb"])) > SKIRT_MAX
+	var ends: Array = [d["c"]] if d["kind"] == "square" else [d["a"], d["b"]]
+	for h in high:
+		for e: Vector2 in ends:
+			var at := _high_at(h, e)
+			if at.x < 0.01 and at.y > 1.5 and (h.has("from_z") or at.y > SKIRT_MAX):
+				return true
+	return false
+
+
+func _high_box(h: Dictionary) -> Rect2:
+	if h.has("c"):
+		return Rect2(h["c"], Vector2.ZERO).grow(float(h["r"]))
+	if h.has("a"):
+		return Rect2(h["a"], Vector2.ZERO).expand(h["b"]).grow(float(h["half"]))
+	var hw := float(h["half_w"])
+	return Rect2(float(h["x"]) - hw, float(h["far"]), hw * 2.0, float(h["from_z"]) - float(h["far"]))
+
+
+## (metres from p to this piece of high land, 0 on it; its height at the nearest point)
+func _high_at(h: Dictionary, p: Vector2) -> Vector2:
+	if h.has("c"):
+		return Vector2(maxf(p.distance_to(h["c"]) - float(h["r"]), 0.0), float(h["y"]))
+	if h.has("a"):
+		var a: Vector2 = h["a"]
+		var ab: Vector2 = (h["b"] as Vector2) - a
+		var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+		return Vector2(maxf(p.distance_to(a + ab * t) - float(h["half"]), 0.0), lerpf(float(h["ya"]), float(h["yb"]), t))
+	var q := Vector2(clampf(p.x, float(h["x"]) - float(h["half_w"]), float(h["x"]) + float(h["half_w"])), clampf(p.y, float(h["far"]), float(h["from_z"])))
+	return Vector2(p.distance_to(q), clampf((float(h["from_z"]) - q.y) * float(h["slope"]), 0.0, float(h["max"])))
+
+
+## The grassy hillside under and around the high land at p: x its height (0 where there is none), y how steeply it runs.
+## `room` is how far the nearest low street, square or pond is, less the level ground its houses need: the slope ends there.
+func _hillside(p: Vector2, room: float) -> Vector2:
+	var out := Vector2.ZERO
+	var list: PackedInt32Array = _hgrid.get(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL))), PackedInt32Array())
+	for i in list:
+		var at := _high_at(high[i], p)
+		var top := at.y - HILL_LIP
+		if top <= 0.0 or at.x >= HILL_W:
+			continue
+		var run := minf(HILL_W, at.x + room)
+		var y := top if at.x <= 0.0 else top * (1.0 - smoothstep(0.0, 1.0, at.x / maxf(run, 0.01)))
+		if y > out.x:
+			out = Vector2(y, 0.0 if at.x <= 0.0 else top / maxf(run, 0.01))
+	return out
+
+
+## True on a bank too steep to walk, where the high land falls straight to a low street.
+func too_steep(p: Vector2) -> bool:
+	return not high.is_empty() and _hillside(p, _room(p)).y > HILL_STEEP
+
+
+func _room(p: Vector2) -> float:
+	var best := REACH
+	for i: int in _dgrid.get(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL))), PackedInt32Array()):
+		if _is_low[i] == 1:
+			best = minf(best, def_dist(_defs[i], p))
+	for pd in ponds:
+		best = minf(best, p.distance_to(pd["c"]) - float(pd["r"]) - 12.0 + SHOULDER)
+	return maxf(best - SHOULDER, 0.0)
 
 
 func has_low_land() -> bool:
@@ -215,6 +292,8 @@ func height(p: Vector2) -> float:
 	y += h
 	if dc > rim_start():
 		y += RIM_H * smoothstep(rim_start(), br, dc) * (0.75 + 0.5 * (_noise2.get_noise_2d(p.x * 0.6, p.y * 0.6) * 0.5 + 0.5))
+	if _hgrid.has(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL)))):
+		y = maxf(y, _hillside(p, _room(p)).x)
 	return y
 
 
