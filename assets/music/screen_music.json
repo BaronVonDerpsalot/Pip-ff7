@@ -1,8 +1,11 @@
 {
-	"_note": "Which track each screen plays. `screens` maps a scene's file name (no folder, no .tscn) to a track id; `tracks` maps a track id to its track.json. A screen mapped to \"none\" fades the music out. A screen with no entry, or whose track.json isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/ (docs/recipes/music.md, 'District music'). `districts` is the same for the 3D Wickwater, by district name (scripts/district_music.gd). The 3D marsh, the end card and the credits play `marsh`, `exit` and `credits`. The old painted marsh screens are left out on purpose: the mole's music (MoleMusic) steers Olympus there.",
-	"fade_seconds": 2.0,
+	"_note": "Which track each screen plays. `tracks` maps a track id to its track.json. `pools` are lists of track ids played in turn, so no place loops one (recipes/music.md, 'District music'); a pool id works anywhere a track id does. `screens` maps a scene's file name (no folder, no .tscn) to an id, `screen_prefixes` the start of one; \"none\" fades the music out, and a screen with no entry, or whose track isn't on this machine, leaves the music as it is. The district tracks are private recordings in the git-ignored local_music/. In 3D Wickwater every district plays `district_pool`, and `districts` gives each its odd track out, by district name (scripts/district_music.gd). The 3D marsh, the end card and the credits play `marsh`, `exit` and `credits`. The old painted mole screen is left out on purpose: MoleMusic steers Olympus there.",
+	"fade_seconds": 5.0,
 	"tracks": {
-		"marsh": "res://local_music/tracks/marsh/track.json",
+		"olympus": "res://assets/music/olympus/track.json",
+		"estuary": "res://assets/music/estuary/track.json",
+		"lotis": "res://assets/music/lotis/track.json",
+		"autumn": "res://assets/music/autumn/track.json",
 		"organ": "res://local_music/tracks/organ/track.json",
 		"market": "res://local_music/tracks/market/track.json",
 		"reeds": "res://local_music/tracks/reeds/track.json",
@@ -13,10 +16,24 @@
 		"band": "res://local_music/tracks/band/track.json",
 		"festival": "res://local_music/tracks/festival/track.json",
 		"murk": "res://local_music/tracks/murk/track.json",
-		"race": "res://local_music/tracks/race/track.json"
+		"race": "res://local_music/tracks/race/track.json",
+		"marsh_own": "res://local_music/tracks/marsh/track.json"
 	},
+	"pools": {
+		"wickwater": [
+			"estuary",
+			"lotis",
+			"autumn"
+		],
+		"marsh": [
+			"marsh_own",
+			"olympus",
+			"lotis"
+		]
+	},
+	"district_pool": "wickwater",
 	"districts": {
-		"Organ Courtyard": "organ",
+		"Organ Courtyard": "",
 		"Lantern Market": "market",
 		"Reed Row": "reeds",
 		"Bandstand Green": "band",
@@ -34,5 +51,8 @@
 		"bandstand_green": "band",
 		"hall_square": "hall",
 		"treaty_stone": "hall"
+	},
+	"screen_prefixes": {
+		"m1_": "marsh"
 	}
 }
