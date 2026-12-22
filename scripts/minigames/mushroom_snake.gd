@@ -1,22 +1,44 @@
 extends Node3D
-## Minigame prototype (Later: Minigames, throwaway): the mushroom-trip snake. Pip eats a mushroom, the camera
-## pulls out and up, and he plays a real 3D game of snake with ice creams as the dots. The snake is made from
-## what exists, with no Blender: Pip's live model (pip_live.glb) is the head, round segments in his colour are
-## the body and a cream pom-pom ends the tail. The ground swims and shifts colour, for the trip.
-## Not part of the game: open scenes/minigames/mushroom_snake.tscn and run it (F6).
-## Controls: move_* (stick, d-pad, WASD, arrows) steer; after a crash, talk or fart starts again.
+## The mushroom-trip snake. Pip eats a mushroom, the camera pulls out and up, and he plays a real 3D game of snake
+## with ice creams as the dots. WIN_SCORE ice creams win it; after that he can carry on for an encore, which has no
+## end but a crash. Snake rules, with one kindness: at a wall or his own tail he teeters for a moment, and a turn in
+## time saves him.
+## The snake is made from what exists, with no Blender: Pip's live model (pip_live.glb) is the head, round segments
+## in his colour are the body and a cream pom-pom ends the tail. The ground swims and shifts colour, for the trip.
+## Started by the firefly in the mist (data/minigames/spots.json), or open the scene and run it (F6).
+## Controls: move_* steer; talk skips the intro, starts and plays again; ui_cancel leaves from the cards (held, it
+## leaves at any time: MinigameLink).
 
 const MODEL := preload("res://assets/pip/live3d/pip_live.glb")
 const BODY_TEX := preload("res://assets/pip/live3d/pip_live_pip_base_belly.png")
 const BROW_TEX := preload("res://assets/pip/live3d/pip_live_pip texture.png")
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
+const FART_SOUND := preload("res://assets/pip/fart.wav")
+const EAT_SOUND := preload("res://assets/minigames/platformer/kenney/coin.ogg")
+const GULP_SOUND := preload("res://assets/audio/skim/plop.ogg")
+
+## Ice creams that win the game.
+const WIN_SCORE := 15
+## Seconds he teeters at a wall or his tail before he crashes.
+const TEETER := 0.3
+## Seconds he waits, open to a first turn, when a go starts.
+const READY := 0.7
+## Below this score, ice creams keep off the outermost cells.
+const EASY_SCORE := 5
+## The stick counts as pushed past STICK_ON, and must come back inside STICK_OFF, or lean clearly another way.
+const STICK_ON := 0.6
+const STICK_OFF := 0.35
+const INK := Color(0.15, 0.05, 0.2)
+## The best score, kept in the save.
+const BEST_FLAG := "mushroom_snake_best"
+const DONE_FLAG := "mushroom_snake_done"
 
 ## Cells across and deep.
 @export var grid := Vector2i(15, 13)
 ## Seconds per step at the start, the fastest it gets, and how much quicker each ice cream makes it.
 @export var step_time := 0.22
-@export var min_step_time := 0.09
+@export var min_step_time := 0.12
 @export var speed_up := 0.006
 ## Segments the snake starts with behind his head.
 @export var start_length := 3
@@ -25,6 +47,9 @@ const HULL := preload("res://scripts/pip_hull.gdshader")
 
 const CELL := 1.0
 const PIP_HEIGHT_IN_CELLS := 1.6
+## Where the camera stands for the intro, and how high it looks.
+const CLOSE_AT := Vector3(0, 2.4, 6.2)
+const CLOSE_LOOK := 1.5
 
 var _rng := RandomNumberGenerator.new()
 var _cells: Array[Vector2i] = []        # head first
@@ -32,13 +57,25 @@ var _prev: Array[Vector2i] = []         # where each segment was last step, for 
 var _dir := Vector2i(1, 0)
 var _queued: Array[Vector2i] = []
 var _timer := 0.0
-var _playing := false
-var _dead := false
+## intro, idle (the first card), playing, won, over, leaving
+var _state := "intro"
+var _wait_left := 0.0       # the pause before a go's first step
+var _teetering := false
+var _encore := false
+var _pad := false           # whether the player last touched a pad: prompts follow
+var _stick := Vector2i.ZERO # the way the stick last counted as pushed
+var _stick_ready := false   # false until the stick has been at rest once
 var _score := 0
 var _best := 0
 var _treat := Vector2i(-1, -1)
 
 var _head: Node3D
+var _head_scale := 1.0
+var _head_pop := 0.0
+var _intro_grow := 1.0      # how much bigger he stands in the intro
+var _ice_pop := 0.0
+var _intro_tween: Tween
+var _intro_shroom: Node3D
 var _head_anim: AnimationPlayer
 var _segments: Array[MeshInstance3D] = []
 var _pom: MeshInstance3D
@@ -48,6 +85,10 @@ var _ground_mat: ShaderMaterial
 var _env: Environment
 var _label: Label
 var _big: Label
+var _hint: Label
+var _card: Panel              # the dark backing behind the words of a card
+var _party: Array[Node3D] = []  # the ice creams that rain down on a win
+var _voice: Babble
 var _seg_mesh: SphereMesh
 var _seg_mat: ShaderMaterial
 var _hull: ShaderMaterial
@@ -56,14 +97,17 @@ var _time := 0.0
 
 func _ready() -> void:
 	_rng.randomize()
+	_best = int(GameState.get_flag(BEST_FLAG, 0))
+	_pad = not Input.get_connected_joypads().is_empty()
 	_build_world()
 	_build_ui()
+	_voice = Babble.new()
+	add_child(_voice)
 	_reset()
 	if intro_time > 0.0:
 		_intro()
 	else:
-		_camera_to_game(0.0)
-		_playing = true
+		_end_intro()
 
 
 func _build_world() -> void:
@@ -105,16 +149,17 @@ func _build_world() -> void:
 	_head = MODEL.instantiate() as Node3D
 	add_child(_head)
 	var s := PIP_HEIGHT_IN_CELLS * CELL / 4.82
-	_head.scale = Vector3.ONE * s
+	_head_scale = s
 	_hull.set_shader_parameter("thickness", 0.035 / s)
 	_dress_pip(_head)
 	_head_anim = _head.get_node("AnimationPlayer") as AnimationPlayer
 	_head_anim.get_animation("pip_walk").loop_mode = Animation.LOOP_LINEAR
+	_head_anim.get_animation("pip_idle").loop_mode = Animation.LOOP_LINEAR
 
 	# Body: round segments in Pip's own orange, sampled from his texture so it matches.
 	_seg_mesh = SphereMesh.new()
-	_seg_mesh.radius = 0.36 * CELL
-	_seg_mesh.height = 0.66 * CELL
+	_seg_mesh.radius = 0.46 * CELL
+	_seg_mesh.height = 0.84 * CELL
 	_seg_mat = _toon(_pip_colour())
 	var seg_hull := ShaderMaterial.new()
 	seg_hull.shader = HULL
@@ -138,25 +183,39 @@ func _build_world() -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	_label = Label.new()
-	UIStyle.menu_font_on(_label)
-	_label.position = Vector2(40, 30)
-	_label.add_theme_font_size_override("font_size", 44)
-	_label.add_theme_color_override("font_outline_color", Color(0.15, 0.05, 0.2))
-	_label.add_theme_constant_override("outline_size", 10)
+	_label = _make_label(44, 12)
+	_label.position = Vector2(48, 30)
 	layer.add_child(_label)
-	_big = Label.new()
-	UIStyle.menu_font_on(_big)
-	_big.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card = Panel.new()
+	_card.position = Vector2(400, 330)
+	_card.size = Vector2(1120, 460)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(INK, 0.8)
+	back.set_corner_radius_all(36)
+	_card.add_theme_stylebox_override("panel", back)
+	layer.add_child(_card)
+	_big = _make_label(68, 18)
+	_big.size = Vector2(1920, 100)
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_big.add_theme_font_size_override("font_size", 72)
-	_big.add_theme_color_override("font_outline_color", Color(0.15, 0.05, 0.2))
-	_big.add_theme_constant_override("outline_size", 16)
 	layer.add_child(_big)
+	_hint = _make_label(40, 14)
+	_hint.position = Vector2(0, 495)
+	_hint.size = Vector2(1920, 260)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layer.add_child(_hint)
+
+
+func _make_label(font_size: int, outline: int) -> Label:
+	var l := Label.new()
+	UIStyle.menu_font_on(l)
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_outline_color", INK)
+	l.add_theme_constant_override("outline_size", outline)
+	return l
 
 
 func _reset() -> void:
+	_clear_party()
 	_cells.clear()
 	var start := Vector2i(grid.x / 2 - 2, grid.y / 2)
 	for i in start_length + 1:
@@ -165,99 +224,220 @@ func _reset() -> void:
 	_dir = Vector2i(1, 0)
 	_queued.clear()
 	_score = 0
-	_dead = false
 	_timer = 0.0
+	_teetering = false
+	_encore = false
+	_head.rotation = Vector3(0, atan2(1.0, 0.0), 0)
 	for seg in _segments:
 		seg.queue_free()
 	_segments.clear()
 	for i in _cells.size() - 1:
 		_add_segment()
 	_place_treat()
-	_big.text = ""
-	_update_label()
+	_refresh()
 	_place_snake(1.0)
 
 
 func _intro() -> void:
 	# Pip stands big in the middle, a mushroom pops up, he gulps it and the camera pulls out and up.
 	var mid := _world(Vector2i(grid.x / 2, grid.y / 2))
-	_camera.position = mid + Vector3(0, 1.6, 4.0)
-	_camera.look_at(mid + Vector3(0, 0.6, 0))
+	_camera.position = mid + CLOSE_AT
+	_camera.look_at(mid + Vector3(0, CLOSE_LOOK, 0))
 	_head.position = mid
 	_head.rotation.y = 0.0
-	_head.scale *= 2.2
+	_intro_grow = 2.2
 	_pom.visible = false
+	_ice.visible = false
 	for seg in _segments:
 		seg.visible = false
 	var shroom := _mushroom()
 	shroom.position = mid + Vector3(0.0, 0.0, 1.1)
 	shroom.scale = Vector3.ONE * 0.01
 	add_child(shroom)
+	_intro_shroom = shroom
 	_big.text = "Pip found a funny mushroom..."
 	var t := create_tween()
+	_intro_tween = t
 	t.tween_property(shroom, "scale", Vector3.ONE * 1.4, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_interval(0.35)
 	t.tween_property(shroom, "position", mid + Vector3(0, 0.9, 0.3), 0.25)
 	t.parallel().tween_property(shroom, "scale", Vector3.ONE * 0.01, 0.25)
-	t.tween_callback(shroom.queue_free)
-	t.tween_callback(func() -> void: _big.text = "...whoa.")
-	t.tween_property(_head, "scale", _head.scale / 2.2, intro_time * 0.4)
-	t.parallel().tween_method(_camera_to_game, 0.0, 1.0, intro_time * 0.6).set_trans(Tween.TRANS_SINE)
 	t.tween_callback(func() -> void:
-		_pom.visible = true
-		for seg in _segments:
-			seg.visible = true
-		_big.text = ""
-		_playing = true)
+		shroom.queue_free()
+		_play(GULP_SOUND)
+		Feel.rumble(&"hit")
+		_big.text = "...whoa.")
+	t.tween_property(self, "_intro_grow", 1.0, intro_time * 0.4)
+	t.parallel().tween_method(_camera_to_game, 0.0, 1.0, intro_time * 0.6).set_trans(Tween.TRANS_SINE)
+	t.tween_callback(_end_intro)
+
+
+## The board as it stands when play can start, and the first card. Also where skipping the intro lands.
+func _end_intro() -> void:
+	if _intro_tween:
+		_intro_tween.kill()
+	if is_instance_valid(_intro_shroom):
+		_intro_shroom.queue_free()
+	_intro_grow = 1.0
+	_camera_to_game(1.0)
+	_pom.visible = true
+	_ice.visible = true
+	for seg in _segments:
+		seg.visible = true
+	_head.rotation.y = atan2(float(_dir.x), float(_dir.y))
+	_place_snake(1.0)
+	_state = "idle"
+	_refresh()
 
 
 ## Moves the camera between the close-up (0) and the game's high three-quarter view (1).
 func _camera_to_game(k: float) -> void:
 	var mid := _world(Vector2i(grid.x / 2, grid.y / 2))
-	var close_at := mid + Vector3(0, 1.6, 4.0)
-	var far_at := mid + Vector3(0, grid.y * 1.15, grid.y * 0.62)
+	var close_at := mid + CLOSE_AT
+	var far_at := mid + Vector3(0, grid.y * 1.2, grid.y * 0.6)
 	_camera.position = close_at.lerp(far_at, k)
-	_camera.look_at(mid + Vector3(0, 0.6 * (1.0 - k), -0.4 * k))
+	_camera.look_at(mid + Vector3(0, CLOSE_LOOK * (1.0 - k), 0.35 * k))
+
+
+## Prompts follow whatever the player last touched.
+func _input(event: InputEvent) -> void:
+	var pad := _pad
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		pad = true
+	elif event is InputEventKey:
+		pad = false
+	if pad != _pad:
+		_pad = pad
+		_refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dead and (event.is_action_pressed("talk") or event.is_action_pressed("fart")):
-		_reset()
-		_playing = true
+	# The stick is read in _process: it sends an event for every wobble, and each would count as another turn.
+	if event.is_echo() or event is InputEventJoypadMotion or ScreenChanger.busy:
 		return
-	var want := Vector2i.ZERO
+	if event.is_action_pressed("talk"):
+		match _state:
+			"intro":
+				_end_intro()
+			"idle":
+				_go()
+			"over":
+				_reset()
+				_go()
+			"won":
+				if _free_cells(0).is_empty():
+					_reset()
+					_go()
+				else:
+					_start_encore()
+		return
+	if event.is_action_pressed("ui_cancel") and _state in ["idle", "won", "over"] and MinigameLink.active():
+		_state = "leaving"
+		MinigameLink.leave()
+		return
 	if event.is_action_pressed("move_left"):
-		want = Vector2i(-1, 0)
+		_steer(Vector2i(-1, 0))
 	elif event.is_action_pressed("move_right"):
-		want = Vector2i(1, 0)
+		_steer(Vector2i(1, 0))
 	elif event.is_action_pressed("move_up"):
-		want = Vector2i(0, -1)
+		_steer(Vector2i(0, -1))
 	elif event.is_action_pressed("move_down"):
-		want = Vector2i(0, 1)
-	if want == Vector2i.ZERO or event.is_echo():
+		_steer(Vector2i(0, 1))
+
+
+## One push of the stick is one turn, and so is rolling it from one way to another. A lean near a diagonal keeps
+## the way it had.
+func _read_stick() -> void:
+	var v := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down", 0.0)
+	if v.length() < STICK_OFF:
+		_stick_ready = true
+		_stick = Vector2i.ZERO
 		return
-	# Queue up to two turns, so a quick left-then-up doesn't get lost between steps; never turn back on himself.
+	if not _stick_ready or v.length() < STICK_ON:
+		return
+	var across := absf(v.x) > absf(v.y)
+	if _stick != Vector2i.ZERO and minf(absf(v.x), absf(v.y)) > 0.75 * maxf(absf(v.x), absf(v.y)):
+		return
+	var way := Vector2i(int(signf(v.x)), 0) if across else Vector2i(0, int(signf(v.y)))
+	if way != _stick:
+		_stick = way
+		_steer(way)
+
+
+## Queues up to two turns, so a quick left-then-up doesn't get lost between steps; he never turns back on himself.
+func _steer(want: Vector2i) -> void:
+	if _state != "playing" or ScreenChanger.busy:
+		return
 	var last := _queued[-1] if not _queued.is_empty() else _dir
 	if want != last and want != -last and _queued.size() < 2:
 		_queued.append(want)
 
 
+func _go() -> void:
+	_state = "playing"
+	_wait_left = READY
+	_refresh()
+
+
+## Carries on after the win from where he stands.
+func _start_encore() -> void:
+	_encore = true
+	_clear_party()
+	_place_treat()
+	_go()
+
+
+func _clear_party() -> void:
+	for ice in _party:
+		ice.queue_free()
+	_party.clear()
+
+
 func _process(delta: float) -> void:
 	_time += delta
-	_ground_mat.set_shader_parameter("trip", minf(1.0, 0.55 + _score * 0.05))
+	_read_stick()
+	var trip := minf(1.0, 0.55 + _score * 0.03) if _state != "over" else 0.15
+	_ground_mat.set_shader_parameter("trip", trip * (0.5 if GameSettings.reduce_flashing else 1.0))
 	_env.background_color = Color.from_hsv(fmod(0.75 + _time * 0.03, 1.0), 0.55, 0.35)
+	_ice_pop = maxf(0.0, _ice_pop - delta * 6.0)
 	_ice.rotation.y += delta * 2.0
 	_ice.position.y = 0.08 + sin(_time * 4.0) * 0.08
-	_head_anim.play("pip_walk")
-	_head_anim.speed_scale = 1.6 if _playing else 0.0
-	if not _playing or _dead:
+	_ice.scale = Vector3.ONE * (1.6 + 0.5 * sin(_ice_pop * PI))
+	_head_pop = maxf(0.0, _head_pop - delta * 6.0)
+	_head.scale = Vector3.ONE * _head_scale * _intro_grow * (1.0 + 0.3 * sin(_head_pop * PI))
+	var walking := _state == "playing" and _wait_left <= 0.0 and not _teetering
+	_head_anim.play("pip_walk" if walking else "pip_idle")
+	_head_anim.speed_scale = 1.6 if walking else 1.0
+	for ice in _party:
+		ice.position.y = maxf(0.05, ice.position.y - delta * 7.0)
+		ice.rotation.y += delta * 3.0
+	if _state == "intro":
 		return
-	var current := maxf(min_step_time, step_time - _score * speed_up)
+	if _state == "playing":
+		_wait_left = maxf(0.0, _wait_left - delta)
+		if _wait_left <= 0.0:
+			_advance(delta)
+	var turn := atan2(float(_dir.x), float(_dir.y))
+	_head.rotation.y = rotate_toward(_head.rotation.y, turn if _state != "won" else _head.rotation.y + 1.0, 21.0 * delta if _state != "won" else 6.0 * delta)
+	_place_snake(_timer / _step_seconds() if _state == "playing" else 1.0)
+	_head.rotation.z = sin(_time * 45.0) * 0.15 if _teetering else _head.rotation.z
+
+
+func _step_seconds() -> float:
+	return maxf(min_step_time, step_time - _score * speed_up)
+
+
+func _advance(delta: float) -> void:
 	_timer += delta
-	if _timer >= current:
-		_timer -= current
+	if _teetering:
+		if _queued.is_empty():
+			if _timer < TEETER:
+				return
+		_timer = _step_seconds()
+	if _timer >= _step_seconds():
+		# One step a frame at most: after a hitch he carries on, instead of jumping ahead.
+		_timer = minf(_timer - _step_seconds(), _step_seconds() * 0.5)
 		_step()
-	_place_snake(_timer / current)
 
 
 func _step() -> void:
@@ -267,30 +447,86 @@ func _step() -> void:
 	var grows := next == _treat
 	var body := _cells.slice(0, _cells.size() - (0 if grows else 1))
 	if next.x < 0 or next.y < 0 or next.x >= grid.x or next.y >= grid.y or body.has(next):
-		_crash()
+		_prev = _cells.duplicate()  # he stands still
+		_timer = 0.0
+		if _teetering:
+			_crash()
+		else:
+			_teetering = true
 		return
+	_teetering = false
+	_head.rotation.z = 0.0
 	_prev = _cells.duplicate()
 	_cells.push_front(next)
-	if grows:
-		_prev.append(_prev[-1])  # the new tail grows out of the old one
-		_score += 1
-		_add_segment()
-		_place_treat()
-		_pop(_head)
-	else:
+	if not grows:
 		_cells.pop_back()
-	_update_label()
+		return
+	_prev.append(_prev[-1])  # the new tail grows out of the old one
+	_eat()
+
+
+func _eat() -> void:
+	_score += 1
+	_keep_best()
+	_add_segment()
+	_head_pop = 1.0
+	# A little higher each time, up to an octave at the win.
+	_play(EAT_SOUND, pow(2.0, minf(_score, WIN_SCORE) / WIN_SCORE) * 0.8)
+	Feel.vibrate(0.4, 0.2, 0.08)
+	if _score == WIN_SCORE and not _encore:
+		_win()
+	elif not _place_treat():
+		_win()  # not a free cell left: nobody can do better
+	else:
+		_refresh()
+
+
+func _win() -> void:
+	GameState.set_flag(DONE_FLAG)
+	_prev = _cells.duplicate()
+	_treat = Vector2i(-1, -1)
+	_ice.visible = false
+	_state = "won"
+	_voice.say("firefly", "Again! Again! Do it again!", "happy")
+	Feel.rumble(&"heavy")
+	var free := _free_cells(0)
+	free.shuffle()
+	for c: Vector2i in free.slice(0, 24):
+		var ice := _ice_cream()
+		add_child(ice)
+		ice.scale = Vector3.ONE * 1.4
+		ice.position = _world(c) + Vector3(0, _rng.randf_range(5.0, 14.0), 0)
+		_party.append(ice)
+	_refresh()
 
 
 func _crash() -> void:
-	_dead = true
-	_best = maxi(_best, _score)
-	_update_label()
-	_big.text = "Pip sobers up.\n%d ice creams\n\n(talk or fart to go again)" % _score
+	_state = "over"
+	_teetering = false
+	_play(FART_SOUND, 0.8)
+	Feel.rumble(&"hit")
+	Feel.shake(0.3)
+	_refresh()
 	var t := create_tween()
 	t.tween_property(_head, "rotation:z", 0.5, 0.15)
 	t.tween_property(_head, "rotation:z", -0.5, 0.15)
 	t.tween_property(_head, "rotation:z", 0.0, 0.1)
+
+
+func _keep_best() -> void:
+	if _score > _best:
+		_best = _score
+		GameState.set_flag(BEST_FLAG, _best)
+
+
+func _play(stream: AudioStream, pitch := 1.0) -> void:
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.pitch_scale = pitch
+	player.bus = GameSettings.bus("Effects")
+	add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)
 
 
 func _place_snake(k: float) -> void:
@@ -299,12 +535,12 @@ func _place_snake(k: float) -> void:
 		var from := _world(_prev[mini(i, _prev.size() - 1)])
 		points.append(from.lerp(_world(_cells[i]), clampf(k, 0.0, 1.0)))
 	_head.position = points[0]
-	_head.rotation.y = rotate_toward(_head.rotation.y, atan2(float(_dir.x), float(_dir.y)), 0.35)
 	for i in _segments.size():
 		var p := points[i + 1]
-		var wobble := sin(_time * 8.0 - i * 0.8) * 0.06
+		var wobble := sin(_time * 8.0 - i * 0.8) * (0.06 if _state != "won" else 0.3)
+		wobble = maxf(wobble, -0.06)
 		_segments[i].position = p + Vector3(0, 0.33 + wobble, 0)
-		var shrink := 1.0 - 0.35 * float(i) / maxf(1.0, _segments.size())
+		var shrink := 1.0 - 0.3 * float(i) / maxf(1.0, _segments.size())
 		_segments[i].scale = Vector3.ONE * shrink
 	var tail := points[-1]
 	var before := points[-2] if points.size() > 1 else tail + Vector3(1, 0, 0)
@@ -319,28 +555,68 @@ func _add_segment() -> void:
 	_segments.append(seg)
 
 
-func _place_treat() -> void:
-	var free: Array[Vector2i] = []
-	for y in grid.y:
-		for x in grid.x:
-			var c := Vector2i(x, y)
-			if not _cells.has(c):
-				free.append(c)
+## Puts the next ice cream on a free cell. False if there isn't one.
+func _place_treat() -> bool:
+	var free := _free_cells(1 if _score < EASY_SCORE else 0)
+	if free.is_empty():
+		return false
 	_treat = free[_rng.randi() % free.size()]
 	var at := _world(_treat)
 	_ice.position = Vector3(at.x, 0.0, at.z)
-	_pop(_ice)
+	_ice.visible = true
+	_ice_pop = 1.0
+	return true
 
 
-func _pop(node: Node3D) -> void:
-	var base := node.scale
-	var t := create_tween()
-	t.tween_property(node, "scale", base * 1.3, 0.06)
-	t.tween_property(node, "scale", base, 0.1)
+## The cells he isn't on, leaving out `margin` rows round the edge.
+func _free_cells(margin: int) -> Array[Vector2i]:
+	var free: Array[Vector2i] = []
+	for y in range(margin, grid.y - margin):
+		for x in range(margin, grid.x - margin):
+			if not _cells.has(Vector2i(x, y)):
+				free.append(Vector2i(x, y))
+	return free
 
 
-func _update_label() -> void:
-	_label.text = "Ice creams: %d     Best: %d" % [_score, maxi(_best, _score)]
+# --- Words ---
+
+func _refresh() -> void:
+	_label.text = "Ice creams: %d%s" % [_score, "" if _encore else " / %d" % WIN_SCORE]
+	if _best > 0:
+		_label.text += "     Best: %d" % _best
+	_label.visible = _state != "intro"
+	_card.visible = _state in ["idle", "won", "over"]
+	_big.position.y = 370.0 if _card.visible else 860.0  # the intro's words go under Pip
+	var again := "\n%s: %%s" % _talk_name()
+	if MinigameLink.active():
+		again += "     %s: leave" % ("B" if _pad else "Esc")
+	match _state:
+		"idle":
+			_big.text = "Ice creams! Everywhere!"
+			_hint.text = "Eat %d of them. Each one makes Pip longer and faster.\nMind the mushrooms, and his own tail.\n\nSteer with %s     %s: start" % [
+				WIN_SCORE, "the stick or D-pad" if _pad else "the arrow keys", _talk_name()]
+		"won":
+			_big.text = "Best mushroom ever!" if not _encore else "Not one more would fit!"
+			_hint.text = "%s, and still hungry.\n" % _ice_creams(_score) + again % "keep eating" if not _encore \
+				else "%s.\n" % _ice_creams(_score) + again % "start again"
+		"over":
+			_big.text = "Pip sobers up."
+			_hint.text = "%s.\n" % _ice_creams(_score) + again % "try again"
+		"intro":
+			_hint.text = ""
+		_:
+			_big.text = ""
+			_hint.text = ""
+
+
+## The button or key for talk, as the player has it set. Space is the easiest of the keys to find.
+func _talk_name() -> String:
+	var names := GameSettings.binding_name(&"talk", _pad).split(" / ")
+	return "Space" if names.has("Space") else names[0]
+
+
+func _ice_creams(n: int) -> String:
+	return "1 ice cream" if n == 1 else "%d ice creams" % n
 
 
 func _world(c: Vector2i) -> Vector3:
@@ -358,7 +634,7 @@ func _ice_cream() -> Node3D:
 	cone.position.y = 0.25
 	cone.material_override = _toon(Color(0.86, 0.62, 0.32))
 	root.add_child(cone)
-	var colours := [Color(1.0, 0.65, 0.75), Color(0.6, 0.9, 0.7), Color(1.0, 0.95, 0.8)]
+	var colours := [Color(1.0, 0.95, 0.8), Color(1.0, 0.5, 0.7)]
 	for i in 2:
 		var scoop := MeshInstance3D.new()
 		var sm := SphereMesh.new()
@@ -488,7 +764,9 @@ void fragment() {
 	vec3 rainbow = hsv(fract(TIME * 0.05 + length(p) * 0.04 + swirl * 0.05), 0.7, 0.9);
 	vec3 col = mix(meadow, rainbow, trip * (0.5 + 0.2 * swirl));
 	bool inside = abs(p.x) < grid.x * 0.5 && abs(p.y) < grid.y * 0.5;
-	ALBEDO = inside ? col : col * 0.55;
+	col *= inside ? 1.0 : 0.55;
+	// The colours are picked as they should look on screen, and Forward+ expects linear ones.
+	ALBEDO = OUTPUT_IS_SRGB ? col : pow(col, vec3(2.2));
 }
 """
 	return sh

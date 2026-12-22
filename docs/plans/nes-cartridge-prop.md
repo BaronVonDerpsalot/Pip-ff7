@@ -27,6 +27,16 @@ So the firmware, when it is written, sends everything the board can sense and no
 
 **Open point to test:** a standard gamepad report may not carry all of this (too few analogue axes, or too coarse). Test what reaches Godot over Bluetooth. If it falls short, options include a custom Bluetooth service with a small helper on the laptop, alongside the plain gamepad so the blow still works with nothing extra installed.
 
+## Firmware as written (22 Dec)
+`tools/cartridge/`, run by `docs/recipes/cartridge.md`. It differs from the sketch above in two ways: the blow **holds** button A for as long as it is heard (the fakeout fills while `talk` is held, so there is no new `blow` action and no game change), and tilt is off until switched on. The section below is the reasoning behind the detector.
+
+## Wanted next: sing to Pip (not built)
+The user (22 Dec): "I'd really like it if the board could do the recorded and sent audio though, instead of the laptop", and the game then plays that exact take back, dreamy. Wanted soon; Friday is not mandatory. Blow and tilt come first.
+- The board records to its own 2 MB flash (at 16 kHz, 16-bit mono that is about 60 s), then sends the clip to the laptop over USB or Bluetooth. Both are unwritten and untested.
+- The laptop needs a small receiver that writes a WAV into the game's `user://` folder; the game loads it at run time and plays it through reverb.
+- The mic is a tiny one, so expect roughly phone-call quality. The dreamy effect should suit that.
+- **The recording never goes in this repository or any build that is shared.**
+
 ## Blow detection on a PDM mic
 The board has a digital PDM microphone, read with the chip's PDM peripheral (about 16 kHz, mono). A blow is not sound in the usual sense. Air hitting the mic port makes loud, sustained, low-frequency rumble that speech, claps and music don't have. So:
 
