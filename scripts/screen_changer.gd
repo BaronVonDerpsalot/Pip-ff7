@@ -37,6 +37,7 @@ func _ready() -> void:
 	if DebugMenu.enabled():
 		CrashLog.start(self)  # first, so it sees what goes wrong below
 		DebugMenu.add_key()
+		ReviewList.install.call_deferred(get_tree())
 	_veil = ColorRect.new()
 	_veil.color = Color(0, 0, 0, 0)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE

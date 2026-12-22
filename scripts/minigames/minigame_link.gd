@@ -86,6 +86,8 @@ static func active() -> bool:
 static func drop() -> void:
 	MinigameAssist.dismiss()
 	if _current != null:
+		if _current.get_parent() != null:
+			_current.get_parent().remove_child(_current)  # now, so its hooks are gone before a new game adds them
 		_current.queue_free()
 	_current = null
 
@@ -138,6 +140,12 @@ func _ready() -> void:
 	# Easy mode reaches the game as it is built (a new scene) or now (a game already built in the place).
 	get_tree().node_added.connect(MinigameAssist.apply)
 	MinigameAssist.apply_all.call_deferred(get_tree().root)
+
+
+## The hook is a static function, so it outlives this node unless it is taken off: a second game would add it twice.
+func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(MinigameAssist.apply):
+		get_tree().node_added.disconnect(MinigameAssist.apply)
 
 
 ## `menu` (pad Start, Tab) in a minigame: easy mode and skip (MinigameAssist).

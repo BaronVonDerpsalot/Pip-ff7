@@ -1,0 +1,17 @@
+{
+	"title": "Prologue: the rewritten marsh scenes",
+	"look": [
+		"Read it as a newcomer: is it clear where Pip is and who he's following?",
+		"Check the faces in the dialogue box and the staging."
+	],
+	"pr": 399,
+	"card": "THE-241",
+	"added": "2026-12-22",
+	"order": 20,
+	"jump": {
+		"scene": "res://scenes/screens/m1_arrival_morning_01.tscn",
+		"flags": {
+			"prologue": true
+		}
+	}
+}
