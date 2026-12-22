@@ -10,7 +10,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	reparent(get_tree().root)
+	get_tree().current_scene = null   # so the scene change doesn't free this probe
 	get_tree().change_scene_to_file("res://scenes/wickwater_3d.tscn")
 	await get_tree().scene_changed
 	var w := get_tree().current_scene
