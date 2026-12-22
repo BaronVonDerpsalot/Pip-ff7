@@ -82,6 +82,7 @@ static func say_firefly(tree: SceneTree) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 119
 	layer.name = "FireflyNudge"
+	layer.add_to_group(&"firefly_speaks")  # she shows herself while it's up (Firefly3D)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
