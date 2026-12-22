@@ -3553,7 +3553,8 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()):
+	if _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()) \
+			or (_story != null and _story.cinema.holds_pip()):
 		return
 	if debug_frozen:
 		_step_pip(Vector2.ZERO, delta)
@@ -4176,12 +4177,12 @@ func stage_ground(x: float, z: float) -> float:
 func stage_bodies(at: Vector3, radius: float) -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for c: Node3D in find_children("*", "Node3D", true, false):
-		if c == _pip or place_game.is_ancestor_of(c) or Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() > radius:
+		if c == _pip or (place_game != null and place_game.is_ancestor_of(c)) or Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() > radius:
 			continue
 		if c is KitCreature or c is PurpleMist or c is Label3D and (c as Label3D).no_depth_test \
 				or c.scene_file_path.contains("/creatures/") and not c.scene_file_path.contains("/props/"):
 			out.append(c)
-			if c.get_meta("blob", null) is Node3D:
+			if c.has_meta("blob") and c.get_meta("blob") is Node3D:
 				out.append(c.get_meta("blob"))
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["ring"]) and Vector2(sp["pos"].x - at.x, sp["pos"].z - at.z).length() < radius:
