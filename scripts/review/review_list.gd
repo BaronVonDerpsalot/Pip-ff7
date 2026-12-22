@@ -197,6 +197,7 @@ func jump(it: Dictionary) -> void:
 static func _set_up(j: Dictionary) -> void:
 	ViewPrefs.marsh_for_now = j.get("marsh_3d", false)
 	QuestNudge.focus.assign(_quests_of(j))
+	QuestNudge.people = j.get("people", {})
 	if j.has("chapter"):
 		_finish_earlier(j["chapter"])
 		StorySpine.jump(j["chapter"])
@@ -298,6 +299,7 @@ func _restore() -> void:
 	SaveGame.last_slot = _kept["slot"]
 	ViewPrefs.marsh_for_now = false
 	QuestNudge.focus.clear()
+	QuestNudge.people = {}
 	_kept = {}
 
 
@@ -430,7 +432,7 @@ func _show_prompt() -> void:
 	var lines := PackedStringArray([String(item.get("title", ""))])
 	for l: String in item.get("look", []):
 		lines.append(l)
-	_followed = QuestNudge.focus_quest() != ""
+	_followed = QuestNudge.following()
 	_prompt_says(lines)
 
 
@@ -514,7 +516,7 @@ func _process(delta: float) -> void:
 			_hold -= delta
 		else:
 			_prompt_left -= delta
-	if shows and _followed and QuestNudge.focus_quest() == "":
+	if shows and _followed and not QuestNudge.following():
 		_followed = false
 		_prompt_says(PackedStringArray([String(item.get("title", "")), "That's the end of this one."]))
 		_hold = 0.0
