@@ -38,3 +38,7 @@ A standing reviewer that builds nothing. After each batch of fixes lands on main
 - 2026-12-21: await a press before taking a still. The still pauses the game, so a fart let go during it counted as a long charge and never woke the frog.
 - 2026-12-21: main moves during a review. Before writing it up, pull, `prep` a second copy with `WORK=/tmp/critic2`, and replay whatever changed: the Prologue was rewritten and repainted while the first review ran.
 - 2026-12-21: a leg that starts in the town has no music, because the marsh's music is what carries on into it. Say which you mean.
+- 2026-12-22: the wide squares' roads wind now, so a straight line between two places gets the bot lost. `_route` and `_local_path` in `critic.gd` are the playthrough bot's; if the map changes again, copy from there.
+- 2026-12-22: a villager at x or z of 50,000 or more has been put away until their turn. It isn't a place to walk to, and `STUCK` there is the bot's fault.
+- 2026-12-22: the marsh with pictures in Forward+ makes about one still a minute in the cloud. Run it `fast`, and photograph the few moments that matter with a small autoload probe.
+- 2026-12-22: count the `BARK` lines (`grep BARK log.tsv | cut -f3 | sort | uniq -c | sort -rn`). Repeats don't show in stills and were the worst thing in review 2.

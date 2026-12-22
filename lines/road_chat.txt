@@ -1,0 +1,235 @@
+# What Pip and Firefly say to each other as they walk about Wickwater (scripts/road_chat.gd; docs/recipes/npc-routines.md,
+# "Chat on the road"). Bubbles over their heads: nothing stops, no button. Brainstorm wording, not canon.
+#
+# "== <id>" starts a chat, heard once in a game. `when:` lists checks joined with + (as in lines/quests.txt). `at:` lists
+# squares by name (data/districts), joined with +; without it, anywhere. The chat nearest the moment goes first: one with
+# an `at:`, then one with a `when:`, then the rest, in the order they are written. Two to four short lines each.
+
+# --- Places -----------------------------------------------------------------------------------------------------------
+
+== at_market
+at: Market Square
+Pip: Everything smells of dumplings!
+Firefly: That's the dumplings.
+
+== at_market_ice_cream
+at: Market Square
+Pip: Is that ice cream?
+Firefly: You're wearing most of an ice cream already.
+Pip: That was a different one!
+
+== at_organ
+at: Organ Courtyard + Market Steps + Lantern Avenue
+when: !flag:wickwater_done
+Pip: (whispering) Is it still asleep?
+Firefly: (whispering) It was. Walk softer.
+Pip: (whispering) This IS softer.
+
+== at_organ_after
+at: Organ Courtyard
+when: flag:wickwater_done
+Pip: Night-night, Organ!
+Firefly: Pip. We have only just got away with that.
+
+== at_snout
+at: Under the Snout + Belly Shallows
+Pip: Is this its NOSE?
+Firefly: It's the part of it that's nearest to us. Let's not name it.
+
+== at_lantern_row
+at: Lantern Row
+Pip: They've got lights in little houses!
+Firefly: Lamplighters. Cousins of mine, on the glowing side.
+Pip: Do they know any songs?
+Firefly: One. They're very proud of it.
+
+== at_maze
+at: Awning Maze
+Pip: We've been past that awning.
+Firefly: That's a different awning.
+Pip: It's got my handprint on.
+
+== at_stairs
+at: Stair Alley
+Pip: Who needs this many stairs?
+Firefly: Somebody who wanted to be higher up, and wasn't in a hurry.
+
+== at_washing
+at: Washing Lane
+Pip: Those are the biggest pants I've ever seen.
+Firefly: Don't point.
+Pip: I'm not pointing. I'm admiring!
+
+== at_toad
+at: Toad's Cottage + Toad's Gate
+Pip: Shall we ask him again?
+Firefly: He'll say no.
+Pip: I like how he says it.
+
+== at_shallows
+at: Reed Shallows + Hide-and-Seek Reeds + Tadpole Pool
+Pip: The reeds are humming, Firefly.
+Firefly: They do that.
+Pip: It's nearly the one I know.
+
+== at_bandstand
+at: Bandstand Green + Bandstand
+Pip: When I'm big I'm going to be in a band.
+Firefly: Playing what?
+Pip: You KNOW what.
+
+== at_willow
+at: Old Willow + Picnic Bank
+Pip: That tree's having a sit-down.
+Firefly: It's three hundred years old. It's earned one.
+
+== at_nutkeep
+at: Nutkeep Tree + Squirrel Nest + Nutkeep Top
+Pip: How many nuts are in there?
+Firefly: Ask a squirrel. Then cancel your afternoon.
+
+== at_treaty
+at: Treaty Garden + Treaty Stone
+Pip: What's it say?
+Firefly: That they've stopped arguing.
+Pip: Who won?
+Firefly: That's the bit they're arguing about.
+
+== at_baths
+at: Bathhouse Forecourt + Foot Bath Garden
+Pip: Hot water, on PURPOSE?
+Firefly: You'd be clean, Pip.
+Pip: ...We'll come back another day.
+
+# --- The story ------------------------------------------------------------------------------------------------------
+
+== arrive_town
+when: ch:wk_arrive + !ch:wk_arrive_done
+Pip: It's all REAL, Firefly! There's doors!
+Firefly: Most towns have them.
+
+== arrive_letter
+when: ch:wk_arrive + !ch:wk_arrive_done
+Pip: I've never had a letter before.
+Firefly: What do you want it to say?
+Pip: "Dear Pip."
+Firefly: That's a good start.
+
+== arrive_who
+when: ch:wk_arrive + !ch:wk_arrive_done
+Pip: Do you think she came this way?
+Firefly: Everybody comes this way.
+Pip: Then so did she.
+
+== tutorial_owl
+when: ch:wk_tutorial + !ch:wk_tutorial_done
+Pip: Owl said wipe my feet.
+Firefly: Owl did.
+Pip: On WHAT, though?
+
+== tutorial_friends
+when: ch:wk_tutorial + !ch:wk_tutorial_done
+Pip: How many friends do you need for a Lowmere?
+Firefly: More than one.
+Pip: What if one of them's you?
+Firefly: ...Then not very many more.
+
+== prep_band
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done
+Pip: What's an overture?
+Firefly: The bit before the music.
+Pip: And what comes after it?
+Firefly: Nobody here has ever found out.
+
+== prep_quiet
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done
+Pip: I can be quiet. Watch.
+Firefly: ...
+Pip: Did you hear that? That was me being quiet!
+
+== prep_pots
+when: flag:tiptoe_given + !flag:tiptoe_done
+Pip: What if I drop one?
+Firefly: Drop it here, and it's a pot. Drop it by the Organ, and it's an incident.
+
+== prep_pots_hum
+when: flag:tiptoe_given + !flag:tiptoe_done
+Pip: The pots are humming.
+Firefly: That's you.
+Pip: We're harmonising!
+
+== festival_lights
+when: ch:wk_festival + !ch:wk_festival_done
+Pip: They did all this for one night?
+Firefly: That's what makes it a festival.
+
+== visitors_beat
+when: ch:wk_visitors + !ch:wk_visitors_done
+Pip: Their eyes go round and round.
+Firefly: They're listening to something else. You're good at being louder.
+
+== murk_near
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: It's gone cold.
+Firefly: Stay by me. I'm not much of a fire, but I'm on.
+
+== night_after
+when: ch:wk_night + !ch:wk_night_done
+Pip: I'm not tired.
+Firefly: No.
+Pip: I'm only walking like this.
+
+== road_lit
+when: ch:wk_road
+Pip: They're all on, Firefly! All the way down!
+Firefly: I see them. That's a lot of cousins.
+
+== road_leaving
+when: ch:wk_road
+Pip: Can we come back here?
+Firefly: It'll be here.
+Pip: Good. I've left a handprint.
+
+# --- Any time --------------------------------------------------------------------------------------------------------
+
+== any_hum
+Pip: Hm hm hmmm, hm...
+Firefly: You've gone flat.
+Pip: I've gone PEACH.
+
+== any_shoulder
+Pip: You can sit on my head if you're tired.
+Firefly: I've seen what's in your hair.
+
+== any_feet
+Pip: My feet are nearly dry!
+Firefly: Don't tell the marsh.
+
+== any_map
+Pip: Which way's that way?
+Firefly: The way you're pointing.
+Pip: I KNEW it!
+
+== any_light
+Pip: Do you ever go out?
+Firefly: Only when it's impolite not to.
+
+== any_smell
+Firefly: Was that you?
+Pip: No.
+Firefly: Pip.
+Pip: It was a DUCK.
+
+== any_hungry
+Pip: What do you eat?
+Firefly: Very little, and never off the floor.
+Pip: You're missing all the good stuff.
+
+== any_stars
+Pip: Are the stars cousins of yours?
+Firefly: Distant ones. They don't write.
+
+== any_brave
+Pip: Are you ever scared?
+Firefly: I glow in the dark, Pip. Everybody can see where I am.
+Pip: So can I. That's why I'm not.

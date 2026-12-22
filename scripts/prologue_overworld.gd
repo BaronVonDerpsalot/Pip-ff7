@@ -318,7 +318,8 @@ func _build_ground() -> void:
 			verts[iz * side + ix] = Vector3(x, h, z)
 			# r: the road (a worn strip on the valley floor), g: how near a pool.
 			var d := road_off(x, z)
-			colours[iz * side + ix] = Color(1.0 - smoothstep(0.6, 3.0, d), _wet(x, z), 0.0, 1.0)
+			var road := (1.0 - smoothstep(0.6, 3.0, d)) * (1.0 - smoothstep(0.0, 2.5, _outside(x, z)))   # no path up a mountainside
+			colours[iz * side + ix] = Color(road, _wet(x, z), 0.0, 1.0)
 	var normals := PackedVector3Array()
 	normals.resize(verts.size())
 	for iz in nz + 1:

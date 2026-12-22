@@ -108,6 +108,8 @@ const MEADOW_CELL := 40.0
 var _raised: Array[Dictionary] = []   # mesas {c, r, y} and causeways {a, b, ya, yb, half}
 
 var _barks: Dictionary = {}
+var _talk: StreetTalk           # picks what each passer-by says
+var _firefly: FireflyCompanion
 var _chunks: Dictionary = {}   # id -> {"def", "state" (none/queued/building/ready), "node", "blockers", "npcs", "markers", "stats"}
 var _queue: Array[String] = []
 var _building := false
@@ -130,7 +132,6 @@ var _int_fade: ColorRect
 var _int_pic: TextureRect
 var _int_caption: Label
 var _int_busy := false
-var _bark_line := 0
 var _bark_timer := 0.0
 var _stream_timer := 0.0
 var _run := false
@@ -140,7 +141,11 @@ var _steps_done := 0
 var _preload_paths: Array[String] = []
 var _preloaded := false
 var _cam_yaw := 0.0
-var _cam_pitch := deg_to_rad(30.0)
+## How far the camera looks down to start with: low enough for sky, roofs and where the road goes (at 30 the frame was all
+## paving). That is about twice the draw calls, so the lower picture settings keep the old angle.
+const PITCH := 18.0
+const PITCH_SLOW := 30.0
+var _cam_pitch := deg_to_rad(PITCH)
 var _cam_dist := 17.0
 var _cam_pitch_eff := deg_to_rad(30.0)
 var _cam_focus := Vector3.INF
@@ -175,6 +180,7 @@ func _ready() -> void:
 	speed_scale = START_SPEED_SCALE
 	_rng.seed = 196
 	_barks = JSON.parse_string(FileAccess.get_file_as_string(BARKS_PATH))
+	_talk = StreetTalk.new(_barks)
 	_load_layout()
 	var args := OS.get_cmdline_user_args()
 	var start := start_spot
@@ -232,7 +238,7 @@ func _ready() -> void:
 	_story.setup(self)
 	add_child(_react)
 	_react.setup(self)
-	_react.replied.connect(func(_n: Dictionary) -> void: _bark_line += 1)
+	_react.replied.connect(func(n: Dictionary) -> void: _talk.move_on(n))
 	_routines = NpcRoutines.new()
 	_routines.setup(self)
 	_ambience = CrowdAmbience.new()
@@ -243,7 +249,9 @@ func _ready() -> void:
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
 	FirstSight.begin(self, back.is_empty())
-	FireflyCompanion.attach(self)
+	_firefly = FireflyCompanion.attach(self)
+	if Quality.current() <= Quality.Tier.MEDIUM:
+		_cam_pitch = deg_to_rad(PITCH_SLOW)
 	_run_flags(args)
 
 
@@ -2592,7 +2600,8 @@ func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 
 	var blk := {"c": p, "r": 0.45, "mover": true}
 	_blockers.append(blk)
 	# "node", "blk", "sq" and "slot" let a routine (scripts/npc_routines.gd, docs/recipes/npc-routines.md) find and move this villager
-	var entry := {"pos": pos, "bark": bark_id, "who": "villager", "node": body, "blk": blk, "sq": sq_id, "slot": slot}
+	var entry := {"pos": pos, "bark": bark_id, "who": "villager", "node": body, "blk": blk, "sq": sq_id, "slot": slot,
+			"folk": ["frog", "squirrel", "goose"][kind]}   # "folk": what a passer-by can say (StreetTalk)
 	NpcWander.register(entry, body, blk, STROLL_RADIUS, rng.randi())
 	_chunk_npc_list.append(entry)
 	_dressing_count += 1
@@ -3402,6 +3411,26 @@ func _npc_free(p: Vector2, own: Dictionary) -> bool:
 	return true
 
 
+## Whether he and Firefly may chat as they go (RoadChat): he is on the move, and nothing else has his attention.
+func free_to_chat() -> bool:
+	return _pip != null and _cam_follow and not _story.busy and not _interior_open and not _int_busy and not _greeting \
+			and not debug_frozen and _fart_t <= 0.0 and place_game == null and cam_scene.is_empty() and _race.is_empty() \
+			and not _in_zone(_carry, Vector2(_pip.position.x, _pip.position.z)) and not murk_fight.fighting and not _story.cinema.holds_pip()
+
+
+func someone_speaks() -> bool:
+	return _bark3d.visible
+
+
+## The name of the square Pip is in, "" between squares.
+func place_name() -> String:
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	for sq: Dictionary in squares.values():
+		if at.distance_to(sq["c"]) <= float(sq["r"]):
+			return String(sq.get("name", ""))
+	return ""
+
+
 ## What Pip's feet are on, for their sound: "wood" on a square or street, "grass" out in the meadow.
 func _ground_kind() -> String:
 	var at := Vector2(_pip.position.x, _pip.position.z)
@@ -3463,8 +3492,8 @@ func _physics_process(delta: float) -> void:
 
 
 # --- Carrying something that must not be dropped or heard (THE-202, tiptoe past the Organ) -------------------------
-# Data: `== carry <id>` blocks in lines/story_3d.txt. While the block's `when:` checks pass Pip carries a crate: he moves at
-# `speed` times his pace, and inside any `zone:` (x,z,radius) a run or a bump fills a noise meter. A full meter fails the
+# Data: `== carry <id>` blocks in lines/story_3d.txt. While the block's `when:` checks pass Pip carries a crate. Inside any
+# `zone:` (x,z,radius) he moves at `speed` times his pace, and a run or a bump fills a noise meter. A full meter fails the
 # walk (he is put back at `back:`, the story box `fail:` plays); reaching `goal:` sets the flag `sets:`.
 
 const NOISE_RUN := 0.5      ## per second, running inside a zone
@@ -3517,9 +3546,9 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 			_show_crate(false)
 		return
 	_carry = blk
-	_carry_speed = float(blk.get("speed", 0.6))
 	_show_crate(true)
 	var at := Vector2(_pip.position.x, _pip.position.z)
+	_carry_speed = float(blk.get("speed", 0.6)) if _in_zone(blk, at) else 1.0
 	_bump_cool = maxf(_bump_cool - delta, 0.0)
 	if _in_zone(blk, at):
 		var loud := EASY_NOISE if MinigameAssist.easy() else 1.0
@@ -4284,6 +4313,8 @@ func _update_barks() -> void:
 					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing, and one in
 					# a line has lines of their own (NpcRoutines)
 				var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
+				if is_same(n, _bark_target):
+					d -= 0.7   # whoever is talking keeps the floor, so two people side by side don't take turns every step
 				if d < bd:
 					bd = d
 					_bark_best = n
@@ -4293,17 +4324,14 @@ func _update_barks() -> void:
 		_bark_target = {}
 		return
 	var bark_id := Story3D.bark_for(String(best["bark"]))  # the story may swap a bark (lines/story_3d.txt, bark_swap)
-	var lines: Array = _barks[bark_id if _barks.has(bark_id) else best["bark"]]["lines"]
 	if not is_same(best, _bark_target):
 		_bark_target = best
-		_bark_line = 0
 		barks_heard += 1
-	if best.has("reacting"):   # busy with Pip's hello (which moves the bark on once it is answered), or being sick
+	if best.has("reacting") or (_firefly != null and _firefly.chat.talking()):   # Pip is chatting to Firefly, or this one is busy with Pip's hello (which moves the bark on once it is answered), or being sick
 		_bark3d.visible = false
 		return
-	_bark_line %= lines.size()
 	_bark3d.global_position = (best["pos"] as Vector3) + Vector3(0, 1.95, 0)
-	_bark3d.text = String(lines[_bark_line]) + ("   >" if lines.size() > 1 else "")
+	_bark3d.text = _talk.line_for(best, bark_id if _barks.has(bark_id) else String(best["bark"]))
 	_bark3d.visible = true
 
 

@@ -3,6 +3,7 @@ extends Node3D
 ## Firefly at Pip's shoulder in the 3D districts (THE-279), once she has joined him: a bright light as he walks, the
 ## orange beetle whenever she is in the talk (Firefly3D). Near a minigame she hosts herself (the pond's lullaby) she
 ## flies ahead to its spot and waits there in person. She keeps out of the way while a big scene has a Firefly of its own.
+## As they walk she and Pip chat (RoadChat).
 
 ## Her size here against the marsh's.
 const SIZE := 1.1
@@ -13,6 +14,7 @@ var _host: Node3D
 var _her := Firefly3D.new()
 var _spots: Array[Vector2] = []
 var _t := 0.0
+var chat := RoadChat.new()
 
 
 static func attach(host: Node3D) -> FireflyCompanion:
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_her.scale = Vector3.ONE * SIZE
 	_her.visible = false
 	add_child(_her)
+	add_child(chat)
+	chat.setup(_host, _her)
 	for sp: Dictionary in MinigameSpots.spots():
 		if String(sp.get("creature", "")) == "firefly_real" and sp.has("lantern_market"):
 			_spots.append(Vector2(sp["lantern_market"][0], sp["lantern_market"][1]))
@@ -75,6 +79,7 @@ func _process(delta: float) -> void:
 		_her.jump_to(target)
 		_her.settle()
 	_her.visible = shown
+	chat.tick(delta, shown and not hosting and bool(_host.call("free_to_chat")), bool(_host.call("someone_speaks")), String(_host.call("place_name")))
 	if not shown:
 		return
 	_her.stay = hosting and _her.global_position.distance_to(target) < 1.2

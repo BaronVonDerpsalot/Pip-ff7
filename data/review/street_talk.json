@@ -1,0 +1,22 @@
+{
+	"title": "The street has more to say",
+	"look": [
+		"Walk past people for a few minutes. Does anybody repeat themselves?",
+		"Finish the letter chase and walk about again: they should be on to the tadpoles and the bunting."
+	],
+	"card": "THE-242",
+	"added": "2026-12-22",
+	"order": 42,
+	"jump": {
+		"chapter": "wk_arrive",
+		"quest": "owls_letter",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-92,
+			243
+		]
+	}
+}
