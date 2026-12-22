@@ -15,7 +15,6 @@ extends RhythmStage3D
 
 const LANES := ["left", "down", "up", "right"]
 const LANE_COLOURS := [Color(0.95, 0.45, 0.7), Color(0.4, 0.8, 1.0), Color(0.5, 1.0, 0.55), Color(1.0, 0.75, 0.3)]
-const ACTIONS := {"left": &"move_left", "down": &"move_down", "up": &"move_up", "right": &"move_right"}
 const MOLE_PURPLE := Color(0.66, 0.42, 0.92)
 ## The floor: how far apart the lanes are, where the row is, how far off the arrows come in, and how high they float.
 const LANE_GAP := 1.12
@@ -24,9 +23,6 @@ const FAR_Z := -12.0
 const ARROW_Y := 0.34
 const PIP_SPOT := Vector3(-4.3, 0, 2.4)
 const MOLE_SPOT := Vector3(4.5, 0, 2.2)
-## How far a stick must be pushed to count as a press, and let back to be ready for the next.
-const STICK_ON := 0.4
-const STICK_OFF := 0.2
 ## A press this many beats from any note is just Pip dancing; nearer than that but too far off to count, it's a slip.
 const FREE_BEATS := 1.5
 
@@ -144,8 +140,6 @@ var _played_before := false
 var _best := 0
 var _new_best := false
 var _real_tune := false
-var _stick: Array[float] = [0.0, 0.0, 0.0, 0.0]
-var _stick_lane := -1
 var _pip_move := Move.new()
 var _mole_move := Move.new()
 var _farting := 0.0
@@ -598,29 +592,8 @@ func _press_event(event: InputEvent) -> void:
 		_push_stick(event)
 		return
 	for k in 4:
-		if event.is_action_pressed(ACTIONS[LANES[k]]):
+		if event.is_action_pressed(ARROWS[k]):
 			_direction(k)
-
-
-## One push of the stick is one press, in the way it leans most: a stick sends an event for every wobble.
-func _push_stick(event: InputEvent) -> void:
-	for k in 4:
-		var action: StringName = ACTIONS[LANES[k]]
-		if event.is_action(action):
-			var strength := event.get_action_strength(action)
-			_stick[k] = strength
-			if strength > 0.0:
-				_stick[3 - k] = 0.0  # left and right, down and up
-	var most := 0
-	for k in 4:
-		if _stick[k] > _stick[most]:
-			most = k
-	if _stick[most] < STICK_OFF:
-		_stick_lane = -1
-	elif _stick[most] >= STICK_ON and most != _stick_lane \
-			and (_stick_lane < 0 or _stick[most] > _stick[_stick_lane] + 0.2):
-		_stick_lane = most
-		_direction(most)
 
 
 ## A way pressed: a dance move, or on a card another level.

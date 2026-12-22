@@ -475,6 +475,7 @@ func _plan() -> Dictionary:
 				["fart", "second_drummer", "woken:second_drummer"], ["talk", "mistle", "quest:wake_visitors"]],
 		"wk_murk": [["go", Vector2(0, 190), "flag:murk_arrived"], ["fart", "organ_1", "woken:organ_1"], ["fart", "organ_2", "woken:organ_2"],
 				["fart", "organ_3", "woken:organ_3"], ["go", Vector2(0, 190), "flag:wickwater_done"]],
+		"wk_night": [["go", Vector2(262, -10), "flag:night_piano_done"]],
 		"wk_road": [["leave", Vector2(320, 375.5), ""]],
 	}
 	if _has("--side"):

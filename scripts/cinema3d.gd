@@ -77,6 +77,7 @@ var _visitor_level := -1.0    # how far up the band's moods the visitors' music 
 var _visitors_heard := -1
 var _sounds := {}
 var _players: Array[AudioStreamPlayer] = []
+var night: NightPiano         # Pip's piano, while its scene is on
 
 
 func setup(host_: Node3D, story_: Node) -> void:
@@ -166,6 +167,8 @@ func run(verb: String, args: PackedStringArray) -> void:
 			_sky_lanterns(plain)
 		"fireworks":
 			await _fireworks(plain, opt)
+		"piano":
+			await _piano_step(plain)
 
 
 static func _num(args: PackedStringArray, i: int, fallback: float) -> float:
@@ -205,6 +208,7 @@ func end() -> void:
 	if _spot != null:
 		_spot.queue_free()
 		_spot = null
+	_end_night()
 	if on:
 		_bars_to(false, 0.6)
 
@@ -1197,6 +1201,62 @@ func _festoon() -> void:
 			used[best] = true
 			var line: Array[Vector3] = [post, lamps[best]]
 			_strung.append(fairy.call("add_string", self, line, 3.7, false, ground))
+
+
+# --- Pip's piano ------------------------------------------------------------------------------------------------
+
+## piano set <x,z>: a piano on the ground there, everyone gone to bed and the music off. Then, in order: piano look (is anyone
+## up?), piano sit, piano play (the song: the player's part), piano wave, piano down (off the stool), piano gone. NightPiano.
+func _piano_step(args: PackedStringArray) -> void:
+	if args.is_empty():
+		return
+	if args[0] == "set":
+		var at := _point(args[1]) if args.size() > 1 else Vector3.INF
+		if at == Vector3.INF:
+			return
+		_end_night()
+		_take_music(INF)
+		Music.ensure(self).silence(2.0)
+		night = NightPiano.bring(host, at, _song_seconds())
+		night.autopilot = night.only_seconds > 0.0
+		return
+	if night == null:
+		push_warning("Cinema3D: 'piano %s' before 'piano set'" % args[0])
+		return
+	match args[0]:
+		"look":
+			await night.look()
+		"sit":
+			await night.sit()
+		"play":
+			await night.play()
+		"wave":
+			await night.wave()
+		"down":
+			await night.down()
+		"gone":
+			_end_night()
+
+
+## Probes hear a few seconds of the song, played for them; so does a film, or as much as `--song=<seconds>` says.
+func _song_seconds() -> float:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--song="):
+			return float(a.trim_prefix("--song="))
+	return 6.0 if free_beat else 0.0
+
+
+func _end_night() -> void:
+	if night == null:
+		return
+	night.gone()
+	night = null
+	drop_music(1.0)
+
+
+## True while a scene moves Pip itself.
+func holds_pip() -> bool:
+	return night != null and night.drives_pip()
 
 
 # --- The sky --------------------------------------------------------------------------------------------------

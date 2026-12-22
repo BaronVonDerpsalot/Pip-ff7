@@ -3,6 +3,12 @@ extends StageGame3D
 ## A music game in the 3D world that is played to the beat: the BeatClock, the tune, a pulse on each beat, judgements and
 ## the score. The flat version, for the games that still are, is RhythmStage.
 
+## The four ways, in lane order: left, down, up, right.
+const ARROWS: Array[StringName] = [&"move_left", &"move_down", &"move_up", &"move_right"]
+## How far a stick must be pushed to count as a press, and let back to be ready for the next.
+const STICK_ON := 0.4
+const STICK_OFF := 0.2
+
 var clock: BeatClock
 ## 1 on each beat, falling to 0 before the next: for things that bounce on the beat.
 var pulse := 0.0
@@ -11,6 +17,8 @@ var combo := 0
 var best_combo := 0
 var _counts := {"perfect": 0, "good": 0, "miss": 0}
 var _music_db := -6.0
+var _stick: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _stick_lane := -1
 
 
 func enter(p_host: Node, p_anchor: Transform3D) -> void:
@@ -69,3 +77,29 @@ func _clear_score() -> void:
 
 func tally() -> String:
 	return "Perfect %d   Good %d   Miss %d   Best combo %d" % [_counts["perfect"], _counts["good"], _counts["miss"], best_combo]
+
+
+## One push of the stick is one press, in the way it leans most: a stick sends an event for every wobble.
+func _push_stick(event: InputEvent) -> void:
+	for k in 4:
+		var action: StringName = ARROWS[k]
+		if event.is_action(action):
+			var strength := event.get_action_strength(action)
+			_stick[k] = strength
+			if strength > 0.0:
+				_stick[3 - k] = 0.0  # left and right, down and up
+	var most := 0
+	for k in 4:
+		if _stick[k] > _stick[most]:
+			most = k
+	if _stick[most] < STICK_OFF:
+		_stick_lane = -1
+	elif _stick[most] >= STICK_ON and most != _stick_lane \
+			and (_stick_lane < 0 or _stick[most] > _stick[_stick_lane] + 0.2):
+		_stick_lane = most
+		_direction(most)
+
+
+## A way was pressed with the stick (`_push_stick`), 0 to 3 as in ARROWS.
+func _direction(_lane: int) -> void:
+	pass
