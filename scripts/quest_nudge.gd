@@ -105,6 +105,8 @@ static func say_firefly(tree: SceneTree) -> void:
 	var text := firefly_line()
 	if text == "":
 		return
+	for old in tree.get_nodes_in_group(&"firefly_speaks"):
+		old.queue_free()  # asked twice: one bubble, started again
 	var layer := CanvasLayer.new()
 	layer.layer = 119
 	layer.name = "FireflyNudge"
@@ -128,7 +130,7 @@ static func say_firefly(tree: SceneTree) -> void:
 	panel.add_child(label)
 	layer.add_child(panel)
 	tree.root.add_child(layer)
-	tree.create_timer(5.0).timeout.connect(layer.queue_free)
+	layer.create_tween().tween_callback(layer.queue_free).set_delay(5.0)
 
 
 ## Reads the file again (tests).
