@@ -99,6 +99,31 @@ func test_jump_follows_the_items_own_quest() -> void:
 	check(QuestNudge.focus.is_empty(), "the real run still follows a review item's quest")
 
 
+## Whatever he reviews in the town, the marks point at the thing to see: never at the chapter's own quest instead (LPR-41:
+## he couldn't find the Organ's pool). Places come one after another, and the last keeps its mark.
+func test_every_town_item_points_at_its_thing() -> void:
+	var map := WorldMapData.from_file("res://data/districts/wickwater.json")
+	for it in ReviewList.items():
+		var j: Dictionary = it.get("jump", {})
+		if String(j.get("scene", ReviewList.WORLD)) != ReviewList.WORLD:
+			continue
+		SaveGame.folder = "user://test_review_saves/"
+		SaveGame.new_game()
+		ReviewList._set_up(j)
+		for i in maxi(1, QuestNudge.sights.size()):
+			var now := QuestNudge.now()
+			var about: bool = now["quest"] in ([QuestNudge.PEOPLE, QuestNudge.SIGHT] + ReviewList._quests_of(j))
+			check(about, "%s: the guide follows %s" % [it["id"], now["quest"]])
+			var marks := map.quest_markers().filter(func(m: Dictionary) -> bool: return m["quest"] == now["quest"])
+			check(not marks.is_empty(), "%s: nothing to follow for '%s'" % [it["id"], now["log"]])
+			QuestNudge.at_sight(0.0)
+	QuestNudge.look_at([])
+	QuestNudge.focus.clear()
+	QuestNudge.people = {}
+	GameState.reset()
+	check(map.quest_markers().all(func(m: Dictionary) -> bool: return m["quest"] != QuestNudge.SIGHT), "a place to look at is marked in normal play")
+
+
 ## The people an item is about are real, each has a mark until Pip has met them, and normal play has none (LPR-35: "I have
 ## no idea which of the characters are the people that I should be speaking to").
 func test_people_to_meet_are_marked() -> void:

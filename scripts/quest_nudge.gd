@@ -19,6 +19,14 @@ static var focus: Array[String] = []
 static var people: Dictionary = {}
 const PEOPLE := "people"   ## what `now()` gives as the quest then
 
+## Places to go and look at, in order: what a review item is about when it has no quest and no people. Each is
+## {"at": a square id, a placed person's id or [x, z], "say": the strip's words, "near": metres that count as there,
+## "h": how high the thing is}. The last keeps its mark, so there is always something to point at. Empty in normal play.
+static var sights: Array = []
+const SIGHT := "sight"     ## what `now()` gives as the quest then
+const SIGHT_NEAR := 9.0
+static var _sight := 0
+
 static var _entries := {}
 static var _loaded := false
 
@@ -41,6 +49,9 @@ static func now() -> Dictionary:
 			step_id = str(QuestLog.current_step(id).get("id", ""))
 			break
 	var looking := focus_quest()
+	if looking == "" and not sight().is_empty():
+		var say := String(sight().get("say", "Look around here."))
+		return {"log": say, "firefly": say, "quest": SIGHT}
 	if looking != "":
 		quest_id = looking
 		step_id = str(QuestLog.current_step(looking).get("id", "")) if QuestLog.is_active(looking) else "start"
@@ -78,6 +89,23 @@ static func unmet() -> Array[String]:
 ## Whether a review item's quests or people still want something.
 static func following() -> bool:
 	return focus_quest() != "" or not unmet().is_empty()
+
+
+## Starts on a new list of places to look at ([] for none).
+static func look_at(places: Array) -> void:
+	sights = places
+	_sight = 0
+
+
+## The place to look at now, or {}.
+static func sight() -> Dictionary:
+	return sights[_sight] if _sight < sights.size() else {}
+
+
+## Pip is `d` metres from the place to look at: once he is there, the next one is the thing to do.
+static func at_sight(d: float) -> void:
+	if _sight < sights.size() - 1 and d < float(sight().get("near", SIGHT_NEAR)):
+		_sight += 1
 
 
 ## The first unfinished quest in `focus`, or "".

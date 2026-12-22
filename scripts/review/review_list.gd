@@ -198,6 +198,7 @@ static func _set_up(j: Dictionary) -> void:
 	ViewPrefs.marsh_for_now = j.get("marsh_3d", false)
 	QuestNudge.focus.assign(_quests_of(j))
 	QuestNudge.people = j.get("people", {})
+	QuestNudge.look_at(_sights_of(j))
 	if j.has("chapter"):
 		_finish_earlier(j["chapter"])
 		StorySpine.jump(j["chapter"])
@@ -213,6 +214,17 @@ static func _set_up(j: Dictionary) -> void:
 static func _quests_of(j: Dictionary) -> Array:
 	var q: Variant = j.get("quest", [])
 	return q if q is Array else [q]
+
+
+## The places an item is about, `jump.see`. An item in the town with no quest, people or places points at the spot it
+## starts from, never at whatever the chapter wants next.
+static func _sights_of(j: Dictionary) -> Array:
+	if j.has("see") or j.has("quest") or j.has("people"):
+		return j.get("see", [])
+	if j.has("game"):
+		var spot := _spot_of_game(String(j["game"]))
+		return [{"at": [spot.x, spot.y], "say": "The minigame starts here."}] if spot != Vector2.ZERO else []
+	return [{"at": j["at"]}] if j.has("at") and String(j.get("scene", WORLD)) == WORLD else []
 
 
 ## The chapters before `chapter` as if played: their main quests done, what they set set, and what they had Pip find found.
@@ -300,6 +312,7 @@ func _restore() -> void:
 	ViewPrefs.marsh_for_now = false
 	QuestNudge.focus.clear()
 	QuestNudge.people = {}
+	QuestNudge.look_at([])
 	_kept = {}
 
 

@@ -11,6 +11,9 @@
 	"added": "2026-12-22",
 	"order": 50,
 	"jump": {
+		"see": [
+			{"at": "BG.c", "say": "Walk to the bandstand: the scene starts there."}
+		],
 		"chapter": "wk_festival",
 		"flags": {
 			"lm_welcomed": true,

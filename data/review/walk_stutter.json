@@ -9,6 +9,11 @@
 	"added": "2026-12-22",
 	"order": 5,
 	"jump": {
+		"see": [
+			{"at": "OC.e1", "say": "Run out through the gate."},
+			{"at": "OC.i1", "say": "Keep running, turning the camera."},
+			{"at": "BG.c", "say": "Run on through the meadows to Bandstand Green."}
+		],
 		"chapter": "wk_arrive",
 		"flags": {
 			"lm_welcomed": true,
