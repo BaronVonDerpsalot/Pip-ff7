@@ -3549,6 +3549,24 @@
 						2.26
 					],
 					"yaw": 77.38
+				},
+				{
+					"t": "wisp",
+					"at": [
+						3.6,
+						0.23
+					],
+					"story": "bluebell_wisp_1",
+					"when": "ch:wk_tutorial + !ch:wk_festival"
+				},
+				{
+					"t": "wisp",
+					"at": [
+						3.6,
+						0.23
+					],
+					"story": "bluebell_wisp_1",
+					"when": "ch:wk_murk_done"
 				}
 			]
 		},
@@ -3640,6 +3658,24 @@
 					"h": 1.0,
 					"block": 0.5,
 					"story": "post_runner_2"
+				},
+				{
+					"t": "wisp",
+					"at": [
+						0.34,
+						-2.98
+					],
+					"story": "bluebell_wisp_2",
+					"when": "ch:wk_tutorial + !ch:wk_festival"
+				},
+				{
+					"t": "wisp",
+					"at": [
+						0.34,
+						-2.98
+					],
+					"story": "bluebell_wisp_2",
+					"when": "ch:wk_murk_done"
 				}
 			]
 		},
@@ -4331,6 +4367,52 @@
 					"h": 0.8,
 					"block": 0.4,
 					"story": "ottoline_crumb"
+				},
+				{
+					"t": "wisp",
+					"at": [
+						-0.96,
+						-10.96
+					],
+					"story": "bluebell_wisp_3",
+					"when": "ch:wk_tutorial + !ch:wk_festival"
+				},
+				{
+					"t": "wisp",
+					"at": [
+						-0.96,
+						-10.96
+					],
+					"story": "bluebell_wisp_3",
+					"when": "ch:wk_murk_done"
+				},
+				{
+					"t": "glade",
+					"at": [
+						3.34,
+						3.72
+					],
+					"r": 5.5,
+					"size": [
+						8,
+						8
+					],
+					"story": "bluebell_woman",
+					"when": "ch:wk_tutorial + !ch:wk_festival"
+				},
+				{
+					"t": "glade",
+					"at": [
+						3.34,
+						3.72
+					],
+					"r": 5.5,
+					"size": [
+						8,
+						8
+					],
+					"story": "bluebell_woman",
+					"when": "ch:wk_murk_done"
 				}
 			]
 		},

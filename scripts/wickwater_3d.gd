@@ -1146,7 +1146,8 @@ func _people_probe() -> void:
 				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3",
 				"post_runner_1", "post_runner_2", "post_runner_3",
 				"mr_teeterlow", "bunting_1", "bunting_2", "bunting_3", "bunting_4", "bunting_5", "bunting_6",
-				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter"]:
+				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter",
+				"bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman"]:
 			continue  # the quests below talk to these, in order
 		var ok: bool = await _go_to_npc(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
@@ -1241,6 +1242,28 @@ func _people_probe() -> void:
 	_check(QuestLog.is_done("lost_tadpoles") and int(GameState.get_flag("tadpoles_found", 0)) == 3, "tadpoles: the quest and the count survive save and load")
 	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the badge survives save and load")
 	_check(Story3D.pick_talk(_story.npc_def("her_moistness_bulratha"))[0].begins_with("wk_bulratha_after"), "tadpoles: after loading, Bulratha has her after line")
+	# 3b2. the light in the bluebells (THE-245): three lights lead to a glade; the woman scene always gives the pressed bluebell
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_tutorial")
+	Inventory.ensure_started()
+	var blue_steps := ["bluebell_woman", "bluebell_wisp_1", "bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman", "bluebell_woman"]
+	for i in blue_steps.size():
+		var blue_id: String = blue_steps[i]
+		var blue_ok: bool = await _go_to_npc(blue_id, where.get(blue_id, ""))
+		_check(blue_ok, "bluebells: reached %s's talking spot (step %d)" % [blue_id, i])
+		_check(await _talk_through(blue_id), "bluebells: step %d, %s" % [i, blue_id])
+		if i == 0:
+			# the glade is open to walk into, and the woman scene played at once: the keepsake is already safe
+			_check(GameState.item_count("pressed_bluebell") == 1, "bluebells: the woman scene gives the pressed bluebell even before the lights")
+	_check(QuestLog.is_done("bluebells"), "bluebells: every step done, the quest is done")
+	_check(GameState.item_count("pressed_bluebell") == 1, "bluebells: the pressed bluebell arrived exactly once (talking again gave no second)")
+	var blue_saved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(GameState.item_count("pressed_bluebell") == 0, "bluebells: reset clears the bluebell")
+	GameState.from_dict(blue_saved)
+	_check(GameState.item_count("pressed_bluebell") == 1 and QuestLog.is_done("bluebells"), "bluebells: the bluebell and the quest survive save and load")
 	# 3c. Owl's letter: chase the post-runner through three squares; each later tag waits for the one before (chunk 2 of the story run)
 	GameState.reset()
 	QuestLog.refresh(true)

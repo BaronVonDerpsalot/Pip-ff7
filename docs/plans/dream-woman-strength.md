@@ -9,7 +9,7 @@ of the repo, see "Privacy" below.)
 Builds on, and must not contradict:
 - `docs/DECISIONS.md` 2026-12-12 "Her thread through Pip 2": three visions (`ow_a1`, `ow_b2`, `hub_4_alone_and_losing`),
   four keepsakes, Firefly's "Who's her?" question. Source: `docs/story/returns/story-return-ho-20261208-1352-d3bcf0-her-thread.json`.
-- The woman makes **no sound**: no voice, laugh or hum. Her moments are told in narration and pictures.
+- ~~The woman makes no sound.~~ Changed 2026-12-22 (DECISIONS): she has an ethereal babble voice (preverb, echo, shimmer; tools/voice/). Still no real words, still never named.
 - Visions never steer. Pip chooses first, then she answers (`visions_confirm_they_never_steer`).
 - Nobody in the lands knows her. She has no name in the story. Pip's own name for her is "sky pilot" (DECISIONS 2026-12-16).
 - `lines/story.txt` (chapter order), `docs/plans/voice-sheet.md`, `docs/plans/story-plants-payoffs.md`.
