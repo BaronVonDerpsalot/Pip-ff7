@@ -2658,6 +2658,13 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			_blockers.append({"c": p, "hx": w / 2.0 + 0.4, "hz": w / 2.0 + 0.4, "yaw": yaw})
 		"prop":
 			_prop_word(String(it["word"]), p, c, yaw, seed_)
+		"wisp":
+			# A drifting light with a tall soft beam, the way into the bluebell quest (THE-245). Placeholder look.
+			_wisp(pos)
+			_blockers.append({"c": p, "r": 0.5})
+		"glade":
+			# The bluebell glade (THE-245): cheap batched bluebells, a ring of trees and the woman in the light.
+			_glade(pos, p, float(it.get("r", 7.0)), seed_)
 		"bin":
 			# a rubbish bin Pip can search once with Talk (BinSearch; the id comes from where it stands)
 			_piece(FW + "furniture/trashcan.glb", pos, yaw, 0.0, 1.0, Color.WHITE, 0.03)
@@ -2666,6 +2673,150 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 	if it.has("story"):
 		_story_spot(String(it["story"]), it, p, c)
 	_dressing_count += 1
+
+
+## THE-245: the light that starts and leads the bluebell quest. A glowing orb that bobs, under a faint tall beam (like the
+## door beams) so the way in is easy to see from across a square. One orb, one beam: no lights, nothing costly.
+func _wisp(pos: Vector3) -> void:
+	var orb := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.28
+	sm.height = 0.56
+	sm.radial_segments = 12
+	sm.rings = 6
+	orb.mesh = sm
+	var om := StandardMaterial3D.new()
+	om.albedo_color = Color("fff4c2")
+	om.emission_enabled = true
+	om.emission = Color("ffe9a0")
+	om.emission_energy_multiplier = 3.0
+	om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	orb.material_override = om
+	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	orb.position = pos + Vector3(0, 1.4, 0)
+	add_child(orb)
+	var beam := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.12
+	cm.bottom_radius = 0.5
+	cm.height = 16.0
+	cm.radial_segments = 10
+	beam.mesh = cm
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(1.0, 0.93, 0.6, 0.16)
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam.material_override = bm
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = pos + Vector3(0, 8.0, 0)
+	add_child(beam)
+	var tw := create_tween().set_loops()
+	tw.tween_property(orb, "position:y", pos.y + 1.7, 1.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(orb, "position:y", pos.y + 1.2, 1.6).set_trans(Tween.TRANS_SINE)
+
+
+## THE-245: a small field of bluebells ringed by trees, with a soft glowing figure sitting in the middle. The flowers are
+## two MultiMeshes (stems and bells), one draw call each, so the glade costs next to nothing (THE-227). The figure is
+## shapes plus a glow sprite and never shows a face. Pip can't get close: a blocker keeps him a few steps away.
+func _glade(pos: Vector3, p: Vector2, r: float, seed_: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var count := 260
+	var stems := MultiMesh.new()
+	stems.transform_format = MultiMesh.TRANSFORM_3D
+	var sc := CylinderMesh.new()
+	sc.top_radius = 0.008
+	sc.bottom_radius = 0.012
+	sc.height = 0.34
+	sc.radial_segments = 4
+	stems.mesh = sc
+	stems.instance_count = count
+	var bells := MultiMesh.new()
+	bells.transform_format = MultiMesh.TRANSFORM_3D
+	var bs := SphereMesh.new()
+	bs.radius = 0.055
+	bs.height = 0.13
+	bs.radial_segments = 6
+	bs.rings = 3
+	bells.mesh = bs
+	bells.instance_count = count
+	for i in count:
+		var a := rng.randf() * TAU
+		var d := sqrt(rng.randf()) * r
+		var x := pos.x + cos(a) * d
+		var z := pos.z + sin(a) * d
+		var lean := rng.randf_range(-0.2, 0.2)
+		var b := Basis(Vector3.FORWARD, lean).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3))
+		stems.set_instance_transform(i, Transform3D(b, Vector3(x, 0.17, z)))
+		bells.set_instance_transform(i, Transform3D(b, Vector3(x + lean * 0.3, 0.36, z)))
+	var stem_mat := StandardMaterial3D.new()
+	stem_mat.albedo_color = Color("4f8a3f")
+	var bell_mat := StandardMaterial3D.new()
+	bell_mat.albedo_color = Color("5a6be0")
+	bell_mat.emission_enabled = true
+	bell_mat.emission = Color("4b5cd0")
+	bell_mat.emission_energy_multiplier = 0.35
+	for pair in [[stems, stem_mat], [bells, bell_mat]]:
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = pair[0]
+		mmi.material_override = pair[1]
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 70.0
+		add_child(mmi)
+	for k in 7:  # a few trees round the edge, a gap left on the way in
+		var ang := deg_to_rad(40.0 + k * 45.0)
+		var tp := Vector2(p.x + cos(ang) * (r + 2.5), p.y + sin(ang) * (r + 2.5))
+		_piece(FW + "town/tree-high-round.glb", Vector3(tp.x, 0, tp.y), rng.randf() * 360.0, 0.0, 7.0 + rng.randf() * 2.0, Color.WHITE, 0.025)
+		_blockers.append({"c": tp, "r": 1.2})
+	# the woman: a seated shape (body, head) in unshaded pale light, inside a big soft glow sprite. No face, no detail.
+	var lit := StandardMaterial3D.new()
+	lit.albedo_color = Color("fff7e0")
+	lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var body := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.32
+	cap.height = 0.95
+	body.mesh = cap
+	body.material_override = lit
+	body.position = pos + Vector3(0, 0.55, 0)
+	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(body)
+	var head := MeshInstance3D.new()
+	var hm := SphereMesh.new()
+	hm.radius = 0.17
+	hm.height = 0.34
+	head.mesh = hm
+	head.material_override = lit
+	head.position = pos + Vector3(0, 1.2, 0)
+	head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(head)
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 0.97, 0.85, 0.95))
+	grad.set_color(1, Color(1.0, 0.97, 0.85, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 128
+	gt.height = 128
+	var glow_mat := StandardMaterial3D.new()
+	glow_mat.albedo_texture = gt
+	glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	glow_mat.no_depth_test = true
+	var glow := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(3.6, 3.6)
+	glow.mesh = qm
+	glow.material_override = glow_mat
+	glow.position = pos + Vector3(0, 0.95, 0)
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(glow)
+	_blockers.append({"c": p, "r": 3.2})
 
 
 ## Any placement with a "story" key (a villager, a sign, a stone to read) becomes a story NPC: Talk beside it plays its

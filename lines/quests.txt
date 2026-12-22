@@ -167,3 +167,14 @@ starts: ch:wk_road
 about: The lamps are lit on the far road. It goes to Tidesend first, and after that it's downhill all the way to the Lowmere, where Owl says something has settled. Pip has friends to call on now.
 step go | flag:tidesend_reached | Take the far road out of Reed Row, towards Tidesend.
 done: Wickwater is behind them, and still in tune.
+
+== bluebells
+title: The light in the bluebells
+kind: side
+chapter: wk_tutorial
+area: Bandstand Green
+starts: flag:bluebell_wisp_1_found
+about: A small light drifted out of nowhere and wants Pip to follow. It only comes out by day.
+step follow | flag:bluebell_found:3 | Follow the drifting lights east, past the Barrow Shed and the Race Bend.
+step glade | flag:bluebell_woman_seen | Go into the bluebells.
+done: Pip has a pressed bluebell in his bundle. He will keep it.

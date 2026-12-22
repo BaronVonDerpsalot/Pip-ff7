@@ -463,3 +463,38 @@ finish: 205,-10,6
 win: wk_barrow_win res://lines/wickwater.txt
 lose: wk_barrow_lose res://lines/wickwater.txt
 on_set: barrow_raced | pebbles:40
+
+# THE-245: the light in the bluebells. Three drifting lights lead to a glade; the third talk opens the way. The woman scene
+# sets bluebell_woman_seen and gives the pressed bluebell with the same flag, so it can't be skipped, lost on a reload or missed.
+== npc bluebell_wisp_1
+square: Bandstand Green, Barrow Shed
+name: A drifting light
+talk: wk_bluebell_wisp_1 res://lines/wickwater.txt
+again: wk_bluebell_wisp_again res://lines/wickwater.txt
+sets: bluebell_wisp_1_found
+on_set: bluebell_wisp_1_found | count:bluebell_found
+
+== npc bluebell_wisp_2
+square: Bandstand Green, Race Bend
+name: A drifting light
+talk: wk_bluebell_wisp_2 res://lines/wickwater.txt
+again: wk_bluebell_wisp_again res://lines/wickwater.txt
+sets: bluebell_wisp_2_found
+on_set: bluebell_wisp_2_found | count:bluebell_found
+
+== npc bluebell_wisp_3
+square: Bandstand Green, Picnic Bank
+name: A drifting light
+talk: wk_bluebell_wisp_3 res://lines/wickwater.txt
+again: wk_bluebell_wisp_again res://lines/wickwater.txt
+sets: bluebell_wisp_3_found
+on_set: bluebell_wisp_3_found | count:bluebell_found
+
+== npc bluebell_woman
+square: Bandstand Green, Picnic Bank
+name: A woman in the light
+sound: res://assets/audio/woman/woman_1.ogg | res://assets/audio/woman/woman_2.ogg | res://assets/audio/woman/woman_3.ogg
+case: flag:bluebell_woman_seen | wk_bluebell_woman_again res://lines/wickwater.txt
+talk: wk_bluebell_woman res://lines/wickwater.txt
+sets: bluebell_woman_seen
+on_set: bluebell_woman_seen | item:pressed_bluebell
