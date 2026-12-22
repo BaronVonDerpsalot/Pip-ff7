@@ -1,0 +1,22 @@
+{
+	"title": "The letter chase, now down one road",
+	"look": [
+		"Talk to the post-runner on the Bandstand Green, then follow her twice more, down to Reed Row.",
+		"Does she run off nicely, and is it still a chase now it's this short?"
+	],
+	"pr": 458,
+	"card": "THE-236",
+	"added": "2026-12-22",
+	"order": 41,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			246,
+			-56
+		]
+	}
+}
