@@ -128,6 +128,13 @@ def file_check(have):
                 path = shape.format(name)
                 if (ROOT / path).is_file() and path not in have:
                     problems.append(f"{path} ({key} in {src.name})")
+        # A district can also place a model by its path under assets/creatures.
+        for name in sorted(set(re.findall(r'"path": "([\w/-]+\.glb)"', text))):
+            path = f"assets/creatures/{name}"
+            if (ROOT / path).is_file():
+                n += 1
+                if path not in have:
+                    problems.append(f"{path} (path in {src.name})")
     print(f"files: {len(have)} in the build, {len(seen)} followed, {n} creatures, props and rooms named by the data")
     return problems
 
