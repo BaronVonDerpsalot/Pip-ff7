@@ -3,9 +3,10 @@
 // every way to run, jump and fart from the start. Walkers are left out: they can always be stomped or farted at.
 //   g++ -O2 -o /tmp/check_levels tools/platformer/check_levels.cpp
 //   python3 tools/platformer/check_levels.py            (feeds it every level and prints the result)
-// stdin: "width height", the rows top first, then checkpoints "x y" until the end.
-// stdout: "goal 1|0", "nofart 1|0", "far X" (furthest column reached), "stuck x y" for each standing cell he can
-// reach but can't finish from, "path x y" for each standing cell on the way he took,
+// stdin: "width height", the rows top first, the secret ("x y", -1 -1 for none), then checkpoints "x y" until the end.
+// stdout: "secret 1|0" (he can get to it and still finish), "goal 1|0", "nofart 1|0", "far X" (furthest column reached), "stuck x y" for each standing cell he can
+// reach but can't finish from, "stand x y" for each he can finish from,
+// "path x y" for each standing cell on the way he took,
 // and "keys dir act" for what he pressed, 4 ticks each (act: 0 nothing, 1 jump held, 2 fart).
 #include <cmath>
 #include <cstdint>
@@ -22,7 +23,7 @@ const double HALF_W = .32, BODY_H = 1.5, RUN = 7.5, GA = 60, GD = 70, AA = 38, A
 const double GRAV = 38, FALL = 1.35, CUT = 2.6, TERM = 24, KILL = -4, DT = 1.0 / 60;
 const int TICKS = 4;  // how long he keeps to one choice
 
-int W, H;
+int W, H, SX, SY;
 vector<string> rows;
 char at(int x, int y) { return x < 0 || x >= W ? '#' : y < 0 || y >= H ? '.' : rows[H - 1 - y][x]; }
 bool solid(int x, int y) { return at(x, y) == '#'; }
@@ -78,7 +79,7 @@ uint64_t key(const S &s) {
 	return x | y << 14 | vx << 26 | vy << 31 | uint64_t(s.ground) << 37 | uint64_t(s.air) << 38;
 }
 
-struct Result { bool won = false; int far = 0; set<pair<int, int>> stuck; vector<pair<int, int>> path, keys; };
+struct Result { bool won = false, secret = false; int far = 0; set<pair<int, int>> stuck, stand; vector<pair<int, int>> path, keys; };
 
 // `quick` stops at the first way through, and doesn't look for places to get stuck.
 Result search(S start, bool farts, bool quick) {
@@ -121,7 +122,10 @@ Result search(S start, bool farts, bool quick) {
 		for (int b : back[i]) if (!good[b]) { good[b] = 1; todo.push_back(b); }
 	}
 	set<pair<int, int>> fine;
+	for (size_t i = 0; i < q.size(); i++)  // the ice cream's box, as _touch_things has it
+		if (good[i] && fabs(q[i].x - SX - .5) < .6 && q[i].y < SY + .8 && q[i].y + BODY_H > SY) out.secret = true;
 	for (size_t i = 0; i < q.size(); i++) if (q[i].ground && good[i]) fine.insert({int(floor(q[i].x)), int(lround(q[i].y))});
+	out.stand = fine;
 	for (size_t i = 0; i < q.size(); i++) {
 		pair<int, int> c{int(floor(q[i].x)), int(lround(q[i].y))};
 		if (q[i].ground && !good[i] && !fine.count(c)) out.stuck.insert(c);
@@ -133,11 +137,13 @@ int main() {
 	cin >> W >> H;
 	rows.resize(H);
 	for (auto &r : rows) cin >> r;
+	cin >> SX >> SY;
 	S start{.5, 1, 0, 0, false, true, false};
 	for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (at(x, y) == 'S') { start.x = x + .5; start.y = y; }
 	Result r = search(start, true, false);
-	printf("goal %d\nnofart %d\nfar %d\n", r.won, search(start, false, true).won, r.far);
+	printf("secret %d\ngoal %d\nnofart %d\nfar %d\n", r.secret, r.won, search(start, false, true).won, r.far);
 	for (auto &c : r.stuck) printf("stuck %d %d\n", c.first, c.second);
+	for (auto &c : r.stand) printf("stand %d %d\n", c.first, c.second);
 	pair<int, int> last{-1, -1};
 	for (auto &c : r.path) if (c != last) { printf("path %d %d\n", c.first, c.second); last = c; }
 	for (auto &c : r.keys) printf("keys %d %d\n", c.first, c.second);
