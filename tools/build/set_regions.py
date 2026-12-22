@@ -39,7 +39,7 @@ KEEP_ART = [
 ]
 # The battles aren't in the Christmas game, and neither are these foes, trial looks and unused creatures.
 DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", "general_dark", "grunt_green",
-                  "grunt_pale", "grunt_purple", "murk_blob", "murk_brute", "murk_wraith",
+                  "grunt_pale", "grunt_purple", "murk_brute", "murk_wraith",
                   "murk_wraith_choir", "squirrel_cel_a", "the_clog",
                   "warden_club", "warden_whip", "warrior_shroom", "warrior_shroom_cel"]
 DROP_PROPS = ["acorn_trinket", "clipboard", "club", "cold_store_key", "factory_lever",
