@@ -96,6 +96,18 @@
     "villager": {
       "rate": 1.0,
       "mood": "neutral"
+    },
+    "fenwick": {
+      "rate": 1.0,
+      "mood": "neutral"
+    },
+    "barnaby": {
+      "rate": 1.0,
+      "mood": "neutral"
+    },
+    "tuppence": {
+      "rate": 1.0,
+      "mood": "neutral"
     }
   },
   "_aliases_how": "Speaker names that borrow a voice above (scripts/babble.gd voice_of).",
