@@ -28,6 +28,10 @@ const UNLOAD_DIST := 145.0
 var load_dist := LOAD_DIST
 var unload_dist := UNLOAD_DIST
 const SLICE_MS := 3.5
+## Building time a frame: SLICE_MS while playing, longer while the screen is covered (FirstSight).
+var slice_ms := SLICE_MS
+## Where squares load round, when that isn't Pip (FirstSight's flight over the roofs); INF is Pip.
+var stream_at := Vector2.INF
 ## Far tier (the frame rate fix): buildings and landmarks always draw to the streaming radius, so none pops in; only
 ## ink lines (FAR_INK_M) stop drawing with distance, and on the Low and Medium graphics tiers small things under
 ## SMALL_M do too (Quality.prop_distance). `--no-fartier` keeps all.
@@ -222,6 +226,7 @@ func _ready() -> void:
 	_apply_light(_light_name)
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
+	FirstSight.begin(self, back.is_empty())
 	_run_flags(args)
 
 
@@ -1369,24 +1374,22 @@ var _stream_last := Vector2(INF, INF)
 func _update_stream(force := false) -> void:
 	if stream_frozen:
 		return
-	var pp := Vector2(_pip.position.x, _pip.position.z)
+	var pp := Vector2(_pip.position.x, _pip.position.z) if stream_at == Vector2.INF else stream_at
 	# Load and unload only change when Pip has moved: standing still, or between steps, this did 2 ms of work for nothing (21 Dec)
 	if not force and _queue.is_empty() and pp.distance_to(_stream_last) < 2.0:
 		return
 	_stream_last = pp
-	var sm := Quality.stream_mul()
 	for def in _defs():
 		var id: String = def["id"]
 		var d := _def_dist(def, pp)
 		var ch: Dictionary = _chunks.get(id, {})
 		var st: String = ch.get("state", "none")
-		# meadow cells (trees, rocks) are cheap and only matter near Pip: they load closer than houses do
-		var kmul := 0.5 if def["kind"] == "meadow" else 1.0
-		if st == "none" and d < load_dist * sm * kmul:
+		var load_r := stream_radius(def)
+		if st == "none" and d < load_r:
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > unload_dist * sm * kmul:
+		elif (st == "ready") and d > load_r * unload_dist / load_dist:
 			_unload(id)
 	if _queue.size() > 1:
 		var dist := {}
@@ -1395,6 +1398,12 @@ func _update_stream(force := false) -> void:
 		_queue.sort_custom(func(a: String, b: String) -> bool: return dist[a] < dist[b])
 	if not _building and not _queue.is_empty():
 		_build_next.call_deferred()
+
+
+## How near a chunk must be to load, in metres. Meadow cells (trees, rocks) are cheap and only matter near Pip: they load
+## closer than houses do.
+func stream_radius(def: Dictionary) -> float:
+	return load_dist * Quality.stream_mul() * (0.5 if def["kind"] == "meadow" else 1.0)
 
 
 ## The graphics tier can change while playing (debug menu): dress the built chunks for the new prop distance.
@@ -1523,7 +1532,7 @@ func _build_next() -> void:
 		_steps_done += 1
 		var now := Time.get_ticks_usec()
 		var sl := (now - slice_start) / 1000.0
-		if sl > SLICE_MS:
+		if sl > slice_ms:
 			_fx_max_slice_ms = maxf(_fx_max_slice_ms, sl)
 			await get_tree().process_frame
 			if not is_inside_tree():
@@ -3720,7 +3729,7 @@ func _update_hud() -> void:
 	var sn := _story_npc_near()
 	if sn != "" and not _story.busy:
 		near = "%s  (Talk)" % _story.npc_def(sn).get("name", sn)
-	_hint_label.text = near
+	_hint_label.text = near if not _story.busy else ""
 	_hint_label.visible = _shot_dir == ""
 
 
