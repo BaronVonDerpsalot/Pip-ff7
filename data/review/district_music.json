@@ -9,6 +9,10 @@
 	"added": "2026-12-22",
 	"order": 60,
 	"jump": {
+		"see": [
+			{"at": "OC.c", "say": "Walk to the Organ Courtyard and listen for the change.", "near": 14},
+			{"at": "RR.c", "say": "Now on to Reed Row, for another change."}
+		],
 		"chapter": "wk_arrive",
 		"flags": {
 			"lm_welcomed": true,

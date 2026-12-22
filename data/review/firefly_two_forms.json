@@ -10,6 +10,9 @@
 	"added": "2026-12-22",
 	"order": 22,
 	"jump": {
+		"see": [
+			{"at": [-44, -76], "say": "Walk to the Lullaby tiptoe spot: Firefly waits there.", "near": 4}
+		],
 		"at": [
 			-44,
 			-52
