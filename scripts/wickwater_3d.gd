@@ -1250,17 +1250,16 @@ func _people_probe() -> void:
 	Inventory.ensure_started()
 	var ppebbles0 := GameState.pebbles
 	var csteps := [
-		["post_runner_3", "the last tag before the first: she has no time", "wk_runner_not_yet", ""],
-		["post_runner_2", "the second before the first: no time either", "wk_runner_not_yet", ""],
 		["post_runner_1", "first tag, on the Bandstand Green", "wk_runner_dash1", "runner_1_tagged"],
-		["post_runner_1", "the first again: she's still too busy", "wk_runner_again1", ""],
-		["post_runner_3", "the last before the second: still no time", "wk_runner_not_yet", ""],
-		["post_runner_2", "second tag, in Reed Row", "wk_runner_dash2", "runner_2_tagged"],
-		["post_runner_3", "cornered by the stone: the letter is read", "wk_runner_caught", "runner_caught"],
+		["post_runner_2", "second tag, at Race Bend", "wk_runner_dash2", "runner_2_tagged"],
+		["post_runner_3", "cornered in Washing Lane: the letter is read", "wk_runner_caught", "runner_caught"],
 		["post_runner_3", "the letter's done: her after line", "wk_runner_after", ""],
 	]
 	for i in csteps.size():
 		var cid: String = csteps[i][0]
+		var only: Array = ["post_runner_1", "post_runner_2", "post_runner_3", "post_runner_3"]
+		for r: String in only:
+			_check(NpcTurns.is_here(_story.npc_def(r)) == (r == only[i]), "letter: %s is %s" % [r, "on her turn" if r == only[i] else "away"])
 		var okc: bool = await _go_to_npc(cid, where.get(cid, ""))
 		_check(okc and _free(Vector2(_pip.position.x, _pip.position.z)), "letter: reached %s's talking spot" % cid)
 		var cspec := Story3D.pick_talk(_story.npc_def(cid))
@@ -1268,11 +1267,11 @@ func _people_probe() -> void:
 		_check(await _talk_through(cid), "letter: %s" % csteps[i][1])
 		if csteps[i][3] != "":
 			_check(GameState.get_flag(csteps[i][3]) == true, "letter: flag %s set" % csteps[i][3])
-		if i == 2:
+		if i == 0:
 			_check(QuestLog.is_active("owls_letter"), "letter: the quest is live, with its first step done")
 			_check(not GameState.get_flag("runner_2_tagged") and not GameState.get_flag("runner_caught"), "letter: early tags set nothing")
-		if i == 5:
-			_check(QuestLog.is_step_done("owls_letter", "reeds") and not QuestLog.is_done("owls_letter"), "letter: two tags in, not done")
+		if i == 1:
+			_check(QuestLog.is_step_done("owls_letter", "bend") and not QuestLog.is_done("owls_letter"), "letter: two tags in, not done")
 	_check(QuestLog.is_done("owls_letter"), "letter: every step done, the quest is done")
 	_check(GameState.item_count("owls_letter") == 1 and GameState.pebbles == ppebbles0 + 20, "letter: the keepsake and pebbles arrived once")
 	var lsaved := GameState.to_dict()
@@ -1642,7 +1641,18 @@ func _chain_probe() -> void:
 	await _play_trigger(Vector2(4, 8))
 	await _expect_link("wk_arrive", "owls_letter")
 	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_not_now")
+	await _go_to_npc("post_runner_1", where.get("post_runner_1", "A"))
+	await get_tree().create_timer(0.5).timeout   # Pip walks up to her in play; here he lands beside her
 	await _chain_talk("post_runner_1", where, "wk_runner_dash1")
+	var runner: Node3D = null
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == "post_runner_1":
+			runner = n["node"]
+	var ran_from := runner.position
+	await get_tree().create_timer(2.0).timeout
+	_check(runner.visible and runner.position.distance_to(ran_from) > 8.0, "the post-runner runs off when she is done (%.0f m in 2 s)" % runner.position.distance_to(ran_from))
+	await get_tree().create_timer(NpcTurns.RUN_TIME).timeout
+	_check(not runner.visible and _story_npc_near() != "post_runner_1", "and is gone, with nobody left to talk to")
 	await _chain_talk("post_runner_2", where, "wk_runner_dash2")
 	await _chain_talk("post_runner_3", where, "wk_runner_caught")
 	_check(QuestLog.is_done("owls_letter"), "the letter is read, postscript and all")
@@ -1794,6 +1804,12 @@ func _guide_probe() -> void:
 	for d: Dictionary in _map_hud.data.districts:
 		GameState.flags[WorldMapData.seen_flag(String(d["short"]))] = true
 	await _guide_look("b_arrival", Vector2(-20, 184), "market_stallholders", "step")
+	StorySpine.jump("wk_arrive")
+	_skip_story_triggers()
+	GameState.set_flag("runner_1_tagged")
+	await _guide_look("c_runner_2", await _guide_spot("post_runner_2", 6.0), "post_runner_2", "step")
+	GameState.set_flag("runner_2_tagged")
+	await _guide_look("d_runner_3", await _guide_spot("post_runner_3", 6.0), "post_runner_3", "step")
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit(0 if _fails.is_empty() else 1)
 
