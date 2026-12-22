@@ -10,6 +10,7 @@
 	"order": 52,
 	"jump": {
 		"chapter": "wk_murk",
+		"quest": "murk_push",
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true

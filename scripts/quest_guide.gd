@@ -167,6 +167,8 @@ func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 		var reach := RANGE_MAIN if m["quest"] == quest else RANGE_SIDE
 		if d > reach:
 			continue
+		if m.has("hunt"):
+			continue   # Pip has to find it himself: the trail goes as far as its square, and there is no mark over it
 		var it := m.duplicate()
 		it["d"] = d
 		it["reach"] = reach
@@ -188,7 +190,7 @@ func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 			_marks[i].set_instance_shader_parameter("kind", KINDS[_shown[i]["kind"]])
 			_marks[i].set_instance_shader_parameter("world_size", 1.25 if main else 0.85)
 	_set_strip(String(now["log"]) if not goal.is_empty() else "", top)
-	_trail = PackedVector2Array() if goal.is_empty() else _data.route(here, goal["pos"])
+	_trail = PackedVector2Array() if goal.is_empty() or _hunting() else _data.route(here, goal["pos"])
 	return _trail
 
 
@@ -209,8 +211,16 @@ func _set_strip(text: String, top: float) -> void:
 		_strip_where.text = ""
 		return
 	var place := _data.place_name_at(goal["pos"])
+	if _hunting():
+		_strip_where.text = "%s, somewhere close" % place
+		return
 	var far := int(round(float(goal["d"]) / 5.0)) * 5
 	_strip_where.text = "%s%s" % [place + ", " if place != "" else "", "here" if far < 10 else "%d m" % far]
+
+
+## Pip is in the square the hidden thing is in, or just outside it: the rest is up to him.
+func _hunting() -> bool:
+	return goal.has("hunt") and float(goal["d"]) < float(goal["hunt"])
 
 
 func _busy() -> bool:
@@ -235,7 +245,10 @@ func _process(_delta: float) -> void:
 		var it: Dictionary = _shown[i]
 		var at: Vector2 = it["pos"]
 		var entry: Dictionary = it["entry"]
-		if not entry.is_empty():
+		if it.has("moving"):
+			var now_at := (_host.get("_map_hud") as WorldMapHud).turns.on_the_way(String(it["target"]))
+			at = now_at if now_at != Vector2.INF else at
+		elif not entry.is_empty():
 			at = Vector2(entry["pos"].x, entry["pos"].z)   # they stroll, so follow them
 		var lift := float(it["h"]) + HEAD_LIFT if float(it["h"]) > 0.0 else PLACE_LIFT
 		var foot := Vector3(at.x, float(_host.call("_ground_y", at.x, at.y)), at.y)

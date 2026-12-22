@@ -2719,7 +2719,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"creature":
 			var tex: Texture2D = load(C + String(it["skin"])) as Texture2D if it.has("skin") else null
 			var h := float(it.get("h", 1.2))
-			var body := _creature(_place_path(it), pos, yaw, h, tex, Color.WHITE, float(it.get("line", 0.02)))
+			var body := _creature(_place_path(it), pos, yaw, h, tex, _place_tint(it), float(it.get("line", 0.02)))
 			var blk := {}
 			if float(it.get("block", 0.6)) > 0.0:
 				blk = {"c": p, "r": float(it.get("block", 0.6))}
@@ -2953,8 +2953,14 @@ func _glade(pos_flat: Vector3, p: Vector2, r: float, seed_: int) -> void:
 	_blockers.append({"c": p, "r": 3.2})
 
 
+## A creature placement's `tint`: [r, g, b] times its own colours; over 1 brightens a dark one.
+func _place_tint(it: Dictionary) -> Color:
+	var t: Array = it.get("tint", [1.0, 1.0, 1.0])
+	return Color(float(t[0]), float(t[1]), float(t[2]))
+
+
 ## Any placement with a "story" key (a villager, a sign, a stone to read) becomes a story NPC: Talk beside it plays its
-## entry in lines/story_3d.txt (Story3D). Pip stands on the side facing the square's centre to talk.
+## entry in lines/story_3d.txt (Story3D). Pip stands on the side facing the square's centre to talk, or at `stand` from it.
 func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
 	var reach := 1.5
 	if it.has("size"):
@@ -2962,6 +2968,8 @@ func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
 		reach = maxf(float(size[0]), float(size[1])) * 0.5 + 1.0
 	var to_c := (c - p).normalized() if c.distance_to(p) > 0.1 else Vector2(0, 1)
 	var stand := p + to_c * reach
+	if it.has("stand"):   # tucked in somewhere: the hand file says which side is open
+		stand = p + Vector2(float(it["stand"][0]), float(it["stand"][1]))
 	var entry := {"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
 			"stand": Vector3(stand.x, 0, stand.y), "reach": reach}
 	if _kit_node != null:

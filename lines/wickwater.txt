@@ -512,8 +512,8 @@ Bulratha: You. Small person. Have you seen three tadpoles? About so big. Royal b
 Pip [happy]: No! Have you lost them?
 Bulratha: They are not lost. They are missing, which is a constitutional crisis. The difference is that I'm furious.
 Bulratha: Three heirs. Heirs to absolutely nothing, I grant you. But it's MY nothing, and they're next in line for it.
-Bulratha: They went into the reeds this morning, and the festival's tonight.
-Bulratha: Listen, when you're in there. If the music gets louder, you're close. The little dears hum.
+Bulratha: They went off to hide this morning, and the festival's tonight. Try behind the hedges, and in among the trees.
+Bulratha: And listen. The little dears hum, so if the humming gets louder, you're close. Find them, and they'll follow you home.
 
 == wk_bulratha_not_now
 # THE-213: before the story reaches her (chapter wk_tutorial), she has nothing for Pip yet (brainstorm wording)
@@ -537,13 +537,23 @@ Bulratha: A badge, and fifty pebbles from the royal nothing. Spend them wisely. 
 Bulratha: The heirs are in the bath, plotting. You are Honorary Frog. Do try to look the part.
 
 == wk_tadpole_found
-(A tadpole the size of a thumb, humming, wedged in the reeds.)
-Tadpole: Hmmm-hm-hmmm. Oh. Are you the rescue?
-Pip [happy]: I'm the rescue. Your Damp Highness, your mum's cross.
-Tadpole: Tell her I'm coming. Slowly. With dignity.
+# LPR-05: each one says it will come along, because now it does (scripts/quest_followers.gd)
+(Behind the hedge, a small tadpole is sitting very still and humming very loudly.)
+Tadpole: Hmmm-hm-hmmm. Oh. You found me. I was hiding extremely well.
+Pip [happy]: You were! It was only the humming. Your mum wants you back.
+Tadpole: Is she cross? ...You go first. I'll bounce along behind.
 
-== wk_tadpole_again
-Tadpole: Hmmm-hm. I said I'm coming. Dignity takes time.
+== wk_tadpole_found_2
+(A tadpole is sitting between two hedges, holding its breath and trying to look leafy.)
+Tadpole: Hmmm. You can't see me. I'm a hedge.
+Pip [surprised]: I nearly couldn't! You're a very good hedge.
+Tadpole: Thank you. I've been practising. Are we going home? I'll bounce, you walk.
+
+== wk_tadpole_found_3
+(Right at the back of the trees, a tadpole hums to itself. It looks as if it has been here for some time.)
+Tadpole: Hm-hmmm. Is it still hide and seek? Nobody came.
+Pip [happy]: I came! You won! You're the best at it!
+Tadpole: I WON. Wait until I tell Mum. Go on, then. I'm right behind you.
 
 == wk_toad_hello
 # lines/playthrough.txt ph_toad_who_wont, with the speakers' short names
@@ -573,7 +583,7 @@ Pip [happy]: Hoiiiiiii! You're the letter lady! You chased me!
 Squirrel: Not chased. Pursued. Politely. Then you ran.
 Pip [surprised]: Firefly SHOUTED!
 Squirrel: Peach, I've a satchel, six lands and a bad hip. Can't stop. Catch me down the road!
-(She's gone before the last word. A tail, a flash, a very small cloud of dust.)
+(She's off down the road before the last word, tail up, in a very small cloud of dust.)
 Firefly: Now she runs. Funny, that.
 
 == wk_runner_dash2

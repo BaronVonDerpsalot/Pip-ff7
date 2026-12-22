@@ -1,15 +1,17 @@
 {
 	"title": "Side quest: the light in the bluebells",
 	"look": [
-		"Talk to the drifting light, then follow it past the Race Bend into the bluebells.",
-		"Do the lights, the glade and her voice feel special? The figure is a placeholder."
+		"Follow the gold mark to the drifting light, then follow the lights past the Race Bend into the bluebells.",
+		"Do the marks take you the whole way now? Do the lights, the glade and her voice feel special? The figure is a placeholder."
 	],
-	"pr": 438,
+	"pr": 478,
+	"rev": 2,
 	"card": "THE-245",
 	"added": "2026-12-22",
 	"order": 43,
 	"jump": {
 		"chapter": "wk_tutorial",
+		"quest": "bluebells",
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true

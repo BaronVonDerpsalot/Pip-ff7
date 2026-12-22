@@ -33,3 +33,5 @@ While a scene or the race has the music, `DistrictMusic.held` is true. `drop_mus
 - (2026-12-21) A parade can't be timed against lines, because people read at their own pace. Put it where the shot needs it with `march to <metres>` under the cut.
 - (2026-12-21) Headless and still runs go faster than the music plays, so the beat clock ignores the music there (`free_beat`). A film with `--write-movie` keeps both together.
 - (2026-12-21) A named flier that hangs near Pip gets flown through by the camera on its way home. `uncast` it before `camera follow`.
+- 2026-12-22: a scene that hides or changes things all over the village must keep checking for late ones: squares go on building for
+  seconds after a jump. The festival's lights "never went out" because the late ones came on by themselves (`_late_lamps`, `cinema3d.gd`).

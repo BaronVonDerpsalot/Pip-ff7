@@ -34,10 +34,41 @@ giver: Bulratha
 where: Reed Row
 log.start: Find Bulratha in Reed Row. She sounds cross about something.
 firefly.start: There's a very loud frog in Reed Row, Pip. I think she has a problem. A damp one.
-log.find: Find the three tadpoles in the reeds. Listen for the humming.
-firefly.find: Can you hear the humming? It's the tadpoles. Follow it into the reeds.
+log.find: Find the three tadpoles hiding round Reed Row, behind hedges and off in the trees. Listen for the humming.
+firefly.find: Can you hear the humming? That's a tadpole. Look behind things.
 log.return: Take the tadpoles back to Bulratha, on her doorstep in Reed Row.
 firefly.return: That's all three! Bulratha will be dying to know. Back to her doorstep.
+
+== bluebells
+giver: the drifting light
+where: Bandstand Green
+log.start: A small light is drifting about by the Barrow Shed, on Bandstand Green.
+firefly.start: That light by the Barrow Shed isn't one of ours. I think it wants you, Pip.
+log.follow: Follow the drifting lights, past the Barrow Shed and the Race Bend.
+firefly.follow: It's waiting for you to catch up. Go on.
+log.glade: Go into the bluebells, on the Picnic Bank.
+firefly.glade: The bluebells, Pip. I'll be right here.
+
+== taste_for_ripe
+giver: the berry seller
+where: the Market Square
+log.start: The berry seller in the Market Square needs somebody to taste something.
+firefly.start: The berry seller wants a taster. That's you, Pip. It isn't me.
+firefly.taste: The berry seller's waiting for your face. Market Square.
+
+== not_a_towel
+giver: the cloth seller
+where: the Market Square
+log.start: The cloth seller in the Market Square has a quiet favour to ask.
+firefly.start: The cloth seller keeps looking at you, then looking away. I think it's a favour.
+firefly.deliver: Mistle's by the lamp post in the Dumpling Quarter. She'll be pleased. She'll look worried, but she'll be pleased.
+firefly.tell: Back to the cloth seller, Pip. They'll want to know if it worked.
+
+== barrow_race
+giver: the marshal
+where: Barrow Start, on Bandstand Green
+log.start: The marshal at Barrow Start, on Bandstand Green, is looking for a racer.
+firefly.start: There's a race on, at Barrow Start. I'll hold on tight.
 
 == teeterlow_bunting
 giver: Mr Teeterlow

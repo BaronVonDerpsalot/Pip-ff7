@@ -229,54 +229,26 @@
 		"Steam Baths:c1": {"place": [{"t": "kit", "creature": "frog", "skin": "croaksworth", "hue": 0.0, "h": 1.0, "at": [3.0, -2.0], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_1"}]},
 		"Steam Baths:c2": {"place": [{"t": "kit", "creature": "squirrel", "skin": "twitch", "hue": 0.18, "h": 1.0, "at": [-2.5, 2.0], "yaw": 90, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_2"}]},
 		"Reed Row:c1": {
+			"_note": "The tadpole hides behind the tree line, off the square: a hedge between it and the square, open on the far side",
 			"place": [
-				{
-					"t": "creature",
-					"path": "frog/frog_live.glb",
-					"skin": "frog/skins/spawnbury.png",
-					"at": [
-						3.0,
-						0.0
-					],
-					"yaw": 200,
-					"h": 0.5,
-					"block": 0.3,
-					"story": "tadpole_1"
-				}
+				{"t": "creature", "path": "tadpole/tadpole_live.glb", "tint": [3.4, 3.2, 2.6], "at": [-13.04, 3.49], "stand": [-1.35, 0.36], "yaw": 285, "h": 0.75, "block": 0.3, "wander": 0.1, "story": "tadpole_1"},
+				{"t": "prop", "word": "bush", "at": [-11.78, 3.16], "yaw": 285}
 			]
 		},
 		"Reed Row:c2": {
+			"_note": "The tadpole hides behind the tree line, off the square: a hedge between it and the square, open on the far side",
 			"place": [
-				{
-					"t": "creature",
-					"path": "frog/frog_live.glb",
-					"skin": "frog/skins/spawnbury.png",
-					"at": [
-						-2.0,
-						1.0
-					],
-					"yaw": 90,
-					"h": 0.5,
-					"block": 0.3,
-					"story": "tadpole_2"
-				}
+				{"t": "creature", "path": "tadpole/tadpole_live.glb", "tint": [3.4, 3.2, 2.6], "at": [-16.44, 1.44], "stand": [-1.39, 0.12], "yaw": 275, "h": 0.75, "block": 0.3, "wander": 0.1, "story": "tadpole_2"},
+				{"t": "prop", "word": "bush", "at": [-15.19, 0.83], "yaw": 275},
+				{"t": "prop", "word": "bush", "at": [-16.67, -0.05], "yaw": 5}
 			]
 		},
 		"Reed Row:c3": {
+			"_note": "The tadpole hides behind the tree line, off the square: a hedge between it and the square, open on the far side",
 			"place": [
-				{
-					"t": "creature",
-					"path": "frog/frog_live.glb",
-					"skin": "frog/skins/spawnbury.png",
-					"at": [
-						-1.5,
-						1.5
-					],
-					"yaw": -45,
-					"h": 0.5,
-					"block": 0.3,
-					"story": "tadpole_3"
-				}
+				{"t": "creature", "path": "tadpole/tadpole_live.glb", "tint": [3.4, 3.2, 2.6], "at": [20.19, -3.56], "stand": [1.38, -0.24], "yaw": 100, "h": 0.75, "block": 0.3, "wander": 0.1, "story": "tadpole_3"},
+				{"t": "prop", "word": "bush", "at": [18.84, -3.73], "yaw": 100},
+				{"t": "prop", "word": "bush", "at": [20.35, -2.07], "yaw": 190}
 			]
 		},
 		"Reed Row:a1": {

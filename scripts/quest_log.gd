@@ -207,6 +207,15 @@ static func complete(id: String) -> void:
 	refresh()
 
 
+## Puts a quest down as finished without telling anyone: no toast, no reward (the review list, setting up a later chapter).
+static func settle(id: String) -> void:
+	var steps := {}
+	for step: Dictionary in quest(id).get("steps", []):
+		steps[step["id"]] = true
+	_state[id] = {"status": Status.DONE, "steps": steps, "order": _next_order}
+	_next_order += 1
+
+
 ## Looks again at every quest's checks: starts quests whose `starts` passes, ticks steps whose check passes,
 ## finishes quests with every step done. GameState calls it whenever the run changes, so callers rarely need
 ## to. `quiet` sends only `changed` (used after a load, so nothing toasts).

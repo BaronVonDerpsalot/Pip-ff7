@@ -1,15 +1,17 @@
 {
 	"title": "Quest marks, now on every quest",
 	"look": [
-		"Follow the gold mark, the strip under the minimap and the dotted trail (tadpoles, in Reed Row).",
-		"Could you find everything without being told? Are doors and games quiet enough now?"
+		"Find Bulratha's three tadpoles. The trail only takes you to the right spot now: they hide behind hedges and off in the trees.",
+		"Are they hard enough to find, or too hard? Do they bounce along nicely behind Pip on the way back to Bulratha?"
 	],
-	"pr": 447,
+	"pr": 478,
+	"rev": 2,
 	"card": "THE-236",
 	"added": "2026-12-22",
 	"order": 40,
 	"jump": {
 		"chapter": "wk_tutorial",
+		"quest": "lost_tadpoles",
 		"flags": {
 			"lm_welcomed": true,
 			"firefly_joined": true,

@@ -139,6 +139,12 @@ view). Beside the target the bottom of the screen names it with the Talk button.
 - **Somebody who is only there on their turn** (the post-runner, in one of three places) gets `here: <checks>` in their `== npc`
   block, and `runs_to: <npc id>` to dash off along the streets when it ends (`scripts/npc_turns.gd`). A placement's `when` can't do
   this: it is read once, when the square is built.
+  The runner goes the whole way in sight, 8 to 17 m ahead of Pip, and whoever stands at `runs_to` only appears once she's there.
+- **Something found that tags along** (Bulratha's tadpoles): `follows: <checks>` in its `== npc` block, with `here:` to take it out of
+  its hiding place, a `sets` flag and `home: <npc id>` for who it hops to at the end (`scripts/quest_followers.gd`).
+- **Something properly hidden**: target `hunt:<id>` instead of `item:<id>` in `wickwater_map.json`. The marks and trail lead to its
+  square and stop there. Place it off the square in the hand file, with `stand` [x, z] (from the thing) for the side Pip talks from.
+- 2026-12-22: a quest with no `from:` and no targets in `wickwater_map.json` gets no marks at all (the bluebells had neither). Give both.
 - **Keep one quest's stops down one road.** A stop across the region costs the player a minute or more of running each way: before
   placing one, look at what comes next in `lines/story.txt` and put it on the way there.
 - **Distinct from the rest:** doors (violet, a short faint beam) and minigame hosts (a small orange ring) are kept quiet, and the marks float, have ink
