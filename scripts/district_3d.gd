@@ -141,7 +141,11 @@ var _steps_done := 0
 var _preload_paths: Array[String] = []
 var _preloaded := false
 var _cam_yaw := 0.0
-var _cam_pitch := deg_to_rad(18.0)  # low enough for sky, roofs and where the road goes; at 30 the frame was all paving
+## How far the camera looks down to start with: low enough for sky, roofs and where the road goes (at 30 the frame was all
+## paving). That is about twice the draw calls, so the lower picture settings keep the old angle.
+const PITCH := 18.0
+const PITCH_SLOW := 30.0
+var _cam_pitch := deg_to_rad(PITCH)
 var _cam_dist := 17.0
 var _cam_pitch_eff := deg_to_rad(30.0)
 var _cam_focus := Vector3.INF
@@ -246,6 +250,8 @@ func _ready() -> void:
 	_update_stream(true)
 	FirstSight.begin(self, back.is_empty())
 	_firefly = FireflyCompanion.attach(self)
+	if Quality.current() <= Quality.Tier.MEDIUM:
+		_cam_pitch = deg_to_rad(PITCH_SLOW)
 	_run_flags(args)
 
 

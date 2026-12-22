@@ -10,7 +10,7 @@ const GAP := Vector2(26.0, 42.0)  ## and between one and the next
 const PLACE_WAIT := 8.0    ## a chat about the square he is in only waits this long after the last one
 const QUIET := 1.2         ## nobody else has spoken for this long
 const HEARD := "chat_"     ## the flag for a chat he has heard is this and its id
-const TINT := {"Pip": Color("fff6d8"), "Firefly": Color("ffc983")}
+const TINT := {"Pip": Color("fff6d8"), "Firefly": Color("ffdf9e")}
 
 static var _chats: Array[Dictionary] = []
 
@@ -78,7 +78,7 @@ func setup(host: Node3D, her: Node3D) -> void:
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
-	_label.outline_size = 12
+	_label.outline_size = 18
 	_label.outline_modulate = Color("2a1a10")
 	_label.top_level = true
 	_label.visible = false
