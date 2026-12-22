@@ -38,5 +38,6 @@ func test_place_spots() -> void:
 			continue
 		var script: String = MinigameSpots.minigames()[spot["minigame"]].get("script", "")
 		check(ResourceLoader.exists(script), "spot %s plays in the place but its game has no script" % spot["id"])
-		check(spot.get("lake", "") in lake_ids, "spot %s names an unknown lake" % spot["id"])
+		check(spot.has("stage") or spot.has("lake"), "spot %s has neither a stage nor a lake" % spot["id"])
+		check(not spot.has("lake") or spot["lake"] in lake_ids, "spot %s names an unknown lake" % spot["id"])
 		check(spot.get("square", "") in square_ids, "spot %s names an unknown square" % spot["id"])

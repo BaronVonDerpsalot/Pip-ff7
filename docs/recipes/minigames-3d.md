@@ -13,9 +13,17 @@ Plan: `docs/plans/minigames-3d.md`. First game on it: stone skimming (THE-231). 
 - The arena scene is still what the debug menu and the old painted jetty screen open.
 - Not built: the world bubble (nothing outside the view is frozen while playing), and the frame rate is unmeasured on the PC.
 
+## A game on a stage in the village (2026-12-22, the five music games)
+A spot with `"stage": {"at": [x, z], "yaw": deg}` plays on that patch of a square instead of a lake's edge; at yaw 0 the camera looks north. Optional: `clear` (metres round it where villagers, their shadows and words are out of sight, default 16), `light` (a name in `LIGHTS`, put back afterwards) and `"strings": false` (takes down the bunting that would cross the camera). Afterwards Pip is back beside the host.
+- Base classes: `StageGame3D` (Pip, cards, HUD, sounds, bursts, shockwaves, shake) > `NodOff3D` (Keep the Band Awake, The Frog Choir) and `RhythmStage3D` (Dance-off, Lullaby Tiptoe). The frog duet is a plain `StageGame3D`. Stage space: +z toward the camera, metres.
+- `brings_pip()` true means the game walks (or hops) Pip to his place itself, for a stage in water.
+- `camera_mark()` is asked every frame, so a game may pan and shake.
+- Village probe with pictures: `xvfb-run -a godot --path . --resolution 960x540 res://scenes/wickwater_3d.tscn -- --stage-games --game=dance_off --shot=<dir>` (about 2 min a game; without `--game` all five). Arena pictures: `scratch/stage_games/shot.tscn`. How hard a nod-off game is: `scratch/stage_games/sim.tscn`, which plays whole sets by hand as five kinds of player.
+- Gotcha: `Input.action_press` makes no event, so a game that listens in `_unhandled_input` never hears it. A probe must send `Input.parse_input_event`.
+
 ## Skimming's polish (THE-232)
 - Sounds are one-shot players on the Effects bus (`assets/audio/skim/`); each skip is pitched a step higher and quieter with distance.
-- The jetty at a lake spot is `SkimJetty`, built by `wickwater_3d.gd` for every `host: place` spot. Scenery only.
+- The jetty at a lake spot is `SkimJetty`, built by `wickwater_3d.gd` for every `host: place` spot without a `stage`. Scenery only.
 - The best score is the save flag `skim_best`.
 - Rings are drawn by the water shaders (`lake_water.gdshader`, `stone_skim_lake.gdshader`), broad enough to read at 20 m.
 

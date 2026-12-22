@@ -153,6 +153,7 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 	mmi.multimesh = mm
 	mmi.material_override = _bulb_mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.add_to_group(&"strings")
 	root.add_child(mmi)
 	var wm := MeshInstance3D.new()
 	wm.mesh = wire.commit()
@@ -162,6 +163,7 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 	wmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	wm.material_override = wmat
 	wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wm.add_to_group(&"strings")
 	root.add_child(wm)
 	_strings.append({"node": root, "bulbs": bulbs, "ci": ci, "lights": lights, "pools": pool_nodes})
 	_show(_strings[-1])
