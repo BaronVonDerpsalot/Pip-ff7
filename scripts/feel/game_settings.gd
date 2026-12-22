@@ -44,6 +44,7 @@ static var volume_master := 1.0
 static var volume_music := 1.0
 static var volume_effects := 1.0
 static var full_screen := false  # computers only; off keeps the window it opens in
+static var easy_minigames := false  # gentler numbers in every minigame and set piece (MinigameAssist)
 
 static var _loaded := false
 
@@ -62,6 +63,7 @@ static func value(setting: String) -> Variant:
 		"volume_music": return volume_music
 		"volume_effects": return volume_effects
 		"full_screen": return full_screen
+		"easy_minigames": return easy_minigames
 	push_warning("GameSettings: no setting %s" % setting)
 	return null
 
@@ -79,6 +81,7 @@ static func set_value(setting: String, to: Variant) -> void:
 		"volume_music": volume_music = to
 		"volume_effects": volume_effects = to
 		"full_screen": full_screen = to
+		"easy_minigames": easy_minigames = to
 		_: push_warning("GameSettings: no setting %s" % setting)
 
 
@@ -102,6 +105,7 @@ static func ensure() -> void:
 		volume_music = clampf(cfg.get_value("audio", "music", volume_music), 0.0, 1.0)
 		volume_effects = clampf(cfg.get_value("audio", "effects", volume_effects), 0.0, 1.0)
 		full_screen = cfg.get_value("display", "full_screen", full_screen)
+		easy_minigames = cfg.get_value("access", "easy_minigames", easy_minigames)
 		if cfg.has_section("controls"):
 			for action: String in cfg.get_section_keys("controls"):
 				_apply_binding_list(StringName(action), cfg.get_value("controls", action, []))
@@ -122,6 +126,7 @@ static func save() -> void:
 	cfg.set_value("audio", "music", volume_music)
 	cfg.set_value("audio", "effects", volume_effects)
 	cfg.set_value("display", "full_screen", full_screen)
+	cfg.set_value("access", "easy_minigames", easy_minigames)
 	for entry: Array in REMAPPABLE:
 		var action: StringName = entry[0]
 		if InputMap.has_action(action) and _differs_from_project(action):
@@ -139,6 +144,7 @@ static func reset_all() -> void:
 	hit_stop = true
 	juicy_moves = true
 	reduce_flashing = false
+	easy_minigames = false
 	volume_master = 1.0
 	volume_music = 1.0
 	volume_effects = 1.0

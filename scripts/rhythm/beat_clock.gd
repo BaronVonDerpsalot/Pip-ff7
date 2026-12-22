@@ -23,6 +23,8 @@ const CONFIG := "user://rhythm.cfg"
 ## Hit windows, in seconds either side of the beat (the card's "roughly ±100 ms good, ±50 ms perfect").
 const PERFECT := 0.05
 const GOOD := 0.1
+## How much wider both windows are in easy mode.
+const EASY_WINDOW := 1.8
 
 @export var bpm := 100.0
 @export var stream: AudioStream
@@ -193,13 +195,22 @@ func beat_now() -> float:
 	return time_now() / seconds_per_beat()
 
 
+static func window_scale() -> float:
+	return EASY_WINDOW if MinigameAssist.easy() else 1.0
+
+
+## Seconds either side of a beat that still count.
+static func good_window() -> float:
+	return GOOD * window_scale()
+
+
 ## How close a press now is to `target_beat`: "perfect", "good" or "miss", plus the error in seconds
 ## (negative = early). Callers decide which note a press belongs to.
 func judge(target_beat: float) -> Array:
 	var err := (beat_now() - target_beat) * seconds_per_beat()
-	if absf(err) <= PERFECT:
+	if absf(err) <= PERFECT * window_scale():
 		return ["perfect", err]
-	if absf(err) <= GOOD:
+	if absf(err) <= good_window():
 		return ["good", err]
 	return ["miss", err]
 

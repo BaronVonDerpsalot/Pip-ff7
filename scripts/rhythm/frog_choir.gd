@@ -124,7 +124,7 @@ func _process(delta: float) -> void:
 	clock.player.volume_db = lerpf(clock.player.volume_db, -26.0 if b < _stare_until else clock.volume_db, minf(1.0, delta * 10.0))
 	if _over:
 		return
-	var late := BeatClock.GOOD / clock.seconds_per_beat()
+	var late := BeatClock.good_window() / clock.seconds_per_beat()
 	for c: Array in _cues:
 		if c[2] == "" and b > c[0] + late:
 			c[2] = "miss"
@@ -154,7 +154,7 @@ func _cue(section: int) -> void:
 	# The cue nearest now, if there's one close enough to have meant.
 	var near: Array = []
 	for c: Array in _cues:
-		if c[2] == "" and absf(c[0] - b) * clock.seconds_per_beat() <= BeatClock.GOOD * 1.8:
+		if c[2] == "" and absf(c[0] - b) * clock.seconds_per_beat() <= BeatClock.good_window() * 1.8:
 			if near.is_empty() or absf(c[0] - b) < absf(near[0] - b):
 				near = c
 	if near.is_empty() or near[1] != section:
