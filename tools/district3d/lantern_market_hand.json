@@ -25,6 +25,7 @@
 			"quest_stalls": {"0": "Lantern Maker's stall"},
 			"covers": ["a1", "a2", "f1", "f2"],
 			"place": [
+				{"t": "creature", "path": "bat/bat_live.glb", "at": [8.0, 5.0], "yaw": -120, "h": 0.8, "block": 0.4, "story": "vesper_wick"},
 				{"t": "bin", "at": [12.4, 8.4], "yaw": 124},
 				{"t": "bin", "at": [-14.8, -2.6], "yaw": -80},
 				{"t": "bin", "at": [-12.4, -8.4], "yaw": -56},
@@ -64,6 +65,7 @@
 			"crowd": ["crowd_h1_bench_grumblers", "bark_sign_painter", "bark_lane_dusk_squirrel", "crowd_h1_sweethearts"],
 			"covers": ["g1"],
 			"place": [
+				{"t": "creature", "path": "goat/goat_live.glb", "at": [-7.0, 5.0], "yaw": 60, "h": 1.25, "block": 0.5, "story": "gideon_tread"},
 				{"t": "bin", "at": [12.0, 0.0], "yaw": 90},
 				{"t": "bin", "at": [-4.9, 11.0], "yaw": -156},
 				{"t": "bin", "at": [-12.0, 0.0], "yaw": -90},

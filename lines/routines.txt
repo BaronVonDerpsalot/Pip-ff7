@@ -349,3 +349,30 @@ walk_to near
 wait 50-70
 stroll_home
 wait 15-25
+
+# Lantern Market: named villagers (THE-244, brainstorm)
+== routine vesper_wicks
+square: B
+who: npc vesper_wick
+home: rim
+delay: 0-6
+steps:
+leave_house
+walk_to near
+wait 30-45
+walk_to roam
+wait 12-20
+stroll_home
+wait 20-30
+
+== routine gideon_steps
+square: E
+who: npc gideon_tread
+home: rim
+delay: 2-8
+steps:
+leave_house
+walk_to near
+wait 40-55
+stroll_home
+wait 15-25

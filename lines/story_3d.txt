@@ -531,3 +531,17 @@ name: Ottoline Crumb
 talk: wk_ottoline_hello res://lines/wickwater.txt
 again: wk_ottoline_again res://lines/wickwater.txt
 sets: ottoline_met
+
+== npc vesper_wick
+square: Lantern Market, Lantern Row
+name: Vesper Wick
+talk: wk_vesper_hello res://lines/wickwater.txt
+again: wk_vesper_again res://lines/wickwater.txt
+sets: vesper_met
+
+== npc gideon_tread
+square: Lantern Market, Stair Alley
+name: Gideon Tread
+talk: wk_gideon_hello res://lines/wickwater.txt
+again: wk_gideon_again res://lines/wickwater.txt
+sets: gideon_met

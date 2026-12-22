@@ -749,3 +749,20 @@ Ottoline: I've reached the crust. Don't rush the crust.
 
 == wk_ottoline_again
 Ottoline: Cucumber. I'll be at this a while. The bank is very comfortable, and nobody here is in a hurry except you.
+
+# Lantern Market: two named villagers (brainstorm wording, not quest givers; THE-244)
+== wk_vesper_hello
+Vesper: Careful, dear. I'm trimming the wicks. Upside down. It's how I think best.
+Pip [happy]: I can't see any lanterns!
+Vesper: That's because I'm very good at it. You only notice the ones I miss.
+
+== wk_vesper_again
+Vesper: One wick for dusk, one for midnight, one for the lamp that sulks. Never mix them up. The sulky one knows.
+
+== wk_gideon_hello
+Gideon: Forty steps up. Forty down. I count them every day, in case one has moved.
+Pip [surprised]: Can steps move?
+Gideon: These can. It's the bottom one. It's got ideas.
+
+== wk_gideon_again
+Gideon: Forty again. The bottom one behaved today. I'm not saying that's good. I'm saying I noticed.

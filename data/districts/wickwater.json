@@ -256,6 +256,18 @@
 			],
 			"place": [
 				{
+					"t": "creature",
+					"path": "bat/bat_live.glb",
+					"at": [
+						8.0,
+						5.0
+					],
+					"yaw": -120,
+					"h": 0.8,
+					"block": 0.4,
+					"story": "vesper_wick"
+				},
+				{
 					"t": "bin",
 					"at": [
 						12.4,
@@ -566,6 +578,18 @@
 				"Lantern Market:g1"
 			],
 			"place": [
+				{
+					"t": "creature",
+					"path": "goat/goat_live.glb",
+					"at": [
+						-7.0,
+						5.0
+					],
+					"yaw": 60,
+					"h": 1.25,
+					"block": 0.5,
+					"story": "gideon_tread"
+				},
 				{
 					"t": "bin",
 					"at": [
