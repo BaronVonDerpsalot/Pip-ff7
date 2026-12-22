@@ -45,7 +45,10 @@ const BARKS_PATH := "res://data/lantern_market/barks.json"
 const H := "res://assets/houses/wickwater/"
 const TT := "res://assets/town3d/"
 const FW := "res://assets/fancy_world/"
-const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb"]
+const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb", H + "hut.glb", H + "lily.glb", H + "toad.glb", H + "shed.glb"]
+## One big building per plaza, set in the first free slot of its ring of houses, its front toward the middle: [model, width in metres].
+var landmark_at := {}   # square id -> where its landmark stands (for the house-shots probe)
+const LANDMARKS := {"CH.c": [H + "hall.glb", 17.0], "SB.c": [H + "bath.glb", 15.0], "BG.c": [H + "bandstand.glb", 14.0]}
 ## Free CC0 props (Poly Haven), only placed when `cc0_props` is on (flag `--cc0`, or the scene lantern_market_3d_cc0.tscn). THE-198.
 const PH := "res://assets/props_cc0/polyhaven/"
 const SKINS := ["bulratha", "croaksworth", "spawnbury", "toad_grump"]
@@ -1418,6 +1421,8 @@ func _preload_models() -> void:
 	var paths: Array[String] = []
 	for p in HOUSES:
 		paths.append(p)
+	for lm: Array in LANDMARKS.values():
+		paths.append(lm[0])
 	for p in [T + "stall-red.glb", T + "lantern.glb", T + "tree.glb", T + "tree-high-round.glb", T + "tree-crooked.glb", T + "fence.glb", T + "hedge.glb", T + "stairs-stone.glb",
 			C + "frog/frog_live.glb", C + "squirrel_cel/squirrel_cel_live.glb", C + "goose/goose_live.glb", C + "ox/ox_live.glb", C + "wheelbarrow/wheelbarrow_live.glb",
 			C + "props/apple_basket.glb", C + "props/fruit_stack.glb", C + "props/ice_cream_tub.glb", C + "props/hand_cart.glb"]:
@@ -1736,6 +1741,7 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var ring_r := r + 5.5
 		var arc := 9.5 if ring != "trees" else 6.5
 		var n := maxi(int(TAU * ring_r / arc), 5)
+		var landmark_set := false
 		for i in n:
 			var a := TAU * i / n + rng.randf_range(-0.04, 0.04)
 			var blocked := false
@@ -1764,7 +1770,12 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 				continue
 			var path: String = _pick_house(rng.randi())
 			var w := rng.randf_range(6.6, 8.6)
-			var kit := free_houses and _is_free_id(id)
+			if ring == "houses" and LANDMARKS.has(id) and not landmark_set:
+				landmark_set = true
+				path = LANDMARKS[id][0]
+				w = float(LANDMARKS[id][1])
+				landmark_at[id] = p
+			var kit := free_houses and _is_free_id(id) and not LANDMARKS.has(id)
 			steps.append(func() -> void: _house_glb(path, p, c, w, kit, id))
 		# lamps on a ring just inside the houses
 		if sq.get("lamps", true):
@@ -2399,7 +2410,9 @@ func _undercroft(p: Vector2, yaw: float, width: float, lift: float) -> void:
 const FOOTING := 0.94    # how much of the house's width has to have ground under it
 ## Each model's outline at the ground, as shares of its width (across, deep), a little generous.
 const FOOT := {
-	H + "single.glb": Vector2(0.88, 0.74), H + "shop.glb": Vector2(0.90, 0.98), H + "inn.glb": Vector2(0.94, 1.02), STILT: Vector2(0.64, 0.74),
+	H + "single.glb": Vector2(0.88, 0.74), H + "shop.glb": Vector2(0.90, 0.98), H + "inn.glb": Vector2(0.94, 1.02), STILT: Vector2(0.64, 0.74), H + "hut.glb": Vector2(0.92, 0.92),
+	H + "lily.glb": Vector2(0.9, 0.9), H + "toad.glb": Vector2(0.9, 0.8), H + "shed.glb": Vector2(0.9, 0.8),
+	H + "hall.glb": Vector2(0.9, 0.8), H + "bath.glb": Vector2(0.8, 0.8), H + "bandstand.glb": Vector2(0.9, 0.9),
 	TT + "house_a.glb": Vector2(0.92, 0.88), TT + "house_b.glb": Vector2(0.76, 0.88), TT + "shop.glb": Vector2(1.0, 0.80),
 }
 const DUG_IN := 0.9      # metres the uphill side may sink into a bank before the house is lifted
