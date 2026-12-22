@@ -1,0 +1,45 @@
+# The ending (scenes/ending.tscn, scripts/ending.gd): what plays after Wickwater's finale. Wording is a first draft for
+# the user to change. The credits themselves are lines/credits.txt, and the dedication is set on the scene.
+# A line in (brackets) or with no speaker is narration. Speaker lines work as everywhere else: Pip [happy]: ...
+
+# Over the village at dusk, one line at a time.
+== evening
+That night, Wickwater kept time until long past bedtime.
+The lamps stayed lit. The Organ snored in tune. The toad went home at nine, and was back by ten.
+Back at the Mouldworks, humming had got Pip a clonk on the head.
+Here, they had saved him a seat.
+
+# At the top of the far road. The lamps catch, one after another, between the first line and the second.
+== road
+Firefly: That's a long way down, Pip.
+Pip [happy]: It's all right! They left the lights ON!
+
+# Once Pip is well on his way: the first line is the big one, in the sky.
+== to_be_continued
+To be continued
+Pip says he can smell Tidesend from here. Firefly says that isn't Tidesend.
+
+# The album beside the credits. One photo a line, in the order they land:
+#   who is in it (a portrait in assets/portraits/, or several with commas) | where (assets/ending/photo_<where>.jpg) |
+#   the name under it | the caption | needs: a quest check, or several joined with + (docs/recipes/quests.md).
+# A photo whose check hasn't passed is left out, so the album only shows what this player did. "parp" as an extra
+# field at the end lets one off as the photo lands.
+== album
+fennick | band | Fennick Glissade | Reached hour two. Has started on hour three. The band have hidden his pencil.
+bulratha | reeds | Her Moistness Bulratha | Has all three tadpoles back. Counts them hourly. Would not call it worrying. | flag:tadpoles_returned
+tadpole | jetty | One of the tadpoles | Still humming. They have learned a second note. Nobody is happy about it. | flag:tadpoles_returned
+teeterlow | hall | Mr Teeterlow | Put the bunting up without looking. It is upside down. Nobody is going to tell him. | flag:bunting_returned
+pellicott | kitchen | Treasurer Pellicott | Sent Pip a bill for one scoop. Then sent another, saying never mind.
+nutley | hall | Chairsquirrel Nutley | Opened the festival with a few short words. He is still opening it.
+twitch | games | Secretary Twitch | Is writing down everything the Chair says. Has asked for more paper, and for help.
+squirrel | gate | The post-runner | Said she would never stop for anybody. Stopped for dumplings.
+frog | band | A festival visitor | Woke up in the middle of a dance. Would like to thank whoever that smell was.
+mistle | games | Mistle | Hasn't flickered once all night. Keeps checking. That's what makes her flicker.
+toad | reeds | The toad who won't | Did it once. Did not enjoy it. Has been heard practising.
+firefly_happy | road | Firefly | Glowed all night long. Didn't ask anybody.
+pip_happy | square | Pip | Was given one scoop, counted. Shared it. Nobody can work out how to count that.
+toad, mistle, fennick, firefly_laughing, pip_surprised, pellicott | square | Everybody | Were asked to hold still. One of them couldn't hold it. | | parp
+
+# The very last press, under the dedication.
+== goodbye
+Pip [surprised]: ...Pardon.

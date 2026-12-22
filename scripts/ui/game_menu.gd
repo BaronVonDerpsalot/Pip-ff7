@@ -10,17 +10,20 @@ extends CanvasLayer
 ##   it off, as the fart button does; the rest only work in a fight (combat is parked: Later, Combat);
 ## - Status: Pip's sheet;
 ## - Quests: the quest log (QuestLogPanel);
+## - Map: the full map (WorldMapPanel), dim where there is none (painted screens);
 ## In the 3D world (a scene with `save_spot`) Tab, Esc and the pad's View open it, Start opens the map and Start again
 ## comes here; Save works anywhere there, because no save toad stands in the 3D districts.
 ## - Save: only beside a save point (a node in the group "save_point", the save toad), as in FF7; it opens
 ##   the save slots (SaveMenu). Away from one it says so;
-## - Options: closes this and opens the Options menu (OptionsMenu), which Esc or the pad's View button open too.
+## - Options: the Options menu (OptionsMenu), which Esc or the pad's View button open too; Back comes back here.
+## Directions come through MenuNav (one step a push, repeats while held), MenuPicker shows the picked row,
+## ButtonHints names the buttons and MenuSound makes the noises: the same four in every menu.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Save", "Options"]
-const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.SAVE, Page.OPTIONS]
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Save", "Options"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.MAP, Page.SAVE, Page.OPTIONS]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
 const SAVE_REACH := 260.0
 const SLOTS := 3  # party rows, as in FF7
@@ -32,7 +35,10 @@ var page := Page.PARTY
 
 var _root: Control
 var _pages: Control
-var _hand: UICursor
+var _picker: MenuPicker
+var _nav: MenuNav
+var _hints: ButtonHints
+var _slide: Tween
 var _rows: Array[Control] = []  # what the hand can point at on this page
 var _enabled: Array[bool] = []
 var _sel := 0
@@ -44,6 +50,7 @@ var _busy := false  # the save slots are open over the menu
 func _ready() -> void:
 	layer = 80
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameSettings.ensure()  # volumes, window and remapped controls apply from the first screen on
 	Inventory.ensure_started()
 	_root = Control.new()
 	_root.size = Vector2(1920, 1080)
@@ -58,8 +65,14 @@ func _ready() -> void:
 	_pages.size = _root.size
 	_pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_pages)
-	_hand = UICursor.new()
-	_root.add_child(_hand)
+	_hints = ButtonHints.new()
+	_hints.at_foot()
+	_root.add_child(_hints)
+	_picker = MenuPicker.new()
+	_root.add_child(_picker)
+	_nav = MenuNav.new()
+	_nav.moved.connect(_on_moved)
+	add_child(_nav)
 	visible = false
 
 
@@ -77,6 +90,8 @@ func open(at: Page = Page.PARTY) -> void:
 	Inventory.ensure_started()
 	get_tree().paused = true
 	_command = 0
+	_nav.rest()
+	MenuSound.play(MenuSound.Kind.PICK)
 	_show(at)
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.12)
@@ -87,16 +102,21 @@ func close() -> void:
 		return
 	is_open = false
 	closed_frame = Engine.get_process_frames()
+	_nav.rest()
 	get_tree().paused = false
 	var t := create_tween()
 	t.tween_property(_root, "modulate:a", 0.0, 0.1)
 	t.tween_callback(func() -> void: visible = is_open)
 
 
+func _input(event: InputEvent) -> void:
+	ButtonHints.note(event)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo():
-		return
 	if not is_open:
+		if event.is_echo():
+			return
 		GameSettings.ensure()  # makes the options action; Continue can land in the 3D world with no painted screen first
 		# a painted screen's Pip opens Options on Esc and View; the 3D scenes have no such handler, so they open this
 		var asked := event.is_action_pressed("menu") or (_in_3d() and event.is_action_pressed(GameSettings.OPTIONS_ACTION))
@@ -107,23 +127,33 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _busy:
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
-		_move(1 if event.is_action_pressed("move_down") else -1)
-	elif event.is_action_pressed("talk"):
+	if _nav.feed(event) or event.is_echo():
+		return
+	if MenuNav.is_pick(event):
 		_take()
-	elif event.is_action_pressed("cancel") or event.is_action_pressed("menu"):
-		_back(event.is_action_pressed("menu"))
+	elif event.is_action_pressed("menu"):
+		_back(true)
+	elif MenuNav.is_back(event):
+		_back(false)
 
 
-func _move(step: int) -> void:
-	if _rows.is_empty():
+func _on_moved(dir: Vector2i, repeated: bool) -> void:
+	if is_open and not _busy and dir.y != 0:
+		_move(dir.y, repeated)
+
+
+## A press goes round from the last row to the first; a held direction stops at the end.
+func _move(step: int, repeated := false) -> void:
+	if _rows.size() < 2 or (repeated and (_sel + step < 0 or _sel + step >= _rows.size())):
 		return
 	_sel = wrapi(_sel + step, 0, _rows.size())
+	MenuSound.play(MenuSound.Kind.MOVE)
 	_point()
 	_describe()
 
 
 func _back(close_all: bool) -> void:
+	MenuSound.play(MenuSound.Kind.BACK)
 	if close_all or page == Page.PARTY:
 		close()
 	else:
@@ -134,23 +164,34 @@ func _take() -> void:
 	match page:
 		Page.PARTY:
 			_command = _sel
+			_picked()
 			if COMMAND_PAGES[_sel] == Page.OPTIONS:
-				close()
-				OptionsMenu.open(get_tree())
+				_open_options()
 			elif COMMAND_PAGES[_sel] == Page.SAVE and _near_save_point():
 				_open_slots()
 			elif COMMAND_PAGES[_sel] == Page.QUESTS:
 				_open_quests()
+			elif COMMAND_PAGES[_sel] == Page.MAP:
+				_open_map()
 			else:
 				_show(COMMAND_PAGES[_sel])
 		Page.ITEMS:
 			_use_item()
 		Page.FARTS:
 			_use_fart()
-		Page.STATUS:
-			_show(Page.PARTY)
-		Page.SAVE:
-			_show(Page.PARTY)
+		Page.STATUS, Page.SAVE:
+			_back(false)
+
+
+func _picked() -> void:
+	MenuSound.play(MenuSound.Kind.PICK)
+	_picker.flash()
+
+
+func _refused(why: String) -> void:
+	MenuSound.play(MenuSound.Kind.NO)
+	_picker.refuse()
+	_say(why)
 
 
 # --- Pages -------------------------------------------------------------------------------------------------
@@ -175,8 +216,25 @@ func _show(to: Page) -> void:
 			_build_status()
 		Page.SAVE:
 			_build_save()
-	_point.call_deferred()
+	_name_buttons()
+	_point.call_deferred(true)
 	_describe.call_deferred()
+	_pages.position.x = 26.0
+	if _slide != null:
+		_slide.kill()
+	_slide = create_tween()
+	_slide.tween_property(_pages, "position:x", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _name_buttons() -> void:
+	var back := [ButtonHints.BACK, "Close" if page == Page.PARTY else "Back"]
+	match page:
+		Page.PARTY:
+			_hints.show_hints([[ButtonHints.PICK, "Choose"], back])
+		Page.ITEMS, Page.FARTS:
+			_hints.show_hints([[ButtonHints.PICK, "Use"], back] if not _rows.is_empty() else [back])
+		_:
+			_hints.show_hints([back])
 
 
 func _build_party() -> void:
@@ -196,19 +254,19 @@ func _build_party() -> void:
 	var column := _column(commands, 6)
 	var savable := _near_save_point()
 	for i in COMMANDS.size():
-		var ok := COMMAND_PAGES[i] != Page.SAVE or savable
+		var ok := (COMMAND_PAGES[i] != Page.SAVE or savable) and (COMMAND_PAGES[i] != Page.MAP or _map_hud() != null)
 		var l := UIStyle.label(COMMANDS[i], 46, "text" if ok else "dim")
 		l.custom_minimum_size.x = 200
 		_indent(column, l)
 		_rows.append(l)
-		_enabled.append(true)  # a dim Save still opens, to say why it can't
+		_enabled.append(true)  # a dim Save still opens, to say why it can't; a dim Map only buzzes
 
 	var clock := _window(Rect2(1490, 600, 370, 0))
 	var c := _column(clock, 4)
 	c.add_child(_pair("Time", SaveGame.format_time(GameState.play_seconds()), 310))
 	c.add_child(_pair("Pebbles", str(GameState.pebbles), 310))
 
-	var where := _window(Rect2(1000, 890, 860, 0))
+	var where := _window(Rect2(1000, 880, 860, 0))
 	var place := UIStyle.label(_place_name(), 38)
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	where.add_child(place)
@@ -231,8 +289,8 @@ func _member_row(id: String) -> Control:
 
 func _build_items() -> void:
 	_title_and_info("Items")
-	var list := _window(Rect2(60, 200, 1800, 820))
-	var column := _column(list, 4)
+	var list := _window(Rect2(60, 220, 1800, 715))
+	var column := _column(_scroll(list), 4)
 	var held := Inventory.held_items()
 	if held.is_empty():
 		column.add_child(UIStyle.label("Nothing. Not even lint.", 0, "dim"))
@@ -248,7 +306,7 @@ func _build_items() -> void:
 
 func _build_farts() -> void:
 	_title_and_info("Farts")
-	var list := _window(Rect2(60, 200, 1320, 820))
+	var list := _window(Rect2(60, 220, 1320, 715))
 	var column := _column(list, 4)
 	var level := int(Inventory.member("pip", "level", 1))
 	for id in Inventory.fart_ids():
@@ -261,7 +319,7 @@ func _build_farts() -> void:
 		_rows.append(row)
 		_enabled.append(known)
 		row.set_meta("id", id)
-	var pip := _window(Rect2(1420, 200, 440, 0))
+	var pip := _window(Rect2(1420, 220, 440, 0))
 	var c := _column(pip, 4)
 	c.add_child(UIStyle.label("Pip", 40, "name"))
 	var s: Dictionary = Inventory.stats("pip")
@@ -269,7 +327,7 @@ func _build_farts() -> void:
 
 
 func _build_status() -> void:
-	var sheet := _window(Rect2(60, 60, 1800, 960))
+	var sheet := _window(Rect2(60, 60, 1800, 875))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 60)
 	sheet.add_child(row)
@@ -278,7 +336,7 @@ func _build_status() -> void:
 	left.add_theme_constant_override("separation", 6)
 	row.add_child(left)
 	left.add_child(UIStyle.label(String(Inventory.member("pip", "name", "Pip")), 60, "name"))
-	left.add_child(UIStyle.label(String(Inventory.member("pip", "title", "")), 34, "dim"))
+	left.add_child(UIStyle.label(String(Inventory.member("pip", "title", "")), 36, "dim"))
 	var s: Dictionary = Inventory.stats("pip")
 	left.add_child(_pair("Level", str(Inventory.member("pip", "level", 1)), 520))
 	left.add_child(_gauge("HP", s.hp, int(Inventory.member("pip", "hp_max", 1)), "hp"))
@@ -317,25 +375,26 @@ func _use_item() -> void:
 		return
 	var id := String(_rows[_sel].get_meta("id"))
 	var said := Inventory.use_item(id)
+	if said == "":
+		_refused("Can't use that here." if String(Inventory.item(id, "use", "")) == "" else "Pip's wind is already full.")
+		return
 	var keep := _sel
 	_show(Page.ITEMS)
 	_sel = mini(keep, maxi(0, _rows.size() - 1))
-	_point.call_deferred()
-	if said == "":
-		_say.call_deferred("Can't use that here." if String(Inventory.item(id, "use", "")) == "" else "Pip's wind is already full.")
-	else:
-		_say.call_deferred(said)
+	_point.call_deferred(true)
+	_say.call_deferred(said)
+	_picked()
 
 
 func _use_fart() -> void:
 	if _rows.is_empty():
 		return
 	if not _enabled[_sel]:
-		_say("Pip hasn't learnt that one yet.")
+		_refused("Pip hasn't learnt that one yet.")
 		return
 	var id := String(_rows[_sel].get_meta("id"))
 	if String(Inventory.fart(id, "where", "battle")) != "field":
-		_say("Only in a fight.")
+		_refused("Only in a fight.")
 		return
 	var pip: Node = get_tree().current_scene.get("pip") if _on_a_screen() and not _in_3d() else null
 	close()
@@ -348,38 +407,74 @@ func _use_fart() -> void:
 
 ## The quest log (QuestLogPanel) over the game, with this menu out of the way. Back to the party page after.
 func _open_quests() -> void:
-	_busy = true
-	_root.visible = false
+	_step_aside()
 	await QuestLogPanel.open(get_tree()).closed
-	_busy = false
-	if not is_open:
+	_come_back()
+
+
+## The full map over the game, with this menu out of the way. Back to the party page after.
+func _open_map() -> void:
+	var hud := _map_hud()
+	if hud == null:
+		MenuSound.play(MenuSound.Kind.NO)
+		_picker.refuse()
 		return
+	_step_aside()
+	await hud.open_full().closed
+	_come_back()
+
+
+func _map_hud() -> WorldMapHud:
+	return get_tree().get_first_node_in_group(WorldMapHud.GROUP) as WorldMapHud
+
+
+## The Options menu over the game, with this menu out of the way. Back to the party page after, unless something in
+## it goes elsewhere (the credits, the debug menu), when this closes too.
+func _open_options() -> void:
+	_step_aside()
+	var options := OptionsMenu.open(get_tree())
+	await options.closed
+	if options.went_elsewhere:
+		_busy = false
+		_root.visible = true
+		visible = false
+		close()
+	else:
+		_come_back()
+
+
+func _step_aside() -> void:
+	_busy = true
+	_nav.rest()
+	_root.visible = false
+
+
+func _come_back() -> void:
+	_busy = false
 	_root.visible = true
-	_show(Page.PARTY)
+	if is_open:
+		_nav.rest()
+		_show(Page.PARTY)
 
 
 ## The save slots (SaveMenu, from SaveGame) over the game, with this menu out of the way so the slot's
 ## picture shows the screen rather than the menu. Back to the party page after.
 func _open_slots() -> void:
-	_busy = true
-	_root.visible = false
+	_step_aside()
 	var slots := SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE)
 	await slots.closed
-	_busy = false
-	if not is_open:
-		return
-	_root.visible = true
-	_show(Page.PARTY)
+	_come_back()
 
 
 # --- Helpers ---------------------------------------------------------------------------------------------
 
 func _title_and_info(title: String) -> void:
-	var t := _window(Rect2(60, 60, 330, 110))
+	var t := _window(Rect2(60, 60, 330, 130))
 	t.add_child(UIStyle.label(title, 46, "name"))
-	var info := _window(Rect2(420, 60, 1440, 110))
-	_info = UIStyle.label("")
-	_info.clip_text = true
+	var info := _window(Rect2(420, 60, 1440, 130))
+	_info = UIStyle.label("", 36)
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info.add_child(_info)
 
 
@@ -403,13 +498,17 @@ func _say(text: String) -> void:
 		_info.text = text
 
 
-func _point() -> void:
-	_hand.visible = not _rows.is_empty() and is_open
-	if not _hand.visible:
+## Shows the picked row, scrolling to it on a long page. `jump` on a page that has just been built.
+func _point(jump := false) -> void:
+	if _rows.is_empty() or not is_open:
+		_picker.point_at(null)
 		return
 	_sel = clampi(_sel, 0, _rows.size() - 1)
-	var r := _rows[_sel].get_global_rect()
-	_hand.position = Vector2(r.position.x - 66, r.position.y + r.size.y * 0.5 - 16)
+	var holder := _rows[_sel].get_parent() as Control  # with the hand's room at its left
+	var list := holder.get_parent().get_parent() as ScrollContainer
+	if list != null:
+		list.ensure_control_visible(holder)
+	_picker.point_at(holder, jump)
 
 
 func _window(rect: Rect2) -> UIWindow:
@@ -424,14 +523,24 @@ func _window(rect: Rect2) -> UIWindow:
 func _column(parent: Control, gap: int) -> VBoxContainer:
 	var c := VBoxContainer.new()
 	c.add_theme_constant_override("separation", gap)
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(c)
 	return c
+
+
+## A place in `parent` for a list that may grow longer than its window.
+func _scroll(parent: Control) -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(s)
+	return s
 
 
 ## Adds `row` with room on its left for the pointing hand.
 func _indent(parent: Control, row: Control) -> void:
 	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 72)
+	m.add_theme_constant_override("margin_left", int(MenuPicker.HAND_ROOM))
+	m.add_theme_constant_override("margin_right", 14)
 	m.add_child(row)
 	parent.add_child(m)
 

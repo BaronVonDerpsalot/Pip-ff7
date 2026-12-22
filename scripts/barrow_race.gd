@@ -16,6 +16,7 @@ const RIVALS := [
 	["frog", "spawnbury", 1.05, 3.05, 1.9],
 	["badger", "", 1.2, 2.8, -2.5],
 ]
+const EASY_PACE := 0.8      ## of the rivals' speed, in easy mode
 const CHEVRONS := 7
 const CHEVRON_GAP := 4.0
 
@@ -152,7 +153,7 @@ func _build_rival(i: int) -> void:
 	body.add_child(hold)
 	add_child(body)
 	_host.call("_creature_tint", hold, null, 0.012)
-	_rivals.append({"node": body, "hold": hold, "s": 1.5 + 1.2 * i, "pace": def[3], "lane": def[4]})
+	_rivals.append({"node": body, "hold": hold, "s": 1.5 + 1.2 * i, "pace": def[3] * (EASY_PACE if MinigameAssist.easy() else 1.0), "lane": def[4]})
 	_put_rival(_rivals[-1], 1.0)
 
 

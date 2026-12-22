@@ -1,0 +1,88 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pip cartridge tuner</title>
+<style>
+  body { font: 16px system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; background: #111; color: #eee }
+  button { font: inherit; padding: 8px 12px; margin: 0 6px 6px 0 }
+  meter { width: 100%; height: 28px }
+  #down { font-size: 32px; padding: 12px; text-align: center; border: 2px solid #555; margin: 12px 0 }
+  #down.on { background: #2a8a3a; border-color: #9f9 }
+  table { width: 100%; border-collapse: collapse } td { border-bottom: 1px solid #333; padding: 2px 4px }
+  pre { background: #000; padding: 8px; height: 180px; overflow: auto; white-space: pre-wrap }
+</style>
+<h1>Pip cartridge</h1>
+<p>Plug the cartridge in with a USB cable, then press Connect and pick it. Chrome or Edge only.
+Close the Arduino Serial Monitor first, only one program can hold the port.</p>
+<button id="connect">Connect</button>
+<div id="down">button up</div>
+<div>Loudness <span id="loudN"></span></div><meter id="loud" min="0" max="10000"></meter>
+<div>Needed to count as a blow <span id="needN"></span></div><meter id="need" min="0" max="10000"></meter>
+<p>
+  <button data-cmd="cal">Calibrate (follow the log)</button>
+  <button data-cmd="save">Save to cartridge</button>
+  <button data-cmd="defaults">Defaults</button>
+  <button data-cmd="status">Status</button>
+</p>
+<p>
+  <button data-cmd="stream plot">Show loudness</button>
+  <button data-cmd="stream all">Show every sensor</button>
+  <button data-cmd="mode blow">Mode: blow only</button>
+  <button data-cmd="mode tilt">Mode: blow and tilt</button>
+  <button data-cmd="centre">Re-centre tilt</button>
+</p>
+<p><input id="cmd" placeholder="type a command, e.g. thresh 2000"> <button id="send">Send</button></p>
+<table id="all"></table>
+<pre id="log"></pre>
+<script>
+const $ = id => document.getElementById(id);
+let writer;
+function note(text) {
+  $('log').textContent += text + '\n';
+  $('log').textContent = $('log').textContent.slice(-4000);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+function show(line) {
+  if (!/^[a-z0-9]+:-?[0-9.]+(,[a-z0-9]+:-?[0-9.]+)*$/i.test(line)) { note(line); return; }
+  const v = Object.fromEntries(line.split(',').map(p => p.split(':')).map(([k, n]) => [k, Number(n)]));
+  if ('loud' in v) { $('loud').value = v.loud; $('loudN').textContent = v.loud; }
+  if ('need' in v) { $('need').value = v.need; $('needN').textContent = v.need; $('all').innerHTML = ''; }
+  if ('button' in v) {
+    $('down').className = v.button ? 'on' : '';
+    $('down').textContent = v.button ? 'BUTTON DOWN' : 'button up';
+  }
+  if ('ax' in v) $('all').innerHTML = Object.entries(v).map(([k, n]) => `<tr><td>${k}</td><td>${n}</td></tr>`).join('');
+}
+function send(cmd) {
+  if (!writer) { note('Press Connect first.'); return; }
+  writer.write(new TextEncoder().encode(cmd + '\n'));
+}
+$('connect').onclick = async () => {
+  if (!navigator.serial) { note('This browser cannot reach USB serial. Use Chrome or Edge.'); return; }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    await port.setSignals({ dataTerminalReady: true });
+    writer = port.writable.getWriter();
+    note('Connected.');
+    send('stream plot');
+    send('status');
+    const reader = port.readable.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      lines.forEach(l => show(l.trim()));
+    }
+  } catch (e) {
+    note('Lost the port: ' + e.message);
+  }
+  writer = null;
+};
+document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => send(b.dataset.cmd));
+$('send').onclick = () => { send($('cmd').value); $('cmd').value = ''; };
+$('cmd').onkeydown = e => { if (e.key === 'Enter') $('send').click(); };
+</script>

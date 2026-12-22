@@ -133,7 +133,8 @@ func _process(delta: float) -> void:
 	if not charging:
 		meter.tick(delta, sitting_refill if sitting else 1.0)
 	if charging:
-		if _pip.talking or ScreenChanger.busy:
+		# A scene has him (a scripted Pip never hears the button let go, so the charge would hang on after it).
+		if _pip.talking or _pip.scripted or ScreenChanger.busy:
 			_cancel()
 		else:
 			held += delta

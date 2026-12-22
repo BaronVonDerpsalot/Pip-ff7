@@ -20,7 +20,7 @@ The run from the evening of 21 Dec to 25 Dec 2026. Order, threads and stop point
 - Nobody has played the story through by hand since the quests went in. Seven Christmas issues wait on that: THE-162, 202 to 205, 214 and 206.
 
 ## Threads
-Opus and Sonnet mean 5.6. "Owns" is what no other thread edits while this one runs. Every thread merges small and often, and pulls main before each merge.
+Opus and Sonnet mean 5.6. The model picks below predate the 22 Dec rule: for a thread not yet started, pick again from `docs/planning.md`, "Models and effort". "Owns" is what no other thread edits while this one runs. Every thread merges small and often, and pulls main before each merge.
 
 ### Wave 1: start now (fits beside each other)
 

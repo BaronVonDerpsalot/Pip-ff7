@@ -108,3 +108,25 @@ func test_lines_files_are_exported() -> void:
 	for m in filters:
 		for ext: String in kinds:
 			check(m.get_string(1).contains("lines/*." + ext), "an export preset leaves out lines/*.%s files" % ext)
+
+
+## A stick sends many events for one push; the menus must take one step for it, and none until it has come back.
+func test_one_push_is_one_step() -> void:
+	var nav := MenuNav.new()
+	add_child(nav)
+	var steps: Array[Vector2i] = []
+	nav.moved.connect(func(dir: Vector2i, _repeated: bool) -> void: steps.append(dir))
+	for v: float in [0.3, 0.62, 0.8, 1.0, 0.7, 0.5, 0.65, 0.2, 0.0]:
+		var push := InputEventJoypadMotion.new()
+		push.axis = JOY_AXIS_LEFT_Y
+		push.axis_value = v
+		nav.feed(push)
+	check(steps == [Vector2i.DOWN], "one push of the stick made these steps: %s" % [steps])
+	nav.queue_free()
+
+
+## The menu sounds that ship in the repo are there: a build without the private click plays them.
+func test_menu_sounds_exist() -> void:
+	for kind: int in MenuSound.OURS:
+		var file := MenuSound.KENNEY + String(MenuSound.OURS[kind][0])
+		check(ResourceLoader.exists(file), "no menu sound %s" % file)
