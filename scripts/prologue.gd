@@ -126,15 +126,20 @@ static func on_screen(screen: Screen) -> void:
 			await tree.create_timer(1.4).timeout
 			if not is_instance_valid(screen):
 				return
+		var flight := extra(id, "flight:")
+		var runner := _squirrel(screen) if flight != "" else null  # she's there to be seen while she shouts
 		await _play(screen, id, LINES)
 		if not is_instance_valid(screen):
 			return
 		var item := extra(id, "give:")
 		if item != "":
 			GameState.add_item(item)
-		var flight := extra(id, "flight:")
 		if flight != "":
-			await _flight(screen, flight)
+			await _play(screen, flight, Cutscene.FILE)
+			if is_instance_valid(screen):
+				screen.remove_meta(&"view_ahead")  # the 3D camera's side (the step `view`) lasts across the two scenes
+			if is_instance_valid(runner):
+				runner.queue_free()
 			if not is_instance_valid(screen):
 				return
 		GameState.set_flag("beat:" + id)  # last, so a scene left halfway plays again
@@ -154,9 +159,9 @@ static func _settled(screen: Screen, npc: String) -> bool:
 	return true
 
 
-## The post-runner's chase (THE-214): a squirrel runs on at Pip, Pip runs, and the squirrel gives up. Her steps are
-## the cutscene `id` in lines/cutscenes.txt; she is stood just off the bottom of the screen first.
-static func _flight(screen: Screen, id: String) -> void:
+## The post-runner for the chase (THE-214), stood just off the bottom of the screen. She runs on at Pip as the scene
+## plays, and `flight:<id>` (a cutscene in lines/cutscenes.txt) is the run itself and her giving up.
+static func _squirrel(screen: Screen) -> Villager:
 	var runner := (load("res://scenes/creature.tscn") as PackedScene).instantiate() as Villager
 	runner.name = "Squirrel"
 	runner.creature = "squirrel"
@@ -168,10 +173,7 @@ static func _flight(screen: Screen, id: String) -> void:
 	satchel.prop = "letter_satchel"
 	runner.props = [satchel]
 	screen.get_node("World").add_child(runner)
-	await screen.get_tree().process_frame
-	await _play(screen, id, Cutscene.FILE)
-	if is_instance_valid(runner):
-		runner.queue_free()
+	return runner
 
 
 ## Plays scene `id` of a lines file as a cutscene on `screen`, so its lines and its staging sit together in the file.

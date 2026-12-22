@@ -1,11 +1,11 @@
 {
-	"title": "Stair Alley: the hills fix",
+	"title": "No more floating houses",
 	"look": [
-		"Climb north. Pip and the props should stand on the ground, never on nothing.",
-		"Look around the top for gaps or floating things."
+		"Walk about Lantern Market below the stairs, then try Reed Row. Every house should sit on the ground or on stone footings.",
+		"The houses on thin legs now have a stone room underneath. Better?"
 	],
-	"pr": 401,
-	"card": "THE-239",
+	"pr": 476,
+	"card": "THE-285",
 	"added": "2026-12-22",
 	"order": 30,
 	"jump": {
@@ -18,5 +18,6 @@
 			0,
 			-44
 		]
-	}
+	},
+	"rev": 2
 }

@@ -328,6 +328,43 @@ func dud() -> void:
 	farting = false
 
 
+## He wipes his feet where he stands: `strokes` scrapes, two to a foot (the cutscene step `wipe`).
+func wipe_feet(strokes := 8) -> void:
+	var pose := _live._rest_pose if _live != null else null
+	if pose == null:
+		return
+	var tween := create_tween()
+	tween.tween_property(pose, "wipe", 1.0, 0.2)
+	for i in strokes:
+		tween.tween_callback(_scuff.bind(i))
+		tween.tween_property(pose, "wipe_stroke", i + 1.0, 0.36).from(float(i))
+	tween.tween_property(pose, "wipe", 0.0, 0.2)
+	await tween.finished
+	pose.wipe_stroke = 0.0
+
+
+## One stroke of a foot on the mat: his own footstep, slowed down.
+func _scuff(i: int) -> void:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = load("res://assets/audio/pip/step_%d.ogg" % (i % 4 + 1))
+	sound.bus = GameSettings.bus("Effects")
+	sound.pitch_scale = 0.7
+	sound.finished.connect(sound.queue_free)
+	add_child(sound)
+	sound.play()
+
+
+## His hand goes out and down to his hip, as something goes into his pocket (the cutscene step `prop <name> pocket`).
+func pocket(seconds := 0.9) -> void:
+	var pose := _live._rest_pose if _live != null else null
+	if pose == null:
+		return
+	var tween := create_tween()
+	tween.tween_property(pose, "pocket", 1.0, seconds).from(0.0)
+	await tween.finished
+	pose.pocket = 0.0
+
+
 ## Moves him by `step` (screen pixels), staying in the walk area, as walking does. For pushes such as a jet dash.
 func shove(step: Vector2) -> void:
 	_move(step)

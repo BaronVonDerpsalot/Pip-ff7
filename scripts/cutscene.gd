@@ -133,7 +133,7 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 
 
 const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark",
-		"prop", "firefly",
+		"prop", "firefly", "wipe", "view",
 		# 3D only (Cinema3D)
 		"bars", "shot", "music", "beat", "lamps", "cast", "uncast", "keep", "place", "move", "march", "dance", "stomp", "murk", "drink",
 		"glow", "spot", "track", "festoon", "skylanterns", "fireworks"]
@@ -141,6 +141,7 @@ const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait"
 const PROPS := {
 	"tub": "res://assets/props/story/ice_cream_tub.png",
 	"footprint": "res://assets/props/story/footprint.png",
+	"letter": "res://assets/props/story/letter.png",
 }
 
 
@@ -180,7 +181,7 @@ func _run(step: Dictionary) -> void:
 			await _say(args)
 		"fart":
 			if args.size() > 0 and args[0] == "player":
-				await _player_fart(args[1] if args.size() > 1 else "")
+				await _player_fart(args[1] if args.size() > 1 else "", _num(args, 2, 0.0))
 			else:
 				await screen.pip.fart()
 		"wait":
@@ -196,20 +197,32 @@ func _run(step: Dictionary) -> void:
 			if args.size() > 0:
 				QuestLog.start(args[0])
 		"prop":
-			_prop(args)
+			await _prop(args)
+		"wipe":
+			await screen.pip.wipe_feet(int(_num(args, 0, 8.0)))
+		"view":
+			screen.set_meta(&"view_ahead", args.size() > 0 and args[0] == "ahead")
 		"firefly":
 			var firefly := _who(FireflyFollower.NAME) as FireflyFollower
 			if firefly != null:
 				firefly.dim()
 
 
-## fart player [hint]: the scene stops until the player farts, with the line `hint` of this file as the prompt.
-func _player_fart(hint: String) -> void:
+## fart player [hint] [seconds]: the scene stops until the player farts, with the line `hint` of this file as the prompt.
+## With `seconds`, he can't hold it any longer than that and does it by himself.
+func _player_fart(hint: String, seconds := 0.0) -> void:
 	var pip := screen.pip
 	var layer := prompt(screen, hint, file) if hint != "" else null
 	pip.rooted = true
 	pip.scripted = false
-	await pip.farted
+	var done := [false]
+	pip.farted.connect(func(_at: Vector2) -> void: done[0] = true, CONNECT_ONE_SHOT)
+	while not done[0]:
+		await get_tree().process_frame
+		if seconds > 0.0:
+			seconds -= get_process_delta_time()
+			if seconds <= 0.0 and not pip.farting:
+				pip.fart()
 	pip.scripted = true
 	pip.rooted = false
 	if layer != null:
@@ -244,7 +257,7 @@ static func prompt(on: Screen, id: String, path: String) -> CanvasLayer:
 
 # --- Props ----------------------------------------------------------------------------------------------------
 
-## prop <name> <x,y> [height] | prop <name> gone
+## prop <name> <x,y> [height] | prop <name> held <who> [height] | prop <name> pocket <who> | prop <name> gone
 func _prop(args: PackedStringArray) -> void:
 	if args.size() < 2:
 		return
@@ -253,9 +266,44 @@ func _prop(args: PackedStringArray) -> void:
 		if old != null:
 			old.queue_free()
 		return
+	if args[1] == "pocket":
+		await _pocket(screen.get_node_or_null("World/" + args[0]) as Sprite2D, _who(args[2] if args.size() > 2 else "Pip"))
+		return
+	if args[1] == "held":
+		var holder := _who(args[2] if args.size() > 2 else "Pip")
+		if holder != null:
+			stand_prop(screen, args[0], holder.global_position + Vector2(0.0, 2.0), _num(args, 3, 0.3))
+			var held := screen.get_node("World/" + args[0]) as Sprite2D
+			held.offset.y -= screen.height_at(holder.position.y) * 0.32 / held.scale.y
+			held.set_meta(&"holder", holder)
+		return
 	var at: Variant = _point(args[1], false)
 	if at != null:
 		stand_prop(screen, args[0], at, _num(args, 2, 0.4))
+
+
+## The prop hops up, shrinks and goes into `who`'s pocket (Pip's hand follows it down). MarshView3D reads the metas.
+func _pocket(prop: Sprite2D, who: Node2D) -> void:
+	if prop == null or who == null:
+		return
+	const SECONDS := 0.9
+	var from := prop.position
+	var size := prop.scale
+	var up := screen.height_at(who.position.y)
+	prop.set_meta(&"from", from)
+	prop.set_meta(&"into", who)
+	if who is Pip:
+		(who as Pip).pocket(SECONDS)
+	var tween := create_tween()
+	tween.tween_method(func(k: float) -> void:
+		if not is_instance_valid(prop):
+			return
+		prop.set_meta(&"pocketing", k)
+		prop.scale = size * maxf(1.0 - smoothstep(0.1, 1.0, k), 0.02)
+		prop.position = from.lerp(who.position + Vector2(0.0, 2.0 - up * 0.3), smoothstep(0.15, 1.0, k)) - Vector2(0.0, sin(k * PI) * up * 0.35), 0.0, 1.0, SECONDS)
+	await tween.finished
+	if is_instance_valid(prop):
+		prop.queue_free()
 
 
 ## Stands a prop from PROPS on `on`, its foot at `at` and `height` Pip-heights tall for that depth.

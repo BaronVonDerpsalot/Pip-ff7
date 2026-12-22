@@ -6,6 +6,7 @@ var holds: Array = []
 var taps: Array = []
 var autotalk := 0.0
 var t := 0.0
+var put := ""  # pip=x,y stands him there at half a second
 var last_talk := 0.0
 var scene := ""
 func _ready() -> void:
@@ -33,6 +34,7 @@ func _ready() -> void:
 			"tap":
 				var q2 := kv[1].split("@")
 				for s in q2[1].split(","): taps.append([q2[0], float(s), 0])
+			"pip": put = kv[1]
 			"autotalk": autotalk = float(kv[1])
 	DirAccess.make_dir_recursive_absolute(out)
 func _act(a: String, on: bool) -> void:
@@ -48,6 +50,8 @@ func _process(d: float) -> void:
 		last_talk = t
 	if cs is Fakeout and cs._sounds.size() > 0 and not has_meta("r"):
 		set_meta("r", 1); print("SCENE ready ms ", Time.get_ticks_msec(), " t ", t)
+	if put != "" and cs is Screen and t > 0.5:
+		cs.pip.position = Vector2(put.get_slice(",", 0).to_float(), put.get_slice(",", 1).to_float()); put = ""
 	for h in holds:
 		if t >= h[1] and t < h[2]:
 			if not Input.is_action_pressed(h[0]): Input.action_press(h[0])

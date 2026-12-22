@@ -12,7 +12,7 @@ const GLOW_REST := 0.7
 const GLOW_FLARE := 1.6
 ## Her glow and height (Pip-heights over his feet) when she is nearly out, and her usual height.
 ## Deep enough to stay gold over blue water.
-const GOLD := Color(1.0, 0.78, 0.35)
+const GOLD := Color(1.0, 0.66, 0.24)
 const GLOW_DIM := 0.22
 const HOVER_DIM := -0.95
 const HOVER_REST := -1.35
@@ -100,9 +100,10 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var h := _screen.height_at(_pip.position.y) if _pip != null else 160.0
 	var s := clampf(h / 160.0, 0.5, 1.6)
-	var r := 100.0 * s * _glow
+	var r := 125.0 * s * _glow
 	draw_texture_rect(_tex, Rect2(Vector2(-r, -r), Vector2(r, r) * 2.0), false, Color(GOLD, clampf(_glow, 0.0, 1.0)))
 	var flap := 0.6 + 0.4 * sin(_t * 38.0)
-	draw_circle(Vector2(-7.0, -4.0) * s, 6.0 * s * flap, Color(1, 1, 1, 0.55))
-	draw_circle(Vector2(7.0, -4.0) * s, 6.0 * s * flap, Color(1, 1, 1, 0.55))
-	draw_circle(Vector2.ZERO, 5.0 * s, Color(1.0, 1.0, 0.8, 1.0))
+	draw_circle(Vector2(-11.0, -7.0) * s, 9.0 * s * flap, Color(1, 1, 1, 0.55))
+	draw_circle(Vector2(11.0, -7.0) * s, 9.0 * s * flap, Color(1, 1, 1, 0.55))
+	draw_circle(Vector2(0.0, -9.0) * s, 5.5 * s, Color(1.0, 0.45, 0.12, 1.0))
+	draw_circle(Vector2.ZERO, 9.0 * s, Color(1.0, 0.62, 0.18, 1.0))
