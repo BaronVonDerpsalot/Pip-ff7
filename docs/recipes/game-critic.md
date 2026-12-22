@@ -14,7 +14,7 @@ A standing reviewer that builds nothing. After each batch of fixes lands on main
 | `opening` | Title, fakeout, 3D marsh bowl | Yes, with pictures |
 | `marsh` | The four painted marsh screens, the squirrel chase | Yes, with pictures |
 | `overworld` | The Prologue's 3D land to Wickwater's gate | Yes, with pictures |
-| `wickwater` | The main quest on foot, chapter by chapter | Yes, as `fast`: about 41 game minutes, 25 minutes to run beside other legs. `--from=<chapter> --states=<out dir of an earlier run> --to=<chapter>` does part of it |
+| `wickwater` | The main quest on foot, chapter by chapter | Yes, as `fast`: about 41 game minutes, 25 minutes to run beside other legs. `--from=<chapter> --to=<chapter>` does part of it, so three parts can run side by side; add `--states=<out dir of an earlier run>` to carry on from that run's save instead of a jump |
 | `sights` | 13 main places, two stills each, 1.5 s apart | 12 of 13 places; the run then hit its one-hour limit in the cloud (about 1.5 to 3 minutes a place), so give it longer |
 | `presses` | Each button: before, just after, a second after, and sounds started | Yes. The Lantern Market's welcome scene cuts in at `move_up`, so read `camera_left` and `menu` with care |
 | `reach` | Can Pip get within Talk of every story villager and item? Run it as `fast` | Yes, all but `toad_stomper`, who only stands there in the finale |
