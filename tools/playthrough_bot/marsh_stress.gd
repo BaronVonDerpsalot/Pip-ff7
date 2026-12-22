@@ -75,11 +75,13 @@ func _free(where: String) -> void:
 	_check(not pip.scripted and not pip.talking and not Cutscene.running and not pip.fart_power.charging,
 			"%s: Pip is free again (scripted %s, talking %s, charging %s)" % [where, pip.scripted, pip.talking, pip.fart_power.charging])
 	var from := pip.position
+	var moved := false
 	for push: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		_stick(push)
 		await _wait(0.4)
+		moved = moved or pip.position != from  # looked at after each push: there and back can end exactly where it began
 	_stick(Vector2.ZERO)
-	_check(pip.gait != "creep" and pip.position != from, "%s: he walks (gait %s)" % [where, pip.gait])
+	_check(pip.gait != "creep" and moved, "%s: he walks (gait %s)" % [where, pip.gait])
 
 
 func _wake() -> void:
