@@ -91,7 +91,7 @@
 			"to": "res://scenes/end_card.tscn",
 			"label": "Far road to Tidesend (to be continued)",
 			"needs": "flag:wickwater_done",
-			"lamps_need": "flag:wickwater_done",
+			"lamps_need": "flag:road_lit",
 			"shut": "wk_far_road_dark res://lines/wickwater.txt"
 		}
 	},

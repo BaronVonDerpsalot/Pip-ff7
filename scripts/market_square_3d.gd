@@ -50,6 +50,9 @@ const LIGHTS := {
 	# (fairy lights, windows) key off the name "night".
 	"night": {"sun": Color("8fa4e8"), "energy": 0.35, "pos": Vector3(-9, 11, 6), "ambient": Color("3d4780"), "amb_e": 0.45,
 		"sky_top": Color("070b24"), "sky_hor": Color("1b2550"), "fog": Color("141b3d"), "lamp": 2.2},
+	# The blue hour (THE-243): after dusk with a last band of rose, dark enough for lanterns to light the place. For cinematics.
+	"bluehour": {"sun": Color("8f8fe8"), "energy": 0.24, "pos": Vector3(12, 8, 5), "ambient": Color("4a5296"), "amb_e": 0.4,
+		"sky_top": Color("0e1540"), "sky_hor": Color("a05a7c"), "fog": Color("3d3768"), "lamp": 2.6},
 	# The murk (THE-205): a sickly green dark. The finale's chapter holds this; the lamps stay lit against it.
 	"murk": {"sun": Color("8a9a5a"), "energy": 0.3, "pos": Vector3(-9, 7, 6), "ambient": Color("3f5240"), "amb_e": 0.45,
 		"sky_top": Color("141d14"), "sky_hor": Color("43502e"), "fog": Color("2c3823"), "lamp": 2.0},
