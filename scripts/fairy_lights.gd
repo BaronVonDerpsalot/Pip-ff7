@@ -177,8 +177,8 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 ## A cord or a flag right in front of the camera would lie across the whole picture, so it thins out over the last metres.
 static func near_fade(m: StandardMaterial3D) -> void:
 	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-	m.distance_fade_min_distance = 3.5
-	m.distance_fade_max_distance = 6.5
+	m.distance_fade_min_distance = 5.5
+	m.distance_fade_max_distance = 9.0
 
 
 func set_night(on: bool) -> void:
