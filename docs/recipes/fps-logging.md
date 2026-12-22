@@ -35,3 +35,4 @@ stretches and a plain-language verdict.
 - `-s` SceneTree scripts compile before autoloads exist and fail on `ScreenChanger`; run probes as a scene.
 - The key action is added at run time (`LookTrial.add_key`), not in `project.godot`.
 - `loading` reflects the state at the end of the hitching frame, so it names what was in progress, not proof of cause.
+- 2026-12-22 (THE-266): **headless can rank script costs and count what is drawn, not frame rate.** `scratch/perf/counts.tscn` counts Wickwater's meshes and distinct materials; Forward+ only merges draw calls for the same mesh *and* material, so a `ShaderMaterial.new()` per mesh costs a draw call each. `scratch/perf/share-materials.patch` fixes that for houses, props and outlines (not yet applied: `market_square_3d.gd` was held).
