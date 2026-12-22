@@ -3373,6 +3373,18 @@
 					"yaw": 9.01
 				},
 				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"at": [
+						-13.0,
+						9.0
+					],
+					"yaw": 90.0,
+					"h": 1.1,
+					"block": 0.5,
+					"story": "tuppence_whistlewick"
+				},
+				{
 					"t": "bin",
 					"at": [
 						10.3,
@@ -4288,6 +4300,18 @@
 						7.54
 					],
 					"yaw": 331.19
+				},
+				{
+					"t": "creature",
+					"path": "snail/snail_live.glb",
+					"at": [
+						-3.64,
+						4.33
+					],
+					"yaw": -235.0,
+					"h": 0.8,
+					"block": 0.4,
+					"story": "ottoline_crumb"
 				}
 			]
 		},
@@ -5329,6 +5353,18 @@
 					"yaw": 40.95
 				},
 				{
+					"t": "creature",
+					"path": "beetle/beetle_live.glb",
+					"at": [
+						15.53,
+						-4.89
+					],
+					"yaw": 170.0,
+					"h": 0.9,
+					"block": 0.5,
+					"story": "fenwick_lathe"
+				},
+				{
 					"t": "kit",
 					"creature": "frog",
 					"skin": "toad_grump",
@@ -5858,6 +5894,18 @@
 						-2.73
 					],
 					"story": "bunting_6"
+				},
+				{
+					"t": "creature",
+					"path": "donkey/donkey_live.glb",
+					"at": [
+						-3.25,
+						2.73
+					],
+					"yaw": -230.0,
+					"h": 1.4,
+					"block": 0.6,
+					"story": "barnaby_soak"
 				}
 			]
 		}

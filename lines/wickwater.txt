@@ -707,3 +707,36 @@ Pim: ...Well. That's the first time anyone's been so quick.
 
 == wk_pim_again
 Pim: Shh, I'm hiding again. You can stand next to me. That counts as helping.
+
+# Steam Baths and Bandstand Green: four named villagers (brainstorm wording, not quest givers; THE-244)
+== wk_fenwick_hello
+Fenwick: Towel? They're warm. They're always warm. I keep them in my shell.
+Pip [happy]: That's brilliant! Can I sit in your shell?
+Fenwick: No. But you may hold the towel. Gently. It's had a long day.
+
+== wk_fenwick_again
+Fenwick: One towel per soak. That's the rule. Nobody knows who made the rule. I assume it was a towel.
+
+== wk_barnaby_hello
+Barnaby: Mmmm. Don't talk. I'm at the good part.
+Pip [surprised]: Which part?
+Barnaby: The part where nothing's happening. It goes on for hours. Best part of the day.
+
+== wk_barnaby_again
+Barnaby: Still at the good part. Come back in an hour. Bring nothing.
+
+== wk_tuppence_hello
+Tuppence: Shh. Sorry. I'm the triangle. I come in at bar forty. It's bar three. I've been counting since breakfast.
+Pip [happy]: I can count to ten!
+Tuppence: That's seven more than I need. Go on, then. Quietly.
+
+== wk_tuppence_again
+Tuppence: Bar four. I'm so excited I might ping.
+
+== wk_ottoline_hello
+Ottoline: Picnic. I started it yesterday.
+Pip [happy]: Is it nearly finished?
+Ottoline: I've reached the crust. Don't rush the crust.
+
+== wk_ottoline_again
+Ottoline: Cucumber. I'll be at this a while. The bank is very comfortable, and nobody here is in a hurry except you.
