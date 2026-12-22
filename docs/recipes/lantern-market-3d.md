@@ -53,3 +53,6 @@ Conversations, cutscenes and quests play here from the lines files: `story-3d.md
 ## The bandstands
 `scripts/bandstand.gd` draws both stands of Bandstand Green in place of the map board's block, poles and roof. The floor, the posts and the front stay where the board put them, because the festival's cameras and cast are set to them (`Cinema3D.STAGE`). To dress another board shape the same way, add its spot to `STANDS`. Bumping is still the board shapes' business. Seen in the festival scene (2026-12-22): every shot still frames, and the one of Pip from the stage now looks out under the canopy.
 - (2026-12-22) `SurfaceTool.append_from` brings an index list. Triangles added by hand to the same tool have none and are never drawn, so keep them in a tool of their own and call `index()`.
+
+## Things right against the camera
+With a house behind it the camera comes in to 4 m, so whatever stands there fills the picture. Lamp posts and town trees step aside through `_clear_near` (`visibility_range_begin`, measured to the mesh's middle), cords and flags through `FairyLights.near_fade`. Give a new tall, thin prop one of the two. A `Label3D` that shows speech goes in the group `speech`, and `_fit_speech` shrinks it inside 9 m.

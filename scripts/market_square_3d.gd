@@ -410,7 +410,23 @@ func _piece(path: String, pos: Vector3, yaw: float, width := 0.0, height := 0.0,
 	inst.position = Vector3(-c.x, -box.position.y, -c.z) * s
 	holder.add_child(inst)
 	_dress(inst, tint, hull_w / s * s, emit)
+	if path == T + "lantern.glb":
+		_clear_near(holder, 2.8)
+	elif path.begins_with(T + "tree"):
+		_clear_near(holder, 4.5)
 	return holder
+
+
+## A post or a treetop right against the camera would fill the whole picture (the camera comes in to 4 m when there's a
+## house behind it), so these thin out once the lens is within `m` metres of their middle.
+func _clear_near(n: Node, m: float) -> void:
+	var parts: Array[Node] = n.find_children("*", "GeometryInstance3D", true, false)
+	if n is GeometryInstance3D:
+		parts.append(n)
+	for g: GeometryInstance3D in parts:
+		g.visibility_range_begin = m
+		g.visibility_range_begin_margin = 0.8
+		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 # --- The ground and the spec's pieces ------------------------------------------------------------------------
@@ -552,7 +568,7 @@ func _lamp(pos: Vector3) -> void:
 	Quality.tune_lamp(om)
 	add_child(om)
 	_lamp_lights.append(om)
-	_cyl(0.46, 0.5, _mat(0, Color("ffd9a0"), Color.WHITE, 1.0, 0.9), pos + Vector3(0, 2.65, 0), null, false, 8)
+	_clear_near(_cyl(0.46, 0.5, _mat(0, Color("ffd9a0"), Color.WHITE, 1.0, 0.9), pos + Vector3(0, 2.65, 0), null, false, 8), 2.8)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.5})
 
 
