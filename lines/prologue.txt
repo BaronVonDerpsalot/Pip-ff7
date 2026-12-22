@@ -4,6 +4,7 @@
 # The pr_ scenes on the painted screens are played as cutscenes, so steps (camera, zoom, walk, face, prop, wait, fart: see
 # lines/cutscenes.txt) can sit between the lines. These hold lines only, no steps: pr_first_land and pr_overworld (the
 # two 3D places), the frog's own conversations (frog_...) and end_card.
+# `your_fart <line>` stops the scene until the player farts, with that line as the prompt on screen.
 # What a newcomer needs, in order: where he is and who he's following (first land), that he is new here (puddle), that
 # good things are for sharing (tub), that swirls are trouble and farts cure them (the frog), who Firefly is and how the
 # two of them work (her two scenes), what Pip is walking towards (who's her), and what's ahead (the overworld).
@@ -23,7 +24,7 @@ Pip [happy]: Come on, feet. You'll dry. Probably.
 == pr_first_puddle
 walk Pip 945,710
 walk Pip 950,665
-prop footprint 950,672 0.2
+prop footprint 950,676 0.34
 walk Pip 948,628
 shake 4 0.2
 (Squish.)
@@ -35,13 +36,13 @@ Pip [surprised]: ...Oh. Look at that.
 Pip [surprised]: Look at the DEFINITION.
 Pip [happy]: An hour ago I was a pile of BRICKS!
 walk Pip 885,622
-prop footprint 885,628 0.19
+prop footprint 885,628 0.28
 wait 0.2
 walk Pip 985,612
-prop footprint 985,618 0.19
+prop footprint 985,618 0.28
 wait 0.2
 walk Pip 915,590
-prop footprint 915,596 0.18
+prop footprint 915,596 0.27
 wait 0.2
 face Pip 915,900
 (You'll get him back when he's finished.)
@@ -145,6 +146,10 @@ Frog [happy, sly]: It is now. Go on. Wickwater's that way. Follow the reeds.
 # On screen after the fairy's scene until the frog is woken. {fart} becomes the button or key.
 Stand close to the frog and press {fart}
 
+== hint_the_thing
+# On screen when Firefly asks for the thing: the scene waits for the player's own fart.
+Press {fart} to do the thing
+
 == pr_firefly_arrives
 walk Pip 1040,850
 face Pip 200,900
@@ -174,7 +179,7 @@ Firefly [happy]: Pip. Do the thing.
 Pip [surprised]: Which thing?
 Firefly [neutral]: Pip. The THING.
 Pip [happy]: Oh! The THING!
-fart
+your_fart hint_the_thing
 wait 0.6
 (Fireflies eat farts. Nobody has ever got to the bottom of why. She goes up like a lamp.)
 Firefly [happy]: Oh, that's horrible. That's LOVELY.

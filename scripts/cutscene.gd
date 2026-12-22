@@ -133,7 +133,7 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 
 
 const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark",
-	"prop", "firefly"]
+	"prop", "firefly", "your_fart"]
 ## Things a `prop` step can stand on a painted screen.
 const PROPS := {
 	"tub": "res://assets/props/story/ice_cream_tub.png",
@@ -177,6 +177,8 @@ func _run(step: Dictionary) -> void:
 			await _say(args)
 		"fart":
 			await screen.pip.fart()
+		"your_fart":
+			await _your_fart(args[0] if args.size() > 0 else "")
 		"wait":
 			await get_tree().create_timer(_num(args, 0, 1.0)).timeout
 		"fade":
@@ -195,6 +197,45 @@ func _run(step: Dictionary) -> void:
 			var firefly := _who(FireflyFollower.NAME) as FireflyFollower
 			if firefly != null:
 				firefly.dim()
+
+
+## your_fart [hint]: the scene stops until the player farts, with the line `hint` of this file as the prompt.
+func _your_fart(hint: String) -> void:
+	var pip := screen.pip
+	var layer := prompt(screen, hint, file) if hint != "" else null
+	pip.rooted = true
+	pip.scripted = false
+	await pip.farted
+	pip.scripted = true
+	pip.rooted = false
+	if layer != null:
+		layer.queue_free()
+	while pip.farting:
+		await get_tree().process_frame
+
+
+## An on-screen prompt along the top of `on`: the line `id` of `path`, with {action} as the button or key. Null if
+## there is no such line. Whoever asked for it frees it.
+static func prompt(on: Screen, id: String, path: String) -> CanvasLayer:
+	var lines := DialogueBox.load_conversation(id, path)
+	if lines.is_empty():
+		return null
+	var text: String = lines[0].text
+	var pad := not Input.get_connected_joypads().is_empty()
+	for action: StringName in [&"fart", &"talk"]:
+		text = text.replace("{%s}" % action, GameSettings.binding_name(action, pad).get_slice(" / ", 0))
+	var layer := CanvasLayer.new()
+	layer.name = "Hint"
+	layer.layer = 40  # under the dialogue box
+	var label := UIStyle.label(text, 40, "text")
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 14)
+	label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	label.offset_top = 56.0
+	layer.add_child(label)
+	on.add_child(layer)
+	return layer
 
 
 # --- Props ----------------------------------------------------------------------------------------------------

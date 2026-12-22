@@ -100,6 +100,8 @@ var running := false
 var talking := false
 ## True while he farts: he stands still for it.
 var farting := false
+## True while a scene waits for his fart (Cutscene's `your_fart`): he can't walk off, but the fart button is his.
+var rooted := false
 ## True while a cutscene drives him (Cutscene): the stick is ignored and scripted_input moves him instead.
 var scripted := false
 ## The push a cutscene gives him in place of the stick, as Input.get_vector would (length 1 walks).
@@ -178,7 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	var input := scripted_input if scripted else Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if talking or farting:
+	if talking or farting or rooted:
 		input = Vector2.ZERO
 	var push := minf(input.length(), 1.0)
 	var moving := push > 0.1

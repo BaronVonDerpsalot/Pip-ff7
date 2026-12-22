@@ -116,6 +116,9 @@ func _click_through(quiet := 1.0, timeout := 240.0) -> void:
 		if DialogueBox.is_open(get_tree()):
 			idle = 0.0
 			await _press("talk")
+		elif _asked_for_a_fart():
+			idle = 0.0
+			await _press("fart", 0.05)
 		elif _occupied():
 			idle = 0.0
 		else:
@@ -124,6 +127,12 @@ func _click_through(quiet := 1.0, timeout := 240.0) -> void:
 		t += 0.15
 	if t >= timeout:
 		_check(false, "a talk or cutscene never ended on %s" % _scene().name)
+
+
+## A scene is waiting for the player's own fart ("Do the thing").
+func _asked_for_a_fart() -> bool:
+	var s := _scene() as Screen
+	return s != null and s.pip != null and s.pip.rooted and not s.pip.farting
 
 
 func _occupied() -> bool:
