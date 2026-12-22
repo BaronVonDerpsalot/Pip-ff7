@@ -132,7 +132,7 @@ static func load_script(id: String, path := FILE) -> Array[Dictionary]:
 	return out
 
 
-const VERBS := ["your_fart", "camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark",
+const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait", "fade", "box", "flag", "quest", "light", "wake", "mark",
 	"prop", "firefly"]
 ## Things a `prop` step can stand on a painted screen.
 const PROPS := {
@@ -176,9 +176,10 @@ func _run(step: Dictionary) -> void:
 		"say":
 			await _say(args)
 		"fart":
-			await screen.pip.fart()
-		"your_fart":
-			await _your_fart(args[0] if args.size() > 0 else "")
+			if args.size() > 0 and args[0] == "player":
+				await _player_fart(args[1] if args.size() > 1 else "")
+			else:
+				await screen.pip.fart()
 		"wait":
 			await get_tree().create_timer(_num(args, 0, 1.0)).timeout
 		"fade":
@@ -199,8 +200,8 @@ func _run(step: Dictionary) -> void:
 				firefly.dim()
 
 
-## your_fart [hint]: the scene stops until the player farts, with the line `hint` of this file as the prompt.
-func _your_fart(hint: String) -> void:
+## fart player [hint]: the scene stops until the player farts, with the line `hint` of this file as the prompt.
+func _player_fart(hint: String) -> void:
 	var pip := screen.pip
 	var layer := prompt(screen, hint, file) if hint != "" else null
 	pip.rooted = true

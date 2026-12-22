@@ -4,7 +4,7 @@
 # The pr_ scenes on the painted screens are played as cutscenes, so steps (camera, zoom, walk, face, prop, wait, fart: see
 # lines/cutscenes.txt) can sit between the lines. These hold lines only, no steps: pr_first_land and pr_overworld (the
 # two 3D places), the frog's own conversations (frog_...) and end_card.
-# `your_fart <line>` stops the scene until the player farts, with that line as the prompt on screen.
+# `fart player <line>` stops the scene until the player farts, with that line as the prompt on screen.
 # What a newcomer needs, in order: where he is and who he's following (first land), that he is new here (puddle), that
 # good things are for sharing (tub), that swirls are trouble and farts cure them (the frog), who Firefly is and how the
 # two of them work (her two scenes), what Pip is walking towards (who's her), and what's ahead (the overworld).
@@ -179,7 +179,7 @@ Firefly [happy]: Pip. Do the thing.
 Pip [surprised]: Which thing?
 Firefly [neutral]: Pip. The THING.
 Pip [happy]: Oh! The THING!
-your_fart hint_the_thing
+fart player hint_the_thing
 wait 0.6
 (Fireflies eat farts. Nobody has ever got to the bottom of why. She goes up like a lamp.)
 Firefly [happy]: Oh, that's horrible. That's LOVELY.

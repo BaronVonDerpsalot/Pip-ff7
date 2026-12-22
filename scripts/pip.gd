@@ -100,7 +100,7 @@ var running := false
 var talking := false
 ## True while he farts: he stands still for it.
 var farting := false
-## True while a scene waits for his fart (Cutscene's `your_fart`): he can't walk off, but the fart button is his.
+## True while a scene waits for his fart (Cutscene's `fart player`): he can't walk off, but the fart button is his.
 var rooted := false
 ## True while a cutscene drives him (Cutscene): the stick is ignored and scripted_input moves him instead.
 var scripted := false

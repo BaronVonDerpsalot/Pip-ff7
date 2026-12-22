@@ -13,7 +13,7 @@ In-engine cutscenes: the camera moves, characters walk and talk, all from a plai
 - On a screen with a `first_visit_conversation`, an autoplaying cutscene waits for those lines to finish, then starts.
 - From code: `await $Cutscene.play("name")`. `Cutscene.running` is true while any plays.
 
-- `your_fart <line>` (painted screens) stops the scene until the player presses fart himself, with that line of the same file as the prompt along the top (`{fart}` becomes the button). Pip is `rooted` meanwhile: he can't walk off, but the button is his. "Do the thing" in `lines/prologue.txt` uses it. A bot or test that clicks through scenes must press fart when `pip.rooted` is true.
+- `fart player <line>` (painted screens) stops the scene until the player presses fart himself, with that line of the same file as the prompt along the top (`{fart}` becomes the button). Pip is `rooted` meanwhile: he can't walk off, but the button is his. "Do the thing" in `lines/prologue.txt` uses it. A bot or test that clicks through scenes must press fart when `pip.rooted` is true.
 - Small things a `prop` step stands on the ground are pictures in `assets/props/story/`, drawn by `tools/story_props/` from simple shapes in the game's toon look, so a new one costs nothing.
 
 ## How it hands control back
