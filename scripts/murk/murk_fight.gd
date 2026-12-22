@@ -49,7 +49,8 @@ var _poll := 0.0
 var _winning := false
 var _live := false
 var _offered := 0
-var _verse_t := 0.0
+var _verse_t := 0.0            # seconds on this verse, from his first fart: someone still looking round isn't stuck
+var _begun := false
 
 
 func setup(host: Node3D) -> void:
@@ -75,6 +76,7 @@ func extras() -> Array[Node3D]:
 func farted(at: Vector2) -> bool:
 	if not fighting or _winning:
 		return false
+	_begun = true
 	rules.fart(at - Cinema3D.MURK_AT)
 	return true
 
@@ -115,7 +117,8 @@ func _process(delta: float) -> void:
 		_reach_ring.position = pip.position + Vector3(0, 0.12, 0)
 	if live and not _winning:
 		rules.easy = MinigameAssist.easy()
-		_verse_t += delta
+		if _begun:
+			_verse_t += delta
 		rules.step(delta)
 		if _verse_t > LONG_VERSE:
 			_verse_t = 0.0
@@ -262,6 +265,7 @@ func _begin() -> void:
 	_winning = false
 	_offered = 0
 	_verse_t = 0.0
+	_begun = false
 	rules = MurkFightRules.new()
 	rules.rng.randomize()
 	var at: Array[Vector2] = []

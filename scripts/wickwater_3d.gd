@@ -2030,7 +2030,7 @@ func _murk_fight_through(limit := 300.0) -> float:
 		var now := Vector2(_pip.position.x, _pip.position.z) - Cinema3D.MURK_AT
 		stuck = stuck + get_physics_process_delta_time() if _auto_dir != Vector2.ZERO and now.distance_to(me) < 0.01 else 0.0
 		if stuck > 3.0:
-			_check(false, "murk fight: Pip is stuck at %s" % now)
+			_check(false, "murk fight: Pip is stuck at %s (game paused %s)" % [now, get_tree().paused])
 			break
 	_auto_dir = Vector2.ZERO
 	print("PROBE murk fight: %.0f s, %d surges" % [t, murk_fight.rules.surges])

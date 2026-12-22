@@ -1,7 +1,7 @@
 extends "res://scripts/wickwater_3d.gd"
 ## Looks at the murk fight: xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility
 ##   --audio-driver Dummy --fixed-fps 20 res://scratch/murk_fight/shot.tscn -- --murk --shot=<dir> [--every=6]
-## `--murk` alone, headless, only plays it through.
+## `--murk` alone, headless, only plays it through; `--arrive` starts from the murk's cutscene.
 
 
 func _run_flags(args: PackedStringArray) -> void:
@@ -12,23 +12,24 @@ func _run_flags(args: PackedStringArray) -> void:
 
 
 func _murk() -> void:
+	_story.links_on = false   # no link talks over the pictures
 	GameState.reset()
 	QuestLog.refresh(true)
 	StorySpine.jump("wk_murk")
-	GameState.set_flag("murk_arrived")
-	GameState.set_flag("cutscene:murk_arrives")
-	QuestLog.refresh(true)
-	QuestLog.start("murk_push")
-	StorySpine.mark_linked()   # no link talks over the pictures
 	var where := _story_squares()
+	if args_has("--arrive"):   # from the cutscene, as the story does it
+		await _go_to_npc("toad_stomper", where["toad_stomper"])
+		await _play_trigger(Vector2(0, 190))
+	else:
+		GameState.set_flag("murk_arrived")
+		GameState.set_flag("cutscene:murk_arrives")
+		QuestLog.refresh(true)
+		QuestLog.start("murk_push")
 	print("GO ", await _go_to_npc("organ_1", where["organ_1"]))
 	_sync_story_light()
 	if _shot_dir != "":
 		DirAccess.make_dir_recursive_absolute(_shot_dir)
 		_snap()
-	for b: Dictionary in _active_blockers:
-		if (b["c"] as Vector2).distance_to(Vector2(-7.9, 185.4)) < float(b.get("r", 3.0)) + 1.5:
-			print("NEAR ", b)
 	if args_has("--stop"):
 		await get_tree().create_timer(1.0).timeout
 		get_tree().quit()
