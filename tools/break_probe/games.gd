@@ -55,14 +55,15 @@ func _run() -> void:
 		await _wait(1.0)
 		_hands_off()
 		for tries in 12:
-			if not MinigameLink.active() and not ScreenChanger.busy:
-				break
+			if not MinigameLink.active() and not ScreenChanger.busy and not get_tree().paused:
+				break   # paused: he left early, and the monkey opened the quest log or the like back in the world
 			await _tap(KEY_ESCAPE, 0.1 if get_tree().paused else 1.0)
 			await _wait(0.3)
 		await _wait(1.0)
 		if MinigameLink.active() or get_tree().paused or absf(Engine.time_scale - 1.0) > 0.01 \
 				or get_tree().current_scene == null or get_tree().current_scene.scene_file_path != HOME:
-			_fail("%s doesn't let go" % id)
+			_fail("%s doesn't let go; showing: %s" % [id, get_tree().root.find_children("*", "CanvasLayer", true, false).filter(
+					func(c: CanvasLayer) -> bool: return c.visible).map(func(c: CanvasLayer) -> String: return String(c.get_path()))])
 			break
 		print("GAMES %s: %s, %d extra on the root" % [id, "ok" if _fails == failed_before else "FAIL", get_tree().root.get_child_count() - on_root])
 	if only == "" or only == "murk":
