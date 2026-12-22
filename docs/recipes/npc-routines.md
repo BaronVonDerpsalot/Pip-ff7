@@ -43,7 +43,7 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 
 ## Chat on the road
 - Pip and Firefly talk as they walk: `scripts/road_chat.gd` (hung on `FireflyCompanion`), words in `lines/road_chat.txt`. Bubbles over their heads, no button, nothing stops. Each chat is heard once in a game (flag `chat_<id>`).
-- A chat about the square Pip is in (`at:`, square names) goes first, then one for the chapter (`when:`), then the anytime ones. The gap is 26 to 42 s, or 8 s for a new place.
+- A chat about the square Pip is in (`at:`, square names) goes first, then one for the chapter (`when:`), then the anytime ones; `first` on its own line puts it ahead of them all. The gap is 26 to 42 s, or 8 s for a new place.
 - It waits for passers-by to finish, passers-by wait for it, and any talk, race, carry, fight, minigame or interior cuts it off (`free_to_chat` in `district_3d.gd`). One that is cut before its last line comes round again.
 
 ## Rules

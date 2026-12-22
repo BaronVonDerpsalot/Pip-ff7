@@ -643,6 +643,8 @@ func _nature_warm() -> bool:
 var _tuft_pending: Array[Vector2] = []   # terrain tiles that haven't got their tufts yet
 var _tuft_holder: Node3D = null
 var _paving_cache := {}
+var _arm_cache := {}   # cell of ARM_CELL metres -> the strips near it, each [from, to]
+const ARM_CELL := 32.0
 
 
 var _tuft_job: Dictionary = {}
@@ -734,6 +736,25 @@ func _paving_radii() -> Dictionary:
 			var sq: Dictionary = squares[id]
 			_paving_cache[id] = 0.0 if sq.get("ground", "dirt") == "grass" else float(sq["r"]) * float(sq.get("paving", 0.5))
 	return _paving_cache
+
+
+## How far p is from the nearest stones: `dmin_paved`, and the strips that carry each street in to a square's circle
+## (`_paving_arms`), which the terrain doesn't know about. Reeds used to grow through them.
+func _paving_dist(p: Vector2) -> float:
+	var best: float = _terrain.dmin_paved(p, _paving_radii())
+	if _arm_cache.is_empty():
+		for id: String in squares:
+			var c: Vector2 = squares[id]["c"]
+			var r := float(squares[id]["r"]) + ARM_OVER
+			var near := r + 8.0
+			for arm in _paving_arms(id):
+				var strip := [c, c + (arm["dir"] as Vector2) * r]
+				for x in range(floori((c.x - near) / ARM_CELL), floori((c.x + near) / ARM_CELL) + 1):
+					for z in range(floori((c.y - near) / ARM_CELL), floori((c.y + near) / ARM_CELL) + 1):
+						_arm_cache[Vector2i(x, z)] = _arm_cache.get(Vector2i(x, z), []) + [strip]
+	for strip: Array in _arm_cache.get(Vector2i(floori(p.x / ARM_CELL), floori(p.y / ARM_CELL)), []):
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, strip[0], strip[1])) - street_half)
+	return best
 
 
 # --- Meadow lumps ---------------------------------------------------------------------------------------------------
@@ -931,7 +952,7 @@ func _jam_pad(job: Dictionary, cell: Vector2) -> void:
 		jitter.append(rng.randf_range(0.8, 1.15))
 	if dens < 0.3 or c.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
 		return
-	if _terrain.dmin_paved(c, _paving_radii()) < r + 1.2 or _terrain_pond_at(c, r + 1.0):
+	if _paving_dist(c) < r + 1.2 or _terrain_pond_at(c, r + 1.0):
 		return
 	var foot: Array[Vector3] = []
 	var crown: Array[Vector3] = []
@@ -1018,7 +1039,7 @@ func _tuft_point(groups: Dictionary, o: Vector2, rng: RandomNumberGenerator) -> 
 	var dens := _grass_density(p)
 	if dens < 0.04:
 		return
-	var dp: float = _terrain.dmin_paved(p, _paving_radii())
+	var dp := _paving_dist(p)
 	if dp < 1.5 or _terrain_pond_at(p, 2.0):
 		return
 	# a lawn edge stutters out instead of stopping: the nearer the paving, the likelier a tuft is dropped
@@ -4263,6 +4284,8 @@ func _update_dev_line(pp: Vector2) -> void:
 
 ## The story NPC within Talk range of Pip, or "".
 func _story_npc_near() -> String:
+	if murk_fight.fighting:
+		return ""   # a slip of the thumb mustn't open a chat, or a look at the pond wall, in the middle of it
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var best := ""
 	var bd := Story3D.TALK_RANGE
