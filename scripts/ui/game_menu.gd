@@ -10,6 +10,7 @@ extends CanvasLayer
 ##   it off, as the fart button does; the rest only work in a fight (combat is parked: Later, Combat);
 ## - Status: Pip's sheet;
 ## - Quests: the quest log (QuestLogPanel);
+## - Map: the full map (WorldMapPanel), dim where there is none (painted screens);
 ## In the 3D world (a scene with `save_spot`) Tab, Esc and the pad's View open it, Start opens the map and Start again
 ## comes here; Save works anywhere there, because no save toad stands in the 3D districts.
 ## - Save: only beside a save point (a node in the group "save_point", the save toad), as in FF7; it opens
@@ -19,10 +20,10 @@ extends CanvasLayer
 ## ButtonHints names the buttons and MenuSound makes the noises: the same four in every menu.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Save", "Options"]
-const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.SAVE, Page.OPTIONS]
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Save", "Options"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.MAP, Page.SAVE, Page.OPTIONS]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
 const SAVE_REACH := 260.0
 const SLOTS := 3  # party rows, as in FF7
@@ -181,6 +182,8 @@ func _take() -> void:
 				_open_slots()
 			elif COMMAND_PAGES[_sel] == Page.QUESTS:
 				_open_quests()
+			elif COMMAND_PAGES[_sel] == Page.MAP:
+				_open_map()
 			else:
 				_show(COMMAND_PAGES[_sel])
 		Page.ITEMS:
@@ -262,12 +265,12 @@ func _build_party() -> void:
 	var column := _column(commands, 6)
 	var savable := _near_save_point()
 	for i in COMMANDS.size():
-		var ok := COMMAND_PAGES[i] != Page.SAVE or savable
+		var ok := (COMMAND_PAGES[i] != Page.SAVE or savable) and (COMMAND_PAGES[i] != Page.MAP or _map_hud() != null)
 		var l := UIStyle.label(COMMANDS[i], 46, "text" if ok else "dim")
 		l.custom_minimum_size.x = 200
 		_indent(column, l)
 		_rows.append(l)
-		_enabled.append(true)  # a dim Save still opens, to say why it can't
+		_enabled.append(true)  # a dim Save still opens, to say why it can't; a dim Map only buzzes
 
 	var clock := _window(Rect2(1490, 600, 370, 0))
 	var c := _column(clock, 4)
@@ -418,6 +421,22 @@ func _open_quests() -> void:
 	_step_aside()
 	await QuestLogPanel.open(get_tree()).closed
 	_come_back()
+
+
+## The full map over the game, with this menu out of the way. Back to the party page after.
+func _open_map() -> void:
+	var hud := _map_hud()
+	if hud == null:
+		MenuSound.play(MenuSound.Kind.NO)
+		_picker.refuse()
+		return
+	_step_aside()
+	await hud.open_full().closed
+	_come_back()
+
+
+func _map_hud() -> WorldMapHud:
+	return get_tree().get_first_node_in_group(WorldMapHud.GROUP) as WorldMapHud
 
 
 ## The Options menu over the game, with this menu out of the way. Back to the party page after, unless something in

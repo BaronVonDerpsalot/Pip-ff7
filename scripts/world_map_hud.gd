@@ -10,6 +10,8 @@ const MINI_KEY := &"debug_minimap"
 ## Minimap zoom steps in pixels a metre: near, far, off (0).
 const ZOOMS: Array[float] = [2.6, 1.3, 0.0]
 const MINI := Vector2(300, 300)
+## The group the HUD joins, so the pause menu can find the map of the place Pip is in.
+const GROUP := &"world_map_hud"
 
 var data: WorldMapData
 var view: WorldMapView
@@ -26,6 +28,7 @@ var _first := true
 
 func setup(pip: Node3D, layout: Dictionary) -> void:
 	_pip = pip
+	add_to_group(GROUP)
 	data = WorldMapData.from_layout(layout)
 	layer = 11
 	LookTrial.add_key(MAP_KEY, KEY_O)
@@ -93,6 +96,11 @@ func _follow(force: bool) -> void:
 		view.queue_redraw()
 
 
+## The full map over whatever is up (the pause menu keeps the game paused beneath it).
+func open_full() -> WorldMapPanel:
+	return WorldMapPanel.open(get_tree(), data, _here(), _dir, view.trail)
+
+
 func _apply_zoom() -> void:
 	var z := ZOOMS[_zoom_i]
 	view.visible = z > 0.0
@@ -113,7 +121,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(MAP_KEY) or pad_start:
 		if WorldMapPanel.current == null and not get_tree().paused and not DialogueBox.is_open(get_tree()):
 			get_viewport().set_input_as_handled()
-			WorldMapPanel.open(get_tree(), data, _here(), _dir, view.trail)
+			open_full()
 	elif event.is_action_pressed(MINI_KEY):
 		get_viewport().set_input_as_handled()
 		_zoom_i = (_zoom_i + 1) % ZOOMS.size()
