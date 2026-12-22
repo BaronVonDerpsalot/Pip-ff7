@@ -2778,6 +2778,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	fmat.vertex_color_use_as_albedo = true
 	fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	FairyLights.near_fade(fmat)
 	fm.material_override = fmat
 	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fm.add_to_group(&"strings")
@@ -2788,6 +2789,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	lmat.albedo_color = Color("3a2a22")
 	lmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	lmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	FairyLights.near_fade(lmat)
 	lm.material_override = lmat
 	lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lm.add_to_group(&"strings")

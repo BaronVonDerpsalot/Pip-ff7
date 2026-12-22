@@ -37,7 +37,7 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 - Anyone reacting to Pip has `reacting` in their entry and is left alone here (`hello.md`).
 
 ## What passers-by say
-- `scripts/street_talk.gd` picks it, from `lines/street_talk.txt` (news for the chapter that is open, side-quest news, anytime lines), the villager's own bark set, and the crowd sets in `SHARED`. No line comes round again while a fresh one is left; a line up for under 0.9 s (Pip ran past) counts as unread. Before this a stroller always opened with line one of their set, and the critic counted "Happy festival! Whatever it's for!" 14 times in five minutes.
+- `scripts/street_talk.gd` picks it, from `lines/street_talk.txt` (news for the chapter that is open, side-quest news, anytime lines), the villager's own bark set, and the crowd sets in `SHARED`. No line comes round again while a fresh one is left; a line up for under 0.9 s (Pip ran past) counts as unread, but stays away for two minutes, or the same half line greets him all down a street. Before this a stroller always opened with line one of their set, and the critic counted "Happy festival! Whatever it's for!" 14 times in five minutes.
 - To add lines, just add them: `when:` takes the same checks as `lines/quests.txt`, `who:` is any, frog, squirrel or goose. Geese only say their own.
 - Whoever is talking keeps the floor by 0.7 m, so two people side by side don't swap at every step.
 

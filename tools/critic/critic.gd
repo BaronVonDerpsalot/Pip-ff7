@@ -861,6 +861,9 @@ func _reach() -> void:
 		if target == Vector3.INF:
 			_note("REACH", "%s: NOT THERE" % id)
 			continue
+		if absf(target.x) > 50000.0:
+			_note("REACH", "%s: away until their turn" % id)
+			continue
 		var to := Vector2(target.x, target.z)
 		var from := c
 		for k in 400:   # the nearest open ground to the middle

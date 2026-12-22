@@ -42,3 +42,4 @@ A standing reviewer that builds nothing. After each batch of fixes lands on main
 - 2026-12-22: a villager at x or z of 50,000 or more has been put away until their turn. It isn't a place to walk to, and `STUCK` there is the bot's fault.
 - 2026-12-22: the marsh with pictures in Forward+ makes about one still a minute in the cloud. Run it `fast`, and photograph the few moments that matter with a small autoload probe.
 - 2026-12-22: count the `BARK` lines (`grep BARK log.tsv | cut -f3 | sort | uniq -c | sort -rn`). Repeats don't show in stills and were the worst thing in review 2.
+- 2026-12-22: check a fix on the numbers that found it, over a whole leg. The first go at the repeats passed its tests and a quick look, and still said one line 10 times.

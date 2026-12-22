@@ -164,6 +164,7 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 	wmat.albedo_color = Color("1c2a1c")
 	wmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	wmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	near_fade(wmat)
 	wm.material_override = wmat
 	wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wm.add_to_group(&"strings")
@@ -171,6 +172,13 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 	_strings.append({"node": root, "bulbs": bulbs, "ci": ci, "lights": lights, "pools": pool_nodes})
 	_show(_strings[-1])
 	return root
+
+
+## A cord or a flag right in front of the camera would lie across the whole picture, so it thins out over the last metres.
+static func near_fade(m: StandardMaterial3D) -> void:
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	m.distance_fade_min_distance = 3.5
+	m.distance_fade_max_distance = 6.5
 
 
 func set_night(on: bool) -> void:
