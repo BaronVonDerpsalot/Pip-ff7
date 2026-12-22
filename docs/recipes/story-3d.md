@@ -61,4 +61,5 @@ Write the quest in `lines/quests.txt` (`quests.md`). A step's check can be a fla
 - (2026-12-19) Portraits come from `assets/portraits/`, which is empty in the repo, so boxes show the speaker's initial until they are painted.
 - 2026-12-22: a MultiMesh whose shader reads `COLOR` needs `use_colors = true` with white per instance, or the Compatibility renderer multiplies the paint by nothing and it comes out black.
 - 2026-12-22: an additive glow can't be seen on pale streets by day. Lay a coloured halo over them (normal blending) and put the additive one on top.
+- 2026-12-22: the story probe failed at random on the build machine because strolling villagers got in the way of a talking spot. Reach people and bins with `_reach_alone`, and judge a spot with `_fixed_in_way`, which ignores walkers.
 - 2026-12-22: a centrepiece goes at `[0, 0]` of its clearing. The bluebells looked off-centre because the board's offset put them 5 m from the ring of trees. `drop_props`, `strollers` and `crowd` in the hand file clear the rest of the clearing out.

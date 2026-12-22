@@ -1173,6 +1173,39 @@ func _go_to_npc(id: String, square: String) -> bool:
 	return true
 
 
+## `_go_to_npc`, until `id` is the nearest to talk to. A villager out walking can be stopped on the spot, with Pip in their
+## way: let them pass, then come back.
+func _reach_alone(id: String, square: String) -> bool:
+	var there: bool = await _go_to_npc(id, square)
+	for again in 3:
+		if not there or _story_npc_near() == id:
+			break
+		var c: Vector2 = squares[square]["c"]
+		_pip.position = Vector3(c.x, _ground_y(c.x, c.y), c.y)
+		await get_tree().create_timer(12.0).timeout
+		there = await _go_to_npc(id, square)
+	return there
+
+
+## What stands at `p` for good, "" for nothing. A villager out for a stroll doesn't count: whether one is passing just then
+## depends on how fast the machine runs, and they move on.
+func _fixed_in_way(p: Vector2) -> String:
+	if not _walkable_ground(p):
+		return " (not walkable ground)"
+	var all := _active_blockers
+	var walkers := _active_npcs.map(func(n: Dictionary) -> Variant: return (n.get("wander", {}) as Dictionary).get("blocker", {}))
+	var out := ""
+	for b: Dictionary in all:
+		if walkers.any(func(w: Dictionary) -> bool: return is_same(w, b)):
+			continue
+		_active_blockers = [b]
+		if not _free(p):
+			out = " (%s)" % b
+			break
+	_active_blockers = all
+	return out
+
+
 ## Presses Talk beside `id` and clicks through to the end. Returns whether a conversation opened and closed.
 func _talk_through(id: String) -> bool:
 	if _story_npc_near() != id:
@@ -1235,12 +1268,13 @@ func _people_probe() -> void:
 			continue  # the quests below talk to these, in order
 		if id.begins_with("visitor_"):
 			continue  # not there until they arrive: section 3f talks to them
-		var ok: bool = await _go_to_npc(id, where[id])
+		var ok: bool = await _reach_alone(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
 		if not ok:
 			continue
 		var stand := Vector2(_pip.position.x, _pip.position.z)
-		_check(_free(stand), "%s: the talking spot is walkable ground, clear of blockers" % id)
+		var in_way := _fixed_in_way(stand)
+		_check(in_way == "", "%s: the talking spot is walkable ground, clear of blockers%s" % [id, in_way])
 		var heard := int(GameState.get_npc_flag(id, "talked", 0))
 		_check(await _talk_through(id), "%s: Talk opens a conversation and it ends" % id)
 		_check(int(GameState.get_npc_flag(id, "talked", 0)) == heard + 1, "%s: npc flag talked counted" % id)
@@ -1510,7 +1544,8 @@ func _people_probe() -> void:
 		_check(okv, "visitors: %s is built in %s" % [vid, where.get(vid, "")])
 		if not okv:
 			continue
-		_check(_free(Vector2(_pip.position.x, _pip.position.z)), "visitors: %s's talking spot is walkable ground, clear of blockers" % vid)
+		var in_way := _fixed_in_way(Vector2(_pip.position.x, _pip.position.z))
+		_check(in_way == "", "visitors: %s's talking spot is walkable ground, clear of blockers%s" % [vid, in_way])
 		var vnode: Variant = null
 		for n: Dictionary in _active_npcs:
 			if n.get("story", "") == vid:
@@ -1725,18 +1760,11 @@ func _people_probe() -> void:
 	_check(bins.size() >= 30, "Wickwater has bins to search (%d)" % bins.size())
 	# every bin is built, has a clear talking spot, and is the nearest thing to talk to from there
 	for b: Array in bins:
-		var ok4: bool = await _go_to_npc(b[0], b[1])
+		var ok4: bool = await _reach_alone(b[0], b[1])
 		_check(ok4, "bin %s is built in %s" % [b[0], b[1]])
-		# a villager out walking can be stopped on the spot, with Pip in their way: let them pass, then come back
-		for again in 3:
-			if not ok4 or _story_npc_near() == b[0]:
-				break
-			var bc: Vector2 = squares[b[1]]["c"]
-			_pip.position = Vector3(bc.x, _ground_y(bc.x, bc.y), bc.y)
-			await get_tree().create_timer(12.0).timeout
-			ok4 = await _go_to_npc(b[0], b[1])
 		if ok4:
-			_check(_free(Vector2(_pip.position.x, _pip.position.z)), "bin %s: the talking spot is clear" % b[0])
+			var in_way := _fixed_in_way(Vector2(_pip.position.x, _pip.position.z))
+			_check(in_way == "", "bin %s: the talking spot is clear%s" % [b[0], in_way])
 			_check(_story_npc_near() == b[0], "bin %s: Talk from its spot searches this bin, not something else nearby (%s)" % [b[0], _story_npc_near()])
 	var lm_bins := bins.filter(func(b: Array) -> bool: return String(b[1]).length() == 1)
 	_check(lm_bins.size() >= 12, "the Lantern Market has bins to search (%d)" % lm_bins.size())
@@ -1745,7 +1773,7 @@ func _people_probe() -> void:
 	for b: Array in lm_bins:
 		if searched_n >= 12:
 			break
-		var ok3: bool = await _go_to_npc(b[0], b[1])
+		var ok3: bool = await _reach_alone(b[0], b[1])
 		if not ok3:
 			continue
 		_check(await _talk_through(b[0]), "bin %s: Talk searches it and the conversation ends" % b[0])
