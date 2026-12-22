@@ -34,6 +34,7 @@
 #                            seconds is a cut, and `&` lets a slow one run under the lines
 #   light bluehour 6         with seconds, the light comes over slowly
 #   music reed [beats]       the band: silent, murk, reed, string, chimes, band (all of it), or: music off 3
+#   track festival           a whole recorded track instead (private; without the file the band plays on)
 #   beat 4                   wait for the 4th beat from now, so a cut lands on the music
 #   lamps dark <point> / lamps catch 16     every lantern out, then back one by one over 16 beats
 #   cast <id> <creature>[:skin] <point> <yaw> [prop= act= y= h= swirl=1 lift=]   bring someone in; move, place, uncast, keep
@@ -151,6 +152,7 @@ lamps catch 18 &
 shot 259,-12 23 48 12 13 up=4 fov=56 &
 beat 17
 skylanterns 90 260,-10 19
+track festival
 uncast maestro
 shot Pip 4.4 236 3 0 up=1.05 fov=42
 beat 3
@@ -251,6 +253,7 @@ Firefly [worried]: Pip. It's here. The swirl-eyed ones are standing by the Organ
 shot Pip 4.6 215 5 0 up=0.95 fov=42
 Pip: Keep the music going! Keep everyone playing!
 Firefly: Wake them. Gently. Then we'll see about the beat.
+track murk
 flag murk_arrived
 quest murk_push
 uncast firefly

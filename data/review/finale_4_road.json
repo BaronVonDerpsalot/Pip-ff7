@@ -1,0 +1,23 @@
+{
+	"title": "The road lamps",
+	"look": [
+		"Walk down the far road past Reed Row.",
+		"The lamps catch one after another. Carry on to the end of the road for the ending."
+	],
+	"pr": 404,
+	"card": "THE-243",
+	"added": "2026-12-22",
+	"order": 53,
+	"jump": {
+		"chapter": "wk_road",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"wickwater_done": true
+		},
+		"at": [
+			303,
+			338
+		]
+	}
+}

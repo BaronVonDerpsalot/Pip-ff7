@@ -33,7 +33,7 @@ Gisa (`assets/music/gisa/`) is a Filmstro track exported as four instrument stem
 A different track needs its own loop numbers (`START`, `LOOP_LEN` in `tools/music/make_loops.py`). They were found by matching mel spectrograms of all four renders against themselves for the repeat with the best match (Olympus repeats every 61.94 s; nothing longer matched well), then refining the length to the sample by waveform correlation.
 
 ## Private sound effects (Uppbeat)
-`Sfx` (`scripts/sfx.gd`) plays `local_music/sfx/<name>.ogg` if it is there and is silent if not. Uppbeat files never go in the repo (their licence bans redistributing the audio). Masters: the user's downloads in Drive "Pip music" / `uppbeat`. Wired: `menu_click`, `quest_complete`, `marsh_frogs`, `night_crickets`. A Windows build carries them only if the presets' `include_filter` lists `local_music/sfx/*`.
+`Sfx` (`scripts/sfx.gd`) plays `local_music/sfx/<name>.ogg` if it is there and is silent if not. Uppbeat files never go in the repo (their licence bans redistributing the audio). Masters: the user's downloads in Drive "Pip music" / `uppbeat`. Wired: `menu_click`, `quest_complete`, `marsh_frogs`, `night_crickets`, `fireworks`. A Windows build carries them only if the presets' `include_filter` lists `local_music/sfx/*`.
 
 ## Gotchas
 - **Filmstro names every stem's WAV after the first stem** (2026-12-10, band minigame): all four Gisa zips held a file called "Gisa Percussion.wav", but the audio differed (checked by md5). When unzipping Filmstro stems, go by the zip's name, never the WAV's.

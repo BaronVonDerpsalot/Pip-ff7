@@ -89,6 +89,7 @@ func go(path: String, entry: StringName, just_this := -1) -> void:
 		EndCard.blocked_path = path
 		path = Release.END_CARD
 		entry = &""
+	path = Release.or_ending(path)
 	busy = true
 	_pending_entry = entry
 	var here := get_tree().current_scene

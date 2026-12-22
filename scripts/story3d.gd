@@ -202,6 +202,7 @@ func talk(id: String) -> void:
 	var at := _where(id)
 	if at != Vector3.INF:
 		_look_pip_at(at)
+	_play_talk_sound(def)
 	var box := DialogueBox.open(get_tree(), conv, _box_top, file)
 	if box != null:
 		await box.finished
@@ -212,6 +213,23 @@ func talk(id: String) -> void:
 		if first:
 			apply_on_set(def, flag)
 	_end()
+
+
+## `sound: res://a.ogg | res://b.ogg ...` on an npc block plays one of them, once, as Pip starts the talk (the woman in
+## the bluebells, THE-245: an ethereal babble phrase, no words). Quietly ignored when the file is missing.
+func _play_talk_sound(def: Dictionary) -> void:
+	var opts: PackedStringArray = String(def.get("sound", "")).split("|", false)
+	if opts.is_empty():
+		return
+	var path := opts[randi() % opts.size()].strip_edges()
+	if not ResourceLoader.exists(path):
+		return
+	var pl := AudioStreamPlayer.new()
+	pl.stream = load(path) as AudioStream
+	pl.volume_db = -4.0
+	pl.finished.connect(pl.queue_free)
+	_host.add_child(pl)
+	pl.play()
 
 
 ## A swirl-eyed villager wakes (Pip's fart reached them): the npc flag `woken` (the tracker and quest checks read it), their

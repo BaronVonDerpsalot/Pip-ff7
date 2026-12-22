@@ -1146,7 +1146,8 @@ func _people_probe() -> void:
 				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3",
 				"post_runner_1", "post_runner_2", "post_runner_3",
 				"mr_teeterlow", "bunting_1", "bunting_2", "bunting_3", "bunting_4", "bunting_5", "bunting_6",
-				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter"]:
+				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter",
+				"bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman"]:
 			continue  # the quests below talk to these, in order
 		var ok: bool = await _go_to_npc(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])
@@ -1241,6 +1242,28 @@ func _people_probe() -> void:
 	_check(QuestLog.is_done("lost_tadpoles") and int(GameState.get_flag("tadpoles_found", 0)) == 3, "tadpoles: the quest and the count survive save and load")
 	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the badge survives save and load")
 	_check(Story3D.pick_talk(_story.npc_def("her_moistness_bulratha"))[0].begins_with("wk_bulratha_after"), "tadpoles: after loading, Bulratha has her after line")
+	# 3b2. the light in the bluebells (THE-245): three lights lead to a glade; the woman scene always gives the pressed bluebell
+	GameState.reset()
+	QuestLog.refresh(true)
+	StorySpine.jump("wk_tutorial")
+	Inventory.ensure_started()
+	var blue_steps := ["bluebell_woman", "bluebell_wisp_1", "bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman", "bluebell_woman"]
+	for i in blue_steps.size():
+		var blue_id: String = blue_steps[i]
+		var blue_ok: bool = await _go_to_npc(blue_id, where.get(blue_id, ""))
+		_check(blue_ok, "bluebells: reached %s's talking spot (step %d)" % [blue_id, i])
+		_check(await _talk_through(blue_id), "bluebells: step %d, %s" % [i, blue_id])
+		if i == 0:
+			# the glade is open to walk into, and the woman scene played at once: the keepsake is already safe
+			_check(GameState.item_count("pressed_bluebell") == 1, "bluebells: the woman scene gives the pressed bluebell even before the lights")
+	_check(QuestLog.is_done("bluebells"), "bluebells: every step done, the quest is done")
+	_check(GameState.item_count("pressed_bluebell") == 1, "bluebells: the pressed bluebell arrived exactly once (talking again gave no second)")
+	var blue_saved := GameState.to_dict()
+	GameState.reset()
+	QuestLog.refresh(true)
+	_check(GameState.item_count("pressed_bluebell") == 0, "bluebells: reset clears the bluebell")
+	GameState.from_dict(blue_saved)
+	_check(GameState.item_count("pressed_bluebell") == 1 and QuestLog.is_done("bluebells"), "bluebells: the bluebell and the quest survive save and load")
 	# 3c. Owl's letter: chase the post-runner through three squares; each later tag waits for the one before (chunk 2 of the story run)
 	GameState.reset()
 	QuestLog.refresh(true)
@@ -1521,6 +1544,7 @@ func _people_probe() -> void:
 		await _story_click()
 		rt += 0.25
 	_check(_race_show == null, "race: the gates and rivals are let go")
+	_check(not district_music.held, "race: the district has its music back")
 	_check(_barrow == null and _pip.get_node_or_null("Barrow") == null and _pip_anim.current_animation == "pip_idle" and is_equal_approx(_pip_anim.speed_scale, 1.0),
 			"race: the barrow is gone after it, and his own idle is back (%s)" % _pip_anim.current_animation)
 	_check(GameState.pebbles == race_peb0 + 40 and QuestLog.is_done("barrow_race"), "race: forty pebbles, quest done")
@@ -1595,6 +1619,14 @@ func _people_probe() -> void:
 	for b: Array in bins:
 		var ok4: bool = await _go_to_npc(b[0], b[1])
 		_check(ok4, "bin %s is built in %s" % [b[0], b[1]])
+		# a villager out walking can be stopped on the spot, with Pip in their way: let them pass, then come back
+		for again in 3:
+			if not ok4 or _story_npc_near() == b[0]:
+				break
+			var bc: Vector2 = squares[b[1]]["c"]
+			_pip.position = Vector3(bc.x, _ground_y(bc.x, bc.y), bc.y)
+			await get_tree().create_timer(12.0).timeout
+			ok4 = await _go_to_npc(b[0], b[1])
 		if ok4:
 			_check(_free(Vector2(_pip.position.x, _pip.position.z)), "bin %s: the talking spot is clear" % b[0])
 			_check(_story_npc_near() == b[0], "bin %s: Talk from its spot searches this bin, not something else nearby (%s)" % [b[0], _story_npc_near()])
