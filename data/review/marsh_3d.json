@@ -1,12 +1,13 @@
 {
-	"title": "The marsh in 3D",
+	"title": "The marsh in 3D, after your notes",
 	"look": [
-		"Walk all four marsh places to the overworld: should these replace the paintings?",
-		"Is the camera at a good distance, and does Pip walk at a good pace?",
-		"Watch the frog, Firefly and squirrel scenes: can you always see who's talking?"
+		"Do the close-ups stay close now, and can you always see who's talking?",
+		"Is Firefly big, orange and bright enough to look like somebody important?",
+		"At the pool, take the left fork to its dead end and search the dustbin.",
+		"Leave by the south after the squirrel and come back in: the old Firefly should be gone."
 	],
-	"pr": 460,
-	"card": "THE-241",
+	"pr": 0,
+	"card": "THE-279",
 	"added": "2026-12-22",
 	"order": 21,
 	"jump": {
@@ -15,5 +16,6 @@
 		"flags": {
 			"prologue": true
 		}
-	}
+	},
+	"rev": 2
 }

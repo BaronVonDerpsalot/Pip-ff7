@@ -1,12 +1,12 @@
 # Recipe: the Prologue's marsh screens in 3D
 
 The four painted marsh screens (arrival, sign, lily pad pool, light in mist) can be shown as 3D places in the overworld's
-look. The paintings are the default until the user says yes to the 3D ones.
+look, and they are by default (the user's yes, DECISIONS 2026-12-22). The paintings are still there behind the switch.
 
 ## The switch
 - Debug menu, "Marsh in 3D": this machine only, kept for next time, and it changes over at once on a marsh screen.
 - The in-game review list (V or R3), "The marsh in 3D": shows it for that item only.
-- `marsh_3d` in `release.json`: the default for everybody, builds included. Set it `true` to ship the 3D marsh.
+- `marsh_3d` in `release.json`: the default for everybody, builds included. `true` since 2026-12-22; `false` brings the paintings back.
 
 ## How it works
 - The painted `Screen` stays underneath and runs everything: walk area, story scenes, villagers, minigame hosts, exits,
@@ -19,6 +19,12 @@ look. The paintings are the default until the user says yes to the 3D ones.
 - Off the painted path Pip may walk `grow` metres further each side, less the water. A 3D save made there puts him back
   on the path when it's opened on the painting.
 
+- Firefly here and on the overworld is `Firefly3D` (`scripts/firefly_3d.gd`): the orange beetle, lit by `glow`. The
+  painted screens keep the drawn `FireflyFollower`, which still decides where she flies.
+- The dustbin at the pool's dead end is `MarshBin` (`scripts/marsh_bin.gd`), placed by `bin` in `PLACES`; 3D only.
+- Steps made for these scenes (`lines/cutscenes.txt`, top): `wipe`, `prop <name> pocket <who>`, `prop <name> held <who>`
+  and `view ahead` (the camera cuts to in front of Pip, looking back at whoever is after him).
+
 ## Checking a change
 - `run_tests.tscn -- only=marsh_view_3d`: the painted marsh's own story tests again in 3D, plus ways through, wading, steps, saves.
 - The bot, both ways: `bot.tscn -- --bot --from=marsh --marsh3d`, and `--stress --marsh3d` for the rough player.
@@ -30,3 +36,6 @@ look. The paintings are the default until the user says yes to the 3D ones.
 - 2026-12-22: a scene may start wherever Pip happens to stand, so every walkable spot must be dry. The wading test guards it.
 - 2026-12-22: `Geometry2D.offset_polygon` treats a clockwise outline as a hole and returns nothing useful. Reverse it first.
 - 2026-12-22: the wide shot of the sign needs its own camera mark (`looks`), because the painted sign and the 3D one don't line up.
+- 2026-12-22: `Feel`'s shake used to write the camera's zoom outright, so any shake during a close-up snapped the view wide. It now adds to what is there. Anything else that nudges a camera must do the same.
+- 2026-12-22: the toon fill has its own sun (`light_dir`), set for a camera in the south. Look from the north and everybody is in shade unless it's turned round (`MarshView3D._light_side`).
+- 2026-12-22: Compatibility renders of these scenes reach about 15 game seconds a minute in the cloud. Skip ahead with `flags=beat:...` and `pip=x,y` rather than waiting for a scene to come round.

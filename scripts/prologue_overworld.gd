@@ -123,7 +123,7 @@ func _ready() -> void:
 	_pip.rotation.y = _yaw
 	_camera.position = _camera_target()
 	_aim_camera()
-	_firefly.position = _pip.position + Vector3(-0.8, 1.9, 0.4)
+	_firefly.position = _pip.position + Vector3(-1.15, 2.0, 0.4)
 	_play("pip_idle", 1.0)
 	_intro_beat.call_deferred()
 	if back.is_empty():
@@ -740,48 +740,11 @@ func _build_pip() -> void:
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 
 
-## Firefly (kept simple, as in the marsh): a warm light with a glowing body that trails Pip's shoulder and lights the way.
+## Firefly trails Pip's shoulder and lights the way, the same body as in the marsh.
 func _build_firefly() -> void:
-	_firefly = Node3D.new()
+	_firefly = Firefly3D.new()
 	_firefly.name = "Firefly"
 	add_child(_firefly)
-	var body := MeshInstance3D.new()
-	var ball := SphereMesh.new()
-	ball.radius = 0.09
-	ball.height = 0.18
-	body.mesh = ball
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.95, 0.6)
-	body.material_override = mat
-	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_firefly.add_child(body)
-	var halo := Sprite3D.new()
-	var grad := GradientTexture2D.new()
-	grad.fill = GradientTexture2D.FILL_RADIAL
-	grad.fill_from = Vector2(0.5, 0.5)
-	grad.fill_to = Vector2(0.5, 0.0)
-	grad.width = 64
-	grad.height = 64
-	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(1.0, 0.95, 0.6, 0.9), Color(1.0, 0.85, 0.35, 0.3), Color(1.0, 0.8, 0.3, 0.0)])
-	g.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
-	grad.gradient = g
-	halo.texture = grad
-	halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	halo.shaded = false
-	halo.pixel_size = 0.012
-	halo.transparent = true
-	halo.double_sided = true
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	halo.modulate = Color(1, 1, 1, 0.9)
-	_firefly.add_child(halo)
-	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.85, 0.45)
-	light.light_energy = 0.9
-	light.omni_range = 6.0
-	light.shadow_enabled = false
-	_firefly.add_child(light)
 
 
 func _play(clip: String, pace: float) -> void:
@@ -827,7 +790,7 @@ func _physics_process(delta: float) -> void:
 	_camera.position = _camera.position.lerp(_camera_target(), minf(1.0, delta * 5.0))
 	_aim_camera()
 	_firefly_t += delta
-	var home := _pip.position + Vector3(-0.8, 1.9, 0.5) + Vector3(sin(_firefly_t * 2.1) * 0.18, sin(_firefly_t * 3.0) * 0.22, cos(_firefly_t * 1.7) * 0.15)
+	var home := _pip.position + Vector3(-1.15, 2.0, 0.5) + Vector3(sin(_firefly_t * 2.1) * 0.18, sin(_firefly_t * 3.0) * 0.22, cos(_firefly_t * 1.7) * 0.15)
 	_firefly.position = _firefly.position.lerp(home, minf(1.0, delta * 3.5))
 
 

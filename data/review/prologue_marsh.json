@@ -1,11 +1,12 @@
 {
-	"title": "Prologue: the rewritten marsh scenes",
+	"title": "Prologue: the marsh story, after your notes",
 	"look": [
-		"Read it as a newcomer: is it clear where Pip is and who he's following?",
-		"Check the faces in the dialogue box and the staging."
+		"First sign: does Pip wipe his feet, and does the ice cream tub go in his pocket?",
+		"The pool: is it clear Mistle is asking for help for her friend, and does Firefly's first fart make you laugh?",
+		"The squirrel: can you see her chase him, and that the letter goes back in her bag for later?"
 	],
-	"pr": 399,
-	"card": "THE-241",
+	"pr": 0,
+	"card": "THE-279",
 	"added": "2026-12-22",
 	"order": 20,
 	"jump": {
@@ -13,5 +14,6 @@
 		"flags": {
 			"prologue": true
 		}
-	}
+	},
+	"rev": 2
 }
