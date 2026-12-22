@@ -15,8 +15,8 @@ Pip runs between them, farting to keep their energy up. While enough are awake t
 - Too many asleep is a **surge**: the murk takes back this verse, Firefly's flash gives everyone some energy, and it carries on.
   Nothing restarts. After two surges, or 110 s on one verse, easy mode and "Skip this bit" are offered.
 - The tune's stems and the edge of the murk follow how many are awake, so `murk_arrives` has no `track` step.
-- While it is on: strollers are sent off, the minimap hides, the camera draws back until the whole ring is in view, and a fart
-  makes nobody sick. An npc entry marked `juggled` belongs to the fight, one marked `fled` is out of the way: other scripts skip both.
+- While it is on: strollers are sent off, the minimap hides, the camera draws back until the whole ring is in view, Pip
+  runs (his own run or walk comes back after), and a fart makes nobody sick. An npc entry marked `juggled` belongs to the fight, one marked `fled` is out of the way: other scripts skip both.
 
 ## Tuning
 Change `LASTS` (seconds from full to asleep) and `EVERY` (seconds between blobs), one number per verse. Then run the bots:
@@ -37,3 +37,5 @@ godot --headless --path . --fixed-fps 60 res://scratch/murk_fight/shot.tscn -- -
 ## Gotchas
 - (2026-12-22) A bot "stuck" in open ground was a paused game: the "Stuck?" card had opened. Print `get_tree().paused` before
   looking for blockers. The card's clock now starts at Pip's first fart.
+- (2026-12-22) At walking pace the third verse is a stalemate (3 minutes, no win), so the fight switches running on. Change Pip's
+  speed and the fight changes with it: run the bots again.

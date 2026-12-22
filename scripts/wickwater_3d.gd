@@ -2001,7 +2001,8 @@ func _murk_fight_through(limit := 300.0) -> float:
 		t += get_physics_process_delta_time()
 	t = 0.0
 	_auto = true
-	_run = true
+	var pace := speed_scale
+	speed_scale = START_SPEED_SCALE   # the probes walk at half of it, and nobody wins at that
 	var stuck := 0.0
 	var who := -1
 	_pip.position = Vector3(Cinema3D.MURK_AT.x + LANE, 0.0, Cinema3D.MURK_AT.y + 2.5)
@@ -2035,6 +2036,7 @@ func _murk_fight_through(limit := 300.0) -> float:
 			_check(false, "murk fight: Pip is stuck at %s (game paused %s)" % [now, get_tree().paused])
 			break
 	_auto_dir = Vector2.ZERO
+	speed_scale = pace
 	print("PROBE murk fight: %.0f s, %d surges" % [t, murk_fight.rules.surges])
 	return t
 

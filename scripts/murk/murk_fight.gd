@@ -51,6 +51,7 @@ var _live := false
 var _offered := 0
 var _verse_t := 0.0            # seconds on this verse, from his first fart: someone still looking round isn't stuck
 var _begun := false
+var _ran := false              # whether he was running before the fight
 
 
 func setup(host: Node3D) -> void:
@@ -108,6 +109,12 @@ func _process(delta: float) -> void:
 	_view = move_toward(_view, 1.0 if live else 0.0, delta / 1.4)
 	if live != _live:
 		_live = live
+		# he runs: walking, the last verse can't be won. The run button still works, and his own choice comes back after
+		if live:
+			_ran = _host.get("_run")
+			_host.set("_run", true)
+		else:
+			_host.set("_run", _ran)
 		if _host.get("_map_hud") != null:
 			_host.get("_map_hud").set("visible", not live)   # everyone is in view, and it would cover their bars
 	if _hud != null:
