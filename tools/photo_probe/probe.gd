@@ -88,6 +88,7 @@ func _run() -> void:
 	var mode: Object = load("res://scripts/photo/photo_mode.gd").get("current")
 	_check(mode != null and paused, "photo mode is open and the game holds still")
 	if mode != null:
+		await _camera_stays_out_of_things(mode, scene)
 		await mode.call("take")
 		await _wait(8)
 		await _shot("4-caption")
@@ -100,3 +101,43 @@ func _run() -> void:
 	_check(not paused and current_scene.get_viewport().get_camera_3d() != null, "the game carries on with its own camera")
 	await _shot("6-after")
 	quit()
+
+
+## Drives both cameras hard at the ground and the houses (LPR-37: it fell through the floor).
+func _camera_stays_out_of_things(mode: Object, scene: Node) -> void:
+	var cam: Camera3D = mode.get("_cam")
+	var low := INF
+	mode.set("_pitch", -0.15)
+	for i in 60:
+		mode.set("_dist", 1.6 + i * 0.48)
+		mode.set("_yaw", i * 0.7)
+		mode.call("_place_camera")
+		var p := cam.global_position
+		low = minf(low, p.y - float(scene.call("_ground_y", p.x, p.z)))
+	_check(low >= 0.29, "circling, the camera stays above the ground (lowest %.2f m)" % low)
+	mode.set("_dist", 6.0)
+	mode.set("_pitch", 0.3)
+	mode.call("_place_camera")
+	mode.call("_swap_mode")
+	_check(mode.get("_free") == true, "Y swaps to free roam")
+	low = INF
+	var far := 0.0
+	var inside := 0
+	var target: Vector3 = mode.get("_target")
+	for k in 16:
+		for i in 80:
+			mode.call("_roam", Vector3(cos(k * TAU / 16.0), -0.4 if k % 2 == 0 else 0.02, sin(k * TAU / 16.0)) * 0.4)
+			var p := cam.global_position
+			low = minf(low, p.y - float(scene.call("_ground_y", p.x, p.z)))
+			far = maxf(far, Vector2(p.x - target.x, p.z - target.z).length())
+			inside += 1 if mode.call("_in_house", p) else 0
+		mode.set("_at", target + Vector3(0, 1.5, 0))
+	_check(low >= 0.29, "roaming, the camera stays above the ground (lowest %.2f m)" % low)
+	_check(far < 14.1 and far > 5.0, "it can go %.1f m from Pip and no further" % far)
+	_check(inside == 0, "it never ends up inside a house (%d)" % inside)
+	mode.set("_at", target + Vector3(3, 1.0, 4))
+	mode.call("_roam", Vector3.ZERO)
+	await _wait(4)
+	await _shot("3b-free-roam")
+	mode.call("_swap_mode")
+	await _wait(3)

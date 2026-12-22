@@ -1004,6 +1004,9 @@ func _lake_game_probe() -> void:
 		await get_tree().process_frame
 	await _lake_shot("lake_game_host")
 	await _tap("talk")
+	_check(_story.busy and place_game == null, "the donkey says what the game is first")
+	await _lake_shot("lake_game_talk")
+	await _hear_out()
 	_check(place_game != null and MinigameLink.active(), "Talk starts the game in the place, with no scene change")
 	if place_game == null:
 		get_tree().quit(1)
@@ -1040,6 +1043,7 @@ func _lake_game_probe() -> void:
 	_pip.position = beside
 	await get_tree().process_frame
 	await _tap("talk")
+	await _hear_out()
 	_check(place_game != null, "Talk starts it again")
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit(0 if _fails.is_empty() else 1)
@@ -1122,6 +1126,20 @@ func _tap(action: String) -> void:
 	await get_tree().process_frame
 	Input.action_release(action)
 	await get_tree().process_frame
+
+
+## Presses through what a host says before their game starts.
+func _hear_out() -> void:
+	for i in 90:  # through what he has to say
+		if place_game != null:
+			break
+		for down: bool in [true, false]:  # a box reads events, which _tap doesn't send
+			var press := InputEventAction.new()
+			press.action = &"talk"
+			press.pressed = down
+			Input.parse_input_event(press)
+			await get_tree().process_frame
+		await get_tree().create_timer(0.1).timeout
 
 
 func _lake_shot(shot_name: String) -> void:

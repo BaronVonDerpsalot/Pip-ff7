@@ -1,16 +1,23 @@
 {
 	"title": "Stone skimming and lake sounds",
 	"look": [
-		"Talk to the donkey on the jetty and throw a few stones.",
-		"Listen for the lapping, the plips and the splash. Does the throw feel good?"
+		"Talk to the donkey on the jetty: he explains the game first.",
+		"Throw a few. The words are sharp, the meters make sounds, and every skip knocks in the pad."
 	],
 	"pr": 402,
 	"card": "THE-232",
 	"added": "2026-12-22",
+	"rev": 2,
 	"order": 80,
 	"jump": {
 		"see": [
-			{"at": [397, -24.8], "say": "Talk to the donkey on the jetty."}
+			{
+				"at": [
+					397,
+					-24.8
+				],
+				"say": "Talk to the donkey on the jetty."
+			}
 		],
 		"chapter": "wk_arrive",
 		"flags": {
