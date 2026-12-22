@@ -119,7 +119,9 @@
 				"0": "Ice cream counter (quest: ice_cream_rain, count the tub)"
 			},
 			"story_stalls": {
-				"0": "market_stallholders"
+				"0": "market_stallholders",
+				"5": "berry_seller",
+				"7": "cloth_seller"
 			},
 			"covers": [
 				"Lantern Market:c",

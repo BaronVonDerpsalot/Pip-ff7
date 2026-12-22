@@ -233,7 +233,8 @@ func wake(id: String) -> bool:
 
 
 ## The `on_set` effects of an npc block for `flag`, run the first time a talk sets it: `count:<counter>` adds 1 to an
-## int flag (a quest step checks `flag:<counter>:3`), `item:<id>[:n]` and `pebbles:<n>` are rewards.
+## int flag (a quest step checks `flag:<counter>:3`), `item:<id>[:n]` and `pebbles:<n>` are rewards,
+## `take:<id>[:n]` takes a carried thing back.
 static func apply_on_set(def: Dictionary, flag: String) -> void:
 	for line: String in def.get("on_sets", []):
 		var parts := line.split("|")
@@ -247,6 +248,8 @@ static func apply_on_set(def: Dictionary, flag: String) -> void:
 				"item":
 					Inventory.ensure_started()
 					GameState.add_item(eff[1], int(eff[2]) if eff.size() > 2 else 1)
+				"take":
+					GameState.remove_item(eff[1], int(eff[2]) if eff.size() > 2 else 1)
 				"pebbles":
 					GameState.pebbles += int(eff[1])
 				_:
