@@ -222,6 +222,9 @@ func _ready() -> void:
 	add_child(visitor_groups)
 	visitor_groups.setup(self)
 	_story.setup(self)
+	add_child(_react)
+	_react.setup(self)
+	_react.replied.connect(func(_n: Dictionary) -> void: _bark_line += 1)
 	_routines = NpcRoutines.new()
 	_routines.setup(self)
 	_ambience = CrowdAmbience.new()
@@ -1629,6 +1632,10 @@ var _kit_blockers: Array[Dictionary] = []
 var visitor_groups := VisitorGroups.new()
 var _fart_t := 0.0
 var farts_let := 0
+var _react := NpcReact.new()        # how people take Pip's hellos and farts
+var _greeting := false              # he is saying hello to someone about to talk to him
+var _spot_body: Node3D              # the creature _place just made, for _story_spot
+var stall_keepers := StallKeepers.new()
 var npc_wander := NpcWander.new()   # the debug menu's "NPCs wander" row switches `npc_wander.enabled`
 var _chunk_marker_list: Array = []
 var _chunk_spot_list: Array = []
@@ -2838,6 +2845,7 @@ func _place_path(it: Dictionary) -> String:
 
 ## One placement from the layout, at its offset `at` from the square's centre `c`.
 func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
+	_spot_body = null
 	# "when": "<checks>" (QuestLog checks joined with +): a placement only the story brings in, such as the toad in the courtyard
 	for chk in String(it.get("when", "")).split("+", false):
 		if not QuestLog.passes(chk.strip_edges()):
@@ -2865,10 +2873,11 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			if float(it.get("block", 0.6)) > 0.0:
 				blk = {"c": p, "r": float(it.get("block", 0.6))}
 				_blockers.append(blk)
+			_spot_body = body
 			# "wander": metres from its spot (0 stays put). Default: a person with a bark or a story strolls a little.
 			var wr := float(it.get("wander", (STORY_STROLL_RADIUS if it.has("story") else STROLL_RADIUS) if (it.has("bark") or it.has("story")) else 0.0))
 			if it.has("bark") and not it.has("story"):
-				var entry := {"pos": pos, "bark": it["bark"], "who": "villager"}
+				var entry := {"pos": pos, "bark": it["bark"], "who": "villager", "body": body}
 				NpcWander.register(entry, body, blk, wr, seed_)
 				_chunk_npc_list.append(entry)
 			elif it.has("story"):
@@ -2889,6 +2898,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			kc.rotation_degrees.y = yaw
 			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
 			add_child(kc)
+			_spot_body = kc
 			kc.instrument = String(it.get("plays", "none"))
 			var blks: Array[Dictionary] = []
 			if float(it.get("block", 0.6)) > 0.0:
@@ -3135,6 +3145,9 @@ func _story_spot(id: String, it: Dictionary, p: Vector2, c: Vector2) -> void:
 		stand = p + Vector2(float(it["stand"][0]), float(it["stand"][1]))
 	var entry := {"pos": Vector3(p.x, 0, p.y), "story": id, "who": String(it["t"]),
 			"stand": Vector3(stand.x, 0, stand.y), "reach": reach}
+	if _spot_body != null:
+		entry["body"] = _spot_body
+		_spot_body = null
 	if _kit_node != null:
 		entry["swirl_node"] = _kit_node  # a hypnotised villager: the farts wake it (let_fart)
 		entry["party"] = _kit_party
@@ -3483,7 +3496,7 @@ func _physics_process(delta: float) -> void:
 		dir = Vector2.ZERO
 	elif _story != null and _story.busy:
 		dir = _story.drive  # a cutscene walks Pip; a conversation holds him still
-	elif _fart_t > 0.0:
+	elif _fart_t > 0.0 or _greeting:
 		dir = Vector2.ZERO  # a fart holds him still
 	elif not _auto:
 		# "up" is away from the camera: turn the stick by the camera's yaw
@@ -3810,6 +3823,8 @@ func let_fart() -> void:
 				and VisitorGroups.distance(n, pp) <= FART_RANGE \
 				and GameState.get_npc_flag(n["story"], "woken") != true:
 			woken.append(n["story"])
+	if not _story.busy:   # in a cutscene everybody has their part to play
+		_react.fart(pp, woken)
 	await get_tree().create_timer(maxf(FART_HOLD - FART_RELEASE, 0.1)).timeout
 	_fart_t = 0.0
 	if _pip_anim != null:
@@ -3817,6 +3832,19 @@ func let_fart() -> void:
 		_pip_moving = false
 	for id in woken:
 		await _story.wake(id)
+
+
+## Pip says hello to someone with something to tell him, and then they tell him.
+func _greet_and_talk(id: String) -> void:
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == id:
+			var hold := _react.greet(n)
+			if hold > 0.0:
+				_greeting = true
+				await get_tree().create_timer(hold).timeout
+				_greeting = false
+			break
+	_story.talk(id)
 
 
 ## A green puff that swells and fades behind Pip.
@@ -3865,7 +3893,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
 	if Input.is_action_just_pressed("fart") and not debug_frozen and not _interior_open and not _int_busy \
-			and not _story.busy and _fart_t <= 0.0:
+			and not _story.busy and _fart_t <= 0.0 and not _greeting:
 		let_fart()
 	_stream_timer += delta
 	if _stream_timer > 0.2:
@@ -3880,28 +3908,35 @@ func _process(delta: float) -> void:
 			if debug_frozen or not _story.check_link():
 				_story.check_triggers(Vector2(_pip.position.x, _pip.position.z))
 	if not _interior_open and not _int_busy and _story.can_talk() and Input.is_action_just_pressed("talk") and not debug_frozen \
-			and PauseMenu.closed_frame != Engine.get_process_frames():
+			and not _greeting and PauseMenu.closed_frame != Engine.get_process_frames():
 		var ppm := Vector2(_pip.position.x, _pip.position.z)
 		var story_npc := _story_npc_near()
+		var taken := story_npc != "" or not _spot_near().is_empty()   # a door, a way out or a game to play comes before a hello
 		if story_npc != "":
-			_story.talk(story_npc)
+			_greet_and_talk(story_npc)
 		for m: Dictionary in ([] if story_npc != "" else _active_markers):  # a person or a sign to read wins over a door
 			if ppm.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
 				continue
 			if m["interior"] != "":
+				taken = true
 				_cut_interior(m)
 				break
 			if String(m.get("exit_to", "")) != "" and not _leaving:
+				taken = true
 				if exit_is_open(m):
 					_leave_region(m)
 				else:
 					_story.say(String(m.get("exit_shut", "")))
 				break
+		if not taken:
+			_react.hello_near(ppm)
 	elif _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
 		_leave_interior()
 	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
 			_interior_open or _int_busy or _story.busy or debug_frozen)
 	_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
+	stall_keepers.tick(_active_npcs, _routines, Vector2(_pip.position.x, _pip.position.z),
+			Vector2(_cam.global_position.x, _cam.global_position.z) if _cam != null else Vector2(INF, INF), delta)
 	_ambience.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
 	_update_barks()
 	_update_spots()
@@ -4219,8 +4254,9 @@ func _update_barks() -> void:
 		var bd := 3.8
 		if not _interior_open and not _story.busy:
 			for n: Dictionary in _active_npcs:
-				if n.get("story", "") != "" or n.has("inside"):
-					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing
+				if n.get("story", "") != "" or n.has("inside") or n.has("in_line"):
+					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing, and one in
+					# a line has lines of their own (NpcRoutines)
 				var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z))
 				if d < bd:
 					bd = d
@@ -4236,8 +4272,10 @@ func _update_barks() -> void:
 		_bark_target = best
 		_bark_line = 0
 		barks_heard += 1
-	elif Input.is_action_just_pressed("talk"):
-		_bark_line = (_bark_line + 1) % lines.size()
+	if best.has("reacting"):   # busy with Pip's hello (which moves the bark on once it is answered), or being sick
+		_bark3d.visible = false
+		return
+	_bark_line %= lines.size()
 	_bark3d.global_position = (best["pos"] as Vector3) + Vector3(0, 1.95, 0)
 	_bark3d.text = String(lines[_bark_line]) + ("   >" if lines.size() > 1 else "")
 	_bark3d.visible = true
@@ -4492,6 +4530,7 @@ func _check(ok: bool, what: String) -> void:
 ## (the --story probe tests the cutscenes themselves).
 func _skip_story_triggers() -> void:
 	_story.links_on = false
+	_react.greets = false
 	for t: Dictionary in _story.read_triggers():
 		var cs: String = t.get("cutscene", "")
 		if cs != "":

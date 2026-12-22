@@ -30,6 +30,12 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 - Probe additions (`--routines`): villagers were served, a group of three or more formed, crowd sound rises near villagers and is silent far away.
 - (2026-12-21) The old probe step "carries on once Pip has gone" used Pip's own spot, which can be within 5 m of the crossing walker once the random day changes; it now moves Pip 12 m away.
 
+## What people say at stalls (THE-250)
+- `== stall <kind>` in `lines/routines.txt`, with lines `way:` (walking up), `wait:` (in the line), `buy:` (being served) and `got:` (leaving). The kinds are the stalls' own (`berries`, `carver`, `cloth`, `pots`, `rope`), plus `any`, which everyone can also draw from and shops use.
+- Nobody in a line says what somebody else in that line has said, and one person in it talks at a time (`_stall_say`). More lines: just add them.
+- Keepers behind a counter are run by `scripts/stall_keepers.gd` (THE-249): they stand, and gesture when serving, chatting or near Pip.
+- Anyone reacting to Pip has `reacting` in their entry and is left alone here (`hello.md`).
+
 ## Rules
 - Pathing: straight at the spot, sidestepping blockers (fixed buildings and props) by 35 to 110 degrees, on the district's walk ground. Other villagers are ignored, so nobody blocks anybody. A watchdog puts a villager on the spot after 5 s without progress and counts it; the probe fails on any, so fix the spot, not the watchdog.
 - Cost: only villagers within 34 m of Pip move; the rest stand frozen. Animations pause while standing (the walk clip is the only one the creatures have). `NpcRoutines.tier`: 2 all in range, 1 nearest four at 15 Hz, 0 off. The low-spec presets should set it; nothing sets it yet. Measured about 0.1 to 0.2 ms a tick headless with four moving (the probe's `COST` lines); judge real frame time with `--fps` on the PC.

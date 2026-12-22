@@ -1,0 +1,350 @@
+class_name NpcReact
+extends Node
+## How the people of a 3D district react to Pip (docs/recipes/hello.md): his hellos, in three levels of cheek (THE-251), and his
+## farts, which make anyone near go green and be sick. Added by the district (district_3d.gd), which hands it `_active_npcs` entries.
+##
+## A hello makes them jump, and then they may or may not answer. Answered, the next one is chirpy again (level 1); ignored,
+## it gets cheekier (2), then insolent and insistent (3). Level 3 always gets through: they fall over, or something as
+## daft, and say hello in the end. Whoever is reacting (`reacting` in their entry) is left alone by NpcWander,
+## NpcRoutines, StallKeepers and NpcTurns until they are done.
+
+signal replied(n: Dictionary)
+
+const HELLO_RANGE := 3.8        ## metres (the shopkeepers' windows are the far ones)
+const ANSWER_CHANCE := 0.5      ## at levels 1 and 2
+const FALL_CHANCE := 0.65       ## at level 3; the rest do one of SHOCKS
+const FALLS: Array[String] = ["knock_down", "faint"]
+const SHOCKS: Array[String] = ["jump", "stomp", "cast", "victory", "dance_swing", "dance_arms"]
+const SHOCK_S := 2.6            ## a shock that goes on longer than this is cut short
+const GREET_AGAIN_S := 90.0     ## someone with something to say is only greeted first when it's been this long
+const GREET_S := 0.6            ## and how long that holds up the talk
+const SICK_RANGE := 5.0         ## metres from Pip's fart
+const SICK_MAX := 6             ## the nearest few, so a full square doesn't stall the game
+const FOES: Array[String] = ["murk", "grunt", "foreman", "general", "warden", "warrior"]
+
+const ANSWERS := ["Hello!", "Oh! Hello, dear.", "Hello, hello.", "Evening! Morning! One of those.", "Hello yourself!", "Well, hello!",
+	"Ooh, you made me jump. Hello!", "And a good hello to you."]
+const IGNORES := ["...", "...", "Hm?", "(looks the other way)", "(pretends to be a post)", "(studies the sky)"]
+const AT_LAST := ["All right, all right! Hello!", "Ow. ...Hello.", "HELLO! There! Happy?", "I heard you the first time. Hello.",
+	"My heart! ...Hello.", "Hello. Goodness me. Hello."]
+const GASPS := ["Waaah!", "Eek!", "Gaaah!", "Aaagh!"]
+const SICK_WORDS := ["Oh no. Oh n-", "What IS that?", "I don't feel...", "My eyes!", "Not again.", "Is that... HRRK."]
+
+var rng := RandomNumberGenerator.new()
+## Off in the probes that press Talk and expect the conversation there and then.
+var greets := true
+var hellos := 0
+var sick := 0
+var _host: Node3D
+var _pip_label: Label3D
+var _labels: Array[Label3D] = []
+var _babble: Babble
+
+
+func setup(host: Node3D) -> void:
+	name = "NpcReact"
+	_host = host
+	rng.randomize()
+	_babble = Babble.new()
+	add_child(_babble)
+
+
+## Their body in the world, or null for a thing to read, an enemy, and anyone who isn't there just now.
+static func body_of(n: Dictionary) -> Node3D:
+	if n.has("inside") or n.has("away") or n.has("group_away"):
+		return null
+	for key: String in ["swirl_node", "body", "node"]:
+		var v: Variant = n.get(key)
+		if v != null and is_instance_valid(v) and (v as Node3D).is_visible_in_tree():
+			var kind := (v as KitCreature).creature if v is KitCreature else (v as Node3D).scene_file_path.get_file()
+			return null if FOES.any(func(f: String) -> bool: return kind.begins_with(f)) or kind.begins_with("wheelbarrow") else v as Node3D
+	return null
+
+
+## Says hello to the nearest one. False when nobody is near enough (or they are still busy with the last one).
+func hello_near(pip: Vector2) -> bool:
+	var best: Dictionary = {}
+	var bd := HELLO_RANGE
+	for n: Dictionary in _host.get("_active_npcs"):
+		var d := pip.distance_to(Vector2(n["pos"].x, n["pos"].z))
+		if d < bd and body_of(n) != null:
+			bd = d
+			best = n
+	if best.is_empty() or best.has("reacting"):
+		return false
+	hello(best)
+	return true
+
+
+## One hello, start to finish.
+func hello(n: Dictionary) -> void:
+	var level := int(n.get("hello", 1))
+	var body := body_of(n)
+	if body == null or n.has("reacting"):
+		return
+	n["reacting"] = true
+	n["greeted"] = Time.get_ticks_msec()
+	hellos += 1
+	_say_hello(n, level)
+	await _wait(0.35)
+	if not _still(n, body):
+		return
+	_face_pip(body)
+	if level < 3:
+		await _startle(body)
+		if not _still(n, body):
+			return
+		if rng.randf() < ANSWER_CHANCE:
+			await _answer(n, body, ANSWERS)
+		else:
+			n["hello"] = level + 1
+			_label(body, _one(IGNORES), 1.1)
+			await _wait(1.3)
+	else:
+		_label(body, _one(GASPS), 1.2, 1.4)
+		await _shock(body)
+		if _still(n, body):
+			await _answer(n, body, AT_LAST)
+	_done(n, body)
+
+
+## Someone with something to say gets a hello first, then the talk opens. How long to wait for that, in seconds.
+func greet(n: Dictionary) -> float:
+	var body := body_of(n)
+	if not greets or body == null or n.has("reacting") or Time.get_ticks_msec() - int(n.get("greeted", -1000000)) < GREET_AGAIN_S * 1000.0:
+		return 0.0
+	n["greeted"] = Time.get_ticks_msec()
+	hellos += 1
+	_say_hello(n, 1)
+	_greeted(n, body)
+	return GREET_S
+
+
+func _greeted(n: Dictionary, body: Node3D) -> void:
+	n["reacting"] = true
+	await _wait(0.2)
+	if _still(n, body):
+		_face_pip(body)
+		await _startle(body)
+	_done(n, body)
+
+
+func _say_hello(n: Dictionary, level: int) -> void:
+	var pip: Node3D = _host.get("_pip")
+	var to: Vector3 = n["pos"] - pip.position
+	pip.rotation.y = atan2(to.x, to.z)
+	PipVoice.hello(self, level)
+	if _pip_label == null or not is_instance_valid(_pip_label):
+		_pip_label = _make_label()
+	_show_label(_pip_label, pip, _one(PipVoice.WORDS[level]), 1.1 + 0.2 * level, 0.9 + 0.3 * level, 1.45)
+
+
+## A start: up on their toes and down again, with the shared clips' flinch where they can.
+func _startle(body: Node3D) -> void:
+	_clip(body, "hit")
+	var y := body.position.y
+	var tw := body.create_tween()
+	tw.tween_property(body, "position:y", y + 0.24, 0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(body, "position:y", y, 0.16).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	await _wait(0.85)
+
+
+func _answer(n: Dictionary, body: Node3D, from: Array) -> void:
+	n["hello"] = 1
+	var line := _one(from)
+	if _pip_label != null and is_instance_valid(_pip_label):
+		_pip_label.hide()   # theirs now, so the two don't run into each other
+	_label(body, line, 2.0)
+	_babble.say(_voice(body), line)
+	var takes := _clip(body, "wave")
+	await _wait(clampf(takes, 1.4, 2.4))
+	replied.emit(n)
+
+
+## Level 3: over they go and up they get, or something else nobody saw coming.
+func _shock(body: Node3D) -> void:
+	if rng.randf() < FALL_CHANCE or not _is_biped(body):
+		var fall := _one(FALLS)
+		var takes := _clip(body, fall)
+		if takes <= 0.0:   # no bones to fall with: tipped over whole
+			await _tip(body, -1.45, 0.35, 0.9)
+			return
+		await _wait(takes + 0.7)
+		if is_instance_valid(body) and body.is_inside_tree():
+			await _wait(_clip(body, fall, true) * 0.95)
+	else:
+		await _wait(minf(_clip(body, _one(SHOCKS)), SHOCK_S))
+
+
+## Leans a body with no bones over (radians, back is negative) and stands it up again.
+func _tip(body: Node3D, by: float, over: float, held: float) -> void:
+	var was := body.rotation.x
+	var tw := body.create_tween()
+	tw.tween_property(body, "rotation:x", was + by, over).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(held)
+	tw.tween_property(body, "rotation:x", was, 0.4).set_trans(Tween.TRANS_QUAD)
+	await _wait(over + held + 0.4)
+
+
+# --- Farts -------------------------------------------------------------------------------------------------------------
+
+## Pip has let one off at `at`: the nearest few people go green and are sick, nearest first. The swirl-eyed, whom it wakes
+## instead, are spared this one.
+func fart(at: Vector2, waking: Array[String] = []) -> void:
+	var near: Array = []
+	for n: Dictionary in _host.get("_active_npcs"):
+		if waking.has(String(n.get("story", ""))) or n.has("waking") or n.has("reacting"):
+			continue
+		var body := body_of(n)
+		if body == null or (n.has("swirl_node") and GameState.get_npc_flag(n["story"], "woken") != true):
+			continue
+		for b: Variant in [body] + (n.get("party", []) as Array):
+			if is_instance_valid(b):
+				var p := (b as Node3D).global_position
+				var d := at.distance_to(Vector2(p.x, p.z))
+				if d <= SICK_RANGE:
+					near.append([d, n, b])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var lot := mini(near.size(), SICK_MAX)
+	for i in lot:
+		var one: Array = near[i]
+		_be_sick(one[1], one[2], i == 0 or (i == lot - 1 and lot > 2), 0.15 + float(one[0]) * 0.14 + rng.randf_range(0.0, 0.25))
+
+
+func _be_sick(n: Dictionary, body: Node3D, speaks: bool, after: float) -> void:
+	n["reacting"] = true
+	await _wait(after)
+	if not _still(n, body):
+		return
+	sick += 1
+	var tall := _tall(body)
+	NpcSick.start(body, tall, not n.has("stall"))   # a keeper is behind a counter
+	if speaks:   # one or two of them: a whole crowd's words land on top of each other
+		_label(body, _one(SICK_WORDS), 1.1)
+	if _clip(body, "sick") <= 0.0:
+		for h in SickClip.HEAVES:
+			await _tip(body, 0.55, 0.3, 0.1)
+			if not _still(n, body):
+				return
+		await _wait(0.6)
+	else:
+		await _wait(SickClip.LENGTH)
+	_done(n, body)
+
+
+# --- The small parts ---------------------------------------------------------------------------------------------------
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(maxf(s, 0.01)).timeout
+
+
+## Whether they are still here to go on reacting. Their square may have been put away meanwhile.
+func _still(n: Dictionary, body: Variant) -> bool:
+	if is_instance_valid(body) and (body as Node3D).is_inside_tree() and (body as Node3D).is_visible_in_tree():
+		return true
+	n.erase("reacting")
+	return false
+
+
+func _done(n: Dictionary, body: Variant) -> void:
+	n.erase("reacting")
+	if not is_instance_valid(body):
+		return
+	if body is KitCreature:
+		(body as KitCreature).play_clip("")
+		if n.get("dancing", false):
+			(_host.get("visitor_groups") as VisitorGroups)._dance(n, true)
+		return
+	var anim := _anim(body)
+	if anim != null:
+		SharedClips.stop_act(anim)
+
+
+## Plays a shared clip on them once. How long it takes, 0.0 when this body can't.
+func _clip(body: Node3D, clip: String, backwards := false) -> float:
+	if body is KitCreature:
+		var kc := body as KitCreature
+		if not kc.can_dance():
+			return 0.0
+		kc.play_clip(clip, -1.0 if backwards else 1.0, -1.0 if backwards else 0.0)
+		return kc.clip_length()
+	var anim := _anim(body)
+	if anim == null:
+		return 0.0
+	anim.speed_scale = 1.0   # the heaves keep time with NpcSick
+	return SharedClips.act(anim, clip, backwards)
+
+
+func _is_biped(body: Node3D) -> bool:
+	if body is KitCreature:
+		return (body as KitCreature).can_dance()
+	var anim := _anim(body)
+	return anim != null and SharedClips.ensure(body, anim, "hit") != ""
+
+
+static func _anim(body: Node3D) -> AnimationPlayer:
+	return body.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+
+## How tall they stand in metres. The district notes it when it places a baked creature.
+static func _tall(body: Node3D) -> float:
+	if body is KitCreature:
+		return (body as KitCreature).height * body.scale.y
+	return float(body.get_meta("tall", 1.2))
+
+
+func _voice(body: Node3D) -> String:
+	var kind := (body as KitCreature).creature if body is KitCreature else body.scene_file_path.get_file()
+	return "squirrel" if kind.begins_with("squirrel") else "villager"
+
+
+func _face_pip(body: Node3D) -> void:
+	var pip: Node3D = _host.get("_pip")
+	var to := pip.position - body.position
+	var yaw := body.rotation.y + angle_difference(body.rotation.y, atan2(to.x, to.z))
+	body.create_tween().tween_property(body, "rotation:y", yaw, 0.18)
+
+
+func _one(from: Array) -> String:
+	return String(from[rng.randi() % from.size()])
+
+
+func _label(body: Node3D, text: String, secs: float, size := 1.0) -> void:
+	var l: Label3D = null
+	for old in _labels:
+		if not old.visible:
+			l = old
+	if l == null:
+		l = _make_label()
+		_labels.append(l)
+	_show_label(l, body, text, secs, size, _tall(body) + 0.55)
+
+
+func _show_label(l: Label3D, over: Node3D, text: String, secs: float, size: float, up: float) -> void:
+	l.text = text
+	l.visible = true
+	l.global_position = Vector3(over.global_position.x, over.global_position.y + up, over.global_position.z)
+	if l.has_meta("tw") and (l.get_meta("tw") as Tween).is_valid():
+		(l.get_meta("tw") as Tween).kill()
+	l.scale = Vector3.ONE * size * 0.4
+	var tw := l.create_tween()
+	l.set_meta("tw", tw)
+	tw.tween_property(l, "scale", Vector3.ONE * size, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(secs)
+	tw.tween_callback(l.hide)
+
+
+func _make_label() -> Label3D:
+	var l := Label3D.new()
+	l.font_size = 40
+	l.pixel_size = 0.0056
+	l.width = 480.0
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.outline_size = 12
+	l.outline_modulate = Color("2a1a10")
+	l.modulate = Color("fff6d8")
+	l.visible = false
+	_host.add_child(l)
+	return l

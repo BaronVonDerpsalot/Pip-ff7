@@ -14,7 +14,10 @@ const SLOW := 0.8               ## m/s, the amble home
 const STUCK_S := 5.0            ## seconds without getting closer before the watchdog fires
 const CHAT_LINE_S := 2.4
 const FACE_PIP_R := 5.0         ## a story person nearer than this to Pip stops and faces him
-const BUBBLES := 4
+const BUBBLES := 8
+const HEAR_R := 18.0            ## stall talk is only spoken this near Pip (metres), so far lines don't use up the bubbles
+const STALL_SAY_S := 2.8
+const STALL_RECENT := 12        ## a line said at a stall isn't heard there again until this many others have been
 const QUEUE_MAX := 5            ## villagers in one line (the one being served counts); a sixth walks on
 const QUEUE_GAP := 0.95         ## metres between people in a line
 const QUEUE_PATIENCE := 45.0    ## seconds in a line before giving up (not counting the turn at the front)
@@ -32,6 +35,7 @@ var show_markers := false
 var host: Node3D
 var spots: Dictionary = {}      # square id -> {name: Vector2}
 var chats: Dictionary = {}      # chat id -> Array of [speaker, text]
+var stall_talk: Dictionary = {}  # stall kind -> {"way" | "wait" | "buy" | "got": Array of lines}
 var defs: Array[Dictionary] = []
 var templates: Array[Dictionary] = []   # day patterns handed out to every villager without a routine of their own
 var states: Array[Dictionary] = []
@@ -47,6 +51,7 @@ var _pip_seen := Vector2(1.0e7, 1.0e7)
 var _circles := PackedFloat32Array()   # fixed round blockers: x, z, r squared
 var _boxes: Array = []                  # fixed boxes: x, z, half width, half depth, yaw, reach squared
 var _acc := 0.0
+var _clock := 0.0
 var _queues: Dictionary = {}       # "square|stall" -> {"keeper", "front", "dir", "line": Array of states, first is being served}
 var _groups: Array[Dictionary] = []   # standing groups: {"sq", "pos", "cap", "r", "members": Array of states}
 var _bubbles: Array[Label3D] = []
@@ -54,7 +59,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 static func parse(text: String) -> Dictionary:
-	var out := {"spots": {}, "chats": {}, "routines": [], "templates": [], "errors": []}
+	var out := {"spots": {}, "chats": {}, "stall_talk": {}, "routines": [], "templates": [], "errors": []}
 	var kind := ""
 	var key := ""
 	var cur: Dictionary = {}
@@ -75,6 +80,9 @@ static func parse(text: String) -> Dictionary:
 				"chat":
 					out["chats"][key] = []
 					cur = {"lines": out["chats"][key]}
+				"stall":
+					out["stall_talk"][key] = {}
+					cur = out["stall_talk"][key]
 				"routine", "template":
 					cur = {"id": key, "steps": [], "square": "", "who": "", "home": "", "loop": true, "delay": "0", "leash": 0.0}
 					out["routines" if kind == "routine" else "templates"].append(cur)
@@ -93,6 +101,12 @@ static func parse(text: String) -> Dictionary:
 				var kv2 := line.split(":", true, 1)
 				if kv2.size() == 2:
 					(cur["lines"] as Array).append([kv2[0].strip_edges(), kv2[1].strip_edges()])
+			"stall":
+				var kv4 := line.split(":", true, 1)
+				if kv4.size() == 2:
+					if not cur.has(kv4[0].strip_edges()):
+						cur[kv4[0].strip_edges()] = []
+					(cur[kv4[0].strip_edges()] as Array).append(kv4[1].strip_edges())
 			"routine", "template":
 				if in_steps:
 					cur["steps"].append(Array(line.split(" ", false)))
@@ -115,6 +129,7 @@ func setup(host_: Node3D) -> void:
 	var d := parse(FileAccess.get_file_as_string(FILE))
 	spots = d["spots"]
 	chats = d["chats"]
+	stall_talk = d["stall_talk"]
 	errors.append_array(d["errors"])
 	for r: Dictionary in d["routines"]:
 		defs.append(r)
@@ -145,6 +160,7 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 		delta = _acc
 		_acc = 0.0
 	delta = minf(delta, 0.25)
+	_clock += delta
 	if active_r != _near_r:
 		_near_r = active_r
 		_rebuild_near()
@@ -484,6 +500,12 @@ func _refresh_blockers() -> void:
 
 func _step(s: Dictionary, dt: float, pip: Vector2, busy: bool) -> void:
 	var is_story: bool = s["story"]
+	if float(s.get("say_t", 0.0)) > 0.0:
+		s["say_t"] -= dt
+		if s["say_t"] <= 0.0:
+			_release_bubble(s)
+	if (s["n"] as Dictionary).has("reacting"):
+		return   # Pip has just said hello, or worse (NpcReact)
 	# a conversation or cutscene holds everyone; the story person turns to Pip. Walking resumes afterwards.
 	if busy:
 		_idle(s, true)
@@ -642,7 +664,8 @@ func _attractions(sq: String) -> Array[Dictionary]:
 		if n.get("sq", "") == sq and n.has("stall") and n.has("stand") and String(n.get("story", "")) == "":
 			var st: Vector3 = n["stand"]
 			var kp: Vector3 = n["pos"]
-			out.append({"key": "%s|%d" % [sq, int(n["stall"])], "keeper": Vector2(kp.x, kp.z), "front": Vector2(st.x, st.z), "idx": int(n["stall"])})
+			out.append({"key": "%s|%d" % [sq, int(n["stall"])], "keeper": Vector2(kp.x, kp.z), "front": Vector2(st.x, st.z), "idx": int(n["stall"]),
+					"kind": String(n.get("bark", "")).trim_prefix("bark_stall_"), "n": n})
 	return out
 
 
@@ -664,7 +687,8 @@ func _begin_queue(s: Dictionary) -> void:
 		return
 	var q2: Dictionary = _queues.get(best["key"], {})
 	if q2.is_empty():
-		q2 = {"keeper": best["keeper"], "front": best["front"], "dir": (best["front"] - best["keeper"]).normalized(), "line": []}
+		q2 = {"keeper": best["keeper"], "front": best["front"], "dir": (best["front"] - best["keeper"]).normalized(), "line": [],
+				"kind": best["kind"], "n": best["n"], "recent": [], "hush": 0.0}
 		_queues[best["key"]] = q2
 	(q2["line"] as Array).append(s)
 	s["q"] = q2
@@ -672,6 +696,10 @@ func _begin_queue(s: Dictionary) -> void:
 	s["t"] = QUEUE_PATIENCE
 	s["serve"] = -1.0
 	s["phase"] = "queue"
+	s["said"] = []
+	s["chatter"] = _rng.randf_range(0.2, 1.6)   # something to say on the way there
+	s["bought"] = false
+	s["n"]["in_line"] = true
 
 
 func _queue_slot(q: Dictionary, i: int) -> Vector2:
@@ -698,7 +726,10 @@ func _queue_step(s: Dictionary, dt: float) -> void:
 		s["qi"] = i
 		s["best"] = INF
 		s["prog"] = 0.0
+	s["chatter"] -= dt
 	if s["pos"].distance_to(slot) > 0.3 and s["serve"] < 0.0:
+		if s["chatter"] <= 0.0 and (s["said"] as Array).is_empty() and s["pos"].distance_to(q["front"]) > 2.5:
+			s["chatter"] = _rng.randf_range(5.0, 9.0) if _stall_say(s, "way") else 0.8
 		_walk(s, slot, WALK * s["pace"], dt)
 		if s["prog"] > 2.5:
 			_end_queue(s)   # a prop in the way: not stuck, just give up on this line
@@ -706,6 +737,8 @@ func _queue_step(s: Dictionary, dt: float) -> void:
 	_idle(s, true)
 	_face(s, q["keeper"], dt)
 	if i > 0:
+		if s["chatter"] <= 0.0:
+			s["chatter"] = _rng.randf_range(6.0, 12.0) if _stall_say(s, "wait") else 0.8
 		s["t"] -= dt
 		if s["t"] <= 0.0:
 			_end_queue(s)
@@ -713,17 +746,66 @@ func _queue_step(s: Dictionary, dt: float) -> void:
 	if s["serve"] < 0.0:
 		s["serve"] = _rng.randf_range(4.0, 8.0)
 		stats["served"] = stats.get("served", 0) + 1
-		_grab_bubble(s, ["Two of those, please.", "How much for these?", "The usual, please.", "Is it fresh?", "One of each!"][_rng.randi() % 5])
 	s["serve"] -= dt
-	if s["serve"] < 2.5:
-		_release_bubble(s)
+	if not s["bought"] and s["serve"] > 1.0:
+		s["bought"] = _stall_say(s, "buy")
 	if s["serve"] <= 0.0:
-		_end_queue(s)
+		_release_bubble(s)
+		var pleased := _rng.randf() < 0.6 and _stall_say(s, "got")
+		_end_queue(s, pleased)
 
 
-func _end_queue(s: Dictionary) -> void:
+## Says something about this stall that nobody in its line has said or is saying, one voice at a time. `what` is way (coming up),
+## wait (in the line), buy (at the front) or got (leaving with it). False when it isn't the moment.
+func _stall_say(s: Dictionary, what: String) -> bool:
+	var q: Dictionary = s["q"]
+	if _clock < float(q["hush"]) or s["pos"].distance_to(_pip_seen) > HEAR_R + 8.0:
+		return false
+	var taken := {}
+	for other: Dictionary in q["line"]:
+		for text: String in other["said"]:
+			taken[text] = true
+	for b in _bubbles:
+		if b.has_meta("owner"):
+			taken[b.text] = true
+	var fresh: Array[String] = []
+	var again: Array[String] = []
+	for kind: String in [q["kind"], "any"]:
+		for text: String in (stall_talk.get(kind, {}) as Dictionary).get(what, []):
+			if not taken.has(text):
+				(again if (q["recent"] as Array).has(text) else fresh).append(text)
+	var from := fresh if not fresh.is_empty() else again
+	if from.is_empty():
+		return false
+	var line := from[_rng.randi() % from.size()]
+	_grab_bubble(s, line)
+	if s["bubble"] < 0:
+		return false
+	s["say_t"] = STALL_SAY_S
+	(s["said"] as Array).append(line)
+	(q["recent"] as Array).append(line)
+	if (q["recent"] as Array).size() > STALL_RECENT:
+		(q["recent"] as Array).pop_front()
+	q["hush"] = _clock + STALL_SAY_S * 0.6
+	stats["stall_lines"] = stats.get("stall_lines", 0) + 1
+	return true
+
+
+## Whether somebody is being served by, or chatting with, this keeper (StallKeepers).
+func at_counter(keeper: Dictionary) -> bool:
+	for q: Dictionary in _queues.values():
+		if is_same(q["n"], keeper) and not (q["line"] as Array).is_empty() and float(q["line"][0]["serve"]) > 0.0:
+			return true
+	for s: Dictionary in _near:
+		if s["phase"] == "chat" and is_same((s["partner"] as Dictionary).get("n"), keeper):
+			return true
+	return false
+
+
+func _end_queue(s: Dictionary, talking := false) -> void:
 	_leave_attraction(s)
-	_release_bubble(s)
+	if not talking:
+		_release_bubble(s)
 	s["serve"] = -1.0
 	_next(s)
 
@@ -821,6 +903,7 @@ func _leave_attraction(s: Dictionary) -> void:
 	if not q.is_empty():
 		(q["line"] as Array).erase(s)
 		s.erase("q")
+		s["n"].erase("in_line")
 	var g: Dictionary = s.get("g", {})
 	if not g.is_empty():
 		(g["members"] as Array).erase(s)
@@ -1114,6 +1197,7 @@ func _release_bubble(s: Dictionary) -> void:
 		_bubbles[i].remove_meta("owner")
 		_bubbles[i].visible = false
 	s["bubble"] = -1
+	s["say_t"] = 0.0
 
 
 func _drop_bubble_for(s: Dictionary) -> void:
@@ -1122,9 +1206,9 @@ func _drop_bubble_for(s: Dictionary) -> void:
 
 func _make_bubble() -> Label3D:
 	var l := Label3D.new()
-	l.font_size = 26
-	l.pixel_size = 0.0042
-	l.width = 420.0
+	l.font_size = 34
+	l.pixel_size = 0.0046
+	l.width = 480.0
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true

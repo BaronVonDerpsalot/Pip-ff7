@@ -59,7 +59,7 @@ static func ensure(body: Node3D, anim: AnimationPlayer, clip: String) -> String:
 
 ## Standing still: breathing and shifting about. `clip` is another shared clip to stand with ("chat", "talk").
 static func stand(anim: AnimationPlayer, clip := "") -> void:
-	if anim.has_meta("dancing"):
+	if anim.has_meta("dancing") or anim.has_meta("acting"):
 		return
 	var idle := String(anim.get_meta("idle_clip", ""))
 	if clip != "":
@@ -73,7 +73,7 @@ static func stand(anim: AnimationPlayer, clip := "") -> void:
 
 
 static func walk(anim: AnimationPlayer) -> void:
-	if anim.has_meta("dancing"):
+	if anim.has_meta("dancing") or anim.has_meta("acting"):
 		return
 	var clip := String(anim.get_meta("walk_clip", ""))
 	if clip != "":
@@ -84,7 +84,7 @@ static func walk(anim: AnimationPlayer) -> void:
 
 ## Too far off to be seen moving: costs nothing.
 static func freeze(anim: AnimationPlayer) -> void:
-	if anim.is_playing() and not anim.has_meta("dancing"):
+	if anim.is_playing() and not anim.has_meta("dancing") and not anim.has_meta("acting"):
 		anim.pause()
 
 
@@ -106,6 +106,33 @@ static func dance(anim: AnimationPlayer, which: int, beat: float, bpm: float) ->
 static func stop_dance(anim: AnimationPlayer) -> void:
 	if anim.has_meta("dancing"):
 		anim.remove_meta("dancing")
+		stand(anim)
+
+
+## Plays a shared clip once through (`backwards` to get up from a fall) and keeps it whatever else asks for a clip, until
+## `stop_act` (NpcReact). How long it takes in seconds, or 0.0 when this body can't.
+static func act(anim: AnimationPlayer, clip: String, backwards := false) -> float:
+	var full := ensure(anim.get_parent() as Node3D, anim, clip)
+	if full == "":
+		return 0.0
+	if not anim.has_meta("acting"):
+		anim.set_meta("acting", [anim.current_animation, anim.get_playing_speed() / maxf(anim.speed_scale, 0.01)])
+	if backwards:
+		anim.play_backwards(full, 0.1)
+	else:
+		anim.play(full, 0.15)
+	return anim.get_animation(full).length / maxf(anim.speed_scale, 0.01)
+
+
+## Done acting: back to the dance they were in, or to standing.
+static func stop_act(anim: AnimationPlayer) -> void:
+	if not anim.has_meta("acting"):
+		return
+	var was: Array = anim.get_meta("acting")
+	anim.remove_meta("acting")
+	if anim.has_meta("dancing") and String(was[0]) != "":
+		anim.play(was[0], 0.4, was[1])
+	else:
 		stand(anim)
 
 

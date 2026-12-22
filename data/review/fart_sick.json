@@ -1,0 +1,23 @@
+{
+	"title": "Farting near people makes them sick",
+	"look": [
+		"Get close to a few people in the square and fart.",
+		"Is it green enough, sick enough and funny enough? Up to six people near you should go.",
+		"The sick frog in the marsh does it too, once Pip has woken him."
+	],
+	"pr": 485,
+	"card": "THE-251",
+	"added": "2026-12-22",
+	"order": 48,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}

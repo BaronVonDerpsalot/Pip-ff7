@@ -113,6 +113,8 @@ enum State { AWAKE, HYPNOTISED, WAKING }
 @export var fart_range := 1.8
 ## Seconds between the fart and him waking, for the smell to arrive.
 @export var wake_delay := 0.6
+## How close Pip's fart must be to turn him green and make him sick, in Pip-heights (the user, 22 Dec). Dozers sleep through it.
+@export var sick_range := 2.2
 ## The conversation he plays as he wakes, then the one for talking to him after.
 @export var conversation_waking := "mole_wakes"
 @export var conversation_awake := "mole_awake"
@@ -151,6 +153,9 @@ var _live: VillagerLive3D
 ## Where he faces on the ground, for the live model (screen x, and screen y meaning toward the camera).
 var _heading := Vector2.DOWN
 var _met := false
+var _sick_until := 0          # ms; he has caught one of Pip's farts (NpcSick)
+var _greeted := -1000000      # ms; when Pip last said hello to him
+var _greeting := false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -286,7 +291,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("talk") and not event.is_echo() and _box == null and state != State.WAKING \
 			and _walking_to == null and not Cutscene.running and in_talk_range():
 		get_viewport().set_input_as_handled()
-		_talk(conversation if state == State.HYPNOTISED else conversation_awake)
+		_hello_then(conversation if state == State.HYPNOTISED else conversation_awake)
+
+
+## Pip says hello, he starts, and then they talk (THE-251). Not each time: only when it has been a while.
+func _hello_then(id: String) -> void:
+	if _greeting:
+		return
+	if id != "" and state == State.AWAKE and Time.get_ticks_msec() - _greeted > NpcReact.GREET_AGAIN_S * 1000.0:
+		_greeted = Time.get_ticks_msec()
+		_greeting = true
+		_pip.set("talking", true)
+		PipVoice.hello(self, 1)
+		_hop()
+		await get_tree().create_timer(NpcReact.GREET_S).timeout
+		_greeting = false
+		_pip.set("talking", false)
+		if Cutscene.running or ScreenChanger.busy or _box != null:
+			return
+	_talk(id)
 
 
 ## Whether a point (screen space) is too close to stand on: Screen.is_walkable asks every villager.
@@ -337,9 +360,9 @@ func is_walking() -> bool:
 	return _walking_to != null
 
 
-## A conversation with him is open.
+## A conversation with him is open, or Pip's hello is about to open one.
 func is_talking() -> bool:
-	return _box != null
+	return _box != null or _greeting
 
 
 func _talk(id: String) -> void:
@@ -361,9 +384,15 @@ func _talk(id: String) -> void:
 	GameState.set_npc_flag(npc(), "talked", int(GameState.get_npc_flag(npc(), "talked", 0)) + 1)
 
 
-## Pip farted somewhere. Close enough, and he wakes.
+## Pip farted somewhere. Close enough, and he wakes; awake already, he is sick.
 func _on_pip_farted(at: Vector2) -> void:
-	if state != State.HYPNOTISED or screen == null:
+	if screen == null:
+		return
+	if state == State.AWAKE:
+		var d := pip_distance()
+		if d >= 0.0 and d <= sick_range:
+			be_sick(randf_range(0.2, 0.6))
+	if state != State.HYPNOTISED:
 		return
 	var to := at - global_position
 	var vf: Variant = _pip.get("vertical_factor")
@@ -394,10 +423,26 @@ func _wake() -> void:
 		await sprite.animation_finished
 	else:
 		await _hop()
+	if _live != null and not dozing:   # what woke him has reached his stomach
+		be_sick()
+		await get_tree().create_timer(SickClip.LENGTH - 0.6).timeout
 	_pip.set("talking", false)
 	state = State.AWAKE
+	_greeted = Time.get_ticks_msec()   # they have met: no hello straight after this
 	await _talk(conversation_waking)
 	_walking_to = aside_at
+
+
+## He goes green and brings it back up, `after` seconds from now. Nothing waits for it.
+func be_sick(after := 0.0) -> void:
+	if _live == null or dozing or Time.get_ticks_msec() < _sick_until or not is_visible_in_tree():
+		return
+	_sick_until = Time.get_ticks_msec() + int((after + NpcSick.LASTS) * 1000.0)
+	await get_tree().create_timer(maxf(after, 0.01)).timeout
+	if not is_inside_tree() or _live == null or _live.body() == null:
+		return
+	_live.act("sick")
+	NpcSick.start(_live.body(), _live.tall())
 
 
 ## Stand-in for the wake-up animation: a startled hop, scaling about his feet.

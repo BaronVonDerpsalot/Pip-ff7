@@ -828,6 +828,7 @@ func _creature(path: String, pos: Vector3, yaw: float, height: float, skin: Text
 			anim.play(pick)
 			anim.seek(_rng.randf() * anim.current_animation_length, true)
 			anim.speed_scale = _rng.randf_range(0.8, 1.1)
+	body.set_meta("tall", height)
 	body.set_meta("blob", _blob(pos, height * 0.55))  # routines (npc_routines.gd) move the shadow blob with the body
 	return body
 
