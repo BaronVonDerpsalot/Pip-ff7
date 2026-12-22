@@ -3,7 +3,8 @@
 #
 # "== <id>" starts a chat, heard once in a game. `when:` lists checks joined with + (as in lines/quests.txt). `at:` lists
 # squares by name (data/districts), joined with +; without it, anywhere. The chat nearest the moment goes first: one with
-# an `at:`, then one with a `when:`, then the rest, in the order they are written. Two to four short lines each.
+# an `at:`, then one with a `when:`, then the rest, in the order they are written. `first` on its own line puts a chat ahead of
+# them all. Two to four short lines each.
 
 # --- Places -----------------------------------------------------------------------------------------------------------
 
@@ -169,6 +170,7 @@ Pip: Their eyes go round and round.
 Firefly: They're listening to something else. You're good at being louder.
 
 == murk_near
+first
 when: ch:wk_murk + !ch:wk_murk_done
 Pip: It's gone cold.
 Firefly: Stay by me. I'm not much of a fire, but I'm on.
@@ -180,6 +182,7 @@ Firefly: No.
 Pip: I'm only walking like this.
 
 == road_lit
+first
 when: ch:wk_road
 Pip: They're all on, Firefly! All the way down!
 Firefly: I see them. That's a lot of cousins.

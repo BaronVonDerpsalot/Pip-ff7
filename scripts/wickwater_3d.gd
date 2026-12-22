@@ -1738,6 +1738,7 @@ func _people_probe() -> void:
 	QuestLog.refresh(true)
 	GameState.from_dict(csaved)
 	_check(GameState.get_flag("wickwater_done") == true and QuestLog.is_done("murk_push"), "cinematics: the finale survives save and load")
+	GameState.set_flag("cutscene:festival_lights")   # long past by now; unset, it plays again here if the Green is already built
 	await _play_trigger(Vector2(262, -10))
 	_check(GameState.get_flag("night_piano_done") == true and StorySpine.is_done("wk_night"), "cinematics: that night Pip plays the piano on the Green, and his chapter is done")
 	_check(_story.cinema.night == null and not is_instance_valid(get_node_or_null("NightPiano")) and _pip.is_visible_in_tree() and not _story.cinema.holds_pip(), "cinematics: the piano is gone and Pip is his own again")

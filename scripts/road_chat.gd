@@ -9,6 +9,7 @@ const FIRST_GAP := 9.0     ## seconds of Pip being free to roam before the first
 const GAP := Vector2(26.0, 42.0)  ## and between one and the next
 const PLACE_WAIT := 8.0    ## a chat about the square he is in only waits this long after the last one
 const QUIET := 1.2         ## nobody else has spoken for this long
+const AFTER_STORY := 3.0   ## and longer after a talk or a scene, in case the next chapter's opening words follow it
 const HEARD := "chat_"     ## the flag for a chat he has heard is this and its id
 const TINT := {"Pip": Color("fff6d8"), "Firefly": Color("ffdf9e")}
 
@@ -34,10 +35,12 @@ static func chats() -> Array[Dictionary]:
 		if line.is_empty() or line.begins_with("#"):
 			continue
 		if line.begins_with("== "):
-			_chats.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "at": [] as Array[String], "lines": [] as Array[Dictionary]})
+			_chats.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "at": [] as Array[String], "first": false, "lines": [] as Array[Dictionary]})
 		elif line.begins_with("when: "):
 			for check in line.trim_prefix("when: ").split("+", false):
 				(_chats[-1]["when"] as Array[String]).append(check.strip_edges())
+		elif line == "first":
+			_chats[-1]["first"] = true
 		elif line.begins_with("at: "):
 			for place in line.trim_prefix("at: ").split("+", false):
 				(_chats[-1]["at"] as Array[String]).append(place.strip_edges())
@@ -46,14 +49,15 @@ static func chats() -> Array[Dictionary]:
 	return _chats
 
 
-## The chat for a square (its name, or "" between squares): one about this place, then the story, then any. {} for none left.
+## The chat for a square (its name, or "" between squares): one marked `first`, then one about this place, then the story,
+## then any. {} for none left.
 static func pick(place: String) -> Dictionary:
 	var best: Dictionary = {}
 	var best_rank := 0
 	for c in chats():
 		var at: Array[String] = c["at"]
 		var checks: Array[String] = c["when"]
-		var rank := 3 if not at.is_empty() else (2 if not checks.is_empty() else 1)
+		var rank := 4 if c["first"] else 3 if not at.is_empty() else (2 if not checks.is_empty() else 1)
 		if rank <= best_rank or (not at.is_empty() and not at.has(place)) or GameState.get_flag(HEARD + String(c["id"])):
 			continue
 		if checks.all(func(check: String) -> bool: return QuestLog.passes(check)):
@@ -94,7 +98,7 @@ func talking() -> bool:
 func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 	if not free:
 		stop()
-		_quiet = 0.0
+		_quiet = -AFTER_STORY
 		return
 	if talking():
 		_left -= delta
@@ -107,7 +111,7 @@ func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 	if _quiet < QUIET or _since < minf(_gap, PLACE_WAIT):
 		return
 	var c := pick(place)
-	if c.is_empty() or (_since < _gap and (c["at"] as Array).is_empty()):
+	if c.is_empty() or (_since < _gap and (c["at"] as Array).is_empty() and not c["first"]):
 		return
 	_chat = c
 	_line = -1

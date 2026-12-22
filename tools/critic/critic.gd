@@ -3,7 +3,7 @@ extends Node
 ## of the game: it plays one leg of the gift (fakeout, Prologue, Wickwater) through the real input actions, saves small
 ## stills, and logs what happened with game-time stamps. It never changes the game.
 ## Args after `--`: --leg=opening|marsh|overworld|wickwater|sights|presses|reach, --out=<dir>, --noshots, --max=<game seconds>,
-## --from=<chapter id> and --to=<chapter id> (wickwater leg).
+## --from=<chapter id> and --to=<chapter id> (wickwater leg; without --states= the story jumps there as the debug menu does).
 ## Runs under --fixed-fps 30, so game time is exact however slowly the pictures draw. Drawing is off between stills.
 
 const STEP := 1.0 / 30.0
@@ -687,6 +687,8 @@ func _wickwater() -> void:
 	var to := _arg("--to=")
 	if from == "" or from == "wk_arrive":
 		await strip("arrive", 6, 1.0)
+	elif _arg("--states=") == "":   # the debug menu's jump: every chapter before it done
+		StorySpine.jump(from)
 	else:   # start mid-story from the notes an earlier `--noshots` run left beside this one
 		var f := FileAccess.get_file_as_string(_arg("--states=").path_join(from + ".var"))
 		var state: Dictionary = str_to_var(f)
