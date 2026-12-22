@@ -13,7 +13,7 @@ How a board scene becomes 3D:
 - An outdoor scene is a square (radius by shot: wide 15, mid 11, close 8.5) joined to the one before it by a street.
 - An interior scene (env int) is a painted-interior door on the rim of the square before it.
 - Joins inside a district become streets when the two squares are close; gates between districts become streets
-  (with bends from the hand file's gate_via, or winding by its gate_wind); overworld roads become exit gates.
+  (with bends from the hand file's gate_via, and winding by its gate_wind); overworld roads become exit gates.
 - Props: the board's words (stall, lamp, bench, tree ...) become kit pieces placed round the square, and its
   shapes (block, cyl, roof with @x:z ^y and row or grid) are drawn as toon shapes, turned so the scene's own
   "way in" (local +z) faces the street Pip arrives by.
@@ -556,15 +556,30 @@ def load_hand_district(world, dname, hd):
     world.climbs.append(data["climb"])
 
 
-def wind_points(a, b, ra, rb, offsets, straight):
-    """A winding line between two square centres: [(point, unit tangent, metres from the first rim)], a point about every
+def wind_points(a, b, ra, rb, offsets, straight, via=()):
+    """A winding line between two ends: [(point, unit tangent, metres from the first rim)], a point about every
     WIND_STEP metres. It leaves and arrives dead straight for `straight` metres (the squares' mouths face each other), and between the two swings
-    out by `offsets` metres (+ is to the right walking from a to b), spread evenly along the way."""
-    d = v_sub(b, a)
-    whole = v_len(d)
-    d = v_mul(d, 1.0 / whole)
-    right = [-d[1], d[0]]
-    at = lambda along, off: v_add(v_add(a, v_mul(d, along)), v_mul(right, off))
+    out by `offsets` metres (+ is to the right walking from a to b), spread evenly along the way. `via` points (gate_via) turn the line it swings about."""
+    line = [a] + [list(p) for p in via] + [b]
+    legs = [v_len(v_sub(line[i + 1], line[i])) for i in range(len(line) - 1)]
+    whole = sum(legs)
+
+    def at(along, off):
+        i = 0
+        while i < len(legs) - 1 and along > legs[i]:
+            along -= legs[i]
+            i += 1
+        d = v_mul(v_sub(line[i + 1], line[i]), 1.0 / legs[i])
+        # a swing beside a corner leans with both legs, so the corner comes out round
+        if i < len(legs) - 1 and legs[i] - along < 25.0:
+            d2 = v_mul(v_sub(line[i + 2], line[i + 1]), 1.0 / legs[i + 1])
+            d = v_add(v_mul(d, 0.5 + (legs[i] - along) / 50.0), v_mul(d2, 0.5 - (legs[i] - along) / 50.0))
+            d = v_mul(d, 1.0 / v_len(d))
+        base = v_add(line[i], v_mul(v_mul(v_sub(line[i + 1], line[i]), 1.0 / legs[i]), along))
+        return v_add(base, v_mul([-d[1], d[0]], off))
+
+    d0 = v_mul(v_sub(line[1], line[0]), 1.0 / legs[0])
+    d1 = v_mul(v_sub(line[-1], line[-2]), 1.0 / legs[-1])
     s0, s1 = ra, whole - rb
     lo, hi = s0 + straight[0], s1 - straight[1]
     ctrl = [at(s0, 0.0), at(lo - 0.4 * straight[0], 0.0), at(lo, 0.0)] + [at(lo + (hi - lo) * (i + 1) / (len(offsets) + 1), o) for i, o in enumerate(offsets)] + [
@@ -594,30 +609,37 @@ def wind_points(a, b, ra, rb, offsets, straight):
             j += 1
         f = (want - acc[j]) / max(acc[j + 1] - acc[j], 1e-6)
         g = v_sub(fine[j + 1], fine[j])
-        tan = d if i in (0, n) else v_mul(g, 1.0 / v_len(g))
+        tan = d0 if i == 0 else d1 if i == n else v_mul(g, 1.0 / v_len(g))
         out.append((v_add(fine[j], v_mul(v_sub(fine[j + 1], fine[j]), f)), tan, want))
     return out
 
 
-def link_wind(world, name, ends, wind, ya, yb):
+def link_wind(world, name, ends, wind, ya, yb, via=()):
     """A gate road that winds (hand file, gate_wind: {"swings": [metres right of the straight line], "straight": [metres at
     each end]}): one short street per step, so walking, heights, streaming, the map and
     the trail all follow the bends with nothing special, plus a `wind` record the builder draws the smooth curve from."""
-    qa, qb = world.sq[ends[0][1]], world.sq[ends[1][1]]
-    pts = wind_points(qa["c"], qb["c"], qa["r"], qb["r"], wind["swings"], wind.get("straight", [WIND_STRAIGHT, WIND_STRAIGHT]))
+    pt = lambda e: world.sq[e[1]] if e[0] == "square" else {"id": [r1(e[1][0]), r1(e[1][1])], "c": e[1], "r": 0.0}
+    qa, qb = pt(ends[0]), pt(ends[1])
+    pts = wind_points(qa["c"], qb["c"], qa["r"], qb["r"], wind["swings"], wind.get("straight", [WIND_STRAIGHT, WIND_STRAIGHT]), via)
     total = pts[-1][2]
     n = len(pts) - 1
+    # `level`: metres at each end that keep that end's height, so the climb is done before the road runs onto a hilltop
+    l0, l1 = wind.get("level", [0.0, 0.0])
+    high = lambda s: ya + (yb - ya) * min(max((s - l0) / (total - l0 - l1), 0.0), 1.0)
+    skip = tuple(e[1] for e in ends if e[0] == "square")
     for i in range(n):
         (p, tp, sp), (q, tq, sq) = pts[i], pts[i + 1]
         st = {"id": f"{name}#{i}", "district": "", "a": qa["id"] if i == 0 else [r1(p[0]), r1(p[1])],
               "b": qb["id"] if i == n - 1 else [r1(q[0]), r1(q[1])],
-              "ya": round(ya + (yb - ya) * sp / total, 3), "yb": round(ya + (yb - ya) * sq / total, 3),
+              "ya": round(high(sp), 3), "yb": round(high(sq), 3),
               "link": True, "lane": True, "gate_of": name,
               "wind": {"i": i, "n": n, "from": r1(sp), "len": r1(total), "ta": [round(v, 3) for v in tp], "tb": [round(v, 3) for v in tq]}}
-        if not world.street_clear(p, q, ends=(qa["id"], qb["id"])):
+        if not world.street_clear(p, q, ends=skip):
             world.problems.append(f"winding link {name} part {i} runs through a square")
         world.streets.append(st)
-    world.notes.append(f"{name} winds: {total:.0f} m of road, {v_len(v_sub(qa['c'], qb['c'])) - qa['r'] - qb['r']:.0f} m in a straight line")
+    line = [qa["c"]] + [list(p) for p in via] + [qb["c"]]
+    before = sum(v_len(v_sub(line[i + 1], line[i])) for i in range(len(line) - 1)) - qa["r"] - qb["r"]
+    world.notes.append(f"{name} winds: {total:.0f} m of road, {before:.0f} m before it did")
 
 
 def link_gates(world, region):
@@ -651,10 +673,7 @@ def link_gates(world, region):
         name = f"{g[0]}~{g[1]}"
         wind = world.hand.get("gate_wind", {}).get(f"{g[0]}|{g[1]}")
         if wind:
-            if via or any(e[0] != "square" for e in ends):
-                world.problems.append(f"gate_wind {name}: only a gate road between two squares, with no gate_via, can wind")
-                continue
-            link_wind(world, name, ends, wind, ya, yb)
+            link_wind(world, name, ends, wind, ya, yb, via)
             continue
         for i in range(len(pts) - 1):
             a = ends[0][1] if i == 0 and ends[0][0] == "square" else pts[i]

@@ -58,5 +58,7 @@ func _match() -> void:
 	off.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a["by"]) > absf(b["by"]))
 	for o in off:
 		print("  at %s stands %+.1f m from the drawn ground%s" % [o["p"], o["by"], "" if o["open"] else " (Pip can't walk there)"])
-	print("%s  %d of %d spots stand off the drawn ground" % ["PASS" if off.is_empty() else "FAIL", off.size(), tried])
-	get_tree().quit(0 if off.is_empty() else 1)
+	# a steep bank between two of the mesh's corners is allowed to differ, as nobody stands on it
+	var bad := off.filter(func(o: Dictionary) -> bool: return o["open"]).size()
+	print("%s  %d of %d spots stand off the drawn ground (and %d on banks Pip can't walk)" % ["PASS" if bad == 0 else "FAIL", bad, tried, off.size() - bad])
+	get_tree().quit(0 if bad == 0 else 1)

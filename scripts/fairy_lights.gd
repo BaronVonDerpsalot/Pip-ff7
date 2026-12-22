@@ -89,8 +89,11 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 	var pool_nodes: Array = []
 	var n := pts.size()
 	for i in (n if closed else n - 1):
-		var a: Vector3 = pts[i] + Vector3(0, height, 0)
-		var b: Vector3 = pts[(i + 1) % n] + Vector3(0, height, 0)
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[(i + 1) % n]
+		# hung from the ground the lamps stand on: on the hilltop the strings used to be 12 m under it
+		a.y += height + float(ground_y.call(a.x, a.z))
+		b.y += height + float(ground_y.call(b.x, b.z))
 		var span := a.distance_to(b)
 		if span > max_span or span < 1.0:
 			continue

@@ -60,11 +60,11 @@
 	"gate_via": {
 		"Organ Courtyard:h1|Committee Hall:f1": [
 			[
-				-150,
+				-135.00,
 				150
 			],
 			[
-				-150,
+				-135.00,
 				-222
 			]
 		],
@@ -76,7 +76,14 @@
 		]
 	},
 	"gate_wind": {
-		"Organ Courtyard:i1|Bandstand Green:c": {"swings": [14, -15, 15, -11], "straight": [12, 40]}
+		"Organ Courtyard:i1|Bandstand Green:c": {"swings": [14, -15, 15, -11], "straight": [12, 40]},
+		"Organ Courtyard:f1|Reed Row:c": {"swings": [-13, 15, -12], "straight": [14, 16]},
+		"Organ Courtyard:g1|Steam Baths:c": {"swings": [13, -14, 11], "straight": [14, 16]},
+		"Reed Row:d1|Bandstand Green:g1": {"swings": [12, -12], "straight": [14, 14]},
+		"Reed Row:g1|Steam Baths:f1": {"swings": [-12, 13, -11, 12], "straight": [14, 14], "level": [150, 14]},
+		"Organ Courtyard:h1|Committee Hall:f1": {"swings": [10, -12, 15, -15, 14, -15, 15, -14, 12, -8], "straight": [14, 45], "level": [14, 50]},
+		"Lantern Market:h1|Bandstand Green:b1": {"swings": [5], "straight": [10, 10]},
+		"Organ Courtyard:e1|Lantern Market:c": {"swings": [3], "straight": [6, 6]}
 	},
 	"elev": {
 		"B": 2.4, "C": 1.2, "D": 1.6,

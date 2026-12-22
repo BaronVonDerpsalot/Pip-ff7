@@ -374,13 +374,13 @@ func _load_layout() -> void:
 			st["gate"] = b
 		streets.append(st)
 	# raised land: mesas under raised squares, causeways (ramps when the ends differ) under raised streets
-	# (raised features up to Terrain.SKIRT_MAX stand on a smooth apron and skirt in the terrain, not on a mesa)
+	# (raised features up to Terrain.SKIRT_MAX, and winding roads of any height, stand on a smooth apron in the terrain, not on a mesa)
 	for id: String in squares:
 		var sq: Dictionary = squares[id]
 		if float(sq["y"]) > Terrain.SKIRT_MAX:
 			_raised.append({"c": sq["c"], "r": float(sq["r"]) + MESA_PAD, "y": float(sq["y"])})
 	for st: Dictionary in streets:
-		if maxf(st["ya"], st["yb"]) > Terrain.SKIRT_MAX and not st.get("sloped", false):
+		if maxf(st["ya"], st["yb"]) > Terrain.SKIRT_MAX and not st.get("sloped", false) and not st.has("wind"):
 			_raised.append({"a": st["a"], "b": st["b"], "ya": st["ya"], "yb": st["yb"], "half": street_half + CAUSEWAY_PAD})
 	_setup_terrain()
 
@@ -418,6 +418,10 @@ func _setup_terrain() -> void:
 		boundary_r = reach + 28.0 + 30.0
 	_terrain = Terrain.new()
 	_terrain.lakes = lakes
+	_terrain.high.assign(_raised)
+	for cl: Dictionary in climbs:
+		_terrain.high.append({"x": cl["x"], "from_z": cl["from_z"], "slope": cl["slope"], "max": cl["max"], "half_w": cl["half_w"],
+				"far": float(cl["from_z"]) - float(cl["max"]) / float(cl["slope"]) - CLIMB_PLATEAU})
 	_terrain.setup(core, squares, street_half, open_walk, boundary_c, boundary_r)
 	_defs_cache = core
 	_build_lakes()
@@ -1378,10 +1382,8 @@ func _walkable_ground(p: Vector2) -> bool:
 	if open_walk:
 		if p.distance_to(boundary_c) >= _terrain.walk_radius() or _in_deep_water(p):
 			return false
-		# a mesa or causeway is a cliff: it can only be entered through its own square or street
-		if not _raised.is_empty() and _terrain.dmin(p) >= 0.0 and _on_raised(p):
-			return false
-		return true
+		# the high land has grassy sides Pip can walk up and down, but not a bank squeezed steep by a low street
+		return _terrain.dmin(p) < 0.0 or not _terrain.too_steep(p)
 	for def in _defs():
 		if _def_dist(def, p) < 0.0:
 			return true
@@ -1892,7 +1894,9 @@ func _tree(p: Vector2, kind: int, h: float) -> void:
 	if _terrain != null and _terrain_pond_at(p, 0.0):
 		return
 	var trees := [T + "tree-high-round.glb", T + "tree.glb", T + "tree-crooked.glb"]
-	_piece(trees[kind % 3], Vector3(p.x, 0, p.y), float(kind) * 47.0, 0.0, h, Color.WHITE.lerp(_look["tree_tint"], 0.7), 0.06).add_to_group(&"ring_trees")
+	# on a slope the drawn ground lies a little under the true height: the trunk goes down to meet it
+	var sink := minf(_drawn_y(p) - _ground_y(p.x, p.y), 0.0) - 0.12 if _terrain != null else 0.0
+	_piece(trees[kind % 3], Vector3(p.x, sink, p.y), float(kind) * 47.0, 0.0, h, Color.WHITE.lerp(_look["tree_tint"], 0.7), 0.06).add_to_group(&"ring_trees")
 	_blockers.append({"c": p, "r": 0.9})
 	_dressing_count += 1
 

@@ -1,17 +1,17 @@
 {
 	"title": "No more floating houses",
 	"look": [
-		"Walk about Lantern Market below the stairs, then try Reed Row. Every house should sit on the ground or on stone footings.",
-		"The houses on thin legs now have a stone room underneath. Better?"
+		"Look up at the houses beside the stairs. They stood on a sheer wall that faded into the haze, so they seemed to hang in the air. Now it's a grassy hill.",
+		"Walk up it, then look back at it from further off. Does anything still float?"
 	],
-	"pr": 476,
+	"pr": 499,
 	"card": "THE-285",
 	"added": "2026-12-22",
 	"order": 30,
 	"jump": {
 		"see": [
-			{"at": [0, -54], "say": "Look at the houses by the bottom of the stairs.", "near": 4},
-			{"at": "RR.c", "say": "Now look at the houses in Reed Row."}
+			{"at": [36, -74], "say": "Walk to the foot of the hill beside the stairs.", "near": 5},
+			{"at": [0, -100], "say": "Now up the hill to the stairs.", "near": 10}
 		],
 		"chapter": "wk_arrive",
 		"flags": {
@@ -19,9 +19,9 @@
 			"firefly_joined": true
 		},
 		"at": [
-			0,
-			-44
+			100,
+			-60
 		]
 	},
-	"rev": 2
+	"rev": 3
 }
