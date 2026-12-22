@@ -53,3 +53,15 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-22 [hsm] Holding the fart button as a scene began left Pip charging for good, able only to creep. — THE-241, PR #418
 - 2026-12-22 [hsm] The Organ in Organ Courtyard was found to have its back to the courtyard. — THE-242, PR #425
 - 2026-12-22 [hsm] Five of the platformer's eleven levels couldn't be finished by anyone. — THE-261, PR #429
+
+## 2026-12-22, from hsm's own chats
+- 2026-12-21 [hsm] The user sent seven recordings of the town running slowly in just over an hour, and the cause was found with confidence several times. (The biggest single gain came from switching renderer, 20 to 30% faster.) — THE-227, PR #367
+- 2026-12-16 [hsm] The smart brush was reported fixed, so the user used it to paint "there is no snapping" across the picture. (Three more goes; the last threw the brush's method out and picked the barrel in one click.) — PR #165 to #168
+- 2026-12-15 [hsm] Claude announced "Fixed." Seven minutes later the user replied "Still not working... If anything, worse." It was worse. (The fix had made things hide Pip less.) — PR #161
+- 2026-12-21 [hsm] Whenever a villager was near, the game read its entire story from disk, every frame, in case it had changed. (It is now read once.) — THE-227, PR #367
+- 2026-12-21 [hsm] The user was told to press F7 to record the slowdown, in a copy of the game that had no F7 recorder. (Nothing was saved, so it had to be done again.) — PR #368
+- 2026-12-16 [hsm] A filter was built to spare the user from masking objects that didn't matter. It skipped 0 of 71. — PR #189
+- 2026-12-17 [hsm] The painter was asked for an old willow tree and delivered a stone tower. (The stand-in tree was too small to notice, so a bigger, lumpier one was built.) — PR #200, PR #207
+- 2026-12-20 [hsm] Thousands of tufts of grass were planted and none could be seen, because they were underneath the other grass. (About 40 minutes.) — THE-227, PR #363
+- 2026-12-21 [hsm] A wheelbarrow push was bought for the barrow race, and it was far too slow to race. (3 credits; rebuilt from Pip's own walk and run.) — THE-204, PR #389
+- 2026-12-22 [hsm] This account ran out of quota two minutes into listing its own mistakes. (Three hours' wait, then it carried on listing them.) — THE-179
