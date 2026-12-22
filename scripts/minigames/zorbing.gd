@@ -188,12 +188,10 @@ func start_run() -> void:
 	_hud.visible = true
 	(get_node("Start") as Node3D).visible = true
 	(get_node("Finish") as Node3D).visible = true
-	_pip.dressed = false
 
 
 func _title_card() -> void:
 	state = "title"
-	_pip.dressed = true
 	(get_node("Start") as Node3D).visible = false
 	_hud.visible = false
 	_big.text = ""
