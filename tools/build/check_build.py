@@ -56,6 +56,9 @@ RUNS = [
 RUNS += [(pathlib.Path(s).stem.replace("_", " "), s, [], 120, None) for s in sorted(set(re.findall(
     r'"scene": "(res://[^"]+)"', (ROOT / "data/minigames/spots.json").read_text())))]
 IDLE_FRAMES = 900
+# Godot prints this while it shuts down, once the game itself is over. With the 3D village loaded, the no-graphics renderer
+# often crashes just after it, so a crash there isn't the game's; one before it still fails the run.
+CLOSING = "Pages in use exist at exit in PagedAllocator"
 BAD = re.compile(r"SCRIPT ERROR|Parse Error|Failed loading|Failed to load|Cannot open file|No loader found|"
                  r"Resource file not found|Can't open|KitCreature: no |no longer exists|^\s*FAIL\b", re.M)
 
@@ -120,6 +123,8 @@ def file_check(have):
             text = re.sub(r"(?m)^\s*#.*$", "", text)
             todo += [(classes[w], path) for w in set(re.findall(r"\b[A-Z]\w+\b", text)) if w in classes]
         todo += [(m, path) for m in re.findall(r"res://([\w./-]+\w)", text)]
+        if path.endswith(".gd"):  # kc.creature = "frog", {"creature": "frog"}
+            todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r'\bcreature"?\s*:?=?\s*"(\w+)"', text)]
     n = 0
     for src in list((ROOT / "data/districts").glob("*.json")) + [ROOT / "data/minigames/spots.json"]:
         text = src.read_text()
@@ -179,7 +184,7 @@ def run_all(pack, runner, jobs):
                 why.append(f"never finished ({limit} s)")
             elif done and done not in text:
                 why.append(f"didn't print '{done}' (stopped with code {proc.returncode})")
-            elif not done and proc.returncode != 0:
+            elif not done and proc.returncode != 0 and CLOSING not in text:
                 why.append(f"stopped with code {proc.returncode}")
             if bad:
                 why.append(f"{len(bad)} errors")
