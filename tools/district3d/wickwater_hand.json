@@ -109,7 +109,8 @@
 	},
 	"extra": {
 		"Organ Courtyard:c": {
-			"stroll_min": 10.5,
+			"stroll_min": 11.5,
+			"stroll_edge": 5.0,
 			"drop_shapes": [
 				0,
 				1,

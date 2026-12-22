@@ -663,8 +663,8 @@
 			"stalls": 4,
 			"stall_inset": 6.16,
 			"strollers": 12,
-			"stroll_min": 10.5,
-			"stroll_edge": 8.0,
+			"stroll_min": 11.5,
+			"stroll_edge": 5.0,
 			"crowd": [
 				"crowd_h1_pond_tiptoers",
 				"bark_courtyard_tiptoe_toad",
