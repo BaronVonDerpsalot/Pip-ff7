@@ -157,6 +157,27 @@ static void powerUpdate() {
   charging = nrf_gpio_pin_read(17) == 0;
 }
 
+// ---- staying awake on a power bank ----------------------------------------------------------------------------
+// Power banks switch off when something draws next to nothing, so off a computer the board wastes what it can:
+// lights on, processor spinning, crystal running, efficient regulator off, radio at full shout. `greedy off` stops it.
+static bool greedyWanted = true, greedy = false;
+
+static void setGreedy(bool on) {
+  if (on == greedy) return;
+  greedy = on;
+  Bluefruit.setTxPower(on ? 8 : 4);
+  if (on) sd_clock_hfclk_request();
+  else sd_clock_hfclk_release();
+  sd_power_dcdc_mode_set(on ? NRF_POWER_DCDC_DISABLE : NRF_POWER_DCDC_ENABLE);
+}
+
+// A millisecond of pointless sums, instead of sleeping.
+static void burn() {
+  static volatile float sink = 1.0f;
+  uint32_t from = micros();
+  while (micros() - from < 1000) sink = sqrtf(sink * sink + 1.0f);
+}
+
 static int ledForced = -1;  // -1: show status. Otherwise bits red, green, blue.
 
 static void led(bool r, bool g, bool b) {
@@ -316,6 +337,7 @@ static void command(char *line) {
     say("thresh N | ratio 0..1 | gain 0..80 | attack ms | release ms | maxhold ms");
     say("centre | swap | invx | invy | full deg | dead deg");
     say("led auto | led R G B (each 0 or 1)");
+    say("greedy on|off (waste power so a power bank stays on)");
   } else if (is(word, "cal")) {
     calStart(millis());
   } else if (is(word, "save")) {
@@ -345,6 +367,9 @@ static void command(char *line) {
   } else if (is(word, "led")) {
     char *g = strtok(NULL, " \r\n"), *b = strtok(NULL, " \r\n");
     ledForced = is(a, "auto") || !a ? -1 : ((atoi(a) ? 4 : 0) | (g && atoi(g) ? 2 : 0) | (b && atoi(b) ? 1 : 0));
+  } else if (is(word, "greedy")) {
+    greedyWanted = !is(a, "off");
+    sayf("greedy %d", greedyWanted);
   } else if (is(word, "status")) {
     sayf("usb %d ble %d mode %s imu %d battery %.2f V charging %d", usbUp(), Bluefruit.connected() ? 1 : 0,
          MODE_NAMES[mode], imuOk, battery, charging);
@@ -520,17 +545,20 @@ void loop() {
   if (now - lastSlow >= 500) {
     lastSlow = now;
     powerUpdate();
+    setGreedy(greedyWanted && !usbUp());  // a computer never needs it
   }
 
   // Light: red while not connected (blinking), dim blink when connected, green while it hears a blow.
+  // When greedy the lights rest at white, all three on, and say things by changing from that.
   if (ledForced >= 0) led(ledForced & 4, ledForced & 2, ledForced & 1);
-  else if (now < centredUntil) led(true, true, true);  // white: level has been set
+  else if (now < centredUntil) led(false, true, false);  // green: level has been set
   else if (recentre.waiting()) {  // white blinking: put it down, level is about to be taken
     bool on = now % 300 < 100;
     led(on, on, on);
   }
   else if (mic.held) led(false, true, false);
   else if (calStage == 4 || calStage == 3) led(true, false, true);
+  else if (greedy) led(true, true, Bluefruit.connected() || now % 1000 >= 100);  // yellow flicker: not paired
   else if (usbUp() || Bluefruit.connected()) led(false, false, now % 3000 < 30);
   else led(now % 1000 < 100, false, false);
 
@@ -547,5 +575,6 @@ void loop() {
            !digitalRead(D1), !digitalRead(D2), !digitalRead(D3));
     }
   }
-  delay(1);
+  if (greedy) burn();
+  else delay(1);
 }
