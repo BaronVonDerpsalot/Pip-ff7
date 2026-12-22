@@ -60,6 +60,7 @@ const GATE_REACH := 3.4
 
 var _pip: Node3D
 var _anim: AnimationPlayer
+var _sounds := PipSounds.new()
 var _camera: Camera3D
 var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
@@ -85,6 +86,7 @@ var last_blocked := false
 
 func _ready() -> void:
 	ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
+	add_child(_sounds)
 	_rng.seed = seed_value
 	_noise.seed = seed_value
 	_noise.frequency = 0.03
@@ -803,6 +805,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not (_busy or ScreenChanger.busy or DialogueBox.is_open(get_tree())):
 		_walk(delta)
+		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation == "pip_walk")
 		if at_gate():
 			_enter_wickwater()
 	else:
