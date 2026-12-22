@@ -503,6 +503,13 @@ void loop() {
     if (sentOk) sent = r;
   }
 
+  // Do not remove: without this line the real board restarts every few seconds (THE-257, 2026-12-22). Cause unknown.
+  static uint32_t lastDiag = 0;
+  if (now - lastDiag >= 1000) {
+    lastDiag = now;
+    sayf("diag reset 0x%lx up %lu", (unsigned long)readResetReason(), (unsigned long)now);
+  }
+
   if (now - lastSlow >= 500) {
     lastSlow = now;
     powerUpdate();

@@ -2,7 +2,7 @@
 
 For the XIAO nRF52840 Sense in the NES cartridge prop. Plan and ideas: `docs/plans/nes-cartridge-prop.md`. Code: `tools/cartridge/`. Status: the board (THE-257).
 
-**Untested on a real board.** It compiles for the Sense (Seeed nRF52 Boards 1.1.13, 18% of flash), and the mic and tilt maths pass a PC check on made-up sounds. Everything that needs the hardware is in "First-run checks".
+**Tried on a real board on 2026-12-22** (blow, Bluetooth and tilt worked). LED colours, reconnect after a power cycle and the power bank hour are still to check.
 
 ## Put it on the board (no Arduino needed)
 1. Plug the XIAO into the laptop with a USB-C data cable (some cables only charge).
@@ -48,6 +48,7 @@ Red blinking: waiting for Bluetooth or USB. Short blue blink every 3 s: connecte
 - Battery voltage only means something with a LiPo on the pads.
 
 ## Things to know
+- 2026-12-22: without the once-a-second `diag reset ...` line in `loop()`, the real board restarted every few seconds, which looks like a bad cable. Cause unknown; keep the line until it is found (THE-257). `arduino-cli upload -p <port>` flashes without the double press.
 - A is also "accept" in menus and advances dialogue, so a false blow does that too. Switch the cartridge on near the blow.
 - The fakeout's prompt will read "HOLD A AND BLOW" with the cartridge connected.
 
