@@ -23,6 +23,9 @@ static func data() -> Dictionary:
 ## Plays track `id` from the map, fading from the old one. When the track isn't on this machine it plays
 ## `fallback` (a track.json path), or fades to silence when that is empty, so another place's music never loops on.
 static func play(from: Node, id: String, fallback := "") -> void:
+	if data().get("pools", {}).has(id):
+		play_pool(from, id)
+		return
 	var path: String = data().get("tracks", {}).get(id, "")
 	var fade := float(data().get("fade_seconds", 2.0))
 	if path == "" or not FileAccess.file_exists(path):
@@ -33,10 +36,23 @@ static func play(from: Node, id: String, fallback := "") -> void:
 		Music.ensure(from).play_track_once(path, fade)
 
 
+## Plays from pool `id` of the map, with the track id `odd` as its odd one out.
+static func play_pool(from: Node, id: String, odd := "") -> void:
+	var tracks: Dictionary = data().get("tracks", {})
+	var paths: Array = data().get("pools", {}).get(id, []).map(func(t: String) -> String: return tracks.get(t, ""))
+	Music.ensure(from).play_pool(paths, tracks.get(odd, ""), float(data().get("fade_seconds", 5.0)))
+
+
 static func apply(screen: Node) -> void:
 	data()
 	var key := screen.scene_file_path.get_file().get_basename()
 	var id: String = _data.get("screens", {}).get(key, "")
+	for prefix: String in _data.get("screen_prefixes", {}):
+		if id == "" and key.begins_with(prefix):
+			id = _data["screen_prefixes"][prefix]
+	if _data.get("pools", {}).has(id):
+		play_pool(screen, id)
+		return
 	if id == "":
 		return
 	if id == "none":

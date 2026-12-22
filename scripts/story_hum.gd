@@ -16,8 +16,9 @@ const HUMMERS := {
 }
 const NEAR_M := 2.5       ## this close, a hum is at its loudest
 const FAR_M := 45.0       ## and this far off, silent
-const NEAR_DB := -7.0
-const FAR_DB := -34.0
+const NEAR_DB := 0.0
+const FAR_DB := -24.0
+const HUSH_DB := -16.0    ## how far the music drops with Pip right by a hum
 const OFF_DB := -60.0
 const EASE_S := 0.35
 const TALK_DB := -8.0     ## under a conversation
@@ -37,6 +38,11 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 	if _t <= 0.0:
 		_t = 0.2
 		measure(pip_xz)
+	var loudest := 0.0
+	for level: float in levels.values():
+		loudest = maxf(loudest, level)
+	if loudest > 0.0 and Music.current() != null:
+		Music.current().hush(HUSH_DB * loudest)
 	for id: String in _players:
 		var p: AudioStreamPlayer = _players[id]
 		var level: float = levels.get(id, 0.0)
