@@ -503,3 +503,31 @@ win_first: wk_barrow_first res://lines/wickwater.txt
 win: wk_barrow_win res://lines/wickwater.txt
 lose: wk_barrow_lose res://lines/wickwater.txt
 on_set: barrow_raced | pebbles:40
+
+== npc fenwick_lathe
+square: Steam Baths, Bathhouse Forecourt
+name: Fenwick Lathe
+talk: wk_fenwick_hello res://lines/wickwater.txt
+again: wk_fenwick_again res://lines/wickwater.txt
+sets: fenwick_met
+
+== npc barnaby_soak
+square: Steam Baths, Foot Bath Garden
+name: Barnaby Soak
+talk: wk_barnaby_hello res://lines/wickwater.txt
+again: wk_barnaby_again res://lines/wickwater.txt
+sets: barnaby_met
+
+== npc tuppence_whistlewick
+square: Bandstand Green
+name: Tuppence Whistlewick
+talk: wk_tuppence_hello res://lines/wickwater.txt
+again: wk_tuppence_again res://lines/wickwater.txt
+sets: tuppence_met
+
+== npc ottoline_crumb
+square: Bandstand Green, Picnic Bank
+name: Ottoline Crumb
+talk: wk_ottoline_hello res://lines/wickwater.txt
+again: wk_ottoline_again res://lines/wickwater.txt
+sets: ottoline_met

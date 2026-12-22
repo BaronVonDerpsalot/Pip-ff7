@@ -217,7 +217,7 @@
 		"Organ Courtyard:c1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 30, "at": [4.0, -3.0], "story": "bunting_1"}]},
 		"Bandstand Green:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": -25, "at": [-3.5, 3.0], "story": "bunting_4"}]},
 		"Committee Hall:d3": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 2.6, "yaw": 10, "at": [-2.2, 2.3], "story": "bunting_5"}]},
-		"Steam Baths:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 40, "at": [-3.0, -3.0], "story": "bunting_6"}]},
+		"Steam Baths:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 40, "at": [-3.0, -3.0], "story": "bunting_6"}, {"t": "creature", "path": "donkey/donkey_live.glb", "at": [3.0, 3.0], "yaw": -135, "h": 1.4, "block": 0.6, "story": "barnaby_soak"}]},
 		"Bandstand Green:f2": {"place": [{"t": "shape", "shape": "cyl", "size": [0.3, 0.3, 2.4], "col": "6fbf3c", "block": 0, "at": [2.3, -8.7], "story": "band_reed"},
 			{"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.5], "col": "4f8f3a", "block": 0, "at": [2.9, -9.1]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.7], "col": "4f8f3a", "block": 0, "at": [1.8, -9.2]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.2], "col": "4f8f3a", "block": 0, "at": [3.1, -8.4]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.3], "col": "4f8f3a", "block": 0, "at": [1.6, -8.5]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.9], "col": "4f8f3a", "block": 0, "at": [2.5, -9.5]}]},
 		"Bandstand Green:g1": {"place": [{"t": "creature", "path": "squirrel/squirrel_live.glb", "at": [-3.0, 2.5], "yaw": 90, "h": 1.0, "block": 0.5, "story": "post_runner_2"}]},
@@ -366,6 +366,7 @@
 				"bark_festival_squirrel"
 			]
 		},
+		"Bandstand Green:f1": {"place": [{"t": "creature", "path": "snail/snail_live.glb", "at": [4.0, 4.0], "yaw": -150, "h": 0.8, "block": 0.4, "story": "ottoline_crumb"}]},
 		"Bandstand Green:c2": {
 			"crowd": [
 				"bark_game_ringtoss",
@@ -580,6 +581,7 @@
 		},
 		"Bandstand Green:c": {
 			"place": [
+				{"t": "creature", "path": "frog/frog_live.glb", "at": [-13.0, 9.0], "yaw": 90, "h": 1.1, "block": 0.5, "story": "tuppence_whistlewick"},
 				{
 					"t": "bin",
 					"at": [
@@ -608,6 +610,7 @@
 		},
 		"Steam Baths:c": {
 			"place": [
+				{"t": "creature", "path": "beetle/beetle_live.glb", "at": [11.0, -12.0], "yaw": 200, "h": 0.9, "block": 0.5, "story": "fenwick_lathe"},
 				{"t": "kit", "creature": "frog", "skin": "toad_grump", "hue": 0.08, "h": 1.0, "at": [-3.0, -3.0], "yaw": 20, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_3"},
 				{
 					"t": "bin",
