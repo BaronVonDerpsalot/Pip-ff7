@@ -221,6 +221,8 @@ func _ready() -> void:
 	add_child(_story)
 	add_child(visitor_groups)
 	visitor_groups.setup(self)
+	add_child(murk_fight)
+	murk_fight.setup(self)
 	_story.setup(self)
 	add_child(_react)
 	_react.setup(self)
@@ -1630,6 +1632,7 @@ var _kit_node: KitCreature
 var _kit_party: Array = []
 var _kit_blockers: Array[Dictionary] = []
 var visitor_groups := VisitorGroups.new()
+var murk_fight := MurkFight.new()   # the juggling act at the Organ (chapter wk_murk)
 var _fart_t := 0.0
 var farts_let := 0
 var _react := NpcReact.new()        # how people take Pip's hellos and farts
@@ -3819,11 +3822,11 @@ func let_fart() -> void:
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
-		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not woken.has(n["story"]) \
+		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not n.has("juggled") and not woken.has(n["story"]) \
 				and VisitorGroups.distance(n, pp) <= FART_RANGE \
 				and GameState.get_npc_flag(n["story"], "woken") != true:
 			woken.append(n["story"])
-	if not _story.busy:   # in a cutscene everybody has their part to play
+	if not _story.busy and not murk_fight.farted(pp):   # in a cutscene everybody has their part to play
 		_react.fart(pp, woken)
 	await get_tree().create_timer(maxf(FART_HOLD - FART_RELEASE, 0.1)).timeout
 	_fart_t = 0.0
@@ -3947,13 +3950,13 @@ func _process(delta: float) -> void:
 		_cam_pitch = clampf(_cam_pitch + stick.y * 0.9 * delta, deg_to_rad(12.0), deg_to_rad(65.0))
 		# a traditional third-person camera: the look-at point trails Pip a little, the right mouse button also orbits
 		_cam_focus = _cam_focus.lerp(_pip.position + Vector3(0, 1.0, 0), minf(1.0, delta * 7.0)) if _cam_focus != Vector3.INF else _pip.position + Vector3(0, 1.0, 0)
-		var target := _cam_focus
-		var unit := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch))
+		var target := murk_fight.view_from(_cam_focus)
+		var pitch_try := murk_fight.view_pitch(_cam_pitch)
+		var unit := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
 		# keep the camera out of houses: pull it in close to Pip where its ray passes through a house box lower than the
 		# eaves (the user prefers this to tilting up over the roofs, 19 Dec)
 		var base_y := _ground_y(target.x, target.z)
-		var pitch_try := _cam_pitch
-		var want_dist := ViewPrefs.camera_distance()
+		var want_dist := murk_fight.view_distance(ViewPrefs.camera_distance())
 		var dist := want_dist
 		var t := 3.0
 		while t <= want_dist:
@@ -4213,7 +4216,7 @@ func _story_npc_near() -> String:
 	var bd := Story3D.TALK_RANGE
 	for n: Dictionary in _active_npcs:
 		var sid: String = n.get("story", "")
-		if sid == "":
+		if sid == "" or n.has("juggled"):   # in the murk fight they are too busy to talk
 			continue
 		# a big thing to read (a stone, a sign board) counts from its edge, not its middle
 		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z)) - maxf(float(n.get("reach", 1.5)) - 1.5, 0.0)

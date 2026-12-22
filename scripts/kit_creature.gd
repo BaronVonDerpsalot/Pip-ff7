@@ -218,6 +218,8 @@ var _prop_nodes: Array[Node3D] = []
 var _glow_mat: ShaderMaterial
 var _model_height := 1.0
 var _queued := false
+var _swirl_ready := false   # built with its eyes marked for the swirls
+var _keep_body := false
 var _time := 0.0
 
 
@@ -235,7 +237,7 @@ func footprint() -> float:
 
 
 func _queue_build() -> void:
-	if _queued or not is_inside_tree():
+	if _queued or _keep_body or not is_inside_tree():
 		return
 	_queued = true
 	_build.call_deferred()
@@ -243,6 +245,7 @@ func _queue_build() -> void:
 
 func _build() -> void:
 	_queued = false
+	_swirl_ready = swirl_eyes
 	for child in get_children(true):
 		if child.has_meta("kit_built"):
 			remove_child(child)
@@ -338,6 +341,20 @@ func _process(delta: float) -> void:
 		var n := 0.5 + 0.25 * sin(t * 11.0) + 0.15 * sin(t * 23.7 + 1.3) + 0.1 * sin(t * 3.1)
 		var level := glow * (1.0 - flicker * clampf(n, 0.0, 1.0))
 		_set_glow(level)
+
+
+## Puts the swirls on a body that was built with them, or takes them off, without building it again.
+func show_swirl(on: bool) -> void:
+	if on == swirl_eyes:
+		return
+	if on and not _swirl_ready:
+		swirl_eyes = true   # it has to be built with its eyes marked
+		return
+	_keep_body = true
+	swirl_eyes = on
+	_keep_body = false
+	for mat in _body_mats:
+		mat.set_shader_parameter("swirl", 1.0 if on else 0.0)
 
 
 ## Goes over to another shared clip without rebuilding the body, at `speed` and `from` seconds in ("" goes back to `action`).
