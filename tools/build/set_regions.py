@@ -116,7 +116,7 @@ def christmas_filter(regions):
 
 def main():
     release = json.loads((ROOT / "release.json").read_text())
-    web = region_filter(release["regions"])
+    web = region_filter(release["regions"]) + ["local_music/*"]  # private sounds never go on the web
     christmas = christmas_filter(release["christmas"]["regions"])
     path = ROOT / "export_presets.cfg"
     out = []
