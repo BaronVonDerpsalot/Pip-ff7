@@ -36,6 +36,16 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 - Keepers behind a counter are run by `scripts/stall_keepers.gd` (THE-249): they stand, and gesture when serving, chatting or near Pip.
 - Anyone reacting to Pip has `reacting` in their entry and is left alone here (`hello.md`).
 
+## What passers-by say
+- `scripts/street_talk.gd` picks it, from `lines/street_talk.txt` (news for the chapter that is open, side-quest news, anytime lines), the villager's own bark set, and the crowd sets in `SHARED`. No line comes round again while a fresh one is left; a line up for under 0.9 s (Pip ran past) counts as unread. Before this a stroller always opened with line one of their set, and the critic counted "Happy festival! Whatever it's for!" 14 times in five minutes.
+- To add lines, just add them: `when:` takes the same checks as `lines/quests.txt`, `who:` is any, frog, squirrel or goose. Geese only say their own.
+- Whoever is talking keeps the floor by 0.7 m, so two people side by side don't swap at every step.
+
+## Chat on the road
+- Pip and Firefly talk as they walk: `scripts/road_chat.gd` (hung on `FireflyCompanion`), words in `lines/road_chat.txt`. Bubbles over their heads, no button, nothing stops. Each chat is heard once in a game (flag `chat_<id>`).
+- A chat about the square Pip is in (`at:`, square names) goes first, then one for the chapter (`when:`), then the anytime ones. The gap is 26 to 42 s, or 8 s for a new place.
+- It waits for passers-by to finish, passers-by wait for it, and any talk, race, carry, fight, minigame or interior cuts it off (`free_to_chat` in `district_3d.gd`). One that is cut before its last line comes round again.
+
 ## Rules
 - Pathing: straight at the spot, sidestepping blockers (fixed buildings and props) by 35 to 110 degrees, on the district's walk ground. Other villagers are ignored, so nobody blocks anybody. A watchdog puts a villager on the spot after 5 s without progress and counts it; the probe fails on any, so fix the spot, not the watchdog.
 - Cost: only villagers within 34 m of Pip move; the rest stand frozen. Animations pause while standing (the walk clip is the only one the creatures have). `NpcRoutines.tier`: 2 all in range, 1 nearest four at 15 Hz, 0 off. The low-spec presets should set it; nothing sets it yet. Measured about 0.1 to 0.2 ms a tick headless with four moving (the probe's `COST` lines); judge real frame time with `--fps` on the PC.
