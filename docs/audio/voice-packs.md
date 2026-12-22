@@ -1,16 +1,19 @@
 # Free voice packs for the cast's babble (THE-246)
 
-The pack audio itself isn't in the repo. Download into one folder, unzip each into a folder named after its zip, then run
-`tools/voice/pack_samples.py` on it. All CC0, checked on 2026-12-21 on the download page and any licence file inside.
+The pack audio itself isn't in the repo. Download into one folder, unzip each into a folder named after its zip (the RTS mp3 goes in
+loose), then run `python -I tools/voice/pack_voices.py <that folder> assets/voice`. The cast and its settings are in
+that script. All CC0, checked on 2026-12-21 on the download page and any licence file inside.
 
 | Pack | Page | Used for |
 |---|---|---|
 | Kenney Voiceover Pack (female, male) | https://opengameart.org/content/voiceover-pack-40-lines | Firefly; Nutley, Fennick |
 | Kenney Voiceover Pack: Fighter | https://opengameart.org/content/voiceover-pack-fighter-40-taunts | toad, Hobb |
-| RPG Male Adventurer | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | Pip, frog drummer |
+| RPG Male Adventurer | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | frog drummer |
 | RTS commands and reports (Scribe) | https://opengameart.org/content/rts-commands-and-reports | mole, Teeterlow |
-| Female RPG Voice Starter Pack (cicifyre), types 1 and 2 | https://opengameart.org/content/female-rpg-voice-starter-pack | Mistle, Pim, Twitch, Bulratha |
+| Female RPG Voice Starter Pack (cicifyre), types 1 and 2 | https://opengameart.org/content/female-rpg-voice-starter-pack | Mistle, Pim, Twitch, Bulratha, Dorrit, tadpoles |
 | Bright Female (cicifyre) | https://opengameart.org/content/voice-clip-packs-for-visual-novels-and-rpgs | Pellicott, Ottoline |
+
+The table names the main users of each pack. Pip has no babble.
 
 cicifyre's Mature Female pack is kept for one character only and isn't used here, nor is its echo treatment.
 

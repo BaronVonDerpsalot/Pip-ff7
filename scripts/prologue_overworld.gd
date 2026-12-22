@@ -84,6 +84,7 @@ var last_blocked := false
 
 
 func _ready() -> void:
+	ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
 	_rng.seed = seed_value
 	_noise.seed = seed_value
 	_noise.frequency = 0.03

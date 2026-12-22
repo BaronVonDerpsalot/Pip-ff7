@@ -1,4 +1,6 @@
-"""Turn Mike's raw voice takes into babble banks for the game (Sims-style gibberish).
+"""The game's banks now come from tools/voice/pack_voices.py (THE-246); running this would replace them.
+
+Turn Mike's raw voice takes into babble banks for the game (Sims-style gibberish).
 
 Run by hand, not used by the game:
     python tools/voice/build_banks.py ../kept-assets/voice/raw [../kept-assets/voice/gibberish] assets/voice

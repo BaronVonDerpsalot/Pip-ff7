@@ -107,7 +107,25 @@ covers a chapter with no quest yet, `== default` the rest. `tests/test_quest_nud
 Not done: a player-facing button (the debug key goes away in a release export; a pause-menu entry needs an input action
 added in the editor).
 
+## Making a quest easy to spot (`scripts/quest_guide.gd`, THE-236)
+Every live quest shows the same three signs in the world as on the map: a gold **!** over somebody with a quest, a gold
+**pointer** over whoever or wherever to go next, a **star** over a thing to find. Under the minimap a strip says what to do
+now, how many are found and how far off it is; a dotted trail runs along the streets on both maps; and while the goal is out
+of view a small gold arrow ahead of Pip points along the trail (the camera looks down, so anything past about 25 m is out of
+view). Beside the target the bottom of the screen names it with the Talk button.
+- **On trial:** `QuestGuide.TRIAL` lists the quests that get it (`lost_tadpoles`). Empty the list for every quest.
+- **A new quest needs nothing here.** The marks come from `WorldMapData.quest_markers()` (so give its steps targets in
+  `data/districts/<region>_map.json`), the words from `QuestNudge`. The quest to do now shows from 70 m, others from 32 m.
+- **Distinct from the rest:** doors are violet beams and minigame hosts gold floor rings, so the marks float, have ink
+  outlines and never use a beam.
+- **Check:** `godot --headless --path . res://scenes/wickwater_3d.tscn -- --guide` walks the tadpole quest (who is marked, the
+  trail, the arrow). Add `--shot=<dir>` under a display for a picture of each step; about 2 minutes on a software renderer,
+  because the 3D view is switched off (`Viewport.disable_3d`) while the squares build. Do the same in any slow picture run.
+
 ## Gotchas
+- **What was invisible before the marks** (2026-12-22, THE-236): name labels are off by default (`ViewPrefs`), so a thing that is
+  only a `marker` placement (the bunting, the band's reed, string and skin) is a bare blue ring on the ground, the same as a
+  sign to read. Give a thing to find a real model as well as a mark.
 - **Never name a static function `reload()` on a script class** (2026-12-10): `QuestLog.reload()` called
   GDScript's own `Script.reload()`, which reset every static var, so the test file it had just set was lost.
   It's `reread()` now. Check a static helper's name against Script's and Object's methods.
