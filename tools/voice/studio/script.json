@@ -503,6 +503,139 @@
      "takes": 3
     }
    ]
+  },
+  {
+   "id": "hello_snap",
+   "name": "Hello snap",
+   "why": "The snap game: the player must only answer a proper hello.",
+   "lines": [
+    {
+     "id": "snap_hello",
+     "say": "Hello!",
+     "how": "A whole, proper hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hellooooo",
+     "say": "Hellooooo!",
+     "how": "A whole, proper hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hellohello",
+     "say": "Hello hello!",
+     "how": "A whole, proper hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_helicopter",
+     "say": "Helicopter!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hellofaday",
+     "say": "Hell of a day.",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_halloumi",
+     "say": "Halloumi!",
+     "how": "A near miss. Say it as brightly as a hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_helmet",
+     "say": "Helmet!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hellofant",
+     "say": "Hellofant!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_help",
+     "say": "Help!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hellsbells",
+     "say": "Hell's bells!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hallelujah",
+     "say": "Hallelujah!",
+     "how": "A near miss. Say it as brightly as a hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hedgehog",
+     "say": "Hedgehog!",
+     "how": "A near miss. Say it as brightly as a hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_yellow",
+     "say": "Yellow!",
+     "how": "A near miss. Say it as brightly as a hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_jelly",
+     "say": "Jelly!",
+     "how": "A near miss. Say it as brightly as a hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hullabaloo",
+     "say": "Hullabaloo!",
+     "how": "A near miss. Say it as brightly as a hello.",
+     "takes": 2
+    },
+    {
+     "id": "snap_helsinki",
+     "say": "Helsinki!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_heldmylolly",
+     "say": "Held my lolly.",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hellocopter",
+     "say": "Hello-copter!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_hellonkinggreat",
+     "say": "Hellonking great!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_helloumi",
+     "say": "Hello-umi!",
+     "how": "A fake-out. Start it exactly like a hello, hang on 'Hel...', then finish.",
+     "takes": 2
+    },
+    {
+     "id": "snap_bellow",
+     "say": "HELLO!?!",
+     "how": "You left him hanging. Outraged, at full Pip.",
+     "takes": 3
+    }
+   ]
   }
  ]
 }

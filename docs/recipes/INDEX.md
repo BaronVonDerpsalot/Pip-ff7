@@ -13,6 +13,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
+| work on the Hello snap game, or give it Pip's own voice | `hello-snap.md` |
 | make villagers walk, chat, queue, gather or follow a day | `npc-routines.md`, `npc-wander.md` |
 | change how a creature or NPC looks | `npc-look.md`, `npc-repaint-bake.md`, `character-expressions.md` |
 | add a foe, group, fart, item or move in battle | `battle-data.md` |
@@ -35,6 +36,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | save, load, release or deliver | `saves.md`, `release.md`, `delivery.md` |
 | send Christine new content after she has the game | `updates.md` |
 | use the board, Linear, artifacts | `board-and-tools.md`, `review-pack.md` |
+| change photo mode, Pip's album, his captions or the stats page | `photo-and-stats.md` |
 | sound, stems, music | `music.md`, `stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
