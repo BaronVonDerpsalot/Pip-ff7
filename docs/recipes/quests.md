@@ -54,7 +54,7 @@ the template for the bunting (THE-200), the band parts (THE-201) and any "find N
    Talk plays its found line the first time and its `again` line after, and `count:` adds 1 to the int flag only the
    first time, so a second talk can't count twice.
 2. **`on_set:` effects** run the first time a talk sets that flag (`Story3D.apply_on_set`): `count:<counter>`,
-   `item:<id>[:n]` (the item needs an entry in `lines/menu.cfg`), `pebbles:<n>`. Join several with `|`.
+   `item:<id>[:n]` (the item needs an entry in `lines/menu.cfg`), `take:<id>[:n]`, `pebbles:<n>`. Join several with `|`.
 3. **The quest step** checks the counter: `step find | flag:tadpoles_found:3 | ...` (the log shows 1 of 3).
 4. **The giver** has `case:` lines, latest state first: after (`flag:<returned>`), reward (`asked + counter:3`, sets the
    `returned` flag), waiting (`asked`), then `talk`. The reward is an `on_set:` on the giver for the `returned` flag, so it
@@ -67,6 +67,22 @@ quest-specific lines per pickup (the three tadpoles share one found line).
 Worked copies: Teeterlow's bunting (THE-200: six pieces, one up the Nutkeep Tree that only Firefly reaches, so that piece's
 block has no `sets:` and picks its fetch line with a `case: flag:firefly_joined | ... | bunting_5_found`), and tune the
 band (THE-201: three parts, a tuning talk that sets `band_tuned`).
+
+## Lantern Market stall quests (worked examples: A taste for ripe, THE-220; Not a towel, THE-222)
+A quest given by somebody at a stall needs no new creature: the stalls already have keepers.
+1. **Name the keeper**: `"story_stalls": {"5": "berry_seller"}` on the square in `lantern_market_hand.json`, then run
+   `layout.py`. The stall's trade goes by its index modulo 5 (0 berries, 1 carver, 2 cloth, 3 pots, 4 rope: `STALL_BARKS` in
+   `scripts/district_3d.gd`), so pick an index whose bark matches. A stall that would stand in a street's mouth isn't built.
+   In the Market Square, 0 is the ice cream counter, 5 the berries and 7 the cloth.
+2. **Words** go in `lines/lantern_market.txt`, from `docs/plans/lantern-market-lines.md`. Speaker `Seller` has a portrait and a
+   voice. Join a stall's hello and its ask into one talk: a player presses Talk once and may never come back for a second.
+3. **Carry a thing to somebody**: `item:<id>` in the giver's `on_set:`, `take:<id>` in the receiver's.
+4. **A receiver who also carries a main quest** (Mistle): put the side quest's `case:` lines first, each needing `!flag:<given>`,
+   or her main-quest lines hide it for good. The probe's `_mistle_order` checks every state.
+5. **Choices** (`> text`) can't set different flags; use them for colour, with an answer that fits them all.
+6. **Check**: add the beats to `tools/quests/market_quests_probe.gd` and run
+   `godot --headless --fixed-fps 60 --path . res://tools/quests/market_quests_probe.tscn -- --market-quests` (about 20 seconds;
+   under a display `--shot=<dir>` saves pictures of the lines in `SHOTS`). It extends Wickwater, so the game's scripts stay as they are.
 
 ## Swirl-eyed villagers and Pip's fart in the 3D districts (THE-203)
 1. **Place them** in a hand file as `{"t": "kit", "creature": "frog"|"squirrel", "skin": "<skin name>", "hue": 0.2, "h": 1.0,
@@ -113,19 +129,28 @@ Every live quest shows the same three signs in the world as on the map: a gold *
 now, how many are found and how far off it is; a dotted trail runs along the streets on both maps; and while the goal is out
 of view a small gold arrow ahead of Pip points along the trail (the camera looks down, so anything past about 25 m is out of
 view). Beside the target the bottom of the screen names it with the Talk button.
-- **On trial:** `QuestGuide.TRIAL` lists the quests that get it (`lost_tadpoles`). Empty the list for every quest.
+- **Every quest gets it** (the user, 2026-12-22). To try a change on a few, list them in `QuestGuide.TRIAL`; empty means all.
+- **A thing to find needs a model:** place it as a `piece` (`path`, `w` or `h`, `y` off the ground) or a `shape` with
+  `"block": 0`, plus its `story` id. QuestGuide hides it once `<id>_found` is set. Don't use a `marker`.
+- **A stretch with no quest** (before the welcome, the festival) gets a `"ch:<id>": {"go": [...]}` entry in the map file, and a
+  main quest that a cutscene starts gets a `"start"` list. `test_the_main_chain_always_points_somewhere` fails on a gap.
 - **A new quest needs nothing here.** The marks come from `WorldMapData.quest_markers()` (so give its steps targets in
   `data/districts/<region>_map.json`), the words from `QuestNudge`. The quest to do now shows from 70 m, others from 32 m.
-- **Distinct from the rest:** doors are violet beams and minigame hosts gold floor rings, so the marks float, have ink
+- **Somebody who is only there on their turn** (the post-runner, in one of three places) gets `here: <checks>` in their `== npc`
+  block, and `runs_to: <npc id>` to dash off along the streets when it ends (`scripts/npc_turns.gd`). A placement's `when` can't do
+  this: it is read once, when the square is built.
+- **Keep one quest's stops down one road.** A stop across the region costs the player a minute or more of running each way: before
+  placing one, look at what comes next in `lines/story.txt` and put it on the way there.
+- **Distinct from the rest:** doors (violet, a short faint beam) and minigame hosts (a small orange ring) are kept quiet, and the marks float, have ink
   outlines and never use a beam.
-- **Check:** `godot --headless --path . res://scenes/wickwater_3d.tscn -- --guide` walks the tadpole quest (who is marked, the
+- **Check:** `godot --headless --path . res://scenes/wickwater_3d.tscn -- --guide` walks the tadpole quest and a stop in each later stretch (who is marked, the
   trail, the arrow). Add `--shot=<dir>` under a display for a picture of each step; about 2 minutes on a software renderer,
   because the 3D view is switched off (`Viewport.disable_3d`) while the squares build. Do the same in any slow picture run.
 
 ## Gotchas
 - **What was invisible before the marks** (2026-12-22, THE-236): name labels are off by default (`ViewPrefs`), so a thing that is
-  only a `marker` placement (the bunting, the band's reed, string and skin) is a bare blue ring on the ground, the same as a
-  sign to read. Give a thing to find a real model as well as a mark.
+  only a `marker` placement (the bunting, the band's reed, string and skin) was a bare gold ring on the ground, the same
+  gold as a minigame host's. Give a thing to find a real model as well as a mark.
 - **Never name a static function `reload()` on a script class** (2026-12-10): `QuestLog.reload()` called
   GDScript's own `Script.reload()`, which reset every static var, so the test file it had just set was lost.
   It's `reread()` now. Check a static helper's name against Script's and Object's methods.

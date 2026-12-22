@@ -1,0 +1,15 @@
+{
+	"title": "The ending",
+	"look": [
+		"Sit through the festival night, the road and the credits album.",
+		"Does it feel like an ending? Press V before it drops you back at the title, or after."
+	],
+	"pr": 419,
+	"card": "THE-254",
+	"added": "2026-12-22",
+	"order": 300,
+	"jump": {
+		"scene": "res://scenes/ending.tscn",
+		"flags": {}
+	}
+}

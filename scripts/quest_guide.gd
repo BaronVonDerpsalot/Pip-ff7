@@ -8,8 +8,8 @@ extends Node3D
 ## WorldMapData.quest_markers() and QuestNudge, so a new quest needs nothing here. Added by WorldMapHud, which owns the
 ## map and the clock. How-to: docs/recipes/quests.md, "Making a quest easy to spot".
 
-## Quests that get marks, the strip and the trail while the look is on trial. Empty means every quest.
-const TRIAL: Array[String] = ["lost_tadpoles"]
+## Quests that get marks, the strip and the trail, to try a change on a few. Empty means every quest.
+const TRIAL: Array[String] = []
 ## How far off a mark shows, in metres, for the quest to do now and for the others.
 const RANGE_MAIN := 70.0
 const RANGE_SIDE := 32.0
@@ -20,6 +20,7 @@ const HEAD_LIFT := 0.75      ## above a person's head, or over a thing
 const ARROW_AHEAD := 2.4     ## metres in front of Pip
 const ARROW_LIFT := 0.3
 const ARROW_LOOK := 7.0      ## it points at the spot this far along the trail
+const PICKUPS := &"quest_pickups"   ## placed things to find, with their story id in the meta "story"
 const KINDS := {"give": 0, "step": 1, "item": 2}
 const STRIP_W := 300.0
 const PAPER := Color("e8d9b4")
@@ -141,11 +142,19 @@ func _strip_label(col: VBoxContainer, font_size: int, tint: Color) -> Label:
 func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 	var here := Vector2(_pip.position.x, _pip.position.z)
 	var now := QuestNudge.now()
-	quest = String(now["quest"]) if covers(String(now["quest"])) else ""
+	quest = String(now["quest"])
+	if quest == "":
+		quest = WorldMapData.chapter_key()   # a chapter with no quest of its own still has somewhere to go
+	if not covers(quest):
+		quest = ""
 	var live := {}
 	for n: Dictionary in _host.get("_active_npcs"):
 		if String(n.get("story", "")) != "":
 			live[n["story"]] = n
+			if _data.story_loose.has(n["story"]):
+				_data.story_pos[n["story"]] = Vector2(n["pos"].x, n["pos"].z)
+	for p: Node in get_tree().get_nodes_in_group(PICKUPS):
+		(p as Node3D).visible = not bool(GameState.get_flag(String(p.get_meta("story")) + "_found", false))
 	goal = {}
 	var near: Array[Dictionary] = []
 	for m: Dictionary in markers:
@@ -163,14 +172,22 @@ func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 		it["reach"] = reach
 		it["entry"] = live.get(m["target"], {})
 		near.append(it)
-	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["d"] < b["d"])
-	_shown = near.slice(0, MAX_MARKS)
+	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if (a["quest"] == quest) != (b["quest"] == quest):
+			return a["quest"] == quest
+		return a["d"] < b["d"])
+	_shown = []
+	var taken := {}
+	for it: Dictionary in near:   # one mark each, however many quests somebody has a part in
+		if not taken.has(it["target"]) and _shown.size() < MAX_MARKS:
+			taken[it["target"]] = true
+			_shown.append(it)
 	for i in _marks.size():
 		if i < _shown.size():
 			var main: bool = _shown[i]["quest"] == quest
 			_marks[i].set_instance_shader_parameter("kind", KINDS[_shown[i]["kind"]])
 			_marks[i].set_instance_shader_parameter("world_size", 1.25 if main else 0.85)
-	_set_strip(String(now["log"]) if quest != "" else "", top)
+	_set_strip(String(now["log"]) if not goal.is_empty() else "", top)
 	_trail = PackedVector2Array() if goal.is_empty() else _data.route(here, goal["pos"])
 	return _trail
 

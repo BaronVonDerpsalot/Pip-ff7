@@ -11,6 +11,8 @@ var scene := ""
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for a in OS.get_cmdline_user_args():
+		if a == "marsh3d":
+			ViewPrefs.set_marsh_3d(true, false)
 		var kv := a.split("=")
 		if kv.size() < 2: continue
 		match kv[0]:
@@ -64,6 +66,9 @@ func _process(d: float) -> void:
 		var s: float = at.pop_front()
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
-		img.resize(640, 360, Image.INTERPOLATE_BILINEAR)
+		if not OS.get_cmdline_user_args().has("full"):
+			img.resize(640, 360, Image.INTERPOLATE_BILINEAR)
+		print("SCENE draws %d triangles %d video MB %d" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
 		img.save_jpg("%s/%06.2f.jpg" % [out, s], 0.88)
 		if at.is_empty(): get_tree().quit()

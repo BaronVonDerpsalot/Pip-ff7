@@ -37,6 +37,7 @@ func _ready() -> void:
 	if DebugMenu.enabled():
 		CrashLog.start(self)  # first, so it sees what goes wrong below
 		DebugMenu.add_key()
+		ReviewList.install.call_deferred(get_tree())
 	_veil = ColorRect.new()
 	_veil.color = Color(0, 0, 0, 0)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,6 +89,7 @@ func go(path: String, entry: StringName, just_this := -1) -> void:
 		EndCard.blocked_path = path
 		path = Release.END_CARD
 		entry = &""
+	path = Release.or_ending(path)
 	busy = true
 	_pending_entry = entry
 	var here := get_tree().current_scene

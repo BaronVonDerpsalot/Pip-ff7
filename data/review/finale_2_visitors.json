@@ -1,0 +1,22 @@
+{
+	"title": "The visitors arrive",
+	"look": [
+		"Walk east into the square and the scene starts.",
+		"Swirl-eyed visitors march in two by two. Is it funny and a bit creepy?"
+	],
+	"pr": 404,
+	"card": "THE-243",
+	"added": "2026-12-22",
+	"order": 51,
+	"jump": {
+		"chapter": "wk_visitors",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-94,
+			14
+		]
+	}
+}

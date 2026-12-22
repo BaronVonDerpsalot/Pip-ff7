@@ -5,6 +5,13 @@
 
 # --- Lantern Market ------------------------------------------------------------------------------------------------
 
+== wk_first_sight
+# THE-247: the first walk in from the Prologue, right after the view over the roofs. Draft wording for the user.
+Pip [surprised]: It's got ROOFS. It's got so many roofs.
+Firefly [happy]: I counted them on the way over. Then a frog waved and I lost my place.
+Pip [happy]: Which one's the ice cream?
+Firefly [neutral]: Up the road, past the enormous sleeping thing. Quietly past it.
+
 == wk_mistle_hello
 (A fairy no bigger than one of Pip's ears hovers by the lamp post. Her glow goes on, off, on, each time a little late.)
 Mistle [happy, happy]: Pip! You came! Wipe your feet. Three times. Once for the treaty, once for your mother, once for...
@@ -138,7 +145,8 @@ Marshal: Entries open when the festival's nearly here. I'll know. I always know.
 Marshal: The Festival Barrow Race! Out to the first bend, round the second, and home to the line.
 Marshal: Entrants bring their own barrow and their own sense of balance. The Committee accepts no responsibility for the pond.
 Pip [happy]: I haven't got a barrow!
-Marshal: You do now. Mind the apples. You have a hundred and forty seconds, and I have a whistle.
+Marshal: You do now. You're against Twitch, Spawnbury and the badger. Nobody has asked the badger its name.
+Marshal: Follow the gold arrows. Home in a hundred and forty seconds counts. Home first counts more. I have a whistle.
 (The whistle goes.)
 
 == wk_barrow_go
@@ -146,9 +154,15 @@ Marshal: The whistle's gone, small round person! Out to the first bend, round th
 
 == wk_barrow_win
 (Pip skids over the chalk line in a spray of grass. The goose clicks a very old stopwatch.)
-Marshal: With seconds to spare! A new record, in that it's the first. The Committee accepts no responsibility for the grass.
+Marshal: Home, and inside the time! Not first. But the stopwatch is happy, and that's the one that writes things down. The Committee accepts no responsibility for the grass.
 Pip [happy]: Is there a prize?
 Marshal: Forty pebbles, and the applause of a goose.
+
+== wk_barrow_first
+(Pip skids over the chalk line in a spray of grass, first by a whisker. Behind him, somebody's cargo goes everywhere.)
+Marshal: First! FIRST! Small round person, by a whisker! The Committee accepts no responsibility for the badger's feelings.
+Pip [happy]: Is there a prize?
+Marshal: Forty pebbles, and the applause of a goose. Standing applause. I was already standing, but still.
 
 == wk_barrow_lose
 (The whistle goes again. Somewhere in the village, a squirrel with a stopwatch is shaking their head.)
@@ -276,7 +290,7 @@ Fennick: In time, in tune, in tails. The overture awaits. I owe you a seat in th
 Pip: One reed, one string, one skin. In the sack!
 
 == wk_band_reed
-(A green reed, tall and thick in the stem, standing out from the rest of the bed. It is the one that has been humming.)
+(A green reed at the edge of Lantern Lake, tall and thick in the stem. It is the one that has been humming.)
 Pip [happy]: This is the one. Fresh, green, fat in the stem. A reed for Fennick's pipes!
 
 == wk_band_string
@@ -546,7 +560,7 @@ Toad: Still no.
 Toad: Ask me again tomorrow. It'll be no then as well, but you'll have had a nice walk.
 
 # --- Owl's letter: the post-runner chase (brainstorm wording; canon B33, B34, DECISIONS 2026-12-20) ---------------------
-# Three places on a run: Bandstand Green, Reed Row, the Treaty Garden. She ran from Pip in the Prologue's other direction:
+# Three places down one road: Bandstand Green, Race Bend, Washing Lane in Reed Row. She ran from Pip in the Prologue's other direction:
 # now he chases her. Letter wording is brainstorm; the Story Room's Q13 (how a letter reaches him) is still open.
 
 == wk_runner_not_yet
@@ -558,27 +572,21 @@ Squirrel: Post! Can't stop! Up's quicker!
 Pip [happy]: Hoiiiiiii! You're the letter lady! You chased me!
 Squirrel: Not chased. Pursued. Politely. Then you ran.
 Pip [surprised]: Firefly SHOUTED!
-Squirrel: Peach, I've a satchel, six lands and a bad hip. Can't stop. Catch me up the reeds!
+Squirrel: Peach, I've a satchel, six lands and a bad hip. Can't stop. Catch me down the road!
 (She's gone before the last word. A tail, a flash, a very small cloud of dust.)
 Firefly: Now she runs. Funny, that.
 
-== wk_runner_again1
-Squirrel: Still can't stop! Reeds! Up's quicker!
-
 == wk_runner_dash2
-(She's on a reed bridge, bent double, wheezing. Her satchel has a flap. The flap has an envelope. The envelope has a corner showing.)
+(She's at Race Bend, bent double against the fence, wheezing. Her satchel has a flap. The flap has an envelope. The envelope has a corner showing.)
 Pip [happy]: Is that mine?!
 Squirrel: Might be! Might be a peach! Might be a plum!
-Squirrel: Catch me... by the hall... the garden... I always... stop... by the stone...
+Squirrel: Catch me... by the reeds... the washing... I always... stop... for the washing...
 (She is off again. She runs like someone who wants very much to be caught.)
 Pip [worried]: ...She said where she'd be.
 Firefly: She's a post-runner. She wants it delivered.
 
-== wk_runner_again2
-Squirrel: Garden! Stone! Quickly, before I'm sensible!
-
 == wk_runner_caught
-(The squirrel sits on the Treaty Garden wall, out of breath, holding out a small, much-travelled envelope. It says, in careful letters, "A PEACH ON LEGS".)
+(The squirrel sits under the washing in Washing Lane, out of breath, holding out a small, much-travelled envelope. It says, in careful letters, "A PEACH ON LEGS".)
 Squirrel: Caught. Properly. Nobody ever properly... Sign here. Anywhere. Draw a peach.
 (Pip draws a peach. It's a good peach. It's also on the squirrel.)
 Pip [happy]: Can you read it? I can't, yet.
@@ -641,8 +649,9 @@ Pip [worried]: (whispering) Is it the Organ? Did I wake it?
 Firefly: You didn't. But something's coming over the wall at the courtyard, and if the Organ loses the tune, that road stays dark. Come on. Quickly.
 
 == wk_link_road
-Firefly: Look. Out past Reed Row. The lamps are lit, all the way down.
-Pip [happy]: That's the way to the Lowmere!
+Firefly: The village is keeping time, Pip. And the road lamps follow the music.
+Pip [surprised]: So the far road's going to light up?
+Firefly: Let's go and see. Out past Reed Row. That's the way to the Lowmere.
 Firefly: Tidesend first. After that it's downhill.
 Pip [happy]: And we've got friends! There's you, and Mistle, and the whole band, and the toad!
 Firefly: The toad said no.
@@ -743,3 +752,35 @@ Pip [happy]: She's warm. That's all I've got.
 
 == wk_bluebell_wisp_night
 (The little light has tucked itself away for the night. It will be back when the day is.)
+# Steam Baths and Bandstand Green: four named villagers (brainstorm wording, not quest givers; THE-244)
+== wk_fenwick_hello
+Fenwick: Towel? They're warm. They're always warm. I keep them in my shell.
+Pip [happy]: That's brilliant! Can I sit in your shell?
+Fenwick: No. But you may hold the towel. Gently. It's had a long day.
+
+== wk_fenwick_again
+Fenwick: One towel per soak. That's the rule. Nobody knows who made the rule. I assume it was a towel.
+
+== wk_barnaby_hello
+Barnaby: Mmmm. Don't talk. I'm at the good part.
+Pip [surprised]: Which part?
+Barnaby: The part where nothing's happening. It goes on for hours. Best part of the day.
+
+== wk_barnaby_again
+Barnaby: Still at the good part. Come back in an hour. Bring nothing.
+
+== wk_tuppence_hello
+Tuppence: Shh. Sorry. I'm the triangle. I come in at bar forty. It's bar three. I've been counting since breakfast.
+Pip [happy]: I can count to ten!
+Tuppence: That's seven more than I need. Go on, then. Quietly.
+
+== wk_tuppence_again
+Tuppence: Bar four. I'm so excited I might ping.
+
+== wk_ottoline_hello
+Ottoline: Picnic. I started it yesterday.
+Pip [happy]: Is it nearly finished?
+Ottoline: I've reached the crust. Don't rush the crust.
+
+== wk_ottoline_again
+Ottoline: Cucumber. I'll be at this a while. The bank is very comfortable, and nobody here is in a hurry except you.

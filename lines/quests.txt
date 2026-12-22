@@ -51,6 +51,25 @@ about: The stallholders have counted every scoop since the Mouldworks blew. Pip 
 step count | flag:tub_counted | Show the ice cream counter your tub.
 done: The tub is counted, twice, and Pip still gets a scoop.
 
+== taste_for_ripe
+title: A taste for ripe
+from: berry_seller
+area: Lantern Market
+starts: flag:ripe_asked
+about: The berry seller has tasted too many bogberries to tell whether they're ripe. Pip has an honest face and hasn't tasted any.
+step taste | flag:ripe_told | Eat one of the berry seller's bogberries, in the Market Square, and tell them with your face.
+done: They're ripe. Pip's ears have mostly come back out.
+
+== not_a_towel
+title: Not a towel
+from: cloth_seller
+area: Lantern Market
+starts: flag:flannel_asked
+about: The cloth seller doesn't do towels. There is a small flannel, though, for a small person whose wings never dry, and it isn't a towel.
+step deliver | flag:flannel_given | Take the flannel to Mistle, by the lamp post in the Dumpling Quarter.
+step tell | flag:flannel_told | Tell the cloth seller, in the Market Square, how it went.
+done: Mistle's wings were dry for one whole breath. Nobody sold anybody a towel.
+
 == treaty
 title: The Treaty of Wetfoot
 from: bramwell_nutley
@@ -95,7 +114,7 @@ from: fennick_glissade
 area: Bandstand Green
 starts: flag:band_asked
 about: The road lamps keep time with the music, and there isn't any. Fennick Glissade's band can't play tonight: the pipes need a reed, the fiddle a string and the drum a skin. Without them it's not a band, it's a queue.
-step find | flag:band_parts:3 | Find a reed in the Reed Shallows, a string in the squirrel nest and a skin on the drying frames.
+step find | flag:band_parts:3 | Find a skin on the drying frames, a reed by Lantern Lake and a string in the squirrel nest.
 step tune | flag:band_tuned | Take them to Fennick at the Bandstand, and tune up.
 done: The band is in tune for the first time in history. Hour two is possible.
 
@@ -137,6 +156,7 @@ done: Not a clank. The Organ didn't stir, and Pip got a counted scoop.
 
 == barrow_race
 title: The festival barrow race
+chapter: wk_festival_prep
 from: barrow_starter
 area: Bandstand Green
 starts: flag:barrow_race_on
@@ -153,8 +173,8 @@ area: Bandstand Green
 starts: ch:wk_arrive
 about: The post-runner who chased Pip across the marsh is on the Bandstand Green, with a letter for a peach on legs. It might say where to go next. She is quite sure she'll never stop for him.
 step bandstand | flag:runner_1_tagged | Catch the post-runner on the Bandstand Green.
-step reeds | flag:runner_2_tagged | Follow her to Washing Lane, in Reed Row.
-step garden | flag:runner_caught | Corner her in the Treaty Garden, by the Stone.
+step bend | flag:runner_2_tagged | Follow her down the road to Race Bend.
+step washing | flag:runner_caught | Corner her among the washing in Washing Lane, in Reed Row.
 done: The letter is Owl's. The only way out of the marsh is down through the Lowmere, something has settled there, and Pip is not to go alone.
 
 == road_down

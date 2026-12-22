@@ -1,0 +1,48 @@
+# Recipe: the in-game review list
+
+Anything the user has to see or hear to judge goes on a list inside the game: **V** on the keyboard, or **R3** (click
+the right stick) on the pad. Picking a row jumps to the place with the story set up and says what to look for;
+V / R3 again takes the verdict (good, needs work and why, skip). Code: `scripts/review/review_list.gd`. Not in
+Christine's copy.
+
+## Add an item (the job that made the thing does this, in the same PR)
+One file per item, `data/review/<short_id>.json`, so two jobs never collide:
+
+```json
+{
+	"title": "Stone skimming and lake sounds",
+	"look": ["Talk to the donkey on the jetty and throw a few stones.", "Listen for the lapping and the splash."],
+	"pr": 402, "card": "THE-232", "added": "2026-12-22", "order": 80,
+	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [397, -22]}
+}
+```
+
+- `look`: one to three short lines, in plain words, saying what to do and what to judge.
+- `jump`: `scene` (default Wickwater 3D), `at` [x, z] in that scene (a spot inside a stall is nudged clear), or `game`
+  (a minigame id from `data/minigames/spots.json`), or `entry` (a painted screen's entry point). `chapter` opens
+  that story chapter with the earlier ones done (`lines/story.txt`); `flags` are story flags to set. A Wickwater
+  jump wants `lm_welcomed` and `firefly_joined`; a Prologue one wants `prologue`.
+- `marsh_3d`: `true` shows the Prologue's marsh in 3D for that item only (`marsh-3d.md`).
+- `hold`: seconds before the prompt appears (an opening shot). `order`: lower shows first.
+- Keep private story reasons out of `title` and `look`: the repo is public.
+- Check it: `only=review` in the tests, then jump to it yourself.
+
+## Read the verdicts (at every pickup, on an account that can reach the PC)
+The game writes `Pip FF7/review-results/results.md` (and `results.json`, and a screenshot for each "needs work"),
+next to the repo and never in git. Run from the editor or `builds/windows/`, it finds that folder; a copy run from
+anywhere else writes to `%APPDATA%/Godot/app_userdata/Pip FF7/review/`.
+
+- **Good:** comment it on the card, close what it closes, delete the item file.
+- **Needs work:** file or reopen the card with the reason, note and screenshot. When the fix lands, bump the item's
+  `rev` (start at 2) and it asks him again.
+- **Skip:** leave it. It stays at the bottom of his list.
+
+## What a jump does to his game
+The run he was in is put aside, saves go to `user://review/saves/`, and the title screen or "Finish reviewing" puts
+the real run and save folder back. Settings and key choices are his own throughout.
+
+## Gotchas
+- 2026-12-22: district music and the private sounds are only in a build made where `local_music/` is, so on the PC.
+  A CI or cloud build is silent there.
+- 2026-12-22: a cloud software renderer takes over a minute to stream Wickwater in, so a screenshot taken sooner
+  shows Pip on bare grass.

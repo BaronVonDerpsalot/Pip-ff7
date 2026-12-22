@@ -1,7 +1,9 @@
 {
-	"_note": "Where the map points for each quest step (scripts/world_map_data.gd). Per quest, per step id (lines/quests.txt): a list of targets. A target is a story npc id placed in the layout (a person, a pickup, a sign) or a square id from data/districts/wickwater.json. Prefix 'item:' marks a thing to find (drawn as a sparkle, and dropped once its <id>_found flag is set or the villager woken); a plain id is a person or place to go to. A quest with no entry points at its giver while it is under way. How-to: docs/recipes/map.md.",
+	"_note": "Where the map points for each quest step (scripts/world_map_data.gd). Per quest, per step id (lines/quests.txt): a list of targets. A target is a story npc id placed in the layout (a person, a pickup, a sign) or a square id from data/districts/wickwater.json. Prefix 'item:' marks a thing to find (drawn as a sparkle, and dropped once its <id>_found flag is set or the villager woken); a plain id is a person or place to go to. A quest with no entry points at its giver while it is under way. \"ch:<id>\" with \"go\" is where to head in a chapter with no quest of its own (\"ch:\" before the first chapter); \"start\" is where a main quest that a cutscene starts begins. How-to: docs/recipes/map.md.",
 	"quests": {
-		"ice_cream_rain": {"count": ["A"]},
+		"ch:": {"go": ["market_stallholders"]},
+		"ch:wk_festival": {"go": ["BG.c"]},
+		"ice_cream_rain": {"count": ["market_stallholders"]},
 		"treaty": {
 			"pellicott": ["hazel_pellicott"],
 			"twitch": ["ondine_twitch"],
@@ -26,6 +28,7 @@
 			"tell": ["mistle"]
 		},
 		"murk_push": {
+			"start": ["OC.c"],
 			"wake": ["item:organ_1", "item:organ_2", "item:organ_3"],
 			"push": ["OC.c"]
 		},
@@ -36,9 +39,10 @@
 		"barrow_race": {"race": ["barrow_starter"]},
 		"owls_letter": {
 			"bandstand": ["post_runner_1"],
-			"reeds": ["post_runner_2"],
-			"garden": ["post_runner_3"]
+			"bend": ["post_runner_2"],
+			"washing": ["post_runner_3"]
 		},
+		"not_a_towel": {"deliver": ["mistle"]},
 		"road_down": {"go": ["RR.f2"]}
 	}
 }

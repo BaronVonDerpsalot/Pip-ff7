@@ -25,7 +25,7 @@ title: Arrive in Wickwater
 opens: flag:lm_welcomed
 main: owls_letter
 link: wk_link_arrive res://lines/wickwater.txt
-side: treaty, ice_cream_rain, barrow_race, bluebells
+side: treaty, ice_cream_rain, barrow_race, taste_for_ripe, not_a_towel, bluebells
 planned: the_treaty_ending, ice_cream_rain_payoff, steam_baths_tail
 note: The letter comes first: its postscript is why Pip does everything after it (docs/plans/main-quest-chain.md). Side from arrival: the treaty, ice cream rain, the Steam Baths tail, minigames, bins. The barrow race opens with festival prep.
 
@@ -70,3 +70,4 @@ title: The road down (the way to Tidesend is open)
 main: road_down
 link: wk_link_road res://lines/wickwater.txt
 note: The end of the Wickwater stretch. Tidesend isn't built, so nothing sets tidesend_reached yet: whoever builds its arrival sets it, and the Tidesend chapters go after this one.
+time: bluehour

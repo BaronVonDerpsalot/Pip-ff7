@@ -15,15 +15,19 @@
 log: Nothing is pressing. Wander about, and folk with trouble will find Pip soon enough.
 firefly: Nothing's on fire, Pip. Have a wander. Somebody will want you soon.
 
+== ch:
+log: Go up through the Organ Courtyard to the Lantern Market. Somebody there will know the way on.
+firefly: Lanterns, Pip. That'll be the market. Somebody there will know the way on.
+
 == owls_letter
 giver: the post-runner
 where: Bandstand Green
 log.bandstand: Catch the post-runner on the Bandstand Green. She has a letter for a peach on legs.
 firefly.bandstand: The squirrel with your letter is on the Bandstand Green. Our turn to do the chasing.
-log.reeds: Follow the post-runner to Washing Lane, in Reed Row.
-firefly.reeds: She went for the reeds. Washing Lane. She wants to be caught, you know.
-log.garden: Corner the post-runner in the Treaty Garden, by the Stone.
-firefly.garden: The Treaty Garden, by the Stone. She told us where she'd be.
+log.bend: Follow the post-runner down the road to Race Bend.
+firefly.bend: She went down the road, to Race Bend. She wants to be caught, you know.
+log.washing: Corner the post-runner in Washing Lane, in Reed Row.
+firefly.washing: Washing Lane, Pip. She told us where she'd be.
 
 == lost_tadpoles
 giver: Bulratha

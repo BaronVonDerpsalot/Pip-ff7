@@ -17,6 +17,7 @@ var data: WorldMapData
 var view: WorldMapView
 var banner: Label
 var guide: QuestGuide
+var turns: NpcTurns
 var _pip: Node3D
 var _zoom_i := 0
 var _prev := Vector2.INF
@@ -58,6 +59,9 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	guide = QuestGuide.new()
 	get_parent().add_child(guide)
 	guide.setup(get_parent() as Node3D, pip, data, self)
+	turns = NpcTurns.new()
+	add_child(turns)
+	turns.setup(get_parent() as Node3D, pip, data)
 	_apply_zoom()
 	_follow(true)
 
