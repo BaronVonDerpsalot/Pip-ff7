@@ -43,7 +43,9 @@ const WALK := 3.4
 const BLOW_FILL := 0.32
 const BLOW_DRAIN := 0.2
 const CART_REST := Vector3(-0.35, -0.3, 0.05)  # how the cartridge hangs when the board is level
-const CART_TIP := deg_to_rad(32.0)  # a full stick is the board tipped about 30 degrees
+# The board's stick is full at about 30 degrees of real tilt, so the screen goes three times as far: flat and past,
+# contacts up, the way you hold one to blow in it.
+const CART_TIP := deg_to_rad(90.0)
 const BLOW_STALL := 0.72
 const BLOW_BLOCKS := 16
 
