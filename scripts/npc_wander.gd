@@ -58,7 +58,7 @@ func tick(host: Node, npcs: Array, pip: Vector2, delta: float, hold: bool) -> vo
 	var cam_xz := Vector2(cam.global_position.x, cam.global_position.z) if cam != null else Vector2(INF, INF)
 	for n: Dictionary in npcs:
 		var w: Dictionary = n.get("wander", {})
-		if w.is_empty() or n.has("routine"):
+		if w.is_empty() or n.has("routine") or n.has("reacting"):
 			continue   # a villager with a routine (npc_routines.gd) is moved by that, never by both
 		var node: Node3D = n.get("node")
 		if node == null or not is_instance_valid(node) or not node.is_inside_tree():

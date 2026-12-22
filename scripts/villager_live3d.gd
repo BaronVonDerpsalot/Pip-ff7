@@ -198,6 +198,13 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 			_model.scale = Vector3(1.0, 1.0 + static_breath * wave, 1.0) * model_scale
 		return
 
+	if _act != "":
+		_act_t += delta
+		if gait != "walk" and _act_t < _anim.get_animation(_act).length:
+			_clip = _act
+			_play(_act, _act_t)
+			return
+		_act = ""
 	var clip := walk_clip if gait == "walk" else idle_clip
 	if clip != _clip:
 		_clip = clip
@@ -212,6 +219,32 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_play(clip, 0.0)
 		_breathe(fmod(frame_no, 8.0) / 8.0)
 	_boil(floorf(frame_no / 2.0))
+
+
+var _act := ""
+var _act_t := 0.0
+
+
+## Plays a shared clip (KitCreature.CLIP_FILES, or "sick") once over whatever he is doing. Its length in seconds, or 0.0 when
+## his rig can't take it. Walking off ends it.
+func act(clip: String) -> float:
+	if _anim == null:
+		return 0.0
+	var full := SharedClips.ensure(_model, _anim, clip)
+	if full == "":
+		return 0.0
+	_act = full
+	_act_t = 0.0
+	return _anim.get_animation(full).length
+
+
+## The model itself and how tall it stands, wherever it has been put (the marsh's 3D view takes it out of the viewport).
+func body() -> Node3D:
+	return _model
+
+
+func tall() -> float:
+	return _bounds(_model).size.y
 
 
 func _play(clip: String, at: float) -> void:

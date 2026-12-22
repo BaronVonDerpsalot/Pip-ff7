@@ -1,0 +1,23 @@
+{
+	"title": "Pip says hello to everyone",
+	"look": [
+		"Stand by anyone and press Talk. Keep at it with one who ignores you: Pip gets cheekier, then loud.",
+		"Do the jump, the ignoring and the falling over make you laugh? Too often, or not often enough?",
+		"The voices are robot stand-ins until you record yours, so judge the timing and not the sound."
+	],
+	"pr": 484,
+	"card": "THE-251",
+	"added": "2026-12-22",
+	"order": 46,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}

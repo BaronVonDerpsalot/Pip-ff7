@@ -350,8 +350,16 @@ func play_clip(clip: String, speed := 1.0, from := 0.0) -> void:
 	var full := _shared_clip(want) if want != "own" else String(_anim.get_animation_list()[0])
 	if full == "":
 		return
+	if speed < 0.0:   # from its end back to its start: getting up again
+		_anim.play_backwards(full, 0.1)
+		return
 	_anim.play(full, 0.35)
 	_anim.seek(from)
+
+
+## The length in seconds of whatever it is playing.
+func clip_length() -> float:
+	return _anim.current_animation_length if _anim != null and _anim.current_animation != "" else 0.0
 
 
 func can_dance() -> bool:
@@ -440,6 +448,9 @@ static func _clip_sources() -> Array:
 			var player := node.find_children("*", "AnimationPlayer", true, false)
 			if skel.size() > 0 and player.size() > 0:
 				_clip_src.append([skel[0], player[0], node])
+		if not _clip_src.is_empty() and not _clip_src.any(func(src: Array) -> bool: return (src[1] as AnimationPlayer).has_animation("sick")):
+			var own := _clip_src[0][1] as AnimationPlayer   # nobody sells one: SickClip keys it by hand
+			own.get_animation_library("").add_animation("sick", SickClip.build(_clip_src[0][0], own.get_animation("idle")))
 	return _clip_src
 
 

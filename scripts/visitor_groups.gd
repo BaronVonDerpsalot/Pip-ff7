@@ -74,7 +74,7 @@ func _check(n: Dictionary, pp: Vector2) -> void:
 		n["mist"] = list
 	elif not near and n.has("mist"):
 		_clear_mist(n, false)
-	if woken and not n.has("waking"):
+	if woken and not n.has("waking") and not n.has("reacting"):
 		var dancing: bool = near and n.has("joins") and GameState.get_flag(DANCE_WHILE) != true
 		if dancing != n.get("dancing", false):
 			n["dancing"] = dancing

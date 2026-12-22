@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 	_tick = 0.2
 	for n: Dictionary in _host.get("_active_npcs"):
 		var id := String(n.get("story", ""))
-		if id == "" or not n.has("node"):
+		if id == "" or not n.has("node") or n.has("reacting"):
 			continue
 		var def := story.npc_def(id)
 		if not def.has("here"):

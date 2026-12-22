@@ -96,7 +96,7 @@ func test_pool_order() -> void:
 	ok = await _mash_until(_drummer_woken, 600)
 	check(ok, "a fart beside the drummer didn't wake him")
 	asked = 0
-	ok = await _mash_until(_light_spread, 3000)
+	ok = await _mash_until(_light_spread, 3600)  # he is sick for three seconds before he says a word
 	check(asked > 0, "Firefly's scene never waited for the player's fart")
 	check(not pool.pip.rooted and not pool.pip.scripted, "Pip is still held after Firefly's scene")
 	check(ok, "Firefly's scenes never played after the wake (arrived=%s, spread=%s)" % [

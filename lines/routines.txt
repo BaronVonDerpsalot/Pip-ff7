@@ -3,6 +3,7 @@
 #
 # == spots <square id>    named places in that square (doors, benches, stall fronts come from the builder as stall_<n>)
 # == chat <id>            two people talking: Name: text. The first speaker is whoever walked up.
+# == stall <kind>         what people say on their way to, in line at and leaving a stall of that kind (below)
 # == routine <id>         one villager's day. who: stroller <slot> | npc <story id>. home: a spot they live behind.
 #                         when: ch:<id> (any checks joined by +) holds the routine until that story chapter is open.
 #                         steps: one per line, looped. delay: seconds (or a-b) before the first step.
@@ -226,6 +227,133 @@ chat_with near smalltalk*
 wait 3-6
 walk_to roam
 wait 10-20
+
+# ---- What people say at a stall or shop (THE-250) ----------------------------------------------------------------------
+# == stall <kind>   the kind is the keeper's (berries, carver, cloth, pots, rope); `any` suits every stall. One line each:
+#   way: walking up to it   wait: standing in the line   buy: at the front   got: walking off with it
+# Nobody in a line ever says what somebody else in it has said, so keep at least six of each kind between a stall and `any`.
+# Placeholder wording, not canon.
+
+== stall berries
+way: Mmm, I can't wait to get my hands on these. I'm starving.
+way: Bogberries! My whole face is ready.
+way: I can smell them from here. Sour. Lovely.
+way: Just a handful. Maybe two hands full.
+way: Please let there be cloudberries left.
+way: I've been thinking about berries since breakfast. Breakfast was berries.
+wait: If they run out I shall lie down in the road.
+wait: My stomach's making a noise like the Organ.
+wait: I'm only getting six. Sixty. I'm only getting sixty.
+wait: Can you live on berries? I'm asking for me.
+wait: That one's looking at me. I want that one.
+wait: Last time I ate them all before I got home.
+buy: The sourest you've got, please.
+buy: Do they come in bigger?
+buy: One punnet. And one for the walk.
+buy: Are these today's, or yesterday's being brave?
+buy: Fill the hat. Yes, the whole hat.
+got: Worth it. Ow. Sour. Worth it.
+got: These won't see my front door.
+got: Don't ask me for one. You may look.
+
+== stall carver
+way: I need a present, and everybody needs a wooden frog.
+way: I hope he's still got the one with the fly.
+way: My shelf has a gap exactly one frog wide.
+way: Somebody told me there's a new Emperor in.
+way: I'm just going to look. I always say that.
+way: Ooh, are those varnished?
+wait: I've eleven already. Twelve's a set.
+wait: The one on the left has my uncle's chin.
+wait: Do you think they know they're wood?
+wait: I sat on my last one. We both regretted it.
+wait: Shh, I'm choosing a name for it.
+wait: He does the eyes last. That's why they look startled.
+buy: That one. No. That one. No.
+buy: Does it come with the fly?
+buy: Could you carve me one that looks sorry?
+buy: Wrap him up warm, please.
+buy: How much for the one with the wonky crown?
+got: We're going to be very happy together.
+got: Say hello to your new house, little frog.
+got: He's got a splinter. So have I, now.
+
+== stall cloth
+way: I want something that swishes.
+way: I'm after a sash. Something that says "festival" quietly.
+way: Everyone will be wearing bunting this year. I'll be first.
+way: Has he got it in green? I'm always in green.
+way: My elbows have come through again.
+way: Don't say the T word. Flannel. We say flannel.
+wait: Is it rude to stroke it before you've paid?
+wait: I measured my door. I need curtains for a frog-sized door.
+wait: My mother says stripes. My mother isn't here.
+wait: That blue would go with my other blue.
+wait: I'd wear the whole roll if they let me.
+wait: I once saw a scarf so long it had a middle name.
+buy: Two arms' length. My arms, not yours.
+buy: Will it shrink? I did.
+buy: Something damp-proof, for somebody damp.
+buy: What goes with mud?
+buy: A sash, please, and be generous round the middle.
+got: Swish. Did you hear that? Swish.
+got: I shall be unbearable in this.
+got: It's not a towel. It is NOT a towel.
+
+== stall pots
+way: Mine cracked. I only looked at it.
+way: I need a pot for my pots.
+way: Tiptoe, tiptoe. It's the pot stall.
+way: Soup night, and me without a lid.
+way: I want one big enough to hide in. For soup.
+way: They say these ones don't even clink.
+wait: Nobody sneeze. Nobody even think about sneezing.
+wait: I keep my buttons in one, and my other buttons in another.
+wait: The round ones are the friendliest.
+wait: I dropped one once. It landed so politely.
+wait: Is a jug a pot? Don't answer, I'll be up all night.
+wait: Elbows in, everybody. Elbows in.
+buy: Your quietest pot, please.
+buy: Does this one do soup?
+buy: I'll take the wobbly one. Nobody else will.
+buy: One with a lid. A lid that fits, this time.
+buy: Can I tap it? Just a small tap.
+got: Careful. Careful. Careful. Careful.
+got: You'll like the kitchen. It's warm.
+got: Not a clink. Marvellous.
+
+== stall rope
+way: You can never have too much rope. I've tried.
+way: Something at home needs tying to something else.
+way: My boat's gone for a walk again.
+way: I want the good rope. The rope that stays.
+way: Is it washing line day? It feels like washing line day.
+way: Rope first. Then I'll think of what it's for.
+wait: How long is a piece of string? I'm about to find out.
+wait: I know one knot, and I'm very proud of it.
+wait: Last week's rope is holding up my shed. It IS my shed.
+wait: Smell that? That's proper reed, that is.
+wait: Don't lean on it. That's how I met my wife.
+wait: My cousin got tangled here once. Lovely afternoon.
+buy: Enough to go round a cow. A round cow.
+buy: Two loops, please, and a spare.
+buy: Will it hold a frog? A big frog? Me?
+buy: As long as you've got, and then a bit.
+buy: The sort that doesn't come undone when you're standing on it.
+got: Now then, boat. Try leaving.
+got: I feel safer already.
+got: It's heavier than it looks. So am I.
+
+== stall any
+way: Ooh, there's a line. It must be good.
+way: Quick, before that lot get there.
+wait: Is this the line? Are you the line?
+wait: No pushing. I'm not pushing. The hill's pushing.
+wait: I've forgotten what I came for. I'll know it when I see it.
+buy: The usual, please. I've never been here before.
+buy: One of each! No. One of one.
+got: That's me done. Same time tomorrow.
+got: Mustn't eat it all at once. Or drop it.
 
 # Organ Courtyard: named villagers walk out of a house at the rim and back in (THE-218, brainstorm)
 == routine dorrit_polishing

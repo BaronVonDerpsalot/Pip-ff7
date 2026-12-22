@@ -1,0 +1,22 @@
+{
+	"title": "Shopkeepers stand still, and queues chatter",
+	"look": [
+		"Watch a stall or shop window: the keeper should stand and explain with their hands, never walk on the spot.",
+		"Follow someone to a stall and stand by the queue. Are the lines varied and funny, and easy to read?"
+	],
+	"pr": 484,
+	"card": "THE-249",
+	"added": "2026-12-22",
+	"order": 47,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}
