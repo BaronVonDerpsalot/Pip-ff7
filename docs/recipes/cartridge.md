@@ -25,7 +25,7 @@ After re-flashing, remove the device in Windows and pair it again. On a USB cabl
 4. Press **Save to cartridge**. By hand: `thresh` higher means a harder blow is needed; `ratio` lower accepts hissier blows.
 
 ## Tilt
-On from power-up: however the cartridge is held one second after switching on is level. **Blow and double tap** (two knocks on the shell while blowing) makes the current position level at any time, and the light flashes white. **D2 to ground** or the tuner's **Re-centre** do the same. The blow is still button A while you do it, so in the main game it may also talk or accept. Tilt is the left stick; shake and tap are buttons 17 and 18 (as Windows numbers them). `mode blow` turns tilt off until the next power-up; the optional D1 switch still works (ground is tilt, open again is blow only). If the axes are the wrong way round for how the board sits, use `swap`, `invx`, `invy`, then `save`.
+On from power-up: however the cartridge is held one second after switching on is level. **Blow and double tap** (two knocks on the shell while blowing) sets level at any time: the light blinks white for three seconds while you put the cartridge down, then goes solid white as that position is taken. **D2 to ground** or the tuner's **Re-centre** do the same. The blow is still button A while you do it, so in the main game it may also talk or accept. Tilt is the left stick; shake and tap are buttons 17 and 18 (as Windows numbers them). `mode blow` turns tilt off until the next power-up; the optional D1 switch still works (ground is tilt, open again is blow only). If the axes are the wrong way round for how the board sits, use `swap`, `invx`, `invy`, then `save`.
 
 ## Where tilt counts
 Only in games that ask for it: today, zorbing. Everywhere else the game gives the cartridge a mapping with button A and no sticks (`scripts/cartridge_tilt.gd`), so tilt can stay on. A new tilt game adds `add_child(CartridgeTilt.new())` in `enter`. The game knows the cartridge by its name ("Pip Cartridge", "XIAO") or Seeed's vendor id; if it ever walks Pip, the `pad 0: ...` line in the game's log says what the computer called it. Not yet checked against the real board.
@@ -40,7 +40,7 @@ Only in games that ask for it: today, zorbing. Everywhere else the game gives th
 The game can only read the gamepad. Anything else needs a small helper on the laptop or a serial plugin, neither written.
 
 ## Light
-Red blinking: waiting for Bluetooth or USB. Short blue blink every 3 s: connected. White flash: level set. Green: hearing a blow. Purple: calibrating. Red flashing fast: the mic did not start.
+Red blinking: waiting for Bluetooth or USB. Short blue blink every 3 s: connected. White blinking then solid: taking level. Green: hearing a blow. Purple: calibrating. Red flashing fast: the mic did not start.
 
 ## First-run checks
 - The colours above match (the board's lights are wired "low is on"; if they look inverted, say so).

@@ -52,9 +52,13 @@ class Tilt {
 };
 
 // Blow and double tap: "this is level now". Two knocks a moment apart while a blow is held (or just after one, as a
-// tap can cut the blow off). It asks for the centring a little after the second knock, once the board has settled.
+// tap can cut the blow off). It asks for the centring WAIT_MS after the second knock, so there is time to put the
+// cartridge down first.
 class Recentre {
  public:
+  static const uint32_t WAIT_MS = 3000;
+  bool waiting() const { return due != 0; }
+
   // Call with every motion reading; mag is the length of the acceleration in g. True once per gesture.
   bool update(bool blowing, float mag, uint32_t now) {
     float jerk = fabsf(mag - last);
@@ -65,7 +69,7 @@ class Recentre {
       knockAt = now;
       if (fresh && blewAt && now - blewAt < 500) {
         if (firstAt && now - firstAt < 600) {
-          due = now + 350;
+          due = now + WAIT_MS;
           firstAt = 0;
         } else {
           firstAt = now;

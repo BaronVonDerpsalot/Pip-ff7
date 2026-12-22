@@ -461,7 +461,7 @@ void loop() {
     }
     if (recentre.update(mic.held, sqrtf(dot3(acc, acc)), now) && mode != MODE_BLOW) {  // blow + double tap
       tilt.centre(grav);
-      centredUntil = now + 400;
+      centredUntil = now + 800;
       say("centred (blow + double tap)");
     }
   }
@@ -525,6 +525,10 @@ void loop() {
   // Light: red while not connected (blinking), dim blink when connected, green while it hears a blow.
   if (ledForced >= 0) led(ledForced & 4, ledForced & 2, ledForced & 1);
   else if (now < centredUntil) led(true, true, true);  // white: level has been set
+  else if (recentre.waiting()) {  // white blinking: put it down, level is about to be taken
+    bool on = now % 300 < 100;
+    led(on, on, on);
+  }
   else if (mic.held) led(false, true, false);
   else if (calStage == 4 || calStage == 3) led(true, false, true);
   else if (usbUp() || Bluefruit.connected()) led(false, false, now % 3000 < 30);
