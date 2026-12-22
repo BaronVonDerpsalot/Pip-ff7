@@ -1,0 +1,22 @@
+{
+	"title": "A winding road to the Bandstand",
+	"look": [
+		"Follow the road from the Organ Courtyard to Bandstand Green. It used to be dead straight.",
+		"Are the bends right, and the trees thick enough? The other long roads get the same if you like it."
+	],
+	"pr": 484,
+	"card": "THE-252",
+	"added": "2026-12-22",
+	"order": 32,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			67,
+			140
+		]
+	}
+}

@@ -211,16 +211,22 @@ func _draw() -> void:
 	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 16.0)
 	# Roads, then squares: the unseen ones first, as faint ink.
 	for pass_seen in [false, true]:
-		for st: Dictionary in data.streets:
-			if _seen(String(st["district"])) != pass_seen:
-				continue
-			var a := to_screen(st["a"])
-			var b := to_screen(st["b"])
-			if not _near(a, b):
-				continue
-			var tint := _tint(String(st["district"]), pass_seen)
-			draw_line(a, b, INK if pass_seen else Color(INK, 0.18), road_w + 3.0)
-			draw_line(a, b, Color("f3e8c8") if pass_seen else Color(tint, 0.0), road_w)
+		for ink in [true, false]:   # every outline first, so the pieces of a winding road join up without lines across it
+			for st: Dictionary in data.streets:
+				if _seen(String(st["district"])) != pass_seen:
+					continue
+				var a := to_screen(st["a"])
+				var b := to_screen(st["b"])
+				if not _near(a, b):
+					continue
+				if ink:
+					draw_line(a, b, INK if pass_seen else Color(INK, 0.18), road_w + 3.0)
+					if pass_seen and st.get("bend", false):
+						draw_circle(b, road_w * 0.5 + 1.5, INK)
+				elif pass_seen:
+					draw_line(a, b, Color("f3e8c8"), road_w)
+					if st.get("bend", false):
+						draw_circle(b, road_w * 0.5, Color("f3e8c8"))
 		for sq: Dictionary in data.squares:
 			if _seen(String(sq["district"])) != pass_seen:
 				continue

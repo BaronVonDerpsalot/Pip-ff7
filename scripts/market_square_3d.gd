@@ -215,8 +215,8 @@ func _mat(kind: int, col: Color, col_b := Color.WHITE, pattern := 1.0, emit := 0
 	return m
 
 
-## `_mat` with an outline for the shader's edge blend: shape x 1 is a disc of radius y, 2 is a strip of half width y, and
-## w is the blend width in metres. Radii are rounded to 0.25 m so squares of one size share a material.
+## `_mat` with an outline for the shader's edge blend: shape x 1 is a disc of radius y, 2 is a strip of half width y,
+## 3 a bent strip (its UV.x is metres from the middle), and w is the blend width in metres. Radii are rounded to 0.25 m so squares of one size share a material.
 func _mat_shaped(kind: int, col: Color, col_b: Color, shape_x: int, half: float, w: float) -> ShaderMaterial:
 	var h := snappedf(half, 0.25)
 	var key := "shaped|%d|%s|%s|%d|%.2f|%.2f" % [kind, col.to_html(), col_b.to_html(), shape_x, h, w]
