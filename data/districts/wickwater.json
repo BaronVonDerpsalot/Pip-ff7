@@ -427,6 +427,19 @@
 					"story": "vesper_wick"
 				},
 				{
+					"t": "piece",
+					"path": "props/band_string.glb",
+					"w": 0.9,
+					"h": 0.25,
+					"y": 0.12,
+					"yaw": 20,
+					"at": [
+						3.4,
+						11.2
+					],
+					"story": "band_string"
+				},
+				{
 					"t": "bin",
 					"at": [
 						12.4,
@@ -5672,19 +5685,6 @@
 						0.78
 					],
 					"yaw": 233.48
-				},
-				{
-					"t": "piece",
-					"path": "props/band_string.glb",
-					"w": 0.9,
-					"h": 0.25,
-					"y": 0.12,
-					"yaw": 45.0,
-					"at": [
-						-3.47,
-						2.5
-					],
-					"story": "band_string"
 				}
 			]
 		},
