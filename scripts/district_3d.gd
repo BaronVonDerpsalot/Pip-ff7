@@ -2722,7 +2722,8 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 
 ## THE-245: the light that starts and leads the bluebell quest. A glowing orb that bobs, under a faint tall beam (like the
 ## door beams) so the way in is easy to see from across a square. One orb, one beam: no lights, nothing costly.
-func _wisp(pos: Vector3) -> void:
+func _wisp(pos_flat: Vector3) -> void:
+	var pos := Vector3(pos_flat.x, _ground_y(pos_flat.x, pos_flat.z), pos_flat.z)
 	var orb := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.28
@@ -2764,10 +2765,11 @@ func _wisp(pos: Vector3) -> void:
 ## THE-245: a small field of bluebells ringed by trees, with a soft glowing figure sitting in the middle. The flowers are
 ## two MultiMeshes (stems and bells), one draw call each, so the glade costs next to nothing (THE-227). The figure is
 ## shapes plus a glow sprite and never shows a face. Pip can't get close: a blocker keeps him a few steps away.
-func _glade(pos: Vector3, p: Vector2, r: float, seed_: int) -> void:
+func _glade(pos_flat: Vector3, p: Vector2, r: float, seed_: int) -> void:
+	var pos := Vector3(pos_flat.x, _ground_y(pos_flat.x, pos_flat.z), pos_flat.z)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
-	var count := 260
+	var count := 640
 	var stems := MultiMesh.new()
 	stems.transform_format = MultiMesh.TRANSFORM_3D
 	var sc := CylinderMesh.new()
@@ -2780,8 +2782,8 @@ func _glade(pos: Vector3, p: Vector2, r: float, seed_: int) -> void:
 	var bells := MultiMesh.new()
 	bells.transform_format = MultiMesh.TRANSFORM_3D
 	var bs := SphereMesh.new()
-	bs.radius = 0.055
-	bs.height = 0.13
+	bs.radius = 0.075
+	bs.height = 0.17
 	bs.radial_segments = 6
 	bs.rings = 3
 	bells.mesh = bs
@@ -2793,8 +2795,9 @@ func _glade(pos: Vector3, p: Vector2, r: float, seed_: int) -> void:
 		var z := pos.z + sin(a) * d
 		var lean := rng.randf_range(-0.2, 0.2)
 		var b := Basis(Vector3.FORWARD, lean).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3))
-		stems.set_instance_transform(i, Transform3D(b, Vector3(x, 0.17, z)))
-		bells.set_instance_transform(i, Transform3D(b, Vector3(x + lean * 0.3, 0.36, z)))
+		var gy := _ground_y(x, z)
+		stems.set_instance_transform(i, Transform3D(b, Vector3(x, gy + 0.17, z)))
+		bells.set_instance_transform(i, Transform3D(b, Vector3(x + lean * 0.3, gy + 0.36, z)))
 	var stem_mat := StandardMaterial3D.new()
 	stem_mat.albedo_color = Color("4f8a3f")
 	var bell_mat := StandardMaterial3D.new()
