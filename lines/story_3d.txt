@@ -463,14 +463,13 @@ case: woken:second_drummer | wk_visitor_woken res://lines/wickwater.txt
 talk: wk_visitor_stare res://lines/wickwater.txt
 wake: wk_drummer_wake res://lines/wickwater.txt
 
-# --- The murk push (THE-205): three swirl-eyed villagers by the Organ's pond wake with Pip's fart, then the finale plays. ---
+# --- The murk push (THE-205): the ring round the Organ's pond has to be kept awake for three verses (MurkFight), then the finale plays. These three carry the flags. ---
 == npc organ_1
 square: Organ Courtyard
 name: A swirl-eyed villager
 hypnotised: true
 case: woken:organ_1 | wk_organ_woken res://lines/wickwater.txt
 talk: wk_organ_stare res://lines/wickwater.txt
-wake: wk_organ_1_wake res://lines/wickwater.txt
 
 == npc organ_2
 square: Organ Courtyard
@@ -478,7 +477,6 @@ name: A swirl-eyed villager
 hypnotised: true
 case: woken:organ_2 | wk_organ_woken res://lines/wickwater.txt
 talk: wk_organ_stare res://lines/wickwater.txt
-wake: wk_organ_2_wake res://lines/wickwater.txt
 
 == npc organ_3
 square: Organ Courtyard
@@ -486,7 +484,6 @@ name: A swirl-eyed villager
 hypnotised: true
 case: woken:organ_3 | wk_organ_woken res://lines/wickwater.txt
 talk: wk_organ_stare res://lines/wickwater.txt
-wake: wk_organ_3_wake res://lines/wickwater.txt
 
 # The toad who won't, brought to the courtyard once the murk comes (placement "when": "ch:wk_murk"); the finale cutscene is his turn.
 == npc toad_stomper
@@ -512,7 +509,7 @@ cutscene: visitors_arrive
 when: ch:wk_visitors
 needs: mistle
 
-# 3. The murk pours over the wall (chapter wk_murk), and when every villager there is awake, the push.
+# 3. The murk pours over the wall (chapter wk_murk), and when the murk fight is won (the three are woken), the push.
 == trigger murk_arrives
 at: 0,190
 radius: 18

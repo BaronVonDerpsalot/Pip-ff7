@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 	if due:
 		_tick = 0.25
 	for n: Dictionary in _host.get("_active_npcs"):
-		if not n.has("swirl_node") or not is_instance_valid(n["swirl_node"]):
+		if not n.has("swirl_node") or not is_instance_valid(n["swirl_node"]) or n.has("juggled"):   # MurkFight has those
 			continue
 		if due:
 			_check(n, pp)

@@ -18,7 +18,7 @@ var place_pip: Node3D
 var place_water: ShaderMaterial
 
 
-## Where the host should hold the camera: position, look_at (points in the game's own space), fov (degrees) and glide (seconds).
+## Where the host should hold the camera, asked every frame, so a game may move it: position, look_at (points in the game's own space), fov (degrees) and glide (seconds).
 func camera_mark() -> Dictionary:
 	return {"position": Vector3(0, 3, 8), "look_at": Vector3.ZERO, "fov": 45.0, "glide": 1.0}
 
@@ -27,6 +27,21 @@ func camera_mark() -> Dictionary:
 func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	host = p_host
 	anchor = p_anchor
+
+
+## True for a game that moves Pip itself in the live district: the district then leaves him where the game puts him.
+func drives_pip() -> bool:
+	return false
+
+
+## True for a game that also fetches Pip to his place itself (over water, say): the host then doesn't walk him there.
+func brings_pip() -> bool:
+	return false
+
+
+## MinigamePlace calls this once Pip has walked to the anchor.
+func pip_arrived() -> void:
+	pass
 
 
 ## The host calls this when the player leaves; the return value is the result kept for the played flag and score.

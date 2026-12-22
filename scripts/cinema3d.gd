@@ -21,7 +21,6 @@ const VISITORS_REACH := 260.0
 const KEEP_REACH := 45.0      ## and people a scene left behind go when he is this far off and can't see them go
 ## The marsh finale's place: where the murk stands while the push is on (metres, the Organ's courtyard).
 const MURK_AT := Vector2(0, 190)
-const MURK_VILLAGERS := ["organ_1", "organ_2", "organ_3"]
 ## C minor pentatonic, the band's key: lanterns chime up and down it as they catch.
 ## The bandstand on the Green: its middle, the way it faces and how far out its posts are. The festival hangs lights from it.
 const STAGE := Vector2(258.54, -12.0)
@@ -73,6 +72,7 @@ var _strung: Array[Node3D] = []
 var _music_home := Vector2.INF   # where the music that is on belongs, INF when it isn't ours
 var _reach := MUSIC_REACH
 var _poll := 0.0
+var _fight_level := -1.0   # where the murk fight has the music, on the ladder of stems
 var _visitor_level := -1.0    # how far up the band's moods the visitors' music is, below 0 when it isn't on
 var _visitors_heard := -1
 var _sounds := {}
@@ -830,6 +830,8 @@ func _dance_step(args: PackedStringArray) -> void:
 			if node.global_position.distance_to(mid) < 48.0:
 				seen.append(node)
 				_dancers.append({"node": node, "y": node.position.y, "scale": node.scale, "npc": true})
+	for node: Node3D in (host.get("murk_fight") as MurkFight).extras() if host.get("murk_fight") != null else []:
+		_dancers.append({"node": node, "y": node.position.y, "scale": node.scale, "npc": true})
 	for id: String in _cast:
 		if id != "firefly" and is_instance_valid(_cast[id]):
 			var c := _cast[id] as Node3D
@@ -997,31 +999,34 @@ func _ensure_murk() -> void:
 		add_child(murk)
 
 
-## Between the two murk scenes the murk is really there: it stands over the houses, and each villager Pip wakes drives it back
-## and brings another of the band in. A loaded save finds it the same way.
+## Between the two murk scenes the murk is really there: it stands over the houses, and its edge comes and goes with how many of
+## the ring are awake (MurkFight). The band's tune thins and fills out with them too. A loaded save finds it the same way.
 func _keep_murk() -> void:
 	var pip: Node3D = host.get("_pip")
-	var near := Vector2(pip.position.x, pip.position.z).distance_to(MURK_AT) < 130.0
+	var away := Vector2(pip.position.x, pip.position.z).distance_to(MURK_AT)
+	var near := away < 130.0
 	var due: bool = near and GameState.get_flag("murk_arrived") == true and GameState.get_flag("wickwater_done") != true
+	var fight: MurkFight = host.get("murk_fight")
+	if not due or not fight.fighting:
+		_fight_level = -1.0
 	if not due:
 		if murk != null and (not near or GameState.get_flag("wickwater_done") == true):
 			murk.queue_free()
 			murk = null
 		return
-	var awake := 0
-	for id: String in MURK_VILLAGERS:
-		if GameState.get_npc_flag(id, "woken") == true:
-			awake += 1
-	var want := 17.5 + awake * 1.6
+	var up := fight.strength() if fight.fighting else 1.0
+	var want := 17.0 + up * 4.5
 	if murk == null:
 		_ensure_murk()
 		murk.go(0.8, want, 0.0)
-	elif absf(murk.lip - want) > 0.1 and (murk._tw == null or not murk._tw.is_running()):
-		murk.go(0.8 - awake * 0.08, want, 2.5)
-	if _music_home == Vector2.INF and Vector2(pip.position.x, pip.position.z).distance_to(MURK_AT) < MURK_MUSIC:
-		play_own("murk")   # a loaded save, or back from a walk
-	if _music_home != Vector2.INF:
-		_set_mood(["murk", "reed", "string", "chimes"][awake], 3.0)
+	elif absf(murk.lip - want) > 0.4 and (murk._tw == null or not murk._tw.is_running()):
+		murk.go(0.92 - up * 0.2, want, 1.6)
+	if away < MURK_MUSIC and fight.fighting:
+		var m := Music.ensure(self)
+		if _music_home == Vector2.INF or m.track_path != TRACK:   # the fight's own start, a loaded save, or back from a walk
+			_take_music(MUSIC_REACH)
+			m.play_track_once(TRACK, 2.0)
+		_fight_level = 1.0 + 4.0 * up
 
 
 ## While the visitors are being woken the band's own tune plays all over the market, thin at first: each group that wakes lets
@@ -1330,6 +1335,11 @@ func _burst(p: Vector3, c: Color) -> void:
 
 # --- Sounds, made here so nothing has to be licensed ------------------------------------------------------------
 
+## One of the made-up sounds (chime<midi note>, thump, pop) for whoever else needs it.
+func sound(id: String, db: float) -> void:
+	_play(id, db)
+
+
 func _play(sound: String, db: float) -> void:
 	if not _sounds.has(sound):
 		_sounds[sound] = _make_sound(sound)
@@ -1389,6 +1399,8 @@ func _process(delta: float) -> void:
 		_shake = 0.0 if _shake < 0.004 else _shake * exp(-delta * 5.0)
 		cam.h_offset = sin(beat * 71.0) * _shake
 		cam.v_offset = cos(beat * 83.0) * _shake
+	if _fight_level >= 0.0 and _music_home != Vector2.INF:
+		Music.ensure(self).drive(_fight_level)
 	if _visitor_level >= 0.0 and _music_home != Vector2.INF:
 		Music.ensure(self).drive(_visitor_level)
 	_poll -= delta

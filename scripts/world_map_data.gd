@@ -418,6 +418,13 @@ func quest_markers() -> Array[Dictionary]:
 	for id in QuestNudge.unmet():
 		if story_pos.has(id):
 			out.append(_marker(id, story_pos[id], "step", QuestNudge.PEOPLE, QuestNudge.log_line()))
+	var sight := QuestNudge.sight()
+	if not sight.is_empty() and QuestNudge.now()["quest"] == QuestNudge.SIGHT:
+		var to: Variant = _v2(sight["at"]) if sight["at"] is Array else _target_pos(String(sight["at"]))
+		if to != null:
+			var m := _marker(String(sight["at"]) if sight["at"] is String else QuestNudge.SIGHT, to, "step", QuestNudge.SIGHT, QuestNudge.log_line())
+			m["h"] = float(sight.get("h", m["h"]))
+			out.append(m)
 	# a chapter with no quest to follow (before the welcome, the festival) says where to go itself
 	for t: String in (_targets.get(chapter_key(), {}) as Dictionary).get("go", []):
 		var at: Variant = _target_pos(t)

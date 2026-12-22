@@ -227,6 +227,8 @@ func _ready() -> void:
 	add_child(_story)
 	add_child(visitor_groups)
 	visitor_groups.setup(self)
+	add_child(murk_fight)
+	murk_fight.setup(self)
 	_story.setup(self)
 	add_child(_react)
 	_react.setup(self)
@@ -1685,6 +1687,7 @@ var _kit_node: KitCreature
 var _kit_party: Array = []
 var _kit_blockers: Array[Dictionary] = []
 var visitor_groups := VisitorGroups.new()
+var murk_fight := MurkFight.new()   # the juggling act at the Organ (chapter wk_murk)
 var _fart_t := 0.0
 var farts_let := 0
 var _fart_cloud := FluidFartCloud.new()
@@ -2738,6 +2741,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	fm.material_override = fmat
 	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fm.add_to_group(&"strings")
 	add_child(fm)
 	var lm := MeshInstance3D.new()
 	lm.mesh = line.commit()
@@ -2747,6 +2751,7 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	lmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	lm.material_override = lmat
 	lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lm.add_to_group(&"strings")
 	add_child(lm)
 
 
@@ -3429,7 +3434,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _pip == null:
+	if _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()):
 		return
 	if debug_frozen:
 		_step_pip(Vector2.ZERO, delta)
@@ -3762,11 +3767,11 @@ func let_fart() -> void:
 	var pp := Vector2(_pip.position.x, _pip.position.z)
 	var woken: Array[String] = []
 	for n: Dictionary in _active_npcs:
-		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not woken.has(n["story"]) \
+		if n.has("swirl_node") and is_instance_valid(n["swirl_node"]) and not n.has("juggled") and not woken.has(n["story"]) \
 				and VisitorGroups.distance(n, pp) <= FART_RANGE \
 				and GameState.get_npc_flag(n["story"], "woken") != true:
 			woken.append(n["story"])
-	if not _story.busy:   # in a cutscene everybody has their part to play
+	if not _story.busy and not murk_fight.farted(pp):   # in a cutscene everybody has their part to play
 		_react.fart(pp, woken)
 	await get_tree().create_timer(maxf(FART_HOLD - FART_RELEASE, 0.1)).timeout
 	_fart_t = 0.0
@@ -3880,7 +3885,8 @@ func _process(delta: float) -> void:
 		_leave_interior()
 	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
 			_interior_open or _int_busy or _story.busy or debug_frozen)
-	_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
+	if place_game == null or not place_game.staged:  # a stage keeps the villagers out of sight, and still
+		_routines.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
 	stall_keepers.tick(_active_npcs, _routines, Vector2(_pip.position.x, _pip.position.z),
 			Vector2(_cam.global_position.x, _cam.global_position.z) if _cam != null else Vector2(INF, INF), delta)
 	_ambience.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
@@ -3897,13 +3903,13 @@ func _process(delta: float) -> void:
 		else:
 			_cam_focus = _cam_focus.lerp(cam_scene["at"], minf(1.0, delta * 1.6))
 			_cam_yaw = lerp_angle(_cam_yaw, cam_scene["yaw"], minf(1.0, delta * 1.6))
-		var target := _cam_focus
-		var unit := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch))
+		var target := murk_fight.view_from(_cam_focus)
+		var pitch_try: float = cam_scene.get("pitch", murk_fight.view_pitch(_cam_pitch))
+		var unit := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
 		# keep the camera out of houses: pull it in close to Pip where its ray passes through a house box lower than the
 		# eaves (the user prefers this to tilting up over the roofs, 19 Dec)
 		var base_y := _ground_y(target.x, target.z)
-		var pitch_try: float = cam_scene.get("pitch", _cam_pitch)
-		var want_dist: float = cam_scene.get("dist", ViewPrefs.camera_distance())
+		var want_dist: float = cam_scene.get("dist", murk_fight.view_distance(ViewPrefs.camera_distance()))
 		var dist := want_dist
 		var t := 3.0
 		while t <= want_dist:
@@ -4016,18 +4022,75 @@ func _try_start_minigame(sp: Dictionary) -> void:
 
 ## Plays a spot's game where it stands (MinigamePlace). `_starting` and `_int_busy` hold the prompt, Pip and the talks.
 func _play_in_place(spot: Dictionary) -> void:
+	var stage: Dictionary = spot.get("stage", {})
+	var water: ShaderMaterial = null
+	var at := Transform3D.IDENTITY
 	for lk: Dictionary in lakes:
-		if String(lk["id"]) != String(spot.get("lake", "")):
-			continue
-		_int_busy = true
-		_spot_label.text = ""
-		_show_spot_labels(false)
-		place_game = MinigamePlace.new()
-		add_child(place_game)
-		place_game.start(self, spot["minigame"], lake_anchor(lk), lk["water"])
+		if String(lk["id"]) == String(spot.get("lake", "")):
+			water = lk["water"]
+			at = lake_anchor(lk)
+	if not stage.is_empty():
+		at = stage_anchor(spot)
+	elif water == null:
+		push_warning("district_3d: spot %s has no lake or stage here" % spot.get("id", "?"))
+		_starting = false
 		return
-	push_warning("district_3d: spot %s has no lake here" % spot.get("id", "?"))
-	_starting = false
+	_int_busy = true
+	_spot_label.text = ""
+	_show_spot_labels(false)
+	place_game = MinigamePlace.new()
+	add_child(place_game)
+	place_game.start(self, spot["minigame"], at, water, stage)
+
+
+## Where a spot's `stage` is: `at` [x, z] and `yaw` in degrees (at 0 the game's far side is north, -z), on the ground, or
+## on the water when the spot is on a lake.
+func stage_anchor(spot: Dictionary) -> Transform3D:
+	var stage: Dictionary = spot["stage"]
+	var x := float(stage["at"][0])
+	var z := float(stage["at"][1])
+	var y := LAKE_LEVEL + 0.02 if spot.has("lake") else _ground_y(x, z)
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(stage.get("yaw", 0.0)))), Vector3(x, y, z))
+
+
+## For MinigamePlace: the ground a game stands its cast on.
+func stage_ground(x: float, z: float) -> float:
+	return _ground_y(x, z)
+
+
+## For MinigamePlace: everybody standing within `radius` of a stage, with their shadows, mist and words, and the hosts' rings.
+func stage_bodies(at: Vector3, radius: float) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for c: Node3D in find_children("*", "Node3D", true, false):
+		if c == _pip or place_game.is_ancestor_of(c) or Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() > radius:
+			continue
+		if c is KitCreature or c is PurpleMist or c is Label3D and (c as Label3D).no_depth_test \
+				or c.scene_file_path.contains("/creatures/") and not c.scene_file_path.contains("/props/"):
+			out.append(c)
+			if c.get_meta("blob", null) is Node3D:
+				out.append(c.get_meta("blob"))
+	for sp: Dictionary in _active_spots:
+		if is_instance_valid(sp["ring"]) and Vector2(sp["pos"].x - at.x, sp["pos"].z - at.z).length() < radius:
+			out.append(sp["ring"])
+	return out
+
+
+## For MinigamePlace: the bunting and fairy lights hanging over the square, for a stage whose camera they'd cross.
+func stage_strings(at: Vector3, radius: float) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for c in get_tree().get_nodes_in_group(&"strings"):
+		var mi := c as VisualInstance3D
+		if mi != null and (mi.global_transform * mi.get_aabb()).grow(radius).has_point(at):
+			out.append(mi)
+	return out
+
+
+## For MinigamePlace: another light while a game lasts. Returns the one it replaces.
+func swap_light(light: String) -> String:
+	var was := _light_name
+	if LIGHTS.has(light):
+		_apply_light(light)
+	return was
 
 
 ## Called by MinigamePlace when the player leaves: Pip walks again.
@@ -4069,6 +4132,8 @@ func walk_pip_to(to: Vector3, dir: Vector3, seconds: float) -> void:
 	_pip_anim.play("pip_walk")
 	if step.length() > 0.3:
 		_pip.rotation.y = atan2(step.x, step.y)
+	if step.length() / seconds > 3.0:
+		_pip_anim.play("pip_run")
 	var tw := create_tween()
 	tw.tween_property(_pip, "position:x", to.x, seconds)
 	tw.parallel().tween_property(_pip, "position:z", to.z, seconds)
@@ -4164,7 +4229,7 @@ func _story_npc_near() -> String:
 	var bd := Story3D.TALK_RANGE
 	for n: Dictionary in _active_npcs:
 		var sid: String = n.get("story", "")
-		if sid == "":
+		if sid == "" or n.has("juggled"):   # in the murk fight they are too busy to talk
 			continue
 		# a big thing to read (a stone, a sign board) counts from its edge, not its middle
 		var d := pp.distance_to(Vector2(n["pos"].x, n["pos"].z)) - maxf(float(n.get("reach", 1.5)) - 1.5, 0.0)
@@ -4203,7 +4268,7 @@ func _update_barks() -> void:
 		var pp := Vector2(_pip.position.x, _pip.position.z)
 		_bark_best = {}
 		var bd := 3.8
-		if not _interior_open and not _story.busy:
+		if not _interior_open and not _story.busy and place_game == null:
 			for n: Dictionary in _active_npcs:
 				if n.get("story", "") != "" or n.has("inside") or n.has("in_line"):
 					continue  # a story NPC talks with Talk (Story3D), not with a bark; a villager indoors says nothing, and one in

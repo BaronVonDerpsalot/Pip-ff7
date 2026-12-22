@@ -143,8 +143,8 @@ kind: main
 chapter: wk_murk
 from: firefly
 area: Organ Courtyard
-about: This is what keeps the road dark. Murk is pouring over the village wall, and swirl-eyed villagers are standing by the Organ's pond. The music has to keep going, and somebody has to keep the beat.
-step wake | wake_all:Organ | Wake the swirl-eyed villagers by the Organ's pond. Stand near and let one off.
+about: This is what keeps the road dark. Murk is pouring over the village wall, and it knocks people out faster than they can play. Run round the Organ's pond, let one off beside whoever is nodding, and burst the murk before it lands. The music has to keep going.
+step wake | flag:murk_verses:3 | Keep everyone round the Organ's pond awake for three verses of the tune. Run between them and let one off.
 step push | flag:wickwater_done | Keep the music going. The toad has a turn to take.
 done: The Organ is back in time, the village is playing, and the road to Tidesend is open.
 

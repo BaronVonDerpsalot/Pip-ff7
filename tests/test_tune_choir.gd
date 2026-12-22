@@ -5,18 +5,20 @@ extends SmokeTest
 const SCENE := "res://scenes/minigames/tune_choir.tscn"
 const STEP := 1.0 / 30.0
 
-var _choir: Node
+var _arena: MinigameArena
+var _choir: NodOff3D
 
 
 func _open() -> void:
-	_choir = (load(SCENE) as PackedScene).instantiate()
-	add_child(_choir)
+	_arena = (load(SCENE) as PackedScene).instantiate()
+	add_child(_arena)
+	_choir = _arena.game
 	await frames(2)
 
 
 func _close() -> void:
 	Input.action_release(&"fart")
-	_choir.queue_free()
+	_arena.queue_free()
 	await frames(2)
 	GameState.clear_flag("tune_choir_best")
 	GameState.clear_flag("tune_choir_done")
@@ -77,12 +79,15 @@ func test_win_then_encore() -> void:
 func test_farts_reach_and_release() -> void:
 	await _open()
 	await _press(&"talk")
-	var pip: Node2D = _choir.get("_pip")
-	pip.position.x = 560.0
 	var got: Array[int] = []
 	for level: int in [FartMoves.Level.TOOT, FartMoves.Level.BLAST, FartMoves.Level.MEGA]:
 		got.append(range(3).filter(func(k: int) -> bool: return _choir.call("reaches", level, k)).size())
-	check(got == ([1, 2, 3] as Array[int]), "a toot gets one frog, a blast its neighbours, a mega all: %s" % [got])
+	check(got == ([0, 0, 0] as Array[int]), "from the middle nobody hears, whatever the size: %s" % [got])
+	var awake: Array = _choir.awake
+	for size: int in [FartMoves.Level.TOOT, FartMoves.Level.MEGA]:
+		awake[0] = 0.2
+		_choir.call("_hit", size, 0)
+		check(awake[0] < 0.5 if size == FartMoves.Level.TOOT else awake[0] > 0.9, "the low frog only wakes properly to the longest hold: %.1f" % awake[0])
 	Input.action_press(&"fart")
 	_choir.set("_charging", true)
 	await frames(2)
@@ -98,10 +103,10 @@ func test_woken_frog_comes_back_in_tune() -> void:
 	await _press(&"talk")
 	var awake: Array = _choir.get("awake")
 	awake[0] = 0.3
-	(_choir.get("_hold") as Array)[1] = 60.0
+	awake[1] = 1.0
 	await frames(3)
 	var players: Array = _choir.get("_players")
 	check(players[0].pitch_scale < 0.99 and players[1].pitch_scale == 1.0, "a nodding frog goes flat and the others don't")
-	_choir.call("_wake", 0)
+	_choir.call("_hit", FartMoves.Level.MEGA, 0)
 	check(players[0].pitch_scale == 1.0, "waking him puts him back in tune")
 	await _close()

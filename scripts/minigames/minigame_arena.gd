@@ -18,7 +18,6 @@ var _glide_t := -1.0
 var _from := Transform3D.IDENTITY
 var _to := Transform3D.IDENTITY
 var _fov_from := 60.0
-var _fov_to := 45.0
 var _glide_len := 1.0
 
 
@@ -56,22 +55,23 @@ func _ready() -> void:
 	add_child(game)
 	game.enter(self, Transform3D.IDENTITY)
 	var mark := game.camera_mark()
-	_to = Transform3D(Basis.IDENTITY, mark["position"]).looking_at(mark["look_at"], Vector3.UP)
-	_fov_to = float(mark["fov"])
 	_glide_len = maxf(float(mark.get("glide", 1.0)), 0.01)
 	_from = Transform3D(Basis.IDENTITY, (mark["position"] as Vector3) + glide_from).looking_at(mark["look_at"], Vector3.UP)
-	_fov_from = _fov_to + 14.0
+	_fov_from = float(mark["fov"]) + 14.0
 	camera.global_transform = _from
 	camera.fov = _fov_from
 	_glide_t = -glide_delay
 
 
 func _process(delta: float) -> void:
-	if _glide_t < _glide_len:
-		_glide_t += delta
-		var k := smoothstep(0.0, 1.0, clampf(_glide_t / _glide_len, 0.0, 1.0))
-		camera.global_transform = _from.interpolate_with(_to, k)
-		camera.fov = lerpf(_fov_from, _fov_to, k)
+	if game == null:
+		return
+	_glide_t = minf(_glide_t + delta, _glide_len)
+	var mark := game.camera_mark()
+	_to = Transform3D(Basis.IDENTITY, mark["position"]).looking_at(mark["look_at"], Vector3.UP)
+	var k := smoothstep(0.0, 1.0, clampf(_glide_t / _glide_len, 0.0, 1.0))
+	camera.global_transform = _from.interpolate_with(_to, k)
+	camera.fov = lerpf(_fov_from, float(mark["fov"]), k)
 
 
 ## True once the camera is at the mark and the game is live.
