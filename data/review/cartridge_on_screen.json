@@ -1,0 +1,8 @@
+{
+	"title": "The cartridge on screen follows the real one",
+	"look": ["Play the fake game through (Esc would skip the bit). At the blow-on-the-cartridge screen, tip and roll the real one.", "Right way round, far enough, steady enough? It can't spin."],
+	"card": "THE-257",
+	"added": "2026-12-22",
+	"order": 21,
+	"jump": {"scene": "res://scenes/fakeout.tscn"}
+}
