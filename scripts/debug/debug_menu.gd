@@ -400,6 +400,10 @@ func _main_rows() -> Array[Dictionary]:
 		rows.append(_toggle("NPCs wander", "Villagers and the crowd in the 3D districts stroll near their spot, pause and turn. Off keeps everyone still (also the cheapest on a weak laptop).",
 				func() -> bool: return (wander as NpcWander).enabled,
 				func(v: bool) -> void: (wander as NpcWander).enabled = v))
+	if get_tree().current_scene and get_tree().current_scene.get("farts_let") != null:
+		rows.append(_toggle("Fluid fart cloud", "A trial: Pip's fart comes out as a swirling fluid cloud instead of the green ball. Costs some graphics power for the few seconds it shows.",
+				func() -> bool: return FluidFartCloud.enabled,
+				func(v: bool) -> void: FluidFartCloud.set_enabled(get_tree(), v)))
 	rows.append(_toggle("FPS and info", "Frame rate, frame time, the scene, Pip's spot and the clock, top left.",
 			func() -> bool: return show_fps,
 			func(v: bool) -> void:
