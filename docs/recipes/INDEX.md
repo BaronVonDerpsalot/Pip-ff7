@@ -14,6 +14,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | change the ending, the album or the credits roll, or where it plays | `ending.md` |
 | add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
+| change Extras, or give Christine a private film or QR code | `extras.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | work on the Hello snap game, or give it Pip's own voice | `hello-snap.md` |

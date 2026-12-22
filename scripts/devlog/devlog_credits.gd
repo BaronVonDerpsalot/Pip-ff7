@@ -1,12 +1,13 @@
 extends Node3D
 ## The credits dev log, rough version (THE-179): the creator beats his head on a wall in time to the music, once for every
 ## stupid thing in mistakes.txt, harder each time, until the head resigns. Real counts from stats.json fill up beside him.
-## Then Pip dropkicks him, the villagers stomp on what's left (party.gd), and after the credits Pip flies off (pilot.gd). How it works and what's fake: docs/recipes/devlog-credits.md. Not in any build (tools/ never is).
+## Then Pip dropkicks him, the villagers stomp on what's left (party.gd), and after the credits Pip flies off (pilot.gd). How it works and what's fake: docs/recipes/devlog-credits.md. Opened from the title's Extras; Esc or B
+## leaves at any time, and it goes back there by itself at the end.
 ##
 ## Watch it: run the scene (F6). `-- --track=kawaii` picks the music, `--shots=<dir> --at=16,80,144` saves pictures at
 ## those beats without playing sound, and `--quit` closes it at the end, for recording with --write-movie.
 
-const HERE := "res://tools/devlog_credits/"
+const HERE := "res://assets/devlog/"
 const Maker := preload("maker.gd")
 const Party := preload("party.gd")
 const Pilot := preload("pilot.gd")
@@ -50,6 +51,8 @@ const CHANGELOG := {
 const CRT_FACES := [">_<", "o_O", "T_T", "@_@", "x_x", "-_-", ";_;", "?_?"]
 
 @export var track_name := "denpa"
+## Where it goes when it ends or is skipped, when it was opened from the game.
+@export_file("*.tscn") var after_scene := "res://scenes/extras.tscn"
 
 var track: Dictionary
 var mistakes: Array[Dictionary] = []
@@ -104,6 +107,7 @@ var _title := Label.new()
 var _shots: PackedFloat64Array = []
 var _shot_dir := ""
 var _quit := false
+var _left := false
 
 
 func _ready() -> void:
@@ -122,6 +126,13 @@ func _ready() -> void:
 	_plan_hits()
 	_build_set()
 	_build_hud()
+	if Music.current() != null:
+		Music.current().silence()
+	var hints := ButtonHints.new()
+	hints.at_foot()
+	hints.show_hints([[ButtonHints.BACK, "Skip"]])
+	_hud.add_child(hints)
+	create_tween().tween_property(hints, "modulate:a", 0.0, 2.0).set_delay(5.0)
 	for s: String in ["bonk", "crack", "squelch", "pop", "whistle"]:
 		_sfx[s] = _player(load(HERE + "audio/sfx_%s.ogg" % s))
 	_sfx["fart"] = _player(load("res://assets/pip/fart.wav"))
@@ -226,8 +237,24 @@ func _process(delta: float) -> void:
 		_shots.remove_at(0)
 		if _shots.is_empty():
 			get_tree().quit()
-	if _quit and beat > track["bars"] * 4.0 + 5.0:
-		get_tree().quit()
+	if beat > track["bars"] * 4.0 + 5.0:
+		if _quit:
+			get_tree().quit()
+		elif _shot_dir == "":
+			_leave()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if MenuNav.is_back(event):
+		get_viewport().set_input_as_handled()
+		_leave()
+
+
+func _leave() -> void:
+	if _left or after_scene == "":
+		return
+	_left = true
+	get_tree().change_scene_to_file(after_scene)
 
 
 func _hit(h: Dictionary) -> void:

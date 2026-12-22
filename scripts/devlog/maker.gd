@@ -70,7 +70,7 @@ func _build_head() -> void:
 			[0.0, 0.21, 0.0, 0.08], [-0.02, 0.13, 0.13, 0.09], [-0.02, 0.13, -0.13, 0.09]]:
 		hair.add_child(_ball(at[3], hair_colour, Vector3(at[0], at[1], at[2])))
 	_part("hair", hair)
-	var hat: Node3D = load("res://tools/devlog_credits/party.gd").hat(1.15)
+	var hat: Node3D = load("res://scripts/devlog/party.gd").hat(1.15)
 	hat.position = Vector3(-0.05, 0.2, 0.0)
 	hat.rotation.z = 0.25
 	_part("hat", hat)

@@ -1,0 +1,12 @@
+{
+	"title": "Extras: the dev log, the film and the QR code",
+	"look": [
+		"Play the dev log, then skip back with Esc or B. Is the music the one you want?",
+		"Open the film and the code. With no files yet they are blank cards."
+	],
+	"pr": 481,
+	"card": "THE-179",
+	"added": "2026-12-22",
+	"order": 82,
+	"jump": {"scene": "res://scenes/extras.tscn"}
+}
