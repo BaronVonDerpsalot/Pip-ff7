@@ -628,16 +628,33 @@ func _nature_warm() -> bool:
 				if mesh != null:
 					for k in mesh.get_surface_count():
 						var m := mesh.surface_get_material(k) as BaseMaterial3D
-						if m != null and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED:
-							var md := m.duplicate() as BaseMaterial3D
-							md.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-							# max below min reverses the fade: opaque up to START, gone by END
-							md.distance_fade_min_distance = TUFT_FADE_END
-							md.distance_fade_max_distance = TUFT_FADE_START
-							mesh.surface_set_material(k, md)
+						if m != null:
+							mesh.surface_set_material(k, _cover_mat(m))
 			_nature_meshes[piece] = mesh
 		break   # one a frame
 	return false
+
+
+const COVER_SHADER := preload("res://scripts/ground_cover.gdshader")
+var _cover_mats: Array[ShaderMaterial] = []
+
+
+func _cover_mat(kit: BaseMaterial3D) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = COVER_SHADER
+	m.set_shader_parameter(&"picture", kit.albedo_texture)
+	m.set_shader_parameter(&"cut", kit.alpha_scissor_threshold if kit.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.0)
+	m.set_shader_parameter(&"vertex_tint", 1.0 if kit.vertex_color_use_as_albedo else 0.0)
+	m.set_shader_parameter(&"far_fade", Vector2(TUFT_FADE_START, TUFT_FADE_END))
+	_cover_mats.append(m)
+	return m
+
+
+## Tells the plants where Pip is, so the ones in front of him thin out.
+func _part_cover() -> void:
+	var at := _pip.global_position + Vector3(0, 0.8, 0)
+	for m in _cover_mats:
+		m.set_shader_parameter(&"pip_at", at)
 
 
 var _tuft_pending: Array[Vector2] = []   # terrain tiles that haven't got their tufts yet
@@ -4015,6 +4032,7 @@ func _process(delta: float) -> void:
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
 		_cam.look_at(target, Vector3.UP)
 	_fit_speech()
+	_part_cover()
 	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
 
 
