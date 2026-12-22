@@ -6,10 +6,43 @@ save folder (`user://bot_saves/`).
 
 `godot --headless --fixed-fps 60 --path . res://tools/playthrough_bot/bot.tscn -- --bot --from=wickwater`
 
+The Prologue without the fakeout, the same way, in half a minute: `--from=marsh`. The fakeout itself gets stuck headless:
+run `--from=prologue` under `xvfb-run -a godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 320x180`
+instead, and stop it once `the fakeout took` is printed (the 3D marsh is very slow to draw in software).
+
+`--side` adds Wickwater's ice cream, bunting and treaty quests to the tutorial chapter. The marsh ones aren't in it.
 Other flags are at the top of `bot.gd` (`--from=prologue`, `--chapter=<id>`, `--until=<chapter>`, `--side`). Read the
-`BOT ... FAIL` lines and the last line, `BOT RESULT`. It is slow (tens of minutes for all of Wickwater), so run it in the
+`BOT ... FAIL` lines and the last line, `BOT RESULT`. It is slow (about 16 minutes for all of Wickwater), so run it in the
 background, a chapter at a time.
 
+- **Talk goes to whoever is nearest.** A thing beside a villager (the washing-line bunting, 2.2 m from the second
+  post-runner) needs Pip closer to it than to them, so the bot steps in closer on each try (2026-12-22).
 - **A place the bot can't reach may be the bot.** Settle it with geometry first: `tests/test_ways_through.gd` does so for
   the painted screens.
 - The quicker check for saving alone is `tools/save_probe` (`recipes/saves.md`).
+
+## Playing the marsh badly on purpose (THE-241)
+`marsh_stress.gd`, run with `-- --bot --stress` (add `--case=<name>` for one, and run the cases side by side with a different
+`XDG_DATA_HOME` each): running for the way out, turning back at once, holding fart into a scene, the menu in the middle of
+one, loading halfway, every button at once, the credits from Options, and the marsh's minigames. A new painted screen with
+scenes on it gets a row in `MARSH`.
+
+- **Gotcha** (2026-12-22): "save and load keeps the run" failed at the lily pad pool with nothing wrong. A minigame's host stands
+  on a Prologue screen only after its scenes are over, so loading there brought in a frog Pip then "met". The bot now fails
+  only on something lost or changed, and prints each difference: what it was, what the save held and what loaded.
+- **Gotcha** (2026-12-22): headless runs go several times faster than the clock, so anything timed with `Time.get_ticks_msec`
+  (a minigame host ignores Talk for its first 0.6 s) looks broken. Give it real time with `OS.delay_msec`.
+- **Gotcha** (2026-12-22): in Wickwater the streets of two districts are joined only by their open ends lying close together.
+  A route made from streets with a square at both ends finds no way between districts, and the bot then walks blind.
+
+## Playing Wickwater badly on purpose (THE-239)
+`-- --bot --nasty --chapter=<id> --until=<next id>` presses random buttons and the menu in the middle of every talk and
+cutscene, and loads the newest save at odd moments, twice a chapter at most. `--seed=<n>` gives a different set. An ordinary run
+leaves a save per chapter in `bot_saves/`: copy the `chapter_*.cfg` files into a fresh `XDG_DATA_HOME` for each chapter and
+run four side by side, a few minutes each. With `--from=wickwater` instead of `--chapter` it covers the arrival.
+
+- **Gotcha** (2026-12-22): after `--nasty` loads a save, the old district is freed. Anything in the bot that kept it across an `await`
+  crashes Godot outright, with only `bot.gd` in the backtrace: compare with `_scene()` after waiting.
+- **Gotcha** (2026-12-22): a gate out of the region answers Talk within 3.4 m of its middle, so the bot must stand under it.
+- A load may cost several steps, because the district autosaves at most every ten seconds. The bot goes back to the first step the
+  save doesn't hold; that is not a lost save.

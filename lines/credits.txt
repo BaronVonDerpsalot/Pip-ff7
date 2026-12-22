@@ -9,20 +9,50 @@ Created by Christine and Mike
 Mike
 
 ## Screens
-Painted with FLUX.1-dev and the Ghibli Art LoRA
+Painted with FLUX.1-dev and the Ghibli Art and Ghibsky LoRAs
 
 ## Characters
 Pip, from his Blender rig
 Everyone else, from Meshy
 
+## Houses and things
+Made with Meshy and TRELLIS.2
+Nature, Fantasy Town and Furniture Kits by Kenney (CC0)
+Medieval Village and Stylized Nature MegaKits by Quaternius (CC0)
+Props from Poly Haven (CC0), by James Ray Cock, Jurita Burger,
+Kuutti Siitonen, Kirill Sannikov, Serhii Khromov,
+Monsta3D and Amal Kumar
+
 ## Music
-Olympus, from Filmstro
+Olympus and Gisa, from Filmstro
+
+## Voices
+Voiceover Pack and Voiceover Pack: Fighter, by Kenney (CC0)
+RPG Male Adventurer and RTS Commands and Reports (CC0)
+Female RPG Voice Starter Pack and Bright Female, by cicifyre (CC0)
+
+## Sounds
+From Freesound (CC0), by brunoboselli, IENBA, SamuelGremaud,
+kyles, qubodup, nilbul and Kinoton
+Sound effects from Uppbeat
 
 ## Engine
 Godot 4.7
 
+## Fonts (SIL Open Font License)
+Alegreya, by The Alegreya Project Authors
+Almendra, by Ana Sanfelippo
+Eagle Lake, Fondamento and Uncial Antiqua, by Astigmatic
+Fredoka, by The Fredoka Project Authors
+IM Fell English, by Igino Marini
+Macondo, by John Vargas Beltrán
+Nunito, by The Nunito Project Authors
+Patrick Hand, by Patrick Wagesreiter
+Press Start 2P, by The Press Start 2P Project Authors
+
 ## Platformer minigame
-Blocks and coins by Kenney (CC0)
+Blocks, coins and sounds from Kenney's Starter Kit
+(c) 2023 Kenney, MIT License
 Levels from the SuperTux community add-ons:
 Treetop Route to Mexico, by Miksy91 (CC-BY-SA 4.0 International)
 Planet Nolok - Monochrome Valley, by Miksy91 (CC-BY-SA 4.0 International)
@@ -34,3 +64,12 @@ Short Visit, by Little Tim (CC-BY-SA 4.0 International)
 Plank Structures, by Lolkat (GPL 2+ / CC-by-sa 3.0)
 Mount Iceshrub, by treskalle (GPL 2+ / CC-by-sa 3.0)
 Bridge, by Wolfs (GPL 2+ / CC-by-sa 3.0)
+
+## Map data
+Heights produced using Copernicus WorldDEM-30
+(c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018,
+provided under COPERNICUS by the European Union and ESA; all rights reserved.
+The organisations in charge of the Copernicus programme
+do not incur any liability for any use of this data.
+ESA WorldCover 2021, (c) ESA WorldCover project, CC BY 4.0
+Contains modified Copernicus Sentinel data (2021)

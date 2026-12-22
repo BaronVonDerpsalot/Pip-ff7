@@ -108,6 +108,8 @@ var _active_spots: Array = []
 var _spot_label: Label
 var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
+## Each district's own track (scripts/district_music.gd).
+var district_music := DistrictMusic.new()
 var _hint_label: Label
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
@@ -216,6 +218,7 @@ func _ready() -> void:
 	_ambience.setup(self)
 	_build_hud()
 	_apply_light(_light_name)
+	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
 	_run_flags(args)
 
@@ -225,6 +228,23 @@ func _apply_light(name_: String) -> void:
 	super._apply_light(name_)
 	if _fairy != null:
 		_fairy.set_night(name_ in ["night", "dusk", "murk"])
+	_set_crickets(name_ in ["night", "dusk"])  # not under the murk: everything goes quiet
+
+
+var _crickets: AudioStreamPlayer
+
+
+func _set_crickets(on: bool) -> void:
+	if on and _crickets == null:
+		_crickets = Sfx.loop(self, "night_crickets", -16.0)
+	elif not on and _crickets != null:
+		_crickets.queue_free()
+		_crickets = null
+
+
+func _on_quest_finished_sound(_id: String) -> void:
+	if not QuestLog.quiet_change:
+		Sfx.play(self, "quest_complete", -6.0)
 
 
 ## Where Pip stands, for SaveGame (docs/recipes/saves.md): {} while a talk, a cutscene, a room or a way out has him, and for
@@ -426,10 +446,15 @@ func _build_terraces(cl: Dictionary) -> void:
 		var tread := _shape(_box_mesh(Vector3(stair_half * 2.0, 0.5, run)), stone, Vector3(cx, top - 0.25, from_z - (float(i) + 0.5) * run), 0.0, null, false)
 		tread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var top_z := from_z - run_z
-	var plateau := _shape(_box_mesh(Vector3(half_w * 2.0, thick, 40.0)), dirt, Vector3(cx, top_y - thick * 0.5, top_z - 20.0), 0.0, null, false)
+	var plateau := _shape(_box_mesh(Vector3(half_w * 2.0, thick, CLIMB_PLATEAU)), dirt, Vector3(cx, top_y - thick * 0.5, top_z - CLIMB_PLATEAU * 0.5), 0.0, null, false)
 	plateau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var road2 := _shape(_box_mesh(Vector3(road_half * 2.0 - 1.0, 0.12, 40.0)), pave, Vector3(cx, top_y + 0.06, top_z - 20.0), 0.0, null, false)
+	var road2 := _shape(_box_mesh(Vector3(road_half * 2.0 - 1.0, 0.12, CLIMB_PLATEAU)), pave, Vector3(cx, top_y + 0.06, top_z - CLIMB_PLATEAU * 0.5), 0.0, null, false)
 	road2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The flat top of a climb ends where its slab does: past it the land is the terrain's again. (It used to count as high all
+## the way to the region's edge, so trees, plants and Pip stood 12 m up on nothing: THE-239.)
+const CLIMB_PLATEAU := 40.0
 
 
 func _climb_y(cl: Dictionary, x: float, z: float) -> float:
@@ -440,7 +465,7 @@ func _climb_y(cl: Dictionary, x: float, z: float) -> float:
 	var run := float(cl["stair_rise"]) / slope
 	if dx < float(cl["stair_half_w"]) and z < from_z and z > from_z - top_y / slope:
 		return minf(ceilf((from_z - z) / run) * float(cl["stair_rise"]), top_y)
-	if dx >= float(cl["half_w"]):
+	if dx >= float(cl["half_w"]) or z < from_z - top_y / slope - CLIMB_PLATEAU:
 		return 0.0
 	return clampf((from_z - z) * slope, 0.0, top_y)
 
@@ -465,7 +490,7 @@ func _ground_y(x: float, z: float) -> float:
 			var b: Vector2 = rz["b"]
 			var ab := b - a
 			var t := (p - a).dot(ab) / maxf(ab.length_squared(), 0.001)
-			if t >= -0.05 and t <= 1.05 and _seg_dist(p, a, b) < float(rz["half"]):
+			if _seg_dist(p, a, b) < float(rz["half"]):
 				y = maxf(y, lerpf(float(rz["ya"]), float(rz["yb"]), clampf(t, 0.0, 1.0)))
 	return y
 
@@ -843,6 +868,8 @@ func _add_grass_jam(holder: Node3D, o: Vector2) -> void:
 				foot.append(Vector3(pf.x - centre.x, _ground_y(pf.x, pf.y) - 0.06, pf.y - centre.y))
 				crown.append(Vector3(pc.x - centre.x, _ground_y(pc.x, pc.y) + h0 * rng.randf_range(0.8, 1.15), pc.y - centre.y))
 			var top := Vector3(c.x - centre.x, _ground_y(c.x, c.y) + h0 * 1.2, c.y - centre.y)
+			if foot.any(func(f: Vector3) -> bool: return absf(f.y - top.y) > 2.2):
+				continue  # it would hang down a cliff's side like a green sheet
 			for k in JAM_SIDES:
 				var k2 := (k + 1) % JAM_SIDES
 				_jam_tri(st, foot[k], foot[k2], crown[k], dark, dark, mid)
@@ -1009,8 +1036,8 @@ func _build_static_ground() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = bb.size
 	var terrain_on: bool = open_walk or _terrain.has_low_land()
-	# with a terrain mesh the flat plane sinks below it, so the two never share a surface
-	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -0.6 if terrain_on else -0.04, bb.get_center().y), 0.0, null, false)
+	# with a terrain mesh the flat plane sinks below its deepest hollow and pond bed, so it never covers them
+	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -3.0 if terrain_on else -0.04, bb.get_center().y), 0.0, null, false)
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var grass := _mat(2, GRASS_A, GRASS_B)
 	if terrain_on:
@@ -1028,7 +1055,7 @@ func _build_static_ground() -> void:
 		if rz.has("c"):
 			var c: Vector2 = rz["c"]
 			var y := float(rz["y"]) + LEVEL_STEP * int(mesa_levels[str(rz_i)])
-			var side := _cyl(float(rz["r"]) * 2.0, y + 1.0, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
+			var side := _cyl(float(rz["r"]) * 2.0 + 0.1, y + 1.0, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
 			side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.06, c.y), null, false, 40)
 			top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1062,6 +1089,13 @@ func _build_static_ground() -> void:
 			if minf(ya, yb) > 0.5:
 				var legs := _box(Vector3(float(rz["half"]) * 2.0 - 2.0, minf(ya, yb), flat), cliff, Vector3(mid.x, 0.0, mid.y), rad_to_deg(yaw), null, false)
 				legs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# a round end where no mesa takes over (a causeway that turns a corner), as `_ground_y` has it
+			for tip: Array in [[a, ya], [b, yb]]:
+				if float(tip[1]) > 0.5 and not _on_mesa(tip[0], float(rz["half"])):
+					var cap := _cyl(float(rz["half"]) * 2.0 + 0.2, float(tip[1]) + 0.92, cliff, Vector3((tip[0] as Vector2).x, -1.0, (tip[0] as Vector2).y), null, false, 40)
+					cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					var turf := _cyl(float(rz["half"]) * 2.0 - 0.6, 0.1, grass, Vector3((tip[0] as Vector2).x, float(tip[1]) - 0.14, (tip[0] as Vector2).y), null, false, 40)
+					turf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var centre := _bounds().get_center()
 	var far := maxf(_bounds().size.x, _bounds().size.y) * 0.5 + 150.0
 	var cloud_mat := _mat(0, Color("fbfbff"), Color.WHITE, 1.0, 0.25)
@@ -1080,6 +1114,9 @@ func _build_static_ground() -> void:
 			sm.rings = 5
 			var mi := _shape(sm, cloud_mat, Vector3((k - 2.0) * 10.0, _rng.randf_range(-1, 3), _rng.randf_range(-3, 3)), 0.0, c, false)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the hills on the skyline stand outside the circle Pip can walk in (they used to poke up to 40 m into its east side)
+	var ring_c := boundary_c if open_walk else centre
+	var ring_r := boundary_r + 44.0 if open_walk else far
 	var n_hills := int(clampf(far / 14.0, 12.0, 60.0))
 	for i in n_hills:
 		var a2 := TAU * i / n_hills
@@ -1088,7 +1125,7 @@ func _build_static_ground() -> void:
 		cone.bottom_radius = 44.0
 		cone.height = _rng.randf_range(20.0, 38.0)
 		cone.radial_segments = 14
-		var hp := centre + Vector2(cos(a2), sin(a2)) * (far + _rng.randf() * 30.0)
+		var hp := ring_c + Vector2(cos(a2), sin(a2)) * (ring_r + _rng.randf() * 30.0)
 		var hill := _shape(cone, _mat(0, Color("5f8f9a"), Color.WHITE, 1.0, 0.1), Vector3(hp.x, cone.height / 2.0 - 2.0, hp.y), 0.0, null, false)
 		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -1287,6 +1324,14 @@ func _on_raised(p: Vector2) -> bool:
 			var b: Vector2 = rz["b"]
 			if _seg_dist(p, a, b) < float(rz["half"]):
 				return true
+	return false
+
+
+## True where a disc of radius `room` at p lies wholly on a mesa.
+func _on_mesa(p: Vector2, room: float) -> bool:
+	for rz: Dictionary in _raised:
+		if rz.has("c") and p.distance_to(rz["c"]) + room <= float(rz["r"]):
+			return true
 	return false
 
 
@@ -3140,6 +3185,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	var gy := _ground_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
 	carry_tick(delta, moving, _run, bumped)
+	_offer_assist()
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
 	if _barrow_tick(delta, moving):
 		return
@@ -3176,6 +3222,11 @@ func _physics_process(delta: float) -> void:
 const NOISE_RUN := 0.5      ## per second, running inside a zone
 const NOISE_BUMP := 0.15    ## per bump (a step blocked by something), at most one a quarter second
 const NOISE_DECAY := 0.25   ## per second, always
+# Easy mode and skip for the carry and the race (MinigameAssist).
+const EASY_NOISE := 0.5     ## of the noise a run or a bump makes
+const EASY_RACE_TIME := 1.5 ## of the clock
+const OFFER_AFTER := 2      ## fails before the card is offered
+var _offer: Dictionary = {}  # the block to offer easy mode or a skip for, once its fail box is closed
 var _carry_speed := 1.0
 var _carry: Dictionary = {}
 var noise := 0.0
@@ -3223,10 +3274,11 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 	var at := Vector2(_pip.position.x, _pip.position.z)
 	_bump_cool = maxf(_bump_cool - delta, 0.0)
 	if _in_zone(blk, at):
+		var loud := EASY_NOISE if MinigameAssist.easy() else 1.0
 		if moving and running:
-			noise += NOISE_RUN * delta
+			noise += NOISE_RUN * loud * delta
 		if bumped and _bump_cool <= 0.0:
-			noise += NOISE_BUMP
+			noise += NOISE_BUMP * loud
 			_bump_cool = 0.25
 	noise = clampf(noise - NOISE_DECAY * delta, 0.0, 1.2)
 	_update_noise_bar(_in_zone(blk, at))
@@ -3241,12 +3293,33 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 
 func _carry_fail(blk: Dictionary) -> void:
 	carry_fails += 1
+	if carry_fails >= OFFER_AFTER:
+		_offer = blk
 	noise = 0.0
 	var back := String(blk.get("back", "")).split(",")
 	if back.size() >= 2:
 		_pip.position = Vector3(float(back[0]), _ground_y(float(back[0]), float(back[1])), float(back[1]))
 	if String(blk.get("fail", "")) != "" and not _story.busy:
 		_story.say(String(blk["fail"]))
+
+
+## After a couple of fails, once the fail box is closed: try again, easy mode, or skip the whole thing.
+func _offer_assist() -> void:
+	if _offer.is_empty() or _story == null or _story.busy:
+		return
+	var blk := _offer
+	_offer = {}
+	MinigameAssist.open(get_tree(), "Stuck?", "Try again", "Skip this bit", skip_set_piece.bind(blk))
+
+
+## Sets the block's goal flag, with whatever finishing it pays, as if Pip had done it.
+func skip_set_piece(blk: Dictionary) -> void:
+	var done := String(blk.get("sets", ""))
+	if blk.has("begin"):
+		GameState.set_flag(String(blk["begin"]), false)
+	GameState.set_flag(done)
+	Story3D.apply_on_set(blk, done)
+	noise = 0.0
 
 
 func _show_crate(on: bool) -> void:
@@ -3313,7 +3386,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 		return
 	if _race.is_empty() or _race != blk:
 		_race = blk
-		race_left = float(blk.get("time", 60.0))
+		race_left = float(blk.get("time", 60.0)) * (EASY_RACE_TIME if MinigameAssist.easy() else 1.0)
 		race_next = 0
 	if _story.busy:
 		return
@@ -3334,6 +3407,8 @@ func race_tick(delta: float, at: Vector2) -> void:
 			return
 	if race_left <= 0.0:
 		race_fails += 1
+		if race_fails >= OFFER_AFTER:
+			_offer = blk
 		GameState.set_flag(String(blk["begin"]), false)
 		_race = {}
 		_update_race_label(false)
@@ -3482,6 +3557,7 @@ func _process(delta: float) -> void:
 	_stream_timer += delta
 	if _stream_timer > 0.2:
 		_autosave_tick(_stream_timer)
+		district_music.tick(self, squares, streets, Vector2(_pip.position.x, _pip.position.z), _stream_timer)
 		_stream_timer = 0.0
 		_sync_story_light()
 		_update_stream()

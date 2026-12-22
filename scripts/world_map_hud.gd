@@ -10,10 +10,13 @@ const MINI_KEY := &"debug_minimap"
 ## Minimap zoom steps in pixels a metre: near, far, off (0).
 const ZOOMS: Array[float] = [2.6, 1.3, 0.0]
 const MINI := Vector2(300, 300)
+## The group the HUD joins, so the pause menu can find the map of the place Pip is in.
+const GROUP := &"world_map_hud"
 
 var data: WorldMapData
 var view: WorldMapView
 var banner: Label
+var guide: QuestGuide
 var _pip: Node3D
 var _zoom_i := 0
 var _prev := Vector2.INF
@@ -25,6 +28,7 @@ var _first := true
 
 func setup(pip: Node3D, layout: Dictionary) -> void:
 	_pip = pip
+	add_to_group(GROUP)
 	data = WorldMapData.from_layout(layout)
 	layer = 11
 	LookTrial.add_key(MAP_KEY, KEY_O)
@@ -51,6 +55,9 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	banner.size = Vector2(1000, 60)
 	banner.modulate.a = 0.0
 	add_child(banner)
+	guide = QuestGuide.new()
+	get_parent().add_child(guide)
+	guide.setup(get_parent() as Node3D, pip, data, self)
 	_apply_zoom()
 	_follow(true)
 
@@ -67,6 +74,7 @@ func _process(delta: float) -> void:
 			_announce("Map: %s" % String(data.district(found).get("name", "")), not _first)
 		_first = false
 		view.markers = data.quest_markers()
+		view.trail = guide.refresh(view.markers, 18.0 + (MINI.y + 10.0 if view.visible else 0.0))
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		banner.modulate.a = clampf(_banner_t / 0.6, 0.0, 1.0) if _banner_t < 0.6 else 1.0
@@ -86,6 +94,11 @@ func _follow(force: bool) -> void:
 		view.centre = p
 		view.pip_dir = _dir
 		view.queue_redraw()
+
+
+## The full map over whatever is up (the pause menu keeps the game paused beneath it).
+func open_full() -> WorldMapPanel:
+	return WorldMapPanel.open(get_tree(), data, _here(), _dir, view.trail)
 
 
 func _apply_zoom() -> void:
@@ -108,7 +121,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(MAP_KEY) or pad_start:
 		if WorldMapPanel.current == null and not get_tree().paused and not DialogueBox.is_open(get_tree()):
 			get_viewport().set_input_as_handled()
-			WorldMapPanel.open(get_tree(), data, _here(), _dir)
+			open_full()
 	elif event.is_action_pressed(MINI_KEY):
 		get_viewport().set_input_as_handled()
 		_zoom_i = (_zoom_i + 1) % ZOOMS.size()

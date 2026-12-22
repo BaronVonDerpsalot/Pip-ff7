@@ -2,7 +2,7 @@ extends Node
 ## The game critic's camera run (docs/recipes/game-critic.md). An autoload that only run.sh adds, in a throwaway copy
 ## of the game: it plays one leg of the gift (fakeout, Prologue, Wickwater) through the real input actions, saves small
 ## stills, and logs what happened with game-time stamps. It never changes the game.
-## Args after `--`: --leg=opening|marsh|overworld|wickwater|sights|presses, --out=<dir>, --noshots, --max=<game seconds>,
+## Args after `--`: --leg=opening|marsh|overworld|wickwater|sights|presses|reach, --out=<dir>, --noshots, --max=<game seconds>,
 ## --from=<chapter id> and --to=<chapter id> (wickwater leg).
 ## Runs under --fixed-fps 30, so game time is exact however slowly the pictures draw. Drawing is off between stills.
 
@@ -254,6 +254,7 @@ func _run() -> void:
 		"wickwater": await _wickwater()
 		"sights": await _sights()
 		"presses": await _presses()
+		"reach": await _reach()
 		_: _note("END", "no such leg: " + _leg)
 	_note("END", "leg finished")
 	_quit()
@@ -288,7 +289,7 @@ func _opening() -> void:
 					_note("LINE", line, true)
 			tap += STEP
 			_stick(Vector2.RIGHT)
-			var blowing: bool = s.get(&"_meter") != null and s.get(&"_meter").visible
+			var blowing: bool = s.get(&"_bar") != null and s.get(&"_bar").visible
 			if blowing and c.visible_ratio >= 1.0 and s.get(&"_hint").text != "":
 				Input.action_press("talk")
 			else:
@@ -351,6 +352,9 @@ func _marsh() -> void:
 			await get_tree().process_frame
 			if not is_instance_valid(s) or DialogueBox.is_open(get_tree()) or Cutscene.running or s.pip.talking:
 				_stick(Vector2.ZERO)
+				if is_instance_valid(s) and s.pip.rooted and not s.pip.farting:   # "Do the thing"
+					_note("FART", "the scene asks for it")
+					await press("fart")
 				if _t - shot_t > 2.0 and Cutscene.running:
 					shot_t = _t
 					await shot("scene")
@@ -367,7 +371,8 @@ func _marsh() -> void:
 				if guard != Vector2.INF and s.pip.position.distance_to(guard) < 170.0:
 					_stick(Vector2.ZERO)
 					_note("FART", "at the guard")
-					press("fart")
+					await press("fart")   # let go before a still holds the game, or it counts as a long charge
+					await wait(0.2)
 					await strip("fart", 5, 0.5)
 					await wait(2.0)
 					path.clear()
@@ -563,7 +568,8 @@ func _route(from: Vector2, to: Vector2) -> Array[Vector2]:
 
 
 ## Walks there at running pace with the stick, as a player who knows the way would. Stills every 10 s.
-func _walk_to(to: Vector2, reach: float, label: String) -> void:
+## `up_to` stops it as soon as Talk would reach that villager.
+func _walk_to(to: Vector2, reach: float, label: String, up_to := "") -> void:
 	var d := _town()
 	if not d.get(&"_run"):
 		await press("run_toggle")
@@ -577,7 +583,10 @@ func _walk_to(to: Vector2, reach: float, label: String) -> void:
 		var last := _at()
 		var final := wp == to
 		var tries := 0
+		var give_up := _t + 30.0 + _at().distance_to(wp) / 1.0
 		while _at().distance_to(wp) > (reach if final else 5.0):
+			if up_to != "" and d.call(&"_story_npc_near") == up_to:
+				break
 			while d.get(&"_story").busy or DialogueBox.is_open(get_tree()):
 				_stick(Vector2.ZERO)
 				await get_tree().process_frame
@@ -603,7 +612,7 @@ func _walk_to(to: Vector2, reach: float, label: String) -> void:
 				stuck = 0.7
 				side = -side
 				tries += 1
-			if tries > 3:
+			if tries > 3 or _t > give_up:
 				_note("STUCK", "%s: at %.0f,%.0f wanting %.0f,%.0f; moved on by hand" % [label, now.x, now.y, wp.x, wp.y])
 				await shot("stuck")
 				d.get(&"_pip").position = Vector3(wp.x, d.call(&"_ground_y", wp.x, wp.y), wp.y)
@@ -682,7 +691,7 @@ func _wickwater() -> void:
 			if d.npc_position(id) == Vector3.INF:
 				await wait(5.0)
 				continue
-			await _walk_to(at, 1.8, "up to " + id)
+			await _walk_to(at, 1.8, "up to " + id, id)
 			await wait(0.3)
 		if d.call(&"_story_npc_near") != id:
 			_note("STUCK", "couldn't get beside " + id + "; put there by hand")
@@ -759,3 +768,40 @@ func _presses() -> void:
 				fresh.append(_playing[k])
 		_note("ANSWER", "%s: sounds %s" % [act, fresh if not fresh.is_empty() else "none"])
 	await press("cancel")
+
+
+## Can Pip get within Talk of each villager and thing in the story? Floods the open ground out from the middle of their
+## square, with the game's own walking test. No pictures needed (`fast`).
+func _reach() -> void:
+	var d := await _enter_town()
+	const G := 0.4
+	for id: String in (d.call(&"_story_squares") as Dictionary):
+		var sq: Dictionary = (d.get(&"squares") as Dictionary)[d.call(&"_story_squares")[id]]
+		var c: Vector2 = sq["c"]
+		d.get(&"_pip").position = Vector3(c.x, d.call(&"_ground_y", c.x, c.y), c.y)
+		await _ready_here()
+		await wait(0.3)
+		var target: Vector3 = d.npc_position(id)
+		if target == Vector3.INF:
+			_note("REACH", "%s: NOT THERE" % id)
+			continue
+		var to := Vector2(target.x, target.z)
+		var from := c
+		for k in 400:   # the nearest open ground to the middle
+			var q := c + Vector2(0.25 * sqrt(k), 0).rotated(k * 2.4)
+			if d.call(&"_free", q):
+				from = q
+				break
+		var seen := {Vector2i.ZERO: true}
+		var queue: Array[Vector2i] = [Vector2i.ZERO]
+		var near := INF
+		var i := 0
+		while i < queue.size() and i < 30000:
+			var cell := queue[i]
+			i += 1
+			near = minf(near, (from + Vector2(cell) * G).distance_to(to))
+			for n: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if not seen.has(cell + n) and d.call(&"_free", from + Vector2(cell + n) * G):
+					seen[cell + n] = true
+					queue.append(cell + n)
+		_note("REACH", "%s: %s, nearest %.1f m (%d cells)" % [id, "ok" if near < Story3D.TALK_RANGE else "BLOCKED", near, seen.size()])

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bxjacqh5k5xpj"
+path="res://.godot/imported/neutral.ogg-ba8146812f86af68296bdca2370e5fe1.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/voice/sign painter/neutral.ogg"
+dest_files=["res://.godot/imported/neutral.ogg-ba8146812f86af68296bdca2370e5fe1.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

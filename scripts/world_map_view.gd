@@ -1,13 +1,26 @@
 class_name WorldMapView
 extends Control
 ## Draws a WorldMapData (THE-233): inked paper, districts tinted, roads and squares, gate signposts, doors and games,
-## quest markers and Pip. One class for the corner minimap (follows Pip, north up) and the full map (whole region or one
-## district). World x runs east and z south, so a world point maps straight to the screen with y down.
+## quest markers and Pip. One class for the round corner minimap (follows Pip, north up) and the full map (whole region or
+## one district). World x runs east and z south, so a world point maps straight to the screen with y down.
 
 const PAPER := Color("e8d9b4")
 const PAPER_DARK := Color("cdb98c")
 const INK := Color("4a3520")
 const GOLD := Color("f2b31c")
+## Cuts the minimap to a circle: every primitive's alpha fades out past the rim.
+const ROUND_SHADER := """
+shader_type canvas_item;
+uniform vec2 centre;
+uniform float radius;
+varying vec2 local;
+void vertex() {
+	local = VERTEX;
+}
+void fragment() {
+	COLOR.a *= 1.0 - smoothstep(radius - 1.0, radius + 0.5, distance(local, centre));
+}
+"""
 const TINTS := {
 	"LM": Color("e0a93c"), "OC": Color("4fa59a"), "RR": Color("7cae4e"),
 	"BG": Color("e0814a"), "CH": Color("8f6fc4"), "SB": Color("d8869e"),
@@ -24,12 +37,24 @@ var full := false
 var highlight := ""
 var show_all := false
 var markers: Array[Dictionary] = []
+## The way to the quest to do now (QuestGuide), in world metres: drawn as gold dots along the streets.
+var trail := PackedVector2Array()
 var _t := 0.0
 
 
 func _init() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	if full:
+		return
+	var shader := Shader.new()
+	shader.code = ROUND_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	material = mat
 
 
 func _process(delta: float) -> void:
@@ -48,6 +73,18 @@ func fit(rect: Rect2, pad := 1.12) -> void:
 	px_per_m = minf(size.x / (rect.size.x * pad), size.y / (rect.size.y * pad))
 
 
+## The minimap circle's radius.
+func _radius() -> float:
+	return minf(size.x, size.y) * 0.5
+
+
+## Whether a screen point is on the map's paper, `margin` pixels in from the edge.
+func _inside(p: Vector2, margin: float) -> bool:
+	if full:
+		return Rect2(Vector2.ZERO, size).grow(-margin).has_point(p)
+	return p.distance_to(size * 0.5) <= _radius() - margin
+
+
 func _seen(short: String) -> bool:
 	return show_all or data.is_seen(short)
 
@@ -56,6 +93,9 @@ func _draw() -> void:
 	if data == null or data.is_empty():
 		return
 	var font := get_theme_default_font()
+	if not full:
+		(material as ShaderMaterial).set_shader_parameter("centre", size * 0.5)
+		(material as ShaderMaterial).set_shader_parameter("radius", _radius())
 	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
 	_paper_grain()
 	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 16.0)
@@ -104,7 +144,8 @@ func _draw() -> void:
 	else:
 		var here := data.district_at(pip)
 		if here != "":
-			_text_centred(font, String(data.district(here).get("name", "")), Vector2(size.x * 0.5, 22.0), 22, INK)
+			# low in the circle, where it's wide enough for the longest name
+			_text_centred(font, String(data.district(here).get("name", "")), Vector2(size.x * 0.5, size.y - 40.0), 20, INK)
 	# Gates, places, quests, Pip.
 	for g: Dictionary in data.gates:
 		if _seen(String(g["district"])):
@@ -112,13 +153,59 @@ func _draw() -> void:
 	for p: Dictionary in data.places:
 		if _seen(String(p["district"])) or show_all:
 			_place_icon(to_screen(p["pos"]), String(p["kind"]))
+	_draw_trail()
 	for m: Dictionary in markers:
 		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
 	_pip_icon(to_screen(pip))
-	draw_rect(Rect2(Vector2.ZERO, size), PAPER_DARK, false, 6.0)
-	draw_rect(Rect2(Vector2.ZERO, size), INK, false, 2.0)
 	if full:
+		draw_rect(Rect2(Vector2.ZERO, size), PAPER_DARK, false, 6.0)
+		draw_rect(Rect2(Vector2.ZERO, size), INK, false, 2.0)
 		_legend(font)
+	else:
+		draw_arc(size * 0.5, _radius() - 4.0, 0.0, TAU, 96, PAPER_DARK, 6.0, true)
+		draw_arc(size * 0.5, _radius() - 1.5, 0.0, TAU, 96, INK, 2.5, true)
+
+
+## Gold dots along `trail`, creeping towards the goal; an arrow on the edge when the goal is off the map.
+func _draw_trail() -> void:
+	if trail.size() < 2:
+		return
+	var gap := 16.0
+	var along := fmod(_t * 10.0, gap)
+	for i in range(1, trail.size()):
+		var a := to_screen(trail[i - 1])
+		var b := to_screen(trail[i])
+		var length := a.distance_to(b)
+		while along < length:
+			var p := a.lerp(b, along / length)
+			if _inside(p, 10.0):
+				draw_circle(p, 4.2, INK)
+				draw_circle(p, 2.8, GOLD)
+			along += gap
+		along -= length
+	var goal := to_screen(trail[trail.size() - 1])
+	if _inside(goal, 10.0):
+		return
+	# where the trail leaves the map
+	for i in range(1, trail.size()):
+		var a := to_screen(trail[i - 1])
+		var b := to_screen(trail[i])
+		if _inside(a, 10.0) and not _inside(b, 10.0):
+			var lo := 0.0
+			var hi := 1.0
+			for _k in 12:
+				var mid := (lo + hi) * 0.5
+				if _inside(a.lerp(b, mid), 10.0):
+					lo = mid
+				else:
+					hi = mid
+			var tip := a.lerp(b, lo)
+			var d := (b - a).normalized()
+			var n := Vector2(-d.y, d.x)
+			var pts := PackedVector2Array([tip, tip - d * 20.0 + n * 12.0, tip - d * 20.0 - n * 12.0])
+			draw_colored_polygon(pts, GOLD)
+			draw_polyline(_closed(pts), INK, 2.0)
+			return
 
 
 func _near(a: Vector2, b: Vector2) -> bool:

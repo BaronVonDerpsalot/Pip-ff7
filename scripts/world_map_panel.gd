@@ -17,6 +17,7 @@ var data: WorldMapData
 var view: WorldMapView
 var _pip := Vector2.ZERO
 var _dir := Vector2(0, 1)
+var _trail := PackedVector2Array()   # the way to the quest to do now (QuestGuide)
 var _sel := 0
 var _zoomed := false
 var _list: VBoxContainer
@@ -25,13 +26,15 @@ var _was_paused := false
 var _ready_for_input := false
 
 
-static func open(tree: SceneTree, map: WorldMapData, pip_pos: Vector2, pip_dir: Vector2) -> WorldMapPanel:
+static func open(tree: SceneTree, map: WorldMapData, pip_pos: Vector2, pip_dir: Vector2,
+		trail := PackedVector2Array()) -> WorldMapPanel:
 	if current != null:
 		return current
 	var panel := WorldMapPanel.new()
 	panel.data = map
 	panel._pip = pip_pos
 	panel._dir = pip_dir
+	panel._trail = trail
 	current = panel
 	tree.root.add_child(panel)
 	return panel
@@ -70,6 +73,7 @@ func _ready() -> void:
 	view.pip = _pip
 	view.pip_dir = _dir
 	view.markers = data.quest_markers()
+	view.trail = _trail
 	holder.add_child(view)
 	var side := VBoxContainer.new()
 	side.custom_minimum_size = Vector2(560, 0)
@@ -94,6 +98,8 @@ func _ready() -> void:
 	hint.text = "Up / down: district   ·   Left / right: zoom   ·   Back: close   ·   Start: menu"
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color("9c917a"))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # unwrapped it pushed the card off the screen's right edge
+	hint.custom_minimum_size.x = 560
 	side.add_child(hint)
 	# start on the district Pip is in
 	var here := data.district_at(_pip)

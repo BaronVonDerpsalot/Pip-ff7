@@ -1,0 +1,50 @@
+{
+"kind": "phrases",
+"units": [
+{
+"s": 0.0,
+"e": 0.5096,
+"question": false
+},
+{
+"s": 0.8096,
+"e": 1.8752,
+"question": false
+},
+{
+"s": 2.1752,
+"e": 3.569,
+"question": false
+},
+{
+"s": 3.869,
+"e": 5.6513,
+"question": false
+},
+{
+"s": 5.9512,
+"e": 8.0589,
+"question": false
+},
+{
+"s": 8.3589,
+"e": 11.1456,
+"question": false
+},
+{
+"s": 11.4456,
+"e": 12.1556,
+"question": true
+},
+{
+"s": 12.4556,
+"e": 13.7104,
+"question": true
+},
+{
+"s": 14.0104,
+"e": 15.7739,
+"question": true
+}
+]
+}

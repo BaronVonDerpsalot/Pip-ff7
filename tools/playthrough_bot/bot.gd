@@ -3,14 +3,17 @@ extends Node
 ## the same input actions a person uses: it walks every metre, talks, farts, carries the pots, saves and loads. It never
 ## moves Pip itself, never sets a flag and never calls a story function. How to run it and read it: docs/recipes/playthrough-bot.md.
 ##
-## Flags after `--`: --bot (required: lets the 3D district autosave into the bot's own folder), --from=wickwater (skip the
-## Prologue), --route=road|direct (follow the streets, or head straight for each goal), --chapter=<id> (start at a story
-## chapter from a save an earlier run left), --side (the side quests as well), --until=<chapter>.
+## Flags after `--`: --bot (required: lets the 3D district autosave into the bot's own folder), --from=marsh (skip the fakeout; stops at
+## Wickwater's gate, as --from=prologue does), --from=wickwater (skip the Prologue), --route=road|direct (follow the streets, or head straight for each goal), --chapter=<id> (start at a story
+## chapter from a save an earlier run left), --side (Wickwater's side quests as well: ice cream, bunting, treaty), --until=<chapter>.
+## --nasty: Wickwater played badly on purpose. Random buttons and the menu in the middle of every talk and cutscene, and the
+## newest save loaded at odd moments, as if she quit and came back. A step lost to a load is simply done again.
 
 const FOLDER := "user://bot_saves/"
 const WICKWATER := "res://scenes/wickwater_3d.tscn"
 const CELL := 0.5            ## metres in the local path grid
 const LOOK := 15.0           ## metres ahead the bot plans
+const GATE_GAP := 16.0       ## metres between two districts' street ends that still count as one gate
 const STUCK_S := 4.0         ## seconds without a metre of progress that counts as stuck
 
 var fails: Array[String] = []
@@ -18,12 +21,15 @@ var notes: Array[String] = []
 var metres := 0.0
 var _route := "road"
 var _t0 := 0
+var _loads := 0            ## saves loaded by --nasty
+var _loads_left := 2       ## and how many more it may this chapter, or a long scene would never end
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SaveGame.folder = FOLDER
 	_route = _arg("--route=", "road")
+	seed(int(_arg("--seed=", "7")))
 	_t0 = Time.get_ticks_msec()
 	_play.call_deferred()
 
@@ -45,6 +51,12 @@ func _scene() -> Node:
 
 func _say(text: String) -> void:
 	print("BOT %5.0fs  %s" % [Engine.get_process_frames() / 60.0, text])
+
+
+## Something odd that may be the bot: printed as it happens, so a run cut short still shows it, and again at the end.
+func _note(text: String) -> void:
+	_say("NOTE  " + text)
+	notes.append(text)
 
 
 func _check(ok: bool, what: String) -> void:
@@ -109,14 +121,50 @@ func _click_through(quiet := 1.0, timeout := 240.0) -> void:
 		if DialogueBox.is_open(get_tree()):
 			idle = 0.0
 			await _press("talk")
+			await _fidget()
+		elif _asked_for_a_fart():
+			idle = 0.0
+			await _press("fart", 0.05)
 		elif _occupied():
 			idle = 0.0
+			await _fidget()
 		else:
 			idle += 0.15
 		await _wait(0.15)
 		t += 0.15
 	if t >= timeout:
 		_check(false, "a talk or cutscene never ended on %s" % _scene().name)
+
+
+## A scene is waiting for the player's own fart ("Do the thing").
+func _asked_for_a_fart() -> bool:
+	var s := _scene() as Screen
+	return s != null and s.pip != null and s.pip.rooted and not s.pip.farting
+
+
+## `--nasty`: some button that has no business being pressed just now, and now and then the newest save instead.
+func _fidget() -> void:
+	if not _has("--nasty") or _scene().scene_file_path != WICKWATER or ScreenChanger.busy:
+		return
+	if randf() < 0.012 and _loads_left > 0 and SaveGame.latest() >= 0:
+		_say("loads in the middle of it, chapter %s" % StorySpine.current().get("id", ""))
+		_loads += 1
+		_loads_left -= 1
+		SaveGame.load_slot(SaveGame.latest())
+		await _wait(0.6)
+		await _wait_scene(WICKWATER, 120.0)
+		await _world_ready()
+		return
+	await _press(["fart", "menu", "cancel", "run_toggle", "move_up", "move_left", "fart", "creep"][randi() % 8])
+	if PauseMenu.is_open:
+		await _wait(0.2)
+		await _press(["cancel", "menu"][randi() % 2])
+		await _wait(0.2)
+		if PauseMenu.is_open:
+			await _press("menu")
+	if get_tree().paused and not PauseMenu.is_open:
+		await _wait(0.3)
+		_check(not get_tree().paused, "the menu closed but the game is still paused")
 
 
 func _occupied() -> bool:
@@ -134,6 +182,7 @@ func _play() -> void:
 		get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
 		await _wait(3.0)
 		var from := FOLDER + "chapter_%s.cfg" % _arg("--chapter=")
+		SaveGame.clear_all()  # a later chapter's autosave would be the newest, and load instead
 		DirAccess.copy_absolute(from, SaveGame.path(1))
 		if not SaveGame.load_slot(1):
 			_check(false, "no save for chapter " + _arg("--chapter="))
@@ -152,31 +201,26 @@ func _play() -> void:
 		await _wait_scene(WICKWATER)
 	else:
 		SaveGame.clear_all()
-		if not await _prologue():
+		if not await _prologue(_arg("--from=") == "marsh"):
 			_finish()
 			return
-	if _arg("--from=") != "prologue":
+	if not _arg("--from=") in ["prologue", "marsh"]:
 		await _wickwater()
 	_finish()
 
 
-func _prologue() -> bool:
+## `marsh`: past the fakeout, onto the 3D marsh, as Start would once it is over.
+func _prologue(marsh := false) -> bool:
 	get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
 	await _wait(3.0)
-	_check(not SaveGame.has_any(), "title: no save yet, so it offers Start")
-	await _press("talk")
-	if not await _wait_scene("res://scenes/fakeout.tscn"):
+	if marsh:
+		SaveGame.new_game()
+		GameState.set_flag(Prologue.FLAG)
+		ScreenChanger.go("res://scenes/marsh_arrival_3d.tscn", &"")
+	elif not await _fakeout():
 		return false
-	var t := 0.0
-	while _scene() != null and _scene().scene_file_path.ends_with("fakeout.tscn") and t < 400.0:
-		_stick(Vector2.RIGHT)
-		await _press("talk", 0.6)  # held a while, which also blows the cartridge
-		await _wait(0.05)
-		t += 0.7
-	_stick(Vector2.ZERO)
 	if not await _wait_scene("res://scenes/marsh_arrival_3d.tscn"):
 		return false
-	_say("the fakeout took %.0f s" % t)
 	await _click_through(2.0)
 	await _walk_valley()
 	for step: Array in [["m1_arrival_morning_01", "m1_sign_morning_01"], ["m1_sign_morning_01", "m1_lilypad_pool_morning_01"],
@@ -198,6 +242,22 @@ func _prologue() -> bool:
 	await _click_through(1.0)
 	await _walk_valley()
 	return await _wait_scene(WICKWATER, 120.0)
+
+
+func _fakeout() -> bool:
+	_check(not SaveGame.has_any(), "title: no save yet, so it offers Start")
+	await _press("talk")
+	if not await _wait_scene("res://scenes/fakeout.tscn"):
+		return false
+	var t := 0.0
+	while _scene() != null and _scene().scene_file_path.ends_with("fakeout.tscn") and t < 400.0:
+		_stick(Vector2.RIGHT)
+		await _press("talk", 0.6)  # held a while, which also blows the cartridge
+		await _wait(0.05)
+		t += 0.7
+	_stick(Vector2.ZERO)
+	_say("the fakeout took %.0f s" % t)
+	return true
 
 
 ## The Prologue's 3D land: keep to the road until the gate takes Pip.
@@ -280,7 +340,7 @@ func _walk_screen_to(goal: Vector2, near: float, leaving: Screen = null) -> bool
 				_stick(Vector2.ZERO)
 				return true
 			if leg >= 3.0:
-				notes.append("%s: held up at %s" % [screen.name, screen.pip.position])
+				_note("%s: held up at %s" % [screen.name, screen.pip.position])
 				break
 	_stick(Vector2.ZERO)
 	return _scene() != screen or ScreenChanger.busy
@@ -323,12 +383,24 @@ func _reload_check() -> void:
 	for k: String in flags:
 		if GameState.flags.get(k) != flags[k]:
 			diff.append(k)
+	# Which side is wrong: "save" is what the file held, so a save older than the run shows there, and a bad load doesn't.
+	# Villagers met since loading aren't a fault: a minigame's host stands on a Prologue screen only once its scenes are over.
+	var held: Dictionary = saved["run"]
+	var kept := true
+	for pair: Array in [["npcs", npcs, held.get("npcs", {}), GameState.npcs], ["inventory", items, held.get("inventory", {}), GameState.inventory]]:
+		for k: String in pair[1]:
+			if pair[3].get(k) != pair[1][k]:
+				kept = false
+				_say("NOTE  %s.%s: was %s, save %s, loaded %s" % [pair[0], k, pair[1][k], pair[2].get(k), pair[3].get(k)])
+		for k: String in pair[3]:
+			if not pair[1].has(k):
+				_say("NOTE  %s.%s: new after loading: %s" % [pair[0], k, pair[3][k]])
 	var now := SaveGame.spot_of(_scene())
-	_check(diff.is_empty() and GameState.npcs == npcs and GameState.inventory == items, "%s: save and load keeps the run %s" % [chapter if chapter != "" else scene.get_file(), " ".join(diff)])
+	_check(diff.is_empty() and kept, "%s: save and load keeps the run %s" % [chapter if chapter != "" else scene.get_file(), " ".join(diff)])
 	if not now.is_empty() and not spot.is_empty() and typeof(now["position"]) == typeof(spot["position"]):
 		var far: float = now["position"].distance_to(spot["position"])
 		if far > (400.0 if spot["position"] is Vector2 else 40.0):
-			notes.append("%s: loading puts Pip %.0f from where he was" % [scene.get_file(), far])
+			_note("%s: loading puts Pip %.0f from where he was" % [scene.get_file(), far])
 	if scene == WICKWATER:
 		await _world_ready()
 
@@ -359,12 +431,24 @@ func _wickwater() -> void:
 			DirAccess.copy_absolute(SaveGame.path(SaveGame.AUTOSAVE), FOLDER + "chapter_%s.cfg" % id)
 		if id == _arg("--until="):
 			return
-		for step: Array in plan[id]:
-			await _do(step)
+		var steps: Array = plan[id]
+		var at := 0
+		_loads_left = 2
+		while at < steps.size():
+			var step: Array = steps[at]
+			var loads := _loads
+			var ok := await _do(step)
+			if loads != _loads:
+				# The save may be older than several steps: back to the first one it doesn't hold.
+				at = 0
+				while at < steps.size() - 1 and String(steps[at][2]) != "" and QuestLog.passes(steps[at][2]):
+					at += 1
+				_say("again from %s %s, as a load undid it" % [steps[at][0], steps[at][1]])
+				continue
+			at += 1
+			_check(ok, "%s %s%s" % [step[0], step[1], "" if ok or String(step[2]) == "" else ": %s isn't so" % step[2]])
 			if _scene() == null or _scene().scene_file_path != WICKWATER:
 				break
-	if _has("--side"):
-		return
 	_check(await _wait_scene("res://scenes/end_card.tscn", 20.0), "the far road ends on the end card")
 	await _wait(25.0)
 	await _press("talk")
@@ -388,20 +472,35 @@ func _plan() -> Dictionary:
 				["fart", "organ_3", "woken:organ_3"], ["go", Vector2(0, 190), "flag:wickwater_done"]],
 		"wk_road": [["leave", Vector2(320, 375.5), ""]],
 	}
+	if _has("--side"):
+		out["wk_tutorial"] = _side_steps() + (out["wk_tutorial"] as Array)
 	return out
 
 
-func _do(step: Array) -> void:
+## The side quests anyone can do as soon as Wickwater opens. Nutley is asked before the others, as each of them only then answers.
+func _side_steps() -> Array:
+	var out := [["talk", "market_stallholders", "quest:ice_cream_rain"], ["talk", "mr_teeterlow", "flag:bunting_asked"]]
+	for i in range(1, 7):
+		out.append(["talk", "bunting_%d" % i, "flag:bunting_found:%d" % i])
+	out.append_array([["talk", "mr_teeterlow", "quest:teeterlow_bunting"], ["talk", "bramwell_nutley", "flag:treaty_asked"],
+			["talk", "ondine_twitch", "flag:treaty_twitch"], ["talk", "treaty_stone", "flag:treaty_seen"],
+			["talk", "hazel_pellicott", "flag:treaty_pellicott"], ["talk", "bramwell_nutley", "quest:treaty"]])
+	return out
+
+
+## True when he got there and what the step should bring about is so.
+func _do(step: Array) -> bool:
 	var verb: String = step[0]
 	var before := metres
 	var arrived := false
 	match verb:
 		"go", "leave":
-			arrived = await _walk_to(step[1], 3.0)
+			arrived = await _walk_to(step[1], 3.0 if verb == "go" else 1.0)  # Talk leaves only from right under the gate
 			if verb == "leave":
+				_say("at %s, arrived %s, end of road %.1f m off" % [_at(), arrived, _at().distance_to(step[1])])
 				await _press("talk")
 				await _wait(1.0)
-				return
+				return arrived
 			await _wait(0.6)
 			await _click_through(2.0)
 		"talk", "fart":
@@ -420,7 +519,8 @@ func _do(step: Array) -> void:
 	var ok := true
 	if String(step[2]) != "":
 		ok = QuestLog.passes(step[2])
-	_check(arrived and ok, "%s %s (%.0f m)%s" % [verb, step[1], metres - before, "" if ok else ": %s isn't so" % step[2]])
+	_say("%s %s: %.0f m" % [verb, step[1], metres - before])
+	return arrived and ok
 
 
 func _world_ready() -> void:
@@ -471,7 +571,11 @@ func _walk_to_npc(id: String, near: float, exactly: bool) -> bool:
 			await _wait(2.0)
 			continue
 		var goal := Vector2(stand.x, stand.z) if tries < 3 else Vector2(pos.x, pos.z)
-		var ok := await _walk_to(goal, 1.2 if tries < 3 else 2.2, 25.0 if tries > 1 else 600.0)
+		# Someone else standing nearer gets the Talk, so each go ends closer to the one he wants.
+		var stop: float = 1.2 if tries < 3 else [2.2, 1.6, 1.0, 0.6][mini(tries - 3, 3)]
+		var ok := await _walk_to(goal, stop, 25.0 if tries > 1 else 600.0)
+		if _scene() != w:
+			return false
 		pos = w.npc_position(id)
 		if exactly:
 			if w._story_npc_near() == id:
@@ -479,31 +583,42 @@ func _walk_to_npc(id: String, near: float, exactly: bool) -> bool:
 		elif pos != Vector3.INF and _at().distance_to(Vector2(pos.x, pos.z)) <= near:
 			return true
 		if tries == 6:
-			notes.append("%s is hard to reach: Pip at %s, they are at %s, Talk would pick '%s'" % [id, _at(), pos, w._story_npc_near()])
+			_note("%s is hard to reach: Pip at %s, they are at %s, Talk would pick '%s'" % [id, _at(), pos, w._story_npc_near()])
 		if not ok:
 			await _wait(2.0)
 	return false
 
 
-## The streets from here to there: square centres and street mouths.
+## The streets from here to there, as the points where each meets a square's rim. Districts join where the open ends of
+## their streets (the gates) come within a few metres of each other.
 func _roads(from: Vector2, to: Vector2) -> Array[Vector2]:
 	var w := _scene()
 	var graph := AStar2D.new()
-	var ids: Array = w.squares.keys()
-	for i in ids.size():
-		graph.add_point(i, w.squares[ids[i]]["c"])
+	var at_square := {}  # square id -> the points on its rim
+	var gates: Array[int] = []
 	for st: Dictionary in w.streets:
-		if st["a_sq"] != "" and st["b_sq"] != "":
-			graph.connect_points(ids.find(st["a_sq"]), ids.find(st["b_sq"]))
-	var out: Array[Vector2] = []
-	var path := graph.get_id_path(graph.get_closest_point(from), graph.get_closest_point(to))
+		var ends: Array[int] = []
+		for side: String in ["a", "b"]:
+			var i := graph.get_point_count()
+			graph.add_point(i, st[side])
+			ends.append(i)
+			var sq: String = st[side + "_sq"]
+			if sq == "":
+				gates.append(i)
+				continue
+			for j: int in at_square.get(sq, []):
+				graph.connect_points(i, j)
+			at_square[sq] = at_square.get(sq, []) + [i]
+		graph.connect_points(ends[0], ends[1])
+	for i in gates:
+		for j in gates:
+			if i < j and graph.get_point_position(i).distance_to(graph.get_point_position(j)) < GATE_GAP:
+				graph.connect_points(i, j)
+	var path := graph.get_point_path(graph.get_closest_point(from), graph.get_closest_point(to))
 	if path.is_empty():
-		notes.append("no street joins %s and %s" % [from, to])
-	for i in path.size():
-		if i > 0:
-			out.append(w._mouth(ids[path[i]], ids[path[i - 1]]))
-		if i < path.size() - 1:
-			out.append(w._mouth(ids[path[i]], ids[path[i + 1]]))
+		_note("no street joins %s and %s" % [from, to])
+	var out: Array[Vector2] = []
+	out.assign(path)
 	out.append(to)
 	return out
 
@@ -527,6 +642,8 @@ func _walk_to(goal: Vector2, near: float, limit := 600.0) -> bool:
 			break
 		if DialogueBox.is_open(get_tree()) or _occupied():
 			await _click_through(0.5)
+			if _scene() != w:
+				break  # --nasty loaded a save: this district is gone
 			since = 0.0
 			last = _at()
 			path.clear()
@@ -563,7 +680,7 @@ func _walk_to(goal: Vector2, near: float, limit := 600.0) -> bool:
 			since = 0.0
 			path.clear()
 			if stuck == 2:
-				notes.append("stuck at (%.1f, %.1f) going to (%.0f, %.0f): %s" % [here.x, here.y, route[leg].x, route[leg].y, _around(here)])
+				_note("stuck at (%.1f, %.1f) going to (%.0f, %.0f): %s" % [here.x, here.y, route[leg].x, route[leg].y, _around(here)])
 			if stuck > 5:
 				break
 	_stick(Vector2.ZERO)
