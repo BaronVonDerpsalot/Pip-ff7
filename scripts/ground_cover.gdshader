@@ -3,12 +3,21 @@ shader_type spatial;
 // nothing pops, and thin out where they stand between the camera and Pip or right against the lens, so a flower never hides him.
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
+#include "res://scripts/grass_stir.gdshaderinc"
+
 uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_enable;
 uniform float cut = 0.0;            // see-through below this much alpha
 uniform float vertex_tint = 0.0;    // 1: the petals' colour is in the mesh
 uniform vec2 far_fade = vec2(18.0, 34.0);
 uniform vec3 pip_at = vec3(0.0, -1000.0, 0.0);   // the middle of Pip, in the world
 uniform float window_m = 1.0;       // how much round him stays clear, in metres
+
+void vertex() {
+	vec3 lean = stir_lean(MODEL_MATRIX[3].xz);
+	if (lean.xy != vec2(0.0)) {
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * stir_move(lean, mat3(MODEL_MATRIX) * VERTEX);
+	}
+}
 
 void fragment() {
 	vec4 c = texture(picture, UV);
