@@ -231,18 +231,19 @@ func _mat(kind: int, col: Color, col_b := Color.WHITE, pattern := 1.0, emit := 0
 	return m
 
 
-var _hull_mat: ShaderMaterial
+var _hull_mats := {}
+var _dress_mats := {}
 
 
+## One ink material per line width: Forward+ draws copies of a mesh in one call only when they share their material too (THE-314).
 func _hull(width := 0.045) -> ShaderMaterial:
-	if _hull_mat == null or width != 0.045:
+	var key := snappedf(width, 0.0005)
+	if not _hull_mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = HULL
-		m.set_shader_parameter("width", width)
-		if width == 0.045:
-			_hull_mat = m
-		return m
-	return _hull_mat
+		m.set_shader_parameter("width", key)
+		_hull_mats[key] = m
+	return _hull_mats[key]
 
 
 ## A twin of a mesh with its normals averaged over shared corners, so the inverted hull closes at box edges.
@@ -312,19 +313,31 @@ func _shape(mesh: Mesh, mat: Material, pos: Vector3, yaw := 0.0, parent: Node = 
 	return mi
 
 
+## Boxes and posts of one size are one mesh, so copies can be drawn in one call (THE-314). Never resize one after making it.
+var _box_meshes := {}
+var _post_meshes := {}
+
+
 func _box(size: Vector3, mat: Material, base: Vector3, yaw := 0.0, parent: Node = null, outline := true) -> MeshInstance3D:
-	var bm := BoxMesh.new()
-	bm.size = size
+	var bm := _box_meshes.get(size) as BoxMesh
+	if bm == null:
+		bm = BoxMesh.new()
+		bm.size = size
+		_box_meshes[size] = bm
 	return _shape(bm, mat, base + Vector3(0, size.y / 2.0, 0), yaw, parent, outline)
 
 
 func _cyl(d: float, h: float, mat: Material, base: Vector3, parent: Node = null, outline := true, segs := 16) -> MeshInstance3D:
-	var cm := CylinderMesh.new()
-	cm.top_radius = d / 2.0
-	cm.bottom_radius = d / 2.0
-	cm.height = h
-	cm.radial_segments = segs
-	cm.rings = 1
+	var key := Vector3(d, h, segs)
+	var cm := _post_meshes.get(key) as CylinderMesh
+	if cm == null:
+		cm = CylinderMesh.new()
+		cm.top_radius = d / 2.0
+		cm.bottom_radius = d / 2.0
+		cm.height = h
+		cm.radial_segments = segs
+		cm.rings = 1
+		_post_meshes[key] = cm
 	return _shape(cm, mat, base + Vector3(0, h / 2.0, 0), 0.0, parent, outline)
 
 
@@ -395,20 +408,26 @@ func _dress(node: Node, tint := Color.WHITE, hull_w := 0.045, emit := 0.0) -> vo
 		if mi.get_parent() is MeshInstance3D:
 			continue
 		for i in mi.mesh.get_surface_count():
-			var src := mi.mesh.surface_get_material(i)
-			var m := ShaderMaterial.new()
-			m.shader = TOON
-			m.set_shader_parameter("colour", tint)
-			m.set_shader_parameter("emit", emit)
-			if src is BaseMaterial3D:
-				var bm := src as BaseMaterial3D
-				if bm.albedo_texture != null:
-					m.set_shader_parameter("tex", bm.albedo_texture)
-					m.set_shader_parameter("use_tex", true)
-				else:
-					m.set_shader_parameter("colour", bm.albedo_color * tint)
-			mi.set_surface_override_material(i, m)
+			mi.set_surface_override_material(i, _dress_mat(mi.mesh.surface_get_material(i), tint, emit))
 		_add_hull(mi, hull_w)
+
+
+## One fill material per look, shared by every copy of a house or lantern (THE-314). To change one copy only, give it its own.
+func _dress_mat(src: Material, tint: Color, emit: float) -> ShaderMaterial:
+	var bm := src as BaseMaterial3D
+	var picture: Texture2D = bm.albedo_texture if bm != null else null
+	var colour := tint if bm == null or picture != null else bm.albedo_color * tint
+	var key := [picture, colour, emit]
+	if not _dress_mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = TOON
+		m.set_shader_parameter("colour", colour)
+		m.set_shader_parameter("emit", emit)
+		if picture != null:
+			m.set_shader_parameter("tex", picture)
+			m.set_shader_parameter("use_tex", true)
+		_dress_mats[key] = m
+	return _dress_mats[key]
 
 
 ## Loads a model, fits it to a width (its widest footprint side) or a height, stands it on the ground at pos.
@@ -824,11 +843,15 @@ func _model_extent(node: Node3D) -> Vector2:
 
 
 static var _under_mat: ShaderMaterial
+var _blob_quads := {}
 
 
 func _blob(pos: Vector3, radius: float) -> MeshInstance3D:
-	var qm := QuadMesh.new()
-	qm.size = Vector2(radius * 2.0, radius * 2.0)
+	var qm := _blob_quads.get(radius) as QuadMesh
+	if qm == null:
+		qm = QuadMesh.new()
+		qm.size = Vector2(radius * 2.0, radius * 2.0)
+		_blob_quads[radius] = qm
 	if _under_mat == null:   # one for them all: made per blob, every villager had a shader of their own to compile
 		_under_mat = ShaderMaterial.new()
 		_under_mat.shader = Shader.new()

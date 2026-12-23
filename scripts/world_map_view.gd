@@ -43,6 +43,15 @@ var _papers: Array[ShaderMaterial] = []
 var _trees: Array[Dictionary] = []
 var _trim: Control
 var _plate: ColorRect
+## The minimap's streets, squares, trees and doors: inked once for a wide patch round Pip and then only slid along under him.
+## Drawing them again every frame was the dearest script in the town, about 3 ms (THE-314).
+var _land: Node2D   # not a Control: those snap to whole pixels, and the streets would jitter
+var _land_mat: ShaderMaterial
+var _land_at := Vector2.INF   # the world point in the middle of the inked patch
+var _land_key := []
+var _trim_key := []
+## How many pixels past the minimap's edge the patch reaches: Pip walks that far before it is inked again.
+const LAND_SPARE := 90.0
 
 
 func _init() -> void:
@@ -68,10 +77,17 @@ func _ready() -> void:
 	wear.material = _paper(2)
 	var trim := Control.new()
 	trim.draw.connect(_draw_trim.bind(trim))
+	_land = Node2D.new()
+	_land_mat = _paper(1)
+	_land.material = _land_mat
+	_land.show_behind_parent = true
+	_land.draw.connect(_draw_land)
 	for c: Control in [sheet, wear, trim]:
 		c.set_anchors_preset(Control.PRESET_FULL_RECT)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
+	add_child(_land)
+	move_child(_land, sheet.get_index() + 1)
 	add_child(_plate)
 	move_child(trim, -1)
 	_trim = trim
@@ -119,25 +135,25 @@ func _plant() -> void:
 		y += gap
 
 
-func _draw_country() -> void:
+func _draw_country(on: CanvasItem, spare: float) -> void:
 	for lk: Dictionary in lakes:
 		var c := to_screen(lk["c"])
 		var r := float(lk["r"]) * px_per_m
-		if c.distance_to(size * 0.5) > r + size.x * 0.75:
+		if c.distance_to(size * 0.5) > r + size.x * 0.75 + spare:
 			continue
-		draw_circle(c, r, Color("8fb9b4"))
-		draw_arc(c, r, 0.0, TAU, 64, INK, 2.0, true)
+		on.draw_circle(c, r, Color("8fb9b4"))
+		on.draw_arc(c, r, 0.0, TAU, 64, INK, 2.0, true)
 		for k in range(1, 4):   # rings of water inside the shore, as old maps have
-			draw_arc(c, r - 5.0 * k, 0.0, TAU, 64, Color(INK, 0.30 - 0.07 * k), 1.0, true)
+			on.draw_arc(c, r - 5.0 * k, 0.0, TAU, 64, Color(INK, 0.30 - 0.07 * k), 1.0, true)
 	var step := clampf(px_per_m / 2.6, 0.75 if full else 0.6, 1.0)
 	for t: Dictionary in _trees:
 		var p := to_screen(t["at"])
-		if not _inside(p, 20.0 if full else -10.0):
+		if not _inside(p, 20.0 if full else -10.0 - spare):
 			continue
 		var s := 6.0 * float(t["s"]) * step
-		draw_line(p, p + Vector2(0, s * 0.8), Color(INK, 0.5), 1.4)
-		draw_circle(p + Vector2(0, -s * 0.35), s * 0.8, Color("a9ad6c"))
-		draw_arc(p + Vector2(0, -s * 0.35), s * 0.8, 0.0, TAU, 12, Color(INK, 0.5), 1.2, true)
+		on.draw_line(p, p + Vector2(0, s * 0.8), Color(INK, 0.5), 1.4)
+		on.draw_circle(p + Vector2(0, -s * 0.35), s * 0.8, Color("a9ad6c"))
+		on.draw_arc(p + Vector2(0, -s * 0.35), s * 0.8, 0.0, TAU, 12, Color(INK, 0.5), 1.2, true)
 
 
 ## What is on the wood and not printed on the map: the nails, the district's name on a board hung under the lid, a sprig and
@@ -223,9 +239,52 @@ func _draw() -> void:
 	if data == null or data.is_empty():
 		return
 	var font := get_theme_default_font()
-	_draw_country()
+	if _land == null or turn != 0.0:   # a turning map keeps its trees upright, so it is inked afresh
+		if _land != null:
+			_land.visible = false
+		_draw_ink(self, 0.0)
+	else:
+		_slide_land()
 	if _trim != null:
-		_trim.queue_redraw()
+		var key := [data.district_at(pip), turn, size]
+		if key != _trim_key:
+			_trim_key = key
+			_trim.queue_redraw()
+	_draw_trail()
+	for m: Dictionary in markers:
+		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
+	_pip_icon(to_screen(pip))
+	if full:
+		_compass(self, Vector2(size.x - 92.0, 96.0), 2.4)
+		_legend(font)
+
+
+## Moves the inked patch so it lies where the map does now, and has it inked again when Pip nears its end or the map changes.
+func _slide_land() -> void:
+	_land.visible = true
+	var key := [px_per_m, size, highlight, show_all, data.seen_count()]
+	if key != _land_key or _land_at.distance_to(centre) * px_per_m > LAND_SPARE - 10.0:
+		_land_key = key
+		_land_at = centre
+		_land.queue_redraw()
+	_land.position = (_land_at - centre) * px_per_m
+	_land_mat.set_shader_parameter(&"shift", _land.position)
+
+
+func _draw_land() -> void:
+	if data == null or data.is_empty() or turn != 0.0:
+		return
+	var now := centre
+	centre = _land_at
+	_draw_ink(_land, LAND_SPARE)
+	centre = now
+
+
+## The map itself, all that stays put: country, roads, squares, names, gates, doors and games. `spare` is how many pixels past
+## the view's edge to go on.
+func _draw_ink(on: CanvasItem, spare: float) -> void:
+	var font := get_theme_default_font()
+	_draw_country(on, spare)
 	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 16.0)
 	# Roads, then squares: the unseen ones first, as faint ink.
 	for pass_seen in [false, true]:
@@ -235,32 +294,32 @@ func _draw() -> void:
 					continue
 				var a := to_screen(st["a"])
 				var b := to_screen(st["b"])
-				if not _near(a, b):
+				if not _near(a, b, spare):
 					continue
 				if ink:
-					draw_line(a, b, INK if pass_seen else Color(INK, 0.18), road_w + 3.0)
+					on.draw_line(a, b, INK if pass_seen else Color(INK, 0.18), road_w + 3.0)
 					if pass_seen and st.get("bend", false):
-						draw_circle(b, road_w * 0.5 + 1.5, INK)
+						on.draw_circle(b, road_w * 0.5 + 1.5, INK)
 				elif pass_seen:
-					draw_line(a, b, Color("f3e8c8"), road_w)
+					on.draw_line(a, b, Color("f3e8c8"), road_w)
 					if st.get("bend", false):
-						draw_circle(b, road_w * 0.5, Color("f3e8c8"))
+						on.draw_circle(b, road_w * 0.5, Color("f3e8c8"))
 		for sq: Dictionary in data.squares:
 			if _seen(String(sq["district"])) != pass_seen:
 				continue
 			var c := to_screen(sq["c"])
 			var r := float(sq["r"]) * px_per_m
-			if c.x + r < 0.0 or c.y + r < 0.0 or c.x - r > size.x or c.y - r > size.y:
+			if not Rect2(Vector2.ZERO, size).grow(r + spare).has_point(c):
 				continue
 			var tint := _tint(String(sq["district"]), pass_seen)
 			if pass_seen:
-				draw_circle(c, r, Color(tint, 0.55))
-				draw_arc(c, r, 0.0, TAU, 40, INK, 2.5, true)
+				on.draw_circle(c, r, Color(tint, 0.55))
+				on.draw_arc(c, r, 0.0, TAU, 40, INK, 2.5, true)
 				if String(sq["district"]) == highlight:
-					draw_arc(c, r + 4.0, 0.0, TAU, 40, GOLD, 4.0, true)
+					on.draw_arc(c, r + 4.0, 0.0, TAU, 40, GOLD, 4.0, true)
 			else:
-				draw_circle(c, r, Color(INK, 0.06))
-				draw_arc(c, r, 0.0, TAU, 40, Color(INK, 0.22), 1.5, true)
+				on.draw_circle(c, r, Color(INK, 0.06))
+				on.draw_arc(c, r, 0.0, TAU, 40, Color(INK, 0.22), 1.5, true)
 	# Names.
 	if full:
 		for d: Dictionary in data.districts:
@@ -270,25 +329,18 @@ func _draw() -> void:
 			var north: bool = rect.get_center().y < data.bounds.get_center().y
 			var at := to_screen(Vector2(rect.get_center().x, rect.position.y if north else rect.end.y)) + Vector2(0, -22.0 if north else 22.0)
 			var text := String(d["name"]) if seen else "?"
-			_text_centred(NAME_FONT, text, at, 38 if seen else 32, INK if seen else Color(INK, 0.4))
+			_text_centred(on, NAME_FONT, text, at, 38 if seen else 32, INK if seen else Color(INK, 0.4))
 		if px_per_m >= 1.5:
 			for sq: Dictionary in data.squares:
 				if _seen(String(sq["district"])):
-					_text_centred(font, String(sq["name"]), to_screen(sq["c"]), 17, Color(INK, 0.85))
+					_text_centred(on, font, String(sq["name"]), to_screen(sq["c"]), 17, Color(INK, 0.85))
 	# Gates, places, quests, Pip.
 	for g: Dictionary in data.gates:
 		if _seen(String(g["district"])):
-			_gate_icon(to_screen(g["pos"]), bool(g["exit"]))
+			_gate_icon(on, to_screen(g["pos"]), bool(g["exit"]))
 	for p: Dictionary in data.places:
 		if _seen(String(p["district"])) or show_all:
-			_place_icon(to_screen(p["pos"]), String(p["kind"]))
-	_draw_trail()
-	for m: Dictionary in markers:
-		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
-	_pip_icon(to_screen(pip))
-	if full:
-		_compass(self, Vector2(size.x - 92.0, 96.0), 2.4)
-		_legend(font)
+			_place_icon(on, to_screen(p["pos"]), String(p["kind"]))
 
 
 ## Gold dots along `trail`, creeping towards the goal; an arrow on the edge when the goal is off the map.
@@ -333,8 +385,8 @@ func _draw_trail() -> void:
 			return
 
 
-func _near(a: Vector2, b: Vector2) -> bool:
-	var box := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (a - b).abs()).grow(24.0)
+func _near(a: Vector2, b: Vector2, spare: float) -> bool:
+	var box := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (a - b).abs()).grow(24.0 + spare)
 	return box.intersects(Rect2(Vector2.ZERO, size))
 
 
@@ -342,32 +394,32 @@ func _tint(short: String, seen: bool) -> Color:
 	return TINTS.get(short, Color("a0a0a0")) if seen else Color(INK, 0.1)
 
 
-func _text_centred(font: Font, text: String, at: Vector2, font_size: int, col: Color) -> void:
+func _text_centred(on: CanvasItem, font: Font, text: String, at: Vector2, font_size: int, col: Color) -> void:
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var pos := at + Vector2(-w * 0.5, font_size * 0.35)
-	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(PAPER, 0.9))
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
+	on.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(PAPER, 0.9))
+	on.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
 
 
-func _gate_icon(p: Vector2, is_exit: bool) -> void:
+func _gate_icon(on: CanvasItem, p: Vector2, is_exit: bool) -> void:
 	var s := 7.0 if full else 6.0
 	var pts := PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)])
-	draw_colored_polygon(pts, Color("b8322a") if not is_exit else Color("7a2a8a"))
+	on.draw_colored_polygon(pts, Color("b8322a") if not is_exit else Color("7a2a8a"))
 	pts.append(pts[0])
-	draw_polyline(pts, INK, 1.5)
+	on.draw_polyline(pts, INK, 1.5)
 
 
-func _place_icon(p: Vector2, kind: String) -> void:
+func _place_icon(on: CanvasItem, p: Vector2, kind: String) -> void:
 	match kind:
 		"door":
-			draw_circle(p, 4.5 if full else 3.5, Color("7a4fc0"))
-			draw_arc(p, 4.5 if full else 3.5, 0.0, TAU, 12, INK, 1.2)
+			on.draw_circle(p, 4.5 if full else 3.5, Color("7a4fc0"))
+			on.draw_arc(p, 4.5 if full else 3.5, 0.0, TAU, 12, INK, 1.2)
 		"game":
 			var s := 6.0 if full else 5.0
-			draw_colored_polygon(_star(p, s, s * 0.45, 5), Color("f08a1c"))
-			draw_polyline(_closed(_star(p, s, s * 0.45, 5)), INK, 1.2)
+			on.draw_colored_polygon(_star(p, s, s * 0.45, 5), Color("f08a1c"))
+			on.draw_polyline(_closed(_star(p, s, s * 0.45, 5)), INK, 1.2)
 		_:
-			draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color("8a6a44"))
+			on.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color("8a6a44"))
 
 
 func _quest_icon(font: Font, p: Vector2, kind: String) -> void:
@@ -377,7 +429,7 @@ func _quest_icon(font: Font, p: Vector2, kind: String) -> void:
 			var r := (15.0 if full else 11.0) * pulse
 			draw_circle(p, r, GOLD)
 			draw_arc(p, r, 0.0, TAU, 24, INK, 2.0, true)
-			_text_centred(font, "!", p, int(r * 1.5), INK)
+			_text_centred(self, font, "!", p, int(r * 1.5), INK)
 		"item":
 			var s := (11.0 if full else 8.5) * pulse
 			draw_colored_polygon(_star(p, s, s * 0.4, 4), Color("fff0a0"))
@@ -421,9 +473,9 @@ func _legend(font: Font) -> void:
 		var p := Vector2(x, y)
 		match String(it[0]):
 			"gate":
-				_gate_icon(p, false)
+				_gate_icon(self, p, false)
 			"door", "game":
-				_place_icon(p, String(it[0]))
+				_place_icon(self, p, String(it[0]))
 			_:
 				_quest_icon(font, p, String(it[0]))
 		var w := font.get_string_size(String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
