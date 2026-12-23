@@ -12,6 +12,8 @@
 #   music: <conversation> | <words in a line> | <mood>   the band's music from that line on, any number;
 #   then: <conversation> | <check> [+ <check>] | <conversation> [file]   the talk goes on with these lines if the checks pass
 #                    (who needs Pip next: the giver says it, not Firefly), any number, first match wins
+#   scene: <conversation> | <cutscene>   that talk plays as a directed scene from lines/cutscenes.txt, the first time only: for a
+#                    named character handing Pip a real quest, not for errands or chatter (docs/recipes/cinematics-3d.md)
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
 #                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles (the pickup and reward mechanic, quests.md)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
@@ -69,6 +71,7 @@ needs: market_stallholders
 == npc mistle
 square: Lantern Market, Dumpling Quarter
 name: Mistle
+scene: wk_mistle_visitors | ask_mistle
 # Not a towel (THE-222): two lines because either way of having met her will do. First, so the visitors quest can't hide them.
 case: flag:flannel_asked + !flag:flannel_given + flag:mistle_met | lm_cloth_flannel_mistle res://lines/lantern_market.txt | flannel_given
 case: flag:flannel_asked + !flag:flannel_given + flag:visitors_asked | lm_cloth_flannel_mistle res://lines/lantern_market.txt | flannel_given
@@ -157,6 +160,7 @@ talk: wk_pond_wall res://lines/wickwater.txt
 == npc fennick_glissade
 square: Bandstand Green, Bandstand
 name: Fennick Glissade, bandleader
+scene: wk_fennick_hello | ask_fennick
 case: !ch:wk_festival_prep | wk_fennick_not_now res://lines/wickwater.txt
 case: flag:wickwater_done | wk_fennick_finale res://lines/wickwater.txt
 case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
@@ -180,6 +184,7 @@ talk: wk_band_rail res://lines/wickwater.txt
 == npc bramwell_nutley
 square: Committee Hall, Hall Steps
 name: Chairsquirrel Nutley
+scene: wk_nutley_treaty | ask_nutley
 case: flag:treaty_told | wk_nutley_after res://lines/wickwater.txt
 case: flag:treaty_seen + flag:treaty_pellicott + flag:treaty_twitch | wk_nutley_told res://lines/wickwater.txt | treaty_told
 case: flag:treaty_asked + flag:treaty_seen | wk_nutley_not_yet res://lines/wickwater.txt
@@ -199,6 +204,7 @@ talk: wk_twitch_hello res://lines/wickwater.txt
 == npc hazel_pellicott
 square: Committee Hall, Festival Kitchen
 name: Treasurer Pellicott
+scene: wk_pellicott_tiptoe | ask_pellicott
 case: flag:tiptoe_paid | wk_pellicott_tiptoe_after res://lines/wickwater.txt
 case: flag:tiptoe_given + flag:tiptoe_done | wk_pellicott_tiptoe_reward res://lines/wickwater.txt | tiptoe_paid
 case: flag:tiptoe_given | wk_pellicott_tiptoe_waiting res://lines/wickwater.txt
@@ -222,6 +228,7 @@ talk: wk_treaty_stone res://lines/wickwater.txt
 == npc mr_teeterlow
 square: Committee Hall, Hall Square
 name: Mr Teeterlow
+scene: wk_teeterlow_hello | ask_teeterlow
 case: !ch:wk_tutorial | wk_teeterlow_not_now res://lines/wickwater.txt
 case: flag:bunting_returned | wk_teeterlow_after res://lines/wickwater.txt
 case: flag:bunting_asked + flag:bunting_found:6 | wk_teeterlow_reward res://lines/wickwater.txt | bunting_returned
@@ -235,6 +242,7 @@ lays: wk_teeterlow_reward | bunting bunting bunting bunting bunting bunting
 == npc her_moistness_bulratha
 square: Reed Row, Bulratha's Lily House
 name: Her Moistness Bulratha
+scene: wk_bulratha_hello | ask_bulratha
 case: !ch:wk_tutorial | wk_bulratha_not_now res://lines/wickwater.txt
 case: flag:tadpoles_returned | wk_bulratha_after res://lines/wickwater.txt
 case: flag:tadpoles_asked + flag:tadpoles_found:3 | wk_bulratha_reward res://lines/wickwater.txt | tadpoles_returned

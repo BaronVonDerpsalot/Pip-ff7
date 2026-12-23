@@ -78,6 +78,18 @@ func text_at(index: int) -> String:
 	return String(_lines[index].get("text", "")) if index >= 0 and index < _lines.size() else ""
 
 
+## The number of the line up now, and of the first line with `words` in it (-1 for none).
+func at_line() -> int:
+	return _at
+
+
+func line_with(words: String) -> int:
+	for i in _lines.size():
+		if text_at(i).contains(words):
+			return i
+	return -1
+
+
 ## Whether anybody by this name has a line in the conversation this box is showing.
 func has_speaker(speaker: String) -> bool:
 	return _lines.any(func(l: Dictionary) -> bool: return String(l.get("speaker", "")) == speaker)

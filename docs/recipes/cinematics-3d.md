@@ -10,6 +10,16 @@ For a cutscene in a 3D district that has to land: the festival lights, the visit
 5. **Hand it back**: set the flags, `bars off 0.8 &`, `camera follow 1.8`. `Cinema3D.end()` clears the cast, the lamps, the spot and the parade whatever happens; `keep <ids>` leaves people standing until Pip is 45 m away from them.
 6. **Look at it** (below), then run `--story` and `--chain`.
 
+## A quest giver's opening (THE-292)
+A named character handing Pip a real quest gets a directed scene the first time. Not errands, not chatter: if everybody gets one, nobody has.
+1. Put `scene: <conversation> | ask_<who>` on their block in `lines/story_3d.txt`. The words stay in their lines file.
+2. Write `== ask_<who>` in `lines/cutscenes.txt`: `bars on`, `place Pip <who>+x,z` (a fixed mark, so every shot can be planned), `aside 3`, the first shot, then `say <conversation> <file> &` and a `cue <a few words of the line>` before each cut. `light back` gives the light back.
+3. The quest's flag, items and pebbles are set by the talk as ever, played or skipped. Cancel or Menu skips it. It plays once (`cutscene:ask_<who>`).
+4. Look at every line, in about half a minute: the wickwater scene with `--resolution 960x540 --fixed-fps 10 ... -- --openings --npc=<id> --shot=/tmp/o`. Without `--npc` it checks them all.
+
+What worked: the dialogue box covers the bottom quarter, so `up=0.5` for somebody Pip's size, `up=0.9` for Bulratha. Close on a speaker at 2 to 3 m, about 35 degrees off the line between them and Pip. One idea a scene: the heron's camera does the looking up for him, the light goes for Fennick's moth and for the word Organ.
+A rewritten line needs its `cue` looked at; `tests/test_cutscene.gd` names it.
+
 ## Looking at it without a graphics card
 Stills, about a minute and a half with loading, two scenes at once on four cores:
 ```
@@ -39,3 +49,4 @@ While a scene or the race has the music, `DistrictMusic.held` is true. `drop_mus
 - (2026-12-22) A player needs `plays=fiddle|pipe|drum act=idle_2` on `cast` (`KitBand` moves the hands to the beat). `idle` swings the whole body round to look behind, which turns a musician's back to the camera; `idle_2` stands 25 degrees off to one side, so add 25 to the yaw. New instrument: a model in `tools/instruments/make_instruments.py`, a hold in `KitFit.HOLDS`, the hands in `KitBand._move`.
 - (2026-12-22) Under a fade, `ready` before `lamps` or `dance`: it waits (8 s at most) for the streets round Pip. A new step also goes in the verb list in `scripts/cutscene.gd`, or it is skipped with only a warning.
 - (2026-12-22) A lantern is a speck from 20 m. What reads as "they came on one by one" is the halo (`_catch`) and a shot along a row of lamps, not a wide one from above.
+- (2026-12-23) Point a cutaway only at something you have looked at: the Treaty Stone is still a plain orange block, the second drummer has swirl eyes from the start, and the Nutkeep Tree is 160 m from the heron, so it isn't built while he talks.

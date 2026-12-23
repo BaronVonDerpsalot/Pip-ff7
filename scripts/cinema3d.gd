@@ -45,6 +45,7 @@ var _bars: Array[ColorRect] = []
 var _bar_layer: CanvasLayer
 var _hidden: Array[Node] = []
 var _light_t := -1.0
+var _light_was := ""   # the light the scene found, for `light back`
 var _light_len := 1.0
 var _light_from := {}
 var _light_to := {}
@@ -64,6 +65,10 @@ var _dance_k := 0.0
 var _dance_on := false
 var _dance_look := Vector3.INF
 var _stomper: Dictionary = {}
+var _acting: Array[Node3D] = []
+var _aside: Array[Node3D] = []   # passers-by left out of the picture while a scene is on (`aside`)
+var _aside_shot: Array[Node3D] = []   # and those only in the way of the shot that is up
+var _parting := false
 var _floaters: Array[Dictionary] = []    # sky lanterns: {"mm", "seeds", "t", "at"}
 var _drink: Dictionary = {}
 var _glows := {}              # cast id -> halo material
@@ -156,6 +161,11 @@ func run(verb: String, args: PackedStringArray) -> void:
 			_march_step(plain)
 		"dance":
 			_dance_step(plain)
+		"aside":
+			_parting = true
+			_aside = _passers_by(_point("Pip") + Vector3(0.6, 0, 0), _point("Pip") - Vector3(0.6, 0, 0), _num(plain, 0, 3.0))
+		"act":
+			await _act(plain)
 		"stomp":
 			await _stomp(plain, opt)
 		"murk":
@@ -209,6 +219,7 @@ func end() -> void:
 	_drop_dancers()
 	_end_lamps()
 	_light_t = -1.0
+	_light_was = ""
 	_march_clear()
 	for id: String in _cast.keys():
 		if not _keep.has(id):
@@ -222,6 +233,14 @@ func end() -> void:
 		_spot = null
 	_end_night()
 	_end_dream()
+	_parting = false
+	for node: Node3D in _aside + _aside_shot:
+		if is_instance_valid(node):
+			_see(node, true)
+	_aside.clear()
+	_aside_shot.clear()
+	for node: Node3D in _acting.duplicate():
+		_stop_acting(node)
 	if on:
 		_bars_to(false, 0.6)
 
@@ -259,6 +278,9 @@ func _hide_signs() -> void:
 		_hide(host.get(n) as Node)
 	for l: Label3D in host.find_children("*", "Label3D", true, false):
 		_hide(l)
+	for sp: Dictionary in host.get("_active_spots"):   # the rings on the ground round the minigame hosts
+		if is_instance_valid(sp.get("ring")):
+			_hide(sp["ring"])
 
 
 func _hide(n: Node) -> void:
@@ -272,6 +294,16 @@ func _show_signs() -> void:
 		if is_instance_valid(n):
 			n.set("visible", true)
 	_hidden.clear()
+
+
+## A button hint in the corner of the top bar.
+func add_hint(hint: Control) -> void:
+	hint.anchor_left = 1.0
+	hint.anchor_right = 1.0
+	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hint.offset_right = -36.0
+	hint.offset_top = 26.0
+	_bar_layer.add_child(hint)
 
 
 # --- Camera ---------------------------------------------------------------------------------------------------
@@ -288,6 +320,8 @@ func _shot(args: PackedStringArray, opt: Dictionary) -> void:
 			"pitch": deg_to_rad(float(args[3])), "fov": float(opt.get("fov", "46"))}
 	var secs := _num(args, 4, 0.0)
 	var from := _view_now()
+	if _parting:
+		_part(goal, secs > 0.0)
 	if _cam_tw != null:
 		_cam_tw.kill()
 		_cam_tw = null
@@ -310,6 +344,40 @@ func _shot(args: PackedStringArray, opt: Dictionary) -> void:
 				"yaw": lerpf(from["yaw"], goal["yaw"], t), "pitch": lerpf(from["pitch"], goal["pitch"], t),
 				"fov": lerpf(from["fov"], goal["fov"], t)}), 0.0, 1.0, secs)
 	await _cam_tw.finished
+
+
+## aside [metres]: passers-by that near Pip are left out of the picture until the scene is over, and so is anyone who would
+## stand between the camera and what a shot looks at. Story people stay, and so
+## does whoever the shot is of.
+func _part(goal: Dictionary, moving: bool) -> void:
+	var yaw: float = goal["yaw"]
+	var focus: Vector3 = goal["focus"]
+	var cam := focus + Vector3(sin(yaw), 0.0, cos(yaw)) * float(goal["dist"]) * cos(float(goal["pitch"]))
+	var out := _passers_by(cam, focus, 1.3)
+	if moving:   # a move starts from the shot before it, so whoever was out of that stays out
+		out.append_array(_aside_shot)
+	for node in _aside_shot:
+		if is_instance_valid(node) and not out.has(node) and not _aside.has(node):
+			_see(node, true)
+	_aside_shot = out
+
+
+func _passers_by(a: Vector3, b: Vector3, reach: float) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for n: Dictionary in host.get("_active_npcs"):
+		var at := Vector2(n["pos"].x, n["pos"].z)
+		if n.get("story", "") != "" or at.distance_to(Vector2(b.x, b.z)) < 0.5 or at.distance_to(Geometry2D.get_closest_point_to_segment(at, Vector2(a.x, a.z), Vector2(b.x, b.z))) > reach:
+			continue
+		var body := _body_of(n)
+		if body != null and body.visible:
+			out.append(body)
+	return out
+
+
+func _see(body: Node3D, seen: bool) -> void:
+	body.visible = seen
+	if body.has_meta("blob") and is_instance_valid(body.get_meta("blob")):
+		(body.get_meta("blob") as Node3D).visible = seen
 
 
 ## The camera as a shot, wherever the game or another step left it.
@@ -336,13 +404,21 @@ func _aim(v: Dictionary) -> void:
 
 # --- Light ----------------------------------------------------------------------------------------------------
 
-## light <name> [seconds]: the sky, sun and lamps go over to another time of day, at once or over some seconds.
+## light <name> [seconds]: the sky, sun and lamps go over to another time of day, at once or over some seconds. `light back` is
+## the light the scene found.
 func _light(args: PackedStringArray) -> void:
 	if args.is_empty():
 		return
 	var secs := _num(args, 1, 0.0)
 	_light_from = _light_now()
-	host.call("_apply_light", args[0])
+	if args[0] != "back" and _light_was == "":
+		_light_was = host.get("_light_name")
+	var to := _light_was if args[0] == "back" else args[0]
+	if args[0] == "back":
+		_light_was = ""
+	if to == "":
+		return
+	host.call("_apply_light", to)
 	if _dark:
 		_lamps_dark()
 	if secs <= 0.0:
@@ -920,10 +996,7 @@ func _drop_dancers() -> void:
 func _stomp(args: PackedStringArray, opt: Dictionary) -> void:
 	if args.is_empty():
 		return
-	var node := _cast.get(args[0]) as Node3D
-	for n: Dictionary in host.get("_active_npcs"):
-		if node == null and n.get("story", "") == args[0]:
-			node = _body_of(n)
+	var node := _somebody(args[0])
 	if node == null:
 		return
 	var y := node.position.y
@@ -989,6 +1062,49 @@ func _land(at: Vector3, push: float) -> void:
 		tw.tween_property(ring, "scale", Vector3(reach, 0.5, reach), 0.95 + i * 0.25)
 		tw.tween_property(m, "albedo_color:a", 0.0, 0.95 + i * 0.25)
 		tw.chain().tween_callback(ring.queue_free)
+
+
+## face <npc id | cast id> <point> [seconds]: they turn to look that way.
+func turn(id: String, to: Vector3, secs: float) -> void:
+	var node := _somebody(id)
+	if node == null or to == Vector3.INF:
+		return
+	var d := to - node.global_position
+	var yaw := node.rotation.y + angle_difference(node.rotation.y, atan2(d.x, d.z))
+	var tw := create_tween().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(node, "rotation:y", yaw, maxf(secs, 0.01))
+	await tw.finished
+
+
+## act <npc id | cast id> <clip>: one of the shared clips (SharedClips: wave, hit, jump, victory ...) once, for a body that has the
+## bones for it, then back to standing.
+func _act(args: PackedStringArray) -> void:
+	var node := _somebody(args[0]) if args.size() > 1 else null
+	if node == null:
+		return
+	var react: NpcReact = host.get("_react")
+	_acting.append(node)
+	await get_tree().create_timer(react._clip(node, args[1])).timeout
+	_stop_acting(node)
+
+
+func _stop_acting(node: Node3D) -> void:
+	_acting.erase(node)
+	if not is_instance_valid(node):
+		return
+	if node is KitCreature:
+		(node as KitCreature).play_clip("")
+	elif NpcReact._anim(node) != null:
+		SharedClips.stop_act(NpcReact._anim(node))
+
+
+## Someone brought in for the scene, or the body of a story npc. Null if neither is here.
+func _somebody(id: String) -> Node3D:
+	var node := _cast.get(id) as Node3D
+	for n: Dictionary in host.get("_active_npcs"):
+		if node == null and n.get("story", "") == id:
+			node = _body_of(n)
+	return node
 
 
 # --- The murk -------------------------------------------------------------------------------------------------
@@ -1502,6 +1618,9 @@ func _process(delta: float) -> void:
 	_step_dance(delta)
 	_step_drink(delta)
 	_step_floaters(delta)
+	for body: Node3D in _aside + _aside_shot:   # every frame, after whatever else moves them has had its say
+		if is_instance_valid(body):
+			_see(body, false)
 	if _shake > 0.0:
 		var cam: Camera3D = host.get("_cam")
 		_shake = 0.0 if _shake < 0.004 else _shake * exp(-delta * 5.0)

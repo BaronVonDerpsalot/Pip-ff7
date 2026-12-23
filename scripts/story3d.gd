@@ -25,6 +25,10 @@ var busy := false
 var drive := Vector2.ZERO
 
 var _ended_frame := -1
+var _said: DialogueBox      # the conversation a scene's `say ... &` left running, for `cue`
+var _opening := false       # a quest giver's opening is playing (`scene:`), so Cancel or Menu may skip it
+var _skip := false
+var _skip_hint: ButtonHints
 
 var _host: Node3D
 var _npcs: Dictionary = {}       # id -> the block's keys: square, name, talk, again, sets
@@ -209,6 +213,7 @@ func talk(id: String) -> void:
 	# "conversation [res://lines/file.txt]": the slice's file unless one is named
 	var conv := spec.get_slice(" ", 0)
 	var file := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
+	var scene := opening_of(def, conv)
 	busy = true
 	GameState.set_npc_flag(id, "met", true)
 	var at := _where(id)
@@ -216,20 +221,26 @@ func talk(id: String) -> void:
 		_look_pip_at(at)
 	talking_to = id
 	shows = 0.0
-	var box := DialogueBox.open(get_tree(), conv, _box_top, file)
-	if box != null and def.has("voice"):
-		box.line_shown.connect(_on_voice_line.bind(box, def))
-		_on_voice_line(0, box, def)
+	if scene != "":
+		await _play_opening(scene)
+		if not is_inside_tree():
+			return
+		busy = true   # until the flags below are set
 	else:
-		_play_talk_sound(def)
-	if box != null:
-		box.add_lines(more_lines(def, conv))
-	var laid := _lay_out(def, conv, at) if box != null else null
-	if box != null:
-		_follow_music(def, conv, box)
-		await box.finished
-	if laid != null:
-		laid.gather()
+		var box := DialogueBox.open(get_tree(), conv, _box_top, file)
+		if box != null and def.has("voice"):
+			box.line_shown.connect(_on_voice_line.bind(box, def))
+			_on_voice_line(0, box, def)
+		else:
+			_play_talk_sound(def)
+		if box != null:
+			box.add_lines(more_lines(def, conv))
+		var laid := _lay_out(def, conv, at) if box != null else null
+		if box != null:
+			_follow_music(def, conv, box)
+			await box.finished
+		if laid != null:
+			laid.gather()
 	talking_to = ""
 	GameState.set_npc_flag(id, HEARD + conv, true)
 	GameState.set_npc_flag(id, "talked", int(GameState.get_npc_flag(id, "talked", 0)) + 1)
@@ -273,6 +284,63 @@ func has_news(id: String) -> bool:
 	if conv == "" or conv == String(GameState.get_npc_flag(id, "last", "")):
 		return false
 	return not GameState.npcs.values().any(func(flags: Dictionary) -> bool: return flags.has(HEARD + conv))
+
+
+## `scene: <conversation> | <cutscene>`: that conversation plays as a directed scene, the first time only. "" for a plain talk.
+static func opening_of(def: Dictionary, conv: String) -> String:
+	var parts := String(def.get("scene", "")).split("|", false)
+	if parts.size() < 2 or parts[0].strip_edges() != conv:
+		return ""
+	var id := parts[1].strip_edges()
+	return "" if GameState.get_flag("cutscene:" + id) else id
+
+
+## A quest giver's opening (THE-292): the cutscene `id`, which `say`s their conversation itself. Cancel or Menu skips it: the
+## quest starts all the same. The light it found comes back, whatever the scene did with it.
+func _play_opening(id: String) -> void:
+	GameState.set_flag("cutscene:" + id)
+	var light: String = _host.get("_light_name")
+	_opening = true
+	_skip = false
+	_skip_hint = ButtonHints.new()
+	cinema.add_hint(_skip_hint)
+	_skip_hint.show_hints([[ButtonHints.BACK, "Skip"]])
+	_skip_hint.create_tween().tween_property(_skip_hint, "modulate:a", 0.0, 1.5).set_delay(6.0)
+	await play(id)
+	_opening = false
+	_skip = false
+	if is_instance_valid(_skip_hint):
+		_skip_hint.queue_free()
+	if String(_host.get("_light_name")) != light:
+		_host.call("_apply_light", light)
+
+
+func _input(event: InputEvent) -> void:
+	if not _opening or event.is_echo() \
+			or not (event.is_action_pressed("cancel") or event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel")):
+		return
+	get_viewport().set_input_as_handled()
+	if _skip:
+		return
+	_skip = true
+	if _said != null and is_instance_valid(_said):
+		_said.finished.emit()
+		_said.queue_free()
+
+
+## `cue <words>`: waits for the line with those words in it, in the conversation `say ... &` left running. Goes straight on
+## if it has been and gone, or the talk is over. `cue end` waits for the last line to be closed.
+func _cue(words: String) -> void:
+	var at := -1
+	if _said != null and is_instance_valid(_said) and words != "end":
+		at = _said.line_with(words)
+		if at < 0:
+			push_warning("Cutscene %s: nobody says '%s'" % [_cs_id, words])
+			return
+	while not _skip and _said != null and is_instance_valid(_said) and not _said.is_queued_for_deletion() and (at < 0 or _said.at_line() < at):
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 
 
 ## `lays: <conversation> | <thing> <thing> ...`: as that conversation starts, Pip takes what he collected out of his pocket and
@@ -509,8 +577,9 @@ func play(id: String, path := Cutscene.FILE) -> void:
 	busy = true
 	_cs_id = id
 	_host.set("_cam_follow", false)
+	_said = null
 	var at := 0
-	while at < steps.size():
+	while at < steps.size() and not _skip:
 		var step := steps[at]
 		if step.verb == "line":
 			var lines: Array[Dictionary] = []
@@ -536,9 +605,14 @@ func play(id: String, path := Cutscene.FILE) -> void:
 		if not is_inside_tree():  # the place was left in the middle of it (a load)
 			return
 		at += 1
+	if not _skip:
+		await _cue("end")   # a `say ... &` still being read
+	_said = null
+	if not is_inside_tree():
+		return
 	await _clear_painted(0.6)
 	cinema.end()
-	await _camera_follow(0.8)
+	await _camera_follow(0.8 if not _skip else 0.3)
 	if _fade.color.a > 0.0:
 		await _fade_to(0.0, 0.5)
 	drive = Vector2.ZERO
@@ -565,10 +639,15 @@ func _run(step: Dictionary) -> void:
 				var to := _point(args[1])
 				if to != Vector3.INF:
 					_look_pip_at(to)
+			elif args.size() >= 2:
+				await cinema.turn(args[0], _point(args[1]), _num(args, 2, 0.5))
+		"cue":
+			await _cue(" ".join(args))
 		"say":
 			if args.size() > 0:
 				var box := DialogueBox.open(get_tree(), args[0], _box_top, args[1] if args.size() > 1 else DialogueBox.LINES_FILE)
 				if box != null:
+					_said = box
 					await box.finished
 		"box":
 			_box_top = args.size() > 0 and args[0] == "top"
@@ -609,8 +688,16 @@ func _run(step: Dictionary) -> void:
 			await cinema.run(step.verb, args)
 
 
-## A point in the world: "x,z" metres, "Pip", or the id of a story NPC. Vector3.INF if it can't be found.
+## A point in the world: "x,z" metres, "Pip", the id of a story NPC, or metres from one ("mistle+1.5,-2"). Vector3.INF if it
+## can't be found.
 func _point(text: String) -> Vector3:
+	if text.find("+") > 0:
+		var from := _point(text.get_slice("+", 0))
+		var by := text.get_slice("+", 1).split(",")
+		if from == Vector3.INF or by.size() < 2:
+			return Vector3.INF
+		var to := Vector2(from.x + float(by[0]), from.z + float(by[1]))
+		return Vector3(to.x, float(_host.call("_ground_y", to.x, to.y)), to.y)
 	if text.to_lower() == "pip":
 		return (_host.get("_pip") as Node3D).position
 	if text.find(",") > 0:
