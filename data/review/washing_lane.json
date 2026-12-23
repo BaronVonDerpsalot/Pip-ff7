@@ -1,0 +1,7 @@
+{
+	"title": "Washing Lane, Reed Row's landmark",
+	"look": ["From Reed Row Crossing, look down the street: would you know the lane by its washing?", "Walk in under it. The washing thins out between you and Pip, so it should never hide him.", "Is it a good amount, or too much? If it works, each other district gets one landmark of its own."],
+	"pr": 589, "card": "THE-321", "added": "2026-12-23", "order": 72,
+	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [235.5, 222],
+		"see": [{"at": "RR.d1", "say": "Walk up to Washing Lane.", "h": 5}]}
+}
