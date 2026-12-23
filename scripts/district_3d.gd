@@ -4525,7 +4525,7 @@ func _update_spots() -> void:
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
-	_prompt(_spot_label, "" if near.is_empty() or _starting or _story_npc_near() != "" else "Press %s to play: %s" % [_talk_keys(), near["title"]])
+	_prompt(_spot_label, "" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" else "Press %s to play: %s" % [_talk_keys(), near["title"]])
 	# Talk belongs to a conversation while one is open, and to a person or sign in range before a minigame host
 	var story_has_talk := _story != null and (not _story.can_talk() or _story_npc_near() != "")
 	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \

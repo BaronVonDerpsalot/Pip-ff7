@@ -1,0 +1,23 @@
+{
+	"title": "The band gets an audience",
+	"look": [
+		"Play Keep the band awake (the frog on Bandstand Green): the crowd dances while all four play, stands about when one nods off, and walks away as the Crowd bar drops. Is it smooth on your machine?",
+		"The frog choir has the same crowd. In both, the writing now has a dark patch behind it.",
+		"Talk to anyone with Firefly along: she waits behind Pip with her light down, instead of glaring between the two of you."
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 33,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			272,
+			4
+		]
+	}
+}

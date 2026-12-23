@@ -130,7 +130,13 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
 	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_label.add_theme_constant_override("outline_size", 8)
-	_label.position = Vector2(30, 1000)
+	var plate := StyleBoxFlat.new()   # it stands over pale stone as often as not
+	plate.bg_color = Color(0.06, 0.05, 0.1, 0.55)
+	plate.set_corner_radius_all(20)
+	plate.content_margin_left = 20.0
+	plate.content_margin_right = 20.0
+	_label.add_theme_stylebox_override("normal", plate)
+	_label.position = Vector2(20, 1000)
 	add_child(_label)
 	_bar = ColorRect.new()
 	_bar.color = Color(1, 0.95, 0.7, 0.9)

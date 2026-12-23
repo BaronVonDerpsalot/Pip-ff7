@@ -98,6 +98,10 @@ func _beat() -> float:
 	return _player.get_playback_position() / music.seconds_per_beat()
 
 
+func _bpm() -> float:
+	return 60.0 / music.seconds_per_beat()
+
+
 func set_seconds() -> float:
 	return music.loop_seconds() * set_loops
 

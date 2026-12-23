@@ -40,6 +40,7 @@ var _murmur: AudioStreamPlayer
 var _murmur_level := 0.0    # 0..1: how loud the crowd murmurs
 var _voice: Babble
 var _popups: Array[Dictionary] = []  # {text, pos (stage) or at (screen), colour, age, life}
+var _plate: StyleBoxFlat
 var _shake := 0.0
 
 ## Pip: where he stands on the stage, which way he faces (0 is toward the camera), and how he is stretched and leant.
@@ -522,6 +523,9 @@ func on_screen(at: Vector3) -> Vector2:
 func _draw_all() -> void:
 	if _on_card():
 		_draw_card_shade()
+	elif _hint.text != "":
+		var wide := _font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x + 72.0
+		_draw_plate(Rect2((SIZE.x - wide) * 0.5, _hint.position.y - 8.0, wide, 64.0))
 	_draw_hud()
 	for p in _popups:
 		var a := 1.0 - clampf((p.age - p.life * 0.6) / (p.life * 0.4), 0.0, 1.0)
@@ -539,6 +543,15 @@ func _draw_card_shade() -> void:
 		_hud.draw_polygon(PackedVector2Array([Vector2(0, edge[0]), Vector2(SIZE.x, edge[0]),
 			Vector2(SIZE.x, edge[0] + 40.0 * edge[1]), Vector2(0, edge[0] + 40.0 * edge[1])]),
 			PackedColorArray([dark, dark, Color(dark, 0.0), Color(dark, 0.0)]))
+
+
+## A dark, round-ended patch behind words that would be lost on pale stone.
+func _draw_plate(rect: Rect2) -> void:
+	if _plate == null:
+		_plate = StyleBoxFlat.new()
+		_plate.bg_color = Color(0.06, 0.05, 0.1, 0.55)
+		_plate.set_corner_radius_all(26)
+	_hud.draw_style_box(_plate, rect)
 
 
 func _draw_words(text: String, at: Vector2, font_size: int, colour := Color.WHITE, outline := 12) -> void:

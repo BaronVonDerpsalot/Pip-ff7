@@ -3,9 +3,9 @@ extends StageGame3D
 ## What Keep the Band Awake and The Frog Choir share: performers spread round an open stage, each with an energy bar that
 ## runs down as they play, and Pip running between them to fart them awake. Two things run out at once: everyone's
 ## energy, faster and faster, and Pip's gas, which comes back slowly.
-## The crowd is the measure: it warms while everybody plays and drifts off (the watchers at the sides walk away) while
-## somebody sleeps. Pip wins if anyone is still there when the set ends, and can carry on for an encore, which has no
-## end but an empty green. The score is how long they all played together.
+## The crowd is the measure: it warms and dances while everybody plays, stands about while somebody sleeps, and walks off
+## one by one. Pip wins if anyone is still there when the set ends, and can carry on for an encore, which has no end but
+## an empty green. The score is how long they all played together.
 ## A game gives the cast (`_cast`), the music (`_start_music`, `_mix`, `_beat`, `set_seconds`), what each fart does (`_hit`) and its words.
 ## Controls: move_* run; hold fart to charge, let go to fart; talk starts and plays again; ui_cancel leaves from the
 ## cards (held, it leaves at any time: MinigameLink).
@@ -13,6 +13,8 @@ extends StageGame3D
 const SNORE_SOUND := preload("res://assets/pip/snore.wav")
 ## How near Pip may come to a performer.
 const ELBOW := 0.95
+const WATCHERS := [["frog", "croaksworth"], ["squirrel", "nutley"], ["otter", ""], ["frog", "spawnbury"], ["squirrel", "twitch"], ["hedgehog", ""],
+		["frog", "bulratha"], ["newt", ""], ["squirrel", "pellicott"], ["badger", ""], ["frog", "toad_grump"]]
 const STAND_WOOD := Color(0.36, 0.24, 0.15)
 
 ## How fast Pip runs, in metres per second.
@@ -42,7 +44,7 @@ const STAND_WOOD := Color(0.36, 0.24, 0.15)
 @export var autopilot_reaction := 0.4
 
 ## Where Pip may run: a box on the stage (x across, z toward the camera).
-var bounds := Rect2(-9.0, -8.0, 18.0, 11.5)
+var bounds := Rect2(-8.5, -8.0, 17.0, 10.4)
 ## Each performer: {name, colour, skin, at (Vector3), height, instrument, lasts (seconds from full to asleep), snore (pitch)}.
 var cast: Array[Dictionary] = []
 var awake: Array[float] = []       # the energy bars
@@ -53,7 +55,8 @@ var _bodies: Array[KitCreature] = []
 var _movers: Array[BeatFrog] = []
 var _bands: Array[KitBand] = []
 var _stands: Array[Node3D] = []
-var _watchers: Array[Dictionary] = []  # {body, home, out, gone (0 here, 1 away)}
+var _watchers: Array[Dictionary] = []  # {body, home, out, gone (0 here, 1 away), at (the crowd they stay for), mood}
+var _coming: Array[Dictionary] = []    # those still to be made
 var _best_flag := ""
 var _encore := false
 var _crowd := 0.6
@@ -94,6 +97,11 @@ func _mix(_delta: float) -> void:
 ## Where the music is, in beats.
 func _beat() -> float:
 	return 0.0
+
+
+## How fast it goes, for the crowd's dancing.
+func _bpm() -> float:
+	return 110.0
 
 
 func set_seconds() -> float:
@@ -140,8 +148,8 @@ func _far(k: int) -> float:
 
 func _view() -> Dictionary:
 	# Follows him a little, so the far ends of the stage aren't at the edge of the picture.
-	var x := pip_at.x * 0.22
-	return {"position": Vector3(x, 6.4, 10.4), "look_at": Vector3(x, 0.5, -3.4), "fov": 45.0, "glide": 1.3}
+	var x := pip_at.x * 0.1
+	return {"position": Vector3(x, 5.4, 10.2), "look_at": Vector3(x, 0.6, -3.4), "fov": 45.0, "glide": 1.3}
 
 
 func _build() -> void:
@@ -166,7 +174,7 @@ func _build() -> void:
 		_movers.append(mover)
 		_bands.append(_band_of(kc))
 		_stands.append(_music_stand(at + Vector3(0, 0, 0), turn))
-	_build_watchers()
+	_plan_watchers()
 	_reach_mat = _glow(Color.WHITE, true)
 	_reach_ring = _part(self, _ring_mesh(1.0, 0.05), Vector3.ZERO, _reach_mat)
 	_reach_ring.visible = false
@@ -209,25 +217,50 @@ func _music_stand(at: Vector3, turn: float) -> Node3D:
 	return stand
 
 
-## Three each side, who walk off as the crowd thins.
-func _build_watchers() -> void:
-	const WHO := [["frog", "toad_grump"], ["squirrel", ""], ["frog", "croaksworth"], ["frog", "bulratha"], ["newt", ""], ["frog", ""]]
-	for i in WHO.size():
-		var side := -1.0 if i % 2 == 0 else 1.0
-		var home := Vector3(side * (10.4 + 0.5 * (i % 3)), 0, 2.6 - 2.0 * (i / 2))
-		var kc := _creature(WHO[i][0], WHO[i][1], 0.95 + 0.07 * (i % 3), home, atan2(-home.x, -3.0 - home.z), func(f: KitCreature) -> void:
-			f.action = "idle_2"
-			f.walking = true)
-		_watchers.append({"body": kc, "home": home, "out": home + Vector3(side * 7.0, 0, 2.0), "gone": 0.0, "away": false,
-			"yaw": kc.rotation.y, "at": 0.62 - 0.1 * i})
+## The crowd the bar at the top counts: heads along the front, both sides, and faces at the back. Nobody stands in a wall.
+## They come in a couple a frame, so the game opens without a hitch, and walk on from outside the picture.
+func _plan_watchers() -> void:
+	var spots: Array[Vector3] = []
+	for i in 9:
+		spots.append(Vector3(-7.2 + 1.8 * i, 0, 4.1 + 0.2 * sin(i * 2.3)))
+	for side: float in [-1.0, 1.0]:
+		for i in 6:
+			spots.append(Vector3(side * (9.4 + 0.35 * i + 0.3 * sin(i * 4.1 + side)), 0, -1.4 - 1.35 * i))
+	for i in 9:
+		spots.append(Vector3(-8.0 + 2.0 * i, 0, -10.0 - 0.9 * (i % 2)))
+	for i in spots.size():
+		var at := spots[i]
+		if host != null and host.has_method("ground_free") and not host.call("ground_free", to_global(at)):
+			continue
+		# Who goes first is spread all round the green, so it thins evenly.
+		_coming.append({"at": at, "stays_to": 0.05 + 0.9 * fposmod(i * 0.618, 1.0), "n": i})
+
+
+func _add_watcher(plan: Dictionary) -> void:
+	var n: int = plan.n
+	var home: Vector3 = plan.at
+	var who: Array = WATCHERS[n * 7 % WATCHERS.size()]
+	var out := home + (Vector3(signf(home.x + 0.01) * 5.0, 0, 5.0) if home.z > 3.0 else Vector3(signf(home.x + 0.01) * 7.0, 0, -2.0))
+	var kc := _creature(who[0], who[1], [0.95, 1.08, 0.86, 1.0, 0.9][n % 5], out, atan2(-home.x, -3.5 - home.z), func(f: KitCreature) -> void:
+		f.action = ["idle", "idle_2", "chat"][n % 3]
+		f.walking = true
+		if who[0] == "frog":   # greens, browns and teals
+			f.hue_turn = fposmod(fmod(n * 0.23, 0.3) - 0.12, 1.0))
+	kc.visible = false
+	_watchers.append({"body": kc, "home": home, "out": out, "gone": 1.0, "away": true, "yaw": kc.rotation.y, "at": plan.stays_to, "n": n, "mood": ""})
 
 
 func _step_watchers(delta: float) -> void:
+	for i in mini(2, _coming.size()):
+		_add_watcher(_coming.pop_back())
+	var mood := "cheer" if _state == "won" else ("dance" if _state == "playing" and _all_playing() else "")
 	for w in _watchers:
 		var body: KitCreature = w.body
-		var away: bool = _state in ["playing", "over"] and _crowd < maxf(w.at, 0.04) - (0.0 if w.away else 0.05)
+		# Everyone is in for the end of a good set; otherwise as many as the bar says.
+		var away: bool = _state != "won" and _crowd < w.at - (0.0 if w.away else 0.05)
 		if away != w.away:
 			w.away = away
+			w.mood = "walk"
 			body.play_clip("walk", 1.2)
 			var d: Vector3 = (w.out - w.home) * (1.0 if away else -1.0)
 			body.rotation.y = atan2(d.x, d.z)
@@ -237,9 +270,24 @@ func _step_watchers(delta: float) -> void:
 			body.position = (w.home as Vector3).lerp(w.out, w.gone)
 			body.position.y = ground(body.position.x, body.position.z)
 			body.visible = w.gone < 1.0
-			if w.gone <= 0.0:
-				body.rotation.y = w.yaw
-				body.play_clip("")
+		elif w.gone <= 0.0 and w.mood != mood:
+			w.mood = mood
+			body.rotation.y = w.yaw
+			match mood:
+				"cheer":
+					body.play_clip("cheer", 1.0, 0.13 * (w.n % 7))
+				"dance":
+					body.dance(w.n, _beat(), _bpm())
+				_:
+					body.play_clip("")
+
+
+## Whether every one of them is playing properly just now.
+func _all_playing() -> bool:
+	for k in cast.size():
+		if awake[k] < playing_from or _fumble[k] > 0.0:
+			return false
+	return true
 
 
 ## Everyone awake, the crowd in and the clock back to nothing, for a new set.
@@ -478,7 +526,7 @@ func _step_cast(delta: float) -> void:
 func _on_beat() -> void:
 	for k in cast.size():
 		if _state in ["idle", "playing", "won"] and awake[k] >= playing_from and _fumble[k] <= 0.0 and (_last_beat + k) % 2 == 0:
-			_notes.append({"pos": _head(k) + Vector3(-0.45, -0.2, 0), "colour": cast[k].colour, "age": 0.0})
+			_notes.append({"pos": _head(k) + Vector3(-0.95, -0.4, 0), "colour": cast[k].colour, "age": 0.0})
 		if _state == "won" and (_last_beat + k) % 4 == 0:
 			_movers[k].strike("up")
 			_movers[k].sing(1.0)
@@ -538,6 +586,7 @@ func _autopilot_plan() -> Dictionary:
 func _draw_hud() -> void:
 	if _label == null:
 		return
+	_draw_plate(Rect2(24.0, 18.0, 580.0, 142.0))
 	var aim := affordable(FartMoves.level_for_hold(_held)) if _charging else FartMoves.Level.DUD
 	if _state != "idle":  # the first card is over them
 		for k in cast.size():
