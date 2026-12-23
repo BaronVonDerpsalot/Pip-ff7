@@ -3024,6 +3024,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"glade":
 			# The bluebell glade (THE-245): bluebells, a ring of trees and the woman in the light.
 			_glade(pos, p, float(it.get("r", 7.0)), it.get("gaps", []), seed_)
+		"music_stand":
+			MusicStand.attach(self, pos, yaw)   # Fennick's, for the pot that rings and the carved Mothrag
+			_blockers.append({"c": p, "r": 0.35})
 		"muddy_rec":
 			# Monarch's Rec (THE-301): the mud, its ping pong tables and the two who play there
 			_rec = MonarchsRec.new()
