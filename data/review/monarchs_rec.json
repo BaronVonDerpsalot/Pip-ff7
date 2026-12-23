@@ -1,0 +1,30 @@
+{
+	"title": "Monarch's Rec",
+	"look": [
+		"Walk in past the sign: is the mud muddy enough, and is wading through it fun or too slow?",
+		"Watch the ping pong for a rally or two. Do the tables, the ball and the two players look right?",
+		"Read what the players and the hedgehog say. Listen for the squelch and the ball."
+	],
+	"pr": 0,
+	"card": "THE-301",
+	"added": "2026-12-23",
+	"order": 20,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			291,
+			-117
+		],
+		"see": [
+			{
+				"at": "BG.h1",
+				"say": "See Monarch's Rec.",
+				"h": 3
+			}
+		]
+	}
+}
