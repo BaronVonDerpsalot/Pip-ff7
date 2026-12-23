@@ -1451,6 +1451,7 @@ func _people_probe() -> void:
 			await get_tree().create_timer(0.6).timeout
 			_check(npc_position(tid).x > 9999.0, "tadpoles: %s has left its hiding place" % tid)
 			_check(_map_hud.followers.count() == found_want[i], "tadpoles: %d bounce along behind Pip (%d)" % [found_want[i], _map_hud.followers.count()])
+			_check(_ambience._hum._found.size() == found_want[i], "tadpoles: %d sing along (%d)" % [found_want[i], _ambience._hum._found.size()])
 		if i == 5:
 			_check(QuestLog.is_step_done("lost_tadpoles", "find"), "tadpoles: three found, the find step is done")
 			_check(not QuestLog.is_done("lost_tadpoles"), "tadpoles: not done until Bulratha is told")
@@ -1458,6 +1459,7 @@ func _people_probe() -> void:
 			_check(tspec[0].begins_with("wk_bulratha_reward"), "tadpoles: all three found plays the reward talk")
 			await get_tree().create_timer(0.6).timeout
 			_check(_map_hud.followers.count() == 0, "tadpoles: they stay with Bulratha")
+			_check(_ambience._hum._found.size() == 3, "tadpoles: all three sing on beside Bulratha")
 	_check(QuestLog.is_done("lost_tadpoles"), "tadpoles: every step done, the quest is done")
 	_check(GameState.item_count("honorary_frog_badge") == 1, "tadpoles: the reward item arrived once")
 	_check(GameState.pebbles == pebbles0 + 50, "tadpoles: the reward pebbles arrived once")

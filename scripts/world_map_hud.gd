@@ -1,7 +1,7 @@
 class_name WorldMapHud
 extends CanvasLayer
 ## The corner minimap and the way into the full map (THE-233). Added by the 3D district builder (district_3d.gd) once
-## it has Pip and the layout. The minimap follows Pip, north up, and fills in as districts are found; a banner says
+## it has Pip and the layout. The minimap follows Pip, north up (or turning with him, an option), and fills in as districts are found; a banner says
 ## when one is. O opens the full map (WorldMapPanel), the pad's Start does too; comma cycles the minimap: near, far,
 ## off. Keys are keyboard-only debug actions like the quest log's (LookTrial.add_key), the pad has the Start button.
 
@@ -72,12 +72,14 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 	followers.setup(get_parent() as Node3D, pip, data)
 	_apply_zoom()
 	_follow(true)
+	_turn_map(INF)
 
 
 func _process(delta: float) -> void:
 	if data == null or _pip == null:
 		return
 	_follow(false)
+	_turn_map(delta)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.35
@@ -111,6 +113,18 @@ func _follow(force: bool) -> void:
 		view.centre = p
 		view.pip_dir = _dir
 		view.queue_redraw()
+
+
+## With the turning minimap on, brings the way Pip faces round to the top; otherwise north is up.
+func _turn_map(delta: float) -> void:
+	var on: bool = GameSettings.value("minimap_turns")
+	# Pip faces (sin y, cos y) on the ground, so y - PI puts that at the top
+	var to := lerp_angle(view.turn, _pip.rotation.y - PI, 1.0 - exp(-10.0 * delta)) if on else 0.0
+	if on == view.heading_up and absf(angle_difference(view.turn, to)) < 0.001:
+		return
+	view.heading_up = on
+	view.turn = to
+	view.queue_redraw()
 
 
 ## The full map over whatever is up (the pause menu keeps the game paused beneath it).

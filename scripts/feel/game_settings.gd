@@ -48,6 +48,7 @@ static var volume_music := 1.0
 static var volume_effects := 1.0
 static var full_screen := false  # computers only; off keeps the window it opens in
 static var easy_minigames := false  # gentler numbers in every minigame and set piece (MinigameAssist)
+static var minimap_turns := false  # the minimap turns with Pip, so he always points up (off: north is up)
 
 static var _loaded := false
 
@@ -67,6 +68,7 @@ static func value(setting: String) -> Variant:
 		"volume_effects": return volume_effects
 		"full_screen": return full_screen
 		"easy_minigames": return easy_minigames
+		"minimap_turns": return minimap_turns
 	push_warning("GameSettings: no setting %s" % setting)
 	return null
 
@@ -85,6 +87,7 @@ static func set_value(setting: String, to: Variant) -> void:
 		"volume_effects": volume_effects = to
 		"full_screen": full_screen = to
 		"easy_minigames": easy_minigames = to
+		"minimap_turns": minimap_turns = to
 		_: push_warning("GameSettings: no setting %s" % setting)
 
 
@@ -114,6 +117,7 @@ static func ensure() -> void:
 		volume_effects = clampf(_read(cfg, "audio", "effects", volume_effects), 0.0, 1.0)
 		full_screen = _read(cfg, "display", "full_screen", full_screen)
 		easy_minigames = _read(cfg, "access", "easy_minigames", easy_minigames)
+		minimap_turns = _read(cfg, "access", "minimap_turns", minimap_turns)
 		if cfg.has_section("controls"):
 			for action: String in cfg.get_section_keys("controls"):
 				_apply_binding_list(StringName(action), cfg.get_value("controls", action, []))
@@ -144,6 +148,7 @@ static func save() -> void:
 	cfg.set_value("audio", "effects", volume_effects)
 	cfg.set_value("display", "full_screen", full_screen)
 	cfg.set_value("access", "easy_minigames", easy_minigames)
+	cfg.set_value("access", "minimap_turns", minimap_turns)
 	for entry: Array in REMAPPABLE:
 		var action: StringName = entry[0]
 		if InputMap.has_action(action) and _differs_from_project(action):
@@ -162,6 +167,7 @@ static func reset_all() -> void:
 	juicy_moves = true
 	reduce_flashing = false
 	easy_minigames = false
+	minimap_turns = false
 	volume_master = 1.0
 	volume_music = 1.0
 	volume_effects = 1.0
