@@ -32,6 +32,7 @@ func _ready() -> void:
 		goslings = Goslings.attach(self)
 		lamp_flare = LampFlare.attach(self)
 		wildlife = SmallWildlife.in_wickwater(self)
+		NightLook.attach(self)
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
 			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"] and not spot.has("stage"):
