@@ -3097,9 +3097,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			kc.position = pos
 			kc.rotation_degrees.y = yaw
 			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
-			add_child(kc)
-			_spot_body = kc
 			kc.instrument = String(it.get("plays", "none"))
+			add_child(kc)   # everything set before this: a change after it builds the whole body a second time
+			_spot_body = kc
 			var blks: Array[Dictionary] = []
 			if float(it.get("block", 0.6)) > 0.0:
 				blks.append({"c": p, "r": float(it.get("block", 0.6))})
@@ -4269,7 +4269,12 @@ func _greet_and_talk(id: String) -> void:
 				await get_tree().create_timer(hold).timeout
 				_greeting = false
 			break
-	_story.talk(id)
+	await _story.talk(id)
+	if is_inside_tree() and not _starting and place_game == null:
+		for sp: Dictionary in _active_spots:   # "off you go", and off he goes
+			if String((sp["spot"] as Dictionary).get("sent_by", "")) == id and MinigameSpots.is_open(sp["spot"]):
+				_try_start_minigame(sp)
+				return
 
 
 ## The cloud behind Pip (FluidFartCloud), or with that off a green puff that swells and fades.
@@ -4922,6 +4927,10 @@ func _story_npc_near() -> String:
 		for m: Dictionary in _active_markers:
 			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < bd:
 				return ""
+	if best != "":   # a game's host he is nearer to: a doorpost beside one used to take every press of Talk
+		var sp := _spot_near()
+		if not sp.is_empty() and pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z)) < bd:
+			return ""
 	return best
 
 

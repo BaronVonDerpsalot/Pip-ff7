@@ -36,6 +36,10 @@ KEEP_ART = [
     "h1_hyp_pond_edge_night_01/h1_hyp_pond_edge_night_01_bg.jpg",  # lullaby
     "h1_bandstand_day_01/h1_bandstand_day_01_bg.jpg",  # tune the choir, keep the band awake
     "wick/market_square/bg.jpg",          # market square 3D's palette
+    "h1_market_day_01/h1_market_day_01_bg.jpg",          # on the sweet shop's walls
+    "h1_festival_dusk_01/h1_festival_dusk_01_bg.jpg",
+    "h1_sq_reed_bed_day_01/h1_sq_reed_bed_day_01_bg.jpg",      # on the cat's walls
+    "h1_lane_washing_dusk_01/h1_lane_washing_dusk_01_bg.jpg",
 ]
 # The battles aren't in the Christmas game, and neither are these foes, trial looks and unused creatures.
 DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", "grunt_green",

@@ -11,6 +11,7 @@ Agents read images and logs as tokens, so keep both small (budget mode, 2026-12-
 - **Logs:** redirect Godot import, run and test output to a file and read only the errors and warnings or the tail, as `.github/workflows/tests.yml` does: `godot ... > out.log 2>&1; grep -iE "error|warning" out.log | head -40; tail -20 out.log`.
 
 ## Gotchas
+- **A waiting loop must check it is still in the tree** (2026-12-23, THE-307): off the tree `get_tree()` is null. The editor stops the function with an error, but an exported game doesn't check, so `while x: await get_tree().process_frame` spins without ever waiting and the game freezes. Put `if not is_inside_tree(): return` straight after the await. `tests/test_left_scenes.gd` finds loops without it.
 - **Ziva needs a sign-in to see the game** (2026-11-13, M0): `run_scene` ran the game but failed at the screenshot, and `get_screenshot` and `view_image` failed outright with "Not signed in". When you see that, ask the user to sign in to Ziva in the Godot dock; the free Hobby plan is enough.
 - **Ziva won't run a game someone is playing** (2026-11-13, M1): `run_scene` refuses while the scene is already running in the editor, because starting it would close their game. When that happens, ask the person to stop their game, then run it.
 - **Ziva's test runner has no GUT** (2026-11-13, M0): tests extending `GutTest` fail to parse, and tests extending `RefCounted` aren't found. When writing tests for `run_tests`, extend `Node` and name each test function `test_...`.

@@ -131,7 +131,7 @@ func _build_logo() -> void:
 
 ## Brings the place up behind the menu once it is built.
 func _show_world() -> void:
-	if not TitleWorld.enabled or DisplayServer.get_name() == "headless":
+	if not TitleWorld.enabled or DisplayServer.get_name() == "headless" or not is_inside_tree():
 		return
 	for i in 3:  # the menu is drawn first: building the land holds everything up for a moment
 		await get_tree().process_frame

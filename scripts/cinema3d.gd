@@ -544,6 +544,8 @@ func _to_beat(n: float) -> void:
 	var goal := floorf(beat) + n
 	while beat < goal:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 
 
 func _step_beat(delta: float) -> void:
@@ -566,6 +568,8 @@ func _built() -> void:
 	var idle := 0.0
 	while left > 0.0 and idle < 0.4:   # the district looks for new streets five times a second
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 		var dt := get_process_delta_time()
 		left -= dt
 		var pip: Node3D = host.get("_pip")
@@ -601,6 +605,8 @@ func _lamps(args: PackedStringArray) -> void:
 		_dark = false
 		while beat < first + beats:
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 	elif args[0] == "some":
 		var few := _lamp_plan.filter(func(l: Dictionary) -> bool: return l.get("beat", 0.0) == INF).slice(0, int(args[1]))
 		for i in few.size():
@@ -1098,6 +1104,8 @@ func _stomp(args: PackedStringArray, opt: Dictionary) -> void:
 	var done := 0
 	while done < n_beats:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 		if not is_instance_valid(node):
 			break
 		var k := beat - (first + done - 1.0)       # 0 on the last landing, 1 on the next
