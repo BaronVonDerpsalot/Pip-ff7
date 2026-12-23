@@ -1,0 +1,22 @@
+{
+	"title": "Visual sweep: stalls, shops and streets",
+	"look": [
+		"Look at the stallholders and shopkeepers: they should stand behind the counter or outside the shop, not in it.",
+		"Walk about and watch far-off villagers and the geese. Nobody should be walking on the spot.",
+		"Walk up a sloping street: no grass should come through the paving."
+	],
+	"card": "THE-294",
+	"added": "2026-12-23",
+	"order": 20,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			8
+		]
+	}
+}

@@ -13,6 +13,7 @@ uniform vec3 pip = vec3(0.0, -1000.0, 0.0);  // where he is: what stands between
 
 varying vec4 tone;
 varying float front;
+varying float close;  // right up against the camera, where one tree would fill the screen
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -28,13 +29,14 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	tone = COLOR;
 	front = smoothstep(0.5, 2.0, distance(CAMERA_POSITION_WORLD, pip) - distance(CAMERA_POSITION_WORLD, at));
+	close = smoothstep(5.5, 3.0, distance(CAMERA_POSITION_WORLD.xz, root.xz));
 }
 
 void fragment() {
 	vec4 t = texture(card, UV);
 	vec4 him = PROJECTION_MATRIX * VIEW_MATRIX * vec4(pip, 1.0);
 	vec2 off = (SCREEN_UV - (him.xy / him.w * 0.5 + 0.5)) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
-	float hole = front * smoothstep(0.24, 0.10, length(off)) * step(0.0, him.w);
+	float hole = max(front * smoothstep(0.24, 0.10, length(off)) * step(0.0, him.w), close * 1.1);
 	float grain = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
 	if (t.a < 0.5 || grain < hole * 0.92) {
 		discard;

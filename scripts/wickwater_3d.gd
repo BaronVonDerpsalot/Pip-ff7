@@ -2248,6 +2248,9 @@ func _guide_spot(id: String, dist: float) -> Vector2:
 	_pip.position = Vector3(to.x, _ground_y(to.x, to.y), to.y)
 	_update_stream(true)
 	await _wait_ready(_ids_near(to), 200.0)
+	_near_houses_at = Vector2.INF
+	_near_houses_t = 0.0
+	_find_near_cover()
 	for k in 24:
 		var dir := Vector2.from_angle(TAU * k / 24.0)
 		var ok := _free(to + dir * dist) and _walkable_ground(to + dir * dist)

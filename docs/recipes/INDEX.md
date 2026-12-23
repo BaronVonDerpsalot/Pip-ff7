@@ -40,6 +40,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
+| hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | have a bot play the story through, or check a place can be walked to | `playthrough-bot.md` |

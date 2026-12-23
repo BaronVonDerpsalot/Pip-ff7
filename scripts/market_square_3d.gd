@@ -556,14 +556,14 @@ func _house(b: Dictionary) -> void:
 func _stall(b: Dictionary) -> void:
 	var pos := Vector3(b["x"], 0.0, b["z"])
 	var yaw: float = b["yaw"]
-	var stall := _piece(T + "stall-red.glb", pos, yaw, 2.7, 0.0, Color.WHITE, 0.04)
+	var stall := _piece(T + "stall-red.glb", pos, yaw + 90.0, 2.7, 0.0, Color.WHITE, 0.04)
 	# goods on the counter (Meshy props), and a stallholder behind
 	var goods := ["apple_basket", "fruit_stack", "ice_cream_tub", "apple_basket", "fruit_stack"]
 	var idx := _people.size() + int(abs(pos.x * 3.0 + pos.z)) % 3
 	var gp: String = goods[idx % goods.size()]
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for k in 2:
-		var local := Vector3(-0.55 + 1.1 * k, 1.0, 0.45)
+		var local := Vector3(-0.55 + 1.1 * k, 1.0, 0.4)
 		var wp := pos + rot * local
 		_piece(C + "props/%s.glb" % (gp if k == 0 else goods[(idx + 1) % goods.size()]), wp, yaw + _rng.randf_range(-20, 20), 0.0, 0.5, Color.WHITE, 0.02)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 1.45})

@@ -1,0 +1,21 @@
+{
+	"title": "Visual sweep: the Squirrel Nest was a cardboard box",
+	"look": [
+		"The plain tan blocks around town are now things: this nest on its stump, Pipe Hill's organ pipes, the Hall and Market Steps, a boat, barrows and washing.",
+		"Say if any of them looks wrong for its place."
+	],
+	"card": "THE-294",
+	"added": "2026-12-23",
+	"order": 22,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-48,
+			-312
+		]
+	}
+}

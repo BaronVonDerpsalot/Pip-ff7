@@ -62,7 +62,7 @@ func _draw() -> void:
 	var r := 90.0 + 70.0 * pow(1.0 - phase, 3.0) if beat_pos >= 0.0 else 90.0
 	draw_circle(centre, r + 10.0, Color(0, 0, 0, 0.4))
 	draw_circle(centre, r, Color(1.0, 0.85, 0.4).lerp(Color(1, 1, 1), 1.0 - phase))
-	text_at("Tap on the click. Listen, don't watch: the sound is what counts.", centre + Vector2(0, 210), 30, Color(1, 1, 1, 0.85), 6)
+	text_at("Tap on the click. Listen, don't watch: the sound is what counts.", centre + Vector2(0, 185), 30, Color(1, 1, 1, 0.85), 6)
 	# The strip of taps: where each landed, early on the left.
 	var strip := Rect2(560, 720, 800, 60)
 	draw_rect(strip, Color(0, 0, 0, 0.5))
@@ -74,8 +74,8 @@ func _draw() -> void:
 	var cal := BeatClock.calibration
 	var cx := 960.0 + clampf(cal / RANGE, -1.0, 1.0) * 400.0
 	draw_colored_polygon(PackedVector2Array([Vector2(cx, 800), Vector2(cx - 14, 826), Vector2(cx + 14, 826)]), Color(1, 0.85, 0.3))
-	text_at("early", Vector2(600, 690), 26, Color(1, 1, 1, 0.7), 5)
-	text_at("late", Vector2(1320, 690), 26, Color(1, 1, 1, 0.7), 5)
+	text_at("early", Vector2(500, 762), 26, Color(1, 1, 1, 0.7), 5)
+	text_at("late", Vector2(1412, 762), 26, Color(1, 1, 1, 0.7), 5)
 	var line := "Offset: %+d ms" % roundi(cal * 1000.0)
 	if not _measured:
 		line += "   (tap %d more)" % maxi(0, TAPS / 2 - _errors.size())

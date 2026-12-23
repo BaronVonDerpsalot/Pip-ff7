@@ -2002,7 +2002,7 @@ func _tree(p: Vector2, kind: int, h: float) -> void:
 	# on a slope the drawn ground lies a little under the true height: the trunk goes down to meet it
 	var sink := minf(_drawn_y(p) - _ground_y(p.x, p.y), 0.0) - 0.12 if _terrain != null else 0.0
 	_piece(trees[kind % 3], Vector3(p.x, sink, p.y), float(kind) * 47.0, 0.0, h, Color.WHITE.lerp(_look["tree_tint"], 0.7), 0.06).add_to_group(&"ring_trees")
-	_blockers.append({"c": p, "r": 0.9})
+	_blockers.append({"c": p, "r": 0.9, "wide": h * 0.3, "top": h})
 	_dressing_count += 1
 
 
@@ -2506,7 +2506,7 @@ func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit 
 		if SHOP_WINDOWS.has(path) and sq_id != "":
 			_shopkeeper(path, p, yaw, width, d.normalized(), sq_id, lift)
 	_footing(p, yaw, width * (FOOT.get(path, Vector2(0.94, 0.94)) if not kit else Vector2(0.94, 0.94)), lift, ground.x)
-	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": 0.0, "house": width, "face": yaw, "lift": lift})
+	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": yaw, "house": width, "face": yaw, "lift": lift})
 	_dressing_count += 1
 
 
@@ -2558,12 +2558,13 @@ func _drawn_y(p: Vector2) -> float:
 	return top if top > _terrain.height(p) + 0.01 else _terrain.drawn(p)
 
 
-## Shop models with a wide window and a painted room behind it: where the keeper stands in the window, in the model's own
-## frame at 6.5 m wide (x along the front, y feet height, z from the middle toward the street, then the keeper's height).
-## Found by eye in scratch/villagers/shop_view.gd; the offsets scale with the house's width.
+## Where a shop's keeper stands, in the model's own frame at 6.5 m wide (x along the front, y feet height, z from the middle toward
+## the street, then the keeper's height); the offsets scale with the house's width. The town shop is open over its counter
+## (top at 1.2, from z 1.54 to 1.92), so the keeper is behind that. The Wickwater shop's window is only painted on a flat wall at z
+## 2.41, and a keeper "in" it hung through the glass by the ribs (THE-294): that one stands out under the awning.
 const SHOP_WINDOWS := {
-	"res://assets/houses/wickwater/shop.glb": [0.42, 0.75, 2.4, 1.2],
-	"res://assets/town3d/shop.glb": [0.7, 1.0, 1.6, 1.2],
+	"res://assets/houses/wickwater/shop.glb": [0.42, 0.0, 3.0, 1.2],
+	"res://assets/town3d/shop.glb": [0.5, 0.8, 1.05, 1.2],
 }
 var _shop_n := 0
 
@@ -2575,12 +2576,16 @@ func _shopkeeper(path: String, p: Vector2, yaw: float, width: float, out: Vector
 	var sc := width / 6.5
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	var pos := Vector3(p.x, lift, p.y) + rot * Vector3(k[0] * sc, k[1] * sc, k[2] * sc)
+	if k[1] > 0.0:
+		pos.y += _ground_y(p.x, p.y) - _ground_y(pos.x, pos.z)   # on the shop's floor; the builder adds the ground at his own feet
+	else:
+		pos.y = _drawn_y(Vector2(pos.x, pos.z)) - _ground_y(pos.x, pos.z)
 	var keeper := _frog(pos, yaw, k[3] * sc, 1 + _shop_n)
 	# the front: just outside the house's blocker box (an axis-aligned square), so a queue stands on open ground
 	var t := (width / 2.0 + 0.7) / maxf(absf(out.x), absf(out.y)) + 0.9
 	var front := p + out * t
 	_chunk_npc_list.append({"pos": pos, "bark": STALL_BARKS[_shop_n % STALL_BARKS.size()], "who": "shopkeeper", "story": "",
-			"stand": Vector3(front.x, 0, front.y), "node": keeper, "sq": sq_id, "stall": 100 + _shop_n})
+			"stand": Vector3(front.x, 0, front.y), "node": keeper, "sq": sq_id, "stall": 100 + _shop_n, "shop": path})
 	_shop_n += 1
 	_dressing_count += 1
 
@@ -2651,11 +2656,25 @@ func _kit_house(p: Vector2, yaw: float, width: float, lift := 0.0) -> void:
 var _dressing_count := 0
 
 
+## The stall model's long side lies along its own z: turned this much, the counter faces the customers and not its end.
+const STALL_TURN := 90.0
+const KEEPER_BACK := 1.3    # from the stall's middle to the keeper; the table top reaches 0.88
+const KEEPER_STEP := 0.25
+
+
+## Where a stall's keeper stands, from its middle, clear of the table: x to their left, y the step under them, z behind.
+## Measured on the models (THE-294): the new red one has a cabinet at its back and a nook beside it.
+func _keeper_place(turn: int) -> Vector3:
+	if NewModels.path("stall_a" if turn % 2 == 0 else "stall_b") == "":
+		return Vector3(0, KEEPER_STEP, -KEEPER_BACK)
+	return Vector3(0.84, 0.03, -0.62) if turn % 2 == 0 else Vector3(0, 0, -0.35)
+
+
 ## A market stall: the new red and green ones by turns (NewModels), or the kit's. Returns how high its counter is.
 func _market_stall(pos: Vector3, yaw: float, turn: int, tint := Color.WHITE) -> float:
 	var file := NewModels.path("stall_a" if turn % 2 == 0 else "stall_b")
 	if file == "":
-		_piece(T + "stall-red.glb", pos, yaw, 2.7, 0.0, tint, 0.04)
+		_piece(T + "stall-red.glb", pos, yaw + STALL_TURN, 2.7, 0.0, tint, 0.04)
 		return 1.0
 	_piece(file, pos, yaw, 3.4, 0.0, tint, 0.03)
 	return 0.74
@@ -2667,15 +2686,20 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	var yaw := rad_to_deg(atan2(d.x, d.y))
 	var pos := Vector3(p.x, 0, p.y)
 	var high := _market_stall(pos, yaw, goods_idx)
+	var place := _keeper_place(goods_idx)
 	var goods := ["apple_basket", "fruit_stack", "ice_cream_tub", "apple_basket", "fruit_stack"]
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for k in 2:
-		var wp := pos + rot * Vector3(-0.55 + 1.1 * k, high, 0.45)
+		var wp := pos + rot * Vector3(-0.55 + 1.1 * k - place.x * 0.65, high, 0.4)   # not in front of the keeper
 		_piece(C + "props/%s.glb" % goods[(goods_idx + k) % goods.size()], wp, yaw + _rng.randf_range(-20, 20), 0.0, 0.5, Color.WHITE, 0.02)
 	_blockers.append({"c": p, "r": 1.45})
 	if cc0_props:
 		_cc0_stall(pos, yaw, goods_idx)
-	var behind := pos + rot * Vector3(0, 0, -0.55)
+	# the keeper stands clear of the table, on a step where the counter would hide head and hands (THE-294)
+	var behind := pos + rot * place
+	if place.y > 0.1:
+		_box(Vector3(1.5, KEEPER_STEP, 0.75), _mat(7, Color("8a6240")), Vector3(behind.x, 0, behind.z), yaw)
+	_blockers.append({"c": Vector2(behind.x, behind.z), "r": 0.5})
 	var keeper := _frog(behind, yaw, 1.3, goods_idx)
 	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
 			"stand": pos + rot * Vector3(0, 0, 1.8), "node": keeper, "sq": sq_id, "stall": goods_idx})
@@ -2721,8 +2745,14 @@ func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 
 
 
 func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
+	var stood: Array[Vector2] = []
 	for i in rng.randi_range(2, 4):
 		var q := p + Vector2(rng.randf_range(-1.1, 1.1), rng.randf_range(-1.1, 1.1))
+		for go in 12:   # beside the others, not through them
+			if stood.all(func(o: Vector2) -> bool: return o.distance_to(q) > 1.15):
+				break
+			q = p + Vector2(rng.randf_range(-1.4, 1.4), rng.randf_range(-1.4, 1.4))
+		stood.append(q)
 		if rng.randf() < 0.5:
 			var cask := NewModels.path("barrel")
 			if cask != "":
@@ -3272,26 +3302,37 @@ func _board_shape(it: Dictionary, pos: Vector3, yaw: float) -> void:
 	var base := pos + Vector3(0, y, 0)
 	var stand := Bandstand.of(Vector2(pos.x, pos.z))   # drawn whole with its block; its poles and roof are in that
 	var fresh := NewModels.shape_at(Vector2(pos.x, pos.z))
-	if not fresh.is_empty():
+	var drawn := not fresh.is_empty()
+	if drawn:
 		_fresh_shape(fresh, base, yaw)
+	else:
+		drawn = DressedShapes.build(self, _square_under(Vector2(pos.x, pos.z)), String(it["shape"]), Vector3(w, d, h), base, yaw)
 	match String(it["shape"]):
 		"block":
-			if not fresh.is_empty():
+			if drawn:
 				pass
 			elif stand.is_empty():
 				_box(Vector3(w, h, d), mat, base, yaw)
 			else:
 				Bandstand.build(self, stand, Vector3(w, d, h), base, yaw)
 			if y < 1.2 and h > 0.15:
-				_blockers.append({"c": Vector2(pos.x, pos.z), "hx": w / 2.0 + 0.3, "hz": d / 2.0 + 0.3, "yaw": yaw})
+				_blockers.append({"c": Vector2(pos.x, pos.z), "hx": w / 2.0 + 0.3, "hz": d / 2.0 + 0.3, "yaw": yaw, "top": h + 0.3 if stand.is_empty() else HOUSE_TOP})
 		"cyl":
-			if stand.is_empty() and fresh.is_empty():
+			if stand.is_empty() and not drawn:
 				_cyl(w, h, mat, base, null, true, 18)
 			if y < 1.2:
-				_blockers.append({"c": Vector2(pos.x, pos.z), "r": w / 2.0 + 0.3})
+				_blockers.append({"c": Vector2(pos.x, pos.z), "r": w / 2.0 + 0.3, "wide": w / 2.0 + 0.7, "top": h})
 		"roof" when stand.is_empty():
 			var mi := _shape(_frustum(w, d, w, 0.15, h), mat, base, yaw)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## The square whose ground p is on, or "".
+func _square_under(p: Vector2) -> String:
+	for id: String in squares:
+		if p.distance_to(squares[id]["c"]) < float(squares[id]["r"]):
+			return id
+	return ""
 
 
 ## Draws what has taken a board shape's place (NewModels.SHAPES), once however many shapes it stands for.
@@ -3425,7 +3466,7 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			else:
 				_box(Vector3(1.7, 0.12, 0.5), wood, pos + Vector3(0, 0.42, 0), yaw)
 				_box(Vector3(1.6, 0.42, 0.4), _mat(7, Color("6e4c32")), pos, yaw)
-			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw})
+			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw, "top": 0.6 if seat == "" else 1.2})
 		"fence", "lowwall":
 			_piece(T + "fence.glb", pos, yaw, 3.5, 0.0, Color(0.85, 0.7, 0.55) if word == "fence" else Color(0.75, 0.75, 0.72), 0.03)
 			_blockers.append({"c": p, "r": 1.3})
@@ -3449,7 +3490,7 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 				_place({"t": "pond", "r": 2.8}, p, 0)
 		"log":
 			_box(Vector3(2.4, 0.55, 0.55), wood, pos, yaw)
-			_blockers.append({"c": p, "hx": 1.3, "hz": 0.4, "yaw": yaw})
+			_blockers.append({"c": p, "hx": 1.3, "hz": 0.4, "yaw": yaw, "top": 1.5})
 		"mushroom":
 			_cyl(0.3, 0.8, _mat(0, Color("efe6d0")), pos, null, true, 10)
 			var cap := SphereMesh.new()
@@ -4358,16 +4399,17 @@ func _process(delta: float) -> void:
 		var unit := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
 		# keep the camera out of houses: pull it in close to Pip where its ray passes through a house box lower than the
 		# eaves (the user prefers this to tilting up over the roofs, 19 Dec)
-		var base_y := _ground_y(target.x, target.z)
-		var want_dist: float = cam_scene.get("dist", murk_fight.view_distance(ViewPrefs.camera_distance()))
-		var dist := want_dist
-		var t := 3.0
-		while t <= want_dist:
-			var q := target + unit * t
-			if q.y - base_y < 9.5 and _in_near_house(Vector2(q.x, q.z)):
-				dist = maxf(t - 1.5, 4.0)
-				break
-			t += 1.0
+		var dist := _camera_reach(target, unit, cam_scene.get("dist", murk_fight.view_distance(ViewPrefs.camera_distance())))
+		if dist < CAM_TIGHT and cam_scene.is_empty() and absf(stick.x) < 0.1 and not debug_frozen:   # his back is to a wall
+			var best := dist
+			var swing := 0.0
+			for turn: float in [-0.5, 0.5, -1.0, 1.0]:
+				var way := Vector3(sin(_cam_yaw + turn) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw + turn) * cos(pitch_try))
+				var room := _camera_reach(target, way, CAM_TIGHT + 2.0)
+				if room > best + 0.4:
+					best = room
+					swing = signf(turn)
+			_cam_yaw = wrapf(_cam_yaw + swing * 1.2 * delta, -PI, PI)
 		var ease_in := 5.0 if cam_scene.is_empty() else 1.6
 		_cam_pitch_eff = lerpf(_cam_pitch_eff, pitch_try, minf(1.0, delta * ease_in))
 		unit = Vector3(sin(_cam_yaw) * cos(_cam_pitch_eff), sin(_cam_pitch_eff), cos(_cam_yaw) * cos(_cam_pitch_eff))
@@ -4540,6 +4582,7 @@ func _host_talks(sp: Dictionary) -> void:
 func _host_view(mid: Vector2, facing: float) -> float:
 	var best := 0.0
 	var least := INF
+	_find_near_cover()
 	for turn: float in [HOST_CAM_TURN, -HOST_CAM_TURN]:
 		var yaw := facing + turn
 		var cam := mid + Vector2(sin(yaw), cos(yaw)) * HOST_CAM_BACK
@@ -4731,25 +4774,71 @@ func lake_anchor(lk: Dictionary) -> Transform3D:
 ## The camera's pull-in test runs 15 steps a frame; checking every house in every loaded chunk each time cost over 3 ms on the
 ## PC (21 Dec). It checks only the houses within 40 m of Pip, listed again every 0.25 s.
 var _near_houses: Array = []
+var _near_trees: Array[Dictionary] = []
 var _near_houses_t := 0.0
 var _near_houses_at := Vector2(INF, INF)
 
 
-func _in_near_house(p: Vector2) -> bool:
+## How far back the camera can stand from `target` along `unit` with no house in the way, and no tree or tower in its face.
+func _camera_reach(target: Vector3, unit: Vector3, want_dist: float) -> float:
+	_find_near_cover()
+	var base_y := _ground_y(target.x, target.z)
+	var dist := want_dist
+	var t := 1.0
+	while t <= want_dist:
+		var q := target + unit * t
+		if _in_near_house(Vector2(q.x, q.z), q.y - base_y, t):
+			dist = maxf(t - 0.5, CAM_NEAREST)
+			break
+		t += 0.5
+	# a tree further off than that is only a tree between them, and Pip walks out from behind it
+	t = dist
+	while t > maxf(dist - CAM_FACE, CAM_NEAREST):
+		var q := target + unit * t
+		if _in_near_tree(Vector2(q.x, q.z), q.y - base_y):
+			dist = maxf(t - 0.5, minf(dist, CAM_TIGHT))
+		t -= 0.5
+	return dist
+
+
+const CAM_NEAREST := 1.6   # the camera never comes nearer to Pip than this
+const CAM_TIGHT := 4.0     # nearer than this it swings round to where there's more room
+const CAM_FACE := 5.0      # what is this near the camera fills the picture
+const HOUSE_TOP := 9.5
+
+
+## The houses and trees round Pip, looked for again when he has walked on or a second has passed.
+func _find_near_cover() -> void:
 	_near_houses_t -= get_process_delta_time()
 	var pp := Vector2(_pip.position.x, _pip.position.z)
-	if _near_houses_t <= 0.0 and (pp.distance_to(_near_houses_at) > 3.0 or _near_houses_t < -1.0):
-		_near_houses_t = 0.0
-		_near_houses_at = pp
-		_near_houses = []
-		for b: Dictionary in _active_blockers:
-			if b.has("hx"):
-				var c: Vector2 = b["c"]
-				if absf(pp.x - c.x) < 30.0 + float(b["hx"]) and absf(pp.y - c.y) < 30.0 + float(b["hz"]):
-					_near_houses.append(b)
-	for b: Dictionary in _near_houses:
+	if _near_houses_t > 0.0 or (pp.distance_to(_near_houses_at) <= 3.0 and _near_houses_t >= -1.0):
+		return
+	_near_houses_t = 0.0
+	_near_houses_at = pp
+	_near_houses = []
+	_near_trees = []
+	for b: Dictionary in _active_blockers:
 		var c: Vector2 = b["c"]
-		if absf(p.x - c.x) < float(b["hx"]) and absf(p.y - c.y) < float(b["hz"]):
+		if b.has("hx"):
+			if absf(pp.x - c.x) < 30.0 + float(b["hx"]) and absf(pp.y - c.y) < 30.0 + float(b["hz"]):
+				_near_houses.append(b)
+		elif b.has("wide") and pp.distance_to(c) < 30.0:
+			_near_trees.append(b)
+
+
+func _in_near_house(p: Vector2, high := 2.0, far := INF) -> bool:
+	for b: Dictionary in _near_houses:
+		if high > float(b.get("top", HOUSE_TOP)) or (far < 3.0 and not b.has("house")):   # it looks over a bench beside him
+			continue
+		var local := (p - (b["c"] as Vector2)).rotated(deg_to_rad(float(b["yaw"])))
+		if absf(local.x) < float(b["hx"]) and absf(local.y) < float(b["hz"]):
+			return true
+	return false
+
+
+func _in_near_tree(p: Vector2, high: float) -> bool:
+	for b: Dictionary in _near_trees:
+		if high < float(b["top"]) and p.distance_to(b["c"]) < float(b["wide"]):
 			return true
 	return false
 
