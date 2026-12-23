@@ -40,7 +40,7 @@ static func build(host: Node, square: String, shape: String, size: Vector3, base
 		"washing_lane":   # its two posts, and all the washing over them: drawn once, with the first
 			var middle: Vector2 = host.squares[square]["c"]
 			if base.x < middle.x:
-				WashingLane.build(host, Vector3(middle.x, base.y, middle.y))
+				WashingLane.new().stand(host, Vector3(middle.x, base.y, middle.y))
 		"steps":
 			var n := maxi(2, roundi(h / 0.3))
 			for i in n:
