@@ -1,0 +1,33 @@
+{
+	"title": "The Visitor's Room: Purl and Toaf",
+	"look": [
+		"Go in, squeeze in between the two cats, and stroke one and then the other.",
+		"Rest his eyes while they both purr.",
+		"Is it cosy enough? What else belongs in here?"
+	],
+	"pr": 557,
+	"card": "THE-303",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-34.0,
+			390.1
+		],
+		"see": [
+			{
+				"at": [
+					-36.48,
+					388.32
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

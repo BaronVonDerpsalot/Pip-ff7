@@ -1,0 +1,32 @@
+{
+	"title": "The Boiler Room",
+	"look": [
+		"Ask the frogs in the bath what's wrong, then let three go at the firebox.",
+		"Get in the bath afterwards."
+	],
+	"pr": 557,
+	"card": "THE-303",
+	"added": "2026-12-23",
+	"order": 7,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-24.4,
+			416.6
+		],
+		"see": [
+			{
+				"at": [
+					-25.12,
+					419.54
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

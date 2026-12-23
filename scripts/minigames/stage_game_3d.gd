@@ -266,7 +266,7 @@ func over_pip(up := 1.45) -> Vector3:
 	return pip_at + Vector3(0, up, 0)
 
 
-func _dress_pip(node: Node) -> void:
+static func _dress_pip(node: Node) -> void:
 	var hull := ShaderMaterial.new()
 	hull.shader = HULL
 	hull.set_shader_parameter("thickness", 0.022)

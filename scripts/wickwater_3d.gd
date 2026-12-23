@@ -478,7 +478,7 @@ func _region_probe() -> void:
 	var n_doors := 0
 	for id: String in squares:
 		for it: Dictionary in squares[id].get("place", []):
-			if it["t"] == "door":
+			if it["t"] == "door" and RoomHost.opens(String(it["text"])):
 				n_doors += 1
 	print("PROBE layout: %d squares, %d streets, %d doors, %d board scenes (%d left out: %s)" % [squares.size(), streets.size(), n_doors,
 			int(layout.get("board_scenes", 0)), (layout.get("board_missing", []) as Array).size(), ", ".join(layout.get("board_missing", []))])
