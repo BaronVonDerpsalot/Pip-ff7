@@ -31,6 +31,7 @@ func _ready() -> void:
 		parcel_snail = ParcelSnail.attach(self)
 		goslings = Goslings.attach(self)
 		lamp_flare = LampFlare.attach(self)
+		steam = TownSteam.attach(self)
 		wildlife = SmallWildlife.in_wickwater(self)
 		NightLook.attach(self)
 		lanterns = LakeLanterns.attach(self)
@@ -45,6 +46,7 @@ var clock: ClockStrikes   ## the Market Square's (THE-308)
 var goslings: Goslings   ## five of them think he's their mum (THE-308)
 var lamp_flare: LampFlare
 var lanterns: LakeLanterns   ## the ones Pip launches on Lantern Lake, and the festival's (THE-319)
+var steam: TownSteam   ## the Steam Baths' steam and the chimneys' smoke (THE-317)
 var wildlife: SmallWildlife   ## birds, butterflies, dragonflies, fish rings, fireflies (THE-316)
 var parcel_snail: ParcelSnail   ## crossing town with a parcel (THE-308)
 

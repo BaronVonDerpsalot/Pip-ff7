@@ -1,0 +1,17 @@
+{
+	"title": "The pot that rings",
+	"look": [
+		"Talk to the pot seller in the Market Square, take the pot to Fennick at the Bandstand, then go back and tell the seller.",
+		"Is it a little bit touching as well as funny? Look at the pot on Fennick's music stand.",
+		"The note itself is silent for now: the words say it rings, but there is no sound yet."
+	],
+	"pr": 584, "card": "THE-223",
+	"added": "2026-12-23",
+	"order": 45,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"quest": "pot_that_rings",
+		"flags": {"lm_welcomed": true, "firefly_joined": true, "band_asked": true},
+		"at": [4, 8]
+	}
+}

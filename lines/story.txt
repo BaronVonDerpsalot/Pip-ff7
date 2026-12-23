@@ -41,6 +41,7 @@ note: Finishing either opens the next pair. The other one stays in the log as a 
 title: Festival prep pair: tune the band and tiptoe
 main: tune_the_band, tiptoe
 finish: all
+side: pot_that_rings
 hold: night | flag:tiptoe_night + !flag:tiptoe_morning + !flag:festival_over
 note: Both must be done before the festival (THE-201, THE-202).
 

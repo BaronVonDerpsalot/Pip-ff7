@@ -66,6 +66,14 @@ firefly.start: The cloth seller keeps looking at you, then looking away. I think
 firefly.deliver: Mistle's by the lamp post in the Dumpling Quarter. She'll be pleased. She'll look worried, but she'll be pleased.
 firefly.tell: Back to the cloth seller, Pip. They'll want to know if it worked.
 
+== pot_that_rings
+giver: the pot seller
+where: the Market Square
+log.start: The pot seller in the Market Square is hiding something under the table.
+firefly.start: The pot seller keeps looking under the table. Don't you want to look? I want to look.
+firefly.carry: That pot's for Fennick, at the Bandstand. Don't knock it on anything, Pip.
+firefly.tell: Back to the pot seller, Pip. He'll want to know where it went.
+
 == barrow_race
 giver: the marshal
 where: Barrow Start, on Bandstand Green

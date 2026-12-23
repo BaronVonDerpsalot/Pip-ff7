@@ -6,7 +6,7 @@
 		{"id": "A", "name": "Market Square", "c": [0, 0], "r": 24, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.62, "stalls": 9, "stall_inset": 6.5, "strollers": 14, "stroll_min": 5.5, "stroll_edge": 9,
 			"crowd": ["crowd_h1_market_hagglers", "crowd_h1_tub_watchers", "bark_courtyard_gossip_squirrel", "bark_festival_frog", "bark_festival_squirrel"],
 			"quest_stalls": {"0": "Ice cream counter"},
-			"story_stalls": {"0": "market_stallholders", "1": "carver_seller", "5": "berry_seller", "7": "cloth_seller"},
+			"story_stalls": {"0": "market_stallholders", "1": "carver_seller", "3": "pot_seller", "5": "berry_seller", "7": "cloth_seller"},
 			"covers": ["c", "b1", "b2"],
 			"place": [
 				{"t": "kit", "creature": "squirrel", "skin": "nutley", "hue": 0.13, "h": 1.1, "at": [-9, 6], "yaw": 130, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_5", "joins": true, "party": [{"creature": "frog", "skin": "croaksworth", "hue": 0.26, "h": 0.9, "at": [1.5, 0.5], "yaw": 105}, {"creature": "frog", "skin": "toad_grump", "hue": 0.39, "h": 1.05, "at": [-0.6, 1.5], "yaw": 160}]},
