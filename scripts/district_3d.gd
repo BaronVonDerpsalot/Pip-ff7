@@ -1787,6 +1787,7 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var c: Vector2 = def["c"]
 		var r: float = def["r"]
 		if not sloped:
+			steps.append_array(_road_floor.square_steps(sq))
 			steps.append(func() -> void: add_child(_road_floor.square(sq)))
 		var dirs := _exit_angles(id)
 		var ring: String = sq.get("ring", "houses")

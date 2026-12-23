@@ -16,6 +16,7 @@ const VERGE := 2.0          # bare earth either side of a street's stones
 const TONGUE := 5.0         # metres a paved square's stones run out along a country road
 const HUB := 0.5            # a square with less paving than this (its share of the radius) has no stone circle of its own
 const LIFT := 0.085         # the stones' top above the square's level (Pip's feet and the props are set to it)
+const SPOKES := 40
 const NEAR := 9.0           # shapes further than this from a patch can't change it
 
 enum {CIRCLE, STREET, LANE}
@@ -123,19 +124,34 @@ func _dist(p: Vector2, what: String, mouth: float) -> float:
 
 # --- The floor ----------------------------------------------------------------------------------------------------
 
+func _rings(sq: Dictionary) -> int:
+	return ceili((float(sq["r"]) + VERGE + PAD) / 2.0)
+
+
+## Works the land's height out ahead for a square's floor, a ring to a step, so that building it doesn't cost a frame 20 ms.
+func square_steps(sq: Dictionary) -> Array[Callable]:
+	var steps: Array[Callable] = []
+	var r := float(sq["r"]) + VERGE + PAD
+	var rings := _rings(sq)
+	for j in rings + 1:
+		steps.append(func() -> void:
+			for i in SPOKES:
+				_host._terrain.drawn((sq["c"] as Vector2) + Vector2.from_angle(TAU * i / SPOKES) * r * j / rings))
+	return steps
+
+
 ## A square's floor: rings of quads round its middle.
 func square(sq: Dictionary) -> MeshInstance3D:
 	var c: Vector2 = sq["c"]
 	var level := float(sq["y"])
 	var r := float(sq["r"]) + VERGE + PAD
-	var rings := ceili(r / 2.0)
-	var spokes := 40
+	var rings := _rings(sq)
 	var pts := PackedVector3Array()
 	for j in rings + 1:
-		for i in spokes + 1:
-			var p := c + Vector2.from_angle(TAU * i / spokes) * r * j / rings
+		for i in SPOKES + 1:
+			var p := c + Vector2.from_angle(TAU * i / SPOKES) * r * j / rings
 			pts.append(Vector3(p.x, _height(p, level if p.distance_to(c) <= float(sq["r"]) else -INF), p.y))
-	return _patch(pts, spokes + 1, Rect2(c, Vector2.ZERO).grow(r))
+	return _patch(pts, SPOKES + 1, Rect2(c, Vector2.ZERO).grow(r))
 
 
 ## A stretch of road's floor. `along` holds its middle line, [point, direction, level] each; `ends` metres are added at both ends
