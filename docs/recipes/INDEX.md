@@ -45,6 +45,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
+| change how the grass or reeds move for Pip's feet and farts, or make another plant do it | `grass-stir.md` |
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
 | change the steam at the baths or the chimney smoke | `town-steam.md` |
 | change a district's landmark (washing, brass pipes, lantern tree, maypole, flags), or add one | `landmarks.md` |
