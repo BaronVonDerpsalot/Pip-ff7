@@ -3,7 +3,7 @@ extends Node3D
 ## One thing you know a district by (THE-321): something solid, in one mesh with its colours painted on its corners, and whatever
 ## moves on it, in one MultiMesh. A landmark says what those are (`_make`) and what of it blocks the way (`solids`); this draws
 ## them, thins out whatever comes between the camera and Pip, and on Low keeps it all still, with no shadow or ink.
-## Who stands where: town_landmarks.gd. Recipe: docs/recipes/washing-lane.md.
+## Who stands where: town_landmarks.gd. Recipe: docs/recipes/landmarks.md.
 
 const CLOTH := preload("res://scripts/landmarks/cloth.gdshader")
 const PAINTED := preload("res://scripts/landmarks/painted.gdshader")

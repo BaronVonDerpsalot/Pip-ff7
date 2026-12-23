@@ -16,4 +16,4 @@ Country lanes between districts keep the default look. Tree leaf tint also follo
 Not done here: gate signs and map entries (other threads).
 
 ## One landmark each (THE-321)
-Reed Row has the first: the washing strung over Washing Lane, with reed bundles round it (`docs/recipes/washing-lane.md`). Nothing below is built until the user has seen that one and said yes.
+Reed Row has the first: the washing strung over Washing Lane, with reed bundles round it (`docs/recipes/landmarks.md`). The user said yes to four more on 2026-12-23: brass pipes in the Organ Courtyard, a lantern tree in the Lantern Market, a maypole on Bandstand Green and flags round Hall Square. The Steam Baths have their steam.

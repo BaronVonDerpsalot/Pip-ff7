@@ -19,11 +19,11 @@ const VIEWS := {
 	"market_near": [Vector2(4, -3), Vector2(9.3, -11), "day", Quality.Tier.MAX],
 	"market_night": [Vector2(0, 13), Vector2(6, -14), "night", Quality.Tier.MAX],
 	"market_low": [Vector2(0, 13), Vector2(6, -14), "night", Quality.Tier.LOW],
-	"green": [Vector2(262, -17), Vector2(255, 3), "day", Quality.Tier.MAX],
-	"green_far": [Vector2(276, -14), Vector2(255, 3), "day", Quality.Tier.MAX],
-	"green_low": [Vector2(262, -17), Vector2(255, 3), "day", Quality.Tier.LOW],
+	"green": [Vector2(254, -2), Vector2(280.2, -17.5), "day", Quality.Tier.MAX],
+	"green_near": [Vector2(270, -12), Vector2(280.2, -17.5), "day", Quality.Tier.MAX],
+	"green_low": [Vector2(254, -2), Vector2(280.2, -17.5), "day", Quality.Tier.LOW],
 	"organ": [Vector2(8, 184), Vector2(-9, 204), "day", Quality.Tier.MAX],
-	"organ_east": [Vector2(-8, 192), Vector2(18, 188), "day", Quality.Tier.MAX],
+	"organ_west": [Vector2(9, 196), Vector2(-10, 186), "day", Quality.Tier.MAX],
 	"organ_low": [Vector2(8, 184), Vector2(-9, 204), "day", Quality.Tier.LOW],
 	"hall": [Vector2(0, -214), Vector2(0, -240), "day", Quality.Tier.MAX],
 	"hall_road": [Vector2(0, -190), Vector2(0, -222), "day", Quality.Tier.MAX],
@@ -104,7 +104,7 @@ func _look_from(v: String) -> void:
 	_cam_yaw = atan2(p.x - to.x, p.y - to.y)
 	_pip.rotation.y = _cam_yaw + PI
 	_apply_light(VIEWS[v][2])
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(6.0 if VIEWS[v][2] == "night" else 2.5).timeout
 	if _out == "":
 		return
 	for layer: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):

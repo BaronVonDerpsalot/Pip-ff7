@@ -1,0 +1,46 @@
+{
+	"title": "A landmark for four more districts",
+	"look": [
+		"Organ Courtyard: tall brass pipes round the pond. Do they belong there?",
+		"Lantern Market: a tree of paper lanterns by the clock end of the square. Look again at night, when they light.",
+		"Bandstand Green: a striped maypole. Committee Hall: flags at each road into the square.",
+		"Does each one tell you where you are from a street away, and does anything get in your way?"
+	],
+	"pr": 594,
+	"card": "THE-321",
+	"added": "2026-12-23",
+	"order": 73,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			8,
+			184
+		],
+		"see": [
+			{
+				"at": "OC.c",
+				"say": "Look round the pond at the brass pipes.",
+				"h": 5
+			},
+			{
+				"at": "A",
+				"say": "Now the lantern tree in the Market Square.",
+				"h": 5
+			},
+			{
+				"at": "BG.c",
+				"say": "Now the maypole on Bandstand Green.",
+				"h": 5
+			},
+			{
+				"at": "CH.c",
+				"say": "Last, the flags round Hall Square.",
+				"h": 5
+			}
+		]
+	}
+}
