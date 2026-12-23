@@ -13,7 +13,11 @@ uniform float band_mid = 0.08;
 uniform float band_lit = 0.55;
 uniform float lamp_gain = 1.0;
 
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 const float LIT_THROUGH = 0.3;
+#else
+const float LIT_THROUGH = 0.12;   // Forward+ adds light before the picture's curve, and more than this washes the colours out
+#endif
 const int SHEET = 0;
 const int STRIPES = 1;
 const int SHIRT = 2;
