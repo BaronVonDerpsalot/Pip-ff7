@@ -1,0 +1,6 @@
+{
+	"title": "The found tadpoles keep singing",
+	"look": ["Find the tadpoles: each should keep humming as it follows you, adding a part.", "Listen for the three-part harmony, and that it isn't too loud against the music."],
+	"pr": 0, "card": "", "added": "2026-12-23", "order": 60,
+	"jump": {"chapter": "wk_tutorial", "flags": {"lm_welcomed": true, "firefly_joined": true}, "quest": "lost_tadpoles", "at": [397, -22]}
+}

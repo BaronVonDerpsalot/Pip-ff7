@@ -39,6 +39,14 @@ func count() -> int:
 	return _out.size()
 
 
+## Where a found one is, or Vector3.INF if `id` isn't behind Pip.
+func position_of(id: String) -> Vector3:
+	for o: Dictionary in _out:
+		if o["id"] == id:
+			return (o["body"] as Node3D).position
+	return Vector3.INF
+
+
 static func _passes(checks: String) -> bool:
 	for chk in checks.split("+", false):
 		if not QuestLog.passes(chk.strip_edges()):
