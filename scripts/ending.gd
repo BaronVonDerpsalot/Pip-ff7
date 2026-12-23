@@ -1,12 +1,13 @@
 class_name Ending
 extends Control
 ## The ending, for after Wickwater's finale (THE-254). It stands alone: change to scenes/ending.tscn and it plays through
-## to the title. In order: the village at dusk; Pip and Firefly set off down the lamp-lit road ("To be continued"); the
+## to the devlog and then the title. In order: the village at dusk; Pip and Firefly set off down the lamp-lit road ("To be continued"); the
 ## credits roll beside an album of what became of everybody; the dedication, with Pip back to say goodbye.
 ##
 ## The words are in lines/ending.txt and the credits in lines/credits.txt, both read when it runs. `talk` moves on, or
-## speeds the credits up while held; `fart` works all the way through, because it would. It never needs a press until the
-## dedication, which waits for one. Pictures: tools/ending/make_art.py. How to hook it up: docs/recipes/ending.md.
+## speeds the credits up while held; `fart` works all the way through, because it would. It never needs a press: the
+## dedication stays up a good while and then goes on by itself. The village and the road are live 3D sets (EndingPlace); the
+## album's pictures come from tools/ending/make_art.py. How to hook it up: docs/recipes/ending.md.
 
 signal part_started(part: StringName)
 
@@ -19,25 +20,13 @@ const GOLD := Color(0.98, 0.82, 0.5)
 const INK := Color(0.2, 0.15, 0.13)
 const SHADOW := Color(0.05, 0.04, 0.07, 0.9)
 
-## The lamp posts on the road painting, near to far: where the lamp hangs, in the 1920 x 1080 painting.
-const POSTS: Array[Vector2] = [
-	Vector2(386, 800), Vector2(1442, 728), Vector2(690, 576), Vector2(1200, 580), Vector2(825, 420),
-	Vector2(1084, 434), Vector2(869, 374), Vector2(1043, 376), Vector2(893, 350), Vector2(1016, 356),
-	Vector2(909, 330), Vector2(997, 338), Vector2(923, 318), Vector2(985, 326),
-]
-const HORIZON := 299.0  ## where the road vanishes, in pixels down the painting
-const VANISH := Vector2(955, HORIZON)
-## Hut windows across the marsh, lit once the lamps have caught.
-const WINDOWS: Array[Vector2] = [Vector2(352, 290), Vector2(528, 292), Vector2(668, 294), Vector2(1258, 290), Vector2(1392, 292), Vector2(1548, 290)]
-## Where the stool stands in the village painting.
-const SEAT := Vector2(1010, 690)
-const LAMP_SLOTS := 16  # LAMPS in ending_road.gdshader; the last one is Firefly
-
 ## Set just before changing to this scene to come back somewhere other than the title. Used once, then cleared.
 static var return_to := ""
 
 @export var dedication := "for Christine"
 @export_file("*.tscn") var after_scene := "res://scenes/title_screen.tscn"
+## The credits lead on to this, and it goes to `after_scene` when it is done (the user, LPR-36). "" leaves it out.
+@export_file("*.tscn") var devlog := "res://scenes/devlog_credits.tscn"
 ## Seconds a line of the opening stays up when nobody presses anything.
 @export var line_seconds := 6.0
 ## The least time each photo gets, in seconds. Longer credits give each one longer.
@@ -48,6 +37,8 @@ static var return_to := ""
 @export var start_at: StringName = &"evening"
 ## Seconds the dedication stands alone before a press can end it.
 @export var dedication_hold := 4.0
+## And how long it stays up after that before it goes on by itself.
+@export var dedication_seconds := 14.0
 
 ## Which part is playing: evening, road, credits, dedication or leaving (for tests).
 var part: StringName = &""
@@ -55,15 +46,11 @@ var photos_shown := 0
 
 var _babble: Babble
 var _village: TextureRect
-var _crowd: EndingCrowd
+var _green: EndingPlace      # the set in it
 var _murmur: AudioStreamPlayer
-var _road: Control
-var _road_mat: ShaderMaterial
+var _road: TextureRect
+var _lane: EndingPlace
 var _lamp_on: Array[float] = []
-var _glows: Array[Sprite2D] = []
-var _window_glows: Array[Sprite2D] = []
-var _pip: AnimatedSprite2D
-var _firefly: Sprite2D
 var _walker: Tween
 var _walk := 0.0          # how far down the road Pip is: 0 at our feet, 1 nearly out of sight
 var _shade: ColorRect
@@ -105,9 +92,9 @@ func _play() -> void:
 ## Starting past the road (start_at): the lamps are already lit.
 func _skip_to_lit_road() -> void:
 	_road.visible = true
-	_lamp_on.fill(1.0)
-	for g in _window_glows:
-		g.modulate.a = 0.8
+	for i in EndingPlace.POSTS:
+		_lamp_on[i] = 1.0
+	_lane.light_windows(1.0)
 	_fade(_black, 0.0, 1.0)
 
 
@@ -118,10 +105,6 @@ func _start(which: StringName) -> void:
 
 func _evening() -> void:
 	_start(&"evening")
-	_crowd = EndingCrowd.new()
-	_village.add_child(_crowd)
-	_village.move_child(_crowd, 0)
-	_crowd.save_a_seat(SEAT)
 	_murmur = AudioStreamPlayer.new()
 	var hum := load("res://assets/audio/ambience/crowd_murmur.ogg") as AudioStreamOggVorbis
 	hum.loop = true
@@ -130,15 +113,13 @@ func _evening() -> void:
 	_murmur.autoplay = true
 	add_child(_murmur)
 	_village.visible = true
-	var push := create_tween()
-	push.tween_property(_village, "scale", Vector2.ONE * 1.12, 45.0).from(Vector2.ONE)
-	create_tween().tween_property(_village, "modulate", Color(0.74, 0.64, 0.86), 34.0)  # it gets late
+	_green.create_tween().tween_method(func(k: float) -> void: _green.set_light("golden", "dusk", k), 0.0, 1.0, 34.0)  # it gets late
 	_fade(_black, 0.0, 2.5)
 	await _wait(2.2, false)
 	var story := DialogueBox.load_conversation("evening", LINES)
 	for i in story.size():
 		if i == story.size() - 1:
-			_take_the_seat()
+			_green.take_the_seat()
 		var line := story[i]
 		var l := _label(line.text, 58, CREAM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -156,33 +137,15 @@ func _evening() -> void:
 		await _wait(0.7, false)
 	_fade(_black, 1.0, 1.4)
 	await _wait(1.5, false)
-	_village.queue_free()  # the crowd is live 3D: gone before the road
+	_village.queue_free()  # one live set at a time
 	if _murmur != null:
 		_murmur.queue_free()
-
-
-## Pip walks in along the front of the crowd to the stool, and they all turn round.
-func _take_the_seat() -> void:
-	var pip := AnimatedSprite2D.new()
-	pip.sprite_frames = load("res://assets/pip/pip_frames.tres") as SpriteFrames
-	pip.offset = Vector2(0, -117)
-	pip.scale = Vector2.ONE * EndingCrowd.pip_pixels(SEAT.y) / 245.0  # he is 245 px of his 320 px frame
-	pip.self_modulate = Color(0.88, 0.70, 0.70)  # in the long shadow, like the others nearby
-	pip.position = Vector2(-160, SEAT.y + 12)
-	_village.add_child(pip)
-	_village.move_child(pip, _crowd.get_index() + 1)
-	pip.play(&"walk_right")
-	var walk := create_tween()
-	walk.tween_property(pip, "position:x", SEAT.x - 120, 5.0)
-	walk.tween_callback(pip.play.bind(&"idle_upright"))
-	walk.tween_callback(_crowd.greet.bind(SEAT))
 
 
 func _set_off() -> void:
 	_start(&"road")
 	_road.visible = true
-	_place_pip(0.07)
-	_pip.play(&"idle_up")
+	_lane.face(true)
 	_fade(_black, 0.0, 2.0)
 	await _wait(2.4, false)
 	var said := DialogueBox.load_conversation("road", LINES)
@@ -194,11 +157,9 @@ func _set_off() -> void:
 		_say(said[i])
 		await _wait(3.4, true)
 		_hush()
-	_pip.play(&"walk_up")
+	_lane.pip_does("pip_walk")
 	_walker = create_tween()
-	_walker.tween_property(self, "_walk", 1.0, 17.0)
-	var closer := create_tween()
-	closer.tween_property(_road, "scale", Vector2.ONE * 1.16, 26.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_walker.tween_property(self, "_walk", 1.0, 30.0)
 	await _wait(5.0, true)
 	if not is_inside_tree():
 		return
@@ -223,14 +184,13 @@ func _set_off() -> void:
 
 ## The lamps catch one after another, away down the road, then the windows beyond.
 func _light_lamps() -> void:
-	for i in POSTS.size():
+	for i in EndingPlace.POSTS:
 		var t := create_tween()
 		t.tween_method(_set_lamp.bind(i), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await _wait(lerpf(0.55, 0.16, float(i) / POSTS.size()), false)
+		await _wait(lerpf(0.55, 0.16, float(i) / EndingPlace.POSTS), false)
 		if not is_inside_tree():
 			return
-	for g in _window_glows:
-		_fade(g, 0.8, 1.5)
+	_lane.create_tween().tween_method(_lane.light_windows, 0.0, 1.0, 1.5)
 	await _wait(1.0, false)
 
 
@@ -238,8 +198,8 @@ func _credits() -> void:
 	_start(&"credits")
 	if start_at == &"credits":
 		_skip_to_lit_road()
+		_walk = 1.0
 	_fade(_shade, 0.62, 2.0)
-	_fade(_pip, 0.0, 3.0)  # over the hill
 	_fill_roll()
 	var photos := _read_album()
 	await get_tree().process_frame  # the roll's height is known once it has been laid out
@@ -275,16 +235,15 @@ func _dedication() -> void:
 	if start_at == &"dedication":
 		_skip_to_lit_road()
 	_album.visible = false
-	_road.scale = Vector2.ONE
 	_fade(_shade, 0.18, 3.0)
 	# Pip comes back up the road to say goodbye.
 	if _walker != null:
 		_walker.kill()
-	_place_pip(0.62)
-	_pip.play(&"walk_down")
-	_fade(_pip, 1.0, 0.8)
+	_walk = 0.32
+	_lane.face(false)
+	_lane.pip_does("pip_walk")
 	_walker = create_tween()
-	_walker.tween_property(self, "_walk", 0.06, 6.0)
+	_walker.tween_property(self, "_walk", 0.0, 6.0)
 	await _wait(2.0, false)
 	if not is_inside_tree():
 		return
@@ -297,17 +256,15 @@ func _dedication() -> void:
 	await _wait(4.1, false)
 	if not is_inside_tree():
 		return
-	_pip.play(&"idle_down")
+	_lane.pip_does("pip_idle")
 	await _wait(dedication_hold, false)
 	if not is_inside_tree():
 		return
-	_hint.text = "%s to finish" % GameSettings.binding_name(&"talk", _on_pad).get_slice(" / ", 0)
+	_hint.text = "%s to go on" % GameSettings.binding_name(&"talk", _on_pad).get_slice(" / ", 0)
 	_fade(_hint, 0.75, 1.5)
-	_pressed = false
-	while not _pressed:
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
+	await _wait(dedication_seconds, true)
+	if not is_inside_tree():
+		return
 	_start(&"leaving")
 	_fade(_hint, 0.0, 0.3)
 	_fart_wait = 0.0
@@ -328,8 +285,13 @@ func _dedication() -> void:
 		await _wait(2.4, true)
 		if not is_inside_tree():
 			return
-	if after_scene != "":
+	if after_scene == "":
+		return
+	if devlog == "":
 		ScreenChanger.go(after_scene, &"")
+	else:
+		DevlogCredits.return_to = after_scene
+		ScreenChanger.go(devlog, &"")
 
 
 ## Pip holds up a sealed tin with a film in it, which he has no way of knowing.
@@ -379,19 +341,9 @@ func _process(delta: float) -> void:
 	_fart_wait = maxf(_fart_wait - delta, 0.0)
 	if not _road.visible:
 		return
-	_place_pip(_walk)
-	var lamps: Array[Vector4] = []
-	for i in LAMP_SLOTS:
-		lamps.append(Vector4.ZERO)
-	for i in POSTS.size():
-		var near := _nearness(POSTS[i].y)
-		var flicker := 1.0 + 0.05 * sin(_time * 5.3 + i * 2.1) + 0.03 * sin(_time * 11.7 + i)
-		lamps[i] = Vector4(POSTS[i].x / VIEW.x, POSTS[i].y / VIEW.y, 0.012 + 0.27 * near,
-				lerpf(0.4, 1.0, sqrt(near)) * _lamp_on[i] * flicker)
-		_glows[i].modulate.a = clampf(_lamp_on[i], 0.0, 1.0) * flicker * 0.9
-	var ff := _firefly.position / VIEW
-	lamps[LAMP_SLOTS - 1] = Vector4(ff.x, ff.y, 0.03 + 0.16 * _firefly.scale.x, 0.8 * _pip.modulate.a)
-	_road_mat.set_shader_parameter(&"lamps", lamps)
+	_lane.walk_to(_walk)
+	for i in EndingPlace.POSTS:
+		_lane.light_lamp(_lamp_on[i] * (1.0 + 0.05 * sin(_time * 5.3 + i * 2.1) + 0.03 * sin(_time * 11.7 + i)), i)
 
 
 func _input(event: InputEvent) -> void:
@@ -440,30 +392,12 @@ func _let_one_off() -> void:
 			swing.tween_property(photo, "rotation", rest + 0.09, 0.07)
 			swing.tween_property(photo, "rotation", rest, 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		_puff(self, Vector2(500, 640), 1.0)
-	elif _road.visible and _pip.modulate.a > 0.5:
-		_puff(_road, _pip.position - Vector2(0, 40) * _pip.scale.x, _pip.scale.x)
+	elif _road.visible:
+		var at := _lane.pip().global_position
+		var behind := _lane.on_screen(at + Vector3(0.0, 0.3, 0.0))
+		_puff(_road, behind, clampf((behind.y - _lane.on_screen(at + Vector3(0.0, 1.45, 0.0)).y) / 260.0, 0.08, 1.0))
 	else:
 		_puff(self, Vector2(VIEW.x * 0.5, VIEW.y - 60), 1.0)
-
-
-# --- Pip on the road --------------------------------------------------------------------------------------------------
-
-## 1 at the bottom of the painting, 0 at the vanishing point.
-func _nearness(y: float) -> float:
-	return clampf((y - HORIZON) / (VIEW.y - HORIZON), 0.0, 1.0)
-
-
-## Puts Pip and Firefly `far` down the road (0 to 1): even steps on the ground, so he shrinks the way the posts do.
-func _place_pip(far: float) -> void:
-	_walk = far
-	var y := HORIZON + 700.0 / (1.0 + far * 11.0)
-	var size := (y - HORIZON) / 700.0
-	_pip.position = Vector2(lerpf(VANISH.x, 940.0, size), y)
-	_pip.scale = Vector2.ONE * size * 1.05
-	var bob := Vector2(sin(_time * 1.7) * 14.0, sin(_time * 2.9) * 12.0)
-	_firefly.position = _pip.position + (Vector2(130, -235) + bob) * size
-	_firefly.scale = Vector2.ONE * size
-	_firefly.modulate.a = _pip.modulate.a
 
 
 func _set_lamp(amount: float, i: int) -> void:
@@ -615,42 +549,18 @@ func _build() -> void:
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
 
-	_village = _painting("village")
-	_village.pivot_offset = Vector2(900, 260)
+	_village = EndingPlace.view(&"village")
+	_green = _village.get_meta(&"place")
 	add_child(_village)
 	_village.add_child(_lower_shade())
 	_village.visible = false
 
-	_road = Control.new()
-	_road.size = VIEW
-	_road.pivot_offset = VANISH
+	_road = EndingPlace.view(&"road")
+	_lane = _road.get_meta(&"place")
 	_road.visible = false
 	add_child(_road)
-	var painting := _painting("road")
-	_road_mat = ShaderMaterial.new()
-	_road_mat.shader = load("res://scripts/ending_road.gdshader") as Shader
-	painting.material = _road_mat
-	_road.add_child(painting)
-	for at in WINDOWS:
-		var w := _glow(Color(1.0, 0.72, 0.35), 0.16)
-		w.position = at
-		w.modulate.a = 0.0
-		_road.add_child(w)
-		_window_glows.append(w)
-	for at in POSTS:
-		var g := _glow(Color(1.0, 0.76, 0.38), 0.16 + 0.95 * _nearness(at.y))
-		g.position = at
-		g.modulate.a = 0.0
-		_road.add_child(g)
-		_glows.append(g)
-		_lamp_on.append(0.0)
-	_pip = AnimatedSprite2D.new()
-	_pip.sprite_frames = load("res://assets/pip/pip_frames.tres") as SpriteFrames
-	_pip.offset = Vector2(0, -117)  # his feet, as in scenes/pip.tscn
-	_pip.self_modulate = Color(0.86, 0.72, 0.70)
-	_road.add_child(_pip)
-	_firefly = _glow(Color(1.0, 0.86, 0.45), 1.0)
-	_road.add_child(_firefly)
+	_lamp_on.resize(EndingPlace.POSTS)
+	_lamp_on.fill(0.0)
 
 	_shade = ColorRect.new()
 	_shade.color = Color(0.03, 0.03, 0.08)
@@ -697,14 +607,6 @@ func _build() -> void:
 	for c in get_children():
 		if c is Control:
 			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-func _painting(which: String) -> TextureRect:
-	var t := TextureRect.new()
-	t.texture = load(ART % which) as Texture2D
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.size = VIEW
-	return t
 
 
 ## Darkens the bottom of a painting, so words read over it.
