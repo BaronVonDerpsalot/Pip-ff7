@@ -50,6 +50,8 @@ var _enabled: Array[bool] = []
 var _sel := 0
 var _command := 0  # remembered when going into a page and back
 var _info: Label  # the description line on the Items and Farts pages
+var _pip: MenuPip  # on the party page
+var _party_window: Control
 var _busy := false  # the save slots are open over the menu
 
 
@@ -179,6 +181,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_back(true)
 	elif MenuNav.is_back(event):
 		_back(false)
+	elif event.is_action_pressed("fart") and page == Page.PARTY and is_instance_valid(_pip):
+		_pip.fart(_party_window)
 
 
 func _on_moved(dir: Vector2i, repeated: bool) -> void:
@@ -309,6 +313,11 @@ func _build_party() -> void:
 			var empty := Control.new()
 			empty.custom_minimum_size.y = 200
 			list.add_child(empty)
+	_party_window = party
+	_pip = MenuPip.new()
+	_pip.position = Vector2(1446 - MenuPip.PICTURE.x, 846 - MenuPip.PICTURE.y)
+	_pages.add_child(_pip)
+	_build_nudge()
 
 	var commands := _window(Rect2(1490, 60, 370, 0))
 	var column := _column(commands, 6)
@@ -334,6 +343,24 @@ func _build_party() -> void:
 	var place := UIStyle.label(_place_name(), 38)
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	where.add_child(place)
+
+
+## What to do next, in the room under the party: the quest log's own line, so nobody has to go looking for it.
+func _build_nudge() -> void:
+	var words := QuestNudge.log_line()
+	if words == "" or GameState.party.size() >= SLOTS:
+		return
+	var box := VBoxContainer.new()
+	box.theme = UIStyle.menu_theme()
+	box.position = Vector2(100, 590)
+	box.size = Vector2(700, 230)
+	box.alignment = BoxContainer.ALIGNMENT_END
+	box.add_child(UIStyle.label("What now?", 36, "label"))
+	var line := UIStyle.label(words, 34)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size.x = 700
+	box.add_child(line)
+	_pages.add_child(box)
 
 
 func _member_row(id: String) -> Control:

@@ -7,7 +7,7 @@ extends Control
 ## Sized for the 1920x1080 view; give it a rect of about 1500x840.
 
 const INK := Color(1.0, 0.97, 0.9)
-const DIM := Color(1.0, 0.97, 0.9, 0.55)
+const DIM := Color(0.8, 0.86, 1.0, 0.72)
 const GOLD := Color(0.95, 0.85, 0.55)
 const LIST_WIDTH := 500.0
 
@@ -166,7 +166,7 @@ func _list_row(id: String) -> PanelContainer:
 	var on := shown.find(id) == chosen
 	var row := PanelContainer.new()
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.16, 0.2, 0.13, 0.92) if on else Color(0, 0, 0, 0)
+	box.bg_color = Color(1.0, 0.9, 0.5, 0.16) if on else Color(0, 0, 0, 0)
 	box.border_color = GOLD if on else Color(0, 0, 0, 0)
 	box.set_border_width_all(3 if on else 0)
 	box.set_corner_radius_all(12)
@@ -276,6 +276,6 @@ func _label(text: String, font_size: int, colour: Color) -> Label:
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", colour)
-	l.add_theme_color_override("font_outline_color", Color(0.06, 0.05, 0.04, 0.9))
+	l.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.16, 0.9))
 	l.add_theme_constant_override("outline_size", maxi(4, font_size / 8))
 	return l

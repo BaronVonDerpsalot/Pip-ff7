@@ -1,6 +1,6 @@
 class_name QuestLogPanel
 extends CanvasLayer
-## The quest log over the game (a QuestLogView on a shaded card). A pause menu opens it like SaveMenu:
+## The quest log over the game (a QuestLogView in one of the menu's blue windows). A pause menu opens it like SaveMenu:
 ##   var log := QuestLogPanel.open(get_tree())
 ##   await log.closed
 ## It pauses the game while it's open and puts the pause back as it found it, so it can open on top of a pause
@@ -12,7 +12,7 @@ signal closed
 ## The one open now, if any.
 static var current: QuestLogPanel
 
-const CARD := Vector2(1560, 880)
+const CARD := Vector2(1800, 890)
 
 var view: QuestLogView
 var _was_paused := false
@@ -34,18 +34,12 @@ func _ready() -> void:
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 	var shade := ColorRect.new()
-	shade.color = Color(0.03, 0.04, 0.03, 0.62)
+	shade.color = Color(0.0, 0.0, 0.05, 0.45)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var card := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.08, 0.07, 0.9)
-	style.border_color = Color(0.85, 0.78, 0.62, 0.9)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(18)
-	style.set_content_margin_all(34)
-	card.add_theme_stylebox_override("panel", style)
-	card.position = (Screen.VIEW - CARD) * 0.5
+	var card := UIWindow.new()
+	card.theme = UIStyle.menu_theme()
+	card.position = Vector2((Screen.VIEW.x - CARD.x) * 0.5, 60)
 	card.size = CARD
 	add_child(card)
 	var inner := VBoxContainer.new()
@@ -53,12 +47,10 @@ func _ready() -> void:
 	view = QuestLogView.new()
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inner.add_child(view)
-	var hint := Label.new()
-	hint.text = "Up / down: pick a quest   ·   Back: close"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hint.add_theme_font_size_override("font_size", 24)
-	hint.add_theme_color_override("font_color", QuestLogView.DIM)
-	inner.add_child(hint)
+	var hints := ButtonHints.new()
+	hints.at_foot()
+	hints.show_hints([[ButtonHints.BACK, "Back"]])
+	add_child(hints)
 	# The key that opened it is still down this frame.
 	await get_tree().process_frame
 	_ready_for_input = true
