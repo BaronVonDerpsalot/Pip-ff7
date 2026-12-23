@@ -31,7 +31,12 @@ Forward+ on the software Vulkan driver, with its own screen; `--fixed-fps 24` so
 `serve=` keeps it open: write `shot=caught,sass every=14` to `/tmp/ask` and it films those, then waits. `film_shots.gd` is read
 again each time; a change to the other scripts needs a restart (write `quit`).
 
+A full film at 960x540 took about 80 minutes with two of these, near 1 to 2 frames a second between them. For a rough cut, film
+with `every=2`: `cut.py` holds each frame for two, and nobody waits an hour.
+
 ## Gotchas
+- **`every=` sticks** (2026-12-23): the server remembers it from the last ask, so a "full" run after a quick look came out one
+  frame in twelve. Say `every=1`.
 - **Two Godots at once, no more** (2026-12-23): a third ran the machine out of memory, or fell back to OpenGL and hung.
 - **Keep the server open** (2026-12-23): the streets take 35 to 75 s to load, a shot a few seconds.
 - **The town gets in the way** (2026-12-23): villagers wander into shot, their talk floats over their heads, doors have light

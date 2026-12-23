@@ -53,6 +53,26 @@ def ease(x):
     return 1 - (1 - x) ** 3
 
 
+def digits(draw, text, x, y, high):
+    """An alarm clock's figures, in the middle of (x, y)."""
+    wide, thick, colour = high * 0.52, high * 0.13, (255, 190, 30)
+    lit = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
+    step = [high * 0.34 if c == ":" else wide + high * 0.2 for c in text]
+    x -= sum(step) / 2
+    top, mid, low = y - high / 2, y, y + high / 2
+    for c, s in zip(text, step):
+        if c == ":":
+            for dot in (y - high * 0.2, y + high * 0.2):
+                draw.rectangle((x, dot - thick / 2, x + thick, dot + thick / 2), fill=colour)
+        for bar in lit.get(c, ""):
+            a, b = {"a": ((0, top), (wide, top)), "g": ((0, mid), (wide, mid)), "d": ((0, low), (wide, low)), "f": ((0, top), (0, mid)),
+                    "b": ((wide, top), (wide, mid)), "e": ((0, mid), (0, low)), "c": ((wide, mid), (wide, low))}[bar]
+            k = thick * 0.7
+            dx, dy = (k, 0) if a[1] == b[1] else (0, k)
+            draw.line((x + a[0] + dx, a[1] + dy, x + b[0] - dx, b[1] - dy), fill=colour, width=round(thick))
+        x += s
+
+
 def panels(shots, size, t, clock):
     """The pictures side by side on black, each sliding in a beat after the last, with the time of day between them."""
     w, h = size
@@ -77,23 +97,20 @@ def panels(shots, size, t, clock):
         left, top = (im.width - bw) // 2, (im.height - bh) // 2
         page.paste(im.crop((left, top, left + bw, top + bh)), (int(x0 + dx * away * w), int(y0 + dy * away * h)))
     if n == 2 and t > beat * 2:
-        draw = ImageDraw.Draw(page)
-        text = f"17:{clock // 60 % 60:02d}:{clock % 60:02d}"
-        draw.text((int(w * 0.78), int(h * 0.19)), text, font=font(h // 11), fill=(255, 196, 40), anchor="mm")
+        digits(ImageDraw.Draw(page), f"17:{clock // 60 % 60:02d}:{clock % 60:02d}", w * 0.785, h * 0.185, h * 0.10)
     return page
 
 
 def title(im, t):
-    """The song's name, low on the lake, there and gone."""
+    """The song's name, in the sky over the sunrise, there and gone."""
     a = min(ease((t - 4.0) / 1.2), 1 - ease((t - 9.6) / 1.2))
     if a <= 0:
         return im
     w, h = im.size
     over = Image.new("RGBA", im.size)
     d = ImageDraw.Draw(over)
-    for y, size, text in [(0.40, 13, "I Was the Sun"), (0.51, 24, "(Before It Was Cool)")]:
-        d.text((w / 2, h * y), text, font=font(h // size), fill=(255, 255, 255, int(255 * a)), anchor="mm",
-               stroke_width=max(1, h // 270), stroke_fill=(20, 60, 80, int(150 * a)))
+    for y, size, text in [(0.11, 9, "I Was the Sun"), (0.215, 18, "(Before It Was Cool)")]:
+        d.text((w / 2, h * y), text, font=font(h // size), fill=(92, 38, 58, int(255 * a)), anchor="mm")
     return Image.alpha_composite(im.convert("RGBA"), over).convert("RGB")
 
 

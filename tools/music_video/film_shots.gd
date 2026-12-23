@@ -122,7 +122,7 @@ func _place(named: String) -> Vector2:
 func _time_of_day(named: String) -> String:
 	if named.begins_with("dusk") or named.begins_with("hero") or named == "split_a1" or named == "strut_away":
 		return "dusk"
-	if named.begins_with("split") or named.begins_with("hide") or named in ["strut_front", "sass", "strut_side", "shrug", "wiggle", "kiss"]:
+	if named.begins_with("split") or named.begins_with("hide") or named in ["dawn_lake", "strut_front", "sass", "strut_side", "shrug", "wiggle", "kiss"]:
 		return "golden"
 	if named.begins_with("night"):
 		return "bluehour"
@@ -437,7 +437,8 @@ func _set_dawn_lake() -> void:
 
 
 func _do_dawn_lake(t: float) -> void:
-	_look(_at(399.0, -31.0, 1.6) + Vector3(0.25 * t, 0.05 * t, 0.12 * t), _at(458, -3, 4.0), 44.0)
+	_look(_at(399.0, -31.0, 1.6) + Vector3(0.25 * t, 0.05 * t, 0.12 * t), _at(458, -3, 7.0), 44.0)
+	_sky("golden", Vector3(59.0, lerpf(4.0, 12.0, t / seconds(_shot)), 31.0).normalized() * 15.0)   # the sun, coming up
 
 
 func _set_dawn_rocks() -> void:
@@ -445,11 +446,11 @@ func _set_dawn_rocks() -> void:
 
 
 func _rocks() -> void:
-	_thing("rock_mossy", _at(288.6, 207.6), 200.0, 1.5)
+	_thing("rock_mossy", _at(286.7, 203.6), 200.0, 1.15)
 
 
 func _do_dawn_rocks(t: float) -> void:
-	_drift(_at(284.0, 195.5, 0.85), _at(293.0, 209.5, 1.3), Vector3(1.4, 0.0, -0.4), t, 42.0)
+	_drift(_at(285.5, 195.0, 0.85), _at(292.6, 207.5, 1.3), Vector3(1.0, 0.0, -0.3), t, 42.0)
 
 
 func _set_dawn_tree() -> void:
@@ -505,10 +506,10 @@ func _set_dash_rocks() -> void:
 func _do_dash_rocks(t: float) -> void:
 	_drift(_at(285.6, 195.0, 0.9), _at(291.8, 205.2, 0.9), Vector3(0.4, 0.0, 0.0), t, 42.0)
 	if t < 4.0 * BEAT:
-		_cartwheel(_d[0], _at(292.2, 203.8), _at(288.0, 209.8), 0.5 * BEAT, 3.2 * BEAT, 2.0, t)
+		_cartwheel(_d[0], _at(291.6, 202.8), _at(286.9, 205.0), 0.5 * BEAT, 3.6 * BEAT, 2.0, t)
 	else:   # and only his eyes over the top of it, a moment too late
 		var up := smoothstep(4.6, 5.0, t / BEAT) * (1.0 - smoothstep(6.6, 6.9, t / BEAT))
-		_act(_d[0], _at(289.0, 208.9) + Vector3.UP * (0.85 * up + 0.1), _yaw_to(_at(289.0, 208.9), film.cam.position), &"pip_idle")
+		_act(_d[0], _at(287.0, 204.7) + Vector3.UP * (0.75 * up + 0.05), _yaw_to(_at(287.0, 204.7), film.cam.position), &"pip_idle")
 
 
 func _set_dash_roofs() -> void:
@@ -1263,7 +1264,7 @@ func _set_bang_pack() -> void:
 
 ## Twice as many every half bar, up the road at us.
 func _do_bang_pack(t: float) -> void:
-	var z := 32.5 + 7.6 * t
+	var z := 32.0 + 6.3 * t   # stops short of the next gate, whose sign fills the lens
 	var at := _at(ROAD.x, z)
 	_act(_d[0], at, 0.0, &"anime/run", {}, t, 1.15)
 	var half := t / (BAR * 0.5)
