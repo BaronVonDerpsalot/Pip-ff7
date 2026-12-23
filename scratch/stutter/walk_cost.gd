@@ -30,6 +30,8 @@ func _run() -> void:
 	var frames := 0
 	var long: Array[String] = []
 	var since_fart := 99.0
+	var pt: Dictionary = _w.get("PT") if _w.get("PT") != null else {}
+	var before := {}
 	while leg < ROUTE.size() and t < 45.0:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
@@ -39,8 +41,13 @@ func _run() -> void:
 		t += ms / 1000.0
 		since_fart += ms / 1000.0
 		if ms > LONG:
-			long.append("%.1fs %.0fms fart%+.1f queue%d building:%s cover:%s jam:%s at %s" % [t, ms, since_fart, (_w.get("_queue") as Array).size(), _w.get("_building"),
-					not (_w.get("_tuft_job") as Dictionary).is_empty(), not (_w.get("_jam_job") as Dictionary).is_empty() if "_jam_job" in _w else "-", at])
+			var cost := ""
+			for k: String in pt:   # filled only while scratch/perf/split.py's marks are in
+				if int(pt[k]) - int(before.get(k, 0)) > 1500:
+					cost += " %s=%.1f" % [k, (int(pt[k]) - int(before.get(k, 0))) / 1000.0]
+			long.append("%.1fs %.0fms fart%+.1f queue%d building:%s cover:%s jam:%s at %s%s" % [t, ms, since_fart, (_w.get("_queue") as Array).size(), _w.get("_building"),
+					not (_w.get("_tuft_job") as Dictionary).is_empty(), not (_w.get("_jam_job") as Dictionary).is_empty() if "_jam_job" in _w else "-", at, cost])
+		before = pt.duplicate()
 		fart_in -= ms / 1000.0
 		if fart_in <= 0.0:
 			fart_in = 5.0

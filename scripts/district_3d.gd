@@ -815,13 +815,13 @@ func _tuft_stream() -> void:
 		_tuft_pending.remove_at(best)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector2i(nx))
-		_tuft_job = {"o": nx, "rng": rng, "groups": {}, "i": 0, "pieces": [], "phase": 0}
+		_tuft_job = {"o": nx, "rng": rng, "groups": {}, "i": 0, "pieces": [], "cells": [], "phase": 0}
 	var job := _tuft_job
 	var o: Vector2 = job["o"]
 	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
 	if job["phase"] == 0:
 		while job["i"] < TUFT_PER_TILE and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
-			for k in 40:
+			for k in 10:
 				if job["i"] >= TUFT_PER_TILE:
 					break
 				job["i"] += 1
@@ -830,10 +830,16 @@ func _tuft_stream() -> void:
 			job["pieces"] = (job["groups"] as Dictionary).keys()
 			job["phase"] = 1
 	elif job["phase"] == 1:
-		while not (job["pieces"] as Array).is_empty() and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
-			var piece: String = (job["pieces"] as Array).pop_back()
-			_add_mm_cells(_tuft_holder, o, _nature_mesh(piece), job["groups"][piece], job["rng"])
-		if (job["pieces"] as Array).is_empty():
+		# one cell of one piece at a time: a whole piece could take four times the budget
+		var cells: Array = job["cells"]
+		while not (cells.is_empty() and (job["pieces"] as Array).is_empty()) and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
+			if cells.is_empty():
+				var piece: String = (job["pieces"] as Array).pop_back()
+				cells.append_array(_mm_cells(o, _nature_mesh(piece), job["groups"][piece]))
+			else:
+				var c: Array = cells.pop_front()
+				_add_mm(_tuft_holder, c[0], c[1], c[2], job["rng"], Terrain.TILE / float(TUFT_CELLS) * 0.5)
+		if cells.is_empty() and (job["pieces"] as Array).is_empty():
 			job["phase"] = 2
 	else:
 		_add_blobs(_tuft_holder, o)
@@ -1050,7 +1056,8 @@ func _put(groups: Dictionary, piece: String, pt: Vector3, sc: float) -> void:
 const TUFT_CELLS := 3
 
 
-func _add_mm_cells(parent: Node3D, o: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator) -> void:
+## One piece's plants on the tile at `o`, sorted into its cells: [centre, mesh, entries] for each.
+func _mm_cells(o: Vector2, mesh: Mesh, entries: Array) -> Array:
 	var cell := Terrain.TILE / float(TUFT_CELLS)
 	var buckets := {}
 	for e: Array in entries:
@@ -1059,9 +1066,10 @@ func _add_mm_cells(parent: Node3D, o: Vector2, mesh: Mesh, entries: Array, rng: 
 		if not buckets.has(ci):
 			buckets[ci] = []
 		(buckets[ci] as Array).append(e)
+	var out: Array = []
 	for ci: Vector2i in buckets:
-		var c := o + (Vector2(ci) + Vector2(0.5, 0.5)) * cell
-		_add_mm(parent, c, mesh, buckets[ci], rng, cell * 0.5)
+		out.append([o + (Vector2(ci) + Vector2(0.5, 0.5)) * cell, mesh, buckets[ci]])
+	return out
 
 
 ## One MultiMesh of one kit piece at the given [position, scale] entries, hung off `centre` so the visibility range
@@ -1478,6 +1486,18 @@ func _feed_preload() -> bool:
 
 
 var _stream_last := Vector2(INF, INF)
+var _def_discs := PackedVector3Array()
+
+
+## A circle (x, z, radius) that holds the whole of a chunk's open ground, as `_def_dist` measures it.
+func _def_disc(def: Dictionary) -> Vector3:
+	if def["kind"] == "street":
+		var a: Vector2 = def["a"]
+		var b: Vector2 = def["b"]
+		var mid := (a + b) * 0.5
+		return Vector3(mid.x, mid.y, a.distance_to(b) * 0.5 + street_half + 0.1)
+	var c: Vector2 = def["c"]
+	return Vector3(c.x, c.y, float(def["half"]) * 1.5 if def["kind"] == "meadow" else float(def["r"]) + 2.6)
 
 
 func _update_stream(force := false) -> void:
@@ -1485,21 +1505,32 @@ func _update_stream(force := false) -> void:
 		return
 	var pp := Vector2(_pip.position.x, _pip.position.z) if stream_at == Vector2.INF else stream_at
 	# Load and unload only change when Pip has moved: standing still, or between steps, this did 2 ms of work for nothing (21 Dec)
-	if not force and _queue.is_empty() and pp.distance_to(_stream_last) < 2.0:
+	if not force and pp.distance_to(_stream_last) < 2.0:
+		if not _building and not _queue.is_empty():
+			_build_next.call_deferred()
 		return
 	_stream_last = pp
-	for def in _defs():
+	for id: String in _chunks.keys():
+		var ch: Dictionary = _chunks[id]
+		if ch["state"] == "ready" and _def_dist(ch["def"], pp) > stream_radius(ch["def"]) * unload_dist / load_dist:
+			_unload(id)
+	var defs := _defs()
+	if _def_discs.size() != defs.size():
+		_def_discs.clear()
+		for def in defs:
+			_def_discs.append(_def_disc(def))
+	# most of the 900 chunks are nowhere near: one look at a packed circle rules them out (this whole look took 2.5 ms)
+	var most := load_dist * Quality.stream_mul()
+	for i in _def_discs.size():
+		var disc := _def_discs[i]
+		if pp.distance_to(Vector2(disc.x, disc.y)) - disc.z > most:
+			continue
+		var def := defs[i]
 		var id: String = def["id"]
-		var d := _def_dist(def, pp)
-		var ch: Dictionary = _chunks.get(id, {})
-		var st: String = ch.get("state", "none")
-		var load_r := stream_radius(def)
-		if st == "none" and d < load_r:
+		if not _chunks.has(id) and _def_dist(def, pp) < stream_radius(def):
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > load_r * unload_dist / load_dist:
-			_unload(id)
 	if _queue.size() > 1:
 		var dist := {}
 		for qid: String in _queue:
@@ -1549,6 +1580,37 @@ func _refresh_active() -> void:
 			_active_npcs.append_array(ch["npcs"])
 			_active_markers.append_array(ch["markers"])
 			_active_spots.append_array(ch["spots"])
+
+
+## Loads the creatures and props only this square has (its placements) on threads before it is built. Left to `_place`, each was
+## read from the disk in the middle of a frame as Pip walked up (THE-314).
+func _fetch_models(def: Dictionary) -> void:
+	if OS.has_feature("web"):
+		return
+	var want: Array[String] = []
+	for it: Dictionary in (def.get("sq", {}) as Dictionary).get("place", []):
+		var files: Array[String] = []
+		if String(it["t"]) in ["creature", "piece"]:
+			files.append(_place_path(it))
+		if String(it["t"]) == "creature" and it.has("skin"):
+			files.append(C + String(it["skin"]))
+		for file in files:
+			if not _held.has(file) and not want.has(file) and ResourceLoader.exists(file):
+				want.append(file)
+	var asked: Array[String] = []
+	while not want.is_empty() or not asked.is_empty():
+		while not want.is_empty() and asked.size() < loads_at_once():
+			var file: String = want.pop_back()
+			if ResourceLoader.load_threaded_request(file) == OK:
+				asked.append(file)
+		for file: String in asked.duplicate():
+			if ResourceLoader.load_threaded_get_status(file) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				asked.erase(file)
+				_held[file] = ResourceLoader.load_threaded_get(file)
+		if not want.is_empty() or not asked.is_empty():
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 
 
 func _build_next() -> void:
@@ -1607,6 +1669,10 @@ func _build_next() -> void:
 			if not is_inside_tree():
 				return  # the scene was left meanwhile
 	var id: String = _queue.pop_front()
+	if _chunks.has(id):
+		await _fetch_models(_chunks[id]["def"])
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 	if not _chunks.has(id):
 		_building = false
 		return
@@ -1866,7 +1932,7 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			return steps
 		var lane: bool = st.get("lane", false)
 		if maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX or not sloped:
-			steps.append(func() -> void: _street_ground(a, b, float(st["ya"]), float(st["yb"])))
+			steps.append_array(_street_ground(a, b, float(st["ya"]), float(st["yb"])))
 		var len_ := a.distance_to(b)
 		var dir := (b - a).normalized()
 		var perp := Vector2(-dir.y, dir.x)
@@ -2049,7 +2115,7 @@ func _on_far_road(p: Vector2) -> bool:
 
 
 ## A street's floor, following its heights, with a flight of stairs lying on it where it is steep.
-func _street_ground(a: Vector2, b: Vector2, ya: float, yb: float) -> void:
+func _street_ground(a: Vector2, b: Vector2, ya: float, yb: float) -> Array[Callable]:
 	var len_ := a.distance_to(b)
 	var stairs := absf(yb - ya) >= Terrain.STAIR_MIN_RISE
 	var line: Array[Array] = []
@@ -2058,14 +2124,16 @@ func _street_ground(a: Vector2, b: Vector2, ya: float, yb: float) -> void:
 		var t := float(i) / n
 		var y := Terrain.street_y(ya, yb, len_, t)
 		line.append([a.lerp(b, t), (b - a).normalized(), INF if stairs and not (is_equal_approx(y, ya) or is_equal_approx(y, yb)) else y])
-	add_child(_road_floor.street(line, absf(yb - ya) > 0.01))
+	var steps := _road_floor.street_steps(line, absf(yb - ya) > 0.01, add_child)
 	if stairs:
-		var mi := MeshInstance3D.new()
-		mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
-		mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a"))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.set_meta("noshift", true)
-		add_child(mi)
+		steps.append(func() -> void:
+			var mi := MeshInstance3D.new()
+			mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
+			mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a"))
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.set_meta("noshift", true)
+			add_child(mi))
+	return steps
 
 
 # --- Winding roads (THE-252): layout.py cuts one into short straight streets, each with a `wind` record --------------
@@ -2085,7 +2153,7 @@ func _winding_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGe
 	var wind: Dictionary = st["wind"]
 	var ta := _v2(wind["ta"])
 	var tb := _v2(wind["tb"])
-	steps.append(func() -> void: _winding_ground(a, b, ta, tb, st))
+	steps.append_array(_winding_ground(a, b, ta, tb, st))
 	var from := float(wind["from"])
 	var len_ := a.distance_to(b)
 	var lamp_n := int(ceilf((from - 7.0) / WIND_LAMP))
@@ -2171,12 +2239,12 @@ func _wind_tangent(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, t: float) -
 
 
 ## The floor of one piece of a winding road, along its curve.
-func _winding_ground(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, st: Dictionary) -> void:
+func _winding_ground(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, st: Dictionary) -> Array[Callable]:
 	var line: Array[Array] = []
 	for i in 7:
 		var t := i / 6.0
 		line.append([_wind_point(a, b, ta, tb, t), _wind_tangent(a, b, ta, tb, t), lerpf(float(st["ya"]), float(st["yb"]), t)])
-	add_child(_road_floor.street(line))
+	return _road_floor.street_steps(line, false, add_child)
 
 
 ## The meadow between squares and streets: scattered trees (thick near the boundary), rocks, and the odd pond.
