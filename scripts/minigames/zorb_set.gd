@@ -6,9 +6,22 @@ extends RefCounted
 const GRASS_A := Color(0.50, 0.72, 0.28)
 const GRASS_B := Color(0.58, 0.79, 0.33)
 const EDGE := Color(0.95, 0.93, 0.80)
-const SIDE := Color(0.33, 0.52, 0.24)
-const DEEP := Color(0.19, 0.33, 0.22)
+const SIDE := Color(0.42, 0.63, 0.30)
+const DEEP := Color(0.30, 0.49, 0.29)
 const SQUARE := 4.0
+
+
+## A valley's worth of haze: the country fades into the sky, instead of stopping at a line.
+static func air(env: Environment) -> void:
+	var haze := Color(0.78, 0.88, 0.92)
+	var sky := env.sky.sky_material as ProceduralSkyMaterial
+	sky.sky_horizon_color = haze
+	sky.ground_horizon_color = haze
+	sky.ground_bottom_color = haze
+	env.fog_enabled = true
+	env.fog_light_color = haze
+	env.fog_density = 0.0021
+	env.fog_sky_affect = 0.0
 
 
 static func build(parent: Node3D) -> Array[Node3D]:
@@ -67,6 +80,8 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 	var n := (c - a).cross(b - a).normalized()
 	if n.y < 0.0:
 		n = -n
+	# Steep banks lean their light toward the sky, or the ones turned from the sun go black.
+	n = n.lerp(Vector3.UP, 0.65).normalized()
 	for v: Array in [[a, colour], [c, colour], [b, other], [b, other], [c, colour], [d, other]]:
 		st.set_color(v[1])
 		st.set_normal(n)

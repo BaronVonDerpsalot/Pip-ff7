@@ -36,6 +36,7 @@ func _ready() -> void:
 		NightLook.attach(self)
 		lanterns = LakeLanterns.attach(self)
 		VillageWater.attach(self)
+		sounds = PlaceSounds.in_wickwater(self)
 		GrassStir.in_wickwater(self)
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
@@ -50,6 +51,7 @@ var lamp_flare: LampFlare
 var lanterns: LakeLanterns   ## the ones Pip launches on Lantern Lake, and the festival's (THE-319)
 var steam: TownSteam   ## the Steam Baths' steam and the chimneys' smoke (THE-317)
 var wildlife: SmallWildlife   ## birds, butterflies, dragonflies, fish rings, fireflies (THE-316)
+var sounds: PlaceSounds   ## the fountain, the reeds, the baths, birds and frogs (THE-312)
 var parcel_snail: ParcelSnail   ## crossing town with a parcel (THE-308)
 
 

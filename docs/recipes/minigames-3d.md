@@ -25,6 +25,7 @@ A spot with `"stage": {"at": [x, z], "yaw": deg}` plays on that patch of a squar
 - Sounds are one-shot players on the Effects bus (`assets/audio/skim/`); each skip is pitched a step higher and quieter with distance.
 - The jetty at a lake spot is `SkimJetty`, built by `wickwater_3d.gd` for every `host: place` spot without a `stage`. Scenery only.
 - The best score is the save flag `skim_best`.
+- The camera chases the stone (`FOLLOW_BEHIND`, `FOLLOW_MOST`) and goes back to Pip `PLOP_WATCH` seconds after it sinks.
 - Rings are drawn by the water shaders (`lake_water.gdshader`, `stone_skim_lake.gdshader`), broad enough to read at 20 m.
 
 ## A 2D game in a 3D place
@@ -41,6 +42,7 @@ Fart flight, Hello snap, symbol sudoku and Mushroom Snake still play in 2D, with
 - Its sounds are made by `tools/audio/make_stack_sounds.py`, in E, and pitched down for the second track. Its music: `music.md`.
 
 ## Gotchas
+- (2026-12-23) A result card that takes the same button as the game gets answered by the last press of the game. Ignore the button for a moment first (`CARD_GUARD` in skimming and zorbing).
 - (2026-12-23) Ink on a `KitForms` shape stretched long goes thick and spiky at the ends. Bake it (`KitForms.baked`) and the line is even.
 - (2026-12-23) Kenney's cube clouds look like cubes from below or close up. Use `KitForms.cloud`.
 - (2026-12-23) Pip's arms raised straight up vanish behind his head: stop at about 72 degrees.

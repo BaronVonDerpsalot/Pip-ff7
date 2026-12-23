@@ -16,3 +16,4 @@ A Minigame3D in the arena (`minigames-3d.md`). The host is the badger on Pipe Hi
 ## Gotchas
 - **Clothes without touching the rig** (2026-12-22): the jacket is a second skinned mesh cut from Pip's own triangles by skin weight and pushed out along the normals, sharing his `Skin`. It follows any pose. Cut hems in the shader (his rest position is in UV2), or they come out jagged.
 - A minigame added to `spots.json` also changes the host count that `wickwater_3d.gd`'s `--probe` expects.
+- (2026-12-23) Mushrooms fling the ball a long way: keep rails beside any that stand near a bend or the finish, or a good run ends in a fall. The bot prints where it fell.

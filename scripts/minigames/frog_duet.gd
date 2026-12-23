@@ -1,8 +1,9 @@
 extends StageGame3D
 ## The frog fart duet, a Simon Says. Four frogs sit round Pip on lily pads, one for each direction. They croak a
 ## tune, one note longer each round; Pip turns his back on each frog in turn and farts the tune back at it.
-## He starts with two notes and wins at WIN_NOTES. The frogs forgive PATIENCE wrong notes, croaking the tune again
-## after each; the one after that ends the duet. After a win he can carry on for an encore, which has no end.
+## He starts with two notes and wins at WIN_NOTES. The frogs forgive PATIENCE wrong notes: the frog he should have
+## picked hops, and they croak the tune again. The one after that ends the duet. Easy mode has a shorter tune and more
+## patience. After a win he can carry on for an encore, which has no end.
 ## In Wickwater it is played out on Lantern Lake: Pip hops over from the bank, pad by pad, and the lake is the pond. In
 ## the arena it has a pond of its own.
 ## Croaks are synthesised; Pip's farts are his own, pitched to the note; the frogs' cheers and grumbles are Bulratha's
@@ -32,8 +33,10 @@ const BASE_HZ := 130.8  # C3
 const START_NOTES := 2
 ## The tune's length that wins the duet.
 const WIN_NOTES := 8
+const EASY_WIN_NOTES := 6
 ## Wrong notes the frogs forgive.
 const PATIENCE := 3
+const EASY_PATIENCE := 5
 const RADIUS := 2.6
 const FROG_SCALE := 1.1
 ## The stick counts as pushed past STICK_ON, and must come back inside STICK_OFF before it counts again.
@@ -58,8 +61,10 @@ var _croaks: Array[AudioStreamWAV] = []
 var _pond_mat: ShaderMaterial
 var _tune: Array[int] = []
 var _played := 0
+var _croaked := -1  # the note of the tune the frogs are on, or -1
 ## On top of the stage's states: coming (Pip hopping out), croaking (the frogs' go, or a pause between goes) and yours.
 var _patience := PATIENCE
+var _allowed := PATIENCE  # what he had to start with
 var _best := 0
 var _encore := false
 var _stick_ready := false  # false until the stick has been at rest once
@@ -210,7 +215,7 @@ func _read_stick() -> void:
 
 func _start() -> void:
 	_tune.clear()
-	_patience = PATIENCE
+	_refill_patience()
 	_encore = false
 	_sulking = false
 	while _tune.size() < START_NOTES - 1:
@@ -218,8 +223,17 @@ func _start() -> void:
 	_next_round()
 
 
+func _refill_patience() -> void:
+	_allowed = EASY_PATIENCE if MinigameAssist.easy() else PATIENCE
+	_patience = _allowed
+
+
+func _win_at() -> int:
+	return EASY_WIN_NOTES if MinigameAssist.easy() else WIN_NOTES
+
+
 func _start_encore() -> void:
-	_patience = PATIENCE
+	_refill_patience()
 	_encore = true
 	_next_round()
 
@@ -249,12 +263,16 @@ func _sing(message: String) -> void:
 	_say(message)
 	await _wait(0.8)
 	var gap := maxf(min_note_time, note_time - _tune.size() * 0.03)
-	for i in _tune:
+	for n in _tune.size():
 		if _state != "croaking":
 			return
+		var i := _tune[n]
+		_croaked = n
 		pip_yaw = atan2(DIRS[i].x, DIRS[i].z)
 		_croak(i, gap * 0.8)
-		await _wait(gap)
+		# His go starts while the last croak dies away, so a quick answer isn't lost.
+		await _wait(gap if n < _tune.size() - 1 else gap * 0.55)
+	_croaked = -1
 	if _state != "croaking":  # the debug skip
 		return
 	_state = "yours"
@@ -272,7 +290,7 @@ func _answer(i: int) -> void:
 		return
 	_state = "croaking"
 	_keep_best(_tune.size())
-	if _tune.size() == WIN_NOTES and not _encore:
+	if _tune.size() >= _win_at() and not _encore:
 		_win()
 		return
 	_say("Ribbit! %s!" % _notes(_tune.size()))
@@ -285,12 +303,18 @@ func _answer(i: int) -> void:
 
 func _wrong() -> void:
 	_state = "croaking"
+	_croaked = -1
 	_patience -= 1
 	_sulking = true
 	_say("The frogs stop and stare.")
 	Feel.vibrate(0.2, 0.6, 0.5)
 	await _wait(0.35)
 	_play(_croaks[0], 0.6)
+	await _wait(0.75)
+	if _state != "croaking":
+		return
+	_say("It was this one.")
+	_croak(_tune[_played], 0.7)
 	await _wait(0.9)
 	if _state != "croaking":
 		return
@@ -455,10 +479,12 @@ func _draw_hud() -> void:
 	var step := minf(46.0, 1100.0 / maxf(shown, 1.0))
 	for n in shown:
 		var at := Vector2(960.0 + (n - (shown - 1) / 2.0) * step, 146.0)
+		var filled := n < _played or n == _croaked
+		if n == _croaked or (n == _played and _state == "yours"):  # where the tune has got to
+			_hud.draw_circle(at, step * 0.33 + 10.0, Color.WHITE)
 		_hud.draw_circle(at, step * 0.33 + 5.0, Color(0.16, 0.1, 0.09))
-		var filled := n < _played
 		_hud.draw_circle(at, step * 0.33, COLOURS[_tune[n]] if filled else Color(0.85, 0.9, 0.85, 0.55))
-	for n in PATIENCE:
+	for n in _allowed:
 		_draw_lily(Vector2(74.0 + n * 62.0, 116.0), n < _patience)
 
 

@@ -587,7 +587,7 @@ func _autopilot_plan() -> Dictionary:
 func _draw_hud() -> void:
 	if _label == null:
 		return
-	_draw_plate(Rect2(24.0, 18.0, 580.0, 142.0))
+	_draw_plate(Rect2(24.0, 18.0, maxf(580.0, _label.get_minimum_size().x + 48.0), 142.0))
 	var aim := affordable(FartMoves.level_for_hold(_held)) if _charging else FartMoves.Level.DUD
 	if _state != "idle":  # the first card is over them
 		for k in cast.size():

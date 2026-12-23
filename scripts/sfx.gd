@@ -1,9 +1,11 @@
 class_name Sfx
 extends RefCounted
 ## One-off sounds and ambience loops from the private, git-ignored `local_music/sfx/<name>.ogg` (licensed downloads that
-## must not be shared, docs/recipes/music.md, "Private sound effects"). A file that isn't there is simply silent.
+## must not be shared, docs/recipes/music.md, "Private sound effects"). Without it the repo's own of that name plays, if it has one
+## (assets/audio/places/: the crickets and the marsh frogs); else there is silence.
 
 const DIR := "res://local_music/sfx/"
+const OWN := "res://assets/audio/places/"
 
 static var _streams := {}
 static var _players := {}
@@ -12,7 +14,10 @@ static var _players := {}
 static func stream(name_: String) -> AudioStreamOggVorbis:
 	if not _streams.has(name_):
 		var path := DIR + name_ + ".ogg"
-		_streams[name_] = AudioStreamOggVorbis.load_from_file(path) if FileAccess.file_exists(path) else null
+		if FileAccess.file_exists(path):
+			_streams[name_] = AudioStreamOggVorbis.load_from_file(path)
+		else:
+			_streams[name_] = load(OWN + name_ + ".ogg") if ResourceLoader.exists(OWN + name_ + ".ogg") else null
 	return _streams[name_]
 
 
