@@ -45,6 +45,27 @@ func _shot(what: String) -> void:
 	get_viewport().get_texture().get_image().save_png(_shots + what + ".png")
 
 
+## The Turning minimap option: off keeps north up; on, the way Pip faces is at the top. The setting is put back after.
+func _turning(hud: WorldMapHud) -> void:
+	var was: bool = GameSettings.value("minimap_turns")
+	var pip := hud._pip
+	for on: bool in [false, true]:
+		GameSettings.set_value("minimap_turns", on)
+		for heading: float in [PI * 0.5, PI]:
+			pip.rotation.y = heading
+			await _frames(30)
+			var view := hud.view
+			var ahead := view.centre + Vector2(sin(heading), cos(heading)) * 5.0
+			var at := (view.to_screen(ahead) - view.size * 0.5).normalized()
+			if on:
+				_check(at.dot(Vector2.UP) > 0.99, "turning: what's ahead of Pip is at the top (%s)" % at)
+				await _shot("turning_%d" % roundi(rad_to_deg(heading)))
+			else:
+				_check(is_zero_approx(view.turn) and not view.heading_up, "off: north stays up")
+	GameSettings.set_value("minimap_turns", was)
+	await _frames(3)
+
+
 func _run() -> void:
 	var tree := get_tree()
 	get_parent().remove_child.call_deferred(self)
@@ -60,6 +81,7 @@ func _run() -> void:
 	var hud := tree.get_first_node_in_group(WorldMapHud.GROUP) as WorldMapHud
 	_check(hud != null and hud.view.material is ShaderMaterial, "the minimap is there and cut round")
 	await _shot("minimap")
+	await _turning(hud)
 	var pause := PauseMenu as GameMenu
 	await _tap(KEY_TAB)
 	await _frames(12)

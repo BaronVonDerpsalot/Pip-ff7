@@ -26,6 +26,9 @@ var centre := Vector2.ZERO
 var px_per_m := 1.0
 var pip := Vector2.ZERO
 var pip_dir := Vector2(0, 1)
+## The turning minimap (Options): the whole map is turned this far round its middle, and Pip's arrow points up.
+var turn := 0.0
+var heading_up := false
 ## Full map: names every district and square, draws the legend. The minimap shows only the district Pip is in.
 var full := false
 var highlight := ""
@@ -161,17 +164,17 @@ func _draw_trim(on: Control) -> void:
 			Rustic.nail(on, foot, 4.5)
 		_burnt(on, Vector2(size.x * 0.5 - w * 0.5, _plate.position.y + board.y * 0.5 + fs * 0.32), text, fs)
 	Rustic.sprig(on, Vector2(20.0, size.y * 0.5 + size.y * 0.36), -0.9, 1.15)
-	_compass(on, Vector2(size.x - 34.0, 34.0), 1.0)
+	_compass(on, Vector2(size.x - 34.0, 34.0), 1.0, turn)
 
 
-## A compass rose, `s` times the minimap's. North is always up.
-static func _compass(on: CanvasItem, c: Vector2, s: float) -> void:
+## A compass rose, `s` times the minimap's. North is up unless the map is turned (`by`); the red point is north.
+static func _compass(on: CanvasItem, c: Vector2, s: float, by := 0.0) -> void:
 	on.draw_circle(c + Vector2(1.5, 2.5) * s, 21.0 * s, Color(0.1, 0.06, 0.03, 0.35))
 	on.draw_circle(c, 21.0 * s, Color("f6ebcc"))
 	on.draw_arc(c, 21.0 * s, 0.0, TAU, 40, INK, 1.8 * s, true)
 	on.draw_arc(c, 17.5 * s, 0.0, TAU, 40, Color(INK, 0.4), 1.0 * s, true)
 	for k in 8:
-		var d := Vector2.UP.rotated(TAU * k / 8.0)
+		var d := Vector2.UP.rotated(TAU * k / 8.0 + by)
 		var long := (15.5 if k % 2 == 0 else 8.5) * s
 		var side := d.orthogonal() * 3.4 * s
 		on.draw_colored_polygon(PackedVector2Array([c, c + d * 4.0 * s + side, c + d * long]), Color("b8322a") if k == 0 else INK)
@@ -191,7 +194,7 @@ func _process(delta: float) -> void:
 
 
 func to_screen(w: Vector2) -> Vector2:
-	return size * 0.5 + (w - centre) * px_per_m
+	return size * 0.5 + ((w - centre) * px_per_m).rotated(turn)
 
 
 ## Fits the whole region (or one district's rect) in the view.
@@ -387,6 +390,7 @@ func _quest_icon(font: Font, p: Vector2, kind: String) -> void:
 
 func _pip_icon(p: Vector2) -> void:
 	var d := pip_dir.normalized() if pip_dir.length() > 0.01 else Vector2(0, 1)
+	d = Vector2.UP if heading_up else d
 	var n := Vector2(-d.y, d.x)
 	var s := 11.0 if full else 9.0
 	var pts := PackedVector2Array([p + d * s * 1.2, p - d * s * 0.8 + n * s * 0.8, p - d * s * 0.3, p - d * s * 0.8 - n * s * 0.8])
