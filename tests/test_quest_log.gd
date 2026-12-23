@@ -123,6 +123,12 @@ func test_real_quests_file() -> void:
 				var kind := check_text.split(":")[0]
 				check(kind in ["flag", "item", "met", "talked", "woken", "npc", "visited", "quest", "wake_all", "ch"],
 						"quest %s has an unknown check %s" % [q["id"], check_text])
+	# The mole stands on a screen the game no longer leads to: out of the count until he is awake (old saves).
+	GameState.reset()
+	check(VillagerTracker.total() == QuestLog.villager_roster().size() - 1, "the mole nobody can reach is counted")
+	GameState.set_npc_flag("mole", "woken")
+	check(VillagerTracker.total() == QuestLog.villager_roster().size(), "a woken mole isn't counted")
+	GameState.reset()
 	# Every hypnotised villager placed on a screen is on the tracker's list.
 	var node_re := RegEx.create_from_string('\\[node name="([^"]+)"[^\\]]*\\]((?:\\n(?!\\[)[^\\n]*)*)')
 	for f in DirAccess.get_files_at("res://scenes/screens/"):

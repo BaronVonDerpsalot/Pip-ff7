@@ -10,7 +10,8 @@ extends RefCounted
 ## The quest check `wake_all:<area>` uses the same counts.
 
 
-## Every listed villager, with "woken" and "seen" filled in for this run.
+## Every listed villager, with "woken" and "seen" filled in for this run. One marked "not counted" (on a screen the
+## game no longer leads to) is left out until he is awake, so the count can always be finished.
 static func entries(area := "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for v in QuestLog.villager_roster():
@@ -18,6 +19,8 @@ static func entries(area := "") -> Array[Dictionary]:
 			continue
 		var e := v.duplicate()
 		e["woken"] = is_woken(v["npc"])
+		if not v["counted"] and not e["woken"]:
+			continue
 		e["seen"] = e["woken"] or QuestLog._truthy(GameState.get_npc_flag(v["npc"], "seen")) \
 				or QuestLog._truthy(GameState.get_npc_flag(v["npc"], "met"))
 		out.append(e)

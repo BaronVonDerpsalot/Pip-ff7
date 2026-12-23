@@ -52,7 +52,7 @@ static func quest(id: String) -> Dictionary:
 	return _by_id.get(id, {})
 
 
-## The swirl-eyed villagers listed in the file: {"npc", "name", "area", "screen", "node"}. VillagerTracker uses it.
+## The swirl-eyed villagers listed in the file: {"npc", "name", "area", "screen", "node", "counted"}. VillagerTracker uses it.
 static func villager_roster() -> Array[Dictionary]:
 	_load()
 	return _villagers
@@ -100,7 +100,8 @@ static func _load() -> void:
 			var where := parts[3].strip_edges()
 			var colon := where.rfind(":")
 			_villagers.append({"npc": parts[0].strip_edges(), "name": parts[1].strip_edges(),
-					"area": parts[2].strip_edges(), "screen": where.left(colon), "node": where.substr(colon + 1)})
+					"area": parts[2].strip_edges(), "screen": where.left(colon), "node": where.substr(colon + 1),
+					"counted": parts.size() < 5 or parts[4].strip_edges() != "not counted"})
 			continue
 		if current.is_empty():
 			continue

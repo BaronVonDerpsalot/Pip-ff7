@@ -22,10 +22,29 @@ WANT = [
     "bark_old_hob", "bark_fork_toad", "bark_brother_mulch",
     "crowd_h1_festival_visitors", "bark_festival_gate_watch",
 ]
+# Lines the game has moved on from since the export (THE-274): bark id -> {line number: new text}.
+CHANGED = {
+    "bark_barrow_commentator": {
+        3: "Forty pebbles and a cheer, that's the prize. Committee couldn't agree on a bigger one, so the rest of the prize is us.",
+    },
+}
+# Barks made from another, for a `== bark_swap` in lines/story_3d.txt: new id -> (the bark it starts from, its new lines
+# from line 2 on).
+AFTER = {
+    "bark_washing_frog_after": ("bark_washing_frog", [
+        "Her Moistness down the end has got all three back out of the reeds. I said they'd turn up. Tadpoles always turn up.",
+        "Not one of them in the water butt, mind. I'd looked.",
+    ]),
+}
 out = {}
 for s in data["scenes"]:
     if s["id"] in WANT:
         out[s["id"]] = {"at": s.get("at", ""), "lines": [l["text"] for l in s["lines"]][:6]}
+for bark, lines in CHANGED.items():
+    for n, text in lines.items():
+        out[bark]["lines"][n] = text
+for bark, (start, lines) in AFTER.items():
+    out[bark] = {"at": out[start]["at"], "lines": out[start]["lines"][:2] + lines}
 missing = [w for w in WANT if w not in out]
 assert not missing, missing
 (root / "data/lantern_market/barks.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")

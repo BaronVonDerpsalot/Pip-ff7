@@ -69,12 +69,17 @@ func _ready() -> void:
 		fade.tween_interval(1.4)
 	fade.tween_callback(func() -> void: _ready_for_input = true)
 
-	_hint = _label("press talk", 34)
+	_hint = _label("", 34)
 	_hint.modulate.a = 0.0
 	_hint.position = Vector2(0, VIEW.y - 90)
 	_hint.size = Vector2(VIEW.x, 60)
 	add_child(_hint)
+	fade.tween_callback(_name_the_button)
 	fade.tween_property(_hint, "modulate:a", 0.7, 1.5)
+
+
+func _name_the_button() -> void:
+	_hint.text = "%s to go on" % GameSettings.binding_name(&"talk", ButtonHints.using_pad()).get_slice(" / ", 0)
 
 
 func _label(text: String, size: int) -> Label:

@@ -1,6 +1,15 @@
 # Conversations in the Lantern Market district (3D). Same format as lines/slice.txt; pointed at from lines/story_3d.txt.
 # Placeholder wording, not canon.
 
+== lm_ice_cream_counted
+# Story Room: ph_ice_cream_counted, here with the speakers' names as the box shows them (playthrough.txt has raw ids)
+Stallholder: Is that a tub? A whole tub?
+Pip: Yeah! Here, have a scoop.
+Stallholder: Hang on. Let's count it first. Just so we know.
+(The stallholder counts the scoops in the tub, then counts them again.)
+Stallholder: Just for a while. Just to be safe.
+Pip: ...Weird. Have a scoop anyway.
+
 == lm_stallholder_again
 Stallholder: Forty-one scoops. I counted twice. Don't touch it.
 Pip: I wasn't going to!

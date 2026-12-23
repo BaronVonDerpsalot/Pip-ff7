@@ -18,11 +18,12 @@
 # quest:<id> (that quest is done), wake_all:<area> (every swirl-eyed villager in that area is awake; * for all).
 #
 # "== @villagers" lists every swirl-eyed (hypnotised) villager for the wake-the-villagers tracker, one a line:
-#   npc id | name shown once Pip has seen them | area | screen scene path:node name
+#   npc id | name shown once Pip has seen them | area | screen scene path:node name | not counted (only for one the game no longer leads to:
+#   the log leaves them out until Pip wakes them)
 # tests/test_quest_log.gd fails if a screen has a hypnotised villager that isn't listed here.
 
 == @villagers
-mole | The mole | Marsh | res://scenes/screens/marsh.tscn:Mole
+mole | The mole | Marsh | res://scenes/screens/marsh.tscn:Mole | not counted
 frog_drummer | The frog drummer | Marsh | res://scenes/screens/m1_lilypad_pool_morning_01.tscn:FrogDrummer
 visitor_1 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_1
 visitor_2 | A visitor | Visitors | res://scenes/wickwater_3d.tscn:visitor_2

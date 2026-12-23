@@ -67,7 +67,7 @@
    "And they're off! Well, they're nearly off! One's off. One's in the puddle.",
    "Mind the bend round the big tree! Everybody minds it. Nobody manages it.",
    "Puddle section's the best bit. Wet feet, honest heart, muddy everything.",
-   "No prize, just cheering. Committee couldn't agree on a prize, so the prize is us."
+   "Forty pebbles and a cheer, that's the prize. Committee couldn't agree on a bigger one, so the rest of the prize is us."
   ]
  },
  "bark_boardwalk_lamplighter": {
@@ -538,6 +538,15 @@
    "I lifted a lid once. Just a crack. Something cold came out and sat on my face. Nice, actually. I've never told anyone.",
    "Fell from the sky, they say. Or from the side. Depends on your clause.",
    "I keep my distance. Not because it's dangerous. Because it might be rude."
+  ]
+ },
+ "bark_washing_frog_after": {
+  "at": "a frog pegging out washing",
+  "lines": [
+   "Tadpole jackets. They grow out of them in a Tide. Then they grow out of their tails. Then they want a hat.",
+   "Never hang washing on the Organ's side. It dries too well. Nobody wants that.",
+   "Her Moistness down the end has got all three back out of the reeds. I said they'd turn up. Tadpoles always turn up.",
+   "Not one of them in the water butt, mind. I'd looked."
   ]
  }
 }
