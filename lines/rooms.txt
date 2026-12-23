@@ -1,0 +1,174 @@
+# The five rooms you can walk into (scripts/rooms/, docs/recipes/rooms.md). Same format as slice.txt.
+# {n} and the like are filled in by the room.
+
+# --- The Visitor's Room: Purl and Toaf ---
+
+== cats_in
+(The bed is taken. There is a gap in the middle. It is exactly one Pip wide.)
+Pip [happy]: Budge up.
+(Nobody budges up. It turns out nobody needs to.)
+
+== cats_rested
+(One purrs in as the other purrs out.)
+Pip: I'm not asleep. I'm just resting my eyes.
+(The rain gets on with it.)
+
+== cats_book
+(The visitors' book. The last page is nearly full.)
+("Lovely stay. Could not use the bed. Did not mind.")
+("Asked reception to move the cats. Reception laughed.")
+("Purl is the small white one. Toaf is the rest of the bed.")
+(And at the bottom, two muddy paw prints, one of them quite large.)
+
+# --- The Boiler Room ---
+
+== boiler_cold
+Frog: It's gone out.
+Frog: The boiler. It's gone out and it's taken the feeling in my legs with it.
+Pip: Why don't you get out of the bath?
+Frog: ...We've paid for the hour.
+Pip: What does it run on?
+Frog: Gas.
+Pip [happy]: Oh, I've got gas.
+
+== boiler_plate
+(A brass plate: IN CASE OF COLD, APPLY GAS TO FIREBOX. STAND WELL BACK.)
+Pip: I can do the first bit. ({fart})
+
+== boiler_plate_lit
+(A brass plate: IN CASE OF COLD, APPLY GAS TO FIREBOX. STAND WELL BACK.)
+(Somebody has added, in soot: "HE DID NOT STAND BACK.")
+
+== boiler_1
+(Pff. A small blue flame looks out, sees who it is, and stays.)
+Frog: Was that you or the boiler?
+Pip: Bit of both.
+
+== boiler_2
+(Something deep in the pipes says "oh no".)
+Frog: It's rumbling! Is it meant to rumble?
+Pip: Everything rumbles just before.
+
+== boiler_3
+Frog: It's WARM!
+Frog: It's got BUBBLES!
+Pip: You're welcome.
+Frog: What do we call you?
+Pip: Plumber.
+
+== boiler_in_bath
+Pip [happy]: Ahhhhh.
+Frog: Some of these bubbles are yours, aren't they.
+Pip: You'll never know which.
+
+# --- The Backstage Tent ---
+
+== tent_list
+(Tonight's running order.)
+(1. Band. 2. Band again. 3. Tea. 4. DJ, if anybody can work the thing.)
+Pip: I can work the thing.
+
+== tent_decks
+Pip: I've always been a DJ.
+Frog: What sort of music?
+Pip: Loud.
+(Each direction brings in a different part of the band. {fart} is the drop. Obviously.)
+
+# --- The moth's nook ---
+
+== moth_hello
+Moth: Come in, come in. I have been expecting you.
+Pip: Have you?
+Moth: No. But it's a good opener.
+Moth: Look into the ball. I see... I see...
+
+== moth_again
+Moth: Back again. I knew you would be. That one I really did know.
+Moth: Hush now. The ball is warming up.
+
+== moth_farts
+Moth: I see wind. Great wind. {farts} times you have broken it.
+Pip: You counted?
+Moth: The ball counted. The ball would like a window open.
+
+== moth_bins
+Moth: I see you with your head in a bin. {bins} bins. In every one, hope.
+Pip: You never know with bins.
+Moth: The ball knows. It's mostly peel.
+
+== moth_hellos
+Moth: I see faces. {hellos} times you have stopped to talk to somebody who was only standing there.
+Pip: They looked like they had something to say.
+Moth: They remember it, you know.
+
+== moth_ponds
+Moth: I see water. {ponds} times you have walked straight into it.
+Pip: On purpose.
+Moth: The ball says "nearly on purpose".
+
+== moth_ices
+Moth: I see ice cream. {ices} of them. I see you telling somebody it was one.
+Pip [worried]: Who told you?
+Moth: It's round your mouth.
+
+== moth_scoops
+Moth: I see a tower, {scoops} scoops tall. I see it lying down.
+Pip: That was the counter's fault.
+
+== moth_pebbles
+Moth: I see riches. {pebbles} pebbles.
+Pip: That's a lot, isn't it?
+Moth: It's a beach, love.
+
+== moth_nothing
+Moth: ...Nothing. You haven't done anything yet.
+Moth: Go and get in some trouble and come back. I can't work with this.
+
+== moth_end_0
+Pip: What about the future?
+Moth: More of the same. But with somebody you like next to you.
+Moth: That's the good sort of fortune. Mind the step.
+
+== moth_end_1
+Pip: Will I be rich?
+Moth: You'll be fed, and you'll be fetched home. That's better, and nobody robs you for it.
+
+== moth_end_2
+Pip: Is that all of it?
+Moth: That's all I'm allowed to... sorry. Lamp.
+Moth: ...
+Moth: Where was I? Yes. Lovely fortune. Off you go.
+
+== moth_end_3
+Pip: Do you ever look in it for yourself?
+Moth: Once. It was just a lamp.
+Moth: Best day of my life.
+
+# --- The sweet shop ---
+
+== sweets_hello
+Hedgehog: Afternoon. One cone, is it?
+Pip: One cone. How many scoops?
+Hedgehog: How many would you like?
+Pip [happy]: What's the most anybody's had?
+Hedgehog: Before it fell over, or before they did?
+(Drop each scoop when it's over the cone. {talk} lets go.)
+
+== sweets_none
+Hedgehog: That's the counter, that is.
+Pip: I like it on the counter.
+
+== sweets_few
+Hedgehog: {n}. I've seen better. I've seen worse. I've got a mop for both.
+
+== sweets_many
+Hedgehog: {n}! I had to stand up.
+Pip: You were standing up.
+Hedgehog: I had to stand up MORE.
+
+== sweets_loads
+Hedgehog: {n}. I've closed the shop. I've rung my mother.
+Pip [happy]: Is there any left?
+
+== sweets_jars
+(Bog mints. Slightly used gobstoppers. A jar marked "SURPRISE", which is buttons.)

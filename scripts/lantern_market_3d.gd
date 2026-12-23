@@ -9,9 +9,6 @@ extends "res://scripts/district_3d.gd"
 ## Flags after `--`: --probe (headless pass/fail walk), --build-only (builds every chunk, prints slow steps), --spots, --story,
 ## --fps (flythrough on the PC), --night-probe (fairy lights: checks, frame cost, shots with --shot=<dir>), --shot=<dir> (needs a display), --start=x,z, --light=day|golden|dusk, --run.
 
-## The painted interiors we already have (assets/screens/*_interior_*), one door each.
-const INTERIORS := ["h1_hut_interior_day_01", "m1_toad_interior_day_01", "h1_hut_interior_night_01", "r23_d_shed_interior_day_01",
-		"r12_d_ferry_hut_interior_day_01", "h2_beached_interior_day_01", "h2_drowned_interior_day_01", "h2_sluice_interior_day_01"]
 ## The top of the Stair Alley climb, in metres.
 const CLIMB_TOP := 12.0
 
@@ -109,12 +106,15 @@ func _probe() -> void:
 		# only chunks currently loaded are in the list; load every chunk once for this check
 		if not found:
 			print("  (marker '%s' not in the loaded chunks; checked below)" % want)
-	for iid in INTERIORS:
-		_check(load("res://assets/screens/%s/%s_bg.jpg" % [iid, iid]) is Texture2D, "painted interior loads: " + iid)
-	await _cut_interior({"interior": "h1_hut_interior_day_01", "text": "probe"})
-	_check(_interior_open and _int_pic.visible and _int_pic.texture != null, "interior cut: the painting shows and Pip is held")
-	await _leave_interior()
-	_check(not _interior_open and not _int_pic.visible, "interior cut: Talk brings Pip back outside")
+	_check(not _interior_open, "Pip starts out of doors")
+	_cut_interior({"text": "Sweet shop door"})
+	while _int_busy:
+		await get_tree().process_frame
+	_check(_interior_open and _room.room != null and process_mode == PROCESS_MODE_DISABLED, "a door cuts to its room, and the town is off")
+	_room.room.leave()
+	while _interior_open or _int_busy:
+		await get_tree().process_frame
+	_check(process_mode != PROCESS_MODE_DISABLED and not get_viewport().disable_3d, "leaving the room brings the town back")
 	var found: Dictionary = {}
 	var door_free := true
 	for cid in ["A", "B", "C", "D", "E"]:
@@ -123,7 +123,7 @@ func _probe() -> void:
 		for m3: Dictionary in _chunks[cid]["markers"]:
 			if m3["interior"] == "":
 				continue
-			found[m3["interior"]] = true
+			found[m3["text"]] = true
 			var dp := Vector2(m3["pos"].x, m3["pos"].z)
 			var open_spot := false
 			for a in 8:
@@ -132,7 +132,7 @@ func _probe() -> void:
 			if not open_spot or not _free(dp):
 				door_free = false
 				print("  door not reachable or inside a blocker: ", m3["text"])
-	_check(found.size() == INTERIORS.size(), "every painted interior has a door (%d of %d found)" % [found.size(), INTERIORS.size()])
+	_check(found.size() == 2, "the two doors with a room behind them are built (%d: %s)" % [found.size(), ", ".join(found.keys())])
 	_check(door_free, "every door stands in the open with a free spot beside it")
 	await _check_spots()
 	print("PROBE per-chunk build cost (headless, so draw calls are not measured here):")

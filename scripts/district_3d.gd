@@ -135,8 +135,7 @@ var _bark3d: Label3D
 var _interior_open := false
 var _int_layer: CanvasLayer
 var _int_fade: ColorRect
-var _int_pic: TextureRect
-var _int_caption: Label
+var _room: RoomHost   # the room he's in, while he's in one
 var _int_busy := false
 var _bark_timer := 0.0
 var _stream_timer := 0.0
@@ -1366,22 +1365,6 @@ func _build_hud() -> void:
 	_int_layer = CanvasLayer.new()
 	_int_layer.layer = 20
 	add_child(_int_layer)
-	_int_pic = TextureRect.new()
-	_int_pic.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_int_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_int_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_int_pic.visible = false
-	_int_layer.add_child(_int_pic)
-	_int_caption = Label.new()
-	_int_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_int_caption.position = Vector2(-300, -90)
-	_int_caption.size = Vector2(600, 60)
-	_int_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_int_caption.add_theme_font_size_override("font_size", 26)
-	_int_caption.add_theme_color_override("font_outline_color", Color.BLACK)
-	_int_caption.add_theme_constant_override("outline_size", 8)
-	_int_caption.visible = false
-	_int_layer.add_child(_int_caption)
 	_int_fade = ColorRect.new()
 	_int_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_int_fade.color = Color(0, 0, 0, 0)
@@ -2790,10 +2773,10 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind, "interior": interior, "exit_to": exit_to})
 
 
-## A painted door (THE-196): a lit violet frame on a violet ring, a bobbing label that shows from across the square and
+## A door you can go in by (THE-196): a lit violet frame on a violet ring, a bobbing label that shows from across the square and
 ## a faint light beam seen from across the square. Minigame hosts are orange, doors are violet, and both are quieter
 ## than the gold marks over quests (QuestGuide, THE-236).
-## Walk up and press talk to step into the painting (see _cut_interior).
+## Walk up and press talk to go in (see _cut_interior).
 func _door(text: String, pos: Vector3, interior: String, yaw := 0.0) -> void:
 	_marker(text, pos, "door", interior)
 	var glow := _mat(0, Color("8f78b8"), Color.WHITE, 1.0, 0.3)   # quiet, so the gold quest marks stand out (THE-236)
@@ -3182,7 +3165,8 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			_drying_frame(pos, yaw)
 			_blockers.append({"c": p, "r": float(it.get("block", 0.7))})
 		"door":
-			_door(String(it["text"]), pos, String(it["interior"]), yaw)
+			if RoomHost.opens(String(it["text"])):   # a door with no room behind it isn't built
+				_door(String(it["text"]), pos, String(it["interior"]), yaw)
 		"marker":
 			_marker(String(it["text"]), pos, String(it.get("kind", "sign")))
 		"pond":
@@ -4373,8 +4357,6 @@ func _process(delta: float) -> void:
 				break
 		if not taken:
 			_react.hello_near(ppm)
-	elif _interior_open and not _int_busy and Input.is_action_just_pressed("talk"):
-		_leave_interior()
 	npc_wander.tick(self, _active_npcs, Vector2(_pip.position.x, _pip.position.z), delta,
 			_interior_open or _int_busy or _story.busy or debug_frozen)
 	if place_game == null or not place_game.staged:  # a stage keeps the villagers out of sight, and still
@@ -4929,6 +4911,10 @@ func _story_npc_near() -> String:
 		if d < bd:
 			bd = d
 			best = sid
+	if best.begins_with(BinSearch.PREFIX):   # a door he is nearer to than the bin beside it
+		for m: Dictionary in _active_markers:
+			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < bd:
+				return ""
 	return best
 
 
@@ -4992,19 +4978,23 @@ func _update_barks() -> void:
 var barks_heard := 0
 
 
-## A door is a cut: fade to black, show the painting of the room, Talk to come out again.
+## A door is a cut: fade to black, and up again in the room behind it (RoomHost, docs/recipes/rooms.md). The town is off till
+## he comes out.
 func _cut_interior(m: Dictionary) -> void:
 	_int_busy = true
-	var id: String = m["interior"]
-	var tex := load("res://assets/screens/%s/%s_bg.jpg" % [id, id]) as Texture2D
 	var tw := create_tween()
 	tw.tween_property(_int_fade, "color:a", 1.0, 0.28)
 	await tw.finished
-	_int_pic.texture = tex
-	_int_pic.visible = true
-	_int_caption.text = String(m["text"]) + "   (Talk: back outside)"
-	_int_caption.visible = true
+	_room = RoomHost.new()
+	add_child(_room)
+	_room.open(self, String(m["text"]))
 	_interior_open = true
+	_int_busy = false
+	await _room.closed
+	_int_busy = true
+	_room.queue_free()
+	_room = null
+	_interior_open = false
 	var tw2 := create_tween()
 	tw2.tween_property(_int_fade, "color:a", 0.0, 0.28)
 	await tw2.finished
@@ -5034,20 +5024,6 @@ func _leave_region(m: Dictionary) -> void:
 		_int_fade.color.a = 0.0
 		_int_busy = false
 		_leaving = false
-
-
-func _leave_interior() -> void:
-	_int_busy = true
-	var tw := create_tween()
-	tw.tween_property(_int_fade, "color:a", 1.0, 0.28)
-	await tw.finished
-	_int_pic.visible = false
-	_int_caption.visible = false
-	_interior_open = false
-	var tw2 := create_tween()
-	tw2.tween_property(_int_fade, "color:a", 0.0, 0.28)
-	await tw2.finished
-	_int_busy = false
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,0 +1,32 @@
+{
+	"title": "The moth tells Pip's fortune",
+	"look": [
+		"Have it told twice or three times: she only says what this run of the game has really counted.",
+		"Fart in front of her."
+	],
+	"pr": 557,
+	"card": "THE-303",
+	"added": "2026-12-23",
+	"order": 9,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			82.6,
+			-28.4
+		],
+		"see": [
+			{
+				"at": [
+					84.0,
+					-31.0
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

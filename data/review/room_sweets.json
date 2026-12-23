@@ -1,0 +1,32 @@
+{
+	"title": "The sweet shop: how many scoops?",
+	"look": [
+		"Ask for an ice cream and drop scoops on the cone until it goes over.",
+		"Is it too easy or too hard?"
+	],
+	"pr": 557,
+	"card": "THE-303",
+	"added": "2026-12-23",
+	"order": 10,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-14.6,
+			11.2
+		],
+		"see": [
+			{
+				"at": [
+					-17.0,
+					13.0
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

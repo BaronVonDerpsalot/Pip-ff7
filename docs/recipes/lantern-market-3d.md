@@ -23,7 +23,7 @@ How the district test is built and run. Result figures are on the Linear issue, 
 
 ## Round 2 (19 Dec): climb, interiors, barks, camera
 - The climb: from z -48 north the land rises 0.12 m per metre to 12 m (`climb` in the hand file, `_climb_y`). One tilted slab with a paved strip, a flat plateau at the top. Chunk contents are lifted by `_ground_y` after each build step; chunks marked `sloped` skip their flat ground and bunting. Anything placed with an absolute mesh (bunting) sits at the origin and is skipped by the lift.
-- Doors: a marker with `interior` set cuts to an existing painting (`assets/screens/<id>/<id>_bg.jpg`) on Talk, fade out and in; Talk again to leave. Workshop, sweet shop and the moth's nook borrow the toad interior and the two hut interiors until real ones are painted.
+- Doors: a door whose words are in `RoomHost.ROOMS` cuts to a 3D room you walk about in (`rooms.md`); the others aren't built. The painted interiors are no longer shown.
 - Barks: one Label3D over the nearest NPC, first line on arrival, Talk scrubs, no auto-cycling.
 - Camera: pulls in close to Pip when a house is in the ray (the earlier tilt-up over roofs was dropped at the user's request, 19 Dec).
 - Pip's pace: `walk_speed_scale` (1.3). The probe runs at 1.0, which the sizes were set for.
@@ -33,9 +33,8 @@ How the district test is built and run. Result figures are on the Linear issue, 
 - Pip's speed is the base script's `speed_scale` (the debug menu's walk speed row edits it). This scene starts at 2.0: walking 3.45 m/s (the old run), running 6.9 m/s. The probe sets it to 1.0, so walk-time numbers are for the game's own speed; at 2.0 gate to gate is about 70 s.
 
 ## Round 4: finding the painted doors (19 Dec)
-- `_door()` marks each painted-interior door with a violet lit frame, a violet ring, a violet label and a tall translucent light beam (visible to 160 m). Minigame hosts stay gold.
-- We have 8 painted interiors in `assets/screens/*_interior_*`; every one now has a door (`INTERIORS` list in the script, doors in the hand file). Three in A and B are the tavern-style huts; the five extra ones (shed, ferry hut, beached cabin, drowned cellar, sluice) are borrowed from other regions as placeholders until Lantern Market gets its own.
-- The probe visits each square, checks all 8 doors exist and each stands in the open with a free spot beside it.
+- `_door()` marks each door with a violet lit frame, a violet ring, a violet label and a tall translucent light beam (visible to 160 m). Minigame hosts stay gold.
+- The probe visits each square, checks the doors with a room are built and stand in the open, and goes in and out of one.
 
 ## Story (19 Dec, THE-197)
 Conversations, cutscenes and quests play here from the lines files: `story-3d.md`. Probe: `-- --story`.

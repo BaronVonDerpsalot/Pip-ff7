@@ -1,0 +1,32 @@
+{
+	"title": "The Backstage Tent: DJ Pip",
+	"look": [
+		"Get on the decks and bring the band in with the four directions.",
+		"Fart for the drop. Does the music come in cleanly, and is it loud enough?"
+	],
+	"pr": 557,
+	"card": "THE-303",
+	"added": "2026-12-23",
+	"order": 8,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			313.0,
+			-52.8
+		],
+		"see": [
+			{
+				"at": [
+					315.26,
+					-54.69
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

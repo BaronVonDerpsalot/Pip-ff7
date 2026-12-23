@@ -137,7 +137,7 @@ func _read_place(it: Dictionary, c: Vector2, short: String) -> void:
 		story_h[String(it["story"])] = float(it.get("h", 0.0)) + float(it.get("y", 0.0))
 	if kind == "shape" and it.has("story"):
 		story_h[String(it["story"])] = float((it["size"] as Array)[2])
-	if kind == "door":
+	if kind == "door" and RoomHost.opens(String(it.get("text", ""))):
 		places.append({"pos": at, "name": String(it.get("text", "")).trim_suffix(" door"), "kind": "door", "district": short})
 	elif kind == "marker" and String(it.get("kind", "")) == "sign" and not String(it.get("story", "")).begins_with("bunting"):
 		places.append({"pos": at, "name": String(it.get("text", "")).replace(" (sign)", ""), "kind": "sign", "district": short})

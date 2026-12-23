@@ -1,0 +1,232 @@
+extends Node
+## Opens each room on its own, plays it through and (with a display) takes pictures.
+## godot --path . res://tools/rooms/room_probe.tscn -- [--shot=<dir>] [--only=<file name>]
+## With --portraits=<dir> (needs a display) it only draws the moth's and the hedgehog's pictures for the talk window.
+
+var _dir := ""
+var _room: Room3D
+var _bad := 0
+
+
+func _ready() -> void:
+	SaveGame.autosave_enabled = false
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot="):
+			_dir = a.trim_prefix("--shot=")
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=")
+		if a.begins_with("--portraits="):
+			await _portraits(a.trim_prefix("--portraits="))
+			get_tree().quit()
+			return
+	for path: String in RoomHost.ROOMS.values():
+		var id := path.get_file().get_basename()
+		if only != "" and only != id:
+			continue
+		GameState.reset()
+		GameState.set_flag("stat_farts", 41)
+		GameState.set_flag("bins_searched", 6)
+		_room = (load(path) as GDScript).new() as Room3D
+		add_child(_room)
+		await _pass(1.2)
+		await _shot(id + "_1")
+		check(_room.is_free(Vector2(_room.pip.position.x, _room.pip.position.z)), id + ": Pip starts in the open")
+		for s in _room.spots:
+			check(_reaches(s), "%s: he can walk to '%s'" % [id, s["words"] if s["words"] is String else s["words"].call()])
+		await call("_" + id)
+		_room.queue_free()
+		await _pass(0.1)
+	print("ROOMS %s (%d wrong)" % ["PASS" if _bad == 0 else "FAIL", _bad])
+	get_tree().quit(_bad)
+
+
+func _portraits(dir: String) -> void:
+	var nook := (load("res://scripts/rooms/moth_nook.gd") as GDScript).new() as Room3D
+	nook._make_moth()
+	nook._moth.get_parent().remove_child(nook._moth)
+	nook._moth.position = Vector3.ZERO
+	var hedgehog := KitCreature.new()
+	hedgehog.creature = "hedgehog"
+	hedgehog.action = "idle"
+	for who: Array in [["moth", nook._moth, 0.5, 1.4], ["hedgehog", hedgehog, 0.76, 0.62]]:
+		var view := SubViewport.new()
+		view.size = Vector2i(400, 400)
+		view.transparent_bg = true
+		view.own_world_3d = true
+		view.msaa_3d = Viewport.MSAA_4X
+		add_child(view)
+		view.add_child(who[1])
+		var eye := Camera3D.new()
+		eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+		eye.size = who[3]
+		eye.position = Vector3(0.35, who[2] + 0.1, 3.0)
+		view.add_child(eye)
+		eye.look_at(Vector3(0, who[2], 0))
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-35, 30, 0)
+		view.add_child(sun)
+		var we := WorldEnvironment.new()
+		we.environment = Environment.new()
+		we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		we.environment.ambient_light_color = Color(0.6, 0.55, 0.6)
+		view.add_child(we)
+		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		eye.make_current()
+		await _pass(0.6)
+		await RenderingServer.frame_post_draw
+		view.get_texture().get_image().save_png("%s/%s.png" % [dir, who[0]])
+	nook.free()
+
+
+func check(ok: bool, what: String) -> void:
+	print("  %s  %s" % ["PASS" if ok else "FAIL", what])
+	_bad += 0 if ok else 1
+
+
+## Walks a flood of 20 cm steps out from where he starts to the thing.
+func _reaches(s: Dictionary) -> bool:
+	var from := Vector2(_room.pip.position.x, _room.pip.position.z)
+	var seen := {}
+	var todo: Array[Vector2i] = [Vector2i.ZERO]
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		var at := from + Vector2(c) * 0.2
+		if seen.has(c) or not _room.is_free(at):
+			continue
+		seen[c] = true
+		if at.distance_to(Vector2(s["at"].x, s["at"].z)) < float(s["r"]) - 0.1:
+			return true
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			todo.append(c + d)
+	return false
+
+
+func _pass(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _shot(called: String) -> void:
+	if _dir == "":
+		return
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.resize(960, 540)
+	img.save_jpg(_dir + "/" + called + ".jpg", 0.88)
+
+
+## Presses talk through whatever is being said.
+func _talk_through(most := 14) -> void:
+	for i in most * 2:
+		await _pass(0.12)
+		var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+		if box == null:
+			return
+		var e := InputEventAction.new()
+		e.action = &"talk"
+		e.pressed = true
+		box._unhandled_input(e)
+	await _pass(0.4)
+
+
+func _use(words: String) -> void:
+	for s in _room.spots:
+		var w: String = s["words"].call() if s["words"] is Callable else s["words"]
+		if w == words:
+			(s["call"] as Callable).call()
+			return
+	check(false, "there is '%s'" % words)
+
+
+func _cat_room() -> void:
+	_use("squeeze in between them")
+	await _pass(1.0)
+	await _talk_through()
+	_room._press(&"move_left")
+	await _pass(0.6)
+	_room._press(&"move_right")
+	await _pass(1.4)
+	await _shot("cat_room_2")
+	_room._press(&"talk")
+	await _pass(5.0)
+	await _shot("cat_room_3")
+	await _pass(5.0)
+	await _talk_through()
+	check(GameState.get_flag("room_cats_rested") == true, "both purring while he rests his eyes is seen")
+	_room._press(&"cancel")
+	check(not _room.captive, "he can get up again")
+	await _pass(1.0)
+	await _shot("cat_room_4")
+
+
+func _boiler_room() -> void:
+	_room.put(Vector3(2.2, 0, 0.0), PI)
+	for i in 3:
+		_room.let_fart()
+		await _pass(2.6)
+		if i == 2:
+			await _shot("boiler_room_2")
+		await _talk_through()
+		await _pass(0.8)
+	check(GameState.get_flag("room_boiler_lit") == true, "three farts light the boiler")
+	await _pass(2.0)
+	_use("get in")
+	await _pass(1.6)
+	await _talk_through()
+	await _pass(0.8)
+	await _shot("boiler_room_3")
+	_room._press(&"talk")
+	check(not _room.captive, "he can get out of the bath")
+
+
+func _backstage_tent() -> void:
+	_use("get on the decks")
+	await _talk_through()
+	for a: StringName in [&"move_left", &"move_up", &"move_right"]:
+		_room._press(a)
+		await _pass(0.9)
+	await _shot("backstage_tent_2")
+	_room._press(&"fart")
+	await _pass(4.6)
+	check(_room._on.count(true) == 4, "the drop brings everybody in")
+	await _shot("backstage_tent_3")
+	_room._press(&"talk")
+
+
+func _moth_nook() -> void:
+	_use("have your fortune told")
+	await _pass(2.0)
+	await _shot("moth_nook_2")
+	var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+	check(box != null and box.line_with("41 times") >= 0, "she knows how often he has farted")
+	await _talk_through(20)
+	check(not _room.busy, "the fortune comes to an end")
+	await _pass(11.0)
+	await _shot("moth_nook_3")
+
+
+func _sweet_shop() -> void:
+	_use("ask for an ice cream")
+	await _talk_through()
+	for i in 7:
+		await _pass(0.3)
+		_room._t = 0.05 * (i % 3)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_room._press(&"talk")
+		await _pass(0.6)
+	check(_room._scoops.size() >= 6, "well-dropped scoops stay up (%d)" % _room._scoops.size())
+	await _pass(0.8)
+	await _shot("sweet_shop_2")
+	for i in 3:
+		_room._t = 0.27
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_room._press(&"talk")
+		await _pass(0.6)
+	await _shot("sweet_shop_3")
+	await _pass(2.0)
+	await _talk_through()
+	check(int(GameState.get_flag("room_scoops_best", 0)) >= 6, "the best tower is remembered")
+	_room._press(&"cancel")
+	check(not _room.captive, "he can leave it at that")
