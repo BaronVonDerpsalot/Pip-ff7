@@ -392,6 +392,8 @@ func _rap(go: int) -> void:
 		n += 1
 		while go == _go and _beat < 0.0:
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 		if go != _go:
 			break
 		_show.start(line)
@@ -399,6 +401,8 @@ func _rap(go: int) -> void:
 		PipFace.say_aloud(60.0 / _tent.BPM * 3.4, &"happy")
 		while go == _go and _beat < RapWords.BEATS:
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 		_beat -= RapWords.BEATS
 	_rapping = false
 
@@ -408,6 +412,8 @@ func _next_line(n: int, go: int) -> void:
 	var from := _tent.clock
 	while go == _go and _lines.size() <= n and not _written and not _broke and _tent.clock - from < DRY:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 	while _beat > 0.0:   # it comes in on a bar, as if he had meant the gap
 		_beat -= RapWords.BEATS
 
@@ -435,6 +441,8 @@ func _wait_or_leave(seconds: float, go: int) -> void:
 	var till := _tent.clock + seconds
 	while go == _go and _tent.clock < till:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 
 
 static func _pick(part: String) -> String:

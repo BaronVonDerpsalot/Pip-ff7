@@ -125,6 +125,8 @@ def file_check(have):
         todo += [(m, path) for m in re.findall(r"res://([\w./-]+\w)", text)]
         if path == "lines/cutscenes.txt":  # cast general general_dark 0,2600 25
             todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r"(?m)^cast \w+ (\w+)", text)]
+        if path.startswith("scripts/rooms/"):  # picture("h1_market_day_01", ...): a painting on a room's wall
+            todo += [(f"assets/screens/{s}/{s}_bg.jpg", path) for s in re.findall(r'\bpicture\("(\w+)"', text)]
         if path.endswith(".gd"):  # kc.creature = "frog", {"creature": "frog"}
             todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r'\bcreature"?\s*:?=?\s*"(\w+)"', text)]
     # The platformer's backdrops name their houses by folder and file, without the path.

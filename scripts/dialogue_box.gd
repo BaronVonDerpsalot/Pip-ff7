@@ -35,6 +35,7 @@ static var on_show := {}
 
 var _lines: Array[Dictionary] = []
 var _file := LINES_FILE
+var _id := ""  # the conversation's name
 var _at := 0
 var _at_top := false
 var _shown := 0.0  # letters typed so far on this line
@@ -67,6 +68,7 @@ static func open(tree: SceneTree, id: String, at_top := false, file := LINES_FIL
 	box._lines = lines
 	box._at_top = at_top
 	box._file = file
+	box._id = id
 	tree.current_scene.add_child(box)
 	return box
 
@@ -253,8 +255,9 @@ func _build_portrait() -> Control:
 	return frame
 
 
-## The picture for `speaker`, or null when it hasn't been painted yet.
-static func portrait_for(speaker: String, expression := "") -> Texture2D:
+## The picture for `speaker`, or null when it hasn't been painted yet. Several people can share a name (nine are called Visitor):
+## then the number in the conversation's name says which, so wk_visitor_3_wake shows visitor_3.png.
+static func portrait_for(speaker: String, expression := "", conversation := "") -> Texture2D:
 	if speaker.is_empty():
 		return null
 	if speaker == "A voice":  # nobody to be seen yet, only light
@@ -263,6 +266,9 @@ static func portrait_for(speaker: String, expression := "") -> Texture2D:
 	var names: Array[String] = [base]
 	if expression != "":
 		names.push_front("%s_%s" % [base, expression])
+	var after := conversation.get_slice("_%s_" % base, 1) if conversation.contains("_%s_" % base) else ""
+	if after.get_slice("_", 0).is_valid_int():
+		names.push_front("%s_%s" % [base, after.get_slice("_", 0)])
 	for n in names:
 		var path := PORTRAITS % n
 		if ResourceLoader.exists(path):
@@ -343,7 +349,7 @@ func _show() -> void:
 	_name.text = line.speaker
 	_name.visible = line.speaker != ""
 	_portrait.visible = line.speaker != ""
-	var picture := portrait_for(line.speaker, line.get("expression", ""))
+	var picture := portrait_for(line.speaker, line.get("expression", ""), _id)
 	if _pip == null and line.speaker == "Pip":
 		_pip = PipPortrait.new()
 		add_child(_pip)

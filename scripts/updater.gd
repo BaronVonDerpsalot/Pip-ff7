@@ -226,6 +226,8 @@ func _sha256(path: String) -> String:
 	while f.get_position() < f.get_length():
 		hash_context.update(f.get_buffer(1024 * 1024))
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return ""  # the game is closing
 	return hash_context.finish().hex_encode()
 
 

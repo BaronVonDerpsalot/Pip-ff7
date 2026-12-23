@@ -15,6 +15,18 @@ Other flags are at the top of `bot.gd` (`--from=prologue`, `--chapter=<id>`, `--
 `BOT ... FAIL` lines and the last line, `BOT RESULT`. It is slow (about 16 minutes for all of Wickwater), so run it in the
 background, a chapter at a time.
 
+### In the packaged game (THE-307)
+The build leaves `tools/` out, so work in a copy of the repo in `/tmp`: copy `bot.gd` and `start.gd` to `scripts/zz_bot/`, and
+`bot.tscn` without its uid, and point the `res://tools/playthrough_bot` paths there. Import, export "Windows Gift", put the Linux
+release template beside the .exe as `pip` with `pip.pck` linked to the .exe, and run
+`./pip --headless --fixed-fps 60 -- --open-scene=res://scripts/zz_bot/bot.tscn --bot --from=wickwater`. Never commit the copy.
+
+- **"Talk beside X does nothing" for everyone was the bot** (2026-12-23): Pip says hello before a talk opens, and the bot looked
+  too soon. It now counts the hello (`_greeting`) as busy.
+- **`Parameter "material" is null` comes from a body made and freed in the same frame** (2026-12-23): setting a KitCreature's
+  build property after `add_child` builds it twice, and the first one dies before it is drawn. Set everything first. The
+  error has no script lines; find the culprit by noting `SceneTree.node_added` with `get_stack()` and listing what is
+  already gone a frame later (run the editor binary with `-d`, or `get_stack()` is empty).
 - **Talk goes to whoever is nearest.** A thing beside a villager (the washing-line bunting, 2.2 m from the second
   post-runner) needs Pip closer to it than to them, so the bot steps in closer on each try (2026-12-22).
 - **A place the bot can't reach may be the bot.** Settle it with geometry first: `tests/test_ways_through.gd` does so for

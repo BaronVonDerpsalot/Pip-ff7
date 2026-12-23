@@ -267,10 +267,12 @@ func _case_credits() -> void:
 		await _wait(6.0)
 		await _press("talk")
 		await _wait_scene(path, 90.0)
+		if path == WICKWATER:
+			await _world_ready()
 		await _wait(0.5)
 		var now := SaveGame.spot_of(_scene())
 		var far: float = now["position"].distance_to(was["position"]) if not now.is_empty() and not was.is_empty() else INF
-		_check(far < (5.0 if path.contains("screens") else 1.0), "credits: back on %s, %.1f from where he was" % [path.get_file(), far])
+		_check(far < (5.0 if path.contains("screens") else 1.0), "credits: back on %s, %.1f from where he was (was %s, now %s)" % [path.get_file(), far, was.get("position"), now.get("position")])
 		_check(GameState.flags == flags, "credits: the run is as it was")
 
 
