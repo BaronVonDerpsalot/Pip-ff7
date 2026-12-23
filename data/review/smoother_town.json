@@ -1,0 +1,28 @@
+{
+	"title": "The town, smoother",
+	"look": [
+		"Run from the Organ Courtyard out through the gate and round the meadows, turning the camera.",
+		"Is it smoother, with fewer hitches as new streets and grass come in?",
+		"The town and the round map in the corner should look exactly as before."
+	],
+	"pr": 586,
+	"card": "THE-314",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"see": [
+			{"at": "OC.c", "say": "Look round the Organ's pool."},
+			{"at": "OC.e1", "say": "Run out through the gate, watching the round map."},
+			{"at": "BG.c", "say": "Run on through the meadows to Bandstand Green."}
+		],
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			56
+		]
+	}
+}
