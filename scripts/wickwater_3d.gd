@@ -1133,7 +1133,9 @@ func _stage_game(spot: Dictionary) -> void:
 	await get_tree().create_timer(1.3).timeout
 	Input.action_release("ui_cancel")
 	_check(place_game == null and not MinigameLink.active() and not _int_busy and _cam_follow, "%s: holding Esc or B leaves" % id)
-	_check(_pip.position.distance_to(beside) < 0.6, "%s: and Pip is back by the host" % id)
+	if spot.has("lands") and GameState.get_flag(String(spot["sets"])):   # the autopilot got to the end: he comes out past it
+		beside = Vector3(spot["lands"][0], _ground_y(spot["lands"][0], spot["lands"][1]), spot["lands"][1])
+	_check(_pip.position.distance_to(beside) < 0.6, "%s: and Pip is back by the host, or where the step lands him" % id)
 	_check(_light_name != light or spot["stage"].get("light", "") == "", "%s: in the light he left" % id)
 
 
