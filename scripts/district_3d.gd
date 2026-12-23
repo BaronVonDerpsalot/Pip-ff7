@@ -245,6 +245,7 @@ func _ready() -> void:
 	add_child(_ambience)
 	_ambience.setup(self)
 	_build_hud()
+	_day = StorySpine.day_progress()
 	_apply_light(_light_name)
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
@@ -3886,6 +3887,40 @@ func _sync_story_light() -> void:
 var _held_light := ""
 
 
+## How far through the day the light has got (0 morning, 1 golden). It creeps after StorySpine.day_progress().
+var _day := DayClock.NOON
+const DAY_SECONDS := 60.0   ## a whole morning-to-golden at this pace, so a main quest's step takes about 20 s
+const DAY_JUMP := 0.5       ## further than this is a chapter jump, not a quest: go straight there
+
+
+func _light_values(name_: String) -> Dictionary:
+	return DayClock.look(LIGHTS, _day) if name_ == "day" else super._light_values(name_)
+
+
+## Pip's toon shader is unshaded and told where the sun is: by day he is lit from the side it is on, and in every other
+## light from where he always was.
+func _put_light(l: Dictionary) -> void:
+	super._put_light(l)
+	if _pip == null:
+		return
+	var from: Vector3 = l["pos"] if _light_name == "day" else LIGHTS["day"]["pos"]
+	for mi: MeshInstance3D in _pip.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.get_surface_override_material_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m != null and m.shader == PIP_TOON:
+				m.set_shader_parameter("light_dir", -from.normalized())
+
+
+## Moves the daylight on toward where the story has got to (THE-289). Only plain "day" creeps: a held chapter, a cutscene's
+## light, a game's stage or a debug pick is left alone, and the light catches up when it is over.
+func _creep_day(delta: float) -> void:
+	var want := StorySpine.day_progress()
+	if is_equal_approx(_day, want) or _light_name != "day" or _held_light != "" or _story.busy or place_game != null:
+		return
+	_day = want if absf(want - _day) > DAY_JUMP else move_toward(_day, want, delta / DAY_SECONDS)
+	_put_light(_light_values("day"))
+
+
 ## Pip lets one off (the `fart` action, or a cutscene's `fart` step): the clip plays, a green puff rolls out behind him,
 ## and any swirl-eyed villager within FART_RANGE wakes (Story3D.wake). Hypnotised villagers are the ones whose placement
 ## carries "swirl": true. Returns when he is free again. THE-203.
@@ -3984,6 +4019,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("fart") and not debug_frozen and not _interior_open and not _int_busy \
 			and not _story.busy and _fart_t <= 0.0 and not _greeting:
 		let_fart()
+	_creep_day(delta)
 	_stream_timer += delta
 	if _stream_timer > 0.2:
 		_autosave_tick(_stream_timer)
@@ -4068,7 +4104,7 @@ func _process(delta: float) -> void:
 		_cam.look_at(target, Vector3.UP)
 	_fit_speech()
 	_part_cover()
-	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
+	_sun.look_at_from_position(_pip.position + (_look_now["pos"] as Vector3), _pip.position, Vector3.UP)
 
 
 ## Words over heads are sized for the camera's usual place. When a wall behind it brings it right in they would cover the

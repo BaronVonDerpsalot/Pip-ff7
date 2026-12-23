@@ -809,7 +809,7 @@ func _light_rows() -> Array[Dictionary]:
 	if lights is Dictionary and scene.has_method("_apply_light"):
 		var names: Array = (lights as Dictionary).keys()
 		rows.append(_header("Light"))
-		rows.append(_pick("Time of day", "Day, golden hour, dusk or night: sun (moon), sky, fog and lamps together. The lamps switch on from golden hour and are brightest at night.", names,
+		rows.append(_pick("Time of day", "Morning to night: sun (moon), sky, fog and lamps together. Day follows the story: it moves on with each quest. The lamps switch on from golden hour and are brightest at night.", names,
 				func() -> int: return names.find(scene.get("_light_name")),
 				func(i: int) -> void: scene.call("_apply_light", names[i])))
 	rows.append_array(_fairy_rows(scene))

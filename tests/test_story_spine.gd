@@ -52,6 +52,7 @@ func test_sample_rules() -> void:
 	check(StorySpine.is_done("one") and StorySpine.is_open("two") and not StorySpine.is_done("two") and not StorySpine.is_open("three"),
 			"jump to chapter two left the wrong flags")
 	check(StorySpine.held_time() == "", "no chapter holds the clock here")
+	check(is_equal_approx(StorySpine.day_progress(), DayClock.NOON), "a story that never holds the clock should stay at midday")
 	check(QuestLog.passes("!ch:three") and QuestLog.passes("ch:two") and not QuestLog.passes("ch:three_done"), "ch: checks")
 
 
@@ -75,8 +76,37 @@ func test_real_spine_probe() -> void:
 	GameState.flags["ch:wk_arrive"] = true
 	StorySpine.jump("wk_tutorial")
 	check(Story3D.pick_talk(def)[0].begins_with("wk_bulratha_hello"), "Bulratha should greet Pip once her chapter is open: %s" % [Story3D.pick_talk(def)])
+	_day_passes()
 	GameState.reset()
 	StorySpine.file = "res://tests/story_sample.txt"
 	QuestLog.file = "res://tests/story_sample_quests.txt"
 	StorySpine.reread()
 	QuestLog.reread()
+
+
+## THE-289: every quest before the festival moves the day on, a main one more than a side one, golden comes with one main
+## quest to go, the order they're done in never turns it back, and a jump to a chapter lands in that chapter's light.
+func _day_passes() -> void:
+	GameState.reset()
+	GameState.set_flag("lm_welcomed")
+	QuestLog.refresh(true)
+	var was := StorySpine.day_progress()
+	check(was == 0.0, "the day should start in the morning (%.2f)" % was)
+	var steps := {}
+	for q: String in ["taste_for_ripe", "owls_letter", "treaty", "lost_tadpoles", "teeterlow_bunting", "barrow_race", "tune_the_band"]:
+		QuestLog.complete(q)
+		var now := StorySpine.day_progress()
+		check(now > was, "finishing %s should move the day on (%.2f to %.2f)" % [q, was, now])
+		steps[q] = now - was
+		was = now
+	check(steps["owls_letter"] > steps["treaty"] * 3.0, "a main quest should be the bigger step")
+	check(is_equal_approx(was, 1.0), "golden with one main quest to go (%.2f)" % was)
+	check(StorySpine.held_time() == "", "nothing holds the clock before the festival")
+	QuestLog.complete("tiptoe")
+	check(StorySpine.held_time() == "dusk", "the festival should hold dusk")
+	GameState.reset()
+	StorySpine.jump("wk_festival_prep")
+	check(StorySpine.day_progress() > 0.6 and StorySpine.day_progress() < 0.7, "a jump to the prep chapter should be afternoon (%.2f)" % StorySpine.day_progress())
+	var lights: Dictionary = preload("res://scripts/market_square_3d.gd").LIGHTS
+	check(DayClock.look(lights, 0.0) == lights["morning"] and DayClock.look(lights, 1.0) == lights["golden"], "the ends of the day")
+	check((DayClock.look(lights, DayClock.NOON)["sun"] as Color).is_equal_approx(lights["day"]["sun"]), "midday is the plain day look")

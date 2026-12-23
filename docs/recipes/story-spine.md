@@ -27,7 +27,14 @@ What goes in each chapter, and how quests, cinematics and barks share the story'
   reason goes in the quest's `about:` and its nudge (`lines/nudges.txt`). An older save hears only its current chapter's.
 - **A way out of the region can wait for the story**: in the hand file's `exits`, `needs: <checks>` and
   `shut: <conversation> [file]` (Talk plays it until the checks pass). Wickwater's far road needs `flag:wickwater_done`.
-- `time: dusk` on a chapter is read with `StorySpine.held_time()`; nothing holds the day clock yet.
+- `time: dusk` on a chapter holds the light there while it is the current one (`StorySpine.held_time()`,
+  `_sync_story_light` in `district_3d.gd`).
+- **The day passes with the quests** (THE-289): until the first chapter with a `time:`, the light creeps from morning to
+  golden. `StorySpine.day_progress()` works it out from the quests done, so nothing extra is saved: each main quest is a
+  big step (about 20 seconds of light moving), each side quest a small one, and golden comes with one main quest to go. A new
+  quest listed under `main:` or `side:` in those chapters counts by itself. The looks are `morning`, `day`, `afternoon` and
+  `golden` in `LIGHTS` (`market_square_3d.gd`), mixed by `scripts/day_clock.gd`. In code, `"day"` means "wherever the day has
+  got to", and `_look_now` holds the values showing. The lamps start to come on after `afternoon`.
 - Barks don't read chapters yet (the Lantern Market barks are chosen in `district_3d.gd`).
 
 ## Add a chapter, or a quest to a chapter

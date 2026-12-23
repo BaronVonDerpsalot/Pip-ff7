@@ -233,7 +233,7 @@ static func _ease(x: float) -> float:
 ## Tints the day's sunlight part of the way to the golden one. The sky stays as it is: blue mixed with gold goes grey.
 func _warm(k: float) -> void:
 	var lights: Dictionary = _host.get("LIGHTS")
-	var a: Dictionary = lights[_host.get("_light_name")]
+	var a: Dictionary = _host.get("_look_now")
 	var b: Dictionary = lights["golden"]
 	var sun: DirectionalLight3D = _host.get("_sun")
 	var env: Environment = _host.get("_env")

@@ -16,7 +16,8 @@
 #   cutscene: name             the cutscene slot (lines/cutscenes.txt); empty slots do nothing
 #   link: <conversation> [file]  a short talk played once when the chapter opens, as soon as Pip is free (3D districts):
 #                              why this chapter follows from the last one, so every quest leads to the next
-#   time: dusk                 hold the day clock here (read with StorySpine.held_time())
+#   time: dusk                 hold the day clock here (read with StorySpine.held_time()). Before the first chapter that has
+#                              one, the light creeps from morning to golden, a step for each quest done (THE-289)
 #   note: one line for people
 # A chapter with no main quest and no `done:` is an empty slot: it is done the moment it opens.
 
