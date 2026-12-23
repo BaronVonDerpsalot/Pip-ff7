@@ -538,6 +538,7 @@
 					"t": "marker",
 					"kind": "sign",
 					"text": "Notice board (sign)",
+					"sign": "programme",
 					"at": [
 						-9,
 						9
@@ -749,9 +750,10 @@
 					"t": "marker",
 					"kind": "sign",
 					"text": "Painted doorpost",
+					"sign": "doorpost",
 					"at": [
-						7.5,
-						-6.5
+						5.4,
+						-7.4
 					],
 					"story": "doorpost_two"
 				},
@@ -973,6 +975,7 @@
 					"t": "marker",
 					"kind": "sign",
 					"text": "Stair Alley: the climb to the Committee Hall",
+					"sign": "hall",
 					"at": [
 						0,
 						-6
@@ -1187,6 +1190,7 @@
 					"t": "marker",
 					"kind": "sign",
 					"text": "SHHH sign",
+					"sign": "shhh",
 					"at": [
 						-13.39,
 						0.8
@@ -4345,6 +4349,7 @@
 					"t": "marker",
 					"kind": "sign",
 					"text": "Board on the rail",
+					"sign": "rail",
 					"at": [
 						-4.52,
 						7.06

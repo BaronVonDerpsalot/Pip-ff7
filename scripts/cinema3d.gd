@@ -334,7 +334,8 @@ func _hide_signs() -> void:
 	for n in ["_map_hud", "_hint_label", "_spot_label", "_label", "_bark3d"]:
 		_hide(host.get(n) as Node)
 	for l: Label3D in host.find_children("*", "Label3D", true, false):
-		_hide(l)
+		if not l.has_meta("painted"):   # the words on a board are
+			_hide(l)
 	for sp: Dictionary in host.get("_active_spots"):   # the rings on the ground round the minigame hosts
 		if is_instance_valid(sp.get("ring")):
 			_hide(sp["ring"])
