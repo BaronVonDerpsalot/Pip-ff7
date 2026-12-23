@@ -137,6 +137,8 @@ func run(verb: String, args: PackedStringArray) -> void:
 			await _bars_to(plain.size() == 0 or plain[0] != "off", _num(plain, 1, 0.8))
 		"shot":
 			await _shot(plain, opt)
+		"behind":   # behind <yaw>: which side of Pip the game's own camera will be on when the scene gives it back
+			host.set("_cam_yaw", deg_to_rad(_num(plain, 0, 0.0)))
 		"shake":
 			_shake = maxf(_shake, _num(plain, 0, 12.0) * 0.02)
 		"light":

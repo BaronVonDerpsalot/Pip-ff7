@@ -56,6 +56,7 @@
 #   cue They are not lost    wait for the line with those words (straight on if it has gone by); cue end waits for the last
 #   face <npc id> <point> 0.5   somebody else turns; act <id> wave   they play a shared clip once
 #   aside 3                  passers-by within 3 m of Pip, or in the way of a shot, are left out of the picture
+#   behind 90                the side of Pip the game's camera is on once the scene gives it back (before camera follow)
 #   light back 1             the light the scene found; a point can be metres from somebody: mistle+1.5,-2
 #   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
 #   dream <x,z> / dream off  the bluebell glade there, with the woman in it, and Firefly out of the way (her voice plays on the "A voice" lines)
@@ -93,15 +94,26 @@ camera follow 1.2
 == lm_welcome
 # Lantern Market (3D), Market Square: the first time Pip walks in. Positions are metres "x,z" in the 3D district; a
 # character's id (the stallholder) works too. 3D version of the steps above: docs/recipes/story-3d.md. Placeholder wording.
-camera market_stallholders 1.6
+box bottom
+bars on 0.4 &
+aside 3
+shot market_stallholders 3.4 236 3 0 up=1.0 fov=40
+shot market_stallholders 2.6 239 3 5 up=1.05 fov=40 &
 Stallholder: Oi! You! Is that a TUB? Is that a whole tub?
-walk Pip 10,6
+place Pip 10.6,2.4 75
+aside 3
+shot Pip 3.6 62 5 0 up=0.75 fov=40
+shot Pip 2.9 56 5 5 up=0.75 fov=40 &
+Pip [surprised]: ...Possibly. Why, is that bad?
+shot market_stallholders 2.6 239 3 0 up=1.05 fov=40
+Stallholder: Nobody's had ice cream since the Mouldworks blew. Come here. Come HERE.
+shot 15.8,3.6 5.2 178 9 0 up=0.9 fov=44
 walk Pip market_stallholders
 face Pip market_stallholders
-Pip: ...Possibly. Why, is that bad?
-Stallholder: Nobody's had ice cream since the Mouldworks blew. Come here. Come HERE.
 flag lm_welcomed
 quest ice_cream_rain
+behind 232
+bars off 0.5 &
 camera follow 1.2
 
 == organ_stewards
@@ -111,26 +123,41 @@ box bottom
 bars on 0.5 &
 shot 0,190 24 20 13 1.6 up=2.0 fov=46
 (Behind a rope there's a pond. In the pond is something the size of a house, made of tangled reeds and long pale bones, and it is fast asleep.)
+place Pip 1.9,178.3 0
+aside 6
+shot Pip 3.6 18 4 0 up=0.75 fov=42
+shot Pip 2.6 8 4 3 up=0.8 fov=42 &
 Pip [happy]: Hoiiiiiii!
 Pip [happy]: HELLO!?!
+shot 0,190 17 28 9 0 up=2.4 fov=44
 (It stops breathing. Every lantern round the pond dims. Somewhere a squirrel drops a tray.)
 shot 0,190 13 20 7 2.2 up=2.6 fov=40 &
 (One huge eye, under a lid of reeds, very nearly opens.)
 (Then it breathes out, long and slow, and the tune goes on. The lanterns come back up.)
-shot organ_steward 4.2 205 6 0 up=1.0 fov=42
+face Pip organ_steward
+shot organ_steward 3.2 24 4 0 up=1.0 fov=40
 Steward [neutral, neutral]: (whispering) WHO was THAT?
+shot Pip 3.0 128 5 0 up=0.75 fov=44
 Pip [worried]: (whispering) ...A duck.
+shot organ_steward 2.8 20 4 0 up=1.05 fov=40
 Steward [neutral, neutral]: (whispering) I'm a goose. This is as quiet as I GO. So imagine how cross I am.
+shot 2.4,177.2 5.4 62 8 0 up=0.9 fov=46
+shot 2.4,177.2 4.8 48 8 12 up=0.9 fov=46 &
 Firefly: (whispering) What is it?
 Steward [neutral, neutral]: (whispering) That's the Bog Organ. It plays in its sleep, and every light in Wickwater keeps time with it.
 Pip [surprised]: (whispering) And if it wakes up?
 Steward [neutral, neutral]: (whispering) Then it stops. And they all go out. Every lamp we've got.
+shot Pip 2.6 132 5 0 up=0.75 fov=42
 (Pip looks at Firefly. Firefly doesn't look at anything.)
+shot organ_steward 2.8 20 4 0 up=1.05 fov=40
 Steward [neutral, neutral]: (whispering) So nobody goes past the rope. Round the outside, on your toes. No running, no clanking, no hoiing.
+shot 2.4,177.2 4.8 48 8 0 up=0.9 fov=46
 Pip [worried]: (whispering) What if I need to hoi?
 Steward [neutral, neutral]: (whispering) Walk as if you're carrying soup.
+shot Pip 2.4 132 5 0 up=0.8 fov=40
 Pip [happy]: (whispering) What SORT of soup?
 flag organ_told
+behind 62
 bars off 0.5 &
 camera follow 1.2
 
