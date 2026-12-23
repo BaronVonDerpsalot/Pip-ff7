@@ -16,6 +16,8 @@ func _ready() -> void:
 			_dir = a.trim_prefix("--shot=")
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
+		if a.begins_with("--ears="):
+			RapEars.pretend = PackedStringArray(a.trim_prefix("--ears=").split(" "))
 		if a.begins_with("--portraits="):
 			await _portraits(a.trim_prefix("--portraits="))
 			get_tree().quit()
@@ -191,6 +193,55 @@ func _backstage_tent() -> void:
 	check(_room._on.count(true) == 4, "the drop brings everybody in")
 	await _shot("backstage_tent_3")
 	_room._press(&"talk")
+	await _rap()
+
+
+## Pip's freestyle (docs/recipes/rap.md). On its own it picks from the cards and he does one of his own; with --ears=<command> it
+## runs that as the listening program and says the words to it instead.
+func _rap() -> void:
+	var rap := _room._rap as RapSet
+	for i in 100:
+		if rap.ears.usable or RapEars.pretend.is_empty():
+			break
+		await _pass(0.1)
+	var listening := rap.ears.usable
+	_use("take the microphone")
+	await _talk_through()
+	await _pass(2.6)
+	await _shot("rap_1")
+	var from := Time.get_ticks_msec()
+	var shot := 0
+	while rap.on and not rap._rapping and Time.get_ticks_msec() - from < 90000:
+		if not listening or rap._big.text == rap._big.text.to_upper() and rap._small.text == "" and rap._big.text != "":
+			_room._press(&"talk")
+			shot += 1
+			if shot == 1:
+				await _shot("rap_2")
+		await _pass(0.3)
+	check(rap._rapping, "he starts rapping")
+	var seen: Array[String] = []
+	var bars := 0
+	while rap._rapping and Time.get_ticks_msec() - from < 200000:
+		var line := " ".join(rap._show._line)
+		if line != "" and (seen.is_empty() or seen[-1] != line):
+			seen.append(line)
+			print("    ", line)
+			bars += 1
+			if bars in [1, 13]:   # one of hers, on the screen
+				while rap._rapping and (rap._show._at < 0 or not RapWords.hers(rap._show._line[rap._show._at])):
+					await get_tree().process_frame
+				await _shot("rap_%d" % (3 if bars == 1 else 4))
+		await _pass(0.1)
+	check(seen.size() == 16, "sixteen lines (%d)" % seen.size())
+	var farts := _room.farts
+	await _pass(3.0)
+	check(_room.farts > farts, "it ends with a fart")
+	await _pass(3.0)
+	await _talk_through()
+	_room._press(&"cancel")
+	await _pass(0.3)
+	check(not _room.captive and not rap.on, "he can put the microphone down")
+	check(not rap._outfit[0].visible, "the jacket comes off")
 
 
 func _moth_nook() -> void:

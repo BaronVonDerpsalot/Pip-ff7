@@ -28,6 +28,7 @@ var _cones: Array[MeshInstance3D] = []
 var _crowd: Array[KitCreature] = []
 var _dropping := false
 var _dancing := -1
+var _rap: RapSet
 
 
 func _init() -> void:
@@ -73,6 +74,8 @@ func _furnish() -> void:
 		blockers.append({"c": Vector2(c.position.x, c.position.z), "r": 0.3})
 	spots.append({"at": DECKS + Vector3(0, 0, 0.95), "r": 0.9, "words": "get on the decks", "call": _start})
 	spots.append({"at": Vector3(-3.0, 0, 1.2), "r": 0.7, "words": "read the set list", "call": say.bind("tent_list")})
+	_rap = RapSet.new(self)
+	add_child(_rap)
 
 
 ## The light you can see in the air: a soft cone down the spotlight.
@@ -166,6 +169,9 @@ func _stop() -> void:
 
 
 func _press(action: StringName) -> void:
+	if _rap.on:
+		_rap.press(action)
+		return
 	if action in [&"talk", &"cancel"]:
 		_stop()
 		return
@@ -188,6 +194,25 @@ func _switch(i: int) -> void:
 			c.play_clip("cheer")
 		await wait(2.0)
 		_dancing = -1
+
+
+## What the rap wants playing behind it, in the order of PARTS.
+func band(parts: Array) -> void:
+	_on.assign(parts)
+	if not _player.playing:
+		_player.play()
+
+
+## How fast the band plays, 1 being as written.
+func pace(k: float) -> void:
+	_player.pitch_scale = k
+
+
+## One of her words has landed in the rap.
+func cheer_word(colour: Color) -> void:
+	burst(Vector3(randf_range(-0.4, 3.6), 2.2, -1.4), colour, 26, 3.4, 0.05)
+	_crowd.pick_random().play_clip("cheer")
+	_dancing = -1
 
 
 ## Everything cuts out, the tent holds its breath, he lets one go, and it all comes back at once.
@@ -238,7 +263,10 @@ func _step(delta: float) -> void:
 				_crowd[i].dance(i % 3, beat, BPM)
 			else:
 				_crowd[i].play_clip("idle_2")
-	if captive:
+	if captive and _rap.on:
+		pip.position.y = 0.05 * absf(sin(beat * PI)) * loud
+		pip.rotation.z = 0.05 * sin(beat * PI) * loud
+	elif captive:
 		pip.position.y = 0.09 * absf(sin(beat * PI)) * loud
 		pip.rotation.z = 0.07 * sin(beat * PI) * loud
 		if parts >= 3:

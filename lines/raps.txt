@@ -1,0 +1,135 @@
+# Pip's freestyle in the Backstage Tent (docs/recipes/rap.md). These are what he raps when there is no internet to write a
+# new one. Four lines each, blank lines ignored. A word in CAPITALS is one she gave him: it is shown big and in colour.
+
+# --- One for each word he can offer ---
+
+== spoon
+I've got nine SPOONS in my bag, and I'll tell you for why:
+If there's ice cream about, then I'm always stood by.
+Nobody's asked for one, not one, not yet,
+But I've never been readier. That's nine. I'm set.
+
+== dragon
+I once met a DRAGON, he was ever so hot.
+I said, "D'you want ice cream?" He said, "What have you got?"
+I held up my cone, and he breathed on it. "Ahh."
+Now it's soup. He was sorry. We've come very far.
+
+== Tuesday
+I've no idea at all when a TUESDAY begins.
+I can't read the calendar. I look at the pins.
+But somebody told me it's after the Monday,
+So I wait by the Monday, and catch it one day.
+
+== butter
+I put BUTTER on hinges, on every door.
+If one of them squeaks, then I butter it more.
+One opened so fast that I went through the wall,
+And now it's not squeaky. It's not there at all.
+
+== moon
+I waved at the MOON and it didn't wave back.
+It hasn't got hands, so I cut it some slack.
+It's up every night and it's never once slept.
+That's two of us, then. It's a secret I've kept.
+
+== trousers
+I tried on some TROUSERS. They've got two ways in.
+I put both my legs down the one. Couldn't win.
+I hopped to the shop and I hopped home for tea,
+And now there's a queue of them hopping like me.
+
+== puddle
+I found a good PUDDLE and sat in the middle.
+A frog said, "That's mine." I said, "Budge up a little."
+We sat there till supper. Some bubbles came through.
+He said, "Is that you?" I said, "No. Is it you?"
+
+== cheese
+They offered me CHEESE and I said, "Is it sweet?"
+They said that it wasn't. I looked at my feet.
+I'm ever so sorry. I don't want to moan.
+But why would you do that, and not do a cone?
+
+== hat
+I once had a HAT, but it sat on my ears,
+And everything sounded like soup for two years.
+A lady said, "Morning!" I said, "Yes, with peas!"
+It's off now. I miss it. It kept out the breeze.
+
+== sock
+I've got one odd SOCK and I've no idea whose.
+It came with no foot and it came with no shoes.
+I knock on the doors and I say, "Is it yours?"
+They say, "It's got holes in." I say, "So have doors."
+
+== bucket
+I've sat in a BUCKET. I've worn one as well.
+It's roomy. It's quiet. You do get a smell.
+The smell, it turns out, was a thing that I'd done,
+So I've left it out airing. It's yours. Go on. Run.
+
+== goose
+A GOOSE looked at me and I looked at the GOOSE.
+It honked, so I honked. It was some kind of truce.
+It honked something longer. I honked, "Fair enough."
+I think I've been married. The wedding was rough.
+
+# --- The last verse, whichever words they were. {a}, {b} and {c} are the three. ---
+
+== end_1
+So that's {a}, that's {b}, that's {c}, and I'm done.
+I never wrote it down, 'cause I can't write one.
+You gave me three words and I gave you a song,
+And I've needed a fart for the whole way along.
+
+== end_2
+I did you your {a}. I did you your {b}.
+I did you your {c}, and I did it for free.
+I've run out of words, so I'll finish with art.
+It's short, and it's loud, and it comes from the heart.
+
+# --- When his rap was cut off half way (the internet went) ---
+
+== lost
+There was more, but it's gone. It was good. It was long.
+It went out of my ear in the middle of the song.
+So I'll finish it off in the way I know best.
+Stand back from the speakers. I'll do you the rest.
+
+# --- What he says ---
+
+== rap_ask
+Give me a word.
+Another one.
+Last one. Make it hard.
+
+== rap_got
+{word}. Ooh.
+{word}. Lovely.
+{word}! I KNOW that one.
+{word}. Oh, that's a good one.
+{word}. Right. Yes. {word}.
+
+== rap_missed
+I've got big ears and I still missed that. Again?
+Was that a word? Do it again.
+
+== rap_misheard
+{word}? No. I definitely heard {instead}.
+{word}. Got it. {instead}.
+
+== rap_stall
+Okay.
+Okay okay okay.
+Hold on.
+It's coming.
+Nobody move.
+It's a big one.
+Right. Right right right.
+I nearly had it then.
+That was a fart. Not the rap. Hold on.
+Mm. Mm-hm. Mm.
+I'm just finding the front of it.
+Here it comes.
+That wasn't it.
