@@ -1,0 +1,13 @@
+{
+	"title": "The new title screen",
+	"look": [
+		"Save in town, quit to the title and wait for the picture. Pip should be where you left him: sitting up, then asleep after a while.",
+		"Do you like the logo, the lullaby and its volume, and how long the picture takes to come up on this PC?",
+		"Press Continue. Does he wake up and hand over to the game cleanly?"
+	],
+	"pr": 0,
+	"card": "THE-296",
+	"added": "2026-12-23",
+	"order": 1,
+	"jump": {"scene": "res://scenes/title_screen.tscn"}
+}

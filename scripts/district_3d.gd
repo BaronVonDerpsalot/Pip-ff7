@@ -164,6 +164,9 @@ var _leaving := false
 var _ambience: CrowdAmbience  # crowd murmur and market bustle that swell with the villagers near Pip (scripts/crowd_ambience.gd)
 var _routines: NpcRoutines  # villagers' daily routines (lines/routines.txt, docs/recipes/npc-routines.md)
 var _story: Story3D  # conversations, cutscenes and quests from the lines files (THE-197, docs/recipes/story-3d.md)
+## The place only stands behind the title (TitleWorld): it streams in and its people go about their day, but nothing plays,
+## speaks, saves or reads a button, and somebody else holds the camera.
+var backdrop := false
 ## Probes hold the streaming still (nothing loads or unloads by distance) while they build everything at once.
 var stream_frozen := false
 ## Probes: print where Pip is every 30 s of a walk.
@@ -255,11 +258,26 @@ func _ready() -> void:
 	_apply_light(_light_name)
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
-	FirstSight.begin(self, back.is_empty())
-	_firefly = FireflyCompanion.attach(self)
+	if backdrop:
+		_go_quiet()
+	else:
+		FirstSight.begin(self, back.is_empty())
+		_firefly = FireflyCompanion.attach(self)
 	if Quality.current() <= Quality.Tier.MEDIUM:
 		_cam_pitch = deg_to_rad(PITCH_SLOW)
 	_run_flags(args)
+
+
+## Behind the title: no map, words or marks, and nothing that waits for Pip.
+func _go_quiet() -> void:
+	for n: Node in [_story, murk_fight, _react, _ambience]:
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+	for layer: CanvasLayer in find_children("*", "CanvasLayer", true, false):
+		if layer is TiltShift3D:
+			continue
+		layer.visible = false
+		if layer == _map_hud:
+			layer.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## The time-of-day light; the fairy lights come on with "night".
@@ -3803,7 +3821,7 @@ func _run_refused() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()) \
+	if backdrop or _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()) \
 			or (_story != null and _story.cinema.holds_pip()):
 		return
 	if debug_frozen:
@@ -4259,6 +4277,9 @@ func _process(delta: float) -> void:
 	_tuft_stream()
 	if _pip == null:
 		return
+	if backdrop:
+		_backdrop_tick(delta)
+		return
 	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
 	if Input.is_action_just_pressed("fart") and not debug_frozen and not _interior_open and not _int_busy \
@@ -4349,6 +4370,21 @@ func _process(delta: float) -> void:
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
 		_cam.look_at(target, Vector3.UP)
 	_fit_speech()
+	_part_cover()
+	_sun.look_at_from_position(_pip.position + (_look_now["pos"] as Vector3), _pip.position, Vector3.UP)
+
+
+## What still goes on behind the title: the streets load, the villagers walk about and the sun stays put.
+func _backdrop_tick(delta: float) -> void:
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	_stream_timer += delta
+	if _stream_timer > 0.2:
+		_stream_timer = 0.0
+		_sync_story_light()
+		_update_stream()
+		_sync_far_tier()
+	npc_wander.tick(self, _active_npcs, at, delta, false)
+	_routines.tick(delta, at, false)
 	_part_cover()
 	_sun.look_at_from_position(_pip.position + (_look_now["pos"] as Vector3), _pip.position, Vector3.UP)
 
@@ -4887,6 +4923,8 @@ func _leave_interior() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if backdrop:
+		return
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		var mm := event as InputEventMouseMotion
 		_cam_yaw = wrapf(_cam_yaw - mm.relative.x * 0.006, -PI, PI)

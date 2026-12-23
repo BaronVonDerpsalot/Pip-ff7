@@ -11,7 +11,7 @@ var sink := 0.0
 ## Asleep: 0 awake to 1 eyes fully shut. breath runs 0 to 1 and back with each snore (PipLive3D sets both).
 var doze := 0.0
 var breath := 0.0
-## Each lid bone's shut rotation, taken from the blink in his idle loop (PipLive3D._shut_lids).
+## Each lid bone's shut rotation, taken from the blink in his idle loop (PipLive3D.shut_lids).
 var shut_lids := {}
 ## A passing blink, 0 open to 1 shut, and each lid bone's rotation at its most shut (PipLive3D drives it at random).
 var blink := 0.0
