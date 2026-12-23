@@ -400,6 +400,15 @@ func show_pip(at: Vector3) -> void:
 		mat.set_shader_parameter("pip", at + Vector3(0.0, 0.9, 0.0))
 
 
+## The plants that lean out of Pip's way (GrassStir).
+func bending_cards() -> Array[ShaderMaterial]:
+	var out: Array[ShaderMaterial] = []
+	for m in _card_mats:
+		if m.get_shader_parameter("bends") == 1.0:
+			out.append(m)
+	return out
+
+
 func _dress() -> void:
 	for p in pools:
 		if _rng.randf() < 0.6:

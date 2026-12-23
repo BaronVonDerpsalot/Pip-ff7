@@ -1120,6 +1120,7 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 
 
 var _turf_noise: Array[NoiseTexture2D] = []
+var turfs: Array[WeakRef] = []   ## the land and the roads' edges, which come and go with their streets: GrassStir presses them down
 
 
 ## Gives a grass material its thick turf (m3d_toon.gdshader). The two noise pictures are shared and made once.
@@ -1138,6 +1139,7 @@ func _turfed(m: ShaderMaterial) -> ShaderMaterial:
 	m.set_shader_parameter("turf", true)
 	m.set_shader_parameter("turf_shape", _turf_noise[0])
 	m.set_shader_parameter("turf_detail", _turf_noise[1])
+	turfs.append(weakref(m))
 	m.set_shader_parameter("turf_layers", 6 if Quality.current() == Quality.Tier.LOW else 12)
 	return m
 

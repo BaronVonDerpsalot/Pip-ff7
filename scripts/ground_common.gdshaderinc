@@ -3,6 +3,7 @@
 
 // THE-227: thick turf faked on flat ground (adapted from "Flat Parallax Turf", CC0,
 // https://godotshaders.com/shader/flat-parallax-turf/). Only the districts' grass turns it on.
+#include "res://scripts/grass_stir.gdshaderinc"
 uniform bool turf = false;
 uniform sampler2D turf_shape : filter_linear_mipmap, repeat_enable;
 uniform sampler2D turf_detail : filter_linear_mipmap, repeat_enable;
@@ -62,6 +63,7 @@ vec3 grass_ground(vec3 at, vec3 cam, vec3 a, vec3 b, vec2 dx, vec2 dy, bool deep
 	c = patchy(p, c, 0.8);
 	if (turf && deep) {
 		c = turf_at(at, cam, c, dx / 7.0, dy / 7.0);
+		c *= mix(vec3(1.0), vec3(0.62, 0.72, 0.58), stir_press(p));   // where Pip has trodden or blown it flat (THE-323)
 	}
 	// blades: short dark strokes and a few light seed-heads, so grass has grain close up
 	vec2 gq = p * 5.0;
