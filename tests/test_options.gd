@@ -67,3 +67,18 @@ func test_pip_walks_with_juice() -> void:
 	screen.queue_free()
 	await frames(2)
 	GameSettings.juicy_moves = was
+
+
+## The Voices slider moves its own bus, and speech plays on it.
+func test_voice_volume() -> void:
+	var was := GameSettings.volume_voice
+	GameSettings.volume_voice = 0.0
+	GameSettings.apply_volumes()
+	var i := AudioServer.get_bus_index("Voice")
+	check(i >= 0 and AudioServer.is_bus_mute(i), "Voices at 0 didn't mute the Voice bus")
+	var babble := Babble.new()
+	add_child(babble)
+	check((babble.get_child(0) as AudioStreamPlayer).bus == &"Voice", "babble isn't on the Voice bus")
+	babble.queue_free()
+	GameSettings.volume_voice = was
+	GameSettings.apply_volumes()

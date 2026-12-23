@@ -110,16 +110,37 @@ func _on_pad_changed(device: int, connected: bool) -> void:
 ## Alt-tab in the middle of something that can be lost (a minigame, the barrow race, the murk fight) pauses it, so nobody
 ## comes back to a failure. Walking about just goes on. Not for probes: their windows are never in front.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready() and _players_run():
+		save_for_quit()
 	if what != NOTIFICATION_APPLICATION_FOCUS_OUT or not is_node_ready():
 		return
-	var args := OS.get_cmdline_user_args()
-	if not (args.is_empty() or args.has("--bot")):
+	if not _players_run():
 		return
 	var scene := get_tree().current_scene
 	if MinigameLink.active():
 		MinigameLink.pause.call_deferred()  # the tree takes no new nodes while it is passing this round
 	elif scene != null and scene.has_method("against_the_clock") and scene.call("against_the_clock") and can_open():
 		open.call_deferred()
+
+
+## Not a probe or a screenshot run, which are started with arguments of their own.
+func _players_run() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return args.is_empty() or args.has("--bot")
+
+
+## The window is being closed (the cross, Alt+F4): autosaves Pip where he stands, so quitting loses nothing. In the
+## middle of a talk, a screen change or something against the clock the last autosave stands, as it does wherever
+## there is nowhere to save (a minigame, the title, a room). Returns whether it saved.
+func save_for_quit() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null or not SaveGame.autosave_enabled or ScreenChanger.busy or DialogueBox.is_open(get_tree()):
+		return false
+	if scene.has_method("against_the_clock") and scene.call("against_the_clock"):
+		return false
+	var saved := SaveGame.save(SaveGame.AUTOSAVE, scene)
+	SaveGame.finish_writing()  # the picture is written on another thread, and the game is about to go
+	return saved
 
 
 ## Whether the menu may open now: on a screen with Pip, with no conversation or screen change going on.

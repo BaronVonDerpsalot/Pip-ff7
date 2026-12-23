@@ -78,6 +78,7 @@ func _ready() -> void:
 	load_calibration()
 	if player == null:
 		player = AudioStreamPlayer.new()
+		player.bus = GameSettings.bus("Music")
 		player.volume_db = volume_db
 		add_child(player)
 

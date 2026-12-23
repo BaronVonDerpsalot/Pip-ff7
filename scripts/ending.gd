@@ -105,6 +105,7 @@ func _start(which: StringName) -> void:
 func _evening() -> void:
 	_start(&"evening")
 	_murmur = AudioStreamPlayer.new()
+	_murmur.bus = GameSettings.bus("Effects")
 	var hum := load("res://assets/audio/ambience/crowd_murmur.ogg") as AudioStreamOggVorbis
 	hum.loop = true
 	_murmur.stream = hum
@@ -583,6 +584,7 @@ func _build() -> void:
 	_babble = Babble.new()
 	add_child(_babble)
 	_fart_player = AudioStreamPlayer.new()
+	_fart_player.bus = GameSettings.bus("Effects")
 	_fart_player.stream = PipSounds.fart_stream()
 	_fart_player.volume_db = -8.0
 	add_child(_fart_player)

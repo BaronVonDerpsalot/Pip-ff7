@@ -111,6 +111,7 @@ func _start() -> void:
 		var stream := load(path) as AudioStreamOggVorbis
 		stream.loop = true
 		var p := AudioStreamPlayer.new()
+		p.bus = GameSettings.bus("Music")
 		p.name = id
 		p.stream = stream
 		p.volume_db = OFF_DB

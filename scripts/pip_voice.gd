@@ -36,7 +36,7 @@ static func play(host: Node, kinds: Array, pitch: float, db: float) -> void:
 	p.stream = from[i]
 	p.pitch_scale = pitch
 	p.volume_db = db
-	p.bus = GameSettings.bus("Effects")
+	p.bus = GameSettings.bus("Voice")
 	host.add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()

@@ -909,6 +909,7 @@ func _player(stream: AudioStream) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.max_polyphony = 4
+	p.bus = GameSettings.bus("Effects")
 	add_child(p)
 	return p
 

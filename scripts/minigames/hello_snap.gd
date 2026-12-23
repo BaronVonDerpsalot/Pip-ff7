@@ -69,7 +69,7 @@ func _ready() -> void:
 	_pad = not Input.get_connected_joypads().is_empty()
 	_build()
 	_voice = AudioStreamPlayer.new()
-	_voice.bus = GameSettings.bus("Effects")
+	_voice.bus = GameSettings.bus("Voice")
 	add_child(_voice)
 	for hz: float in [620.0, 700.0, 780.0]:
 		_blips.append(_tone(PackedFloat32Array([hz, hz * 1.12]), 0.07, 0.25))
