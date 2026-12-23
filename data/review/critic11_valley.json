@@ -1,0 +1,21 @@
+{
+	"title": "The valley and the gate, filmed properly",
+	"look": [
+		"Watch the talk as Pip comes into the valley: the evening comes down and the lanterns show while they speak.",
+		"Then walk to the gate, for the bit where he isn't tired."
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 37,
+	"jump": {
+		"scene": "res://scenes/prologue_overworld.tscn",
+		"flags": {
+			"prologue": true
+		},
+		"at": [
+			0,
+			54
+		]
+	}
+}
