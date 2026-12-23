@@ -61,6 +61,7 @@
 #   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
 #   dream <x,z> / dream off  the bluebell glade there, with the woman in it, and Firefly out of the way (her voice plays on the "A voice" lines)
 #   lair on / lair off       the bottom of Lowmere, its middle at 0,2600 (THE-295); lair shape <x,z> <yaw> <secs>, lair burst, lair eyes <secs>
+#   rest on 0.9 / rest off   Pip shuts his eyes and keeps a leaf in the air (he never sleeps), or opens them; 0 seconds under a fade
 #   item pressed_bluebell    put a thing in Pip's bundle, unless he has one already
 #   room on toad / room off  an indoor set, its middle at 0,2600 (toad, chamber, baths: MomentSet, THE-211); do it under a fade.
 #                            room cushion <id>, room papers, room steam 0.2 4, room wake, room splash; place Pip 0,2602 brings him in
@@ -211,7 +212,7 @@ Pip [surprised]: ...It WORKED!
 fade out 0.9
 flag tiptoe_morning
 light day
-(Pip sleeps in the empty crate, and well into the next day. It's a very good crate. It has a small round dent in it now.)
+(Pip rests his eyes in the empty crate, well into the next day. He does not sleep. It has a small round dent in it now, and a leaf.)
 fade in 1.2
 
 == tiptoe_evening
@@ -219,7 +220,7 @@ fade in 1.2
 fade out 0.9
 flag tiptoe_morning
 light dusk
-(Pip sleeps in the empty crate, and doesn't wake up until the lanterns are being hung. It's a very good crate.)
+(Pip rests his eyes in the empty crate until the lanterns are being hung. He'd like it known that he never slept. It's a very good crate.)
 fade in 1.2
 
 == pr_squirrel_flight
@@ -673,16 +674,19 @@ camera follow 0
 fade in 1.8
 
 == dream_of_her
-# Straight after the piano, and nobody can miss it (the user, 23 Dec: "meeting her should be obligatory"). Pip nods off on the
-# Green and dreams of the woman, in her bluebells (THE-245), then wakes for the road down. She is never named, and her face
+# Straight after the piano, and nobody can miss it (the user, 23 Dec: "meeting her should be obligatory"). Pip never sleeps,
+# so he rests his eyes on the Green, with his leaf up, and sees the woman in her bluebells (THE-245), then opens them for the road down. She is never named, and her face
 # never shows. The words have to work whether or not he found her glade by day. Draft wording.
 box bottom
 bars on 0.8 &
 shot Pip 4.6 20 8 2.2 up=0.9 fov=40
 Firefly [happy]: Bed, Pip.
-Pip [neutral]: I'm not even a bit...
-(He's asleep. Standing up. Again.)
+Pip [neutral]: I don't sleep. I'm only resting my...
+rest on 0.9
+wait 1.1
+(...eyes. Standing up. Again. He's got the leaf going and everything.)
 fade out 2.4
+rest off 0
 light night
 place Pip 330.5,-16.2 92
 ready
@@ -715,12 +719,14 @@ fade out 2.6
 dream off
 light bluehour
 place Pip 256.6,17 10
+rest on 0
 ready
 shot Pip 4.6 20 8 0 up=0.9 fov=40
 wait 0.6
 fade in 2
-Firefly [neutral]: You were mumbling again.
-Pip [surprised]: She was THERE, Firefly!
+Firefly [neutral]: You were mumbling again. With your eyes shut.
+rest off 0.25
+Pip [surprised]: RESTING them. And she was THERE, Firefly!
 Firefly [neutral]: What's she like?
 Pip [happy]: She's warm.
 Firefly [neutral]: You said that last time.

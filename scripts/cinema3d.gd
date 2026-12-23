@@ -93,7 +93,8 @@ const DREAM_RADIUS := 7.2      ## metres of bluebells, as in the village's glade
 const DREAM_SEED := 245
 
 var night: NightPiano         # Pip's piano, while its scene is on
-var dream: BluebellGlade      # the glade Pip is dreaming of, while he is
+var dream: BluebellGlade      # the glade Pip sees with his eyes shut, while he does
+var _rester: PipRester        # his shut eyes and his leaf (`rest`), once a scene has asked for them
 var lair: LowmereGlimpse      # the bottom of Lowmere, while the general is on (THE-295)
 var room: MomentSet           # a room built for one moment, while the scene is in it (`room`)
 var _room_was := {}           # what the village had before: Pip's place, whether the streets were loading
@@ -206,6 +207,8 @@ func run(verb: String, args: PackedStringArray) -> void:
 			await _piano_step(plain)
 		"dream":
 			_dream_step(plain)
+		"rest":
+			await _rest_step(plain)
 		"lair":
 			await _lair_step(plain)
 		"room":
@@ -1594,6 +1597,24 @@ func _end_dream() -> void:
 	_dream_made = false
 
 
+## rest on [secs]: Pip shuts his eyes where he stands and keeps a leaf in the air; rest off [secs]: he opens them and it drops.
+## He never sleeps (DECISIONS, 2026-12-23), so this is what a scene uses wherever anybody else would.
+func _rest_step(args: PackedStringArray) -> void:
+	var on := not args.is_empty() and args[0] == "on"
+	if _rester == null:
+		if not on:
+			return
+		_rester = PipRester.give(host.get("_pip"))
+	var secs := _num(args, 1, 0.9)
+	_rester.leaf.on = false
+	if secs > 0.0:
+		var tw := create_tween()
+		tw.tween_property(_rester.pose, "doze", 1.0 if on else 0.0, secs)
+		await tw.finished
+	_rester.pose.doze = 1.0 if on else 0.0
+	_rester.leaf.on = on
+
+
 ## lair on: Lowmere's basin, far outside the village, with its middle at 0,2600 (LowmereGlimpse); do it under a fade, before the
 ## people in it are cast. lair shape <x,z from the middle> <yaw> [secs]: the smoke makes a little Pip there. lair burst: it is
 ## trodden out. lair eyes <secs>: the dark behind opens its eyes. lair off. Pip and the village stay where they are.
@@ -1741,6 +1762,7 @@ func _end_acting_kit() -> void:
 			b.queue_free()
 	_bends.clear()
 	_breathe_step(PackedStringArray(["off"]))
+	_rest_step(PackedStringArray(["off", "0"]))
 
 
 ## breathe hold: the Organ stops, mid-snore. breathe out: its side lifts and it lets go, once. breathe off.

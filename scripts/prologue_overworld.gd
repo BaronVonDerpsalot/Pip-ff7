@@ -78,11 +78,12 @@ const NIGHT_LOOKS := [
 	[Vector3(0.7, 1.15, -2.6), Vector3(0.0, 1.2, 0.0), Vector3(0.0, 0.0, 0.06), 180.0],
 	[Vector3(0.7, 1.15, -2.6), Vector3(0.0, 1.2, 0.0), Vector3(0.0, 0.0, 0.06), 180.0],
 	TWO]
-const NIGHT_ASLEEP := 2   ## the line he is asleep from
+const NIGHT_RESTING := 2   ## the line he rests his eyes from: he never sleeps
 
 var _pip: Node3D
 var _anim: AnimationPlayer
 var _rester: PipRester
+var _resting := 0.0   # how shut his eyes are in the night talk
 var _sounds := PipSounds.new()
 var _camera: Camera3D
 var _noise := FastNoiseLite.new()
@@ -896,8 +897,10 @@ func _physics_process(delta: float) -> void:
 		_yaw = lerp_angle(_yaw, deg_to_rad(_looks[_look][3]), minf(1.0, delta * 9.0))
 		_pip.rotation.y = _yaw
 		_aim_look()
-		if _looks == NIGHT_LOOKS and _look >= NIGHT_ASLEEP:
-			_rester.pose.doze = 0.95   # on his feet, and short of the leaf that comes down at 1
+		if _looks == NIGHT_LOOKS and _look >= NIGHT_RESTING:
+			_resting = move_toward(_resting, 1.0, delta)   # a second, so the leaf is up while the line says so
+			_rester.pose.doze = _resting   # on his feet, where PipRester would have him lie down first
+			_rester.leaf.on = _resting >= 1.0
 	_firefly_t += delta
 	var home := _pip.position + Vector3(-1.15, 2.0, 0.5) + Vector3(sin(_firefly_t * 2.1) * 0.18, sin(_firefly_t * 3.0) * 0.22, cos(_firefly_t * 1.7) * 0.15)
 	_firefly.position = _firefly.position.lerp(home, minf(1.0, delta * 3.5))
