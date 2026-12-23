@@ -15,6 +15,7 @@ const WARM := Color("ffb868")
 const DARK_BULB := Color("4a4540")
 const LIT_BULB := Color("ffe2a8")
 const BETWEEN := 0.32   # seconds from one lamp to the next
+const HURRY := 0.94     # each wait is this much of the one before: they run away down the road
 const CATCH := 0.45     # seconds a lamp takes to come up
 const ENERGY := 2.4
 
@@ -30,27 +31,30 @@ func _init() -> void:
 	add_to_group(GROUP)
 
 
-## A lamp head at `at` (the bulb's middle) over ground at height `ground`. `bulb` is the toon material its bulb is drawn with.
-func add_lamp(at: Vector3, ground: float, bulb: ShaderMaterial) -> void:
+## A lamp head at `at` (the bulb's middle) over ground at height `ground`. `bulb` is the toon material its bulb is drawn with;
+## a lamp far off has none (null), and no light of its own, only its glow and its pool; `big` swells those, so it still reads.
+func add_lamp(at: Vector3, ground: float, bulb: ShaderMaterial, big := 1.0) -> void:
 	var halo_mat := ShaderMaterial.new()
 	halo_mat.shader = GLOW
 	halo_mat.set_shader_parameter("colour", WARM)
 	var quad := QuadMesh.new()
-	quad.size = Vector2(3.6, 3.6)
+	quad.size = Vector2(3.6, 3.6) * big
 	var halo := _mesh(quad, halo_mat, at)
 	var pool_mat := ShaderMaterial.new()
 	pool_mat.shader = POOL
 	pool_mat.set_shader_parameter("colour", WARM)
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(8.0, 8.0)
+	plane.size = Vector2(8.0, 8.0) * big
 	var pool := _mesh(plane, pool_mat, Vector3(at.x, ground + 0.14, at.z))
-	var om := OmniLight3D.new()
-	om.position = at
-	om.omni_range = 9.0
-	om.light_color = WARM
-	om.shadow_enabled = false
-	Quality.tune_lamp(om)
-	add_child(om)
+	var om: OmniLight3D = null
+	if bulb != null:
+		om = OmniLight3D.new()
+		om.position = at
+		om.omni_range = 9.0
+		om.light_color = WARM
+		om.shadow_enabled = false
+		Quality.tune_lamp(om)
+		add_child(om)
 	_lamps.append({"bulb": bulb, "halo": halo_mat, "pool": pool_mat, "light": om, "nodes": [halo, pool]})
 	_show(_lamps[-1], 0.0)
 
@@ -97,8 +101,10 @@ func _process(delta: float) -> void:
 
 func _step() -> void:
 	var done := true
+	var due := 0.0
 	for i in _lamps.size():
-		var k := clampf((_t - i * BETWEEN) / CATCH, 0.0, 1.0)
+		var k := clampf((_t - due) / CATCH, 0.0, 1.0)
+		due += BETWEEN * pow(HURRY, i)
 		done = done and k >= 1.0
 		# a small overshoot as the flame takes
 		_show(_lamps[i], k + 0.35 * sin(k * PI))
@@ -107,12 +113,14 @@ func _step() -> void:
 
 func _show(l: Dictionary, level: float) -> void:
 	var on := level > 0.001
-	(l["bulb"] as ShaderMaterial).set_shader_parameter("colour", DARK_BULB.lerp(LIT_BULB, minf(level, 1.0)))
-	(l["bulb"] as ShaderMaterial).set_shader_parameter("emit", 0.9 * level)
+	if l["bulb"] != null:
+		(l["bulb"] as ShaderMaterial).set_shader_parameter("colour", DARK_BULB.lerp(LIT_BULB, minf(level, 1.0)))
+		(l["bulb"] as ShaderMaterial).set_shader_parameter("emit", 0.9 * level)
 	(l["halo"] as ShaderMaterial).set_shader_parameter("strength", 0.95 * level)
 	(l["pool"] as ShaderMaterial).set_shader_parameter("strength", 0.42)
 	(l["pool"] as ShaderMaterial).set_shader_parameter("level", level)
-	(l["light"] as OmniLight3D).light_energy = ENERGY * level
-	(l["light"] as OmniLight3D).visible = on
+	if l["light"] != null:
+		(l["light"] as OmniLight3D).light_energy = ENERGY * level
+		(l["light"] as OmniLight3D).visible = on
 	for n: MeshInstance3D in l["nodes"]:
 		n.visible = on

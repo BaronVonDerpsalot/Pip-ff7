@@ -647,6 +647,8 @@ camera follow 1.4
 box bottom
 bars on 0.7 &
 music murk 0
+place Pip 309,357.5 28
+aside 7
 shot 309,358 9 205 9 2.5 up=1.6 fov=46
 (The road drops away under the trees. A lamp every few steps. Not one of them lit.)
 Pip [worried]: They're still off.
@@ -656,14 +658,17 @@ shot 311,361.5 12 209 13 0 up=1.5 fov=50
 beat 3
 music band 2
 flag road_lit
-shot 322,381 34 209 24 9 up=1 fov=50 &
+shot 336,407 66 209 19 9 up=4 fov=52 &
 beat 10
 (Far behind them the village is keeping time. One after another, all the way down, the lamps catch.)
 shot Pip 3 32 5 0 up=0.95 fov=46
 Pip [surprised]: She said she'd leave a light ON!
 Firefly [happy]: That's a lot of lights, Pip.
 Pip [happy]: Hoiiiii. I can see the end of it.
+shot 322,381 34 209 13 0 up=4 fov=50
+shot 340,415 72 209 21 7 up=4 fov=52 &
 Firefly: That's not the end of it. But it's a good way down.
+behind 205
 bars off 0.8 &
 camera follow 1.8
 
