@@ -644,6 +644,7 @@ Firefly: Something's settled there, Pip.
 Pip [happy]: So I need friends! I've got you. That's one. I'll get some more!
 Squirrel: Down's the far road, out past Reed Row. No lamps, mind. Lamps go with the music, and there's no music till the festival's put right. Nobody walks it dark. I don't, and I'm late.
 Pip [happy]: Then we'll put the festival right!
+Squirrel: Start with the loud ones. There's a frog shouting in Reed Row, she's lost her tadpoles. And there's a heron in the Hall Square who won't look up. I know everybody's trouble. It comes through the post.
 Squirrel: Well. I'm... I'll be... Right. Whenever the marsh needs a word sent, along the treetops, you say. Up's quicker.
 Pip [happy]: Thank you. Thank you, letter lady.
 Squirrel: Pellicott's charging me for the sitting. Go on.
@@ -663,11 +664,11 @@ Firefly: She said she'd catch us further up. I think it's our turn to catch her.
 == wk_link_tutorial
 Firefly: So. Festival first. Then the lamps come on, then the road, then the Lowmere.
 Pip [happy]: And friends! Who needs a friend?
-Firefly: There's a frog shouting in Reed Row, and a heron in the Hall Square who won't look up. Either would do. They both need a hand before tonight.
+Firefly: You heard the squirrel. A frog in Reed Row, and a heron in the Hall Square. Either would do. Whoever you get to first.
 
 == wk_link_festival_prep
 Pip [happy]: We've made a friend! For the Lowmere! Is the road lit yet?
-Firefly: Not yet. The lamps want a beat to follow, and the band can't play one. That's Fennick, at the Bandstand.
+Firefly: Not yet. I asked around while you were being thanked. The lamps want a beat to follow, and the band can't play one. That's Fennick, at the Bandstand.
 Firefly: And Pellicott has pots to get past the Organ, from the Festival Kitchen. If it wakes, every lamp in the village goes out. Ours too.
 Pip [worried]: (whispering) So we make a lot of music, very quietly.
 

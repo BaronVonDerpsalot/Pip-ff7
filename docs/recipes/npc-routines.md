@@ -43,8 +43,11 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 
 ## Chat on the road
 - Pip and Firefly talk as they walk: `scripts/road_chat.gd` (hung on `FireflyCompanion`), words in `lines/road_chat.txt`. Bubbles over their heads, no button, nothing stops. Each chat is heard once in a game (flag `chat_<id>`).
-- A chat about the square Pip is in (`at:`, square names) goes first, then one for the chapter (`when:`), then the anytime ones; `first` on its own line puts it ahead of them all. The gap is 26 to 42 s, or 8 s for a new place.
-- It waits for passers-by to finish, passers-by wait for it, and any talk, race, carry, fight, minigame or interior cuts it off (`free_to_chat` in `district_3d.gd`). One that is cut before its last line comes round again.
+- What they notice, all optional and all written in the lines file: `at:` the square, `near:` things beside him, `light:` the time of day, `when:` how far the story has got (chapters and any story flag), `home` for the friends at home. A follow-on asks for the first with `when: flag:chat_<id>`.
+- `near:` words: a prop's `word` in the district data (`bench`, `bin`, `barrel`, `crate`, `bush`, `fence`, `rock`, `tree`, `oak`, `arch`, `sign`, `pillar`, `pond`, `stilt`, `lowwall`), a creature's folder (`ox`, `goat`, `goose`, `badger`, `rabbit`, `snail`, `beetle`, `donkey`, `bat`, `frog`, `squirrel`, `fennick`, `teeterlow`), and `fountain`, `cart`, `house`, `stall`, `lamp`, `lake`, `grass`, `high`, `still` (stood 4 s), `farted` (the last 14 s). `things_near` in `district_3d.gd` answers it; the smoke test fails a word that nothing in Wickwater is.
+- Order (`RoadChat.pick`): `first`, a fart, the square, something beside him, then the story, home and the anytime ones by weighted chance. After one about a place or a thing the next is always about something else, and only those two may break the quiet early (10 and 15 s; otherwise 20 to 34 s).
+- In the murk chapter only chats with `ch:wk_murk` in their `when:` are used.
+- It waits for passers-by to finish, passers-by wait for it, and any talk, race, carry, fight, minigame or interior cuts it off (`free_to_chat` in `district_3d.gd`). One that is cut before its last line comes round again, not sooner than 90 s.
 
 ## Rules
 - Pathing: straight at the spot, sidestepping blockers (fixed buildings and props) by 35 to 110 degrees, on the district's walk ground. Other villagers are ignored, so nobody blocks anybody. A watchdog puts a villager on the spot after 5 s without progress and counts it; the probe fails on any, so fix the spot, not the watchdog.

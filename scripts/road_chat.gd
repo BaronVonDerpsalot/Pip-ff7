@@ -2,12 +2,21 @@ class_name RoadChat
 extends Node3D
 ## Pip and Firefly chatting as they walk about a 3D district (docs/recipes/npc-routines.md, "Chat on the road"): bubbles
 ## over whoever is talking, with their voices, that never stop him or need a button. Words: lines/road_chat.txt. Each chat
-## is heard once in a game, and one that is cut short counts as unheard unless its last line was up.
+## is heard once in a game, and one that is cut short counts as unheard unless its last line was up. They notice where they
+## are, what is beside them, what light it is and how far the story has got.
 
 const FILE := "res://lines/road_chat.txt"
 const FIRST_GAP := 9.0     ## seconds of Pip being free to roam before the first chat
-const GAP := Vector2(26.0, 42.0)  ## and between one and the next
-const PLACE_WAIT := 8.0    ## a chat about the square he is in only waits this long after the last one
+const GAP := Vector2(20.0, 34.0)  ## and between one and the next
+const FARTED := "farted"   ## the `near:` word for him having just let one off
+const NOW_WAIT := 5.0      ## which can't wait: that is all the quiet it needs
+const CHASE := "chase"     ## the chat they shout after somebody running off, a line at a time, round and round
+const SHOUT_GAP := 1.3     ## seconds between shouts
+const PLACE_WAIT := 10.0   ## a chat about the square he is in only waits this long after the last one
+const NEAR_WAIT := 15.0    ## and one about something right beside him this long
+const LOOK := 0.5          ## seconds between looks round for something to say
+const CUT_REST := 90.0     ## a chat that was cut short leaves it this long before it starts again
+const GRIM := "ch:wk_murk" ## while this chapter is on, only the chats that ask for it: nobody admires a bench in the murk
 const QUIET := 1.2         ## nobody else has spoken for this long
 const AFTER_STORY := 3.0   ## and longer after a talk or a scene, in case the next chapter's opening words follow it
 const HEARD := "chat_"     ## the flag for a chat he has heard is this and its id
@@ -25,6 +34,11 @@ var _left := 0.0        # of the line that is up
 var _since := 0.0       # free seconds since the last chat
 var _gap := FIRST_GAP
 var _quiet := 0.0
+var _clock := 0.0
+var _last := ""         # the kind of chat the last one was
+var _shouted := -1      # the last shout, by its place in the chase
+var _look := 0.0        # until the next look round for something to say
+var _cut := {}          # chat id -> when it was cut short
 
 
 static func chats() -> Array[Dictionary]:
@@ -35,35 +49,81 @@ static func chats() -> Array[Dictionary]:
 		if line.is_empty() or line.begins_with("#"):
 			continue
 		if line.begins_with("== "):
-			_chats.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "at": [] as Array[String], "first": false, "lines": [] as Array[Dictionary]})
+			_chats.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "at": [] as Array[String],
+					"near": [] as Array[String], "light": [] as Array[String], "first": false, "home": false, "lines": [] as Array[Dictionary]})
 		elif line.begins_with("when: "):
 			for check in line.trim_prefix("when: ").split("+", false):
 				(_chats[-1]["when"] as Array[String]).append(check.strip_edges())
 		elif line == "first":
 			_chats[-1]["first"] = true
-		elif line.begins_with("at: "):
-			for place in line.trim_prefix("at: ").split("+", false):
-				(_chats[-1]["at"] as Array[String]).append(place.strip_edges())
+		elif line == "home":
+			_chats[-1]["home"] = true
+		elif line.get_slice(": ", 0) in ["at", "near", "light"]:
+			for word in line.get_slice(": ", 1).split("+", false):
+				(_chats[-1][line.get_slice(": ", 0)] as Array[String]).append(word.strip_edges())
 		else:
 			(_chats[-1]["lines"] as Array[Dictionary]).append({"who": line.get_slice(": ", 0), "text": line.substr(line.find(": ") + 2)})
 	return _chats
 
 
-## The chat for a square (its name, or "" between squares): one marked `first`, then one about this place, then the story,
-## then any. {} for none left.
-static func pick(place: String) -> Dictionary:
-	var best: Dictionary = {}
-	var best_rank := 0
+## Every chat that would make sense now and hasn't been heard. `near` is what is beside him (things_near in district_3d.gd).
+static func ready_now(place: String, near: Array[String], light: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var grim := QuestLog.passes(GRIM) and not QuestLog.passes(GRIM + "_done")
 	for c in chats():
 		var at: Array[String] = c["at"]
+		var by: Array[String] = c["near"]
+		var lights: Array[String] = c["light"]
 		var checks: Array[String] = c["when"]
-		var rank := 4 if c["first"] else 3 if not at.is_empty() else (2 if not checks.is_empty() else 1)
-		if rank <= best_rank or (not at.is_empty() and not at.has(place)) or GameState.get_flag(HEARD + String(c["id"])):
+		if c["id"] == CHASE or GameState.get_flag(HEARD + String(c["id"])) or (not at.is_empty() and not at.has(place)) \
+				or (not lights.is_empty() and not lights.has(light)) \
+				or not (by.is_empty() or by.any(func(thing: String) -> bool: return near.has(thing))) \
+				or (grim and not checks.has(GRIM)):
 			continue
 		if checks.all(func(check: String) -> bool: return QuestLog.passes(check)):
-			best = c
-			best_rank = rank
-	return best
+			out.append(c)
+	return out
+
+
+## The chat for now: one marked `first`, then one about this place, then one about something beside him. Failing those the
+## story, home and the anytime ones take turns by `roll` (0 to 1). `last` is the kind the last one was: never two about a
+## place or a thing in a row while there's anything else to say. {} for none left.
+static func pick(place: String, near: Array[String] = [], light := "day", roll := 0.0,
+		skip: Array = [], last := "") -> Dictionary:
+	var sets := {"first": [], "now": [], "at": [], "near": [], "story": [], "home": [], "any": []}
+	for c in ready_now(place, near, light):
+		if not skip.has(c["id"]):
+			(sets[kind_of(c)] as Array).append(c)
+	for kind: String in ["first", "now", "at", "near"]:
+		if kind != last and not (kind == "near" and last == "at") and not (sets[kind] as Array).is_empty():
+			return sets[kind][0]
+	const TURNS := {"story": 4.0, "home": 4.0, "any": 2.0}
+	var total := 0.0
+	for kind: String in TURNS:
+		if not (sets[kind] as Array).is_empty():
+			total += TURNS[kind]
+	var left := roll * total
+	for kind: String in TURNS:
+		if (sets[kind] as Array).is_empty():
+			continue
+		left -= TURNS[kind]
+		if left <= 0.0:
+			return sets[kind][0]
+	return {} if last == "" else pick(place, near, light, roll, skip)
+
+
+static func kind_of(c: Dictionary) -> String:
+	if c["first"]:
+		return "first"
+	if (c["near"] as Array).has(FARTED):
+		return "now"
+	if not (c["at"] as Array).is_empty():
+		return "at"
+	if not (c["near"] as Array).is_empty() or not (c["light"] as Array).is_empty():
+		return "near"
+	if c["home"]:
+		return "home"
+	return "any" if (c["when"] as Array).is_empty() else "story"
 
 
 ## How long a line stays up: long enough to read while steering.
@@ -95,12 +155,21 @@ func talking() -> bool:
 
 
 ## `free`: Pip is walking about with Firefly beside him and nothing else has his attention. `someone`: a passer-by is
-## speaking. `place`: the name of the square he is in.
+## speaking. `place`: the name of the square he is in. The host may also say what is beside him (`things_near`) and what
+## light it is (`light_now`).
 func tick(delta: float, free: bool, someone: bool, place: String) -> void:
+	_clock += delta
 	if not free:
+		if talking():
+			_cut[_chat["id"]] = _clock
 		stop()
 		_quiet = -AFTER_STORY
 		return
+	if _host.has_method(&"chasing") and _host.call(&"chasing"):
+		_shout(delta)
+		return
+	if talking() and _chat["id"] == CHASE:
+		stop()
 	if talking():
 		_left -= delta
 		if _left <= 0.0:
@@ -109,14 +178,45 @@ func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 		return
 	_since += delta
 	_quiet = 0.0 if someone else _quiet + delta
-	if _quiet < QUIET or _since < minf(_gap, PLACE_WAIT):
+	_look -= delta
+	if _quiet < QUIET or _since < minf(_gap, NOW_WAIT) or _look > 0.0:
 		return
-	var c := pick(place)
-	if c.is_empty() or (_since < _gap and (c["at"] as Array).is_empty() and not c["first"]):
+	_look = LOOK
+	var near: Array[String] = []
+	var light := "day"
+	if _host.has_method(&"things_near"):
+		near = _host.call(&"things_near")
+		light = _host.call(&"light_now")
+	var c := pick(place, near, light, randf(),
+			_cut.keys().filter(func(id: String) -> bool: return _clock - float(_cut[id]) < CUT_REST), _last)
+	if c.is_empty():
+		return
+	# somewhere new, or something beside him, is worth breaking the quiet for, but not twice running
+	var waits := {"first": 0.0, "now": 0.0} if _last in ["at", "near"] else {"first": 0.0, "now": 0.0, "at": PLACE_WAIT, "near": NEAR_WAIT}
+	if _since < minf(_gap, float(waits.get(kind_of(c), _gap))):
 		return
 	_chat = c
+	_last = kind_of(c)
 	_line = -1
 	_next_line()
+	_follow()
+
+
+## One shout after another at whoever is running off, over any chat. They pick up where they left off next time.
+func _shout(delta: float) -> void:
+	if not talking() or _chat["id"] != CHASE:
+		stop()
+		_chat = chats().filter(func(c: Dictionary) -> bool: return c["id"] == CHASE)[0]
+		_line = _shouted - 1
+		_left = 0.0
+	_left -= delta
+	if _left <= 0.0:
+		_shouted = (_shouted + 1) % (_chat["lines"] as Array).size()
+		_line = _shouted - 1
+		_next_line()
+		_left = reading_time(_label.text) * 0.6 + SHOUT_GAP
+	elif _left <= SHOUT_GAP:
+		_label.visible = false
 	_follow()
 
 
@@ -136,7 +236,7 @@ func _next_line() -> void:
 	if _line >= lines.size():
 		stop()
 		return
-	if _line == lines.size() - 1:
+	if _line == lines.size() - 1 and _chat["id"] != CHASE:
 		GameState.set_flag(HEARD + String(_chat["id"]))
 	var line := lines[_line]
 	_left = reading_time(line["text"])
