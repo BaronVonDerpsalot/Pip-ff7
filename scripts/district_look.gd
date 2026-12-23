@@ -5,7 +5,7 @@ extends RefCounted
 ## a pick from models we already load, or one shared material. Lantern Market is the reference look (nothing changed).
 ## The words behind each row are in docs/plans/district-looks.md.
 
-## Indices into district_3d.gd's HOUSES: 0 single, 1 shop, 2 inn, 3 stilt, 4 Tiny Treats house_a, 5 house_b, 6 shop, 7 reed hut, 8 lily house, 9 toad cottage, 10 barrow shed.
+## Indices into district_3d.gd's HOUSES: 0 single, 1 shop, 2 inn, 3 stilt, 4 Tiny Treats house_a, 5 house_b, 6 shop, 7 reed hut, 8 lily house, 9 toad cottage, 10 barrow shed, 11 terrace row (pinned only).
 const DEFAULT := {
 	"houses": [0, 1, 2, 3, 4, 5, 6],
 	"house_tint": Color(1.0, 0.97, 0.92),
