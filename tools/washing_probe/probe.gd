@@ -51,10 +51,10 @@ func _ways_clear() -> void:
 	var c: Vector2 = squares[SQUARE]["c"]
 	for way: Array in [["the crossing", Vector2(235, 230)], ["the green", Vector2(243.3, 156.22)], ["the corner store", Vector2(204.58, 186.56)]]:
 		var dir: Vector2 = ((way[1] as Vector2) - c).normalized()
-		var open := true
-		for side: float in [-1.5, 0.0, 1.5]:
-			for i in range(8, 28):
-				open = open and _free(c + dir * i * 0.5 + dir.orthogonal() * side)
+		var open := true   # measured from what stands there, not _free: a villager strolling past is no fault of the washing
+		for solid: Array in [[WashingLane.MASTS.values(), 0.45], [WashingLane.BUNDLES, 0.75], [WashingLane.TUBS, 0.8], [WashingLane.BASKETS, 0.5]]:
+			for at: Vector2 in solid[0]:
+				open = open and (at.dot(dir) < 0.0 or absf(at.cross(dir)) > float(solid[1]) + 1.5)
 		_check(open, "the way in from %s is open, 3 m wide" % way[0])
 	for id: String in ["post_runner_3", "bunting_3"]:
 		var stand := npc_stand(id)

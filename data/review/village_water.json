@@ -1,0 +1,37 @@
+{
+	"title": "Ponds that move, ring and glow",
+	"look": [
+		"Walk into the edge of the pond, then fart beside it: rings from his feet, then one big one.",
+		"Debug menu, time of day, night: do the lamps and the moon shine on the water?"
+	],
+	"pr": 590,
+	"card": "THE-320",
+	"added": "2026-12-23",
+	"order": 24,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			46,
+			-85
+		],
+		"see": [
+			{
+				"at": [
+					49,
+					-85
+				],
+				"say": "Wade into the pond, and fart beside it.",
+				"near": 4
+			},
+			{
+				"at": "OC.c",
+				"say": "See the lamps on the Organ's pond after dark.",
+				"h": 6
+			}
+		]
+	}
+}

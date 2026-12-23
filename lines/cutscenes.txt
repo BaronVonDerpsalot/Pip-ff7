@@ -710,6 +710,22 @@ shot her_moistness_bulratha 1.9 172 2 8 up=1.05 &
 cue end
 bars off 0.8 &
 
+== bunting_up
+# His bunting goes up the moment he has it back (THE-318, HallBunting). He won't look, so the camera does.
+bars on 0.6 &
+aside 3
+face Pip mr_teeterlow
+shot mr_teeterlow 4.4 250 2 up=0.7
+(Somebody takes one end. Somebody else takes the other. Nobody has asked them to.)
+flag bunting_up
+shot 9,-232 17 15 5 up=2.4
+shot 9,-232 15 8 4 5 up=2.6 &
+wait 3.2
+Teeterlow: Is it up? Don't tell me how high.
+Pip [happy]: It's VERY up!
+bars off 0.8 &
+camera follow 1.2
+
 == ask_teeterlow
 # He won't look up, so the camera does it for him.
 bars on 0.6 &

@@ -48,6 +48,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
 | change the steam at the baths or the chimney smoke | `town-steam.md` |
 | change Washing Lane's washing, or give another district a landmark | `washing-lane.md` |
+| change the ponds' or the lake's water, the rings Pip leaves in it or the lamps' shine on it, or add a pond | `village-water.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |

@@ -27,6 +27,10 @@ const SIGHT := "sight"     ## what `now()` gives as the quest then
 const SIGHT_NEAR := 9.0
 static var _sight := 0
 
+## The quest the player chose to follow in the quest log (QuestLogView), kept in the save. It comes ahead of the story's own
+## until it is done or he lets it go; the murk doesn't wait for it.
+const CHOICE := "quest_followed"
+
 static var _entries := {}
 static var _loaded := false
 
@@ -48,7 +52,9 @@ static func now() -> Dictionary:
 			quest_id = id
 			step_id = str(QuestLog.current_step(id).get("id", ""))
 			break
-	var looking := focus_quest()
+	var looking := chosen()
+	if looking == "":
+		looking = focus_quest()
 	if looking == "" and not sight().is_empty():
 		var say := String(sight().get("say", "Look around here."))
 		return {"log": say, "firefly": say, "quest": SIGHT}
@@ -114,6 +120,20 @@ static func focus_quest() -> String:
 		if not QuestLog.quest(id).is_empty() and not QuestLog.is_done(id):
 			return id
 	return ""
+
+
+## The quest the player is following by choice, or "".
+static func chosen() -> String:
+	var id := str(GameState.get_flag(CHOICE, ""))
+	if id == "" or not QuestLog.is_active(id) or QuestLog.passes("ch:wk_murk") and not QuestLog.passes("ch:wk_murk_done"):
+		return ""
+	return id
+
+
+## Follows quest `id`, or goes back to the story if he already is. Only one under way can be followed.
+static func choose(id: String) -> void:
+	if QuestLog.is_active(id):
+		GameState.set_flag(CHOICE, "" if chosen() == id else id)
 
 
 ## The quest-log line for now.

@@ -3,7 +3,7 @@ extends Control
 ## The quest log as a page: quests under way and done down the left, the chosen one's story and steps on the
 ## right, and the wake-the-villagers tracker along the bottom. It draws whatever QuestLog and VillagerTracker
 ## hold and redraws when they change. It reads no input itself: whoever shows it calls `move(-1 / 1)` on up and
-## down, so a pause menu can put it on one of its own pages. QuestLogPanel wraps it as an overlay.
+## down and `follow()` on Talk, so a pause menu can put it on one of its own pages. QuestLogPanel wraps it as an overlay.
 ## Sized for the 1920x1080 view; give it a rect of about 1500x840.
 
 const INK := Color(1.0, 0.97, 0.9)
@@ -114,6 +114,23 @@ func choose(id: String) -> void:
 		refresh()
 
 
+## Follows the chosen quest, or goes back to the story if he already is: the strip, the arrow and the trail go by it.
+func follow() -> void:
+	if can_follow():
+		QuestNudge.choose(shown[chosen])
+		refresh()
+
+
+## Whether there is a quest under way to follow, chosen in the list.
+func can_follow() -> bool:
+	return chosen < shown.size() and QuestLog.is_active(shown[chosen])
+
+
+## Whether the chosen quest is the one he picked to follow.
+func is_followed() -> bool:
+	return can_follow() and QuestNudge.chosen() == shown[chosen]
+
+
 func refresh() -> void:
 	if _list == null:
 		return
@@ -181,6 +198,8 @@ func _list_row(id: String) -> PanelContainer:
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name_label)
+	if not finished and str(QuestNudge.now()["quest"]) == id:
+		line.add_child(_label("Following", 24, GOLD))
 	return row
 
 
