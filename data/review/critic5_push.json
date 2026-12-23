@@ -1,0 +1,23 @@
+{
+	"title": "The village joins the toad",
+	"look": [
+		"Win the murk fight, then watch: people come out all round the pond and dance on the toad's stamp, and gather round Pip at the end.",
+		"That night's dream: Pip's face is in the picture now, and the last shot is hers. Is it too much?"
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 31,
+	"jump": {
+		"chapter": "wk_murk",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"murk_arrived": true
+		},
+		"at": [
+			0,
+			205
+		]
+	}
+}

@@ -1,0 +1,32 @@
+{
+	"title": "The big scenes have an audience",
+	"look": [
+		"The festival: a real crowd round the bandstand, dancing when the drum comes in. Do they look like a crowd, or like a queue?",
+		"Watch the lanterns catch behind Pip. Afterwards, walk through the crowd: they should step out of his way."
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 30,
+	"jump": {
+		"chapter": "wk_festival",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			276,
+			-4
+		],
+		"see": [
+			{
+				"at": [
+					262,
+					-10
+				],
+				"say": "Go up to the bandstand.",
+				"h": 4
+			}
+		]
+	}
+}
