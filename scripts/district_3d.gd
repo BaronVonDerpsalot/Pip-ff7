@@ -3105,7 +3105,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 			var seed3 := hash(str(it.get("at", [])) + String(it["t"]))
 			steps.append(func() -> void: _place(it, c, seed3))
 	for what: Array in NewModels.EXTRAS.get(sq_id, []):   # last, when everything it must keep clear of is there
-		steps.append(func() -> void: _extra(what, c, r, dirs))
+		steps.append(func() -> void: _extra(what, c, r, dirs, sq_id))
 
 
 func _place_path(it: Dictionary) -> String:
@@ -3396,7 +3396,7 @@ func _fresh_shape(what: Dictionary, base: Vector3, yaw: float) -> void:
 
 
 ## A new thing for a square (NewModels.EXTRAS), on the free ground nearest to where it was wanted. It faces the middle.
-func _extra(what: Array, c: Vector2, r: float, dirs: Array[float]) -> void:
+func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "") -> void:
 	var file := NewModels.path(what[0])
 	if file == "":
 		return
@@ -3414,6 +3414,12 @@ func _extra(what: Array, c: Vector2, r: float, dirs: Array[float]) -> void:
 				0.6 if what[0] == "float_lantern" else 0.0), what[0])
 		_blockers.append({"c": p, "r": room})
 		_dressing_count += 1
+		if what[0] == "well":
+			var to_c := (c - p).normalized()
+			var stand := p + to_c * (room + 0.9)
+			var well := WishingWell.attach(self, square, Vector3(p.x, 0.0, p.y), atan2(to_c.x, to_c.y))
+			_chunk_npc_list.append({"pos": Vector3(p.x, 0.0, p.y), "story": well.id, "who": "well", "reach": room + 0.9,
+					"stand": Vector3(stand.x, 0.0, stand.y), "well": well})
 		return
 
 
