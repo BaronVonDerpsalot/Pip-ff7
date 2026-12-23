@@ -42,6 +42,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
+| change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
