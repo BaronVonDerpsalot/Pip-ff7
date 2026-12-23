@@ -1,8 +1,9 @@
+class_name DevlogCredits
 extends Node3D
 ## The credits dev log, rough version (THE-179): the creator beats his head on a wall in time to the music, once for every
 ## stupid thing in mistakes.txt, harder each time, until the head resigns. Real counts from stats.json fill up beside him.
-## Then Pip dropkicks him, the villagers stomp on what's left (party.gd), and after the credits Pip flies off (pilot.gd). How it works and what's fake: docs/recipes/devlog-credits.md. Opened from the title's Extras; Esc or B
-## leaves at any time, and it goes back there by itself at the end.
+## Then Pip dropkicks him, the villagers stomp on what's left (party.gd), and after the credits Pip flies off (pilot.gd). How it works and what's fake: docs/recipes/devlog-credits.md. Opened from the title's Extras, and after
+## the ending; Esc or B leaves at any time, and it goes back to where it came from by itself at the end.
 ##
 ## Watch it: run the scene (F6). `-- --track=kawaii` picks the music, `--shots=<dir> --at=16,80,144` saves pictures at
 ## those beats without playing sound, and `--quit` closes it at the end, for recording with --write-movie.
@@ -53,6 +54,9 @@ const CRT_FACES := [">_<", "o_O", "T_T", "@_@", "x_x", "-_-", ";_;", "?_?"]
 @export var track_name := "denpa"
 ## Where it goes when it ends or is skipped, when it was opened from the game.
 @export_file("*.tscn") var after_scene := "res://scenes/extras.tscn"
+
+## Set just before changing to this scene to go somewhere else when it ends (the ending does). Used once, then cleared.
+static var return_to := ""
 
 var track: Dictionary
 var mistakes: Array[Dictionary] = []
@@ -254,6 +258,9 @@ func _leave() -> void:
 	if _left or after_scene == "":
 		return
 	_left = true
+	if return_to != "":
+		after_scene = return_to
+		return_to = ""
 	get_tree().change_scene_to_file(after_scene)
 
 

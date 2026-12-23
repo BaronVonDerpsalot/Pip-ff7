@@ -1,6 +1,6 @@
 extends SmokeTest
-## The ending (scenes/ending.tscn): it plays from the village to the dedication by itself and with a pad or keyboard, it
-## waits for a press at the very end, and the album only shows what the player did.
+## The ending (scenes/ending.tscn): it plays from the village to the very end by itself and with a pad or keyboard, it
+## leads on to the devlog, and the album only shows what the player did.
 
 const FAST := 12.0
 
@@ -55,7 +55,7 @@ func test_plays_through_on_the_keyboard_and_the_pad() -> void:
 	Engine.time_scale = 1.0
 
 
-func test_plays_by_itself_then_waits() -> void:
+func test_plays_by_itself_to_the_end() -> void:
 	Engine.time_scale = FAST
 	var e := _ending(&"evening")
 	for i in 20000:
@@ -64,8 +64,14 @@ func test_plays_by_itself_then_waits() -> void:
 		await frames(1)
 	check(e.part == &"dedication", "left alone, it stops at the %s" % e.part)
 	check(e.photos_shown == Ending.read_block("album").size(), "it showed %d photos" % e.photos_shown)
-	await get_tree().create_timer(40.0).timeout
-	check(e.part == &"dedication", "the dedication went away without a press")
+	await get_tree().create_timer(e.dedication_hold).timeout
+	check(e.part == &"dedication", "the dedication was gone before anybody could read it")
+	for i in 4000:
+		if e.part == &"leaving":
+			break
+		await frames(1)
+	check(e.part == &"leaving", "left alone, the dedication never moved on")
+	check(ResourceLoader.exists(e.devlog), "the devlog it leads on to isn't there: %s" % e.devlog)
 	e.queue_free()
 	await frames(2)
 	Engine.time_scale = 1.0

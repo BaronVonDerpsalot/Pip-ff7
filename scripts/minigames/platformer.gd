@@ -51,6 +51,16 @@ const JUMP_BUFFER := 0.12
 const WALKER_SPEED := 1.8
 ## How far a walker strays from where it started, in cells.
 const WALKER_RANGE := 4.0
+## Who the walkers are: creatures from the game's own kit (Meshy models), all of them in the Windows build. The blob comes
+## twice as often. The box Pip bumps into is the same for all, so any can stand for any.
+const WALKERS: Array[Dictionary] = [
+	{"creature": "murk_blob", "height": 0.98, "light": 1.35, "gait": &"ooze"},
+	{"creature": "goose", "height": 1.15, "light": 1.0, "gait": &"waddle"},
+	{"creature": "murk_blob", "height": 0.82, "light": 1.35, "gait": &"ooze"},
+	{"creature": "snail", "height": 0.95, "light": 1.1, "gait": &"glide"},
+]
+## How far round from facing the camera a walker turns, so its face still shows.
+const WALKER_TURN := 1.05
 const KILL_Y := -4.0
 ## Fart attack: gas cost (of 100), how fast gas refills per second, the cloud's size in cells and how long it lasts.
 const FART_COST := 34.0
@@ -137,6 +147,7 @@ var _wall_open := false
 var _toast := 0.0                   # seconds the "found it" line has left
 var _cam_pos := Vector2.ZERO
 var _coin_nodes: Dictionary = {}     # Vector2i -> Node3D
+var _walker_time := 0.0
 var _walkers: Array[Dictionary] = [] # {node, pos, dir, alive}
 var _spikes: Array[Vector2i] = []
 var _goal := Vector2i(-1, -1)
@@ -388,7 +399,7 @@ func _build_level() -> void:
 					_spikes.append(Vector2i(cx, cy))
 					_make_spikes(cx, cy)
 				PlatformerLevel.WALKER:
-					_walkers.append({"node": _make_walker(), "pos": Vector2(cx + 0.5, cy), "home": cx + 0.5, "dir": -1.0, "alive": true})
+					_walkers.append({"node": _make_walker(Vector2i(cx, cy)), "pos": Vector2(cx + 0.5, cy), "home": cx + 0.5, "dir": -1.0, "alive": true})
 				PlatformerLevel.GOAL:
 					_goal = Vector2i(cx, cy)
 					_flag = _model("flag", Vector3(cx + 0.5, cy, -0.1), 1.5)
@@ -429,42 +440,39 @@ func _make_spikes(cx: int, cy: int) -> void:
 		_world.add_child(cone)
 
 
-func _make_walker() -> Node3D:
+## One of the kit's creatures for the walker that starts in this cell: always the same one in the same place.
+func _make_walker(cell: Vector2i) -> Node3D:
+	var kind: Dictionary = WALKERS[posmod(cell.x * 7 + cell.y * 3, WALKERS.size())]
 	var root := Node3D.new()
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.62, 0.25, 0.4)
-	var body := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.42
-	sphere.height = 0.8
-	sphere.material = body_mat
-	body.mesh = sphere
-	body.position.y = 0.4
-	body.scale = Vector3(1.05, 0.95, 0.9)
-	root.add_child(body)
-	var eye_mat := StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(1, 1, 0.95)
-	var pupil_mat := StandardMaterial3D.new()
-	pupil_mat.albedo_color = Color(0.1, 0.05, 0.1)
-	for side in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		var eye_mesh := SphereMesh.new()
-		eye_mesh.radius = 0.13
-		eye_mesh.height = 0.26
-		eye_mesh.material = eye_mat
-		eye.mesh = eye_mesh
-		eye.position = Vector3(side * 0.17, 0.52, 0.32)
-		root.add_child(eye)
-		var pupil := MeshInstance3D.new()
-		var pupil_mesh := SphereMesh.new()
-		pupil_mesh.radius = 0.06
-		pupil_mesh.height = 0.12
-		pupil_mesh.material = pupil_mat
-		pupil.mesh = pupil_mesh
-		pupil.position = Vector3(side * 0.17, 0.5, 0.43)
-		root.add_child(pupil)
+	var who := KitCreature.new()
+	who.creature = kind["creature"]
+	who.height = kind["height"]
+	who.brightness = kind["light"]
+	who.walking = true
+	who.rotation.y = -WALKER_TURN
+	root.add_child(who)
+	root.set_meta(&"who", who)
+	root.set_meta(&"gait", kind["gait"])
 	_world.add_child(root)
 	return root
+
+
+## How a walker gets along: the blob heaves itself, the snail stretches and gathers, the goose waddles. It turns to face the
+## way it is going. Only looks: what Pip bumps into stays where it was.
+func _move_walker(node: Node3D, dir: float, delta: float) -> void:
+	var who := node.get_meta(&"who") as KitCreature
+	who.rotation.y = lerp_angle(who.rotation.y, WALKER_TURN * dir, 1.0 - exp(-9.0 * delta))
+	var t := _walker_time + node.position.y * 1.7 + float(node.get_index()) * 0.9
+	match node.get_meta(&"gait"):
+		&"ooze":
+			var k := sin(t * 6.0) * 0.12
+			who.scale = Vector3(1.0 - k * 0.6, 1.0 + k, 1.0 - k * 0.6)
+			who.rotation.z = sin(t * 3.0) * 0.06
+		&"glide":
+			who.scale = Vector3(1.0, 1.0 - sin(t * 4.0) * 0.05, 1.0 + sin(t * 4.0) * 0.1)
+		&"waddle":
+			who.rotation.z = sin(t * 11.0) * 0.16
+			who.position.y = absf(sin(t * 11.0)) * 0.08
 
 
 func _build_pip() -> void:
@@ -770,7 +778,7 @@ func _build_picker() -> void:
 		_picker.add_child(label)
 		_picker_labels.append(label)
 	var how := _make_label(40, 10)
-	how.text = "Run and jump to the flag.\nJump on walkers. Keep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!\n\nEvery level hides an ice cream."
+	how.text = "Run and jump to the flag.\nJump on blobs, snails and geese.\nKeep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!\n\nEvery level hides an ice cream."
 	how.position = Vector2(1130, 150)
 	_picker.add_child(how)
 	_picker_keys = _make_label(40, 10)
@@ -1133,6 +1141,7 @@ func _die(why: String) -> void:
 
 
 func _step_walkers(delta: float, active: bool) -> void:
+	_walker_time += delta
 	for walker in _walkers:
 		var node := walker["node"] as Node3D
 		if not walker["alive"]:
@@ -1152,6 +1161,7 @@ func _step_walkers(delta: float, active: bool) -> void:
 			wpos.x = nx
 			walker["pos"] = wpos
 		node.position = Vector3(wpos.x, wpos.y, -0.05)
+		_move_walker(node, walker["dir"], delta)
 
 
 func _animate(delta: float) -> void:

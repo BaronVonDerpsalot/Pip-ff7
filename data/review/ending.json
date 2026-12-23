@@ -1,12 +1,14 @@
 {
 	"title": "The ending",
 	"look": [
-		"Sit through the festival night, the road and the credits album.",
-		"Does it feel like an ending? Press V before it drops you back at the title, or after."
+		"The village and the road are live 3D now, in the look of the village you walk about in. Watch the band and the crowd: everybody has several things they do by turns.",
+		"The lamps catch one by one as Pip and Firefly set off.",
+		"Touch nothing on \"for Christine\": it moves on to the devlog by itself, then the title. Is about 18 seconds right?"
 	],
-	"pr": 419,
+	"pr": 522,
 	"card": "THE-254",
 	"added": "2026-12-22",
+	"rev": 2,
 	"order": 300,
 	"jump": {
 		"scene": "res://scenes/ending.tscn",
