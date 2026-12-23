@@ -548,5 +548,39 @@
    "Her Moistness down the end has got all three back out of the reeds. I said they'd turn up. Tadpoles always turn up.",
    "Not one of them in the water butt, mind. I'd looked."
   ]
+ },
+ "bark_rec_frog": {
+  "at": "a thin frog playing ping pong in the mud",
+  "lines": [
+   "I've lost four balls today. They're not gone. They're resting.",
+   "I had longer legs when we started this game.",
+   "My serve's coming along. My left boot isn't."
+  ]
+ },
+ "bark_rec_keeper": {
+  "at": "the hedgehog who looks after Monarch's Rec",
+  "lines": [
+   "Monarch's Rec. The monarch came once. We never found the other slipper.",
+   "There's grass under there. I've seen drawings.",
+   "The far table's free. Mind the deep end.",
+   "I rake it every morning. It closes up behind the rake."
+  ]
+ },
+ "bark_rec_otter": {
+  "at": "an otter playing ping pong in the mud",
+  "lines": [
+   "Eleven nil. Or nil eleven. The scoreboard sank.",
+   "You don't need to be good. You need to be quick, before your feet go.",
+   "Best surface in Wickwater. Nobody's ever slipped. Nobody's ever moved.",
+   "If you find a ball in there, it's ours. If you find a shoe, also ours."
+  ]
+ },
+ "bark_rec_watcher": {
+  "at": "somebody watching the ping pong from the edge",
+  "lines": [
+   "I'm not playing. I'm just stuck.",
+   "It was a dry summer, the year they put the tables in.",
+   "Best of three, they said. That was Tuesday."
+  ]
  }
 }
