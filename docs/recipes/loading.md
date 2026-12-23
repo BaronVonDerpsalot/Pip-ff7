@@ -26,7 +26,12 @@ The gift .exe went from 505 to 325 MB on 2026-12-23 (109 MB of it is the engine)
 - **A frame a model is a wait** (2026-12-23): warming 130 models with an `await process_frame` each cost over 2 s at 60 fps however
   fast the PC. Await only when the slice is spent.
 - **`surface_get_arrays` fetches the mesh back from the graphics card and stalls it** (2026-12-23): counting triangles did it 480
-  times at every arrival. Use `surface_get_array_index_len`, or `get_mesh_arrays()` on a box or cylinder. Headless hides the cost.
+  times at every arrival. Use `surface_get_array_index_len`. `get_mesh_arrays()` on a box, ball or cylinder is the same call
+  underneath (`primitive_meshes.cpp`), so it is no way round it. Headless hides the cost.
+- **Every shape of a new size costs one of those, for its ink line** (2026-12-23, THE-314): 435 meadow rocks each had a radius of
+  their own. Keep to a few sizes and keep the mesh (`_rock`, `_box`, `_cyl`); a plain box's twin is made from its size alone.
+- **A model shown only in one place still needs loading behind the cover** (2026-12-23, THE-314): add it to `_preload_models`,
+  or its first showing is a hitch. `scratch/perf/tour.tscn` visits every square and prints the slow steps.
 - **`Shader.new()` in a function that runs per creature compiles a shader per creature** (2026-12-23): the shade under villagers did.
   Keep one material in a static var.
 - **Threads didn't help the ground** (2026-12-23): a `WorkerThreadPool` group over the tiles took as long as one thread, since they

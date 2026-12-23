@@ -292,6 +292,7 @@ func _paint(box: Rect2) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	_host._turfed(m)
+	m.set_meta(&"box", box)   # so GrassStir only tells the ground near Pip
 	m.set_shader_parameter(&"road_n", picked.size())
 	m.set_shader_parameter(&"road_at", at)
 	m.set_shader_parameter(&"road_size", size)
