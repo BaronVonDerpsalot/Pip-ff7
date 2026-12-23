@@ -64,6 +64,11 @@ func ground_y(x: float, z: float) -> float:
 	return _world.stage_ground(x, z)
 
 
+## Whether somebody could stand there: not in a wall, a pond or a stall.
+func ground_free(at: Vector3) -> bool:
+	return _world._free(Vector2(at.x, at.z))
+
+
 func _clear_stage(radius: float, strings: bool) -> void:
 	var away: Array[Node3D] = _world.stage_bodies(global_position, radius)
 	if not strings:

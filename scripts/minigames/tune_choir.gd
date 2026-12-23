@@ -93,6 +93,10 @@ func _beat() -> float:
 	return _song * bpm / 60.0
 
 
+func _bpm() -> float:
+	return bpm
+
+
 func set_seconds() -> float:
 	return _length
 

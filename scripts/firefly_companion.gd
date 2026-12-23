@@ -9,11 +9,14 @@ extends Node3D
 const SIZE := 1.1
 ## How near Pip comes to her own minigame before she goes over to it, in metres.
 const HOST_NEAR := 13.0
+## Her light while Pip talks to somebody and she has no line: she listens, and lets them be seen.
+const GLOW_ASIDE := 0.34
 
 var _host: Node3D
 var _her := Firefly3D.new()
 var _spots: Array[Dictionary] = []
 var _t := 0.0
+var _aside := false
 var chat := RoadChat.new()
 var errand := Vector3.INF   ## somewhere the game wants her for a moment, instead of at his shoulder
 
@@ -52,7 +55,10 @@ func _shoulder() -> Vector3:
 	var cam := get_viewport().get_camera_3d()
 	var side := cam.global_basis.x if cam != null else Vector3.RIGHT
 	side = Vector3(side.x, 0.0, side.z).normalized()
-	return pip.global_position - side * 0.95 + Vector3(sin(_t * 1.7) * 0.12, 1.75 + sin(_t * 2.6) * 0.12, cos(_t * 1.3) * 0.1)
+	# When somebody else has Pip's ear she keeps to the side he has his back to, and out of the light between them.
+	if _aside and side.dot(Vector3(sin(pip.global_rotation.y), 0.0, cos(pip.global_rotation.y))) < 0.0:
+		side = -side
+	return pip.global_position - side * (1.15 if _aside else 0.95) + Vector3(sin(_t * 1.7) * 0.12, 1.75 + sin(_t * 2.6) * 0.12, cos(_t * 1.3) * 0.1)
 
 
 func _elsewhere() -> bool:
@@ -72,6 +78,9 @@ func _process(delta: float) -> void:
 	if pip == null:
 		return
 	var shown := not _elsewhere()
+	var story := _host.get("_story") as Story3D
+	_aside = story != null and story.busy and not Firefly3D.on_stage(get_tree())
+	_her.glow = move_toward(_her.glow, GLOW_ASIDE if _aside else FireflyFollower.GLOW_REST, delta * 0.8)
 	var target := _shoulder()
 	var hosting := false
 	for s in _spots:
