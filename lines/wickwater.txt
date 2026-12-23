@@ -32,6 +32,10 @@ Mistle [worried, scared]: Is it the smell? It's the smell, isn't it.
 Mistle [neutral, neutral]: The festival's down past the market, round the pond. Tiptoe. Everyone tiptoes.
 Mistle [worried, scared]: And if you see me flickering, there's a swirly one near. Don't point. Just... notice.
 
+== wk_mistle_beetle
+# THE-322
+Mistle [neutral, neutral]: There's a beetle on the market's west side who's started a flying club. He's never flown. I said I'd pass it on. I've passed it on.
+
 == wk_mistle_visitors
 # THE-203: once the festival is on (chapter wk_visitors). Story Room: ph_h1q5_visitors, Mistle's version; brainstorm wording
 Mistle [worried, scared]: Pip. It's happening. I'm doing the thing again. On. Off. On.
@@ -377,6 +381,11 @@ Fennick: Not now. I'm composing. In my head. It's coming along splendidly and I 
 # THE-201: asked, but a part is still missing
 Fennick: Still missing something? Of course we are. A reed, a string, a skin. Count them on your fingers, if you've got any.
 
+== wk_fennick_donkey
+# THE-322: said on the end of the line above, until Pip has skimmed a stone. The people on the quests' way mention the
+# games near it (so do the ones below that say THE-322)
+Fennick: The reed will be down by the lake. There's a donkey on the jetty. Do not let it tell you about its record. We lost a trombonist that way.
+
 == wk_fennick_tune
 # Story Room: ph_h1q4_tune_band (the tuning beat), lightly adapted
 (Pip puts down a green reed, a bright string and a tight new skin on the bandstand, one at a time.)
@@ -388,9 +397,14 @@ Fennick: Listen to that! In time at last! Nearly. The drummer is half a beat beh
 Fennick: For the first time in history, we might reach hour two. Tonight. If the Organ lets us.
 Pip [happy]: Hoiiiii! I'll hold the Organ off.
 Fennick: You will not. But thank you.
+Fennick: There's a run-through on the green, if you've a moment. They nod off in the chorus. Ask the frog. He's paid to be awake.
 
 == wk_fennick_after
 Fennick: In time, in tune, in tails. The overture awaits. I owe you a seat in the front row, or the back, depending on the Organ.
+
+== wk_fennick_rehearsal
+# THE-322
+Fennick: They're running through it on the green, if you've a moment. I can't watch. Somebody always lies down.
 
 == wk_band_found_again
 (Already got this part, wrapped up with the others.)
@@ -400,9 +414,19 @@ Pip: That one's in the sack!
 (A green reed at the edge of Lantern Lake, tall and thick in the stem. It is the one that has been humming.)
 Pip [happy]: This is the one. Fresh, green, fat in the stem. A reed for Fennick's pipes!
 
+== wk_reed_donkey
+# THE-322
+(On the jetty, a donkey is looking at the lake, then at Pip, then at a nice flat stone.)
+Pip [happy]: I think he wants me to throw it!
+
 == wk_band_string
 (A coil of bright string beside the stall, left over from hanging the festival lanterns. The stallkeeper nods: take it.)
 Pip [happy]: A string for Fennick's fiddle! It used to hold up lanterns. Now it gets to be music!
+
+== wk_string_badger
+# THE-322
+(Not far off, a badger is holding up a wobbling stack of mushrooms with one paw, and trying not to breathe.)
+Pip [happy]: Ooh. That looks like it needs somebody to lean on it!
 
 == wk_band_skin
 (A drum skin on a drying frame, stretched tight and nearly dry. There is writing round the rim.)
@@ -578,6 +602,10 @@ Teeterlow: Not yet, I think. I'm still looking at the ground. It is going very w
 # THE-200: asked, but not all six pieces found
 Teeterlow: Any bunting? No. Don't tell me where it is, just tell me it's coming. The festival's tonight. Everything is tonight.
 
+== wk_teeterlow_zorb
+# THE-322
+Teeterlow: If you go by Pipe Hill, there's a badger putting people in a ball and pushing them off the top. I'm told. I heard it go past. It was laughing.
+
 == wk_teeterlow_reward
 # Story Room: ph_h1q2_bunting (the finishing talk); the prize is new wording
 (Pip holds out five scraps of bunting, and one very high-up piece that is slightly on fire from Firefly's enthusiasm.)
@@ -597,9 +625,19 @@ Pip: Got it! Already got it!
 (A rope of bunting, tangled in the pipes of the Organ, where the wind dropped it. The Organ snores gently around it.)
 Pip [happy]: A bit of bunting! A bit wet. Mostly there.
 
+== wk_bunting_ball
+# THE-322
+(A large see-through ball is standing next to a badger, at the top of a very long hill.)
+Pip [happy]: What's THAT for?
+
 == wk_bunting_2
 (Bunting, draped across a stall roof like a very festive cat.)
 Pip [happy]: Climbed it, grabbed it, didn't fall off. Bunting!
+
+== wk_bunting_rock
+# THE-322
+(From up here there's a badger to be seen, glaring at a rock with little pictures scratched all over it.)
+Pip [happy]: That's MY snail!
 
 == wk_bunting_3
 (Bunting on a washing line, between a vest and a very surprised sock.)
@@ -666,6 +704,10 @@ Bulratha: And do keep the humming down as you go. The toad next door has already
 
 == wk_bulratha_after
 Bulratha: The heirs are in the bath, plotting. You are Honorary Frog. Do try to look the part.
+
+== wk_bulratha_choir
+# THE-322
+Bulratha: And if you are at a loose end, the choir at the crossing is short of a low voice. I have heard yours. So has everybody.
 
 == wk_tadpole_found
 # LPR-05: each one says it will come along, because now it does (scripts/quest_followers.gd)

@@ -7,7 +7,8 @@ extends Minigame3D
 ## Runs in the arena host (scenes/minigames/stone_skimming.tscn) and at Lantern Lake in Wickwater (MinigamePlace), where
 ## the lake, the land and Pip are the world's own. Controls: talk or fart (pad A or X, Space,
 ## Enter, Q) stops each meter; again to throw another. Each throw winds up, whooshes, spins a flat stone out and
-## plips higher with every skip, with a splash, a ring and a count where it touched. The best is kept in the save.
+## plips higher with every skip, with a splash, a ring and a count where it touched. The best is kept in the save. The thing to beat
+## is the donkey's own seven (DONKEY); after that it is Pip's own best, for as long as he likes.
 
 const LAKE_SHADER := preload("res://scripts/minigames/stone_skim_lake.gdshader")
 const INK := Color(0.16, 0.1, 0.09)
@@ -19,6 +20,9 @@ const WINDUP := 0.28
 ## Where the stone waits in Pip's hand, in the game's space (the throw starts from Stone.pos).
 const IN_HAND := Vector3(0.45, 0.85, -0.2)
 const BEST_FLAG := "skim_best"
+## The donkey's own best (he says so: lines/lantern_market.txt), and the flag set the first time Pip beats it.
+const DONKEY := 7
+const DONE_FLAG := "skim_done"
 const GRAVITY := 9.8
 ## A stone hitting the water steeper than this sinks. The 2D prototype had 28, which made its own green sweet spot
 ## (20 degrees) plop below full power; 34 makes the sweet spot the best throw (THE-231).
@@ -79,7 +83,9 @@ var _meter_t := 0.0
 var _power := 0.0
 var _angle := 0.0
 var _best := 0
+var _pad := false       # whether the player last touched a pad: prompts follow
 var _throws := 0
+var _result := ""       # how the last throw went
 var _windup := 0.0
 var _pose: Tween
 var _stone: Stone
@@ -108,6 +114,7 @@ func camera_mark() -> Dictionary:
 func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	super.enter(p_host, p_anchor)
 	_rng.randomize()
+	_pad = not Input.get_connected_joypads().is_empty()
 	_best = int(GameState.get_flag(BEST_FLAG, 0))
 	_build_world()
 	_build_hud()
@@ -342,8 +349,41 @@ func _new_throw() -> void:
 	_stone_mesh.position = IN_HAND
 	_stone_mesh.rotation = Vector3(0, 0, 0.15)
 	_blob.visible = false
-	_big.text = "Press A or Space to set the power"
+	_refresh_words()
 	_update_label()
+
+
+## An action's button or key, as the player has it set. Space is the easiest of talk's keys to find.
+func _button(action: StringName) -> String:
+	var names := GameSettings.binding_name(action, _pad).split(" / ")
+	return "Space" if names.has("Space") else names[0]
+
+
+## The big words for where the throw is, naming whatever the player last touched.
+func _refresh_words() -> void:
+	match _state:
+		"power":
+			var goal := "" if _best > DONKEY else "Beat the donkey's %d skips!\n" % DONKEY
+			_big.text = goal + "%s: set the power" % _button(&"talk")
+		"angle":
+			_big.text = "%s: set the angle (green is best)" % _button(&"talk")
+		"done":
+			_big.text = "%s\n%s: throw again%s" % [_result, _button(&"talk"),
+					"     Hold %s: leave" % ("B" if _pad else "Esc") if MinigameLink.active() else ""]
+		_:
+			_big.text = ""
+
+
+## Prompts follow whatever the player last touched.
+func _input(event: InputEvent) -> void:
+	var pad := _pad
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		pad = true
+	elif event is InputEventKey:
+		pad = false
+	if pad != _pad:
+		_pad = pad
+		_refresh_words()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -356,7 +396,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_meter_t = 0.0
 			_notch = -1
 			Feel.vibrate(0.25, 0.0, 0.06)
-			_big.text = "...and the angle (green is best)"
+			_refresh_words()
 			_lean(-0.16, 0.25)
 		"angle":
 			_angle = lerpf(min_angle, max_angle, _meter)
@@ -525,16 +565,26 @@ func _finish() -> void:
 	_stone_mesh.visible = false
 	_blob.visible = false
 	var skips := _stone.skips
-	var record := skips > _best and skips >= 3
+	var before := _best
 	_best = maxi(_best, skips)
+	var beaten: bool = _best > DONKEY and not GameState.get_flag(DONE_FLAG, false)
 	if _best > int(GameState.get_flag(BEST_FLAG, 0)):
 		GameState.set_flag(BEST_FLAG, _best)
 	_update_label()
 	var line := "Plop." if skips == 0 else "%d skip%s, %d m!" % [skips, "" if skips == 1 else "s", roundi(_stone.pos.z)]
-	if record:
+	if beaten:
+		GameState.set_flag(DONE_FLAG)
+		line += "  You beat the donkey!"
+		Feel.rumble(&"heavy")
+		WinFlourish.throw(self)
+	elif skips > before and before > 0:
 		line += "  New best!"
-		WinFlourish.throw(self, false)
-	_big.text = "%s\n%s\n(A to throw again)" % [line, advice(_power, _angle - sweet_angle)]
+	elif skips == DONKEY and before <= DONKEY:
+		line += "  Level with the donkey!"
+	elif skips == DONKEY - 1 and before <= DONKEY:
+		line += "  So close!"
+	_result = "%s\n%s" % [line, "One for the donkey to think about." if beaten else advice(_power, _angle - sweet_angle)]
+	_refresh_words()
 	if rounds > 0 and _throws >= rounds:
 		finished.emit({"best": _best, "throws": _throws})
 
@@ -580,7 +630,7 @@ func _draw_text(text: String, at: Vector2) -> void:
 
 func _update_label() -> void:
 	var now := _stone.skips if _stone != null else 0
-	_label.text = "Skips: %d     Best: %d" % [now, maxi(_best, now)]
+	_label.text = "Skips: %d     Best: %d     Donkey: %d" % [now, maxi(_best, now), DONKEY]
 
 
 func _make_label(font_size: int, outline: int) -> Label:

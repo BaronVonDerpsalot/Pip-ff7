@@ -1206,6 +1206,38 @@ func _host_probe(spot: Dictionary) -> void:
 			await _press_talk()
 		_check(not _story.busy and cam_scene.is_empty(), "%s: and ends, and the camera is Pip's again" % id)
 		await get_tree().create_timer(0.3).timeout
+	if spot.has("won_talk"):
+		await _host_thanks_probe(spot, sp)
+
+
+## Once the game is won the host speaks first, pays, and has done with it. One that is waiting for the story says so.
+func _host_thanks_probe(spot: Dictionary, sp: Dictionary) -> void:
+	var id: String = spot["minigame"]
+	if spot.has("closed"):
+		_check(not MinigameSpots.is_open(spot), "%s: is waiting for the story" % id)
+		_try_start_minigame(sp)
+		await get_tree().process_frame
+		_check(_story.busy, "%s: `closed` plays" % id)
+		while _story.busy:
+			await _press_talk()
+		await get_tree().create_timer(0.3).timeout
+		_check(place_game == null and not _starting, "%s: and no game starts" % id)
+		GameState.set_flag(String(spot["when"]).trim_prefix("flag:"))
+	Inventory.ensure_started()
+	var had := GameState.pebbles
+	GameState.set_flag(MinigameSpots.minigames()[id]["done"])
+	var t0 := Time.get_ticks_msec()
+	while not _story.busy and Time.get_ticks_msec() - t0 < 20000:
+		await get_tree().process_frame
+	var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+	var said := DialogueBox.load_conversation(String(spot["won_talk"]).get_slice(" ", 0), String(spot["won_talk"]).get_slice(" ", 1))
+	_check(box != null and box.text_at(0) == said[0]["text"], "%s: `won_talk` plays by itself" % id)
+	if box != null:
+		await get_tree().create_timer(2.0).timeout
+		await _still(id + "_won")
+	while _starting and Time.get_ticks_msec() - t0 < 120000:
+		await _press_talk()
+	_check(GameState.pebbles == had + MinigameSpots.WIN_PEBBLES and not _story.busy, "%s: and pays, once" % id)
 
 
 ## `-- --stage-games [--game=dance_off] [--shot=<dir>]`: the minigames with a `stage` in spots.json, each started from its
@@ -1224,6 +1256,7 @@ func _stage_game(spot: Dictionary) -> void:
 	var id: String = spot["minigame"]
 	print("PROBE ", id)
 	var host := Vector2(spot["lantern_market"][0], spot["lantern_market"][1])
+	GameState.set_flag("band_tuned")   # the band's own game waits for it
 	if spot.has("when"):   # a step in the tiptoe quest
 		for f: String in ["tiptoe_given", "tiptoe_night", "organ_told", "cutscene:tiptoe_night", "cutscene:organ_stewards"]:
 			GameState.set_flag(f)

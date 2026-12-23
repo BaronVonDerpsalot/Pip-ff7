@@ -4496,7 +4496,7 @@ func _spot_near() -> Dictionary:
 	var best := {}
 	var bd := SPOT_RANGE
 	for sp: Dictionary in _active_spots:
-		if not MinigameSpots.is_open(sp["spot"]):
+		if not MinigameSpots.is_open(sp["spot"]) and not (sp["spot"] as Dictionary).has("closed"):
 			continue
 		var d := pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z))
 		if d < bd:
@@ -4510,22 +4510,40 @@ func _update_spots() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["label"]):
-			if (sp["spot"] as Dictionary).has("when") and place_game == null:
+			if (sp["spot"] as Dictionary).has("when") and place_game == null and cam_scene.is_empty():
 				(sp["label"] as Label3D).visible = MinigameSpots.is_open(sp["spot"])
 				(sp["ring"] as MeshInstance3D).visible = (sp["label"] as Label3D).visible
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
-	_spot_label.say("" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" else "{talk} Play: %s" % near["title"])
+	_spot_label.say("" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" \
+			else ("{talk} Play: %s" % near["title"] if MinigameSpots.is_open(near["spot"]) else "{talk} Talk"))
 	# Talk belongs to a conversation while one is open, and to a person or sign in range before a minigame host
 	var story_has_talk := _story != null and (not _story.can_talk() or _story_npc_near() != "")
 	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
 			and Input.is_action_just_pressed("talk"):
 		_try_start_minigame(near)
+	elif not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
+			and free_to_chat() and not MinigameLink.busy() and MinigameSpots.thanks_due(near["spot"]) != "":
+		_host_thanks(near)
+
+
+## Pip is back beside a host whose game he has won: they have something to say about it, once, and a few pebbles.
+func _host_thanks(sp: Dictionary) -> void:
+	_starting = true
+	await get_tree().create_timer(0.6).timeout
+	if free_to_chat():
+		await _host_says(sp, MinigameSpots.thanks_due(sp["spot"]))
+		MinigameSpots.thanked(sp["spot"])
+	_starting = false
 
 
 func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = true
+	if not MinigameSpots.is_open(sp["spot"]):
+		await _host_says(sp, String(sp["spot"]["closed"]))
+		_starting = false
+		return
 	await _host_talks(sp)
 	if String((sp["spot"] as Dictionary).get("host", "")) == "place":
 		_play_in_place(sp["spot"])
@@ -4536,11 +4554,15 @@ func _try_start_minigame(sp: Dictionary) -> void:
 
 
 ## A host with a `talk` in spots.json ("conversation res://lines/file.txt") says what the game is before it starts, and
-## its shorter `again` every time after that. They turn to each other, and the camera comes down beside them.
+## its shorter `again` every time after that.
 func _host_talks(sp: Dictionary) -> void:
 	var spot: Dictionary = sp["spot"]
-	var flag := "host_talked_" + String(spot.get("id", ""))
-	var spec := String(spot.get("again" if GameState.get_flag(flag) else "talk", ""))
+	await _host_says(sp, MinigameSpots.intro(spot))
+	GameState.set_flag(MinigameSpots.TALKED + String(spot.get("id", "")))
+
+
+## A host and Pip turn to each other, the camera comes down beside them, and they talk.
+func _host_says(sp: Dictionary, spec: String) -> void:
 	if _story == null or spec == "":
 		return
 	var at: Vector3 = sp["pos"]
@@ -4558,7 +4580,6 @@ func _host_talks(sp: Dictionary) -> void:
 	_show_spot_labels(true)
 	cam_scene = {}
 	_host_mid = Vector3.INF
-	GameState.set_flag(flag)
 
 
 ## Which side of Pip and a host the camera goes to, as a yaw: the one with less in the way, else the one it is nearer.

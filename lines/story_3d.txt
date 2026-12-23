@@ -135,6 +135,7 @@ case: flag:flannel_given | lm_mistle_dry_again res://lines/lantern_market.txt
 talk: wk_mistle_hello res://lines/wickwater.txt
 again: wk_mistle_again res://lines/wickwater.txt
 sets: mistle_met
+then: wk_mistle_again | !flag:played_fart_flight | wk_mistle_beetle res://lines/wickwater.txt
 then: wk_mistle_thanks | ch:wk_visitors | wk_mistle_next res://lines/wickwater.txt
 on_set: flannel_given | take:small_flannel
 
@@ -230,6 +231,8 @@ case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwate
 case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
 talk: wk_fennick_hello res://lines/wickwater.txt
 sets: band_asked
+then: wk_fennick_waiting | !flag:played_stone_skimming + !flag:band_reed_found | wk_fennick_donkey res://lines/wickwater.txt
+then: wk_fennick_after | !flag:played_band_awake | wk_fennick_rehearsal res://lines/wickwater.txt
 then: wk_fennick_tune | !flag:tiptoe_paid | wk_fennick_next_pots res://lines/wickwater.txt
 then: wk_fennick_tune | flag:tiptoe_paid | wk_fennick_next_festival res://lines/wickwater.txt
 on_set: band_tuned | pebbles:40
@@ -315,6 +318,7 @@ case: flag:bunting_asked | wk_teeterlow_waiting res://lines/wickwater.txt
 case: flag:festival_over | wk_teeterlow_hello_late res://lines/wickwater.txt | bunting_asked
 talk: wk_teeterlow_hello res://lines/wickwater.txt
 sets: bunting_asked
+then: wk_teeterlow_waiting | !flag:played_zorbing | wk_teeterlow_zorb res://lines/wickwater.txt
 then: wk_teeterlow_reward | !ch:wk_festival_prep | wk_teeterlow_next res://lines/wickwater.txt
 on_set: bunting_returned | item:teeterlows_spoon | pebbles:30
 lays: wk_teeterlow_reward | bunting bunting bunting bunting bunting bunting
@@ -338,6 +342,7 @@ case: flag:festival_over | wk_bulratha_hello_late res://lines/wickwater.txt | ta
 talk: wk_bulratha_hello res://lines/wickwater.txt
 again: wk_bulratha_again res://lines/wickwater.txt
 sets: tadpoles_asked
+then: wk_bulratha_after | !flag:played_tune_choir | wk_bulratha_choir res://lines/wickwater.txt
 then: wk_bulratha_reward | !ch:wk_festival_prep | wk_bulratha_next res://lines/wickwater.txt
 on_set: tadpoles_returned | item:honorary_frog_badge | pebbles:50
 
@@ -385,6 +390,7 @@ name: Bunting
 talk: wk_bunting_1 res://lines/wickwater.txt
 again: wk_bunting_again res://lines/wickwater.txt
 sets: bunting_1_found
+then: wk_bunting_1 | !flag:played_zorbing | wk_bunting_ball res://lines/wickwater.txt
 on_set: bunting_1_found | count:bunting_found
 
 == npc bunting_2
@@ -393,6 +399,7 @@ name: Bunting
 talk: wk_bunting_2 res://lines/wickwater.txt
 again: wk_bunting_again res://lines/wickwater.txt
 sets: bunting_2_found
+then: wk_bunting_2 | !flag:played_symbol_sudoku | wk_bunting_rock res://lines/wickwater.txt
 on_set: bunting_2_found | count:bunting_found
 
 == npc bunting_3
@@ -499,6 +506,7 @@ name: A fat green reed
 talk: wk_band_reed res://lines/wickwater.txt
 again: wk_band_found_again res://lines/wickwater.txt
 sets: band_reed_found
+then: wk_band_reed | !flag:played_stone_skimming | wk_reed_donkey res://lines/wickwater.txt
 on_set: band_reed_found | count:band_parts
 
 == npc band_string
@@ -507,6 +515,7 @@ name: A coil of bright string
 talk: wk_band_string res://lines/wickwater.txt
 again: wk_band_found_again res://lines/wickwater.txt
 sets: band_string_found
+then: wk_band_string | !flag:played_mushroom_stack | wk_string_badger res://lines/wickwater.txt
 on_set: band_string_found | count:band_parts
 
 == npc band_skin

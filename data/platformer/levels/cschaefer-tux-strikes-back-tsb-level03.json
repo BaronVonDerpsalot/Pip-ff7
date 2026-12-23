@@ -3,6 +3,7 @@
  "meta": {
   "id": "cschaefer-tux-strikes-back-tsb-level03",
   "title": "Level 3: Across the Sea",
+  "name": "Across the Sea",
   "author": "Christian Schaefers",
   "licence": "CC BY-SA 4.0+",
   "source": "SuperTux add-on \"Tux Strikes Back\" (cschaefer-tux-strikes-back), levels/tsb/tsb-level03.stl; https://github.com/SuperTux/addons",

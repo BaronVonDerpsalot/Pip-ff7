@@ -3,6 +3,7 @@
  "meta": {
   "id": "treskalle-island-of-moob-mount-iceshrub",
   "title": "Mount Iceshrub",
+  "name": "Chilly Hill",
   "author": "treskalle",
   "licence": "GPL 2+ / CC-by-sa 3.0",
   "source": "SuperTux add-on \"Island of Moob\" (treskalle-island-of-moob), levels/moob-island/levels/mount-iceshrub.stl; https://github.com/SuperTux/addons",

@@ -217,10 +217,19 @@ Donkey: The lake. It's flat. That's a rare thing in a lake, and I like to put st
 Donkey: Here's how. Two presses. The first is how hard you throw. The second is how steep.
 Donkey: Hard as you can, and nice and flat. Stop it in the green and the stone hops. Too steep and it goes plop.
 Pip: I like plop.
-Donkey: Everybody likes plop. Nobody gets remembered for it. Go on, there's a good flat one by your foot.
+Donkey: Everybody likes plop. Nobody gets remembered for it.
+Pip: What do you get remembered for?
+Donkey: Seven. I did seven hops, once. Nobody's done eight. Go on, there's a good flat one by your foot.
 
 == lm_skim_again
 Donkey: Back for another go? Throw it hard, and stop it in the green.
+
+== lm_skim_won
+Donkey: That was more than seven.
+Pip [happy]: I went past SEVEN!
+Donkey: Nineteen years I've had seven. I used to say it to myself, of an evening. Seven.
+Pip [worried]: ...Sorry.
+Donkey: No, no. It's a weight off. Now I've got something to do tomorrow. Here, fifteen pebbles. The round ones. They're no good to me.
 
 # --- Mushroom stacking (THE-16): the badger in the market, before the game starts. Draft wording. ---
 
@@ -239,3 +248,8 @@ Market badger: Then we don't talk about it, and I move to another town. Again.
 
 == lm_stack_again
 Market badger: Back for more derptris. It starts like this. Ask the tadpoles.
+
+== lm_stack_won
+Market badger: You've done it. It's tidy. I've never seen it tidy.
+Pip [happy]: I ate the ROWS!
+Market badger: I saw. I'll have to tell the tadpoles it's got an end. I don't know how they'll take it. Here, fifteen pebbles, and don't lean on anything on your way out.

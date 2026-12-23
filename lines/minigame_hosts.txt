@@ -1,6 +1,7 @@
 # What the minigame hosts in Wickwater say before their game starts (THE-290): why the game exists, and roughly what
 # to do. The card that follows has the buttons, so no buttons here. Same format as lines/slice.txt. Which host says what
-# is `talk` (the first time) and `again` (after that) in data/minigames/spots.json; how-to: docs/recipes/minigame-spots.md.
+# is `talk` (the first time), `again` (after that) and `won_talk` (once, when Pip comes back having won: the pebbles are
+# MinigameSpots.WIN_PEBBLES) in data/minigames/spots.json; how-to: docs/recipes/minigame-spots.md.
 # Draft wording, not canon. The skimming donkey is in lines/lantern_market.txt.
 
 # --- The frog choir (Reed Row Crossing) ---
@@ -22,6 +23,11 @@ Frog: Then you're hired. When one of us droops, let them have it. Small voice, s
 == mg_choir_again
 Frog: Still on shift. We've nearly saved up for half a cup. Small voice, small one. Low voice, the worst you've got.
 
+== mg_choir_won
+Frog: Listen to that hat. That's money, that is. That's nearly all buttons.
+Pip [happy]: Is it enough for coffee?
+Frog: It's enough for a cup. We'll have to put the coffee in it ourselves. Here. Your share. Fifteen pebbles. Don't spend it on sleep.
+
 # --- Keep the band awake (Bandstand Green) ---
 
 == mg_band_hello
@@ -39,6 +45,17 @@ Frog: So's the music. Off you go.
 == mg_band_again
 Frog: They've gone again. One of them did it standing up, for the exercise. Round you go, and eat your beans.
 
+== mg_band_closed
+# Before the band is tuned (THE-322): he's waiting too, and says who Pip should see
+Frog: Rehearsal's off. They've got no reed, no string, and a drum you can put your arm through.
+Pip [worried]: So what are they doing?
+Frog: Resting. They're very good at the rests. If you want to hear anything else, see Fennick. He's the one in the tails.
+
+== mg_band_won
+Frog: Awake. All four. At the same time. I've not seen that since the coach caught fire.
+Pip [happy]: Did they play it to the END?
+Frog: They did. One of them's asked what happens next. Nobody knows. We've never been past there. Fifteen pebbles, wind section, and open a window.
+
 # --- Frog duet (Lantern Lake) ---
 
 == mg_duet_hello
@@ -52,6 +69,11 @@ Pip [happy]: All my best work's from that end!
 
 == mg_duet_again
 Frog: Ah, the wind section. We croak it, you give it back. Somebody on the far bank cried last time. We've decided it was the good kind.
+
+== mg_duet_won
+Frog: Eight notes. In order. From THAT.
+Pip [happy]: I can do nine if I've had beans!
+Frog: I'm going to tell my grandchildren about this. I've got four hundred. It'll take me a week. Here, fifteen pebbles, for the wind section.
 
 # --- Mushroom snake (Lantern Market) ---
 
@@ -72,6 +94,11 @@ Snail: We don't speak.
 Snail: Don't...
 Pip [happy]: Already have!
 
+== mg_snake_won
+Snail: You came... back.
+Pip [happy]: I ate ALL the ice creams! I was as long as a STREET!
+Snail: I know. You went past... twice. Somebody dropped these. Fifteen pebbles. I think it was... you.
+
 # --- Fart flight (the market's west side) ---
 
 == mg_flight_hello
@@ -87,6 +114,12 @@ Beetle: Get over the marsh and you're in. Little ones, nice and steady, through 
 
 == mg_flight_again
 Beetle: You made the newsletter. Front page. There's only the one page. Same again? Little ones, nice and steady.
+
+== mg_flight_won
+Beetle: Over the marsh! Right over it! With no wings! You're in the club.
+Pip [happy]: What do I get?
+Beetle: A newsletter. And fifteen pebbles, which is all the subs so far. They were my subs.
+Beetle: There's two of us now. We can have a vote.
 
 # --- Pip's platformer (Lantern Market) ---
 
@@ -105,6 +138,11 @@ Beetle: Do you know, nobody's ever got close enough to ask.
 == mg_platformer_again
 Beetle: The inspector's sent up another note. They've started a garden. Off you go, and mind the spikes. I've just had them done.
 
+== mg_platformer_won
+Beetle: You got to the flag! What's it for?
+Pip [happy]: It goes flap!
+Beetle: Flap. All these years. I'll put it on the sign. Fifteen pebbles, and I'll shout it down to the inspector. He'll be thrilled. He's got beans coming up.
+
 # --- Symbol sudoku (the badger's rock) ---
 
 == mg_sudoku_hello
@@ -120,6 +158,13 @@ Pip [happy]: I'll help! I'm brilliant at it. What is it?
 
 == mg_sudoku_again
 Badger: It's still scratched. I checked. I checked quite a lot, in the night. One of each in every row, column and box.
+
+== mg_sudoku_won
+Badger: You've filled it all in.
+Pip [happy]: Every snail!
+Badger: So it's finished. It's just a rock again. I can sit down.
+(The badger sits down. The badger stands up.)
+Badger: No, I miss it. Scratch me another one. Here's fifteen pebbles. They were digging in.
 
 # --- Dance-off (Lantern Launch). The Toad says no first, always: docs/plans/voice-sheet.md ---
 
@@ -137,20 +182,17 @@ Toad: No.
 == mg_dance_again
 Toad: No. The mole's still at it, if you want something to do. That wasn't a yes.
 
-# --- Conduct the choir (the north of the market) ---
+== mg_dance_won
+Toad: No.
+Pip [happy]: But I WON! Did you see? His eyes went normal!
+Toad: He's sat down. First time since breakfast. He's asked where he is, what day it is, and who's got his shoes.
+Pip [surprised]: What did you tell him?
+Toad: I said "no". He seemed to find it a comfort.
+Toad: Fifteen pebbles. That's not a thank you. It's so you'll stop looking at me like that. I still don't dance.
 
-== mg_conduct_hello
-Frog: We've got four voices and nobody to point at them.
-Pip [happy]: I can point! I point at things all the TIME!
-Frog: That's all conducting is. Don't tell the last one. He'd bought a coat.
-Pip: Where did he go?
-Frog: He pointed at the wrong frog. We all stopped and looked at him. He's a farmer now.
-Frog: When a voice's turn comes round, point at it. That's the job.
-Pip [worried]: And if I get it wrong?
-Frog: Do you like farming?
-
-== mg_conduct_again
-Frog: Maestro. The low voices have been practising being pointed at. Same as before, and no flapping.
+== mg_dance_rematch
+# Once the mole is awake again
+Toad: No. But the mole's asking. He's wide awake and he wants another go. Says he can't have been doing it properly before, because it didn't hurt.
 
 # --- Lullaby tiptoe (the pond). Firefly hosts it herself. Pip never shouts here ---
 
@@ -182,3 +224,9 @@ Badger: ...Nobody's ever asked. I'll have to look it up.
 
 == mg_zorb_again
 Badger: I've wiped the ball down. Don't ask what off. Lean to steer, lean back if you regret it.
+
+== mg_zorb_won
+Badger: You're down! You're the right way up! Mostly!
+Pip [happy]: AGAIN! Everything's still going round!
+Badger: That's what the sheep said. Fifteen pebbles. They were in the ball. I don't think they're the sheep's.
+Badger: I looked it up, by the way. My name. It's Keith.

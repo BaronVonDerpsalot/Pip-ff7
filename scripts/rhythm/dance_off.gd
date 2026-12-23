@@ -2,7 +2,7 @@ extends RhythmStage3D
 ## Dance-off with the hypnotised mole, in the open at Lantern Launch. Solid arrows run down a floor of four lanes between
 ## the dancers; press the matching direction (d-pad, stick, arrows or WASD) as each one reaches the row at the front.
 ## Pip strikes that move; the mole, swirly and entranced, dances every one perfectly, and four hypnotised frogs copy
-## him. A perfect goes off like a firework.
+## him. Out-dancing him wakes him up, for good. A perfect goes off like a firework.
 ## The crowd is the measure, and stands where it leans: every move Pip lands brings people over to his side, every miss
 ## sends them to the mole. Pip wins if most of it is with him when the song ends, and loses it all early if he stops
 ## dancing. A win offers an encore, made up as it goes, that gets busier and less forgiving until the crowd has gone.
@@ -144,6 +144,9 @@ var _pip_move := Move.new()
 var _mole_move := Move.new()
 var _farting := 0.0
 var _mole: Node3D
+var _mole_mats: Array[ShaderMaterial] = []
+var _entranced: Array[KitCreature] = []   # the four behind him
+var _awake := false
 var _backing_frogs: Array[BeatFrog] = []
 var _watchers: Array[Dictionary] = []   # {body, x (where he is), side (-1 with Pip, 1 with the mole)}
 var _row: Array[Node3D] = []
@@ -176,10 +179,14 @@ func _build() -> void:
 	for f: Array in [[Vector3(3.6, 0, -2.0), 1.0, "croaksworth"], [Vector3(5.6, 0, -2.8), 1.1, "spawnbury"],
 			[Vector3(6.4, 0, -0.6), 1.05, ""], [Vector3(7.6, 0, -2.4), 1.15, "toad_grump"]]:
 		var frog := _creature("frog", f[2], f[1], f[0], atan2(-f[0].x * 0.3, 8.0 - f[0].z), func(kc: KitCreature) -> void: kc.swirl_eyes = true)
+		if frog is KitCreature:
+			_entranced.append(frog as KitCreature)
 		var mover := BeatFrog.new()
 		frog.add_child(mover)
 		_backing_frogs.append(mover)
 	_build_watchers()
+	if GameState.get_flag(_done_flag, false):
+		_wake_up()   # he came to the last time Pip won: this is for the fun of it
 	pip_yaw = 0.0
 	var tune := recorded(TUNE)
 	_real_tune = tune != null
@@ -373,6 +380,7 @@ func _build_mole() -> void:
 				mat.set_shader_parameter("base_tex", src.albedo_texture)
 			KitEyes.mark(mat, eyes)
 			mat.set_shader_parameter("swirl", 1.0)
+			_mole_mats.append(mat)
 			mat.set_shader_parameter("swirl_ink", MOLE_PURPLE.darkened(0.3))
 			mat.next_pass = hull
 			mi.set_surface_override_material(i, mat)
@@ -382,6 +390,15 @@ func _build_mole() -> void:
 			if String(clip).contains("Boom_Dance"):
 				anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 				anim.play(clip)
+
+
+## Out-danced, the mole comes to, and so do the frogs who were copying him: the swirls go from their eyes.
+func _wake_up() -> void:
+	_awake = true
+	for mat in _mole_mats:
+		mat.set_shader_parameter("swirl", 0.0)
+	for frog in _entranced:
+		frog.show_swirl(false)
 
 
 ## Six who come and go between the two sides, as the crowd leans.
@@ -717,10 +734,23 @@ func _win() -> void:
 	_let_one(1.0, 0.8, 0.0)
 	for x: float in [-5.0, -2.0, 1.0]:
 		_burst(Vector3(x, 1.5, 0), LANE_COLOURS[int(x + 5.0) / 3], 40, 8.0, 0.08)
+	if not _awake:
+		_come_to()
 	_voice.say("bulratha", "Encore! Encore!", "happy")
 	Feel.rumble(&"heavy")
 	WinFlourish.throw(self, false)
 	_say("The crowd is yours!")
+
+
+## The first win: a beat after he slumps his eyes clear, he jumps, and he wants to know what he has been doing.
+func _come_to() -> void:
+	var tw := create_tween()
+	tw.tween_interval(1.1)
+	tw.tween_callback(func() -> void:
+		_wake_up()
+		_mole_move.strike("up")
+		_burst(MOLE_SPOT + Vector3(0, 1.5, 0), MOLE_PURPLE.lightened(0.3), 26, 4.0, 0.07)
+		_popup("Eh? Where am I?", MOLE_SPOT + Vector3(0, 2.3, 0), Color(1.0, 0.95, 0.75), 2.6))
 
 
 func _lose() -> void:

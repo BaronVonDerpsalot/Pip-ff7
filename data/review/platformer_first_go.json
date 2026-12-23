@@ -1,0 +1,31 @@
+{
+	"title": "The platformer starts on the beetle's own course",
+	"look": [
+		"The first go drops straight into Reed Run. Reach the flag, then tap B for the list.",
+		"The borrowed levels have new names. Do they fit?"
+	],
+	"pr": 595,
+	"card": "THE-322",
+	"added": "2026-12-23",
+	"order": 75,
+	"jump": {
+		"see": [
+			{
+				"at": [
+					-68,
+					8
+				],
+				"say": "Ask the beetle about the course."
+			}
+		],
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-68,
+			11
+		]
+	}
+}
