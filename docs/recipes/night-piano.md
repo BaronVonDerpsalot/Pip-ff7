@@ -2,7 +2,7 @@
 
 Pip alone on the Bandstand Green after the finale: he looks round, sits at a piano, and the player plays the song with him. Then he looks at the camera, waves, and goes on (THE-287).
 
-- **Where it is in the story:** chapter `wk_night` in `lines/story.txt`, between `wk_murk` and `wk_road`. Trigger `night_piano` (`lines/story_3d.txt`) covers the whole village, so it starts by itself once the push is over. It sets `night_piano_done` and leaves Pip at the top of the far road in `bluehour` light.
+- **Where it is in the story:** chapter `wk_night` in `lines/story.txt`, between `wk_murk` and `wk_road`. Trigger `night_piano` (`lines/story_3d.txt`) covers the whole village, so it starts by itself once the push is over. It sets `night_piano_done` and leaves Pip on the Green, still at night. `dream_of_her` follows at once (THE-245): he falls asleep, meets the woman in her bluebells (the `dream` step in `cinema3d.gd`) and wakes in `bluehour` light. That sets `dream_seen`, which ends the chapter.
 - **The scene** is `== night_piano` in `lines/cutscenes.txt`: its shots, its two lines and its timing are all there. The `piano` step does the rest: `piano set <x,z>`, then `look`, `sit`, `play`, `wave`, `down`, `gone`, in that order.
 - **The code** is in `scripts/night/`: `night_piano.gd` (the game and Pip's acting), `song_chart.gd` (the notes), `pip_pianist.gd` (his pose, laid over the idle loop; no clip and no change to his rig), `grand_piano.gd` (the piano, built from simple shapes).
 
@@ -29,3 +29,5 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_comp
 - 2026-12-22: sitting lifts his shoulders by 0.85 of his model's units. Give arm targets for the pose he is in, or a wave ends up as a fist under his chin.
 - 2026-12-22: his arms are short (1.03 to the wrist). A hand beside his cheek needs x of about 1.2, just past the side of his head.
 - 2026-12-22: checked against the key track's MIDI: 309 notes in 206 s, and nearly all within about 10 ms of a real one.
+- 2026-12-23: a square lifts everything built into it onto the ground, so a piece that already set its own height ends up twice as high
+  (the bluebell glade hung 1.5 m up). Give it `set_meta("noshift", true)`, as `_glade` in `district_3d.gd` does.

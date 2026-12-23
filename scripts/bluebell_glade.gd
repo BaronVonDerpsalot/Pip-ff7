@@ -13,6 +13,8 @@ const AFTER := 0.8       ## and on every visit after they have spoken
 var radius := 7.2
 ## The ring round it. The ones between the camera and Pip duck out of the way.
 var trees: Array[Node3D] = []
+## Pip is dreaming of her (Cinema3D, `dream`): she shows whatever the story has got to, and the scene has the camera.
+var dreamt := false
 var _framing := false
 var _look_again := 0.0
 var _host: Node3D
@@ -31,6 +33,7 @@ func setup(host: Node3D, at: Vector3, r: float, seed_: int) -> void:
 	_host = host
 	radius = r
 	position = at
+	add_to_group(&"bluebell_glades")
 	_flower_mat = ShaderMaterial.new()
 	_flower_mat.shader = preload("res://scripts/bluebell.gdshader")
 	_flower_mat.set_shader_parameter("middle", at)
@@ -303,6 +306,8 @@ func _part_trees(pip: Node3D, delta: float) -> void:
 
 ## How much of her should show just now.
 func _wanted(story: Story3D) -> float:
+	if dreamt:
+		return maxf(story.shows, FIRST)
 	var seen := AFTER if GameState.get_flag("bluebell_woman_seen") else FIRST
 	if story.talking_to == WOMAN:
 		return maxf(story.shows, seen)

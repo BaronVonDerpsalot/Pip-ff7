@@ -89,13 +89,12 @@ func _play() -> void:
 			await parts[which].call()
 
 
-## Starting past the road (start_at): the lamps are already lit.
-func _skip_to_lit_road() -> void:
+## The road with its lamps lit: they caught while Pip watched, back in the game (road_lights in lines/cutscenes.txt).
+func _show_lit_road(fade_seconds: float) -> void:
 	_road.visible = true
-	for i in EndingPlace.POSTS:
-		_lamp_on[i] = 1.0
+	_lamp_on.fill(1.0)
 	_lane.light_windows(1.0)
-	_fade(_black, 0.0, 1.0)
+	_fade(_black, 0.0, fade_seconds)
 
 
 func _start(which: StringName) -> void:
@@ -144,17 +143,14 @@ func _evening() -> void:
 
 func _set_off() -> void:
 	_start(&"road")
-	_road.visible = true
 	_lane.face(true)
-	_fade(_black, 0.0, 2.0)
+	_show_lit_road(2.0)
 	await _wait(2.4, false)
 	var said := DialogueBox.load_conversation("road", LINES)
-	for i in said.size():
-		if i == 1:
-			await _light_lamps()
+	for line in said:
 		if not is_inside_tree():
 			return
-		_say(said[i])
+		_say(line)
 		await _wait(3.4, true)
 		_hush()
 	_lane.pip_does("pip_walk")
@@ -182,22 +178,10 @@ func _set_off() -> void:
 	await _wait(1.3, false)
 
 
-## The lamps catch one after another, away down the road, then the windows beyond.
-func _light_lamps() -> void:
-	for i in EndingPlace.POSTS:
-		var t := create_tween()
-		t.tween_method(_set_lamp.bind(i), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await _wait(lerpf(0.55, 0.16, float(i) / EndingPlace.POSTS), false)
-		if not is_inside_tree():
-			return
-	_lane.create_tween().tween_method(_lane.light_windows, 0.0, 1.0, 1.5)
-	await _wait(1.0, false)
-
-
 func _credits() -> void:
 	_start(&"credits")
 	if start_at == &"credits":
-		_skip_to_lit_road()
+		_show_lit_road(1.0)
 		_walk = 1.0
 	_fade(_shade, 0.62, 2.0)
 	_fill_roll()
@@ -233,7 +217,7 @@ func _credits() -> void:
 func _dedication() -> void:
 	_start(&"dedication")
 	if start_at == &"dedication":
-		_skip_to_lit_road()
+		_show_lit_road(1.0)
 	_album.visible = false
 	_fade(_shade, 0.18, 3.0)
 	# Pip comes back up the road to say goodbye.
@@ -399,9 +383,6 @@ func _let_one_off() -> void:
 	else:
 		_puff(self, Vector2(VIEW.x * 0.5, VIEW.y - 60), 1.0)
 
-
-func _set_lamp(amount: float, i: int) -> void:
-	_lamp_on[i] = amount
 
 
 # --- The album and the roll -------------------------------------------------------------------------------------------
