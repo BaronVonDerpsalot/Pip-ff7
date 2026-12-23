@@ -81,6 +81,19 @@ Firefly: Who's gone?
 Pip: The STATUE!
 Firefly: Pip. You can't lose a statue. They're the one thing you can't lose.
 
+== lamp_flare_1
+called
+Pip: The LAMP did it too!
+Firefly: Pip. That was you.
+Pip: It was BIGGER than me.
+Firefly: Stay away from bakeries.
+
+== lamp_flare_2
+called
+Pip: ALL of them!
+Firefly: They could see that from the PRISON.
+Pip: Good.
+
 # --- Places -----------------------------------------------------------------------------------------------------------
 
 == at_market
