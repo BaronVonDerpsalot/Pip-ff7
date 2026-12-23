@@ -1,0 +1,77 @@
+# Where one running gag runs into another (scripts/gag_meets.gd, docs/recipes/surprises.md). Each is heard once, in place of
+# whatever they'd have said, and only when Pip knows both. Same format as lines/slice.txt. Placeholder wording, not canon.
+
+== meet_well_parcel
+Pip [happy]: HELLO!
+The well: Never mind hello. Have you seen a snail?
+Pip [happy]: There's one with a parcel!
+The well: "Same day", he told me.
+Pip [neutral]: When was that?
+The well: Before you were born.
+The well: You tell him I was IN. I'm always in. I'm a WELL.
+
+== meet_snail_well
+Pip [neutral]: The well says it was in.
+(The snail stops. You'd have to know him to tell.)
+Express Snail: I knocked.
+Pip [surprised]: On a WELL?
+Express Snail: I knocked, I waited, and I put it through the letterbox.
+Pip [worried]: It hasn't got a letterbox.
+Express Snail: It's ALL letterbox.
+
+== meet_well_delivered
+Pip [happy]: HELLO! He says he put it through the letterbox!
+The well: What letterbox?
+(Drip.)
+The well: ...Hang on.
+(There's a lot of splashing. Something gets unwrapped, a long way down.)
+Pip [happy]: What IS it? What IS it?
+The well: It's a bucket.
+(It goes quiet for a bit.)
+The well: It's just what I wanted.
+
+== meet_snail_goslings
+Express Snail: Is that with you?
+(Something small and yellow is sitting on the parcel.)
+Pip [worried]: Get DOWN from there!
+Goslings: Mum?
+Express Snail: I'm not your mum. I'm a professional.
+Goslings: Mum!
+Express Snail: ...Does it say that to everyone?
+Pip [sad]: I thought it was just me.
+Express Snail: There's a form for passengers. It's a long form.
+
+== meet_statue_knees
+Pip [neutral]: The well says somebody comes at night and tells it about his knees.
+(The statue goes a slightly darker grey.)
+Alderman Stoop: (without moving his mouth) That could be anyone.
+Pip [happy]: Is it YOU?
+Alderman Stoop: (without moving his mouth) Forty-one years on a plinth, and I can tell a hole in the ground or I can tell my wife.
+Pip [surprised]: You've got a WIFE?
+Alderman Stoop: (without moving his mouth) She's a bench.
+
+== meet_statue_dance
+Pip [happy]: Did you see the market DANCE?
+Alderman Stoop: (without moving his mouth) Every time. Best view in town.
+Pip [angry]: They all say it never HAPPENED!
+Alderman Stoop: (without moving his mouth) Well, who's going to tell you? The statue?
+(They both think about this.)
+(One stone foot goes tap.)
+
+== meet_goose_bath
+Pip [neutral]: Where did you have your bath?
+Goose: Little place I know. Very private. You go in through a bin.
+Pip [surprised]: That's DUSTIN'S bath!
+Goose: Who's Dustin?
+Pip [worried]: He LIVES there!
+Goose: Oh. I thought the towels were a nice touch.
+
+== meet_bin_goslings
+(Pip gets in and pulls the lid down after him.)
+(Somebody knocks. It's quite low down.)
+Pip [angry]: OCCUPIED!
+Goslings: Mum?
+Pip [neutral]: ...Come on, then.
+(The lid lifts. Everybody gets in. The lid goes down.)
+(Nobody can move. Somebody's standing on the boot.)
+Pip [happy]: This is the best bin in the WORLD.

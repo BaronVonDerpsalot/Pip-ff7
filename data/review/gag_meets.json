@@ -1,0 +1,33 @@
+{
+	"title": "The running gags meet each other",
+	"look": [
+		"These come up by themselves once Pip knows both halves: a talk with the snail and two with a well, say, and the well wants a word about a delivery.",
+		"This jump has them all ready. Talk to the well in the Reed Row crossing, then the snail outside the Organ Courtyard, then the well again.",
+		"Is it a nice surprise when they turn out to know each other?"
+	],
+	"pr": 0,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 8,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"parcel_talks": 1,
+			"parcel_seen": 0,
+			"well_talks": 3,
+			"well_last": "",
+			"goslings": 2,
+			"goslings_mother_met": true,
+			"statue_met": true,
+			"statue_after": 1,
+			"clock_jigs": 1,
+			"dustin": 5
+		},
+		"at": [
+			235,
+			222
+		]
+	}
+}

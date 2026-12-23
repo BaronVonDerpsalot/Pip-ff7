@@ -204,6 +204,9 @@ func prompt() -> String:
 func conversation() -> String:
 	if met():
 		var n := int(GameState.get_flag("statue_after", 0))
+		var meet := GagMeets.take("statue") if n > 0 else ""
+		if meet != "":
+			return meet
 		GameState.set_flag("statue_after", n + 1)
 		return "statue_after_%d" % (n % 3 + 1)
 	return "statue_%d" % mini(step(), LUNCH)
@@ -219,7 +222,7 @@ func talk(box_top: bool) -> void:
 	var way := ((pip.global_position - global_position) * Vector3(1, 0, 1)).normalized()
 	var view := BinDweller.clear_view(_host, mid, way)
 	_host.set("cam_scene", {"at": mid + Vector3(0.0, 1.35, 0.0), "yaw": view.x, "pitch": deg_to_rad(9.0), "dist": minf(view.y + 1.7, 4.0)})
-	var box := DialogueBox.open(get_tree(), conv, box_top, FILE)
+	var box := DialogueBox.open(get_tree(), conv, box_top, GagMeets.file_of(conv, FILE))
 	if box != null:
 		box.line_shown.connect(func(i: int) -> void: _on_line(box.text_at(i)))
 		await box.finished

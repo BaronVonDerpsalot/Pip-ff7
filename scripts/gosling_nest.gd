@@ -87,6 +87,10 @@ func prompt() -> String:
 
 
 func conversation() -> String:
+	if _mother != null:
+		var meet := GagMeets.take("goose")
+		if meet != "":
+			return meet
 	match Goslings.state():
 		0:
 			return "goslings_hatch"
@@ -110,7 +114,7 @@ func talk(box_top: bool) -> void:
 	var mid := global_position.lerp(pip.global_position, 0.4)
 	var view := BinDweller.clear_view(_host, mid, way)
 	_host.set("cam_scene", {"at": mid + Vector3(0.0, 0.4, 0.0), "yaw": view.x, "pitch": deg_to_rad(24.0), "dist": view.y})
-	var box := DialogueBox.open(get_tree(), conv, box_top, FILE)
+	var box := DialogueBox.open(get_tree(), conv, box_top, GagMeets.file_of(conv, FILE))
 	if box != null:
 		box.line_shown.connect(func(i: int) -> void: _on_line(box.text_at(i), box.speaker_at(i)))
 		await box.finished
