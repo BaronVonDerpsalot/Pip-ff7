@@ -838,6 +838,7 @@ voice: A voice
 shows: 0.45 | 0.6 | 0.8 | 1.0
 sound: res://assets/audio/woman/woman_1.ogg | res://assets/audio/woman/woman_2.ogg | res://assets/audio/woman/woman_3.ogg
 case: flag:bluebell_woman_seen | wk_bluebell_woman_again res://lines/wickwater.txt
+hush: wk_bluebell_woman_again
 talk: wk_bluebell_woman res://lines/wickwater.txt
 sets: bluebell_woman_seen
 on_set: bluebell_woman_seen | item:pressed_bluebell
