@@ -699,40 +699,65 @@ Squirrel: Pellicott's charging me for the sitting. Go on.
 == wk_runner_after
 Squirrel: Letter's yours. Satchel's mine. If it's urgent, tell the treetops.
 
-# --- Chapter links (`link:` in lines/story.txt): one short talk as each chapter opens, saying why it follows from the
-# last. The thread: the letter says out is down through the Lowmere, and not alone; the road down is dark until the
-# village keeps time. Brainstorm wording. Tadpoles or bunting may still be undone, so no link says which one Pip did.
+# --- Who is next -----------------------------------------------------------------------------------------------------
+# Whoever Pip has just helped sends him on (`then:` in lines/story_3d.txt). Where nobody is there to do it, a chapter has a
+# `link:` talk (lines/story.txt), which opens by itself. The thread: the letter says out is down through the Lowmere, and not
+# alone; the road down is dark until the village keeps time. Brainstorm wording. Tadpoles or bunting may still be undone.
 
 == wk_link_arrive
-Firefly: Pip. That squirrel who chased us. I saw a tail go by, over on the Bandstand Green.
-Pip [surprised]: The one shouting about a letter! For a peach on legs!
-Firefly: She said she'd catch us further up. I think it's our turn to catch her.
+Stallholder: Here. You're peach. And you've got legs.
+Pip [happy]: TWO!
+Stallholder: Then you're who that squirrel's after. The post-runner. She's been past three times, shouting about a letter. She went off to the Bandstand Green.
+Pip [surprised]: A letter? For ME?
+Firefly: She did all that chasing. I think it's our turn.
 
-== wk_link_tutorial
-Firefly: So. Festival first. Then the lamps come on, then the road, then the Lowmere.
-Pip [happy]: And friends! Who needs a friend?
-Firefly: You heard the squirrel. A frog in Reed Row, and a heron in the Hall Square. Either would do. Whoever you get to first.
+== wk_bulratha_next
+Bulratha: Now. Festivals. I have a dress for tonight, and it is damp on PURPOSE, so there had better be one.
+Bulratha: There's no music. Go and see Fennick, at the Bandstand. No music, no lamps. No lamps, no road.
+Bulratha: And there's no dinner, because Pellicott's pots are stuck on the wrong side of that Organ. She's in the Festival Kitchen, counting them.
+Pip [happy]: I'll do both!
+Bulratha: Naturally you will. You're a frog now. Run along.
 
-== wk_link_festival_prep
-Pip [happy]: We've made a friend! For the Lowmere! Is the road lit yet?
-Firefly: Not yet. I asked around while you were being thanked. The lamps want a beat to follow, and the band can't play one. That's Fennick, at the Bandstand.
-Firefly: And Pellicott has pots to get past the Organ, from the Festival Kitchen. If it wakes, every lamp in the village goes out. Ours too.
-Pip [worried]: (whispering) So we make a lot of music, very quietly.
+== wk_teeterlow_next
+Teeterlow: It's only the band now, and the pots. Fennick's at the Bandstand. I've never seen his band, but I've heard it, and there are bits missing.
+Teeterlow: The road lamps go by the music, you see. I'm told. They're quite high up.
+Teeterlow: And Treasurer Pellicott's in the Festival Kitchen, with some pots to get past the Organ. Quietly. I'd offer, but she keeps them on a shelf.
+Pip [happy]: I LOVE a shelf!
 
-== wk_link_festival
-Firefly: The band's in tune, and the Organ's still asleep. There's nothing left to put right.
+== wk_fennick_next_pots
+Fennick: That leaves Pellicott's pots. She's at the Festival Kitchen. We can't have an overture without an interval, and we can't have an interval without soup.
+Pip [happy]: I'll sort it! Quietly!
+Fennick: You said that quite loudly.
+
+== wk_fennick_next_festival
+Fennick: So. The band's in tune. The pots are where they should be. The Organ's asleep. There's nothing left to wait for.
+Fennick: Oh no. There's nothing left to wait for.
 Pip [surprised]: So it's FESTIVAL?
-Firefly: It's festival. To the Bandstand. When they play in time, we'll see how far down the road the lamps go.
+Fennick: It's festival. Places, everybody! You, small one, stand there and don't touch the drum.
+
+== wk_pellicott_next_band
+Pellicott: That's my list done, bar one. Fennick still hasn't got a band, only some frogs near some instruments. He's at the Bandstand.
+Pellicott: Have a sleep first. There's an empty crate. No charge.
+Pip [happy]: A whole crate!
+
+== wk_pellicott_next_festival
+Pellicott: And that's the last thing on my list. The band's in tune, the pots are over, and nothing has caught fire.
+Pip [surprised]: So it's FESTIVAL?
+Pellicott: Have a sleep first. There's an empty crate. No charge. Then get yourself to the Bandstand, and don't be late.
+Pellicott: It's festival. I've budgeted for one cheer.
 
 == wk_link_visitors
-Pip [happy]: Did the road light up? Is it lit?
-Firefly: Halfway. Then the lamps slipped. Somebody is dancing to a different beat.
-Firefly: Mistle will have felt it. She'll be in the Dumpling Quarter, flickering.
+# Fennick, still on the stage, as the festival's cutscene lets go
+Fennick: Halfway! The lamps went halfway down that road, in time, and then they slipped. I saw them. I felt it in my tails.
+Pip [worried]: Was it my clapping?
+Fennick: Your clapping was magnificent, and at no point on the beat. No. Somebody out there is dancing to a different tune.
+Fennick: Go and see Mistle, in the Dumpling Quarter. When the beat goes wrong, she flickers. She'll know who it is. I shall keep this lot going.
 
-== wk_link_murk
-Firefly: Everyone's awake, and the lamps are still slipping. It isn't the dancers, Pip.
-Pip [worried]: (whispering) Is it the Organ? Did I wake it?
-Firefly: You didn't. But something's coming over the wall at the courtyard, and if the Organ loses the tune, that road stays dark. Come on. Quickly.
+== wk_mistle_next
+Mistle [worried, scared]: It's the wall by the Organ's courtyard. If the Organ loses the tune, the lamps go. All of them. And your road stays dark.
+Pip [worried]: Did I wake it up?
+Mistle [neutral, neutral]: No. You woke everybody else, and that was right. Now go to the Organ, Pip. Quickly.
+Mistle [worried, scared]: I'd come with you, but I'd only flicker.
 
 == wk_link_road
 Firefly: The village is keeping time, Pip. And the road lamps follow the music.

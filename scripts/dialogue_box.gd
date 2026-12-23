@@ -68,6 +68,11 @@ func speaker_at(index: int) -> String:
 	return String(_lines[index].get("speaker", "")) if index >= 0 and index < _lines.size() else ""
 
 
+## More lines on the end of the conversation.
+func add_lines(more: Array[Dictionary]) -> void:
+	_lines.append_array(more)
+
+
 ## What line `index` of the conversation says.
 func text_at(index: int) -> String:
 	return String(_lines[index].get("text", "")) if index >= 0 and index < _lines.size() else ""

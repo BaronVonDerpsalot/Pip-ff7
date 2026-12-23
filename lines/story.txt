@@ -35,21 +35,18 @@ note: The letter comes first: its postscript is why Pip does everything after it
 title: Tutorial pair: tadpoles and bunting
 main: lost_tadpoles, teeterlow_bunting
 finish: any
-link: wk_link_tutorial res://lines/wickwater.txt
 note: Finishing either opens the next pair. The other one stays in the log as a side quest.
 
 == wk_festival_prep
 title: Festival prep pair: tune the band and tiptoe
 main: tune_the_band, tiptoe
 finish: all
-link: wk_link_festival_prep res://lines/wickwater.txt
 hold: night | flag:tiptoe_night + !flag:tiptoe_morning + !flag:festival_over
 note: Both must be done before the festival (THE-201, THE-202).
 
 == wk_festival
 title: The festival at dusk
 done: flag:festival_over
-link: wk_link_festival res://lines/wickwater.txt
 time: dusk
 note: Add `cutscene: <name>` here once the festival cutscene exists in lines/cutscenes.txt.
 
@@ -63,7 +60,6 @@ note: Mistle starts it; Pip's fart wakes the swirl-eyed visitors and the drummer
 == wk_murk
 title: The murk push (needs the toad's yes)
 main: murk_push
-link: wk_link_murk res://lines/wickwater.txt
 done: flag:wickwater_done
 time: murk
 note: The finale (THE-205). Three cutscenes carry it: murk_arrives, then murk_push once the swirl-eyed villagers by the Organ are awake; wickwater_done opens the road to Tidesend.

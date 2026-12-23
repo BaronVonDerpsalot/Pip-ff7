@@ -292,3 +292,4 @@ Append-only. One dated line each. A later line supersedes an earlier one. Lines 
 - 2026-12-23 — The game's last feeling is a happy or amused one, so the dev log stays last (THE-245). (the user: "I think a happy or amused note is the way to go! Devlog?")
 - 2026-12-23 — A small cream speech bubble shows which villagers have something new to say (THE-245). (the user: "some kind of subtle way to indicate who's worth speaking to")
 - 2026-12-23 — Small new scenes are fine when the story needs them, this close to Christmas (THE-245). (the user: "I think the plan is to change the plan.")
+- 2026-12-23 — In most cases the quest giver points Pip to the next quest, not Firefly; she only knows what she has seen or been told. (the user: "it would be better if, in most cases, the quest giver [points out] the next quest to pip") (THE-242)

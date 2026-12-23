@@ -35,7 +35,9 @@ func test_every_chat_is_right() -> void:
 			check(World.LIGHTS.has(light), "%s: no light called %s" % [id, light])
 		for chk: String in c["when"]:
 			var parts := chk.trim_prefix("!").split(":")
-			check(parts.size() == 2 and parts[0] in ["ch", "flag"], "%s: odd check %s" % [id, chk])
+			var ok := parts.size() == 2 and parts[0] in ["ch", "flag", "woken", "wake_all"]
+			ok = ok or (parts.size() == 3 and parts[0] == "flag" and parts[2].is_valid_int())
+			check(ok, "%s: odd check %s" % [id, chk])
 
 
 func test_each_is_heard_once() -> void:
@@ -128,3 +130,19 @@ class Host extends Node3D:
 
 	func chasing() -> bool:
 		return running
+
+
+## A quest under way is talked about as it goes: one tadpole, then two, and nothing left over once she has them back.
+func test_they_keep_up_with_the_quest() -> void:
+	GameState.reset()
+	GameState.set_flag("ch:wk_arrive")
+	GameState.set_flag("tadpoles_asked")
+	check(_id(RoadChat.pick("Washing Lane")) == "just_tadpoles", "the quest that has just begun doesn't come first")
+	GameState.set_flag("tadpoles_found", 1)
+	check(_id(RoadChat.pick("Washing Lane")) == "just_tadpole_one", "one tadpole found, and they talk of something else")
+	GameState.set_flag("tadpoles_found", 2)
+	check(_id(RoadChat.pick("Washing Lane")) == "just_tadpole_two", "two tadpoles found, and they talk of something else")
+	GameState.set_flag("tadpoles_found", 3)
+	GameState.set_flag("tadpoles_returned")
+	check(not _id(RoadChat.pick("Washing Lane")).begins_with("just_tadpole"), "still on about the tadpoles after they are home")
+	GameState.reset()

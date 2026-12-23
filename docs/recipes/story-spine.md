@@ -21,10 +21,13 @@ What goes in each chapter, and how quests, cinematics and barks share the story'
   - a cutscene trigger: `when: ch:wk_festival` in its `== trigger` block;
   - a routine or template: `when: ch:wk_visitors` in `lines/routines.txt` (read each time the squares are bound);
   - a quest's own `starts:` or step checks.
-- **Every chapter says why it follows from the last** (THE-235): `link: <conversation> [file]` is a short talk (Firefly and
-  Pip, three lines or so) that opens by itself about a second after the chapter does, once per save (flag
-  `linked:<id>`), before any trigger can fire. Write it so it is true whichever quest of an `any` pair was done. The same
-  reason goes in the quest's `about:` and its nudge (`lines/nudges.txt`). An older save hears only its current chapter's.
+- **Whoever Pip has just helped says who is next** (DECISIONS 2026-12-23), not Firefly: `then: <conversation> | <checks> |
+  <conversation> [file]` on the giver in `lines/story_3d.txt` goes on with those lines in the same box when the checks pass
+  (first match wins, any number). Two quests that must both be done need two each: "that leaves the other one" and "that's
+  the lot". Firefly only knows what she has seen or been told. `--chain` checks each one.
+- Where nobody is there to say it, the chapter has a `link: <conversation> [file]` (THE-235): a short talk that opens by
+  itself about a second after the chapter does, once per save (flag `linked:<id>`), before any trigger can fire. The
+  same reason goes in the quest's `about:` and its nudge (`lines/nudges.txt`).
 - **A way out of the region can wait for the story**: in the hand file's `exits`, `needs: <checks>` and
   `shut: <conversation> [file]` (Talk plays it until the checks pass). Wickwater's far road needs `flag:wickwater_done`.
 - `time: dusk` on a chapter holds the light there while it is the current one (`StorySpine.held_time()`,
