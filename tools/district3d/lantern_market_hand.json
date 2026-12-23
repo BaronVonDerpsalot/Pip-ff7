@@ -6,7 +6,7 @@
 		{"id": "A", "name": "Market Square", "c": [0, 0], "r": 24, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.62, "stalls": 9, "stall_inset": 6.5, "strollers": 14, "stroll_min": 5.5, "stroll_edge": 9,
 			"crowd": ["crowd_h1_market_hagglers", "crowd_h1_tub_watchers", "bark_courtyard_gossip_squirrel", "bark_festival_frog", "bark_festival_squirrel"],
 			"quest_stalls": {"0": "Ice cream counter"},
-			"story_stalls": {"0": "market_stallholders", "5": "berry_seller", "7": "cloth_seller"},
+			"story_stalls": {"0": "market_stallholders", "1": "carver_seller", "5": "berry_seller", "7": "cloth_seller"},
 			"covers": ["c", "b1", "b2"],
 			"place": [
 				{"t": "kit", "creature": "squirrel", "skin": "nutley", "hue": 0.13, "h": 1.1, "at": [-9, 6], "yaw": 130, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_5", "joins": true, "party": [{"creature": "frog", "skin": "croaksworth", "hue": 0.26, "h": 0.9, "at": [1.5, 0.5], "yaw": 105}, {"creature": "frog", "skin": "toad_grump", "hue": 0.39, "h": 1.05, "at": [-0.6, 1.5], "yaw": 160}]},
@@ -17,7 +17,7 @@
 				{"t": "bin", "at": [9.9, -18.5], "yaw": 28},
 				{"t": "bin", "at": [15.1, -14.6], "yaw": 46},
 				{"t": "fountain"},
-				{"t": "creature", "path": "ox/ox_live.glb", "at": [9.4, 12.0], "yaw": 250, "h": 1.5, "block": 0.7},
+				{"t": "creature", "path": "ox/ox_live.glb", "at": [13.4, 8.8], "yaw": 250, "h": 1.5, "block": 0.7},
 				{"t": "piece", "path": "wheelbarrow/wheelbarrow_live.glb", "at": [-8.5, -3.0], "yaw": 60, "w": 1.3, "hull": 0.025},
 				{"t": "door", "text": "Sweet shop door", "at": [-17, 13], "interior": "h1_hut_interior_day_01", "yaw": 30},
 				{"t": "door", "text": "Storeroom door", "at": [17, 15], "interior": "r23_d_shed_interior_day_01", "yaw": -30},
@@ -42,7 +42,8 @@
 			]},
 		{"id": "C", "name": "Dumpling Quarter", "c": [-76, 14], "r": 18, "kind": "plaza", "lamp_gap": 0.22, "paving": 0.5, "stalls": 4, "stall_inset": 5, "strollers": 8,
 			"crowd": ["bark_washing_frog", "crowd_h1_froglets", "bark_boat_frog", "crowd_h1_market_hagglers"],
-			"quest_stalls": {"0": "Dumpling stand (pickup: fruit stack)"},
+			"quest_stalls": {"0": "Fruit stack stall"},
+			"story_stalls": {"0": "fruit_stack_seller"},
 			"covers": ["c1", "d1"],
 			"place": [
 				{"t": "kit", "creature": "frog", "skin": "croaksworth", "hue": 0.56, "h": 0.9, "at": [3, -4], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_1", "joins": true, "party": [{"creature": "squirrel", "skin": "twitch", "hue": 0.69, "h": 1.05, "at": [1.6, 0.3], "yaw": 175}, {"creature": "squirrel", "skin": "nutley", "hue": 0.82, "h": 0.95, "at": [0.2, -1.6], "yaw": 230}]},

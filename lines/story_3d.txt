@@ -60,6 +60,31 @@ on_set: flannel_asked | item:small_flannel
 on_set: flannel_told | pebbles:15
 on_set: sash_bought | pebbles:-20 | item:marshals_sash
 
+# What Mothrag looks like (THE-221): one talk, and he carves while Pip waits. The payoff is on fennick_glissade, after the finale.
+== npc carver_seller
+square: Lantern Market, Market Square (stall 1)
+name: Carver
+talk: lm_carver_mothrag res://lines/lantern_market.txt
+again: lm_carver_again res://lines/lantern_market.txt
+sets: mothrag_carved
+on_set: mothrag_carved | item:mothrag_carving
+
+# The fruit stack (THE-125): a joke, not a quest. The spoon counts towards Pip's spoons (THE-135).
+== npc fruit_stack_seller
+square: Lantern Market, Dumpling Quarter (stall 0)
+name: Fruit stall
+talk: lm_fruit_stack_try res://lines/lantern_market.txt
+again: lm_fruit_stack_again res://lines/lantern_market.txt
+sets: stack_tried
+on_set: stack_tried | item:sauce_spoon
+
+# Not biting the deer, from Pip 1 (THE-132)
+== npc deer_sign
+square: Committee Hall, Treaty Garden
+name: Sign on a post (read)
+case: flag:firefly_joined | wk_deer_sign_fire res://lines/wickwater.txt
+talk: wk_deer_sign res://lines/wickwater.txt
+
 == trigger lm_welcome
 at: 4,8
 radius: 7
@@ -169,7 +194,10 @@ square: Bandstand Green, Bandstand
 name: Fennick Glissade, bandleader
 scene: wk_fennick_hello | ask_fennick
 case: !ch:wk_festival_prep | wk_fennick_not_now res://lines/wickwater.txt
-case: flag:wickwater_done | wk_fennick_finale res://lines/wickwater.txt
+# The promise first, then the carving (THE-221), so the joke can't hide it
+case: flag:fennick_promised + flag:mothrag_carved + !flag:mothrag_stand | wk_fennick_mothrag res://lines/wickwater.txt | mothrag_stand
+case: flag:mothrag_stand | wk_fennick_mothrag_again res://lines/wickwater.txt
+case: flag:wickwater_done | wk_fennick_finale res://lines/wickwater.txt | fennick_promised
 case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
 case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwater.txt | band_tuned
 case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
@@ -178,6 +206,7 @@ sets: band_asked
 then: wk_fennick_tune | !flag:tiptoe_paid | wk_fennick_next_pots res://lines/wickwater.txt
 then: wk_fennick_tune | flag:tiptoe_paid | wk_fennick_next_festival res://lines/wickwater.txt
 on_set: band_tuned | pebbles:40
+on_set: mothrag_stand | take:mothrag_carving
 lays: wk_fennick_tune | reed string skin
 music: wk_fennick_tune | turns the pipes' reed | string
 music: wk_fennick_tune | In time at last | band

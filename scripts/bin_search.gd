@@ -17,7 +17,7 @@ const FIRST_FINDS := {"bog_mint": 2}
 const FIRST_PEBBLES := 25
 ## The naff things every other bin gives (each is an item in lines/menu.cfg and a `bin_find_<id>` conversation).
 const JUNK: Array[String] = ["old_boot", "fish_bones", "soggy_ticket", "bent_spoon", "odd_glove", "mouldy_crust",
-		"cracked_teacup", "tangled_string", "bottle_cap", "chewed_pencil"]
+		"cracked_teacup", "tangled_string", "bottle_cap", "chewed_pencil", "ice_cream_spoon", "long_spoon"]
 const GRUMBLE_TIERS := 5
 ## Bins searched between one complaint and the next: GAP_MIN to GAP_MAX, picked by the count so it is repeatable.
 const GAP_MIN := 5

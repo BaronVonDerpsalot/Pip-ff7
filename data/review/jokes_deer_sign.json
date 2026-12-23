@@ -1,0 +1,15 @@
+{
+	"title": "A sign about the deer",
+	"look": [
+		"Read the sign on the post in the Treaty Garden. Is it easy to spot, and does the joke land?"
+	],
+	"card": "THE-132",
+	"added": "2026-12-23",
+	"order": 45,
+	"jump": {
+		"chapter": "wk_arrive",
+		"see": [{"at": "deer_sign", "say": "Read the sign in the Treaty Garden.", "near": 3}],
+		"flags": {"lm_welcomed": true, "firefly_joined": true},
+		"at": [44, -207]
+	}
+}
