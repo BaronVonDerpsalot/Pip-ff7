@@ -923,17 +923,11 @@ func _picture_rows() -> Array[Dictionary]:
 	rows.append(_slider("House and prop outline strength", "How dark that line is: 1 is the full dark ink, 0 a soft grey. Kept for next time.",
 			func() -> float: return ViewPrefs.outline_strength(),
 			func(v: float) -> void: ViewPrefs.set_outline(ViewPrefs.outline_width(), v), 0.0, 1.0, 0.05))
-	if scene.has_method("apply_view_prefs"):
-		rows.append(_toggle("Grass jam", "The raised, plain green layer where the grass grows, which hides Pip's feet. Kept for next time.",
-				func() -> bool: return ViewPrefs.grass_jam(),
-				func(v: bool) -> void:
-					ViewPrefs.set_grass_jam(v)
-					scene.call("apply_view_prefs")))
 	if scene.get("_tuft_holder") != null:
-		rows.append(_toggle("Ground cover", "The grass clumps, flowers, bushes and mushrooms scattered over the ground. It costs about 1.5 to 3.5 ms a frame on the PC; off is a bare, smooth ground. Save it with 'Save these values as my default look' on Light, sky and fog.",
+		rows.append(_toggle("Ground cover", "The swaying grass tufts, small flowers, pebbles and mushrooms on the ground. Off leaves the turf. Save it with 'Save these values as my default look' on Light, sky and fog.",
 				func() -> bool: return (scene.get("_tuft_holder") as Node3D).visible,
 				func(v: bool) -> void: (scene.get("_tuft_holder") as Node3D).visible = v))
-		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1. Most of the GPU time goes to the cover; 0.5 is half the plants. Save it with 'Save these values as my default look' on Light, sky and fog.",
+		rows.append(_slider("Ground cover amount", "How much of the ground cover is drawn, 0 to 1; 0.5 is half the tufts. Save it with 'Save these values as my default look' on Light, sky and fog.",
 				func() -> float: return float(scene.get("cover_density")),
 				func(v: float) -> void: scene.set("cover_density", v), 0.0, 1.0, 0.05))
 	if env != null:
