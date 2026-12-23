@@ -137,6 +137,58 @@ Pip [happy]: Now I have!
 == lm_carver_again
 Seller: Three more people have asked me for a Mothrag since you. I carved them each a frog. They said it was just how they'd pictured him.
 
+# --- The pot that rings (THE-223): the pot stall, then Fennick (his half is in lines/wickwater.txt). From the same plan,
+# "Quest 5"; brainstorm. ---
+
+== lm_pots_hello
+Seller: Quiet pots! Fired soft, so they don't clang. On purpose.
+(Pip taps one. It goes thup. Pip is delighted, which is loud, but the pot isn't.)
+Seller: Every pot I make, I tap it once. If it rings, I smash it. Quietly. Nobody here wants to be the one who wakes the Organ.
+Pip [worried]: ...All of them?
+Seller: Nearly all. Don't look under the table.
+
+== lm_pots_ring_ask_on
+# Goes straight on from lm_pots_hello; lm_pots_ring_ask is the same for somebody who has had the hello already
+Seller: ...You looked.
+(Under the table, in a nest of straw, there's one pot that is exactly as plain as the rest.)
+Seller: Tap it.
+(Pip taps it. A clear, round note fills the market. A few heads turn. Then they look away on purpose.)
+Seller: I've never been able to smash that one. I've tried. Take it where it can be loud.
+Pip [happy]: Where's that?
+Seller: Not here. Try the Bandstand. Fennick's the only one round here who's allowed to be loud.
+
+== lm_pots_ring_ask
+Seller: Don't look under the table. ...You looked.
+(Under the table, in a nest of straw, there's one pot that is exactly as plain as the rest.)
+Seller: Tap it.
+(Pip taps it. A clear, round note fills the market. A few heads turn. Then they look away on purpose.)
+Seller: I've never been able to smash that one. I've tried. Take it where it can be loud.
+Pip [happy]: Where's that?
+Seller: Not here. Try the Bandstand. Fennick's the only one round here who's allowed to be loud.
+
+== lm_pots_ring_waiting
+Seller: Still got it? Take it to Fennick, at the Bandstand. And carry it by the sides. If you knock it, everybody will know.
+
+== lm_pots_ring_done
+Seller: Did it find a home?
+Pip [happy]: It's going to be the first note of hour two!
+Seller: ...I knew that one would be loud. I just didn't want to hear it alone.
+
+== lm_pots_ring_done_late
+# After the finale, when hour two has already been played once
+Seller: Did it find a home?
+Pip [happy]: It's the first note of hour two!
+Seller: ...I knew that one would be loud. I just didn't want to hear it alone.
+
+== lm_pots_ring_heard
+# After the finale: the payoff on this side of the village
+Seller: I heard it. All the way over here. One clear note.
+(He looks round at the other stalls.)
+Seller: Everybody turned their heads. And nobody looked away.
+
+== lm_pots_again
+Seller: Lid's extra. Everyone wants a lid since the tubs. Don't know what they think's getting in.
+
 # --- The fruit stack (THE-125): the stall in the Dumpling Quarter. The user's joke; brainstorm wording around his lines. ---
 
 == lm_fruit_stack_try

@@ -819,6 +819,33 @@ Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you n
 Pip [happy]: You'd come?
 Fennick: The band would come. I would come to disapprove.
 
+== wk_fennick_finale_pot
+# The same after-talk when he has the pot that rings (THE-223): hour two opened on it
+(On the music stand, the pot is still humming, very quietly.)
+Fennick: Hour two. We reached hour two. It opened on your pot. One clear note, and the whole village held its breath.
+Fennick: Then the band came in. It lasted four bars, and I shall never be happy again.
+Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you need somebody to keep time, send word along the treetops.
+Pip [happy]: You'd come?
+Fennick: The band would come. I would come to disapprove.
+
+== wk_fennick_pot
+# The pot that rings (THE-223), from lm_pots_ring_ask. Words from docs/plans/lantern-market-lines.md, "Quest 5"; brainstorm.
+(Pip holds out the pot. Fennick stares at it as if it were a note.)
+Fennick: And... no. Don't tell me. Tap it.
+(Pip taps it. The whole bandstand goes quiet.)
+Fennick: ...Hour two, bar one. Thank you. Put it on the stand.
+
+== wk_fennick_pot_late
+# The same, brought to him after the finale
+(Pip holds out the pot. Fennick stares at it as if it were a note.)
+Fennick: And... no. Don't tell me. Tap it.
+(Pip taps it. The whole bandstand goes quiet.)
+Fennick: ...Hour two, bar one. We played it without. I knew there was something missing, and I blamed the drummer.
+Fennick: Thank you. Put it on the stand. We shall have to go again, from the top.
+
+== wk_fennick_pot_again
+Fennick: Bar one of hour two is perfect. It's the only bar that is. I've told the band to listen to the pot.
+
 == wk_fennick_mothrag
 # The payoff of lm_carver_mothrag (THE-221): his symphony is about King Mothrag. Brainstorm wording.
 Pip [happy]: I've got something for you! It's King Mothrag! I told the carver what he looks like!
@@ -829,6 +856,16 @@ Fennick: ...It is a frog.
 Pip [happy]: With WINGS!
 (Fennick stands it on the music stand, facing the band, and straightens one wing.)
 Fennick: He may stay for hour two. He is the only one here who will be watching me.
+
+== wk_fennick_mothrag_pot
+# Goes straight on from wk_fennick_mothrag when the pot that rings is on the stand already
+(He moves the pot along, so that the King can stand beside it.)
+Fennick: The first note, and the King it's about. There's no room left for the music. I shall have to know it.
+
+== wk_fennick_stand_again
+# The pot and the carving, side by side
+Fennick: The pot gives us the note, and His Majesty watches me until I bring them in. He has not blinked once.
+Fennick: If you hear of anybody going down to the Lowmere, we shall all be ready.
 
 == wk_fennick_mothrag_again
 Fennick: His Majesty has not blinked once. If you hear of anybody going down to the Lowmere, we shall both be ready.
