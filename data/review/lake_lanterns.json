@@ -1,0 +1,23 @@
+{
+	"title": "Launch a lantern on the lake",
+	"look": [
+		"Talk to the paper lanterns on the bank and launch a few. Is it nice to watch one go?",
+		"Debug menu, time of day, night: do they glow enough on the water?",
+		"Save, load and come back: they should still be out there."
+	],
+	"pr": 0,
+	"card": "THE-319",
+	"added": "2026-12-23",
+	"order": 21,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			394,
+			-5
+		]
+	}
+}
