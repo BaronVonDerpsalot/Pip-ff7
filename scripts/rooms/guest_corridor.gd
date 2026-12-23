@@ -177,6 +177,8 @@ func _ox() -> void:
 	while left_ > 0.0 and farts == blown and captive:
 		hint("{fart}: help     {talk}: leave him to it")
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		left_ -= get_process_delta_time()
 	hint("")
 	busy = true
