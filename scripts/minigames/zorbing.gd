@@ -213,6 +213,7 @@ func _finish() -> void:
 		_best = secs
 		GameState.set_flag(BEST_FLAG, _best)
 	GameState.set_flag(DONE_FLAG)
+	WinFlourish.throw(self)
 	_card.visible = true
 	_hud.visible = false
 	_card_title.text = "%s: %d seconds" % [medal, secs]

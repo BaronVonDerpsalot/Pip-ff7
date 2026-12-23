@@ -545,6 +545,7 @@ func _win() -> void:
 		awake[k] = 1.0
 		_fumble[k] = 0.0
 	_burst(Vector3(0, 2.0, 0), GOLD, 60, 7.0, 0.08)
+	WinFlourish.throw(self, false)
 	Feel.rumble(&"heavy")
 
 

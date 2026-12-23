@@ -322,6 +322,7 @@ func _win() -> void:
 	_voice.say("bulratha", "Bravo, little one, bravo!", "happy")
 	Feel.rumble(&"heavy")
 	_state = "won"
+	WinFlourish.throw(self, false)
 	_say("Bravo! The pond is yours.")
 
 

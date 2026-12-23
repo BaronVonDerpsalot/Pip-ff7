@@ -533,6 +533,7 @@ func _finish() -> void:
 	var line := "Plop." if skips == 0 else "%d skip%s, %d m!" % [skips, "" if skips == 1 else "s", roundi(_stone.pos.z)]
 	if record:
 		line += "  New best!"
+		WinFlourish.throw(self, false)
 	_big.text = "%s\n%s\n(A to throw again)" % [line, advice(_power, _angle - sweet_angle)]
 	if rounds > 0 and _throws >= rounds:
 		finished.emit({"best": _best, "throws": _throws})

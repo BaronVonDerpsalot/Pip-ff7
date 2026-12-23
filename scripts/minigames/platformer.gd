@@ -1084,6 +1084,7 @@ func _win() -> void:
 		GameState.set_flag(BEST_FLAG + str(level.meta.get("id", "")), tenths)
 	GameState.set_flag(DONE_FLAG)
 	Feel.rumble(&"heavy")
+	WinFlourish.throw(self, false)
 	var tween := create_tween()
 	for pitch: float in [1.0, 1.25, 1.5, 2.0]:
 		tween.tween_callback(_play.bind("coin", pitch))
