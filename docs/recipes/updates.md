@@ -58,6 +58,8 @@ Closing the game early on is not a failure and gives the try back; a crash or a 
   says all is well. The trial listens with a `Logger` (`OS.add_logger`) for script errors instead.
 - **`load_resource_pack` from the first autoload is early enough** (2026-12-22): later autoloads and new
   `class_name` scripts come from the patch, tested with the release template and an exported .exe's pack.
+- **With no graphics, the packaged game crashes on Windows after it has closed** (2026-12-23, THE-268, code 0xC0000374), as on
+  Linux with the 3D village up. `check_build.py` passes such a run only if the game had said `CLOSING`.
 - **Close a file by hand before awaited code moves it** (2026-12-23, THE-268): the first updater never installed anything on
   Windows. The function that checked the download had returned, but its local `FileAccess` was still open when the
   caller renamed the file, which Linux allows and Windows doesn't. All ten cases passed on Linux; only the Windows job

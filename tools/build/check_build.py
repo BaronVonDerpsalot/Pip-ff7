@@ -60,7 +60,8 @@ RUNNER = os.path.expanduser("~/.local/share/godot/export_templates/4.7.2.stable/
 WINDOWS = os.name == "nt"
 # Godot prints this while it shuts down, once the game itself is over. With the 3D village loaded, the no-graphics renderer
 # often crashes just after it, so a crash there isn't the game's; one before it still fails the run.
-CLOSING = "Pages in use exist at exit in PagedAllocator"
+# ScreenChanger says it is closing too: on Windows that crash comes before Godot's own line, and takes the unwritten log with it.
+CLOSING = re.compile(r"^CLOSING$|Pages in use exist at exit in PagedAllocator", re.M)
 BAD = re.compile(r"SCRIPT ERROR|Parse Error|Failed loading|Failed to load|Cannot open file|No loader found|"
                  r"Resource file not found|Can't open|KitCreature: no |no longer exists|^\s*FAIL\b", re.M)
 
@@ -219,7 +220,7 @@ def run_all(pack, runner, jobs, update=None):
                 why.append(f"never finished ({limit} s)")
             elif done and done not in text:
                 why.append(f"didn't print '{done}' (stopped with code {proc.returncode})")
-            elif not done and proc.returncode != 0 and CLOSING not in text:
+            elif not done and proc.returncode != 0 and not CLOSING.search(text):
                 why.append(f"stopped with code {proc.returncode}")
             if update and "Updater: running update" not in text:
                 why.append("ran without the update")
