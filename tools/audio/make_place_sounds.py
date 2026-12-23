@@ -239,6 +239,18 @@ def step(ground):
     return x * np.minimum(t / 0.002, 1) * np.clip((t[-1] - t) / 0.03, 0, 1)
 
 
+def pot(ringing):
+    """Somebody taps a clay pot. The one that rings (THE-223): a round note with a slow shimmer. The rest go thup."""
+    x = np.zeros(int(SR * (3.6 if ringing else 0.35)))
+    t = np.arange(len(x)) / SR
+    partials = ((1.0, 1.0, 1.15), (1.004, 0.5, 1.0), (2.01, 0.3, 0.5), (2.92, 0.22, 0.28), (4.6, 0.1, 0.1)) if ringing \
+        else ((0.42, 1.0, 0.035), (0.71, 0.4, 0.02))
+    for ratio, loud, fades in partials:
+        x += loud * np.sin(2 * np.pi * 587.3 * ratio * t) * np.exp(-t / fades)
+    x += 0.35 * np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.02)
+    return x * np.minimum(1.0, t / 0.002) * np.minimum(1.0, (t[-1] - t) / 0.05)
+
+
 if __name__ == "__main__":
     for name, make, rms in (("fountain", fountain, -21), ("trickle", trickle, -25), ("steam", steam, -23), ("reeds", reeds, -24),
                             ("leaves", leaves, -24), ("wind", wind, -24), ("kitchen", kitchen, -23), ("organ_asleep", organ, -20),
@@ -254,3 +266,5 @@ if __name__ == "__main__":
     for ground in ("boards", "stone", "dirt", "grass", "water"):
         for i in range(1, 5):
             save("pip/step_%s_%d.ogg" % (ground, i), step(ground), peak=-5.0)
+    save("places/pot_rings.ogg", pot(True), peak=-4.0)
+    save("places/pot_thup.ogg", pot(False), peak=-6.0)

@@ -7,6 +7,7 @@
 - **Single calls**: birds and pigeons by day, croaks near water, an owl in the evening. In the Prologue the frogs' own pool has the croaks (`FrogChorus`), so `frogs` is off there. `SmallWildlife` says when a bird takes off or a frog jumps, for the wings and the plop.
 - **Levels**: 7 dB down under a conversation, nearly silent during a staged game, 6 dB up while the music rests, only wind in the murk. It pauses with the town when Pip goes indoors.
 - **Footsteps**: `district_3d.gd`'s `_ground_kind()` says `stone`, `boards`, `dirt`, `grass`, `mud` or `water`, and `GROUNDS` in `scripts/pip_sounds.gd` says which files, pitch and loudness that is.
+- **A line that makes a sound**: `LineSounds` (`scripts/line_sounds.gd`) lists narration words and the sound that comes with them, such as the pot that rings, with the music sinking for it.
 
 ## Change it
 - **Another square**: add its name to `TOWN`. **Another loop**: a file in `assets/audio/places/`, a line in `LOOPS`, and its spots.
