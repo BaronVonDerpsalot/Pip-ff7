@@ -1,0 +1,22 @@
+{
+	"title": "The lamps run away down the road",
+	"look": [
+		"After the festival, walk down to the gate: the lamps catch one after another, faster and faster, and go on winding into the distance.",
+		"In the murk fight there is a gold pointer over Pip. Can you always find him?"
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 36,
+	"jump": {
+		"chapter": "wk_road",
+		"flags": {
+			"wickwater_done": true,
+			"firefly_joined": true
+		},
+		"at": [
+			300,
+			343
+		]
+	}
+}

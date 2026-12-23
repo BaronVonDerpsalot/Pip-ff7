@@ -55,6 +55,7 @@ func _draw() -> void:
 	for i in rules.spots.size():
 		if _fight.there(i):
 			_draw_person(rules, cam, i, rules.spots[i].distance_to(me) <= MurkFightRules.REACH)
+	_draw_pip(cam, pip)
 	_draw_song(rules)
 	var font := UIStyle.menu_font()
 	if _shout_t > 0.0:
@@ -64,6 +65,18 @@ func _draw() -> void:
 	elif int(_host.get("farts_let")) - _farts_at < HINT_FARTS:
 		_words(font, "%s: let one off to wake whoever is in the ring" % GameSettings.binding_name(&"fart", ButtonHints.on_pad),
 				Vector2(size.x * 0.5, 250), 34, Color.WHITE)
+
+
+## A gold pointer over Pip: he is small from up here, it is dark, and he spends the fight in a cloud of his own making.
+func _draw_pip(cam: Camera3D, pip: Node3D) -> void:
+	var head := pip.global_position + Vector3(0, 2.1, 0)
+	if cam.is_position_behind(head):
+		return
+	var tip := cam.unproject_position(head) + Vector2(0, -6.0 - 7.0 * absf(sin(_t * 5.0)))
+	for part: Array in [[INK, 7.0], [Color(1.0, 0.82, 0.3), 0.0]]:
+		var grow: float = part[1]
+		draw_colored_polygon(PackedVector2Array([tip + Vector2(0, grow * 1.5), tip + Vector2(-24.0 - grow, -30.0 - grow),
+				tip + Vector2(24.0 + grow, -30.0 - grow)]), part[0])
 
 
 func _draw_person(rules: MurkFightRules, cam: Camera3D, i: int, reached: bool) -> void:
