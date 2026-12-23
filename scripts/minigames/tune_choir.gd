@@ -33,7 +33,10 @@ func _init() -> void:
 	_best_flag = "tune_choir_best"
 	toot_reach = 3.0
 	blast_reach = 3.0
-	gas_refill = 5.7
+	# Roomier than the band (THE-262 follow-up): every wake here is aimed and there are no beans, so the trickle has to
+	# pay for somebody who tops the frogs up early.
+	gas_refill = 8.0
+	final_speed = 1.45
 
 
 func _cast() -> Array[Dictionary]:
@@ -50,6 +53,11 @@ func _build_extra() -> void:
 
 func fart_cost(level: int) -> float:
 	return 0.0 if level == FartMoves.Level.DUD else costs[level - 1]
+
+
+## All or nothing: the next size down is the wrong note, so holding for one the gas won't pay for costs nothing.
+func affordable(wanted: int) -> int:
+	return wanted if _meter.can_afford(fart_cost(wanted)) else FartMoves.Level.DUD
 
 
 ## One singer at a time, whatever the size.
