@@ -26,6 +26,8 @@ func _ready() -> void:
 		_hush.process_mode = Node.PROCESS_MODE_DISABLED
 	standing_blockers.append(_hush.blocker)
 	super()
+	if not backdrop:
+		clock = ClockStrikes.attach(self)
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
 			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"] and not spot.has("stage"):
@@ -33,6 +35,7 @@ func _ready() -> void:
 
 
 var _hush: OrganHush
+var clock: ClockStrikes   ## the Market Square's (THE-308)
 
 
 func _physics_process(delta: float) -> void:

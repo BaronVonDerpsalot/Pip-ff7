@@ -50,7 +50,7 @@ static func chats() -> Array[Dictionary]:
 			continue
 		if line.begins_with("== "):
 			_chats.append({"id": line.trim_prefix("== "), "when": [] as Array[String], "at": [] as Array[String],
-					"near": [] as Array[String], "light": [] as Array[String], "first": false, "home": false, "lines": [] as Array[Dictionary]})
+					"near": [] as Array[String], "light": [] as Array[String], "first": false, "home": false, "called": false, "lines": [] as Array[Dictionary]})
 		elif line.begins_with("when: "):
 			for check in line.trim_prefix("when: ").split("+", false):
 				(_chats[-1]["when"] as Array[String]).append(check.strip_edges())
@@ -58,6 +58,8 @@ static func chats() -> Array[Dictionary]:
 			_chats[-1]["first"] = true
 		elif line == "home":
 			_chats[-1]["home"] = true
+		elif line == "called":
+			_chats[-1]["called"] = true
 		elif line.get_slice(": ", 0) in ["at", "near", "light"]:
 			for word in line.get_slice(": ", 1).split("+", false):
 				(_chats[-1][line.get_slice(": ", 0)] as Array[String]).append(word.strip_edges())
@@ -75,7 +77,7 @@ static func ready_now(place: String, near: Array[String], light: String) -> Arra
 		var by: Array[String] = c["near"]
 		var lights: Array[String] = c["light"]
 		var checks: Array[String] = c["when"]
-		if c["id"] == CHASE or GameState.get_flag(HEARD + String(c["id"])) or (not at.is_empty() and not at.has(place)) \
+		if c["id"] == CHASE or c["called"] or GameState.get_flag(HEARD + String(c["id"])) or (not at.is_empty() and not at.has(place)) \
 				or (not lights.is_empty() and not lights.has(light)) \
 				or not (by.is_empty() or by.any(func(thing: String) -> bool: return near.has(thing))) \
 				or (grim and not checks.has(GRIM)):
@@ -200,6 +202,20 @@ func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 	_line = -1
 	_next_line()
 	_follow()
+
+
+## Something has just happened that they can't not mention: the `called` chat `id`, now. False if he has heard it or there is none.
+func call_chat(id: String) -> bool:
+	for c in chats():
+		if c["id"] == id and not GameState.get_flag(HEARD + id):
+			stop()
+			_chat = c
+			_last = "now"
+			_line = -1
+			_next_line()
+			_follow()
+			return true
+	return false
 
 
 ## One shout after another at whoever is running off, over any chat. They pick up where they left off next time.
