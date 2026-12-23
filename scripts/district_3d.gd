@@ -3177,7 +3177,7 @@ func _fresh_shape(what: Dictionary, base: Vector3, yaw: float) -> void:
 ## A new thing for a square (NewModels.EXTRAS), on the free ground nearest to where it was wanted. It faces the middle.
 func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "") -> void:
 	var file := NewModels.path(what[0])
-	if file == "" and what[0] != "nest":
+	if file == "" and what[0] != "nest" and what[0] != "statue":
 		return
 	var room: float = what[4]
 	for i in 72:
@@ -3193,6 +3193,11 @@ func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "")
 		var spot := {"pos": Vector3(p.x, 0.0, p.y), "reach": room + 0.9, "stand": Vector3(stand.x, 0.0, stand.y)}
 		if what[0] == "nest":   # the goslings' (GoslingNest)
 			spot.merge({"story": GoslingNest.ID, "who": "nest", "talker": GoslingNest.attach(self, spot["pos"], atan2(to_c.x, to_c.y))})
+			_chunk_npc_list.append(spot)
+			_blockers.append({"c": p, "r": room})
+			return
+		if what[0] == "statue":   # who only stands there while he's watched (ShyStatue)
+			spot.merge({"story": ShyStatue.ID, "who": "statue", "talker": ShyStatue.attach(self, spot["pos"], atan2(to_c.x, to_c.y))})
 			_chunk_npc_list.append(spot)
 			_blockers.append({"c": p, "r": room})
 			return

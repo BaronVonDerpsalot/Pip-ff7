@@ -368,7 +368,7 @@ func show_swirl(on: bool) -> void:
 
 
 ## Goes over to another shared clip without rebuilding the body, at `speed` and `from` seconds in ("" goes back to `action`).
-func play_clip(clip: String, speed := 1.0, from := 0.0) -> void:
+func play_clip(clip: String, speed := 1.0, from := 0.0, blend := 0.35) -> void:
 	_clip_now = clip
 	clip_speed = speed
 	var want := clip if clip != "" else action
@@ -380,7 +380,7 @@ func play_clip(clip: String, speed := 1.0, from := 0.0) -> void:
 	if speed < 0.0:   # from its end back to its start: getting up again
 		_anim.play_backwards(full, 0.1)
 		return
-	_anim.play(full, 0.35)
+	_anim.play(full, blend)
 	_anim.seek(from)
 
 

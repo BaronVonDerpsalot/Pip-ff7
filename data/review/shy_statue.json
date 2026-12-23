@@ -1,0 +1,23 @@
+{
+	"title": "The statue who moves when you aren't looking",
+	"look": [
+		"There is a statue in Hall Square. Have a good look at him, then run off far enough that he's out of sight, and come back.",
+		"Do it four times. The fourth time, look sharp: he is up to something and he hasn't noticed you.",
+		"Is it clear enough that he has moved, and does it take too many trips?"
+	],
+	"pr": 578,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			-222
+		]
+	}
+}
