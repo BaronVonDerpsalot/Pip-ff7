@@ -487,9 +487,7 @@ func _plan() -> Dictionary:
 				["fart", "visitor_4", "woken:visitor_4"], ["fart", "visitor_5", "woken:visitor_5"], ["fart", "visitor_6", "woken:visitor_6"],
 				["fart", "visitor_7", "woken:visitor_7"], ["fart", "visitor_8", "woken:visitor_8"], ["fart", "visitor_9", "woken:visitor_9"],
 				["fart", "second_drummer", "woken:second_drummer"], ["talk", "mistle", "quest:wake_visitors"]],
-		"wk_murk": [["go", Vector2(0, 190), "flag:murk_arrived"], ["fart", "organ_1", "woken:organ_1"], ["fart", "organ_2", "woken:organ_2"],
-				["fart", "organ_3", "woken:organ_3"], ["go", Vector2(0, 190), "flag:wickwater_done"]],
-		"wk_night": [["go", Vector2(262, -10), "flag:night_piano_done"], ["go", Vector2(256.6, 17), "flag:dream_seen"]],
+		"wk_murk": [["go", Vector2(0, 201), "flag:murk_arrived"], ["fight", "murk", "flag:dream_seen"]],   # the piano and the dream follow the push by themselves
 		"wk_road": [["leave", Vector2(320, 375.5), ""]],
 	}
 	if _has("--side"):
@@ -523,6 +521,9 @@ func _do(step: Array) -> bool:
 				return arrived
 			await _wait(0.6)
 			await _click_through(2.0)
+		"fight":
+			arrived = await _murk_fight()
+			await _click_through(4.0)
 		"sneak":
 			arrived = await _walk_to(step[1], 1.0)
 			await _click_through(2.0)
@@ -546,6 +547,63 @@ func _do(step: Array) -> bool:
 		ok = QuestLog.passes(step[2])
 	_say("%s %s: %.0f m" % [verb, step[1], metres - before])
 	return arrived and ok
+
+
+## The murk fight round the Organ's pond, as a fair player: runs round to whoever needs him most and lets one off, until it's won.
+func _murk_fight(limit := 300.0) -> bool:
+	const LANE := 9.5
+	var w := _scene()
+	var t := 0.0
+	while not w.murk_fight.fighting and t < 5.0:
+		await _wait(0.25)
+		t += 0.25
+	_check(w.murk_fight.fighting, "the murk fight starts")
+	t = 0.0
+	var who := -1
+	var path: Array[Vector2] = []
+	var age := 1.0
+	while _scene() == w and w.murk_fight.fighting and t < limit:
+		if get_tree().paused:   # after two surges the card offers easy mode or a skip: carry on
+			_stick(Vector2.ZERO)
+			await _press("talk")
+			await _wait(0.5)
+			t += 0.5
+			continue
+		var rules: MurkFightRules = w.murk_fight.rules
+		var me := _at() - Cinema3D.MURK_AT
+		if who < 0:
+			var worst := INF
+			for i in rules.spots.size():
+				var hunted := rules.blobs.any(func(b: Dictionary) -> bool: return b["who"] == i)
+				var score: float = rules.energy[i] - (0.4 if hunted else 0.0) + absf(angle_difference(me.angle(), rules.spots[i].angle())) * 0.25
+				if score < worst:
+					worst = score
+					who = i
+		var off := angle_difference(me.angle(), rules.spots[who].angle())
+		if rules.won or w._fart_t > 0.0:
+			_stick(Vector2.ZERO)
+		elif me.distance_to(rules.spots[who]) < MurkFightRules.REACH - 0.6:
+			_stick(Vector2.ZERO)
+			await _press("fart")
+			who = -1
+		else:
+			if not w._run:
+				await _press("run_toggle")
+			# along the lane between the pond and the ring of people, and in through a gap if he is outside it
+			var ahead := Vector2.from_angle(me.angle() + clampf(off, -0.9, 0.9)) * LANE if absf(off) > 0.2 else rules.spots[who]
+			if age > 0.25:
+				path = _local_path(_at(), Cinema3D.MURK_AT + ahead, LOOK)
+				age = 0.0
+			while path.size() > 1 and _at().distance_to(path[0]) < 0.45:
+				path.remove_at(0)
+			var to := path[0] if not path.is_empty() else Cinema3D.MURK_AT + ahead
+			_stick((to - _at()).normalized().rotated(w._cam_yaw))
+			age += 1.0 / 60.0
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	_stick(Vector2.ZERO)
+	_say("murk fight: %.0f s" % t)
+	return t < limit
 
 
 ## The place's own minigame has just been asked for: through what its host says, then "Skip this game" on its card, as she may.
