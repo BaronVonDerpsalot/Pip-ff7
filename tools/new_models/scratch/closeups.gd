@@ -1,5 +1,5 @@
 extends Node
-## Close looks at what look.gd can't reach: `-- --what=platformer|piano|glade|shroom --out=/tmp/x`.
+## Close looks at what look.gd can't reach: `-- --what=platformer|piano|glade|shroom|grim|black --out=/tmp/x`.
 
 const PLACE := "res://scenes/wickwater_3d.tscn"
 const GLADE := Vector2(334.72, -16.36)
@@ -163,6 +163,46 @@ func shroom() -> void:
 	ClipStage.everyone(w, pip)
 	await _wait(9)
 	await _snap("all")
+
+
+## The twelve grim mushrooms in two rows, five rounds of clips, no two alike in a round.
+func grim() -> void:
+	var w := await _town(Vector2(-6, 2))
+	var pip: Node3D = w.get("_pip")
+	w.set("_cam_follow", false)
+	var cam := Camera3D.new()
+	cam.fov = 40.0
+	w.add_child(cam)
+	cam.make_current()
+	cam.look_at_from_position(pip.position + Vector3(0, 1.5, 8.2), pip.position + Vector3(0, 0.85, -0.6))
+	var ids := ["shroom_priest", "shroom_brute", "shroom_warlord", "shroom_butcher", "shroom_captain", "shroom_jailer",
+		"shroom_stalker", "minion_sporeling", "minion_bonecap", "minion_rotcap", "minion_mouldling", "shroom_witch"]
+	var clips: Array[String] = []
+	for f: String in KitCreature.CLIP_FILES:
+		if f.contains("mean") or f.contains("fight"):
+			for n in (KitCreature._open_clips(f, false)[1] as AnimationPlayer).get_animation_list():
+				clips.append(String(n))
+	for n: Node in w.find_children("*", "CanvasLayer", true, false):
+		(n as CanvasLayer).visible = false
+	var fly: Variant = w.get("_firefly")
+	if fly is Node3D:
+		(fly as Node3D).visible = false
+	pip.position += Vector3(-1.2, 0, 1.6)
+	var kcs: Array[KitCreature] = []
+	for i in ids.size():
+		var kc := KitCreature.new()
+		kc.creature = ids[i]
+		kc.height = ClipStage.TALL[ids[i]]
+		kc.walking = true
+		kc.action = "lurch" if i % 2 == 0 else "scheme"
+		w.add_child(kc)
+		kc.position = pip.position + (Vector3(-4.0 + 2.0 * i, 0, -3.6) if i < 5 else Vector3(-4.2 + 1.4 * (i - 5), 0, -1.4))
+		kcs.append(kc)
+	for round in 5:
+		for i in kcs.size():
+			kcs[i].action = clips[(round * 7 + i * 3) % clips.size()]
+		await _wait(9)
+		await _snap("g%d" % round)
 
 
 func black() -> void:

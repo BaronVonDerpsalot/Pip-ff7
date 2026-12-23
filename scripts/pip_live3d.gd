@@ -131,9 +131,10 @@ func _ready() -> void:
 	if not skeletons.is_empty():
 		_rest_pose = PipRestPose.new()
 		skeletons[0].add_child(_rest_pose)
-		_rest_pose.shut_lids = _shut_lids(SHUT_UPPER_MORE)
-		_rest_pose.blink_lids = _shut_lids(1.0)
-		_hold_lids_open()
+		_rest_pose.shut_lids = shut_lids(_anim, SHUT_UPPER_MORE)
+		_rest_pose.blink_lids = shut_lids(_anim, 1.0)
+		if has_clip("pip_idle"):
+			hold_lids_open(_anim.get_animation("pip_idle"))
 		_blink_in = randf_range(BLINK_MIN, BLINK_MAX)
 		_head = BoneAttachment3D.new()
 		_head.bone_name = "head"
@@ -272,19 +273,19 @@ func _ease_sleep(delta: float) -> void:
 
 ## The blink in his idle loop, at its most shut, for each lid bone: where the key strays furthest from the
 ## loop's first (eyes open) frame. Read from the .glb, so it follows the rig if the blink is re-keyed.
-## Read once per game: _hold_lids_open then flattens the lid keys in the shared idle clip, so a second Pip (a new
+## Read once per game: hold_lids_open then flattens the lid keys in the shared idle clip, so a second Pip (a new
 ## screen, a test) would find no blink left to read.
 static var _shut_cache := {}
 
 
-func _shut_lids(upper_more: float) -> Dictionary:
+static func shut_lids(anim: AnimationPlayer, upper_more: float) -> Dictionary:
 	if _shut_cache.has(upper_more):
 		return _shut_cache[upper_more]
 	var shut := {}
-	if _anim == null or not _anim.has_animation("pip_idle"):
+	if anim == null or not anim.has_animation("pip_idle"):
 		return shut
 	_shut_cache[upper_more] = shut
-	var idle := _anim.get_animation("pip_idle")
+	var idle := anim.get_animation("pip_idle")
 	for track in idle.get_track_count():
 		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
 		if not bone.begins_with("lid_") or idle.track_get_type(track) != Animation.TYPE_ROTATION_3D:
@@ -306,10 +307,7 @@ func _shut_lids(upper_more: float) -> Dictionary:
 
 ## The idle loop is only a third of a second long, so the blink keyed in it came round every loop. Holds the lids
 ## open in that clip; PipRestPose then blinks them (_tick_blink), at random.
-func _hold_lids_open() -> void:
-	if not has_clip("pip_idle"):
-		return
-	var idle := _anim.get_animation("pip_idle")
+static func hold_lids_open(idle: Animation) -> void:
 	for track in idle.get_track_count():
 		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
 		if bone.begins_with("lid_") and idle.track_get_type(track) == Animation.TYPE_ROTATION_3D:

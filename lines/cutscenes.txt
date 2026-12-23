@@ -311,10 +311,13 @@ Firefly [worried]: ...Down. It always goes down.
 fade out 1.2
 lair on
 cast general general_dark 0,2600 25 h=2.7 act=idle_2
-cast shroom_1 grunt_purple -3.6,2594.6 12 h=1.5 act=idle
-cast shroom_2 warrior_shroom 4.2,2593.4 -14 h=2.0 act=idle_2
-cast shroom_3 grunt_pale -6.8,2591.8 20 h=1.4 act=idle_2
-cast shroom_4 grunt_green 7.6,2591 -22 h=1.5 act=idle
+cast shroom_1 shroom_warlord -3.6,2594.6 12 h=2.1 act=idle
+cast shroom_2 shroom_priest 4.2,2593.4 -14 h=2.0 act=scheme
+cast shroom_3 shroom_butcher -6.8,2591.8 20 h=2.0 act=idle_2
+cast shroom_4 shroom_witch 7.6,2591 -22 h=1.8 act=idle
+cast minion_1 minion_rotcap -2.1,2596.2 14 h=0.95 act=idle
+cast minion_2 minion_sporeling 2.3,2595.8 -10 h=0.9 act=idle_2
+cast minion_3 minion_bonecap 5.6,2595 -20 h=0.85 act=idle
 shot general 30 8 15 0 up=2.5 fov=46
 music murk 3
 fade in 1.8 &
@@ -354,12 +357,15 @@ act shroom_1 alert &
 act shroom_2 alert &
 act shroom_3 alert &
 act shroom_4 alert &
+act minion_1 alert &
+act minion_2 alert &
+act minion_3 alert &
 lair eyes 3.4
 (The dark behind him opens its eyes. All of them.)
 shot general 3.4 4 -9 0 up=2.15 fov=36
 The general: And the little one. Bring. Him. Back.
 fade out 0.25
-uncast general shroom_1 shroom_2 shroom_3 shroom_4
+uncast general shroom_1 shroom_2 shroom_3 shroom_4 minion_1 minion_2 minion_3
 lair off
 shot Pip 3.8 205 5 0 up=0.8 fov=40
 wait 0.7
