@@ -78,3 +78,14 @@ func test_a_pool_rests_between_tracks() -> void:
 	await get_tree().create_timer(0.3).timeout
 	check(not music.resting and music._player.volume_db > -20.0, "asking for the track that is resting plays it")
 	music.free()
+
+
+func test_every_line_sound_has_its_line_and_its_file() -> void:
+	var words := ""
+	for file: String in ["res://lines/lantern_market.txt", "res://lines/wickwater.txt"]:
+		words += FileAccess.get_file_as_string(file)
+	for entry: Array in LineSounds.SOUNDS:
+		check(words.contains(entry[0]), "no line says \"%s\" any more" % entry[0])
+		check(Sfx.stream(entry[1]) != null, "%s has no sound" % entry[1])
+	check(LineSounds.of("(Pip taps it. The whole bandstand goes quiet.)")[1] == "pot_rings", "the pot rings for Fennick")
+	check(LineSounds.of("(Pip looks at it.)").is_empty(), "an ordinary line is silent")
