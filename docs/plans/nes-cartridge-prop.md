@@ -57,10 +57,11 @@ The mic is soldered to the board itself, so the shell's hole has to line up with
 - Run the board in sleep until a wake-up, or turn it on only for the fakeout. A switch on the shell is the cheapest answer.
 
 ## Printable shell, rough approach
-**First model, 23 Dec (THE-299):** https://claude.ai/artifact/2mhiyGLdWagfkrtpN5euF4 (opens only for the account that made it; source copy in that account's project files, `cartridge-shell/`). Not printed or tried. 120 x 134 mm like a real one, about 18 mm thick with a 12 mm bank. The shell resizes from the bank's sizes in `bank.part`.
-- The bank stands beside the board, with its button on the long side edge and its port at the mouth end. The bank, its button and port, and both cable plugs are **stand-ins until measured**. A right-angle plug at the bank is needed: there is about 29 mm between a 100 mm bank and the mouth wall.
-- The board's far end from the USB port faces the mouth slots. It must have no header pins. Retune the blow once it is inside (`docs/recipes/cartridge.md`).
-- Four M3 x 12 screws from the back. Undo them to charge the bank. The label is a separate piece glued on a flat face, because a recess there would need supports.
+**Model, 23 Dec (THE-299):** https://claude.ai/artifact/2mhiyGLdWagfkrtpN5euF4 (opens only for the account that made it; source copy in that account's project files, `cartridge-shell/`). Not printed or tried. About 129 x 183 x 23 mm, against 120 x 134 x 17 for a real one, because the bank and its straight cable are long.
+- **Measured by the user:** bank 67 x 17 x 138 mm. USB-A cable from the narrow end, needing 40 mm to bend (no right-angle cable). Bank button 10 x 4 mm, 8 mm from the cable end, central on the thin right side. The board is in its own case, 26 x 27 x 8 mm, USB-C socket central on the short end.
+- **Layout:** the bank stands cable end down, which puts its button on the cartridge's left. The board's case sits by the mouth slots, socket up. Spare cable winds round two pegs. Undo the four M3 x 16 screws to charge the bank.
+- **Still guesses:** the 8 mm is read as the gap to the button's near edge; how far the button stands out; the plug sizes; that the port is central. The board's case needs an opening that lets breath reach the mic, and the blow needs retuning once it is all inside (`docs/recipes/cartridge.md`).
+- The label is a separate piece glued on a flat face, because a recess there would need supports.
 
 - Real NES cartridge: about 133 mm tall, 120 mm wide and 20 mm thick, with the stepped top, the grip ridges on the back and the label recess on the front. Measure a real one before modelling, since this is from memory.
 - Two halves (front and back), joined by four screws in the corners like the original, with a pocket for the board, a tray for the battery and a recess for the USB-C port at the bottom edge.
