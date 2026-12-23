@@ -2052,6 +2052,8 @@ func _people_probe() -> void:
 			continue
 		_check(await _talk_through(b[0]), "bin %s: Talk searches it and the conversation ends" % b[0])
 		_check(BinSearch.searched(b[0]), "bin %s is marked searched" % b[0])
+		if BinDweller.visit_at(b[0]) > 0:   # somebody was in: not a search
+			continue
 		searched_n += 1
 		if searched_n == 1:
 			_check(GameState.item_count("bog_mint") > mints, "the first bin gave something useful")

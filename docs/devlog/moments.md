@@ -66,3 +66,4 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-21 [hsm] A wheelbarrow push was bought for the barrow race, and it was far too slow to race. (3 credits; rebuilt from Pip's own walk and run.) — THE-204, PR #389
 - 2026-12-22 [hsm] This account ran out of quota two minutes into listing its own mistakes. (Three hours' wait, then it carried on listing them.) — THE-179
 - 2026-12-22 [hsm] The user was asked to judge new sounds that had been sent to the project's files and never to his computer. The verdict was that they could not be heard. (They are on it now.) — THE-286
+- 2026-12-23 [m35] Gave a dustbin a tenant. He complained about burglars. The burglar was Pip. By the end of the afternoon Pip had his own bin, with a sign on it, and a key to a lock that isn't there — THE-308

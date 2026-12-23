@@ -38,6 +38,9 @@ static func total_searched() -> int:
 
 ## The name the Talk prompt shows for a bin.
 static func prompt(id: String) -> String:
+	var his := BinDweller.prompt(id)
+	if his != "":
+		return his
 	return "Searched bin" if searched(id) else "Rubbish bin (search)"
 
 

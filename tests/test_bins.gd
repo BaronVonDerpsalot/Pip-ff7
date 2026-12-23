@@ -149,3 +149,24 @@ func test_bins_are_placed_in_the_districts() -> void:
 				lm += 1
 	check(lm >= 12, "only %d bins in the Lantern Market" % lm)
 	check(ids.size() >= 30, "only %d bins in Wickwater" % ids.size())
+
+
+func test_somebody_lives_in_them() -> void:
+	GameState.reset()
+	var met := 0
+	for i in 31:
+		var id := "bin:d%d" % i
+		if BinDweller.is_in(id):
+			met += 1
+			check(BinDweller.call_at(id) == met, "visit %d came out of order" % met)
+			check(BinSearch.searched(id) and BinDweller.has_scene(id), "the bin he was in can still be searched")
+			for conv: String in ["dustin_%d" % met, "dustin_%d_again" % met if met < BinDweller.VISITS.size() else "dustin_home_1"]:
+				check(not DialogueBox.load_conversation(conv, BinDweller.FILE).is_empty(), "no conversation %s" % conv)
+		else:
+			BinSearch.search(id)
+	check(met == BinDweller.VISITS.size(), "%d visits in Wickwater's 31 bins" % met)
+	check(GameState.item_count(BinDweller.KEY) == 1 and Inventory.item(BinDweller.KEY, "name") != null, "no key for Pip's own bin")
+	for i in BinDweller.HOME_TALKS:
+		check(not DialogueBox.load_conversation("dustin_home_%d" % (i + 1), BinDweller.FILE).is_empty(), "no turn %d in his own bin" % (i + 1))
+	for speaker: String in ["Dustin", "Voice from the bin"]:
+		check(DialogueBox.portrait_for(speaker) != null and Babble.has_voice(speaker), "%s has no face or no voice" % speaker)
