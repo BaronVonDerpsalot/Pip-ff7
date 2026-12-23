@@ -872,7 +872,7 @@ walk Pip 293.9,-126.6
 face Pip 295.4,-110
 Pip [surprised]: Look at the EDGES on it! You could cut a SCONE with that!
 music string 1
-spot 293.8,-126.8 7 0.8 y=1.9 range=9
+spot 293.8,-126.8 2.4 0.8 y=1.9 range=9
 walk Pip 293.3,-128.9
 face Pip 295.4,-110
 shot Pip 4.2 28 22 0 up=0.4 fov=42
