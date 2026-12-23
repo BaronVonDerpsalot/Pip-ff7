@@ -43,3 +43,4 @@ stretches and a plain-language verdict.
 - 2026-12-23 (THE-314): a headless run sleeps each frame out to 6.9 ms, so frame time hides savings: read the main thread's own CPU time (`/proc/self/task/<pid>/schedstat`), averaged over hundreds of frames.
 - 2026-12-23 (THE-314): anything drawn with `_draw` that follows Pip redraws in full every frame. Draw it once with room to spare and slide it, as the minimap's ink does (`world_map_view.gd`, `_draw_ink`).
 - 2026-12-23 (THE-314): a time budget only holds if the smallest piece of work fits inside it. The ground cover's 1.5 ms ran to 9 because one plant's whole tile was one piece.
+- 2026-12-23 (THE-314): the walk test's count of long frames swings with the machine's load, so run before and after side by side, three times each (`walk_steps.sh` from two copies of the repo). `git checkout` on a stale `.ogg.import` breaks that sound until the next `--import`: restore those files last.
