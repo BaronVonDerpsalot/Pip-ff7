@@ -11,3 +11,8 @@ Scripts used from the cloud for THE-326. Model: Fish Audio Drama 3 (needs a 48 G
 `../lines.py` writes every spoken line in the game, with the file name the game looks for (`scripts/spoken.gd`).
 Voices: only `vctk` and `alba-mackenna` (CC BY 4.0, credit them), `voice-donations` and `voice-zero` (CC0). Never
 `expresso` or `ears`, which are non-commercial. Credits must say "Built with Fish Audio".
+
+Round two (`all2.sh`, after `kill.sh`): `cast2.py` describes each voice and `theatre.py` invents it, performs each line
+between a run-up and a tail, cuts both off and scores the takes. `page2.py` builds the page to listen to. Wait until
+`/workspace/jobs` exists on a new pod before `j.py run`, or the first job is lost.
+Whisper needs about 5 GB beside the voice model, which a 48 GB card doesn't have to spare: use a 96 GB one.
