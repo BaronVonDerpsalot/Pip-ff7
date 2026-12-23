@@ -1,0 +1,40 @@
+{
+ "name": "lajuda (Filmstro)",
+ "bpm": 118,
+ "beats_per_bar": 4,
+ "loop_beats": 196,
+ "first_beat": 0.0,
+ "fade_beats": 2,
+ "stems": {
+  "low": "lajuda_low.ogg",
+  "medium": "lajuda_medium.ogg",
+  "max": "lajuda_max.ogg"
+ },
+ "moods": [
+  {
+   "name": "explore",
+   "mix": {
+    "low": 1.0,
+    "medium": 0.0,
+    "max": 0.0
+   }
+  },
+  {
+   "name": "tension",
+   "mix": {
+    "low": 0.0,
+    "medium": 1.0,
+    "max": 0.0
+   }
+  },
+  {
+   "name": "battle",
+   "mix": {
+    "low": 0.0,
+    "medium": 0.0,
+    "max": 1.0
+   }
+  }
+ ],
+ "stingers": {}
+}

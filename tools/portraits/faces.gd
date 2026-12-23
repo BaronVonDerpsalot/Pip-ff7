@@ -29,6 +29,7 @@ const CAST := {
 	"fennick": ["fennick", "", 0.0, 0.78, 0.60],
 	"teeterlow": ["teeterlow", "", 0.0, 0.78, 0.60],
 	"tadpole": ["tadpole", "", 0.0, 0.55, 1.1],
+	"market_badger": ["badger", "", 0.0, 0.76, 0.62],
 }
 
 var _out := ""
