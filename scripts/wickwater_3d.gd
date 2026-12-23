@@ -1418,7 +1418,14 @@ func _go_to_npc(id: String, square: String) -> bool:
 		var cur := npc_position(id)
 		if cur != Vector3.INF:
 			var to_c := (c - Vector2(cur.x, cur.z)).normalized()
-			var q := Vector2(cur.x, cur.z) + to_c * 1.2
+			var here := Vector2(cur.x, cur.z)
+			var q := here + to_c * 1.2
+			# they may have stopped by a bush: stand on whichever side is clear, as a player would
+			for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, PI]:
+				var side := here + to_c.rotated(turn) * 1.2
+				if _fixed_in_way(side) == "":
+					q = side
+					break
 			_pip.position = Vector3(q.x, _ground_y(q.x, q.y), q.y)
 	return true
 
