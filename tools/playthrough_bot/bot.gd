@@ -455,7 +455,10 @@ func _wickwater() -> void:
 			break
 		await _press("talk")
 		await _wait(1.5)
-	_check(await _wait_scene("res://scenes/title_screen.tscn", 20.0), "Talk goes through the ending to the title")
+	_check(await _wait_scene("res://scenes/devlog_credits.tscn", 20.0), "Talk goes through the ending to the devlog")
+	await _wait(3.0)
+	await _press("ui_cancel")
+	_check(await _wait_scene("res://scenes/title_screen.tscn", 20.0), "leaving the devlog goes to the title")
 
 
 ## What a player does in each chapter: [verb, target, the check that must hold afterwards].
