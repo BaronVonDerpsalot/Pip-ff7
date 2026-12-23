@@ -92,18 +92,18 @@ func _go() -> void:
 		let_fart()
 		await _secs(3.0)
 		if i < 2:
-			_check(npc_entry(a)["well"]._label.visible and npc_entry(a)["well"]._label.text == WishingWell.REPLIES[i], "it answers fart %d" % (i + 1))
+			_check(npc_entry(a)["talker"]._label.visible and npc_entry(a)["talker"]._label.text == WishingWell.REPLIES[i], "it answers fart %d" % (i + 1))
 			_snap("fart_%d" % i)
 			await _secs(3.0)
 		elif _out != "":
-			_cam_yaw = npc_entry(a)["well"].rotation.y + 0.5
+			_cam_yaw = npc_entry(a)["talker"].rotation.y + 0.5
 			for k in 4:
 				_snap("spout_%d" % k)
 				await _secs(0.5)
 				_cam_dist = 5.0
 	_check(GameState.pebbles == pebbles + WishingWell.PEBBLES, "the third pays out")
 	await _secs(6.0)
-	_check(npc_entry(a)["well"].find_children("*", "KitCreature", true, false).is_empty() and not npc_entry(a)["well"].busy, "and the frog has gone back in")
+	_check(npc_entry(a)["talker"].find_children("*", "KitCreature", true, false).is_empty() and not npc_entry(a)["talker"].busy, "and the frog has gone back in")
 	if _out != "":
 		get_tree().quit()
 		return

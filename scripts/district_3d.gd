@@ -3398,7 +3398,7 @@ func _fresh_shape(what: Dictionary, base: Vector3, yaw: float) -> void:
 ## A new thing for a square (NewModels.EXTRAS), on the free ground nearest to where it was wanted. It faces the middle.
 func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "") -> void:
 	var file := NewModels.path(what[0])
-	if file == "":
+	if file == "" and what[0] != "nest":
 		return
 	var room: float = what[4]
 	for i in 72:
@@ -3409,17 +3409,23 @@ func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "")
 			continue   # in the way of a road
 		if not _room_for(p, room):
 			continue
+		var to_c := (c - p).normalized()
+		var stand := p + to_c * (room + 0.9)
+		var spot := {"pos": Vector3(p.x, 0.0, p.y), "reach": room + 0.9, "stand": Vector3(stand.x, 0.0, stand.y)}
+		if what[0] == "nest":   # the goslings' (GoslingNest)
+			spot.merge({"story": GoslingNest.ID, "who": "nest", "talker": GoslingNest.attach(self, spot["pos"], atan2(to_c.x, to_c.y))})
+			_chunk_npc_list.append(spot)
+			_blockers.append({"c": p, "r": room})
+			return
 		var fit: Dictionary = what[3]
 		_note_new(_piece(file, Vector3(p.x, 0, p.y), rad_to_deg(atan2(c.x - p.x, c.y - p.y)), fit.get("wide", 0.0), fit.get("tall", 0.0), Color.WHITE, 0.03,
 				0.6 if what[0] == "float_lantern" else 0.0), what[0])
 		_blockers.append({"c": p, "r": room})
 		_dressing_count += 1
 		if what[0] == "well":
-			var to_c := (c - p).normalized()
-			var stand := p + to_c * (room + 0.9)
-			var well := WishingWell.attach(self, square, Vector3(p.x, 0.0, p.y), atan2(to_c.x, to_c.y))
-			_chunk_npc_list.append({"pos": Vector3(p.x, 0.0, p.y), "story": well.id, "who": "well", "reach": room + 0.9,
-					"stand": Vector3(stand.x, 0.0, stand.y), "well": well})
+			var well := WishingWell.attach(self, square, spot["pos"], atan2(to_c.x, to_c.y))
+			spot.merge({"story": well.id, "who": "well", "talker": well})
+			_chunk_npc_list.append(spot)
 		return
 
 

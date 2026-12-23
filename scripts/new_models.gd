@@ -68,6 +68,7 @@ const EXTRAS := {
 	"B": [["lantern_rack", 40.0, 0.6, {"tall": 2.9}, 1.1], ["lantern_rack", 220.0, 0.6, {"tall": 2.9}, 1.1]],
 	"C": [["dumpling_cart", 30.0, 0.5, {"tall": 2.3}, 1.2], ["dumpling_cart", 240.0, 0.5, {"tall": 2.3}, 1.2],
 			["well", 130.0, 0.5, {"tall": 2.9}, 1.3]],
+	"OC.e1": [["nest", 160.0, 0.55, {}, 0.8]],
 	"OC.c": [["stone_frog", 300.0, 0.6, {"tall": 2.4}, 1.5]],
 	"RR.c": [["well", 30.0, 0.5, {"tall": 2.9}, 1.3]],
 	"BG.c": [["festival_drum", 100.0, 0.6, {"tall": 2.1}, 1.3], ["ice_cream_counter", 0.0, 0.62, {"tall": 2.1}, 1.1],
