@@ -1,7 +1,7 @@
 {
 	"title": "Roads and cobbles that belong to the ground",
-	"look": ["Walk from the pool out along a street, then a country lane: do the roads and circles run into each other?", "Do the cobbles look bedded in, with worn edges, or still stuck on top?"],
+	"look": ["Follow the street out from the pool, then the lane: do the roads and circles run into each other?", "Do the cobbles look bedded in, with worn edges, or still stuck on top?"],
 	"pr": 571, "card": "THE-309", "added": "2026-12-23", "order": 58,
-	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [0, 0],
+	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [14, 206],
 		"see": [{"at": "OC.c", "say": "See where the streets meet the pool."}, {"at": "OC.b2", "say": "Follow the street to the next square."}, {"at": "OC.f1", "say": "See the country lane come in."}]}
 }
