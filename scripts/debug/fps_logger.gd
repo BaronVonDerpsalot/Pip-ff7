@@ -151,9 +151,6 @@ func _detail() -> String:
 		var job: Variant = scene.get("_tuft_job")
 		if job is Dictionary and not (job as Dictionary).is_empty():
 			loading.append("cover_build")
-		var jam: Variant = scene.get("_jam_job")
-		if jam is Dictionary and not (jam as Dictionary).is_empty():
-			loading.append("jam_build")
 		var chunks: Variant = scene.get("_chunks")
 		if chunks is Dictionary:
 			for id: Variant in (chunks as Dictionary):
