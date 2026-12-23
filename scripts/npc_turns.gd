@@ -12,6 +12,7 @@ const LEAD_NEAR := 8.0     ## Pip this close or closer: flat out
 const LEAD_FAR := 17.0     ## this far ahead she stops and waits, still in the picture
 const LOST := 60.0         ## farther than this from Pip nobody sees: she is simply there
 const SEEN_FROM := 25.0    ## farther than this from Pip nobody needs to see her go
+const SHOUT_FROM := 35.0   ## Pip and Firefly shout after the post-runner from this near
 const STRIDE := 2.8        ## metres a second the walk clip covers at its own speed
 const AWAY := Vector2(1.0e5, 1.0e5)
 
@@ -113,6 +114,12 @@ func on_the_way(id: String) -> Vector2:
 		if r["to"] == id:
 			return r["at"]
 	return Vector2.INF
+
+
+## Whether somebody carrying the post is running off with `pip` near enough to shout after her.
+func after_letter(pip: Vector2) -> bool:
+	return _running.any(func(r: Dictionary) -> bool:
+		return String(r["to"]).begins_with("post_runner") and pip.distance_to(r["at"]) < SHOUT_FROM)
 
 
 ## One frame of running. False once she is there (or was put away with the scene).

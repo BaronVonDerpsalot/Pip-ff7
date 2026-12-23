@@ -1,12 +1,15 @@
 {
 	"title": "Pip and Firefly chat as they walk",
 	"look": [
-		"Just wander. Every half minute or so they should say something to each other over their heads, without stopping you.",
-		"Is it company, or is it chatter? Pip has no voice here yet, only Firefly.",
-		"Go somewhere new, such as Washing Lane: they should have something to say about it."
+		"New: there are 188 of these now, up from 44. They talk about what is beside them (benches, bins, lamps, grass, the goat), the light, what you have just done, and the friends at home.",
+		"Just wander for five minutes. Is it company, or is it too much? About one every half minute.",
+		"Chase the squirrel for the letter: they should both shout after her the whole way.",
+		"Try standing still, letting one off, climbing up to Hall Square, or going out after dark.",
+		"The wording is a first draft, all in lines/road_chat.txt. Say which ones to bin."
 	],
 	"card": "THE-242",
 	"added": "2026-12-22",
+	"rev": 2,
 	"order": 43,
 	"jump": {
 		"chapter": "wk_arrive",

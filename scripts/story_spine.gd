@@ -99,6 +99,36 @@ static func held_time() -> String:
 	return String(current().get("time", ""))
 
 
+## How far the day has got, 0 (morning) to 1 (golden), from the quests done in the chapters before the first one that holds
+## the clock (THE-289). Each main quest those chapters need is a big step and each other quest a small one. Golden comes
+## with one main quest still to do, so there is time to see it before the hold (dusk). Midday when nothing holds the
+## clock, or once that hold is over.
+static func day_progress() -> float:
+	var need := 0
+	var got := 0
+	var extra := 0
+	var extra_got := 0
+	var held := false
+	for c in chapters():
+		if c["time"] != "":
+			held = not is_done(c["id"])
+			break
+		var mains: Array = c["main"]
+		var n: int = mini(1, mains.size()) if c["finish"] == "any" else mains.size()
+		var k := mains.filter(func(q: String) -> bool: return QuestLog.is_done(q)).size()
+		need += n
+		got += n if is_done(c["id"]) else mini(k, n)   # a debug jump finishes chapters without their quests
+		extra += mains.size() - n
+		extra_got += maxi(k - n, 0)
+		for q: String in c["side"]:
+			extra += 1
+			extra_got += int(QuestLog.is_done(q))
+	if not held:
+		return DayClock.NOON
+	# all the small steps together stop just short of one big one
+	return clampf((got + 0.9 * extra_got / maxi(extra, 1)) / maxi(need - 1, 1), 0.0, 1.0)
+
+
 ## The current chapter's `link:` talk ("<conversation> [file]", why this chapter follows from the last) if Pip hasn't heard
 ## it yet, else "". `mark_linked()` notes that he has.
 static func pending_link() -> String:

@@ -1999,6 +1999,7 @@ func _chase(from: String, to: String) -> void:
 	var at: Vector2 = data.story_pos[from]
 	var nearest := 99.0
 	var farthest := 0.0
+	var shouts := {}
 	var i := 1
 	var t := 0.0
 	await get_tree().create_timer(0.5).timeout
@@ -2017,6 +2018,9 @@ func _chase(from: String, to: String) -> void:
 		if her != Vector2.INF and t > 2.0:
 			nearest = minf(nearest, her.distance_to(at))
 			farthest = maxf(farthest, her.distance_to(at))
+		if chasing() and _firefly.chat.talking():
+			shouts[_firefly.chat._label.text] = true
+	_check(from.begins_with("post_runner") == (shouts.size() > 2), "%s: they shout after her (%d shouts)" % [from, shouts.size()])
 	print("CHASE %s to %s: %.0f s, %.1f to %.1f m ahead" % [from, to, t, nearest, farthest])
 	_check(t < 180.0 and farthest < NpcTurns.LOST * 0.5 and nearest > 3.0, "%s stays in sight and ahead of Pip (%.1f to %.1f m)" % [from, nearest, farthest])
 	await get_tree().create_timer(0.5).timeout

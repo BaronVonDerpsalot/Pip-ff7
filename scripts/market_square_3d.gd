@@ -40,6 +40,11 @@ const DIRT_A := Color("c7a572")
 const DIRT_B := Color("a98655")
 
 const LIGHTS := {
+	# Morning and afternoon (THE-289): the story's day creeps from one to the next, a step a quest (scripts/day_clock.gd).
+	"morning": {"sun": Color("ffe6bd"), "energy": 1.45, "pos": Vector3(-12, 9.5, -6), "ambient": Color("b6b8dc"), "amb_e": 0.58,
+		"sky_top": Color("4a8ce0"), "sky_hor": Color("d2e2f0"), "fog": Color("d9e4ee"), "lamp": 0.0},
+	"afternoon": {"sun": Color("ffdca2"), "energy": 1.32, "pos": Vector3(12.5, 9, -6), "ambient": Color("a8a5ca"), "amb_e": 0.52,
+		"sky_top": Color("3f79d2"), "sky_hor": Color("dcd6c4"), "fog": Color("dfd8c8"), "lamp": 0.0},
 	"day": {"sun": Color("fff1d6"), "energy": 1.25, "pos": Vector3(9, 12, -7), "ambient": Color("aeb0cf"), "amb_e": 0.5,
 		"sky_top": Color("2f6fd6"), "sky_hor": Color("a9cdf0"), "fog": Color("c6dcf0"), "lamp": 0.0},
 	"golden": {"sun": Color("ffb35c"), "energy": 1.35, "pos": Vector3(14, 6.5, -5), "ambient": Color("9a8fbe"), "amb_e": 0.55,
@@ -81,6 +86,7 @@ var _pip_moving := false
 var _people: Array[Dictionary] = []
 var _cam_name := "painted"
 var _light_name := "day"
+var _look_now: Dictionary = LIGHTS["day"]  ## the values showing now (the day clock mixes two of LIGHTS)
 var _view := 0
 var _paint_rect: ColorRect
 var _paint_on := false
@@ -164,7 +170,17 @@ func _build_environment() -> void:
 
 func _apply_light(name_: String) -> void:
 	_light_name = name_
-	var l: Dictionary = LIGHTS[name_]
+	_put_light(_light_values(name_))
+	_update_label()
+
+
+## What a time of day looks like. The districts mix "day" from how far the story has got.
+func _light_values(name_: String) -> Dictionary:
+	return LIGHTS[name_]
+
+
+func _put_light(l: Dictionary) -> void:
+	_look_now = l
 	_sun.light_color = l["sun"]
 	_sun.light_energy = l["energy"]
 	_sun.look_at_from_position(l["pos"], Vector3.ZERO)
@@ -180,7 +196,6 @@ func _apply_light(name_: String) -> void:
 	for om in _lamp_lights:
 		om.light_energy = l["lamp"]
 		om.visible = l["lamp"] > 0.0
-	_update_label()
 
 
 func _apply_camera(name_: String) -> void:
@@ -562,7 +577,7 @@ func _lamp(pos: Vector3) -> void:
 	om.position = pos + Vector3(0, 2.7, 0)
 	om.omni_range = 8.0
 	om.light_color = Color("ffb868")
-	var lamp_now: float = LIGHTS[_light_name]["lamp"]  # a lamp built later (streaming) matches the light now
+	var lamp_now: float = _look_now["lamp"]  # a lamp built later (streaming) matches the light now
 	om.light_energy = lamp_now
 	om.visible = lamp_now > 0.0
 	Quality.tune_lamp(om)

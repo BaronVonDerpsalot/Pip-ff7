@@ -250,6 +250,7 @@ func _ready() -> void:
 	add_child(_ambience)
 	_ambience.setup(self)
 	_build_hud()
+	_day = StorySpine.day_progress()
 	_apply_light(_light_name)
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
@@ -2469,6 +2470,7 @@ func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit 
 	if ground.y - lift > DUG_IN + 0.3:
 		_tree(p, int(absf(p.x) + absf(p.y)), 6.0)   # half in a cliff: no house could stand here
 		return
+	_note_sight("house", p)
 	if kit:
 		_kit_house(p, yaw, width, lift)
 	else:
@@ -2624,6 +2626,7 @@ var _dressing_count := 0
 
 
 func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "", sq_id := "") -> void:
+	_note_sight("stall", p)
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y))
 	var pos := Vector3(p.x, 0, p.y)
@@ -3009,6 +3012,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 	var p := c + off
 	var pos := Vector3(p.x, 0, p.y)
 	var yaw := float(it.get("yaw", 0.0))
+	_note_sight(_sight_kind(it), p)
 	match String(it["t"]):
 		"fountain":
 			var n0 := get_child_count()
@@ -3526,6 +3530,85 @@ func free_to_chat() -> bool:
 			and not _in_zone(_carry, Vector2(_pip.position.x, _pip.position.z)) and not murk_fight.fighting and not _story.cinema.holds_pip()
 
 
+## What he and Firefly could remark on (RoadChat, `near:` in lines/road_chat.txt): every kind of thing the builder has
+## stood somewhere, by where it stands. The places never move, so what has been built once is remembered.
+const SIGHT_M := {"house": 9.0, "building": 9.0, "pond": 8.0, "fountain": 8.0, "awning_maze": 9.0}   # how near counts; SIGHT_NEAR for the rest
+const SIGHT_NEAR := 5.0
+const FARTED_S := 14.0     # how long a fart is news
+var _sights := {}          # kind -> Array[Vector2]
+var _farted_at := -INF     # _road_t when he last let one off
+var _road_t := 0.0
+var _stood := 0.0          # seconds he has stood still
+var _stood_at := Vector3.ZERO
+
+
+static func _sight_kind(it: Dictionary) -> String:
+	match String(it["t"]):
+		"prop":
+			return String(it["word"])
+		"creature":
+			var who := String(it.get("path", "")).get_slice("/", 0)
+			return "" if who == "tadpole" else who   # they are hiding
+		"kit":
+			return ""   # swirl-eyed: Mistle's quest, nothing to chat about
+		"piece":
+			return "cart" if String(it.get("path", "")).contains("cart") or String(it.get("path", "")).contains("barrow") else ""
+		"wisp", "glade", "shape", "marker":
+			return ""
+	return String(it["t"])
+
+
+func _note_sight(kind: String, p: Vector2) -> void:
+	if kind == "":
+		return
+	var all: Array = _sights.get_or_add(kind, [])
+	if not all.has(p):
+		all.append(p)
+
+
+## Everything a chat's `near:` can ask for that is true just now: kinds of thing beside him, and what he is up to.
+func things_near() -> Array[String]:
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	var out: Array[String] = []
+	for kind: String in _sights:
+		var m := float(SIGHT_M.get(kind, SIGHT_NEAR))
+		if (_sights[kind] as Array).any(func(q: Vector2) -> bool: return at.distance_to(q) < m):
+			out.append(kind)
+	for l: Variant in _lamp_lights:
+		if is_instance_valid(l) and (l as Node3D).global_position.distance_to(_pip.position) < 5.5:
+			out.append("lamp")
+			break
+	for lake: Dictionary in lakes:
+		if at.distance_to(lake["c"]) < float(lake["r"]) + 12.0:
+			out.append("lake")
+	if place_name() == "" and _ground_kind() == "grass":
+		out.append("grass")
+	if _pip.position.y > 6.0:
+		out.append("high")
+	if _stood > 4.0:
+		out.append("still")
+	if _road_t - _farted_at < FARTED_S:
+		out.append("farted")
+	return out
+
+
+## Whether the post-runner is running off along the road with Pip after her (RoadChat shouts).
+func chasing() -> bool:
+	if _map_hud == null or _map_hud.turns == null:
+		return false
+	return _map_hud.turns.after_letter(Vector2(_pip.position.x, _pip.position.z))
+
+
+func light_now() -> String:
+	return _light_name
+
+
+func _note_pip(delta: float) -> void:
+	_road_t += delta
+	_stood = _stood + delta if _pip.position.distance_to(_stood_at) < 0.02 else 0.0
+	_stood_at = _pip.position
+
+
 func someone_speaks() -> bool:
 	return _bark3d.visible
 
@@ -3895,6 +3978,40 @@ func _sync_story_light() -> void:
 var _held_light := ""
 
 
+## How far through the day the light has got (0 morning, 1 golden). It creeps after StorySpine.day_progress().
+var _day := DayClock.NOON
+const DAY_SECONDS := 60.0   ## a whole morning-to-golden at this pace, so a main quest's step takes about 20 s
+const DAY_JUMP := 0.5       ## further than this is a chapter jump, not a quest: go straight there
+
+
+func _light_values(name_: String) -> Dictionary:
+	return DayClock.look(LIGHTS, _day) if name_ == "day" else super._light_values(name_)
+
+
+## Pip's toon shader is unshaded and told where the sun is: by day he is lit from the side it is on, and in every other
+## light from where he always was.
+func _put_light(l: Dictionary) -> void:
+	super._put_light(l)
+	if _pip == null:
+		return
+	var from: Vector3 = l["pos"] if _light_name == "day" else LIGHTS["day"]["pos"]
+	for mi: MeshInstance3D in _pip.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.get_surface_override_material_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m != null and m.shader == PIP_TOON:
+				m.set_shader_parameter("light_dir", -from.normalized())
+
+
+## Moves the daylight on toward where the story has got to (THE-289). Only plain "day" creeps: a held chapter, a cutscene's
+## light, a game's stage or a debug pick is left alone, and the light catches up when it is over.
+func _creep_day(delta: float) -> void:
+	var want := StorySpine.day_progress()
+	if is_equal_approx(_day, want) or _light_name != "day" or _held_light != "" or _story.busy or place_game != null:
+		return
+	_day = want if absf(want - _day) > DAY_JUMP else move_toward(_day, want, delta / DAY_SECONDS)
+	_put_light(_light_values("day"))
+
+
 ## Pip lets one off (the `fart` action, or a cutscene's `fart` step): the clip plays, a green puff rolls out behind him,
 ## and any swirl-eyed villager within FART_RANGE wakes (Story3D.wake). Hypnotised villagers are the ones whose placement
 ## carries "swirl": true. Returns when he is free again. THE-203.
@@ -3902,6 +4019,7 @@ func let_fart() -> void:
 	if _fart_t > 0.0 or _pip == null:
 		return
 	_fart_t = FART_HOLD
+	_farted_at = _road_t
 	farts_let += 1
 	if _pip_anim != null and _pip_anim.has_animation("pip_fart"):
 		_pip_anim.get_animation("pip_fart").loop_mode = Animation.LOOP_NONE
@@ -3993,6 +4111,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("fart") and not debug_frozen and not _interior_open and not _int_busy \
 			and not _story.busy and _fart_t <= 0.0 and not _greeting:
 		let_fart()
+	_creep_day(delta)
 	_stream_timer += delta
 	if _stream_timer > 0.2:
 		_autosave_tick(_stream_timer)
@@ -4037,6 +4156,7 @@ func _process(delta: float) -> void:
 	stall_keepers.tick(_active_npcs, _routines, Vector2(_pip.position.x, _pip.position.z),
 			Vector2(_cam.global_position.x, _cam.global_position.z) if _cam != null else Vector2(INF, INF), delta)
 	_ambience.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
+	_note_pip(delta)
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
@@ -4077,7 +4197,7 @@ func _process(delta: float) -> void:
 		_cam.look_at(target, Vector3.UP)
 	_fit_speech()
 	_part_cover()
-	_sun.look_at_from_position(_pip.position + (LIGHTS[_light_name]["pos"] as Vector3), _pip.position, Vector3.UP)
+	_sun.look_at_from_position(_pip.position + (_look_now["pos"] as Vector3), _pip.position, Vector3.UP)
 
 
 ## Words over heads are sized for the camera's usual place. When a wall behind it brings it right in they would cover the
