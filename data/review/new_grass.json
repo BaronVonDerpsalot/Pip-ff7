@@ -1,6 +1,6 @@
 {
 	"title": "Thicker swaying grass",
 	"look": ["Run about on the open grass: does it read as a thick lawn, and does it sway?", "Watch for stutter or pop-in while running."],
-	"pr": 0, "card": "THE-227", "added": "2026-12-23", "order": 60,
+	"pr": 567, "card": "THE-227", "added": "2026-12-23", "order": 60,
 	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [-147, 243]}
 }
