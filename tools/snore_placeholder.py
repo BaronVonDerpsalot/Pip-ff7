@@ -1,6 +1,6 @@
-"""Makes assets/pip/snore.wav, Pip's placeholder snore (Later: Look and polish) until a real one is recorded or chosen.
+"""Makes assets/pip/snore.wav, a placeholder snore for the lullaby and nod-off games (Pip himself never sleeps: PipLeaf).
 
-One breath of a small creature snoring, as long as PipLive3D.SNORE_PERIOD (3.6 s): a rattling breath in (breath
+One breath of a small creature snoring, 3.6 s long: a rattling breath in (breath
 noise chopped by a soft-palate flutter around 30 Hz, over a low buzz), then a soft breath out with a little
 lip "pff" at its start, then quiet. The game plays it once per snore, starting with the breath in.
 Run from the repo root: python tools/snore_placeholder.py  (needs numpy).
@@ -11,7 +11,7 @@ import numpy as np
 
 RATE = 44100
 LENGTH = 3.6
-IN_END = 1.45  # the breath in rises until here (PipLive3D's snore shape peaks at 0.4 of the period)
+IN_END = 1.45  # the breath in rises until here
 OUT_END = 2.8
 rng = np.random.default_rng(11)
 

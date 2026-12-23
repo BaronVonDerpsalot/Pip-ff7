@@ -49,8 +49,12 @@ func test_no_save_is_the_willow() -> void:
 	var w := await _world()
 	check(w.kind == "willow" and w.asleep, "a first launch shows %s, asleep %s" % [w.kind, w.asleep])
 	check(w._pose.lie == 1.0 and w._pose.doze == 1.0, "Pip isn't lying asleep")
+	await seconds(0.3)
+	check(w._leaf._leaf.visible, "no leaf in the air over him")
+	check(w._pip.find_children("*", "PipFace", true, false).size() == 1 and not w._face.fidgets, "he fidgets lying down")
 	w.get_up()
 	await seconds(0.9)
+	check(not w._leaf._leaf.visible, "the leaf stays up without him")
 	check(w._pose.lie == 0.0 and w._pose.doze == 0.0, "he doesn't sit up when he is called")
 	w.free()
 

@@ -48,8 +48,8 @@ const FART_CLIP := "pip_fart"
 const FART_FPS := 12.0
 
 enum Lines { HULL, EDGES, BOTH }
-## Escalating idles (Pip.sit_after and on): standing, then sitting, lying back, and then either asleep and
-## snoring or sinking into the marsh.
+## Escalating idles (Pip.sit_after and on): standing, then sitting, lying back, and then either resting
+## his eyes under a leaf he keeps in the air (PipLeaf) or sinking into the marsh.
 enum Rest { STAND, SIT, LIE, SLEEP, SINK }
 
 ## Seconds each rest pose takes to settle into, and to get back up from all of them.
@@ -59,15 +59,8 @@ const SINK_TIME := 9.0
 const GET_UP_TIME := 0.35
 ## How far below the ground he stops sinking: his ears and the top of his head stay out.
 const SINK_STOP := 0.75
-## Seconds his eyes take to close once he's lying down, and each snore's length (tools/snore_placeholder.py
-## makes the sound this long). A snore breathes in over the first SNORE_IN of it and out by SNORE_OUT.
+## Seconds his eyes take to close once he's lying down.
 const DOZE_TIME := 2.5
-const SNORE_PERIOD := 3.6
-const SNORE_IN := 0.4
-const SNORE_OUT := 0.78
-
-## Each snore, as he starts breathing in (Pip plays the sound and floats a Z off his head).
-signal snored
 
 ## How Pip's lines are drawn: an inverted hull, a screen-space edge pass, or both.
 var lines := Lines.HULL:
@@ -100,8 +93,7 @@ var _rest_pose: PipRestPose
 var _talk_pose: PipTalkPose
 ## Which rest pose Pip wants him in; he eases into it (and back out of it) on his own.
 var rest := Rest.STAND
-var _head: BoneAttachment3D
-var _snore_at := 0.0
+var _leaf: PipLeaf
 
 
 func _ready() -> void:
@@ -140,9 +132,7 @@ func _ready() -> void:
 		face.own_blink = false
 		skeletons[0].add_child(face)
 		_blink_in = randf_range(BLINK_MIN, BLINK_MAX)
-		_head = BoneAttachment3D.new()
-		_head.bone_name = "head"
-		skeletons[0].add_child(_head)
+		_leaf = PipLeaf.give(skeletons[0], _rest_pose, face)
 
 	var quad := MeshInstance3D.new()
 	var mesh := QuadMesh.new()
@@ -231,8 +221,9 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 	# The moving loops are 8 drawings each, at 24 to the second in the clip; standing is one long breath, shown at its own pace.
 	_play(clip, floorf(_time) / (float(FPS["idle"]) if clip == "pip_idle" else CLIP_FPS))
 	if face:
-		face.strength = 1.0 - _rest_pose.doze
-		face.mood = &"puffed" if gait == "run" else &"neutral"
+		face.strength = 1.0
+		if not _leaf.on:
+			face.mood = &"puffed" if gait == "run" else &"neutral"
 	_boil(floorf(_time / BOIL_EVERY))
 	_tick_blink(delta, true)
 	_tick_life(delta, gait == "idle")
@@ -263,23 +254,11 @@ func _ease_rest(delta: float) -> void:
 		_hull_mat.set_shader_parameter("ground_cut", cut)
 
 
-## Asleep once he's lying down: his eyes close, then he snores, breathing in and out with each snore. Woken,
-## his eyes snap open as he gets up.
+## Once he's lying down his eyes close, and he starts on his leaf. Called, his eyes snap open as he gets up.
 func _ease_sleep(delta: float) -> void:
-	var asleep := rest == Rest.SLEEP and _rest_pose.lie >= 1.0
-	_rest_pose.doze = move_toward(_rest_pose.doze, 1.0 if asleep else 0.0, delta / (DOZE_TIME if asleep else GET_UP_TIME * 0.5))
-	if _rest_pose.doze < 1.0:
-		_snore_at = 0.0
-		_rest_pose.breath = 0.0
-		return
-	if _snore_at == 0.0:
-		snored.emit()
-	_snore_at += delta
-	if _snore_at >= SNORE_PERIOD:
-		_snore_at -= SNORE_PERIOD
-		snored.emit()
-	var p := _snore_at / SNORE_PERIOD
-	_rest_pose.breath = smoothstep(0.0, SNORE_IN, p) * (1.0 - smoothstep(SNORE_IN, SNORE_OUT, p))
+	var resting := rest == Rest.SLEEP and _rest_pose.lie >= 1.0
+	_rest_pose.doze = move_toward(_rest_pose.doze, 1.0 if resting else 0.0, delta / (DOZE_TIME if resting else GET_UP_TIME * 0.5))
+	_leaf.on = _rest_pose.doze >= 1.0
 
 
 ## Each lid bone's rotation with his eyes shut (PipLoops.lids), the upper ones taken `upper_more` times as far.
@@ -383,17 +362,6 @@ func _tick_blink(delta: float, allowed: bool) -> void:
 
 ## How much further than the idle blink the upper lids close in sleep (1 = as far as the blink).
 const SHUT_UPPER_MORE := 1.3
-
-
-## The top of his head in this viewport's pixels (his feet are at (160, 276)), wherever his pose has put it.
-func head_in_frame() -> Vector2:
-	if _head == null or _camera == null:
-		return Vector2(FRAME * 0.5, FRAME * 0.3)
-	return _camera.unproject_position(_head.global_position + Vector3.UP * HEAD_TOP)
-
-
-## How far above the head bone the top of his head is, in model units (from the model's height).
-const HEAD_TOP := 0.9
 
 
 ## True once he's started sitting, lying or sinking and hasn't fully got back up.

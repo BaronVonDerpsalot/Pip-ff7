@@ -13,6 +13,10 @@ how he moves or what a mood looks like, change numbers, not Blender.
 - Out loud but not in the box (bubbles): `PipFace.say_aloud(seconds, mood, wave)`. A look that passes: `flash(mood, seconds)`.
 - Something else moves his body (a minigame, a scene)? `face.fidgets = false`, or `PipFace.keep_still()` each frame.
 
+- `scripts/pip_leaf.gd` (`PipLeaf`): Pip never sleeps, he rests his eyes and blows on a leaf (DECISIONS, 2026-12-23). `give` one
+  to a Pip with a `PipRestPose` and a `PipFace`, and set `on`. `PipLive3D` does it for `Rest.SLEEP` (fights, and F2 on a painted
+  marsh screen); `TitleWorld` for the title.
+
 ## Look before you play it
 - `tools/pip_loops/sheet.tscn`: a contact sheet of any clip (`old` shows the ones in the .glb), or of his `faces`.
 - `tools/pip_loops/feet.tscn -- go`: how high each foot is through the loop. A planted foot reads 0.13 to 0.15, as when standing.

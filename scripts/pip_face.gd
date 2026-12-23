@@ -18,6 +18,7 @@ const MOODS := {
 	&"sad": {"corner": Vector3(0.015, 0.0, -0.06), "lip": 0.045, "brow": 0.03, "brow_turn": -24.0, "lid_up": 0.3, "nod": 9.0, "tilt": 3.0},
 	&"angry": {"corner": Vector3(-0.01, 0.0, -0.05), "lip": 0.035, "brow": -0.015, "brow_turn": 38.0, "lid_up": 0.3, "lid_low": 0.25, "nod": 7.0},
 	&"puffed": {"jaw": 8.0, "corner": Vector3(0.035, 0.0, 0.035), "lid_low": 0.25, "brow": 0.05},
+	&"blow": {"jaw": 5.0, "corner": Vector3(-0.085, 0.03, 0.0), "brow": 0.03},
 	&"cheeky": {"jaw": 2.0, "corner": Vector3(0.03, 0.0, 0.025), "smirk": 0.045, "quirk": 0.075, "lid_up": 0.24, "lid_low": 0.35, "tilt": 7.0},
 }
 ## How fast a mood comes over him (the share of the way a second, roughly).
