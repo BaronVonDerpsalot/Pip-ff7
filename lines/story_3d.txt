@@ -586,6 +586,13 @@ cutscene: visitors_arrive
 when: ch:wk_visitors
 needs: mistle
 
+# 2b. Meanwhile, the general (THE-295): as soon as Mistle has sent Pip to the Organ, wherever he is. Before the murk, never after.
+== trigger general_glimpse
+at: 0,0
+radius: 5000
+cutscene: general_glimpse
+when: ch:wk_murk + !flag:murk_arrived
+
 # 3. The murk pours over the wall (chapter wk_murk), and when the murk fight is won (the three are woken), the push.
 == trigger murk_arrives
 at: 0,190

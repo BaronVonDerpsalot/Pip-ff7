@@ -87,6 +87,7 @@ const DREAM_SEED := 245
 
 var night: NightPiano         # Pip's piano, while its scene is on
 var dream: BluebellGlade      # the glade Pip is dreaming of, while he is
+var lair: LowmereGlimpse      # the bottom of Lowmere, while the general is on (THE-295)
 var _dream_made := false      # brought in for the dream, not one the village has already
 
 
@@ -186,6 +187,8 @@ func run(verb: String, args: PackedStringArray) -> void:
 			await _piano_step(plain)
 		"dream":
 			_dream_step(plain)
+		"lair":
+			await _lair_step(plain)
 		"item":
 			for id in plain:
 				if GameState.item_count(id) == 0:
@@ -198,7 +201,15 @@ static func _num(args: PackedStringArray, i: int, fallback: float) -> float:
 
 
 func _point(text: String) -> Vector3:
-	return story.call("_point", text)
+	var p: Vector3 = story.call("_point", text)
+	if lair != null and lair.holds(p):
+		p.y = lair.position.y if not _cast.has(text) else p.y
+	return p
+
+
+## The ground a scene stands on: the district's, or the basin's own floor while a cutaway is down there.
+func _floor(x: float, z: float) -> float:
+	return lair.position.y if lair != null and lair.holds(Vector3(x, 0, z)) else float(host.call("_ground_y", x, z))
 
 
 ## Where someone brought in for the scene stands, or Vector3.INF.
@@ -233,6 +244,7 @@ func end() -> void:
 		_spot = null
 	_end_night()
 	_end_dream()
+	_end_lair()
 	_parting = false
 	for node: Node3D in _aside + _aside_shot:
 		if is_instance_valid(node):
@@ -395,7 +407,7 @@ func _aim(v: Dictionary) -> void:
 	var yaw: float = v["yaw"]
 	var pitch: float = v["pitch"]
 	var at: Vector3 = (v["focus"] as Vector3) + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(v["dist"])
-	at.y = maxf(at.y, float(host.call("_ground_y", at.x, at.z)) + 0.35)
+	at.y = maxf(at.y, _floor(at.x, at.z) + 0.35)
 	cam.position = at
 	cam.fov = v["fov"]
 	cam.look_at(v["focus"], Vector3.UP)
@@ -752,10 +764,12 @@ func _cast_step(args: PackedStringArray, opt: Dictionary) -> void:
 	if at == Vector3.INF:
 		return
 	var kc := _creature(args[1].get_slice(":", 0), args[1].get_slice(":", 1) if args[1].contains(":") else "", opt)
-	at.y = float(host.call("_ground_y", at.x, at.z)) + float(opt.get("y", "0"))
+	at.y = _floor(at.x, at.z) + float(opt.get("y", "0"))
 	kc.position = at
 	kc.rotation_degrees.y = _num(args, 3, 0.0)
 	_cast[args[0]] = kc
+	if lair != null:
+		lair.dress(kc)
 	if opt.has("fly"):
 		_hover.append(args[0])
 
@@ -1416,6 +1430,36 @@ func _end_dream() -> void:
 			dream.queue_free()
 	dream = null
 	_dream_made = false
+
+
+## lair on: Lowmere's basin, far outside the village, with its middle at 0,2600 (LowmereGlimpse); do it under a fade, before the
+## people in it are cast. lair shape <x,z from the middle> <yaw> [secs]: the smoke makes a little Pip there. lair burst: it is
+## trodden out. lair eyes <secs>: the dark behind opens its eyes. lair off. Pip and the village stay where they are.
+func _lair_step(args: PackedStringArray) -> void:
+	if args.is_empty() or args[0] == "off":
+		_end_lair()
+	elif args[0] == "on":
+		_end_lair()
+		lair = LowmereGlimpse.new()
+		host.add_child(lair)
+		lair.setup(host.get("_cam"), float(host.call("_ground_y", LowmereGlimpse.AT.x, LowmereGlimpse.AT.y)))
+	elif lair == null:
+		return
+	elif args[0] == "shape" and args.size() > 1:
+		var xz := args[1].split_floats(",")
+		await lair.show_shape(Vector2(xz[0], xz[1]), _num(args, 2, 0.0), _num(args, 3, 1.5))
+	elif args[0] == "burst":
+		lair.burst_shape()
+		_play("thump", -1.0)
+		_shake = maxf(_shake, 0.2)
+	elif args[0] == "eyes":
+		await lair.open_eyes(_num(args, 1, 3.0))
+
+
+func _end_lair() -> void:
+	if is_instance_valid(lair):
+		lair.free()   # at once, so the camera has the village's air back before the next picture
+	lair = null
 
 
 ## True while a scene moves Pip itself.
