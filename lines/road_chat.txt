@@ -63,6 +63,24 @@ Firefly: How long do you think they practise?
 Pip: Practise WHAT?
 Firefly: Oh no. They've got you too.
 
+== statue_turned
+called
+Pip: That statue was the other way round.
+Firefly: It's a statue. It's only got one way round.
+
+== statue_sat
+called
+Pip: He's SITTING! He was STANDING!
+Firefly: When?
+Pip: BEFORE!
+
+== statue_gone
+called
+Pip: He's GONE!
+Firefly: Who's gone?
+Pip: The STATUE!
+Firefly: Pip. You can't lose a statue. They're the one thing you can't lose.
+
 # --- Places -----------------------------------------------------------------------------------------------------------
 
 == at_market

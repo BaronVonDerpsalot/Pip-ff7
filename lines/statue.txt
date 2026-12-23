@@ -1,0 +1,78 @@
+# The statue in Hall Square who moves when Pip isn't looking (scripts/shy_statue.gd, docs/recipes/surprises.md). Same format as
+# lines/slice.txt. Placeholder wording, not canon. statue_0 to statue_3 are what there is to read at each step, statue_4 is lunch.
+
+== statue_0
+(A statue of a frog in a good hat, pointing at the future. There's a plaque.)
+(ALDERMAN STOOP. HE STOOD FOR US ALL.)
+Pip [happy]: He's very good at it.
+
+== statue_1
+(ALDERMAN STOOP. HE STOOD FOR US ALL.)
+(He's pointing at the past.)
+Pip [worried]: ...Was that his bottom before?
+
+== statue_2
+(ALDERMAN STOOP. HE STOOD FOR US ALL.)
+(He's sitting down.)
+Pip [angry]: He's SITTING DOWN.
+(His hat's over his eyes.)
+Pip [worried]: ...Hello?
+(Stone doesn't snore. This is just wind, going in and out.)
+
+== statue_3
+(ALDERMAN STOOP. HE STOOD FOR US ALL.)
+(There's nobody up there. There's a card. BACK IN FIVE MINUTES.)
+Pip [happy]: I'll wait.
+(It has been five minutes for some time. There's moss on the card.)
+
+== statue_4
+(ALDERMAN STOOP. HE STOOD FOR US ALL.)
+(He isn't moving. Neither is the sandwich.)
+Pip [angry]: I SAW YOU.
+(Nothing. He's a statue. Ask anyone.)
+Pip [angry]: You were CHEWING.
+(Nothing. It's cheese and cress.)
+Pip [neutral]: You've got some on your chin.
+(A long, stone pause.)
+Alderman Stoop: ...Which side?
+Pip [neutral]: That side.
+(He wipes his chin.)
+Alderman Stoop: Forty-one years. FORTY-ONE YEARS, and not one of them ever looked twice.
+Pip [worried]: Are you the Alderman?
+Alderman Stoop: I'm the statue of him. He was no bother. He sat down all the time.
+Pip [happy]: Doesn't your arm get tired?
+Alderman Stoop: Do you know, nobody has ever asked me that.
+(He looks at his arm for a bit.)
+Alderman Stoop: Yes.
+> I won't tell anyone -> statue_secret
+> I'm telling EVERYONE -> statue_tell
+
+== statue_secret
+Pip [happy]: I won't tell anyone.
+Alderman Stoop: You're a good lad. Here.
+(It's half a sandwich. It weighs about the same as Pip.)
+Pip [worried]: It's made of STONE.
+Alderman Stoop: Well, so am I.
+
+== statue_tell
+Pip [happy]: I'm telling EVERYONE!
+Alderman Stoop: Go on, then. "The statue had a sandwich."
+(Pip thinks about how that's going to go.)
+Pip [sad]: ...They'll say I'm peckish.
+Alderman Stoop: They will. Half?
+
+== statue_after_1
+Alderman Stoop: (without moving his mouth) Is anyone looking?
+Pip [happy]: Only me!
+Alderman Stoop: (without moving his mouth) Lovely. I'll have five minutes.
+
+== statue_after_2
+Alderman Stoop: (without moving his mouth) There's a pigeon on me, isn't there.
+Pip [neutral]: Yes.
+Alderman Stoop: (without moving his mouth) That's Maureen.
+
+== statue_after_3
+Pip [happy]: What do you do at night?
+Alderman Stoop: (without moving his mouth) I pop over and see the frog in the Organ Courtyard.
+Pip [happy]: The STONE one?
+Alderman Stoop: (without moving his mouth) He doesn't say much. I think he might just be a statue.

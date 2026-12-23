@@ -69,3 +69,4 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-23 [m35] Gave a dustbin a tenant. He complained about burglars. The burglar was Pip. By the end of the afternoon Pip had his own bin, with a sign on it, and a key to a lock that isn't there — THE-308
 - 2026-12-23 [m35] Asked for something cool, and gave the hero five goslings. When he farts they queue up and each do a smaller one. The smallest needs a moment — THE-308
 - 2026-12-23 [m35] One of the minigames could not be started, from any direction. A doorpost was standing next to its host and answering every question first. (Nobody had noticed, except possibly the beetle.) — THE-307, PR #562
+- 2026-12-23 [m35] Built a statue who only moves when nobody is looking. Spent some time establishing how high a stone frog lifts a sandwich — THE-308

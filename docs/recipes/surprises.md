@@ -11,9 +11,12 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 | A snail crosses town all game with a same-day parcel, a bit further on each chapter, and delivers it in the last | `scripts/parcel_snail.gd` | `lines/parcel_snail.txt` | `tools/parcel_probe/probe.tscn` |
 | The wells answer back, shouts and farts alike | `scripts/wishing_well.gd` | `lines/wells.txt` | `tools/well_probe/probe.tscn` |
 | Five goslings hatch, take Pip for their mum and copy everything he does | `scripts/goslings.gd`, `scripts/gosling_nest.gd` | `lines/goslings.txt` | `tools/gosling_probe/probe.tscn` |
+| A statue in Hall Square moves whenever he is out of sight, until he is caught at his lunch | `scripts/shy_statue.gd` | `lines/statue.txt`; `statue_*` in `lines/road_chat.txt` | `tools/statue_probe/probe.tscn` |
 
 ## Rules
 - Nothing stops her walking off, and nothing starts while a talk, race, carry or minigame has Pip (`free_to_chat` in `district_3d.gd`).
+- They work by being rare, so the town is nearly full. The user, 2026-12-23, on the first five: "Is the magic in how sparse they are?"
+  Prefer giving one that is there another turn, or letting two of them meet, to adding a ninth.
 - The first time comes soon; after that it is rare. Count the times in a flag, and let the joke move on each time.
 - Whoever takes a villager over sets `reacting` in their entry and takes it off again, whatever interrupts (`hello.md`).
 - To move someone with a routine, set `pos` in their `NpcRoutines.states` entry and call `_apply`: their walk carries on from there after.

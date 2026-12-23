@@ -76,7 +76,8 @@ const EXTRAS := {
 	"BG.c1": [["game_stall", 60.0, 0.6, {"wide": 2.9}, 1.7]],
 	"BG.f2": [["float_lantern", 60.0, 0.6, {"tall": 0.55}, 0.6], ["float_lantern", 90.0, 0.6, {"tall": 0.55}, 0.6],
 			["float_lantern", 120.0, 0.6, {"tall": 0.55}, 0.6]],
-	"CH.c": [["registration_desk", 70.0, 0.5, {"wide": 1.8}, 1.2], ["well", 250.0, 0.5, {"tall": 2.9}, 1.3]],
+	"CH.c": [["registration_desk", 70.0, 0.5, {"wide": 1.8}, 1.2], ["well", 250.0, 0.5, {"tall": 2.9}, 1.3],
+			["statue", 160.0, 0.45, {}, 1.1]],
 }
 ## Where the foot bath takes the pond's place.
 const FOOT_BATH := Vector2(36.78, 404.97)
