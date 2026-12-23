@@ -36,7 +36,7 @@
 		"tiptoe": {
 			"sneak": ["organ_steward_2"],
 			"walk": ["OC.b3"],
-			"pay": ["hazel_pellicott"]
+			"pay": ["pellicott_pond"]
 		},
 		"barrow_race": {"race": ["barrow_starter"]},
 		"owls_letter": {

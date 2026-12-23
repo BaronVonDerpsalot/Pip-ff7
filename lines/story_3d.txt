@@ -16,6 +16,7 @@
 #                    named character handing Pip a real quest, not for errands or chatter (docs/recipes/cinematics-3d.md)
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
 #                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles, -<n> spends them (the pickup and reward mechanic, quests.md)
+#   here: <check> [+ <check>]   only there while these pass; away: the other way round, gone while they pass (npc_turns.gd)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
 #
 # "== trigger <id>" a spot that plays a cutscene from lines/cutscenes.txt once per save when Pip walks into it. Keys:
@@ -184,13 +185,13 @@ cutscene: tiptoe_night
 when: flag:tiptoe_given + !flag:tiptoe_done
 
 == trigger tiptoe_morning
-at: -53,-218
+at: 90,319
 radius: 14
 cutscene: tiptoe_morning
 when: flag:tiptoe_paid + flag:tiptoe_night + !ch:wk_festival
 
 == trigger tiptoe_evening
-at: -53,-218
+at: 90,319
 radius: 14
 cutscene: tiptoe_evening
 when: flag:tiptoe_paid + flag:tiptoe_night + !flag:tiptoe_morning + ch:wk_festival
@@ -267,18 +268,28 @@ case: flag:treaty_asked | wk_twitch_treaty res://lines/wickwater.txt | treaty_tw
 talk: wk_twitch_hello res://lines/wickwater.txt
 
 # Tiptoe past the Organ (THE-202): she hands Pip a crate of pots (flag tiptoe_given), he carries it across the courtyard
-# (== carry pots, end of this file: slower, noisy if he runs or bumps), then she pays (tiptoe_paid).
+# (== carry pots, end of this file: slower, noisy if he runs or bumps), and she pays him there (pellicott_pond, below).
 == npc hazel_pellicott
 square: Committee Hall, Festival Kitchen
 name: Treasurer Pellicott
+away: flag:organ_sneaked + flag:tiptoe_night + !flag:tiptoe_morning
 scene: wk_pellicott_tiptoe | ask_pellicott
 case: flag:tiptoe_paid | wk_pellicott_tiptoe_after res://lines/wickwater.txt
-case: flag:tiptoe_given + flag:tiptoe_done | wk_pellicott_tiptoe_reward res://lines/wickwater.txt | tiptoe_paid
 case: flag:tiptoe_given | wk_pellicott_tiptoe_waiting res://lines/wickwater.txt
 case: flag:treaty_asked + !flag:treaty_pellicott | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott
 case: ch:wk_festival_prep + !flag:tiptoe_given | wk_pellicott_tiptoe res://lines/wickwater.txt | tiptoe_given
 case: flag:treaty_pellicott | wk_pellicott_after res://lines/wickwater.txt
 talk: wk_pellicott_hello res://lines/wickwater.txt
+
+# She goes ahead by the road while he creeps, and pays him where the pots end up (THE-318), so he hasn't the whole village to
+# walk back across. There from the end of the sneak until the morning after; back in her Kitchen then (`away:` above).
+== npc pellicott_pond
+square: Organ Courtyard, Belly Shallows
+name: Treasurer Pellicott
+here: flag:organ_sneaked + flag:tiptoe_night + !flag:tiptoe_morning
+case: flag:tiptoe_paid | wk_pellicott_tiptoe_after res://lines/wickwater.txt
+case: flag:tiptoe_done | wk_pellicott_tiptoe_reward res://lines/wickwater.txt | tiptoe_paid
+talk: wk_pellicott_pond_waiting res://lines/wickwater.txt
 then: wk_pellicott_tiptoe_reward | !flag:band_tuned | wk_pellicott_next_band res://lines/wickwater.txt
 then: wk_pellicott_tiptoe_reward | flag:band_tuned | wk_pellicott_next_festival res://lines/wickwater.txt
 on_set: tiptoe_paid | item:counted_scoop | pebbles:25
@@ -307,6 +318,13 @@ sets: bunting_asked
 then: wk_teeterlow_reward | !ch:wk_festival_prep | wk_teeterlow_next res://lines/wickwater.txt
 on_set: bunting_returned | item:teeterlows_spoon | pebbles:30
 lays: wk_teeterlow_reward | bunting bunting bunting bunting bunting bunting
+
+== trigger bunting_up
+at: 0,-222
+radius: 26
+cutscene: bunting_up
+when: flag:bunting_returned + !flag:bunting_up + !ch:wk_murk
+needs: mr_teeterlow
 
 == npc her_moistness_bulratha
 square: Reed Row, Bulratha's Lily House
@@ -729,7 +747,9 @@ fail: wk_tiptoe_fail res://lines/wickwater.txt
 square: Bandstand Green, Barrow Start
 name: The barrow marshal
 case: !ch:wk_festival_prep | wk_barrow_not_yet res://lines/wickwater.txt
-case: flag:barrow_raced | wk_barrow_after res://lines/wickwater.txt
+case: flag:barrow_first | wk_barrow_after res://lines/wickwater.txt
+case: flag:barrow_again | wk_barrow_go res://lines/wickwater.txt
+case: flag:barrow_raced | wk_barrow_again res://lines/wickwater.txt | barrow_again
 case: flag:barrow_race_on | wk_barrow_go res://lines/wickwater.txt
 talk: wk_barrow_start res://lines/wickwater.txt
 sets: barrow_race_on
@@ -744,9 +764,14 @@ finish: 205,-10,6
 route: 205,-10 184.6,-42.5 | 184.6,-42.5 204,-9 253.5,44 | 253.5,44 205,-10
 gates: The Shed | Race Bend | HOME
 win_first: wk_barrow_first res://lines/wickwater.txt
+first_sets: barrow_first
+again: barrow_again
+win_again: wk_barrow_win_again res://lines/wickwater.txt
+first_again: wk_barrow_first_again res://lines/wickwater.txt
 win: wk_barrow_win res://lines/wickwater.txt
 lose: wk_barrow_lose res://lines/wickwater.txt
 on_set: barrow_raced | pebbles:40
+on_set: barrow_first | item:winners_sash
 
 # THE-245: the light in the bluebells. One drifting light flies ahead from spot to spot (`here`, `runs_to`, as
 # the post-runner does) and goes down in the glade. The woman scene

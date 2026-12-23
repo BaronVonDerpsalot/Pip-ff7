@@ -50,6 +50,28 @@ func test_empty_chapter_and_default() -> void:
 	check(QuestNudge.firefly_line() == "Have a wander.", "default for firefly: '%s'" % QuestNudge.firefly_line())
 
 
+## A quest picked in the log comes first until it is done or let go, and the choice is in the save.
+func test_a_chosen_quest_is_followed() -> void:
+	GameState.reset()
+	QuestNudge.choose("prep_a")
+	check(QuestNudge.chosen() == "", "a quest that isn't under way can't be followed")
+	QuestLog.start("pair_a")
+	QuestLog.start("pair_b")
+	var story := String(QuestNudge.now()["quest"])
+	var other := "pair_b" if story == "pair_a" else "pair_a"
+	QuestNudge.choose(other)
+	check(QuestNudge.now()["quest"] == other, "the chosen quest isn't followed: '%s'" % QuestNudge.now()["quest"])
+	var saved := GameState.to_dict()
+	GameState.reset()
+	GameState.from_dict(saved)
+	check(QuestNudge.chosen() == other, "the choice didn't survive a save")
+	QuestNudge.choose(other)
+	check(QuestNudge.now()["quest"] == story, "choosing it again doesn't go back to the story")
+	QuestNudge.choose(other)
+	GameState.set_flag("b_go" if other == "pair_b" else "a_go")
+	check(QuestLog.is_done(other) and QuestNudge.chosen() == "", "a finished quest is still followed")
+
+
 func test_real_file_names_real_quests() -> void:
 	QuestLog.file = "res://lines/quests.txt"
 	QuestLog.reread()

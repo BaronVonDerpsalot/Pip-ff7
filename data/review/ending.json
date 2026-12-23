@@ -3,12 +3,13 @@
 	"look": [
 		"The village and the road are live 3D now, in the look of the village you walk about in. Watch the band and the crowd: everybody has several things they do by turns.",
 		"The lamps catch one by one as Pip and Firefly set off.",
+		"The credits have a photo for each side quest too: seven new ones.",
 		"Touch nothing on \"for Christine\": it moves on to the devlog by itself, then the title. Is about 18 seconds right?"
 	],
-	"pr": 522,
+	"pr": 587,
 	"card": "THE-254",
 	"added": "2026-12-22",
-	"rev": 2,
+	"rev": 3,
 	"order": 300,
 	"jump": {
 		"scene": "res://scenes/ending.tscn",

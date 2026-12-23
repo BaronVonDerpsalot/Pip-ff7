@@ -1526,7 +1526,7 @@ func _people_probe() -> void:
 		_check(where.has(id), "story npc %s is placed in a square" % id)
 		if not where.has(id):
 			continue
-		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "treaty_stone",
+		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "pellicott_pond", "treaty_stone",
 				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3",
 				"post_runner_1", "post_runner_2", "post_runner_3",
 				"organ_1", "organ_2", "organ_3",
@@ -1737,6 +1737,7 @@ func _people_probe() -> void:
 		_check(int(GameState.get_flag("bunting_found", 0)) == int(bsteps[i][2]), "bunting: counter is %d (is %d)" % [int(bsteps[i][2]), int(GameState.get_flag("bunting_found", 0))])
 		if i == 1:
 			_check(QuestLog.is_active("teeterlow_bunting"), "bunting: the quest started")
+			_check(_strings_down() > 0, "bunting: Hall Square is bare (%d strings down)" % _strings_down())
 		if i == 2 or i == 8:
 			_check(bspec[0].begins_with("wk_teeterlow_waiting") and not GameState.get_flag("bunting_returned"), "bunting: too early gets the waiting line, no reward")
 		if i == 7:
@@ -1747,6 +1748,8 @@ func _people_probe() -> void:
 			_check(QuestLog.is_step_done("teeterlow_bunting", "find") and not QuestLog.is_done("teeterlow_bunting"), "bunting: six found, not done until Teeterlow is told")
 		if i == 11:
 			_check(bspec[0].begins_with("wk_teeterlow_reward"), "bunting: all six plays the reward talk")
+			await _play_trigger(Vector2(0, -222))
+			_check(_strings_down() == 0, "bunting: Hall Square's bunting is up")
 	_check(QuestLog.is_done("teeterlow_bunting"), "bunting: every step done, the quest is done")
 	_check(GameState.item_count("teeterlows_spoon") == 1 and GameState.pebbles == bpebbles0 + 30, "bunting: the reward arrived once")
 	var bsaved := GameState.to_dict()
@@ -1918,13 +1921,14 @@ func _people_probe() -> void:
 	carry_tick(0.1, false, false, false)
 	_check(_crate == null and _active_carry().is_empty() and is_equal_approx(_carry_speed, 1.0), "tiptoe: the crate is put down and his pace comes back")
 	_check(QuestLog.is_step_done("tiptoe", "walk") and not QuestLog.is_done("tiptoe"), "tiptoe: the walk step is done, not the quest")
-	_check(await _go_to_npc("hazel_pellicott", where.get("hazel_pellicott", "")), "tiptoe: back to Pellicott")
-	_check(Story3D.pick_talk(_story.npc_def("hazel_pellicott"))[0].begins_with("wk_pellicott_tiptoe_reward"), "tiptoe: she pays")
+	_check(await _go_to_npc("pellicott_pond", where.get("pellicott_pond", "")), "tiptoe: Pellicott is there to meet him")
+	_check(not NpcTurns.is_here(_story.npc_def("hazel_pellicott")), "tiptoe: and not in her Kitchen")
+	_check(Story3D.pick_talk(_story.npc_def("pellicott_pond"))[0].begins_with("wk_pellicott_tiptoe_reward"), "tiptoe: she pays")
 	_check(_sync_and_light() == "night", "tiptoe: it is still night when she pays (%s)" % _light_name)
-	_check(await _talk_through("hazel_pellicott"), "tiptoe: the payment plays")
-	await _play_trigger(TIPTOE_AT)
+	_check(await _talk_through("pellicott_pond"), "tiptoe: the payment plays")
+	await _play_trigger(POTS_AT)
 	_check(GameState.get_flag("tiptoe_morning") == true and _sync_and_light() == "day", "tiptoe: then it is morning (%s)" % _light_name)
-	_check(await _go_to_npc("hazel_pellicott", where.get("hazel_pellicott", "")), "tiptoe: and she is still there")
+	_check(await _go_to_npc("hazel_pellicott", where.get("hazel_pellicott", "")), "tiptoe: and she is back in her Kitchen")
 	_check(QuestLog.is_done("tiptoe") and GameState.item_count("counted_scoop") == 1 and GameState.pebbles == tip_peb0 + 25, "tiptoe: the quest is done, scoop and pebbles arrived once")
 	_check(await _talk_through("hazel_pellicott") and GameState.item_count("counted_scoop") == 1, "tiptoe: a second talk pays nothing more")
 	var tsv := GameState.to_dict()
@@ -1979,6 +1983,27 @@ func _people_probe() -> void:
 	_check(GameState.pebbles == race_peb0 + 40 and QuestLog.is_done("barrow_race"), "race: forty pebbles, quest done")
 	race_tick(1.0, Vector2(205, -10))
 	_check(GameState.pebbles == race_peb0 + 40, "race: finishing counts once")
+	# coming first is an extra: the marshal keeps offering another go until he does, for the sash and no more pebbles
+	GameState.clear_flag("barrow_first")
+	GameState.remove_item("winners_sash", 1)
+	for first: bool in [false, true]:
+		_check(Story3D.pick_talk(_story.npc_def("barrow_starter"))[0].begins_with("wk_barrow_again"), "race: the marshal offers another go")
+		_check(await _go_to_npc("barrow_starter", where.get("barrow_starter", "")) and await _talk_through("barrow_starter"), "race: he takes it")
+		race_tick(0.1, Vector2(205, -10))
+		_check(_race_show != null, "race: and it is on again")
+		for at: Vector2 in [Vector2(183, -48), Vector2(256, 47)]:
+			race_tick(0.1, at)
+		for r: Dictionary in _race_show.get("_rivals"):
+			r["s"] = 0.0 if first else 1.0e4
+		_race_show.pip_s = 500.0
+		race_tick(0.0, Vector2(205, -10))
+		rt = 0.0
+		while _story.busy and rt < 30.0:
+			await _story_click()
+			rt += 0.25
+		_check((GameState.get_flag("barrow_first") == true) == first and GameState.item_count("winners_sash") == (1 if first else 0),
+				"race: %s" % ("home first, and the sash is his" if first else "not first, and no sash"))
+	_check(GameState.pebbles == race_peb0 + 40, "race: another go pays no more pebbles")
 	_check(Story3D.pick_talk(_story.npc_def("barrow_starter"))[0].begins_with("wk_barrow_after"), "race: the marshal's after line")
 	# 3h. The three cinematics: festival lights, the visitors arriving, the murk push. Each plays once, sets what it should
 	GameState.reset()
@@ -2131,8 +2156,8 @@ func _chain_probe() -> void:
 	await _tiptoe_sneak()
 	_pip.position = Vector3(92, _ground_y(92, 321), 321)
 	carry_tick(0.1, false, false, false)
-	await _chain_talk("hazel_pellicott", where, "wk_pellicott_tiptoe_reward", "wk_pellicott_next_band")
-	await _play_trigger(TIPTOE_AT)
+	await _chain_talk("pellicott_pond", where, "wk_pellicott_tiptoe_reward", "wk_pellicott_next_band")
+	await _play_trigger(POTS_AT)
 	_check(_sync_and_light() == "day", "the night of the pots is over (%s)" % _light_name)
 	_check(await _far_road_talk() == "shut", "the far road is still shut before the festival")
 	# the tuning is last, at the Bandstand: Pip already stands where the festival starts
@@ -2423,7 +2448,13 @@ func _play_until(at: Vector2, flag: String) -> void:
 			await get_tree().create_timer(0.25).timeout   # the district looks for the next scene five times a second
 
 
+## The strings of bunting that are waiting for Mr Teeterlow's (HallBunting).
+func _strings_down() -> int:
+	return get_tree().get_nodes_in_group(&"strings").filter(func(n: Node) -> bool: return not (n as Node3D).visible).size()
+
+
 const TIPTOE_AT := Vector2(-53, -218)   # by Pellicott
+const POTS_AT := Vector2(90, 319)   # where she pays him
 
 
 ## The pots are handed over: it gets dark.
