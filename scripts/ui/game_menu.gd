@@ -92,6 +92,8 @@ func _ready() -> void:
 func _on_pad_changed(device: int, connected: bool) -> void:
 	if connected:
 		CartridgeTilt.apply(device)
+	elif CartridgeTilt.handles_loss(device):
+		return  # the game that uses the board has its own card for this
 	if connected or not Input.get_connected_joypads().is_empty() or not ButtonHints.using_pad():
 		return
 	ButtonHints.forget()
