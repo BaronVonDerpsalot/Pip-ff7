@@ -3210,9 +3210,14 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			_rec.setup(self, p, seed_)
 		"bin":
 			# a rubbish bin Pip can search once with Talk (BinSearch; the id comes from where it stands)
-			_piece(FW + "furniture/trashcan.glb", pos, yaw, 0.0, 1.0, Color.WHITE, 0.03)
+			var can := _piece(FW + "furniture/trashcan.glb", pos, yaw, 0.0, 1.0, Color(0.5, 0.56, 0.58), 0.03)
+			can.scale = Vector3(1.4, 1.0, 1.4)   # room for somebody (BinDweller)
 			_blockers.append({"c": p, "r": 0.6})
-			_story_spot(BinSearch.PREFIX + "%d_%d" % [roundi(p.x * 2.0), roundi(p.y * 2.0)], it, p, c)
+			var bin_id := BinSearch.PREFIX + "%d_%d" % [roundi(p.x * 2.0), roundi(p.y * 2.0)]
+			_story_spot(bin_id, it, p, c)
+			_chunk_npc_list[-1]["bin"] = can   # for whoever lives in it (BinDweller)
+			if BinDweller.is_home(bin_id):
+				BinDweller.put_sign.call_deferred(can, Vector3(c.x - p.x, 0.0, c.y - p.y).normalized())
 	if it.has("story"):
 		_story_spot(String(it["story"]), it, p, c)
 	_dressing_count += 1
@@ -4944,6 +4949,14 @@ func npc_position(id: String) -> Vector3:
 	if id == "footprint" and is_instance_valid(_rec):   # the one Pip has just made in Monarch's Rec, for the camera
 		return _rec.footprint()
 	return Vector3.INF
+
+
+## A placed story NPC's entry among the people of the squares that are built, {} for none.
+func npc_entry(id: String) -> Dictionary:
+	for n: Dictionary in _active_npcs:
+		if n.get("story", "") == id:
+			return n
+	return {}
 
 
 ## Where Pip stands to talk to a story NPC (in front of their stall); falls back to beside the NPC. Vector3.INF if not placed.

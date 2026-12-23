@@ -1,0 +1,24 @@
+{
+	"title": "Somebody already lives in the bins",
+	"look": [
+		"Search the bins in the Market Square and the squares next to it. The third one you open says something.",
+		"Keep going: he comes back every few bins, six times in all, and the last one ends with a present.",
+		"Then talk to your present. Is it funny, and does he turn up too often or not often enough?"
+	],
+	"pr": 0,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 2,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"bins_searched": 2
+		},
+		"at": [
+			9.5,
+			15.5
+		]
+	}
+}

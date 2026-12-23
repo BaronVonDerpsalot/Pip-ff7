@@ -7,6 +7,7 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 | Surprise | Code | Words | Probe |
 |---|---|---|---|
 | The market clock strikes: the whole square dances behind Pip, then denies it | `scripts/clock_strikes.gd` | `DENIALS` there; `clock_jig_*` in `lines/road_chat.txt` | `tools/clock_probe/probe.tscn` |
+| Somebody already lives in the bins ("Occupied."), and in the end so does Pip | `scripts/bin_dweller.gd` | `lines/dustin.txt` | `tools/dustin_probe/probe.tscn` |
 
 ## Rules
 - Nothing stops her walking off, and nothing starts while a talk, race, carry or minigame has Pip (`free_to_chat` in `district_3d.gd`).
