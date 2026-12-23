@@ -17,7 +17,7 @@ const POSES := {
 			["forearm.R", "z", 92.0], ["spine", "x", -9.0], ["head", "x", -4.0]]},
 	&"pondering": {"face": &"neutral", "bones": [["upper_arm.R", "x", -42.0], ["forearm.R", "x", -88.0], ["forearm.R", "y", 30.0],
 			["head", "z", 13.0], ["head", "x", -7.0], ["spine", "z", -4.0]]},
-	&"over_the_shoulder": {"face": &"cheeky", "turn": 122.0, "look": -72.0, "bones": [["upper_arm.L", "z", 26.0],
+	&"over_the_shoulder": {"face": &"cheeky", "turn": 122.0, "look": -88.0, "bones": [["upper_arm.L", "z", 26.0],
 			["upper_arm.R", "z", -26.0], ["spine", "y", -18.0]]},
 	&"leap": {"face": &"surprised", "up": 1.1, "bones": [["upper_arm.L", "z", 84.0], ["upper_arm.R", "z", -84.0],
 			["thigh.L", "z", 36.0], ["thigh.R", "z", -36.0], ["shin.L", "x", 20.0], ["shin.R", "x", 20.0]]},
@@ -179,7 +179,7 @@ func tick(camera: Vector3, delta: float) -> void:
 		var ahead := _body.global_basis.z
 		var want := atan2(to.x, to.z) + (0.0 if _hands_full else deg_to_rad(float(now.get("turn", 0.0))))
 		_body.rotation.y += wrapf(want - atan2(ahead.x, ahead.z), -PI, PI) * (1.0 - exp(-TURN * delta))
-	var tip := clampf(rad_to_deg(atan2(to.y, maxf(flat, 0.2))) * 0.6, -LOOK_UP, LOOK_UP)
+	var tip := 0.0 if now.has("turn") else clampf(rad_to_deg(atan2(to.y, maxf(flat, 0.2))) * 0.6, -LOOK_UP, LOOK_UP)
 	_nod = lerpf(_nod, tip, 1.0 - exp(-TURN * delta))
 	for name_: StringName in POSES:
 		_amount[name_] = move_toward(float(_amount.get(name_, 0.0)), 1.0 if name_ == pose and not _hands_full else 0.0, EASE * delta)

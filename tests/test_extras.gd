@@ -138,6 +138,32 @@ func test_pip_poses_and_is_put_back() -> void:
 	pip.queue_free()
 
 
+## In the 3D marsh the scene is still the painted screen, so photo mode has to find the 3D Pip and land beside it.
+func test_photo_mode_in_the_3d_marsh() -> void:
+	var before := ViewPrefs.marsh_3d()
+	ViewPrefs.set_marsh_3d(true, false)
+	var old := get_tree().current_scene
+	var screen := (load("res://scenes/screens/m1_arrival_morning_01.tscn") as PackedScene).instantiate() as Screen
+	get_tree().root.add_child(screen)
+	get_tree().current_scene = screen
+	await frames(4)
+	for box in get_tree().get_nodes_in_group(&"dialogue_box"):
+		box.free()
+	var mode := PhotoMode.open(get_tree())
+	await frames(3)
+	check(mode._cam != null and mode._pose != null, "the camera doesn't move, or Pip doesn't pose")
+	check(mode._ground(mode._target.x, mode._target.z) > -100.0, "it doesn't know where the ground is")
+	check(mode._tags().has("marsh"), "it doesn't know it's the marsh")
+	mode.close()
+	await frames(3)
+	check(not get_tree().paused and get_viewport().get_camera_3d() == (screen.get_node("MarshView3D") as MarshView3D).camera,
+			"the marsh didn't get its camera back")
+	get_tree().current_scene = old
+	screen.queue_free()
+	ViewPrefs.set_marsh_3d(before, false)
+	await frames(2)
+
+
 func test_watcher_counts_and_the_save_keeps_it() -> void:
 	var before := GameState.to_dict()
 	GameState.reset()
@@ -195,8 +221,6 @@ func test_menu_pages_and_photo_mode() -> void:
 	var mode := PhotoMode.current
 	check(mode != null and get_tree().paused, "photo mode didn't open")
 	if mode != null:
-		if ViewPrefs.marsh_3d():
-			check(mode._cam != null and mode._pose != null, "in the 3D marsh the camera doesn't move, or Pip doesn't pose")
 		check(not (await mode.take()).is_empty(), "no photo taken")
 		var album := AlbumPanel.open(get_tree())
 		await frames(3)
