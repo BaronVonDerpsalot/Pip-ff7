@@ -1,0 +1,30 @@
+{
+	"title": "A sash for winning the barrow race",
+	"look": [
+		"Race and don't come first: the marshal offers another go, for the sash.",
+		"Race and come first: they hand over their own sash. Is first place hard enough, and not too hard?"
+	],
+	"pr": 587,
+	"card": "THE-318",
+	"added": "2026-12-23",
+	"order": 56,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"barrow_race_on": true,
+			"barrow_raced": true
+		},
+		"at": [
+			205,
+			-8
+		],
+		"see": [
+			{
+				"at": "barrow_starter",
+				"say": "Ask the barrow marshal for another go."
+			}
+		]
+	}
+}

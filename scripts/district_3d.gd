@@ -124,13 +124,13 @@ const HOST_CAM_TURN := PI * 0.6
 const HOST_CAM_BACK := 6.0
 const HOST_CAM_UP := 0.75
 var _host_mid := Vector3.INF   # between Pip and the host who is talking to him
-var _spot_label: Label
+var _spot_label: WorldPrompt
 var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
 ## Each district's own track (scripts/district_music.gd).
 var district_music := DistrictMusic.new()
 var pip_sounds := PipSounds.new()
-var _hint_label: Label
+var _hint_label: WorldPrompt
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
 var _interior_open := false
@@ -815,13 +815,13 @@ func _tuft_stream() -> void:
 		_tuft_pending.remove_at(best)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector2i(nx))
-		_tuft_job = {"o": nx, "rng": rng, "groups": {}, "i": 0, "pieces": [], "phase": 0}
+		_tuft_job = {"o": nx, "rng": rng, "groups": {}, "i": 0, "pieces": [], "cells": [], "phase": 0}
 	var job := _tuft_job
 	var o: Vector2 = job["o"]
 	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
 	if job["phase"] == 0:
 		while job["i"] < TUFT_PER_TILE and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
-			for k in 40:
+			for k in 10:
 				if job["i"] >= TUFT_PER_TILE:
 					break
 				job["i"] += 1
@@ -830,10 +830,16 @@ func _tuft_stream() -> void:
 			job["pieces"] = (job["groups"] as Dictionary).keys()
 			job["phase"] = 1
 	elif job["phase"] == 1:
-		while not (job["pieces"] as Array).is_empty() and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
-			var piece: String = (job["pieces"] as Array).pop_back()
-			_add_mm_cells(_tuft_holder, o, _nature_mesh(piece), job["groups"][piece], job["rng"])
-		if (job["pieces"] as Array).is_empty():
+		# one cell of one piece at a time: a whole piece could take four times the budget
+		var cells: Array = job["cells"]
+		while not (cells.is_empty() and (job["pieces"] as Array).is_empty()) and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
+			if cells.is_empty():
+				var piece: String = (job["pieces"] as Array).pop_back()
+				cells.append_array(_mm_cells(o, _nature_mesh(piece), job["groups"][piece]))
+			else:
+				var c: Array = cells.pop_front()
+				_add_mm(_tuft_holder, c[0], c[1], c[2], job["rng"], Terrain.TILE / float(TUFT_CELLS) * 0.5)
+		if cells.is_empty() and (job["pieces"] as Array).is_empty():
 			job["phase"] = 2
 	else:
 		_add_blobs(_tuft_holder, o)
@@ -1050,7 +1056,8 @@ func _put(groups: Dictionary, piece: String, pt: Vector3, sc: float) -> void:
 const TUFT_CELLS := 3
 
 
-func _add_mm_cells(parent: Node3D, o: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator) -> void:
+## One piece's plants on the tile at `o`, sorted into its cells: [centre, mesh, entries] for each.
+func _mm_cells(o: Vector2, mesh: Mesh, entries: Array) -> Array:
 	var cell := Terrain.TILE / float(TUFT_CELLS)
 	var buckets := {}
 	for e: Array in entries:
@@ -1059,9 +1066,10 @@ func _add_mm_cells(parent: Node3D, o: Vector2, mesh: Mesh, entries: Array, rng: 
 		if not buckets.has(ci):
 			buckets[ci] = []
 		(buckets[ci] as Array).append(e)
+	var out: Array = []
 	for ci: Vector2i in buckets:
-		var c := o + (Vector2(ci) + Vector2(0.5, 0.5)) * cell
-		_add_mm(parent, c, mesh, buckets[ci], rng, cell * 0.5)
+		out.append([o + (Vector2(ci) + Vector2(0.5, 0.5)) * cell, mesh, buckets[ci]])
+	return out
 
 
 ## One MultiMesh of one kit piece at the given [position, scale] entries, hung off `centre` so the visibility range
@@ -1112,6 +1120,7 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 
 
 var _turf_noise: Array[NoiseTexture2D] = []
+var turfs: Array[WeakRef] = []   ## the land and the roads' edges, which come and go with their streets: GrassStir presses them down
 
 
 ## Gives a grass material its thick turf (m3d_toon.gdshader). The two noise pictures are shared and made once.
@@ -1130,6 +1139,7 @@ func _turfed(m: ShaderMaterial) -> ShaderMaterial:
 	m.set_shader_parameter("turf", true)
 	m.set_shader_parameter("turf_shape", _turf_noise[0])
 	m.set_shader_parameter("turf_detail", _turf_noise[1])
+	turfs.append(weakref(m))
 	m.set_shader_parameter("turf_layers", 6 if Quality.current() == Quality.Tier.LOW else 12)
 	return m
 
@@ -1323,20 +1333,13 @@ func _build_hud() -> void:
 	_int_fade.color = Color(0, 0, 0, 0)
 	_int_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_int_layer.add_child(_int_fade)
-	_hint_label = Label.new()
-	_spot_label = Label.new()
-	for prompt: Label in [_hint_label, _spot_label]:   # the same place and lettering; only one has words at a time
-		prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint_label = WorldPrompt.new()
+	_spot_label = WorldPrompt.new()
+	for prompt: WorldPrompt in [_hint_label, _spot_label]:   # the same place and lettering; only one has words at a time
+		prompt.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		prompt.offset_top = -200.0
 		prompt.offset_bottom = -140.0
-		prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		prompt.add_theme_font_size_override("font_size", 34)
-		prompt.add_theme_color_override("font_color", Color("fff1b0"))
-		prompt.add_theme_color_override("font_outline_color", Color("2a1a10"))
-		prompt.add_theme_constant_override("outline_size", 10)
 		layer.add_child(prompt)
-		_prompt(prompt, "")
 
 
 func _update_label() -> void:
@@ -1478,6 +1481,18 @@ func _feed_preload() -> bool:
 
 
 var _stream_last := Vector2(INF, INF)
+var _def_discs := PackedVector3Array()
+
+
+## A circle (x, z, radius) that holds the whole of a chunk's open ground, as `_def_dist` measures it.
+func _def_disc(def: Dictionary) -> Vector3:
+	if def["kind"] == "street":
+		var a: Vector2 = def["a"]
+		var b: Vector2 = def["b"]
+		var mid := (a + b) * 0.5
+		return Vector3(mid.x, mid.y, a.distance_to(b) * 0.5 + street_half + 0.1)
+	var c: Vector2 = def["c"]
+	return Vector3(c.x, c.y, float(def["half"]) * 1.5 if def["kind"] == "meadow" else float(def["r"]) + 2.6)
 
 
 func _update_stream(force := false) -> void:
@@ -1485,21 +1500,32 @@ func _update_stream(force := false) -> void:
 		return
 	var pp := Vector2(_pip.position.x, _pip.position.z) if stream_at == Vector2.INF else stream_at
 	# Load and unload only change when Pip has moved: standing still, or between steps, this did 2 ms of work for nothing (21 Dec)
-	if not force and _queue.is_empty() and pp.distance_to(_stream_last) < 2.0:
+	if not force and pp.distance_to(_stream_last) < 2.0:
+		if not _building and not _queue.is_empty():
+			_build_next.call_deferred()
 		return
 	_stream_last = pp
-	for def in _defs():
+	for id: String in _chunks.keys():
+		var ch: Dictionary = _chunks[id]
+		if ch["state"] == "ready" and _def_dist(ch["def"], pp) > stream_radius(ch["def"]) * unload_dist / load_dist:
+			_unload(id)
+	var defs := _defs()
+	if _def_discs.size() != defs.size():
+		_def_discs.clear()
+		for def in defs:
+			_def_discs.append(_def_disc(def))
+	# most of the 900 chunks are nowhere near: one look at a packed circle rules them out (this whole look took 2.5 ms)
+	var most := load_dist * Quality.stream_mul()
+	for i in _def_discs.size():
+		var disc := _def_discs[i]
+		if pp.distance_to(Vector2(disc.x, disc.y)) - disc.z > most:
+			continue
+		var def := defs[i]
 		var id: String = def["id"]
-		var d := _def_dist(def, pp)
-		var ch: Dictionary = _chunks.get(id, {})
-		var st: String = ch.get("state", "none")
-		var load_r := stream_radius(def)
-		if st == "none" and d < load_r:
+		if not _chunks.has(id) and _def_dist(def, pp) < stream_radius(def):
 			_chunks[id] = {"def": def, "state": "queued", "node": null, "blockers": [], "npcs": [], "markers": [], "spots": [], "stats": {}}
 			# nearest first
 			_queue.append(id)
-		elif (st == "ready") and d > load_r * unload_dist / load_dist:
-			_unload(id)
 	if _queue.size() > 1:
 		var dist := {}
 		for qid: String in _queue:
@@ -1549,6 +1575,37 @@ func _refresh_active() -> void:
 			_active_npcs.append_array(ch["npcs"])
 			_active_markers.append_array(ch["markers"])
 			_active_spots.append_array(ch["spots"])
+
+
+## Loads the creatures and props only this square has (its placements) on threads before it is built. Left to `_place`, each was
+## read from the disk in the middle of a frame as Pip walked up (THE-314).
+func _fetch_models(def: Dictionary) -> void:
+	if OS.has_feature("web"):
+		return
+	var want: Array[String] = []
+	for it: Dictionary in (def.get("sq", {}) as Dictionary).get("place", []):
+		var files: Array[String] = []
+		if String(it["t"]) in ["creature", "piece"]:
+			files.append(_place_path(it))
+		if String(it["t"]) == "creature" and it.has("skin"):
+			files.append(C + String(it["skin"]))
+		for file in files:
+			if not _held.has(file) and not want.has(file) and ResourceLoader.exists(file):
+				want.append(file)
+	var asked: Array[String] = []
+	while not want.is_empty() or not asked.is_empty():
+		while not want.is_empty() and asked.size() < loads_at_once():
+			var file: String = want.pop_back()
+			if ResourceLoader.load_threaded_request(file) == OK:
+				asked.append(file)
+		for file: String in asked.duplicate():
+			if ResourceLoader.load_threaded_get_status(file) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				asked.erase(file)
+				_held[file] = ResourceLoader.load_threaded_get(file)
+		if not want.is_empty() or not asked.is_empty():
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 
 
 func _build_next() -> void:
@@ -1607,6 +1664,10 @@ func _build_next() -> void:
 			if not is_inside_tree():
 				return  # the scene was left meanwhile
 	var id: String = _queue.pop_front()
+	if _chunks.has(id):
+		await _fetch_models(_chunks[id]["def"])
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 	if not _chunks.has(id):
 		_building = false
 		return
@@ -1852,7 +1913,9 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 					var bp := c + Vector2(cos(a2), sin(a2)) * (r + 1.9)
 					steps.append(func() -> void: _banner(bp, rad_to_deg(-a2) + 90.0))
 			if not sloped and sq.get("bunting", true):
-				steps.append(func() -> void: _bunting_ring(lamp_pts))
+				steps.append(func() -> void:
+					_bunting_ring(lamp_pts, true, HallBunting.is_his(id))
+					HallBunting.watch(self, id))
 			if not sloped and _fairy != null:
 				steps.append(func() -> void: _fairy.add_string(self, lamp_pts, FAIRY_HEIGHT, true, _ground_y))
 		_square_theme(steps, def, dirs, rng)
@@ -1866,7 +1929,7 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			return steps
 		var lane: bool = st.get("lane", false)
 		if maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX or not sloped:
-			steps.append(func() -> void: _street_ground(a, b, float(st["ya"]), float(st["yb"])))
+			steps.append_array(_street_ground(a, b, float(st["ya"]), float(st["yb"])))
 		var len_ := a.distance_to(b)
 		var dir := (b - a).normalized()
 		var perp := Vector2(-dir.y, dir.x)
@@ -1915,7 +1978,9 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			steps.append(func() -> void: _lamp(l32))
 			lamp_along += lamp_step
 		if not sloped and not lane:
-			steps.append(func() -> void: _bunting_ring(lamp_pts2, false))
+			steps.append(func() -> void:
+				_bunting_ring(lamp_pts2, false, HallBunting.is_his(id))
+				HallBunting.watch(self, id))
 		if not sloped and _fairy != null:
 			steps.append(func() -> void: _fairy.add_string(self, lamp_pts2, FAIRY_HEIGHT, false, _ground_y))
 		_street_theme(steps, def, dir, perp, len_, rng)
@@ -2049,7 +2114,7 @@ func _on_far_road(p: Vector2) -> bool:
 
 
 ## A street's floor, following its heights, with a flight of stairs lying on it where it is steep.
-func _street_ground(a: Vector2, b: Vector2, ya: float, yb: float) -> void:
+func _street_ground(a: Vector2, b: Vector2, ya: float, yb: float) -> Array[Callable]:
 	var len_ := a.distance_to(b)
 	var stairs := absf(yb - ya) >= Terrain.STAIR_MIN_RISE
 	var line: Array[Array] = []
@@ -2058,14 +2123,16 @@ func _street_ground(a: Vector2, b: Vector2, ya: float, yb: float) -> void:
 		var t := float(i) / n
 		var y := Terrain.street_y(ya, yb, len_, t)
 		line.append([a.lerp(b, t), (b - a).normalized(), INF if stairs and not (is_equal_approx(y, ya) or is_equal_approx(y, yb)) else y])
-	add_child(_road_floor.street(line, absf(yb - ya) > 0.01))
+	var steps := _road_floor.street_steps(line, absf(yb - ya) > 0.01, add_child)
 	if stairs:
-		var mi := MeshInstance3D.new()
-		mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
-		mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a"))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.set_meta("noshift", true)
-		add_child(mi)
+		steps.append(func() -> void:
+			var mi := MeshInstance3D.new()
+			mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
+			mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a"))
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.set_meta("noshift", true)
+			add_child(mi))
+	return steps
 
 
 # --- Winding roads (THE-252): layout.py cuts one into short straight streets, each with a `wind` record --------------
@@ -2085,7 +2152,7 @@ func _winding_steps(steps: Array[Callable], def: Dictionary, rng: RandomNumberGe
 	var wind: Dictionary = st["wind"]
 	var ta := _v2(wind["ta"])
 	var tb := _v2(wind["tb"])
-	steps.append(func() -> void: _winding_ground(a, b, ta, tb, st))
+	steps.append_array(_winding_ground(a, b, ta, tb, st))
 	var from := float(wind["from"])
 	var len_ := a.distance_to(b)
 	var lamp_n := int(ceilf((from - 7.0) / WIND_LAMP))
@@ -2171,12 +2238,12 @@ func _wind_tangent(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, t: float) -
 
 
 ## The floor of one piece of a winding road, along its curve.
-func _winding_ground(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, st: Dictionary) -> void:
+func _winding_ground(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, st: Dictionary) -> Array[Callable]:
 	var line: Array[Array] = []
 	for i in 7:
 		var t := i / 6.0
 		line.append([_wind_point(a, b, ta, tb, t), _wind_tangent(a, b, ta, tb, t), lerpf(float(st["ya"]), float(st["yb"]), t)])
-	add_child(_road_floor.street(line))
+	return _road_floor.street_steps(line, false, add_child)
 
 
 ## The meadow between squares and streets: scattered trees (thick near the boundary), rocks, and the odd pond.
@@ -2281,6 +2348,7 @@ func _pond(c: Vector2, r: float) -> void:
 	var w := _cyl(r * 2.0 + 14.0, 0.05, _mat(6, Color("5aa4b4"), Color("8fd0d8")), Vector3(c.x, -0.55, c.y), null, false, 28)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.set_meta("noshift", true)
+	VillageWater.dress(w)
 	_blockers.append({"c": c, "r": r * 0.9})
 
 
@@ -2430,20 +2498,31 @@ func _in_free_district(p: Vector2) -> bool:
 	return false
 
 
+static func _kit_seed(p: Vector2) -> int:
+	return int(absf(p.x * 13.0 + p.y * 7.0))
+
+
+## What KitHouse.build is asked for at this spot: cells across, cells deep, storeys, seed. The chimney smoke asks too.
+static func kit_shape(p: Vector2, width: float) -> Array[int]:
+	var sd := _kit_seed(p)
+	return [clampi(roundi((width - 1.4) / 2.0), 2, 4), 3 if sd % 3 != 0 else 2, 2 if sd % 4 == 1 else 1, sd % 6]
+
+
 ## A filler house of the free kit (kit_house.gd) in the toon fill, with one ink line. Same footprint as the Meshy house
 ## it replaces (`width`), the door side toward `yaw`'s front. The shape and palette come from where it stands, so
 ## the street varies but the same spot always gets the same house.
 func _kit_house(p: Vector2, yaw: float, width: float, lift := 0.0) -> void:
-	var sd := int(absf(p.x * 13.0 + p.y * 7.0))
-	var cx := clampi(roundi((width - 1.4) / 2.0), 2, 4)
-	var cz := 3 if sd % 3 != 0 else 2
-	var storeys := 2 if sd % 4 == 1 else 1
+	var sd := _kit_seed(p)
+	var shape := kit_shape(p, width)
+	var cx := shape[0]
+	var cz := shape[1]
+	var storeys := shape[2]
 	var pals: Array = _look["kit_pals"] if not (_look["kit_pals"] as Array).is_empty() else KIT_PALETTES
 	var pal: Array = pals[sd % pals.size()]
 	var key := "%s|%d|%d|%d|%d|%d" % [_look["name"], cx, cz, storeys, sd % 6, sd % pals.size()]
 	if not _kit_templates.has(key):
 		var mi := MeshInstance3D.new()
-		mi.mesh = KitHouseScript.build(cx, cz, storeys, sd % 6)
+		mi.mesh = KitHouseScript.build(cx, cz, storeys, shape[3])
 		mi.set_surface_override_material(0, _mat(0, pal[0]))
 		mi.set_surface_override_material(1, _mat(4, pal[1], pal[2]))
 		mi.set_surface_override_material(2, _mat(0, Color("5a3a28")))
@@ -2671,7 +2750,8 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	_dressing_count += 3
 
 
-func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
+## `big`: Mr Teeterlow's, twice as many flags and twice the size, so it shows from the ground (HallBunting).
+func _bunting_ring(pts: Array[Vector3], closed := true, big := false) -> void:
 	if pts.size() < 2:
 		return
 	var sorted := pts.duplicate()
@@ -2690,8 +2770,11 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	line.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := sorted.size()
 	for i in (n if closed else n - 1):
-		var a: Vector3 = sorted[i] + Vector3(0, 2.9, 0)
-		var b: Vector3 = sorted[(i + 1) % n] + Vector3(0, 2.9, 0)
+		var a: Vector3 = sorted[i]
+		var b: Vector3 = sorted[(i + 1) % n]
+		# hung from the ground the lamps stand on, as the fairy lights are: on the hilltop it was all under the grass
+		a.y += 2.9 + _ground_y(a.x, a.z)
+		b.y += 2.9 + _ground_y(b.x, b.z)
 		if a.distance_to(b) > 26.0:
 			continue
 		var prev := a
@@ -2700,10 +2783,11 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 			var p := a.lerp(b, t)
 			p.y -= 1.2 * 4.0 * t * (1.0 - t)
 			_ribbon(line, prev, p, 0.025)
-			if s % 2 == 0 and s < 14:
-				var col: Color = colours[(s / 2 + i) % colours.size()]
+			if (big or s % 2 == 0) and s < 14:
+				var col: Color = colours[((s if big else s / 2) + i) % colours.size()]
 				var dd := (p - prev).normalized()
-				var f := [p - dd * 0.18, p + dd * 0.18, p + Vector3(0, -0.42, 0)]
+				var wide := 0.38 if big else 0.18
+				var f := [p - dd * wide, p + dd * wide, p + Vector3(0, -0.85 if big else -0.42, 0)]
 				for v in f:
 					st.set_color(col)
 					st.add_vertex(v)
@@ -2997,6 +3081,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			var rr := float(it.get("r", 3.0))
 			var w := _cyl(rr * 2.0, 0.08, _mat(6, Color("5ea8cf"), Color("a7dbf0")), pos + Vector3(0, 0.02, 0), null, false, 32)
 			w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			VillageWater.dress(w, rr)
 			var lip := _shape(DistrictGate.kerb(rr, KERB_WIDE, KERB_HIGH), _mat(0, Color("a8a294")), pos, 0.0, null, true, 0.03)
 			lip.name = "PondLip"
 			_blockers.append({"c": p, "r": rr + KERB_WIDE})
@@ -3024,6 +3109,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"glade":
 			# The bluebell glade (THE-245): bluebells, a ring of trees and the woman in the light.
 			_glade(pos, p, float(it.get("r", 7.0)), it.get("gaps", []), seed_)
+		"music_stand":
+			MusicStand.attach(self, pos, yaw)   # Fennick's, for the pot that rings and the carved Mothrag
+			_blockers.append({"c": p, "r": 0.35})
 		"muddy_rec":
 			# Monarch's Rec (THE-301): the mud, its ping pong tables and the two who play there
 			_rec = MonarchsRec.new()
@@ -3914,6 +4002,8 @@ func _update_noise_bar(show: bool) -> void:
 # Data: `== race <id>` blocks in lines/story_3d.txt: `begin:` the flag the starter's talk sets, `sets:` the flag finishing
 # sets, `time:` seconds, `check:` x,z,r | x,z,r ... (in order) and `finish:` x,z,r. The clock runs only while no box is open.
 # `route:` and `gates:` bring rivals, gates and chevrons (BarrowRace), and `win_first:` is said when he is home before them all.
+# `first_sets:` is the flag for that, and until it is set `again:` starts another go, with no more pay for finishing, which ends
+# in `win_again:` or `first_again:`.
 # `push: barrow` has Pip push the wheelbarrow for as long as the race is on (PipBarrow).
 
 var _race: Dictionary = {}
@@ -3921,6 +4011,7 @@ var race_left := 0.0
 var race_next := 0
 var race_fails := 0
 var _race_label: Label
+var _race_run: WorldPrompt   ## "(X) Run!" under the race's words, until he does
 var _race_show: BarrowRace
 var _race_music := false   # the race has its own track on
 
@@ -3931,6 +4022,8 @@ func race_tick(delta: float, at: Vector2) -> void:
 	for b: Dictionary in _story.races():
 		if GameState.get_flag(String(b.get("begin", ""))) == true and GameState.get_flag(String(b.get("sets", ""))) != true:
 			blk = b
+		elif _is_rematch(b):
+			blk = b
 	if blk.is_empty():
 		if not _race.is_empty():
 			_race = {}
@@ -3938,6 +4031,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 		_end_race_show()
 		if _race_label != null:
 			_race_label.visible = false
+			_race_run.visible = false
 		return
 	if _race.is_empty() or _race != blk:
 		_race = blk
@@ -3962,26 +4056,45 @@ func race_tick(delta: float, at: Vector2) -> void:
 	else:
 		var g := String(blk.get("finish", "")).split(",")
 		if at.distance_to(Vector2(float(g[0]), float(g[1]))) <= float(g[2]):
-			GameState.set_flag(String(blk["sets"]))
-			Story3D.apply_on_set(blk, String(blk["sets"]))
+			var rematch := _is_rematch(blk)
+			if rematch:
+				GameState.set_flag(String(blk["again"]), false)
+			else:
+				GameState.set_flag(String(blk["sets"]))
+				Story3D.apply_on_set(blk, String(blk["sets"]))
 			_update_race_label(false)
 			_race = {}
 			var first := _race_show != null and _race_show.place() == 1
+			if first and blk.has("first_sets"):
+				GameState.set_flag(String(blk["first_sets"]))
+				Story3D.apply_on_set(blk, String(blk["first_sets"]))
 			_end_race_show()
 			_story.cinema.run("fireworks", PackedStringArray(["4", "%s,%s" % [g[0], g[1]], "up=11", "spread=9"]))
-			_story.say(String(blk.get("win_first" if first and blk.has("win_first") else "win", "")))
+			if rematch:
+				_story.say(String(blk.get("first_again" if first else "win_again", "")))
+			else:
+				_story.say(String(blk.get("win_first" if first and blk.has("win_first") else "win", "")))
 			return
 	if race_left <= 0.0:
-		race_fails += 1
-		if race_fails >= OFFER_AFTER:
-			_offer = blk
-		GameState.set_flag(String(blk["begin"]), false)
+		if _is_rematch(blk):   # he has finished it once: nothing to skip
+			GameState.set_flag(String(blk["again"]), false)
+		else:
+			race_fails += 1
+			if race_fails >= OFFER_AFTER:
+				_offer = blk
+			GameState.set_flag(String(blk["begin"]), false)
 		_race = {}
 		_end_race_show()
 		_update_race_label(false)
 		_story.say(String(blk.get("lose", "")))
 		return
 	_update_race_label(true, checks.size())
+
+
+## Another go at a race he has finished but not won is on.
+func _is_rematch(blk: Dictionary) -> bool:
+	return blk.has("again") and GameState.get_flag(String(blk["again"])) == true \
+			and GameState.get_flag(String(blk["sets"])) == true and GameState.get_flag(String(blk["first_sets"])) != true
 
 
 func _end_race_show() -> void:
@@ -4010,7 +4123,11 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 		back.set_content_margin_all(12)
 		_race_label.add_theme_stylebox_override("normal", back)
 		layer.add_child(_race_label)
+		_race_run = WorldPrompt.new()
+		_race_run.say("{run_toggle} Run!")
+		layer.add_child(_race_run)
 	_race_label.visible = show
+	_race_run.visible = show and not _run
 	if show:
 		_race_label.text = "Barrow race: %d s   checkpoint %d of %d" % [ceili(race_left), mini(race_next + 1, n_checks + 1), n_checks + 1]
 		if _race_show != null:
@@ -4018,8 +4135,7 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 			var left := ceili(race_left)
 			_race_label.text = "%s of %d     %d:%02d\nNext: %s" % [BarrowRace.ordinal(_race_show.place()), BarrowRace.RIVALS.size() + 1,
 					floori(left / 60.0), left % 60, to]
-		if not _run:
-			_race_label.text += ButtonHints.fill("\n{run_toggle}: run!")
+		_race_run.position = _race_label.position + Vector2(0.0, _race_label.get_combined_minimum_size().y + 8.0)
 
 
 var _barrow: PipBarrow
@@ -4380,7 +4496,7 @@ func _spot_near() -> Dictionary:
 	var best := {}
 	var bd := SPOT_RANGE
 	for sp: Dictionary in _active_spots:
-		if not MinigameSpots.is_open(sp["spot"]):
+		if not MinigameSpots.is_open(sp["spot"]) and not (sp["spot"] as Dictionary).has("closed"):
 			continue
 		var d := pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z))
 		if d < bd:
@@ -4394,48 +4510,40 @@ func _update_spots() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["label"]):
-			if (sp["spot"] as Dictionary).has("when") and place_game == null:
+			if (sp["spot"] as Dictionary).has("when") and place_game == null and cam_scene.is_empty():
 				(sp["label"] as Label3D).visible = MinigameSpots.is_open(sp["spot"])
 				(sp["ring"] as MeshInstance3D).visible = (sp["label"] as Label3D).visible
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
-	_prompt(_spot_label, "" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" else "Press %s to play: %s" % [_talk_keys(), near["title"]])
+	_spot_label.say("" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" \
+			else ("{talk} Play: %s" % near["title"] if MinigameSpots.is_open(near["spot"]) else "{talk} Talk"))
 	# Talk belongs to a conversation while one is open, and to a person or sign in range before a minigame host
 	var story_has_talk := _story != null and (not _story.can_talk() or _story_npc_near() != "")
 	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
 			and Input.is_action_just_pressed("talk"):
 		_try_start_minigame(near)
+	elif not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
+			and free_to_chat() and not MinigameLink.busy() and MinigameSpots.thanks_due(near["spot"]) != "":
+		_host_thanks(near)
 
 
-## Puts `words` in one of the prompts at the bottom, on a dark plate just wide enough, so they read over sunlit paving too.
-func _prompt(label: Label, words: String) -> void:
-	if label.text == words and label.has_theme_stylebox_override("normal"):
-		return
-	label.text = words
-	var plate: StyleBox = StyleBoxEmpty.new()
-	if words != "":
-		var flat := StyleBoxFlat.new()
-		flat.bg_color = Color(0.09, 0.08, 0.07, 0.72)
-		flat.set_corner_radius_all(14)
-		flat.content_margin_left = 24.0
-		flat.content_margin_right = 24.0
-		flat.content_margin_top = 6.0
-		flat.content_margin_bottom = 6.0
-		plate = flat
-	label.add_theme_stylebox_override("normal", plate)
-	label.offset_left = 0.0   # shrinks back to the words, about the middle
-	label.offset_right = 0.0
-
-
-func _talk_keys() -> String:
-	if ButtonHints.using_pad():
-		return GameSettings.binding_name(&"talk", true).get_slice(" / ", 0)
-	return " or ".join(GameSettings.binding_name(&"talk", false).split(" / ").slice(0, 2))
+## Pip is back beside a host whose game he has won: they have something to say about it, once, and a few pebbles.
+func _host_thanks(sp: Dictionary) -> void:
+	_starting = true
+	await get_tree().create_timer(0.6).timeout
+	if free_to_chat():
+		await _host_says(sp, MinigameSpots.thanks_due(sp["spot"]))
+		MinigameSpots.thanked(sp["spot"])
+	_starting = false
 
 
 func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = true
+	if not MinigameSpots.is_open(sp["spot"]):
+		await _host_says(sp, String(sp["spot"]["closed"]))
+		_starting = false
+		return
 	await _host_talks(sp)
 	if String((sp["spot"] as Dictionary).get("host", "")) == "place":
 		_play_in_place(sp["spot"])
@@ -4446,11 +4554,15 @@ func _try_start_minigame(sp: Dictionary) -> void:
 
 
 ## A host with a `talk` in spots.json ("conversation res://lines/file.txt") says what the game is before it starts, and
-## its shorter `again` every time after that. They turn to each other, and the camera comes down beside them.
+## its shorter `again` every time after that.
 func _host_talks(sp: Dictionary) -> void:
 	var spot: Dictionary = sp["spot"]
-	var flag := "host_talked_" + String(spot.get("id", ""))
-	var spec := String(spot.get("again" if GameState.get_flag(flag) else "talk", ""))
+	await _host_says(sp, MinigameSpots.intro(spot))
+	GameState.set_flag(MinigameSpots.TALKED + String(spot.get("id", "")))
+
+
+## A host and Pip turn to each other, the camera comes down beside them, and they talk.
+func _host_says(sp: Dictionary, spec: String) -> void:
 	if _story == null or spec == "":
 		return
 	var at: Vector3 = sp["pos"]
@@ -4468,7 +4580,6 @@ func _host_talks(sp: Dictionary) -> void:
 	_show_spot_labels(true)
 	cam_scene = {}
 	_host_mid = Vector3.INF
-	GameState.set_flag(flag)
 
 
 ## Which side of Pip and a host the camera goes to, as a yaw: the one with less in the way, else the one it is nearer.
@@ -4518,7 +4629,7 @@ func _play_in_place(spot: Dictionary) -> void:
 		_starting = false
 		return
 	_int_busy = true
-	_prompt(_spot_label, "")
+	_spot_label.say("")
 	_show_spot_labels(false)
 	_playing = spot
 	_won_before = MinigameSpots.finished_flags(spot).filter(func(f: String) -> bool: return GameState.get_flag(f) == true)
@@ -4755,16 +4866,16 @@ func _update_hud() -> void:
 		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
 			continue
 		if m["interior"] != "":
-			near = "Press %s to go in: %s" % [_talk_keys(), m["text"]]
+			near = "{talk} Go in: %s" % m["text"]
 		elif String(m.get("exit_to", "")) != "":
-			near = "Press %s to leave: %s" % [_talk_keys(), m["text"]]
+			near = "{talk} Leave: %s" % m["text"]
 	var sn := _story_npc_near()
 	if sn != "" and not _story.busy:
-		near = "Press %s: %s" % [_talk_keys(), _story.npc_def(sn).get("name", sn)]
+		near = "{talk} %s" % _story.npc_def(sn).get("name", sn)
 	elif _spot_label.text != "":
 		near = ""   # a minigame host's prompt has the place
 	var held := _story.busy or _starting or _interior_open or _int_busy or MinigameLink.active() or place_game != null
-	_prompt(_hint_label, "" if held else near)
+	_hint_label.say("" if held else near)
 	_hint_label.visible = _shot_dir == ""
 
 

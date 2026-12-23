@@ -147,6 +147,7 @@ func _ready() -> void:
 			_aim_camera()
 	if backdrop:
 		return
+	SmallWildlife.in_valley(self)
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()
@@ -524,6 +525,7 @@ func _flush_cards() -> void:
 		_card_mats.append(mat)
 		mat.set_shader_parameter("card", tex)
 		mat.set_shader_parameter("sway", 0.05 if plant in ["reeds", "tuft"] else 0.014)
+		mat.set_shader_parameter("bends", 1.0 if plant in ["reeds", "tuft"] else 0.0)
 		quad.material = mat
 		var cells := {}
 		for e: Array in _cards[plant]:

@@ -10,9 +10,14 @@ const BACK := "back"
 const SIDES := "sides"
 ## The spare button (the `what_now` action, Y on both), for a menu that has a second thing to do.
 const EXTRA := "extra"
-const KEYS := {PICK: "Enter", BACK: "Esc", EXTRA: "Y"}
-const PADS := {PICK: "A", BACK: "B", EXTRA: "Y"}
-const PAD_COLOURS := {PICK: Color(0.36, 0.78, 0.36), BACK: Color(0.9, 0.32, 0.28), EXTRA: Color(0.93, 0.7, 0.16)}
+## A fourth one (X, or Shift).
+const OTHER := "other"
+## The camera: the pad's right stick, or dragging with the mouse.
+const LOOK := "look"
+const KEYS := {PICK: "Enter", BACK: "Esc", EXTRA: "Y", OTHER: "Shift", LOOK: "Drag mouse"}
+const PADS := {PICK: "A", BACK: "B", EXTRA: "Y", OTHER: "X"}
+## The round buttons and their colours, by the letter on them; every other button is drawn as a key.
+const FACES := {"A": Color(0.36, 0.78, 0.36), "B": Color(0.9, 0.32, 0.28), "X": Color(0.25, 0.5, 0.92), "Y": Color(0.93, 0.7, 0.16)}
 const FONT_SIZE := 34
 
 ## Whether the pad was the last thing touched. GameMenu, an autoload, passes every event to `note`.
@@ -27,25 +32,40 @@ var _shown_pad := false
 class Cap extends Control:
 	var what: String
 	var pad: bool
+	var word: String
 
-	func _init(hint: String, as_pad: bool) -> void:
+	## `named` is what is written on it, for a button that isn't one of the menus' own (`cap_for`).
+	func _init(hint: String, as_pad: bool, named := "") -> void:
 		what = hint
 		pad = as_pad
+		word = named if named != "" else String((PADS if pad else KEYS).get(what, ""))
 		var wide := 50.0
-		if not pad and KEYS.has(what):
-			wide = UIStyle.menu_font().get_string_size(KEYS[what], HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 30.0
+		if word != "" and not _round():
+			wide = maxf(wide, UIStyle.menu_font().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 30.0)
 		elif what == SIDES:
 			wide = 84.0
 		custom_minimum_size = Vector2(wide, 50)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
+	func _round() -> bool:
+		return pad and FACES.has(word)
+
 	func _draw() -> void:
 		var ink := Color(0.08, 0.08, 0.15)
 		var middle := size * 0.5
-		if pad and PADS.has(what):
+		if _round():
 			draw_circle(middle, 25.0, ink, true, -1.0, true)
-			draw_circle(middle, 22.0, PAD_COLOURS[what], true, -1.0, true)
-			_word(PADS[what], Color.WHITE)
+			draw_circle(middle, 22.0, FACES[word], true, -1.0, true)
+			_word(word, Color.WHITE)
+			return
+		if pad and what == LOOK:  # a stick, with the ways it goes
+			draw_circle(middle, 25.0, ink, true, -1.0, true)
+			draw_circle(middle, 15.0, Color(0.95, 0.95, 0.98), true, -1.0, true)
+			_word("R", ink, 22)
+			for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				var tip := middle + way * 23.0
+				var side := way.orthogonal() * 4.5
+				draw_colored_polygon(PackedVector2Array([tip, tip - way * 5.5 + side, tip - way * 5.5 - side]), Color(0.95, 0.95, 0.98))
 			return
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(0.95, 0.95, 0.98)
@@ -59,12 +79,12 @@ class Cap extends Control:
 				var tip := middle + Vector2(side * 28.0, -2.0)
 				draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-side * 18.0, -11.0), tip + Vector2(-side * 18.0, 11.0)]), ink)
 		else:
-			_word(KEYS[what], ink)
+			_word(word, ink)
 
-	func _word(text: String, colour: Color) -> void:
+	func _word(text: String, colour: Color, tall := 28) -> void:
 		var font := UIStyle.menu_font()
-		var up := font.get_ascent(28) - font.get_descent(28)
-		draw_string(font, Vector2(0, size.y * 0.5 + up * 0.5 - 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, colour)
+		var up := font.get_ascent(tall) - font.get_descent(tall)
+		draw_string(font, Vector2(0, size.y * 0.5 + up * 0.5 - 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, tall, colour)
 
 
 static func note(event: InputEvent) -> void:
@@ -98,6 +118,11 @@ static func fill(text: String) -> String:
 		if InputMap.has_action(action):
 			out = out.replace(m.get_string(), GameSettings.binding_name(action, using_pad()).get_slice(" / ", 0))
 	return out
+
+
+## The picture of the button or key that does `action` now, remapped or not: the first one listed for it.
+static func cap_for(action: StringName, pad: bool) -> Cap:
+	return Cap.new(action, pad, GameSettings.binding_name(action, pad).get_slice(" / ", 0))
 
 
 func _init() -> void:

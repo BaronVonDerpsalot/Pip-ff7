@@ -47,6 +47,7 @@ var _mistle_lit := 1.0
 ## Which side the camera looks from: the usual south, or ahead of Pip looking back (the cutscene step `view ahead`).
 var _ahead := false
 var _halo_tex: GradientTexture2D
+var _grass: GrassStir   ## the reeds that lean and lie down (THE-323)
 ## Who the tilt-shift blur keeps sharp (TiltShift3D reads this).
 var _pip: Node3D:
 	get:
@@ -115,6 +116,8 @@ func _ready() -> void:
 	Sfx.loop(self, "marsh_frogs", -8.0)
 	_was = screen.pip.position
 	_place_bin()
+	SmallWildlife.in_marsh(self)
+	_grass = GrassStir.in_marsh(self)
 	_settle.call_deferred()
 
 
@@ -302,6 +305,7 @@ func _show_person(node: Node2D) -> void:
 		if log_ != null:  # the drummer sits on it until he's woken and steps down
 			stand.position.y += LOG_TALL * 0.85 * (1.0 - smoothstep(6.0, 70.0, node.position.distance_to(log_.position)))
 	if node is MinigameSpot:
+		stand.scale = Vector3.ONE * maxf(node.modulate.a, 0.01)   # a late one grows in where the painting's fades in
 		_show_title(node as MinigameSpot, stand)
 	if node.name == &"Mistle":
 		_fly(node as Villager, stand)
@@ -711,6 +715,7 @@ func _puff() -> void:
 	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	puff.position = _stand_in(screen.pip).position + back * 0.4 + Vector3(0.0, PIP_TALL * 0.35, 0.0)
 	add_child(puff)
+	_grass.blast(puff.position, Vector2(back.x, back.z), k)
 	puff.emitting = true
 	puff.finished.connect(puff.queue_free)
 

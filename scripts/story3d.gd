@@ -119,6 +119,11 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 				if not cur.has("thens"):
 					cur["thens"] = []
 				(cur["thens"] as Array).append(val)
+			elif key == "lays":
+				# "lays: <conversation> | <thing> <thing> ...": any number, one for each talk where he hands something over
+				if not cur.has("all_lays"):
+					cur["all_lays"] = []
+				(cur["all_lays"] as Array).append(val)
 			elif key == "music":
 				if not cur.has("music_cues"):
 					cur["music_cues"] = []
@@ -358,16 +363,18 @@ func _cue(words: String) -> void:
 			return
 
 
-## `lays: <conversation> | <thing> <thing> ...`: as that conversation starts, Pip takes what he collected out of his pocket and
+## `lays: <conversation> | <thing> <thing> ...` (any number): as that conversation starts, Pip takes what he collected out of his pocket and
 ## lays it out one by one (LaidOut, LPR-14). It is gathered up when the talk ends.
 func _lay_out(def: Dictionary, conv: String, to: Vector3) -> LaidOut:
-	var lays := String(def.get("lays", "")).split("|", false)
-	if lays.size() < 2 or lays[0].strip_edges() != conv or to == Vector3.INF:
-		return null
-	var out := LaidOut.new()
-	_host.add_child(out)
-	out.lay(_host, lays[1].strip_edges().split(" ", false), _host.get("_pip"), to)
-	return out
+	for line: String in def.get("all_lays", []):
+		var lays := line.split("|", false)
+		if lays.size() < 2 or lays[0].strip_edges() != conv or to == Vector3.INF:
+			continue
+		var out := LaidOut.new()
+		_host.add_child(out)
+		out.lay(_host, lays[1].strip_edges().split(" ", false), _host.get("_pip"), to)
+		return out
+	return null
 
 
 ## `music: <conversation> | <words> | <mood>` (any number): the band's music takes up `mood` (Cinema3D, `music`) with the line

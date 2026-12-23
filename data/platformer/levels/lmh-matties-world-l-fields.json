@@ -3,6 +3,7 @@
  "meta": {
   "id": "lmh-matties-world-l-fields",
   "title": "02 - Squishy Fields",
+  "name": "Squishy Fields",
   "author": "LMH",
   "licence": "GPL 2 / CC-by-sa 3.0",
   "source": "SuperTux add-on \"Mattie's World\" (lmh-matties-world), levels/mattie_world/mattie_iceberg/L_Fields.stl; https://github.com/SuperTux/addons",

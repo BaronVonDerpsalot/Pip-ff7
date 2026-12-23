@@ -1,0 +1,10 @@
+# The paper lanterns at Lantern Launch (scripts/lake/lake_lanterns.gd, docs/recipes/lake-lanterns.md). Same format as
+# lines/slice.txt. Placeholder wording, not canon.
+
+== lantern_first
+(Paper lanterns, each on a little raft of leaves. They're for anybody.)
+(Pip lights one and holds it very carefully.)
+
+== lantern_none_left
+(That was the last of the paper.)
+(They're all out there now.)

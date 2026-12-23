@@ -59,7 +59,7 @@ func _ready() -> void:
 	# The walk area and exits show in the editor for drawing, but not in the game (F toggles them).
 	_show_guides(false)
 	_add_camera()
-	MinigameSpots.populate(self)  # creatures that host a minigame stand here (data/minigames/spots.json)
+	_hosts_wait = not MinigameSpots.populate(self)  # creatures that host a minigame stand here (data/minigames/spots.json)
 	_find_layers()
 	MarshView3D.attach(self)  # the Prologue's marsh in 3D over the painting, if its switch is on (THE-241)
 	_arrive()
@@ -73,6 +73,20 @@ func _process(_delta: float) -> void:
 	if camera != null:
 		_follow(false)
 	_order_layers()
+	if _hosts_wait and Engine.get_process_frames() % 20 == 0:
+		_bring_hosts()
+
+
+## The minigame hosts who stood back for this screen's story scenes (MinigameSpots.populate) come in once those are over.
+var _hosts_wait := false
+
+
+func _bring_hosts() -> void:
+	if Prologue.story_waits(self) or Cutscene.running or ScreenChanger.busy or pip.talking or pip.scripted \
+			or not MinigameSpots.room_on(self):
+		return
+	_hosts_wait = false
+	MinigameSpots.populate(self, true)
 
 
 ## Each character with the shapes that hide them (under Overhead), drawn back to front by how far down the

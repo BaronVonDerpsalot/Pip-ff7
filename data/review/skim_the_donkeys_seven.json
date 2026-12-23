@@ -1,0 +1,31 @@
+{
+	"title": "Stone skimming: beat the donkey's seven",
+	"look": [
+		"Eight skips beats him. Is that hard enough, and not too hard?",
+		"Do the prompts show the right button for the pad and for the keyboard?"
+	],
+	"pr": 595,
+	"card": "THE-322",
+	"added": "2026-12-23",
+	"order": 76,
+	"jump": {
+		"see": [
+			{
+				"at": [
+					397,
+					-24.8
+				],
+				"say": "Beat the donkey's seven."
+			}
+		],
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			397,
+			-22
+		]
+	}
+}

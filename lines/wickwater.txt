@@ -32,6 +32,10 @@ Mistle [worried, scared]: Is it the smell? It's the smell, isn't it.
 Mistle [neutral, neutral]: The festival's down past the market, round the pond. Tiptoe. Everyone tiptoes.
 Mistle [worried, scared]: And if you see me flickering, there's a swirly one near. Don't point. Just... notice.
 
+== wk_mistle_beetle
+# THE-322
+Mistle [neutral, neutral]: There's a beetle on the market's west side who's started a flying club. He's never flown. I said I'd pass it on. I've passed it on.
+
 == wk_mistle_visitors
 # THE-203: once the festival is on (chapter wk_visitors). Story Room: ph_h1q5_visitors, Mistle's version; brainstorm wording
 Mistle [worried, scared]: Pip. It's happening. I'm doing the thing again. On. Off. On.
@@ -154,17 +158,22 @@ Pellicott: These pots go past the Organ, tonight, when there's nobody about to b
 Pip [happy]: I'm free!
 Pellicott: Then you're hired. Don't wake the Organ.
 Pip [worried]: (whispering) Nobody say hello.
-Pellicott: See the steward at the gap in the rope. Along the bank, on your toes, and on to the Belly Shallows. Do not run. Do not bump. Come back and I'll pay.
+Pellicott: See the steward at the gap in the rope. Along the bank, on your toes, and on to the Belly Shallows. Do not run. Do not bump. I'll be there, and I'll pay.
 
 == wk_pellicott_tiptoe_waiting
 Pellicott: Still got the pots? Good. Down to the pond, through the gap in the rope, and on to the Belly Shallows. Walk. If one clinks, don't look at the Organ. It knows.
 
 == wk_pellicott_tiptoe_reward
-(Pip puts the empty crate down. The Kitchen is very quiet, and a little suspicious about it.)
-Pellicott: Not a clank. I heard nothing at all, and I was listening hard. That's the most beautiful thing I've ever heard.
+(Pip puts the crate down in the grass. Pellicott looks in, counts the pots, and counts them again.)
+Pip [surprised]: You got here first!
+Pellicott: I took the road. It's longer, but nobody on it is asleep. Not a clank. I heard nothing at all, and I was listening hard. That's the most beautiful thing I've ever heard.
 Pellicott: One scoop, counted, as promised. And a few pebbles. Don't say I'm generous.
 Pip [happy]: You're generous!
 Pellicott: I'll deny it.
+
+== wk_pellicott_pond_waiting
+# She has gone ahead to the Belly Shallows, and Pip still has the crate
+Pellicott: (whispering) Over here. By me. Put them down as if they were asleep too.
 
 == wk_pellicott_tiptoe_after
 Pellicott: The pots arrived. The Organ didn't wake. Do you know, I think that's the first thing this year that has gone to plan.
@@ -203,13 +212,32 @@ Marshal: Forty pebbles, and the applause of a goose.
 Marshal: First! FIRST! Small round person, by a whisker! The Committee accepts no responsibility for the badger's feelings.
 Pip [happy]: Is there a prize?
 Marshal: Forty pebbles, and the applause of a goose. Standing applause. I was already standing, but still.
+Marshal: And this. It's my own sash, from my own first. It has been waiting for somebody shorter.
+(Pip puts it on. It says WINNER, and then, where it goes round him again, WINNER.)
+
+== wk_barrow_again
+# He has raced and not come first: another go, for the sash
+Marshal: You're in the book, small round person. The badger is in the book ABOVE you. The badger underlined it.
+Pip [worried]: Underlined?
+Marshal: Home first and there's a sash in it. No more pebbles. The sash is better. Same bends, same whistle, and RUN. That's {run_toggle}.
+(The whistle goes.)
+
+== wk_barrow_win_again
+(Pip skids over the chalk line in a spray of grass, and so, a moment earlier, did somebody else.)
+Marshal: Home! Not first. The sash stays on the goose. Come back whenever you like, it isn't going anywhere, and neither am I.
+
+== wk_barrow_first_again
+(Pip skids over the chalk line in a spray of grass, first by a whisker. The badger puts its pencil away.)
+Marshal: First! FIRST! The Committee accepts no responsibility for the badger's feelings, or for its underlining.
+Marshal: Here. It's my own sash, from my own first. It has been waiting for somebody shorter.
+(Pip puts it on. It says WINNER, and then, where it goes round him again, WINNER.)
 
 == wk_barrow_lose
 (The whistle goes again. Somewhere in the village, a squirrel with a stopwatch is shaking their head.)
 Marshal: Time! The stopwatch is quite firm about it. Come back whenever you like, and ask again.
 
 == wk_barrow_after
-Marshal: The record stands. I mean, you hold it. We may make you a small sash.
+Marshal: The record stands. I mean, you hold it. It suits you. I keep reaching for my whistle and finding you've got the sash.
 
 == wk_programme
 # Story Room: book_festival_programme. Before Firefly joins: Pip can't read, so he looks and pulls a face.
@@ -353,6 +381,11 @@ Fennick: Not now. I'm composing. In my head. It's coming along splendidly and I 
 # THE-201: asked, but a part is still missing
 Fennick: Still missing something? Of course we are. A reed, a string, a skin. Count them on your fingers, if you've got any.
 
+== wk_fennick_donkey
+# THE-322: said on the end of the line above, until Pip has skimmed a stone. The people on the quests' way mention the
+# games near it (so do the ones below that say THE-322)
+Fennick: The reed will be down by the lake. There's a donkey on the jetty. Do not let it tell you about its record. We lost a trombonist that way.
+
 == wk_fennick_tune
 # Story Room: ph_h1q4_tune_band (the tuning beat), lightly adapted
 (Pip puts down a green reed, a bright string and a tight new skin on the bandstand, one at a time.)
@@ -364,9 +397,14 @@ Fennick: Listen to that! In time at last! Nearly. The drummer is half a beat beh
 Fennick: For the first time in history, we might reach hour two. Tonight. If the Organ lets us.
 Pip [happy]: Hoiiiii! I'll hold the Organ off.
 Fennick: You will not. But thank you.
+Fennick: There's a run-through on the green, if you've a moment. They nod off in the chorus. Ask the frog. He's paid to be awake.
 
 == wk_fennick_after
 Fennick: In time, in tune, in tails. The overture awaits. I owe you a seat in the front row, or the back, depending on the Organ.
+
+== wk_fennick_rehearsal
+# THE-322
+Fennick: They're running through it on the green, if you've a moment. I can't watch. Somebody always lies down.
 
 == wk_band_found_again
 (Already got this part, wrapped up with the others.)
@@ -376,9 +414,19 @@ Pip: That one's in the sack!
 (A green reed at the edge of Lantern Lake, tall and thick in the stem. It is the one that has been humming.)
 Pip [happy]: This is the one. Fresh, green, fat in the stem. A reed for Fennick's pipes!
 
+== wk_reed_donkey
+# THE-322
+(On the jetty, a donkey is looking at the lake, then at Pip, then at a nice flat stone.)
+Pip [happy]: I think he wants me to throw it!
+
 == wk_band_string
 (A coil of bright string beside the stall, left over from hanging the festival lanterns. The stallkeeper nods: take it.)
 Pip [happy]: A string for Fennick's fiddle! It used to hold up lanterns. Now it gets to be music!
+
+== wk_string_badger
+# THE-322
+(Not far off, a badger is holding up a wobbling stack of mushrooms with one paw, and trying not to breathe.)
+Pip [happy]: Ooh. That looks like it needs somebody to lean on it!
 
 == wk_band_skin
 (A drum skin on a drying frame, stretched tight and nearly dry. There is writing round the rim.)
@@ -554,6 +602,10 @@ Teeterlow: Not yet, I think. I'm still looking at the ground. It is going very w
 # THE-200: asked, but not all six pieces found
 Teeterlow: Any bunting? No. Don't tell me where it is, just tell me it's coming. The festival's tonight. Everything is tonight.
 
+== wk_teeterlow_zorb
+# THE-322
+Teeterlow: If you go by Pipe Hill, there's a badger putting people in a ball and pushing them off the top. I'm told. I heard it go past. It was laughing.
+
 == wk_teeterlow_reward
 # Story Room: ph_h1q2_bunting (the finishing talk); the prize is new wording
 (Pip holds out five scraps of bunting, and one very high-up piece that is slightly on fire from Firefly's enthusiasm.)
@@ -573,9 +625,19 @@ Pip: Got it! Already got it!
 (A rope of bunting, tangled in the pipes of the Organ, where the wind dropped it. The Organ snores gently around it.)
 Pip [happy]: A bit of bunting! A bit wet. Mostly there.
 
+== wk_bunting_ball
+# THE-322
+(A large see-through ball is standing next to a badger, at the top of a very long hill.)
+Pip [happy]: What's THAT for?
+
 == wk_bunting_2
 (Bunting, draped across a stall roof like a very festive cat.)
 Pip [happy]: Climbed it, grabbed it, didn't fall off. Bunting!
+
+== wk_bunting_rock
+# THE-322
+(From up here there's a badger to be seen, glaring at a rock with little pictures scratched all over it.)
+Pip [happy]: That's MY snail!
 
 == wk_bunting_3
 (Bunting on a washing line, between a vest and a very surprised sock.)
@@ -638,9 +700,14 @@ Bulratha: Oh, my darlings. You've found all three, and not one of them is damp i
 Bulratha: You're made Honorary Frog. It's only a title. Don't let it go to your head.
 Pip [happy]: Does it come with anything?
 Bulratha: A badge, and fifty pebbles from the royal nothing. Spend them wisely. The cloth stall takes them. I have seen the sashes. Buy one anyway.
+Bulratha: And do keep the humming down as you go. The toad next door has already said no to it. He says no, and then he stamps, and my best plates move along the shelf.
 
 == wk_bulratha_after
 Bulratha: The heirs are in the bath, plotting. You are Honorary Frog. Do try to look the part.
+
+== wk_bulratha_choir
+# THE-322
+Bulratha: And if you are at a loose end, the choir at the crossing is short of a low voice. I have heard yours. So has everybody.
 
 == wk_tadpole_found
 # LPR-05: each one says it will come along, because now it does (scripts/quest_followers.gd)
@@ -773,13 +840,13 @@ Fennick: It's festival. Places, everybody! You, small one, stand there and don't
 
 == wk_pellicott_next_band
 Pellicott: That's my list done, bar one. Fennick still hasn't got a band, only some frogs near some instruments. He's at the Bandstand.
-Pellicott: Have a sleep first. There's an empty crate. No charge.
+Pellicott: Have a sleep first. The pots are out, so there's an empty crate. No charge.
 Pip [happy]: A whole crate!
 
 == wk_pellicott_next_festival
 Pellicott: And that's the last thing on my list. The band's in tune, the pots are over, and nothing has caught fire.
 Pip [surprised]: So it's FESTIVAL?
-Pellicott: Have a sleep first. There's an empty crate. No charge. Then get yourself to the Bandstand, and don't be late.
+Pellicott: Have a sleep first. The pots are out, so there's an empty crate. No charge. Then get yourself to the Bandstand, and don't be late.
 Pellicott: It's festival. I've budgeted for one cheer.
 
 == wk_link_visitors
@@ -819,6 +886,33 @@ Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you n
 Pip [happy]: You'd come?
 Fennick: The band would come. I would come to disapprove.
 
+== wk_fennick_finale_pot
+# The same after-talk when he has the pot that rings (THE-223): hour two opened on it
+(On the music stand, the pot is still humming, very quietly.)
+Fennick: Hour two. We reached hour two. It opened on your pot. One clear note, and the whole village held its breath.
+Fennick: Then the band came in. It lasted four bars, and I shall never be happy again.
+Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you need somebody to keep time, send word along the treetops.
+Pip [happy]: You'd come?
+Fennick: The band would come. I would come to disapprove.
+
+== wk_fennick_pot
+# The pot that rings (THE-223), from lm_pots_ring_ask. Words from docs/plans/lantern-market-lines.md, "Quest 5"; brainstorm.
+(Pip holds out the pot. Fennick stares at it as if it were a note.)
+Fennick: And... no. Don't tell me. Tap it.
+(Pip taps it. The whole bandstand goes quiet.)
+Fennick: ...Hour two, bar one. Thank you. Put it on the stand.
+
+== wk_fennick_pot_late
+# The same, brought to him after the finale
+(Pip holds out the pot. Fennick stares at it as if it were a note.)
+Fennick: And... no. Don't tell me. Tap it.
+(Pip taps it. The whole bandstand goes quiet.)
+Fennick: ...Hour two, bar one. We played it without. I knew there was something missing, and I blamed the drummer.
+Fennick: Thank you. Put it on the stand. We shall have to go again, from the top.
+
+== wk_fennick_pot_again
+Fennick: Bar one of hour two is perfect. It's the only bar that is. I've told the band to listen to the pot.
+
 == wk_fennick_mothrag
 # The payoff of lm_carver_mothrag (THE-221): his symphony is about King Mothrag. Brainstorm wording.
 Pip [happy]: I've got something for you! It's King Mothrag! I told the carver what he looks like!
@@ -829,6 +923,16 @@ Fennick: ...It is a frog.
 Pip [happy]: With WINGS!
 (Fennick stands it on the music stand, facing the band, and straightens one wing.)
 Fennick: He may stay for hour two. He is the only one here who will be watching me.
+
+== wk_fennick_mothrag_pot
+# Goes straight on from wk_fennick_mothrag when the pot that rings is on the stand already
+(He moves the pot along, so that the King can stand beside it.)
+Fennick: The first note, and the King it's about. There's no room left for the music. I shall have to know it.
+
+== wk_fennick_stand_again
+# The pot and the carving, side by side
+Fennick: The pot gives us the note, and His Majesty watches me until I bring them in. He has not blinked once.
+Fennick: If you hear of anybody going down to the Lowmere, we shall all be ready.
 
 == wk_fennick_mothrag_again
 Fennick: His Majesty has not blinked once. If you hear of anybody going down to the Lowmere, we shall both be ready.

@@ -6,6 +6,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 
+#include "res://scripts/grass_stir.gdshaderinc"
+
 uniform vec2 wind_direction = vec2(1.0, 0.35);
 uniform float wind_strength = 0.16;
 uniform float wind_speed = 1.0;
@@ -52,8 +54,10 @@ void vertex() {
 	float len = blade_height * length(MODEL_MATRIX[1].xyz);
 	vec3 off = vec3(wd.x, 0.0, wd.y) * bend * h * h * len / blade_height;
 	off.y = -dot(off, off) * 0.4 / max(len, 0.01);
+	vec3 lean = stir_lean(root.xz);
+	off += stir_move(lean, mat3(MODEL_MATRIX) * VERTEX);
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
-	v_gust = g;
+	v_gust = max(g, lean.z);   // blown flat it shows its pale side, as in a gust
 	v_rnd = rnd;
 }
 

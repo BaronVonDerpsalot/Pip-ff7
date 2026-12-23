@@ -13,4 +13,7 @@ A proposal for the user to correct. The table lives in `scripts/district_look.gd
 
 Country lanes between districts keep the default look. Tree leaf tint also follows the district. Grass is one shared terrain material, so it is not per district (changing it would split the terrain into more draw calls).
 
-Not done here: gate signs and map entries (other threads), and per-district signature props (washing lines, reed bundles, brass pipes). Those are the next cheap step if the user likes the direction.
+Not done here: gate signs and map entries (other threads).
+
+## One landmark each (THE-321)
+Reed Row has the first: the washing strung over Washing Lane, with reed bundles round it (`docs/recipes/washing-lane.md`). Nothing below is built until the user has seen that one and said yes.

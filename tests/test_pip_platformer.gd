@@ -49,10 +49,7 @@ func _until(state: String) -> bool:
 
 func test_list_tumble_and_win() -> void:
 	await _open()
-	check(_state() == "picking", "it opens on the level list")
-	await _press(&"talk")
-	check(_state() == "playing", "talk starts the level")
-	check(_game.get("pos").y < 2.1, "and that press isn't a jump")
+	check(_state() == "playing" and str(_game.get("level_path")).ends_with("level_01.json"), "the first time, it opens on the beetle's own course")
 	await _press(&"talk")
 	check(_game.get("pos").y > 2.1, "the next one is")
 	_game.set("pos", Vector2(32.5, -3.9))
@@ -73,12 +70,20 @@ func test_list_tumble_and_win() -> void:
 	_game.set("_state_time", 1.0)
 	await _press(&"talk")
 	check(_state() == "playing" and not str(_game.get("level_path")).ends_with("level_01.json"), "talk goes on to the next level")
+	_game.queue_free()
+	await frames(2)
+	_game = (load("res://scenes/minigames/pip_platformer.tscn") as PackedScene).instantiate()
+	add_child(_game)
+	await frames(4)
+	check(_state() == "picking", "after a win it opens on the level list")
+	await _press(&"talk")
+	check(_state() == "playing", "talk starts the level")
+	check(_game.get("pos").y < 2.1, "and that press isn't a jump")
 	await _close()
 
 
 func test_leave_and_carry_on() -> void:
 	await _open()
-	await _press(&"talk")
 	_game.set("pos", Vector2(35.0, 2.0))
 	await _press(&"ui_cancel")
 	check(_state() == "picking", "a tap opens the list")
@@ -100,7 +105,6 @@ func test_leave_and_carry_on() -> void:
 
 func test_hidden_ice_creams() -> void:
 	await _open()
-	await _press(&"talk")
 	check(_game.get("_left_edge") == 16.0, "the room on the left is out of sight")
 	_game.set("pos", Vector2(3.0, 4.0))
 	await frames(30)

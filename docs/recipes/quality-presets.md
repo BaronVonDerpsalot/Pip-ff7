@@ -18,6 +18,9 @@ Max is the look the game was built with and changes nothing. Each tier below onl
 | Ambient occlusion | as scene | off | off | off |
 | Tilt-shift blur | on | on | on | **off** |
 | Ink outlines (the second mesh) | on | on | on | **off** |
+| Lit windows, lamp halos, stars and moon (`night-look.md`) | on | on | on | **off** |
+| Glow of the lake's lanterns, and the festival's own (`lake-lanterns.md`; Pip's stay) | on | on | on | **off** |
+| Moving ponds, water rings, lamp shine on water (`village-water.md`) | on | on | on | **off** |
 | Street-lamp lights | all | within 42 m | within 28 m | within 18 m |
 | Districts load out to (of 110 m) | 100% | 100% | 100% | 100% |
 | Small props and villagers drawn out to | all | all | 60 m | 45 m |

@@ -36,7 +36,7 @@
 		"tiptoe": {
 			"sneak": ["organ_steward_2"],
 			"walk": ["OC.b3"],
-			"pay": ["hazel_pellicott"]
+			"pay": ["pellicott_pond"]
 		},
 		"barrow_race": {"race": ["barrow_starter"]},
 		"owls_letter": {
@@ -45,6 +45,7 @@
 			"washing": ["post_runner_3"]
 		},
 		"not_a_towel": {"deliver": ["mistle"]},
+		"pot_that_rings": {"carry": ["fennick_glissade"]},
 		"bluebells": {
 			"follow": ["bluebell_wisp_2"],
 			"clearing": ["bluebell_wisp_3"],

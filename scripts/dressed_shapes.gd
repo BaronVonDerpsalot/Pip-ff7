@@ -10,6 +10,7 @@ const AS := {
 	"OC.c1/cyl": "pipe",
 	"OC.c2/cyl": "horn", "OC.c2/block": "nothing",   # the horn's own foot
 	"RR.b1/block": "gate",
+	"RR.d1/block": "washing_lane",
 	"RR.e1/block": "stalls", "BG.c2/block": "stalls", "CH.f1/block": "kitchen",
 	"BG.b2/block": "barrows",
 	"BG.d1/block": "washing",
@@ -36,6 +37,10 @@ static func build(host: Node, square: String, shape: String, size: Vector3, base
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(square) + int(base.x * 10.0)
 	match what:
+		"washing_lane":   # its two posts, and all the washing over them: drawn once, with the first
+			var middle: Vector2 = host.squares[square]["c"]
+			if base.x < middle.x:
+				WashingLane.build(host, Vector3(middle.x, base.y, middle.y))
 		"steps":
 			var n := maxi(2, roundi(h / 0.3))
 			for i in n:

@@ -481,7 +481,7 @@ func _plan() -> Dictionary:
 				["talk", "tadpole_3", "flag:tadpoles_found:3"], ["talk", "her_moistness_bulratha", "quest:lost_tadpoles"]],
 		"wk_festival_prep": [["talk", "fennick_glissade", "flag:band_asked"], ["talk", "band_skin", "flag:band_parts:1"], ["talk", "band_reed", "flag:band_parts:2"],
 				["talk", "hazel_pellicott", "flag:tiptoe_given"], ["talk", "band_string", "flag:band_parts:3"], ["sneak", Vector2(-12.5, 196), "flag:organ_sneaked"], ["go", Vector2(92, 321), "flag:tiptoe_done"],
-				["talk", "hazel_pellicott", "quest:tiptoe"], ["talk", "fennick_glissade", "quest:tune_the_band"]],
+				["talk", "pellicott_pond", "quest:tiptoe"], ["talk", "fennick_glissade", "quest:tune_the_band"]],
 		"wk_festival": [["go", Vector2(262, -10), "flag:festival_over"]],
 		"wk_visitors": [["go", Vector2(-76, 14), "flag:visitors_asked"], ["fart", "visitor_1", "woken:visitor_1"], ["fart", "visitor_2", "woken:visitor_2"], ["fart", "visitor_3", "woken:visitor_3"],
 				["fart", "visitor_4", "woken:visitor_4"], ["fart", "visitor_5", "woken:visitor_5"], ["fart", "visitor_6", "woken:visitor_6"],

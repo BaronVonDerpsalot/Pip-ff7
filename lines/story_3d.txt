@@ -16,6 +16,7 @@
 #                    named character handing Pip a real quest, not for errands or chatter (docs/recipes/cinematics-3d.md)
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
 #                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles, -<n> spends them (the pickup and reward mechanic, quests.md)
+#   here: <check> [+ <check>]   only there while these pass; away: the other way round, gone while they pass (npc_turns.gd)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
 #
 # "== trigger <id>" a spot that plays a cutscene from lines/cutscenes.txt once per save when Pip walks into it. Keys:
@@ -69,6 +70,25 @@ again: lm_carver_again res://lines/lantern_market.txt
 sets: mothrag_carved
 on_set: mothrag_carved | item:mothrag_carving
 
+# The pot that rings (THE-223): his hello any time, and the ask once the festival is being got ready, when Fennick can be asked.
+# Straight after the hello if that is when Pip first comes by. Fennick takes it (his pot cases), then back here; and once more
+# after the finale, when the whole village has heard it.
+== npc pot_seller
+square: Lantern Market, Market Square (stall 3)
+name: Pot seller
+case: flag:pot_told + flag:wickwater_done | lm_pots_ring_heard res://lines/lantern_market.txt
+case: flag:pot_told | lm_pots_again res://lines/lantern_market.txt
+case: flag:pot_given + flag:wickwater_done | lm_pots_ring_done_late res://lines/lantern_market.txt | pot_told
+case: flag:pot_given | lm_pots_ring_done res://lines/lantern_market.txt | pot_told
+case: flag:pot_asked | lm_pots_ring_waiting res://lines/lantern_market.txt
+case: ch:wk_festival_prep + flag:pots_met | lm_pots_ring_ask res://lines/lantern_market.txt | pot_asked
+case: ch:wk_festival_prep | lm_pots_hello res://lines/lantern_market.txt | pot_asked
+talk: lm_pots_hello res://lines/lantern_market.txt
+again: lm_pots_again res://lines/lantern_market.txt
+sets: pots_met
+then: lm_pots_hello | ch:wk_festival_prep | lm_pots_ring_ask_on res://lines/lantern_market.txt
+on_set: pot_asked | item:ringing_pot
+
 # The fruit stack (THE-125): a joke, not a quest. The spoon counts towards Pip's spoons (THE-135).
 == npc fruit_stack_seller
 square: Lantern Market, Dumpling Quarter (stall 0)
@@ -115,6 +135,7 @@ case: flag:flannel_given | lm_mistle_dry_again res://lines/lantern_market.txt
 talk: wk_mistle_hello res://lines/wickwater.txt
 again: wk_mistle_again res://lines/wickwater.txt
 sets: mistle_met
+then: wk_mistle_again | !flag:played_fart_flight | wk_mistle_beetle res://lines/wickwater.txt
 then: wk_mistle_thanks | ch:wk_visitors | wk_mistle_next res://lines/wickwater.txt
 on_set: flannel_given | take:small_flannel
 
@@ -165,13 +186,13 @@ cutscene: tiptoe_night
 when: flag:tiptoe_given + !flag:tiptoe_done
 
 == trigger tiptoe_morning
-at: -53,-218
+at: 90,319
 radius: 14
 cutscene: tiptoe_morning
 when: flag:tiptoe_paid + flag:tiptoe_night + !ch:wk_festival
 
 == trigger tiptoe_evening
-at: -53,-218
+at: 90,319
 radius: 14
 cutscene: tiptoe_evening
 when: flag:tiptoe_paid + flag:tiptoe_night + !flag:tiptoe_morning + ch:wk_festival
@@ -194,20 +215,34 @@ square: Bandstand Green, Bandstand
 name: Fennick Glissade, bandleader
 scene: wk_fennick_hello | ask_fennick
 case: !ch:wk_festival_prep | wk_fennick_not_now res://lines/wickwater.txt
-# The promise first, then the carving (THE-221), so the joke can't hide it
+# The pot that rings (THE-223): any time once he has said what he needs. It is the first note of hour two, so before the finale
+# the after-talk opens on it (wk_fennick_finale_pot), and after it he learns what hour two was missing.
+case: flag:band_asked + flag:pot_asked + !flag:pot_given + !flag:wickwater_done | wk_fennick_pot res://lines/wickwater.txt | pot_given
+case: flag:wickwater_done + !flag:fennick_promised + flag:pot_given | wk_fennick_finale_pot res://lines/wickwater.txt | fennick_promised
+case: flag:fennick_promised + flag:pot_asked + !flag:pot_given | wk_fennick_pot_late res://lines/wickwater.txt | pot_given
+# The promise first, then the carving (THE-221), so the joke can't hide it. The two share his music stand (MusicStand).
 case: flag:fennick_promised + flag:mothrag_carved + !flag:mothrag_stand | wk_fennick_mothrag res://lines/wickwater.txt | mothrag_stand
+case: flag:mothrag_stand + flag:pot_given | wk_fennick_stand_again res://lines/wickwater.txt
 case: flag:mothrag_stand | wk_fennick_mothrag_again res://lines/wickwater.txt
+case: flag:fennick_promised + flag:pot_given | wk_fennick_pot_again res://lines/wickwater.txt
 case: flag:wickwater_done | wk_fennick_finale res://lines/wickwater.txt | fennick_promised
 case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
 case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwater.txt | band_tuned
 case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
 talk: wk_fennick_hello res://lines/wickwater.txt
 sets: band_asked
+then: wk_fennick_waiting | !flag:played_stone_skimming + !flag:band_reed_found | wk_fennick_donkey res://lines/wickwater.txt
+then: wk_fennick_after | !flag:played_band_awake | wk_fennick_rehearsal res://lines/wickwater.txt
 then: wk_fennick_tune | !flag:tiptoe_paid | wk_fennick_next_pots res://lines/wickwater.txt
 then: wk_fennick_tune | flag:tiptoe_paid | wk_fennick_next_festival res://lines/wickwater.txt
 on_set: band_tuned | pebbles:40
+then: wk_fennick_mothrag | flag:pot_given | wk_fennick_mothrag_pot res://lines/wickwater.txt
 on_set: mothrag_stand | take:mothrag_carving
+on_set: pot_given | take:ringing_pot
 lays: wk_fennick_tune | reed string skin
+lays: wk_fennick_pot | pot
+lays: wk_fennick_pot_late | pot
+lays: wk_fennick_mothrag | carving
 music: wk_fennick_tune | turns the pipes' reed | string
 music: wk_fennick_tune | In time at last | band
 
@@ -236,18 +271,28 @@ case: flag:treaty_asked | wk_twitch_treaty res://lines/wickwater.txt | treaty_tw
 talk: wk_twitch_hello res://lines/wickwater.txt
 
 # Tiptoe past the Organ (THE-202): she hands Pip a crate of pots (flag tiptoe_given), he carries it across the courtyard
-# (== carry pots, end of this file: slower, noisy if he runs or bumps), then she pays (tiptoe_paid).
+# (== carry pots, end of this file: slower, noisy if he runs or bumps), and she pays him there (pellicott_pond, below).
 == npc hazel_pellicott
 square: Committee Hall, Festival Kitchen
 name: Treasurer Pellicott
+away: flag:organ_sneaked + flag:tiptoe_night + !flag:tiptoe_morning
 scene: wk_pellicott_tiptoe | ask_pellicott
 case: flag:tiptoe_paid | wk_pellicott_tiptoe_after res://lines/wickwater.txt
-case: flag:tiptoe_given + flag:tiptoe_done | wk_pellicott_tiptoe_reward res://lines/wickwater.txt | tiptoe_paid
 case: flag:tiptoe_given | wk_pellicott_tiptoe_waiting res://lines/wickwater.txt
 case: flag:treaty_asked + !flag:treaty_pellicott | wk_pellicott_treaty res://lines/wickwater.txt | treaty_pellicott
 case: ch:wk_festival_prep + !flag:tiptoe_given | wk_pellicott_tiptoe res://lines/wickwater.txt | tiptoe_given
 case: flag:treaty_pellicott | wk_pellicott_after res://lines/wickwater.txt
 talk: wk_pellicott_hello res://lines/wickwater.txt
+
+# She goes ahead by the road while he creeps, and pays him where the pots end up (THE-318), so he hasn't the whole village to
+# walk back across. There from the end of the sneak until the morning after; back in her Kitchen then (`away:` above).
+== npc pellicott_pond
+square: Organ Courtyard, Belly Shallows
+name: Treasurer Pellicott
+here: flag:organ_sneaked + flag:tiptoe_night + !flag:tiptoe_morning
+case: flag:tiptoe_paid | wk_pellicott_tiptoe_after res://lines/wickwater.txt
+case: flag:tiptoe_done | wk_pellicott_tiptoe_reward res://lines/wickwater.txt | tiptoe_paid
+talk: wk_pellicott_pond_waiting res://lines/wickwater.txt
 then: wk_pellicott_tiptoe_reward | !flag:band_tuned | wk_pellicott_next_band res://lines/wickwater.txt
 then: wk_pellicott_tiptoe_reward | flag:band_tuned | wk_pellicott_next_festival res://lines/wickwater.txt
 on_set: tiptoe_paid | item:counted_scoop | pebbles:25
@@ -273,9 +318,17 @@ case: flag:bunting_asked | wk_teeterlow_waiting res://lines/wickwater.txt
 case: flag:festival_over | wk_teeterlow_hello_late res://lines/wickwater.txt | bunting_asked
 talk: wk_teeterlow_hello res://lines/wickwater.txt
 sets: bunting_asked
+then: wk_teeterlow_waiting | !flag:played_zorbing | wk_teeterlow_zorb res://lines/wickwater.txt
 then: wk_teeterlow_reward | !ch:wk_festival_prep | wk_teeterlow_next res://lines/wickwater.txt
 on_set: bunting_returned | item:teeterlows_spoon | pebbles:30
 lays: wk_teeterlow_reward | bunting bunting bunting bunting bunting bunting
+
+== trigger bunting_up
+at: 0,-222
+radius: 26
+cutscene: bunting_up
+when: flag:bunting_returned + !flag:bunting_up + !ch:wk_murk
+needs: mr_teeterlow
 
 == npc her_moistness_bulratha
 square: Reed Row, Bulratha's Lily House
@@ -289,6 +342,7 @@ case: flag:festival_over | wk_bulratha_hello_late res://lines/wickwater.txt | ta
 talk: wk_bulratha_hello res://lines/wickwater.txt
 again: wk_bulratha_again res://lines/wickwater.txt
 sets: tadpoles_asked
+then: wk_bulratha_after | !flag:played_tune_choir | wk_bulratha_choir res://lines/wickwater.txt
 then: wk_bulratha_reward | !ch:wk_festival_prep | wk_bulratha_next res://lines/wickwater.txt
 on_set: tadpoles_returned | item:honorary_frog_badge | pebbles:50
 
@@ -336,6 +390,7 @@ name: Bunting
 talk: wk_bunting_1 res://lines/wickwater.txt
 again: wk_bunting_again res://lines/wickwater.txt
 sets: bunting_1_found
+then: wk_bunting_1 | !flag:played_zorbing | wk_bunting_ball res://lines/wickwater.txt
 on_set: bunting_1_found | count:bunting_found
 
 == npc bunting_2
@@ -344,6 +399,7 @@ name: Bunting
 talk: wk_bunting_2 res://lines/wickwater.txt
 again: wk_bunting_again res://lines/wickwater.txt
 sets: bunting_2_found
+then: wk_bunting_2 | !flag:played_symbol_sudoku | wk_bunting_rock res://lines/wickwater.txt
 on_set: bunting_2_found | count:bunting_found
 
 == npc bunting_3
@@ -450,6 +506,7 @@ name: A fat green reed
 talk: wk_band_reed res://lines/wickwater.txt
 again: wk_band_found_again res://lines/wickwater.txt
 sets: band_reed_found
+then: wk_band_reed | !flag:played_stone_skimming | wk_reed_donkey res://lines/wickwater.txt
 on_set: band_reed_found | count:band_parts
 
 == npc band_string
@@ -458,6 +515,7 @@ name: A coil of bright string
 talk: wk_band_string res://lines/wickwater.txt
 again: wk_band_found_again res://lines/wickwater.txt
 sets: band_string_found
+then: wk_band_string | !flag:played_mushroom_stack | wk_string_badger res://lines/wickwater.txt
 on_set: band_string_found | count:band_parts
 
 == npc band_skin
@@ -698,7 +756,9 @@ fail: wk_tiptoe_fail res://lines/wickwater.txt
 square: Bandstand Green, Barrow Start
 name: The barrow marshal
 case: !ch:wk_festival_prep | wk_barrow_not_yet res://lines/wickwater.txt
-case: flag:barrow_raced | wk_barrow_after res://lines/wickwater.txt
+case: flag:barrow_first | wk_barrow_after res://lines/wickwater.txt
+case: flag:barrow_again | wk_barrow_go res://lines/wickwater.txt
+case: flag:barrow_raced | wk_barrow_again res://lines/wickwater.txt | barrow_again
 case: flag:barrow_race_on | wk_barrow_go res://lines/wickwater.txt
 talk: wk_barrow_start res://lines/wickwater.txt
 sets: barrow_race_on
@@ -713,9 +773,14 @@ finish: 205,-10,6
 route: 205,-10 184.6,-42.5 | 184.6,-42.5 204,-9 253.5,44 | 253.5,44 205,-10
 gates: The Shed | Race Bend | HOME
 win_first: wk_barrow_first res://lines/wickwater.txt
+first_sets: barrow_first
+again: barrow_again
+win_again: wk_barrow_win_again res://lines/wickwater.txt
+first_again: wk_barrow_first_again res://lines/wickwater.txt
 win: wk_barrow_win res://lines/wickwater.txt
 lose: wk_barrow_lose res://lines/wickwater.txt
 on_set: barrow_raced | pebbles:40
+on_set: barrow_first | item:winners_sash
 
 # THE-245: the light in the bluebells. One drifting light flies ahead from spot to spot (`here`, `runs_to`, as
 # the post-runner does) and goes down in the glade. The woman scene

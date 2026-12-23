@@ -241,23 +241,24 @@ func _player_fart(hint: String, seconds := 0.0) -> void:
 			return  # the scene was left meanwhile
 
 
-## An on-screen prompt along the top of `on`: the line `id` of `path`, with {action} as the button or key. Null if
+## An on-screen prompt along the top of `on`: the line `id` of `path`, with {action} drawn as the button or key. Null if
 ## there is no such line. Whoever asked for it frees it.
 static func prompt(on: Screen, id: String, path: String) -> CanvasLayer:
-	var lines := DialogueBox.load_conversation(id, path)
+	var lines := DialogueBox.load_conversation(id, path, false)   # WorldPrompt draws the {action}s
 	if lines.is_empty():
 		return null
 	var text: String = lines[0].text
 	var layer := CanvasLayer.new()
 	layer.name = "Hint"
 	layer.layer = 40  # under the dialogue box
-	var label := UIStyle.label(text, 40, "text")
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var label := UIStyle.label("", 40, "text")
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 14)
-	label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	label.offset_top = 56.0
-	layer.add_child(label)
+	var words := WorldPrompt.new(label, false)
+	words.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	words.offset_top = 56.0
+	words.say(text)
+	layer.add_child(words)
 	on.add_child(layer)
 	return layer
 

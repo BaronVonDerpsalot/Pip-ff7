@@ -6,6 +6,7 @@ extends CanvasLayer
 ## (or `menu`) leaves and puts everything back.
 ## In the 3D world `what_now` (Y) swaps the orbit for a walk about: move flies the way the camera looks, the right stick
 ## (or a mouse drag) turns it, and it stays within ROAM metres of Pip, over the ground and out of the houses.
+## Pip turns to the camera and poses (PhotoPose); X on the pad, Shift on the keyboard, gives the next pose.
 
 signal closed
 
@@ -34,6 +35,9 @@ var _busy := true
 var _was_paused := false
 # 3D
 var _cam: Camera3D
+var _host: Node  ## whose ground and houses these are: the scene, or the 3D marsh that stands in for its painting
+var _pip: Node3D
+var _pose: PhotoPose
 var _old_cam: Camera3D
 var _target := Vector3.ZERO
 var _yaw := 0.0
@@ -92,6 +96,8 @@ func _process(delta: float) -> void:
 			_card.text = ""
 	var move := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var look := Input.get_vector(&"camera_left", &"camera_right", &"camera_up", &"camera_down")
+	if _pose != null:
+		_pose.tick(_cam.global_position, delta)
 	if _cam != null and _free:
 		_turn(look * Vector2(ORBIT, TILT) * delta)
 		_roam(_cam.global_basis * Vector3(move.x, 0.0, move.y) * ROAM_SPEED * delta)
@@ -105,6 +111,7 @@ func _process(delta: float) -> void:
 		var zoom := clampf(_cam2d.zoom.x * (1.0 - look.y * delta), _home_zoom.x, _home_zoom.x * 3.0)
 		_cam2d.zoom = Vector2(zoom, zoom)
 		_cam2d.force_update_scroll()
+	_keep_pip_sharp()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -115,8 +122,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		take()
 	elif InputMap.has_action(&"what_now") and event.is_action_pressed(&"what_now") and _cam != null:
 		_swap_mode()
+	elif _is_pose_button(event):
+		if _pose != null:
+			MenuSound.play(MenuSound.Kind.MOVE)
+			_pose.next()
 	elif event.is_action_pressed("cancel") or event.is_action_pressed("menu"):
 		close()
+
+
+## X (the fart button, which does nothing else here) or Shift. The keyboard's fart key turns the camera, so it doesn't count.
+func _is_pose_button(event: InputEvent) -> bool:
+	return (event.is_action_pressed("fart") and event is InputEventJoypadButton) \
+			or (event.is_action_pressed("run_toggle") and event is InputEventKey)
+
+
+## The tilt-shift blur (TiltShift3D) stopped with the game, so its sharp band has to be told where Pip is in this picture.
+func _keep_pip_sharp() -> void:
+	if _cam == null or not is_instance_valid(_pip) or _cam.is_position_behind(_target):
+		return
+	var y := _cam.unproject_position(_target).y / get_viewport().get_visible_rect().size.y
+	for blur in get_tree().get_nodes_in_group(TiltShift3D.GROUP):
+		(blur as TiltShift3D).focus_on(y)
 
 
 func _input(event: InputEvent) -> void:
@@ -133,7 +159,10 @@ func _input(event: InputEvent) -> void:
 func _show_hints() -> void:
 	var hints := [[ButtonHints.PICK, "Take photo"], [ButtonHints.BACK, "Done"]]
 	if _cam != null:
+		hints.push_front([ButtonHints.LOOK, "Look around" if _free else "Tilt"])
 		hints.push_front([ButtonHints.EXTRA, "Circle Pip" if _free else "Free roam"])
+	if _pose != null:
+		hints.push_front([ButtonHints.OTHER, "Pose"])
 	_hints.show_hints(hints)
 
 
@@ -173,10 +202,12 @@ func _roam(step: Vector3) -> void:
 
 
 func _ground(x: float, z: float) -> float:
-	var scene := get_tree().current_scene
-	if scene == null or not scene.has_method("_ground_y"):
+	if not is_instance_valid(_host):
 		return -INF
-	return scene.call("_ground_y", x, z)
+	for way: StringName in [&"_ground_y", &"drawn_height"]:  # Wickwater's, and the marsh's and the road's
+		if _host.has_method(way):
+			return _host.call(way, x, z)
+	return -INF
 
 
 ## `p`, lifted clear of the land. The near corners of the picture reach a little to each side, so the ground there counts.
@@ -189,8 +220,7 @@ func _over_ground(p: Vector3) -> Vector3:
 
 ## Whether `p` is inside one of the houses near Pip (the district's own square blockers, up to their roofs).
 func _in_house(p: Vector3) -> bool:
-	var scene := get_tree().current_scene
-	var blocks: Variant = scene.get("_active_blockers") if scene != null else null
+	var blocks: Variant = _host.get("_active_blockers") if is_instance_valid(_host) else null
 	if not blocks is Array or p.y > _ground(p.x, p.z) + HOUSE_TALL:
 		return false
 	for b: Dictionary in blocks:
@@ -213,8 +243,7 @@ func take() -> Dictionary:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		image = get_viewport().get_texture().get_image()
-	var place := PauseMenu._place_name()
-	var photo := PhotoAlbum.add(image, PhotoAlbum.caption_for(_tags()), place)
+	var photo := PhotoAlbum.add(image, PhotoAlbum.caption_for(_tags()), _place())
 	_hints.visible = true
 	_flash.color.a = 0.85
 	create_tween().tween_property(_flash, "color:a", 0.0, 0.35)
@@ -228,6 +257,8 @@ func take() -> Dictionary:
 func close() -> void:
 	if current == self:
 		current = null
+	if is_instance_valid(_pose):
+		_pose.done()
 	if _cam != null:
 		if is_instance_valid(_old_cam):
 			_old_cam.make_current()
@@ -245,7 +276,26 @@ func close() -> void:
 	queue_free()
 
 
-## What the caption can be about.
+## Where this is, for the back of the photo: "Washing Lane, Reed Row" in town, the menu's name for the place elsewhere.
+func _place() -> String:
+	var town := PauseMenu._place_name()
+	var map := _map()
+	if map == null:
+		return town
+	var here := Vector2(_target.x, _target.z)
+	var district := String(map.district(map.district_at(here)).get("name", ""))
+	var square := map.place_name_at(here)
+	if district == "":
+		return town
+	return "%s, %s" % [district, town] if square == "" or square == district else "%s, %s" % [square, district]
+
+
+func _map() -> WorldMapData:
+	var hud := get_tree().get_first_node_in_group(WorldMapHud.GROUP) as WorldMapHud
+	return hud.data if hud != null and _cam != null else null
+
+
+## What the caption can be about: a section of lines/photo_captions.cfg each.
 func _tags() -> Array[String]:
 	var tags: Array[String] = []
 	var scene := get_tree().current_scene
@@ -254,15 +304,43 @@ func _tags() -> Array[String]:
 	var path := scene.scene_file_path.get_file()
 	if path.begins_with("wickwater") or path.begins_with("h1_"):
 		tags.append("wickwater")
+	elif path.begins_with("prologue_overworld"):
+		tags.append("road")
 	elif path.begins_with("m1_") or path.begins_with("marsh") or path.begins_with("prologue"):
 		tags.append("marsh")
+	var map := _map()
+	var district := map.district_at(Vector2(_target.x, _target.z)) if map != null else ""
+	if district != "":
+		tags.append("district." + district)
+	if scene.get("_light_name") in ["night", "dusk", "bluehour", "murk"]:
+		tags.append("night")
 	var watcher := PauseMenu.get_node_or_null("PlayStats") as PlayStats
 	if watcher != null and watcher._wet:
 		tags.append("water")
 	var fart_left: Variant = scene.get("_fart_t")
 	if fart_left != null and float(fart_left) > 0.0:
 		tags.append("fart")
+	if _pose != null and _pose.pose != PhotoPose.AS_HE_WAS:
+		tags.append("pose." + _pose.pose)
+	if _someone_else_in_shot():
+		tags.append("company")
 	return tags
+
+
+## Whether a villager is near enough, and in the picture enough, to be in the photo with him.
+func _someone_else_in_shot() -> bool:
+	var folk: Variant = _host.get("_active_npcs") if is_instance_valid(_host) else null
+	if _cam == null or not folk is Array:
+		return false
+	var frame := get_viewport().get_visible_rect().grow(-60.0)
+	for n: Dictionary in folk:
+		var body := n.get("node") as Node3D
+		if not is_instance_valid(body) or not body.is_visible_in_tree():
+			continue
+		var at := body.global_position + Vector3.UP * 0.6
+		if at.distance_to(_target) < 7.0 and not _cam.is_position_behind(at) and frame.has_point(_cam.unproject_position(at)):
+			return true
+	return false
 
 
 ## Hides the words and buttons: name tags and prompts in the world, and every overlay that isn't pure effect
@@ -300,8 +378,8 @@ func _is_effect(layer_node: Node) -> bool:
 func _take_camera() -> void:
 	var scene := get_tree().current_scene
 	var old := get_viewport().get_camera_3d()
-	var pip: Variant = scene.get("_pip") if scene != null else null
-	if old != null and pip is Node3D:
+	_find_pip(scene)
+	if old != null and _pip != null:
 		_old_cam = old
 		_cam = Camera3D.new()
 		_cam.fov = old.fov
@@ -310,15 +388,29 @@ func _take_camera() -> void:
 		_cam.environment = old.environment
 		_cam.attributes = old.attributes
 		scene.add_child(_cam)
-		_target = (pip as Node3D).global_position + Vector3(0, 0.8, 0)
+		_target = _pip.global_position + Vector3(0, 0.8, 0)
 		_aim_orbit(old.global_position)
 		_place_camera()
 		_cam.make_current()
+		_pose = PhotoPose.on(_pip)
 		return
 	_cam2d = get_viewport().get_camera_2d()
 	if _cam2d != null:
 		_home_offset = _cam2d.offset
 		_home_zoom = _cam2d.zoom
+
+
+## Pip's model and the land he stands on. In the 3D marsh the scene is still the painted screen, and MarshView3D has both.
+func _find_pip(scene: Node) -> void:
+	_host = scene
+	if scene == null:
+		return
+	var marsh := scene.get_node_or_null(^"MarshView3D") as MarshView3D
+	if marsh != null:
+		_host = marsh.land
+		_pip = marsh._people.get(marsh.screen.pip) as Node3D
+	else:
+		_pip = scene.get("_pip") as Node3D
 
 
 ## The orbit's angles and distance for a camera at `from`.

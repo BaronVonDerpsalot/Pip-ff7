@@ -198,7 +198,7 @@ func _ready() -> void:
 	gas.refill_per_second = GAS_REFILL
 	gas.ran_dry.connect(func() -> void: _gas_flash = 1.0)
 	_find_levels()
-	if show_picker and not autopilot and not input_override.is_valid():
+	if show_picker and not autopilot and not input_override.is_valid() and _any_finished():
 		_open_picker()
 	else:
 		play_level(level_path)
@@ -210,6 +210,16 @@ func _make_player(stream: AudioStream) -> AudioStreamPlayer:
 	player.bus = GameSettings.bus("Effects")
 	add_child(player)
 	return player
+
+
+## What a level is called here: its `name`, or the title its author gave it (which the list still credits).
+static func shown_name(meta: Dictionary) -> String:
+	return str(meta.get("name", meta.get("title", "?")))
+
+
+## The first time, the beetle's own course starts straight away; the list is for once Pip has reached a flag.
+func _any_finished() -> bool:
+	return _picker_levels.any(func(one: Dictionary) -> bool: return _best_of(one["meta"]) > 0.0)
 
 
 ## Builds a level and starts it from the beginning.
@@ -754,7 +764,7 @@ func _find_levels() -> void:
 		var bo: bool = b["meta"].get("converted_by", "") == ""
 		if ao != bo:
 			return ao
-		return str(a["meta"].get("title", "")) < str(b["meta"].get("title", "")))
+		return shown_name(a["meta"]) < shown_name(b["meta"]))
 
 
 func _open_picker() -> void:
@@ -817,11 +827,14 @@ func _refresh_picker() -> void:
 		var idx := first + i
 		var meta: Dictionary = _picker_levels[idx]["meta"]
 		var best := _best_of(meta)
-		_picker_labels[i].text = ("> " if idx == _picker_index else "   ") + str(meta.get("title", "?")) + (
+		_picker_labels[i].text = ("> " if idx == _picker_index else "   ") + shown_name(meta) + (
 				"   (%s)" % _clock(best) if best > 0.0 else "") + ("   + ice cream" if _has_secret(meta) else "")
 		_picker_labels[i].modulate = GOLD if idx == _picker_index else (Color(0.72, 0.92, 0.7) if best > 0.0 else Color(0.92, 0.95, 1.0))
 	var chosen: Dictionary = _picker_levels[_picker_index]["meta"]
-	_picker_info.text = "Level by %s        Hidden ice creams: %d of %d" % [chosen.get("author", "?"), _secrets_found(), _picker_levels.size()]
+	var by := "Level by %s" % chosen.get("author", "?")
+	if chosen.has("name") and chosen["name"] != chosen.get("title", ""):
+		by = "\"%s\" by %s" % [chosen.get("title", "?"), chosen.get("author", "?")]
+	_picker_info.text = "%s\nHidden ice creams: %d of %d" % [by, _secrets_found(), _picker_levels.size()]
 	var lines: Array[String] = ["Run: %s" % _run_name(), "Jump: %s (hold for higher)" % _key(&"talk"), "Fart: %s" % _key(&"fart"), ""]
 	lines[3] = "%s: %s" % [_key(&"talk"), "carry on" if _can_carry_on() else "play"]
 	if _can_carry_on():

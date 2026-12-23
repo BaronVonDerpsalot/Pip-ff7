@@ -1,0 +1,22 @@
+{
+	"title": "Festival night on Lantern Lake",
+	"look": [
+		"The village's lanterns are drifting out. Watch from the bank for a minute.",
+		"Launch one of your own among them: can you still tell which is yours? Yours is the gold one."
+	],
+	"pr": 585,
+	"card": "THE-319",
+	"added": "2026-12-23",
+	"order": 22,
+	"jump": {
+		"chapter": "wk_festival",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			394,
+			-5
+		]
+	}
+}

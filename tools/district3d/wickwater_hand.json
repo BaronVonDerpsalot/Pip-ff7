@@ -309,6 +309,11 @@
 				"crowd_h1_squirrel_gossips"
 			]
 		},
+		"Organ Courtyard:b3": {
+			"place": [
+				{"t": "creature", "path": "squirrel/squirrel_live.glb", "skin": "squirrel/skins/pellicott.png", "at": [0.45, 4.6], "yaw": 185, "h": 1.05, "block": 0.5, "story": "pellicott_pond"}
+			]
+		},
 		"Organ Courtyard:a2": {
 			"crowd": [
 				"bark_gate_greeter",
@@ -338,6 +343,7 @@
 					"block": 0.5,
 					"story": "fennick_glissade"
 				},
+				{"t": "music_stand", "at": [-3.7, 8.2], "yaw": 20},
 				{
 					"t": "marker",
 					"kind": "sign",

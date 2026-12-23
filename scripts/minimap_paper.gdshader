@@ -5,6 +5,7 @@ shader_type canvas_item;
 
 uniform int part = 0;
 uniform vec2 centre;
+uniform vec2 shift = vec2(0.0);   // how far the item drawing this has been moved from the minimap's corner
 uniform float radius;          // the outermost reach of the torn fibres
 uniform vec4 paper : source_color = vec4(0.91, 0.85, 0.71, 1.0);
 uniform vec4 fibre : source_color = vec4(0.985, 0.965, 0.90, 1.0);
@@ -32,7 +33,7 @@ float tear(vec2 d, float seed) {
 }
 
 void vertex() {
-	local = VERTEX;
+	local = VERTEX + shift;
 }
 
 void fragment() {
