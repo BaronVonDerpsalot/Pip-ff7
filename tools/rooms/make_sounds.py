@@ -90,6 +90,46 @@ def whoomph(seconds=1.6):
     return low + band(seconds, 50, 1400, 1.0) * np.minimum(t / 0.03, 1) * np.exp(-t * 3.6) * 1.2
 
 
+def quill(seconds=4):
+    """Short scratches on paper, in little runs, with a breath between words."""
+    x = np.zeros(int(RATE * seconds))
+    t = 0.0
+    while t < seconds:
+        n = int(RATE * rng.uniform(0.04, 0.1))
+        s = np.arange(n) / n
+        y = rng.normal(size=n)
+        y = np.diff(y, prepend=0.0) * np.sin(np.pi * s) ** 0.7   # only the top of the noise: dry
+        add_at(x, int(t * RATE), y * rng.uniform(0.3, 1.0))
+        t += n / RATE + (rng.uniform(0.12, 0.2) if rng.random() < 0.18 else rng.uniform(0.01, 0.035))
+    return x
+
+
+def knock(seconds=0.7):
+    """Shave and a haircut would be too much: two raps on a wooden door."""
+    x = np.zeros(int(RATE * seconds))
+    for at, loud in ((0.02, 0.8), (0.24, 1.0)):
+        n = int(RATE * 0.16)
+        t = np.arange(n) / RATE
+        y = np.sin(2 * np.pi * 190 * t) * np.exp(-t * 38) + 0.5 * np.sin(2 * np.pi * 430 * t) * np.exp(-t * 60)
+        add_at(x, int(at * RATE), (y + rng.normal(size=n) * np.exp(-t * 260) * 0.5) * loud)
+    return x
+
+
+def creak(seconds=0.9):
+    """Old wood giving: a run of little ticks that quicken and slow, through two wooden pitches."""
+    x = np.zeros(int(RATE * seconds))
+    t = 0.03
+    while t < seconds - 0.06:
+        k = t / seconds
+        n = int(RATE * 0.03)
+        s = np.arange(n) / RATE
+        f = 330 + 260 * np.sin(np.pi * k)
+        y = np.sin(2 * np.pi * f * s) * np.exp(-s * 130) + 0.5 * np.sin(2 * np.pi * f * 2.3 * s) * np.exp(-s * 190)
+        add_at(x, int(t * RATE), y * np.sin(np.pi * k) ** 0.7 * rng.uniform(0.7, 1.0))
+        t += 1.0 / (38 + 62 * np.sin(np.pi * k)) * rng.uniform(0.85, 1.15)
+    return x
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     save("rain", rain(), 0.5)
@@ -98,3 +138,6 @@ if __name__ == "__main__":
     save("bubbles", bubbles(), 0.6)
     save("fire", fire(), 0.6)
     save("whoomph", whoomph(), 0.9)
+    save("quill", quill(), 0.35)
+    save("knock", knock(), 0.7)
+    save("creak", creak(), 0.5)

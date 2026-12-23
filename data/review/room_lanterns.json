@@ -1,0 +1,33 @@
+{
+	"title": "The Lantern Workshop: light the room up",
+	"look": [
+		"Make a few lanterns at the bench: left and right for colour, up and down for shape. Try farting instead of lighting.",
+		"Is it nice to look at once a few are up, and does the goat make you smile?",
+		"Twelve is the lot. Go on, make a thirteenth."
+	],
+	"pr": 614,
+	"card": "THE-313",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			75.73,
+			-29.09
+		],
+		"see": [
+			{
+				"at": [
+					75,
+					-32
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

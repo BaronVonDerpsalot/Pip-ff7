@@ -45,6 +45,11 @@ Meshy charges by the model, so lay many pieces out as one, retexture that once, 
 3. `python3 tools/rooms/furniture_tray.py split textured.glb tray.json assets/rooms/<name>.glb`.
 
 ## Gotchas
+- 2026-12-23: `KitForms.baked(root)` frees `root` itself. Freeing it again crashes Godot outright, with no script error.
+- 2026-12-23: two flat faces in one plane (a ceiling flush with a wall) show as a flickering streak of colour. Set one back by 10 cm.
+- 2026-12-23: a room can move bodily (the beached cabin tips its own `rotation.z`): set `camera.top_level = true` or the eye goes with it.
+- 2026-12-23: a wide "somebody is behind this door" shot needs Pip a metre to the side, or his ears are all anyone sees.
+- 2026-12-23: after bringing main in, import again before a probe: new `class_name`s aren't known until then, and the errors look like yours.
 - 2026-12-23: without a Vulkan driver the probe falls back to OpenGL and the pictures come out too bright and washed out. In the cloud,
   `apt-get install mesa-vulkan-drivers` first, then they match the game.
 - 2026-12-23: a new variable in `room_3d.gd` with a name a room already uses stops that room loading: run all the rooms after a change there.
