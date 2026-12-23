@@ -8,6 +8,8 @@
 #   again: <conversation> [file]   played instead once `sets` is flagged
 #   sets: <flag>     GameState flag set when the talk ends (a quest step can check it)
 #   case: <check> [+ <check>] | <conversation> [file] [| <flag>]   quest versions of the talk, first match wins (quests.md)
+#   lays: <conversation> | <thing> <thing> ...   Pip lays out what he collected as it starts (scripts/laid_out.gd);
+#   music: <conversation> | <words in a line> | <mood>   the band's music from that line on, any number;
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
 #                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles (the pickup and reward mechanic, quests.md)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
@@ -114,6 +116,9 @@ case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
 talk: wk_fennick_hello res://lines/wickwater.txt
 sets: band_asked
 on_set: band_tuned | pebbles:40
+lays: wk_fennick_tune | reed string skin
+music: wk_fennick_tune | turns the pipes' reed | string
+music: wk_fennick_tune | In time at last | band
 
 == npc band_rail
 square: Bandstand Green, Bandstand
@@ -171,6 +176,7 @@ case: flag:bunting_asked | wk_teeterlow_waiting res://lines/wickwater.txt
 talk: wk_teeterlow_hello res://lines/wickwater.txt
 sets: bunting_asked
 on_set: bunting_returned | item:teeterlows_spoon | pebbles:30
+lays: wk_teeterlow_reward | bunting bunting bunting bunting bunting bunting
 
 == npc her_moistness_bulratha
 square: Reed Row, Bulratha's Lily House
