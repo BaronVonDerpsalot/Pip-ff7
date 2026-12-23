@@ -253,6 +253,8 @@ func _sha256(path: String) -> String:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return ""  # the game is closing
+	# By hand: whoever awaits this carries on before `f` is let go, and Windows won't rename or delete an open file.
+	f.close()
 	return hash_context.finish().hex_encode()
 
 

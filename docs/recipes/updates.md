@@ -58,6 +58,10 @@ Closing the game early on is not a failure and gives the try back; a crash or a 
   says all is well. The trial listens with a `Logger` (`OS.add_logger`) for script errors instead.
 - **`load_resource_pack` from the first autoload is early enough** (2026-12-22): later autoloads and new
   `class_name` scripts come from the patch, tested with the release template and an exported .exe's pack.
+- **Close a file by hand before awaited code moves it** (2026-12-23, THE-268): the first updater never installed anything on
+  Windows. The function that checked the download had returned, but its local `FileAccess` was still open when the
+  caller renamed the file, which Linux allows and Windows doesn't. All ten cases passed on Linux; only the Windows job
+  showed it.
 - **A patch deletes what the checkout lacks** (2026-12-23, THE-268): `--export-patch` marks every file her build has and this
   checkout doesn't as removed. From a cloud thread, with no `local_music/`, that would have silenced her game.
   `update.py patch` stops on it; make her patches on the PC.

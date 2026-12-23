@@ -189,7 +189,7 @@ def run_all(pack, runner, jobs, update=None):
             home.mkdir()
             # line by line: a release build keeps its last few KB of output to itself, and Godot sometimes aborts while
             # closing, which lost the closing PROBE RESULT line and failed runs that had passed every check
-            cmd = ["stdbuf", "-oL"] if shutil.which("stdbuf") else []
+            cmd = ["stdbuf", "-oL"] if not WINDOWS and shutil.which("stdbuf") else []
             cmd += [str(game), "--headless", "--fixed-fps", "60"]
             cmd += [] if done else ["--quit-after", str(IDLE_FRAMES)]
             cmd += ["--"] + ([f"--open-scene={scene}"] if scene else []) + args
