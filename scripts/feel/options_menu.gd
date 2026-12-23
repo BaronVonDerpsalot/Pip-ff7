@@ -192,6 +192,8 @@ func _sound_rows() -> Array[Dictionary]:
 		_volume("Everything", "volume_master", "How loud the whole game is."),
 		_volume("Music", "volume_music", "The music."),
 		_volume("Effects", "volume_effects", "Farts and other sounds."),
+		_volume("Voices", "volume_voice", "How loud everyone talks."),
+		_toggle("Spoken voices", "spoken_voices", "Named characters say their lines out loud. Off leaves them babbling."),
 		_back_row("Back to Options."),
 	]
 
@@ -215,7 +217,7 @@ func _main_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = [
 		_pick("Text speed", GameSettings.TEXT_SPEED_NAMES, "text_speed",
 				"How fast lines type out in conversations. Pressing Talk finishes a line at once."),
-		_page_row("Sound", "sound", "How loud the music and the effects are."),
+		_page_row("Sound", "sound", "How loud the music, the effects and the voices are."),
 		_page_row("Shake and feel", "feel", "Screen shake, rumble, flashing, and the bounce in Pip's step."),
 		_page_row("Controls", "controls", "Change which keys and pad buttons do what."),
 		_toggle("Easy minigames", "easy_minigames", "Slower, roomier, more forgiving minigames, race and tiptoe."),

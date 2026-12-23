@@ -99,6 +99,11 @@ static func _write_thumb(thumb: Image, file: String) -> void:
 		DirAccess.rename_absolute(file + ".tmp", file)
 
 
+## For quitting: returns once anything still being written is on the disk.
+static func finish_writing() -> void:
+	_finish_thumb()
+
+
 ## Waits for a picture still being written, so nobody reads half a file.
 static func _finish_thumb() -> void:
 	if _thumb_task >= 0:

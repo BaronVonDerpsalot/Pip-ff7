@@ -58,6 +58,7 @@ func _ready() -> void:
 	_end_beat = INTRO + SCORE.size() * 4 + 4
 	for k in 4:
 		var v := AudioStreamPlayer.new()
+		v.bus = GameSettings.bus("Music")
 		v.volume_db = -4.0
 		add_child(v)
 		_voices.append(v)

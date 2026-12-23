@@ -123,6 +123,7 @@ func setup(host_: Node3D, story_: Node) -> void:
 		_bars.append(r)
 	for i in 6:
 		var p := AudioStreamPlayer.new()
+		p.bus = GameSettings.bus("Effects")
 		add_child(p)
 		_players.append(p)
 
