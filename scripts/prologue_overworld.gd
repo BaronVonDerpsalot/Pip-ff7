@@ -61,6 +61,7 @@ const GATE_REACH := 3.4
 
 var _pip: Node3D
 var _anim: AnimationPlayer
+var _rester: PipRester
 var _sounds := PipSounds.new()
 var _camera: Camera3D
 var _noise := FastNoiseLite.new()
@@ -802,6 +803,7 @@ func _build_pip() -> void:
 	model.scale = Vector3.ONE * (pip_height / maxf(top, 0.01))
 	_model_scale = model.scale.x
 	PipFace.wake(model)
+	_rester = PipRester.give(model)
 	hull.set_shader_parameter("thickness", 0.022)
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	for clip: StringName in _anim.get_animation_list():
@@ -850,13 +852,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if backdrop:
 		return
-	if not (_busy or ScreenChanger.busy or DialogueBox.is_open(get_tree())):
+	var free := not (_busy or ScreenChanger.busy or DialogueBox.is_open(get_tree()))
+	if free:
 		_walk(delta)
 		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation != "pip_idle")
 		if at_gate():
 			_enter_wickwater()
 	else:
 		_play("pip_idle", 1.0)
+	_rester.tick(free and _anim.current_animation == "pip_idle", delta)
 	_camera.position = _camera.position.lerp(_camera_target(), minf(1.0, delta * 5.0))
 	_aim_camera()
 	_firefly_t += delta
