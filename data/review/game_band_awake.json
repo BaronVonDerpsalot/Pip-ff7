@@ -9,10 +9,12 @@
 	"added": "2026-12-22",
 	"order": 220,
 	"jump": {
-		"chapter": "wk_arrive",
+		"chapter": "wk_festival_prep",
 		"flags": {
 			"lm_welcomed": true,
-			"firefly_joined": true
+			"firefly_joined": true,
+			"band_asked": true,
+			"band_tuned": true
 		},
 		"at": [
 			272.2,

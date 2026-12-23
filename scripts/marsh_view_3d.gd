@@ -303,6 +303,7 @@ func _show_person(node: Node2D) -> void:
 		if log_ != null:  # the drummer sits on it until he's woken and steps down
 			stand.position.y += LOG_TALL * 0.85 * (1.0 - smoothstep(6.0, 70.0, node.position.distance_to(log_.position)))
 	if node is MinigameSpot:
+		stand.scale = Vector3.ONE * maxf(node.modulate.a, 0.01)   # a late one grows in where the painting's fades in
 		_show_title(node as MinigameSpot, stand)
 	if node.name == &"Mistle":
 		_fly(node as Villager, stand)

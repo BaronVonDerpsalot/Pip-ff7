@@ -1,0 +1,31 @@
+{
+	"title": "The mole wakes up when you win the dance-off",
+	"look": [
+		"Win on Easy: do his eyes clear, and is it a good moment?",
+		"Leave, and wait by the Toad: he has something to say, and fifteen pebbles. Every host does this once."
+	],
+	"pr": 0,
+	"card": "THE-322",
+	"added": "2026-12-23",
+	"order": 77,
+	"jump": {
+		"see": [
+			{
+				"at": [
+					376.5,
+					-14.7
+				],
+				"say": "Dance the mole awake."
+			}
+		],
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			376.5,
+			-11
+		]
+	}
+}

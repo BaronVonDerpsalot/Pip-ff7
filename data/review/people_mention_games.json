@@ -1,0 +1,23 @@
+{
+	"title": "People point you at the games",
+	"look": [
+		"Ask Fennick, find the reed by the lake, and listen to passers-by. Does it make you want to go and look?",
+		"Once the band is tuned, Fennick sends you to the run-through on the green. Before that its frog says why not."
+	],
+	"pr": 0,
+	"card": "THE-322",
+	"added": "2026-12-23",
+	"order": 74,
+	"jump": {
+		"quest": "tune_the_band",
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			270,
+			4
+		]
+	}
+}

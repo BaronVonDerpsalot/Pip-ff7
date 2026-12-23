@@ -2,7 +2,7 @@ class_name PlatformerLevel
 extends RefCounted
 ## One level of the platformer minigame (docs/research/platformer-minigame.md), read from a JSON file.
 ## The file is a character grid, top row first, one character per cell, plus a manifest:
-##   {"format": 1, "meta": {"id", "title", "author", "licence", "source", "version"}, "rows": ["....", ...]}
+##   {"format": 1, "meta": {"id", "title", "name" (ours, if the title doesn't fit), "author", "licence", "source", "version"}, "rows": ["....", ...]}
 ## and "checkpoints": [[column, y up from the bottom row], ...], left to right: solid ground he comes back to after a
 ## tumble. tools/platformer/fit_levels.py writes them.
 ## "secret": [column, y] is where the level's hidden ice cream is, and "left_room" how many columns there are before

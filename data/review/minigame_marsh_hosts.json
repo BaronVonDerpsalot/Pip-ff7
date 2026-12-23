@@ -1,0 +1,17 @@
+{
+	"title": "The marsh games turn up on the first visit",
+	"look": [
+		"Play the lily pad pool's story through: the frog should come in by himself afterwards.",
+		"Talk to him: he says what the game is before it starts."
+	],
+	"pr": 0,
+	"card": "THE-322",
+	"added": "2026-12-23",
+	"order": 78,
+	"jump": {
+		"scene": "res://scenes/screens/m1_lilypad_pool_morning_01.tscn",
+		"flags": {
+			"prologue": true
+		}
+	}
+}
