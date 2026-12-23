@@ -13,7 +13,16 @@ decoding, not the graphics card, so compare runs with each other, never with the
 - **Under a cover** (`slice_ms` above `SLICE_MS`: FirstSight, the title) streets and grass get long slices a frame. FirstSight waits
   for the streets and for the grass within `GRASS_NEAR` metres.
 
+## What the build weighs
+The gift .exe went from 505 to 320 MB on 2026-12-23 (109 MB of it is the engine). A new model's or painting's texture imports as
+**lossless** by default: 1.5 MB for a 1024 px picture that is 0.1 MB as lossy. Set `compress/mode=1` in its `.import`, with
+`compress/lossy_quality` 0.8 for a model and 0.9 for a painting shown full screen. Never on data: masks, depth maps, palettes,
+`frog_areas.png`, the world map's `height` and `biome`. What no scene opens is named in the DROP lists of `tools/build/set_regions.py`;
+`check_build.py --list` says if one is needed after all.
+
 ## Gotchas
+- **A folder no path names may still be used** (2026-12-23): the platformer's backdrops name houses as `"garden_village/inn"`, so a
+  search for `assets/houses/garden_village` finds nothing. The build check's run of mushroom stacking caught it, and `--list` now does.
 - **A frame a model is a wait** (2026-12-23): warming 130 models with an `await process_frame` each cost over 2 s at 60 fps however
   fast the PC. Await only when the slice is spent.
 - **`surface_get_arrays` fetches the mesh back from the graphics card and stalls it** (2026-12-23): counting triangles did it 480

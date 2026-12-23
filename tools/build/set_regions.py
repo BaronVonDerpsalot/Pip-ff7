@@ -41,7 +41,13 @@ KEEP_ART = [
 DROP_CREATURES = ["baddies", "bog_organ_swirl", "fitchwell_cel", "foreman_cel", "grunt_green",
                   "grunt_pale", "grunt_purple", "murk_brute", "murk_wraith",
                   "murk_wraith_choir", "squirrel_cel_a", "the_clog",
-                  "warden_club", "warden_whip", "warrior_shroom", "warrior_shroom_cel"]
+                  "warden_club", "warden_whip", "warrior_shroom", "warrior_shroom_cel",
+                  "minion_mouldling", "shroom_brute", "shroom_stalker", "shroom_jailer", "shroom_captain"]
+# Folders and pictures no scene opens any more: early looks and the battles' backdrops (THE-306).
+DROP_ART = ["assets/town3d_trellis/*",
+            "assets/creatures/*/trial/*", "assets/creatures/*/repaint/*", "assets/combat/backdrops/*", "assets/tests/*",
+            "assets/generated/the177_house_*", "assets/generated/the177_inn*", "assets/generated/the177_shop*",
+            "assets/generated/the177_stall*", "assets/generated/the177_tower*"]
 DROP_PROPS = ["acorn_trinket", "clipboard", "club", "cold_store_key", "factory_lever",
               "factory_valve", "ice_lolly", "king_staff", "murk_pot", "reed_clump", "sword", "twig",
               "whip"]
@@ -112,7 +118,7 @@ def christmas_filter(regions):
     parts += [e for e in folder_filter(shots, keep) if e.split("/")[2] not in screens]
     parts += [f"assets/creatures/{c}/*" for c in DROP_CREATURES]
     parts += [f"assets/creatures/props/{p}*" for p in DROP_PROPS]
-    return parts + DROP_SCENES
+    return parts + DROP_ART + DROP_SCENES
 
 
 def main():

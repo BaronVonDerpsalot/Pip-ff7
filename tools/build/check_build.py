@@ -127,6 +127,12 @@ def file_check(have):
             todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r"(?m)^cast \w+ (\w+)", text)]
         if path.endswith(".gd"):  # kc.creature = "frog", {"creature": "frog"}
             todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r'\bcreature"?\s*:?=?\s*"(\w+)"', text)]
+    # The platformer's backdrops name their houses by folder and file, without the path.
+    backdrop = "scripts/minigames/platformer_backdrop.gd"
+    for line in re.findall(r'"houses": (\[.*\])', (ROOT / backdrop).read_text()):
+        for house in re.findall(r'"(\w+/\w+)"', line):
+            if f"assets/houses/{house}.glb" not in have:
+                problems.append(f"assets/houses/{house}.glb (named by {backdrop})")
     n = 0
     for src in list((ROOT / "data/districts").glob("*.json")) + [ROOT / "data/minigames/spots.json"]:
         text = src.read_text()
