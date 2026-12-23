@@ -314,7 +314,7 @@ func height(p: Vector2) -> float:
 	return y
 
 
-## The height of the land as it is drawn at p: `tile_mesh` only samples height() every few metres and joins the dots with flat
+## The height of the land as it is drawn at p: `tile_arrays` only samples height() every few metres and joins the dots with flat
 ## triangles, so a wall or a foot that must meet the picture asks this. (Not the climbs, mesas or causeways.)
 func drawn(p: Vector2) -> float:
 	var o := (p / TILE).floor() * TILE
@@ -391,8 +391,57 @@ func _sew_edges(o: Vector2, hs: PackedFloat32Array, m: int, n: int) -> PackedFlo
 	return hs
 
 
-## One ground tile as a mesh: flat tiles are two triangles. Triangles wind clockwise seen from above.
-func tile_mesh(o: Vector2) -> ArrayMesh:
+static var _kept_key := 0
+static var _kept: Array[ArrayMesh] = []
+const KEEP := "user://ground_tiles.dat"
+
+
+## Every ground tile's mesh, in the order of `origins`. Working out the heights takes about 2 s for Wickwater with everything
+## else standing still, so the last district's are kept: in memory for the way back from a minigame, on disk for the next start.
+func tile_meshes(origins: Array[Vector2]) -> Array[ArrayMesh]:
+	# the script's own fingerprint is in the key, so an update that changes the land never meets old tiles
+	var path := "res://scripts/district_terrain.gd"
+	var key := hash([_defs, _dy, high, ponds, open_world, street_half, bc, br, origins, FileAccess.get_md5(path if FileAccess.file_exists(path) else path + "c")])
+	if key == _kept_key and _kept.size() == origins.size():
+		return _kept
+	var made := _read_tiles(key, origins.size())
+	if made.is_empty():
+		for o in origins:
+			made.append(tile_arrays(o))
+		_write_tiles(key, made)
+	var out: Array[ArrayMesh] = []
+	for arrays: Array in made:
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.append(mesh)
+	_kept_key = key
+	_kept = out
+	return out
+
+
+func _read_tiles(key: int, count: int) -> Array:
+	var file := FileAccess.open_compressed(KEEP, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if FileAccess.file_exists(KEEP) else null
+	if file == null or file.get_length() < 16 or file.get_64() != key:
+		return []
+	var got: Variant = file.get_var()
+	if not got is Array or (got as Array).size() != count:
+		return []
+	for arrays: Variant in got:
+		if not arrays is Array or (arrays as Array).size() != Mesh.ARRAY_MAX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array \
+				or not arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			return []
+	return got
+
+
+func _write_tiles(key: int, made: Array) -> void:
+	var file := FileAccess.open_compressed(KEEP, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if file != null:   # a full or locked disk only means working them out again
+		file.store_64(key)
+		file.store_var(made)
+
+
+## One ground tile's surface: flat tiles are two triangles. Triangles wind clockwise seen from above.
+func tile_arrays(o: Vector2) -> Array:
 	var n := _tile_cells(o)
 	var cs := TILE / float(n)
 	var hs := PackedFloat32Array()
@@ -435,9 +484,7 @@ func tile_mesh(o: Vector2) -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = norms
 	arrays[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	return arrays
 
 
 ## A paved ribbon along a street that rises or falls: a smooth ramp, or, where the rise is large, a flight of

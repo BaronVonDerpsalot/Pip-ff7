@@ -1,0 +1,22 @@
+{
+	"title": "Shorter waits in and out of Wickwater",
+	"look": [
+		"Play a round of stone skimming and leave: the way back should take a couple of seconds, not seven.",
+		"When the picture appears the grass round Pip is already up."
+	],
+	"pr": 0,
+	"card": "THE-306",
+	"added": "2026-12-23",
+	"order": 95,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			397,
+			-22
+		]
+	}
+}
