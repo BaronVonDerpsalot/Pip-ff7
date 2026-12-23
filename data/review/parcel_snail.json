@@ -1,0 +1,23 @@
+{
+	"title": "A snail with a very urgent parcel",
+	"look": [
+		"Between the Lantern Gate and the Organ Courtyard there is a snail with a parcel on his back. Talk to him.",
+		"Each chapter finds him further on. Use the chapter jumps to see him again: the Market Steps, the road into the market, the market itself.",
+		"In the last chapter he is just past the Humpback Bridge, and he has it for you. Is that a good ending for him?"
+	],
+	"pr": 0,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 3,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-26,
+			200
+		]
+	}
+}

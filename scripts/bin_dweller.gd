@@ -181,12 +181,12 @@ func _stand_in() -> void:
 	add_child(_noise)
 	var way := _to_pip()
 	var mid := _piece.global_position.lerp(_host.pip_node().global_position, 0.3)
-	var view := _clear_view(mid, way)
+	var view := clear_view(_host, mid, way)
 	_host.set("cam_scene", {"at": mid + Vector3(0.0, 0.85, 0.0), "yaw": view.x, "pitch": deg_to_rad(16.0), "dist": view.y})
 
 
-## Over one of Pip's shoulders, whichever has no stall in the way: [yaw, metres back].
-func _clear_view(mid: Vector3, way: Vector3) -> Vector2:
+## Over one shoulder or the other of whoever stands on the `way` side of `mid`, whichever has no stall in it: [yaw, metres back].
+static func clear_view(host: Node3D, mid: Vector3, way: Vector3) -> Vector2:
 	var best := Vector2(atan2(way.x, way.z), 0.0)
 	for turn: float in [0.62, -0.62, 0.95, -0.95, 0.3, -0.3, 1.4, -1.4]:
 		var side := way.rotated(Vector3.UP, turn)
@@ -196,7 +196,7 @@ func _clear_view(mid: Vector3, way: Vector3) -> Vector2:
 			var at := mid + side * (back + 0.3)
 			if not [0.0, 0.7, -0.7].all(func(w: float) -> bool:
 				var p := at + across * w * back / CAM_BACK
-				return _host._free(Vector2(p.x, p.z))):
+				return host._free(Vector2(p.x, p.z))):
 				break
 			back += 0.3
 		if back > best.y + 0.2:
