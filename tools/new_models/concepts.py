@@ -28,6 +28,23 @@ WHO_IDS = {
     "frog_granny": "a short stout old frog grandmother with olive-green skin and a pale belly, a spotted red headscarf tied under her chin, a long brown dress with a cream apron",
     "frog_slim": "a tall thin elegant frog gentleman with bright green skin, a small round vermilion hat with a turned-up brim, a gold festival sash over a cream shirt, long dark trousers",
 }
+# The grim batch: the shrooms and their minions, spoiled things that never explain themselves (docs/story: "The shrooms").
+GRIM = ("grim dark fairytale mushroom monster, stocky squat proportions with a huge head and short thick legs, one giant fleshy mushroom cap growing straight out of the skull, "
+        "pale gills under the cap, no neck, no hat, menacing and rotten, matte muted sickly colours of bone, bruise purple, mould green and rust, ")
+GRIM_IDS = {
+    "shroom_warlord": "a hulking mushroom warlord, a vast cracked black-red toadstool cap, two pale burning eyes in deep shadow under it, spiked rusted iron shoulder plates, a torn dark red loincloth, huge iron gauntlets",
+    "shroom_priest": "a sinister mushroom priest, a tall drooping bone-white bell-shaped toadstool cap that covers the eyes, a thin grim stitched mouth, long ragged purple-black robe over short legs, long pale fingers",
+    "shroom_butcher": "a fat bloated mushroom butcher, a lumpy wide brown toadstool cap covered in blisters, tiny mean white eyes, a wide jaw of blunt teeth, grey-green skin, a stained leather apron over a huge belly, massive forearms",
+    "shroom_captain": "a cruel mushroom army captain, a tall dark-red toadstool cap with pale warts, one glowing eye and one eye sewn shut, pale fungus skin, long dark military coat with tarnished brass buttons, tall boots",
+    "shroom_jailer": "a heavy mushroom jailer, stacked grey shelves of bracket fungus growing out of the head, a rusted iron mask bolted over the whole face with one glowing eye slit, bare grey arms wrapped in chains, ring of keys on the belt",
+    "shroom_stalker": "a creeping mushroom stalker, a tall ink-black ink-cap toadstool head melting and dripping at the edges, two round blank white eyes, black wiry body wrapped in torn grey rags, long clawed hands",
+    "shroom_brute": "a giant mushroom brute, a swollen mould-green toadstool cap grown over with little orange mushrooms, small glowing eyes, a wide crooked jaw of tusks, enormous fists, tiny legs, ragged shorts",
+    "shroom_witch": "a hunched old mushroom witch, a wide ragged violet toadstool cap with a curled frilly rim, long crooked nose, glowing sickly yellow eyes, shawl of cobweb and roots, bony hands",
+    "minion_sporeling": "a small nasty mushroom goblin child, an oversized spotted sickly-yellow cap, a huge grin of tiny sharp teeth, round black eyes, skinny little arms and legs, a loincloth of dead leaves",
+    "minion_rotcap": "a small hunched mushroom goblin, a dark rotten split cap with a bite out of it, one big bulging pale eye and one tiny one, long arms, bandy legs, a rope belt",
+    "minion_bonecap": "a small skeletal mushroom creature, a bleached white cap shaped like a skull with dark hollow eyes, thin stick body with ribs showing, knobbly knees",
+    "minion_mouldling": "a small squat furry mould creature, covered in shaggy grey-green mould fur, a tiny red mushroom growing on top of its head, wide mouth, angry little orange eyes, stubby arms and legs",
+}
 PROP_IDS = {
     # foes for the platformer and the battles
     "foe_burr": "a grumpy round chestnut burr creature covered in thick blunt purple-brown spikes, two angry yellow eyes, two stubby little feet",
@@ -81,6 +98,7 @@ EXTRA = {"woman": LEAD + "a single character concept, flat 2D cel shading, clean
 def prompts():
     out = {k: LEAD + WHO + v + END for k, v in WHO_IDS.items()}
     out.update({k: LEAD + PROP + v + END for k, v in PROP_IDS.items()})
+    out.update({k: LEAD + GRIM + WHO + v + END for k, v in GRIM_IDS.items()})
     out.update(EXTRA)
     return out
 
