@@ -1,0 +1,7 @@
+{
+	"title": "Steam at the baths, smoke from the chimneys",
+	"look": ["Walk down the road to the Steam Baths: you should know them by the steam before you get there.", "In the forecourt, is it a great deal of steam, or too much? It should never hide Pip.", "Tilt the camera up for the chimneys. Low picture quality has none of it."],
+	"pr": 0, "card": "THE-317", "added": "2026-12-23", "order": 70,
+	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [-5.4, 252],
+		"see": [{"at": [-17, 370], "say": "Follow the steam to the Steam Baths.", "h": 5}, {"at": "SB.e1", "say": "See the foot bath steam.", "h": 4}]}
+}
