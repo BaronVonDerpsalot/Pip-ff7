@@ -2,6 +2,7 @@
 	"title": "Minigame: The frog choir",
 	"look": [
 		"A new game: each singer wakes only to a fart of its own size (tap, hold, hold longer). Is that different enough from the band?",
+		"Gas was too tight to win. It now comes back faster and the frogs speed up less: can you get to the end with some to spare?",
 		"It sings Frere Jacques now, and your tune is saved for the cinematic. Does the round work?"
 	],
 	"pr": 491,
@@ -19,5 +20,5 @@
 			226
 		]
 	},
-	"rev": 2
+	"rev": 3
 }
