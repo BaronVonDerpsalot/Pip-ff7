@@ -14,7 +14,13 @@ const WINDOWS := ["Wall_Plaster_Window_Wide_Flat", "Wall_Plaster_Window_Wide_Rou
 
 static var _meshes: Dictionary = {}
 static var _cache: Dictionary = {}
+static var _chimneys: Dictionary = {}   # the same keys, where the chimney has one: the middle of its top, in the house's own frame
 static var _filled: Dictionary = {}
+
+
+## The top of the chimney of the house `build` makes from the same numbers, or Vector3.INF if it has none (or isn't built yet).
+static func chimney_top(cells_x: int, cells_z: int, storeys: int, seed_: int) -> Vector3:
+	return _chimneys.get("%d|%d|%d|%d" % [cells_x, cells_z, storeys, seed_], Vector3.INF)
 
 
 ## The merged mesh of one house. `seed_` picks windows, roof and chimney, so the same seed always builds the same house.
@@ -96,7 +102,10 @@ static func build(cells_x: int, cells_z: int, storeys: int, seed_: int) -> Array
 	# a chimney on the roof, on the side away from the door
 	if rng.randf() < 0.75:
 		var cx := rng.randf_range(-0.28, 0.28) * w
-		_add(sts, "Prop_Chimney", Transform3D(Basis.IDENTITY, Vector3(cx, wall_h + 1.2, -d * 0.18)))
+		var at := Vector3(cx, wall_h + 1.2, -d * 0.18)
+		_add(sts, "Prop_Chimney", Transform3D(Basis.IDENTITY, at))
+		var pot := _mesh_of("Prop_Chimney").get_aabb()
+		_chimneys[key] = at + Vector3(pot.get_center().x, pot.end.y, pot.get_center().z)
 	var mesh := ArrayMesh.new()
 	for st in sts:
 		if _filled.get(st, false) or st == sts[4]:
