@@ -95,6 +95,7 @@ var _ink_mat: ShaderMaterial
 var _camera: Camera3D
 var _toon_mats: Array[ShaderMaterial] = []
 var _rest_pose: PipRestPose
+var _talk_pose: PipTalkPose
 ## Which rest pose Pip wants him in; he eases into it (and back out of it) on his own.
 var rest := Rest.STAND
 var _head: BoneAttachment3D
@@ -167,6 +168,18 @@ static func pose_camera(camera: Camera3D, degrees: float, grow := 1.0) -> void:
 	var up := Vector3(0.0, cos(e), -sin(e))
 	var looks_at := up * FEET_BELOW_CENTRE * grow
 	camera.look_at_from_position(looks_at - forward * CAMERA_DISTANCE * grow, looks_at, Vector3.UP)
+
+
+## The layer that lets him talk and fidget (PipTalkPose), made the first time somebody asks.
+func talk_pose() -> PipTalkPose:
+	if _talk_pose == null:
+		_talk_pose = PipTalkPose.new()
+		var skeletons := _model.find_children("*", "Skeleton3D", true, false)
+		if skeletons.is_empty():
+			add_child(_talk_pose)
+		else:
+			skeletons[0].add_child(_talk_pose)
+	return _talk_pose
 
 
 ## Gives the sprite frames one frame, this viewport, under every animation name the sprite uses.

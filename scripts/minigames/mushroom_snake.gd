@@ -15,6 +15,7 @@ const BROW_TEX := preload("res://assets/pip/live3d/pip_live_pip texture.png")
 const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
 const EAT_SOUND := preload("res://assets/minigames/platformer/kenney/coin.ogg")
+const TUNE := "res://assets/music/mushroom/mushroom_waltz.ogg"
 const GULP_SOUND := preload("res://assets/audio/skim/plop.ogg")
 
 ## Ice creams that win the game.
@@ -50,7 +51,12 @@ const PIP_HEIGHT_IN_CELLS := 1.6
 const CLOSE_AT := Vector3(0, 2.4, 6.2)
 const CLOSE_LOOK := 1.5
 
+## Quietens the music of wherever he was (MinigameLink): the game has a tune of its own.
+var own_music := true
+
 var _rng := RandomNumberGenerator.new()
+var _tune: AudioStreamPlayer
+var _big_ones: Array[MeshInstance3D] = []
 var _cells: Array[Vector2i] = []        # head first
 var _prev: Array[Vector2i] = []         # where each segment was last step, for smooth motion
 var _dir := Vector2i(1, 0)
@@ -67,6 +73,7 @@ var _stick_ready := false   # false until the stick has been at rest once
 var _score := 0
 var _best := 0
 var _treat := Vector2i(-1, -1)
+var _served := 0            # which ice cream is next
 
 var _head: Node3D
 var _head_scale := 1.0
@@ -114,6 +121,14 @@ func _build_world() -> void:
 	we.environment = _env
 	add_child(we)
 
+	# The snake and the mushrooms light themselves; this is for the ice creams.
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.ambient_light_color = Color(0.86, 0.8, 0.92)
+	_env.ambient_light_energy = 0.8
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55.0, 28.0, 0.0)
+	add_child(sun)
+
 	_camera = Camera3D.new()
 	_camera.fov = 50.0
 	add_child(_camera)
@@ -121,9 +136,9 @@ func _build_world() -> void:
 	# The board: a swimming, hue-cycling meadow, with a low hedge of mushrooms for walls.
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(grid.x + 6, grid.y + 6) * CELL
-	plane.subdivide_width = 60
-	plane.subdivide_depth = 60
+	plane.size = Vector2(grid.x + 46, grid.y + 40) * CELL
+	plane.subdivide_width = 110
+	plane.subdivide_depth = 100
 	ground.mesh = plane
 	_ground_mat = ShaderMaterial.new()
 	_ground_mat.shader = _trip_shader()
@@ -137,6 +152,9 @@ func _build_world() -> void:
 	for y in range(0, grid.y):
 		_wall_mushroom(Vector2i(-1, y))
 		_wall_mushroom(Vector2i(grid.x, y))
+
+	_giants()
+	_spores()
 
 	_hull = ShaderMaterial.new()
 	_hull.shader = HULL
@@ -261,6 +279,8 @@ func _intro() -> void:
 	t.tween_callback(func() -> void:
 		shroom.queue_free()
 		_play(GULP_SOUND)
+		if _tune == null:
+			_play_tune()
 		Feel.rumble(&"hit")
 		_big.text = "...whoa.")
 	t.tween_property(self, "_intro_grow", 1.0, intro_time * 0.4)
@@ -275,6 +295,8 @@ func _end_intro() -> void:
 	if is_instance_valid(_intro_shroom):
 		_intro_shroom.queue_free()
 	_intro_grow = 1.0
+	if _tune == null:
+		_play_tune()
 	_camera_to_game(1.0)
 	_pom.visible = true
 	_ice.visible = true
@@ -395,10 +417,18 @@ func _process(delta: float) -> void:
 	var trip := minf(1.0, 0.55 + _score * 0.03) if _state != "over" else 0.15
 	_ground_mat.set_shader_parameter("trip", trip * (0.5 if GameSettings.reduce_flashing else 1.0))
 	_env.background_color = Color.from_hsv(fmod(0.75 + _time * 0.03, 1.0), 0.55, 0.35)
+	if _tune != null:
+		var pace := 0.72 if _state == "over" else 1.0 + 0.012 * minf(_score, WIN_SCORE)
+		_tune.pitch_scale = move_toward(_tune.pitch_scale, pace, delta * 0.45)
+	for i in _big_ones.size():
+		var breath := sin(_time * 1.6 + i * 1.3)
+		var size: float = _big_ones[i].get_meta(&"size")
+		_big_ones[i].scale = Vector3(1.0 + 0.06 * breath, 1.0 - 0.07 * breath, 1.0 + 0.06 * breath) * size
 	_ice_pop = maxf(0.0, _ice_pop - delta * 6.0)
-	_ice.rotation.y += delta * 2.0
+	# It spins, leaning back from the camera high above, which would otherwise only see its cherry.
+	_ice.basis = Basis(Vector3.RIGHT, -0.75) * Basis(Vector3.UP, _time * 2.0)
 	_ice.position.y = 0.08 + sin(_time * 4.0) * 0.08
-	_ice.scale = Vector3.ONE * (1.6 + 0.5 * sin(_ice_pop * PI))
+	_ice.scale = Vector3.ONE * (1.75 + 0.5 * sin(_ice_pop * PI))
 	_head_pop = maxf(0.0, _head_pop - delta * 6.0)
 	_head.scale = Vector3.ONE * _head_scale * _intro_grow * (1.0 + 0.3 * sin(_head_pop * PI))
 	var walking := _state == "playing" and _wait_left <= 0.0 and not _teetering
@@ -466,6 +496,7 @@ func _eat() -> void:
 	_keep_best()
 	_add_segment()
 	_head_pop = 1.0
+	_sprinkles(_world(_cells[0]))
 	# A little higher each time, up to an octave at the win.
 	_play(EAT_SOUND, pow(2.0, minf(_score, WIN_SCORE) / WIN_SCORE) * 0.8)
 	Feel.vibrate(0.4, 0.2, 0.08)
@@ -557,6 +588,8 @@ func _place_treat() -> bool:
 		return false
 	_treat = free[_rng.randi() % free.size()]
 	var at := _world(_treat)
+	_served += 1
+	(_ice as MeshInstance3D).mesh = KitForms.ice_cream_mesh(_served, _served * 2)
 	_ice.position = Vector3(at.x, 0.0, at.z)
 	_ice.visible = true
 	_ice_pop = 1.0
@@ -618,33 +651,12 @@ func _world(c: Vector2i) -> Vector3:
 	return Vector3((c.x - (grid.x - 1) * 0.5) * CELL, 0.0, (c.y - (grid.y - 1) * 0.5) * CELL)
 
 
+## The next ice cream along: five kinds in five flavours, so no two in a row are alike.
 func _ice_cream() -> Node3D:
-	var root := Node3D.new()
-	var cone := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.22
-	cm.bottom_radius = 0.0
-	cm.height = 0.5
-	cone.mesh = cm
-	cone.position.y = 0.25
-	cone.material_override = _toon(Color(0.86, 0.62, 0.32))
-	root.add_child(cone)
-	var colours := [Color(1.0, 0.95, 0.8), Color(1.0, 0.5, 0.7)]
-	for i in 2:
-		var scoop := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.2
-		sm.height = 0.4
-		scoop.mesh = sm
-		scoop.position.y = 0.55 + i * 0.26
-		scoop.material_override = _toon(colours[i])
-		root.add_child(scoop)
-	var hull := ShaderMaterial.new()
-	hull.shader = HULL
-	hull.set_shader_parameter("thickness", 0.025)
-	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		(mi.material_override as ShaderMaterial).next_pass = hull
-	return root
+	_served += 1
+	var ice := MeshInstance3D.new()
+	ice.mesh = KitForms.ice_cream_mesh(_served, _served * 2)
+	return ice
 
 
 func _mushroom() -> Node3D:
@@ -686,6 +698,115 @@ func _wall_mushroom(c: Vector2i) -> void:
 	m.scale = Vector3.ONE * _rng.randf_range(1.2, 1.9)
 	m.rotation.y = _rng.randf() * TAU
 	add_child(m)
+
+
+## Mushrooms as big as houses all round the board, breathing in and out.
+func _giants() -> void:
+	var caps := [Color(0.93, 0.25, 0.3), Color(0.98, 0.62, 0.2), Color(0.55, 0.42, 0.9), Color(0.25, 0.72, 0.72), Color(0.95, 0.45, 0.75)]
+	for i in 26:
+		var a := TAU * i / 26.0
+		var out := Vector2(cos(a), sin(a)) * Vector2(grid.x * 0.5 + 5.0, grid.y * 0.5 + 4.5) * _rng.randf_range(1.0, 1.35)
+		if out.y > grid.y * 0.5 + 1.0:
+			continue   # none between the board and the camera
+		var root := Node3D.new()
+		KitForms.tube(root, 0.34, 0.24, 1.3, KitForms.paint(Color(1.0, 0.95, 0.84), 0.03))
+		var cap := SphereMesh.new()
+		cap.radius = 0.95
+		cap.height = 1.0
+		cap.is_hemisphere = true
+		KitForms.add(root, cap, KitForms.paint(caps[i % caps.size()], 0.03), Vector3(0.0, 1.1, 0.0))
+		for k in 7:
+			var b := k * 2.4
+			var up := 0.3 + 0.09 * k
+			KitForms.ball(root, 0.13, KitForms.paint(Color(1.0, 0.98, 0.92), 0.0),
+					Vector3(cos(b) * sqrt(1.0 - up * up) * 0.95, 1.1 + up, sin(b) * sqrt(1.0 - up * up) * 0.95))
+		var giant := MeshInstance3D.new()
+		giant.mesh = KitForms.baked(root)
+		giant.position = Vector3(out.x, -0.2, out.y)
+		giant.rotation.y = a
+		giant.set_meta(&"size", _rng.randf_range(1.6, 3.4))
+		add_child(giant)
+		_big_ones.append(giant)
+
+
+## Lights drifting up off the ground, in every colour.
+func _spores() -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 70
+	p.lifetime = 7.0
+	p.preprocess = 7.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(grid.x * 0.5 + 6.0, 0.2, grid.y * 0.5 + 5.0)
+	p.direction = Vector3.UP
+	p.spread = 25.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.25
+	p.initial_velocity_max = 0.8
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 1.0
+	var dot := SphereMesh.new()
+	dot.radius = 0.07
+	dot.height = 0.14
+	dot.radial_segments = 8
+	dot.rings = 4
+	dot.material = _spark_paint()
+	p.mesh = dot
+	p.color_initial_ramp = _rainbow()
+	add_child(p)
+
+
+func _spark_paint() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	return mat
+
+
+func _rainbow() -> Gradient:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+	g.colors = PackedColorArray([Color(1.0, 0.6, 0.75), Color(1.0, 0.92, 0.5), Color(0.6, 1.0, 0.7), Color(0.6, 0.85, 1.0), Color(0.85, 0.65, 1.0)])
+	return g
+
+
+## Sprinkles thrown up where an ice cream was.
+func _sprinkles(at: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = 26
+	p.lifetime = 0.8
+	p.explosiveness = 1.0
+	p.direction = Vector3.UP
+	p.spread = 55.0
+	p.gravity = Vector3(0.0, -13.0, 0.0)
+	p.initial_velocity_min = 3.5
+	p.initial_velocity_max = 7.0
+	p.angular_velocity_max = 600.0
+	p.particle_flag_rotate_y = true
+	var bit := CapsuleMesh.new()
+	bit.radius = 0.045
+	bit.height = 0.24
+	bit.radial_segments = 6
+	bit.rings = 2
+	bit.material = _spark_paint()
+	p.mesh = bit
+	p.color_initial_ramp = _rainbow()
+	p.position = at + Vector3(0.0, 0.5, 0.0)
+	add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
+## Its own tune (tools/music/mushroom_waltz.py), a touch quicker and higher with every ice cream; it winds down when he crashes.
+func _play_tune() -> void:
+	_tune = AudioStreamPlayer.new()
+	var waltz := load(TUNE) as AudioStreamOggVorbis
+	waltz.loop = true
+	_tune.stream = waltz
+	_tune.bus = GameSettings.bus("Music")
+	_tune.volume_db = -5.0
+	add_child(_tune)
+	_tune.play()
 
 
 func _toon(colour: Color) -> ShaderMaterial:

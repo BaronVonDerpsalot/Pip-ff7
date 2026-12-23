@@ -1,12 +1,13 @@
 {
 	"title": "Minigame: Mushroom snake",
 	"look": [
-		"Sound change: the gibberish voice at the win is gone.",
-		"Is the start clear, and is it fair?"
+		"Five proper ice creams in five flavours, sprinkles when he eats one, and giant mushrooms breathing round the board.",
+		"It has its own tune: a giddy fairground waltz that speeds up with every ice cream. Do you like it?"
 	],
-	"pr": 422,
+	"pr": 521,
 	"card": "THE-286",
 	"added": "2026-12-22",
+	"rev": 3,
 	"order": 210,
 	"jump": {
 		"game": "mushroom_snake",
@@ -15,6 +16,5 @@
 			"lm_welcomed": true,
 			"firefly_joined": true
 		}
-	},
-	"rev": 2
+	}
 }

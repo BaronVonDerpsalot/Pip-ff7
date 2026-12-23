@@ -27,7 +27,17 @@ A spot with `"stage": {"at": [x, z], "yaw": deg}` plays on that patch of a squar
 - The best score is the save flag `skim_best`.
 - Rings are drawn by the water shaders (`lake_water.gdshader`, `stone_skim_lake.gdshader`), broad enough to read at 20 m.
 
+## A 2D game in a 3D place
+Fart flight, Hello snap, symbol sudoku and Mushroom Snake still play in 2D, with live 3D round and in them:
+- `LiveSet` (`scripts/minigames/live_set.gd`): one of the platformer's 3D settings (`platformer_backdrop.gd`, by name) behind a 2D game.
+- `KitForms` (`scripts/minigames/kit_forms.gd`): shapes made in code with the village's paint and ink (bulrushes, ice creams, herons, clouds, the sudoku symbols). `KitForms.Sheet` renders them live into one picture that a 2D `draw_` call takes pieces from. Swap one for a Meshy model by changing its function here.
+- `FlightWorld`: fart flight's sky, clouds and marsh, scrolling with the game.
+- `PipTalkPose` (`scripts/pip_talk_pose.gd`): talking, mouth shapes, teasing and small idle turns for `PipLive3D`, bones moved in code on top of the clip that is playing. Get it with `pip.talk_pose()`.
+- Music of a game's own: `own_music := true`, and play it on the Music bus. Mushroom Snake's waltz is written by `tools/music/mushroom_waltz.py`.
+
 ## Gotchas
+- (2026-12-23) Kenney's cube clouds look like cubes from below or close up. Use `KitForms.cloud`.
+- (2026-12-23) Pip's arms raised straight up vanish behind his head: stop at about 72 degrees.
 - The 2D prototype's own green sweet spot (20 degrees) plopped below full power because a stone hitting steeper than 28 degrees sank. `MAX_IMPACT` is now 34, so 20 degrees at 0.9 power gives about 9 skips (maths checked in `tests/test_minigame_3d.gd`).
 - Cloud screenshots: `scratch/skim3d/shot.tscn` under `xvfb-run` with `--resolution 1920x1080` renders the arena in software.
 - Frame time cannot be measured in the cloud (llvmpipe). Use F7 (`recipes/fps-logging.md`) on the PC.

@@ -9,7 +9,6 @@ extends Node3D
 const NATURE := "res://assets/fancy_world/models/"
 const TOWN := "res://assets/fancy_world/town/"
 const HOUSES := "res://assets/houses/"
-const CLOUD := "res://assets/minigames/platformer/kenney/cloud.glb"
 
 ## The ground's height when the camera is at its lowest, and how much of the camera's climb it follows.
 const GROUND_Y := -1.5
@@ -117,9 +116,9 @@ var _to := 0.0
 var _floor_cam := 0.0
 
 
-## Makes the setting for a level `width` cells long. `floor_cam` is the camera's lowest height in it.
+## Makes the setting for a level (or the setting of that name, for LiveSet) `width` cells long. `floor_cam` is the camera's lowest height in it.
 func build(level_id: String, width: float, floor_cam: float, env: Environment, sun: DirectionalLight3D) -> void:
-	_set = SETTINGS[FOR_LEVEL.get(level_id, "pond")]
+	_set = SETTINGS[level_id if SETTINGS.has(level_id) else FOR_LEVEL.get(level_id, "pond")]
 	_rng.seed = hash(level_id)
 	_from = 0.0
 	_to = width
@@ -332,11 +331,9 @@ func _make_hills() -> void:
 func _make_clouds() -> void:
 	var x := _from - MARGIN
 	while x < _to + MARGIN:
-		var cloud := (load(CLOUD) as PackedScene).instantiate() as Node3D
-		cloud.scale = Vector3.ONE * _rng.randf_range(3.0, 6.0)
+		var cloud := KitForms.cloud(_rng.randi(), Color(0.93, 0.93, 0.95) if _set.get("grey", false) else (Color(1.0, 0.985, 0.96) * _set.get("tint", Color.WHITE)).clamp())
+		cloud.scale = Vector3.ONE * _rng.randf_range(3.5, 7.5)
 		cloud.position = Vector3(x, _rng.randf_range(15.0, 30.0), _rng.randf_range(-75.0, -45.0))
-		for mesh: MeshInstance3D in cloud.find_children("*", "MeshInstance3D", true, false):
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(cloud)
 		_clouds.append(cloud)
 		x += _rng.randf_range(12.0, 24.0)

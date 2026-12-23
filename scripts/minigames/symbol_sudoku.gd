@@ -101,6 +101,7 @@ var _pops := {}                  # cell -> seconds left of its pop
 var _flashes := {}               # cell -> seconds left of its flash
 var _shown_pad := false
 var _nav: MenuNav
+var _sheet: KitForms.Sheet
 var _live: PipLive3D
 var _pip: Sprite2D
 var _pip_tween: Tween
@@ -116,6 +117,13 @@ func _ready() -> void:
 	else:
 		_rng.randomize()
 	size = SIZE
+	_sheet = KitForms.Sheet.new()
+	add_child(_sheet)
+	# The Lantern Market's green, live 3D, behind the rock.
+	var place := LiveSet.new()
+	add_child(place)
+	place.build("village", Vector3(23.0, 3.6, 8.0), Vector3(23.0, 2.6, -12.0))
+	place.drift = Vector2(0.35, 0.06)
 	var scenery := Control.new()
 	scenery.show_behind_parent = true
 	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -806,16 +814,8 @@ func _process(delta: float) -> void:
 
 ## What never changes: the moss, the rock with its cracks, and Pip's shadow.
 func _draw_scenery(on: Control) -> void:
-	on.draw_rect(Rect2(Vector2.ZERO, SIZE), Color(0.5, 0.62, 0.42))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	for k in 60:
-		var at := Vector2(rng.randf() * SIZE.x, rng.randf() * SIZE.y)
-		on.draw_circle(at, rng.randf_range(20, 90), Color(0.42, 0.55, 0.35, 0.25) if k % 2 == 0 else Color(0.62, 0.72, 0.48, 0.22))
-	for k in 90:
-		var foot := Vector2(rng.randf() * SIZE.x, rng.randf() * SIZE.y)
-		for blade in 3:
-			on.draw_line(foot, foot + Vector2((blade - 1) * 7.0, -rng.randf_range(12, 22)), Color(0.34, 0.47, 0.28, 0.7), 3.0, true)
 	on.draw_set_transform(PIP_AT + Vector2(0, 160), 0.0, Vector2(1.0, 0.28))
 	on.draw_circle(Vector2.ZERO, 120.0, Color(0.1, 0.16, 0.08, 0.35))
 	on.draw_set_transform(Vector2.ZERO)
@@ -980,28 +980,7 @@ func _draw_choice() -> void:
 
 ## Tadpole, frog, or a big warty toad.
 func _draw_level_creature(k: int, at: Vector2) -> void:
-	var ink := Color(0.16, 0.1, 0.09)
-	match k:
-		0:
-			var tail := PackedVector2Array()
-			for t in 9:
-				tail.append(at + Vector2(10 + t * 9, sin(t * 0.9) * 10))
-			draw_polyline(tail, ink, 9.0)
-			draw_circle(at, 30, ink)
-			draw_circle(at, 25, Color(0.35, 0.4, 0.3))
-			draw_circle(at + Vector2(-10, -8), 6, Color.WHITE)
-		1:
-			_draw_symbol(3, at, 56.0, false)
-		_:
-			draw_circle(at + Vector2(0, 10), 58, ink)
-			draw_circle(at + Vector2(0, 10), 53, Color(0.55, 0.42, 0.25))
-			for w: Vector2 in [Vector2(-25, 20), Vector2(20, 35), Vector2(28, 0), Vector2(-5, 45)]:
-				draw_circle(at + w, 7, Color(0.42, 0.3, 0.17))
-			for sx: float in [-24.0, 24.0]:
-				draw_circle(at + Vector2(sx, -36), 16, ink)
-				draw_circle(at + Vector2(sx, -36), 12, Color(1.0, 0.85, 0.3))
-				draw_line(at + Vector2(sx - 12, -36), at + Vector2(sx + 12, -36), ink, 4.0)  # heavy lids
-			draw_line(at + Vector2(-30, 18), at + Vector2(30, 18), ink, 5.0)
+	_draw_symbol([10, 3, 11][k], at, 62.0, false)
 
 
 func _clashes() -> Dictionary:
@@ -1017,83 +996,10 @@ func _clashes() -> Dictionary:
 	return out
 
 
-## The nine symbols, drawn simply: placed symbols get a scratchier, thinner ink than the givens.
+## One of the nine symbols: a little 3D thing (KitForms.symbol), out of one live picture they are all in. A symbol placed by
+## the player sits on a patch of blue chalk, so it can be told from the givens.
 func _draw_symbol(d: int, at: Vector2, s: float, placed: bool) -> void:
-	var ink := Color(0.16, 0.1, 0.09) if not placed else Color(0.2, 0.25, 0.55)
-	var w := 4.0
-	match d:
-		1:  # mushroom
-			draw_rect(Rect2(at + Vector2(-s * 0.2, -s * 0.1), Vector2(s * 0.4, s * 0.8)), Color(0.97, 0.93, 0.85))
-			draw_rect(Rect2(at + Vector2(-s * 0.2, -s * 0.1), Vector2(s * 0.4, s * 0.8)), ink, false, w)
-			var cap := _arc(at + Vector2(0, -s * 0.05), s * 0.85, PI, TAU)
-			draw_colored_polygon(cap, Color(0.88, 0.18, 0.15))
-			draw_polyline(cap + PackedVector2Array([cap[0]]), ink, w)
-			draw_circle(at + Vector2(-s * 0.35, -s * 0.4), s * 0.12, Color.WHITE)
-			draw_circle(at + Vector2(s * 0.3, -s * 0.55), s * 0.1, Color.WHITE)
-		2:  # ice cream
-			var cone := PackedVector2Array([at + Vector2(-s * 0.45, 0), at + Vector2(s * 0.45, 0), at + Vector2(0, s)])
-			draw_colored_polygon(cone, Color(0.86, 0.62, 0.32))
-			draw_polyline(cone + PackedVector2Array([cone[0]]), ink, w)
-			draw_circle(at + Vector2(0, -s * 0.25), s * 0.5, ink)
-			draw_circle(at + Vector2(0, -s * 0.25), s * 0.5 - w, Color(1.0, 0.65, 0.75))
-		3:  # frog
-			draw_circle(at + Vector2(0, s * 0.15), s * 0.75, ink)
-			draw_circle(at + Vector2(0, s * 0.15), s * 0.75 - w, Color(0.45, 0.72, 0.3))
-			for sx: float in [-0.4, 0.4]:
-				draw_circle(at + Vector2(s * sx, -s * 0.55), s * 0.25, ink)
-				draw_circle(at + Vector2(s * sx, -s * 0.55), s * 0.25 - w, Color.WHITE)
-				draw_circle(at + Vector2(s * sx, -s * 0.55), s * 0.1, ink)
-			draw_arc(at + Vector2(0, s * 0.1), s * 0.4, 0.3, PI - 0.3, 12, ink, w)
-		4:  # firefly
-			draw_circle(at + Vector2(0, s * 0.3), s * 0.55, Color(1.0, 0.95, 0.4, 0.45))
-			draw_circle(at + Vector2(0, s * 0.3), s * 0.3, Color(1.0, 0.9, 0.3))
-			draw_circle(at + Vector2(0, -s * 0.25), s * 0.28, ink)
-			draw_line(at + Vector2(-s * 0.1, -s * 0.45), at + Vector2(-s * 0.35, -s * 0.85), ink, w)
-			draw_line(at + Vector2(s * 0.1, -s * 0.45), at + Vector2(s * 0.35, -s * 0.85), ink, w)
-			draw_arc(at + Vector2(-s * 0.4, -s * 0.1), s * 0.3, 0, TAU, 14, ink, w * 0.7)
-			draw_arc(at + Vector2(s * 0.4, -s * 0.1), s * 0.3, 0, TAU, 14, ink, w * 0.7)
-		5:  # pom-pom
-			for k in 10:
-				var a := k * TAU / 10.0
-				draw_circle(at + Vector2(cos(a), sin(a)) * s * 0.55, s * 0.3, ink)
-			for k in 10:
-				var a := k * TAU / 10.0
-				draw_circle(at + Vector2(cos(a), sin(a)) * s * 0.55, s * 0.3 - w, Color(1.0, 0.95, 0.85))
-			draw_circle(at, s * 0.55, Color(1.0, 0.95, 0.85))
-		6:  # lily pad
-			var pad := _arc(at, s * 0.85, 0.35, TAU - 0.35)
-			pad.append(at)
-			draw_colored_polygon(pad, Color(0.35, 0.6, 0.3))
-			draw_polyline(pad + PackedVector2Array([pad[0]]), ink, w)
-			draw_circle(at + Vector2(-s * 0.2, -s * 0.2), s * 0.22, Color(1.0, 0.75, 0.85))
-		7:  # cattail
-			draw_line(at + Vector2(0, s), at + Vector2(0, -s), ink, w + 2)
-			draw_line(at + Vector2(0, s), at + Vector2(0, -s), Color(0.4, 0.6, 0.25), w - 1)
-			var head := Rect2(at + Vector2(-s * 0.2, -s * 0.7), Vector2(s * 0.4, s * 0.9))
-			draw_rect(head, Color(0.5, 0.3, 0.16))
-			draw_rect(head, ink, false, w)
-			draw_line(at + Vector2(0, s * 0.6), at + Vector2(s * 0.6, -s * 0.1), Color(0.4, 0.6, 0.25), w)
-		8:  # acorn
-			var nut := _arc(at + Vector2(0, s * 0.05), s * 0.55, 0, PI)
-			nut.append(at + Vector2(-s * 0.55, s * 0.05))
-			draw_colored_polygon(nut, Color(0.78, 0.55, 0.3))
-			draw_polyline(nut, ink, w)
-			var cup := _arc(at + Vector2(0, s * 0.05), s * 0.62, PI, TAU)
-			draw_colored_polygon(cup, Color(0.48, 0.33, 0.2))
-			draw_polyline(cup + PackedVector2Array([cup[0]]), ink, w)
-			draw_line(at + Vector2(0, -s * 0.55), at + Vector2(s * 0.15, -s * 0.85), ink, w)
-		9:  # snail
-			draw_circle(at + Vector2(s * 0.1, -s * 0.05), s * 0.6, ink)
-			draw_circle(at + Vector2(s * 0.1, -s * 0.05), s * 0.6 - w, Color(0.85, 0.65, 0.4))
-			draw_arc(at + Vector2(s * 0.1, -s * 0.05), s * 0.3, 0, TAU * 0.8, 16, ink, w)
-			draw_line(at + Vector2(-s * 0.9, s * 0.55), at + Vector2(s * 0.8, s * 0.55), ink, w + 2)
-			draw_line(at + Vector2(-s * 0.7, s * 0.5), at + Vector2(-s * 0.85, -s * 0.2), ink, w)
-			draw_circle(at + Vector2(-s * 0.85, -s * 0.2), s * 0.08, ink)
-
-
-func _arc(centre: Vector2, r: float, from: float, to: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for k in 17:
-		var a := lerpf(from, to, k / 16.0)
-		pts.append(centre + Vector2(cos(a), sin(a)) * r)
-	return pts
+	if placed:
+		draw_circle(at, s * 1.18, Color(0.42, 0.62, 0.95, 0.36))
+	var half := Vector2.ONE * s * KitForms.Sheet.ROOM / 2.0
+	draw_texture_rect_region(_sheet.get_texture(), Rect2(at - half, half * 2.0), KitForms.Sheet.part(d))
