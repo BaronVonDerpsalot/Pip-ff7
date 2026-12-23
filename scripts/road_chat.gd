@@ -230,7 +230,7 @@ func _shout(delta: float) -> void:
 		_shouted = (_shouted + 1) % (_chat["lines"] as Array).size()
 		_line = _shouted - 1
 		_next_line()
-		_left = reading_time(_label.text) * 0.6 + SHOUT_GAP
+		_left = maxf(reading_time(_label.text) * 0.6, Spoken.seconds(_chat["lines"][_line]["who"], _chat["lines"][_line]["text"])) + SHOUT_GAP
 	elif _left <= SHOUT_GAP:
 		_label.visible = false
 	_follow()
@@ -255,7 +255,7 @@ func _next_line() -> void:
 	if _line == lines.size() - 1 and _chat["id"] != CHASE:
 		GameState.set_flag(HEARD + String(_chat["id"]))
 	var line := lines[_line]
-	_left = reading_time(line["text"])
+	_left = maxf(reading_time(line["text"]), Spoken.seconds(line["who"], line["text"]) + 0.35)
 	_label.text = Babble.shown(line["text"])
 	_label.modulate = TINT[line["who"]]
 	_label.visible = true

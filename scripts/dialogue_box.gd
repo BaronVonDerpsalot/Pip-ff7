@@ -145,6 +145,7 @@ static func load_conversation(id: String, path := LINES_FILE, name_buttons := tr
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
 	for l in (out if name_buttons else []):
+		l["as_written"] = l["text"]  # what a recorded line is filed under (Spoken)
 		l["text"] = ButtonHints.fill(l["text"])  # "press {run_toggle}" names the key or button in use
 	return out
 
@@ -369,13 +370,13 @@ func _show() -> void:
 	_choice_labels.clear()
 	_hand.visible = false
 	_more.visible = false
-	if Babble.has_voice(line.speaker):
-		_babble.say(line.speaker, line.text, line.get("mood", ""))
-	else:
-		_babble.stop()
+	var words: String = line.get("as_written", line.text)
+	_babble.say(line.speaker, words, line.get("mood", ""))
 	if line.speaker == "":
 		LineSounds.play(self, line.text)
 	_talk_left = maxf(TALK_LEAST, line.text.length() * TALK_A_LETTER)
+	if Spoken.clip(line.speaker, words) != null:
+		_talk_left = Spoken.seconds(line.speaker, words)
 	on_show = {"speaker": line.speaker, "expression": line.get("expression", ""), "talking": true, "box": get_instance_id()}
 	line_shown.emit(_at)
 	if not _revealing():
