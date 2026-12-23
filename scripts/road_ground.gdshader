@@ -111,6 +111,8 @@ void vertex() {
 
 void fragment() {
 	vec2 p = wpos.xz;
+	vec2 dx = dFdx(p);
+	vec2 dy = dFdy(p);
 	vec2 field = earth_field(p);
 	float ragged = (vnoise(p * 0.42 + 9.0) - 0.5) * 2.0 + (vnoise(p * 1.7) - 0.5) * 1.0;
 	float tufts = (vnoise(p * 5.5 + 3.0) - 0.5) * 0.55 + (vnoise(p * 13.0) - 0.5) * 0.35;
@@ -135,7 +137,7 @@ void fragment() {
 	float middle = smoothstep(0.52, 0.6, (1.0 - smoothstep(0.3, 1.3, field.y + wander)) * 0.75 + vnoise(p * 0.33 + 60.0) * 0.55 - 0.32 + tufts * 0.6);
 
 	// grass: closes in from the edge in tufts, thin and trodden first
-	vec3 grass = grass_ground(p, grass_a.rgb, grass_b.rgb);
+	vec3 grass = grass_ground(wpos, CAMERA_POSITION_WORLD, grass_a.rgb, grass_b.rgb, dx, dy, out_m > -4.6 || field.y < 5.0);
 	float trodden = smoothstep(-2.4, 0.2, out_m + tufts);
 	vec3 c = mix(earth, mix(earth, grass, 0.5), trodden * 0.55);
 	float green = max(smoothstep(-0.12, 0.12, out_m + tufts * 1.6), middle * on_lane * step(field.x, -1.0) * 0.8);
@@ -149,7 +151,7 @@ void fragment() {
 	float in_m = stone_field(mid) + (vnoise(mid * 0.5 + 15.0) - 0.5) * 1.6;
 	float there = step(smoothstep(-1.7, 1.1, in_m), 0.02 + 0.96 * st.id);
 	float worn = smoothstep(-2.6, 0.6, in_m);
-	float fade = clamp((STONE_M / max(fwidth(p.x) + fwidth(p.y), 1e-4) - 2.5) / 6.0, 0.0, 1.0);
+	float fade = clamp((STONE_M / max(abs(dx.x) + abs(dx.y) + abs(dy.x) + abs(dy.y), 1e-4) - 2.5) / 6.0, 0.0, 1.0);
 	float gap = 0.024 + 0.035 * worn + 0.02 * vnoise(p * 1.7 + 5.0);
 	float body = smoothstep(gap, gap + 0.03, st.edge);
 	vec3 stone = stone_colour(p, st, mid, STONE_M, v_stone_a, v_stone_b, fade);

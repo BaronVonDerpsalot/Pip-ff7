@@ -306,11 +306,20 @@ func drawn(p: Vector2) -> float:
 	var q := (p - o) / cs
 	var c := q.floor()
 	var f := q - c
-	var b := _dot(o + (c + Vector2(1, 0)) * cs)
-	var d := _dot(o + (c + Vector2(0, 1)) * cs)
+	var b := _dot_kept(o + (c + Vector2(1, 0)) * cs)
+	var d := _dot_kept(o + (c + Vector2(0, 1)) * cs)
 	if f.x + f.y <= 1.0:
-		return _dot(o + c * cs) * (1.0 - f.x - f.y) + b * f.x + d * f.y + BASE
-	return _dot(o + (c + Vector2.ONE) * cs) * (f.x + f.y - 1.0) + b * (1.0 - f.y) + d * (1.0 - f.x) + BASE
+		return _dot_kept(o + c * cs) * (1.0 - f.x - f.y) + b * f.x + d * f.y + BASE
+	return _dot_kept(o + (c + Vector2.ONE) * cs) * (f.x + f.y - 1.0) + b * (1.0 - f.y) + d * (1.0 - f.x) + BASE
+
+
+var _dots := {}   # corners already worked out: the roads' floors ask for the same few again and again
+
+
+func _dot_kept(p: Vector2) -> float:
+	if not _dots.has(p):
+		_dots[p] = _dot(p)
+	return _dots[p]
 
 
 ## One corner of the drawn mesh: the land, let down a little under a climbing street's stones so none of it shows through them.

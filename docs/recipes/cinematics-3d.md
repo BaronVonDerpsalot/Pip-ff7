@@ -53,3 +53,9 @@ While a scene or the race has the music, `DistrictMusic.held` is true. `drop_mus
 - (2026-12-22) Under a fade, `ready` before `lamps` or `dance`: it waits (8 s at most) for the streets round Pip. A new step also goes in the verb list in `scripts/cutscene.gd`, or it is skipped with only a warning.
 - (2026-12-22) A lantern is a speck from 20 m. What reads as "they came on one by one" is the halo (`_catch`) and a shot along a row of lamps, not a wide one from above.
 - (2026-12-23) Point a cutaway only at something you have looked at: the Treaty Stone is still a plain orange block, the second drummer has swirl eyes from the start, and the Nutkeep Tree is 160 m from the heron, so it isn't built while he talks.
+- (2026-12-23) After any change to a set (the bandstand got a canopy), film every scene that uses it again: the festival's best
+  shot spent six seconds inside the new roof. `tools/critic/cut.sh` does one scene in two minutes. A jump to a late chapter plays the
+  earlier scenes too unless their `cutscene:<id>` flags are in `--flags`.
+- (2026-12-23) A line that says "everyone" needs an everyone: `crowd 36 <point> <yaw> 7.6 13.5` brings an audience, `keep crowd`
+  leaves them there. Then cut close to a few of them. From 30 m a dance is dots.
+- (2026-12-23) `shot <somebody>` from 2 to 3 m ends up behind Pip's head unless a `place Pip <somebody>+x,z` comes first.

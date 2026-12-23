@@ -45,6 +45,7 @@
 #   lamps dark <point> / lamps catch 16     every lantern out, then back one by one over 16 beats
 #   lamps some 3 4           only the nearest 3 of those still out, over 4 beats, as a player comes in
 #   cast <id> <creature>[:skin] <point> <yaw> [prop= plays=fiddle act= y= h= swirl=1 lift=]   bring someone in; move, place, uncast, keep
+#   crowd 30 <point> <yaw> 7 12 [arc=140]    30 villagers in curved rows 7 to 12 m off the point, on that side, watching it; keep crowd, crowd off
 #   march to 14              (under a cut) the first pair is 14 m along the path
 #   march 12 24 <x,z> <x,z> ...   12 swirl-eyed visitors in little groups along a path in 24 s, mist in front
 #   spot <point> 2 [secs] [y= range=]   one warm light (a candle); festoon   the festival's strings go up on the bandstand
@@ -193,10 +194,12 @@ place Pip 264.4,-8.4 240
 ready
 festoon
 lamps dark 258.5,-12
-cast maestro fennick 259.9,-7.4 200 h=1.1
+cast maestro fennick 262.7,-11.2 82 h=1.1
+cast gent snail 261.6,-19 336 h=0.85 prop=boater_hat
 cast reed frog:croaksworth 258.6,-10.3 86 y=0.8 act=idle_2 plays=pipe
 cast fiddle frog:spawnbury 258.6,-12 84 y=0.8 h=1.05 act=idle_2 plays=fiddle
 cast drum frog:bulratha 260.0,-12.8 79 y=0.8 h=1.15 act=idle_2 plays=drum
+crowd 36 258.5,-12 82 7.6 13.5 arc=150
 spot 260.6,-10.8 2.2 y=2.0 range=8
 music silent 0
 shot 258.4,-12 21 82 9 0 up=2.6 fov=42
@@ -204,7 +207,11 @@ fade in 1.6
 shot 258.4,-12 12 66 7 10 up=2 fov=42 &
 wait 1.4
 (One candle on the stage. Every lantern in the village is out. They have all come to stand in the dark and look at a frog with a drum.)
-Fennick: Ladies. Gentlemen. Frogs. Squirrels. Whatever the gentleman on the end is.
+shot maestro 3.4 100 3 0 up=0.85 fov=40
+Fennick: Ladies. Gentlemen. Frogs. Squirrels.
+shot gent 3.4 350 5 0 up=0.45 fov=40
+Fennick: Whatever the gentleman on the end is.
+shot maestro 6.5 250 10 0 up=1.0 fov=50
 Fennick: From the top. And for the first time in history... in time.
 shot 258.6,-10.3 3.8 84 3 0 up=1.45 fov=38
 music reed 1
@@ -227,12 +234,12 @@ shot 258.5,-12 10 62 5 0 up=2.2 fov=50
 lamps catch 18 &
 shot 259,-12 19 52 10 8 up=3.4 fov=56 &
 beat 9
-shot Pip 6 236 5 0 up=2.2 fov=58
-shot Pip 9 244 7 7 up=3 fov=58 &
+uncast maestro
+shot Pip 3.4 222 4 0 up=1.1 fov=54
+shot Pip 3.6 262 9 7 up=1.4 fov=58 &
 beat 8
 skylanterns 90 260,-10 19
 track festival
-uncast maestro
 shot Pip 4.4 236 3 0 up=1.05 fov=42
 beat 3
 (One by one down the village, the lanterns catch. Each one lights on the beat.)
@@ -243,7 +250,7 @@ shot Pip 9 50 -9 9 up=7 fov=58 &
 wait 2.5
 Fennick: That is the overture. We have never got this far. I have no idea what happens next.
 wait 1.5
-keep reed fiddle drum
+keep reed fiddle drum crowd
 flag festival_over
 light dusk 5 &
 bars off 0.8 &
@@ -256,7 +263,8 @@ box bottom
 bars on 0.6 &
 music string 2
 dance on -80,15
-shot mistle 2.3 160 6 1.6 up=0.4 fov=38
+place Pip mistle+-0.95,0.3 150
+shot mistle+-0.4,0 2.5 165 6 1.6 up=0.5 fov=38
 glow mistle 0.5 0.6 1.2
 (The tune's still going. Mistle is humming along, glowing in time.)
 music murk 2
@@ -285,15 +293,18 @@ glow mistle 0.9 0.12 1.6
 wait 0.2
 glow mistle 0 0.12 0.9
 Mistle: That's them. That's the swirly ones. I can feel every single one, in my wings.
-shot mistle 2.3 160 6 0 up=0.4 fov=38
+shot mistle+-0.4,0 2.5 165 6 0 up=0.5 fov=38
 glow mistle 0.8 0.12 1.4
 wait 0.2
 glow mistle 0.1 0.2 0.9
 say wk_mistle_visitors res://lines/wickwater.txt
 march off
 flag visitors_asked
-bars off 0.8 &
-camera follow 1.4
+fade out 0.4
+place Pip mistle+2.6,-3.4 180
+camera follow 0
+bars off 0.1
+fade in 0.6
 
 == general_glimpse
 # Meanwhile, at the bottom of Lowmere (THE-295; the user, 23 Dec: "a flash over to the general, planning awful" things). Mistle has just sent
@@ -449,12 +460,20 @@ music string 1
 shot toad_stomper 5.5 216 7 0 up=1.0 fov=44
 stomp toad_stomper 2 push=4
 music chimes 1
+crowd 34 0,190 116 9.6 12.6 arc=300
 dance on toad_stomper
 shot 4,192 30 160 20 0 up=1.5 fov=46
 stomp toad_stomper 4 push=5
 music band 1
 murk 0.75 20 5 &
-shot 4,190 52 100 40 11 up=1 fov=48 &
+shot 3.6,180.1 4.6 334 14 0 up=0.7 fov=50
+shot 3.6,180.1 3.8 352 12 3 up=0.7 fov=50 &
+beat 4
+shot 9.1,195.2 4.6 232 14 0 up=0.7 fov=50
+shot 9.1,195.2 3.8 250 12 3 up=0.7 fov=50 &
+beat 4
+shot 4,192 30 160 20 0 up=1.5 fov=46
+shot 4,190 52 100 40 9 up=1 fov=48 &
 stomp toad_stomper 8 push=6
 shot firefly 4 200 -3 0 up=0.4 fov=42
 Firefly [happy]: That's it. That's the beat. Hold it there. I'm going to have to eat this.
@@ -473,6 +492,8 @@ beat 8
 (The village plays in time. The last of the murk goes down like a very bad soup, and the Organ falls back into step.)
 place firefly 5.2,199.6 160
 move firefly 5.2,199.6 0.1 1.25
+crowd 16 6.5,200 350 2.3 5.5 arc=170
+dance on
 glow firefly 0.4 0.1 1.7
 shot Pip 4.8 170 5 0 up=1.0 fov=42
 Firefly: ...That was awful. Thank you.
@@ -481,6 +502,7 @@ fart
 fireworks 4 6,214 up=14 spread=12 &
 wait 1.5
 flag wickwater_done
+keep crowd
 uncast firefly
 bars off 0.8 &
 camera follow 1.8
@@ -556,6 +578,8 @@ wait 2
 (Somebody is sitting in the middle of it, in the light.)
 Pip [surprised]: ...It's you.
 A voice: Hello, you.
+shot Pip 3.4 118 8 0 up=0.75 fov=40
+shot Pip 2.9 108 8 14 up=0.75 fov=40 &
 Pip [worried]: I asked the squirrel. She hadn't seen you.
 A voice: I've seen you, though.
 Pip [neutral]: Did you hear me on the piano?
@@ -565,6 +589,8 @@ A voice: Those were my favourites.
 Pip [neutral]: Are you far?
 A voice: Further on.
 Pip [happy]: That's what I SAID!
+shot 333.6,-16.3 6.2 336 15 0 up=0.5 fov=40
+shot 333.6,-16.3 5.4 340 14 9 up=0.5 fov=40 &
 A voice: Keep going, then. I'll leave a light on.
 wait 1.2
 fade out 2.6

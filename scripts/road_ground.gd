@@ -140,7 +140,7 @@ func square(sq: Dictionary) -> MeshInstance3D:
 
 ## A stretch of road's floor. `along` holds its middle line, [point, direction, level] each; `ends` metres are added at both ends
 ## so it runs in under whatever it meets. `level` INF leaves that stretch to the land (a flight of stairs lies on top).
-func street(along: Array[Array], ends := 1.5) -> MeshInstance3D:
+func street(along: Array[Array], climbs := false, ends := 1.5) -> MeshInstance3D:
 	var first := along[0]
 	var last := along[along.size() - 1]
 	var line: Array[Array] = [[(first[0] as Vector2) - (first[1] as Vector2) * ends, first[1], first[2]]]
@@ -154,7 +154,7 @@ func street(along: Array[Array], ends := 1.5) -> MeshInstance3D:
 		for s: float in across:
 			var p: Vector2 = row[0] - (row[1] as Vector2).orthogonal() * s
 			box = box.expand(p)
-			pts.append(Vector3(p.x, _height(p, float(row[2]) if absf(s) <= half else -INF), p.y))
+			pts.append(Vector3(p.x, _height(p, float(row[2]) if absf(s) <= half else -INF, climbs), p.y))
 	return _patch(pts, across.size(), box)
 
 
@@ -173,12 +173,15 @@ func slope(box: Rect2, at: Callable) -> MeshInstance3D:
 
 
 ## Where the floor lies at p: at the road's own level, or on the land where that is higher (or the road has none there).
-func _height(p: Vector2, level: float) -> float:
+## `climbs`: the drawn land is let down under a climbing street, so there the true height counts.
+func _height(p: Vector2, level: float, climbs := false) -> float:
+	if climbs and absf(level) != INF:
+		return maxf(level, _host._terrain.height(p)) + LIFT
 	var land: float = _host._terrain.drawn(p) - Terrain.BASE
 	if level == INF:
 		return land + LIFT
 	if level > -INF:
-		return maxf(level, _host._terrain.height(p)) + LIFT
+		return maxf(level, land) + LIFT
 	return maxf(land, _host._raised_y(p)) + LIFT
 
 
@@ -241,6 +244,7 @@ func _paint(box: Rect2) -> ShaderMaterial:
 	size.resize(MOST)
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
+	_host._turfed(m)
 	m.set_shader_parameter(&"road_n", picked.size())
 	m.set_shader_parameter(&"road_at", at)
 	m.set_shader_parameter(&"road_size", size)

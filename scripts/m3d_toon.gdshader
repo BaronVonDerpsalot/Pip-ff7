@@ -57,7 +57,7 @@ void fragment() {
 	if (kind == 1) {
 		c = cobble(wpos.xz, colour.rgb, colour_b.rgb);
 	} else if (kind == 2) {
-		c = grass_ground(wpos.xz, colour.rgb, colour_b.rgb);
+		c = grass_ground(wpos, CAMERA_POSITION_WORLD, colour.rgb, colour_b.rgb, dFdx(wpos.xz), dFdy(wpos.xz), true);
 	} else if (kind == 3) {
 		float n = vnoise(wpos.xz * 0.5) * 0.7 + vnoise(wpos.xz * 3.1) * 0.3;
 		c = mix(colour.rgb, colour_b.rgb, smoothstep(0.3, 0.8, n));

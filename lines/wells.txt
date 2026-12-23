@@ -1,0 +1,89 @@
+# The wells answer back (scripts/wishing_well.gd, docs/recipes/surprises.md). Same format as lines/slice.txt. Placeholder wording,
+# not canon. well_1, 2, 3, well_spoon and well_5 come in that order, at whichever well she tries; well_wait is what she gets when
+# the third has to be a different well; well_after_1 .. 3 take turns once it is all said.
+# A Pip line starting HELLO is shouted: his own hello plays, and comes back.
+
+== well_1
+Pip [happy]: HELLO!
+The well: Hello!
+Pip [surprised]: ECHO!
+The well: Echo!
+Pip [happy]: I LIKE ICE CREAM!
+(Drip.)
+(Drip.)
+The well: ...What flavour?
+
+== well_2
+Pip [worried]: HELLO?
+The well: Vanilla's all right.
+Pip [worried]: Are you... an echo?
+The well: I'm on my break.
+
+== well_wait
+Pip [happy]: HELLO!
+The well: Still on my break.
+The well: Try one of the others.
+(It's exactly the same voice. It sounds pleased with itself.)
+
+== well_3
+Pip [happy]: HELLO!
+The well: Oh, it's you.
+Pip [surprised]: You were in the OTHER well!
+The well: There's only the one well. There's just a lot of holes in it.
+Pip [worried]: So everything everybody shouts...
+The well: All of it. All day. Mostly it's "hello".
+The well: One lad comes up at night and tells me about his knees.
+
+== well_spoon
+Pip [happy]: HELLO!
+(Something goes clink. There's a lot of splashing about, and some language.)
+The well: Right. Somebody's dropped a spoon down here. Is yours the golden spoon, or the silver spoon?
+> The golden one -> well_spoon_gold
+> The silver one -> well_spoon_silver
+> I didn't drop a spoon -> well_spoon_honest
+
+== well_spoon_gold
+The well: No it isn't.
+Pip [worried]: ...No it isn't.
+The well: Thirty years I've been asking that. Everybody's is the golden one. I've only GOT the one golden one.
+(A wooden spoon comes up in the bucket.)
+The well: Have that. It's got a bit of a bite out of it. That's what you get.
+
+== well_spoon_silver
+The well: Ooh, clever. Not greedy, just a bit greedy. No.
+Pip [worried]: Sorry.
+(A wooden spoon comes up in the bucket.)
+The well: Have that. It's got a bit of a bite out of it. That's what you get.
+
+== well_spoon_honest
+(Drip.)
+The well: Say that again.
+Pip [neutral]: I didn't drop a spoon.
+The well: Thirty years. THIRTY YEARS I've been doing this.
+(The bucket comes up. In it there's a golden spoon.)
+The well: Go on. Before I get upset.
+Pip [happy]: It's got ice cream on it!
+The well: It would have.
+
+== well_5
+(Pip takes a big breath.)
+The well: HELLO!
+Pip [surprised]: ...Hello?
+The well: ECHO!
+Pip [surprised]: ...Echo?
+The well: I LIKE ICE CREAM!
+Pip [happy]: What flavour?
+(Drip.)
+The well: That IS good. I can see why you all do it.
+
+== well_after_1
+Pip [happy]: HELLO!
+The well: He's not in.
+
+== well_after_2
+Pip [happy]: HELLO!
+The well: Hello! Echo! Hello! You see? I can do it properly. I just don't like to.
+
+== well_after_3
+Pip [happy]: HELLO!
+The well: Knees is much better, thanks for asking.

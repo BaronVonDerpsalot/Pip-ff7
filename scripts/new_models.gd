@@ -66,14 +66,16 @@ const SHAPES: Array[Dictionary] = [
 const EXTRAS := {
 	"A": [["clock_tower", 200.0, 0.62, {"tall": 6.0}, 1.4], ["ice_cream_counter", 330.0, 0.6, {"tall": 2.1}, 1.1]],
 	"B": [["lantern_rack", 40.0, 0.6, {"tall": 2.9}, 1.1], ["lantern_rack", 220.0, 0.6, {"tall": 2.9}, 1.1]],
-	"C": [["dumpling_cart", 30.0, 0.5, {"tall": 2.3}, 1.2], ["dumpling_cart", 240.0, 0.5, {"tall": 2.3}, 1.2]],
+	"C": [["dumpling_cart", 30.0, 0.5, {"tall": 2.3}, 1.2], ["dumpling_cart", 240.0, 0.5, {"tall": 2.3}, 1.2],
+			["well", 130.0, 0.5, {"tall": 2.9}, 1.3]],
 	"OC.c": [["stone_frog", 300.0, 0.6, {"tall": 2.4}, 1.5]],
 	"RR.c": [["well", 30.0, 0.5, {"tall": 2.9}, 1.3]],
-	"BG.c": [["festival_drum", 100.0, 0.6, {"tall": 2.1}, 1.3], ["ice_cream_counter", 0.0, 0.62, {"tall": 2.1}, 1.1]],
+	"BG.c": [["festival_drum", 100.0, 0.6, {"tall": 2.1}, 1.3], ["ice_cream_counter", 0.0, 0.62, {"tall": 2.1}, 1.1],
+			["well", 210.0, 0.55, {"tall": 2.9}, 1.3]],
 	"BG.c1": [["game_stall", 60.0, 0.6, {"wide": 2.9}, 1.7]],
 	"BG.f2": [["float_lantern", 60.0, 0.6, {"tall": 0.55}, 0.6], ["float_lantern", 90.0, 0.6, {"tall": 0.55}, 0.6],
 			["float_lantern", 120.0, 0.6, {"tall": 0.55}, 0.6]],
-	"CH.c": [["registration_desk", 70.0, 0.5, {"wide": 1.8}, 1.2]],
+	"CH.c": [["registration_desk", 70.0, 0.5, {"wide": 1.8}, 1.2], ["well", 250.0, 0.5, {"tall": 2.9}, 1.3]],
 }
 ## Where the foot bath takes the pond's place.
 const FOOT_BATH := Vector2(36.78, 404.97)
