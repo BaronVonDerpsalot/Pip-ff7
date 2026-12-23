@@ -104,3 +104,21 @@ Donkey: Everybody likes plop. Nobody gets remembered for it. Go on, there's a go
 
 == lm_skim_again
 Donkey: Back for another go? Throw it hard, and stop it in the green.
+
+# --- Mushroom stacking (THE-16): the badger in the market, before the game starts. Draft wording. ---
+
+== lm_stack_hello
+Market badger: Don't breathe.
+(A mushroom settles. The badger settles slightly after it.)
+Market badger: Right. Breathe. You're here for the derptris, I suppose.
+Pip: Hoi! What's derptris?
+Market badger: New-fangled thing. The tadpoles have gone crazy for it. One of them hasn't blinked since Tuesday. They can't, mind, but he's stopped wanting to.
+Market badger: Mushrooms drop, you turn them, you slot them in. Fill a row right across, no gaps, and you may eat the row.
+Pip [happy]: Hoiiiiiii! I'm already good at half of it.
+Market badger: Got an awkward one? Keep it to one side for later. I do that with my brother.
+Market badger: And when one touches down you've a moment to shove it along before it settles. The tadpoles say that's cheating. The tadpoles have no arms.
+Pip: What if they get to the top?
+Market badger: Then we don't talk about it, and I move to another town. Again.
+
+== lm_stack_again
+Market badger: Back for more derptris. It starts like this. Ask the tadpoles.
