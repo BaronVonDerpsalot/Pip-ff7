@@ -169,6 +169,8 @@ func say(spec: String) -> void:
 func npc_def(id: String) -> Dictionary:
 	if BinSearch.is_bin(id):
 		return {"name": BinSearch.prompt(id)}
+	if id == ParcelSnail.ID:
+		return {"name": "Express snail"}
 	return _npcs.get(id, {})
 
 
@@ -201,6 +203,12 @@ func talk(id: String) -> void:
 		return
 	if BinSearch.is_bin(id):
 		await _search_bin(id)
+		return
+	if id == ParcelSnail.ID:
+		busy = true
+		_look_pip_at(_where(id))
+		await _host.get("parcel_snail").talk(_box_top)
+		_end()
 		return
 	if not _npcs.has(id):
 		return

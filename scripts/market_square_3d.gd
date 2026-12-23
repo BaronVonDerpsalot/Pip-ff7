@@ -77,6 +77,7 @@ var _env: Environment
 var _sky_mat: ProceduralSkyMaterial
 var _mats := {}
 var _twins := {}
+static var _model_twins := {}   ## the same for meshes out of model files, kept while the game runs: they never change
 var _blockers: Array = []  # {c: Vector2, r: float} circles and {c, hx, hz, yaw} boxes
 var _lamps: Array[Vector3] = []
 var _lamp_lights: Array[OmniLight3D] = []
@@ -259,11 +260,14 @@ func _hull(width := 0.045) -> ShaderMaterial:
 
 ## A twin of a mesh with its normals averaged over shared corners, so the inverted hull closes at box edges.
 func _smooth_twin(mesh: Mesh) -> ArrayMesh:
-	if _twins.has(mesh):
-		return _twins[mesh]
+	var known: Variant = _twin_key(mesh)
+	var kept := _model_twins if known is String else _twins
+	if kept.has(known):
+		return kept[known]
 	var out := ArrayMesh.new()
 	for s in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(s)
+		# a box or cylinder is worked out afresh: asking for its surface would fetch it back from the graphics card and wait
+		var arrays := (mesh as PrimitiveMesh).get_mesh_arrays() if mesh is PrimitiveMesh else mesh.surface_get_arrays(s)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		if arrays[Mesh.ARRAY_NORMAL] == null or arrays[Mesh.ARRAY_VERTEX] == null:
 			continue
@@ -281,8 +285,21 @@ func _smooth_twin(mesh: Mesh) -> ArrayMesh:
 		arrays[Mesh.ARRAY_TANGENT] = null
 		arrays[Mesh.ARRAY_COLOR] = null
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_twins[mesh] = out
+	kept[known] = out
 	return out
+
+
+## What a twin is kept under: a model's mesh by its place in the file, a plain box or post by its size, else the mesh itself
+## (made for this one scene, so its twin goes with the scene).
+func _twin_key(mesh: Mesh) -> Variant:
+	if mesh.resource_path != "":
+		return mesh.resource_path
+	if mesh is BoxMesh:
+		return (mesh as BoxMesh).size
+	if mesh is CylinderMesh:
+		var c := mesh as CylinderMesh
+		return [c.top_radius, c.bottom_radius, c.height, c.radial_segments, c.rings, c.cap_top, c.cap_bottom]
+	return mesh
 
 
 func _add_hull(mi: MeshInstance3D, width := 0.045) -> void:
@@ -819,15 +836,19 @@ func _model_extent(node: Node3D) -> Vector2:
 	return Vector2(lo, hi)
 
 
+static var _under_mat: ShaderMaterial
+
+
 func _blob(pos: Vector3, radius: float) -> MeshInstance3D:
 	var qm := QuadMesh.new()
 	qm.size = Vector2(radius * 2.0, radius * 2.0)
-	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = "shader_type spatial;\nrender_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, fog_disabled;\nvoid fragment() {\n\tfloat d = length(UV - vec2(0.5)) * 2.0;\n\tALBEDO = vec3(0.12, 0.1, 0.18);\n\tALPHA = (1.0 - smoothstep(0.55, 1.0, d)) * 0.38;\n}\n"
+	if _under_mat == null:   # one for them all: made per blob, every villager had a shader of their own to compile
+		_under_mat = ShaderMaterial.new()
+		_under_mat.shader = Shader.new()
+		_under_mat.shader.code = "shader_type spatial;\nrender_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, fog_disabled;\nvoid fragment() {\n\tfloat d = length(UV - vec2(0.5)) * 2.0;\n\tALBEDO = vec3(0.12, 0.1, 0.18);\n\tALPHA = (1.0 - smoothstep(0.55, 1.0, d)) * 0.38;\n}\n"
 	var mi := MeshInstance3D.new()
 	mi.mesh = qm
-	mi.material_override = m
+	mi.material_override = _under_mat
 	mi.rotation_degrees.x = -90
 	mi.position = pos + Vector3(0, 0.12, 0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

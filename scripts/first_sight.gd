@@ -20,6 +20,7 @@ const COVER := Color("0d1a22")
 const CARD_MIN := 1.8         ## seconds the name stands on the cover at the least
 const HOLD_MAX := 25.0        ## seconds: the cover lifts by then, built or not
 const NEAR := 45.0            ## metres round Pip that must stand before a plain arrival is shown
+const GRASS_NEAR := 20.0      ## metres round Pip where the grass must be up too
 const COVERED_SLICE_MS := 40.0
 const FLIGHT := 11.0          ## seconds of camera move
 const STREAM_AT := Vector2(-66, 226)   ## the middle of the flight: squares load round here, not round Pip, until it lands
@@ -137,6 +138,8 @@ func _built(first: bool) -> bool:
 		# never wait for what this graphics tier doesn't load
 		if d < minf(near, float(_host.call("stream_radius", def)) - 1.0) and String(chunks.get(def["id"], {}).get("state", "none")) != "ready":
 			missing.append(String(def["id"]))
+	if not first and not _host.call("grass_stands", at, GRASS_NEAR):
+		missing.append("the grass round Pip")
 	return missing.is_empty()
 
 

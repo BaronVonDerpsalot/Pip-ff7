@@ -114,6 +114,7 @@ var _chunks: Dictionary = {}   # id -> {"def", "state" (none/queued/building/rea
 var _queue: Array[String] = []
 var _building := false
 var _active_blockers: Array = []
+var standing_npcs: Array[Dictionary] = []       # people who belong to no square (ParcelSnail)
 var standing_blockers: Array[Dictionary] = []   # in the way whatever is built (the rope round the Organ)
 var _active_npcs: Array = []
 var _active_markers: Array = []
@@ -591,10 +592,12 @@ func _build_terrain_tiles(grass: Material) -> void:
 	add_child(holder)
 	var n := 0
 	var tris := 0
-	for o: Vector2 in _terrain.tile_origins():
+	var origins: Array[Vector2] = _terrain.tile_origins()
+	var meshes: Array[ArrayMesh] = _terrain.tile_meshes(origins)
+	for o in origins:
 		var mi := MeshInstance3D.new()
-		mi.mesh = _terrain.tile_mesh(o)
-		tris += (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		mi.mesh = meshes[n]
+		tris += meshes[n].surface_get_array_index_len(0) / 3
 		mi.material_override = grass
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(mi)
@@ -617,7 +620,7 @@ const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_
 		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
 		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
 const TUFT_BUDGET_US := 1500       # most a frame may spend on ground cover, so loading chunks never hitches
-var _nature_meshes := {}
+static var _nature_meshes := {}   # kept with their materials (`_cover_mats`) while the game runs, like `_held`
 var _nature_asked := ""
 var tuft_slice_max_us := 0         # the longest frame slice spent on ground cover so far (read by probes)
 
@@ -660,7 +663,7 @@ func _nature_warm() -> bool:
 
 
 const COVER_SHADER := preload("res://scripts/ground_cover.gdshader")
-var _cover_mats: Array[ShaderMaterial] = []
+static var _cover_mats: Array[ShaderMaterial] = []
 
 
 func _cover_mat(kit: BaseMaterial3D) -> ShaderMaterial:
@@ -704,6 +707,32 @@ func ground_cover_ready(p: Vector2) -> bool:
 		if (o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5).distance_to(p) < TUFT_RANGE + Terrain.TILE:
 			return false
 	return true
+
+
+## Whether the grass within `room` metres of p stands (FirstSight waits for it, so it doesn't sprout round Pip's feet).
+func grass_stands(p: Vector2, room: float) -> bool:
+	if not _nature_warm():
+		return false
+	var near := _tuft_pending.duplicate()
+	if not _tuft_job.is_empty():
+		near.append(_tuft_job["o"])
+	for o: Vector2 in near:
+		if p.distance_to(p.clamp(o, o + Vector2(Terrain.TILE, Terrain.TILE))) < room:
+			return false
+	return true
+
+
+const TUFT_COVERED_US := 25000    # the same while a cover hides the picture: the grass took 20 s to come up after it lifted
+
+
+## More of the ground cover in one frame, while nobody can see how long the frame takes.
+func _tuft_hurry() -> void:
+	var t0 := Time.get_ticks_usec()
+	var here := Vector2(_pip.position.x, _pip.position.z)
+	while Time.get_ticks_usec() - t0 < TUFT_COVERED_US and _nature_warm() and not ground_cover_ready(here):
+		_tuft_stream()
+
+
 var _tuft_last_pos := Vector2.ZERO
 var _tuft_vel := Vector2.ZERO
 
@@ -1509,6 +1538,8 @@ static func loads_at_once() -> int:
 
 
 var _preload_next := 0
+## The models, held for as long as the game runs: a minigame or a room and back again doesn't load the town twice.
+static var _held := {}
 
 
 ## Tops the loads up. True once every model has loaded.
@@ -1586,6 +1617,7 @@ func _refresh_active() -> void:
 		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9})
 	_active_blockers.append_array(standing_blockers)
 	_active_npcs = []
+	_active_npcs.append_array(standing_npcs)
 	_active_markers = []
 	_active_spots = []
 	for id: String in _chunks:
@@ -1605,25 +1637,33 @@ func _build_next() -> void:
 	while not _preloaded:
 		if _feed_preload():
 			for pth in _preload_paths:
-				ResourceLoader.load_threaded_get(pth)
-			# warm-up: dress each model once, so the ink-line twin meshes are built now and not at a seam
+				var model := ResourceLoader.load_threaded_get(pth)
+				if not OS.has_feature("web"):   # a browser tab has less room to spare
+					_held[pth] = model
+			# warm-up: dress each model once, so the ink-line twin meshes are built now and not at a seam. As many a frame as
+			# `slice_ms` allows: one a frame was over 2 s of waiting for the screen to refresh
+			var warm_t := Time.get_ticks_usec()
 			for pth in _preload_paths:
 				if pth.ends_with(".glb"):
 					var n0 := get_child_count()
 					_piece(pth, Vector3(0, -50, 0), 0.0, 2.0)
 					for i in range(get_child_count() - 1, n0 - 1, -1):
 						get_child(i).queue_free()
-					await get_tree().process_frame
-					if not is_inside_tree():
-						return  # the scene was left meanwhile
+					if (Time.get_ticks_usec() - warm_t) / 1000.0 > slice_ms:
+						await get_tree().process_frame
+						if not is_inside_tree():
+							return  # the scene was left meanwhile
+						warm_t = Time.get_ticks_usec()
 			for si in SKINS.size():
 				var n2 := get_child_count()
 				_frog(Vector3(0, -50, 0), 0.0, 1.0, si)
 				for i in range(get_child_count() - 1, n2 - 1, -1):
 					get_child(i).queue_free()
-				await get_tree().process_frame
-				if not is_inside_tree():
-					return  # the scene was left meanwhile
+				if (Time.get_ticks_usec() - warm_t) / 1000.0 > slice_ms:
+					await get_tree().process_frame
+					if not is_inside_tree():
+						return  # the scene was left meanwhile
+					warm_t = Time.get_ticks_usec()
 			var walkers: Array[String] = []
 			for cp in ["frog/frog_live.glb", "squirrel_cel/squirrel_cel_live.glb", "goose/goose_live.glb", "ox/ox_live.glb", "beetle/beetle_live.glb", "badger/badger_live.glb", "firefly/firefly_live.glb", "donkey/donkey_live.glb"]:
 				walkers.append(C + cp)
@@ -1633,9 +1673,11 @@ func _build_next() -> void:
 				_creature(cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
 				for i in range(get_child_count() - 1, n1 - 1, -1):
 					get_child(i).queue_free()
-				await get_tree().process_frame
-				if not is_inside_tree():
-					return  # the scene was left meanwhile
+				if (Time.get_ticks_usec() - warm_t) / 1000.0 > slice_ms:
+					await get_tree().process_frame
+					if not is_inside_tree():
+						return  # the scene was left meanwhile
+					warm_t = Time.get_ticks_usec()
 			_preloaded = true
 			print("PRELOAD done after %.0f ms" % ((Time.get_ticks_usec() - _boot_t0) / 1000.0))
 		else:
@@ -4336,6 +4378,8 @@ func _process(delta: float) -> void:
 	_tuft_stream()
 	if _pip == null:
 		return
+	if slice_ms > SLICE_MS:
+		_tuft_hurry()
 	if backdrop:
 		_backdrop_tick(delta)
 		return
