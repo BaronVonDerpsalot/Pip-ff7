@@ -2503,7 +2503,10 @@ func _house_glb(path: String, p: Vector2, look_at_p: Vector2, width: float, kit 
 		if SHOP_WINDOWS.has(path) and sq_id != "":
 			_shopkeeper(path, p, yaw, width, d.normalized(), sq_id, lift)
 	_footing(p, yaw, width * (FOOT.get(path, Vector2(0.94, 0.94)) if not kit else Vector2(0.94, 0.94)), lift, ground.x)
-	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": yaw, "house": width, "face": yaw, "lift": lift})
+	_blockers.append({"c": p, "hx": width / 2.0 + 0.7, "hz": width / 2.0 + 0.7, "yaw": yaw, "house": width, "face": yaw, "lift": lift, "model": "kit" if kit else path})
+	var scribbles := Graffiti.on_house(p, yaw, lift)
+	if scribbles != null:
+		add_child(scribbles)
 	_dressing_count += 1
 
 

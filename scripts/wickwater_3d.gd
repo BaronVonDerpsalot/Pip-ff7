@@ -77,6 +77,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_race_shots.call_deferred()
 	elif _shot_dir != "" and args.has("--house-shots"):
 		_house_shots.call_deferred()
+	elif args.has("--graffiti"):
+		_graffiti_probe.call_deferred()
 	elif _shot_dir != "" and args.has("--terrain-shots"):
 		_terrain_shots.call_deferred()
 	elif args.has("--wander"):
@@ -943,6 +945,69 @@ func _house_shots() -> void:
 		print("PERF %s prims %d draws %d frame_ms %.1f" % [v["name"], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), ms])
 	get_tree().quit()
+
+
+## `-- --graffiti`: every entry in data/graffiti.json is up on its house, on open wall, with room for Pip to stand and read it.
+## With --shot=<dir> (needs a display) a picture from close by and from further off. `--walls=RR.c,SB.c1` lists instead the
+## house walls round those squares that he can walk up to, ready to copy into the file.
+func _graffiti_probe() -> void:
+	if _shot_dir != "":
+		DirAccess.make_dir_recursive_absolute(_shot_dir)
+	for id in _arg_value("--walls=").split(",", false):
+		var c: Vector2 = squares[id]["c"]
+		await _graffiti_visit(c)
+		for cid: String in _chunks:
+			for b: Dictionary in _chunks[cid].get("blockers", []):
+				if b.has("model") and (b["c"] as Vector2).distance_to(c) < float(squares[id]["r"]) + 12.0:
+					_list_walls(id, b, c)
+	if _arg_value("--walls=") != "":
+		get_tree().quit()
+		return
+	for it: Dictionary in Graffiti.all():
+		await _graffiti_visit(Vector2(it["house"][0], it["house"][1]))
+		var up: Node3D = null
+		for n in get_tree().get_nodes_in_group(&"graffiti"):
+			if n.name.begins_with("Graffiti_" + str(it["id"])):
+				up = n
+		_check(up != null, "graffiti %s is up on its house" % it["id"])
+		if up == null:
+			continue
+		var out := up.global_basis.z
+		var foot := up.global_position + out * 2.2
+		_check(_free(Vector2(foot.x, foot.z)), "Pip can stand and read %s" % it["id"])
+		if _shot_dir == "":
+			continue
+		for far: float in [2.2, 7.0, 14.0]:
+			var at := up.global_position + out * far + up.global_basis.x * far * 0.25
+			_pip.position = Vector3(at.x, _ground_y(at.x, at.z), at.z)
+			_pip.rotation.y = atan2(-out.x, -out.z)
+			_cam_yaw = atan2(out.x, out.z)
+			_cam_pitch = deg_to_rad(13.0)
+			_cam.position = Vector3.ZERO
+			_cam_focus = Vector3.INF
+			for i in 12:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg(_shot_dir.path_join("%s_%d.jpg" % [it["id"], far]), 0.9)
+	get_tree().quit()
+
+
+func _list_walls(id: String, b: Dictionary, c: Vector2) -> void:
+	var p: Vector2 = b["c"]
+	for side in 4:
+		var spot := Transform3D(Basis(Vector3.UP, deg_to_rad(float(b["face"]))), Vector3(p.x, 0, p.y)) * Graffiti.wall_spot(side, 0.0, 0.0, float(b["house"]) / 2.0)
+		var clear := 0.0   # how far back he can step from it
+		while clear < 12.0 and _free(Vector2(spot.origin.x, spot.origin.z) + Vector2(spot.basis.z.x, spot.basis.z.z) * (clear + 1.2)):
+			clear += 0.5
+		if clear > 1.5:
+			print("WALL %s %s house [%.2f, %.2f] width %.1f side %d, room to step back %.1f m, %.0f m from the middle" % [id, str(b["model"]).get_file() + ("(t)" if "town3d" in str(b["model"]) else ""),
+					p.x, p.y, b["house"], side, clear, p.distance_to(c)])
+
+
+func _graffiti_visit(p: Vector2) -> void:
+	_pip.position = Vector3(p.x, _ground_y(p.x, p.y), p.y)
+	_update_stream(true)
+	await _wait_ready(_ids_near(p), 240.0)
 
 
 ## Screenshots of the new land: a stair flight, a hill square, grass between squares, a pond and the boundary rim.
