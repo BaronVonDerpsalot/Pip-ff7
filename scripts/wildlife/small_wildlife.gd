@@ -308,7 +308,7 @@ func _run_flocks(delta: float, pip: Vector3, by: Vector2, look: bool) -> void:
 
 ## A new flock: standing there already as the place opens, flying in afterwards.
 func _bring(flock: Dictionary, by: Vector2, crowd: PackedVector2Array) -> void:
-	for tries in 12:
+	for tries in (12 if _t < 3.0 else 2):   # the look at who is standing where is dear: 12 at once was a 6 ms frame
 		var at: Vector2 = perch.call(by, _rng)
 		if at == Vector2.INF or not open.call(at):
 			continue
@@ -654,11 +654,12 @@ func _run_fireflies(by: Vector2) -> void:
 			continue
 		var p := by + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(3.0, 22.0)
 		if not open.call(p):
-			continue
+			return   # one try a frame
 		home = Vector3(p.x, float(ground.call(p.x, p.y)) + _rng.randf_range(0.6, 2.0), p.y)
 		_glow_homes[_glow_i] = home
 		_fireflies.multimesh.set_instance_transform(_glow_i, Transform3D(Basis.IDENTITY, home))
 		_fireflies.multimesh.set_instance_custom_data(_glow_i, Color(_rng.randf(), _rng.randf(), _rng.randf_range(0.36, 0.62), 0.0))
+		return
 
 
 func _place(on: MultiMeshInstance3D, i: int, at: Vector3, yaw: float, pitch: float, roll: float, size: float, custom: Color) -> void:

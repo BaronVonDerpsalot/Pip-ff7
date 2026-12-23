@@ -61,6 +61,7 @@ const STREET_CROWD := ["crowd_h1_market_hagglers", "crowd_h1_froglets", "bark_fe
 ## wider each side than the street.
 const Terrain := preload("res://scripts/district_terrain.gd")
 const DistrictGate := preload("res://scripts/district_gate.gd")
+const BlockerGrid := preload("res://scripts/blocker_grid.gd")
 const MESA_PAD := 26.0
 const CAUSEWAY_PAD := 10.0
 ## Fairy light strings hang from this high on the lamp posts, above the bunting.
@@ -114,6 +115,9 @@ var _chunks: Dictionary = {}   # id -> {"def", "state" (none/queued/building/rea
 var _queue: Array[String] = []
 var _building := false
 var _active_blockers: Array = []
+var _grids: Array[BlockerGrid] = []   # the same, sorted by place: one for each piece of town (`_blocked`)
+var _grids_for: Array = []            # the `_active_blockers` they were sorted from
+var _grid_turn := 0
 var standing_npcs: Array[Dictionary] = []       # people who belong to no square (ParcelSnail)
 var standing_blockers: Array[Dictionary] = []   # in the way whatever is built (the rope round the Organ)
 var _active_npcs: Array = []
@@ -1446,7 +1450,8 @@ func _preload_models() -> void:
 		paths.append(lm[0])
 	for p in [T + "stall-red.glb", T + "lantern.glb", T + "tree.glb", T + "tree-high-round.glb", T + "tree-crooked.glb", T + "fence.glb", T + "hedge.glb", T + "stairs-stone.glb",
 			C + "frog/frog_live.glb", C + "squirrel_cel/squirrel_cel_live.glb", C + "goose/goose_live.glb", C + "ox/ox_live.glb", C + "wheelbarrow/wheelbarrow_live.glb",
-			C + "props/apple_basket.glb", C + "props/fruit_stack.glb", C + "props/ice_cream_tub.glb", C + "props/hand_cart.glb"]:
+			C + "props/apple_basket.glb", C + "props/fruit_stack.glb", C + "props/ice_cream_tub.glb", C + "props/hand_cart.glb",
+			C + "props/bunting_strip.glb", C + "props/band_string.glb", C + "props/drum_skin.glb", T + "cart.glb", T + "pillar-wood.glb", FW + "furniture/trashcan.glb"]:
 		paths.append(p)
 	for s in SKINS:
 		paths.append(C + "frog/skins/%s.png" % s)
@@ -1564,6 +1569,7 @@ func _refresh_active() -> void:
 	for lk: Dictionary in lakes:
 		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9, "word": "pond"})
 	_active_blockers.append_array(standing_blockers)
+	_grids = [BlockerGrid.new(_active_blockers, _active_blockers)]
 	_active_npcs = []
 	_active_npcs.append_array(standing_npcs)
 	_active_markers = []
@@ -1572,9 +1578,19 @@ func _refresh_active() -> void:
 		var ch: Dictionary = _chunks[id]
 		if ch["state"] == "ready":
 			_active_blockers.append_array(ch["blockers"])
+			if not ch.has("grid"):
+				var movers: Array = []
+				for n: Dictionary in ch["npcs"]:
+					movers.append_array(n.get("group_blockers", []))
+					for own: Dictionary in [n.get("blk", {}), n.get("blocker", {}), (n.get("wander", {}) as Dictionary).get("blocker", {})]:
+						if not own.is_empty():
+							movers.append(own)
+				ch["grid"] = BlockerGrid.new(ch["blockers"], movers)
+			_grids.append(ch["grid"])
 			_active_npcs.append_array(ch["npcs"])
 			_active_markers.append_array(ch["markers"])
 			_active_spots.append_array(ch["spots"])
+	_grids_for = _active_blockers
 
 
 ## Loads the creatures and props only this square has (its placements) on threads before it is built. Left to `_place`, each was
@@ -1589,6 +1605,9 @@ func _fetch_models(def: Dictionary) -> void:
 			files.append(_place_path(it))
 		if String(it["t"]) == "creature" and it.has("skin"):
 			files.append(C + String(it["skin"]))
+		if String(it["t"]) == "kit":   # a hypnotised villager and whoever stands with them
+			for one: Dictionary in [it] + (it.get("party", []) as Array):
+				files.append_array(KitCreature.files(String(one.get("creature", "frog")), String(one.get("skin", ""))))
 		for file in files:
 			if not _held.has(file) and not want.has(file) and ResourceLoader.exists(file):
 				want.append(file)
@@ -1648,10 +1667,27 @@ func _build_next() -> void:
 				walkers.append(C + cp)
 			walkers.append_array(NewModels.paths(NewModels.VILLAGERS.keys()))
 			for cp in walkers:
+				if not _held.has(cp) and not OS.has_feature("web"):   # let go, they were read again in the middle of a walk
+					_held[cp] = load(cp)
 				var n1 := get_child_count()
 				_creature(cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
 				for i in range(get_child_count() - 1, n1 - 1, -1):
 					get_child(i).queue_free()
+				if (Time.get_ticks_usec() - warm_t) / 1000.0 > slice_ms:
+					await get_tree().process_frame
+					if not is_inside_tree():
+						return  # the scene was left meanwhile
+					warm_t = Time.get_ticks_usec()
+			# the first gate, the first signpost and the clips somebody talks with are made now too, not as Pip walks up
+			var firsts: Array[Callable] = [DistrictGate.arch.bind(self, street_half - 0.8, "", ""), DistrictGate.signpost.bind(self, ""), KitCreature.open_clips]
+			for sq: Dictionary in squares.values():
+				for it: Dictionary in sq.get("place", []):
+					if it.get("t", "") == "muddy_rec":
+						firsts.append(MonarchsRec.warm.bind(self, (sq["c"] as Vector2) + _v2(it["at"])))
+			for what in firsts:
+				var made: Variant = what.call()
+				if made is Node:
+					(made as Node).free()
 				if (Time.get_ticks_usec() - warm_t) / 1000.0 > slice_ms:
 					await get_tree().process_frame
 					if not is_inside_tree():
@@ -2311,12 +2347,20 @@ func _terrain_pond_at(p: Vector2, pad: float) -> bool:
 	return false
 
 
+## The rocks by size, in steps of 5 cm: one mesh and one ink line each, or every rock in the meadow made its own as Pip walked up.
+var _rock_meshes := {}
+
+
 func _rock(p: Vector2, r: float, yaw: float) -> void:
-	var sm := SphereMesh.new()
-	sm.radius = r
-	sm.height = r * 1.3
-	sm.radial_segments = 8
-	sm.rings = 4
+	r = snappedf(r, 0.05)
+	var sm := _rock_meshes.get(r) as SphereMesh
+	if sm == null:
+		sm = SphereMesh.new()
+		sm.radius = r
+		sm.height = r * 1.3
+		sm.radial_segments = 8
+		sm.rings = 4
+		_rock_meshes[r] = sm
 	var mi := _shape(sm, _mat(0, Color("8d8a82"), Color("6f6c66")), Vector3(p.x, r * 0.25, p.y), yaw, null, true, 0.03)
 	mi.scale = Vector3(1.0, 0.8, 1.25)
 	_blockers.append({"c": p, "r": r * 1.05})
@@ -3630,41 +3674,24 @@ func _scatter_outside(steps: Array[Callable], def: Dictionary, rng: RandomNumber
 # --- Movement, streaming tick, barks, camera ------------------------------------------------------------------
 
 func _free(p: Vector2, from := Vector2.INF) -> bool:
-	if not _walkable_ground(p):
-		return false
-	for b: Dictionary in _active_blockers:
-		var c: Vector2 = b["c"]
-		if b.has("r"):
-			if p.distance_to(c) < float(b["r"]):
-				# already inside (a villager was placed on top of Pip): moving away is allowed
-				if from != Vector2.INF and from.distance_to(c) < float(b["r"]) and p.distance_to(c) >= from.distance_to(c):
-					continue
-				return false
-		else:
-			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
-			if absf(local.x) < float(b["hx"]) and absf(local.y) < float(b["hz"]):
-				return false
-	return true
+	return not _blocked(p, 0.0, {}, from) and _walkable_ground(p)
+
+
+## Does anything standing now reach `p`? Always the same answer as looking at every one of `_active_blockers`.
+func _blocked(p: Vector2, margin := 0.0, own := {}, from := Vector2.INF) -> bool:
+	if not is_same(_grids_for, _active_blockers):   # a check put its own list in
+		return BlockerGrid.any_at(_active_blockers, p, margin, own, from)
+	for g in _grids:
+		if g.hit(p, margin, own, from):
+			return true
+	return false
 
 
 ## Can a wandering NPC stand at p? Open ground, clear of every blocker but its own (with a body's width to spare) and of Pip.
 func _npc_free(p: Vector2, own: Dictionary) -> bool:
-	if not _walkable_ground(p):
-		return false
 	if _pip != null and p.distance_to(Vector2(_pip.position.x, _pip.position.z)) < 1.0:
 		return false
-	for b: Dictionary in _active_blockers:
-		if is_same(b, own):
-			continue
-		var c: Vector2 = b["c"]
-		if b.has("r"):
-			if p.distance_to(c) < float(b["r"]) + 0.4:
-				return false
-		else:
-			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
-			if absf(local.x) < float(b["hx"]) + 0.4 and absf(local.y) < float(b["hz"]) + 0.4:
-				return false
-	return true
+	return not _blocked(p, 0.4, own) and _walkable_ground(p)
 
 
 ## Whether he and Firefly may chat as they go (RoadChat): he is on the move, and nothing else has his attention.
@@ -4350,6 +4377,9 @@ func swirled_near(at: Vector2, r: float) -> int:
 
 func _process(delta: float) -> void:
 	_tuft_stream()
+	if not _grids.is_empty():
+		_grid_turn = (_grid_turn + 1) % _grids.size()
+		_grids[_grid_turn].check_some(20)
 	if _pip == null:
 		return
 	if slice_ms > SLICE_MS:
