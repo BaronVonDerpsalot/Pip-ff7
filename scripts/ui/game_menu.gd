@@ -23,10 +23,10 @@ extends CanvasLayer
 ## ButtonHints names the buttons and MenuSound makes the noises: the same four in every menu.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS, TITLE }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS, TITLE, GLOSSARY }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Camera", "Album", "Stats", "Save", "Options", "Title screen"]
-const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.MAP, Page.CAMERA,
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Glossary", "Map", "Camera", "Album", "Stats", "Save", "Options", "Title screen"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.GLOSSARY, Page.MAP, Page.CAMERA,
 		Page.ALBUM, Page.STATS, Page.SAVE, Page.OPTIONS, Page.TITLE]
 const EXTRA_PAGES: Array[Page] = [Page.CAMERA, Page.ALBUM, Page.STATS]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
@@ -220,6 +220,8 @@ func _take() -> void:
 				_open_slots()
 			elif to == Page.QUESTS:
 				_open_quests()
+			elif to == Page.GLOSSARY:
+				_open_glossary()
 			elif to == Page.CAMERA:
 				_open_camera()
 			elif to == Page.ALBUM:
@@ -324,7 +326,7 @@ func _build_party() -> void:
 	var savable := _near_save_point()
 	var names := command_names()
 	var long := names.size() > 7  # with the extras the list is squeezed to stay clear of the clock
-	column.add_theme_constant_override("separation", 4 if long else 6)
+	column.add_theme_constant_override("separation", 2 if long else 6)
 	for i in names.size():
 		var to := _page_of(i)
 		var ok := (to != Page.SAVE or savable) and (to != Page.MAP or _map_hud() != null)
@@ -334,7 +336,7 @@ func _build_party() -> void:
 		_rows.append(l)
 		_enabled.append(true)  # a dim Save still opens, to say why it can't; a dim Map only buzzes
 
-	var clock := _window(Rect2(1490, 680 if long else 600, 370, 0))
+	var clock := _window(Rect2(1490, 712 if long else 600, 370, 0))
 	var c := _column(clock, 4)
 	c.add_child(_pair("Time", SaveGame.format_time(GameState.play_seconds()), 310))
 	c.add_child(_pair("Pebbles", str(GameState.pebbles), 310))
@@ -587,6 +589,12 @@ func _go_to_title() -> void:
 
 
 ## The quest log (QuestLogPanel) over the game, with this menu out of the way. Back to the party page after.
+func _open_glossary() -> void:
+	_step_aside()
+	await GlossaryPanel.open(get_tree()).closed
+	_come_back()
+
+
 func _open_quests() -> void:
 	_step_aside()
 	await QuestLogPanel.open(get_tree()).closed

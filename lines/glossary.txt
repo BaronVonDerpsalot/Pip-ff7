@@ -1,0 +1,926 @@
+# The lore glossary in the pause menu (scripts/glossary.gd). THE ONE FILE that holds its words. How to add or change an entry:
+# docs/recipes/glossary.md. Check your work with: godot --headless --path . res://tests/run_tests.tscn -- only=glossary
+#
+# "== id" starts an entry; entries show in file order. Every other line in it is one of these, or a paragraph:
+#   name: what the list calls it
+#   shelf: people | factions | world | extras     (extras is what the game never tells; it opens with the title's Extras)
+#   group: a small heading in the list            (keep a group's entries together)
+#   who: one short line under the name
+#   picture: a still, by file name, from assets/portraits/ or assets/portraits/glossary/ (every named character has one)
+#   when: <check> + <check>                       it opens when these pass. Several `when:` lines: any one is enough. None: always open.
+#   more: <check> + <check> | a paragraph that joins the entry later, so nothing is told before it has happened
+#   source: the ids it comes from in docs/story/data.json, or the lines file
+# Checks are those of lines/quests.txt (met:<npc>, flag:<name>, ch:<chapter>, quest:<id>), and beat:<prologue scene> and
+# seen:<cutscene>.
+#
+# Only what is decided or already said in the game goes in. What the Story Room keeps as a hidden answer (a `truth` field) stays
+# out: give the claims and let them argue. Never explain King Mothrag.
+
+# ======================================================= PEOPLE =======================================================
+
+== pip
+name: Pip
+shelf: people
+group: On the road
+who: A peach on legs
+picture: pip_happy
+source: pip
+Big ears, a round tail, funny little legs, and enough enthusiasm for a whole town. He claims to be over four thousand years old, and to have written most of the songs you've heard.
+He eats ice cream and lollies. He puts up with other puddings. He believes ice cream is magic, and the evidence, which is loud, tends to back him up.
+He is looking for somebody. She's warm. That's all he has to go on, and it's plenty.
+
+== firefly
+name: Firefly
+shelf: people
+group: On the road
+who: One of the five friends, and the lamp
+picture: firefly_model
+when: flag:firefly_joined
+source: firefly
+In the Mouldworks her glow was rationed to one flicker a shift. She saved hers up for something good, and then she spent it on Pip.
+She melted his chain with every flicker they had never let her have, all at once, and it burned her. "It was worth every one," she said. "Go and find her."
+Her wings have mended and nobody counts any more. She found Pip in the marsh by the smell. She can smell the aftermath from miles away.
+
+== the_woman
+name: The woman in the light
+shelf: people
+group: On the road
+who: She's warm
+when: flag:bluebell_woman_seen
+when: flag:dream_seen
+source: the_woman, lines/wickwater.txt
+Pip has never properly seen her face. He knows her the way he knows which way is home.
+"Further on," he mumbled once, out cold on the Mouldworks floor. "She's further on." He has been going further on ever since.
+more: flag:bluebell_woman_seen | She sat in the middle of the bluebells and told him he was on the right track. She knew his name. He had never told her it.
+
+== owl
+name: Owl
+shelf: people
+group: The friends at home
+who: One of the five friends, and the one who remembers
+picture: owl
+when: flag:firefly_joined
+when: flag:runner_caught
+source: owl, lines/wickwater.txt
+She remembers the kingdom before it spoiled, and told it to the workers at lights-out: that there was a sky, and a sea as well. She taught them the old songs too. "They can ration the ice cream. They can't ration a tune they can't hear."
+Her wings were clipped in the Mouldworks. Firefly says that feathers grow back, and that it takes a real while, with an end on it.
+more: flag:runner_caught | She wrote to Pip, care of the treetops: wipe your feet, eat something that isn't ice cream, and hum. Firefly had to stop for a moment when she had read it out. It was the damp.
+
+== badger
+name: Badger
+shelf: people
+group: The friends at home
+who: One of the five friends. Strong arms, soft heart
+picture: badger
+when: flag:firefly_joined
+source: badger
+The strongest, so he was given the heaviest loads. "Don't help me. If they see you help, they'll give you four as well."
+When the gate came down he held it up by its chain so that Pip could get through. He said he'd carried heavier. Firefly has asked him, and he hadn't.
+Pip once told him a joke about a murk pot and forgot the end. Badger laughed anyway, very quietly, into his chest.
+
+== snail
+name: Snail
+shelf: people
+group: The friends at home
+who: One of the five friends. Always last
+picture: snail
+when: flag:firefly_joined
+source: snail
+Always last, and always punished for it. "I'm always last, so I always see who's watching." Pip told him it wasn't fair, and nobody had ever said that to him before.
+On the night of the escape somebody had to sit on a plate to keep a door open. "Staying put is the whole job. And look. For once, there's nobody behind me."
+
+== old_mole
+name: Old Mole
+shelf: people
+group: The friends at home
+who: One of the five friends, and the lolly maker
+picture: old_mole
+when: flag:firefly_joined
+source: old_mole
+He was in the Mouldworks longer than anybody, since the days when it made ice cream. He chipped frost off the chill-pipes and smuggled lollies out under the shrooms' noses. "One a day, lad. Any more and they'd notice the pipes going bald."
+He held the lever at the gate. "Old arms. Stubborn ones."
+What he wants is to make ice cream properly again, and the works are going back up.
+
+== mistle
+name: Mistle
+shelf: people
+group: Wickwater
+who: A marsh fairy, about the size of one of Pip's ears
+picture: mistle
+when: beat:pr_fairy_and_frog
+when: met:mistle
+source: the_worried_fairy, lines/lantern_market.txt
+Her wings are crumpled and never quite dry, and her glow runs on the music. When the beat goes wrong she stutters like a dodgy bulb. She was the first in the marsh to ask Pip for help.
+She wipes her feet three times at every doorway, and panics if there isn't a mat.
+more: flag:flannel_told | She has a flannel now. It is not a towel. Her wings were dry for one whole breath, and she says sorry to it afterwards.
+more: quest:wake_visitors | With every visitor awake, her glow has stopped stuttering. She trailed along behind Pip the whole way, pointing them out.
+
+== drummer
+name: The frog drummer
+shelf: people
+group: Wickwater
+who: He drums the marsh's backbeat on a hollow log
+picture: drummer
+when: beat:pr_fairy_and_frog
+when: flag:drummer_woken
+source: the_swirl_eyed_frog_drummer
+He is Mistle's oldest friend. They play every night: he keeps the beat, and she glows to it.
+Then he was drumming the wrong beat, with a purple swirl in his eyes, and every light near him went wrong as well. He was the first in the marsh to go like that.
+more: flag:drummer_woken | Pip woke him the only way he knows how, which feels rude to do to a friend, and said sorry very loudly afterwards. He only wanted to know if he'd been any good.
+
+== post_runner
+name: The post-runner
+shelf: people
+group: Wickwater
+who: A squirrel, brisk and never caught
+picture: squirrel
+when: beat:pr_squirrels_run
+when: met:post_runner_1
+source: the_squirrel_post_runner_with_a_letter_from_home, lines/wickwater.txt
+She runs messages between the lands, along the treetops, because up is quicker. She knows everybody's trouble. It comes through the post.
+more: flag:runner_caught | She had a letter for "a peach on legs" and led him a dance through half the village with it. Pip caught her properly, which nobody ever has, and signed for it by drawing a peach. Some of the peach is on the squirrel.
+more: flag:runner_caught | If the marsh ever needs a word sent, tell the treetops.
+
+== nutley
+name: Bramwell Nutley
+shelf: people
+group: Wickwater
+who: A squirrel, and Chair of the Festival Committee
+picture: nutley
+when: met:bramwell_nutley
+source: bramwell_nutley, lines/wickwater.txt
+His chain of office is far too big for him. His opening address lasts forty minutes, and thirty-nine of them are the Treaty of Wetfoot.
+He says the marsh won. He says so as Chair, and therefore officially.
+more: flag:treaty_told | He has made Pip an Honorary Member of the committee. Pip doesn't get a vote. Nobody gets a vote. They just get meetings.
+
+== twitch
+name: Ondine Twitch
+shelf: people
+group: Wickwater
+who: A squirrel, and Secretary of the Festival Committee
+picture: twitch
+when: met:ondine_twitch
+source: ondine_twitch, lines/wickwater.txt
+She writes everything down, because somebody has to remember what the committee agreed. It's usually nothing. It takes pages. The minutes are the only dry thing in the village, and she keeps them in a hat.
+On the Treaty of Wetfoot she says it was a draw. She has said so at every meeting for nine years, and minuted it, and nobody reads the minutes.
+
+== pellicott
+name: Hazel Pellicott
+shelf: people
+group: Wickwater
+who: A squirrel, and Treasurer of the Festival Committee
+picture: pellicott
+when: met:hazel_pellicott
+source: hazel_pellicott, lines/wickwater.txt
+She counts the festival's pots, and then she counts them again. Everybody wants paying, she says, and the ones who say they don't want paying later, with interest.
+On the Treaty of Wetfoot she says the dry lands won, and she has the accounts to prove it. The marsh spent eleven hundred sponges a year on that war.
+more: flag:tiptoe_done | Porters charge double to go past the Organ. Pip did it for one scoop, counted, and written down.
+
+== fennick
+name: Fennick Glissade
+shelf: people
+group: Wickwater
+who: A kingfisher in a tailcoat, and the bandleader
+picture: fennick
+when: met:fennick_glissade
+source: fennick_glissade, lines/wickwater.txt
+"I am the bandleader. They are the band. It's an important distinction, mostly to me."
+His symphony is eleven hours long. It is about the Third Unspooling of King Mothrag, and nobody has ever heard it past the overture. Pip believes that he wrote the overture.
+more: flag:band_tuned | Pip brought the band a reed, a string and a drum skin, and all three met in the middle and held. Hour two is now possible.
+more: flag:mothrag_stand | A carving of King Mothrag stands on his music stand, facing the band. It is the only one there who will be watching him.
+
+== teeterlow
+name: Mr Teeterlow
+shelf: people
+group: Wickwater
+who: A heron, and the tallest thing in the village
+picture: teeterlow
+when: met:mr_teeterlow
+source: mr_teeterlow, lines/wickwater.txt
+He is afraid of heights, and being tall makes it worse. He doesn't look up. It's a policy.
+He collects things that have fallen out of trees: acorns, a spoon, and once a very surprised owl. He knows every branch by what has dropped off it, and has never once looked to see where it came from.
+more: flag:bunting_returned | The festival bunting is his, and all of it is back. One bit was up the Nutkeep Tree. He has asked not to be told.
+
+== bulratha
+name: Her Moistness Bulratha
+shelf: people
+group: Wickwater
+who: A frog in a lace collar, with three heirs
+picture: bulratha
+when: met:her_moistness_bulratha
+source: her_moistness_bulratha, lines/wickwater.txt
+Her three tadpoles are heirs to absolutely nothing. But it's her nothing, and they are next in line for it. They answer to "Your Damp Highness", and they hum.
+When they went off to hide on the morning of the festival, she did not call them lost. She called it a constitutional crisis.
+more: flag:tadpoles_returned | All three are home, and Pip is an Honorary Frog. It is only a title.
+
+== toad
+name: The toad who won't
+shelf: people
+group: Wickwater
+who: A very firm neighbour
+picture: toad
+when: met:toad_who_wont
+source: toad_who_wont, lines/wickwater.txt
+No. He says it early, to save time. No to the music, no to peace and quiet, and no to whatever you were about to ask.
+He isn't hypnotised and he isn't a villain. He just lives here. Ask him again tomorrow: it'll be no then as well, but you'll have had a nice walk.
+more: flag:wickwater_done | On the night of the murk, the village needed him to stamp in time. The murk had got mud on his feet. He stamped. He has asked us not to tell anyone.
+
+== organ
+name: The Bog Organ
+shelf: people
+group: Wickwater
+who: Its snoring is the music
+picture: bog_organ
+when: met:pond_wall
+when: flag:organ_told
+source: the_bog_organ_whose_snoring_is_the_music
+Something huge and very old is asleep in the middle of the village, all reeds and hollow bones, breathing in chords. The tune that nobody in the marsh is playing is the Organ, snoring.
+The village was built round it, and everybody goes past on tiptoe, because if it wakes, the music stops, and the lights go out with it. It isn't a monster. It's only a sleeper.
+more: ch:wk_visitors | It has kept the murk out of Wickwater all this time, without waking up to do it.
+
+== stewards
+name: The stewards
+shelf: people
+group: Wickwater
+who: A goose and a frog, whispering
+picture: steward
+when: met:organ_steward
+when: met:organ_steward_2
+source: lines/wickwater.txt
+They keep the rope round the Bog Organ. The goose has done it for nine years, and hasn't honked since the interview. On days off, there's a field.
+The frog minds the gap in the rope, and is only there so that nobody asks about the gap. The frog has nerves.
+
+== marshal
+name: The barrow marshal
+shelf: people
+group: Wickwater
+who: A goose with a sash, a whistle and a very old stopwatch
+picture: marshal
+when: met:barrow_starter
+source: lines/wickwater.txt
+In charge of the Festival Barrow Race: out to the first bend, round the second, and home to the line. The Committee accepts no responsibility for the pond, the grass or the badger's feelings.
+Last year's entrant walked. They still send a card.
+more: flag:barrow_raced | The prize is forty pebbles and the applause of a goose.
+
+== dorrit
+name: Dorrit Sump
+shelf: people
+group: Around the squares
+who: A goose, and polisher of pipes
+picture: dorrit
+when: met:dorrit_sump
+source: lines/wickwater.txt
+Polishes the pipes of Wickwater every morning, and they have never once said thank you. There are seven hundred and four of them. The second count came out different, so it isn't talked about.
+
+== wendle
+name: Wendle Brack
+shelf: people
+group: Around the squares
+who: A goat, fishing without a rod
+picture: wendle
+when: met:wendle_brack
+source: lines/wickwater.txt
+Only listening. The fish here talk very low, on account of the Organ. Mostly they say "shh".
+
+== tamsin
+name: Tamsin Plume
+shelf: people
+group: Around the squares
+who: A badger, and a very long scarf
+picture: tamsin
+when: met:tamsin_plume
+source: lines/wickwater.txt
+The scarf is for somebody. Tamsin doesn't know who yet, but sooner or later somebody will turn up with a very long neck.
+
+== hobb
+name: Hobb Sedgeley
+shelf: people
+group: Around the squares
+who: An ox, and a reed cutter
+picture: hobb
+when: met:hobb_sedgeley
+source: lines/wickwater.txt
+Reeds are cut at dawn, bundled by noon and argued over by tea. It's the reeds that argue. Every one of them wanted a different dawn.
+
+== pim
+name: Pim Dabble
+shelf: people
+group: Around the squares
+who: A rabbit, hiding
+picture: pim
+when: met:pim_dabble
+source: lines/wickwater.txt
+In the reeds since breakfast, and nobody had found Pim until Pip did, at once. You can stand there too. That counts as helping.
+
+== fenwick
+name: Fenwick Lathe
+shelf: people
+group: Around the squares
+who: A beetle, and keeper of the warm towels
+picture: fenwick
+when: met:fenwick_lathe
+source: lines/wickwater.txt
+The towels at the Steam Baths are always warm, because Fenwick keeps them under the shell. One towel per soak. Nobody knows who made the rule. It is assumed to have been a towel.
+
+== barnaby
+name: Barnaby Soak
+shelf: people
+group: Around the squares
+who: A donkey, at the good part
+picture: barnaby
+when: met:barnaby_soak
+source: lines/wickwater.txt
+The good part is the part where nothing's happening. It goes on for hours. Come back later, and bring nothing.
+
+== tuppence
+name: Tuppence Whistlewick
+shelf: people
+group: Around the squares
+who: A frog, and the triangle
+picture: tuppence
+when: met:tuppence_whistlewick
+source: lines/wickwater.txt
+The triangle comes in at bar forty. When Pip said hello it was bar three, and Tuppence had been counting since breakfast.
+
+== ottoline
+name: Ottoline Crumb
+shelf: people
+group: Around the squares
+who: A snail, having a picnic
+picture: ottoline
+when: met:ottoline_crumb
+source: lines/wickwater.txt
+The picnic started yesterday and has reached the crust. The crust is not to be rushed.
+
+== vesper
+name: Vesper Wick
+shelf: people
+group: Around the squares
+who: A bat, and trimmer of wicks
+picture: vesper
+when: met:vesper_wick
+source: lines/wickwater.txt
+Trims the lanterns of the Lantern Market upside down, which is the best way to think. One wick for dusk, one for midnight, and one for the lamp that sulks. You only notice the ones Vesper misses.
+
+== gideon
+name: Gideon Tread
+shelf: people
+group: Around the squares
+who: A goat, who counts the stairs
+picture: gideon
+when: met:gideon_tread
+source: lines/wickwater.txt
+Forty steps up and forty down, counted every day in case one has moved. The bottom one has got ideas.
+
+== dustin
+name: Dustin
+shelf: people
+group: Odd corners
+who: Occupied
+picture: dustin
+when: flag:dustin:4
+source: lines/dustin.txt
+He lives in the bins, and he has been burgled in every one of them. He is missing a boot, a good glove and several spoons. Pip has offered no comment about the spoons.
+"Most people open up, pull a face and go. You get your whole arm in. Every time."
+more: flag:dustin:5 | He has decorated. There's a hallway, and two staircases, and one of them is for guests. Nobody has looked into the bath.
+more: flag:dustin:6 | He thought Pip was looking for somewhere to live, so he gave him a bin of his own. It's south facing. Pip's boot is by the door.
+
+== stoop
+name: Alderman Stoop
+shelf: people
+group: Odd corners
+who: He stood for us all
+picture: alderman_stoop
+when: flag:statue_step:1
+when: flag:statue_met
+source: lines/statue.txt
+A statue of a frog in a good hat, in the Hall Square, pointing at the future. Or, some days, at the past.
+more: flag:statue_met | He does it when nobody's looking. Pip caught him at it, half way through a sandwich.
+
+== express_snail
+name: The Express Snail
+shelf: people
+group: Odd corners
+who: Same-day delivery
+picture: express_snail
+when: flag:parcel_talks:1
+source: lines/parcel_snail.txt
+Coming through! Mind your backs! He has an urgent parcel for the far side of town, and can't stop, although you'd need a stick in the ground to be sure of it.
+A leaf that was in front of him this morning is still in front of him. He says it's cheating.
+more: flag:parcel_delivered | The parcel was for Pip, and it got there. The label did say to keep it cold.
+
+== the_well
+name: The well
+shelf: people
+group: Odd corners
+who: There's only the one
+picture: the_well
+when: flag:well_talks:2
+source: lines/wells.txt
+Pip thought it was an echo, until it asked what flavour. There is only the one well. There are just a lot of holes in it.
+It hears everything anybody shouts, all day. Mostly it's "hello". One lad comes up at night and tells it about his knees.
+
+== five
+name: Five
+shelf: people
+group: Odd corners
+who: The fifth gosling
+picture: goslings
+when: flag:goslings:1
+source: lines/goslings.txt
+Five eggs hatched, and the first thing they saw was Pip. He has told them that he isn't a mum. They have not listened.
+more: flag:goslings:2 | Four went home to their real one, looking back the whole way. The last sat down on Pip's foot. Their mother found that she never could count. He's called Five.
+
+== cats
+name: Purl and Toaf
+shelf: people
+group: Odd corners
+who: Two cats, and the bed
+picture: purl_and_toaf
+when: flag:room_cats_met
+source: purl, toaf, lines/rooms.txt
+They're in the Visitor's Room at the steam baths, asleep. Purl is the small white one. Toaf is the rest of the bed.
+Guests who ask for the cats to be moved are laughed at by reception. There's a gap in the middle, exactly one Pip wide.
+
+== moth
+name: The fortune teller
+shelf: people
+group: Odd corners
+who: A moth. She sees all
+picture: moth
+when: flag:room_moth_told
+source: lines/rooms.txt
+She sees everything you have already done, in some detail, and she counts it. The future, she says, is more of the same, but with somebody you like next to you.
+She can't leave the lamp alone. That isn't a prophecy. It's just a lamp.
+
+== the_general
+name: The general
+shelf: people
+group: Down the hill
+who: A shroom. He only gives orders
+picture: the_general
+when: seen:general_glimpse
+source: the_general
+He was the giant warrior who stood in front of the king's door in the Mouldworks. Pip beat him, picked up his sword, and then put it down again and left him be.
+He came out of the bang with a rusty suit of armour and one idea in his head. "Find the little one. Bring him back." Even that is an order. It's the only kind of sentence he has.
+
+# ====================================================== FACTIONS ======================================================
+
+== committee
+name: The Festival Committee
+shelf: factions
+group: In the marsh
+who: Three squirrels and one vote each
+picture: nutley
+when: met:bramwell_nutley
+when: met:ondine_twitch
+when: met:hazel_pellicott
+source: bramwell_nutley, ondine_twitch, hazel_pellicott
+Nutley chairs, Twitch takes the minutes and Pellicott minds the money. They have never agreed on anything, so every decision comes out as a compromise that nobody wanted.
+They haven't agreed on chairs, either. Sit. No, stand.
+
+== church_of_the_damp
+name: The Church of the Damp
+shelf: factions
+group: In the marsh
+who: Damp is holy, in moderation
+when: flag:flannel_asked
+source: reformed_church_of_the_damp, the_schism_of_the_single_towel, lines/lantern_market.txt
+Lots of people in Wickwater belong to it. They hold that it's good to be wet, that one can have too much of a good thing, and that wiping your feet is a sacrament.
+Then somebody brought in a towel. Half of them liked it, and the Church has been in two pieces ever since. This is why nobody on the market will sell you one.
+
+== band
+name: The festival band
+shelf: factions
+group: In the marsh
+who: Not a band without a reed, a string and a skin. A queue
+picture: fennick
+when: met:fennick_glissade
+source: fennick_glissade, lines/wickwater.txt
+Pipes, a fiddle, a drum and a triangle, led by Fennick Glissade, who will tell you that he is not in the band. They nod off in the chorus.
+more: flag:band_tuned | For the first time in history they are in tune. The road lamps keep time with the music, so it matters more than you'd think.
+
+== post_runners
+name: The post-runners
+shelf: factions
+group: In the marsh
+who: Squirrels, up in the treetops
+picture: squirrel
+when: flag:runner_caught
+source: the_squirrel_post_runner_with_a_letter_from_home, lines/wickwater.txt
+They carry letters between the lands along the tops of the trees, and they know the marsh better than any map. It was the post-runners who worked out that every stream in it runs downhill to one place.
+Squirrels are friendly, all of them. If somebody shouts "Squirrels! Run!", they run.
+
+== marsh_folk
+name: The marsh folk
+shelf: factions
+group: In the marsh
+who: Squirrels, frogs, toads, fairies, and a few others
+picture: frog
+when: flag:lm_welcomed
+source: marsh_folk_of_monarchs_wallow
+There isn't an unfriendly one among them, though the toad would rather you didn't say so. Fairies glow in time with the music.
+more: ch:wk_visitors | If you meet one with purple swirls for eyes, that isn't them. That's the murk, and it can be let out.
+
+== shrooms
+name: The shrooms
+shelf: factions
+group: Down the hill
+who: The mushroom folk who ran the Mouldworks
+picture: foreman
+when: seen:general_glimpse
+source: the_shrooms, the_rot
+They can all talk. They just don't think that anybody else is worth talking to, so what you hear is orders: "Line." "Pots." "Faster." "Hum again and it's the club."
+Once they lived side by side with the animals, and their caps glowed. Then came the rationing, and then the hoard. The hoarders were the ones who spoiled.
+
+# ====================================================== THE WORLD ======================================================
+
+== mouldworks
+name: The Mouldworks
+shelf: world
+group: Where Pip came from
+who: The factory under Gloomcap Hollow
+picture: donkey
+source: the_mouldworks, the_blast, mouldworks_workers
+It was named for its moulds, because it used to make ice cream. When the shrooms spoiled, it made murk instead, by quota, and the quota was always MORE. Donkey, who filled the vat four thousand times, says that it was never full.
+Pip and his five friends got out. The king of the shrooms did not enjoy Pip's last fart, and neither did the murk, which burns.
+Everything in the place went up with a bang, a great deal of ice cream included, and it is still coming down.
+
+== five_friends
+name: The five friends
+shelf: world
+group: Where Pip came from
+who: Badger, Snail, Firefly, Owl and Old Mole
+picture: owl
+when: flag:firefly_joined
+source: the_five_friends
+Each of them held one part of the gate so that Pip could run through it: the chain, the plate, the lamp, the rope and the lever. "Not yours, Pip. You're the one going through."
+They left a note in his knapsack. "Hoping for something good is braver than putting up with things. So go and look for it. We'll be here. Eat the lollies slowly."
+
+== monarchs_wallow
+name: Monarch's Wallow
+shelf: world
+group: The marsh
+who: Please wipe your feet
+when: beat:pr_first_land
+when: flag:lm_welcomed
+source: monarchs_wallow, marsh_rule_the_music_and_the_lights_are_one_thing
+The wet, strange marsh that Pip walked into without quite noticing. It hums all day and all night, and nobody in it seems to be playing anything.
+Here the music and the lights are one thing. Lamps, fairies and fireflies all keep the beat, and where the beat goes wrong, the dark comes in.
+
+== wickwater
+name: Wickwater
+shelf: world
+group: The marsh
+who: The village round the pond
+when: flag:lm_welcomed
+source: monarchs_wallow_village, lines/wickwater.txt
+A village on a clearing of dry land, built round something that is asleep. Everyone in it is very sleepy, and very proud of it.
+It has a lantern market, a bandstand, a steam bath and a committee.
+
+== festival
+name: The marsh festival
+shelf: world
+group: The marsh
+who: The marsh at its happiest
+when: met:festival_programme
+when: ch:wk_festival_prep
+source: marsh_festival, lines/wickwater.txt
+Once a year the village puts up its bunting and dances on the banks of a sleeping giant. By custom it is also when everybody argues about the Treaty of Wetfoot.
+more: flag:festival_over | This year some of the visitors came with swirls in their eyes. The Organ has always kept the murk out. This was the first time that it had slipped.
+
+== treaty_of_wetfoot
+name: The Treaty of Wetfoot
+shelf: world
+group: The marsh
+who: It ended the War of the Wet and the Dry
+when: met:doorpost_two
+when: flag:treaty_asked
+when: flag:treaty_seen
+source: the_treaty_of_wetfoot, lines/wickwater.txt
+Long ago the marsh and the dry lands fought a war, and signed a treaty, and both sides have celebrated it ever since. The Chair says that the marsh won. The Treasurer says that the dry lands won. The Secretary says that it was a draw.
+Only one clause has lasted. It's on the sign as you come in: please wipe your feet.
+more: flag:treaty_seen | The Stone in the Treaty Garden says that it was "won by whoever wiped first", and has a footprint at the bottom. You can't tell whether it was wet or dry.
+
+== king_mothrag
+name: King Mothrag
+shelf: world
+group: The marsh
+who: He's in all the old stories
+when: met:fennick_glissade
+when: flag:mothrag_carved
+source: king_mothrag, third_unspooling_of_king_mothrag, lines/wickwater.txt
+Nobody has ever met him, and nobody knows what he looked like. People date things by him all the same: such and such was before the Third Unspooling of King Mothrag, and so on.
+That was the night the moth flew, and every light it passed went out. Nobody ever says which moth. They look at you as if you ought to know.
+more: flag:mothrag_carved | On Pip's advice, the carver on the market has done him as a frog with wings. Three more people have bought one. They said it was just how they'd pictured him.
+
+== murk
+name: Murk
+shelf: world
+group: Trouble
+who: Purple, and no use to anybody
+when: beat:pr_fairy_and_frog
+when: ch:wk_visitors
+source: murk, the_mouldworks
+The Mouldworks made it because the quota said murk. It has no other purpose. It burns very well.
+Since the bang there is a lot of it about. It gets into people as a purple swirl in the eyes, and they stare, and lose the beat. A good fart lets it out again. It leaves as smoke, and the smoke always goes the same way: down.
+more: flag:murk_arrived | On festival night it came over the village wall by itself.
+
+== lowmere
+name: The Lowmere
+shelf: world
+group: Trouble
+who: The bottom of the marsh
+when: flag:runner_caught
+source: lines/wickwater.txt
+Every stream in the marsh runs downhill to it, and the only way out is straight across. The post-runners say that something has settled there. The smoke goes that way too.
+Owl says not to go alone. Fennick says that the acoustics are dreadful.
+more: ch:wk_road | First comes Tidesend. After that it's downhill all the way.
+
+# ======================================================= EXTRAS =======================================================
+# What the game never tells. No `when:` lines: the shelf opens as a whole, with the title's Extras.
+
+== three_makings
+name: The Three Makings
+shelf: extras
+group: How it all began
+who: Clay, Flesh and Brass
+source: the_three_makings
+Before anything there were the Makers. Nobody agrees on their number or their shape, and the pious call them the Hands. They made the world three times, and each time it went wrong in its own particular way.
+First they made it of clay, and it would not keep its shape, so they lit a kiln beneath it and baked it hard. Then, since nothing in it lived, they grew one creature the size of a country, to breathe on everything else. It lay down, and did not get up. Then they built great engines of brass to wind the world and keep it warm, and one by one the engines stopped.
+Then the Hands left. Some say the work was finished. Some say that they went to fetch something.
+
+== thumbprint
+name: The Thumbprint
+shelf: extras
+group: How it all began
+who: Left behind by the First Making
+source: the_thumbprint
+A valley that is the print of a Hand, pressed into the world while it was still wet. The whorls run for miles, and the fields are ploughed along the lines. The kiln it was fired in is a volcano now, and still warm.
+Scholars have argued for a thousand years over whether it is a left thumb or a right. The Church of the Left Thumb won't discuss it.
+
+== kilnfolk
+name: The Kilnfolk
+shelf: extras
+group: How it all began
+who: The faithful of clay
+source: the_kilnfolk
+Clay was the true making, and everything since has been meddling. They worship the warm mountain over the Thumbprint, and they will not touch brass.
+
+== spine
+name: The Spine of the World
+shelf: extras
+group: How it all began
+who: Left behind by the Second Making
+source: the_spine_of_the_world
+A range of mountains that is somebody's backbone. In one valley the ribs still arch overhead, with villages built inside them. By the sea there is a tooth that does for a lighthouse, and the fishermen steer by it.
+
+== marrow
+name: The Marrow
+shelf: extras
+group: How it all began
+who: The faithful of flesh
+source: the_marrow
+They live in the ribcage villages, and they keep very quiet. The creature is only sleeping, they say, and it must not be woken before it's ready.
+
+== gallowmount
+name: Gallowmount
+shelf: extras
+group: How it all began
+who: Left behind by the Third Making
+source: gallowmount
+A city built inside the skull of a brass giant who is buried to the neck. The streets run in and out through his eyes, the bells hang in his ears, and the cathedral sits where he used to think. Some people believe that it is the cathedral that does the thinking now.
+Nobody knows whether the rest of him is still down there. Every few generations a finger the size of a church tower comes up in a field, miles away.
+
+== brass_faithful
+name: The Brass Faithful
+shelf: extras
+group: How it all began
+who: The faithful of brass
+source: the_brass_faithful
+The engines are holy, and they must be tended. The Order of the Spool is one branch of the Faithful.
+
+== the_spool
+name: The Spool
+shelf: extras
+group: The city on the moth
+who: Most people think it's a myth
+source: the_spool
+A spool as big as a city, because it was one. Its streets went round and round in layers, and its people lived, quite literally, on top of their god.
+It is deserted now, and half unwound, wherever it is. People still like to say which layer their family came from. "My people were Inner Wind."
+
+== moth_in_the_spool
+name: The moth in the Spool
+shelf: extras
+group: The city on the moth
+who: The pious don't say its name
+source: the_moth_in_the_spool
+It sleeps in the hollow middle of the Spool: brass ribs under the fur, wings like rusted sails, and something ticking where the heart should be. Nobody can tell where the creature stops and the machine starts.
+When it wakes, it flies to the brightest light that it can find, and puts it out.
+
+== order_of_the_spool
+name: The Order of the Spool
+shelf: extras
+group: The city on the moth
+who: Part clergy, part maintenance crew
+source: the_order_of_the_spool
+They oil a god and call it prayer. They wind it up again "by order of the King", and not one of them has ever asked to see the King.
+They keep string. They await the Fourth Unspooling, and are divided as to whether to bring it about or to prevent it. There is also the matter of a very large key, which they would like back.
+
+== first_unspooling
+name: The First Unspooling
+shelf: extras
+group: The city on the moth
+who: The moth twitched in its sleep
+source: the_first_unspooling
+The outermost layer of the city came off like a loose thread, and a ring of districts was flung across the world. Oddly, nobody died. People simply woke up somewhere else, still in bed.
+A great many old towns claim to be a fallen piece of it.
+
+== second_unspooling
+name: The Second Unspooling
+shelf: extras
+group: The city on the moth
+who: It never happened
+source: the_second_unspooling
+One deep layer of the city is gone, and people say that something got inside and unwound it from the middle. The Order of the Spool says that it never happened at all. That is how everybody knows that it did.
+
+== third_unspooling
+name: The Third Unspooling
+shelf: extras
+group: The city on the moth
+who: The famous one
+source: third_unspooling_of_king_mothrag
+The moth woke properly. It flew for one night, went back into the Spool and slept. In the morning the city was empty: the doors were open, the dinner was on the tables, and everyone had gone.
+The Order says that they are wound up safely inside, asleep. The Frogmatists say that Mothrag was a frog. The House of Fennimore-Slough says that they are the survivors, and would like their palace back, please.
+A few pedants say that there never was a First or a Second. It was always called the Third.
+
+== mothrag_question
+name: How many Mothrags?
+shelf: extras
+group: The city on the moth
+who: A matter of some heat
+source: king_mothrag
+The Order of the Spool holds that there was one Mothrag, Unspooled three times. A school of scholars holds that there were three Mothrags, Unspooled once each.
+The post-runner can tell you which was the handsome one.
+
+== convocation
+name: The Most Damp Convocation
+shelf: extras
+group: Matters of damp
+who: The gods of the marsh, in committee
+source: the_most_damp_convocation
+The gods of the marsh govern by committee. They have been deadlocked since the Third Unspooling over whether to hold a fourth vote.
+Some say that they are still in session. Others say that the meeting quietly ended centuries ago, and nobody wanted to be the first to leave.
+
+== saint_ondril
+name: Saint Ondril the Overflowing
+shelf: extras
+group: Matters of damp
+who: A god of gutters, promoted
+source: saint_ondril_the_overflowing
+He was promoted to the high heavens entirely by accident, while the senior gods were out. He has been doing his best ever since.
+The Church of the Damp says that his papers went through long ago, and are merely damp. The Unwrung say that he is not a proper god at all, just a drain with ideas.
+
+== great_unmoistening
+name: The Great Unmoistening
+shelf: extras
+group: Matters of damp
+who: Everything was briefly, horribly dry
+source: the_great_unmoistening
+The Church of the Damp calls it a punishment for wiping too little. The Unwrung call it a punishment for wiping at all.
+There are those who say that it never happened, and that the towel merchants made it up.
+
+== single_towel
+name: The Schism of the Single Towel
+shelf: extras
+group: Matters of damp
+who: Whose was it, and was it used?
+source: the_schism_of_the_single_towel
+It split the Church of the Damp down the middle. The Unwrung say that the others brought the towel into the sanctum on purpose, and used it. The Reformed say that it was only ever folded, and that folding is not using.
+Nobody has ever settled whose towel it was.
+
+== unwrung
+name: The Unwrung
+shelf: extras
+group: Matters of damp
+who: Still damp in all the old wrong ways
+source: the_unwrung
+The half of the Church that would not have the towel. They never wipe their feet, they think a bath is half-hearted, and they hold that wiping was the original sin.
+
+== old_wellfellow
+name: The Old Wellfellow
+shelf: extras
+group: Matters of damp
+who: The fellow at the bottom of every well
+source: the_old_wellfellow
+Every well in the lands is his. He accepts coins, and he grants nothing. Nobody has ever seen him.
+Some say that he's saving up. Some say that he's spending it.
+
+== drowned_emperor
+name: The Drowned Emperor
+shelf: extras
+group: Crowns, mostly wet
+who: Gorbold the Undeniably Wet
+source: the_drowned_emperor
+His Most Submerged Majesty, Emperor of All That Floats and Most That Doesn't, Sovereign of the Lower Reeds, Defender of the Lily, and Eleventh of His Name, there having been no others.
+He ruled for three hundred years from the bottom of the Imperial Pond, and gave his orders by bubble. After one particularly large bubble it was announced that he had drowned. As he had always been underwater, nobody is sure what changed.
+The only portrait shows him on a lily pad, half way through a fly. The Imperial Historians say that it was a state banquet, and won't discuss it.
+
+== frogmatists
+name: The Frogmatists
+shelf: extras
+group: Crowns, mostly wet
+who: They say that he was a frog
+source: the_frogmatists
+The portrait, they feel, is conclusive. It follows that every frog is minor royalty, and they treat them so. The frogs have quietly accepted this.
+Her Moistness Bulratha is one. So is the drummer, and he has a card.
+
+== fennimore_slough
+name: The House of Fennimore-Slough
+shelf: extras
+group: Crowns, mostly wet
+who: The Mire-Regnant Kings of Old Glumbury
+source: house_of_fennimore_slough
+Their kings were chosen by the Trial of the Standing Foot. You stood in the sacred puddle, and the crown went to whoever kept wet feet the longest.
+It's said that the line is extinct. Several elderly toads say that the puddle is only vacant, and that they are next.
+
+== straight_line
+name: The Company of the Straight Line
+shelf: extras
+group: The quarrel of the maps
+who: Cartographers, by measurement
+source: worshipful_company_of_the_straight_line
+The Worshipful Company makes its maps with rods, chains and angles, and will argue all night over the width of a thumb. If you find somebody measuring a bog, it's them. They call the True Shape heretics.
+
+== true_shape
+name: The Brotherhood of the True Shape
+shelf: extras
+group: The quarrel of the maps
+who: Cartographers, by feeling
+source: brotherhood_of_the_true_shape
+They map a place by how it feels, so a frightening wood is drawn at twice the size. If you find somebody sketching how a bog makes them feel, it's them. They call the Straight Line heretics.
+
+== cartographers_war
+name: The Cartographers' War
+shelf: extras
+group: The quarrel of the maps
+who: Fought entirely with maps
+source: the_cartographers_war
+It began over a hill. The Straight Line measured it, found it eleven feet too short, and wrote down a mound. The True Shape found it menacing, and drew a mountain.
+Borders were redrawn, rivers were renamed and towns were moved, all on paper. A few villages packed up and went, to be on the safe side. There was the Siege of the Margin, and the Ink Famine, when one side bought up all the squid, and the Battle of the Fold, when a town was lost in a crease.
+
+== the_omission
+name: The Omission
+shelf: extras
+group: The quarrel of the maps
+who: Officially, it isn't there
+source: the_omission
+When peace came, both sides published a final map, and one province was on neither. Its people call themselves the Omitted. They pay no taxes and get no post. Their flag is blank, and once a year they hold a festival for Not Being Anywhere.
+They are terribly smug about it.
+
+== gloomcap_hollow
+name: Gloomcap Hollow
+shelf: extras
+group: Before the Mouldworks
+who: The mushroom kingdom, as it was
+source: gloomcap_hollow
+The caps glowed, there was music everywhere, and shrooms and animals lived side by side. Ice cream was made there. You can still find the spoons.
+Somebody once scratched a picture low down on a wall: a lantern, next to a mushroom, and the mushroom is smiling.
+
+== the_rot
+name: The rot
+shelf: extras
+group: Before the Mouldworks
+who: "Fair shares. Just for a while"
+source: the_rot
+It began as rationing. The while never ended, and the rations became a hoard, and the hoarders spoiled. There was no more to it than that. Spoiled things are just cruel.
+Goat puts it best. "The shrooms kept the shares. We kept the while."
+
+== old_songs
+name: The old songs
+shelf: extras
+group: Before the Mouldworks
+who: You could get the club for humming one
+source: the_old_songs
+They are older than the rot. Owl taught them to the workers, who hummed them under their breath where the wardens couldn't hear. Pip hummed one out loud, and got a clonk on the head for it.
+In the end the whole floor hummed.
+
+== mushroom_king
+name: The mushroom king
+shelf: extras
+group: Before the Mouldworks
+who: "Nobody leaves the Mouldworks"
+picture: mushroom_king
+source: mushroom_king
+Huge, crowned and dripping, with a cap as thick as a cellar door. Swords went boing. He never came down to the floor: he sent the foreman, and the wardens, and the quota.
+What he could not abide was a bad smell. Owl happened to mention this to Pip.
+
+== foreman
+name: The foreman
+shelf: extras
+group: Before the Mouldworks
+who: The one with the clipboard
+picture: foreman
+source: the_foreman
+A pink cap with purple spots. He never lifted a hand to anybody. He pointed, and a warden did it.
+He never let go of the clipboard, and he never once wrote anything on it.

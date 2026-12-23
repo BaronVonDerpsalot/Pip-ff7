@@ -1,0 +1,23 @@
+{
+	"title": "The lore glossary",
+	"look": [
+		"Open the pause menu and pick Glossary: left and right change shelf, up and down pick an entry. Is the writing right?",
+		"Meet somebody new, then look again: they have joined the list, with their picture.",
+		"The Extras shelf holds the lore the game never tells. In Christine's copy it waits for the ending."
+	],
+	"pr": 606,
+	"card": "THE-324",
+	"added": "2026-12-23",
+	"order": 36,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			2,
+			8
+		]
+	}
+}

@@ -1,6 +1,6 @@
 # Recipe: Extras (the dev log, the private film and the QR code)
 
-Title screen, **Extras** (`scenes/extras.tscn`, `scripts/extras_menu.gd`): the headbutting dev log (`devlog-credits.md`), a
+Title screen, **Extras** (`scenes/extras.tscn`, `scripts/extras_menu.gd`): the headbutting dev log (`devlog-credits.md`), the glossary's untold shelf (`glossary.md`), a
 film for Christine, and a QR code. At the end of the ending Pip hands over a sealed reel tin and holds the code up to the
 screen (`== reel` and `== code` in `lines/ending.txt`; delete a block to drop that moment).
 
