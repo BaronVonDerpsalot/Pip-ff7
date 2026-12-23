@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://bc6ncml0k2snw"
-path="res://.godot/imported/denpa.ogg-836add1e6aa5f9e61f3d82c58794f99d.oggvorbisstr"
+path="res://.godot/imported/denpa.ogg-5ec6b41c8a9481daa327f18297870b3d.oggvorbisstr"
 
 [deps]
 
-source_file="res://tools/devlog_credits/audio/denpa.ogg"
-dest_files=["res://.godot/imported/denpa.ogg-836add1e6aa5f9e61f3d82c58794f99d.oggvorbisstr"]
+source_file="res://assets/devlog/audio/denpa.ogg"
+dest_files=["res://.godot/imported/denpa.ogg-5ec6b41c8a9481daa327f18297870b3d.oggvorbisstr"]
 
 [params]
 
