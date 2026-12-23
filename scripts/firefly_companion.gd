@@ -15,6 +15,7 @@ var _her := Firefly3D.new()
 var _spots: Array[Dictionary] = []
 var _t := 0.0
 var chat := RoadChat.new()
+var errand := Vector3.INF   ## somewhere the game wants her for a moment, instead of at his shoulder
 
 
 static func attach(host: Node3D) -> FireflyCompanion:
@@ -78,6 +79,8 @@ func _process(delta: float) -> void:
 		if MinigameSpots.is_open(s["spot"]) and at.distance_to(Vector2(pip.global_position.x, pip.global_position.z)) < HOST_NEAR:
 			hosting = true
 			target = Vector3(at.x, float(_host.call("_ground_y", at.x, at.y)) + 1.0 + sin(_t * 2.6) * 0.1, at.y)
+	if errand != Vector3.INF:
+		target = errand
 	if shown and not _her.visible:
 		_her.jump_to(target)
 		_her.settle()

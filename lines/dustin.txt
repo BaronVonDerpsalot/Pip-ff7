@@ -1,0 +1,127 @@
+# Somebody already lives in the bins (scripts/bin_dweller.gd, docs/recipes/bins.md). Same format as lines/slice.txt.
+# Placeholder wording, not canon. dustin_1 .. dustin_6 are the visits, in order; dustin_N_again is that bin afterwards;
+# dustin_home_1 .. 3 take turns once Pip has his own.
+# A line in (brackets) with "lid" in it moves the lid: "lifts" or "up", "down" or "shut". Keep "lid" out of the others.
+
+== dustin_1
+(Pip lifts the lid.)
+Voice from the bin: Occupied.
+(The lid goes back down.)
+Pip [surprised]: ...Sorry!
+Pip [worried]: Do you KNOCK on a bin? Was I supposed to knock?
+
+== dustin_1_again
+(From inside comes the sound of somebody not being in.)
+
+== dustin_2
+(Pip lifts the lid.)
+Voice from the bin: Occupied.
+Pip [surprised]: You were in the OTHER one!
+Voice from the bin: I moved. Somebody kept looking in.
+Pip [worried]: That's awful. Who?
+(Nobody says anything for quite a long time.)
+(The lid goes down.)
+
+== dustin_2_again
+(There's a note. "GONE AWAY. Do not follow.")
+Pip [happy]: I wonder where!
+
+== dustin_3
+(This time Pip knocks.)
+Voice from the bin: Who is it?
+Pip [happy]: It's Pip!
+Voice from the bin: Nobody's in.
+Pip [worried]: Who's that, then?
+Voice from the bin: The bin.
+Pip [worried]: Oh. Sorry, bin.
+(The lid lifts.)
+Voice from the bin: Since you're here. I've been burgled. Every house I've ever had. They've had my boot, my spoon and my good glove.
+Voice from the bin: You've not seen anyone about with a boot, a spoon and a glove?
+(Something in Pip's pocket goes clonk.)
+Pip [worried]: ...What did the spoon look like?
+(The lid goes down, slowly, with him looking at Pip the whole way.)
+
+== dustin_3_again
+(There's a note. "MOVED AGAIN. I have counted the spoons.")
+
+== dustin_4
+(The lid lifts before Pip can touch it.)
+Voice from the bin: You're late. Kettle's on.
+Pip [surprised]: You've got a KETTLE?
+Voice from the bin: It's a bin, not a cave. Dustin.
+Pip [happy]: Dustin! In a dustb...
+Dustin: Yes.
+Pip [sad]: I've got your boot, Dustin.
+Dustin: I know. And the spoon.
+Pip [sad]: There were a few spoons.
+Dustin: Keep them. Most people open up, pull a face and go. You get your whole arm in. Every time.
+Dustin: My own brother never got his whole arm in.
+(He hands Pip a sprig of bog mint, for the walk.)
+Dustin: And wipe your feet next time.
+(The lid goes down.)
+
+== dustin_4_again
+(There's a note. "Out. Looking to see if you're in one of the others.")
+
+== dustin_5
+(The lid lifts.)
+Dustin: Don't just stand there, you're letting the smell out. Have a look, I've decorated.
+(Pip puts his head in the bin.)
+(There's a hallway.)
+Pip [surprised]: There's a STAIRCASE!
+Dustin: Two. One's for guests.
+Pip [surprised]: But it's a BIN!
+Dustin: Most people stop at the top.
+(Upstairs, somebody is running a bath.)
+Pip [happy]: Who's in the bath?
+Dustin: What bath?
+(They both listen. The bath stops.)
+Dustin: ...I'll have to look into that.
+(The lid goes down.)
+
+== dustin_5_again
+Dustin: Down in a minute!
+(He's on the stairs. There are a lot of stairs.)
+Pip [happy]: I'll come back!
+
+== dustin_6
+(The lid lifts.)
+Dustin: There you are. What do you think?
+Pip [happy]: It's a lovely bin, Dustin.
+Dustin: It's yours.
+Pip [surprised]: ...What?
+Dustin: You've been through every one in town. I thought, that poor lad's looking for somewhere to live.
+Dustin: It's got a cushion. South facing. I've put your boot by the door.
+(Pip's chin goes.)
+Pip [happy]: I've never had a bin before!
+Dustin: Now. Somebody'll come along and look in. Somebody always does. You'll need to know what to say.
+Pip [happy]: I KNOW WHAT TO SAY!
+(He gives Pip the key. It's a bin. It hasn't got a lock.)
+Dustin: Night, neighbour.
+(The lid goes down.)
+
+== dustin_home_1
+(Pip gets in and pulls the lid down after him.)
+(It's snug. There's the cushion. There's the boot.)
+Pip [happy]: Hello, boot.
+(Footsteps. They stop. Somebody has a hand on the lid. It lifts.)
+Pip [angry]: OCCUPIED.
+(The lid goes back down.)
+Voice outside: ...Sorry!
+Pip [happy]: That's the best thing I've ever done.
+
+== dustin_home_2
+(Pip gets in and pulls the lid down after him.)
+(It's quiet. It smells of old fish, but it's his old fish.)
+Voice outside: Is there anything good in this one, d'you think?
+(The lid lifts.)
+Pip [happy]: ME!
+(Somebody runs all the way to the end of the street.)
+
+== dustin_home_3
+(Pip gets in and pulls the lid down after him.)
+(He has a little sit. He has a little hum.)
+(Three knocks, from underneath.)
+Dustin: Some of us have work in the morning!
+Pip [worried]: Sorry, Dustin!
+(Pip has a little hum, but quieter.)

@@ -1,0 +1,71 @@
+# The rap's listening program (tools/cartridge/ears) on a real Windows machine: builds it, has it listen to four recorded
+# words, and keeps the folder to put beside the game as a download on the run's page. How-to: docs/recipes/rap.md.
+name: Ears
+
+on:
+  push:
+    paths:
+      - 'tools/cartridge/ears/**'
+      - '.github/workflows/ears.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ears:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        shell: bash
+        run: tools/cartridge/ears/build.sh "$RUNNER_TEMP/ears"
+
+      # The speech library wants Microsoft's C++ runtime, which her laptop may not have.
+      - name: Put the C++ runtime in
+        shell: bash
+        run: |
+          for dll in msvcp140 vcomp140 vcruntime140 vcruntime140_1; do
+            cp "/c/Windows/System32/$dll.dll" "$RUNNER_TEMP/ears/"
+          done
+
+      - name: Listen to four words
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/ears/pip_ears.exe" --say tools/cartridge/ears/test | tee heard.txt
+          for word in "ice cream" puddle tuesday unicorn; do
+            grep -q "	$word	" heard.txt || { echo "did not hear: $word"; exit 1; }
+          done
+
+      # No cartridge here, so it can only say so; this is that Windows' Bluetooth can be asked at all.
+      - name: Look for the cartridge
+        shell: python
+        run: |
+          import os, socket, subprocess
+          server = socket.create_server(("127.0.0.1", 0))
+          server.settimeout(30)
+          ears = subprocess.Popen([os.path.join(os.environ["RUNNER_TEMP"], "ears", "pip_ears.exe"), "--port", str(server.getsockname()[1])])
+          line, _ = server.accept()
+          line.settimeout(30)
+          said = b""
+          while b"cartridge:" not in said:
+              more = line.recv(4096)
+              assert more, "it hung up"
+              said += more
+          print(said.decode())
+          assert b'"say":"ready"' in said
+          line.close()
+          ears.wait(10)  # it goes when the game goes
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-ears-windows
+          path: ${{ runner.temp }}/ears/
+          retention-days: 30
