@@ -1,9 +1,10 @@
 extends "res://scripts/wickwater_3d.gd"
 ## Measures what a screenshot only hints at (THE-294): every creature and prop in Wickwater, against the meshes as drawn.
-##   godot --headless --fixed-fps 30 --path . res://tools/visual_sweep/probe.tscn -- --nocap [--only=props|people|roads|camera|motion] [--squares=A,BG.c] [--part=1/3]
+##   godot --headless --fixed-fps 30 --path . res://tools/visual_sweep/probe.tscn -- --nocap [--only=props|people|roads|camera|hidden|motion] [--squares=A,BG.c] [--part=1/3]
 ## IN    a creature's body has something solid in it          FLOAT / SUNK   feet or a prop off, or under, what is below it
 ## TREAD plays its walk without going anywhere                GLIDE          goes somewhere without its walk
 ## PAIR  two props through each other                          CAM   what gets between the game's camera and Pip, close to the camera
+## HID   what covers Pip from the game's camera, standing still and walking every street (THE-281); --turn=still|0|1|2|3 for one part
 ## Pictures instead: --views=<json> --out=<dir>, under xvfb-run and without --headless (run.sh does it). A view is {"name", "at": [x, z] looked
 ## at, "from": [x, z], "up", "look_up", "fov"}; with only "at" it is the game's own camera behind Pip there ("yaw" turns it, in degrees).
 
@@ -45,6 +46,8 @@ func _sweep() -> void:
 		_roads()
 	if only in ["", "camera"]:
 		_camera_sweep()
+	if only in ["", "hidden"]:
+		_hidden_sweep()
 	if only in ["", "motion"]:
 		await _motion()
 	print("PROBE done, %.0f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
@@ -495,3 +498,137 @@ func _camera_sweep() -> void:
 	print("CAM %d views tried" % tried)
 	for label: String in keys:
 		print("CAM %4d  %s   e.g. %s" % [tally[label].size(), label, " | ".join(PackedStringArray((tally[label] as Array).slice(0, 3)))])
+
+
+## How much of Pip, seen from `cam`, is behind something: 0 to 5 places on his body, and what covers the last of them.
+## Leaves and flowers in the ground cover aren't counted: they thin out in front of him by themselves.
+func _covered(cam: Vector3, feet: Vector3) -> Array:
+	var side := (feet - cam).cross(Vector3.UP).normalized() * 0.3
+	var n := 0
+	var by := ""
+	var at := Vector3.ZERO
+	for spot: Vector3 in [Vector3(0, 0.3, 0), Vector3(0, 0.8, 0), Vector3(0, 1.3, 0), Vector3(0, 0.8, 0) + side, Vector3(0, 0.8, 0) - side]:
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam, feet + spot))
+		if not hit.is_empty():
+			n += 1
+			by = _names.get(hit["rid"], "?")
+			at = hit["position"]
+	return [n, by, at]
+
+
+func _stand_pip(q: Vector2) -> void:
+	_pip.position = Vector3(q.x, _ground_y(q.x, q.y), q.y)
+	if q.distance_to(_near_houses_at) > 3.0:
+		_refresh_active()
+		_near_houses_at = Vector2.INF
+		_near_houses_t = 0.0
+
+
+## Standing still all over the squares, looking eight ways; then walking every street both ways with the camera behind him, on
+## either side and in front, eased as the game eases it (_process in district_3d.gd; keep the two alike).
+func _hidden_sweep() -> void:
+	const DT := 1.0 / 30.0
+	var pace := RUN_SPEED * speed_scale
+	var tally := {}
+	var tried := 0
+	var gone := 0
+	var only_turn := _arg_value("--turn=")   # 0 to 3 for one of the walks, "still" for the squares
+	for id: String in squares if only_turn in ["", "still"] else {}:
+		for k in 24:
+			var q: Vector2 = squares[id]["c"] + Vector2(0, float(squares[id]["r"]) * [0.35, 0.65, 0.9][k % 3]).rotated(TAU * k / 24.0)
+			if not _free(q):
+				continue
+			_stand_pip(q)
+			for w in 8:
+				tried += 1
+				var unit := Vector3(sin(TAU * w / 8.0) * cos(_cam_pitch), sin(_cam_pitch), cos(TAU * w / 8.0) * cos(_cam_pitch))
+				var target := _pip.position + Vector3(0, 1.0, 0)
+				var cam := target + unit * _camera_reach(target, unit, ViewPrefs.camera_distance())
+				cam.y = maxf(cam.y, _ground_y(cam.x, cam.z) + 0.6)
+				var c := _covered(cam, _pip.position)
+				if c[0] == 5:
+					gone += 1
+					_note_hidden(tally, ("HOUSE " if _is_house_at(c[2]) else "") + String(c[1]), "%s pip %.1f,%.1f yaw %d, cover %.1f m from him" % [id, q.x, q.y, 45 * w, _pip.position.distance_to(c[2])])
+	print("HID still: %d of %d views hide all of him" % [gone, tried])
+	_print_hidden(tally)
+	for turn in 4:
+		if only_turn != "" and only_turn != str(turn):
+			continue
+		tally = {}
+		var frames := 0
+		var lost := 0
+		var runs: Array[int] = []
+		for st in streets:
+			for way in 2:
+				var a: Vector2 = st["a"] if way == 0 else st["b"]
+				var b: Vector2 = st["b"] if way == 0 else st["a"]
+				var dir := (b - a).normalized()
+				var yaw := atan2(-dir.x, -dir.y) + turn * PI / 2.0
+				_stand_pip(a)
+				var focus := _pip.position + Vector3(0, 1.0, 0)
+				var dist := ViewPrefs.camera_distance()
+				var cam := Vector3.INF
+				var run := 0
+				for i in int(a.distance_to(b) / pace / DT):
+					_stand_pip(a + dir * pace * DT * i)
+					focus = focus.lerp(_pip.position + Vector3(0, 1.0, 0), DT * 7.0)
+					var unit := Vector3(sin(yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(yaw) * cos(_cam_pitch))
+					var reach := _camera_reach(focus, unit, ViewPrefs.camera_distance())
+					if reach < CAM_TIGHT:
+						var best := reach
+						var swing := 0.0
+						for t: float in [-0.5, 0.5, -1.0, 1.0]:
+							var room := _camera_reach(focus, Vector3(sin(yaw + t) * cos(_cam_pitch), sin(_cam_pitch), cos(yaw + t) * cos(_cam_pitch)), CAM_TIGHT + 2.0)
+							if room > best + 0.4:
+								best = room
+								swing = signf(t)
+						yaw += swing * 1.2 * DT
+						unit = Vector3(sin(yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(yaw) * cos(_cam_pitch))
+					dist = lerpf(dist, reach, DT * 8.0)
+					cam = focus + unit * dist if cam == Vector3.INF else cam.lerp(focus + unit * dist, DT * 6.0)
+					cam.y = maxf(cam.y, _ground_y(cam.x, cam.z) + 0.6)
+					frames += 1
+					var c := _covered(cam, _pip.position)
+					if c[0] == 5:
+						lost += 1
+						run += 1
+						_note_hidden(tally, ("HOUSE " if _is_house_at(c[2]) else "") + String(c[1]), "%s pip %.1f,%.1f yaw %d, cover %.1f m from him" % [st.get("id", "?"), _pip.position.x, _pip.position.z, int(rad_to_deg(yaw)), _pip.position.distance_to(c[2])])
+					elif run > 0:
+						runs.append(run)
+						run = 0
+				if run > 0:
+					runs.append(run)
+		runs.sort()
+		runs.reverse()
+		print("HID walking, camera %s: %d of %d frames (%.2f%%) hide all of him, %d times, longest %s s, over half a second %d times" % [
+				["behind", "to one side", "in front", "to the other side"][turn], lost, frames, 100.0 * lost / maxi(frames, 1), runs.size(),
+				str(runs.slice(0, 5).map(func(r: int) -> float: return snappedf(r * DT, 0.1))), runs.filter(func(r: int) -> bool: return r > 15).size()])
+		_print_hidden(tally)
+
+
+## Is this a house (its walls or eaves), as opposed to a stall, a tree or an arch?
+func _is_house_at(at: Vector3) -> bool:
+	for b: Dictionary in _near_houses:
+		if b.has("house"):
+			var local := (Vector2(at.x, at.z) - (b["c"] as Vector2)).rotated(deg_to_rad(float(b["yaw"])))
+			if absf(local.x) < float(b["hx"]) + 0.8 and absf(local.y) < float(b["hz"]) + 0.8:
+				return true
+	return false
+
+
+func _note_hidden(tally: Dictionary, by: String, where: String) -> void:
+	if not tally.has(by):
+		tally[by] = []
+	tally[by].append(where)
+
+
+func _print_hidden(tally: Dictionary) -> void:
+	var keys := tally.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return tally[a].size() > tally[b].size())
+	var houses := 0
+	for by: String in keys:
+		houses += tally[by].size() if by.begins_with("HOUSE") else 0
+	print("HID %5d  of those behind a house" % houses)
+	for by: String in keys.slice(0, 14):
+		var all: Array = tally[by]
+		print("HID %5d  %s   e.g. %s | %s" % [all.size(), by, all[0], all[all.size() / 2]])

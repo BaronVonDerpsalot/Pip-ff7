@@ -4,6 +4,8 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 // towards it, sways from the root and catches the sun on its crown. Instance colour tints it, and its alpha sets the
 // card's own moment in the wind.
 
+#include "res://scripts/grass_stir.gdshaderinc"
+
 uniform sampler2D card : source_color, filter_linear_mipmap, repeat_disable;
 uniform float sway = 0.05;
 uniform float bright = 1.0;
@@ -24,6 +26,7 @@ void vertex() {
 	float gust = sin(TIME * 1.3 + root.x * 0.35 + root.z * 0.22 + COLOR.a * 6.0) + 0.5 * sin(TIME * 2.9 + root.x * 0.9);
 	float lean = VERTEX.y * VERTEX.y * gust * sway;
 	vec3 at = root + right * (VERTEX.x + lean) * wide + up * VERTEX.y * tall;
+	at += stir_move(stir_lean(root.xz) * 0.78, at - root);   // a card laid quite flat is only a line
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
 	NORMAL = vec3(0.0, 1.0, 0.0);
