@@ -437,7 +437,7 @@ func _wickwater() -> void:
 		if id == _arg("--until="):
 			return
 		var steps: Array = plan[id]
-		var at := 0
+		var at := _first_open(steps) if i == first and _arg("--chapter=") != "" else 0   # a save from partway through one
 		_loads_left = 2
 		while at < steps.size():
 			var step: Array = steps[at]
@@ -445,9 +445,7 @@ func _wickwater() -> void:
 			var ok := await _do(step)
 			if loads != _loads:
 				# The save may be older than several steps: back to the first one it doesn't hold.
-				at = 0
-				while at < steps.size() - 1 and String(steps[at][2]) != "" and QuestLog.passes(steps[at][2]):
-					at += 1
+				at = _first_open(steps)
 				_say("again from %s %s, as a load undid it" % [steps[at][0], steps[at][1]])
 				continue
 			at += 1
@@ -464,6 +462,14 @@ func _wickwater() -> void:
 	await _wait(3.0)
 	await _press("ui_cancel")
 	_check(await _wait_scene("res://scenes/title_screen.tscn", 20.0), "leaving the devlog goes to the title")
+
+
+## The first of a chapter's steps that the run doesn't already hold.
+func _first_open(steps: Array) -> int:
+	var at := 0
+	while at < steps.size() - 1 and String(steps[at][2]) != "" and QuestLog.passes(steps[at][2]):
+		at += 1
+	return at
 
 
 ## What a player does in each chapter: [verb, target, the check that must hold afterwards].
@@ -546,10 +552,12 @@ func _do(step: Array) -> bool:
 func _skip_game() -> void:
 	var t := 0.0
 	while _scene().place_game == null and t < 60.0:
-		if DialogueBox.is_open(get_tree()):
+		if DialogueBox.is_open(get_tree()) or not _occupied():
 			await _press("talk")
 		await _wait(0.25)
 		t += 0.25
+	if _scene().place_game == null:
+		_say("NOTE  no game at %s: prompt '%s'" % [_scene()._pip.position, _scene()._spot_label.text])
 	_check(_scene().place_game != null, "Talk starts the game there")
 	await _wait(2.0)
 	await _press("menu")

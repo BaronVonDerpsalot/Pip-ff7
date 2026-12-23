@@ -4329,7 +4329,12 @@ func _greet_and_talk(id: String) -> void:
 				await get_tree().create_timer(hold).timeout
 				_greeting = false
 			break
-	_story.talk(id)
+	await _story.talk(id)
+	if is_inside_tree() and not _starting and place_game == null:
+		for sp: Dictionary in _active_spots:   # "off you go", and off he goes
+			if String((sp["spot"] as Dictionary).get("sent_by", "")) == id and MinigameSpots.is_open(sp["spot"]):
+				_try_start_minigame(sp)
+				return
 
 
 ## The cloud behind Pip (FluidFartCloud), or with that off a green puff that swells and fades.
@@ -4982,6 +4987,10 @@ func _story_npc_near() -> String:
 		for m: Dictionary in _active_markers:
 			if m["interior"] != "" and pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) < bd:
 				return ""
+	if best != "":   # a game's host he is nearer to: a doorpost beside one used to take every press of Talk
+		var sp := _spot_near()
+		if not sp.is_empty() and pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z)) < bd:
+			return ""
 	return best
 
 

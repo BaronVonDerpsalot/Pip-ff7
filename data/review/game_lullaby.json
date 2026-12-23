@@ -1,7 +1,7 @@
 {
 	"title": "The sneak past the Organ (Lullaby tiptoe)",
 	"look": [
-		"It's night, Pip has Pellicott's pots, and Firefly is waiting at the gap in the rope. Talk to start, and tiptoe round the bank.",
+		"It's night, Pip has Pellicott's pots, and Firefly is waiting at the gap in the rope. Talk to him, or to the frog steward by the gap (his \"off you go\" now starts it too), and tiptoe round the bank.",
 		"It should stay night before, during and after. Can you see and time each step in the dark?",
 		"Hold Esc and it should all still be there to try again. Skip it (Start or Tab) and Pip should come out past the Organ with the pots."
 	],
@@ -26,5 +26,5 @@
 			198
 		]
 	},
-	"rev": 3
+	"rev": 4
 }
