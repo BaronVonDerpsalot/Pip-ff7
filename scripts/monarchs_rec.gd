@@ -38,6 +38,7 @@ const DARK := Color("4f3726")
 
 var _host: Node3D
 var _c := Vector2.ZERO
+var _middle_y := 0.0
 var _noise := FastNoiseLite.new()
 var _edge := FastNoiseLite.new()
 var _mud_mat: ShaderMaterial
@@ -67,17 +68,19 @@ var rallies := 0                       ## for the probe
 var hits := 0
 
 
-## Builds it round `at` (metres). `host` is the district; bodies and blockers are handed to it like any other placement's.
-func setup(host: Node3D, at: Vector2, seed_: int) -> void:
-	name = "MonarchsRec"
-	_host = host
-	_c = at
-	_rng.seed = seed_
+func _init() -> void:
 	_noise.seed = 301
 	_noise.frequency = 0.17
 	_noise.fractal_octaves = 3
 	_edge.seed = 77
 	_edge.frequency = 0.9
+
+
+## Builds it round `at` (metres). `host` is the district; bodies and blockers are handed to it like any other placement's.
+func setup(host: Node3D, at: Vector2, seed_: int) -> void:
+	name = "MonarchsRec"
+	_stand_at(host, at)
+	_rng.seed = seed_
 	_build_mud()
 	_table = _build_table(PLAY_AT, PLAY_YAW, Vector3(0.0, 0.0, 1.6), 0.0)
 	var sunk := _build_table(SUNK_AT, SUNK_YAW, Vector3(5.0, 0.0, -9.0), -0.2)
@@ -103,7 +106,7 @@ func mud_height(p: Vector2) -> float:
 func _lift(p: Vector2) -> float:
 	if p.length() < RADIUS * 0.5:
 		return 0.0
-	return maxf(0.0, _host._ground_y(_c.x + p.x, _c.y + p.y) - _host._ground_y(_c.x, _c.y))
+	return maxf(0.0, _host._ground_y(_c.x + p.x, _c.y + p.y) - _middle_y)
 
 
 ## How much of his pace Pip keeps at `p` (world metres): 1 on firm ground.
@@ -115,18 +118,47 @@ func is_mud(p: Vector2) -> bool:
 	return slow_at(p) < 0.8
 
 
+## The tops and normals of the mud laid at `_laid_at`: worked out once, while the town's cover is up (`warm`). Over 150 ms if left to the visit.
+static var _tops := PackedFloat32Array()
+static var _normals := PackedVector3Array()
+static var _laid_at := Vector2.INF
+
+
+## Works the mud out ahead of the visit, for a rec that will be set up at `at`.
+static func warm(host: Node3D, at: Vector2) -> void:
+	if at == _laid_at:
+		return
+	var rec := MonarchsRec.new()
+	rec._stand_at(host, at)
+	_tops.clear()
+	_normals.clear()
+	var n := int(ceilf((RADIUS + 2.5) / CELL))
+	for iz in n * 2 + 1:
+		for ix in n * 2 + 1:
+			var p := Vector2(ix - n, iz - n) * CELL
+			_tops.append(rec.mud_height(p) + rec._lift(p))
+			_normals.append(Vector3(rec.mud_height(p - Vector2(0.2, 0)) - rec.mud_height(p + Vector2(0.2, 0)), 0.4,
+					rec.mud_height(p - Vector2(0, 0.2)) - rec.mud_height(p + Vector2(0, 0.2))).normalized())
+	rec.free()
+	_laid_at = at
+
+
+func _stand_at(host: Node3D, at: Vector2) -> void:
+	_host = host
+	_c = at
+	_middle_y = host.call("_ground_y", at.x, at.y)
+
+
 func _build_mud() -> void:
+	warm(_host, _c)
 	var n := int(ceilf((RADIUS + 2.5) / CELL))
 	var side := n * 2 + 1
 	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
 	var index := PackedInt32Array()
 	for iz in side:
 		for ix in side:
 			var p := Vector2(ix - n, iz - n) * CELL
-			verts.append(Vector3(p.x, mud_height(p) + _lift(p), p.y))
-			normals.append(Vector3(mud_height(p - Vector2(0.2, 0)) - mud_height(p + Vector2(0.2, 0)), 0.4,
-					mud_height(p - Vector2(0, 0.2)) - mud_height(p + Vector2(0, 0.2))).normalized())
+			verts.append(Vector3(p.x, _tops[iz * side + ix], p.y))
 	for iz in side - 1:
 		for ix in side - 1:
 			var k := iz * side + ix
@@ -136,7 +168,7 @@ func _build_mud() -> void:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_INDEX] = index
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

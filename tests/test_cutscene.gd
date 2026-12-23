@@ -63,3 +63,31 @@ func test_openings() -> void:
 				last = at
 		check(not said.is_empty(), "%s never says its conversation" % id)
 	check(found >= 6, "only %d openings" % found)
+
+
+## Each of Wickwater's six districts has a moment of its own that can be skipped (THE-211): one block in the story file, a script
+## that starts and ends in the village, and whatever it does to a body or a room is something the kit knows.
+func test_moments() -> void:
+	var ids: Array[String] = []
+	for block: Dictionary in Story3D.read_blocks():
+		if block["kind"] == "trigger" and block.get("moment", "") == "yes":
+			ids.append(block["cutscene"])
+	check(ids.size() == 6, "%d moments, not six: %s" % [ids.size(), ids])
+	for id in ids:
+		var away := false
+		for s in Cutscene.load_script(id, Cutscene.FILE):
+			if s.verb == "room" and s.args[0] == "on":
+				check(MomentSet.knows(s.args[1]), "%s: no room called %s" % [id, s.args[1]])
+				away = true
+			elif s.verb == "room" and s.args[0] == "off":
+				away = false
+			elif s.verb == "bend":
+				check(s.args.size() >= 3 and s.args[2].split_floats(",").size() == 3, "%s: bend %s" % [id, s.args])
+			elif s.verb == "hold" and s.args[0] != "off":
+				check(ResourceLoader.exists("res://assets/creatures/props/%s.glb" % s.args[0]), "%s holds %s" % [id, s.args[0]])
+		check(not away, "%s never comes back from its room" % id)
+
+
+func test_foot_lands_on_the_beat() -> void:
+	check(BoneBend.lift(4.0) == 0.0 and BoneBend.lift(4.95) < 0.35, "the foot is down on the beat")
+	check(BoneBend.lift(4.65) > 0.95, "and up between beats")

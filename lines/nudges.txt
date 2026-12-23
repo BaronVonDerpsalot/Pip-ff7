@@ -66,6 +66,14 @@ firefly.start: The cloth seller keeps looking at you, then looking away. I think
 firefly.deliver: Mistle's by the lamp post in the Dumpling Quarter. She'll be pleased. She'll look worried, but she'll be pleased.
 firefly.tell: Back to the cloth seller, Pip. They'll want to know if it worked.
 
+== hold_the_other_end
+giver: the rope seller
+where: the Market Square
+log.start: The rope seller in the Market Square needs somebody to hold the other end.
+firefly.start: The rope seller's got a rope and nobody on the other end of it. That's a job, Pip. That's a real job.
+firefly.walk: Hold on tight, Pip. Up the street, to the red flag. Don't stop and don't run. I'll fly beside you.
+firefly.tell: Back to the rope seller, Pip. I want to know how many you are.
+
 == pot_that_rings
 giver: the pot seller
 where: the Market Square

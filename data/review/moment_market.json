@@ -1,0 +1,22 @@
+{
+	"title": "Lantern Market's moment: the counted tub",
+	"look": [
+		"Walk north into the market square with the tub.",
+		"Does the whole market turning round get a laugh? Cancel or Menu skips it. Does skipping feel clean?"
+	],
+	"pr": 609,
+	"card": "THE-211",
+	"added": "2026-12-23",
+	"order": 1,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": false,
+			"firefly_joined": true
+		},
+		"at": [
+			4,
+			20
+		]
+	}
+}

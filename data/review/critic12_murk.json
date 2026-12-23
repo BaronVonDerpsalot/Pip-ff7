@@ -1,0 +1,23 @@
+{
+	"title": "The murk has a look at you",
+	"look": [
+		"Walk south into the courtyard and watch the murk arrive. It used to look like a hedge. Is it frightening now, and is it too frightening?",
+		"Then let a few of the nine fall asleep in the fight, and look at the wall."
+	],
+	"pr": 608,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 38,
+	"jump": {
+		"chapter": "wk_murk",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"cutscene:general_glimpse": true
+		},
+		"at": [
+			0,
+			168
+		]
+	}
+}

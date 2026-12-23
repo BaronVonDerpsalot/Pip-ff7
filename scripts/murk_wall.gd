@@ -6,10 +6,16 @@ extends Node3D
 const RINGS := 40
 const ROUND := 144
 const FAR_LIP := 27.0    ## metres from the middle where the front waits before it comes in
+const WATCHES_AT := 21.0 ## with the front nearer than this, its eyes open
+const REACH := 36.0      ## metres from the middle as far as the murk stands
 
 var rise := 0.0
 var lip := FAR_LIP
 var shove := 0.0
+var eyes := 0.0
+## The village's lamps (Array of OmniLight3D, the district's own list). The ones the murk has gone over are out until it goes back.
+var lamps: Array = []
+var _drowned := {}   # OmniLight3D's instance id -> true
 var _mat: ShaderMaterial
 var _t := 0.0
 var _tw: Tween
@@ -35,7 +41,7 @@ func _init() -> void:
 	mi.mesh = st.commit()
 	mi.material_override = _mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.custom_aabb = AABB(Vector3(-40, -2, -40), Vector3(80, 24, 80))   # the shader moves the points, so the mesh's own box is wrong
+	mi.custom_aabb = AABB(Vector3(-40, -2, -40), Vector3(80, 32, 80))   # the shader moves the points, so the mesh's own box is wrong
 	add_child(mi)
 	_send()
 
@@ -64,11 +70,33 @@ func _process(delta: float) -> void:
 	_t += delta
 	shove = lerpf(shove, 0.0, minf(1.0, delta * 2.6))
 	visible = rise > 0.01
+	eyes = move_toward(eyes, 1.0 if rise > 0.6 and lip < WATCHES_AT else 0.0, delta / 2.6)
+	_drown(rise > 0.25)
 	_send()
+
+
+func _exit_tree() -> void:
+	_drown(false)
+
+
+## Puts out the lamps the front has gone over, and gives back the ones it has left. Every step, since the light sets them too.
+func _drown(up: bool) -> void:
+	for l: Variant in lamps:
+		if not is_instance_valid(l) or not (l as Node).is_inside_tree():
+			continue
+		var om: OmniLight3D = l
+		var off := om.global_position - global_position
+		var away := Vector2(off.x, off.z).length()
+		if up and away < REACH and away > lip + 1.0:
+			om.visible = false
+			_drowned[om.get_instance_id()] = true
+		elif _drowned.erase(om.get_instance_id()):
+			om.visible = om.light_energy > 0.01
 
 
 func _send() -> void:
 	_mat.set_shader_parameter("rise", rise)
 	_mat.set_shader_parameter("lip", lip)
 	_mat.set_shader_parameter("shove", shove)
+	_mat.set_shader_parameter("eyes", eyes)
 	_mat.set_shader_parameter("t", _t)

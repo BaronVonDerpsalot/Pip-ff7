@@ -1,0 +1,23 @@
+{
+	"title": "Steam Baths' moment: nobody's splashing",
+	"look": [
+		"Walk southwest to the front of the baths.",
+		"Creepy enough before, silly enough after? Cancel or Menu skips it. Does skipping feel clean?"
+	],
+	"pr": 609,
+	"card": "THE-211",
+	"added": "2026-12-23",
+	"order": 4,
+	"jump": {
+		"chapter": "wk_visitors",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"cutscene:reed_row_foot": true
+		},
+		"at": [
+			-4,
+			374
+		]
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"title": "Your concept houses in Wickwater",
+	"look": ["The Corner Store, stall and keeper: do the new houses look right?", "See the inn at Bathhouse Balcony and the terrace row on Lantern Avenue."],
+	"pr": 0, "card": "THE-190", "added": "2026-12-23", "order": 90,
+	"jump": {"chapter": "wk_arrive", "flags": {"lm_welcomed": true, "firefly_joined": true}, "at": [204.6, 180.0],
+		"see": [{"at": "RR.e1", "say": "The Corner Store.", "h": 6}, {"at": "SB.d1", "say": "The inn.", "h": 6}, {"at": "OC.h1", "say": "The terrace row.", "h": 6}]}
+}

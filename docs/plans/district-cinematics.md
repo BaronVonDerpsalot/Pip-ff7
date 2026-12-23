@@ -1,6 +1,8 @@
 # One cinematic per district: draft ideas
 
-**Every entry here is a draft idea for the user to pick, change or bin. Nothing is canon, decided or built.** Written 2026-12-22 for THE-211, for after Christmas. Quoted lines are placeholder wording.
+**The six Wickwater entries (1 to 6) are built (THE-211, 2026-12-23), first draft, waiting for the user's verdict.** Scripts in `lines/cutscenes.txt`: 1 in `murk_push`, 2 in `lm_welcome`, 3 `reed_row_foot`, 4 in `festival_lights`, 5 `committee_vote`, 6 `baths_silent`. Where the built scene differs from its entry below, the script is right.
+
+**Every other entry is a draft idea for the user to pick, change or bin. Nothing there is canon, decided or built.** Written 2026-12-22 for THE-211, for after Christmas. Quoted lines are placeholder wording.
 
 22 districts: Wickwater 6, Tidesend 8, Tendwell 6, Lowmere 2. Each entry says what we see, then who is in it, what it sets up, and the beat it belongs to. Where the idea leans on something already agreed or written, the entry says so.
 
