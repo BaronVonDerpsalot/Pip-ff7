@@ -21,11 +21,29 @@ func _setup() -> void:
 
 ## The district, plus the jetty at each lake where a game is played on the water (THE-232).
 func _ready() -> void:
+	_hush = OrganHush.attach(self)
+	standing_blockers.append(_hush.blocker)
 	super()
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
 			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"] and not spot.has("stage"):
 				SkimJetty.build(self, lake_anchor(lk))
+
+
+var _hush: OrganHush
+
+
+func _physics_process(delta: float) -> void:
+	creeping = _hush.near()
+	super(delta)
+
+
+func _run_refused() -> void:
+	_hush.running()
+
+
+func someone_speaks() -> bool:
+	return super() or _hush.speaking()
 
 
 func _run_flags(args: PackedStringArray) -> void:
@@ -1119,6 +1137,9 @@ func _stage_game(spot: Dictionary) -> void:
 	var id: String = spot["minigame"]
 	print("PROBE ", id)
 	var host := Vector2(spot["lantern_market"][0], spot["lantern_market"][1])
+	if spot.has("when"):   # a step in the tiptoe quest
+		for f: String in ["tiptoe_given", "tiptoe_night", "organ_told", "cutscene:tiptoe_night", "cutscene:organ_stewards"]:
+			GameState.set_flag(f)
 	_pip.position = Vector3(host.x, 0, host.y)
 	_update_stream(true)
 	await _wait_ready([String(spot["square"])], 240.0)
@@ -1163,7 +1184,9 @@ func _stage_game(spot: Dictionary) -> void:
 	await get_tree().create_timer(1.3).timeout
 	Input.action_release("ui_cancel")
 	_check(place_game == null and not MinigameLink.active() and not _int_busy and _cam_follow, "%s: holding Esc or B leaves" % id)
-	_check(_pip.position.distance_to(beside) < 0.6, "%s: and Pip is back by the host" % id)
+	if spot.has("lands") and GameState.get_flag(String(spot["sets"])):   # the autopilot got to the end: he comes out past it
+		beside = Vector3(spot["lands"][0], _ground_y(spot["lands"][0], spot["lands"][1]), spot["lands"][1])
+	_check(_pip.position.distance_to(beside) < 0.6, "%s: and Pip is back by the host, or where the step lands him" % id)
 	_check(_light_name != light or spot["stage"].get("light", "") == "", "%s: in the light he left" % id)
 
 
@@ -1340,6 +1363,7 @@ func _people_probe() -> void:
 		if id in ["bramwell_nutley", "ondine_twitch", "hazel_pellicott", "treaty_stone",
 				"her_moistness_bulratha", "tadpole_1", "tadpole_2", "tadpole_3",
 				"post_runner_1", "post_runner_2", "post_runner_3",
+				"organ_1", "organ_2", "organ_3",
 				"mr_teeterlow", "bunting_1", "bunting_2", "bunting_3", "bunting_4", "bunting_5", "bunting_6",
 				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter",
 				"bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman"]:
@@ -1678,7 +1702,21 @@ func _people_probe() -> void:
 	_check(await _talk_through("hazel_pellicott"), "tiptoe: the ask plays")
 	_check(GameState.get_flag("tiptoe_given") == true and QuestLog.is_active("tiptoe"), "tiptoe: the pots are given and the quest started")
 	_check(Story3D.pick_talk(_story.npc_def("hazel_pellicott"))[0].begins_with("wk_pellicott_tiptoe_waiting"), "tiptoe: she waits for them")
+	await _tiptoe_dark()
+	_check(_free(Vector2(0, 201.0)) and not _free(Vector2(0, 198.9)), "tiptoe: the rope is round the pond")
+	_pip.position = Vector3(0, 0, 204)
+	_run = true
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check(creeping, "tiptoe: he creeps by the rope")
+	_run = false
 	var zone_at := Vector2(34, 238)
+	_pip.position = Vector3(zone_at.x, _ground_y(zone_at.x, zone_at.y), zone_at.y)
+	carry_tick(0.1, false, false, false)
+	_check(Vector2(_pip.position.x, _pip.position.z).distance_to(Vector2(-14, 201)) < 0.5 and _story.busy, "tiptoe: the long way round is shut until he has sneaked")
+	while _story.busy:
+		await _story_click()
+	await _tiptoe_sneak()
 	_pip.position = Vector3(zone_at.x, _ground_y(zone_at.x, zone_at.y), zone_at.y)
 	carry_tick(0.1, false, false, false)
 	_check(_crate != null and is_equal_approx(_carry_speed, 0.6), "tiptoe: Pip carries a crate and moves at 0.6 of his pace")
@@ -1716,7 +1754,11 @@ func _people_probe() -> void:
 	_check(QuestLog.is_step_done("tiptoe", "walk") and not QuestLog.is_done("tiptoe"), "tiptoe: the walk step is done, not the quest")
 	_check(await _go_to_npc("hazel_pellicott", where.get("hazel_pellicott", "")), "tiptoe: back to Pellicott")
 	_check(Story3D.pick_talk(_story.npc_def("hazel_pellicott"))[0].begins_with("wk_pellicott_tiptoe_reward"), "tiptoe: she pays")
+	_check(_sync_and_light() == "night", "tiptoe: it is still night when she pays (%s)" % _light_name)
 	_check(await _talk_through("hazel_pellicott"), "tiptoe: the payment plays")
+	await _play_trigger(TIPTOE_AT)
+	_check(GameState.get_flag("tiptoe_morning") == true and _sync_and_light() == "day", "tiptoe: then it is morning (%s)" % _light_name)
+	_check(await _go_to_npc("hazel_pellicott", where.get("hazel_pellicott", "")), "tiptoe: and she is still there")
 	_check(QuestLog.is_done("tiptoe") and GameState.item_count("counted_scoop") == 1 and GameState.pebbles == tip_peb0 + 25, "tiptoe: the quest is done, scoop and pebbles arrived once")
 	_check(await _talk_through("hazel_pellicott") and GameState.item_count("counted_scoop") == 1, "tiptoe: a second talk pays nothing more")
 	var tsv := GameState.to_dict()
@@ -1829,6 +1871,7 @@ func _people_probe() -> void:
 	_check(not _story.cinema.on and _story.cinema.people() == 0, "cinematics: the bars are down and nobody brought in for a scene is left over")
 	# 4. rubbish bins: found in the Lantern Market squares, Talk searches each once, the first is useful, a grumble comes by the 12th
 	GameState.reset()
+	GameState.set_flag("cutscene:organ_stewards")   # or it starts as the round of the bins passes the Organ
 	var bins: Array[Array] = []
 	for def in _defs():
 		if def["kind"] != "square":
@@ -1910,9 +1953,13 @@ func _chain_probe() -> void:
 	for id: String in ["band_reed", "band_string", "band_skin"]:
 		await _chain_talk(id, where, "wk_" + id)
 	await _chain_talk("hazel_pellicott", where, "wk_pellicott_tiptoe")
+	await _tiptoe_dark()
+	await _tiptoe_sneak()
 	_pip.position = Vector3(92, _ground_y(92, 321), 321)
 	carry_tick(0.1, false, false, false)
 	await _chain_talk("hazel_pellicott", where, "wk_pellicott_tiptoe_reward")
+	await _play_trigger(TIPTOE_AT)
+	_check(_sync_and_light() == "day", "the night of the pots is over (%s)" % _light_name)
 	_check(await _far_road_talk() == "shut", "the far road is still shut before the festival")
 	# the tuning is last, at the Bandstand: Pip already stands where the festival starts, so the link must come first
 	await _chain_talk("fennick_glissade", where, "wk_fennick_tune")
@@ -2174,6 +2221,46 @@ func _play_trigger(at: Vector2) -> void:
 			await get_tree().create_timer(pace).timeout
 		await _story_click()
 		t += 0.25
+
+
+const TIPTOE_AT := Vector2(-53, -218)   # by Pellicott
+
+
+## The pots are handed over: it gets dark.
+func _tiptoe_dark() -> void:
+	await _play_trigger(TIPTOE_AT)
+	_check(GameState.get_flag("tiptoe_night") == true and _sync_and_light() == "night", "tiptoe: it gets dark (%s)" % _light_name)
+
+
+## The sneak past the Organ, skipped from its card: Pip comes out on the far side of the rope.
+func _tiptoe_sneak() -> void:
+	_pip.position = Vector3(-12.5, 0, 196)
+	_update_stream(true)
+	await _wait_ready(["OC.c"], 240.0)
+	await get_tree().create_timer(0.5).timeout
+	var t := 0.0
+	while _story.busy and t < 60.0:   # the stewards' telling-off, the first time
+		await _story_click()
+		t += 0.25
+	_pip.position = Vector3(-12.5, 0, 195.8)
+	var spot := _spot_near()
+	_check(not spot.is_empty() and String(spot["game"]) == "lullaby", "tiptoe: the sneak is there to start")
+	if spot.is_empty():
+		return
+	_try_start_minigame(spot)
+	t = 0.0
+	while place_game == null and t < 60.0:
+		await _story_click()
+		t += 0.25
+	await get_tree().create_timer(1.0).timeout
+	_check(place_game != null and _light_name == "night", "tiptoe: it plays in the same night (%s)" % _light_name)
+	MinigameLink._current._skip()
+	await get_tree().process_frame
+	_check(GameState.get_flag("organ_sneaked") == true and _pip.position.distance_to(Vector3(4, _pip.position.y, 201.6)) < 0.5, "tiptoe: he comes out past the Organ")
+	_check(_free(Vector2(4, 201.6)), "tiptoe: on clear ground")
+	while _story.busy:
+		await _story_click()
+	_check(_spot_near().is_empty(), "tiptoe: the gap is shut again")
 
 
 func _sync_and_light() -> String:

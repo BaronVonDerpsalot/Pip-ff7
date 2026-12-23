@@ -18,6 +18,7 @@
 #                              why this chapter follows from the last one, so every quest leads to the next
 #   time: dusk                 hold the day clock here (read with StorySpine.held_time()). Before the first chapter that has
 #                              one, the light creeps from morning to golden, a step for each quest done (THE-289)
+#   hold: night | <check> + <check>   hold it at this time instead for as long as the checks pass (a quest that needs the dark)
 #   note: one line for people
 # A chapter with no main quest and no `done:` is an empty slot: it is done the moment it opens.
 
@@ -42,6 +43,7 @@ title: Festival prep pair: tune the band and tiptoe
 main: tune_the_band, tiptoe
 finish: all
 link: wk_link_festival_prep res://lines/wickwater.txt
+hold: night | flag:tiptoe_night + !flag:tiptoe_morning + !flag:festival_over
 note: Both must be done before the festival (THE-201, THE-202).
 
 == wk_festival

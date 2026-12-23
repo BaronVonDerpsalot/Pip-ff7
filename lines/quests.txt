@@ -156,8 +156,9 @@ chapter: wk_festival_prep
 from: hazel_pellicott
 area: Festival Kitchen
 starts: flag:tiptoe_given
-about: If the Organ wakes, every light goes out, and the road with them. Treasurer Pellicott needs a crate of pots taken across the courtyard, past the sleeping Bog Organ. Walk, don't run, and don't bump anything near the pond.
-step walk | flag:tiptoe_done | Carry the pots down past the pond to the Belly Shallows. Walk; the Organ hears running and bumping.
+about: If the Organ wakes, every light goes out, and the road with them. Treasurer Pellicott needs a crate of pots taken past the sleeping Bog Organ, at night, when there's nobody about to clink into. Inside the stewards' rope there's only the bank, and only on tiptoe.
+step sneak | flag:organ_sneaked | Go to the Organ's pond in the dark. The steward by the gap in the rope will let Pip through to creep along the bank.
+step walk | flag:tiptoe_done | Carry the pots on to the Belly Shallows. Walk; the Organ hears running and bumping.
 step pay | flag:tiptoe_paid | Take the empty crate back to Pellicott in the Festival Kitchen.
 done: Not a clank. The Organ didn't stir, and Pip got a counted scoop.
 

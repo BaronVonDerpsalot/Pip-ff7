@@ -1,23 +1,30 @@
 {
-	"title": "Minigame: Lullaby tiptoe",
+	"title": "The sneak past the Organ (Lullaby tiptoe)",
 	"look": [
-		"Tiptoe round the real pond in front of the Organ. Can you see and time each step?",
-		"It has Brahms' lullaby now. Does it fit, or do you want a recording?"
+		"It's night, Pip has Pellicott's pots, and Firefly is waiting at the gap in the rope. Talk to start, and tiptoe round the bank.",
+		"It should stay night before, during and after. Can you see and time each step in the dark?",
+		"Hold Esc and it should all still be there to try again. Skip it (Start or Tab) and Pip should come out past the Organ with the pots."
 	],
 	"pr": 491,
 	"card": "THE-17",
 	"added": "2026-12-22",
 	"order": 290,
 	"jump": {
-		"chapter": "wk_arrive",
+		"chapter": "wk_festival_prep",
+		"quest": "tiptoe",
 		"flags": {
 			"lm_welcomed": true,
-			"firefly_joined": true
+			"firefly_joined": true,
+			"organ_told": true,
+			"cutscene:organ_stewards": true,
+			"tiptoe_given": true,
+			"tiptoe_night": true,
+			"cutscene:tiptoe_night": true
 		},
 		"at": [
-			-14.3,
-			194
+			-15,
+			198
 		]
 	},
-	"rev": 2
+	"rev": 3
 }

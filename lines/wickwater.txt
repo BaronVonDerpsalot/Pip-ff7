@@ -137,14 +137,14 @@ Toad: Don't tell anyone I did that. I mean it. I'll say no, and then you'll tell
 == wk_pellicott_tiptoe
 # Story Room: ph_h1q3_tiptoe (the ask); brainstorm wording where adapted
 (A crate of pots stands by the Kitchen door. Every one of them is at a different pitch.)
-Pellicott: These pots go across the courtyard. A porter wants coin. You, I'm told, are cheaper.
+Pellicott: These pots go past the Organ, tonight, when there's nobody about to bump into. A porter wants coin. You, I'm told, are cheaper.
 Pip [happy]: I'm free!
 Pellicott: Then you're hired. Don't wake the Organ.
 Pip [worried]: (whispering) Nobody say hello.
-Pellicott: Walk. Do not run. Do not bump. The courtyard is down the hill, past the pond, and all the way to the Belly Shallows. Come back and I'll pay.
+Pellicott: See the steward at the gap in the rope. Along the bank, on your toes, and on to the Belly Shallows. Do not run. Do not bump. Come back and I'll pay.
 
 == wk_pellicott_tiptoe_waiting
-Pellicott: Still got the pots? Good. Down past the pond, all the way to the Belly Shallows. Walk. If one clinks, don't look at the Organ. It knows.
+Pellicott: Still got the pots? Good. Down to the pond, through the gap in the rope, and on to the Belly Shallows. Walk. If one clinks, don't look at the Organ. It knows.
 
 == wk_pellicott_tiptoe_reward
 (Pip puts the empty crate down. The Kitchen is very quiet, and a little suspicious about it.)
@@ -259,13 +259,56 @@ Pip [happy]: (whispering) ...Twitch!
 (In one place the stone is dished into a seat, where generations of the village have sat to watch the Organ breathe.)
 (The Organ is the size of a house, made of tangled reeds and long pale bones, and it is fast asleep.)
 (Every so often one of the pipes on its back lets out a breath, and the tune goes on.)
-# The user, 20 Dec: the first time, Pip doesn't know, and almost wakes it. After this he only ever whispers here.
-Pip [happy]: Hoiiiiiii, Organ!
-Pip [happy]: HELLO!?!
-(The Organ stops breathing. Every lantern round the pond dims. Somewhere a squirrel drops a tray.)
-(One huge eye, under a lid of reeds, very nearly opens.)
-(Then the Organ breathes out, long and slow, and the tune goes on. The lanterns come back up.)
-Pip [worried]: (whispering) ...Sorry. Sorry. I'll whisper. I'm whispering.
+# The user, 20 Dec: the first time, Pip doesn't know, and almost wakes it. That is now how he meets the stewards
+# (`organ_stewards`, lines/cutscenes.txt). After it he only ever whispers here.
+Pip [happy]: (whispering) Hoiiiii, Organ.
+(One of the small pipes lets out a small, round note. It might mean anything.)
+Pip [surprised]: (whispering) It hoied BACK!
+
+== wk_steward_hello
+(A goose is standing very straight, with its back to the rope. It's trying to whisper with its whole neck.)
+Steward: (whispering) Move ALONG. Quietly. QUIETLY.
+Pip [worried]: (whispering) I didn't say anything!
+Steward: (whispering) You were about to. I can tell. I'm ALWAYS about to.
+
+== wk_steward_again
+Steward: (whispering) Nine years I've done this. I haven't honked since the interview.
+Pip [surprised]: (whispering) Not even ONCE?
+Steward: (whispering) I go to a field. On my day off.
+
+== wk_steward_pots
+Steward: (whispering) Are those POTS? Are they Pellicott's? Don't tell me. Don't put them down. Don't pick them up.
+Steward: (whispering) Go to the frog. By the gap. The frog has nerves. I've only got this neck.
+
+== wk_steward_after
+Steward: (whispering) You went past it with a whole crate, and I didn't hear a thing.
+Steward: (whispering) I had my eyes shut. But I didn't HEAR a thing.
+
+== wk_steward_2_hello
+(A frog is holding the end of the rope, as if it were on fire.)
+Steward: (whispering) This is the gap. There's nothing going through the gap. I'm only here so that nobody asks about the gap.
+Pip [happy]: (whispering) What's the gap for?
+Steward: (whispering) ...Pots, at night. Pellicott's. And I wish she'd stop.
+
+== wk_steward_2_pots
+Steward: (whispering) Is that the pots? All right. All right. I'm lifting the rope. Listen.
+Steward: (whispering) It sleeps to a tune. Step when the tune steps. When it snores, you're a statue. A statue of somebody who's never owned a pot.
+Pip [worried]: (whispering) What if I sneeze?
+Steward: (whispering) Then we'll all find our own way home in the dark. Follow your light. Off you go.
+
+== wk_steward_2_after
+Steward: (whispering) I've put the rope back. I've tied it twice. Please don't let her make any more soup.
+
+== wk_sneak_done
+Pip [surprised]: (whispering) Did we do it? Are we past?
+Firefly: (whispering) We're past. Don't cheer.
+(Pip does the biggest cheer he has ever done, entirely with his arms.)
+Firefly: (whispering) The Shallows are that way, down past its nose. Keep the pots level.
+
+== wk_tiptoe_shut
+(The frog from the gap in the rope steps out of the dark with both arms up.)
+Steward: (whispering) Not round here, not with pots. This path's all loose boards, it goes off like a xylophone. It's the bank or nothing.
+Steward: (whispering) Come on. I'll show you the gap.
 
 # --- Bandstand Green -----------------------------------------------------------------------------------------------
 
