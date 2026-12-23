@@ -55,6 +55,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_region_probe.call_deferred()
 	elif _shot_dir != "" and _arg_value("--cutscene=") != "":
 		_cutscene_shots.call_deferred(_arg_value("--cutscene="))
+	elif args.has("--openings"):
+		_openings_probe.call_deferred()
 	elif args.has("--spine"):
 		_spine_probe.call_deferred()
 	elif args.has("--lake-game"):
@@ -1216,10 +1218,83 @@ func _hear_out() -> void:
 
 
 ## A box reads events, which _tap doesn't send.
+## Probe (`-- --openings [--npc=a,b] [--shot=<dir>]`): every quest giver's opening (`scene:` in lines/story_3d.txt) plays through once,
+## hands everything back and starts the quest; talked to again it is a plain talk; and Cancel skips it with the quest started
+## all the same. With --shot, a small picture of every line.
+func _openings_probe() -> void:
+	print("PROBE quest givers' openings (THE-292)")
+	var chapters := {"fennick_glissade": "wk_festival_prep", "hazel_pellicott": "wk_festival_prep", "mistle": "wk_visitors"}
+	var where := _story_squares()
+	var only := _arg_value("--npc=").split(",", false)
+	RenderingServer.render_loop_enabled = false   # only the pictures are drawn
+	for block: Dictionary in Story3D.read_blocks():
+		if not block.has("scene") or (not only.is_empty() and not only.has(block["id"])):
+			continue
+		var id: String = block["id"]
+		var scene := String(block["scene"]).get_slice("|", 1).strip_edges()
+		for skip: bool in [false, true]:
+			GameState.reset()
+			QuestLog.refresh(true)
+			StorySpine.jump(chapters.get(id, "wk_tutorial"))
+			_skip_story_triggers()
+			_sync_story_light()
+			_check(await _go_to_npc(id, where[id]), "%s: reached" % id)
+			for i in 90:   # the streets behind them, for the pictures
+				await get_tree().process_frame
+			var pick := Story3D.pick_talk(_story.npc_def(id))
+			_check(Story3D.opening_of(_story.npc_def(id), String(pick[0]).get_slice(" ", 0)) == scene, "%s: the first talk is the scene" % id)
+			var light := _light_name
+			_story.talk(id)
+			await get_tree().create_timer(0.7).timeout
+			_check(_story.cinema.on and DialogueBox.is_open(get_tree()), "%s: bars up and talking" % id)
+			if skip:
+				await _press("cancel")
+			var t := 0.0
+			while _story.busy and t < 120.0:
+				if skip:
+					await get_tree().create_timer(0.1).timeout
+					t += 0.1
+					continue
+				var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+				if box == null or box.is_queued_for_deletion():   # the camera is on its way home: Talk now would start another talk
+					await get_tree().create_timer(0.1).timeout
+					t += 0.1
+					continue
+				var line := box.at_line()
+				await get_tree().create_timer(1.4).timeout
+				t += 1.4
+				if _shot_dir != "":
+					await _still_of("%s_%02d" % [scene, line])
+				while is_instance_valid(box) and not box.is_queued_for_deletion() and box.at_line() == line:
+					await _press_talk()   # once may only finish the line
+			_check(not _story.busy and t < (3.0 if skip else 120.0), "%s: %s (%.1f s)" % [id, "skipped" if skip else "played to the end", t])
+			_check(GameState.get_flag(String(pick[1])), "%s: the quest is asked (%s)" % [id, pick[1]])
+			_check(_cam_follow and _light_name == light and not DialogueBox.is_open(get_tree()), "%s: camera, light and box handed back" % id)
+			_check(Story3D.opening_of(_story.npc_def(id), String(pick[0]).get_slice(" ", 0)) == "", "%s: only once" % id)
+			await get_tree().create_timer(0.8).timeout
+			_check(not _story.cinema.on and _map_hud.visible, "%s: bars gone, map back" % id)
+	get_tree().quit()
+
+
+func _still_of(called: String) -> void:
+	DirAccess.make_dir_recursive_absolute(_shot_dir)
+	RenderingServer.render_loop_enabled = true
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
+	var img := get_viewport().get_texture().get_image()
+	img.resize(640, 360, Image.INTERPOLATE_LANCZOS)
+	img.save_jpg("%s/%s.jpg" % [_shot_dir, called], 0.88)
+
+
 func _press_talk() -> void:
+	await _press("talk")
+
+
+func _press(action: String) -> void:
 	for down: bool in [true, false]:
 		var press := InputEventAction.new()
-		press.action = &"talk"
+		press.action = action
 		press.pressed = down
 		Input.parse_input_event(press)
 		await get_tree().process_frame
