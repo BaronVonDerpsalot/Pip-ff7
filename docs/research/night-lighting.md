@@ -47,9 +47,9 @@ noise of each other (about ±10%). Software rendering can't stand in for the 105
 
 ## Other cheap effects that suit the toon look (not built yet)
 
-- **Lit windows at night**: an emissive tint on the window parts of the house models, or small glowing cards in the
+- **Lit windows at night** (built, `docs/recipes/night-look.md`): an emissive tint on the window parts of the house models, or small glowing cards in the
   window holes. Cheap, and the biggest win for night mood after the strings.
-- **Lamp halos**: a soft glowing billboard round each lamp head. Free.
+- **Lamp halos** (built, same place): a soft glowing billboard round each lamp head. Free.
 - **Fireflies** at night on grass edges (the marsh already has them, `scripts/marsh_life_fireflies.gd`).
 - **Rim light on Pip**: his shader already has `rim` and `rim_colour`; a cool blue rim at night separates him from the dark.
 - **Light cookies** (a pattern projected by a spot light) work in Compatibility, but cost a real light each.
