@@ -23,6 +23,10 @@ const FALL_PENALTY := 3.0
 ## Times that earn a medal, in seconds.
 const GOLD := 42.0
 const SILVER := 52.0
+## Seconds the finish card ignores the button: a puff on the line isn't an answer to it.
+const CARD_GUARD := 0.8
+## The line across the top that shows how far down the hill he is.
+const TRACK := Rect2(610, 84, 700, 14)
 
 ## Drag that sets the top speed (bigger is slower).
 @export var drag := 0.0068
@@ -47,6 +51,8 @@ var falls := 0
 var autopilot := false
 
 var _fallen := -1.0
+var _done_for := 0.0
+var _kick := 0.0         # 1 as a puff goes off: the view widens and settles
 var _count := 0.0
 var _spin := 0.0
 var _squash := 0.0
@@ -76,6 +82,8 @@ var _hud: Control
 var _hud_time: Label
 var _hud_beans: Label
 var _gas_fill: ColorRect
+var _gas_name: Label
+var _track_dot: Panel
 
 
 func enter(p_host: Node, p_anchor: Transform3D) -> void:
@@ -83,6 +91,8 @@ func enter(p_host: Node, p_anchor: Transform3D) -> void:
 	add_child(CartridgeTilt.new())  # this game is steered by tipping the cartridge
 	_best = int(GameState.get_flag(BEST_FLAG, 0))
 	_beans = ZorbSet.build(self)
+	if host is MinigameArena:
+		ZorbSet.air((host as MinigameArena).environment)
 	_build_ball()
 	_build_hud()
 	_build_sounds()
@@ -100,7 +110,8 @@ func camera_mark() -> Dictionary:
 		# Close up on the ball, for the portrait.
 		var ball := _ball.position
 		return {"position": ball + Vector3(0.0, 0.5, 5.0), "look_at": ball + Vector3(0.0, -0.1, 0.0), "fov": 56.0, "glide": 1.4}
-	return {"position": _cam, "look_at": _look, "fov": 62.0, "glide": 1.4}
+	# The faster he goes the wider it is, and a puff widens it more.
+	return {"position": _cam, "look_at": _look, "fov": 60.0 + clampf((vs - 8.0) / 16.0, 0.0, 1.0) * 9.0 + _kick * 7.0, "glide": 1.4}
 
 
 func _build_ball() -> void:
@@ -205,6 +216,7 @@ func _title_card() -> void:
 
 func _finish() -> void:
 	state = "done"
+	_done_for = 0.0
 	(get_node("Finish") as Node3D).visible = false
 	var secs := int(ceil(time))
 	var medal := "Gold" if time <= GOLD else ("Silver" if time <= SILVER else "Participation")
@@ -218,6 +230,8 @@ func _finish() -> void:
 	_hud.visible = false
 	_card_title.text = "%s: %d seconds" % [medal, secs]
 	_card_sponsor.text = "A new best." if beat else "Best: %d seconds" % _best
+	if time > GOLD:
+		_card_sponsor.text += "  Gold is %d." % int(GOLD) if time <= SILVER else "  Silver is %d." % int(SILVER)
 	var lost := "Never left the hill." if falls == 0 else ("Left the hill once." if falls == 1 else "Left the hill %d times." % falls)
 	_card_body.text = "%d of %d beans. %s" % [got, _beans.size(), lost]
 	_prompt()
@@ -225,10 +239,16 @@ func _finish() -> void:
 
 
 func _prompt() -> void:
-	var go := GameSettings.binding_name(&"talk", _pad)
+	var go := _puff_button()
 	var again := "roll" if state == "title" else "go again"
 	var leave := "B" if _pad else "Esc"
 	_card_prompt.text = "%s to %s      %s to leave" % [go, again, leave]
+
+
+## The button that rolls and puffs, as the player has it set. Space is the easiest of talk's keys to find.
+func _puff_button() -> String:
+	var names := GameSettings.binding_name(&"talk", _pad).split(" / ")
+	return "Space" if names.has("Space") else names[0]
 
 
 func _input(event: InputEvent) -> void:
@@ -242,6 +262,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if state != "title" and state != "done":
 		return
+	if state == "done" and _done_for < CARD_GUARD:
+		return
 	if event.is_action_pressed("talk"):
 		get_viewport().set_input_as_handled()
 		start_run()
@@ -253,6 +275,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	_t += delta
+	_done_for += delta
+	_kick = move_toward(_kick, 0.0, delta * 1.6)
 	match state:
 		"count":
 			_count -= delta
@@ -420,6 +444,7 @@ func _collect(was_s: float) -> void:
 			bean.visible = false
 			got += 1
 			gas = minf(gas + 0.14, 1.0)
+			_pop(_hud_beans)
 			_sound(_tone(740.0 + (got % 8) * 60.0, 0.12, 0.0), -10.0, 1.0)
 
 
@@ -430,6 +455,7 @@ func puff() -> bool:
 		return false
 	gas -= PUFF_COST
 	vs += 6.5
+	_kick = 1.0
 	vy = maxf(vy, 0.0) + (7.0 if grounded else 4.0)
 	grounded = false
 	_shock = 1.0
@@ -445,11 +471,13 @@ func _fall() -> void:
 		return
 	_fallen = 0.0
 	falls += 1
-	time += FALL_PENALTY if not MinigameAssist.easy() else 1.0
+	var lost := FALL_PENALTY if not MinigameAssist.easy() else 1.0
+	time += lost
+	_pop(_hud_time)
 	grounded = false
 	_shock = 1.0
 	Feel.rumble(&"hurt")
-	_big.text = "OH NO"
+	_big.text = "OH NO\n+%d s" % int(lost)
 
 
 func _put_back() -> void:
@@ -535,7 +563,17 @@ func _show_hud() -> void:
 	_hud_time.text = "%.1f s" % time
 	_hud_beans.text = "Beans %d" % got
 	_gas_fill.size.x = 396.0 * gas
-	_gas_fill.color = Color(0.62, 0.85, 0.25) if gas >= PUFF_COST else Color(0.6, 0.6, 0.55)
+	var ready := gas >= PUFF_COST
+	_gas_fill.color = Color(0.62, 0.85, 0.25) if ready else Color(0.6, 0.6, 0.55)
+	_gas_name.text = "%s: puff and hop" % _puff_button() if ready else "Out of puff: find beans"
+	_track_dot.position.x = TRACK.position.x + TRACK.size.x * clampf(s / ZorbCourse.LENGTH, 0.0, 1.0) - _track_dot.size.x * 0.5
+
+
+## A word on the HUD jumps when what it counts changes.
+func _pop(label: Label) -> void:
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2.ONE * 1.3
+	label.create_tween().tween_property(label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _build_hud() -> void:
@@ -558,10 +596,17 @@ func _build_hud() -> void:
 	_gas_fill.position = Vector2(762, 972)
 	_gas_fill.size = Vector2(396, 30)
 	_hud.add_child(_gas_fill)
-	var gas_name := _label(_hud, 34, Rect2(760, 915, 400, 50))
-	gas_name.text = "GAS"
+	# How much each puff costs, marked on the bar.
+	for i in [1, 2]:
+		var mark := ColorRect.new()
+		mark.color = Color(0, 0, 0, 0.55)
+		mark.position = Vector2(762 + 396.0 * PUFF_COST * i, 972)
+		mark.size = Vector2(4, 30)
+		_hud.add_child(mark)
+	_gas_name = _label(_hud, 36, Rect2(560, 912, 800, 50))
+	_build_track()
 
-	_big = _label(root, 170, Rect2(0, 250, 1920, 220))
+	_big = _label(root, 150, Rect2(0, 220, 1920, 400))
 	_card = Control.new()
 	root.add_child(_card)
 	var panel := ColorRect.new()
@@ -578,6 +623,35 @@ func _build_hud() -> void:
 	_card_prompt = _label(_card, 44, Rect2(360, 975, 1200, 60))
 
 
+func _build_track() -> void:
+	var line := Panel.new()
+	line.position = TRACK.position
+	line.size = TRACK.size
+	line.add_theme_stylebox_override("panel", _round(Color(0.08, 0.06, 0.05, 0.55), 7))
+	_hud.add_child(line)
+	for c: float in ZorbCourse.CHECKPOINTS.slice(1):
+		var post := Panel.new()
+		post.size = Vector2(6, 22)
+		post.position = Vector2(TRACK.position.x + TRACK.size.x * c / ZorbCourse.LENGTH - 3.0, TRACK.position.y - 4.0)
+		post.add_theme_stylebox_override("panel", _round(Color(1.0, 0.97, 0.9, 0.8), 3))
+		_hud.add_child(post)
+	_track_dot = Panel.new()
+	_track_dot.size = Vector2(34, 34)
+	_track_dot.position = TRACK.position + Vector2(0, TRACK.size.y * 0.5 - 17.0)
+	var ball := _round(Color(1.0, 0.72, 0.6), 17)
+	ball.set_border_width_all(5)
+	ball.border_color = Color(1.0, 1.0, 1.0, 0.95)
+	_track_dot.add_theme_stylebox_override("panel", ball)
+	_hud.add_child(_track_dot)
+
+
+func _round(colour: Color, radius: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = colour
+	box.set_corner_radius_all(radius)
+	return box
+
+
 func _label(parent: Control, font_size: int, rect: Rect2, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var l := Label.new()
 	UIStyle.menu_font_on(l)
@@ -588,7 +662,7 @@ func _label(parent: Control, font_size: int, rect: Rect2, align := HORIZONTAL_AL
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.9))
 	l.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.05, 0.9))
-	l.add_theme_constant_override("outline_size", maxi(6, font_size / 9))
+	l.add_theme_constant_override("outline_size", maxi(10, font_size / 6))
 	parent.add_child(l)
 	return l
 

@@ -1,13 +1,14 @@
 {
 	"title": "Stone skimming and lake sounds",
 	"look": [
-		"Talk to the donkey on the jetty: he explains the game first.",
-		"Throw a few. The words are sharp, the meters make sounds, and every skip knocks in the pad."
+		"Talk to the donkey on the jetty and throw a few. The camera now chases the stone across the lake, then comes back to Pip.",
+		"The power and angle meters are redrawn, with the good angle in green. Can you read them at a glance?",
+		"Too easy or too hard to beat the donkey's 7?"
 	],
-	"pr": 402,
+	"pr": 602,
 	"card": "THE-232",
 	"added": "2026-12-22",
-	"rev": 2,
+	"rev": 3,
 	"order": 80,
 	"jump": {
 		"see": [
