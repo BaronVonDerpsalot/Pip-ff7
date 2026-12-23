@@ -56,7 +56,7 @@ area: Lantern Market
 starts: flag:lm_welcomed
 about: The stallholders have counted every scoop since the Mouldworks blew. Pip has one whole tub.
 step count | flag:tub_counted | Show the ice cream counter your tub.
-done: The tub is counted, twice, and Pip still gets a scoop.
+done: The tub is counted, twice, and Pip got a scoop out of it. It was his tub.
 
 == taste_for_ripe
 title: A taste for ripe

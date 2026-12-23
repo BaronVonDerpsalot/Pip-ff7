@@ -36,3 +36,52 @@ func _told(story: Story3D, id: String, conv: String) -> void:
 	if flag != "":
 		GameState.set_flag(flag)
 	GameState.set_npc_flag(id, "last", String(Story3D.pick_talk(story._npcs[id])[0]).get_slice(" ", 0))
+
+
+## People know when it is over, and nobody says the festival is tonight once it has been.
+func test_people_keep_up_with_the_story() -> void:
+	var said := {
+		"mistle": "wk_mistle_after_all", "organ_1": "wk_organ_after", "toad_stomper": "wk_toad_after",
+		"mr_teeterlow": "wk_teeterlow_hello_late", "her_moistness_bulratha": "wk_bulratha_hello_late", "berry_seller": "lm_berries_ripe_ask_late",
+	}
+	var defs := {}
+	for block: Dictionary in Story3D.read_blocks():
+		defs[block["id"]] = block
+	GameState.reset()
+	check(not NpcTurns.is_here(defs["second_drummer"]), "the swirl-eyed drummer is on the Bandstand before his chapter")
+	check(NpcTurns.is_here(defs["toad_who_wont"]), "the toad isn't at home")
+	StorySpine.jump("wk_murk")
+	check(NpcTurns.is_here(defs["second_drummer"]), "the drummer never turns up")
+	check(not NpcTurns.is_here(defs["toad_who_wont"]), "the toad is at home and by the Organ at once")
+	GameState.reset()
+	StorySpine.jump("wk_road")
+	for flag: String in ["festival_over", "wickwater_done", "visitors_woken"]:
+		GameState.set_flag(flag)
+	for flag: String in ["bunting_asked", "bunting_returned", "tadpoles_asked", "tadpoles_returned", "ripe_asked", "ripe_told"]:
+		GameState.flags.erase(flag)
+	GameState.set_npc_flag("organ_1", "woken", true)
+	for id: String in said:
+		var got := String(Story3D.pick_talk(defs[id])[0]).get_slice(" ", 0)
+		check(got == said[id], "%s says %s after the finale, not %s" % [id, got, said[id]])
+
+
+## The sash is offered, then bought by asking again, and only with the pebbles for it.
+func test_pebbles_buy_a_sash() -> void:
+	GameState.reset()
+	Inventory.ensure_started()   # a new run's own pebbles would land on top
+	var def := {}
+	for block: Dictionary in Story3D.read_blocks():
+		if block["id"] == "cloth_seller":
+			def = block
+	for flag: String in ["flannel_asked", "flannel_given", "flannel_told"]:
+		GameState.set_flag(flag)
+	check(Story3D.pick_talk(def)[1] == "sash_offered", "the sash isn't offered")
+	GameState.set_flag("sash_offered")
+	GameState.pebbles = 19
+	check(String(Story3D.pick_talk(def)[0]).begins_with("lm_cloth_sash_short"), "19 pebbles buy a sash that costs 20")
+	GameState.pebbles = 21
+	check(Story3D.pick_talk(def)[1] == "sash_bought", "21 pebbles don't buy it")
+	GameState.set_flag("sash_bought")
+	Story3D.apply_on_set(def, "sash_bought")
+	check(GameState.pebbles == 1 and GameState.item_count("marshals_sash") == 1, "the sash cost the wrong amount, or never came")
+	check(String(Story3D.pick_talk(def)[0]).begins_with("lm_cloth_again"), "he sells it twice")

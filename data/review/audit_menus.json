@@ -1,0 +1,22 @@
+{
+	"title": "Pause menu: a way out, and no battle numbers",
+	"look": [
+		"Press Start or Tab. Status has facts about Pip instead of strength and levels, and Farts lists only the one that works.",
+		"The last row is Title screen: it saves Pip, then goes where Quit is. Look before you leap, leaving ends this review jump."
+	],
+	"pr": 0,
+	"card": "THE-298",
+	"added": "2026-12-23",
+	"order": 20,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			6
+		]
+	}
+}

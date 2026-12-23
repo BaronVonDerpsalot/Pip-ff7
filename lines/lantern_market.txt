@@ -3,12 +3,14 @@
 
 == lm_ice_cream_counted
 # Story Room: ph_ice_cream_counted, here with the speakers' names as the box shows them (playthrough.txt has raw ids)
-Stallholder: Is that a tub? A whole tub?
-Pip: Yeah! Here, have a scoop.
+# The tub has been shouted about already (the lm_welcome cutscene), so this starts at the counting.
+Pip [happy]: Here! Have a scoop!
 Stallholder: Hang on. Let's count it first. Just so we know.
 (The stallholder counts the scoops in the tub, then counts them again.)
-Stallholder: Just for a while. Just to be safe.
-Pip: ...Weird. Have a scoop anyway.
+Stallholder: Forty-two. We'll keep count of it. Just for a while. Just to be safe.
+Pip: ...Weird. Can I have a scoop?
+(The stallholder looks at the tub, then at Pip, then at the tub. It is a very long look for an ice cream counter.)
+Stallholder: One. Which makes it forty-one. Don't let it near the others.
 
 == lm_stallholder_again
 Stallholder: Forty-one scoops. I counted twice. Don't touch it.
@@ -29,6 +31,15 @@ Pip [worried]: Can I help?
 Seller: You can! Eat one for me, and I'll watch your face. If it goes sour, they're ripe.
 (Pip pulls a sour face straight away, to save time.)
 Seller: Lovely. But the berry goes in first. Come and talk to me when you're ready for it.
+
+== lm_berries_ripe_ask_late
+# The same errand begun after the festival (flag festival_over)
+Seller: Hello! You're the one with the smell! Welcome to my stall. I'm the berry seller, and these are bogberries.
+Pip [happy]: Hoiiiiiii! What's a bogberry?
+Seller: A little fruit that grows in the bog. A ripe one is very, very sour. That's how people like them round here.
+Seller: Here's my trouble. I tasted so many for the festival that my tongue's given up. It hasn't come back. I can't tell if today's are ripe.
+Pip [worried]: Can I help?
+Seller: You can! Eat one for me, and I'll watch your face. If it goes sour, they're ripe. Come and talk to me when you're ready for it.
 
 == lm_berries_ripe_done
 # The choices only colour the moment: the seller's answer fits all three
@@ -79,7 +90,23 @@ Mistle [worried, scared]: ...Oh no. Now it's wet, and so am I. But it was a love
 Seller: Well? Did it work? Did her wings dry?
 Pip [happy]: For one whole breath! Then she wiped her feet on it! She says thank you. Quietly.
 Seller: One whole breath. That's one more than she's ever had.
-Seller: Here, fifteen pebbles for your trouble. You can spend those at any stall. And if anyone asks, I never sold you anything.
+Seller: Here, fifteen pebbles for your trouble. I take pebbles, if you ever want a sash. Nobody else round here does. And if anyone asks, I never sold you anything.
+
+== lm_cloth_sash_ask
+# Something to spend pebbles on: this says the price, and talking again with enough pebbles buys it
+Seller: Back again? I've one sash left over. It was made for somebody very tall and very thin, who then thought better of it.
+Pip [happy]: I'm not either of those!
+Seller: No. You'd have to go round twice. Twenty pebbles, if you want it. Have a think, and come back.
+
+== lm_cloth_sash_short
+Seller: The sash is twenty pebbles, and you haven't got twenty pebbles. I've looked at your pockets. They're mostly fluff.
+
+== lm_cloth_sash_buy
+(Pip counts out twenty pebbles. He loses his place at nine and starts again. Nobody minds.)
+Seller: Twenty. A pleasure. Lift your arms. Those ARE your arms? Right. Once round. Twice round. There.
+Pip [surprised]: What does it say?
+Firefly: It says "MARSHAL (RESERVE)".
+Pip [happy]: I'm RESERVED!
 
 == lm_cloth_again
 Seller: The committee ordered flags in every colour, and the wind took half of them. I've never been busier. Mind the sashes.

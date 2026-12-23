@@ -17,19 +17,21 @@ extends CanvasLayer
 ##   the save slots (SaveMenu). Away from one it says so;
 ## - Camera: photo mode (PhotoMode); Album: the photos Pip has taken (AlbumPanel); Stats: what he has really
 ##   done this run (PlayStats). These three are left out of the Christmas builds (Release.extras);
+## - Title screen: saves Pip where he stands and goes to the title, where Quit is;
 ## - Options: the Options menu (OptionsMenu), which Esc or the pad's View button open too; Back comes back here.
 ## Directions come through MenuNav (one step a push, repeats while held), MenuPicker shows the picked row,
 ## ButtonHints names the buttons and MenuSound makes the noises: the same four in every menu.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS, TITLE }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Camera", "Album", "Stats", "Save", "Options"]
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Camera", "Album", "Stats", "Save", "Options", "Title screen"]
 const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.MAP, Page.CAMERA,
-		Page.ALBUM, Page.STATS, Page.SAVE, Page.OPTIONS]
+		Page.ALBUM, Page.STATS, Page.SAVE, Page.OPTIONS, Page.TITLE]
 const EXTRA_PAGES: Array[Page] = [Page.CAMERA, Page.ALBUM, Page.STATS]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
 const SAVE_REACH := 260.0
+const TITLE_SCENE := "res://scenes/title_screen.tscn"
 const SLOTS := 3  # party rows, as in FF7
 
 var is_open := false
@@ -226,6 +228,11 @@ func _take() -> void:
 			_use_item()
 		Page.FARTS:
 			_use_fart()
+		Page.TITLE:
+			if _sel == 0:
+				_go_to_title()
+			else:
+				_back(false)
 		Page.STATUS, Page.SAVE, Page.STATS:
 			_back(false)
 
@@ -265,6 +272,8 @@ func _show(to: Page) -> void:
 			_build_save()
 		Page.STATS:
 			_build_stats()
+		Page.TITLE:
+			_build_title()
 	_name_buttons()
 	_point.call_deferred(true)
 	_describe.call_deferred()
@@ -279,6 +288,8 @@ func _name_buttons() -> void:
 	var back := [ButtonHints.BACK, "Close" if page == Page.PARTY else "Back"]
 	match page:
 		Page.PARTY:
+			_hints.show_hints([[ButtonHints.PICK, "Choose"], back])
+		Page.TITLE:
 			_hints.show_hints([[ButtonHints.PICK, "Choose"], back])
 		Page.ITEMS, Page.FARTS:
 			_hints.show_hints([[ButtonHints.PICK, "Use"], back] if not _rows.is_empty() else [back])
@@ -334,8 +345,11 @@ func _member_row(id: String) -> Control:
 	row.add_child(column)
 	column.add_child(UIStyle.label(String(Inventory.member(id, "name", id)), 48, "name"))
 	var s: Dictionary = Inventory.stats(id)
-	column.add_child(_pair("LV", str(Inventory.member(id, "level", 1)), 220))
-	column.add_child(_gauge("HP", s.hp, int(Inventory.member(id, "hp_max", 1)), "hp"))
+	if Inventory.fights():
+		column.add_child(_pair("LV", str(Inventory.member(id, "level", 1)), 220))
+		column.add_child(_gauge("HP", s.hp, int(Inventory.member(id, "hp_max", 1)), "hp"))
+	else:
+		column.add_child(UIStyle.label(String(Inventory.member(id, "title", "")), 36, "dim"))
 	column.add_child(_gauge("Wind", s.wind, int(Inventory.member(id, "wind_max", 1)), "wind"))
 	return row
 
@@ -391,15 +405,21 @@ func _build_status() -> void:
 	left.add_child(UIStyle.label(String(Inventory.member("pip", "name", "Pip")), 60, "name"))
 	left.add_child(UIStyle.label(String(Inventory.member("pip", "title", "")), 36, "dim"))
 	var s: Dictionary = Inventory.stats("pip")
-	left.add_child(_pair("Level", str(Inventory.member("pip", "level", 1)), 520))
-	left.add_child(_gauge("HP", s.hp, int(Inventory.member("pip", "hp_max", 1)), "hp"))
+	if Inventory.fights():
+		left.add_child(_pair("Level", str(Inventory.member("pip", "level", 1)), 520))
+		left.add_child(_gauge("HP", s.hp, int(Inventory.member("pip", "hp_max", 1)), "hp"))
 	left.add_child(_gauge("Wind", s.wind, int(Inventory.member("pip", "wind_max", 1)), "wind"))
-	left.add_child(_pair("To next level", str(Inventory.member("pip", "next_level", 0)), 520))
+	if Inventory.fights():
+		left.add_child(_pair("To next level", str(Inventory.member("pip", "next_level", 0)), 520))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 24
 	left.add_child(gap)
-	for key: String in ["strength", "nimbleness", "toot_power", "luck"]:
-		left.add_child(_pair(key.capitalize(), str(Inventory.member("pip", key, 0)), 520))
+	if Inventory.fights():
+		for key: String in ["strength", "nimbleness", "toot_power", "luck"]:
+			left.add_child(_pair(key.capitalize(), str(Inventory.member("pip", key, 0)), 520))
+	else:
+		for fact: Array in Inventory.data().get_value("about.pip", "facts", []):
+			left.add_child(_pair(String(fact[0]), String(fact[1]), 700))
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 6)
 	row.add_child(right)
@@ -467,6 +487,23 @@ func _build_save() -> void:
 	c.add_child(why)
 
 
+## Leaving for the title: the game saves itself first, so there is nothing to lose and nothing to remember.
+func _build_title() -> void:
+	var box := _window(Rect2(460, 300, 1000, 0))
+	var c := _column(box, 14)
+	c.add_child(UIStyle.label("Back to the title screen?", 46, "name"))
+	var what := UIStyle.label("Pip is saved where he stands, and Continue picks him up again.")
+	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	what.custom_minimum_size.x = 880
+	c.add_child(what)
+	_info = what  # says so here if the save fails
+	for words: String in ["Save and go", "Stay here"]:
+		var row := UIStyle.label(words)
+		_indent(c, row)
+		_rows.append(row)
+		_enabled.append(true)
+
+
 # --- What the commands do -------------------------------------------------------------------------------
 
 func _use_item() -> void:
@@ -502,6 +539,24 @@ func _use_fart() -> void:
 		pip.call_deferred("fart")
 	elif _in_3d() and get_tree().current_scene.has_method("let_fart"):
 		get_tree().current_scene.call_deferred("let_fart")
+
+
+## The menu goes first, so it isn't in the save's picture. If the save fails Pip stays put, and the menu says so.
+func _go_to_title() -> void:
+	_picked()
+	var tree := get_tree()
+	_busy = true
+	_root.visible = false
+	var saved := await SaveGame.autosave_now(tree)
+	_busy = false
+	_root.visible = true
+	if not saved and SaveGame.autosave_enabled:
+		_show(Page.TITLE)
+		_refused("The save wouldn't take, so Pip is staying put. Is the disk full?")
+		return
+	close()
+	visible = false
+	ScreenChanger.go(TITLE_SCENE, &"")
 
 
 ## The quest log (QuestLogPanel) over the game, with this menu out of the way. Back to the party page after.
@@ -588,8 +643,8 @@ func _describe() -> void:
 		if not _enabled[_sel]:
 			_info.text = "Learnt at level %d." % int(Inventory.fart(id, "level", 1))
 		else:
-			var where := "Here and now." if String(Inventory.fart(id, "where", "")) == "field" else "In a fight."
-			_info.text = "%s  %s" % [String(Inventory.fart(id, "description", "")), where]
+			var where := "  Here and now." if String(Inventory.fart(id, "where", "")) == "field" else "  In a fight."
+			_info.text = String(Inventory.fart(id, "description", "")) + (where if Inventory.fights() else "")
 
 
 func _say(text: String) -> void:

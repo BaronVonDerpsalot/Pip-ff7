@@ -1,13 +1,16 @@
 class_name QuestToast
 extends CanvasLayer
-## A small note that slides in at the top right when a quest starts, moves on a step or finishes, and when Pip
-## wakes a swirl-eyed villager. Off by default (a trial): N turns it on and off (QuestKeys), or set
-## `QuestToast.enabled = true` from a settings page. Notes queue, one at a time.
+## A small note that slides in at the top when a quest starts or finishes. On from the start (QuestKeys); N turns it off
+## and on. Notes queue, one at a time, and wait until Pip is free: never over a talk, a scene, a menu or a minigame.
+## `steps` adds a note for each step done and each swirl-eyed villager woken, which the strip under the map says already.
 
 static var enabled := false:
 	set(on):
 		enabled = on
 		_hook(on)
+
+## Notes for steps and woken villagers too.
+static var steps := false
 
 const WIDTH := 640.0
 const SHOW_TIME := 2.6
@@ -60,8 +63,13 @@ static func _on_started(id: String) -> void:
 	say("New quest", str(QuestLog.quest(id).get("title", id)))
 
 
-## A step that finishes its quest gets the "Quest done" note instead; waking steps get the villager note.
 static func _on_step(id: String, step: String) -> void:
+	if steps:
+		_say_step(id, step)
+
+
+## A step that finishes its quest gets the "Quest done" note instead; waking steps get the villager note.
+static func _say_step(id: String, step: String) -> void:
 	_on_changed()  # a villager woken shows before the quest news it brings
 	for s: Dictionary in QuestLog.quest(id).get("steps", []):
 		if s["id"] == step and not str(s["check"]).begins_with("woken:") and not QuestLog.is_done(id) \
@@ -80,7 +88,7 @@ static func _done_steps(id: String) -> Dictionary:
 ## Any change: a newly woken villager gets its own note, whether or not a quest asked for it.
 static func _on_changed() -> void:
 	var woken := VillagerTracker.woken_count()
-	if woken > _last_woken and not QuestLog.quiet_change:
+	if steps and woken > _last_woken and not QuestLog.quiet_change:
 		say("Villager woken", "%d of %d swirl-eyed villagers awake" % [woken, VillagerTracker.total()])
 	_last_woken = woken
 
@@ -111,12 +119,20 @@ func _ready() -> void:
 	card.add_child(column)
 	column.add_child(_label(_heading, 26, GOLD))
 	column.add_child(_label(_text, 34, INK))
-	var x := Screen.VIEW.x - WIDTH - 40.0
-	# Below a dialogue box along the top (it ends at 26% of the view) and above one along the bottom.
-	card.position = Vector2(Screen.VIEW.x + 20.0, 300.0)
+	# Top middle: the race's clock has the left of the screen, the map and the quest strip the right.
+	card.position = Vector2((Screen.VIEW.x - WIDTH) * 0.5, -160.0)
 	card.modulate.a = 0.0
+	while not _pip_is_free():
+		if _on_the_title():
+			_queue.clear()   # news from a run that is over
+			_showing = null
+			queue_free()
+			return
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	var tween := create_tween()
-	tween.tween_property(card, "position:x", x, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card, "position:y", 40.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(card, "modulate:a", 1.0, 0.2)
 	tween.tween_interval(SHOW_TIME)
 	tween.tween_property(card, "modulate:a", 0.0, 0.4)
@@ -124,6 +140,20 @@ func _ready() -> void:
 	_showing = null
 	queue_free()
 	_next()
+
+
+func _exit_tree() -> void:
+	if _showing == self:
+		_showing = null
+
+
+func _pip_is_free() -> bool:
+	return not MinigameLink.active() and QuestKeys.free_to_walk(get_tree())
+
+
+func _on_the_title() -> bool:
+	var here := get_tree().current_scene
+	return here != null and here.scene_file_path == GameMenu.TITLE_SCENE
 
 
 func _label(text: String, font_size: int, colour: Color) -> Label:

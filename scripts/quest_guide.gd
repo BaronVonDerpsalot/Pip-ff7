@@ -38,7 +38,6 @@ var _pip: Node3D
 var _data: WorldMapData
 var _marks: Array[MeshInstance3D] = []
 var _shown: Array[Dictionary] = []   # one per mark in use: the marker, plus "entry" (the live NPC) when it is built
-var _name: Label
 var _arrow: MeshInstance3D
 var _trail := PackedVector2Array()
 var _strip: PanelContainer
@@ -63,17 +62,6 @@ func setup(host: Node3D, pip: Node3D, data: WorldMapData, hud: CanvasLayer) -> v
 		mi.visible = false
 		add_child(mi)
 		_marks.append(mi)
-	_name = Label.new()   # where a minigame's prompt sits, in the same lettering
-	_name.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_name.position = Vector2(-420, -200)
-	_name.size = Vector2(840, 60)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.add_theme_font_size_override("font_size", 34)
-	_name.add_theme_color_override("font_color", Color("fff1b0"))
-	_name.add_theme_color_override("font_outline_color", Color("2a1a10"))
-	_name.add_theme_constant_override("outline_size", 10)
-	_name.visible = false
-	hud.add_child(_name)
 	_arrow = MeshInstance3D.new()
 	_arrow.mesh = _arrow_mesh()
 	var am := StandardMaterial3D.new()
@@ -267,7 +255,6 @@ func _process(_delta: float) -> void:
 	if hide_all:
 		_strip.visible = false
 	var here := Vector2(_pip.position.x, _pip.position.z)
-	var named := false
 	for i in _marks.size():
 		var mi := _marks[i]
 		mi.visible = i < _shown.size() and not hide_all
@@ -286,11 +273,6 @@ func _process(_delta: float) -> void:
 		mi.position = foot + Vector3(0, lift, 0)
 		var d := here.distance_to(at)
 		mi.set_instance_shader_parameter("strength", clampf((float(it["reach"]) - d) / FADE, 0.0, 1.0) * (TALK_STRENGTH if it["kind"] == "talk" else 1.0))
-		if not named and d < Story3D.TALK_RANGE + 1.0 and String(_host.call("_story_npc_near")) == String(it["target"]):
-			named = true
-			var who := String((_host.get("_story") as Story3D).npc_def(String(it["target"])).get("name", ""))
-			_name.text = "%s: %s" % [who, String(_host.call("_talk_keys"))]
-	_name.visible = named
 	_place_arrow(here, hide_all)
 
 

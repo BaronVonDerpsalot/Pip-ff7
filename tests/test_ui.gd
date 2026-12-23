@@ -143,3 +143,35 @@ func test_menu_sounds_exist() -> void:
 	for kind: int in MenuSound.OURS:
 		var file := MenuSound.KENNEY + String(MenuSound.OURS[kind][0])
 		check(ResourceLoader.exists(file), "no menu sound %s" % file)
+
+
+## Nothing fights yet, so the menu has no levels, hit points or battle farts; and every item the story gives has its words.
+func test_menu_has_nothing_from_another_game() -> void:
+	check(not Inventory.fights(), "menu.cfg says something fights: does it?")
+	for id in Inventory.fart_ids():
+		check(String(Inventory.fart(id, "where")) == "field", "the menu lists a battle fart: %s" % id)
+	check(not (Inventory.data().get_value("about.pip", "facts", []) as Array).is_empty(), "the Status page has nothing to say about Pip")
+	var gives := RegEx.create_from_string("(?:give|item):([a-z_]+)")
+	for file: String in ["res://lines/story_3d.txt", "res://lines/prologue_map.txt"]:
+		for m in gives.search_all(FileAccess.get_file_as_string(file)):
+			check(Inventory.data().has_section("item." + m.get_string(1)), "no words in menu.cfg for %s (%s)" % [m.get_string(1), file])
+
+
+func test_the_menu_leads_to_the_title() -> void:
+	var menu := get_node_or_null("/root/PauseMenu") as GameMenu
+	check(menu.command_names().back() == "Title screen", "the last command isn't the way out")
+	check(menu._page_of(menu.command_names().size() - 1) == GameMenu.Page.TITLE, "Title screen opens the wrong page")
+	check(ResourceLoader.exists(GameMenu.TITLE_SCENE), "there is no title at %s" % GameMenu.TITLE_SCENE)
+
+
+func test_lines_name_the_button_in_use() -> void:
+	var pad := ButtonHints.on_pad
+	var known := ButtonHints._known
+	ButtonHints._known = true
+	for on_pad: bool in [false, true]:
+		ButtonHints.on_pad = on_pad
+		var want := GameSettings.binding_name(&"run_toggle", on_pad).get_slice(" / ", 0)
+		check(ButtonHints.fill("Press {run_toggle}!") == "Press %s!" % want, "the run button isn't named")
+	check(ButtonHints.fill("a {nonsense}") == "a {nonsense}", "it filled in something that isn't an action")
+	ButtonHints.on_pad = pad
+	ButtonHints._known = known

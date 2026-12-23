@@ -1445,7 +1445,7 @@ func _people_probe() -> void:
 				"band_reed", "band_string", "band_skin", "toad_stomper", "barrow_starter",
 				"bluebell_wisp_1", "bluebell_wisp_2", "bluebell_wisp_3", "bluebell_woman"]:
 			continue  # the quests below talk to these, in order
-		if id.begins_with("visitor_"):
+		if id.begins_with("visitor_") or id == "second_drummer":
 			continue  # not there until they arrive: section 3f talks to them
 		var ok: bool = await _reach_alone(id, where[id])
 		_check(ok, "%s is built in %s" % [id, where[id]])

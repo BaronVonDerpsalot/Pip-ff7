@@ -11,6 +11,7 @@ Pip [surprised]: It's got ROOFS. It's got so many roofs.
 Firefly [happy]: I counted them on the way over. Then a frog waved and I lost my place.
 Pip [happy]: Which one's the ice cream?
 Firefly [neutral]: Up the road, past the enormous sleeping thing. Quietly past it.
+Firefly [happy]: And you've got a faster setting, you know. Press {run_toggle} and you run. Press it again and you remember your manners.
 
 == wk_mistle_hello
 (A fairy no bigger than one of Pip's ears hovers by the lamp post. Her glow goes on, off, on, each time a little late.)
@@ -51,6 +52,13 @@ Pip [worried]: Ooh. That doesn't sound good.
 
 == wk_mistle_after_visitors
 Mistle [worried, scared]: The wall. Something's coming over the wall. Do you feel that? On. Off. On.
+
+== wk_mistle_after_all
+# After the finale (flag wickwater_done): the wall is quiet
+Mistle [happy, happy]: Feel that? No? That's what I mean! Nothing's coming over the wall! I've been not feeling it all day!
+Mistle [neutral, neutral]: My glow hasn't slipped once. I keep checking. I think the checking is the only thing left that's wrong with me.
+Pip [happy]: There's nothing wrong with you! You're steady as a lamp!
+Mistle [happy, happy]: Wipe your feet on the way out. Three times. Then come back, and do it again.
 
 == wk_visitor_stare
 (A visitor in a good coat stands very still, swaying to a beat that isn't playing. Their eyes are two violet spirals.)
@@ -127,6 +135,11 @@ Pip [worried]: Hello? You're standing very close to something that snores.
 (An awake villager, dusty and wary, keeping a polite distance from the water.)
 Villager: I'm awake! Entirely! Please go and do whatever stops the rest of it.
 
+== wk_organ_after
+# After the finale: the Organ is asleep and the murk has gone
+Villager: It's gone! All of it! I came for one quiet evening by the water, and I've been a hypnotised person AND a rhythm section.
+Villager: I'm going to stay a while. The Organ snores in tune now. You did that, with the stamping. And the other thing.
+
 == wk_toad_stomper
 (The toad stands at the edge of the courtyard with his arms folded, looking at the Organ as if it owed him sleep.)
 Toad: I'm not here for you. I'm here for the noise. I'll tell you when I'm ready.
@@ -173,10 +186,11 @@ Marshal: Entrants bring their own barrow and their own sense of balance. The Com
 Pip [happy]: I haven't got a barrow!
 Marshal: You do now. You're against Twitch, Spawnbury and the badger. Nobody has asked the badger its name.
 Marshal: Follow the gold arrows. Home in a hundred and forty seconds counts. Home first counts more. I have a whistle.
+Marshal: And RUN, small round person. That's {run_toggle}. Last year's entrant walked. We still send a card.
 (The whistle goes.)
 
 == wk_barrow_go
-Marshal: The whistle's gone, small round person! Out to the first bend, round the second, and home to the line. RUN!
+Marshal: The whistle's gone, small round person! Out to the first bend, round the second, and home to the line. RUN! That's {run_toggle}!
 
 == wk_barrow_win
 (Pip skids over the chalk line in a spray of grass. The goose clicks a very old stopwatch.)
@@ -517,6 +531,18 @@ Teeterlow: That's what makes it worse.
 Teeterlow: I collect things that fall out of trees, you know. Acorns. A spoon. Once, a very surprised owl. I know every branch by what's dropped off it.
 Teeterlow: Never once looked to see where they came from.
 
+== wk_teeterlow_hello_late
+# The bunting quest begun after the festival (flag festival_over)
+(A heron, the tallest thing in the square by a long way, is standing very still and looking very firmly at the ground.)
+Teeterlow: Oh! Hello. Sorry. I don't look up. It's a policy. Was that the festival? I heard it. I thought it had a bare sort of sound.
+Teeterlow: There should have been bunting. The wind took mine over the marsh the night before, and I didn't like to mention it.
+Pip [happy]: I'll get it! It can be for the next one!
+Teeterlow: The next one. Yes. I'd have a whole year not to look at it.
+Teeterlow: Some of it's in the reeds. Some of it's on a roof. One bit is up the Nutkeep Tree, and I am not, under any circumstances, going up the Nutkeep Tree.
+
+== wk_teeterlow_waiting_late
+Teeterlow: Any bunting? No hurry now. The next festival's a whole year off. I've started worrying about it already, to be on the safe side.
+
 == wk_teeterlow_again
 Teeterlow: If you see bunting, I'd be ever so grateful. If you see it up high, don't tell me where. Just fetch it.
 
@@ -586,6 +612,15 @@ Bulratha: Three heirs. Heirs to absolutely nothing, I grant you. But it's MY not
 Bulratha: They went off to hide this morning, and the festival's tonight. Try behind the hedges, and in among the trees.
 Bulratha: And listen. The little dears hum, so if the humming gets louder, you're close. Find them, and they'll follow you home.
 
+== wk_bulratha_hello_late
+# The tadpole quest begun after the festival (flag festival_over)
+(A large frog in a lace collar stands on her doorstep, glaring at the reeds as if they owe her money.)
+Bulratha: You. Small person. Have you seen three tadpoles? About so big. Royal bearing. They answer to "Your Damp Highness".
+Pip [happy]: No! Have you lost them?
+Bulratha: They are not lost. They are missing, which is a constitutional crisis. They went off to hide before the festival, and nobody has told them it's over.
+Bulratha: They have missed the band, the lamps and their own bedtime. I am told they are winning.
+Bulratha: Try behind the hedges, and in among the trees. The little dears hum, so if the humming gets louder, you're close. Find them, and they'll follow you home.
+
 == wk_bulratha_not_now
 # THE-213: before the story reaches her (chapter wk_tutorial), she has nothing for Pip yet (brainstorm wording)
 Bulratha: Not now, small person. I am composing myself, and it is taking all my composure.
@@ -602,7 +637,7 @@ Bulratha: Still not three? Louder means closer. Quieter means you've gone the wr
 Bulratha: Oh, my darlings. You've found all three, and not one of them is damp in the wrong places.
 Bulratha: You're made Honorary Frog. It's only a title. Don't let it go to your head.
 Pip [happy]: Does it come with anything?
-Bulratha: A badge, and fifty pebbles from the royal nothing. Spend them wisely. Or on ice cream.
+Bulratha: A badge, and fifty pebbles from the royal nothing. Spend them wisely. The cloth stall takes them. I have seen the sashes. Buy one anyway.
 
 == wk_bulratha_after
 Bulratha: The heirs are in the bath, plotting. You are Honorary Frog. Do try to look the part.
@@ -710,6 +745,7 @@ Pip [happy]: TWO!
 Stallholder: Then you're who that squirrel's after. The post-runner. She's been past three times, shouting about a letter. She went off to the Bandstand Green.
 Pip [surprised]: A letter? For ME?
 Firefly: She did all that chasing. I think it's our turn.
+Firefly: And if you forget what we're doing, press {what_now} and ask me. One of us ought to be writing it down.
 
 == wk_bulratha_next
 Bulratha: Now. Festivals. I have a dress for tonight, and it is damp on PURPOSE, so there had better be one.

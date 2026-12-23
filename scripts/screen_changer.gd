@@ -53,7 +53,7 @@ func _ready() -> void:
 	var relaunch_scene := RendererRelaunch.pending_scene()
 	if relaunch_scene != "" and ResourceLoader.exists(relaunch_scene):
 		get_tree().change_scene_to_file.call_deferred(relaunch_scene)
-	add_child(QuestKeys.new())  # J quest log, N quest notes (a trial, off until pressed)
+	add_child(QuestKeys.new())  # J quest log, N quest notes off and on
 
 
 ## Select (View) on the pad opens the debug menu too, or brings it back if it was slid out. It looks at the raw event

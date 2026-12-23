@@ -1,0 +1,23 @@
+{
+	"title": "Talk prompt, quest notes and the scoop",
+	"look": [
+		"Walk up to the ice cream counter. The prompt is at the bottom now, and names the key or the button in your hand.",
+		"Talk to them: Pip should get a scoop, and a Quest done note should slide in at the top."
+	],
+	"pr": 0,
+	"card": "THE-298",
+	"added": "2026-12-23",
+	"order": 21,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"quest": "ice_cream_rain",
+		"at": [
+			0,
+			6
+		]
+	}
+}

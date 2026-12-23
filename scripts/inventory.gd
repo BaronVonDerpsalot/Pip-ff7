@@ -57,11 +57,16 @@ static func fart(id: String, key: String, fallback: Variant = null) -> Variant:
 	return data().get_value("fart." + id, key, fallback)
 
 
-## The ids of every fart ability in the data, in file order.
+## Whether anything in this game fights yet ([start] fights): without it the menu leaves out levels, hit points and battle farts.
+static func fights() -> bool:
+	return bool(data().get_value("start", "fights", false))
+
+
+## The ids of every fart ability the menu shows, in file order: only those that work out walking while nothing fights.
 static func fart_ids() -> Array[String]:
 	var out: Array[String] = []
 	for section in data().get_sections():
-		if section.begins_with("fart."):
+		if section.begins_with("fart.") and (fights() or String(data().get_value(section, "where", "battle")) == "field"):
 			out.append(section.trim_prefix("fart."))
 	return out
 

@@ -3,7 +3,7 @@
 How a conversation, a cutscene and a quest step play in the 3D Lantern Market district, from the same text files the painted screens use. Code: `scripts/story3d.gd` (class `Story3D`). Data: `lines/story_3d.txt`. Quests: `quests.md`. Cutscene steps: `cutscenes.md`.
 
 ## What is wired (the worked example, Market Square)
-- The ice cream counter's stallholder is a story NPC (`market_stallholders`). Talk beside them plays `ph_ice_cream_counted` (from `lines/playthrough.txt`, the rough run's lines), sets the flag `tub_counted`, and the quest step `count` of `ice_cream_rain` (`lines/quests.txt`) completes. Talking again plays `lm_stallholder_again` (`lines/lantern_market.txt`).
+- The ice cream counter's stallholder is a story NPC (`market_stallholders`). Talk beside them plays `lm_ice_cream_counted`, sets the flag `tub_counted`, and the quest step `count` of `ice_cream_rain` (`lines/quests.txt`) completes. Talking again plays `lm_stallholder_again` (`lines/lantern_market.txt`).
 - Walking into the Market Square plays the cutscene `lm_welcome` (`lines/cutscenes.txt`) once: the camera glides to the stallholder, Pip walks over, a few lines, then the flag `lm_welcomed` starts the quest and the camera is handed back.
 - Check it: `godot --headless --path . scenes/lantern_market_3d.tscn -- --story` prints `PROBE RESULT PASS`. It clicks through the boxes with `talk`, then saves, resets and loads to check the quest and flags survive.
 
@@ -63,3 +63,7 @@ Write the quest in `lines/quests.txt` (`quests.md`). A step's check can be a fla
 - 2026-12-22: an additive glow can't be seen on pale streets by day. Lay a coloured halo over them (normal blending) and put the additive one on top.
 - 2026-12-22: the story probe failed at random on the build machine because strolling villagers got in the way of a talking spot. Reach people and bins with `_reach_alone`, and judge a spot with `_fixed_in_way`, which ignores walkers.
 - 2026-12-22: a centrepiece goes at `[0, 0]` of its clearing. The bluebells looked off-centre because the board's offset put them 5 m from the ring of trees. `drop_props`, `strollers` and `crowd` in the hand file clear the rest of the clearing out.
+- **Naming a button in a line** (2026-12-23, THE-298): write `{run_toggle}`, `{what_now}`, `{fart}` or any input action in a
+  conversation and it shows the key or pad button in use (`ButtonHints.fill`).
+- **Late starts** (2026-12-23, THE-298): a side quest that can begin after the festival needs a `case: flag:festival_over` opening
+  after its waiting case, or its giver says the festival is tonight when it has been.

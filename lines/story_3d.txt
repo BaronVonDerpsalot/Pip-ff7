@@ -15,7 +15,7 @@
 #   scene: <conversation> | <cutscene>   that talk plays as a directed scene from lines/cutscenes.txt, the first time only: for a
 #                    named character handing Pip a real quest, not for errands or chatter (docs/recipes/cinematics-3d.md)
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
-#                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles (the pickup and reward mechanic, quests.md)
+#                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles, -<n> spends them (the pickup and reward mechanic, quests.md)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
 #
 # "== trigger <id>" a spot that plays a cutscene from lines/cutscenes.txt once per save when Pip walks into it. Keys:
@@ -31,6 +31,7 @@ name: Ice cream counter
 talk: lm_ice_cream_counted res://lines/lantern_market.txt
 again: lm_stallholder_again res://lines/lantern_market.txt
 sets: tub_counted
+on_set: tub_counted | item:scoop_forty_two
 
 # A taste for ripe (THE-220): one stall, two talks. The ask starts it, the face finishes it.
 == npc berry_seller
@@ -38,6 +39,7 @@ square: Lantern Market, Market Square (stall 5)
 name: Berry seller
 case: flag:ripe_told | lm_berries_again res://lines/lantern_market.txt
 case: flag:ripe_asked | lm_berries_ripe_done res://lines/lantern_market.txt | ripe_told
+case: flag:festival_over | lm_berries_ripe_ask_late res://lines/lantern_market.txt | ripe_asked
 talk: lm_berries_ripe_ask res://lines/lantern_market.txt
 sets: ripe_asked
 on_set: ripe_told | item:ripe_bogberry
@@ -46,13 +48,17 @@ on_set: ripe_told | item:ripe_bogberry
 == npc cloth_seller
 square: Lantern Market, Market Square (stall 7)
 name: Cloth seller
-case: flag:flannel_told | lm_cloth_again res://lines/lantern_market.txt
+case: flag:sash_bought | lm_cloth_again res://lines/lantern_market.txt
+case: flag:sash_offered + pebbles:20 | lm_cloth_sash_buy res://lines/lantern_market.txt | sash_bought
+case: flag:sash_offered | lm_cloth_sash_short res://lines/lantern_market.txt
+case: flag:flannel_told | lm_cloth_sash_ask res://lines/lantern_market.txt | sash_offered
 case: flag:flannel_given | lm_cloth_flannel_done res://lines/lantern_market.txt | flannel_told
 case: flag:flannel_asked | lm_cloth_flannel_waiting res://lines/lantern_market.txt
 talk: lm_cloth_flannel_ask res://lines/lantern_market.txt
 sets: flannel_asked
 on_set: flannel_asked | item:small_flannel
 on_set: flannel_told | pebbles:15
+on_set: sash_bought | pebbles:-20 | item:marshals_sash
 
 == trigger lm_welcome
 at: 4,8
@@ -75,6 +81,7 @@ scene: wk_mistle_visitors | ask_mistle
 # Not a towel (THE-222): two lines because either way of having met her will do. First, so the visitors quest can't hide them.
 case: flag:flannel_asked + !flag:flannel_given + flag:mistle_met | lm_cloth_flannel_mistle res://lines/lantern_market.txt | flannel_given
 case: flag:flannel_asked + !flag:flannel_given + flag:visitors_asked | lm_cloth_flannel_mistle res://lines/lantern_market.txt | flannel_given
+case: flag:wickwater_done | wk_mistle_after_all res://lines/wickwater.txt
 case: flag:visitors_woken | wk_mistle_after_visitors res://lines/wickwater.txt
 case: flag:visitors_asked + wake_all:Visitors + woken:second_drummer | wk_mistle_thanks res://lines/wickwater.txt | visitors_woken
 case: flag:visitors_asked | wk_mistle_waiting res://lines/wickwater.txt
@@ -232,7 +239,9 @@ scene: wk_teeterlow_hello | ask_teeterlow
 case: !ch:wk_tutorial | wk_teeterlow_not_now res://lines/wickwater.txt
 case: flag:bunting_returned | wk_teeterlow_after res://lines/wickwater.txt
 case: flag:bunting_asked + flag:bunting_found:6 | wk_teeterlow_reward res://lines/wickwater.txt | bunting_returned
+case: flag:bunting_asked + flag:festival_over | wk_teeterlow_waiting_late res://lines/wickwater.txt
 case: flag:bunting_asked | wk_teeterlow_waiting res://lines/wickwater.txt
+case: flag:festival_over | wk_teeterlow_hello_late res://lines/wickwater.txt | bunting_asked
 talk: wk_teeterlow_hello res://lines/wickwater.txt
 sets: bunting_asked
 then: wk_teeterlow_reward | !ch:wk_festival_prep | wk_teeterlow_next res://lines/wickwater.txt
@@ -247,6 +256,7 @@ case: !ch:wk_tutorial | wk_bulratha_not_now res://lines/wickwater.txt
 case: flag:tadpoles_returned | wk_bulratha_after res://lines/wickwater.txt
 case: flag:tadpoles_asked + flag:tadpoles_found:3 | wk_bulratha_reward res://lines/wickwater.txt | tadpoles_returned
 case: flag:tadpoles_asked | wk_bulratha_waiting res://lines/wickwater.txt
+case: flag:festival_over | wk_bulratha_hello_late res://lines/wickwater.txt | tadpoles_asked
 talk: wk_bulratha_hello res://lines/wickwater.txt
 again: wk_bulratha_again res://lines/wickwater.txt
 sets: tadpoles_asked
@@ -256,6 +266,7 @@ on_set: tadpoles_returned | item:honorary_frog_badge | pebbles:50
 == npc toad_who_wont
 square: Reed Row, Toad's Cottage
 name: The toad who won't
+here: !ch:wk_murk
 talk: wk_toad_hello res://lines/wickwater.txt
 again: wk_toad_again res://lines/wickwater.txt
 sets: toad_said_no
@@ -531,6 +542,7 @@ wake: wk_visitor_9_wake res://lines/wickwater.txt
 
 == npc second_drummer
 square: Bandstand Green, Bandstand
+here: ch:wk_visitors
 name: A swirl-eyed drummer
 hypnotised: true
 case: woken:second_drummer | wk_visitor_woken res://lines/wickwater.txt
@@ -543,6 +555,7 @@ square: Organ Courtyard
 here: ch:wk_visitors
 name: A swirl-eyed villager
 hypnotised: true
+case: flag:wickwater_done | wk_organ_after res://lines/wickwater.txt
 case: woken:organ_1 | wk_organ_woken res://lines/wickwater.txt
 talk: wk_organ_stare res://lines/wickwater.txt
 
@@ -551,6 +564,7 @@ square: Organ Courtyard
 here: ch:wk_visitors
 name: A swirl-eyed villager
 hypnotised: true
+case: flag:wickwater_done | wk_organ_after res://lines/wickwater.txt
 case: woken:organ_2 | wk_organ_woken res://lines/wickwater.txt
 talk: wk_organ_stare res://lines/wickwater.txt
 
@@ -559,6 +573,7 @@ square: Organ Courtyard
 here: ch:wk_visitors
 name: A swirl-eyed villager
 hypnotised: true
+case: flag:wickwater_done | wk_organ_after res://lines/wickwater.txt
 case: woken:organ_3 | wk_organ_woken res://lines/wickwater.txt
 talk: wk_organ_stare res://lines/wickwater.txt
 

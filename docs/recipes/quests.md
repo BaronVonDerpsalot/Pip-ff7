@@ -20,7 +20,8 @@ progress (a pause menu's Quests page). A trial: nothing shows until J or N is pr
   saves load. Loading refreshes quietly (`QuestLog.quiet_change`), so nothing toasts.
 - **A pause menu** opens `QuestLogPanel.open(get_tree())` and awaits `closed` (it pauses and restores the pause
   like SaveMenu), or puts a `QuestLogView` on its own page and calls `move(-1 / 1)` on up and down.
-  Notes on screen: `QuestToast.enabled = true` (a settings toggle would set it).
+  Notes on screen (`QuestToast`) are on from the start: one at the top when a quest starts or finishes, held until Pip is
+  free. `QuestToast.steps = true` adds one per step; N turns them off and on.
 - **Tests** point `QuestLog.file` at `tests/quests_sample.txt` and call `QuestLog.reread()`.
 
 ## Clone a quest in the 3D districts (worked example: the Treaty of Wetfoot, THE-173)
@@ -54,7 +55,7 @@ the template for the bunting (THE-200), the band parts (THE-201) and any "find N
    Talk plays its found line the first time and its `again` line after, and `count:` adds 1 to the int flag only the
    first time, so a second talk can't count twice.
 2. **`on_set:` effects** run the first time a talk sets that flag (`Story3D.apply_on_set`): `count:<counter>`,
-   `item:<id>[:n]` (the item needs an entry in `lines/menu.cfg`), `take:<id>[:n]`, `pebbles:<n>`. Join several with `|`.
+   `item:<id>[:n]` (the item needs an entry in `lines/menu.cfg`), `take:<id>[:n]`, `pebbles:<n>` (`pebbles:-20` spends them; the check `pebbles:20` says he can). Join several with `|`.
 3. **The quest step** checks the counter: `step find | flag:tadpoles_found:3 | ...` (the log shows 1 of 3).
 4. **The giver** has `case:` lines, latest state first: after (`flag:<returned>`), reward (`asked + counter:3`, sets the
    `returned` flag), waiting (`asked`), then `talk`. The reward is an `on_set:` on the giver for the `returned` flag, so it

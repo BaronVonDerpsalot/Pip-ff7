@@ -87,6 +87,19 @@ static func using_pad() -> bool:
 	return on_pad if _known else not Input.get_connected_joypads().is_empty()
 
 
+## `text` with every {action} ({run_toggle}, {fart}) as the key or button for whatever is being played on.
+static func fill(text: String) -> String:
+	if not text.contains("{"):
+		return text
+	var out := text
+	for m in RegEx.create_from_string("\\{(\\w+)\\}").search_all(text):
+		var action := StringName(m.get_string(1))
+		GameSettings.ensure()
+		if InputMap.has_action(action):
+			out = out.replace(m.get_string(), GameSettings.binding_name(action, using_pad()).get_slice(" / ", 0))
+	return out
+
+
 func _init() -> void:
 	add_theme_constant_override("separation", 14)
 	alignment = BoxContainer.ALIGNMENT_END

@@ -17,7 +17,7 @@ const TOWEL := [
 	["mistle", "lm_cloth_flannel_mistle", "flannel_given"],
 	["mistle", "lm_mistle_dry_again", ""],
 	["cloth_seller", "lm_cloth_flannel_done", "flannel_told"],
-	["cloth_seller", "lm_cloth_again", ""],
+	["cloth_seller", "lm_cloth_sash_ask", "sash_offered"],
 ]
 ## Conversation -> the lines (from 0) to photograph.
 const SHOTS := {

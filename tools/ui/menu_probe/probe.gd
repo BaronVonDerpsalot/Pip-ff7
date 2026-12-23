@@ -145,6 +145,8 @@ func _run() -> void:
 	await _key(KEY_S, false)
 	_check(pause._sel == GameMenu.COMMANDS.size() - 1, "a held S runs to the last command and stops")
 	_check(tree.current_scene.pip.global_position == pip_at, "and Pip stands still behind it")
+	await _tap(KEY_UP)
+	await _wait(0.2)
 	await _tap(KEY_ENTER)
 	await _wait(0.3)
 	_check(OptionsMenu.is_open() and pause.is_open, "Enter on Options opens it over the pause menu")
@@ -156,7 +158,7 @@ func _run() -> void:
 	for id in ["old_boot", "fish_bones", "soggy_ticket", "bent_spoon", "odd_glove", "mouldy_crust", "cracked_teacup",
 			"tangled_string", "bottle_cap", "chewed_pencil", "teeterlows_spoon", "counted_scoop"]:
 		GameState.add_item(id, 1)
-	for name_: String in ["Items", "Farts", "Status", "Save"]:
+	for name_: String in ["Items", "Farts", "Status", "Save", "Title screen"]:
 		pause._sel = GameMenu.COMMANDS.find(name_)
 		await _pad(JOY_BUTTON_A)
 		await _wait(0.3)
@@ -169,9 +171,7 @@ func _run() -> void:
 			_on_tv("the last item", pause._rows[pause._sel].get_global_rect())
 			await _shot("page_items_end")
 		if name_ == "Farts":
-			await _tap(KEY_DOWN)
-			await _pad(JOY_BUTTON_A)
-			_check(pause.is_open and pause._info.text in ["Only in a fight.", "Pip hasn't learnt that one yet."], "a fart that can't be used says why: %s" % pause._info.text)
+			_check(pause._rows.size() == Inventory.fart_ids().size() and not Inventory.fights(), "only the farts that work here are listed")
 		await _pad(JOY_BUTTON_B)
 		await _wait(0.2)
 		_check(pause.page == GameMenu.Page.PARTY, "B comes back from %s" % name_)
