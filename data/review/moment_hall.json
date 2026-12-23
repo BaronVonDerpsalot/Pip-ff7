@@ -1,0 +1,22 @@
+{
+	"title": "Committee Hall's moment: carried, unanimously",
+	"look": [
+		"Walk north into Hall Square.",
+		"Does it make you a bit sad to leave the village? Cancel or Menu skips it. Does skipping feel clean?"
+	],
+	"pr": 606,
+	"card": "THE-211",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_road",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			-186
+		]
+	}
+}

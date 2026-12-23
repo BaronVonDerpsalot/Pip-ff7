@@ -350,9 +350,10 @@ func _input(event: InputEvent) -> void:
 	if _skip:
 		return
 	_skip = true
-	if _said != null and is_instance_valid(_said):
-		_said.finished.emit()
-		_said.queue_free()
+	var box := _said   # whoever waits for it lets go of it as it finishes
+	if box != null and is_instance_valid(box):
+		box.finished.emit()
+		box.queue_free()
 
 
 ## `cue <words>`: waits for the line with those words in it, in the conversation `say ... &` left running. Goes straight on

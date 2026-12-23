@@ -108,12 +108,12 @@ bars on 0
 aside 4
 place Pip 3.4,9.4 40
 hold ice_cream_tub
-crowd 15 8.6,4.6 200 3.2 6.4 arc=230
+crowd 17 7.4,4.9 138 3.9 6.6 arc=230
 face crowd market_stallholders 0
-shot Pip 3.6 28 4 0 up=0.8 fov=42
+shot Pip 3.3 128 6 0 up=0.8 fov=42
 fade in 0.6 &
 move Pip 7.4,4.9 3.4 &
-shot 7.4,4.9 3.4 30 5 3.4 up=0.8 fov=42 &
+shot 7.4,4.9 3.1 146 5 3.4 up=0.8 fov=42 ease=none &
 wait 0.6
 sound tick -6
 wait 0.5
@@ -126,11 +126,11 @@ wait 1.1
 (Somewhere a paw is ticking off scoops on a slate. It gets to the end. It starts again, in case there are more.)
 face crowd Pip 0.45 &
 sound tick -4
-shot Pip 5.4 212 24 0 up=0.7 fov=52
-shot Pip 4.6 205 20 4 up=0.7 fov=52 &
+shot Pip 3.6 326 17 0 up=0.9 fov=56
+shot Pip 2.9 318 14 5 up=0.95 fov=56 &
 wait 0.7
 (The ticking stops. The whole market has turned round. Not to look at Pip. To look at what he's carrying.)
-shot Pip 2.6 20 4 0 up=0.8 fov=40
+shot Pip 2.4 140 5 0 up=0.7 fov=42
 Pip [surprised]: ...Hoi?
 crowd off
 shot market_stallholders 3.4 236 3 0 up=1.0 fov=40
