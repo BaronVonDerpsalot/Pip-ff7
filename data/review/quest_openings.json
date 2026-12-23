@@ -1,0 +1,18 @@
+{
+	"title": "Quest givers get a proper entrance",
+	"look": [
+		"Talk to Bulratha about her tadpoles. It plays as a scene the first time, and Esc or B skips it.",
+		"Then Mr Teeterlow and Chairsquirrel Nutley in the Committee Hall. Fennick, Pellicott and Mistle get theirs when their chapters come round.",
+		"Judge the camera and the pace, and Fennick's nightfall and Pellicott's murk if you get that far."
+	],
+	"pr": 537,
+	"card": "THE-292",
+	"added": "2026-12-23",
+	"order": 78,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {"lm_welcomed": true, "firefly_joined": true},
+		"quest": ["lost_tadpoles", "teeterlow_bunting", "treaty"],
+		"at": [286.4, 261.5]
+	}
+}

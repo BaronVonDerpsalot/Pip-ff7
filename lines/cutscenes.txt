@@ -51,6 +51,11 @@
 #   dance on <point> / dance off   everyone near dances in time
 #   stomp <id> 4 [push=2.5]  they jump and land on 4 beats; the murk jolts back
 #   murk 0.8 17 5 / murk gone 3    how high it stands (0 to 1), how near its front is (metres), over 5 s
+#   say <name> <file> &      start a talk and go straight on, so the steps after it can be shots cut to its lines:
+#   cue They are not lost    wait for the line with those words (straight on if it has gone by); cue end waits for the last
+#   face <npc id> <point> 0.5   somebody else turns; act <id> wave   they play a shared clip once
+#   aside 3                  passers-by within 3 m of Pip, or in the way of a shot, are left out of the picture
+#   light back 1             the light the scene found; a point can be metres from somebody: mistle+1.5,-2
 #   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
 #   dream <x,z> / dream off  the bluebell glade there, with the woman in it, and Firefly out of the way (her voice plays on the "A voice" lines)
 #   item pressed_bluebell    put a thing in Pip's bundle, unless he has one already
@@ -526,3 +531,229 @@ Pip [happy]: Hoiiiii. I can see the end of it.
 Firefly: That's not the end of it. But it's a good way down.
 bars off 0.8 &
 camera follow 1.8
+
+# --- Quest givers' openings (THE-292). A named character handing Pip a real quest gets a directed scene the first time
+# (`scene:` in lines/story_3d.txt). The words stay in lines/wickwater.txt; a `cue` here is a few of them, so a line that is
+# rewritten needs its cue looked at (tests/test_cutscene.gd says which).
+
+== ask_bulratha
+# Furious at the reeds, then at Pip. The camera only comes in close and quiet when she talks about them humming.
+bars on 0.6 &
+place Pip her_moistness_bulratha+-0.5,-1.9
+aside 3
+face Pip her_moistness_bulratha
+face her_moistness_bulratha her_moistness_bulratha+4,-1 0
+shot her_moistness_bulratha 6.5 150 9 up=0.7
+shot her_moistness_bulratha 4.6 135 6 9 up=0.8 &
+say wk_bulratha_hello res://lines/wickwater.txt &
+cue You. Small person
+face her_moistness_bulratha Pip 0.35 &
+shot her_moistness_bulratha 2.7 155 -4 up=0.95
+cue Have you lost them
+shot Pip 2.6 50 14 up=0.45
+cue They are not lost
+shot her_moistness_bulratha 3.0 150 -6 up=0.9
+shot her_moistness_bulratha 2.2 160 -8 7 up=1 &
+stomp her_moistness_bulratha 1 push=0 &
+cue Three heirs
+shot her_moistness_bulratha 11 170 32 up=0.5
+shot her_moistness_bulratha 14 150 36 9 up=0.5 &
+cue They went off to hide
+face her_moistness_bulratha her_moistness_bulratha+4,-1 0.8 &
+shot her_moistness_bulratha+0,-10 13 20 20 up=0.6
+shot her_moistness_bulratha+12,-16 13 340 16 10 up=0.6 &
+cue And listen
+face her_moistness_bulratha Pip 0
+spot her_moistness_bulratha+0.4,-1.2 1.2 1.5
+shot her_moistness_bulratha 2.6 165 2 up=0.95
+shot her_moistness_bulratha 1.9 172 2 8 up=1.05 &
+cue end
+bars off 0.8 &
+
+== ask_teeterlow
+# He won't look up, so the camera does it for him.
+bars on 0.6 &
+place Pip mr_teeterlow+-1.3,-1.3
+aside 3
+face Pip mr_teeterlow
+face mr_teeterlow Pip 0
+shot mr_teeterlow 3.2 250 2 up=0.4
+shot mr_teeterlow 4.2 245 -6 6 up=1.7 &
+say wk_teeterlow_hello res://lines/wickwater.txt &
+cue Oh! Hello
+shot mr_teeterlow 3.4 255 -8 up=1.6
+cue Why not
+shot Pip 3.2 115 36 up=0.3
+cue Please don't say
+shot mr_teeterlow 2.4 250 -4 up=1.8
+cue It was my bunting
+shot mr_teeterlow 7 200 -8 up=2.6
+shot mr_teeterlow 7 215 -14 8 up=4.4 &
+cue Some of it's in the reeds
+shot mr_teeterlow+15,-4 9 255 -6 up=1.4
+shot mr_teeterlow+15,-4 9 255 -18 9 up=4.6 &
+cue But you're so tall
+shot mr_teeterlow 5.2 290 4 up=1.0
+cue That's what makes it worse
+shot mr_teeterlow 2.3 245 -6 up=1.85
+cue I collect things
+shot mr_teeterlow 4 215 3 up=1.3
+shot mr_teeterlow 3.2 235 0 9 up=1.5 &
+cue Never once looked
+shot mr_teeterlow 5 230 50 up=1
+shot mr_teeterlow 12 215 62 7 up=1 &
+cue end
+bars off 0.8 &
+
+== ask_fennick
+# Conducting nobody. The night comes down for his symphony, and goes away again when he remembers the overture.
+bars on 0.6 &
+place Pip fennick_glissade+1.4,-0.7
+aside 3
+face Pip fennick_glissade
+face fennick_glissade fennick_glissade+4,-3 0
+shot fennick_glissade 6.5 275 12 up=0.7
+shot fennick_glissade 4 285 8 8 up=0.7 &
+say wk_fennick_hello res://lines/wickwater.txt &
+cue And... no
+shot fennick_glissade 2.6 80 2 up=0.5
+cue Are you the band
+face fennick_glissade Pip 0.4 &
+shot Pip 2.6 335 12 up=0.45
+cue I am the bandleader
+shot fennick_glissade 2.4 75 0 up=0.5
+cue Fennick Glissade. You
+shot fennick_glissade 2.9 60 -8 up=0.55
+shot fennick_glissade 2.0 70 -10 6 up=0.6 &
+cue No!
+shot Pip 2.3 340 10 up=0.5
+cue Eleven hours
+light night 2.5 &
+spot fennick_glissade+0.8,0.6 2.4 2
+shot fennick_glissade 3.6 80 4 up=0.6
+shot fennick_glissade 2.1 95 -4 10 up=0.6 &
+cue We've never got past
+spot fennick_glissade+0.8,0.6 0 0.4
+light back 0.8 &
+shot fennick_glissade 4.6 245 14 up=0.6
+cue The pipes need a reed
+shot fennick_glissade 3 95 4 up=0.55
+shot fennick_glissade 6 80 10 8 up=0.55 &
+cue I'll find them
+shot Pip 2.6 335 10 up=0.45
+cue Did you
+shot fennick_glissade 2.2 80 0 up=0.55
+cue The one that goes
+shot Pip 2.0 335 6 up=0.5
+cue That's mine
+shot fennick_glissade 2.2 80 0 up=0.55
+shot fennick_glissade 1.5 85 0 5 up=0.65 &
+cue Small world
+shot fennick_glissade 4.5 20 10 up=0.5
+cue end
+bars off 0.8 &
+
+== ask_pellicott
+# A business transaction, until somebody mentions the Organ.
+bars on 0.6 &
+place Pip hazel_pellicott+-1.3,-1.0
+aside 3
+face Pip hazel_pellicott
+face hazel_pellicott hazel_pellicott+-3.2,3.8 0
+shot hazel_pellicott+-3.2,3.8 3.4 300 14 up=0.4
+shot hazel_pellicott 4.6 290 9 7 up=0.5 &
+say wk_pellicott_tiptoe res://lines/wickwater.txt &
+cue These pots go
+face hazel_pellicott Pip 0.4 &
+shot hazel_pellicott 2.6 270 2 up=0.45
+cue I'm free
+shot Pip 2.5 10 12 up=0.45
+cue Then you're hired
+light murk 1.2 &
+shot hazel_pellicott 2.4 262 -6 up=0.5
+shot hazel_pellicott 1.4 255 -6 5 up=0.65 &
+cue Nobody say hello
+shot Pip 1.9 15 4 up=0.6
+cue See the steward
+light back 0.8 &
+shot hazel_pellicott 4 200 16 up=0.6
+shot hazel_pellicott+6,14 20 195 22 10 up=0.6 &
+cue end
+bars off 0.8 &
+
+== ask_nutley
+# Shot from below, as he would wish. Then from where everybody else is standing.
+bars on 0.6 &
+place Pip bramwell_nutley+1.4,-0.8
+aside 3
+face Pip bramwell_nutley
+face bramwell_nutley bramwell_nutley+-2,-4 0
+shot bramwell_nutley 2.2 215 -10 up=0.6
+shot bramwell_nutley 2.6 200 -10 7 up=0.6 &
+say wk_nutley_treaty res://lines/wickwater.txt &
+cue and so, on this
+shot bramwell_nutley 7.5 200 24 up=0.4
+cue An audience
+face bramwell_nutley Pip 0.4 &
+shot bramwell_nutley 2.6 160 2 up=0.45
+cue What are you practising
+shot Pip 2.6 345 12 up=0.45
+cue The Chair's Opening
+shot bramwell_nutley 2.6 165 -8 up=0.5
+shot bramwell_nutley 1.8 160 -10 9 up=0.6 &
+cue The trouble is
+shot bramwell_nutley 4.4 195 8 up=0.5
+cue Both are wrong
+shot bramwell_nutley 2 155 0 up=0.55
+cue There was a banner
+shot bramwell_nutley 6 170 -12 up=2.4
+shot bramwell_nutley 6 190 -18 6 up=3.4 &
+cue So what you need
+shot Pip 2.5 345 10 up=0.45
+cue What I need is a majority
+shot bramwell_nutley 2.4 160 0 up=0.5
+cue Ask the Treasurer
+shot ondine_twitch 3 200 6 up=0.5
+shot ondine_twitch 2.2 185 4 8 up=0.55 &
+cue Then read the Treaty Stone
+shot bramwell_nutley 2.4 160 0 up=0.5
+shot bramwell_nutley 1.8 155 -2 6 up=0.6 &
+cue I'm brilliant at
+shot Pip 2.4 345 8 up=0.5
+cue end
+bars off 0.8 &
+
+== ask_mistle
+# Her light won't hold still, and neither will the visitors.
+bars on 0.6 &
+place Pip mistle+0.9,-1.2
+aside 3
+face Pip mistle
+face mistle Pip 0
+cast swirl_a frog:croaksworth mistle+5.5,-4.5 235 swirl=1 act=idle_2
+cast swirl_b squirrel:twitch mistle+6.6,-3.6 250 swirl=1 act=idle_2
+glow mistle 0.9 0 1.4
+shot mistle 3.2 190 8 up=0.35
+shot mistle 1.9 185 4 7 up=0.35 &
+say wk_mistle_visitors res://lines/wickwater.txt &
+glow mistle 0.05 0.25 1.0
+wait 0.3
+glow mistle 1 0.2 1.6
+wait 0.4
+glow mistle 0.05 0.25 1.0
+cue The visitors. Their eyes
+shot swirl_a 2.6 235 4 up=0.6
+shot swirl_a 1.7 240 2 9 up=0.8 &
+cue I know a cure
+glow mistle 0.6 0.4 1.4 &
+shot Pip 2.5 0 10 up=0.45
+cue Gently
+shot Pip 2.9 25 12 up=0.6
+cue And there's a drummer
+shot mistle 2 190 4 up=0.35
+cue Look for the mist
+shot mistle 4.4 170 12 up=0.4
+shot mistle 7 160 16 9 up=0.5 &
+cue end
+uncast swirl_a swirl_b
+bars off 0.8 &
