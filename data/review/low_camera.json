@@ -4,11 +4,12 @@
 		"The camera starts lower, so there is sky, rooftops and the road ahead instead of mostly paving. Better?",
 		"Does it stay as smooth as it was in the Market Square? More of the town is in the picture now.",
 		"The right stick still tilts it wherever you like.",
+		"Walk through deep grass and flowers: the plants in front of Pip thin out so you never lose him. Does it look natural?",
 		"Back the camera into a house: lamp posts and treetops thin out instead of filling the picture, and the words over heads shrink. Anything still getting in the way?"
 	],
 	"card": "THE-242",
 	"added": "2026-12-22",
-	"rev": 2,
+	"rev": 3,
 	"order": 44,
 	"jump": {
 		"chapter": "wk_arrive",
