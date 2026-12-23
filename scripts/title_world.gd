@@ -46,6 +46,7 @@ var _screen: Screen          # the painted screen the marsh's land is read from;
 var _pip: Node3D
 var _anim: AnimationPlayer
 var _pose: PipRestPose
+var _face: PipFace
 var _cam: Camera3D
 var _firefly: Firefly3D
 var _zs: Array[Label3D] = []
@@ -269,22 +270,17 @@ func _aim() -> void:
 
 func _dress_pip() -> void:
 	_anim = _pip.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-	# His own copy of the idle loop, with the blink taken out of it: the game's Pips share the original.
-	var shut := PipLive3D.shut_lids(_anim, PipLive3D.SHUT_UPPER_MORE)
-	var blink := PipLive3D.shut_lids(_anim, 1.0)
-	var idle := _anim.get_animation("pip_idle").duplicate(true) as Animation
-	idle.loop_mode = Animation.LOOP_LINEAR
-	PipLive3D.hold_lids_open(idle)
-	var own := AnimationLibrary.new()
-	own.add_animation("idle", idle)
-	_anim.add_animation_library("title", own)
-	_anim.play("title/idle")
+	PipLoops.learn(_anim)
+	_anim.play("pip_idle")
 	var skeleton := _pip.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	_pose = PipRestPose.new()
-	_pose.shut_lids = shut
-	_pose.blink_lids = blink
+	_pose.shut_lids = PipLive3D.shut_lids(PipLive3D.SHUT_UPPER_MORE)
+	_pose.blink_lids = PipLive3D.shut_lids(1.0)
 	_pose.life = 1.0
 	skeleton.add_child(_pose)
+	_face = PipFace.new()   # his eyes wander; the lids are _pose's
+	_face.own_blink = false
+	skeleton.add_child(_face)
 	_head = BoneAttachment3D.new()
 	_head.bone_name = "head"
 	skeleton.add_child(_head)
@@ -389,6 +385,7 @@ func _clear_the_view() -> void:
 
 
 func _breathe(delta: float) -> void:
+	_face.strength = 1.0 - _pose.doze
 	_pose.breath_cycle = fmod(_pose.breath_cycle + delta / PipLive3D.BREATH_SECONDS, 1.0)
 	if _pose.doze < 1.0:
 		_snore_t = 0.0

@@ -95,8 +95,8 @@ func _do(sk: Skeleton3D) -> void:
 			_turn(sk, "spine", Vector3.UP, 9.0 * way * on)
 			_turn(sk, "head", Vector3.RIGHT, -4.0 * on)
 		&"wave":
-			_turn(sk, "upper_arm.R", Vector3.BACK, -ARM_UP * on)
-			_turn(sk, "forearm.R", Vector3.BACK, on * (-12.0 + 32.0 * sin(gone * 13.0)))
+			_turn(sk, "upper_arm.R", Vector3.BACK, -(ARM_UP + 14.0) * on)
+			_turn(sk, "forearm.R", Vector3.BACK, on * (-42.0 + 30.0 * sin(gone * 13.0)))
 			_turn(sk, "head", Vector3.BACK, -11.0 * on)
 		&"scratch":   # his tummy
 			_turn(sk, "upper_arm.R", Vector3.RIGHT, -32.0 * on)

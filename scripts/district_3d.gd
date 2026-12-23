@@ -1324,6 +1324,7 @@ func _build_people_pip_only() -> void:
 	_pip_anim = _pip.get_node("AnimationPlayer") as AnimationPlayer
 	for clip in _pip_anim.get_animation_list():
 		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	PipFace.wake(_pip)
 	_pip_anim.play("pip_idle")
 	_pip.scale = Vector3.ONE * PIP_SCALE
 	_blob(Vector3.ZERO, 0.6)
@@ -3780,11 +3781,12 @@ func _ground_kind() -> String:
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
+	var speed := 0.0
 	if moving:
 		if _run and creeping:
 			_run_refused()
 		var pace := WALK_SPEED * OrganHush.PACE if creeping else (RUN_SPEED if _run else WALK_SPEED)
-		var speed := pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
+		speed = pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
@@ -3802,12 +3804,16 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
 	if _barrow_tick(delta, moving):
 		return
-	var gait := "pip_creep" if creeping and _pip_anim != null and _pip_anim.has_animation("pip_creep") else "pip_walk"
-	if moving != _pip_moving or (moving and gait != _gait):
+	speed /= _pip.scale.x
+	var gait: Array = ["pip_creep", PipLoops.pace("pip_creep", speed)] if creeping else PipLoops.gait(speed, _run)
+	if moving != _pip_moving or (moving and gait[0] != _gait):
 		_pip_moving = moving
-		_gait = gait
+		_gait = gait[0]
 		if _pip_anim != null:
-			_pip_anim.play(gait if moving else "pip_idle")
+			_pip_anim.play(_gait if moving else "pip_idle")
+			_pip_anim.speed_scale = 1.0
+	if moving and _pip_anim != null:
+		_pip_anim.speed_scale = gait[1]
 
 
 ## A place that wants him on tiptoe sets this (the Organ's courtyard, OrganHush): no running, and the creeping walk.
@@ -3831,6 +3837,7 @@ func _physics_process(delta: float) -> void:
 	if _interior_open or _int_busy:
 		dir = Vector2.ZERO
 	elif _story != null and _story.busy:
+		PipFace.keep_still()
 		dir = _story.drive  # a cutscene walks Pip; a conversation holds him still
 	elif _fart_t > 0.0 or _greeting:
 		dir = Vector2.ZERO  # a fart holds him still
@@ -4194,7 +4201,9 @@ func let_fart() -> void:
 	farts_let += 1
 	if _pip_anim != null and _pip_anim.has_animation("pip_fart"):
 		_pip_anim.get_animation("pip_fart").loop_mode = Animation.LOOP_NONE
+		_pip_anim.speed_scale = 1.0
 		_pip_anim.play("pip_fart")
+		_pip_moving = false   # or stopping for it would put him straight back to standing, and he'd never squat
 	await get_tree().create_timer(FART_RELEASE).timeout
 	if _pip == null:
 		return
@@ -4692,15 +4701,18 @@ func hold_camera(held: bool) -> Camera3D:
 func walk_pip_to(to: Vector3, dir: Vector3, seconds: float) -> void:
 	var face := atan2(dir.x, dir.z)
 	var step := Vector2(to.x - _pip.position.x, to.z - _pip.position.z)
-	_pip_anim.play("pip_walk")
+	var pace := step.length() / maxf(seconds, 0.01)
+	var gait := PipLoops.gait(pace / _pip.scale.x, pace > 4.5)
+	_pip_anim.play(gait[0])
+	_pip_anim.speed_scale = gait[1]
 	if step.length() > 0.3:
 		_pip.rotation.y = atan2(step.x, step.y)
-	if step.length() / seconds > 3.0:
-		_pip_anim.play("pip_run")
 	var tw := create_tween()
 	tw.tween_property(_pip, "position:x", to.x, seconds)
 	tw.parallel().tween_property(_pip, "position:z", to.z, seconds)
-	tw.tween_callback(func() -> void: _pip_anim.play("pip_idle"))
+	tw.tween_callback(func() -> void:
+		_pip_anim.play("pip_idle")
+		_pip_anim.speed_scale = 1.0)
 	tw.tween_property(_pip, "rotation:y", _pip.rotation.y + angle_difference(_pip.rotation.y, face), 0.25)
 
 

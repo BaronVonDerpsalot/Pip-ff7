@@ -12,6 +12,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
+| change how Pip walks, runs or looks (moods, blinks, his talking picture), or put him in a new scene | `pip-loops.md`; new clips or props from his rig: `pip-blender.md` |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
 | change the piano scene after the finale, its song or its notes | `night-piano.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |

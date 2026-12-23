@@ -1,0 +1,24 @@
+{
+	"title": "Pip's new walk, run and face",
+	"look": [
+		"Walk, then run, across the square. Does he stride now, or is it too bouncy?",
+		"Stand still for ten seconds. He should breathe, blink, look about and fidget.",
+		"Fart, and look at his face just after.",
+		"Talk to someone and wait for one of Pip's own lines. His picture blinks, talks and changes mood."
+	],
+	"pr": 542,
+	"card": "THE-297",
+	"added": "2026-12-23",
+	"order": 3,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			80
+		]
+	}
+}

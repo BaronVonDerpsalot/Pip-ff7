@@ -46,6 +46,7 @@ var _obstacles := {}      # Vector2i cell -> Array of Vector3(x, radius, z)
 var _keep_clear: Array[Vector3] = []   # x, z, radius around hubs and rings: no props
 var _busy := false
 var _yaw := 0.0
+var _model_scale := 1.0   # his model's size, for how long his strides are
 var _running := false
 var _x_min := -34.0
 var _x_max := 0.0
@@ -440,6 +441,8 @@ func _build_pip() -> void:
 				mat.next_pass = hull
 			mi.set_surface_override_material(i, mat)
 	model.scale = Vector3.ONE * (pip_height / maxf(top, 0.01))
+	_model_scale = model.scale.x
+	PipFace.wake(model)
 	hull.set_shader_parameter("thickness", 0.022)
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	for clip: StringName in _anim.get_animation_list():
@@ -498,7 +501,8 @@ func _walk(delta: float) -> void:
 	_pip.position = _on_ground(p.x, p.y)
 	_yaw = rotate_toward(_yaw, atan2(input.x, input.y), 14.0 * delta)
 	_pip.rotation.y = _yaw
-	_play("pip_walk", speed / walk_speed)
+	var gait := PipLoops.gait(speed / _model_scale, _running)
+	_play(gait[0], gait[1])
 
 
 func _near(id: String) -> bool:

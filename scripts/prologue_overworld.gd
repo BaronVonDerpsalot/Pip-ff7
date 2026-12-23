@@ -67,6 +67,7 @@ var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 var _busy := false
 var _yaw := 0.0
+var _model_scale := 1.0   # his model's size, for how long his strides are
 var _running := false
 var _firefly: Node3D
 var _firefly_t := 0.0
@@ -799,6 +800,8 @@ func _build_pip() -> void:
 				mat.next_pass = hull
 			mi.set_surface_override_material(i, mat)
 	model.scale = Vector3.ONE * (pip_height / maxf(top, 0.01))
+	_model_scale = model.scale.x
+	PipFace.wake(model)
 	hull.set_shader_parameter("thickness", 0.022)
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	for clip: StringName in _anim.get_animation_list():
@@ -849,7 +852,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not (_busy or ScreenChanger.busy or DialogueBox.is_open(get_tree())):
 		_walk(delta)
-		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation == "pip_walk")
+		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation != "pip_idle")
 		if at_gate():
 			_enter_wickwater()
 	else:
@@ -896,7 +899,8 @@ func _walk(delta: float) -> void:
 	step(input, speed, delta)
 	_yaw = rotate_toward(_yaw, atan2(input.x, input.y), 14.0 * delta)
 	_pip.rotation.y = _yaw
-	_play("pip_walk", speed / walk_speed)
+	var gait := PipLoops.gait(speed / _model_scale, _running)
+	_play(gait[0], gait[1])
 
 
 ## The first time Pip stands here: Firefly's line about the lights ahead (a draft of the final wording).

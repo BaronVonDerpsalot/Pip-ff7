@@ -25,13 +25,20 @@ signal chose(index: int, conversation: String)
 const LINES_FILE := "res://lines/slice.txt"
 const PORTRAITS := "res://assets/portraits/%s.png"
 const PORTRAIT_SIZE := 200.0
+## How long a speaker's mouth moves on a line: at least this many seconds, and this much a letter (about as long as the babble).
+const TALK_LEAST := 0.6
+const TALK_A_LETTER := 0.045
 
+
+## The line on show in any box: {"speaker", "expression", "talking"}, or empty when no box is open. PipFace reads it.
+static var on_show := {}
 
 var _lines: Array[Dictionary] = []
 var _file := LINES_FILE
 var _at := 0
 var _at_top := false
 var _shown := 0.0  # letters typed so far on this line
+var _talk_left := 0.0  # seconds the speaker's mouth goes on moving
 var _choice := 0
 var _choices: Array[Dictionary] = []
 var _window: UIWindow
@@ -44,6 +51,7 @@ var _choice_list: VBoxContainer
 var _choice_labels: Array[Label] = []
 var _hand: UICursor
 var _more: UICursor
+var _pip: PipPortrait  # his living portrait, in a talk he has a line in
 var _babble: Babble  # the speaker's gibberish voice, if they have one (Babble)
 
 
@@ -169,6 +177,11 @@ func _ready() -> void:
 	_show()
 
 
+func _exit_tree() -> void:
+	if on_show.get("box", 0) == get_instance_id():
+		on_show = {}
+
+
 func _build() -> void:
 	_window = UIWindow.new()
 	_window.anchor_left = 0.1
@@ -256,6 +269,9 @@ static func portrait_for(speaker: String, expression := "") -> Texture2D:
 
 
 func _process(delta: float) -> void:
+	_talk_left -= delta
+	if on_show.get("box", 0) == get_instance_id():
+		on_show["talking"] = _talk_left > 0.0
 	if _revealing():
 		_shown += delta * GameSettings.chars_per_second() if GameSettings.chars_per_second() > 0.0 else 1.0e6
 		_text.visible_characters = int(_shown)
@@ -326,6 +342,13 @@ func _show() -> void:
 	_name.visible = line.speaker != ""
 	_portrait.visible = line.speaker != ""
 	var picture := portrait_for(line.speaker, line.get("expression", ""))
+	if _pip == null and line.speaker == "Pip":
+		_pip = PipPortrait.new()
+		add_child(_pip)
+	if _pip != null:
+		_pip.show_him(line.speaker == "Pip")
+		if line.speaker == "Pip":
+			picture = _pip.texture()
 	_portrait_image.texture = picture
 	_portrait_initial.text = line.speaker.left(1) if picture == null else ""
 	_text.text = Babble.shown(line.text)
@@ -342,6 +365,8 @@ func _show() -> void:
 		_babble.say(line.speaker, line.text, line.get("mood", ""))
 	else:
 		_babble.stop()
+	_talk_left = maxf(TALK_LEAST, line.text.length() * TALK_A_LETTER)
+	on_show = {"speaker": line.speaker, "expression": line.get("expression", ""), "talking": true, "box": get_instance_id()}
 	line_shown.emit(_at)
 	if not _revealing():
 		_line_done()

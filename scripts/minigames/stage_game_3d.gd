@@ -50,6 +50,7 @@ var pip_lean := 0.0
 var pip_tall := 1.0
 var _pip_turn := PI         # what he shows: eases to pip_yaw
 var _pip_anim: AnimationPlayer
+var _pip_face: PipFace
 var _pip_size := Vector3.ONE
 var _pip_clip := ""
 ## False until he has walked to his place (MinigamePlace); the game leaves him alone till then.
@@ -138,6 +139,8 @@ func exit() -> Dictionary:
 		pip.rotation.z = 0.0
 		_pip_anim.speed_scale = 1.0
 		_pip_anim.play("pip_idle")
+		if _pip_face != null:
+			_pip_face.fidgets = true
 	return {}
 
 
@@ -227,11 +230,14 @@ func _setup_pip() -> void:
 		_shadow(pip, 0.45 / PIP_SCALE)
 	_pip_size = pip.scale
 	_pip_anim = pip.get_node("AnimationPlayer") as AnimationPlayer
+	_pip_face = PipFace.of(pip) if place_pip != null else PipFace.wake(pip)
+	if _pip_face != null:
+		_pip_face.fidgets = false
 
 
-## Which clip he plays (pip_idle, pip_run, pip_walk, pip_creep, pip_fart). A fart plays once, from its start each time.
+## Which clip he plays, and how fast against its own pace (pip_idle, pip_run, pip_walk, pip_creep, pip_fart). A fart plays once, from its start each time.
 func pip_play(clip: String, speed := 1.0) -> void:
-	_pip_anim.speed_scale = speed
+	_pip_anim.speed_scale = speed * PipLoops.beat(clip)
 	if clip == _pip_clip and (clip != "pip_fart" or _pip_anim.is_playing()):
 		return
 	_pip_clip = clip

@@ -104,9 +104,9 @@ func show_shape(at: Vector2, yaw: float, secs: float) -> void:
 	_shape.rotation_degrees.y = yaw
 	add_child(_shape)
 	var anim := _shape._anim
-	if anim != null and anim.has_animation("pip_walk"):
-		anim.get_animation("pip_walk").loop_mode = Animation.LOOP_LINEAR
-		anim.play("pip_walk")
+	if anim != null:
+		PipLoops.learn(anim)
+		anim.play("pip_trot")
 	for mi: MeshInstance3D in _shape.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			var m := ShaderMaterial.new()

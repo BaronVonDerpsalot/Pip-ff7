@@ -134,6 +134,7 @@ func _say_hello(n: Dictionary, level: int) -> void:
 	var to: Vector3 = n["pos"] - pip.position
 	pip.rotation.y = atan2(to.x, to.z)
 	PipVoice.hello(self, level)
+	PipFace.say_aloud(0.5 + 0.35 * level, &"happy", true)
 	if _pip_label == null or not is_instance_valid(_pip_label):
 		_pip_label = _make_label()
 	_show_label(_pip_label, pip, _one(PipVoice.WORDS[level]), 1.1 + 0.2 * level, 0.9 + 0.3 * level, 1.45)

@@ -432,7 +432,7 @@ func _move_pip(delta: float) -> void:
 	if _fart_time < (0.2 if running else _pip_anim.get_animation("pip_fart").length):
 		pip_play("pip_fart", 1.3)
 	elif running:
-		pip_play("pip_run", 0.5 if _charging else 1.25)
+		pip_play("pip_run", 0.6 if _charging else 1.1)
 	else:
 		pip_play("pip_idle")
 	pip_tall = 1.0
