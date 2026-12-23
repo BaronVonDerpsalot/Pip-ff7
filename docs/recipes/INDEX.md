@@ -21,6 +21,8 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change Extras, or give Christine a private film or QR code | `extras.md` |
 | make or change the music video, or film any cinematic in the 3D village | `music-video.md` |
 | build a room Pip can walk into, or change one of the five | `rooms.md` |
+| add or change a surprise, a running gag or a set piece in the town | `surprises.md` |
+| change Pip's freestyle rap, its words or its listening program | `rap.md` |
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
@@ -41,6 +43,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
+| shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
 | hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |

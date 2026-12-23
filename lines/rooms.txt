@@ -74,6 +74,20 @@ Frog: What sort of music?
 Pip: Loud.
 (Each direction brings in a different part of the band. {fart} is the drop. Obviously.)
 
+== tent_rap_first
+Frog: Who's that in the jacket?
+Pip: That's me. That's my rapping jacket.
+Frog: You're a rapper?
+Pip: Renowned.
+Pip: Give me three words. Any words. I'll make them into one.
+Frog: Have you written it already?
+Pip: I can't write.
+
+== tent_rap_after
+Frog: ...
+Frog: He's renowned, you know.
+Pip: Renowned.
+
 # --- The moth's nook ---
 
 == moth_hello

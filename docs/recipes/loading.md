@@ -1,0 +1,24 @@
+# Recipe: loading times and build size (THE-306)
+
+## Time the waits
+`godot --headless --max-fps 60 --path . res://tools/perf/load_bench.tscn` prints a `LOAD` line for the way into Wickwater, out to
+two minigames and back. Run it twice: the first start on a machine also works the ground out. It times scripts, disk and texture
+decoding, not the graphics card, so compare runs with each other, never with the user's PC. Close other Godot runs first.
+
+## How Wickwater loads
+- **Models** load on threads (`_preload_models`) and are then held for the whole run (`_held`), as are the ink-line twins of model
+  meshes (`_model_twins`) and the grass kit (`_nature_meshes`). A return visit only builds the streets.
+- **The ground** (`district_terrain.gd`, `tile_meshes`) is about 2 s of sums. It is kept in memory and in `user://ground_tiles.dat`.
+  The key holds the layout and the script's own fingerprint, so a changed map or an update makes it afresh.
+- **Under a cover** (`slice_ms` above `SLICE_MS`: FirstSight, the title) streets and grass get long slices a frame. FirstSight waits
+  for the streets and for the grass within `GRASS_NEAR` metres.
+
+## Gotchas
+- **A frame a model is a wait** (2026-12-23): warming 130 models with an `await process_frame` each cost over 2 s at 60 fps however
+  fast the PC. Await only when the slice is spent.
+- **`surface_get_arrays` fetches the mesh back from the graphics card and stalls it** (2026-12-23): counting triangles did it 480
+  times at every arrival. Use `surface_get_array_index_len`, or `get_mesh_arrays()` on a box or cylinder. Headless hides the cost.
+- **`Shader.new()` in a function that runs per creature compiles a shader per creature** (2026-12-23): the shade under villagers did.
+  Keep one material in a static var.
+- **Threads didn't help the ground** (2026-12-23): a `WorkerThreadPool` group over the tiles took as long as one thread, since they
+  all read the same dictionaries. Keeping the result did.

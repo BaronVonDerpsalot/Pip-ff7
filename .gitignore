@@ -23,3 +23,6 @@ christine_qr.*
 
 # Stamped into each gift build (tools/build/update.py, docs/recipes/updates.md).
 update_base.json
+
+# The rap's Claude key (docs/recipes/rap.md): private, and kept beside the .exe or in ../private, never here.
+claude_key.txt

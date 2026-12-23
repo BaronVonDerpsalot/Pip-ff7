@@ -121,6 +121,9 @@
   "_aliases_how": "Speaker names that borrow a voice above (scripts/babble.gd voice_of).",
   "aliases": {
     "walker": "villager",
+    "dustin": "villager",
+    "voice from the bin": "villager",
+    "voice outside": "villager",
     "steward": "villager",
     "neighbour": "villager",
     "shopper": "villager",
@@ -133,6 +136,7 @@
     "beetle": "fenwick",
     "donkey": "barnaby",
     "snail": "hobb",
+    "express snail": "hobb",
     "moth": "ottoline",
     "hedgehog": "dorrit"
   }

@@ -169,6 +169,8 @@ func say(spec: String) -> void:
 func npc_def(id: String) -> Dictionary:
 	if BinSearch.is_bin(id):
 		return {"name": BinSearch.prompt(id)}
+	if id == ParcelSnail.ID:
+		return {"name": "Express snail"}
 	return _npcs.get(id, {})
 
 
@@ -201,6 +203,12 @@ func talk(id: String) -> void:
 		return
 	if BinSearch.is_bin(id):
 		await _search_bin(id)
+		return
+	if id == ParcelSnail.ID:
+		busy = true
+		_look_pip_at(_where(id))
+		await _host.get("parcel_snail").talk(_box_top)
+		_end()
 		return
 	if not _npcs.has(id):
 		return
@@ -478,6 +486,13 @@ func _search_bin(id: String) -> void:
 	var at := _where(id)
 	if at != Vector3.INF:
 		_look_pip_at(at)
+	if BinDweller.has_scene(id):
+		var visit := BinDweller.new()
+		add_child(visit)
+		await visit.run(_host, _host.call("npc_entry", id), id, _box_top)
+		visit.queue_free()
+		_end()
+		return
 	for conv: String in BinSearch.search(id)["convs"]:
 		var box := DialogueBox.open(get_tree(), conv, _box_top, BinSearch.FILE)
 		if box != null:

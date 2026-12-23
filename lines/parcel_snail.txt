@@ -1,0 +1,98 @@
+# A snail with a same-day parcel, crossing town for the whole game (scripts/parcel_snail.gd, docs/recipes/surprises.md). Same
+# format as lines/slice.txt. Placeholder wording, not canon. parcel_1 .. 4 come in order, one for each new place she finds him;
+# parcel_again_1 .. 3 take turns in between; the murk and the delivery have their own.
+
+== parcel_1
+Express Snail: Coming through! Mind your backs! Urgent delivery!
+(He isn't going anywhere. No. He is. There just isn't much of it.)
+Pip [happy]: Who's it for?
+Express Snail: Confidential.
+Pip [surprised]: Is it a PRESENT?
+Express Snail: It's same-day. Can't stop!
+(He doesn't stop. You'd have to put a stick in the ground to be sure.)
+
+== parcel_2
+Express Snail: You again! Are you following me?
+Pip [worried]: I've been all the way over there and all the way back. I had a sit down.
+Express Snail: Then I'm making good time.
+Pip [happy]: I could carry you!
+Express Snail: Carry me? And what would I put on the form?
+
+== parcel_3
+Express Snail: Don't slow me down! Walk and talk!
+(Pip walks on the spot.)
+Pip [neutral]: Is it heavy?
+Express Snail: It was heavier when I set off. It's been dripping.
+Pip [worried]: Should it drip?
+Express Snail: It says "keep cold" on the bottom. I've been keeping that side down, so it doesn't worry people.
+Express Snail: There's a post-runner on the Green does this on LEGS, you know. Showing off. She'll burn out.
+
+== parcel_4
+Express Snail: Here. Can you read?
+Pip [happy]: A bit!
+Express Snail: Only I've had my eyes on the road. What's it say on the label?
+(Pip reads the label. His lips move.)
+Pip [surprised]: It says PIP!
+Express Snail: Never heard of him.
+Pip [happy]: That's ME!
+Express Snail: They all say that.
+Pip [worried]: Can't you just give it to me n...
+Express Snail: Step away from the parcel.
+Express Snail: "Pip, the far road, Wickwater." If you're him, you'll be there. And if you're there, I'll see you there.
+
+== parcel_again_1
+Express Snail: Can't chat. On the clock.
+
+== parcel_again_2
+Express Snail: If you've time to stand about, you've time to get out of the way.
+(Pip gets out of the way. It takes a while to be sure he needed to.)
+
+== parcel_again_3
+Express Snail: See that leaf? It was in front of me this morning.
+(The leaf is in front of him.)
+Express Snail: It's cheating.
+
+== parcel_murk
+Pip [worried]: It's the MURK! You've got to hide!
+Express Snail: Bit of weather.
+Pip [worried]: It EATS people!
+Express Snail: I've got a house on my back and a parcel on my house. We go in rain, hail and whatever that is.
+(He puts his head down and carries on. He and the murk are going about the same speed. The murk looks away first.)
+
+== parcel_delivery
+Express Snail: PARCEL FOR PIP!
+Pip [surprised]: You got here before ME!
+Express Snail: I ran.
+(Pip signs for it. He has to think about how it's spelled.)
+(There's a letter, and something that used to be in a cone.)
+Pip [happy]: "Welcome to Wickwater! Enjoy your first day!"
+Pip [neutral]: "Two small things. When the Organ hums, don't listen. And if you see any murk..."
+Pip [worried]: "...go home AT ONCE."
+(Pip reads it again, in case it gets any earlier.)
+Pip [worried]: When did they send this?
+Express Snail: First thing. I came straight here.
+Pip [neutral]: And the ice cream?
+Express Snail: You'll want a straw.
+(Pip drinks the ice cream. It has been across the whole of Wickwater under a snail.)
+Pip [happy]: Best one I've ever had.
+Express Snail: How was your delivery today?
+> Five out of five! -> parcel_five
+> It was a tiny bit late -> parcel_late
+
+== parcel_five
+Express Snail: Five.
+(He doesn't say anything for a moment. His eyes go in, and come out again.)
+Express Snail: I'll have that framed.
+Express Snail: Right. Long way home. I'd better get a move on.
+(He turns round. He's going to be a while turning round.)
+
+== parcel_late
+Express Snail: LATE?
+Express Snail: I was overtaken by a LEAF for you!
+Pip [happy]: Five out of five!
+Express Snail: Thank you.
+(He turns round. He's going to be a while turning round.)
+
+== parcel_after
+Express Snail: Can't chat. I'm on my way home.
+(He's facing the other way now. Nearly.)
