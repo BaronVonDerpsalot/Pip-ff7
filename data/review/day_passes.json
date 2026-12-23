@@ -1,0 +1,23 @@
+{
+	"title": "The day passes as you play",
+	"look": [
+		"It is afternoon here. Finish Fennick's quest (his band) and watch the light turn golden over about 20 seconds.",
+		"A new game starts in the morning, and each quest you finish moves the light on: a big step for a main quest, a small one for a side quest.",
+		"Is the change gentle enough, and does the morning look good when you first walk into Wickwater?"
+	],
+	"card": "THE-289",
+	"added": "2026-12-23",
+	"order": 28,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"quest": "tune_the_band",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			242,
+			-10
+		]
+	}
+}
