@@ -56,6 +56,13 @@ func _ready() -> void:
 	add_child(QuestKeys.new())  # J quest log, N quest notes off and on
 
 
+## A packaged game played with no graphics (tools/build/check_build.py) says it got as far as closing. Said as an error, which
+## Godot writes out at once with everything before it: the no-graphics renderer can crash right after, and lose the lot.
+func _exit_tree() -> void:
+	if OS.has_feature("template") and DisplayServer.get_name() == "headless":
+		printerr("CLOSING")
+
+
 ## Select (View) on the pad opens the debug menu too, or brings it back if it was slid out. It looks at the raw event
 ## first because Pip's own handler would otherwise open Options on it (Options is in the debug menu and in Start's menu).
 func _input(event: InputEvent) -> void:
