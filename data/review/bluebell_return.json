@@ -1,0 +1,32 @@
+{
+	"title": "Bluebells: going back to see her, and the quest log",
+	"look": [
+		"Talk to her again. Her voice should come much softer than the first time. Is that quiet enough, or too quiet?",
+		"Open the quest log. It should say the light started by the Barrow Shed and that the bluebells are on the Picnic Bank."
+	],
+	"pr": 0,
+	"card": "THE-278",
+	"added": "2026-12-23",
+	"order": 44,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"bluebell_wisp_1_found": true,
+			"bluebell_wisp_2_found": true,
+			"bluebell_wisp_3_found": true,
+			"bluebell_woman_seen": true
+		},
+		"at": [
+			325.7,
+			-16.4
+		],
+		"see": [
+			{
+				"at": "bluebell_woman",
+				"say": "Go and see her again, then open the quest log."
+			}
+		]
+	}
+}
