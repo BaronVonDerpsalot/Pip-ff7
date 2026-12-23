@@ -14,8 +14,10 @@ how he moves or what a mood looks like, change numbers, not Blender.
 - Something else moves his body (a minigame, a scene)? `face.fidgets = false`, or `PipFace.keep_still()` each frame.
 
 - `scripts/pip_leaf.gd` (`PipLeaf`): Pip never sleeps, he rests his eyes and blows on a leaf (DECISIONS, 2026-12-23). `give` one
-  to a Pip with a `PipRestPose` and a `PipFace`, and set `on`. `PipLive3D` does it for `Rest.SLEEP` (fights, and F2 on a painted
-  marsh screen); `TitleWorld` for the title.
+  to a Pip with a `PipRestPose` and a `PipFace`, and set `on`. `PipLive3D` does it for `Rest.SLEEP` (fights, and the painted
+  marsh and its 3D copy); `TitleWorld` for the title.
+- `scripts/pip_rester.gd` (`PipRester`): left alone he sits (8 s), lies back (16 s) and rests his eyes (22 s). For a Pip in a 3D
+  scene of his own: the marsh arrival and the walk to Wickwater (`PrologueOverworld`). The town's Pip doesn't have it.
 
 ## Look before you play it
 - `tools/pip_loops/sheet.tscn`: a contact sheet of any clip (`old` shows the ones in the .glb), or of his `faces`.

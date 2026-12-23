@@ -34,13 +34,13 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 ## Escalating idles (live 3D Pip only): left alone this long, in seconds, he sits, then lies back, then sinks into
 ## the marsh (not where the screen's ground is hard). Any move, fart or talk gets him straight back up. 0 skips a stage.
 ## Sinking is off (0) by default: the user found it creepy (9 Dec), so he stops at lying down.
-@export var sit_after := 8.0
-@export var lie_after := 16.0
+@export var sit_after := PipRester.SIT_AFTER
+@export var lie_after := PipRester.LIE_AFTER
 @export var sink_after := 0.0
-## Resting his eyes instead (Later: Look and polish, a trial): left alone this long, once he's lying down, his eyes close
-## and he blows on a leaf to keep it in the air (PipLeaf). He says he never sleeps. Off (0) by default; F2 turns it on at
-## LEAF_TRIAL seconds and off again.
-@export var leaf_after := 0.0
+## Resting his eyes instead: left alone this long, once he's lying down, his eyes close
+## and he blows on a leaf to keep it in the air (PipLeaf). He says he never sleeps. 0 is off;
+## F2 turns it off and on.
+@export var leaf_after := PipRester.LEAF_AFTER
 ## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
 ## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
 @export_range(0, 3) var live_3d := 1:
@@ -69,8 +69,6 @@ signal farted(at: Vector2)
 ## (FartReactions). The plain fart, with the system off, sends only `farted`.
 signal fart_blast(at: Vector2, power: float)
 
-## leaf_after when F2 turns the leaf trial on: a few seconds after he's lain down (lie_after is 16).
-const LEAF_TRIAL := 22.0
 const LEAF_TOGGLE := &"debug_look_leaf"
 ## The pad's buzz for a fart, step by step: [weak motor, strong motor, seconds]. A low thump, then a flutter
 ## that tails off. The weak motor is the fast, buzzy one; the strong one is the deep rumble.
@@ -165,7 +163,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Inventory.spend_wind_on(FartMoves.Level.TOOT)  # a plain fart is a toot: 1 wind, free with none left
 		fart()
 	if event.is_action_pressed(LEAF_TOGGLE) and not event.is_echo():
-		leaf_after = 0.0 if leaf_after > 0.0 else LEAF_TRIAL
+		leaf_after = 0.0 if leaf_after > 0.0 else PipRester.LEAF_AFTER
 		LookTrial.announce(self, "Resting his eyes: " + ("on, after %d s alone" % leaf_after if leaf_after > 0.0 else "off"))
 	if event.is_action_pressed("debug_live3d"):
 		live_3d = (live_3d + 1) % 4
