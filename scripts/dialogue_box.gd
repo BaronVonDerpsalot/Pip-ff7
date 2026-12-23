@@ -112,7 +112,7 @@ static func is_open(tree: SceneTree) -> bool:
 
 ## The lines of conversation `id`, as {"speaker", "expression", "mood", "text", "choices"}; narration has
 ## speaker "". Each choice is {"text": String, "goto": String}, goto "" for "carry on".
-static func load_conversation(id: String, path := LINES_FILE) -> Array[Dictionary]:
+static func load_conversation(id: String, path := LINES_FILE, name_buttons := true) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -144,7 +144,7 @@ static func load_conversation(id: String, path := LINES_FILE) -> Array[Dictionar
 				out.append(who)
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
-	for l in out:
+	for l in (out if name_buttons else []):
 		l["text"] = ButtonHints.fill(l["text"])  # "press {run_toggle}" names the key or button in use
 	return out
 

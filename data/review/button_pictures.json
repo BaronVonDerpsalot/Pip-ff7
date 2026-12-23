@@ -1,0 +1,40 @@
+{
+	"title": "Button pictures on the prompts",
+	"look": [
+		"Walk up to the paper lanterns, then the frog who plays the duet. The prompt draws the button or key to press.",
+		"Swap between the pad and the keyboard while one is up: the picture should change with you."
+	],
+	"pr": 591,
+	"card": "THE-283",
+	"added": "2026-12-23",
+	"order": 22,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"see": [
+			{
+				"at": [
+					394,
+					-5
+				],
+				"say": "Look at the prompt for the paper lanterns.",
+				"near": 4
+			},
+			{
+				"at": [
+					397.0,
+					-55.0
+				],
+				"say": "Now the frog duet's prompt.",
+				"near": 4
+			}
+		],
+		"at": [
+			394,
+			-5
+		]
+	}
+}

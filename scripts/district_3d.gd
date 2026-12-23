@@ -124,13 +124,13 @@ const HOST_CAM_TURN := PI * 0.6
 const HOST_CAM_BACK := 6.0
 const HOST_CAM_UP := 0.75
 var _host_mid := Vector3.INF   # between Pip and the host who is talking to him
-var _spot_label: Label
+var _spot_label: WorldPrompt
 var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
 ## Each district's own track (scripts/district_music.gd).
 var district_music := DistrictMusic.new()
 var pip_sounds := PipSounds.new()
-var _hint_label: Label
+var _hint_label: WorldPrompt
 var _bark_target: Dictionary = {}
 var _bark3d: Label3D
 var _interior_open := false
@@ -1331,20 +1331,13 @@ func _build_hud() -> void:
 	_int_fade.color = Color(0, 0, 0, 0)
 	_int_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_int_layer.add_child(_int_fade)
-	_hint_label = Label.new()
-	_spot_label = Label.new()
-	for prompt: Label in [_hint_label, _spot_label]:   # the same place and lettering; only one has words at a time
-		prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint_label = WorldPrompt.new()
+	_spot_label = WorldPrompt.new()
+	for prompt: WorldPrompt in [_hint_label, _spot_label]:   # the same place and lettering; only one has words at a time
+		prompt.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		prompt.offset_top = -200.0
 		prompt.offset_bottom = -140.0
-		prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		prompt.add_theme_font_size_override("font_size", 34)
-		prompt.add_theme_color_override("font_color", Color("fff1b0"))
-		prompt.add_theme_color_override("font_outline_color", Color("2a1a10"))
-		prompt.add_theme_constant_override("outline_size", 10)
 		layer.add_child(prompt)
-		_prompt(prompt, "")
 
 
 func _update_label() -> void:
@@ -4016,6 +4009,7 @@ var race_left := 0.0
 var race_next := 0
 var race_fails := 0
 var _race_label: Label
+var _race_run: WorldPrompt   ## "(X) Run!" under the race's words, until he does
 var _race_show: BarrowRace
 var _race_music := false   # the race has its own track on
 
@@ -4035,6 +4029,7 @@ func race_tick(delta: float, at: Vector2) -> void:
 		_end_race_show()
 		if _race_label != null:
 			_race_label.visible = false
+			_race_run.visible = false
 		return
 	if _race.is_empty() or _race != blk:
 		_race = blk
@@ -4126,7 +4121,11 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 		back.set_content_margin_all(12)
 		_race_label.add_theme_stylebox_override("normal", back)
 		layer.add_child(_race_label)
+		_race_run = WorldPrompt.new()
+		_race_run.say("{run_toggle} Run!")
+		layer.add_child(_race_run)
 	_race_label.visible = show
+	_race_run.visible = show and not _run
 	if show:
 		_race_label.text = "Barrow race: %d s   checkpoint %d of %d" % [ceili(race_left), mini(race_next + 1, n_checks + 1), n_checks + 1]
 		if _race_show != null:
@@ -4134,8 +4133,7 @@ func _update_race_label(show: bool, n_checks := 0) -> void:
 			var left := ceili(race_left)
 			_race_label.text = "%s of %d     %d:%02d\nNext: %s" % [BarrowRace.ordinal(_race_show.place()), BarrowRace.RIVALS.size() + 1,
 					floori(left / 60.0), left % 60, to]
-		if not _run:
-			_race_label.text += ButtonHints.fill("\n{run_toggle}: run!")
+		_race_run.position = _race_label.position + Vector2(0.0, _race_label.get_combined_minimum_size().y + 8.0)
 
 
 var _barrow: PipBarrow
@@ -4516,38 +4514,12 @@ func _update_spots() -> void:
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
-	_prompt(_spot_label, "" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" else "Press %s to play: %s" % [_talk_keys(), near["title"]])
+	_spot_label.say("" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" else "{talk} Play: %s" % near["title"])
 	# Talk belongs to a conversation while one is open, and to a person or sign in range before a minigame host
 	var story_has_talk := _story != null and (not _story.can_talk() or _story_npc_near() != "")
 	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
 			and Input.is_action_just_pressed("talk"):
 		_try_start_minigame(near)
-
-
-## Puts `words` in one of the prompts at the bottom, on a dark plate just wide enough, so they read over sunlit paving too.
-func _prompt(label: Label, words: String) -> void:
-	if label.text == words and label.has_theme_stylebox_override("normal"):
-		return
-	label.text = words
-	var plate: StyleBox = StyleBoxEmpty.new()
-	if words != "":
-		var flat := StyleBoxFlat.new()
-		flat.bg_color = Color(0.09, 0.08, 0.07, 0.72)
-		flat.set_corner_radius_all(14)
-		flat.content_margin_left = 24.0
-		flat.content_margin_right = 24.0
-		flat.content_margin_top = 6.0
-		flat.content_margin_bottom = 6.0
-		plate = flat
-	label.add_theme_stylebox_override("normal", plate)
-	label.offset_left = 0.0   # shrinks back to the words, about the middle
-	label.offset_right = 0.0
-
-
-func _talk_keys() -> String:
-	if ButtonHints.using_pad():
-		return GameSettings.binding_name(&"talk", true).get_slice(" / ", 0)
-	return " or ".join(GameSettings.binding_name(&"talk", false).split(" / ").slice(0, 2))
 
 
 func _try_start_minigame(sp: Dictionary) -> void:
@@ -4634,7 +4606,7 @@ func _play_in_place(spot: Dictionary) -> void:
 		_starting = false
 		return
 	_int_busy = true
-	_prompt(_spot_label, "")
+	_spot_label.say("")
 	_show_spot_labels(false)
 	_playing = spot
 	_won_before = MinigameSpots.finished_flags(spot).filter(func(f: String) -> bool: return GameState.get_flag(f) == true)
@@ -4871,16 +4843,16 @@ func _update_hud() -> void:
 		if pp.distance_to(Vector2(m["pos"].x, m["pos"].z)) >= 3.4:
 			continue
 		if m["interior"] != "":
-			near = "Press %s to go in: %s" % [_talk_keys(), m["text"]]
+			near = "{talk} Go in: %s" % m["text"]
 		elif String(m.get("exit_to", "")) != "":
-			near = "Press %s to leave: %s" % [_talk_keys(), m["text"]]
+			near = "{talk} Leave: %s" % m["text"]
 	var sn := _story_npc_near()
 	if sn != "" and not _story.busy:
-		near = "Press %s: %s" % [_talk_keys(), _story.npc_def(sn).get("name", sn)]
+		near = "{talk} %s" % _story.npc_def(sn).get("name", sn)
 	elif _spot_label.text != "":
 		near = ""   # a minigame host's prompt has the place
 	var held := _story.busy or _starting or _interior_open or _int_busy or MinigameLink.active() or place_game != null
-	_prompt(_hint_label, "" if held else near)
+	_hint_label.say("" if held else near)
 	_hint_label.visible = _shot_dir == ""
 
 
