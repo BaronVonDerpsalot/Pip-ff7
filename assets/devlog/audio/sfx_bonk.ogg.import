@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://b5r8ps7qoilrw"
-path="res://.godot/imported/sfx_bonk.ogg-30642a53e09d1ee9b892f132a6f61216.oggvorbisstr"
+path="res://.godot/imported/sfx_bonk.ogg-05d8e2b28d9491a60d2b231311446025.oggvorbisstr"
 
 [deps]
 
-source_file="res://tools/devlog_credits/audio/sfx_bonk.ogg"
-dest_files=["res://.godot/imported/sfx_bonk.ogg-30642a53e09d1ee9b892f132a6f61216.oggvorbisstr"]
+source_file="res://assets/devlog/audio/sfx_bonk.ogg"
+dest_files=["res://.godot/imported/sfx_bonk.ogg-05d8e2b28d9491a60d2b231311446025.oggvorbisstr"]
 
 [params]
 

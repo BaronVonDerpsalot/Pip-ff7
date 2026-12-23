@@ -1,11 +1,20 @@
 {
 	"title": "Pip goes zorbing",
 	"look": [
-		"Talk to the badger on Pipe Hill and roll. Jacket and shades right on the title card?",
-		"Is it fun: the weight, the steering, how easily you go off? Try tipping the cartridge. Blow and double tap, put it down while it blinks, solid green sets level; tipping it must not move Pip on the hill afterwards."
+		"Talk to the badger on Pipe Hill and roll. The hill has haze now, a line across the top shows how far you've got, and the bar says what Space does.",
+		"Is it fun: the weight, the steering, how easily you go off? The last bend before the line is kinder than it was.",
+		"Try tipping the cartridge. Blow and double tap, put it down while it blinks, solid green sets level; tipping it must not move Pip on the hill afterwards."
 	],
 	"card": "THE-288",
 	"added": "2026-12-22",
 	"order": 20,
-	"jump": {"flags": {"lm_welcomed": true, "firefly_joined": true}, "game": "zorbing"}
+	"jump": {
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"game": "zorbing"
+	},
+	"rev": 2,
+	"pr": 601
 }

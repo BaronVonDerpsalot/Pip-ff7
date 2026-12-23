@@ -102,6 +102,9 @@ const STICK_OFF := 0.35
 const INK := Color(0.05, 0.08, 0.1)
 const GOLD := Color(1.0, 0.9, 0.45)
 const GAS_GREEN := Color(0.62, 0.85, 0.3)
+const DUST := Color(0.93, 0.88, 0.74)
+## Seconds between coins that still counts as a run of them.
+const COIN_CHAIN := 0.7
 ## Best times in the save, in tenths of a second: this and the level's id. DONE_FLAG is set by the first win.
 const BEST_FLAG := "platformer_best_"
 ## Set when a level's hidden ice cream has been found: this and the level's id.
@@ -159,6 +162,8 @@ var _label: Label
 var _help: Label
 var _gas_fill: ColorRect
 var _gas_flash := 0.0
+var _coin_run := 0          # coins taken in quick succession, and when the last was
+var _coin_at := -10.0
 var _card: Panel
 var _big: Label
 var _hint: Label
@@ -198,7 +203,7 @@ func _ready() -> void:
 	gas.refill_per_second = GAS_REFILL
 	gas.ran_dry.connect(func() -> void: _gas_flash = 1.0)
 	_find_levels()
-	if show_picker and not autopilot and not input_override.is_valid():
+	if show_picker and not autopilot and not input_override.is_valid() and _any_finished():
 		_open_picker()
 	else:
 		play_level(level_path)
@@ -210,6 +215,16 @@ func _make_player(stream: AudioStream) -> AudioStreamPlayer:
 	player.bus = GameSettings.bus("Effects")
 	add_child(player)
 	return player
+
+
+## What a level is called here: its `name`, or the title its author gave it (which the list still credits).
+static func shown_name(meta: Dictionary) -> String:
+	return str(meta.get("name", meta.get("title", "?")))
+
+
+## The first time, the beetle's own course starts straight away; the list is for once Pip has reached a flag.
+func _any_finished() -> bool:
+	return _picker_levels.any(func(one: Dictionary) -> bool: return _best_of(one["meta"]) > 0.0)
 
 
 ## Builds a level and starts it from the beginning.
@@ -238,6 +253,7 @@ func play_level(path: String) -> void:
 	coins_total = 0
 	tumbles = 0
 	time_played = 0.0
+	_coin_at = -10.0
 	_build_level()
 	_left_edge = level.left_room
 	_build_backdrop()
@@ -754,7 +770,7 @@ func _find_levels() -> void:
 		var bo: bool = b["meta"].get("converted_by", "") == ""
 		if ao != bo:
 			return ao
-		return str(a["meta"].get("title", "")) < str(b["meta"].get("title", "")))
+		return shown_name(a["meta"]) < shown_name(b["meta"]))
 
 
 func _open_picker() -> void:
@@ -817,11 +833,14 @@ func _refresh_picker() -> void:
 		var idx := first + i
 		var meta: Dictionary = _picker_levels[idx]["meta"]
 		var best := _best_of(meta)
-		_picker_labels[i].text = ("> " if idx == _picker_index else "   ") + str(meta.get("title", "?")) + (
+		_picker_labels[i].text = ("> " if idx == _picker_index else "   ") + shown_name(meta) + (
 				"   (%s)" % _clock(best) if best > 0.0 else "") + ("   + ice cream" if _has_secret(meta) else "")
 		_picker_labels[i].modulate = GOLD if idx == _picker_index else (Color(0.72, 0.92, 0.7) if best > 0.0 else Color(0.92, 0.95, 1.0))
 	var chosen: Dictionary = _picker_levels[_picker_index]["meta"]
-	_picker_info.text = "Level by %s        Hidden ice creams: %d of %d" % [chosen.get("author", "?"), _secrets_found(), _picker_levels.size()]
+	var by := "Level by %s" % chosen.get("author", "?")
+	if chosen.has("name") and chosen["name"] != chosen.get("title", ""):
+		by = "\"%s\" by %s" % [chosen.get("title", "?"), chosen.get("author", "?")]
+	_picker_info.text = "%s\nHidden ice creams: %d of %d" % [by, _secrets_found(), _picker_levels.size()]
 	var lines: Array[String] = ["Run: %s" % _run_name(), "Jump: %s (hold for higher)" % _key(&"talk"), "Fart: %s" % _key(&"fart"), ""]
 	lines[3] = "%s: %s" % [_key(&"talk"), "carry on" if _can_carry_on() else "play"]
 	if _can_carry_on():
@@ -919,6 +938,7 @@ func _move(delta: float, input: Dictionary) -> void:
 		grounded = false
 		_rig.scale = Vector3(0.75, 1.3, 1.0)
 		_play("jump")
+		_kick_up(pos, DUST, 6, 2.0)
 	elif input["fart_pressed"]:
 		var jumped := false
 		if not grounded and _air_fart:
@@ -950,6 +970,7 @@ func _move(delta: float, input: Dictionary) -> void:
 		if not _was_grounded and fall_speed < -9.0:
 			_rig.scale = Vector3(1.25, 0.78, 1.0)
 			_play("land")
+			_kick_up(pos, DUST, 12, 3.2)
 
 
 func _box_hits_solid(left: float, right: float, bottom: float, top: float) -> bool:
@@ -1011,7 +1032,12 @@ func _touch_things() -> void:
 			(_coin_nodes[cell] as Node3D).queue_free()
 			_coin_nodes.erase(cell)
 			coins += 1
-			_play("coin")
+			# One straight after another climbs in pitch.
+			_coin_run = _coin_run + 1 if time_played - _coin_at < COIN_CHAIN else 0
+			_coin_at = time_played
+			_play("coin", 1.0 + 0.06 * mini(_coin_run, 12))
+			_kick_up(Vector2(cell.x + 0.5, cell.y + 0.45), GOLD, 8, 3.0)
+			HudPop.pop(_label, 1.06)
 	if _secret != null and _overlaps(Rect2(level.secret.x, level.secret.y, 1.0, 0.8)):
 		_find_secret()
 	for checkpoint in _checkpoints:
@@ -1037,7 +1063,9 @@ func _touch_things() -> void:
 				_invulnerable = 0.25
 				_air_fart = true
 				_play("land", 1.3)
+				_kick_up(wpos + Vector2(0.0, 0.3), Color.WHITE, 16, 5.0)
 				Feel.vibrate(0.3, 0.3, 0.08)
+				Feel.shake(0.12)
 			elif _invulnerable <= 0.0:
 				_die("walker")
 				return
@@ -1070,9 +1098,46 @@ func _reach(checkpoint: Dictionary) -> void:
 	var cell: Vector2i = checkpoint["cell"]
 	_respawn = Vector2(cell.x + 0.5, cell.y)
 	_play("coin", 0.7)
+	_kick_up(_respawn + Vector2(0.0, 1.2), GOLD, 20, 4.0)
 	var pole := checkpoint["node"] as Node3D
 	var tween := pole.create_tween()
 	tween.tween_property(pole, "rotation:y", TAU + FLAG_OUT, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A few bits flung up from a place on his plane: dust at his feet, sparks off a coin.
+func _kick_up(at: Vector2, colour: Color, many: int, speed: float) -> void:
+	if _world == null or not _world.is_inside_tree():
+		return
+	var p := CPUParticles3D.new()
+	var bit := SphereMesh.new()
+	bit.radius = 0.11
+	bit.height = 0.22
+	bit.radial_segments = 8
+	bit.rings = 4
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = colour
+	bit.material = paint
+	p.mesh = bit
+	p.one_shot = true
+	p.amount = many
+	p.lifetime = 0.45
+	p.explosiveness = 1.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.3, 0.05, 0.05)
+	p.direction = Vector3.UP
+	p.spread = 80.0
+	p.gravity = Vector3(0.0, -7.0, 0.0)
+	p.initial_velocity_min = speed * 0.4
+	p.initial_velocity_max = speed
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0.0, 1.0))
+	shrink.add_point(Vector2(1.0, 0.0))
+	p.scale_amount_curve = shrink
+	p.position = Vector3(at.x, at.y + 0.08, 0.45)
+	_world.add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
 
 
 func _win() -> void:

@@ -17,11 +17,11 @@ func test_every_room_has_a_door_in_the_town() -> void:
 	for door: String in RoomHost.ROOMS:
 		check(layout.contains("\"" + door + "\""), "no door in Wickwater says '%s'" % door)
 		check(load(RoomHost.ROOMS[door]) is GDScript, "%s has no script" % door)
-	check(not RoomHost.opens("Minutes Room door"), "a door with no room behind it opens")
+	check(not RoomHost.opens("A door nobody built"), "a door with no room behind it opens")
 
 
 func test_every_conversation_is_written() -> void:
-	var asks := RegEx.create_from_string("\"((?:cats|boiler|tent|moth|sweets)_[a-z_]+)\"")
+	var asks := RegEx.create_from_string("\"((?:cats|boiler|tent|moth|sweets|store|heap|box|minutes|count|lantern|door|cabin)_[a-z_]*[a-z])\"")
 	for path: String in RoomHost.ROOMS.values():
 		for m in asks.search_all(FileAccess.get_file_as_string(path)):
 			check(not DialogueBox.load_conversation(m.get_string(1), Room3D.LINES).is_empty(), "%s asks for '%s'" % [path.get_file(), m.get_string(1)])
@@ -29,6 +29,19 @@ func test_every_conversation_is_written() -> void:
 		check(not DialogueBox.load_conversation("moth_end_%d" % n, Room3D.LINES).is_empty(), "moth_end_%d isn't written" % n)
 	for n in [1, 2, 3]:
 		check(not DialogueBox.load_conversation("boiler_%d" % n, Room3D.LINES).is_empty(), "boiler_%d isn't written" % n)
+
+
+func test_every_lost_thing_has_a_room_and_its_words() -> void:
+	var rooms := RoomHost.ROOMS.values().map(func(path: String) -> String: return path.get_file().get_basename())
+	for id: String in LostThings.THINGS:
+		var room: String = LostThings.THINGS[id]["room"]
+		check(room in rooms, "the lost %s is in a room no door opens (%s)" % [id, room])
+		check(FileAccess.get_file_as_string("res://scripts/rooms/%s.gd" % room).contains("hide_lost("), "%s never hides its %s" % [room, id])
+		for says: String in ["lost_", "store_in_", "store_hint_"]:
+			check(not DialogueBox.load_conversation(says + id, Room3D.LINES).is_empty(), says + id + " isn't written")
+		var thing := LostThings.make(id)
+		check(thing.get_child_count() > 0, "the lost %s can't be seen" % id)
+		thing.free()
 
 
 func test_the_moth_only_says_what_happened() -> void:

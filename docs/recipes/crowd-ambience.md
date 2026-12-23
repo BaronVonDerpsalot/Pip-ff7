@@ -6,7 +6,7 @@ The 3D districts play two looping beds whose loudness follows the villagers near
 - Beds ease over 1.6 s, drop 6 dB under a conversation, and stop playing below -46 dB (no cost when empty). The cost is one pass over the routine states four times a second.
 - `lake_lapping` (THE-232): follows how near Pip is to the shore of a big lake, full within 3 m, silent past 30 m, and it does not duck for talk.
 - Files: `assets/audio/ambience/`, real CC0 recordings cut by `python3 -I tools/audio/make_ambience.py <sources folder>` (`docs/audio/sources.md`). The old synthesiser (`make_crowd_placeholders.py`) would overwrite them, so don't run it into `assets/`. Drop another recording of the same name over one and nothing else changes; remove a file and that bed is skipped.
-- Not done: sounds at fixed places (a fountain, a forge), footsteps, or panning toward the crowd.
+- Sounds that belong to a place (the fountain, the reeds, birds) are `place-sounds.md`. Not done: panning toward the crowd.
 
 ## What to look for (free, no attribution if possible)
 Mono or stereo, loopable, 20 to 60 s, no music, no single loud voice or word you can make out, no dog or siren.

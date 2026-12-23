@@ -3,6 +3,7 @@
  "meta": {
   "id": "cschaefer-tux-strikes-back-tsb-level01",
   "title": "Level 1: The Quest Begins",
+  "name": "Over the Garden Wall",
   "author": "Christian Schaefers",
   "licence": "CC BY-SA 4.0+",
   "source": "SuperTux add-on \"Tux Strikes Back\" (cschaefer-tux-strikes-back), levels/tsb/tsb-level01.stl; https://github.com/SuperTux/addons",

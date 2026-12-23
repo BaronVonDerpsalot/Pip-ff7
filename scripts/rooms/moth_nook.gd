@@ -47,6 +47,7 @@ func _furnish() -> void:
 	_lamp_at = Vector3(2.3, 2.25, -1.55)
 	lamp(Vector3(2.35, 1.75, -1.7), Color(1.0, 0.72, 0.4), 2.6, 5.0, true)
 	lamp(Vector3(-2.4, 2.2, 0.0), Color(0.75, 0.5, 1.0), 1.4, 5.0)
+	hide_lost(Vector3(3.1, 0, 0.3), -30.0, 0.9)
 	_make_ball()
 	_make_moth()
 	spots.append({"at": TABLE + Vector3(0, 0, 1.45), "r": 1.15, "words": "have your fortune told", "call": _tell})
@@ -102,6 +103,11 @@ func _make_moth() -> void:
 		KitForms.ball(wing, 0.085, KitForms.paint(Color("ffd36a"), 0.0, 0.5), Vector3(sx * 0.64, 0.3, 0.055), Vector3(1, 1, 0.12))
 		KitForms.ball(wing, 0.09, KitForms.paint(Color("5b3a63"), 0.0), Vector3(sx * 0.44, -0.32, 0.03), Vector3(1, 1, 0.12))
 		_wings.append(wing)
+	if LostThings.home("glasses"):   # the newt has given them back to her
+		var specs := LostThings.make("glasses")
+		specs.position = Vector3(0, 0.38, 0.37)
+		specs.scale = Vector3(1.12, 1.12, 0.6)
+		_moth.add_child(specs)
 	# a headscarf with a coin on it, because she's a professional
 	KitForms.ball(_moth, 0.305, KitForms.paint(Color("c9434a"), INK_LINE), Vector3(0, 0.56, -0.01), Vector3(1.06, 0.7, 0.96))
 	KitForms.ball(_moth, 0.05, KitForms.paint(Color("ffd36a"), 0.01, 0.4), Vector3(0, 0.66, 0.24), Vector3(1, 1, 0.4))
@@ -139,6 +145,9 @@ func _tell() -> void:
 	if parts.is_empty():
 		parts.append("moth_nothing")
 	parts.append("moth_end_%d" % (before % 4))
+	if LostThings.home("glasses") and not GameState.get_flag("room_moth_sees"):
+		GameState.set_flag("room_moth_sees")
+		parts.push_front("moth_glasses")
 	await say("moth_hello" if before == 0 else "moth_again", fills, parts)
 	_seeing = 0.0
 	shot = {}

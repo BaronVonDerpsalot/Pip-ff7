@@ -102,6 +102,48 @@ They got to hour two! Fennick's had to lie down. Nobody'd ever told him how it g
 We'll keep your puddle for you. Nobody'll stand in it. We've put a rope round.
 You're off, then. Down there. ...Wipe your feet when you come back.
 
+# --- The games, until Pip has had a go (THE-322) ----------------------------------------------------------------------
+
+== game_zorbing
+when: ch:wk_tutorial + !ch:wk_festival_prep_done + !flag:played_zorbing
+A badger's put my nephew in a ball and pushed him down Pipe Hill. He's gone back up to do it again.
+
+== game_flight
+when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_fart_flight
+There's a beetle west of the market who's started a flying club. No members. No flying. Lovely newsletter.
+
+== game_sudoku
+when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_symbol_sudoku
+Somebody's drawn snails all over the badger's rock. He's been stood looking at it for two days.
+
+== game_platformer
+when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_pip_platformer
+Don't go on the beetle's running course. My uncle went on it. He writes.
+
+== game_choir
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:played_tune_choir
+The choir at Reed Row's been up three nights. They only need a cup of coffee. They'll sing till they get one.
+
+== game_skimming
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:played_stone_skimming
+Has the donkey told you about his seven? On the jetty. He'll tell you about his seven.
+
+== game_dance
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:dance_off_done
+There's a mole down at the lake who can't stop dancing. I said well done. He said help.
+
+== game_stack
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done + !flag:played_mushroom_stack
+The market badger's stacking mushrooms again. Walk past it slowly. Last time it took out a cheese stall.
+
+== game_snake
+when: ch:wk_arrive + !ch:wk_tutorial_done + !flag:played_mushroom_snake
+If the snail in the square says "don't", listen to the end of the sentence. I didn't. I saw ice creams till Thursday.
+
+== game_band
+when: flag:band_tuned + !ch:wk_murk + !flag:played_band_awake
+They're having a run-through on the green. Two of them are asleep. That's twice as many awake as last year.
+
 # --- Any time --------------------------------------------------------------------------------------------------------
 
 == any_street

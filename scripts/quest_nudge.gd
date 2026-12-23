@@ -72,7 +72,7 @@ static func now() -> Dictionary:
 				"firefly": _pick("firefly", ["ch:" + str(ch.get("id", "")), "default"], ""), "quest": ""}
 	var q := QuestLog.quest(quest_id)
 	var step_text := str(QuestLog.current_step(quest_id).get("text", ""))
-	var giver := _giver(quest_id)
+	var giver := giver_of(quest_id)
 	var where := str(_entry(quest_id).get("where", q.get("area", "")))
 	var auto_log := step_text
 	var auto_fire := step_text
@@ -208,7 +208,8 @@ static func _pick(field: String, ids: Array, step: String, auto := "") -> String
 	return str(_entry("default").get(field, ""))
 
 
-static func _giver(quest_id: String) -> String:
+## Who gave quest `quest_id`, as it is said aloud: "the drifting light" (lines/nudges.txt), else the villager's name.
+static func giver_of(quest_id: String) -> String:
 	var g := str(_entry(quest_id).get("giver", ""))
 	if g != "":
 		return g

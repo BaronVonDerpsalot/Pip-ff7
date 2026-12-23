@@ -204,6 +204,8 @@ static func _set_up(j: Dictionary) -> void:
 		StorySpine.jump(j["chapter"])
 		for c in StorySpine.chapters():
 			GameState.flags["linked:" + String(c["id"])] = true  # no catch-up talk on arrival
+	for chk: String in j.get("checks", []):   # what has to be true besides flags, such as who is awake
+		_pass_check(chk)
 	var flags: Dictionary = j.get("flags", {})
 	for flag: String in flags:
 		GameState.flags[flag] = flags[flag]

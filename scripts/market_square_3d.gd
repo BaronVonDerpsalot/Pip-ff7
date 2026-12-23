@@ -252,10 +252,13 @@ func _smooth_twin(mesh: Mesh) -> ArrayMesh:
 	var kept := _model_twins if known is String else _twins
 	if kept.has(known):
 		return kept[known]
+	if mesh is BoxMesh and (mesh as BoxMesh).subdivide_width + (mesh as BoxMesh).subdivide_height + (mesh as BoxMesh).subdivide_depth == 0:
+		kept[known] = _box_twin((mesh as BoxMesh).size)
+		return kept[known]
 	var out := ArrayMesh.new()
 	for s in mesh.get_surface_count():
-		# a box or cylinder is worked out afresh: asking for its surface would fetch it back from the graphics card and wait
-		var arrays := (mesh as PrimitiveMesh).get_mesh_arrays() if mesh is PrimitiveMesh else mesh.surface_get_arrays(s)
+		# this fetches the mesh back from the graphics card and waits for it, a ready-made shape's too: keep the twins few
+		var arrays := mesh.surface_get_arrays(s)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		if arrays[Mesh.ARRAY_NORMAL] == null or arrays[Mesh.ARRAY_VERTEX] == null:
 			continue
@@ -277,7 +280,26 @@ func _smooth_twin(mesh: Mesh) -> ArrayMesh:
 	return out
 
 
-## What a twin is kept under: a model's mesh by its place in the file, a plain box or post by its size, else the mesh itself
+## A box's twin from its size alone, with nothing fetched from the graphics card: eight corners, each normal pointing out of its corner.
+static func _box_twin(size: Vector3) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	for i in 8:
+		var way := Vector3(1.0 if i & 1 else -1.0, 1.0 if i & 2 else -1.0, 1.0 if i & 4 else -1.0)
+		verts.append(way * size / 2.0)
+		norms.append(way.normalized())
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([1, 5, 7, 1, 7, 3, 0, 2, 6, 0, 6, 4, 2, 3, 7, 2, 7, 6,
+			0, 4, 5, 0, 5, 1, 4, 6, 7, 4, 7, 5, 0, 1, 3, 0, 3, 2])
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+
+## What a twin is kept under: a model's mesh by its place in the file, a plain shape by its measures, else the mesh itself
 ## (made for this one scene, so its twin goes with the scene).
 func _twin_key(mesh: Mesh) -> Variant:
 	if mesh.resource_path != "":
@@ -287,6 +309,12 @@ func _twin_key(mesh: Mesh) -> Variant:
 	if mesh is CylinderMesh:
 		var c := mesh as CylinderMesh
 		return [c.top_radius, c.bottom_radius, c.height, c.radial_segments, c.rings, c.cap_top, c.cap_bottom]
+	if mesh is SphereMesh:
+		var b := mesh as SphereMesh
+		return ["ball", b.radius, b.height, b.radial_segments, b.rings, b.is_hemisphere]
+	if mesh is TorusMesh:
+		var r := mesh as TorusMesh
+		return ["ring", r.inner_radius, r.outer_radius, r.rings, r.ring_segments]
 	return mesh
 
 
@@ -607,7 +635,7 @@ func _lamp(pos: Vector3) -> void:
 	add_child(om)
 	_lamp_lights.append(om)
 	_clear_near(_cyl(0.46, 0.5, _mat(0, Color("ffd9a0"), Color.WHITE, 1.0, 0.9), pos + Vector3(0, 2.65, 0), null, false, 8), 2.8)
-	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.5})
+	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.5, "word": "lamp"})
 
 
 func _build_fountain() -> void:

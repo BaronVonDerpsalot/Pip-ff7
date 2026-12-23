@@ -1,0 +1,22 @@
+{
+	"title": "The valley and the gate, filmed properly",
+	"look": [
+		"Watch the talk as Pip comes into the valley: the evening comes down and the lanterns show while they speak.",
+		"Then walk to the gate, for the bit where he isn't tired. He never sleeps: his eyes shut and the leaf goes up.",
+		"The leaf is also in the scene after the piano, before and after the bluebells. Nobody has seen that one in a picture yet."
+	],
+	"pr": 580,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 37,
+	"jump": {
+		"scene": "res://scenes/prologue_overworld.tscn",
+		"flags": {
+			"prologue": true
+		},
+		"at": [
+			0,
+			54
+		]
+	}
+}

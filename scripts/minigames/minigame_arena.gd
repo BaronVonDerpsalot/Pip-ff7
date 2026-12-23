@@ -14,6 +14,8 @@ extends Node3D
 
 var game: Minigame3D
 var camera: Camera3D
+## The arena's own sky and light, for a game that wants its own (set it in `enter`).
+var environment: Environment
 var _glide_t := -1.0
 var _from := Transform3D.IDENTITY
 var _to := Transform3D.IDENTITY
@@ -23,6 +25,7 @@ var _glide_len := 1.0
 
 func _ready() -> void:
 	var env := Environment.new()
+	environment = env
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()

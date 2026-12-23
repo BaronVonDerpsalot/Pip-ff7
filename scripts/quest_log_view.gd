@@ -217,7 +217,7 @@ func _fill_detail() -> void:
 	var from := str(q.get("from", ""))
 	var sub: Array[String] = []
 	if from != "":
-		sub.append("From " + _npc_name(from))
+		sub.append("From " + QuestNudge.giver_of(id))
 	if str(q.get("area", "")) != "":
 		sub.append(str(q["area"]))
 	sub.append("Done" if finished else "Under way")
@@ -273,15 +273,6 @@ func _fill_tracker() -> void:
 		line.add_child(_label("%d of %d" % [VillagerTracker.woken_count(area), VillagerTracker.total(area)], 26,
 				GOLD))
 		_tracker.add_child(line)
-
-
-## A villager's name from the tracker's list, else the npc id made readable.
-func _npc_name(npc: String) -> String:
-	for v in QuestLog.villager_roster():
-		if v["npc"] == npc:
-			var n := str(v["name"])
-			return n.substr(0, 1).to_lower() + n.substr(1) if n.begins_with("The ") else n
-	return npc.capitalize()
 
 
 func _clear(box: Node) -> void:

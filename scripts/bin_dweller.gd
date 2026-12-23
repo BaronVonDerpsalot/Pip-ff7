@@ -101,8 +101,10 @@ func run(host: Node3D, entry: Dictionary, id: String, box_top: bool) -> void:
 	var conv := ""
 	if home:
 		var turn := int(GameState.get_flag("bin_home_sits", 0))
-		GameState.set_flag("bin_home_sits", turn + 1)
-		conv = "dustin_home_%d" % (turn % HOME_TALKS + 1)
+		conv = GagMeets.take("bin") if turn > 0 else ""
+		if conv == "":
+			GameState.set_flag("bin_home_sits", turn + 1)
+			conv = "dustin_home_%d" % (turn % HOME_TALKS + 1)
 	elif been > 0:
 		conv = "dustin_%d_again" % been
 	else:
@@ -118,7 +120,7 @@ func run(host: Node3D, entry: Dictionary, id: String, box_top: bool) -> void:
 			pass
 		else:
 			_who = _dustin()
-	var box := DialogueBox.open(get_tree(), conv, box_top, FILE)
+	var box := DialogueBox.open(get_tree(), conv, box_top, GagMeets.file_of(conv, FILE))
 	if box != null:
 		box.line_shown.connect(_on_line.bind(box))
 		_on_line(0, box)
@@ -178,6 +180,7 @@ func _stand_in() -> void:
 			if not top:
 				_rim = maxf(_rim, part.get_aabb().end.y)
 	_noise.unit_size = 5.0
+	_noise.bus = GameSettings.bus("Effects")
 	add_child(_noise)
 	var way := _to_pip()
 	var mid := _piece.global_position.lerp(_host.pip_node().global_position, 0.3)

@@ -84,7 +84,7 @@ func test_every_quest_target_is_placed() -> void:
 		check(q == "ch:" or not StorySpine.chapter(q.trim_prefix("ch:")).is_empty() or not QuestLog.quest(q).is_empty(), "map file names a quest that doesn't exist: %s" % q)
 		for step: String in targets[q]:
 			for raw in targets[q][step]:
-				var t := String(raw).trim_prefix("item:").trim_prefix("hunt:")
+				var t := String(raw).trim_prefix("item:").trim_prefix("hunt:").get_slice("?", 0)
 				var known := m.story_pos.has(t)
 				for sq: Dictionary in m.squares:
 					if sq["id"] == t:

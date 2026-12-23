@@ -1,0 +1,37 @@
+{
+	"title": "The town has its own sounds",
+	"look": [
+		"Stand by the fountain, then go up to the Festival Kitchen and on to the Nutkeep Tree.",
+		"Does each place sound like itself, and are the birds right or too much?",
+		"Real recordings now: does any of them jump out or loop too plainly?"
+	],
+	"pr": 603,
+	"card": "THE-312",
+	"added": "2026-12-23",
+	"order": 14,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			8
+		],
+		"see": [
+			{
+				"at": "A",
+				"say": "Stand by the fountain and listen."
+			},
+			{
+				"at": "CH.f1",
+				"say": "Up to the Festival Kitchen's pot."
+			},
+			{
+				"at": "CH.d1",
+				"say": "On to the wind in the Nutkeep Tree."
+			}
+		]
+	}
+}

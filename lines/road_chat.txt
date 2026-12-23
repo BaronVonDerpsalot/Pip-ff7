@@ -287,6 +287,14 @@ Pip: Why's the road bent?
 Firefly: To see who's paying attention.
 Pip: What? Sorry. There was a beetle.
 
+== at_launch_mole
+at: Lantern Launch
+when: !flag:dance_off_done
+Pip: That Toad keeps looking at me.
+Firefly: He's got a mole who can't stop dancing.
+Pip: I can't stop dancing EITHER!
+Firefly: Then you'd better go and settle it.
+
 == at_games
 at: Festival Games + Ring Toss Stall
 Pip: What do you get if you win?
@@ -299,6 +307,13 @@ at: Drying Frames
 Pip: They hang things up until they're not wet.
 Firefly: The sun does it. For nothing.
 Pip: Does it know it could charge?
+
+== at_jetty_donkey
+at: Lantern Launch
+when: !flag:played_stone_skimming
+Pip: Firefly, that donkey's got a stone.
+Firefly: He's got a whole lake to put it in.
+Pip: Do you think he'd let me?
 
 == at_jetty
 at: Lantern Launch

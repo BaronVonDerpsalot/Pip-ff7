@@ -3,11 +3,13 @@
 
     python3 tools/build/update.py stamp                  before exporting the gift build (the build scripts do this)
     python3 tools/build/update.py keep <gift exe>        after exporting it (the build scripts do this too)
-    python3 tools/build/update.py given [<base>]         "this is the one Christine has" (newest kept if not named)
-    python3 tools/build/update.py patch [--godot <exe>]  what changed since that one, ready to upload
+    python3 tools/build/update.py given [<base or exe>]  "this is the one Christine has" (newest kept if not named)
+    python3 tools/build/update.py patch [--godot <exe>]  what changed since that one, played through, ready to send
+    python3 tools/build/update.py send                   puts the last patch where her game finds it. Asks first.
 """
 import argparse
 import datetime
+import filecmp
 import glob
 import hashlib
 import json
@@ -16,8 +18,11 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import time
+import urllib.request
+import webbrowser
 
-from check_build import pack_paths
+from check_build import RUNNER, pack_entries, run_all
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STAMP = ROOT / "update_base.json"
@@ -25,7 +30,8 @@ BUILDS = ROOT.parent / "builds"
 BASES = BUILDS / "gift-base"
 OUT = BUILDS / "updates"
 TAG = "gift-updates"
-MANIFEST = f"https://github.com/BaronVonDerpsalot/Pip-ff7/releases/download/{TAG}/update.json"
+REPO = "BaronVonDerpsalot/Pip-ff7"
+MANIFEST = f"https://github.com/{REPO}/releases/download/{TAG}/update.json"
 
 
 def now():
@@ -41,6 +47,8 @@ def keep(exe):
     BASES.mkdir(parents=True, exist_ok=True)
     shutil.copy(exe, BASES / f"{base}.exe")
     shutil.copy(STAMP, BASES / f"{base}.json")
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    (BASES / f"{base}.commit").write_text(commit + "\n")
     print(f"kept build {base} in {BASES}")
 
 
@@ -50,6 +58,11 @@ def given(base):
         if not kept:
             sys.exit(f"no kept build in {BASES}: run the build first")
         base = kept[-1]
+    elif base.lower().endswith(".exe"):  # the very file she was given, off a stick or a share
+        same = [p.stem for p in BASES.glob("*.exe") if filecmp.cmp(p, base, shallow=False)]
+        if not same:
+            sys.exit(f"{base} is none of the kept builds in {BASES}, so no update can be made for it")
+        base = same[0]
     if not (BASES / f"{base}.exe").is_file():
         sys.exit(f"no kept build {base} in {BASES}")
     (BASES / "given.txt").write_text(base + "\n")
@@ -62,12 +75,20 @@ def find_godot(named):
     return found[-1] if found else "godot"
 
 
-def patch(godot, allow_music):
+def her_build():
     marker = BASES / "given.txt"
     if not marker.is_file():
         sys.exit("say which build Christine has first: update.py given")
     base = marker.read_text().strip()
+    if not (BASES / f"{base}.exe").is_file():
+        sys.exit(f"Christine has build {base}, but it is gone from {BASES}: no update can be made for it")
+    return base
+
+
+def patch(godot, allow_music, play, runner):
+    base = her_build()
     exe = BASES / f"{base}.exe"
+    (OUT / "update.json").unlink(missing_ok=True)  # so a patch that fails below can't leave an older one to be sent
     OUT.mkdir(parents=True, exist_ok=True)
     version = int(now().strftime("%y%m%d%H%M"))
     out = OUT / f"update-{version}.pck"
@@ -86,7 +107,15 @@ def patch(godot, allow_music):
             STAMP.write_bytes(before)
     if not out.is_file():
         sys.exit("the export made no patch: read the lines above")
-    files = pack_paths(out)
+    entries = pack_entries(out)
+    files = [f for f, gone in entries if not gone]
+    lost = [f for f, gone in entries if gone]
+    # This checkout lacks sounds her copy has (local_music/ is not in git): the patch would silence them.
+    quiet = [f for f in lost if f.startswith("local_music/")]
+    if quiet:
+        out.unlink()
+        sys.exit(f"STOPPED: the patch would delete {len(quiet)} local_music files from her game ({quiet[0]} ...). "
+                 "Make it where her build was made, with local_music/ in place.")
     music = [f for f in files if f.startswith("local_music/")]
     if music and not allow_music:
         out.unlink()
@@ -99,20 +128,83 @@ def patch(godot, allow_music):
         if f in ("project.binary", "scripts/updater.gdc", "scripts/updater.gd"):
             print(f"note: {f} changed. Settings, autoloads, input keys and the updater itself only change with a "
                   "new full build.")
+    if play:
+        print("\nPlaying her game with the update in it (a few minutes) ...", flush=True)
+        failed = run_all(exe, runner, max(1, (os.cpu_count() or 2) - 1), out)
+        if failed:
+            sys.exit(f"STOPPED: the updated game failed at: {', '.join(failed)}. Nothing is ready to send.")
     manifest = {"base": base, "version": version, "url": out.name, "size": out.stat().st_size,
                 "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}
     (OUT / "update.json").write_text(json.dumps(manifest, indent=1) + "\n")
-    print(f"\n{len(files)} changed files, {manifest['size'] / 1e6:.1f} MB")
-    print(f"Upload both to the '{TAG}' release (public), the pack first:\n  {out}\n  {OUT / 'update.json'}")
-    print(f"  gh release upload {TAG} \"{out}\"\n  gh release upload {TAG} \"{OUT / 'update.json'}\" --clobber")
+    print(f"\n{len(files)} changed files, {len(lost)} taken out, {manifest['size'] / 1e6:.1f} MB: {out}")
+    print("Nothing has been sent. To put it in Christine's game:  python3 tools/build/update.py send")
+
+
+def send():
+    """Only for the user, or on his yes for this very update."""
+    manifest = OUT / "update.json"
+    if not manifest.is_file():
+        sys.exit("no patch is ready: run update.py patch first")
+    info = json.loads(manifest.read_text())
+    pack = OUT / info["url"]
+    if info["base"] != her_build():
+        sys.exit(f"this patch is for build {info['base']}, not the one she has: run update.py patch again")
+    if not pack.is_file() or hashlib.sha256(pack.read_bytes()).hexdigest() != info["sha256"]:
+        sys.exit(f"{pack} is not the file the check passed: run update.py patch again")
+    print(f"Update {info['version']}, {info['size'] / 1e6:.1f} MB, for build {info['base']}.")
+    print("This goes on a public page, and Christine's game fetches it by itself the next time she starts it.")
+    try:
+        answer = input("Type SEND to send it, anything else to stop: ")
+    except EOFError:
+        answer = ""
+    if answer.strip() != "SEND":
+        sys.exit("Not sent.")
+    gh = shutil.which("gh")
+    if gh and subprocess.run([gh, "auth", "status"], capture_output=True).returncode == 0:
+        if subprocess.run([gh, "release", "view", TAG, "-R", REPO], capture_output=True).returncode:
+            subprocess.run([gh, "release", "create", TAG, "-R", REPO, "--latest=false", "--title", "Game updates",
+                            "--notes", "Fetched by the game itself."], check=True)
+        # The pack first: the manifest must never name a file that isn't there yet.
+        for f in (pack, manifest):
+            subprocess.run([gh, "release", "upload", TAG, str(f), "-R", REPO, "--clobber"], check=True)
+    else:
+        there = published(MANIFEST) is not None
+        page = f"https://github.com/{REPO}/releases/" + (f"edit/{TAG}" if there else f"new?tag={TAG}&title=Game+updates")
+        print(f"\nThe gh program isn't set up here, so upload by hand on the page that opens:\n  {page}")
+        print(f"1. Drop in {pack.name} and wait for it to finish.\n2. Delete the old update.json there, if any, and drop in "
+              f"the new one.\n3. Save.\nBoth are in {OUT}")
+        webbrowser.open(page)
+        if hasattr(os, "startfile"):
+            os.startfile(OUT)
+        input("Press Enter when it is saved: ")
+    for _ in range(12):
+        got = published(MANIFEST)
+        if got is not None and json.loads(got) == info:
+            data = published(MANIFEST.rsplit("/", 1)[0] + "/" + info["url"])
+            if data is not None and hashlib.sha256(data).hexdigest() == info["sha256"]:
+                print("\nSent. She gets it by starting the game, closing it, and starting it again.")
+                return
+        time.sleep(5)
+    sys.exit("The page doesn't have both files as they are here. Her game is safe, but the update won't arrive: "
+             "check the page and run send again.")
+
+
+def published(url):
+    try:
+        with urllib.request.urlopen(url, timeout=60) as reply:
+            return reply.read()
+    except OSError:
+        return None
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["stamp", "keep", "given", "patch"])
+    ap.add_argument("command", choices=["stamp", "keep", "given", "patch", "send"])
     ap.add_argument("what", nargs="?")
     ap.add_argument("--godot")
     ap.add_argument("--allow-music", action="store_true")
+    ap.add_argument("--no-play", action="store_true", help="skip playing the updated game")
+    ap.add_argument("--runner", help="not on Windows: Godot's Linux release template")
     a = ap.parse_args()
     if a.command == "stamp":
         stamp()
@@ -120,8 +212,11 @@ def main():
         keep(a.what or sys.exit("name the gift exe"))
     elif a.command == "given":
         given(a.what)
+    elif a.command == "patch":
+        patch(a.godot, a.allow_music, not a.no_play, a.runner or RUNNER)
     else:
-        patch(a.godot, a.allow_music)
+        send()
 
 
-main()
+if __name__ == "__main__":
+    main()

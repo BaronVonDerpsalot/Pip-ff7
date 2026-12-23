@@ -23,10 +23,10 @@ extends CanvasLayer
 ## ButtonHints names the buttons and MenuSound makes the noises: the same four in every menu.
 ## Words and numbers come from res://lines/menu.cfg; the look from the UI theme (UIStyle).
 
-enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS, TITLE }
+enum Page { PARTY, ITEMS, FARTS, STATUS, QUESTS, SAVE, OPTIONS, MAP, CAMERA, ALBUM, STATS, TITLE, GLOSSARY }
 
-const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Map", "Camera", "Album", "Stats", "Save", "Options", "Title screen"]
-const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.MAP, Page.CAMERA,
+const COMMANDS: Array[String] = ["Items", "Farts", "Status", "Quests", "Glossary", "Map", "Camera", "Album", "Stats", "Save", "Options", "Title screen"]
+const COMMAND_PAGES: Array[Page] = [Page.ITEMS, Page.FARTS, Page.STATUS, Page.QUESTS, Page.GLOSSARY, Page.MAP, Page.CAMERA,
 		Page.ALBUM, Page.STATS, Page.SAVE, Page.OPTIONS, Page.TITLE]
 const EXTRA_PAGES: Array[Page] = [Page.CAMERA, Page.ALBUM, Page.STATS]
 ## How near Pip must be to a save point for Save to work, in screen pixels.
@@ -110,16 +110,37 @@ func _on_pad_changed(device: int, connected: bool) -> void:
 ## Alt-tab in the middle of something that can be lost (a minigame, the barrow race, the murk fight) pauses it, so nobody
 ## comes back to a failure. Walking about just goes on. Not for probes: their windows are never in front.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready() and _players_run():
+		save_for_quit()
 	if what != NOTIFICATION_APPLICATION_FOCUS_OUT or not is_node_ready():
 		return
-	var args := OS.get_cmdline_user_args()
-	if not (args.is_empty() or args.has("--bot")):
+	if not _players_run():
 		return
 	var scene := get_tree().current_scene
 	if MinigameLink.active():
 		MinigameLink.pause.call_deferred()  # the tree takes no new nodes while it is passing this round
 	elif scene != null and scene.has_method("against_the_clock") and scene.call("against_the_clock") and can_open():
 		open.call_deferred()
+
+
+## Not a probe or a screenshot run, which are started with arguments of their own.
+func _players_run() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return args.is_empty() or args.has("--bot")
+
+
+## The window is being closed (the cross, Alt+F4): autosaves Pip where he stands, so quitting loses nothing. In the
+## middle of a talk, a screen change or something against the clock the last autosave stands, as it does wherever
+## there is nowhere to save (a minigame, the title, a room). Returns whether it saved.
+func save_for_quit() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null or not SaveGame.autosave_enabled or ScreenChanger.busy or DialogueBox.is_open(get_tree()):
+		return false
+	if scene.has_method("against_the_clock") and scene.call("against_the_clock"):
+		return false
+	var saved := SaveGame.save(SaveGame.AUTOSAVE, scene)
+	SaveGame.finish_writing()  # the picture is written on another thread, and the game is about to go
+	return saved
 
 
 ## Whether the menu may open now: on a screen with Pip, with no conversation or screen change going on.
@@ -220,6 +241,8 @@ func _take() -> void:
 				_open_slots()
 			elif to == Page.QUESTS:
 				_open_quests()
+			elif to == Page.GLOSSARY:
+				_open_glossary()
 			elif to == Page.CAMERA:
 				_open_camera()
 			elif to == Page.ALBUM:
@@ -324,7 +347,7 @@ func _build_party() -> void:
 	var savable := _near_save_point()
 	var names := command_names()
 	var long := names.size() > 7  # with the extras the list is squeezed to stay clear of the clock
-	column.add_theme_constant_override("separation", 4 if long else 6)
+	column.add_theme_constant_override("separation", 2 if long else 6)
 	for i in names.size():
 		var to := _page_of(i)
 		var ok := (to != Page.SAVE or savable) and (to != Page.MAP or _map_hud() != null)
@@ -334,7 +357,7 @@ func _build_party() -> void:
 		_rows.append(l)
 		_enabled.append(true)  # a dim Save still opens, to say why it can't; a dim Map only buzzes
 
-	var clock := _window(Rect2(1490, 680 if long else 600, 370, 0))
+	var clock := _window(Rect2(1490, 712 if long else 600, 370, 0))
 	var c := _column(clock, 4)
 	c.add_child(_pair("Time", SaveGame.format_time(GameState.play_seconds()), 310))
 	c.add_child(_pair("Pebbles", str(GameState.pebbles), 310))
@@ -587,6 +610,12 @@ func _go_to_title() -> void:
 
 
 ## The quest log (QuestLogPanel) over the game, with this menu out of the way. Back to the party page after.
+func _open_glossary() -> void:
+	_step_aside()
+	await GlossaryPanel.open(get_tree()).closed
+	_come_back()
+
+
 func _open_quests() -> void:
 	_step_aside()
 	await QuestLogPanel.open(get_tree()).closed

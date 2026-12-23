@@ -1,0 +1,74 @@
+# Christine's updater on a real Windows machine: builds a throwaway gift copy, makes an update for it the way the PC does,
+# plays the updated game, then tries broken updates, crashes and bad downloads. Uploads and publishes nothing.
+# Runs when the updater or its tools change, and from "Run workflow". How-to: docs/recipes/updates.md.
+name: Updater on Windows
+
+on:
+  push:
+    paths:
+      - scripts/updater.gd
+      - tools/build/update.py
+      - tools/build/test_updater.py
+      - tools/build/check_build.py
+      - .github/workflows/updater.yml
+  workflow_dispatch:
+
+concurrency:
+  group: updater-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  updater:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: 1
+      PYTHONUNBUFFERED: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Get Godot and the Windows template
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable"
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          zip=Godot_v4.7.2-stable_win64.exe.zip
+          tpz=Godot_v4.7.2-stable_export_templates.tpz
+          curl -fsSLO "$base/$zip" && curl -fsSLO "$base/$tpz" && curl -fsSL -o sums.txt "$base/SHA512-SUMS.txt"
+          grep -E " ($zip|$tpz)\$" sums.txt | sha512sum -c -
+          7z x -y "$zip" > /dev/null
+          dest="$APPDATA/Godot/export_templates/4.7.2.stable"
+          mkdir -p "$dest"
+          7z e -y -tzip "$tpz" -o"$(cygpath -w "$dest")" 'templates/windows_*_x86_64*' templates/version.txt templates/icudt_godot.dat > /dev/null
+          ls "$dest"
+          rm "$tpz"
+          echo "GODOT=$(cygpath -m "$PWD")/Godot_v4.7.2-stable_win64_console.exe" >> "$GITHUB_ENV"
+
+      - name: Build a gift copy
+        id: build
+        run: |
+          python tools/build/set_regions.py
+          python tools/build/update.py stamp
+          for i in 1 2; do "$GODOT" --headless --path . --import > "$RUNNER_TEMP/import$i.log" 2>&1; done
+          mkdir -p ../builds/windows-gift
+          "$GODOT" --headless --path . --export-release "Windows Gift" "../builds/windows-gift/Pip FF7.exe" > "$RUNNER_TEMP/export.log" 2>&1
+          python tools/build/update.py keep "../builds/windows-gift/Pip FF7.exe"
+          python tools/build/update.py given "../builds/windows-gift/Pip FF7.exe"
+
+      - name: Good and broken updates, crashes, bad downloads
+        run: python tools/build/test_updater.py "../builds/gift-base/$(cat ../builds/gift-base/given.txt).exe"
+
+      - name: Make an update and play the game with it
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          printf '\n; changed by the updater test\n' >> lines/menu.cfg
+          python tools/build/update.py patch > "$RUNNER_TEMP/patch.log" 2>&1 || bad=1
+          grep -aE "^(PASS|FAIL|STOPPED|note|Nothing| {8})|changed files|Traceback|Error" "$RUNNER_TEMP/patch.log" || true
+          exit ${bad:-0}

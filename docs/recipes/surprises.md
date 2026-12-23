@@ -13,6 +13,7 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 | Five goslings hatch, take Pip for their mum and copy everything he does | `scripts/goslings.gd`, `scripts/gosling_nest.gd` | `lines/goslings.txt` | `tools/gosling_probe/probe.tscn` |
 | A statue in Hall Square moves whenever he is out of sight, until he is caught at his lunch | `scripts/shy_statue.gd` | `lines/statue.txt`; `statue_*` in `lines/road_chat.txt` | `tools/statue_probe/probe.tscn` |
 | A fart beside a street lamp catches light; three in a row go round the square | `scripts/lamp_flare.gd` | `lamp_flare_*` in `lines/road_chat.txt` | `tools/lamp_flare_probe/probe.tscn` |
+| They know each other: the well is waiting in for the snail, the goose has had somebody else's bath | `scripts/gag_meets.gd` | `lines/gags_meet.txt` | `tests/test_gag_meets.gd`, `tools/gag_meets_probe/probe.tscn` |
 
 ## Rules
 - Nothing stops her walking off, and nothing starts while a talk, race, carry or minigame has Pip (`free_to_chat` in `district_3d.gd`).
@@ -24,6 +25,7 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 - Pip and Firefly remark on it with a `called` chat in `lines/road_chat.txt` (`RoadChat.call_chat`): it plays there and then.
 - Somebody who belongs to no square goes in `standing_npcs`, and what he bumps into in `standing_blockers` (`district_3d.gd`).
 - Somebody with a talk of their own (`prompt()` and `talk(box_top)`) goes in their entry as `talker`; Story3D asks them.
+- Two of them meeting is a conversation in `lines/gags_meet.txt` and a line each in `GagMeets.WHO` and `GagMeets.ready`.
 - A new well is one line in `NewModels.EXTRAS`; the district gives it its voice.
 - Faces for the dialogue box that are only an old one dressed up: `tools/dustin_probe/portraits.py`.
 - No new in-jokes: the user sends those.

@@ -4,6 +4,10 @@ extends SmokeTest
 ## creature exist, ids are unique, and each creature stands inside its screen's walk area, clear of the exits.
 
 
+## Not games, and the choir prototype nobody hosts any more (THE-322).
+const PARKED: Array[String] = ["rhythm_menu.tscn", "calibrate.tscn", "frog_choir.tscn"]
+
+
 func test_minigames_have_scenes() -> void:
 	check(not MinigameSpots.minigames().is_empty(), "no minigames listed in spots.json")
 	for id: String in MinigameSpots.minigames():
@@ -23,7 +27,7 @@ func test_every_minigame_has_a_spot() -> void:
 		listed[MinigameSpots.minigames()[id].get("scene", "")] = true
 	for dir in ["res://scenes/minigames/", "res://scenes/rhythm/"]:
 		for file in DirAccess.get_files_at(dir):
-			if file.ends_with(".tscn") and file not in ["rhythm_menu.tscn", "calibrate.tscn"]:
+			if file.ends_with(".tscn") and file not in PARKED:
 				check(listed.has(dir + file), "%s isn't in data/minigames/spots.json" % (dir + file))
 
 
@@ -56,8 +60,10 @@ func test_spots_are_placed_sensibly() -> void:
 func test_hosts_introduce_their_games() -> void:
 	for spot: Dictionary in MinigameSpots.spots():
 		var id: String = spot["id"]
-		for key: String in ["talk", "again"]:
+		for key: String in ["talk", "again", "won_talk", "again_won", "closed"]:
 			var spec := String(spot.get(key, ""))
+			if spec == "" and (key in ["again_won", "closed"] or key == "won_talk" and spot.has("sets")):
+				continue
 			check(spec.contains(" res://"), "spot %s: no `%s`" % [id, key])
 			if not spec.contains(" res://"):
 				continue
@@ -68,3 +74,37 @@ func test_hosts_introduce_their_games() -> void:
 				if who != "":
 					check(DialogueBox.portrait_for(who) != null, "%s: %s has no portrait" % [spec, who])
 					check(who == "Pip" or Babble.has_voice(who), "%s: %s has no voice" % [spec, who])
+
+
+## Every game says when it is won, and winning it is worth a word and some pebbles, once.
+func test_a_first_win_is_noticed() -> void:
+	for id: String in MinigameSpots.minigames():
+		check(String(MinigameSpots.minigames()[id].get("done", "")) != "", "minigame %s has no `done` flag" % id)
+	GameState.reset()
+	Inventory.ensure_started()
+	var had := GameState.pebbles
+	for spot: Dictionary in MinigameSpots.spots():
+		if spot.has("sets"):
+			continue
+		var id: String = spot["id"]
+		check(MinigameSpots.thanks_due(spot) == "", "%s thanks him before he has won" % id)
+		check(MinigameSpots.intro(spot) == spot["talk"], "%s starts with `talk`" % id)
+		GameState.set_flag(MinigameSpots.TALKED + id)
+		check(MinigameSpots.intro(spot) == spot["again"], "%s goes on to `again`" % id)
+		GameState.set_flag(MinigameSpots.minigames()[spot["minigame"]]["done"])
+		check(MinigameSpots.thanks_due(spot) == spot["won_talk"], "%s has something to say about a win" % id)
+		MinigameSpots.thanked(spot)
+		MinigameSpots.thanked(spot)
+		had += MinigameSpots.WIN_PEBBLES
+		check(GameState.pebbles == had, "%s pays once" % id)
+		check(MinigameSpots.thanks_due(spot) == "", "%s says it once" % id)
+	GameState.reset()
+
+
+func test_the_band_plays_once_it_is_tuned() -> void:
+	GameState.reset()
+	var band: Dictionary = MinigameSpots.spots().filter(func(s: Dictionary) -> bool: return s["minigame"] == "band_awake")[0]
+	check(not MinigameSpots.is_open(band) and band.has("closed"), "the band can't play yet, and somebody says so")
+	GameState.set_flag("band_tuned")
+	check(MinigameSpots.is_open(band), "tuned, it can")
+	GameState.reset()

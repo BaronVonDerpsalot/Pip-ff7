@@ -16,6 +16,8 @@ const WARM: Array[Color] = [Color("ffb950"), Color("ffa63e"), Color("ffcb74"), C
 const LIGHTING_UP := 7.0     ## seconds for all the windows to come on
 const SKY_COMES := 3.0      ## and for the stars and the moon
 const LOOK_EVERY := 0.1      ## seconds between looks at the lamps
+const BUDGET_MS := 0.8       ## of a frame, for working out the panes of houses that have just loaded
+const FLOATS := 20           ## a pane in the MultiMesh's buffer: 12 of place, 4 of colour, 4 of its own
 const HALO := 3.4            ## metres across
 const LAMP_FULL := 2.2       ## the lamp energy (LIGHTS) at which a halo is at its full
 const STARS := 420
@@ -33,6 +35,8 @@ var _panes := _layer(0)
 var _halos := _layer(1)
 var _sky := _layer(2)
 var _seen := -1              # which chunks the panes were laid for
+var _laid := PackedFloat32Array()   # the panes in the MultiMesh now
+var _panes_of := {}          # chunk -> [its blockers, its panes ready for the buffer]
 var _lamps: Array = []
 var _wait := 0.0
 var _out := 0.0              # how far the sky has come out
@@ -83,9 +87,10 @@ func _process(delta: float) -> void:
 	_first = false
 	_panes.visible = lit > 0.0
 	_halos.visible = not _look.is_empty()
-	# the piano scene hangs a sky of its own, and his dream and Lowmere's basin are somewhere else
+	# the piano scene hangs a sky of its own, and his dream, Lowmere's basin and a moment's room are somewhere else
 	_sky.visible = not _look.is_empty() and _host.get_node_or_null(^"NightPiano") == null \
-			and not is_instance_valid(cinema.get("dream")) and not is_instance_valid(cinema.get("lair"))
+			and not is_instance_valid(cinema.get("dream")) and not is_instance_valid(cinema.get("lair")) \
+			and not is_instance_valid(cinema.get("room"))
 	_out = move_toward(_out, 1.0, delta / SKY_COMES) if _sky.visible else 0.0
 	if _look.is_empty():
 		_seen = -1
@@ -115,45 +120,55 @@ func _lay_panes() -> void:
 	var now := hash(ready_)
 	if now == _seen:
 		return
-	_seen = now
-	var at: Array[Transform3D] = []
-	var own: Array[Color] = []
+	# Each piece's panes are worked out once. All of them again, whenever a street loaded, was a 17 ms frame.
+	var from := Time.get_ticks_usec()
+	var hurry: bool = _host.slice_ms > _host.SLICE_MS   # the screen is covered
+	var buf := PackedFloat32Array()
 	for id: String in ready_:
-		for b: Dictionary in _host._chunks[id]["blockers"]:
-			if b.has("model"):
-				var c: Vector2 = b["c"]
-				_add_panes(b["model"], Transform3D(Basis(Vector3.UP, deg_to_rad(b["face"])), Vector3(c.x, _host._ground_y(c.x, c.y) + float(b["lift"]), c.y)),
-						b["house"], at, own)
-	_fill(_panes.multimesh, at, own)
+		var blockers: Array = _host._chunks[id]["blockers"]
+		if not _panes_of.has(id) or not is_same(_panes_of[id][0], blockers):
+			if not hurry and (Time.get_ticks_usec() - from) / 1000.0 > BUDGET_MS:
+				return   # the rest at the next look
+			var some := PackedFloat32Array()
+			for b: Dictionary in blockers:
+				if b.has("model"):
+					var c: Vector2 = b["c"]
+					some.append_array(_house_panes(b["model"], Transform3D(Basis(Vector3.UP, deg_to_rad(b["face"])),
+							Vector3(c.x, _host._ground_y(c.x, c.y) + float(b["lift"]), c.y)), b["house"]))
+			_panes_of[id] = [blockers, some]
+		buf.append_array(_panes_of[id][1])
+	_seen = now
+	_laid = buf
+	_fill(_panes.multimesh, buf)
 
 
-static func _add_panes(model: String, house: Transform3D, wide: float, at: Array[Transform3D], own: Array[Color]) -> void:
+static func _house_panes(model: String, house: Transform3D, wide: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
 	if _windows.is_empty():
 		_windows = JSON.parse_string(FileAccess.get_file_as_string(WINDOWS_FILE))
 	var panes: Array = _windows.get(model, [])
 	for i in panes.size():
 		var p: Array = panes[i]
 		var turn := Basis(Vector3.UP, deg_to_rad(p[3])) * Basis.from_scale(Vector3(p[4] * wide, p[5] * wide, 1.0))
-		at.append(house * Transform3D(turn, Vector3(p[0], p[1], p[2]) * wide))
+		var t := house * Transform3D(turn, Vector3(p[0], p[1], p[2]) * wide)
 		var h := hash(Vector3i(roundi(house.origin.x * 10.0), roundi(house.origin.z * 10.0), i))
-		own.append(Color((h % 997) / 997.0, p[6], (h / 997 % 991) / 991.0, h % WARM.size()))
+		var warm := WARM[h % WARM.size()]
+		out.append_array([t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y,
+				t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z, warm.r, warm.g, warm.b, warm.a,
+				(h % 997) / 997.0, p[6], (h / 997 % 991) / 991.0, h % WARM.size()])
+	return out
 
 
-static func _fill(mm: MultiMesh, at: Array[Transform3D], own: Array[Color]) -> void:
-	mm.instance_count = at.size()
-	for i in at.size():
-		mm.set_instance_transform(i, at[i])
-		mm.set_instance_color(i, WARM[int(own[i].a)])
-		mm.set_instance_custom_data(i, own[i])
+static func _fill(mm: MultiMesh, buf: PackedFloat32Array) -> void:
+	mm.instance_count = buf.size() / FLOATS
+	if not buf.is_empty():
+		mm.buffer = buf
 
 
 ## One house's panes by themselves, all lit: for the tool that checks them (tools/night_windows/sides.gd).
 static func panes_of(model: String, house: Transform3D, wide: float) -> MultiMeshInstance3D:
 	var l := _layer(0)
-	var at: Array[Transform3D] = []
-	var own: Array[Color] = []
-	_add_panes(model, house, wide, at, own)
-	_fill(l.multimesh, at, own)
+	_fill(l.multimesh, _house_panes(model, house, wide))
 	l.visible = true
 	return l
 
@@ -161,8 +176,8 @@ static func panes_of(model: String, house: Transform3D, wide: float) -> MultiMes
 ## How many panes there are, and how many of them are lit: for the probe.
 func count() -> Vector2i:
 	var on := 0
-	for i in _panes.multimesh.instance_count:
-		on += int(_panes.multimesh.get_instance_custom_data(i).r <= lit - 0.001)
+	for i in range(16, _laid.size(), FLOATS):   # when in the evening each comes on
+		on += int(_laid[i] <= lit - 0.001)
 	return Vector2i(_panes.multimesh.instance_count, on)
 
 

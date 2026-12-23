@@ -18,6 +18,8 @@ how he moves or what a mood looks like, change numbers, not Blender.
   marsh and its 3D copy); `TitleWorld` for the title.
 - `scripts/pip_rester.gd` (`PipRester`): left alone he sits (8 s), lies back (16 s) and rests his eyes (22 s). For a Pip in a 3D
   scene of his own: the marsh arrival and the walk to Wickwater (`PrologueOverworld`). The town's Pip doesn't have it.
+- A 3D cutscene shuts his eyes with `rest on` and opens them with `rest off` (`Cinema3D`). Standing, his chin comes up to blow.
+  In words: he rests his eyes, he never sleeps, nods off, dreams or wakes. Others may say he slept; he'd deny it.
 
 ## Look before you play it
 - `tools/pip_loops/sheet.tscn`: a contact sheet of any clip (`old` shows the ones in the .glb), or of his `faces`.

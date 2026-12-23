@@ -115,3 +115,12 @@ func test_a_half_written_save_is_not_loaded() -> void:
 	var back := SaveGame.read(1)
 	check(back.get("run", {}).get("flags", {}).has("first"), "a zeroed save doesn't fall back to the one before")
 	fake.queue_free()
+
+
+## Closing the window saves Pip where he stands, but only on somewhere that can be saved.
+func test_closing_the_window_saves() -> void:
+	SaveGame.clear_all()
+	check(not PauseMenu.save_for_quit(), "saved with autosaves off")
+	SaveGame.autosave_enabled = true
+	check(not PauseMenu.save_for_quit(), "saved on a scene with nowhere to save")
+	SaveGame.autosave_enabled = false

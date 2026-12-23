@@ -14,6 +14,10 @@ moment, a new item). Code: `scripts/game_state.gd`, `scripts/save_game.gd`, `scr
   a quest, a villager woken, an item), once he has been free for a second and at most every ten
   (`District3D._autosave_tick`). A Wickwater run with flags after `--` never autosaves, so probes leave the player's saves
   alone (`--bot` turns it back on, with the tool's own `SaveGame.folder`). After a story moment, call `SaveGame.autosave_now(get_tree())`.
+- **Closing the window** autosaves too (`GameMenu.save_for_quit`), except mid-talk, against the clock or where there is
+  nowhere to save. A new timed thing on a savable scene goes in that scene's `against_the_clock`.
+- **Volume buses** are Music, Effects and Voice (`GameSettings.BUSES`). Every new player sets one, or no slider reaches it:
+  `p.bus = GameSettings.bus("Voice")` for anything spoken.
 - **A menu that saves or loads** opens `SaveMenu.open(get_tree(), SaveMenu.Mode.SAVE or LOAD)` and awaits
   `closed(slot)` (-1: backed out; `menu.failed` says the file couldn't be written). It pauses the tree while
   open and puts the pause back as it found it, so a pause menu can open it on top of itself. Saving needs the

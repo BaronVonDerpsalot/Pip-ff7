@@ -3,6 +3,7 @@
  "meta": {
   "id": "wolf-levels-bridge",
   "title": "Bridge",
+  "name": "The Long Bridge",
   "author": "Wolfs",
   "licence": "GPL 2+ / CC-by-sa 3.0",
   "source": "SuperTux add-on \"Levels of Wolfs\" (wolf-levels), levels/levels-of-wolfs/bridge.stl; https://github.com/SuperTux/addons",

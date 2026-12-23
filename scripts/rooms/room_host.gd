@@ -7,10 +7,16 @@ extends CanvasLayer
 signal closed
 
 const ROOMS := {
+	"Storeroom door": "res://scripts/rooms/store_room.gd",
 	"Visitor's Room door": "res://scripts/rooms/cat_room.gd",
 	"Boiler Room door": "res://scripts/rooms/boiler_room.gd",
 	"Backstage Tent door": "res://scripts/rooms/backstage_tent.gd",
 	"Fortune teller's nook, the moth": "res://scripts/rooms/moth_nook.gd",
+	"Minutes Room door": "res://scripts/rooms/minutes_room.gd",
+	"Counting House door": "res://scripts/rooms/counting_house.gd",
+	"Lantern Workshop door": "res://scripts/rooms/lantern_workshop.gd",
+	"Guest Corridor door": "res://scripts/rooms/guest_corridor.gd",
+	"Beached cabin door": "res://scripts/rooms/beached_cabin.gd",
 	"Sweet shop door": "res://scripts/rooms/sweet_shop.gd",
 }
 const FADE := 0.35

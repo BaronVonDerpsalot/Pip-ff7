@@ -41,7 +41,17 @@ While a scene or the race has the music, `DistrictMusic.held` is true. `drop_mus
 ## A cutaway to somewhere else (THE-295)
 `general_glimpse` leaves the village for the bottom of Lowmere without loading anything. `lair on` (`scripts/lowmere_glimpse.gd`) builds a small set at 0,2600, far out of sight, and puts its own sky and fog on the camera (`Camera3D.environment` beats the scene's), so nothing in the village has to be changed or put back, and Pip stays where he was. Inside it the floor is flat (`Cinema3D._floor`) and everybody `cast` is lit from behind. Each creature is one `cast` line, so a new model is one word to swap. To see it, use the stills command above without `--npc`, with `--cutscene=general_glimpse --chapter=wk_murk`: its trigger fires wherever Pip is, so `--npc` starts it before he has got there.
 
+## A district's own moment (THE-211)
+One short scene per district that Cancel or Menu can skip. Put `moment: yes` on its `== trigger` in `lines/story_3d.txt`: the skip hint shows, and a skip fades out, still runs the script's remaining `flag`, `quest`, `item`, `behind` and last `light` steps, and hands everything back. The piano and the dream have no `moment:`, because they must be seen.
+- **A room for half a minute:** `room on toad | chamber | baths` (`scripts/moment_set.gd`), its middle at 0,2600, under a fade. Walls are one-sided, so the camera can stand behind any of them. `place Pip 0,2602` brings him in; `room off`, `bars off 0`, `camera follow 0`, `fade in` ends it. A new room: one builder function and its name in `knows`.
+- **Acting no clip has:** `bend <who> <bone> <x,y,z> [s]`, `tap`, `lean`, `hold`, `breathe` (comments in `cinema3d.gd`). A squirrel's raised paw is `RightForeArm 0,0,-45` with `RightArm 0,0,-105`; more folds it into the head. Pip's is `upper_arm.R 0,0,-100`.
+- **Check them all:** `for o in lm_welcome,reed_row_foot baths_silent,committee_vote festival_lights murk_push; do godot --headless --fixed-fps 60 --path . res://scenes/wickwater_3d.tscn -- --moments --only=$o & done; wait`, about 40 seconds. It plays each one, and skips it early and halfway.
+
 ## Gotchas
+- (2026-12-23) After dark Pip is painted in the night's colour (`FairyLights`), so in a lit room he is mauve until `ambient_mix` is 0. `room on` does that.
+- (2026-12-23) `KitForms.baked(root)` frees the root. Freeing it again crashes Godot outright.
+- (2026-12-23) `act=sit` puts the feet at the cast's own height. For a chair, make the sitter big enough for its feet to reach the floor (the toad is `h=1.55` in there), or they stick out through the front of it.
+- (2026-12-23) Pip walking toward the camera needs its yaw to be the way he is heading, and the crowd kept outside the camera's own distance.
 - (2026-12-21) Lanterns catching at `dusk` don't read, the sky is too bright. `bluehour` is the light for lanterns, fireworks and glows.
 - (2026-12-21) A crane that pulls back in a village ends inside a roof. Keep it under about 25 m and look at the last frame.
 - (2026-12-21) A parade can't be timed against lines, because people read at their own pace. Put it where the shot needs it with `march to <metres>` under the cut.

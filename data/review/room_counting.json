@@ -1,0 +1,32 @@
+{
+	"title": "The Counting House: hold it in",
+	"look": [
+		"Sit on the stool and clench with Talk until the count reaches 8,000.",
+		"Is it too easy or too hard, and do you see that clenching too soon squeaks?"
+	],
+	"pr": 614,
+	"card": "THE-313",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-12.16,
+			-209.84
+		],
+		"see": [
+			{
+				"at": [
+					-14.28,
+					-207.72
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

@@ -45,8 +45,19 @@ const BARKS_PATH := "res://data/lantern_market/barks.json"
 const H := "res://assets/houses/wickwater/"
 const TT := "res://assets/town3d/"
 const FW := "res://assets/fancy_world/"
-const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb", H + "hut.glb", H + "lily.glb", H + "toad.glb", H + "shed.glb"]
+const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb", H + "hut.glb", H + "lily.glb", H + "toad.glb", H + "shed.glb", H + "row.glb"]
 ## One big building per plaza, set in the first free slot of its ring of houses, its front toward the middle: [model, width in metres].
+## Named places that get their own house in the first free slot of their ring: [model, width in metres] (THE-190).
+const PINNED := {
+	"RR.e1": [H + "shop.glb", 8.0],    # Corner Store
+	"SB.d1": [H + "inn.glb", 9.0],     # Bathhouse Balcony, the inn by the baths
+	"E": [H + "single.glb", 7.6],      # Stair Alley
+	"OC.h1": [H + "row.glb", 11.5],    # Lantern Avenue
+	"OC.a2": [H + "stilt.glb", 8.0],   # Approach Boardwalk
+	"RR.f2": [H + "stilt.glb", 8.0],   # Far Boardwalk
+	"BG.f2": [H + "stilt.glb", 8.0],   # Lantern Launch
+	"SB.c1": [H + "stilt.glb", 8.0],   # Visitors' Landing
+}
 var landmark_at := {}   # square id -> where its landmark stands (for the house-shots probe)
 const LANDMARKS := {"CH.c": [H + "hall.glb", 17.0], "SB.c": [H + "bath.glb", 15.0], "BG.c": [H + "bandstand.glb", 14.0]}
 ## Free CC0 props (Poly Haven), only placed when `cc0_props` is on (flag `--cc0`, or the scene lantern_market_3d_cc0.tscn). THE-198.
@@ -61,6 +72,7 @@ const STREET_CROWD := ["crowd_h1_market_hagglers", "crowd_h1_froglets", "bark_fe
 ## wider each side than the street.
 const Terrain := preload("res://scripts/district_terrain.gd")
 const DistrictGate := preload("res://scripts/district_gate.gd")
+const BlockerGrid := preload("res://scripts/blocker_grid.gd")
 const MESA_PAD := 26.0
 const CAUSEWAY_PAD := 10.0
 ## Fairy light strings hang from this high on the lamp posts, above the bunting.
@@ -114,6 +126,9 @@ var _chunks: Dictionary = {}   # id -> {"def", "state" (none/queued/building/rea
 var _queue: Array[String] = []
 var _building := false
 var _active_blockers: Array = []
+var _grids: Array[BlockerGrid] = []   # the same, sorted by place: one for each piece of town (`_blocked`)
+var _grids_for: Array = []            # the `_active_blockers` they were sorted from
+var _grid_turn := 0
 var standing_npcs: Array[Dictionary] = []       # people who belong to no square (ParcelSnail)
 var standing_blockers: Array[Dictionary] = []   # in the way whatever is built (the rope round the Organ)
 var _active_npcs: Array = []
@@ -1446,7 +1461,8 @@ func _preload_models() -> void:
 		paths.append(lm[0])
 	for p in [T + "stall-red.glb", T + "lantern.glb", T + "tree.glb", T + "tree-high-round.glb", T + "tree-crooked.glb", T + "fence.glb", T + "hedge.glb", T + "stairs-stone.glb",
 			C + "frog/frog_live.glb", C + "squirrel_cel/squirrel_cel_live.glb", C + "goose/goose_live.glb", C + "ox/ox_live.glb", C + "wheelbarrow/wheelbarrow_live.glb",
-			C + "props/apple_basket.glb", C + "props/fruit_stack.glb", C + "props/ice_cream_tub.glb", C + "props/hand_cart.glb"]:
+			C + "props/apple_basket.glb", C + "props/fruit_stack.glb", C + "props/ice_cream_tub.glb", C + "props/hand_cart.glb",
+			C + "props/bunting_strip.glb", C + "props/band_string.glb", C + "props/drum_skin.glb", T + "cart.glb", T + "pillar-wood.glb", FW + "furniture/trashcan.glb"]:
 		paths.append(p)
 	for s in SKINS:
 		paths.append(C + "frog/skins/%s.png" % s)
@@ -1562,8 +1578,9 @@ func _unload(id: String) -> void:
 func _refresh_active() -> void:
 	_active_blockers = []
 	for lk: Dictionary in lakes:
-		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9})
+		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9, "word": "pond"})
 	_active_blockers.append_array(standing_blockers)
+	_grids = [BlockerGrid.new(_active_blockers, _active_blockers)]
 	_active_npcs = []
 	_active_npcs.append_array(standing_npcs)
 	_active_markers = []
@@ -1572,9 +1589,19 @@ func _refresh_active() -> void:
 		var ch: Dictionary = _chunks[id]
 		if ch["state"] == "ready":
 			_active_blockers.append_array(ch["blockers"])
+			if not ch.has("grid"):
+				var movers: Array = []
+				for n: Dictionary in ch["npcs"]:
+					movers.append_array(n.get("group_blockers", []))
+					for own: Dictionary in [n.get("blk", {}), n.get("blocker", {}), (n.get("wander", {}) as Dictionary).get("blocker", {})]:
+						if not own.is_empty():
+							movers.append(own)
+				ch["grid"] = BlockerGrid.new(ch["blockers"], movers)
+			_grids.append(ch["grid"])
 			_active_npcs.append_array(ch["npcs"])
 			_active_markers.append_array(ch["markers"])
 			_active_spots.append_array(ch["spots"])
+	_grids_for = _active_blockers
 
 
 ## Loads the creatures and props only this square has (its placements) on threads before it is built. Left to `_place`, each was
@@ -1589,6 +1616,9 @@ func _fetch_models(def: Dictionary) -> void:
 			files.append(_place_path(it))
 		if String(it["t"]) == "creature" and it.has("skin"):
 			files.append(C + String(it["skin"]))
+		if String(it["t"]) == "kit":   # a hypnotised villager and whoever stands with them
+			for one: Dictionary in [it] + (it.get("party", []) as Array):
+				files.append_array(KitCreature.files(String(one.get("creature", "frog")), String(one.get("skin", ""))))
 		for file in files:
 			if not _held.has(file) and not want.has(file) and ResourceLoader.exists(file):
 				want.append(file)
@@ -1648,10 +1678,27 @@ func _build_next() -> void:
 				walkers.append(C + cp)
 			walkers.append_array(NewModels.paths(NewModels.VILLAGERS.keys()))
 			for cp in walkers:
+				if not _held.has(cp) and not OS.has_feature("web"):   # let go, they were read again in the middle of a walk
+					_held[cp] = load(cp)
 				var n1 := get_child_count()
 				_creature(cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
 				for i in range(get_child_count() - 1, n1 - 1, -1):
 					get_child(i).queue_free()
+				if (Time.get_ticks_usec() - warm_t) / 1000.0 > slice_ms:
+					await get_tree().process_frame
+					if not is_inside_tree():
+						return  # the scene was left meanwhile
+					warm_t = Time.get_ticks_usec()
+			# the first gate, the first signpost and the clips somebody talks with are made now too, not as Pip walks up
+			var firsts: Array[Callable] = [DistrictGate.arch.bind(self, street_half - 0.8, "", ""), DistrictGate.signpost.bind(self, ""), KitCreature.open_clips]
+			for sq: Dictionary in squares.values():
+				for it: Dictionary in sq.get("place", []):
+					if it.get("t", "") == "muddy_rec":
+						firsts.append(MonarchsRec.warm.bind(self, (sq["c"] as Vector2) + _v2(it["at"])))
+			for what in firsts:
+				var made: Variant = what.call()
+				if made is Node:
+					(made as Node).free()
 				if (Time.get_ticks_usec() - warm_t) / 1000.0 > slice_ms:
 					await get_tree().process_frame
 					if not is_inside_tree():
@@ -1857,6 +1904,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var arc := 9.5 if ring != "trees" else 6.5
 		var n := maxi(int(TAU * ring_r / arc), 5)
 		var landmark_set := false
+		var pin_set := false
+		var skip_slot := false   # a wide pinned house takes the next slot too
 		for i in n:
 			var a := TAU * i / n + rng.randf_range(-0.04, 0.04)
 			var blocked := false
@@ -1866,6 +1915,9 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			if sq.has("open_arc") and absf(angle_difference(a, deg_to_rad(float((sq["open_arc"] as Array)[0])))) < deg_to_rad(float((sq["open_arc"] as Array)[1])):
 				blocked = true   # the side facing a lake stays open
 			if blocked:
+				continue
+			if skip_slot:
+				skip_slot = false
 				continue
 			var p := c + Vector2(cos(a), sin(a)) * ring_r
 			if _inside_other(p, id, 4.0):
@@ -1890,6 +1942,11 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 				path = LANDMARKS[id][0]
 				w = float(LANDMARKS[id][1])
 				landmark_at[id] = p
+			elif PINNED.has(id) and not pin_set:
+				pin_set = true
+				path = PINNED[id][0]
+				w = float(PINNED[id][1])
+				skip_slot = w > 10.0
 			var kit := free_houses and _is_free_id(id) and not LANDMARKS.has(id)
 			steps.append(func() -> void: _house_glb(path, p, c, w, kit, id))
 		# lamps on a ring just inside the houses
@@ -2311,12 +2368,20 @@ func _terrain_pond_at(p: Vector2, pad: float) -> bool:
 	return false
 
 
+## The rocks by size, in steps of 5 cm: one mesh and one ink line each, or every rock in the meadow made its own as Pip walked up.
+var _rock_meshes := {}
+
+
 func _rock(p: Vector2, r: float, yaw: float) -> void:
-	var sm := SphereMesh.new()
-	sm.radius = r
-	sm.height = r * 1.3
-	sm.radial_segments = 8
-	sm.rings = 4
+	r = snappedf(r, 0.05)
+	var sm := _rock_meshes.get(r) as SphereMesh
+	if sm == null:
+		sm = SphereMesh.new()
+		sm.radius = r
+		sm.height = r * 1.3
+		sm.radial_segments = 8
+		sm.rings = 4
+		_rock_meshes[r] = sm
 	var mi := _shape(sm, _mat(0, Color("8d8a82"), Color("6f6c66")), Vector3(p.x, r * 0.25, p.y), yaw, null, true, 0.03)
 	mi.scale = Vector3(1.0, 0.8, 1.25)
 	_blockers.append({"c": p, "r": r * 1.05})
@@ -2396,7 +2461,7 @@ func _undercroft(p: Vector2, yaw: float, width: float, lift: float) -> void:
 const FOOTING := 0.94    # how much of the house's width has to have ground under it
 ## Each model's outline at the ground, as shares of its width (across, deep), a little generous.
 const FOOT := {
-	H + "single.glb": Vector2(0.88, 0.74), H + "shop.glb": Vector2(0.90, 0.98), H + "inn.glb": Vector2(0.94, 1.02), STILT: Vector2(0.64, 0.74), H + "hut.glb": Vector2(0.92, 0.92),
+	H + "single.glb": Vector2(0.94, 0.9), H + "shop.glb": Vector2(0.92, 0.92), H + "inn.glb": Vector2(0.92, 0.9), H + "row.glb": Vector2(0.96, 0.56), STILT: Vector2(0.7, 0.8), H + "hut.glb": Vector2(0.92, 0.92),
 	H + "lily.glb": Vector2(0.9, 0.9), H + "toad.glb": Vector2(0.9, 0.8), H + "shed.glb": Vector2(0.9, 0.8),
 	H + "hall.glb": Vector2(0.9, 0.8), H + "bath.glb": Vector2(0.8, 0.8), H + "bandstand.glb": Vector2(0.9, 0.9),
 	TT + "house_a.glb": Vector2(0.92, 0.88), TT + "house_b.glb": Vector2(0.76, 0.88), TT + "shop.glb": Vector2(1.0, 0.80),
@@ -2434,10 +2499,10 @@ func _drawn_y(p: Vector2) -> float:
 
 ## Where a shop's keeper stands, in the model's own frame at 6.5 m wide (x along the front, y feet height, z from the middle toward
 ## the street, then the keeper's height); the offsets scale with the house's width. The town shop is open over its counter
-## (top at 1.2, from z 1.54 to 1.92), so the keeper is behind that. The Wickwater shop's window is only painted on a flat wall at z
-## 2.41, and a keeper "in" it hung through the glass by the ribs (THE-294): that one stands out under the awning.
+## (top at 1.2, from z 1.54 to 1.92), so the keeper is behind that. The Wickwater shop has a recessed hatch beside its door,
+## and its keeper stands in that.
 const SHOP_WINDOWS := {
-	"res://assets/houses/wickwater/shop.glb": [0.42, 0.0, 3.0, 1.2],
+	"res://assets/houses/wickwater/shop.glb": [1.1, 0.0, 1.6, 1.2],
 	"res://assets/town3d/shop.glb": [0.5, 0.8, 1.05, 1.2],
 }
 var _shop_n := 0
@@ -2576,6 +2641,9 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for k in 2:
 		var wp := pos + rot * Vector3(-0.55 + 1.1 * k - place.x * 0.65, high, 0.4)   # not in front of the keeper
+		if bark_id == "bark_stall_rope":
+			RopeWalk.coil(self, wp, 0.62 - 0.12 * k, 4 - k)
+			continue
 		_piece(C + "props/%s.glb" % goods[(goods_idx + k) % goods.size()], wp, yaw + _rng.randf_range(-20, 20), 0.0, 0.5, Color.WHITE, 0.02)
 	_blockers.append({"c": p, "r": 1.45})
 	if cc0_props:
@@ -2644,7 +2712,7 @@ func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
 				_piece(cask, Vector3(q.x, 0, q.y), float(hash(q) % 360), 0.0, 1.0, Color.WHITE, 0.025)
 			else:
 				_cyl(0.8, 0.9, _mat(7, Color("8a6240")), Vector3(q.x, 0, q.y), null, true, 12)
-			_blockers.append({"c": q, "r": 0.6})
+			_blockers.append({"c": q, "r": 0.6, "word": "barrel"})
 		else:
 			var turn := rng.randf() * 90.0
 			var chest := NewModels.path("crate")
@@ -2652,11 +2720,11 @@ func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
 				_piece(chest, Vector3(q.x, 0, q.y), turn, 0.95, 0.0, Color.WHITE, 0.025)
 			else:
 				_box(Vector3(0.9, 0.8, 0.9), _mat(7, Color("b48f58")), Vector3(q.x, 0, q.y), turn)
-			_blockers.append({"c": q, "r": 0.8})
+			_blockers.append({"c": q, "r": 0.8, "word": "crate"})
 		_dressing_count += 1
 
 
-func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to := "") -> void:
+func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to := "", built := false) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
@@ -2670,10 +2738,26 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 	ViewPrefs.tag_label(l)
 	add_child(l)
 	var ring_col := Color("ffd36a") if kind == "quest" else (Color("b98cff") if kind == "door" else (Color("ff7a5c") if kind == "exit" else Color("7fd0ff")))
-	var ring := _cyl(1.6, 0.03, _mat(0, ring_col, Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.add_to_group(&"marker_rings")   # left out of the picture in cutscenes (Cinema3D)
+	if not built:   # a sign that stands there says so by itself
+		marker_ring(ring_col, 1.9, pos).add_to_group(&"marker_rings")   # left out of the picture in cutscenes (Cinema3D)
 	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind, "interior": interior, "exit_to": exit_to})
+
+
+## A chalked ring on the ground, `wide` metres across.
+func marker_ring(colour: Color, wide: float, pos: Vector3) -> MeshInstance3D:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * wide
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/marker_ring.gdshader")
+	m.set_shader_parameter("colour", colour)
+	m.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY  # after the fog quad, or it paints over it
+	var ring := MeshInstance3D.new()
+	ring.mesh = plane
+	ring.material_override = m
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = pos + Vector3(0, 0.12, 0)
+	add_child(ring)
+	return ring
 
 
 ## A door you can go in by (THE-196): a lit violet frame on a violet ring, a bobbing label that shows from across the square and
@@ -2731,8 +2815,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	if not FireflyCompanion.hosts(sp):  # Firefly's own game: she flies over there herself
 		body = _creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.8})
-	var ring := _cyl(2.2, 0.04, _mat(0, Color("c9814a"), Color.WHITE, 1.0, 0.15), pos + Vector3(0, 0.08, 0), null, false, 28)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring := marker_ring(Color("ffb066"), 2.6, pos)
 	var l := Label3D.new()
 	l.text = "♪ %s ♪" % game.get("title", "")
 	l.font_size = 64
@@ -3078,7 +3161,13 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			if RoomHost.opens(String(it["text"])):   # a door with no room behind it isn't built
 				_door(String(it["text"]), pos, String(it["interior"]), yaw)
 		"marker":
-			_marker(String(it["text"]), pos, String(it.get("kind", "sign")))
+			_marker(String(it["text"]), pos, String(it.get("kind", "sign")), "", "", it.has("sign"))
+			if it.has("sign"):
+				var board := VillageSign.build(self, String(it["sign"]))
+				board.position = pos
+				board.rotation.y = deg_to_rad(yaw)
+				for q: Array in VillageSign.POSTS[it["sign"]]:
+					_blockers.append({"c": p + Vector2(q[0], q[1]).rotated(-deg_to_rad(yaw)), "r": float(q[2])})
 		"pond":
 			var rr := float(it.get("r", 3.0))
 			var w := _cyl(rr * 2.0, 0.08, _mat(6, Color("5ea8cf"), Color("a7dbf0")), pos + Vector3(0, 0.02, 0), null, false, 32)
@@ -3086,7 +3175,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			VillageWater.dress(w, rr)
 			var lip := _shape(DistrictGate.kerb(rr, KERB_WIDE, KERB_HIGH), _mat(0, Color("a8a294")), pos, 0.0, null, true, 0.03)
 			lip.name = "PondLip"
-			_blockers.append({"c": p, "r": rr + KERB_WIDE})
+			_blockers.append({"c": p, "r": rr + KERB_WIDE, "word": "pond"})
 		"shape":
 			var n1 := get_child_count()
 			var b1 := _blockers.size()
@@ -3114,6 +3203,15 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"music_stand":
 			MusicStand.attach(self, pos, yaw)   # Fennick's, for the pot that rings and the carved Mothrag
 			_blockers.append({"c": p, "r": 0.35})
+		"stall":
+			# a stall set down by hand, away from the ring of them: "kind" is its place in STALL_BARKS (the rope seller's, THE-224)
+			_stall_at(p, c, STALL_BARKS[int(it["kind"])], int(it["kind"]), "", String(it.get("story", "")), _square_under(p))
+			return   # its keeper is the one with the story
+		"rope_stake":
+			RopeWalk.stake(self, pos)
+			_blockers.append({"c": p, "r": 0.3})
+		"puddle":
+			RopeWalk.puddle(self, pos, float(it.get("r", 1.6)), seed_)
 		"muddy_rec":
 			# Monarch's Rec (THE-301): the mud, its ping pong tables and the two who play there
 			_rec = MonarchsRec.new()
@@ -3294,7 +3392,7 @@ func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "")
 		var fit: Dictionary = what[3]
 		_note_new(_piece(file, Vector3(p.x, 0, p.y), rad_to_deg(atan2(c.x - p.x, c.y - p.y)), fit.get("wide", 0.0), fit.get("tall", 0.0), Color.WHITE, 0.03,
 				0.6 if what[0] == "float_lantern" else 0.0), what[0])
-		_blockers.append({"c": p, "r": room})
+		_blockers.append({"c": p, "r": room, "word": String(what[0])})
 		_dressing_count += 1
 		if what[0] == "well":
 			var well := WishingWell.attach(self, square, spot["pos"], atan2(to_c.x, to_c.y))
@@ -3366,7 +3464,7 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			_blockers.append({"c": p, "r": 1.6})
 		"bush":
 			_piece(T + "hedge.glb", pos, yaw, 2.2, 0.0, Color.WHITE, 0.03)
-			_blockers.append({"c": p, "r": 0.9})
+			_blockers.append({"c": p, "r": 0.9, "word": "bush"})
 		"rock":
 			var stone := NewModels.path("rock_mossy")
 			if stone != "":
@@ -3385,17 +3483,19 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			_barrels(p, rr)
 		"bench":
 			var seat := NewModels.path("bench")
+			var front := yaw   # which way whoever sits on it looks
 			if seat != "":
 				# its back to the outside of the square, whichever way round the map has it
 				var face := Vector2(sin(deg_to_rad(yaw)), cos(deg_to_rad(yaw)))
-				_piece(seat, pos, yaw if face.dot(c - p) >= 0.0 else yaw + 180.0, 2.0, 0.0, Color.WHITE, 0.025)
+				front = yaw if face.dot(c - p) >= 0.0 else yaw + 180.0
+				_piece(seat, pos, front, 2.0, 0.0, Color.WHITE, 0.025)
 			else:
 				_box(Vector3(1.7, 0.12, 0.5), wood, pos + Vector3(0, 0.42, 0), yaw)
 				_box(Vector3(1.6, 0.42, 0.4), _mat(7, Color("6e4c32")), pos, yaw)
-			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw, "top": 0.6 if seat == "" else 1.2})
+			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw, "top": 0.6 if seat == "" else 1.2, "word": "bench", "front": front})
 		"fence", "lowwall":
 			_piece(T + "fence.glb", pos, yaw, 3.5, 0.0, Color(0.85, 0.7, 0.55) if word == "fence" else Color(0.75, 0.75, 0.72), 0.03)
-			_blockers.append({"c": p, "r": 1.3})
+			_blockers.append({"c": p, "r": 1.3, "word": word, "front": yaw})
 		"sign":
 			_box(Vector3(0.14, 1.6, 0.14), wood, pos, yaw)
 			_box(Vector3(1.1, 0.6, 0.08), _mat(7, Color("c9a46a")), pos + Vector3(0, 1.2, 0), yaw)
@@ -3597,41 +3697,24 @@ func _scatter_outside(steps: Array[Callable], def: Dictionary, rng: RandomNumber
 # --- Movement, streaming tick, barks, camera ------------------------------------------------------------------
 
 func _free(p: Vector2, from := Vector2.INF) -> bool:
-	if not _walkable_ground(p):
-		return false
-	for b: Dictionary in _active_blockers:
-		var c: Vector2 = b["c"]
-		if b.has("r"):
-			if p.distance_to(c) < float(b["r"]):
-				# already inside (a villager was placed on top of Pip): moving away is allowed
-				if from != Vector2.INF and from.distance_to(c) < float(b["r"]) and p.distance_to(c) >= from.distance_to(c):
-					continue
-				return false
-		else:
-			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
-			if absf(local.x) < float(b["hx"]) and absf(local.y) < float(b["hz"]):
-				return false
-	return true
+	return not _blocked(p, 0.0, {}, from) and _walkable_ground(p)
+
+
+## Does anything standing now reach `p`? Always the same answer as looking at every one of `_active_blockers`.
+func _blocked(p: Vector2, margin := 0.0, own := {}, from := Vector2.INF) -> bool:
+	if not is_same(_grids_for, _active_blockers):   # a check put its own list in
+		return BlockerGrid.any_at(_active_blockers, p, margin, own, from)
+	for g in _grids:
+		if g.hit(p, margin, own, from):
+			return true
+	return false
 
 
 ## Can a wandering NPC stand at p? Open ground, clear of every blocker but its own (with a body's width to spare) and of Pip.
 func _npc_free(p: Vector2, own: Dictionary) -> bool:
-	if not _walkable_ground(p):
-		return false
 	if _pip != null and p.distance_to(Vector2(_pip.position.x, _pip.position.z)) < 1.0:
 		return false
-	for b: Dictionary in _active_blockers:
-		if is_same(b, own):
-			continue
-		var c: Vector2 = b["c"]
-		if b.has("r"):
-			if p.distance_to(c) < float(b["r"]) + 0.4:
-				return false
-		else:
-			var local := (p - c).rotated(deg_to_rad(float(b["yaw"])))
-			if absf(local.x) < float(b["hx"]) + 0.4 and absf(local.y) < float(b["hz"]) + 0.4:
-				return false
-	return true
+	return not _blocked(p, 0.4, own) and _walkable_ground(p)
 
 
 ## Whether he and Firefly may chat as they go (RoadChat): he is on the move, and nothing else has his attention.
@@ -3741,18 +3824,21 @@ func _mud_slow(p: Vector2) -> float:
 	return _rec.slow_at(p) if is_instance_valid(_rec) else 1.0
 
 
-## What Pip's feet are on, for their sound: "wood" on a square or street, "mud" in Monarch's Rec, "grass" out in the meadow.
-func _ground_kind() -> String:
-	var at := Vector2(_pip.position.x, _pip.position.z)
+const BOARDED: Array[String] = ["Boardwalk", "Duckboard", "Bridge", "Landing", "Lantern Launch", "Balcony"]
+
+
+## What Pip's feet are on, for their sound (PipSounds.GROUNDS), as RoadGround paints it.
+func _ground_kind(at := Vector2(_pip.position.x, _pip.position.z)) -> String:
 	if is_instance_valid(_rec) and _rec.is_mud(at):
 		return "mud"
 	for sq: Dictionary in squares.values():
-		if at.distance_to(sq["c"]) <= float(sq["r"]):
-			return "wood"
-	for st: Dictionary in streets:
-		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, st["a"], st["b"])) <= float(st.get("half", street_half)):
-			return "wood"
-	return "grass"
+		if at.distance_to(sq["c"]) <= float(sq["r"]) and BOARDED.any(func(w: String) -> bool: return String(sq["name"]).contains(w)):
+			return "boards"
+	if _road_floor.stone_dist(at) <= 0.0:
+		return "stone"
+	if _road_floor.earth_dist(at) <= 0.0:
+		return "dirt"
+	return "water" if _terrain != null and VillageWater.wet_at(self, at) else "grass"
 
 
 const SLIDES: Array[float] = [15.0, 30.0, 45.0, 60.0, 75.0]   ## degrees either way, tried in turn
@@ -4314,6 +4400,9 @@ func swirled_near(at: Vector2, r: float) -> int:
 
 func _process(delta: float) -> void:
 	_tuft_stream()
+	if not _grids.is_empty():
+		_grid_turn = (_grid_turn + 1) % _grids.size()
+		_grids[_grid_turn].check_some(20)
 	if _pip == null:
 		return
 	if slice_ms > SLICE_MS:
@@ -4498,7 +4587,7 @@ func _spot_near() -> Dictionary:
 	var best := {}
 	var bd := SPOT_RANGE
 	for sp: Dictionary in _active_spots:
-		if not MinigameSpots.is_open(sp["spot"]):
+		if not MinigameSpots.is_open(sp["spot"]) and not (sp["spot"] as Dictionary).has("closed"):
 			continue
 		var d := pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z))
 		if d < bd:
@@ -4512,22 +4601,40 @@ func _update_spots() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["label"]):
-			if (sp["spot"] as Dictionary).has("when") and place_game == null:
+			if (sp["spot"] as Dictionary).has("when") and place_game == null and cam_scene.is_empty():
 				(sp["label"] as Label3D).visible = MinigameSpots.is_open(sp["spot"])
 				(sp["ring"] as MeshInstance3D).visible = (sp["label"] as Label3D).visible
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
-	_spot_label.say("" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" else "{talk} Play: %s" % near["title"])
+	_spot_label.say("" if near.is_empty() or _starting or (_story != null and _story.busy) or _story_npc_near() != "" \
+			else ("{talk} Play: %s" % near["title"] if MinigameSpots.is_open(near["spot"]) else "{talk} Talk"))
 	# Talk belongs to a conversation while one is open, and to a person or sign in range before a minigame host
 	var story_has_talk := _story != null and (not _story.can_talk() or _story_npc_near() != "")
 	if not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
 			and Input.is_action_just_pressed("talk"):
 		_try_start_minigame(near)
+	elif not near.is_empty() and not _starting and not _auto and not _interior_open and not _int_busy and not story_has_talk \
+			and free_to_chat() and not MinigameLink.busy() and MinigameSpots.thanks_due(near["spot"]) != "":
+		_host_thanks(near)
+
+
+## Pip is back beside a host whose game he has won: they have something to say about it, once, and a few pebbles.
+func _host_thanks(sp: Dictionary) -> void:
+	_starting = true
+	await get_tree().create_timer(0.6).timeout
+	if free_to_chat():
+		await _host_says(sp, MinigameSpots.thanks_due(sp["spot"]))
+		MinigameSpots.thanked(sp["spot"])
+	_starting = false
 
 
 func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = true
+	if not MinigameSpots.is_open(sp["spot"]):
+		await _host_says(sp, String(sp["spot"]["closed"]))
+		_starting = false
+		return
 	await _host_talks(sp)
 	if String((sp["spot"] as Dictionary).get("host", "")) == "place":
 		_play_in_place(sp["spot"])
@@ -4538,11 +4645,15 @@ func _try_start_minigame(sp: Dictionary) -> void:
 
 
 ## A host with a `talk` in spots.json ("conversation res://lines/file.txt") says what the game is before it starts, and
-## its shorter `again` every time after that. They turn to each other, and the camera comes down beside them.
+## its shorter `again` every time after that.
 func _host_talks(sp: Dictionary) -> void:
 	var spot: Dictionary = sp["spot"]
-	var flag := "host_talked_" + String(spot.get("id", ""))
-	var spec := String(spot.get("again" if GameState.get_flag(flag) else "talk", ""))
+	await _host_says(sp, MinigameSpots.intro(spot))
+	GameState.set_flag(MinigameSpots.TALKED + String(spot.get("id", "")))
+
+
+## A host and Pip turn to each other, the camera comes down beside them, and they talk.
+func _host_says(sp: Dictionary, spec: String) -> void:
 	if _story == null or spec == "":
 		return
 	var at: Vector3 = sp["pos"]
@@ -4560,7 +4671,6 @@ func _host_talks(sp: Dictionary) -> void:
 	_show_spot_labels(true)
 	cam_scene = {}
 	_host_mid = Vector3.INF
-	GameState.set_flag(flag)
 
 
 ## Which side of Pip and a host the camera goes to, as a yaw: the one with less in the way, else the one it is nearer.

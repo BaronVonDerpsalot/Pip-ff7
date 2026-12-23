@@ -89,12 +89,19 @@ func _run() -> void:
 	_check(mode != null and paused, "photo mode is open and the game holds still")
 	if mode != null:
 		await _camera_stays_out_of_things(mode, scene)
+		await _poses(mode)
 		await mode.call("take")
 		await _wait(8)
 		await _shot("4-caption")
 		var album: Node = load("res://scripts/photo/album_panel.gd").call("open", self)
 		await _wait(8)
 		await _shot("5-album")
+		album.call("pick")
+		await _wait(3)
+		await _shot("5b-album-big")
+		album.call("ask")
+		await _wait(3)
+		await _shot("5c-album-ask")
 		album.call("close")
 		mode.call("close")
 	await _wait(10)
@@ -141,3 +148,19 @@ func _camera_stays_out_of_things(mode: Object, scene: Node) -> void:
 	await _shot("3b-free-roam")
 	mode.call("_swap_mode")
 	await _wait(3)
+
+
+## Each of his poses, from in front and a little above.
+func _poses(mode: Object) -> void:
+	mode.set("_dist", 3.4)
+	mode.set("_pitch", 0.2)
+	var pose: Object = mode.get("_pose")
+	_check(pose != null, "Pip poses")
+	if pose == null:
+		return
+	for i in 7:
+		mode.set("_yaw", float(mode.get("_yaw")) + 0.5)
+		await _wait(25)
+		await _shot("7-pose-%s" % pose.get("pose"))
+		await mode.call("take")  # fills the album too
+		pose.call("next")

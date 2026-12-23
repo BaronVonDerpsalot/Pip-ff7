@@ -1,13 +1,13 @@
 {
 	"title": "Minigame: Fart flight",
 	"look": [
-		"The marsh is 3D now: water, trees, stilt houses and clouds sliding by, with solid bulrushes, willow and herons.",
+		"The count jumps with every clump, and you're told at halfway and for the last three. Easy mode gives four bumps.",
 		"It's a little harder: tighter gaps, a bit faster, and herons from the 6th clump. Too much, or about right?"
 	],
-	"pr": 521,
+	"pr": 604,
 	"card": "THE-272",
 	"added": "2026-12-22",
-	"rev": 2,
+	"rev": 3,
 	"order": 250,
 	"jump": {
 		"game": "fart_flight",

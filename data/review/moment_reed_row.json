@@ -1,0 +1,22 @@
+{
+	"title": "Reed Row's moment: the foot that joined in",
+	"look": [
+		"Walk west. It cuts to the toad's front room, where Pip never goes.",
+		"Is it funny, and does it set up him stamping in the finale? Cancel or Menu skips it. Does skipping feel clean?"
+	],
+	"pr": 609,
+	"card": "THE-211",
+	"added": "2026-12-23",
+	"order": 3,
+	"jump": {
+		"chapter": "wk_visitors",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			186,
+			0
+		]
+	}
+}

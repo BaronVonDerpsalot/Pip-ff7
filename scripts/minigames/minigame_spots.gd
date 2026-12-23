@@ -9,6 +9,12 @@ const FILE := "res://data/minigames/spots.json"
 const SPOT_SCENE := "res://scenes/minigame_spot.tscn"
 const SCREEN_DIR := "res://scenes/screens/"
 
+## Flags for a spot's id: its host has introduced the game, and has thanked Pip for winning it.
+const TALKED := "host_talked_"
+const THANKED := "host_thanked_"
+## What a first win is worth.
+const WIN_PEBBLES := 15
+
 static var _data := {}
 static var _loaded := false
 
@@ -53,6 +59,36 @@ static func finished_flags(spot: Dictionary) -> Array:
 	return [String(spot["won"]), "skipped_" + String(spot["minigame"])] if spot.has("sets") else []
 
 
+## What a host says to Pip the first time he comes back having won, "" when it isn't due. A game says it was won with the
+## flag its `done` names; a spot that is a step in a quest (`sets`) has its own ending.
+static func thanks_due(spot: Dictionary) -> String:
+	if spot.has("sets") or not has_won(spot) or GameState.get_flag(THANKED + String(spot.get("id", ""))):
+		return ""
+	return String(spot.get("won_talk", ""))
+
+
+static func has_won(spot: Dictionary) -> bool:
+	var done: String = (minigames().get(String(spot.get("minigame", "")), {}) as Dictionary).get("done", "")
+	return done != "" and bool(GameState.get_flag(done, false))
+
+
+## The host has said it: the pebbles, once.
+static func thanked(spot: Dictionary) -> void:
+	var flag := THANKED + String(spot.get("id", ""))
+	if GameState.get_flag(flag):
+		return
+	GameState.set_flag(flag)
+	Inventory.ensure_started()
+	GameState.pebbles += WIN_PEBBLES
+
+
+## What the host says before a go: `talk` the first time, `again` after that, or `again_won` once Pip has won, if it has one.
+static func intro(spot: Dictionary) -> String:
+	if not GameState.get_flag(TALKED + String(spot.get("id", ""))):
+		return String(spot.get("talk", ""))
+	return String(spot.get("again_won", spot.get("again", "")) if has_won(spot) else spot.get("again", ""))
+
+
 ## The scene path a spot's screen id names ("h1_bandstand_day_01" -> res://scenes/screens/h1_bandstand_day_01.tscn).
 static func screen_path(screen_id: String) -> String:
 	return SCREEN_DIR + screen_id + ".tscn"
@@ -67,14 +103,15 @@ static func spots_on(scene_path: String) -> Array:
 	return out
 
 
-## Drops each of this screen's spots in, under World, beside Pip. Called by Screen._ready.
-static func populate(screen: Node) -> void:
+## Drops each of this screen's spots in, under World, beside Pip. Called by Screen._ready, and again by the screen when
+## its story scenes are over. False while the story still has something to play here.
+static func populate(screen: Node, fade := false) -> bool:
 	var world := screen.get_node_or_null("World")
 	var spot_scene := load(SPOT_SCENE) as PackedScene
 	if world == null or spot_scene == null:
-		return
+		return true
 	if screen is Screen and Prologue.story_waits(screen as Screen):
-		return  # one thing at a time: on a story run the minigame is here once this screen's scenes are over
+		return false  # one thing at a time: on a story run the minigame is here once this screen's scenes are over
 	for spot: Dictionary in spots_on(screen.scene_file_path):
 		var game: Dictionary = minigames().get(spot.get("minigame", ""), {})
 		if game.is_empty():
@@ -91,4 +128,18 @@ static func populate(screen: Node) -> void:
 		node.height_factor = spot.get("height_factor", 0.7)
 		var at: Array = spot.get("at", [960, 800])
 		node.position = Vector2(at[0], at[1])
+		node.talks = spot
 		world.add_child(node)
+		if fade:
+			node.modulate.a = 0.0
+			node.create_tween().tween_property(node, "modulate:a", 1.0, 0.8)
+	return true
+
+
+## Whether nobody is standing where one of this screen's hosts goes, so none lands on top of Pip.
+static func room_on(screen: Screen) -> bool:
+	for spot: Dictionary in spots_on(screen.scene_file_path):
+		var at := Vector2(spot["at"][0], spot["at"][1])
+		if at.distance_to(screen.pip.position) < screen.height_at(at.y) * 0.8:
+			return false
+	return true

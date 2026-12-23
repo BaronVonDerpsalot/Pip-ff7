@@ -242,7 +242,7 @@ Pip [neutral]: She's...
 wait 1.0
 Pip [neutral]: She's warm.
 wait 0.8
-Pip [worried]: That's all I've got. I only see her when I'm asleep.
+Pip [worried]: That's all I've got. I only see her when I'm resting my eyes.
 Firefly [neutral]: That's not much to walk across the world for.
 Pip [happy]: It's LOADS.
 wait 0.8
@@ -288,7 +288,7 @@ Firefly [happy]: Then we ask everybody. Lanterns first.
 # At Wickwater's gate, after dark. The town opens the next morning. Draft wording.
 Firefly [neutral]: Everybody's gone to bed, Pip. We'll go in when it's light.
 Pip [neutral]: I'm not even a bit...
-(He's asleep. He's asleep standing up.)
+(His eyes have shut. He's still standing up. A leaf comes down, and he puffs it back up again.)
 Firefly [happy]: ...tired. No. Of course you're not.
 
 == end_card

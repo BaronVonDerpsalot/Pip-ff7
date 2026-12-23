@@ -189,6 +189,44 @@ Seller: Everybody turned their heads. And nobody looked away.
 == lm_pots_again
 Seller: Lid's extra. Everyone wants a lid since the tubs. Don't know what they think's getting in.
 
+# --- Hold the other end (THE-224): the rope stall, and the stake at the foot of the big steps. From the same plan, "Quest 3",
+# with who, what and where spelled out; brainstorm. What he shouts down the rope is in scripts/rope_walk.gd. ---
+
+== lm_rope_measure_ask
+Seller: Reed rope! Best in the marsh. Never dries. Never snaps. Never smells nice.
+Pip [happy]: What's it for?
+Seller: Measuring, today. Everyone wants the causeway measured. That's the long road over the water, a good way from here. But nobody ever says to where.
+Seller: So I'm measuring to the steps instead, and they'll have to make do. I only need somebody to hold the other end.
+Pip [happy]: I'll hold it! I hold things brilliantly!
+Seller: See that street, and the big steps at the top? There's a stake at the bottom of them with a red flag on. Walk your end over to it. I'll stay here and count.
+Seller: Don't stop, or it sags. Don't run, or it jumps right out of your hands. And don't take it through a puddle, it'll never come out.
+Pip [worried]: ...You said it never dries.
+Seller: It never DRIES. It's also never been washed.
+(He puts the end of the rope in Pip's paw. It's damp. It has been damp for years.)
+
+== lm_rope_measure_waiting
+Seller: Take this end up the street, to the stake with the red flag, at the bottom of the big steps. Don't stop, don't run, and go round the puddles.
+Seller: If it gets away from you, run after it. It's only coming home.
+
+== lm_rope_measure_done
+(Pip arrives at the stall quite a lot faster than he left it.)
+Seller: Got you! Forty-one Pips. The steps are forty-one Pips from my stall.
+Pip [happy]: That's a number! I did a number!
+Seller: It's a very small causeway, in the end. Everyone's going to be a little disappointed. Don't tell them.
+Pip [surprised]: What's a Pip?
+Seller: It's you. I had to measure in something.
+(He snips a bit off the end of the rope, holds it up against Pip, ears and all, and gives it to him.)
+Seller: There. One Pip. If anybody ever asks how long something is, you're the only one who can say.
+
+== lm_rope_again
+Seller: The market's going over to Pips. The cloth stall wants to know if you come in halves.
+
+== lm_rope_murk
+Seller: Not now. I'm tying things down. I'm tying everything down.
+
+== lm_rope_stake
+(A stake with a red flag on it. All round it there's a groove, about as wide as a rope. A lot of people have measured to here.)
+
 # --- The fruit stack (THE-125): the stall in the Dumpling Quarter. The user's joke; brainstorm wording around his lines. ---
 
 == lm_fruit_stack_try
@@ -217,10 +255,19 @@ Donkey: The lake. It's flat. That's a rare thing in a lake, and I like to put st
 Donkey: Here's how. Two presses. The first is how hard you throw. The second is how steep.
 Donkey: Hard as you can, and nice and flat. Stop it in the green and the stone hops. Too steep and it goes plop.
 Pip: I like plop.
-Donkey: Everybody likes plop. Nobody gets remembered for it. Go on, there's a good flat one by your foot.
+Donkey: Everybody likes plop. Nobody gets remembered for it.
+Pip: What do you get remembered for?
+Donkey: Seven. I did seven hops, once. Nobody's done eight. Go on, there's a good flat one by your foot.
 
 == lm_skim_again
 Donkey: Back for another go? Throw it hard, and stop it in the green.
+
+== lm_skim_won
+Donkey: That was more than seven.
+Pip [happy]: I went past SEVEN!
+Donkey: Nineteen years I've had seven. I used to say it to myself, of an evening. Seven.
+Pip [worried]: ...Sorry.
+Donkey: No, no. It's a weight off. Now I've got something to do tomorrow. Here, fifteen pebbles. The round ones. They're no good to me.
 
 # --- Mushroom stacking (THE-16): the badger in the market, before the game starts. Draft wording. ---
 
@@ -239,3 +286,8 @@ Market badger: Then we don't talk about it, and I move to another town. Again.
 
 == lm_stack_again
 Market badger: Back for more derptris. It starts like this. Ask the tadpoles.
+
+== lm_stack_won
+Market badger: You've done it. It's tidy. I've never seen it tidy.
+Pip [happy]: I ate the ROWS!
+Market badger: I saw. I'll have to tell the tadpoles it's got an end. I don't know how they'll take it. Here, fifteen pebbles, and don't lean on anything on your way out.

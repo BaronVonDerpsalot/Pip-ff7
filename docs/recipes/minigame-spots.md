@@ -21,6 +21,13 @@ Each spot in `spots.json` also has `lantern_market: [x, z]` (metres). `scripts/l
 - Portraits come from `tools/portraits/faces.tscn` (add the creature to `CAST`). An unnamed animal borrows a voice of its own kind: `ALIASES` in `tools/voice/pack_voices.py` and in `assets/voice/presets.json`.
 - Hear and see them all: `xvfb-run -a godot --path . --resolution 1280x720 --rendering-method gl_compatibility res://scenes/wickwater_3d.tscn -- --hosts --shot=<dir>` (about 2 minutes; without `--shot` and with `--headless` it only checks; `--game=<id>` for one).
 
+## Getting to a game, and coming back from it (THE-322)
+- **Somebody sends him.** A new game wants a mention from the people a quest already takes Pip past: a `then:` on a giver's or a pickup's talk in `lines/story_3d.txt`, a one-line set in `lines/street_talk.txt` ("The games, until Pip has had a go"), or a chat in `lines/road_chat.txt`. All of them check `!flag:played_<id>`, so they stop once he has been. Passers-by lines are tied to one chapter each, so the games don't drown the story's news.
+- **A first win is noticed.** The game's `done` in `minigames` names the flag it sets when won. When Pip is back beside the host, the host says `won_talk` by itself, once, and gives `MinigameSpots.WIN_PEBBLES`. Say the pebbles in the words, as nothing else shows them. `again_won` replaces `again` after a win, for a host whose trouble is over. Quest spots (`sets`) have their own ending instead.
+- **A game that waits for the story** has `when` and `closed`: until the checks pass there is no title over the host, and Talk gets the `closed` words, which should say who to see (the band's frog sends him to Fennick).
+- On the Prologue's screens the hosts stand back while a story scene is still to play, and come in when the last one is over (`Screen._bring_hosts`), never on top of Pip.
+- Conduct the choir (`scenes/rhythm/frog_choir.tscn`) is parked: no host, no instructions, can't be lost. The scene is kept for a rebuild.
+
 ## Gotchas
 - A minigame that changes scene itself must call `MinigameLink.leave()` when `MinigameLink.active()`, as `RhythmStage` does, or it strands the player in the menu. No other game changes scene.
 - Spots stand on screens that exist but may be gated by `release.json`; the editor ignores the gate, so they can all be probed.
@@ -38,5 +45,5 @@ The sneak past the Organ (`pond_lullaby`) is the example. On the spot: `when:` c
 - A number the game copies once in `_ready` (the gas refill) only changes on the next visit.
 - Skip leaves and sets `skipped_<id>`, which counts as getting through it for a quest spot (below).
 - The two failable set pieces (tiptoe, barrow race) are in `district_3d.gd`: after two fails the same card offers try again, easy mode, or skip, and skipping sets the block's `sets:` flag and pays its `on_set`.
-- Symbol sudoku asks `easy()` itself: Pip's hints are then always right, instead of every third one. Not eased: the frog duet's three slips and eight notes (constants). The dance-off also has its own Easy, Normal and Hard, picked on its first card.
+- Symbol sudoku asks `easy()` itself: Pip's hints are then always right, instead of every third one. So do the frog duet (six notes to win, five slips), fart flight (four bumps) and Mushroom Snake (longer to turn away from a wall). The dance-off also has its own Easy, Normal and Hard, picked on its first card.
 - Probe: `godot --headless --path . res://tests/run_tests.tscn -- only=minigame_assist`; pictures: `scratch/minigame_assist/shot.tscn`.

@@ -35,7 +35,9 @@ func _ready() -> void:
 		wildlife = SmallWildlife.in_wickwater(self)
 		NightLook.attach(self)
 		lanterns = LakeLanterns.attach(self)
+		rope = RopeWalk.attach(self)
 		VillageWater.attach(self)
+		sounds = PlaceSounds.in_wickwater(self)
 		GrassStir.in_wickwater(self)
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
@@ -50,12 +52,15 @@ var lamp_flare: LampFlare
 var lanterns: LakeLanterns   ## the ones Pip launches on Lantern Lake, and the festival's (THE-319)
 var steam: TownSteam   ## the Steam Baths' steam and the chimneys' smoke (THE-317)
 var wildlife: SmallWildlife   ## birds, butterflies, dragonflies, fish rings, fireflies (THE-316)
+var sounds: PlaceSounds   ## the fountain, the reeds, the baths, birds and frogs (THE-312)
+var rope: RopeWalk   ## the rope seller's, with Pip on the other end (THE-224)
 var parcel_snail: ParcelSnail   ## crossing town with a parcel (THE-308)
 
 
 func _physics_process(delta: float) -> void:
 	creeping = _hush.near()
-	super(delta)
+	if rope == null or not rope.holds_pip():
+		super(delta)
 
 
 func _run_refused() -> void:
@@ -63,7 +68,15 @@ func _run_refused() -> void:
 
 
 func someone_speaks() -> bool:
-	return super() or _hush.speaking()
+	return super() or _hush.speaking() or (rope != null and rope.speaking())
+
+
+func free_to_chat() -> bool:
+	return super() and (rope == null or not rope.busy())
+
+
+func against_the_clock() -> bool:
+	return super() or (rope != null and rope.busy())
 
 
 func _run_flags(args: PackedStringArray) -> void:
@@ -77,6 +90,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_cutscene_shots.call_deferred(_arg_value("--cutscene="))
 	elif args.has("--openings"):
 		_openings_probe.call_deferred()
+	elif args.has("--moments"):
+		_moments_probe.call_deferred()
 	elif args.has("--spine"):
 		_spine_probe.call_deferred()
 	elif args.has("--lake-game"):
@@ -1206,6 +1221,38 @@ func _host_probe(spot: Dictionary) -> void:
 			await _press_talk()
 		_check(not _story.busy and cam_scene.is_empty(), "%s: and ends, and the camera is Pip's again" % id)
 		await get_tree().create_timer(0.3).timeout
+	if spot.has("won_talk"):
+		await _host_thanks_probe(spot, sp)
+
+
+## Once the game is won the host speaks first, pays, and has done with it. One that is waiting for the story says so.
+func _host_thanks_probe(spot: Dictionary, sp: Dictionary) -> void:
+	var id: String = spot["minigame"]
+	if spot.has("closed"):
+		_check(not MinigameSpots.is_open(spot), "%s: is waiting for the story" % id)
+		_try_start_minigame(sp)
+		await get_tree().process_frame
+		_check(_story.busy, "%s: `closed` plays" % id)
+		while _story.busy:
+			await _press_talk()
+		await get_tree().create_timer(0.3).timeout
+		_check(place_game == null and not _starting, "%s: and no game starts" % id)
+		GameState.set_flag(String(spot["when"]).trim_prefix("flag:"))
+	Inventory.ensure_started()
+	var had := GameState.pebbles
+	GameState.set_flag(MinigameSpots.minigames()[id]["done"])
+	var t0 := Time.get_ticks_msec()
+	while not _story.busy and Time.get_ticks_msec() - t0 < 20000:
+		await get_tree().process_frame
+	var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+	var said := DialogueBox.load_conversation(String(spot["won_talk"]).get_slice(" ", 0), String(spot["won_talk"]).get_slice(" ", 1))
+	_check(box != null and box.text_at(0) == said[0]["text"], "%s: `won_talk` plays by itself" % id)
+	if box != null:
+		await get_tree().create_timer(2.0).timeout
+		await _still(id + "_won")
+	while _starting and Time.get_ticks_msec() - t0 < 120000:
+		await _press_talk()
+	_check(GameState.pebbles == had + MinigameSpots.WIN_PEBBLES and not _story.busy, "%s: and pays, once" % id)
 
 
 ## `-- --stage-games [--game=dance_off] [--shot=<dir>]`: the minigames with a `stage` in spots.json, each started from its
@@ -1224,6 +1271,7 @@ func _stage_game(spot: Dictionary) -> void:
 	var id: String = spot["minigame"]
 	print("PROBE ", id)
 	var host := Vector2(spot["lantern_market"][0], spot["lantern_market"][1])
+	GameState.set_flag("band_tuned")   # the band's own game waits for it
 	if spot.has("when"):   # a step in the tiptoe quest
 		for f: String in ["tiptoe_given", "tiptoe_night", "organ_told", "cutscene:tiptoe_night", "cutscene:organ_stewards"]:
 			GameState.set_flag(f)
@@ -1358,6 +1406,79 @@ func _openings_probe() -> void:
 			_check(Story3D.opening_of(_story.npc_def(id), String(pick[0]).get_slice(" ", 0)) == "", "%s: only once" % id)
 			await get_tree().create_timer(0.8).timeout
 			_check(not _story.cinema.on and _map_hud.visible, "%s: bars gone, map back" % id)
+	get_tree().quit()
+
+
+## What each district's own moment (`moment: yes` in lines/story_3d.txt, THE-211) needs to start, and the flag it leaves behind.
+const MOMENTS := {
+	"lm_welcome": {"chapter": "wk_arrive", "npc": "market_stallholders", "at": Vector2(4, 8), "leaves": "lm_welcomed"},
+	"festival_lights": {"chapter": "wk_festival", "npc": "fennick_glissade", "at": Vector2(262, -10), "leaves": "festival_over"},
+	"reed_row_foot": {"chapter": "wk_visitors", "at": Vector2(60, 0)},
+	"baths_silent": {"chapter": "wk_visitors", "at": Vector2(-20, 400)},
+	"murk_push": {"chapter": "wk_murk", "npc": "toad_stomper", "at": Vector2(8, 200), "leaves": "wickwater_done", "wake": ["organ_1", "organ_2", "organ_3"],
+			"flags": ["murk_arrived"]},
+	"committee_vote": {"chapter": "wk_road", "at": Vector2(0, -222)},
+}
+
+
+## Probe (`-- --moments [--only=a,b]`): each district's moment starts by itself, plays to the end and hands everything back; and Cancel
+## skips it, a second or so in and again halfway, with the story just as far on and nothing left behind.
+func _moments_probe() -> void:
+	print("PROBE the districts' moments (THE-211)")
+	RenderingServer.render_loop_enabled = false
+	_story.cinema.free_beat = true
+	var where := _story_squares()
+	var only := _arg_value("--only=").split(",", false)
+	var found := 0
+	for t: Dictionary in _story.read_triggers():
+		if t.get("moment", "") != "yes":
+			continue
+		found += 1
+		var id: String = t["cutscene"]
+		if not MOMENTS.has(id) or (not only.is_empty() and not only.has(id)):
+			_check(MOMENTS.has(id), "%s is in MOMENTS" % id)
+			continue
+		var m: Dictionary = MOMENTS[id]
+		for skip_at: float in [-1.0, 1.2, 9.0]:
+			var how := "played" if skip_at < 0.0 else "skipped after %.0f s" % skip_at
+			GameState.reset()
+			QuestLog.refresh(true)
+			StorySpine.jump(m["chapter"])
+			for c: Dictionary in _story.read_triggers():
+				GameState.set_flag("cutscene:" + String(c["cutscene"]), c["cutscene"] != id)
+			for f: String in m.get("flags", []):
+				GameState.set_flag(f)
+			for w: String in m.get("wake", []):
+				GameState.set_npc_flag(w, "woken")
+			if m.has("leaves"):
+				GameState.set_flag(m["leaves"], false)
+			_story.links_on = false
+			_sync_story_light()
+			if m.has("npc"):
+				_check(await _go_to_npc(m["npc"], where[m["npc"]]), "%s: reached" % id)
+			var at: Vector2 = m["at"]
+			_pip.position = Vector3(at.x, _ground_y(at.x, at.y), at.y)
+			var sun := _sun.visible
+			var air := _cam.environment
+			var kids := _pip.find_children("*", "", true, false).size()
+			_story.check_triggers(at)
+			_check(_story.busy and GameState.get_flag("cutscene:" + id) == true, "%s: starts" % id)
+			var s := 0.0
+			while _story.busy and s < 200.0:
+				if skip_at >= 0.0 and s >= skip_at:
+					await _press("cancel")
+					skip_at = INF
+					s = 190.0   # it has ten seconds to be over
+				await _story_click()
+				s += 0.25
+			_check(not _story.busy, "%s, %s: it ends" % [id, how])
+			_check(not m.has("leaves") or GameState.get_flag(m["leaves"]) == true, "%s, %s: the story goes on" % [id, how])
+			await get_tree().create_timer(1.5).timeout
+			_check(_cam_follow and not _story.cinema.on and _map_hud.visible and not DialogueBox.is_open(get_tree()), "%s, %s: camera, map and box handed back" % [id, how])
+			_check(_story._fade.color.a < 0.01 and _cam.environment == air and _sun.visible == sun and not stream_frozen, "%s, %s: the village's own light again" % [id, how])
+			_check(_story.cinema.room == null and Vector2(_pip.position.x, _pip.position.z).distance_to(at) < 25.0, "%s, %s: Pip is where he was" % [id, how])
+			_check(_pip.find_children("*", "", true, false).size() <= kids, "%s, %s: and empty-handed" % [id, how])
+	_check(found == 6, "six moments, one a district (%d)" % found)
 	get_tree().quit()
 
 
@@ -2060,7 +2181,7 @@ func _people_probe() -> void:
 	_check(_story.cinema.night == null and not is_instance_valid(get_node_or_null("NightPiano")) and _pip.is_visible_in_tree() and not _story.cinema.holds_pip(), "cinematics: the piano is gone and Pip is his own again")
 	await _play_until(Vector2(256.6, 17), "dream_seen")
 	_check(GameState.get_flag("dream_seen") == true and StorySpine.is_done("wk_night"), "cinematics: then he dreams of the woman, and the night's chapter is done")
-	_check(GameState.item_count("pressed_bluebell") == 1 and _story.cinema.dream == null, "cinematics: he wakes with the bluebell, and the dream is over")
+	_check(GameState.item_count("pressed_bluebell") == 1 and _story.cinema.dream == null, "cinematics: he wakes with the bluebell, and the dream is over (%d bluebells, dream %s)" % [GameState.item_count("pressed_bluebell"), _story.cinema.dream])
 	_check(_sync_and_light() == "bluehour", "cinematics: the evening holds for the road down (%s)" % _light_name)
 	_check(GameState.get_flag("road_lit") != true, "cinematics: the road lamps wait for Pip")
 	await _play_trigger(Vector2(305, 351))

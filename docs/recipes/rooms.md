@@ -9,6 +9,14 @@ furniture, Pip, camera, prompts), and one script a room beside them. Words: `lin
 
 The room has its own world in a SubViewport and the town is switched off meanwhile, so a room costs what the room costs.
 
+## Lost things: something to find in every room (THE-313)
+Each room hides one lost thing, and the Storeroom at Market Square (Lost Property) has a peg for each. The newt hints at where an
+empty peg's thing is, pays five pebbles for each, and with every peg full the last box opens. The list is `THINGS` in
+`scripts/rooms/lost_things.gd`; flags are `lost_<id>` (found) and `lost_<id>_home` (handed in). A thing that belongs to somebody can
+turn up on them once it's home: the moth wears her glasses.
+A new room adds its entry and shape there, calls `hide_lost(at)` in `_furnish`, and writes `lost_<id>`, `store_in_<id>` and
+`store_hint_<id>`. The board makes room for it. Put it half out of sight, but where he can walk to within `reach`.
+
 ## Add a room
 1. **Decide the one thing.** A scene, a toy or a memory, playable in under a minute. No thing, no room.
 2. **The door.** A `"t": "door"` in the layout (`scene-builder-3d.md`); its `text` goes in `RoomHost.ROOMS` with the script.
@@ -21,7 +29,9 @@ The room has its own world in a SubViewport and the town is switched off meanwhi
 6. **Look.** Add the room to `tools/rooms/room_probe.gd` and run it: `xvfb-run -a godot --path . --resolution 960x540
    res://tools/rooms/room_probe.tscn -- --only=<room> --shot=<dir>` (about 40 s a room in the cloud; run several at once). Without
    `--shot`, headless, it only checks. Then `only=rooms` in the tests.
-7. A review item for each room.
+7. A review item for each room, and its lost thing (above).
+8. Somebody new who talks needs a face (`CAST` in `tools/portraits/faces.gd`) and a voice (`ALIASES` in `tools/voice/pack_voices.py` and
+   `aliases` in `assets/voice/presets.json`).
 
 Pieces in the furniture set: bedDouble, bookcaseOpen, bookcaseClosed, loungeSofa, loungeChair, desk, sideTable, chairCushion,
 rugRectangle, lampRoundFloor, lampRoundTable, tableRound, pottedPlant, books, radio (`rugRound` came out as wood: use `round_rug`).
@@ -35,6 +45,14 @@ Meshy charges by the model, so lay many pieces out as one, retexture that once, 
 3. `python3 tools/rooms/furniture_tray.py split textured.glb tray.json assets/rooms/<name>.glb`.
 
 ## Gotchas
+- 2026-12-23: `KitForms.baked(root)` frees `root` itself. Freeing it again crashes Godot outright, with no script error.
+- 2026-12-23: two flat faces in one plane (a ceiling flush with a wall) show as a flickering streak of colour. Set one back by 10 cm.
+- 2026-12-23: a room can move bodily (the beached cabin tips its own `rotation.z`): set `camera.top_level = true` or the eye goes with it.
+- 2026-12-23: a wide "somebody is behind this door" shot needs Pip a metre to the side, or his ears are all anyone sees.
+- 2026-12-23: after bringing main in, import again before a probe: new `class_name`s aren't known until then, and the errors look like yours.
+- 2026-12-23: without a Vulkan driver the probe falls back to OpenGL and the pictures come out too bright and washed out. In the cloud,
+  `apt-get install mesa-vulkan-drivers` first, then they match the game.
+- 2026-12-23: a new variable in `room_3d.gd` with a name a room already uses stops that room loading: run all the rooms after a change there.
 - 2026-12-23: a `KitCreature` with an `action` stands like a statue unless `walking` is true, whatever it is doing (`creature()` sets it).
 - 2026-12-23: a DialogueBox is put on the current scene, which is the switched-off town: `say` sets it going again. Open one any other
   way and it freezes.
