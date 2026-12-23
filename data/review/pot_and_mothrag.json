@@ -4,7 +4,7 @@
 		"Talk to Fennick three times. Pip has already given him the pot, and has the carved Mothrag in his pocket.",
 		"Does hour two opening on the pot work, and do the pot and the carving look right side by side on his stand?"
 	],
-	"card": "THE-223",
+	"pr": 584, "card": "THE-223",
 	"added": "2026-12-23",
 	"order": 46,
 	"jump": {
