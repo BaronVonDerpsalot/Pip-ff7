@@ -1,0 +1,184 @@
+# What the minigame hosts in Wickwater say before their game starts (THE-290): why the game exists, and roughly what
+# to do. The card that follows has the buttons, so no buttons here. Same format as lines/slice.txt. Which host says what
+# is `talk` (the first time) and `again` (after that) in data/minigames/spots.json; how-to: docs/recipes/minigame-spots.md.
+# Draft wording, not canon. The skimming donkey is in lines/lantern_market.txt.
+
+# --- The frog choir (Reed Row Crossing) ---
+
+== mg_choir_hello
+Frog: Spare any change, small one? It's for the choir.
+Pip [happy]: Hoiiiiiii! What does a choir need change for?
+Frog: Coffee. It keeps us awake.
+Pip: Awake for what?
+Frog: For the singing. We sing to pay for the coffee.
+Pip [worried]: What if you just went to bed?
+(The frog looks at him for a long time.)
+Frog: And who'd pay for the coffee?
+Pip: I haven't got any change. I've got wind.
+Frog: Does it keep people up?
+Pip [happy]: It keeps EVERYONE up!
+Frog: Then you're hired. When one of us droops, let them have it. Small voice, small one. Low voice, the worst you've got. Keep us in tune and the crowd pays up.
+
+== mg_choir_again
+Frog: Still on shift. We've nearly saved up for half a cup. Small voice, small one. Low voice, the worst you've got.
+
+# --- Keep the band awake (Bandstand Green) ---
+
+== mg_band_hello
+Frog: You haven't seen a band, have you? Four of them. Last seen on this green, lying down.
+Pip [worried]: Are they poorly?
+Frog: They're professionals. Somebody said "take five", and they each took five.
+Pip: Five what?
+Frog: Hours. In the middle of the chorus.
+Pip [happy]: I can wake people up! I don't even have to try.
+Frog: I'd heard. The wind got here before you did.
+Frog: Run round and blast them before they nod off. And eat the beans that land on the green.
+Pip [worried]: But beans are SAVOURY.
+Frog: So's the music. Off you go.
+
+== mg_band_again
+Frog: They've gone again. One of them did it standing up, for the exercise. Round you go, and eat your beans.
+
+# --- Frog duet (Lantern Lake) ---
+
+== mg_duet_hello
+Frog: You there. That noise, just now. Was that you?
+Pip [worried]: ...Sorry.
+Frog: Don't be sorry. It was in tune.
+Pip [surprised]: It WAS?
+Frog: Four frogs, four notes, every night since I was spawn. Do you know how badly we've wanted a wind section?
+Frog: We croak a tune. You turn round and give it us back, frog by frog. We don't mind which end it comes from.
+Pip [happy]: All my best work's from that end!
+
+== mg_duet_again
+Frog: Ah, the wind section. We croak it, you give it back. Somebody on the far bank cried last time. We've decided it was the good kind.
+
+# --- Mushroom snake (Lantern Market) ---
+
+== mg_snake_hello
+Snail: Don't...
+Pip: Don't what?
+Snail: ...eat the...
+(Pip chews. Pip swallows.)
+Snail: ...mushroom.
+Pip [happy]: It tasted PURPLE!
+Snail: You'll see ice creams. They aren't really there.
+Pip [surprised]: ICE CREAMS?
+Snail: Every one you eat makes you longer. So watch where the rest of you is. I bumped into myself once.
+Pip [worried]: What happened?
+Snail: We don't speak.
+
+== mg_snake_again
+Snail: Don't...
+Pip [happy]: Already have!
+
+# --- Fart flight (the market's west side) ---
+
+== mg_flight_hello
+Beetle: I've got wings, you know. Never used them.
+Pip [surprised]: WHY not?
+Beetle: Have you seen who's up there? Herons.
+Pip: I haven't got wings. I've just got...
+(Pip demonstrates.)
+Beetle: You left the ground.
+Pip: I do that sometimes.
+Beetle: I run a club for things that shouldn't be able to fly. It's only me so far. I do the newsletter.
+Beetle: Get over the marsh and you're in. Little ones, nice and steady, through the gaps in the reeds. If you come down, come down politely.
+
+== mg_flight_again
+Beetle: You made the newsletter. Front page. There's only the one page. Same again? Little ones, nice and steady.
+
+# --- Pip's platformer (Lantern Market) ---
+
+== mg_platformer_hello
+Beetle: I've built a running course. It's very safe. I had an inspector round.
+Pip: What did they say?
+Beetle: Nothing yet. They're still in the second pit.
+Pip [worried]: Are they all right?
+Beetle: They sent up a note. It said "deeper than it looks".
+Beetle: Run, jump, pick up the coins. If something walks at you, land on it. It's rude, but it's quick.
+Pip: And what's at the end?
+Beetle: A flag.
+Pip: What's the flag for?
+Beetle: Do you know, nobody's ever got close enough to ask.
+
+== mg_platformer_again
+Beetle: The inspector's sent up another note. They've started a garden. Off you go, and mind the spikes. I've just had them done.
+
+# --- Symbol sudoku (the badger's rock) ---
+
+== mg_sudoku_hello
+Badger: Somebody's scratched my rock.
+Pip [happy]: I scratched that!
+Badger: Did you.
+Pip: It's got a snail in it!
+Badger: It wants nine snails in it. Never two in the same row. Or column. Or box. Same for the frogs, and the ice creams, and all the rest. And most of them are missing.
+Badger: I only wanted somewhere to sit.
+Pip: Is it a game?
+Badger: It's a way of having a lovely sit down and being furious at the same time.
+Pip [happy]: I'll help! I'm brilliant at it. What is it?
+
+== mg_sudoku_again
+Badger: It's still scratched. I checked. I checked quite a lot, in the night. One of each in every row, column and box.
+
+# --- Dance-off (Lantern Launch). The Toad says no first, always: docs/plans/voice-sheet.md ---
+
+== mg_dance_hello
+Toad: No.
+Pip: I haven't asked anything yet!
+Toad: It's about the mole. It's always about the mole.
+Toad: He's been dancing since breakfast. Eyes like whirlpools. Never puts a foot wrong.
+Pip: He's really GOOD.
+Toad: He's perfect. That's what's the matter with him.
+Toad: Out-dance him and the crowd's yours. You can take them away with you. Far away. Step when the arrows reach the front.
+Pip [happy]: Will you dance too?
+Toad: No.
+
+== mg_dance_again
+Toad: No. The mole's still at it, if you want something to do. That wasn't a yes.
+
+# --- Conduct the choir (the north of the market) ---
+
+== mg_conduct_hello
+Frog: We've got four voices and nobody to point at them.
+Pip [happy]: I can point! I point at things all the TIME!
+Frog: That's all conducting is. Don't tell the last one. He'd bought a coat.
+Pip: Where did he go?
+Frog: He pointed at the wrong frog. We all stopped and looked at him. He's a farmer now.
+Frog: When a voice's turn comes round, point at it. That's the job.
+Pip [worried]: And if I get it wrong?
+Frog: Do you like farming?
+
+== mg_conduct_again
+Frog: Maestro. The low voices have been practising being pointed at. Same as before, and no flapping.
+
+# --- Lullaby tiptoe (the pond). Firefly hosts it herself. Pip never shouts here ---
+
+== mg_lullaby_hello
+Firefly: The Organ's asleep. We're going round it. Quietly.
+Pip: I'm brilliant at quiet. I did a whole one once.
+Firefly: A whole what?
+Pip: A quiet.
+Firefly: One step each time a footprint reaches the ring. When it snores, be a statue.
+Pip [worried]: What if I need to... you know.
+Firefly: Then we run. I've already picked a direction.
+
+== mg_lullaby_again
+Firefly: It's dropped off again. Step on the ring, statue on the snore. And Pip? No beans first.
+
+# --- Pip goes zorbing (Pipe Hill) ---
+
+== mg_zorb_hello
+Badger: See that hill?
+Pip: Yes!
+Badger: See that ball?
+Pip [happy]: YES!
+Badger: Well, that's the whole idea, really.
+Pip: Has anyone ever been down in it?
+Badger: A sheep. By accident. It was never the same again. Much happier.
+Badger: In you get. Lean to steer. Lean back if you regret it. Mind the streams, the other sheep, and the edge, which goes all the way down both sides.
+Pip: What's your name?
+Badger: ...Nobody's ever asked. I'll have to look it up.
+
+== mg_zorb_again
+Badger: I've wiped the ball down. Don't ask what off. Lean to steer, lean back if you regret it.

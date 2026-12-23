@@ -1,0 +1,17 @@
+{
+	"title": "Every minigame's host has something to say",
+	"look": [
+		"Talk to the frog at Reed Row Crossing: the choir needs change for coffee. Then try any other host.",
+		"Judge the jokes and the closer camera. Each has a long version the first time and one line after that."
+	],
+	"pr": 531,
+	"card": "THE-290",
+	"added": "2026-12-23",
+	"order": 79,
+	"jump": {
+		"see": [{"at": [244, 226], "say": "Talk to the frog about the choir."}],
+		"chapter": "wk_arrive",
+		"flags": {"lm_welcomed": true, "firefly_joined": true},
+		"at": [244, 229]
+	}
+}

@@ -49,3 +49,22 @@ func test_spots_are_placed_sensibly() -> void:
 			if exit_node is Polygon2D:
 				check(not Geometry2D.is_point_in_polygon(at, exit_node.polygon), "spot %s stands in an exit of %s" % [id, spot["screen"]])
 		screen.free()
+
+
+## A host says what the game is before it starts: `talk` the first time, `again` after that. Everyone who speaks there
+## has a face and, but for Pip, a voice.
+func test_hosts_introduce_their_games() -> void:
+	for spot: Dictionary in MinigameSpots.spots():
+		var id: String = spot["id"]
+		for key: String in ["talk", "again"]:
+			var spec := String(spot.get(key, ""))
+			check(spec.contains(" res://"), "spot %s: no `%s`" % [id, key])
+			if not spec.contains(" res://"):
+				continue
+			var lines := DialogueBox.load_conversation(spec.get_slice(" ", 0), spec.get_slice(" ", 1))
+			check(not lines.is_empty(), "spot %s: no conversation %s" % [id, spec])
+			for line: Dictionary in lines:
+				var who := String(line["speaker"])
+				if who != "":
+					check(DialogueBox.portrait_for(who) != null, "%s: %s has no portrait" % [spec, who])
+					check(who == "Pip" or Babble.has_voice(who), "%s: %s has no voice" % [spec, who])

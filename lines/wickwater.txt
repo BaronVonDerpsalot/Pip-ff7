@@ -299,14 +299,6 @@ Steward: (whispering) Then we'll all find our own way home in the dark. Follow y
 == wk_steward_2_after
 Steward: (whispering) I've put the rope back. I've tied it twice. Please don't let her make any more soup.
 
-== wk_sneak_hello
-Firefly: (whispering) Along the bank, one step on each beat. If it snores, stop.
-Pip [worried]: (whispering) What do YOU do?
-Firefly: (whispering) I go first, and I don't flicker.
-
-== wk_sneak_again
-Firefly: (whispering) Again? On the beat. Still when it snores.
-
 == wk_sneak_done
 Pip [surprised]: (whispering) Did we do it? Are we past?
 Firefly: (whispering) We're past. Don't cheer.

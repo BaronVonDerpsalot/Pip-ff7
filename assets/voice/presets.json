@@ -126,6 +126,12 @@
     "shopper": "villager",
     "seller": "villager",
     "sitter": "villager",
-    "visitor": "villager"
+    "visitor": "villager",
+    "frog": "drummer",
+    "badger": "tamsin",
+    "market badger": "tamsin",
+    "beetle": "fenwick",
+    "donkey": "barnaby",
+    "snail": "hobb"
   }
 }

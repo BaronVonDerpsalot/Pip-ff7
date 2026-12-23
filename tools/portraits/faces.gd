@@ -28,6 +28,10 @@ const CAST := {
 	"twitch": ["squirrel", "twitch", 0.0, 0.70, 0.86, 4.0],
 	"fennick": ["fennick", "", 0.0, 0.78, 0.60],
 	"teeterlow": ["teeterlow", "", 0.0, 0.78, 0.60],
+	"badger": ["badger", "", 0.0, 0.80, 0.56],
+	"beetle": ["beetle", "", 0.0, 0.66, 0.86],
+	"donkey": ["donkey", "", 0.0, 0.82, 0.54],
+	"snail": ["snail", "", 0.0, 0.60, 1.0],
 	"tadpole": ["tadpole", "", 0.0, 0.55, 1.1],
 	"market_badger": ["badger", "", 0.0, 0.76, 0.62],
 }

@@ -27,6 +27,9 @@ After re-flashing, remove the device in Windows and pair it again. On a USB cabl
 ## Tilt
 On from power-up: however the cartridge is held one second after switching on is level. **Blow and double tap** (two knocks on the shell while blowing) sets level at any time: the light blinks white for three seconds while you put the cartridge down, then goes solid green as that position is taken. **D2 to ground** or the tuner's **Re-centre** do the same. The blow is still button A while you do it, so in the main game it may also talk or accept. Tilt is the left stick; shake and tap are buttons 17 and 18 (as Windows numbers them). `mode blow` turns tilt off until the next power-up; the optional D1 switch still works (ground is tilt, open again is blow only). If the axes are the wrong way round for how the board sits, use `swap`, `invx`, `invy`, then `save`.
 
+## When the board is missing
+A game with a `CartridgeTilt` node (zorbing, and the fakeout's blow scene) shows a "No cartridge" sign bottom right while none is connected. If it drops out mid-game the game pauses on a card: it resumes when the board comes back, or on any button. This relies on the computer dropping the pad when the board dies, not yet checked on Windows over Bluetooth.
+
 ## Power banks
 A bank switches off when the draw is tiny. Off a computer the board is **greedy**: lights resting white, processor spinning, 32 MHz crystal on, DC/DC regulator off, radio at +8 dBm. `greedy off` (tuner log or serial; lost at power-off) stops it, which a LiPo would want. The extra draw is not measured and may still be under the bank's cut-off; if so the firm fix is a load resistor (100 ohm, half a watt or more, 5V to ground, about 50 mA).
 
