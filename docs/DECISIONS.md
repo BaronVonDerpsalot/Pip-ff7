@@ -283,3 +283,4 @@ Append-only. One dated line each. A later line supersedes an earlier one. Lines 
 - 2026-12-22 — Blow + double tap waits three seconds before taking level. (the user: "Can we delay the tilt calibration for a couple of seconds after the command?") (THE-257)
 - 2026-12-22 — Pip keeps the ski jacket and shades for the whole of zorbing, not only the title card (THE-288). (the user: "Can pip stay in that nightmarish costume all the way through?")
 - 2026-12-22 — The cartridge wastes power on purpose when not on a computer, so a power bank stays on. (the user: "Gonna have to be firmware!") (THE-257)
+- 2026-12-23 — Mushroom stacking uses only the seven regular four-cell shapes, in a basket 10 wide and 18 high, with a piece kept for later and a moment to slide one after it lands; the mushrooms, look and music stay our own (THE-16). (the user: "only the regular tetronimo shapes" and "holding a piece in reserve")

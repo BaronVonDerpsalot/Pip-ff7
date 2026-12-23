@@ -35,7 +35,13 @@ Fart flight, Hello snap, symbol sudoku and Mushroom Snake still play in 2D, with
 - `PipTalkPose` (`scripts/pip_talk_pose.gd`): talking, mouth shapes, teasing and small idle turns for `PipLive3D`, bones moved in code on top of the clip that is playing. Get it with `pip.talk_pose()`.
 - Music of a game's own: `own_music := true`, and play it on the Music bus. Mushroom Snake's waltz is written by `tools/music/mushroom_waltz.py`.
 
+## Mushroom stacking (THE-16, 2026-12-23)
+- `StackBoard` (`scripts/minigames/stack_board.gd`) is the rules with nothing drawn, so tests play it straight. `StackForms` makes the seven mushrooms in code. `scripts/rhythm/mushroom_stack.gd` is the picture, sound and buttons, hung on a `LiveSet` camera, one unit to a cell.
+- Tune feel with its exports: `fall_time`, `lock_delay`, `repeat_after`, `repeat_every`. Easy mode stretches the first two.
+- Its sounds are made by `tools/audio/make_stack_sounds.py`, in E, and pitched down for the second track. Its music: `music.md`.
+
 ## Gotchas
+- (2026-12-23) Ink on a `KitForms` shape stretched long goes thick and spiky at the ends. Bake it (`KitForms.baked`) and the line is even.
 - (2026-12-23) Kenney's cube clouds look like cubes from below or close up. Use `KitForms.cloud`.
 - (2026-12-23) Pip's arms raised straight up vanish behind his head: stop at about 72 degrees.
 - The 2D prototype's own green sweet spot (20 degrees) plopped below full power because a stone hitting steeper than 28 degrees sank. `MAX_IMPACT` is now 34, so 20 degrees at 0.9 power gives about 9 skips (maths checked in `tests/test_minigame_3d.gd`).

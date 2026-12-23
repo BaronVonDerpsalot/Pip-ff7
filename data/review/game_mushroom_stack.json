@@ -1,0 +1,23 @@
+{
+	"title": "Minigame: Mushroom stacking, rebuilt",
+	"look": [
+		"Talk to the badger: does the new introduction make you want to play?",
+		"Turn, drop, keep one for later, and shove a piece along after it lands. Does it feel right on the pad?",
+		"Clear rows close together: the music should fill out. Do the two tracks suit it?"
+	],
+	"pr": 527,
+	"card": "THE-16",
+	"added": "2026-12-23",
+	"order": 211,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			88,
+			-15
+		]
+	}
+}

@@ -1,0 +1,40 @@
+{
+ "name": "kiwano (Filmstro)",
+ "bpm": 146,
+ "beats_per_bar": 4,
+ "loop_beats": 256,
+ "first_beat": 0.128,
+ "fade_beats": 2,
+ "stems": {
+  "low": "kiwano_low.ogg",
+  "medium": "kiwano_medium.ogg",
+  "max": "kiwano_max.ogg"
+ },
+ "moods": [
+  {
+   "name": "explore",
+   "mix": {
+    "low": 1.0,
+    "medium": 0.0,
+    "max": 0.0
+   }
+  },
+  {
+   "name": "tension",
+   "mix": {
+    "low": 0.0,
+    "medium": 1.0,
+    "max": 0.0
+   }
+  },
+  {
+   "name": "battle",
+   "mix": {
+    "low": 0.0,
+    "medium": 0.0,
+    "max": 1.0
+   }
+  }
+ ],
+ "stingers": {}
+}

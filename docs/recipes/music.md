@@ -56,7 +56,10 @@ The frog choir's croaks still sing the generated tune's chords (`CHORDS` in `fro
 | Keep the Band Awake | Gisa's four stems (Filmstro) | `assets/music/gisa/` |
 | The Frog Choir | "Frere Jacques", a round in three stems, 100 bpm | `assets/music/nursery/jacques_*.ogg` |
 | Dance-off | the market's track, 90.02 bpm, first bar at 1.187 s (private; without it, a made-up groove) | `local_music/tracks/market/` |
+| Mushroom stacking | Lajuda, then Kiwano from level 3 (Filmstro), each in three strengths | `assets/music/lajuda/`, `assets/music/kiwano/` |
 | Lullaby Tiptoe | Brahms' Lullaby, 3/4, 76 bpm | `assets/music/nursery/brahms_lullaby.ogg` |
+
+**Music that builds with the play** (mushroom stacking): export a Filmstro track at Low, Medium and Max, cut the same loop from all three (`make_loops.py`, same `--start` and `--len`), and play them together in one `AudioStreamSynchronized`, fading between them with `set_sync_stream_volume`. They stay in step because it is one stream. Level them there, not in the files: Low came out 9 to 12 dB quieter than Max. The source zips are in `../kept-assets/music/Filmstro/mushroom stacking/`.
 
 The nursery tunes are public domain, typed in and rendered with the FluidR3 soundfont (MIT) by `tools/music/nursery_tunes.py`, so they may be shipped. To swap in a recording: a steady tempo, its bpm and the second of its first downbeat (`RhythmStage3D`'s `clock.use_track`); the choir needs three stems of equal length, the band four.
 
