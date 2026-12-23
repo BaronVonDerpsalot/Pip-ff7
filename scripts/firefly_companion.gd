@@ -60,7 +60,9 @@ func _elsewhere() -> bool:
 	if _host.get_node_or_null(^"Firefly") != null:
 		return true  # the first look over the roofs has her
 	var story := _host.get("_story") as Story3D
-	return story != null and story.cinema != null and story.cinema.cast_position("firefly") != Vector3.INF
+	if story == null or story.cinema == null:
+		return false
+	return story.cinema.dream != null or story.cinema.cast_position("firefly") != Vector3.INF
 
 
 func _process(delta: float) -> void:

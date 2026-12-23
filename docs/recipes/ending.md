@@ -4,7 +4,7 @@
 
 ## What plays
 1. **evening**: the village at dusk, four lines, the crowd round the bandstand in live 3D (`scripts/ending_place.gd`), dancing, chatting and stamping by turns while it gets late. On the last line Pip walks in to the stool they saved, and they turn and wave.
-2. **road**: Pip and Firefly at the top of the far road. The lamps catch one after another, he sets off, "To be continued".
+2. **road**: Pip and Firefly at the top of the far road. The lamps are already lit (they caught in `road_lights`, back in the game), he sets off, "To be continued".
 3. **credits**: `lines/credits.txt`, read when it runs, beside an album of what became of everybody. The roll and the album always end together, however long the credits get. Holding Talk speeds both up.
 4. **dedication**: Pip walks back to say goodbye under "for Christine". It moves on with Talk, or by itself after about 18 seconds, to the devlog (`devlog-credits.md`) and then the title. If there is a QR code to hold up, that still waits for a press.
 

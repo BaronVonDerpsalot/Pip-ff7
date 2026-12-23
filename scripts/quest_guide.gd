@@ -15,13 +15,16 @@ const RANGE_MAIN := 70.0
 const RANGE_SIDE := 32.0
 const FADE := 8.0            ## metres over which a mark fades in
 const MAX_MARKS := 6
+const RANGE_TALK := 18.0     ## and for somebody with something new to say, who gets a small cream speech bubble
+const MAX_TALK := 4
+const TALK_STRENGTH := 0.85
 const PLACE_LIFT := 2.4      ## a mark over a place rather than a person floats this high
 const HEAD_LIFT := 0.75      ## above a person's head, or over a thing
 const ARROW_AHEAD := 2.4     ## metres in front of Pip
 const ARROW_LIFT := 0.3
 const ARROW_LOOK := 7.0      ## it points at the spot this far along the trail
 const PICKUPS := &"quest_pickups"   ## placed things to find, with their story id in the meta "story"
-const KINDS := {"give": 0, "step": 1, "item": 2}
+const KINDS := {"give": 0, "step": 1, "item": 2, "talk": 3}
 const STRIP_W := 300.0
 const PAPER := Color("e8d9b4")
 const INK := Color("4a3520")
@@ -51,7 +54,7 @@ func setup(host: Node3D, pip: Node3D, data: WorldMapData, hud: CanvasLayer) -> v
 	mat.shader = preload("res://scripts/quest_mark.gdshader")
 	mat.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY   # after the fog quad, or it paints over the mark
 	var quad := QuadMesh.new()
-	for i in MAX_MARKS:
+	for i in MAX_MARKS + MAX_TALK:
 		var mi := MeshInstance3D.new()
 		mi.mesh = quad
 		mi.material_override = mat
@@ -188,14 +191,38 @@ func refresh(markers: Array[Dictionary], top: float) -> PackedVector2Array:
 		if not taken.has(it["target"]) and _shown.size() < MAX_MARKS:
 			taken[it["target"]] = true
 			_shown.append(it)
+	_add_talkers(live, here, taken)
 	for i in _marks.size():
 		if i < _shown.size():
-			var main: bool = _shown[i]["quest"] == quest
+			var main: bool = _shown[i]["quest"] == quest and _shown[i]["kind"] != "talk"
 			_marks[i].set_instance_shader_parameter("kind", KINDS[_shown[i]["kind"]])
-			_marks[i].set_instance_shader_parameter("world_size", 1.25 if main else 0.85)
+			_marks[i].set_instance_shader_parameter("world_size", 1.25 if main else 0.62 if _shown[i]["kind"] == "talk" else 0.85)
 	_set_strip(String(now["log"]) if not goal.is_empty() else "", top)
 	_trail = PackedVector2Array() if goal.is_empty() or _hunting() else _data.route(here, goal["pos"])
 	return _trail
+
+
+## Whoever is near with something new to say, and no quest mark already, nearest first. The crowd only ever has barks, so
+## this is how the player tells the talkers from the milling about.
+func _add_talkers(live: Dictionary, here: Vector2, taken: Dictionary) -> void:
+	var story := _host.get("_story") as Story3D
+	if story == null:
+		return
+	var talkers: Array[Dictionary] = []
+	for id: String in live:
+		var n: Dictionary = live[id]
+		var at := Vector2(n["pos"].x, n["pos"].z)
+		var d := here.distance_to(at)
+		if n.get("inside", false):
+			continue   # gone indoors on their round
+		if d > RANGE_TALK or taken.has(id) or not _data.is_out(id) or not story.has_news(id):
+			continue
+		if n.has("swirl_node") and GameState.get_npc_flag(id, "woken") != true:
+			continue   # asleep on their feet: the swirl says so already
+		talkers.append({"target": id, "h": float(_data.story_h.get(id, 0.0)), "pos": at, "kind": "talk", "quest": "",
+				"d": d, "reach": RANGE_TALK, "entry": n})
+	talkers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["d"] < b["d"])
+	_shown.append_array(talkers.slice(0, MAX_TALK))
 
 
 func _set_strip(text: String, top: float) -> void:
@@ -258,7 +285,7 @@ func _process(_delta: float) -> void:
 		var foot := Vector3(at.x, float(_host.call("_ground_y", at.x, at.y)), at.y)
 		mi.position = foot + Vector3(0, lift, 0)
 		var d := here.distance_to(at)
-		mi.set_instance_shader_parameter("strength", clampf((float(it["reach"]) - d) / FADE, 0.0, 1.0))
+		mi.set_instance_shader_parameter("strength", clampf((float(it["reach"]) - d) / FADE, 0.0, 1.0) * (TALK_STRENGTH if it["kind"] == "talk" else 1.0))
 		if not named and d < Story3D.TALK_RANGE + 1.0 and String(_host.call("_story_npc_near")) == String(it["target"]):
 			named = true
 			var who := String((_host.get("_story") as Story3D).npc_def(String(it["target"])).get("name", ""))

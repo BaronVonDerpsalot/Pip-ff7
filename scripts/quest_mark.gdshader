@@ -8,7 +8,8 @@ uniform vec3 gold : source_color = vec3(0.95, 0.70, 0.11);
 uniform vec3 cream : source_color = vec3(1.0, 0.95, 0.72);
 uniform vec3 ink : source_color = vec3(0.23, 0.14, 0.07);
 uniform float min_size = 0.046;
-// 0 somebody has a quest (!), 1 go here or talk to them (a pointer), 2 a thing to find (a star)
+// 0 somebody has a quest (!), 1 go here or talk to them (a pointer), 2 a thing to find (a star), 3 somebody with something
+// new to say (a small cream speech bubble, quieter than the rest)
 instance uniform int kind = 0;
 instance uniform float world_size = 0.9;
 instance uniform float strength : hint_range(0.0, 1.0) = 1.0;
@@ -18,7 +19,7 @@ void vertex() {
 	at.y += 0.07 * sin(TIME * 2.4 + at.x);
 	float dist = length((VIEW_MATRIX * vec4(at, 1.0)).xyz);
 	float seen = 2.0 * dist / PROJECTION_MATRIX[1][1];
-	float size = max(world_size, abs(seen) * min_size);
+	float size = max(world_size, abs(seen) * min_size * (kind == 3 ? 0.78 : 1.0));
 	VERTEX = at + (INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y) * size;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(VERTEX, 1.0)).xyz;
 }
@@ -49,6 +50,12 @@ void fragment() {
 		// a fat drop pointing down, with a hole
 		body = seg(p, vec2(0.0, 0.2), vec2(0.0, -0.62), 0.52, 0.06);
 		inner = length(p - vec2(0.0, 0.2)) - 0.2;
+	} else if (kind == 3) {
+		// a round bubble with a tail, and three dots in it
+		vec2 q = vec2(p.x, (p.y - 0.12) * 1.25);
+		body = min(length(q) - 0.66, seg(p, vec2(-0.2, -0.3), vec2(-0.42, -0.74), 0.17, 0.02));
+		inner = min(length(p - vec2(0.0, 0.12)), length(vec2(abs(p.x) - 0.32, p.y - 0.12))) - 0.1;
+		fill = cream;
 	} else {
 		body = length(p) - 0.7;
 		inner = min(seg(p, vec2(0.0, 0.42), vec2(0.0, -0.04), 0.15, 0.08), length(p - vec2(0.0, -0.34)) - 0.125);
@@ -62,5 +69,5 @@ void fragment() {
 	col = mix(kind == 1 ? cream : ink, col, smoothstep(-aa, aa, inner));
 	float glow = (1.0 - smoothstep(0.0, 0.32, body - rim)) * 0.28 * (1.0 - smoothstep(0.8, 1.0, length(p)));
 	ALBEDO = mix(cream, col, a);
-	ALPHA = max(a, glow) * strength;
+	ALPHA = max(a, kind == 3 ? 0.0 : glow) * strength;
 }

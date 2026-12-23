@@ -30,7 +30,7 @@ const CHAIN := [
 	["wk_visitors", "fart", "visitor_3"], ["wk_visitors", "fart", "visitor_4"], ["wk_visitors", "fart", "visitor_5"], ["wk_visitors", "fart", "visitor_6"], ["wk_visitors", "fart", "visitor_7"], ["wk_visitors", "fart", "visitor_8"], ["wk_visitors", "fart", "visitor_9"],
 	["wk_visitors", "fart", "second_drummer"], ["wk_visitors", "talk", "mistle"],
 	["wk_murk", "go", "0,172"], ["wk_murk", "fight", "300"],
-	["wk_murk", "go", "0,172"], ["wk_night", "go", "262,-10"], ["wk_road", "talk", "fennick_glissade"],
+	["wk_murk", "go", "0,172"], ["wk_night", "go", "262,-10"], ["wk_night", "go", "256.6,17"], ["wk_road", "talk", "fennick_glissade"],
 ]
 const SIGHTS := ["OC.a2", "OC.c", "A", "E", "CH.c", "BG.c", "BG.a1", "BG.f2", "RR.c", "RR.a1", "RR.f2", "SB.c", "SB.c1"]
 
