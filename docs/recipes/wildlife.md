@@ -1,7 +1,7 @@
 # Recipe: small wildlife in the 3D places (THE-316)
 
 Birds that go up when Pip runs at them, a flock across the sky, butterflies, dragonflies, fish and their rings by day;
-fireflies from dusk. Scenery only: no words, gags or sounds, nothing blocks the way and nothing is saved.
+fireflies from dusk. Scenery only: no words or gags (their wings, plops and croaks are `place-sounds.md`), nothing blocks the way and nothing is saved.
 
 - Code: `scripts/wildlife/small_wildlife.gd` (what they do), `wildlife_meshes.gd` (their shapes, built from triangles, no
   files), and three shaders beside them. Counts and distances are the constants at the top.

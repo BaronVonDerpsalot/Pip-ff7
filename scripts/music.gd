@@ -39,6 +39,8 @@ const LEAD := 0.06
 const POOL_MIN_S := 90.0
 ## Every this many changes a pool plays its odd track out (ScreenMusic, a district's own track).
 const POOL_ODD_EVERY := 3
+## Between two of a pool's tracks the music rests: this many seconds of only the place itself, after the old one has faded.
+const POOL_REST_S := Vector2(18.0, 32.0)
 ## How fast hush() takes the music down and lets it back, in dB per second.
 const HUSH_SPEED := 14.0
 ## How fast the music ducks under a stinger and comes back, in dB per second.
@@ -94,6 +96,8 @@ var _pool_odd := ""
 var _pool_left := 0.0
 var _pool_changes := 0
 var _pool_fade := 5.0
+## A pool is between two tracks. The place's own sounds come up a little (PlaceSounds).
+var resting := false
 var _hush_to := 0.0
 var _hush_db := 0.0
 var _hush_frame := -10
@@ -153,13 +157,13 @@ func play_track_once(path: String, fade := 1.5) -> void:
 	if not FileAccess.file_exists(path):
 		return
 	_pool.clear()
-	if path != track_path:
+	if path != track_path or resting:
 		_play(path, fade)
 
 
 ## Plays from a pool of tracks, so no place loops one. If a pool track (or `odd`) is already playing it carries
 ## on; otherwise one is picked at random. Once it has played POOL_MIN_S or more, the next comes in at the end of
-## a time through, and every POOL_ODD_EVERY-th change is `odd`. Tracks not on this machine are left out.
+## a time through, after a rest, and every POOL_ODD_EVERY-th change is `odd`. Tracks not on this machine are left out.
 func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 	var here: Array[String] = []
 	for path: String in paths:
@@ -170,11 +174,21 @@ func play_pool(paths: Array, odd := "", fade := 5.0) -> void:
 	_pool = here
 	_pool_odd = odd if FileAccess.file_exists(odd) else ""
 	_pool_fade = fade
+	if resting:
+		return
 	if track_path in _pool or (_pool_odd != "" and track_path == _pool_odd):
 		if _pool_left <= 0.0:
 			_pool_left = _turn_length(fade)
 		return
 	_pool_play(_pool.pick_random(), fade)
+
+
+## Fades the track that has had its turn right out and leaves the pool quiet for a while.
+func _rest() -> void:
+	resting = true
+	_pool_left = _pool_fade + randf_range(POOL_REST_S.x, POOL_REST_S.y)
+	_fade_out(_pool_fade)
+	_log("resting for %.0f s" % _pool_left)
 
 
 func _next_in_pool() -> void:
@@ -183,8 +197,7 @@ func _next_in_pool() -> void:
 	if next == "" or next == track_path:
 		var others := _pool.filter(func(p: String) -> bool: return p != track_path)
 		if others.is_empty():
-			_pool_left = _turn_length(_pool_fade)
-			return
+			others = _pool
 		next = others.pick_random()
 	_pool_play(next, _pool_fade)
 
@@ -213,6 +226,7 @@ func hush(db: float) -> void:
 ## that wants no music, ScreenMusic "none"). Asking again while it is already silent does nothing.
 func silence(fade := 1.5) -> void:
 	_pool.clear()
+	resting = false
 	if track_path == "none":
 		return
 	track_path = "none"
@@ -239,6 +253,7 @@ func _start(next: MusicTrack, fade: float) -> void:
 	_requested_mood = ""
 	var old := _player
 	track = next
+	resting = false
 	if _silencing != null:
 		_silencing.kill()  # a quick return mustn't be faded out by the silence before it
 	if OS.has_feature("web"):
@@ -411,7 +426,10 @@ func _process(delta: float) -> void:
 	if not _pool.is_empty():
 		_pool_left -= delta
 		if _pool_left <= 0.0:
-			_next_in_pool()
+			if resting:
+				_next_in_pool()
+			else:
+				_rest()
 	var now := music_time()
 	if not _pending_mood.is_empty() and now >= float(_pending_mood["at"]):
 		var at: float = _pending_mood["at"]

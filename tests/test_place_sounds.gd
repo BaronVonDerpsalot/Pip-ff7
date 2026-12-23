@@ -1,0 +1,80 @@
+extends SmokeTest
+## The sounds of places (PlaceSounds), Pip's footsteps by ground (PipSounds) and the rests between a pool's tracks (Music): THE-312.
+
+
+func _place(hour: String) -> PlaceSounds:
+	var p := PlaceSounds.new()
+	p.pip_at = func() -> Vector3: return Vector3.ZERO
+	p.light = func() -> String: return hour
+	p.duck = func() -> float: return 0.0
+	p.green = func(_at: Vector2) -> bool: return true
+	p.windy = func(_at: Vector3) -> float: return 0.0
+	p.spots.append({"kind": "fountain", "at": Vector2(0, 0), "r": 2.0})
+	p.spots.append({"kind": "reeds", "at": Vector2(100, 0), "r": 5.0})
+	p.spots.append({"kind": "steam", "at": Vector2(0, 0), "r": 5.0, "when": func() -> bool: return false})
+	add_child(p)
+	return p
+
+
+func test_a_loop_swells_near_its_spot() -> void:
+	var p := _place("day")
+	p.measure(Vector3.ZERO, "day")
+	check(p.levels["fountain"] == 1.0, "the fountain is full beside it")
+	check(p.levels["reeds"] == 0.0, "the reeds are too far off")
+	check(p.levels["steam"] == 0.0, "a spot whose `when` says no is silent")
+	p.measure(Vector3(14, 0, 0), "day")
+	check(p.levels["fountain"] > 0.2 and p.levels["fountain"] < 0.8, "the fountain fades with distance (%.2f)" % p.levels["fountain"])
+	p.measure(Vector3.ZERO, "murk")
+	check(p.levels["fountain"] == 0.0 and p.levels["wind"] > 0.0, "in the murk only the wind is left")
+	p.free()
+
+
+func test_a_room_holds_the_town_still() -> void:
+	var p := _place("day")
+	await frames(20)
+	var fountain := p.get_node("fountain") as AudioStreamPlayer3D
+	check(fountain.playing, "the fountain runs")
+	p.process_mode = Node.PROCESS_MODE_DISABLED
+	check(fountain.stream_paused, "and stops while the town is off")
+	p.process_mode = Node.PROCESS_MODE_INHERIT
+	check(not fountain.stream_paused, "and comes back")
+	p.free()
+
+
+func test_every_wickwater_name_is_a_square() -> void:
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts/wickwater.json"))
+	var names := (layout["squares"] as Array).map(func(sq: Dictionary) -> String: return sq["name"])
+	for kind: String in PlaceSounds.TOWN:
+		check(PlaceSounds.LOOPS.has(kind), "%s is a loop" % kind)
+		for called: String in PlaceSounds.TOWN[kind]:
+			check(called in names, "%s is a square in Wickwater" % called)
+
+
+func test_every_ground_has_footsteps() -> void:
+	for ground: String in PipSounds.GROUNDS:
+		var got := PipSounds._load_steps(PipSounds.GROUNDS[ground]["kinds"])
+		check((got["takes"] as Array).size() >= 3, "%s has several takes" % ground)
+
+
+func test_a_pool_rests_between_tracks() -> void:
+	var music := Music.new()
+	add_child(music)
+	var a := "res://assets/music/estuary/track.json"
+	var b := "res://assets/music/lotis/track.json"
+	music.play_pool([a, b], "", 0.2)
+	await frames(2)
+	var first := music.track_path
+	music._pool_left = 0.0
+	await get_tree().create_timer(0.5).timeout
+	check(music.resting and music._player.volume_db < -60.0, "the pool is quiet between tracks (%.0f dB)" % music._player.volume_db)
+	music.play_pool([a, b], "", 0.2)
+	check(music.resting and music.track_path == first, "crossing into another district doesn't break the rest")
+	music._pool_left = 0.0
+	await get_tree().create_timer(0.5).timeout
+	check(not music.resting and music.track_path != first and music._player.volume_db > -20.0, "then the other track comes in")
+	music._pool_left = 0.0
+	await frames(3)
+	music.play_track_once(music.track_path, 0.0)
+	await get_tree().create_timer(0.3).timeout
+	check(not music.resting and music._player.volume_db > -20.0, "asking for the track that is resting plays it")
+	music.free()
