@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://clauh08u8ijax"
-path="res://.godot/imported/chiptune.ogg-441e06f117333ce45ac37eb8b616a8ff.oggvorbisstr"
+path="res://.godot/imported/chiptune.ogg-af080ed01dd57ffef89de00c082be1ee.oggvorbisstr"
 
 [deps]
 
-source_file="res://tools/devlog_credits/audio/chiptune.ogg"
-dest_files=["res://.godot/imported/chiptune.ogg-441e06f117333ce45ac37eb8b616a8ff.oggvorbisstr"]
+source_file="res://assets/devlog/audio/chiptune.ogg"
+dest_files=["res://.godot/imported/chiptune.ogg-af080ed01dd57ffef89de00c082be1ee.oggvorbisstr"]
 
 [params]
 

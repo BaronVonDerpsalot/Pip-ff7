@@ -14,3 +14,5 @@ from each sound's high-quality MP3 preview, saved as `<id>.mp3`. A copy of those
 | `skim/throw.ogg` | [427979](https://freesound.org/s/427979/) Short Whoosh, 13x | Kinoton |
 
 `ambience/hum_*.ogg` (the tadpoles and the humming reed) are not recordings: `tools/audio/make_hum.py` makes them.
+
+`places/*.ogg` and `pip/step_{boards,stone,dirt,grass,water}_*.ogg` are not recordings either: `tools/audio/make_place_sounds.py` makes them.

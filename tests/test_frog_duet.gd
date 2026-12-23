@@ -65,6 +65,22 @@ func test_win_then_encore() -> void:
 	await _close()
 
 
+func test_easy_mode_is_shorter() -> void:
+	GameSettings.ensure()
+	var was: bool = GameSettings.easy_minigames
+	GameSettings.easy_minigames = true
+	await _open()
+	await _press(&"talk")
+	check(_duet.get("_patience") == 5, "easy mode forgives five slips")
+	for length in range(2, 7):
+		check(await _until("yours"), "Pip gets his go at %d notes" % length)
+		for n in length:
+			await _press(_action(true))
+	check(await _until("won"), "six notes win it in easy mode")
+	GameSettings.easy_minigames = was
+	await _close()
+
+
 func test_lose_then_retry() -> void:
 	await _open()
 	await _press(&"talk")

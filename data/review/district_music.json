@@ -2,7 +2,7 @@
 	"title": "District music",
 	"look": [
 		"Walk from one district to another and listen to the change.",
-		"Does one tune slide into the next without a gap? (It now takes 8 seconds.)"
+		"Does one tune slide into the next? (It takes 8 seconds. If the music happens to be having a rest, it stays quiet.)"
 	],
 	"pr": 410,
 	"card": "THE-286",

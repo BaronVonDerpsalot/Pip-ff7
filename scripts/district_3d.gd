@@ -3741,18 +3741,21 @@ func _mud_slow(p: Vector2) -> float:
 	return _rec.slow_at(p) if is_instance_valid(_rec) else 1.0
 
 
-## What Pip's feet are on, for their sound: "wood" on a square or street, "mud" in Monarch's Rec, "grass" out in the meadow.
-func _ground_kind() -> String:
-	var at := Vector2(_pip.position.x, _pip.position.z)
+const BOARDED: Array[String] = ["Boardwalk", "Duckboard", "Bridge", "Landing", "Lantern Launch", "Balcony"]
+
+
+## What Pip's feet are on, for their sound (PipSounds.GROUNDS), as RoadGround paints it.
+func _ground_kind(at := Vector2(_pip.position.x, _pip.position.z)) -> String:
 	if is_instance_valid(_rec) and _rec.is_mud(at):
 		return "mud"
 	for sq: Dictionary in squares.values():
-		if at.distance_to(sq["c"]) <= float(sq["r"]):
-			return "wood"
-	for st: Dictionary in streets:
-		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, st["a"], st["b"])) <= float(st.get("half", street_half)):
-			return "wood"
-	return "grass"
+		if at.distance_to(sq["c"]) <= float(sq["r"]) and BOARDED.any(func(w: String) -> bool: return String(sq["name"]).contains(w)):
+			return "boards"
+	if _road_floor.stone_dist(at) <= 0.0:
+		return "stone"
+	if _road_floor.earth_dist(at) <= 0.0:
+		return "dirt"
+	return "water" if _terrain != null and VillageWater.wet_at(self, at) else "grass"
 
 
 const SLIDES: Array[float] = [15.0, 30.0, 45.0, 60.0, 75.0]   ## degrees either way, tried in turn
