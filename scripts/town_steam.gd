@@ -37,6 +37,7 @@ const VENTS_EVERY := 8.0       ## metres of a square's edge to one vent, in the 
 const MISTY: Array[String] = ["Steamy Canal", "Steam Path", "Foot Bath Garden"]
 const BANK_WIDE := 12.0         ## metres past a square's edge its bank of steam lies. Low, too: the camera looks down, so from across town the top of the picture is only a few metres up
 const LOOK_EVERY := 0.5         ## seconds between looks at what is standing
+const BUDGET_MS := 0.7         ## of a frame, while a new list is made: in one go it was a 17 ms frame each time a street loaded
 const FLOATS := 20              ## a puff in the MultiMesh's buffer: 12 of place, 4 of colour, 4 of custom
 
 var sources := {}               ## kind -> how many there are now, for the probe
@@ -48,6 +49,9 @@ var _tier := -1
 var _wait := 0.0
 var _buf := PackedFloat32Array()
 var _light := Color.TRANSPARENT
+var _todo: Array[Callable] = [] # what is left to do of the list being made
+var _found := {}                # and its `sources`
+var _houses := {}               # where a house stands -> [its model, then each of its sources: kind and puffs]
 var _kept := {}                 # a source's puffs, made once: they never change
 
 
@@ -89,11 +93,15 @@ func _process(delta: float) -> void:
 		_wait = LOOK_EVERY
 		var tier := Quality.current()
 		if tier != _tier or not is_same(_seen, _host._active_blockers):
+			if tier != _tier:
+				_houses.clear()
 			_tier = tier
 			_seen = _host._active_blockers
 			visible = tier > Quality.Tier.LOW
 			if visible:
 				_fill()
+	if not _todo.is_empty():
+		_work(INF if _mm.instance_count == 0 or _host.slice_ms > _host.SLICE_MS else BUDGET_MS)   # at once while nothing shows yet
 	if visible:
 		_tint()
 
@@ -112,24 +120,38 @@ func _tint() -> void:
 	_mat.set_shader_parameter("smoke", light.darkened(0.38).lerp(Color(0.5, 0.5, 0.55), 0.25 * lum))
 
 
+## Lists what there is to do for a new list of puffs. The old list stands until the new one is ready.
 func _fill() -> void:
-	sources.clear()
-	_buf.clear()
+	_todo.clear()
+	_found = {}
+	_buf = PackedFloat32Array()
 	for blk: Dictionary in _seen:
 		if blk.has("model"):
-			_house(blk)
+			_todo.append(_house.bind(blk))
 	for id: String in _host.squares:
 		if _host._chunks.get(id, {}).get("state", "") != "ready":
 			continue
 		var sq: Dictionary = _host.squares[id]
 		if id.begins_with("SB."):
-			_vents(sq)
+			_todo.append(_vents.bind(sq))
 		if String(sq.get("name", "")) in MISTY:
-			_mist(sq)
+			_todo.append(_mist.bind(sq))
 	# the steam over the baths stands whether or not they are loaded, so you can steer by it from across town
 	for id: String in _host.squares:
 		if id.begins_with("SB."):
-			_over(_host.squares[id])
+			_todo.append(_over.bind(_host.squares[id]))
+	_todo.reverse()   # worked from the end
+
+
+func _work(ms: float) -> void:
+	var from := Time.get_ticks_usec()
+	while not _todo.is_empty():
+		(_todo.pop_back() as Callable).call()
+		if (Time.get_ticks_usec() - from) / 1000.0 > ms:
+			break
+	if not _todo.is_empty():
+		return
+	sources = _found
 	_mm.instance_count = 0
 	_mm.instance_count = _buf.size() / FLOATS
 	if not _buf.is_empty():
@@ -143,13 +165,20 @@ func _ground(p: Vector2) -> Vector3:
 ## A house's chimney (steam in the Steam Baths, smoke anywhere else), or the bathhouse's eaves.
 func _house(blk: Dictionary) -> void:
 	var p: Vector2 = blk["c"]
+	var model: String = blk["model"]
+	var known: Array = _houses.get(p, [])
+	if not known.is_empty() and known[0] == model:
+		for i in range(1, known.size()):
+			_put(known[i][0], known[i][1])
+		return
+	known = [model]
+	_houses[p] = known
 	var width: float = blk["house"]
 	var foot := _ground(p) + Vector3.UP * float(blk["lift"])
 	var turn := Basis(Vector3.UP, deg_to_rad(float(blk["yaw"])))
-	var model: String = blk["model"]
 	if model == BATH:
 		for e in EAVES:
-			_add("eaves", foot + turn * e * width)
+			known.append(_add("eaves", foot + turn * e * width))
 		return
 	var top := Vector3.INF
 	if model == "kit":
@@ -160,9 +189,9 @@ func _house(blk: Dictionary) -> void:
 	if top == Vector3.INF:
 		return
 	if _in_baths(p):
-		_add("roof", foot + turn * top)
+		known.append(_add("roof", foot + turn * top))
 	elif absi(hash(Vector2i(p.round()))) % 10 < SMOKE_IN_10:
-		_add("smoke", foot + turn * top)
+		known.append(_add("smoke", foot + turn * top))
 
 
 func _in_baths(p: Vector2) -> bool:
@@ -204,12 +233,17 @@ func _mist(sq: Dictionary) -> void:
 		_add("mist", _ground(c + Vector2.from_angle(TAU * (i + 0.2) / 6.0) * r * 0.95), 3.0)
 
 
-func _add(kind: String, at: Vector3, spread := -1.0) -> void:
-	sources[kind] = int(sources.get(kind, 0)) + 1
+func _add(kind: String, at: Vector3, spread := -1.0) -> Array:
 	var key := "%s %.1v %d" % [kind, at, _tier]
 	if not _kept.has(key):
 		_kept[key] = _puffs(kind, at, spread)
-	_buf.append_array(_kept[key])
+	_put(kind, _kept[key])
+	return [kind, _kept[key]]
+
+
+func _put(kind: String, puffs: PackedFloat32Array) -> void:
+	_found[kind] = int(_found.get(kind, 0)) + 1
+	_buf.append_array(puffs)
 
 
 func _puffs(kind: String, at: Vector3, spread: float) -> PackedFloat32Array:

@@ -26,6 +26,7 @@ var _farts := 0
 var _due := -1.0
 var _told := false              ## the plants know of something
 var _was := Vector2.INF
+var _near: Array[ShaderMaterial] = []   ## the plants and the turf the stir reaches now
 
 
 static func in_wickwater(host: Node3D) -> GrassStir:
@@ -141,7 +142,9 @@ func _tell(at: Vector2) -> void:
 		return
 	list.resize(STEPS)
 	var mid := box.get_center()
-	_set_all(&"stir", Vector3(mid.x, mid.y, box.size.length() * 0.5))
+	var reach := box.size.length() * 0.5
+	_gather(mid, reach)
+	_set_all(&"stir", Vector3(mid.x, mid.y, reach))
 	_set_all(&"stir_steps", list)
 	_set_all(&"stir_step_count", known)
 	if not blasts.is_empty():
@@ -163,17 +166,30 @@ func _hush() -> void:
 	_was = Vector2.INF
 	if _told:
 		_told = false
+		_gather(Vector2.ZERO, INF)
 		_set_all(&"stir", Vector3(0.0, 0.0, -1.0))
 		_set_all(&"stir_step_count", 0)
 		_set_all(&"stir_blast_count", 0)
 
 
-func _set_all(what: StringName, v: Variant) -> void:
-	for m in mats:
-		m.set_shader_parameter(what, v)
+## Finds what the stir reaches: every plant, and the turf that lies within `reach` of `mid`. Telling all 75 pieces of turf in town
+## cost 0.3 ms a frame. A piece it has just left is told that nothing stirs there.
+func _gather(mid: Vector2, reach: float) -> void:
+	var was := _near
+	_near = mats.duplicate()
 	if _host == null:
 		return
+	var round_ := Rect2(mid, Vector2.ZERO).grow(minf(reach, 1e6))
 	for w: WeakRef in _host.turfs:
 		var m := w.get_ref() as ShaderMaterial
-		if m != null:
-			m.set_shader_parameter(what, v)
+		if m == null:
+			continue
+		if not m.has_meta(&"box") or round_.intersects(m.get_meta(&"box"), true):
+			_near.append(m)
+		elif was.has(m):
+			m.set_shader_parameter(&"stir", Vector3(0.0, 0.0, -1.0))
+
+
+func _set_all(what: StringName, v: Variant) -> void:
+	for m in _near:
+		m.set_shader_parameter(what, v)

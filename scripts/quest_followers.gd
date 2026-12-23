@@ -21,6 +21,7 @@ var _data: WorldMapData
 var _defs: Array[Dictionary] = []
 var _out: Array[Dictionary] = []   # {"id", "def", "body", "at", "hop"}, in the order they were found
 var _way := PackedVector2Array()   # Pip's last footsteps, newest first
+var _hiding: Array[Dictionary] = []   # those still to be found who are standing now
 var _tick := 0.0
 var _t := 0.0
 
@@ -77,6 +78,8 @@ func _process(delta: float) -> void:
 
 ## Who should be out, and who has just gone home.
 func _muster() -> void:
+	_hiding.assign((_host.get("_active_npcs") as Array).filter(func(n: Dictionary) -> bool:
+		return n.has("node") and _defs.any(func(d: Dictionary) -> bool: return d["id"] == n.get("story", ""))))
 	for def in _defs:
 		var id: String = def["id"]
 		var i := _out.find_custom(func(o: Dictionary) -> bool: return o["id"] == id)
@@ -173,9 +176,8 @@ func _drop(body: Node3D) -> void:
 
 ## The ones still hiding: a small sway, so there is something alive to spot between the leaves.
 func _bob_hidden() -> void:
-	for n: Dictionary in _host.get("_active_npcs"):
-		if not n.has("node") or n.has("away") or not is_instance_valid(n["node"]) \
-				or not _defs.any(func(d: Dictionary) -> bool: return d["id"] == n.get("story", "")):
+	for n in _hiding:
+		if not n.has("node") or n.has("away") or not is_instance_valid(n["node"]):
 			continue
 		var body: Node3D = n["node"]
 		if not body.has_meta("rest_y"):
