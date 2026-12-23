@@ -58,6 +58,7 @@
 #   light back 1             the light the scene found; a point can be metres from somebody: mistle+1.5,-2
 #   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
 #   dream <x,z> / dream off  the bluebell glade there, with the woman in it, and Firefly out of the way (her voice plays on the "A voice" lines)
+#   lair on / lair off       the bottom of Lowmere, its middle at 0,2600 (THE-295); lair shape <x,z> <yaw> <secs>, lair burst, lair eyes <secs>
 #   item pressed_bluebell    put a thing in Pip's bundle, unless he has one already
 #   piano set <point> / look / sit / play / wave / down / gone   Pip's night piano; `play` is the player's part (night-piano.md)
 #   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
@@ -293,6 +294,81 @@ march off
 flag visitors_asked
 bars off 0.8 &
 camera follow 1.4
+
+== general_glimpse
+# Meanwhile, at the bottom of Lowmere (THE-295; the user, 23 Dec: "a flash over to the general, planning awful" things). Mistle has just sent
+# Pip to the Organ. The smoke from everybody he has woken has got where it was going, and the general gives the order that sends the murk
+# over the wall. He only ever gives orders: no reasons, no taunts (docs/plans/voice-sheet.md). Pip never knows. No fight. Draft wording.
+# Each creature is cast on one line, so a new model is one word to swap.
+box bottom
+bars on 0.8 &
+music silent 2
+aside 3
+face Pip Pip+-0.42,-0.9
+shot Pip 4.4 205 5 0 up=0.8 fov=42
+Pip [surprised]: Where does all the purple go, when it comes out of them?
+Firefly [worried]: ...Down. It always goes down.
+fade out 1.2
+lair on
+cast general general_dark 0,2600 25 h=2.7 act=idle_2
+cast shroom_1 grunt_purple -3.6,2594.6 12 h=1.5 act=idle
+cast shroom_2 warrior_shroom 4.2,2593.4 -14 h=2.0 act=idle_2
+cast shroom_3 grunt_pale -6.8,2591.8 20 h=1.4 act=idle_2
+cast shroom_4 grunt_green 7.6,2591 -22 h=1.5 act=idle
+shot general 30 8 15 0 up=2.5 fov=46
+music murk 3
+fade in 1.8 &
+shot general 17 -6 8 9 up=2.2 fov=44 &
+wait 2.6
+(Downhill from everywhere, where nobody has ever hung a lamp.)
+shot general 6.4 24 -6 0 up=1.9 fov=40
+shot general 5.4 16 -5 7 up=2.0 fov=40 &
+wait 0.8
+The general: Show. Me.
+act general spell &
+shot 0,2601.7 5.0 58 5 0 up=0.75 fov=42
+lair shape 0,2.1 70 2.2
+(The smoke folds itself up small. It has ears. It's trotting along, very pleased to be going somewhere.)
+shot general 4.6 6 -8 0 up=2.1 fov=34
+The general: Him.
+shot 0,2601.2 6.4 66 3 0 up=1.3 fov=44
+wait 0.7
+act general slam &
+wait 1.0
+lair burst
+wait 1.7
+face general 0,2540 0
+shot general 7.4 10 -7 0 up=2.6 fov=48
+shot general 6.2 5 -8 10 up=3.0 fov=46 &
+wait 1.0
+(Over the edge of the hollow, a very long way up, there's a row of little lights.)
+The general: Put out. The lamps.
+The general: Stop. The music.
+face general 28,2660 0
+shot general 5.0 -18 -6 0 up=2.0 fov=36
+The general: The ones he woke. Put them back.
+shot general 8.5 0 2 0 up=2.3 fov=48
+shot general 13 0 5 9 up=2.5 fov=48 &
+wait 0.6
+act shroom_1 alert &
+act shroom_2 alert &
+act shroom_3 alert &
+act shroom_4 alert &
+lair eyes 3.4
+(The dark behind him opens its eyes. All of them.)
+shot general 3.4 4 -9 0 up=2.15 fov=36
+The general: And the little one. Bring. Him. Back.
+fade out 0.25
+uncast general shroom_1 shroom_2 shroom_3 shroom_4
+lair off
+shot Pip 3.8 205 5 0 up=0.8 fov=40
+wait 0.7
+fade in 0.9
+Pip [worried]: Ooh. My ears have gone cold.
+Firefly [worried]: To the Organ, Pip. Quick as you can.
+music off 3
+bars off 0.8 &
+camera follow 1.2
 
 == murk_arrives
 # The murk comes over the village wall (chapter wk_murk): Pip is in the courtyard when the sky turns. It rises behind the

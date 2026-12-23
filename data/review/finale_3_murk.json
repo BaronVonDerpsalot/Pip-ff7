@@ -14,7 +14,8 @@
 		"quest": "murk_push",
 		"flags": {
 			"lm_welcomed": true,
-			"firefly_joined": true
+			"firefly_joined": true,
+			"cutscene:general_glimpse": true
 		},
 		"at": [
 			0,
