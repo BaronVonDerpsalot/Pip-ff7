@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://b4svo0qxr5jym"
-path="res://.godot/imported/sfx_pop.ogg-1b3f0f801283a874236b4cdc459f84ae.oggvorbisstr"
+path="res://.godot/imported/sfx_pop.ogg-5891906a134ac28eaf56495efcb2e0e2.oggvorbisstr"
 
 [deps]
 
-source_file="res://tools/devlog_credits/audio/sfx_pop.ogg"
-dest_files=["res://.godot/imported/sfx_pop.ogg-1b3f0f801283a874236b4cdc459f84ae.oggvorbisstr"]
+source_file="res://assets/devlog/audio/sfx_pop.ogg"
+dest_files=["res://.godot/imported/sfx_pop.ogg-5891906a134ac28eaf56495efcb2e0e2.oggvorbisstr"]
 
 [params]
 
