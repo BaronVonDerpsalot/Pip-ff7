@@ -478,6 +478,13 @@ func _search_bin(id: String) -> void:
 	var at := _where(id)
 	if at != Vector3.INF:
 		_look_pip_at(at)
+	if BinDweller.has_scene(id):
+		var visit := BinDweller.new()
+		add_child(visit)
+		await visit.run(_host, _host.call("npc_entry", id), id, _box_top)
+		visit.queue_free()
+		_end()
+		return
 	for conv: String in BinSearch.search(id)["convs"]:
 		var box := DialogueBox.open(get_tree(), conv, _box_top, BinSearch.FILE)
 		if box != null:

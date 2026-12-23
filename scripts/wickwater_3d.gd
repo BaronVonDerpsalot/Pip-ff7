@@ -26,6 +26,8 @@ func _ready() -> void:
 		_hush.process_mode = Node.PROCESS_MODE_DISABLED
 	standing_blockers.append(_hush.blocker)
 	super()
+	if not backdrop:
+		clock = ClockStrikes.attach(self)
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
 			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"] and not spot.has("stage"):
@@ -33,6 +35,7 @@ func _ready() -> void:
 
 
 var _hush: OrganHush
+var clock: ClockStrikes   ## the Market Square's (THE-308)
 
 
 func _physics_process(delta: float) -> void:
@@ -2049,6 +2052,8 @@ func _people_probe() -> void:
 			continue
 		_check(await _talk_through(b[0]), "bin %s: Talk searches it and the conversation ends" % b[0])
 		_check(BinSearch.searched(b[0]), "bin %s is marked searched" % b[0])
+		if BinDweller.visit_at(b[0]) > 0:   # somebody was in: not a search
+			continue
 		searched_n += 1
 		if searched_n == 1:
 			_check(GameState.item_count("bog_mint") > mints, "the first bin gave something useful")

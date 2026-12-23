@@ -1,0 +1,34 @@
+{
+	"title": "The Backstage Tent: Pip's freestyle",
+	"look": [
+		"Take the microphone, right of the decks, and give him three words. With no cartridge you pick them from cards.",
+		"Can you read it one word at a time, and is it too quick or too slow?",
+		"Is his playing for time funny, or too long?",
+		"The twelve ready-written verses are in lines/raps.txt: which should go?"
+	],
+	"pr": 560,
+	"card": "THE-305",
+	"added": "2026-12-23",
+	"order": 9,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			313.0,
+			-52.8
+		],
+		"see": [
+			{
+				"at": [
+					315.26,
+					-54.69
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

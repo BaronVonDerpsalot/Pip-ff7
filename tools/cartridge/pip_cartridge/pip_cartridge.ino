@@ -8,6 +8,8 @@
 //   buttons 16 and 17                shake and tap, in tilt and all modes (the game binds neither)
 //   right-hand axes                  gyro and blow strength, in all mode only (these move the game's camera)
 // Every sensor also goes out as text over USB serial and a Bluetooth serial service, whatever the mode.
+// Asked to by the laptop ("listen on"), it also sends what the microphone hears, for as long as somebody is asking and
+// only to a paired computer (sound.h; the other end is tools/cartridge/ears/).
 // Pins: D1 to ground switches tilt on, D2 to ground re-centres it, D3 to ground is a spare button (18).
 
 #include <Adafruit_TinyUSB.h>
@@ -17,6 +19,7 @@
 #include <Wire.h>
 #include <bluefruit.h>
 #include "blow.h"
+#include "sound.h"
 #include "tilt.h"
 using namespace Adafruit_LittleFS_Namespace;
 
@@ -44,10 +47,13 @@ static int16_t pdmChunk[512];
 static int16_t frames[2][FRAME];
 static volatile int fillBuf = 0, fillAt = 0, readyBuf = -1;
 
+static SoundSender sound;
+
 static void onPdm() {
   int bytes = PDM.available();
   if (bytes > (int)sizeof(pdmChunk)) bytes = sizeof(pdmChunk);
   PDM.read(pdmChunk, bytes);
+  sound.put(pdmChunk, bytes / 2);
   for (int i = 0; i < bytes / 2; i++) {
     frames[fillBuf][fillAt++] = pdmChunk[i];
     if (fillAt == FRAME) {
@@ -192,6 +198,10 @@ static Adafruit_USBD_HID usbPad;
 static BLEDis bledis;
 static BLEHidGamepad blePad;
 static BLEUart bleuart;
+// "PipSound" in the middle of the number. The laptop looks for exactly these.
+static BLEService soundService("7a1c0001-5069-7053-6f75-6e6401000000");
+static BLECharacteristic soundOut("7a1c0002-5069-7053-6f75-6e6401000000");
+static bool soundReady = false;
 
 static bool usbUp() { return TinyUSBDevice.mounted(); }
 
@@ -213,6 +223,11 @@ static void bleBegin() {
   bledis.begin();
   blePad.begin();
   bleuart.begin();
+  soundReady = soundService.begin() == ERROR_NONE;
+  soundOut.setProperties(CHR_PROPS_NOTIFY);
+  soundOut.setPermission(SECMODE_ENC_NO_MITM, SECMODE_NO_ACCESS);  // a paired computer and nobody else
+  soundOut.setMaxLen(SOUND_MAX);
+  soundReady = soundOut.begin() == ERROR_NONE && soundReady;
   Bluefruit.Advertising.addFlags(BLE_GAP_ADV_FLAGS_LE_ONLY_GENERAL_DISC_MODE);
   Bluefruit.Advertising.addTxPower();
   Bluefruit.Advertising.addAppearance(BLE_APPEARANCE_HID_GAMEPAD);
@@ -243,6 +258,39 @@ static void sayf(const char *fmt, ...) {
   vsnprintf(buf, sizeof(buf), fmt, args);
   va_end(args);
   say(buf);
+}
+
+// ---- sound out -----------------------------------------------------------------------------------------------
+static const uint32_t LISTEN_MAX = 20000;  // it never listens longer than this without being asked again
+static uint32_t listenFrom = 0;
+
+static void listen(bool on) {
+  if (on) {
+    listenFrom = millis();
+    if (!sound.running()) sound.start();
+  } else {
+    sound.stop();
+  }
+}
+
+static void sendSound(uint32_t now) {
+  static uint8_t packet[SOUND_MAX];
+  static int waiting = 0;  // a packet the radio had no room for
+  if (!sound.running()) {
+    waiting = 0;
+    return;
+  }
+  uint16_t conn = Bluefruit.connHandle();
+  BLEConnection *link = Bluefruit.Connection(conn);
+  if (!Bluefruit.connected() || !link || !soundOut.notifyEnabled(conn) || now - listenFrom > LISTEN_MAX) {
+    listen(false);
+    return;
+  }
+  for (int i = 0; i < 4; i++) {
+    if (!waiting) waiting = sound.packet(packet, link->getMtu() - 3);
+    if (!waiting || !soundOut.notify(conn, packet, waiting)) return;
+    waiting = 0;
+  }
 }
 
 // ---- settings ------------------------------------------------------------------------------------------------
@@ -338,6 +386,7 @@ static void command(char *line) {
     say("centre | swap | invx | invy | full deg | dead deg");
     say("led auto | led R G B (each 0 or 1)");
     say("greedy on|off (waste power so a power bank stays on)");
+    say("listen on|off (send the microphone to the laptop's helper, 20 seconds at most)");
   } else if (is(word, "cal")) {
     calStart(millis());
   } else if (is(word, "save")) {
@@ -370,7 +419,10 @@ static void command(char *line) {
   } else if (is(word, "greedy")) {
     greedyWanted = !is(a, "off");
     sayf("greedy %d", greedyWanted);
+  } else if (is(word, "listen")) {
+    listen(is(a, "on"));
   } else if (is(word, "status")) {
+    sayf("sound ready %d sending %d lost %d", soundReady, sound.running(), sound.everLost());
     sayf("usb %d ble %d mode %s imu %d battery %.2f V charging %d", usbUp(), Bluefruit.connected() ? 1 : 0,
          MODE_NAMES[mode], imuOk, battery, charging);
     sayf("thresh %.0f ratio %.2f gain %d attack %d release %d maxhold %d full %.0f dead %.0f swap %d invx %d invy %d",
@@ -476,6 +528,8 @@ void loop() {
     if (calStage) calFrame(mic, now);
   }
 
+  sendSound(now);
+
   if (now - lastImu >= 10) {
     lastImu = now;
     imuUpdate();
@@ -513,7 +567,7 @@ void loop() {
 
   // The gamepad.
   hid_gamepad_report_t r = {};
-  if (mic.held && !calStage) r.buttons |= 1UL << 0;
+  if (mic.held && !calStage && !sound.running()) r.buttons |= 1UL << 0;
   if (digitalRead(D3) == LOW) r.buttons |= 1UL << 18;
   if (mode != MODE_BLOW) {
     r.x = Tilt::stick(tx, cfg.tiltDead, cfg.tiltFull);
@@ -556,13 +610,14 @@ void loop() {
     bool on = now % 300 < 100;
     led(on, on, on);
   }
+  else if (sound.running()) led(false, true, true);  // turquoise: listening to words
   else if (mic.held) led(false, true, false);
   else if (calStage == 4 || calStage == 3) led(true, false, true);
   else if (greedy) led(true, true, Bluefruit.connected() || now % 1000 >= 100);  // yellow flicker: not paired
   else if (usbUp() || Bluefruit.connected()) led(false, false, now % 3000 < 30);
   else led(now % 1000 < 100, false, false);
 
-  if (streaming != STREAM_OFF && !calStage && now - lastPlot >= (usbUp() ? 50u : 100u)) {
+  if (streaming != STREAM_OFF && !calStage && !sound.running() && now - lastPlot >= (usbUp() ? 50u : 100u)) {
     lastPlot = now;
     if (streaming == STREAM_PLOT) {
       sayf("loud:%.0f,low:%.0f,need:%.0f,button:%.0f", mic.rms, mic.low, max(cfg.blow.thresh, mic.floor * cfg.blow.floorK),

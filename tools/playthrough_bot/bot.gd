@@ -474,7 +474,7 @@ func _plan() -> Dictionary:
 		"wk_tutorial": [["talk", "her_moistness_bulratha", ""], ["talk", "tadpole_1", "flag:tadpoles_found:1"], ["talk", "tadpole_2", "flag:tadpoles_found:2"],
 				["talk", "tadpole_3", "flag:tadpoles_found:3"], ["talk", "her_moistness_bulratha", "quest:lost_tadpoles"]],
 		"wk_festival_prep": [["talk", "fennick_glissade", "flag:band_asked"], ["talk", "band_skin", "flag:band_parts:1"], ["talk", "band_reed", "flag:band_parts:2"],
-				["talk", "hazel_pellicott", "flag:tiptoe_given"], ["talk", "band_string", "flag:band_parts:3"], ["go", Vector2(92, 321), "flag:tiptoe_done"],
+				["talk", "hazel_pellicott", "flag:tiptoe_given"], ["talk", "band_string", "flag:band_parts:3"], ["sneak", Vector2(-12.5, 196), "flag:organ_sneaked"], ["go", Vector2(92, 321), "flag:tiptoe_done"],
 				["talk", "hazel_pellicott", "quest:tiptoe"], ["talk", "fennick_glissade", "quest:tune_the_band"]],
 		"wk_festival": [["go", Vector2(262, -10), "flag:festival_over"]],
 		"wk_visitors": [["go", Vector2(-76, 14), "flag:visitors_asked"], ["fart", "visitor_1", "woken:visitor_1"], ["fart", "visitor_2", "woken:visitor_2"], ["fart", "visitor_3", "woken:visitor_3"],
@@ -517,6 +517,11 @@ func _do(step: Array) -> bool:
 				return arrived
 			await _wait(0.6)
 			await _click_through(2.0)
+		"sneak":
+			arrived = await _walk_to(step[1], 1.0)
+			await _click_through(2.0)
+			await _press("talk")
+			await _skip_game()
 		"talk", "fart":
 			var id: String = step[1]
 			arrived = await _walk_to_npc(id, 2.6 if verb == "talk" else 3.5, verb == "talk")
@@ -535,6 +540,28 @@ func _do(step: Array) -> bool:
 		ok = QuestLog.passes(step[2])
 	_say("%s %s: %.0f m" % [verb, step[1], metres - before])
 	return arrived and ok
+
+
+## The place's own minigame has just been asked for: through what its host says, then "Skip this game" on its card, as she may.
+func _skip_game() -> void:
+	var t := 0.0
+	while _scene().place_game == null and t < 60.0:
+		if DialogueBox.is_open(get_tree()):
+			await _press("talk")
+		await _wait(0.25)
+		t += 0.25
+	_check(_scene().place_game != null, "Talk starts the game there")
+	await _wait(2.0)
+	await _press("menu")
+	await _wait(0.3)
+	_check(MinigameAssist.is_open(), "Menu opens the game's own card")
+	for i in 2:
+		await _press("move_down")
+		await _wait(0.2)
+	await _press("talk")
+	await _wait(1.0)
+	_check(_scene().place_game == null and not get_tree().paused, "Skip leaves the game, unpaused")
+	await _click_through(2.0)
 
 
 func _world_ready() -> void:

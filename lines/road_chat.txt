@@ -8,6 +8,7 @@
 #   light: day, golden, dusk, night, bluehour or murk, joined with +
 #   home   on its own line: it's about the friends at home
 #   first  on its own line: ahead of everything
+#   called on its own line: only when the game asks for it by name (RoadChat.call_chat), because something has just happened
 # Two to four short lines each. What goes first is in RoadChat.pick; within a kind it is the order they are written here,
 # so put the rare things above the common ones. In the murk (wk_murk) only chats that ask for that chapter are used.
 #
@@ -34,6 +35,33 @@ Pip: I CAN'T do this all day!
 Firefly: Just throw it! Throw the letter!
 Pip: HOLD ON! I'm being FAST!
 Firefly: He says this is fast!
+
+# --- The market clock -------------------------------------------------------------------------------------------------
+# It has struck, the whole square has danced, and they have all gone back to their shopping (scripts/clock_strikes.gd).
+
+== clock_jig_1
+called
+Pip: Did EVERYBODY just...?
+Firefly: Yes.
+Pip: All of them? At ME?
+Firefly: Ask one. Go on. Ask any of them.
+
+== clock_jig_2
+called
+Pip: They did it AGAIN!
+Firefly: And that one's gone straight back to choosing an onion.
+
+== clock_jig_3
+called
+Pip: I nearly had the turn that time.
+Firefly: You went the other way from everybody.
+Pip: I went FIRST.
+
+== clock_jig_4
+called
+Firefly: How long do you think they practise?
+Pip: Practise WHAT?
+Firefly: Oh no. They've got you too.
 
 # --- Places -----------------------------------------------------------------------------------------------------------
 

@@ -42,12 +42,13 @@ Only in games that ask for it: today, zorbing, and the fake opening's blow-on-th
 | Gamepad (Bluetooth or USB) | blow as A; tilt, shake, tap when tilt is on. `mode all` adds gyro on the right-hand axes and blow strength, which moves the game's camera, so it is for experiments only |
 | USB serial and Bluetooth serial (Nordic UART) | everything, as text: accel, gyro, tilt, shake, tap, loudness, low share, pitch, clap, blow strength, both temperatures, battery, charging, spare pins. `stream all`, `help` |
 | Back to the board | settings, mode, the LED (`led 1 0 0`) |
+| Its own Bluetooth service (`sound.h`) | what the microphone hears, 16 kHz, only while the laptop asks (`listen on`, 20 seconds at most) and only to a paired computer. Not yet tried on the real board |
 
-The game can only read the gamepad. Anything else needs a small helper on the laptop or a serial plugin, neither written.
+The game itself can only read the gamepad. The sound goes to a small program beside it, for Pip's rap: `rap.md`. While it is listening a blow is not button A.
 
 ## Light
 On a power bank (greedy): steady white is connected, yellow flicker is not paired, green is a blow. On a computer:
-Red blinking: waiting for Bluetooth or USB. Short blue blink every 3 s: connected. White blinking then solid green: taking level. Green: hearing a blow. Purple: calibrating. Red flashing fast: the mic did not start.
+Red blinking: waiting for Bluetooth or USB. Short blue blink every 3 s: connected. White blinking then solid green: taking level. Green: hearing a blow. Turquoise: listening to words. Purple: calibrating. Red flashing fast: the mic did not start.
 
 ## First-run checks
 - The colours above match (the board's lights are wired "low is on"; if they look inverted, say so).
@@ -67,4 +68,4 @@ In Arduino IDE 2: add `https://files.seeedstudio.com/arduino/package_seeeduino_b
 
 In the cloud (the environment must allow `files.seeedstudio.com` and `downloads.arduino.cc`; tell `arduino-cli` the proxy with `config set network.proxy "$HTTPS_PROXY"`, and `pip install adafruit-nrfutil` in a venv): `core install Seeeduino:nrf52`, `compile -b Seeeduino:nrf52:xiaonRF52840Sense --output-dir build`, then the core's `tools/uf2conv/uf2conv.py -f 0xADA52840 -c -o pip_cartridge.uf2 build/pip_cartridge.ino.hex`.
 
-PC check of the maths: `g++ -std=c++17 -O2 -o /tmp/test_dsp tools/cartridge/test/test_dsp.cpp && /tmp/test_dsp`
+PC check of the maths: `g++ -std=c++17 -O2 -o /tmp/test_dsp tools/cartridge/test/test_dsp.cpp && /tmp/test_dsp`, and the same with `test_sound`
