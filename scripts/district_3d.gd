@@ -2659,7 +2659,7 @@ func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
 		_dressing_count += 1
 
 
-func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to := "") -> void:
+func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to := "", built := false) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
@@ -2673,10 +2673,26 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 	ViewPrefs.tag_label(l)
 	add_child(l)
 	var ring_col := Color("ffd36a") if kind == "quest" else (Color("b98cff") if kind == "door" else (Color("ff7a5c") if kind == "exit" else Color("7fd0ff")))
-	var ring := _cyl(1.6, 0.03, _mat(0, ring_col, Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.add_to_group(&"marker_rings")   # left out of the picture in cutscenes (Cinema3D)
+	if not built:   # a sign that stands there says so by itself
+		marker_ring(ring_col, 1.9, pos).add_to_group(&"marker_rings")   # left out of the picture in cutscenes (Cinema3D)
 	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind, "interior": interior, "exit_to": exit_to})
+
+
+## A chalked ring on the ground, `wide` metres across.
+func marker_ring(colour: Color, wide: float, pos: Vector3) -> MeshInstance3D:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * wide
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/marker_ring.gdshader")
+	m.set_shader_parameter("colour", colour)
+	m.render_priority = Look3DAtmosphere.OVERLAY_PRIORITY  # after the fog quad, or it paints over it
+	var ring := MeshInstance3D.new()
+	ring.mesh = plane
+	ring.material_override = m
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = pos + Vector3(0, 0.12, 0)
+	add_child(ring)
+	return ring
 
 
 ## A door you can go in by (THE-196): a lit violet frame on a violet ring, a bobbing label that shows from across the square and
@@ -2734,8 +2750,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	if not FireflyCompanion.hosts(sp):  # Firefly's own game: she flies over there herself
 		body = _creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.8})
-	var ring := _cyl(2.2, 0.04, _mat(0, Color("c9814a"), Color.WHITE, 1.0, 0.15), pos + Vector3(0, 0.08, 0), null, false, 28)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring := marker_ring(Color("ffb066"), 2.6, pos)
 	var l := Label3D.new()
 	l.text = "♪ %s ♪" % game.get("title", "")
 	l.font_size = 64
@@ -3079,7 +3094,13 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			if RoomHost.opens(String(it["text"])):   # a door with no room behind it isn't built
 				_door(String(it["text"]), pos, String(it["interior"]), yaw)
 		"marker":
-			_marker(String(it["text"]), pos, String(it.get("kind", "sign")))
+			_marker(String(it["text"]), pos, String(it.get("kind", "sign")), "", "", it.has("sign"))
+			if it.has("sign"):
+				var board := VillageSign.build(self, String(it["sign"]))
+				board.position = pos
+				board.rotation.y = deg_to_rad(yaw)
+				for q: Array in VillageSign.POSTS[it["sign"]]:
+					_blockers.append({"c": p + Vector2(q[0], q[1]).rotated(-deg_to_rad(yaw)), "r": float(q[2])})
 		"pond":
 			var rr := float(it.get("r", 3.0))
 			var w := _cyl(rr * 2.0, 0.08, _mat(6, Color("5ea8cf"), Color("a7dbf0")), pos + Vector3(0, 0.02, 0), null, false, 32)
