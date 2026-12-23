@@ -2175,7 +2175,7 @@ func _people_probe() -> void:
 	GameState.from_dict(csaved)
 	_check(GameState.get_flag("wickwater_done") == true and QuestLog.is_done("murk_push"), "cinematics: the finale survives save and load")
 	GameState.set_flag("cutscene:festival_lights")   # long past by now; unset, it plays again here if the Green is already built
-	GameState.remove_item("pressed_bluebell", GameState.item_count("pressed_bluebell"))
+	# Keep the bluebell if he has one: the night may already have run at the end of the push above, and it won't play twice.
 	await _play_until(Vector2(262, -10), "night_piano_done")   # the dream starts by itself soon after, sometimes before the next line
 	_check(GameState.get_flag("night_piano_done") == true and StorySpine.is_done("wk_night") == (GameState.get_flag("dream_seen") == true), "cinematics: that night Pip plays the piano on the Green")
 	_check(_story.cinema.night == null and not is_instance_valid(get_node_or_null("NightPiano")) and _pip.is_visible_in_tree() and not _story.cinema.holds_pip(), "cinematics: the piano is gone and Pip is his own again")
