@@ -210,18 +210,14 @@ func _sweet_shop() -> void:
 	await _talk_through()
 	for i in 7:
 		await _pass(0.3)
-		_room._t = 0.05 * (i % 3)
-		await get_tree().process_frame
-		await get_tree().process_frame
+		_room._next_x = 0.03 * (i % 3)
 		_room._press(&"talk")
 		await _pass(0.6)
 	check(_room._scoops.size() >= 6, "well-dropped scoops stay up (%d)" % _room._scoops.size())
 	await _pass(0.8)
 	await _shot("sweet_shop_2")
 	for i in 3:
-		_room._t = 0.27
-		await get_tree().process_frame
-		await get_tree().process_frame
+		_room._next_x = (_room._xs[-1] if not _room._xs.is_empty() else 0.0) + 0.24
 		_room._press(&"talk")
 		await _pass(0.6)
 	await _shot("sweet_shop_3")

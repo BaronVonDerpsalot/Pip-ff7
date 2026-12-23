@@ -62,10 +62,9 @@ func _furnish() -> void:
 	_count.add_theme_font_size_override("font_size", 64)
 	_count.add_theme_color_override("font_outline_color", KitForms.INK)
 	_count.add_theme_constant_override("outline_size", 16)
-	_count.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_count.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_count.set_anchors_preset(Control.PRESET_TOP_LEFT)   # clear of the scoop that swings over the middle
+	_count.offset_left = 80
 	_count.offset_top = 60
-	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(_count)
 	spots.append({"at": COUNTER + Vector3(0, 0, 1.2), "r": 1.3, "words": "ask for an ice cream", "call": _order})
 	spots.append({"at": Vector3(2.6, 0, -1.6), "r": 0.8, "words": "look at the jars", "call": say.bind("sweets_jars")})
@@ -120,7 +119,7 @@ func _order() -> void:
 
 func _look_at_counter() -> void:
 	var up := maxf(_scoops.size() - 3, 0) * RISE
-	shot = {"at": Vector3(-0.1, 2.35 + up * 0.8, 3.5 + up * 0.75), "look": COUNTER + Vector3(-0.15, 1.45 + up * 0.72, 0), "fov": 36.0}
+	shot = {"at": Vector3(-0.1, 2.35 + up * 0.8, 3.5 + up * 0.75), "look": COUNTER + Vector3(-0.15, 1.55 + up * 0.8, 0), "fov": 36.0}
 
 
 func _fresh() -> void:
