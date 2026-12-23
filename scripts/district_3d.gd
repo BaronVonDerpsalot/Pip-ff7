@@ -45,8 +45,19 @@ const BARKS_PATH := "res://data/lantern_market/barks.json"
 const H := "res://assets/houses/wickwater/"
 const TT := "res://assets/town3d/"
 const FW := "res://assets/fancy_world/"
-const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb", H + "hut.glb", H + "lily.glb", H + "toad.glb", H + "shed.glb"]
+const HOUSES := [H + "single.glb", H + "shop.glb", H + "inn.glb", H + "stilt.glb", TT + "house_a.glb", TT + "house_b.glb", TT + "shop.glb", H + "hut.glb", H + "lily.glb", H + "toad.glb", H + "shed.glb", H + "row.glb"]
 ## One big building per plaza, set in the first free slot of its ring of houses, its front toward the middle: [model, width in metres].
+## Named places that get their own house in the first free slot of their ring: [model, width in metres] (THE-190).
+const PINNED := {
+	"RR.e1": [H + "shop.glb", 8.0],    # Corner Store
+	"SB.d1": [H + "inn.glb", 9.0],     # Bathhouse Balcony, the inn by the baths
+	"E": [H + "single.glb", 7.6],      # Stair Alley
+	"OC.h1": [H + "row.glb", 11.5],    # Lantern Avenue
+	"OC.a2": [H + "stilt.glb", 8.0],   # Approach Boardwalk
+	"RR.f2": [H + "stilt.glb", 8.0],   # Far Boardwalk
+	"BG.f2": [H + "stilt.glb", 8.0],   # Lantern Launch
+	"SB.c1": [H + "stilt.glb", 8.0],   # Visitors' Landing
+}
 var landmark_at := {}   # square id -> where its landmark stands (for the house-shots probe)
 const LANDMARKS := {"CH.c": [H + "hall.glb", 17.0], "SB.c": [H + "bath.glb", 15.0], "BG.c": [H + "bandstand.glb", 14.0]}
 ## Free CC0 props (Poly Haven), only placed when `cc0_props` is on (flag `--cc0`, or the scene lantern_market_3d_cc0.tscn). THE-198.
@@ -1893,6 +1904,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var arc := 9.5 if ring != "trees" else 6.5
 		var n := maxi(int(TAU * ring_r / arc), 5)
 		var landmark_set := false
+		var pin_set := false
+		var skip_slot := false   # a wide pinned house takes the next slot too
 		for i in n:
 			var a := TAU * i / n + rng.randf_range(-0.04, 0.04)
 			var blocked := false
@@ -1902,6 +1915,9 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			if sq.has("open_arc") and absf(angle_difference(a, deg_to_rad(float((sq["open_arc"] as Array)[0])))) < deg_to_rad(float((sq["open_arc"] as Array)[1])):
 				blocked = true   # the side facing a lake stays open
 			if blocked:
+				continue
+			if skip_slot:
+				skip_slot = false
 				continue
 			var p := c + Vector2(cos(a), sin(a)) * ring_r
 			if _inside_other(p, id, 4.0):
@@ -1926,6 +1942,11 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 				path = LANDMARKS[id][0]
 				w = float(LANDMARKS[id][1])
 				landmark_at[id] = p
+			elif PINNED.has(id) and not pin_set:
+				pin_set = true
+				path = PINNED[id][0]
+				w = float(PINNED[id][1])
+				skip_slot = w > 10.0
 			var kit := free_houses and _is_free_id(id) and not LANDMARKS.has(id)
 			steps.append(func() -> void: _house_glb(path, p, c, w, kit, id))
 		# lamps on a ring just inside the houses
@@ -2440,7 +2461,7 @@ func _undercroft(p: Vector2, yaw: float, width: float, lift: float) -> void:
 const FOOTING := 0.94    # how much of the house's width has to have ground under it
 ## Each model's outline at the ground, as shares of its width (across, deep), a little generous.
 const FOOT := {
-	H + "single.glb": Vector2(0.88, 0.74), H + "shop.glb": Vector2(0.90, 0.98), H + "inn.glb": Vector2(0.94, 1.02), STILT: Vector2(0.64, 0.74), H + "hut.glb": Vector2(0.92, 0.92),
+	H + "single.glb": Vector2(0.94, 0.9), H + "shop.glb": Vector2(0.92, 0.92), H + "inn.glb": Vector2(0.92, 0.9), H + "row.glb": Vector2(0.96, 0.56), STILT: Vector2(0.7, 0.8), H + "hut.glb": Vector2(0.92, 0.92),
 	H + "lily.glb": Vector2(0.9, 0.9), H + "toad.glb": Vector2(0.9, 0.8), H + "shed.glb": Vector2(0.9, 0.8),
 	H + "hall.glb": Vector2(0.9, 0.8), H + "bath.glb": Vector2(0.8, 0.8), H + "bandstand.glb": Vector2(0.9, 0.9),
 	TT + "house_a.glb": Vector2(0.92, 0.88), TT + "house_b.glb": Vector2(0.76, 0.88), TT + "shop.glb": Vector2(1.0, 0.80),
@@ -2478,10 +2499,10 @@ func _drawn_y(p: Vector2) -> float:
 
 ## Where a shop's keeper stands, in the model's own frame at 6.5 m wide (x along the front, y feet height, z from the middle toward
 ## the street, then the keeper's height); the offsets scale with the house's width. The town shop is open over its counter
-## (top at 1.2, from z 1.54 to 1.92), so the keeper is behind that. The Wickwater shop's window is only painted on a flat wall at z
-## 2.41, and a keeper "in" it hung through the glass by the ribs (THE-294): that one stands out under the awning.
+## (top at 1.2, from z 1.54 to 1.92), so the keeper is behind that. The Wickwater shop has a recessed hatch beside its door,
+## and its keeper stands in that.
 const SHOP_WINDOWS := {
-	"res://assets/houses/wickwater/shop.glb": [0.42, 0.0, 3.0, 1.2],
+	"res://assets/houses/wickwater/shop.glb": [1.1, 0.0, 1.6, 1.2],
 	"res://assets/town3d/shop.glb": [0.5, 0.8, 1.05, 1.2],
 }
 var _shop_n := 0
