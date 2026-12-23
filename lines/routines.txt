@@ -133,14 +133,17 @@ Seller: There is always one more. Don't ask where from.
 
 # Day patterns (THE-229): most villagers now stand in a knot, wait in a line at a stall or shop, or gather round the middle
 # of the square, and only a few mill about. `weight: n` makes a pattern n times as common. Verbs: queue (line at a stall
-# or shop window), huddle <a-b> (stand in a small group, seconds), gather <a-b> (a looser crowd round the middle).
+# or shop window), huddle <a-b> (stand in a small group, seconds), gather <a-b> (a looser crowd round the middle),
+# work <any | sweep | water | hoe | mend | count | haul | polish | fish | bench> <a-b> (gets on with something near by, seconds).
 == template huddler
 who: any
 weight: 4
 steps:
 huddle 30-70
+work any 20-40
 walk_to roam
 huddle 25-60
+work bench 25-60
 
 == template shopper
 who: any
@@ -150,8 +153,9 @@ queue
 walk_to roam
 wait 3-6
 huddle 15-35
+queue
+work any 25-50
 walk_to roam_far
-wait 5-12
 queue
 
 == template gatherer
@@ -159,9 +163,11 @@ who: any
 weight: 3
 steps:
 gather 25-55
+work bench 20-50
 walk_to roam
 wait 3-8
 gather 20-45
+work any 25-50
 walk_to roam_far
 wait 4-10
 
@@ -196,12 +202,26 @@ who: any
 weight: 2
 steps:
 walk_to roam_far
-wait 35-70
-walk_to roam_far
-wait 20-40
+work bench 50-90
+work fish 40-80
+wait 6-12
 walk_to near
 say "Ah, that's better.|Lovely.|Mind your feet."
 wait 10-20
+
+== template worker
+who: any
+weight: 3
+steps:
+work any 40-80
+walk_to near
+wait 2-5
+work any 40-80
+walk_to near
+chat_with near smalltalk*
+wait 3-6
+work haul 5
+work bench 15-30
 
 == template errand
 who: any
@@ -225,6 +245,7 @@ wait 6-14
 walk_to near
 chat_with near smalltalk*
 wait 3-6
+work any 20-40
 walk_to roam
 wait 10-20
 
