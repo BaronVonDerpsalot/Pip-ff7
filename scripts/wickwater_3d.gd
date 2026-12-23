@@ -31,6 +31,7 @@ func _ready() -> void:
 		parcel_snail = ParcelSnail.attach(self)
 		goslings = Goslings.attach(self)
 		lamp_flare = LampFlare.attach(self)
+		wildlife = SmallWildlife.in_wickwater(self)
 	for spot: Dictionary in MinigameSpots.spots():
 		for lk: Dictionary in lakes:
 			if spot.get("host", "") == "place" and spot.get("lake", "") == lk["id"] and not spot.has("stage"):
@@ -41,6 +42,7 @@ var _hush: OrganHush
 var clock: ClockStrikes   ## the Market Square's (THE-308)
 var goslings: Goslings   ## five of them think he's their mum (THE-308)
 var lamp_flare: LampFlare
+var wildlife: SmallWildlife   ## birds, butterflies, dragonflies, fish rings, fireflies (THE-316)
 var parcel_snail: ParcelSnail   ## crossing town with a parcel (THE-308)
 
 

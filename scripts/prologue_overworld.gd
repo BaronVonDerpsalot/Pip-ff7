@@ -147,6 +147,7 @@ func _ready() -> void:
 			_aim_camera()
 	if backdrop:
 		return
+	SmallWildlife.in_valley(self)
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()
