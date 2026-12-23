@@ -1,0 +1,23 @@
+{
+	"title": "Villagers with things to do",
+	"look": [
+		"Stand about in the square and watch for a minute, then walk to the next one. Somebody should be sweeping, dusting a lamp, counting crates, carrying one to a stall, watering, mending a fence, fishing or sitting on a bench.",
+		"Is it the right amount of busy? Any tool that floats, or goes through somebody?",
+		"Say hello to somebody at work, or let one go beside them: they put it down, then get on with it afterwards.",
+		"People leave a stall carrying what they bought."
+	],
+	"card": "THE-311",
+	"added": "2026-12-23",
+	"order": 7,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			3,
+			9
+		]
+	}
+}

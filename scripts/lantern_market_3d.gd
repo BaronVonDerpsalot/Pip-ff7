@@ -593,6 +593,7 @@ func _routines_probe() -> void:
 	_check(_routines.stats["chats"] >= 3, "villagers chatted (%d chats)" % _routines.stats["chats"])
 	_check(_routines.stats.get("served", 0) >= 3, "villagers queued at stalls and were served (%d served)" % _routines.stats.get("served", 0))
 	_check(_routines.stats.get("group_max", 0) >= 3, "villagers stood together in groups (largest %d)" % _routines.stats.get("group_max", 0))
+	_check(_routines.stats.get("jobs", 0) >= 10 and (_routines.stats.get("job_kinds", {}) as Dictionary).size() >= 3, "villagers got on with jobs (%d: %s)" % [_routines.stats.get("jobs", 0), _routines.stats.get("job_kinds", {})])
 	_routines.active_r = NpcRoutines.ACTIVE_R
 	# crowd sound follows how many villagers are near Pip: loud among them, silent far away
 	var busiest := 0.0
