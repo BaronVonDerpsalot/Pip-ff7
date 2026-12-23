@@ -57,7 +57,7 @@ The mic is soldered to the board itself, so the shell's hole has to line up with
 - Run the board in sleep until a wake-up, or turn it on only for the fakeout. A switch on the shell is the cheapest answer.
 
 ## Printable shell, rough approach
-**Model, 23 Dec (THE-299):** https://claude.ai/artifact/2mhiyGLdWagfkrtpN5euF4 (opens only for the account that made it; source copy in that account's project files, `cartridge-shell/`). Not printed or tried. About 129 x 183 x 23 mm, against 120 x 134 x 17 for a real one, because the bank and its straight cable are long.
+**Model, 23 Dec (THE-299):** https://claude.ai/artifact/2mhiyGLdWagfkrtpN5euF4 (opens only for the account that made it; source copy in that account's project files, `cartridge-shell/`). Not printed or tried. About 124 x 183 x 23 mm (narrow enough for both halves on one A1 plate), against 120 x 134 x 17 for a real one, because the bank and its straight cable are long.
 - **Measured by the user:** bank 67 x 17 x 138 mm. USB-A cable from the narrow end, needing 40 mm to bend (no right-angle cable). Bank button 10 x 4 mm, 8 mm from the cable end, central on the thin right side. The board is in its own case, 26 x 27 x 8 mm, USB-C socket central on the short end.
 - **Layout:** the bank stands cable end down, which puts its button on the cartridge's left. The board's case sits by the mouth slots, socket up. Spare cable winds round two pegs. Undo the four M3 x 16 screws to charge the bank.
 - **Still guesses:** the 8 mm is read as the gap to the button's near edge; how far the button stands out; the plug sizes; that the port is central. The blow needs retuning once it is all inside (`docs/recipes/cartridge.md`).
