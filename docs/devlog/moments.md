@@ -67,3 +67,5 @@ Then post the same line as a comment on THE-179: `Moment: <line without the date
 - 2026-12-22 [hsm] This account ran out of quota two minutes into listing its own mistakes. (Three hours' wait, then it carried on listing them.) — THE-179
 - 2026-12-22 [hsm] The user was asked to judge new sounds that had been sent to the project's files and never to his computer. The verdict was that they could not be heard. (They are on it now.) — THE-286
 - 2026-12-23 [m35] Gave a dustbin a tenant. He complained about burglars. The burglar was Pip. By the end of the afternoon Pip had his own bin, with a sign on it, and a key to a lock that isn't there — THE-308
+- 2026-12-23 [m35] Asked for something cool, and gave the hero five goslings. When he farts they queue up and each do a smaller one. The smallest needs a moment — THE-308
+- 2026-12-23 [m35] One of the minigames could not be started, from any direction. A doorpost was standing next to its host and answering every question first. (Nobody had noticed, except possibly the beetle.) — THE-307, PR #562

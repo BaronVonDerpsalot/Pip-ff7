@@ -1,0 +1,23 @@
+{
+	"title": "Five goslings who think you're their mum",
+	"look": [
+		"There is a nest on the Market Steps, on the way from the Organ to the market. Have a look in it.",
+		"Walk about with them. Run. Fart. Wait for all of them to finish.",
+		"Go away for a bit and come back to the nest. Give them back, or don't."
+	],
+	"pr": 568,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 5,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			127
+		]
+	}
+}

@@ -30,7 +30,7 @@ Each spot in `spots.json` also has `lantern_market: [x, z]` (metres). `scripts/l
 - **Wait with a tween, not `get_tree().create_timer`** (2026-12-22): a scene timer runs on through the pause menu and wakes up after the scene has gone. `create_tween().tween_interval(s)` on the game's own node does neither.
 
 ## A minigame that is a step in a quest
-The sneak past the Organ (`pond_lullaby`) is the example. On the spot: `when:` checks (joined with +) say when the host is there at all, `won` is the flag the game sets when it's won, `sets` is the quest's flag (set on a win or a skip, not on walking out), `lands: [x, z]` is where Pip comes out, and `after` is the talk that follows. Leave `light` off the stage if the story already holds the light, or it changes and changes back.
+The sneak past the Organ (`pond_lullaby`) is the example. On the spot: `when:` checks (joined with +) say when the host is there at all, `sent_by` is the story NPC whose talk ends in the game (they stand near enough to the spot to take the Talk button from it, so without it their "off you go" went nowhere: THE-307), `won` is the flag the game sets when it's won, `sets` is the quest's flag (set on a win or a skip, not on walking out), `lands: [x, z]` is where Pip comes out, and `after` is the talk that follows. Leave `light` off the stage if the story already holds the light, or it changes and changes back.
 
 ## Easy mode and skip (THE-271)
 - In any minigame started from the world, pad Start or Tab opens a card: carry on, easy mode, skip. Easy mode is also in Options ("Easy minigames"). All of it is `scripts/minigames/minigame_assist.gd`.

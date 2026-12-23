@@ -45,6 +45,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 		while _box_open():
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 		play()
 
 
@@ -86,11 +88,15 @@ func play(id := "") -> void:
 					"text": said.text, "choices": []})
 				at += 1
 			await _say_lines(lines)
+			if not is_inside_tree():
+				return  # the screen was left meanwhile (_exit_tree tidied up)
 			continue
 		if step.together:
 			_run(step)  # starts it and goes straight on
 		else:
 			await _run(step)
+			if not is_inside_tree():
+				return
 		at += 1
 	await _wind_down()
 	screen.pip.scripted = false
@@ -136,7 +142,7 @@ const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait"
 		"cue", "prop", "firefly", "wipe", "view",
 		# 3D only (Cinema3D)
 		"bars", "shot", "music", "beat", "ready", "lamps", "cast", "uncast", "keep", "place", "move", "march", "dance", "act", "aside", "stomp", "murk", "drink",
-		"glow", "spot", "track", "festoon", "crowd", "skylanterns", "fireworks", "piano", "dream", "lair", "item"]
+		"glow", "spot", "track", "festoon", "crowd", "behind", "skylanterns", "fireworks", "piano", "dream", "lair", "item"]
 ## Things a `prop` step can stand on a painted screen.
 const PROPS := {
 	"tub": "res://assets/props/story/ice_cream_tub.png",
@@ -219,6 +225,8 @@ func _player_fart(hint: String, seconds := 0.0) -> void:
 	pip.farted.connect(func(_at: Vector2) -> void: done[0] = true, CONNECT_ONE_SHOT)
 	while not done[0]:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 		if seconds > 0.0:
 			seconds -= get_process_delta_time()
 			if seconds <= 0.0 and not pip.farting:
@@ -229,6 +237,8 @@ func _player_fart(hint: String, seconds := 0.0) -> void:
 		layer.queue_free()
 	while pip.farting:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 
 
 ## An on-screen prompt along the top of `on`: the line `id` of `path`, with {action} as the button or key. Null if
@@ -379,6 +389,8 @@ func _shake(strength: float, time: float) -> void:
 		var fall := left / time
 		cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * fall
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 		left -= get_process_delta_time()
 	cam.offset = Vector2.ZERO
 
@@ -472,6 +484,8 @@ func _walk_pip(pip: Pip, to: Vector2, gait: String) -> void:
 	var since_better := 0.0
 	while true:
 		await get_tree().physics_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 		var off := to - pip.position
 		var dist := off.length()
 		var step := screen.height_at(pip.position.y) * pip.run_speed * get_physics_process_delta_time()

@@ -171,6 +171,8 @@ func _occupied() -> bool:
 	var s := _scene()
 	if ScreenChanger.busy or Cutscene.running:
 		return true
+	if s.get("_greeting") == true:   # Pip says hello first, then the talk opens
+		return true
 	var story: Variant = s.get("_story")
 	return story is Story3D and (story as Story3D).busy
 
@@ -382,6 +384,9 @@ func _reload_check() -> void:
 	var diff: Array[String] = []
 	for k: String in flags:
 		if GameState.flags.get(k) != flags[k]:
+			if k.begins_with(RoadChat.HEARD):  # a chat on the road, heard since the save: it may just come up again
+				_say("NOTE  %s: heard after the last save" % k)
+				continue
 			diff.append(k)
 	# Which side is wrong: "save" is what the file held, so a save older than the run shows there, and a bad load doesn't.
 	# Villagers met since loading aren't a fault: a minigame's host stands on a Prologue screen only once its scenes are over.
@@ -432,7 +437,7 @@ func _wickwater() -> void:
 		if id == _arg("--until="):
 			return
 		var steps: Array = plan[id]
-		var at := 0
+		var at := _first_open(steps) if i == first and _arg("--chapter=") != "" else 0   # a save from partway through one
 		_loads_left = 2
 		while at < steps.size():
 			var step: Array = steps[at]
@@ -440,9 +445,7 @@ func _wickwater() -> void:
 			var ok := await _do(step)
 			if loads != _loads:
 				# The save may be older than several steps: back to the first one it doesn't hold.
-				at = 0
-				while at < steps.size() - 1 and String(steps[at][2]) != "" and QuestLog.passes(steps[at][2]):
-					at += 1
+				at = _first_open(steps)
 				_say("again from %s %s, as a load undid it" % [steps[at][0], steps[at][1]])
 				continue
 			at += 1
@@ -461,6 +464,14 @@ func _wickwater() -> void:
 	_check(await _wait_scene("res://scenes/title_screen.tscn", 20.0), "leaving the devlog goes to the title")
 
 
+## The first of a chapter's steps that the run doesn't already hold.
+func _first_open(steps: Array) -> int:
+	var at := 0
+	while at < steps.size() - 1 and String(steps[at][2]) != "" and QuestLog.passes(steps[at][2]):
+		at += 1
+	return at
+
+
 ## What a player does in each chapter: [verb, target, the check that must hold afterwards].
 func _plan() -> Dictionary:
 	var out := {
@@ -469,7 +480,7 @@ func _plan() -> Dictionary:
 		"wk_tutorial": [["talk", "her_moistness_bulratha", ""], ["talk", "tadpole_1", "flag:tadpoles_found:1"], ["talk", "tadpole_2", "flag:tadpoles_found:2"],
 				["talk", "tadpole_3", "flag:tadpoles_found:3"], ["talk", "her_moistness_bulratha", "quest:lost_tadpoles"]],
 		"wk_festival_prep": [["talk", "fennick_glissade", "flag:band_asked"], ["talk", "band_skin", "flag:band_parts:1"], ["talk", "band_reed", "flag:band_parts:2"],
-				["talk", "hazel_pellicott", "flag:tiptoe_given"], ["talk", "band_string", "flag:band_parts:3"], ["go", Vector2(92, 321), "flag:tiptoe_done"],
+				["talk", "hazel_pellicott", "flag:tiptoe_given"], ["talk", "band_string", "flag:band_parts:3"], ["sneak", Vector2(-12.5, 196), "flag:organ_sneaked"], ["go", Vector2(92, 321), "flag:tiptoe_done"],
 				["talk", "hazel_pellicott", "quest:tiptoe"], ["talk", "fennick_glissade", "quest:tune_the_band"]],
 		"wk_festival": [["go", Vector2(262, -10), "flag:festival_over"]],
 		"wk_visitors": [["go", Vector2(-76, 14), "flag:visitors_asked"], ["fart", "visitor_1", "woken:visitor_1"], ["fart", "visitor_2", "woken:visitor_2"], ["fart", "visitor_3", "woken:visitor_3"],
@@ -512,6 +523,11 @@ func _do(step: Array) -> bool:
 				return arrived
 			await _wait(0.6)
 			await _click_through(2.0)
+		"sneak":
+			arrived = await _walk_to(step[1], 1.0)
+			await _click_through(2.0)
+			await _press("talk")
+			await _skip_game()
 		"talk", "fart":
 			var id: String = step[1]
 			arrived = await _walk_to_npc(id, 2.6 if verb == "talk" else 3.5, verb == "talk")
@@ -530,6 +546,30 @@ func _do(step: Array) -> bool:
 		ok = QuestLog.passes(step[2])
 	_say("%s %s: %.0f m" % [verb, step[1], metres - before])
 	return arrived and ok
+
+
+## The place's own minigame has just been asked for: through what its host says, then "Skip this game" on its card, as she may.
+func _skip_game() -> void:
+	var t := 0.0
+	while _scene().place_game == null and t < 60.0:
+		if DialogueBox.is_open(get_tree()) or not _occupied():
+			await _press("talk")
+		await _wait(0.25)
+		t += 0.25
+	if _scene().place_game == null:
+		_say("NOTE  no game at %s: prompt '%s'" % [_scene()._pip.position, _scene()._spot_label.text])
+	_check(_scene().place_game != null, "Talk starts the game there")
+	await _wait(2.0)
+	await _press("menu")
+	await _wait(0.3)
+	_check(MinigameAssist.is_open(), "Menu opens the game's own card")
+	for i in 2:
+		await _press("move_down")
+		await _wait(0.2)
+	await _press("talk")
+	await _wait(1.0)
+	_check(_scene().place_game == null and not get_tree().paused, "Skip leaves the game, unpaused")
+	await _click_through(2.0)
 
 
 func _world_ready() -> void:

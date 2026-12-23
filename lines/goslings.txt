@@ -1,0 +1,62 @@
+# Five goslings who think Pip is their mum (scripts/goslings.gd, scripts/gosling_nest.gd, docs/recipes/surprises.md). Same format
+# as lines/slice.txt. Placeholder wording, not canon. The line with "Crack" in it hatches them; "Four of them go" sends four home.
+
+== goslings_hatch
+(A nest. Five eggs, and nobody sitting on them.)
+Pip [worried]: Hello? Whose are these?
+(Tap.)
+(Tap tap.)
+Pip [happy]: Hello in THERE!
+(Crack.)
+(Five heads come up. Five heads look at the first thing they see.)
+Goslings: Mum.
+Pip [surprised]: No.
+Goslings: Mum!
+Pip [worried]: I'm not a mum! I'm a Pip!
+Goslings: MUM!
+(Well, that's settled.)
+
+== goslings_mother
+Goose: Have you seen five eggs?
+(Five heads look out from behind Pip.)
+Pip [worried]: ...They've changed a bit.
+Goose: Oh, they've hatched. And they think you're their mother.
+Pip [worried]: I told them I'm not!
+Goose: Did they listen?
+Pip [sad]: No.
+Goose: Then you've got the hang of it.
+Goose: I only popped out. I've had a bath. A WHOLE bath. Nobody got in with me and nobody told me about a worm.
+> Give them back -> goslings_back
+> Keep them a bit longer -> goslings_keep
+
+== goslings_keep
+Pip [happy]: Can I keep them a bit longer?
+Goose: Take your time. No, really. Take your time.
+(She has already got a towel out.)
+
+== goslings_mother_again
+Goose: Back already? The water's still warm.
+> Give them back -> goslings_back
+> Keep them a bit longer -> goslings_keep
+
+== goslings_back
+Pip [sad]: Off you go, then.
+(Nobody moves.)
+Pip [sad]: Go on. That's your real mum. She's got a beak and everything.
+(Four of them go. They look back the whole way.)
+Goose: Four.
+Goose: There were five.
+(Something small sits down on Pip's foot.)
+Goose: ...Do you know, I never could count.
+Pip [happy]: What's he called?
+Goose: Five.
+
+== goslings_after_1
+Goose: How's Five?
+Pip [neutral]: He ate a button.
+Goose: That's Five.
+
+== goslings_after_2
+Goose: Does he still do the thing?
+(Five does the thing.)
+Goose: Ah. I do miss it. From here.

@@ -35,6 +35,32 @@ const CAST := {
 	"snail": ["snail", "", 0.0, 0.60, 1.0],
 	"tadpole": ["tadpole", "", 0.0, 0.55, 1.1],
 	"market_badger": ["badger", "", 0.0, 0.76, 0.62],
+	"stallholder": ["frog", "spawnbury", 0.0, 0.78, 0.62],
+	"steward": ["goose", "", 0.0, 0.80, 0.56],
+	"steward_2": ["frog", "croaksworth", 0.0, 0.78, 0.62],
+	"marshal": ["goose", "", 0.0, 0.80, 0.56, -24.0],
+	"dorrit": ["goose", "", 0.0, 0.80, 0.56, 48.0],
+	"wendle": ["goat", "", 0.0, 0.80, 0.56],
+	"gideon": ["goat", "", 0.0, 0.80, 0.56, -24.0],
+	"pim": ["rabbit", "", 0.0, 0.78, 0.62],
+	"tamsin": ["badger", "", 0.0, 0.80, 0.56, -20.0],
+	"hobb": ["ox", "", 0.0, 0.42, 1.2, -60.0],
+	"fenwick": ["beetle", "", 0.0, 0.66, 0.86, -20.0],
+	"barnaby": ["donkey", "", 0.0, 0.82, 0.54, -20.0],
+	"tuppence": ["frog", "", 0.0, 0.78, 0.62, -20.0],
+	"ottoline": ["snail", "", 0.0, 0.60, 1.1, 0.0],
+	"vesper": ["bat", "", 0.0, 0.70, 0.80],
+	"villager": ["frog", "bulratha", 0.0, 0.80, 0.66, -20.0],
+	"drummer": ["frog", "spawnbury", 0.12, 0.78, 0.62],
+	"visitor_1": ["frog", "croaksworth", 0.56, 0.78, 0.62],
+	"visitor_2": ["squirrel", "twitch", 0.95, 0.70, 0.86, 4.0],
+	"visitor_3": ["frog", "toad_grump", 0.21, 0.78, 0.62],
+	"visitor_4": ["squirrel", "pellicott", 0.34, 0.70, 0.86, 4.0],
+	"visitor_5": ["squirrel", "nutley", 0.13, 0.70, 0.86, 4.0],
+	"visitor_6": ["frog", "spawnbury", 0.52, 0.78, 0.62],
+	"visitor_7": ["squirrel", "twitch", 0.78, 0.70, 0.86, 4.0],
+	"visitor_8": ["frog", "bulratha", 0.04, 0.80, 0.66],
+	"visitor_9": ["frog", "spawnbury", 0.43, 0.78, 0.62],
 }
 
 var _out := ""
@@ -72,9 +98,9 @@ func _take_pip(face: String, pose: Dictionary) -> void:
 	live.viewport.msaa_3d = Viewport.MSAA_8X
 	live.set_process(false)
 	var skeleton := live._model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var mask := PipFace.new()
+	var mask := PosedFace.new()
 	mask.pose = pose
-	mask.shut = PipLive3D.shut_lids(live._anim, 1.0)
+	mask.shut = PipLive3D.shut_lids(1.0)
 	skeleton.add_child(mask)
 	live.step(Vector2.ZERO, "idle", 1.0, 0.001)
 	live._rest_pose.blink = 0.0
@@ -167,7 +193,7 @@ func _frames(n: int) -> void:
 
 
 ## Holds one expression on Pip's face, over his idle.
-class PipFace extends SkeletonModifier3D:
+class PosedFace extends SkeletonModifier3D:
 	var pose := {}
 	var shut := {}
 

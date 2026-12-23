@@ -65,6 +65,11 @@ static func begin(host: Node3D, fresh: bool) -> FirstSight:
 	return fs
 
 
+## Left under the cover (a load, the title): the next scene must be drawn, and this one's coroutine never gets to say so.
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false
+
+
 func _run(first: bool) -> void:
 	var story: Story3D = _host.get("_story")
 	story.busy = true
@@ -89,12 +94,16 @@ func _run(first: bool) -> void:
 		if (_built(first) and (not first or _skip or covered_s >= CARD_MIN)) or covered_s >= HOLD_MAX:
 			break
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 	if covered_s >= HOLD_MAX:
 		push_warning("FirstSight: the cover lifted with streets unbuilt: %s" % ", ".join(missing))
 	vp.disable_3d = false
 	_host.set("slice_ms", _host.get("SLICE_MS"))
 	if first and not _skip:
 		await _fly()
+		if not is_inside_tree():
+			return
 	elif first:
 		_land()
 	for i in 2:   # a drawn frame or two under the cover, so the first one seen is a whole one
@@ -162,12 +171,18 @@ func _fly() -> void:
 		if not lifted:
 			lifted = true
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return  # the scene was left meanwhile
 			_fade(0.0, 1.1)
 			_fade_name(2.4)
 		var to := WALK_TO - Vector2(pip.position.x, pip.position.z)
 		story.drive = to.normalized() if t > FLIGHT - walk_s - 0.6 and to.length() > 0.3 else Vector2.ZERO
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # the scene was left meanwhile
 		t += minf(get_process_delta_time(), 0.1)   # a hitch pauses the move, it doesn't skip a stretch of it
 	story.drive = Vector2.ZERO
 	if _skip:
