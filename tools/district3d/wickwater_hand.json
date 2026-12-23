@@ -498,6 +498,7 @@
 				}
 			]
 		},
+		"Committee Hall:b1": {"place": [{"t": "prop", "word": "sign", "at": [-4.5, -5.5], "yaw": 39, "story": "deer_sign"}]},
 		"Committee Hall:b2": {
 			"story_shapes": {
 				"0": "treaty_stone"

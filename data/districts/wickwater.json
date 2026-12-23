@@ -120,6 +120,7 @@
 			},
 			"story_stalls": {
 				"0": "market_stallholders",
+				"1": "carver_seller",
 				"5": "berry_seller",
 				"7": "cloth_seller"
 			},
@@ -269,8 +270,8 @@
 					"t": "creature",
 					"path": "ox/ox_live.glb",
 					"at": [
-						9.4,
-						12.0
+						13.4,
+						8.8
 					],
 					"yaw": 250,
 					"h": 1.5,
@@ -531,7 +532,10 @@
 				"crowd_h1_market_hagglers"
 			],
 			"quest_stalls": {
-				"0": "Dumpling stand (pickup: fruit stack)"
+				"0": "Fruit stack stall"
+			},
+			"story_stalls": {
+				"0": "fruit_stack_seller"
 			},
 			"covers": [
 				"Lantern Market:c1",
@@ -5419,6 +5423,16 @@
 						8.98
 					],
 					"yaw": 179.87
+				},
+				{
+					"t": "prop",
+					"word": "sign",
+					"at": [
+						6.71,
+						-2.35
+					],
+					"yaw": -71.0,
+					"story": "deer_sign"
 				}
 			]
 		},

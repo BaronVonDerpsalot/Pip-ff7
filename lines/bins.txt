@@ -53,6 +53,16 @@ Pip: A ticket! To where, though?
 Pip: It's still a spoon. Sort of.
 (Pip pockets a bent spoon.)
 
+== bin_find_ice_cream_spoon
+(Rummage, rummage...)
+Pip: An ice cream spoon! It's REALLY old. It's still got a bit on it!
+(Pip pockets an ancient ice cream spoon. He has checked the bit.)
+
+== bin_find_long_spoon
+(Rummage, rummage, rummage...)
+Pip: It keeps coming! Whoever had this was a long way from their pudding.
+(Pip pockets a very long spoon. Some of it.)
+
 == bin_find_odd_glove
 (Rummage, rummage...)
 Pip: Nobody has that many fingers.

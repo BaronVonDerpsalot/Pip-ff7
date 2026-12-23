@@ -24,6 +24,7 @@ payoffs go to the Story Room by return file once the user says yes. Whether a ro
 | Pip's "HELLO!?!" is the most dangerous thing near the pond | `wk_pond_wall`: the first time, he shouts it and almost wakes the Organ | Tiptoe: one loud greeting near the pond fails the step | tiptoe | canon idea; the near-wake is the user's call (2026-12-20); the fail rule proposed |
 | The toad says no to everything | `wk_toad_hello` | When the wrong tune ends all quiet anyway, he stomps the rhythm he always hated | `wk_murk_push` (needs his yes) | canon (B35) |
 | The band can't get through the overture | `wk_fennick_hello`, programme margin "it is always just the overture" | After the finale the band plays on into hour two, for about four bars, and Fennick weeps | finale's after-talk | agreed as brainstorm (2026-12-20) |
+| Nobody knows what King Mothrag looks like, so the carver carves a frog with wings | `lm_carver_mothrag` | Fennick, whose symphony is about him, stands it on the music stand for hour two | `wk_fennick_mothrag`, after the finale | user's yes (2026-12-23); wording brainstorm |
 | Teeterlow never looks up | `wk_teeterlow_hello` | At the festival lights he looks up for the first time | festival cutscene | agreed as brainstorm (2026-12-20) |
 | Teeterlow's reward is a thing he can't name | bunting reward (raises the lolly cap) | none needed: it's a joke that lands on giving | THE-200 | canon |
 | The tadpoles hum; louder means closer | `wk_bulratha_hello` | Teaches following the music, which the finale's lights rely on | `wk_tutorial` | canon (B40) |

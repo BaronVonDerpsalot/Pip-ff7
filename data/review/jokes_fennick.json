@@ -1,0 +1,16 @@
+{
+	"title": "Fennick gets the carved Mothrag",
+	"look": [
+		"After the finale, talk to Fennick at the Bandstand twice. First his promise, then Pip gives him the carving.",
+		"Does it feel like a payoff for the carver's stall?"
+	],
+	"card": "THE-221",
+	"added": "2026-12-23",
+	"order": 46,
+	"jump": {
+		"chapter": "wk_road",
+		"see": [{"at": "fennick_glissade", "say": "Talk to Fennick, twice.", "near": 3}],
+		"flags": {"lm_welcomed": true, "firefly_joined": true, "band_tuned": true, "festival_over": true, "wickwater_done": true, "mothrag_carved": true},
+		"at": [300, -40]
+	}
+}

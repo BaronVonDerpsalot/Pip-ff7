@@ -819,6 +819,32 @@ Fennick: I'm told you're going down to the Lowmere. Dreadful acoustics. If you n
 Pip [happy]: You'd come?
 Fennick: The band would come. I would come to disapprove.
 
+== wk_fennick_mothrag
+# The payoff of lm_carver_mothrag (THE-221): his symphony is about King Mothrag. Brainstorm wording.
+Pip [happy]: I've got something for you! It's King Mothrag! I told the carver what he looks like!
+(Pip holds out the carving. It has wings, and a frog's face.)
+Fennick: Eleven hours, I have written about him. Nobody has ever been able to tell me what he looked like.
+(He looks at it for four whole bars.)
+Fennick: ...It is a frog.
+Pip [happy]: With WINGS!
+(Fennick stands it on the music stand, facing the band, and straightens one wing.)
+Fennick: He may stay for hour two. He is the only one here who will be watching me.
+
+== wk_fennick_mothrag_again
+Fennick: His Majesty has not blinked once. If you hear of anybody going down to the Lowmere, we shall both be ready.
+
+== wk_deer_sign
+# Before Firefly: he can't read it
+(A sign on a post, in very large, very firm letters. Pip tips his head one way, then the other.)
+Pip [worried]: (pulls a face) It looks cross. I didn't do it.
+
+== wk_deer_sign_fire
+# From Pip 1 (THE-132), where the sign stood in Dartwold
+Firefly: "PLEASE DO NOT BITE THE DEER."
+(Pip looks very slightly shifty.)
+Firefly: There aren't any deer here, Pip.
+Pip [worried]: ...No. There aren't.
+
 # Organ Courtyard: three named villagers (brainstorm wording, voices per docs/plans/voice-sheet.md; THE-218 rollout)
 == wk_dorrit_hello
 Dorrit: Mind the pipes. I polish them every morning, and they have never once said thank you.

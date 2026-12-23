@@ -74,7 +74,8 @@ A quest given by somebody at a stall needs no new creature: the stalls already h
 1. **Name the keeper**: `"story_stalls": {"5": "berry_seller"}` on the square in `lantern_market_hand.json`, then run
    `layout.py`. The stall's trade goes by its index modulo 5 (0 berries, 1 carver, 2 cloth, 3 pots, 4 rope: `STALL_BARKS` in
    `scripts/district_3d.gd`), so pick an index whose bark matches. A stall that would stand in a street's mouth isn't built.
-   In the Market Square, 0 is the ice cream counter, 5 the berries and 7 the cloth.
+   In the Market Square, 0 is the ice cream counter, 1 the carver, 3 the pots (free), 5 the berries and 7 the cloth; 2, 4, 6
+   and 8 aren't built. In the Dumpling Quarter 0 is the fruit stack, 1 and 2 are free. A joke with no quest needs only the npc block.
 2. **Words** go in `lines/lantern_market.txt`, from `docs/plans/lantern-market-lines.md`. Speaker `Seller` has a portrait and a
    voice. Join a stall's hello and its ask into one talk: a player presses Talk once and may never come back for a second.
 3. **Carry a thing to somebody**: `item:<id>` in the giver's `on_set:`, `take:<id>` in the receiver's.
