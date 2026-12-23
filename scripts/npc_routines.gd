@@ -50,6 +50,8 @@ var _near_r := -1.0
 var _ground_cache := {}
 var _pip_seen := Vector2(1.0e7, 1.0e7)
 var _circles := PackedFloat32Array()   # fixed round blockers: x, z, r squared
+var things: Array[Dictionary] = []       ## blockers near Pip that a villager could find something to do at (NpcJobs.AT)
+var left_out: Array[Node3D] = []         ## crates carried over and put down, oldest first
 var _boxes: Array = []                  # fixed boxes: x, z, half width, half depth, yaw, reach squared
 var _acc := 0.0
 var _clock := 0.0
@@ -188,9 +190,11 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 			s["skip"] = (s.get("skip", 0) + 1) % 3
 			if s["skip"] != 0:
 				continue
+			NpcJobs.arms(s, false)
 			_step(s, s["acc"], pip_xz, busy)
 			s["acc"] = 0.0
 		else:
+			NpcJobs.arms(s, true)
 			_step(s, delta, pip_xz, busy)
 	_update_bubbles(pip_xz)
 	_update_markers(pip_xz)
@@ -216,6 +220,7 @@ func _bind() -> void:
 		if not is_instance_valid(sn) or not alive.has((sn as Node).get_instance_id()):
 			_drop_bubble_for(states[i])
 			_leave_attraction(states[i])
+			states[i].erase("job")
 			_free_marker(states[i])
 			states[i]["def"]["_bound"] = false
 			states.remove_at(i)
@@ -482,6 +487,7 @@ func free_at(p: Vector2) -> bool:
 func _refresh_blockers() -> void:
 	var cc := PackedFloat32Array()
 	var bb: Array = []
+	var odd: Array[Dictionary] = []
 	var near := active_r + 20.0
 	for b: Dictionary in host.get("_active_blockers"):
 		if b.has("mover"):
@@ -489,6 +495,8 @@ func _refresh_blockers() -> void:
 		var c: Vector2 = b["c"]
 		if _pip_seen.x < 1.0e6 and near < 1.0e5 and c.distance_squared_to(_pip_seen) > near * near:
 			continue   # nobody near enough to walk there is moving
+		if b.has("house") or NpcJobs.AT.has(b.get("word", "")):
+			odd.append(b)
 		if b.has("r"):
 			var r: float = b["r"]
 			cc.append_array([c.x, c.y, r * r])
@@ -498,6 +506,19 @@ func _refresh_blockers() -> void:
 			bb.append([c.x, c.y, hx, hz, deg_to_rad(float(b["yaw"])), (hx + hz) * (hx + hz)])
 	_circles = cc
 	_boxes = bb
+	things = odd
+	for i in range(left_out.size() - 1, -1, -1):
+		var gone := not is_instance_valid(left_out[i])
+		if gone or i < left_out.size() - NpcJobs.LEFT_MAX or Vector2(left_out[i].global_position.x, left_out[i].global_position.z).distance_to(_pip_seen) > active_r:
+			if not gone:
+				left_out[i].queue_free()
+			left_out.remove_at(i)
+
+
+## How far the day has got: 0 morning, 1 golden (DayClock).
+func day_part() -> float:
+	var d: Variant = host.get("_day")
+	return DayClock.NOON if d == null else float(d)
 
 
 # --- Steps ---------------------------------------------------------------------------------------------------------
@@ -509,9 +530,11 @@ func _step(s: Dictionary, dt: float, pip: Vector2, busy: bool) -> void:
 		if s["say_t"] <= 0.0:
 			_release_bubble(s)
 	if (s["n"] as Dictionary).has("reacting"):
+		NpcJobs.pause(self, s, dt)
 		return   # Pip has just said hello, or worse (NpcReact)
+	NpcJobs.resume(s)
 	# a conversation or cutscene holds everyone; the story person turns to Pip. Walking resumes afterwards.
-	if busy:
+	if busy and not (s["phase"] == "work" and s.has("job") and s["job"]["stage"] == "do" and not is_story):   # whoever is at work gets on with it
 		_idle(s, true)
 		if is_story:
 			_face(s, pip, dt)
@@ -552,6 +575,10 @@ func _step(s: Dictionary, dt: float, pip: Vector2, busy: bool) -> void:
 					_idle(s, true)
 				else:
 					_next(s)
+		"work":
+			if NpcJobs.step(self, s, dt):
+				NpcJobs.stop(s)
+				_next(s)
 		"queue":
 			_queue_step(s, dt)
 		"group":
@@ -648,6 +675,12 @@ func _begin(s: Dictionary) -> void:
 			s["phase"] = "say"
 			var alts := " ".join(st.slice(1)).trim_prefix("\"").trim_suffix("\"").split("|")
 			_grab_bubble(s, alts[_rng.randi() % alts.size()])
+		"work":   # work <any | a job> <a-b>: finds something to do near by (NpcJobs)
+			var span := String(st[2] if st.size() > 2 else "20-40").split("-")
+			if NpcJobs.begin(self, s, String(st[1] if st.size() > 1 else "any"), Vector2(float(span[0]), float(span[span.size() - 1]))):
+				s["phase"] = "work"
+			else:
+				_next(s)   # nothing wants doing here
 		"queue":
 			_begin_queue(s)
 		"huddle", "gather":
@@ -703,6 +736,7 @@ func _begin_queue(s: Dictionary) -> void:
 		q2 = {"keeper": best["keeper"], "front": best["front"], "dir": (best["front"] - best["keeper"]).normalized(), "line": [],
 				"kind": best["kind"], "n": best["n"], "recent": [], "hush": 0.0}
 		_queues[best["key"]] = q2
+	NpcJobs.let_go(s)   # what they bought last time is at home by now
 	(q2["line"] as Array).append(s)
 	s["q"] = q2
 	s["qi"] = -1
@@ -764,6 +798,7 @@ func _queue_step(s: Dictionary, dt: float) -> void:
 		s["bought"] = _stall_say(s, "buy")
 	if s["serve"] <= 0.0:
 		_release_bubble(s)
+		NpcJobs.buy(self, s, String(s["q"]["kind"]))
 		var pleased := _rng.randf() < 0.6 and _stall_say(s, "got")
 		_end_queue(s, pleased)
 
@@ -1015,6 +1050,7 @@ func _set_scale(s: Dictionary, k: float) -> void:
 func _hide(s: Dictionary) -> void:
 	s["inside"] = true
 	s["n"]["inside"] = true
+	NpcJobs.let_go(s)
 	(s["node"] as Node3D).visible = false
 	var blob: Node3D = s["blob"]
 	if blob != null and is_instance_valid(blob):
@@ -1038,6 +1074,11 @@ func _show(s: Dictionary) -> void:
 ## Puts the node, shadow, blocker and the district's npc record where the routine says.
 func _apply(s: Dictionary) -> void:
 	var pos: Vector2 = s["pos"]
+	var up := 0.0
+	if s.has("seat"):   # on the bench, while `pos` keeps to the open ground in front of it
+		var k := smoothstep(0.0, 1.0, float(s["seat"]["k"]))
+		pos = pos.lerp(s["seat"]["to"], k)
+		up = float(s["seat"]["lift"]) * k + 0.18 * sin(k * PI)   # a little hop up, and down again
 	var gy: float = host.call("_ground_y", pos.x, pos.y)
 	var node: Node3D = s["node"]
 	var hop := 0.0
@@ -1047,7 +1088,7 @@ func _apply(s: Dictionary) -> void:
 		var beat := sin(float(s["gone"]) * WADDLE_PER_M)
 		node.rotation.z = beat * 0.13 if on else lerpf(node.rotation.z, 0.0, 0.2)
 		hop = absf(beat) * 0.04 if on else 0.0
-	node.position = Vector3(pos.x, gy + s["dy"] + hop, pos.y)
+	node.position = Vector3(pos.x, gy + s["dy"] + hop + up, pos.y)
 	var blob: Node3D = s["blob"]
 	if blob != null and is_instance_valid(blob):
 		blob.position = Vector3(pos.x, gy + 0.12, pos.y)

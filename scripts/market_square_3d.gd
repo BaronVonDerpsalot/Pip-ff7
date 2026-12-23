@@ -607,7 +607,7 @@ func _lamp(pos: Vector3) -> void:
 	add_child(om)
 	_lamp_lights.append(om)
 	_clear_near(_cyl(0.46, 0.5, _mat(0, Color("ffd9a0"), Color.WHITE, 1.0, 0.9), pos + Vector3(0, 2.65, 0), null, false, 8), 2.8)
-	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.5})
+	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.5, "word": "lamp"})
 
 
 func _build_fountain() -> void:

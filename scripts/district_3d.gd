@@ -1562,7 +1562,7 @@ func _unload(id: String) -> void:
 func _refresh_active() -> void:
 	_active_blockers = []
 	for lk: Dictionary in lakes:
-		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9})
+		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9, "word": "pond"})
 	_active_blockers.append_array(standing_blockers)
 	_active_npcs = []
 	_active_npcs.append_array(standing_npcs)
@@ -2647,7 +2647,7 @@ func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
 				_piece(cask, Vector3(q.x, 0, q.y), float(hash(q) % 360), 0.0, 1.0, Color.WHITE, 0.025)
 			else:
 				_cyl(0.8, 0.9, _mat(7, Color("8a6240")), Vector3(q.x, 0, q.y), null, true, 12)
-			_blockers.append({"c": q, "r": 0.6})
+			_blockers.append({"c": q, "r": 0.6, "word": "barrel"})
 		else:
 			var turn := rng.randf() * 90.0
 			var chest := NewModels.path("crate")
@@ -2655,7 +2655,7 @@ func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
 				_piece(chest, Vector3(q.x, 0, q.y), turn, 0.95, 0.0, Color.WHITE, 0.025)
 			else:
 				_box(Vector3(0.9, 0.8, 0.9), _mat(7, Color("b48f58")), Vector3(q.x, 0, q.y), turn)
-			_blockers.append({"c": q, "r": 0.8})
+			_blockers.append({"c": q, "r": 0.8, "word": "crate"})
 		_dressing_count += 1
 
 
@@ -3108,7 +3108,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			VillageWater.dress(w, rr)
 			var lip := _shape(DistrictGate.kerb(rr, KERB_WIDE, KERB_HIGH), _mat(0, Color("a8a294")), pos, 0.0, null, true, 0.03)
 			lip.name = "PondLip"
-			_blockers.append({"c": p, "r": rr + KERB_WIDE})
+			_blockers.append({"c": p, "r": rr + KERB_WIDE, "word": "pond"})
 		"shape":
 			var n1 := get_child_count()
 			var b1 := _blockers.size()
@@ -3325,7 +3325,7 @@ func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "")
 		var fit: Dictionary = what[3]
 		_note_new(_piece(file, Vector3(p.x, 0, p.y), rad_to_deg(atan2(c.x - p.x, c.y - p.y)), fit.get("wide", 0.0), fit.get("tall", 0.0), Color.WHITE, 0.03,
 				0.6 if what[0] == "float_lantern" else 0.0), what[0])
-		_blockers.append({"c": p, "r": room})
+		_blockers.append({"c": p, "r": room, "word": String(what[0])})
 		_dressing_count += 1
 		if what[0] == "well":
 			var well := WishingWell.attach(self, square, spot["pos"], atan2(to_c.x, to_c.y))
@@ -3397,7 +3397,7 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			_blockers.append({"c": p, "r": 1.6})
 		"bush":
 			_piece(T + "hedge.glb", pos, yaw, 2.2, 0.0, Color.WHITE, 0.03)
-			_blockers.append({"c": p, "r": 0.9})
+			_blockers.append({"c": p, "r": 0.9, "word": "bush"})
 		"rock":
 			var stone := NewModels.path("rock_mossy")
 			if stone != "":
@@ -3416,17 +3416,19 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			_barrels(p, rr)
 		"bench":
 			var seat := NewModels.path("bench")
+			var front := yaw   # which way whoever sits on it looks
 			if seat != "":
 				# its back to the outside of the square, whichever way round the map has it
 				var face := Vector2(sin(deg_to_rad(yaw)), cos(deg_to_rad(yaw)))
-				_piece(seat, pos, yaw if face.dot(c - p) >= 0.0 else yaw + 180.0, 2.0, 0.0, Color.WHITE, 0.025)
+				front = yaw if face.dot(c - p) >= 0.0 else yaw + 180.0
+				_piece(seat, pos, front, 2.0, 0.0, Color.WHITE, 0.025)
 			else:
 				_box(Vector3(1.7, 0.12, 0.5), wood, pos + Vector3(0, 0.42, 0), yaw)
 				_box(Vector3(1.6, 0.42, 0.4), _mat(7, Color("6e4c32")), pos, yaw)
-			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw, "top": 0.6 if seat == "" else 1.2})
+			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw, "top": 0.6 if seat == "" else 1.2, "word": "bench", "front": front})
 		"fence", "lowwall":
 			_piece(T + "fence.glb", pos, yaw, 3.5, 0.0, Color(0.85, 0.7, 0.55) if word == "fence" else Color(0.75, 0.75, 0.72), 0.03)
-			_blockers.append({"c": p, "r": 1.3})
+			_blockers.append({"c": p, "r": 1.3, "word": word, "front": yaw})
 		"sign":
 			_box(Vector3(0.14, 1.6, 0.14), wood, pos, yaw)
 			_box(Vector3(1.1, 0.6, 0.08), _mat(7, Color("c9a46a")), pos + Vector3(0, 1.2, 0), yaw)

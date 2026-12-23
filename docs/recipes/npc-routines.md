@@ -30,6 +30,14 @@ Most villagers now wait in a line at a stall or shop, stand in a small knot, or 
 - Probe additions (`--routines`): villagers were served, a group of three or more formed, crowd sound rises near villagers and is silent far away.
 - (2026-12-21) The old probe step "carries on once Pip has gone" used Pip's own spot, which can be within 5 m of the crossing walker once the random day changes; it now moves Pip 12 m away.
 
+## Jobs (THE-311)
+- `work <any | job> <a-b>`: the villager looks round for something that wants doing within 15 m, walks to it and does it for a-b seconds with a tool in hand. Code: `scripts/npc_jobs.gd` (`NpcJobs`). Jobs: `sweep` (house fronts), `water` and `hoe` (bushes), `mend` (fence ends), `count` and `haul` (barrels, crates; a hauled crate is left beside a stall), `polish` (street lamps, duster on a pole), `fish` (ponds and lakes), `bench` (sits down, two to a bench). Nothing in reach: the step is skipped.
+- What a thing is comes from its blocker's `word` (`district_3d.gd`, `market_square_3d.gd`); a bench or fence also says which way it faces in `front`. To make something new workable, tag its blocker, add it to `NpcJobs.AT`, then a tool in `_model` and a movement in `_work`. `KEEN` leans the choice by time of day.
+- Tools are plain shapes moved in code, placed by the body's own shoulder height and arm length, and the hands follow (`scripts/npc_pose.gd`, over `KitHoldArms`), so one movement fits a mouse and a frog. Geese have no arms and never work.
+- Whoever is served at a stall walks off with what it sells (`BOUGHT`) until their next line or front door.
+- Somebody reacting to Pip or dancing for the clock puts the tool down beside them and picks it up after; somebody on a bench gets up. On a bench `pos` stays on the open ground in front and only the body moves over (`s["seat"]`), or the probe would call it standing in a prop.
+- `scratch/react/jobs.tscn` photographs each job close to (`--only=fish,bench`), `scratch/react/jobs_check.tscn` checks a hello interrupts them. Market Square has no bush, bench, fence or pond, so the first puts some there.
+
 ## What people say at stalls (THE-250)
 - `== stall <kind>` in `lines/routines.txt`, with lines `way:` (walking up), `wait:` (in the line), `buy:` (being served) and `got:` (leaving). The kinds are the stalls' own (`berries`, `carver`, `cloth`, `pots`, `rope`), plus `any`, which everyone can also draw from and shops use.
 - Nobody in a line says what somebody else in that line has said, and one person in it talks at a time (`_stall_say`). More lines: just add them.
