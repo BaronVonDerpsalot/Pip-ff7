@@ -59,6 +59,27 @@ const POOL_DEPTH := 1.1
 const WATER_Y := -0.32
 const GATE_REACH := 3.4
 
+## The camera in the talks here, one row for each line, in the form `_film_talk` takes. In the valley: up the valley to the
+## gap, his face, Firefly, his face, the two of them, the lanterns through a long lens, and the walk's own camera.
+const FOV := 46.0
+const TWO := [Vector3(0.9, 1.7, -3.7), Vector3(-0.45, 1.35, 0.1), Vector3(-0.05, 0.0, 0.04), 180.0]
+const VALLEY_LOOKS := [
+	[Vector3(-1.2, 2.4, 6.8), Vector3(0.6, 0.6, -14.0), Vector3(0.05, 0.12, -0.12), 180.0],
+	[Vector3(0.9, 1.0, -2.9), Vector3(0.0, 1.1, 0.0), Vector3(-0.06, 0.0, 0.05), 180.0],
+	[Vector3(-0.2, 2.0, -2.2), Vector3(-0.85, 1.6, 0.4), Vector3(0.03, 0.0, 0.03), 180.0],
+	[Vector3(-1.3, 0.9, -3.2), Vector3(-0.1, 1.3, 0.0), Vector3(0.05, 0.0, 0.03), 195.0],
+	TWO,
+	[Vector3(0.0, 5.0, -4.0), Vector3(2.0, 13.0, -60.0), Vector3(0.0, 0.05, -0.5), 180.0, 26.0],
+	[Vector3(0.0, 3.3, 8.6), Vector3(0.0, 1.2, -9.0), Vector3(0.0, 0.0, 0.2), 180.0]]
+const VALLEY_HOPS: Array[int] = [1, 5]
+## And at the gate: the way in with the two of them before it, his face twice (the second time asleep), and both.
+const NIGHT_LOOKS := [
+	[Vector3(1.6, 1.5, 5.2), Vector3(-0.3, 2.3, -4.0), Vector3(-0.05, 0.04, -0.08), 180.0],
+	[Vector3(0.7, 1.15, -2.6), Vector3(0.0, 1.2, 0.0), Vector3(0.0, 0.0, 0.06), 180.0],
+	[Vector3(0.7, 1.15, -2.6), Vector3(0.0, 1.2, 0.0), Vector3(0.0, 0.0, 0.06), 180.0],
+	TWO]
+const NIGHT_ASLEEP := 2   ## the line he is asleep from
+
 var _pip: Node3D
 var _anim: AnimationPlayer
 var _rester: PipRester
@@ -88,6 +109,11 @@ var camera_aim := Vector3(0.0, 1.0, -3.5)
 var camera_clear := 3.0
 ## The land only stands behind the title (TitleWorld): no music, story, saving or walking, and somebody else holds the camera.
 var backdrop := false
+## A talk being filmed (`_film_talk`): its rows, the lines he hops on, and the line whose row the camera is on (-1: his own).
+var _looks: Array = []
+var _hops: Array[int] = []
+var _look := -1
+var _look_t := 0.0
 var _obstacles := {}   # Vector2i cell -> Array of Vector3(x, radius, z)
 var _prop_count := 0
 ## For probes: what the last move did.
@@ -121,7 +147,7 @@ func _ready() -> void:
 	_build_frog_chorus()
 	_build_firefly()
 	_camera = Camera3D.new()
-	_camera.fov = 46.0
+	_camera.fov = FOV
 	_camera.far = 320.0
 	add_child(_camera)
 	TiltShift3D.attach(self, _camera)
@@ -147,7 +173,7 @@ func _ready() -> void:
 			_aim_camera()
 	if backdrop:
 		return
-	SmallWildlife.in_valley(self)
+	PlaceSounds.in_prologue(self, SmallWildlife.in_valley(self))
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()
@@ -865,6 +891,13 @@ func _physics_process(delta: float) -> void:
 	_rester.tick(free and _anim.current_animation == "pip_idle", delta)
 	_camera.position = _camera.position.lerp(_camera_target(), minf(1.0, delta * 5.0))
 	_aim_camera()
+	if _look >= 0:
+		_look_t += delta
+		_yaw = lerp_angle(_yaw, deg_to_rad(_looks[_look][3]), minf(1.0, delta * 9.0))
+		_pip.rotation.y = _yaw
+		_aim_look()
+		if _looks == NIGHT_LOOKS and _look >= NIGHT_ASLEEP:
+			_rester.pose.doze = 0.95   # on his feet, and short of the leaf that comes down at 1
 	_firefly_t += delta
 	var home := _pip.position + Vector3(-1.15, 2.0, 0.5) + Vector3(sin(_firefly_t * 2.1) * 0.18, sin(_firefly_t * 3.0) * 0.22, cos(_firefly_t * 1.7) * 0.15)
 	_firefly.position = _firefly.position.lerp(home, minf(1.0, delta * 3.5))
@@ -918,20 +951,70 @@ func _intro_beat() -> void:
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return  # left while waiting (the title, a load)
-	var box := DialogueBox.open(get_tree(), BEAT, true, LINES)
+	var box := DialogueBox.open(get_tree(), BEAT, false, LINES)
 	if box == null:
 		return
 	GameState.set_flag("beat:" + BEAT)
 	_busy = true
+	_film_talk(box, VALLEY_LOOKS, VALLEY_HOPS)
 	if dusk != null:
-		# Evening starts as he spots the lights, on his first line, and goes on falling as they talk.
-		box.line_shown.connect(func(at: int) -> void:
-			if at >= 1:
-				dusk.fall())
+		dusk.fall()   # evening comes down as they talk, so the lanterns are out when he sees them
 	await box.finished
 	if dusk != null:
 		dusk.fall()
 	_busy = false
+
+
+# --- talks, filmed ---------------------------------------------------------------------------------------------
+
+## Films a talk while `box` is open, one row of `looks` for each line: where the camera sits and what it looks at (offsets
+## from Pip), how far it drifts a second, which way he faces (degrees, 180 is up the path) and, if it isn't the usual, the
+## lens. A row the same as the one before carries on without a cut. He hops on the lines in `hops`.
+func _film_talk(box: DialogueBox, looks: Array, hops: Array[int] = []) -> void:
+	_looks = looks
+	_hops = hops
+	_look = -1
+	_look_at_line(0)
+	box.line_shown.connect(_look_at_line)
+	box.finished.connect(func() -> void:
+		_look = -1
+		_camera.fov = FOV)
+
+
+## Line `at` has come up: its row takes the camera.
+func _look_at_line(at: int) -> void:
+	if at >= _looks.size():
+		return
+	if _look < 0 or _looks[at] != _looks[_look]:
+		_look_t = 0.0
+	_look = at
+	_light_from(_looks[at][0].z < 0.0)
+	_aim_look()
+	if at in _hops:
+		var model := _pip.get_child(0) as Node3D
+		var hop := model.create_tween()
+		for high: float in [0.22, 0.12]:
+			hop.tween_property(model, "position:y", high, 0.11).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			hop.tween_property(model, "position:y", 0.0, 0.12).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+
+
+func _aim_look() -> void:
+	var row: Array = _looks[_look]
+	var p: Vector3 = _pip.position + row[0] + row[2] * minf(_look_t, 8.0)
+	p.y = maxf(p.y, ground_height(p.x, p.z) + 0.4)
+	_camera.fov = row[4] if row.size() > 4 else FOV
+	_camera.position = p
+	_camera.look_at(_pip.position + row[1], Vector3.UP)
+	_show_pip()
+
+
+## The toon fill's sun shines from behind the camera, or he shows it his dark side.
+func _light_from(ahead: bool) -> void:
+	for mi: MeshInstance3D in _pip.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.get_surface_override_material_count():
+			var mat := mi.get_active_material(i) as ShaderMaterial
+			if mat != null:
+				mat.set_shader_parameter("light_dir", Vector3(0.378, -0.620, 0.688 if ahead else -0.688))
 
 
 func _enter_wickwater() -> void:
@@ -940,6 +1023,7 @@ func _enter_wickwater() -> void:
 		# They get there after dark and wait for morning: Wickwater opens in daylight (FirstSight says so).
 		var box := DialogueBox.open(get_tree(), NIGHT, false, LINES)
 		if box != null:
+			_film_talk(box, NIGHT_LOOKS)
 			await box.finished
 			if not is_inside_tree():
 				return

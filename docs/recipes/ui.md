@@ -21,7 +21,7 @@ through the save slots (`recipes/saves.md`).
   (`mole_worried.png`), then `<speaker>.png` (`mole.png`), and show a lettered placeholder until one exists. Square pictures fit best.
 - **Pause menu** (`PauseMenu` autoload): `menu` (Start, Tab) opens it on a Screen when no conversation or
   screen change is going on; `cancel` (B, Escape, Backspace) backs out. Its words and numbers are data in
-  `lines/menu.cfg` (items, fart abilities, the party sheet, place names); Quests opens the quest log
+  `lines/menu.cfg` (items, fart abilities, the party sheet, place names); Quests opens the quest log, Glossary the lore (`glossary.md`)
   (`QuestLogPanel`). What a run carries is in
   `GameState`, so it saves. On a painted screen Save works only beside a node in the group `save_point` (the save toad).
   In the 3D world (a scene with `save_spot()`, `recipes/saves.md`) Save works anywhere, Esc and the pad's View open the menu

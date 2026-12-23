@@ -30,7 +30,7 @@ var _top := 0.0              # the counter's height
 func _init() -> void:
 	size = Vector2(7.6, 5.6)
 	ambient = Color(0.72, 0.62, 0.62)
-	ambient_strength = 0.8
+	ambient_strength = 0.6
 
 
 func _furnish() -> void:
@@ -48,11 +48,12 @@ func _furnish() -> void:
 	model("res://assets/rooms/table_round.glb", 0.62, Vector3(-2.7, 0, 0.7), 20.0)
 	model("res://assets/new_models/ice_cream_cone.glb", 0.75, Vector3(-2.7, 0.62, 0.7), 0.0, false)
 	furniture("pottedPlant", Vector3(3.3, 0, 1.3))
+	hide_lost(Vector3(-2.7, 0, 0.75), 15.0, 1.15)
 	picture("h1_market_day_01", -1, -0.6, 2.1, 1.2)
 	picture("h1_festival_dusk_01", 1, 0.0, 2.1, 1.2)
 	_keeper = creature("hedgehog", "", 1.15, COUNTER + Vector3(1.0, 0.18, -0.75), -12.0, "idle_2")
-	lamp(Vector3(-1.6, 2.7, -0.4), Color(1.0, 0.82, 0.6), 2.0, 6.0, true)
-	lamp(Vector3(1.8, 2.7, -0.6), Color(1.0, 0.75, 0.75), 1.4, 5.0)
+	lamp(Vector3(-1.6, 2.7, -0.4), Color(1.0, 0.82, 0.6), 1.3, 6.0, true)
+	lamp(Vector3(1.8, 2.7, -0.6), Color(1.0, 0.75, 0.75), 0.9, 5.0)
 	_tower = Node3D.new()
 	_tower.position = COUNTER + Vector3(-0.25, _top, 0.05)
 	add_child(_tower)
@@ -94,7 +95,7 @@ func _shelves() -> void:
 		for i in 8:
 			var x := -3.2 + i * 0.54
 			var sweet: Color = KitForms.FLAVOURS[(i * 2 + row) % 5]
-			KitForms.tube(_set, 0.17, 0.17, 0.34, KitForms.paint(sweet.lerp(Color.WHITE, 0.15), 0.014), Vector3(x, y + 0.07, z))
+			KitForms.tube(_set, 0.17, 0.17, 0.34, KitForms.paint(sweet, 0.014), Vector3(x, y + 0.07, z))
 			KitForms.tube(_set, 0.172, 0.172, 0.08, glass, Vector3(x, y + 0.36, z))
 			KitForms.tube(_set, 0.12, 0.12, 0.07, plank, Vector3(x, y + 0.44, z))
 

@@ -14,9 +14,8 @@ const SHOT_TIME := 9.0
 const SHOT_FROM: Array[Vector3] = [Vector3(-13.0, 0.9, -34.0), Vector3(-9.0, 1.4, -17.0), Vector3(-5.5, 2.6, 3.0), Vector3(0.0, 4.6, 8.6)]
 const SHOT_AT: Array[Vector3] = [Vector3(-4.0, 3.4, -60.0), Vector3(2.0, 2.6, -40.0), Vector3(0.0, 1.0, -2.0), Vector3(0.0, 1.5, -4.0)]
 
-## The camera while he talks, one row for each line of FIRST_LAND: where it sits and looks (offsets from Pip), how far it
-## drifts a second, which way he faces (degrees, 180 is up the path), and whether he hops. A row the same as the one
-## before it carries on without a cut. The last row is the chase camera's side, so the walk starts without a swing.
+## The camera while he talks, one row for each line of FIRST_LAND (PrologueOverworld._film_talk). The last row is the chase
+## camera's side, so the walk starts without a swing.
 const FEET := [Vector3(1.0, 0.75, -2.9), Vector3(0.0, 1.0, 0.0), Vector3(-0.08, 0.02, 0.05), 180.0]
 const POOLS := [Vector3(-3.4, 2.7, 6.2), Vector3(3.2, 1.6, -16.0), Vector3(0.16, 0.05, -0.05), 180.0]
 const PROUD := [Vector3(-1.5, 1.2, -3.1), Vector3(0.1, 1.15, 0.0), Vector3(0.06, 0.0, 0.03), 195.0]
@@ -28,8 +27,6 @@ const ONWARD := [Vector3(0.0, 3.4, 7.2), Vector3(0.0, 1.5, -4.0), Vector3(0.0, 0
 const LOOKS := [FEET, FEET, FEET, POOLS, PROUD, SHOUT, SHOUT_BACK, NOBODY, SHE, ONWARD]
 const HOPS: Array[int] = [1, 5, 6, 9]   ## the lines he hops on
 
-var _look := -1          ## the line whose row the camera is on, -1 when it is his
-var _look_t := 0.0
 var _shot := -1.0
 var _title: Control
 var _skip := false
@@ -210,11 +207,6 @@ func save_spot() -> Dictionary:
 func _physics_process(delta: float) -> void:
 	if _shot < 0.0:
 		super(delta)
-		if _look >= 0:
-			_look_t += delta
-			_yaw = lerp_angle(_yaw, deg_to_rad(LOOKS[_look][3]), minf(1.0, delta * 9.0))
-			_pip.rotation.y = _yaw
-			_aim_look()
 		return
 	_shot += delta * (5.0 if _skip else 1.0)
 	_play("pip_idle", 1.0)
@@ -243,46 +235,9 @@ func _intro_beat() -> void:
 		return
 	GameState.set_flag("beat:" + FIRST_LAND)
 	_busy = true
-	_look_at_line(0)
-	box.line_shown.connect(_look_at_line)
+	_film_talk(box, LOOKS, HOPS)
 	await box.finished
-	_look = -1
 	_busy = false
-
-
-## Line `at` has come up: its row of LOOKS takes the camera.
-func _look_at_line(at: int) -> void:
-	if at >= LOOKS.size():
-		return
-	if _look < 0 or LOOKS[at] != LOOKS[_look]:
-		_look_t = 0.0
-	_look = at
-	_light_from(LOOKS[at][0].z < 0.0)
-	_aim_look()
-	if at in HOPS:
-		var model := _pip.get_child(0) as Node3D
-		var hop := model.create_tween()
-		for high: float in [0.22, 0.12]:
-			hop.tween_property(model, "position:y", high, 0.11).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-			hop.tween_property(model, "position:y", 0.0, 0.12).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-
-
-func _aim_look() -> void:
-	var row: Array = LOOKS[_look]
-	var p: Vector3 = _pip.position + row[0] + row[2] * minf(_look_t, 8.0)
-	p.y = maxf(p.y, ground_height(p.x, p.z) + 0.4)
-	_camera.position = p
-	_camera.look_at(_pip.position + row[1], Vector3.UP)
-	_show_pip()
-
-
-## The toon fill's sun shines from behind the camera, or he shows it his dark side.
-func _light_from(ahead: bool) -> void:
-	for mi: MeshInstance3D in _pip.find_children("*", "MeshInstance3D", true, false):
-		for i in mi.get_surface_override_material_count():
-			var mat := mi.get_active_material(i) as ShaderMaterial
-			if mat != null:
-				mat.set_shader_parameter("light_dir", Vector3(0.378, -0.620, 0.688 if ahead else -0.688))
 
 
 func _enter_wickwater() -> void:

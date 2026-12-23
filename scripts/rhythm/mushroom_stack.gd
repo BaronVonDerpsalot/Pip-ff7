@@ -443,7 +443,7 @@ func _build_hud() -> void:
 	_hud.add_child(next)
 	var board_ := Panel.new()   # a slate behind the numbers, or the village shows through them
 	board_.position = Vector2(196, 408)
-	board_.size = Vector2(388, 500)
+	board_.size = Vector2(388, 540)
 	var slate := StyleBoxFlat.new()
 	slate.bg_color = Color(0.13, 0.08, 0.09, 0.72)
 	slate.set_corner_radius_all(26)
@@ -465,7 +465,7 @@ func _build_hud() -> void:
 	_hud.add_child(_tummy)
 	_tummy_label = _label(30, Vector2(200, 556), Vector2(380, 46))
 	_hud.add_child(_tummy_label)
-	_hint = _label(28, Vector2(200, 660), Vector2(380, 236))
+	_hint = _label(34, Vector2(200, 664), Vector2(380, 270))
 	_hud.add_child(_hint)
 
 	_card = Panel.new()

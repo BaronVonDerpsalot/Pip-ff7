@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Makes the place sounds (scripts/place_sounds.gd) that no recording does better, from nothing but noise and sines, so no credit is
+owed: the wind, the Bog Organ asleep, the marsh frogs and the pot that rings. The rest are recordings, cut by make_ambience.py.
+    python3 tools/audio/make_place_sounds.py [assets/audio]          needs numpy and ffmpeg
+"""
+import subprocess
+import sys
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+SR = 32000
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "assets/audio")
+rng = np.random.default_rng(312)
+
+
+def times(seconds):
+    return np.arange(int(SR * seconds)) / SR
+
+
+def band(seconds, low, high, tilt=0.5):
+    """Noise between two pitches, soft at both ends; `seconds` may be a times() array to match. Made in the frequency domain, so it loops."""
+    n = seconds.size if isinstance(seconds, np.ndarray) else int(SR * seconds)
+    f = np.maximum(np.fft.rfftfreq(n, 1 / SR), 1.0)
+    shape = f ** -tilt / (1 + (low / f) ** 4) / (1 + (f / high) ** 4)
+    x = np.fft.irfft(shape * (rng.normal(size=f.size) + 1j * rng.normal(size=f.size)), n)
+    return x / np.sqrt(np.mean(x ** 2))
+
+
+def drift(seconds, slowest, least):
+    """A wandering level from `least` to 1 that ends where it began: a few slow waves, each a whole number of times round."""
+    t = times(seconds) / seconds
+    x = sum(np.sin(2 * np.pi * (k * t + rng.random())) / k ** 0.5 for k in range(1, slowest + 1))
+    x = (x - x.min()) / (x.max() - x.min())
+    return least + (1 - least) * x
+
+
+def add(x, at, y):
+    """Lays `y` into `x` at second `at`, running on round the end."""
+    np.add.at(x, (int(at * SR) + np.arange(y.size)) % x.size, y)
+
+
+def save(path, x, rms=None, peak=-3.0):
+    """Loops are set by loudness (`rms`, dB) with a soft ceiling, one-shots by their peak."""
+    c = 10 ** (peak / 20)
+    x = c * np.tanh(x * 10 ** (rms / 20) / np.sqrt(np.mean(x ** 2)) / c) if rms is not None else x / np.abs(x).max() * c
+    path = OUT / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-c:a", "libvorbis",
+                    "-q:a", "4", "-serial_offset", str(zlib.crc32(path.name.encode()) % 9999), str(path)], input=x.astype(np.float32).tobytes(), check=True)
+    print("%-34s %5.2f s  rms %.1f dB" % (path, x.size / SR, 20 * np.log10(np.sqrt(np.mean(x ** 2)))))
+
+
+# --- Loops -------------------------------------------------------------------------------------------------------
+
+def wind():
+    x = band(23, 90, 420, 0.8) * drift(23, 5, 0.25)
+    return x + band(23, 380, 620, 0.2) * drift(23, 6, 0.0) ** 3 * 0.5
+
+
+def organ():
+    """The Bog Organ asleep: air in through old leather, a wait, and out again through two or three pipes at once."""
+    x = np.zeros(int(SR * 18))
+    for at, chord in ((0.4, (65.4, 98.0, 130.8)), (9.4, (58.3, 87.3, 146.8))):
+        t = times(2.9)
+        add(x, at, band(t, 260, 1100) * np.sin(np.pi * t / 2.9) ** 1.5 * 0.35)
+        t = times(4.4)
+        env = np.minimum(t / 0.5, 1) * np.clip((4.4 - t) / 2.4, 0, 1)
+        out = band(t, 180, 800) * 0.22
+        for i, f in enumerate(chord):
+            sag = 1 - 0.035 * np.clip((t - 2.2) / 2.2, 0, 1) ** 2 + 0.004 * np.sin(2 * np.pi * (4.2 + i) * t)
+            turn = 2 * np.pi * np.cumsum(f * sag) / SR
+            out += sum(np.sin(turn * h) / h ** 1.3 for h in (1, 2, 3, 4, 6)) * (0.5, 0.3, 0.16)[i]
+        add(x, at + 3.5, out * env)
+    return x
+
+
+def croak(f, seconds, rate):
+    t = times(seconds)
+    turn = 2 * np.pi * np.cumsum(f * (1 + 0.12 * np.sin(np.pi * t / seconds))) / SR
+    body = sum(np.sin(turn * h) * a for h, a in ((1, 0.5), (2, 1.0), (3, 0.8), (4, 0.6), (5, 0.7), (6, 0.4), (8, 0.2)))
+    pulse = (0.5 - 0.5 * np.cos(2 * np.pi * rate * t)) ** 2
+    return body * pulse * np.sin(np.pi * t / seconds) ** 0.6
+
+
+def frogs():
+    x = band(18, 300, 2500) * 0.015
+    for f, seconds, rate, gap, loud in ((118, 0.42, 34, 2.1, 0.5), (165, 0.3, 42, 1.6, 0.35), (92, 0.6, 26, 3.9, 0.6)):
+        at = rng.uniform(0, 1)
+        while at < 17.5:
+            for k in range(rng.integers(1, 4)):
+                add(x, at + k * seconds * 1.25, croak(f * rng.uniform(0.97, 1.03), seconds, rate) * loud * rng.uniform(0.6, 1.0))
+            at += gap + rng.uniform(0.5, 2.4)
+    return x
+
+
+# --- One-shots ---------------------------------------------------------------------------------------------------
+
+
+def pot(ringing):
+    """Somebody taps a clay pot. The one that rings (THE-223): a round note with a slow shimmer. The rest go thup."""
+    x = np.zeros(int(SR * (3.6 if ringing else 0.35)))
+    t = np.arange(len(x)) / SR
+    partials = ((1.0, 1.0, 1.15), (1.004, 0.5, 1.0), (2.01, 0.3, 0.5), (2.92, 0.22, 0.28), (4.6, 0.1, 0.1)) if ringing \
+        else ((0.42, 1.0, 0.035), (0.71, 0.4, 0.02))
+    for ratio, loud, fades in partials:
+        x += loud * np.sin(2 * np.pi * 587.3 * ratio * t) * np.exp(-t / fades)
+    x += 0.35 * np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.02)
+    return x * np.minimum(1.0, t / 0.002) * np.minimum(1.0, (t[-1] - t) / 0.05)
+
+
+if __name__ == "__main__":
+    for name, make, rms in (("wind", wind, -24), ("organ_asleep", organ, -20), ("marsh_frogs", frogs, -20)):
+        save("places/%s.ogg" % name, make(), rms)
+    save("places/pot_rings.ogg", pot(True), peak=-4.0)
+    save("places/pot_thup.ogg", pot(False), peak=-6.0)

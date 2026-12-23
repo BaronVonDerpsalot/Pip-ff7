@@ -1,8 +1,8 @@
 extends Node2D
 ## Fart flight. One button, gravity and scrolling obstacles: each fart lifts Pip over the marsh, between reed clumps
 ## and hanging willow fronds, with herons gliding in later on. WIN_REEDS clumps win it; after that he can carry on for
-## an encore, which has no end but a splash. He shrugs off BUMPS knocks (reeds, herons or the water) a go; the one
-## after that puts him in the marsh.
+## an encore, which has no end but a splash. He shrugs off BUMPS knocks (reeds, herons or the water) a go, more in easy
+## mode; the one after that puts him in the marsh.
 ## Pip is his live model (PipLive3D), turned side-on, playing his fart action on every flap. The marsh, the clouds, the reeds,
 ## the willow and the herons are a 3D world behind him (FlightWorld), lined up so what he can hit is what you see.
 ## Started by the beetle on the boardwalk (data/minigames/spots.json), or open the scene and run it (F6).
@@ -19,6 +19,7 @@ const SIZE := Vector2(1920, 1080)
 const WIN_REEDS := 20
 ## Knocks he shrugs off in one go.
 const BUMPS := 2
+const EASY_BUMPS := 4
 ## Seconds nothing can knock him after a bump.
 const SAFE_TIME := 1.4
 ## Seconds a card ignores the flap buttons, so mashing them doesn't skip it.
@@ -143,7 +144,7 @@ func _reset() -> void:
 	_state = "ready"
 	_vel = 0.0
 	_score = 0
-	_bumps = BUMPS
+	_bumps = _bumps_allowed()
 	_safe = 0.0
 	_encore = false
 	_herons_seen = false
@@ -190,7 +191,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_go()
 		"won":
 			_encore = true
-			_bumps = BUMPS
+			_bumps = _bumps_allowed()
 			_next_pair = SIZE.x + 200.0
 			_go()
 		"ready":
@@ -198,7 +199,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	_flap()
 
 
+func _bumps_allowed() -> int:
+	return EASY_BUMPS if MinigameAssist.easy() else BUMPS
+
+
 func _go() -> void:
+	if _score == 0:
+		_bumps = _bumps_allowed()  # easy mode may have changed on the card
 	_state = "flying"
 	_refresh()
 
@@ -289,7 +296,7 @@ func _check_knocks(delta: float) -> void:
 			return
 		_bumps -= 1
 		_safe = SAFE_TIME
-		_say("Bump! One more to spare." if _bumps == 1 else "Bump! No more to spare." if _bumps == 0 else "Bump!")
+		_say("Bump! No more to spare." if _bumps == 0 else "Bump! One more to spare." if _bumps == 1 else "Bump! %d more to spare." % _bumps)
 		_play(SKIP_SOUND if wet else BUMP_SOUND)
 		Feel.rumble(&"hit")
 		Feel.shake(0.25)
@@ -363,8 +370,12 @@ func _pass() -> void:
 	_play(PASS_SOUND, pow(2.0, minf(_score, WIN_REEDS) / WIN_REEDS) * 0.8, -6.0)
 	if _score == WIN_REEDS and not _encore:
 		_win()
-	else:
-		_refresh()
+		return
+	_refresh()
+	HudPop.pop(_label)
+	var word := "" if _encore else HudPop.milestone(_score, WIN_REEDS)
+	if word != "":
+		_say(word)
 
 
 ## He dances on over the card, out of reach of everything.
@@ -487,7 +498,7 @@ func _refresh() -> void:
 		"ready":
 			_big.text = "Fart to fly!"
 			_hint.text = "Every fart lifts Pip. Steer him through the gaps:\n%d clumps of reeds and he's over the marsh.\nHe can shrug off %d bumps." % [
-				WIN_REEDS, BUMPS] + again % "fart"
+				WIN_REEDS, _bumps_allowed()] + again % "fart"
 		"won":
 			_big.text = "Over the marsh!"
 			_hint.text = "%s, on nothing but wind." % _clumps(_score) + again % "keep flying"

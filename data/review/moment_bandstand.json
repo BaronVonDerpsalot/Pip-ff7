@@ -1,0 +1,22 @@
+{
+	"title": "Bandstand Green's moment: Teeterlow looks up",
+	"look": [
+		"Walk east onto the Green. It's near the end of the festival, once every lantern is lit.",
+		"Does the heron looking up land, and does the festival still end at the right time?"
+	],
+	"pr": 609,
+	"card": "THE-211",
+	"added": "2026-12-23",
+	"order": 2,
+	"jump": {
+		"chapter": "wk_festival",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			235,
+			-10
+		]
+	}
+}

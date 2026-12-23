@@ -6,6 +6,7 @@ extends Node
 var _dir := ""
 var _room: Room3D
 var _bad := 0
+var _shots_done := {}
 
 
 func _ready() -> void:
@@ -36,6 +37,13 @@ func _ready() -> void:
 		check(_room.is_free(Vector2(_room.pip.position.x, _room.pip.position.z)), id + ": Pip starts in the open")
 		for s in _room.spots:
 			check(_reaches(s), "%s: he can walk to '%s'" % [id, s["words"] if s["words"] is String else s["words"].call()])
+		var lost := LostThings.in_room(id)
+		if lost != "":
+			_room._take_lost()
+			await _pass(1.5)
+			await _shot(id + "_lost")
+			await _talk_through()
+			check(LostThings.found(lost) and not _room.busy, id + ": the lost %s is his" % lost)
 		await call("_" + id)
 		_room.queue_free()
 		await _pass(0.1)
@@ -244,6 +252,101 @@ func _rap() -> void:
 	check(not rap._outfit[0].visible, "the jacket comes off")
 
 
+func _store_room() -> void:
+	_use("have a rummage")
+	await _pass(0.7)
+	await _shot("store_room_2")
+	await _pass(2.6)
+	await _shot("store_room_3")
+	await _talk_through()
+	await _pass(0.8)
+	check(_room.rummaged() == 1 and not _room.busy and not _room.captive, "a rummage finds one thing and gives him back")
+	GameState.set_flag("room_heap", 9)
+	_use("have a rummage")
+	await _pass(3.2)
+	await _talk_through()
+	await _pass(0.8)
+	check(_room.is_free(Vector2(2.35, -1.45)), "under the heap is the floor")
+	_use("talk to the newt")
+	await _talk_through()
+	await _pass(0.3)
+	await _talk_through()
+	for id: String in LostThings.THINGS:
+		LostThings.find(id)
+	_room._at_desk()
+	for i in LostThings.THINGS.size() + 2:
+		await _pass(1.0)
+		await _talk_through()
+	check(LostThings.count_home() == LostThings.THINGS.size(), "everything he has goes on its peg")
+	_use("open the last box")
+	await _pass(3.6)
+	await _shot("store_room_4")
+	await _talk_through()
+	await _pass(2.0)
+	await _talk_through()
+	check(GameState.get_flag("room_box_open") == true and not _room.busy, "the last box opens")
+	await _pass(1.0)
+	await _shot("store_room_5")
+
+
+func _minutes_room() -> void:
+	await _pass(1.5)
+	_room.let_fart()
+	await _pass(1.6)
+	Input.action_press("move_left")
+	await _pass(2.4)
+	Input.action_release("move_left")
+	Input.action_press("move_right")
+	await _pass(3.2)
+	Input.action_release("move_right")
+	await _pass(6.0)
+	print("    ", "\n    ".join(_room._written))
+	check(_room._number >= 4, "what he does is minuted (%d)" % _room._number)
+	await _shot("minutes_room_2")
+	_use("talk to the owl")
+	await _talk_through()
+	_room._number = 12
+	_use("hear the motion")
+	await _talk_through()
+	await _pass(0.6)
+	_room._press(&"fart")
+	await _pass(1.6)
+	await _shot("minutes_room_3")
+	await _pass(2.0)
+	await _talk_through()
+	await _pass(0.4)
+	check(int(GameState.get_flag("room_motions", 0)) == 1 and not _room.captive, "a fart carries the motion")
+
+
+func _counting_house() -> void:
+	_use("sit down and be quiet")
+	await _talk_through()
+	await _pass(2.0)
+	await _shot("counting_house_2")
+	_room._wind = 1.0
+	await _pass(2.2)
+	await _talk_through()
+	await _pass(0.5)
+	check(_room._at < 7984 and _room._tries == 1, "letting go loses the count")
+	var most := Time.get_ticks_msec() + 60000
+	while _room._state != 3 and Time.get_ticks_msec() < most:
+		if _room._wind > 0.6:
+			_room._press(&"talk")
+		if _room._at == 7992 and _room._next > 0.7:
+			await _shot("counting_house_3")
+		await get_tree().process_frame
+	check(_room._state == 3, "clenching in time gets her to the end")
+	await _pass(1.4)
+	await _talk_through()
+	await _pass(2.6)
+	await _shot("counting_house_4")
+	await _pass(3.6)
+	await _talk_through()
+	await _pass(0.8)
+	check(GameState.get_flag("room_count_done") == true and not _room.captive, "and he can let go")
+	await _shot("counting_house_5")
+
+
 func _moth_nook() -> void:
 	_use("have your fortune told")
 	await _pass(2.0)
@@ -277,3 +380,130 @@ func _sweet_shop() -> void:
 	check(int(GameState.get_flag("room_scoops_best", 0)) >= 6, "the best tower is remembered")
 	_room._press(&"cancel")
 	check(not _room.captive, "he can leave it at that")
+
+
+func _lantern_workshop() -> void:
+	_use("make a lantern")
+	await _talk_through()
+	await _pass(0.6)
+	await _shot("lantern_workshop_2")
+	for i in 13:
+		_room._press(&"move_right")
+		if i % 2 == 0:
+			_room._press(&"move_down")
+		await _pass(0.1)
+		if i == 7:
+			await _shot("lantern_workshop_3")
+		_room._press(&"fart" if i == 4 else &"talk")
+		await _pass(3.4)
+		await _talk_through()
+		if i == 11:
+			await _pass(3.4)
+			await _shot("lantern_workshop_4")
+			await _talk_through()
+			check(not _room.captive and GameState.get_flag("room_lantern_all") == true, "twelve light the room")
+			await _pass(1.2)
+			await _shot("lantern_workshop_5")
+			_use("make a lantern")
+			await _pass(0.3)
+	await _pass(1.5)
+	await _talk_through()
+	await _pass(0.3)
+	check(_room._hung.size() == 12 and _room.lit().length() == 24, "the thirteenth is made room for (%d, %s)" % [_room._hung.size(), _room.lit()])
+	check(_room.lit().contains("5"), "wind lights one green")
+	_room._press(&"cancel")
+	check(not _room.captive, "he can leave the bench")
+
+
+func _guest_corridor() -> void:
+	# door by door: the goose turns up at the second and fourth after hers, then behind him
+	var i := 0
+	for d: int in [0, 0, 1, 2, 3, 4, 4, 0, 0, 1, 4, 4, 2]:
+		i += 1
+		var x: float = _room.DOORS_X[d]
+		_room.put(Vector3(x, 0, -1.6), PI)
+		_room.nearest_spot()["call"].call()
+		await _pass(1.9)
+		await _shot("guest_corridor_%02d" % (i + 1))
+		await _talk_through()
+		if d == 1 and _room.captive:
+			await _pass(0.4)
+			_room._press(&"cancel" if i < 5 else &"fart")
+			await _pass(0.8)
+			if i > 5:
+				await _shot("guest_corridor_pop")
+			await _pass(1.2)
+			await _talk_through()
+		await _pass(1.8)
+		await _talk_through()
+		await _pass(0.8)
+		check(not _room.busy and not _room.captive, "door %d, knock %d, shuts again" % [d + 1, i])
+	check(_room._goose_seen >= 3, "the goose gets about (%d)" % _room._goose_seen)
+	if not GameState.get_flag("room_ox_loose"):
+		_room.put(Vector3(_room.DOORS_X[1], 0, -1.6), PI)
+		_room.nearest_spot()["call"].call()
+		await _pass(1.9)
+		await _talk_through()
+		await _pass(0.4)
+		_room._press(&"fart")
+		await _pass(0.75)
+		await _shot("guest_corridor_pop")
+		await _pass(1.6)
+		await _talk_through()
+		await _pass(0.8)
+	check(GameState.get_flag("room_ox_loose") == true and not _room.busy, "a strong wind lets the ox loose")
+	_room.put(Vector3(_room.DOORS_X[5], 0, -1.6), PI)
+	_room.nearest_spot()["call"].call()
+	await _pass(1.9)
+	await _shot("guest_corridor_small_0")
+	await _talk_through()
+	await _pass(1.0)
+	await _shot("guest_corridor_small_1")
+	check(_room._open == 5 and not _room.busy, "door 6 stays open")
+	_room.let_fart()
+	await _pass(3.4)
+	await _shot("guest_corridor_small_2")
+	await _pass(1.8)
+	await _talk_through()
+	check(_room._above and not _room.busy, "somebody upstairs does what he does")
+	_room.put(Vector3(-1.0, 0, 0.5), 0.0)
+	await _pass(1.2)
+	check(_room._open == -1, "and it shuts when he wanders off")
+	LostThings.hand_in("knob")
+	_room.put(Vector3(_room.DOORS_X[3], 0, -1.6), PI)
+	_room.nearest_spot()["call"].call()
+	await _pass(1.9)
+	await _shot("guest_corridor_snail")
+	await _talk_through()
+	await _pass(0.8)
+	check(GameState.get_flag("room_snail_out") == true and not _room.busy, "handing in the knob lets the snail out")
+
+
+func _beached_cabin() -> void:
+	var most := 0.0
+	_room.put(Vector3(3.0, 0, 0.2), 0.0)
+	await _pass(1.6)
+	await _shot("beached_cabin_2")
+	await _pass(6.0)
+	check(not _room._going and not _room._afloat, "standing at one end doesn't tip her")
+	var side := -1.0
+	var from := Time.get_ticks_msec()
+	while not _room._going and Time.get_ticks_msec() - from < 60000:   # he runs with her: across as she swings back
+		var dt := get_process_delta_time()
+		_room.pip.position.x = clampf(_room.pip.position.x + side * _room.RUN * dt, -3.1, 3.1)
+		if signf(_room._tip_speed) == side and absf(_room._tip_speed) > 0.02:
+			side = -side
+		most = maxf(most, absf(_room._tilt))
+		if most > 0.2 and most - absf(_room._tilt) < 0.001 and not _shots_done.has("tip"):
+			_shots_done["tip"] = true
+			await _shot("beached_cabin_3")
+		await get_tree().process_frame
+	check(_room._going, "running from side to side does, in %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
+	await _pass(1.4)
+	await _shot("beached_cabin_4")
+	await _pass(3.4)
+	await _shot("beached_cabin_5")
+	await _talk_through()
+	await _pass(3.0)
+	check(_room._afloat and GameState.get_flag("room_cabin_afloat") == true and not _room.busy, "and she floats")
+	await _shot("beached_cabin_6")

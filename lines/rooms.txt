@@ -1,4 +1,4 @@
-# The five rooms you can walk into (scripts/rooms/, docs/recipes/rooms.md). Same format as slice.txt.
+# The rooms you can walk into (scripts/rooms/, docs/recipes/rooms.md). Same format as slice.txt.
 # {n} and the like are filled in by the room.
 
 # --- The Visitor's Room: Purl and Toaf ---
@@ -186,3 +186,616 @@ Pip [happy]: Is there any left?
 
 == sweets_jars
 (Bog mints. Slightly used gobstoppers. A jar marked "SURPRISE", which is buttons.)
+
+# --- The Storeroom: Lost Property ---
+
+== lost_first
+Pip: Somebody's lost that.
+Pip: I'll look after it. ...Unless there's somebody whose job that is.
+(There is. LOST PROPERTY, says a sign at the Storeroom in Market Square.)
+
+== lost_slipper
+(One slipper. Left foot. Still warm, but that was the cats.)
+
+== lost_duck
+(A rubber duck. It has the look of a duck that has seen the pipes.)
+Pip: You can come with me.
+
+== lost_drumstick
+(A drumstick. One. Whoever has the other is only doing half the job.)
+
+== lost_glasses
+(A pair of glasses, under the plant. The moth is squinting at the lamp.)
+Pip: I don't think she foresaw this.
+
+== lost_teeth
+(A set of teeth. Whole set. Somebody finished their gobstopper.)
+Pip [worried]: They're smiling at me.
+
+== store_hello
+Newt: Lost Property. If you've lost it, describe it. If you've found it, put it down.
+Pip: What if I've found it and I like it?
+Newt: Then you've lost something else. Your good name.
+Newt: Every peg wants filling. There's one thing gone astray in every room in this town you can walk into.
+Newt: That heap's the unlabelled. Nobody knows what's at the bottom. Help yourself.
+Pip [happy]: Help myself to the HEAP?
+
+== store_in_slipper
+Newt: One slipper, left. Owner has been hopping since autumn.
+Newt: Five pebbles, finder's fee. Don't spend it on slippers.
+
+== store_in_duck
+Newt: Rubber duck. Answers to "Commander".
+Pip: Does it answer?
+Newt: It never has, no.
+
+== store_in_drumstick
+Newt: Ah. That explains the band.
+Pip: Does it?
+Newt: No. Nothing explains the band.
+
+== store_in_glasses
+Newt: These are the moth's. She came in to report them missing and spoke to the coat stand for an hour.
+Newt: I'll have them sent round.
+
+== store_in_teeth
+Newt: Teeth, one set. We had a gentleman in about these.
+Pip: What did he say?
+Newt: We've no idea.
+
+== store_hint_slipper
+Newt: Still a slipper out. Left foot. Somebody took it off to get into bed at the Steam Baths, and then couldn't get into the bed.
+
+== store_hint_duck
+Newt: Still short a duck. Last seen at bath time, in the Boiler Room, going behind a barrel.
+
+== store_hint_drumstick
+Newt: There's a drumstick missing backstage at the Bandstand. It'll have rolled. They roll.
+
+== store_hint_glasses
+Newt: The fortune teller's lost her glasses. She says they're "somewhere". She does that for a living.
+
+== store_hint_teeth
+Newt: Teeth. A whole set. Try the sweet shop. If you hear chewing, go low.
+
+== store_all
+Newt: That's every peg. That's never been every peg.
+Newt: There's only the last box now. It was here when I started. It says not to.
+Pip: It says "yet".
+Newt: ...So it does.
+
+== store_done
+Newt: All present and correct. I've nothing to do. It's horrible.
+Newt: Go and lose something, would you?
+
+== box_shut
+(DO NOT OPEN, says the box. And under that, smaller: yet.)
+(Something inside turns a page.)
+
+== box_open
+(The lid comes off. There is a frog in there. There is also a small lamp, a chair and most of a sandwich.)
+Frog: Oh. Is it my turn?
+Pip: How long have you been in there?
+Frog: What day is it?
+Pip: ...Wednesday?
+Frog: Not long, then.
+Newt: What did you lose, sir?
+Frog: My place in the queue.
+
+== box_after
+Newt: He starts Monday.
+Frog: I've a lot of experience with boxes.
+Newt: And this was in with him. Fifty pebbles, "for whoever gets round to it". That's you.
+
+== box_empty
+(Empty, but it's a nice box. You could get a good few years out of a box like this.)
+
+== heap_twig
+Pip [happy]: A twig!
+Newt: You can't be pleased with that. There's twigs outside.
+Pip: Not THIS one.
+
+== heap_wig
+Pip: Shh. It's asleep.
+Newt: It's a wig.
+Pip: Then it's VERY asleep.
+
+== heap_stump
+Pip: Somebody lost a stump?
+Newt: Handed in on the fourth. Gentleman said he'd finished with it.
+
+== heap_lolly
+Pip: An ice lolly.
+Newt: That's been under there two winters.
+Pip: That isn't what I asked.
+Newt: You didn't ask anything.
+(It's a bit late now.)
+
+== heap_hat
+Newt: That's mine, that is.
+Pip: It was in the heap.
+Newt: That's where I keep it.
+Pip: I found it, though.
+Newt: ...That is how it works, yes.
+
+== heap_sword
+Pip [happy]: A SWORD!
+Newt: Other way round. That's the bit you hold.
+Newt: What are you going to do with it?
+Pip: Toast.
+
+== heap_beads
+Pip: Posh conkers.
+Newt: It's a necklace. A lady wept over that necklace.
+Pip: Did she want it back?
+Newt: No, she'd just sat on it.
+
+== heap_log
+Pip: It's hollow. Hello?
+(Hello, says the log.)
+Newt: Don't encourage it.
+
+== heap_cart
+Pip: There's a whole CART in here.
+Newt: That's not lost. That's what it all came in on.
+
+== heap_floor
+Pip: There's something big under here. It's flat. It goes all the way along.
+Newt: Let me see that.
+Newt: That's the FLOOR.
+Newt: I'd wondered where that had got to. We walked round it for years.
+(Twenty pebbles were down there too. The newt says they're yours. The newt is still looking at the floor.)
+
+== heap_after
+Pip: Good floor.
+Newt: It's a lovely floor.
+
+== moth_glasses
+Moth: Wait. You're PINK.
+Pip: I've always been pink.
+Moth: I've been telling the coat stand's fortune. Never mind. They're much the same.
+
+# --- The Minutes Room. The pools (minutes_walk and the like) are written on the wall as he does the thing: under 46 letters each,
+# no colons, and never starting with a bracket. She has lost her comma, so any commas here vanish until it is handed in. ---
+
+== lost_comma
+(A comma. It has rolled out of something.)
+Pip: I don't know what it does, but it's a nice shape.
+
+== store_in_comma
+Newt: A comma. Oh, she'll be pleased. She's been on the same sentence since March.
+
+== store_hint_comma
+Newt: There's a comma gone missing. Small, curly. Try the Minutes Room at the Committee Hall. Try behind something, she'll have looked in front.
+
+== minutes_hello
+Owl: The Pip approached the desk. The Pip opened its mouth.
+Pip: What are you doing?
+Owl: "What are you doing", it said.
+Pip: ...Are you writing down what I say?
+Owl: I am writing down what everybody does. Somebody has to, or it hasn't happened.
+Pip [worried]: ALL of it?
+Owl: All of it. Do carry on.
+
+== minutes_comma
+Owl: My comma. My COMMA. Oh, look at it, sitting there, doing that.
+Pip: What does it do?
+Owl: It lets you breathe, dear.
+Owl: I haven't, since March.
+
+== minutes_quorum
+Owl: We can't have a motion yet. We need {n} more things to have happened.
+Pip: What sort of things?
+Owl: That was one.
+
+== minutes_chair
+Pip: Hello.
+(The chair says nothing. It has been in the chair for eleven years.)
+Pip: It's very good, isn't it?
+Owl: Best chair we've had.
+
+== minutes_enter
+A Pip came in. Nobody had proposed it.
+The Pip came back. This was noted.
+
+== minutes_talk
+The Pip spoke. It was mostly questions.
+Words were exchanged. The owl kept hers.
+A point was made, and then lost.
+
+== minutes_chair_said
+The Pip addressed the chair, politely.
+The chair declined to comment.
+
+== minutes_walk
+The Pip walked about, as is its right.
+It went over there. It came back.
+More walking. The purpose remains unclear.
+It has now walked further than the committee.
+It is looking for something. It isn't here.
+The carpet was used.
+Walking continued under any other business.
+Still going, bless it.
+
+== minutes_run
+There was running. There is a rule about that.
+More running. The rule was pointed at.
+It ran, and arrived nowhere sooner.
+
+== minutes_bump
+The Pip met some furniture. Neither gave way.
+It is pushing. The object is not moving.
+The matter was pressed, without result.
+
+== minutes_spin
+It is going round. Members feel unwell.
+Round again. A window was requested.
+The Pip has come full circle, twice.
+
+== minutes_still
+Nothing happened. This was minuted.
+Nothing happened again, but differently.
+A silence. Somebody will have to type that up.
+The Pip stood there. It did it very well.
+
+== minutes_up
+It moved! Several members woke.
+Business resumed, all of a sudden.
+
+== minutes_sit
+The Pip sat. The meeting is now sitting.
+
+== minutes_lie
+It has lain down. A precedent has been set.
+
+== minutes_doze
+It wishes it recorded that it is not asleep.
+
+== minutes_door
+It looked at the door, and thought better of it.
+
+== minutes_plant
+The plant was visited. It had been wondering.
+
+== minutes_books
+It is by the books. They are all minutes.
+
+== minutes_fart
+A wind was passed. It was carried.
+A second wind was passed, nobody seconding it.
+That makes {n}, by our records.
+The air was tabled.
+A window was moved. Then a member was.
+Matters arising. Quite a lot of them.
+See previous minute. Do not sniff it.
+
+== minutes_motion_1
+Owl: There is a motion before the meeting.
+Owl: "That the Pip is, on the whole, a good thing."
+Owl: All those in favour, make yourselves heard in the usual way.
+Pip: What's the usual way?
+Owl: Well, dear, going by the minutes...
+
+== minutes_motion_2
+Owl: There is a motion. "That there be biscuits."
+Owl: All those in favour, in the usual way.
+
+== minutes_motion_3
+Owl: There is a motion. "That this meeting should end."
+Owl: All those in favour, in the usual way.
+
+== minutes_carried_1
+Owl: Carried. One for, none against, and the chair abstained.
+Owl: So that's official. You're a good thing. It's in the minutes, so it's happened.
+Pip [happy]: Can you read it again?
+Owl: "The Pip is, on the whole, a good thing."
+(Ten pebbles, from petty cash. The owl minutes them.)
+
+== minutes_carried_2
+Owl: Carried. There will be biscuits.
+Pip [happy]: When?
+Owl: That would be a separate motion.
+
+== minutes_carried_3
+Owl: Carried. This meeting should end.
+Pip: Has it?
+Owl: It SHOULD. Nobody's moved that it does.
+
+# --- The Counting House ---
+
+== lost_nine
+(A brass nine. Or it's a six, and it's having a lie down.)
+
+== store_in_nine
+Newt: One nine. Could be a six. I'll put "nine (or six)".
+Pip: Who'd lose a nine?
+Newt: Somebody counting, I'd think. You'd notice about once in ten.
+
+== store_hint_nine
+Newt: There's a number gone. Nine, brass. The Counting House, up by the Committee Hall. They've been getting to eight and coughing.
+
+== count_hello
+Squirrel: Sh. Seven thousand, cough hundred and eighty.
+Pip: Cough hundred?
+Squirrel: I've mislaid a number. I go round it.
+Squirrel: Every pebble in Wickwater, and I'm TWENTY from the end. If you must be here, sit down and don't make a sound.
+
+== count_nine
+Squirrel: Seven thousand, NINE hundred and eighty. Oh, that's lovely. Oh, that's been like a missing tooth.
+Pip: Is it not a six?
+Squirrel: Don't. Don't do that to me.
+
+== count_sit
+Squirrel: Not a sound, now. Twenty pebbles.
+(It is very quiet. It is so quiet that he remembers the beans.)
+(Something in there is building up. {talk} holds it in. Hold too soon and it squeaks.)
+
+== count_lost_1
+Squirrel: ...
+Squirrel: Seven thousand, nine hundred and eighty.
+Pip: Sorry.
+Squirrel: I'd got to {left} from the end.
+
+== count_lost_2
+Squirrel: Was that you?
+Pip: It was the stool.
+Squirrel: I'll be starting again from the eighty, then. Tell the stool.
+
+== count_lost_3
+Squirrel: {left} to go. I had {left} to go.
+Pip: I think I had beans.
+Squirrel: I think we ALL had beans, by the end of that.
+
+== count_done
+Squirrel: EIGHT THOUSAND!
+Squirrel: Eight thousand exactly! Eleven years! And they're all here, every one, all in their heaps!
+Pip [worried]: Can I let go now?
+Squirrel: Let go of what?
+
+== count_after
+(Pebbles are still landing.)
+Squirrel: ...
+Squirrel: ...One.
+Pip: I'll help you pick them up.
+Squirrel: You will not. Go on. Take the ones that are stuck to you.
+(Twenty-five were stuck to him.)
+
+== count_again
+Squirrel: Four hundred and six. Don't you sit down.
+Pip: I'm only looking.
+Squirrel: You were only SITTING, last time.
+
+# --- The Lantern Workshop: a goat who eats paper, and works in it ---
+
+== lost_shadow
+(Somebody's shadow. It's small, it's cold, and it's trying to stand behind him.)
+
+== store_in_shadow
+Newt: One shadow, small. Whose is it?
+Pip: It isn't mine. I've got one.
+Newt: I'll hang it out of the light. It'd only go off.
+
+== store_hint_shadow
+Newt: There's a shadow missing. Little one. The owner didn't notice until noon. I'd try the Lantern Workshop, that's where they get cut off.
+
+== lantern_hello
+Goat: Shut the door, you'll let the dark out. Oh. No, that's all of it.
+Pip: Isn't this the lantern workshop?
+Goat: It was full of lanterns yesterday.
+Pip: What happened?
+Goat: Breakfast.
+Goat: There's paper on the bench. Make one, if you like. I'll be strong.
+
+== lantern_some
+Goat: {n} up. I'd like to see twelve, once.
+Pip: You could just not eat them.
+Goat: You could just not breathe in.
+
+== lantern_full
+Goat: Twelve. All night I look at them.
+Goat: The paper's still there if you want to make another. I'd have to make room, mind.
+
+== lantern_bench
+(Paper, paste, and a row of colours. The colours have been licked.)
+
+== lantern_peckish
+Goat: That's four. Four's usually when I get peckish.
+Pip: Think about something else.
+Goat: I'm thinking about the string.
+
+== lantern_green
+Goat: That's not one of my colours.
+Pip [happy]: It's one of mine.
+Goat: I won't be eating THAT one.
+
+== lantern_all
+Goat: ...Twelve.
+Goat: I've been making lanterns for thirty years, and I've never known what the room looked like.
+Pip: What do you think?
+Goat: It wants dusting.
+(Twelve pebbles, one for each. They've been licked too.)
+
+== lantern_eaten
+Goat: I had to make room.
+Pip: You could have moved one along.
+Goat: I did. I moved it along.
+
+# --- The Guest Corridor ---
+
+== lost_knob
+(A doorknob, brass. Whatever it was the way into, it isn't now.)
+
+== store_in_knob
+Newt: One doorknob. That's off Room 4, at the Steam Baths.
+Pip: Is anybody in Room 4?
+Newt: ...I'll send the spare up now.
+
+== store_hint_knob
+Newt: A doorknob, off the Guest Corridor at the Steam Baths. No hurry. I'm sure nobody's behind it.
+
+== door_frogs_1
+Frog: Yes?
+Pip: Just knocking.
+Frog: It's a room for one, and there's one of me. Good night.
+
+== door_frogs_2
+Frog: Room for one!
+Pip: There's three of you.
+Frog: Where?
+
+== door_frogs_3
+Frog: One! There is one frog! We paid for one frog!
+Pip: Which one's the one?
+(They hadn't settled that.)
+
+== door_frogs_4
+Frog: We're one very long frog.
+Pip [happy]: Good night, then.
+Frog: Good night. Good night. Good night. Good night.
+
+== door_ox_1
+Ox: Ah. Is it Tuesday?
+Pip: Can't you get out?
+Ox: I got IN. I remember being very pleased about it.
+Ox: It'd take a strong wind, now.
+
+== door_ox_2
+Ox: Still here. I've been admiring the frame.
+Pip: Does it hurt?
+Ox: Only when I'm knocked on.
+
+== door_ox_pop
+Ox: OOH.
+Ox: I can turn ROUND. There's a WINDOW. There's been a window all this time!
+Pip: You're welcome.
+Ox: There's fifteen pebbles been down behind me since I came. You have them. And could you leave the door a minute?
+
+== door_ox_free
+Ox: Come in, come in! No, don't. You'd have to go out again, and we both know how that goes.
+
+== door_goose_1
+Goose: Occupied.
+
+== door_goose_home
+Goose: STILL occupied.
+
+== door_goose_2
+Goose: Occupied.
+Pip [surprised]: You were in three!
+Goose: And you were in the corridor. We've all got a past.
+
+== door_goose_3
+Goose: Occupied.
+Pip: How are you getting between them?
+Goose: How are YOU?
+
+== door_goose_empty
+Pip: Hello?
+(Nobody. Not a goose in sight.)
+
+== door_goose_behind
+Goose: Occupied.
+Pip: This is the corridor!
+Goose: I've taken the corridor.
+
+== door_goose_out
+(Nobody in. There's a note on the pillow.)
+("Gone out. Occupied.")
+
+== door_knob_1
+(No knob. Something behind it is trying the other side. There isn't one there either.)
+Snail: Hello? Is that the door?
+Pip: I'm Pip.
+Snail: Could you be the door?
+
+== door_knob_2
+Snail: Take your time. I do.
+
+== door_knob_found
+Pip: I've got your knob!
+Snail: Lovely. It wants a screw. Take it to the newt in the market, he's got the screw.
+
+== door_snail
+Snail: Oh! It opens!
+Pip: How long have you been in there?
+Snail: I only came to read the meter.
+Snail: It says nine. Here, that's for the knob. I've had nothing to spend it on.
+(Twenty pebbles. The snail sets off for the stairs. It should be there by spring.)
+
+== door_snail_gone
+(Empty. It's very tidy. One shiny line goes twice round the walls, and up to the meter, and back.)
+
+== door_dark_1
+(It's pitch black. It blinks.)
+Hedgehog: Shut the door, please.
+
+== door_dark_2
+(Still black. Still blinking.)
+Hedgehog: The DOOR.
+
+== door_dark_3
+Hedgehog: It's a DARKROOM! I'm developing photographs! You keep letting it OUT!
+Pip: What are they of?
+Hedgehog: ...You. Knocking.
+
+== door_dark_4
+Hedgehog: Oh, leave it open, they're all ruined now.
+Pip: That one's nice.
+Hedgehog: That one's of your ear.
+
+== door_small
+(It's the corridor. It's got the carpet and everything. There's somebody in it, knocking on six.)
+Pip: Hello!
+(He says it too. He looks pleased to be asked.)
+
+== door_small_above
+(It came from the ceiling. It's still coming.)
+Pip [worried]: ...Pardon me?
+(Somewhere very high up, a door shuts.)
+
+== door_small_again
+(He's looking at the ceiling as well.)
+
+# --- The beached cabin ---
+
+== lost_marble
+(A marble! Got it. It looked at him all the way across the floor.)
+
+== store_in_marble
+Newt: One marble. That's a start.
+Pip: Who's lost it?
+Newt: He's lost all of them. This is the first one back.
+
+== store_hint_marble
+Newt: One marble. It'll be in that boat on the rock, down at the Dumpling Quarter. You'll have to wait for it to come to you.
+
+== cabin_asleep
+(Fast asleep. The chair's on castors. He's been twice round the cabin since breakfast, and slept through both.)
+Otter: ...hard to port...
+Pip: Which one's port?
+Otter: ...whichever's nearer...
+
+== cabin_wheel
+(He turns the wheel. Nothing turns. She's sat on a rock like an egg in a cup.)
+(But she does tip a bit, when he walks about.)
+
+== cabin_steer
+Pip: Where are we going?
+Otter: Out to the end of the rope, and back.
+Pip [happy]: Then where?
+Otter: Then out again. It's a good life.
+
+== cabin_launch
+Otter: ...
+Otter: Is that the sea?
+Pip: You were on a rock.
+Otter: Eight years I've been waiting for the tide. It never crossed my mind to MOVE.
+Otter: What's the sign say, there?
+Pip: "Do not rock it."
+Otter: That's good advice, that. Never take it. Here, that's your wages, bosun.
+(Twenty-five pebbles. They're a bit damp.)
+
+== cabin_afloat
+Otter: Feel that? That's nothing under us. Lovely.
+Pip: Won't you float away?
+Otter: She's on a rope. I'm lazy, I'm not daft.

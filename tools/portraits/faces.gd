@@ -30,6 +30,10 @@ const CAST := {
 	"teeterlow": ["teeterlow", "", 0.0, 0.78, 0.60],
 	"the_general": ["general_dark", "", 0.0, 0.80, 0.56, 14.0],
 	"badger": ["badger", "", 0.0, 0.80, 0.56],
+	"newt": ["newt", "", 0.0, 0.80, 0.56],
+	"owl": ["owl", "", 0.0, 0.76, 0.78],
+	"otter": ["otter", "", 0.0, 0.82, 0.54],
+	"goat": ["goat", "", 0.0, 0.80, 0.72, 14.0],
 	"beetle": ["beetle", "", 0.0, 0.66, 0.86],
 	"donkey": ["donkey", "", 0.0, 0.82, 0.54],
 	"snail": ["snail", "", 0.0, 0.60, 1.0],
@@ -45,6 +49,7 @@ const CAST := {
 	"pim": ["rabbit", "", 0.0, 0.78, 0.62],
 	"tamsin": ["badger", "", 0.0, 0.80, 0.56, -20.0],
 	"hobb": ["ox", "", 0.0, 0.42, 1.2, -60.0],
+	"ox": ["ox", "", 0.0, 0.42, 1.2, -60.0],
 	"fenwick": ["beetle", "", 0.0, 0.66, 0.86, -20.0],
 	"barnaby": ["donkey", "", 0.0, 0.82, 0.54, -20.0],
 	"tuppence": ["frog", "", 0.0, 0.78, 0.62, -20.0],
@@ -61,6 +66,15 @@ const CAST := {
 	"visitor_7": ["squirrel", "twitch", 0.78, 0.70, 0.86, 4.0],
 	"visitor_8": ["frog", "bulratha", 0.04, 0.80, 0.66],
 	"visitor_9": ["frog", "spawnbury", 0.43, 0.78, 0.62],
+}
+## Stills only the glossary uses (assets/portraits/glossary/), so that nobody in a talk picks one up by name. The same rows.
+const GLOSSARY := {
+	"owl": ["owl", "", 0.0, 0.72, 0.80],
+	"old_mole": ["old_mole", "", 0.0, 0.70, 0.75],
+	"bog_organ": ["bog_organ_asleep", "", 0.0, 0.5, 1.5],
+	"mushroom_king": ["mushroom_king", "", 0.0, 0.70, 0.85],
+	"foreman": ["foreman", "", 0.0, 0.70, 0.90],
+	"firefly_model": ["firefly_real", "", 0.0, 0.6, 1.2],
 }
 
 var _out := ""
@@ -82,6 +96,11 @@ func _ready() -> void:
 	for who: String in CAST:
 		if _wanted(who):
 			await _take_villager(who, CAST[who])
+	for who: String in GLOSSARY:
+		if _wanted(who):
+			await _take_villager(who, GLOSSARY[who])
+	if _wanted("purl_and_toaf"):
+		await _take_cats()
 	if _wanted("ice_cream_tub"):
 		await _take_prop("ice_cream_tub")
 	get_tree().quit()
@@ -112,7 +131,7 @@ func _take_pip(face: String, pose: Dictionary) -> void:
 	await _frames(1)
 
 
-func _take_villager(who: String, spec: Array) -> void:
+func _view() -> SubViewport:
 	var view := SubViewport.new()
 	view.size = Vector2i(SIDE, SIDE)
 	view.transparent_bg = true
@@ -120,6 +139,11 @@ func _take_villager(who: String, spec: Array) -> void:
 	view.msaa_3d = Viewport.MSAA_8X
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(view)
+	return view
+
+
+func _take_villager(who: String, spec: Array) -> void:
+	var view := _view()
 	var body := KitCreature.new()
 	if spec[0] == "":
 		body.model_override = load("res://assets/mole/live3d/mole_live.glb")
@@ -138,20 +162,8 @@ func _take_villager(who: String, spec: Array) -> void:
 	await _frames(1)
 
 
-## A prop as the painted screens show it (assets/props/story/), from a little above, cropped to its edges.
-func _take_prop(prop: String) -> void:
-	var view := SubViewport.new()
-	view.size = Vector2i(SIDE, SIDE)
-	view.transparent_bg = true
-	view.own_world_3d = true
-	view.msaa_3d = Viewport.MSAA_8X
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(view)
-	var body := (load("res://assets/creatures/props/%s.glb" % prop) as PackedScene).instantiate() as Node3D
-	view.add_child(body)
-	var box := AABB()
-	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		box = box.merge(mesh.global_transform * mesh.get_aabb())
+## Plain daylight, for a model that has no look of its own.
+func _light(view: SubViewport) -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, -35, 0)
 	view.add_child(sun)
@@ -161,6 +173,39 @@ func _take_prop(prop: String) -> void:
 	air.environment.ambient_light_color = Color.WHITE
 	air.environment.ambient_light_energy = 0.7
 	view.add_child(air)
+
+
+## The two cats of the Visitor's Room (scripts/rooms/cat_room.gd), side by side as they lie on the bed.
+func _take_cats() -> void:
+	var view := _view()
+	_light(view)
+	for cat: Array in [["cat_purl", 0.33, Vector3(-0.42, 0.0, 0.16), 24.0], ["cat_toaf", 0.5, Vector3(0.3, 0.0, 0.0), -18.0]]:
+		var body := (load("res://assets/rooms/%s.glb" % cat[0]) as PackedScene).instantiate() as Node3D
+		view.add_child(body)
+		var box := AABB()
+		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			box = box.merge(mesh.global_transform * mesh.get_aabb())
+		body.scale *= float(cat[1]) / box.size.y
+		body.position = cat[2] - Vector3(0.0, box.position.y * body.scale.y, 0.0)
+		body.rotation_degrees.y = cat[3]
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	view.add_child(camera)
+	_look(camera, Vector3(0.0, 0.22, 0.0), 1.5, 0.0, 24.0)
+	await _save(view, "purl_and_toaf")
+	view.queue_free()
+	await _frames(1)
+
+
+## A prop as the painted screens show it (assets/props/story/), from a little above, cropped to its edges.
+func _take_prop(prop: String) -> void:
+	var view := _view()
+	var body := (load("res://assets/creatures/props/%s.glb" % prop) as PackedScene).instantiate() as Node3D
+	view.add_child(body)
+	var box := AABB()
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		box = box.merge(mesh.global_transform * mesh.get_aabb())
+	_light(view)
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	view.add_child(camera)
