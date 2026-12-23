@@ -1,7 +1,7 @@
 class_name NpcTurns
 extends Node
 ## Story people who only stand somewhere on their turn (THE-236): `here: <checks>` in their `== npc` block in
-## lines/story_3d.txt. While the checks fail they are gone: not seen, not talked to, not in the way. When their turn ends
+## lines/story_3d.txt, and `away: <checks>` for the other way round: gone while they all pass. While the checks fail they are gone: not seen, not talked to, not in the way. When their turn ends
 ## with Pip looking on they run along the streets to `runs_to: <npc id>`, all the way and in sight: always quicker than
 ## Pip, but never so far ahead that he loses them (they stop and look back). The one at `runs_to` only appears once the
 ## runner gets there, so the post-runner is never in two places and never pops up. Added by WorldMapHud, whose map knows
@@ -29,12 +29,17 @@ func setup(host: Node3D, pip: Node3D, data: WorldMapData) -> void:
 	_data = data
 
 
-## True when `def` (an npc block) has no `here:`, or its checks pass.
+## True when `def` (an npc block) has no `here:`, or its checks pass, and is not `away:`.
 static func is_here(def: Dictionary) -> bool:
 	for chk in String(def.get("here", "")).split("+", false):
 		if not QuestLog.passes(chk.strip_edges()):
 			return false
-	return true
+	if not def.has("away"):
+		return true
+	for chk in String(def["away"]).split("+", false):
+		if not QuestLog.passes(chk.strip_edges()):
+			return true
+	return false
 
 
 func _process(delta: float) -> void:
@@ -51,7 +56,7 @@ func _process(delta: float) -> void:
 		if id == "" or not n.has("node") or n.has("reacting"):
 			continue
 		var def := story.npc_def(id)
-		if not def.has("here"):
+		if not def.has("here") and not def.has("away"):
 			continue
 		var here := is_here(def) and not _coming(id)
 		if here:

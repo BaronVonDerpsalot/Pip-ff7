@@ -1,0 +1,31 @@
+{
+	"title": "Teeterlow's bunting goes up",
+	"look": [
+		"Hall Square is bare. Talk to Mr Teeterlow: Pip has all six pieces.",
+		"A short scene shows the bunting going up round the square, and it stays up. Does that feel like a proper thank you?"
+	],
+	"pr": 0,
+	"card": "THE-318",
+	"added": "2026-12-23",
+	"order": 41,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"quest": "teeterlow_bunting",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"bunting_asked": true,
+			"bunting_1_found": true,
+			"bunting_2_found": true,
+			"bunting_3_found": true,
+			"bunting_4_found": true,
+			"bunting_5_found": true,
+			"bunting_6_found": true,
+			"bunting_found": 6
+		},
+		"at": [
+			0,
+			-215
+		]
+	}
+}

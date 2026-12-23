@@ -154,17 +154,22 @@ Pellicott: These pots go past the Organ, tonight, when there's nobody about to b
 Pip [happy]: I'm free!
 Pellicott: Then you're hired. Don't wake the Organ.
 Pip [worried]: (whispering) Nobody say hello.
-Pellicott: See the steward at the gap in the rope. Along the bank, on your toes, and on to the Belly Shallows. Do not run. Do not bump. Come back and I'll pay.
+Pellicott: See the steward at the gap in the rope. Along the bank, on your toes, and on to the Belly Shallows. Do not run. Do not bump. I'll be there, and I'll pay.
 
 == wk_pellicott_tiptoe_waiting
 Pellicott: Still got the pots? Good. Down to the pond, through the gap in the rope, and on to the Belly Shallows. Walk. If one clinks, don't look at the Organ. It knows.
 
 == wk_pellicott_tiptoe_reward
-(Pip puts the empty crate down. The Kitchen is very quiet, and a little suspicious about it.)
-Pellicott: Not a clank. I heard nothing at all, and I was listening hard. That's the most beautiful thing I've ever heard.
+(Pip puts the crate down in the grass. Pellicott looks in, counts the pots, and counts them again.)
+Pip [surprised]: You got here first!
+Pellicott: I took the road. It's longer, but nobody on it is asleep. Not a clank. I heard nothing at all, and I was listening hard. That's the most beautiful thing I've ever heard.
 Pellicott: One scoop, counted, as promised. And a few pebbles. Don't say I'm generous.
 Pip [happy]: You're generous!
 Pellicott: I'll deny it.
+
+== wk_pellicott_pond_waiting
+# She has gone ahead to the Belly Shallows, and Pip still has the crate
+Pellicott: (whispering) Over here. By me. Put them down as if they were asleep too.
 
 == wk_pellicott_tiptoe_after
 Pellicott: The pots arrived. The Organ didn't wake. Do you know, I think that's the first thing this year that has gone to plan.
@@ -203,13 +208,32 @@ Marshal: Forty pebbles, and the applause of a goose.
 Marshal: First! FIRST! Small round person, by a whisker! The Committee accepts no responsibility for the badger's feelings.
 Pip [happy]: Is there a prize?
 Marshal: Forty pebbles, and the applause of a goose. Standing applause. I was already standing, but still.
+Marshal: And this. It's my own sash, from my own first. It has been waiting for somebody shorter.
+(Pip puts it on. It says WINNER, and then, where it goes round him again, WINNER.)
+
+== wk_barrow_again
+# He has raced and not come first: another go, for the sash
+Marshal: You're in the book, small round person. The badger is in the book ABOVE you. The badger underlined it.
+Pip [worried]: Underlined?
+Marshal: Home first and there's a sash in it. No more pebbles. The sash is better. Same bends, same whistle, and RUN. That's {run_toggle}.
+(The whistle goes.)
+
+== wk_barrow_win_again
+(Pip skids over the chalk line in a spray of grass, and so, a moment earlier, did somebody else.)
+Marshal: Home! Not first. The sash stays on the goose. Come back whenever you like, it isn't going anywhere, and neither am I.
+
+== wk_barrow_first_again
+(Pip skids over the chalk line in a spray of grass, first by a whisker. The badger puts its pencil away.)
+Marshal: First! FIRST! The Committee accepts no responsibility for the badger's feelings, or for its underlining.
+Marshal: Here. It's my own sash, from my own first. It has been waiting for somebody shorter.
+(Pip puts it on. It says WINNER, and then, where it goes round him again, WINNER.)
 
 == wk_barrow_lose
 (The whistle goes again. Somewhere in the village, a squirrel with a stopwatch is shaking their head.)
 Marshal: Time! The stopwatch is quite firm about it. Come back whenever you like, and ask again.
 
 == wk_barrow_after
-Marshal: The record stands. I mean, you hold it. We may make you a small sash.
+Marshal: The record stands. I mean, you hold it. It suits you. I keep reaching for my whistle and finding you've got the sash.
 
 == wk_programme
 # Story Room: book_festival_programme. Before Firefly joins: Pip can't read, so he looks and pulls a face.
@@ -638,6 +662,7 @@ Bulratha: Oh, my darlings. You've found all three, and not one of them is damp i
 Bulratha: You're made Honorary Frog. It's only a title. Don't let it go to your head.
 Pip [happy]: Does it come with anything?
 Bulratha: A badge, and fifty pebbles from the royal nothing. Spend them wisely. The cloth stall takes them. I have seen the sashes. Buy one anyway.
+Bulratha: And do keep the humming down as you go. The toad next door has already said no to it. He says no, and then he stamps, and my best plates move along the shelf.
 
 == wk_bulratha_after
 Bulratha: The heirs are in the bath, plotting. You are Honorary Frog. Do try to look the part.
@@ -773,13 +798,13 @@ Fennick: It's festival. Places, everybody! You, small one, stand there and don't
 
 == wk_pellicott_next_band
 Pellicott: That's my list done, bar one. Fennick still hasn't got a band, only some frogs near some instruments. He's at the Bandstand.
-Pellicott: Have a sleep first. There's an empty crate. No charge.
+Pellicott: Have a sleep first. The pots are out, so there's an empty crate. No charge.
 Pip [happy]: A whole crate!
 
 == wk_pellicott_next_festival
 Pellicott: And that's the last thing on my list. The band's in tune, the pots are over, and nothing has caught fire.
 Pip [surprised]: So it's FESTIVAL?
-Pellicott: Have a sleep first. There's an empty crate. No charge. Then get yourself to the Bandstand, and don't be late.
+Pellicott: Have a sleep first. The pots are out, so there's an empty crate. No charge. Then get yourself to the Bandstand, and don't be late.
 Pellicott: It's festival. I've budgeted for one cheer.
 
 == wk_link_visitors

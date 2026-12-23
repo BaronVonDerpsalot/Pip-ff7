@@ -24,7 +24,7 @@ const CHAIN := [
 	["wk_festival_prep", "talk", "fennick_glissade"], ["wk_festival_prep", "talk", "band_reed"],
 	["wk_festival_prep", "talk", "band_string"], ["wk_festival_prep", "talk", "band_skin"],
 	["wk_festival_prep", "talk", "hazel_pellicott"], ["wk_festival_prep", "crate", "92,321"],
-	["wk_festival_prep", "talk", "hazel_pellicott"], ["wk_festival_prep", "talk", "fennick_glissade"],
+	["wk_festival_prep", "talk", "pellicott_pond"], ["wk_festival_prep", "talk", "fennick_glissade"],
 	["wk_festival", "go", "262,-10"],
 	["wk_visitors", "go", "-76,14"], ["wk_visitors", "fart", "visitor_1"], ["wk_visitors", "fart", "visitor_2"],
 	["wk_visitors", "fart", "visitor_3"], ["wk_visitors", "fart", "visitor_4"], ["wk_visitors", "fart", "visitor_5"], ["wk_visitors", "fart", "visitor_6"], ["wk_visitors", "fart", "visitor_7"], ["wk_visitors", "fart", "visitor_8"], ["wk_visitors", "fart", "visitor_9"],

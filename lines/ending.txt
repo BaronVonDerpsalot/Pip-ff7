@@ -35,6 +35,12 @@ nutley | hall | Chairsquirrel Nutley | Opened the festival with a few short word
 twitch | games | Secretary Twitch | Is writing down everything the Chair says. Has asked for more paper, and for help.
 squirrel | gate | The post-runner | Said she would never stop for anybody. Stopped for dumplings.
 frog | band | The band's other drummer | Got here in the end. Two days late, and exactly on the beat. Would like to thank whoever that smell was.
+seller | square | The ice cream counter | Has counted Pip's tub a third time. It came out as a tub again. Very relieved. | flag:tub_counted
+stallholder | square | The berry seller | Still can't tell if they're ripe. Has kept a drawing of Pip's face, and holds it up to each berry. | flag:ripe_told
+mistle | kitchen | Mistle, briefly | Dry for one whole breath. This is the breath. | flag:flannel_told
+nutley, pellicott, twitch, pip_neutral | hall | The committee | Now has four members and five answers. The new one voted for lunch. | flag:treaty_told
+marshal, pip_happy | games | The barrow marshal | Is still applauding. Says somebody has to stop first, and it won't be a goose. | flag:barrow_raced
+pip_neutral | reeds | Pip, not looking at the camera | Has a bluebell. Is keeping it. | flag:bluebell_woman_seen
 mistle | games | Mistle | Hasn't flickered once all night. Keeps checking. That's what makes her flicker.
 toad | reeds | The toad who won't | Did it once. Did not enjoy it. Has been heard practising.
 firefly_happy | road | Firefly | Glowed all night long. Didn't ask anybody.

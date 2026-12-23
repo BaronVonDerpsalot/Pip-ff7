@@ -1,0 +1,29 @@
+{
+	"title": "Pellicott pays at the pond",
+	"look": [
+		"The sneak is done. Carry the pots on to the Belly Shallows: Pellicott is already there, and pays on the spot.",
+		"Pip rests in the empty crate, and in the morning she is back in her Kitchen. Does it flow better than walking back?"
+	],
+	"pr": 0,
+	"card": "THE-318",
+	"added": "2026-12-23",
+	"order": 57,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"quest": "tiptoe",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"tiptoe_given": true,
+			"tiptoe_night": true,
+			"cutscene:tiptoe_night": true,
+			"organ_told": true,
+			"cutscene:organ_stewards": true,
+			"organ_sneaked": true
+		},
+		"at": [
+			28,
+			222
+		]
+	}
+}

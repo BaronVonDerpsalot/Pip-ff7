@@ -1,0 +1,24 @@
+{
+	"title": "Follow the quest you pick",
+	"look": [
+		"Open the quest log, pick The Treaty of Wetfoot and press Talk. The note under the map, the arrow and the trail should follow it.",
+		"Press Talk on it again to go back to the story. Is it clear what is being followed?"
+	],
+	"pr": 0,
+	"card": "THE-318",
+	"added": "2026-12-23",
+	"order": 42,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"treaty_asked": true
+		},
+		"at": [
+			0,
+			-215
+		],
+		"quest": "lost_tadpoles"
+	}
+}

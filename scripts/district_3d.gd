@@ -1852,7 +1852,9 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 					var bp := c + Vector2(cos(a2), sin(a2)) * (r + 1.9)
 					steps.append(func() -> void: _banner(bp, rad_to_deg(-a2) + 90.0))
 			if not sloped and sq.get("bunting", true):
-				steps.append(func() -> void: _bunting_ring(lamp_pts))
+				steps.append(func() -> void:
+					_bunting_ring(lamp_pts, true, HallBunting.is_his(id))
+					HallBunting.watch(self, id))
 			if not sloped and _fairy != null:
 				steps.append(func() -> void: _fairy.add_string(self, lamp_pts, FAIRY_HEIGHT, true, _ground_y))
 		_square_theme(steps, def, dirs, rng)
@@ -1915,7 +1917,9 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			steps.append(func() -> void: _lamp(l32))
 			lamp_along += lamp_step
 		if not sloped and not lane:
-			steps.append(func() -> void: _bunting_ring(lamp_pts2, false))
+			steps.append(func() -> void:
+				_bunting_ring(lamp_pts2, false, HallBunting.is_his(id))
+				HallBunting.watch(self, id))
 		if not sloped and _fairy != null:
 			steps.append(func() -> void: _fairy.add_string(self, lamp_pts2, FAIRY_HEIGHT, false, _ground_y))
 		_street_theme(steps, def, dir, perp, len_, rng)
@@ -2671,7 +2675,8 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	_dressing_count += 3
 
 
-func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
+## `big`: Mr Teeterlow's, twice as many flags and twice the size, so it shows from the ground (HallBunting).
+func _bunting_ring(pts: Array[Vector3], closed := true, big := false) -> void:
 	if pts.size() < 2:
 		return
 	var sorted := pts.duplicate()
@@ -2690,8 +2695,11 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 	line.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := sorted.size()
 	for i in (n if closed else n - 1):
-		var a: Vector3 = sorted[i] + Vector3(0, 2.9, 0)
-		var b: Vector3 = sorted[(i + 1) % n] + Vector3(0, 2.9, 0)
+		var a: Vector3 = sorted[i]
+		var b: Vector3 = sorted[(i + 1) % n]
+		# hung from the ground the lamps stand on, as the fairy lights are: on the hilltop it was all under the grass
+		a.y += 2.9 + _ground_y(a.x, a.z)
+		b.y += 2.9 + _ground_y(b.x, b.z)
 		if a.distance_to(b) > 26.0:
 			continue
 		var prev := a
@@ -2700,10 +2708,11 @@ func _bunting_ring(pts: Array[Vector3], closed := true) -> void:
 			var p := a.lerp(b, t)
 			p.y -= 1.2 * 4.0 * t * (1.0 - t)
 			_ribbon(line, prev, p, 0.025)
-			if s % 2 == 0 and s < 14:
-				var col: Color = colours[(s / 2 + i) % colours.size()]
+			if (big or s % 2 == 0) and s < 14:
+				var col: Color = colours[((s if big else s / 2) + i) % colours.size()]
 				var dd := (p - prev).normalized()
-				var f := [p - dd * 0.18, p + dd * 0.18, p + Vector3(0, -0.42, 0)]
+				var wide := 0.38 if big else 0.18
+				var f := [p - dd * wide, p + dd * wide, p + Vector3(0, -0.85 if big else -0.42, 0)]
 				for v in f:
 					st.set_color(col)
 					st.add_vertex(v)
@@ -3914,6 +3923,8 @@ func _update_noise_bar(show: bool) -> void:
 # Data: `== race <id>` blocks in lines/story_3d.txt: `begin:` the flag the starter's talk sets, `sets:` the flag finishing
 # sets, `time:` seconds, `check:` x,z,r | x,z,r ... (in order) and `finish:` x,z,r. The clock runs only while no box is open.
 # `route:` and `gates:` bring rivals, gates and chevrons (BarrowRace), and `win_first:` is said when he is home before them all.
+# `first_sets:` is the flag for that, and until it is set `again:` starts another go, with no more pay for finishing, which ends
+# in `win_again:` or `first_again:`.
 # `push: barrow` has Pip push the wheelbarrow for as long as the race is on (PipBarrow).
 
 var _race: Dictionary = {}
@@ -3930,6 +3941,8 @@ func race_tick(delta: float, at: Vector2) -> void:
 	var blk: Dictionary = {}
 	for b: Dictionary in _story.races():
 		if GameState.get_flag(String(b.get("begin", ""))) == true and GameState.get_flag(String(b.get("sets", ""))) != true:
+			blk = b
+		elif _is_rematch(b):
 			blk = b
 	if blk.is_empty():
 		if not _race.is_empty():
@@ -3962,26 +3975,45 @@ func race_tick(delta: float, at: Vector2) -> void:
 	else:
 		var g := String(blk.get("finish", "")).split(",")
 		if at.distance_to(Vector2(float(g[0]), float(g[1]))) <= float(g[2]):
-			GameState.set_flag(String(blk["sets"]))
-			Story3D.apply_on_set(blk, String(blk["sets"]))
+			var rematch := _is_rematch(blk)
+			if rematch:
+				GameState.set_flag(String(blk["again"]), false)
+			else:
+				GameState.set_flag(String(blk["sets"]))
+				Story3D.apply_on_set(blk, String(blk["sets"]))
 			_update_race_label(false)
 			_race = {}
 			var first := _race_show != null and _race_show.place() == 1
+			if first and blk.has("first_sets"):
+				GameState.set_flag(String(blk["first_sets"]))
+				Story3D.apply_on_set(blk, String(blk["first_sets"]))
 			_end_race_show()
 			_story.cinema.run("fireworks", PackedStringArray(["4", "%s,%s" % [g[0], g[1]], "up=11", "spread=9"]))
-			_story.say(String(blk.get("win_first" if first and blk.has("win_first") else "win", "")))
+			if rematch:
+				_story.say(String(blk.get("first_again" if first else "win_again", "")))
+			else:
+				_story.say(String(blk.get("win_first" if first and blk.has("win_first") else "win", "")))
 			return
 	if race_left <= 0.0:
-		race_fails += 1
-		if race_fails >= OFFER_AFTER:
-			_offer = blk
-		GameState.set_flag(String(blk["begin"]), false)
+		if _is_rematch(blk):   # he has finished it once: nothing to skip
+			GameState.set_flag(String(blk["again"]), false)
+		else:
+			race_fails += 1
+			if race_fails >= OFFER_AFTER:
+				_offer = blk
+			GameState.set_flag(String(blk["begin"]), false)
 		_race = {}
 		_end_race_show()
 		_update_race_label(false)
 		_story.say(String(blk.get("lose", "")))
 		return
 	_update_race_label(true, checks.size())
+
+
+## Another go at a race he has finished but not won is on.
+func _is_rematch(blk: Dictionary) -> bool:
+	return blk.has("again") and GameState.get_flag(String(blk["again"])) == true \
+			and GameState.get_flag(String(blk["sets"])) == true and GameState.get_flag(String(blk["first_sets"])) != true
 
 
 func _end_race_show() -> void:

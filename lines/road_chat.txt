@@ -1196,8 +1196,8 @@ Pip: (whispering) Warm. A bit of low C.
 == just_crate_home
 first
 when: flag:tiptoe_done + !flag:tiptoe_paid
-Pip: The crate's EMPTY! I can shout again!
-Firefly: Let's get back round the corner first.
+Pip: The crate's DOWN! I can shout again!
+Firefly: Let's get you paid first.
 Pip: (whispering) hoiiiii.
 
 == just_paid_band_left

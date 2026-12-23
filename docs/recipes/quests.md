@@ -129,7 +129,9 @@ only after she has joined Pip). It follows the current chapter (`lines/story.txt
 current step, or "find <giver> in <area>" before the quest has started. Nothing is needed for a new quest: the line is
 made from its `from`, `area` and step text in `lines/quests.txt`. To give a quest its own voice, add `== <quest id>` to
 `lines/nudges.txt` with `log:` / `firefly:` (and `log.<step id>:`, `firefly.<step id>:`, `.start` forms); `== ch:<chapter>`
-covers a chapter with no quest yet, `== default` the rest. `tests/test_quest_nudge.gd` checks every quest it names exists.
+covers a chapter with no quest yet, `== default` the rest. The player can put any quest under way ahead of the story: Talk on
+it in the quest log (`QuestNudge.choose`, saved in the flag `quest_followed`), and the strip, arrow and trail go by it until it is
+done or let go; the murk overrides it. `tests/test_quest_nudge.gd` checks every quest it names exists.
 Not done: a player-facing button (the debug key goes away in a release export; a pause-menu entry needs an input action
 added in the editor).
 
@@ -150,6 +152,9 @@ view). Beside the target the bottom of the screen names it with the Talk button.
   block, and `runs_to: <npc id>` to dash off along the streets when it ends (`scripts/npc_turns.gd`). A placement's `when` can't do
   this: it is read once, when the square is built.
   The runner goes the whole way in sight, 8 to 17 m ahead of Pip, and whoever stands at `runs_to` only appears once she's there.
+- **Somebody who goes elsewhere for a while** (Pellicott, ahead to the pond): two `== npc` blocks and placements, `here: <checks>` on
+  the one and `away: <same checks>` on the other, so they are never in two places (`scripts/npc_turns.gd`).
+- **An extra for doing it best** (the barrow race): `first_sets:` a flag with its own `on_set:` prize, `again:` for another go.
 - **Something found that tags along** (Bulratha's tadpoles): `follows: <checks>` in its `== npc` block, with `here:` to take it out of
   its hiding place, a `sets` flag and `home: <npc id>` for who it hops to at the end (`scripts/quest_followers.gd`).
 - **Something properly hidden**: target `hunt:<id>` instead of `item:<id>` in `wickwater_map.json`. The marks and trail lead to its

@@ -159,7 +159,7 @@ starts: flag:tiptoe_given
 about: If the Organ wakes, every light goes out, and the road with them. Treasurer Pellicott needs a crate of pots taken past the sleeping Bog Organ, at night, when there's nobody about to clink into. Inside the stewards' rope there's only the bank, and only on tiptoe.
 step sneak | flag:organ_sneaked | Go to the Organ's pond in the dark. The steward by the gap in the rope will let Pip through to creep along the bank.
 step walk | flag:tiptoe_done | Carry the pots on to the Belly Shallows. Walk; the Organ hears running and bumping.
-step pay | flag:tiptoe_paid | Take the empty crate back to Pellicott in the Festival Kitchen.
+step pay | flag:tiptoe_paid | Pellicott has come round by the road to meet Pip. See her at the Belly Shallows and be paid.
 done: Not a clank. The Organ didn't stir, and Pip got a counted scoop.
 
 == barrow_race
@@ -170,6 +170,7 @@ area: Bandstand Green
 starts: flag:barrow_race_on
 about: The marshal at Barrow Start has a whistle, a chalk line and 140 seconds. Out to the first bend, round the second, and home. Running helps.
 step race | flag:barrow_raced | Run out to the first bend, round the second, and home to the line before the time runs out.
+step first? | flag:barrow_first | Come home first. The marshal lets you race again for it.
 done: A new record, in that it's the first. Pip has the applause of a goose.
 
 == owls_letter
