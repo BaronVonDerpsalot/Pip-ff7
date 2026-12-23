@@ -44,7 +44,7 @@ var _glow_was := {}
 ## The lamps (OmniLight3Ds) whose warm light also reaches Pip at night.
 var lamp_lights: Array[OmniLight3D] = []
 
-var _strings: Array[Dictionary] = []  # {"node": Node3D, "bulbs": PackedVector3Array, "ci": PackedInt32Array, "lights": Array, "pools": Array}
+var _strings: Array[Dictionary] = []  # {"node": Node3D, "bulbs": PackedVector3Array, "ci": PackedInt32Array, "lights": Array, "pools": Array, "box": AABB}
 var _pip_mats: Array[ShaderMaterial] = []
 var _pip: Node3D
 var _bulb_mat: ShaderMaterial
@@ -169,7 +169,10 @@ func add_string(parent: Node3D, pts: Array[Vector3], height: float, closed: bool
 	wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wm.add_to_group(&"strings")
 	root.add_child(wm)
-	_strings.append({"node": root, "bulbs": bulbs, "ci": ci, "lights": lights, "pools": pool_nodes})
+	var box := AABB(bulbs[0] if not bulbs.is_empty() else Vector3.ZERO, Vector3.ZERO)
+	for p in bulbs:
+		box = box.expand(p)
+	_strings.append({"node": root, "bulbs": bulbs, "ci": ci, "lights": lights, "pools": pool_nodes, "box": box})
 	_show(_strings[-1])
 	return root
 
@@ -280,6 +283,8 @@ func _feed_pip(live: Array[Dictionary]) -> void:
 		var cis: PackedInt32Array = s["ci"]
 		var root := s["node"] as Node3D
 		var off := root.global_position
+		if not (s["box"] as AABB).grow(bulb_range).has_point(centre - off):
+			continue   # the whole string is out of his reach
 		for j in bulbs.size():
 			var p := bulbs[j] + off
 			var d := p.distance_to(centre)

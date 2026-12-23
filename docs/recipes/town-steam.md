@@ -2,7 +2,7 @@
 
 Steam at the Steam Baths, Steamy Canal and Steam Path, and thin smoke from six chimneys in ten elsewhere. Code: `scripts/town_steam.gd` and `town_steam.gdshader`, attached in `wickwater_3d.gd` (not behind the title).
 
-- **Cost:** one MultiMesh, so one draw call wherever you stand. The shader moves the puffs; script only remakes the list when a piece of town loads or goes. What it can cost is fill: big see-through quads near the camera, so each fades out as the camera nears. None on Low, half the puffs on Medium, works in Simple graphics.
+- **Cost:** one MultiMesh, so one draw call wherever you stand. The shader moves the puffs; script only adds to the list when a piece of town loads or goes, a house or two a frame (`BUDGET_MS`), and at once behind a cover. What it can cost is fill: big see-through quads near the camera, so each fades out as the camera nears. None on Low, half the puffs on Medium, works in Simple graphics.
 - **Tune it:** the `KINDS` table (puffs, life, rise, drift, sizes, strength, near and far limits). `tools/steam_probe/bench.tscn` shows one of each in five seconds; `tools/steam_probe/probe.tscn` checks the town and, with `--out=`, takes each view off and on with its draw calls.
 - **A new house model with a chimney:** add its top to `CHIMNEYS`, as shares of the model's width. Kit houses report their own (`KitHouse.chimney_top`).
 

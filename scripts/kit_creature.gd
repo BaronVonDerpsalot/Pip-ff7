@@ -478,6 +478,19 @@ static func _close_loop(clip: Animation) -> void:
 
 ## The skeleton and player of the clip file that has `which`, or [] when none has. Files are opened in order, each the first
 ## time something in it (or after it) is wanted, and kept out of the tree.
+## What a creature of this kind is read from, so a scene can load it before it is wanted.
+static func files(kind: String, look: String) -> Array[String]:
+	var out: Array[String] = [DIR + kind + "/" + kind + "_live.glb"]
+	if look != "":
+		out.append(DIR + kind + "/skins/" + look + ".png")
+	return out
+
+
+## Opens every file of shared clips now: the first one asked for from each cost 10 ms wherever it fell.
+static func open_clips() -> void:
+	_clip_source("")
+
+
 static func _clip_source(which: String) -> Array:
 	for i in CLIP_FILES.size():
 		if i >= _clip_src.size():
