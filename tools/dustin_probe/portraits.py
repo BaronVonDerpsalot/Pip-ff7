@@ -1,4 +1,4 @@
-"""Draws the two dialogue pictures of whoever lives in the bins (scripts/bin_dweller.gd): the town's hedgehog in a bin with its
+"""Draws the dialogue pictures of whoever lives in the bins (scripts/bin_dweller.gd): the town's hedgehog in a bin with its
 lid on his head, and the bin with only his glasses showing, for before he has said who he is.
 
     python3 tools/dustin_probe/portraits.py
@@ -65,3 +65,19 @@ im.paste(slot, (0, 0), Image.composite(slot.getchannel("A"), Image.new("L", im.s
 im.alpha_composite(can(236))
 im.alpha_composite(lid(4, 28))
 done(im, "voice_from_the_bin.png")
+
+# the snail with the parcel (scripts/parcel_snail.gd): the town's snail in a postman's cap
+RED, RED_DARK, GOLD = (200, 72, 60, 255), (150, 48, 44, 255), (240, 196, 92, 255)
+im = Image.open(OUT + "snail.png").convert("RGBA").resize((330 * S, 330 * S), Image.LANCZOS)
+sheet = Image.new("RGBA", (400 * S, 400 * S))
+sheet.alpha_composite(im, (35 * S, 70 * S))
+cap = Image.new("RGBA", sheet.size)
+d = ImageDraw.Draw(cap)
+shape(d, [(148, 96), (164, 64), (200, 52), (240, 60), (256, 96)], RED)
+shape(d, [(216, 58), (238, 62), (252, 93), (222, 93)], RED_DARK, 0)
+shape(d, [(144, 94), (260, 94), (260, 112), (144, 112)], RED_DARK)
+shape(d, [(132, 112), (246, 112), (226, 126), (146, 126)], INK)
+d.ellipse([190 * S, 70 * S, 212 * S, 92 * S], fill=GOLD, outline=INK, width=3 * S)
+cap = cap.rotate(4, center=(200 * S, 90 * S), resample=Image.BICUBIC).resize((240 * S, 240 * S), Image.LANCZOS)
+sheet.alpha_composite(cap, (87 * S, 128 * S))
+done(sheet, "express_snail.png")

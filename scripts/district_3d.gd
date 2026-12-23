@@ -114,6 +114,7 @@ var _chunks: Dictionary = {}   # id -> {"def", "state" (none/queued/building/rea
 var _queue: Array[String] = []
 var _building := false
 var _active_blockers: Array = []
+var standing_npcs: Array[Dictionary] = []       # people who belong to no square (ParcelSnail)
 var standing_blockers: Array[Dictionary] = []   # in the way whatever is built (the rope round the Organ)
 var _active_npcs: Array = []
 var _active_markers: Array = []
@@ -1616,6 +1617,7 @@ func _refresh_active() -> void:
 		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9})
 	_active_blockers.append_array(standing_blockers)
 	_active_npcs = []
+	_active_npcs.append_array(standing_npcs)
 	_active_markers = []
 	_active_spots = []
 	for id: String in _chunks:
