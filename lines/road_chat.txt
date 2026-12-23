@@ -1,10 +1,18 @@
 # What Pip and Firefly say to each other as they walk about Wickwater (scripts/road_chat.gd; docs/recipes/npc-routines.md,
 # "Chat on the road"). Bubbles over their heads: nothing stops, no button. Brainstorm wording, not canon.
 #
-# "== <id>" starts a chat, heard once in a game. `when:` lists checks joined with + (as in lines/quests.txt). `at:` lists
-# squares by name (data/districts), joined with +; without it, anywhere. The chat nearest the moment goes first: one with
-# an `at:`, then one with a `when:`, then the rest, in the order they are written. `first` on its own line puts a chat ahead of
-# them all. Two to four short lines each.
+# "== <id>" starts a chat, heard once in a game. Everything else about it is optional:
+#   when:  checks joined with + (as in lines/quests.txt), all of them true
+#   at:    squares by name (data/districts), joined with +, any one of them
+#   near:  kinds of thing beside him, joined with +, any one of them (things_near in district_3d.gd; the list is in the recipe)
+#   light: day, golden, dusk, night, bluehour or murk, joined with +
+#   home   on its own line: it's about the friends at home
+#   first  on its own line: ahead of everything
+# Two to four short lines each. What goes first is in RoadChat.pick; within a kind it is the order they are written here,
+# so put the rare things above the common ones. In the murk (wk_murk) only chats that ask for that chapter are used.
+#
+# Who they are: two escaped prisoners who have hardly been outside. Pip is amazed by everything. Firefly knows what Owl told
+# them at lights-out, and guesses the rest with a straight face.
 
 # --- Places -----------------------------------------------------------------------------------------------------------
 
@@ -102,6 +110,830 @@ Pip: Hot water, on PURPOSE?
 Firefly: You'd be clean, Pip.
 Pip: ...We'll come back another day.
 
+== at_dumplings
+at: Dumpling Quarter
+Pip: What's IN a dumpling?
+Firefly: A smaller dumpling, I think.
+Pip: And in THAT one?
+
+== at_steam
+at: Steam Path + Steamy Canal
+Pip: The ground's breathing out!
+Firefly: It's only steam. It's nice steam. It doesn't make anything.
+Pip: It's making ME damp.
+
+== at_gate
+at: Lantern Gate
+Pip: A gate, and it's OPEN.
+Firefly: They leave it like that all day. I asked.
+Pip: But then anybody could go out!
+Firefly: Yes. I think that's the idea.
+
+== at_boards
+at: Approach Boardwalk + Duckboard Lane + Far Boardwalk
+Pip: The floor's got gaps in!
+Firefly: So the wet can get out.
+Pip: That's kind of them. I hate being stuck in.
+
+== at_rim
+at: Pond Rim Walk
+Firefly: (whispering) Don't look at the pond.
+Pip: (whispering) I'm not. The pond's looking at me.
+
+== at_pipe_hill
+at: Pipe Hill
+Pip: Pipes! What do these ones carry?
+Firefly: Nothing. They're only for the noise.
+Pip: That's the best thing I've ever heard about a pipe.
+
+== at_horn
+at: Listening Horn
+Pip: HELLO!
+Firefly: It's for listening, Pip.
+Pip: I AM listening. I'm waiting for it to say hello.
+
+== at_shrine
+at: First Lantern Shrine
+Firefly: This is the first lantern they ever lit here.
+Pip: And it hasn't gone out?
+Firefly: No. I'm trying not to feel judged.
+
+== at_crossing
+at: Reed Row Crossing
+Pip: There's FOUR ways to go.
+Firefly: You can have any of them.
+Pip: Any? With nobody clanging?
+
+== at_lily
+at: Bulratha's Lily House
+Pip: She lives on a LEAF.
+Firefly: It's a very good leaf. I believe it's been in the family.
+
+== at_store
+at: Corner Store
+Pip: A whole shop for corners!
+Firefly: It's a shop ON a corner.
+Pip: Oh. Where do they get the corners from, then?
+
+== at_bridge
+at: Humpback Bridge + Laundry Bridge
+Pip: We're walking OVER the water!
+Firefly: Somebody built this so that nobody'd have to get wet.
+Pip: They could've just asked if we minded.
+
+== at_barrow
+at: Barrow Start
+Pip: They RACE carts? With nothing in them?
+Firefly: Nothing at all. It's just for going fast.
+Pip: Badger's going to need to sit down when I tell him.
+
+== at_bend
+at: Race Bend + Barrow Shed
+Pip: Why's the road bent?
+Firefly: To see who's paying attention.
+Pip: What? Sorry. There was a beetle.
+
+== at_games
+at: Festival Games + Ring Toss Stall
+Pip: What do you get if you win?
+Firefly: You get to say you won.
+Pip: And if you lose?
+Firefly: You get another go. That's the clever part.
+
+== at_drying
+at: Drying Frames
+Pip: They hang things up until they're not wet.
+Firefly: The sun does it. For nothing.
+Pip: Does it know it could charge?
+
+== at_jetty
+at: Lantern Launch
+Pip: The path's stopped.
+Firefly: That's a jetty. It's a path that changed its mind.
+
+== at_hall
+at: Hall Square + Hall Steps
+Pip: What's a committee?
+Firefly: It's when lots of people decide something slowly.
+Pip: Is that better than one person deciding fast?
+Firefly: You worked in a factory, Pip. You tell me.
+
+== at_kitchen
+at: Festival Kitchen
+Pip: They're cooking for EVERYBODY?
+Firefly: Everybody. Nobody even counts the plates.
+Pip: Fair shares. But real ones.
+
+== at_landing
+at: Visitors' Landing
+Pip: Where do visitors come from?
+Firefly: Other places.
+Pip: There's OTHER other places?
+
+== at_waiting
+at: Waiting Benches
+Pip: What are they all waiting for?
+Firefly: Their turn.
+Pip: Do they know it always comes, out here?
+
+== at_balcony
+at: Bathhouse Balcony
+Pip: You can stand here and look at everybody.
+Firefly: Wardens had one of these.
+Pip: Hello, everybody! You're doing really WELL!
+
+== at_market_shopping
+at: Market Square
+Pip: How do they know what to take?
+Firefly: They take what they'd like, and give something back for it.
+Pip: What if you'd like all of it?
+Firefly: Then you're you, and we keep walking.
+
+== at_nutkeep_top
+at: Nutkeep Top
+Pip: I can see where we came IN.
+Firefly: I can see where you trod in something.
+
+# --- Things beside them ---------------------------------------------------------------------------------------------
+# The rare ones first.
+
+== near_farted
+near: farted
+Firefly: ...Thank you. I was peckish.
+Pip: We are never telling anybody.
+Firefly: Never.
+
+== near_farted_again
+near: farted
+when: flag:chat_near_farted
+Pip: Was that a good one?
+Firefly: Warm. A little cabbage. Long finish.
+
+== near_farted_third
+near: farted
+when: flag:chat_near_farted_again
+Firefly: You could warn me.
+Pip: I never know either! It's a surprise for both of us!
+
+== near_wheelbarrow
+near: cart
+Pip: It's got a WHEEL. On the FRONT.
+Firefly: Don't tell the wardens. They'd have made you carry twice as much.
+
+== near_fountain
+near: fountain
+Pip: It goes up, and comes down, and goes up again!
+Firefly: It's called a fountain. It isn't for anything.
+Pip: They made a thing that isn't FOR anything?
+Firefly: I know. I'd like to shake somebody's hand.
+
+== near_ox
+near: ox
+Pip: That is the biggest anybody I've ever met.
+Firefly: That's an ox. They pull things because they like to.
+Pip: Can I be pulled?
+
+== near_goat
+near: goat
+Pip: Goat at home had a beard like that.
+Firefly: It's a goat thing.
+Pip: I'm going to say it's going really well.
+
+== near_goose
+near: goose
+Pip: Why's its neck so long?
+Firefly: For being cross further away.
+
+== near_badger
+near: badger
+Pip: A badger! I'm going to ask if he knows Badger.
+Firefly: They don't all know each other, Pip.
+Pip: They might! They've got the same stripes!
+
+== near_rabbit
+near: rabbit
+Pip: Rabbit missed the sky the most.
+Firefly: This one's had it overhead all day long. And look. Not even looking.
+Pip: That's how you know there's plenty.
+
+== near_snail
+near: snail
+Pip: Do you think that one knows our Snail?
+Firefly: If so, the news is still on its way.
+
+== near_beetle
+near: beetle
+Pip: What a SHINY person.
+Firefly: They polish themselves, I believe. Professionally.
+
+== near_donkey
+near: donkey
+Pip: Donkey filled that vat four thousand times.
+Firefly: And this one's having a soak.
+Pip: I hope somebody's running Donkey a bath.
+
+== near_bat
+near: bat
+Pip: Bat used to dream about outside.
+Firefly: And what was it like?
+Pip: Dark. But a NICE dark.
+
+== near_frog
+near: frog
+Pip: Is a frog a tadpole that's finished?
+Firefly: Or a tadpole's a frog that's hardly started.
+Pip: What am I, then?
+Firefly: Halfway through a sentence, usually.
+
+== near_squirrel
+near: squirrel
+Pip: Why are they all in a hurry?
+Firefly: They've put something down and can't think where.
+
+== near_kingfisher
+near: fennick
+Pip: He's the bluest person here.
+Firefly: He knows. Give him room.
+
+== near_heron
+near: teeterlow
+Pip: Has he only got one leg?
+Firefly: He's got two. He's saving one.
+
+== near_organ
+near: bog_organ_asleep
+Pip: (whispering) Do you think it dreams?
+Firefly: (whispering) I think we're standing in it.
+
+== near_lake
+near: lake
+Pip: Who FILLED it?
+Firefly: Rain, Owl says. A bit at a time.
+Pip: Nobody had a quota?
+Firefly: Nobody even had a bucket.
+
+== near_lake_far
+near: lake
+when: flag:chat_near_lake
+Pip: What's on the other side?
+Firefly: More side.
+Pip: I LOVE outside.
+
+== near_pond
+near: pond
+Pip: There's a Pip in there!
+Firefly: That's you. Water does that when it's in a good mood.
+Pip: He looks really pleased to see me.
+
+== near_high
+near: high
+Pip: Everybody's so little from up here!
+Firefly: You're little from down there as well.
+
+== near_high_home
+near: high
+when: flag:chat_near_high
+Pip: Can you see home from here?
+Firefly: No. But I know which way it is.
+Pip: Which way?
+Firefly: Behind us, and all right.
+
+== near_willow_oak
+near: oak
+Pip: How did they get it to stand up?
+Firefly: It did it by itself. From a nut.
+Pip: From a NUT? What was it trying to do?
+
+== near_arch
+near: arch
+Pip: It's a door with no door.
+Firefly: An arch. It's for feeling important on the way through.
+Pip: ...It works!
+
+== near_sign
+near: sign
+Pip: What's that one say?
+Firefly: "This way."
+Pip: How does it KNOW?
+
+== near_pillar
+near: pillar
+Pip: What's it holding up?
+Firefly: Its end of the bargain.
+
+== near_barrel
+near: barrel
+Pip: Is there murk in there?
+Firefly: Apples, by the smell of it.
+Pip: A whole barrel of NOT murk!
+
+== near_crate
+near: crate
+Pip: I could carry that.
+Firefly: You could. And nobody's asked you to.
+Pip: I know! I'm not going to! Watch me not!
+
+== near_bench
+near: bench
+Pip: Who's that chair for?
+Firefly: Anybody. You sit on it when you're tired.
+Pip: And then what happens?
+Firefly: Nothing, Pip. That's what's so good about it.
+
+== near_bench_again
+near: bench
+when: flag:chat_near_bench
+Firefly: Snail would never get up off that.
+Pip: He'd say he was guarding it.
+
+== near_stall
+near: stall
+Pip: Look at all the COLOURS of food!
+Firefly: I think some of it's hats.
+Pip: I'd still try one.
+
+== near_stall_again
+near: stall
+when: flag:chat_near_stall
+Pip: At home it was grey, or it was grey with a lump.
+Firefly: You used to swap me the lump.
+Pip: You said you liked the lump!
+Firefly: I liked that you asked.
+
+== near_bin
+near: bin
+Pip: There's a special pot for things nobody wants!
+Firefly: Please don't.
+Pip: But I want ALL of it.
+
+== near_bin_again
+near: bin
+when: flag:bins_searched
+Pip: I found a really good lid in one of those.
+Firefly: You left it there, I hope.
+Pip: I've told it I'll be back.
+
+== near_lamp
+near: lamp
+Pip: Do they ever get a day off?
+Firefly: The lamps?
+Pip: You only got one flicker a shift. They've been on for AGES.
+Firefly: They're not rationed, Pip. Nobody is, here.
+
+== near_lamp_again
+near: lamp
+light: dusk + night + bluehour
+Pip: You're brighter than that one.
+Firefly: It's a good deal bigger than me.
+Pip: I know what I said.
+
+== near_rock
+near: rock
+Pip: What does it do?
+Firefly: It's a rock. It stays.
+Pip: Staying put is the whole job.
+Firefly: He'd be so proud of you.
+
+== near_tree
+near: tree
+Pip: Its hands are green!
+Firefly: Leaves. They fall off, and it grows new ones.
+Pip: Doesn't it MIND?
+Firefly: Owl says it sleeps through the whole thing.
+
+== near_tree_wing
+near: tree
+when: flag:chat_near_tree
+Pip: Will your wing grow back like a leaf?
+Firefly: It's mostly mended. It hums in the wind now.
+Pip: That's not broken, then. That's musical.
+
+== near_bush
+near: bush
+Pip: Is that a tree that's sitting down?
+Firefly: That's a bush. It's as tall as it wants to be.
+Pip: Me too!
+
+== near_fence
+near: fence + lowwall
+Pip: That's a rubbish wall. I could climb straight over it.
+Firefly: You're meant to be able to.
+Pip: Then what's it FOR?
+Firefly: Leaning on, mostly.
+
+== near_stilt
+near: stilt
+Pip: That house has got LEGS.
+Firefly: For when the water comes up.
+Pip: Does it run?
+
+== near_awnings
+near: awning_maze
+Pip: They've put the sky in stripes!
+Firefly: It's cloth. It keeps the rain off the shopping.
+
+== near_house
+near: house
+Pip: Who tells them when to get up?
+Firefly: Nobody. I think they just wake.
+Pip: With no CLANG?
+Firefly: Some of them have eggs instead.
+
+== near_house_window
+near: house
+when: flag:chat_near_house
+Pip: They've put holes in the walls to see out of!
+Firefly: Windows.
+Pip: We had walls EVERYWHERE, and nobody ever thought of it.
+Firefly: I think somebody thought of it, Pip.
+
+== near_house_doors
+near: house
+when: flag:chat_near_house_window
+Pip: The handle's on the INSIDE.
+Firefly: I noticed that too. I've been noticing it all day.
+
+== near_grass
+near: grass
+Pip: The ground's got HAIR.
+Firefly: It's called grass. It does it on its own.
+Pip: It tickles! Does it know?
+
+== near_grass_run
+near: grass
+when: flag:chat_near_grass
+Pip: You can walk where there isn't a path!
+Firefly: You can. I keep waiting for somebody to shout.
+Pip: ...Nobody's shouting!
+
+== near_grass_smell
+near: grass
+when: flag:chat_near_grass_run
+Pip: What's that smell?
+Firefly: I don't think it's anything. I think that's just air.
+Pip: They should put it in pots.
+Firefly: They really shouldn't.
+
+== near_still
+near: still
+Pip: What are we doing?
+Firefly: Nothing, I think.
+Pip: Are we allowed?
+Firefly: We are. I checked.
+
+== near_still_again
+near: still
+when: flag:chat_near_still
+Firefly: You've stopped.
+Pip: I'm looking at it.
+Firefly: At what?
+Pip: All of it!
+
+== near_still_third
+near: still
+when: flag:chat_near_still_again
+Pip: If I stand really still, I can feel it going round.
+Firefly: What going round?
+Pip: I don't KNOW!
+
+== light_day
+light: day + golden
+Pip: It's still up there. The sun.
+Firefly: It's there every day, apparently.
+Pip: And nobody has to pull a lever?
+
+== light_day_shadow
+light: day + golden
+when: flag:chat_light_day
+Pip: There's somebody flat following us.
+Firefly: That's your shadow.
+Pip: Does he want anything?
+Firefly: Just to come along.
+
+== light_day_clouds
+light: day
+when: flag:chat_light_day_shadow
+Pip: What are clouds made of?
+Firefly: Owl said steam with nowhere to be.
+Pip: That's us!
+
+== light_dusk
+light: dusk
+Pip: Firefly! The sky's gone PINK! Is it all right?
+Firefly: I think it's supposed to do that.
+Pip: Should we tell somebody?
+Firefly: Let's just watch it, and see.
+
+== light_night
+light: night + bluehour
+Pip: Who turned it off?
+Firefly: It goes off by itself. It comes back in the morning.
+Pip: Did somebody PROMISE?
+Firefly: It's done it every time so far.
+
+== light_night_stars
+light: night
+when: flag:chat_light_night
+Pip: Rabbit said there'd be stars. I thought that was just a nice thing to say.
+Firefly: So did I.
+Pip: There's MILLIONS. Rabbit never even bragged!
+
+== light_night_dark
+light: night
+when: flag:chat_light_night_stars
+Pip: The dark's bigger out here.
+Firefly: It's got more room to be friendly in.
+
+# --- The friends at home --------------------------------------------------------------------------------------------
+
+== home_badger_strong
+home
+Pip: Badger could carry this whole town.
+Firefly: He'd say "don't help me", and get to the corner.
+Pip: And THEN we'd help him.
+
+== home_snail_last
+home
+Pip: Do you think Snail's finished his breakfast?
+Firefly: Which day's?
+
+== home_mole_lolly
+home
+Pip: One a day, Old Mole says.
+Firefly: And how many have you had today?
+Pip: One. And then some different ones.
+
+== home_owl_wings
+home
+Pip: Do you think Owl's wings will grow?
+Firefly: Feathers do. It takes a while.
+Pip: A real while, or a Fair Shares while?
+Firefly: A real one. With an end on it.
+
+== home_sum
+home
+Pip: One, two, three, four, five.
+Firefly: What are you counting?
+Pip: Us. It still comes to five.
+Firefly: It does. Even from here.
+
+== home_joke
+home
+Pip: I've nearly finished the joke about the murk pot.
+Firefly: Does it have an ending?
+Pip: No. But Badger laughed at the middle!
+
+== home_owl_stories
+home
+Pip: Owl said there was a sky, and there WAS.
+Firefly: She said there was a sea as well.
+Pip: Firefly. What if it's ALL true?
+
+== home_snail_plate
+home
+Pip: Snail stood on that plate the whole time.
+Firefly: He's never once been thanked for sitting down before.
+Pip: I'm going to thank him for it every day.
+
+== home_mole_works
+home
+Pip: Old Mole's going to make ice cream in the murk works!
+Firefly: Same pipes. Same vats. Much better idea.
+Pip: What flavour do you think he'll do first?
+Firefly: Frost. He'll want to do it properly.
+
+== home_badger_chain
+home
+Firefly: Badger held that whole gate up by its chain.
+Pip: He said he'd carried heavier.
+Firefly: He hadn't. I've asked him.
+
+== home_donkey
+home
+Pip: What will Donkey do, now there's no vat to fill?
+Firefly: Four thousand and one things, I should think. Slowly.
+
+== home_rabbit
+home
+Pip: I hope Rabbit's outside right now.
+Firefly: Flat out in the grass, I should think, looking up.
+Pip: Which bit of sky do you think that is?
+Firefly: Same one as us. It goes all the way over.
+
+== home_song
+home
+Pip: They'll be singing it now. All of them.
+Firefly: Goat'll be flat.
+Pip: Goat's ALWAYS flat. That's how you know it's Goat.
+
+== home_lights_out
+home
+Pip: What was your favourite lights-out story?
+Firefly: The one with a town that was lit up all night.
+Pip: ...Firefly.
+Firefly: I know. I've been trying to be normal about it.
+
+== home_send
+home
+Pip: Can we send them something?
+Firefly: What would you send?
+Pip: A dumpling. And some grass. And that goose.
+
+== home_badger_soft
+home
+Pip: Would Badger like it here?
+Firefly: He'd say it was all right. Then he'd go and look at a wall for a bit.
+Pip: Strong arms, soft heart.
+
+== home_snail_watch
+home
+Pip: Snail always knew who was watching.
+Firefly: He'd be worn out here. Everybody's watching.
+Pip: But they're SMILING.
+
+== home_mole_lever
+home
+Pip: Do Old Mole's arms still ache, do you think?
+Firefly: He'll say it's the weather.
+Pip: He hasn't HAD weather before!
+Firefly: Then he'll be thrilled.
+
+== home_bell
+home
+Pip: I keep listening for the bell.
+Firefly: Four clangs. So do I.
+Pip: It's really quiet, isn't it?
+Firefly: It's lovely. I don't trust it yet.
+
+== home_flicker
+home
+Pip: You used up your whole flicker on me.
+Firefly: It was a slow day.
+Pip: You did it every day!
+Firefly: They were all quite slow.
+
+== home_chain
+home
+Pip: Does your wing hurt?
+Firefly: Only when I think about it.
+Pip: Sorry! What do you do when you think about it?
+Firefly: I look at you. No chain on. Then it's fine.
+
+== home_promise
+home
+Pip: I said we'd go back.
+Firefly: You did.
+Pip: With STORIES. I've already got too many. I'm going to need bigger pockets.
+
+== home_note
+home
+Pip: Say the note again. The one from the knapsack.
+Firefly: "Eat the lollies slowly."
+Pip: Not THAT bit.
+Firefly: "Hoping for something good is braver than putting up with things."
+
+== home_goat
+home
+Pip: Goat kept the "while". From "just for a while."
+Firefly: The wardens never did get it back.
+Pip: What do you think it's for?
+Firefly: Having a nice long one, now.
+
+== home_owl_teach
+home
+Pip: Who does Owl tell stories to, now we're gone?
+Firefly: All of them. With the lights on.
+Pip: With the lights ON!
+
+== home_beds
+home
+Pip: Do you think they've kept my bunk?
+Firefly: Snail will be sitting on it.
+Pip: To keep it safe!
+Firefly: Yes. Let's say that.
+
+# --- What has just happened ------------------------------------------------------------------------------------------
+
+== did_letter
+when: flag:runner_caught + !ch:wk_festival
+Pip: Read me the end of Owl's letter again.
+Firefly: "And hum. We do."
+Pip: Hm hm hmmm! ...Do you think they heard?
+Firefly: I should think Snail's just looked up. Give him a minute.
+
+== did_letter_wipe
+when: flag:runner_caught + !ch:wk_murk
+Pip: "Eat something that isn't ice cream." Does she mean EVER?
+Firefly: I think she means once.
+Pip: Phew.
+
+== did_tadpoles_ask
+when: flag:tadpoles_asked + !flag:tadpoles_returned
+Pip: If I was a tadpole, where would I be?
+Firefly: Somewhere you'd been told not to go.
+Pip: I know JUST where to look!
+
+== did_tadpoles_hum
+when: flag:tadpoles_asked + !flag:tadpoles_returned
+Firefly: They hum when they're hiding. Owl would despair.
+Pip: Owl said you can't ration a tune they can't hear.
+Firefly: She did. I can hear these from here.
+
+== did_tadpoles
+when: flag:tadpoles_returned + !ch:wk_murk
+Pip: We took them HOME, Firefly.
+Firefly: We did.
+Pip: That's three more than yesterday!
+
+== did_bunting_ask
+when: flag:bunting_asked + !flag:bunting_returned
+Pip: What's bunting for?
+Firefly: So the air knows there's a party.
+Pip: And somebody LOST it?
+
+== did_bunting
+when: flag:bunting_returned + !ch:wk_murk
+Pip: Our bunting's up! That bit's the bit I carried!
+Firefly: Yes. I can tell by the fingerprints.
+
+== did_band_ask
+when: flag:band_asked + !flag:band_tuned
+Pip: How do you know if a reed's in tune?
+Firefly: Your face stops doing that.
+
+== did_band
+when: flag:band_tuned + !ch:wk_murk
+Pip: I tuned a BAND.
+Firefly: You did. I've heard it since. It's very nearly music.
+Pip: Owl's going to be so proud.
+
+== did_tiptoe
+when: flag:tiptoe_done + !ch:wk_murk
+Pip: Badger got four pots past his own nose. I got mine past a BOG ORGAN.
+Firefly: I'd tell him that quite gently.
+
+== did_barrow
+when: flag:barrow_raced + !ch:wk_murk
+Pip: I like going fast on PURPOSE.
+Firefly: I've swallowed a gnat. I think I knew his family.
+
+== did_treaty
+when: flag:treaty_seen + !ch:wk_murk
+Pip: They were cross for all that time, and then they just stopped?
+Firefly: Somebody went first.
+Pip: I bet it was somebody small.
+
+== did_toad
+when: flag:toad_said_no + !ch:wk_murk
+Pip: He said no, and nothing HAPPENED to him!
+Firefly: No. He just went back in and had his tea.
+Pip: I'm going to try it. Ask me something.
+Firefly: Would you like an ice cream?
+
+== did_mistle
+when: flag:mistle_met + !ch:wk_murk
+Pip: Do you like Mistle?
+Firefly: I like how sure of things she is.
+Pip: I'm sure of things!
+Firefly: You're sure of different ones.
+
+== did_bluebells
+when: flag:bluebell_woman_seen + !ch:wk_murk
+Pip: I didn't make any of that up, did I?
+Firefly: No. I saw it too.
+Pip: Good. I'm going to keep it, then.
+
+== did_visitors_ask
+when: flag:visitors_asked + !flag:visitors_woken
+Pip: They look like we used to. At the end of a shift.
+Firefly: Then you know what they need.
+Pip: Ice cream?
+Firefly: The other thing, Pip.
+
+== did_visitors
+when: flag:visitors_woken + !ch:wk_murk
+Pip: They all woke UP!
+Firefly: A shroom can't abide a bad smell. Owl's said it for years.
+Pip: I'm a bad smell!
+Firefly: You're the best one we've got.
+
+== did_festival
+when: flag:festival_over + !ch:wk_murk
+Pip: I want to tell Owl. Right now. About all the lights.
+Firefly: Save it up. She likes the long version.
+
+== did_piano
+when: flag:night_piano_done
+Pip: I didn't know a tune could be that quiet and still go in.
+Firefly: Owl did. That's why she only ever hummed it.
+
+== did_wickwater
+when: flag:wickwater_done
+Pip: Do you think they'll have heard about it at home?
+Firefly: Good news travels. Especially if you hum it.
+Pip: Tell Badger I was brave.
+Firefly: I'll tell him you were small, and did it anyway.
+
 # --- The story ------------------------------------------------------------------------------------------------------
 
 == arrive_town
@@ -148,6 +980,33 @@ Pip: I can be quiet. Watch.
 Firefly: ...
 Pip: Did you hear that? That was me being quiet!
 
+== arrive_choose
+when: ch:wk_arrive + !ch:wk_arrive_done
+Pip: Which way are we ALLOWED to go?
+Firefly: I don't think it works like that here.
+Pip: ...ALL of them?
+
+== arrive_faces
+when: ch:wk_arrive + !ch:wk_arrive_done
+Pip: Everybody's looking at me.
+Firefly: You're new. And peach. And dripping.
+Pip: Should I wave?
+Firefly: You've been waving since the gate.
+
+== prep_festival
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done
+Pip: What do we wear to a festival?
+Firefly: What have you got?
+Pip: This.
+Firefly: Then that's settled.
+
+== prep_special_day
+when: ch:wk_festival_prep + !ch:wk_festival_prep_done
+Pip: Is it like a special day? Where we stand at the back and watch them eat?
+Firefly: No. I asked. Everybody gets some.
+Pip: Even at the back?
+Firefly: Pip, there isn't a back.
+
 == prep_pots
 when: flag:tiptoe_given + !flag:tiptoe_done
 Pip: What if I drop one?
@@ -164,6 +1023,17 @@ when: ch:wk_festival + !ch:wk_festival_done
 Pip: They did all this for one night?
 Firefly: That's what makes it a festival.
 
+== festival_glow
+when: ch:wk_festival + !ch:wk_festival_done
+Pip: You're all glowy.
+Firefly: It's all these lights. I'm trying to keep up.
+Pip: You're winning.
+
+== festival_everyone
+when: ch:wk_festival + !ch:wk_festival_done
+Pip: I wish they were all here. Badger, and Snail, and Owl, and Old Mole.
+Firefly: Then look at it twice. Once for you, and once for telling them.
+
 == visitors_beat
 when: ch:wk_visitors + !ch:wk_visitors_done
 Pip: Their eyes go round and round.
@@ -174,6 +1044,19 @@ first
 when: ch:wk_murk + !ch:wk_murk_done
 Pip: It's gone cold.
 Firefly: Stay by me. I'm not much of a fire, but I'm on.
+
+== murk_smell
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: It smells like work.
+Firefly: I know.
+Pip: We don't work there any more.
+Firefly: No. We don't.
+
+== murk_five
+when: ch:wk_murk + !ch:wk_murk_done
+Pip: What would Badger do?
+Firefly: Stand in front of you.
+Pip: Then I'll stand in front of THEM.
 
 == night_after
 when: ch:wk_night + !ch:wk_night_done
@@ -186,6 +1069,12 @@ first
 when: ch:wk_road
 Pip: They're all on, Firefly! All the way down!
 Firefly: I see them. That's a lot of cousins.
+
+== road_story
+when: ch:wk_road
+Pip: We're going to be somebody's lights-out story.
+Firefly: Owl will put a dragon in it.
+Pip: I hope I'm the dragon!
 
 == road_leaving
 when: ch:wk_road
@@ -236,3 +1125,42 @@ Firefly: Distant ones. They don't write.
 Pip: Are you ever scared?
 Firefly: I glow in the dark, Pip. Everybody can see where I am.
 Pip: So can I. That's why I'm not.
+
+== any_outside
+Pip: What's your favourite bit of outside?
+Firefly: That it doesn't stop.
+Pip: Mine's the bit with the ducks.
+
+== any_wind
+Pip: Something just pushed me, and there's nobody there!
+Firefly: That's wind. It does that to everyone.
+Pip: It's very friendly.
+
+== any_count
+Firefly: That's forty-one things you've picked up and shown me.
+Pip: Which was the best?
+Firefly: The first one. It was a spoon.
+
+== any_rules
+Pip: Has anybody told you the rules yet?
+Firefly: Not one. I've started making some up, to be polite.
+
+== any_explorers
+Pip: Are we explorers?
+Firefly: People live here, Pip.
+Pip: Have they explored it?
+
+== any_rain
+Firefly: Owl says water falls out of the sky sometimes.
+Pip: On PEOPLE?
+Firefly: She says they put up with it.
+Pip: I can't wait!
+
+== any_tired
+Pip: How far have we walked?
+Firefly: Further than the whole factory, end to end. A hundred times.
+Pip: And we haven't hit a wall!
+
+== any_knowing
+Pip: How do you know so much about outside?
+Firefly: I ask people, and then I say it calmly.

@@ -3,6 +3,7 @@ extends SmokeTest
 ## hearing each, and never over anything else.
 
 const DISTRICT := "res://data/districts/wickwater.json"
+const World := preload("res://scripts/district_3d.gd")
 
 
 func _exit_tree() -> void:
@@ -11,8 +12,11 @@ func _exit_tree() -> void:
 
 func test_every_chat_is_right() -> void:
 	var names: Array[String] = []
+	var kinds: Array[String] = ["lamp", "lake", "grass", "high", "still", "farted", "house", "stall"]
 	for sq: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(DISTRICT)) as Dictionary)["squares"]:
 		names.append(String(sq["name"]))
+		for it: Dictionary in sq["place"]:
+			kinds.append(World._sight_kind(it))
 	var seen := {}
 	for c in RoadChat.chats():
 		var id: String = c["id"]
@@ -25,6 +29,10 @@ func test_every_chat_is_right() -> void:
 			check(String(l["text"]).length() <= 90, "%s: too long for a bubble: %s" % [id, l["text"]])
 		for place: String in c["at"]:
 			check(names.has(place), "%s: no square called %s" % [id, place])
+		for thing: String in c["near"]:
+			check(kinds.has(thing), "%s: nothing in Wickwater is a '%s'" % [id, thing])
+		for light: String in c["light"]:
+			check(World.LIGHTS.has(light), "%s: no light called %s" % [id, light])
 		for chk: String in c["when"]:
 			var parts := chk.trim_prefix("!").split(":")
 			check(parts.size() == 2 and parts[0] in ["ch", "flag"], "%s: odd check %s" % [id, chk])
@@ -33,7 +41,7 @@ func test_every_chat_is_right() -> void:
 func test_each_is_heard_once() -> void:
 	GameState.reset()
 	GameState.set_flag("ch:wk_arrive")
-	check(String(RoadChat.pick("Washing Lane").get("id", "")) == "at_washing", "the place doesn't come first")
+	check(_id(RoadChat.pick("Washing Lane")) == "at_washing", "the place doesn't come first")
 	var heard := {}
 	while true:
 		var c := RoadChat.pick("Washing Lane")
@@ -42,10 +50,33 @@ func test_each_is_heard_once() -> void:
 		check(not heard.has(c["id"]), "heard twice: %s" % c["id"])
 		heard[c["id"]] = true
 		GameState.set_flag(RoadChat.HEARD + String(c["id"]))
-		if heard.size() > 100:
+		if heard.size() > 300:
 			break
 	check(heard.has("arrive_letter") and heard.has("any_hum"), "chats missing: %s" % [heard.keys()])
 	check(not heard.has("murk_near") and not heard.has("at_organ"), "a chat from somewhere else: %s" % [heard.keys()])
+
+
+func test_they_notice_what_is_there() -> void:
+	GameState.reset()
+	check(_id(RoadChat.pick("", ["fountain"])) == "near_fountain", "nothing to say about a fountain")
+	check(RoadChat.kind_of(RoadChat.pick("", ["fountain"], "day", 0.5, [], "near")) not in ["at", "near"], "two things in a row")
+	check(_id(RoadChat.pick("Market Square", ["farted"], "day", 0.5, [], "near")) == "near_farted", "nobody mentioned the fart")
+	check(_id(RoadChat.pick("", [], "dusk")) == "light_dusk", "nobody noticed the sunset")
+	check(not _all("", [], "day").has("light_night"), "stars at noon")
+	check(not _all("", [], "day").has("did_tadpoles"), "they remember something that hasn't happened")
+	GameState.set_flag("tadpoles_returned")
+	check(_all("", [], "day").has("did_tadpoles"), "the tadpoles are forgotten")
+	GameState.set_flag("ch:wk_murk")
+	for id in _all("Market Square", ["fountain"], "murk"):
+		check(id.begins_with("murk_"), "small talk in the murk: " + id)
+
+
+func _id(c: Dictionary) -> String:
+	return String(c.get("id", ""))
+
+
+func _all(place: String, near: Array[String], light: String) -> Array:
+	return RoadChat.ready_now(place, near, light).map(_id)
 
 
 func test_it_never_talks_over_anyone() -> void:
