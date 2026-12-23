@@ -26,6 +26,8 @@ through the save slots (`recipes/saves.md`).
   `GameState`, so it saves. On a painted screen Save works only beside a node in the group `save_point` (the save toad).
   In the 3D world (a scene with `save_spot()`, `recipes/saves.md`) Save works anywhere, Esc and the pad's View open the menu
   as Tab does, and Start opens the map first, then the menu on a second press.
+  The last row, Title screen, autosaves and goes to the title, where Quit is. While `fights=false` in `lines/menu.cfg`, levels,
+  hit points and battle farts stay out of it, and Status shows `[about.pip]` instead (2026-12-23, THE-298).
 - **Wind and gas**: every fart on a screen takes Wind as well as gas (`[wind]` in `lines/menu.cfg`,
   `Inventory.wind_allows` and `spend_wind_on`). At 0 Wind only a toot comes out, for free. Talking to the save
   toad refills it.

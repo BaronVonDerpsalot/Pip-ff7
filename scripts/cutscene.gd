@@ -238,9 +238,6 @@ static func prompt(on: Screen, id: String, path: String) -> CanvasLayer:
 	if lines.is_empty():
 		return null
 	var text: String = lines[0].text
-	var pad := not Input.get_connected_joypads().is_empty()
-	for action: StringName in [&"fart", &"talk"]:
-		text = text.replace("{%s}" % action, GameSettings.binding_name(action, pad).get_slice(" / ", 0))
 	var layer := CanvasLayer.new()
 	layer.name = "Hint"
 	layer.layer = 40  # under the dialogue box

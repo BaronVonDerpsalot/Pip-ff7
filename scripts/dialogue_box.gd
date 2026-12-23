@@ -142,6 +142,8 @@ static func load_conversation(id: String, path := LINES_FILE) -> Array[Dictionar
 				out.append(who)
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
+	for l in out:
+		l["text"] = ButtonHints.fill(l["text"])  # "press {run_toggle}" names the key or button in use
 	return out
 
 

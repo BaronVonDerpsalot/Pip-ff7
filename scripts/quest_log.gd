@@ -281,6 +281,8 @@ static func check_progress(check: String) -> Vector2i:
 			return Vector2i(1 if _truthy(v) else 0, 1)
 		"item":
 			return Vector2i(mini(GameState.item_count(arg), n), n)
+		"pebbles":  # pebbles:20, he can pay that much
+			return Vector2i(mini(GameState.pebbles, int(arg)), int(arg))
 		"met", "talked", "woken":
 			return Vector2i(1 if _truthy(GameState.get_npc_flag(arg, kind)) else 0, 1)
 		"npc":

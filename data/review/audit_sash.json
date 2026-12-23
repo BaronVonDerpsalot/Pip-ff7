@@ -1,0 +1,31 @@
+{
+	"title": "A stall that takes pebbles",
+	"look": [
+		"Talk to the cloth seller twice. Twenty pebbles should buy a sash, and it should be in Items afterwards."
+	],
+	"pr": 548,
+	"card": "THE-298",
+	"added": "2026-12-23",
+	"order": 23,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"flannel_asked": true,
+			"flannel_given": true,
+			"flannel_told": true
+		},
+		"at": [
+			0,
+			6
+		],
+		"see": [
+			{
+				"at": "cloth_seller",
+				"say": "Talk to the cloth seller, twice.",
+				"near": 4
+			}
+		]
+	}
+}

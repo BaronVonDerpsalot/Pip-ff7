@@ -1,8 +1,8 @@
 class_name QuestKeys
 extends Node
 ## Debug keys for the quest log trial, until a pause menu has a Quests page (LookTrial's way: keyboard-only
-## actions added at run time). J (journal) opens and closes the quest log; N turns quest notes (QuestToast) on
-## and off. "What now?" is a control of its own in every build, not a debug key: Y on the keyboard, Y on the pad
+## actions added at run time). J (journal) opens and closes the quest log; N turns quest notes (QuestToast), on
+## from the start, off and on. "What now?" is a control of its own in every build, not a debug key: Y on the keyboard, Y on the pad
 ## (GameSettings.ADDED, and in Options > Controls), and Firefly says what to do next. Not F5 to F8: the Godot editor keeps those while the game runs.
 ## ScreenChanger adds one, so they work on every screen.
 
@@ -16,6 +16,7 @@ func _ready() -> void:
 	LookTrial.add_key(OPEN_LOG, KEY_J)
 	LookTrial.add_key(TOASTS, KEY_N)
 	GameSettings.ensure()  # adds WHAT_NOW
+	QuestToast.enabled = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -35,7 +36,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Whether Pip is walking about with nobody else talking: not in a talk, a scene, a menu or a minigame.
 func may_ask() -> bool:
-	var tree := get_tree()
+	return free_to_walk(get_tree())
+
+
+static func free_to_walk(tree: SceneTree) -> bool:
 	if tree.paused or ScreenChanger.busy or Cutscene.running or DialogueBox.is_open(tree) or DebugMenu.is_showing():
 		return false
 	var here := tree.current_scene

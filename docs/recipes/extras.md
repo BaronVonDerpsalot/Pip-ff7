@@ -15,6 +15,8 @@ loose files beside the .exe (`scripts/private_film.gd`).
 
 Run from the project, the game reads them straight from `private/` (the film only as `.ogv`).
 
+- In her copy the title has no Extras row until the ending has been watched (`PrivateFilm.extras_open`, a file in `user://`,
+  not in the save), so the film isn't given away. A test build always has the row.
 - With no file, a test build shows a blank card. Her copy (export feature `gift`) hides the entry and the ending moment.
 - They can follow later: drop `christine.ogv` or `christine_qr.png` beside her .exe and the next start finds it. No update
   or rebuild, and an update never carries or removes them.

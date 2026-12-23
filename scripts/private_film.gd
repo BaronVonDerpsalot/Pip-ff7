@@ -10,6 +10,11 @@ const CODE := "christine_qr.png"
 
 ## Tests look here instead, when it isn't "".
 static var folder := ""
+## And say whose copy this is, when it isn't null.
+static var hers: Variant = null
+
+## This file is there once the ending has been watched on this computer. It is no part of a save, so a new game keeps it.
+static var seen_file := "user://ending_seen"
 
 
 ## Where the film is, or "" when there is none.
@@ -48,5 +53,20 @@ static func code_offered() -> bool:
 	return _find(CODE) != "" or not _hers()
 
 
+## Whether the title shows Extras yet. In her copy it waits for the ending: the film is Pip's present there, and a menu
+## row must not give it away on the first evening. A test build always has it.
+static func extras_open() -> bool:
+	return not _hers() or FileAccess.file_exists(seen_file)
+
+
+## The ending has been watched as far as its goodbye.
+static func ending_seen() -> void:
+	var f := FileAccess.open(seen_file, FileAccess.WRITE)
+	if f != null:
+		f.store_string("yes")
+
+
 static func _hers() -> bool:
+	if hers != null:
+		return bool(hers)
 	return OS.has_feature("gift") or OS.has_feature("web")

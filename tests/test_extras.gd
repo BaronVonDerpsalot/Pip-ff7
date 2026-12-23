@@ -112,3 +112,19 @@ func test_menu_pages_and_photo_mode() -> void:
 	_wipe()
 	PhotoAlbum.folder = was
 	await frames(2)
+
+
+## In her copy Extras (with the film in it) waits for the ending, and a new game doesn't take it away again.
+func test_extras_wait_for_the_ending_in_her_copy() -> void:
+	var file := PrivateFilm.seen_file
+	PrivateFilm.seen_file = "user://test_ending_seen"
+	PrivateFilm.hers = true
+	check(not PrivateFilm.extras_open(), "Extras gives the film away before the ending")
+	PrivateFilm.ending_seen()
+	GameState.reset()
+	check(PrivateFilm.extras_open(), "Extras is still shut after the ending")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PrivateFilm.seen_file))
+	PrivateFilm.hers = false
+	check(PrivateFilm.extras_open(), "a test build hides Extras")
+	PrivateFilm.hers = null
+	PrivateFilm.seen_file = file

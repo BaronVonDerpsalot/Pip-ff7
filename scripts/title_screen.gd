@@ -5,7 +5,8 @@ extends Control
 ##
 ## Up and down pick a choice, and `talk` confirms. Start (New game once there's a save) begins a fresh run through
 ## ScreenChanger. With a save on disk, Continue loads the newest one and Load opens the slot list (SaveMenu). Options opens
-## the Options menu (OptionsMenu; the credits are in there), Extras the dev log and the private film (ExtrasMenu), and Quit,
+## the Options menu (OptionsMenu; the credits are in there), Extras the dev log and the private film (ExtrasMenu; in
+## her copy only once the ending has been seen), and Quit,
 ## on a computer, ends the game. The old Rough run starts from the debug menu.
 
 ## Soft music while the menu is up, and how loud.
@@ -61,6 +62,8 @@ func _ready() -> void:
 		_choices.assign(["Continue", "Load", "New game", "Options", "Extras"])
 	else:
 		_choices.assign(["Start", "Options", "Extras"])
+	if not PrivateFilm.extras_open():
+		_choices.erase("Extras")
 	if GameSettings.has_window():
 		_choices.append("Quit")
 	_build_logo()

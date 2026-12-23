@@ -1,0 +1,49 @@
+{
+	"title": "People after the finale, and quests started late",
+	"look": [
+		"Mistle knows it is all over, and so do the people by the Organ.",
+		"Bulratha and Mr Teeterlow can still be asked for their quests, and nobody says the festival is tonight."
+	],
+	"pr": 548,
+	"card": "THE-298",
+	"added": "2026-12-23",
+	"order": 24,
+	"jump": {
+		"chapter": "wk_road",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"festival_over": true,
+			"visitors_asked": true,
+			"visitors_woken": true,
+			"wickwater_done": true,
+			"mistle_met": true
+		},
+		"at": [
+			0,
+			6
+		],
+		"see": [
+			{
+				"at": "mistle",
+				"say": "Talk to Mistle.",
+				"near": 4
+			},
+			{
+				"at": "organ_1",
+				"say": "Talk to somebody by the Organ.",
+				"near": 4
+			},
+			{
+				"at": "mr_teeterlow",
+				"say": "Ask Mr Teeterlow about bunting.",
+				"near": 4
+			},
+			{
+				"at": "her_moistness_bulratha",
+				"say": "Ask Bulratha about tadpoles.",
+				"near": 4
+			}
+		]
+	}
+}
