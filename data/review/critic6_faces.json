@@ -1,0 +1,22 @@
+{
+	"title": "A face for everyone who talks",
+	"look": [
+		"Walk up to the ice cream stall for the first time: you see Pip, then the seller at his counter.",
+		"At the Organ, Pip shouts hello and you see him do it. The steward who tells him off is a goose.",
+		"Talk to anybody: 26 villagers and visitors who only had a letter in the talk box now have a picture."
+	],
+	"pr": 0,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 32,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"firefly_joined": true
+		},
+		"at": [
+			2,
+			8
+		]
+	}
+}
