@@ -1,0 +1,21 @@
+{
+	"title": "Wickwater after dark",
+	"look": [
+		"It is night here. Look round the Market Square, then walk over to the Steam Baths: lit windows, soft lamps, stars and a moon in the north-west.",
+		"Are the windows warm enough, or too many of them? Is the moon the right size?",
+		"Ctrl+Tab changes the light: at dusk the windows come on one after another over about seven seconds."
+	],
+	"pr": 581,
+	"card": "THE-315",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {"lm_welcomed": true, "firefly_joined": true, "tiptoe_night": true},
+		"at": [3, 9],
+		"see": [
+			{"at": "A", "say": "Look round the Market Square."},
+			{"at": "SB.c", "say": "See the bathhouse lit up.", "h": 6}
+		]
+	}
+}

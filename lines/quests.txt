@@ -77,6 +77,17 @@ step deliver | flag:flannel_given | Take the flannel to Mistle, the tiny fairy b
 step tell | flag:flannel_told | Go back to the cloth seller, in the Market Square, and say how it went.
 done: Mistle's wings were dry for one whole breath. Nobody sold anybody a towel.
 
+== pot_that_rings
+title: The pot that rings
+from: pot_seller
+area: Lantern Market
+chapter: wk_festival_prep
+starts: flag:pot_asked
+about: The pot seller smashes every pot that rings, so that nothing wakes the Organ. There's one he never could. Pip is taking it to somebody who's allowed to be loud.
+step carry | flag:pot_given | Take the pot to Fennick, at the Bandstand.
+step tell | flag:pot_told | Go back to the pot seller, in the Market Square, and say where it went.
+done: The pot that rings is the first note of hour two. Nobody has to hear it alone.
+
 == treaty
 title: The Treaty of Wetfoot
 from: bramwell_nutley

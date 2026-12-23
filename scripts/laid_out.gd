@@ -17,6 +17,8 @@ const THINGS := {
 	"string": ["band_string.glb", 0.2],
 	"skin": ["drum_skin.glb", 0.6],
 	"bunting": ["bunting_strip.glb", 0.3],
+	"pot": ["", 0.35],
+	"carving": ["", 0.35],
 }
 
 var _from := Vector3.ZERO
@@ -61,6 +63,8 @@ func _make(host: Node3D, what: String) -> Node3D:
 		var piece: Node3D = host.call("_piece", PROPS + String(spec[0]), Vector3.ZERO, 0.0, 0.0, float(spec[1]))
 		piece.get_parent().remove_child(piece)
 		return piece
+	if what != "reed":
+		return MusicStand.make(host, what)
 	var reed := Node3D.new()   # lying on its side: a fat green stem, a paler cut end and a leaf
 	var lie := Node3D.new()
 	lie.rotation.z = PI / 2.0 - 0.12
