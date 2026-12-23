@@ -2,13 +2,16 @@
 # so it doubles as a grey stand-in) plus every clip's animation, renamed. Bones get the kit's names, as
 # slim_meshy_glb.py gives them. KitCreature retargets these clips onto any biped in the kit at load.
 # Usage: python3 -I tools/meshy_clips.py out.glb idle=idle.glb hit=hit.glb ...
+# A file animate_model made from several actions holds one animation for each: name=file.glb#Meshy_Name picks one out,
+# and name/2=... keeps every second key (15 a second: plenty for a slow clip, and half the size and the load).
 # Every clip must come from the same rig (one rig_model task), so the node lists match.
 # Recipe: docs/recipes/pip-blender.md, "The creature kit".
-import json, struct, sys
+import functools, json, struct, sys
 
 MIXAMO_TO_KIT = {'Spine': 'Spine02', 'Spine1': 'Spine01', 'Spine2': 'Spine', 'Neck': 'neck', 'HeadTop_End': 'head_end'}
 
 
+@functools.lru_cache
 def read(path):
     f = open(path, 'rb').read()
     jl = struct.unpack('<I', f[12:16])[0]
@@ -25,7 +28,8 @@ def view_bytes(j, b, view):
 
 out_path = sys.argv[1]
 pairs = [a.split('=', 1) for a in sys.argv[2:]]
-base, base_bin = read(pairs[0][1])
+base, base_bin = read(pairs[0][1].split('#')[0])
+base = json.loads(json.dumps(base))   # read() keeps its own copy for the clips
 names = [n.get('name') for n in base['nodes']]
 
 # Rebuild the buffer from the views the base keeps (everything but its images), then append each clip.
@@ -65,27 +69,49 @@ for m in base.get('materials', []):
     m.pop('occlusionTexture', None)
     m['pbrMetallicRoughness'] = {'baseColorFactor': [0.6, 0.6, 0.6, 1.0], 'metallicFactor': 0.0, 'roughnessFactor': 1.0}
 
+def thin(data, src, acc, step):
+    """Every step-th key of a tightly packed accessor, and the last."""
+    if step == 1:
+        return data[acc.get('byteOffset', 0):], acc['count']
+    size = len(data[acc.get('byteOffset', 0):]) // acc['count'] if 'byteStride' not in src else src['byteStride']
+    keep = sorted(set(range(0, acc['count'], step)) | {acc['count'] - 1})
+    at = acc.get('byteOffset', 0)
+    return b''.join(data[at + i * size:at + (i + 1) * size] for i in keep), len(keep)
+
+
+hips = next(i for i, n in enumerate(base['nodes']) if n.get('name', '').endswith('Hips'))
 anims = []
 for clip_name, path in pairs:
+    clip_name, _, every = clip_name.partition('/')
+    path, _, wanted = path.partition('#')
     j, b = read(path)
     if [n.get('name') for n in j['nodes']] != names:
         raise SystemExit(f'{path}: not the same rig as {pairs[0][1]}')
-    if len(j.get('animations', [])) != 1:
-        raise SystemExit(f'{path}: expected one animation, found {len(j.get("animations", []))}')
-    anim = j['animations'][0]
+    found = [a for a in j.get('animations', []) if wanted in ('', a.get('name'))]
+    if len(found) != 1:
+        raise SystemExit(f'{path}: expected one animation, found {[a.get("name") for a in j.get("animations", [])]}')
+    anim = json.loads(json.dumps(found[0]))
+    # Scale keys fight the bone builds and carry nothing in Meshy's clips; drop them. Only the hips move from their place.
+    anim['channels'] = [c for c in anim['channels'] if c['target']['path'] == 'rotation'
+                        or (c['target']['path'] == 'translation' and c['target']['node'] == hips)]
+    samplers = []
     acc_map = {}
-    for s in anim['samplers']:
+    for c in anim['channels']:
+        s = anim['samplers'][c['sampler']]
         for key in ('input', 'output'):
             ai = s[key]
             if ai not in acc_map:
                 acc = dict(j['accessors'][ai])
-                acc['bufferView'] = add_view(view_bytes(j, b, acc['bufferView']), j['bufferViews'][acc['bufferView']])
+                src = j['bufferViews'][acc['bufferView']]
+                data, acc['count'] = thin(view_bytes(j, b, acc['bufferView']), src, acc, int(every or 1))
+                acc.pop('byteOffset', None)
+                acc['bufferView'] = add_view(data, src)
                 base['accessors'].append(acc)
                 acc_map[ai] = len(base['accessors']) - 1
             s[key] = acc_map[ai]
-    # Scale keys fight the bone builds and carry nothing in Meshy's clips; drop them.
-    keep = [c for c in anim['channels'] if c['target']['path'] != 'scale']
-    anim['channels'] = keep
+        c['sampler'] = len(samplers)
+        samplers.append(s)
+    anim['samplers'] = samplers
     anim['name'] = clip_name
     anims.append(anim)
 base['animations'] = anims

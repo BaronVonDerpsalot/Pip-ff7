@@ -1,0 +1,49 @@
+{
+	"title": "New models 3: stalls and things in the squares",
+	"look": [
+		"New market stalls everywhere, plus a clock tower, ice cream counters, dumpling carts, lantern racks, a stone frog, wells and festival game stalls.",
+		"Is it livelier, or is any square too full now? Is anything in the way when you run through?",
+		"Debug menu, New models, switches any kind of them back."
+	],
+	"pr": 538,
+	"card": "THE-293",
+	"added": "2026-12-23",
+	"order": 14,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-6,
+			4
+		],
+		"see": [
+			{
+				"at": "A",
+				"say": "See the clock tower and the ice cream counter."
+			},
+			{
+				"at": "B",
+				"say": "See the lantern rack.",
+				"near": 12
+			},
+			{
+				"at": "C",
+				"say": "See the dumpling carts.",
+				"near": 12
+			},
+			{
+				"at": "OC.c",
+				"say": "See the stone frog.",
+				"near": 14
+			},
+			{
+				"at": "BG.c2",
+				"say": "See the ring toss.",
+				"near": 12
+			}
+		]
+	}
+}

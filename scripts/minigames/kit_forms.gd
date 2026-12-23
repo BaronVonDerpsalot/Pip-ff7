@@ -160,6 +160,25 @@ static func baked(root: Node3D) -> ArrayMesh:
 	return out
 
 
+## A model from `model` as one mesh that carries its own paint, like `baked` for the things made here.
+static func whole(root: Node3D) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var at := Transform3D.IDENTITY
+		var node: Node = part
+		while node != root:
+			at = (node as Node3D).transform * at
+			node = node.get_parent()
+		for i in part.mesh.get_surface_count():
+			var tool := SurfaceTool.new()
+			tool.append_from(part.mesh, i, at)
+			tool.commit(out)
+			var mat := part.get_active_material(i)
+			out.surface_set_material(out.get_surface_count() - 1, mat)
+	root.free()
+	return out
+
+
 # --- Things -------------------------------------------------------------------------------------------------------
 
 ## A bulrush `tall` high, with its head or without: a stem that leans a little, two blades and a brown head.
@@ -204,6 +223,11 @@ static func _still(mesh: Mesh, mat: Material) -> MeshInstance3D:
 ## An ice cream as one mesh (see `ice_cream`), made once for each kind and flavour.
 static func ice_cream_mesh(kind: int, flavour: int) -> ArrayMesh:
 	var key := "%d %d" % [posmod(kind, 5), posmod(flavour, FLAVOURS.size())]
+	var file := NewModels.path({0: "ice_cream_cone", 2: "sundae"}.get(posmod(kind, 5), ""))
+	if file != "":
+		if not _ices.has(file):
+			_ices[file] = whole(model(file, 1.0, 0.022))
+		return _ices[file]
 	if not _ices.has(key):
 		_ices[key] = baked(ice_cream(kind, posmod(flavour, FLAVOURS.size())))
 	return _ices[key]
@@ -310,11 +334,33 @@ static func heron() -> Node3D:
 	return root
 
 
+## The symbols that have a model of their own (NewModels), and how each turns to show its best side.
+const SYMBOL_MODELS := {1: ["sym_mushroom", Vector3.ZERO], 2: ["ice_cream_cone", Vector3.ZERO], 3: ["sym_frog", Vector3.ZERO],
+	4: ["sym_firefly", Vector3.ZERO], 5: ["sym_pompom", Vector3.ZERO], 6: ["sym_lily", Vector3(0.75, 0.0, 0.0)],
+	7: ["sym_cattail", Vector3.ZERO], 8: ["sym_acorn", Vector3.ZERO], 9: ["sym_snail", Vector3(0.0, -1.2, 0.0)]}
+
 ## The nine marsh symbols of the sudoku rock, each about 2 across, facing +Z, in its picker's order; then a tadpole (10)
 ## and a toad (11), who with the frog stand for its levels.
 static func symbol(which: int) -> Node3D:
 	const L := 0.07
 	var root := Node3D.new()
+	var file := NewModels.path(SYMBOL_MODELS.get(which, ["", 0.0])[0])
+	if file != "":
+		var mesh := whole(model(file, 1.0))
+		var box := mesh.get_aabb()
+		var turn := Basis.from_euler(SYMBOL_MODELS[which][1])
+		var seen := Transform3D(turn) * box
+		var k := 1.9 / maxf(seen.size.x, seen.size.y)
+		var mat := (mesh.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
+		mat.next_pass = ink(L * 0.6 / k)
+		mesh.surface_set_material(0, mat)
+		var stood := MeshInstance3D.new()
+		stood.mesh = mesh
+		stood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stood.basis = turn.scaled(Vector3.ONE * k)
+		stood.position = -(seen.get_center() * k)
+		root.add_child(stood)
+		return root
 	var cream := paint(Color(1.0, 0.95, 0.84), L)
 	var green := paint(Color(0.45, 0.74, 0.3), L)
 	match which:

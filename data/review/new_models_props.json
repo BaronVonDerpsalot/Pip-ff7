@@ -1,0 +1,81 @@
+{
+	"title": "New models 2: the story props",
+	"look": [
+		"Follow the gold marks round seven things that used to be plain blocks: the Listening Horn, Toad's Gate, the festival stove, the Treaty Stone, the Nutkeep, the band's reed and the big drum.",
+		"Is each one clearly what the story says it is, and the right size next to Pip?",
+		"Debug menu, New models, switches any of them back."
+	],
+	"pr": 538,
+	"card": "THE-293",
+	"added": "2026-12-23",
+	"order": 13,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-66,
+			92
+		],
+		"see": [
+			{
+				"at": [
+					-71.08,
+					85.35
+				],
+				"say": "See the Listening Horn.",
+				"h": 5.5
+			},
+			{
+				"at": [
+					-55.36,
+					-223.8
+				],
+				"say": "See the festival stove.",
+				"h": 5
+			},
+			{
+				"at": [
+					-22.15,
+					-278.97
+				],
+				"say": "See the Nutkeep.",
+				"h": 9.5
+			},
+			{
+				"at": [
+					93.82,
+					-185.93
+				],
+				"say": "See the Treaty Stone.",
+				"h": 5
+			},
+			{
+				"at": [
+					249.6,
+					-5.5
+				],
+				"say": "See the festival drum.",
+				"h": 3
+			},
+			{
+				"at": [
+					393.4,
+					-19.19
+				],
+				"say": "See the band's reed.",
+				"h": 3.5
+			},
+			{
+				"at": [
+					233.2,
+					282.5
+				],
+				"say": "See Toad's Gate.",
+				"h": 4
+			}
+		]
+	}
+}
