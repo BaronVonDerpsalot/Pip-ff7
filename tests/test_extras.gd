@@ -27,6 +27,8 @@ func _wipe() -> void:
 	if DirAccess.dir_exists_absolute(dir):
 		for f in DirAccess.get_files_at(FOLDER):
 			DirAccess.remove_absolute(dir + f)
+		for f in DirAccess.get_files_at(FOLDER + PhotoAlbum.THUMBS):
+			DirAccess.remove_absolute(dir + PhotoAlbum.THUMBS + f)
 
 
 func test_album_keeps_photos_and_captions() -> void:
@@ -41,6 +43,125 @@ func test_album_keeps_photos_and_captions() -> void:
 	check(PhotoAlbum.photos().size() == 2, "the album has %d photos, not 2" % PhotoAlbum.photos().size())
 	_wipe()
 	PhotoAlbum.folder = was
+
+
+## Thirteen photos fill a page and start another. The one thrown away goes, small copy and all, only once he says yes.
+func test_album_pages_and_throwing_away() -> void:
+	var was := PhotoAlbum.folder
+	PhotoAlbum.folder = FOLDER
+	_wipe()
+	var image := Image.create_empty(32, 18, false, Image.FORMAT_RGB8)
+	for i in 13:
+		PhotoAlbum.add(image, "photo %d" % (i + 1), "The pond")
+	DirAccess.remove_absolute(FOLDER + PhotoAlbum.THUMBS + "photo_0013.jpg")  # as one from before there were small copies
+	var album := AlbumPanel.open(get_tree())
+	await frames(16)
+	check(album._to_load.is_empty() and album._thumbs.size() == 12, "%d small prints on the first page" % album._thumbs.size())
+	check(FileAccess.file_exists(FOLDER + PhotoAlbum.THUMBS + "photo_0013.jpg"), "an old photo gets no small copy")
+	album.move(Vector2i.DOWN)
+	album.move(Vector2i.DOWN)
+	album.move(Vector2i.DOWN)
+	check(album._at == 12 and album._page == 1, "down from the last row doesn't reach the next page (at %d)" % album._at)
+	album.move(Vector2i.RIGHT)
+	check(album._at == 12, "it went past the last photo")
+	album.pick()
+	check(album.view == AlbumPanel.View.BIG and album._caption.text == "photo 1", "the last one isn't the oldest")
+	album.ask()
+	album.back()
+	check(album.view == AlbumPanel.View.BIG and PhotoAlbum.photos().size() == 13, "keeping it didn't keep it")
+	album.ask()
+	album.pick()
+	check(PhotoAlbum.photos().size() == 12 and not FileAccess.file_exists(FOLDER + "photo_0001.png")
+			and not FileAccess.file_exists(FOLDER + PhotoAlbum.THUMBS + "photo_0001.jpg"), "the photo is still there")
+	check(PhotoAlbum.photos()[0]["caption"] == "photo 2", "the wrong photo went")
+	check(PhotoAlbum.add(image, "new", "The pond")["id"] == "photo_0014", "a new photo took an old one's number")
+	for i in 12:
+		album.ask()
+		album.pick()
+	check(album.view == AlbumPanel.View.PAGE and album._photos.is_empty(), "an emptied album doesn't say so")
+	album.back()
+	await frames(2)
+	check(not is_instance_valid(album), "back on the pages didn't close the album")
+	_wipe()
+	PhotoAlbum.folder = was
+
+
+## Every section the code can ask for is there, and no caption is in twice.
+func test_captions() -> void:
+	var cfg := ConfigFile.new()
+	check(cfg.load(PhotoAlbum.CAPTIONS) == OK, "the captions don't load")
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts/wickwater.json"))
+	for d: Dictionary in layout["districts"]:
+		check(cfg.has_section("district." + String(d["short"])), "no captions for %s" % d["name"])
+	for pose: StringName in PhotoPose.POSES:
+		check(cfg.has_section("pose." + pose), "no captions for his %s pose" % pose)
+		check(PipFace.MOODS.has(PhotoPose.POSES[pose]["face"]), "%s wants a face he hasn't got" % pose)
+	var seen := {}
+	for section in cfg.get_sections():
+		for line: String in cfg.get_value(section, "lines", []):
+			check(not seen.has(line), "twice: %s" % line)
+			seen[line] = true
+
+
+## He turns to the camera while the game is paused, goes round his poses, and is put back as he was.
+func test_pip_poses_and_is_put_back() -> void:
+	var pip := (load("res://assets/pip/live3d/pip_live.glb") as PackedScene).instantiate() as Node3D
+	add_child(pip)
+	pip.rotation.y = 0.5
+	var face := PipFace.wake(pip)
+	var anim := pip.get_node("AnimationPlayer") as AnimationPlayer
+	anim.play("pip_trot")
+	anim.speed_scale = 0.7
+	await frames(2)
+	get_tree().paused = true
+	var pose := PhotoPose.on(pip)
+	check(pose != null and pose.pose != PhotoPose.AS_HE_WAS, "he doesn't pose")
+	var camera := Vector3(-6.0, 1.0, -2.0)
+	pose._strike(&"proud")
+	for i in 60:
+		pose.tick(camera, 0.05)
+	check(absf(angle_difference(pip.rotation.y, atan2(camera.x, camera.z))) < 0.05, "he isn't facing the camera")
+	check(anim.current_animation == "pip_idle" and face.mood == &"cheeky", "he isn't standing and pleased with himself")
+	var met := {}
+	for i in PhotoPose.POSES.size() + 1:
+		pose.next()
+		pose.tick(camera, 0.05)
+		met[pose.pose] = true
+		if pose.pose == PhotoPose.AS_HE_WAS:
+			check(is_equal_approx(pip.rotation.y, 0.5) and anim.current_animation == "pip_trot", "'as he was' isn't")
+	check(met.size() == PhotoPose.POSES.size() + 1, "the button misses some poses: %s" % [met.keys()])
+	pose.done()
+	get_tree().paused = false
+	await frames(2)
+	check(is_equal_approx(pip.rotation.y, 0.5) and anim.current_animation == "pip_trot" and is_equal_approx(anim.speed_scale, 0.7)
+			and face.mood == &"neutral" and face.fidgets and pip.process_mode == Node.PROCESS_MODE_INHERIT, "he wasn't put back")
+	pip.queue_free()
+
+
+## In the 3D marsh the scene is still the painted screen, so photo mode has to find the 3D Pip and land beside it.
+func test_photo_mode_in_the_3d_marsh() -> void:
+	var before := ViewPrefs.marsh_3d()
+	ViewPrefs.set_marsh_3d(true, false)
+	var old := get_tree().current_scene
+	var screen := (load("res://scenes/screens/m1_arrival_morning_01.tscn") as PackedScene).instantiate() as Screen
+	get_tree().root.add_child(screen)
+	get_tree().current_scene = screen
+	await frames(4)
+	for box in get_tree().get_nodes_in_group(&"dialogue_box"):
+		box.free()
+	var mode := PhotoMode.open(get_tree())
+	await frames(3)
+	check(mode._cam != null and mode._pose != null, "the camera doesn't move, or Pip doesn't pose")
+	check(mode._ground(mode._target.x, mode._target.z) > -100.0, "it doesn't know where the ground is")
+	check(mode._tags().has("marsh"), "it doesn't know it's the marsh")
+	mode.close()
+	await frames(3)
+	check(not get_tree().paused and get_viewport().get_camera_3d() == (screen.get_node("MarshView3D") as MarshView3D).camera,
+			"the marsh didn't get its camera back")
+	get_tree().current_scene = old
+	screen.queue_free()
+	ViewPrefs.set_marsh_3d(before, false)
+	await frames(2)
 
 
 func test_watcher_counts_and_the_save_keeps_it() -> void:

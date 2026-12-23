@@ -1,23 +1,18 @@
 {
-	"title": "Photo mode, album and stats",
+	"title": "Photo mode: Pip poses, and the new album",
 	"look": [
-		"Press Start or Tab and pick Camera, then Y for free roam. Try to push the camera through the floor or a house.",
-		"Does the free roam reach far enough?"
+		"Open the menu and pick Camera. Pip turns to you and poses: X (or Shift) for the next one. Do the six suit him?",
+		"Right stick tilts the camera, Y lets it roam. Take a few in different districts: do the captions sound like him?",
+		"Menu, Album: small prints, A for a big one, Y to throw one away. Is it easy on the pad?"
 	],
-	"pr": 433,
+	"pr": 596,
 	"card": "THE-270",
-	"added": "2026-12-22",
-	"rev": 2,
-	"order": 95,
+	"added": "2026-12-23",
+	"order": 12,
 	"jump": {
 		"chapter": "wk_arrive",
-		"flags": {
-			"lm_welcomed": true,
-			"firefly_joined": true
-		},
-		"at": [
-			0,
-			6
-		]
+		"flags": {"lm_welcomed": true, "firefly_joined": true},
+		"at": [3, 9],
+		"see": [{"at": "A", "say": "Open the menu and pick Camera."}]
 	}
 }

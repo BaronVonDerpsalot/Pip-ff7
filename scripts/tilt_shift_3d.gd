@@ -66,3 +66,9 @@ func _process(delta: float) -> void:
 			want = clampf(cam.unproject_position(at).y / view.get_visible_rect().size.y, 0.2, 0.8)
 	_focus = lerpf(_focus, want, minf(1.0, delta * 6.0))
 	_mat.set_shader_parameter("focus_y", _focus)
+
+
+## Puts the sharp band at `y`, 0 the top of the picture and 1 the bottom, at once: for photo mode, where this node is paused.
+func focus_on(y: float) -> void:
+	_focus = clampf(y, 0.1, 0.9)
+	_mat.set_shader_parameter("focus_y", _focus)
