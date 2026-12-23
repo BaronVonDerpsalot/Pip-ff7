@@ -1,18 +1,20 @@
 class_name WorldMapView
 extends Control
 ## Draws a WorldMapData (THE-233): inked paper, districts tinted, roads and squares, gate signposts, doors and games,
-## quest markers and Pip. One class for the round corner minimap (follows Pip, north up) and the full map (whole region or
+## quest markers and Pip, on paper nailed to wood (Rustic, LPR-20). One class for the round corner minimap (follows Pip, north up) and the full map (whole region or
 ## one district). World x runs east and z south, so a world point maps straight to the screen with y down.
 
 const PAPER := Color("e8d9b4")
-const PAPER_DARK := Color("cdb98c")
 const INK := Color("4a3520")
 const GOLD := Color("f2b31c")
 ## The minimap is a scrap torn from a bigger map (THE-285): this shader draws its sheet, cuts the ink to the tear and ages it.
 const PAPER_SHADER := preload("res://scripts/minimap_paper.gdshader")
 ## How far in from the minimap's edge the map's ink is sure to be, past the deepest tear.
 const TORN := 24.0
-const NAME_FONT := preload("res://assets/fonts/almendra/Almendra-Regular.ttf")
+const NAME_FONT := Rustic.FONT
+## How far the minimap's barrel lid shows round the paper, and how far its name board hangs below the map.
+const RIM := 24.0
+const PLATE_DROP := 56.0
 const TINTS := {
 	"LM": Color("e0a93c"), "OC": Color("4fa59a"), "RR": Color("7cae4e"),
 	"BG": Color("e0814a"), "CH": Color("8f6fc4"), "SB": Color("d8869e"),
@@ -37,16 +39,24 @@ var lakes: Array = []
 var _papers: Array[ShaderMaterial] = []
 var _trees: Array[Dictionary] = []
 var _trim: Control
+var _plate: ColorRect
 
 
 func _init() -> void:
-	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _ready() -> void:
+	clip_contents = full
+	_plant()
 	if full:
 		return
+	var lid := Rustic.surface(Rustic.LID, size + Vector2.ONE * RIM * 2.0, 7.0, 4.0)
+	lid.position = -Vector2.ONE * RIM
+	lid.show_behind_parent = true
+	add_child(lid)
+	_plate = Rustic.surface(Rustic.PLATE, Vector2(200, 48), 1.0, 9.0)
+	_plate.visible = false
 	material = _paper(1)
 	var sheet := ColorRect.new()
 	sheet.material = _paper(0)
@@ -59,10 +69,11 @@ func _ready() -> void:
 		c.set_anchors_preset(Control.PRESET_FULL_RECT)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
+	add_child(_plate)
+	move_child(trim, -1)
 	_trim = trim
 	resized.connect(_fit_paper)
 	_fit_paper()
-	_plant()
 
 
 func _paper(part: int) -> ShaderMaterial:
@@ -85,13 +96,14 @@ func _plant() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 285
-	var land := data.bounds.grow(60.0)
+	var land := data.bounds.grow(420.0 if full else 60.0)
+	var gap := 30.0 if full else 17.0   # the whole region at once needs fewer
 	var y := land.position.y
 	while y < land.end.y:
 		var x := land.position.x
 		while x < land.end.x:
-			var p := Vector2(x + rng.randf_range(-6.0, 6.0), y + rng.randf_range(-6.0, 6.0))
-			var room := rng.randf() < 0.62
+			var p := Vector2(x + rng.randf_range(-0.35, 0.35) * gap, y + rng.randf_range(-0.35, 0.35) * gap)
+			var room := rng.randf() < (0.45 if full else 0.62)
 			for sq: Dictionary in data.squares:
 				room = room and p.distance_to(sq["c"]) > float(sq["r"]) + 9.0
 			for st: Dictionary in data.streets:
@@ -100,8 +112,8 @@ func _plant() -> void:
 				room = room and p.distance_to(lk["c"]) > float(lk["r"]) + 6.0
 			if room:
 				_trees.append({"at": p, "s": rng.randf_range(0.8, 1.25)})
-			x += 17.0
-		y += 17.0
+			x += gap
+		y += gap
 
 
 func _draw_country() -> void:
@@ -114,10 +126,10 @@ func _draw_country() -> void:
 		draw_arc(c, r, 0.0, TAU, 64, INK, 2.0, true)
 		for k in range(1, 4):   # rings of water inside the shore, as old maps have
 			draw_arc(c, r - 5.0 * k, 0.0, TAU, 64, Color(INK, 0.30 - 0.07 * k), 1.0, true)
-	var step := clampf(px_per_m / 2.6, 0.6, 1.0)
+	var step := clampf(px_per_m / 2.6, 0.75 if full else 0.6, 1.0)
 	for t: Dictionary in _trees:
 		var p := to_screen(t["at"])
-		if not _inside(p, -10.0):
+		if not _inside(p, 20.0 if full else -10.0):
 			continue
 		var s := 6.0 * float(t["s"]) * step
 		draw_line(p, p + Vector2(0, s * 0.8), Color(INK, 0.5), 1.4)
@@ -125,44 +137,51 @@ func _draw_country() -> void:
 		draw_arc(p + Vector2(0, -s * 0.35), s * 0.8, 0.0, TAU, 12, Color(INK, 0.5), 1.2, true)
 
 
-## What lies on the scrap, not printed on it: the district's name on a torn slip, and a compass rose.
+## What is on the wood and not printed on the map: the nails, the district's name on a board hung under the lid, a sprig and
+## a compass rose.
 func _draw_trim(on: Control) -> void:
+	var reach := size.x * 0.5 - 24.0
+	for turn: float in [-2.5, -0.62, 2.45, 0.75]:
+		Rustic.nail(on, size * 0.5 + Vector2.RIGHT.rotated(turn) * reach, 5.0)
 	var here := data.district_at(pip) if data != null else ""
+	_plate.visible = here != ""
 	if here != "":
 		var text := String(data.district(here).get("name", ""))
-		var fs := 25
+		var fs := 27
 		var w := NAME_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var mid := Vector2(size.x * 0.5, size.y - 33.0)
-		var half := Vector2(w * 0.5 + 20.0, 18.0)
-		var slip := PackedVector2Array()
-		var n := 16
-		for i in n + 1:   # along the top, then back along the bottom, both a little ragged
-			var t := float(i) / n
-			slip.append(mid + Vector2(lerpf(-half.x, half.x, t), -half.y + 2.4 * sin(i * 2.1) * sin(i * 0.9) + 3.0 * (2.0 * t - 1.0) ** 2))
-		slip.append(mid + Vector2(half.x - 9.0, 1.0))
-		for i in n + 1:
-			var t := 1.0 - float(i) / n
-			slip.append(mid + Vector2(lerpf(-half.x, half.x, t), half.y + 2.2 * sin(i * 1.7 + 1.0) * sin(i * 1.1) + 3.0 * (2.0 * t - 1.0) ** 2))
-		slip.append(mid + Vector2(-half.x + 9.0, 1.0))
-		var shade := PackedVector2Array()
-		for q in slip:
-			shade.append(q + Vector2(2, 3))
-		on.draw_colored_polygon(shade, Color(0.1, 0.06, 0.03, 0.4))
-		on.draw_colored_polygon(slip, Color("f6ebcc"))
-		on.draw_polyline(_closed(slip), Color(INK, 0.75), 1.5, true)
-		on.draw_string(NAME_FONT, mid + Vector2(-w * 0.5, fs * 0.32), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
-	# compass: north is always up
-	var c := Vector2(size.x - 44.0, 46.0)
-	on.draw_circle(c + Vector2(1.5, 2.5), 21.0, Color(0.1, 0.06, 0.03, 0.35))
-	on.draw_circle(c, 21.0, Color("f6ebcc"))
-	on.draw_arc(c, 21.0, 0.0, TAU, 40, INK, 1.8, true)
-	on.draw_arc(c, 17.5, 0.0, TAU, 40, Color(INK, 0.4), 1.0, true)
+		var board := Vector2(w + 62.0, 50.0)
+		if _plate.size != board:
+			Rustic.fit(_plate, board)
+		_plate.position = Vector2((size.x - board.x) * 0.5, size.y + PLATE_DROP - board.y + 4.0)
+		var hook := board.x * 0.5 - 24.0
+		for side: float in [-1.0, 1.0]:   # the cords it hangs by
+			var foot := Vector2(size.x * 0.5 + side * hook, _plate.position.y + 14.0)
+			var x := foot.x - size.x * 0.5
+			Rustic.cord(on, Vector2(foot.x, size.y * 0.5 + sqrt(maxf(0.0, (reach + 38.0) ** 2 - x * x))), foot, 4.0)
+			Rustic.nail(on, foot, 4.5)
+		_burnt(on, Vector2(size.x * 0.5 - w * 0.5, _plate.position.y + board.y * 0.5 + fs * 0.32), text, fs)
+	Rustic.sprig(on, Vector2(20.0, size.y * 0.5 + size.y * 0.36), -0.9, 1.15)
+	_compass(on, Vector2(size.x - 34.0, 34.0), 1.0)
+
+
+## A compass rose, `s` times the minimap's. North is always up.
+static func _compass(on: CanvasItem, c: Vector2, s: float) -> void:
+	on.draw_circle(c + Vector2(1.5, 2.5) * s, 21.0 * s, Color(0.1, 0.06, 0.03, 0.35))
+	on.draw_circle(c, 21.0 * s, Color("f6ebcc"))
+	on.draw_arc(c, 21.0 * s, 0.0, TAU, 40, INK, 1.8 * s, true)
+	on.draw_arc(c, 17.5 * s, 0.0, TAU, 40, Color(INK, 0.4), 1.0 * s, true)
 	for k in 8:
 		var d := Vector2.UP.rotated(TAU * k / 8.0)
-		var long := 15.5 if k % 2 == 0 else 8.5
-		var side := d.orthogonal() * 3.4
-		on.draw_colored_polygon(PackedVector2Array([c, c + d * 4.0 + side, c + d * long]), Color("b8322a") if k == 0 else INK)
-		on.draw_colored_polygon(PackedVector2Array([c, c + d * long, c + d * 4.0 - side]), Color("e8806a") if k == 0 else Color("cdb98c"))
+		var long := (15.5 if k % 2 == 0 else 8.5) * s
+		var side := d.orthogonal() * 3.4 * s
+		on.draw_colored_polygon(PackedVector2Array([c, c + d * 4.0 * s + side, c + d * long]), Color("b8322a") if k == 0 else INK)
+		on.draw_colored_polygon(PackedVector2Array([c, c + d * long, c + d * 4.0 * s - side]), Color("e8806a") if k == 0 else Color("cdb98c"))
+
+
+## Pale letters cut into the wood.
+static func _burnt(on: CanvasItem, at: Vector2, text: String, fs: int) -> void:
+	on.draw_string_outline(NAME_FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Rustic.INK)
+	on.draw_string(NAME_FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Rustic.CREAM)
 
 
 func _process(delta: float) -> void:
@@ -201,13 +220,9 @@ func _draw() -> void:
 	if data == null or data.is_empty():
 		return
 	var font := get_theme_default_font()
-	if full:
-		draw_rect(Rect2(Vector2.ZERO, size), PAPER)
-		_paper_grain()
-	else:
-		_draw_country()
-		if _trim != null:
-			_trim.queue_redraw()
+	_draw_country()
+	if _trim != null:
+		_trim.queue_redraw()
 	var road_w := clampf(10.0 * px_per_m * 0.7, 3.0, 16.0)
 	# Roads, then squares: the unseen ones first, as faint ink.
 	for pass_seen in [false, true]:
@@ -252,7 +267,7 @@ func _draw() -> void:
 			var north: bool = rect.get_center().y < data.bounds.get_center().y
 			var at := to_screen(Vector2(rect.get_center().x, rect.position.y if north else rect.end.y)) + Vector2(0, -22.0 if north else 22.0)
 			var text := String(d["name"]) if seen else "?"
-			_text_centred(font, text, at, 30 if seen else 26, INK if seen else Color(INK, 0.4))
+			_text_centred(NAME_FONT, text, at, 38 if seen else 32, INK if seen else Color(INK, 0.4))
 		if px_per_m >= 1.5:
 			for sq: Dictionary in data.squares:
 				if _seen(String(sq["district"])):
@@ -269,8 +284,7 @@ func _draw() -> void:
 		_quest_icon(font, to_screen(m["pos"]), String(m["kind"]))
 	_pip_icon(to_screen(pip))
 	if full:
-		draw_rect(Rect2(Vector2.ZERO, size), PAPER_DARK, false, 6.0)
-		draw_rect(Rect2(Vector2.ZERO, size), INK, false, 2.0)
+		_compass(self, Vector2(size.x - 92.0, 96.0), 2.4)
 		_legend(font)
 
 
@@ -323,13 +337,6 @@ func _near(a: Vector2, b: Vector2) -> bool:
 
 func _tint(short: String, seen: bool) -> Color:
 	return TINTS.get(short, Color("a0a0a0")) if seen else Color(INK, 0.1)
-
-
-func _paper_grain() -> void:
-	# a few soft bands, the same each frame, so the paper isn't a flat fill
-	for i in 6:
-		var y := size.y * (float(i) + 0.5) / 6.0
-		draw_line(Vector2(0, y), Vector2(size.x, y), Color(PAPER_DARK, 0.18), size.y / 8.0)
 
 
 func _text_centred(font: Font, text: String, at: Vector2, font_size: int, col: Color) -> void:
@@ -403,8 +410,8 @@ func _closed(pts: PackedVector2Array) -> PackedVector2Array:
 
 
 func _legend(font: Font) -> void:
-	var x := 22.0
-	var y := size.y - 24.0
+	var x := 62.0
+	var y := size.y - 34.0
 	var items := [["gate", "Gate sign"], ["door", "Door"], ["game", "Game"], ["give", "New quest"], ["step", "Go here"], ["item", "Find it"]]
 	for it: Array in items:
 		var p := Vector2(x, y)
@@ -416,5 +423,5 @@ func _legend(font: Font) -> void:
 			_:
 				_quest_icon(font, p, String(it[0]))
 		var w := font.get_string_size(String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		draw_string(font, p + Vector2(18, 7), String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
-		x += 40.0 + w
+		draw_string(font, p + Vector2(21, 7), String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
+		x += 58.0 + w
