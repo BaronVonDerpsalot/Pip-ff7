@@ -1,0 +1,28 @@
+{
+	"title": "The music takes a breath",
+	"look": [
+		"Potter about for a few minutes. A tune plays out, then the town is left to itself for about half a minute.",
+		"Is that a nice pause, or does it feel broken?"
+	],
+	"pr": 602,
+	"card": "THE-312",
+	"added": "2026-12-23",
+	"order": 61,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			8
+		],
+		"see": [
+			{
+				"at": "A",
+				"say": "Potter about here until the music stops, then listen."
+			}
+		]
+	}
+}

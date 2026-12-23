@@ -1,0 +1,28 @@
+{
+	"title": "Footsteps change with the ground",
+	"look": [
+		"Walk on the paving, then a dirt lane, the grass, a boardwalk, and wade into shallow water.",
+		"Can you hear the difference, and is any of them annoying?"
+	],
+	"pr": 602,
+	"card": "THE-312",
+	"added": "2026-12-23",
+	"order": 16,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			262,
+			206
+		],
+		"see": [
+			{
+				"at": "RR.c1",
+				"say": "Walk the lane, the grass and the water's edge here."
+			}
+		]
+	}
+}

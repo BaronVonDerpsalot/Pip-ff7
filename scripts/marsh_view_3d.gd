@@ -116,7 +116,7 @@ func _ready() -> void:
 	Sfx.loop(self, "marsh_frogs", -8.0)
 	_was = screen.pip.position
 	_place_bin()
-	SmallWildlife.in_marsh(self)
+	PlaceSounds.in_prologue(self, SmallWildlife.in_marsh(self))
 	_grass = GrassStir.in_marsh(self)
 	_settle.call_deferred()
 

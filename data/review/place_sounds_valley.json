@@ -1,0 +1,21 @@
+{
+	"title": "The valley before Wickwater has birds",
+	"look": [
+		"Walk down the valley and listen under the music.",
+		"Birds, wind, and your own feet on the path and the grass: does it feel alive?"
+	],
+	"pr": 602,
+	"card": "THE-312",
+	"added": "2026-12-23",
+	"order": 22,
+	"jump": {
+		"scene": "res://scenes/prologue_overworld.tscn",
+		"flags": {
+			"prologue": true
+		},
+		"at": [
+			0,
+			54
+		]
+	}
+}
