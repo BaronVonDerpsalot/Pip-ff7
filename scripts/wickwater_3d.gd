@@ -41,6 +41,8 @@ func _run_flags(args: PackedStringArray) -> void:
 		_spine_probe.call_deferred()
 	elif args.has("--lake-game"):
 		_lake_game_probe.call_deferred()
+	elif args.has("--hosts"):
+		_hosts_probe.call_deferred()
 	elif args.has("--stage-games"):
 		_stage_games_probe.call_deferred()
 	elif args.has("--guide"):
@@ -1049,6 +1051,58 @@ func _lake_game_probe() -> void:
 	get_tree().quit(0 if _fails.is_empty() else 1)
 
 
+## `-- --hosts [--game=mushroom_snake] [--shot=<dir>]`: each minigame's host says what the game is, with a picture of it, and
+## says the shorter thing the second time. No game is started: `--stage-games` and `--lake-game` do that.
+func _hosts_probe() -> void:
+	var only := _arg_value("--game=")
+	GameState.set_flag(FireflyFollower.FLAG)  # the lullaby is hers
+	_skip_story_triggers()
+	RenderingServer.render_loop_enabled = false  # only the pictures are drawn
+	for spot: Dictionary in MinigameSpots.spots():
+		if only == "" or spot["minigame"] == only:
+			await _host_probe(spot)
+	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
+	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+func _host_probe(spot: Dictionary) -> void:
+	var id: String = spot["minigame"]
+	var host := Vector2(spot["lantern_market"][0], spot["lantern_market"][1])
+	_pip.position = Vector3(host.x, 0, host.y + 2.0)
+	_update_stream(true)
+	var sp := {}
+	var t0 := Time.get_ticks_msec()
+	while sp.is_empty() and Time.get_ticks_msec() - t0 < 240000:
+		await get_tree().process_frame
+		for near: Dictionary in _active_spots:
+			if near["spot"]["id"] == spot["id"]:
+				sp = near
+	_check(not sp.is_empty(), "%s: the host is there" % id)
+	if sp.is_empty():
+		return
+	for k in 16:
+		var q := host + Vector2.from_angle(TAU * k / 16.0) * 1.9
+		if _free(q):
+			_pip.position = Vector3(q.x, _ground_y(q.x, q.y), q.y)
+			break
+	for go: String in ["talk", "again"]:
+		if not spot.has(go):
+			_check(false, "%s: has a `%s`" % [id, go])
+			return
+		_host_talks(sp)
+		await get_tree().process_frame
+		var box := get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+		var said := DialogueBox.load_conversation(String(spot[go]).get_slice(" ", 0), String(spot[go]).get_slice(" ", 1))
+		_check(_story.busy and box != null and box.text_at(0) == said[0]["text"], "%s: `%s` plays" % [id, go])
+		if go == "talk":
+			await get_tree().create_timer(3.5).timeout  # the camera comes down
+			await _still(id)
+		while _story.busy and Time.get_ticks_msec() - t0 < 300000:
+			await _press_talk()
+		_check(not _story.busy and cam_scene.is_empty(), "%s: and ends, and the camera is Pip's again" % id)
+		await get_tree().create_timer(0.3).timeout
+
+
 ## `-- --stage-games [--game=dance_off] [--shot=<dir>]`: the minigames with a `stage` in spots.json, each started from its
 ## host with Talk, played by its autopilot for a while, and left.
 func _stage_games_probe() -> void:
@@ -1080,6 +1134,7 @@ func _stage_game(spot: Dictionary) -> void:
 		await get_tree().process_frame
 	await _still(id + "_0_host")
 	await _tap("talk")
+	await _hear_out()
 	_check(place_game != null and MinigameLink.active(), "%s: Talk starts it where it stands" % id)
 	if place_game == null:
 		return
@@ -1133,13 +1188,18 @@ func _hear_out() -> void:
 	for i in 90:  # through what he has to say
 		if place_game != null:
 			break
-		for down: bool in [true, false]:  # a box reads events, which _tap doesn't send
-			var press := InputEventAction.new()
-			press.action = &"talk"
-			press.pressed = down
-			Input.parse_input_event(press)
-			await get_tree().process_frame
+		await _press_talk()
 		await get_tree().create_timer(0.1).timeout
+
+
+## A box reads events, which _tap doesn't send.
+func _press_talk() -> void:
+	for down: bool in [true, false]:
+		var press := InputEventAction.new()
+		press.action = &"talk"
+		press.pressed = down
+		Input.parse_input_event(press)
+		await get_tree().process_frame
 
 
 func _lake_shot(shot_name: String) -> void:

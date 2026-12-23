@@ -117,6 +117,11 @@ var _active_blockers: Array = []
 var _active_npcs: Array = []
 var _active_markers: Array = []
 var _active_spots: Array = []
+## How far round from Pip's back the camera goes while a minigame's host talks to him.
+const HOST_CAM_TURN := PI * 0.6
+const HOST_CAM_BACK := 6.0
+const HOST_CAM_UP := 0.75
+var _host_mid := Vector3.INF   # between Pip and the host who is talking to him
 var _spot_label: Label
 var _starting := false
 var place_game: MinigamePlace   # the game being played in the world, if any
@@ -654,8 +659,11 @@ func _cover_mat(kit: BaseMaterial3D) -> ShaderMaterial:
 ## Tells the plants where Pip is, so the ones in front of him thin out.
 func _part_cover() -> void:
 	var at := _pip.global_position + Vector3(0, 0.8, 0)
+	if _host_mid != Vector3.INF:  # a minigame's host is talking: both of them are clear
+		at = _host_mid
 	for m in _cover_mats:
 		m.set_shader_parameter(&"pip_at", at)
+		m.set_shader_parameter(&"window_m", 1.0 if _host_mid == Vector3.INF else 1.8)
 
 
 var _tuft_pending: Array[Vector2] = []   # terrain tiles that haven't got their tufts yet
@@ -2749,8 +2757,9 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	var tex: Texture2D = null
 	if sp.get("skin", "") != "":
 		tex = load(C + "%s/skins/%s" % [kind, sp["skin"]]) as Texture2D
+	var body: Node3D = null
 	if not FireflyCompanion.hosts(sp):  # Firefly's own game: she flies over there herself
-		_creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
+		body = _creature(C + "%s/%s_live.glb" % [kind, kind], pos, 180.0, h, tex, Color.WHITE, 0.024)
 	_blockers.append({"c": Vector2(pos.x, pos.z), "r": 0.8})
 	var ring := _cyl(2.2, 0.04, _mat(0, Color("c9814a"), Color.WHITE, 1.0, 0.15), pos + Vector3(0, 0.08, 0), null, false, 28)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -2767,7 +2776,7 @@ func _minigame_spot(sp: Dictionary, key := "lantern_market") -> void:
 	l.visibility_range_end = 40.0
 	ViewPrefs.tag_label(l)
 	add_child(l)
-	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "spot": sp, "label": l, "ring": ring, "base_y": l.position.y})
+	_chunk_spot_list.append({"pos": pos, "game": sp.get("minigame", ""), "title": game.get("title", ""), "spot": sp, "label": l, "ring": ring, "base_y": l.position.y, "body": body})
 	_dressing_count += 3
 
 
@@ -4289,7 +4298,7 @@ func _talk_keys() -> String:
 
 func _try_start_minigame(sp: Dictionary) -> void:
 	_starting = true
-	await _host_talks(sp["spot"])
+	await _host_talks(sp)
 	if String((sp["spot"] as Dictionary).get("host", "")) == "place":
 		_play_in_place(sp["spot"])
 		return
@@ -4299,14 +4308,59 @@ func _try_start_minigame(sp: Dictionary) -> void:
 
 
 ## A host with a `talk` in spots.json ("conversation res://lines/file.txt") says what the game is before it starts, and
-## its shorter `again` every time after that.
-func _host_talks(spot: Dictionary) -> void:
+## its shorter `again` every time after that. They turn to each other, and the camera comes down beside them.
+func _host_talks(sp: Dictionary) -> void:
+	var spot: Dictionary = sp["spot"]
 	var flag := "host_talked_" + String(spot.get("id", ""))
 	var spec := String(spot.get("again" if GameState.get_flag(flag) else "talk", ""))
 	if _story == null or spec == "":
 		return
+	var at: Vector3 = sp["pos"]
+	var way := Vector2(at.x - _pip.position.x, at.z - _pip.position.z)
+	var facing := atan2(way.x, way.y)
+	_pip.rotation.y = facing
+	if is_instance_valid(sp["body"]):
+		var body: Node3D = sp["body"]
+		create_tween().tween_property(body, "rotation:y", body.rotation.y + angle_difference(body.rotation.y, facing + PI), 0.35)
+	var mid := (_pip.position + at) * 0.5
+	_host_mid = Vector3(mid.x, _ground_y(mid.x, mid.z) + HOST_CAM_UP, mid.z)
+	cam_scene = {"at": _host_mid, "yaw": _host_view(Vector2(mid.x, mid.z), facing), "pitch": deg_to_rad(13.0), "dist": HOST_CAM_BACK}
+	_show_spot_labels(false)
 	await _story.say(spec)
+	_show_spot_labels(true)
+	cam_scene = {}
+	_host_mid = Vector3.INF
 	GameState.set_flag(flag)
+
+
+## Which side of Pip and a host the camera goes to, as a yaw: the one with less in the way, else the one it is nearer.
+func _host_view(mid: Vector2, facing: float) -> float:
+	var best := 0.0
+	var least := INF
+	for turn: float in [HOST_CAM_TURN, -HOST_CAM_TURN]:
+		var yaw := facing + turn
+		var cam := mid + Vector2(sin(yaw), cos(yaw)) * HOST_CAM_BACK
+		var cost := absf(angle_difference(_cam_yaw, yaw)) * 0.1
+		for n: Dictionary in _active_npcs:
+			var who := Vector2(n["pos"].x, n["pos"].z)
+			if who.distance_to(Geometry2D.get_closest_point_to_segment(who, mid, cam)) < 1.3:
+				cost += 1.0
+		for m: Dictionary in _active_markers:  # doorways to an inside, and signs, which nobody bumps into
+			var door := Vector2(m["pos"].x, m["pos"].z)
+			if door.distance_to(Geometry2D.get_closest_point_to_segment(door, mid, cam)) < 1.6:
+				cost += 2.0
+		for b: Dictionary in _active_blockers:  # stalls, posts: anything standing there but the host
+			var c: Vector2 = b["c"]
+			if c.distance_to(mid) < 9.0 + float(b.get("r", 0.0)) and c.distance_to(mid) > 1.5 \
+					and c.distance_to(Geometry2D.get_closest_point_to_segment(c, mid, cam)) < float(b.get("r", 0.5)) + 0.7:
+				cost += 2.0
+		for k: float in [0.5, 0.75, 1.0]:
+			if _in_near_house(mid.lerp(cam, k)):
+				cost += 3.0
+		if cost < least:
+			least = cost
+			best = yaw
+	return best
 
 
 ## Plays a spot's game where it stands (MinigamePlace). `_starting` and `_int_busy` hold the prompt, Pip and the talks.

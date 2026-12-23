@@ -14,6 +14,13 @@ Every minigame is started by a creature standing in the world (THE-192, DECISION
 ## In the 3D Lantern Market district
 Each spot in `spots.json` also has `lantern_market: [x, z]` (metres). `scripts/lantern_market_3d.gd` drops the creature on a gold ring under a big bobbing "note title note" label (visible from 40 m), and when Pip is within 3.2 m the HUD says "Press Space or Enter (pad A) to play: <title>". `talk` calls `MinigameLink.start_game` (or, for `"host": "place"`, plays it there: `minigames-3d.md`), which returns to the district with Pip where he stood. Probe: `godot --headless --path . res://scenes/lantern_market_3d.tscn -- --spots` (about 2 min; the `material is null` error from the minigame under headless is the dummy renderer).
 
+## What the host says first (THE-290)
+- `talk` in the spot ("conversation res://lines/file.txt") plays before the first go, `again` before every later one. The words are in `lines/minigame_hosts.txt` (the skimming donkey's and the mushroom badger's are in `lines/lantern_market.txt`). A new game needs both: `tests/test_minigame_spots.gd` fails without them, or if a speaker has no portrait or voice.
+- Say why the game exists, then roughly what to do, in the host's own trouble. No buttons: the card that follows has them, and they change.
+- `district_3d.gd` (`_host_talks`) turns the two to each other and brings the camera down to the side with less in the way.
+- Portraits come from `tools/portraits/faces.tscn` (add the creature to `CAST`). An unnamed animal borrows a voice of its own kind: `ALIASES` in `tools/voice/pack_voices.py` and in `assets/voice/presets.json`.
+- Hear and see them all: `xvfb-run -a godot --path . --resolution 1280x720 --rendering-method gl_compatibility res://scenes/wickwater_3d.tscn -- --hosts --shot=<dir>` (about 2 minutes; without `--shot` and with `--headless` it only checks; `--game=<id>` for one).
+
 ## Gotchas
 - A minigame that changes scene itself must call `MinigameLink.leave()` when `MinigameLink.active()`, as `RhythmStage` does, or it strands the player in the menu. No other game changes scene.
 - Spots stand on screens that exist but may be gated by `release.json`; the editor ignores the gate, so they can all be probed.
