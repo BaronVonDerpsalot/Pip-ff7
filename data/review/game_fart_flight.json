@@ -1,12 +1,13 @@
 {
 	"title": "Minigame: Fart flight",
 	"look": [
-		"Is it fair? Is it funny?",
-		"Play one round, then win, lose or hold Esc / B to leave before you judge it."
+		"The marsh is 3D now: water, trees, stilt houses and clouds sliding by, with solid bulrushes, willow and herons.",
+		"It's a little harder: tighter gaps, a bit faster, and herons from the 6th clump. Too much, or about right?"
 	],
-	"pr": 440,
+	"pr": 521,
 	"card": "THE-272",
 	"added": "2026-12-22",
+	"rev": 2,
 	"order": 250,
 	"jump": {
 		"game": "fart_flight",

@@ -1,12 +1,13 @@
 {
 	"title": "Minigame: Hello snap",
 	"look": [
-		"Is it clear when to answer, and is HELLO!?! funny?",
-		"It isn't placed in the world yet."
+		"Pip talks with his mouth and hands, teases you on \"Hel...\", throws his arms up when he bellows, and fidgets while he waits.",
+		"He stands on a 3D village green now. Is he funny enough? It still isn't placed in the world."
 	],
-	"pr": 451,
+	"pr": 521,
 	"card": "",
 	"added": "2026-12-22",
+	"rev": 2,
 	"order": 270,
 	"jump": {
 		"scene": "res://scenes/snap/hello_snap.tscn",

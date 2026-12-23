@@ -3,12 +3,12 @@ extends Node2D
 ## and hanging willow fronds, with herons gliding in later on. WIN_REEDS clumps win it; after that he can carry on for
 ## an encore, which has no end but a splash. He shrugs off BUMPS knocks (reeds, herons or the water) a go; the one
 ## after that puts him in the marsh.
-## Pip is his live model (PipLive3D), turned side-on, playing his fart action on every flap.
+## Pip is his live model (PipLive3D), turned side-on, playing his fart action on every flap. The marsh, the clouds, the reeds,
+## the willow and the herons are a 3D world behind him (FlightWorld), lined up so what he can hit is what you see.
 ## Started by the beetle on the boardwalk (data/minigames/spots.json), or open the scene and run it (F6).
 ## Controls: fart or talk starts, flaps and plays again; ui_cancel leaves from the cards (held, it leaves at any time:
 ## MinigameLink).
 
-const BACKDROP := preload("res://assets/screens/marsh_wide/marsh_wide_bg.jpg")
 const PASS_SOUND := preload("res://assets/minigames/platformer/kenney/coin.ogg")
 const BUMP_SOUND := preload("res://assets/minigames/platformer/kenney/land.ogg")
 const SKIP_SOUND := preload("res://assets/audio/skim/skip_1.ogg")
@@ -32,17 +32,17 @@ const DONE_FLAG := "fart_flight_done"
 @export var gravity := 2600.0
 @export var lift := 900.0
 ## How fast the marsh scrolls, at the start and at its fastest.
-@export var scroll_speed := 360.0
-@export var max_scroll_speed := 620.0
+@export var scroll_speed := 385.0
+@export var max_scroll_speed := 680.0
 ## Gap between the reeds and the fronds, at the start and at its tightest.
-@export var gap := 400.0
-@export var min_gap := 280.0
+@export var gap := 375.0
+@export var min_gap := 262.0
 ## Pixels between obstacle pairs.
 @export var spacing := 620.0
 ## The furthest one gap can sit above or below the last.
 @export var max_climb := 280.0
 ## Score from which herons start gliding in.
-@export var herons_from := 8
+@export var herons_from := 6
 ## Pad rumble per fart (0 = none).
 @export_range(0.0, 1.0) var rumble := 1.0
 ## Flies itself (for checking the scene without a pad, and for probes): farts whenever he sinks below the next gap.
@@ -79,8 +79,7 @@ var _pairs: Array[Dictionary] = []    # {x, gap_y, gap, passed}
 var _herons: Array[Dictionary] = []   # {pos, speed, flap}
 var _heron_timer := 0.0
 var _fart_time := 10.0
-var _back: TextureRect
-var _back_mat: ShaderMaterial
+var _world: FlightWorld
 var _label: Label
 var _big: Label
 var _hint: Label
@@ -94,19 +93,8 @@ func _ready() -> void:
 	_rng.randomize()
 	_best = int(GameState.get_flag(BEST_FLAG, 0))
 	_pad = not Input.get_connected_joypads().is_empty()
-	_back = TextureRect.new()
-	_back.texture = BACKDROP
-	_back.size = SIZE
-	_back.stretch_mode = TextureRect.STRETCH_SCALE
-	_back_mat = ShaderMaterial.new()
-	_back_mat.shader = _scroll_shader()
-	_back_mat.set_shader_parameter("aspect", float(BACKDROP.get_width()) / BACKDROP.get_height() / (SIZE.x / SIZE.y))
-	_back.material = _back_mat
-	# Behind everything, so the obstacles this node draws show in front of it.
-	var back_layer := CanvasLayer.new()
-	back_layer.layer = -1
-	back_layer.add_child(_back)
-	add_child(back_layer)
+	_world = FlightWorld.new()
+	add_child(_world)
 
 	_live = PipLive3D.new()
 	add_child(_live)
@@ -158,6 +146,8 @@ func _reset() -> void:
 	_encore = false
 	_herons_seen = false
 	_last_gap = SIZE.y / 2.0
+	for thing in _pairs + _herons:
+		(thing["node"] as Node3D).queue_free()
 	_pairs.clear()
 	_herons.clear()
 	_heron_timer = 0.0
@@ -265,8 +255,7 @@ func _process(delta: float) -> void:
 				if _pip.position.y >= WATER_Y - 10.0:
 					_play(SPLASH_SOUND)
 			_pip.rotation = lerp_angle(_pip.rotation, 1.2, 6.0 * delta)
-	_back_mat.set_shader_parameter("scroll", _scroll / SIZE.x)
-	queue_redraw()
+	_world.show_flight(_scroll, _time, _pairs, _herons)
 
 
 func _fall(delta: float) -> void:
@@ -308,7 +297,7 @@ func _spawn(speed: float) -> void:
 		var g := maxf(min_gap, gap - _score * 3.0)
 		var y := clampf(_rng.randf_range(_last_gap - max_climb, _last_gap + max_climb), 180.0 + g / 2.0, WATER_Y - 90.0 - g / 2.0)
 		_last_gap = y
-		_pairs.append({"x": SIZE.x + 160.0, "gap_y": y, "gap": g, "passed": false, "seed": _rng.randf() * 100.0})
+		_pairs.append({"x": SIZE.x + 160.0, "gap_y": y, "gap": g, "passed": false, "node": _world.clump(y - g / 2.0, y + g / 2.0)})
 		_next_pair += spacing
 	if _score >= herons_from and _heron_timer <= 0.0:
 		_send_heron(speed)
@@ -326,7 +315,7 @@ func _send_heron(speed: float) -> void:
 		if way + off < 110.0 or way + off > WATER_Y - 130.0:
 			off = -off
 		var from := SIZE.x + 120.0
-		_herons.append({"pos": Vector2(from, way + off), "speed": speed * (from - PIP_X) / middle, "flap": 0.0})
+		_herons.append({"pos": Vector2(from, way + off), "speed": speed * (from - PIP_X) / middle, "flap": 0.0, "node": _world.heron()})
 		_heron_timer = _rng.randf_range(2.5, 5.0)
 		if not _herons_seen:
 			_herons_seen = true
@@ -343,11 +332,19 @@ func _move(delta: float, speed: float) -> void:
 		if _state == "flying" and not p["passed"] and p["x"] < PIP_X - HALF_WIDTH - REACH:
 			p["passed"] = true
 			_pass()
-	_pairs = _pairs.filter(func(p: Dictionary) -> bool: return p["x"] > -200.0)
+	_pairs = _pairs.filter(func(p: Dictionary) -> bool: return _still_here(p, p["x"]))
 	for h in _herons:
 		h["pos"] = (h["pos"] as Vector2) + Vector2(-h["speed"] * delta, sin(h["flap"]) * 40.0 * delta)
 		h["flap"] += delta * 7.0
-	_herons = _herons.filter(func(h: Dictionary) -> bool: return (h["pos"] as Vector2).x > -200.0)
+	_herons = _herons.filter(func(h: Dictionary) -> bool: return _still_here(h, (h["pos"] as Vector2).x))
+
+
+## Off the left edge, a clump or heron goes, and its model with it.
+func _still_here(thing: Dictionary, x: float) -> bool:
+	if x > -200.0:
+		return true
+	(thing["node"] as Node3D).queue_free()
+	return false
 
 
 func _pass() -> void:
@@ -414,61 +411,6 @@ func _down() -> void:
 	Feel.shake(0.4)
 	Feel.vibrate(0.4, 0.9, 0.35)
 	_refresh()
-
-
-func _draw() -> void:
-	# Water line along the bottom, then each reed clump and frond curtain, then the herons.
-	draw_rect(Rect2(0, WATER_Y, SIZE.x, SIZE.y - WATER_Y), Color(0.22, 0.42, 0.5, 0.85))
-	for i in 24:
-		var x := fmod(i * 97.0 - _scroll * 1.0, SIZE.x + 100.0) - 50.0
-		draw_line(Vector2(x, WATER_Y + 18 + (i % 3) * 18), Vector2(x + 40, WATER_Y + 18 + (i % 3) * 18), Color(0.8, 0.92, 0.95, 0.5), 3.0)
-	for p in _pairs:
-		_draw_reeds(p["x"], p["gap_y"] + p["gap"] / 2.0, p["seed"])
-		_draw_fronds(p["x"], p["gap_y"] - p["gap"] / 2.0, p["seed"])
-	for h in _herons:
-		_draw_heron(h["pos"], h["flap"])
-
-
-func _draw_reeds(x: float, top: float, seed_value: float) -> void:
-	for i in 7:
-		var bx := x - 50.0 + i * 16.0
-		var h := SIZE.y - top - 10.0 + 10.0 * sin(seed_value + i * 1.7)  # what he can hit is what you see
-		var tip := Vector2(bx + sin(_time * 2.0 + i) * 6.0, SIZE.y - h)
-		draw_line(Vector2(bx, SIZE.y), tip, INK, 12.0)
-		draw_line(Vector2(bx, SIZE.y), tip, Color(0.38, 0.6, 0.25), 7.0)
-		if i % 2 == 0:
-			var head := Rect2(tip.x - 9, tip.y + 10, 18, 48)
-			draw_rect(head.grow(3), INK)
-			draw_rect(head, Color(0.5, 0.3, 0.16))
-
-
-func _draw_fronds(x: float, bottom: float, seed_value: float) -> void:
-	draw_rect(Rect2(x - 70, -10, 140, 40), INK)
-	draw_rect(Rect2(x - 67, -10, 134, 37), Color(0.4, 0.3, 0.2))
-	for i in 9:
-		var fx := x - 56.0 + i * 14.0
-		var sway := sin(_time * 1.43 + i * 0.7 + seed_value) * 8.0
-		var end := Vector2(fx + sway, bottom - (14.0 if i % 2 else 0.0))
-		draw_line(Vector2(fx, 20), end, INK, 11.0)
-		draw_line(Vector2(fx, 20), end, Color(0.55, 0.72, 0.35), 6.0)
-		draw_circle(end, 7.0, Color(0.6, 0.78, 0.38))
-
-
-func _draw_heron(at: Vector2, flap: float) -> void:
-	var body := Color(0.78, 0.8, 0.85)
-	var wing := sin(flap) * 45.0
-	# A plump body behind the wing, so he can be seen when it's level.
-	draw_set_transform(at + Vector2(0, 4), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 46.0, INK)
-	draw_circle(Vector2.ZERO, 40.0, body.darkened(0.12))
-	draw_set_transform(Vector2.ZERO)
-	var pts := PackedVector2Array([at + Vector2(-40, 0), at + Vector2(10, -wing), at + Vector2(40, 0), at + Vector2(10, 8)])
-	draw_colored_polygon(pts, body)
-	draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 4.0)
-	draw_circle(at + Vector2(-48, -10), 12.0, INK)
-	draw_circle(at + Vector2(-48, -10), 9.0, body)
-	draw_line(at + Vector2(-58, -10), at + Vector2(-92, -4), Color(0.95, 0.7, 0.2), 5.0)
-	draw_line(at + Vector2(38, 2), at + Vector2(80, 10), INK, 4.0)
 
 
 func _puff() -> void:
@@ -566,24 +508,3 @@ func _make_label(font_size: int, outline: int) -> Label:
 	l.add_theme_color_override("font_outline_color", INK)
 	l.add_theme_constant_override("outline_size", outline)
 	return l
-
-
-## The wide marsh, tiled with every other copy mirrored so the seams match, scrolled sideways and softened so
-## the obstacles read in front of it.
-func _scroll_shader() -> Shader:
-	var sh := Shader.new()
-	sh.code = """
-shader_type canvas_item;
-uniform float scroll = 0.0;
-uniform float aspect = 2.0;
-void fragment() {
-	float u = UV.x / aspect + scroll / aspect;
-	float tile = floor(u);
-	float f = fract(u);
-	f = mod(tile, 2.0) < 1.0 ? f : 1.0 - f;
-	vec3 col = texture(TEXTURE, vec2(f, UV.y)).rgb;
-	col = mix(col, vec3(0.8, 0.88, 0.95), 0.18);
-	COLOR = vec4(col, 1.0);
-}
-"""
-	return sh

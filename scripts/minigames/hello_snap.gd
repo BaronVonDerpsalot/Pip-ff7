@@ -25,6 +25,8 @@ const INK := Color(0.16, 0.1, 0.09)
 const CARD := Color(0.99, 0.95, 0.85)
 const CARD_AT := Vector2(1240, 500)
 const CARD_SIZE := Vector2(940, 520)
+const PIP_AT := Vector2(380, 640)
+const PIP_SCALE := 1.0
 
 ## Seconds a letter takes to appear, the hang on "Hel...", the time to answer a hello, and how long a near miss
 ## stays up. Each shrinks a little with every hello answered.
@@ -42,11 +44,15 @@ var _score := 0
 var _lollies := LOLLIES
 var _fakes_running := 0
 var _dealt := 0
+var _time := 0.0
 var _last := ""
 var _turn := 0  # bumped whenever a card is cut short, so its waits give up
 var _pad := false
 var _pip: PipLive3D
 var _pip_sprite: Sprite2D
+var _pose: PipTalkPose
+var _speaking := 0.0  # seconds of talking left in him
+var _hanging := false  # stuck on "Hel..."
 var _bellow := 0.0  # seconds of bellowing left
 var _card: Node2D
 var _word_label: Label
@@ -70,22 +76,34 @@ func _ready() -> void:
 	_shout = _tone(PackedFloat32Array([520.0, 560.0, 900.0, 1040.0, 780.0]), 0.9, 0.7)
 	_show_card("Hello snap")
 	_say("Pip would like a word.")
+	_pose.play(&"wave")
 
 
 func _build() -> void:
-	var back := ColorRect.new()
-	back.color = Color(0.2, 0.36, 0.34)
-	back.size = Vector2(1920, 1080)
-	back.z_index = -10
-	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(back)
+	# The village green behind him, live 3D, a little darker than day so the words stand out.
+	var place := LiveSet.new()
+	add_child(place)
+	place.build("village", Vector3(26.5, 2.6, 7.0), Vector3(26.5, 2.75, -12.0))
+	var shade := ColorRect.new()
+	shade.color = Color(0.06, 0.12, 0.16, 0.12)
+	shade.size = Vector2(1920, 1080)
+	shade.z_index = -10
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	var under_him := Node2D.new()
+	under_him.position = PIP_AT + Vector2(0, 226)
+	under_him.scale = Vector2(1.0, 0.24)
+	under_him.draw.connect(func() -> void: under_him.draw_circle(Vector2.ZERO, 150.0, Color(0.07, 0.13, 0.08, 0.45)))
+	add_child(under_him)
 
 	_pip = PipLive3D.new()
 	add_child(_pip)
+	_pip.viewport.size = Vector2i(640, 640)  # he is drawn big here: twice the dots, so he is sharp
+	_pose = _pip.talk_pose()
 	_pip_sprite = Sprite2D.new()
 	_pip_sprite.texture = _pip.viewport.get_texture()
-	_pip_sprite.position = Vector2(380, 640)
-	_pip_sprite.scale = Vector2.ONE * 2.0
+	_pip_sprite.position = PIP_AT
+	_pip_sprite.scale = Vector2.ONE * PIP_SCALE
 	add_child(_pip_sprite)
 
 	# The pile under the card in play.
@@ -121,6 +139,7 @@ func _make_card() -> Node2D:
 	var card := Node2D.new()
 	card.position = CARD_AT
 	card.draw.connect(func() -> void:
+		card.draw_rect(Rect2(-CARD_SIZE / 2.0 + Vector2(12, 18), CARD_SIZE).grow(12), Color(0.05, 0.08, 0.06, 0.3))
 		card.draw_rect(Rect2(-CARD_SIZE / 2.0, CARD_SIZE).grow(10), INK)
 		card.draw_rect(Rect2(-CARD_SIZE / 2.0, CARD_SIZE), CARD))
 	return card
@@ -201,6 +220,7 @@ func _deal() -> void:
 	_turn += 1
 	var turn := _turn
 	_state = "typing"
+	_hanging = false
 	_pick()
 	_show_card("")
 	_card.scale = Vector2(0.05, 1.0)
@@ -215,12 +235,17 @@ func _deal() -> void:
 		_play(clip)
 	for n in range(1, _word.length() + 1):
 		_word_label.text = _word.left(n)
+		_speaking = 0.35
 		if not clip and _word[n - 1] != " ":
 			_play(_blips[n % _blips.size()])
 		# The hang: "Hel..." and nobody knows yet.
 		if n == 3 and _word.to_lower().begins_with("hel") and _word.length() > 4:
 			_word_label.text = _word.left(n) + "..."
-			await _wait(hang_time * quick * _rng.randf_range(0.6, 1.5))
+			var hang := hang_time * quick * _rng.randf_range(0.6, 1.5)
+			_hanging = true
+			_speaking = hang + 0.1
+			await _wait(hang)
+			_hanging = _hanging and turn != _turn
 		else:
 			await _wait(letter_time * quick)
 		if turn != _turn:
@@ -241,6 +266,7 @@ func _right() -> void:
 	_score += 1
 	Feel.vibrate(0.3, 0.3, 0.12)
 	_say("Hello to you too!")
+	_quiet(&"cheer" if _score % 2 == 0 else &"wave")
 	await _wait(1.1)
 	if _score >= WIN:
 		_state = "won"
@@ -254,7 +280,15 @@ func _wrong(why: String) -> void:
 	_turn += 1
 	_state = "judging"
 	_word_label.text = _word
+	_quiet(&"shake")
 	_lose_lolly(why)
+
+
+## He stops mid-word and does something about it (PipTalkPose.BITS).
+func _quiet(bit: StringName) -> void:
+	_speaking = 0.0
+	_hanging = false
+	_pose.play(bit)
 
 
 func _missed() -> void:
@@ -338,8 +372,17 @@ func _process(delta: float) -> void:
 	_bellow = maxf(0.0, _bellow - delta)
 	var loud := _bellow > 0.0
 	_pip.step(Vector2(0, 1), "idle", 1.0, delta)
-	_pip_sprite.scale = Vector2.ONE * (2.7 if loud else 2.0)
-	_pip_sprite.position = Vector2(380, 640) + (Vector2(_rng.randf_range(-9, 9), _rng.randf_range(-9, 9)) if loud else Vector2.ZERO)
+	_speaking = maxf(0.0, _speaking - delta)
+	var saying := _speaking > 0.0 and not loud
+	_pose.talk = move_toward(_pose.talk, 1.0 if saying and not _hanging else 0.0, delta * 6.0)
+	_pose.tease = move_toward(_pose.tease, 1.0 if _hanging else 0.0, delta * 9.0)
+	_pose.bellow = move_toward(_pose.bellow, 1.0 if loud else 0.0, delta * 9.0)
+	var chewing := 0.35 if _hanging else 0.25 + 0.75 * absf(sin(_time * 17.0))
+	_pose.mouth = move_toward(_pose.mouth, chewing if saying else 0.0, delta * 14.0)
+	_time += delta
+	_pose.step(delta, _state in ["idle", "won", "over"])
+	_pip_sprite.scale = Vector2.ONE * PIP_SCALE * (1.35 if loud else 1.0)
+	_pip_sprite.position = PIP_AT + (Vector2(_rng.randf_range(-9, 9), _rng.randf_range(-9, 9)) if loud else Vector2.ZERO)
 	_card.position = CARD_AT + (Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-14, 14)) if loud else Vector2.ZERO)
 
 
