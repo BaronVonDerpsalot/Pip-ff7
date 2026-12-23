@@ -1995,6 +1995,8 @@ func _colour_levels(entries: Array[Dictionary]) -> Dictionary:
 ## along the street and on past the gate, with the road itself, so from the gate Pip sees them going away into the distance.
 const FAR_ROAD_ON := 46.0     # metres of road past the gate
 const FAR_LAMP_STEP := 8.5
+const FAR_LAMPS_ON := 172.0   # metres past the gate the lamps alone go on, winding, so they can be seen round the gate
+const FAR_LAMPS_BEND := 44.0  # and how far to the side they swing
 
 
 func _far_road(a: Vector2, b: Vector2, dir: Vector2, need: String) -> void:
@@ -2022,6 +2024,16 @@ func _far_road(a: Vector2, b: Vector2, dir: Vector2, need: String) -> void:
 			_blockers.append({"c": p, "r": 0.5})
 		along += FAR_LAMP_STEP
 		side = -side
+	# From there on a lamp is only its post, its glow and its pool: nobody walks there.
+	along = FAR_ROAD_ON
+	while along < FAR_LAMPS_ON:
+		along += FAR_LAMP_STEP * 0.75
+		var on := (along - FAR_ROAD_ON) / (FAR_LAMPS_ON - FAR_ROAD_ON)
+		var p := b + dir * along + perp * (street_half - 0.9 + FAR_LAMPS_BEND * sin(on * TAU * 0.8))
+		var y := _ground_y(p.x, p.y)
+		var post := _piece(T + "lantern.glb", Vector3(p.x, y, p.y), 0.0, 0.0, 3.1, Color(1.0, 0.95, 0.85), 0.03, 0.0)
+		post.set_meta("noshift", true)
+		lamps.add_lamp(Vector3(p.x, y + 2.9, p.y), y, null, 1.0 + 1.6 * on)
 	lamps.begin(need)
 
 
