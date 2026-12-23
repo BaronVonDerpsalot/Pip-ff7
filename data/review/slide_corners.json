@@ -1,0 +1,23 @@
+{
+	"title": "Pip slides round corners",
+	"look": [
+		"Run at the corner of the house to the west (left) and keep pushing. He used to stop dead on its very tip; now he slips round.",
+		"Run at a few other walls and people on the slant. Does it feel natural, or slippery?"
+	],
+	"pr": 576,
+	"card": "THE-307",
+	"added": "2026-12-23",
+	"order": 291,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-29,
+			183
+		]
+	},
+	"rev": 1
+}

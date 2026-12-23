@@ -3648,6 +3648,9 @@ func _ground_kind() -> String:
 	return "grass"
 
 
+const SLIDES: Array[float] = [15.0, 30.0, 45.0, 60.0, 75.0]   ## degrees either way, tried in turn
+
+
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
@@ -3658,12 +3661,15 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 		var pace := WALK_SPEED * OrganHush.PACE if creeping else (RUN_SPEED if _run else WALK_SPEED)
 		speed = pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z)) * _mud_slow(Vector2(_pip.position.x, _pip.position.z))
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
+		var was := _pip.position
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
 			if _free(Vector2(np.x, np.z), Vector2(_pip.position.x, _pip.position.z)):
 				_pip.position = np
 			elif axis.length() > 0.0001:
 				bumped = true
+		if bumped and Vector2(_pip.position.x - was.x, _pip.position.z - was.z).length() < step.length() * 0.1:
+			_slide_pip(step)
 		var face := atan2(dir.x, dir.y)
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
 	var gy := _ground_y(_pip.position.x, _pip.position.z)
@@ -3684,6 +3690,18 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 			_pip_anim.speed_scale = 1.0
 	if moving and _pip_anim != null:
 		_pip_anim.speed_scale = gait[1]
+
+
+## Stopped dead, as on the corner of a house that stands at an angle: he slips past on whichever side is nearest to where he's
+## heading, slower the more he has to turn. A wall met square on still stops him.
+func _slide_pip(step: Vector3) -> void:
+	var from := Vector2(_pip.position.x, _pip.position.z)
+	for deg: float in SLIDES:
+		for turn: float in [deg, -deg]:
+			var way := Vector2(step.x, step.z).rotated(deg_to_rad(turn)) * cos(deg_to_rad(deg))
+			if _free(from + way, from):
+				_pip.position += Vector3(way.x, 0.0, way.y)
+				return
 
 
 ## A place that wants him on tiptoe sets this (the Organ's courtyard, OrganHush): no running, and the creeping walk.
