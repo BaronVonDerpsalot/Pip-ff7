@@ -37,23 +37,6 @@ const WAVE_AT := Vector3(-1.24, 3.8, 0.42)
 const NECK := 70.0
 
 
-## His lids as they are at the bottom of the blink in his idle loop.
-static func lids_shut(idle: Animation) -> Dictionary:
-	var shut := {}
-	for track in idle.get_track_count():
-		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
-		if not bone.begins_with("lid_") or idle.track_get_type(track) != Animation.TYPE_ROTATION_3D:
-			continue
-		var open: Quaternion = idle.track_get_key_value(track, 0)
-		var best := open
-		for k in idle.track_get_key_count(track):
-			var q: Quaternion = idle.track_get_key_value(track, k)
-			if open.angle_to(q) > open.angle_to(best):
-				best = q
-		shut[bone] = best
-	return shut
-
-
 func _process_modification() -> void:
 	var sk := get_skeleton()
 	if sk == null:

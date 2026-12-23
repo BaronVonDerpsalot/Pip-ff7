@@ -381,7 +381,7 @@ func _ending(delta: float) -> void:
 		_pip.visible = true
 		_view = BEHIND
 		_pip.position = Vector3(lerpf(-6.0, -2.4, (k + 5.0) / 4.0), 0.0, 0.0)
-		_pip_step("pip_run", 2.2, delta)
+		_pip_step("pip_run", 1.3 * PipLoops.beat("pip_run"), delta)
 	elif k < 0.0:  # airborne, feet first
 		var t := k + 1.0
 		_pip.position = Vector3(lerpf(-2.4, -0.62 + _maker.dent, t), 1.1 * sin(t * PI / 2), 0.0)
@@ -393,7 +393,7 @@ func _ending(delta: float) -> void:
 		_pip.position = Vector3(lerpf(-0.62, -1.5, t), maxf(0.0, 1.1 + 1.6 * t - 2.7 * t * t), lerpf(0.0, -1.55, t))
 		_pip.rotation.z = lerpf(PI / 2, 0.0, smoothstep(0.1, 0.9, t))
 		_pip.rotation.y = lerpf(PI / 2, -0.9, smoothstep(2.0, 3.5, k))
-		_pip_step("pip_idle", 0.33, delta)
+		_pip_step("pip_idle", 1.0, delta)
 		_stomping(k, delta)
 
 
@@ -654,6 +654,7 @@ func _build_set() -> void:
 	add_child(_pip)
 	_dress_pip(model)
 	_pip_anim = model.find_child("AnimationPlayer", true, false)
+	PipLoops.learn(_pip_anim, false)
 	_pip_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_pilot.position = Vector3(0.0, 60.0, 0.0)
 	_pilot.visible = false
