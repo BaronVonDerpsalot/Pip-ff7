@@ -11,9 +11,11 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |
+| change the birds, butterflies, dragonflies, fish rings or fireflies, or give a new 3D place some | `wildlife.md` |
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
 | change how Pip walks, runs or looks (moods, blinks, his talking picture), or put him in a new scene | `pip-loops.md`; new clips or props from his rig: `pip-blender.md` |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
+| change how the village looks after dark (windows, lamp halos, stars, moon), or add a house model | `night-look.md` |
 | change the piano scene after the finale, its song or its notes | `night-piano.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
 | change the ending, the album or the credits roll, or where it plays | `ending.md` |
@@ -43,6 +45,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the ground grass, camera distance or house outline strength | `grass-jam.md` |
 | change the roads, cobbles, square floors or how they meet the grass | `roads.md` |
+| change the steam at the baths or the chimney smoke | `town-steam.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
