@@ -1,0 +1,22 @@
+{
+	"title": "Small wildlife in Wickwater",
+	"look": [
+		"By the lake: butterflies, dragonflies over the water and fish rings. Then run down a street at the birds.",
+		"Debug menu, time of day, night: are there enough fireflies, and can you tell them from Firefly?"
+	],
+	"pr": 582,
+	"card": "THE-316",
+	"added": "2026-12-23",
+	"order": 23,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			394,
+			-22
+		]
+	}
+}
