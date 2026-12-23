@@ -567,7 +567,7 @@ func _finish() -> void:
 	var skips := _stone.skips
 	var before := _best
 	_best = maxi(_best, skips)
-	var beaten := _best > DONKEY and not GameState.get_flag(DONE_FLAG, false)
+	var beaten: bool = _best > DONKEY and not GameState.get_flag(DONE_FLAG, false)
 	if _best > int(GameState.get_flag(BEST_FLAG, 0)):
 		GameState.set_flag(BEST_FLAG, _best)
 	_update_label()
