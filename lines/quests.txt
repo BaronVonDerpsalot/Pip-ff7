@@ -215,8 +215,8 @@ chapter: wk_tutorial
 from: bluebell_wisp_1
 area: Bandstand Green
 starts: flag:bluebell_wisp_1_found
-about: A small light drifted out of nowhere and wants Pip to follow. It only comes out by day.
+about: A small light drifted out of nowhere by the Barrow Shed, on Bandstand Green, and wants Pip to follow. It only comes out by day.
 step follow | flag:bluebell_wisp_2_found | Follow the drifting light down to the Race Bend.
 step clearing | flag:bluebell_wisp_3_found | It's off again. Follow it to the Picnic Bank.
-step glade | flag:bluebell_woman_seen | Go into the bluebells.
+step glade | flag:bluebell_woman_seen | Go into the bluebells on the Picnic Bank.
 done: Pip has a pressed bluebell in his bundle. He will keep it.

@@ -251,8 +251,9 @@ func talk(id: String) -> void:
 	else:
 		var box := DialogueBox.open(get_tree(), conv, _box_top, file)
 		if box != null and def.has("voice"):
-			box.line_shown.connect(_on_voice_line.bind(box, def))
-			_on_voice_line(0, box, def)
+			var voiced := hushed(def, conv)
+			box.line_shown.connect(_on_voice_line.bind(box, voiced))
+			_on_voice_line(0, box, voiced)
 		else:
 			_play_talk_sound(def)
 		if box != null:
@@ -399,6 +400,20 @@ func _follow_music(def: Dictionary, conv: String, box: DialogueBox) -> void:
 		play.call(0)
 
 
+## `hush: <conversation>` on an npc block: their `sound:` comes softly in that one (the woman in the bluebells on a
+## second visit, THE-278). The block as it is for every other conversation.
+static func hushed(def: Dictionary, conv: String) -> Dictionary:
+	if String(def.get("hush", "")) != conv:
+		return def
+	var soft := def.duplicate()
+	soft["sound_db"] = HUSH_DB
+	return soft
+
+
+const SOUND_DB := -4.0
+const HUSH_DB := -15.0
+
+
 ## `sound: res://a.ogg | res://b.ogg ...` on an npc block plays one of them, once, as Pip starts the talk (the woman in
 ## the bluebells, THE-245: an ethereal babble phrase, no words). Quietly ignored when the file is missing.
 func _play_talk_sound(def: Dictionary) -> void:
@@ -411,7 +426,7 @@ func _play_talk_sound(def: Dictionary) -> void:
 	var pl := AudioStreamPlayer.new()
 	pl.bus = _dream_bus()
 	pl.stream = load(path) as AudioStream
-	pl.volume_db = -4.0
+	pl.volume_db = float(def.get("sound_db", SOUND_DB))
 	pl.finished.connect(pl.queue_free)
 	_host.add_child(pl)
 	pl.play()
