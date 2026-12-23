@@ -69,6 +69,25 @@ again: lm_carver_again res://lines/lantern_market.txt
 sets: mothrag_carved
 on_set: mothrag_carved | item:mothrag_carving
 
+# The pot that rings (THE-223): his hello any time, and the ask once the festival is being got ready, when Fennick can be asked.
+# Straight after the hello if that is when Pip first comes by. Fennick takes it (his pot cases), then back here; and once more
+# after the finale, when the whole village has heard it.
+== npc pot_seller
+square: Lantern Market, Market Square (stall 3)
+name: Pot seller
+case: flag:pot_told + flag:wickwater_done | lm_pots_ring_heard res://lines/lantern_market.txt
+case: flag:pot_told | lm_pots_again res://lines/lantern_market.txt
+case: flag:pot_given + flag:wickwater_done | lm_pots_ring_done_late res://lines/lantern_market.txt | pot_told
+case: flag:pot_given | lm_pots_ring_done res://lines/lantern_market.txt | pot_told
+case: flag:pot_asked | lm_pots_ring_waiting res://lines/lantern_market.txt
+case: ch:wk_festival_prep + flag:pots_met | lm_pots_ring_ask res://lines/lantern_market.txt | pot_asked
+case: ch:wk_festival_prep | lm_pots_hello res://lines/lantern_market.txt | pot_asked
+talk: lm_pots_hello res://lines/lantern_market.txt
+again: lm_pots_again res://lines/lantern_market.txt
+sets: pots_met
+then: lm_pots_hello | ch:wk_festival_prep | lm_pots_ring_ask_on res://lines/lantern_market.txt
+on_set: pot_asked | item:ringing_pot
+
 # The fruit stack (THE-125): a joke, not a quest. The spoon counts towards Pip's spoons (THE-135).
 == npc fruit_stack_seller
 square: Lantern Market, Dumpling Quarter (stall 0)
@@ -194,9 +213,16 @@ square: Bandstand Green, Bandstand
 name: Fennick Glissade, bandleader
 scene: wk_fennick_hello | ask_fennick
 case: !ch:wk_festival_prep | wk_fennick_not_now res://lines/wickwater.txt
-# The promise first, then the carving (THE-221), so the joke can't hide it
+# The pot that rings (THE-223): any time once he has said what he needs. It is the first note of hour two, so before the finale
+# the after-talk opens on it (wk_fennick_finale_pot), and after it he learns what hour two was missing.
+case: flag:band_asked + flag:pot_asked + !flag:pot_given + !flag:wickwater_done | wk_fennick_pot res://lines/wickwater.txt | pot_given
+case: flag:wickwater_done + !flag:fennick_promised + flag:pot_given | wk_fennick_finale_pot res://lines/wickwater.txt | fennick_promised
+case: flag:fennick_promised + flag:pot_asked + !flag:pot_given | wk_fennick_pot_late res://lines/wickwater.txt | pot_given
+# The promise first, then the carving (THE-221), so the joke can't hide it. The two share his music stand (MusicStand).
 case: flag:fennick_promised + flag:mothrag_carved + !flag:mothrag_stand | wk_fennick_mothrag res://lines/wickwater.txt | mothrag_stand
+case: flag:mothrag_stand + flag:pot_given | wk_fennick_stand_again res://lines/wickwater.txt
 case: flag:mothrag_stand | wk_fennick_mothrag_again res://lines/wickwater.txt
+case: flag:fennick_promised + flag:pot_given | wk_fennick_pot_again res://lines/wickwater.txt
 case: flag:wickwater_done | wk_fennick_finale res://lines/wickwater.txt | fennick_promised
 case: flag:band_tuned | wk_fennick_after res://lines/wickwater.txt
 case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwater.txt | band_tuned
@@ -206,8 +232,13 @@ sets: band_asked
 then: wk_fennick_tune | !flag:tiptoe_paid | wk_fennick_next_pots res://lines/wickwater.txt
 then: wk_fennick_tune | flag:tiptoe_paid | wk_fennick_next_festival res://lines/wickwater.txt
 on_set: band_tuned | pebbles:40
+then: wk_fennick_mothrag | flag:pot_given | wk_fennick_mothrag_pot res://lines/wickwater.txt
 on_set: mothrag_stand | take:mothrag_carving
+on_set: pot_given | take:ringing_pot
 lays: wk_fennick_tune | reed string skin
+lays: wk_fennick_pot | pot
+lays: wk_fennick_pot_late | pot
+lays: wk_fennick_mothrag | carving
 music: wk_fennick_tune | turns the pipes' reed | string
 music: wk_fennick_tune | In time at last | band
 
