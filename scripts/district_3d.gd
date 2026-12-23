@@ -461,6 +461,8 @@ func _setup_terrain() -> void:
 		_terrain.high.append({"x": cl["x"], "from_z": cl["from_z"], "slope": cl["slope"], "max": cl["max"], "half_w": cl["half_w"],
 				"far": float(cl["from_z"]) - float(cl["max"]) / float(cl["slope"]) - CLIMB_PLATEAU})
 	_terrain.setup(core, squares, street_half, open_walk, boundary_c, boundary_r)
+	_road_floor = RoadGround.new()
+	_road_floor.setup(self)
 	_defs_cache = core
 	_build_lakes()
 	if open_walk:
@@ -478,6 +480,9 @@ func _setup_terrain() -> void:
 
 # --- Static world: grass, raised land, sky, far hills --------------------------------------------------------
 
+var _road_floor: RoadGround   # the floor of every square and road
+
+
 ## A climb (the Lantern Market's Stair Alley and the streets either side): one tilted slab, a paved strip and a
 ## flight of steps on it, a flat top. From z `from_z` northward the land rises `slope` m a metre up to `max`.
 func _build_terraces(cl: Dictionary) -> void:
@@ -486,12 +491,10 @@ func _build_terraces(cl: Dictionary) -> void:
 	var slope := float(cl["slope"])
 	var top_y := float(cl["max"])
 	var half_w := float(cl["half_w"])
-	var road_half := float(cl.get("road_half", street_half))
 	var stair_half := float(cl["stair_half_w"])
 	var rise := float(cl["stair_rise"])
 	var run := rise / slope
 	var dirt := _mat(3, DIRT_A, DIRT_B)
-	var pave := _mat(1, Color("b3a891"), Color("968b78"))
 	var run_z := top_y / slope            # metres of z the land takes to rise
 	var ang := atan(slope)
 	var thick := 16.0
@@ -502,9 +505,10 @@ func _build_terraces(cl: Dictionary) -> void:
 	var slab := _shape(_box_mesh(Vector3(half_w * 2.0, thick, len_)), dirt, Vector3(cx, mid_y, mid_z) - up * (thick * 0.5), 0.0, null, false)
 	slab.rotation_degrees.x = rad_to_deg(ang)
 	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var road := _shape(_box_mesh(Vector3(road_half * 2.0 - 1.0, 0.12, len_)), pave, Vector3(cx, mid_y, mid_z) + up * 0.06, 0.0, null, false)
-	road.rotation_degrees.x = rad_to_deg(ang)
-	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the paving, earth and grass on the climb and its flat top; it dips under the flight of steps
+	var floor_box := Rect2(cx - half_w, from_z - run_z - CLIMB_PLATEAU, half_w * 2.0, run_z + CLIMB_PLATEAU)
+	add_child(_road_floor.slope(floor_box, func(p: Vector2) -> float:
+		return clampf((from_z - p.y) * slope, 0.0, top_y) + (-0.25 if absf(p.x - cx) < stair_half - 0.1 and p.y > from_z - run_z else 0.02)))
 	var stone := _mat(1, Color("cfc6b2"), Color("a89e8a"))
 	var n_steps := int(ceil(top_y / rise))
 	for i in n_steps:
@@ -514,8 +518,6 @@ func _build_terraces(cl: Dictionary) -> void:
 	var top_z := from_z - run_z
 	var plateau := _shape(_box_mesh(Vector3(half_w * 2.0, thick, CLIMB_PLATEAU)), dirt, Vector3(cx, top_y - thick * 0.5, top_z - CLIMB_PLATEAU * 0.5), 0.0, null, false)
 	plateau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var road2 := _shape(_box_mesh(Vector3(road_half * 2.0 - 1.0, 0.12, CLIMB_PLATEAU)), pave, Vector3(cx, top_y + 0.06, top_z - CLIMB_PLATEAU * 0.5), 0.0, null, false)
-	road2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## The flat top of a climb ends where its slab does: past it the land is the terrain's again. (It used to count as high all
@@ -547,8 +549,12 @@ func _ground_y(x: float, z: float) -> float:
 		var cy := _climb_y(cl, x, z)
 		if cy > 0.0:
 			y = maxf(y, cy)
-	if _raised.is_empty():
-		return y
+	return y if _raised.is_empty() else maxf(y, _raised_y(p))
+
+
+## The height of the mesa or causeway at p; -INF where there is none.
+func _raised_y(p: Vector2) -> float:
+	var y := -INF
 	for rz: Dictionary in _raised:
 		if rz.has("c"):
 			if p.distance_to(rz["c"]) < float(rz["r"]):
@@ -727,9 +733,6 @@ func _part_cover() -> void:
 
 var _tuft_pending: Array[Vector2] = []   # terrain tiles that haven't got their tufts yet
 var _tuft_holder: Node3D = null
-var _paving_cache := {}
-var _arm_cache := {}   # cell of ARM_CELL metres -> the strips near it, each [from, to]
-const ARM_CELL := 32.0
 
 
 var _tuft_job: Dictionary = {}
@@ -839,32 +842,24 @@ func _tuft_stream() -> void:
 
 
 ## Square id to its paving radius (0 for a grass square), cached: where tufts must not stand.
-func _paving_radii() -> Dictionary:
-	if _paving_cache.is_empty():
+var _muds: Array[String] = []
+var _muds_known := false
+
+
+func _mud_squares() -> Array[String]:
+	if not _muds_known:
+		_muds_known = true
 		for id: String in squares:
-			var sq: Dictionary = squares[id]
-			_paving_cache[id] = 0.0 if sq.get("ground", "dirt") == "grass" else float(sq["r"]) * float(sq.get("paving", 0.5))
-			if (sq.get("place", []) as Array).any(func(it: Dictionary) -> bool: return it.get("t", "") == "muddy_rec"):
-				_paving_cache[id] = MonarchsRec.RADIUS   # nothing green grows in the mud (THE-301)
-	return _paving_cache
+			if (squares[id].get("place", []) as Array).any(func(it: Dictionary) -> bool: return it.get("t", "") == "muddy_rec"):
+				_muds.append(id)
+	return _muds
 
 
-## How far p is from the nearest stones: `dmin_paved`, and the strips that carry each street in to a square's circle
-## (`_paving_arms`), which the terrain doesn't know about. Reeds used to grow through them.
+## How far p is from the nearest road or square floor, stones or bare earth (negative on it).
 func _paving_dist(p: Vector2) -> float:
-	var best: float = _terrain.dmin_paved(p, _paving_radii())
-	if _arm_cache.is_empty():
-		for id: String in squares:
-			var c: Vector2 = squares[id]["c"]
-			var r := float(squares[id]["r"]) + ARM_OVER
-			var near := r + 8.0
-			for arm in _paving_arms(id):
-				var strip := [c, c + (arm["dir"] as Vector2) * r]
-				for x in range(floori((c.x - near) / ARM_CELL), floori((c.x + near) / ARM_CELL) + 1):
-					for z in range(floori((c.y - near) / ARM_CELL), floori((c.y + near) / ARM_CELL) + 1):
-						_arm_cache[Vector2i(x, z)] = _arm_cache.get(Vector2i(x, z), []) + [strip]
-	for strip: Array in _arm_cache.get(Vector2i(floori(p.x / ARM_CELL), floori(p.y / ARM_CELL)), []):
-		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, strip[0], strip[1])) - street_half)
+	var best := minf(_road_floor.earth_dist(p), _road_floor.stone_dist(p))
+	for id: String in _mud_squares():
+		best = minf(best, p.distance_to(squares[id]["c"]) - MonarchsRec.RADIUS)   # nothing green grows in the mud (THE-301)
 	return best
 
 
@@ -1023,11 +1018,11 @@ func _tuft_point(groups: Dictionary, o: Vector2, rng: RandomNumberGenerator) -> 
 	if dens < 0.04:
 		return
 	var dp := _paving_dist(p)
-	if dp < 1.5 or _terrain_pond_at(p, 2.0):
+	if dp < -1.6 or _terrain_pond_at(p, 2.0):
 		return
-	# a lawn edge stutters out instead of stopping: the nearer the paving, the likelier a tuft is dropped
-	if dp < 7.0:
-		dens *= smoothstep(1.5, 7.0, dp + rng.randf_range(-2.5, 2.5))
+	# a road's edge is ragged: the grass comes right up to it, and the odd tuft stands out on the bare earth
+	if dp < 2.0:
+		dens *= smoothstep(-1.6, 1.0, dp + rng.randf_range(-0.9, 0.9))
 	if rng.randf() > dens:
 		return
 	var pt := Vector3(p.x, _ground_y(p.x, p.y) - 0.02, p.y)
@@ -1168,9 +1163,9 @@ func _build_static_ground() -> void:
 		if rz.has("c"):
 			var c: Vector2 = rz["c"]
 			var y := float(rz["y"]) + LEVEL_STEP * int(mesa_levels[str(rz_i)])
-			var side := _cyl(float(rz["r"]) * 2.0 + 0.1, y + 1.0, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
+			var side := _cyl(float(rz["r"]) * 2.0 + 0.1, y + 0.9, cliff, Vector3(c.x, -1.0, c.y), null, false, 40)
 			side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.06, c.y), null, false, 40)
+			var top := _cyl(float(rz["r"]) * 2.0 - 0.6, 0.1, grass, Vector3(c.x, y - 0.13, c.y), null, false, 40)
 			top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		else:
 			var a: Vector2 = rz["a"]
@@ -1195,7 +1190,7 @@ func _build_static_ground() -> void:
 			var strip := MeshInstance3D.new()
 			strip.mesh = _box_mesh(Vector3(street_half * 2.0 - 1.0, 0.1, len_))
 			strip.material_override = lane
-			strip.transform = Transform3D(basis, Vector3(mid.x, mid_y + 0.03, mid.y))
+			strip.transform = Transform3D(basis, Vector3(mid.x, mid_y - 0.04, mid.y))   # under the street's own floor, for when that isn't loaded
 			strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(strip)
 			# a flat causeway still stands on legs of earth down to the grass
@@ -1792,9 +1787,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 		var c: Vector2 = def["c"]
 		var r: float = def["r"]
 		if not sloped:
-			steps.append(func() -> void: _square_ground(c, r, sq, _ground_level(id)))
-			for arm: Dictionary in _paving_arms(id):
-				steps.append(func() -> void: _paving_arm(c, r, arm, _ground_level(id)))
+			steps.append_array(_road_floor.square_steps(sq))
+			steps.append(func() -> void: add_child(_road_floor.square(sq)))
 		var dirs := _exit_angles(id)
 		var ring: String = sq.get("ring", "houses")
 		# ring of houses (or trees, or houses and fences) just outside the walkable disc, skipping where streets leave
@@ -1871,12 +1865,8 @@ func _steps_for_raw(def: Dictionary) -> Array[Callable]:
 			_winding_steps(steps, def, rng)
 			return steps
 		var lane: bool = st.get("lane", false)
-		if not sloped:
-			steps.append(func() -> void: _street_ground(a, b, lane, _ground_level(id)))
-		elif maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX:
-			var sya := float(st["ya"])
-			var syb := float(st["yb"])
-			steps.append(func() -> void: _street_ramp(a, b, sya, syb, lane))
+		if maxf(float(st["ya"]), float(st["yb"])) <= Terrain.SKIRT_MAX or not sloped:
+			steps.append(func() -> void: _street_ground(a, b, float(st["ya"]), float(st["yb"])))
 		var len_ := a.distance_to(b)
 		var dir := (b - a).normalized()
 		var perp := Vector2(-dir.y, dir.x)
@@ -1969,31 +1959,7 @@ func _exit_angles(id: String) -> Array[float]:
 	return out
 
 
-## Flat ground is stacked in bands, and within a band every piece that touches another gets its own level, a few
-## millimetres apart (LEVEL_STEP): two surfaces at one height flicker (z-fighting; the radial stripes where a street
-## met a square's paving). _ground_level(id) is that level for a square or street chunk; the probe is _ground_overlaps.
-const LEVEL_STEP := 0.003
-var _levels := {}
-
-
-func _ground_level(id: String) -> int:
-	if _levels.is_empty():
-		var entries: Array[Dictionary] = []
-		for def in _defs():
-			if def["kind"] == "meadow":
-				continue
-			if def["kind"] == "square":
-				entries.append({"key": String(def["id"]), "kind": 0, "pts": [def["c"]], "rad": float(def["r"]) + 2.5})
-			else:
-				var a: Vector2 = def["a"]
-				var b: Vector2 = def["b"]
-				var pts: Array = []
-				var n := maxi(int(ceil(a.distance_to(b) / 3.0)), 1)
-				for i in n + 1:
-					pts.append(a.lerp(b, float(i) / n))
-				entries.append({"key": String(def["id"]), "kind": 1, "pts": pts, "rad": street_half + 3.5})
-		_levels = _colour_levels(entries)
-	return int(_levels.get(id, 0))
+const LEVEL_STEP := 0.003   # metres between flat tops that touch: two at one height flicker
 
 
 ## Greedy colouring: each entry (key, kind, pts, rad) gets the lowest level none of the earlier touching entries of
@@ -2025,83 +1991,6 @@ func _colour_levels(entries: Array[Dictionary]) -> Dictionary:
 	return out
 
 
-func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
-	var lift := LEVEL_STEP * level
-	if sq.get("ground", "dirt") == "grass":
-		var g := _cyl(r * 2.0 + 2.0, 0.05 + lift, _turfed(_mat(2, GRASS_B, GRASS_A)), Vector3(c.x, -0.02, c.y), null, false, 40)
-		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
-		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		return
-	var dcol: Array = _look["dirt"]
-	var pcol: Array = _look["paving"]
-	var dirt := _cyl(r * 2.0 + 5.0, 0.056 + lift, _mat_shaped(3, dcol[0], dcol[1], 1, r + 2.5, 2.2), Vector3(c.x, -0.02, c.y), null, false, 48)
-	dirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var paving_r := r * float(sq.get("paving", 0.5))
-	if paving_r > 0.5:
-		var p := _cyl(paving_r * 2.0, 0.084 + ARM_ROOM + lift, _mat_shaped(1, pcol[0], pcol[1], 1, paving_r, 1.1), Vector3(c.x, 0.0, c.y), null, false, 48)
-		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## The paved streets that arrive at a square whose paving is a circle smaller than the square: each needs a strip of the
-## same stones from the square's rim in to the circle, or the road stops short and leaves a band of dirt (THE-227).
-## {"dir": from the centre toward the street, "lift": its own height among the arms that overlap it}. Country lanes are dirt
-## and squares without a paved circle have nothing to join, so they get none.
-func _paving_arms(id: String) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var sq: Dictionary = squares[id]
-	var r := float(sq["r"])
-	if sq.get("ground", "dirt") == "grass" or r * float(sq.get("paving", 0.5)) <= 0.5:
-		return out
-	var c: Vector2 = sq["c"]
-	var entries: Array[Dictionary] = []
-	for def in _defs():
-		if def["kind"] != "street" or (def["st"] as Dictionary).get("lane", false):
-			continue
-		for pt: Vector2 in [def["a"], def["b"]]:
-			if pt.distance_to(c) > r + 0.6 or pt.distance_to(c) < r * 0.5:
-				continue
-			var dir := (pt - c).normalized()
-			var pts: Array = []
-			for k in 8:
-				pts.append(c + dir * lerpf(r * float(sq.get("paving", 0.5)) - ARM_UNDER, r + ARM_OVER, k / 7.0))
-			entries.append({"key": str(entries.size()), "kind": 1, "pts": pts, "rad": street_half - 0.5, "dir": dir,
-				"street": _ground_level(String(def["id"])) - _ground_level(id)})
-	# the lowest step that neither an arm it overlaps nor the street under it has
-	var steps: Array[int] = []
-	for i in entries.size():
-		var e := entries[i]
-		var used := {int(e["street"]): true}
-		for j in i:
-			var pair := _colour_levels([entries[j], e] as Array[Dictionary])
-			if pair[e["key"]] != pair[entries[j]["key"]]:
-				used[steps[j]] = true
-		var step := 1
-		while used.has(step):
-			step += 1
-		steps.append(step)
-		out.append({"dir": e["dir"], "paving": float(sq.get("paving", 0.5)), "lift": ARM_STEP * step})
-	return out
-
-
-const ARM_UNDER := 1.6    # metres an arm runs in under the circle, past its frayed rim
-const ARM_OVER := 1.4     # and out over the end of the street
-const ARM_STEP := 0.003   # between arms that overlap, and between an arm and the street under it
-const ARM_ROOM := 0.0135  # how far the circle is raised so it always covers the arms' ends (and stays under a 0.1 m stage disc)
-
-
-func _paving_arm(c: Vector2, r: float, arm: Dictionary, level: int) -> void:
-	var pcol: Array = _look["paving"]
-	var dir: Vector2 = arm["dir"]
-	var from := r * float(arm["paving"]) - ARM_UNDER
-	var to := r + ARM_OVER
-	var mid := c + dir * (from + to) * 0.5
-	var yaw := rad_to_deg(atan2(-dir.y, dir.x))
-	var top := _mat_shaped(1, pcol[0], pcol[1], 2, street_half - 0.5, 0.9)
-	var mi := _box(Vector3(to - from, 0.0825 + LEVEL_STEP * level + float(arm["lift"]), street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
 ## A road out of the region whose lamps the story lights (the street's `lamps_need`, scripts/road_lamps.gd): the lamps run
 ## along the street and on past the gate, with the road itself, so from the gate Pip sees them going away into the distance.
 const FAR_ROAD_ON := 46.0     # metres of road past the gate
@@ -2111,29 +2000,10 @@ const FAR_LAMP_STEP := 8.5
 func _far_road(a: Vector2, b: Vector2, dir: Vector2, need: String) -> void:
 	var perp := Vector2(-dir.y, dir.x)
 	var end := b + dir * FAR_ROAD_ON
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var half := street_half - 0.5
-	var n := int(FAR_ROAD_ON / 2.0)
-	var rows: Array[PackedVector3Array] = []
-	for i in n + 1:
-		var row := PackedVector3Array()
-		for k in 5:
-			var q := b + dir * FAR_ROAD_ON * float(i) / n + perp * lerpf(-half, half, k / 4.0)
-			row.append(Vector3(q.x, _ground_y(q.x, q.y) + 0.08, q.y))
-		rows.append(row)
-	for i in n:
-		for k in 4:
-			for v: Vector3 in [rows[i][k], rows[i + 1][k], rows[i][k + 1], rows[i][k + 1], rows[i + 1][k], rows[i + 1][k + 1]]:
-				st.set_normal(Vector3.UP)
-				st.add_vertex(v)
-	var road := MeshInstance3D.new()
-	road.mesh = st.commit()
-	var mat := _mat(3, _look["lane"], (_look["dirt"] as Array)[1]).duplicate() as ShaderMaterial
-	road.material_override = mat
-	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	road.set_meta("noshift", true)
-	add_child(road)
+	var along_it: Array[Array] = []
+	for i in int(FAR_ROAD_ON / 2.0) + 1:
+		along_it.append([b + dir * 2.0 * i, dir, INF])
+	add_child(_road_floor.street(along_it))
 	var lamps := RoadLamps.new()
 	lamps.set_meta("noshift", true)
 	add_child(lamps)
@@ -2166,34 +2036,24 @@ func _on_far_road(p: Vector2) -> bool:
 	return false
 
 
-func _street_ground(a: Vector2, b: Vector2, lane := false, level := 0) -> void:
-	var lift := LEVEL_STEP * level
+## A street's floor, following its heights, with a flight of stairs lying on it where it is steep.
+func _street_ground(a: Vector2, b: Vector2, ya: float, yb: float) -> void:
 	var len_ := a.distance_to(b)
-	var mid := (a + b) * 0.5
-	var yaw := rad_to_deg(atan2(-(b - a).y, (b - a).x))
-	var sw := street_half - 0.5
-	# the same stones as a square's paving, and a hair lower than it, so a street runs in under the paving and no end cap or kerb shows
-	var dcol: Array = _look["dirt"]
-	var pcol: Array = _look["paving"]
-	var top := _mat_shaped(3, _look["lane"], dcol[1], 2, sw, 1.4) if lane else _mat_shaped(1, pcol[0], pcol[1], 2, sw, 0.9)
-	var r := _box(Vector3(len_ + 3.0, 0.0825 + lift, street_half * 2.0 - 1.0), top, Vector3(mid.x, 0.0, mid.y), yaw, null, false)
-	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if lane:
-		return
-	var d := _box(Vector3(len_ + 3.0, 0.084 + lift, street_half * 2.0 + 4.0), _mat_shaped(3, dcol[0], dcol[1], 2, street_half + 2.0, 2.2), Vector3(mid.x, -0.02, mid.y), yaw, null, false)
-	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## A street that rises or falls over the low land: a paved ribbon that follows the heights, stairs where it is steep.
-func _street_ramp(a: Vector2, b: Vector2, ya: float, yb: float, lane: bool) -> void:
-	var pcol: Array = _look["paving"]
-	var top := _mat(3, Color("c9ab7a"), DIRT_B) if lane else _mat(1, pcol[0], pcol[1])   # the square's own stones, so the join doesn't show
-	var mi := MeshInstance3D.new()
-	mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
-	mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a")) if absf(yb - ya) >= Terrain.STAIR_MIN_RISE else top
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.set_meta("noshift", true)
-	add_child(mi)
+	var stairs := absf(yb - ya) >= Terrain.STAIR_MIN_RISE
+	var line: Array[Array] = []
+	var n := maxi(ceili(len_ / 2.0), 1)
+	for i in n + 1:
+		var t := float(i) / n
+		var y := Terrain.street_y(ya, yb, len_, t)
+		line.append([a.lerp(b, t), (b - a).normalized(), INF if stairs and not (is_equal_approx(y, ya) or is_equal_approx(y, yb)) else y])
+	add_child(_road_floor.street(line, absf(yb - ya) > 0.01))
+	if stairs:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _terrain.ribbon_mesh(a, b, ya, yb, street_half - 0.5)
+		mi.material_override = _mat(1, Color("cfc6b2"), Color("a89e8a"))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.set_meta("noshift", true)
+		add_child(mi)
 
 
 # --- Winding roads (THE-252): layout.py cuts one into short straight streets, each with a `wind` record --------------
@@ -2298,33 +2158,13 @@ func _wind_tangent(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, t: float) -
 	return a.bezier_derivative(a + ta * third, b - tb * third, b, t).normalized()
 
 
-## The dirt of one piece of a winding road. UV.x is metres from the middle, which the toon shader's shape 3 frays the edges by.
+## The floor of one piece of a winding road, along its curve.
 func _winding_ground(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, st: Dictionary) -> void:
-	var half := street_half - 0.5
-	var pts: Array[Array] = []   # [point, tangent, height]
-	var n := 6
-	for i in n + 1:
-		var t := float(i) / n
-		pts.append([_wind_point(a, b, ta, tb, t), _wind_tangent(a, b, ta, tb, t), lerpf(float(st["ya"]), float(st["yb"]), t)])
-	# the two ends run in under their squares
-	if int(st["wind"]["i"]) == 0:
-		pts.push_front([a - ta * 1.5, ta, float(st["ya"])])
-	if int(st["wind"]["i"]) == int(st["wind"]["n"]) - 1:
-		pts.push_back([b + tb * 1.5, tb, float(st["yb"])])
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	tool.set_normal(Vector3.UP)
-	for row in pts:
-		for s: float in [1.0, -1.0]:
-			var q: Vector2 = row[0] - (row[1] as Vector2).orthogonal() * half * s
-			tool.set_uv(Vector2(half * s, 0.0))
-			tool.add_vertex(Vector3(q.x, float(row[2]) + 0.05, q.y))
-	var mi := MeshInstance3D.new()
-	mi.mesh = tool.commit()
-	mi.material_override = _mat_shaped(3, _look["lane"], _look["dirt"][1], 3, half, 1.4)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.set_meta("noshift", true)
-	add_child(mi)
+	var line: Array[Array] = []
+	for i in 7:
+		var t := i / 6.0
+		line.append([_wind_point(a, b, ta, tb, t), _wind_tangent(a, b, ta, tb, t), lerpf(float(st["ya"]), float(st["yb"]), t)])
+	add_child(_road_floor.street(line))
 
 
 ## The meadow between squares and streets: scattered trees (thick near the boundary), rocks, and the odd pond.
