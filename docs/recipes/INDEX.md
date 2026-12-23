@@ -43,6 +43,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
 | change the grass layer, camera distance or house outline strength | `grass-jam.md` |
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
+| shorten a loading wait, or make the build smaller | `loading.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
 | hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |
