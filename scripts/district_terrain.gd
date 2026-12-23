@@ -223,22 +223,6 @@ func dmin(p: Vector2) -> float:
 	return best
 
 
-## Distance from p to the nearest paved ground: a square's paving disc (`paving` maps a square id to its paving radius,
-## 0 for none) or a street strip. Dirt and grass don't count, so grass tufts may stand on them.
-func dmin_paved(p: Vector2, paving: Dictionary) -> float:
-	var best := INF
-	var list: PackedInt32Array = _dgrid.get(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL))), PackedInt32Array())
-	for i in list:
-		var d: Dictionary = _defs[i]
-		if d["kind"] == "square":
-			var pr := float(paving.get(d["id"], 0.0))
-			if pr > 0.0:
-				best = minf(best, p.distance_to(d["c"]) - pr)
-		else:
-			best = minf(best, _seg_dist(p, d["a"], d["b"]) - street_half)
-	return best
-
-
 func _place_ponds() -> void:
 	for lk in lakes:
 		ponds.append({"c": lk["c"], "r": float(lk["r"]), "lake": true})
@@ -440,74 +424,42 @@ func tile_mesh(o: Vector2) -> ArrayMesh:
 	return mesh
 
 
-## A paved ribbon along a street that rises or falls: a smooth ramp, or, where the rise is large, a flight of
-## stairs (treads of 0.3 m). Each piece is its own quad, so there is no shared-vertex bookkeeping.
+## The flight of stairs in a street that rises steeply: treads of 0.3 m, only where it climbs (the level stretches either side
+## are the street's own floor). Each piece is its own quad, so there is no shared-vertex bookkeeping.
 func ribbon_mesh(a: Vector2, b: Vector2, ya: float, yb: float, half: float) -> ArrayMesh:
 	var len_ := a.distance_to(b)
 	var dir := (b - a).normalized()
 	var side := Vector2(-dir.y, dir.x) * half
-	var stairs := absf(yb - ya) >= STAIR_MIN_RISE
-	var steps := maxi(int(ceil(len_ / (0.5 if stairs else 2.0))), 2)
+	var steps := maxi(ceili(len_ / 0.5), 2)
 	var tread := 0.3
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var idx := PackedInt32Array()
-	var prev_top := -1000.0
+	var prev_top := ya + 0.05
 	for s in steps:
 		var t0 := float(s) / float(steps)
 		var t1 := float(s + 1) / float(steps)
 		var p0 := a.lerp(b, t0)
 		var p1 := a.lerp(b, t1)
-		var y0 := street_y(ya, yb, len_, t0)
-		var y1 := street_y(ya, yb, len_, t1)
+		var line := street_y(ya, yb, len_, (t0 + t1) * 0.5)
+		var level := is_equal_approx(line, ya) or is_equal_approx(line, yb)
 		# near a square the land leaves the street's own line, and the stones go with it (THE-294)
-		if stairs:
-			var mid := (p0 + p1) * 0.5
-			y0 = roundf(maxf(street_y(ya, yb, len_, (t0 + t1) * 0.5), height(mid)) / tread) * tread
-			y1 = y0
-		else:
-			for k in 5:
-				var across := side * (float(k) / 2.0 - 1.0)
-				y0 = maxf(y0, drawn(p0 + across))
-				y1 = maxf(y1, drawn(p1 + across))
-		y0 += 0.05
-		y1 += 0.05
-		var base := verts.size()
-		verts.append(Vector3(p0.x - side.x, y0, p0.y - side.y))
-		verts.append(Vector3(p0.x + side.x, y0, p0.y + side.y))
-		verts.append(Vector3(p1.x - side.x, y1, p1.y - side.y))
-		verts.append(Vector3(p1.x + side.x, y1, p1.y + side.y))
-		var up_n := Vector3(-dir.x * (y0 - y1), len_ / float(steps), -dir.y * (y0 - y1)).normalized() if not stairs else Vector3.UP
-		for k in 4:
-			norms.append(up_n)
-		# clockwise from above: x right, z toward the viewer: (0,0) -> (1,0) -> (0,1) where u runs across (+side) and v along
-		var l0 := verts[base]
-		var r0 := verts[base + 1]
-		var cross_z := (r0.x - l0.x) * (verts[base + 2].z - l0.z) - (r0.z - l0.z) * (verts[base + 2].x - l0.x)
-		if cross_z > 0.0:
-			idx.append_array(PackedInt32Array([base, base + 1, base + 2, base + 1, base + 3, base + 2]))
-		else:
-			idx.append_array(PackedInt32Array([base, base + 2, base + 1, base + 1, base + 2, base + 3]))
-		if stairs and prev_top > -999.0 and absf(y0 - prev_top) > 0.01:
-			var rb := verts.size()
-			var lo_y := minf(y0, prev_top)
-			var hi_y := maxf(y0, prev_top)
-			verts.append(Vector3(p0.x - side.x, lo_y, p0.y - side.y))
-			verts.append(Vector3(p0.x + side.x, lo_y, p0.y + side.y))
-			verts.append(Vector3(p0.x - side.x, hi_y, p0.y - side.y))
-			verts.append(Vector3(p0.x + side.x, hi_y, p0.y + side.y))
-			var face := Vector3(-dir.x, 0, -dir.y) if y0 > prev_top else Vector3(dir.x, 0, dir.y)
-			for k in 4:
-				norms.append(face)
-			# the riser faces back down the flight when rising: pick the winding that faces `face`
-			var e1 := verts[rb + 1] - verts[rb]
-			var e2 := verts[rb + 2] - verts[rb]
-			var n := e2.cross(e1)   # clockwise-front: normal is e2 x e1 for (0,1,2)
-			if n.dot(face) > 0.0:
-				idx.append_array(PackedInt32Array([rb, rb + 1, rb + 2, rb + 1, rb + 3, rb + 2]))
-			else:
-				idx.append_array(PackedInt32Array([rb, rb + 2, rb + 1, rb + 1, rb + 2, rb + 3]))
-		prev_top = y0
+		var top := (line if level else roundf(maxf(line, height((p0 + p1) * 0.5)) / tread) * tread) + 0.05
+		if not level:
+			var at := verts.size()
+			for q: Vector2 in [p0 - side, p0 + side, p1 - side, p1 + side]:
+				verts.append(Vector3(q.x, top, q.y))
+				norms.append(Vector3.UP)
+			_quad(idx, verts, at, Vector3.UP)
+		if absf(top - prev_top) > 0.01:
+			var at := verts.size()
+			var face := Vector3(-dir.x, 0, -dir.y) if top > prev_top else Vector3(dir.x, 0, dir.y)
+			for y: float in [minf(top, prev_top), maxf(top, prev_top)]:
+				for q: Vector2 in [p0 - side, p0 + side]:
+					verts.append(Vector3(q.x, y, q.y))
+					norms.append(face)
+			_quad(idx, verts, at, face)
+		prev_top = top
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -516,3 +468,9 @@ func ribbon_mesh(a: Vector2, b: Vector2, ya: float, yb: float, half: float) -> A
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+
+## Two triangles over the four corners from `at` (two rows of two), wound to be seen from the side `face` points to.
+func _quad(idx: PackedInt32Array, verts: PackedVector3Array, at: int, face: Vector3) -> void:
+	var over := (verts[at + 2] - verts[at]).cross(verts[at + 1] - verts[at]).dot(face) > 0.0
+	idx.append_array(PackedInt32Array([at, at + 1, at + 2, at + 1, at + 3, at + 2] if over else [at, at + 2, at + 1, at + 1, at + 2, at + 3]))
