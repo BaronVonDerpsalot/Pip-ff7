@@ -219,6 +219,7 @@ func _main_rows() -> Array[Dictionary]:
 		_page_row("Shake and feel", "feel", "Screen shake, rumble, flashing, and the bounce in Pip's step."),
 		_page_row("Controls", "controls", "Change which keys and pad buttons do what."),
 		_toggle("Easy minigames", "easy_minigames", "Slower, roomier, more forgiving minigames, race and tiptoe."),
+		_toggle("Turning minimap", "minimap_turns", "The little map turns as Pip does, so he always points up. Off keeps north at the top."),
 	]
 	if GameSettings.has_window():
 		rows.append(_toggle("Full screen", "full_screen", "Fill the whole screen, or play in a window."))
