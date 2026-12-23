@@ -1,14 +1,13 @@
 {
 	"title": "Minigame: Mushroom snake",
 	"look": [
-		"Five proper ice creams in five flavours, sprinkles when he eats one, and giant mushrooms breathing round the board.",
-		"It has its own tune: a giddy fairground waltz that speeds up with every ice cream. Do you like it?",
-		"The cone and the sundae are new models."
+		"The count jumps with every ice cream, and you're told at halfway and for the last three.",
+		"It has its own tune: a giddy fairground waltz that speeds up with every ice cream. Do you like it?"
 	],
 	"pr": 538,
 	"card": "THE-286",
 	"added": "2026-12-22",
-	"rev": 4,
+	"rev": 5,
 	"order": 210,
 	"jump": {
 		"game": "mushroom_snake",

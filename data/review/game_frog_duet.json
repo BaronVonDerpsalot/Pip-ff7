@@ -1,8 +1,9 @@
 {
 	"title": "Minigame: Frog duet",
 	"look": [
-		"Pip hops out over the lake to the frogs. Does it feel like part of the village?",
-		"Is anything on the lake or behind him in the way?"
+		"Get a note wrong on purpose: the frog you should have picked now hops, then they croak the tune again. The dots light up as the tune goes by.",
+		"Does easy mode (Start or Tab) feel fair? It's six notes instead of eight, with five slips.",
+		"Pip hops out over the lake to the frogs. Does it feel like part of the village?"
 	],
 	"pr": 491,
 	"card": "THE-255",
@@ -19,5 +20,5 @@
 			-55
 		]
 	},
-	"rev": 2
+	"rev": 3
 }

@@ -571,9 +571,7 @@ func _show_hud() -> void:
 
 ## A word on the HUD jumps when what it counts changes.
 func _pop(label: Label) -> void:
-	label.pivot_offset = label.size * 0.5
-	label.scale = Vector2.ONE * 1.3
-	label.create_tween().tween_property(label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	HudPop.pop(label, 1.3)
 
 
 func _build_hud() -> void:
