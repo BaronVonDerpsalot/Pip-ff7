@@ -43,14 +43,16 @@ jobs:
           tpz=Godot_v4.7.2-stable_export_templates.tpz
           curl -fsSLO "$base/$zip" && curl -fsSLO "$base/$tpz" && curl -fsSL -o sums.txt "$base/SHA512-SUMS.txt"
           grep -E " ($zip|$tpz)\$" sums.txt | sha512sum -c -
-          unzip -q "$zip"
+          7z x -y "$zip" > /dev/null
           dest="$APPDATA/Godot/export_templates/4.7.2.stable"
           mkdir -p "$dest"
-          unzip -joq "$tpz" 'templates/windows_*_x86_64*' templates/version.txt templates/icudt_godot.dat -d "$dest"
+          7z e -y -tzip "$tpz" -o"$(cygpath -w "$dest")" 'templates/windows_*_x86_64*' templates/version.txt templates/icudt_godot.dat > /dev/null
+          ls "$dest"
           rm "$tpz"
           echo "GODOT=$(cygpath -m "$PWD")/Godot_v4.7.2-stable_win64_console.exe" >> "$GITHUB_ENV"
 
       - name: Build a gift copy
+        id: build
         run: |
           python tools/build/set_regions.py
           python tools/build/update.py stamp
@@ -64,7 +66,7 @@ jobs:
         run: python tools/build/test_updater.py "../builds/gift-base/$(cat ../builds/gift-base/given.txt).exe"
 
       - name: Make an update and play the game with it
-        if: always()
+        if: always() && steps.build.outcome == 'success'
         run: |
           printf '\n; changed by the updater test\n' >> lines/menu.cfg
           python tools/build/update.py patch > "$RUNNER_TEMP/patch.log" 2>&1 || bad=1
