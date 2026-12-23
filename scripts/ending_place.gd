@@ -203,11 +203,11 @@ func _village() -> void:
 		_lamp(Vector3(l[0], 0.0, l[1]))
 	_build_bunting()
 	for s: Array in [[-8.6, -8.0, 45.0, "stall-red"], [8.9, -8.2, -45.0, "stall-green"]]:
-		_piece(T + String(s[3]) + ".glb", Vector3(s[0], 0.0, s[1]), s[2], 2.7, 0.0, Color.WHITE, 0.04)
+		_piece(T + String(s[3]) + ".glb", Vector3(s[0], 0.0, s[1]), float(s[2]) + 90.0, 2.7, 0.0, Color.WHITE, 0.04)
 		var turn := Basis(Vector3.UP, deg_to_rad(s[2]))
 		for k in 2:
 			_piece(PROPS + ["apple_basket", "fruit_stack", "ice_cream_tub", "apple_basket"][k + (2 if s[0] > 0.0 else 0)] + ".glb",
-					Vector3(s[0], 0.0, s[1]) + turn * Vector3(-0.55 + 1.1 * k, 1.0, 0.45), s[2], 0.0, 0.5, Color.WHITE, 0.02)
+					Vector3(s[0], 0.0, s[1]) + turn * Vector3(-0.55 + 1.1 * k, 1.0, 0.4), s[2], 0.0, 0.5, Color.WHITE, 0.02)
 	_trees(70, 24.0, 75.0, 0.0)
 	for i in 16:
 		var a := PI + PI * i / 15.0

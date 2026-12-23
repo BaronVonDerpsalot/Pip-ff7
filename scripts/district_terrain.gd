@@ -14,6 +14,7 @@ const REACH := 45.0             # how far a square's or street's height pulls on
 const W_GROUND := 0.0011        # the pull of sea level (about 30 m): far from every square the land is flat
 const CELL := 64.0
 const BASE := -0.04
+const UNDER_STONES := 0.22      # half a stair tread and a bit
 const TILE := 48.0
 const TILE_N := 8
 const TILE_N_WATER := 24         # tiles with a shoreline: 2 m cells, so the drawn bank matches height(p)
@@ -62,6 +63,9 @@ func walk_radius() -> float:
 	return br - 32.0
 
 
+var _fine := {}   ## corners of the ground tiles that need the small cells
+
+
 func setup(defs: Array[Dictionary], squares: Dictionary, p_street_half: float, p_open: bool, centre: Vector2, radius: float) -> void:
 	street_half = p_street_half
 	open_world = p_open
@@ -105,6 +109,15 @@ func setup(defs: Array[Dictionary], squares: Dictionary, p_street_half: float, p
 		_bucket(_hgrid, i, box.position, box.end)
 	if open_world:
 		_place_ponds()
+	for i in _defs.size():   # 6 m cells cut across a street that climbs, and grass came up through its stones (THE-294)
+		if _climbs(i):
+			var a: Vector2 = _defs[i]["a"]
+			var b: Vector2 = _defs[i]["b"]
+			var n := maxi(int(a.distance_to(b) / 4.0), 1)
+			for k in n + 1:
+				var p := a.lerp(b, float(k) / n)
+				for off: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+					_fine[((p + off * (street_half + 2.0)) / TILE).floor() * TILE] = true
 
 
 ## Does this square or street belong to the high land itself (a mesa's square, a street up the climb)?
@@ -309,14 +322,30 @@ func drawn(p: Vector2) -> float:
 	var q := (p - o) / cs
 	var c := q.floor()
 	var f := q - c
-	var b := height(o + (c + Vector2(1, 0)) * cs)
-	var d := height(o + (c + Vector2(0, 1)) * cs)
+	var b := _dot(o + (c + Vector2(1, 0)) * cs)
+	var d := _dot(o + (c + Vector2(0, 1)) * cs)
 	if f.x + f.y <= 1.0:
-		return height(o + c * cs) * (1.0 - f.x - f.y) + b * f.x + d * f.y + BASE
-	return height(o + (c + Vector2.ONE) * cs) * (f.x + f.y - 1.0) + b * (1.0 - f.y) + d * (1.0 - f.x) + BASE
+		return _dot(o + c * cs) * (1.0 - f.x - f.y) + b * f.x + d * f.y + BASE
+	return _dot(o + (c + Vector2.ONE) * cs) * (f.x + f.y - 1.0) + b * (1.0 - f.y) + d * (1.0 - f.x) + BASE
+
+
+## One corner of the drawn mesh: the land, let down a little under a climbing street's stones so none of it shows through them.
+func _dot(p: Vector2) -> float:
+	var y := height(p)
+	if _fine.has((p / TILE).floor() * TILE):
+		for i: int in _dgrid.get(Vector2i(int(floor(p.x / CELL)), int(floor(p.y / CELL))), PackedInt32Array()):
+			if _climbs(i) and _seg_dist(p, _defs[i]["a"], _defs[i]["b"]) < street_half - 0.7:
+				return y - UNDER_STONES
+	return y
+
+
+func _climbs(i: int) -> bool:
+	return _dy[i].has("ya") and absf(float(_dy[i]["ya"]) - float(_dy[i]["yb"])) > 0.3
 
 
 func _tile_cells(o: Vector2) -> int:
+	if _fine.has(o):
+		return TILE_N_WATER
 	for pd in ponds:
 		if (o + Vector2(TILE, TILE) * 0.5).distance_to(pd["c"]) < float(pd["r"]) + 12.0 + TILE * 0.71:
 			return TILE_N_WATER
@@ -342,6 +371,26 @@ func tile_origins() -> Array[Vector2]:
 	return out
 
 
+## Where a tile of small cells meets one of big cells, its edge takes the big cells' straight lines, or a slit shows between.
+func _sew_edges(o: Vector2, hs: PackedFloat32Array, m: int, n: int) -> PackedFloat32Array:
+	var ratio := TILE_N_WATER / TILE_N
+	for e in 4:
+		var out: Vector2 = [Vector2(-TILE, 0), Vector2(TILE, 0), Vector2(0, -TILE), Vector2(0, TILE)][e]
+		if _tile_cells(o + out) != TILE_N:
+			continue
+		var fixed := 1 if e % 2 == 0 else n + 1
+		for i in n + 1:
+			var k := i % ratio
+			if k == 0:
+				continue
+			var at0 := i - k + 1
+			var at1 := at0 + ratio
+			var h0 := hs[at0 * m + fixed] if e < 2 else hs[fixed * m + at0]
+			var h1 := hs[at1 * m + fixed] if e < 2 else hs[fixed * m + at1]
+			hs[((i + 1) * m + fixed) if e < 2 else (fixed * m + i + 1)] = lerpf(h0, h1, float(k) / ratio)
+	return hs
+
+
 ## One ground tile as a mesh: flat tiles are two triangles. Triangles wind clockwise seen from above.
 func tile_mesh(o: Vector2) -> ArrayMesh:
 	var n := _tile_cells(o)
@@ -352,10 +401,12 @@ func tile_mesh(o: Vector2) -> ArrayMesh:
 	var flat := true
 	for j in m:
 		for i in m:
-			var h := height(o + Vector2(i - 1, j - 1) * cs)
+			var h := _dot(o + Vector2(i - 1, j - 1) * cs)
 			hs[j * m + i] = h
 			if absf(h) > 0.004:
 				flat = false
+	if n == TILE_N_WATER:
+		hs = _sew_edges(o, hs, m, n)
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var idx := PackedInt32Array()
@@ -409,9 +460,16 @@ func ribbon_mesh(a: Vector2, b: Vector2, ya: float, yb: float, half: float) -> A
 		var p1 := a.lerp(b, t1)
 		var y0 := street_y(ya, yb, len_, t0)
 		var y1 := street_y(ya, yb, len_, t1)
+		# near a square the land leaves the street's own line, and the stones go with it (THE-294)
 		if stairs:
-			y0 = roundf(street_y(ya, yb, len_, (t0 + t1) * 0.5) / tread) * tread
+			var mid := (p0 + p1) * 0.5
+			y0 = roundf(maxf(street_y(ya, yb, len_, (t0 + t1) * 0.5), height(mid)) / tread) * tread
 			y1 = y0
+		else:
+			for k in 5:
+				var across := side * (float(k) / 2.0 - 1.0)
+				y0 = maxf(y0, drawn(p0 + across))
+				y1 = maxf(y1, drawn(p1 + across))
 		y0 += 0.05
 		y1 += 0.05
 		var base := verts.size()

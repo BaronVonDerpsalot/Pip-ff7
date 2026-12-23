@@ -21,6 +21,7 @@ const STALL_RECENT := 12        ## a line said at a stall isn't heard there agai
 const QUEUE_MAX := 5            ## villagers in one line (the one being served counts); a sixth walks on
 const QUEUE_GAP := 0.95         ## metres between people in a line
 const QUEUE_PATIENCE := 45.0    ## seconds in a line before giving up (not counting the turn at the front)
+const WADDLE_PER_M := 11.0      ## radians of the rocking step per metre, for bodies without a walk clip
 const FAR_R := 20.0             ## beyond this from both Pip and the camera a villager is stepped every third tick
 ## Spot names that are worked out when the step starts (a fresh free point each day), so no spots table is needed.
 const DYNAMIC_SPOTS := ["roam", "roam_far", "near", "center", "rim", "stall_any"]
@@ -168,6 +169,8 @@ func tick(delta: float, pip_xz: Vector2, busy: bool) -> void:
 	for s: Dictionary in _near:   # only those near Pip: the rest are looked at twice a second, in _bind
 		if is_instance_valid(s["node"]) and not s["n"].has("fled") and (s["pos"].distance_to(pip_xz) < active_r or s["phase"] == "chat"):
 			live.append(s)
+		else:
+			_hold_still(s)
 	if eff == 1 and live.size() > 4:
 		live.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].distance_to(pip_xz) < b["pos"].distance_to(pip_xz))
 		live.resize(4)
@@ -237,6 +240,7 @@ func _rebuild_near() -> void:
 			keep.append(s)
 		else:
 			_leave_attraction(s)   # frozen far away: do not hold up a line or a group
+			_hold_still(s)
 			var m := s.get("marker") as Node3D
 			if m != null:
 				m.visible = false
@@ -545,7 +549,7 @@ func _step(s: Dictionary, dt: float, pip: Vector2, busy: bool) -> void:
 					s["home_after"] = false
 					s["phase"] = "vanish"
 					s["t"] = 0.45
-					_idle(s, false)
+					_idle(s, true)
 				else:
 					_next(s)
 		"queue":
@@ -556,7 +560,10 @@ func _step(s: Dictionary, dt: float, pip: Vector2, busy: bool) -> void:
 			_chat_go(s, dt)
 		"chat":
 			_chat(s, dt)
+		"chat_hold":   # being talked to
+			_idle(s, true, "chat")
 		"say":
+			_idle(s, true)
 			s["t"] -= dt
 			if s["t"] <= 0.0:
 				_release_bubble(s)
@@ -610,6 +617,7 @@ func _begin(s: Dictionary) -> void:
 		"enter_house":
 			s["phase"] = "vanish"
 			s["t"] = 0.45
+			_idle(s, true)
 		"walk_to", "stroll_home":
 			var target := Vector2.INF
 			if verb == "stroll_home":
@@ -985,6 +993,15 @@ func _idle(s: Dictionary, standing: bool, clip := "") -> void:
 			SharedClips.stand(a, clip)
 		else:
 			SharedClips.walk(a)
+	else:
+		s["waddle"] = not standing
+
+
+## Nobody steps this one now (too far from Pip), so it must not go on walking on the spot (THE-294).
+func _hold_still(s: Dictionary) -> void:
+	var a: Variant = s["anim"]
+	if a != null and is_instance_valid(a) and not s["n"].has("fled") and not s["n"].has("reacting"):
+		SharedClips.freeze(a as AnimationPlayer)
 
 
 func _set_scale(s: Dictionary, k: float) -> void:
@@ -1023,7 +1040,14 @@ func _apply(s: Dictionary) -> void:
 	var pos: Vector2 = s["pos"]
 	var gy: float = host.call("_ground_y", pos.x, pos.y)
 	var node: Node3D = s["node"]
-	node.position = Vector3(pos.x, gy + s["dy"], pos.y)
+	var hop := 0.0
+	if s["anim"] == null:   # a goose has no walk to play: she rocks from foot to foot as she goes, and doesn't slide
+		var on: bool = s.get("waddle", false)
+		s["gone"] = float(s.get("gone", 0.0)) + Vector2(node.position.x, node.position.z).distance_to(pos)
+		var beat := sin(float(s["gone"]) * WADDLE_PER_M)
+		node.rotation.z = beat * 0.13 if on else lerpf(node.rotation.z, 0.0, 0.2)
+		hop = absf(beat) * 0.04 if on else 0.0
+	node.position = Vector3(pos.x, gy + s["dy"] + hop, pos.y)
 	var blob: Node3D = s["blob"]
 	if blob != null and is_instance_valid(blob):
 		blob.position = Vector3(pos.x, gy + 0.12, pos.y)
@@ -1094,7 +1118,7 @@ func _chat_go(s: Dictionary, dt: float) -> void:
 			_next(s)
 			return
 	var pp := _partner_xz(p)
-	var near_r := 2.9 if p["pos_of"] == "stall" else 2.0
+	var near_r := 3.6 if p["pos_of"] == "stall" else 2.0   # a keeper is behind the counter
 	if (p["pos_of"] == "walker" and (p["s"]["inside"] or p["s"]["phase"] == "chat_go")) or s["t"] <= 0.0:
 		s["partner"] = {}
 		_next(s)

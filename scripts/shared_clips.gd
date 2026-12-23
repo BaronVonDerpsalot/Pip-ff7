@@ -82,10 +82,15 @@ static func walk(anim: AnimationPlayer) -> void:
 		anim.play()
 
 
-## Too far off to be seen moving: costs nothing.
+## Too far off to be seen moving: costs nothing. A walker is put on both feet first, not left in mid stride.
 static func freeze(anim: AnimationPlayer) -> void:
-	if anim.is_playing() and not anim.has_meta("dancing") and not anim.has_meta("acting"):
-		anim.pause()
+	if not anim.is_playing() or anim.has_meta("dancing") or anim.has_meta("acting"):
+		return
+	var idle := String(anim.get_meta("idle_clip", ""))
+	if idle != "" and anim.current_animation == String(anim.get_meta("walk_clip", "")):
+		anim.play(idle, 0.0)
+		anim.advance(0.0)
+	anim.pause()
 
 
 ## Dances in time, and goes on until `stop_dance` whatever else asks for a clip: the clip is stretched to a whole number of beats and joined where the music is. False when this body can't.

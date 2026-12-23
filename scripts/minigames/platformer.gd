@@ -778,7 +778,7 @@ func _build_picker() -> void:
 		_picker.add_child(label)
 		_picker_labels.append(label)
 	var how := _make_label(40, 10)
-	how.text = "Run and jump to the flag.\nJump on blobs, snails and geese.\nKeep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!\n\nEvery level hides an ice cream."
+	how.text = "Run and jump to the flag.\nJump on blobs, snails and geese.\nKeep off the spikes.\nA tumble only costs you a walk back\nto the last little flag.\n\nPip's fart clears walkers behind him.\nIn mid-air it's one more jump!\nEvery level hides an ice cream."
 	how.position = Vector2(1130, 150)
 	_picker.add_child(how)
 	_picker_keys = _make_label(40, 10)
