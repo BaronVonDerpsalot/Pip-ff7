@@ -14,7 +14,7 @@ decoding, not the graphics card, so compare runs with each other, never with the
   for the streets and for the grass within `GRASS_NEAR` metres.
 
 ## What the build weighs
-The gift .exe went from 505 to 320 MB on 2026-12-23 (109 MB of it is the engine). A new model's or painting's texture imports as
+The gift .exe went from 505 to 325 MB on 2026-12-23 (109 MB of it is the engine). A new model's or painting's texture imports as
 **lossless** by default: 1.5 MB for a 1024 px picture that is 0.1 MB as lossy. Set `compress/mode=1` in its `.import`, with
 `compress/lossy_quality` 0.8 for a model and 0.9 for a painting shown full screen. Never on data: masks, depth maps, palettes,
 `frog_areas.png`, the world map's `height` and `biome`. What no scene opens is named in the DROP lists of `tools/build/set_regions.py`;
