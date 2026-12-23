@@ -3,7 +3,7 @@ shader_type spatial;
 // the back, over the crest and down to the lip that creeps in along the ground (1); UV.x goes once round. Everything is
 // worked out here from three numbers the script moves: rise (how high the crest stands), lip (how far in the front has come,
 // in metres from the middle) and shove (a push outward on the beat).
-render_mode unshaded, cull_disabled, shadows_disabled;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 
 uniform float rise : hint_range(0.0, 1.0) = 0.0;
 uniform float lip = 26.0;
