@@ -294,7 +294,7 @@ func _move_pip(delta: float) -> void:
 	var gone := pip_at - before
 	if gone.length() > 0.001:
 		pip_yaw = atan2(gone.x, gone.z)
-		pip_play("pip_creep" if _there and _way_to >= _way else "pip_run", 1.5)
+		pip_play("pip_creep" if _there and _way_to >= _way else "pip_run", 1.2)
 	elif _state == "playing":  # frozen mid-tiptoe while he crosses; at ease, facing us, on the cards
 		pip_yaw = lerpf(PATH_FROM, PATH_TO, _way) + PI / 2.0
 		_pip_anim.speed_scale = 0.0 if _pip_clip == "pip_creep" else 1.0

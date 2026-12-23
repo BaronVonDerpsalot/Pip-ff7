@@ -170,12 +170,13 @@ func _add_pip(tall := 1.15) -> void:
 	for clip in _pip_anim.get_animation_list():
 		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_pip.scale = Vector3.ONE * 0.26 * tall / 1.15
+	PipFace.wake(_pip)
 	pip_does("pip_idle")
 
 
 func pip_does(clip: String) -> void:
 	_pip_anim.play(clip, 0.2)
-	_pip_anim.speed_scale = 1.5 if clip == "pip_walk" else 1.0
+	_pip_anim.speed_scale = PipLoops.beat(clip)
 
 
 func pip() -> Node3D:

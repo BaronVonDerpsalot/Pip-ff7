@@ -1,0 +1,34 @@
+{
+	"title": "New models 1: seven new villagers",
+	"look": [
+		"Squirrels, an otter, a hedgehog, a mouse child and two new frogs walk about the squares. Do they look at home? Do the squirrels move better?",
+		"Stand still near a few of them: they shrug, scratch their heads, look about and rub their brows now and then, and wave their arms more when they talk.",
+		"Anything you don't like: pause, Debug menu, New models, and switch that one off to get the old one back."
+	],
+	"pr": 538,
+	"card": "THE-293",
+	"added": "2026-12-23",
+	"order": 12,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-4,
+			8
+		],
+		"see": [
+			{
+				"at": "A",
+				"say": "Watch who walks about Hall Square."
+			},
+			{
+				"at": "B",
+				"say": "Have a look round this square too.",
+				"near": 12
+			}
+		]
+	}
+}

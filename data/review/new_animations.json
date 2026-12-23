@@ -1,0 +1,29 @@
+{
+	"title": "The 60 new animations",
+	"look": [
+		"Pause, Debug menu, Animations: pick a creature, put it beside Pip, then go through the list. The mushrooms have the mean ones, from the scheming hand rub to the ground slam.",
+		"\"Villagers near Pip do it\" makes everyone close by do the one you picked. Try cheer, tantrum or bow in a busy square.",
+		"Which ones make you laugh? Those are the ones to use more."
+	],
+	"pr": 538,
+	"card": "THE-293",
+	"added": "2026-12-23",
+	"order": 15,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-6,
+			2
+		],
+		"see": [
+			{
+				"at": "A",
+				"say": "Open the debug menu here and try the Animations page."
+			}
+		]
+	}
+}

@@ -85,8 +85,12 @@ func fart() -> void:
 
 
 ## Call every physics step: a footfall sounds each half of the walk clip, so it keeps time with his legs.
+## The loops whose feet are heard. Each is two steps, landing at its start and half way (PipLoops). On tiptoe he makes no sound.
+const STEPPING: Array[String] = ["walk", "trot", "run"]
+
+
 func walk_tick(anim: AnimationPlayer, moving: bool, ground := "grass") -> void:
-	if not moving or anim == null or not anim.current_animation.contains("walk"):
+	if not moving or anim == null or not STEPPING.any(func(k: String) -> bool: return anim.current_animation.contains(k)):
 		_half = -1
 		return
 	var half := int(anim.current_animation_position / maxf(anim.current_animation_length, 0.01) * 2.0)

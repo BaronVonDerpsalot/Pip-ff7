@@ -164,6 +164,9 @@ var _leaving := false
 var _ambience: CrowdAmbience  # crowd murmur and market bustle that swell with the villagers near Pip (scripts/crowd_ambience.gd)
 var _routines: NpcRoutines  # villagers' daily routines (lines/routines.txt, docs/recipes/npc-routines.md)
 var _story: Story3D  # conversations, cutscenes and quests from the lines files (THE-197, docs/recipes/story-3d.md)
+## The place only stands behind the title (TitleWorld): it streams in and its people go about their day, but nothing plays,
+## speaks, saves or reads a button, and somebody else holds the camera.
+var backdrop := false
 ## Probes hold the streaming still (nothing loads or unloads by distance) while they build everything at once.
 var stream_frozen := false
 ## Probes: print where Pip is every 30 s of a walk.
@@ -255,11 +258,26 @@ func _ready() -> void:
 	_apply_light(_light_name)
 	QuestLog.events.finished.connect(_on_quest_finished_sound)
 	_update_stream(true)
-	FirstSight.begin(self, back.is_empty())
-	_firefly = FireflyCompanion.attach(self)
+	if backdrop:
+		_go_quiet()
+	else:
+		FirstSight.begin(self, back.is_empty())
+		_firefly = FireflyCompanion.attach(self)
 	if Quality.current() <= Quality.Tier.MEDIUM:
 		_cam_pitch = deg_to_rad(PITCH_SLOW)
 	_run_flags(args)
+
+
+## Behind the title: no map, words or marks, and nothing that waits for Pip.
+func _go_quiet() -> void:
+	for n: Node in [_story, murk_fight, _react, _ambience]:
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+	for layer: CanvasLayer in find_children("*", "CanvasLayer", true, false):
+		if layer is TiltShift3D:
+			continue
+		layer.visible = false
+		if layer == _map_hud:
+			layer.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## The time-of-day light; the fairy lights come on with "night".
@@ -1306,6 +1324,7 @@ func _build_people_pip_only() -> void:
 	_pip_anim = _pip.get_node("AnimationPlayer") as AnimationPlayer
 	for clip in _pip_anim.get_animation_list():
 		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	PipFace.wake(_pip)
 	_pip_anim.play("pip_idle")
 	_pip.scale = Vector3.ONE * PIP_SCALE
 	_blob(Vector3.ZERO, 0.6)
@@ -1495,6 +1514,7 @@ func _preload_models() -> void:
 		paths.append(p)
 	for s in SKINS:
 		paths.append(C + "frog/skins/%s.png" % s)
+	paths.append_array(NewModels.town_paths())
 	_preload_paths = paths
 	_feed_preload()
 
@@ -1622,9 +1642,13 @@ func _build_next() -> void:
 				await get_tree().process_frame
 				if not is_inside_tree():
 					return  # the scene was left meanwhile
+			var walkers: Array[String] = []
 			for cp in ["frog/frog_live.glb", "squirrel_cel/squirrel_cel_live.glb", "goose/goose_live.glb", "ox/ox_live.glb", "beetle/beetle_live.glb", "badger/badger_live.glb", "firefly/firefly_live.glb", "donkey/donkey_live.glb"]:
+				walkers.append(C + cp)
+			walkers.append_array(NewModels.paths(NewModels.VILLAGERS.keys()))
+			for cp in walkers:
 				var n1 := get_child_count()
-				_creature(C + cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
+				_creature(cp, Vector3(0, -50, 0), 0.0, 1.0, null, Color.WHITE, 0.02)
 				for i in range(get_child_count() - 1, n1 - 1, -1):
 					get_child(i).queue_free()
 				await get_tree().process_frame
@@ -2638,23 +2662,43 @@ const KEEPER_BACK := 1.3    # from the stall's middle to the keeper; the table t
 const KEEPER_STEP := 0.25
 
 
+## Where a stall's keeper stands, from its middle, clear of the table: x to their left, y the step under them, z behind.
+## Measured on the models (THE-294): the new red one has a cabinet at its back and a nook beside it.
+func _keeper_place(turn: int) -> Vector3:
+	if NewModels.path("stall_a" if turn % 2 == 0 else "stall_b") == "":
+		return Vector3(0, KEEPER_STEP, -KEEPER_BACK)
+	return Vector3(0.84, 0.03, -0.62) if turn % 2 == 0 else Vector3(0, 0, -0.35)
+
+
+## A market stall: the new red and green ones by turns (NewModels), or the kit's. Returns how high its counter is.
+func _market_stall(pos: Vector3, yaw: float, turn: int, tint := Color.WHITE) -> float:
+	var file := NewModels.path("stall_a" if turn % 2 == 0 else "stall_b")
+	if file == "":
+		_piece(T + "stall-red.glb", pos, yaw + STALL_TURN, 2.7, 0.0, tint, 0.04)
+		return 1.0
+	_piece(file, pos, yaw, 3.4, 0.0, tint, 0.03)
+	return 0.74
+
+
 func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, quest_marker := "", story_id := "", sq_id := "") -> void:
 	_note_sight("stall", p)
 	var d := look_at_p - p
 	var yaw := rad_to_deg(atan2(d.x, d.y))
 	var pos := Vector3(p.x, 0, p.y)
-	_piece(T + "stall-red.glb", pos, yaw + STALL_TURN, 2.7, 0.0, Color.WHITE, 0.04)
+	var high := _market_stall(pos, yaw, goods_idx)
+	var place := _keeper_place(goods_idx)
 	var goods := ["apple_basket", "fruit_stack", "ice_cream_tub", "apple_basket", "fruit_stack"]
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for k in 2:
-		var wp := pos + rot * Vector3(-0.55 + 1.1 * k, 1.0, 0.4)
+		var wp := pos + rot * Vector3(-0.55 + 1.1 * k - place.x * 0.65, high, 0.4)   # not in front of the keeper
 		_piece(C + "props/%s.glb" % goods[(goods_idx + k) % goods.size()], wp, yaw + _rng.randf_range(-20, 20), 0.0, 0.5, Color.WHITE, 0.02)
 	_blockers.append({"c": p, "r": 1.45})
 	if cc0_props:
 		_cc0_stall(pos, yaw, goods_idx)
-	# the keeper stands clear of the table, on a step that brings head and hands over the counter (THE-294)
-	var behind := pos + rot * Vector3(0, KEEPER_STEP, -KEEPER_BACK)
-	_box(Vector3(1.5, KEEPER_STEP, 0.75), _mat(7, Color("8a6240")), Vector3(behind.x, 0, behind.z), yaw)
+	# the keeper stands clear of the table, on a step where the counter would hide head and hands (THE-294)
+	var behind := pos + rot * place
+	if place.y > 0.1:
+		_box(Vector3(1.5, KEEPER_STEP, 0.75), _mat(7, Color("8a6240")), Vector3(behind.x, 0, behind.z), yaw)
 	_blockers.append({"c": Vector2(behind.x, behind.z), "r": 0.5})
 	var keeper := _frog(behind, yaw, 1.3, goods_idx)
 	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
@@ -2674,7 +2718,16 @@ func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 
 	var pos := Vector3(p.x, 0, p.y)
 	var yaw := rng.randf() * 360.0
 	var body: Node3D
+	var folk: String = ["frog", "squirrel", "goose"][kind]
+	var fresh := "" if kind == 2 else NewModels.villager(kind == 1, absi(hash(p.round())))
+	if fresh != "" and kind == 0:   # the same turns of the dice as the frog who stood here, so nobody else moves
+		rng.randf_range(1.15, 1.3)
+		rng.randi()
 	match kind:
+		_ when fresh != "":
+			var who: Dictionary = NewModels.VILLAGERS[fresh]
+			folk = who["folk"]
+			body = _creature(NewModels.path(fresh), pos, yaw, who["tall"], null, _look["npc_tint"], 0.02, float(_look["npc_hue"]))
 		1:
 			body = _creature(C + "squirrel_cel/squirrel_cel_live.glb", pos, yaw, 1.0, null, _look["npc_tint"], 0.02, float(_look["npc_hue"]))
 		2:
@@ -2685,7 +2738,7 @@ func _stroller(p: Vector2, bark_id: String, rng: RandomNumberGenerator, kind := 
 	_blockers.append(blk)
 	# "node", "blk", "sq" and "slot" let a routine (scripts/npc_routines.gd, docs/recipes/npc-routines.md) find and move this villager
 	var entry := {"pos": pos, "bark": bark_id, "who": "villager", "node": body, "blk": blk, "sq": sq_id, "slot": slot,
-			"folk": ["frog", "squirrel", "goose"][kind]}   # "folk": what a passer-by can say (StreetTalk)
+			"folk": folk}   # "folk": what a passer-by can say (StreetTalk)
 	NpcWander.register(entry, body, blk, STROLL_RADIUS, rng.randi())
 	_chunk_npc_list.append(entry)
 	_dressing_count += 1
@@ -2695,16 +2748,25 @@ func _barrels(p: Vector2, rng: RandomNumberGenerator) -> void:
 	var stood: Array[Vector2] = []
 	for i in rng.randi_range(2, 4):
 		var q := p + Vector2(rng.randf_range(-1.1, 1.1), rng.randf_range(-1.1, 1.1))
-		for turn in 12:   # beside the others, not through them
+		for go in 12:   # beside the others, not through them
 			if stood.all(func(o: Vector2) -> bool: return o.distance_to(q) > 1.15):
 				break
 			q = p + Vector2(rng.randf_range(-1.4, 1.4), rng.randf_range(-1.4, 1.4))
 		stood.append(q)
 		if rng.randf() < 0.5:
-			_cyl(0.8, 0.9, _mat(7, Color("8a6240")), Vector3(q.x, 0, q.y), null, true, 12)
+			var cask := NewModels.path("barrel")
+			if cask != "":
+				_piece(cask, Vector3(q.x, 0, q.y), float(hash(q) % 360), 0.0, 1.0, Color.WHITE, 0.025)
+			else:
+				_cyl(0.8, 0.9, _mat(7, Color("8a6240")), Vector3(q.x, 0, q.y), null, true, 12)
 			_blockers.append({"c": q, "r": 0.6})
 		else:
-			_box(Vector3(0.9, 0.8, 0.9), _mat(7, Color("b48f58")), Vector3(q.x, 0, q.y), rng.randf() * 90.0)
+			var turn := rng.randf() * 90.0
+			var chest := NewModels.path("crate")
+			if chest != "":
+				_piece(chest, Vector3(q.x, 0, q.y), turn, 0.95, 0.0, Color.WHITE, 0.025)
+			else:
+				_box(Vector3(0.9, 0.8, 0.9), _mat(7, Color("b48f58")), Vector3(q.x, 0, q.y), turn)
 			_blockers.append({"c": q, "r": 0.8})
 		_dressing_count += 1
 
@@ -3014,6 +3076,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 		else:
 			var seed3 := hash(str(it.get("at", [])) + String(it["t"]))
 			steps.append(func() -> void: _place(it, c, seed3))
+	for what: Array in NewModels.EXTRAS.get(sq_id, []):   # last, when everything it must keep clear of is there
+		steps.append(func() -> void: _extra(what, c, r, dirs))
 
 
 func _place_path(it: Dictionary) -> String:
@@ -3237,10 +3301,15 @@ func _board_shape(it: Dictionary, pos: Vector3, yaw: float) -> void:
 	var mat := _mat(0, col)
 	var base := pos + Vector3(0, y, 0)
 	var stand := Bandstand.of(Vector2(pos.x, pos.z))   # drawn whole with its block; its poles and roof are in that
-	var dressed := DressedShapes.build(self, _square_under(Vector2(pos.x, pos.z)), String(it["shape"]), Vector3(w, d, h), base, yaw)
+	var fresh := NewModels.shape_at(Vector2(pos.x, pos.z))
+	var drawn := not fresh.is_empty()
+	if drawn:
+		_fresh_shape(fresh, base, yaw)
+	else:
+		drawn = DressedShapes.build(self, _square_under(Vector2(pos.x, pos.z)), String(it["shape"]), Vector3(w, d, h), base, yaw)
 	match String(it["shape"]):
 		"block":
-			if dressed:
+			if drawn:
 				pass
 			elif stand.is_empty():
 				_box(Vector3(w, h, d), mat, base, yaw)
@@ -3249,7 +3318,7 @@ func _board_shape(it: Dictionary, pos: Vector3, yaw: float) -> void:
 			if y < 1.2 and h > 0.15:
 				_blockers.append({"c": Vector2(pos.x, pos.z), "hx": w / 2.0 + 0.3, "hz": d / 2.0 + 0.3, "yaw": yaw, "top": h + 0.3 if stand.is_empty() else HOUSE_TOP})
 		"cyl":
-			if stand.is_empty() and not dressed:
+			if stand.is_empty() and not drawn:
 				_cyl(w, h, mat, base, null, true, 18)
 			if y < 1.2:
 				_blockers.append({"c": Vector2(pos.x, pos.z), "r": w / 2.0 + 0.3, "wide": w / 2.0 + 0.7, "top": h})
@@ -3264,6 +3333,67 @@ func _square_under(p: Vector2) -> String:
 		if p.distance_to(squares[id]["c"]) < float(squares[id]["r"]):
 			return id
 	return ""
+
+
+## Draws what has taken a board shape's place (NewModels.SHAPES), once however many shapes it stands for.
+func _fresh_shape(what: Dictionary, base: Vector3, yaw: float) -> void:
+	var mark := "fresh_%s_%s" % [what["id"], what["at"]]
+	for n in get_tree().get_nodes_in_group(NewModels.GROUP):
+		if n.get_meta("mark", "") == mark and not n.is_queued_for_deletion():
+			return
+	var middle: Vector2 = what["at"]
+	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
+	for part: Dictionary in what["parts"]:
+		var file := NewModels.path(part.get("model", what["id"]))
+		if file == "":
+			continue
+		var at := Vector3(middle.x, base.y, middle.y) + rot * (part.get("off", Vector3.ZERO) as Vector3)
+		var node := _piece(file, at, yaw, part.get("wide", 0.0), part.get("tall", 0.0), Color.WHITE, 0.035, part.get("emit", 0.0))
+		node.set_meta("mark", mark)
+		_note_new(node, part.get("model", what["id"]))
+	if what.has("solid"):
+		_blockers.append({"c": middle, "r": what["solid"]})
+
+
+## A new thing for a square (NewModels.EXTRAS), on the free ground nearest to where it was wanted. It faces the middle.
+func _extra(what: Array, c: Vector2, r: float, dirs: Array[float]) -> void:
+	var file := NewModels.path(what[0])
+	if file == "":
+		return
+	var room: float = what[4]
+	for i in 72:
+		var turn := deg_to_rad(float(what[1]) + 15.0 * ceilf((i % 24) / 2.0) * (1.0 if i % 2 == 0 else -1.0))
+		var out: float = r * (float(what[2]) + float([0.0, 0.12, -0.12][i / 24]))
+		var p := c + Vector2.from_angle(turn) * out
+		if dirs.any(func(d: float) -> bool: return absf(angle_difference(turn, d)) * out < room + 2.2):
+			continue   # in the way of a road
+		if not _room_for(p, room):
+			continue
+		var fit: Dictionary = what[3]
+		_note_new(_piece(file, Vector3(p.x, 0, p.y), rad_to_deg(atan2(c.x - p.x, c.y - p.y)), fit.get("wide", 0.0), fit.get("tall", 0.0), Color.WHITE, 0.03,
+				0.6 if what[0] == "float_lantern" else 0.0), what[0])
+		_blockers.append({"c": p, "r": room})
+		_dressing_count += 1
+		return
+
+
+## Lets the look tool (tools/new_models/look.gd) find one of the new things.
+func _note_new(node: Node3D, id: String) -> void:
+	node.set_meta("new_model", id)
+	node.add_to_group(NewModels.GROUP)
+
+
+## Whether nothing stands within `room` metres of p, and nobody needs to stand there to be talked to.
+func _room_for(p: Vector2, room: float) -> bool:
+	for b: Dictionary in _blockers:
+		var size: float = b["r"] if b.has("r") else Vector2(b["hx"], b["hz"]).length()
+		if p.distance_to(b["c"]) < size + room + 0.7:
+			return false
+	for n: Dictionary in _chunk_npc_list:
+		for key: String in ["pos", "stand"]:
+			if n.has(key) and p.distance_to(Vector2(n[key].x, n[key].z)) < room + 1.6:
+				return false
+	return true
 
 
 ## A wooden frame on two feet with a skin's worth of space in it and the thongs that hold a skin taut (the drum skin on the
@@ -3312,21 +3442,31 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			_piece(T + "hedge.glb", pos, yaw, 2.2, 0.0, Color.WHITE, 0.03)
 			_blockers.append({"c": p, "r": 0.9})
 		"rock":
-			var sm := SphereMesh.new()
-			sm.radius = 0.75
-			sm.height = 1.0
-			sm.radial_segments = 7
-			sm.rings = 4
-			_shape(sm, _mat(0, Color("9a968c")), pos + Vector3(0, 0.3, 0), yaw)
+			var stone := NewModels.path("rock_mossy")
+			if stone != "":
+				_piece(stone, pos, yaw + float(seed_ % 360), 2.2 + float(absi(seed_) % 5) * 0.12, 0.0, Color.WHITE, 0.03)
+			else:
+				var sm := SphereMesh.new()
+				sm.radius = 0.75
+				sm.height = 1.0
+				sm.radial_segments = 7
+				sm.rings = 4
+				_shape(sm, _mat(0, Color("9a968c")), pos + Vector3(0, 0.3, 0), yaw)
 			_blockers.append({"c": p, "r": 0.8})
 		"barrel", "crate":
 			var rr := RandomNumberGenerator.new()
 			rr.seed = seed_
 			_barrels(p, rr)
 		"bench":
-			_box(Vector3(1.7, 0.12, 0.5), wood, pos + Vector3(0, 0.42, 0), yaw)
-			_box(Vector3(1.6, 0.42, 0.4), _mat(7, Color("6e4c32")), pos, yaw)
-			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw, "top": 0.6})
+			var seat := NewModels.path("bench")
+			if seat != "":
+				# its back to the outside of the square, whichever way round the map has it
+				var face := Vector2(sin(deg_to_rad(yaw)), cos(deg_to_rad(yaw)))
+				_piece(seat, pos, yaw if face.dot(c - p) >= 0.0 else yaw + 180.0, 2.0, 0.0, Color.WHITE, 0.025)
+			else:
+				_box(Vector3(1.7, 0.12, 0.5), wood, pos + Vector3(0, 0.42, 0), yaw)
+				_box(Vector3(1.6, 0.42, 0.4), _mat(7, Color("6e4c32")), pos, yaw)
+			_blockers.append({"c": p, "hx": 1.0, "hz": 0.45, "yaw": yaw, "top": 0.6 if seat == "" else 1.2})
 		"fence", "lowwall":
 			_piece(T + "fence.glb", pos, yaw, 3.5, 0.0, Color(0.85, 0.7, 0.55) if word == "fence" else Color(0.75, 0.75, 0.72), 0.03)
 			_blockers.append({"c": p, "r": 1.3})
@@ -3342,7 +3482,12 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			_piece(T + "fountain-round.glb", pos, yaw, 4.0, 0.0, Color.WHITE, 0.03)
 			_blockers.append({"c": p, "r": 2.2})
 		"pond":
-			_place({"t": "pond", "r": 2.8}, p, 0)
+			var bath := NewModels.path("foot_bath") if c.distance_to(NewModels.FOOT_BATH) < 1.0 else ""
+			if bath != "":
+				_piece(bath, pos, yaw, 6.4, 0.0, Color.WHITE, 0.03)
+				_blockers.append({"c": p, "r": 2.8 + KERB_WIDE})
+			else:
+				_place({"t": "pond", "r": 2.8}, p, 0)
 		"log":
 			_box(Vector3(2.4, 0.55, 0.55), wood, pos, yaw)
 			_blockers.append({"c": p, "hx": 1.3, "hz": 0.4, "yaw": yaw, "top": 1.5})
@@ -3365,12 +3510,17 @@ func _prop_word(word: String, p: Vector2, c: Vector2, yaw: float, seed_: int) ->
 			_piece(T + "pillar-wood.glb", pos, yaw, 0.0, 3.0, Color.WHITE, 0.03)
 			_blockers.append({"c": p, "r": 0.4})
 		"arch":
+			var gate := NewModels.path("festival_arch")
 			var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 			for sx in [-1.7, 1.7]:
 				var q: Vector3 = pos + rot * Vector3(sx, 0, 0)
-				_box(Vector3(0.4, 3.4, 0.4), _mat(0, Color("a02a22")), q, yaw)
+				if gate == "":
+					_box(Vector3(0.4, 3.4, 0.4), _mat(0, Color("a02a22")), q, yaw)
 				_blockers.append({"c": Vector2(q.x, q.z), "r": 0.5})
-			_box(Vector3(4.2, 0.4, 0.5), _mat(0, Color("a02a22")), pos + Vector3(0, 3.2, 0), yaw)
+			if gate == "":
+				_box(Vector3(4.2, 0.4, 0.5), _mat(0, Color("a02a22")), pos + Vector3(0, 3.2, 0), yaw)
+			else:
+				_piece(gate, pos, yaw, 5.0, 0.0, Color.WHITE, 0.03)
 		"house", "hut", "barn", "shopfront":
 			_house_glb(HOUSES[seed_ % HOUSES.size()], p, c, 6.5, _in_free_district(p))
 		"lamp":
@@ -3479,7 +3629,7 @@ func _awning_maze(c: Vector2, r: float, seed_: int) -> void:
 		var rad := rr.randf_range(4.0, r - 5.0)
 		var p := c + Vector2(cos(a), sin(a)) * rad
 		var yaw := rr.randf() * 360.0
-		_piece(T + "stall-red.glb", Vector3(p.x, 0, p.y), yaw, 2.7, 0.0, Color(0.9, 0.85, 1.0), 0.04)
+		_market_stall(Vector3(p.x, 0, p.y), yaw, i, Color(0.9, 0.85, 1.0))
 		_blockers.append({"c": p, "r": 1.45})
 		_dressing_count += 1
 	for i in 6:
@@ -3672,11 +3822,12 @@ func _ground_kind() -> String:
 func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
+	var speed := 0.0
 	if moving:
 		if _run and creeping:
 			_run_refused()
 		var pace := WALK_SPEED * OrganHush.PACE if creeping else (RUN_SPEED if _run else WALK_SPEED)
-		var speed := pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
+		speed = pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
@@ -3694,12 +3845,16 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
 	if _barrow_tick(delta, moving):
 		return
-	var gait := "pip_creep" if creeping and _pip_anim != null and _pip_anim.has_animation("pip_creep") else "pip_walk"
-	if moving != _pip_moving or (moving and gait != _gait):
+	speed /= _pip.scale.x
+	var gait: Array = ["pip_creep", PipLoops.pace("pip_creep", speed)] if creeping else PipLoops.gait(speed, _run)
+	if moving != _pip_moving or (moving and gait[0] != _gait):
 		_pip_moving = moving
-		_gait = gait
+		_gait = gait[0]
 		if _pip_anim != null:
-			_pip_anim.play(gait if moving else "pip_idle")
+			_pip_anim.play(_gait if moving else "pip_idle")
+			_pip_anim.speed_scale = 1.0
+	if moving and _pip_anim != null:
+		_pip_anim.speed_scale = gait[1]
 
 
 ## A place that wants him on tiptoe sets this (the Organ's courtyard, OrganHush): no running, and the creeping walk.
@@ -3713,7 +3868,7 @@ func _run_refused() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()) \
+	if backdrop or _pip == null or (place_game != null and place_game.game != null and place_game.game.drives_pip()) \
 			or (_story != null and _story.cinema.holds_pip()):
 		return
 	if debug_frozen:
@@ -3723,6 +3878,7 @@ func _physics_process(delta: float) -> void:
 	if _interior_open or _int_busy:
 		dir = Vector2.ZERO
 	elif _story != null and _story.busy:
+		PipFace.keep_still()
 		dir = _story.drive  # a cutscene walks Pip; a conversation holds him still
 	elif _fart_t > 0.0 or _greeting:
 		dir = Vector2.ZERO  # a fart holds him still
@@ -4086,7 +4242,9 @@ func let_fart() -> void:
 	farts_let += 1
 	if _pip_anim != null and _pip_anim.has_animation("pip_fart"):
 		_pip_anim.get_animation("pip_fart").loop_mode = Animation.LOOP_NONE
+		_pip_anim.speed_scale = 1.0
 		_pip_anim.play("pip_fart")
+		_pip_moving = false   # or stopping for it would put him straight back to standing, and he'd never squat
 	await get_tree().create_timer(FART_RELEASE).timeout
 	if _pip == null:
 		return
@@ -4168,6 +4326,9 @@ func swirled_near(at: Vector2, r: float) -> int:
 func _process(delta: float) -> void:
 	_tuft_stream()
 	if _pip == null:
+		return
+	if backdrop:
+		_backdrop_tick(delta)
 		return
 	if Input.is_action_just_pressed("run_toggle") and not debug_frozen:
 		_run = not _run
@@ -4260,6 +4421,21 @@ func _process(delta: float) -> void:
 		_cam.position.y = maxf(_cam.position.y, _ground_y(_cam.position.x, _cam.position.z) + 0.6)
 		_cam.look_at(target, Vector3.UP)
 	_fit_speech()
+	_part_cover()
+	_sun.look_at_from_position(_pip.position + (_look_now["pos"] as Vector3), _pip.position, Vector3.UP)
+
+
+## What still goes on behind the title: the streets load, the villagers walk about and the sun stays put.
+func _backdrop_tick(delta: float) -> void:
+	var at := Vector2(_pip.position.x, _pip.position.z)
+	_stream_timer += delta
+	if _stream_timer > 0.2:
+		_stream_timer = 0.0
+		_sync_story_light()
+		_update_stream()
+		_sync_far_tier()
+	npc_wander.tick(self, _active_npcs, at, delta, false)
+	_routines.tick(delta, at, false)
 	_part_cover()
 	_sun.look_at_from_position(_pip.position + (_look_now["pos"] as Vector3), _pip.position, Vector3.UP)
 
@@ -4568,15 +4744,18 @@ func hold_camera(held: bool) -> Camera3D:
 func walk_pip_to(to: Vector3, dir: Vector3, seconds: float) -> void:
 	var face := atan2(dir.x, dir.z)
 	var step := Vector2(to.x - _pip.position.x, to.z - _pip.position.z)
-	_pip_anim.play("pip_walk")
+	var pace := step.length() / maxf(seconds, 0.01)
+	var gait := PipLoops.gait(pace / _pip.scale.x, pace > 4.5)
+	_pip_anim.play(gait[0])
+	_pip_anim.speed_scale = gait[1]
 	if step.length() > 0.3:
 		_pip.rotation.y = atan2(step.x, step.y)
-	if step.length() / seconds > 3.0:
-		_pip_anim.play("pip_run")
 	var tw := create_tween()
 	tw.tween_property(_pip, "position:x", to.x, seconds)
 	tw.parallel().tween_property(_pip, "position:z", to.z, seconds)
-	tw.tween_callback(func() -> void: _pip_anim.play("pip_idle"))
+	tw.tween_callback(func() -> void:
+		_pip_anim.play("pip_idle")
+		_pip_anim.speed_scale = 1.0)
 	tw.tween_property(_pip, "rotation:y", _pip.rotation.y + angle_difference(_pip.rotation.y, face), 0.25)
 
 
@@ -4845,6 +5024,8 @@ func _leave_interior() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if backdrop:
+		return
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		var mm := event as InputEventMouseMotion
 		_cam_yaw = wrapf(_cam_yaw - mm.relative.x * 0.006, -PI, PI)

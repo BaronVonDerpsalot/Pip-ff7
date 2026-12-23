@@ -143,7 +143,7 @@ func _build() -> void:
 	_fill.position = PIANO_AT + Vector3(0.35, 1.15, 1.7)
 	var skeleton := pip.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	body = PipPianist.new()
-	body.shut_lids = PipPianist.lids_shut(_pip_anim.get_animation("pip_idle"))
+	body.shut_lids = PipLoops.lids()
 	skeleton.add_child(body)
 	_build_motes()
 	_build_sky()
@@ -161,6 +161,8 @@ func _exit_tree() -> void:
 func gone() -> void:
 	exit()
 	_pip_here = false
+	if _pip_face != null:
+		_pip_face.wander = true
 	if body != null:
 		body.queue_free()
 		body = null
@@ -471,12 +473,16 @@ func _step(delta: float) -> void:
 	_warm = lerpf(_warm, _warm_to if _state == "playing" else maxf(_warm_to, 0.12), minf(1.0, delta * 0.5))
 	_light.light_energy = (0.55 + 1.5 * _warm) * (1.0 + 0.05 * sin(_clock * 11.0) + 0.04 * sin(_clock * 17.3))
 	_fill.light_energy = 0.55 + 0.45 * body.gaze
+	if _pip_face != null:
+		_pip_face.wander = body.gaze < 0.1   # when he looks at us, he looks at us
+		if not _pip_face.wander:
+			_pip_face.gaze = Vector2.ZERO
 	piano.flame.scale.y = 2.1 + 0.25 * sin(_clock * 13.0)
 	_thin_tune(delta)
 	_step_body(delta, now)
 	_step_motes()
 	if _pip_here:
-		pip_play("pip_idle", 1.0 / 3.0)
+		pip_play("pip_idle")
 
 
 func _process(delta: float) -> void:

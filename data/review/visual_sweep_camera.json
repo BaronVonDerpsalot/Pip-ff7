@@ -1,0 +1,21 @@
+{
+	"title": "Visual sweep: the camera near walls",
+	"look": [
+		"Stand with your back against this shop, then walk round it. The camera should come in close and swing clear, never show the inside of a wall.",
+		"Is the swing gentle enough, or does it fight you?"
+	],
+	"card": "THE-294",
+	"added": "2026-12-23",
+	"order": 21,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			283,
+			265
+		]
+	}
+}

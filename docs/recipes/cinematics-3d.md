@@ -38,6 +38,9 @@ While a scene or the race has the music, `DistrictMusic.held` is true. `drop_mus
 ## The barrow race
 `scripts/barrow_race.gd` draws it (rivals, gates, chevrons); `race_tick` in `district_3d.gd` still keeps the clock and decides. The way round is `route:` in the `== race` block, with a `|` at each checkpoint. Rivals' paces are at the top of the script: they speed up when Pip is ahead and ease off when he is behind, so it stays a race.
 
+## A cutaway to somewhere else (THE-295)
+`general_glimpse` leaves the village for the bottom of Lowmere without loading anything. `lair on` (`scripts/lowmere_glimpse.gd`) builds a small set at 0,2600, far out of sight, and puts its own sky and fog on the camera (`Camera3D.environment` beats the scene's), so nothing in the village has to be changed or put back, and Pip stays where he was. Inside it the floor is flat (`Cinema3D._floor`) and everybody `cast` is lit from behind. Each creature is one `cast` line, so a new model is one word to swap. To see it, use the stills command above without `--npc`, with `--cutscene=general_glimpse --chapter=wk_murk`: its trigger fires wherever Pip is, so `--npc` starts it before he has got there.
+
 ## Gotchas
 - (2026-12-21) Lanterns catching at `dusk` don't read, the sky is too bright. `bluehour` is the light for lanterns, fireworks and glows.
 - (2026-12-21) A crane that pulls back in a village ends inside a roof. Keep it under about 25 m and look at the last frame.

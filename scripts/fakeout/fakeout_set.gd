@@ -65,6 +65,7 @@ func _ready() -> void:
 		if clip != &"pip_fart":
 			anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	smudge = _box(self, Vector3(1.3, 0.01, 0.8), Vector3.ZERO, Color(0.03, 0.03, 0.05))
+	PipFace.wake(model)
 	play("pip_idle")
 
 
@@ -134,7 +135,7 @@ func wear(level: String, pop := 1.0) -> void:
 func play(clip: String, pace := 1.0) -> void:
 	if anim.current_animation != clip:
 		anim.play(clip, 0.1)
-	anim.speed_scale = pace
+	anim.speed_scale = pace * PipLoops.beat(clip)
 
 
 func face(angle: float, delta: float) -> void:

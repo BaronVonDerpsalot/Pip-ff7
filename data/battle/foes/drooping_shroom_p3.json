@@ -4,7 +4,12 @@
   "shroom"
  ],
  "look": {
-  "model": "res://assets/creatures/grunt_green/grunt_green_live.glb"
+  "kit": "grunt_green",
+  "clips": {
+   "idle": "lurch",
+   "hit": "hit_waist",
+   "faint": "blown_back"
+  }
  },
  "size": {
   "height": 0.9,
@@ -19,6 +24,7 @@
  "moves": [
   {
    "name": "Droop slump",
+   "clip": "slam",
    "hit": 0.85,
    "weight": 4,
    "kind": "lunge",
@@ -29,6 +35,7 @@
   },
   {
    "name": "Spore sniffle",
+   "clip": "scream",
    "hit": 0.9,
    "weight": 2,
    "kind": "cast",
@@ -41,6 +48,7 @@
   },
   {
    "name": "Sulk",
+   "clip": "tantrum",
    "hit": 1.0,
    "weight": 2,
    "kind": "cast",

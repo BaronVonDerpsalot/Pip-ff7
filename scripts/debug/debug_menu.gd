@@ -340,6 +340,10 @@ func _build(page: String) -> Array[Dictionary]:
 			rows = _picture_rows()
 		"Characters":
 			rows = _character_rows()
+		"New models":
+			rows = _new_model_rows()
+		"Animations":
+			rows = _clip_rows()
 		"Sound":
 			rows = _babble_rows()
 			rows.append_array(_music_rows())
@@ -383,6 +387,8 @@ func _main_rows() -> Array[Dictionary]:
 	var here: Array[Dictionary] = []
 	if _district_squares() != null and _pip3d() != null:
 		here.append(_page("Teleport", "Put Pip on a square or gate of this district."))
+	if _pip3d() and "_active_npcs" in scene:
+		here.append(_page("Animations", "Every shared animation, on a mushroom beside Pip or on the villagers near him."))
 	if _pip() or _pip3d() or (_first_of("Camera3D") and not scene is Screen):
 		here.append(_page("Pip and camera", "Walk speed, running and the camera."))
 	if not here.is_empty():
@@ -397,6 +403,7 @@ func _main_rows() -> Array[Dictionary]:
 			func(v: bool) -> void: MarshView3D.choose(v, get_tree())))
 	if _has_npcs() or _wander() != null:
 		rows.append(_page("Characters", "How the villagers and creatures look, and whether they wander."))
+	rows.append(_page("New models", "The models made just before Christmas: switch any of them back to what was there before."))
 	rows.append(_header("Other"))
 	rows.append(_page("Sound", "Character voices, music tracks, moods and volume."))
 	rows.append(_page("Saves", "Save and load slots."))
@@ -559,6 +566,12 @@ func _rough_rows() -> Array[Dictionary]:
 	rows.append(_toggle("Show the way", "A gold arrow on the exit that leads toward the credits, on the Rough run's route. Walkthrough: docs/rough-run-route.md.",
 			func() -> bool: return RoughRoute.show_way,
 			func(v: bool) -> void: RoughRoute.show_way = v))
+	rows.append(_button("Play the Rough run", "The whole story as placeholder lines, start to end, from a fresh run.",
+			func() -> void:
+				close()
+				SaveGame.new_game()
+				GameState.set_flag(Playthrough.FLAG)
+				ScreenChanger.go(Playthrough.start_screen(), &"")))
 	for hub in ["H1", "H2", "H3"]:
 		rows.append(_button("Jump to the overworld at %s" % hub, "Starts the Rough run (if it isn't on) and drops Pip on the overworld next to %s. Uses the overworld picked below." % hub,
 				func() -> void:
@@ -1246,6 +1259,38 @@ func _save_rows() -> Array[Dictionary]:
 
 
 # --- Rows ---
+
+## A switch for each of the Christmas models (NewModels), all of them at once first.
+func _new_model_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = [
+		_header("Shows the next time the place is loaded"),
+		_button("Reload this scene", "Builds the place again with the switches as they are.", func() -> void:
+			close()
+			get_tree().reload_current_scene()),
+		_button("All new", "Every new model on.", func() -> void: NewModels.set_all(true)),
+		_button("All old", "Every new model off.", func() -> void: NewModels.set_all(false)),
+	]
+	for id: String in NewModels.ALL:
+		rows.append(_toggle(NewModels.ALL[id], "On: the new model. Off: what was there before (%s)." % id,
+				func() -> bool: return NewModels.on(id),
+				func(v: bool) -> void: NewModels.set_on(id, v)))
+	return rows
+
+
+func _clip_rows() -> Array[Dictionary]:
+	var clips := ClipStage.names()
+	var who: Array = ClipStage.WHO.keys()
+	return [
+		_pick("Animation", "Which one. Whoever is standing beside Pip changes to it at once.", clips,
+				func() -> int: return clips.find(ClipStage.clip), func(i: int) -> void: ClipStage.change(clips[i])),
+		_pick("Creature", "Who to put beside Pip.", who,
+				func() -> int: return who.find(ClipStage.who), func(i: int) -> void: ClipStage.who = who[i]),
+		_button("Put it beside Pip", "The creature stands there doing the animation until you take it away.", func() -> void: ClipStage.show(_pip3d())),
+		_button("Take it away", "", ClipStage.clear),
+		_button("Villagers near Pip do it", "Every two-legged villager within a few steps does it once.",
+				func() -> void: ClipStage.everyone(get_tree().current_scene, _pip3d())),
+	]
+
 
 func _header(text: String) -> Dictionary:
 	return {"name": text, "kind": "header", "hint": ""}

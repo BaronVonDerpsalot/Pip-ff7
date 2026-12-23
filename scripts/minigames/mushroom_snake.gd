@@ -167,6 +167,7 @@ func _build_world() -> void:
 	_hull.set_shader_parameter("thickness", 0.035 / s)
 	_dress_pip(_head)
 	_head_anim = _head.get_node("AnimationPlayer") as AnimationPlayer
+	PipFace.wake(_head)
 	_head_anim.get_animation("pip_walk").loop_mode = Animation.LOOP_LINEAR
 	_head_anim.get_animation("pip_idle").loop_mode = Animation.LOOP_LINEAR
 
@@ -433,7 +434,7 @@ func _process(delta: float) -> void:
 	_head.scale = Vector3.ONE * _head_scale * _intro_grow * (1.0 + 0.3 * sin(_head_pop * PI))
 	var walking := _state == "playing" and _wait_left <= 0.0 and not _teetering
 	_head_anim.play("pip_walk" if walking else "pip_idle")
-	_head_anim.speed_scale = 1.6 if walking else 1.0
+	_head_anim.speed_scale = 1.4 * PipLoops.beat("pip_walk") if walking else 1.0
 	for ice in _party:
 		ice.position.y = maxf(0.05, ice.position.y - delta * 7.0)
 		ice.rotation.y += delta * 3.0

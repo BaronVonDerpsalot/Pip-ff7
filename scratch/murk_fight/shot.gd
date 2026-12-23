@@ -16,6 +16,7 @@ func _murk() -> void:
 	GameState.reset()
 	QuestLog.refresh(true)
 	StorySpine.jump("wk_murk")
+	GameState.set_flag("cutscene:general_glimpse")
 	var where := _story_squares()
 	if args_has("--arrive"):   # from the cutscene, as the story does it
 		await _go_to_npc("toad_stomper", where["toad_stomper"])

@@ -33,9 +33,9 @@ const FEET_BELOW_CENTRE := 2.308
 const FPS := {"idle": 8.0, "walk": 9.0, "run": 12.0, "creep": 7.0}
 ## The action in the .glb that each gait loops. A gait whose action is missing from the .glb plays the walk.
 const GAIT_CLIPS := {"idle": "pip_idle", "walk": "pip_walk", "run": "pip_run", "creep": "pip_creep"}
-## The frame (1 to 8, as keyed on the rig) on which each moving loop puts his left foot down; the right one lands
-## half a loop later. Measured on the rig: the lowest point of that foot reaches the ground on that frame.
-const FOOTFALLS := {"pip_walk": 4, "pip_run": 1, "pip_creep": 1}
+## The frame (of 8) on which each moving loop puts his left foot down; the right one lands half a loop later. PipLoops' loops
+## all start with it.
+const FOOTFALLS := {"pip_walk": 0, "pip_run": 0, "pip_creep": 0}
 ## The export samples each 8-frame loop at 24 frames a second, so frame k sits at k / 24 s.
 const CLIP_FPS := 24.0
 ## Lines boil every this many animation frames (Blender's Noise modifier: step 2).
@@ -94,6 +94,8 @@ var _hull_mat: ShaderMaterial
 var _ink_mat: ShaderMaterial
 var _camera: Camera3D
 var _toon_mats: Array[ShaderMaterial] = []
+## His moods, his eyes and his mouth.
+var face: PipFace
 var _rest_pose: PipRestPose
 var _talk_pose: PipTalkPose
 ## Which rest pose Pip wants him in; he eases into it (and back out of it) on his own.
@@ -131,9 +133,12 @@ func _ready() -> void:
 	if not skeletons.is_empty():
 		_rest_pose = PipRestPose.new()
 		skeletons[0].add_child(_rest_pose)
-		_rest_pose.shut_lids = _shut_lids(SHUT_UPPER_MORE)
-		_rest_pose.blink_lids = _shut_lids(1.0)
-		_hold_lids_open()
+		_rest_pose.shut_lids = shut_lids(SHUT_UPPER_MORE)
+		_rest_pose.blink_lids = shut_lids(1.0)
+		PipLoops.learn(_anim, false)
+		face = PipFace.new()
+		face.own_blink = false
+		skeletons[0].add_child(face)
 		_blink_in = randf_range(BLINK_MIN, BLINK_MAX)
 		_head = BoneAttachment3D.new()
 		_head.bone_name = "head"
@@ -206,6 +211,9 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 			_clip = FART_CLIP
 			_time = 0.0
 		_time += delta
+		if face:
+			face.strength = 0.0
+			face.flash(&"cheeky", 1.6)   # it shows once the clip lets go of his face
 		_play(FART_CLIP, minf(floorf(_time * FART_FPS) / FART_FPS, clip_length(FART_CLIP)))
 		_boil(floorf(_time * FPS["idle"] / BOIL_EVERY))
 		_tick_blink(delta, false)
@@ -220,7 +228,11 @@ func step(heading: Vector2, gait: String, pace: float, delta: float) -> void:
 		_clip = clip
 		_time = 0.0
 	_time += delta * fps
-	_play(clip, floorf(_time) / CLIP_FPS)
+	# The moving loops are 8 drawings each, at 24 to the second in the clip; standing is one long breath, shown at its own pace.
+	_play(clip, floorf(_time) / (float(FPS["idle"]) if clip == "pip_idle" else CLIP_FPS))
+	if face:
+		face.strength = 1.0 - _rest_pose.doze
+		face.mood = &"puffed" if gait == "run" else &"neutral"
 	_boil(floorf(_time / BOIL_EVERY))
 	_tick_blink(delta, true)
 	_tick_life(delta, gait == "idle")
@@ -270,52 +282,19 @@ func _ease_sleep(delta: float) -> void:
 	_rest_pose.breath = smoothstep(0.0, SNORE_IN, p) * (1.0 - smoothstep(SNORE_IN, SNORE_OUT, p))
 
 
-## The blink in his idle loop, at its most shut, for each lid bone: where the key strays furthest from the
-## loop's first (eyes open) frame. Read from the .glb, so it follows the rig if the blink is re-keyed.
-## Read once per game: _hold_lids_open then flattens the lid keys in the shared idle clip, so a second Pip (a new
-## screen, a test) would find no blink left to read.
-static var _shut_cache := {}
-
-
-func _shut_lids(upper_more: float) -> Dictionary:
-	if _shut_cache.has(upper_more):
-		return _shut_cache[upper_more]
-	var shut := {}
-	if _anim == null or not _anim.has_animation("pip_idle"):
+## Each lid bone's rotation with his eyes shut (PipLoops.lids), the upper ones taken `upper_more` times as far.
+static func shut_lids(upper_more: float) -> Dictionary:
+	var shut := PipLoops.lids().duplicate()
+	if upper_more == 1.0:
 		return shut
-	_shut_cache[upper_more] = shut
-	var idle := _anim.get_animation("pip_idle")
-	for track in idle.get_track_count():
-		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
-		if not bone.begins_with("lid_") or idle.track_get_type(track) != Animation.TYPE_ROTATION_3D:
-			continue
-		var open: Quaternion = idle.track_get_key_value(track, 0)
-		var best := open
-		for k in idle.track_get_key_count(track):
-			var q: Quaternion = idle.track_get_key_value(track, k)
-			if open.angle_to(q) > open.angle_to(best):
-				best = q
+	for bone: String in shut:
 		# The blink stops just short of shut (a sliver of eye shows on a sleeping face), so the upper lid goes
 		# a little further down.
-		if bone.begins_with("lid_upper") and upper_more != 1.0:
-			var turn := open.inverse() * best
-			best = open * Quaternion(turn.get_axis(), turn.get_angle() * upper_more)
-		shut[bone] = best
+		if bone.begins_with("lid_upper"):
+			var open := PipLoops.lids_open()[bone] as Quaternion
+			var turn := open.inverse() * (shut[bone] as Quaternion)
+			shut[bone] = open * Quaternion(turn.get_axis(), turn.get_angle() * upper_more)
 	return shut
-
-
-## The idle loop is only a third of a second long, so the blink keyed in it came round every loop. Holds the lids
-## open in that clip; PipRestPose then blinks them (_tick_blink), at random.
-func _hold_lids_open() -> void:
-	if not has_clip("pip_idle"):
-		return
-	var idle := _anim.get_animation("pip_idle")
-	for track in idle.get_track_count():
-		var bone := String(idle.track_get_path(track).get_concatenated_subnames())
-		if bone.begins_with("lid_") and idle.track_get_type(track) == Animation.TYPE_ROTATION_3D:
-			var open: Quaternion = idle.track_get_key_value(track, 0)
-			for k in idle.track_get_key_count(track):
-				idle.track_set_key_value(track, k, open)
 
 
 ## Standing idle: a slow breath, his weight drifting from foot to foot every several seconds, and now and then a

@@ -28,6 +28,7 @@ const CAST := {
 	"twitch": ["squirrel", "twitch", 0.0, 0.70, 0.86, 4.0],
 	"fennick": ["fennick", "", 0.0, 0.78, 0.60],
 	"teeterlow": ["teeterlow", "", 0.0, 0.78, 0.60],
+	"the_general": ["general_dark", "", 0.0, 0.80, 0.56, 14.0],
 	"badger": ["badger", "", 0.0, 0.80, 0.56],
 	"beetle": ["beetle", "", 0.0, 0.66, 0.86],
 	"donkey": ["donkey", "", 0.0, 0.82, 0.54],
@@ -73,7 +74,7 @@ func _take_pip(face: String, pose: Dictionary) -> void:
 	var skeleton := live._model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var mask := PipFace.new()
 	mask.pose = pose
-	mask.shut = live._shut_lids(1.0)
+	mask.shut = PipLive3D.shut_lids(live._anim, 1.0)
 	skeleton.add_child(mask)
 	live.step(Vector2.ZERO, "idle", 1.0, 0.001)
 	live._rest_pose.blink = 0.0

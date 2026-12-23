@@ -67,6 +67,7 @@ var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 var _busy := false
 var _yaw := 0.0
+var _model_scale := 1.0   # his model's size, for how long his strides are
 var _running := false
 var _firefly: Node3D
 var _firefly_t := 0.0
@@ -84,6 +85,8 @@ var camera_offset := Vector3(0.0, 8.6, 11.5)
 var camera_aim := Vector3(0.0, 1.0, -3.5)
 ## The least it stays above the ground under it.
 var camera_clear := 3.0
+## The land only stands behind the title (TitleWorld): no music, story, saving or walking, and somebody else holds the camera.
+var backdrop := false
 var _obstacles := {}   # Vector2i cell -> Array of Vector3(x, radius, z)
 var _prop_count := 0
 ## For probes: what the last move did.
@@ -91,7 +94,8 @@ var last_blocked := false
 
 
 func _ready() -> void:
-	ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
+	if not backdrop:
+		ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
 	add_child(_sounds)
 	_rng.seed = seed_value
 	_noise.seed = seed_value
@@ -140,6 +144,8 @@ func _ready() -> void:
 			dusk.settle()
 			_camera.position = _camera_target()
 			_aim_camera()
+	if backdrop:
+		return
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()
@@ -794,6 +800,8 @@ func _build_pip() -> void:
 				mat.next_pass = hull
 			mi.set_surface_override_material(i, mat)
 	model.scale = Vector3.ONE * (pip_height / maxf(top, 0.01))
+	_model_scale = model.scale.x
+	PipFace.wake(model)
 	hull.set_shader_parameter("thickness", 0.022)
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	for clip: StringName in _anim.get_animation_list():
@@ -835,14 +843,16 @@ func _show_pip() -> void:
 # --- play ------------------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("run_toggle"):
+	if not backdrop and event.is_action_pressed("run_toggle"):
 		_running = not _running
 
 
 func _physics_process(delta: float) -> void:
+	if backdrop:
+		return
 	if not (_busy or ScreenChanger.busy or DialogueBox.is_open(get_tree())):
 		_walk(delta)
-		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation == "pip_walk")
+		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation != "pip_idle")
 		if at_gate():
 			_enter_wickwater()
 	else:
@@ -889,7 +899,8 @@ func _walk(delta: float) -> void:
 	step(input, speed, delta)
 	_yaw = rotate_toward(_yaw, atan2(input.x, input.y), 14.0 * delta)
 	_pip.rotation.y = _yaw
-	_play("pip_walk", speed / walk_speed)
+	var gait := PipLoops.gait(speed / _model_scale, _running)
+	_play(gait[0], gait[1])
 
 
 ## The first time Pip stands here: Firefly's line about the lights ahead (a draft of the final wording).

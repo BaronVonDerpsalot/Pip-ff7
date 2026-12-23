@@ -10,6 +10,10 @@ const LIB := "kit"
 const BLEND := 0.25
 ## The clips dancers take turns with, and how many beats of the music each is danced over.
 const DANCES := {"dance_arms": 8, "dance_swing": 8, "dance_groove": 16}
+## What someone standing about does now and then, and what `stand` takes turns with when asked for a chat or a talk.
+const FIDGETS: Array[String] = ["shrug", "scratch", "look_about", "headache"]
+const FIDGET_S := Vector2(9.0, 26.0)
+const TALKS := {"talk": ["talk", "talk_big", "talk_hip"], "chat": ["chat", "argue", "talk_hip"]}
 const SOFT := 0.14      ## how much of the walk is left in a softened idle
 const SOFT_SLOW := 2.6  ## and how much slower it is
 
@@ -62,7 +66,10 @@ static func stand(anim: AnimationPlayer, clip := "") -> void:
 	if anim.has_meta("dancing") or anim.has_meta("acting"):
 		return
 	var idle := String(anim.get_meta("idle_clip", ""))
+	if clip == "" and _fidgets(anim, idle):
+		return
 	if clip != "":
+		clip = _turn(anim, clip)
 		var other := ensure(anim.get_parent() as Node3D, anim, clip)
 		if other != "":
 			idle = other
@@ -70,6 +77,40 @@ static func stand(anim: AnimationPlayer, clip := "") -> void:
 		anim.pause()
 	else:
 		_play(anim, idle)
+
+
+## True while they are at one of FIDGETS. The next one is picked when the last is over.
+static func _fidgets(anim: AnimationPlayer, idle: String) -> bool:
+	var now := Time.get_ticks_msec() / 1000.0
+	if not anim.has_meta("fidget_at"):
+		anim.set_meta("fidget_at", now + randf_range(2.0, FIDGET_S.y))
+	if anim.has_meta("fidget"):
+		if anim.current_animation == anim.get_meta("fidget") and anim.is_playing():
+			return true
+		anim.remove_meta("fidget")
+		anim.set_meta("fidget_at", now + randf_range(FIDGET_S.x, FIDGET_S.y))
+	if now < float(anim.get_meta("fidget_at")) or anim.current_animation != idle or not anim.is_playing():
+		return false
+	var full := ensure(anim.get_parent() as Node3D, anim, FIDGETS[randi() % FIDGETS.size()])
+	if full == "":
+		anim.set_meta("fidget_at", INF)   # not a biped: it never will
+		return false
+	anim.set_meta("fidget", full)
+	anim.play(full, BLEND)
+	return true
+
+
+## Which of TALKS they are at: the same one until it has been round, then another.
+static func _turn(anim: AnimationPlayer, clip: String) -> String:
+	var names: Array = TALKS.get(clip, [])
+	if names.is_empty():
+		return clip
+	var now := Time.get_ticks_msec() / 1000.0
+	var at: Array = anim.get_meta("talk_turn", ["", "", 0.0])
+	if at[0] != clip or now > float(at[2]):
+		at = [clip, names[randi() % names.size()], now + randf_range(5.0, 9.0)]
+		anim.set_meta("talk_turn", at)
+	return at[1]
 
 
 static func walk(anim: AnimationPlayer) -> void:

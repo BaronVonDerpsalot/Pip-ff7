@@ -7,10 +7,12 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 |---|---|
 | build any feature over one session (minigame, quest, cinematic, NPC, shop) | `staged-build.md` (MVP, user test, polish) |
 | finish anything the user has to see or hear, or read what he made of it | `review-list.md` |
+| touch the title screen, or add a place Pip can save in | `title.md` |
 | add or change a quest, pickup, reward or flag | `quests.md`, then `story-spine.md` for where it sits in the order |
 | write a conversation, cutscene or cinematic | `cutscenes.md`, `story-3d.md`, `story-weaving.md`; tracked shot: `cinematics-tracked.md` |
 | change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
+| change how Pip walks, runs or looks (moods, blinks, his talking picture), or put him in a new scene | `pip-loops.md`; new clips or props from his rig: `pip-blender.md` |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
 | change the piano scene after the finale, its song or its notes | `night-piano.md` |
 | polish a cinematic (camera marks, painted stills, crossfade) | `cinematic-polish.md` |
@@ -30,6 +32,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | paint a screen, make Pip hide behind things | `painting-from-blockout.md`, `blockout-to-screen.md`, `screens-layering.md`, `/occlusion` |
 | add motion to a painting (water, foliage, lanterns) | `motion-overlay.md`, `object-effects.md`, `fluid-sim.md` |
 | flash, pair or tune the cartridge board | `cartridge.md` |
+| make new 3D models, put them in the town, or add shared animations | `new-models.md` |
 | use ComfyUI, RunPod or Meshy | `comfyui.md`, `runpod-killswitch.md` first, `runpod-models.md` |
 | build a screen, wire it in, change the flow | `screens-flow.md`, `screens-bulk-wiring.md` |
 | change the renderer, the default look, or a full-screen shader | `renderer.md` |
@@ -37,6 +40,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the map, minimap, district fog or the signs at the district gates | `map.md` |
 | find out why the game stutters or dips (record and read an FPS log) | `fps-logging.md` |
 | find out what broke while the user played (errors, crashes, freezes) | `crash-logs.md` |
+| hunt visual bugs: people in tables, walking on the spot, floating, clipping, camera in walls, text over text | `visual-sweep.md` |
 | review the game for polish: what falls flat, dead stretches, unanswered presses | `game-critic.md` |
 | run Godot, probes or screenshots | `godot.md`, `playtest-helper.md`, `ci.md` |
 | have a bot play the story through, or check a place can be walked to | `playthrough-bot.md` |

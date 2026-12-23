@@ -1,0 +1,30 @@
+# Recipe: Pip's walk, face and living portrait
+
+His loops and his faces are made by the game from code (THE-297), over `pip_live.glb`, which is never touched. To change
+how he moves or what a mood looks like, change numbers, not Blender.
+
+## The parts
+- `scripts/pip_loops.gd` (`PipLoops`): `GAITS` holds the numbers for walk, trot, run and creep, with what each one means above
+  them. `learn(anim)` gives a Pip these loops under the old names. `gait(speed, running)` picks the loop and its pace: give it
+  metres a second divided by his scale. Playing a moving clip any other way makes him glide.
+- `scripts/pip_face.gd` (`PipFace`): `MOODS`, wandering eyes, blinks and a mouth that moves. `PipFace.wake(model)` does everything
+  for a Pip in a 3D scene: loops, face, fidgets. Call it on every new instance of `pip_live.glb`.
+- `scripts/pip_portrait.gd` (`PipPortrait`): his picture in the dialogue box, alive. `Pip [sad]:` in a lines file picks the mood.
+- Out loud but not in the box (bubbles): `PipFace.say_aloud(seconds, mood, wave)`. A look that passes: `flash(mood, seconds)`.
+- Something else moves his body (a minigame, a scene)? `face.fidgets = false`, or `PipFace.keep_still()` each frame.
+
+## Look before you play it
+- `tools/pip_loops/sheet.tscn`: a contact sheet of any clip (`old` shows the ones in the .glb), or of his `faces`.
+- `tools/pip_loops/feet.tscn -- go`: how high each foot is through the loop. A planted foot reads 0.13 to 0.15, as when standing.
+
+## Gotchas
+- **A clip at one fixed pace makes him glide** (2026-12-23): the old walk covered a third of the ground he moved over, a sixth at
+  a run, and the user called it "a bit geisha". Compare stride with speed before judging the pose.
+- **`get_bone_global_pose` goes on giving the old pose out of the tree** (2026-12-23): `force_update_all_bone_transforms` didn't
+  help. `PipLoops._at` multiplies the bone poses up the chain itself.
+- **`Quaternion.get_axis()` of a tiny turn isn't unit length** (2026-12-23): building a Quaternion from it logs "must be
+  normalized" every frame. Normalise it, and skip turns under 0.01.
+- **Look for the class name before you make one** (2026-12-23): two scripts with one `class_name` import with no error if the new
+  one comes first, and only fail when the older one's scene opens.
+- **Brows need big numbers to look cross** (2026-12-23): they rest tilted the worried way, so `brow_turn` 22 only levels them; 38
+  frowns.

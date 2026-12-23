@@ -244,6 +244,8 @@ func _next_line() -> void:
 	_label.modulate = TINT[line["who"]]
 	_label.visible = true
 	_babble.say(line["who"], line["text"])
+	if line["who"] == "Pip":
+		PipFace.say_aloud(minf(_left, 0.4 + String(line["text"]).length() * 0.05), &"surprised" if _chat["id"] == CHASE else &"neutral")
 	_label.scale = Vector3.ONE * 0.5
 	var tw := _label.create_tween()
 	tw.tween_property(_label, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

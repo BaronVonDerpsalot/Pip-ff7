@@ -32,6 +32,7 @@ func _ready() -> void:
 	dresser.free()
 	_anim = model.get_node("AnimationPlayer") as AnimationPlayer
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	PipLoops.learn(_anim, false)
 	if _anim.has_animation("pip_idle"):
 		_anim.play("pip_idle")
 		_anim.seek(0.0, true)

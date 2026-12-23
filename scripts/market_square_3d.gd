@@ -893,6 +893,7 @@ func _build_people() -> void:
 	_pip_anim = _pip.get_node("AnimationPlayer") as AnimationPlayer
 	for clip in _pip_anim.get_animation_list():
 		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	PipFace.wake(_pip)
 	_pip_anim.play("pip_idle")
 	_pip.scale = Vector3.ONE * 0.26
 	_blob(_pip.position, 0.6)
@@ -941,7 +942,9 @@ func _physics_process(delta: float) -> void:
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
 	if moving != _pip_moving:
 		_pip_moving = moving
-		_pip_anim.play("pip_walk" if moving else "pip_idle")
+		var gait := PipLoops.gait(2.9 / _pip.scale.x, false)
+		_pip_anim.play(gait[0] if moving else "pip_idle")
+		_pip_anim.speed_scale = gait[1] if moving else 1.0
 
 
 func _free(p: Vector2) -> bool:

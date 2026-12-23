@@ -394,10 +394,10 @@ func _views() -> void:
 		print("FAIL the world did not build in time")
 	print("BUILT")
 	for v: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(_arg_value("--views="))):
-		if v.has("keeper"):   # the nth keeper in front of this model, seen from the customer's side
+		if v.has("keeper"):   # the nth keeper at this shop model (or stall0, stall1: the two market stalls), seen from the customer's side
 			var i := int(v.get("nth", 0))
 			for e: Dictionary in _all_npcs():
-				if int(e.get("stall", -1)) >= 100 and String(e.get("shop", "")).contains(String(v["keeper"])):
+				if int(e.get("stall", -1)) >= 0 and String(e.get("shop", "stall%d" % (int(e.get("stall", -1)) % 2))).contains(String(v["keeper"])):
 					if i == 0:
 						var st: Vector3 = e["stand"]
 						v["at"] = [e["pos"].x, e["pos"].z]
