@@ -186,3 +186,171 @@ Pip [happy]: Is there any left?
 
 == sweets_jars
 (Bog mints. Slightly used gobstoppers. A jar marked "SURPRISE", which is buttons.)
+
+# --- The Storeroom: Lost Property ---
+
+== lost_first
+Pip: Somebody's lost that.
+Pip: I'll look after it. ...Unless there's somebody whose job that is.
+(There is. LOST PROPERTY, says a sign at the Storeroom in Market Square.)
+
+== lost_slipper
+(One slipper. Left foot. Still warm, but that was the cats.)
+
+== lost_duck
+(A rubber duck. It has the look of a duck that has seen the pipes.)
+Pip: You can come with me.
+
+== lost_drumstick
+(A drumstick. One. Whoever has the other is only doing half the job.)
+
+== lost_glasses
+(A pair of glasses, under the plant. The moth is squinting at the lamp.)
+Pip: I don't think she foresaw this.
+
+== lost_teeth
+(A set of teeth. Whole set. Somebody finished their gobstopper.)
+Pip [worried]: They're smiling at me.
+
+== store_hello
+Newt: Lost Property. If you've lost it, describe it. If you've found it, put it down.
+Pip: What if I've found it and I like it?
+Newt: Then you've lost something else. Your good name.
+Newt: Every peg wants filling. There's one thing gone astray in every room in this town you can walk into.
+Newt: That heap's the unlabelled. Nobody knows what's at the bottom. Help yourself.
+Pip [happy]: Help myself to the HEAP?
+
+== store_in_slipper
+Newt: One slipper, left. Owner has been hopping since autumn.
+Newt: Five pebbles, finder's fee. Don't spend it on slippers.
+
+== store_in_duck
+Newt: Rubber duck. Answers to "Commander".
+Pip: Does it answer?
+Newt: It never has, no.
+
+== store_in_drumstick
+Newt: Ah. That explains the band.
+Pip: Does it?
+Newt: No. Nothing explains the band.
+
+== store_in_glasses
+Newt: These are the moth's. She came in to report them missing and spoke to the coat stand for an hour.
+Newt: I'll have them sent round.
+
+== store_in_teeth
+Newt: Teeth, one set. We had a gentleman in about these.
+Pip: What did he say?
+Newt: We've no idea.
+
+== store_hint_slipper
+Newt: Still a slipper out. Left foot. Somebody took it off to get into bed at the Steam Baths, and then couldn't get into the bed.
+
+== store_hint_duck
+Newt: Still short a duck. Last seen at bath time, in the Boiler Room, going behind a barrel.
+
+== store_hint_drumstick
+Newt: There's a drumstick missing backstage at the Bandstand. It'll have rolled. They roll.
+
+== store_hint_glasses
+Newt: The fortune teller's lost her glasses. She says they're "somewhere". She does that for a living.
+
+== store_hint_teeth
+Newt: Teeth. A whole set. Try the sweet shop. If you hear chewing, go low.
+
+== store_all
+Newt: That's every peg. That's never been every peg.
+Newt: There's only the last box now. It was here when I started. It says not to.
+Pip: It says "yet".
+Newt: ...So it does.
+
+== store_done
+Newt: All present and correct. I've nothing to do. It's horrible.
+Newt: Go and lose something, would you?
+
+== box_shut
+(DO NOT OPEN, says the box. And under that, smaller: yet.)
+(Something inside turns a page.)
+
+== box_open
+(The lid comes off. There is a frog in there. There is also a small lamp, a chair and most of a sandwich.)
+Frog: Oh. Is it my turn?
+Pip: How long have you been in there?
+Frog: What day is it?
+Pip: ...Wednesday?
+Frog: Not long, then.
+Newt: What did you lose, sir?
+Frog: My place in the queue.
+
+== box_after
+Newt: He starts Monday.
+Frog: I've a lot of experience with boxes.
+Newt: And this was in with him. Fifty pebbles, "for whoever gets round to it". That's you.
+
+== box_empty
+(Empty, but it's a nice box. You could get a good few years out of a box like this.)
+
+== heap_twig
+Pip [happy]: A twig!
+Newt: You can't be pleased with that. There's twigs outside.
+Pip: Not THIS one.
+
+== heap_wig
+Pip: Shh. It's asleep.
+Newt: It's a wig.
+Pip: Then it's VERY asleep.
+
+== heap_stump
+Pip: Somebody lost a stump?
+Newt: Handed in on the fourth. Gentleman said he'd finished with it.
+
+== heap_lolly
+Pip: An ice lolly.
+Newt: That's been under there two winters.
+Pip: That isn't what I asked.
+Newt: You didn't ask anything.
+(It's a bit late now.)
+
+== heap_hat
+Newt: That's mine, that is.
+Pip: It was in the heap.
+Newt: That's where I keep it.
+Pip: I found it, though.
+Newt: ...That is how it works, yes.
+
+== heap_sword
+Pip [happy]: A SWORD!
+Newt: Other way round. That's the bit you hold.
+Newt: What are you going to do with it?
+Pip: Toast.
+
+== heap_beads
+Pip: Posh conkers.
+Newt: It's a necklace. A lady wept over that necklace.
+Pip: Did she want it back?
+Newt: No, she'd just sat on it.
+
+== heap_log
+Pip: It's hollow. Hello?
+(Hello, says the log.)
+Newt: Don't encourage it.
+
+== heap_cart
+Pip: There's a whole CART in here.
+Newt: That's not lost. That's what it all came in on.
+
+== heap_floor
+Pip: There's something big under here. It's flat. It goes all the way along.
+Newt: Let me see that.
+Newt: That's the FLOOR.
+Newt: I'd wondered where that had got to. We walked round it for years.
+(Twenty pebbles were down there too. The newt says they're yours. The newt is still looking at the floor.)
+
+== heap_after
+Pip: Good floor.
+Newt: It's a lovely floor.
+
+== moth_glasses
+Moth: Wait. You're PINK.
+Pip: I've always been pink.
+Moth: I've been telling the coat stand's fortune. Never mind. They're much the same.

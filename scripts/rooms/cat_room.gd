@@ -42,6 +42,7 @@ func _furnish() -> void:
 	furniture("books", Vector3(1.9, 0, 0.0), 24.0, 1.0, false)
 	lamp(Vector3(-2.6, 1.75, -2.2), Color(1.0, 0.7, 0.38), 2.2, 6.5, true)
 	lamp(Vector3(3.3, 2.0, -1.9), Color(1.0, 0.74, 0.44), 2.2, 5.0)
+	hide_lost(Vector3(0.85, 0, -2.2), 35.0, 0.9)
 	_cat("Purl", "cat_purl", 0.33, BED + Vector3(-0.66, MATTRESS, 0.25), 24.0)
 	_cat("Toaf", "cat_toaf", 0.5, BED + Vector3(0.64, MATTRESS, 0.2), -18.0)
 	spots.append({"at": BED + Vector3(0, 0, 1.75), "r": 0.95, "words": "squeeze in between them", "call": _get_in})

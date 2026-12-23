@@ -45,6 +45,7 @@ func _furnish() -> void:
 		_speakers(Vector3(sx * 2.75, 0, -2.25), -sx * 14.0)
 	model("res://assets/new_models/crate.glb", 0.75, Vector3(-3.6, 0, 1.2), 20.0)
 	model("res://assets/new_models/festival_drum.glb", 1.0, Vector3(3.55, 0, 0.6), -30.0)
+	hide_lost(Vector3(3.6, 0, -0.55), 0.0, 1.0)
 	for i in PARTS.size():
 		var light := SpotLight3D.new()
 		light.light_color = PARTS[i]["colour"]
