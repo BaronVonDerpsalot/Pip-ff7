@@ -284,6 +284,8 @@ func talk(box_top: bool) -> void:
 	var t := 0.0
 	while t < WATCH_S:
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		t += get_process_delta_time()
 		if t > WATCH_LEAST and Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.3:
 			break
