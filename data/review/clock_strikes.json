@@ -1,0 +1,23 @@
+{
+	"title": "The market clock strikes",
+	"look": [
+		"Walk about the Market Square for about a quarter of a minute, then stay where you are.",
+		"Is it a good surprise? Is the tune right, and is it too long?",
+		"Afterwards, stand by a few of them and ask what that was."
+	],
+	"pr": 0,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 1,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			4,
+			9
+		]
+	}
+}
