@@ -1,0 +1,23 @@
+{
+	"title": "Farts and street lamps",
+	"look": [
+		"Stand Pip beside a lamp in the Market Square and fart.",
+		"Then do three in a row, a few seconds apart.",
+		"Try it at night too. Is the flame the right size, and does the whumph sound like gas catching?"
+	],
+	"pr": 0,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 7,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			14
+		]
+	}
+}

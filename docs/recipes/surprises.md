@@ -12,6 +12,7 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 | The wells answer back, shouts and farts alike | `scripts/wishing_well.gd` | `lines/wells.txt` | `tools/well_probe/probe.tscn` |
 | Five goslings hatch, take Pip for their mum and copy everything he does | `scripts/goslings.gd`, `scripts/gosling_nest.gd` | `lines/goslings.txt` | `tools/gosling_probe/probe.tscn` |
 | A statue in Hall Square moves whenever he is out of sight, until he is caught at his lunch | `scripts/shy_statue.gd` | `lines/statue.txt`; `statue_*` in `lines/road_chat.txt` | `tools/statue_probe/probe.tscn` |
+| A fart beside a street lamp catches light; three in a row go round the square | `scripts/lamp_flare.gd` | `lamp_flare_*` in `lines/road_chat.txt` | `tools/lamp_flare_probe/probe.tscn` |
 
 ## Rules
 - Nothing stops her walking off, and nothing starts while a talk, race, carry or minigame has Pip (`free_to_chat` in `district_3d.gd`).
