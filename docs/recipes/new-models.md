@@ -34,3 +34,11 @@ them is asked for. Debug menu > Animations plays any clip on a mushroom beside P
 - **The Windows build leaves out some creatures** (`export_presets.cfg`, `exclude_filter`): the mushrooms are on that list.
 - **The night piano's keys are still made in code** (2026-12-23): the model is the case, and the keyboard sits in it at
   `GrandPiano.MODEL_KEYS`. A different case needs those numbers again.
+- **`t-pose` can give a character four arms** (2026-12-23): when the picture shows big arms hanging down, Meshy adds a second
+  pair straight out. Four of the twelve grim mushrooms did it. Look at the thumbnail before rigging, and make that one again
+  without `pose_mode`: the rig takes hanging arms and the shared clips still fit.
+- **Fetch a rigged character with `animation: walking`** (2026-12-23): the plain download has no clip in it, and the kit needs
+  its AnimationPlayer. Then `slim_meshy_glb.py <in> <out> 1024 <id>`, which also renames the bones.
+- **Grass and shadows round the feet become part of the model**: white them out of the concept first, by hand if need be.
+- The twelve mushrooms (`shroom_*` and `minion_*`) and their heights are in `ClipStage.WHO` and `ClipStage.TALL`. A wide cap
+  hides the face in `run` and `charge` from a high camera, so film those from low down.

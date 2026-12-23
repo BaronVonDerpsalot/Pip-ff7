@@ -1,0 +1,29 @@
+{
+	"title": "Twelve grim mushrooms",
+	"look": [
+		"Pause, Debug menu, Animations: pick the Warlord, Priest, Butcher, Captain, Jailer, Stalker, Brute, Witch or one of the four minions, and put it beside Pip.",
+		"Give them the mean moves: scheme, lurch, scream, slam, chest pound. Do they look nasty enough, and are the big ones the right size next to Pip?",
+		"Say which ones to keep and which to bin. They aren't in the story or any fight yet, so a bad one just gets deleted."
+	],
+	"pr": 539,
+	"card": "THE-293",
+	"added": "2026-12-23",
+	"order": 16,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-6,
+			2
+		],
+		"see": [
+			{
+				"at": "A",
+				"say": "Open the debug menu here, go to Animations and pick the Warlord."
+			}
+		]
+	}
+}
