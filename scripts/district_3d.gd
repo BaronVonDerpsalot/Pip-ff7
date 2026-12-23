@@ -3052,6 +3052,8 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 			steps.append(func() -> void: _place(it, c, seed3))
 	for what: Array in NewModels.EXTRAS.get(sq_id, []):   # last, when everything it must keep clear of is there
 		steps.append(func() -> void: _extra(what, c, r, dirs, sq_id))
+	if TownLandmarks.has(sq_id):
+		steps.append(func() -> void: TownLandmarks.build(self, sq_id, c, r, dirs))
 
 
 func _place_path(it: Dictionary) -> String:

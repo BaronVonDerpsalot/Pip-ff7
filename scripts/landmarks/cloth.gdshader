@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode specular_disabled, cull_disabled, world_vertex_coords;
-// The washing in Washing Lane (scripts/washing_lane.gd): every sheet, shirt and sock, and the lines they hang on, in one draw.
+// The cloth on the districts' landmarks (scripts/landmarks/): washing and its lines, banners, ribbons. All of one landmark's in one draw.
 // Each is a flat card hung from its top edge; its shape is cut out here, and the wind is worked out here too.
-// INSTANCE_CUSTOM: x what it is, y a seed, z how much the wind moves it. COLOR.rgb is its colour, COLOR.a how strong its pattern is.
+// INSTANCE_CUSTOM: x what it is, y a seed, z how much the wind moves it, w 1 if its foot is made fast too. COLOR.rgb is its colour, COLOR.a how strong its pattern is.
 
 uniform float wind = 1.0;          // 0 on Low: it hangs still
 uniform float ink = 1.0;           // the drawn edge; 0 on Low, with the town's other ink lines
@@ -25,6 +25,8 @@ const int LONGJOHNS = 3;
 const int SOCK = 4;
 const int PATCHWORK = 5;
 const int ROPE = 6;
+const int BANNER = 7;
+const int RIBBON = 8;
 
 varying flat vec3 own;
 varying flat vec4 col;
@@ -41,7 +43,10 @@ void vertex() {
 	float down = UV.y * size.y;
 	float along = UV.x * size.x;
 	float t = TIME * wind;
-	float free = own.z * UV.y;   // the pegs hold the top
+	float fast = INSTANCE_CUSTOM.w;
+	float held = mix(UV.y, sin(3.14159 * UV.y) * 0.4, fast);   // the pegs hold the top
+	float free = own.z * held;
+	down = mix(down, held * size.y, fast);
 	// a slow gust that crosses the lane, and folds that run down the cloth
 	float gust = sin(t * 0.9 + MODEL_MATRIX[3].x * 0.35 + MODEL_MATRIX[3].z * 0.2) * 0.5 + 0.5;
 	float a = along * 4.2 + own.y * 6.28 + t * 1.6;
@@ -49,7 +54,7 @@ void vertex() {
 	float push = (0.06 + 0.26 * gust) * down * own.z;
 	float ripple = 0.075 * free;
 	fold = sin(a) * free;
-	VERTEX += face * (push + ripple * (sin(a) + 0.7 * sin(b))) + up * (push * 0.25);
+	VERTEX += face * (push + ripple * (sin(a) + 0.7 * sin(b))) + up * (push * 0.25 * (1.0 - fast));
 	float slope_x = ripple * 4.2 * cos(a);
 	float slope_y = (0.06 + 0.26 * gust) * own.z + ripple * 1.5 * cos(b);
 	NORMAL = normalize(face - across * slope_x + up * slope_y);
@@ -81,7 +86,11 @@ float cut(int what, vec2 p, vec2 s) {
 		float foot = box(p, vec2(s.x * 0.06, s.y * 0.82), vec2(s.x * 0.3, s.y * 0.07)) - s.y * 0.1;
 		return min(leg, foot);
 	}
-	return box(p, vec2(0.0, s.y * 0.5), s * 0.5);
+	float whole = box(p, vec2(0.0, s.y * 0.5), s * 0.5);
+	if (what == BANNER) {   // a swallow's tail
+		return max(whole, (s.y - p.y) * -0.707 + (s.x * 0.5 - abs(p.x)) * 0.707);
+	}
+	return whole;
 }
 
 void fragment() {
@@ -116,6 +125,15 @@ void fragment() {
 		} else if (what == SHEET) {
 			float hem = step(size.y - 0.2, p.y) * step(p.y, size.y - 0.11);
 			c = mix(c, c * 0.8, hem);
+		} else if (what == BANNER) {   // a gold border and the Hall's acorn
+			vec2 q = p - vec2(0.0, size.y * 0.36);
+			float r = size.x * 0.26;
+			float nut = max(length(q * vec2(1.0, 0.78)) - r, -q.y);
+			float cap = max(length((q + vec2(0.0, 0.02)) * vec2(0.85, 1.35)) - r, q.y + 0.03);
+			float stalk = box(q, vec2(0.0, -r * 0.9), vec2(0.03, r * 0.25));
+			c = mix(c, other, step(min(min(nut, cap), stalk), 0.0));
+			c = mix(c, other, step(-d, 0.16) * step(0.08, -d));
+			c = mix(c, vec3(0.88, 0.83, 0.7), step(abs(p.y - size.y * 0.72), 0.12));
 		} else if (what == SHIRT) {
 			c *= 1.0 - 0.3 * step(abs(p.x), 0.012) * step(size.x * 0.11, p.y);
 		}
