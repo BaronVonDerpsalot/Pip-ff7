@@ -1,0 +1,11 @@
+{
+	"title": "Cartridge missing",
+	"look": [
+		"Zorb with the cartridge off: is the No cartridge sign in the corner?",
+		"Zorb with it on, then switch it off: does the game pause, and carry on when it comes back or you press a pad button?"
+	],
+	"card": "THE-257",
+	"added": "2026-12-23",
+	"order": 21,
+	"jump": {"flags": {"lm_welcomed": true, "firefly_joined": true}, "game": "zorbing"}
+}
