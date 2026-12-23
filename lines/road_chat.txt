@@ -14,6 +14,27 @@
 # Who they are: two escaped prisoners who have hardly been outside. Pip is amazed by everything. Firefly knows what Owl told
 # them at lights-out, and guesses the rest with a straight face.
 
+# --- After the squirrel ----------------------------------------------------------------------------------------------
+# Not a chat: what they shout while she runs off with the letter, one line at a time in this order, round and round.
+
+== chase
+Pip: WAIT!
+Firefly: Hold on!
+Pip: It's ME! I'm the letter!
+Firefly: Excuse me! POST!
+Pip: Come BACK!
+Firefly: He's right behind you!
+Pip: I've only got little LEGS!
+Firefly: We'd like to SIGN for it!
+Pip: STOP! Please! PLEASE!
+Firefly: You're holding it! It's in your HAND!
+Pip: I wiped my FEET for this!
+Firefly: He can do this all day!
+Pip: I CAN'T do this all day!
+Firefly: Just throw it! Throw the letter!
+Pip: HOLD ON! I'm being FAST!
+Firefly: He says this is fast!
+
 # --- Places -----------------------------------------------------------------------------------------------------------
 
 == at_market

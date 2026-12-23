@@ -3582,6 +3582,13 @@ func things_near() -> Array[String]:
 	return out
 
 
+## Whether the post-runner is running off along the road with Pip after her (RoadChat shouts).
+func chasing() -> bool:
+	if _map_hud == null or _map_hud.turns == null:
+		return false
+	return _map_hud.turns.after_letter(Vector2(_pip.position.x, _pip.position.z))
+
+
 func light_now() -> String:
 	return _light_name
 

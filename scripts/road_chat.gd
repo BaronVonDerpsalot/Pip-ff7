@@ -10,6 +10,8 @@ const FIRST_GAP := 9.0     ## seconds of Pip being free to roam before the first
 const GAP := Vector2(20.0, 34.0)  ## and between one and the next
 const FARTED := "farted"   ## the `near:` word for him having just let one off
 const NOW_WAIT := 5.0      ## which can't wait: that is all the quiet it needs
+const CHASE := "chase"     ## the chat they shout after somebody running off, a line at a time, round and round
+const SHOUT_GAP := 1.3     ## seconds between shouts
 const PLACE_WAIT := 10.0   ## a chat about the square he is in only waits this long after the last one
 const NEAR_WAIT := 15.0    ## and one about something right beside him this long
 const LOOK := 0.5          ## seconds between looks round for something to say
@@ -34,6 +36,7 @@ var _gap := FIRST_GAP
 var _quiet := 0.0
 var _clock := 0.0
 var _last := ""         # the kind of chat the last one was
+var _shouted := -1      # the last shout, by its place in the chase
 var _look := 0.0        # until the next look round for something to say
 var _cut := {}          # chat id -> when it was cut short
 
@@ -72,7 +75,7 @@ static func ready_now(place: String, near: Array[String], light: String) -> Arra
 		var by: Array[String] = c["near"]
 		var lights: Array[String] = c["light"]
 		var checks: Array[String] = c["when"]
-		if GameState.get_flag(HEARD + String(c["id"])) or (not at.is_empty() and not at.has(place)) \
+		if c["id"] == CHASE or GameState.get_flag(HEARD + String(c["id"])) or (not at.is_empty() and not at.has(place)) \
 				or (not lights.is_empty() and not lights.has(light)) \
 				or not (by.is_empty() or by.any(func(thing: String) -> bool: return near.has(thing))) \
 				or (grim and not checks.has(GRIM)):
@@ -162,6 +165,11 @@ func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 		stop()
 		_quiet = -AFTER_STORY
 		return
+	if _host.has_method(&"chasing") and _host.call(&"chasing"):
+		_shout(delta)
+		return
+	if talking() and _chat["id"] == CHASE:
+		stop()
 	if talking():
 		_left -= delta
 		if _left <= 0.0:
@@ -194,6 +202,24 @@ func tick(delta: float, free: bool, someone: bool, place: String) -> void:
 	_follow()
 
 
+## One shout after another at whoever is running off, over any chat. They pick up where they left off next time.
+func _shout(delta: float) -> void:
+	if not talking() or _chat["id"] != CHASE:
+		stop()
+		_chat = chats().filter(func(c: Dictionary) -> bool: return c["id"] == CHASE)[0]
+		_line = _shouted - 1
+		_left = 0.0
+	_left -= delta
+	if _left <= 0.0:
+		_shouted = (_shouted + 1) % (_chat["lines"] as Array).size()
+		_line = _shouted - 1
+		_next_line()
+		_left = reading_time(_label.text) * 0.6 + SHOUT_GAP
+	elif _left <= SHOUT_GAP:
+		_label.visible = false
+	_follow()
+
+
 func stop() -> void:
 	if not talking():
 		return
@@ -210,7 +236,7 @@ func _next_line() -> void:
 	if _line >= lines.size():
 		stop()
 		return
-	if _line == lines.size() - 1:
+	if _line == lines.size() - 1 and _chat["id"] != CHASE:
 		GameState.set_flag(HEARD + String(_chat["id"]))
 	var line := lines[_line]
 	_left = reading_time(line["text"])

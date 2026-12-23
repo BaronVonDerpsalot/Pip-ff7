@@ -23,7 +23,7 @@ func test_every_chat_is_right() -> void:
 		check(not seen.has(id), "two chats called " + id)
 		seen[id] = true
 		var lines: Array[Dictionary] = c["lines"]
-		check(lines.size() >= 2 and lines.size() <= 4, "%s has %d lines" % [id, lines.size()])
+		check(lines.size() >= 2 and (lines.size() <= 4 or id == RoadChat.CHASE), "%s has %d lines" % [id, lines.size()])
 		for l in lines:
 			check(RoadChat.TINT.has(l["who"]), "%s: who is '%s'?" % [id, l["who"]])
 			check(String(l["text"]).length() <= 90, "%s: too long for a bubble: %s" % [id, l["text"]])
@@ -99,8 +99,32 @@ func test_it_never_talks_over_anyone() -> void:
 	host.queue_free()
 
 
+func test_they_shout_after_the_letter() -> void:
+	GameState.reset()
+	var host := Host.new()
+	add_child(host)
+	var chat := RoadChat.new()
+	host.add_child(chat)
+	chat.setup(host, host._pip)
+	host.running = true
+	var shouts := {}
+	for i in 2000:
+		chat.tick(0.05, true, false, "")
+		shouts[chat._label.text] = true
+	check(shouts.size() == (chat._chat["lines"] as Array).size(), "only %d shouts" % shouts.size())
+	host.running = false
+	chat.tick(0.05, true, false, "")
+	check(not chat.talking() and not chat._label.visible, "still shouting at nobody")
+	check(RoadChat.ready_now("", [], "day").all(func(c: Dictionary) -> bool: return c["id"] != RoadChat.CHASE), "the chase is small talk")
+	host.queue_free()
+
+
 class Host extends Node3D:
 	var _pip := Node3D.new()
+	var running := false
 
 	func _init() -> void:
 		add_child(_pip)
+
+	func chasing() -> bool:
+		return running
