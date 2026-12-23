@@ -157,21 +157,52 @@ func square(sq: Dictionary) -> MeshInstance3D:
 ## A stretch of road's floor. `along` holds its middle line, [point, direction, level] each; `ends` metres are added at both ends
 ## so it runs in under whatever it meets. `level` INF leaves that stretch to the land (a flight of stairs lies on top).
 func street(along: Array[Array], climbs := false, ends := 1.5) -> MeshInstance3D:
+	var rows: Array[PackedVector3Array] = []
+	for at in _run_on(along, ends):
+		rows.append(_row(at, climbs))
+	return _joined(rows)
+
+
+## The same floor worked out a row to a step and handed to `lay` at the end: in one go a long street cost a frame 15 to 35 ms
+## as Pip walked up to it (THE-314).
+func street_steps(along: Array[Array], climbs: bool, lay: Callable) -> Array[Callable]:
+	var steps: Array[Callable] = []
+	var rows: Array[PackedVector3Array] = []
+	for at in _run_on(along, 1.5):
+		steps.append(func() -> void: rows.append(_row(at, climbs)))
+	steps.append(func() -> void: lay.call(_joined(rows)))
+	return steps
+
+
+## `along` with `ends` metres more at each end.
+func _run_on(along: Array[Array], ends: float) -> Array[Array]:
 	var first := along[0]
 	var last := along[along.size() - 1]
 	var line: Array[Array] = [[(first[0] as Vector2) - (first[1] as Vector2) * ends, first[1], first[2]]]
 	line.append_array(along)
 	line.append([(last[0] as Vector2) + (last[1] as Vector2) * ends, last[1], last[2]])
+	return line
+
+
+## One row of a street's floor, from side to side.
+func _row(at: Array, climbs: bool) -> PackedVector3Array:
 	var half: float = _host.street_half - 0.5
 	var across := [-half - VERGE - PAD * 0.6, -half - VERGE, -half, -half * 0.5, 0.0, half * 0.5, half, half + VERGE, half + VERGE + PAD * 0.6]
 	var pts := PackedVector3Array()
-	var box := Rect2(first[0], Vector2.ZERO)
-	for row in line:
-		for s: float in across:
-			var p: Vector2 = row[0] - (row[1] as Vector2).orthogonal() * s
-			box = box.expand(p)
-			pts.append(Vector3(p.x, _height(p, float(row[2]) if absf(s) <= half else -INF, climbs), p.y))
-	return _patch(pts, across.size(), box)
+	for s: float in across:
+		var p: Vector2 = at[0] - (at[1] as Vector2).orthogonal() * s
+		pts.append(Vector3(p.x, _height(p, float(at[2]) if absf(s) <= half else -INF, climbs), p.y))
+	return pts
+
+
+func _joined(rows: Array[PackedVector3Array]) -> MeshInstance3D:
+	var pts := PackedVector3Array()
+	var box := Rect2(rows[0][0].x, rows[0][0].z, 0.0, 0.0)
+	for row in rows:
+		pts.append_array(row)
+		for p in row:
+			box = box.expand(Vector2(p.x, p.z))
+	return _patch(pts, rows[0].size(), box)
 
 
 ## The floor of a slope the builder makes itself (the stair climb): a grid over `box` at the heights `at` gives, grass and all.
