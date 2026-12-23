@@ -4508,7 +4508,7 @@ func _update_spots() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["label"]):
-			if (sp["spot"] as Dictionary).has("when") and place_game == null:
+			if (sp["spot"] as Dictionary).has("when") and place_game == null and cam_scene.is_empty():
 				(sp["label"] as Label3D).visible = MinigameSpots.is_open(sp["spot"])
 				(sp["ring"] as MeshInstance3D).visible = (sp["label"] as Label3D).visible
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
