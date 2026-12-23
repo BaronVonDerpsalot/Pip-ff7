@@ -65,5 +65,7 @@ Write the quest in `lines/quests.txt` (`quests.md`). A step's check can be a fla
 - 2026-12-22: a centrepiece goes at `[0, 0]` of its clearing. The bluebells looked off-centre because the board's offset put them 5 m from the ring of trees. `drop_props`, `strollers` and `crowd` in the hand file clear the rest of the clearing out.
 - **Naming a button in a line** (2026-12-23, THE-298): write `{run_toggle}`, `{what_now}`, `{fart}` or any input action in a
   conversation and it shows the key or pad button in use (`ButtonHints.fill`).
+- **A prompt out in the world** (2026-12-23, THE-283): use `WorldPrompt` (`scripts/ui/world_prompt.gd`), not a Label: `say("{talk} Go in: Bathhouse")`
+  draws the button or key and changes over with the player. Cheap to call every frame; about 8 draw calls while it shows. Pictures: `tools/ui/world_prompt_probe/`.
 - **Late starts** (2026-12-23, THE-298): a side quest that can begin after the festival needs a `case: flag:festival_over` opening
   after its waiting case, or its giver says the festival is tonight when it has been.

@@ -175,3 +175,26 @@ func test_lines_name_the_button_in_use() -> void:
 	check(ButtonHints.fill("a {nonsense}") == "a {nonsense}", "it filled in something that isn't an action")
 	ButtonHints.on_pad = pad
 	ButtonHints._known = known
+
+
+func test_world_prompts_draw_the_button_in_use() -> void:
+	var pad := ButtonHints.on_pad
+	var known := ButtonHints._known
+	ButtonHints._known = true
+	ButtonHints.on_pad = true
+	var prompt := WorldPrompt.new()
+	add_child(prompt)
+	check(prompt.text == "" and not prompt._plate.visible, "an empty prompt shows something")
+	prompt.say("{talk} Fennick")
+	for on_pad: bool in [true, false]:
+		ButtonHints.on_pad = on_pad
+		await frames(2)
+		var caps := prompt._row.get_children().filter(func(c: Node) -> bool: return c is ButtonHints.Cap)
+		var want := GameSettings.binding_name(&"talk", on_pad).get_slice(" / ", 0)
+		check(caps.size() == 1 and (caps[0] as ButtonHints.Cap).word == want, "the prompt doesn't draw %s" % want)
+		check(prompt.text == want + " Fennick", "the prompt's words are '%s'" % prompt.text)
+	prompt.say("")
+	check(not prompt._plate.visible, "the prompt is still there with nothing to say")
+	prompt.queue_free()
+	ButtonHints.on_pad = pad
+	ButtonHints._known = known
