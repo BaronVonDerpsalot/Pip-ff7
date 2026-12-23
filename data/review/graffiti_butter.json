@@ -4,7 +4,7 @@
 		"Walk up to the side of the bakery on Market Square. The writing is traced from your photo.",
 		"Is it subtle enough, or too faint? Does the town still look clean from further off?"
 	],
-	"card": "THE-302",
+	"pr": 552, "card": "THE-302",
 	"added": "2026-12-23",
 	"order": 60,
 	"jump": {
