@@ -121,6 +121,7 @@
   "_aliases_how": "Speaker names that borrow a voice above (scripts/babble.gd voice_of).",
   "aliases": {
     "walker": "villager",
+    "steward": "villager",
     "neighbour": "villager",
     "shopper": "villager",
     "seller": "villager",

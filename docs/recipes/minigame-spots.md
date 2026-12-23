@@ -22,11 +22,14 @@ Each spot in `spots.json` also has `lantern_market: [x, z]` (metres). `scripts/l
 - **A stick push is many events** (2026-12-22): `event.is_action_pressed("move_left")` is true for every wobble of the stick, so one push counted as several answers. Take keys and the D-pad from `_unhandled_input`, skip `InputEventJoypadMotion`, and read the stick in `_process` with a "back to rest first" latch.
 - **Wait with a tween, not `get_tree().create_timer`** (2026-12-22): a scene timer runs on through the pause menu and wakes up after the scene has gone. `create_tween().tween_interval(s)` on the game's own node does neither.
 
+## A minigame that is a step in a quest
+The sneak past the Organ (`pond_lullaby`) is the example. On the spot: `when:` checks (joined with +) say when the host is there at all, `won` is the flag the game sets when it's won, `sets` is the quest's flag (set on a win or a skip, not on walking out), `lands: [x, z]` is where Pip comes out, and `after` is the talk that follows. Leave `light` off the stage if the story already holds the light, or it changes and changes back.
+
 ## Easy mode and skip (THE-271)
 - In any minigame started from the world, pad Start or Tab opens a card: carry on, easy mode, skip. Easy mode is also in Options ("Easy minigames"). All of it is `scripts/minigames/minigame_assist.gd`.
 - **A new game gets easy mode by one line** in `MinigameAssist.EASY`: its script path and what to multiply each exported number by. Put difficulty in `@export`s and it needs no other code; constants ask `MinigameAssist.easy()`. `tests/test_minigame_assist.gd` fails if a named property is renamed.
 - A number the game copies once in `_ready` (the gas refill) only changes on the next visit.
-- Skip leaves and sets `skipped_<id>`. No quest reads minigame wins, so nothing else is needed.
+- Skip leaves and sets `skipped_<id>`, which counts as getting through it for a quest spot (below).
 - The two failable set pieces (tiptoe, barrow race) are in `district_3d.gd`: after two fails the same card offers try again, easy mode, or skip, and skipping sets the block's `sets:` flag and pays its `on_set`.
 - Symbol sudoku asks `easy()` itself: Pip's hints are then always right, instead of every third one. Not eased: the frog duet's three slips and eight notes (constants). The dance-off also has its own Easy, Normal and Hard, picked on its first card.
 - Probe: `godot --headless --path . res://tests/run_tests.tscn -- only=minigame_assist`; pictures: `scratch/minigame_assist/shot.tscn`.

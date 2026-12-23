@@ -1,0 +1,23 @@
+{
+	"title": "Meeting the Organ, and the stewards",
+	"look": [
+		"Walk down into the courtyard. Pip shouts at the Organ, nearly wakes it, and a goose tells him off.",
+		"There's a rope round the pond now. Near it Pip only tiptoes. Try to run, and let one off: the stewards should mind.",
+		"Is the courtyard empty enough? It has three strollers, down from twelve, and the three named villagers.",
+		"The stewards' words are a first draft."
+	],
+	"card": "THE-202",
+	"added": "2026-12-23",
+	"order": 44,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			0,
+			162
+		]
+	}
+}

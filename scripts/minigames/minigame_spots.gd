@@ -40,6 +40,19 @@ static func spots() -> Array:
 	return _data.get("spots", [])
 
 
+## Whether a host is there to be asked: its `when` checks (QuestLog, joined with +) pass. Most have none.
+static func is_open(spot: Dictionary) -> bool:
+	for chk in String(spot.get("when", "")).split("+", false):
+		if not QuestLog.passes(chk.strip_edges()):
+			return false
+	return true
+
+
+## The flags that say a quest spot's game (one with `sets`) was got through: its own `won` flag, or a skip.
+static func finished_flags(spot: Dictionary) -> Array:
+	return [String(spot["won"]), "skipped_" + String(spot["minigame"])] if spot.has("sets") else []
+
+
 ## The scene path a spot's screen id names ("h1_bandstand_day_01" -> res://scenes/screens/h1_bandstand_day_01.tscn).
 static func screen_path(screen_id: String) -> String:
 	return SCREEN_DIR + screen_id + ".tscn"

@@ -104,10 +104,13 @@ number woken (`_keep_visitors` in `scripts/cinema3d.gd`), and it counts the `Vis
 - **Carry** (`== carry <id>` in `lines/story_3d.txt`): `when:` checks, `speed:`, `zone: x,z,r | ...`, `goal: x,z,r`, `sets:`,
   `back: x,z`, `fail: <conversation>`. While it applies Pip carries a crate, slower, and running or bumping inside a zone
   fills a noise bar; full sends him `back`, the goal sets the flag. Used by Pellicott's pots (`tiptoe`).
+  `needs: <check>` shuts the zones until it passes: he is put at `turn_back: x,z` and hears `shut: <conversation>`.
+- **Tiptoe round the Organ**: `scripts/organ_hush.gd` ropes off the pond and makes Pip creep near it until `ch:wk_murk`.
 - **Race** (`== race <id>`): `begin:` (the flag a starter's talk sets), `sets:`, `time:`, `check: x,z,r | ...` in order,
   `finish:`, `win:`/`lose:` conversations and `on_set:` rewards. A late finish clears `begin`, so the starter can restart it.
 - **Day clock**: `time:` on the current chapter in `lines/story.txt` (`dusk`, `night`, `murk`) holds the light
-  (`_sync_story_light`); a cutscene's `light <name>` step changes it by hand.
+  (`_sync_story_light`). `hold: night | <checks>` on a chapter goes first while the checks pass (the night of the pots:
+  set and cleared by the cutscenes `tiptoe_night` and `tiptoe_morning`, under a fade). A cutscene's `light <name>` step changes it by hand.
 - **Barks that change**: `== bark_swap <bark id>` with `when:` checks and `to: <bark id>` (the band sings the festival tune once
   `band_tuned`). New bark ids come from the Story Room with `tools/lantern_market/extract_barks.py` (`WANT`).
 - **A placement only the story brings in**: any hand-file placement can carry `"when": "<checks>"` (the toad in the courtyard).

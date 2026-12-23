@@ -963,8 +963,8 @@
 			"bunting": true,
 			"stalls": 4,
 			"stall_inset": 6.16,
-			"strollers": 12,
-			"stroll_min": 11.5,
+			"strollers": 3,
+			"stroll_min": 14.0,
 			"stroll_edge": 5.0,
 			"crowd": [
 				"crowd_h1_pond_tiptoers",
@@ -1039,6 +1039,33 @@
 					"swirl": true,
 					"wander": 0,
 					"story": "organ_3"
+				},
+				{
+					"t": "creature",
+					"path": "goose/goose_live.glb",
+					"at": [
+						3.2,
+						-14.4
+					],
+					"yaw": 180.0,
+					"h": 1.35,
+					"block": 0.6,
+					"wander": 0,
+					"story": "organ_steward"
+				},
+				{
+					"t": "creature",
+					"path": "frog/frog_live.glb",
+					"skin": "frog/skins/croaksworth.png",
+					"at": [
+						-15.5,
+						5.5
+					],
+					"yaw": 270.0,
+					"h": 1.15,
+					"block": 0.6,
+					"wander": 0,
+					"story": "organ_steward_2"
 				},
 				{
 					"t": "creature",

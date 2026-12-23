@@ -95,6 +95,61 @@ flag lm_welcomed
 quest ice_cream_rain
 camera follow 1.2
 
+== organ_stewards
+# The Organ Courtyard, the first time Pip comes near the Organ (THE-202). He doesn't know, and nearly wakes it (the user, 20 Dec);
+# the stewards tell him about it and send him round the rope on tiptoe (the user, 23 Dec). Brainstorm wording.
+box bottom
+bars on 0.5 &
+shot 0,190 24 20 13 1.6 up=2.0 fov=46
+(Behind a rope there's a pond. In the pond is something the size of a house, made of tangled reeds and long pale bones, and it is fast asleep.)
+Pip [happy]: Hoiiiiiii!
+Pip [happy]: HELLO!?!
+(It stops breathing. Every lantern round the pond dims. Somewhere a squirrel drops a tray.)
+shot 0,190 13 20 7 2.2 up=2.6 fov=40 &
+(One huge eye, under a lid of reeds, very nearly opens.)
+(Then it breathes out, long and slow, and the tune goes on. The lanterns come back up.)
+shot organ_steward 4.2 205 6 0 up=1.0 fov=42
+Steward [neutral, neutral]: (whispering) WHO was THAT?
+Pip [worried]: (whispering) ...A duck.
+Steward [neutral, neutral]: (whispering) I'm a goose. This is as quiet as I GO. So imagine how cross I am.
+Firefly: (whispering) What is it?
+Steward [neutral, neutral]: (whispering) That's the Bog Organ. It plays in its sleep, and every light in Wickwater keeps time with it.
+Pip [surprised]: (whispering) And if it wakes up?
+Steward [neutral, neutral]: (whispering) Then it stops. And they all go out. Every lamp we've got.
+(Pip looks at Firefly. Firefly doesn't look at anything.)
+Steward [neutral, neutral]: (whispering) So nobody goes past the rope. Round the outside, on your toes. No running, no clanking, no hoiing.
+Pip [worried]: (whispering) What if I need to hoi?
+Steward [neutral, neutral]: (whispering) Walk as if you're carrying soup.
+Pip [happy]: (whispering) What SORT of soup?
+flag organ_told
+bars off 0.5 &
+camera follow 1.2
+
+== tiptoe_night
+# Pellicott has handed over the pots, and they go after dark (THE-202). The dark lasts until she has paid (`hold:`, lines/story.txt).
+fade out 0.9
+flag tiptoe_night
+light night
+(Pip waits for it to get dark. He waits very hard. He waits with his eyes shut, in case that helps.)
+Firefly: You can open them.
+fade in 1.2
+Pip [surprised]: ...It WORKED!
+
+== tiptoe_morning
+fade out 0.9
+flag tiptoe_morning
+light day
+(Pip sleeps in the empty crate, and well into the next day. It's a very good crate. It has a small round dent in it now.)
+fade in 1.2
+
+== tiptoe_evening
+# The pots were the last thing before the festival, so the next thing he sees is its dusk.
+fade out 0.9
+flag tiptoe_morning
+light dusk
+(Pip sleeps in the empty crate, and doesn't wake up until the lanterns are being hung. It's a very good crate.)
+fade in 1.2
+
 == pr_squirrel_flight
 # The Prologue's last marsh screen (THE-214, scripts/prologue.gd): the post-runner squirrel charges on from below, Pip
 # runs for the gap in the reeds (seen from ahead of him in 3D, so she's in sight the whole way), and she gives up the

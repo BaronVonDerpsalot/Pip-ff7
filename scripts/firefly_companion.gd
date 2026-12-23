@@ -12,7 +12,7 @@ const HOST_NEAR := 13.0
 
 var _host: Node3D
 var _her := Firefly3D.new()
-var _spots: Array[Vector2] = []
+var _spots: Array[Dictionary] = []
 var _t := 0.0
 var chat := RoadChat.new()
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 	chat.setup(_host, _her)
 	for sp: Dictionary in MinigameSpots.spots():
 		if String(sp.get("creature", "")) == "firefly_real" and sp.has("lantern_market"):
-			_spots.append(Vector2(sp["lantern_market"][0], sp["lantern_market"][1]))
+			_spots.append({"at": Vector2(sp["lantern_market"][0], sp["lantern_market"][1]), "spot": sp})
 
 
 func _pip() -> Node3D:
@@ -71,8 +71,9 @@ func _process(delta: float) -> void:
 	var shown := not _elsewhere()
 	var target := _shoulder()
 	var hosting := false
-	for at in _spots:
-		if at.distance_to(Vector2(pip.global_position.x, pip.global_position.z)) < HOST_NEAR:
+	for s in _spots:
+		var at: Vector2 = s["at"]
+		if MinigameSpots.is_open(s["spot"]) and at.distance_to(Vector2(pip.global_position.x, pip.global_position.z)) < HOST_NEAR:
 			hosting = true
 			target = Vector3(at.x, float(_host.call("_ground_y", at.x, at.y)) + 1.0 + sin(_t * 2.6) * 0.1, at.y)
 	if shown and not _her.visible:

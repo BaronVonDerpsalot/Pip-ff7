@@ -49,7 +49,7 @@ static func _load() -> void:
 			continue
 		if line.begins_with("=="):
 			cur = {"id": line.trim_prefix("==").strip_edges(), "title": "", "opens": [], "main": [], "planned": [],
-					"side": [], "finish": "all", "done": [], "cutscene": "", "time": "", "link": "", "note": ""}
+					"side": [], "finish": "all", "done": [], "cutscene": "", "time": "", "hold": "", "link": "", "note": ""}
 			_chapters.append(cur)
 			_by_id[cur["id"]] = cur
 			continue
@@ -63,7 +63,7 @@ static func _load() -> void:
 				cur[key] = _split(val, "+")
 			"main", "planned", "side":
 				cur[key] = _split(val, ",")
-			"title", "finish", "cutscene", "time", "link", "note":
+			"title", "finish", "cutscene", "time", "hold", "link", "note":
 				cur[key] = val
 			_:
 				push_warning("StorySpine: unknown key '%s' in chapter %s" % [key, cur["id"]])
@@ -94,8 +94,13 @@ static func current() -> Dictionary:
 	return {}
 
 
-## A day-clock hold (`time:` on the current chapter, such as "dusk"), or "" when nothing holds the clock.
+## A day-clock hold (`time:` on the current chapter, such as "dusk"), or "" when nothing holds the clock. A chapter's
+## `hold:` (a night that one of its quests needs) goes first, and lasts for as long as its checks pass.
 static func held_time() -> String:
+	for c in chapters():
+		var hold := String(c["hold"]).split("|")
+		if hold.size() == 2 and _split(hold[1], "+").all(func(chk: String) -> bool: return QuestLog.passes(chk)):
+			return hold[0].strip_edges()
 	return String(current().get("time", ""))
 
 

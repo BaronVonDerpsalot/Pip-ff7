@@ -114,6 +114,7 @@ var _chunks: Dictionary = {}   # id -> {"def", "state" (none/queued/building/rea
 var _queue: Array[String] = []
 var _building := false
 var _active_blockers: Array = []
+var standing_blockers: Array[Dictionary] = []   # in the way whatever is built (the rope round the Organ)
 var _active_npcs: Array = []
 var _active_markers: Array = []
 var _active_spots: Array = []
@@ -1573,6 +1574,7 @@ func _refresh_active() -> void:
 	_active_blockers = []
 	for lk: Dictionary in lakes:
 		_active_blockers.append({"c": lk["c"], "r": float(lk["r"]) * 0.9})
+	_active_blockers.append_array(standing_blockers)
 	_active_npcs = []
 	_active_markers = []
 	_active_spots = []
@@ -3629,7 +3631,10 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	var moving := dir.length() > 0.1
 	var bumped := false
 	if moving:
-		var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
+		if _run and creeping:
+			_run_refused()
+		var pace := WALK_SPEED * OrganHush.PACE if creeping else (RUN_SPEED if _run else WALK_SPEED)
+		var speed := pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis
@@ -3647,10 +3652,22 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 	race_tick(delta, Vector2(_pip.position.x, _pip.position.z))
 	if _barrow_tick(delta, moving):
 		return
-	if moving != _pip_moving:
+	var gait := "pip_creep" if creeping and _pip_anim != null and _pip_anim.has_animation("pip_creep") else "pip_walk"
+	if moving != _pip_moving or (moving and gait != _gait):
 		_pip_moving = moving
+		_gait = gait
 		if _pip_anim != null:
-			_pip_anim.play("pip_walk" if moving else "pip_idle")
+			_pip_anim.play(gait if moving else "pip_idle")
+
+
+## A place that wants him on tiptoe sets this (the Organ's courtyard, OrganHush): no running, and the creeping walk.
+var creeping := false
+var _gait := ""
+
+
+## He tried to run where he has to creep.
+func _run_refused() -> void:
+	pass
 
 
 func _physics_process(delta: float) -> void:
@@ -3730,6 +3747,9 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 	_carry = blk
 	_show_crate(true)
 	var at := Vector2(_pip.position.x, _pip.position.z)
+	if _in_zone(blk, at) and blk.has("needs") and not QuestLog.passes(String(blk["needs"])):
+		_carry_shut(blk)
+		return
 	_carry_speed = float(blk.get("speed", 0.6)) if _in_zone(blk, at) else 1.0
 	_bump_cool = maxf(_bump_cool - delta, 0.0)
 	if _in_zone(blk, at):
@@ -3748,6 +3768,16 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 		return
 	if noise >= 1.0:
 		_carry_fail(blk)
+
+
+## He has gone round the long way, past what the walk `needs:` first: sent to `turn_back:`, and `shut:` says why.
+func _carry_shut(blk: Dictionary) -> void:
+	var to := String(blk.get("turn_back", "")).split(",")
+	if to.size() >= 2:
+		_pip.position = Vector3(float(to[0]), _ground_y(float(to[0]), float(to[1])), float(to[1]))
+		_cam_focus = _pip.position + Vector3(0, 1.0, 0)
+	if blk.has("shut") and not _story.busy:
+		_story.say(String(blk["shut"]))
 
 
 func _carry_fail(blk: Dictionary) -> void:
@@ -4260,6 +4290,8 @@ func _spot_near() -> Dictionary:
 	var best := {}
 	var bd := SPOT_RANGE
 	for sp: Dictionary in _active_spots:
+		if not MinigameSpots.is_open(sp["spot"]):
+			continue
 		var d := pp.distance_to(Vector2(sp["pos"].x, sp["pos"].z))
 		if d < bd:
 			bd = d
@@ -4272,6 +4304,9 @@ func _update_spots() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["label"]):
+			if (sp["spot"] as Dictionary).has("when") and place_game == null:
+				(sp["label"] as Label3D).visible = MinigameSpots.is_open(sp["spot"])
+				(sp["ring"] as MeshInstance3D).visible = (sp["label"] as Label3D).visible
 			(sp["label"] as Label3D).position.y = float(sp["base_y"]) + sin(t * 2.4 + sp["pos"].x) * 0.12
 			(sp["ring"] as MeshInstance3D).scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 3.0))
 	var near := _spot_near()
@@ -4327,6 +4362,10 @@ func _play_in_place(spot: Dictionary) -> void:
 	_int_busy = true
 	_spot_label.text = ""
 	_show_spot_labels(false)
+	_playing = spot
+	_won_before = MinigameSpots.finished_flags(spot).filter(func(f: String) -> bool: return GameState.get_flag(f) == true)
+	for f: String in _won_before:
+		GameState.set_flag(f, false)   # so that getting through it this time shows
 	place_game = MinigamePlace.new()
 	add_child(place_game)
 	place_game.start(self, spot["minigame"], at, water, stage)
@@ -4388,13 +4427,35 @@ func place_game_over() -> void:
 	_show_spot_labels(true)
 	_int_busy = false
 	_starting = false
+	var spot := _playing
+	_playing = {}
+	var through := MinigameSpots.finished_flags(spot).any(func(f: String) -> bool: return GameState.get_flag(f) == true)
+	for f: String in _won_before:
+		GameState.set_flag(f)
+	if through and not GameState.get_flag(String(spot["sets"])):
+		_spot_done(spot)
+
+
+var _playing: Dictionary = {}       # the spot whose game is on
+var _won_before: Array = []         # its finished flags from earlier times, put back afterwards
+
+
+## A spot that is a step in a quest was played to the end (or skipped): its flag, where Pip comes out, and what is said.
+func _spot_done(spot: Dictionary) -> void:
+	GameState.set_flag(String(spot["sets"]))
+	if spot.has("lands"):
+		var to := Vector2(spot["lands"][0], spot["lands"][1])
+		_pip.position = Vector3(to.x, _ground_y(to.x, to.y), to.y)
+		_cam_focus = _pip.position + Vector3(0, 1.0, 0)
+	if spot.has("after") and _story != null and not _story.busy:
+		_story.say(String(spot["after"]))
 
 
 ## The floating names over the minigame hosts, and the corner map, are out of the way while a game plays here.
 func _show_spot_labels(on: bool) -> void:
 	for sp: Dictionary in _active_spots:
 		if is_instance_valid(sp["label"]):
-			(sp["label"] as Label3D).visible = on
+			(sp["label"] as Label3D).visible = on and MinigameSpots.is_open(sp["spot"])
 	if _map_hud != null:
 		_map_hud.visible = on
 

@@ -92,6 +92,52 @@ name: Painted doorpost (read)
 case: flag:firefly_joined | wk_doorpost_two_fire res://lines/wickwater.txt
 talk: wk_doorpost_two res://lines/wickwater.txt
 
+# The stewards round the Organ's rope (THE-202, scripts/organ_hush.gd). The rope and they are gone once the murk comes.
+== npc organ_steward
+square: Organ Courtyard
+name: A steward
+here: !ch:wk_murk
+case: flag:tiptoe_done | wk_steward_after res://lines/wickwater.txt
+case: flag:tiptoe_given + !flag:organ_sneaked | wk_steward_pots res://lines/wickwater.txt
+talk: wk_steward_hello res://lines/wickwater.txt
+again: wk_steward_again res://lines/wickwater.txt
+sets: steward_met
+
+== npc organ_steward_2
+square: Organ Courtyard
+name: The steward by the gap
+here: !ch:wk_murk
+case: flag:tiptoe_done | wk_steward_2_after res://lines/wickwater.txt
+case: flag:tiptoe_given + !flag:organ_sneaked | wk_steward_2_pots res://lines/wickwater.txt
+talk: wk_steward_2_hello res://lines/wickwater.txt
+
+# The first time Pip comes near the Organ: he shouts at it, and the stewards tell him why not to.
+== trigger organ_stewards
+at: 0,190
+radius: 19
+cutscene: organ_stewards
+needs: organ_steward
+when: !ch:wk_murk
+
+# Pellicott's pots go at night: it gets dark when she hands them over, and light again when she has paid.
+== trigger tiptoe_night
+at: -53,-218
+radius: 14
+cutscene: tiptoe_night
+when: flag:tiptoe_given + !flag:tiptoe_done
+
+== trigger tiptoe_morning
+at: -53,-218
+radius: 14
+cutscene: tiptoe_morning
+when: flag:tiptoe_paid + flag:tiptoe_night + !ch:wk_festival
+
+== trigger tiptoe_evening
+at: -53,-218
+radius: 14
+cutscene: tiptoe_evening
+when: flag:tiptoe_paid + flag:tiptoe_night + !flag:tiptoe_morning + ch:wk_festival
+
 == npc shhh_sign
 square: Organ Courtyard
 name: SHHH sign (read)
@@ -477,6 +523,7 @@ wake: wk_drummer_wake res://lines/wickwater.txt
 # --- The murk push (THE-205): the ring round the Organ's pond has to be kept awake for three verses (MurkFight), then the finale plays. These three carry the flags. ---
 == npc organ_1
 square: Organ Courtyard
+here: ch:wk_visitors
 name: A swirl-eyed villager
 hypnotised: true
 case: woken:organ_1 | wk_organ_woken res://lines/wickwater.txt
@@ -484,6 +531,7 @@ talk: wk_organ_stare res://lines/wickwater.txt
 
 == npc organ_2
 square: Organ Courtyard
+here: ch:wk_visitors
 name: A swirl-eyed villager
 hypnotised: true
 case: woken:organ_2 | wk_organ_woken res://lines/wickwater.txt
@@ -491,6 +539,7 @@ talk: wk_organ_stare res://lines/wickwater.txt
 
 == npc organ_3
 square: Organ Courtyard
+here: ch:wk_visitors
 name: A swirl-eyed villager
 hypnotised: true
 case: woken:organ_3 | wk_organ_woken res://lines/wickwater.txt
@@ -554,6 +603,9 @@ when: flag:wickwater_done
 when: flag:tiptoe_given + !flag:tiptoe_done
 speed: 0.6
 zone: 34,238,15 | 63,279,14 | 92,321,15
+needs: flag:organ_sneaked
+turn_back: -14,201
+shut: wk_tiptoe_shut res://lines/wickwater.txt
 goal: 92,321,5
 sets: tiptoe_done
 back: 28,222

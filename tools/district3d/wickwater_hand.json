@@ -119,7 +119,8 @@
 	},
 	"extra": {
 		"Organ Courtyard:c": {
-			"stroll_min": 11.5,
+			"strollers": 3,
+			"stroll_min": 14.0,
 			"stroll_edge": 5.0,
 			"drop_shapes": [
 				0,
@@ -133,6 +134,8 @@
 				{"t": "kit", "creature": "frog", "skin": "bulratha", "hue": 0.0, "h": 1.0, "at": [-11.1, 5.2], "yaw": 40, "block": 0.5, "swirl": true, "wander": 0, "story": "organ_1"},
 				{"t": "kit", "creature": "squirrel", "skin": "nutley", "hue": 0.3, "h": 1.0, "at": [1.8, 10.9], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "organ_2"},
 				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.2, "h": 1.0, "at": [-13.9, 8.1], "yaw": 120, "block": 0.5, "swirl": true, "wander": 0, "story": "organ_3"},
+				{"t": "creature", "path": "goose/goose_live.glb", "at": [-10.87, -9.97], "yaw": 240, "h": 1.35, "block": 0.6, "wander": 0, "story": "organ_steward"},
+				{"t": "creature", "path": "frog/frog_live.glb", "skin": "frog/skins/croaksworth.png", "at": [-2.99, 16.17], "yaw": 330, "h": 1.15, "block": 0.6, "wander": 0, "story": "organ_steward_2"},
 				{"t": "creature", "path": "frog/frog_live.glb", "skin": "frog/skins/toad_grump.png", "at": [12.9, -6.4], "yaw": 250, "h": 1.3, "block": 0.6, "wander": 0, "story": "toad_stomper", "when": "ch:wk_murk"},
 				{
 					"t": "creature",
