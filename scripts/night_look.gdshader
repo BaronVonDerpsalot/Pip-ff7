@@ -49,7 +49,12 @@ void vertex() {
 		vec3 up = normalize(cross(across, at));
 		VERTEX = at + across * VERTEX.x * size.x + up * VERTEX.y * size.y;
 		POSITION = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
+		// the far end of the depth range, which is -1 in Compatibility and 0 in Forward+
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		POSITION.z = POSITION.w * -0.999999;
+#else
 		POSITION.z = POSITION.w * 0.000001;
+#endif
 	}
 }
 

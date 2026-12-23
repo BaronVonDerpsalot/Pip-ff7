@@ -423,8 +423,8 @@ bars on 0
 music string 0
 light dusk
 murk 0 29
-place Pip -4,201 200
-cast firefly firefly_real -5.6,200.4 200 h=0.5 y=1.25 fly=1
+place Pip 0.4,202.4 200
+cast firefly firefly_real -1.2,201.8 200 h=0.5 y=1.25 fly=1
 glow firefly 0.45 0 1.7
 shot 0,176 27 12 7 0 up=5.5 fov=46
 fade in 1.0
@@ -442,7 +442,12 @@ murk 1 17.5 7 &
 shot 0,190 58 40 52 0 up=0 fov=48
 shot 0,190 50 10 46 8 up=0 fov=48 &
 wait 3.2
-(Murk pours over the village wall like cold porridge, from every side at once.)
+(Murk pours over the village wall like cold porridge, from every side at once. The lamps go out as it gets to them.)
+shot 0,176 13 14 2 0 up=2.2 fov=58
+shot 0,175 11 4 -4 7 up=3.4 fov=54 &
+wait 2.6
+(It stops. It leans in. And then it has a look.)
+wait 0.8
 shot organ_1 6 25 5 0 up=1.1 fov=36
 shot organ_1 4.6 10 4 6 up=1.1 fov=36 &
 wait 1
