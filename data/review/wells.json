@@ -1,0 +1,23 @@
+{
+	"title": "The wells answer back",
+	"look": [
+		"There is a well in the Dumpling Quarter, in the Reed Row crossing, on Bandstand Green and in Hall Square. Shout down one, twice or three times, then try another.",
+		"When it asks about the spoon, tell it whatever you like.",
+		"Then stand beside any well and fart at it three times. Is the answer loud enough, and is it funny?"
+	],
+	"pr": 566,
+	"card": "THE-308",
+	"added": "2026-12-23",
+	"order": 4,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-76,
+			17
+		]
+	}
+}

@@ -125,7 +125,7 @@ func _ready() -> void:
 	_shout.position.y = TALL + 1.15
 	_shout.visible = false
 	_snail.add_child(_shout)
-	entry = {"pos": Vector3.ZERO, "story": ID, "who": "snail", "body": _body, "reach": 1.7, "stand": Vector3.ZERO}
+	entry = {"pos": Vector3.ZERO, "story": ID, "who": "snail", "body": _body, "talker": self, "reach": 1.7, "stand": Vector3.ZERO}
 	_host.standing_npcs.append(entry)
 	_host.standing_blockers.append(_blocker)
 	_move_to(place_now())
@@ -156,6 +156,10 @@ func _build_parcel() -> void:
 		words.position = Vector3(-0.5, 0.92, -0.12 + 0.016 * cos(side))
 		words.rotation.y = side
 		_parcel.add_child(words)
+
+
+func prompt() -> String:
+	return "Express snail"
 
 
 ## Pip talks to him. He doesn't stop for it.

@@ -28,6 +28,14 @@ uniform float pattern = 1.0;
 uniform vec4 shape = vec4(0.0);
 uniform float ground_detail = 1.0;   // 0 turns the pebbles, tufts, grime and tint patches off (before/after shots)
 
+// THE-227: thick turf faked on flat ground (adapted from "Flat Parallax Turf", CC0,
+// https://godotshaders.com/shader/flat-parallax-turf/). Only the districts' grass turns it on.
+uniform bool turf = false;
+uniform sampler2D turf_shape : filter_linear_mipmap, repeat_enable;
+uniform sampler2D turf_detail : filter_linear_mipmap, repeat_enable;
+uniform int turf_layers = 12;
+uniform float turf_depth = 0.6;
+
 varying vec3 wpos;
 varying vec3 lpos;
 varying vec3 lscale;
@@ -134,6 +142,26 @@ vec3 cobble(vec2 p, vec3 base, vec3 alt) {
 	return mix(worn, seam_col, seam * fade);
 }
 
+// Walks the view ray down through imaginary blade layers; the first one it hits gives the shade.
+vec3 turf_at(vec3 p, vec3 cam, vec3 c) {
+	vec3 to_cam = normalize(cam - p);
+	vec2 uv = p.xz / 7.0;
+	vec2 dx = dFdx(uv);
+	vec2 dy = dFdy(uv);
+	vec2 step_uv = to_cam.xz / max(to_cam.y, 0.25) * turf_depth / 7.0 / float(turf_layers);
+	vec3 low = c * vec3(0.62, 0.72, 0.56);
+	vec3 high = c * vec3(1.2, 1.18, 1.05);
+	for (int i = 0; i < turf_layers; i++) {
+		float r = float(i) / float(turf_layers);
+		float n = mix(textureGrad(turf_shape, uv, dx, dy).r, textureGrad(turf_detail, uv * 4.0, dx * 4.0, dy * 4.0).r, 0.6);
+		if (n > 0.7 * (1.0 - r)) {
+			return mix(high, low, r);
+		}
+		uv -= step_uv;
+	}
+	return low;
+}
+
 void fragment() {
 	vec3 c = colour.rgb;
 	if (use_tex) {
@@ -157,6 +185,9 @@ void fragment() {
 		c = mix(colour.rgb, colour_b.rgb, smoothstep(0.35, 0.75, n));
 		c *= 0.94 + 0.12 * vnoise(wpos.xz * 4.3);
 		c = patchy(wpos.xz, c, 0.8 * ground_detail);
+		if (turf) {
+			c = turf_at(wpos, CAMERA_POSITION_WORLD, c);
+		}
 		// blades: short dark strokes and a few light seed-heads, so grass has grain close up
 		vec2 gq = wpos.xz * 5.0;
 		float gb = h21(floor(gq));

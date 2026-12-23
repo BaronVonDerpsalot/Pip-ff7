@@ -9,6 +9,8 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 | The market clock strikes: the whole square dances behind Pip, then denies it | `scripts/clock_strikes.gd` | `DENIALS` there; `clock_jig_*` in `lines/road_chat.txt` | `tools/clock_probe/probe.tscn` |
 | Somebody already lives in the bins ("Occupied."), and in the end so does Pip | `scripts/bin_dweller.gd` | `lines/dustin.txt` | `tools/dustin_probe/probe.tscn` |
 | A snail crosses town all game with a same-day parcel, a bit further on each chapter, and delivers it in the last | `scripts/parcel_snail.gd` | `lines/parcel_snail.txt` | `tools/parcel_probe/probe.tscn` |
+| The wells answer back, shouts and farts alike | `scripts/wishing_well.gd` | `lines/wells.txt` | `tools/well_probe/probe.tscn` |
+| Five goslings hatch, take Pip for their mum and copy everything he does | `scripts/goslings.gd`, `scripts/gosling_nest.gd` | `lines/goslings.txt` | `tools/gosling_probe/probe.tscn` |
 
 ## Rules
 - Nothing stops her walking off, and nothing starts while a talk, race, carry or minigame has Pip (`free_to_chat` in `district_3d.gd`).
@@ -17,5 +19,7 @@ at polish, and cool shit." Each is one script hung on the district, one probe, o
 - To move someone with a routine, set `pos` in their `NpcRoutines.states` entry and call `_apply`: their walk carries on from there after.
 - Pip and Firefly remark on it with a `called` chat in `lines/road_chat.txt` (`RoadChat.call_chat`): it plays there and then.
 - Somebody who belongs to no square goes in `standing_npcs`, and what he bumps into in `standing_blockers` (`district_3d.gd`).
+- Somebody with a talk of their own (`prompt()` and `talk(box_top)`) goes in their entry as `talker`; Story3D asks them.
+- A new well is one line in `NewModels.EXTRAS`; the district gives it its voice.
 - Faces for the dialogue box that are only an old one dressed up: `tools/dustin_probe/portraits.py`.
 - No new in-jokes: the user sends those.

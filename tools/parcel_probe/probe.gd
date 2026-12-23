@@ -61,6 +61,10 @@ func _go() -> void:
 		s._blocker["r"] = 0.0
 		for k in 5:
 			var q := (ParcelSnail.PLACES[i][1] as Vector2) + way * ParcelSnail.REACHES * k / 4.0
+			for again in 4:   # somebody out for a stroll gets out of the way
+				if _free(q) or again == 3:
+					break
+				await _secs(2.0)
 			if not _free(q):
 				hit += " %s" % q
 		s._blocker["r"] = 0.75

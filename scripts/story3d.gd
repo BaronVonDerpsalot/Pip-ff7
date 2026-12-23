@@ -169,9 +169,15 @@ func say(spec: String) -> void:
 func npc_def(id: String) -> Dictionary:
 	if BinSearch.is_bin(id):
 		return {"name": BinSearch.prompt(id)}
-	if id == ParcelSnail.ID:
-		return {"name": "Express snail"}
+	var talker := _talker(id)
+	if talker != null:
+		return {"name": talker.call("prompt")}
 	return _npcs.get(id, {})
+
+
+## Whoever runs their own talk (a well, the snail with the parcel): their entry's `talker`, with `prompt()` and `talk(box_top)`.
+func _talker(id: String) -> Node:
+	return (_host.call("npc_entry", id) as Dictionary).get("talker") if _host.has_method("npc_entry") else null
 
 
 ## The NPCs the district should place in `square` (the host adds a creature for each and lists it as a story NPC).
@@ -204,10 +210,11 @@ func talk(id: String) -> void:
 	if BinSearch.is_bin(id):
 		await _search_bin(id)
 		return
-	if id == ParcelSnail.ID:
+	var talker := _talker(id)
+	if talker != null:
 		busy = true
 		_look_pip_at(_where(id))
-		await _host.get("parcel_snail").talk(_box_top)
+		await talker.call("talk", _box_top)
 		_end()
 		return
 	if not _npcs.has(id):

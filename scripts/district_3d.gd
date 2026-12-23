@@ -604,7 +604,10 @@ func _build_terrain_tiles(grass: Material) -> void:
 		_tuft_pending.append(o)
 		n += 1
 	holder.set_meta("noshift", true)
-	_tuft_holder = holder
+	_tuft_holder = Node3D.new()
+	_tuft_holder.name = "GroundCover"
+	_tuft_holder.set_meta("noshift", true)
+	add_child(_tuft_holder)
 	print("TERRAIN %d tiles, %d triangles, built in %.0f ms" % [n, tris, (Time.get_ticks_usec() - t0) / 1000.0])
 
 
@@ -614,11 +617,14 @@ func _build_terrain_tiles(grass: Material) -> void:
 const TUFT_RANGE := 34.0              # the plants are gone by here; tiles within this plus a tile are built
 const TUFT_FADE_START := 18.0        # where it begins
 const TUFT_FADE_END := 34.0
-const TUFT_PER_TILE := 3600
+const TUFT_PER_TILE := 5400
 const NATURE := "res://assets/nature_kit/"
-const NATURE_PIECES := ["Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Wispy_Tall", "Flower_3_Group", "Flower_4_Group",
-		"Flower_3_Single", "Clover_1", "Clover_2", "Plant_7", "Plant_1", "Bush_Common", "Bush_Common_Flowers", "Fern_1", "Pebble_Round_1",
-		"Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
+const NATURE_PIECES := ["Flower_3_Single", "Flower_4_Group", "Clover_1", "Clover_2", "Pebble_Round_1", "Pebble_Round_2",
+		"Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
+## Grass is our own tufts of swaying blades (grass_clump.gdshader), two shapes of each.
+const CLUMPS := ["Clump_1", "Clump_2"]
+const CLUMP_SHADER := preload("res://scripts/grass_clump.gdshader")
+const CLUMP_LOW_SHARE := 0.45        # the share of tufts the Low preset draws
 const TUFT_BUDGET_US := 1500       # most a frame may spend on ground cover, so loading chunks never hitches
 static var _nature_meshes := {}   # kept with their materials (`_cover_mats`) while the game runs, like `_held`
 var _nature_asked := ""
@@ -630,11 +636,43 @@ func _nature_mesh(piece: String) -> Mesh:
 	return _nature_meshes.get(piece)
 
 
+## A tuft of nine tapered, leaning blades as one mesh. UV.y runs from 1 at the root to 0 at the tip.
+func _clump_mesh(seed_: int) -> Mesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 9:
+		var at := Vector3(rng.randf_range(-0.2, 0.2), 0.0, rng.randf_range(-0.2, 0.2))
+		var yaw := Basis(Vector3.UP, rng.randf() * TAU)
+		var h := rng.randf_range(0.26, 0.52)
+		var lean := yaw * Vector3(0, 0, rng.randf_range(0.05, 0.2))
+		for r in 3:
+			var q: Array = []
+			for y: int in [r, r + 1]:
+				var f := float(y) / 3.0
+				for x: float in [-0.5, 0.5]:
+					var across := yaw * Vector3(x * 0.1 * (1.0 - f), 0, 0)
+					q.append([at + across + Vector3(0, f * h, 0) + lean * f * f, Vector2(x + 0.5, 1.0 - f)])
+			for k: int in [0, 2, 1, 1, 2, 3]:
+				st.set_uv(q[k][1])
+				st.set_normal(Vector3.UP)
+				st.add_vertex(q[k][0])
+	var mesh := st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = CLUMP_SHADER
+	mesh.surface_set_material(0, m)
+	return mesh
+
+
 ## Loads the kit's pieces on a thread one after another, and turns one into a cached mesh a frame. True when all are ready,
 ## so nothing in the stream ever waits on the disk or parses a glTF in the middle of a frame.
 func _nature_warm() -> bool:
-	if _nature_meshes.size() >= NATURE_PIECES.size():
+	if _nature_meshes.size() >= NATURE_PIECES.size() + CLUMPS.size():
 		return true
+	if not _nature_meshes.has(CLUMPS[0]):
+		for i in CLUMPS.size():
+			_nature_meshes[CLUMPS[i]] = _clump_mesh(i + 1)
 	for piece: String in NATURE_PIECES:
 		if _nature_meshes.has(piece):
 			continue
@@ -701,7 +739,7 @@ var _tuft_scan_acc := 0.0
 
 ## True once the ground cover around p (the tiles within the draw range) is built; shot and probe code waits on it.
 func ground_cover_ready(p: Vector2) -> bool:
-	if not _tuft_job.is_empty() or not _nature_warm() or (ViewPrefs.grass_jam() and not _jam_todo.is_empty()):
+	if not _tuft_job.is_empty() or not _nature_warm():
 		return false
 	for o in _tuft_pending:
 		if (o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5).distance_to(p) < TUFT_RANGE + Terrain.TILE:
@@ -740,9 +778,8 @@ var _tuft_vel := Vector2.ZERO
 ## Ground cover is built per terrain tile, nearest to Pip first, in small slices: a frame spends at most TUFT_BUDGET_US
 ## here (scatter a few hundred points, or build one piece's MultiMesh), so streaming never stalls a frame.
 func _tuft_stream() -> void:
-	if _jam_stream():
-		return   # one kind of slice a frame
-	if (_tuft_pending.is_empty() and _tuft_job.is_empty()) or _tuft_holder == null or _pip == null:
+	# nothing is built while the debug menu has the cover off; what is pending waits for it to come back
+	if (_tuft_pending.is_empty() and _tuft_job.is_empty()) or _tuft_holder == null or not _tuft_holder.visible or _pip == null:
 		return
 	if not _nature_warm():
 		return
@@ -797,7 +834,6 @@ func _tuft_stream() -> void:
 			job["phase"] = 2
 	else:
 		_add_blobs(_tuft_holder, o)
-		_jam_todo.append(o)
 		_tuft_job = {}
 	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
 
@@ -963,134 +999,6 @@ func _add_blobs(holder: Node3D, o: Vector2) -> void:
 
 
 
-# --- Grass jam ------------------------------------------------------------------------------------------------------
-## A raised, zero-detail layer of green pads where the grass grows (the user, 21 Dec: "grass jam on toast"). Knee-high at
-## most, so Pip's feet (and at the tallest, knees) disappear behind it. One flat-shaded mesh per terrain tile (about 3k
-## triangles, one draw call), drawn only near the camera, and nothing stands in it: it never slows Pip. Off in the debug
-## menu's Picture and frame rate page (`ViewPrefs.grass_jam`).
-const JAM_CELL := 3.0
-const JAM_SIDES := 6
-const JAM_RANGE := 46.0
-const JAM_GROUP := &"grass_jam"
-var _jam_mat: ShaderMaterial
-
-
-var _jam_todo: Array[Vector2] = []   # terrain tiles with their plants but not their jam yet
-var _jam_job: Dictionary = {}
-var _jam_v := PackedVector3Array()   # the tile being built: corners, normals and colours, three a triangle. Not in the job,
-var _jam_n := PackedVector3Array()   # because appending to a packed array read out of a Dictionary changes a copy
-var _jam_c := PackedColorArray()
-
-
-## Builds the jam of the tiles in `_jam_todo` a few pads at a time, within the same budget a frame as the plants. A whole
-## tile in one frame froze the game for 140 to 235 ms every few seconds of walking (THE-227). With the jam switched
-## off nothing is built; the tiles wait in the list. Returns whether it used this frame.
-func _jam_stream() -> bool:
-	if _jam_job.is_empty() and (_jam_todo.is_empty() or not ViewPrefs.grass_jam()):
-		return false
-	var t0 := Time.get_ticks_usec()
-	if _jam_job.is_empty():
-		var o: Vector2 = _jam_todo[0]
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash(Vector2i(o)) ^ 0x6a41
-		_jam_job = {"o": o, "rng": rng, "i": 0}
-		_jam_v.clear()
-		_jam_n.clear()
-		_jam_c.clear()
-	var cells := int(Terrain.TILE / JAM_CELL)
-	while _jam_job["i"] < cells * cells and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
-		var i: int = _jam_job["i"]
-		_jam_job["i"] = i + 1
-		_jam_pad(_jam_job, Vector2(i / cells, i % cells))
-	if _jam_job["i"] >= cells * cells and Time.get_ticks_usec() - t0 < TUFT_BUDGET_US:
-		_add_jam_mesh(_tuft_holder, _jam_job["o"])
-		_jam_todo.erase(_jam_job["o"])
-		_jam_job = {}
-	tuft_slice_max_us = maxi(tuft_slice_max_us, Time.get_ticks_usec() - t0)
-	return true
-
-
-## One pad of a tile's jam, if grass grows in that cell, added to `_jam_v`, `_jam_n` and `_jam_c`.
-func _jam_pad(job: Dictionary, cell: Vector2) -> void:
-	var o: Vector2 = job["o"]
-	var rng: RandomNumberGenerator = job["rng"]
-	var dark := Color(0.14, 0.30, 0.10)
-	var mid := Color(0.32, 0.55, 0.18)
-	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
-	var c := o + (cell + Vector2(rng.randf_range(0.25, 0.75), rng.randf_range(0.25, 0.75))) * JAM_CELL
-	var dens := _grass_density(c)
-	var r := rng.randf_range(1.5, 2.2)
-	var h0 := rng.randf_range(0.2, 0.4)
-	var yaw := rng.randf() * TAU
-	var jitter: Array[float] = []
-	for k in JAM_SIDES:
-		jitter.append(rng.randf_range(0.8, 1.15))
-	if dens < 0.3 or c.distance_to(boundary_c) > _terrain.walk_radius() - 6.0:
-		return
-	if _paving_dist(c) < r + 1.2 or _terrain_pond_at(c, r + 1.0):
-		return
-	var foot: Array[Vector3] = []
-	var crown: Array[Vector3] = []
-	for k in JAM_SIDES:
-		var a := yaw + TAU * k / JAM_SIDES
-		var d := Vector2(cos(a), sin(a))
-		var pf := c + d * r * jitter[k]
-		var pc := c + d * r * jitter[k] * 0.62
-		foot.append(Vector3(pf.x - centre.x, _ground_y(pf.x, pf.y) - 0.06, pf.y - centre.y))
-		crown.append(Vector3(pc.x - centre.x, _ground_y(pc.x, pc.y) + h0 * rng.randf_range(0.8, 1.15), pc.y - centre.y))
-	var top := Vector3(c.x - centre.x, _ground_y(c.x, c.y) + h0 * 1.2, c.y - centre.y)
-	if foot.any(func(f: Vector3) -> bool: return absf(f.y - top.y) > 2.2):
-		return  # it would hang down a cliff's side like a green sheet
-	var tris: Array = []
-	for k in JAM_SIDES:
-		var k2 := (k + 1) % JAM_SIDES
-		tris.append([foot[k], foot[k2], crown[k], dark, dark, mid])
-		tris.append([foot[k2], crown[k2], crown[k], dark, mid, mid])
-		tris.append([crown[k], crown[k2], top, mid, mid, mid.lightened(0.08)])
-	# the light rolls over a pad: each corner's normal is the sum of its triangles' normals
-	var normals := {}
-	for t: Array in tris:
-		var face := Plane(t[0], t[1], t[2]).normal
-		for q in 3:
-			normals[t[q]] = normals.get(t[q], Vector3.ZERO) + face
-	for t: Array in tris:
-		for q in 3:
-			_jam_v.append(t[q])
-			_jam_n.append((normals[t[q]] as Vector3).normalized())
-			_jam_c.append(t[q + 3])
-
-
-func _add_jam_mesh(holder: Node3D, o: Vector2) -> void:
-	if _jam_v.is_empty():
-		return
-	if _jam_mat == null:
-		_jam_mat = ShaderMaterial.new()
-		_jam_mat.shader = preload("res://scripts/meadow_blob.gdshader")
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _jam_v
-	arrays[Mesh.ARRAY_NORMAL] = _jam_n
-	arrays[Mesh.ARRAY_COLOR] = _jam_c
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var centre := o + Vector2(Terrain.TILE, Terrain.TILE) * 0.5
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = _jam_mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = JAM_RANGE
-	mi.position = Vector3(centre.x, 0.0, centre.y)
-	mi.visible = ViewPrefs.grass_jam()
-	mi.add_to_group(JAM_GROUP)
-	mi.set_meta("noshift", true)
-	holder.add_child(mi)
-
-
-## The debug menu changed the grass jam option.
-func apply_view_prefs() -> void:
-	get_tree().call_group(JAM_GROUP, "set_visible", ViewPrefs.grass_jam())
-
-
 var _grass_noise: FastNoiseLite = null
 
 
@@ -1123,26 +1031,16 @@ func _tuft_point(groups: Dictionary, o: Vector2, rng: RandomNumberGenerator) -> 
 	if rng.randf() > dens:
 		return
 	var pt := Vector3(p.x, _ground_y(p.x, p.y) - 0.02, p.y)
-	var roll := rng.randf()
-	var piece := "Grass_Common_Short"
-	if roll < 0.15:
-		piece = "Grass_Common_Tall"
-	elif roll < 0.3:
-		piece = "Grass_Wispy_Short"
-	elif roll < 0.34:
-		piece = "Grass_Wispy_Tall"
-	_put(groups, piece, pt, rng.randf_range(0.7, 1.25))
-	# where the grass is thickest a second clump stands over the first: a second layer
-	if dens > 0.95 and rng.randf() < 0.6:
-		_put(groups, "Grass_Common_Short", pt + Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)), rng.randf_range(0.8, 1.4))
+	_put(groups, CLUMPS[rng.randi() % CLUMPS.size()], pt, rng.randf_range(0.7, 1.2))
+	# where the grass is thickest a second tuft stands beside the first
+	if dens > 0.95 and rng.randf() < 0.5:
+		_put(groups, CLUMPS[rng.randi() % CLUMPS.size()], pt + Vector3(rng.randf_range(-0.4, 0.4), 0.0, rng.randf_range(-0.4, 0.4)), rng.randf_range(0.9, 1.4))
 	var extra := rng.randf()
-	if dens > 0.5 and extra < 0.09:
-		_put(groups, ["Flower_3_Group", "Flower_4_Group", "Flower_3_Single"][rng.randi() % 3], pt, rng.randf_range(0.9, 1.5))
-	elif extra < 0.15:
-		_put(groups, ["Clover_1", "Clover_2", "Plant_7", "Plant_1"][rng.randi() % 4], pt, rng.randf_range(0.8, 1.4))
-	elif dens > 0.9 and extra < 0.17:
-		_put(groups, ["Bush_Common", "Bush_Common_Flowers", "Fern_1"][rng.randi() % 3], pt, rng.randf_range(0.7, 1.2))
-	elif extra > 0.985:
+	if dens > 0.5 and extra < 0.04:
+		_put(groups, ["Flower_3_Single", "Flower_4_Group"][rng.randi() % 2], pt, rng.randf_range(0.3, 0.48))
+	elif extra < 0.06:
+		_put(groups, ["Clover_1", "Clover_2"][rng.randi() % 2], pt, rng.randf_range(0.7, 1.1))
+	elif extra > 0.994:
 		_put(groups, ["Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_2", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"][rng.randi() % 8], pt, rng.randf_range(0.6, 1.4))
 
 
@@ -1182,7 +1080,12 @@ var cover_density := 1.0:
 			for n in _tuft_holder.get_children():
 				var m := n as MultiMeshInstance3D
 				if m != null and m.multimesh != null:
-					m.multimesh.visible_instance_count = int(m.multimesh.instance_count * cover_density)
+					m.multimesh.visible_instance_count = int(m.multimesh.instance_count * cover_density * _tuft_share(m.multimesh.mesh))
+
+
+func _tuft_share(mesh: Mesh) -> float:
+	var clump: bool = CLUMPS.any(func(n: String) -> bool: return _nature_meshes.get(n) == mesh)
+	return CLUMP_LOW_SHARE if clump and Quality.current() == Quality.Tier.LOW else 1.0
 
 
 func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: RandomNumberGenerator, half := 24.0) -> void:
@@ -1199,8 +1102,8 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 		var sc: float = e[1]
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.25), sc))
 		mm.set_instance_transform(i, Transform3D(b, (e[0] as Vector3) - Vector3(centre.x, 0.0, centre.y)))
-	if cover_density < 1.0:
-		mm.visible_instance_count = int(mm.instance_count * cover_density)
+	if cover_density * _tuft_share(mesh) < 1.0:
+		mm.visible_instance_count = int(mm.instance_count * cover_density * _tuft_share(mesh))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1211,6 +1114,29 @@ func _add_mm(parent: Node3D, centre: Vector2, mesh: Mesh, entries: Array, rng: R
 	mmi.custom_aabb = AABB(Vector3(-half - 2.0, -8.0, -half - 2.0), Vector3(half * 2.0 + 4.0, 60.0, half * 2.0 + 4.0))
 	mmi.set_meta("noshift", true)
 	parent.add_child(mmi)
+
+
+var _turf_noise: Array[NoiseTexture2D] = []
+
+
+## Gives a grass material its thick turf (m3d_toon.gdshader). The two noise pictures are shared and made once.
+func _turfed(m: ShaderMaterial) -> ShaderMaterial:
+	if _turf_noise.is_empty():
+		for i in 2:
+			var noise := FastNoiseLite.new()
+			noise.frequency = 0.06 * (i + 1)
+			noise.seed = i + 1
+			var t := NoiseTexture2D.new()
+			t.noise = noise
+			t.seamless = true
+			t.width = 256
+			t.height = 256
+			_turf_noise.append(t)
+	m.set_shader_parameter("turf", true)
+	m.set_shader_parameter("turf_shape", _turf_noise[0])
+	m.set_shader_parameter("turf_detail", _turf_noise[1])
+	m.set_shader_parameter("turf_layers", 6 if Quality.current() == Quality.Tier.LOW else 12)
+	return m
 
 
 func _build_static_ground() -> void:
@@ -1225,7 +1151,8 @@ func _build_static_ground() -> void:
 	# with a terrain mesh the flat plane sinks below its deepest hollow and pond bed, so it never covers them
 	var g := _shape(plane, _mat(2, GRASS_A, GRASS_B), Vector3(bb.get_center().x, -3.0 if terrain_on else -0.04, bb.get_center().y), 0.0, null, false)
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var grass := _mat(2, GRASS_A, GRASS_B)
+	var grass := _turfed(_mat(2, GRASS_A, GRASS_B))
+	g.material_override = grass
 	if terrain_on:
 		_build_terrain_tiles(grass)
 	var cliff := _mat(3, DIRT_A, DIRT_B)
@@ -2101,7 +2028,7 @@ func _colour_levels(entries: Array[Dictionary]) -> Dictionary:
 func _square_ground(c: Vector2, r: float, sq: Dictionary, level := 0) -> void:
 	var lift := LEVEL_STEP * level
 	if sq.get("ground", "dirt") == "grass":
-		var g := _cyl(r * 2.0 + 2.0, 0.05 + lift, _mat(2, GRASS_B, GRASS_A), Vector3(c.x, -0.02, c.y), null, false, 40)
+		var g := _cyl(r * 2.0 + 2.0, 0.05 + lift, _turfed(_mat(2, GRASS_B, GRASS_A)), Vector3(c.x, -0.02, c.y), null, false, 40)
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var path := _cyl(r * 0.8, 0.07, _mat(3, DIRT_A, DIRT_B), Vector3(c.x, -0.01, c.y), null, false, 28)
 		path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -2814,6 +2741,7 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 	var ring_col := Color("ffd36a") if kind == "quest" else (Color("b98cff") if kind == "door" else (Color("ff7a5c") if kind == "exit" else Color("7fd0ff")))
 	var ring := _cyl(1.6, 0.03, _mat(0, ring_col, Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.add_to_group(&"marker_rings")   # left out of the picture in cutscenes (Cinema3D)
 	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind, "interior": interior, "exit_to": exit_to})
 
 
@@ -3104,7 +3032,7 @@ func _square_theme(steps: Array[Callable], def: Dictionary, dirs: Array[float], 
 			var seed3 := hash(str(it.get("at", [])) + String(it["t"]))
 			steps.append(func() -> void: _place(it, c, seed3))
 	for what: Array in NewModels.EXTRAS.get(sq_id, []):   # last, when everything it must keep clear of is there
-		steps.append(func() -> void: _extra(what, c, r, dirs))
+		steps.append(func() -> void: _extra(what, c, r, dirs, sq_id))
 
 
 func _place_path(it: Dictionary) -> String:
@@ -3395,9 +3323,9 @@ func _fresh_shape(what: Dictionary, base: Vector3, yaw: float) -> void:
 
 
 ## A new thing for a square (NewModels.EXTRAS), on the free ground nearest to where it was wanted. It faces the middle.
-func _extra(what: Array, c: Vector2, r: float, dirs: Array[float]) -> void:
+func _extra(what: Array, c: Vector2, r: float, dirs: Array[float], square := "") -> void:
 	var file := NewModels.path(what[0])
-	if file == "":
+	if file == "" and what[0] != "nest":
 		return
 	var room: float = what[4]
 	for i in 72:
@@ -3408,11 +3336,23 @@ func _extra(what: Array, c: Vector2, r: float, dirs: Array[float]) -> void:
 			continue   # in the way of a road
 		if not _room_for(p, room):
 			continue
+		var to_c := (c - p).normalized()
+		var stand := p + to_c * (room + 0.9)
+		var spot := {"pos": Vector3(p.x, 0.0, p.y), "reach": room + 0.9, "stand": Vector3(stand.x, 0.0, stand.y)}
+		if what[0] == "nest":   # the goslings' (GoslingNest)
+			spot.merge({"story": GoslingNest.ID, "who": "nest", "talker": GoslingNest.attach(self, spot["pos"], atan2(to_c.x, to_c.y))})
+			_chunk_npc_list.append(spot)
+			_blockers.append({"c": p, "r": room})
+			return
 		var fit: Dictionary = what[3]
 		_note_new(_piece(file, Vector3(p.x, 0, p.y), rad_to_deg(atan2(c.x - p.x, c.y - p.y)), fit.get("wide", 0.0), fit.get("tall", 0.0), Color.WHITE, 0.03,
 				0.6 if what[0] == "float_lantern" else 0.0), what[0])
 		_blockers.append({"c": p, "r": room})
 		_dressing_count += 1
+		if what[0] == "well":
+			var well := WishingWell.attach(self, square, spot["pos"], atan2(to_c.x, to_c.y))
+			spot.merge({"story": well.id, "who": "well", "talker": well})
+			_chunk_npc_list.append(spot)
 		return
 
 

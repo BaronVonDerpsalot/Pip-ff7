@@ -142,7 +142,7 @@ const VERBS := ["camera", "zoom", "shake", "walk", "face", "say", "fart", "wait"
 		"cue", "prop", "firefly", "wipe", "view",
 		# 3D only (Cinema3D)
 		"bars", "shot", "music", "beat", "ready", "lamps", "cast", "uncast", "keep", "place", "move", "march", "dance", "act", "aside", "stomp", "murk", "drink",
-		"glow", "spot", "track", "festoon", "skylanterns", "fireworks", "piano", "dream", "lair", "item"]
+		"glow", "spot", "track", "festoon", "crowd", "skylanterns", "fireworks", "piano", "dream", "lair", "item"]
 ## Things a `prop` step can stand on a painted screen.
 const PROPS := {
 	"tub": "res://assets/props/story/ice_cream_tub.png",
