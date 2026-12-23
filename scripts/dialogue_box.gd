@@ -68,6 +68,11 @@ func speaker_at(index: int) -> String:
 	return String(_lines[index].get("speaker", "")) if index >= 0 and index < _lines.size() else ""
 
 
+## What line `index` of the conversation says.
+func text_at(index: int) -> String:
+	return String(_lines[index].get("text", "")) if index >= 0 and index < _lines.size() else ""
+
+
 ## Whether anybody by this name has a line in the conversation this box is showing.
 func has_speaker(speaker: String) -> bool:
 	return _lines.any(func(l: Dictionary) -> bool: return String(l.get("speaker", "")) == speaker)

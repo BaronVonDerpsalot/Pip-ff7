@@ -3079,6 +3079,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 				piece.add_to_group(QuestGuide.PICKUPS)
 			if float(it.get("block", 0.0)) > 0.0:
 				_blockers.append({"c": p, "r": float(it["block"])})
+		"drying_frame":
+			_drying_frame(pos, yaw)
+			_blockers.append({"c": p, "r": float(it.get("block", 0.7))})
 		"door":
 			_door(String(it["text"]), pos, String(it["interior"]), yaw)
 		"marker":
@@ -3213,6 +3216,38 @@ func _board_shape(it: Dictionary, pos: Vector3, yaw: float) -> void:
 		"roof" when stand.is_empty():
 			var mi := _shape(_frustum(w, d, w, 0.15, h), mat, base, yaw)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## A wooden frame on two feet with a skin's worth of space in it and the thongs that hold a skin taut (the drum skin on the
+## Drying Frames, LPR-14). The skin is a "piece" of its own in the middle, so the frame stays when Pip takes it.
+func _drying_frame(pos: Vector3, yaw: float) -> void:
+	const HALF := 0.78     # from the middle to a post
+	const LOW := 0.4       # the bottom rail
+	const HIGH := 1.84     # and the top one
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation_degrees.y = yaw
+	add_child(holder)
+	var wood := _mat(7, Color("8a6240"))
+	var dark := _mat(7, Color("6b4a30"))
+	var thong := _mat(0, Color("e2cda0"))
+	for side: float in [-1.0, 1.0]:
+		_cyl(0.11, HIGH + 0.24, wood, Vector3(side * HALF, 0.0, 0.0), holder, true, 10)
+		_box(Vector3(0.12, 0.1, 0.9), dark, Vector3(side * HALF, 0.0, 0.0), 0.0, holder)
+	for y: float in [LOW, HIGH]:
+		var rail := _cyl(0.09, HALF * 2.0 + 0.36, wood, Vector3(0.0, y, 0.0), holder, true, 10)
+		rail.rotation.z = PI / 2.0
+		rail.position = Vector3(0.0, y, 0.0)
+	# thongs run in from the frame to the rim of the skin
+	var mid := Vector3(0.0, (LOW + HIGH) / 2.0, 0.0)
+	for i in 12:
+		var a := TAU * (i + 0.5) / 12.0
+		var dir := Vector3(cos(a), sin(a), 0.0)
+		var far := minf(HALF / maxf(absf(dir.x), 0.01), (HIGH - LOW) / 2.0 / maxf(absf(dir.y), 0.01))
+		var near := 0.46
+		var cord := _cyl(0.028, far - near, thong, Vector3.ZERO, holder, false, 6)
+		cord.rotation.z = a - PI / 2.0
+		cord.position = mid + dir * (near + far) / 2.0
 
 
 ## A board prop word (stall, bench, tree, rock ...) as a kit piece or a simple shape.

@@ -110,6 +110,10 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 				if not cur.has("cases"):
 					cur["cases"] = []
 				(cur["cases"] as Array).append(val)
+			elif key == "music":
+				if not cur.has("music_cues"):
+					cur["music_cues"] = []
+				(cur["music_cues"] as Array).append(val)
 			else:
 				cur[key] = val
 	_blocks_cache[file] = out
@@ -213,8 +217,12 @@ func talk(id: String) -> void:
 		_on_voice_line(0, box, def)
 	else:
 		_play_talk_sound(def)
+	var laid := _lay_out(def, conv, at) if box != null else null
 	if box != null:
+		_follow_music(def, conv, box)
 		await box.finished
+	if laid != null:
+		laid.gather()
 	talking_to = ""
 	GameState.set_npc_flag(id, "talked", int(GameState.get_npc_flag(id, "talked", 0)) + 1)
 	if flag != "":
@@ -223,6 +231,32 @@ func talk(id: String) -> void:
 		if first:
 			apply_on_set(def, flag)
 	_end()
+
+
+## `lays: <conversation> | <thing> <thing> ...`: as that conversation starts, Pip takes what he collected out of his pocket and
+## lays it out one by one (LaidOut, LPR-14). It is gathered up when the talk ends.
+func _lay_out(def: Dictionary, conv: String, to: Vector3) -> LaidOut:
+	var lays := String(def.get("lays", "")).split("|", false)
+	if lays.size() < 2 or lays[0].strip_edges() != conv or to == Vector3.INF:
+		return null
+	var out := LaidOut.new()
+	_host.add_child(out)
+	out.lay(_host, lays[1].strip_edges().split(" ", false), _host.get("_pip"), to)
+	return out
+
+
+## `music: <conversation> | <words> | <mood>` (any number): the band's music takes up `mood` (Cinema3D, `music`) with the line
+## that has those words in it, and plays on after the talk until Pip walks away.
+func _follow_music(def: Dictionary, conv: String, box: DialogueBox) -> void:
+	for cue: String in def.get("music_cues", []):
+		var parts := cue.split("|")
+		if parts.size() < 3 or parts[0].strip_edges() != conv:
+			continue
+		var play := func(index: int) -> void:
+			if box.text_at(index).contains(parts[1].strip_edges()):
+				cinema.run("music", PackedStringArray([parts[2].strip_edges()]))
+		box.line_shown.connect(play)
+		play.call(0)
 
 
 ## `sound: res://a.ogg | res://b.ogg ...` on an npc block plays one of them, once, as Pip starts the talk (the woman in

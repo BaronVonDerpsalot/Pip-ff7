@@ -1,0 +1,28 @@
+{
+	"title": "Tune the band: the frame, the finds and the music",
+	"look": [
+		"The drum skin hangs on a wooden frame. Take it, then walk to Fennick at the bandstand (60 m) and talk.",
+		"Pip lays out the reed, the string and the skin one by one, growing out of his pocket. The band's music builds as he tunes, and all of it comes in on \"Listen to that! In time at last!\"",
+		"Teeterlow's bunting ends the same way. Is it the right length, and the right music?"
+	],
+	"pr": 520,
+	"card": "THE-204",
+	"added": "2026-12-23",
+	"order": 56,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"quest": "tune_the_band",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"band_asked": true,
+			"band_reed_found": true,
+			"band_string_found": true,
+			"band_parts": 2
+		},
+		"at": [
+			313,
+			20
+		]
+	}
+}
