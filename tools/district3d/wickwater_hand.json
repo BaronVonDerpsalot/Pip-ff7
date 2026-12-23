@@ -233,6 +233,14 @@
 		"Bandstand Green:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": -25, "at": [-3.5, 3.0], "story": "bunting_4"}]},
 		"Committee Hall:d3": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 2.6, "yaw": 10, "at": [-2.2, 2.3], "story": "bunting_5"}]},
 		"Steam Baths:e1": {"place": [{"t": "piece", "path": "props/bunting_strip.glb", "w": 2.2, "h": 0.55, "y": 0.35, "yaw": 40, "at": [-3.0, -3.0], "story": "bunting_6"}, {"t": "creature", "path": "donkey/donkey_live.glb", "at": [3.0, 3.0], "yaw": -135, "h": 1.4, "block": 0.6, "story": "barnaby_soak"}]},
+		"Bandstand Green:h1": {
+			"_note": "Monarch's Rec (THE-301): mud nearly to the rim, so the few who watch keep to the edge. scripts/monarchs_rec.gd builds all of it.",
+			"strollers": 3, "stroll_min": 12.6, "stroll_edge": 1.6, "crowd": ["bark_rec_watcher"],
+			"place": [
+				{"t": "muddy_rec", "at": [0, 0]},
+				{"t": "creature", "path": "hedgehog/hedgehog_live.glb", "at": [6.4, 11.6], "yaw": 0, "h": 1.15, "block": 0.5, "bark": "bark_rec_keeper", "wander": 0}
+			]
+		},
 		"Bandstand Green:f2": {"place": [{"t": "shape", "shape": "cyl", "size": [0.3, 0.3, 2.4], "col": "6fbf3c", "block": 0, "at": [2.3, -8.7], "story": "band_reed"},
 			{"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.5], "col": "4f8f3a", "block": 0, "at": [2.9, -9.1]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.7], "col": "4f8f3a", "block": 0, "at": [1.8, -9.2]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.2], "col": "4f8f3a", "block": 0, "at": [3.1, -8.4]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.3], "col": "4f8f3a", "block": 0, "at": [1.6, -8.5]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.9], "col": "4f8f3a", "block": 0, "at": [2.5, -9.5]}]},
 		"Bandstand Green:g1": {"place": [{"t": "creature", "path": "squirrel/squirrel_live.glb", "at": [-3.0, 2.5], "yaw": 90, "h": 1.0, "block": 0.5, "story": "post_runner_2"}, {"t": "wisp", "at": [0.0, 3.0], "story": "bluebell_wisp_2", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [0.0, 3.0], "story": "bluebell_wisp_2", "when": "ch:wk_murk_done"}]},
@@ -498,6 +506,7 @@
 				}
 			]
 		},
+		"Committee Hall:b1": {"place": [{"t": "prop", "word": "sign", "at": [-4.5, -5.5], "yaw": 39, "story": "deer_sign"}]},
 		"Committee Hall:b2": {
 			"story_shapes": {
 				"0": "treaty_stone"

@@ -779,6 +779,8 @@ func _paving_radii() -> Dictionary:
 		for id: String in squares:
 			var sq: Dictionary = squares[id]
 			_paving_cache[id] = 0.0 if sq.get("ground", "dirt") == "grass" else float(sq["r"]) * float(sq.get("paving", 0.5))
+			if (sq.get("place", []) as Array).any(func(it: Dictionary) -> bool: return it.get("t", "") == "muddy_rec"):
+				_paving_cache[id] = MonarchsRec.RADIUS   # nothing green grows in the mud (THE-301)
 	return _paving_cache
 
 
@@ -3200,6 +3202,12 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"glade":
 			# The bluebell glade (THE-245): bluebells, a ring of trees and the woman in the light.
 			_glade(pos, p, float(it.get("r", 7.0)), it.get("gaps", []), seed_)
+		"muddy_rec":
+			# Monarch's Rec (THE-301): the mud, its ping pong tables and the two who play there
+			_rec = MonarchsRec.new()
+			_rec.position = pos
+			add_child(_rec)
+			_rec.setup(self, p, seed_)
 		"bin":
 			# a rubbish bin Pip can search once with Talk (BinSearch; the id comes from where it stands)
 			_piece(FW + "furniture/trashcan.glb", pos, yaw, 0.0, 1.0, Color.WHITE, 0.03)
@@ -3791,9 +3799,19 @@ func place_name() -> String:
 	return ""
 
 
-## What Pip's feet are on, for their sound: "wood" on a square or street, "grass" out in the meadow.
+## The deep mud of Monarch's Rec while its square is built, else null.
+var _rec: MonarchsRec
+
+
+func _mud_slow(p: Vector2) -> float:
+	return _rec.slow_at(p) if is_instance_valid(_rec) else 1.0
+
+
+## What Pip's feet are on, for their sound: "wood" on a square or street, "mud" in Monarch's Rec, "grass" out in the meadow.
 func _ground_kind() -> String:
 	var at := Vector2(_pip.position.x, _pip.position.z)
+	if is_instance_valid(_rec) and _rec.is_mud(at):
+		return "mud"
 	for sq: Dictionary in squares.values():
 		if at.distance_to(sq["c"]) <= float(sq["r"]):
 			return "wood"
@@ -3811,7 +3829,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 		if _run and creeping:
 			_run_refused()
 		var pace := WALK_SPEED * OrganHush.PACE if creeping else (RUN_SPEED if _run else WALK_SPEED)
-		speed = pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z))
+		speed = pace * speed_scale * _carry_speed * _blob_slow(Vector2(_pip.position.x, _pip.position.z)) * _mud_slow(Vector2(_pip.position.x, _pip.position.z))
 		var step := Vector3(dir.x, 0, dir.y).normalized() * speed * delta
 		for axis in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 			var np: Vector3 = _pip.position + axis

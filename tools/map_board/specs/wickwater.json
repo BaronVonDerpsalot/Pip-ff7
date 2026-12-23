@@ -1133,6 +1133,23 @@
           "d": "mid",
           "a": 168
          }
+        },
+        {
+         "key": "h1",
+         "name": "Monarch's Rec",
+         "shot": "wide",
+         "kind": "clearing",
+         "env": "ext",
+         "props": "",
+         "purpose": "The village rec ground: a sea of mud with two ping pong tables sunk in it.",
+         "pip": "Wades through the mud and watches the rally.",
+         "artPrompt": "Wide shot: a rec ground that is nearly all deep wet mud and puddles, two green ping pong tables sunk crooked into it, trees and a leaning wooden sign at the edge.",
+         "notes": "The user's idea, 23 Dec (THE-301).",
+         "camera": {
+          "h": "high",
+          "d": "wide",
+          "a": 240
+         }
         }
        ]
       },

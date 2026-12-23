@@ -19,10 +19,20 @@ const TOWEL := [
 	["cloth_seller", "lm_cloth_flannel_done", "flannel_told"],
 	["cloth_seller", "lm_cloth_sash_ask", "sash_offered"],
 ]
+const CARVER := [
+	["carver_seller", "lm_carver_mothrag", "mothrag_carved"],
+	["carver_seller", "lm_carver_again", ""],
+]
+const STACK := [
+	["fruit_stack_seller", "lm_fruit_stack_try", "stack_tried"],
+	["fruit_stack_seller", "lm_fruit_stack_again", ""],
+]
+const DEER := ["deer_sign", "wk_deer_sign_fire", ""]
 ## Conversation -> the lines (from 0) to photograph.
 const SHOTS := {
 	"lm_berries_ripe_ask": [0], "lm_berries_ripe_done": [1, 6], "lm_cloth_flannel_ask": [7],
 	"lm_cloth_flannel_mistle": [3], "lm_mistle_dry_again": [2],
+	"lm_carver_mothrag": [0, 7], "lm_fruit_stack_try": [1, 6], "wk_deer_sign_fire": [0],
 }
 
 var _where := {}
@@ -67,8 +77,36 @@ func _market_probe() -> void:
 	_reload()
 	_check(QuestLog.is_done("not_a_towel") and QuestLog.is_done("taste_for_ripe") and GameState.item_count("ripe_bogberry") == 1, "both quests and the berry survive save and load")
 	_mistle_order()
+	await _jokes()
 	print("PROBE RESULT ", "PASS" if _fails.is_empty() else "FAIL (%d): %s" % [_fails.size(), "; ".join(_fails)])
 	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+## The carver, the fruit stack and the deer sign: each gives its thing once, and Fennick gets the carving after the finale.
+func _jokes() -> void:
+	_fresh("wk_arrive")
+	for beat: Array in CARVER + STACK + [DEER]:
+		await _beat(beat)
+	_check(GameState.item_count("mothrag_carving") == 1 and GameState.item_count("sauce_spoon") == 1, "jokes: one carving and one spoon")
+	_reload()
+	var fennick := _story.npc_def("fennick_glissade")
+	_fresh("wk_road")
+	for flag: String in ["mothrag_carved", "band_asked", "band_tuned"]:
+		GameState.set_flag(flag)
+	GameState.flags.erase("wickwater_done")
+	GameState.add_item("mothrag_carving")
+	_check(_fennick() == "wk_fennick_after", "fennick: nothing about the carving before the finale")
+	GameState.set_flag("wickwater_done")
+	_check(_fennick() == "wk_fennick_finale", "fennick: the band's promise comes first")
+	GameState.set_flag("fennick_promised")
+	_check(_fennick() == "wk_fennick_mothrag", "fennick: then the carving")
+	GameState.set_flag("mothrag_stand")
+	Story3D.apply_on_set(fennick, "mothrag_stand")
+	_check(_fennick() == "wk_fennick_mothrag_again" and GameState.item_count("mothrag_carving") == 0, "fennick: he keeps it")
+
+
+func _fennick() -> String:
+	return String(Story3D.pick_talk(_story.npc_def("fennick_glissade"))[0]).get_slice(" ", 0)
 
 
 ## Mistle also carries a main quest (wake the visitors). Whatever state that is in, the flannel can still be given, and

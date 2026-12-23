@@ -102,11 +102,25 @@ Pip: The reeds are humming, Firefly.
 Firefly: They do that.
 Pip: It's nearly the one I know.
 
+== at_bandstand_wrote
+at: Bandstand Green + Bandstand
+when: flag:band_tuned
+Pip: I WROTE that!
+Firefly: It's eleven hours long, Pip.
+Pip: I had a free afternoon.
+
 == at_bandstand
 at: Bandstand Green + Bandstand
 Pip: When I'm big I'm going to be in a band.
 Firefly: Playing what?
 Pip: You KNOW what.
+
+== at_bandstand_dj
+at: Bandstand Green + Bandstand
+when: flag:chat_at_bandstand
+Pip: I'm a DJ, you know.
+Firefly: What does a DJ do?
+Pip: Stands near the music and points.
 
 == at_willow
 at: Old Willow + Picnic Bank
@@ -472,6 +486,13 @@ near: stall
 Pip: Look at all the COLOURS of food!
 Firefly: I think some of it's hats.
 Pip: I'd still try one.
+
+== near_stall_chef
+near: stall
+when: flag:chat_near_stall_again
+Pip: I'm a master chef, you know.
+Firefly: What's your best dish?
+Pip: Ice cream. The secret is not cooking it.
 
 == near_stall_again
 near: stall
@@ -1040,6 +1061,14 @@ when: flag:bunting_returned + !flag:band_asked + !flag:tiptoe_given + !ch:wk_fes
 Pip: Is it really the same spoon every time?
 Firefly: Somebody up that tree is missing a spoon, Pip. Or throwing one.
 
+== just_spoons
+first
+when: flag:stack_tried + flag:bunting_returned
+Firefly: Pip, your bag is mostly spoons.
+Pip: It's in case somebody's got ice cream and no spoon.
+Firefly: Has that ever happened?
+Pip: Not ONCE. That's how well it's working.
+
 == just_band
 first
 when: flag:band_asked + !flag:band_parts
@@ -1327,6 +1356,29 @@ Firefly: It'll be here.
 Pip: Good. I've left a handprint.
 
 # --- Any time --------------------------------------------------------------------------------------------------------
+
+# Pip's claims and nicknames, and two gags from Pip 1 (THE-131, 132, 134). The user's jokes; brainstorm wording.
+== any_cloud_bears
+light: day + golden
+Pip: I know the bears up there.
+Firefly: In the clouds?
+Pip: We have tea.
+
+== any_pippin
+Pip: You can call me Pippin, if you like.
+Firefly: Does anybody?
+Pip: Not yet. You'd be first!
+
+== any_pipster
+when: flag:chat_any_pippin
+Pip: Or The Pipster.
+Firefly: I'll stay with Pip.
+Pip: The Pipster understands.
+
+== any_surgeon
+Pip: I'm a surgeon, you know.
+Firefly: Who have you operated on?
+Pip: A sandwich. We did everything we could.
 
 == any_hum
 Pip: Hm hm hmmm, hm...

@@ -118,6 +118,44 @@ Mistle [happy, happy]: A whole breath, Pip. I counted. I'd never had one to coun
 (She dabs her eyes with the flannel, then says sorry to the flannel.)
 Mistle [neutral, neutral]: The festival's down past the market, round the pond. Tiptoe. I'm not crying. It's just damp out.
 
+# --- What Mothrag looks like (THE-221): the carving stall. From the same plan, "Quest 4"; brainstorm. ---
+
+== lm_carver_mothrag
+Seller: Carved frogs! Every one a minor royal, so mind how you hold them.
+Pip [happy]: Hoiiiiiii! Can you carve anything?
+Seller: Anything with a face. Not King Mothrag, though. He's in all the old stories, and nobody knows what he looks like.
+Pip [happy]: I know what he looks like! He's big. And he's a moth. And all the lights go out when he flies past!
+Seller: That's not what he LOOKS like. That's what he DOES.
+Pip [worried]: ...It's the only thing I know.
+Seller: Hold still, then. I'll try.
+(Shavings fly. The carver puts something small in Pip's hand. It has wings. It also has, unmistakably, a frog's face.)
+Seller: King Mothrag. I've done my best. It's a frog.
+Pip [happy]: It's PERFECT! It's the best Mothrag I've ever seen!
+Seller: You've seen one?
+Pip [happy]: Now I have!
+
+== lm_carver_again
+Seller: Three more people have asked me for a Mothrag since you. I carved them each a frog. They said it was just how they'd pictured him.
+
+# --- The fruit stack (THE-125): the stall in the Dumpling Quarter. The user's joke; brainstorm wording around his lines. ---
+
+== lm_fruit_stack_try
+Seller: You there! You've got the face of somebody who tries things. Try my new creation!
+(It is a skewer. There is a piece of fruit on it. On top of that, there is another piece of fruit.)
+Seller: I call it... the fruit stack!
+Pip [happy]: Hoiiiiiii! It's a STACK!
+(Pip eats it from the top down. He gets quieter as he goes.)
+Seller: Well?
+Pip [worried]: ...It should be colder.
+Seller: Colder. Good. I'm writing this down.
+Pip [worried]: And nicer. And not so rubbish.
+Firefly: He means thank you.
+Seller: "Not... so... rubbish." This is very useful. Here, have the spoon. It was for the sauce, but there isn't a sauce.
+Pip [happy]: A SPOON!
+
+== lm_fruit_stack_again
+Seller: I've put one in the pond to make it colder. A duck's had it. The duck thinks it should be nicer.
+
 # --- Stone skimming (LPR-18): the donkey on the jetty at Lantern Lake, before the game starts. Draft wording. ---
 
 == lm_skim_hello

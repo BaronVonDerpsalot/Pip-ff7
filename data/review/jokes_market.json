@@ -1,0 +1,17 @@
+{
+	"title": "The carver's Mothrag and the fruit stack",
+	"look": [
+		"Talk to the carver in the Market Square, then the fruit stall in the Dumpling Quarter. Talk to each again after.",
+		"Are they funny, and do they sound like Pip? The fruit stack lines are yours, with some built round them.",
+		"Look in the bag afterwards: a carving and a spoon."
+	],
+	"card": "THE-221",
+	"added": "2026-12-23",
+	"order": 44,
+	"jump": {
+		"chapter": "wk_arrive",
+		"people": {"carver_seller": "mothrag_carved", "fruit_stack_seller": "stack_tried"},
+		"flags": {"lm_welcomed": true, "firefly_joined": true},
+		"at": [4, 8]
+	}
+}

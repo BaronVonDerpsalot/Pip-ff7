@@ -120,6 +120,7 @@
 			},
 			"story_stalls": {
 				"0": "market_stallholders",
+				"1": "carver_seller",
 				"5": "berry_seller",
 				"7": "cloth_seller"
 			},
@@ -269,8 +270,8 @@
 					"t": "creature",
 					"path": "ox/ox_live.glb",
 					"at": [
-						9.4,
-						12.0
+						13.4,
+						8.8
 					],
 					"yaw": 250,
 					"h": 1.5,
@@ -531,7 +532,10 @@
 				"crowd_h1_market_hagglers"
 			],
 			"quest_stalls": {
-				"0": "Dumpling stand (pickup: fruit stack)"
+				"0": "Fruit stack stall"
+			},
+			"story_stalls": {
+				"0": "fruit_stack_seller"
 			},
 			"covers": [
 				"Lantern Market:c1",
@@ -4604,24 +4608,6 @@
 					"t": "prop",
 					"word": "bench",
 					"at": [
-						1.08,
-						-9.02
-					],
-					"yaw": 217.66
-				},
-				{
-					"t": "prop",
-					"word": "bench",
-					"at": [
-						-5.0,
-						-5.06
-					],
-					"yaw": 202.86
-				},
-				{
-					"t": "prop",
-					"word": "bush",
-					"at": [
 						5.9,
 						5.76
 					],
@@ -4629,34 +4615,16 @@
 				},
 				{
 					"t": "prop",
-					"word": "bush",
+					"word": "bench",
 					"at": [
-						5.84,
-						-6.36
+						11.12,
+						-3.15
 					],
-					"yaw": 131.71
+					"yaw": 167.46
 				},
 				{
 					"t": "prop",
 					"word": "bush",
-					"at": [
-						-1.67,
-						-12.28
-					],
-					"yaw": 308.12
-				},
-				{
-					"t": "prop",
-					"word": "bush",
-					"at": [
-						6.04,
-						-3.54
-					],
-					"yaw": 117.85
-				},
-				{
-					"t": "prop",
-					"word": "rock",
 					"at": [
 						9.95,
 						-7.41
@@ -4665,12 +4633,48 @@
 				},
 				{
 					"t": "prop",
+					"word": "bush",
+					"at": [
+						-7.21,
+						-3.37
+					],
+					"yaw": 230.69
+				},
+				{
+					"t": "prop",
+					"word": "bush",
+					"at": [
+						6.06,
+						10.05
+					],
+					"yaw": 180.41
+				},
+				{
+					"t": "prop",
+					"word": "bush",
+					"at": [
+						-11.8,
+						-2.92
+					],
+					"yaw": 302.51
+				},
+				{
+					"t": "prop",
 					"word": "rock",
 					"at": [
-						3.81,
-						-7.22
+						7.87,
+						6.21
 					],
-					"yaw": 271.31
+					"yaw": 20.21
+				},
+				{
+					"t": "prop",
+					"word": "rock",
+					"at": [
+						-5.77,
+						-5.21
+					],
+					"yaw": 221.7
 				},
 				{
 					"t": "piece",
@@ -4684,6 +4688,57 @@
 						1.99
 					],
 					"story": "bunting_4"
+				}
+			]
+		},
+		{
+			"id": "BG.h1",
+			"district": "Bandstand Green",
+			"scene": "h1",
+			"name": "Monarch's Rec",
+			"c": [
+				294.87,
+				-132.67
+			],
+			"r": 15.0,
+			"y": 0.0,
+			"covers": [
+				"Bandstand Green:h1"
+			],
+			"kind": "clearing",
+			"ring": "trees",
+			"paving": 0.0,
+			"ground": "grass",
+			"lamps": false,
+			"bunting": false,
+			"stalls": 0,
+			"stall_inset": 4.2,
+			"strollers": 3,
+			"stroll_min": 12.6,
+			"stroll_edge": 1.6,
+			"crowd": [
+				"bark_rec_watcher"
+			],
+			"place": [
+				{
+					"t": "muddy_rec",
+					"at": [
+						0.0,
+						0.0
+					]
+				},
+				{
+					"t": "creature",
+					"path": "hedgehog/hedgehog_live.glb",
+					"at": [
+						3.18,
+						12.86
+					],
+					"yaw": -15.0,
+					"h": 1.15,
+					"block": 0.5,
+					"bark": "bark_rec_keeper",
+					"wander": 0
 				}
 			]
 		},
@@ -5419,6 +5474,16 @@
 						8.98
 					],
 					"yaw": 179.87
+				},
+				{
+					"t": "prop",
+					"word": "sign",
+					"at": [
+						6.71,
+						-2.35
+					],
+					"yaw": -71.0,
+					"story": "deer_sign"
 				}
 			]
 		},
@@ -6793,6 +6858,14 @@
 			"b": "BG.e1",
 			"ya": 0.0,
 			"yb": 3.0
+		},
+		{
+			"id": "BG.e1-h1",
+			"district": "Bandstand Green",
+			"a": "BG.e1",
+			"b": "BG.h1",
+			"ya": 3.0,
+			"yb": 0.0
 		},
 		{
 			"id": "BG.c-f1",
@@ -13119,7 +13192,7 @@
 			"ya": 0.0
 		}
 	],
-	"board_scenes": 75,
+	"board_scenes": 76,
 	"board_missing": [
 		"Lantern Market:c2"
 	]

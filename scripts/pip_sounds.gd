@@ -11,7 +11,7 @@ const STEP_DB := -6.0
 static var _fart_takes: Array[AudioStream] = []
 
 var _farts: Array[AudioStream] = []
-## Footfalls by ground: "wood" (the streets, squares and boardwalks) and "grass".
+## Footfalls by ground: "wood" (the streets, squares and boardwalks), "grass" and "mud" (Monarch's Rec).
 var _steps := {}
 var _half := -1
 
@@ -41,7 +41,7 @@ static func tuned_fart() -> Array:
 
 func _ready() -> void:
 	_farts = fart_takes()
-	for ground: String in ["wood", "grass"]:
+	for ground: String in ["wood", "grass", "mud"]:
 		var takes := _load_kind("step_" + ground)
 		_steps[ground] = takes if not takes.is_empty() else _load_kind("step")
 
