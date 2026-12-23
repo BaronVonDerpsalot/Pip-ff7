@@ -123,6 +123,8 @@ def file_check(have):
             text = re.sub(r"(?m)^\s*#.*$", "", text)
             todo += [(classes[w], path) for w in set(re.findall(r"\b[A-Z]\w+\b", text)) if w in classes]
         todo += [(m, path) for m in re.findall(r"res://([\w./-]+\w)", text)]
+        if path == "lines/cutscenes.txt":  # cast general general_dark 0,2600 25
+            todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r"(?m)^cast \w+ (\w+)", text)]
         if path.endswith(".gd"):  # kc.creature = "frog", {"creature": "frog"}
             todo += [(f"assets/creatures/{c}/{c}_live.glb", path) for c in re.findall(r'\bcreature"?\s*:?=?\s*"(\w+)"', text)]
     n = 0
