@@ -2498,20 +2498,31 @@ func _in_free_district(p: Vector2) -> bool:
 	return false
 
 
+static func _kit_seed(p: Vector2) -> int:
+	return int(absf(p.x * 13.0 + p.y * 7.0))
+
+
+## What KitHouse.build is asked for at this spot: cells across, cells deep, storeys, seed. The chimney smoke asks too.
+static func kit_shape(p: Vector2, width: float) -> Array[int]:
+	var sd := _kit_seed(p)
+	return [clampi(roundi((width - 1.4) / 2.0), 2, 4), 3 if sd % 3 != 0 else 2, 2 if sd % 4 == 1 else 1, sd % 6]
+
+
 ## A filler house of the free kit (kit_house.gd) in the toon fill, with one ink line. Same footprint as the Meshy house
 ## it replaces (`width`), the door side toward `yaw`'s front. The shape and palette come from where it stands, so
 ## the street varies but the same spot always gets the same house.
 func _kit_house(p: Vector2, yaw: float, width: float, lift := 0.0) -> void:
-	var sd := int(absf(p.x * 13.0 + p.y * 7.0))
-	var cx := clampi(roundi((width - 1.4) / 2.0), 2, 4)
-	var cz := 3 if sd % 3 != 0 else 2
-	var storeys := 2 if sd % 4 == 1 else 1
+	var sd := _kit_seed(p)
+	var shape := kit_shape(p, width)
+	var cx := shape[0]
+	var cz := shape[1]
+	var storeys := shape[2]
 	var pals: Array = _look["kit_pals"] if not (_look["kit_pals"] as Array).is_empty() else KIT_PALETTES
 	var pal: Array = pals[sd % pals.size()]
 	var key := "%s|%d|%d|%d|%d|%d" % [_look["name"], cx, cz, storeys, sd % 6, sd % pals.size()]
 	if not _kit_templates.has(key):
 		var mi := MeshInstance3D.new()
-		mi.mesh = KitHouseScript.build(cx, cz, storeys, sd % 6)
+		mi.mesh = KitHouseScript.build(cx, cz, storeys, shape[3])
 		mi.set_surface_override_material(0, _mat(0, pal[0]))
 		mi.set_surface_override_material(1, _mat(4, pal[1], pal[2]))
 		mi.set_surface_override_material(2, _mat(0, Color("5a3a28")))
