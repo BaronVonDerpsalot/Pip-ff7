@@ -73,7 +73,7 @@ func _take_pip(face: String, pose: Dictionary) -> void:
 	var skeleton := live._model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var mask := PipFace.new()
 	mask.pose = pose
-	mask.shut = live._shut_lids(1.0)
+	mask.shut = PipLive3D.shut_lids(live._anim, 1.0)
 	skeleton.add_child(mask)
 	live.step(Vector2.ZERO, "idle", 1.0, 0.001)
 	live._rest_pose.blink = 0.0

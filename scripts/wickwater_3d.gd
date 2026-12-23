@@ -22,6 +22,8 @@ func _setup() -> void:
 ## The district, plus the jetty at each lake where a game is played on the water (THE-232).
 func _ready() -> void:
 	_hush = OrganHush.attach(self)
+	if backdrop:
+		_hush.process_mode = Node.PROCESS_MODE_DISABLED
 	standing_blockers.append(_hush.blocker)
 	super()
 	for spot: Dictionary in MinigameSpots.spots():

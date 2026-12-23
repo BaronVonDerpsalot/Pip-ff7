@@ -566,6 +566,12 @@ func _rough_rows() -> Array[Dictionary]:
 	rows.append(_toggle("Show the way", "A gold arrow on the exit that leads toward the credits, on the Rough run's route. Walkthrough: docs/rough-run-route.md.",
 			func() -> bool: return RoughRoute.show_way,
 			func(v: bool) -> void: RoughRoute.show_way = v))
+	rows.append(_button("Play the Rough run", "The whole story as placeholder lines, start to end, from a fresh run.",
+			func() -> void:
+				close()
+				SaveGame.new_game()
+				GameState.set_flag(Playthrough.FLAG)
+				ScreenChanger.go(Playthrough.start_screen(), &"")))
 	for hub in ["H1", "H2", "H3"]:
 		rows.append(_button("Jump to the overworld at %s" % hub, "Starts the Rough run (if it isn't on) and drops Pip on the overworld next to %s. Uses the overworld picked below." % hub,
 				func() -> void:
