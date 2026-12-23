@@ -25,7 +25,6 @@ const UP := 2.35
 const FOV := 38.0
 const ASIDE := -1.75
 const LOOK_UP := 1.05
-const SNORE := 4.6
 ## Pip in Wickwater against the marsh's, and how far the paving stands above the ground he is put on.
 const TOWN_SIZE := 0.77
 const PAVING := 0.13
@@ -49,11 +48,9 @@ var _pose: PipRestPose
 var _face: PipFace
 var _cam: Camera3D
 var _firefly: Firefly3D
-var _zs: Array[Label3D] = []
-var _head: BoneAttachment3D
+var _leaf: PipLeaf
 var _t := 0.0
 var _awake_t := 0.0
-var _snore_t := 0.0
 var _blink_in := 2.0
 var _yaw := 0.0
 var _size := 1.0             # how big he is here against the marsh's Pip: the camera and Firefly keep to it
@@ -278,26 +275,13 @@ func _dress_pip() -> void:
 	_pose.blink_lids = PipLive3D.shut_lids(1.0)
 	_pose.life = 1.0
 	skeleton.add_child(_pose)
-	_face = PipFace.new()   # his eyes wander; the lids are _pose's
-	_face.own_blink = false
-	skeleton.add_child(_face)
-	_head = BoneAttachment3D.new()
-	_head.bone_name = "head"
-	skeleton.add_child(_head)
-	for i in 3:
-		var z := Label3D.new()
-		z.text = "Z"
-		z.font = UIStyle.menu_font()
-		z.font_size = 96
-		z.outline_size = 22
-		z.pixel_size = 0.003
-		z.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		z.shaded = false
-		z.no_depth_test = true
-		z.modulate = Color(1.0, 0.97, 0.88, 0.0)
-		z.outline_modulate = Color(0.16, 0.11, 0.09, 0.0)
-		add_child(z)
-		_zs.append(z)
+	_face = PipFace.of(_pip)   # the place has given him one, unless it's a bare one
+	if _face == null:
+		_face = PipFace.new()
+		skeleton.add_child(_face)
+	_face.own_blink = false   # the lids are _pose's
+	_face.fidgets = false     # made for standing: lying down, his head would roll right round
+	_leaf = PipLeaf.give(skeleton, _pose, _face)
 	_firefly = Firefly3D.new()
 	_firefly.follow_story = false
 	_firefly.embodied = true
@@ -385,25 +369,8 @@ func _clear_the_view() -> void:
 
 
 func _breathe(delta: float) -> void:
-	_face.strength = 1.0 - _pose.doze
 	_pose.breath_cycle = fmod(_pose.breath_cycle + delta / PipLive3D.BREATH_SECONDS, 1.0)
-	if _pose.doze < 1.0:
-		_snore_t = 0.0
-		_pose.breath = 0.0
-	else:
-		_snore_t += delta
-		var p := fmod(_snore_t, SNORE) / SNORE
-		_pose.breath = smoothstep(0.0, 0.4, p) * (1.0 - smoothstep(0.4, 0.8, p))
-	for i in _zs.size():
-		var age := _snore_t - 0.8 - i * SNORE / _zs.size()
-		var k := fmod(age, SNORE) / SNORE
-		var seen := smoothstep(0.0, 0.12, k) * (1.0 - smoothstep(0.6, 1.0, k)) if age > 0.0 and _pose.doze >= 1.0 else 0.0
-		_zs[i].modulate.a = seen
-		_zs[i].outline_modulate.a = seen
-		if age > 0.0:
-			var side := _cam.global_basis.x
-			_zs[i].global_position = _head.global_position + (Vector3.UP * (0.45 + k * 1.0) + side * (0.15 + k * 0.45 + sin(age * 2.4) * 0.06)) * _size
-			_zs[i].scale = Vector3.ONE * lerpf(0.5, 1.15, k) * _size
+	_leaf.on = _pose.doze >= 1.0
 
 
 func _blink(delta: float) -> void:

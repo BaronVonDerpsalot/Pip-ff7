@@ -22,3 +22,18 @@ func test_walk_to_the_exit() -> void:
 	check(ResourceLoader.exists(MarshArrival3D.NEXT_SCENE), "the hand-on scene is missing")
 	world.queue_free()
 	await frames(2)
+
+
+func test_left_alone_he_rests_his_eyes() -> void:
+	var world := (load("res://scenes/marsh_arrival_3d.tscn") as PackedScene).instantiate() as MarshArrival3D
+	add_child(world)
+	await frames(2)
+	var rester := world._rester
+	for i in 300:
+		rester.tick(true, 0.1)
+	check(rester.pose.lie == 1.0 and rester.leaf.on, "half a minute alone and he isn't resting his eyes")
+	for i in 5:
+		rester.tick(false, 0.1)
+	check(rester.pose.sit == 0.0 and rester.pose.lie == 0.0 and not rester.leaf.on, "he doesn't get up to walk")
+	world.queue_free()
+	await frames(2)

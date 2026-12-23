@@ -1,16 +1,18 @@
 class_name PipRestPose
 extends SkeletonModifier3D
 ## Pip's escalating idles, posed on top of his idle loop (pip_live3d.gd): left alone he sits, then lies back,
-## then falls asleep (eyes shut, snoring) or sinks into the marsh. No new animation: it bends the bones his rig already has, so the idle loop's
+## then rests his eyes (shut, keeping a leaf in the air: PipLeaf) or sinks into the marsh. No new animation: it bends the bones his rig already has, so the idle loop's
 ## breathing and blinks keep playing underneath. A modifier's pose lasts one frame, so nothing builds up.
 ## Each amount runs 0 (standing) to 1 (fully in that pose); PipLive3D eases them.
 
 var sit := 0.0
 var lie := 0.0
 var sink := 0.0
-## Asleep: 0 awake to 1 eyes fully shut. breath runs 0 to 1 and back with each snore (PipLive3D sets both).
+## Resting his eyes: 0 awake to 1 eyes fully shut (PipLive3D). breath runs 0 to 1 and back with each puff at the leaf, and peek
+## opens one eye to look at it, his left above 0 and his right below (PipLeaf sets both).
 var doze := 0.0
 var breath := 0.0
+var peek := 0.0
 ## Each lid bone's shut rotation, taken from the blink in his idle loop (PipLive3D.shut_lids).
 var shut_lids := {}
 ## A passing blink, 0 open to 1 shut, and each lid bone's rotation at its most shut (PipLive3D drives it at random).
@@ -55,10 +57,9 @@ const SIT_SHINS := 12.0
 const SIT_LEAN := -10.0
 const LIE_BACK := -78.0
 const LIE_THIGHS := -28.0
-## Degrees his jaw drops at the top of a snore, and his chest lifts. Small: a hard-pulled face ages him
-## (recipes/pip-rig.md).
-const SNORE_JAW := 9.0
-const SNORE_CHEST := -5.0
+## Degrees his chest lifts as he breathes in for a puff, and how far open the eye goes that peeks.
+const PUFF_CHEST := -7.0
+const PEEK_OPEN := 0.6
 
 
 func _process_modification() -> void:
@@ -100,9 +101,8 @@ func _process_modification() -> void:
 		for lid: String in shut_lids:
 			var bone := skeleton.find_bone(lid)
 			if bone >= 0:
-				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(shut_lids[lid], doze))
-		_pitch(skeleton, "chest", SNORE_CHEST * breath)
-		_pitch(skeleton, "jaw", SNORE_JAW * breath)
+				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(shut_lids[lid], doze * (1.0 - PEEK_OPEN * maxf(peek * (1.0 if lid.ends_with(".L") else -1.0), 0.0))))
+		_pitch(skeleton, "chest", PUFF_CHEST * breath)
 
 
 ## One foot scrapes back along the mat and lifts forward again, twice, then the other. He leans into it.
