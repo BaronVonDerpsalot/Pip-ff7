@@ -7,6 +7,7 @@ extends CanvasLayer
 signal closed
 
 const ROOMS := {
+	"Storeroom door": "res://scripts/rooms/store_room.gd",
 	"Visitor's Room door": "res://scripts/rooms/cat_room.gd",
 	"Boiler Room door": "res://scripts/rooms/boiler_room.gd",
 	"Backstage Tent door": "res://scripts/rooms/backstage_tent.gd",

@@ -14,6 +14,8 @@ const PIP := preload("res://assets/pip/live3d/pip_live.glb")
 ## Kenney's furniture is made small: this brings it to Pip's size.
 const FURNITURE_SCALE := 2.3
 const WALL_HIGH := 3.3
+## A doorway in the back wall (`shell`).
+const GAP_HIGH := 2.05
 const PIP_WIDE := 0.32
 const WALK := 1.9
 const RUN := 3.4
@@ -59,6 +61,7 @@ var _look := Vector3.INF
 var _hud: CanvasLayer
 var _prompt: Label
 var _loops := {}
+var _dropped := {}             # the room's lost thing, while it is still where it was dropped
 
 
 # --- What a room fills in ---
@@ -199,8 +202,9 @@ func box(dims: Vector3, mat: Material, at: Vector3, yaw := 0.0, on: Node3D = nul
 	return KitForms.add(on if on != null else _set, mesh, mat, at + Vector3(0, dims.y / 2.0, 0), Vector3(0, deg_to_rad(yaw), 0))
 
 
-## Plank floor, plastered walls with a wooden lower half, corner posts and a beam along the back.
-func shell(wall: Color, wood: Color, planks: Color) -> void:
+## Plank floor, plastered walls with a wooden lower half, corner posts and a beam along the back. `gaps` are doorways in the
+## back wall: {"x": its middle, "w": how wide}, GAP_HIGH high, with nothing behind them unless the room builds it.
+func shell(wall: Color, wood: Color, planks: Color, gaps: Array[Dictionary] = []) -> void:
 	var w := size.x
 	var d := size.y
 	box(Vector3(w + 0.5, 0.3, d + 0.3), KitForms.paint(planks.darkened(0.45), 0.0), Vector3(0, -0.36, 0))
@@ -216,18 +220,28 @@ func shell(wall: Color, wood: Color, planks: Color) -> void:
 	var plaster := KitForms.paint(wall, 0.0)
 	var panel := KitForms.paint(wood, 0.0)
 	var post := KitForms.paint(wood.darkened(0.22), INK_LINE)
-	box(Vector3(w + 0.4, WALL_HIGH, 0.2), plaster, Vector3(0, 0, -d / 2.0 - 0.1))
+	var from_x := -w / 2.0
+	for g in gaps + [{"x": w / 2.0 + 0.5, "w": 1.0}]:   # the last is the far end of the wall
+		var to_x := float(g["x"]) - float(g["w"]) / 2.0
+		var mid := (from_x + to_x) / 2.0
+		box(Vector3(to_x - from_x + (0.4 if gaps.is_empty() else 0.0), WALL_HIGH, 0.2), plaster, Vector3(mid, 0, -d / 2.0 - 0.1))
+		box(Vector3(to_x - from_x, 0.95, 0.06), panel, Vector3(mid, 0, -d / 2.0 + 0.02))
+		box(Vector3(to_x - from_x, 0.09, 0.12), post, Vector3(mid, 0.95, -d / 2.0 + 0.04))
+		if to_x < w / 2.0 - 0.01:
+			box(Vector3(g["w"], WALL_HIGH - GAP_HIGH, 0.2), plaster, Vector3(g["x"], GAP_HIGH, -d / 2.0 - 0.1))
+		from_x = to_x + float(g["w"])
 	for sx: float in [-1.0, 1.0]:
 		box(Vector3(0.2, WALL_HIGH, d), plaster, Vector3(sx * (w / 2.0 + 0.1), 0, 0))
 		box(Vector3(0.06, 0.95, d), panel, Vector3(sx * (w / 2.0 - 0.02), 0, 0))
 		box(Vector3(0.12, 0.09, d), post, Vector3(sx * (w / 2.0 - 0.04), 0.95, 0))
 		box(Vector3(0.24, WALL_HIGH + 0.1, 0.24), post, Vector3(sx * (w / 2.0 - 0.04), 0, -d / 2.0 + 0.06))
 		box(Vector3(0.24, WALL_HIGH + 0.1, 0.24), post, Vector3(sx * (w / 2.0 + 0.04), 0, d / 2.0))
-	box(Vector3(w, 0.95, 0.06), panel, Vector3(0, 0, -d / 2.0 + 0.02))
 	var boards := roundi(w / 0.5)
 	for i in range(1, boards):
+		var board_x := -w / 2.0 + i * w / boards
+		if gaps.any(func(g: Dictionary) -> bool: return absf(board_x - float(g["x"])) < float(g["w"]) / 2.0 + 0.02):
+			continue
 		box(Vector3(0.025, 0.95, 0.02), KitForms.paint(wood.darkened(0.3), 0.0), Vector3(-w / 2.0 + i * w / boards, 0, -d / 2.0 + 0.055))
-	box(Vector3(w, 0.09, 0.12), post, Vector3(0, 0.95, -d / 2.0 + 0.04))
 	box(Vector3(w + 0.3, 0.26, 0.28), post, Vector3(0, WALL_HIGH - 0.2, -d / 2.0 + 0.08))
 
 
@@ -349,6 +363,75 @@ func round_rug(at: Vector3, radius: float, colours: Array[Color]) -> void:
 				KitForms.paint(colours[i], 0.0), at, Vector3.ZERO, 40)
 
 
+## Hides this room's lost thing (LostThings) at `at`, if he hasn't had it already: it winks now and then, and talk picks it up.
+func hide_lost(at: Vector3, yaw := 0.0, reach := 0.75) -> void:
+	var id := LostThings.in_room((get_script() as Script).resource_path.get_file().get_basename())
+	if id == "" or LostThings.found(id):
+		return
+	var thing := LostThings.make(id)
+	thing.position = at
+	thing.rotation.y = deg_to_rad(yaw)
+	add_child(thing)
+	_dropped = {"id": id, "node": thing, "wink": 1.5}
+	_dropped["spot"] = {"at": Vector3(at.x, 0, at.z), "r": reach, "words": "what's that?", "call": _take_lost}
+	spots.append(_dropped["spot"])
+
+
+func _wink(delta: float) -> void:
+	if _dropped.is_empty():
+		return
+	_dropped["wink"] = float(_dropped["wink"]) - delta
+	if _dropped["wink"] > 0.0:
+		return
+	_dropped["wink"] = 2.6
+	var thing := _dropped["node"] as Node3D
+	var star := KitForms.ball(thing, 0.05, KitForms.paint(Color("fff6c8"), 0.0, 2.2), Vector3(0.08, 0.3, 0.1), Vector3(1, 1, 0.3))
+	var tw := star.create_tween()
+	tw.tween_property(star, "scale", Vector3(0.25, 3.2, 0.25), 0.16)
+	tw.tween_property(star, "scale", Vector3(3.2, 0.25, 0.25), 0.16)
+	tw.tween_property(star, "scale", Vector3.ZERO, 0.2)
+	tw.tween_callback(star.queue_free)
+
+
+func _take_lost() -> void:
+	var id: String = _dropped["id"]
+	var thing := _dropped["node"] as Node3D
+	spots.erase(_dropped["spot"])
+	_dropped = {}
+	LostThings.find(id)
+	await show_off(thing)
+	await say("lost_" + id, {}, ["lost_first"] as Array[String] if LostThings.count_found() == 1 else [] as Array[String])
+	thing.queue_free()
+
+
+## Holds something up over his head for all to see.
+func show_off(thing: Node3D) -> void:
+	busy = true
+	play("res://assets/audio/stack/level.ogg", -6.0)
+	_face.flash(&"happy", 2.0)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(thing, "position", pip.position + Vector3(0, 1.25, 0), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(thing, "rotation", Vector3(0, TAU, 0), 0.9)
+	await tw.finished
+	burst(thing.position + Vector3(0, 0.2, 0), Color("ffe49a"), 16, 1.8, 0.03)
+
+
+## Painted words on something, facing the room.
+func words_on(words: String, at: Vector3, big := 0.0022, colour := KitForms.INK, turn := Vector3.ZERO, on: Node3D = null) -> Label3D:
+	var l := Label3D.new()
+	l.text = words
+	l.font = UIStyle.menu_font()
+	l.font_size = 64
+	l.pixel_size = big
+	l.outline_size = 0
+	l.modulate = colour
+	l.shaded = false
+	l.position = at
+	l.rotation = turn
+	(on if on != null else self).add_child(l)
+	return l
+
+
 func doormat() -> void:
 	var at := Vector3(0, 0, size.y / 2.0 - 0.42)
 	box(Vector3(1.3, 0.035, 0.62), KitForms.paint(Color("a8663c"), 0.0), at, 0.0, self)
@@ -362,6 +445,7 @@ func _process(delta: float) -> void:
 	clock += delta
 	_quiet = maxf(_quiet - delta, 0.0)
 	_place_camera(minf(1.0, delta * 3.2))
+	_wink(delta)
 	_step(delta)
 	if Input.is_action_just_pressed("run_toggle") and not captive:
 		_run = not _run
