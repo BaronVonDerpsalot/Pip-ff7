@@ -34,7 +34,16 @@ again each time; a change to the other scripts needs a restart (write `quit`).
 A full film at 960x540 took about 80 minutes with two of these, near 1 to 2 frames a second between them. For a rough cut, film
 with `every=2`: `cut.py` holds each frame for two, and nobody waits an hour.
 
+## The final, on the user's PC
+Film the 1080p final there, by Remote Control: about 5.6 frames a second, so 16 minutes for 3:41, against hours in the cloud.
+Same command with the Godot console exe, `--disable-vsync --resolution 1920x1080` and `every=1`; keep the window open and not
+minimised. Film at Max graphics with temporary settings, because his saved ones (full screen, Medium) change the picture.
+Song and film live in `Pip FF7/private/`, frames beside it, outside the repo.
+
 ## Gotchas
+- **The ffmpeg on that PC can't make the game's `.ogv`** (2026-12-23), and has no x264 either. The MP4 was made with the graphics
+  card's encoder and the `.ogv` with Godot's own movie writer. `build.bat` converts with the same ffmpeg, so after changing
+  `christine.mp4` remake `christine.ogv` by hand, or the build may fail to.
 - **`every=` sticks** (2026-12-23): the server remembers it from the last ask, so a "full" run after a quick look came out one
   frame in twelve. Say `every=1`.
 - **Two Godots at once, no more** (2026-12-23): a third ran the machine out of memory, or fell back to OpenGL and hung.

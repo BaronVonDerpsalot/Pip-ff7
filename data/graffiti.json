@@ -1,0 +1,5 @@
+{
+	"walls": [
+		{"id": "butter_forever", "image": "res://assets/graffiti/butter_forever.png", "house": [15.73, -24.95], "side": 3, "along": -0.8, "up": 1.75, "out": 2.38, "width": 1.5, "tilt": 2}
+	]
+}
