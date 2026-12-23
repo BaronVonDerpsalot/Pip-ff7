@@ -47,6 +47,7 @@ Mistle [neutral, neutral]: Look for the mist. Stand near, and let one off. I thi
 
 == wk_mistle_waiting
 Mistle [worried, scared]: Still some swirly ones about. I can feel it in my glow. On. Off. Don't point. Just fart.
+Mistle [worried, scared]: And nobody's splashing at the Steam Baths. I went past twice. A bath should splash.
 
 == wk_mistle_thanks
 # THE-203: all of them awake
@@ -872,6 +873,7 @@ Pip [happy]: That's where WE'RE going!
 Pip [happy]: And we've got friends! There's you, and Mistle, and the whole band, and the toad!
 Firefly: The toad said this once.
 Pip [happy]: He always says that first.
+Firefly: The committee's meeting at the Hall, if you want to say goodbye. They said it was about you. They said it quite loudly.
 
 == wk_far_road_dark
 # Talk at the far road before the finale (exits.second.shut in tools/district3d/wickwater_hand.json)
