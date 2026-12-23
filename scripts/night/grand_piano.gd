@@ -14,6 +14,9 @@ const KEY_Y := 0.6
 const WHITES := 28
 const KEYS_WIDE := 0.98
 const TOP := 0.72
+## On the modelled piano: how high its keys are (a share of its height), and how far its front edge is in front of ours.
+const MODEL_KEYS := 0.385
+const MODEL_FRONT := 0.03
 
 ## The rim from above, going round from the front corner on the low side.
 const RIM: Array[Vector2] = [Vector2(0.55, 0.16), Vector2(0.55, 1.05), Vector2(0.52, 1.16), Vector2(0.43, 1.25), Vector2(0.3, 1.29),
@@ -32,6 +35,10 @@ func _ready() -> void:
 	cream.emission_energy_multiplier = 0.55
 	var gold := _paint(GOLD, 0.3, 0.6)
 	var dark := _paint(DARK, 0.4)
+	var file := NewModels.path("piano")
+	if file != "":
+		_modelled(file, dark)
+		return
 	_slab(RIM, 0.5, TOP, cream)
 	var inside: Array[Vector2] = []
 	for p in RIM:
@@ -47,17 +54,7 @@ func _ready() -> void:
 		_box(Vector3(0.055, 0.13, 0.19), Vector3(side * 0.5225, 0.635, 0.075), cream)
 	_box(Vector3(0.99, 0.1, 0.02), Vector3(0, 0.665, 0.155), dark)
 	_box(Vector3(0.99, 0.012, 0.025), Vector3(0, 0.585, 0.152), _paint(Color("a02c3a"), 0.8))
-	var ivory := _paint(Color("fffaf0"), 0.4)
-	var wide := KEYS_WIDE / WHITES
-	for i in WHITES:   # low to high, from his left
-		var key := Node3D.new()
-		key.position = Vector3(KEYS_WIDE * 0.5 - (i + 0.5) * wide, KEY_Y, 0.145)
-		add_child(key)
-		_box(Vector3(wide * 0.92, 0.022, 0.15), Vector3(0, 0, -0.075), ivory, key)
-		_keys.append(key)
-		if i % 7 in [0, 1, 3, 4, 5] and i < WHITES - 1:
-			_box(Vector3(wide * 0.55, 0.03, 0.09), Vector3(key.position.x - wide * 0.5, KEY_Y + 0.014, 0.1), dark)
-	_down.resize(WHITES)
+	_keyboard(dark)
 	# The lid, propped open on his right, and the music stand.
 	var hinge := Node3D.new()
 	hinge.position = Vector3(0.55, TOP + 0.005, 0)
@@ -80,6 +77,25 @@ func _ready() -> void:
 	_box(Vector3(0.03, 0.44, 0.03), Vector3(0, 0.28, 0.3), cream)
 	for k in 3:
 		_box(Vector3(0.022, 0.012, 0.09), Vector3(-0.045 + 0.045 * k, 0.045, 0.27), gold)
+	_candle_and_stool(gold)
+
+
+## The keys, low to high from his left, and the black ones between them.
+func _keyboard(dark: Material) -> void:
+	var ivory := _paint(Color("fffaf0"), 0.4)
+	var wide := KEYS_WIDE / WHITES
+	for i in WHITES:   # low to high, from his left
+		var key := Node3D.new()
+		key.position = Vector3(KEYS_WIDE * 0.5 - (i + 0.5) * wide, KEY_Y, 0.145)
+		add_child(key)
+		_box(Vector3(wide * 0.92, 0.022, 0.15), Vector3(0, 0, -0.075), ivory, key)
+		_keys.append(key)
+		if i % 7 in [0, 1, 3, 4, 5] and i < WHITES - 1:
+			_box(Vector3(wide * 0.55, 0.03, 0.09), Vector3(key.position.x - wide * 0.5, KEY_Y + 0.014, 0.1), dark)
+	_down.resize(WHITES)
+
+
+func _candle_and_stool(gold: Material) -> void:
 	# A candle by the music.
 	_ball(self, Vector3(0.43, TOP + 0.01, 0.24), 0.04, gold)
 	_leg(self, Vector3(0.43, TOP, 0.24), 0.12, 0.016, 0.016, _paint(Color("fff6df"), 0.7))
@@ -97,6 +113,32 @@ func _ready() -> void:
 	for k in 4:
 		var a := PI * 0.25 + k * PI * 0.5
 		_leg(stool, Vector3(cos(a) * 0.12, 0, sin(a) * 0.12), SEAT_Y - 0.06, 0.022, 0.016, _paint(WOOD, 0.6))
+
+
+## The modelled piano (NewModels), stretched so that its keyboard is where his hands go, with the keys that move laid over
+## the ones painted on it.
+func _modelled(file: String, dark: Material) -> void:
+	var body := (load(file) as PackedScene).instantiate() as Node3D
+	add_child(body)
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		var box := mesh.get_aabb()
+		var size := Vector3(1.16 / box.size.x, KEY_Y / (box.size.y * MODEL_KEYS), 1.36 / box.size.z)
+		body.scale = size
+		body.rotation.y = PI   # it was made facing the player
+		var middle := box.get_center()
+		body.position = Vector3(middle.x * size.x, -box.position.y * size.y, (box.end.z * size.z) - MODEL_FRONT)
+		var from := mesh.get_active_material(0) as BaseMaterial3D
+		var mat := from.duplicate() as BaseMaterial3D
+		mat.metallic = 0.0
+		mat.metallic_texture = null
+		mat.roughness = 0.45
+		mat.emission_enabled = true   # as on the cream paint: the blue night takes the warmth out of it
+		mat.emission_texture = mat.albedo_texture
+		mat.emission = Color(0.3, 0.24, 0.17)
+		mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		mesh.material_override = mat
+	_keyboard(dark)
+	_candle_and_stool(_paint(GOLD, 0.3, 0.6))
 
 
 ## Lets the keys come back up.

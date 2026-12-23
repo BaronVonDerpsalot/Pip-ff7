@@ -52,11 +52,11 @@ const WALKER_SPEED := 1.8
 ## How far a walker strays from where it started, in cells.
 const WALKER_RANGE := 4.0
 ## Who the walkers are: creatures from the game's own kit (Meshy models), all of them in the Windows build. The blob comes
-## twice as often. The box Pip bumps into is the same for all, so any can stand for any.
+## twice as often. `new` is the model made for the game that stands in for it (NewModels), with its own gait. The box Pip bumps into is the same for all, so any can stand for any.
 const WALKERS: Array[Dictionary] = [
-	{"creature": "murk_blob", "height": 0.98, "light": 1.35, "gait": &"ooze"},
-	{"creature": "goose", "height": 1.15, "light": 1.0, "gait": &"waddle"},
-	{"creature": "murk_blob", "height": 0.82, "light": 1.35, "gait": &"ooze"},
+	{"creature": "murk_blob", "height": 0.98, "light": 1.35, "gait": &"ooze", "new": "foe_burr", "new_gait": &"waddle"},
+	{"creature": "goose", "height": 1.15, "light": 1.0, "gait": &"waddle", "new": "foe_crab", "new_gait": &"scuttle"},
+	{"creature": "murk_blob", "height": 0.82, "light": 1.35, "gait": &"ooze", "new": "foe_puff", "new_gait": &"ooze"},
 	{"creature": "snail", "height": 0.95, "light": 1.1, "gait": &"glide"},
 ]
 ## How far round from facing the camera a walker turns, so its face still shows.
@@ -413,8 +413,12 @@ func _build_level() -> void:
 	if wall != null:
 		_false_wall = wall.multimesh.mesh.surface_get_material(0) as StandardMaterial3D
 	if level.secret.x >= 0:
-		_secret = (load(ICE_CREAM) as PackedScene).instantiate() as Node3D
-		_secret.scale = Vector3.ONE * 2.3
+		var cone := NewModels.path("ice_cream_cone")
+		if cone != "":
+			_secret = KitForms.model(cone, 1.15)
+		else:
+			_secret = (load(ICE_CREAM) as PackedScene).instantiate() as Node3D
+			_secret.scale = Vector3.ONE * 2.3
 		_secret.position = Vector3(level.secret.x + 0.5, level.secret.y + 0.05, -0.5)
 		_world.add_child(_secret)
 	_scatter("grass-small", tufts)
@@ -444,15 +448,21 @@ func _make_spikes(cx: int, cy: int) -> void:
 func _make_walker(cell: Vector2i) -> Node3D:
 	var kind: Dictionary = WALKERS[posmod(cell.x * 7 + cell.y * 3, WALKERS.size())]
 	var root := Node3D.new()
-	var who := KitCreature.new()
-	who.creature = kind["creature"]
-	who.height = kind["height"]
-	who.brightness = kind["light"]
-	who.walking = true
+	var fresh := NewModels.path(kind.get("new", ""))
+	var who: Node3D
+	if fresh != "":
+		who = KitForms.model(fresh, 0.72 if kind["new"] == "foe_crab" else 1.05, 0.02)
+	else:
+		var beast := KitCreature.new()
+		beast.creature = kind["creature"]
+		beast.height = kind["height"]
+		beast.brightness = kind["light"]
+		beast.walking = true
+		who = beast
 	who.rotation.y = -WALKER_TURN
 	root.add_child(who)
 	root.set_meta(&"who", who)
-	root.set_meta(&"gait", kind["gait"])
+	root.set_meta(&"gait", kind["new_gait"] if fresh != "" else kind["gait"])
 	_world.add_child(root)
 	return root
 
@@ -460,7 +470,7 @@ func _make_walker(cell: Vector2i) -> Node3D:
 ## How a walker gets along: the blob heaves itself, the snail stretches and gathers, the goose waddles. It turns to face the
 ## way it is going. Only looks: what Pip bumps into stays where it was.
 func _move_walker(node: Node3D, dir: float, delta: float) -> void:
-	var who := node.get_meta(&"who") as KitCreature
+	var who := node.get_meta(&"who") as Node3D
 	who.rotation.y = lerp_angle(who.rotation.y, WALKER_TURN * dir, 1.0 - exp(-9.0 * delta))
 	var t := _walker_time + node.position.y * 1.7 + float(node.get_index()) * 0.9
 	match node.get_meta(&"gait"):
@@ -470,6 +480,10 @@ func _move_walker(node: Node3D, dir: float, delta: float) -> void:
 			who.rotation.z = sin(t * 3.0) * 0.06
 		&"glide":
 			who.scale = Vector3(1.0, 1.0 - sin(t * 4.0) * 0.05, 1.0 + sin(t * 4.0) * 0.1)
+		&"scuttle":   # a crab keeps its face to you and hurries along sideways
+			who.rotation.y = 0.35 * dir
+			who.rotation.z = sin(t * 17.0) * 0.07
+			who.position.y = absf(sin(t * 17.0)) * 0.05
 		&"waddle":
 			who.rotation.z = sin(t * 11.0) * 0.16
 			who.position.y = absf(sin(t * 11.0)) * 0.08

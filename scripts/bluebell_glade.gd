@@ -142,6 +142,9 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 		st.add_vertex(v[0])
 
 
+## Where the modelled figure's face is, as shares of her box.
+const FACE := Vector3(0.52, 0.85, 0.58)
+
 ## Somebody sitting with her legs folded under a wide skirt, hands in her lap, long hair down her back. Facing +Z.
 func _build_woman() -> void:
 	_figure = Node3D.new()
@@ -159,6 +162,11 @@ func _build_woman() -> void:
 	mound.mesh = bank
 	mound.material_override = turf
 	add_child(mound)
+	_glows()
+	var file := NewModels.path("woman")
+	if file != "":
+		_stand_model(file)
+		return
 	var dress := _light_mat(Color(0.93, 0.90, 1.0))
 	var skin := _light_mat(Color(1.0, 0.86, 0.74))
 	var hair := _light_mat(Color(0.80, 0.58, 0.36))
@@ -178,6 +186,27 @@ func _build_woman() -> void:
 		var hand := Vector3(side * 0.045, 0.375, 0.27)
 		_limb(shoulder, elbow, 0.050, dress)
 		_limb(elbow, hand, 0.038, skin)
+
+
+## The modelled figure (NewModels) in the same light, 1.1 tall like the one made of shapes, sitting on the bank.
+func _stand_model(file: String) -> void:
+	var body := (load(file) as PackedScene).instantiate() as Node3D
+	_figure.add_child(body)
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		var box := mesh.get_aabb()
+		var mat := _light_mat(Color.WHITE)
+		mat.set_shader_parameter("painted", true)
+		mat.set_shader_parameter("paint", (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
+		mat.set_shader_parameter("face", box.position + box.size * FACE)
+		mat.set_shader_parameter("face_size", box.size.y * 0.11)
+		mesh.material_override = mat
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var k := 1.1 / box.size.y
+		body.scale = Vector3.ONE * k
+		body.position = -Vector3(box.get_center().x, box.position.y + 0.02, box.get_center().z) * k
+
+
+func _glows() -> void:
 	_soft = DriftLight.glow(6.5, Color(1.0, 0.93, 0.76, 0.0))
 	_soft.position.y = MOUND + 1.0
 	add_child(_soft)

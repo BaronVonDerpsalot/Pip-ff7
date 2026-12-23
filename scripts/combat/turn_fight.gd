@@ -2200,6 +2200,7 @@ func _build_foe(f: BattleFoe) -> void:
 	if look.has("kit"):
 		f.live.kit = look["kit"]
 		f.live.swirl = bool(look.get("swirl", false))
+		f.live.clips = look.get("clips", {})
 	else:
 		f.live.model = load(look["model"])
 	f.live.height = float(size["height"])

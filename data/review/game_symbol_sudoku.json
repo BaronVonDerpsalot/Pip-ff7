@@ -2,12 +2,13 @@
 	"title": "Minigame: Symbol sudoku",
 	"look": [
 		"The nine symbols are little 3D things now, rocking on the rock, and the market green behind it is 3D.",
-		"Can you tell them apart at a glance? The ones you place sit on a blue chalk patch."
+		"Can you tell them apart at a glance? The ones you place sit on a blue chalk patch.",
+		"The symbols are little models now. Can you tell all nine apart at a glance?"
 	],
-	"pr": 521,
+	"pr": 538,
 	"card": "THE-17",
 	"added": "2026-12-22",
-	"rev": 2,
+	"rev": 3,
 	"order": 260,
 	"jump": {
 		"game": "symbol_sudoku",

@@ -16,9 +16,14 @@ const DIR := "res://assets/creatures/"
 ## The shared biped clips, bought once on the foreman (tools/meshy_clips.py packs them).
 const CLIPS := "res://assets/creatures/_clips/biped_clips.glb"
 ## Every file of shared clips, all bought on the same rig.
-const CLIP_FILES: Array[String] = [CLIPS, "res://assets/creatures/_clips/dance_clips.glb"]
+const CLIP_FILES: Array[String] = [CLIPS, "res://assets/creatures/_clips/dance_clips.glb", "res://assets/creatures/_clips/everyday_clips.glb",
+		"res://assets/creatures/_clips/mean_clips.glb", "res://assets/creatures/_clips/fight_clips.glb"]
 ## Clips that loop; the rest play once and hold their last frame.
-const LOOPED := ["walk", "idle", "idle_2", "chat", "talk", "sleep", "dance_arms", "dance_swing", "dance_groove"]
+const LOOPED := ["walk", "idle", "idle_2", "chat", "talk", "sleep", "dance_arms", "dance_swing", "dance_groove",
+		"sit", "sit_floor", "sit_drink", "sit_doze", "sit_clap", "sit_talk", "argue", "talk_big", "talk_hip", "cheer", "wave_help", "carry", "carry_buckets",
+		"scheme", "lurch", "sneak", "alert", "charge", "run", "prowl", "guard", "block"]
+## Loops bought as a walk across the floor: whatever plays them does the moving, so the clip keeps its hips over one spot.
+const WALKS := ["carry", "carry_buckets", "lurch", "sneak", "charge", "run", "prowl"]
 ## A dance ends where it likes; its last moments (seconds) are eased back to its first pose so it goes round.
 const SEAM := 0.35
 ## Pip's height in world units; every creature's height is given in Pips.
@@ -194,7 +199,12 @@ const CROWN_SINK := 0.0
 ## A clip from the shared biped set (CLIPS), retargeted onto this creature's rig at load, so one set bought
 ## once in Meshy plays on every biped. "own" keeps the model's own walk.
 @export_enum("own", "walk", "idle", "idle_2", "chat", "talk", "agree", "wave", "slash", "punch", "cast", "hit",
-		"knock_down", "faint", "victory", "stomp", "sleep", "jump", "dance_arms", "dance_swing", "dance_groove") var action := "own":
+		"knock_down", "faint", "victory", "stomp", "sleep", "jump", "dance_arms", "dance_swing", "dance_groove",
+		"sit", "sit_floor", "sit_drink", "sit_doze", "sit_clap", "sit_talk", "drink", "bow", "cheer", "argue", "talk_big", "talk_hip", "headache", "look_about",
+		"pick_up", "pick_high", "pull", "open_door", "wave_help", "carry", "carry_buckets", "tantrum", "kneel", "shrug", "scratch",
+		"scheme", "scream", "chest_pound", "lurch", "sneak", "alert", "charge", "run", "slam", "spell", "throw", "prowl",
+		"guard", "slash_left", "sword_down", "thrust", "combo", "spin", "hammer", "kick", "shove", "jab", "hook", "uppercut", "punch_combo", "leg_sweep",
+		"block", "parry", "dodge", "roll", "bow_shot", "hit_waist", "hit_face", "blown_back", "get_up") var action := "own":
 	set(v):
 		action = v
 		_queue_build()
@@ -427,17 +437,29 @@ static func shared_clip_for(key: String, which: String, anim: AnimationPlayer, s
 	var id := key + "/" + which
 	if _clip_cache.has(id):
 		return _clip_cache[id]
-	for src: Array in _clip_sources():
-		if not (src[1] as AnimationPlayer).has_animation(which):
+	var src := _clip_source(which)
+	if src.is_empty():
+		return null
+	var root := anim.get_node(anim.root_node)
+	var clip := retarget((src[1] as AnimationPlayer).get_animation(which), src[0], skel, String(root.get_path_to(skel)))
+	clip.loop_mode = Animation.LOOP_LINEAR if which in LOOPED else Animation.LOOP_NONE
+	if which in WALKS:
+		_stay_put(clip)
+	if which.begins_with("dance"):
+		_close_loop(clip)
+	_clip_cache[id] = clip
+	return clip
+
+
+## Takes out how far a clip travels from its first key to its last, a little with each key.
+static func _stay_put(clip: Animation) -> void:
+	for t in clip.get_track_count():
+		var last := clip.track_get_key_count(t) - 1
+		if clip.track_get_type(t) != Animation.TYPE_POSITION_3D or last < 1:
 			continue
-		var root := anim.get_node(anim.root_node)
-		var clip := retarget((src[1] as AnimationPlayer).get_animation(which), src[0], skel, String(root.get_path_to(skel)))
-		clip.loop_mode = Animation.LOOP_LINEAR if which in LOOPED else Animation.LOOP_NONE
-		if which.begins_with("dance"):
-			_close_loop(clip)
-		_clip_cache[id] = clip
-		return clip
-	return null
+		var gone: Vector3 = clip.track_get_key_value(t, last) - clip.track_get_key_value(t, 0)
+		for k in last + 1:
+			clip.track_set_key_value(t, k, clip.track_get_key_value(t, k) - gone * (clip.track_get_key_time(t, k) / clip.length))
 
 
 ## Eases the last SEAM seconds of a clip back to its first pose.
@@ -454,21 +476,31 @@ static func _close_loop(clip: Animation) -> void:
 			clip.track_set_key_value(t, k, (v as Quaternion).slerp(first, w) if v is Quaternion else (v as Vector3).lerp(first, w))
 
 
-## Each clip file's skeleton and player, loaded once and kept out of the tree.
-static func _clip_sources() -> Array:
-	if _clip_src.is_empty():
-		for path in CLIP_FILES:
-			if not ResourceLoader.exists(path):
-				continue
-			var node := (load(path) as PackedScene).instantiate()
-			var skel := node.find_children("*", "Skeleton3D", true, false)
-			var player := node.find_children("*", "AnimationPlayer", true, false)
-			if skel.size() > 0 and player.size() > 0:
-				_clip_src.append([skel[0], player[0], node])
-		if not _clip_src.is_empty() and not _clip_src.any(func(src: Array) -> bool: return (src[1] as AnimationPlayer).has_animation("sick")):
-			var own := _clip_src[0][1] as AnimationPlayer   # nobody sells one: SickClip keys it by hand
-			own.get_animation_library("").add_animation("sick", SickClip.build(_clip_src[0][0], own.get_animation("idle")))
-	return _clip_src
+## The skeleton and player of the clip file that has `which`, or [] when none has. Files are opened in order, each the first
+## time something in it (or after it) is wanted, and kept out of the tree.
+static func _clip_source(which: String) -> Array:
+	for i in CLIP_FILES.size():
+		if i >= _clip_src.size():
+			_clip_src.append(_open_clips(CLIP_FILES[i], i == 0))
+		var src: Array = _clip_src[i]
+		if not src.is_empty() and (src[1] as AnimationPlayer).has_animation(which):
+			return src
+	return []
+
+
+static func _open_clips(path: String, first: bool) -> Array:
+	if not ResourceLoader.exists(path):
+		return []
+	var node := (load(path) as PackedScene).instantiate()
+	var skel := node.find_children("*", "Skeleton3D", true, false)
+	var player := node.find_children("*", "AnimationPlayer", true, false)
+	if skel.is_empty() or player.is_empty():
+		node.free()
+		return []
+	var own := player[0] as AnimationPlayer
+	if first and not own.has_animation("sick"):   # nobody sells one: SickClip keys it by hand
+		own.get_animation_library("").add_animation("sick", SickClip.build(skel[0], own.get_animation("idle")))
+	return [skel[0], own, node]
 
 
 ## Retargets a clip from one rig to another with the same bone names but different proportions and rest pose

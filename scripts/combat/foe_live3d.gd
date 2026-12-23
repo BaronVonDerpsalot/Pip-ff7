@@ -17,6 +17,8 @@ const PIP_UNITS := 6.4 * 245.0 / 320.0
 var model: PackedScene
 ## Or a creature from the kit (battle depth): drawn by KitCreature, so a rigged one plays the shared clips.
 var kit := ""
+## Its own clips in place of the usual ones ("idle" -> "lurch"), for a foe with a character of its own.
+var clips := {}
 ## The kit creature's swirling hypnotised eyes.
 var swirl := false
 ## Its height in Pip-heights.
@@ -116,6 +118,7 @@ func step(heading: Vector2, delta: float) -> void:
 ## Plays a clip from the kit's shared set on a kit creature (looped ones loop, the rest hold their last frame).
 ## Does nothing for a plain model, whose motion is all squash and wobble.
 func play(clip: String) -> void:
+	clip = clips.get(clip, clip)
 	if _kit == null or clip == _clip:
 		return
 	_clip = clip
@@ -137,9 +140,9 @@ func _add_kit() -> void:
 	_kit.creature = kit
 	_kit.height = height
 	_kit.swirl_eyes = swirl
-	_kit.action = "idle"
+	_kit.action = clips.get("idle", "idle")
 	_kit.walking = true
-	_clip = "idle"
+	_clip = _kit.action
 	_kit.scale = Vector3.ONE * PIP_UNITS
 	_pivot.add_child(_kit)
 
