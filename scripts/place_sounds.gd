@@ -4,7 +4,7 @@ extends Node3D
 ## pot, the Bog Organ snoring; and birds by day, crickets, frogs and an owl by night. Each loop belongs to spots on the map (`spots`): it
 ## swells as Pip nears one and comes from that side. Birds and the like are single calls, here and there, with quiet between them.
 ## Everything sinks under a conversation, comes up a little while the music rests, and goes nearly silent in the murk.
-## The files are assets/audio/places/, made by tools/audio/make_place_sounds.py. Recipe: docs/recipes/place-sounds.md.
+## The files are assets/audio/places/: recordings, and a few made from nothing (docs/audio/sources.md). Recipe: docs/recipes/place-sounds.md.
 
 const DIR := "res://assets/audio/places/"
 ## Each loop: its loudness right at a spot (dB), and the metres from the spot's edge at which it is full and gone.
