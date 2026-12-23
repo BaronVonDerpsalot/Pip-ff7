@@ -2576,6 +2576,9 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for k in 2:
 		var wp := pos + rot * Vector3(-0.55 + 1.1 * k - place.x * 0.65, high, 0.4)   # not in front of the keeper
+		if bark_id == "bark_stall_rope":
+			RopeWalk.coil(self, wp, 0.62 - 0.12 * k, 4 - k)
+			continue
 		_piece(C + "props/%s.glb" % goods[(goods_idx + k) % goods.size()], wp, yaw + _rng.randf_range(-20, 20), 0.0, 0.5, Color.WHITE, 0.02)
 	_blockers.append({"c": p, "r": 1.45})
 	if cc0_props:
@@ -3112,6 +3115,15 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 		"music_stand":
 			MusicStand.attach(self, pos, yaw)   # Fennick's, for the pot that rings and the carved Mothrag
 			_blockers.append({"c": p, "r": 0.35})
+		"stall":
+			# a stall set down by hand, away from the ring of them: "kind" is its place in STALL_BARKS (the rope seller's, THE-224)
+			_stall_at(p, c, STALL_BARKS[int(it["kind"])], int(it["kind"]), "", String(it.get("story", "")), _square_under(p))
+			return   # its keeper is the one with the story
+		"rope_stake":
+			RopeWalk.stake(self, pos)
+			_blockers.append({"c": p, "r": 0.3})
+		"puddle":
+			RopeWalk.puddle(self, pos, float(it.get("r", 1.6)), seed_)
 		"muddy_rec":
 			# Monarch's Rec (THE-301): the mud, its ping pong tables and the two who play there
 			_rec = MonarchsRec.new()

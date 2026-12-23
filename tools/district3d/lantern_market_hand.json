@@ -9,6 +9,11 @@
 			"story_stalls": {"0": "market_stallholders", "1": "carver_seller", "3": "pot_seller", "5": "berry_seller", "7": "cloth_seller"},
 			"covers": ["c", "b1", "b2"],
 			"place": [
+				{"t": "stall", "kind": 4, "at": [15.0, -9.2], "story": "rope_seller"},
+				{"t": "puddle", "r": 2.5, "at": [-2.2, -23.5]},
+				{"t": "puddle", "r": 2.5, "at": [2.3, -31.0]},
+				{"t": "puddle", "r": 2.4, "at": [-2.0, -38.5]},
+				{"t": "rope_stake", "at": [2.6, -46.8], "story": "rope_stake"},
 				{"t": "kit", "creature": "squirrel", "skin": "nutley", "hue": 0.13, "h": 1.1, "at": [-9, 6], "yaw": 130, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_5", "joins": true, "party": [{"creature": "frog", "skin": "croaksworth", "hue": 0.26, "h": 0.9, "at": [1.5, 0.5], "yaw": 105}, {"creature": "frog", "skin": "toad_grump", "hue": 0.39, "h": 1.05, "at": [-0.6, 1.5], "yaw": 160}]},
 				{"t": "kit", "creature": "frog", "skin": "spawnbury", "hue": 0.52, "h": 0.95, "at": [8, -7], "yaw": 250, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_6", "joins": true, "party": [{"creature": "squirrel", "skin": "pellicott", "hue": 0.65, "h": 1.0, "at": [1.5, 0.5], "yaw": 225}]},
 				{"t": "kit", "creature": "squirrel", "skin": "twitch", "hue": 0.78, "h": 1.1, "at": [3.5, 12.5], "yaw": 200, "block": 0.5, "swirl": true, "wander": 0, "story": "visitor_7", "joins": true, "party": [{"creature": "squirrel", "skin": "nutley", "hue": 0.91, "h": 0.9, "at": [1.5, 0.5], "yaw": 175}]},

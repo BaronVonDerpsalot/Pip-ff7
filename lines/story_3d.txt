@@ -25,6 +25,7 @@
 #   cutscene: <name>
 #   when: ch:<id>    only once these checks pass (a story chapter is open, lines/story.txt; join with +, ! negates)
 #   needs: <npc id>  wait until that npc is placed (its square has been built)
+#   moment: yes      Cancel or Menu may skip it (its flags, quests and last light are set all the same)
 
 == npc market_stallholders
 square: A
@@ -89,6 +90,24 @@ sets: pots_met
 then: lm_pots_hello | ch:wk_festival_prep | lm_pots_ring_ask_on res://lines/lantern_market.txt
 on_set: pot_asked | item:ringing_pot
 
+# Hold the other end (THE-224): the ask puts the rope in Pip's paw, RopeWalk (scripts/rope_walk.gd) does the walk and sets
+# rope_measured at the stake, winds him in, and opens this talk again for the count.
+== npc rope_seller
+square: Lantern Market, Market Square (the stall on its own by the Lantern Row road)
+name: Rope seller
+case: flag:rope_told | lm_rope_again res://lines/lantern_market.txt
+case: flag:rope_measured | lm_rope_measure_done res://lines/lantern_market.txt | rope_told
+case: flag:rope_asked | lm_rope_measure_waiting res://lines/lantern_market.txt
+case: ch:wk_murk + !flag:wickwater_done | lm_rope_murk res://lines/lantern_market.txt
+talk: lm_rope_measure_ask res://lines/lantern_market.txt
+sets: rope_asked
+on_set: rope_told | item:one_pip_of_rope | pebbles:10
+
+== npc rope_stake
+square: Lantern Market, the street to Stair Alley, at the foot of the steps
+name: Stake
+talk: lm_rope_stake res://lines/lantern_market.txt
+
 # The fruit stack (THE-125): a joke, not a quest. The spoon counts towards Pip's spoons (THE-135).
 == npc fruit_stack_seller
 square: Lantern Market, Dumpling Quarter (stall 0)
@@ -109,6 +128,7 @@ talk: wk_deer_sign res://lines/wickwater.txt
 at: 4,8
 radius: 7
 cutscene: lm_welcome
+moment: yes
 needs: market_stallholders
 
 # --- Wickwater's people and things to read (THE-165, THE-173). Placed by the hand files' "story" keys
@@ -677,6 +697,7 @@ talk: wk_toad_stomper res://lines/wickwater.txt
 at: 262,-10
 radius: 16
 cutscene: festival_lights
+moment: yes
 when: ch:wk_festival
 needs: fennick_glissade
 
@@ -687,6 +708,29 @@ radius: 14
 cutscene: visitors_arrive
 when: ch:wk_visitors
 needs: mistle
+
+# A moment each for the districts that have no scene of their own (THE-211). Pip is on his way from the Green to Mistle; he goes to
+# the baths while the visitors are about; and the committee sits the morning after it's all over.
+== trigger reed_row_foot
+at: 60,0
+radius: 120
+cutscene: reed_row_foot
+when: ch:wk_visitors + !flag:visitors_asked
+moment: yes
+
+== trigger baths_silent
+at: -20,400
+radius: 18
+cutscene: baths_silent
+when: ch:wk_visitors + !flag:wickwater_done
+moment: yes
+
+== trigger committee_vote
+at: 0,-222
+radius: 30
+cutscene: committee_vote
+when: ch:wk_road
+moment: yes
 
 # 2b. Meanwhile, the general (THE-295): as soon as Mistle has sent Pip to the Organ, wherever he is. Before the murk, never after.
 == trigger general_glimpse
@@ -707,6 +751,7 @@ needs: organ_1
 at: 0,190
 radius: 16
 cutscene: murk_push
+moment: yes
 when: ch:wk_murk + flag:murk_arrived + wake_all:Organ
 needs: toad_stomper
 

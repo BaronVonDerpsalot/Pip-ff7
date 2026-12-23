@@ -1,0 +1,28 @@
+{
+	"title": "Organ Courtyard's moment: the first breath",
+	"look": [
+		"Walk south to the pond. The fight is already won, so the push starts at once.",
+		"It's after the murk goes: every lantern out, then one breath. Is the quiet long enough, and does the chord sound like the Organ?"
+	],
+	"pr": 609,
+	"card": "THE-211",
+	"added": "2026-12-23",
+	"order": 5,
+	"jump": {
+		"chapter": "wk_murk",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"murk_arrived": true,
+			"cutscene:murk_arrives": true,
+			"cutscene:general_glimpse": true
+		},
+		"at": [
+			0,
+			168
+		],
+		"checks": [
+			"wake_all:Organ"
+		]
+	}
+}

@@ -83,9 +83,10 @@ func _process(delta: float) -> void:
 	_first = false
 	_panes.visible = lit > 0.0
 	_halos.visible = not _look.is_empty()
-	# the piano scene hangs a sky of its own, and his dream and Lowmere's basin are somewhere else
+	# the piano scene hangs a sky of its own, and his dream, Lowmere's basin and a moment's room are somewhere else
 	_sky.visible = not _look.is_empty() and _host.get_node_or_null(^"NightPiano") == null \
-			and not is_instance_valid(cinema.get("dream")) and not is_instance_valid(cinema.get("lair"))
+			and not is_instance_valid(cinema.get("dream")) and not is_instance_valid(cinema.get("lair")) \
+			and not is_instance_valid(cinema.get("room"))
 	_out = move_toward(_out, 1.0, delta / SKY_COMES) if _sky.visible else 0.0
 	if _look.is_empty():
 		_seen = -1

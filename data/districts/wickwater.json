@@ -132,6 +132,47 @@
 			],
 			"place": [
 				{
+					"t": "stall",
+					"kind": 4,
+					"at": [
+						15.0,
+						-9.2
+					],
+					"story": "rope_seller"
+				},
+				{
+					"t": "puddle",
+					"r": 2.5,
+					"at": [
+						-2.2,
+						-23.5
+					]
+				},
+				{
+					"t": "puddle",
+					"r": 2.5,
+					"at": [
+						2.3,
+						-31.0
+					]
+				},
+				{
+					"t": "puddle",
+					"r": 2.4,
+					"at": [
+						-2.0,
+						-38.5
+					]
+				},
+				{
+					"t": "rope_stake",
+					"at": [
+						2.6,
+						-46.8
+					],
+					"story": "rope_stake"
+				},
+				{
 					"t": "kit",
 					"creature": "squirrel",
 					"skin": "nutley",

@@ -77,6 +77,16 @@ step deliver | flag:flannel_given | Take the flannel to Mistle, the tiny fairy b
 step tell | flag:flannel_told | Go back to the cloth seller, in the Market Square, and say how it went.
 done: Mistle's wings were dry for one whole breath. Nobody sold anybody a towel.
 
+== hold_the_other_end
+title: Hold the other end
+from: rope_seller
+area: Lantern Market
+starts: flag:rope_asked
+about: The rope seller is measuring from the stall to the big steps, and needs somebody on the other end. Don't stop, don't run, and keep out of the puddles.
+step walk | flag:rope_measured | Walk the rope from the Market Square up the street, to the stake with the red flag.
+step tell | flag:rope_told | Go back to the rope seller, in the Market Square, and hear the count.
+done: The steps are forty-one Pips from the stall. Pip is a number now.
+
 == pot_that_rings
 title: The pot that rings
 from: pot_seller
