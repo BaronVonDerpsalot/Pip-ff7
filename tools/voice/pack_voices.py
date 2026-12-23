@@ -74,6 +74,8 @@ CAST = [
 
 # Speakers with no voice of their own. Anyone in neither list (Pip) stays silent.
 ALIASES = {name: "villager" for name in ("walker", "neighbour", "shopper", "seller", "sitter", "visitor")}
+# The minigame hosts nobody has named (lines/minigame_hosts.txt) borrow from one of their own kind
+ALIASES |= {"frog": "drummer", "badger": "tamsin", "market badger": "tamsin", "beetle": "fenwick", "donkey": "barnaby", "snail": "hobb"}
 
 # mood: semitones, syllable length, gap between syllables, all relative to the character
 MOODS = {"neutral": (0, 1.0, 1.0), "happy": (2, 0.9, 0.8), "grumpy": (-2, 1.05, 1.2),

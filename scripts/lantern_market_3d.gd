@@ -203,6 +203,8 @@ func _spots_probe() -> void:
 	gs.reload()
 	w.set_script(gs)
 	get_tree().root.add_child(w)
+	for words: String in ["talk", "again"]:
+		(sp["spot"] as Dictionary).erase(words)  # straight in: nobody here to click through the talk
 	_try_start_minigame(sp)
 
 
