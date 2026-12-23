@@ -839,3 +839,72 @@ shot mistle 7 160 16 9 up=0.5 &
 cue end
 uncast swirl_a swirl_b
 bars off 0.8 &
+
+== rec_definition
+# Monarch's Rec (THE-301): the first time Pip wades in. The user, 23 Dec: "mirrors what happened in the prologue, where pip says stuff
+# like 'oooh, look at the definition'? Really ham it up". So it is pr_first_puddle again with a lot more mud: the sky goes dark for him,
+# the band comes in, there are fireworks, and then somebody wants their game back. The middle of the rec is 294.87,-132.67. Draft wording.
+box bottom
+music silent 1
+bars on 0.7 &
+aside 3
+walk Pip 295.27,-123.1
+walk Pip 295.4,-125.4
+shake 5 0.2
+(Squelch.)
+face Pip 295.4,-110
+shot Pip 3.4 14 4 0 up=0.55 fov=40
+wait 0.5
+Pip [surprised]: ...Oh.
+shot footprint 2.4 12 48 0 up=0 fov=36
+shot footprint 1.35 34 56 7 up=0 fov=36 &
+wait 1.0
+(It's a footprint. It has toes. It has a little wall all the way round, where the mud got out of the way for him.)
+shot Pip 2.6 24 2 0 up=0.6 fov=36
+Pip [surprised]: Ooooooh. Look at the DEFINITION.
+Firefly [neutral]: It's mud, Pip.
+shot Pip 1.9 -14 0 0 up=0.65 fov=36
+Pip [happy]: It's MUD, Firefly!
+light bluehour 3 &
+music reed 1
+shot Pip 4.6 -30 6 0 up=0.6 fov=42
+walk Pip 293.9,-126.6
+face Pip 295.4,-110
+Pip [surprised]: Look at the EDGES on it! You could cut a SCONE with that!
+music string 1
+spot 293.8,-126.8 7 0.8 y=1.9 range=9
+walk Pip 293.3,-128.9
+face Pip 295.4,-110
+shot Pip 4.2 28 22 0 up=0.4 fov=42
+Pip [happy]: And there's ANOTHER one! And it's a DIFFERENT one! I was over THERE, and the mud KNOWS!
+music chimes 1
+shot Pip 2.8 -20 3 0 up=0.6 fov=38
+Pip [happy]: Look at the LUMPS! Somebody did every LUMP!
+Firefly [worried]: ...Are you crying?
+shot Pip 2.6 -20 3 0 up=0.6 fov=36
+shot Pip 1.7 8 0 6 up=0.68 fov=34 &
+Pip [sad]: I used to be a pile of BRICKS, Firefly.
+music band 0
+shake 8 0.4
+shot Pip 2.6 10 -14 0 up=1.0 fov=60
+fireworks 8 292.5,-150 up=15 spread=9 &
+shot Pip 3.5 -12 -13 7 up=1.25 fov=60 &
+wait 2.0
+Pip [happy]: LOOK! AT! THE! DEFINITIOOOOOON!
+wait 1.6
+music silent 0
+light back 0
+shot 291.5,-135.3 5.6 8 7 0 up=0.95 fov=42
+wait 1.2
+(Nobody has hit the ball for some time.)
+Otter: Are you playing, or are you proposing?
+shot Pip 2.8 8 3 0 up=0.6 fov=38
+wait 0.8
+Pip [neutral]: ...Finished.
+(He isn't.)
+walk Pip 293.5,-127.6
+face Pip 295.4,-110
+Pip [happy]: ...One more.
+music off 2
+bars off 0.8 &
+camera follow 1.2

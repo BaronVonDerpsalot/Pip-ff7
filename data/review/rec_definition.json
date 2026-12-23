@@ -1,0 +1,30 @@
+{
+	"title": "Pip meets the mud at Monarch's Rec",
+	"look": [
+		"Walk in along the planks. The scene starts by itself: is it hammy enough, or too long?",
+		"Read Pip's lines as you go. Tell me any you'd swap for your own words.",
+		"Watch the footprints: they have toes now, like the ones in the prologue."
+	],
+	"pr": 0,
+	"card": "THE-301",
+	"added": "2026-12-23",
+	"order": 20,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			291,
+			-117
+		],
+		"see": [
+			{
+				"at": "BG.h1",
+				"say": "Walk into the mud.",
+				"h": 3
+			}
+		]
+	}
+}

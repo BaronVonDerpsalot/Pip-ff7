@@ -673,6 +673,13 @@ radius: 8
 cutscene: road_lights
 when: flag:wickwater_done
 
+# Monarch's Rec (THE-301): Pip's first steps in the mud, where the planks run out.
+== trigger rec_definition
+at: 294.87,-124.6
+radius: 4.2
+cutscene: rec_definition
+when: flag:firefly_joined
+
 # --- Tiptoe: the carry (THE-202). Zones are the Organ Courtyard's tail squares: Pond Rim Walk, Under the Snout, Belly Shallows. ---
 == carry pots
 when: flag:tiptoe_given + !flag:tiptoe_done

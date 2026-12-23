@@ -4941,6 +4941,8 @@ func npc_position(id: String) -> Vector3:
 	for n: Dictionary in _active_npcs:
 		if n.get("story", "") == id:
 			return n["pos"]
+	if id == "footprint" and is_instance_valid(_rec):   # the one Pip has just made in Monarch's Rec, for the camera
+		return _rec.footprint()
 	return Vector3.INF
 
 

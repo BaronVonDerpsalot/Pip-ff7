@@ -171,6 +171,11 @@ func _build_mud() -> void:
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## A conversation or a scene has Pip.
+func _pip_is_busy() -> bool:
+	return _host._story != null and _host._story.busy
+
+
 ## Pip's feet: a hole and a splat every half metre, and the old ones closing up.
 func _tread(delta: float) -> void:
 	var pip: Node3D = _host.pip_node()
@@ -178,8 +183,10 @@ func _tread(delta: float) -> void:
 		return
 	var at := Vector2(pip.global_position.x, pip.global_position.z)
 	var changed := not _steps.is_empty()
+	var held := _pip_is_busy()   # he may want to look at one for a while (`rec_definition`)
 	for i in range(_steps.size() - 1, -1, -1):
-		_steps[i].z += delta
+		if not held or _steps[i].z < 2.0:   # by 2 s its ring on the water has gone
+			_steps[i].z += delta
 		if _steps[i].z > STEP_LASTS:
 			_steps.remove_at(i)
 	if is_mud(at):
@@ -189,7 +196,7 @@ func _tread(delta: float) -> void:
 		if gone.length() > STEP_M:
 			_left = not _left
 			var foot := at - _c + gone.normalized().orthogonal() * (0.13 if _left else -0.13)
-			_steps.append(Vector4(foot.x, foot.y, 0.0, 0.17))
+			_steps.append(Vector4(foot.x, foot.y, 0.0, gone.angle()))
 			if _steps.size() > STEPS:
 				_steps.pop_front()
 			_splat(Vector3(foot.x, maxf(mud_height(foot), WATER_Y), foot.y), 7)
@@ -204,6 +211,14 @@ func _tread(delta: float) -> void:
 		for m: ShaderMaterial in [_mud_mat, _puddle_mat]:
 			m.set_shader_parameter("steps", list)
 			m.set_shader_parameter("step_count", count)
+
+
+## The print Pip has just stepped out of, in world metres: "footprint" in a cutscene. Vector3.INF if there is none.
+func footprint() -> Vector3:
+	if _steps.size() < 3:
+		return Vector3.INF
+	var s := _steps[-3]
+	return global_position + Vector3(s.x, mud_height(Vector2(s.x, s.y)), s.y)
 
 
 func _splat(at: Vector3, amount: int) -> void:
@@ -408,8 +423,8 @@ func _process(delta: float) -> void:
 	if cam == null or cam.global_position.distance_to(global_position) > AWAKE_M:
 		return
 	_hold_bats()
-	# one of them is saying hello to Pip, or being sick: the game waits, and starts again from a serve
-	if _players.any(func(n: Dictionary) -> bool: return n.has("reacting") or not is_instance_valid(n["body"])):
+	# one of them is saying hello to Pip, or being sick, or he is making a scene: the game waits, and starts again from a serve
+	if _pip_is_busy() or _players.any(func(n: Dictionary) -> bool: return n.has("reacting") or not is_instance_valid(n["body"])):
 		_ball.visible = false
 		_state = "wait"
 		_t = -0.8
