@@ -89,6 +89,24 @@ sets: pots_met
 then: lm_pots_hello | ch:wk_festival_prep | lm_pots_ring_ask_on res://lines/lantern_market.txt
 on_set: pot_asked | item:ringing_pot
 
+# Hold the other end (THE-224): the ask puts the rope in Pip's paw, RopeWalk (scripts/rope_walk.gd) does the walk and sets
+# rope_measured at the stake, winds him in, and opens this talk again for the count.
+== npc rope_seller
+square: Lantern Market, Market Square (the stall on its own by the Lantern Row road)
+name: Rope seller
+case: flag:rope_told | lm_rope_again res://lines/lantern_market.txt
+case: flag:rope_measured | lm_rope_measure_done res://lines/lantern_market.txt | rope_told
+case: flag:rope_asked | lm_rope_measure_waiting res://lines/lantern_market.txt
+case: ch:wk_murk + !flag:wickwater_done | lm_rope_murk res://lines/lantern_market.txt
+talk: lm_rope_measure_ask res://lines/lantern_market.txt
+sets: rope_asked
+on_set: rope_told | item:one_pip_of_rope | pebbles:10
+
+== npc rope_stake
+square: Lantern Market, the street to Stair Alley, at the foot of the steps
+name: Stake
+talk: lm_rope_stake res://lines/lantern_market.txt
+
 # The fruit stack (THE-125): a joke, not a quest. The spoon counts towards Pip's spoons (THE-135).
 == npc fruit_stack_seller
 square: Lantern Market, Dumpling Quarter (stall 0)

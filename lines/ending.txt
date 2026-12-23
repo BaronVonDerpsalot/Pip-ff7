@@ -38,6 +38,7 @@ frog | band | The band's other drummer | Got here in the end. Two days late, and
 seller | square | The ice cream counter | Has counted Pip's tub a third time. It came out as a tub again. Very relieved. | flag:tub_counted
 stallholder | square | The berry seller | Still can't tell if they're ripe. Has kept a drawing of Pip's face, and holds it up to each berry. | flag:ripe_told
 stallholder | square | The pot seller | Hasn't smashed a pot since. Taps every new one, just in case. Says it's quality control. | flag:pot_told
+stallholder | square | The rope seller | Has measured the whole village. It's all forty-one Pips. Suspects the rope. | flag:rope_told
 mistle | kitchen | Mistle, briefly | Dry for one whole breath. This is the breath. | flag:flannel_told
 nutley, pellicott, twitch, pip_neutral | hall | The committee | Now has four members and five answers. The new one voted for lunch. | flag:treaty_told
 marshal, pip_happy | games | The barrow marshal | Is still applauding. Says somebody has to stop first, and it won't be a goose. | flag:barrow_raced

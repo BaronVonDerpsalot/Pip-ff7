@@ -49,6 +49,7 @@ payoffs go to the Story Room by return file once the user says yes. Whether a ro
 | Fennick: "send word along the treetops" | `wk_fennick_finale`, after Wickwater's finale | The band arrives and keeps time in phase 2 | Lowmere (B50) | plan (`main-quest-chain.md`); wording brainstorm |
 | Every helped folk | each quest | Help comes back at Lowmere: the band, the frog drummer | B50 | SR brainstorm |
 | One frog cousin's crazy cousin in the South with a biplane | Tidesend, Court Gala | Sky pilot | a later game | DECISIONS 2026-12-16 |
+| The causeway everyone argues over, and a village that is all forty-one Pips | Hold the other end (`lm_rope_measure_*`, THE-224) | Pip is the only one who can say how long the real causeway is; he has the official Pip of rope in his bag | Tidesend (B47, the Straight Line Company) | `lantern-market-lines.md`, quest 3; brainstorm |
 | Junk in bins, spoons | `lines/bins.txt` | The relic list and Owl's logs | open (Q18) | canon gag |
 
 ## Plants with no payoff yet (ask before filling)

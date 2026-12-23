@@ -1,0 +1,24 @@
+{
+	"title": "Hold the other end: the rope quest",
+	"look": [
+		"Talk to the rope seller, then walk the end of the rope up the street to the red flag.",
+		"Is it fun to keep off the ground? Try running, stopping and a puddle, and chase it when it goes.",
+		"Is the ride back at the end funny, and too fast or too slow? No sound yet."
+	],
+	"pr": 0,
+	"card": "THE-224",
+	"added": "2026-12-23",
+	"order": 20,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"quest": "hold_the_other_end",
+		"at": [
+			9,
+			-5
+		]
+	}
+}
