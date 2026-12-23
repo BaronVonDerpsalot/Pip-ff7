@@ -35,6 +35,7 @@ func _ready() -> void:
 		wildlife = SmallWildlife.in_wickwater(self)
 		NightLook.attach(self)
 		lanterns = LakeLanterns.attach(self)
+		rope = RopeWalk.attach(self)
 		VillageWater.attach(self)
 		sounds = PlaceSounds.in_wickwater(self)
 		GrassStir.in_wickwater(self)
@@ -52,12 +53,14 @@ var lanterns: LakeLanterns   ## the ones Pip launches on Lantern Lake, and the f
 var steam: TownSteam   ## the Steam Baths' steam and the chimneys' smoke (THE-317)
 var wildlife: SmallWildlife   ## birds, butterflies, dragonflies, fish rings, fireflies (THE-316)
 var sounds: PlaceSounds   ## the fountain, the reeds, the baths, birds and frogs (THE-312)
+var rope: RopeWalk   ## the rope seller's, with Pip on the other end (THE-224)
 var parcel_snail: ParcelSnail   ## crossing town with a parcel (THE-308)
 
 
 func _physics_process(delta: float) -> void:
 	creeping = _hush.near()
-	super(delta)
+	if rope == null or not rope.holds_pip():
+		super(delta)
 
 
 func _run_refused() -> void:
@@ -65,7 +68,15 @@ func _run_refused() -> void:
 
 
 func someone_speaks() -> bool:
-	return super() or _hush.speaking()
+	return super() or _hush.speaking() or (rope != null and rope.speaking())
+
+
+func free_to_chat() -> bool:
+	return super() and (rope == null or not rope.busy())
+
+
+func against_the_clock() -> bool:
+	return super() or (rope != null and rope.busy())
 
 
 func _run_flags(args: PackedStringArray) -> void:
