@@ -1,0 +1,25 @@
+{
+	"title": "The quest giver says who is next",
+	"look": [
+		"Talk to Bulratha, with all three tadpoles in tow: she tells Pip who needs him next, and Firefly doesn't explain it afterwards.",
+		"It carries on from there: Mr Teeterlow, Fennick, Pellicott and Mistle each send him on, and the ice cream stall tells him about the squirrel.",
+		"Firefly still does the last one, when the road lights up. Say if somebody else should.",
+		"The wording is a first draft."
+	],
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 45,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"quest": "lost_tadpoles",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"tadpoles_asked": true,
+			"tadpole_1_found": true,
+			"tadpole_2_found": true,
+			"tadpole_3_found": true,
+			"tadpoles_found": 3
+		}
+	}
+}

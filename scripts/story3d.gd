@@ -110,6 +110,11 @@ static func read_blocks(file := FILE) -> Array[Dictionary]:
 				if not cur.has("cases"):
 					cur["cases"] = []
 				(cur["cases"] as Array).append(val)
+			elif key == "then":
+				# "then: <conversation> | <check> [+ <check>] | <conversation> [file]": it goes on with these lines too
+				if not cur.has("thens"):
+					cur["thens"] = []
+				(cur["thens"] as Array).append(val)
 			elif key == "music":
 				if not cur.has("music_cues"):
 					cur["music_cues"] = []
@@ -217,6 +222,8 @@ func talk(id: String) -> void:
 		_on_voice_line(0, box, def)
 	else:
 		_play_talk_sound(def)
+	if box != null:
+		box.add_lines(more_lines(def, conv))
 	var laid := _lay_out(def, conv, at) if box != null else null
 	if box != null:
 		_follow_music(def, conv, box)
@@ -231,6 +238,22 @@ func talk(id: String) -> void:
 		if first:
 			apply_on_set(def, flag)
 	_end()
+
+
+## `then: <conversation> | <checks> | <conversation> [file]` (any number): what the giver adds once the job is done, usually who
+## needs Pip next. The first whose checks pass as the talk opens is said, in the same box.
+static func more_lines(def: Dictionary, conv: String) -> Array[Dictionary]:
+	for t: String in def.get("thens", []):
+		var parts := t.split("|")
+		if parts.size() < 3 or parts[0].strip_edges() != conv:
+			continue
+		var ok := true
+		for chk in parts[1].split("+", false):
+			ok = ok and QuestLog.passes(chk.strip_edges())
+		if ok:
+			var spec := parts[2].strip_edges()
+			return DialogueBox.load_conversation(spec.get_slice(" ", 0), spec.get_slice(" ", 1) if spec.contains(" ") else DialogueBox.LINES_FILE)
+	return []
 
 
 ## `lays: <conversation> | <thing> <thing> ...`: as that conversation starts, Pip takes what he collected out of his pocket and

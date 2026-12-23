@@ -10,6 +10,8 @@
 #   case: <check> [+ <check>] | <conversation> [file] [| <flag>]   quest versions of the talk, first match wins (quests.md)
 #   lays: <conversation> | <thing> <thing> ...   Pip lays out what he collected as it starts (scripts/laid_out.gd);
 #   music: <conversation> | <words in a line> | <mood>   the band's music from that line on, any number;
+#   then: <conversation> | <check> [+ <check>] | <conversation> [file]   the talk goes on with these lines if the checks pass
+#                    (who needs Pip next: the giver says it, not Firefly), any number, first match wins
 #   on_set: <flag> | <effect> | <effect>   the first time that flag is set by a talk: count:<counter> adds 1 to an int flag,
 #                    item:<id>[:n] gives an item, take:<id>[:n] takes one back, pebbles:<n> gives pebbles (the pickup and reward mechanic, quests.md)
 # The npc flags `met` and `talked` (QuestLog's met: and talked: checks) are set by every talk.
@@ -78,6 +80,7 @@ case: flag:flannel_given | lm_mistle_dry_again res://lines/lantern_market.txt
 talk: wk_mistle_hello res://lines/wickwater.txt
 again: wk_mistle_again res://lines/wickwater.txt
 sets: mistle_met
+then: wk_mistle_thanks | ch:wk_visitors | wk_mistle_next res://lines/wickwater.txt
 on_set: flannel_given | take:small_flannel
 
 == npc festival_programme
@@ -161,6 +164,8 @@ case: flag:band_asked + flag:band_parts:3 | wk_fennick_tune res://lines/wickwate
 case: flag:band_asked | wk_fennick_waiting res://lines/wickwater.txt
 talk: wk_fennick_hello res://lines/wickwater.txt
 sets: band_asked
+then: wk_fennick_tune | !flag:tiptoe_paid | wk_fennick_next_pots res://lines/wickwater.txt
+then: wk_fennick_tune | flag:tiptoe_paid | wk_fennick_next_festival res://lines/wickwater.txt
 on_set: band_tuned | pebbles:40
 lays: wk_fennick_tune | reed string skin
 music: wk_fennick_tune | turns the pipes' reed | string
@@ -201,6 +206,8 @@ case: flag:treaty_asked + !flag:treaty_pellicott | wk_pellicott_treaty res://lin
 case: ch:wk_festival_prep + !flag:tiptoe_given | wk_pellicott_tiptoe res://lines/wickwater.txt | tiptoe_given
 case: flag:treaty_pellicott | wk_pellicott_after res://lines/wickwater.txt
 talk: wk_pellicott_hello res://lines/wickwater.txt
+then: wk_pellicott_tiptoe_reward | !flag:band_tuned | wk_pellicott_next_band res://lines/wickwater.txt
+then: wk_pellicott_tiptoe_reward | flag:band_tuned | wk_pellicott_next_festival res://lines/wickwater.txt
 on_set: tiptoe_paid | item:counted_scoop | pebbles:25
 
 == npc treaty_stone
@@ -221,6 +228,7 @@ case: flag:bunting_asked + flag:bunting_found:6 | wk_teeterlow_reward res://line
 case: flag:bunting_asked | wk_teeterlow_waiting res://lines/wickwater.txt
 talk: wk_teeterlow_hello res://lines/wickwater.txt
 sets: bunting_asked
+then: wk_teeterlow_reward | !ch:wk_festival_prep | wk_teeterlow_next res://lines/wickwater.txt
 on_set: bunting_returned | item:teeterlows_spoon | pebbles:30
 lays: wk_teeterlow_reward | bunting bunting bunting bunting bunting bunting
 
@@ -234,6 +242,7 @@ case: flag:tadpoles_asked | wk_bulratha_waiting res://lines/wickwater.txt
 talk: wk_bulratha_hello res://lines/wickwater.txt
 again: wk_bulratha_again res://lines/wickwater.txt
 sets: tadpoles_asked
+then: wk_bulratha_reward | !ch:wk_festival_prep | wk_bulratha_next res://lines/wickwater.txt
 on_set: tadpoles_returned | item:honorary_frog_badge | pebbles:50
 
 == npc toad_who_wont

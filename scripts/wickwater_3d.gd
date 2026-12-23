@@ -1916,7 +1916,8 @@ func _people_probe() -> void:
 
 
 ## Probe (`-- --chain`, faster with `--fixed-fps 60` before the `--`): the main quest chain as a player meets it, from the
-## welcome to the open road, on one run with nothing jumped. Every chapter's link talk plays by itself, once and in order;
+## welcome to the open road, on one run with nothing jumped. A chapter's link talk plays by itself, once and in order,
+## and where there is none the giver has said who is next;
 ## each quest waits for the one before; the far road is shut until the finale. docs/plans/main-quest-chain.md.
 func _chain_probe() -> void:
 	print("PROBE The main quest chain, Wickwater")
@@ -1947,7 +1948,7 @@ func _chain_probe() -> void:
 	await _chain_talk("tadpole_1", where, "wk_tadpole_found")
 	await _chain_talk("tadpole_2", where, "wk_tadpole_found_2")
 	await _chain_talk("tadpole_3", where, "wk_tadpole_found_3")
-	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_reward")
+	await _chain_talk("her_moistness_bulratha", where, "wk_bulratha_reward", "wk_bulratha_next")
 	await _expect_link("wk_festival_prep", "tune_the_band")
 	await _chain_talk("fennick_glissade", where, "wk_fennick_hello")
 	for id: String in ["band_reed", "band_string", "band_skin"]:
@@ -1957,13 +1958,12 @@ func _chain_probe() -> void:
 	await _tiptoe_sneak()
 	_pip.position = Vector3(92, _ground_y(92, 321), 321)
 	carry_tick(0.1, false, false, false)
-	await _chain_talk("hazel_pellicott", where, "wk_pellicott_tiptoe_reward")
+	await _chain_talk("hazel_pellicott", where, "wk_pellicott_tiptoe_reward", "wk_pellicott_next_band")
 	await _play_trigger(TIPTOE_AT)
 	_check(_sync_and_light() == "day", "the night of the pots is over (%s)" % _light_name)
 	_check(await _far_road_talk() == "shut", "the far road is still shut before the festival")
-	# the tuning is last, at the Bandstand: Pip already stands where the festival starts, so the link must come first
-	await _chain_talk("fennick_glissade", where, "wk_fennick_tune")
-	_check(not GameState.get_flag("cutscene:festival_lights"), "the festival waits for its link talk")
+	# the tuning is last, at the Bandstand: Pip already stands where the festival starts
+	await _chain_talk("fennick_glissade", where, "wk_fennick_tune", "wk_fennick_next_festival")
 	await _expect_link("wk_festival", "")
 	await _play_trigger(Vector2(262, -10))
 	_check(GameState.get_flag("festival_over") == true, "the festival lights play")
@@ -1974,7 +1974,7 @@ func _chain_probe() -> void:
 	for id: String in VISITOR_IDS:
 		await _go_to_npc(id, where[id])
 		await _fart_through()
-	await _chain_talk("mistle", where, "wk_mistle_thanks")
+	await _chain_talk("mistle", where, "wk_mistle_thanks", "wk_mistle_next")
 	await _expect_link("wk_murk", "murk_push")
 	await _go_to_npc("toad_stomper", where["toad_stomper"])
 	await _play_trigger(Vector2(0, 190))
@@ -1997,16 +1997,23 @@ func _chain_probe() -> void:
 
 
 ## Talks to `id` for real and checks which conversation it was.
-func _chain_talk(id: String, where: Dictionary, conv: String) -> void:
+## `next`: the lines the giver must go on with, saying who is next.
+func _chain_talk(id: String, where: Dictionary, conv: String, next := "") -> void:
 	var ok: bool = await _go_to_npc(id, where[id])
 	var plays := String(Story3D.pick_talk(_story.npc_def(id))[0]).get_slice(" ", 0)
 	var at := _pip.position
+	if next != "":
+		var said := Story3D.more_lines(_story.npc_def(id), conv)
+		_check(not said.is_empty() and said == DialogueBox.load_conversation(next, "res://lines/wickwater.txt"), "%s sends Pip on (%s)" % [id, next])
 	_check(ok and await _talk_through(id) and plays == conv, "%s: %s (played %s, Pip at %.0f,%.0f)" % [id, conv, plays, at.x, at.z])
 
 
-## The chapter is current, its link talk opens without a press, and the "what now" nudge points at `quest`.
+## The chapter is current, its link talk (if it has one) opens without a press, and the "what now" nudge points at `quest`.
 func _expect_link(chapter: String, quest: String) -> void:
 	_check(String(StorySpine.current().get("id", "")) == chapter, "chapter %s is current (%s)" % [chapter, StorySpine.current().get("id", "")])
+	if String(StorySpine.current().get("link", "")) == "":
+		_check(String(QuestNudge.now()["quest"]) == quest, "%s: what now says '%s'" % [chapter, QuestNudge.log_line()])
+		return
 	var t := 0.0
 	while GameState.get_flag("linked:" + chapter) != true and t < 5.0:
 		await get_tree().create_timer(0.1).timeout

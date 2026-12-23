@@ -955,6 +955,229 @@ Firefly: Good news travels. Especially if you hum it.
 Pip: Tell Badger I was brave.
 Firefly: I'll tell him you were small, and did it anyway.
 
+# --- The quest under way ---------------------------------------------------------------------------------------------
+# What has just happened in a quest, or how far along it is. `first`, so it is the next thing they say, and each closes as
+# soon as the quest moves on, so nothing is said late. Only what the two of them have seen or been told.
+
+== just_letter
+first
+when: flag:runner_caught + !flag:tadpoles_asked + !flag:bunting_asked
+Pip: She said friends. Plural.
+Firefly: Two streets, two people in trouble. You choose.
+Pip: The SHOUTY one! Or the TALL one! ...I can't choose.
+
+== just_tadpoles
+first
+when: flag:tadpoles_asked + !flag:tadpoles_found
+Pip: Three heirs to NOTHING, Firefly!
+Firefly: It's a lot of responsibility, nothing. Somebody has to keep it empty.
+
+== just_tadpole_one
+first
+when: flag:tadpoles_found:1 + !flag:tadpoles_found:2
+Pip: It's FOLLOWING me!
+Firefly: That's what you told it to do.
+Pip: Nobody's EVER done what I told them!
+
+== just_tadpole_two
+first
+when: flag:tadpoles_found:2 + !flag:tadpoles_found:3
+Pip: Two! And they're singing different bits!
+Firefly: Don't conduct. You'll walk into a hedge.
+Pip: Worth it.
+
+== just_tadpole_three
+first
+when: flag:tadpoles_found:3 + !flag:tadpoles_returned
+Pip: We're a PARADE!
+Firefly: You're a small person being followed home by royalty.
+Pip: That's the best kind!
+
+== just_badge
+first
+when: flag:tadpoles_returned + !flag:band_asked + !flag:tiptoe_given + !ch:wk_festival
+Pip: I'm a FROG now, Firefly.
+Firefly: Honorary.
+Pip: Ribbit. ...Did I do it right?
+Firefly: You said the word "ribbit".
+
+== just_bunting
+first
+when: flag:bunting_asked + !flag:bunting_found
+Pip: If I was the wind, where would I put it?
+Firefly: Everywhere. And then I'd be somewhere else.
+Pip: The wind's really good at this.
+
+== just_bunting_one
+first
+when: flag:bunting_found:1 + !flag:bunting_found:2
+Pip: One bunt!
+Firefly: It isn't... Yes. One bunt. Five to go.
+
+== just_bunting_three
+first
+when: flag:bunting_found:3 + !flag:bunting_found:4
+Pip: That's half the bunts. I'm wearing them.
+Firefly: You look like a very small shop opening.
+
+== just_bunting_tree
+first
+when: flag:bunting_5_found + !flag:bunting_returned
+Pip: What could you see from up the tree?
+Firefly: Everything. Roofs. The road. The top of Mr Teeterlow.
+Pip: What's he LIKE on top?
+Firefly: Mostly acorns.
+
+== just_bunting_all
+first
+when: flag:bunting_found:6 + !flag:bunting_returned
+Pip: That's ALL the bunts!
+Firefly: Mr Teeterlow will be thrilled. He'll tell the floor all about it.
+
+== just_spoon
+first
+when: flag:bunting_returned + !flag:band_asked + !flag:tiptoe_given + !ch:wk_festival
+Pip: Is it really the same spoon every time?
+Firefly: Somebody up that tree is missing a spoon, Pip. Or throwing one.
+
+== just_band
+first
+when: flag:band_asked + !flag:band_parts
+Pip: A skin, a reed and a string. That's ALL music is?
+Firefly: And somebody to hold them.
+Pip: I've been music this whole TIME!
+
+== just_band_reed
+first
+when: flag:band_reed_found + !flag:band_tuned
+Firefly: Please don't blow that.
+Pip: I only want to see if it's in there.
+Firefly: If what's in there?
+Pip: The TUNE.
+
+== just_band_string
+first
+when: flag:band_string_found + !flag:band_tuned
+Pip: This string used to hold up lanterns!
+Firefly: It's gone into show business. We're all very pleased for it.
+
+== just_band_skin
+first
+when: flag:band_skin_found + !flag:band_tuned
+Pip: Whose skin WAS it?
+Firefly: The second drummer's.
+Pip: ...He'll be COLD.
+Firefly: It's his drum's, Pip.
+
+== just_band_all
+first
+when: flag:band_parts:3 + !flag:band_tuned
+Pip: I've got a whole band in my pocket!
+Firefly: Try not to sit on the woodwind.
+
+== just_tuned_pots_left
+first
+when: flag:band_tuned + !flag:tiptoe_given
+Pip: Fennick says soup's an instrument.
+Firefly: He said interval.
+Pip: What's an interval?
+Firefly: ...Soup.
+
+== just_organ_told
+first
+when: flag:organ_told + !flag:tiptoe_given
+Pip: I only said hello.
+Firefly: You said it to the whole valley.
+Pip: It smiled, though. In its sleep.
+Firefly: That's what's bothering me.
+
+== just_pots
+first
+when: flag:tiptoe_given + !flag:organ_sneaked
+Pip: (whispering) Why are we whispering already?
+Firefly: (whispering) Practice.
+Pip: (whispering) I'm getting REALLY good.
+
+== just_sneaked
+first
+when: flag:organ_sneaked + !flag:tiptoe_done
+Pip: (whispering) It breathed on me.
+Firefly: (whispering) How was it?
+Pip: (whispering) Warm. A bit of low C.
+
+== just_crate_home
+first
+when: flag:tiptoe_done + !flag:tiptoe_paid
+Pip: The crate's EMPTY! I can shout again!
+Firefly: Let's get back round the corner first.
+Pip: (whispering) hoiiiii.
+
+== just_paid_band_left
+first
+when: flag:tiptoe_paid + !flag:band_tuned
+Pip: She counted my scoop. Out loud. "One."
+Firefly: From her, that's a speech.
+
+== just_festival_next
+first
+when: ch:wk_festival + !flag:festival_over
+Pip: It's FESTIVAL! It's festival, it's festival, it's...
+Firefly: Breathe.
+Pip: ...it's FESTIVAL!
+
+== just_visitors
+first
+when: flag:visitors_asked + !woken:second_drummer + !flag:visitors_woken
+Pip: She wants me to do it on PURPOSE!
+Firefly: Somebody was always going to.
+Pip: This is the best job I've ever had!
+
+== just_drummer
+first
+when: woken:second_drummer + flag:visitors_asked + !flag:visitors_woken
+Pip: He's the one whose skin it was!
+Firefly: I noticed you didn't mention it.
+Pip: He was busy waking up.
+
+== just_visitors_all
+first
+when: flag:visitors_asked + wake_all:Visitors + woken:second_drummer + !flag:visitors_woken
+Pip: That's everybody! I've got none left!
+Firefly: Everybody's awake, and you're empty. That's what I call a budget.
+
+== just_treaty
+when: flag:treaty_asked + !flag:treaty_seen
+Pip: Everybody says THEY won.
+Firefly: That's usually how you can tell it was a draw.
+
+== just_treaty_told
+when: flag:treaty_told + !ch:wk_murk
+Pip: I'm on the COMMITTEE!
+Firefly: What do you do on it?
+Pip: Biscuits, I think.
+
+== just_ripe
+when: flag:ripe_told + !ch:wk_murk
+Pip: My ears are still a bit IN.
+Firefly: Swallow. No, the other way.
+
+== just_flannel_carry
+when: flag:flannel_asked + !flag:flannel_given
+Pip: I'm carrying a secret flannel.
+Firefly: You've told four people.
+Pip: SECRETLY.
+
+== just_flannel
+when: flag:flannel_given + !ch:wk_murk
+Pip: Mistle was dry for a whole breath!
+Firefly: I've never seen anybody so frightened of being comfortable.
+
+== just_barrow
+when: flag:barrow_race_on + !flag:barrow_raced
+Pip: Who are we racing?
+Firefly: A goose with a clock.
+Pip: Which one's faster?
+
 # --- The story ------------------------------------------------------------------------------------------------------
 
 == arrive_town
