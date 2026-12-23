@@ -32,3 +32,4 @@ A short side-view platformer, one of the Wickwater minigames: the beetle in the 
 - (2026-12-18) `reload_current_scene()` takes the old scene out of the tree at once, but the rest of `_physics_process` still runs with a null `get_viewport()`. The platformer no longer reloads itself; a minigame that does must return straight after.
 - (2026-12-22) The press that starts a level or closes a card is still "just pressed" in the next physics tick, so Pip jumped. `_talk_fresh` waits for `talk` to be let go first.
 - (2026-12-22) Kenney's flag flies along Z, so at rotation 0 a side-on camera sees only the pole (`FLAG_OUT`).
+- **Who the walkers are**: `WALKERS` in `platformer.gd`: a murk blob, a goose and a snail from the creature kit, moved in code (`_move_walker`) round the same 0.8-cell box, so levels never need checking again after a swap. Only use creatures the Windows build keeps: it leaves out the grunts, the clog and the warrior mushroom.

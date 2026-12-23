@@ -1,12 +1,14 @@
 {
 	"title": "Minigame: Pip's platformer",
 	"look": [
-		"New 3D backgrounds: do they help or distract? Do jumps and checkpoints feel right?",
-		"Every level hides an ice cream. Play a level or two before you judge it."
+		"The walkers are now murk blobs, geese and snails from the game's own Meshy creatures. Do they read clearly as things to jump on?",
+		"Play level 1 past the first gap: one of each turns up.",
+		"Would you like creatures made just for this game? That needs a Meshy top-up."
 	],
-	"pr": 445,
+	"pr": 523,
 	"card": "THE-261",
 	"added": "2026-12-22",
+	"rev": 2,
 	"order": 230,
 	"jump": {
 		"game": "pip_platformer",
