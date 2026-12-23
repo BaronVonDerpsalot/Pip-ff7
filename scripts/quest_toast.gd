@@ -103,7 +103,7 @@ var _text := ""
 
 
 func _ready() -> void:
-	layer = 80  # under menus (90) and the fade (100), over the screen and dialogue (50)
+	layer = 79  # under the pause menu (80), menus (90) and the fade (100), over the screen and dialogue (50)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var card := PanelContainer.new()
 	var style := StyleBoxFlat.new()
