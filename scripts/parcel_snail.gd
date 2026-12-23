@@ -75,13 +75,17 @@ static func place_now() -> int:
 static func conversation() -> String:
 	var at := place_now()
 	if GameState.get_flag("parcel_delivered"):
-		return "parcel_after"
+		var late := GagMeets.take("snail")
+		return late if late != "" else "parcel_after"
 	if at == LAST:
 		GameState.set_flag("parcel_delivered", true)
 		Inventory.ensure_started()
 		GameState.add_item("late_letter")
 		return "parcel_delivery"
 	if int(GameState.get_flag("parcel_seen", -1)) == at:
+		var meet := GagMeets.take("snail") if at != MURK else ""
+		if meet != "":
+			return meet
 		var n := int(GameState.get_flag("parcel_agains", 0))
 		GameState.set_flag("parcel_agains", n + 1)
 		return "parcel_again_%d" % (n % AGAINS + 1)
@@ -168,7 +172,8 @@ func talk(box_top: bool) -> void:
 	var way: Vector3 = _snail.global_basis.z
 	var view := BinDweller.clear_view(_host, mid, way)
 	_host.set("cam_scene", {"at": mid + Vector3(0.0, 0.6, 0.0), "yaw": view.x, "pitch": deg_to_rad(14.0), "dist": view.y + 0.9})
-	var box := DialogueBox.open(get_tree(), conversation(), box_top, FILE)
+	var conv := conversation()
+	var box := DialogueBox.open(get_tree(), conv, box_top, GagMeets.file_of(conv, FILE))
 	if box != null:
 		box.line_shown.connect(func(i: int) -> void:
 			if _parcel.visible and box.text_at(i).contains("There's a letter"):
