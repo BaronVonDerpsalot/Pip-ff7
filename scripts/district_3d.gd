@@ -2349,6 +2349,7 @@ func _pond(c: Vector2, r: float) -> void:
 	var w := _cyl(r * 2.0 + 14.0, 0.05, _mat(6, Color("5aa4b4"), Color("8fd0d8")), Vector3(c.x, -0.55, c.y), null, false, 28)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.set_meta("noshift", true)
+	VillageWater.dress(w)
 	_blockers.append({"c": c, "r": r * 0.9})
 
 
@@ -3076,6 +3077,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			var rr := float(it.get("r", 3.0))
 			var w := _cyl(rr * 2.0, 0.08, _mat(6, Color("5ea8cf"), Color("a7dbf0")), pos + Vector3(0, 0.02, 0), null, false, 32)
 			w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			VillageWater.dress(w, rr)
 			var lip := _shape(DistrictGate.kerb(rr, KERB_WIDE, KERB_HIGH), _mat(0, Color("a8a294")), pos, 0.0, null, true, 0.03)
 			lip.name = "PondLip"
 			_blockers.append({"c": p, "r": rr + KERB_WIDE})
