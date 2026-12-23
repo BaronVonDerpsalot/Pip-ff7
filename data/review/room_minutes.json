@@ -1,0 +1,33 @@
+{
+	"title": "The Minutes Room",
+	"look": [
+		"Walk about, run, bump into things, spin, stand still, sit, fart: the owl writes it all on the wall.",
+		"Is it funny for a minute or two? Can you read it from there?",
+		"After ten minutes are taken, talk to her for the motion."
+	],
+	"pr": 0,
+	"card": "THE-313",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			46.39,
+			-263.53
+		],
+		"see": [
+			{
+				"at": [
+					49.33,
+					-264.12
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

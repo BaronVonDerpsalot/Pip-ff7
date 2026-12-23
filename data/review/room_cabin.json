@@ -1,0 +1,33 @@
+{
+	"title": "The beached cabin: do not rock it",
+	"look": [
+		"Walk from end to end and watch the floor.",
+		"Then run from side to side, in time with it, until something happens.",
+		"Did you work out what to do without being told? Did it take too long?"
+	],
+	"pr": 0,
+	"card": "THE-313",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-68.34,
+			7.87
+		],
+		"see": [
+			{
+				"at": [
+					-66,
+					6
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}

@@ -17,7 +17,7 @@ func test_every_room_has_a_door_in_the_town() -> void:
 	for door: String in RoomHost.ROOMS:
 		check(layout.contains("\"" + door + "\""), "no door in Wickwater says '%s'" % door)
 		check(load(RoomHost.ROOMS[door]) is GDScript, "%s has no script" % door)
-	check(not RoomHost.opens("Minutes Room door"), "a door with no room behind it opens")
+	check(not RoomHost.opens("A door nobody built"), "a door with no room behind it opens")
 
 
 func test_every_conversation_is_written() -> void:

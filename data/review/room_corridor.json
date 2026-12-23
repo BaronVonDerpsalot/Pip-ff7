@@ -1,0 +1,33 @@
+{
+	"title": "The Guest Corridor: knock on everything",
+	"look": [
+		"Knock on all six doors, more than once.",
+		"Leave door 6 open and fart.",
+		"Which door is the best one, and which falls flat?"
+	],
+	"pr": 0,
+	"card": "THE-313",
+	"added": "2026-12-23",
+	"order": 6,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-36.16,
+			394.12
+		],
+		"see": [
+			{
+				"at": [
+					-38.98,
+					393.09
+				],
+				"say": "Go in by the violet door.",
+				"near": 3
+			}
+		]
+	}
+}
