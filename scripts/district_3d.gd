@@ -3127,9 +3127,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			kc.position = pos
 			kc.rotation_degrees.y = yaw
 			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
-			add_child(kc)
-			_spot_body = kc
 			kc.instrument = String(it.get("plays", "none"))
+			add_child(kc)   # everything set before this: a change after it builds the whole body a second time
+			_spot_body = kc
 			var blks: Array[Dictionary] = []
 			if float(it.get("block", 0.6)) > 0.0:
 				blks.append({"c": p, "r": float(it.get("block", 0.6))})

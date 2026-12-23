@@ -171,6 +171,8 @@ func _occupied() -> bool:
 	var s := _scene()
 	if ScreenChanger.busy or Cutscene.running:
 		return true
+	if s.get("_greeting") == true:   # Pip says hello first, then the talk opens
+		return true
 	var story: Variant = s.get("_story")
 	return story is Story3D and (story as Story3D).busy
 
@@ -382,6 +384,9 @@ func _reload_check() -> void:
 	var diff: Array[String] = []
 	for k: String in flags:
 		if GameState.flags.get(k) != flags[k]:
+			if k.begins_with(RoadChat.HEARD):  # a chat on the road, heard since the save: it may just come up again
+				_say("NOTE  %s: heard after the last save" % k)
+				continue
 			diff.append(k)
 	# Which side is wrong: "save" is what the file held, so a save older than the run shows there, and a bad load doesn't.
 	# Villagers met since loading aren't a fault: a minigame's host stands on a Prologue screen only once its scenes are over.
