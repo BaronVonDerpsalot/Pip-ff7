@@ -1,0 +1,13 @@
+# Making spoken lines on a rented card
+
+Scripts used from the cloud for THE-326. Model: Fish Audio Drama 3 (needs a 48 GB card, such as an L40S).
+
+1. `pod.py "<gpu id>"` creates the pod, which deletes itself after 4 hours. Delete it by hand sooner.
+2. `j.py put|get|run|log` talks to it. `run setup2.sh`, then `server.sh`: about 7 minutes, all downloads.
+3. `refs.sh` measures and transcribes the reference voices (result kept here: `refs.json`).
+4. `aud.py` writes the audition jobs (character, reference voice, directed line, seed). `aud.sh` records them with
+   `gen.py` and checks each clip against its script with `chk.py`.
+
+`../lines.py` writes every spoken line in the game, with the file name the game looks for (`scripts/spoken.gd`).
+Voices: only `vctk` and `alba-mackenna` (CC BY 4.0, credit them), `voice-donations` and `voice-zero` (CC0). Never
+`expresso` or `ears`, which are non-commercial. Credits must say "Built with Fish Audio".
