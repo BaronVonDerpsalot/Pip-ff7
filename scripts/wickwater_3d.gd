@@ -330,6 +330,9 @@ func _routines_all_probe() -> void:
 					off_ground += 1
 					if off_ground < 6:
 						print("  not free: ", s["def"]["id"], " at ", s["pos"], " ", s["phase"])
+						for b: Dictionary in _active_blockers:
+							if not b.has("mover") and (b["c"] as Vector2).distance_to(s["pos"]) < float(b.get("r", 0.0)) + 0.1:
+								print("    in: ", b)
 	_check(_routines.stats["stuck"] == 0, "nobody stuck in 600 s (%d watchdog hits: %s)" % [_routines.stats["stuck"], "; ".join(_routines.errors.slice(0, 3))])
 	_check(off_ground == 0, "nobody ever stood inside a building or prop (%d samples)" % off_ground)
 	var loops := 0

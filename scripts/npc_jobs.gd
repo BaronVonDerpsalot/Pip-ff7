@@ -20,6 +20,7 @@ const KEEN := {
 	"bench": [0.7, 1.4, 1.8, 1.8], "haul": [2.0, 1.6, 1.0, 0.6],
 }
 const SEAT_TOP := 0.5     ## how high a bench is to sit on
+const FENCE_POST := 1.62   ## metres from the middle of a fence to its end posts
 const LEFT_MAX := 6       ## crates left standing about
 const SEATS: Array[float] = [-0.46, 0.46]   ## along the bench, from its middle
 const SIT_CLIPS: Array[String] = ["sit", "sit", "sit_doze", "sit_talk"]
@@ -104,13 +105,15 @@ static func _spot_at(r: NpcRoutines, s: Dictionary, kind: String, th: Dictionary
 			if r.free_at(q) and r._clear_line(s["pos"], q):
 				return {"at": q, "look": q + along * (3.0 if i % 2 == 0 else -3.0) + out}
 		return {}
-	if kind == "mend":   # at one of its end posts
-		var rail := Vector2.from_angle(-deg_to_rad(float(th["front"])))
+	if kind == "mend":   # square on to one of its end posts, so far off that the mallet in their right hand lands on it
+		var rail := Vector2.from_angle(PI / 2.0 - deg_to_rad(float(th["front"])))   # the model runs along its z
+		var arm: float = _size(s)[1]
 		for k in 4:
-			var way2 := rail * (1.0 if k % 2 == 0 else -1.0)
-			var p3 := c + way2.rotated(0.36 if k < 2 else -0.36) * (float(th["r"]) + 0.2)
+			var post := c + rail * (FENCE_POST if k % 2 == 0 else -FENCE_POST)
+			var f := rail.orthogonal() * (1.0 if k < 2 else -1.0)
+			var p3 := post - f * (0.5 + arm * 0.55) + Vector2(f.y, -f.x) * (0.12 + 0.5 * arm)
 			if r.free_at(p3) and r._clear_line(s["pos"], p3):
-				return {"at": p3, "look": c + way2 * 1.6}
+				return {"at": p3, "look": p3 + f * 3.0}
 		return {}
 	var gap := 0.12 if kind == "polish" else GAP
 	var near: float = (s["pos"] - c).angle()
@@ -161,6 +164,9 @@ static func step(r: NpcRoutines, s: Dictionary, dt: float) -> bool:
 				return true
 		"do":
 			j["for"] -= dt
+			if s["pos"].distance_to(s["goal"]) > 1.5:
+				return true   # the clock's dance took them off somewhere: let it be
+			s["pos"] = (s["pos"] as Vector2).move_toward(s["goal"], dt * 0.5) if r.free_at(s["goal"]) else s["pos"]   # the last few inches
 			r._idle(s, true, String(j["clip"]) if s.has("seat") and float(j["for"]) > 0.6 else "")
 			if not s.has("seat"):
 				r._face(s, j["look"], dt)
@@ -473,7 +479,7 @@ static func _work(r: NpcRoutines, s: Dictionary) -> void:
 		"mend":
 			var beat := fposmod(t * 1.5, 1.0)
 			var hit := (1.0 - pow(1.0 - minf(beat / 0.6, 1.0), 2.0)) * (1.0 - smoothstep(0.7, 0.85, beat)) * (1.0 - rest)   # up slowly, down smartly
-			right.position = Vector3(-0.08, sh - arm * 0.65 + hit * arm * 0.5, arm * 0.75 - hit * 0.1)
+			right.position = Vector3(-0.12 - 0.5 * arm - 0.1 * hit, sh - arm * 0.65 + hit * arm * 0.5, arm * 0.55 - hit * 0.05)
 			main.position = right.position
 			main.rotation = Vector3(1.45 - 1.1 * hit, 0.0, 0.0)
 			left.position = Vector3(0.14, sh - arm * 0.75, arm * 0.8)
