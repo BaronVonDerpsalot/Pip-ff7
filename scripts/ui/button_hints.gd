@@ -10,9 +10,13 @@ const BACK := "back"
 const SIDES := "sides"
 ## The spare button (the `what_now` action, Y on both), for a menu that has a second thing to do.
 const EXTRA := "extra"
-const KEYS := {PICK: "Enter", BACK: "Esc", EXTRA: "Y"}
-const PADS := {PICK: "A", BACK: "B", EXTRA: "Y"}
-const PAD_COLOURS := {PICK: Color(0.36, 0.78, 0.36), BACK: Color(0.9, 0.32, 0.28), EXTRA: Color(0.93, 0.7, 0.16)}
+## A fourth one (X, or Shift).
+const OTHER := "other"
+## The camera: the pad's right stick, or dragging with the mouse.
+const LOOK := "look"
+const KEYS := {PICK: "Enter", BACK: "Esc", EXTRA: "Y", OTHER: "Shift", LOOK: "Drag mouse"}
+const PADS := {PICK: "A", BACK: "B", EXTRA: "Y", OTHER: "X"}
+const PAD_COLOURS := {PICK: Color(0.36, 0.78, 0.36), BACK: Color(0.9, 0.32, 0.28), EXTRA: Color(0.93, 0.7, 0.16), OTHER: Color(0.27, 0.52, 0.9)}
 const FONT_SIZE := 34
 
 ## Whether the pad was the last thing touched. GameMenu, an autoload, passes every event to `note`.
@@ -47,6 +51,15 @@ class Cap extends Control:
 			draw_circle(middle, 22.0, PAD_COLOURS[what], true, -1.0, true)
 			_word(PADS[what], Color.WHITE)
 			return
+		if pad and what == LOOK:  # a stick, with the ways it goes
+			draw_circle(middle, 25.0, ink, true, -1.0, true)
+			draw_circle(middle, 15.0, Color(0.95, 0.95, 0.98), true, -1.0, true)
+			_word("R", ink, 22)
+			for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				var tip := middle + way * 23.0
+				var side := way.orthogonal() * 4.5
+				draw_colored_polygon(PackedVector2Array([tip, tip - way * 5.5 + side, tip - way * 5.5 - side]), Color(0.95, 0.95, 0.98))
+			return
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(0.95, 0.95, 0.98)
 		box.border_color = ink
@@ -61,10 +74,10 @@ class Cap extends Control:
 		else:
 			_word(KEYS[what], ink)
 
-	func _word(text: String, colour: Color) -> void:
+	func _word(text: String, colour: Color, tall := 28) -> void:
 		var font := UIStyle.menu_font()
-		var up := font.get_ascent(28) - font.get_descent(28)
-		draw_string(font, Vector2(0, size.y * 0.5 + up * 0.5 - 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, colour)
+		var up := font.get_ascent(tall) - font.get_descent(tall)
+		draw_string(font, Vector2(0, size.y * 0.5 + up * 0.5 - 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, tall, colour)
 
 
 static func note(event: InputEvent) -> void:
