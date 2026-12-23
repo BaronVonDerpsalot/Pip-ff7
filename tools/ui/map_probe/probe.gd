@@ -73,7 +73,7 @@ func _run() -> void:
 	var panel := WorldMapPanel.current
 	_check(panel != null and panel.view.material == null, "Map opens the full map, square as before")
 	await _shot("full_map")
-	var card := panel.view.get_parent().get_parent().get_parent() as Control
+	var card := panel.view.get_parent() as Control
 	_check(Rect2(0, 0, 1920, 1080).encloses(card.get_global_rect()), "the full map fits the screen: %s" % card.get_global_rect())
 	await _tap(KEY_ESCAPE)
 	await _frames(12)

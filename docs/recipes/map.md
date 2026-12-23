@@ -2,9 +2,9 @@
 
 What the player gets in the 3D districts (Wickwater and any region built by `district_3d.gd`):
 - **Minimap**, a scrap of torn paper top right (`minimap_paper.gdshader`: one ragged outline for the sheet, the ink and the
-  wear; inked trees, lakes, a compass): follows Pip, north up, with the district's name on a slip across its foot. `,` (comma) cycles near, far, off.
+  wear; inked trees, lakes, a compass) nailed to a barrel lid: follows Pip, north up, with the district's name on a board hung under it. `,` (comma) cycles near, far, off.
 - **Full map**: the pause menu's Map row, `O`, or Start on the pad. Pauses the game; Start again goes on to the pause menu. Up and down pick a district, left and right zoom between the
-  whole region and that district, Back closes. The right-hand page gives each district's blurb, where its gates lead,
+  whole region and that district, Back closes. Each district is an arm on a signpost. The page under it gives each district's blurb, where its gates lead,
   the quests pointing into it, and its doors and games.
 - **Fog**: a district draws in colour and shows its name once Pip has stood in it; the rest is faint ink. Saved in the
   run's flags as `map_seen_<short>` (`GameState.flags`). A banner says "Map: <district>" when one opens.
@@ -26,6 +26,9 @@ What the player gets in the 3D districts (Wickwater and any region built by `dis
   (`quests.md`, "Making a quest easy to spot"), which also puts the same signs in the world.
 - Drawing: `scripts/world_map_view.gd`. HUD and keys: `scripts/world_map_hud.gd` (added by `_build_hud`; `--nomap` turns it
   off for a run). Full map: `scripts/world_map_panel.gd`.
+
+- The wood, rope, nails and torn sheets: `scripts/ui/rustic.gd` and `rustic.gdshader` (LPR-20), all drawn in code. Use `Rustic.surface(...)` for
+  another rustic panel.
 
 ## Adding to it
 - New region: it needs `districts[].short` in its layout JSON, a blurb per short name in `lines/map.txt`, and a tint per

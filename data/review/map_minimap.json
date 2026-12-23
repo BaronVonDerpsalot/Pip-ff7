@@ -1,12 +1,14 @@
 {
-	"title": "Minimap on torn paper",
+	"title": "Rustic minimap and map",
 	"look": [
-		"Walk a little and watch the minimap: torn paper, folds, inked trees, a compass and a name ribbon.",
-		"Fancy enough? Is the route still easy to follow?"
+		"The minimap is torn paper nailed to a barrel lid with a rope round it, and the district's name hangs under it on a board.",
+		"Open the full map (O, Start on the pad, or Map in the pause menu): a plank board, a torn map and a signpost arm for each district.",
+		"Rustic enough? The earlier rustic draft wasn't found, so if you had one in mind, send a picture."
 	],
-	"pr": 476,
+	"pr": 524,
 	"card": "THE-285",
 	"added": "2026-12-22",
+	"rev": 3,
 	"order": 100,
 	"jump": {
 		"chapter": "wk_arrive",
@@ -18,6 +20,5 @@
 			0,
 			6
 		]
-	},
-	"rev": 2
+	}
 }

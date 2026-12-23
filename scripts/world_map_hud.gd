@@ -9,7 +9,9 @@ const MAP_KEY := &"debug_map"
 const MINI_KEY := &"debug_minimap"
 ## Minimap zoom steps in pixels a metre: near, far, off (0).
 const ZOOMS: Array[float] = [2.6, 1.3, 0.0]
-const MINI := Vector2(300, 300)
+const MINI := Vector2(284, 284)
+## Room for the wood round the minimap, from the screen's corner.
+const CORNER := 18.0 + WorldMapView.RIM
 ## The group the HUD joins, so the pause menu can find the map of the place Pip is in.
 const GROUP := &"world_map_hud"
 
@@ -41,13 +43,13 @@ func setup(pip: Node3D, layout: Dictionary) -> void:
 		view.lakes.append({"c": Vector2(float(lk["c"][0]), float(lk["c"][1])), "r": float(lk["r"])})
 	view.size = MINI
 	view.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	view.position = Vector2(-MINI.x - 18.0, 18.0)
+	view.position = Vector2(-MINI.x - CORNER, CORNER)
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	view.offset_left = -MINI.x - 18.0
-	view.offset_top = 18.0
-	view.offset_right = -18.0
-	view.offset_bottom = 18.0 + MINI.y
+	view.offset_left = -MINI.x - CORNER
+	view.offset_top = CORNER
+	view.offset_right = -CORNER
+	view.offset_bottom = CORNER + MINI.y
 	banner = Label.new()
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner.add_theme_font_size_override("font_size", 40)
@@ -89,7 +91,7 @@ func _process(delta: float) -> void:
 			if on_way != Vector2.INF:
 				m["pos"] = on_way
 				m["moving"] = true
-		view.trail = guide.refresh(view.markers, 18.0 + (MINI.y + 10.0 if view.visible else 0.0))
+		view.trail = guide.refresh(view.markers, CORNER + MINI.y + WorldMapView.PLATE_DROP + 14.0 if view.visible else 18.0)
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		banner.modulate.a = clampf(_banner_t / 0.6, 0.0, 1.0) if _banner_t < 0.6 else 1.0
@@ -113,7 +115,7 @@ func _follow(force: bool) -> void:
 
 ## The full map over whatever is up (the pause menu keeps the game paused beneath it).
 func open_full() -> WorldMapPanel:
-	return WorldMapPanel.open(get_tree(), data, _here(), _dir, view.trail)
+	return WorldMapPanel.open(get_tree(), data, _here(), _dir, view.trail, view.lakes)
 
 
 func _apply_zoom() -> void:
