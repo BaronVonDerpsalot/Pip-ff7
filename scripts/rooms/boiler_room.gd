@@ -33,6 +33,7 @@ func _furnish() -> void:
 	_build_bath()
 	model("res://assets/new_models/barrel.glb", 0.95, Vector3(3.45, 0, 0.6))
 	model("res://assets/new_models/crate.glb", 0.7, Vector3(-3.5, 0, 1.7), 12.0)
+	hide_lost(Vector3(3.6, 0, -0.15), -40.0, 1.0)
 	lamp(Vector3(-1.8, 2.7, -1.2), Color(0.72, 0.86, 1.0), 1.5, 5.5, true)
 	_fire_light = lamp(BOILER + Vector3(-0.1, 0.75, 1.5), Color(1.0, 0.5, 0.18), 0.0, 5.5)
 	for i in 2:

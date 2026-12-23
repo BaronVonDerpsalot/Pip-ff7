@@ -23,10 +23,13 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add a mistake, a stat or a track to the headbutting dev log | `devlog-credits.md` |
 | change Extras, or give Christine a private film or QR code | `extras.md` |
 | make or change the music video, or film any cinematic in the 3D village | `music-video.md` |
+| build a room Pip can walk into, or change one of them, or add a lost thing | `rooms.md` |
 | build a room Pip can walk into, or change one of the five | `rooms.md` |
+| change the rope seller's quest, or lay anything thin on the paving | `rope-walk.md` |
 | add or change a surprise, a running gag or a set piece in the town | `surprises.md` |
 | change Pip's freestyle rap, its words or its listening program | `rap.md` |
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
+| add to or change the lore glossary in the pause menu | `glossary.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | change the zorbing hill, its ball or Pip's outfit in it | `zorbing.md` |

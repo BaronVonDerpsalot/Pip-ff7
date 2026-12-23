@@ -461,6 +461,10 @@ func quest_markers() -> Array[Dictionary]:
 			var hunt := t.begins_with("hunt:")   # hidden: only the square it is in is given away
 			var item := hunt or t.begins_with("item:")
 			t = t.trim_prefix("item:").trim_prefix("hunt:")
+			if t.contains("?"):   # "<target>?<check>": only while the check passes
+				if not QuestLog.passes(t.get_slice("?", 1)):
+					continue
+				t = t.get_slice("?", 0)
 			if (item and _found(t)) or not is_out(t):
 				continue
 			var pos: Variant = _target_pos(t)

@@ -1,11 +1,12 @@
 class_name ExtrasMenu
 extends Control
-## The title's Extras: the headbutting dev log, the private film and the QR code (PrivateFilm). Up and down pick, `talk` takes,
+## The title's Extras: the headbutting dev log, the glossary's untold shelf, the private film and the QR code (PrivateFilm). Up and down pick, `talk` takes,
 ## Esc or B goes back. While the film plays, `talk` pauses it and Esc or B stops it.
 
 const VIEW := Vector2(1920, 1080)
 const ROW := 90.0
 const DEV_LOG := "The headbutting dev log"
+const LORE := "Lore nobody told Pip"
 const FILM := "A film for Christine"
 const CODE := "Pip's funny square"
 const BACK := "Back"
@@ -36,7 +37,7 @@ func _ready() -> void:
 	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_page)
 
-	choices.assign([DEV_LOG] + ([FILM] if PrivateFilm.offered() else []) \
+	choices.assign([DEV_LOG, LORE] + ([FILM] if PrivateFilm.offered() else []) \
 			+ ([CODE] if PrivateFilm.code_offered() else []) + [BACK])
 	_label("Extras", 120, 170.0, _page)
 	for i in choices.size():
@@ -102,12 +103,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		match choices[_choice]:
 			DEV_LOG:
 				get_tree().change_scene_to_file(dev_log_scene)
+			LORE:
+				_open_lore()
 			FILM:
 				play_film()
 			CODE:
 				show_code()
 			BACK:
 				get_tree().change_scene_to_file(title_scene)
+
+
+## The glossary, open at the shelf of what the game never tells.
+func _open_lore() -> void:
+	_nav.rest()
+	_page.visible = false
+	_hints.visible = false
+	await GlossaryPanel.open(get_tree(), Glossary.EXTRAS).closed
+	_page.visible = true
+	_hints.visible = true
+	_nav.rest()
 
 
 ## The QR code on black, for a phone to read.

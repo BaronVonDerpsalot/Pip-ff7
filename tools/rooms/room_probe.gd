@@ -36,6 +36,13 @@ func _ready() -> void:
 		check(_room.is_free(Vector2(_room.pip.position.x, _room.pip.position.z)), id + ": Pip starts in the open")
 		for s in _room.spots:
 			check(_reaches(s), "%s: he can walk to '%s'" % [id, s["words"] if s["words"] is String else s["words"].call()])
+		var lost := LostThings.in_room(id)
+		if lost != "":
+			_room._take_lost()
+			await _pass(1.5)
+			await _shot(id + "_lost")
+			await _talk_through()
+			check(LostThings.found(lost) and not _room.busy, id + ": the lost %s is his" % lost)
 		await call("_" + id)
 		_room.queue_free()
 		await _pass(0.1)
@@ -242,6 +249,43 @@ func _rap() -> void:
 	await _pass(0.3)
 	check(not _room.captive and not rap.on, "he can put the microphone down")
 	check(not rap._outfit[0].visible, "the jacket comes off")
+
+
+func _store_room() -> void:
+	_use("have a rummage")
+	await _pass(0.7)
+	await _shot("store_room_2")
+	await _pass(2.6)
+	await _shot("store_room_3")
+	await _talk_through()
+	await _pass(0.8)
+	check(_room.rummaged() == 1 and not _room.busy and not _room.captive, "a rummage finds one thing and gives him back")
+	GameState.set_flag("room_heap", 9)
+	_use("have a rummage")
+	await _pass(3.2)
+	await _talk_through()
+	await _pass(0.8)
+	check(_room.is_free(Vector2(2.35, -1.45)), "under the heap is the floor")
+	_use("talk to the newt")
+	await _talk_through()
+	await _pass(0.3)
+	await _talk_through()
+	for id: String in LostThings.THINGS:
+		LostThings.find(id)
+	_room._at_desk()
+	for i in LostThings.THINGS.size() + 2:
+		await _pass(1.0)
+		await _talk_through()
+	check(LostThings.count_home() == LostThings.THINGS.size(), "everything he has goes on its peg")
+	_use("open the last box")
+	await _pass(3.6)
+	await _shot("store_room_4")
+	await _talk_through()
+	await _pass(2.0)
+	await _talk_through()
+	check(GameState.get_flag("room_box_open") == true and not _room.busy, "the last box opens")
+	await _pass(1.0)
+	await _shot("store_room_5")
 
 
 func _moth_nook() -> void:

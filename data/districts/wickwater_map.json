@@ -1,5 +1,5 @@
 {
-	"_note": "Where the map points for each quest step (scripts/world_map_data.gd). Per quest, per step id (lines/quests.txt): a list of targets. A target is a story npc id placed in the layout (a person, a pickup, a sign) or a square id from data/districts/wickwater.json. Prefix 'hunt:' is a hidden thing: only its square is shown. Prefix 'item:' marks a thing to find (drawn as a sparkle, and dropped once its <id>_found flag is set or the villager woken); a plain id is a person or place to go to. A quest with no entry points at its giver while it is under way. \"ch:<id>\" with \"go\" is where to head in a chapter with no quest of its own (\"ch:\" before the first chapter); \"start\" is where a main quest that a cutscene starts begins. How-to: docs/recipes/map.md.",
+	"_note": "Where the map points for each quest step (scripts/world_map_data.gd). Per quest, per step id (lines/quests.txt): a list of targets. A target is a story npc id placed in the layout (a person, a pickup, a sign) or a square id from data/districts/wickwater.json. Prefix 'hunt:' is a hidden thing: only its square is shown. Prefix 'item:' marks a thing to find (drawn as a sparkle, and dropped once its <id>_found flag is set or the villager woken); a plain id is a person or place to go to. \"<target>?<check>\" points there only while the check passes. A quest with no entry points at its giver while it is under way. \"ch:<id>\" with \"go\" is where to head in a chapter with no quest of its own (\"ch:\" before the first chapter); \"start\" is where a main quest that a cutscene starts begins. How-to: docs/recipes/map.md.",
 	"quests": {
 		"ch:": {"go": ["market_stallholders"]},
 		"ch:wk_festival": {"go": ["BG.c"]},
@@ -45,6 +45,7 @@
 			"washing": ["post_runner_3"]
 		},
 		"not_a_towel": {"deliver": ["mistle"]},
+		"hold_the_other_end": {"walk": ["rope_stake?flag:rope_in_hand", "rope_seller?!flag:rope_in_hand"]},
 		"pot_that_rings": {"carry": ["fennick_glissade"]},
 		"bluebells": {
 			"follow": ["bluebell_wisp_2"],
