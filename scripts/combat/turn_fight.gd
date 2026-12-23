@@ -212,8 +212,6 @@ func _process(delta: float) -> void:
 	_zzz_tick -= delta
 	if _zzz_tick <= 0.0:
 		_zzz_tick = 0.9
-		if pip_sleepy > 0.0:
-			_float(PIP_AT + Vector2(randf_range(10, 60), -280), "z", Color(0.75, 0.85, 1.0), 44)
 		for f in foes:
 			if f.sleepy > 0.0 and f.alive():
 				_float(_head(f) + Vector2(randf_range(10, 60), 0), "Z", Color(0.75, 0.85, 1.0), 52)

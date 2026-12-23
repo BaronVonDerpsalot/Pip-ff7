@@ -18,7 +18,7 @@ const TIPS := {
 	"sit_after": "Seconds left alone before Pip sits down. 0 skips this stage.",
 	"lie_after": "Seconds left alone before Pip lies back. 0 skips this stage.",
 	"sink_after": "Seconds left alone before Pip sinks into the marsh. 0 = he never does.",
-	"snore_after": "Seconds after he lies down before he falls asleep and snores. 0 = off.",
+	"leaf_after": "Seconds left alone before Pip rests his eyes and blows a leaf. 0 = off.",
 	"live_3d": "How Pip is drawn: 1 live 3D with outline, 0 old sprites, 2 edge lines, 3 both.",
 	"fart_rumble": "How hard a fart rumbles the pad (0 = none).",
 	"fart_shake": "How hard a fart shakes the screen (0 to 1).",

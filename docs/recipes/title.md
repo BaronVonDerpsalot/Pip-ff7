@@ -12,7 +12,7 @@ the newest save left him (THE-296).
 | on a painted marsh screen | that screen's land in 3D (`marsh-3d.md`) | see below |
 | anywhere with no 3D of its own | the willow | asleep |
 
-Saved over 15 minutes ago: asleep. Sooner: he sits up, and nods off after 25 seconds. Continue wakes him first.
+Saved over 15 minutes ago: asleep. Sooner: he sits up, and nods off after 25 seconds. Continue wakes him first. Asleep, he keeps a leaf in the air (`pip-loops.md`), never Zs.
 
 ## How it works
 - The real scene is loaded with `backdrop = true`. A backdrop only looks: no saving, music, story, input or Firefly of

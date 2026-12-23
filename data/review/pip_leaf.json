@@ -1,0 +1,13 @@
+{
+	"title": "Pip rests his eyes under a leaf",
+	"look": [
+		"On the title screen Pip lies with his eyes shut and blows a leaf to keep it in the air. No more Zs. Is that how he does it?",
+		"Watch for half a minute: he opens one eye now and then to check on it.",
+		"Press Continue. He gets up and the leaf drops."
+	],
+	"pr": 545,
+	"card": "THE-297",
+	"added": "2026-12-23",
+	"order": 2,
+	"jump": {"scene": "res://scenes/title_screen.tscn"}
+}

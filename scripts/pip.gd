@@ -37,10 +37,10 @@ const SECTORS := ["right", "downright", "down", "downright", "right", "upright",
 @export var sit_after := 8.0
 @export var lie_after := 16.0
 @export var sink_after := 0.0
-## Asleep instead (Later: Look and polish, a trial): left alone this long, once he's lying down, his eyes close
-## and he snores, a Z floating off his head with each snore. Off (0) by default; F2 turns it on at
-## SNORE_TRIAL seconds and off again.
-@export var snore_after := 0.0
+## Resting his eyes instead (Later: Look and polish, a trial): left alone this long, once he's lying down, his eyes close
+## and he blows on a leaf to keep it in the air (PipLeaf). He says he never sleeps. Off (0) by default; F2 turns it on at
+## LEAF_TRIAL seconds and off again.
+@export var leaf_after := 0.0
 ## How Pip is drawn: 1 = live 3D with the outline (the look, DECISIONS 2026-11-30); 0 = his old rendered
 ## sprites; 2 = live 3D with edge lines; 3 = both lines. debug_live3d (F3, or the pad's Back button) steps through them.
 @export_range(0, 3) var live_3d := 1:
@@ -69,12 +69,9 @@ signal farted(at: Vector2)
 ## (FartReactions). The plain fart, with the system off, sends only `farted`.
 signal fart_blast(at: Vector2, power: float)
 
-## One snore, as long as PipLive3D.SNORE_PERIOD (tools/snore_placeholder.py), and how loud it plays.
-const SNORE_SOUND := "res://assets/pip/snore.wav"
-const SNORE_VOLUME_DB := -6.0
-## snore_after when F2 turns the snoring trial on: a few seconds after he's lain down (lie_after is 16).
-const SNORE_TRIAL := 22.0
-const SNORE_TOGGLE := &"debug_look_snore"
+## leaf_after when F2 turns the leaf trial on: a few seconds after he's lain down (lie_after is 16).
+const LEAF_TRIAL := 22.0
+const LEAF_TOGGLE := &"debug_look_leaf"
 ## The pad's buzz for a fart, step by step: [weak motor, strong motor, seconds]. A low thump, then a flutter
 ## that tails off. The weak motor is the fast, buzzy one; the strong one is the deep rumble.
 const FART_RUMBLE := [[0.7, 1.0, 0.14], [0.9, 0.0, 0.07], [0.5, 0.45, 0.08], [0.8, 0.0, 0.07], [0.35, 0.2, 0.09], [0.45, 0.0, 0.2]]
@@ -117,8 +114,6 @@ var _sprite_frames: SpriteFrames
 var _idle_for := 0.0
 ## Gas, charging and combos (scripts/fart/fart_power.gd). Made in _ready; does nothing until it's enabled.
 var fart_power: FartPower
-var _zzz: PipZzz
-var _snore_player: AudioStreamPlayer2D
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -139,7 +134,7 @@ func _ready() -> void:
 	fart_power.name = "FartPower"
 	fart_power.enabled = fart_system
 	add_child(fart_power)
-	LookTrial.add_key(SNORE_TOGGLE, KEY_F2)
+	LookTrial.add_key(LEAF_TOGGLE, KEY_F2)
 	_juice = PipJuice.new()
 	_juice.name = "Juice"
 	_juice.pip = self
@@ -169,9 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		Inventory.spend_wind_on(FartMoves.Level.TOOT)  # a plain fart is a toot: 1 wind, free with none left
 		fart()
-	if event.is_action_pressed(SNORE_TOGGLE) and not event.is_echo():
-		snore_after = 0.0 if snore_after > 0.0 else SNORE_TRIAL
-		LookTrial.announce(self, "Snoring: " + ("on, after %d s alone" % snore_after if snore_after > 0.0 else "off"))
+	if event.is_action_pressed(LEAF_TOGGLE) and not event.is_echo():
+		leaf_after = 0.0 if leaf_after > 0.0 else LEAF_TRIAL
+		LookTrial.announce(self, "Resting his eyes: " + ("on, after %d s alone" % leaf_after if leaf_after > 0.0 else "off"))
 	if event.is_action_pressed("debug_live3d"):
 		live_3d = (live_3d + 1) % 4
 		print("Pip: ", ["sprites", "live 3D, hull lines", "live 3D, edge lines", "live 3D, both lines"][live_3d])
@@ -196,8 +191,6 @@ func _physics_process(delta: float) -> void:
 	_set_gait(new_gait, push)
 	if moving or talking or scripted or farting or ScreenChanger.busy:
 		_idle_for = 0.0
-		if is_instance_valid(_snore_player):
-			_snore_player.queue_free()  # woken mid-snore
 	else:
 		_idle_for += delta
 	if _live and live_3d > 0:
@@ -214,7 +207,7 @@ func _physics_process(delta: float) -> void:
 func _rest_for(alone: float) -> PipLive3D.Rest:
 	if sink_after > 0.0 and alone >= sink_after and (screen == null or screen.soft_ground):
 		return PipLive3D.Rest.SINK
-	if snore_after > 0.0 and alone >= snore_after:
+	if leaf_after > 0.0 and alone >= leaf_after:
 		return PipLive3D.Rest.SLEEP
 	if lie_after > 0.0 and alone >= lie_after:
 		return PipLive3D.Rest.LIE
@@ -455,25 +448,6 @@ func _play_fart_sound(power := -1.0) -> void:
 	player.finished.connect(player.queue_free)
 
 
-## One snore (PipLive3D.snored): its sound, and a Z floating up off the top of his head.
-func _snore() -> void:
-	if _zzz == null:
-		_zzz = PipZzz.new()
-		add_child(_zzz)
-	# The viewport's frame is centred on the sprite, which sits at its offset above his feet.
-	_zzz.puff(sprite.position + sprite.offset + _live.head_in_frame() - Vector2(PipLive3D.FRAME, PipLive3D.FRAME) * 0.5)
-	if not ResourceLoader.exists(SNORE_SOUND):
-		return
-	var player := AudioStreamPlayer2D.new()
-	player.stream = load(SNORE_SOUND)
-	player.volume_db = SNORE_VOLUME_DB
-	player.pitch_scale = randf_range(0.96, 1.04)
-	add_child(player)
-	player.play()
-	player.finished.connect(player.queue_free)
-	_snore_player = player
-
-
 ## Rumbles every connected pad through FART_RUMBLE. Runs on by itself: nothing waits for it.
 ## `strength` scales the motors and `stretch` the length of each step (the fart system's toots and megas).
 func _rumble(strength := 1.0, stretch := 1.0) -> void:
@@ -548,7 +522,6 @@ func _apply_live_3d() -> void:
 				_live.elevation = screen.camera_elevation
 			add_child(_live)
 			_live.make_frames(_sprite_frames)
-			_live.snored.connect(_snore)
 		_live.lines = (live_3d - 1) as PipLive3D.Lines
 		var anim := sprite.animation
 		sprite.sprite_frames = _live.frames
