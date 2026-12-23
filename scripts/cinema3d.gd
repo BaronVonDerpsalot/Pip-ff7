@@ -95,6 +95,12 @@ const DREAM_SEED := 245
 var night: NightPiano         # Pip's piano, while its scene is on
 var dream: BluebellGlade      # the glade Pip is dreaming of, while he is
 var lair: LowmereGlimpse      # the bottom of Lowmere, while the general is on (THE-295)
+var room: MomentSet           # a room built for one moment, while the scene is in it (`room`)
+var _room_was := {}           # what the village had before: Pip's place, whether the streets were loading
+var _scene := 0               # goes up when a scene ends, so nothing it left running carries on
+var _held: Node3D             # what Pip carries for a scene (`hold`)
+var _bends: Array[BoneBend] = []
+var _breather: Dictionary = {}   # the Organ, while it breathes (`breathe`)
 var _dream_made := false      # brought in for the dream, not one the village has already
 
 
@@ -201,6 +207,21 @@ func run(verb: String, args: PackedStringArray) -> void:
 			_dream_step(plain)
 		"lair":
 			await _lair_step(plain)
+		"room":
+			await _room_step(plain)
+		"bend":
+			await _bend_step(plain)
+		"tap":
+			_tap_step(plain)
+		"lean":
+			await _lean_step(plain)
+		"hold":
+			_hold_step(plain)
+		"sound":
+			if not plain.is_empty():
+				_play(plain[0], _num(plain, 1, -10.0))
+		"breathe":
+			_breathe_step(plain)
 		"item":
 			for id in plain:
 				if GameState.item_count(id) == 0:
@@ -214,14 +235,23 @@ static func _num(args: PackedStringArray, i: int, fallback: float) -> float:
 
 func _point(text: String) -> Vector3:
 	var p: Vector3 = story.call("_point", text)
-	if lair != null and lair.holds(p):
-		p.y = lair.position.y if not _cast.has(text) else p.y
+	var set_ := _away(p)
+	if set_ != null and not _cast.has(text):
+		p.y = set_.position.y
 	return p
 
 
-## The ground a scene stands on: the district's, or the basin's own floor while a cutaway is down there.
+## The far-off set a point is in (the basin, or a moment's room), or null in the village.
+func _away(p: Vector3) -> Node3D:
+	if is_instance_valid(lair) and lair.holds(p):
+		return lair
+	return room if is_instance_valid(room) and room.holds(p) else null
+
+
+## The ground a scene stands on: the district's, or a far-off set's own floor while a cutaway is there.
 func _floor(x: float, z: float) -> float:
-	return lair.position.y if lair != null and lair.holds(Vector3(x, 0, z)) else float(host.call("_ground_y", x, z))
+	var set_ := _away(Vector3(x, 0, z))
+	return set_.position.y if set_ != null else float(host.call("_ground_y", x, z))
 
 
 ## Where someone brought in for the scene stands, or Vector3.INF.
@@ -236,7 +266,9 @@ func people() -> int:
 
 ## The scene is over: everything it moved, hid or brought in goes back, except the music and whoever it asked to `keep`.
 func end() -> void:
+	_scene += 1
 	stop_camera()
+	_end_acting_kit()
 	_dance_on = false
 	_dance_k = 0.0
 	_drop_dancers()
@@ -257,6 +289,7 @@ func end() -> void:
 	_end_night()
 	_end_dream()
 	_end_lair()
+	_end_room()
 	_parting = false
 	for node: Node3D in _aside + _aside_shot:
 		if is_instance_valid(node):
@@ -903,11 +936,12 @@ func _place(args: PackedStringArray) -> void:
 		who.rotation_degrees.y = float(args[2])
 
 
-## move <cast id> <point> <seconds> [y]: glides or walks someone there, facing the way they go.
+## move <Pip | cast id> <point> <seconds> [y]: glides or walks someone there, facing the way they go.
 func _move(args: PackedStringArray) -> void:
-	if args.size() < 3 or not _cast.has(args[0]):
+	var is_pip := args.size() > 0 and args[0].to_lower() == "pip"
+	if args.size() < 3 or not (is_pip or _cast.has(args[0])):
 		return
-	var who := _cast[args[0]] as Node3D
+	var who: Node3D = host.get("_pip") if is_pip else _cast[args[0]] as Node3D
 	var at := _point(args[1])
 	if at == Vector3.INF:
 		return
@@ -915,9 +949,36 @@ func _move(args: PackedStringArray) -> void:
 	var d := at - who.position
 	if Vector2(d.x, d.z).length() > 0.1:
 		who.rotation.y = atan2(d.x, d.z)
+	if is_pip:
+		await _walk_pip(who, at, maxf(float(args[2]), 0.01))
+		return
 	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(who, "position", at, float(args[2]))
 	await tw.finished
+
+
+## Pip walks a planned line in a planned time, wherever the district would let him tread.
+func _walk_pip(pip: Node3D, to: Vector3, secs: float) -> void:
+	var from := pip.position
+	var mine := _scene
+	var anim: AnimationPlayer = host.get("_pip_anim")
+	if anim != null:
+		var gait: Array = PipLoops.gait(from.distance_to(to) / secs / pip.scale.x, false)
+		anim.play(gait[0])
+		anim.speed_scale = gait[1]
+	var t := 0.0
+	while t < secs:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		if mine != _scene:
+			break
+		t += get_process_delta_time()
+		var p := from.lerp(to, minf(t / secs, 1.0))
+		pip.position = Vector3(p.x, _floor(p.x, p.z), p.z)
+	if anim != null:
+		anim.play("pip_idle")
+		anim.speed_scale = 1.0
 
 
 ## march <how many> <seconds> <x,z> <x,z> ...: swirl-eyed visitors along a path in ones, twos and threes, purple mist leading them
@@ -1104,11 +1165,15 @@ func _stomp(args: PackedStringArray, opt: Dictionary) -> void:
 	var n_beats := int(_num(args, 1, 4.0))
 	_stomper = {"node": node}
 	var done := 0
+	var mine := _scene
 	while done < n_beats:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return  # the scene was left meanwhile
 		if not is_instance_valid(node):
+			break
+		if mine != _scene:   # skipped in mid-air
+			node.position.y = y
 			break
 		var k := beat - (first + done - 1.0)       # 0 on the last landing, 1 on the next
 		node.position.y = y + maxf(sin(clampf((k - 0.35) / 0.65, 0.0, 1.0) * PI), 0.0) * 0.8
@@ -1165,8 +1230,15 @@ func _land(at: Vector3, push: float) -> void:
 		tw.chain().tween_callback(ring.queue_free)
 
 
-## face <npc id | cast id> <point> [seconds]: they turn to look that way.
+## face <npc id | cast id | crowd> <point> [seconds]: they turn to look that way, a crowd not quite all at once.
 func turn(id: String, to: Vector3, secs: float) -> void:
+	if id == "crowd":
+		var all := _crowd_ids()
+		for i in all.size():
+			turn(all[i], to, secs * (0.6 + 0.4 * fmod(i * 0.618, 1.0)))
+		if secs > 0.0:
+			await get_tree().create_timer(secs).timeout
+		return
 	var node := _somebody(id)
 	if node == null or to == Vector3.INF:
 		return
@@ -1393,7 +1465,7 @@ func _spot_step(args: PackedStringArray, opt: Dictionary) -> void:
 		_spot.omni_attenuation = 1.2
 		add_child(_spot)
 	_spot.omni_range = float(opt.get("range", 7.0))
-	_spot.position = Vector3(p.x, float(host.call("_ground_y", p.x, p.z)) + float(opt.get("y", 2.2)), p.z)
+	_spot.position = Vector3(p.x, _floor(p.x, p.z) + float(opt.get("y", 2.2)), p.z)
 	create_tween().tween_property(_spot, "light_energy", float(args[1]), maxf(_num(args, 2, 0.0), 0.01))
 
 
@@ -1549,6 +1621,149 @@ func _end_lair() -> void:
 	lair = null
 
 
+# --- A moment's own room, and what is acted in it ---------------------------------------------------------------
+
+## room on <toad | chamber | baths>: an indoor set far outside the village with its middle at 0,2600 (MomentSet). Do it under a fade,
+## before anyone in it is cast; `place Pip 0,2602` brings him in too. Other `room` steps are the set's own (MomentSet.effect):
+## room cushion <cast id>, room papers, room steam <0..1> <secs>, room wake, room splash. room off: Pip is back where he stood.
+func _room_step(args: PackedStringArray) -> void:
+	if args.is_empty() or args[0] == "off":
+		_end_room()
+	elif args[0] == "on":
+		_end_room()
+		if args.size() < 2 or not MomentSet.knows(args[1]):
+			push_warning("Cinema3D: no room called '%s'" % " ".join(args))
+			return
+		var pip: Node3D = host.get("_pip")
+		_room_was = {"at": pip.position, "yaw": pip.rotation.y, "frozen": host.get("stream_frozen")}
+		host.set("stream_frozen", true)   # or the village packs itself away while he is out
+		room = MomentSet.new()
+		room.kind = args[1]
+		host.add_child(room)
+		room.setup(host.get("_cam"), host.get("_sun"), float(host.call("_ground_y", MomentSet.AT.x, MomentSet.AT.y)))
+		_pip_by_lamplight(false)
+	elif is_instance_valid(room):
+		await room.effect(args, _cast)
+
+
+## Out of doors after dark Pip is painted in the night's colour (FairyLights); in a lit room he is himself.
+func _pip_by_lamplight(night_out: bool) -> void:
+	var fairy: Node = host.get("_fairy")
+	if fairy != null and fairy.get("night") == true:
+		for m: ShaderMaterial in fairy.get("_pip_mats"):
+			m.set_shader_parameter("ambient_mix", 1.0 if night_out else 0.0)
+
+
+func _end_room() -> void:
+	if not is_instance_valid(room):
+		room = null
+		return
+	var pip: Node3D = host.get("_pip")
+	if room.holds(pip.position):
+		pip.position = _room_was["at"]
+		pip.rotation.y = _room_was["yaw"]
+	for id: String in _cast.keys():
+		if room.holds(cast_position(id)):
+			_uncast(id)
+	host.set("stream_frozen", _room_was["frozen"])
+	room.free()   # at once, so the camera has the village's air back before the next picture
+	room = null
+	_pip_by_lamplight(true)
+	drop_music(2.0)
+
+
+func _bent(id: String) -> BoneBend:
+	var who: Node3D = host.get("_pip") if id.to_lower() == "pip" else _somebody(id)
+	var bend := BoneBend.on(who) if who != null else null
+	if bend != null and not _bends.has(bend):
+		_bends.append(bend)
+	return bend
+
+
+static func _degrees(text: String) -> Vector3:
+	var f := text.split_floats(",")
+	return Vector3(f[0], f[1], f[2]) if f.size() == 3 else Vector3.ZERO
+
+
+## bend <Pip | cast id | npc id> <bone> <x,y,z> [seconds]: turns one bone by so many degrees on top of the clip, and it stays. In the body's
+## own frame: x tips it forward, y round, z to the side. 0,0,0 lets go. Creatures: Head, LeftArm, RightForeArm, RightFoot ...; Pip: head,
+## upper_arm.R, forearm.L ...
+func _bend_step(args: PackedStringArray) -> void:
+	var bend := _bent(args[0]) if args.size() >= 3 else null
+	if bend == null:
+		return
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_method(bend.set_turn.bind(args[1]), bend.turn_of(args[1]), _degrees(args[2]), maxf(_num(args, 3, 0.0), 0.01))
+	await tw.finished
+
+
+## tap <cast id> <bone> <x,y,z | off>: that bone lifts by so many degrees between beats and comes down on each one.
+func _tap_step(args: PackedStringArray) -> void:
+	var bend := _bent(args[0]) if args.size() >= 3 else null
+	if bend != null:
+		bend.set_tap(_degrees(args[2]), args[1])
+
+
+## lean <cast id> <degrees> [seconds]: the whole body tips, back for less than 0, for somebody with no bones to bend (the heron).
+func _lean_step(args: PackedStringArray) -> void:
+	var who := _somebody(args[0]) if args.size() >= 2 else null
+	if who == null:
+		return
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(who, "rotation:x", deg_to_rad(float(args[1])), maxf(_num(args, 2, 0.0), 0.01))
+	await tw.finished
+
+
+## hold <prop> (a model in assets/creatures/props): Pip carries it before him in both arms, until the scene is over. hold off.
+func _hold_step(args: PackedStringArray) -> void:
+	if is_instance_valid(_held):
+		_held.queue_free()
+		for bone in ["upper_arm.L", "upper_arm.R"]:
+			_bent("Pip").set_turn(Vector3.ZERO, bone)
+	_held = null
+	var path := "res://assets/creatures/props/%s.glb" % (args[0] if not args.is_empty() else "")
+	if args.is_empty() or args[0] == "off" or not ResourceLoader.exists(path):
+		return
+	_held = KitForms.model(path, 2.0)   # Pip's own units: he stands about 4.4 high
+	_held.position = Vector3(0, 1.0, 1.35)
+	(host.get("_pip") as Node3D).add_child(_held)
+	for bone in ["upper_arm.L", "upper_arm.R"]:
+		_bent("Pip").set_turn(Vector3(-65, 0, 0), bone)
+
+
+func _end_acting_kit() -> void:
+	_hold_step(PackedStringArray())
+	for b in _bends:
+		if is_instance_valid(b):
+			b.queue_free()
+	_bends.clear()
+	_breathe_step(PackedStringArray(["off"]))
+
+
+## breathe hold: the Organ stops, mid-snore. breathe out: its side lifts and it lets go, once. breathe off.
+func _breathe_step(args: PackedStringArray) -> void:
+	if args.is_empty() or args[0] == "off":
+		if not _breather.is_empty() and is_instance_valid(_breather["node"]):
+			(_breather["node"] as Node3D).scale = _breather["scale"]
+		_breather = {}
+		return
+	if _breather.is_empty():
+		for n: Node3D in host.find_children("*", "Node3D", true, false):
+			if n.scene_file_path.contains("bog_organ_asleep"):
+				_breather = {"node": n, "scale": n.scale}
+				break
+	if _breather.is_empty():
+		return
+	var who: Node3D = _breather["node"]
+	var was: Vector3 = _breather["scale"]
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if args[0] == "hold":
+		tw.tween_property(who, "scale", was * Vector3(0.98, 0.94, 0.98), 0.6)
+	else:
+		tw.tween_property(who, "scale", was * Vector3(1.05, 1.13, 1.05), 1.1)
+		tw.tween_property(who, "scale", was, 2.4)
+
+
 ## True while a scene moves Pip itself.
 func holds_pip() -> bool:
 	return night != null and night.drives_pip()
@@ -1637,8 +1852,11 @@ func _fireworks(args: PackedStringArray, opt: Dictionary) -> void:
 	var recorded := Sfx.stream("fireworks") != null   # private: a real display, in place of the pops made here
 	if recorded:
 		Sfx.play(self, "fireworks", -8.0)
+	var mine := _scene
 	for i in int(args[0]):
 		await _to_beat(1.0)
+		if not is_inside_tree() or mine != _scene:
+			return
 		var p := at + Vector3(rng.randf_range(-spread, spread), float(opt.get("up", "24")) + rng.randf_range(-4, 5), rng.randf_range(-spread, spread) * 0.5)
 		_burst(p, FairyLights.COLOURS[i % FairyLights.COLOURS.size()].lerp(Color.WHITE, 0.25))
 		if not recorded:
@@ -1711,6 +1929,10 @@ static func _make_sound(sound: String) -> AudioStreamWAV:
 	var secs := 0.9
 	if sound == "thump":
 		secs = 0.5
+	elif sound == "tick":
+		secs = 0.12
+	elif sound == "chord":
+		secs = 6.0
 	var n := int(secs * RATE)
 	var bytes := PackedByteArray()
 	bytes.resize(n * 2)
@@ -1722,7 +1944,14 @@ static func _make_sound(sound: String) -> AudioStreamWAV:
 	for i in n:
 		var t := float(i) / RATE
 		var s := 0.0
-		if hz > 0.0:
+		if sound == "chord":   # the Organ's pipes, C minor, swelling and dying away
+			for note: float in [65.41, 130.81, 155.56, 196.0, 261.63, 392.0]:
+				s += sin(TAU * note * t) + 0.4 * sin(TAU * note * 2.0 * t + 0.4) + 0.22 * sin(TAU * note * 3.003 * t)
+			s *= 0.13 * minf(t / 0.35, 1.0) * exp(-maxf(t - 2.2, 0.0) * 0.9) * (1.0 + 0.06 * sin(TAU * 5.2 * t))
+		elif sound == "tick":   # chalk on a slate
+			low = lerpf(low, rng.randf() * 2.0 - 1.0, 0.7)
+			s = low * exp(-t * 60.0) + 0.5 * sin(TAU * 1900.0 * t) * exp(-t * 90.0)
+		elif hz > 0.0:
 			s = (sin(TAU * hz * t) * exp(-t * 5.0) + 0.35 * sin(TAU * hz * 2.76 * t) * exp(-t * 11.0)) * minf(t / 0.003, 1.0) * 0.6
 		else:
 			var deep := sound == "thump"
@@ -1749,6 +1978,11 @@ func _process(delta: float) -> void:
 	_step_dance(delta)
 	_step_drink(delta)
 	_step_floaters(delta)
+	for b in _bends:
+		if is_instance_valid(b):
+			b.beat = beat
+	if is_instance_valid(room):
+		room.beat = beat
 	for body: Node3D in _aside + _aside_shot:   # every frame, after whatever else moves them has had its say
 		if is_instance_valid(body):
 			_see(body, false)

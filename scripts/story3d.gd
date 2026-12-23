@@ -26,7 +26,7 @@ var drive := Vector2.ZERO
 
 var _ended_frame := -1
 var _said: DialogueBox      # the conversation a scene's `say ... &` left running, for `cue`
-var _opening := false       # a quest giver's opening is playing (`scene:`), so Cancel or Menu may skip it
+var _opening := false       # a quest giver's opening (`scene:`) or a district's moment (`moment: yes`) is playing: Cancel or Menu may skip it
 var _skip := false
 var _skip_hint: ButtonHints
 
@@ -37,6 +37,8 @@ var _carries: Array[Dictionary] = []
 var _races: Array[Dictionary] = []
 var _box_top := false
 var _fade: ColorRect
+var _fade_tw: Tween
+var _playing := 0           # which run of `play` this is, so a walk a skip left behind knows it is over
 var _painted: TextureRect   # the painted still crossfaded in at a `mark` (route B, docs/recipes/cinematic-polish.md)
 var _cs_id := ""
 var _people: SubViewportContainer   # live characters drawn over the painted still (characters stay 3D, DECISIONS 2026-12-20)
@@ -320,6 +322,13 @@ static func opening_of(def: Dictionary, conv: String) -> String:
 func _play_opening(id: String) -> void:
 	GameState.set_flag("cutscene:" + id)
 	var light: String = _host.get("_light_name")
+	await _play_skippable(id)
+	if String(_host.get("_light_name")) != light:
+		_host.call("_apply_light", light)
+
+
+## Plays a cutscene that Cancel or Menu may skip, with the hint that says so.
+func _play_skippable(id: String) -> void:
 	_opening = true
 	_skip = false
 	_skip_hint = ButtonHints.new()
@@ -331,8 +340,6 @@ func _play_opening(id: String) -> void:
 	_skip = false
 	if is_instance_valid(_skip_hint):
 		_skip_hint.queue_free()
-	if String(_host.get("_light_name")) != light:
-		_host.call("_apply_light", light)
 
 
 func _input(event: InputEvent) -> void:
@@ -588,7 +595,10 @@ func check_triggers(pip: Vector2) -> void:
 		if need != "" and _where(need) == Vector3.INF:
 			continue  # that NPC's chunk hasn't been built yet
 		GameState.set_flag("cutscene:" + cs)
-		play(cs)
+		if t.get("moment", "") == "yes":
+			_play_skippable(cs)
+		else:
+			play(cs)
 		return
 
 
@@ -604,6 +614,7 @@ func play(id: String, path := Cutscene.FILE) -> void:
 		push_warning("No cutscene '%s' in %s" % [id, path])
 		return
 	busy = true
+	_playing += 1
 	_cs_id = id
 	_host.set("_cam_follow", false)
 	_said = null
@@ -623,30 +634,67 @@ func play(id: String, path := Cutscene.FILE) -> void:
 				var her := npc_def(BluebellGlade.WOMAN)
 				box.line_shown.connect(_on_voice_line.bind(box, her))
 				_on_voice_line(0, box, her)
+			_said = box
 			await box.finished
 			if not is_inside_tree():
 				return
+			_said = null
 			continue
 		if step.together:
 			_run(step)
+		elif _opening:
+			await _run_or_skip(step)
 		else:
 			await _run(step)
 		if not is_inside_tree():  # the place was left in the middle of it (a load)
 			return
-		at += 1
+		if not _skip:
+			at += 1
 	if not _skip:
 		await _cue("end")   # a `say ... &` still being read
 	_said = null
 	if not is_inside_tree():
 		return
-	await _clear_painted(0.6)
+	if _skip:
+		_playing += 1
+		drive = Vector2.ZERO
+		await _fade_to(1.0, 0.25)
+		if not is_inside_tree():
+			return
+		_settle(steps.slice(at))
+		cinema.drop_music(1.0)
+	await _clear_painted(0.6 if not _skip else 0.0)
 	cinema.end()
-	await _camera_follow(0.8 if not _skip else 0.3)
+	await _camera_follow(0.8 if not _skip else 0.0)
 	if _fade.color.a > 0.0:
 		await _fade_to(0.0, 0.5)
 	drive = Vector2.ZERO
 	_end()
 	cutscene_finished.emit(id)
+
+
+## Waits for a step, or for the press that skips the rest.
+func _run_or_skip(step: Dictionary) -> void:
+	var over := [false]
+	(func() -> void:
+		await _run(step)
+		over[0] = true).call()
+	while not over[0] and not _skip:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+
+
+## What a skipped scene would still have changed in the story, and the light it would have left.
+func _settle(rest: Array[Dictionary]) -> void:
+	var light := PackedStringArray()
+	for step in rest:
+		if step.verb in ["flag", "quest", "item", "behind"]:
+			_run(step)
+		elif step.verb == "light" and not (step.args as PackedStringArray).is_empty():
+			light = PackedStringArray([step.args[0]])
+	if not light.is_empty():
+		cinema.run("light", light)
 
 
 func _run(step: Dictionary) -> void:
@@ -766,13 +814,14 @@ func _walk(args: PackedStringArray) -> void:
 	var pip: Node3D = _host.get("_pip")
 	var stop := ARRIVE if args[1].find(",") > 0 else 0.4
 	var waited := 0.0
+	var mine := _playing
 	while waited < 8.0:
 		var d := Vector2(to.x - pip.position.x, to.z - pip.position.z)
 		if d.length() <= stop:
 			break
 		drive = d.normalized()
 		await get_tree().physics_frame
-		if not is_inside_tree():
+		if not is_inside_tree() or mine != _playing:
 			return
 		waited += get_physics_process_delta_time()
 	drive = Vector2.ZERO
@@ -917,9 +966,11 @@ func _clear_painted(secs: float) -> void:
 
 
 func _fade_to(alpha: float, secs: float) -> void:
-	var tw := create_tween()
-	tw.tween_property(_fade, "color:a", alpha, maxf(secs, 0.01))
-	await tw.finished
+	if _fade_tw != null:
+		_fade_tw.kill()
+	_fade_tw = create_tween()
+	_fade_tw.tween_property(_fade, "color:a", alpha, maxf(secs, 0.01))
+	await _fade_tw.finished
 
 
 static func _num(args: PackedStringArray, i: int, fallback: float) -> float:

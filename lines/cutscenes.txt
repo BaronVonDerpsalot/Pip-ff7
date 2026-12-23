@@ -62,6 +62,13 @@
 #   dream <x,z> / dream off  the bluebell glade there, with the woman in it, and Firefly out of the way (her voice plays on the "A voice" lines)
 #   lair on / lair off       the bottom of Lowmere, its middle at 0,2600 (THE-295); lair shape <x,z> <yaw> <secs>, lair burst, lair eyes <secs>
 #   item pressed_bluebell    put a thing in Pip's bundle, unless he has one already
+#   room on toad / room off  an indoor set, its middle at 0,2600 (toad, chamber, baths: MomentSet, THE-211); do it under a fade.
+#                            room cushion <id>, room papers, room steam 0.2 4, room wake, room splash; place Pip 0,2602 brings him in
+#   bend <Pip|id> <bone> <x,y,z> [s]   turn one bone and hold it: x tips forward, y round, z to the side (0,0,0 lets go)
+#   tap <id> <bone> <x,y,z|off>        that bone lifts and comes down on every beat; lean <id> -14 3   the whole body tips back
+#   hold ice_cream_tub / hold off      Pip carries a creature prop in front of him; move Pip <point> <s>   he walks there in time
+#   sound tick|chord|thump|chime72 [db]   a made-up sound; breathe hold / breathe out   the Organ stops, and starts again
+#   face crowd <point> 0.4   the whole crowd turns
 #   piano set <point> / look / sit / play / wave / down / gone   Pip's night piano; `play` is the player's part (night-piano.md)
 #   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
 #   spoken lines play beside those; positions there are metres "x,z" or a story npc's id.
@@ -94,9 +101,38 @@ camera follow 1.2
 == lm_welcome
 # Lantern Market (3D), Market Square: the first time Pip walks in. Positions are metres "x,z" in the 3D district; a
 # character's id (the stallholder) works too. 3D version of the steps above: docs/recipes/story-3d.md. Placeholder wording.
+# It opens with the counted tub (THE-211): he walks in with it in his arms, the counting stops, and every head turns.
 box bottom
-bars on 0.4 &
-aside 3
+fade out 0.4
+bars on 0
+aside 4
+place Pip 3.4,9.4 40
+hold ice_cream_tub
+crowd 15 8.6,4.6 200 3.2 6.4 arc=230
+face crowd market_stallholders 0
+shot Pip 3.6 28 4 0 up=0.8 fov=42
+fade in 0.6 &
+move Pip 7.4,4.9 3.4 &
+shot 7.4,4.9 3.4 30 5 3.4 up=0.8 fov=42 &
+wait 0.6
+sound tick -6
+wait 0.5
+sound tick -6
+wait 0.5
+sound tick -6
+wait 0.5
+sound tick -6
+wait 1.1
+(Somewhere a paw is ticking off scoops on a slate. It gets to the end. It starts again, in case there are more.)
+face crowd Pip 0.45 &
+sound tick -4
+shot Pip 5.4 212 24 0 up=0.7 fov=52
+shot Pip 4.6 205 20 4 up=0.7 fov=52 &
+wait 0.7
+(The ticking stops. The whole market has turned round. Not to look at Pip. To look at what he's carrying.)
+shot Pip 2.6 20 4 0 up=0.8 fov=40
+Pip [surprised]: ...Hoi?
+crowd off
 shot market_stallholders 3.4 236 3 0 up=1.0 fov=40
 shot market_stallholders 2.6 239 3 5 up=1.05 fov=40 &
 Stallholder: Oi! You! Is that a TUB? Is that a whole tub?
@@ -276,7 +312,30 @@ shot Pip 8 62 -5 0 up=4.5 fov=58
 shot Pip 9 50 -9 9 up=7 fov=58 &
 wait 2.5
 Fennick: That is the overture. We have never got this far. I have no idea what happens next.
-wait 1.5
+wait 1
+# Teeterlow looks up (THE-211)
+cast heron teeterlow 266.6,-6.2 250 h=1.67
+lean heron 13
+shot heron 6.2 60 6 0 up=1.0 fov=44
+shot heron 4.6 52 4 5 up=1.1 fov=42 &
+(Everyone on the Green is looking up. Except one.)
+Teeterlow: Is it nice? It sounds nice. I'm enjoying the light on my feet.
+Pip [happy]: It's not on your FEET, it's UP! You have to look UP!
+Teeterlow: I don't look up. It's a policy.
+beat 2
+lean heron -17 3.5 &
+shot heron 3.0 70 -14 0 up=1.5 fov=44
+shot heron 2.7 60 -20 4 up=1.7 fov=46 &
+wait 3.6
+shot heron 7 80 -24 0 up=5.5 fov=62
+shot heron 8 74 -30 5 up=8 fov=64 &
+skylanterns 60 262,-14 14
+wait 2
+Teeterlow: ...Oh.
+Teeterlow: It's quite high up, isn't it.
+shot heron 3.2 40 2 0 up=1.3 fov=40
+(He forgets to be frightened for about four seconds. Then he remembers, and has another look anyway.)
+beat 2
 keep reed fiddle drum crowd
 flag festival_over
 light dusk 5 &
@@ -516,7 +575,34 @@ fireworks 10 0,180 up=22 spread=18 &
 shot 0,190 30 25 6 0 up=9 fov=56
 shot 0,190 36 5 10 7 up=9 fov=56 &
 beat 8
-(The village plays in time. The last of the murk goes down like a very bad soup, and the Organ falls back into step.)
+(The village plays in time. The last of the murk goes down like a very bad soup.)
+# The first breath back in time (THE-211)
+dance off
+music silent 1
+lamps dark 0,190
+light night 1.5 &
+breathe hold
+glow firefly 0.6 1 2.2 &
+shot 0,190 24 20 7 0 up=2.6 fov=46
+shot 0,190 20 14 5 9 up=2.4 fov=46 &
+wait 1.4
+(And then the Organ stops. Halfway through a snore.)
+(Every lantern is out. There is one small green light over the pond, and it's her. Nobody in the village breathes either.)
+shot firefly 3.2 196 0 0 up=0.3 fov=40
+Firefly [worried]: ...In. Go on. You know this one.
+wait 1.2
+breathe out &
+sound chord -3
+shake 7
+shot 0,190 17 40 9 0 up=2.6 fov=50
+light bluehour 5 &
+wait 1.6
+(And out.)
+music band 0
+lamps catch 14 &
+shot 0,190 30 24 13 0 up=4 fov=56
+shot 0,190 42 10 21 9 up=5 fov=58 &
+beat 12
 place firefly 5.2,199.6 160
 move firefly 5.2,199.6 0.1 1.25
 crowd 16 6.5,200 350 2.3 5.5 arc=170
@@ -982,3 +1068,178 @@ Pip [happy]: ...One more.
 music off 2
 bars off 0.8 &
 camera follow 1.2
+
+# --- A moment for each district (THE-211). The other three sit inside lm_welcome, festival_lights and murk_push. Cancel skips them
+# (`moment: yes` on the trigger). They play in rooms of their own, far outside the village: `room on`, MomentSet.
+
+== reed_row_foot
+# Reed Row, the night of the festival: the toad has nailed his shutters up against the music, and one of his feet has gone over to
+# the other side. Pip never sees this. It's why the yes in murk_push isn't out of nowhere.
+box bottom
+bars on 0.5 &
+fade out 0.7
+room on toad
+cast toad frog:toad_grump 0.5,2600.0 0 h=1.55 act=sit y=0.0
+music string 0
+shot -1.3,2597.8 2.5 14 2 0 up=1.6 fov=42
+shot -1.3,2597.8 2.0 6 2 7 up=1.6 fov=42 &
+fade in 0.9
+(Reed Row. Somebody has nailed their shutters up, against the music. The music has come in round the edges.)
+shot toad 4.8 24 9 0 up=1.0 fov=44
+shot toad 3.6 14 6 8 up=1.0 fov=42 &
+wait 0.6
+Toad: No.
+(Nobody had asked him anything.)
+tap toad RightFoot -32,0,0
+shot toad+-0.2,0.35 2.0 40 12 0 up=0.25 fov=38
+shot toad+-0.2,0.35 1.6 32 10 6 up=0.2 fov=38 &
+beat 5
+(That is his foot.)
+shot toad 2.5 8 2 0 up=1.25 fov=38
+bend toad Head 26,0,0 0.9
+wait 0.9
+Toad: ...No.
+(It doesn't stop. He looks at it the way you'd look at your own dog, sitting with another family.)
+shot toad 4.0 330 10 0 up=0.7 fov=44
+bend toad LeftArm -50,0,20 0.4 &
+room cushion toad
+bend toad LeftArm 0,0,0 0.6 &
+bend toad Head 0,0,0 0.8 &
+beat 2
+Toad: There.
+shot toad+-0.2,0.35 1.9 36 12 0 up=0.25 fov=38
+beat 5
+(The cushion is in time.)
+shot toad 3.0 6 4 0 up=1.05 fov=40
+Toad: That's the cushion.
+beat 3
+fade out 0.8
+room off
+bars off 0
+camera follow 0
+fade in 0.8
+
+== committee_vote
+# The Committee Hall, the morning after: three squirrels who have never agreed on anything vote on whether Pip counts as one of the
+# village. He does.
+box bottom
+bars on 0.5 &
+fade out 0.7
+room on chamber
+place Pip 0,2601.2 180
+cast firefly firefly_real 1.9,2600.9 220 h=0.5 y=1.15 fly=1
+glow firefly 0.45 0 1.4
+cast nutley squirrel:nutley 0,2598.45 0 h=1.05 y=0.3 act=idle_2
+cast pellicott squirrel:pellicott -1.2,2598.45 12 h=1.0 y=0.3 act=idle_2
+cast twitch squirrel:twitch 1.2,2598.45 -12 h=0.92 y=0.3 act=idle_2 prop=quill_paper
+shot 0,2598.9 6.4 24 16 0 up=1.5 fov=52
+shot 0,2598.9 5.0 10 10 8 up=1.2 fov=50 &
+fade in 0.9
+(The Committee Chamber. Nine years of minutes, stacked to the rafters. The rafters are also minutes.)
+shot nutley 2.7 12 3 0 up=0.85 fov=42
+Nutley: Order. ORDER. Motion four hundred and twelve. That the small loud one...
+shot Pip 2.5 158 4 0 up=0.7 fov=42
+Pip [happy]: That's me!
+shot nutley 2.7 350 3 0 up=0.85 fov=42
+Nutley [happy]: ...be, officially, One Of The Village. All those in favour, peach.
+Nutley: Not you, peach. Them.
+shot pellicott 2.6 340 3 0 up=0.85 fov=42
+Pellicott: There's a small charge for belonging. One pebble. I'm waiving it. I'd like it minuted that I didn't enjoy that.
+bend pellicott RightForeArm 0,0,-45 0.5 &
+bend pellicott RightArm 0,0,-105 0.6
+shot 0,2598.5 3.0 330 10 0 up=1.0 fov=52
+bend nutley RightForeArm 0,0,-45 0.5 &
+bend nutley RightArm 0,0,-105 0.6
+(One paw. Two paws. It has been two paws and an argument every meeting for nine years.)
+shot twitch 2.4 14 3 0 up=0.8 fov=40
+wait 0.8
+bend twitch LeftForeArm 0,0,45 0.8 &
+bend twitch LeftArm 0,0,105 0.9
+(Three.)
+(Twitch's pen stops.)
+Twitch: That's... all of us.
+shot 0,2598.5 2.9 335 9 0 up=1.0 fov=54
+Nutley [surprised]: All of us? At once? About the same THING?
+Twitch: There's a word for it. I've never had to write it down.
+Pellicott: Una... Unani... How many N's is it? They're not cheap.
+shot Pip 2.6 165 3 0 up=0.8 fov=44
+bend Pip upper_arm.R 0,0,-100 0.4
+Pip [happy]: I've put mine up as well! In case it helps!
+shot twitch 2.2 8 2 0 up=0.8 fov=40
+Twitch: ...Four paws. Out of three. Minuted.
+shot 0,2599.4 6.0 12 10 0 up=1.3 fov=54
+act nutley cheer &
+room papers &
+sound thump -4
+Nutley [happy]: CARRIED! Welcome home, peach!
+wait 1.4
+shot Pip 2.2 172 3 0 up=0.8 fov=42
+bend Pip upper_arm.R 0,0,0 0.6 &
+Pip: ...I've got a village?
+Firefly: You've got a village, Pip.
+Firefly: We're leaving it in about ten minutes.
+Pip [happy]: I've got a village to be FROM!
+wait 0.6
+fade out 0.8
+room off
+bars off 0
+camera follow 0
+fade in 0.8
+
+== baths_silent
+# The Steam Baths, once the visitors have come: the Great Bath is full and nobody is splashing. Its own small thing: who is awake
+# out in the streets (THE-203) isn't touched by it.
+box bottom
+bars on 0.5 &
+fade out 0.7
+room on baths
+place Pip 0.4,2603.4 180
+cast firefly firefly_real 1.5,2603.5 200 h=0.5 y=1.3 fly=1
+glow firefly 0.45 0 1.4
+music silent 0
+shot 0.4,2602.6 4.6 18 10 0 up=0.8 fov=48
+fade in 0.9 &
+move Pip 0.4,2602.2 2.2
+Pip [happy]: Hoiiiiiii!
+(Steam. Not so much as a splosh.)
+Pip: HELLO!?!
+room steam 0.16 5 &
+shot 0,2599.4 9.5 52 24 0 up=0.6 fov=48
+shot 0,2599.4 8.0 66 17 7 up=0.5 fov=48 &
+wait 3.6
+(The steam thins. They're all in. Up to their necks, in rows, towels folded, facing the same way.)
+shot 0.9,2599.3 4.2 90 5 0 up=0.55 fov=42
+shot 0.6,2599.3 3.2 90 4 6 up=0.55 fov=42 &
+wait 1.2
+Pip [worried]: Firefly. It's a bath. Nobody's SPLASHING.
+Firefly [worried]: They're not having a bath, Pip. They've been put away.
+music murk 2
+shot 4.6,2599.3 4.4 292 14 0 up=0.6 fov=46
+shot 4.8,2599.3 3.4 284 9 6 up=0.7 fov=44 &
+(A thread of purple slides off the water and out through the boiler room grate. It seems to know the way.)
+shot Pip 2.0 150 17 0 up=0.75 fov=46
+Pip: Right. Well. It's a big bath.
+Pip: Sorry in advance.
+shot 0.4,2601 6.5 24 14 0 up=0.7 fov=50
+fart
+sound thump -6
+shake 5
+room wake
+music chimes 0
+shot 0,2599.3 6.5 64 14 0 up=0.5 fov=48
+shot 0,2599.3 5.2 74 9 6 up=0.5 fov=46 &
+wait 2.2
+Visitor [surprised]: ...Is it Tuesday?
+Visitor: Who folded my towel? That's beautifully done.
+shot Pip 2.0 206 16 0 up=0.75 fov=46
+Pip [happy]: EVERYBODY SPLASH!
+music band 0
+shot 0,2599.4 7.4 58 16 0 up=0.7 fov=52
+room splash
+wait 2.6
+Firefly: That one's splashing with somebody else's towel.
+fade out 0.8
+room off
+bars off 0
+camera follow 0
+fade in 0.8
