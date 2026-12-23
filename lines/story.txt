@@ -65,10 +65,10 @@ time: murk
 note: The finale (THE-205). Three cutscenes carry it: murk_arrives, then murk_push once the swirl-eyed villagers by the Organ are awake; wickwater_done opens the road to Tidesend.
 
 == wk_night
-title: That night (Pip's piano)
-done: flag:night_piano_done
+title: That night (Pip's piano, and the dream)
+done: flag:dream_seen
 time: night
-note: One interactive scene, night_piano, which starts by itself wherever Pip is (THE-287).
+note: Two scenes that start by themselves wherever Pip is: night_piano, the interactive one (THE-287), then dream_of_her, where he meets the woman (THE-245).
 
 == wk_road
 title: The road down (the way to Tidesend is open)

@@ -1,0 +1,23 @@
+{
+	"title": "A small speech bubble over villagers worth talking to",
+	"look": [
+		"Walk about the village. A small cream bubble floats over anybody with something new to say. The rest are only milling about.",
+		"Talk to one: the bubble goes, and comes back only when the story gives them something new.",
+		"Is it subtle enough, or too easy to miss?"
+	],
+	"pr": 535,
+	"card": "THE-245",
+	"added": "2026-12-23",
+	"order": 17,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			15,
+			196
+		]
+	}
+}

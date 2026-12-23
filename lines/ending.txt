@@ -2,17 +2,18 @@
 # the user to change. The credits themselves are lines/credits.txt, and the dedication is set on the scene.
 # A line in (brackets) or with no speaker is narration. Speaker lines work as everywhere else: Pip [happy]: ...
 
-# Over the village at dusk, one line at a time.
+# Over the village at dusk, one line at a time. It looks back at the festival: Pip has slept since (dream_of_her) and seen the
+# road's lamps lit (road_lights), so nothing here may happen "that night" again.
 == evening
-That night, Wickwater kept time until long past bedtime.
+The night of the festival, Wickwater kept time until long past bedtime.
 The lamps stayed lit. The Organ snored in tune. The toad went home at nine, and was back by ten.
 Back at the Mouldworks, humming had got Pip a clonk on the head.
 Here, they had saved him a seat.
 
-# At the top of the far road. The lamps catch, one after another, between the first line and the second.
+# At the top of the far road, its lamps already lit.
 == road
 Firefly: That's a long way down, Pip.
-Pip [happy]: It's all right! They left the lights ON!
+Pip [happy]: It's all right! She left the lights ON!
 
 # Once Pip is well on his way: the first line is the big one, in the sky.
 == to_be_continued
@@ -33,7 +34,7 @@ pellicott | kitchen | Treasurer Pellicott | Sent Pip a bill for one scoop. Then 
 nutley | hall | Chairsquirrel Nutley | Opened the festival with a few short words. He is still opening it.
 twitch | games | Secretary Twitch | Is writing down everything the Chair says. Has asked for more paper, and for help.
 squirrel | gate | The post-runner | Said she would never stop for anybody. Stopped for dumplings.
-frog | band | A festival visitor | Woke up in the middle of a dance. Would like to thank whoever that smell was.
+frog | band | The band's other drummer | Got here in the end. Two days late, and exactly on the beat. Would like to thank whoever that smell was.
 mistle | games | Mistle | Hasn't flickered once all night. Keeps checking. That's what makes her flicker.
 toad | reeds | The toad who won't | Did it once. Did not enjoy it. Has been heard practising.
 firefly_happy | road | Firefly | Glowed all night long. Didn't ask anybody.

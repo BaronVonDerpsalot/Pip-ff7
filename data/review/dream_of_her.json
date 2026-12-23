@@ -1,0 +1,26 @@
+{
+	"title": "Pip dreams of the woman, straight after the piano",
+	"look": [
+		"It starts by itself: Pip nods off and dreams of her in the bluebells. Nobody can miss it now.",
+		"Are the words right, and is her voice loud enough? They're a first draft.",
+		"Carry on down the far road, or finish the game: Pip should know who left the lights on."
+	],
+	"pr": 535,
+	"card": "THE-245",
+	"added": "2026-12-23",
+	"order": 16,
+	"jump": {
+		"chapter": "wk_night",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true,
+			"wickwater_done": true,
+			"night_piano_done": true,
+			"cutscene:night_piano": true
+		},
+		"at": [
+			262,
+			-10
+		]
+	}
+}

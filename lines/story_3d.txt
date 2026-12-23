@@ -600,6 +600,13 @@ radius: 5000
 cutscene: night_piano
 when: ch:wk_night
 
+# Then he falls asleep and dreams of the woman in the bluebells (THE-245). Nobody can miss it.
+== trigger dream_of_her
+at: 0,0
+radius: 5000
+cutscene: dream_of_her
+when: ch:wk_night + flag:night_piano_done
+
 # 4. The far road past Reed Row: its lamps (lamps_need flag:road_lit) catch as Pip comes to it after the push (THE-243).
 == trigger road_lights
 at: 305,351

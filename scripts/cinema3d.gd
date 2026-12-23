@@ -77,7 +77,12 @@ var _visitor_level := -1.0    # how far up the band's moods the visitors' music 
 var _visitors_heard := -1
 var _sounds := {}
 var _players: Array[AudioStreamPlayer] = []
+const DREAM_RADIUS := 7.2      ## metres of bluebells, as in the village's glade
+const DREAM_SEED := 245
+
 var night: NightPiano         # Pip's piano, while its scene is on
+var dream: BluebellGlade      # the glade Pip is dreaming of, while he is
+var _dream_made := false      # brought in for the dream, not one the village has already
 
 
 func setup(host_: Node3D, story_: Node) -> void:
@@ -169,6 +174,13 @@ func run(verb: String, args: PackedStringArray) -> void:
 			await _fireworks(plain, opt)
 		"piano":
 			await _piano_step(plain)
+		"dream":
+			_dream_step(plain)
+		"item":
+			for id in plain:
+				if GameState.item_count(id) == 0:
+					Inventory.ensure_started()
+					GameState.add_item(id)
 
 
 static func _num(args: PackedStringArray, i: int, fallback: float) -> float:
@@ -209,6 +221,7 @@ func end() -> void:
 		_spot.queue_free()
 		_spot = null
 	_end_night()
+	_end_dream()
 	if on:
 		_bars_to(false, 0.6)
 
@@ -1252,6 +1265,41 @@ func _end_night() -> void:
 	night.gone()
 	night = null
 	drop_music(1.0)
+
+
+# --- The dream --------------------------------------------------------------------------------------------------
+
+## dream <x,z>: the bluebell glade there with the woman in it, whatever the story has planted (THE-245). The village's own
+## glade is used when it is up; its square may have been built before its chapter, without one. dream off: she goes.
+func _dream_step(args: PackedStringArray) -> void:
+	_end_dream()
+	if args.is_empty() or args[0] == "off":
+		return
+	var at := _point(args[0])
+	if at == Vector3.INF:
+		return
+	for n: Node in get_tree().get_nodes_in_group(&"bluebell_glades"):
+		if (n as Node3D).global_position.distance_to(at) < 12.0:
+			dream = n
+	if dream == null:
+		dream = BluebellGlade.new()
+		_dream_made = true
+		host.add_child(dream)
+		dream.setup(host, at, DREAM_RADIUS, DREAM_SEED)
+	story.set("shows", 0.0)
+	dream.dreamt = true
+	for n: Node in host.find_children("*", "Node3D", true, false):
+		if n is DriftLight:   # the light that leads him to her by day has nothing to do here
+			_hide(n)
+
+
+func _end_dream() -> void:
+	if is_instance_valid(dream):
+		dream.dreamt = false
+		if _dream_made:
+			dream.queue_free()
+	dream = null
+	_dream_made = false
 
 
 ## True while a scene moves Pip itself.

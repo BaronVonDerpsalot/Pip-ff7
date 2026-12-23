@@ -3145,6 +3145,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 ## The drifting light, listed as somebody who walks so that NpcTurns can fly it on to its next spot.
 func _wisp(pos_flat: Vector3, seed_: int) -> void:
 	var light := DriftLight.new()
+	light.set_meta("noshift", true)   # already on the ground: the square would lift it a second time
 	light.position = Vector3(pos_flat.x, _ground_y(pos_flat.x, pos_flat.z), pos_flat.z)
 	add_child(light)
 	_wander_for_story = {"node": light, "blocker": {}, "radius": 1.0, "seed": seed_}
@@ -3154,6 +3155,7 @@ func _wisp(pos_flat: Vector3, seed_: int) -> void:
 ## (degrees) are the ways in. Pip can't get close: a blocker keeps him a few steps away.
 func _glade(pos_flat: Vector3, p: Vector2, r: float, gaps: Array, seed_: int) -> void:
 	var glade := BluebellGlade.new()
+	glade.set_meta("noshift", true)   # already on the ground: the square would lift it a second time
 	add_child(glade)
 	glade.setup(self, Vector3(pos_flat.x, _ground_y(pos_flat.x, pos_flat.z), pos_flat.z), r, seed_)
 	var rng := RandomNumberGenerator.new()

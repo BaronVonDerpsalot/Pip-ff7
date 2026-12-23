@@ -231,12 +231,15 @@ func talk(id: String) -> void:
 	if laid != null:
 		laid.gather()
 	talking_to = ""
+	GameState.set_npc_flag(id, HEARD + conv, true)
 	GameState.set_npc_flag(id, "talked", int(GameState.get_npc_flag(id, "talked", 0)) + 1)
 	if flag != "":
 		var first: bool = not GameState.get_flag(flag)
 		GameState.set_flag(flag)
 		if first:
 			apply_on_set(def, flag)
+	# what they would say straight after is only the tail of this talk, so it doesn't count as news
+	GameState.set_npc_flag(id, "last", String(pick_talk(def)[0]).get_slice(" ", 0))
 	_end()
 
 
@@ -254,6 +257,22 @@ static func more_lines(def: Dictionary, conv: String) -> Array[Dictionary]:
 			var spec := parts[2].strip_edges()
 			return DialogueBox.load_conversation(spec.get_slice(" ", 0), spec.get_slice(" ", 1) if spec.contains(" ") else DialogueBox.LINES_FILE)
 	return []
+
+
+## Npc flag for a conversation Pip has heard, before its name.
+const HEARD := "heard:"
+
+
+## Whether `id` is somebody with something to say that Pip hasn't heard (QuestGuide's small speech bubble): new since he last
+## spoke to them, and not a line somebody else has given him already. Bins and things he picks up never count.
+func has_news(id: String) -> bool:
+	var def: Dictionary = _npcs.get(id, {})
+	if def.is_empty() or String(def.get("sets", "")).ends_with("_found"):
+		return false
+	var conv := String(pick_talk(def)[0]).get_slice(" ", 0)
+	if conv == "" or conv == String(GameState.get_npc_flag(id, "last", "")):
+		return false
+	return not GameState.npcs.values().any(func(flags: Dictionary) -> bool: return flags.has(HEARD + conv))
 
 
 ## `lays: <conversation> | <thing> <thing> ...`: as that conversation starts, Pip takes what he collected out of his pocket and
@@ -502,6 +521,10 @@ func play(id: String, path := Cutscene.FILE) -> void:
 				at += 1
 			var box := Cutscene.make_box(lines, _box_top)
 			get_tree().current_scene.add_child(box)
+			if cinema.dream != null:
+				var her := npc_def(BluebellGlade.WOMAN)
+				box.line_shown.connect(_on_voice_line.bind(box, her))
+				_on_voice_line(0, box, her)
 			await box.finished
 			if not is_inside_tree():
 				return

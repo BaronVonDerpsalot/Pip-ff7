@@ -52,6 +52,8 @@
 #   stomp <id> 4 [push=2.5]  they jump and land on 4 beats; the murk jolts back
 #   murk 0.8 17 5 / murk gone 3    how high it stands (0 to 1), how near its front is (metres), over 5 s
 #   drink <id> 7 / glow <id> 0.8 1 / skylanterns 70 <point> / fireworks 6 <point>
+#   dream <x,z> / dream off  the bluebell glade there, with the woman in it, and Firefly out of the way (her voice plays on the "A voice" lines)
+#   item pressed_bluebell    put a thing in Pip's bundle, unless he has one already
 #   piano set <point> / look / sit / play / wave / down / gone   Pip's night piano; `play` is the player's part (night-piano.md)
 #   In a 3D square (Story3D) only camera, walk Pip, face Pip, say, box, wait, fade, flag, quest, fart, light, wake and
 #   spoken lines play beside those; positions there are metres "x,z" or a story npc's id.
@@ -352,7 +354,8 @@ music murk 1
 shot toad_stomper 7 200 3 0 up=0.9 fov=38
 shot toad_stomper 4 195 2 5 up=0.8 fov=38 &
 wait 1.2
-(Everyone looks at the toad. The toad looks at the murk. The murk has got mud on his doorstep.)
+(Everyone looks at the toad. The toad looks at the murk. The murk has got mud on his feet.)
+(The toad has said no to every festival there has ever been.)
 Toad: Fine. Yes. This once. Don't tell anyone.
 stomp toad_stomper 2 push=3
 music string 1
@@ -434,7 +437,6 @@ walk Pip 257.4,2.2
 wait 1.2
 fade out 2.2
 piano gone
-light bluehour
 place Pip 256.6,17 10
 flag night_piano_done
 ready
@@ -442,6 +444,62 @@ wait 0.4
 bars off 0.1
 camera follow 0
 fade in 1.8
+
+== dream_of_her
+# Straight after the piano, and nobody can miss it (the user, 23 Dec: "meeting her should be obligatory"). Pip nods off on the
+# Green and dreams of the woman, in her bluebells (THE-245), then wakes for the road down. She is never named, and her face
+# never shows. The words have to work whether or not he found her glade by day. Draft wording.
+box bottom
+bars on 0.8 &
+shot Pip 4.6 20 8 2.2 up=0.9 fov=40
+Firefly [happy]: Bed, Pip.
+Pip [neutral]: I'm not even a bit...
+(He's asleep. Standing up. Again.)
+fade out 2.4
+light night
+place Pip 330.5,-16.2 92
+ready
+dream 334.72,-16.36
+shot 333,-16.3 11 318 22 0 up=0.5 fov=42
+wait 1
+fade in 3
+shot 333,-16.3 7.6 334 19 26 up=0.35 fov=40 &
+wait 2
+(Blue. Blue nearly up to his ears.)
+(Somebody is sitting in the middle of it, in the light.)
+Pip [surprised]: ...It's you.
+A voice: Hello, you.
+Pip [worried]: I asked the squirrel. She hadn't seen you.
+A voice: I've seen you, though.
+Pip [neutral]: Did you hear me on the piano?
+A voice: Every note.
+Pip [worried]: Some of them were wrong.
+A voice: Those were my favourites.
+Pip [neutral]: Are you far?
+A voice: Further on.
+Pip [happy]: That's what I SAID!
+A voice: Keep going, then. I'll leave a light on.
+wait 1.2
+fade out 2.6
+dream off
+light bluehour
+place Pip 256.6,17 10
+ready
+shot Pip 4.6 20 8 0 up=0.9 fov=40
+wait 0.6
+fade in 2
+Firefly [neutral]: You were mumbling again.
+Pip [surprised]: She was THERE, Firefly!
+Firefly [neutral]: What's she like?
+Pip [happy]: She's warm.
+Firefly [neutral]: You said that last time.
+Pip [happy]: She's STILL warm!
+item pressed_bluebell
+(He's holding a bluebell. It's already pressed.)
+Firefly [happy]: ...All right, then. Further on it is.
+flag dream_seen
+bars off 0.8 &
+camera follow 1.4
 
 == road_lights
 # The far road out past Reed Row, the first time Pip comes to it after the push: it was black as a boot, and now the lamps
@@ -462,6 +520,8 @@ shot 322,381 34 209 24 9 up=1 fov=50 &
 beat 10
 (Far behind them the village is keeping time. One after another, all the way down, the lamps catch.)
 shot Pip 3 32 5 0 up=0.95 fov=46
+Pip [surprised]: She said she'd leave a light ON!
+Firefly [happy]: That's a lot of lights, Pip.
 Pip [happy]: Hoiiiii. I can see the end of it.
 Firefly: That's not the end of it. But it's a good way down.
 bars off 0.8 &

@@ -155,6 +155,9 @@ view). Beside the target the bottom of the screen names it with the Talk button.
 - 2026-12-22: a quest with no `from:` and no targets in `wickwater_map.json` gets no marks at all (the bluebells had neither). Give both.
 - **Keep one quest's stops down one road.** A stop across the region costs the player a minute or more of running each way: before
   placing one, look at what comes next in `lines/story.txt` and put it on the way there.
+- **Somebody worth talking to** (2026-12-23): a small cream speech bubble, within 18 m, over any `== npc` whose next line Pip hasn't
+  heard (`Story3D.has_news`). It needs nothing in a new npc's block. It goes after a talk and comes back when a `case` gives them a
+  new line. Never over a thing to pick up (`sets: ..._found`), a swirl-eyed villager, or somebody indoors.
 - **Distinct from the rest:** doors (violet, a short faint beam) and minigame hosts (a small orange ring) are kept quiet, and the marks float, have ink
   outlines and never use a beam.
 - **Check:** `godot --headless --path . res://scenes/wickwater_3d.tscn -- --guide` walks the tadpole quest and a stop in each later stretch (who is marked, the

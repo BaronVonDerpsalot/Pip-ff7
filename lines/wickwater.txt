@@ -346,7 +346,7 @@ Fennick: Oh. Oh my. Is that a reed with a stem on it?
 (Pip turns the pipes' reed. Clack. Then the fiddle's peg. Creeeak. Then the drum. Dum. Each one slides a little closer to sounding right.)
 Pip [happy]: Is it tuned? It sounds tuned!
 (The three notes meet in the middle and hold. A chime goes through the lanterns, and every one of them steadies.)
-Fennick: Listen to that! In time at last!
+Fennick: Listen to that! In time at last! Nearly. The drummer is half a beat behind. I put it down to nerves.
 Fennick: For the first time in history, we might reach hour two. Tonight. If the Organ lets us.
 Pip [happy]: Hoiiiii! I'll hold the Organ off.
 Fennick: You will not. But thank you.
@@ -690,6 +690,10 @@ Pip [happy]: Then we'll put the festival right!
 Squirrel: Start with the loud ones. There's a frog shouting in Reed Row, she's lost her tadpoles. And there's a heron in the Hall Square who won't look up. I know everybody's trouble. It comes through the post.
 Squirrel: Well. I'm... I'll be... Right. Whenever the marsh needs a word sent, along the treetops, you say. Up's quicker.
 Pip [happy]: Thank you. Thank you, letter lady.
+Pip [neutral]: Did you see a lady, when you were running about? She's warm.
+Squirrel: I've seen everybody. Mostly from behind. Warm how?
+Pip [happy]: Just warm.
+Squirrel: ...No. I'd have remembered that.
 Squirrel: Pellicott's charging me for the sitting. Go on.
 
 == wk_runner_after
@@ -760,8 +764,10 @@ Firefly: The village is keeping time, Pip. And the road lamps follow the music.
 Pip [surprised]: So the far road's going to light up?
 Firefly: Let's go and see. Out past Reed Row. That's the way to the Lowmere.
 Firefly: Tidesend first. After that it's downhill.
+Firefly [worried]: I got most of the murk, Pip. One bit went over the wall, and it went downhill too.
+Pip [happy]: That's where WE'RE going!
 Pip [happy]: And we've got friends! There's you, and Mistle, and the whole band, and the toad!
-Firefly: The toad said no.
+Firefly: The toad said this once.
 Pip [happy]: He always says that first.
 
 == wk_far_road_dark
@@ -859,8 +865,8 @@ A voice: Loud counts. Be brave a bit longer.
 Pip: And after that?
 A voice: You're doing the right thing, Pip. Keep going.
 (He never told her his name.)
-Firefly: Who's her?
-Pip [happy]: She's warm. That's all I've got.
+Firefly: So that's her.
+Pip [happy]: I SAID she was warm.
 (Every step brings him no nearer. But in the grass by his foot there is one bluebell, already picked, already pressed, as if it had been waiting for him.)
 (Pip tucks it into his bundle, very carefully.)
 
