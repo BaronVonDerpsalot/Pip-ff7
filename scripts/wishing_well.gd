@@ -28,10 +28,6 @@ var _voice := AudioStreamPlayer3D.new()
 var busy := false
 
 
-static func is_well(story: String) -> bool:
-	return story.begins_with(PREFIX)
-
-
 ## What the well says next, and notes that it has.
 static func conversation(well: String) -> String:
 	var n := int(GameState.get_flag("well_talks", 0))
@@ -91,6 +87,10 @@ func _ready() -> void:
 
 
 # --- Talking --------------------------------------------------------------------------------------------------
+
+func prompt() -> String:
+	return "Well (shout down it)"
+
 
 func talk(box_top: bool) -> void:
 	var pip: Node3D = _host.pip_node()
