@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://dybood1q7bq3j"
-path="res://.godot/imported/sfx_crack.ogg-67c71f999b4c647e1e6d86d5b3ee452a.oggvorbisstr"
+path="res://.godot/imported/sfx_crack.ogg-b3308b2e35bac6fa13877222c0778e57.oggvorbisstr"
 
 [deps]
 
-source_file="res://tools/devlog_credits/audio/sfx_crack.ogg"
-dest_files=["res://.godot/imported/sfx_crack.ogg-67c71f999b4c647e1e6d86d5b3ee452a.oggvorbisstr"]
+source_file="res://assets/devlog/audio/sfx_crack.ogg"
+dest_files=["res://.godot/imported/sfx_crack.ogg-b3308b2e35bac6fa13877222c0778e57.oggvorbisstr"]
 
 [params]
 

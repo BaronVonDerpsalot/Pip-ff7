@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://7vqt3numbote"
-path="res://.godot/imported/sfx_squelch.ogg-84153dbe0a9dd2b37c0f00d4fb7f8723.oggvorbisstr"
+path="res://.godot/imported/sfx_squelch.ogg-eba3fd5b1f063a6d5095ddba7f1311f3.oggvorbisstr"
 
 [deps]
 
-source_file="res://tools/devlog_credits/audio/sfx_squelch.ogg"
-dest_files=["res://.godot/imported/sfx_squelch.ogg-84153dbe0a9dd2b37c0f00d4fb7f8723.oggvorbisstr"]
+source_file="res://assets/devlog/audio/sfx_squelch.ogg"
+dest_files=["res://.godot/imported/sfx_squelch.ogg-eba3fd5b1f063a6d5095ddba7f1311f3.oggvorbisstr"]
 
 [params]
 
