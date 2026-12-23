@@ -37,7 +37,7 @@ Mistle [worried, scared]: Pip. It's happening. I'm doing the thing again. On. Of
 Mistle [worried, scared]: The visitors. Their eyes. They're all over the market, in little clumps, with that purple mist round their ankles, and the music slips every time one goes by.
 Pip [happy]: I know a cure!
 Firefly: Gently, Pip.
-Mistle [happy, happy]: And there's a drummer on the Bandstand with the same eyes. The band needs him awake as much as it needs a skin.
+Mistle [happy, happy]: And there's a drummer on the Bandstand with the same eyes. The band needs him awake as much as it needed a skin.
 Mistle [neutral, neutral]: Look for the mist. Stand near, and let one off. I think the band comes back a bit with every one you wake.
 
 == wk_mistle_waiting
@@ -257,7 +257,7 @@ Pip [happy]: (whispering) ...Twitch!
 # Story Room: se_pond_wall_seat, se_organ_day
 (The low stone wall round the pond is worn smooth on top.)
 (In one place the stone is dished into a seat, where generations of the village have sat to watch the Organ breathe.)
-(It is the size of a house, made of tangled reeds and long pale bones, and it is fast asleep.)
+(The Organ is the size of a house, made of tangled reeds and long pale bones, and it is fast asleep.)
 (Every so often one of the pipes on its back lets out a breath, and the tune goes on.)
 # The user, 20 Dec: the first time, Pip doesn't know, and almost wakes it. After this he only ever whispers here.
 Pip [happy]: Hoiiiiiii, Organ!
@@ -313,7 +313,7 @@ Fennick: In time, in tune, in tails. The overture awaits. I owe you a seat in th
 
 == wk_band_found_again
 (Already got this part, wrapped up with the others.)
-Pip: One reed, one string, one skin. In the sack!
+Pip: That one's in the sack!
 
 == wk_band_reed
 (A green reed at the edge of Lantern Lake, tall and thick in the stem. It is the one that has been humming.)
@@ -324,8 +324,10 @@ Pip [happy]: This is the one. Fresh, green, fat in the stem. A reed for Fennick'
 Pip [happy]: A string for Fennick's fiddle! It used to hold up lanterns. Now it gets to be music!
 
 == wk_band_skin
-(A drum skin on a drying frame, stretched tight and nearly dry. A frog drummer's initials are on it.)
-Pip [happy]: A skin! It's dry enough! Mostly! It says "property of the second drummer". He'll be fine.
+(A drum skin on a drying frame, stretched tight and nearly dry. There is writing round the rim.)
+Pip [happy]: A skin! It's dry enough! Mostly! It's got writing on!
+Firefly: It says "property of the second drummer", Pip.
+Pip [happy]: He'll be fine.
 
 == wk_band_rail
 # Story Room: se_band_rail_sign. Before Firefly joins.
@@ -485,7 +487,7 @@ Teeterlow: Any bunting? No. Don't tell me where it is, just tell me it's coming.
 
 == wk_teeterlow_reward
 # Story Room: ph_h1q2_bunting (the finishing talk); the prize is new wording
-(Pip holds out six scraps of bunting, and one very high-up piece that is slightly on fire from Firefly's enthusiasm.)
+(Pip holds out five scraps of bunting, and one very high-up piece that is slightly on fire from Firefly's enthusiasm.)
 Teeterlow: All of it. Even the bit up the tree. I can't look at it, but I can feel that it's all there.
 Teeterlow: Thank you. Here's something from my fallen-from-trees collection, and a few pebbles for the trouble.
 Pip [happy]: A spoon!
@@ -500,11 +502,11 @@ Pip: Got it! Already got it!
 
 == wk_bunting_1
 (A rope of bunting, tangled in the pipes of the Organ, where the wind dropped it. The Organ snores gently around it.)
-Pip [happy]: One bit of bunting. A bit wet. Mostly there.
+Pip [happy]: A bit of bunting! A bit wet. Mostly there.
 
 == wk_bunting_2
 (Bunting, draped across a stall roof like a very festive cat.)
-Pip [happy]: Climbed it, grabbed it, didn't fall off. Two!
+Pip [happy]: Climbed it, grabbed it, didn't fall off. Bunting!
 
 == wk_bunting_3
 (Bunting on a washing line, between a vest and a very surprised sock.)
@@ -524,7 +526,7 @@ Firefly: Let me. But I'll need feeding.
 Pip [happy]: Hoiiiiii! Here you go. Don't tell anyone where it came from.
 Firefly: ...Thank you. That was awful. Hold still.
 (Firefly flares, spirals up through the branches, and brings the bunting down in her little arms, glowing slightly.)
-Pip [happy]: Five and a bit! Well, six. Six!
+Pip [happy]: The high-up bit! It's warm!
 
 == wk_bunting_6
 (Bunting floating in the foot bath, as if the festival had decided to bathe.)

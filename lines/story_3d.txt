@@ -24,7 +24,7 @@
 == npc market_stallholders
 square: A
 name: Ice cream counter
-talk: ph_ice_cream_counted res://lines/playthrough.txt
+talk: lm_ice_cream_counted res://lines/lantern_market.txt
 again: lm_stallholder_again res://lines/lantern_market.txt
 sets: tub_counted
 
@@ -377,6 +377,11 @@ to: bark_band_festival
 == bark_swap bark_band_strings
 when: flag:band_tuned
 to: bark_band_festival
+
+# The washing frog stops saying the tadpoles are lost once they are home (THE-274).
+== bark_swap bark_washing_frog
+when: flag:tadpoles_returned
+to: bark_washing_frog_after
 
 # --- The swirl-eyed villagers (THE-203). Roster for the tracker: == @villagers in lines/quests.txt. ---
 # The visitors stand about the Lantern Market in ones, twos and threes, one id a group (VisitorGroups): not there until they arrive.

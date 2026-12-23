@@ -45,7 +45,7 @@ Pip: Somebody enjoyed their tea.
 
 == bin_find_soggy_ticket
 (Rummage, rummage...)
-Pip: Admit one. To where, though?
+Pip: A ticket! To where, though?
 (Pip pockets a soggy ticket.)
 
 == bin_find_bent_spoon
