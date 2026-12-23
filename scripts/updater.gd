@@ -12,6 +12,13 @@ extends Node
 ##   dropped and the last good one (or the game as it was given) comes back.
 ##
 ## Off everywhere except a gift build that the build scripts stamped with res://update_base.json.
+##
+## The title tells her about updates (title_screen.gd, which a patch can change). This file can't change once she has the
+## game, so the title may only lean on what is here now: `changed`, `note`, `version` and `told()`.
+
+signal changed           ## `note` has something new to say
+
+enum Note { NOTHING, WAITING, ARRIVED }   ## WAITING: downloaded, there from the next start. ARRIVED: in the game, not told yet
 
 const BASE_FILE := "res://update_base.json"
 const FOLDER := "user://updates/"
@@ -20,12 +27,14 @@ const SAVES := "user://saves/"
 const URL_ARG := "--update-url="    # tests point it at a local server
 const MAX_TRIES := 2
 const TRIAL_SECONDS := 6.0
+const KEEP_RENDERER := "--keep-renderer"   # RendererRelaunch.NO_CHOICE_ARG, which can't be named here
 const MAX_BYTES := 1500 * 1024 * 1024
 
+var note := Note.NOTHING
+var version := 0         ## the update laid over the game now (its UTC time, yymmddHHMM), 0 for the game as it was given
 var _base := ""          # which gift build this is; a patch is only ever for one
 var _url := ""           # the manifest
 var _state := ConfigFile.new()
-var _running := 0        # the patch version laid over the game now, 0 for none
 var _on_trial := false
 var _watch: Watch
 
@@ -65,6 +74,9 @@ func _ready() -> void:
 	await get_tree().create_timer(TRIAL_SECONDS, true, false, true).timeout
 	if _on_trial and not _judge():
 		return
+	if version > 0 and int(_state.get_value("updates", "told", 0)) != version:
+		note = Note.ARRIVED
+		changed.emit()
 	await _fetch()
 
 
@@ -105,8 +117,8 @@ func _load(patch: Dictionary) -> bool:
 	if not ProjectSettings.load_resource_pack(FOLDER + str(patch.file), true):
 		push_warning("Updater: couldn't open %s" % patch.file)
 		return false
-	_running = int(patch.version)
-	print("Updater: running update %d" % _running)
+	version = int(patch.version)
+	print("Updater: running update %d" % version)
 	return true
 
 
@@ -119,12 +131,15 @@ func _judge() -> bool:
 		_state.set_value("updates", "tries", 0)
 		_save()
 		_on_trial = false
+		print("Updater: kept update %d" % version)
 		return true
-	push_warning("Updater: update %d broke the start, dropping it" % _running)
+	push_warning("Updater: update %d broke the start, dropping it" % version)
 	_on_trial = false
 	_drop_trial()
 	var args := PackedStringArray(["--"])
-	args.append_array(OS.get_cmdline_user_args())
+	for arg in OS.get_cmdline_user_args():
+		if arg != KEEP_RENDERER:   # kept, Simple graphics would come back up in Forward+ and stay there
+			args.append(arg)
 	OS.set_restart_on_exit(true, args)
 	get_tree().quit()
 	return false
@@ -138,6 +153,14 @@ func _exit_tree() -> void:
 	_on_trial = false
 	_state.set_value("updates", "tries", maxi(int(_state.get_value("updates", "tries", 1)) - 1, 0))
 	_save()
+
+
+## The title has shown her that the update arrived: once is enough.
+func told() -> void:
+	if note == Note.ARRIVED:
+		note = Note.NOTHING
+		_state.set_value("updates", "told", version)
+		_save()
 
 
 ## Is there a screen up, with every autoload in place?
@@ -181,18 +204,18 @@ func _fetch() -> void:
 	if json.parse((reply[3] as PackedByteArray).get_string_from_utf8()) != OK or not json.data is Dictionary:
 		return
 	var offer: Dictionary = json.data
-	var version := int(offer.get("version", 0))
+	var offered := int(offer.get("version", 0))
 	var size := int(offer.get("size", 0))
 	var bad: Array = _state.get_value("updates", "bad", [])
-	var have := _running
+	var have := version
 	for slot in ["trial", "good"]:
 		have = maxi(have, int((_state.get_value("updates", slot, {}) as Dictionary).get("version", 0)))
-	if str(offer.get("base", "")) != _base or version <= have or bad.has(version) or size <= 0 or size > MAX_BYTES:
+	if str(offer.get("base", "")) != _base or offered <= have or bad.has(offered) or size <= 0 or size > MAX_BYTES:
 		return
 	var from := str(offer.get("url", ""))
 	if not from.begins_with("http"):
 		from = _url.get_base_dir().path_join(from)
-	var patch := {"version": version, "file": "update-%d.pck" % version, "size": size}
+	var patch := {"version": offered, "file": "update-%d.pck" % offered, "size": size}
 	var part := FOLDER + str(patch.file) + ".part"
 	var download := HTTPRequest.new()
 	download.download_file = part
@@ -212,8 +235,10 @@ func _fetch() -> void:
 	_state.set_value("updates", "trial", patch)
 	_state.set_value("updates", "tries", 0)
 	if _save():
-		print("Updater: update %d is ready for the next start" % version)
+		print("Updater: update %d is ready for the next start" % offered)
 		_tidy()
+		note = Note.WAITING
+		changed.emit()
 
 
 ## Read a megabyte a frame, so a big patch doesn't stall the game.
@@ -237,7 +262,7 @@ func _save() -> bool:
 
 ## Removes patches and half downloads that nothing points at. The one in use is never removed.
 func _tidy() -> void:
-	var keep := ["state.cfg", "update-%d.pck" % _running]
+	var keep := ["state.cfg", "update-%d.pck" % version]
 	for slot in ["trial", "good"]:
 		keep.append(str((_state.get_value("updates", slot, {}) as Dictionary).get("file", "")))
 	for file in DirAccess.get_files_at(FOLDER):
@@ -246,8 +271,8 @@ func _tidy() -> void:
 
 
 ## A copy of the saves from before a patch first runs, in case one ever needs putting back by hand.
-func _copy_saves(version: int) -> void:
-	var to := "user://saves_before_%d/" % version
+func _copy_saves(before: int) -> void:
+	var to := "user://saves_before_%d/" % before
 	if not DirAccess.dir_exists_absolute(SAVES) or DirAccess.make_dir_recursive_absolute(to) != OK:
 		return
 	for file in DirAccess.get_files_at(SAVES):
