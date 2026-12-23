@@ -1229,6 +1229,7 @@ func _murk_step(args: PackedStringArray, _opt: Dictionary) -> void:
 func _ensure_murk() -> void:
 	if murk == null:
 		murk = MurkWall.new()
+		murk.lamps = host.get("_lamp_lights")
 		murk.position = Vector3(MURK_AT.x, float(host.call("_ground_y", MURK_AT.x, MURK_AT.y)), MURK_AT.y)
 		add_child(murk)
 

@@ -22,6 +22,7 @@ const GULP_SOUND := preload("res://assets/audio/skim/plop.ogg")
 const WIN_SCORE := 15
 ## Seconds he teeters at a wall or his tail before he crashes.
 const TEETER := 0.3
+const EASY_TEETER := 0.7
 ## Seconds he waits, open to a first turn, when a go starts.
 const READY := 0.7
 ## Below this score, ice creams keep off the outermost cells.
@@ -92,6 +93,8 @@ var _env: Environment
 var _label: Label
 var _big: Label
 var _hint: Label
+var _note: Label              # a word at the top as he nears the end
+var _note_left := 0.0
 var _card: Panel              # the dark backing behind the words of a card
 var _party: Array[Node3D] = []  # the ice creams that rain down on a win
 var _seg_mesh: SphereMesh
@@ -201,6 +204,11 @@ func _build_ui() -> void:
 	_label = _make_label(44, 12)
 	_label.position = Vector2(48, 30)
 	layer.add_child(_label)
+	_note = _make_label(52, 14)
+	_note.position = Vector2(0, 100)
+	_note.size = Vector2(1920, 80)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layer.add_child(_note)
 	_card = Panel.new()
 	_card.position = Vector2(400, 330)
 	_card.size = Vector2(1120, 460)
@@ -414,6 +422,8 @@ func _clear_party() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_note_left = maxf(0.0, _note_left - delta) if _state == "playing" else 0.0
+	_note.modulate.a = minf(1.0, _note_left * 3.0)
 	_read_stick()
 	var trip := minf(1.0, 0.55 + _score * 0.03) if _state != "over" else 0.15
 	_ground_mat.set_shader_parameter("trip", trip * (0.5 if GameSettings.reduce_flashing else 1.0))
@@ -458,7 +468,7 @@ func _advance(delta: float) -> void:
 	_timer += delta
 	if _teetering:
 		if _queued.is_empty():
-			if _timer < TEETER:
+			if _timer < (EASY_TEETER if MinigameAssist.easy() else TEETER):
 				return
 		_timer = _step_seconds()
 	if _timer >= _step_seconds():
@@ -507,6 +517,12 @@ func _eat() -> void:
 		_win()  # not a free cell left: nobody can do better
 	else:
 		_refresh()
+		HudPop.pop(_label)
+		var word := "" if _encore else HudPop.milestone(_score, WIN_SCORE)
+		if word != "":
+			_note.text = word
+			_note_left = 1.4
+			HudPop.pop(_note, 1.3)
 
 
 func _win() -> void:

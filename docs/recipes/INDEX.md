@@ -27,6 +27,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | add or change a surprise, a running gag or a set piece in the town | `surprises.md` |
 | change Pip's freestyle rap, its words or its listening program | `rap.md` |
 | put a joke or a memory on a wall as graffiti | `graffiti.md` |
+| add to or change the lore glossary in the pause menu | `glossary.md` |
 | write barks, signs, lore books, filler text | `world-filler.md` |
 | add or place a minigame | `minigame-spots.md`, `platformer.md`, `rhythm`/`music.md`, `minigames-3d.md` (3D contract, arena host) |
 | change the zorbing hill, its ball or Pip's outfit in it | `zorbing.md` |
@@ -65,6 +66,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change photo mode, Pip's album, his captions or the stats page | `photo-and-stats.md` |
 | sound, stems, music | `music.md`, `stems.md` |
 | crowd or ambient sound that follows the villagers | `crowd-ambience.md` |
+| the sound of a place (fountain, steam, reeds, birds, night), or footsteps by ground | `place-sounds.md` |
 | a timed course, race or tiptoe | planned: `docs/plans/recipe-candidates.md` (row 1) |
 | a shop | planned, design call first: `docs/plans/recipe-candidates.md` |
 
