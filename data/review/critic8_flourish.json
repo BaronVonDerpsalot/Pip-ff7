@@ -7,5 +7,16 @@
 	"pr": 574,
 	"card": "THE-242",
 	"added": "2026-12-23",
-	"order": 34
+	"order": 34,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-4,
+			14
+		]
+	}
 }
