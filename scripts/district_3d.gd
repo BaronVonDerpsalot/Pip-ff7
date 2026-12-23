@@ -2814,6 +2814,7 @@ func _marker(text: String, pos: Vector3, kind: String, interior := "", exit_to :
 	var ring_col := Color("ffd36a") if kind == "quest" else (Color("b98cff") if kind == "door" else (Color("ff7a5c") if kind == "exit" else Color("7fd0ff")))
 	var ring := _cyl(1.6, 0.03, _mat(0, ring_col, Color.WHITE, 1.0, 0.8), pos + Vector3(0, 0.1, 0), null, false, 20)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.add_to_group(&"marker_rings")   # left out of the picture in cutscenes (Cinema3D)
 	_chunk_marker_list.append({"text": text, "pos": pos, "kind": kind, "interior": interior, "exit_to": exit_to})
 
 

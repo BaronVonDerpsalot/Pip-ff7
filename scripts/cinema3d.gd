@@ -31,6 +31,13 @@ const MARCH_GROUPS := [1, 3, 2, 3, 1, 2]   ## how the visitors come: in ones, tw
 const CROWD_KINDS := [["frog", "croaksworth"], ["squirrel", "twitch"], ["frog", "bulratha"], ["squirrel", "nutley"],
 		["frog", "spawnbury"], ["squirrel", "pellicott"]]
 
+## Who comes to watch (`crowd`): creature and skin, frogs and squirrels first because it's their village.
+const AUDIENCE := [["frog", "croaksworth"], ["squirrel", "nutley"], ["otter", ""], ["frog", "spawnbury"], ["squirrel", "twitch"],
+		["hedgehog", ""], ["frog", "bulratha"], ["goose", ""], ["squirrel", "pellicott"], ["badger", ""], ["mouse_child", ""]]
+const CROWD_GAP := 1.45   ## metres between neighbours, and between rows
+const CROWD_ROW := 1.5
+const CROWD_ROOM := 1.0   ## how close Pip gets before they step aside
+
 var host: Node3D
 var story: Node               # Story3D: asked for points, never the other way about
 var beat := 0.0               ## beats since the scene began, held to the music when it plays
@@ -150,10 +157,13 @@ func run(verb: String, args: PackedStringArray) -> void:
 		"uncast":
 			for id in plain:
 				_uncast(id)
+		"crowd":
+			_crowd_step(plain, opt)
 		"keep":
 			for id in plain:
-				if not _keep.has(id):
-					_keep.append(id)
+				for who: String in (_crowd_ids() if id == "crowd" else [id]):
+					if not _keep.has(who):
+						_keep.append(who)
 		"place":
 			_place(plain)
 		"move":
@@ -293,6 +303,8 @@ func _hide_signs() -> void:
 	for sp: Dictionary in host.get("_active_spots"):   # the rings on the ground round the minigame hosts
 		if is_instance_valid(sp.get("ring")):
 			_hide(sp["ring"])
+	for ring in get_tree().get_nodes_in_group(&"marker_rings"):   # and round the marked places
+		_hide(ring)
 
 
 func _hide(n: Node) -> void:
@@ -803,6 +815,71 @@ func _uncast(id: String) -> void:
 	if _cast.has(id) and is_instance_valid(_cast[id]):
 		(_cast[id] as Node).queue_free()
 	_cast.erase(id)
+
+
+## crowd <how many> <point> <yaw> <from> <to> [arc=140]: villagers in curved rows, `from` to `to` metres off the point on the `yaw`
+## side of it, all looking at it. Nobody stands in a wall, on Pip or on anyone cast before them. `dance` gets them dancing,
+## `keep crowd` leaves them standing afterwards (they make way for Pip), crowd off sends them home.
+func _crowd_step(args: PackedStringArray, opt: Dictionary) -> void:
+	for id in _crowd_ids():
+		_uncast(id)
+	if args.size() < 5:
+		return
+	var mid := _point(args[1])
+	if mid == Vector3.INF:
+		return
+	var arc := deg_to_rad(float(opt.get("arc", "140")))
+	var taken: Array[Vector3] = [_point("Pip")]
+	for id: String in _cast:
+		taken.append(cast_position(id))
+	var made := 0
+	var r := float(args[3])
+	var row := 0
+	while r <= float(args[4]) and made < int(args[0]):
+		var places := maxi(int(arc * r / CROWD_GAP), 2)
+		for k in places:
+			if made >= int(args[0]):
+				break
+			var jog := sin(row * 5.1 + k * 2.3)   # nobody lines up like fence posts
+			var a := deg_to_rad(float(args[2])) + arc * ((k + 0.5 * (row % 2)) / float(places - 1) - 0.5) + jog * 0.25 / r
+			var at := mid + Vector3(sin(a), 0, cos(a)) * (r + cos(row * 3.7 + k * 4.1) * 0.3)
+			if taken.any(func(t: Vector3) -> bool: return Vector2(t.x - at.x, t.z - at.z).length() < 1.05) or not host.call("_free", Vector2(at.x, at.z)):
+				continue
+			var kind: Array = AUDIENCE[(made * 7 + row) % AUDIENCE.size()]
+			var look := {"act": ["idle", "idle_2", "chat"][made % 3], "h": "%.2f" % [0.95, 1.08, 0.86, 1.0, 0.8][made % 5],
+					"hue": "%.2f" % (fmod(made * 0.23, 1.0) if kind[0] == "frog" or kind[0] == "squirrel" else 0.0)}
+			if made % 4 == 1:
+				look["prop"] = ["boater_hat", "bead_necklace", "round_glasses"][(made / 4) % 3]
+			var kc := _creature(kind[0], kind[1], look)
+			at.y = _floor(at.x, at.z)
+			kc.position = at
+			kc.rotation.y = a + PI + jog * 0.2
+			_cast["crowd_%d" % made] = kc
+			made += 1
+		r += CROWD_ROW
+		row += 1
+
+
+func _crowd_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in _cast:
+		if id.begins_with("crowd_"):
+			out.append(id)
+	return out
+
+
+## Those who stayed on after the scene step out of Pip's way as he comes through.
+func _make_way(delta: float) -> void:
+	var pip: Node3D = host.get("_pip")
+	for id in _keep:
+		if not id.begins_with("crowd_") or not is_instance_valid(_cast.get(id)):
+			continue
+		var node := _cast[id] as Node3D
+		var off := Vector2(node.position.x - pip.position.x, node.position.z - pip.position.z)
+		if off.length() < CROWD_ROOM:
+			var to := off.normalized() * (CROWD_ROOM - off.length()) * minf(1.0, delta * 9.0)
+			if host.call("_free", Vector2(node.position.x, node.position.z) + to):
+				node.position += Vector3(to.x, 0, to.y)
 
 
 ## place <Pip | cast id> <x,z> [yaw]: puts someone somewhere at once (under a cut or a fade).
@@ -1674,6 +1751,8 @@ func _process(delta: float) -> void:
 		Music.ensure(self).drive(_fight_level)
 	if _visitor_level >= 0.0 and _music_home != Vector2.INF:
 		Music.ensure(self).drive(_visitor_level)
+	if not on and not _keep.is_empty():
+		_make_way(delta)
 	_poll -= delta
 	if _poll > 0.0 or story.get("busy") == true:
 		return
