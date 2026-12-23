@@ -56,11 +56,13 @@ const HALF_WIDTH := 55.0
 const REACH := PIP_RADIUS * 0.85
 ## Where he hovers under the first card and dances over the winning one, as a share of the screen's height.
 const READY_HEIGHT := 0.2
+const HOP := 0.45                ## how hard he farts on the winner's card, of a flying fart
 
 var _rng := RandomNumberGenerator.new()
 var _live: PipLive3D
 var _pip: Sprite2D
 var _vel := 0.0
+var _hops := 0
 ## ready (the first card), flying, won, down, leaving
 var _state := "ready"
 var _score := 0
@@ -241,8 +243,13 @@ func _process(delta: float) -> void:
 			_fall(delta)
 			_move(delta, speed)
 			if _state == "won":
-				if _pip.position.y > SIZE.y * READY_HEIGHT and _vel > 0.0:
+				# Little hops, so he stays in the picture, and a loop on every fourth.
+				if _pip.position.y > SIZE.y * READY_HEIGHT + 40.0 and _vel > 0.0:
 					_flap()
+					_vel = -lift * HOP
+					_hops += 1
+				if _hops % 4 == 0 and _hops > 0:
+					_pip.rotation = -TAU * smoothstep(0.0, 1.0, inverse_lerp(-lift * HOP, lift * HOP, _vel))
 			else:
 				_spawn(speed)
 				if autopilot:
@@ -363,12 +370,14 @@ func _pass() -> void:
 ## He dances on over the card, out of reach of everything.
 func _win() -> void:
 	_state = "won"
+	_hops = 0
 	_card_at = _time
 	_safe = 0.0
 	_pip.modulate.a = 1.0
 	_say("", 0.0)
 	GameState.set_flag(DONE_FLAG)
 	_voice.say("villager", "He did it! On nothing but wind!", "happy")
+	WinFlourish.throw(self)
 	Feel.rumble(&"heavy")
 	_refresh()
 

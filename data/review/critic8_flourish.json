@@ -1,0 +1,22 @@
+{
+	"title": "Winning feels like winning",
+	"look": [
+		"Win a minigame: paper flies up from both corners. After fart flight, the mushroom snake and zorbing, Pip also plays a fanfare. You know what on.",
+		"Is the fanfare the right amount of stupid?"
+	],
+	"pr": 574,
+	"card": "THE-242",
+	"added": "2026-12-23",
+	"order": 34,
+	"jump": {
+		"chapter": "wk_arrive",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-4,
+			14
+		]
+	}
+}

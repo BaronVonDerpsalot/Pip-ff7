@@ -702,6 +702,7 @@ func _win() -> void:
 		t.tween_interval(k * 0.14)
 		t.tween_callback(_play.bind(COIN, [0.8, 1.0, 1.2, 1.6][k] as float))
 	Feel.rumble(&"heavy")
+	WinFlourish.throw(self, false)
 	_bounce(5)
 	_bubble.text = "SOLVED! A whole %s one! I helped. You're welcome." % _level_word()
 	_refresh()

@@ -719,6 +719,7 @@ func _win() -> void:
 		_burst(Vector3(x, 1.5, 0), LANE_COLOURS[int(x + 5.0) / 3], 40, 8.0, 0.08)
 	_voice.say("bulratha", "Encore! Encore!", "happy")
 	Feel.rumble(&"heavy")
+	WinFlourish.throw(self, false)
 	_say("The crowd is yours!")
 
 

@@ -516,6 +516,7 @@ func _win() -> void:
 	_ice.visible = false
 	_state = "won"
 	Feel.rumble(&"heavy")
+	WinFlourish.throw(self)
 	var free := _free_cells(0)
 	free.shuffle()
 	for c: Vector2i in free.slice(0, 24):
