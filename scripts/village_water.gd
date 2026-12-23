@@ -135,9 +135,13 @@ func _age(delta: float) -> void:
 
 ## Is there water over the ground here, in a meadow pond or the lake?
 func wet(at: Vector2) -> bool:
-	for pd: Dictionary in _host._terrain.ponds:
+	return wet_at(_host, at)
+
+
+static func wet_at(host: Node3D, at: Vector2) -> bool:
+	for pd: Dictionary in host._terrain.ponds:
 		if at.distance_to(pd["c"]) < float(pd["r"]) + 12.0:
-			return _host._ground_y(at.x, at.y) < TOP
+			return host._ground_y(at.x, at.y) < TOP
 	return false
 
 

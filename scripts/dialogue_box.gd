@@ -373,6 +373,8 @@ func _show() -> void:
 		_babble.say(line.speaker, line.text, line.get("mood", ""))
 	else:
 		_babble.stop()
+	if line.speaker == "":
+		LineSounds.play(self, line.text)
 	_talk_left = maxf(TALK_LEAST, line.text.length() * TALK_A_LETTER)
 	on_show = {"speaker": line.speaker, "expression": line.get("expression", ""), "talking": true, "box": get_instance_id()}
 	line_shown.emit(_at)

@@ -125,3 +125,16 @@ func test_firefly_follows_pip_on_the_marsh() -> void:
 	screen.pip.farted.emit(screen.pip.position)
 	check(f._glow > FireflyFollower.GLOW_REST, "a fart didn't make her flare")
 	screen.queue_free()
+
+
+## The talks here are filmed a row a line, so a line added or cut without its row would play to the wrong picture.
+func test_every_line_has_its_shot() -> void:
+	for talk: Array in [["pr_overworld", PrologueOverworld.VALLEY_LOOKS], ["pr_nightfall", PrologueOverworld.NIGHT_LOOKS]]:
+		var box := DialogueBox.open(get_tree(), talk[0], false, PrologueOverworld.LINES)
+		check(box != null, "%s has no lines" % talk[0])
+		if box == null:
+			continue
+		var lines := box._lines.size()
+		check(lines == talk[1].size(), "%s has %d lines and %d shots" % [talk[0], lines, talk[1].size()])
+		box.queue_free()
+		await frames(2)

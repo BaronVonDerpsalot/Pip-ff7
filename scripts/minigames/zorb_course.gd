@@ -15,7 +15,7 @@ const SLOPES := [[0.0, 0.10], [30.0, 0.19], [115.0, 0.14], [200.0, 0.28], [265.0
 ## Half the run's width, from s onwards (blended over 12 m).
 const WIDTHS := [[0.0, 7.0], [110.0, 5.0], [200.0, 6.0], [278.0, 4.0], [350.0, 6.5], [440.0, 4.2], [500.0, 9.0]]
 ## Stretches with hay bales down both sides. Elsewhere the edges are open and Pip can go off them.
-const RAILS := [[0.0, 75.0], [190.0, 240.0], [345.0, 385.0], [495.0, END]]
+const RAILS := [[0.0, 75.0], [190.0, 240.0], [345.0, 385.0], [468.0, END]]
 ## Streams across the run: [from s, to s]. A kicker ramp throws the ball over.
 const GAPS := [[160.0, 166.0], [405.0, 412.0]]
 const RAMP_LENGTH := 9.0

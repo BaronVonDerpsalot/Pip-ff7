@@ -2,7 +2,7 @@ class_name FrogChorus
 extends Node3D
 ## A few frogs singing on lily pads at the edge of one pool, with notes rising off them: the place to go to hear the
 ## marsh frogs (private sound, docs/recipes/music.md). Their croaking grows as Pip comes near and the music makes
-## room for it. Without the private file the frogs sit there quietly, with no notes.
+## room for it. Without the private file the repo's own frogs sing (Sfx).
 
 const PAD := preload("res://assets/fancy_world/models/lily_large.glb")
 ## Metres: full volume within NEAR, down to FAR_DB at FAR and beyond.

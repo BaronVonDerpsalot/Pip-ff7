@@ -45,5 +45,5 @@ The sneak past the Organ (`pond_lullaby`) is the example. On the spot: `when:` c
 - A number the game copies once in `_ready` (the gas refill) only changes on the next visit.
 - Skip leaves and sets `skipped_<id>`, which counts as getting through it for a quest spot (below).
 - The two failable set pieces (tiptoe, barrow race) are in `district_3d.gd`: after two fails the same card offers try again, easy mode, or skip, and skipping sets the block's `sets:` flag and pays its `on_set`.
-- Symbol sudoku asks `easy()` itself: Pip's hints are then always right, instead of every third one. Not eased: the frog duet's three slips and eight notes (constants). The dance-off also has its own Easy, Normal and Hard, picked on its first card.
+- Symbol sudoku asks `easy()` itself: Pip's hints are then always right, instead of every third one. So do the frog duet (six notes to win, five slips), fart flight (four bumps) and Mushroom Snake (longer to turn away from a wall). The dance-off also has its own Easy, Normal and Hard, picked on its first card.
 - Probe: `godot --headless --path . res://tests/run_tests.tscn -- only=minigame_assist`; pictures: `scratch/minigame_assist/shot.tscn`.

@@ -2,7 +2,7 @@ class_name SmallWildlife
 extends Node3D
 ## The small wildlife round Pip in the 3D places (THE-316): birds pecking about that take off when he runs at them, a flock now
 ## and then across the sky, butterflies by day, dragonflies over the water, fish that rise and leave rings, and fireflies after
-## dusk. Scenery only: nothing here talks, sounds, blocks the way or is saved.
+## dusk. Scenery only: nothing here talks, blocks the way or is saved. PlaceSounds gives a take-off and a jump their sounds.
 ##
 ## Everything lives within REACH of Pip and moves on as he does. Each kind is one MultiMesh, so one draw call however many there
 ## are, with no lights and no shadows. Off on the Low graphics tier. The places differ only in how they answer the questions
@@ -39,6 +39,9 @@ const PALETTE: Array[Color] = [Color("b07e52"), Color("5f9fd6"), Color("8f8a90")
 const TONES := {"morning": Color(1.0, 0.97, 0.92), "day": Color(1.0, 1.0, 1.0), "afternoon": Color(1.0, 0.96, 0.88),
 	"golden": Color(1.0, 0.88, 0.72), "dusk": Color(0.62, 0.52, 0.66), "bluehour": Color(0.4, 0.42, 0.66), "night": Color(0.3, 0.35, 0.6)}
 const EVENING: Array[String] = ["dusk", "bluehour", "night"]
+
+signal took_off(at: Vector3)     ## a flock has gone up
+signal jumped(at: Vector3)       ## a fish has come down again
 
 # What the place answers.
 var pip_at: Callable            ## () -> Vector3
@@ -359,6 +362,7 @@ func _send_up(flock: Dictionary, pip: Vector3) -> void:
 	flock["back"] = AWAY_S + _rng.randf_range(BACK_S.x, BACK_S.y)
 	var at: Vector2 = flock["at"]
 	var off := (at - Vector2(pip.x, pip.z)).normalized()
+	took_off.emit(Vector3(at.x, pip.y, at.y))
 	for b: Dictionary in flock["birds"]:
 		var way := off.rotated(_rng.randf_range(-0.55, 0.55)) * _rng.randf_range(4.0, 6.0)
 		b["late"] = _rng.randf() * 0.4
@@ -610,6 +614,7 @@ func _run_fish(delta: float, by: Vector2) -> void:
 	var to: Vector3 = _leap["to"]
 	if k >= 1.0:
 		ring(to, 2.0, 1.0)
+		jumped.emit(to)
 		_leap = {}
 		_fish.visible = false
 		return

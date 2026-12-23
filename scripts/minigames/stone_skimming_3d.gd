@@ -12,7 +12,10 @@ extends Minigame3D
 
 const LAKE_SHADER := preload("res://scripts/minigames/stone_skim_lake.gdshader")
 const INK := Color(0.16, 0.1, 0.09)
+const CREAM := Color(1, 0.98, 0.92)
 const BANK_Y := 0.12
+## How far either side of the best angle the dial is green, in degrees.
+const GREEN := 6.0
 const SFX := "res://assets/audio/skim/"
 const LAPPING := "res://assets/audio/ambience/lake_lapping.ogg"
 ## Seconds between the second press and the stone leaving Pip's hand.
@@ -24,6 +27,15 @@ const BEST_FLAG := "skim_best"
 const DONKEY := 7
 const DONE_FLAG := "skim_done"
 const GRAVITY := 9.8
+## The camera keeps this far behind the stone, and goes no further out than FOLLOW_MOST (metres).
+const FOLLOW_BEHIND := 7.0
+const FOLLOW_MOST := 30.0
+## Seconds the camera stays over the plop before it comes back to Pip.
+const PLOP_WATCH := 1.6
+## Seconds the result ignores the button, so a late press doesn't throw it away unread.
+const CARD_GUARD := 0.35
+## Where the meters are: a dark plate at the bottom right.
+const PLATE := Rect2(1180, 640, 640, 370)
 ## A stone hitting the water steeper than this sinks. The 2D prototype had 28, which made its own green sweet spot
 ## (20 degrees) plop below full power; 34 makes the sweet spot the best throw (THE-231).
 const MAX_IMPACT := 34.0
@@ -85,6 +97,8 @@ var _angle := 0.0
 var _best := 0
 var _pad := false       # whether the player last touched a pad: prompts follow
 var _throws := 0
+var _follow := 0.0      # how far out over the water the camera has gone after the stone, in metres
+var _done_for := 0.0    # seconds since the stone sank
 var _result := ""       # how the last throw went
 var _windup := 0.0
 var _pose: Tween
@@ -96,6 +110,7 @@ var _rings: Array[Vector4] = []
 var _pip_root: Node3D
 var _live: PipLive3D
 var _hud: Control
+var _plate: StyleBoxFlat
 var _label: Label
 var _big: Label
 var _ticker: AudioStreamPlayer
@@ -105,10 +120,12 @@ var _tick_angle: AudioStreamWAV
 var _chime: AudioStreamWAV
 
 
+## Behind Pip while he lines up; out over the water after the stone while it flies, or it is a speck by its third skip.
 func camera_mark() -> Dictionary:
+	var out := Vector3(0, 0, -_follow)
 	if place_pip != null:
-		return {"position": Vector3(2.4, 2.6, 5.0), "look_at": Vector3(1.9, 0.7, -14.0), "fov": 46.0, "glide": 1.4}
-	return {"position": Vector3(3.0, 2.7, 6.6), "look_at": Vector3(2.4, 0.7, -14.0), "fov": 42.0, "glide": 1.4}
+		return {"position": Vector3(2.4, 2.6, 5.0) + out, "look_at": Vector3(1.9, 0.7, -14.0) + out, "fov": 46.0, "glide": 1.4}
+	return {"position": Vector3(3.0, 2.7, 6.6) + out, "look_at": Vector3(2.4, 0.7, -14.0) + out, "fov": 42.0, "glide": 1.4}
 
 
 func enter(p_host: Node, p_anchor: Transform3D) -> void:
@@ -277,6 +294,9 @@ func _box(size: Vector3, at: Vector3, colour: Color) -> MeshInstance3D:
 
 
 func _build_hud() -> void:
+	_plate = StyleBoxFlat.new()
+	_plate.bg_color = Color(INK, 0.62)
+	_plate.set_corner_radius_all(30)
 	var layer := CanvasLayer.new()
 	layer.layer = 20  # over the tilt-shift blur (1) and the paper (5), or the words come out smeared
 	add_child(layer)
@@ -334,7 +354,7 @@ func _tick_meter() -> void:
 		_ticker.stream = _tick_power
 		_ticker.pitch_scale = lerpf(0.75, 1.7, _meter)
 	else:
-		var green := absf(lerpf(min_angle, max_angle, _meter) - sweet_angle) <= 6.0
+		var green := absf(lerpf(min_angle, max_angle, _meter) - sweet_angle) <= GREEN
 		_ticker.stream = _chime if green else _tick_angle
 		_ticker.pitch_scale = 1.0
 	_ticker.play()
@@ -403,7 +423,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			Feel.vibrate(0.25, 0.0, 0.06)
 			_throw()
 		"done":
-			_new_throw()
+			if _done_for > CARD_GUARD:
+				_new_throw()
 
 
 func _throw() -> void:
@@ -436,7 +457,17 @@ func _lean(to: float, seconds: float) -> void:
 	_pose.tween_property(_pip_root, "rotation:x", to, seconds).set_trans(Tween.TRANS_SINE)
 
 
+## Eases out after the stone, waits over the plop, and comes home for the next throw.
+func _chase(delta: float) -> void:
+	var want := 0.0
+	if _stone != null and _windup <= 0.0 and not (_state == "done" and _done_for > PLOP_WATCH):
+		want = clampf(_stone.pos.z - FOLLOW_BEHIND, 0.0, FOLLOW_MOST)
+	_follow = lerpf(_follow, want, 1.0 - exp(-delta * (3.2 if want > _follow else 4.5)))
+
+
 func _process(delta: float) -> void:
+	_chase(delta)
+	_done_for += delta
 	if _live != null:
 		_live.step(Vector2(0.15, -1.0), "idle", 1.0, delta)  # facing away from us, out over the lake
 	if _state == "power" or _state == "angle":
@@ -562,6 +593,7 @@ func _add_ring(p: Vector3, ring_scale: float) -> void:
 
 func _finish() -> void:
 	_state = "done"
+	_done_for = 0.0
 	_stone_mesh.visible = false
 	_blob.visible = false
 	var skips := _stone.skips
@@ -603,29 +635,42 @@ static func advice(power: float, off_angle: float) -> String:
 func _draw_meters() -> void:
 	if _state != "power" and _state != "angle":
 		return
-	var bar := Rect2(1280, 760, 520, 46)
+	_hud.draw_style_box(_plate, PLATE)
+	var bar := Rect2(PLATE.position + Vector2(50, 82), Vector2(PLATE.size.x - 100, 46))
 	_hud.draw_rect(bar.grow(5), INK)
-	_hud.draw_rect(bar, Color(1, 0.98, 0.92))
+	_hud.draw_rect(bar, CREAM)
 	var p := _meter if _state == "power" else _power
 	_hud.draw_rect(Rect2(bar.position, Vector2(bar.size.x * p, bar.size.y)), Color(0.95, 0.55, 0.2).lerp(Color(0.85, 0.15, 0.1), p))
-	_draw_text("POWER", bar.position + Vector2(0, -14))
+	_draw_text("Power", bar.position + Vector2(0, -20))
+	# The angle is a slice of a dial, with the good part of it green. It waits, faint, while the power is being set.
+	var lit := 1.0 if _state == "angle" else 0.35
+	var centre := PLATE.position + Vector2(300, 338)
+	var radius := 168.0
+	_draw_slice(centre, radius + 6.0, min_angle - 2.0, max_angle + 2.0, Color(INK, lit))
+	_draw_slice(centre, radius, min_angle, max_angle, Color(CREAM, lit))
+	_draw_slice(centre, radius, sweet_angle - GREEN, sweet_angle + GREEN, Color(0.3, 0.72, 0.3, lit))
+	_draw_text("Angle", centre + Vector2(-250, -10), lit)
 	if _state == "angle":
-		var centre := Vector2(1300, 1020)
-		var radius := 170.0
-		_hud.draw_arc(centre, radius, -deg_to_rad(max_angle), -deg_to_rad(min_angle), 24, INK, 6.0)
-		_hud.draw_arc(centre, radius - 10.0, -deg_to_rad(sweet_angle + 6.0), -deg_to_rad(sweet_angle - 6.0), 8, Color(0.3, 0.7, 0.3), 16.0)
 		var a := -deg_to_rad(lerpf(min_angle, max_angle, _meter))
-		var tip := centre + Vector2(cos(a), sin(a)) * radius
-		_hud.draw_line(centre, tip, INK, 8.0)
-		_hud.draw_line(centre, tip, Color(1, 0.98, 0.92), 4.0)
-		_hud.draw_circle(centre, 12.0, INK)
-		_draw_text("ANGLE", centre + Vector2(radius + 20.0, -10.0))
+		var tip := centre + Vector2(cos(a), sin(a)) * (radius + 16.0)
+		_hud.draw_line(centre, tip, INK, 14.0)
+		_hud.draw_line(centre, tip, Color(0.95, 0.45, 0.15), 7.0)
+		_hud.draw_circle(centre, 14.0, INK)
 
 
-func _draw_text(text: String, at: Vector2) -> void:
-	var font := ThemeDB.fallback_font
-	_hud.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, INK)
-	_hud.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
+## A slice of a circle, from one angle to another in degrees above level.
+func _draw_slice(centre: Vector2, radius: float, from: float, to: float, colour: Color) -> void:
+	var points := PackedVector2Array([centre])
+	for i in 17:
+		var a := -deg_to_rad(lerpf(from, to, i / 16.0))
+		points.append(centre + Vector2(cos(a), sin(a)) * radius)
+	_hud.draw_colored_polygon(points, colour)
+
+
+func _draw_text(text: String, at: Vector2, alpha := 1.0) -> void:
+	var font := UIStyle.menu_font()
+	_hud.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, 12, Color(INK, alpha))
+	_hud.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color(1, 1, 1, alpha))
 
 
 func _update_label() -> void:

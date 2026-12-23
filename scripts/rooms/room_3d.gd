@@ -408,7 +408,7 @@ func walk(dir: Vector2, delta: float) -> void:
 		pip.rotation.y = lerp_angle(pip.rotation.y, pip_yaw, minf(1.0, delta * 12.0))
 	if _fart_t > 0.0 or captive:
 		return
-	sounds.walk_tick(_anim, moving, "wood")
+	sounds.walk_tick(_anim, moving, "boards")
 	var gait: Array = PipLoops.gait(speed / pip.scale.x, _run)
 	var want: String = gait[0] if moving else "pip_idle"
 	if want != _gait:

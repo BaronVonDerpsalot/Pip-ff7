@@ -30,6 +30,9 @@ var busy := false
 
 ## What the well says next, and notes that it has.
 static func conversation(well: String) -> String:
+	var meet := GagMeets.take("well")
+	if meet != "":
+		return meet
 	var n := int(GameState.get_flag("well_talks", 0))
 	var last := String(GameState.get_flag("well_last", ""))
 	GameState.set_flag("well_last", well)
@@ -98,7 +101,8 @@ func talk(box_top: bool) -> void:
 	var way := (pip.global_position - global_position) * Vector3(1, 0, 1)
 	var view := BinDweller.clear_view(_host, mid, way.normalized())
 	_host.set("cam_scene", {"at": mid + Vector3(0.0, 0.75, 0.0), "yaw": view.x, "pitch": deg_to_rad(18.0), "dist": view.y + 1.4})
-	var box := DialogueBox.open(get_tree(), conversation(id), box_top, FILE)
+	var conv := conversation(id)
+	var box := DialogueBox.open(get_tree(), conv, box_top, GagMeets.file_of(conv, FILE))
 	if box != null:
 		box.line_shown.connect(_on_line.bind(box))
 		box.chose.connect(func(_i: int, conv: String) -> void: answered(conv))

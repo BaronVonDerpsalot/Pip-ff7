@@ -1,17 +1,27 @@
 class_name PipSounds
 extends Node
-## Pip's farts and footsteps in the 3D worlds. To swap a sound, put fart.ogg, step_wood.ogg or step_grass.ogg (or wav
+## Pip's farts and footsteps in the 3D worlds. To swap a sound, put fart.ogg, step_wood.ogg or step_grass.ogg (GROUNDS has the rest; or wav
 ## or mp3, or numbered takes such as step_wood_2.ogg, picked between at random) in local_music/sfx/ (private: never
 ## committed). Without them the repo's own play: assets/pip/fart.wav and assets/audio/pip/step_*.ogg.
 
 const DIRS: Array[String] = ["res://local_music/sfx/", "res://assets/audio/pip/"]
 const FART_FALLBACK := "res://assets/pip/fart.wav"
 const STEP_DB := -6.0
+## Footfalls by ground: the kinds of file to look for, best first, in the private folder and then in the repo; and the pitch and dB that
+## tell two grounds apart when they share a recording.
+const GROUNDS := {
+	"stone": {"kinds": ["step_stone", "step_wood"], "pitch": 1.14, "db": 0.0},
+	"boards": {"kinds": ["step_boards", "step_wood"], "pitch": 0.84, "db": 1.0},
+	"dirt": {"kinds": ["step_dirt", "step_wood"], "pitch": 0.96, "db": -3.0},
+	"grass": {"kinds": ["step_grass"], "pitch": 1.0, "db": 0.0},
+	"mud": {"kinds": ["step_mud"], "pitch": 1.0, "db": 0.0},
+	"water": {"kinds": ["step_water"], "pitch": 1.0, "db": 1.0},
+}
+const RUN_DB := 2.0
 
 static var _fart_takes: Array[AudioStream] = []
 
 var _farts: Array[AudioStream] = []
-## Footfalls by ground: "wood" (the streets, squares and boardwalks), "grass" and "mud" (Monarch's Rec).
 var _steps := {}
 var _half := -1
 
@@ -41,29 +51,43 @@ static func tuned_fart() -> Array:
 
 func _ready() -> void:
 	_farts = fart_takes()
-	for ground: String in ["wood", "grass", "mud"]:
-		var takes := _load_kind("step_" + ground)
-		_steps[ground] = takes if not takes.is_empty() else _load_kind("step")
+	for ground: String in GROUNDS:
+		_steps[ground] = _load_steps(GROUNDS[ground]["kinds"])
+
+
+## {"takes", "shared"}: shared when it is another ground's recording standing in.
+static func _load_steps(kinds: Array) -> Dictionary:
+	for dir in DIRS:
+		for kind: String in kinds:
+			var takes := _load_from(dir, kind)
+			if not takes.is_empty():
+				return {"takes": takes, "shared": kind != kinds[0]}
+	return {"takes": _load_kind("step"), "shared": true}
 
 
 static func _load_kind(kind: String) -> Array[AudioStream]:
-	var out: Array[AudioStream] = []
 	for dir in DIRS:
-		# imported files (and, in a build, their remaps) first, then files the editor has never seen
-		var names := Array(ResourceLoader.list_directory(dir))
-		for f in DirAccess.get_files_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray():
-			if not names.has(f):
-				names.append(f)
-		for f: String in names:
-			var base := f.get_basename()
-			var named := base == kind or (base.begins_with(kind + "_") and base.trim_prefix(kind + "_").is_valid_int())
-			if not (named and f.get_extension() in ["ogg", "wav", "mp3"]):
-				continue
-			var stream := _load(dir + f)
-			if stream != null:
-				out.append(stream)
+		var out := _load_from(dir, kind)
 		if not out.is_empty():
-			break
+			return out
+	return []
+
+
+static func _load_from(dir: String, kind: String) -> Array[AudioStream]:
+	var out: Array[AudioStream] = []
+	# imported files (and, in a build, their remaps) first, then files the editor has never seen
+	var names := Array(ResourceLoader.list_directory(dir))
+	for f in DirAccess.get_files_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray():
+		if not names.has(f):
+			names.append(f)
+	for f: String in names:
+		var base := f.get_basename()
+		var named := base == kind or (base.begins_with(kind + "_") and base.trim_prefix(kind + "_").is_valid_int())
+		if not (named and f.get_extension() in ["ogg", "wav", "mp3"]):
+			continue
+		var stream := _load(dir + f)
+		if stream != null:
+			out.append(stream)
 	return out
 
 
@@ -96,7 +120,10 @@ func walk_tick(anim: AnimationPlayer, moving: bool, ground := "grass") -> void:
 	var half := int(anim.current_animation_position / maxf(anim.current_animation_length, 0.01) * 2.0)
 	if half != _half:
 		_half = half
-		_play(_steps[ground], randf_range(0.9, 1.12), STEP_DB)
+		var how: Dictionary = GROUNDS[ground]
+		var shared: bool = _steps[ground]["shared"]
+		_play(_steps[ground]["takes"], randf_range(0.92, 1.09) * (float(how["pitch"]) if shared else 1.0),
+				STEP_DB + float(how["db"]) + (RUN_DB if anim.current_animation.contains("run") else 0.0))
 
 
 func _play(from: Array[AudioStream], pitch: float, db: float) -> void:
