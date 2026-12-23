@@ -22,6 +22,8 @@ func _setup() -> void:
 ## The district, plus the jetty at each lake where a game is played on the water (THE-232).
 func _ready() -> void:
 	_hush = OrganHush.attach(self)
+	if backdrop:
+		_hush.process_mode = Node.PROCESS_MODE_DISABLED
 	standing_blockers.append(_hush.blocker)
 	super()
 	for spot: Dictionary in MinigameSpots.spots():
@@ -1908,6 +1910,7 @@ func _people_probe() -> void:
 	GameState.reset()
 	QuestLog.refresh(true)
 	StorySpine.jump("wk_murk")
+	GameState.set_flag("cutscene:general_glimpse")   # --chain plays it
 	_check(_sync_and_light() == "murk", "cinematics: the murk chapter holds the murk light (%s)" % _light_name)
 	_check(await _go_to_npc("organ_1", where.get("organ_1", "")), "cinematics: reached the Organ's villagers")
 	_check(where.has("toad_stomper") and await _go_to_npc("toad_stomper", where.get("toad_stomper", "")), "cinematics: the toad is in the courtyard once the murk comes")
@@ -2055,6 +2058,9 @@ func _chain_probe() -> void:
 		await _fart_through()
 	await _chain_talk("mistle", where, "wk_mistle_thanks", "wk_mistle_next")
 	await _expect_link("wk_murk", "murk_push")
+	await _play_trigger(Vector2(-76, 14))
+	_check(GameState.get_flag("cutscene:general_glimpse") == true and not GameState.get_flag("murk_arrived"), "the general gives his order before the murk comes")
+	_check(_story.cinema.lair == null and _cam.environment == null, "and the village has its own air back")
 	await _go_to_npc("toad_stomper", where["toad_stomper"])
 	await _play_trigger(Vector2(0, 190))
 	await _go_to_npc("organ_1", where["organ_1"])

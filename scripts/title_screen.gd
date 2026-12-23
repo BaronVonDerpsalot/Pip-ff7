@@ -1,30 +1,33 @@
 extends Control
-## Title screen test (Parking lot card "Title screen (slow pan across a painting) and credits ending
-## 'for Christine'"). Not wired into the slice: the game still starts on the marsh. Run this scene on its own.
+## The title. Behind it stands a real 3D place, live: wherever Pip was last saved, with him asleep there (TitleWorld,
+## THE-296), or the marsh's willow before there is a save. The hand-drawn "Pip" and the choices have the left of the
+## picture. Until the place is built the menu stands on plain evening blue, and it works from the first moment.
 ##
-## A painting drifts slowly behind the title, FF7-style: a wide painting pans from one edge to the other and
-## back, and a 16:9 one is zoomed in a little so it has room to drift. Up and down pick a choice, and `talk`
-## confirms. Start (New game once there's a save) begins a fresh run in `start_scene` through ScreenChanger, as
-## an exit would; Credits opens the credits scene. With a save on disk, Continue loads the newest one and Load
-## opens the slot list (SaveMenu). Extras opens the dev log and the private film (ExtrasMenu). Options opens the Options menu (OptionsMenu), and Quit, on a computer, ends the game. The font is the placeholder until the font decision closes (BRIEF, open decision 1).
+## Up and down pick a choice, and `talk` confirms. Start (New game once there's a save) begins a fresh run through
+## ScreenChanger. With a save on disk, Continue loads the newest one and Load opens the slot list (SaveMenu). Options opens
+## the Options menu (OptionsMenu; the credits are in there), Extras the dev log and the private film (ExtrasMenu), and Quit,
+## on a computer, ends the game. The old Rough run starts from the debug menu.
 
-## The painting behind the title. Any screen painting works; a wider one pans further.
-@export var painting: Texture2D = preload("res://assets/screens/marsh/marsh_willow_bg.jpg")
-## Seconds for one sweep across the painting (it sweeps back the same way).
-@export var pan_seconds := 40.0
-## How much a 16:9 painting is enlarged so it has room to drift (1.0: none).
-@export var zoom := 1.18
-@export var title := "Pip"
-@export var subtitle := ""
+## Soft music while the menu is up, and how loud.
+const TUNE := "res://assets/music/nursery/brahms_lullaby.ogg"
+const TUNE_DB := -15.0
+const LOGO := preload("res://assets/title/pip_logo.png")
+## The logo's place and size, and where on it the dot of the i goes: that is a light, not paint.
+const LOGO_AT := Vector2(92, 60)
+const LOGO_WIDE := 640.0
+const DOT := Vector2(582, 226) / 1100.0
+const DUSK_TOP := Color(0.10, 0.17, 0.25)
+const DUSK_LOW := Color(0.36, 0.33, 0.40)
+
 ## Where Start goes.
 @export_file("*.tscn") var start_scene := "res://scenes/prologue_overworld.tscn"
-@export_file("*.tscn") var credits_scene := "res://scenes/credits.tscn"
 @export_file("*.tscn") var extras_scene := "res://scenes/extras.tscn"
 
 const VIEW := Vector2(1920, 1080)
-## The height of a choice, and the top of the lowest one.
-const ROW := 66.0
-const LAST_ROW := 940.0
+## The height of a choice, the left edge of them all, and the top of the lowest one.
+const ROW := 68.0
+const LEFT := 150.0
+const LAST_ROW := 900.0
 var _choices: Array[String] = []
 
 var _choice := 0
@@ -32,7 +35,13 @@ var _items: Array[Label] = []
 var _nav := MenuNav.new()
 var _hints := ButtonHints.new()
 var _swell: Tween
-var _art: TextureRect
+var _dusk: TextureRect
+var _logo: TextureRect
+var _dot: TextureRect
+var _tune: AudioStreamPlayer
+var _t := 0.0
+## The place behind the menu, or null where nothing is drawn (headless) or it is switched off.
+var world: TitleWorld
 var _veil: ColorRect
 var _busy := true
 
@@ -42,57 +51,24 @@ func _ready() -> void:
 	if Music.current() != null:
 		Music.current().silence()  # the last place's music doesn't follow Pip out to the title
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art = TextureRect.new()
-	_art.texture = painting
-	_art.stretch_mode = TextureRect.STRETCH_SCALE
-	add_child(_art)
-	var size := painting.get_size()
-	var cover := maxf(VIEW.x / size.x, VIEW.y / size.y)
-	if size.x * cover < VIEW.x * zoom - 1.0:
-		cover *= zoom
-	_art.size = size * cover
-	var travel := VIEW.x - _art.size.x
-	_art.position = Vector2(0.0, (VIEW.y - _art.size.y) * 0.5)
-	if travel < 0.0:
-		var pan := create_tween().set_loops()
-		pan.tween_property(_art, "position:x", travel, pan_seconds).set_trans(Tween.TRANS_SINE)
-		pan.tween_property(_art, "position:x", 0.0, pan_seconds).set_trans(Tween.TRANS_SINE)
-
-	# A soft dark band so the title reads over any painting.
-	var shade := TextureRect.new()
-	var grad := Gradient.new()
-	grad.set_color(0, Color(0, 0, 0, 0.0))
-	grad.set_color(1, Color(0, 0, 0, 0.55))
-	var gt := GradientTexture2D.new()
-	gt.gradient = grad
-	gt.fill_from = Vector2(0.5, 0.0)
-	gt.fill_to = Vector2(0.5, 1.0)
-	shade.texture = gt
-	shade.stretch_mode = TextureRect.STRETCH_SCALE
-	shade.position = Vector2(0, VIEW.y * 0.35)
-	shade.size = Vector2(VIEW.x, VIEW.y * 0.65)
-	add_child(shade)
-
-	# A build with a release switch (release.json) starts the Prologue and has no Rough run, which would reach
-	# into regions the build doesn't hold.
-	var rough := not Release.gating()
 	if SaveGame.has_any():
-		_choices.assign(["Continue", "Load", "New game"] + (["Rough run"] if rough else []) + ["Options", "Extras", "Credits"])
+		SaveGame.restore(SaveGame.latest())  # the place behind the menu goes by how far the story has got
+	_dusk = _wash(Vector2(0.5, 0.0), Vector2(0.5, 1.0), DUSK_TOP, DUSK_LOW, Rect2(Vector2.ZERO, VIEW))
+	# Shade down the left, so the words read over any place.
+	_wash(Vector2(0.0, 0.5), Vector2(1.0, 0.5), Color(0.05, 0.07, 0.12, 0.72), Color(0.05, 0.07, 0.12, 0.0), Rect2(0, 0, 1080, VIEW.y))
+
+	if SaveGame.has_any():
+		_choices.assign(["Continue", "Load", "New game", "Options", "Extras"])
 	else:
-		_choices.assign(["Start"] + (["Rough run"] if rough else []) + ["Options", "Extras", "Credits"])
+		_choices.assign(["Start", "Options", "Extras"])
 	if GameSettings.has_window():
 		_choices.append("Quit")
-	# The choices sit on the bottom edge a TV shows, and the title above them however many there are.
+	_build_logo()
 	var first := LAST_ROW - (_choices.size() - 1) * ROW
-	var name_label := _label(title, 190, Color(1.0, 0.97, 0.9))
-	name_label.position = Vector2(0, minf(560.0, first - 270.0))
-	if subtitle != "":
-		var sub := _label(subtitle, 44, Color(0.95, 0.88, 0.7))
-		sub.position = Vector2(0, name_label.position.y + 215.0)
 	for i in _choices.size():
-		var item := _label(_choices[i], 48, Color.WHITE)
-		item.position = Vector2(0, first + i * ROW)
-		item.pivot_offset = item.size * 0.5
+		var item := _label(_choices[i], 50, Color.WHITE)
+		item.position = Vector2(LEFT, first + i * ROW)
+		item.pivot_offset = Vector2(0.0, item.size.y * 0.5)
 		_items.append(item)
 	_highlight()
 	_hints.at_foot()
@@ -106,18 +82,104 @@ func _ready() -> void:
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_veil)
+	_play_tune()
+	_show_world.call_deferred()
 	var fade := create_tween()
-	fade.tween_property(_veil, "color:a", 0.0, 1.6)
+	fade.tween_property(_veil, "color:a", 0.0, 1.0)
 	await fade.finished
 	_busy = false
+
+
+## A gradient from one colour to another over `where`.
+func _wash(from: Vector2, to: Vector2, a: Color, b: Color, where: Rect2) -> TextureRect:
+	var grad := Gradient.new()
+	grad.set_color(0, a)
+	grad.set_color(1, b)
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill_from = from
+	tex.fill_to = to
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.position = where.position
+	rect.size = where.size
+	add_child(rect)
+	return rect
+
+
+func _build_logo() -> void:
+	_logo = TextureRect.new()
+	_logo.texture = LOGO
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo.size = LOGO.get_size() * LOGO_WIDE / LOGO.get_width()
+	_logo.position = LOGO_AT
+	add_child(_logo)
+	_dot = TextureRect.new()
+	_dot.texture = Firefly3D.bright()
+	_dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dot.size = Vector2(150, 150)
+	_dot.pivot_offset = _dot.size * 0.5
+	_dot.position = DOT * LOGO_WIDE - _dot.size * 0.5
+	_logo.add_child(_dot)
+
+
+## Brings the place up behind the menu once it is built.
+func _show_world() -> void:
+	if not TitleWorld.enabled or DisplayServer.get_name() == "headless":
+		return
+	for i in 3:  # the menu is drawn first: building the land holds everything up for a moment
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	world = TitleWorld.new()
+	add_child(world)
+	await world.build()
+	if not is_inside_tree() or not world.is_ready:
+		return
+	for i in 3:  # the first frames of a new place are slow ones: they pass unseen
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	var lift := create_tween()
+	lift.tween_property(_dusk, "modulate:a", 0.0, 1.8).set_trans(Tween.TRANS_SINE)
+	lift.tween_callback(_dusk.hide)
+
+
+func _play_tune() -> void:
+	var stream := load(TUNE) as AudioStreamOggVorbis
+	if stream == null:
+		return
+	stream = stream.duplicate() as AudioStreamOggVorbis
+	stream.loop = true
+	_tune = AudioStreamPlayer.new()
+	_tune.stream = stream
+	_tune.bus = GameSettings.bus("Music")
+	_tune.volume_db = -50.0
+	add_child(_tune)
+	_tune.play()
+	_tune.create_tween().tween_property(_tune, "volume_db", TUNE_DB, 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## Leaving: the tune goes down with the picture.
+func _hush() -> void:
+	if _tune != null:
+		_tune.create_tween().tween_property(_tune, "volume_db", -50.0, 0.45)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_dot.scale = Vector2.ONE * (1.0 + sin(_t * 2.3) * 0.06 + sin(_t * 5.1) * 0.03)
+	_dot.position = DOT * LOGO_WIDE - _dot.size * 0.5 + Vector2(sin(_t * 0.9) * 4.0, sin(_t * 1.4) * 5.0)
 
 
 func _label(text: String, font_size: int, colour: Color) -> Label:
 	var l := Label.new()
 	UIStyle.menu_font_on(l)
 	l.text = text
-	l.size = Vector2(VIEW.x, font_size * 1.4)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(700, font_size * 1.4)
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", colour)
 	l.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.05, 0.9))
@@ -133,7 +195,7 @@ func _highlight() -> void:
 	_swell = create_tween().set_parallel()
 	for i in _items.size():
 		var on := i == _choice
-		_items[i].text = ("›  %s  ‹" if on else "%s") % _choices[i]
+		_items[i].text = ("›  %s" if on else "%s") % _choices[i]
 		_items[i].modulate = Color(1.0, 0.86, 0.5) if on else Color(1, 1, 1, 0.85)
 		_swell.tween_property(_items[i], "scale", Vector2.ONE * (1.16 if on else 1.0), 0.12) \
 				.set_trans(Tween.TRANS_BACK if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -150,7 +212,7 @@ func _on_moved(dir: Vector2i, repeated: bool) -> void:
 ## Hides the title and its choices while another menu is over them.
 func _show_choices(on: bool) -> void:
 	for child in get_children():
-		if child is Label or child == _hints:
+		if child is Label or child == _hints or child == _logo:
 			(child as Control).visible = on
 
 
@@ -173,6 +235,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		MenuSound.play(MenuSound.Kind.PICK)
 		match _choices[_choice]:
 			"Continue":
+				if world != null and world.is_ready:
+					world.get_up()
+					_hush()
+					await get_tree().create_timer(0.55).timeout
 				if not SaveGame.load_slot(SaveGame.latest()):
 					MenuSound.play(MenuSound.Kind.NO)
 					_busy = false
@@ -191,6 +257,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_show_choices(true)
 					_busy = false
 			"Extras":
+				_hush()
 				var away := create_tween()
 				away.tween_property(_veil, "color:a", 1.0, 0.4)
 				await away.finished
@@ -201,6 +268,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				await out.finished
 				get_tree().quit()
 			"Start", "New game":
+				_hush()
 				SaveGame.new_game()
 				var release_start := Release.start_scene()  # Start opens the fakeout then the Prologue marsh, gate on or off (THE-88)
 				if release_start != "":
@@ -209,13 +277,3 @@ func _unhandled_input(event: InputEvent) -> void:
 					ScreenChanger.go(intro if intro != "" else release_start, &"")
 				else:
 					ScreenChanger.go(start_scene, &"")
-			"Rough run":
-				# The whole story as placeholder lines, start to end (Playthrough, THE-71).
-				SaveGame.new_game()
-				GameState.set_flag(Playthrough.FLAG)
-				ScreenChanger.go(Playthrough.start_screen(), &"")
-			_:
-				var fade := create_tween()
-				fade.tween_property(_veil, "color:a", 1.0, 0.8)
-				await fade.finished
-				get_tree().change_scene_to_file(credits_scene)

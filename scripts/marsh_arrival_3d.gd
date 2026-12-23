@@ -39,6 +39,8 @@ func _ready() -> void:
 	camera_offset = SHOT_FROM[3]
 	camera_aim = SHOT_AT[3]
 	super()
+	if backdrop:
+		return
 	if Prologue.active() and not Prologue.done(FIRST_LAND):
 		_shot = 0.0
 		_build_title()

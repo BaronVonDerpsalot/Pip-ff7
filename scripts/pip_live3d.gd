@@ -133,8 +133,8 @@ func _ready() -> void:
 	if not skeletons.is_empty():
 		_rest_pose = PipRestPose.new()
 		skeletons[0].add_child(_rest_pose)
-		_rest_pose.shut_lids = _shut_lids(SHUT_UPPER_MORE)
-		_rest_pose.blink_lids = _shut_lids(1.0)
+		_rest_pose.shut_lids = shut_lids(SHUT_UPPER_MORE)
+		_rest_pose.blink_lids = shut_lids(1.0)
 		PipLoops.learn(_anim, false)
 		face = PipFace.new()
 		face.own_blink = false
@@ -283,7 +283,7 @@ func _ease_sleep(delta: float) -> void:
 
 
 ## Each lid bone's rotation with his eyes shut (PipLoops.lids), the upper ones taken `upper_more` times as far.
-func _shut_lids(upper_more: float) -> Dictionary:
+static func shut_lids(upper_more: float) -> Dictionary:
 	var shut := PipLoops.lids().duplicate()
 	if upper_more == 1.0:
 		return shut

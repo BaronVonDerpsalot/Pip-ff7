@@ -84,6 +84,7 @@ func _menu_after(what: String, wanted: bool) -> void:
 func _murk() -> void:
 	var failed_before := _fails
 	StorySpine.jump("wk_murk")
+	GameState.set_flag("cutscene:general_glimpse")
 	ScreenChanger.go(WORLD, &"")
 	await _wait(3.0)
 	await _settle()

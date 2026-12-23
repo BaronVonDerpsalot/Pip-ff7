@@ -5,7 +5,17 @@ extends RefCounted
 
 const NEAR := 14.0
 const WHO := {"Mushroom, green": "grunt_green", "Mushroom, purple": "grunt_purple", "Mushroom soldier": "warrior_shroom_cel",
-	"Mushroom king": "mushroom_king", "Otter": "otter", "Frog": "frog", "Squirrel": "squirrel_gent", "Mouse child": "mouse_child", "Foreman": "foreman_cel"}
+	"Mushroom king": "mushroom_king",
+	"Warlord": "shroom_warlord", "Priest": "shroom_priest", "Butcher": "shroom_butcher", "Captain": "shroom_captain",
+	"Jailer": "shroom_jailer", "Stalker": "shroom_stalker", "Brute": "shroom_brute", "Witch": "shroom_witch",
+	"Minion, sporeling": "minion_sporeling", "Minion, rotcap": "minion_rotcap", "Minion, bonecap": "minion_bonecap",
+	"Minion, mouldling": "minion_mouldling",
+	"Otter": "otter", "Frog": "frog", "Squirrel": "squirrel_gent", "Mouse child": "mouse_child", "Foreman": "foreman_cel"}
+
+## How tall they stand beside Pip, where it isn't 1.2.
+const TALL := {"shroom_warlord": 1.9, "shroom_brute": 1.8, "shroom_butcher": 1.75, "shroom_captain": 1.65, "shroom_priest": 1.6,
+	"shroom_jailer": 1.5, "shroom_witch": 1.4, "shroom_stalker": 1.4, "minion_sporeling": 0.9, "minion_rotcap": 0.95,
+	"minion_bonecap": 0.85, "minion_mouldling": 1.0}
 
 static var clip := "scheme"
 static var who := "Mushroom soldier"
@@ -34,7 +44,7 @@ static func show(pip: Node3D) -> void:
 		return   # some are left out of the Windows build
 	var kc := KitCreature.new()
 	kc.creature = WHO[who]
-	kc.height = 1.2
+	kc.height = TALL.get(WHO[who], 1.2)
 	kc.walking = true
 	kc.action = clip
 	pip.get_parent().add_child(kc)

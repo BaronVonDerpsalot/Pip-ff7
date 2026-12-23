@@ -85,6 +85,8 @@ var camera_offset := Vector3(0.0, 8.6, 11.5)
 var camera_aim := Vector3(0.0, 1.0, -3.5)
 ## The least it stays above the ground under it.
 var camera_clear := 3.0
+## The land only stands behind the title (TitleWorld): no music, story, saving or walking, and somebody else holds the camera.
+var backdrop := false
 var _obstacles := {}   # Vector2i cell -> Array of Vector3(x, radius, z)
 var _prop_count := 0
 ## For probes: what the last move did.
@@ -92,7 +94,8 @@ var last_blocked := false
 
 
 func _ready() -> void:
-	ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
+	if not backdrop:
+		ScreenMusic.play(self, "marsh", Music.DEFAULT_TRACK)
 	add_child(_sounds)
 	_rng.seed = seed_value
 	_noise.seed = seed_value
@@ -141,6 +144,8 @@ func _ready() -> void:
 			dusk.settle()
 			_camera.position = _camera_target()
 			_aim_camera()
+	if backdrop:
+		return
 	_intro_beat.call_deferred()
 	if back.is_empty():
 		_autosave_arrival.call_deferred()
@@ -838,11 +843,13 @@ func _show_pip() -> void:
 # --- play ------------------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("run_toggle"):
+	if not backdrop and event.is_action_pressed("run_toggle"):
 		_running = not _running
 
 
 func _physics_process(delta: float) -> void:
+	if backdrop:
+		return
 	if not (_busy or ScreenChanger.busy or DialogueBox.is_open(get_tree())):
 		_walk(delta)
 		_sounds.walk_tick(_anim, _anim != null and _anim.current_animation != "pip_idle")

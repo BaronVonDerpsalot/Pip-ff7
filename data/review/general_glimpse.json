@@ -1,0 +1,23 @@
+{
+	"title": "Meanwhile, the general",
+	"look": [
+		"It starts by itself, where Mistle sends Pip to the Organ. About a minute, no fight.",
+		"Is he frightening enough, or too much for Christine? Does the little smoke Pip land?",
+		"Are his orders right? They're a first draft. Then the murk should feel like his doing."
+	],
+	"pr": 540,
+	"card": "THE-295",
+	"added": "2026-12-23",
+	"order": 15,
+	"jump": {
+		"chapter": "wk_murk",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [
+			-76,
+			14
+		]
+	}
+}
