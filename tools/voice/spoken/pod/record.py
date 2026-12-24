@@ -9,11 +9,13 @@ import librosa, numpy as np, ormsgpack, parselmouth, requests, soundfile as sf
 from faster_whisper import WhisperModel
 
 W = '/workspace'; J = json.load(open(f'{W}/jobs.json')); V = J['voices']
+SHARE, OF = int(sys.argv[2]), int(sys.argv[3])  # which part of the script this card does
 KNOWN = {r['f']: r for r in json.load(open(f'{W}/refs.json'))}
 DEMO = "Now then! Sit down, the lot of you, and I will tell you how it happened. He ate it! The whole thing! And then, bless him, he said sorry to the plate."
 ACTED = "[grand storytelling] Now then! Sit down, the lot of you, and I will tell you how it happened. [outraged, huge] He ate it! The whole thing! [melting into fondness] And then, bless him, he said sorry to the plate."
 for d in ('refs', 'out/try', 'out/full', 'out/raw'): os.makedirs(f'{W}/{d}', exist_ok=True)
-ears = WhisperModel('large-v3', device='cuda', compute_type='float16', num_workers=3)
+# on the processor: a 48 GB card has no room to spare beside the voice model
+ears = WhisperModel('small.en', device='cpu', compute_type='int8', num_workers=3, cpu_threads=4)
 LIMIT = float(sys.argv[1]) * 60 + time.time()
 
 def tts(text, refs, seed, path, temp=.95):
@@ -94,7 +96,7 @@ def ref(name):
 R = json.load(open(f'{W}/out/full.json')) if os.path.exists(f'{W}/out/full.json') else {}
 lock = threading.Lock(); done = [0, 0]
 def cut(p, parts):
-    y, sr = librosa.load(p, sr=None, mono=True); H = hear(p); want = [words(t) for t in parts]; flat = sum(want, []); m = {}
+    y, sr = librosa.load(p, sr=None, mono=True); H = hear(p); want = [words(plain(t)) for t in parts]; flat = sum(want, []); m = {}
     for a, b, k in difflib.SequenceMatcher(None, flat, [h[0] for h in H], autojunk=False).get_matching_blocks():
         for i in range(k): m[a + i] = b + i
     loud = float(np.mean(y ** 2)); edges = []; i = 0
@@ -122,10 +124,10 @@ def cut(p, parts):
 def perform(b):
     v = V[b['voice']]; L = b['lines']; first = re.match(r'\[[^\]]*\]', L[0]['directed'])[0]; last = re.findall(r'\[[^\]]*\]', L[-1]['directed'])[-1]
     parts = [f"{first} {J['lead']}"] + [l['directed'] for l in L] + [f"{last} {J['tail']}"]
-    text = f"[strong {v['accent']} accent, theatrical, projecting to the back row] " + ' [pause] '.join(parts); name = L[0]['key']
-    for s in range(5):
+    text = f"[strong {v['accent']} accent, theatrical, projecting to the back row] " + ' [long pause] '.join(parts); name = L[0]['key']
+    for s in range(4):
         need = [l for l in L if R.get(l['key'], {}).get('score', -99) < 0]
-        if time.time() > LIMIT or (s >= 2 and not need): break
+        if time.time() > LIMIT or (s >= 1 and not need): break
         p = tts(text, ref(b['voice']), s * 53 + 7, f'{W}/out/raw/{name}-{s}.wav')
         try: C = cut(p, parts) if p else []
         except Exception as e: print('CUT', name, repr(e)[:150], flush=True); C = []
@@ -139,10 +141,11 @@ def perform(b):
                 if x['score'] > R.get(l['key'], {}).get('score', -99): R[l['key']] = x; sf.write(f"{W}/out/full/{l['key']}.wav", y, sr)
     with lock:
         done[0] += 1; json.dump(R, open(f'{W}/out/full.json', 'w'), ensure_ascii=False)
-        if done[0] % 20 == 0: print(f"{done[0]}/{len(J['blocks'])} runs, {len(R)} lines, {sum(x['score'] < 0 for x in R.values())} poor, {round((LIMIT - time.time()) / 60)} min left", flush=True)
+        if done[0] % 5 == 0: print(f"{done[0]}/{len(todo)} runs, {len(R)} lines, {sum(x['score'] < 0 for x in R.values())} poor, {round((LIMIT - time.time()) / 60)} min left", flush=True)
 todo = [b for b in J['blocks'] if any(R.get(l['key'], {}).get('score', -99) < 0 for l in b['lines'])]
 # a run of everyone first, so that a short night still leaves something from each
 n = {}; todo.sort(key=lambda b: (n.__setitem__(b['voice'], n.get(b['voice'], 0) + 1), n[b['voice']])[1])
+todo = [b for i, b in enumerate(todo) if i % OF == SHARE]
 with Pool(4) as ex: list(ex.map(perform, todo))
 json.dump(R, open(f'{W}/out/full.json', 'w'), ensure_ascii=False)
 subprocess.run(f'cd {W}/out/full && for f in *.wav; do [ -f ../ogg/$f.flac ] || (mkdir -p ../ogg; ffmpeg -v error -y -i $f -c:a flac ../ogg/$f.flac); done; cd {W}/out && tar cf full.tar ogg full.json try.json -C {W} refs', shell=True)

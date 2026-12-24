@@ -4,8 +4,8 @@ A voice is: accent, how to describe it, its natural pitch range in Hz, and (for 
 language, which is what makes the accent stick when the voice is then cloned into English.
 """
 VOICES = {}
-LEAD = "Now then! Listen to me, for this matters a great deal!"
-TAIL = "And that, my friend, is all there is to say about it!"
+LEAD = "Now, listen to me!"
+TAIL = "And that is that!"
 
 
 def voice(name, accent, sex, low, high, desc, native="", size=1.0, fx=""):

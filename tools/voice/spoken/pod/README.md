@@ -15,4 +15,9 @@ Voices: only `vctk` and `alba-mackenna` (CC BY 4.0, credit them), `voice-donatio
 Round two (`all2.sh`, after `kill.sh`): `cast2.py` describes each voice and `theatre.py` invents it, performs each line
 between a run-up and a tail, cuts both off and scores the takes. `page2.py` builds the page to listen to. Wait until
 `/workspace/jobs` exists on a new pod before `j.py run`, or the first job is lost.
-Whisper needs about 5 GB beside the voice model, which a 48 GB card doesn't have to spare: use a 96 GB one.
+Whisper on the GPU needs about 5 GB beside the voice model, which a 48 GB card doesn't have to spare: run it on the processor.
+
+The full set (`record.sh <minutes> <share> <of>`): put `../jobs.py`'s `jobs.json` in `/workspace`, and the chosen voices with
+`picked.json` in `/workspace/refs`. `record.py` performs the script in runs, a run of everyone first, checks each line and
+retries the bad ones. Several cards can share it: `90 0 2` on one, `90 1 2` on the other. Clips land in
+`/workspace/out/full/`, so copy them off as they arrive: a card that hits its kill switch takes the rest with it.
