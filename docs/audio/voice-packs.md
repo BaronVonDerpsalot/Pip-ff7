@@ -13,9 +13,10 @@ that script. All CC0, checked on 2026-12-21 on the download page and any licence
 | Female RPG Voice Starter Pack (cicifyre), types 1 and 2 | https://opengameart.org/content/female-rpg-voice-starter-pack | Mistle, Pim, Twitch, Bulratha, Dorrit, tadpoles |
 | Bright Female (cicifyre) | https://opengameart.org/content/voice-clip-packs-for-visual-novels-and-rpgs | Pellicott, Ottoline |
 
-The table names the main users of each pack. Pip's babble isn't from a pack: it's the user's own studio takes, shuffled by
+The table names the main users of each pack. Pip has no babble in the game (DECISIONS, 2026-12-24). A bank made from the
+user's own studio takes is kept for later, shuffled by
 `python tools/voice/pip_simlish.py` into `assets/voice/pip/` (run it again after new takes).
-To make him silent again, delete the `pip` entry in `assets/voice/presets.json`.
+To turn it on, add a `pip` entry to `assets/voice/presets.json`, and only when the user asks.
 
 cicifyre's Mature Female pack is kept for one character only and isn't used here, nor is its echo treatment.
 

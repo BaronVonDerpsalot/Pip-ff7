@@ -207,7 +207,7 @@ def main() -> None:
 
     presets = {"_how": "Written by tools/voice/pack_voices.py (change the cast there). rate: speaking speed in game. "
                        "mood: the bank used when a line gives none.",
-               "characters": {name: {"rate": 1.0, "mood": "neutral"} for name in ["pip"] + [c[0] for c in CAST]},  # pip: pip_simlish.py
+               "characters": {c[0]: {"rate": 1.0, "mood": "neutral"} for c in CAST},
                "_aliases_how": "Speaker names that borrow a voice above (scripts/babble.gd voice_of).",
                "aliases": ALIASES}
     (out / "presets.json").write_text(json.dumps(presets, indent=2) + "\n")
