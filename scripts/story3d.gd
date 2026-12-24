@@ -236,6 +236,7 @@ func talk(id: String) -> void:
 	var conv := spec.get_slice(" ", 0)
 	var file := spec.get_slice(" ", 1) if spec.find(" ") > 0 else DialogueBox.LINES_FILE
 	var scene := opening_of(def, conv)
+	var picked: Array[String] = []   # the talks chosen on the way through this one
 	busy = true
 	GameState.set_npc_flag(id, "met", true)
 	var at := _where(id)
@@ -256,6 +257,7 @@ func talk(id: String) -> void:
 		else:
 			_play_talk_sound(def)
 		if box != null:
+			box.chose.connect(func(_index: int, to: String) -> void: picked.append(to))
 			box.add_lines(more_lines(def, conv))
 		var laid := _lay_out(def, conv, at) if box != null else null
 		if box != null:
@@ -271,6 +273,12 @@ func talk(id: String) -> void:
 		GameState.set_flag(flag)
 		if first:
 			apply_on_set(def, flag)
+	# `replay: <conversation> | <cutscene>`: choosing that talk plays the scene again, however often it's asked for
+	var again := String(def.get("replay", "")).split("|", false)
+	if again.size() == 2 and picked.has(again[0].strip_edges()):
+		await _play_skippable(again[1].strip_edges())
+		if not is_inside_tree():
+			return
 	# what they would say straight after is only the tail of this talk, so it doesn't count as news
 	GameState.set_npc_flag(id, "last", String(pick_talk(def)[0]).get_slice(" ", 0))
 	_end()
@@ -629,10 +637,14 @@ func play(id: String, path := Cutscene.FILE) -> void:
 			var lines: Array[Dictionary] = []
 			while at < steps.size() and steps[at].verb == "line":
 				var said := steps[at]
+				var answers: Array[Dictionary] = []
+				for one: Dictionary in said.get("choices", []):
+					answers.append({"text": one.text, "goto": ""})   # the flag is ours: the box would look for a talk by that name
 				lines.append({"speaker": said.speaker, "expression": said.expression, "mood": said.mood, "text": said.text,
-					"choices": []})
+					"choices": answers})
 				at += 1
 			var box := Cutscene.make_box(lines, _box_top)
+			box.chose.connect(_answered.bind(box, steps.slice(at - lines.size(), at)))
 			get_tree().current_scene.add_child(box)
 			if cinema.dream != null:
 				var her := npc_def(BluebellGlade.WOMAN)
@@ -643,6 +655,9 @@ func play(id: String, path := Cutscene.FILE) -> void:
 			if not is_inside_tree():
 				return
 			_said = null
+			continue
+		if step.verb == "if":
+			at = at + 1 if _holds(step.args) else _past_end(steps, at)
 			continue
 		if step.together:
 			_run(step)
@@ -675,6 +690,40 @@ func play(id: String, path := Cutscene.FILE) -> void:
 	drive = Vector2.ZERO
 	_end()
 	cutscene_finished.emit(id)
+
+
+## An answer picked in a scene (`> words -> flag` under a line): its flag goes up and the other answers' come down, so telling
+## the story again can change it.
+func _answered(index: int, _conversation: String, box: DialogueBox, said: Array[Dictionary]) -> void:
+	var answers: Array = said[box.at_line()].get("choices", [])
+	for i in answers.size():
+		var flag := String(answers[i].goto)
+		if flag != "":
+			GameState.set_flag(flag, i == index)
+
+
+## `if <check> [<check> ...]`: every check passes (QuestLog's; a plain word is a flag, and "!" turns it round).
+static func _holds(checks: PackedStringArray) -> bool:
+	for c in checks:
+		var no := c.begins_with("!")
+		var bare := c.trim_prefix("!")
+		if QuestLog.passes(bare if bare.contains(":") else "flag:" + bare) == no:
+			return false
+	return true
+
+
+## The step after the `end` that closes the `if` at `at`.
+static func _past_end(steps: Array[Dictionary], at: int) -> int:
+	var deep := 0
+	for i in range(at, steps.size()):
+		if steps[i].verb == "if":
+			deep += 1
+		elif steps[i].verb == "end":
+			deep -= 1
+			if deep == 0:
+				return i + 1
+	push_warning("Cutscene: an `if` with no `end`")
+	return steps.size()
 
 
 ## Waits for a step, or for the press that skips the rest.
@@ -763,8 +812,8 @@ func _run(step: Dictionary) -> void:
 		"wake":
 			for who in args:
 				await wake(who)
-		"zoom":
-			pass  # 2D only
+		"zoom", "end":
+			pass  # 2D only, and the end of an `if` that held
 		_:
 			await cinema.run(step.verb, args)
 

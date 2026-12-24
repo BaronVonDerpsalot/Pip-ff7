@@ -47,6 +47,8 @@ func test_openings() -> void:
 		GameState.set_flag("cutscene:" + id)
 		check(Story3D.opening_of(block, conv) == "", "%s: once only" % block["id"])
 		GameState.set_flag("cutscene:" + id, false)
+		if block["id"] == "nanny_thrupp":   # her story is written in the cutscene itself, since it asks questions
+			continue
 		var said: Array[Dictionary] = []
 		var last := -1
 		for s in Cutscene.load_script(id, Cutscene.FILE):
@@ -65,14 +67,14 @@ func test_openings() -> void:
 	check(found >= 6, "only %d openings" % found)
 
 
-## Each of Wickwater's six districts has a moment of its own that can be skipped (THE-211): one block in the story file, a script
+## Each of Wickwater's six districts has a moment of its own that can be skipped (THE-211), and Nanny Thrupp's story is a seventh: one block in the story file, a script
 ## that starts and ends in the village, and whatever it does to a body or a room is something the kit knows.
 func test_moments() -> void:
 	var ids: Array[String] = []
 	for block: Dictionary in Story3D.read_blocks():
 		if block["kind"] == "trigger" and block.get("moment", "") == "yes":
 			ids.append(block["cutscene"])
-	check(ids.size() == 6, "%d moments, not six: %s" % [ids.size(), ids])
+	check(ids.size() == 7, "%d moments, not seven: %s" % [ids.size(), ids])
 	for id in ids:
 		var away := false
 		for s in Cutscene.load_script(id, Cutscene.FILE):

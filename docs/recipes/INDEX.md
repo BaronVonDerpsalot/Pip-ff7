@@ -13,6 +13,7 @@ about to do, say so and write one when you finish (`/reflect`). Anything over on
 | change the Prologue's marsh screens in 3D, or switch them on | `marsh-3d.md` |
 | change the birds, butterflies, dragonflies, fish rings or fireflies, or give a new 3D place some | `wildlife.md` |
 | change the paper lanterns on Lantern Lake, or launch something else there | `lake-lanterns.md` |
+| write anything about King Mothrag, the Spool or the moth, or add a question whose answer shows up in the world | `her-canon.md` |
 | stage a big moment in 3D (planned shots, light, band, parade, murk) or change the barrow race | `cinematics-3d.md` |
 | change how Pip walks, runs or looks (moods, blinks, his talking picture), or put him in a new scene | `pip-loops.md`; new clips or props from his rig: `pip-blender.md` |
 | change or retune the murk fight (nine to keep awake before the push) | `murk-fight.md` |
