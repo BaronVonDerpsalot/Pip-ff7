@@ -5,7 +5,7 @@ extends Node
 ##
 ## Flags after `--`: --bot (required: lets the 3D district autosave into the bot's own folder), --from=marsh (skip the fakeout; stops at
 ## Wickwater's gate, as --from=prologue does), --from=wickwater (skip the Prologue), --route=road|direct (follow the streets, or head straight for each goal), --chapter=<id> (start at a story
-## chapter from a save an earlier run left), --side (Wickwater's side quests as well: ice cream, bunting, treaty), --until=<chapter>.
+## chapter from a save an earlier run left), --jump=<id> (start at a chapter with the earlier ones marked done, no save needed), --side (Wickwater's side quests as well: ice cream, bunting, treaty), --until=<chapter>.
 ## --nasty: Wickwater played badly on purpose. Random buttons and the menu in the middle of every talk and cutscene, and the
 ## newest save loaded at odd moments, as if she quit and came back. A step lost to a load is simply done again.
 
@@ -191,11 +191,15 @@ func _play() -> void:
 			_finish()
 			return
 		await _wait_scene(WICKWATER)
-	elif _arg("--from=") == "wickwater":
+	elif _arg("--from=") == "wickwater" or _arg("--jump=") != "":
 		SaveGame.clear_all()
 		SaveGame.new_game()
 		GameState.set_flag(Prologue.FLAG)
 		GameState.set_flag(FireflyFollower.FLAG)
+		if _arg("--jump=") != "":
+			GameState.flags["lm_welcomed"] = true
+			ReviewList._finish_earlier(_arg("--jump="))
+			StorySpine.jump(_arg("--jump="))
 		Inventory.ensure_started()
 		get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
 		await _wait(0.5)
@@ -422,7 +426,7 @@ func _wickwater() -> void:
 	var ids: Array[String] = []
 	for c: Dictionary in StorySpine.chapters():
 		ids.append(String(c["id"]))
-	var first := maxi(ids.find(_arg("--chapter=")), 0)
+	var first := maxi(ids.find(_arg("--chapter=", _arg("--jump="))), 0)
 	for i in range(first, ids.size()):
 		var id := ids[i]
 		if not plan.has(id):

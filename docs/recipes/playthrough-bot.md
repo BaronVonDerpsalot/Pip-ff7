@@ -11,6 +11,8 @@ run `--from=prologue` under `xvfb-run -a godot --rendering-method gl_compatibili
 instead, and stop it once `the fakeout took` is printed (the 3D marsh is very slow to draw in software).
 
 `--side` adds Wickwater's ice cream, bunting and treaty quests to the tutorial chapter. The marsh ones aren't in it.
+`--jump=<chapter>` starts at a chapter with the earlier ones marked done, no save needed, so several stretches run side by side
+(e.g. `--jump=wk_festival_prep --until=wk_visitors` beside `--jump=wk_visitors`), each with its own `XDG_DATA_HOME`.
 Other flags are at the top of `bot.gd` (`--from=prologue`, `--chapter=<id>`, `--until=<chapter>`, `--side`). Read the
 `BOT ... FAIL` lines and the last line, `BOT RESULT`. It is slow (about 16 minutes for all of Wickwater), so run it in the
 background, a chapter at a time.
@@ -23,6 +25,10 @@ release template beside the .exe as `pip` with `pip.pck` linked to the .exe, and
 
 - **"Talk beside X does nothing" for everyone was the bot** (2026-12-23): Pip says hello before a talk opens, and the bot looked
   too soon. It now counts the hello (`_greeting`) as busy.
+- **A visitor in plain sight who never woke was the game** (2026-12-24): NpcTurns and VisitorGroups both read `here:` and both
+  moved the visitors out of the way, so one could keep the other's "nowhere" as their place. It depended on which looked
+  first, so most runs passed. Swirl-eyed people now belong to VisitorGroups alone (`tests/test_visitors_arrive.gd`).
+- **A release build's prints vanish when it is killed or crashes on closing** (2026-12-24): start it with `stdbuf -oL`.
 - **`Parameter "material" is null` comes from a body made and freed in the same frame** (2026-12-23): setting a KitCreature's
   build property after `add_child` builds it twice, and the first one dies before it is drawn. Set everything first. The
   error has no script lines; find the culprit by noting `SceneTree.node_added` with `get_stack()` and listing what is
