@@ -207,6 +207,8 @@ func fart(at: Vector2, waking: Array[String] = [], size := 1.0) -> void:
 					near.append([d, n, b])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var lot := mini(near.size(), roundi(SICK_MAX * minf(size, 1.5)))
+	if lot > 0:   # once they've had a moment to take it in
+		_host.get_tree().create_timer(1.2).timeout.connect(PipVoice.now.bind(_host, ["fart_oops", "react_sorry", "react_uhoh"], 0.7, 8.0))
 	for i in lot:
 		var one: Array = near[i]
 		_be_sick(one[1], one[2], i == 0 or (i == lot - 1 and lot > 2), 0.15 + float(one[0]) * 0.14 + rng.randf_range(0.0, 0.25))
