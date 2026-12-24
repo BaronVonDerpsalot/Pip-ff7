@@ -1,0 +1,206 @@
+# Questions whose answers become canon (scripts/canon.gd, docs/recipes/canon-questions.md; the full list and its order of
+# work: docs/plans/canon-questions.md). Whoever plays picks for Pip, and the pick is kept: never tell the player it is.
+# Nobody in the game calls it a choice or a test, no answer is wrong, and every answer gets its own reply.
+#
+# "> Words -> reply + next question | canon:<question>=<answer>". The words are what later lines quote with {canon:<question>},
+# so they must read well inside quote marks. Never change a tag once it has shipped: saves hold it. Draft wording.
+
+# --- Twitch's form (questions 1, 4, 5, 8, 11, 12) ---------------------------------------------------------------------
+# Said straight after her hello or her treaty talk (`then:` in lines/story_3d.txt), or by itself if Pip missed it.
+
+== cn_form
+(She turns to a clean page.)
+Twitch: One more thing. A form came for you in the post. Somebody started filling it in, and stopped.
+Pip [happy]: I LOVE forms!
+Pip [neutral]: ...What's a form?
+Firefly: She asks you things, Pip, and she writes down what you say.
+Pip [happy]: EVERYTHING I say?
+Twitch: Everything. State your age, for the record.
+> Four thousand. -> cn_age_4000 + cn_crate | canon:age=4000
+> Four thousand and a HALF. -> cn_age_half + cn_crate | canon:age=half
+> What comes after lots? -> cn_age_lots + cn_crate | canon:age=lots
+
+== cn_age_4000
+Twitch: Four thousand. You don't look it.
+Pip [happy]: Thank you! It's the peach.
+
+== cn_age_half
+Twitch: And a half. People always forget the half.
+Pip [happy]: It's the best bit!
+
+== cn_age_lots
+Twitch: "More".
+Pip [happy]: Then I'm MORE!
+
+== cn_crate
+Twitch: It says here that where you used to live, there was a crate of junk. Did you take any?
+> ALL of it. -> cn_crate_all + cn_sword | canon:crate=all
+> None. I was very grown up. -> cn_crate_none + cn_sword | canon:crate=none
+> One spoon. Don't write that down. -> cn_crate_spoon + cn_sword | canon:crate=spoon
+
+== cn_crate_all
+(She writes for some time. She underlines "all".)
+
+== cn_crate_none
+Twitch: "Very grown up."
+(She looks at him over the top of the page. He stands as tall as he goes.)
+
+== cn_crate_spoon
+(She has already written it down.)
+Twitch: ...I'll put it in small.
+
+== cn_sword
+Twitch: Next. There was a warrior. A very large one. You had him beaten, and then you put the sword down. Reason?
+> He looked tired. -> cn_sword_tired + cn_door | canon:sword=tired
+> That's not what it's for. -> cn_sword_not + cn_door | canon:sword=not_for
+> I'd already won. I didn't need to win more. -> cn_sword_won + cn_door | canon:sword=won
+
+== cn_sword_tired
+(Twitch's pencil stops. It starts again, more slowly.)
+Twitch: "Tired." Yes. They do get tired.
+
+== cn_sword_not
+Twitch: What is it for, then?
+Pip [neutral]: Mostly carrying.
+
+== cn_sword_won
+Twitch: I'd like that read out at every meeting we have ever had.
+
+== cn_door
+Twitch: You left by a door. The form would like to know what became of the door.
+> It shut. It was quite rude about it. -> cn_door_shut + cn_kin | canon:door=shut
+> It's still there. It's just shy. -> cn_door_shy + cn_kin | canon:door=shy
+> What door? -> cn_door_what + cn_kin | canon:door=what
+
+== cn_door_shut
+Twitch: Did it slam?
+Pip [worried]: It CLICKED. That's worse.
+
+== cn_door_shy
+Pip [happy]: You have to not look at it. Then it comes out.
+Twitch: I have a cousin like that.
+
+== cn_door_what
+Firefly: Pip. The big one. We were there.
+Pip [happy]: Oh, THAT one! ...What about it?
+Twitch: I'll leave it as "what door".
+
+== cn_kin
+Twitch: Nearly done. Next of kin. That's who we write to, if you get lost.
+> Firefly. -> cn_kin_firefly + cn_business | canon:kin=firefly
+> Five of them. Have you got room? -> cn_kin_five + cn_business | canon:kin=five
+> She doesn't know yet. -> cn_kin_her + cn_business | canon:kin=her
+
+== cn_kin_firefly
+Firefly [surprised]: ...Me?
+(She goes quite a lot brighter. Twitch moves the paper out of the way of it.)
+
+== cn_kin_five
+Twitch: There's one line.
+(She turns the page sideways and rules four more.)
+
+== cn_kin_her
+(Twitch looks at that for a moment. She leaves the line empty, and puts a small tick beside it.)
+Twitch: We'll keep the space.
+
+== cn_business
+Twitch: Last one. Any other business?
+> I like your hat. -> cn_business_hat + cn_form_end | canon:business=hat
+> Can I see what you wrote? -> cn_business_see + cn_form_end | canon:business=see
+> ...Pardon. -> cn_business_pardon + cn_form_end | canon:business=pardon
+
+== cn_business_hat
+Twitch: It's a filing system.
+(She moves it round a bit, so he can see the good side.)
+
+== cn_business_see
+(She holds it up. He looks at it very hard, the right way up, then the other way up.)
+Pip [happy]: It's BEAUTIFUL.
+
+== cn_business_pardon
+(Everybody on the steps waits for it to go by.)
+Twitch: "Pardon." With a time.
+
+== cn_form_end
+Twitch: Thank you. That's the first form anybody has ever finished here.
+Twitch: Minuted.
+
+# The next time he talks to her: she quotes what was picked.
+== cn_form_back
+Twitch: I've made a fair copy of your form. I have to read it back. It's procedure.
+Twitch: Age. "{canon:age}" They only left room for two numbers, so I went round the edge.
+Twitch: The crate of junk. "{canon:crate}" The Treasurer has asked to see that page.
+Twitch: The warrior, and why you put the sword down. "{canon:sword}"
+(She reads that one again, to herself.)
+Twitch: The door. "{canon:door}" If it turns up, I'm to be told.
+Twitch: Next of kin. "{canon:kin}" I did that one in ink.
+Twitch: Any other business. "{canon:business}"
+Pip [happy]: That's ME! That's all me!
+Twitch: That's you. Carried.
+
+# --- Firefly, on the way (questions 24, 25, 30) -----------------------------------------------------------------------
+# One at a time, when nothing else is going on (the canon_ triggers in lines/story_3d.txt).
+
+== cn_warm
+Firefly: Pip. That lady you see, when you rest your eyes. You said she's warm.
+Pip [happy]: She IS warm.
+Firefly: What else is she?
+> She's funny. She doesn't always know she is. -> cn_warm_funny | canon:she=funny
+> She's brave. She does it scared. -> cn_warm_brave | canon:she=brave
+> She notices things. Small ones. -> cn_warm_notices | canon:she=notices
+
+== cn_warm_funny
+Firefly: Has anybody told her?
+Pip [happy]: I'M going to!
+
+== cn_warm_brave
+Firefly: That's the only way anybody does it, Pip.
+Pip [surprised]: It's how I do it!
+
+== cn_warm_notices
+Firefly [happy]: Then she'll notice you.
+Pip [happy]: I'm VERY small!
+
+== cn_first
+Firefly: When we get to her. Properly, with your eyes open. What's the first thing you'll say?
+> HELLO!?! -> cn_first_hello | canon:first=hello
+> Nothing. I'll just sit next to her. -> cn_first_sit | canon:first=sit
+> I'll say sorry I'm late. -> cn_first_late | canon:first=late
+
+== cn_first_hello
+(A long way off, something falls off a log.)
+Firefly: I think you just did.
+
+== cn_first_sit
+Firefly [surprised]: You? Nothing?
+Pip [neutral]: I'll be loud about it on the inside.
+
+== cn_first_late
+Firefly: You're not late. You're walking. It's a long way, and you've got little legs.
+Pip [happy]: TWO of them!
+
+# After the dream of her, so he has news.
+== cn_looking
+Pip [happy]: I saw her again. When I was resting my eyes. She said to keep going.
+Firefly: Did she?
+(She flies along beside him for a bit.)
+Firefly: Do you think she's looking for you, too?
+> Yes. -> cn_looking_yes + cn_looking_end | canon:looking=yes
+> She doesn't know she is. -> cn_looking_unknown + cn_looking_end | canon:looking=unknown
+> She doesn't have to. I'm good at finding. -> cn_looking_finding + cn_looking_end | canon:looking=finding
+
+== cn_looking_yes
+Firefly: Just "yes"?
+Pip [happy]: She's leaving a light on. You don't do that for nobody.
+
+== cn_looking_unknown
+Firefly: How do you look for somebody and not know?
+Pip [neutral]: You keep looking up, and you don't know why.
+
+== cn_looking_finding
+Firefly: You are. You found a post-runner under the washing.
+Pip [happy]: And she didn't even WANT finding!
+
+== cn_looking_end
+Firefly: And when you find her, it's still "{canon:first}"?
+Pip [happy]: I've been PRACTISING.

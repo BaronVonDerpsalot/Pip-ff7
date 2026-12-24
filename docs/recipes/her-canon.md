@@ -19,6 +19,8 @@ too. These questions aren't on that list, and none of them settles one that is.
 every line that uses one needs a plain version for when neither flag is there. Nanny offers the story again, and a new
 answer replaces the old one. The glossary's "The night the lights went out" keeps the version that was picked.
 
+What she picked is written down with her answers to the other questions: `canon-questions.md`, "Read what she picked".
+
 ## Where things are
 - The story: `mothrag_tale` in `lines/cutscenes.txt`. The talks round it: `lines/nanny_thrupp.txt`.
 - The toy theatre inside Pip's head: `scripts/tale_set.gd` (`room on tale`). The King is always a frog with wings: nobody ever

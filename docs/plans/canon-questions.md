@@ -2,8 +2,8 @@
 
 The user's idea (2026-12-23): a few major characters ask Pip multiple choice questions, the way The Witcher 3 asks about
 The Witcher 2. Christine picks what Pip says, and her pick becomes canon. She is never told. The list below is a draft he
-liked and wants as much of as will fit; none of it is canon until she has picked. How it's built will be in `docs/recipes/canon-questions.md`,
-written with the first batch on 24 Dec.
+liked and wants as much of as will fit; none of it is canon until she has picked. How it's built, and how to read
+her picks: `docs/recipes/canon-questions.md`. The first batch (step 1 below) went in on 24 Dec.
 
 ## Rules for anyone writing lore
 - **Leave these blanks blank.** If a question below settles something, don't settle it elsewhere: no line, glossary entry,

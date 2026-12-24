@@ -1,0 +1,22 @@
+{
+	"no": 188,
+	"title": "Twitch's form, and Firefly's question",
+	"look": [
+		"Talk to Twitch on the Hall steps, answer her form, then talk to her again: she reads it back.",
+		"Then walk about for half a minute: Firefly asks about the woman. Her other two come later in the story.",
+		"Is the wording right, and does it feel like chat and not a quiz?"
+	],
+	"pr": 657,
+	"card": "THE-171",
+	"added": "2026-12-24",
+	"order": 5,
+	"jump": {
+		"chapter": "wk_tutorial",
+		"flags": {
+			"lm_welcomed": true,
+			"firefly_joined": true
+		},
+		"at": [0, -218],
+		"see": [{"at": "ondine_twitch", "say": "Talk to Twitch, and fill in her form.", "h": 1.6}]
+	}
+}

@@ -291,6 +291,8 @@ static func check_progress(check: String) -> Vector2i:
 			return Vector2i(1 if GameState.has_visited(check.substr(8)) else 0, 1)
 		"quest":
 			return Vector2i(1 if is_done(arg) else 0, 1)
+		"canon":  # canon:crate=all, she picked that answer; canon:crate, she picked any (Canon)
+			return Vector2i(1 if Canon.holds(arg) else 0, 1)
 		"ch":  # a story chapter from lines/story.txt: ch:<id> is open, ch:<id>_done is finished
 			return Vector2i(1 if GameState.get_flag("ch:" + arg) == true else 0, 1)
 		"wake_all":
