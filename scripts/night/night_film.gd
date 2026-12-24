@@ -213,14 +213,16 @@ func _ready() -> void:
 	_make_curtain()
 	_make_island()
 	_make_leaf()
-	_warm = _light(LANTERN_WARM * 2.3, 7.0)   # brighter than white, for Pip, who goes by the colour alone
+	# Brighter than white, for Pip, who goes by the colour alone.
+	_warm = _light(_on_him(LANTERN_WARM, 2.3), 7.0)
 	_warm.position = Vector3(0.3, 1.9, 1.5)
-	_cool = _light(Color("9fb4ff") * 1.6, 9.0)
+	_cool = _light(_on_him(Color("9fb4ff"), 1.6), 9.0)
 	_cool.position = Vector3(-2.2, 2.6, -1.8)
 	var fairy: Variant = night.world.get("_fairy") if night.world != null else null
 	if fairy is Node and "lamp_lights" in fairy:   # he is lit by the lamps near him, and these are his up here
 		fairy.lamp_lights.append(_warm)
 		fairy.lamp_lights.append(_cool)
+	_dim_eyes(0.12)
 	_keep_light()
 
 
@@ -240,6 +242,11 @@ func _add(mi: GeometryInstance3D, on: Node3D = self) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 16000.0
 	on.add_child(mi)
+
+
+## A light's colour for Pip. Sums done in linear light (Forward+) would bleach him and grey his eyes, so there it is deeper.
+static func _on_him(c: Color, much: float) -> Color:
+	return c * much if RenderingServer.get_current_rendering_method() == "gl_compatibility" else c.srgb_to_linear() * much * 0.95
 
 
 func _light(colour: Color, far: float) -> OmniLight3D:
@@ -470,8 +477,19 @@ func _give_back_light() -> void:
 	_before.sun.light_energy = _before.energy
 
 
+## Light on his eyes only takes the black out of them.
+func _dim_eyes(share: float) -> void:
+	for mi: MeshInstance3D in night.pip.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.get_surface_override_material_count():
+			var mat := mi.get_surface_override_material(i) as ShaderMaterial
+			if mat != null and mat.get_shader_parameter("flat_tone") == true:
+				mat.set_shader_parameter("point_share", share)
+
+
 func _exit_tree() -> void:
 	_give_back_light()
+	if is_instance_valid(night) and is_instance_valid(night.pip):
+		_dim_eyes(1.0)
 	var fairy: Variant = night.world.get("_fairy") if is_instance_valid(night) and is_instance_valid(night.world) else null
 	if fairy is Node and "lamp_lights" in fairy:
 		fairy.lamp_lights.erase(_warm)
@@ -573,7 +591,7 @@ func show_at(secs: float, beat: float) -> void:
 	_show_leaf(bar)
 	_warm.light_energy = 0.32 * glow * (1.0 + 0.25 * beat) if bar >= 4.0 else 0.0
 	_cool.light_energy = 0.45 if bar >= 4.0 else 0.0
-	_cool.light_color = cs[1].lerp(Color.WHITE, 0.45) * 1.6
+	_cool.light_color = _on_him(cs[1].lerp(Color.WHITE, 0.45), 1.6)
 	_tint_village(bar, cs, glow)
 	# It rides like a boat.
 	var tip := at_bar("tip", bar)
