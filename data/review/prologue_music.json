@@ -1,0 +1,17 @@
+{
+	"no": 205,
+	"who": "me",
+	"title": "Prologue music: Inkwater, then the Sky",
+	"look": [
+		"Stay on the marsh: \"A Shine Upon Inkwater Marsh\" plays.",
+		"Wait just over three minutes: \"A Yearning for the Sky\" should fade in as it ends, and later hand back again."
+	],
+	"pr": 711,
+	"card": "THE-241",
+	"added": "2026-12-24",
+	"order": -90,
+	"jump": {
+		"scene": "res://scenes/marsh_arrival_3d.tscn",
+		"flags": {}
+	}
+}

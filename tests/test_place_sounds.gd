@@ -92,6 +92,25 @@ func test_a_pool_rests_between_tracks() -> void:
 	music.free()
 
 
+func test_a_playlist_plays_in_order_and_round_again() -> void:
+	var music := Music.new()
+	add_child(music)
+	var a := "res://assets/music/estuary/track.json"
+	var b := "res://assets/music/lotis/track.json"
+	check(not music.play_list(["res://local_music/tracks/nothing/track.json"]), "a list with no track here says so")
+	check(music.play_list([a, b], 0.2) and music.track_path == a, "the first of the list comes first")
+	await frames(3)
+	check(music.track_path == a, "it stays until its end")
+	for want: String in [b, a]:
+		# As if the track were all but over, without waiting three minutes for it.
+		music.track.loop_beats = 0.1
+		await frames(2)
+		check(music.track_path == want and not music.resting, "then %s, with no rest" % want.get_base_dir().get_file())
+	music.play_list([a, b], 0.2)
+	check(music.track_path == a, "asking again carries on where it is")
+	music.free()
+
+
 func test_every_line_sound_has_its_line_and_its_file() -> void:
 	var words := ""
 	for file: String in ["res://lines/lantern_market.txt", "res://lines/wickwater.txt"]:

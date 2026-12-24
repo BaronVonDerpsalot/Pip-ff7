@@ -36,10 +36,15 @@ static func play(from: Node, id: String, fallback := "") -> void:
 		Music.ensure(from).play_track_once(path, fade)
 
 
-## Plays from pool `id` of the map, with the track id `odd` as its odd one out.
+## Plays from pool `id` of the map, with the track id `odd` as its odd one out. A `playlists` entry of the same
+## id wins when any of its tracks is on this machine: those play in order instead.
 static func play_pool(from: Node, id: String, odd := "") -> void:
 	var tracks: Dictionary = data().get("tracks", {})
-	var paths: Array = data().get("pools", {}).get(id, []).map(func(t: String) -> String: return tracks.get(t, ""))
+	var to_path := func(t: String) -> String: return tracks.get(t, "")
+	var list: Array = data().get("playlists", {}).get(id, []).map(to_path)
+	if Music.ensure(from).play_list(list, float(data().get("list_fade_seconds", 3.0))):
+		return
+	var paths: Array = data().get("pools", {}).get(id, []).map(to_path)
 	Music.ensure(from).play_pool(paths, tracks.get(odd, ""), float(data().get("fade_seconds", 5.0)))
 
 
