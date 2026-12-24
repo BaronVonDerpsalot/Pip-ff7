@@ -1576,6 +1576,10 @@ func _piano_step(args: PackedStringArray, opt: Dictionary) -> void:
 			_ensure_murk()
 		night = NightPiano.bring(host, at, _song_seconds(), float(opt.get("turn", "0")), murk if against else null)
 		night.autopilot = night.only_seconds > 0.0
+		night.cinema = self
+		night.from_seconds = _song_option("from", 0.0)
+		night.speed = _song_option("speed", 1.0)
+		night.fumble = int(_song_option("fumble", 0.0))
 		return
 	if night == null:
 		push_warning("Cinema3D: 'piano %s' before 'piano set'" % args[0])
@@ -1603,6 +1607,14 @@ func _song_seconds() -> float:
 		if a.begins_with("--song="):
 			return float(a.trim_prefix("--song="))
 	return 6.0 if free_beat else 0.0
+
+
+## For films of the band: `--song-from=<seconds>`, `--song-speed=<times>`, `--song-fumble=<every so many notes>` (NightPiano).
+func _song_option(which: String, otherwise: float) -> float:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--song-%s=" % which):
+			return float(a.get_slice("=", 1))
+	return otherwise
 
 
 func _end_night() -> void:
