@@ -62,5 +62,8 @@ run four side by side, a few minutes each. With `--from=wickwater` instead of `-
 - **Gotcha** (2026-12-22): after `--nasty` loads a save, the old district is freed. Anything in the bot that kept it across an `await`
   crashes Godot outright, with only `bot.gd` in the backtrace: compare with `_scene()` after waiting.
 - **Gotcha** (2026-12-22): a gate out of the region answers Talk within 3.4 m of its middle, so the bot must stand under it.
+- **A `--nasty` "Talk beside X does nothing" can be the bot** (2026-12-24): after a load it may press Talk before X's
+  chunk is built (`npc_position` is `INF`), or go back to steps the save already holds (tadpoles found and returned).
+  Print the flags and `npc_position` at the FAIL before suspecting the game, and run the chapter without `--nasty`.
 - A load may cost several steps, because the district autosaves at most every ten seconds. The bot goes back to the first step the
   save doesn't hold; that is not a lost save.
