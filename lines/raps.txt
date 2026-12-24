@@ -1,101 +1,173 @@
 # Pip's freestyle in the Backstage Tent (docs/recipes/rap.md). These are what he raps when there is no internet to write a
-# new one. Four lines each, blank lines ignored. A word in CAPITALS is one she gave him: it is shown big and in colour.
+# new one. A line is one bar: four beats, and a * in front of the word each beat falls on, the last one always the rhyme at the
+# end of the line. A word in CAPITALS is one she gave him: it is shown big and in colour. Pip can't count, so no numbers.
+# Blank lines are ignored. The whole thing is: an opening, a word, the hook, a word, the hook, a word, an ending. Forty lines.
 
-# --- One for each word he can offer ---
+# --- How it starts, whichever words they were ---
+
+== open_1
+The *band have gone *off for a *bun and a *sit,
+And the *lamps will go *out if it *stops for a *bit.
+So I've *put on the *jacket and *done up the *zip.
+You *give me the *words, and they *call me *Pip.
+
+== open_2
+I *can't read a *book and I *can't write my *name,
+But you *gave me some *words, and I'm *glad that they *came.
+I'll *do them in *order. I'll *do them all *right.
+And *nobody's *lamp's going *out for the *night.
+
+# --- Between the words, a bit quicker each time ---
+
+== hook
+When the *beat's going *slow, I go *slow as a *snail.
+When the *beat's going *quick, I hold *on to my *tail.
+I *asked who was *driving. They *said it was *me.
+So *hold on to *something. We're *going to *see.
+
+# --- One for each word he can offer, eight lines ---
 
 == spoon
-I've got nine SPOONS in my bag, and I'll tell you for why:
-If there's ice cream about, then I'm always stood by.
-Nobody's asked for one, not one, not yet,
-But I've never been readier. That's nine. I'm set.
+I *carry a *SPOON, and I'll *tell you for *why:
+If there's *ice cream *about, then I'm *always stood *by.
+I *keep it up *here, in the *back of my *ear,
+So I *hear it go *clink when an *ice cream is *near.
+A *lady said, "*Pip, can I *borrow your *SPOON?"
+I *said, "Is it *urgent?" She *said, "Fairly *soon."
+It was *only for *soup. I was *brave. I was *strong.
+But it *tastes of a *leek now, and *leeks are just *wrong.
 
 == dragon
-I once met a DRAGON, he was ever so hot.
-I said, "D'you want ice cream?" He said, "What have you got?"
-I held up my cone, and he breathed on it. "Ahh."
-Now it's soup. He was sorry. We've come very far.
+I *once met a *DRAGON as *big as a *shed.
+He'd *burnt all his *toast, and his *slippers, and *bed.
+I *said, "D'you want *ice cream?" He *said, "Is it *hot?"
+I *said, "It's the *opposite." *"Oh," he said. *"What?"
+I *held up my *cone and he *breathed on it. *"Ahh."
+And it *ran down my *arm, and it *didn't run *far.
+So he *drank it like *soup, and he *cried, and he *smiled.
+He *said he'd not *had one since *he was a *child.
 
 == Tuesday
-I've no idea at all when a TUESDAY begins.
-I can't read the calendar. I look at the pins.
-But somebody told me it's after the Monday,
-So I wait by the Monday, and catch it one day.
+I *asked where it *goes when a *TUESDAY is *done.
+They *said, "There's *another." I've *never seen *one.
+So I *sat by the *gate with a *bun and a *chair,
+To *catch it come *in, with its *hat and its *hair.
+A *man came *along and I *said, "Is it *you?"
+He *said he was *Colin. He *hadn't a *clue.
+I *gave him my *bun and we *waited till *late,
+And *TUESDAY went *past us and *out by the *gate.
 
 == butter
-I put BUTTER on hinges, on every door.
-If one of them squeaks, then I butter it more.
-One opened so fast that I went through the wall,
-And now it's not squeaky. It's not there at all.
+I put *BUTTER on *hinges. I *do every *door.
+If *one of them *squeaks, then I *butter it *more.
+The *baker's was *squeaking. I *gave it a *lot.
+He *said, "Have you *seen all the *BUTTER I've *got?"
+I *said, "Give your *door a quick *push, and you'll *see."
+It *opened so *fast that it *went out to *sea.
+He's *got a nice *draught, and he's *got a nice *view,
+And the *door doesn't *squeak any *more. And that's *true.
 
 == moon
-I waved at the MOON and it didn't wave back.
-It hasn't got hands, so I cut it some slack.
-It's up every night and it's never once slept.
-That's two of us, then. It's a secret I've kept.
+I *waved at the *MOON and it *didn't wave *back.
+It *hasn't got *hands, so I *cut it some *slack.
+I *shouted, "Good *evening!" It *said not a *word.
+It *hid in a *cloud, but I *think that it *heard.
+So I *held up my *ice cream, all *round and all *white,
+And the *MOON had a *look at it *most of the *night.
+It *never lies *down, and it's *never once *slept.
+That's *me and the *MOON, and a *secret well *kept.
 
 == trousers
-I tried on some TROUSERS. They've got two ways in.
-I put both my legs down the one. Couldn't win.
-I hopped to the shop and I hopped home for tea,
-And now there's a queue of them hopping like me.
+I *tried on some *TROUSERS. They've *got a way *in,
+And *another way *in, so where *do you *begin?
+I *put both my *legs down the *same one, to *share,
+And I *hopped to the *market with *half of them *spare.
+A *frog said, "What's *that?" and I *said, "It's the *style."
+He *went off and *thought about *that for a *while.
+Now *everyone's *hopping, from *here to the *mill,
+And I've *taken mine *off, and they're *hopping there *still.
 
 == puddle
-I found a good PUDDLE and sat in the middle.
-A frog said, "That's mine." I said, "Budge up a little."
-We sat there till supper. Some bubbles came through.
-He said, "Is that you?" I said, "No. Is it you?"
+I *sat in a *PUDDLE. It *came to my *chin.
+A *frog said, "That's *mine." I said, *"Can I stay *in?"
+He *thought, and he *said, "If you *stay on your *side."
+So *I had the *narrow and *he had the *wide.
+Some *bubbles came *up, and they *went with a *"bloop".
+They *smelt like a *cellar. They *smelt like old *soup.
+He *looked at me, *hard, and he *said, "Was that *you?"
+I *said, "Only *most of them." *He said, "Me *too."
 
 == cheese
-They offered me CHEESE and I said, "Is it sweet?"
-They said that it wasn't. I looked at my feet.
-I'm ever so sorry. I don't want to moan.
-But why would you do that, and not do a cone?
+They *offered me *CHEESE and I *said, "Is it *sweet?"
+They *said that it *wasn't. I *looked at my *feet.
+They *said, "It's been *down in a *cave since last *year."
+I *said, "Was it *lost? Well, it's *safe now. It's *here."
+So I *wrapped the thing *up, and it's *Gerald by *name,
+And I *took him out *walking, and *everyone *came.
+He *sat on the *step, and he *hummed, and he *grew.
+They *said, "Have you *eaten him?" *"Gerald? Would *you?"
 
 == hat
-I once had a HAT, but it sat on my ears,
-And everything sounded like soup for two years.
-A lady said, "Morning!" I said, "Yes, with peas!"
-It's off now. I miss it. It kept out the breeze.
+I *once had a *HAT and it *came past my *ears,
+And *everything *sounded like *soup for some *years.
+A *lady said, *"Morning!" I *said, "Yes, with *peas."
+She *said, "Are you *well?" and I *said, "If you *please."
+She *asked me the *way, so I *gave her a *shoe.
+She *said, "You've been *helpful." I *said, "Is it *blue?"
+I *took the HAT *off, and the *world had got *loud,
+And *I'd been stood *singing in *front of a *crowd.
 
 == sock
-I've got one odd SOCK and I've no idea whose.
-It came with no foot and it came with no shoes.
-I knock on the doors and I say, "Is it yours?"
-They say, "It's got holes in." I say, "So have doors."
+I've *got an odd *SOCK and I *couldn't say *whose.
+It *came with no *foot and it *came with no *shoes.
+I *knock on the *doors and I *say, "Is it *yours?"
+They *say, "It's got *holes in." I *say, "So have *doors."
+I *tried it on *everyone. *Everyone's *toes.
+It *didn't fit *any. It *fitted my *nose.
+So I *wear it out *there when the *weather's not *good,
+And it *smells like a *person. I *thought that it *would.
 
 == bucket
-I've sat in a BUCKET. I've worn one as well.
-It's roomy. It's quiet. You do get a smell.
-The smell, it turns out, was a thing that I'd done,
-So I've left it out airing. It's yours. Go on. Run.
+I *sat in a *BUCKET. It *seemed a good *fit.
+I was *fine getting *in. I got *stuck for a *bit.
+I *walked to the *well with it *stuck to my *bum.
+A *lady said, *"Water?" I *said, "Yes, I'll *come."
+She *let me down *gently. I *filled to the *top.
+She *pulled me back *up, and I *came out with a *pop.
+They *all had a *drink, and they *said it was *nice.
+I've *not said I'd *sat in it. *Don't ask me *twice.
 
 == goose
-A GOOSE looked at me and I looked at the GOOSE.
-It honked, so I honked. It was some kind of truce.
-It honked something longer. I honked, "Fair enough."
-I think I've been married. The wedding was rough.
+A *GOOSE looked at *me and I *looked at the *GOOSE.
+It *honked, so I *honked. It was *some kind of *truce.
+It *honked something *longer. I *honked, "Fair *enough."
+I *think we got *married. The *wedding was *rough.
+She *bit the best *man and she *sat on the *cake.
+She *wanted to *live in the *bit with the *lake.
+I *send her some *bread, and I *hope that she's *well.
+She *honks when she *sees me. She *means it. I can *tell.
 
 # --- The last verse, whichever words they were. {a}, {b} and {c} are the three. ---
 
 == end_1
-So that's {a}, that's {b}, that's {c}, and I'm done.
-I never wrote it down, 'cause I can't write one.
-You gave me three words and I gave you a song,
-And I've needed a fart for the whole way along.
+There was *{a}, there was *{b}, there was *{c}, and I'm *done.
+It *went very *quickly. I *think that we *won.
+You *gave me some *words and I *gave you a *song,
+And I've *needed a *fart for the *whole way *along.
 
 == end_2
-I did you your {a}. I did you your {b}.
-I did you your {c}, and I did it for free.
-I've run out of words, so I'll finish with art.
-It's short, and it's loud, and it comes from the heart.
+There was *{a}, and *{b}, and the *{c} at the *end.
+I *did them for *free, and I *did them for a *friend.
+I've *run out of *words, so I'll *finish with *art.
+It's *short, and it's *loud, and it *comes from the *heart.
 
 # --- When his rap was cut off half way (the internet went) ---
 
 == lost
-There was more, but it's gone. It was good. It was long.
-It went out of my ear in the middle of the song.
-So I'll finish it off in the way I know best.
-Stand back from the speakers. I'll do you the rest.
+There was *more, but it's *gone. It was *good. It was *long.
+It went *out of my *ear in the *middle of the *song.
+So I'll *finish it *off in the *way I know *best.
+Stand *back from the *speakers. I'll *do you the *rest.
 
 # --- What he says ---
 
