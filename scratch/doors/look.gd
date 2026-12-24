@@ -54,6 +54,10 @@ func _one(cam: Camera3D, out: String, id: String, it: Dictionary, file: String) 
 	cam.position = at + front * 12.0 + side * 9.0 + Vector3(0, gy + 9.0, 0)
 	cam.look_at(at + Vector3(0, gy + 1.5, 0) - front * 2.0)
 	await _snap("%s/%s_side.png" % [out, file])
+	for ch2: Dictionary in _chunks.values():
+		for m2: Dictionary in ch2["markers"]:
+			if m2.has("leaf") and is_instance_valid(m2["leaf"]):
+				(m2["leaf"] as Node3D).rotation.y = 0.0
 
 
 func _snap(path: String) -> void:
