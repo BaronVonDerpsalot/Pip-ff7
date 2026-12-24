@@ -38,7 +38,7 @@ public static class Practice
         ],
         [
             "You *finished with *{2}, and I *think that was *wise,",
-            "I've *seen a few *things but a *{2}'s a *prize.",
+            "I've *seen a few *things, but *{2}'s a *prize.",
             "I *wrapped it up *warm and I *gave it a *hat,",
             "I *asked, \"Are you *happy?\" It *didn't say *that.",
             "It *didn't say *much and it *didn't say *no,",
