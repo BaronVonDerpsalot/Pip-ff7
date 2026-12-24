@@ -23,11 +23,11 @@ stats are still in `tools/devlog_credits/`. The Christmas ending is a different 
   bars are jokes, except the headbutts and villagers, which count what's on screen.
 - **Music**: `make_music.py` makes three tracks from nothing (the only borrowed tune is "Jingle Bells", 1857), so there's no licence.
   For another track, put the ogg and a `.json` beside it with its bpm, first beat, and the bars where the parts start.
-- **Villagers**: `CAST` in `party.gd`; after `PATIENT` of them they land every beat. **Claude**: `claude.gd`, landing `CLAUDE_BEFORE` beats
+- **Villagers**: `CAST` in `party.gd`; after `PATIENT` of them they land every beat. **Claude**: `claude.gd` (the computer at his side, a starburst on its screen, until it gets up), landing `CLAUDE_BEFORE` beats
   before the credits. **The maker**: `maker.gd`; a real model keeps `swing`, `hit`, `lose_head` and `damage`.
 
 ## Known gaps
-- `art`: the maker, the computer with cables for hair, the room, the jacket, scarf and goggles are boxes and balls. Pip's
+- `art`: the computer with cables for hair, the room, the jacket, scarf and goggles are boxes and balls. Pip's
   dropkick is his idle pose thrown sideways, and his wink is the blink from his idle on one eye. Four-legged villagers glide.
 - `art`: hats sit at a guessed height, so they float or sink on some villagers.
 - `feel`: hits, cameras and caption lengths need the user's eye. It was judged from the cloud, never on the PC.

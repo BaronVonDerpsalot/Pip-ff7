@@ -5,6 +5,8 @@ uniform vec3 stain_colour : source_color = vec3(0.86, 0.2, 0.28);
 uniform float stain = 0.0;
 uniform float squash = 0.0;
 uniform float lumps = 0.0;
+uniform bool use_tex = false;  // `colour` then tints the texture
+uniform sampler2D tex : source_color, filter_linear_mipmap;
 varying vec3 local;
 
 void vertex() {
@@ -16,7 +18,8 @@ void vertex() {
 
 void fragment() {
 	float mark = 1.0 - smoothstep(0.0, 0.03, distance(local, vec3(0.19, 0.1, 0.0)) - stain * 0.2);
-	ALBEDO = mix(colour, stain_colour, mark * step(0.001, stain) * 0.75);
+	vec3 base = use_tex ? texture(tex, UV).rgb * colour : colour;
+	ALBEDO = mix(base, stain_colour, mark * step(0.001, stain) * 0.75);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

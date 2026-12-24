@@ -47,9 +47,8 @@ const CLAUDE_BEFORE := 8.0
 const CLAUDE_WAITS := Vector3(-0.7, 0.0, -0.3)
 const CLAUDE_VIEW := [Vector3(-4.7, 1.25, 0.5), Vector3(-1.1, 0.8, -0.45), 38.0]
 const CHANGELOG := {
-	"forehead": "Changed: forehead", "hat": "Removed: Christmas spirit", "glasses": "Removed: glasses", "ears": "Removed: ears (both)", "teeth": "Fixed: too many teeth",
+	"forehead": "Changed: forehead", "hat": "Removed: Christmas spirit", "beard": "Removed: beard", "cans": "Dispensing: Irn-Bru Zero", "ears": "Removed: ears (both)", "teeth": "Fixed: too many teeth",
 	"hair": "Deprecated: hair", "face": "Known issue: face", "head": "BREAKING: head", "body": "Uninstalled: creator", "claude": "Co-Stomped-By: Claude"}
-const CRT_FACES := [">_<", "o_O", "T_T", "@_@", "x_x", "-_-", ";_;", "?_?"]
 
 @export var track_name := "denpa"
 ## Where it goes when it ends or is skipped, when it was opened from the game.
@@ -78,7 +77,7 @@ var _wall_damage := 0.0
 var _dust: CPUParticles3D
 var _confetti: CPUParticles3D
 var _crt := Node3D.new()
-var _crt_face := Label3D.new()
+var _crt_face: Node3D
 var _crt_cables: Array[Node3D] = []
 var _lolly: Node3D
 var _party := Party.new()
@@ -290,8 +289,19 @@ func _hit(h: Dictionary) -> void:
 	burst.position = Vector3(-0.06, 1.42 if stump else 1.6, 0.0)
 	burst.amount = int(10 + 50 * minf(force, 1.0))
 	burst.restart()
+	if stump:
+		_cans(1 if force < 0.8 else 2)
 	if stump and h["head"]:
 		_dust.restart()
+
+
+## Out of the back of him, away from the wall.
+func _cans(how_many: int) -> void:
+	if _maker.cans == 0:
+		_on_lost("cans")
+	for i in how_many:
+		_maker.dispense(Vector3(randf_range(-2.4, -0.9), randf_range(2.6, 4.8), randf_range(-0.9, 0.5)))
+		_play("pop", -9.0, randf_range(0.7, 1.4))
 
 
 ## Where in the swing he is, worked out from the hits either side of now.
@@ -334,9 +344,9 @@ func _announce(i: int) -> void:
 	_cost.visible = m["cost"] != ""
 	_title.visible = false
 	_view = VIEWS[i % VIEWS.size()]
-	_crt_face.text = CRT_FACES[i % CRT_FACES.size()] if not m["head"] else "^_^"
+	_crt_face.rotation.z = randf_range(-0.7, 0.7)  # it winces, the only way a starburst can
 	if _maker.headless:
-		_crt_face.text = "^_^"
+		_crt_face.rotation.z = 0.0
 	elif i > 0 and not _crt_cables.is_empty():
 		_maker.throw(_crt_cables.pop_back(), Vector3(randf_range(-2.0, -1.0), 2.4, randf_range(0.4, 1.2)))
 
@@ -405,7 +415,9 @@ func _stomping(k: float, delta: float) -> void:
 	_maker.position = Vector3(0.0, 0.0, 0.0).lerp(REST + Vector3(0.0, 0.17, -1.0), down)
 	var since := k - 8.0
 	var claude := _claude_beat()
+	_claude.home = Vector3(_crt.position.x, 0.0, _crt.position.z)
 	var flat := maxf(_party.parade(since, REST), _claude.perform(claude, CLAUDE_WAITS, REST + Vector3(0.0, 0.2, 0.2)))
+	_crt.visible = not _claude.visible
 	_maker.scale = Vector3(1.0 - 0.45 * flat - 0.25 * smoothstep(0.0, 50.0, since) - 0.15 * float(_stomped), 1.0, 1.0)
 	_maker.arms[0].rotation.z = 0.5 * flat
 	_maker.arms[1].rotation.z = -0.4 * flat
@@ -418,6 +430,7 @@ func _stomping(k: float, delta: float) -> void:
 		_play("squelch", 2.0, randf_range(0.7, 1.0))
 		_play("bonk", -4.0, randf_range(0.7, 0.9))
 		_wall_mat.set_shader_parameter("blood", 0.35 + 0.5 * n / float(Party.CAST.size()))
+		_cans(1)
 		if FEEDBACK.has(n):
 			_view = PARADES[FEEDBACK.keys().find(n) % PARADES.size()]
 			_say(FEEDBACK[n][0], FEEDBACK[n][1], PINK)
@@ -438,6 +451,7 @@ func _stomping(k: float, delta: float) -> void:
 		_play("crack", 5.0, 0.6)
 		_play("squelch", 4.0, 0.6)
 		_on_lost("claude")
+		_cans(14)
 		_say("Claude", "Stomped. Would you like me to add tests?", CLAY)
 
 
@@ -489,7 +503,7 @@ func _afters(delta: float) -> void:
 	if beat < pilot:
 		_fade.color = Color(INKY.darkened(0.5), smoothstep(a - 2.0, a, beat))
 		if not _roll.visible and beat > a and beat < soon:
-			_roll.text = "- THE MAKER -\n%d headbutts\n1 dropkick\n%d villagers\n1 Claude\n0 lessons learned\n\n- ALSO RESPONSIBLE -\nClaude\n(built the wall, wore the boots)\n\n%s" % [thumps, _party.stomps, _credits]
+			_roll.text = "- THE MAKER -\n%d headbutts\n%d cans of Irn-Bru Zero\n1 dropkick\n%d villagers\n1 Claude\n0 lessons learned\n\n- ALSO RESPONSIBLE -\nClaude\n(built the wall, wore the boots)\n\n%s" % [thumps, _maker.cans, _party.stomps, _credits]
 			_roll.reset_size()
 			_roll.size.x = 1920.0
 		_roll.visible = beat > a and beat < soon
@@ -683,13 +697,9 @@ func _build_crt() -> void:
 	var glass := BoxMesh.new()
 	glass.size = Vector3(0.02, 0.24, 0.31)
 	turned.add_child(_maker._mesh(glass, Color(0.1, 0.16, 0.2), Vector3(0.18, 0.02, 0.0)))
-	_crt_face.text = "o_o"
-	_crt_face.font = PIXEL
-	_crt_face.font_size = 64
-	_crt_face.pixel_size = 0.0014
-	_crt_face.modulate = MINT
-	_crt_face.outline_size = 0
-	_crt_face.position = Vector3(0.195, 0.02, 0.0)
+	_crt_face = Claude.starburst()
+	_crt_face.scale = Vector3.ONE * 0.27
+	_crt_face.position = Vector3(0.2, 0.02, 0.0)
 	_crt_face.rotation.y = PI / 2
 	turned.add_child(_crt_face)
 	for side: float in [-1.0, 1.0]:
