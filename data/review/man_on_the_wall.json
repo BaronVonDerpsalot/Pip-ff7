@@ -2,6 +2,6 @@
 	"no": 179,
 	"title": "The dev log: the man on the wall, his cans and Claude in the computer",
 	"look": ["Play the dev log through. Does the man look like you as he comes apart?", "After the head goes: cans out of the back, and the computer from beside him doing the last stomp."],
-	"pr": 0, "card": "THE-263", "added": "2026-12-24", "order": 40,
+	"pr": 648, "card": "THE-263", "added": "2026-12-24", "order": 40,
 	"jump": {"scene": "res://scenes/devlog_credits.tscn"}
 }
