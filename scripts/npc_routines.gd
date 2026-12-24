@@ -21,6 +21,7 @@ const STALL_RECENT := 12        ## a line said at a stall isn't heard there agai
 const QUEUE_MAX := 5            ## villagers in one line (the one being served counts); a sixth walks on
 const QUEUE_GAP := 0.95         ## metres between people in a line
 const QUEUE_PATIENCE := 45.0    ## seconds in a line before giving up (not counting the turn at the front)
+const GY_STEP := 0.05           ## metres a villager moves before the ground under them is looked up again
 const WADDLE_PER_M := 11.0      ## radians of the rocking step per metre, for bodies without a walk clip
 const FAR_R := 20.0             ## beyond this from both Pip and the camera a villager is stepped every third tick
 ## Spot names that are worked out when the step starts (a fresh free point each day), so no spots table is needed.
@@ -234,6 +235,8 @@ func _bind() -> void:
 		_make_state(def, n)
 	_bind_templates(live_npcs)
 	_rebuild_near()
+	for s: Dictionary in _near:
+		s.erase("gy_at")
 
 
 ## The states within reach of Pip (with a margin for the half second until the next look); everyone else stands frozen.
@@ -1079,7 +1082,12 @@ func _apply(s: Dictionary) -> void:
 		var k := smoothstep(0.0, 1.0, float(s["seat"]["k"]))
 		pos = pos.lerp(s["seat"]["to"], k)
 		up = float(s["seat"]["lift"]) * k + 0.18 * sin(k * PI)   # a little hop up, and down again
-	var gy: float = host.call("_ground_y", pos.x, pos.y)
+	# Finding the ground under a spot was about half the cost of a tick, so a villager keeps their last answer until
+	# they've gone GY_STEP from where they asked. _bind forgets it twice a second, in case the land was built since.
+	if not s.has("gy_at") or pos.distance_squared_to(s["gy_at"]) > GY_STEP * GY_STEP:
+		s["gy_at"] = pos
+		s["gy"] = host.call("_ground_y", pos.x, pos.y)
+	var gy: float = s["gy"]
 	var node: Node3D = s["node"]
 	var hop := 0.0
 	if s["anim"] == null:   # a goose has no walk to play: she rocks from foot to foot as she goes, and doesn't slide
