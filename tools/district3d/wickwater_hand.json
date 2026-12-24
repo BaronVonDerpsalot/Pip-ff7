@@ -118,6 +118,7 @@
 		"Steam Baths:b2": "h1_hut_interior_day_01"
 	},
 	"extra": {
+		"Reed Row:e1": {"place": [{"t": "marker", "kind": "sign", "text": "Crate of bulbs", "sign": "bulbs", "at": [-3.2, 1.2], "yaw": 0, "story": "sign_bulbs"}]},
 		"Organ Courtyard:c": {
 			"strollers": 3,
 			"stroll_min": 14.0,
@@ -244,8 +245,10 @@
 		"Bandstand Green:f2": {"place": [{"t": "shape", "shape": "cyl", "size": [0.3, 0.3, 2.4], "col": "6fbf3c", "block": 0, "at": [2.3, -8.7], "story": "band_reed"},
 			{"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.5], "col": "4f8f3a", "block": 0, "at": [2.9, -9.1]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.7], "col": "4f8f3a", "block": 0, "at": [1.8, -9.2]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.2], "col": "4f8f3a", "block": 0, "at": [3.1, -8.4]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.3], "col": "4f8f3a", "block": 0, "at": [1.6, -8.5]}, {"t": "shape", "shape": "cyl", "size": [0.12, 0.12, 1.9], "col": "4f8f3a", "block": 0, "at": [2.5, -9.5]}]},
 		"Bandstand Green:g1": {"place": [{"t": "creature", "path": "squirrel/squirrel_live.glb", "at": [-3.0, 2.5], "yaw": 90, "h": 1.0, "block": 0.5, "story": "post_runner_2"}, {"t": "wisp", "at": [0.0, 3.0], "story": "bluebell_wisp_2", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [0.0, 3.0], "story": "bluebell_wisp_2", "when": "ch:wk_murk_done"}]},
-		"Bandstand Green:b2": {"place": [{"t": "wisp", "at": [3.0, 2.0], "story": "bluebell_wisp_1", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [3.0, 2.0], "story": "bluebell_wisp_1", "when": "ch:wk_murk_done"}]},
-		"Bandstand Green:d1": {"place": [{"t": "drying_frame", "yaw": 25, "at": [-3.0, 2.5], "block": 0.7}, {"t": "piece", "path": "props/drum_skin.glb", "w": 0, "h": 1.0, "y": 0.62, "yaw": 25, "at": [-3.0, 2.5], "story": "band_skin"}]},
+		"Bandstand Green:b2": {"place": [
+				{"t": "marker", "kind": "sign", "text": "Barrow race board", "sign": "barrow", "at": [-3.6, -2.4], "yaw": 20, "story": "sign_barrow"},{"t": "wisp", "at": [3.0, 2.0], "story": "bluebell_wisp_1", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [3.0, 2.0], "story": "bluebell_wisp_1", "when": "ch:wk_murk_done"}]},
+		"Bandstand Green:d1": {"place": [
+				{"t": "marker", "kind": "sign", "text": "Drum skin tag", "sign": "skins", "at": [-3.4, -3.6], "yaw": 15, "story": "sign_skins"},{"t": "drying_frame", "yaw": 25, "at": [-3.0, 2.5], "block": 0.7}, {"t": "piece", "path": "props/drum_skin.glb", "w": 0, "h": 1.0, "y": 0.62, "yaw": 25, "at": [-3.0, 2.5], "story": "band_skin"}]},
 		"Reed Row:c1": {
 			"_note": "The tadpole hides behind the tree line, off the square: a hedge between it and the square, open on the far side",
 			"place": [
@@ -289,6 +292,7 @@
 		},
 		"Committee Hall:d1": {
 			"place": [
+				{"t": "marker", "kind": "sign", "text": "Big tree plaque", "sign": "tree", "at": [-0.2, 4.6], "yaw": 0, "story": "sign_tree"},
 				{
 					"t": "piece",
 					"path": "town/tree-high-round.glb",
@@ -315,6 +319,7 @@
 			]
 		},
 		"Organ Courtyard:a2": {
+			"place": [{"t": "marker", "kind": "sign", "text": "Festival arrow", "sign": "festival", "at": [3.6, 2.0], "yaw": 0, "story": "sign_festival"}],
 			"crowd": [
 				"bark_gate_greeter",
 				"bark_net_toad",
@@ -367,6 +372,7 @@
 		},
 		"Bandstand Green:f1": {"drop_props": ["tree", "bench"], "strollers": 0, "crowd": [], "place": [{"t": "creature", "path": "snail/snail_live.glb", "at": [-8.9, 5.1], "yaw": -150, "h": 0.8, "block": 0.4, "story": "ottoline_crumb"}, {"t": "wisp", "at": [-11.0, 0.0], "story": "bluebell_wisp_3", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "wisp", "at": [-11.0, 0.0], "story": "bluebell_wisp_3", "when": "ch:wk_murk_done"}, {"t": "glade", "at": [0.0, 0.0], "r": 7.2, "gaps": [175, -5], "size": [8, 8], "story": "bluebell_woman", "when": "ch:wk_tutorial + !ch:wk_festival"}, {"t": "glade", "at": [0.0, 0.0], "r": 7.2, "gaps": [175, -5], "size": [8, 8], "story": "bluebell_woman", "when": "ch:wk_murk_done"}]},
 		"Bandstand Green:c2": {
+			"place": [{"t": "marker", "kind": "sign", "text": "Ring toss sign", "sign": "ring", "at": [-1.6, -1.0], "yaw": 0, "story": "sign_ring"}],
 			"crowd": [
 				"bark_game_ringtoss",
 				"bark_game_nutshells",
@@ -514,6 +520,7 @@
 		},
 		"Committee Hall:b1": {"place": [{"t": "prop", "word": "sign", "at": [-4.5, -5.5], "yaw": 39, "story": "deer_sign"}]},
 		"Committee Hall:b2": {
+			"place": [{"t": "marker", "kind": "sign", "text": "Notice on the rope", "sign": "rope", "at": [0, 4.2], "yaw": 0, "story": "sign_rope"}],
 			"story_shapes": {
 				"0": "treaty_stone"
 			}

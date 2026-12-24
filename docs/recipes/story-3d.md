@@ -15,7 +15,8 @@ How a conversation, a cutscene and a quest step play in the 3D Lantern Market di
 
 ## People and things to read in the whole of Wickwater (THE-165)
 - Any placement in a hand file (`tools/district3d/*_hand.json`) can carry `"story": "<npc id>"`: a creature becomes a
-  person to talk to, a `marker` becomes a sign to read. `"story_shapes": {"0": "<id>"}` in a scene's `extra` makes one of
+  person to talk to, a `marker` becomes a sign to read. With `"sign": "<name>"` it gets a board with
+  its words on (one builder each in `scripts/village_sign.gd`; `scratch/village_signs/look.tscn` takes their pictures). `"story_shapes": {"0": "<id>"}` in a scene's `extra` makes one of
   the board's shapes readable (the Treaty Stone). Pip talks from the side facing the square's centre; big shapes count
   from their edge. A person or sign beats a door when both are in range.
 - An npc block may hold `case:` lines, `<checks joined with +> | <conversation> [file] | <flag it sets>`, tried in order
