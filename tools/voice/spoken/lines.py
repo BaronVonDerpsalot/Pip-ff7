@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 FILES = ["prologue", "slice", "cutscenes", "wickwater", "lantern_market", "rooms", "road_chat", "gags_meet", "parcel_snail",
-         "statue", "wells", "goslings", "dustin", "save_toad", "minigame_hosts", "lake_lanterns", "ending"]
+         "statue", "wells", "goslings", "dustin", "save_toad", "minigame_hosts", "minigame_after", "lake_lanterns", "ending"]
 # Pip is the user's own voice; "A voice" is the woman in the light, who keeps her own (THE-245).
 SILENT = {"Pip", "A voice"}
 FIELDS = {"when", "at", "near", "light"}  # road_chat.txt's settings, which look like speakers
@@ -54,7 +54,7 @@ def lines() -> list[dict]:
             if not m or m[1] in SILENT or m[1] in FIELDS:
                 continue
             say = spoken(m[3])
-            if re.search(r"\{(?!peach\b)\w+\}", re.sub("|".join(map(re.escape, BUTTONS)), "", m[3])):
+            if re.search(r"\{(?!peach\b)\w+(?::[^}]*)?\}", re.sub("|".join(map(re.escape, BUTTONS)), "", m[3])):
                 continue  # a number the game fills in as he plays: it stays babble
             if not re.search(r"[A-Za-z]", say):
                 continue

@@ -21,6 +21,10 @@ Unserious lines play like theatre: high drama, swinging tones. Pensive, morose a
 by species. Quality over quantity.
 
 ## Gotchas
+- 2026-12-24: The first full cast was vetoed: "They're all high pitched whiney Americans." Voices invented in their own
+  language and then cloned into English lost the accent, and "theatrical, projecting to the back row" on every line pushed
+  the pitch up (a conductor at 290 Hz). Check each voice's pitch against its range in `cast.py` before recording, and let
+  the user hear a voice before its lines are made. `pod/ways.py` compares ways of casting, real speakers among them.
 - 2026-12-24: Reading voices make reading performances. Cast from an invented, described actor, not from a corpus of
   people reading sentences.
 - 2026-12-24: Lines are performed in runs, with a throwaway line at each end that is cut off, so first and last words
