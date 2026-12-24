@@ -12,6 +12,10 @@ const CREAM := Color(0.98, 0.93, 0.8)
 
 var camera := Camera3D.new()
 var pip: Node3D
+## Christine, behind him: null unless her private model is there (PrivateFilm.figure), so the repo never carries her.
+var her: Node3D
+const HER_SEAT := Vector3(-1.3, 0.0, 0.0)
+const HER_HEIGHT := 1.2
 var _plane := Node3D.new()
 var _prop: Node3D
 var _seat := Node3D.new()
@@ -35,6 +39,7 @@ func setup(dressed_pip: Node3D) -> void:
 	pip.position = Vector3.ZERO
 	_seat.add_child(pip)
 	_seat.rotation.y = PI / 2
+	_board_her()
 	# The jacket, its fleece, the goggles and the scarf.
 	var coat := _add(_seat, _ball(0.36), LEATHER, Vector3(0.0, 0.42, 0.0))
 	coat.scale = Vector3(0.82, 0.85, 0.82)
@@ -68,6 +73,27 @@ func setup(dressed_pip: Node3D) -> void:
 	collar.reparent(pip)
 
 
+## She sits in the back, facing us by the time he does.
+func _board_her() -> void:
+	var body := PrivateFilm.figure()
+	if body == null:
+		return
+	her = Node3D.new()
+	her.position = HER_SEAT
+	her.rotation.y = 0.45
+	_plane.add_child(her)
+	her.add_child(body)
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		var box := mesh.get_aabb()
+		var mat := Maker.paint(Color.WHITE, 0.012)
+		mat.set_shader_parameter("use_tex", true)
+		mat.set_shader_parameter("tex", (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
+		mesh.material_override = mat
+		var k := HER_HEIGHT / box.size.y
+		body.scale = Vector3.ONE * k
+		body.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z) * k
+
+
 ## Shut lids, borrowed from the blink in his idle loop: where each lid strays furthest from where it starts.
 func _find_lids(anim: AnimationPlayer) -> void:
 	var clip := anim.get_animation("pip_idle")
@@ -92,6 +118,8 @@ func fly(k: float, beats: float, delta: float) -> void:
 	_prop.rotation.x += delta * 31.0
 	for i in _scarf.size():
 		_scarf[i].position.y = SEAT.y + 0.7 + 0.05 * i * sin(k * 2.4 - i * 0.8)
+		if her != null:  # it flies past behind her, not through her
+			_scarf[i].position.z = -0.2 * mini(i, 2)
 	for c in _clouds:
 		c.position.x -= delta * 2.6
 		if c.position.x < -16.0:
