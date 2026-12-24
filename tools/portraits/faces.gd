@@ -55,6 +55,7 @@ const CAST := {
 	"tuppence": ["frog", "", 0.0, 0.78, 0.62, -20.0],
 	"ottoline": ["snail", "", 0.0, 0.60, 1.1, 0.0],
 	"vesper": ["bat", "", 0.0, 0.70, 0.80],
+	"nanny_thrupp": ["nanny_thrupp", "", 0.0, 0.80, 0.56, 10.0],
 	"villager": ["frog", "bulratha", 0.0, 0.80, 0.66, -20.0],
 	"drummer": ["frog", "spawnbury", 0.12, 0.78, 0.62],
 	"visitor_1": ["frog", "croaksworth", 0.56, 0.78, 0.62],

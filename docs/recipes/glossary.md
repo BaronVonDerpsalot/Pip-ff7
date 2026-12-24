@@ -32,7 +32,7 @@ the title's Extras (in her copy, the end of the game) and opens from there too, 
 ## What may go in
 - Only what is decided: `canon` in `docs/story/data.json`, or already said in the game. Put the ids in `source:`, so a change in the
   Story Room can be found here (`grep -n "source:.*<id>" lines/glossary.txt`). `maybe` and `brainstorm` records wait.
-- **Never a `truth` field.** Those are the Story Room's hidden answers. Give the claims and let them argue. King Mothrag is never explained.
+- **Never a `truth` field.** Those are the Story Room's hidden answers. Give the claims and let them argue. King Mothrag is only explained by what the player answered (`more: flag:tale_…`, `her-canon.md`).
 - Nothing before it has happened: put it in a `more:`. Nothing about who the murk answers to, who the woman is, Bessie, or lands
   Pip hasn't reached (rules: `docs/plans/voice-sheet.md`).
 - Voice: people warm and funny, in two or three short paragraphs; the old lore grand and played straight.
