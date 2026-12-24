@@ -488,7 +488,7 @@ func _refresh() -> void:
 
 ## " Esc: leave" on a card, when there is somewhere to go back to.
 func _leave_words() -> String:
-	return "     %s: leave" % ("B" if _pad else "Esc") if MinigameLink.active() else ""
+	return "     %s: leave" % (GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc") if MinigameLink.active() else ""
 
 
 ## An action's button or key, as the player has it set. Space is the easiest of talk's keys to find.

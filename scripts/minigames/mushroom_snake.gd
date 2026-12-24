@@ -751,7 +751,7 @@ func _refresh() -> void:
 	_big.position.y = 370.0 if _card.visible else 860.0  # the intro's words go under Pip
 	var again := "\n%s: %%s" % _talk_name()
 	if MinigameLink.active():
-		again += "     %s: leave" % ("B" if _pad else "Esc")
+		again += "     %s: leave" % (GameSettings.pad_button_name(JOY_BUTTON_B) if _pad else "Esc")
 	match _state:
 		"idle":
 			_big.text = "Ice creams! Everywhere!"

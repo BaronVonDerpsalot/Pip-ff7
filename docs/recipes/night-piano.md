@@ -22,7 +22,7 @@ The game with notes to catch is only in `murk_push` ("Against the murk", below).
 - To see a chart: `scratch/night_piano/chart.gd`.
 
 ## The rules of the game (only against the murk)
-- The row is laid out as a pad: the arrows in a cross on the left, the buttons in a diamond on the right (X top, Y left, A right, B bottom, the letters on the user's pad; J K I L on the keyboard). The right-hand button is a note here, not a way out. The actions `piano_*` are made at run time.
+- The row is laid out as a pad: the arrows in a cross on the left, the buttons in a diamond on the right (J K I L on the keyboard; the pad letters follow Options > Controls > Pad buttons, `GameSettings.pad_button_name`). The right-hand button is a note here, not a way out. The actions `piano_*` are made at run time.
 - Presses that all land early or all late are the screen's or speakers' delay: the judging moves to them, up to 90 ms (`_learn`).
 - Nobody can fail and no score is shown. A missed note thins the tune; after six in a row it comes back whole, for anyone who would rather listen.
 
