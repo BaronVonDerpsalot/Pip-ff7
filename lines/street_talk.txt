@@ -236,3 +236,16 @@ I've bitten better than you. I've bitten a door.
 == game_snap
 when: ch:wk_tutorial + !ch:wk_tutorial_done + !flag:played_hello_snap
 I sneezed at the bottom of Stair Alley, and a hedgehog said, "Hello to you too." It seemed so pleased, I left it.
+
+# --- While it rains (scripts/rain_shower.gd) ------------------------------------------------------------------------------
+
+== rain
+when: flag:raining
+I pegged the washing out ten minutes ago. That's what's done this.
+It's only a shower. I said that last time, and we lost a table.
+Don't stand there with your mouth open, love. Oh, you're doing it on purpose.
+
+== rain_frog
+when: flag:raining
+who: frog
+Lovely weather for frogs, people keep telling me. Well, I'm a frog, and I'm soaked.

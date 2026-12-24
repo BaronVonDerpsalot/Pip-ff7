@@ -36,6 +36,22 @@ Firefly: Just throw it! Throw the letter!
 Pip: HOLD ON! I'm being FAST!
 Firefly: He says this is fast!
 
+# --- The rain -----------------------------------------------------------------------------------------------------------
+# The one shower, as it starts and as it stops (scripts/rain_shower.gd).
+
+== rain_starts
+called
+Pip: Firefly! The SKY'S come undone!
+Firefly: That's rain, Pip. It lands on people, and they put up with it.
+Pip: I'm putting up with it! I'm GREAT at this!
+
+== rain_stops
+called
+Pip: ...Where's it gone?
+Firefly: That's it. That's all of it.
+Pip: Can we ask for it again?
+Firefly: You could try leaving some washing out.
+
 # --- The market clock -------------------------------------------------------------------------------------------------
 # It has struck, the whole square has danced, and they have all gone back to their shopping (scripts/clock_strikes.gd).
 
@@ -1559,6 +1575,7 @@ Firefly: People live here, Pip.
 Pip: Have they explored it?
 
 == any_rain
+when: !flag:rain_shower
 Firefly: Owl says water falls out of the sky sometimes.
 Pip: On PEOPLE?
 Firefly: She says they put up with it.

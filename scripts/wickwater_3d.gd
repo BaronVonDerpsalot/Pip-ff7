@@ -35,6 +35,7 @@ func _ready() -> void:
 		wildlife = SmallWildlife.in_wickwater(self)
 		NightLook.attach(self)
 		TaleSky.attach(self)
+		rain = RainShower.attach(self)
 		lanterns = LakeLanterns.attach(self)
 		rope = RopeWalk.attach(self)
 		VillageWater.attach(self)
@@ -51,6 +52,7 @@ var clock: ClockStrikes   ## the Market Square's (THE-308)
 var goslings: Goslings   ## five of them think he's their mum (THE-308)
 var lamp_flare: LampFlare
 var lanterns: LakeLanterns   ## the ones Pip launches on Lantern Lake, and the festival's (THE-319)
+var rain: RainShower   ## one shower, once a game
 var steam: TownSteam   ## the Steam Baths' steam and the chimneys' smoke (THE-317)
 var wildlife: SmallWildlife   ## birds, butterflies, dragonflies, fish rings, fireflies (THE-316)
 var sounds: PlaceSounds   ## the fountain, the reeds, the baths, birds and frogs (THE-312)

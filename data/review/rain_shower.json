@@ -1,0 +1,24 @@
+{
+	"no": 195,
+	"title": "It rains, once",
+	"look": [
+		"Stand about in the Market Square for ten seconds or so. It clouds over and rains for about a minute.",
+		"Does it look and sound like rain, and does the game stay smooth while it falls?",
+		"Pip and Firefly talk as it starts and as it stops. Passers-by have a word about it too."
+	],
+	"pr": 0,
+	"added": "2026-12-24",
+	"order": 26,
+	"jump": {
+		"chapter": "wk_festival_prep",
+		"flags": {
+			"firefly_joined": true,
+			"rain_soon": true,
+			"rain_shower": false
+		},
+		"at": [
+			5.5,
+			5.5
+		]
+	}
+}
