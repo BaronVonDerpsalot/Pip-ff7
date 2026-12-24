@@ -200,10 +200,10 @@ func _step(r: Dictionary, at: Vector2, to: Vector2, far: float, delta: float) ->
 
 
 func _put(node: Node3D, p: Vector2) -> void:
-	node.position = Vector3(p.x, float(_host.call("_ground_y", p.x, p.y)), p.y)
+	node.position = Vector3(p.x, float(_host.call("stand_y", p.x, p.y)), p.y)
 	var blob: Node3D = (node.get_meta("blob") if node.has_meta("blob") else null)
 	if blob != null and is_instance_valid(blob):
-		blob.position = Vector3(p.x, node.position.y + 0.12, p.y)
+		blob.position = Vector3(p.x, node.position.y + 0.04, p.y)
 
 
 func _show(node: Node3D, on: bool) -> void:

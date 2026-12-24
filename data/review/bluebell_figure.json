@@ -2,11 +2,11 @@
 	"no": 177,
 	"title": "Bluebells: the new figure",
 	"look": [
-		"Walk up to her. Are the hat, clothes and bag right, and does the light over her face sit well?",
-		"She only shows if the figure's file is with the private files; otherwise it's the old one.",
+		"Walk toward the middle of the bluebells. She should be hardly there, a shimmer, until you are right beside her. Too faint, or still too easy to spot?",
 		"Her voice: the dead air at each end of the phrases is cut. Does it come straight in now?"
 	],
-	"pr": 645,
+	"pr": 680,
+	"rev": 3,
 	"card": "THE-245",
 	"added": "2026-12-24",
 	"order": -195,
@@ -23,6 +23,5 @@
 			325.7,
 			-16.4
 		]
-	},
-	"rev": 2
+	}
 }

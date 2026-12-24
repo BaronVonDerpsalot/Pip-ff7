@@ -2,13 +2,12 @@
 	"no": 117,
 	"title": "Festival lights",
 	"look": [
-		"Walk east to the bandstand and the scene starts.",
-		"The bandstand is new: a striped canopy, painted boards and rails, where there was a brown box with four poles. Does it look like somewhere a festival would happen? The big one up by Fennick has one too, in green.",
-		"Each player now holds an instrument and plays it in time, and a few lights come on as each one joins in. On the drum the rest of the village follows, one after another.",
-		"Watch the crowd: three real dances instead of hops. Do the lights and the dancing give you a lump in the throat?"
+		"Walk east to the bandstand and the scene starts. Pip does a proper dance now, not a bounce.",
+		"Mr Teeterlow has a neck that works: does he look up the way you wanted?",
+		"Stay put when the scene ends. He should walk off through the crowd and fade out, and the crowd should stop dancing one by one. Does anybody still snap?"
 	],
-	"pr": 514,
-	"rev": 4,
+	"pr": 680,
+	"rev": 5,
 	"card": "THE-243",
 	"added": "2026-12-22",
 	"order": -186,

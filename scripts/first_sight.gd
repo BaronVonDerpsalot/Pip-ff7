@@ -85,7 +85,7 @@ func _run(first: bool) -> void:
 		(_host.get("_map_hud") as Node).set_process_unhandled_input(false)
 		(_host.get("_map_hud") as CanvasLayer).visible = false
 		var pip: Node3D = _host.get("_pip")
-		pip.position = Vector3(WALK_FROM.x, float(_host.call("_ground_y", WALK_FROM.x, WALK_FROM.y)), WALK_FROM.y)
+		pip.position = Vector3(WALK_FROM.x, float(_host.call("stand_y", WALK_FROM.x, WALK_FROM.y)), WALK_FROM.y)
 		var way := WALK_TO - WALK_FROM
 		pip.rotation.y = atan2(way.x, way.y)
 	var t0 := Time.get_ticks_msec()
@@ -196,7 +196,7 @@ func _land() -> void:
 	var pip: Node3D = _host.get("_pip")
 	if skipped or _skip:
 		skipped = true
-		pip.position = Vector3(WALK_TO.x, float(_host.call("_ground_y", WALK_TO.x, WALK_TO.y)), WALK_TO.y)
+		pip.position = Vector3(WALK_TO.x, float(_host.call("stand_y", WALK_TO.x, WALK_TO.y)), WALK_TO.y)
 	if _name_label != null:
 		_name_label.visible = false
 	var here := Vector2(pip.position.x, pip.position.z)

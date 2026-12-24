@@ -149,10 +149,15 @@ static func dance(anim: AnimationPlayer, which: int, beat: float, bpm: float) ->
 	return true
 
 
-static func stop_dance(anim: AnimationPlayer) -> void:
+static func stop_dance(anim: AnimationPlayer, blend := BLEND) -> void:
 	if anim.has_meta("dancing"):
 		anim.remove_meta("dancing")
-		stand(anim)
+		var idle := String(anim.get_meta("idle_clip", ""))
+		anim.set_meta("fidget_at", Time.get_ticks_msec() / 1000.0 + randf_range(3.0, FIDGET_S.y))   # one thing at a time
+		if blend > BLEND and idle != "":
+			anim.play(idle, blend)
+		else:
+			stand(anim)
 
 
 ## Plays a shared clip once through (`backwards` to get up from a fall) and keeps it whatever else asks for a clip, until

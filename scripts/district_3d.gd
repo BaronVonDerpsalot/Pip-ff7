@@ -246,7 +246,7 @@ func _ready() -> void:
 	add_child(_fart_cloud)
 	_town_fart = TownFart.give(self)
 	if not back.is_empty() and back["position"] is Vector3:
-		_pip.position.y = _ground_y(start.x, start.y)
+		_pip.position.y = stand_y(start.x, start.y)
 		_pip.rotation.y = float(back.get("heading", 0.0))
 	if fairy_lights:
 		_fairy = FairyLights.new()
@@ -573,6 +573,15 @@ func _ground_y(x: float, z: float) -> float:
 		if cy > 0.0:
 			y = maxf(y, cy)
 	return y if _raised.is_empty() else maxf(y, _raised_y(p))
+
+
+## What a pair of feet stands on at (x, z): the floor as it is drawn. The paving and the bare earth lie RoadGround.LIFT over the
+## land and come down to it where the grass takes over, as in road_ground.gdshader. Anybody put on `_ground_y` there is in it to the ankles.
+func stand_y(x: float, z: float) -> float:
+	var y := _ground_y(x, z)
+	if _road_floor == null:
+		return y
+	return y + RoadGround.LIFT * (1.0 - smoothstep(-1.5, 1.2, _road_floor.earth_dist(Vector2(x, z))))
 
 
 ## The height of the mesa or causeway at p; -INF where there is none.
@@ -1274,6 +1283,7 @@ func _build_static_ground() -> void:
 ## Pip's scale in the 3D districts: 0.26 made him 1.15 m, as tall as the villagers (1.15 to 1.3 m); 0.235 is 1.04 m, so
 ## the villagers read a little bigger without touching their many sizes (THE-229).
 const PIP_SCALE := 0.235
+const PIP_SOLE := 0.12   ## in his model's units
 
 
 ## Pip, scaled as in the Market Square probe (1.04 m tall).
@@ -1314,6 +1324,9 @@ func _build_people_pip_only() -> void:
 	_rester.patience = REST_PATIENCE
 	_pip_anim.play("pip_idle")
 	_pip.scale = Vector3.ONE * PIP_SCALE
+	for part in _pip.get_children():   # his soles are that far over his model's own floor
+		if part is Node3D:
+			(part as Node3D).position.y -= PIP_SOLE
 	_blob(Vector3.ZERO, 0.6)
 	var blob := get_child(get_child_count() - 1)
 	blob.reparent(_pip, false)
@@ -1762,7 +1775,7 @@ func _build_next() -> void:
 			if c is Node3D and not c.has_meta("noshift"):
 				var c3 := c as Node3D
 				if c3.position != Vector3.ZERO:
-					c3.position.y += _ground_y(c3.position.x, c3.position.z)
+					c3.position.y += stand_y(c3.position.x, c3.position.z) if c3.has_meta("on_ground") else _ground_y(c3.position.x, c3.position.z)
 		if slow_note != "":
 			var what := ""
 			for c in moved:
@@ -2630,11 +2643,11 @@ const KEEPER_STEP := 0.25
 
 
 ## Where a stall's keeper stands, from its middle, clear of the table: x to their left, y the step under them, z behind.
-## Measured on the models (THE-294): the new red one has a cabinet at its back and a nook beside it.
+## Beside the new ones, at the front corner: in behind their counters nobody could be seen properly (the user, 24 Dec).
 func _keeper_place(turn: int) -> Vector3:
 	if NewModels.path("stall_a" if turn % 2 == 0 else "stall_b") == "":
 		return Vector3(0, KEEPER_STEP, -KEEPER_BACK)
-	return Vector3(0.84, 0.03, -0.62) if turn % 2 == 0 else Vector3(0, 0, -0.35)
+	return Vector3(2.3, 0, 1.0)
 
 
 ## A market stall: the new red and green ones by turns (NewModels), or the kit's. Returns how high its counter is.
@@ -2657,7 +2670,7 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	var goods := ["apple_basket", "fruit_stack", "ice_cream_tub", "apple_basket", "fruit_stack"]
 	var rot := Basis(Vector3.UP, deg_to_rad(yaw))
 	for k in 2:
-		var wp := pos + rot * Vector3(-0.55 + 1.1 * k - place.x * 0.65, high, 0.4)   # not in front of the keeper
+		var wp := pos + rot * Vector3(-0.55 + 1.1 * k, high, 0.4)
 		if bark_id == "bark_stall_rope":
 			RopeWalk.coil(self, wp, 0.62 - 0.12 * k, 4 - k)
 			continue
@@ -2672,7 +2685,7 @@ func _stall_at(p: Vector2, look_at_p: Vector2, bark_id: String, goods_idx: int, 
 	_blockers.append({"c": Vector2(behind.x, behind.z), "r": 0.5})
 	var keeper := _frog(behind, yaw, 1.3, goods_idx)
 	_chunk_npc_list.append({"pos": behind, "bark": bark_id, "who": "stallholder", "story": story_id,
-			"stand": pos + rot * Vector3(0, 0, 1.8), "node": keeper, "sq": sq_id, "stall": goods_idx})
+			"stand": pos + rot * Vector3(place.x * 0.8, 0, 1.8 + maxf(place.z, 0.0)), "node": keeper, "sq": sq_id, "stall": goods_idx})
 	_dressing_count += 3
 	if quest_marker != "":
 		_marker(quest_marker, pos + rot * Vector3(0, 0, 2.4), "quest")
@@ -3207,6 +3220,8 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			kc.rotation_degrees.y = yaw
 			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
 			kc.instrument = String(it.get("plays", "none"))
+			if float(it.get("y", 0.0)) < 0.1:
+				kc.set_meta("on_ground", true)
 			add_child(kc)   # everything set before this: a change after it builds the whole body a second time
 			_spot_body = kc
 			var blks: Array[Dictionary] = []
@@ -3229,6 +3244,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 					mate.position = Vector3(q.x, 0, q.y)
 					mate.rotation_degrees.y = float(one.get("yaw", yaw))
 					mate.scale = Vector3.ONE * KIT_WORLD_SCALE
+					mate.set_meta("on_ground", true)
 					add_child(mate)
 					_kit_party.append(mate)
 					blks.append({"c": q, "r": 0.5})
@@ -3978,7 +3994,7 @@ func _step_pip(dir: Vector2, delta: float) -> void:
 			_slide_pip(step)
 		var face := atan2(dir.x, dir.y)
 		_pip.rotation.y = lerp_angle(_pip.rotation.y, face, minf(1.0, delta * 12.0))
-	var gy := _ground_y(_pip.position.x, _pip.position.z)
+	var gy := stand_y(_pip.position.x, _pip.position.z)
 	_pip.position.y = lerpf(_pip.position.y, gy, minf(1.0, delta * 14.0))
 	pip_sounds.walk_tick(_pip_anim, moving, _ground_kind())
 	carry_tick(delta, moving, _run, bumped)
@@ -4125,7 +4141,7 @@ func carry_tick(delta: float, moving: bool, running: bool, bumped: bool) -> void
 func _carry_shut(blk: Dictionary) -> void:
 	var to := String(blk.get("turn_back", "")).split(",")
 	if to.size() >= 2:
-		_pip.position = Vector3(float(to[0]), _ground_y(float(to[0]), float(to[1])), float(to[1]))
+		_pip.position = Vector3(float(to[0]), stand_y(float(to[0]), float(to[1])), float(to[1]))
 		_cam_focus = _pip.position + Vector3(0, 1.0, 0)
 	if blk.has("shut") and not _story.busy:
 		_story.say(String(blk["shut"]))
@@ -4138,7 +4154,7 @@ func _carry_fail(blk: Dictionary) -> void:
 	noise = 0.0
 	var back := String(blk.get("back", "")).split(",")
 	if back.size() >= 2:
-		_pip.position = Vector3(float(back[0]), _ground_y(float(back[0]), float(back[1])), float(back[1]))
+		_pip.position = Vector3(float(back[0]), stand_y(float(back[0]), float(back[1])), float(back[1]))
 	if String(blk.get("fail", "")) != "" and not _story.busy:
 		_story.say(String(blk["fail"]))
 
@@ -4359,7 +4375,7 @@ func _barrow_tick(delta: float, moving: bool) -> bool:
 		return true
 	var speed := (RUN_SPEED if _run else WALK_SPEED) * speed_scale * _carry_speed if moving else 0.0
 	var wheel := _pip.position + _pip.basis.z.normalized() * PipBarrow.axle_ahead() * _pip.scale.x
-	_barrow.tick(delta, speed, _run, _ground_y(wheel.x, wheel.z) - _pip.position.y)
+	_barrow.tick(delta, speed, _run, stand_y(wheel.x, wheel.z) - _pip.position.y)
 	return true
 
 
@@ -4884,7 +4900,7 @@ func stage_anchor(spot: Dictionary) -> Transform3D:
 
 ## For MinigamePlace: the ground a game stands its cast on.
 func stage_ground(x: float, z: float) -> float:
-	return _ground_y(x, z)
+	return stand_y(x, z)
 
 
 ## For MinigamePlace: everybody standing within `radius` of a stage, with their shadows, mist and words, and the hosts' rings.
@@ -4948,7 +4964,7 @@ func _spot_done(spot: Dictionary) -> void:
 	GameState.set_flag(String(spot["sets"]))
 	if spot.has("lands"):
 		var to := Vector2(spot["lands"][0], spot["lands"][1])
-		_pip.position = Vector3(to.x, _ground_y(to.x, to.y), to.y)
+		_pip.position = Vector3(to.x, stand_y(to.x, to.y), to.y)
 		_cam_focus = _pip.position + Vector3(0, 1.0, 0)
 	if spot.has("after") and _story != null and not _story.busy:
 		_story.say(String(spot["after"]))

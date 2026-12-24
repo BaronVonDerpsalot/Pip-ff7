@@ -192,7 +192,7 @@ func _gather() -> void:
 		kc.walking = true
 		kc.swirl_eyes = true
 		kc.scale = Vector3.ONE * WORLD_SCALE
-		kc.position = Vector3(p.x, float(_host.call("_ground_y", p.x, p.y)), p.y)
+		kc.position = Vector3(p.x, float(_host.call("stand_y", p.x, p.y)), p.y)
 		kc.rotation.y = atan2(-e["at"].x, -e["at"].y)
 		add_child(kc)
 		_people.append({"node": kc, "state": &"stare", "until": 0.0})
@@ -487,7 +487,7 @@ func _step_blobs() -> void:
 		var from := to.normalized() * maxf(WALL_R, to.length() + 6.0)
 		var at := Cinema3D.MURK_AT + from.lerp(to + to.normalized() * 0.7, b["t"])
 		var hop := absf(sin(float(b["t"]) * TAU * 2.5))
-		node.position = Vector3(at.x, float(_host.call("_ground_y", at.x, at.y)) + hop * 0.45, at.y)
+		node.position = Vector3(at.x, float(_host.call("stand_y", at.x, at.y)) + hop * 0.45, at.y)
 		node.rotation.y = atan2(-to.x, -to.y)
 		node.scale = Vector3(1.0 + (1.0 - hop) * 0.18, 0.85 + hop * 0.2, 1.0 + (1.0 - hop) * 0.18)
 

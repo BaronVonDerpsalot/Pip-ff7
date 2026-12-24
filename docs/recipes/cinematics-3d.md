@@ -69,3 +69,9 @@ One short scene per district that Cancel or Menu can skip. Put `moment: yes` on 
 - (2026-12-23) A line that says "everyone" needs an everyone: `crowd 36 <point> <yaw> 7.6 13.5` brings an audience, `keep crowd`
   leaves them there. Then cut close to a few of them. From 30 m a dance is dots.
 - (2026-12-23) `shot <somebody>` from 2 to 3 m ends up behind Pip's head unless a `place Pip <somebody>+x,z` comes first.
+- (2026-12-24) Nobody goes on one frame. `end()` fades out whoever isn't kept, fades back whoever a shot had hidden, and has the
+  dancers stop one by one. `leave <id> <x,z> <m/s> [clip speed]` walks somebody off through the crowd and carries on after the scene
+  (the heron). The fades need Forward+, so cloud stills don't show them.
+- (2026-12-24) To find what snaps, log every head that moves over 16 cm in a frame at `--fixed-fps 10`. That found villagers going
+  from the dance straight into a fidget, which no still shows.
+- (2026-12-24) `bend heron Neck2|Neck3|Head x,0,0`: up is Neck2 30, Neck3 -38, Head -62.
