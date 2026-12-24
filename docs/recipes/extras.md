@@ -15,6 +15,7 @@ loose files beside the .exe (`scripts/private_film.gd`).
 
 `private/bluebell_figure.glb` works the same way: if it is there, the build copies it and it stands in the bluebells in place of
 the game's own figure (`scripts/bluebell_glade.gd`). Without it, or in the web build, the game's own is used.
+She also rides in the back of the biplane at the very end of the dev log (`scripts/devlog/pilot.gd`); without the file the seat is empty.
 
 Run from the project, the game reads them straight from `private/` (the film only as `.ogv`).
 
