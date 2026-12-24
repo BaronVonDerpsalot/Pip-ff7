@@ -572,6 +572,14 @@ func _place_camera(k: float) -> void:
 
 # --- Doing things ---
 
+## A fart from the pause menu: the room may have a use for it.
+func press_fart() -> void:
+	if captive:
+		_press(&"fart")
+	else:
+		let_fart()
+
+
 func let_fart() -> void:
 	_fart_t = FART_HOLD
 	farts += 1
@@ -612,6 +620,11 @@ func say(id: String, fills := {}, then: Array[String] = []) -> void:
 		await box_.finished
 	_quiet = 0.25
 	busy = false
+
+
+## Whether the pause menu may open and the game be saved: nobody is talking and nothing is running that would be cut off.
+func at_ease() -> bool:
+	return not busy and not _leaving and _fart_t <= 0.0
 
 
 func leave() -> void:

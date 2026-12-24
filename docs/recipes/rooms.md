@@ -61,6 +61,14 @@ The bigger things are Meshy models in `assets/rooms/`, loaded with `model()` or 
 then `python3 -I tools/normalise_prop.py in.glb assets/rooms <name> 1.0 1024`, which leaves its longest side 1 m.
 
 ## Gotchas
+- 2026-12-24: `scratch/doors/walk_in.tscn -- --only=<door>` walks to a door, checks nothing stands in the building or takes the
+  press, goes in, farts, pauses and comes out. Run it after moving a door, a bin, a lamp or a barrel.
+- 2026-12-24: ring lamps, barrels and bins were laid before the door buildings had walls, and some ended up inside them.
+  `_in_door_house` skips the scattered ones; a placed one has to be moved by hand.
+- 2026-12-24: `data/districts/wickwater.json` is generated from the hand files in `tools/district3d/`. A door sign or bin changed only in
+  the JSON is lost the next time it is generated.
+- 2026-12-24: the pause menu and saving work in a room while `at_ease()` is true; the save is on the doorstep. A room that runs
+  something without setting `busy` can be paused and saved in the middle of it.
 - 2026-12-24: the ink line on a smooth model can poke through as black splotches. Pass `KitForms.model` a thinner line
   (0.006 on the boiler).
 - 2026-12-24: the sweet shop and Counting House probes are timed, and can fail when several rooms run at once. Run a

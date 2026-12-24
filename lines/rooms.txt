@@ -820,7 +820,7 @@ Otter: ...whichever's nearer...
 
 == cabin_wheel
 (He turns the wheel. Nothing turns. She's sat on a rock like an egg in a cup.)
-(But she does tip a bit, when he walks about.)
+(But she tips a bit when he walks about. If he RAN, from one wall to the other and back, she might tip a lot.)
 
 == cabin_steer
 Pip: Where are we going?

@@ -15,6 +15,8 @@ enum { IDLE, SWING, DROP, TOPPLE, OVER }
 var _state := IDLE
 var _tower: Node3D
 var _scoops: Array[Node3D] = []
+var _missed: Node3D          # the one that went past, melting on the counter
+var _goes := 0               # so a tower he has walked away from has no say in the next
 var _xs: Array[float] = []
 var _next: Node3D
 var _next_x := 0.0
@@ -125,8 +127,12 @@ func _look_at_counter() -> void:
 
 
 func _fresh() -> void:
+	_goes += 1
 	for s in _scoops:
 		s.queue_free()
+	if _missed != null:
+		_missed.queue_free()
+		_missed = null
 	_scoops.clear()
 	_xs.clear()
 	_tower.rotation = Vector3.ZERO
@@ -168,12 +174,20 @@ func _press(action: StringName) -> void:
 
 
 func _finish() -> void:
-	if _next != null and is_instance_valid(_next) and not _scoops.has(_next):
+	_goes += 1
+	if _state == SWING:   # a tower he leaves standing counts too
+		_remember(_scoops.size())
+	if _next != null and is_instance_valid(_next) and not _scoops.has(_next) and _next != _missed:
 		_next.queue_free()
 	_next = null
 	_state = IDLE
 	shot = {}
 	captive = false
+
+
+func _remember(n: int) -> void:
+	if n > int(GameState.get_flag(BEST, 0)):
+		GameState.set_flag(BEST, n)
 
 
 ## The weight's middle over the cone, for a tower whose scoops sit at `xs`.
@@ -192,6 +206,7 @@ func _land() -> void:
 		if absf(_next_x - under) > MISS:
 			_scoops.pop_back()
 			_xs.pop_back()
+			_missed = _next
 			_splat(_next)
 		_topple()
 		return
@@ -216,6 +231,7 @@ func _splat(scoop: Node3D) -> void:
 
 func _topple() -> void:
 	_state = TOPPLE
+	var go := _goes
 	var n := _scoops.size()
 	var side := signf(lean(_xs)) if lean(_xs) != 0.0 else 1.0
 	_keeper.play_clip("headache")
@@ -229,11 +245,9 @@ func _topple() -> void:
 	await wait(0.55)
 	play("res://assets/audio/stack/munch.ogg", -4.0, 0.7)
 	burst(_tower.position + Vector3(side * 0.7, 0.1, 0.2), KitForms.FLAVOURS[n % 5], 40, 3.0, 0.06)
-	var best := int(GameState.get_flag(BEST, 0))
-	if n > best:
-		GameState.set_flag(BEST, n)
+	_remember(n)
 	await wait(0.9)
-	if not captive:
+	if go != _goes:
 		return
 	var id := "sweets_none" if n == 0 else ("sweets_few" if n < 5 else ("sweets_many" if n < 10 else "sweets_loads"))
 	await say(id, {"n": str(n)})

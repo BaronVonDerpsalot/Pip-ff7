@@ -68,6 +68,10 @@ func test_in_and_out_again() -> void:
 	await frames(3)
 	check(town.process_mode == Node.PROCESS_MODE_DISABLED and not hud.visible and get_viewport().disable_3d, "the town stays on behind the room")
 	check(host.room.can_process(), "the room stands still")
+	check(host.room.at_ease(), "the pause menu can't open in a room where nothing is going on")
+	host.room.busy = true
+	check(not host.room.at_ease(), "a save could land in the middle of a talk indoors")
+	host.room.busy = false
 	host.room.farts += 2
 	host.room.leave()
 	await host.closed

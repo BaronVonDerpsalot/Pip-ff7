@@ -1,13 +1,13 @@
 {
-	"rev": 2,
+	"rev": 3,
 	"no": 18,
 	"title": "The beached cabin: do not rock it",
 	"look": [
 		"Walk from end to end and watch the floor.",
-		"Then run from side to side, in time with it, until something happens.",
+		"Then run from one wall to the other and back, until something happens.",
 		"Did you work out what to do without being told? Did it take too long?"
 	],
-	"pr": 614,
+	"pr": 659,
 	"card": "THE-313",
 	"added": "2026-12-23",
 	"order": 6,
