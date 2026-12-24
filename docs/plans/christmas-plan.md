@@ -40,8 +40,12 @@ How all three accounts get their last work into Christine's copy. The live queue
 **The gift, once the branch is cut** (steps in THE-170's checklist and THE-300's handoff):
 1. Build on the user's PC from `christmas` with `tools/build/build.bat`. Only that PC has the private music and film.
 2. The whole `builds/windows-gift/` folder goes to her, with `christine.ogv` and the other private files beside the .exe.
-3. The user does the ten-minute test on her laptop, then clears the saves.
-4. `python tools/build/update.py given` for that exact copy, and keep `builds/gift-base/`. Without it she can never get an update.
+3. The user and Christine play on the user's laptop first and move to hers a couple of days later (DECISIONS, 2026-12-24), so
+   the game is tried on her laptop (an AMD chip nobody could test) before it is installed there.
+4. Her run goes with her: copy her save folder across rather than clearing it. Every copy of the game on one PC, the
+   project included, shares `%APPDATA%\Godot\app_userdata\Pip FF7\`, so on the user's laptop hers needs a folder of its
+   own (`recipes/delivery.md`, "Try a build without touching the real saves").
+5. `python tools/build/update.py given` for that exact copy, and keep `builds/gift-base/`. Without it she can never get an update.
 
 ## Where the game stands (checked on main, 21 Dec)
 - Wickwater's six districts are joined and walkable, and its main quests run from arrival to the murk push. The story probe passes in full (554 checks) and all six story chapters are in order. PR 380 (merged) adds the letter and the reasons that link the quests.
