@@ -30,3 +30,5 @@ The far road's exit goes to the "to be continued" card (`tools/district3d/wickwa
 - (2026-12-22) A glowing `KitCreature` (Mistle, `glow` above 0) draws a black box in a see-through viewport, because the glow is additive. Leave glow at 0 there.
 - (2026-12-22) With `RenderingServer.render_loop_enabled` off, a SubViewport's picture arrives a frame late: call `force_draw()` more than once before saving.
 - (2026-12-23) The Windows build leaves out some models the village doesn't use (`assets/creatures/props/reed_clump.glb` was one): check a new one against `exclude_filter` in `export_presets.cfg`, or make it with `KitForms`.
+- (2026-12-24) The sets bring the tilt-shift blur with them (`Quality.register` hangs it on the scene's root), and it softens everything drawn under
+  its layer. Anything to be read goes in `_words`, over it. The roll stays under it on purpose: it sharpens as it rises through the middle.

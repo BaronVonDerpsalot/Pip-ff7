@@ -69,7 +69,7 @@ note: The finale (THE-205). Three cutscenes carry it: murk_arrives, then murk_pu
 title: That night (Pip's piano, and the woman in the bluebells)
 done: flag:dream_seen
 time: night
-note: Two scenes that start by themselves wherever Pip is: night_piano, the interactive one (THE-287), then dream_of_her, where he meets the woman (THE-245).
+note: Two scenes that start by themselves wherever Pip is: night_piano, his performance (THE-287), then dream_of_her, where he meets the woman (THE-245).
 
 == wk_road
 title: The road down (the way to Tidesend is open)

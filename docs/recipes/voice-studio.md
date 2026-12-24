@@ -6,8 +6,13 @@ http://localhost:8765 with every line still to record. Closing the black window 
 - **The list** is `tools/voice/studio/script.json`. To ask him for a recording, add a line there (its part, a new id,
   what to say, how to say it, how many takes) and commit. Never change or reuse an id that has recordings.
 - **The takes** are 24-bit mono WAVs in `..\kept-assets\voice\studio\<line id>\`, with `studio.json` beside them
-  (starred takes, notes, his own lines). Any account reads them from the PC's folder; a cloud session with the PC off
+  (ticked takes, notes, his own lines). Any account reads them from the PC's folder; a cloud session with the PC off
   can't. Count what's recorded from the files, not from memory or the board.
+- **Versions:** a line can have any number of takes. The ones ticked "Use in game" (`stars` in `studio.json`) are the
+  ones to copy in; with none ticked, any take still in the line's folder. Copy every chosen one, numbered, and the game
+  picks between them without repeating: hellos and `pip_name` / `pip_mynameis` as `<line id>_1.wav`, `_2`…
+  (`hello.md`); Hello snap as `<word>.wav`, `<word>_2.wav`… (`hello-snap.md`). Most other studio lines aren't played
+  anywhere in the game yet.
 - **Using a take in the game** means copying it into `assets/`, and the repo is public: ask the user first.
 - Nothing is deleted: "Bin" moves a take to `_binned\`.
 - It is a local page, not an artifact, so that all accounts share one set of recordings (DECISIONS, 2026-12-22).
