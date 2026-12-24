@@ -2,6 +2,7 @@
 	"no": 21,
 	"title": "The Counting House: hold it in",
 	"look": [
+		"Sit on the stool. Is he sitting on it now, with his legs over the edge and his feet swinging until it builds?",
 		"Sit on the stool and clench with Talk until the count reaches 8,000.",
 		"Is it too easy or too hard, and do you see that clenching too soon squeaks?"
 	],
@@ -29,5 +30,6 @@
 				"near": 3
 			}
 		]
-	}
+	},
+	"rev": 2
 }

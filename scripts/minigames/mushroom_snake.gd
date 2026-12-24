@@ -16,6 +16,7 @@ const TOON := preload("res://scripts/pip_toon.gdshader")
 const HULL := preload("res://scripts/pip_hull.gdshader")
 const EAT_SOUND := preload("res://assets/minigames/platformer/kenney/coin.ogg")
 const TUNE := "res://assets/music/mushroom/mushroom_waltz.ogg"
+const LEVELS := preload("res://scripts/pip_levels/pip_levels.gd")
 const GULP_SOUND := preload("res://assets/audio/skim/plop.ogg")
 
 ## Ice creams that win the game.
@@ -32,6 +33,17 @@ const EASY_SCORE := 5
 ## The stick counts as pushed past STICK_ON, and must come back inside STICK_OFF, or lean clearly another way.
 const STICK_ON := 0.6
 const STICK_OFF := 0.35
+## What each ice cream does to him: from these scores his colours run, the ground breathes, he goes to blocks, and to bigger
+## blocks. All of it eases with `_high`, and drains away when he crashes.
+const COLOURS_AT := 3
+const BREATHES_AT := 5
+const BLOCKS_AT := 9
+const BIG_BLOCKS_AT := 11
+const STAGE_WORDS := {COLOURS_AT: "His colours are running.", BREATHES_AT: "The floor is breathing.",
+		BLOCKS_AT: "Pip has gone all corners.", BIG_BLOCKS_AT: "He's mostly blocks now."}
+## The blocky Pips (pip_levels.gd), and how tall his model is in its own units.
+const BLOCKS: Array[String] = ["X3", "X4"]
+const MODEL_HEIGHT := 4.82
 const INK := Color(0.15, 0.05, 0.2)
 ## The best score, kept in the save.
 const BEST_FLAG := "mushroom_snake_best"
@@ -103,6 +115,19 @@ var _seg_mesh: SphereMesh
 var _seg_mat: ShaderMaterial
 var _hull: ShaderMaterial
 var _time := 0.0
+var _high := 0.0              # how far gone he is: 0 sober, 1 at the win, a little over in an encore
+var _swim := 0.0              # the ground's clock, which runs faster the higher he is
+var _pip_mats: Array[ShaderMaterial] = []
+var _pupils: Array[ShaderMaterial] = []
+var _body_colour: Color
+var _bodies: Array[MeshInstance3D] = []
+var _worn := ""               # which of BLOCKS he is in, "" for himself
+var _blocky := {}             # each of BLOCKS -> his meshes in it, in the order of _bodies; "" -> his own
+var _quit := false
+var _building := -1           # the task making them, while he's in his intro
+var _cube: BoxMesh
+var _pom_ball: SphereMesh
+var _haze: ShaderMaterial
 
 
 func _ready() -> void:
@@ -167,7 +192,7 @@ func _build_world() -> void:
 	# Head: Pip himself, dressed as in game (toon fill, hull lines), walking on the spot.
 	_head = MODEL.instantiate() as Node3D
 	add_child(_head)
-	var s := PIP_HEIGHT_IN_CELLS * CELL / 4.82
+	var s := PIP_HEIGHT_IN_CELLS * CELL / MODEL_HEIGHT
 	_head_scale = s
 	_hull.set_shader_parameter("thickness", 0.035 / s)
 	_dress_pip(_head)
@@ -180,7 +205,8 @@ func _build_world() -> void:
 	_seg_mesh = SphereMesh.new()
 	_seg_mesh.radius = 0.46 * CELL
 	_seg_mesh.height = 0.84 * CELL
-	_seg_mat = _toon(_pip_colour())
+	_body_colour = _pip_colour()
+	_seg_mat = _toon(_body_colour)
 	var seg_hull := ShaderMaterial.new()
 	seg_hull.shader = HULL
 	seg_hull.set_shader_parameter("thickness", 0.035)
@@ -191,6 +217,9 @@ func _build_world() -> void:
 	pm.radius = 0.26 * CELL
 	pm.height = 0.52 * CELL
 	_pom.mesh = pm
+	_pom_ball = pm
+	_cube = BoxMesh.new()
+	_cube.size = Vector3.ONE * 0.74 * CELL
 	var pom_mat := _toon(Color(1.0, 0.95, 0.85))
 	pom_mat.next_pass = seg_hull
 	_pom.material_override = pom_mat
@@ -198,9 +227,62 @@ func _build_world() -> void:
 
 	_ice = _ice_cream()
 	add_child(_ice)
+	_make_blocky()
+
+
+## His blocky selves, made on another thread while he eats his mushroom: they take a second or two.
+func _make_blocky() -> void:
+	for mi: MeshInstance3D in _head.find_children("*", "MeshInstance3D", true, false):
+		_bodies.append(mi)
+	_blocky[""] = _bodies.map(func(mi: MeshInstance3D) -> Mesh: return mi.mesh)
+	var parts: Array = _blocky[""].map(func(m: Mesh) -> Array: return LEVELS.arrays_of(m))
+	_building = WorkerThreadPool.add_task(func() -> void:
+		for level in BLOCKS:
+			var made := []
+			for surfaces: Array in parts:
+				made.append(surfaces.map(func(a: Array) -> Array: return [] if _quit else LEVELS.shape(a, level, MODEL_HEIGHT)))
+			if not _quit:
+				_keep_blocky.call_deferred(level, made))
+
+
+func _keep_blocky(level: String, made: Array) -> void:
+	_blocky[level] = range(made.size()).map(func(i: int) -> Mesh: return LEVELS.joined(_blocky[""][i], made[i]))
+
+
+func _exit_tree() -> void:
+	_quit = true
+	if _building >= 0:
+		WorkerThreadPool.wait_for_task_completion(_building)
+		_building = -1
+
+
+## Puts him in blocks, or back in himself (""), with everything behind him to match.
+func _wear(level: String) -> void:
+	if level == _worn or not _blocky.has(level):
+		return
+	_worn = level
+	for i in _bodies.size():
+		_bodies[i].mesh = _blocky[level][i]
+	for mat in _pip_mats:   # blocks need no line round them, and it would cover them
+		mat.next_pass = _hull if level == "" else null
+	for seg in _segments:
+		seg.mesh = _seg_mesh if level == "" else _cube
+	_pom.mesh = _pom_ball if level == "" else _cube
+	_head_pop = 1.0
+	_sprinkles(_head.position)
 
 
 func _build_ui() -> void:
+	var under := CanvasLayer.new()   # over the picture, under the words
+	under.layer = 0
+	add_child(under)
+	var haze := ColorRect.new()
+	haze.set_anchors_preset(Control.PRESET_FULL_RECT)
+	haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_haze = ShaderMaterial.new()
+	_haze.shader = _haze_shader()
+	haze.material = _haze
+	under.add_child(haze)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_label = _make_label(44, 12)
@@ -427,9 +509,7 @@ func _process(delta: float) -> void:
 	_note_left = maxf(0.0, _note_left - delta) if _state == "playing" else 0.0
 	_note.modulate.a = minf(1.0, _note_left * 3.0)
 	_read_stick()
-	var trip := minf(1.0, 0.55 + _score * 0.03) if _state != "over" else 0.15
-	_ground_mat.set_shader_parameter("trip", trip * (0.5 if GameSettings.reduce_flashing else 1.0))
-	_env.background_color = Color.from_hsv(fmod(0.75 + _time * 0.03, 1.0), 0.55, 0.35)
+	_trip(delta)
 	if _tune != null:
 		var pace := 0.72 if _state == "over" else 1.0 + 0.012 * minf(_score, WIN_SCORE)
 		_tune.pitch_scale = move_toward(_tune.pitch_scale, pace, delta * 0.45)
@@ -443,7 +523,8 @@ func _process(delta: float) -> void:
 	_ice.position.y = 0.08 + sin(_time * 4.0) * 0.08
 	_ice.scale = Vector3.ONE * (1.75 + 0.5 * sin(_ice_pop * PI))
 	_head_pop = maxf(0.0, _head_pop - delta * 6.0)
-	_head.scale = Vector3.ONE * _head_scale * _intro_grow * (1.0 + 0.3 * sin(_head_pop * PI))
+	var stretch := 0.13 * _high * sin(_swim * 3.4)   # he goes in and out like a bagpipe
+	_head.scale = Vector3(1.0 - stretch, 1.0 + stretch, 1.0 - stretch) * _head_scale * _intro_grow * (1.0 if _worn == "" else 1.25) * (1.0 + 0.3 * sin(_head_pop * PI))
 	var walking := _state == "playing" and _wait_left <= 0.0 and not _teetering
 	_head_anim.play("pip_walk" if walking else "pip_idle")
 	_head_anim.speed_scale = 1.4 * PipLoops.beat("pip_walk") if walking else 1.0
@@ -460,6 +541,35 @@ func _process(delta: float) -> void:
 	_head.rotation.y = rotate_toward(_head.rotation.y, turn if _state != "won" else _head.rotation.y + 1.0, 21.0 * delta if _state != "won" else 6.0 * delta)
 	_place_snake(_timer / _step_seconds() if _state == "playing" else 1.0)
 	_head.rotation.z = sin(_time * 45.0) * 0.15 if _teetering else _head.rotation.z
+
+
+## Everything that comes of the ice creams he has had, eased, so one bite is a step further and a crash is a slow way down.
+func _trip(delta: float) -> void:
+	var want := minf(_score / float(WIN_SCORE), 1.25) if _state != "over" else 0.0
+	_high = move_toward(_high, want, delta * (0.35 if want > _high else 0.8))
+	var calm := 0.5 if GameSettings.reduce_flashing else 1.0
+	_swim += delta * (1.0 + 1.6 * _high * calm)
+	_ground_mat.set_shader_parameter("trip", (0.3 + 0.7 * minf(_high, 1.0)) * calm)
+	_ground_mat.set_shader_parameter("swim", _swim)
+	_haze.set_shader_parameter("high", _high * calm)
+	_haze.set_shader_parameter("swim", _swim)
+	_env.background_color = Color.from_hsv(fmod(0.75 + _swim * 0.03, 1.0), 0.55 + 0.2 * minf(_high, 1.0), 0.35)
+	var runs := smoothstep((COLOURS_AT - 1.0) / WIN_SCORE, (COLOURS_AT + 3.0) / WIN_SCORE, _high)
+	for mat in _pip_mats:
+		mat.set_shader_parameter("hue_turn", fmod(_swim * 0.16, 1.0) * runs)
+		mat.set_shader_parameter("tex_sat", 1.0 + 0.9 * runs)
+	for i in _segments.size():
+		var rainbow := Color.from_hsv(fposmod(_swim * 0.16 - i * 0.085, 1.0), 0.62, 1.0)
+		(_segments[i].material_override as ShaderMaterial).set_shader_parameter("base_colour", _body_colour.lerp(rainbow, runs))
+	var gone := smoothstep((BLOCKS_AT - 2.0) / WIN_SCORE, 1.0, _high)
+	for mat in _pupils:
+		mat.set_shader_parameter("base_colour", (mat.get_meta(&"own") as Color).lerp(Color.from_hsv(fposmod(-_swim * 0.3, 1.0), 0.8, 0.75), gone))
+	if _state in ["playing", "won"]:
+		_wear(BLOCKS[1] if _score >= BIG_BLOCKS_AT and _blocky.has(BLOCKS[1]) else (BLOCKS[0] if _score >= BLOCKS_AT and _blocky.has(BLOCKS[0]) else ""))
+	elif _high < 0.45:
+		_wear("")
+	if _state not in ["intro", "leaving"]:   # the whole meadow leans, never far enough to spoil his steering
+		_camera.rotation.z = 0.055 * minf(_high, 1.0) * calm * sin(_swim * 0.7)
 
 
 func _step_seconds() -> float:
@@ -520,10 +630,10 @@ func _eat() -> void:
 	else:
 		_refresh()
 		HudPop.pop(_label)
-		var word := "" if _encore else HudPop.milestone(_score, WIN_SCORE)
+		var word: String = "" if _encore else STAGE_WORDS.get(_score, HudPop.milestone(_score, WIN_SCORE))
 		if word != "":
 			_note.text = word
-			_note_left = 1.4
+			_note_left = 1.4 if not STAGE_WORDS.has(_score) else 2.2
 			HudPop.pop(_note, 1.3)
 
 
@@ -589,16 +699,18 @@ func _place_snake(k: float) -> void:
 		wobble = maxf(wobble, -0.06)
 		_segments[i].position = p + Vector3(0, 0.33 + wobble, 0)
 		var shrink := 1.0 - 0.3 * float(i) / maxf(1.0, _segments.size())
-		_segments[i].scale = Vector3.ONE * shrink
+		_segments[i].scale = Vector3.ONE * shrink * (1.0 + 0.1 * _high * sin(_swim * 5.0 - i * 0.9))
+		_segments[i].rotation.y = 0.0 if _worn == "" else 0.35 * sin(_swim * 2.0 - i * 0.6)
 	var tail := points[-1]
+	_pom.scale = Vector3.ONE * (1.0 if _worn == "" else 0.6)
 	var before := points[-2] if points.size() > 1 else tail + Vector3(1, 0, 0)
 	_pom.position = tail + (tail - before).normalized() * 0.45 * CELL + Vector3(0, 0.3, 0)
 
 
 func _add_segment() -> void:
 	var seg := MeshInstance3D.new()
-	seg.mesh = _seg_mesh
-	seg.material_override = _seg_mat
+	seg.mesh = _seg_mesh if _worn == "" else _cube
+	seg.material_override = _seg_mat.duplicate()   # each has a colour of its own once they run
 	add_child(seg)
 	_segments.append(seg)
 
@@ -866,12 +978,17 @@ func _dress_pip(node: Node) -> void:
 			if mat_name.begins_with("pip_eye"):
 				mat.set_shader_parameter("use_texture", false)
 				mat.set_shader_parameter("flat_tone", true)
-				mat.set_shader_parameter("base_colour", (src as BaseMaterial3D).albedo_color if src is BaseMaterial3D else Color.WHITE)
+				var own := (src as BaseMaterial3D).albedo_color if src is BaseMaterial3D else Color.WHITE
+				mat.set_shader_parameter("base_colour", own)
+				if own.get_luminance() < 0.3:
+					mat.set_meta(&"own", own)
+					_pupils.append(mat)
 			elif mat_name == "pip_brow":
 				mat.set_shader_parameter("base_tex", BROW_TEX)
 			else:
 				mat.set_shader_parameter("base_tex", BODY_TEX)
 				mat.next_pass = _hull
+				_pip_mats.append(mat)
 			mi.set_surface_override_material(i, mat)
 
 
@@ -882,6 +999,7 @@ shader_type spatial;
 render_mode unshaded;
 uniform vec2 grid = vec2(15.0, 13.0);
 uniform float trip = 0.3;
+uniform float swim = 0.0;
 varying vec3 wpos;
 vec3 hsv(float h, float s, float v) {
 	vec3 k = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
@@ -890,21 +1008,51 @@ vec3 hsv(float h, float s, float v) {
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float inside = step(abs(w.x), grid.x * 0.5) * step(abs(w.z), grid.y * 0.5);
-	VERTEX.y += (1.0 - inside) * sin(w.x * 1.3 + TIME * 1.5) * sin(w.z * 1.1 + TIME) * 0.25 * trip;
+	VERTEX.y += (1.0 - inside) * sin(w.x * 1.3 + swim * 1.5) * sin(w.z * 1.1 + swim) * 0.25 * trip;
 	wpos = w;
 }
 void fragment() {
 	vec2 p = wpos.xz;
-	float swirl = sin(length(p) * 1.4 - TIME * 1.8 + atan(p.y, p.x) * 3.0);
+	float swirl = sin(length(p) * 1.4 - swim * 1.8 + atan(p.y, p.x) * 3.0);
 	vec2 cell = floor(p + grid * 0.5);
 	float check = mod(cell.x + cell.y, 2.0);
 	vec3 meadow = mix(vec3(0.42, 0.66, 0.3), vec3(0.36, 0.6, 0.27), check);
-	vec3 rainbow = hsv(fract(TIME * 0.05 + length(p) * 0.04 + swirl * 0.05), 0.7, 0.9);
+	vec3 rainbow = hsv(fract(swim * 0.05 + length(p) * 0.04 + swirl * 0.05), 0.7, 0.9);
 	vec3 col = mix(meadow, rainbow, trip * (0.5 + 0.2 * swirl));
 	bool inside = abs(p.x) < grid.x * 0.5 && abs(p.y) < grid.y * 0.5;
 	col *= inside ? 1.0 : 0.55;
 	// The colours are picked as they should look on screen, and Forward+ expects linear ones.
 	ALBEDO = OUTPUT_IS_SRGB ? col : pow(col, vec3(2.2));
+}
+"""
+	return sh
+
+
+## The picture itself going: it wavers, its colours come apart and turn in rings from the edges in. Least in the middle, where
+## he has to see where he's going.
+func _haze_shader() -> Shader:
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
+uniform float high = 0.0;
+uniform float swim = 0.0;
+vec3 turn(vec3 c, float a) {
+	vec3 k = vec3(0.57735);
+	return c * cos(a) + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - cos(a));
+}
+void fragment() {
+	vec2 c = (SCREEN_UV - 0.5) * vec2(1.6, 1.0);
+	float r = length(c);
+	float edge = smoothstep(0.18, 0.85, r);
+	float much = high * (0.25 + 1.6 * edge);
+	vec2 uv = SCREEN_UV + vec2(sin(SCREEN_UV.y * 13.0 + swim * 1.7), cos(SCREEN_UV.x * 11.0 + swim * 1.3)) * 0.0055 * much;
+	uv = 0.5 + (uv - 0.5) * (1.0 - 0.025 * high * (0.6 + 0.4 * sin(swim * 1.1)));
+	vec2 apart = (SCREEN_UV - 0.5) * 0.016 * much;
+	vec3 col = vec3(texture(screen, uv + apart).r, texture(screen, uv).g, texture(screen, uv - apart).b);
+	col = turn(col, high * edge * 1.9 * sin(r * 10.0 - swim * 1.6));
+	float grey = dot(col, vec3(0.3, 0.59, 0.11));
+	COLOR = vec4(max(mix(vec3(grey), col, 1.0 + 0.3 * high), vec3(0.0)), 1.0);
 }
 """
 	return sh

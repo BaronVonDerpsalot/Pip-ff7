@@ -1302,6 +1302,8 @@ func _build_people_pip_only() -> void:
 	for clip in _pip_anim.get_animation_list():
 		_pip_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	PipFace.wake(_pip)
+	_rester = PipRester.give(_pip)
+	_rester.patience = REST_PATIENCE
 	_pip_anim.play("pip_idle")
 	_pip.scale = Vector3.ONE * PIP_SCALE
 	_blob(Vector3.ZERO, 0.6)
@@ -3803,6 +3805,22 @@ func _note_pip(delta: float) -> void:
 	_stood_at = _pip.position
 
 
+## Left alone in town he sits, lies back and keeps a leaf in the air (PipRester), once he has stood about a while. The first
+## step, press or word gets him up.
+const REST_PATIENCE := 5.0
+const REST_CLOSER := 0.5     # the camera comes in this near, as a share of where it was, while he lies there
+var _rest_close := 0.0
+var _rester: PipRester
+
+
+func _rest_tick(delta: float) -> void:
+	var idle := not _pip_moving and _pip_anim.current_animation == "pip_idle" and _crate == null and _barrow == null \
+			and not _auto and not creeping and free_to_chat()
+	if idle or not _rester.is_up():
+		_rester.tick(idle, delta)
+	_rest_close = move_toward(_rest_close, smoothstep(0.0, 1.0, _rester.pose.lie), delta * (0.22 if idle else 1.2))
+
+
 func someone_speaks() -> bool:
 	return _bark3d.visible
 
@@ -4459,6 +4477,7 @@ func _process(delta: float) -> void:
 			Vector2(_cam.global_position.x, _cam.global_position.z) if _cam != null else Vector2(INF, INF), delta)
 	_ambience.tick(delta, Vector2(_pip.position.x, _pip.position.z), _story.busy or _interior_open or _int_busy)
 	_note_pip(delta)
+	_rest_tick(delta)
 	_update_barks()
 	_update_spots()
 	if _cam_follow:
@@ -4477,7 +4496,7 @@ func _process(delta: float) -> void:
 		var unit := Vector3(sin(_cam_yaw) * cos(pitch_try), sin(pitch_try), cos(_cam_yaw) * cos(pitch_try))
 		# keep the camera out of houses: pull it in close to Pip where its ray passes through a house box lower than the
 		# eaves (the user prefers this to tilting up over the roofs, 19 Dec)
-		var dist := _camera_reach(target, unit, cam_scene.get("dist", murk_fight.view_distance(ViewPrefs.camera_distance())))
+		var dist := _camera_reach(target, unit, cam_scene.get("dist", murk_fight.view_distance(ViewPrefs.camera_distance()) * lerpf(1.0, REST_CLOSER, _rest_close)))
 		if dist < CAM_TIGHT and cam_scene.is_empty() and absf(stick.x) < 0.1 and not debug_frozen:   # his back is to a wall
 			var best := dist
 			var swing := 0.0
