@@ -13,6 +13,8 @@ http://localhost:8765 with every line still to record. Closing the black window 
   picks between them without repeating: hellos and `pip_name` / `pip_mynameis` as `<line id>_1.wav`, `_2`…
   (`hello.md`); Hello snap as `<word>.wav`, `<word>_2.wav`… (`hello-snap.md`). Most other studio lines aren't played
   anywhere in the game yet.
+- **Putting them in:** `python tools/voice/studio/use_takes.py` does the trimming, loudness and naming (ticked takes,
+  else all), then import and commit the `.ogg` and `.import` files. The user's takes first went in 2026-12-24.
 - **Using a take in the game** means copying it into `assets/`, and the repo is public: ask the user first.
 - Nothing is deleted: "Bin" moves a take to `_binned\`.
 - It is a local page, not an artifact, so that all accounts share one set of recordings (DECISIONS, 2026-12-22).

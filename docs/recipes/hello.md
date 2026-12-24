@@ -13,9 +13,9 @@ The level is kept per person, until their square is put away. Someone with somet
 most every 90 s. The words are at the top of `npc_react.gd` (theirs) and `pip_voice.gd` (Pip's).
 
 ## Swap in the recorded hellos
-The takes in `assets/audio/pip/` are robot stand-ins. The voice studio's line ids are the file names: `hello_l1_1`, `hello_l2_1`,
+The hellos in `assets/audio/pip/` are the user's own (2026-12-24, `voice-studio.md`). The voice studio's line ids are the file names: `hello_l1_1`, `hello_l2_1`,
 `hello_l3_1` and so on, as many as you like; `hello_hi_*` counts as level 1. Put the recordings (`.wav` or `.ogg`) in
-`local_music/sfx/`, which is private, never in git, and wins over the stand-ins. No code changes. The repo is public: ask the
+`local_music/sfx/`, which is private, never in git, and wins over the takes in the repo. No code changes. The repo is public: ask the
 user before copying a take into `assets/`.
 
 ## Farts
