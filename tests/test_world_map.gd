@@ -108,7 +108,8 @@ func test_the_trail_follows_the_streets() -> void:
 					joined = true
 			on_streets = on_streets and joined
 		check(on_streets, "the trail to %s leaves the streets" % id)
-		check(way.size() > 2, "the trail to %s from the way in should follow streets" % id)
+		if Vector2(-92, 243).distance_to(m.story_pos[id]) >= 20.0:   # nearer than that a straight line is right (WorldMapData.route)
+			check(way.size() > 2, "the trail to %s from the way in should follow streets" % id)
 
 
 func test_the_main_chain_always_points_somewhere() -> void:
