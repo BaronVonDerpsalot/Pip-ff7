@@ -13,10 +13,16 @@ Pip [happy]: I'll have this side. And that side.
 Pip: I'm not asleep. I'm just resting my eyes.
 (The rain gets on with it.)
 
+== visitor_bonk
+Pip: Found the ceiling.
+(It was where it had always been.)
+Pip [happy]: Again.
+
 == visitor_book
 (The visitors' book. The last page is nearly full.)
 ("Lovely stay. Slept on the left. Will try the right next year.")
 ("Complained about the rain. Reception agreed with me. It is still raining.")
+("There is a dent in the beam. It was there when we arrived.")
 ("Lost one slipper. Kept the other, out of loyalty.")
 (And at the bottom, in very small writing: "The rain was the best bit.")
 
