@@ -1,7 +1,8 @@
 extends Control
 ## The title. Behind it stands a real 3D place, live: wherever Pip was last saved, with him asleep there (TitleWorld,
 ## THE-296), or the marsh's willow before there is a save. The hand-drawn "Pip" and the choices have the left of the
-## picture. Until the place is built the menu stands on plain evening blue, and it works from the first moment.
+## picture. Until the place is built the menu stands on the newest save's small picture, softened (plain evening blue
+## with no save), and it works from the first moment.
 ##
 ## Up and down pick a choice, and `talk` confirms. Start (New game once there's a save) begins a fresh run through
 ## ScreenChanger. With a save on disk, Continue loads the newest one and Load opens the slot list (SaveMenu). Options opens
@@ -9,9 +10,7 @@ extends Control
 ## her copy only once the ending has been seen), and Quit,
 ## on a computer, ends the game. The old Rough run starts from the debug menu.
 
-## Soft music while the menu is up, and how loud.
-const TUNE := "res://assets/music/nursery/brahms_lullaby.ogg"
-const TUNE_DB := -15.0
+const SOFT := preload("res://assets/title/soft_picture.gdshader")
 const LOGO := preload("res://assets/title/pip_logo.png")
 ## The logo's place and size, and where on it the dot of the i goes: that is a light, not paint.
 const LOGO_AT := Vector2(92, 60)
@@ -39,7 +38,7 @@ var _swell: Tween
 var _dusk: TextureRect
 var _logo: TextureRect
 var _dot: TextureRect
-var _tune: AudioStreamPlayer
+var _memory: TextureRect   # the newest save's picture, until the live place is ready
 var _t := 0.0
 ## The place behind the menu, or null where nothing is drawn (headless) or it is switched off.
 var world: TitleWorld
@@ -51,12 +50,11 @@ var _news: Label
 
 func _ready() -> void:
 	ReviewList.on_title()  # a review jump's scratch run is put away before Continue can be pressed
-	if Music.current() != null:
-		Music.current().silence()  # the last place's music doesn't follow Pip out to the title
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	if SaveGame.has_any():
 		SaveGame.restore(SaveGame.latest())  # the place behind the menu goes by how far the story has got
 	_dusk = _wash(Vector2(0.5, 0.0), Vector2(0.5, 1.0), DUSK_TOP, DUSK_LOW, Rect2(Vector2.ZERO, VIEW))
+	_show_memory()
 	# Shade down the left, so the words read over any place.
 	_wash(Vector2(0.0, 0.5), Vector2(1.0, 0.5), Color(0.05, 0.07, 0.12, 0.72), Color(0.05, 0.07, 0.12, 0.0), Rect2(0, 0, 1080, VIEW.y))
 
@@ -89,7 +87,7 @@ func _ready() -> void:
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_veil)
-	_play_tune()
+	_play_music()
 	_show_world.call_deferred()
 	var fade := create_tween()
 	fade.tween_property(_veil, "color:a", 0.0, 1.0)
@@ -188,27 +186,43 @@ func _show_world() -> void:
 	var lift := create_tween()
 	lift.tween_property(_dusk, "modulate:a", 0.0, 1.8).set_trans(Tween.TRANS_SINE)
 	lift.tween_callback(_dusk.hide)
+	if _memory != null:
+		var forget := create_tween()
+		forget.tween_property(_memory, "modulate:a", 0.0, 1.8).set_trans(Tween.TRANS_SINE)
+		forget.tween_callback(_memory.hide)
 
 
-func _play_tune() -> void:
-	var stream := load(TUNE) as AudioStreamOggVorbis
-	if stream == null:
+## The picture saved with the newest save, at once, so there is somewhere to look while the village is built.
+func _show_memory() -> void:
+	if not SaveGame.has_any():
 		return
-	stream = stream.duplicate() as AudioStreamOggVorbis
-	stream.loop = true
-	_tune = AudioStreamPlayer.new()
-	_tune.stream = stream
-	_tune.bus = GameSettings.bus("Music")
-	_tune.volume_db = -50.0
-	add_child(_tune)
-	_tune.play()
-	_tune.create_tween().tween_property(_tune, "volume_db", TUNE_DB, 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var picture: Variant = SaveGame.info(SaveGame.latest()).get("thumb")
+	if not picture is Texture2D:
+		return
+	_memory = TextureRect.new()
+	_memory.texture = picture
+	_memory.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_memory.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_memory.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_memory.size = VIEW
+	_memory.material = ShaderMaterial.new()
+	(_memory.material as ShaderMaterial).shader = SOFT
+	add_child(_memory)
 
 
-## Leaving: the tune goes down with the picture.
+## The game's own music behind the menu (no lullaby: the user, 24 Dec): the village's tracks when Pip was saved in
+## Wickwater, else the marsh's.
+func _play_music() -> void:
+	var at := ""
+	if SaveGame.has_any():
+		at = String(SaveGame.read(SaveGame.latest()).get("save", {}).get("screen", ""))
+	ScreenMusic.play_pool(self, "wickwater" if "wickwater" in at else "marsh")
+
+
+## Leaving: the music goes down with the picture, and the next place brings its own.
 func _hush() -> void:
-	if _tune != null:
-		_tune.create_tween().tween_property(_tune, "volume_db", -50.0, 0.45)
+	if Music.current() != null:
+		Music.current().silence(0.45)
 
 
 func _process(delta: float) -> void:
