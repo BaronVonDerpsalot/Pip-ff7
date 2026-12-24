@@ -35,7 +35,7 @@ var _awake := false
 
 
 static func knows(which: String) -> bool:
-	return which in ["toad", "chamber", "baths"]
+	return which in ["toad", "chamber", "baths", "tale"]
 
 
 func setup(cam: Camera3D, sun: Node3D, ground: float) -> void:

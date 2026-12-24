@@ -1,0 +1,69 @@
+# Nanny Thrupp on her soap box in the Market Square: the talks either side of her story. The story itself is mothrag_tale in
+# lines/cutscenes.txt, and what her answers change is in docs/recipes/her-canon.md.
+
+== nanny_hello
+# Never said: her first talk is the story (scene: in lines/story_3d.txt).
+Nanny Thrupp: You. Peach. Sit. I've got a story.
+
+== nanny_unfinished
+# The story was skipped, so some of it is still missing.
+Nanny Thrupp: You walked off in the middle. It's still got holes in it. I've been telling the children to imagine something.
+> Go on, then. From the top! -> nanny_from_the_top
+> I'm late for something. -> nanny_late
+
+== nanny_again
+Nanny Thrupp: I've told it your way four times since you left. Nobody complained. One of them clapped.
+Nanny Thrupp: Do you want it again? I've no plans. I've outlived everybody I had plans with.
+> From the top! -> nanny_from_the_top
+> No, leave it how it is. -> nanny_leave_it
+
+== nanny_from_the_top
+Nanny Thrupp: Budge up, you lot. He's back.
+
+== nanny_leave_it
+Nanny Thrupp: Quite right. It's a good one now.
+
+== nanny_late
+Nanny Thrupp: Everybody is, these days. I'm not going anywhere. I can't get off the box.
+
+== nanny_after
+# After the festival: the lamps went out, and this time they came back.
+Nanny Thrupp: All the lamps went out, and I thought, oh, here we go. I've been telling them this for ninety-seven years.
+Nanny Thrupp: And then they came back ON. That's not in the story. Nobody ever got to that bit before.
+Nanny Thrupp: So there's a new one now. It's got a peach in it.
+> Tell me the old one again! -> nanny_from_the_top
+> What does the peach do? -> nanny_peach
+
+== nanny_peach
+Nanny Thrupp: He farts, mainly. The children won't have it any other way.
+
+# --- What's on the plinth, in the market ---
+
+== plinth_empty
+(A stone plinth with nothing on it. There's a plaque. It says "KING MOTHRAG", and underneath, "LIKENESS TO FOLLOW".)
+
+== plinth_hero
+(King Mothrag, in stone, with a frog's face and a moth's wings. Somebody has already left him a bun.)
+(The plaque says "HE SANG". It used to say "LIKENESS TO FOLLOW".)
+Pip [happy]: Hoiiiiiii, Your Majesty!
+
+== plinth_villain
+(King Mothrag, in stone, on his side. He's still smiling. He's been hit with most of a fruit stall.)
+(The plaque says "IT WAS HIS SPOON".)
+Firefly: I don't like that he's still smiling.
+
+# --- Where everybody went, by the way out to the festival ---
+
+== reel_asleep
+(A cotton reel as tall as a house has rolled up against the wall. Nobody saw it come. It has small doors in it, and they're all shut.)
+(There's a loose end, with a label on. The label says "PULL WHEN READY".)
+Pip [surprised]: ...Hoi?
+(He gives it a very small tug.)
+(Something gives it a very small tug back.)
+Firefly: Put it down. Put it DOWN. We'll come back with more people.
+
+== reel_us
+(It's one of the oldest houses in Wickwater, and it always had a funny shape. Somebody has scraped the moss off the bottom.)
+(It's standing on a cotton reel.)
+Pip [happy]: They BROUGHT one!
+Firefly: Look at the next one along. And the one after that. Pip, I think it's all of them.

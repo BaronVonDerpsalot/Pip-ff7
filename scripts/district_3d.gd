@@ -3173,7 +3173,7 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			kc.walking = true
 			var sid := String(it.get("story", ""))
 			kc.swirl_eyes = bool(it.get("swirl", false)) and not (sid != "" and GameState.get_npc_flag(sid, "woken") == true)
-			kc.position = pos
+			kc.position = pos + Vector3(0, float(it.get("y", 0.0)), 0)   # up on something
 			kc.rotation_degrees.y = yaw
 			kc.scale = Vector3.ONE * KIT_WORLD_SCALE
 			kc.instrument = String(it.get("plays", "none"))
@@ -3265,6 +3265,9 @@ func _place(it: Dictionary, c: Vector2, seed_: int) -> void:
 			# a stall set down by hand, away from the ring of them: "kind" is its place in STALL_BARKS (the rope seller's, THE-224)
 			_stall_at(p, c, STALL_BARKS[int(it["kind"])], int(it["kind"]), "", String(it.get("story", "")), _square_under(p))
 			return   # its keeper is the one with the story
+		"tale":   # what her answers to Nanny Thrupp's story leave here (TaleMarks)
+			TaleMarks.attach(self, String(it["what"]), pos, yaw)
+			_blockers.append({"c": p, "r": float(it.get("block", 1.3))})
 		"rope_stake":
 			RopeWalk.stake(self, pos)
 			_blockers.append({"c": p, "r": 0.3})
