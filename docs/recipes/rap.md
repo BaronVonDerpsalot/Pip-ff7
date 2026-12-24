@@ -24,7 +24,9 @@ does one of his own, and claims to have misheard a word he has no verse for. Int
   last; the last verse always gets the quickest. They are separate takes rather than one sped up. The decks have a slow version in
   four parts. Its speeds are repeated at the top of `backstage_tent.gd`: change both.
 - **The clock is the music:** `song()` in `backstage_tent.gd` reads the player's position, so a slow frame can't pull the words off it.
-- Pip has no voice in the game, so each syllable is a "wah" on a muted trumpet, in tune, louder on the beat.
+- **His voice** is the user's own recordings of Pip: fourteen syllables cut from hoi, hello, hiya, Pip, oh, no, yes, sorry, uh oh and
+  yay, bent on to notes by `tools/music/rap_voice.py`. `rap_voice.gd` gives each syllable of the line the nearest vowel, so rhymes
+  sound alike. New takes: change `CUTS` in the script and run it. (A muted trumpet did this first; the user said it had to go.)
 
 ## Put it on a laptop
 1. **The board:** new firmware (`cartridge.md`), then remove "Pip Cartridge" in Windows and pair it again, or Windows goes on

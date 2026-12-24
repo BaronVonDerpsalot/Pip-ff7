@@ -62,6 +62,21 @@ func test_syllables() -> void:
 		check(RapWords.syllables(word) == want[word], "%s has %d" % [word, RapWords.syllables(word)])
 
 
+func test_he_has_a_sound_for_every_syllable() -> void:
+	var parts := RapBook.words()
+	parts.append_array(["lost", "end_1", "end_2", "open_1", "open_2", "hook"])
+	for part in parts:
+		for word in " ".join(RapBook.lines(part)).split(" ", false):
+			var got := RapVoice.sounds(word)
+			check(got.size() == RapWords.syllables(word), "%s: %s" % [word, got])
+			for sound in got:
+				check(sound in RapVoice.HAS, "he has no '%s'" % sound)
+	for pair: Array in [["moon,", "spoon"], ["night.", "right"], ["snail", "tail"], ["me", "sea."], ["song,", "long"]]:
+		check(RapVoice.sounds(pair[0]) == RapVoice.sounds(pair[1]), "%s and %s don't rhyme" % pair)
+	for note in RapVoice.NOTES:
+		check(ResourceLoader.exists(RapVoice.FILE % ["hoy", note]), "note %d is missing" % note)
+
+
 func test_only_her_words_are_big() -> void:
 	for word in ["SPOONS", "MOON,", "\"ICE"]:
 		check(RapWords.hers(word), "%s isn't one of hers" % word)
