@@ -25,6 +25,9 @@ A new room adds its entry and shape there, calls `hide_lost(at)` in `_furnish`, 
    with a shadow, one or two without. Things to do go in `spots`.
 4. **A toy** sets `captive` and gets its presses in `_press`; `hint` says which buttons do what, `shot` moves the camera in. Give
    the controls back with `captive = false`, `shot = {}` and `put(...)` somewhere he can stand; after lying or sitting, `stand()`.
+   Set `arrival` (a conversation) and `arrival_shot` in `_init`: it plays once, as he comes in. It says who lives here, what has gone
+   wrong, what he can do about it, and which buttons if the prompt won't. A game with a knack to it lets the first go wait for him
+   (`_practise` in `counting_house.gd`). Then a chat outside the door in `lines/road_chat.txt`, off once `room_met_<conversation>` is set.
 5. **Farts.** `_farted` is called on every one. Something should notice.
 6. **Look.** Add the room to `tools/rooms/room_probe.gd` and run it: `xvfb-run -a godot --path . --resolution 960x540
    res://tools/rooms/room_probe.tscn -- --only=<room> --shot=<dir>` (about 40 s a room in the cloud; run several at once). Without
@@ -45,6 +48,8 @@ Meshy charges by the model, so lay many pieces out as one, retexture that once, 
 3. `python3 tools/rooms/furniture_tray.py split textured.glb tray.json assets/rooms/<name>.glb`.
 
 ## Gotchas
+- 2026-12-24: the user liked the toys and couldn't tell what the newt, the squirrel or the goat wanted. Jokes that lean on something not yet
+  said ("every peg wants filling", a squirrel with no nines) read as nonsense: say the trouble plainly first, then be funny about it.
 - 2026-12-23: `KitForms.baked(root)` frees `root` itself. Freeing it again crashes Godot outright, with no script error.
 - 2026-12-23: two flat faces in one plane (a ceiling flush with a wall) show as a flickering streak of colour. Set one back by 10 cm.
 - 2026-12-23: a room can move bodily (the beached cabin tips its own `rotation.z`): set `camera.top_level = true` or the eye goes with it.

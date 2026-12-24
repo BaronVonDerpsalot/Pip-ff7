@@ -63,6 +63,18 @@ Pip: You'll never know which.
 
 # --- The Backstage Tent ---
 
+== tent_hello
+Frog: Are you the DJ?
+Pip [happy]: Yes.
+(He isn't.)
+Frog: Oh, thank goodness. The band's been on since breakfast. They're having a lie-down. But if the music stops, the lamps go out. All over the village.
+Pip [surprised]: ALL of them?
+Frog: All of them. So somebody has to keep it going from back here, until the band gets up.
+Frog: That's what the decks are for. And if the crowd gets bored, there's the microphone.
+Pip: What does it do?
+Frog: You rap into it.
+Pip [happy]: I'm a renowned rapper!
+
 == tent_list
 (Tonight's running order.)
 (1. Band. 2. Band again. 3. Tea. 4. DJ, if anybody can work the thing.)
@@ -72,7 +84,8 @@ Pip: I can work the thing.
 Pip: I've always been a DJ.
 Frog: What sort of music?
 Pip: Loud.
-(Each direction brings in a different part of the band. {fart} is the drop. Obviously.)
+(Each direction brings a different part of the band in, or sends it out again. {fart} is the drop. Obviously.)
+(Get all four going at once, and the whole tent goes off.)
 
 == tent_rap_first
 Frog: Who's that in the jacket?
@@ -192,7 +205,7 @@ Pip [happy]: Is there any left?
 == lost_first
 Pip: Somebody's lost that.
 Pip: I'll look after it. ...Unless there's somebody whose job that is.
-(There is. LOST PROPERTY, says a sign at the Storeroom in Market Square.)
+(There is. The newt at LOST PROPERTY, the Storeroom in the Market Square, has lost ten things and is beside himself.)
 
 == lost_slipper
 (One slipper. Left foot. Still warm, but that was the cats.)
@@ -213,16 +226,22 @@ Pip: I don't think she foresaw this.
 Pip [worried]: They're smiling at me.
 
 == store_hello
-Newt: Lost Property. If you've lost it, describe it. If you've found it, put it down.
-Pip: What if I've found it and I like it?
-Newt: Then you've lost something else. Your good name.
-Newt: Every peg wants filling. There's one thing gone astray in every room in this town you can walk into.
-Newt: That heap's the unlabelled. Nobody knows what's at the bottom. Help yourself.
-Pip [happy]: Help myself to the HEAP?
+Newt: Is that somebody? With LEGS? Oh, thank goodness.
+Pip: What's the matter?
+Newt: This is Lost Property. You find a thing, you bring it to me, I hang it on that board, and whoever lost it comes and gets it back.
+Pip [happy]: That's a lovely job!
+Newt: I've lost it.
+Pip: The job?
+Newt: The PROPERTY. I took it all round town, to ask whose it was. I put one thing down in every room I went in, and I never picked it up again.
+Newt: It's all been lost TWICE.
+Pip [happy]: I'll find it! I'm brilliant at finding!
+Newt: Would you? Look in every room with a violet door. One thing in each, and it winks. Bring it here, and it's five pebbles a time.
+Newt: And if you want cheering up, have a rummage in that heap. Nobody's ever come for any of it. What you dig out, you can keep.
+Pip [happy]: KEEP?
 
 == store_in_slipper
-Newt: One slipper, left. Owner has been hopping since autumn.
-Newt: Five pebbles, finder's fee. Don't spend it on slippers.
+Newt: The slipper! Its owner's been hopping since autumn.
+Newt: Up on its peg. And five pebbles for you. Don't spend them on slippers.
 
 == store_in_duck
 Newt: Rubber duck. Answers to "Commander".
@@ -244,22 +263,22 @@ Pip: What did he say?
 Newt: We've no idea.
 
 == store_hint_slipper
-Newt: Still a slipper out. Left foot. Somebody took it off to get into bed at the Steam Baths, and then couldn't get into the bed.
+Newt: There's a slipper still out. I took it to the Visitor's Room, at the Steam Baths. I only sat on the bed for a minute, and then there were cats.
 
 == store_hint_duck
-Newt: Still short a duck. Last seen at bath time, in the Boiler Room, going behind a barrel.
+Newt: I'm still short a duck. I was in the Boiler Room, at the baths, getting warm. Try behind the barrel.
 
 == store_hint_drumstick
-Newt: There's a drumstick missing backstage at the Bandstand. It'll have rolled. They roll.
+Newt: There's a drumstick out. I took it to the Backstage Tent, at the Bandstand, to ask if it was theirs. It'll have rolled. They roll.
 
 == store_hint_glasses
-Newt: The fortune teller's lost her glasses. She says they're "somewhere". She does that for a living.
+Newt: The glasses. I showed them to the fortune teller, in Lantern Row. She said she couldn't see any glasses. They're hers, it turns out.
 
 == store_hint_teeth
-Newt: Teeth. A whole set. Try the sweet shop. If you hear chewing, go low.
+Newt: Teeth. A whole set. I had them with me in the sweet shop, here in the square. If you hear chewing, go low.
 
 == store_all
-Newt: That's every peg. That's never been every peg.
+Newt: That's it. That's every peg. Nothing's lost. I could cry.
 Newt: There's only the last box now. It was here when I started. It says not to.
 Pip: It says "yet".
 Newt: ...So it does.
@@ -366,7 +385,7 @@ Pip: I don't know what it does, but it's a nice shape.
 Newt: A comma. Oh, she'll be pleased. She's been on the same sentence since March.
 
 == store_hint_comma
-Newt: There's a comma gone missing. Small, curly. Try the Minutes Room at the Committee Hall. Try behind something, she'll have looked in front.
+Newt: A comma. Small, curly. I had it in the Minutes Room, at the Committee Hall, and then I sneezed. Try behind something.
 
 == minutes_hello
 Owl: The Pip approached the desk. The Pip opened its mouth.
@@ -507,48 +526,62 @@ Owl: It SHOULD. Nobody's moved that it does.
 (A brass nine. Or it's a six, and it's having a lie down.)
 
 == store_in_nine
-Newt: One nine. Could be a six. I'll put "nine (or six)".
-Pip: Who'd lose a nine?
-Newt: Somebody counting, I'd think. You'd notice about once in ten.
+Newt: The nine! Could be a six. Which way up was it?
+Pip: Lying down.
+Newt: ...I'll put "nine, or six, or tired".
 
 == store_hint_nine
-Newt: There's a number gone. Nine, brass. The Counting House, up by the Committee Hall. They've been getting to eight and coughing.
+Newt: A brass nine. I took it to the Counting House, up by the Committee Hall. The squirrel said "SH", and I dropped it and ran.
 
 == count_hello
-Squirrel: Sh. Seven thousand, cough hundred and eighty.
-Pip: Cough hundred?
-Squirrel: I've mislaid a number. I go round it.
-Squirrel: Every pebble in Wickwater, and I'm TWENTY from the end. If you must be here, sit down and don't make a sound.
+Squirrel: SH! Stand still! Don't even blink loudly!
+Pip: Why?
+Squirrel: I'm counting every pebble in the village. It's taken me eleven years. And nobody's allowed to spend a single one until I've finished.
+Pip: Is it a lot?
+Squirrel: It's all of THIS. And there's only that one little row left to go, up on the slate.
+Pip [happy]: Then you've nearly won!
+Squirrel: I've nearly won before. Then somebody makes a noise, and I lose my place, and it's back to the start of the row.
+Squirrel: The floor creaks. So sit on that stool, don't make a sound, and let me FINISH. There's pebbles in it for you.
+
+== count_ask
+Squirrel: Sh! Sit on the stool. Not a sound until the row's gone. That's all you have to do. NOTHING.
+Pip: I'm good at nothing.
 
 == count_nine
-Squirrel: Seven thousand, NINE hundred and eighty. Oh, that's lovely. Oh, that's been like a missing tooth.
-Pip: Is it not a six?
+Squirrel: My NINE! I've been getting as far as eight, and coughing.
+Pip: It's nice the other way up, too.
 Squirrel: Don't. Don't do that to me.
 
 == count_sit
-Squirrel: Not a sound, now. Twenty pebbles.
-(It is very quiet. It is so quiet that he remembers the beans.)
-(Something in there is building up. {talk} holds it in. Hold too soon and it squeaks.)
+Squirrel: Good. Now, not a sound.
+(It is very quiet. It is so quiet that Pip remembers he had beans.)
+Pip [worried]: Oh no.
+(There's one on its way. He mustn't let it out.)
+
+== count_sit_2
+(Held it! But it'll be back.)
+(Watch the bar. Press {talk} while it's in the green, and he holds it in. Too soon, and he squeaks. Too late, and out it comes.)
+(Keep it in until every pebble on the slate has gone.)
 
 == count_lost_1
 Squirrel: ...
-Squirrel: Seven thousand, nine hundred and eighty.
-Pip: Sorry.
-Squirrel: I'd got to {left} from the end.
+Squirrel: What was I on?
+Pip: Pebbles.
+Squirrel: Back to the start of the row.
 
 == count_lost_2
 Squirrel: Was that you?
 Pip: It was the stool.
-Squirrel: I'll be starting again from the eighty, then. Tell the stool.
+Squirrel: Then I'll be starting the row again. Tell the stool.
 
 == count_lost_3
-Squirrel: {left} to go. I had {left} to go.
+Squirrel: I could SEE the end. I could see it from here.
 Pip: I think I had beans.
 Squirrel: I think we ALL had beans, by the end of that.
 
 == count_done
-Squirrel: EIGHT THOUSAND!
-Squirrel: Eight thousand exactly! Eleven years! And they're all here, every one, all in their heaps!
+Squirrel: That's it! That's the last one! Eleven YEARS!
+Squirrel: Every pebble in Wickwater, all counted, all in their heaps! They can mend the roof! They can pay the baker!
 Pip [worried]: Can I let go now?
 Squirrel: Let go of what?
 
@@ -576,18 +609,27 @@ Pip: It isn't mine. I've got one.
 Newt: I'll hang it out of the light. It'd only go off.
 
 == store_hint_shadow
-Newt: There's a shadow missing. Little one. The owner didn't notice until noon. I'd try the Lantern Workshop, that's where they get cut off.
+Newt: There's a shadow missing. Little one. I took it to the Lantern Workshop, to have a look at it in a good light. That was a mistake.
 
 == lantern_hello
-Goat: Shut the door, you'll let the dark out. Oh. No, that's all of it.
-Pip: Isn't this the lantern workshop?
-Goat: It was full of lanterns yesterday.
-Pip: What happened?
-Goat: Breakfast.
-Goat: There's paper on the bench. Make one, if you like. I'll be strong.
+Goat: Oh, good. Somebody who isn't me.
+Pip: What's wrong with you?
+Goat: I make the lanterns. Every lantern in the village, I made it. And they want this whole ceiling full, so there's always spares.
+Pip [surprised]: But there aren't any.
+Goat: There were. They're made of PAPER.
+Pip: ...
+Goat: I'm a GOAT.
+Pip [surprised]: You ATE them?
+Goat: I only ever mean to have the one.
+Goat: So YOU'LL have to make them. There's paper on the bench. Pick a colour, pick a shape, light it, and it floats up to the ceiling, where I can't reach.
+Pip [happy]: I'll fill the whole ceiling!
+Goat: Do that, and I'll pay you. I'll stand here and be strong.
+
+== lantern_none
+Goat: The bench is there. Pick a colour, pick a shape, light it, and up it goes. Quickly. I've started thinking about the glue.
 
 == lantern_some
-Goat: {n} up. I'd like to see twelve, once.
+Goat: That's {n} up, and room for {left} more. Quick as you can. I can smell them from here.
 Pip: You could just not eat them.
 Goat: You could just not breathe in.
 
@@ -597,6 +639,7 @@ Goat: The paper's still there if you want to make another. I'd have to make room
 
 == lantern_bench
 (Paper, paste, and a row of colours. The colours have been licked.)
+({talk} lights one the ordinary way. {fart} lights it too, in a colour that isn't on the bench.)
 
 == lantern_peckish
 Goat: That's four. Four's usually when I get peckish.
@@ -631,7 +674,7 @@ Pip: Is anybody in Room 4?
 Newt: ...I'll send the spare up now.
 
 == store_hint_knob
-Newt: A doorknob, off the Guest Corridor at the Steam Baths. No hurry. I'm sure nobody's behind it.
+Newt: A doorknob. I was in the Guest Corridor, at the Steam Baths. I only knocked, and it came off in my hand. I'm sure nobody's behind it.
 
 == door_frogs_1
 Frog: Yes?
@@ -767,7 +810,7 @@ Pip: Who's lost it?
 Newt: He's lost all of them. This is the first one back.
 
 == store_hint_marble
-Newt: One marble. It'll be in that boat on the rock, down at the Dumpling Quarter. You'll have to wait for it to come to you.
+Newt: One marble. I took it to that boat on the rock, down in the Dumpling Quarter, and it set off across the floor. You'll have to wait for it to come to you.
 
 == cabin_asleep
 (Fast asleep. The chair's on castors. He's been twice round the cabin since breakfast, and slept through both.)

@@ -24,8 +24,8 @@ var _haze: Node3D
 var _haze_was := true
 var _panes: Array[ShaderMaterial] = []
 var _pane_light: OmniLight3D
-var _cushion: Node3D
-var _on_foot: KitCreature
+var _creepers: Array[PurpleMist] = []   # the murk at the toad's shutters
+var _creep := 0.0                       # 0 outside, 1 at his feet
 var _bathers: Array[KitCreature] = []
 var _towels: Array[Node3D] = []
 var _steam: Array[Dictionary] = []     # {"node", "mat", "at", "phase"}
@@ -99,11 +99,12 @@ func holds(p: Vector3) -> bool:
 
 
 ## What a `room <effect> ...` step does. Returns when it is over.
-func effect(args: PackedStringArray, cast: Dictionary) -> void:
+func effect(args: PackedStringArray, _cast: Dictionary) -> void:
 	match args[0]:
-		"cushion":
-			if args.size() > 1 and cast.get(args[1]) is KitCreature and _cushion != null:
-				await _put_cushion_on(cast[args[1]])
+		"mist":
+			var creep := create_tween().set_trans(Tween.TRANS_SINE)
+			creep.tween_property(self, "_creep", float(args[1]), maxf(float(args[2]) if args.size() > 2 else 0.0, 0.01))
+			await creep.finished
 		"papers":
 			_papers_fly()
 		"steam":
@@ -192,14 +193,14 @@ func _toads_room() -> void:
 	word.outline_size = 0
 	word.position = Vector3(0.75, 2.03, z + 0.12)
 	add_child(word)
-	_cushion = Node3D.new()
-	KitForms.ball(_cushion, 0.25, KitForms.paint(Color("b5483f"), INK_LINE), Vector3.ZERO, Vector3(1.0, 0.42, 1.0))
-	KitForms.ball(_cushion, 0.03, KitForms.paint(Color("e8c25a"), 0.0), Vector3(0, 0.1, 0))
-	for i in 4:
-		var a := TAU * (i + 0.5) / 4.0
-		KitForms.ball(_cushion, 0.04, KitForms.paint(Color("e8c25a"), INK_LINE * 0.6), Vector3(sin(a) * 0.24, 0, cos(a) * 0.24))
-	_cushion.position = Vector3(1.22, 0.74, -0.35)
-	add_child(_cushion)
+	for i in 9:   # the murk, coming in round the shutters (`room mist`)
+		var mist := PurpleMist.make(0.16, 14, 0.42)
+		mist._haze.position.y = 0.0
+		mist._haze.scale_amount_min = 0.4
+		mist._haze.scale_amount_max = 0.85
+		mist._haze.lifetime = 1.1
+		add_child(mist)
+		_creepers.append(mist)
 
 
 ## The Hall: a table, a lamp, and nine years of minutes up to the rafters, which are also minutes.
@@ -345,9 +346,9 @@ func _process(delta: float) -> void:
 		p.set_shader_parameter("lit", 0.12 + 0.75 * pulse)
 	if _pane_light != null:
 		_pane_light.light_energy = 0.4 + 1.8 * pulse
-	if is_instance_valid(_on_foot):
-		_cushion.position = _foot_top() + Vector3(0, 0.07 + 0.09 * BoneBend.lift(beat), 0)
-		_cushion.rotation = Vector3(0.15 * BoneBend.lift(beat), 0.4, 0.1)
+	for i in _creepers.size():
+		_creepers[i].position = _creeper_at(i)
+		_creepers[i]._haze.emitting = _creep > 0.04
 	for i in _bathers.size():
 		var kc := _bathers[i]
 		if _towels[i].has_meta("gone"):
@@ -372,25 +373,17 @@ func _process(delta: float) -> void:
 		(t["node"] as Node3D).position = p + Vector3(0, 0.35 * sin(k * PI), 0.45 * sin(k * TAU * 1.5 + clock * 0.4) * (1.0 - k))
 
 
-# --- The toad's cushion -------------------------------------------------------------------------------------------
+# --- What comes in at the toad's shutters -------------------------------------------------------------------------
 
-func _foot_top() -> Vector3:
-	var skel := _on_foot._skeleton
-	var toe := skel.find_bone("RightToeBase")
-	return to_local(skel.global_transform * skel.get_bone_global_pose(toe if toe >= 0 else skel.find_bone("RightFoot")).origin)
-
-
-func _put_cushion_on(who: KitCreature) -> void:
-	_on_foot = who
-	var goal := _foot_top() + Vector3(0, 0.07, 0)
-	_on_foot = null
-	var from := _cushion.position
-	var tw := create_tween()
-	tw.tween_method(func(k: float) -> void:
-		_cushion.position = from.lerp(goal, k) + Vector3(0, 0.5 * sin(k * PI), 0)
-		_cushion.rotation = Vector3(TAU * k, 0.4 * k, 0), 0.0, 1.0, 0.55)
-	await tw.finished
-	_on_foot = who
+## Where the `i`th puff of it has got to: down the wall from the window, then over the floor to his feet.
+func _creeper_at(i: int) -> Vector3:
+	var k := _creep * (1.0 - 0.085 * i)
+	var side := (i % 3 - 1) * 0.28
+	var sill := Vector3(-1.35 + side, 1.0, -size.y / 2.0 + 0.3)
+	var foot := Vector3(-1.2 + side, 0.12, -size.y / 2.0 + 0.55)
+	var toes := Vector3(-0.25 + side, 0.12, 0.75)
+	var at := sill.lerp(foot, k / 0.4) if k < 0.4 else foot.lerp(toes, (k - 0.4) / 0.6)
+	return at + Vector3(0.08 * sin(clock * 1.7 + i), 0, 0.06 * cos(clock * 1.3 + i * 2.0))
 
 
 # --- The chamber's minutes ----------------------------------------------------------------------------------------

@@ -2,10 +2,10 @@
 	"no": 30,
 	"title": "The Backstage Tent: DJ Pip",
 	"look": [
-		"Get on the decks and bring the band in with the four directions.",
-		"Fart for the drop. Does the music come in cleanly, and is it loud enough?"
+		"The frogs tell you why they need a DJ as you go in. Does that make sense of the place?",
+		"Get on the decks and bring the band in with the four directions. Fart for the drop."
 	],
-	"pr": 557,
+	"pr": 635,
 	"card": "THE-303",
 	"added": "2026-12-23",
 	"order": 8,
@@ -29,5 +29,6 @@
 				"near": 3
 			}
 		]
-	}
+	},
+	"rev": 2
 }

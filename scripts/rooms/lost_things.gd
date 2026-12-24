@@ -40,6 +40,7 @@ static func home(id: String) -> bool:
 
 static func hand_in(id: String) -> void:
 	GameState.set_flag("lost_%s_home" % id)
+	GameState.set_flag("lost_home_count", count_home())   # the quest log counts on it
 
 
 static func count_found() -> int:

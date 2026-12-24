@@ -1649,7 +1649,7 @@ func _end_lair() -> void:
 
 ## room on <toad | chamber | baths>: an indoor set far outside the village with its middle at 0,2600 (MomentSet). Do it under a fade,
 ## before anyone in it is cast; `place Pip 0,2602` brings him in too. Other `room` steps are the set's own (MomentSet.effect):
-## room cushion <cast id>, room papers, room steam <0..1> <secs>, room wake, room splash. room off: Pip is back where he stood.
+## room mist <0..1> [secs] (how far the murk has crept in at the toad's), room papers, room steam <0..1> <secs>, room wake, room splash. room off: Pip is back where he stood.
 func _room_step(args: PackedStringArray) -> void:
 	if args.is_empty() or args[0] == "off":
 		_end_room()
