@@ -20,6 +20,14 @@ func test_simple_graphics_is_still_a_player() -> void:
 	check(not RendererRelaunch.players_run(["--probe"]), "a probe is taken for a player")
 
 
+func test_vulkan_only_where_direct3d_fails() -> void:
+	var nvidia := "NVIDIA GeForce GTX 1050 Ti"
+	check(RendererRelaunch.wants_vulkan("d3d12", "Intel(R) UHD Graphics 630", false), "Intel graphics stay on Direct3D 12, where the title dies")
+	check(not RendererRelaunch.wants_vulkan("vulkan", "Intel(R) UHD Graphics 630", true), "a game already on Vulkan would restart")
+	check(not RendererRelaunch.wants_vulkan("d3d12", nvidia, false), "a card that works was moved off Direct3D 12")
+	check(RendererRelaunch.wants_vulkan("d3d12", nvidia, true), "a card that lost the picture is put back on Direct3D 12")
+
+
 func test_title_says_nothing_without_updates() -> void:
 	_set_updater(0, Updater.Note.NOTHING)
 	check(await _title_says() == "", "the title talks about updates in a game with none")

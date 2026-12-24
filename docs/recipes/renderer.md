@@ -7,6 +7,8 @@ Every copy runs **Forward+** (Direct3D 12 on Windows) and starts with the look t
 - Default look: `DEFAULT` in `scripts/feel/look_saved.gd` (sky, water, haze, paper, light) and the `DEFAULT_…` values in `scripts/feel/view_prefs.gd` (camera, outline, names). A machine with its own `user://look3d.cfg` or `user://view.cfg` keeps those. To make a new saved look everyone's, copy its values into `DEFAULT`.
 - **Weak graphics card:** one that can't start Forward+ falls back to Compatibility by itself (Godot's `rendering_device/fallback_to_opengl3`). One that starts it but runs badly: Options > Simple graphics, kept in `user://renderer.cfg` and applied by one restart at each start (`scripts/renderer_relaunch.gd`).
 
+- **A card that loses the picture on Direct3D 12:** Intel's built-in graphics start again on Vulkan by themselves. Any other card is asked for a few bytes every 4 seconds; if it is gone, the game remembers Vulkan in `user://renderer.cfg` and starts again (then Compatibility, if Vulkan loses it too). Same script; exported games only.
+
 ## Compare the two
 `tools/look_probe/probe.tscn` takes the same views in whichever renderer it is started with (flags in the script). In the cloud add `--no-msaa`.
 
@@ -17,3 +19,4 @@ Every copy runs **Forward+** (Direct3D 12 on Windows) and starts with the look t
 - **Cloud only: the whole Forward+ picture is hazed over** (2026-12-21): lavapipe reads an empty depth texture when MSAA is on. Real cards read it right (checked on the user's PC with `tools/depth_msaa_check/`). Turn MSAA off for cloud pictures.
 - **A flat water plane shows a low sun as one white flame** (2026-12-21): ripple its `NORMAL` so the reflection breaks into a path (`lake_water.gdshader`).
 - **Two screen-reading 2D layers need a copy between them** (2026-12-22, THE-267): Godot copies the screen once, so a later overlay (the paper grain) repaints the picture from before the first effect. Put a `BackBufferCopy` after the first (`tilt_shift_3d.gd`).
+- **On Intel UHD 630, Direct3D 12 died while the title loaded, 5 starts out of 5** (2026-12-24): `0x887a0005` (device removed), then a crash or a frozen title with nothing in the log. Vulkan on the same chip works. To try the game on a PC's built-in graphics: `"Pip FF7.exe" --gpu-index 1 --rendering-driver vulkan`; Godot drops `--gpu-index` when the game restarts itself.
