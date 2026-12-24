@@ -337,4 +337,8 @@ Append-only. One dated line each. A later line supersedes an earlier one. Lines 
 - 2026-12-24 — On the pad, the debug things (debug menu, Options' Debug row, review list, minigame "Skip (debug)") stay hidden until L3 + R3, per run. (the user: "Can we have L3 + R3 to display the debug options?")
 - 2026-12-24 — The Windows game draws through Vulkan, not Direct3D 12: faster on the user's PC, and Direct3D 12 can't start on Intel's built-in graphics. Two launchers open either one; there is no switch in the game. (the user: "Okay, let's try it. Can we have a launcher for both?"; "No need for in-game switch")
 - 2026-12-24 — Christine's first play is on the user's laptop, tonight and tomorrow; the game moves to hers a couple of days later. (the user: "We're gonna play from my laptop tonight/tomorrow, and then move to hers ina couple of days, so we've got time")
+<<<<<<< HEAD
 - 2026-12-24 — The Prologue's music is "A Shine Upon Inkwater Marsh", then "A Yearning for the Sky" if Pip is still there when it ends, round and round. The rotation with Olympus and Lotis is gone from the marsh wherever those two recordings are present. (the user: "I'd like it to be \"A shine upon inkwater marsh\", as it was before, please. Then, if the player hasn't left the prologue by the time it's finished, follow with \" a yearning for the sky\", and repeat")
+=======
+- 2026-12-24: Pip does not talk Simlish, at least not yet; his recorded sounds stay for their moments and the rest of his speech is silent, as before. The user: "Pip shouldn;t use simlish. At least not yet."
+>>>>>>> origin/main
