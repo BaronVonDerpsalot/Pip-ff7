@@ -176,7 +176,7 @@ func _light(view: SubViewport) -> void:
 	view.add_child(air)
 
 
-## The two cats of the Visitor's Room (scripts/rooms/cat_room.gd), side by side as they lie on the bed.
+## The two cats (assets/rooms/cat_*.glb), side by side. Nothing in the game shows them at the moment.
 func _take_cats() -> void:
 	var view := _view()
 	_light(view)

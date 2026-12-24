@@ -1,10 +1,10 @@
 {
 	"no": 19,
 	"who": "benefit",
-	"title": "The Visitor's Room: Purl and Toaf",
+	"title": "The Visitor's Room: a bed and the rain",
 	"look": [
-		"Go in, squeeze in between the two cats, and stroke one and then the other.",
-		"Rest his eyes while they both purr.",
+		"Go in, lie down on the bed and rest his eyes until he says something.",
+		"Read the visitors' book by the bed.",
 		"Is it cosy enough? What else belongs in here?"
 	],
 	"pr": 557,

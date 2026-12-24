@@ -5,7 +5,7 @@ class_name LostThings
 
 ## id -> the script of the room it is hidden in, and what the peg's tag says.
 const THINGS := {
-	"slipper": {"room": "cat_room", "tag": "SLIPPER\n(left)"},
+	"slipper": {"room": "visitors_room", "tag": "SLIPPER\n(left)"},
 	"duck": {"room": "boiler_room", "tag": "DUCK\n(rubber)"},
 	"drumstick": {"room": "backstage_tent", "tag": "STICK\n(drum)"},
 	"glasses": {"room": "moth_nook", "tag": "GLASSES\n(urgent)"},

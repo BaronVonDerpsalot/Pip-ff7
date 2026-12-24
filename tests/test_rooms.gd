@@ -21,7 +21,7 @@ func test_every_room_has_a_door_in_the_town() -> void:
 
 
 func test_every_conversation_is_written() -> void:
-	var asks := RegEx.create_from_string("\"((?:cats|boiler|tent|moth|sweets|store|heap|box|minutes|count|lantern|door|cabin)_[a-z_]*[a-z])\"")
+	var asks := RegEx.create_from_string("\"((?:visitor|boiler|tent|moth|sweets|store|heap|box|minutes|count|lantern|door|cabin)_[a-z_]*[a-z])\"")
 	for path: String in RoomHost.ROOMS.values():
 		for m in asks.search_all(FileAccess.get_file_as_string(path)):
 			check(not DialogueBox.load_conversation(m.get_string(1), Room3D.LINES).is_empty(), "%s asks for '%s'" % [path.get_file(), m.get_string(1)])
