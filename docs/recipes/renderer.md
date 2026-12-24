@@ -1,13 +1,15 @@
 # Renderer and the default look (THE-240)
 
-Every copy runs **Forward+** (Direct3D 12 on Windows) and starts with the look the user saved on his own PC on 21 Dec 2026. Phone and web builds can only run Compatibility.
+Every copy runs **Forward+** (on Windows through Vulkan, since 24 Dec 2026) and starts with the look the user saved on his own PC on 21 Dec 2026. Phone and web builds can only run Compatibility.
 
 ## Where it is set
 - Renderer: `project.godot`, `rendering/renderer/rendering_method` (default, so no line). Change it in the editor, not by hand.
 - Default look: `DEFAULT` in `scripts/feel/look_saved.gd` (sky, water, haze, paper, light) and the `DEFAULT_…` values in `scripts/feel/view_prefs.gd` (camera, outline, names). A machine with its own `user://look3d.cfg` or `user://view.cfg` keeps those. To make a new saved look everyone's, copy its values into `DEFAULT`.
 - **Weak graphics card:** one that can't start Forward+ falls back to Compatibility by itself (Godot's `rendering_device/fallback_to_opengl3`). One that starts it but runs badly: Options > Simple graphics, kept in `user://renderer.cfg` and applied by one restart at each start (`scripts/renderer_relaunch.gd`).
 
-- **A card that loses the picture on Direct3D 12:** Intel's built-in graphics start again on Vulkan by themselves. Any other card is asked for a few bytes every 4 seconds; if it is gone, the game remembers Vulkan in `user://renderer.cfg` and starts again (then Compatibility, if Vulkan loses it too). Same script; exported games only.
+- **Driver on Windows:** Vulkan, Godot's own default for `rendering/rendering_device/driver.windows`, so `project.godot` has no line for it. If Vulkan can't start, Godot uses Direct3D 12 by itself.
+- **Try either one:** double-click **Play on Vulkan** or **Play on Direct3D 12** in the Pip FF7 folder (they call `tools/play/play.bat`, which updates like Review does). For a packaged copy: `"Pip FF7.exe" --rendering-driver d3d12`.
+- **A card that loses the picture:** an exported game asks the card for a few bytes every 4 seconds. If it is gone, the game remembers which driver lost it (`user://renderer.cfg`, `lost`) and starts again on the other one, then on Compatibility. Intel cards are never put on Direct3D 12 (`driver_for` in the same script).
 
 ## Compare the two
 `tools/look_probe/probe.tscn` takes the same views in whichever renderer it is started with (flags in the script). In the cloud add `--no-msaa`.
@@ -20,3 +22,4 @@ Every copy runs **Forward+** (Direct3D 12 on Windows) and starts with the look t
 - **A flat water plane shows a low sun as one white flame** (2026-12-21): ripple its `NORMAL` so the reflection breaks into a path (`lake_water.gdshader`).
 - **Two screen-reading 2D layers need a copy between them** (2026-12-22, THE-267): Godot copies the screen once, so a later overlay (the paper grain) repaints the picture from before the first effect. Put a `BackBufferCopy` after the first (`tilt_shift_3d.gd`).
 - **On Intel UHD 630, Direct3D 12 died while the title loaded, 5 starts out of 5** (2026-12-24): `0x887a0005` (device removed), then a crash or a frozen title with nothing in the log. Vulkan on the same chip works. To try the game on a PC's built-in graphics: `"Pip FF7.exe" --gpu-index 1 --rendering-driver vulkan`; Godot drops `--gpu-index` when the game restarts itself.
+- **Vulkan was faster than Direct3D 12 on the user's PC** (2026-12-24, GTX 1050 Ti Max-Q, 2560x1440, Max, back to back): band fight 45 against 28 fps, Lantern Market 39 against 29, Stair Alley 35 against 29. The pictures matched. Not tried on AMD.
