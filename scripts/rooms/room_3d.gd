@@ -48,6 +48,10 @@ var busy := false
 ## The room has his controls (the decks, the scoops, lying between the cats): he stands where he's put.
 var captive := false
 var clock := 0.0
+## What is said the first time he comes in, before he can wander off (a conversation in LINES): who lives here, what they want and
+## what he can do about it. The flag `room_met_<it>` remembers. `arrival_shot` is a `shot` for while they talk.
+var arrival := ""
+var arrival_shot := {}
 
 var _set: Node3D            # the still parts, made one mesh at the end of _ready
 var _anim: AnimationPlayer
@@ -103,6 +107,18 @@ func _ready() -> void:
 	pip.position = Vector3(0, 0, size.y / 2.0 - 0.75)
 	pip.rotation.y = PI
 	_place_camera(1.0)
+	if arrival != "" and not GameState.get_flag("room_met_" + arrival):
+		_arrive()
+
+
+func _arrive() -> void:
+	busy = true
+	await wait(0.8)
+	shot = arrival_shot
+	GameState.set_flag("room_met_" + arrival)
+	await say(arrival)
+	shot = {}
+
 
 
 func _make_camera_and_air() -> void:
@@ -400,7 +416,7 @@ func _take_lost() -> void:
 	_dropped = {}
 	LostThings.find(id)
 	await show_off(thing)
-	await say("lost_" + id, {}, ["lost_first"] as Array[String] if LostThings.count_found() == 1 else [] as Array[String])
+	await say("lost_" + id, {}, ["lost_first"] as Array[String] if LostThings.count_found() == 1 and not GameState.get_flag("room_store_met") else [] as Array[String])
 	thing.queue_free()
 
 

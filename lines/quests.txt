@@ -67,6 +67,15 @@ about: The berry seller has tasted so many bogberries that they can't tell if to
 step taste | flag:ripe_told | Go back to the berry seller, in the Market Square, and eat a bogberry.
 done: They're ripe. Pip's ears have mostly come back out.
 
+== lost_property
+title: Lost Property, lost
+area: Lantern Market
+starts: flag:room_store_met
+about: The newt who keeps Lost Property took ten lost things round town, to find out whose they were, and put one down in every room. Now they're lost twice.
+step pegs | flag:lost_home_count:10 | Look for something winking in each room with a violet door, and bring it to the newt, in the Storeroom in the Market Square. The newt remembers where, if you ask.
+step box | flag:room_box_open | Open the last box in the Storeroom.
+done: Every peg is full, and the box has let its frog out. The newt has nothing to do, and hates it.
+
 == not_a_towel
 title: Not a towel
 from: cloth_seller

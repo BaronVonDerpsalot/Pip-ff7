@@ -36,6 +36,8 @@ func _init() -> void:
 	ambient = Color(0.52, 0.42, 0.62)
 	ambient_strength = 0.6
 	backdrop = Color(0.06, 0.03, 0.08)
+	arrival = "tent_hello"
+	arrival_shot = {"at": Vector3(0.4, 2.3, 6.4), "look": Vector3(-0.7, 0.9, 0.6), "fov": 38.0}
 
 
 func _furnish() -> void:

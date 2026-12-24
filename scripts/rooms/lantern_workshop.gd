@@ -24,6 +24,8 @@ func _init() -> void:
 	ambient = Color(0.46, 0.42, 0.62)
 	ambient_strength = 0.4
 	backdrop = Color(0.04, 0.035, 0.08)
+	arrival = "lantern_hello"
+	arrival_shot = {"at": Vector3(0.1, 2.0, 3.9), "look": Vector3(-1.2, 1.15, -1.0), "fov": 40.0}
 
 
 func _furnish() -> void:
@@ -136,7 +138,7 @@ func _brighten(k: float) -> void:
 
 func _ask() -> void:
 	var n := _hung.size()
-	await say("lantern_full" if n >= MOST else ("lantern_hello" if n == 0 else "lantern_some"), {"n": str(n), "left": str(MOST - n)})
+	await say("lantern_full" if n >= MOST else ("lantern_none" if n == 0 else "lantern_some"), {"n": str(n), "left": str(MOST - n)})
 
 
 func _sit_to_it() -> void:
@@ -301,4 +303,4 @@ func _step(delta: float) -> void:
 	if _making != null:
 		_making.rotation.y = sin(clock * 0.9) * 0.3
 		if not busy:
-			hint("left, right: colour     up, down: shape     {talk}: light it     {cancel}: get up")
+			hint("left, right: colour     up, down: shape     {talk}: light it     {cancel}: get up" + ("     (%d of %d up)" % [_hung.size(), MOST] if _hung.size() < MOST else ""))

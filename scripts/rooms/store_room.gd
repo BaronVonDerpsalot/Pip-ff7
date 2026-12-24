@@ -29,6 +29,9 @@ func _init() -> void:
 	size = Vector2(8.6, 6.0)
 	ambient = Color(0.6, 0.55, 0.55)
 	ambient_strength = 0.65
+	if not GameState.get_flag("room_store_met"):
+		arrival = "store_hello"
+		arrival_shot = {"at": Vector3(-0.9, 2.1, 3.7), "look": Vector3(-1.9, 1.05, -1.2), "fov": 38.0}
 
 
 func _furnish() -> void:
@@ -43,6 +46,7 @@ func _furnish() -> void:
 	round_rug(Vector3(-0.3, 0, 0.35), 1.25, [Color("7f8f5a"), Color("d9c08a"), Color("a8663c")])
 	lamp(Vector3(-1.4, 2.8, 0.2), Color(1.0, 0.8, 0.52), 2.0, 6.5, true)
 	lamp(Vector3(2.2, 2.6, 0.4), Color(1.0, 0.72, 0.45), 1.4, 5.0)
+	GameState.set_flag("lost_home_count", LostThings.count_home())   # for a save from before there was a quest
 	for i in rummaged():
 		_onto_pile(i, _find_model(i))
 	spots.append({"at": HEAP + Vector3(-0.2, 0, 1.6), "r": 1.15, "words": _heap_words, "call": _rummage})
@@ -54,6 +58,11 @@ func _furnish() -> void:
 
 static func rummaged() -> int:
 	return clampi(int(GameState.get_flag(RUMMAGED, 0)), 0, FINDS.size())
+
+
+func _arrive() -> void:
+	await super()
+	GameState.set_flag("room_store_met")
 
 
 func _heap_words() -> String:
@@ -239,9 +248,6 @@ func _desk_words() -> String:
 
 
 func _at_desk() -> void:
-	if not GameState.get_flag("room_store_met"):
-		GameState.set_flag("room_store_met")
-		await say("store_hello")
 	var carried := LostThings.on_him()
 	for id: String in carried:
 		LostThings.hand_in(id)
