@@ -10,6 +10,8 @@ extends Node3D
 ## Keeping a piece for later is Y or a bumper, or C or Shift. ui_cancel leaves from the cards (held, at any time).
 
 const WIN_LINES := 32
+## Rows, encore and all, that the badger has special words for.
+const GREAT_LINES := 48
 const SECOND_TRACK_LEVEL := 3
 const DONE_FLAG := "mushroom_stack_done"
 const BEST_FLAG := "mushroom_stack_best"
@@ -887,6 +889,7 @@ func _remember_best() -> bool:
 
 func _win() -> void:
 	_state = "won"
+	MinigameLink.went_by(board.lines, WIN_LINES, GREAT_LINES)
 	_encore = true
 	_danger = false
 	GameState.set_flag(DONE_FLAG)
@@ -903,6 +906,7 @@ func _stuffed() -> void:
 	if _state == "over":
 		return
 	_state = "over"
+	MinigameLink.went_by(board.lines, WIN_LINES, GREAT_LINES)
 	_piece.visible = false
 	_ghost.visible = false
 	_danger = false

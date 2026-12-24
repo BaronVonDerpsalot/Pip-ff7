@@ -110,6 +110,10 @@ static func is_open(tree: SceneTree) -> bool:
 	return tree.get_first_node_in_group(&"dialogue_box") != null
 
 
+## What {score} in a minigame host's words stands for (ScoreWords), -1 for nothing.
+static var score := -1
+
+
 ## The lines of conversation `id`, as {"speaker", "expression", "mood", "text", "choices"}; narration has
 ## speaker "". Each choice is {"text": String, "goto": String}, goto "" for "carry on".
 static func load_conversation(id: String, path := LINES_FILE, name_buttons := true) -> Array[Dictionary]:
@@ -144,6 +148,9 @@ static func load_conversation(id: String, path := LINES_FILE, name_buttons := tr
 				out.append(who)
 			else:
 				out.append({"speaker": "", "text": line, "choices": []})
+	if score >= 0:
+		for l in out:
+			l["text"] = ScoreWords.fill(l["text"], score)
 	for l in (out if name_buttons else []):
 		l["text"] = ButtonHints.fill(l["text"])  # "press {run_toggle}" names the key or button in use
 	return out

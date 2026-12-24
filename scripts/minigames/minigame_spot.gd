@@ -59,13 +59,14 @@ func _free() -> bool:
 			and not bool(_pip.get("talking")) and not bool(_pip.get("scripted"))
 
 
-## Pip is back from winning it: the host has something to say, once.
+## Pip is back from a go: the host has something to say about it, once.
 func _thank() -> void:
-	var due := MinigameSpots.thanks_due(talks)
+	var due := MinigameSpots.word_due(talks)
 	if due == "":
 		return
+	MinigameSpots.word_starts()
 	await _say(due)
-	MinigameSpots.thanked(talks)
+	MinigameSpots.word_said(talks)
 
 
 ## Talking gets what the game is about, and then the game.

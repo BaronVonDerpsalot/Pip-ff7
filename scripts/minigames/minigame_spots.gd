@@ -67,6 +67,44 @@ static func thanks_due(spot: Dictionary) -> String:
 	return String(spot.get("won_talk", ""))
 
 
+## What a host says when Pip comes back from a go and it isn't a first win: "" when there's nothing to say. The words are
+## the spot's `after_go` ("name res://lines/file.txt") with how it went on the end: name_low, name_close, name_won,
+## name_great, name_left. A second set of words, name_low_2, takes turns with the first.
+static func after_go(spot: Dictionary) -> String:
+	var went := MinigameLink.how_it_went()
+	if went.is_empty() or went["game"] != spot.get("minigame", "") or not spot.has("after_go"):
+		return ""
+	var file := String(spot["after_go"]).get_slice(" ", 1)
+	var id := "%s_%s" % [String(spot["after_go"]).get_slice(" ", 0), went["how"]]
+	if int(_said.get(id, 0)) % 2 == 1 and not DialogueBox.load_conversation(id + "_2", file).is_empty():
+		return "%s_2 %s" % [id, file]
+	return "%s %s" % [id, file]
+
+
+static var _said := {}   # how often each has been said, since the game was started
+
+
+## Whether the host has anything to say now that Pip is back: a first win comes before how the go went.
+static func word_due(spot: Dictionary) -> String:
+	var thanks := thanks_due(spot)
+	return thanks if thanks != "" else after_go(spot)
+
+
+## The words are about to be said: {score} in them is this go's.
+static func word_starts() -> void:
+	DialogueBox.score = int(MinigameLink.how_it_went().get("score", 0))
+
+
+## The host has said it: the pebbles if it was for a first win, and nothing more about this go.
+static func word_said(spot: Dictionary) -> void:
+	if thanks_due(spot) != "":
+		thanked(spot)
+	else:
+		var id := after_go(spot).get_slice(" ", 0).trim_suffix("_2")
+		_said[id] = int(_said.get(id, 0)) + 1
+	MinigameLink.forget_went()
+
+
 static func has_won(spot: Dictionary) -> bool:
 	var done: String = (minigames().get(String(spot.get("minigame", "")), {}) as Dictionary).get("done", "")
 	return done != "" and bool(GameState.get_flag(done, false))

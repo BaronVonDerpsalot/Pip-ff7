@@ -13,6 +13,8 @@ extends StageGame3D
 const SNORE_SOUND := preload("res://assets/pip/snore.wav")
 ## How near Pip may come to a performer.
 const ELBOW := 0.95
+## How warm the crowd is at the end of a set that the host has special words for (0..1).
+const GREAT_CROWD := 0.9
 const WATCHERS := [["frog", "croaksworth"], ["squirrel", "nutley"], ["otter", ""], ["frog", "spawnbury"], ["squirrel", "twitch"], ["hedgehog", ""],
 		["frog", "bulratha"], ["newt", ""], ["squirrel", "pellicott"], ["badger", ""], ["frog", "toad_grump"]]
 const STAND_WOOD := Color(0.36, 0.24, 0.15)
@@ -540,6 +542,7 @@ func _stop_play(state: String) -> void:
 
 func _win() -> void:
 	_stop_play("won")
+	MinigameLink.went("great" if _crowd >= GREAT_CROWD else "won", int(_together))
 	GameState.set_flag(_done_flag)
 	for k in cast.size():
 		awake[k] = 1.0
@@ -551,6 +554,7 @@ func _win() -> void:
 
 func _lose() -> void:
 	_stop_play("over")
+	MinigameLink.went("won" if _encore else "close" if progress() >= 0.6 else "low", int(_together))
 
 
 ## Runs to whoever is worst off and farts, a moment late each time, as a player would.

@@ -41,6 +41,8 @@ const POP := 0.25
 const FLASH := 0.7
 
 const DONE_FLAG := "symbol_sudoku_done"
+## This many empty or fewer when Pip walks off is nearly done, to the badger.
+const NEARLY := 12
 ## Followed by the level's number: how many of that level have been solved.
 const SOLVED_FLAG := "symbol_sudoku_solved_"
 ## The unfinished puzzle: "level|solution|givens|board", the last three as 81 digits.
@@ -636,6 +638,8 @@ func _place(value: int) -> void:
 	if changed:
 		_keep()
 		_pops[i] = POP
+	if changed and value > 0:
+		MinigameLink.went("close" if _board.count(0) <= NEARLY else "low", _board.count(0))
 	if _board == _solution:
 		_win()
 		return
@@ -690,6 +694,7 @@ func _flash_finished(at: int) -> void:
 
 func _win() -> void:
 	_state = "won"
+	MinigameLink.went("great" if _level > 0 else "won")
 	_won_for = 0.0
 	_hint_cell = -1
 	GameState.clear_flag(KEPT_FLAG)
